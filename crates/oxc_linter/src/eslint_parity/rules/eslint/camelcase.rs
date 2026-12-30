@@ -147,7 +147,9 @@ impl<'a> Checker<'_, 'a> {
             }
             for reference in references {
                 let reference = &self.scopes.references[reference];
-                if !reference.is_init {
+                // The original skips the first value of a variable, but forgets that for an import
+                // that TypeScript code declares again
+                if is_import || !reference.is_init {
                     self.report_reference(reference.identifier);
                 }
             }
