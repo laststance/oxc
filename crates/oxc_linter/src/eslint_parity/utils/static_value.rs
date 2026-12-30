@@ -481,8 +481,28 @@ pub fn static_value<'a>(expression: &'a Expression<'a>, ctx: &LintContext<'a>) -
 
 /// [`static_value`] for a node. The web API rules call it for the parts they compare.
 pub fn static_node_value<'a>(node: AstKind<'a>, ctx: &LintContext<'a>) -> Option<Value> {
-    let start = node.node_id();
-    let mut evaluator = Evaluator { ctx, start, variables: SmallVec::new(), steps: 0, depth: 0 };
+    evaluate(node, true, ctx)
+}
+
+/// `getStaticValue(node)` without a scope, so that no name has a value.
+///
+/// `getFunctionNameWithKind` of `eslint-utils` reads computed keys so.
+pub fn static_value_without_scope<'a>(
+    expression: &'a Expression<'a>,
+    ctx: &LintContext<'a>,
+) -> Option<Value> {
+    evaluate(AstKind::from_expression(expression), false, ctx)
+}
+
+fn evaluate<'a>(node: AstKind<'a>, has_scope: bool, ctx: &LintContext<'a>) -> Option<Value> {
+    let mut evaluator = Evaluator {
+        ctx,
+        start: node.node_id(),
+        has_scope,
+        variables: SmallVec::new(),
+        steps: 0,
+        depth: 0,
+    };
     evaluator.evaluate_node(node).ok().map(|result| result.value)
 }
 
@@ -505,6 +525,7 @@ struct Evaluator<'a, 'c> {
     /// The original looks up names from the scope of this node. For a name outside of that scope
     /// this differs from where the name is written.
     start: NodeId,
+    has_scope: bool,
     /// Variables whose value is being read.
     variables: SmallVec<VariableIndex, 4>,
     steps: u32,
@@ -679,6 +700,9 @@ impl<'a> Evaluator<'a, '_> {
 
     /// The value of the variable that a name means.
     fn identifier(&mut self, name: &str, node: NodeId) -> Evaluation {
+        if !self.has_scope {
+            return Err(Unknown);
+        }
         let scopes = self.ctx.scope_manager();
         let own = scopes.scope_of(node, self.ctx);
         let start = scopes.scope_of(self.start, self.ctx);
