@@ -1,0 +1,267 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+13:3-13:11 Member call should be declared before all field definitions.
+11:3-11:15 Member new should be declared before all method definitions.
+4:3-4:27 Member a should be declared before member b.
+4:3-4:13 Member y should be declared before all get definitions.
+8:3-8:13 Member B should be declared before all method definitions.
+10:3-10:13 Member C should be declared before all method definitions.
+12:3-12:13 Member D should be declared before all method definitions.
+14:3-14:13 Member E should be declared before all method definitions.
+16:3-16:13 Member F should be declared before all method definitions.
+5:3-5:20 Member B should be declared before all public static field definitions.
+11:3-11:11 Member call should be declared before all field definitions.
+4:3-4:32 Member A should be declared before all constructor definitions.
+5:3-5:35 Member B should be declared before all constructor definitions.
+6:3-6:33 Member C should be declared before all constructor definitions.
+7:3-7:26 Member C should be declared before all constructor definitions.
+8:3-8:25 Member D should be declared before all constructor definitions.
+9:3-9:28 Member E should be declared before all constructor definitions.
+10:3-10:26 Member F should be declared before all constructor definitions.
+11:3-11:19 Member F should be declared before all constructor definitions.
+4:3-4:14 Member b.c should be declared before member b.d.
+4:3-4:12 Member call should be declared before all field definitions.
+5:3-5:13 Member 5 should be declared before member 10.
+6:3-6:26 Member H should be declared before all public instance method definitions.
+10:3-10:19 Member constructor should be declared before all public field definitions.
+6:3-6:26 Member H should be declared before all public instance method definitions.
+10:3-10:19 Member constructor should be declared before all public field definitions.
+13:3-13:23 Member G should be declared before all public instance method definitions.
+14:3-14:26 Member H should be declared before all public instance method definitions.
+15:3-15:24 Member I should be declared before all public instance method definitions.
+5:3-5:7 Member J should be declared before all field definitions.
+10:3-10:14 Member B1 should be declared before member B10.
+5:3-5:14 Member b should be declared before member d.
+10:3-10:14 Member B1 should be declared before member B10.
+8:3-8:19 Member constructor should be declared before all method definitions.
+4:3-4:12 Member static block should be declared before all method definitions.
+6:3-7:10 Member md should be declared before all method definitions.
+10:3-10:7 Member G should be declared before all field definitions.
+11:3-11:7 Member H should be declared before all field definitions.
+12:3-12:7 Member I should be declared before all field definitions.
+13:3-13:7 Member J should be declared before all field definitions.
+14:3-14:7 Member K should be declared before all field definitions.
+15:3-15:7 Member L should be declared before all field definitions.
+16:3-16:20 Member Z should be declared before all field definitions.
+17:3-17:10 Member new should be declared before all field definitions.
+5:3-6:9 Member B should be declared before all method definitions.
+4:3-4:13 Member b should be declared before member c.
+5:3-5:13 Member a should be declared before member b.
+4:3-4:27 Member a should be declared before member B.
+4:3-4:8 Member a should be declared before member b.
+6:3-6:11 Member call should be declared before member new.
+10:3-10:13 Member a should be declared before member b.
+10:3-10:17 Member L should be declared before all protected static field definitions.
+4:3-4:10 Member a should be declared before member b.c.
+4:3-4:32 Member b should be declared before member c.
+13:3-13:15 Member new should be declared before all method definitions.
+17:3-17:23 Member G should be declared before all public instance method definitions.
+18:3-18:26 Member H should be declared before all public instance method definitions.
+19:3-19:24 Member I should be declared before all public instance method definitions.
+20:3-20:17 Member I should be declared before all public instance method definitions.
+8:3-8:14 Member B5 should be declared before member a10.
+4:3-6:5 Member a should be declared before member b.
+5:3-5:16 Member K should be declared before all constructor definitions.
+10:3-10:13 Member a should be declared before member b.
+10:3-10:13 Member B should be declared before member c.
+4:3-4:27 Member a should be declared before member b.
+13:3-13:15 Member new should be declared before all method definitions.
+4:3-4:8 Member a should be declared before member b.
+4:3-4:13 Member b should be declared after all optional members.
+6:3-6:11 Member call should be declared before member new.
+16:3-16:14 Member B5 should be declared before member a1.
+4:3-4:27 Member a should be declared before member b.
+10:3-10:13 Member a should be declared before member B.
+4:3-4:13 Member b should be declared before member c.
+5:3-5:13 Member a should be declared before member b.
+5:3-5:25 Member d should be declared before all public constructor definitions.
+4:3-4:13 Member B should be declared before all public abstract method definitions.
+4:3-4:27 Member a should be declared before member B.
+10:3-10:13 Member b should be declared before member c.
+7:3-7:14 Member a5 should be declared before member a10.
+5:3-5:16 Member imPublic should be declared before all #private method definitions.
+4:3-4:27 Member b should be declared before member c.
+5:3-5:27 Member a should be declared before member b.
+13:3-13:11 Member call should be declared before all field definitions.
+5:3-5:11 Member foo should be declared before all public static method definitions.
+4:3-4:13 Member B should be declared before all public abstract field definitions.
+17:3-17:39 Member AA should be declared before all static readonly field definitions.
+18:3-18:42 Member AB should be declared before all static readonly field definitions.
+4:3-4:22 Member A should be declared before all field definitions.
+5:3-5:16 Member C should be declared before all field definitions.
+7:3-7:14 Member a5 should be declared before member a10.
+5:3-5:16 Member K should be declared before all constructor definitions.
+5:3-5:17 Member b should be declared before member c.
+8:3-8:13 Member B should be declared before all method definitions.
+10:3-10:13 Member C should be declared before all method definitions.
+12:3-12:13 Member D should be declared before all method definitions.
+14:3-14:13 Member E should be declared before all method definitions.
+16:3-16:13 Member F should be declared before all method definitions.
+8:3-8:16 Member J should be declared before all protected static field definitions.
+5:3-5:20 Member B should be declared before member C.
+4:3-4:27 Member b should be declared before member c.
+5:3-5:27 Member a should be declared before member b.
+6:3-6:13 Member b should be declared before all decorated get definitions.
+10:3-10:27 Member A should be declared before all method definitions.
+4:3-4:13 Member a should be declared before member B.
+4:3-4:34 Member a should be declared before member b.
+4:3-4:22 Member a should be declared before member b.
+4:3-4:10 Member a should be declared before member b.c.
+4:3-4:13 Member b should be declared before member c.
+5:3-5:13 Member a should be declared before member b.
+4:3-4:8 Member a should be declared before member b.
+5:3-5:23 Member a should be declared before member b.
+10:3-10:13 Member B should be declared before member c.
+4:3-4:14 Member b should be declared before member d.
+8:3-8:16 Member J should be declared before all protected static field definitions.
+5:3-5:13 Member A should be declared before all method definitions.
+4:3-4:21 Member a should be declared before member b.
+11:3-11:11 Member call should be declared before all field definitions.
+8:3-8:19 Member constructor should be declared before all method definitions.
+11:3-11:27 Member A should be declared before all method definitions.
+4:3-4:10 Member a should be declared before member b.
+3:3-3:14 Member a should be declared after all required members.
+10:3-10:7 Member G should be declared before all field definitions.
+11:3-11:7 Member H should be declared before all field definitions.
+12:3-12:7 Member I should be declared before all field definitions.
+13:3-13:7 Member J should be declared before all field definitions.
+14:3-14:7 Member K should be declared before all field definitions.
+15:3-15:7 Member L should be declared before all field definitions.
+16:3-16:10 Member new should be declared before all field definitions.
+17:3-17:20 Member Z should be declared before all field definitions.
+10:3-10:13 Member b should be declared before member c.
+11:3-11:15 Member new should be declared before all method definitions.
+5:3-5:25 Member imPrivate should be declared before all #private method definitions.
+10:3-10:7 Member G should be declared before all field definitions.
+11:3-11:7 Member H should be declared before all field definitions.
+12:3-12:7 Member I should be declared before all field definitions.
+13:3-13:7 Member J should be declared before all field definitions.
+14:3-14:7 Member K should be declared before all field definitions.
+15:3-15:7 Member L should be declared before all field definitions.
+16:3-16:10 Member new should be declared before all field definitions.
+17:3-17:20 Member Z should be declared before all field definitions.
+6:3-6:24 Member I should be declared before all field definitions.
+7:3-7:16 Member J should be declared before all field definitions.
+8:3-8:19 Member K should be declared before all field definitions.
+9:3-9:17 Member L should be declared before all field definitions.
+11:3-11:19 Member constructor should be declared before all field definitions.
+4:3-4:13 Member a should be declared before member b.
+4:3-4:9 Member A should be declared before all decorated method definitions.
+4:3-4:32 Member b should be declared before member c.
+4:3-4:27 Member a should be declared before member b.
+6:3-6:11 Member call should be declared before member new.
+4:3-4:9 Member f should be declared before all static initialization definitions.
+5:3-5:12 Member static block should be declared before all method definitions.
+4:3-4:8 Member a should be declared before member b.
+5:3-5:25 Member a should be declared before member b.
+4:3-4:14 Member b.c should be declared before member b.d.
+5:3-5:25 Member d should be declared before all public constructor definitions.
+6:3-6:13 Member C should be declared before all readonly field definitions.
+7:3-7:13 Member D should be declared before all readonly field definitions.
+17:3-17:10 Member new should be declared before all method definitions.
+4:3-4:23 Member G should be declared before all field definitions.
+5:3-5:26 Member H should be declared before all field definitions.
+6:3-6:24 Member I should be declared before all field definitions.
+7:3-7:16 Member J should be declared before all field definitions.
+8:3-8:19 Member K should be declared before all field definitions.
+9:3-9:17 Member L should be declared before all field definitions.
+10:3-10:19 Member constructor should be declared before all field definitions.
+4:3-4:27 Member a should be declared before member B.
+5:3-5:13 Member f should be declared after all optional members.
+4:3-4:32 Member B should be declared before member c.
+4:3-4:27 Member b should be declared before member c.
+5:3-5:27 Member a should be declared before member b.
+4:3-4:27 Member a should be declared before member B.
+10:3-10:7 Member G should be declared before all field definitions.
+11:3-11:7 Member H should be declared before all field definitions.
+12:3-12:7 Member I should be declared before all field definitions.
+13:3-13:7 Member J should be declared before all field definitions.
+14:3-14:7 Member K should be declared before all field definitions.
+15:3-15:7 Member L should be declared before all field definitions.
+16:3-16:10 Member new should be declared before all field definitions.
+17:3-17:20 Member Z should be declared before all field definitions.
+4:3-4:14 Member b should be declared after all required members.
+17:3-17:10 Member new should be declared before all method definitions.
+9:3-9:23 Member G should be declared before all field definitions.
+4:3-4:27 Member b should be declared before member c.
+5:3-5:27 Member a should be declared before member b.
+4:3-4:8 Member a should be declared before member B.
+4:3-4:19 Member x should be declared before all method definitions.
+4:3-4:27 Member a should be declared before member b.
+4:3-4:8 Member a should be declared before member B.
+6:3-6:24 Member I should be declared before all field definitions.
+7:3-7:16 Member J should be declared before all field definitions.
+8:3-8:19 Member K should be declared before all field definitions.
+9:3-9:17 Member L should be declared before all field definitions.
+11:3-11:19 Member constructor should be declared before all field definitions.
+4:3-4:23 Member G should be declared before all field definitions.
+5:3-5:26 Member H should be declared before all field definitions.
+6:3-6:24 Member I should be declared before all field definitions.
+7:3-7:16 Member J should be declared before all field definitions.
+8:3-8:19 Member K should be declared before all field definitions.
+9:3-9:17 Member L should be declared before all field definitions.
+10:3-10:19 Member constructor should be declared before all field definitions.
+4:3-4:13 Member B should be declared before member c.
+4:3-4:13 Member b should be declared before member c.
+5:3-5:13 Member a should be declared before member b.
+5:3-5:13 Member 5 should be declared before member 10.
+4:3-4:27 Member a should be declared before member b.
+5:3-5:23 Member G should be declared before all private static method definitions.
+6:3-6:26 Member H should be declared before all private static method definitions.
+4:3-4:10 Member b should be declared before member c.
+5:3-5:25 Member A should be declared before all field definitions.
+10:3-10:7 Member G should be declared before all field definitions.
+11:3-11:7 Member H should be declared before all field definitions.
+12:3-12:7 Member I should be declared before all field definitions.
+13:3-13:7 Member J should be declared before all field definitions.
+14:3-14:7 Member K should be declared before all field definitions.
+15:3-15:7 Member L should be declared before all field definitions.
+16:3-16:10 Member new should be declared before all field definitions.
+17:3-17:20 Member Z should be declared before all field definitions.
+15:3-15:14 Member a1 should be declared before member B1.
+5:3-5:25 Member d should be declared before all public constructor definitions.
+6:3-6:11 Member call should be declared before member new.
+9:3-9:25 Member F should be declared before all readonly field definitions.
+12:3-12:30 Member I should be declared before all field definitions.
+13:3-13:23 Member J should be declared before all field definitions.
+5:3-5:13 Member A should be declared before all method definitions.
+3:3-3:13 Member a should be declared after all optional members.
+5:3-5:25 Member d should be declared before all public constructor definitions.
+4:3-4:13 Member A should be declared before all public instance method definitions.
+5:3-5:19 Member constructor should be declared before all public instance method definitions.
+6:3-6:20 Member Z should be declared before all public instance method definitions.
+9:3-9:23 Member G should be declared before all field definitions.
+4:3-4:32 Member i should be declared before all signature definitions.
+7:3-7:22 Member B should be declared before all field definitions.
+5:3-5:22 Member b should be declared before member c.
+4:3-4:14 Member c should be declared before member d.
+5:3-5:32 Member A should be declared before all constructor definitions.
+6:3-6:35 Member B should be declared before all constructor definitions.
+7:3-7:33 Member C should be declared before all constructor definitions.
+8:3-8:25 Member D should be declared before all constructor definitions.
+9:3-9:28 Member E should be declared before all constructor definitions.
+10:3-10:26 Member F should be declared before all constructor definitions.
+10:3-10:13 Member a should be declared before member B.
+5:3-5:27 Member A should be declared before all field definitions.
+5:3-5:23 Member G should be declared before all private static method definitions.
+6:3-6:26 Member H should be declared before all private static method definitions.
+11:3-11:7 Member G should be declared before all signature definitions.
+12:3-12:7 Member H should be declared before all signature definitions.
+13:3-13:7 Member I should be declared before all signature definitions.
+14:3-14:7 Member J should be declared before all signature definitions.
+15:3-15:7 Member K should be declared before all signature definitions.
+16:3-16:7 Member L should be declared before all signature definitions.
+17:3-17:10 Member new should be declared before all signature definitions.
+4:3-4:12 Member static block should be declared before all field definitions.
+5:3-5:11 Member baz should be declared before all accessor definitions.
+15:3-15:14 Member B1 should be declared before member a10.
+4:3-4:32 Member B should be declared before member c.
+10:3-10:17 Member L should be declared before all protected static field definitions.
+5:3-5:18 Member imPrivate should be declared before all private method definitions.
+4:3-4:13 Member B should be declared before all public abstract field definitions.
+7:3-7:9 Member E should be declared before all private instance method definitions.
+4:3-4:9 Member m should be declared before all static initialization definitions.
+5:3-5:9 Member f should be declared before all static initialization definitions.
+4:3-6:5 Member a should be declared before member b.
+5:3-5:23 Member D should be declared before all signature definitions.

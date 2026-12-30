@@ -1,6 +1,13 @@
 //! Helpers that the `typescript` rules of this half of the plugin share.
 
-use std::cmp::Ordering;
+use std::{borrow::Cow, cmp::Ordering};
+
+use oxc_ast::ast::{Expression, PropertyKey};
+use oxc_span::GetSpan;
+use oxc_str::JSStr;
+use oxc_syntax::number::ToJsString;
+
+use crate::context::LintContext;
 
 /// Whitespace, punctuation and symbols in the order of `Intl.Collator('en')`. The characters of one
 /// entry compare as equal. Symbols that are not listed come after these and before the currencies.
@@ -346,4 +353,69 @@ pub fn compare_code_units(a: &str, b: &str) -> Ordering {
 /// `a10` comes after `A9`, and `_a` before `1` before `a`.
 pub fn compare_base_numeric(a: &str, b: &str) -> Ordering {
     weights(a).cmp(weights(b))
+}
+
+/// How the key of a class or type member is written, as typescript-eslint's `MemberNameType`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum MemberNameType {
+    Private,
+    /// A literal key. Its name takes quotes if it is no identifier.
+    Literal,
+    Normal,
+    Expression,
+}
+
+/// Name of a member key, without quotes or `#`. Any other computed key stands as written.
+///
+/// Rules that compare member names call it. ESTree does not tell `[a]` from `a`, so both are `a`.
+pub fn member_name<'a>(
+    key: &PropertyKey<'a>,
+    ctx: &LintContext<'a>,
+) -> (Cow<'a, str>, MemberNameType) {
+    use MemberNameType::{Expression as Computed, Literal, Normal, Private};
+    match key {
+        PropertyKey::StaticIdentifier(name) => (Cow::Borrowed(name.name.as_str()), Normal),
+        PropertyKey::PrivateIdentifier(name) => (Cow::Borrowed(name.name.as_str()), Private),
+        PropertyKey::StaticStringLiteral(literal) => (js_string(literal.value), Literal),
+        PropertyKey::StaticNumericLiteral(literal) => {
+            (Cow::Owned(literal.value.to_js_string()), Literal)
+        }
+        PropertyKey::StaticBigIntLiteral(literal) => {
+            (Cow::Borrowed(literal.value.as_str()), Literal)
+        }
+        _ => {
+            let expression = key.to_expression().without_parentheses();
+            if let Expression::Identifier(id) = expression {
+                return (Cow::Borrowed(id.name.as_str()), Normal);
+            }
+            match literal_value(expression) {
+                // ESTree calls a template no literal
+                Some(value) if !matches!(expression, Expression::TemplateLiteral(_)) => {
+                    (value, Literal)
+                }
+                _ => (Cow::Borrowed(ctx.source_range(expression.span())), Computed),
+            }
+        }
+    }
+}
+
+/// A string of the source as Rust text. A lone surrogate becomes U+FFFD.
+pub fn js_string(value: JSStr<'_>) -> Cow<'_, str> {
+    value.as_str().map_or_else(|| Cow::Owned(value.display().to_string()), Cow::Borrowed)
+}
+
+/// String that typescript-eslint's `getStaticStringValue` reads from a literal or a plain template.
+pub fn literal_value<'a>(expression: &Expression<'a>) -> Option<Cow<'a, str>> {
+    Some(match expression {
+        Expression::StringLiteral(literal) => js_string(literal.value),
+        Expression::NumericLiteral(literal) => Cow::Owned(literal.value.to_js_string()),
+        Expression::BigIntLiteral(literal) => Cow::Borrowed(literal.value.as_str()),
+        Expression::BooleanLiteral(literal) => {
+            Cow::Borrowed(if literal.value { "true" } else { "false" })
+        }
+        Expression::NullLiteral(_) => Cow::Borrowed("null"),
+        Expression::RegExpLiteral(literal) => Cow::Borrowed(literal.raw?.as_str()),
+        Expression::TemplateLiteral(template) => js_string(template.single_quasi()?),
+        _ => return None,
+    })
 }
