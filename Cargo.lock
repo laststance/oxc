@@ -4472,6 +4472,7 @@ dependencies = [
  "oxlint",
  "pico-args",
  "project-root",
+ "serde_json",
  "website_common",
 ]
 

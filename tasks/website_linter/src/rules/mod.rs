@@ -1,6 +1,7 @@
 #![expect(clippy::print_stderr)]
 mod doc_page;
 mod html;
+mod rule_data;
 
 use std::{
     env, fs,
@@ -14,6 +15,7 @@ use oxc_linter::{
     table::{RuleTable, RuleTableRow},
 };
 use pico_args::Arguments;
+pub use rule_data::print_rule_data;
 use schemars::{SchemaGenerator, r#gen::SchemaSettings};
 
 const HELP: &str = "
