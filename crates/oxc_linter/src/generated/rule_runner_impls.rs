@@ -7328,6 +7328,11 @@ impl RuleRunner for crate::eslint_parity::rules::import::no_unresolved::NoUnreso
     const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::RunOnce;
 }
 
+impl RuleRunner for crate::eslint_parity::rules::import::order::Order {
+    const NODE_TYPES: Option<&AstTypesBitset> = None;
+    const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::RunOnce;
+}
+
 impl RuleRunner
     for crate::eslint_parity::rules::import_x::dynamic_import_chunkname::DynamicImportChunkname
 {
@@ -7336,6 +7341,11 @@ impl RuleRunner
 }
 
 impl RuleRunner for crate::eslint_parity::rules::import_x::no_unresolved::NoUnresolved {
+    const NODE_TYPES: Option<&AstTypesBitset> = None;
+    const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::RunOnce;
+}
+
+impl RuleRunner for crate::eslint_parity::rules::import_x::order::Order {
     const NODE_TYPES: Option<&AstTypesBitset> = None;
     const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::RunOnce;
 }
