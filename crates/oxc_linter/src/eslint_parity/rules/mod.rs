@@ -10,6 +10,7 @@ pub(crate) mod eslint {
     pub mod computed_property_spacing;
     pub mod function_paren_newline;
     pub mod keyword_spacing;
+    pub mod lines_around_directive;
     pub mod lines_between_class_members;
     pub mod newline_after_var;
     pub mod no_debugger;

@@ -5873,6 +5873,17 @@ impl RuleRunner for crate::eslint_parity::rules::eslint::keyword_spacing::Keywor
 }
 
 impl RuleRunner
+    for crate::eslint_parity::rules::eslint::lines_around_directive::LinesAroundDirective
+{
+    const NODE_TYPES: Option<&AstTypesBitset> = Some(&AstTypesBitset::from_types(&[
+        AstType::ArrowFunctionExpression,
+        AstType::Function,
+        AstType::Program,
+    ]));
+    const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::Run;
+}
+
+impl RuleRunner
     for crate::eslint_parity::rules::eslint::lines_between_class_members::LinesBetweenClassMembers
 {
     const NODE_TYPES: Option<&AstTypesBitset> =
