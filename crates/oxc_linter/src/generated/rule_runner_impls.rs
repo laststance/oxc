@@ -7438,6 +7438,13 @@ impl RuleRunner for crate::eslint_parity::rules::import::no_empty_named_blocks::
 }
 
 impl RuleRunner
+    for crate::eslint_parity::rules::import::no_extraneous_dependencies::NoExtraneousDependencies
+{
+    const NODE_TYPES: Option<&AstTypesBitset> = None;
+    const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::RunOnce;
+}
+
+impl RuleRunner
     for crate::eslint_parity::rules::import::no_import_module_exports::NoImportModuleExports
 {
     const NODE_TYPES: Option<&AstTypesBitset> = None;
@@ -7613,6 +7620,13 @@ impl RuleRunner for crate::eslint_parity::rules::import_x::no_dynamic_require::N
 
 impl RuleRunner
     for crate::eslint_parity::rules::import_x::no_empty_named_blocks::NoEmptyNamedBlocks
+{
+    const NODE_TYPES: Option<&AstTypesBitset> = None;
+    const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::RunOnce;
+}
+
+impl RuleRunner
+    for crate::eslint_parity::rules::import_x::no_extraneous_dependencies::NoExtraneousDependencies
 {
     const NODE_TYPES: Option<&AstTypesBitset> = None;
     const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::RunOnce;
