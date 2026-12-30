@@ -157,6 +157,7 @@ pub(crate) mod eslint {
     pub mod no_multiple_empty_lines;
     pub mod no_native_reassign;
     pub mod no_negated_in_lhs;
+    pub mod no_new;
     pub mod no_new_object;
     pub mod no_new_require;
     pub mod no_new_symbol;
