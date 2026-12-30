@@ -175,6 +175,7 @@ pub(crate) mod eslint {
     pub mod no_ternary;
     pub mod no_throw_literal;
     pub mod no_trailing_spaces;
+    pub mod no_unassigned_vars;
     pub mod no_undef;
     pub mod no_undef_init;
     pub mod no_undefined;
