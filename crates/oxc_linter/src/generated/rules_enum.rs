@@ -32,6 +32,7 @@ pub use crate::eslint_parity::rules::eslint_react::jsx_no_key_after_spread::JsxN
 pub use crate::eslint_parity::rules::eslint_react::jsx_no_leaked_dollar::JsxNoLeakedDollar as EslintParityEslintReactJsxNoLeakedDollar;
 pub use crate::eslint_parity::rules::eslint_react::jsx_no_leaked_semicolon::JsxNoLeakedSemicolon as EslintParityEslintReactJsxNoLeakedSemicolon;
 pub use crate::eslint_parity::rules::eslint_react::jsx_no_namespace::JsxNoNamespace as EslintParityEslintReactJsxNoNamespace;
+pub use crate::eslint_parity::rules::eslint_react::jsx_no_useless_fragment::JsxNoUselessFragment as EslintParityEslintReactJsxNoUselessFragment;
 #[cfg(feature = "ruledocs")]
 use crate::rule::RuleInfo;
 pub use crate::rules::eslint::accessor_pairs::AccessorPairs as EslintAccessorPairs;
@@ -1869,6 +1870,7 @@ pub enum RuleEnum {
     EslintParityEslintReactJsxNoLeakedDollar(EslintParityEslintReactJsxNoLeakedDollar),
     EslintParityEslintReactJsxNoLeakedSemicolon(EslintParityEslintReactJsxNoLeakedSemicolon),
     EslintParityEslintReactJsxNoNamespace(EslintParityEslintReactJsxNoNamespace),
+    EslintParityEslintReactJsxNoUselessFragment(EslintParityEslintReactJsxNoUselessFragment),
 }
 const IMPORT_CONSISTENT_TYPE_SPECIFIER_STYLE_ID: usize = 0usize;
 const IMPORT_DEFAULT_ID: usize = 1usize;
@@ -2785,7 +2787,8 @@ const ESLINT_PARITY_ESLINT_REACT_JSX_NO_KEY_AFTER_SPREAD_ID: usize = 910usize;
 const ESLINT_PARITY_ESLINT_REACT_JSX_NO_LEAKED_DOLLAR_ID: usize = 911usize;
 const ESLINT_PARITY_ESLINT_REACT_JSX_NO_LEAKED_SEMICOLON_ID: usize = 912usize;
 const ESLINT_PARITY_ESLINT_REACT_JSX_NO_NAMESPACE_ID: usize = 913usize;
-static RULE_NAMES: [&str; 914usize] = [
+const ESLINT_PARITY_ESLINT_REACT_JSX_NO_USELESS_FRAGMENT_ID: usize = 914usize;
+static RULE_NAMES: [&str; 915usize] = [
     ImportConsistentTypeSpecifierStyle::NAME,
     ImportDefault::NAME,
     ImportExport::NAME,
@@ -3700,6 +3703,7 @@ static RULE_NAMES: [&str; 914usize] = [
     EslintParityEslintReactJsxNoLeakedDollar::NAME,
     EslintParityEslintReactJsxNoLeakedSemicolon::NAME,
     EslintParityEslintReactJsxNoNamespace::NAME,
+    EslintParityEslintReactJsxNoUselessFragment::NAME,
 ];
 impl RuleEnum {
     pub fn id(&self) -> usize {
@@ -4807,6 +4811,9 @@ impl RuleEnum {
             }
             Self::EslintParityEslintReactJsxNoNamespace(_) => {
                 ESLINT_PARITY_ESLINT_REACT_JSX_NO_NAMESPACE_ID
+            }
+            Self::EslintParityEslintReactJsxNoUselessFragment(_) => {
+                ESLINT_PARITY_ESLINT_REACT_JSX_NO_USELESS_FRAGMENT_ID
             }
         }
     }
@@ -5967,6 +5974,9 @@ impl RuleEnum {
             Self::EslintParityEslintReactJsxNoNamespace(_) => {
                 EslintParityEslintReactJsxNoNamespace::CATEGORY
             }
+            Self::EslintParityEslintReactJsxNoUselessFragment(_) => {
+                EslintParityEslintReactJsxNoUselessFragment::CATEGORY
+            }
         }
     }
     #[doc = r" This [`Rule`]'s auto-fix capabilities."]
@@ -7053,6 +7063,9 @@ impl RuleEnum {
             }
             Self::EslintParityEslintReactJsxNoNamespace(_) => {
                 EslintParityEslintReactJsxNoNamespace::FIX
+            }
+            Self::EslintParityEslintReactJsxNoUselessFragment(_) => {
+                EslintParityEslintReactJsxNoUselessFragment::FIX
             }
         }
     }
@@ -8438,6 +8451,9 @@ impl RuleEnum {
             }
             Self::EslintParityEslintReactJsxNoNamespace(_) => {
                 EslintParityEslintReactJsxNoNamespace::documentation()
+            }
+            Self::EslintParityEslintReactJsxNoUselessFragment(_) => {
+                EslintParityEslintReactJsxNoUselessFragment::documentation()
             }
         }
     }
@@ -11120,6 +11136,10 @@ impl RuleEnum {
                 EslintParityEslintReactJsxNoNamespace::config_schema(generator)
                     .or_else(|| EslintParityEslintReactJsxNoNamespace::schema(generator))
             }
+            Self::EslintParityEslintReactJsxNoUselessFragment(_) => {
+                EslintParityEslintReactJsxNoUselessFragment::config_schema(generator)
+                    .or_else(|| EslintParityEslintReactJsxNoUselessFragment::schema(generator))
+            }
         }
     }
     pub fn plugin_name(&self) -> &'static str {
@@ -12085,6 +12105,9 @@ impl RuleEnum {
             }
             Self::EslintParityEslintReactJsxNoNamespace(_) => {
                 EslintParityEslintReactJsxNoNamespace::PLUGIN
+            }
+            Self::EslintParityEslintReactJsxNoUselessFragment(_) => {
+                EslintParityEslintReactJsxNoUselessFragment::PLUGIN
             }
         }
     }
@@ -13215,6 +13238,11 @@ impl RuleEnum {
                     EslintParityEslintReactDomNoUnsafeTargetBlank::from_configuration(value)?,
                 ))
             }
+            Self::EslintParityEslintReactJsxNoUselessFragment(_) => {
+                Ok(Self::EslintParityEslintReactJsxNoUselessFragment(
+                    EslintParityEslintReactJsxNoUselessFragment::from_configuration(value)?,
+                ))
+            }
             _ => Ok(default_rule(self.id()).clone()),
         }
     }
@@ -14176,6 +14204,7 @@ impl RuleEnum {
             Self::EslintParityEslintReactJsxNoLeakedDollar(rule) => rule.run(node, ctx),
             Self::EslintParityEslintReactJsxNoLeakedSemicolon(rule) => rule.run(node, ctx),
             Self::EslintParityEslintReactJsxNoNamespace(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintReactJsxNoUselessFragment(rule) => rule.run(node, ctx),
         }
     }
     pub(crate) fn run<'a, const TIMINGS: bool>(
@@ -15109,6 +15138,7 @@ impl RuleEnum {
             Self::EslintParityEslintReactJsxNoLeakedDollar(rule) => rule.run_once(ctx),
             Self::EslintParityEslintReactJsxNoLeakedSemicolon(rule) => rule.run_once(ctx),
             Self::EslintParityEslintReactJsxNoNamespace(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintReactJsxNoUselessFragment(rule) => rule.run_once(ctx),
         }
     }
     pub(crate) fn run_once<const TIMINGS: bool>(
@@ -16044,6 +16074,7 @@ impl RuleEnum {
             Self::EslintParityEslintReactJsxNoLeakedDollar(rule) => rule.should_run(ctx),
             Self::EslintParityEslintReactJsxNoLeakedSemicolon(rule) => rule.should_run(ctx),
             Self::EslintParityEslintReactJsxNoNamespace(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintReactJsxNoUselessFragment(rule) => rule.should_run(ctx),
         }
     }
     #[doc = r" Flags describing this rule's capabilities."]
@@ -17156,6 +17187,9 @@ impl RuleEnum {
             }
             Self::EslintParityEslintReactJsxNoNamespace(_) => {
                 EslintParityEslintReactJsxNoNamespace::FLAGS
+            }
+            Self::EslintParityEslintReactJsxNoUselessFragment(_) => {
+                EslintParityEslintReactJsxNoUselessFragment::FLAGS
             }
         }
     }
@@ -18322,6 +18356,9 @@ impl RuleEnum {
             Self::EslintParityEslintReactJsxNoNamespace(_) => {
                 EslintParityEslintReactJsxNoNamespace::VERSION
             }
+            Self::EslintParityEslintReactJsxNoUselessFragment(_) => {
+                EslintParityEslintReactJsxNoUselessFragment::VERSION
+            }
         }
     }
     #[doc = r" Whether this rule declares a configuration type."]
@@ -19414,6 +19451,9 @@ impl RuleEnum {
             Self::EslintParityEslintReactJsxNoNamespace(_) => {
                 EslintParityEslintReactJsxNoNamespace::INFO
             }
+            Self::EslintParityEslintReactJsxNoUselessFragment(_) => {
+                EslintParityEslintReactJsxNoUselessFragment::INFO
+            }
         }
     }
     #[doc = r" A short, one-line summary of what this rule does."]
@@ -20339,6 +20379,7 @@ impl RuleEnum {
             Self::EslintParityEslintReactJsxNoLeakedDollar(rule) => rule.types_info(),
             Self::EslintParityEslintReactJsxNoLeakedSemicolon(rule) => rule.types_info(),
             Self::EslintParityEslintReactJsxNoNamespace(rule) => rule.types_info(),
+            Self::EslintParityEslintReactJsxNoUselessFragment(rule) => rule.types_info(),
         }
     }
     pub fn run_info(&self) -> RuleRunFunctionsImplemented {
@@ -21259,6 +21300,7 @@ impl RuleEnum {
             Self::EslintParityEslintReactJsxNoLeakedDollar(rule) => rule.run_info(),
             Self::EslintParityEslintReactJsxNoLeakedSemicolon(rule) => rule.run_info(),
             Self::EslintParityEslintReactJsxNoNamespace(rule) => rule.run_info(),
+            Self::EslintParityEslintReactJsxNoUselessFragment(rule) => rule.run_info(),
         }
     }
 }
@@ -22374,6 +22416,9 @@ pub static ESLINT_PARITY_RULES: std::sync::LazyLock<Vec<RuleEnum>> =
             ),
             RuleEnum::EslintParityEslintReactJsxNoNamespace(
                 EslintParityEslintReactJsxNoNamespace::default(),
+            ),
+            RuleEnum::EslintParityEslintReactJsxNoUselessFragment(
+                EslintParityEslintReactJsxNoUselessFragment::default(),
             ),
         ]
     });

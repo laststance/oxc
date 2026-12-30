@@ -29,4 +29,5 @@ pub(crate) mod eslint_react {
     pub mod jsx_no_leaked_dollar;
     pub mod jsx_no_leaked_semicolon;
     pub mod jsx_no_namespace;
+    pub mod jsx_no_useless_fragment;
 }
