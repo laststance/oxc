@@ -192,6 +192,7 @@ pub(crate) mod eslint {
     pub mod no_return_assign;
     pub mod no_return_await;
     pub mod no_script_url;
+    pub mod no_self_assign;
     pub mod no_spaced_func;
     pub mod no_sync;
     pub mod no_tabs;
