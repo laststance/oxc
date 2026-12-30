@@ -39,7 +39,7 @@ if git diff --name-only --diff-filter=U | grep -q .; then
   echo "files with conflicts are left:" && git diff --name-only --diff-filter=U
   exit 1
 fi
-if git grep -nE '^(<<<<<<<|>>>>>>>) ' -- crates apps npm tasks; then
+if git grep -nE '^(<<<<<<<|>>>>>>>) ' -- crates apps npm tasks ':!tasks/coverage' ':!*/fixtures/*' ':!*.md'; then
   echo "conflict markers are left" && exit 1
 fi
 regenerate_and_build

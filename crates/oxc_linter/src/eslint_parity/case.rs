@@ -8,7 +8,7 @@ use std::{
     fmt::Write as _,
     io,
     path::{Path, PathBuf},
-    sync::Arc,
+    sync::{Arc, Mutex},
 };
 
 use rustc_hash::FxHashMap;
@@ -20,8 +20,9 @@ use oxc_parser::Source;
 use oxc_span::SourceType;
 
 use crate::{
-    ConfigStore, ConfigStoreBuilder, ExternalPluginStore, Fix, FixKind, LintOptions, LintService,
-    LintServiceOptions, Linter, Message, Oxlintrc, PossibleFixes, RuntimeFileSystem,
+    Config, ConfigStore, ConfigStoreBuilder, DisableDirectives, ExternalPluginStore, Fix, FixKind,
+    LintOptions, LintService, LintServiceOptions, Linter, Message, Oxlintrc, PossibleFixes,
+    RuntimeFileSystem, TsGoLintState,
 };
 
 /// One recorded case. `compare.mjs` adds `plugin` and `path` to what the recorder wrote.
@@ -44,12 +45,28 @@ pub struct Case {
     /// The original read this file with its TypeScript parser, whatever the extension says.
     #[serde(default)]
     pub typescript: bool,
+    /// The original read this file as a script because its config said so. Oxlint has no such
+    /// setting, and `eslintParity` reads every file as a module first.
+    #[serde(default)]
+    pub script: bool,
     /// Rules that read other files need the module graph.
     #[serde(default)]
     pub cross_module: bool,
     /// Compare with the original instead of keeping upstream Oxlint behavior.
     #[serde(default)]
     pub eslint_parity: bool,
+    /// The rule reads types of this TypeScript project.
+    #[serde(default)]
+    pub typed: Option<TypedProject>,
+}
+
+/// The project that a typed case adds its code to.
+#[derive(Debug, Clone, PartialEq, Eq, Hash, Deserialize)]
+pub struct TypedProject {
+    /// Folder of the project. The path of the case is relative to it.
+    pub root: PathBuf,
+    /// Name of the config file in that folder.
+    pub tsconfig: String,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -99,6 +116,7 @@ struct CaseFileSystem<'c> {
     pub path: &'c Path,
     pub code: &'c str,
     pub typescript: bool,
+    pub script: bool,
 }
 
 impl RuntimeFileSystem for CaseFileSystem<'_> {
@@ -109,10 +127,34 @@ impl RuntimeFileSystem for CaseFileSystem<'_> {
         allocator: &'a Allocator,
     ) -> io::Result<Source<'a>> {
         if path == self.path {
-            let source_type = source_type.with_typescript(self.typescript);
+            let mut source_type = source_type.with_typescript(self.typescript);
+            if self.script && source_type.is_unambiguous() {
+                source_type = source_type.with_script(true);
+            }
             return Ok(Source::from_str(self.code, source_type, allocator));
         }
         Source::read_from_file_with_source_type(path, source_type, allocator)
+    }
+
+    fn write_file(&self, _path: &Path, _content: &str) -> io::Result<()> {
+        Err(io::Error::other("cases must not write files"))
+    }
+}
+
+/// Serves the code of many typed cases from memory.
+struct MemoryFileSystem<'c>(FxHashMap<PathBuf, &'c str>);
+
+impl RuntimeFileSystem for MemoryFileSystem<'_> {
+    fn read_source<'a>(
+        &self,
+        path: &Path,
+        source_type: SourceType,
+        allocator: &'a Allocator,
+    ) -> io::Result<Source<'a>> {
+        self.0
+            .get(path)
+            .map(|code| Source::from_str(code, source_type, allocator))
+            .ok_or_else(|| io::Error::other("not a file of a case"))
     }
 
     fn write_file(&self, _path: &Path, _content: &str) -> io::Result<()> {
@@ -187,11 +229,8 @@ fn describe(code: &str, positions: &Positions<'_>, message: &Message) -> Report 
     }
 }
 
-/// Lints one case the way the `oxlint` binary would.
-///
-/// `tasks/eslint_parity` calls it for the comparison tables, and every parity rule's test calls
-/// it for that rule's recorded cases.
-pub fn lint(case: &Case) -> Outcome {
+/// Reads the options of a case the way `oxlint` reads a config file.
+fn build_config(case: &Case) -> Result<(Config, ExternalPluginStore), Outcome> {
     let mut rule = vec![json!("error")];
     rule.extend(case.options.iter().cloned());
     let mut config = json!({
@@ -210,30 +249,29 @@ pub fn lint(case: &Case) -> Outcome {
     if case.eslint_parity {
         config["options"] = json!({ "eslintParity": true });
     }
-    let oxlintrc = match Oxlintrc::deserialize(config) {
-        Ok(oxlintrc) => oxlintrc,
-        Err(error) => return Outcome::Config { config: error.to_string() },
-    };
+    let refused = |config: String| Outcome::Config { config };
+    let oxlintrc = Oxlintrc::deserialize(config).map_err(|error| refused(error.to_string()))?;
     let mut plugins = ExternalPluginStore::default();
     let config = ConfigStoreBuilder::from_oxlintrc(true, oxlintrc, None, &mut plugins, None)
-        .and_then(|builder| builder.build(&mut plugins));
-    let config = match config {
-        Ok(config) => config,
-        Err(error) => return Outcome::Config { config: error.to_string() },
-    };
-    let linter = Linter::new(
-        LintOptions::default(),
-        ConfigStore::new(config, FxHashMap::default(), plugins),
-        None,
-    )
-    .with_fix(FixKind::All);
+        .and_then(|builder| builder.build(&mut plugins))
+        .map_err(|error| refused(error.to_string()))?;
+    Ok((config, plugins))
+}
 
-    let path = case.cwd.join(&case.path);
+/// Runs the rules that need no types, and gives the disable comments that it saw.
+fn lint_syntax(
+    case: &Case,
+    path: &Path,
+    config: Config,
+    plugins: ExternalPluginStore,
+) -> Result<(Vec<Message>, Option<DisableDirectives>), Outcome> {
+    let config = ConfigStore::new(config, FxHashMap::default(), plugins);
+    let linter = Linter::new(LintOptions::default(), config, None).with_fix(FixKind::All);
     let options = LintServiceOptions::new(case.cwd.clone()).with_cross_module(case.cross_module);
     let file_system =
-        CaseFileSystem { path: &path, code: &case.code, typescript: case.typescript };
+        CaseFileSystem { path, code: &case.code, typescript: case.typescript, script: case.script };
     let service = LintService::new(linter, options);
-    let mut messages = service.run_source(&file_system, vec![Arc::<OsStr>::from(path.as_os_str())]);
+    let messages = service.run_source(&file_system, vec![Arc::<OsStr>::from(path.as_os_str())]);
 
     // An error from the parser has no code, or the number of a TypeScript error instead of a rule
     let is_parse_error = |message: &&Message| {
@@ -241,13 +279,150 @@ pub fn lint(case: &Case) -> Outcome {
         code.number.is_none() || code.scope.as_deref() == Some("TS")
     };
     if let Some(error) = messages.iter().find(is_parse_error) {
-        return Outcome::Fatal { fatal: error.error.message.to_string() };
+        return Err(Outcome::Fatal { fatal: error.error.message.to_string() });
     }
+    Ok((messages, service.directives_store().take(path)))
+}
+
+fn describe_all(case: &Case, mut messages: Vec<Message>) -> Outcome {
     messages.sort_by_key(|message| message.span.start);
     let positions = Positions::new(&case.code);
     Outcome::Reports {
         reports: messages.iter().map(|message| describe(&case.code, &positions, message)).collect(),
     }
+}
+
+/// Lints one case the way the `oxlint` binary would.
+///
+/// `tasks/eslint_parity` calls it for the comparison tables, and every parity rule's test calls
+/// it for that rule's recorded cases.
+pub fn lint(case: &Case) -> Outcome {
+    let path = case.cwd.join(&case.path);
+    build_config(case)
+        .and_then(|(config, plugins)| lint_syntax(case, &path, config, plugins))
+        .map_or_else(|outcome| outcome, |(messages, _)| describe_all(case, messages))
+}
+
+/// Text files of a project by their path in it, without projects in its subfolders.
+fn read_project(folder: &Path, inside: &Path, files: &mut Vec<(PathBuf, String)>) {
+    for entry in std::fs::read_dir(folder).into_iter().flatten().flatten() {
+        let (path, name) = (entry.path(), inside.join(entry.file_name()));
+        if !path.is_dir() {
+            files.extend(std::fs::read_to_string(&path).ok().map(|text| (name, text)));
+        } else if !path.join("tsconfig.json").exists() && !path.ends_with("node_modules") {
+            read_project(&path, &name, files);
+        }
+    }
+}
+
+/// Lints typed cases through the type-aware linter that `oxlint` starts.
+///
+/// One process start per case would take hours, so every case gets a copy of its project in
+/// memory and one process lints them all. A copy sits next to the original folder, where
+/// `../tsconfig.json` and `node_modules` are found the same way.
+///
+/// `tasks/eslint_parity` calls it in batches.
+pub fn lint_typed(cases: &[Case]) -> Vec<Outcome> {
+    let mut projects: FxHashMap<&TypedProject, Vec<(PathBuf, String)>> = FxHashMap::default();
+    let mut outcomes: Vec<Option<Outcome>> = vec![None; cases.len()];
+    let mut configs = FxHashMap::default();
+    let mut directives = FxHashMap::default();
+    let mut memory = FxHashMap::default();
+    let mut paths: Vec<(usize, PathBuf)> = vec![];
+    let mut sources = FxHashMap::default();
+
+    for (index, case) in cases.iter().enumerate() {
+        let project = case.typed.as_ref().expect("the caller only passes typed cases");
+        let files = projects.entry(project).or_insert_with(|| {
+            let mut files = vec![];
+            read_project(&project.root, Path::new(""), &mut files);
+            // Type-aware linters only look for this name
+            if project.tsconfig != "tsconfig.json"
+                && let Some(at) = files.iter().position(|(name, _)| name == &project.tsconfig)
+            {
+                let text = files[at].1.replace("./tsconfig.json", "./tsconfig.original.json");
+                for (name, _) in &mut files {
+                    if name == Path::new("tsconfig.json") {
+                        *name = "tsconfig.original.json".into();
+                    }
+                }
+                files.push(("tsconfig.json".into(), text));
+            }
+            files
+        });
+        let mut folder = project.root.clone().into_os_string();
+        folder.push(format!("-case-{index}"));
+        let folder = PathBuf::from(folder);
+        let path = folder.join(&case.path);
+        let checked = build_config(case).and_then(|(config, plugins)| {
+            let (_, found) = lint_syntax(case, &path, config.clone(), plugins)?;
+            Ok((config, found))
+        });
+        match checked {
+            Err(outcome) => outcomes[index] = Some(outcome),
+            Ok((config, found)) => {
+                configs.insert(folder.clone(), config);
+                directives.extend(found.map(|found| (path.clone(), found)));
+                for (name, text) in files {
+                    memory.insert(folder.join(name).to_string_lossy().to_string(), text.clone());
+                }
+                sources.insert(path.clone(), case.code.as_str());
+                paths.push((index, path));
+            }
+        }
+    }
+
+    let cwd = cases.first().map(|case| case.cwd.clone()).unwrap_or_default();
+    let mut plugins = ExternalPluginStore::default();
+    let base = ConfigStoreBuilder::empty().build(&mut plugins).expect("an empty config is valid");
+    let mut messages: FxHashMap<PathBuf, Result<Vec<Message>, String>> = FxHashMap::default();
+    let os_paths: Vec<Arc<OsStr>> = paths.iter().map(|(_, path)| path.as_os_str().into()).collect();
+    let run = TsGoLintState::try_new(&cwd, ConfigStore::new(base, configs, plugins), FixKind::All)
+        .and_then(|state| {
+            let directives = Arc::new(Mutex::new(directives));
+            state.lint_sources(&os_paths, &MemoryFileSystem(sources), &directives, memory)
+        });
+    match run {
+        Ok(found) => {
+            for (path, message) in found {
+                let Some(path) = path else { continue };
+                // A config error is reported on the `tsconfig.json`
+                if path.extension().is_some_and(|extension| extension == "json") {
+                    for (_, case_path) in &paths {
+                        if case_path.starts_with(path.parent().unwrap()) {
+                            let help = message.error.help.clone().unwrap_or_default().to_string();
+                            messages.insert(case_path.clone(), Err(help));
+                        }
+                    }
+                } else if let Ok(messages) = messages.entry(path).or_insert_with(|| Ok(vec![])) {
+                    messages.push(message);
+                }
+            }
+            for (index, path) in paths {
+                outcomes[index] = Some(match messages.remove(&path) {
+                    Some(Err(config)) => Outcome::Config { config },
+                    Some(Ok(messages)) => describe_all(&cases[index], messages),
+                    None => Outcome::Reports { reports: vec![] },
+                });
+            }
+        }
+        // The process stops at the first bad rule or crash, so look for the case that caused it
+        Err(_) if paths.len() > 1 => {
+            let indexes: Vec<usize> = paths.into_iter().map(|(index, _)| index).collect();
+            for half in indexes.chunks(indexes.len().div_ceil(2)) {
+                let part: Vec<Case> = half.iter().map(|index| cases[*index].clone()).collect();
+                for (index, outcome) in half.iter().zip(lint_typed(&part)) {
+                    outcomes[*index] = Some(outcome);
+                }
+            }
+        }
+        Err(error) => {
+            for (index, _) in paths {
+                outcomes[index] = Some(Outcome::Panic { panic: error.clone() });
+            }
+        }
+    }
+    outcomes.into_iter().map(|outcome| outcome.expect("every case has an outcome")).collect()
 }
 
 /// A recorded case with what the published ESLint original reported for it.

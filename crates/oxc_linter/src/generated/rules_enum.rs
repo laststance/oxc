@@ -2781,6 +2781,7 @@ const ESLINT_PARITY_STORYBOOK_STATIC_CSF_PROPERTIES_ID: usize = 911usize;
 const ESLINT_PARITY_STORYBOOK_STORY_EXPORTS_ID: usize = 912usize;
 const ESLINT_PARITY_STORYBOOK_USE_STORYBOOK_EXPECT_ID: usize = 913usize;
 const ESLINT_PARITY_STORYBOOK_USE_STORYBOOK_TESTING_LIBRARY_ID: usize = 914usize;
+const UPSTREAM_RULE_COUNT: usize = 889usize;
 static RULE_NAMES: [&str; 915usize] = [
     ImportConsistentTypeSpecifierStyle::NAME,
     ImportDefault::NAME,
@@ -16018,6 +16019,10 @@ impl RuleEnum {
             Self::EslintParityStorybookUseStorybookExpect(rule) => rule.should_run(ctx),
             Self::EslintParityStorybookUseStorybookTestingLibrary(rule) => rule.should_run(ctx),
         }
+    }
+    #[doc = r" Whether this rule comes from `ESLINT_PARITY_RULES`. Their IDs follow the upstream ones."]
+    pub fn is_eslint_parity(&self) -> bool {
+        self.id() >= UPSTREAM_RULE_COUNT
     }
     #[doc = r" Flags describing this rule's capabilities."]
     pub fn flags(&self) -> RuleFlags {

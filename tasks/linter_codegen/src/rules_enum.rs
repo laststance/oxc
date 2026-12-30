@@ -82,7 +82,12 @@ fn generate_id_constants(rule_entries: &[RuleEntry<'_>]) -> TokenStream {
         })
         .collect();
 
-    quote! { #(#constants)* }
+    let upstream_rule_count = rule_entries.iter().filter(|rule| !rule.is_eslint_parity).count();
+
+    quote! {
+        #(#constants)*
+        const UPSTREAM_RULE_COUNT: usize = #upstream_rule_count;
+    }
 }
 
 fn generate_use_statements(rule_entries: &[RuleEntry<'_>]) -> TokenStream {
@@ -400,6 +405,11 @@ fn generate_rule_enum_impl(rule_entries: &[RuleEntry<'_>]) -> TokenStream {
                 match self {
                     #(#should_run_arms),*
                 }
+            }
+
+            /// Whether this rule comes from `ESLINT_PARITY_RULES`. Their IDs follow the upstream ones.
+            pub fn is_eslint_parity(&self) -> bool {
+                self.id() >= UPSTREAM_RULE_COUNT
             }
 
             /// Flags describing this rule's capabilities.

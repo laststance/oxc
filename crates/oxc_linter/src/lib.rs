@@ -335,6 +335,11 @@ impl Linter {
         self.external_linter.is_some()
     }
 
+    /// Whether the config sets `options.eslintParity`.
+    pub(crate) fn eslint_parity(&self) -> bool {
+        self.config.eslint_parity()
+    }
+
     /// Whether the parser has to collect tokens, for JS plugins or for a rule that reads them.
     pub(crate) fn needs_tokens(&self) -> bool {
         self.needs_tokens

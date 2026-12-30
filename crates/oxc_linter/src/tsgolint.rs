@@ -492,12 +492,29 @@ impl TsGoLintState {
         file_system: &(dyn crate::RuntimeFileSystem + Sync + Send),
         disable_directives_map: &Arc<Mutex<FxHashMap<PathBuf, DisableDirectives>>>,
     ) -> Result<Vec<Message>, String> {
+        let messages =
+            self.lint_sources(paths, file_system, disable_directives_map, FxHashMap::default())?;
+        Ok(messages.into_iter().map(|(_, message)| message).collect())
+    }
+
+    /// Like [`Self::lint_source`], but says which file each message is for.
+    ///
+    /// `eslint_parity::case::lint_typed` calls it with many files at once.
+    ///
+    /// @param `source_overrides` - Files that the type checker reads from memory, such as a
+    /// `tsconfig.json`, without linting them.
+    pub(crate) fn lint_sources(
+        &self,
+        paths: &[Arc<OsStr>],
+        file_system: &(dyn crate::RuntimeFileSystem + Sync + Send),
+        disable_directives_map: &Arc<Mutex<FxHashMap<PathBuf, DisableDirectives>>>,
+        mut source_overrides: FxHashMap<String, String>,
+    ) -> Result<Vec<(Option<PathBuf>, Message)>, String> {
         if paths.is_empty() {
             return Ok(vec![]);
         }
 
         let mut resolved_configs: FxHashMap<PathBuf, ResolvedLinterState> = FxHashMap::default();
-        let mut source_overrides: FxHashMap<String, String> = FxHashMap::default();
         let allocator = Allocator::default();
 
         // Read all sources into overrides
@@ -526,7 +543,7 @@ impl TsGoLintState {
 
         let mut child = self.spawn_tsgolint(&json_input)?;
         let stdout = child.stdout.take().expect("Failed to open tsgolint stdout");
-        let diagnostics = (|| -> Result<Vec<Message>, String> {
+        let diagnostics = (|| -> Result<Vec<(Option<PathBuf>, Message)>, String> {
             let msg_iter = TsGoLintMessageStream::new(stdout);
             let mut result = vec![];
 
@@ -594,7 +611,7 @@ impl TsGoLintState {
                                     Severity::Warning
                                 };
 
-                                result.push(message);
+                                result.push((Some(path), message));
                             }
                             TsGoLintDiagnostic::Internal(e) => {
                                 let span = e
@@ -606,9 +623,10 @@ impl TsGoLintState {
                                     .then_some(e.span)
                                     .flatten()
                                     .unwrap_or_default();
+                                let path = e.file_path.clone();
                                 let mut diagnostic: OxcDiagnostic = e.into();
                                 diagnostic = diagnostic.with_label(span);
-                                result.push(Message::new(diagnostic, PossibleFixes::None));
+                                result.push((path, Message::new(diagnostic, PossibleFixes::None)));
                             }
                         }
                     }

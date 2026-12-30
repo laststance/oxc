@@ -93,6 +93,9 @@ importers:
       '@babel/preset-react':
         specifier: ^7.27.0
         version: 7.29.17(@babel/core@7.29.21(supports-color@7.2.0))(supports-color@7.2.0)
+      '@tsconfig/strictest':
+        specifier: ^2.0.0
+        version: 2.0.9
       '@types/node':
         specifier: ^24.0.0
         version: 24.19.5
@@ -1102,6 +1105,9 @@ packages:
 
   '@rtsao/scc@1.1.0':
     resolution: {integrity: sha512-zt6OdqaDoOnJ1ZYsCYGt9YmWzDXl4vQdKTyJev62gFhRGKdx7mcT54V9KIjg+d2wi9EXsPvAPKe7i7WjfVWB8g==}
+
+  '@tsconfig/strictest@2.0.9':
+    resolution: {integrity: sha512-CbwIySRXoGapLZYXqQHF15cg0wQImJa25Ynmubb7816vnHqTdQrmQlSbZxkJrrBusHLbF1kFbNVn8XtxmQ3EpQ==}
 
   '@types/estree@1.0.11':
     resolution: {integrity: sha512-YBdNe5JcjYR0sPhJW1QIeRCmI11YhYvaRuGCs9+WCeTTb+Yhb2BE2XMe5/wAqF10FK5g3+q1PDhQABfT7aX0gg==}
@@ -3835,6 +3841,8 @@ snapshots:
   '@pkgr/core@0.3.6': {}
 
   '@rtsao/scc@1.1.0': {}
+
+  '@tsconfig/strictest@2.0.9': {}
 
   '@types/estree@1.0.11': {}
 
