@@ -23,6 +23,7 @@ pub use crate::eslint_parity::rules::eslint::no_octal_escape::NoOctalEscape as E
 pub use crate::eslint_parity::rules::eslint::no_path_concat::NoPathConcat as EslintParityEslintNoPathConcat;
 pub use crate::eslint_parity::rules::eslint::no_process_env::NoProcessEnv as EslintParityEslintNoProcessEnv;
 pub use crate::eslint_parity::rules::eslint::no_process_exit::NoProcessExit as EslintParityEslintNoProcessExit;
+pub use crate::eslint_parity::rules::eslint::no_return_await::NoReturnAwait as EslintParityEslintNoReturnAwait;
 pub use crate::eslint_parity::rules::eslint::no_sync::NoSync as EslintParityEslintNoSync;
 pub use crate::eslint_parity::rules::eslint::no_undef_init::NoUndefInit as EslintParityEslintNoUndefInit;
 pub use crate::eslint_parity::rules::eslint::rest_spread_spacing::RestSpreadSpacing as EslintParityEslintRestSpreadSpacing;
@@ -1842,6 +1843,7 @@ pub enum RuleEnum {
     EslintParityEslintNoPathConcat(EslintParityEslintNoPathConcat),
     EslintParityEslintNoProcessEnv(EslintParityEslintNoProcessEnv),
     EslintParityEslintNoProcessExit(EslintParityEslintNoProcessExit),
+    EslintParityEslintNoReturnAwait(EslintParityEslintNoReturnAwait),
     EslintParityEslintNoSync(EslintParityEslintNoSync),
     EslintParityEslintNoUndefInit(EslintParityEslintNoUndefInit),
     EslintParityEslintRestSpreadSpacing(EslintParityEslintRestSpreadSpacing),
@@ -2751,10 +2753,11 @@ const ESLINT_PARITY_ESLINT_NO_OCTAL_ESCAPE_ID: usize = 901usize;
 const ESLINT_PARITY_ESLINT_NO_PATH_CONCAT_ID: usize = 902usize;
 const ESLINT_PARITY_ESLINT_NO_PROCESS_ENV_ID: usize = 903usize;
 const ESLINT_PARITY_ESLINT_NO_PROCESS_EXIT_ID: usize = 904usize;
-const ESLINT_PARITY_ESLINT_NO_SYNC_ID: usize = 905usize;
-const ESLINT_PARITY_ESLINT_NO_UNDEF_INIT_ID: usize = 906usize;
-const ESLINT_PARITY_ESLINT_REST_SPREAD_SPACING_ID: usize = 907usize;
-static RULE_NAMES: [&str; 908usize] = [
+const ESLINT_PARITY_ESLINT_NO_RETURN_AWAIT_ID: usize = 905usize;
+const ESLINT_PARITY_ESLINT_NO_SYNC_ID: usize = 906usize;
+const ESLINT_PARITY_ESLINT_NO_UNDEF_INIT_ID: usize = 907usize;
+const ESLINT_PARITY_ESLINT_REST_SPREAD_SPACING_ID: usize = 908usize;
+static RULE_NAMES: [&str; 909usize] = [
     ImportConsistentTypeSpecifierStyle::NAME,
     ImportDefault::NAME,
     ImportExport::NAME,
@@ -3660,6 +3663,7 @@ static RULE_NAMES: [&str; 908usize] = [
     EslintParityEslintNoPathConcat::NAME,
     EslintParityEslintNoProcessEnv::NAME,
     EslintParityEslintNoProcessExit::NAME,
+    EslintParityEslintNoReturnAwait::NAME,
     EslintParityEslintNoSync::NAME,
     EslintParityEslintNoUndefInit::NAME,
     EslintParityEslintRestSpreadSpacing::NAME,
@@ -4720,6 +4724,7 @@ impl RuleEnum {
             Self::EslintParityEslintNoPathConcat(_) => ESLINT_PARITY_ESLINT_NO_PATH_CONCAT_ID,
             Self::EslintParityEslintNoProcessEnv(_) => ESLINT_PARITY_ESLINT_NO_PROCESS_ENV_ID,
             Self::EslintParityEslintNoProcessExit(_) => ESLINT_PARITY_ESLINT_NO_PROCESS_EXIT_ID,
+            Self::EslintParityEslintNoReturnAwait(_) => ESLINT_PARITY_ESLINT_NO_RETURN_AWAIT_ID,
             Self::EslintParityEslintNoSync(_) => ESLINT_PARITY_ESLINT_NO_SYNC_ID,
             Self::EslintParityEslintNoUndefInit(_) => ESLINT_PARITY_ESLINT_NO_UNDEF_INIT_ID,
             Self::EslintParityEslintRestSpreadSpacing(_) => {
@@ -5833,6 +5838,7 @@ impl RuleEnum {
             Self::EslintParityEslintNoPathConcat(_) => EslintParityEslintNoPathConcat::CATEGORY,
             Self::EslintParityEslintNoProcessEnv(_) => EslintParityEslintNoProcessEnv::CATEGORY,
             Self::EslintParityEslintNoProcessExit(_) => EslintParityEslintNoProcessExit::CATEGORY,
+            Self::EslintParityEslintNoReturnAwait(_) => EslintParityEslintNoReturnAwait::CATEGORY,
             Self::EslintParityEslintNoSync(_) => EslintParityEslintNoSync::CATEGORY,
             Self::EslintParityEslintNoUndefInit(_) => EslintParityEslintNoUndefInit::CATEGORY,
             Self::EslintParityEslintRestSpreadSpacing(_) => {
@@ -6874,6 +6880,7 @@ impl RuleEnum {
             Self::EslintParityEslintNoPathConcat(_) => EslintParityEslintNoPathConcat::FIX,
             Self::EslintParityEslintNoProcessEnv(_) => EslintParityEslintNoProcessEnv::FIX,
             Self::EslintParityEslintNoProcessExit(_) => EslintParityEslintNoProcessExit::FIX,
+            Self::EslintParityEslintNoReturnAwait(_) => EslintParityEslintNoReturnAwait::FIX,
             Self::EslintParityEslintNoSync(_) => EslintParityEslintNoSync::FIX,
             Self::EslintParityEslintNoUndefInit(_) => EslintParityEslintNoUndefInit::FIX,
             Self::EslintParityEslintRestSpreadSpacing(_) => {
@@ -8232,6 +8239,9 @@ impl RuleEnum {
             }
             Self::EslintParityEslintNoProcessExit(_) => {
                 EslintParityEslintNoProcessExit::documentation()
+            }
+            Self::EslintParityEslintNoReturnAwait(_) => {
+                EslintParityEslintNoReturnAwait::documentation()
             }
             Self::EslintParityEslintNoSync(_) => EslintParityEslintNoSync::documentation(),
             Self::EslintParityEslintNoUndefInit(_) => {
@@ -10873,6 +10883,10 @@ impl RuleEnum {
                 EslintParityEslintNoProcessExit::config_schema(generator)
                     .or_else(|| EslintParityEslintNoProcessExit::schema(generator))
             }
+            Self::EslintParityEslintNoReturnAwait(_) => {
+                EslintParityEslintNoReturnAwait::config_schema(generator)
+                    .or_else(|| EslintParityEslintNoReturnAwait::schema(generator))
+            }
             Self::EslintParityEslintNoSync(_) => EslintParityEslintNoSync::config_schema(generator)
                 .or_else(|| EslintParityEslintNoSync::schema(generator)),
             Self::EslintParityEslintNoUndefInit(_) => {
@@ -11792,6 +11806,7 @@ impl RuleEnum {
             Self::EslintParityEslintNoPathConcat(_) => "eslint",
             Self::EslintParityEslintNoProcessEnv(_) => "eslint",
             Self::EslintParityEslintNoProcessExit(_) => "eslint",
+            Self::EslintParityEslintNoReturnAwait(_) => "eslint",
             Self::EslintParityEslintNoSync(_) => "eslint",
             Self::EslintParityEslintNoUndefInit(_) => "eslint",
             Self::EslintParityEslintRestSpreadSpacing(_) => "eslint",
@@ -13877,6 +13892,7 @@ impl RuleEnum {
             Self::EslintParityEslintNoPathConcat(rule) => rule.run(node, ctx),
             Self::EslintParityEslintNoProcessEnv(rule) => rule.run(node, ctx),
             Self::EslintParityEslintNoProcessExit(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintNoReturnAwait(rule) => rule.run(node, ctx),
             Self::EslintParityEslintNoSync(rule) => rule.run(node, ctx),
             Self::EslintParityEslintNoUndefInit(rule) => rule.run(node, ctx),
             Self::EslintParityEslintRestSpreadSpacing(rule) => rule.run(node, ctx),
@@ -14802,6 +14818,7 @@ impl RuleEnum {
             Self::EslintParityEslintNoPathConcat(rule) => rule.run_once(ctx),
             Self::EslintParityEslintNoProcessEnv(rule) => rule.run_once(ctx),
             Self::EslintParityEslintNoProcessExit(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintNoReturnAwait(rule) => rule.run_once(ctx),
             Self::EslintParityEslintNoSync(rule) => rule.run_once(ctx),
             Self::EslintParityEslintNoUndefInit(rule) => rule.run_once(ctx),
             Self::EslintParityEslintRestSpreadSpacing(rule) => rule.run_once(ctx),
@@ -15725,6 +15742,7 @@ impl RuleEnum {
             Self::EslintParityEslintNoPathConcat(rule) => rule.should_run(ctx),
             Self::EslintParityEslintNoProcessEnv(rule) => rule.should_run(ctx),
             Self::EslintParityEslintNoProcessExit(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintNoReturnAwait(rule) => rule.should_run(ctx),
             Self::EslintParityEslintNoSync(rule) => rule.should_run(ctx),
             Self::EslintParityEslintNoUndefInit(rule) => rule.should_run(ctx),
             Self::EslintParityEslintRestSpreadSpacing(rule) => rule.should_run(ctx),
@@ -16790,6 +16808,7 @@ impl RuleEnum {
             Self::EslintParityEslintNoPathConcat(_) => EslintParityEslintNoPathConcat::FLAGS,
             Self::EslintParityEslintNoProcessEnv(_) => EslintParityEslintNoProcessEnv::FLAGS,
             Self::EslintParityEslintNoProcessExit(_) => EslintParityEslintNoProcessExit::FLAGS,
+            Self::EslintParityEslintNoReturnAwait(_) => EslintParityEslintNoReturnAwait::FLAGS,
             Self::EslintParityEslintNoSync(_) => EslintParityEslintNoSync::FLAGS,
             Self::EslintParityEslintNoUndefInit(_) => EslintParityEslintNoUndefInit::FLAGS,
             Self::EslintParityEslintRestSpreadSpacing(_) => {
@@ -17909,6 +17928,7 @@ impl RuleEnum {
             Self::EslintParityEslintNoPathConcat(_) => EslintParityEslintNoPathConcat::VERSION,
             Self::EslintParityEslintNoProcessEnv(_) => EslintParityEslintNoProcessEnv::VERSION,
             Self::EslintParityEslintNoProcessExit(_) => EslintParityEslintNoProcessExit::VERSION,
+            Self::EslintParityEslintNoReturnAwait(_) => EslintParityEslintNoReturnAwait::VERSION,
             Self::EslintParityEslintNoSync(_) => EslintParityEslintNoSync::VERSION,
             Self::EslintParityEslintNoUndefInit(_) => EslintParityEslintNoUndefInit::VERSION,
             Self::EslintParityEslintRestSpreadSpacing(_) => {
@@ -18955,6 +18975,7 @@ impl RuleEnum {
             Self::EslintParityEslintNoPathConcat(_) => EslintParityEslintNoPathConcat::INFO,
             Self::EslintParityEslintNoProcessEnv(_) => EslintParityEslintNoProcessEnv::INFO,
             Self::EslintParityEslintNoProcessExit(_) => EslintParityEslintNoProcessExit::INFO,
+            Self::EslintParityEslintNoReturnAwait(_) => EslintParityEslintNoReturnAwait::INFO,
             Self::EslintParityEslintNoSync(_) => EslintParityEslintNoSync::INFO,
             Self::EslintParityEslintNoUndefInit(_) => EslintParityEslintNoUndefInit::INFO,
             Self::EslintParityEslintRestSpreadSpacing(_) => {
@@ -19874,6 +19895,7 @@ impl RuleEnum {
             Self::EslintParityEslintNoPathConcat(rule) => rule.types_info(),
             Self::EslintParityEslintNoProcessEnv(rule) => rule.types_info(),
             Self::EslintParityEslintNoProcessExit(rule) => rule.types_info(),
+            Self::EslintParityEslintNoReturnAwait(rule) => rule.types_info(),
             Self::EslintParityEslintNoSync(rule) => rule.types_info(),
             Self::EslintParityEslintNoUndefInit(rule) => rule.types_info(),
             Self::EslintParityEslintRestSpreadSpacing(rule) => rule.types_info(),
@@ -20786,6 +20808,7 @@ impl RuleEnum {
             Self::EslintParityEslintNoPathConcat(rule) => rule.run_info(),
             Self::EslintParityEslintNoProcessEnv(rule) => rule.run_info(),
             Self::EslintParityEslintNoProcessExit(rule) => rule.run_info(),
+            Self::EslintParityEslintNoReturnAwait(rule) => rule.run_info(),
             Self::EslintParityEslintNoSync(rule) => rule.run_info(),
             Self::EslintParityEslintNoUndefInit(rule) => rule.run_info(),
             Self::EslintParityEslintRestSpreadSpacing(rule) => rule.run_info(),
@@ -21854,6 +21877,7 @@ pub static ESLINT_PARITY_RULES: std::sync::LazyLock<Vec<RuleEnum>> =
             RuleEnum::EslintParityEslintNoPathConcat(EslintParityEslintNoPathConcat::default()),
             RuleEnum::EslintParityEslintNoProcessEnv(EslintParityEslintNoProcessEnv::default()),
             RuleEnum::EslintParityEslintNoProcessExit(EslintParityEslintNoProcessExit::default()),
+            RuleEnum::EslintParityEslintNoReturnAwait(EslintParityEslintNoReturnAwait::default()),
             RuleEnum::EslintParityEslintNoSync(EslintParityEslintNoSync::default()),
             RuleEnum::EslintParityEslintNoUndefInit(EslintParityEslintNoUndefInit::default()),
             RuleEnum::EslintParityEslintRestSpreadSpacing(
