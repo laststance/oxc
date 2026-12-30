@@ -488,6 +488,7 @@ pub(crate) mod typescript {
     pub mod no_misleading_return_type;
     pub mod no_misused_new;
     pub mod no_misused_promises;
+    pub mod no_mixed_enums;
     pub mod no_namespace;
     pub mod no_non_null_asserted_nullish_coalescing;
     pub mod no_non_null_asserted_optional_chain;
