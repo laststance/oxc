@@ -1,0 +1,14 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+1:35-1:36 Read-only global 'b' should not be modified.
+1:1-1:7 Read-only global 'String' should not be modified.
+1:1-1:7 Read-only global 'String' should not be modified.
+1:1-1:8 Read-only global 'require' should not be modified.
+1:16-1:17 Read-only global 'b' should not be modified.
+1:3-1:9 Read-only global 'Object' should not be modified.
+1:15-1:21 Read-only global 'String' should not be modified.
+1:35-1:36 Read-only global 'b' should not be modified.
+1:1-1:4 Read-only global 'top' should not be modified.
+1:14-1:15 Read-only global 'b' should not be modified.
+1:1-1:6 Read-only global 'Array' should not be modified.
