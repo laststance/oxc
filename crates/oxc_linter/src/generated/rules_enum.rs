@@ -2247,6 +2247,7 @@ pub enum RuleEnum {
     EslintParityTypescriptNoUnsafeCall(EslintParityTypescriptNoUnsafeCall),
     EslintParityTypescriptNoUnsafeMemberAccess(EslintParityTypescriptNoUnsafeMemberAccess),
     EslintParityTypescriptNoUnsafeReturn(EslintParityTypescriptNoUnsafeReturn),
+    EslintParityTypescriptRequireAwait(EslintParityTypescriptRequireAwait),
     EslintParityTypescriptRestrictTemplateExpressions(
         EslintParityTypescriptRestrictTemplateExpressions,
     ),
@@ -3496,44 +3497,45 @@ const ESLINT_PARITY_TYPESCRIPT_NO_UNSAFE_ASSIGNMENT_ID: usize = 1175usize;
 const ESLINT_PARITY_TYPESCRIPT_NO_UNSAFE_CALL_ID: usize = 1176usize;
 const ESLINT_PARITY_TYPESCRIPT_NO_UNSAFE_MEMBER_ACCESS_ID: usize = 1177usize;
 const ESLINT_PARITY_TYPESCRIPT_NO_UNSAFE_RETURN_ID: usize = 1178usize;
-const ESLINT_PARITY_TYPESCRIPT_RESTRICT_TEMPLATE_EXPRESSIONS_ID: usize = 1179usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_ACCESS_STATE_IN_SETSTATE_ID: usize = 1180usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_ARRAY_INDEX_KEY_ID: usize = 1181usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_COUNT_ID: usize = 1182usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_FOR_EACH_ID: usize = 1183usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_MAP_ID: usize = 1184usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_ONLY_ID: usize = 1185usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_TO_ARRAY_ID: usize = 1186usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_CLASS_COMPONENT_ID: usize = 1187usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_CLONE_ELEMENT_ID: usize = 1188usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_COMPONENT_WILL_MOUNT_ID: usize = 1189usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_COMPONENT_WILL_RECEIVE_PROPS_ID: usize = 1190usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_COMPONENT_WILL_UPDATE_ID: usize = 1191usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_CONTEXT_PROVIDER_ID: usize = 1192usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_CREATE_REF_ID: usize = 1193usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_DIRECT_MUTATION_STATE_ID: usize = 1194usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_DUPLICATE_KEY_ID: usize = 1195usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_FORWARD_REF_ID: usize = 1196usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_MISSING_COMPONENT_DISPLAY_NAME_ID: usize = 1197usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_MISSING_CONTEXT_DISPLAY_NAME_ID: usize = 1198usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_MISSING_KEY_ID: usize = 1199usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_MISUSED_CAPTURE_OWNER_STACK_ID: usize = 1200usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_NESTED_COMPONENT_DEFINITIONS_ID: usize = 1201usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_NESTED_LAZY_COMPONENT_DECLARATIONS_ID: usize = 1202usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_SET_STATE_IN_COMPONENT_DID_MOUNT_ID: usize = 1203usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_SET_STATE_IN_COMPONENT_DID_UPDATE_ID: usize = 1204usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_SET_STATE_IN_COMPONENT_WILL_UPDATE_ID: usize = 1205usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_UNNECESSARY_USE_PREFIX_ID: usize = 1206usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_UNSAFE_COMPONENT_WILL_MOUNT_ID: usize = 1207usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_UNSAFE_COMPONENT_WILL_RECEIVE_PROPS_ID: usize = 1208usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_UNSAFE_COMPONENT_WILL_UPDATE_ID: usize = 1209usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_UNSTABLE_CONTEXT_VALUE_ID: usize = 1210usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_UNSTABLE_DEFAULT_PROPS_ID: usize = 1211usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_UNUSED_CLASS_COMPONENT_MEMBERS_ID: usize = 1212usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_UNUSED_STATE_ID: usize = 1213usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_USE_CONTEXT_ID: usize = 1214usize;
+const ESLINT_PARITY_TYPESCRIPT_REQUIRE_AWAIT_ID: usize = 1179usize;
+const ESLINT_PARITY_TYPESCRIPT_RESTRICT_TEMPLATE_EXPRESSIONS_ID: usize = 1180usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_ACCESS_STATE_IN_SETSTATE_ID: usize = 1181usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_ARRAY_INDEX_KEY_ID: usize = 1182usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_COUNT_ID: usize = 1183usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_FOR_EACH_ID: usize = 1184usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_MAP_ID: usize = 1185usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_ONLY_ID: usize = 1186usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_TO_ARRAY_ID: usize = 1187usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_CLASS_COMPONENT_ID: usize = 1188usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_CLONE_ELEMENT_ID: usize = 1189usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_COMPONENT_WILL_MOUNT_ID: usize = 1190usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_COMPONENT_WILL_RECEIVE_PROPS_ID: usize = 1191usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_COMPONENT_WILL_UPDATE_ID: usize = 1192usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_CONTEXT_PROVIDER_ID: usize = 1193usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_CREATE_REF_ID: usize = 1194usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_DIRECT_MUTATION_STATE_ID: usize = 1195usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_DUPLICATE_KEY_ID: usize = 1196usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_FORWARD_REF_ID: usize = 1197usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_MISSING_COMPONENT_DISPLAY_NAME_ID: usize = 1198usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_MISSING_CONTEXT_DISPLAY_NAME_ID: usize = 1199usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_MISSING_KEY_ID: usize = 1200usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_MISUSED_CAPTURE_OWNER_STACK_ID: usize = 1201usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_NESTED_COMPONENT_DEFINITIONS_ID: usize = 1202usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_NESTED_LAZY_COMPONENT_DECLARATIONS_ID: usize = 1203usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_SET_STATE_IN_COMPONENT_DID_MOUNT_ID: usize = 1204usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_SET_STATE_IN_COMPONENT_DID_UPDATE_ID: usize = 1205usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_SET_STATE_IN_COMPONENT_WILL_UPDATE_ID: usize = 1206usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_UNNECESSARY_USE_PREFIX_ID: usize = 1207usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_UNSAFE_COMPONENT_WILL_MOUNT_ID: usize = 1208usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_UNSAFE_COMPONENT_WILL_RECEIVE_PROPS_ID: usize = 1209usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_UNSAFE_COMPONENT_WILL_UPDATE_ID: usize = 1210usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_UNSTABLE_CONTEXT_VALUE_ID: usize = 1211usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_UNSTABLE_DEFAULT_PROPS_ID: usize = 1212usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_UNUSED_CLASS_COMPONENT_MEMBERS_ID: usize = 1213usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_UNUSED_STATE_ID: usize = 1214usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_USE_CONTEXT_ID: usize = 1215usize;
 const UPSTREAM_RULE_COUNT: usize = 889usize;
-static RULE_NAMES: [&str; 1215usize] = [
+static RULE_NAMES: [&str; 1216usize] = [
     ImportConsistentTypeSpecifierStyle::NAME,
     ImportDefault::NAME,
     ImportExport::NAME,
@@ -4713,6 +4715,7 @@ static RULE_NAMES: [&str; 1215usize] = [
     EslintParityTypescriptNoUnsafeCall::NAME,
     EslintParityTypescriptNoUnsafeMemberAccess::NAME,
     EslintParityTypescriptNoUnsafeReturn::NAME,
+    EslintParityTypescriptRequireAwait::NAME,
     EslintParityTypescriptRestrictTemplateExpressions::NAME,
     "x-no-access-state-in-setstate",
     "x-no-array-index-key",
@@ -6513,6 +6516,9 @@ impl RuleEnum {
             }
             Self::EslintParityTypescriptNoUnsafeReturn(_) => {
                 ESLINT_PARITY_TYPESCRIPT_NO_UNSAFE_RETURN_ID
+            }
+            Self::EslintParityTypescriptRequireAwait(_) => {
+                ESLINT_PARITY_TYPESCRIPT_REQUIRE_AWAIT_ID
             }
             Self::EslintParityTypescriptRestrictTemplateExpressions(_) => {
                 ESLINT_PARITY_TYPESCRIPT_RESTRICT_TEMPLATE_EXPRESSIONS_ID
@@ -8450,6 +8456,9 @@ impl RuleEnum {
             Self::EslintParityTypescriptNoUnsafeReturn(_) => {
                 EslintParityTypescriptNoUnsafeReturn::CATEGORY
             }
+            Self::EslintParityTypescriptRequireAwait(_) => {
+                EslintParityTypescriptRequireAwait::CATEGORY
+            }
             Self::EslintParityTypescriptRestrictTemplateExpressions(_) => {
                 EslintParityTypescriptRestrictTemplateExpressions::CATEGORY
             }
@@ -10280,6 +10289,7 @@ impl RuleEnum {
             Self::EslintParityTypescriptNoUnsafeReturn(_) => {
                 EslintParityTypescriptNoUnsafeReturn::FIX
             }
+            Self::EslintParityTypescriptRequireAwait(_) => EslintParityTypescriptRequireAwait::FIX,
             Self::EslintParityTypescriptRestrictTemplateExpressions(_) => {
                 EslintParityTypescriptRestrictTemplateExpressions::FIX
             }
@@ -12528,6 +12538,9 @@ impl RuleEnum {
             }
             Self::EslintParityTypescriptNoUnsafeReturn(_) => {
                 EslintParityTypescriptNoUnsafeReturn::documentation()
+            }
+            Self::EslintParityTypescriptRequireAwait(_) => {
+                EslintParityTypescriptRequireAwait::documentation()
             }
             Self::EslintParityTypescriptRestrictTemplateExpressions(_) => {
                 EslintParityTypescriptRestrictTemplateExpressions::documentation()
@@ -16481,6 +16494,10 @@ impl RuleEnum {
                 EslintParityTypescriptNoUnsafeReturn::config_schema(generator)
                     .or_else(|| EslintParityTypescriptNoUnsafeReturn::schema(generator))
             }
+            Self::EslintParityTypescriptRequireAwait(_) => {
+                EslintParityTypescriptRequireAwait::config_schema(generator)
+                    .or_else(|| EslintParityTypescriptRequireAwait::schema(generator))
+            }
             Self::EslintParityTypescriptRestrictTemplateExpressions(_) => {
                 EslintParityTypescriptRestrictTemplateExpressions::config_schema(generator).or_else(
                     || EslintParityTypescriptRestrictTemplateExpressions::schema(generator),
@@ -18274,6 +18291,9 @@ impl RuleEnum {
             }
             Self::EslintParityTypescriptNoUnsafeReturn(_) => {
                 EslintParityTypescriptNoUnsafeReturn::PLUGIN
+            }
+            Self::EslintParityTypescriptRequireAwait(_) => {
+                EslintParityTypescriptRequireAwait::PLUGIN
             }
             Self::EslintParityTypescriptRestrictTemplateExpressions(_) => {
                 EslintParityTypescriptRestrictTemplateExpressions::PLUGIN
@@ -21429,6 +21449,7 @@ impl RuleEnum {
             Self::EslintParityTypescriptNoUnsafeCall(rule) => rule.run(node, ctx),
             Self::EslintParityTypescriptNoUnsafeMemberAccess(rule) => rule.run(node, ctx),
             Self::EslintParityTypescriptNoUnsafeReturn(rule) => rule.run(node, ctx),
+            Self::EslintParityTypescriptRequireAwait(rule) => rule.run(node, ctx),
             Self::EslintParityTypescriptRestrictTemplateExpressions(rule) => rule.run(node, ctx),
             Self::EslintParityEslintReactXNoAccessStateInSetstate(rule) => rule.run(node, ctx),
             Self::EslintParityEslintReactXNoArrayIndexKey(rule) => rule.run(node, ctx),
@@ -22709,6 +22730,7 @@ impl RuleEnum {
             Self::EslintParityTypescriptNoUnsafeCall(rule) => rule.run_once(ctx),
             Self::EslintParityTypescriptNoUnsafeMemberAccess(rule) => rule.run_once(ctx),
             Self::EslintParityTypescriptNoUnsafeReturn(rule) => rule.run_once(ctx),
+            Self::EslintParityTypescriptRequireAwait(rule) => rule.run_once(ctx),
             Self::EslintParityTypescriptRestrictTemplateExpressions(rule) => rule.run_once(ctx),
             Self::EslintParityEslintReactXNoAccessStateInSetstate(rule) => rule.run_once(ctx),
             Self::EslintParityEslintReactXNoArrayIndexKey(rule) => rule.run_once(ctx),
@@ -24013,6 +24035,7 @@ impl RuleEnum {
             Self::EslintParityTypescriptNoUnsafeCall(rule) => rule.should_run(ctx),
             Self::EslintParityTypescriptNoUnsafeMemberAccess(rule) => rule.should_run(ctx),
             Self::EslintParityTypescriptNoUnsafeReturn(rule) => rule.should_run(ctx),
+            Self::EslintParityTypescriptRequireAwait(rule) => rule.should_run(ctx),
             Self::EslintParityTypescriptRestrictTemplateExpressions(rule) => rule.should_run(ctx),
             Self::EslintParityEslintReactXNoAccessStateInSetstate(rule) => rule.should_run(ctx),
             Self::EslintParityEslintReactXNoArrayIndexKey(rule) => rule.should_run(ctx),
@@ -25838,6 +25861,9 @@ impl RuleEnum {
             }
             Self::EslintParityTypescriptNoUnsafeReturn(_) => {
                 EslintParityTypescriptNoUnsafeReturn::FLAGS
+            }
+            Self::EslintParityTypescriptRequireAwait(_) => {
+                EslintParityTypescriptRequireAwait::FLAGS
             }
             Self::EslintParityTypescriptRestrictTemplateExpressions(_) => {
                 EslintParityTypescriptRestrictTemplateExpressions::FLAGS
@@ -27781,6 +27807,9 @@ impl RuleEnum {
             Self::EslintParityTypescriptNoUnsafeReturn(_) => {
                 EslintParityTypescriptNoUnsafeReturn::VERSION
             }
+            Self::EslintParityTypescriptRequireAwait(_) => {
+                EslintParityTypescriptRequireAwait::VERSION
+            }
             Self::EslintParityTypescriptRestrictTemplateExpressions(_) => {
                 EslintParityTypescriptRestrictTemplateExpressions::VERSION
             }
@@ -29616,6 +29645,7 @@ impl RuleEnum {
             Self::EslintParityTypescriptNoUnsafeReturn(_) => {
                 EslintParityTypescriptNoUnsafeReturn::INFO
             }
+            Self::EslintParityTypescriptRequireAwait(_) => EslintParityTypescriptRequireAwait::INFO,
             Self::EslintParityTypescriptRestrictTemplateExpressions(_) => {
                 EslintParityTypescriptRestrictTemplateExpressions::INFO
             }
@@ -30936,6 +30966,7 @@ impl RuleEnum {
             Self::EslintParityTypescriptNoUnsafeCall(rule) => rule.types_info(),
             Self::EslintParityTypescriptNoUnsafeMemberAccess(rule) => rule.types_info(),
             Self::EslintParityTypescriptNoUnsafeReturn(rule) => rule.types_info(),
+            Self::EslintParityTypescriptRequireAwait(rule) => rule.types_info(),
             Self::EslintParityTypescriptRestrictTemplateExpressions(rule) => rule.types_info(),
             Self::EslintParityEslintReactXNoAccessStateInSetstate(rule) => rule.types_info(),
             Self::EslintParityEslintReactXNoArrayIndexKey(rule) => rule.types_info(),
@@ -32177,6 +32208,7 @@ impl RuleEnum {
             Self::EslintParityTypescriptNoUnsafeCall(rule) => rule.run_info(),
             Self::EslintParityTypescriptNoUnsafeMemberAccess(rule) => rule.run_info(),
             Self::EslintParityTypescriptNoUnsafeReturn(rule) => rule.run_info(),
+            Self::EslintParityTypescriptRequireAwait(rule) => rule.run_info(),
             Self::EslintParityTypescriptRestrictTemplateExpressions(rule) => rule.run_info(),
             Self::EslintParityEslintReactXNoAccessStateInSetstate(rule) => rule.run_info(),
             Self::EslintParityEslintReactXNoArrayIndexKey(rule) => rule.run_info(),
@@ -34002,6 +34034,9 @@ pub static ESLINT_PARITY_RULES: std::sync::LazyLock<Vec<RuleEnum>> =
             RuleEnum::EslintParityTypescriptNoUnsafeReturn(
                 EslintParityTypescriptNoUnsafeReturn::default(),
             ),
+            RuleEnum::EslintParityTypescriptRequireAwait(
+                EslintParityTypescriptRequireAwait::default(),
+            ),
             RuleEnum::EslintParityTypescriptRestrictTemplateExpressions(
                 EslintParityTypescriptRestrictTemplateExpressions::default(),
             ),
@@ -34697,6 +34732,8 @@ pub use crate::eslint_parity::rules::typescript::no_unsafe_call::NoUnsafeCall as
 pub use crate::eslint_parity::rules::typescript::no_unsafe_member_access::NoUnsafeMemberAccess as EslintParityTypescriptNoUnsafeMemberAccess;
 #[rustfmt::skip]
 pub use crate::eslint_parity::rules::typescript::no_unsafe_return::NoUnsafeReturn as EslintParityTypescriptNoUnsafeReturn;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::typescript::require_await::RequireAwait as EslintParityTypescriptRequireAwait;
 #[rustfmt::skip]
 pub use crate::eslint_parity::rules::typescript::restrict_template_expressions::RestrictTemplateExpressions as EslintParityTypescriptRestrictTemplateExpressions;
 #[rustfmt::skip]
