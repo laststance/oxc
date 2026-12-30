@@ -58,7 +58,7 @@ function applyFix(code, { range: [start, end], text }) {
  * at column 0, which is the line break before that line, or on a line behind the last one, which is
  * the end of the file.
  */
-function realEnd(code, { endLine, endColumn }) {
+export function realEnd(code, { endLine, endColumn }) {
   const text = code.replace(/^\uFEFF/u, "");
   const starts = [0, ...Array.from(text.matchAll(/\r\n|[\r\n\u2028\u2029]/gu), (found) => found.index + found[0].length)];
   if (endLine > starts.length) return { endLine: starts.length, endColumn: text.length - starts.at(-1) + 1 };

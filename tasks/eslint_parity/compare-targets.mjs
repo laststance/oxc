@@ -14,7 +14,7 @@ import { availableParallelism } from "node:os";
 import { join, relative } from "node:path";
 import { parseArgs } from "node:util";
 import { Worker, isMainThread, parentPort, workerData } from "node:worker_threads";
-import { NEEDS_ESLINT_9 } from "./lint-original.mjs";
+import { NEEDS_ESLINT_9, realEnd } from "./lint-original.mjs";
 import { loadRules } from "./original-rules.mjs";
 import { PLUGIN_NAMES } from "./runner-case.mjs";
 
@@ -39,10 +39,10 @@ async function portedRules(name, plugin) {
   });
 }
 
-/** Source files that git tracks, without the ones that are too large. */
+/** Source files that git tracks, without the ones that are too large or that ESLint ignores. */
 function filesOf(folder) {
   const all = execFileSync("git", ["-C", folder, "ls-files", "-z", "--cached", "--others", "--exclude-standard"], { encoding: "utf8", maxBuffer: 1 << 28 })
-    .split("\0").filter((file) => /\.[cm]?[jt]sx?$/.test(file)).map((file) => join(folder, file)).filter((file) => existsSync(file) && statSync(file).isFile());
+    .split("\0").filter((file) => /\.[cm]?[jt]sx?$/.test(file) && !/(^|\/)node_modules\//.test(file)).map((file) => join(folder, file)).filter((file) => existsSync(file) && statSync(file).isFile());
   return { files: all.filter((file) => statSync(file).size <= LARGEST_FILE), skipped: all.filter((file) => statSync(file).size > LARGEST_FILE).length };
 }
 
@@ -98,7 +98,9 @@ async function runOriginalShare({ name, rules, files, folder, share, shares }) {
         .filter(({ ruleId, message }) => ruleId && !message.startsWith("Definition for rule"))
         .map(({ ruleId, message, line, column, endLine, endColumn, fix, suggestions }) => ({
           rule: plugin ? ruleId.slice(prefix.length + 1) : ruleId,
-          message, line: Math.max(line, 1), column, endLine, endColumn,
+          // A Rust string cannot hold half an emoji, so the port writes its number
+          message: message.replace(/\p{Surrogate}/gu, (half) => `\\u${half.charCodeAt(0).toString(16)}`),
+          line: Math.max(line, 1), column, ...(endLine !== undefined && realEnd(text, { endLine, endColumn })),
           fix: fix ? edit(fix) : null,
           suggestions: (suggestions ?? []).map((suggestion) => edit(suggestion.fix, suggestion.desc)),
         })),
