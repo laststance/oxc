@@ -298,6 +298,7 @@ pub(crate) mod react {
     pub mod incompatible_library;
     pub mod memo_dependencies;
     pub mod preserve_manual_memoization;
+    pub mod refs;
     pub mod rules_of_hooks;
     pub mod static_components;
     pub mod use_memo;
