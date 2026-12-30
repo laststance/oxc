@@ -13,14 +13,13 @@ use oxc_diagnostics::OxcDiagnostic;
 use oxc_macros::declare_oxc_lint;
 use oxc_semantic::NodeId;
 use oxc_span::{GetSpan, Span};
-use oxc_syntax::number::ToJsString;
 
 use crate::{
     AstNode,
     context::LintContext,
     eslint_parity::utils::{
         ast_utils::get_static_property_name,
-        eslint_react_dom_static_value::{Value, static_value},
+        static_value::{Value, static_value, to_string},
         typescript_b::estree_parent,
     },
     rule::{DefaultRuleConfig, Rule},
@@ -212,14 +211,10 @@ fn method_name<'a>(method: &'a MethodDefinition<'a>, ctx: &LintContext<'a>) -> O
     }
     get_static_property_name(&method.key).or_else(|| {
         match static_value(method.key.as_expression()?, ctx)? {
-            Value::String(text) | Value::BigInt(text) => Some(text),
-            Value::Number(number) => Some(number.to_js_string()),
-            Value::Boolean(value) => Some(value.to_string()),
-            Value::Null => Some("null".to_string()),
-            Value::Undefined => Some("undefined".to_string()),
-            // A symbol is equal to itself only, and to no text
+            // A symbol is equal to the same symbol only, and to no text
+            Value::Symbol(symbol) => Some(format!("\0{symbol:?}")),
             Value::Builtin(path) => Some(format!("\0{path}")),
-            _ => None,
+            value => to_string(&value),
         }
     })
 }

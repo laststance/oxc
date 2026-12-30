@@ -17,10 +17,10 @@ use crate::{
     context::{ContextHost, LintContext},
     eslint_parity::utils::{
         browser_security_b::{
-            BEARER_CREDENTIAL_TERMS, Member, NON_BEARER_SECRET_TERMS, is_test_file, js_text,
-            names_secret,
+            BEARER_CREDENTIAL_TERMS, Member, NON_BEARER_SECRET_TERMS, is_test_file, names_secret,
         },
         browser_security_b_storage::{is_idb_database, is_object_store, key_text},
+        js_text::js_text,
     },
     rule::{DefaultRuleConfig, Rule},
 };

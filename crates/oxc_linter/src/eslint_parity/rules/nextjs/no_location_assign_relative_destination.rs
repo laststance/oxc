@@ -14,7 +14,7 @@ use crate::{
     AstNode,
     config::GlobalValue,
     context::LintContext,
-    eslint_parity::utils::eslint_react_dom_static_value::{Value, static_value},
+    eslint_parity::utils::static_value::{static_value, to_string},
     rule::Rule,
 };
 
@@ -154,7 +154,7 @@ fn static_prefix<'a>(
 ) -> Option<String> {
     let expression = expression.without_parentheses();
     if let Some(value) = static_value(expression, ctx) {
-        return Some(text_of(&value));
+        return to_string(&value);
     }
     // `let a = b; let b = a;` overflows the stack of the original
     if depth > 100 {
@@ -174,22 +174,6 @@ fn static_prefix<'a>(
             static_prefix(last_written(identifier, ctx)?, ctx, depth + 1)
         }
         _ => None,
-    }
-}
-
-/// `String(value)` as far as a scheme can show in it. No other value starts with one.
-fn text_of(value: &Value) -> String {
-    match value {
-        Value::String(text) => text.clone(),
-        Value::Array(items) => items
-            .iter()
-            .map(|item| match item {
-                Value::Undefined | Value::Null => String::new(),
-                item => text_of(item),
-            })
-            .collect::<Vec<_>>()
-            .join(","),
-        _ => String::new(),
     }
 }
 

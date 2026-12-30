@@ -100,9 +100,9 @@ impl ScopeKind {
 #[expect(clippy::struct_field_names, reason = "ESLint has these names")]
 pub struct Scope<'a> {
     pub kind: ScopeKind,
-    pub upper: Option<ScopeIndex>,
     /// Node that opens the scope, which ESLint calls `scope.block`.
     pub block: NodeId,
+    pub upper: Option<ScopeIndex>,
     pub child_scopes: Vec<ScopeIndex>,
     /// Closest scope that holds `var` declarations.
     pub variable_scope: ScopeIndex,
@@ -284,6 +284,13 @@ impl<'a> ScopeManager<'a> {
             .chain(nodes.ancestor_ids(node))
             .find_map(|id| self.scopes_of_node.get(&id)?.last().copied())
             .unwrap_or(Self::GLOBAL)
+    }
+
+    /// Outermost scope that a node opens, which ESLint calls `scopeManager.acquire(node)`.
+    ///
+    /// For a function expression with a name, this is the scope that only holds the name.
+    pub fn acquire(&self, node: NodeId) -> Option<ScopeIndex> {
+        self.scopes_of_node.get(&node)?.first().copied()
     }
 
     /// Variables that a node declares, in source order.
@@ -958,8 +965,8 @@ impl<'a> Builder<'a> {
     fn enter_first(&mut self, block: NodeId) {
         self.manager.scopes.push(Scope {
             kind: ScopeKind::Global,
-            upper: None,
             block,
+            upper: None,
             child_scopes: Vec::new(),
             variable_scope: ScopeManager::GLOBAL,
             is_strict: false,
@@ -984,8 +991,8 @@ impl<'a> Builder<'a> {
         scopes[upper].child_scopes.push(index);
         scopes.push(Scope {
             kind,
-            upper: Some(upper),
             block,
+            upper: Some(upper),
             child_scopes: Vec::new(),
             variable_scope,
             is_strict,

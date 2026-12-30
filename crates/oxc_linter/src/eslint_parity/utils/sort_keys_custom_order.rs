@@ -12,7 +12,7 @@ use oxc_parser::Kind;
 use oxc_span::Span;
 use oxc_syntax::number::ToJsString;
 
-use crate::context::LintContext;
+use crate::{context::LintContext, eslint_parity::utils::ecma_regex::EcmaRegex};
 
 /// Order of the keys that `orderedKeys` does not list.
 #[derive(Debug, Default, Clone, Copy, PartialEq, Eq, Deserialize, JsonSchema)]
@@ -325,8 +325,8 @@ fn matches_segment(pattern: &str, name: &str) -> bool {
     }
     // Only a segment with a wildcard ignores case, on the systems whose file names do
     let ignore_case = is_pattern && cfg!(any(target_os = "macos", target_os = "windows"));
-    regress::Regex::with_flags(&format!("^(?:{regex})$"), if ignore_case { "i" } else { "" })
-        .is_ok_and(|regex| regex.find(name).is_some())
+    EcmaRegex::new(&format!("^(?:{regex})$"), if ignore_case { "i" } else { "" })
+        .is_ok_and(|regex| regex.is_match(name))
 }
 
 /// The regular expression of one path segment, and whether it has any wildcard.

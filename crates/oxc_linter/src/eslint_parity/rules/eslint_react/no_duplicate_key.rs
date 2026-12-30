@@ -9,10 +9,13 @@ use rustc_hash::FxHashMap;
 
 use crate::{
     context::{ContextHost, LintContext},
-    eslint_parity::utils::eslint_react::{
-        ancestors, argument_kind, attribute_text, expression_kind, identifier_name, is_api,
-        is_api_call, is_function, is_plain_attribute, is_same_node, is_type_or_chain_expression,
-        jsx_expression_kind, member_object, parent, unwrap, unwrap_expression,
+    eslint_parity::utils::{
+        eslint_react::{
+            ancestors, argument_kind, expression_kind, identifier_name, is_api, is_api_call,
+            is_function, is_plain_attribute, is_same_node, is_type_or_chain_expression,
+            jsx_expression_kind, member_object, parent, unwrap, unwrap_expression,
+        },
+        js_text::jsx_attribute_text,
     },
     rule::Rule,
 };
@@ -113,7 +116,7 @@ fn report(key: &JSXAttribute<'_>, ctx: &LintContext<'_>) {
 fn has_same_value<'a>(a: &JSXAttribute<'a>, b: &JSXAttribute<'a>, ctx: &LintContext<'a>) -> bool {
     matches!((&a.value, &b.value),
         (Some(JSXAttributeValue::StringLiteral(a)), Some(JSXAttributeValue::StringLiteral(b)))
-            if attribute_text(a, ctx) == attribute_text(b, ctx))
+            if jsx_attribute_text(a, ctx) == jsx_attribute_text(b, ctx))
 }
 
 /// Whether a key is the same for every item of a list.

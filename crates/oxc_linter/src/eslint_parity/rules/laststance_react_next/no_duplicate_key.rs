@@ -1,3 +1,5 @@
+use std::borrow::Cow;
+
 use rustc_hash::{FxHashMap, FxHashSet};
 
 use oxc_ast::{
@@ -10,7 +12,10 @@ use oxc_semantic::NodeId;
 
 use crate::{
     context::LintContext,
-    eslint_parity::utils::laststance_react_next::{estree_parent, jsx_string_bytes, static_callee},
+    eslint_parity::utils::{
+        js_text::{js_text, jsx_attribute_text},
+        laststance_react_next::{estree_parent, static_callee},
+    },
     rule::Rule,
 };
 
@@ -46,8 +51,8 @@ declare_oxc_lint!(
 
 /// A `key` that JavaScript can compare, as the value of an ESTree `Literal`.
 #[derive(PartialEq, Eq, Hash)]
-enum Key {
-    Text(Vec<u8>),
+enum Key<'a> {
+    Text(Cow<'a, str>),
     Number(u64),
     Boolean(bool),
     BigInt(String),
@@ -58,7 +63,7 @@ enum Key {
 /// The keys under one parent, or under one `map` call.
 #[derive(Default)]
 struct Siblings<'a, 'b> {
-    keys: Vec<(&'b JSXAttribute<'a>, Option<Key>)>,
+    keys: Vec<(&'b JSXAttribute<'a>, Option<Key<'a>>)>,
     /// A fixed key in a `map` callback is the same for every item.
     repeats: bool,
 }
@@ -79,7 +84,7 @@ impl Rule for NoDuplicateKey {
             }
             let element = ctx.nodes().parent_id(ctx.nodes().parent_id(node.id()));
             let (parent, _) = estree_parent(element, ctx);
-            let value = static_key(attribute);
+            let value = static_key(attribute, ctx);
             let (root, repeats) = if matches!(
                 ctx.nodes().kind(parent),
                 AstKind::ArrayExpression(_) | AstKind::JSXElement(_) | AstKind::JSXFragment(_)
@@ -120,14 +125,14 @@ impl Rule for NoDuplicateKey {
 }
 
 /// `getStaticKeyValue`: the literal that a `key` is written with. `null` counts as none.
-fn static_key(attribute: &JSXAttribute<'_>) -> Option<Key> {
+fn static_key<'a>(attribute: &JSXAttribute<'a>, ctx: &LintContext<'a>) -> Option<Key<'a>> {
     match attribute.value.as_ref()? {
-        JSXAttributeValue::StringLiteral(literal) => Some(Key::Text(jsx_string_bytes(literal))),
+        JSXAttributeValue::StringLiteral(literal) => {
+            Some(Key::Text(jsx_attribute_text(literal, ctx)))
+        }
         JSXAttributeValue::ExpressionContainer(container) => {
             match container.expression.as_expression()?.without_parentheses() {
-                Expression::StringLiteral(literal) => {
-                    Some(Key::Text(literal.value.as_bytes().to_vec()))
-                }
+                Expression::StringLiteral(literal) => Some(Key::Text(js_text(literal.value))),
                 Expression::NumericLiteral(literal) => Some(Key::Number(literal.value.to_bits())),
                 Expression::BooleanLiteral(literal) => Some(Key::Boolean(literal.value)),
                 Expression::BigIntLiteral(literal) => Some(Key::BigInt(literal.value.to_string())),
