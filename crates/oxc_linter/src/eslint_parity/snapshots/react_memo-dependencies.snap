@@ -1,0 +1,380 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+10:15-10:21 Error: Found missing memoization dependencies
+
+Missing dependencies can cause a value to update less often than it should, resulting in stale UI.
+
+   8 |   const fn = useCallback(() => {
+   9 |     const g = () => {
+> 10 |       return [object];
+     |               ^^^^^^ Missing dependency `object`
+  11 |     };
+  12 |     return g;
+  13 |   });
+9:14-9:18 Error: Found missing memoization dependencies
+
+Missing dependencies can cause a value to update less often than it should, resulting in stale UI.
+
+   7 |   const fn = useCallback(() => {
+   8 |     setPrevKey(key);
+>  9 |     setState(init);
+     |              ^^^^ Missing dependency `init`
+  10 |   });
+  11 |
+  12 |   useMemo(() => {
+
+   6 |
+   7 |   const fn = useCallback(() => {
+>  8 |     setPrevKey(key);
+     |                ^^^ Missing dependency `key`
+   9 |     setState(init);
+  10 |   });
+  11 |
+13:5-13:7 Error: Found missing/extra memoization dependencies
+
+Missing dependencies can cause a value to update less often than it should, resulting in stale UI. Extra dependencies can cause a value to update more often than it should, resulting in performance problems such as excessive renders or effects firing too often.
+
+  11 |
+  12 |   useMemo(() => {
+> 13 |     fn();
+     |     ^^ Missing dependency `fn`
+  14 |   }, [key, init]);
+  15 |
+  16 |   return state;
+
+  12 |   useMemo(() => {
+  13 |     fn();
+> 14 |   }, [key, init]);
+     |       ^^^ Unnecessary dependency `key`
+  15 |
+  16 |   return state;
+  17 | }
+
+  12 |   useMemo(() => {
+  13 |     fn();
+> 14 |   }, [key, init]);
+     |            ^^^^ Unnecessary dependency `init`
+  15 |
+  16 |   return state;
+  17 | }
+1:70-1:71 Error: Found missing memoization dependencies
+
+Missing dependencies can cause a value to update less often than it should, resulting in stale UI.
+
+a.tsx:1:70
+> 1 | function C({a}: P) { const o = {x: 1}; const f = useMemo(() => [o.x, a, ...a.b], []); useEffect(() => { f(a); }, [o]); return f; }
+    |                                                                      ^ Missing dependency `a`
+
+a.tsx:1:65
+> 1 | function C({a}: P) { const o = {x: 1}; const f = useMemo(() => [o.x, a, ...a.b], []); useEffect(() => { f(a); }, [o]); return f; }
+    |                                                                 ^^^ Missing dependency `o.x`
+
+Inferred dependencies: `[a, o.x]`
+11:17-11:24 Error: Found missing/extra memoization dependencies
+
+Missing dependencies can cause a value to update less often than it should, resulting in stale UI. Extra dependencies can cause a value to update more often than it should, resulting in performance problems such as excessive renders or effects firing too often.
+
+error.useMemo-infer-less-specific-conditional-access.ts:11:17
+   9 |       mutate(x);
+  10 |       return {
+> 11 |         value: (propB.x as any).y,
+     |                 ^^^^^^^ Missing dependency `propB.x`
+  12 |       };
+  13 |     }
+  14 |   }, [propA?.a, propB.x.y]);
+
+error.useMemo-infer-less-specific-conditional-access.ts:14:17
+  12 |       };
+  13 |     }
+> 14 |   }, [propA?.a, propB.x.y]);
+     |                 ^^^^^^^^^ Overly precise dependency `propB.x.y`, use `propB.x` instead
+  15 | }
+  16 |
+
+Inferred dependencies: `[propA?.a, propB.x]`
+7:19-7:23 Error: Found missing/extra memoization dependencies
+
+Missing dependencies can cause a value to update less often than it should, resulting in stale UI. Extra dependencies can cause a value to update more often than it should, resulting in performance problems such as excessive renders or effects firing too often.
+
+   5 |   useMemo(() => {
+   6 |     if (cond) {
+>  7 |       setPrevItem(item);
+     |                   ^^^^ Missing dependency `item`
+   8 |       setState(0);
+   9 |     }
+  10 |   }, [cond, key, init]);
+
+   8 |       setState(0);
+   9 |     }
+> 10 |   }, [cond, key, init]);
+     |             ^^^ Unnecessary dependency `key`. Values declared outside of a component/hook should not be listed as dependencies as the component will not re-render if they change
+  11 |
+  12 |   return state;
+  13 | }
+
+   8 |       setState(0);
+   9 |     }
+> 10 |   }, [cond, key, init]);
+     |                  ^^^^ Unnecessary dependency `init`. Values declared outside of a component/hook should not be listed as dependencies as the component will not re-render if they change
+  11 |
+  12 |   return state;
+  13 | }
+11:14-11:22 Error: Found extra memoization dependencies
+
+Extra dependencies can cause a value to update more often than it should, resulting in performance problems such as excessive renders or effects firing too often.
+
+   9 |     return [state];
+  10 |     // error: `setState` is a stable type, but not actually referenced
+> 11 |   }, [state, setState]);
+     |              ^^^^^^^^ Unnecessary dependency `setState`
+  12 |
+  13 |   return 'oops';
+  14 | }
+8:17-8:21 Error: Found missing memoization dependencies
+
+Missing dependencies can cause a value to update less often than it should, resulting in stale UI.
+
+   6 |   const foo = useCallback(
+   7 |     () => {
+>  8 |       arrayPush(item, 1);
+     |                 ^^^^ Missing dependency `item`
+   9 |     }, // eslint-disable-next-line react-hooks/exhaustive-deps
+  10 |     []
+  11 |   );
+1:100-1:108 Error: Found missing memoization dependencies
+
+Missing dependencies can cause a value to update less often than it should, resulting in stale UI.
+
+a.tsx:1:100
+> 1 |  function C({B, a, A, ab}: P) { const f = useCallback(() => { const {q} = ab; const t = (z) => z + a.b["c"]; return A + B + t(q) + ab.x; }, [ab]); return f; }
+    |                                                                                                    ^^^^^^^^ Missing dependency `a.b.c`
+
+a.tsx:1:117
+> 1 |  function C({B, a, A, ab}: P) { const f = useCallback(() => { const {q} = ab; const t = (z) => z + a.b["c"]; return A + B + t(q) + ab.x; }, [ab]); return f; }
+    |                                                                                                                     ^ Missing dependency `A`
+
+a.tsx:1:121
+> 1 |  function C({B, a, A, ab}: P) { const f = useCallback(() => { const {q} = ab; const t = (z) => z + a.b["c"]; return A + B + t(q) + ab.x; }, [ab]); return f; }
+    |                                                                                                                         ^ Missing dependency `B`
+
+Inferred dependencies: `[a.b.c, A, ab, B]`
+11:32-11:38 Error: Found missing memoization dependencies
+
+Missing dependencies can cause a value to update less often than it should, resulting in stale UI.
+
+   9 |   useIdentity();
+  10 |   object.x = 0;
+> 11 |   const array = useMemo(() => [object], []);
+     |                                ^^^^^^ Missing dependency `object`
+  12 |   return array;
+  13 | }
+  14 |
+8:32-8:38 Error: Found missing memoization dependencies
+
+Missing dependencies can cause a value to update less often than it should, resulting in stale UI.
+
+   6 | function useHook() {
+   7 |   const object = makeObject_Primitives();
+>  8 |   const array = useMemo(() => [object], []);
+     |                                ^^^^^^ Missing dependency `object`
+   9 |   return array;
+  10 | }
+  11 |
+1:223-1:224 Error: Found missing memoization dependencies
+
+Missing dependencies can cause a value to update less often than it should, resulting in stale UI.
+
+a.tsx:1:223
+> 1 | function C({a, b, d}: P) { const ref = useRef(null); const [s, setS] = useState(0); const K = 1; let Z = d; const x = useMemo(() => { ref.current; setS(1); K; a.x.y(); b?.c.d; b!.e; (a as any).z; Z.q.w = 1; d['k']; return s; }, [a]); return x; }
+    |                                                                                                                                                                                                                               ^ Missing dependency `s`
+
+a.tsx:1:197
+> 1 | function C({a, b, d}: P) { const ref = useRef(null); const [s, setS] = useState(0); const K = 1; let Z = d; const x = useMemo(() => { ref.current; setS(1); K; a.x.y(); b?.c.d; b!.e; (a as any).z; Z.q.w = 1; d['k']; return s; }, [a]); return x; }
+    |                                                                                                                                                                                                     ^^^ Missing dependency `Z.q`
+
+Inferred dependencies: `[a.x, s, Z.q]`
+1:99-1:104 Error: Found missing memoization dependencies
+
+Missing dependencies can cause a value to update less often than it should, resulting in stale UI.
+
+a.tsx:1:99
+> 1 | function C({B, a, A, ab}: P) { const f = useCallback(() => { const {q} = ab; const t = (z) => z + a.b.c; return A + B + t(q) + ab.x; }, ([ab])); return f; }
+    |                                                                                                   ^^^^^ Missing dependency `a.b.c`
+
+a.tsx:1:113
+> 1 | function C({B, a, A, ab}: P) { const f = useCallback(() => { const {q} = ab; const t = (z) => z + a.b.c; return A + B + t(q) + ab.x; }, ([ab])); return f; }
+    |                                                                                                                 ^ Missing dependency `A`
+
+a.tsx:1:117
+> 1 | function C({B, a, A, ab}: P) { const f = useCallback(() => { const {q} = ab; const t = (z) => z + a.b.c; return A + B + t(q) + ab.x; }, ([ab])); return f; }
+    |                                                                                                                     ^ Missing dependency `B`
+
+Inferred dependencies: `[a.b.c, A, ab, B]`
+1:97-1:104 Error: Found missing memoization dependencies
+
+Missing dependencies can cause a value to update less often than it should, resulting in stale UI.
+
+a.tsx:1:97
+> 1 | function C({a, setA}: P) { const f = useMemo(() => { a[0].b; a[setA]; a.length; for (const x of a.items) { x.y } if (a.q === 1) return `${a.w}`; }, []); return f; }
+    |                                                                                                 ^^^^^^^ Missing dependency `a.items`
+
+a.tsx:1:118
+> 1 | function C({a, setA}: P) { const f = useMemo(() => { a[0].b; a[setA]; a.length; for (const x of a.items) { x.y } if (a.q === 1) return `${a.w}`; }, []); return f; }
+    |                                                                                                                      ^^^ Missing dependency `a.q`
+
+a.tsx:1:139
+> 1 | function C({a, setA}: P) { const f = useMemo(() => { a[0].b; a[setA]; a.length; for (const x of a.items) { x.y } if (a.q === 1) return `${a.w}`; }, []); return f; }
+    |                                                                                                                                           ^^^ Missing dependency `a.w`
+
+Inferred dependencies: `[a.items, a.q, a.w]`
+1:99-1:104 Error: Found missing memoization dependencies
+
+Missing dependencies can cause a value to update less often than it should, resulting in stale UI.
+
+a.tsx:1:99
+> 1 | function C({B, a, A, ab}: P) { const f = useCallback(() => { const {q} = ab; const t = (z) => z + a.b.c; return A + B + t(q) + ab.x; }, [ab]); return f; }
+    |                                                                                                   ^^^^^ Missing dependency `a.b.c`
+
+a.tsx:1:113
+> 1 | function C({B, a, A, ab}: P) { const f = useCallback(() => { const {q} = ab; const t = (z) => z + a.b.c; return A + B + t(q) + ab.x; }, [ab]); return f; }
+    |                                                                                                                 ^ Missing dependency `A`
+
+a.tsx:1:117
+> 1 | function C({B, a, A, ab}: P) { const f = useCallback(() => { const {q} = ab; const t = (z) => z + a.b.c; return A + B + t(q) + ab.x; }, [ab]); return f; }
+    |                                                                                                                     ^ Missing dependency `B`
+
+Inferred dependencies: `[a.b.c, A, ab, B]`
+7:12-7:21 Error: Found missing/extra memoization dependencies
+
+Missing dependencies can cause a value to update less often than it should, resulting in stale UI. Extra dependencies can cause a value to update more often than it should, resulting in performance problems such as excessive renders or effects firing too often.
+
+   5 | function Component({x, y, z}) {
+   6 |   const a = useMemo(() => {
+>  7 |     return x?.y.z?.a;
+     |            ^^^^^^^^^ Missing dependency `x?.y.z?.a`
+   8 |     // error: too precise
+   9 |   }, [x?.y.z?.a.b]);
+  10 |   const b = useMemo(() => {
+
+   7 |     return x?.y.z?.a;
+   8 |     // error: too precise
+>  9 |   }, [x?.y.z?.a.b]);
+     |       ^^^^^^^^^^^ Overly precise dependency `x?.y.z?.a.b`, use `x?.y.z?.a` instead
+  10 |   const b = useMemo(() => {
+  11 |     return x.y.z?.a;
+  12 |     // ok, not our job to type check nullability
+15:12-15:23 Error: Found missing/extra memoization dependencies
+
+Missing dependencies can cause a value to update less often than it should, resulting in stale UI. Extra dependencies can cause a value to update more often than it should, resulting in performance problems such as excessive renders or effects firing too often.
+
+  13 |   }, [x.y.z.a]);
+  14 |   const c = useMemo(() => {
+> 15 |     return x?.y.z.a?.b;
+     |            ^^^^^^^^^^^ Missing dependency `x?.y.z.a?.b`
+  16 |     // error: too precise
+  17 |   }, [x?.y.z.a?.b.z]);
+  18 |   const d = useMemo(() => {
+
+  15 |     return x?.y.z.a?.b;
+  16 |     // error: too precise
+> 17 |   }, [x?.y.z.a?.b.z]);
+     |       ^^^^^^^^^^^^^ Overly precise dependency `x?.y.z.a?.b.z`, use `x?.y.z.a?.b` instead
+  18 |   const d = useMemo(() => {
+  19 |     return x?.y?.[(console.log(y), z?.b)];
+  20 |     // ok
+31:7-31:8 Error: Found extra memoization dependencies
+
+Extra dependencies can cause a value to update more often than it should, resulting in performance problems such as excessive renders or effects firing too often.
+
+  29 |     return [];
+  30 |     // error: unnecessary
+> 31 |   }, [x, y.z, z?.y?.a, UNUSED_GLOBAL]);
+     |       ^ Unnecessary dependency `x`
+  32 |   const ref1 = useRef(null);
+  33 |   const ref2 = useRef(null);
+  34 |   const ref = z ? ref1 : ref2;
+
+  29 |     return [];
+  30 |     // error: unnecessary
+> 31 |   }, [x, y.z, z?.y?.a, UNUSED_GLOBAL]);
+     |          ^^^ Unnecessary dependency `y.z`
+  32 |   const ref1 = useRef(null);
+  33 |   const ref2 = useRef(null);
+  34 |   const ref = z ? ref1 : ref2;
+
+  29 |     return [];
+  30 |     // error: unnecessary
+> 31 |   }, [x, y.z, z?.y?.a, UNUSED_GLOBAL]);
+     |               ^^^^^^^ Unnecessary dependency `z?.y?.a`
+  32 |   const ref1 = useRef(null);
+  33 |   const ref2 = useRef(null);
+  34 |   const ref = z ? ref1 : ref2;
+
+  29 |     return [];
+  30 |     // error: unnecessary
+> 31 |   }, [x, y.z, z?.y?.a, UNUSED_GLOBAL]);
+     |                        ^^^^^^^^^^^^^ Unnecessary dependency `UNUSED_GLOBAL`. Values declared outside of a component/hook should not be listed as dependencies as the component will not re-render if they change
+  32 |   const ref1 = useRef(null);
+  33 |   const ref2 = useRef(null);
+  34 |   const ref = z ? ref1 : ref2;
+37:14-37:17 Error: Found missing memoization dependencies
+
+Missing dependencies can cause a value to update less often than it should, resulting in stale UI.
+
+  35 |   const cb = useMemo(() => {
+  36 |     return () => {
+> 37 |       return ref.current;
+     |              ^^^ Missing dependency `ref`. Refs, setState functions, and other "stable" values generally do not need to be added as dependencies, but this variable may change over time to point to different values
+  38 |     };
+  39 |     // error: ref is a stable type but reactive
+  40 |   }, []);
+7:7-7:24 Error: Found extra memoization dependencies
+
+Extra dependencies can cause a value to update more often than it should, resulting in performance problems such as excessive renders or effects firing too often.
+
+   5 |   const onChange = useCallback(() => {
+   6 |     return ref.current.value;
+>  7 |   }, [ref.current.value]);
+     |       ^^^^^^^^^^^^^^^^^ Unnecessary dependency `ref.current.value`
+   8 |
+   9 |   return <input ref={ref} onChange={onChange} />;
+  10 | }
+1:64-1:71 Error: Found missing/extra memoization dependencies
+
+Missing dependencies can cause a value to update less often than it should, resulting in stale UI. Extra dependencies can cause a value to update more often than it should, resulting in performance problems such as excessive renders or effects firing too often.
+
+a.tsx:1:64
+> 1 | function C(props: P) { const f = useCallback(() => props.a.b + props.a + props.c?.d, [props.a.b.c]); return f; }
+    |                                                                ^^^^^^^ Missing dependency `props.a`
+
+a.tsx:1:74
+> 1 | function C(props: P) { const f = useCallback(() => props.a.b + props.a + props.c?.d, [props.a.b.c]); return f; }
+    |                                                                          ^^^^^^^^^^ Missing dependency `props.c?.d`
+
+a.tsx:1:87
+> 1 | function C(props: P) { const f = useCallback(() => props.a.b + props.a + props.c?.d, [props.a.b.c]); return f; }
+    |                                                                                       ^^^^^^^^^^^ Overly precise dependency `props.a.b.c`, use `props.a` instead
+
+Inferred dependencies: `[props.a, props.c?.d]`
+9:29-9:37 Error: Found missing/extra memoization dependencies
+
+Missing dependencies can cause a value to update less often than it should, resulting in stale UI. Extra dependencies can cause a value to update more often than it should, resulting in performance problems such as excessive renders or effects firing too often.
+
+error.useCallback-aliased-var.ts:9:29
+   7 |   const aliasedProp = x.y.z;
+   8 |
+>  9 |   return useCallback(() => [aliasedX, x.y.z], ([x, aliasedProp]));
+     |                             ^^^^^^^^ Missing dependency `aliasedX`
+  10 | }
+  11 |
+
+error.useCallback-aliased-var.ts:9:52
+   7 |   const aliasedProp = x.y.z;
+   8 |
+>  9 |   return useCallback(() => [aliasedX, x.y.z], ([x, aliasedProp]));
+     |                                                    ^^^^^^^^^^^ Unnecessary dependency `aliasedProp`
+  10 | }
+  11 |
+
+Inferred dependencies: `[aliasedX, x.y.z]`
