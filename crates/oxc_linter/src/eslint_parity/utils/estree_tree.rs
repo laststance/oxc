@@ -73,6 +73,11 @@ impl EstreeTree {
         }
     }
 
+    /// The `Program` node.
+    pub fn root(&self) -> EstreeId {
+        self.root
+    }
+
     /// ESTree name of the node type, for example `Property`.
     pub fn r#type(&self, node: EstreeId) -> &str {
         let (start, end) = self.nodes[node as usize].r#type;

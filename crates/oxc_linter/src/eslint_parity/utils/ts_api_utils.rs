@@ -39,20 +39,12 @@ pub fn is_object_type(ty: P<Type>) -> bool {
     ty.flags().intersects(TypeFlags::Object)
 }
 
-pub fn is_conditional_type(ty: P<Type>) -> bool {
-    ty.flags().intersects(TypeFlags::Conditional)
-}
-
 pub fn is_object_flag_set(ty: P<Type>, flags: ObjectFlags) -> bool {
     ty.object_flags().intersects(flags)
 }
 
 pub fn is_type_reference(ty: P<Type>) -> bool {
     is_object_type(ty) && is_object_flag_set(ty, ObjectFlags::Reference)
-}
-
-pub fn is_tuple_type_reference(ty: P<Type>) -> bool {
-    is_type_reference(ty) && ty.is_tuple_type()
 }
 
 /// The type of an expression that TypeScript could not resolve.

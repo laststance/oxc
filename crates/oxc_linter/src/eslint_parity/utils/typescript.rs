@@ -3,10 +3,10 @@
 //! Function names follow the original, so a rule reads the same in both languages.
 
 use oxc_ast::{AstKind, ast::*};
-use oxc_ast_visit::Visit;
+use oxc_ast_visit::{Visit, walk};
 use oxc_diagnostics::OxcDiagnostic;
 use oxc_parser::{Kind, Token};
-use oxc_semantic::NodeId;
+use oxc_semantic::{NodeId, ScopeFlags};
 use oxc_span::{GetSpan, Span};
 use oxc_syntax::number::ToJsString;
 use oxc_type_aware::{
@@ -45,6 +45,7 @@ pub fn is_same_expression(expression: &Expression<'_>, node: NodeId) -> bool {
 }
 
 /// The parts that a call and `new` have in common.
+#[expect(clippy::struct_field_names, reason = "ESTree has these names")]
 pub struct Callee<'a> {
     pub callee: &'a Expression<'a>,
     pub arguments: &'a [Argument<'a>],
@@ -147,6 +148,11 @@ pub fn assignment_target_node<'a>(target: &'a AssignmentTarget<'a>) -> AstKind<'
         AssignmentTarget::ArrayAssignmentTarget(it) => AstKind::ArrayAssignmentTarget(it),
         AssignmentTarget::ObjectAssignmentTarget(it) => AstKind::ObjectAssignmentTarget(it),
     }
+}
+
+/// Text that a computed key turns into, if it is known without running the code.
+pub fn get_static_string<'a>(key: &'a Expression<'a>, ctx: &LintContext<'a>) -> Option<String> {
+    static_value(key, ctx).as_ref().and_then(value_to_string)
 }
 
 /// `String(value)`.
@@ -317,6 +323,7 @@ pub enum OperatorPrecedence {
     Primary,
 }
 
+#[expect(clippy::match_same_arms, reason = "the arms are in the order of the original")]
 pub fn get_operator_precedence_for_node(node: AstKind<'_>) -> OperatorPrecedence {
     use OperatorPrecedence as P;
     match node {
@@ -897,4 +904,177 @@ pub fn get_literal_property_names(ty: P<Type>) -> Option<Vec<String>> {
 /// Whether the project has `noUncheckedIndexedAccess` on. It only works with `strictNullChecks`.
 pub fn is_no_unchecked_indexed_access(types: &TypeServices) -> bool {
     types.program.options().no_unchecked_indexed_access.is_true() && is_strict_null_checks(types)
+}
+
+/// The node of a target such as `a.b` in `a.b++`.
+pub fn simple_assignment_target_node<'a>(target: &'a SimpleAssignmentTarget<'a>) -> AstKind<'a> {
+    match target {
+        SimpleAssignmentTarget::AssignmentTargetIdentifier(it) => AstKind::IdentifierReference(it),
+        SimpleAssignmentTarget::TSAsExpression(it) => AstKind::TSAsExpression(it),
+        SimpleAssignmentTarget::TSSatisfiesExpression(it) => AstKind::TSSatisfiesExpression(it),
+        SimpleAssignmentTarget::TSNonNullExpression(it) => AstKind::TSNonNullExpression(it),
+        SimpleAssignmentTarget::TSTypeAssertion(it) => AstKind::TSTypeAssertion(it),
+        SimpleAssignmentTarget::ComputedMemberExpression(it) => {
+            AstKind::ComputedMemberExpression(it)
+        }
+        SimpleAssignmentTarget::StaticMemberExpression(it) => AstKind::StaticMemberExpression(it),
+        SimpleAssignmentTarget::PrivateFieldExpression(it) => AstKind::PrivateFieldExpression(it),
+    }
+}
+
+/// Operator and operands of an expression that calculates with numbers or compares their size.
+///
+/// `+` is not here, because other rules check it, and unary `+` is a conversion that someone asked
+/// for.
+pub fn get_checked_operands(node: AstKind<'_>) -> Option<(&'static str, Vec<AstKind<'_>>)> {
+    fn without_parentheses<'a>(expression: &'a Expression<'a>) -> AstKind<'a> {
+        AstKind::from_expression(unparenthesized(expression))
+    }
+    match node {
+        AstKind::BinaryExpression(it) => {
+            let operator = it.operator;
+            let is_checked = operator.is_arithmetic() && operator != BinaryOperator::Addition
+                || operator.is_bitwise()
+                || operator.is_compare();
+            let operands = vec![without_parentheses(&it.left), without_parentheses(&it.right)];
+            is_checked.then(|| (operator.as_str(), operands))
+        }
+        AstKind::AssignmentExpression(it) => {
+            let operator = it.operator;
+            let is_checked = operator.is_arithmetic() && operator != AssignmentOperator::Addition
+                || operator.is_bitwise();
+            let operands = vec![assignment_target_node(&it.left), without_parentheses(&it.right)];
+            is_checked.then(|| (operator.as_str(), operands))
+        }
+        AstKind::UnaryExpression(it) => {
+            matches!(it.operator, UnaryOperator::UnaryNegation | UnaryOperator::BitwiseNot)
+                .then(|| (it.operator.as_str(), vec![without_parentheses(&it.argument)]))
+        }
+        AstKind::UpdateExpression(it) => {
+            Some((it.operator.as_str(), vec![simple_assignment_target_node(&it.argument)]))
+        }
+        _ => None,
+    }
+}
+
+/// Whether running the expression can change something. Getters do not count.
+pub fn has_side_effect(expression: &Expression<'_>) -> bool {
+    struct FindSideEffect(bool);
+    impl<'a> Visit<'a> for FindSideEffect {
+        fn visit_function(&mut self, _: &Function<'a>, _: ScopeFlags) {}
+        fn visit_arrow_function_expression(&mut self, _: &ArrowFunctionExpression<'a>) {}
+
+        fn visit_assignment_expression(&mut self, _: &AssignmentExpression<'a>) {
+            self.0 = true;
+        }
+        fn visit_await_expression(&mut self, _: &AwaitExpression<'a>) {
+            self.0 = true;
+        }
+        fn visit_call_expression(&mut self, _: &CallExpression<'a>) {
+            self.0 = true;
+        }
+        fn visit_import_expression(&mut self, _: &ImportExpression<'a>) {
+            self.0 = true;
+        }
+        fn visit_new_expression(&mut self, _: &NewExpression<'a>) {
+            self.0 = true;
+        }
+        fn visit_update_expression(&mut self, _: &UpdateExpression<'a>) {
+            self.0 = true;
+        }
+        fn visit_yield_expression(&mut self, _: &YieldExpression<'a>) {
+            self.0 = true;
+        }
+        fn visit_unary_expression(&mut self, it: &UnaryExpression<'a>) {
+            if it.operator == UnaryOperator::Delete {
+                self.0 = true;
+            } else {
+                walk::walk_unary_expression(self, it);
+            }
+        }
+    }
+    let mut found = FindSideEffect(false);
+    found.visit_expression(expression);
+    found.0
+}
+
+/// Whether code writes to the node or deletes it, also inside of a pattern.
+pub fn is_assignee(node: NodeId, ctx: &LintContext<'_>) -> bool {
+    let parent = estree_parent_node(node, ctx);
+    match parent.kind() {
+        AstKind::AssignmentExpression(it) => !is_same_expression(&it.right, node),
+        AstKind::AssignmentTargetWithDefault(it) => !is_same_expression(&it.init, node),
+        AstKind::ForInStatement(it) => !is_same_expression(&it.right, node),
+        AstKind::ForOfStatement(it) => !is_same_expression(&it.right, node),
+        // A computed name in a pattern is only read
+        AstKind::AssignmentTargetPropertyProperty(it) => {
+            property_key_node(&it.name).node_id() != node
+        }
+        AstKind::UnaryExpression(it) => it.operator == UnaryOperator::Delete,
+        AstKind::UpdateExpression(_)
+        | AstKind::ArrayAssignmentTarget(_)
+        | AstKind::AssignmentTargetRest(_) => true,
+        AstKind::ChainExpression(_)
+        | AstKind::TSNonNullExpression(_)
+        | AstKind::TSAsExpression(_)
+        | AstKind::TSTypeAssertion(_)
+        | AstKind::TSSatisfiesExpression(_) => is_assignee(parent.id(), ctx),
+        _ => false,
+    }
+}
+
+/// Name of a member as the original compares it. A symbol such as `Symbol.iterator` has one too.
+fn member_key<'a>(key: &'a PropertyKey<'a>, ctx: &LintContext<'a>) -> Option<String> {
+    get_static_property_name(key, ctx).or_else(|| match static_value(key.as_expression()?, ctx)? {
+        Value::Builtin(path) => Some(path.into_owned()),
+        _ => None,
+    })
+}
+
+/// Whether other declarations without a body belong to this function or method.
+pub fn has_overload_signatures<'a>(node: AstKind<'a>, ctx: &LintContext<'a>) -> bool {
+    fn statements_of(node: AstKind<'_>) -> &[Statement<'_>] {
+        match node {
+            AstKind::Program(it) => &it.body,
+            AstKind::BlockStatement(it) => &it.body,
+            AstKind::FunctionBody(it) => &it.statements,
+            AstKind::StaticBlock(it) => &it.body,
+            AstKind::TSModuleBlock(it) => &it.body,
+            _ => &[],
+        }
+    }
+    let is_signature = |it: &Function<'a>| it.r#type == FunctionType::TSDeclareFunction;
+    let parent = ctx.nodes().parent_node(node.node_id());
+    let function = match node {
+        AstKind::MethodDefinition(method) => {
+            let AstKind::ClassBody(body) = parent.kind() else { return false };
+            let key = member_key(&method.key, ctx);
+            return body.body.iter().any(|member| {
+                matches!(member, ClassElement::MethodDefinition(it)
+                    if it.value.body.is_none()
+                        && !it.r#type.is_abstract()
+                        && member_key(&it.key, ctx) == key)
+            });
+        }
+        AstKind::Function(it) => it,
+        _ => return false,
+    };
+    let is_same = |it: &Function<'a>| {
+        is_signature(it)
+            && it.id.as_ref().map(|id| id.name) == function.id.as_ref().map(|id| id.name)
+    };
+    let around = || statements_of(ctx.nodes().parent_kind(parent.id()));
+    match parent.kind() {
+        AstKind::ExportDefaultDeclaration(_) => around().iter().any(|statement| {
+            matches!(statement, Statement::ExportDefaultDeclaration(it)
+                if matches!(&it.declaration, ExportDefaultDeclarationKind::FunctionDeclaration(it) if is_signature(it)))
+        }),
+        AstKind::ExportDeclaration(_) => around().iter().any(|statement| {
+            matches!(statement, Statement::ExportDeclaration(it)
+                if matches!(&it.declaration, Declaration::FunctionDeclaration(it) if is_same(it)))
+        }),
+        _ => statements_of(parent.kind())
+            .iter()
+            .any(|statement| matches!(statement, Statement::FunctionDeclaration(it) if is_same(it))),
+    }
 }

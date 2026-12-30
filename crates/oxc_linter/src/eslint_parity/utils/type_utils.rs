@@ -4,7 +4,7 @@
 
 use std::path::Path;
 
-use rustc_hash::FxHashSet;
+use cow_utils::CowUtils;
 use schemars::{JsonSchema, SchemaGenerator, schema::Schema};
 use serde::{Deserialize, Serialize};
 
@@ -12,7 +12,7 @@ use oxc_ast::ast::Expression;
 use oxc_type_aware::{
     TypeServices,
     ast::{self, CheckFlags, Kind, Node, SourceFile, Symbol, SymbolFlags},
-    checker::{Checker, ContextFlags, ObjectFlags, Type, TypeFlags},
+    checker::{Checker, ContextFlags, Type, TypeFlags},
     compiler::Program,
     core::P,
 };
@@ -20,10 +20,9 @@ use oxc_type_aware::{
 use super::{
     ecma_regex::EcmaRegex,
     ts_api_utils::{
-        self, call_signatures, construct_signatures, intersection_constituents, intrinsic_name,
-        is_falsy_type, is_intrinsic_error_type, is_object_type, is_symbol_flag_set,
-        is_thenable_type, is_true_literal_type, is_type_parameter, is_type_reference,
-        type_constituents, union_constituents,
+        self, intersection_constituents, intrinsic_name, is_falsy_type, is_intrinsic_error_type,
+        is_symbol_flag_set, is_thenable_type, is_true_literal_type, is_type_parameter,
+        is_type_reference, type_constituents, union_constituents,
     },
     typescript::unparenthesized,
 };
@@ -114,24 +113,6 @@ pub fn is_promise_constructor_like(program: &Program, checker: &mut Checker, ty:
     is_builtin_symbol_like(program, checker, ty, &["PromiseConstructor"])
 }
 
-pub fn is_error_like(program: &Program, checker: &mut Checker, ty: P<Type>) -> bool {
-    is_builtin_symbol_like(program, checker, ty, &["Error"])
-}
-
-/// Whether the type is `Readonly<Error>`.
-pub fn is_readonly_error_like(program: &Program, checker: &mut Checker, ty: P<Type>) -> bool {
-    is_builtin_symbol_like_recurser(checker, ty, &mut |checker, part| {
-        let Some(alias) = part.alias() else { return Some(false) };
-        let [argument, ..] = alias.type_arguments() else { return Some(false) };
-        let is_readonly = alias.symbol().is_some_and(|symbol| symbol.name() == "Readonly");
-        (is_symbol_from_default_library(program, alias.symbol())
-            && is_readonly
-            && (is_error_like(program, checker, *argument)
-                || is_readonly_error_like(program, checker, *argument)))
-        .then_some(true)
-    })
-}
-
 /// Whether the type, or one that it extends, is one of these types from TypeScript's own library.
 pub fn is_builtin_symbol_like(
     program: &Program,
@@ -182,43 +163,6 @@ pub fn is_builtin_symbol_like_recurser(
             .any(|base| is_builtin_symbol_like_recurser(checker, *base, predicate));
     }
     false
-}
-
-/// Whether the type is, extends or is made of the named types.
-///
-/// @param `allow_any` - Whether `any` and `unknown` count as another type.
-/// @param `match_any_instead` - Whether one matching part is enough.
-pub fn contains_all_types_by_name(
-    checker: &mut Checker,
-    ty: P<Type>,
-    allow_any: bool,
-    names: &FxHashSet<String>,
-    match_any_instead: bool,
-) -> bool {
-    if is_type_flag_set(ty, TypeFlags::Any | TypeFlags::Unknown) {
-        return !allow_any;
-    }
-    let ty = if is_type_reference(ty) { ty.target().unwrap_or(ty) } else { ty };
-    if ty.symbol().is_some_and(|symbol| names.contains(symbol.name())) {
-        return true;
-    }
-    let is_composed = ty.is_union() || ty.is_intersection();
-    let parts = if is_composed {
-        ty.types()
-    } else if ty.object_flags().intersects(ObjectFlags::ClassOrInterface) {
-        checker.get_base_types(ty)
-    } else {
-        return false;
-    };
-    let mut matches = |part: &P<Type>| {
-        contains_all_types_by_name(checker, *part, allow_any, names, match_any_instead)
-    };
-    if match_any_instead {
-        parts.iter().any(matches)
-    } else {
-        // A type that extends nothing does not match
-        (is_composed || !parts.is_empty()) && parts.iter().all(&mut matches)
-    }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -310,11 +254,6 @@ pub fn heritage_clauses(node: P<Node>) -> &'static [P<Node>] {
     clauses.map_or(&[], |clauses| clauses.nodes())
 }
 
-/// First declaration of what a node names.
-pub fn get_declaration(checker: &mut Checker, node: P<Node>) -> Option<P<Node>> {
-    checker.get_symbol_at_location_exported(node)?.declarations().first().copied()
-}
-
 /// Name of a type. Everything that is a string at runtime gives `string`.
 pub fn get_type_name(checker: &mut Checker, ty: P<Type>) -> String {
     let string = || "string".to_string();
@@ -337,38 +276,7 @@ pub fn get_type_name(checker: &mut Checker, ty: P<Type>) -> String {
     {
         return string();
     }
-    checker.type_to_string_exported(ty)
-}
-
-/// Whether the type is a branded literal, such as `'a' & { __brand: 'id' }`, or a union of those.
-pub fn is_type_branded_literal_like(checker: &mut Checker, ty: P<Type>) -> bool {
-    union_constituents(&ty).iter().all(|part| {
-        if !part.is_intersection() {
-            return false;
-        }
-        let (mut had_object, mut had_primitive) = (false, false);
-        for constituent in part.types() {
-            if is_object_type(*constituent)
-                && call_signatures(checker, *constituent).is_empty()
-                && construct_signatures(checker, *constituent).is_empty()
-            {
-                had_object = true;
-            } else if constituent.flags().intersects(
-                TypeFlags::StringLiteral
-                    | TypeFlags::NumberLiteral
-                    | TypeFlags::BigIntLiteral
-                    | TypeFlags::BigInt
-                    | TypeFlags::Number
-                    | TypeFlags::String
-                    | TypeFlags::TemplateLiteral,
-            ) {
-                had_primitive = true;
-            } else {
-                return false;
-            }
-        }
-        had_object && had_primitive
-    })
+    checker.type_text(ty)
 }
 
 /// Finds an `any` that goes to a place of another type, also inside of type arguments.
@@ -833,4 +741,60 @@ pub fn is_possibly_truthy(checker: &Checker, ty: P<Type>) -> bool {
         // An intersection such as `"" & { brand: string }` is always falsy
         intersection_constituents(part).iter().all(|part| !is_falsy_type(checker, *part))
     })
+}
+
+/// Whether every part of the type is a number.
+pub fn is_number_like(ty: P<Type>) -> bool {
+    union_constituents(&ty).iter().all(|part| {
+        intersection_constituents(part)
+            .iter()
+            .any(|part| part.flags().intersects(TypeFlags::NumberLike))
+    })
+}
+
+/// `checker.typeToString(type)` with the quotes of TypeScript 6.
+pub trait TypeText {
+    fn type_text(&mut self, ty: P<Type>) -> String;
+}
+
+impl TypeText for Checker {
+    fn type_text(&mut self, ty: P<Type>) -> String {
+        let text = self.type_to_string_exported(ty);
+        if text.contains('\'') { with_double_quotes(&text) } else { text }
+    }
+}
+
+/// Changes `'a'` to `"a"` in the text of a type.
+///
+/// TypeScript 7 copies the constraint of a type parameter from the code, quotes included. Version 6
+/// writes the literal again. Both leave the names of properties, as in `{ 'x-y': 1 }`.
+fn with_double_quotes(text: &str) -> String {
+    let mut result = String::with_capacity(text.len());
+    let mut rest = text;
+    while let Some(start) = rest.find(['\'', '"', '`']) {
+        let quote = rest[start..].chars().next().unwrap_or_default();
+        let mut end = start + 1;
+        let mut is_escaped = false;
+        for char in rest[start + 1..].chars() {
+            end += char.len_utf8();
+            if !is_escaped && char == quote {
+                break;
+            }
+            is_escaped = !is_escaped && char == '\\';
+        }
+        let literal = &rest[start..end];
+        let is_name = rest[end..].starts_with([':', '?', '(', '<']);
+        result.push_str(&rest[..start]);
+        if quote == '\'' && !is_name && literal.len() > 1 && literal.ends_with('\'') {
+            result.push('"');
+            let inner = literal[1..literal.len() - 1].cow_replace("\\'", "'").into_owned();
+            result.push_str(&inner.cow_replace('"', "\\\""));
+            result.push('"');
+        } else {
+            result.push_str(literal);
+        }
+        rest = &rest[end..];
+    }
+    result.push_str(rest);
+    result
 }
