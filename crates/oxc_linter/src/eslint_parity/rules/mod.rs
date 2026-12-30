@@ -8,6 +8,7 @@ pub(crate) mod eslint {
     pub mod max_len;
     pub mod multiline_comment_style;
     pub mod no_debugger;
+    pub mod no_extra_parens;
     pub mod padding_line_between_statements;
     pub mod rest_spread_spacing;
 }
