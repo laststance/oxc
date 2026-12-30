@@ -292,6 +292,7 @@ pub(crate) mod nextjs {
 pub(crate) mod react {
     pub mod capitalized_calls;
     pub mod exhaustive_deps;
+    pub mod exhaustive_effect_dependencies;
     pub mod globals;
     pub mod hooks;
     pub mod immutability;
