@@ -10,13 +10,13 @@ use oxc_ast::{AstKind, ast::*};
 use oxc_diagnostics::OxcDiagnostic;
 use oxc_macros::declare_oxc_lint;
 use oxc_span::{GetSpan, Span};
-use oxc_syntax::{node::NodeId, symbol::SymbolId};
+use oxc_syntax::node::NodeId;
 
 use crate::{
     context::LintContext,
     eslint_parity::utils::browser_security_a::{
-        Member, MemberKey, element_at, es_parent, fold_to_array, identifier, is_test_file, js_text,
-        js_trim, object_key_name, resolve_initializer, static_string,
+        Member, MemberKey, declared_variable, element_at, es_parent, fold_to_array, identifier,
+        is_test_file, js_text, js_trim, object_key_name, resolve_initializer, static_string,
     },
     rule::{DefaultRuleConfig, Rule},
 };
@@ -274,33 +274,36 @@ fn parameter_literals<'a>(ctx: &LintContext<'a>, argument: &'a Expression<'a>) -
         .map(|index| index + usize::from(this));
 
     // The variables that the function, or the declarator holding it, declares
-    let mut declared: SmallVec<SymbolId, 4> = SmallVec::new();
+    let mut declared: SmallVec<_, 4> = SmallVec::new();
     let owner = es_parent(ctx, function.id());
     if let AstKind::VariableDeclarator(declarator) = owner.kind() {
-        declared.extend(declarator.id.get_binding_identifiers().iter().map(|id| id.symbol_id()));
+        let identifiers = declarator.id.get_binding_identifiers();
+        declared.extend(identifiers.into_iter().map(|id| declared_variable(ctx, owner.id(), id)));
     } else {
-        if let AstKind::Function(it) = function.kind() {
-            declared.extend(it.id.as_ref().map(BindingIdentifier::symbol_id));
-        }
-        let parameters = match function.kind() {
-            AstKind::Function(it) => &it.params,
+        let list = match function.kind() {
+            AstKind::Function(it) => {
+                declared.extend(it.id.iter().map(|id| declared_variable(ctx, function.id(), id)));
+                &it.params
+            }
             AstKind::ArrowFunctionExpression(it) => &it.params,
             _ => return Vec::new(),
         };
-        for item in &parameters.items {
-            declared.extend(item.pattern.get_binding_identifiers().iter().map(|id| id.symbol_id()));
-        }
-        if let Some(rest) = &parameters.rest {
+        let patterns = list
+            .items
+            .iter()
+            .map(|item| &item.pattern)
+            .chain(list.rest.iter().map(|rest| &rest.rest.argument));
+        for pattern in patterns {
+            let identifiers = pattern.get_binding_identifiers();
             declared.extend(
-                rest.rest.argument.get_binding_identifiers().iter().map(|id| id.symbol_id()),
+                identifiers.into_iter().map(|id| declared_variable(ctx, list.node_id(), id)),
             );
         }
     }
 
     let mut names: Vec<String> = Vec::new();
-    for symbol in declared {
-        for reference in scoping.get_resolved_reference_ids(symbol) {
-            let node_id = scoping.get_reference(*reference).node_id();
+    for variable in declared {
+        for node_id in variable.reference_nodes(ctx) {
             let arguments = match es_parent(ctx, node_id).kind() {
                 AstKind::CallExpression(call)
                     if call.callee.without_parentheses().node_id() == node_id =>

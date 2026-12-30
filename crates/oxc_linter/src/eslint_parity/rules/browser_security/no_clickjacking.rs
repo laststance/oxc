@@ -8,16 +8,16 @@ use oxc_ast::{AstKind, ast::*};
 use oxc_diagnostics::OxcDiagnostic;
 use oxc_macros::declare_oxc_lint;
 use oxc_span::{GetSpan, Span};
-use oxc_syntax::{node::NodeId, symbol::SymbolId};
+use oxc_syntax::node::NodeId;
 
 use crate::{
     context::LintContext,
     eslint_parity::{
         source_code::is_whitespace,
         utils::browser_security_a::{
-            Member, MemberKey, es_parent, identifier, is_fetch_directive_name, is_input_safe,
-            js_text, js_trim, literal_value, object_key_name, parse_policy, resolve_initializer,
-            table_element,
+            Member, MemberKey, declared_variable, es_parent, identifier, is_fetch_directive_name,
+            is_input_safe, js_text, js_trim, literal_value, object_key_name, parse_policy,
+            resolve_initializer, table_element,
         },
     },
     rule::{DefaultRuleConfig, Rule},
@@ -373,22 +373,25 @@ fn runs_only_inside(ctx: &LintContext<'_>, function: NodeId, guard: Span) -> boo
     if matches!(parent.kind(), AstKind::CallExpression(_)) {
         return true;
     }
-    let mut symbols: SmallVec<SymbolId, 2> = SmallVec::new();
-    match ctx.nodes().kind(function) {
+    let declared: SmallVec<_, 2> = match ctx.nodes().kind(function) {
         AstKind::Function(declaration) if declaration.is_declaration() => {
-            symbols.extend(declaration.id.as_ref().map(BindingIdentifier::symbol_id));
+            declaration.id.iter().map(|id| declared_variable(ctx, function, id)).collect()
         }
         _ => {
             let AstKind::VariableDeclarator(declarator) = parent.kind() else { return false };
-            symbols.extend(declarator.id.get_binding_identifiers().iter().map(|id| id.symbol_id()));
+            declarator
+                .id
+                .get_binding_identifiers()
+                .into_iter()
+                .map(|id| declared_variable(ctx, parent.id(), id))
+                .collect()
         }
-    }
-    let scoping = ctx.scoping();
-    symbols.into_iter().all(|symbol| {
-        scoping.get_resolved_reference_ids(symbol).iter().all(|reference| {
-            let node_id = scoping.get_reference(*reference).node_id();
-            guard.contains_inclusive(ctx.nodes().kind(node_id).span())
-        })
+    };
+    declared.iter().all(|variable| {
+        variable
+            .reference_nodes(ctx)
+            .into_iter()
+            .all(|node_id| guard.contains_inclusive(ctx.nodes().kind(node_id).span()))
     })
 }
 

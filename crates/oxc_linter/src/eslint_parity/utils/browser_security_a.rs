@@ -9,7 +9,7 @@ use cow_utils::CowUtils;
 use lazy_regex::{Lazy, Regex, lazy_regex};
 use oxc_ast::{AstKind, ast::*};
 use oxc_diagnostics::OxcDiagnostic;
-use oxc_semantic::AstNode;
+use oxc_semantic::{AstNode, Reference};
 use oxc_span::{GetSpan, Span};
 use oxc_str::{Ident, JSStr};
 use oxc_syntax::{
@@ -334,6 +334,17 @@ fn hoisted_from(ctx: &LintContext<'_>, declaration: NodeId, found_in: ScopeId) -
     (block != found_in).then_some(block)
 }
 
+/// The variable that a declaration declares, as `getDeclaredVariables` lists it.
+pub fn declared_variable<'n>(
+    ctx: &LintContext<'_>,
+    declaration: NodeId,
+    identifier: &'n BindingIdentifier<'_>,
+) -> Variable<'n> {
+    let symbol = identifier.symbol_id();
+    let block = hoisted_from(ctx, declaration, ctx.scoping().symbol_scope_id(symbol));
+    Variable { symbol: Some(symbol), name: identifier.name.as_str(), block }
+}
+
 /// The variable that an identifier names, looked up from where it stands.
 pub fn variable_of<'n>(
     ctx: &LintContext<'_>,
@@ -359,15 +370,43 @@ impl Variable<'_> {
 
     /// The nodes of `variable.references`, without the writes of declarations.
     pub fn reference_nodes(&self, ctx: &LintContext<'_>) -> Vec<NodeId> {
+        self.references(ctx).iter().map(|reference| reference.node_id()).collect()
+    }
+
+    /// The references that ESLint resolves to this variable.
+    fn references<'r>(&self, ctx: &'r LintContext<'_>) -> Vec<&'r Reference> {
         let scoping = ctx.scoping();
-        let references = match self.symbol {
-            Some(symbol) => scoping.get_resolved_reference_ids(symbol),
-            None => scoping
-                .root_unresolved_references()
-                .get(&Ident::from(self.name))
-                .map_or(&[][..], |ids| ids.as_slice()),
+        let Some(symbol) = self.symbol else {
+            let ids = scoping.root_unresolved_references().get(&Ident::from(self.name));
+            return ids
+                .map_or(&[][..], |ids| ids.as_slice())
+                .iter()
+                .map(|id| scoping.get_reference(*id))
+                .collect();
         };
-        references.iter().map(|id| scoping.get_reference(*id).node_id()).collect()
+        // A block's function is only seen inside its block, though Oxc links outer uses to it
+        let bound_in = scoping.symbol_scope_id(symbol);
+        let blocks: SmallVec<ScopeId, 2> = declarations_of(ctx, symbol)
+            .filter_map(|declaration| hoisted_from(ctx, declaration, bound_in))
+            .collect();
+        scoping
+            .get_resolved_reference_ids(symbol)
+            .iter()
+            .map(|id| scoping.get_reference(*id))
+            .filter(|reference| {
+                if blocks.is_empty() {
+                    return true;
+                }
+                let scope = scope_of(ctx, reference.node_id());
+                let is_inside = |block: ScopeId| {
+                    scoping.scope_ancestors(scope).any(|ancestor| ancestor == block)
+                };
+                match self.block {
+                    Some(block) => is_inside(block),
+                    None => !blocks.iter().any(|block| is_inside(*block)),
+                }
+            })
+            .collect()
     }
 
     pub fn definitions<'a>(&self, ctx: &LintContext<'a>) -> Vec<Definition<'a>> {
@@ -380,16 +419,7 @@ impl Variable<'_> {
         for node_id in self.declarations(ctx) {
             declaration_writes(ctx, node_id, self.name, &mut writes);
         }
-        let scoping = ctx.scoping();
-        let references = match self.symbol {
-            Some(symbol) => scoping.get_resolved_reference_ids(symbol),
-            None => scoping
-                .root_unresolved_references()
-                .get(&Ident::from(self.name))
-                .map_or(&[][..], |ids| ids.as_slice()),
-        };
-        for reference_id in references {
-            let reference = scoping.get_reference(*reference_id);
+        for reference in self.references(ctx) {
             if reference.is_write() {
                 reference_writes(ctx, reference.node_id(), &mut writes);
             }
