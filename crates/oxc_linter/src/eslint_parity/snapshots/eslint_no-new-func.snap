@@ -1,0 +1,13 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+1:9-1:52 The Function constructor is eval.
+1:9-1:41 The Function constructor is eval.
+1:9-1:52 The Function constructor is eval.
+1:9-1:55 The Function constructor is eval.
+1:9-1:52 The Function constructor is eval.
+1:9-1:55 The Function constructor is eval.
+1:9-1:45 The Function constructor is eval.
+1:41-1:61 The Function constructor is eval.
+1:9-1:55 The Function constructor is eval.
+1:50-1:66 The Function constructor is eval.
