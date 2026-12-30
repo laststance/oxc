@@ -6,18 +6,12 @@
  */
 import { cpSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { basename, dirname, join, relative } from "node:path";
-import { isFlow, readNotSupported, toRunnerCase } from "./runner-case.mjs";
+import { PROJECTS, isFlow, readNotSupported, toRunnerCase } from "./runner-case.mjs";
 
 const ROOT = import.meta.dirname;
 const SOURCE = join(ROOT, "../../crates/oxc_linter/src/eslint_parity");
 const ORIGINALS = JSON.parse(readFileSync(join(ROOT, "originals.json"), "utf8"));
 const [onlyPackage, onlyRule] = process.argv.slice(2);
-
-/** Folders of the clones with the TypeScript projects that typed tests lint their code in. */
-const PROJECTS = {
-  "@typescript-eslint/eslint-plugin": "packages/eslint-plugin/tests/fixtures",
-  "@eslint-react/eslint-plugin": "testing/samples",
-};
 
 const copied = new Set();
 
