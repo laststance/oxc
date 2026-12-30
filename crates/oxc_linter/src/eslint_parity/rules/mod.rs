@@ -533,6 +533,7 @@ pub(crate) mod typescript {
     pub mod no_unused_vars;
     pub mod no_use_before_define;
     pub mod no_useless_constructor;
+    pub mod no_useless_default_assignment;
     pub mod no_useless_empty_export;
     pub mod no_var_requires;
     pub mod no_wrapper_object_types;
