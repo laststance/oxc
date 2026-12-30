@@ -27,6 +27,7 @@ pub use crate::eslint_parity::rules::eslint::newline_per_chained_call::NewlinePe
 pub use crate::eslint_parity::rules::eslint::no_confusing_arrow::NoConfusingArrow as EslintParityEslintNoConfusingArrow;
 pub use crate::eslint_parity::rules::eslint::no_debugger::NoDebugger as EslintParityEslintNoDebugger;
 pub use crate::eslint_parity::rules::eslint::no_extra_semi::NoExtraSemi as EslintParityEslintNoExtraSemi;
+pub use crate::eslint_parity::rules::eslint::no_floating_decimal::NoFloatingDecimal as EslintParityEslintNoFloatingDecimal;
 pub use crate::eslint_parity::rules::eslint::no_mixed_spaces_and_tabs::NoMixedSpacesAndTabs as EslintParityEslintNoMixedSpacesAndTabs;
 pub use crate::eslint_parity::rules::eslint::no_multi_spaces::NoMultiSpaces as EslintParityEslintNoMultiSpaces;
 pub use crate::eslint_parity::rules::eslint::no_multiple_empty_lines::NoMultipleEmptyLines as EslintParityEslintNoMultipleEmptyLines;
@@ -1869,6 +1870,7 @@ pub enum RuleEnum {
     EslintParityEslintNoConfusingArrow(EslintParityEslintNoConfusingArrow),
     EslintParityEslintNoDebugger(EslintParityEslintNoDebugger),
     EslintParityEslintNoExtraSemi(EslintParityEslintNoExtraSemi),
+    EslintParityEslintNoFloatingDecimal(EslintParityEslintNoFloatingDecimal),
     EslintParityEslintNoMixedSpacesAndTabs(EslintParityEslintNoMixedSpacesAndTabs),
     EslintParityEslintNoMultiSpaces(EslintParityEslintNoMultiSpaces),
     EslintParityEslintNoMultipleEmptyLines(EslintParityEslintNoMultipleEmptyLines),
@@ -2803,29 +2805,30 @@ const ESLINT_PARITY_ESLINT_NEWLINE_PER_CHAINED_CALL_ID: usize = 905usize;
 const ESLINT_PARITY_ESLINT_NO_CONFUSING_ARROW_ID: usize = 906usize;
 const ESLINT_PARITY_ESLINT_NO_DEBUGGER_ID: usize = 907usize;
 const ESLINT_PARITY_ESLINT_NO_EXTRA_SEMI_ID: usize = 908usize;
-const ESLINT_PARITY_ESLINT_NO_MIXED_SPACES_AND_TABS_ID: usize = 909usize;
-const ESLINT_PARITY_ESLINT_NO_MULTI_SPACES_ID: usize = 910usize;
-const ESLINT_PARITY_ESLINT_NO_MULTIPLE_EMPTY_LINES_ID: usize = 911usize;
-const ESLINT_PARITY_ESLINT_NO_SPACED_FUNC_ID: usize = 912usize;
-const ESLINT_PARITY_ESLINT_NO_TABS_ID: usize = 913usize;
-const ESLINT_PARITY_ESLINT_NO_TRAILING_SPACES_ID: usize = 914usize;
-const ESLINT_PARITY_ESLINT_NO_WHITESPACE_BEFORE_PROPERTY_ID: usize = 915usize;
-const ESLINT_PARITY_ESLINT_NONBLOCK_STATEMENT_BODY_POSITION_ID: usize = 916usize;
-const ESLINT_PARITY_ESLINT_OBJECT_PROPERTY_NEWLINE_ID: usize = 917usize;
-const ESLINT_PARITY_ESLINT_ONE_VAR_DECLARATION_PER_LINE_ID: usize = 918usize;
-const ESLINT_PARITY_ESLINT_REST_SPREAD_SPACING_ID: usize = 919usize;
-const ESLINT_PARITY_ESLINT_SEMI_SPACING_ID: usize = 920usize;
-const ESLINT_PARITY_ESLINT_SEMI_STYLE_ID: usize = 921usize;
-const ESLINT_PARITY_ESLINT_SPACE_BEFORE_BLOCKS_ID: usize = 922usize;
-const ESLINT_PARITY_ESLINT_SPACE_BEFORE_FUNCTION_PAREN_ID: usize = 923usize;
-const ESLINT_PARITY_ESLINT_SPACE_INFIX_OPS_ID: usize = 924usize;
-const ESLINT_PARITY_ESLINT_SWITCH_COLON_SPACING_ID: usize = 925usize;
-const ESLINT_PARITY_ESLINT_TEMPLATE_CURLY_SPACING_ID: usize = 926usize;
-const ESLINT_PARITY_ESLINT_TEMPLATE_TAG_SPACING_ID: usize = 927usize;
-const ESLINT_PARITY_ESLINT_WRAP_IIFE_ID: usize = 928usize;
-const ESLINT_PARITY_ESLINT_WRAP_REGEX_ID: usize = 929usize;
-const ESLINT_PARITY_ESLINT_YIELD_STAR_SPACING_ID: usize = 930usize;
-static RULE_NAMES: [&str; 931usize] = [
+const ESLINT_PARITY_ESLINT_NO_FLOATING_DECIMAL_ID: usize = 909usize;
+const ESLINT_PARITY_ESLINT_NO_MIXED_SPACES_AND_TABS_ID: usize = 910usize;
+const ESLINT_PARITY_ESLINT_NO_MULTI_SPACES_ID: usize = 911usize;
+const ESLINT_PARITY_ESLINT_NO_MULTIPLE_EMPTY_LINES_ID: usize = 912usize;
+const ESLINT_PARITY_ESLINT_NO_SPACED_FUNC_ID: usize = 913usize;
+const ESLINT_PARITY_ESLINT_NO_TABS_ID: usize = 914usize;
+const ESLINT_PARITY_ESLINT_NO_TRAILING_SPACES_ID: usize = 915usize;
+const ESLINT_PARITY_ESLINT_NO_WHITESPACE_BEFORE_PROPERTY_ID: usize = 916usize;
+const ESLINT_PARITY_ESLINT_NONBLOCK_STATEMENT_BODY_POSITION_ID: usize = 917usize;
+const ESLINT_PARITY_ESLINT_OBJECT_PROPERTY_NEWLINE_ID: usize = 918usize;
+const ESLINT_PARITY_ESLINT_ONE_VAR_DECLARATION_PER_LINE_ID: usize = 919usize;
+const ESLINT_PARITY_ESLINT_REST_SPREAD_SPACING_ID: usize = 920usize;
+const ESLINT_PARITY_ESLINT_SEMI_SPACING_ID: usize = 921usize;
+const ESLINT_PARITY_ESLINT_SEMI_STYLE_ID: usize = 922usize;
+const ESLINT_PARITY_ESLINT_SPACE_BEFORE_BLOCKS_ID: usize = 923usize;
+const ESLINT_PARITY_ESLINT_SPACE_BEFORE_FUNCTION_PAREN_ID: usize = 924usize;
+const ESLINT_PARITY_ESLINT_SPACE_INFIX_OPS_ID: usize = 925usize;
+const ESLINT_PARITY_ESLINT_SWITCH_COLON_SPACING_ID: usize = 926usize;
+const ESLINT_PARITY_ESLINT_TEMPLATE_CURLY_SPACING_ID: usize = 927usize;
+const ESLINT_PARITY_ESLINT_TEMPLATE_TAG_SPACING_ID: usize = 928usize;
+const ESLINT_PARITY_ESLINT_WRAP_IIFE_ID: usize = 929usize;
+const ESLINT_PARITY_ESLINT_WRAP_REGEX_ID: usize = 930usize;
+const ESLINT_PARITY_ESLINT_YIELD_STAR_SPACING_ID: usize = 931usize;
+static RULE_NAMES: [&str; 932usize] = [
     ImportConsistentTypeSpecifierStyle::NAME,
     ImportDefault::NAME,
     ImportExport::NAME,
@@ -3735,6 +3738,7 @@ static RULE_NAMES: [&str; 931usize] = [
     EslintParityEslintNoConfusingArrow::NAME,
     EslintParityEslintNoDebugger::NAME,
     EslintParityEslintNoExtraSemi::NAME,
+    EslintParityEslintNoFloatingDecimal::NAME,
     EslintParityEslintNoMixedSpacesAndTabs::NAME,
     EslintParityEslintNoMultiSpaces::NAME,
     EslintParityEslintNoMultipleEmptyLines::NAME,
@@ -4828,6 +4832,9 @@ impl RuleEnum {
             }
             Self::EslintParityEslintNoDebugger(_) => ESLINT_PARITY_ESLINT_NO_DEBUGGER_ID,
             Self::EslintParityEslintNoExtraSemi(_) => ESLINT_PARITY_ESLINT_NO_EXTRA_SEMI_ID,
+            Self::EslintParityEslintNoFloatingDecimal(_) => {
+                ESLINT_PARITY_ESLINT_NO_FLOATING_DECIMAL_ID
+            }
             Self::EslintParityEslintNoMixedSpacesAndTabs(_) => {
                 ESLINT_PARITY_ESLINT_NO_MIXED_SPACES_AND_TABS_ID
             }
@@ -6002,6 +6009,9 @@ impl RuleEnum {
             }
             Self::EslintParityEslintNoDebugger(_) => EslintParityEslintNoDebugger::CATEGORY,
             Self::EslintParityEslintNoExtraSemi(_) => EslintParityEslintNoExtraSemi::CATEGORY,
+            Self::EslintParityEslintNoFloatingDecimal(_) => {
+                EslintParityEslintNoFloatingDecimal::CATEGORY
+            }
             Self::EslintParityEslintNoMixedSpacesAndTabs(_) => {
                 EslintParityEslintNoMixedSpacesAndTabs::CATEGORY
             }
@@ -7100,6 +7110,9 @@ impl RuleEnum {
             Self::EslintParityEslintNoConfusingArrow(_) => EslintParityEslintNoConfusingArrow::FIX,
             Self::EslintParityEslintNoDebugger(_) => EslintParityEslintNoDebugger::FIX,
             Self::EslintParityEslintNoExtraSemi(_) => EslintParityEslintNoExtraSemi::FIX,
+            Self::EslintParityEslintNoFloatingDecimal(_) => {
+                EslintParityEslintNoFloatingDecimal::FIX
+            }
             Self::EslintParityEslintNoMixedSpacesAndTabs(_) => {
                 EslintParityEslintNoMixedSpacesAndTabs::FIX
             }
@@ -8509,6 +8522,9 @@ impl RuleEnum {
             Self::EslintParityEslintNoDebugger(_) => EslintParityEslintNoDebugger::documentation(),
             Self::EslintParityEslintNoExtraSemi(_) => {
                 EslintParityEslintNoExtraSemi::documentation()
+            }
+            Self::EslintParityEslintNoFloatingDecimal(_) => {
+                EslintParityEslintNoFloatingDecimal::documentation()
             }
             Self::EslintParityEslintNoMixedSpacesAndTabs(_) => {
                 EslintParityEslintNoMixedSpacesAndTabs::documentation()
@@ -11217,6 +11233,10 @@ impl RuleEnum {
                 EslintParityEslintNoExtraSemi::config_schema(generator)
                     .or_else(|| EslintParityEslintNoExtraSemi::schema(generator))
             }
+            Self::EslintParityEslintNoFloatingDecimal(_) => {
+                EslintParityEslintNoFloatingDecimal::config_schema(generator)
+                    .or_else(|| EslintParityEslintNoFloatingDecimal::schema(generator))
+            }
             Self::EslintParityEslintNoMixedSpacesAndTabs(_) => {
                 EslintParityEslintNoMixedSpacesAndTabs::config_schema(generator)
                     .or_else(|| EslintParityEslintNoMixedSpacesAndTabs::schema(generator))
@@ -12232,6 +12252,9 @@ impl RuleEnum {
             }
             Self::EslintParityEslintNoDebugger(_) => EslintParityEslintNoDebugger::PLUGIN,
             Self::EslintParityEslintNoExtraSemi(_) => EslintParityEslintNoExtraSemi::PLUGIN,
+            Self::EslintParityEslintNoFloatingDecimal(_) => {
+                EslintParityEslintNoFloatingDecimal::PLUGIN
+            }
             Self::EslintParityEslintNoMixedSpacesAndTabs(_) => {
                 EslintParityEslintNoMixedSpacesAndTabs::PLUGIN
             }
@@ -14507,6 +14530,7 @@ impl RuleEnum {
             Self::EslintParityEslintNoConfusingArrow(rule) => rule.run(node, ctx),
             Self::EslintParityEslintNoDebugger(rule) => rule.run(node, ctx),
             Self::EslintParityEslintNoExtraSemi(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintNoFloatingDecimal(rule) => rule.run(node, ctx),
             Self::EslintParityEslintNoMixedSpacesAndTabs(rule) => rule.run(node, ctx),
             Self::EslintParityEslintNoMultiSpaces(rule) => rule.run(node, ctx),
             Self::EslintParityEslintNoMultipleEmptyLines(rule) => rule.run(node, ctx),
@@ -15455,6 +15479,7 @@ impl RuleEnum {
             Self::EslintParityEslintNoConfusingArrow(rule) => rule.run_once(ctx),
             Self::EslintParityEslintNoDebugger(rule) => rule.run_once(ctx),
             Self::EslintParityEslintNoExtraSemi(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintNoFloatingDecimal(rule) => rule.run_once(ctx),
             Self::EslintParityEslintNoMixedSpacesAndTabs(rule) => rule.run_once(ctx),
             Self::EslintParityEslintNoMultiSpaces(rule) => rule.run_once(ctx),
             Self::EslintParityEslintNoMultipleEmptyLines(rule) => rule.run_once(ctx),
@@ -16401,6 +16426,7 @@ impl RuleEnum {
             Self::EslintParityEslintNoConfusingArrow(rule) => rule.should_run(ctx),
             Self::EslintParityEslintNoDebugger(rule) => rule.should_run(ctx),
             Self::EslintParityEslintNoExtraSemi(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintNoFloatingDecimal(rule) => rule.should_run(ctx),
             Self::EslintParityEslintNoMixedSpacesAndTabs(rule) => rule.should_run(ctx),
             Self::EslintParityEslintNoMultiSpaces(rule) => rule.should_run(ctx),
             Self::EslintParityEslintNoMultipleEmptyLines(rule) => rule.should_run(ctx),
@@ -17499,6 +17525,9 @@ impl RuleEnum {
             }
             Self::EslintParityEslintNoDebugger(_) => EslintParityEslintNoDebugger::FLAGS,
             Self::EslintParityEslintNoExtraSemi(_) => EslintParityEslintNoExtraSemi::FLAGS,
+            Self::EslintParityEslintNoFloatingDecimal(_) => {
+                EslintParityEslintNoFloatingDecimal::FLAGS
+            }
             Self::EslintParityEslintNoMixedSpacesAndTabs(_) => {
                 EslintParityEslintNoMixedSpacesAndTabs::FLAGS
             }
@@ -18679,6 +18708,9 @@ impl RuleEnum {
             }
             Self::EslintParityEslintNoDebugger(_) => EslintParityEslintNoDebugger::VERSION,
             Self::EslintParityEslintNoExtraSemi(_) => EslintParityEslintNoExtraSemi::VERSION,
+            Self::EslintParityEslintNoFloatingDecimal(_) => {
+                EslintParityEslintNoFloatingDecimal::VERSION
+            }
             Self::EslintParityEslintNoMixedSpacesAndTabs(_) => {
                 EslintParityEslintNoMixedSpacesAndTabs::VERSION
             }
@@ -19782,6 +19814,9 @@ impl RuleEnum {
             Self::EslintParityEslintNoConfusingArrow(_) => EslintParityEslintNoConfusingArrow::INFO,
             Self::EslintParityEslintNoDebugger(_) => EslintParityEslintNoDebugger::INFO,
             Self::EslintParityEslintNoExtraSemi(_) => EslintParityEslintNoExtraSemi::INFO,
+            Self::EslintParityEslintNoFloatingDecimal(_) => {
+                EslintParityEslintNoFloatingDecimal::INFO
+            }
             Self::EslintParityEslintNoMixedSpacesAndTabs(_) => {
                 EslintParityEslintNoMixedSpacesAndTabs::INFO
             }
@@ -20746,6 +20781,7 @@ impl RuleEnum {
             Self::EslintParityEslintNoConfusingArrow(rule) => rule.types_info(),
             Self::EslintParityEslintNoDebugger(rule) => rule.types_info(),
             Self::EslintParityEslintNoExtraSemi(rule) => rule.types_info(),
+            Self::EslintParityEslintNoFloatingDecimal(rule) => rule.types_info(),
             Self::EslintParityEslintNoMixedSpacesAndTabs(rule) => rule.types_info(),
             Self::EslintParityEslintNoMultiSpaces(rule) => rule.types_info(),
             Self::EslintParityEslintNoMultipleEmptyLines(rule) => rule.types_info(),
@@ -21681,6 +21717,7 @@ impl RuleEnum {
             Self::EslintParityEslintNoConfusingArrow(rule) => rule.run_info(),
             Self::EslintParityEslintNoDebugger(rule) => rule.run_info(),
             Self::EslintParityEslintNoExtraSemi(rule) => rule.run_info(),
+            Self::EslintParityEslintNoFloatingDecimal(rule) => rule.run_info(),
             Self::EslintParityEslintNoMixedSpacesAndTabs(rule) => rule.run_info(),
             Self::EslintParityEslintNoMultiSpaces(rule) => rule.run_info(),
             Self::EslintParityEslintNoMultipleEmptyLines(rule) => rule.run_info(),
@@ -22784,6 +22821,9 @@ pub static ESLINT_PARITY_RULES: std::sync::LazyLock<Vec<RuleEnum>> =
             ),
             RuleEnum::EslintParityEslintNoDebugger(EslintParityEslintNoDebugger::default()),
             RuleEnum::EslintParityEslintNoExtraSemi(EslintParityEslintNoExtraSemi::default()),
+            RuleEnum::EslintParityEslintNoFloatingDecimal(
+                EslintParityEslintNoFloatingDecimal::default(),
+            ),
             RuleEnum::EslintParityEslintNoMixedSpacesAndTabs(
                 EslintParityEslintNoMixedSpacesAndTabs::default(),
             ),

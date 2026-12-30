@@ -22,6 +22,7 @@ pub(crate) mod eslint {
     pub mod no_confusing_arrow;
     pub mod no_debugger;
     pub mod no_extra_semi;
+    pub mod no_floating_decimal;
     pub mod no_mixed_spaces_and_tabs;
     pub mod no_multi_spaces;
     pub mod no_multiple_empty_lines;

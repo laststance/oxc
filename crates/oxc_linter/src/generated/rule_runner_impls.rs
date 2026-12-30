@@ -5951,6 +5951,12 @@ impl RuleRunner for crate::eslint_parity::rules::eslint::no_extra_semi::NoExtraS
     const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::Run;
 }
 
+impl RuleRunner for crate::eslint_parity::rules::eslint::no_floating_decimal::NoFloatingDecimal {
+    const NODE_TYPES: Option<&AstTypesBitset> =
+        Some(&AstTypesBitset::from_types(&[AstType::NumericLiteral]));
+    const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::Run;
+}
+
 impl RuleRunner
     for crate::eslint_parity::rules::eslint::no_mixed_spaces_and_tabs::NoMixedSpacesAndTabs
 {
