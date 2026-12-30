@@ -293,6 +293,7 @@ pub(crate) mod react {
     pub mod capitalized_calls;
     pub mod exhaustive_deps;
     pub mod hooks;
+    pub mod incompatible_library;
     pub mod memo_dependencies;
     pub mod preserve_manual_memoization;
     pub mod rules_of_hooks;
