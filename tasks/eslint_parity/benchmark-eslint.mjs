@@ -55,13 +55,20 @@ for (const file of files) {
   cpSync(file, copy);
 }
 
+// Rules that look for installed packages read this one
+if (existsSync(join(root, "package.json"))) cpSync(join(root, "package.json"), join(place, "package.json"));
+// Oxlint leaves out what git ignores, and `out/` is ignored
+spawnSync("git", ["init", "-q", place]);
+
 const enabled = [];
 for (const name of Object.keys(originals)) enabled.push({ name, plugin: originals[name].plugin, rules: await rulesOf(name) });
-const count = enabled.reduce((sum, { rules }) => sum + rules.length, 0);
 
-writeFileSync(join(place, "oxlintrc.json"), JSON.stringify({
+/** Writes one config for each linter with the same rules. */
+function writeConfigs() {
+  writeFileSync(join(place, "oxlintrc.json"), JSON.stringify({
   plugins: [...new Set(enabled.filter(({ rules }) => rules.length > 0).map(({ plugin }) => PLUGIN_NAMES[plugin] ?? plugin))].filter((plugin) => plugin !== "eslint"),
-  categories: {},
+  // Without this, the rules that Oxlint turns on by itself run as well
+  categories: { correctness: "off" },
   options: { eslintParity: true },
   rules: Object.fromEntries(enabled.flatMap(({ plugin, rules }) => rules.map((rule) => [`${PLUGIN_NAMES[plugin] ?? plugin}/${rule}`, "error"]))),
 }));
@@ -84,6 +91,8 @@ export default [
   { files: ["**/*.cjs"], languageOptions: { sourceType: "commonjs" } },
 ];
 `);
+}
+writeConfigs();
 // Printing takes long with many reports, and it is not what this measures
 writeFileSync(join(place, "count.cjs"), "module.exports = (results) => `reports ${results.reduce((sum, { messages }) => sum + messages.length, 0)} in ${results.length} files`;\n");
 
@@ -95,7 +104,9 @@ const LINTERS = {
 
 function run([command, args]) {
   const start = performance.now();
-  const { stdout, stderr, status } = spawnSync(command, args, { cwd: place, encoding: "utf8", maxBuffer: 1 << 28 });
+  // Oxlint prints in another form when it finds the variables of a coding agent
+  const env = { PATH: "/usr/bin:/bin", HOME: "/var/empty" };
+  const { stdout, stderr, status } = spawnSync(command, args, { cwd: place, env, encoding: "utf8", maxBuffer: 1 << 28 });
   const seconds = (performance.now() - start) / 1000;
   const work = /Found (\d+) warnings? and (\d+) errors?|reports (\d+) in/.exec(stdout);
   if (status > 1 || !work) throw new Error(`the linter failed: ${stdout.slice(-2000)}${stderr.slice(-2000)}`);
@@ -106,6 +117,24 @@ const median = (values) => {
   const sorted = [...values].sort((a, b) => a - b);
   return (sorted[Math.floor((sorted.length - 1) / 2)] + sorted[Math.ceil((sorted.length - 1) / 2)]) / 2;
 };
+
+// A few originals throw on real code. ESLint stops there, so neither linter gets such a rule.
+const throwing = [];
+for (let finished = !options.linters.includes("eslint"); !finished; ) {
+  try {
+    run(LINTERS.eslint);
+    finished = true;
+  } catch (error) {
+    const [, id] = /^Rule: "(.+)"$/m.exec(error.message) ?? [];
+    if (!id) throw error;
+    const entry = enabled.find(({ name, rules }) => rules.some((rule) => (name === "eslint" ? rule : `${prefixOf(name)}/${rule}`) === id));
+    entry.rules = entry.rules.filter((rule) => !id.endsWith(rule) || (entry.name === "eslint" ? rule : `${prefixOf(entry.name)}/${rule}`) !== id);
+    throwing.push(id);
+    writeConfigs();
+  }
+}
+if (throwing.length > 0) console.log(`left out, because the original throws: ${throwing.join(", ")}`);
+const count = enabled.reduce((sum, { rules }) => sum + rules.length, 0);
 
 console.log(`${options.target}: ${files.length} files, ${count} rules (${options.rules}), ${options.runs} runs, ${cpus()[0].model}, ${availableParallelism()} cores, load ${loadavg()[0].toFixed(1)}`);
 const medians = {};
