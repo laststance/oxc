@@ -1,0 +1,12 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+1:20-1:22 Unexpected empty static block.
+1:32-1:34 Unexpected empty static block.
+1:20-1:23 Unexpected empty static block.
+1:26-1:28 Unexpected empty static block.
+1:55-2:2 Unexpected empty static block.
+2:12-2:16 Unexpected empty static block.
+2:2-2:4 Unexpected empty static block.
+1:38-1:40 Unexpected empty static block.
+1:20-3:3 Unexpected empty static block.
