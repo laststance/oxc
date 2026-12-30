@@ -8911,6 +8911,14 @@ impl RuleRunner for crate::eslint_parity::rules::typescript::no_unsafe_return::N
 }
 
 impl RuleRunner
+    for crate::eslint_parity::rules::typescript::no_unsafe_type_assertion::NoUnsafeTypeAssertion
+{
+    const NODE_TYPES: Option<&AstTypesBitset> =
+        Some(&AstTypesBitset::from_types(&[AstType::TSAsExpression, AstType::TSTypeAssertion]));
+    const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::Run;
+}
+
+impl RuleRunner
     for crate::eslint_parity::rules::typescript::no_unsafe_unary_minus::NoUnsafeUnaryMinus
 {
     const NODE_TYPES: Option<&AstTypesBitset> =
