@@ -117,11 +117,13 @@ fn is_jwt_text(value: &str) -> bool {
         if bits >= 8 {
             bits -= 8;
             // `String.fromCharCode` of one byte
-            decoded.push(char::from((accumulator >> bits) as u8));
+            decoded.push(char::from((accumulator >> bits).to_le_bytes()[0]));
         }
     }
-    serde_json::from_str::<FxHashMap<String, IgnoredAny>>(&decoded)
-        .is_ok_and(|header| header.contains_key("alg"))
+    // Only an object passes, as `"alg" in header` asks. A set cannot be read from one.
+    #[expect(clippy::zero_sized_map_values)]
+    let header = serde_json::from_str::<FxHashMap<String, IgnoredAny>>(&decoded);
+    header.is_ok_and(|header| header.contains_key("alg"))
 }
 
 /// `hasProvableJwtValue`: the value is a token literal, or comes from a JWT library.

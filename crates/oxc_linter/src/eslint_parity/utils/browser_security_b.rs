@@ -157,7 +157,6 @@ impl<'a> Member<'a> {
     pub fn member_name(&self, semantic: Option<&Semantic<'a>>) -> Option<Cow<'a, str>> {
         match self.key {
             MemberKey::Identifier(name) => Some(Cow::Borrowed(name)),
-            MemberKey::Private(_) => None,
             MemberKey::Computed(Expression::StringLiteral(literal)) => Some(js_text(literal.value)),
             MemberKey::Computed(Expression::Identifier(identifier)) => {
                 match resolve_initializer(identifier, semantic?)? {
@@ -165,7 +164,7 @@ impl<'a> Member<'a> {
                     _ => None,
                 }
             }
-            MemberKey::Computed(_) => None,
+            MemberKey::Private(_) | MemberKey::Computed(_) => None,
         }
     }
 }
@@ -259,42 +258,64 @@ pub fn declarator_of<'a>(
     let init = declarator.init.as_ref()?;
     // The initializer is one write. A default or an assignment is one more.
     if count_defaults(&declarator.id, symbol_id).unwrap_or(0) > 0
-        || scoping.get_resolved_references(symbol_id).any(|reference| reference.is_write())
+        || scoping.get_resolved_references(symbol_id).any(oxc_semantic::Reference::is_write)
     {
         return None;
     }
     Some((declarator, init.without_parentheses()))
 }
 
+/// The scope that `eslint-scope` puts a declaration in.
+fn scope_of_definition(declaration: NodeId, semantic: &Semantic<'_>) -> ScopeId {
+    let node = semantic.nodes().get_node(declaration);
+    match node.kind() {
+        // The name of a function expression is seen from inside it
+        AstKind::Function(function) if function.is_expression() => function.scope_id(),
+        AstKind::VariableDeclarator(_)
+            if matches!(semantic.nodes().parent_kind(declaration),
+                AstKind::VariableDeclaration(declared) if declared.kind.is_var()) =>
+        {
+            semantic
+                .scoping()
+                .scope_ancestors(node.scope_id())
+                .find(|scope| semantic.scoping().scope_flags(*scope).is_var())
+                .unwrap_or_else(|| node.scope_id())
+        }
+        _ => node.scope_id(),
+    }
+}
+
 /// The function declared by this name, when `eslint-scope` sees no other definition of it.
 ///
-/// The navigation and function lookups call it where the originals test for `FunctionName`.
+/// The navigation and function lookups call it where the originals test for `FunctionName`. It
+/// does not ask Oxc for the binding: a `var` that repeats a function's name is a `SyntaxError`
+/// that both parsers let through, and Oxc then binds the names unlike `eslint-scope`.
 pub fn single_function<'a>(
     identifier: &IdentifierReference<'a>,
     semantic: &Semantic<'a>,
 ) -> Option<&'a Function<'a>> {
-    let symbol_id = find_variable(identifier, semantic)?;
     let scoping = semantic.scoping();
-    let declaration = scoping.symbol_declaration(symbol_id);
-    let AstKind::Function(function) = semantic.nodes().kind(declaration) else { return None };
-    let redeclarations = scoping.symbol_redeclarations(symbol_id);
-    if redeclarations.is_empty() {
-        return Some(function);
-    }
-    // A `var` that repeats the name of a block's function is a `SyntaxError` that both parsers let
-    // through. Oxc gives the two one binding, `eslint-scope` leaves the block's function alone.
-    let block = semantic.nodes().get_node(declaration).scope_id();
+    let definitions: Vec<(ScopeId, NodeId)> = scoping
+        .symbol_ids()
+        .filter(|symbol_id| scoping.symbol_name(*symbol_id) == identifier.name.as_str())
+        .flat_map(|symbol_id| {
+            let again = scoping.symbol_redeclarations(symbol_id);
+            let first = again.is_empty().then(|| scoping.symbol_declaration(symbol_id));
+            first.into_iter().chain(again.iter().map(|again| again.declaration))
+        })
+        .map(|declaration| (scope_of_definition(declaration, semantic), declaration))
+        .collect();
     let from = semantic.nodes().get_node(identifier.node_id.get()).scope_id();
-    let is_alone_in_block = block != scoping.symbol_scope_id(symbol_id)
-        && scoping.scope_ancestors(from).any(|scope| scope == block)
-        && redeclarations.iter().all(|again| {
-            again.declaration == declaration
-                || matches!(
-                    semantic.nodes().kind(again.declaration),
-                    AstKind::VariableDeclarator(_)
-                )
-        });
-    is_alone_in_block.then_some(function)
+    let declaration = scoping.scope_ancestors(from).find_map(|scope| {
+        let mut here = definitions.iter().filter(|(defined_in, _)| *defined_in == scope);
+        let first = here.next()?.1;
+        // Ends the walk at the nearest scope that has the name, with one definition or more
+        Some(here.next().is_none().then_some(first))
+    })??;
+    match semantic.nodes().kind(declaration) {
+        AstKind::Function(function) => Some(function),
+        _ => None,
+    }
 }
 
 /// A function that can be called, as `FunctionExpression` or an arrow.
@@ -390,6 +411,9 @@ fn destructured_path<'a>(
     }
 }
 
+/// The walk behind [`module_binding`], which keeps one scope for every name it looks up.
+///
+/// `seen` ends a cycle of variables.
 fn resolve_module<'a>(
     expression: &'a Expression<'a>,
     scope_id: ScopeId,
@@ -455,7 +479,7 @@ fn resolve_module<'a>(
         AstKind::VariableDeclarator(declarator) => {
             let init = declarator.init.as_ref()?;
             if !scoping.symbol_redeclarations(symbol_id).is_empty()
-                || scoping.get_resolved_references(symbol_id).any(|reference| reference.is_write())
+                || scoping.get_resolved_references(symbol_id).any(oxc_semantic::Reference::is_write)
             {
                 return None;
             }
@@ -522,7 +546,7 @@ pub fn estree_ancestors<'a, 's>(
     node_id: NodeId,
     semantic: &'s Semantic<'a>,
 ) -> impl Iterator<Item = AstKind<'a>> + use<'a, 's> {
-    semantic.nodes().ancestors(node_id).map(|node| node.kind()).filter(|kind| match kind {
+    semantic.nodes().ancestors(node_id).map(oxc_semantic::AstNode::kind).filter(|kind| match kind {
         AstKind::ParenthesizedExpression(_)
         | AstKind::FormalParameters(_)
         | AstKind::CatchParameter(_) => false,
@@ -601,7 +625,7 @@ pub fn is_cookie_deletion(text: &str) -> bool {
 }
 
 /// Whether the assignment writes `document.cookie`.
-pub fn is_document_cookie<'a>(member: &Member<'a>) -> bool {
+pub fn is_document_cookie(member: &Member<'_>) -> bool {
     member.member_name(None).is_some_and(|name| name == "cookie")
         && global_object(member.object, &["document"]).is_some()
 }

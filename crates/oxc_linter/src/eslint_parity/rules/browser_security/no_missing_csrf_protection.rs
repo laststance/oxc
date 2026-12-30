@@ -125,7 +125,7 @@ fn supplies_csrf<'a>(
 }
 
 /// Whether a top-level `something.use(…)` mounts CSRF middleware for every route.
-fn has_global_csrf<'a>(names: &[CompactStr], ctx: &LintContext<'a>) -> bool {
+fn has_global_csrf(names: &[CompactStr], ctx: &LintContext<'_>) -> bool {
     ctx.nodes().program().body.iter().any(|statement| {
         let Statement::ExpressionStatement(statement) = statement else { return false };
         let Expression::CallExpression(call) = statement.expression.without_parentheses() else {

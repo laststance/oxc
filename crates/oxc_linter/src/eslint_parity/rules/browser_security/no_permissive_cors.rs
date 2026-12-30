@@ -152,7 +152,7 @@ fn check_property<'a>(
         return;
     }
     if name != "key"
-        || !value.fold(ctx).is_some_and(|value| value.cow_to_lowercase() == ALLOW_ORIGIN)
+        || value.fold(ctx).is_none_or(|value| value.cow_to_lowercase() != ALLOW_ORIGIN)
     {
         return;
     }

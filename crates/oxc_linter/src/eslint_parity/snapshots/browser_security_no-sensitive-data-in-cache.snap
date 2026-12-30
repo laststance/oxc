@@ -5,13 +5,19 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
    Fix: Do not precache authenticated endpoints. Serve them network-only and let the server send Cache-Control: no-store. | https://cwe.mitre.org/data/definitions/524.html
 1:46-1:78 🔒 CWE-524 OWASP:A01-Broken CVSS:5.3 | Caching "/api/me/ssn" in the Cache Storage API writes its response to disk, where it outlives the session and is readable by any script on the origin. | MEDIUM
    Fix: Do not precache authenticated endpoints. Serve them network-only and let the server send Cache-Control: no-store. | https://cwe.mitre.org/data/definitions/524.html
+2:21-2:46 🔒 CWE-524 OWASP:A01-Broken CVSS:5.3 | Caching "/api/me/ssn" in the Cache Storage API writes its response to disk, where it outlives the session and is readable by any script on the origin. | MEDIUM
+   Fix: Do not precache authenticated endpoints. Serve them network-only and let the server send Cache-Control: no-store. | https://cwe.mitre.org/data/definitions/524.html
 1:46-1:75 🔒 CWE-524 OWASP:A01-Broken CVSS:5.3 | Caching "/api/me/ssn" in the Cache Storage API writes its response to disk, where it outlives the session and is readable by any script on the origin. | MEDIUM
    Fix: Do not precache authenticated endpoints. Serve them network-only and let the server send Cache-Control: no-store. | https://cwe.mitre.org/data/definitions/524.html
 1:46-1:94 🔒 CWE-524 OWASP:A01-Broken CVSS:5.3 | Caching "/api/me/api-key" in the Cache Storage API writes its response to disk, where it outlives the session and is readable by any script on the origin. | MEDIUM
    Fix: Do not precache authenticated endpoints. Serve them network-only and let the server send Cache-Control: no-store. | https://cwe.mitre.org/data/definitions/524.html
+1:38-1:63 🔒 CWE-524 OWASP:A01-Broken CVSS:5.3 | Caching "/api/me/ssn" in the Cache Storage API writes its response to disk, where it outlives the session and is readable by any script on the origin. | MEDIUM
+   Fix: Do not precache authenticated endpoints. Serve them network-only and let the server send Cache-Control: no-store. | https://cwe.mitre.org/data/definitions/524.html
 1:1-1:54 🔒 CWE-524 OWASP:A01-Broken CVSS:5.3 | Caching "/account/credit-card" in the Cache Storage API writes its response to disk, where it outlives the session and is readable by any script on the origin. | MEDIUM
    Fix: Do not precache authenticated endpoints. Serve them network-only and let the server send Cache-Control: no-store. | https://cwe.mitre.org/data/definitions/524.html
 1:31-1:63 🔒 CWE-524 OWASP:A01-Broken CVSS:5.3 | Caching "/api/session/token" in the Cache Storage API writes its response to disk, where it outlives the session and is readable by any script on the origin. | MEDIUM
+   Fix: Do not precache authenticated endpoints. Serve them network-only and let the server send Cache-Control: no-store. | https://cwe.mitre.org/data/definitions/524.html
+1:49-1:98 🔒 CWE-524 OWASP:A01-Broken CVSS:5.3 | Caching "/api/token" in the Cache Storage API writes its response to disk, where it outlives the session and is readable by any script on the origin. | MEDIUM
    Fix: Do not precache authenticated endpoints. Serve them network-only and let the server send Cache-Control: no-store. | https://cwe.mitre.org/data/definitions/524.html
 1:46-1:93 🔒 CWE-524 OWASP:A01-Broken CVSS:5.3 | Caching "/api/me/password" in the Cache Storage API writes its response to disk, where it outlives the session and is readable by any script on the origin. | MEDIUM
    Fix: Do not precache authenticated endpoints. Serve them network-only and let the server send Cache-Control: no-store. | https://cwe.mitre.org/data/definitions/524.html
@@ -28,10 +34,4 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:46-1:75 🔒 CWE-524 OWASP:A01-Broken CVSS:5.3 | Caching "/api/me/ssn" in the Cache Storage API writes its response to disk, where it outlives the session and is readable by any script on the origin. | MEDIUM
    Fix: Do not precache authenticated endpoints. Serve them network-only and let the server send Cache-Control: no-store. | https://cwe.mitre.org/data/definitions/524.html
 4:15-4:35 🔒 CWE-524 OWASP:A01-Broken CVSS:5.3 | Caching "/api/me/ssn" in the Cache Storage API writes its response to disk, where it outlives the session and is readable by any script on the origin. | MEDIUM
-   Fix: Do not precache authenticated endpoints. Serve them network-only and let the server send Cache-Control: no-store. | https://cwe.mitre.org/data/definitions/524.html
-1:38-1:63 🔒 CWE-524 OWASP:A01-Broken CVSS:5.3 | Caching "/api/me/ssn" in the Cache Storage API writes its response to disk, where it outlives the session and is readable by any script on the origin. | MEDIUM
-   Fix: Do not precache authenticated endpoints. Serve them network-only and let the server send Cache-Control: no-store. | https://cwe.mitre.org/data/definitions/524.html
-2:21-2:46 🔒 CWE-524 OWASP:A01-Broken CVSS:5.3 | Caching "/api/me/ssn" in the Cache Storage API writes its response to disk, where it outlives the session and is readable by any script on the origin. | MEDIUM
-   Fix: Do not precache authenticated endpoints. Serve them network-only and let the server send Cache-Control: no-store. | https://cwe.mitre.org/data/definitions/524.html
-1:49-1:98 🔒 CWE-524 OWASP:A01-Broken CVSS:5.3 | Caching "/api/token" in the Cache Storage API writes its response to disk, where it outlives the session and is readable by any script on the origin. | MEDIUM
    Fix: Do not precache authenticated endpoints. Serve them network-only and let the server send Cache-Control: no-store. | https://cwe.mitre.org/data/definitions/524.html

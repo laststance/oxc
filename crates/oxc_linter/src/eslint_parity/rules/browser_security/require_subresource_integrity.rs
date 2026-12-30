@@ -212,12 +212,12 @@ impl Rule for RequireSubresourceIntegrity {
                         stylesheet: false,
                         settled: false,
                     };
-                    match elements.by_variable.get(&id.symbol_id()) {
-                        Some(&index) => elements.list[index] = element,
-                        None => {
-                            elements.by_variable.insert(id.symbol_id(), elements.list.len());
-                            elements.list.push(element);
-                        }
+                    // A second `createElement` for a variable replaces what was known about it
+                    if let Some(&index) = elements.by_variable.get(&id.symbol_id()) {
+                        elements.list[index] = element;
+                    } else {
+                        elements.by_variable.insert(id.symbol_id(), elements.list.len());
+                        elements.list.push(element);
                     }
                 }
                 AstKind::AssignmentExpression(assignment) => {

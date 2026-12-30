@@ -271,7 +271,7 @@ impl Tracked {
     }
 
     /// Notes what holds the new URL.
-    fn creation<'a>(&mut self, node_id: NodeId, span: Span, ctx: &LintContext<'a>) {
+    fn creation(&mut self, node_id: NodeId, span: Span, ctx: &LintContext<'_>) {
         let Some(parent) = estree_ancestors(node_id, ctx.semantic()).next() else { return };
         match parent {
             AstKind::VariableDeclarator(declarator) => {
