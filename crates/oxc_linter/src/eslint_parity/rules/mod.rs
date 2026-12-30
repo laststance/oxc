@@ -157,6 +157,7 @@ pub(crate) mod eslint {
     pub mod no_mixed_operators;
     pub mod no_mixed_requires;
     pub mod no_mixed_spaces_and_tabs;
+    pub mod no_multi_assign;
     pub mod no_multi_spaces;
     pub mod no_multi_str;
     pub mod no_multiple_empty_lines;
