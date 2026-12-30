@@ -79,6 +79,7 @@ pub(crate) mod eslint {
     pub mod implicit_arrow_linebreak;
     pub mod indent;
     pub mod indent_legacy;
+    pub mod init_declarations;
     pub mod jsx_quotes;
     pub mod key_spacing;
     pub mod keyword_spacing;
