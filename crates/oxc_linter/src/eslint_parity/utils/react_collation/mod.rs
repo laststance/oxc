@@ -68,14 +68,25 @@ static ORDER: LazyLock<Order> = LazyLock::new(|| {
     Order { weights, wide: wide.collect(), chinese }
 });
 
-/// `one.localeCompare(other, locale)`. Czech and Slovak sort `ch` as one letter behind `h`. All
-/// other languages are read as English, which is also what `"auto"` gets.
+/// What a language sorts in another way than English does.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Language {
+    Czech,
+    Slovak,
+    Other,
+}
+
+/// `one.localeCompare(other, locale)`. Czech and Slovak have letters of their own, such as `ch` and
+/// `č`. All other languages are read as English, which is also what `"auto"` gets.
 ///
 /// `react/sort-prop-types` and `react/jsx-sort-props` call it.
 pub fn locale_compare(one: &str, other: &str, locale: &str) -> Ordering {
-    let language = locale.split(['-', '_']).next().unwrap_or_default();
-    let czech = language.eq_ignore_ascii_case("cs") || language.eq_ignore_ascii_case("sk");
-    let (one, other) = (weights(one, czech), weights(other, czech));
+    let language = match locale.split(['-', '_']).next().unwrap_or_default() {
+        language if language.eq_ignore_ascii_case("cs") => Language::Czech,
+        language if language.eq_ignore_ascii_case("sk") => Language::Slovak,
+        _ => Language::Other,
+    };
+    let (one, other) = (weights(one, language), weights(other, language));
     let letters = |weights: &[Weight]| -> Vec<(u32, u32)> {
         weights.iter().map(|weight| weight.letter).filter(|letter| letter.0 > 0).collect()
     };
@@ -88,25 +99,41 @@ pub fn locale_compare(one: &str, other: &str, locale: &str) -> Ordering {
         .then_with(|| level(&one, |it| it.case).cmp(&level(&other, |it| it.case)))
 }
 
-/// The weight of `ch`, if the two letters start here.
-fn czech_ch(char: char, rest: &mut Peekable<Chars>) -> Option<Weight> {
-    if !matches!(char, 'c' | 'C') {
+/// The weight of a letter that Czech or Slovak has of its own, if one starts here: `ch` behind `h`,
+/// and an accented letter behind its base letter.
+fn own_letter(char: char, rest: &mut Peekable<Chars>, language: Language) -> Option<Weight> {
+    if language == Language::Other {
         return None;
     }
-    let h = rest.next_if(|next| matches!(next, 'h' | 'H'))?;
-    // Behind `h`, and in front of the next letter. The cases go `ch`, `cH`, `Ch`, `CH`.
-    let letter = (ORDER.weights.get(&'h')?.letter.0, 1);
-    let case = 2 * u32::from(char == 'C') + u32::from(h == 'H');
+    let is_slovak = language == Language::Slovak;
+    let mut case = u32::from(char.is_uppercase());
+    let base = match char.to_lowercase().next()? {
+        'c' => {
+            let h = rest.next_if(|next| matches!(next, 'h' | 'H'))?;
+            // The cases go `ch`, `cH`, `Ch`, `CH`
+            case = 2 * case + u32::from(h == 'H');
+            'h'
+        }
+        'č' => 'c',
+        'ř' => 'r',
+        'š' => 's',
+        'ž' => 'z',
+        'ä' if is_slovak => 'a',
+        'ô' if is_slovak => 'o',
+        _ => return None,
+    };
+    // Behind the base letter, and in front of the next one
+    let letter = (ORDER.weights.get(&base)?.letter.0, 1);
     Some(Weight { letter, accent: 0, case })
 }
 
-fn weights(text: &str, czech: bool) -> Vec<Weight> {
+fn weights(text: &str, language: Language) -> Vec<Weight> {
     let order = &*ORDER;
     let line_of = |char: char| order.weights.get(&char).map_or(0, |weight| weight.letter.0);
     let mut weights = vec![];
     let mut chars = text.chars().peekable();
     while let Some(char) = chars.next() {
-        if czech && let Some(weight) = czech_ch(char, &mut chars) {
+        if let Some(weight) = own_letter(char, &mut chars, language) {
             weights.push(weight);
             continue;
         }
@@ -178,16 +205,35 @@ mod test {
     }
 
     #[test]
-    fn czech_names_sort_ch_behind_h() {
+    fn czech_names_sort_their_own_letters_behind_the_base_letter() {
         // Arrange
         // Node prints this order for `names.sort((a, b) => a.localeCompare(b, "cs"))`
-        let sorted = ["cg", "ci", "d", "h", "ha", "hz", "ch", "cH", "Ch", "CH", "chh", "i"];
+        let sorted =
+            ["cz", "čh", "d", "h", "hz", "ch", "cH", "Ch", "CH", "chh", "i", "rz", "řa", "s", "ša"];
 
         // Act, Assert
         for (index, one) in sorted.iter().enumerate() {
             for other in &sorted[index + 1..] {
                 assert_eq!(
                     locale_compare(one, other, "cs"),
+                    Ordering::Less,
+                    "{one} before {other}"
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn slovak_names_sort_a_umlaut_and_o_circumflex_as_letters() {
+        // Arrange
+        // Node prints this order for `names.sort((a, b) => a.localeCompare(b, "sk"))`
+        let sorted = ["az", "äa", "b", "oz", "ôa", "p", "zz", "ža"];
+
+        // Act, Assert
+        for (index, one) in sorted.iter().enumerate() {
+            for other in &sorted[index + 1..] {
+                assert_eq!(
+                    locale_compare(one, other, "sk"),
                     Ordering::Less,
                     "{one} before {other}"
                 );
