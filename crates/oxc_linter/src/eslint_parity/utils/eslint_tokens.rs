@@ -149,9 +149,14 @@ pub fn is_template(kind: Kind) -> bool {
 ///
 /// Fixes call it before they join two tokens.
 ///
+/// @param right - Kind of the token on the right, or `None` for a comment.
 /// @param right_text - Text of the token on the right. A number can start with a `.`.
-pub fn can_tokens_be_adjacent(left: Kind, right: Kind, right_text: &str) -> bool {
+pub fn can_tokens_be_adjacent(left: Kind, right: Option<Kind>, right_text: &str) -> bool {
     let is_text = |kind: Kind| kind == Kind::Str || is_template(kind);
+    let Some(right) = right else {
+        // `//` would start another comment
+        return left != Kind::Slash;
+    };
     match (is_punctuator(left), is_punctuator(right)) {
         (true, true) => {
             let plus = |kind: Kind| matches!(kind, Kind::Plus | Kind::Plus2);

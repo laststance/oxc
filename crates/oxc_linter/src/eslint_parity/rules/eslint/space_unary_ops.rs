@@ -145,7 +145,11 @@ impl SpaceUnaryOps {
                     "Unexpected space after unary operator '{operator}'."
                 ))
                 .with_label(span);
-                if can_tokens_be_adjacent(first.kind(), second.kind(), source_code.value(second)) {
+                if can_tokens_be_adjacent(
+                    first.kind(),
+                    Some(second.kind()),
+                    source_code.value(second),
+                ) {
                     ctx.diagnostic_with_fix(diagnostic, |fixer| fixer.delete_range(gap));
                 } else {
                     ctx.diagnostic(diagnostic);
@@ -183,7 +187,7 @@ impl SpaceUnaryOps {
                 );
             }
         } else if second.start() > first.end()
-            && can_tokens_be_adjacent(first.kind(), second.kind(), source_code.value(second))
+            && can_tokens_be_adjacent(first.kind(), Some(second.kind()), source_code.value(second))
         {
             let gap = Span::new(first.end(), second.start());
             ctx.diagnostic_with_fix(
