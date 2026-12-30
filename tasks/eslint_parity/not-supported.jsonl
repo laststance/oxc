@@ -1,0 +1,1 @@
+{"package":"eslint","rule":"keyword-spacing","code":"class A { static set b() {} }","options":[{"before":false}],"cause":"Oxc rejects a setter without exactly one parameter, so no rule runs. The TypeScript parser accepts it."}
