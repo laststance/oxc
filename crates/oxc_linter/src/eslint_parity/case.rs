@@ -268,12 +268,8 @@ fn lint_syntax(
     let config = ConfigStore::new(config, FxHashMap::default(), plugins);
     let linter = Linter::new(LintOptions::default(), config, None).with_fix(FixKind::All);
     let options = LintServiceOptions::new(case.cwd.clone()).with_cross_module(case.cross_module);
-    let file_system = CaseFileSystem {
-        path,
-        code: &case.code,
-        typescript: case.typescript,
-        script: case.script,
-    };
+    let file_system =
+        CaseFileSystem { path, code: &case.code, typescript: case.typescript, script: case.script };
     let service = LintService::new(linter, options);
     let messages = service.run_source(&file_system, vec![Arc::<OsStr>::from(path.as_os_str())]);
 

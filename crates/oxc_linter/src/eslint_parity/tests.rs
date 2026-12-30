@@ -50,6 +50,7 @@ fn eslint_parity_reads_a_file_without_imports_as_a_module() {
         path: "file.ts".into(),
         typescript: false,
         script: false,
+        typed: None,
         cross_module: false,
         eslint_parity: false,
     };
@@ -62,11 +63,16 @@ fn eslint_parity_reads_a_file_without_imports_as_a_module() {
     let without_the_option = count(&case);
     case.eslint_parity = true;
     let with_the_option = count(&case);
+    // Oxc refuses `with` in every TypeScript file, so this part needs a JavaScript one
+    case.path = "file.js".into();
     case.code = "with (0) {}".to_string();
     let code_that_only_a_script_allows = lint(&case);
 
     // Assert
     assert_eq!(without_the_option, 1);
     assert_eq!(with_the_option, 0);
-    assert!(matches!(code_that_only_a_script_allows, Outcome::Reports { .. }));
+    assert!(
+        matches!(code_that_only_a_script_allows, Outcome::Reports { .. }),
+        "{code_that_only_a_script_allows:?}"
+    );
 }

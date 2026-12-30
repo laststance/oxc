@@ -141,8 +141,6 @@ export async function lintWithOriginal(name, testCase) {
   if (typescript && hasRepeatedStatement(testCase.code, jsx, language.sourceType)) {
     return { fatal: "the TypeScript parser of the original lists a statement twice" };
   }
-  const ruleId = plugin ? `p/${testCase.rule}` : testCase.rule;
-  const parserOptions = { ...language.parserOptions, ecmaFeatures: { jsx, globalReturn: language.globalReturn } };
   // A typed test names its project. Its file has to be one that project includes.
   const typedRoot = typedRootOf(testCase);
   const parserOptions = { ...language.parserOptions, ...(typedRoot && { tsconfigRootDir: typedRoot }), ecmaFeatures: { jsx, globalReturn: language.globalReturn } };
