@@ -95,9 +95,10 @@ impl Rule for NoEval {
             {
                 // A payload that is all written strings, or a handler's message, stays here
                 let owns_payload = sources().any(|source| source.is_some())
-                    || sink.code_arguments.iter().all(|argument| {
-                        argument.as_expression().and_then(static_string).is_some()
-                    });
+                    || sink
+                        .code_arguments
+                        .iter()
+                        .all(|argument| argument.as_expression().and_then(static_string).is_some());
                 if !owns_payload {
                     continue;
                 }

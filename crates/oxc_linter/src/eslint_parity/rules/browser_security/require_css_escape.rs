@@ -97,8 +97,7 @@ fn is_css_escape_call<'a>(expression: &'a Expression<'a>) -> bool {
     Member::of(&call.callee).is_some_and(|callee| {
         callee.is_named_one_of(&["escape"])
             && (identifier_name(callee.object) == Some("CSS")
-                || Member::of(callee.object)
-                    .is_some_and(|object| object.is_named_one_of(&["CSS"])))
+                || Member::of(callee.object).is_some_and(|object| object.is_named_one_of(&["CSS"])))
     })
 }
 

@@ -11,11 +11,10 @@ use oxc_syntax::node::NodeId;
 
 use crate::{
     context::LintContext,
-    eslint_parity::utils::browser_security_a::{
-        es_parent, is_test_file, js_text, js_trim, literal_value, object_key_name,
-        split_whitespace,
-    },
     eslint_parity::source_code::is_whitespace,
+    eslint_parity::utils::browser_security_a::{
+        es_parent, is_test_file, js_text, js_trim, literal_value, object_key_name, split_whitespace,
+    },
     rule::{DefaultRuleConfig, Rule},
 };
 
@@ -110,7 +109,10 @@ impl Rule for NoUnsafeInlineCsp {
 impl NoUnsafeInlineCsp {
     /// Judges the text of one literal or template.
     fn check(&self, ctx: &LintContext<'_>, node_id: NodeId, span: Span, value: &str) {
-        if !value.as_bytes().windows(15).any(|window| window.eq_ignore_ascii_case(b"'unsafe-inline'"))
+        if !value
+            .as_bytes()
+            .windows(15)
+            .any(|window| window.eq_ignore_ascii_case(b"'unsafe-inline'"))
         {
             return;
         }

@@ -14,8 +14,8 @@ use crate::{
     context::LintContext,
     eslint_parity::utils::browser_security_a::{
         Definition, Member, MemberKey, PayloadResolver, es_parent, identifier,
-        is_static_expression, is_test_file, js_text, resolve_initializer, scope_of,
-        static_string, variable_of,
+        is_static_expression, is_test_file, js_text, resolve_initializer, scope_of, static_string,
+        variable_of,
     },
     rule::{DefaultRuleConfig, Rule},
 };
@@ -97,7 +97,12 @@ impl Rule for NoInnerhtml {
         if self.0.allow_in_tests && is_test_file(ctx) {
             return;
         }
-        let mut check = Check { ctx, config: &self.0, payloads: PayloadResolver::new(ctx), resolving: SmallVec::new() };
+        let mut check = Check {
+            ctx,
+            config: &self.0,
+            payloads: PayloadResolver::new(ctx),
+            resolving: SmallVec::new(),
+        };
         for node in ctx.nodes().iter() {
             match node.kind() {
                 AstKind::AssignmentExpression(assignment) => check.assignment(assignment),
@@ -118,9 +123,9 @@ enum Value<'a> {
 
 impl<'a> Value<'a> {
     fn of(argument: &'a Argument<'a>) -> Self {
-        argument.as_expression().map_or(Self::Spread, |argument| {
-            Self::Expression(argument.without_parentheses())
-        })
+        argument
+            .as_expression()
+            .map_or(Self::Spread, |argument| Self::Expression(argument.without_parentheses()))
     }
 }
 
@@ -162,14 +167,17 @@ impl<'a> Check<'a, '_> {
     fn call(&mut self, call: &'a CallExpression<'a>) {
         let Some(member) = Member::of(&call.callee) else { return };
         let Some(method) = self.property_name(&member) else { return };
-        if method == "assign" && identifier(member.object).is_some_and(|object| object.name == "Object")
+        if method == "assign"
+            && identifier(member.object).is_some_and(|object| object.name == "Object")
         {
             self.object_assign(call);
             return;
         }
         let method = method.as_ref();
-        if !matches!(method, "insertAdjacentHTML" | "write" | "writeln" | "createContextualFragment")
-        {
+        if !matches!(
+            method,
+            "insertAdjacentHTML" | "write" | "writeln" | "createContextualFragment"
+        ) {
             return;
         }
         if matches!(method, "write" | "writeln") && !is_document(member.object) {
@@ -196,13 +204,10 @@ impl<'a> Check<'a, '_> {
             };
             for property in &object.properties {
                 let (key, value) = match property {
-                    ObjectPropertyKind::ObjectProperty(property) => (
-                        &property.key,
-                        Value::Expression(property.value.without_parentheses()),
-                    ),
-                    ObjectPropertyKind::MethodProperty(property) => {
-                        (&property.key, Value::Method)
+                    ObjectPropertyKind::ObjectProperty(property) => {
+                        (&property.key, Value::Expression(property.value.without_parentheses()))
                     }
+                    ObjectPropertyKind::MethodProperty(property) => (&property.key, Value::Method),
                     ObjectPropertyKind::SpreadProperty(_) => continue,
                 };
                 // The original reads `[innerHTML]` as the name `innerHTML`
@@ -254,7 +259,9 @@ impl<'a> Check<'a, '_> {
                     return;
                 }
                 match expression {
-                    Expression::Identifier(name) => Cow::Owned(format!("variable \"{}\"", name.name)),
+                    Expression::Identifier(name) => {
+                        Cow::Owned(format!("variable \"{}\"", name.name))
+                    }
                     Expression::TemplateLiteral(_) => {
                         Cow::Borrowed("template literal with expressions")
                     }
@@ -309,11 +316,8 @@ impl<'a> Check<'a, '_> {
         else {
             return false;
         };
-        let mut writes = variable
-            .writes(self.ctx)
-            .into_iter()
-            .filter_map(|write| write.expression)
-            .peekable();
+        let mut writes =
+            variable.writes(self.ctx).into_iter().filter_map(|write| write.expression).peekable();
         writes.peek().is_some()
             && writes.all(|write| {
                 is_static_expression(self.ctx, write, scope_of(self.ctx, write.node_id()))
