@@ -172,6 +172,7 @@ pub(crate) mod eslint {
     pub mod no_sync;
     pub mod no_tabs;
     pub mod no_template_curly_in_string;
+    pub mod no_ternary;
     pub mod no_trailing_spaces;
     pub mod no_undef_init;
     pub mod no_whitespace_before_property;
