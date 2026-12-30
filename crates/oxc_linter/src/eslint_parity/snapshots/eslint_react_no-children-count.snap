@@ -1,0 +1,7 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+6:33-6:38 Using 'Children.count' is uncommon and can lead to fragile code. Use alternatives instead.
+6:33-6:38 Using 'Children.count' is uncommon and can lead to fragile code. Use alternatives instead.
+6:39-6:44 Using 'Children.count' is uncommon and can lead to fragile code. Use alternatives instead.
+6:39-6:44 Using 'Children.count' is uncommon and can lead to fragile code. Use alternatives instead.

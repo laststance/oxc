@@ -5828,3 +5828,11 @@ impl RuleRunner for crate::eslint_parity::rules::eslint::rest_spread_spacing::Re
     ]));
     const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::Run;
 }
+
+impl RuleRunner for crate::eslint_parity::rules::eslint_react::no_children_count::NoChildrenCount {
+    const NODE_TYPES: Option<&AstTypesBitset> = Some(&AstTypesBitset::from_types(&[
+        AstType::StaticMemberExpression,
+        AstType::TSQualifiedName,
+    ]));
+    const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::Run;
+}

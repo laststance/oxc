@@ -9,6 +9,8 @@
 )]
 pub use crate::eslint_parity::rules::eslint::no_debugger::NoDebugger as EslintParityEslintNoDebugger;
 pub use crate::eslint_parity::rules::eslint::rest_spread_spacing::RestSpreadSpacing as EslintParityEslintRestSpreadSpacing;
+pub use crate::eslint_parity::rules::eslint_react::no_children_count::NoChildrenCount as EslintParityEslintReactNoChildrenCount;
+pub use crate::eslint_parity::rules::eslint_react::no_children_count::NoChildrenCount as EslintParityEslintReactXNoChildrenCount;
 #[cfg(feature = "ruledocs")]
 use crate::rule::RuleInfo;
 pub use crate::rules::eslint::accessor_pairs::AccessorPairs as EslintAccessorPairs;
@@ -1811,6 +1813,8 @@ pub enum RuleEnum {
     VueValidNextTick(VueValidNextTick),
     EslintParityEslintNoDebugger(EslintParityEslintNoDebugger),
     EslintParityEslintRestSpreadSpacing(EslintParityEslintRestSpreadSpacing),
+    EslintParityEslintReactNoChildrenCount(EslintParityEslintReactNoChildrenCount),
+    EslintParityEslintReactXNoChildrenCount(EslintParityEslintReactXNoChildrenCount),
 }
 const IMPORT_CONSISTENT_TYPE_SPECIFIER_STYLE_ID: usize = 0usize;
 const IMPORT_DEFAULT_ID: usize = 1usize;
@@ -2703,7 +2707,9 @@ const VUE_VALID_DEFINE_PROPS_ID: usize = 887usize;
 const VUE_VALID_NEXT_TICK_ID: usize = 888usize;
 const ESLINT_PARITY_ESLINT_NO_DEBUGGER_ID: usize = 889usize;
 const ESLINT_PARITY_ESLINT_REST_SPREAD_SPACING_ID: usize = 890usize;
-static RULE_NAMES: [&str; 891usize] = [
+const ESLINT_PARITY_ESLINT_REACT_NO_CHILDREN_COUNT_ID: usize = 891usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_COUNT_ID: usize = 892usize;
+static RULE_NAMES: [&str; 893usize] = [
     ImportConsistentTypeSpecifierStyle::NAME,
     ImportDefault::NAME,
     ImportExport::NAME,
@@ -3595,6 +3601,8 @@ static RULE_NAMES: [&str; 891usize] = [
     VueValidNextTick::NAME,
     EslintParityEslintNoDebugger::NAME,
     EslintParityEslintRestSpreadSpacing::NAME,
+    EslintParityEslintReactNoChildrenCount::NAME,
+    "x-no-children-count",
 ];
 impl RuleEnum {
     pub fn id(&self) -> usize {
@@ -4633,6 +4641,12 @@ impl RuleEnum {
             Self::EslintParityEslintNoDebugger(_) => ESLINT_PARITY_ESLINT_NO_DEBUGGER_ID,
             Self::EslintParityEslintRestSpreadSpacing(_) => {
                 ESLINT_PARITY_ESLINT_REST_SPREAD_SPACING_ID
+            }
+            Self::EslintParityEslintReactNoChildrenCount(_) => {
+                ESLINT_PARITY_ESLINT_REACT_NO_CHILDREN_COUNT_ID
+            }
+            Self::EslintParityEslintReactXNoChildrenCount(_) => {
+                ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_COUNT_ID
             }
         }
     }
@@ -5724,6 +5738,12 @@ impl RuleEnum {
             Self::EslintParityEslintRestSpreadSpacing(_) => {
                 EslintParityEslintRestSpreadSpacing::CATEGORY
             }
+            Self::EslintParityEslintReactNoChildrenCount(_) => {
+                EslintParityEslintReactNoChildrenCount::CATEGORY
+            }
+            Self::EslintParityEslintReactXNoChildrenCount(_) => {
+                EslintParityEslintReactXNoChildrenCount::CATEGORY
+            }
         }
     }
     #[doc = r" This [`Rule`]'s auto-fix capabilities."]
@@ -6743,6 +6763,12 @@ impl RuleEnum {
             Self::EslintParityEslintNoDebugger(_) => EslintParityEslintNoDebugger::FIX,
             Self::EslintParityEslintRestSpreadSpacing(_) => {
                 EslintParityEslintRestSpreadSpacing::FIX
+            }
+            Self::EslintParityEslintReactNoChildrenCount(_) => {
+                EslintParityEslintReactNoChildrenCount::FIX
+            }
+            Self::EslintParityEslintReactXNoChildrenCount(_) => {
+                EslintParityEslintReactXNoChildrenCount::FIX
             }
         }
     }
@@ -8059,6 +8085,12 @@ impl RuleEnum {
             Self::EslintParityEslintNoDebugger(_) => EslintParityEslintNoDebugger::documentation(),
             Self::EslintParityEslintRestSpreadSpacing(_) => {
                 EslintParityEslintRestSpreadSpacing::documentation()
+            }
+            Self::EslintParityEslintReactNoChildrenCount(_) => {
+                EslintParityEslintReactNoChildrenCount::documentation()
+            }
+            Self::EslintParityEslintReactXNoChildrenCount(_) => {
+                EslintParityEslintReactXNoChildrenCount::documentation()
             }
         }
     }
@@ -10637,6 +10669,14 @@ impl RuleEnum {
                 EslintParityEslintRestSpreadSpacing::config_schema(generator)
                     .or_else(|| EslintParityEslintRestSpreadSpacing::schema(generator))
             }
+            Self::EslintParityEslintReactNoChildrenCount(_) => {
+                EslintParityEslintReactNoChildrenCount::config_schema(generator)
+                    .or_else(|| EslintParityEslintReactNoChildrenCount::schema(generator))
+            }
+            Self::EslintParityEslintReactXNoChildrenCount(_) => {
+                EslintParityEslintReactXNoChildrenCount::config_schema(generator)
+                    .or_else(|| EslintParityEslintReactXNoChildrenCount::schema(generator))
+            }
         }
     }
     pub fn plugin_name(&self) -> &'static str {
@@ -11533,6 +11573,12 @@ impl RuleEnum {
             Self::EslintParityEslintNoDebugger(_) => EslintParityEslintNoDebugger::PLUGIN,
             Self::EslintParityEslintRestSpreadSpacing(_) => {
                 EslintParityEslintRestSpreadSpacing::PLUGIN
+            }
+            Self::EslintParityEslintReactNoChildrenCount(_) => {
+                EslintParityEslintReactNoChildrenCount::PLUGIN
+            }
+            Self::EslintParityEslintReactXNoChildrenCount(_) => {
+                EslintParityEslintReactXNoChildrenCount::PLUGIN
             }
         }
     }
@@ -13589,6 +13635,8 @@ impl RuleEnum {
             Self::VueValidNextTick(rule) => rule.run(node, ctx),
             Self::EslintParityEslintNoDebugger(rule) => rule.run(node, ctx),
             Self::EslintParityEslintRestSpreadSpacing(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintReactNoChildrenCount(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintReactXNoChildrenCount(rule) => rule.run(node, ctx),
         }
     }
     pub(crate) fn run<'a, const TIMINGS: bool>(
@@ -14497,6 +14545,8 @@ impl RuleEnum {
             Self::VueValidNextTick(rule) => rule.run_once(ctx),
             Self::EslintParityEslintNoDebugger(rule) => rule.run_once(ctx),
             Self::EslintParityEslintRestSpreadSpacing(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintReactNoChildrenCount(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintReactXNoChildrenCount(rule) => rule.run_once(ctx),
         }
     }
     pub(crate) fn run_once<const TIMINGS: bool>(
@@ -15403,6 +15453,8 @@ impl RuleEnum {
             Self::VueValidNextTick(rule) => rule.should_run(ctx),
             Self::EslintParityEslintNoDebugger(rule) => rule.should_run(ctx),
             Self::EslintParityEslintRestSpreadSpacing(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintReactNoChildrenCount(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintReactXNoChildrenCount(rule) => rule.should_run(ctx),
         }
     }
     #[doc = r" Flags describing this rule's capabilities."]
@@ -16446,6 +16498,12 @@ impl RuleEnum {
             Self::EslintParityEslintNoDebugger(_) => EslintParityEslintNoDebugger::FLAGS,
             Self::EslintParityEslintRestSpreadSpacing(_) => {
                 EslintParityEslintRestSpreadSpacing::FLAGS
+            }
+            Self::EslintParityEslintReactNoChildrenCount(_) => {
+                EslintParityEslintReactNoChildrenCount::FLAGS
+            }
+            Self::EslintParityEslintReactXNoChildrenCount(_) => {
+                EslintParityEslintReactXNoChildrenCount::FLAGS
             }
         }
     }
@@ -17543,6 +17601,12 @@ impl RuleEnum {
             Self::EslintParityEslintRestSpreadSpacing(_) => {
                 EslintParityEslintRestSpreadSpacing::VERSION
             }
+            Self::EslintParityEslintReactNoChildrenCount(_) => {
+                EslintParityEslintReactNoChildrenCount::VERSION
+            }
+            Self::EslintParityEslintReactXNoChildrenCount(_) => {
+                EslintParityEslintReactXNoChildrenCount::VERSION
+            }
         }
     }
     #[doc = r" Whether this rule declares a configuration type."]
@@ -18568,6 +18632,12 @@ impl RuleEnum {
             Self::EslintParityEslintRestSpreadSpacing(_) => {
                 EslintParityEslintRestSpreadSpacing::INFO
             }
+            Self::EslintParityEslintReactNoChildrenCount(_) => {
+                EslintParityEslintReactNoChildrenCount::INFO
+            }
+            Self::EslintParityEslintReactXNoChildrenCount(_) => {
+                EslintParityEslintReactXNoChildrenCount::INFO
+            }
         }
     }
     #[doc = r" A short, one-line summary of what this rule does."]
@@ -19468,6 +19538,8 @@ impl RuleEnum {
             Self::VueValidNextTick(rule) => rule.types_info(),
             Self::EslintParityEslintNoDebugger(rule) => rule.types_info(),
             Self::EslintParityEslintRestSpreadSpacing(rule) => rule.types_info(),
+            Self::EslintParityEslintReactNoChildrenCount(rule) => rule.types_info(),
+            Self::EslintParityEslintReactXNoChildrenCount(rule) => rule.types_info(),
         }
     }
     pub fn run_info(&self) -> RuleRunFunctionsImplemented {
@@ -20363,6 +20435,8 @@ impl RuleEnum {
             Self::VueValidNextTick(rule) => rule.run_info(),
             Self::EslintParityEslintNoDebugger(rule) => rule.run_info(),
             Self::EslintParityEslintRestSpreadSpacing(rule) => rule.run_info(),
+            Self::EslintParityEslintReactNoChildrenCount(rule) => rule.run_info(),
+            Self::EslintParityEslintReactXNoChildrenCount(rule) => rule.run_info(),
         }
     }
 }
@@ -21409,6 +21483,12 @@ pub static ESLINT_PARITY_RULES: std::sync::LazyLock<Vec<RuleEnum>> =
             RuleEnum::EslintParityEslintNoDebugger(EslintParityEslintNoDebugger::default()),
             RuleEnum::EslintParityEslintRestSpreadSpacing(
                 EslintParityEslintRestSpreadSpacing::default(),
+            ),
+            RuleEnum::EslintParityEslintReactNoChildrenCount(
+                EslintParityEslintReactNoChildrenCount::default(),
+            ),
+            RuleEnum::EslintParityEslintReactXNoChildrenCount(
+                EslintParityEslintReactXNoChildrenCount::default(),
             ),
         ]
     });
