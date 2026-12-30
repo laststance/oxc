@@ -139,7 +139,7 @@ fn is_new_observer(node: AstKind, name: &str) -> bool {
 }
 
 /// The first argument of `useRef(value)` if `call` is such a call.
-fn ref_initial_value<'a>(node: AstKind<'a>) -> Option<AstKind<'a>> {
+fn ref_initial_value(node: AstKind<'_>) -> Option<AstKind<'_>> {
     let AstKind::CallExpression(call) = node else { return None };
     if callee_name(&call.callee) != Some("useRef") {
         return None;
@@ -371,7 +371,7 @@ fn effect_kind<'a>(callback: AstKind<'a>, ctx: &LintContext<'a>) -> &'a str {
 /// Checks that every timer that an effect starts gets cleared.
 ///
 /// `web-api-no-leaked-interval` and `web-api-no-leaked-timeout` call it once per file.
-pub fn check_timers<'a>(rule: &TimerRule, ctx: &LintContext<'a>) {
+pub fn check_timers(rule: &TimerRule, ctx: &LintContext<'_>) {
     if !ctx.source_text().contains(rule.set) {
         return;
     }

@@ -152,9 +152,10 @@ fn follow_module<'a>(
     }
     seen.push(expression.node_id());
     if let Expression::CallExpression(call) = expression
-        && let Some(required) = required_module(call, scope, ctx)
+        && let Some(binding) = required_module(call)
     {
-        return required;
+        // The file may have a `require` of its own
+        return is_undeclared("require", scope, ctx).then_some(binding);
     }
     if let Some(member) = Member::of(expression) {
         let property = member.property_name()?;
@@ -174,19 +175,14 @@ pub fn module_binding_of_name<'a>(
     follow_name(name, scope, ctx, &mut SmallVec::new())
 }
 
-/// What `require("x")` gives. `None` if the call is something else, `Some(None)` if the code
-/// declares its own `require`.
-pub fn required_module<'a>(
-    call: &'a CallExpression<'a>,
-    scope: ScopeIndex,
-    ctx: &LintContext<'a>,
-) -> Option<Option<ModuleBinding<'a>>> {
+/// What `require("x")` gives, if `require` is the one of Node.js.
+pub fn required_module<'a>(call: &'a CallExpression<'a>) -> Option<ModuleBinding<'a>> {
     if identifier(&call.callee).is_none_or(|callee| callee.name != "require") {
         return None;
     }
     let specifier = call.arguments.first()?.as_expression()?.without_parentheses();
     let Expression::StringLiteral(specifier) = specifier else { return None };
-    Some(is_undeclared("require", scope, ctx).then(|| ModuleBinding::new(js_text(specifier.value))))
+    Some(ModuleBinding::new(js_text(specifier.value)))
 }
 
 fn follow_name<'a>(

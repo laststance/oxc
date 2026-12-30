@@ -8,7 +8,7 @@ use oxc_ast::{
 };
 use oxc_diagnostics::OxcDiagnostic;
 use oxc_macros::declare_oxc_lint;
-use oxc_parser::Kind;
+use oxc_parser::{Kind, Token};
 use oxc_span::{GetSpan, Span};
 
 use crate::{
@@ -180,8 +180,7 @@ fn commas_of_holes(ctx: &LintContext<'_>, source_code: &SourceCode<'_>) -> FxHas
         };
         let mut previous = source_code.first_token(array);
         for element in elements {
-            let after =
-                element.map_or_else(|| previous.map(|token| token.end()), |span| Some(span.end));
+            let after = element.map_or_else(|| previous.map(Token::end), |span| Some(span.end));
             let token = after.and_then(|offset| source_code.token_after(offset));
             // After a parenthesized element this can be the separator, not the hole's comma
             if element.is_none()

@@ -10,6 +10,7 @@ use oxc_ast::{
 };
 use oxc_diagnostics::OxcDiagnostic;
 use oxc_macros::declare_oxc_lint;
+use oxc_parser::Token;
 use oxc_span::{GetSpan, Span};
 use oxc_syntax::number::ToJsString;
 
@@ -158,7 +159,7 @@ fn move_property<'a>(
     ctx: &LintContext<'a>,
 ) {
     let source_code = ctx.source_code();
-    let after = source_code.token_before(from.start).map_or(0, |token| token.end());
+    let after = source_code.token_before(from.start).map_or(0, Token::end);
     let mut text = String::new();
     for comment in source_code.comments_in(Span::new(after, from.start)) {
         text.push_str(source_code.text_of(comment.span));

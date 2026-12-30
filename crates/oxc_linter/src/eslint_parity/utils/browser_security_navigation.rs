@@ -547,7 +547,7 @@ pub fn is_relative_path_guard<'a>(test: &'a Expression<'a>, ctx: &LintContext<'a
     let rejects_both = conjuncts.iter().any(|conjunct| {
         let Expression::CallExpression(call) = conjunct else { return false };
         let Some(callee) = Member::of(&call.callee) else { return false };
-        matches!(callee, Member { object: Expression::RegExpLiteral(regexp), key: MemberKey::Identifier("test"), .. }
+        matches!(callee, Member { object: Expression::RegExpLiteral(regexp), key: MemberKey::Identifier("test") }
             if regexp.regex.pattern.text.starts_with("^\\/[^/")
                 || regexp.regex.pattern.text.starts_with("^\\/(?!\\/)"))
     });

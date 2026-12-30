@@ -584,12 +584,12 @@ fn is_react_value<'a>(
 ///
 /// The originals also accept an undeclared global `React`, but that test can never pass: ESLint
 /// knows such a global only as a variable, which then has no declaration.
-pub fn is_react_variable<'a>(
+pub fn is_react_variable(
     name: &str,
     node: NodeId,
     is_strict: bool,
     visited: &mut FxHashSet<VariableIndex>,
-    ctx: &LintContext<'a>,
+    ctx: &LintContext<'_>,
 ) -> bool {
     let scopes = ctx.scope_manager();
     let Some(variable) = scopes.variable_by_name(scope_of(node, ctx), name) else { return false };

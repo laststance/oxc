@@ -40,7 +40,11 @@ fn integer<'de, D: Deserializer<'de>>(deserializer: D) -> Result<u64, D::Error> 
     if number.fract() != 0.0 || number < 0.0 {
         return Err(D::Error::custom("`depth` must be a whole number of 0 or more"));
     }
-    #[expect(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+    #[expect(
+        clippy::cast_possible_truncation,
+        clippy::cast_sign_loss,
+        reason = "a whole number of 0 or more"
+    )]
     Ok(number as u64)
 }
 
@@ -290,7 +294,7 @@ fn component_name<'a>(node_id: NodeId, ctx: &LintContext<'a>) -> Option<&'a str>
 }
 
 /// `createComponentFrame`: notes the props that the first parameter binds.
-fn frame_of<'a>(function: AstKind<'a>) -> Frame<'a> {
+fn frame_of(function: AstKind<'_>) -> Frame<'_> {
     let mut frame = Frame::default();
     let params = match function {
         AstKind::Function(function) => {

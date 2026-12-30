@@ -1,5 +1,7 @@
 //! JavaScript dates, as V8 reads and writes them. Local time counts as UTC. `static_value` needs them.
 
+use cow_utils::CowUtils;
+
 use smallvec::SmallVec;
 
 use super::static_value::{Evaluation, Value, number_of};
@@ -19,6 +21,7 @@ pub fn time_clip(time: f64) -> f64 {
 }
 
 /// Days from 1970 to the first day of a month. A month can be outside of the year.
+#[expect(clippy::suboptimal_flops, reason = "V8 rounds after each step")]
 fn days_to_month(year: f64, month: f64) -> f64 {
     let (year, month) = (year + (month / 12.0).floor(), month.rem_euclid(12.0));
     // Years that start in March have their extra day at the end
@@ -28,6 +31,7 @@ fn days_to_month(year: f64, month: f64) -> f64 {
 }
 
 /// `new Date(year, month, …)`.
+#[expect(clippy::suboptimal_flops, reason = "V8 rounds after each step")]
 pub fn date_from_parts(arguments: &[Value]) -> Evaluation<f64> {
     let mut parts = [f64::NAN, f64::NAN, 1.0, 0.0, 0.0, 0.0, 0.0];
     for (part, argument) in parts.iter_mut().zip(arguments) {
@@ -97,12 +101,12 @@ fn date_tokens(text: &str) -> Vec<DateToken> {
             ':' | '-' | '+' | '.' | ')' => DateToken::Symbol(first),
             _ if is_whitespace(first) => DateToken::Space,
             _ if is_in_word(first) => {
-                let word = part.to_ascii_lowercase();
+                let word = part.cow_to_ascii_lowercase();
                 let month = word
                     .get(..3)
                     .and_then(|start| MONTHS.iter().position(|month| *month == start))
                     .and_then(|month| i32::try_from(month).ok());
-                match word.as_str() {
+                match word.as_ref() {
                     _ if month.is_some() => DateToken::Month(month.unwrap_or(0) + 1),
                     "am" => DateToken::HalfDay(0),
                     "pm" => DateToken::HalfDay(12),
@@ -347,6 +351,7 @@ impl DateParser {
     }
 
     /// Puts the parts together, if they are in range.
+    #[expect(clippy::suboptimal_flops, reason = "V8 rounds after each step")]
     fn finish(mut self) -> Option<f64> {
         (!self.day.is_empty()).then_some(())?;
         let is_single = self.day.len() == 1;
@@ -403,14 +408,10 @@ pub fn date_text(time: f64) -> String {
     }
     let days = (time / DAY).floor();
     let seconds = (time.rem_euclid(DAY) / 1000.0).floor() + 0.0;
-    // Close to the right year, then step to it
-    let mut year = 1970.0 + (days / 365.2425).floor();
-    while days_to_month(year, 0.0) > days {
-        year -= 1.0;
-    }
-    while days_to_month(year + 1.0, 0.0) <= days {
-        year += 1.0;
-    }
+    // The mean length of a year leads to the right one or to a neighbor of it
+    let close = 1970.0 + (days / 365.2425).floor();
+    let mut years = [close + 1.0, close].into_iter();
+    let year = years.find(|year| days_to_month(*year, 0.0) <= days).unwrap_or(close - 1.0);
     let (month, name) = MONTHS
         .iter()
         .enumerate()

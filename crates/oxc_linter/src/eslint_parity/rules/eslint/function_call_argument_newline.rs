@@ -1,7 +1,7 @@
 use schemars::JsonSchema;
 use serde::Deserialize;
 
-use oxc_ast::AstKind;
+use oxc_ast::{AstKind, Comment};
 use oxc_diagnostics::OxcDiagnostic;
 use oxc_macros::declare_oxc_lint;
 use oxc_span::Span;
@@ -107,7 +107,7 @@ impl Rule for FunctionCallArgumentNewline {
             };
             let diagnostic = OxcDiagnostic::warn(message).with_label(gap);
             // Joining a line comment would swallow the argument
-            if source_code.comments_in(before).iter().any(|comment| comment.is_line()) {
+            if source_code.comments_in(before).iter().any(Comment::is_line) {
                 ctx.diagnostic(diagnostic);
             } else {
                 ctx.diagnostic_with_fix(diagnostic, |fixer| fixer.replace(gap, text));

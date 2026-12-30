@@ -303,7 +303,7 @@ fn selected_nodes(
     }
     let program = ctx.nodes().program();
     let json = ctx.estree_json();
-    let selectable = EsTree::new(&json, program, is_module(ctx));
+    let selectable = EsTree::new(json, program, is_module(ctx));
     let mut wanted = FxHashSet::default();
     selectable.traverse(&mut |node, is_exit| {
         if !is_exit && selectors.iter().any(|selector| selector.matches(node, &selectable)) {

@@ -16,7 +16,9 @@ use crate::{
         browser_security_scope::{ModuleBinding, module_binding_from, required_module},
         ecma_regex::EcmaRegex,
         scope_manager::{ScopeIndex, VariableIndex},
-        variables::{declarator_of, find_variable, scope_of, writes, written_expression},
+        variables::{
+            declarator_of, find_variable, is_undeclared, scope_of, writes, written_expression,
+        },
     },
     rule::{DefaultRuleConfig, Rule},
 };
@@ -154,8 +156,8 @@ fn purifier_path<'a>(
         }
         Expression::ChainExpression(chain) => match &chain.expression {
             // `require?.("dompurify")` is still the module
-            ChainElement::CallExpression(call) => match required_module(call, scope, ctx) {
-                Some(Some(binding)) => module_path(binding),
+            ChainElement::CallExpression(call) => match required_module(call) {
+                Some(binding) if is_undeclared("require", scope, ctx) => module_path(binding),
                 _ => instance(ctx, &call.callee, scope, seen),
             },
             ChainElement::TSNonNullExpression(wrapper) => {
@@ -184,7 +186,7 @@ fn instance<'a>(
     scope: ScopeIndex,
     seen: &mut SmallVec<VariableIndex, 8>,
 ) -> Option<Path<'a>> {
-    purifier_path(ctx, callee, scope, seen).filter(|path| path.is_empty())
+    purifier_path(ctx, callee, scope, seen).filter(Vec::is_empty)
 }
 
 fn member_path<'a>(

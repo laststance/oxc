@@ -32,7 +32,7 @@ pub struct Config {
 #[serde(untagged)]
 pub enum OptionValue {
     Keyword(Keyword),
-    Object(Box<Object>),
+    Object(Box<Settings>),
 }
 
 #[derive(Debug, Clone, Copy, Deserialize, JsonSchema)]
@@ -46,7 +46,7 @@ pub enum Keyword {
 
 #[derive(Debug, Default, Clone, Deserialize, JsonSchema)]
 #[serde(default)]
-pub struct Object {
+pub struct Settings {
     /// Require line breaks if a line break is inside the braces.
     multiline: Option<bool>,
     /// Require line breaks from this number of properties on.

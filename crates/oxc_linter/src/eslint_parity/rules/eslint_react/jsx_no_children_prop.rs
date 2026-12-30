@@ -59,14 +59,20 @@ fn message() -> OxcDiagnostic {
 /// The source for the content that replaces a `children` attribute.
 fn children_text(ctx: &LintContext, value: Option<&JSXAttributeValue>) -> Option<String> {
     match value? {
-        JSXAttributeValue::StringLiteral(literal) => Some(
-            jsx_attribute_text(literal, ctx)
-                .replace('&', "&amp;")
-                .replace('<', "&lt;")
-                .replace('>', "&gt;")
-                .replace('{', "&#123;")
-                .replace('}', "&#125;"),
-        ),
+        JSXAttributeValue::StringLiteral(literal) => {
+            let mut text = String::new();
+            for char in jsx_attribute_text(literal, ctx).chars() {
+                match char {
+                    '&' => text.push_str("&amp;"),
+                    '<' => text.push_str("&lt;"),
+                    '>' => text.push_str("&gt;"),
+                    '{' => text.push_str("&#123;"),
+                    '}' => text.push_str("&#125;"),
+                    char => text.push(char),
+                }
+            }
+            Some(text)
+        }
         JSXAttributeValue::ExpressionContainer(container) => {
             if matches!(container.expression, JSXExpression::EmptyExpression(_)) {
                 return None;

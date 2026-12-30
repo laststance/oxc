@@ -86,10 +86,10 @@ fn has_identity(element: &JSXElement) -> bool {
 /// Whether a child stays when the whitespace between tags is gone.
 fn is_content(child: &JSXChild, ctx: &LintContext) -> bool {
     let is_empty_string = matches!(child, JSXChild::ExpressionContainer(container)
-        if matches!(&container.expression, JSXExpression::StringLiteral(literal) if literal.value == "")
+        if matches!(&container.expression, JSXExpression::StringLiteral(literal) if literal.value.is_empty())
             || matches!(&container.expression, JSXExpression::ParenthesizedExpression(it)
                 if matches!(it.expression.without_parentheses(),
-                    Expression::StringLiteral(literal) if literal.value == "")));
+                    Expression::StringLiteral(literal) if literal.value.is_empty())));
     !is_padding_whitespace(child, ctx) && !is_empty_expression_container(child) && !is_empty_string
 }
 
@@ -110,10 +110,9 @@ impl JsxNoUselessFragment {
         }
         let mut content = children.iter().filter(|child| is_content(child, ctx));
         match (content.next(), content.next()) {
-            (None, _) => true,
-            (Some(JSXChild::ExpressionContainer(_)), None) => !self.allow_expressions,
-            (Some(_), None) => true,
             (Some(_), Some(_)) => false,
+            (Some(JSXChild::ExpressionContainer(_)), None) => !self.allow_expressions,
+            (_, None) | (None, _) => true,
         }
     }
 

@@ -51,7 +51,7 @@ declare_oxc_lint!(
 );
 
 impl Rule for AwaitInteractions {
-    fn run_once<'a>(&self, ctx: &LintContext<'a>) {
+    fn run_once(&self, ctx: &LintContext<'_>) {
         if !uses_storybook(ctx) {
             return;
         }

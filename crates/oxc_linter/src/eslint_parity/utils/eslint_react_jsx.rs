@@ -1,6 +1,8 @@
 //! Elements, attributes and children for the parity rules of `@eslint-react/eslint-plugin`, ported
 //! from its package `jsx`.
 
+use cow_utils::CowUtils;
+
 use oxc_ast::{
     AstKind,
     ast::{
@@ -114,7 +116,7 @@ pub fn dom_element_type<'a>(element: &'a JSXElement<'a>, ctx: &LintContext<'a>) 
             find_attribute(element, setting("polymorphicPropName", ctx).unwrap_or("as"))
         && let Some(value) = attribute_string(prop, ctx)
     {
-        return value.to_lowercase();
+        return value.cow_to_lowercase().into_owned();
     }
     full.into_owned()
 }
@@ -122,14 +124,14 @@ pub fn dom_element_type<'a>(element: &'a JSXElement<'a>, ctx: &LintContext<'a>) 
 /// Text of JSX text as React renders it, or `None` if nothing is left.
 pub fn collapse_multiline_text(text: &str) -> Option<String> {
     // `\r\n` is one break
-    let text = text.replace("\r\n", "\n");
+    let text = text.cow_replace("\r\n", "\n");
     let lines: Vec<&str> = text.split(['\n', '\r']).collect();
     let last_non_empty =
         lines.iter().rposition(|line| line.chars().any(|c| c != ' ' && c != '\t')).unwrap_or(0);
     let mut result = String::new();
     for (index, line) in lines.iter().enumerate() {
-        let line = line.replace('\t', " ");
-        let mut trimmed = line.as_str();
+        let line = line.cow_replace('\t', " ");
+        let mut trimmed = line.as_ref();
         if index != 0 {
             trimmed = trimmed.trim_start_matches(' ');
         }
@@ -180,7 +182,7 @@ pub fn is_meaningful_child(child: &JSXChild) -> bool {
             JSXExpression::EmptyExpression(_) => false,
             expression => !matches!(
                 expression.to_expression().without_parentheses(),
-                Expression::StringLiteral(literal) if literal.value == ""
+                Expression::StringLiteral(literal) if literal.value.is_empty()
             ),
         },
         _ => true,

@@ -142,6 +142,7 @@ pub fn meta_object<'a>(
 }
 
 /// What a `preview.meta()` call says about the meta of a CSF factory file.
+#[derive(Clone, Copy)]
 pub enum FactoryMeta<'a> {
     /// `preview` comes from a module that is not the preview file.
     InvalidPreviewImport,

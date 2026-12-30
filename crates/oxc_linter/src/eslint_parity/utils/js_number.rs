@@ -1,5 +1,7 @@
 //! Texts of JavaScript numbers, as V8 reads and writes them. `static_value` needs them.
 
+use cow_utils::CowUtils;
+
 use num_bigint::BigInt;
 
 use oxc_syntax::number::ToJsString;
@@ -80,7 +82,7 @@ pub fn format_number(method: &str, number: f64, argument: &Value) -> Evaluation<
         "toExponential" | "toPrecision" if !number.is_finite() => return Ok(number.to_js_string()),
         "toExponential" if is_missing => {
             let text = format!("{magnitude:e}");
-            if text.contains("e-") { text } else { text.replacen('e', "e+", 1) }
+            if text.contains("e-") { text } else { text.cow_replacen('e', "e+", 1).into_owned() }
         }
         "toExponential" => {
             let places = check(0)?;
@@ -112,7 +114,7 @@ fn rounded_digits(number: f64, count: impl Fn(i32) -> usize) -> (String, i32) {
     // Enough places to be exact
     let exact = format!("{number:.1100e}");
     let (digits, exponent) = exact.split_once('e').unwrap_or((&exact, "0"));
-    let digits = digits.replacen('.', "", 1);
+    let digits = digits.cow_replacen('.', "", 1);
     let mut exponent: i32 = exponent.parse().unwrap_or(0);
     let count = count(exponent);
     let mut kept = digits[..count].to_string();
@@ -121,12 +123,11 @@ fn rounded_digits(number: f64, count: impl Fn(i32) -> usize) -> (String, i32) {
         let stay = kept.trim_end_matches('9').len();
         let zeros = "0".repeat(count - stay);
         kept.truncate(stay);
-        match kept.pop() {
-            Some(last) => kept.push(char::from_u32(u32::from(last) + 1).unwrap_or(last)),
-            None => {
-                kept.push('1');
-                exponent += 1;
-            }
+        if let Some(last) = kept.pop() {
+            kept.push(char::from_u32(u32::from(last) + 1).unwrap_or(last));
+        } else {
+            kept.push('1');
+            exponent += 1;
         }
         kept.push_str(&zeros);
     }

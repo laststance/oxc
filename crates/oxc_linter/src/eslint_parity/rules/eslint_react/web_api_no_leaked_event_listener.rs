@@ -67,7 +67,7 @@ declare_oxc_lint!(
 
 /// A call inside an effect or its cleanup.
 struct Call<'a> {
-    call: &'a CallExpression<'a>,
+    expression: &'a CallExpression<'a>,
     callee: AstKind<'a>,
     /// The call of the effect hook.
     effect: Option<NodeId>,
@@ -441,7 +441,7 @@ fn effect_calls<'a>(ctx: &LintContext<'a>) -> Vec<Call<'a>> {
             let is_setup = is_effect_setup(callback, ctx);
             let setup = if is_setup { Some(callback) } else { enclosing_function(callback, ctx) };
             Some(Call {
-                call,
+                expression: call,
                 callee: unwrap_expression(&call.callee),
                 effect: setup.map(|setup| parent(unwrap(setup), ctx).node_id()),
                 function: enclosing_function(node.kind(), ctx),
@@ -452,7 +452,7 @@ fn effect_calls<'a>(ctx: &LintContext<'a>) -> Vec<Call<'a>> {
 }
 
 impl Rule for WebApiNoLeakedEventListener {
-    fn run_once<'a>(&self, ctx: &LintContext<'a>) {
+    fn run_once(&self, ctx: &LintContext<'_>) {
         let text = ctx.source_text();
         if !text.contains("addEventListener")
             || !lazy_regex::regex!(r"use(?-u:\w)*Effect").is_match(text)
@@ -462,12 +462,12 @@ impl Rule for WebApiNoLeakedEventListener {
         let mut entries = Vec::new();
         let mut cleanup_callees: FxHashMap<NodeId, CleanupCallees> = FxHashMap::default();
         for call in effect_calls(ctx) {
-            let name = callee_name(&call.call.callee);
+            let name = callee_name(&call.expression.callee);
             let is_add = name == Some("addEventListener");
             if !is_add && name != Some("removeEventListener") {
                 if !call.is_setup
                     && let Some(effect) = call.effect
-                    && let Some(callee) = cleanup_callee(call.call, ctx)
+                    && let Some(callee) = cleanup_callee(call.expression, ctx)
                 {
                     let callees = cleanup_callees.entry(effect).or_default();
                     match callee {
@@ -480,7 +480,9 @@ impl Rule for WebApiNoLeakedEventListener {
             if is_add && is_react_native(call.callee, ctx) {
                 continue;
             }
-            let [event, listener, rest @ ..] = call.call.arguments.as_slice() else { continue };
+            let [event, listener, rest @ ..] = call.expression.arguments.as_slice() else {
+                continue;
+            };
             let (capture, has_signal) = match rest.first() {
                 // `...options` is not a value the original reads
                 Some(Argument::SpreadElement(_)) | None => (false, false),
@@ -519,7 +521,7 @@ impl Rule for WebApiNoLeakedEventListener {
                 })
                 .unwrap_or("useEffect");
             violations.push((
-                added.call.call.span,
+                added.call.expression.span,
                 format!(
                     "An 'addEventListener' in '{method}' should have a corresponding 'removeEventListener' in its cleanup function."
                 ),

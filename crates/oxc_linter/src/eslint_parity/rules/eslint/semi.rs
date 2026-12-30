@@ -272,10 +272,11 @@ fn maybe_asi_hazard_after(node: &AstNode, previous: Option<&Token>, checker: &Ch
         | AstKind::ContinueStatement(_)
         | AstKind::DebuggerStatement(_)
         | AstKind::ImportDeclaration(_)
-        | AstKind::ExportAllDeclaration(_) => false,
-        AstKind::ReturnStatement(statement) => statement.argument.is_some(),
+        | AstKind::ExportAllDeclaration(_)
         // ESTree names both `ExportNamedDeclaration`, and neither holds a declaration
-        AstKind::ExportNamedDeclaration(_) | AstKind::ExportFromDeclaration(_) => false,
+        | AstKind::ExportNamedDeclaration(_)
+        | AstKind::ExportFromDeclaration(_) => false,
+        AstKind::ReturnStatement(statement) => statement.argument.is_some(),
         // A `}` that closes an arrow function body ends the expression
         _ => !previous.is_some_and(|token| {
             is_closing_brace(token)

@@ -109,10 +109,10 @@ fn check_attribute<'a>(ctx: &LintContext<'a>, attribute: &'a JSXAttribute<'a>) {
                 check(ctx, expression);
             }
         }
-        Some(JSXAttributeValue::StringLiteral(literal)) => {
-            if is_javascript_url(&literal_value(literal, ctx)) {
-                ctx.diagnostic(OxcDiagnostic::warn(MESSAGE).with_label(literal.span));
-            }
+        Some(JSXAttributeValue::StringLiteral(literal))
+            if is_javascript_url(&literal_value(literal, ctx)) =>
+        {
+            ctx.diagnostic(OxcDiagnostic::warn(MESSAGE).with_label(literal.span));
         }
         _ => {}
     }

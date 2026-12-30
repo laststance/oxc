@@ -454,19 +454,18 @@ fn object_header_names<'a>(object: &'a ObjectExpression<'a>) -> Option<HeaderBlo
     Some(block)
 }
 
-/// The value of the property that has this key.
-fn property_value<'a>(
+/// The property of an object that has this key.
+fn find_property<'a>(
     object: &'a ObjectExpression<'a>,
     key: &str,
-) -> Option<Option<&'a Expression<'a>>> {
-    object.properties.iter().find_map(|property| match property {
-        ObjectPropertyKind::ObjectProperty(property) => {
-            key_name(&property.key).is_some_and(|name| name == key).then_some(Some(&property.value))
-        }
-        ObjectPropertyKind::MethodProperty(property) => {
-            key_name(&property.key).is_some_and(|name| name == key).then_some(None)
-        }
-        ObjectPropertyKind::SpreadProperty(_) => None,
+) -> Option<&'a ObjectPropertyKind<'a>> {
+    object.properties.iter().find(|property| {
+        let name = match property {
+            ObjectPropertyKind::ObjectProperty(property) => key_name(&property.key),
+            ObjectPropertyKind::MethodProperty(property) => key_name(&property.key),
+            ObjectPropertyKind::SpreadProperty(_) => None,
+        };
+        name.is_some_and(|name| name == key)
     })
 }
 
@@ -495,7 +494,10 @@ fn declared_headers<'a>(
                     }
                     let Some(name) = static_string(&field.value) else { continue };
                     if name.cow_to_lowercase() == "content-type" {
-                        block.content_type = property_value(entry, "value").flatten();
+                        block.content_type = match find_property(entry, "value") {
+                            Some(ObjectPropertyKind::ObjectProperty(value)) => Some(&value.value),
+                            _ => None,
+                        };
                     }
                     block.names.push(name);
                 }
@@ -517,7 +519,7 @@ fn is_response_init<'a>(
     node_id: NodeId,
     init: &'a ObjectExpression<'a>,
 ) -> bool {
-    if property_value(init, "status").is_some() || property_value(init, "statusText").is_some() {
+    if find_property(init, "status").is_some() || find_property(init, "statusText").is_some() {
         return true;
     }
     let callee = match es_parent(node_id, ctx).kind() {

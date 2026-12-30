@@ -9,6 +9,8 @@
 //!
 //! The local time counts as UTC.
 
+use cow_utils::CowUtils;
+
 use std::{borrow::Cow, cell::Cell, cmp::Ordering, fmt::Write as _, sync::LazyLock};
 
 use num_bigint::BigInt;
@@ -277,12 +279,12 @@ fn global(name: &str) -> Option<Value> {
 
 /// Reads a property from a built-in object or what it inherits from.
 ///
-/// @returns `None` if there is none, `Some(None)` for a getter.
-fn builtin_property(mut path: &'static str, key: &Key) -> Option<Option<Value>> {
+/// @returns `None` if there is none, and an error for a getter.
+fn builtin_property(mut path: &'static str, key: &Key) -> Option<Evaluation> {
     let name = match key {
         Key::String(name) => Cow::Borrowed(name.as_str()),
         Key::Symbol(symbol) if !symbol.is_registered => {
-            Cow::Owned(symbol.description.replacen("Symbol.", "@@", 1))
+            Cow::Owned(symbol.description.cow_replacen("Symbol.", "@@", 1).into_owned())
         }
         _ => return None,
     };
@@ -292,15 +294,16 @@ fn builtin_property(mut path: &'static str, key: &Key) -> Option<Option<Value>> 
             continue;
         };
         return Some(match value.as_bytes().first() {
-            Some(b'!') => None,
-            Some(b'#') => Some(Value::Number(value[1..].parse().unwrap_or(f64::NAN))),
-            Some(b'"') => Some(Value::text(value.trim_matches('"'))),
-            Some(b'@') => Some(Value::Symbol(well_known_symbol(&value[2..]))),
-            Some(_) => Some(Value::Builtin(value)),
+            Some(b'!') => Err(Unknown),
+            Some(b'#') => Ok(Value::Number(value[1..].parse().unwrap_or(f64::NAN))),
+            Some(b'"') => Ok(Value::text(value.trim_matches('"'))),
+            Some(b'@') => Ok(Value::Symbol(well_known_symbol(&value[2..]))),
+            Some(_) => Ok(Value::Builtin(value)),
             // The function has the path of the property
             None => {
                 let path = format!("{path}.{name}");
-                BUILTINS.get_key_value(path.as_str()).map(|(path, _)| Value::Builtin(path))
+                let known = BUILTINS.get_key_value(path.as_str());
+                known.map(|(path, _)| Value::Builtin(path)).ok_or(Unknown)
             }
         });
     }
@@ -331,12 +334,11 @@ fn property_of(value: &Value, key: &Key) -> Evaluation {
     let start = if let Value::Builtin(path) = value { path } else { value.prototype() };
     match builtin_property(start, key) {
         None => Ok(Value::Undefined),
-        Some(Some(value)) => Ok(value),
         // The original reads each getter of a primitive value
-        Some(None) if !value.is_object() && *key == name("__proto__") => {
+        Some(Err(_)) if !value.is_object() && *key == name("__proto__") => {
             Ok(Value::Builtin(value.prototype()))
         }
-        Some(None) => Err(Unknown),
+        Some(found) => found,
     }
 }
 
@@ -915,7 +917,7 @@ fn join(values: &[Option<Value>], separator: &str) -> Evaluation {
 /// An object turns into another value before an operator reads it.
 ///
 /// @param hint - What the operator prefers: `string`, `number` or `default`.
-fn to_primitive<'v>(value: &'v Value, hint: &str) -> Evaluation<Value> {
+fn to_primitive(value: &Value, hint: &str) -> Evaluation<Value> {
     Ok(match value {
         Value::Array(values) => join(values, ",")?,
         Value::RegExp(source, flags) => Value::String(format!("/{source}/{flags}")),
@@ -1113,7 +1115,7 @@ fn arithmetic(operator: BinaryOperator, left: &Value, right: &Value) -> Evaluati
 
 /// `**`, where C and Rust give 1 for `1 ** NaN` and `(-1) ** Infinity`.
 fn power(base: f64, exponent: f64) -> f64 {
-    if exponent.is_nan() || (base.abs() == 1.0 && exponent.is_infinite()) {
+    if exponent.is_nan() || (matches!(base, 1.0 | -1.0) && exponent.is_infinite()) {
         return f64::NAN;
     }
     base.powf(exponent)
@@ -1162,9 +1164,8 @@ pub fn integer_of(value: Option<&Value>, default: i64) -> Evaluation<i64> {
 }
 
 /// A place in a list, limited to it.
-#[expect(clippy::cast_possible_wrap, clippy::cast_sign_loss, reason = "clamped to the length")]
 fn clamp(index: i64, length: usize) -> usize {
-    index.clamp(0, length as i64) as usize
+    usize::try_from(index).unwrap_or(0).min(length)
 }
 
 /// A place in a list, where a negative one counts from the end.
@@ -1263,7 +1264,7 @@ fn regexp(source: &str, flags: &str) -> Evaluation {
                     Some('\r') => "r".to_string(),
                     Some('\u{2028}') => "u2028".to_string(),
                     Some('\u{2029}') => "u2029".to_string(),
-                    next => next.map(String::from).unwrap_or_default(),
+                    next => next.map_or_default(String::from),
                 };
                 escaped.push('\\');
                 escaped.push_str(&next);
@@ -1680,8 +1681,8 @@ fn string_method(method: &str, this: &Value, arguments: &[Value]) -> Evaluation 
             }
             Value::String(string)
         }
-        "toLowerCase" => Value::String(string.to_lowercase()),
-        "toUpperCase" => Value::String(string.to_uppercase()),
+        "toLowerCase" => Value::String(string.cow_to_lowercase().into_owned()),
+        "toUpperCase" => Value::String(string.cow_to_uppercase().into_owned()),
         "trim" => Value::text(js_trim(&string)),
         "trimStart" | "trimLeft" => Value::text(string.trim_start_matches(is_whitespace)),
         "trimEnd" | "trimRight" => Value::text(string.trim_end_matches(is_whitespace)),
@@ -1722,8 +1723,8 @@ fn array_method(method: &str, this: &Value, arguments: &[Value]) -> Evaluation {
         if needle.type_of() != "function" {
             return Err(Throws);
         }
-        for index in 0..length {
-            if (with_holes || values[index].is_some()) && test(index)? == answer {
+        for (index, value) in values.iter().enumerate() {
+            if (with_holes || value.is_some()) && test(index)? == answer {
                 return Ok(Some(index));
             }
         }
@@ -1749,7 +1750,7 @@ fn array_method(method: &str, this: &Value, arguments: &[Value]) -> Evaluation {
                         result.push(Some(call_builtin(
                             "Object",
                             &Value::Undefined,
-                            &[value.clone()],
+                            std::slice::from_ref(value),
                         )?));
                     }
                     value => result.push(Some(value.clone())),
@@ -1815,9 +1816,9 @@ fn array_method(method: &str, this: &Value, arguments: &[Value]) -> Evaluation {
             // Fails for something that is no function
             find(true, false)?;
             let mut result = Vec::new();
-            for index in 0..length {
-                if values[index].is_some() && test(index)? {
-                    result.push(values[index].clone());
+            for (index, value) in values.iter().enumerate() {
+                if value.is_some() && test(index)? {
+                    result.push(value.clone());
                 }
             }
             Value::Array(result)
@@ -1910,6 +1911,7 @@ fn math(name: &str, arguments: &[Value]) -> Evaluation<f64> {
                 // Kahan summation, like V8
                 let (mut sum, mut compensation) = (0.0, 0.0);
                 for number in &numbers {
+                    #[expect(clippy::suboptimal_flops, reason = "V8 rounds after each step")]
                     let summand = (number / largest).powi(2) - compensation;
                     let next: f64 = sum + summand;
                     compensation = (next - sum) - summand;
@@ -2043,7 +2045,7 @@ impl Value {
         let quote = |text: &str| {
             let mut quoted = serde_json::to_string(text).unwrap_or_default();
             for (char, half) in text.chars().filter_map(|char| Some((char, half_of(char)?))) {
-                quoted = quoted.replace(char, &format!("\\u{half:x}"));
+                quoted = quoted.cow_replace(char, &format!("\\u{half:x}")).into_owned();
             }
             quoted
         };

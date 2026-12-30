@@ -95,10 +95,10 @@ impl Rule for PreferPascalCase {
         for (id, declarator) in exports {
             // In a CSF factory file only factory stories count
             if is_factory
-                && !declarator
+                && declarator
                     .init
                     .as_ref()
-                    .is_some_and(|init| factory_story_call(unwrap_expression(init)).is_some())
+                    .is_none_or(|init| factory_story_call(unwrap_expression(init)).is_none())
             {
                 continue;
             }

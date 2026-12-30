@@ -98,7 +98,7 @@ impl Rule for NoPropDrilling {
         for node in ctx.nodes() {
             match node.kind() {
                 AstKind::Function(_) | AstKind::ArrowFunctionExpression(_) => {
-                    graph.enter(node.id())
+                    graph.enter(node.id());
                 }
                 AstKind::VariableDeclarator(declarator) => graph.alias(node.id(), declarator),
                 AstKind::JSXOpeningElement(element) => {
@@ -561,7 +561,7 @@ impl<'a> Graph<'a, '_> {
             for (pass, (target, source)) in &resolved {
                 let found = source_depths(&depths, pass.from, source);
                 // One level down, where depth one and depth two both become two
-                let next = ((found & 0b001) << 1) | u8::from(found & 0b110 != 0) << 2;
+                let next = ((found & 0b001) << 1) | (u8::from(found & 0b110 != 0) << 2);
                 let known = depths.entry(*target).or_default().entry(pass.prop).or_default();
                 if *known | next != *known {
                     *known |= next;

@@ -122,15 +122,14 @@ fn bypass_call<'a>(call: &'a CallExpression<'a>) -> Option<(String, &'static str
     if call.arguments.first().and_then(Argument::as_expression).and_then(static_string).is_some() {
         return None;
     }
-    let receiver = match identifier(callee.object) {
-        Some(name) => name.name.to_string(),
-        None => {
-            let field = Member::of(callee.object)?;
-            if !matches!(field.object, Expression::ThisExpression(_)) {
-                return None;
-            }
-            field.property_name()?.into_owned()
+    let receiver = if let Some(name) = identifier(callee.object) {
+        name.name.to_string()
+    } else {
+        let field = Member::of(callee.object)?;
+        if !matches!(field.object, Expression::ThisExpression(_)) {
+            return None;
         }
+        field.property_name()?.into_owned()
     };
     Some((receiver, method))
 }

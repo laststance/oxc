@@ -19,7 +19,6 @@ pub struct NoEval(Config);
 
 #[derive(Debug, Default, Clone, Copy, Deserialize, JsonSchema)]
 #[serde(rename_all = "camelCase", default, deny_unknown_fields)]
-#[expect(clippy::struct_field_names, reason = "the option names of the original")]
 struct Config {
     /// Skip test files.
     allow_in_tests: bool,

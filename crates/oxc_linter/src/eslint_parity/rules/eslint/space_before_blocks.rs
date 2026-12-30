@@ -131,12 +131,11 @@ impl Rule for SpaceBeforeBlocks {
             // The `{` of the cases is not a node, so the token stands for it
             AstKind::SwitchStatement(switch) => {
                 let source_code = ctx.source_code();
-                let open = match switch.cases.first() {
-                    Some(case) => source_code.token_before(case.span.start),
-                    None => {
-                        let tokens = source_code.tokens_in(switch.span);
-                        tokens.len().checked_sub(2).map(|index| &tokens[index])
-                    }
+                let open = if let Some(case) = switch.cases.first() {
+                    source_code.token_before(case.span.start)
+                } else {
+                    let tokens = source_code.tokens_in(switch.span);
+                    tokens.len().checked_sub(2).map(|index| &tokens[index])
                 };
                 if let Some(open) = open {
                     check(open.span(), node, per_kind.keywords, false, &source_code, ctx);

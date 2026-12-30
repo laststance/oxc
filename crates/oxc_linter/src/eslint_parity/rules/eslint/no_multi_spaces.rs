@@ -113,14 +113,13 @@ impl NoMultiSpaces {
             if !gap.contains("  ") || gap.contains(is_line_break) {
                 continue;
             }
-            if self.0.ignore_eol_comments && right.kind().is_none() {
-                let mut rest = items.clone();
-                rest.next();
-                if rest.next().is_none_or(|next| {
+            if self.0.ignore_eol_comments
+                && right.kind().is_none()
+                && items.clone().nth(1).is_none_or(|next| {
                     source_code.line_of(span.end) < source_code.line_of(next.span().start)
-                }) {
-                    continue;
-                }
+                })
+            {
+                continue;
             }
             candidates.push(Candidate { left, right });
         }

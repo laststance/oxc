@@ -208,7 +208,7 @@ fn is_signal_key(key: &PropertyKey) -> bool {
 }
 
 /// The value of the first `signal` property, which may sit in a spread object.
-fn find_signal<'a>(object: AstKind<'a>) -> Option<AstKind<'a>> {
+fn find_signal(object: AstKind<'_>) -> Option<AstKind<'_>> {
     let AstKind::ObjectExpression(object) = object else { return None };
     object.properties.iter().find_map(|property| match property {
         ObjectPropertyKind::ObjectProperty(property) => {
@@ -255,7 +255,7 @@ struct Request<'a> {
 }
 
 impl Rule for WebApiNoLeakedFetch {
-    fn run_once<'a>(&self, ctx: &LintContext<'a>) {
+    fn run_once(&self, ctx: &LintContext<'_>) {
         let text = ctx.source_text();
         if !text.contains("fetch") || !lazy_regex::regex!(r"use(?-u:\w)*Effect").is_match(text) {
             return;
