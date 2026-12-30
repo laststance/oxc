@@ -540,6 +540,7 @@ pub(crate) mod typescript {
     pub mod prefer_nullish_coalescing;
     pub mod prefer_promise_reject_errors;
     pub mod prefer_reduce_type_parameter;
+    pub mod prefer_string_starts_ends_with;
     pub mod prefer_ts_expect_error;
     pub mod related_getter_setter_pairs;
     pub mod require_array_sort_compare;
