@@ -7433,6 +7433,13 @@ impl RuleRunner for crate::eslint_parity::rules::react::require_render_return::R
 }
 
 impl RuleRunner
+    for crate::eslint_parity::rules::react::static_property_placement::StaticPropertyPlacement
+{
+    const NODE_TYPES: Option<&AstTypesBitset> = None;
+    const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::RunOnce;
+}
+
+impl RuleRunner
     for crate::eslint_parity::rules::sort_keys_custom_order::export_object_keys::ExportObjectKeys
 {
     const NODE_TYPES: Option<&AstTypesBitset> = None;

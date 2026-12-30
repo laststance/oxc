@@ -268,6 +268,7 @@ pub(crate) mod react {
     pub mod prefer_stateless_function;
     pub mod require_optimization;
     pub mod require_render_return;
+    pub mod static_property_placement;
 }
 pub(crate) mod sort_keys_custom_order {
     pub mod export_object_keys;

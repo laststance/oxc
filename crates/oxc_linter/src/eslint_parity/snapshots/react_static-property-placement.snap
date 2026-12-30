@@ -1,0 +1,299 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+3:11-5:12 'childContextTypes' should be declared outside the class body.
+7:11-9:12 'contextTypes' should be declared outside the class body.
+11:11-11:42 'contextType' should be declared outside the class body.
+13:11-15:12 'displayName' should be declared outside the class body.
+8:9-8:38 'childContextTypes' should be declared as a static class property.
+12:9-12:33 'contextTypes' should be declared as a static class property.
+16:9-16:32 'contextType' should be declared as a static class property.
+18:9-18:32 'displayName' should be declared as a static class property.
+20:9-20:33 'defaultProps' should be declared as a static class property.
+24:9-24:30 'propTypes' should be declared as a static class property.
+3:11-7:12 'childContextTypes' should be declared as a static class property.
+9:11-13:12 'contextTypes' should be declared as a static class property.
+15:11-17:12 'contextType' should be declared as a static class property.
+19:11-21:12 'displayName' should be declared as a static class property.
+23:11-27:12 'defaultProps' should be declared as a static class property.
+29:11-33:12 'propTypes' should be declared as a static class property.
+3:11-5:12 'childContextTypes' should be declared outside the class body.
+7:11-9:12 'contextTypes' should be declared outside the class body.
+11:11-11:42 'contextType' should be declared outside the class body.
+13:11-15:12 'displayName' should be declared outside the class body.
+18:9-18:33 'defaultProps' should be declared as a static getter class function.
+22:9-22:30 'propTypes' should be declared as a static getter class function.
+3:11-5:12 'childContextTypes' should be declared outside the class body.
+7:11-9:12 'contextTypes' should be declared outside the class body.
+11:11-11:42 'contextType' should be declared outside the class body.
+13:11-15:12 'displayName' should be declared outside the class body.
+18:9-18:33 'defaultProps' should be declared as a static getter class function.
+22:9-22:30 'propTypes' should be declared as a static getter class function.
+3:11-5:12 'childContextTypes' should be declared outside the class body.
+7:11-9:12 'contextTypes' should be declared outside the class body.
+11:11-11:42 'contextType' should be declared outside the class body.
+13:11-15:12 'displayName' should be declared as a static class property.
+18:9-18:33 'defaultProps' should be declared as a static getter class function.
+22:9-22:30 'propTypes' should be declared as a static class property.
+3:11-5:12 'childContextTypes' should be declared outside the class body.
+7:11-9:12 'contextTypes' should be declared outside the class body.
+11:11-11:42 'contextType' should be declared outside the class body.
+13:11-15:12 'displayName' should be declared outside the class body.
+8:9-8:38 'childContextTypes' should be declared as a static class property.
+12:9-12:33 'contextTypes' should be declared as a static class property.
+16:9-16:32 'contextType' should be declared as a static class property.
+18:9-18:32 'displayName' should be declared as a static class property.
+20:9-20:33 'defaultProps' should be declared as a static class property.
+24:9-24:30 'propTypes' should be declared as a static class property.
+8:9-8:38 'childContextTypes' should be declared as a static getter class function.
+12:9-12:33 'contextTypes' should be declared as a static getter class function.
+16:9-16:32 'contextType' should be declared as a static getter class function.
+18:9-18:32 'displayName' should be declared as a static getter class function.
+20:9-20:33 'defaultProps' should be declared as a static getter class function.
+24:9-24:30 'propTypes' should be declared as a static getter class function.
+3:11-5:12 'childContextTypes' should be declared outside the class body.
+7:11-9:12 'contextTypes' should be declared outside the class body.
+11:11-11:42 'contextType' should be declared outside the class body.
+13:11-13:40 'displayName' should be declared outside the class body.
+17:11-19:12 'contextTypes' should be declared outside the class body.
+21:11-23:12 'defaultProps' should be declared outside the class body.
+25:11-27:12 'propTypes' should be declared outside the class body.
+29:11-31:12 'displayName' should be declared outside the class body.
+8:9-8:38 'childContextTypes' should be declared as a static getter class function.
+12:9-12:33 'contextTypes' should be declared as a static getter class function.
+16:9-16:32 'contextType' should be declared as a static getter class function.
+18:9-18:32 'displayName' should be declared as a static getter class function.
+20:9-20:33 'defaultProps' should be declared as a static getter class function.
+24:9-24:30 'propTypes' should be declared as a static getter class function.
+3:11-5:13 'childContextTypes' should be declared outside the class body.
+7:11-9:13 'contextTypes' should be declared outside the class body.
+11:11-11:42 'contextType' should be declared outside the class body.
+13:11-13:40 'displayName' should be declared outside the class body.
+15:11-17:13 'defaultProps' should be declared outside the class body.
+19:11-21:13 'propTypes' should be declared outside the class body.
+3:11-5:13 'childContextTypes' should be declared as a static getter class function.
+7:11-9:13 'contextTypes' should be declared as a static getter class function.
+11:11-11:42 'contextType' should be declared as a static getter class function.
+13:11-13:40 'displayName' should be declared as a static getter class function.
+15:11-17:13 'defaultProps' should be declared as a static getter class function.
+19:11-21:13 'propTypes' should be declared as a static getter class function.
+3:11-3:31 'displayName' should be declared as a static class property.
+8:9-8:38 'childContextTypes' should be declared as a static getter class function.
+12:9-12:33 'contextTypes' should be declared as a static getter class function.
+16:9-16:32 'contextType' should be declared as a static getter class function.
+18:9-18:32 'displayName' should be declared as a static getter class function.
+20:9-20:33 'defaultProps' should be declared as a static getter class function.
+24:9-24:30 'propTypes' should be declared as a static getter class function.
+3:11-5:13 'childContextTypes' should be declared outside the class body.
+7:11-9:13 'contextTypes' should be declared outside the class body.
+11:11-11:42 'contextType' should be declared outside the class body.
+13:11-13:40 'displayName' should be declared outside the class body.
+15:11-17:13 'defaultProps' should be declared outside the class body.
+19:11-21:13 'propTypes' should be declared outside the class body.
+3:11-5:12 'childContextTypes' should be declared outside the class body.
+7:11-9:12 'contextTypes' should be declared outside the class body.
+11:11-11:42 'contextType' should be declared outside the class body.
+13:11-15:12 'displayName' should be declared outside the class body.
+18:9-18:33 'defaultProps' should be declared as a static getter class function.
+22:9-22:30 'propTypes' should be declared as a static getter class function.
+3:11-7:12 'childContextTypes' should be declared as a static class property.
+9:11-13:12 'contextTypes' should be declared as a static class property.
+15:11-17:12 'contextType' should be declared as a static class property.
+19:11-21:12 'displayName' should be declared as a static class property.
+23:11-27:12 'defaultProps' should be declared as a static class property.
+29:11-33:12 'propTypes' should be declared as a static class property.
+3:11-7:12 'childContextTypes' should be declared outside the class body.
+9:11-13:12 'contextTypes' should be declared outside the class body.
+15:11-17:12 'contextType' should be declared outside the class body.
+19:11-21:12 'displayName' should be declared outside the class body.
+23:11-27:12 'defaultProps' should be declared outside the class body.
+29:11-33:12 'propTypes' should be declared outside the class body.
+3:11-7:12 'childContextTypes' should be declared as a static class property.
+9:11-13:12 'contextTypes' should be declared as a static class property.
+15:11-17:12 'contextType' should be declared as a static class property.
+19:11-21:12 'displayName' should be declared as a static class property.
+23:11-27:12 'defaultProps' should be declared as a static class property.
+29:11-33:12 'propTypes' should be declared as a static class property.
+8:9-8:38 'childContextTypes' should be declared as a static class property.
+12:9-12:33 'contextTypes' should be declared as a static class property.
+16:9-16:32 'contextType' should be declared as a static class property.
+18:9-18:32 'displayName' should be declared as a static class property.
+20:9-20:33 'defaultProps' should be declared as a static class property.
+24:9-24:30 'propTypes' should be declared as a static class property.
+3:11-5:13 'childContextTypes' should be declared outside the class body.
+7:11-9:13 'contextTypes' should be declared outside the class body.
+11:11-11:42 'contextType' should be declared outside the class body.
+13:11-13:40 'displayName' should be declared outside the class body.
+15:11-17:13 'defaultProps' should be declared outside the class body.
+19:11-21:13 'propTypes' should be declared outside the class body.
+3:11-7:12 'childContextTypes' should be declared outside the class body.
+9:11-13:12 'contextTypes' should be declared outside the class body.
+15:11-17:12 'contextType' should be declared outside the class body.
+19:11-21:12 'displayName' should be declared outside the class body.
+23:11-27:12 'defaultProps' should be declared outside the class body.
+29:11-33:12 'propTypes' should be declared outside the class body.
+3:11-5:12 'childContextTypes' should be declared outside the class body.
+7:11-9:12 'contextTypes' should be declared outside the class body.
+11:11-11:42 'contextType' should be declared outside the class body.
+13:11-13:40 'displayName' should be declared outside the class body.
+17:11-19:12 'contextTypes' should be declared outside the class body.
+21:11-23:12 'defaultProps' should be declared outside the class body.
+25:11-27:12 'propTypes' should be declared outside the class body.
+29:11-31:12 'displayName' should be declared outside the class body.
+3:11-5:13 'childContextTypes' should be declared as a static getter class function.
+7:11-9:13 'contextTypes' should be declared as a static getter class function.
+11:11-11:42 'contextType' should be declared as a static getter class function.
+13:11-13:40 'displayName' should be declared as a static getter class function.
+15:11-17:13 'defaultProps' should be declared as a static getter class function.
+19:11-21:13 'propTypes' should be declared as a static getter class function.
+3:11-5:12 'childContextTypes' should be declared outside the class body.
+7:11-9:12 'contextTypes' should be declared outside the class body.
+11:11-11:42 'contextType' should be declared outside the class body.
+13:11-15:12 'displayName' should be declared as a static class property.
+18:9-18:33 'defaultProps' should be declared as a static getter class function.
+22:9-22:30 'propTypes' should be declared as a static class property.
+3:11-5:13 'childContextTypes' should be declared outside the class body.
+7:11-9:13 'contextTypes' should be declared outside the class body.
+11:11-11:42 'contextType' should be declared outside the class body.
+13:11-13:40 'displayName' should be declared outside the class body.
+15:11-17:13 'defaultProps' should be declared outside the class body.
+19:11-21:13 'propTypes' should be declared outside the class body.
+3:11-7:12 'childContextTypes' should be declared outside the class body.
+9:11-13:12 'contextTypes' should be declared outside the class body.
+15:11-17:12 'contextType' should be declared outside the class body.
+19:11-21:12 'displayName' should be declared outside the class body.
+23:11-27:12 'defaultProps' should be declared outside the class body.
+29:11-33:12 'propTypes' should be declared outside the class body.
+3:11-5:13 'childContextTypes' should be declared as a static getter class function.
+7:11-9:13 'contextTypes' should be declared as a static getter class function.
+11:11-11:42 'contextType' should be declared as a static getter class function.
+13:11-13:40 'displayName' should be declared as a static getter class function.
+15:11-17:13 'defaultProps' should be declared as a static getter class function.
+19:11-21:13 'propTypes' should be declared as a static getter class function.
+3:11-5:13 'childContextTypes' should be declared as a static getter class function.
+7:11-9:13 'contextTypes' should be declared as a static getter class function.
+11:11-11:42 'contextType' should be declared as a static getter class function.
+13:11-13:40 'displayName' should be declared as a static getter class function.
+15:11-17:13 'defaultProps' should be declared as a static getter class function.
+19:11-21:13 'propTypes' should be declared as a static getter class function.
+3:11-5:13 'childContextTypes' should be declared as a static getter class function.
+7:11-9:13 'contextTypes' should be declared as a static getter class function.
+11:11-11:42 'contextType' should be declared as a static getter class function.
+13:11-13:40 'displayName' should be declared as a static getter class function.
+15:11-17:13 'defaultProps' should be declared as a static getter class function.
+19:11-21:13 'propTypes' should be declared as a static getter class function.
+3:11-7:12 'childContextTypes' should be declared as a static class property.
+9:11-13:12 'contextTypes' should be declared as a static class property.
+15:11-17:12 'contextType' should be declared as a static class property.
+19:11-21:12 'displayName' should be declared as a static class property.
+23:11-27:12 'defaultProps' should be declared as a static class property.
+29:11-33:12 'propTypes' should be declared as a static class property.
+3:11-3:31 'displayName' should be declared as a static class property.
+3:11-5:13 'childContextTypes' should be declared outside the class body.
+7:11-9:13 'contextTypes' should be declared outside the class body.
+11:11-11:42 'contextType' should be declared outside the class body.
+13:11-13:40 'displayName' should be declared outside the class body.
+15:11-17:13 'defaultProps' should be declared outside the class body.
+19:11-21:13 'propTypes' should be declared outside the class body.
+3:11-3:31 'displayName' should be declared as a static class property.
+3:11-5:13 'childContextTypes' should be declared outside the class body.
+7:11-9:13 'contextTypes' should be declared outside the class body.
+11:11-11:42 'contextType' should be declared outside the class body.
+13:11-13:40 'displayName' should be declared outside the class body.
+15:11-17:13 'defaultProps' should be declared outside the class body.
+19:11-21:13 'propTypes' should be declared outside the class body.
+8:9-8:38 'childContextTypes' should be declared as a static class property.
+12:9-12:33 'contextTypes' should be declared as a static class property.
+16:9-16:32 'contextType' should be declared as a static class property.
+18:9-18:32 'displayName' should be declared as a static class property.
+20:9-20:33 'defaultProps' should be declared as a static class property.
+24:9-24:30 'propTypes' should be declared as a static class property.
+1:35-1:57 'propTypes' should be declared outside the class body.
+1:86-1:111 'defaultProps' should be declared as a static getter class function.
+1:112-1:123 'contextTypes' should be declared as a static getter class function.
+1:124-1:132 'propTypes' should be declared outside the class body.
+2:1-2:14 'contextType' should be declared as a static class property.
+8:9-8:38 'childContextTypes' should be declared as a static getter class function.
+12:9-12:33 'contextTypes' should be declared as a static getter class function.
+16:9-16:32 'contextType' should be declared as a static getter class function.
+18:9-18:32 'displayName' should be declared as a static getter class function.
+20:9-20:33 'defaultProps' should be declared as a static getter class function.
+24:9-24:30 'propTypes' should be declared as a static getter class function.
+3:11-7:12 'childContextTypes' should be declared as a static class property.
+9:11-13:12 'contextTypes' should be declared as a static class property.
+15:11-17:12 'contextType' should be declared as a static class property.
+19:11-21:12 'displayName' should be declared as a static class property.
+23:11-27:12 'defaultProps' should be declared as a static class property.
+29:11-33:12 'propTypes' should be declared as a static class property.
+3:11-7:12 'childContextTypes' should be declared outside the class body.
+9:11-13:12 'contextTypes' should be declared outside the class body.
+15:11-17:12 'contextType' should be declared outside the class body.
+19:11-21:12 'displayName' should be declared outside the class body.
+23:11-27:12 'defaultProps' should be declared outside the class body.
+29:11-33:12 'propTypes' should be declared outside the class body.
+3:11-5:13 'childContextTypes' should be declared as a static getter class function.
+7:11-9:13 'contextTypes' should be declared as a static getter class function.
+11:11-11:42 'contextType' should be declared as a static getter class function.
+13:11-13:40 'displayName' should be declared as a static getter class function.
+15:11-17:13 'defaultProps' should be declared as a static getter class function.
+19:11-21:13 'propTypes' should be declared as a static getter class function.
+3:11-7:12 'childContextTypes' should be declared as a static class property.
+9:11-13:12 'contextTypes' should be declared as a static class property.
+15:11-17:12 'contextType' should be declared as a static class property.
+19:11-21:12 'displayName' should be declared as a static class property.
+23:11-27:12 'defaultProps' should be declared as a static class property.
+29:11-33:12 'propTypes' should be declared as a static class property.
+8:9-8:38 'childContextTypes' should be declared as a static class property.
+12:9-12:33 'contextTypes' should be declared as a static class property.
+16:9-16:32 'contextType' should be declared as a static class property.
+18:9-18:32 'displayName' should be declared as a static class property.
+20:9-20:33 'defaultProps' should be declared as a static class property.
+24:9-24:30 'propTypes' should be declared as a static class property.
+8:9-8:38 'childContextTypes' should be declared as a static class property.
+12:9-12:33 'contextTypes' should be declared as a static class property.
+16:9-16:32 'contextType' should be declared as a static class property.
+18:9-18:32 'displayName' should be declared as a static class property.
+20:9-20:33 'defaultProps' should be declared as a static class property.
+24:9-24:30 'propTypes' should be declared as a static class property.
+3:11-5:12 'childContextTypes' should be declared outside the class body.
+7:11-9:12 'contextTypes' should be declared outside the class body.
+11:11-11:42 'contextType' should be declared outside the class body.
+13:11-15:12 'displayName' should be declared outside the class body.
+3:11-5:12 'childContextTypes' should be declared outside the class body.
+7:11-9:12 'contextTypes' should be declared outside the class body.
+11:11-11:42 'contextType' should be declared outside the class body.
+13:11-15:12 'displayName' should be declared as a static class property.
+18:9-18:33 'defaultProps' should be declared as a static getter class function.
+22:9-22:30 'propTypes' should be declared as a static class property.
+3:11-7:12 'childContextTypes' should be declared outside the class body.
+9:11-13:12 'contextTypes' should be declared outside the class body.
+15:11-17:12 'contextType' should be declared outside the class body.
+19:11-21:12 'displayName' should be declared outside the class body.
+23:11-27:12 'defaultProps' should be declared outside the class body.
+29:11-33:12 'propTypes' should be declared outside the class body.
+8:9-8:38 'childContextTypes' should be declared as a static getter class function.
+12:9-12:33 'contextTypes' should be declared as a static getter class function.
+16:9-16:32 'contextType' should be declared as a static getter class function.
+18:9-18:32 'displayName' should be declared as a static getter class function.
+20:9-20:33 'defaultProps' should be declared as a static getter class function.
+24:9-24:30 'propTypes' should be declared as a static getter class function.
+3:11-5:12 'childContextTypes' should be declared outside the class body.
+7:11-9:12 'contextTypes' should be declared outside the class body.
+11:11-11:42 'contextType' should be declared outside the class body.
+13:11-13:40 'displayName' should be declared outside the class body.
+17:11-19:12 'contextTypes' should be declared outside the class body.
+21:11-23:12 'defaultProps' should be declared outside the class body.
+25:11-27:12 'propTypes' should be declared outside the class body.
+29:11-31:12 'displayName' should be declared outside the class body.
+3:11-7:12 'childContextTypes' should be declared outside the class body.
+9:11-13:12 'contextTypes' should be declared outside the class body.
+15:11-17:12 'contextType' should be declared outside the class body.
+19:11-21:12 'displayName' should be declared outside the class body.
+23:11-27:12 'defaultProps' should be declared outside the class body.
+29:11-33:12 'propTypes' should be declared outside the class body.
+8:9-8:38 'childContextTypes' should be declared as a static getter class function.
+12:9-12:33 'contextTypes' should be declared as a static getter class function.
+16:9-16:32 'contextType' should be declared as a static getter class function.
+18:9-18:32 'displayName' should be declared as a static getter class function.
+20:9-20:33 'defaultProps' should be declared as a static getter class function.
+24:9-24:30 'propTypes' should be declared as a static getter class function.
