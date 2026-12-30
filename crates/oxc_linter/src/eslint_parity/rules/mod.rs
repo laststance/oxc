@@ -251,6 +251,7 @@ pub(crate) mod nextjs {
 pub(crate) mod react {
     pub mod no_did_mount_set_state;
     pub mod no_did_update_set_state;
+    pub mod no_direct_mutation_state;
     pub mod no_set_state;
     pub mod no_will_update_set_state;
 }
