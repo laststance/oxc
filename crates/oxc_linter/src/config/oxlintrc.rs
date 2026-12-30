@@ -18,7 +18,7 @@ use super::{
     globals::OxlintGlobals,
     overrides::OxlintOverrides,
     rules::OxlintRules,
-    settings::OxlintSettings,
+    settings::{OxlintSettings, ReactVersion},
 };
 
 /// Options for the linter.
@@ -418,7 +418,41 @@ impl Oxlintrc {
     /// Returns the deserialization error if `json` does not describe a valid configuration.
     #[inline(never)]
     pub fn from_json_value(json: &serde_json::Value) -> Result<Self, serde_json::Error> {
-        Self::deserialize(json)
+        Self::deserialize(json).or_else(|error| {
+            // Upstream refuses these versions, so its error stays unless the config asks for parity
+            if json.pointer("/options/eslintParity") == Some(&serde_json::Value::Bool(true)) {
+                Self::with_eslint_react_version(json).unwrap_or(Err(error))
+            } else {
+                Err(error)
+            }
+        })
+    }
+
+    /// Reads a config whose `settings.react.version` only `eslint-plugin-react` understands, such as
+    /// `detect` or `>16.3.0`.
+    ///
+    /// `from_json_value` calls it for a config with `eslintParity` that it could not read. The typed
+    /// setting stays empty, and parity rules read the version from `OxlintSettings::json`.
+    ///
+    /// @returns `None` if the version is not what makes the config unreadable.
+    fn with_eslint_react_version(
+        json: &serde_json::Value,
+    ) -> Option<Result<Self, serde_json::Error>> {
+        let version = json.pointer("/settings/react/version")?;
+        if ReactVersion::deserialize(version).is_ok() {
+            return None;
+        }
+        let mut json = json.clone();
+        let react = json.pointer_mut("/settings/react")?.as_object_mut()?;
+        let version = react.remove("version")?;
+        Some(Self::deserialize(&json).map(|mut config| {
+            let settings = config.settings.json.as_mut();
+            let react = settings.and_then(|settings| settings.get_mut("react"));
+            if let Some(react) = react.and_then(serde_json::Value::as_object_mut) {
+                react.insert("version".to_string(), version);
+            }
+            config
+        }))
     }
 
     /// Merges two [Oxlintrc] files together.
@@ -570,6 +604,57 @@ mod test {
         assert!(Oxlintrc::from_string("null").is_err());
         // A valid object still parses.
         assert!(Oxlintrc::from_string("{}").is_ok());
+    }
+
+    #[test]
+    fn eslint_parity_accepts_react_versions_that_only_eslint_understands() {
+        for version in ["detect", ">16.3.0"] {
+            // Arrange
+            let config = json!({
+                "options": { "eslintParity": true },
+                "settings": { "react": { "version": version, "pragma": "h" } },
+            });
+
+            // Act
+            let config = Oxlintrc::from_string(&config.to_string()).unwrap();
+
+            // Assert
+            assert_eq!(config.settings.react.version, None);
+            let printed = serde_json::to_value(&config).unwrap();
+            assert_eq!(printed["settings"]["react"]["version"], version);
+            assert_eq!(printed["settings"]["react"]["pragma"], "h");
+        }
+    }
+
+    #[test]
+    fn config_without_eslint_parity_refuses_react_versions_with_the_upstream_error() {
+        for options in [json!({}), json!({ "eslintParity": false })] {
+            // Arrange
+            let settings = json!({ "react": { "version": "detect" } });
+            let config = json!({ "options": options, "settings": settings });
+
+            // Act
+            let error = Oxlintrc::from_string(&config.to_string()).unwrap_err();
+
+            // Assert
+            assert_eq!(
+                error.to_string(),
+                "Failed to parse config with error Error(\"invalid major version in settings.react.version\", line: 0, column: 0)"
+            );
+        }
+    }
+
+    #[test]
+    fn eslint_parity_still_refuses_other_mistakes_next_to_such_a_react_version() {
+        // Arrange
+        let settings = json!({ "react": { "version": "detect", "formComponents": 1 } });
+        let config = json!({ "options": { "eslintParity": true }, "settings": settings });
+
+        // Act
+        let result = Oxlintrc::from_string(&config.to_string());
+
+        // Assert
+        assert!(result.is_err());
     }
 
     #[test]

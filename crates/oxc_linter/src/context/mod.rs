@@ -21,6 +21,7 @@ use crate::{
     eslint_parity::{
         SourceCode,
         utils::{
+            react::React,
             react_you_might_not_need_an_effect::EffectIndex,
             scope_manager::{ScopeKind, ScopeManager},
         },
@@ -191,6 +192,12 @@ impl<'a> LintContext<'a> {
     /// Panics if the rule is not declared with `types`. Only such rules run where types exist.
     pub fn types(&self) -> &'a TypeServices {
         self.parent.types.expect("declare the rule with `types` to read types")
+    }
+
+    /// Get the React components of the file the way `eslint-plugin-react` detects them, with the
+    /// file as ESTree. All rules share one copy per file.
+    pub fn react(&self) -> React<'_, 'a> {
+        React::new(self.parent.eslint_parity_cache().react(self), self)
     }
 
     /// List of all disable directives in the file being linted.

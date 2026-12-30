@@ -1,7 +1,8 @@
 use std::cell::{OnceCell, RefCell};
 
 use super::utils::{
-    esquery, react_you_might_not_need_an_effect::EffectIndex, scope_manager::ScopeManager,
+    esquery, react::ReactFile, react_you_might_not_need_an_effect::EffectIndex,
+    scope_manager::ScopeManager,
 };
 use crate::context::LintContext;
 
@@ -17,6 +18,7 @@ pub struct FileCache<'a> {
     effects: OnceCell<EffectIndex>,
     /// Where each variable that a rule marked as used is declared.
     used_variables: RefCell<Vec<u32>>,
+    react: OnceCell<ReactFile<'a>>,
 }
 
 impl<'a> FileCache<'a> {
@@ -47,5 +49,10 @@ impl<'a> FileCache<'a> {
     /// Effects of the file, for the `react-you-might-not-need-an-effect` rules.
     pub fn effects(&self, ctx: &LintContext<'a>) -> &EffectIndex {
         self.effects.get_or_init(|| EffectIndex::new(ctx))
+    }
+
+    /// The components of the file the way `eslint-plugin-react` detects them.
+    pub fn react(&self, ctx: &LintContext<'a>) -> &ReactFile<'a> {
+        self.react.get_or_init(|| ReactFile::new(ctx, &[]))
     }
 }
