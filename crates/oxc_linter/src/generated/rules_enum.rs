@@ -14,6 +14,7 @@ pub use crate::eslint_parity::rules::eslint_react::dom_no_dangerously_set_innerh
 pub use crate::eslint_parity::rules::eslint_react::dom_no_find_dom_node::DomNoFindDomNode as EslintParityEslintReactDomNoFindDomNode;
 pub use crate::eslint_parity::rules::eslint_react::dom_no_flush_sync::DomNoFlushSync as EslintParityEslintReactDomNoFlushSync;
 pub use crate::eslint_parity::rules::eslint_react::dom_no_hydrate::DomNoHydrate as EslintParityEslintReactDomNoHydrate;
+pub use crate::eslint_parity::rules::eslint_react::dom_no_missing_button_type::DomNoMissingButtonType as EslintParityEslintReactDomNoMissingButtonType;
 pub use crate::eslint_parity::rules::eslint_react::dom_no_render::DomNoRender as EslintParityEslintReactDomNoRender;
 pub use crate::eslint_parity::rules::eslint_react::dom_no_render_return_value::DomNoRenderReturnValue as EslintParityEslintReactDomNoRenderReturnValue;
 pub use crate::eslint_parity::rules::eslint_react::dom_no_use_form_state::DomNoUseFormState as EslintParityEslintReactDomNoUseFormState;
@@ -1828,6 +1829,7 @@ pub enum RuleEnum {
     EslintParityEslintReactDomNoFindDomNode(EslintParityEslintReactDomNoFindDomNode),
     EslintParityEslintReactDomNoFlushSync(EslintParityEslintReactDomNoFlushSync),
     EslintParityEslintReactDomNoHydrate(EslintParityEslintReactDomNoHydrate),
+    EslintParityEslintReactDomNoMissingButtonType(EslintParityEslintReactDomNoMissingButtonType),
     EslintParityEslintReactDomNoRender(EslintParityEslintReactDomNoRender),
     EslintParityEslintReactDomNoRenderReturnValue(EslintParityEslintReactDomNoRenderReturnValue),
     EslintParityEslintReactDomNoUseFormState(EslintParityEslintReactDomNoUseFormState),
@@ -2729,10 +2731,11 @@ const ESLINT_PARITY_ESLINT_REACT_DOM_NO_DANGEROUSLY_SET_INNERHTML_WITH_CHILDREN_
 const ESLINT_PARITY_ESLINT_REACT_DOM_NO_FIND_DOM_NODE_ID: usize = 893usize;
 const ESLINT_PARITY_ESLINT_REACT_DOM_NO_FLUSH_SYNC_ID: usize = 894usize;
 const ESLINT_PARITY_ESLINT_REACT_DOM_NO_HYDRATE_ID: usize = 895usize;
-const ESLINT_PARITY_ESLINT_REACT_DOM_NO_RENDER_ID: usize = 896usize;
-const ESLINT_PARITY_ESLINT_REACT_DOM_NO_RENDER_RETURN_VALUE_ID: usize = 897usize;
-const ESLINT_PARITY_ESLINT_REACT_DOM_NO_USE_FORM_STATE_ID: usize = 898usize;
-static RULE_NAMES: [&str; 899usize] = [
+const ESLINT_PARITY_ESLINT_REACT_DOM_NO_MISSING_BUTTON_TYPE_ID: usize = 896usize;
+const ESLINT_PARITY_ESLINT_REACT_DOM_NO_RENDER_ID: usize = 897usize;
+const ESLINT_PARITY_ESLINT_REACT_DOM_NO_RENDER_RETURN_VALUE_ID: usize = 898usize;
+const ESLINT_PARITY_ESLINT_REACT_DOM_NO_USE_FORM_STATE_ID: usize = 899usize;
+static RULE_NAMES: [&str; 900usize] = [
     ImportConsistentTypeSpecifierStyle::NAME,
     ImportDefault::NAME,
     ImportExport::NAME,
@@ -3629,6 +3632,7 @@ static RULE_NAMES: [&str; 899usize] = [
     EslintParityEslintReactDomNoFindDomNode::NAME,
     EslintParityEslintReactDomNoFlushSync::NAME,
     EslintParityEslintReactDomNoHydrate::NAME,
+    EslintParityEslintReactDomNoMissingButtonType::NAME,
     EslintParityEslintReactDomNoRender::NAME,
     EslintParityEslintReactDomNoRenderReturnValue::NAME,
     EslintParityEslintReactDomNoUseFormState::NAME,
@@ -4685,6 +4689,9 @@ impl RuleEnum {
             }
             Self::EslintParityEslintReactDomNoHydrate(_) => {
                 ESLINT_PARITY_ESLINT_REACT_DOM_NO_HYDRATE_ID
+            }
+            Self::EslintParityEslintReactDomNoMissingButtonType(_) => {
+                ESLINT_PARITY_ESLINT_REACT_DOM_NO_MISSING_BUTTON_TYPE_ID
             }
             Self::EslintParityEslintReactDomNoRender(_) => {
                 ESLINT_PARITY_ESLINT_REACT_DOM_NO_RENDER_ID
@@ -5800,6 +5807,9 @@ impl RuleEnum {
             Self::EslintParityEslintReactDomNoHydrate(_) => {
                 EslintParityEslintReactDomNoHydrate::CATEGORY
             }
+            Self::EslintParityEslintReactDomNoMissingButtonType(_) => {
+                EslintParityEslintReactDomNoMissingButtonType::CATEGORY
+            }
             Self::EslintParityEslintReactDomNoRender(_) => {
                 EslintParityEslintReactDomNoRender::CATEGORY
             }
@@ -6843,6 +6853,9 @@ impl RuleEnum {
             }
             Self::EslintParityEslintReactDomNoHydrate(_) => {
                 EslintParityEslintReactDomNoHydrate::FIX
+            }
+            Self::EslintParityEslintReactDomNoMissingButtonType(_) => {
+                EslintParityEslintReactDomNoMissingButtonType::FIX
             }
             Self::EslintParityEslintReactDomNoRender(_) => EslintParityEslintReactDomNoRender::FIX,
             Self::EslintParityEslintReactDomNoRenderReturnValue(_) => {
@@ -8181,6 +8194,9 @@ impl RuleEnum {
             }
             Self::EslintParityEslintReactDomNoHydrate(_) => {
                 EslintParityEslintReactDomNoHydrate::documentation()
+            }
+            Self::EslintParityEslintReactDomNoMissingButtonType(_) => {
+                EslintParityEslintReactDomNoMissingButtonType::documentation()
             }
             Self::EslintParityEslintReactDomNoRender(_) => {
                 EslintParityEslintReactDomNoRender::documentation()
@@ -10796,6 +10812,10 @@ impl RuleEnum {
                 EslintParityEslintReactDomNoHydrate::config_schema(generator)
                     .or_else(|| EslintParityEslintReactDomNoHydrate::schema(generator))
             }
+            Self::EslintParityEslintReactDomNoMissingButtonType(_) => {
+                EslintParityEslintReactDomNoMissingButtonType::config_schema(generator)
+                    .or_else(|| EslintParityEslintReactDomNoMissingButtonType::schema(generator))
+            }
             Self::EslintParityEslintReactDomNoRender(_) => {
                 EslintParityEslintReactDomNoRender::config_schema(generator)
                     .or_else(|| EslintParityEslintReactDomNoRender::schema(generator))
@@ -11719,6 +11739,9 @@ impl RuleEnum {
             }
             Self::EslintParityEslintReactDomNoHydrate(_) => {
                 EslintParityEslintReactDomNoHydrate::PLUGIN
+            }
+            Self::EslintParityEslintReactDomNoMissingButtonType(_) => {
+                EslintParityEslintReactDomNoMissingButtonType::PLUGIN
             }
             Self::EslintParityEslintReactDomNoRender(_) => {
                 EslintParityEslintReactDomNoRender::PLUGIN
@@ -13791,6 +13814,7 @@ impl RuleEnum {
             Self::EslintParityEslintReactDomNoFindDomNode(rule) => rule.run(node, ctx),
             Self::EslintParityEslintReactDomNoFlushSync(rule) => rule.run(node, ctx),
             Self::EslintParityEslintReactDomNoHydrate(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintReactDomNoMissingButtonType(rule) => rule.run(node, ctx),
             Self::EslintParityEslintReactDomNoRender(rule) => rule.run(node, ctx),
             Self::EslintParityEslintReactDomNoRenderReturnValue(rule) => rule.run(node, ctx),
             Self::EslintParityEslintReactDomNoUseFormState(rule) => rule.run(node, ctx),
@@ -14709,6 +14733,7 @@ impl RuleEnum {
             Self::EslintParityEslintReactDomNoFindDomNode(rule) => rule.run_once(ctx),
             Self::EslintParityEslintReactDomNoFlushSync(rule) => rule.run_once(ctx),
             Self::EslintParityEslintReactDomNoHydrate(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintReactDomNoMissingButtonType(rule) => rule.run_once(ctx),
             Self::EslintParityEslintReactDomNoRender(rule) => rule.run_once(ctx),
             Self::EslintParityEslintReactDomNoRenderReturnValue(rule) => rule.run_once(ctx),
             Self::EslintParityEslintReactDomNoUseFormState(rule) => rule.run_once(ctx),
@@ -15625,6 +15650,7 @@ impl RuleEnum {
             Self::EslintParityEslintReactDomNoFindDomNode(rule) => rule.should_run(ctx),
             Self::EslintParityEslintReactDomNoFlushSync(rule) => rule.should_run(ctx),
             Self::EslintParityEslintReactDomNoHydrate(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintReactDomNoMissingButtonType(rule) => rule.should_run(ctx),
             Self::EslintParityEslintReactDomNoRender(rule) => rule.should_run(ctx),
             Self::EslintParityEslintReactDomNoRenderReturnValue(rule) => rule.should_run(ctx),
             Self::EslintParityEslintReactDomNoUseFormState(rule) => rule.should_run(ctx),
@@ -16686,6 +16712,9 @@ impl RuleEnum {
             }
             Self::EslintParityEslintReactDomNoHydrate(_) => {
                 EslintParityEslintReactDomNoHydrate::FLAGS
+            }
+            Self::EslintParityEslintReactDomNoMissingButtonType(_) => {
+                EslintParityEslintReactDomNoMissingButtonType::FLAGS
             }
             Self::EslintParityEslintReactDomNoRender(_) => {
                 EslintParityEslintReactDomNoRender::FLAGS
@@ -17807,6 +17836,9 @@ impl RuleEnum {
             Self::EslintParityEslintReactDomNoHydrate(_) => {
                 EslintParityEslintReactDomNoHydrate::VERSION
             }
+            Self::EslintParityEslintReactDomNoMissingButtonType(_) => {
+                EslintParityEslintReactDomNoMissingButtonType::VERSION
+            }
             Self::EslintParityEslintReactDomNoRender(_) => {
                 EslintParityEslintReactDomNoRender::VERSION
             }
@@ -18856,6 +18888,9 @@ impl RuleEnum {
             Self::EslintParityEslintReactDomNoHydrate(_) => {
                 EslintParityEslintReactDomNoHydrate::INFO
             }
+            Self::EslintParityEslintReactDomNoMissingButtonType(_) => {
+                EslintParityEslintReactDomNoMissingButtonType::INFO
+            }
             Self::EslintParityEslintReactDomNoRender(_) => EslintParityEslintReactDomNoRender::INFO,
             Self::EslintParityEslintReactDomNoRenderReturnValue(_) => {
                 EslintParityEslintReactDomNoRenderReturnValue::INFO
@@ -19770,6 +19805,7 @@ impl RuleEnum {
             Self::EslintParityEslintReactDomNoFindDomNode(rule) => rule.types_info(),
             Self::EslintParityEslintReactDomNoFlushSync(rule) => rule.types_info(),
             Self::EslintParityEslintReactDomNoHydrate(rule) => rule.types_info(),
+            Self::EslintParityEslintReactDomNoMissingButtonType(rule) => rule.types_info(),
             Self::EslintParityEslintReactDomNoRender(rule) => rule.types_info(),
             Self::EslintParityEslintReactDomNoRenderReturnValue(rule) => rule.types_info(),
             Self::EslintParityEslintReactDomNoUseFormState(rule) => rule.types_info(),
@@ -20675,6 +20711,7 @@ impl RuleEnum {
             Self::EslintParityEslintReactDomNoFindDomNode(rule) => rule.run_info(),
             Self::EslintParityEslintReactDomNoFlushSync(rule) => rule.run_info(),
             Self::EslintParityEslintReactDomNoHydrate(rule) => rule.run_info(),
+            Self::EslintParityEslintReactDomNoMissingButtonType(rule) => rule.run_info(),
             Self::EslintParityEslintReactDomNoRender(rule) => rule.run_info(),
             Self::EslintParityEslintReactDomNoRenderReturnValue(rule) => rule.run_info(),
             Self::EslintParityEslintReactDomNoUseFormState(rule) => rule.run_info(),
@@ -21739,6 +21776,9 @@ pub static ESLINT_PARITY_RULES: std::sync::LazyLock<Vec<RuleEnum>> =
             ),
             RuleEnum::EslintParityEslintReactDomNoHydrate(
                 EslintParityEslintReactDomNoHydrate::default(),
+            ),
+            RuleEnum::EslintParityEslintReactDomNoMissingButtonType(
+                EslintParityEslintReactDomNoMissingButtonType::default(),
             ),
             RuleEnum::EslintParityEslintReactDomNoRender(
                 EslintParityEslintReactDomNoRender::default(),
