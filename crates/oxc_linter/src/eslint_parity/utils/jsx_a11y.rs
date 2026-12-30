@@ -1,21 +1,32 @@
-//! What the `jsx_a11y` rules share: `getElementType` and `isHiddenFromScreenReader` of the
-//! plugin, and the prop readers of `jsx-ast-utils`, which evaluate an expression in their own way.
+//! What the `jsx_a11y` rules share: the parts of the plugin's `util` folder, and the prop readers
+//! of `jsx-ast-utils`, which evaluate an expression in their own way.
+
+use std::borrow::Cow;
 
 use cow_utils::CowUtils;
 
-use oxc_ast::ast::{
-    CallExpression, Expression, JSXAttribute, JSXAttributeItem, JSXAttributeName,
-    JSXAttributeValue, JSXElementName, JSXMemberExpression, JSXMemberExpressionObject,
-    JSXOpeningElement, MemberExpression, ObjectPropertyKind, PropertyKey, TSNonNullExpression,
+use oxc_ast::{
+    AstKind,
+    ast::{
+        CallExpression, Expression, JSXAttribute, JSXAttributeItem, JSXAttributeName,
+        JSXAttributeValue, JSXChild, JSXElement, JSXElementName, JSXFragment, JSXMemberExpression,
+        JSXMemberExpressionObject, JSXOpeningElement, MemberExpression, ObjectPropertyKind,
+        PropertyKey, TSNonNullExpression,
+    },
 };
 use oxc_ecmascript::StringToNumber;
-use oxc_span::GetSpan;
+use oxc_semantic::Semantic;
+use oxc_span::{GetSpan, Span};
 use oxc_syntax::{
     number::ToJsString,
     operator::{BinaryOperator, LogicalOperator, UnaryOperator, UpdateOperator},
 };
 
-use crate::{context::LintContext, eslint_parity::utils::js_text};
+use super::{
+    js_text, jsx_a11y_data as data,
+    minimatch::{GlobOptions, Minimatch},
+};
+use crate::{AstNode, context::LintContext};
 
 /// A JavaScript value, as far as `jsx-ast-utils` works one out.
 #[derive(Debug, Clone, PartialEq)]
@@ -56,7 +67,7 @@ impl Value {
     }
 
     /// `String(value)`.
-    fn text(&self) -> String {
+    pub fn text(&self) -> String {
         match self {
             Self::Undefined => "undefined".to_string(),
             Self::Null => "null".to_string(),
@@ -78,7 +89,7 @@ impl Value {
     }
 
     /// `Number(value)`.
-    fn number(&self) -> f64 {
+    pub fn number(&self) -> f64 {
         match self.primitive() {
             Self::Null => 0.0,
             Self::Bool(value) => f64::from(u8::from(value)),
@@ -87,12 +98,6 @@ impl Value {
             _ => f64::NAN,
         }
     }
-}
-
-/// The text of a JSX attribute with its entities replaced, for [`prop_value`], which does not know
-/// the file. It reads them as `typescript-estree` does. Rules use `js_text` instead.
-pub fn decode_jsx(raw: &str) -> String {
-    js_text::decode_jsx(raw, false, true).into_owned()
 }
 
 /// The name of an element as written, such as `div`, `a.b` or `a:b`. `elementType`.
@@ -129,7 +134,7 @@ pub fn element_type<'a>(element: &JSXOpeningElement<'a>, ctx: &LintContext<'a>) 
         && !name.is_empty()
     {
         let value = get_prop(&element.attributes, name)
-            .map_or(Value::Undefined, |prop| literal_prop_value(&prop));
+            .map_or(Value::Undefined, |prop| literal_prop_value(&prop, ctx));
         let allowed = setting("polymorphicAllowList")
             .and_then(serde_json::Value::as_array)
             .is_none_or(|list| list.iter().any(|item| item.as_str() == Some(&element_type)));
@@ -144,18 +149,41 @@ pub fn element_type<'a>(element: &JSXOpeningElement<'a>, ctx: &LintContext<'a>) 
     }
 }
 
+/// `elementType(attribute.parent)` after the settings, for the rules that listen to attributes.
+pub fn parent_element_type<'a>(attribute: &AstNode<'a>, ctx: &LintContext<'a>) -> Option<String> {
+    let AstKind::JSXOpeningElement(element) = ctx.nodes().parent_kind(attribute.id()) else {
+        return None;
+    };
+    element_type(element, ctx)
+}
+
 /// An attribute, or the property of a spread object that stands for one.
 pub enum Prop<'a, 'b> {
     Attribute(&'b JSXAttribute<'a>),
-    /// `None` for a method.
-    Spread(Option<&'b Expression<'a>>),
+    Spread {
+        /// The property, where a report on the attribute goes.
+        span: Span,
+        /// `None` for a method.
+        value: Option<&'b Expression<'a>>,
+    },
 }
 
-fn attribute_name(name: &JSXAttributeName<'_>) -> String {
+impl Prop<'_, '_> {
+    /// Where a rule reports when it reports the attribute.
+    pub fn span(&self) -> Span {
+        match self {
+            Self::Attribute(attribute) => attribute.span,
+            Self::Spread { span, .. } => *span,
+        }
+    }
+}
+
+/// `propName`, such as `aria-label` or `xlink:href`.
+pub fn attribute_name<'a>(name: &JSXAttributeName<'a>) -> Cow<'a, str> {
     match name {
-        JSXAttributeName::Identifier(identifier) => identifier.name.to_string(),
+        JSXAttributeName::Identifier(identifier) => Cow::Borrowed(identifier.name.as_str()),
         JSXAttributeName::NamespacedName(name) => {
-            format!("{}:{}", name.namespace.name, name.name.name)
+            Cow::Owned(format!("{}:{}", name.namespace.name, name.name.name))
         }
     }
 }
@@ -166,8 +194,15 @@ pub fn get_prop<'a, 'b>(
     attributes: &'b [JSXAttributeItem<'a>],
     name: &str,
 ) -> Option<Prop<'a, 'b>> {
+    find_prop(attributes.iter(), name)
+}
+
+fn find_prop<'a, 'b>(
+    mut attributes: impl Iterator<Item = &'b JSXAttributeItem<'a>>,
+    name: &str,
+) -> Option<Prop<'a, 'b>> {
     let wanted = name.cow_to_uppercase();
-    attributes.iter().find_map(|attribute| match attribute {
+    attributes.find_map(|attribute| match attribute {
         JSXAttributeItem::Attribute(attribute) => {
             (attribute_name(&attribute.name).cow_to_uppercase() == wanted)
                 .then_some(Prop::Attribute(attribute))
@@ -180,11 +215,11 @@ pub fn get_prop<'a, 'b>(
                 return None;
             }
             object.properties.iter().find_map(|property| {
-                let (key, value) = match property {
+                let (key, span, value) = match property {
                     ObjectPropertyKind::ObjectProperty(property) => {
-                        (&property.key, Some(&property.value))
+                        (&property.key, property.span, Some(&property.value))
                     }
-                    ObjectPropertyKind::MethodProperty(method) => (&method.key, None),
+                    ObjectPropertyKind::MethodProperty(method) => (&method.key, method.span, None),
                     ObjectPropertyKind::SpreadProperty(_) => return None,
                 };
                 let key = match key {
@@ -194,39 +229,30 @@ pub fn get_prop<'a, 'b>(
                         _ => return None,
                     },
                 };
-                (key.cow_to_uppercase() == wanted).then_some(Prop::Spread(value))
+                (key.cow_to_uppercase() == wanted).then_some(Prop::Spread { span, value })
             })
         }
     })
 }
 
-/// `hasProp`, which ignores case and does not look into spreads. `label-has-for` calls it.
-pub fn has_prop(attributes: &[JSXAttributeItem<'_>], name: &str) -> bool {
-    let wanted = name.cow_to_uppercase();
-    attributes.iter().any(|attribute| {
-        matches!(attribute, JSXAttributeItem::Attribute(attribute)
-            if attribute_name(&attribute.name).cow_to_uppercase() == wanted)
-    })
-}
-
 /// `getPropValue`. Called for `htmlFor` and `aria-hidden`, where any expression counts.
-pub fn prop_value(prop: &Prop<'_, '_>) -> Value {
+pub fn prop_value(prop: &Prop<'_, '_>, semantic: &Semantic<'_>) -> Value {
     match prop {
         Prop::Attribute(attribute) => match &attribute.value {
             // `<div aria-hidden />`
             None => Value::Bool(true),
             Some(JSXAttributeValue::StringLiteral(literal)) => {
-                string_value(decode_jsx(&js_text::js_text(literal.value)))
+                string_value(js_text::jsx_attribute_text(literal, semantic).into_owned())
             }
             Some(JSXAttributeValue::ExpressionContainer(container)) => container
                 .expression
                 .as_expression()
                 // The container is the one wrapper that comes off here
                 .map_or(Value::Null, |expression| evaluate_unwrapped(Node::of(expression))),
-            Some(JSXAttributeValue::Element(_)) => Value::String("<element />".to_string()),
-            Some(JSXAttributeValue::Fragment(_)) => Value::String("<></>".to_string()),
+            Some(JSXAttributeValue::Element(element)) => Value::String(element_text(element)),
+            Some(JSXAttributeValue::Fragment(fragment)) => Value::String(fragment_text(fragment)),
         },
-        Prop::Spread(value) => match value.map(Expression::without_parentheses) {
+        Prop::Spread { value, .. } => match value.map(Expression::without_parentheses) {
             None => Value::Function,
             Some(value) => literal(value).unwrap_or_else(|| evaluate_unwrapped(Node::of(value))),
         },
@@ -235,16 +261,16 @@ pub fn prop_value(prop: &Prop<'_, '_>) -> Value {
 
 /// `getLiteralPropValue`, which gives up on anything that is not written out. Called for `role`,
 /// `type` and the polymorphic prop.
-pub fn literal_prop_value(prop: &Prop<'_, '_>) -> Value {
+pub fn literal_prop_value(prop: &Prop<'_, '_>, semantic: &Semantic<'_>) -> Value {
     let expression = match prop {
         Prop::Attribute(attribute) => match &attribute.value {
             Some(JSXAttributeValue::ExpressionContainer(container)) => {
                 container.expression.as_expression()
             }
             Some(JSXAttributeValue::Element(_)) => return Value::Null,
-            _ => return prop_value(prop),
+            _ => return prop_value(prop, semantic),
         },
-        Prop::Spread(value) => {
+        Prop::Spread { value, .. } => {
             // A literal property stands for the attribute value itself
             if let Some(value) = value.and_then(|value| literal(value.without_parentheses())) {
                 return value;
@@ -275,6 +301,48 @@ pub fn literal_prop_value(prop: &Prop<'_, '_>) -> Value {
         },
         _ => literal(expression).unwrap_or(Value::Null),
     }
+}
+
+/// How `jsx-ast-utils` writes an element that is a value, `a=<b>c</b>`.
+fn element_text(element: &JSXElement<'_>) -> String {
+    let tag = match &element.opening_element.name {
+        JSXElementName::Identifier(name) => name.name.as_str(),
+        JSXElementName::IdentifierReference(name) => name.name.as_str(),
+        JSXElementName::ThisExpression(_) => "this",
+        JSXElementName::NamespacedName(_) | JSXElementName::MemberExpression(_) => "undefined",
+    };
+    if element.closing_element.is_none() {
+        return format!("<{tag} />");
+    }
+    format!("<{tag}>{}</{tag}>", children_text(&element.children))
+}
+
+fn fragment_text(fragment: &JSXFragment<'_>) -> String {
+    format!("<>{}</>", children_text(&fragment.children))
+}
+
+fn children_text(children: &[JSXChild<'_>]) -> String {
+    children
+        .iter()
+        .map(|child| match child {
+            JSXChild::Text(text) => text.raw.map_or_else(String::new, |raw| raw.to_string()),
+            JSXChild::Element(element) => element_text(element),
+            JSXChild::Fragment(fragment) => fragment_text(fragment),
+            // `join` writes nothing for `null` and `undefined`
+            JSXChild::ExpressionContainer(container) => {
+                match container
+                    .expression
+                    .as_expression()
+                    .map_or(Value::Null, |expression| evaluate_unwrapped(Node::of(expression)))
+                {
+                    Value::Null | Value::Undefined => String::new(),
+                    value => value.text(),
+                }
+            }
+            // The original throws on `{...children}`
+            JSXChild::Spread(_) => String::new(),
+        })
+        .collect()
 }
 
 /// The strings `true` and `false` stand for the booleans.
@@ -588,19 +656,48 @@ fn template_text(template: &oxc_ast::ast::TemplateLiteral<'_>) -> String {
                 "undefined".to_string()
             }
             Expression::Identifier(identifier) => format!("{{{}}}", identifier.name),
-            Expression::TemplateLiteral(_)
-            | Expression::ImportMeta(_)
-            | Expression::NewTarget(_)
-            | Expression::Super(_)
-            | Expression::JSXElement(_)
-            | Expression::JSXFragment(_) => String::new(),
-            expression if literal(expression).is_some() => String::new(),
-            _ => "{Expression}".to_string(),
+            // The type of an ESTree node, if it holds the word `Expression`
+            expression => expression_type(expression)
+                .map_or_else(String::new, |name| format!("{{{name}Expression}}")),
         };
         (expression.span().start, text)
     }));
     parts.sort_by_key(|(start, _)| *start);
     parts.into_iter().map(|(_, text)| text).collect()
+}
+
+/// The ESTree type of an expression without its `Expression`, for the types that have it.
+fn expression_type(expression: &Expression<'_>) -> Option<&'static str> {
+    Some(match expression {
+        Expression::ArrayExpression(_) => "Array",
+        Expression::ArrowFunctionExpression(_) => "ArrowFunction",
+        Expression::AssignmentExpression(_) => "Assignment",
+        Expression::AwaitExpression(_) => "Await",
+        Expression::BinaryExpression(_) | Expression::PrivateInExpression(_) => "Binary",
+        Expression::CallExpression(_) => "Call",
+        Expression::ChainExpression(_) => "Chain",
+        Expression::ClassExpression(_) => "Class",
+        Expression::ConditionalExpression(_) => "Conditional",
+        Expression::FunctionExpression(_) => "Function",
+        Expression::ImportExpression(_) => "Import",
+        Expression::LogicalExpression(_) => "Logical",
+        Expression::NewExpression(_) => "New",
+        Expression::ObjectExpression(_) => "Object",
+        Expression::SequenceExpression(_) => "Sequence",
+        Expression::TaggedTemplateExpression(_) => "TaggedTemplate",
+        Expression::ThisExpression(_) => "This",
+        Expression::UnaryExpression(_) => "Unary",
+        Expression::UpdateExpression(_) => "Update",
+        Expression::YieldExpression(_) => "Yield",
+        Expression::StaticMemberExpression(_)
+        | Expression::ComputedMemberExpression(_)
+        | Expression::PrivateFieldExpression(_) => "Member",
+        Expression::TSAsExpression(_) => "TSAs",
+        Expression::TSSatisfiesExpression(_) => "TSSatisfies",
+        Expression::TSNonNullExpression(_) => "TSNonNull",
+        Expression::TSInstantiationExpression(_) => "TSInstantiation",
+        _ => return None,
+    })
 }
 
 /// `ToInt32`.
@@ -698,16 +795,561 @@ fn binary_value(operator: BinaryOperator, left: &Value, right: &Value) -> Value 
 
 /// Whether an element is hidden from a screen reader. `isHiddenFromScreenReader`.
 /// `accessible-emoji` and `label-has-for` skip hidden elements with it.
-pub fn is_hidden_from_screen_reader(
+pub fn is_hidden_from_screen_reader<'a>(
     element_type: &str,
-    attributes: &[JSXAttributeItem<'_>],
+    attributes: &[JSXAttributeItem<'a>],
+    semantic: &Semantic<'a>,
 ) -> bool {
+    is_hidden_from_screen_reader_in(element_type, Attributes::new(attributes, semantic))
+}
+
+pub fn is_hidden_from_screen_reader_in(element_type: &str, attributes: Attributes<'_, '_>) -> bool {
     if element_type.cow_to_uppercase() == "INPUT"
-        && let Some(Value::String(input_type)) =
-            get_prop(attributes, "type").map(|prop| literal_prop_value(&prop))
+        && let Value::String(input_type) = attributes.literal("type")
         && input_type.cow_to_uppercase() == "HIDDEN"
     {
         return true;
     }
-    get_prop(attributes, "aria-hidden").is_some_and(|prop| prop_value(&prop) == Value::Bool(true))
+    attributes.value("aria-hidden") == Value::Bool(true)
+}
+
+/// The attributes of an element as a rule passes them on: all of them, or without the spreads and
+/// without some names, as `no-noninteractive-element-interactions` filters them.
+#[derive(Clone, Copy)]
+pub struct Attributes<'a, 'b> {
+    items: &'b [JSXAttributeItem<'a>],
+    without: Option<&'b [&'b str]>,
+    /// Says which parser of the original reads the file, for entities in strings.
+    semantic: &'b Semantic<'a>,
+}
+
+impl<'a, 'b> Attributes<'a, 'b> {
+    pub fn new(items: &'b [JSXAttributeItem<'a>], semantic: &'b Semantic<'a>) -> Self {
+        Self { items, without: None, semantic }
+    }
+
+    /// Without spreads and without the attributes of these names.
+    pub fn without(
+        items: &'b [JSXAttributeItem<'a>],
+        names: &'b [&'b str],
+        semantic: &'b Semantic<'a>,
+    ) -> Self {
+        Self { items, without: Some(names), semantic }
+    }
+
+    pub fn iter(self) -> impl Iterator<Item = &'b JSXAttributeItem<'a>> {
+        self.items.iter().filter(move |item| {
+            self.without.is_none_or(|names| match item {
+                JSXAttributeItem::Attribute(attribute) => {
+                    !names.contains(&attribute_name(&attribute.name).as_ref())
+                }
+                JSXAttributeItem::SpreadAttribute(_) => false,
+            })
+        })
+    }
+
+    /// The attributes that are not spreads.
+    pub fn written(self) -> impl Iterator<Item = &'b JSXAttribute<'a>> {
+        self.iter().filter_map(|item| match item {
+            JSXAttributeItem::Attribute(attribute) => Some(&**attribute),
+            JSXAttributeItem::SpreadAttribute(_) => None,
+        })
+    }
+
+    pub fn get(self, name: &str) -> Option<Prop<'a, 'b>> {
+        find_prop(self.iter(), name)
+    }
+
+    pub fn has(self, name: &str) -> bool {
+        let wanted = name.cow_to_uppercase();
+        self.written().any(|attribute| attribute_name(&attribute.name).cow_to_uppercase() == wanted)
+    }
+
+    /// `hasAnyProp`.
+    pub fn has_any<S: AsRef<str>>(self, names: &[S]) -> bool {
+        names.iter().any(|name| self.has(name.as_ref()))
+    }
+
+    /// `getPropValue(getProp(attributes, name))`.
+    pub fn value(self, name: &str) -> Value {
+        self.get(name).map_or(Value::Undefined, |prop| prop_value(&prop, self.semantic))
+    }
+
+    /// `getLiteralPropValue(getProp(attributes, name))`.
+    pub fn literal(self, name: &str) -> Value {
+        self.get(name).map_or(Value::Undefined, |prop| literal_prop_value(&prop, self.semantic))
+    }
+
+    /// `getTabIndex(getProp(attributes, 'tabIndex'))`: a whole number, `undefined`, or any value of
+    /// an expression.
+    pub fn tab_index(self) -> Value {
+        let Some(prop) = self.get("tabIndex") else { return Value::Undefined };
+        tab_index_of(&prop, self.semantic)
+    }
+}
+
+/// `getTabIndex`. `no-noninteractive-tabindex` also reports the attribute it read.
+pub fn tab_index_of(prop: &Prop<'_, '_>, semantic: &Semantic<'_>) -> Value {
+    let literal = literal_prop_value(prop, semantic);
+    match &literal {
+        Value::String(text) if text.is_empty() => Value::Undefined,
+        Value::String(_) | Value::Number(_) => {
+            let number = literal.number();
+            if number.is_finite() && number.fract() == 0.0 {
+                Value::Number(number)
+            } else {
+                Value::Undefined
+            }
+        }
+        Value::Bool(_) => Value::Undefined,
+        _ => prop_value(prop, semantic),
+    }
+}
+
+/// `aria-query`'s `dom.has(type)`. The plugin does not check elements that are not in HTML.
+pub fn is_dom_element(element_type: &str) -> bool {
+    data::DOM_ELEMENTS.binary_search_by_key(&element_type, |&(name, _)| name).is_ok()
+}
+
+/// Whether the element takes no ARIA roles, states or properties.
+pub fn is_reserved_element(element_type: &str) -> bool {
+    data::DOM_ELEMENTS
+        .binary_search_by_key(&element_type, |&(name, _)| name)
+        .is_ok_and(|at| data::DOM_ELEMENTS[at].1)
+}
+
+/// `roles.get(name)` of `aria-query`.
+pub fn role(name: &str) -> Option<&'static data::Role> {
+    data::ROLES.binary_search_by_key(&name, |role| role.name).ok().map(|at| &data::ROLES[at])
+}
+
+/// Whether the role is in the list of `isInteractiveRole`.
+pub fn is_widget_role(role: &data::Role) -> bool {
+    !role.is_abstract && (role.is_widget || role.name == "toolbar")
+}
+
+/// The first word of `String(value).toLowerCase()` that is a role.
+fn first_role(value: &Value) -> Option<&'static data::Role> {
+    value.text().cow_to_lowercase().split(' ').find_map(role)
+}
+
+/// `getExplicitRole`: the `role` attribute, if it is one role.
+pub fn explicit_role(attributes: Attributes<'_, '_>) -> Option<&'static data::Role> {
+    match attributes.literal("role") {
+        Value::String(name) => role(&name.cow_to_lowercase()),
+        _ => None,
+    }
+}
+
+/// `getImplicitRole`: the role that the element has without a `role` attribute.
+pub fn implicit_role(element_type: &str, attributes: Attributes<'_, '_>) -> Option<&'static str> {
+    let has_href = || attributes.get("href").is_some().then_some("link");
+    // The original reads `type` with `getLiteralPropValue(type) || ''`
+    let type_value = || match attributes.literal("type") {
+        Value::String(text) => text.cow_to_uppercase().into_owned(),
+        _ => String::new(),
+    };
+    let found = match element_type {
+        "a" | "area" | "link" => has_href()?,
+        "article" => "article",
+        "aside" => "complementary",
+        "body" => "document",
+        "button" => "button",
+        "datalist" | "select" => "listbox",
+        "details" => "group",
+        "dialog" => "dialog",
+        "form" => "form",
+        "h1" | "h2" | "h3" | "h4" | "h5" | "h6" => "heading",
+        "hr" => "separator",
+        "img" => {
+            if attributes.get("alt").is_some() && attributes.literal("alt") == string("") {
+                return None;
+            }
+            // The original calls `includes` on whatever the value is, and throws on a number
+            let is_svg = attributes.get("src").is_some()
+                && match attributes.literal("src") {
+                    Value::String(source) => source.contains(".svg"),
+                    Value::Array(items) => items.contains(&string(".svg")),
+                    _ => false,
+                };
+            if is_svg {
+                return None;
+            }
+            "img"
+        }
+        "input" => match type_value().as_str() {
+            "BUTTON" | "IMAGE" | "RESET" | "SUBMIT" => "button",
+            "CHECKBOX" => "checkbox",
+            "RADIO" => "radio",
+            "RANGE" => "slider",
+            _ => "textbox",
+        },
+        "li" => "listitem",
+        "menu" if type_value() == "TOOLBAR" => "toolbar",
+        "menuitem" => match type_value().as_str() {
+            "COMMAND" => "menuitem",
+            "CHECKBOX" => "menuitemcheckbox",
+            "RADIO" => "menuitemradio",
+            _ => return None,
+        },
+        "meter" | "progress" => "progressbar",
+        "nav" => "navigation",
+        "ol" | "ul" => "list",
+        "option" => "option",
+        "output" => "status",
+        "section" => "region",
+        "tbody" | "tfoot" | "thead" => "rowgroup",
+        "textarea" => "textbox",
+        _ => return None,
+    };
+    role(found).map(|role| role.name)
+}
+
+fn string(text: &str) -> Value {
+    Value::String(text.to_string())
+}
+
+/// `attributesComparator`: whether the element has every attribute of the schema.
+fn matches_schema(
+    schema: &data::Schema,
+    element_type: &str,
+    attributes: Attributes<'_, '_>,
+) -> bool {
+    schema.name == element_type
+        && schema.attributes.iter().all(|&(name, value)| {
+            attributes.written().any(|attribute| {
+                attribute_name(&attribute.name) == name
+                    && value.is_none_or(|value| {
+                        value.is_empty()
+                            || literal_prop_value(&Prop::Attribute(attribute), attributes.semantic)
+                                == string(value)
+                    })
+            })
+        })
+}
+
+fn matches_any(
+    schemas: &[data::Schema],
+    element_type: &str,
+    attributes: Attributes<'_, '_>,
+) -> bool {
+    schemas.iter().any(|schema| matches_schema(schema, element_type, attributes))
+}
+
+/// `isInteractiveElement`.
+pub fn is_interactive_element(element_type: &str, attributes: Attributes<'_, '_>) -> bool {
+    is_dom_element(element_type)
+        && (matches_any(data::INTERACTIVE_ROLE_SCHEMAS, element_type, attributes)
+            || (!matches_any(data::NON_INTERACTIVE_ROLE_SCHEMAS, element_type, attributes)
+                && matches_any(data::INTERACTIVE_AX_SCHEMAS, element_type, attributes)))
+}
+
+/// `isNonInteractiveElement`.
+pub fn is_non_interactive_element(element_type: &str, attributes: Attributes<'_, '_>) -> bool {
+    // A `header` only is a banner as a child of `body`, which the plugin cannot see
+    if !is_dom_element(element_type) || element_type == "header" {
+        return false;
+    }
+    // TODO of the original: `td` never matches
+    let matches = |schemas| element_type != "td" && matches_any(schemas, element_type, attributes);
+    matches(data::STRICT_NON_INTERACTIVE_ROLE_SCHEMAS)
+        || (!matches(data::STRICT_INTERACTIVE_ROLE_SCHEMAS)
+            && matches(data::NON_INTERACTIVE_AX_SCHEMAS))
+}
+
+/// `isInteractiveRole`.
+pub fn is_interactive_role(attributes: Attributes<'_, '_>) -> bool {
+    let value = attributes.literal("role");
+    !matches!(value, Value::Undefined | Value::Null)
+        && first_role(&value).is_some_and(is_widget_role)
+}
+
+/// `isNonInteractiveRole`.
+pub fn is_non_interactive_role(element_type: &str, attributes: Attributes<'_, '_>) -> bool {
+    // Without a `role` this looks for the role `undefined`, which is none
+    is_dom_element(element_type)
+        && first_role(&attributes.literal("role"))
+            .is_some_and(|role| !role.is_abstract && !role.is_widget)
+}
+
+/// `isPresentationRole`.
+pub fn is_presentation_role(attributes: Attributes<'_, '_>) -> bool {
+    matches!(attributes.literal("role"), Value::String(name)
+        if name == "presentation" || name == "none")
+}
+
+/// `isAbstractRole`.
+pub fn is_abstract_role(element_type: &str, attributes: Attributes<'_, '_>) -> bool {
+    is_dom_element(element_type)
+        && matches!(attributes.literal("role"), Value::String(name)
+            if role(&name).is_some_and(|role| role.is_abstract))
+}
+
+/// `isDisabledElement`.
+pub fn is_disabled_element(attributes: Attributes<'_, '_>) -> bool {
+    (attributes.get("disabled").is_some() && attributes.value("disabled") != Value::Undefined)
+        || attributes.literal("aria-disabled") == Value::Bool(true)
+}
+
+/// `isFocusable`.
+pub fn is_focusable(element_type: &str, attributes: Attributes<'_, '_>) -> bool {
+    let tab_index = attributes.tab_index();
+    if is_interactive_element(element_type, attributes) {
+        tab_index == Value::Undefined || tab_index.number() >= 0.0
+    } else {
+        tab_index.number() >= 0.0
+    }
+}
+
+/// `isContentEditable`: `contentEditable="true"`, with double quotes.
+pub fn is_content_editable(attributes: Attributes<'_, '_>, source: &str) -> bool {
+    let literal = match attributes.get("contentEditable") {
+        Some(Prop::Attribute(attribute)) => match &attribute.value {
+            Some(JSXAttributeValue::StringLiteral(literal)) => Some(literal.span),
+            _ => None,
+        },
+        Some(Prop::Spread { value: Some(value), .. }) => match value.without_parentheses() {
+            Expression::StringLiteral(literal) => Some(literal.span),
+            _ => None,
+        },
+        _ => None,
+    };
+    literal.is_some_and(|span| span.source_text(source) == "\"true\"")
+}
+
+/// `isNonLiteralProperty`: whether the attribute is there and holds more than a literal.
+pub fn is_non_literal_property(attributes: Attributes<'_, '_>, name: &str) -> bool {
+    let is_undefined = |expression: &Expression<'_>| {
+        matches!(expression.without_parentheses(),
+        Expression::Identifier(identifier) if identifier.name == "undefined")
+    };
+    match attributes.get(name) {
+        None => false,
+        Some(Prop::Attribute(attribute)) => match &attribute.value {
+            None | Some(JSXAttributeValue::StringLiteral(_)) => false,
+            Some(JSXAttributeValue::ExpressionContainer(container)) => {
+                !container.expression.as_expression().is_some_and(is_undefined)
+            }
+            Some(JSXAttributeValue::Element(_) | JSXAttributeValue::Fragment(_)) => true,
+        },
+        Some(Prop::Spread { value, .. }) => value.is_none_or(|value| {
+            let value = value.without_parentheses();
+            literal(value).is_none() && !is_undefined(value)
+        }),
+    }
+}
+
+/// `isSemanticRoleElement`: whether the element already has the role, such as
+/// `<input type="checkbox" role="switch" />`.
+pub fn is_semantic_role_element(element_type: &str, attributes: Attributes<'_, '_>) -> bool {
+    let Value::String(role) = attributes.literal("role") else { return false };
+    data::AX_ELEMENT_ROLES.iter().any(|(schema, roles)| {
+        schema.name == element_type
+            && schema.attributes.iter().all(|&(name, value)| {
+                attributes.written().any(|attribute| {
+                    attribute_name(&attribute.name) == name
+                        && value.is_none_or(|value| {
+                            literal_prop_value(&Prop::Attribute(attribute), attributes.semantic)
+                                == string(value)
+                        })
+                })
+            })
+            && roles.contains(&role.as_str())
+    })
+}
+
+/// `validateID`: the first attribute for `htmlFor` that is there has a truthy value.
+/// `label-has-for` and `label-has-associated-control` call it.
+pub fn has_label_id<'a>(element: &JSXOpeningElement<'a>, ctx: &LintContext<'a>) -> bool {
+    let names = ctx
+        .settings()
+        .json
+        .as_ref()
+        .and_then(|json| json.get("jsx-a11y")?.get("attributes")?.get("for")?.as_array());
+    let names: Vec<&str> = match names {
+        Some(names) => names.iter().filter_map(serde_json::Value::as_str).collect(),
+        None => vec!["htmlFor"],
+    };
+    let attributes = Attributes::new(&element.attributes, ctx);
+    names
+        .iter()
+        .find(|name| attributes.has(name))
+        .is_some_and(|name| attributes.value(name).is_truthy())
+}
+
+/// `hasAccessibleChild`: whether something in the element can be read out.
+pub fn has_accessible_child<'a>(element: &JSXElement<'a>, ctx: &LintContext<'a>) -> bool {
+    let attributes = Attributes::new(&element.opening_element.attributes, ctx);
+    element.children.iter().any(|child| match child {
+        JSXChild::Text(text) => !text.value.is_empty(),
+        JSXChild::Element(child) => {
+            let child = &child.opening_element;
+            let element_type = element_type(child, ctx).unwrap_or_default();
+            !is_hidden_from_screen_reader(&element_type, &child.attributes, ctx)
+        }
+        // `{}` counts, `{undefined}` does not
+        JSXChild::ExpressionContainer(container) => !matches!(
+            container.expression.as_expression().map(Expression::without_parentheses),
+            Some(Expression::Identifier(identifier)) if identifier.name == "undefined"
+        ),
+        _ => false,
+    }) || attributes.has_any(&["dangerouslySetInnerHTML", "children"])
+}
+
+/// `mayContainChildComponent`: whether a child up to `max_depth` levels down has a name that the
+/// glob matches. An expression counts, since it can render one.
+pub fn may_contain_child_component<'a>(
+    element: &JSXElement<'a>,
+    pattern: &str,
+    max_depth: u64,
+    ctx: &LintContext<'a>,
+) -> bool {
+    fn search<'a>(
+        children: &[JSXChild<'a>],
+        depth: u64,
+        max_depth: u64,
+        pattern: &str,
+        ctx: &LintContext<'a>,
+    ) -> bool {
+        if depth > max_depth {
+            return false;
+        }
+        children.iter().any(|child| match child {
+            JSXChild::ExpressionContainer(_) => true,
+            JSXChild::Element(child) => {
+                element_type(&child.opening_element, ctx).is_some_and(|name| {
+                    Minimatch::version_3(pattern, GlobOptions::default()).matches(&name)
+                }) || search(&child.children, depth + 1, max_depth, pattern, ctx)
+            }
+            JSXChild::Fragment(fragment) => {
+                search(&fragment.children, depth + 1, max_depth, pattern, ctx)
+            }
+            JSXChild::Text(_) | JSXChild::Spread(_) => false,
+        })
+    }
+    search(&element.children, 1, max_depth, pattern, ctx)
+}
+
+/// What `mayHaveAccessibleLabel` needs to know besides the element.
+struct LabelSearch<'s> {
+    max_depth: u64,
+    label_attributes: &'s [String],
+    control_components: &'s [String],
+}
+
+/// `mayHaveAccessibleLabel`: whether the element or something in it can give it a name.
+pub fn may_have_accessible_label<'a>(
+    element: &JSXElement<'a>,
+    max_depth: u64,
+    label_attributes: &[String],
+    control_components: &[String],
+    ctx: &LintContext<'a>,
+) -> bool {
+    LabelSearch { max_depth, label_attributes, control_components }.element(element, 0, ctx)
+}
+
+impl LabelSearch<'_> {
+    fn element<'a>(&self, element: &JSXElement<'a>, depth: u64, ctx: &LintContext<'a>) -> bool {
+        if depth > self.max_depth {
+            return false;
+        }
+        let opening = &element.opening_element;
+        if self.has_labelling_attribute(opening, ctx) {
+            return true;
+        }
+        // A component without children can render its own label
+        if element.children.is_empty()
+            && let Some(name) = element_type(opening, ctx)
+            && is_component_name(&name)
+            && !self
+                .control_components
+                .iter()
+                .any(|control| Minimatch::version_3(control, GlobOptions::default()).matches(&name))
+        {
+            return true;
+        }
+        element.children.iter().any(|child| self.child(child, depth + 1, ctx))
+    }
+
+    fn child<'a>(&self, child: &JSXChild<'a>, depth: u64, ctx: &LintContext<'a>) -> bool {
+        if depth > self.max_depth {
+            return false;
+        }
+        match child {
+            JSXChild::ExpressionContainer(_) => true,
+            JSXChild::Text(text) => {
+                !js_text::js_trim(&js_text::jsx_child_text(text, ctx)).is_empty()
+            }
+            JSXChild::Element(element) => self.element(element, depth, ctx),
+            JSXChild::Fragment(fragment) => {
+                fragment.children.iter().any(|child| self.child(child, depth + 1, ctx))
+            }
+            JSXChild::Spread(_) => false,
+        }
+    }
+
+    /// `hasLabellingProp`, where a spread counts, since it can hold one.
+    fn has_labelling_attribute(
+        &self,
+        element: &JSXOpeningElement<'_>,
+        semantic: &Semantic<'_>,
+    ) -> bool {
+        element.attributes.iter().any(|item| {
+            let JSXAttributeItem::Attribute(attribute) = item else { return true };
+            let name = attribute_name(&attribute.name);
+            let is_labelling = matches!(name.as_ref(), "alt" | "aria-label" | "aria-labelledby")
+                || self.label_attributes.iter().any(|one| *one == name);
+            is_labelling
+                && match prop_value(&Prop::Attribute(attribute), semantic) {
+                    Value::String(text) => !js_text::js_trim(&text).is_empty(),
+                    value => value.is_truthy(),
+                }
+        })
+    }
+}
+
+/// `name[0] === name[0].toUpperCase()`, which `$a` and `_a` pass too.
+fn is_component_name(name: &str) -> bool {
+    name.chars().next().is_some_and(|first| first.to_uppercase().eq([first]))
+}
+
+/// `aria.get(name)` of `aria-query`.
+pub fn aria_property(name: &str) -> Option<&'static data::AriaProperty> {
+    data::ARIA_PROPERTIES.iter().find(|property| property.name == name)
+}
+
+/// `getSuggestion`: up to two states or properties within two edits of the name, nearest first.
+pub fn suggest_aria_properties(name: &str) -> Vec<&'static str> {
+    let upper = |text: &str| text.cow_to_uppercase().encode_utf16().collect::<Vec<u16>>();
+    let name = upper(name);
+    let mut found: Vec<(usize, &str)> = data::ARIA_PROPERTIES
+        .iter()
+        .map(|property| (edit_distance(&name, &upper(property.name)), property.name))
+        .filter(|(distance, _)| *distance <= 2)
+        .collect();
+    found.sort_by_key(|(distance, _)| *distance);
+    found.into_iter().take(2).map(|(_, property)| property).collect()
+}
+
+/// `damerau-levenshtein`: edits where swapping two neighbours counts as one.
+fn edit_distance(a: &[u16], b: &[u16]) -> usize {
+    let mut rows = vec![vec![0; b.len() + 1]; a.len() + 1];
+    for (i, row) in rows.iter_mut().enumerate() {
+        row[0] = i;
+    }
+    for (j, cell) in rows[0].iter_mut().enumerate() {
+        *cell = j;
+    }
+    for i in 1..=a.len() {
+        for j in 1..=b.len() {
+            let cost = usize::from(a[i - 1] != b[j - 1]);
+            let mut least =
+                (rows[i - 1][j] + 1).min(rows[i][j - 1] + 1).min(rows[i - 1][j - 1] + cost);
+            if i > 1 && j > 1 && a[i - 1] == b[j - 2] && a[i - 2] == b[j - 1] {
+                least = least.min(rows[i - 2][j - 2] + cost);
+            }
+            rows[i][j] = least;
+        }
+    }
+    rows[a.len()][b.len()]
 }
