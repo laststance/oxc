@@ -8,6 +8,7 @@
 //! A rule implements [`CodePathRule`] and starts the walk with [`analyze_code_paths`]. The rules
 //! of Hooks carry an old copy of the original, see [`Dialect`].
 
+use rustc_hash::FxHashSet;
 use smallvec::SmallVec;
 
 use oxc_ast::{AstKind, ast::*};
@@ -48,10 +49,20 @@ struct Segment {
     reachable: bool,
     /// Segments without any node are skipped when later segments connect.
     used: bool,
+    /// Segments before this one that lead back to it from further down.
+    looped_prev: Vec<SegmentId>,
 }
 
 #[derive(Debug, Default)]
-pub struct Segments(IndexVec<SegmentId, Segment>);
+pub struct Segments(IndexVec<SegmentId, Segment>, Option<Vec<Vec<LoopedSegment>>>);
+
+/// One segment that ESLint walks again when a loop closes.
+#[derive(Debug)]
+pub struct LoopedSegment {
+    pub segment: SegmentId,
+    /// Reachable segments before it at the time the loop closed.
+    pub prev: Vec<SegmentId>,
+}
 
 /// How a new segment connects to the ones before it.
 #[derive(Clone, Copy)]
@@ -83,6 +94,7 @@ impl Segments {
             all_prev: vec![],
             reachable: true,
             used: false,
+            looped_prev: vec![],
         })
     }
 
@@ -109,7 +121,7 @@ impl Segments {
         };
         let prev = all_prev.iter().copied().filter(|prev| self.is_reachable(*prev)).collect();
         let used = matches!(connection, Connection::Unreachable);
-        self.0.push(Segment { prev, next: vec![], all_prev, reachable, used })
+        self.0.push(Segment { prev, next: vec![], all_prev, reachable, used, looped_prev: vec![] })
     }
 
     /// Replaces segments that hold no node by the segments before them.
@@ -144,7 +156,58 @@ impl Segments {
                 self.0[to].prev.push(from);
             }
             self.0[to].all_prev.push(from);
+            if self.0[to].all_prev.len() >= 2 {
+                self.0[to].looped_prev.push(from);
+            }
+            if self.1.is_some() && self.is_reachable(from) && self.is_reachable(to) {
+                let walk = self.walk(to, from);
+                self.1.get_or_insert_default().push(walk);
+            }
         }
+    }
+
+    /// The segments from `first` to `last`, each one behind those that lead to it. This is
+    /// `CodePath#traverseSegments`.
+    fn walk(&self, first: SegmentId, last: SegmentId) -> Vec<LoopedSegment> {
+        let mut walk = vec![];
+        let mut visited = FxHashSet::default();
+        let mut skipped = FxHashSet::default();
+        let mut stack = vec![(first, 0)];
+        while let Some(&(segment, index)) = stack.last() {
+            let Segment { prev, next, looped_prev, .. } = &self.0[segment];
+            if index == 0 {
+                let is_done = |done: &FxHashSet<SegmentId>| {
+                    prev.iter().all(|prev| done.contains(prev) || looped_prev.contains(prev))
+                };
+                if visited.contains(&segment)
+                    || (segment != first && !prev.is_empty() && !is_done(&visited))
+                {
+                    stack.pop();
+                    continue;
+                }
+                visited.insert(segment);
+                // Nothing behind the last segment is walked
+                if !skipped.is_empty() && !prev.is_empty() && is_done(&skipped) {
+                    skipped.insert(segment);
+                } else {
+                    walk.push(LoopedSegment { segment, prev: prev.clone() });
+                    if segment == last {
+                        skipped.insert(segment);
+                    }
+                }
+            }
+            match next.get(index) {
+                Some(&following) if index + 1 < next.len() => {
+                    stack.last_mut().unwrap().1 += 1;
+                    stack.push((following, 0));
+                }
+                Some(&following) => *stack.last_mut().unwrap() = (following, 0),
+                None => {
+                    stack.pop();
+                }
+            }
+        }
+        walk
     }
 
     fn disconnect(&mut self, prev: &[SegmentId], next: &[SegmentId]) {
@@ -365,6 +428,11 @@ pub struct PathEnds {
 }
 
 impl PathEnds {
+    /// Segments that end with a `return`, or by reaching the end.
+    pub fn returned(&self) -> &[SegmentId] {
+        &self.returned
+    }
+
     /// Segments that end with an error.
     pub fn thrown(&self) -> &[SegmentId] {
         &self.thrown
@@ -1037,6 +1105,14 @@ pub trait CodePathRule<'a> {
     /// @param `segments` - Gives access to the segments before this one.
     fn on_segment_start(&mut self, _segment: SegmentId, _segments: &Segments) {}
     fn on_segment_end(&mut self, _segment: SegmentId) {}
+    /// Whether the rule wants [`CodePathRule::on_segment_loop`]. Walking loops costs time.
+    fn follows_loops(&self) -> bool {
+        false
+    }
+    /// A loop closed. ESLint calls this `onCodePathSegmentLoop`.
+    ///
+    /// @param `walk` - What `traverseSegments` visits from the start of the loop to its end.
+    fn on_segment_loop(&mut self, _walk: &[LoopedSegment]) {}
     /// @param `path` - The code path that the node belongs to.
     fn enter_node(&mut self, _node: AstKind<'a>, _path: &CurrentPath<'_>) {}
     fn leave_node(&mut self, _node: AstKind<'a>, _path: &CurrentPath<'_>) {}
@@ -1073,7 +1149,10 @@ pub fn analyze_code_paths_like<'a>(
     program: &Program<'a>,
     rule: &mut impl CodePathRule<'a>,
 ) {
-    let segments = Segments::default();
+    let mut segments = Segments::default();
+    if rule.follows_loops() {
+        segments.1 = Some(vec![]);
+    }
     Analyzer { rule, segments, paths: vec![], ancestors: vec![], dialect }.visit_program(program);
 }
 
@@ -1092,6 +1171,12 @@ impl<'a, R: CodePathRule<'a>> Analyzer<'a, '_, R> {
     }
 
     fn forward_current_to_head(&mut self) {
+        // ESLint tells about a loop when it closes, which is before the segments after it start
+        if let Some(loops) = &mut self.segments.1 {
+            for walk in std::mem::take(loops) {
+                self.rule.on_segment_loop(&walk);
+            }
+        }
         let Some(state) = self.paths.last_mut() else { return };
         let head = state.head();
         let current = std::mem::replace(&mut state.current, head.clone());
