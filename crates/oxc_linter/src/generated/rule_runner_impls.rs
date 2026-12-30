@@ -7196,6 +7196,13 @@ impl RuleRunner for crate::eslint_parity::rules::eslint::prefer_exponentiation_o
 }
 
 impl RuleRunner
+    for crate::eslint_parity::rules::eslint::prefer_named_capture_group::PreferNamedCaptureGroup
+{
+    const NODE_TYPES: Option<&AstTypesBitset> = None;
+    const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::RunOnce;
+}
+
+impl RuleRunner
     for crate::eslint_parity::rules::eslint::prefer_numeric_literals::PreferNumericLiterals
 {
     const NODE_TYPES: Option<&AstTypesBitset> =

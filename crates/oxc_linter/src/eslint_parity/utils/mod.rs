@@ -46,6 +46,7 @@ pub mod react_minimatch;
 pub mod react_prop_types;
 pub mod react_you_might_not_need_an_effect;
 pub mod reference_tracker;
+pub mod regexp_groups;
 pub mod regexpp;
 pub mod regexpp_unicode;
 pub mod rules_of_hooks;
