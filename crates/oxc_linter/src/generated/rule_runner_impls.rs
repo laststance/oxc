@@ -5920,6 +5920,13 @@ impl RuleRunner for crate::eslint_parity::rules::laststance_react_next::no_neste
 }
 
 impl RuleRunner
+    for crate::eslint_parity::rules::laststance_react_next::no_prop_drilling::NoPropDrilling
+{
+    const NODE_TYPES: Option<&AstTypesBitset> = None;
+    const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::RunOnce;
+}
+
+impl RuleRunner
     for crate::eslint_parity::rules::laststance_react_next::no_react_context::NoReactContext
 {
     const NODE_TYPES: Option<&AstTypesBitset> = Some(&AstTypesBitset::from_types(&[

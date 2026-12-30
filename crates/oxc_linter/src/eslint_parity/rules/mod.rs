@@ -20,6 +20,7 @@ pub(crate) mod laststance_react_next {
     pub mod no_missing_component_display_name;
     pub mod no_missing_key;
     pub mod no_nested_component_definitions;
+    pub mod no_prop_drilling;
     pub mod no_react_context;
     pub mod no_set_state_prop_drilling;
     pub mod no_use_reducer;
