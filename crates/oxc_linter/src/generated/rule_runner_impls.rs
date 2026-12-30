@@ -8573,6 +8573,11 @@ impl RuleRunner for crate::eslint_parity::rules::react::jsx_no_bind::JsxNoBind {
     const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::RunOnce;
 }
 
+impl RuleRunner for crate::eslint_parity::rules::react::jsx_no_constructed_context_values::JsxNoConstructedContextValues {
+    const NODE_TYPES: Option<&AstTypesBitset> = None;
+    const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::RunOnce;
+}
+
 impl RuleRunner
     for crate::eslint_parity::rules::react::jsx_no_duplicate_props::JsxNoDuplicateProps
 {
