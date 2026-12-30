@@ -1,0 +1,74 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+1:6-1:21 Passing a fragment to an HTML element is useless.
+3:14-5:14 Passing a fragment to an HTML element is useless.
+7:14-7:30 Passing a fragment to an HTML element is useless.
+2:9-4:12 Fragments should contain more than one child - otherwise, there’s no need for a Fragment at all.
+1:1-1:12 Fragments should contain more than one child - otherwise, there’s no need for a Fragment at all.
+1:7-1:15 Fragments should contain more than one child - otherwise, there’s no need for a Fragment at all.
+1:7-1:15 Passing a fragment to an HTML element is useless.
+2:9-4:34 Fragments should contain more than one child - otherwise, there’s no need for a Fragment at all.
+1:1-1:12 Fragments should contain more than one child - otherwise, there’s no need for a Fragment at all.
+5:11-5:26 Passing a fragment to an HTML element is useless.
+1:1-1:13 Fragments should contain more than one child - otherwise, there’s no need for a Fragment at all.
+1:6-1:14 Fragments should contain more than one child - otherwise, there’s no need for a Fragment at all.
+1:6-1:14 Passing a fragment to an HTML element is useless.
+4:13-4:31 Fragments should contain more than one child - otherwise, there’s no need for a Fragment at all.
+4:13-4:31 Passing a fragment to an HTML element is useless.
+1:1-1:8 Fragments should contain more than one child - otherwise, there’s no need for a Fragment at all.
+1:4-1:15 Fragments should contain more than one child - otherwise, there’s no need for a Fragment at all.
+1:4-1:15 Passing a fragment to an HTML element is useless.
+1:6-1:37 Passing a fragment to an HTML element is useless.
+1:1-1:6 Fragments should contain more than one child - otherwise, there’s no need for a Fragment at all.
+1:6-1:14 Fragments should contain more than one child - otherwise, there’s no need for a Fragment at all.
+1:6-1:14 Passing a fragment to an HTML element is useless.
+1:1-1:8 Fragments should contain more than one child - otherwise, there’s no need for a Fragment at all.
+1:6-1:37 Passing a fragment to an HTML element is useless.
+1:7-1:15 Fragments should contain more than one child - otherwise, there’s no need for a Fragment at all.
+1:4-1:15 Fragments should contain more than one child - otherwise, there’s no need for a Fragment at all.
+1:4-1:15 Passing a fragment to an HTML element is useless.
+1:6-1:21 Passing a fragment to an HTML element is useless.
+1:1-1:13 Fragments should contain more than one child - otherwise, there’s no need for a Fragment at all.
+1:8-1:21 Passing a fragment to an HTML element is useless.
+1:1-1:12 Fragments should contain more than one child - otherwise, there’s no need for a Fragment at all.
+1:6-1:37 Passing a fragment to an HTML element is useless.
+2:9-4:26 Fragments should contain more than one child - otherwise, there’s no need for a Fragment at all.
+1:1-1:8 Fragments should contain more than one child - otherwise, there’s no need for a Fragment at all.
+1:7-1:15 Fragments should contain more than one child - otherwise, there’s no need for a Fragment at all.
+1:7-1:15 Passing a fragment to an HTML element is useless.
+2:9-4:26 Fragments should contain more than one child - otherwise, there’s no need for a Fragment at all.
+2:9-4:34 Fragments should contain more than one child - otherwise, there’s no need for a Fragment at all.
+4:13-4:31 Fragments should contain more than one child - otherwise, there’s no need for a Fragment at all.
+4:13-4:31 Passing a fragment to an HTML element is useless.
+1:1-1:12 Fragments should contain more than one child - otherwise, there’s no need for a Fragment at all.
+3:14-5:14 Passing a fragment to an HTML element is useless.
+7:14-7:30 Passing a fragment to an HTML element is useless.
+1:6-1:21 Passing a fragment to an HTML element is useless.
+1:1-1:22 Fragments should contain more than one child - otherwise, there’s no need for a Fragment at all.
+5:11-5:26 Passing a fragment to an HTML element is useless.
+1:8-1:21 Passing a fragment to an HTML element is useless.
+1:1-1:22 Fragments should contain more than one child - otherwise, there’s no need for a Fragment at all.
+1:1-1:12 Fragments should contain more than one child - otherwise, there’s no need for a Fragment at all.
+1:1-1:10 Fragments should contain more than one child - otherwise, there’s no need for a Fragment at all.
+1:16-1:22 Fragments should contain more than one child - otherwise, there’s no need for a Fragment at all.
+1:16-1:22 Passing a fragment to an HTML element is useless.
+1:29-1:44 Fragments should contain more than one child - otherwise, there’s no need for a Fragment at all.
+1:48-1:53 Fragments should contain more than one child - otherwise, there’s no need for a Fragment at all.
+1:48-1:53 Passing a fragment to an HTML element is useless.
+1:61-1:69 Fragments should contain more than one child - otherwise, there’s no need for a Fragment at all.
+1:93-1:104 Fragments should contain more than one child - otherwise, there’s no need for a Fragment at all.
+1:139-1:156 Fragments should contain more than one child - otherwise, there’s no need for a Fragment at all.
+1:157-3:4 Fragments should contain more than one child - otherwise, there’s no need for a Fragment at all.
+3:5-3:13 Fragments should contain more than one child - otherwise, there’s no need for a Fragment at all.
+1:7-1:15 Fragments should contain more than one child - otherwise, there’s no need for a Fragment at all.
+2:9-4:26 Fragments should contain more than one child - otherwise, there’s no need for a Fragment at all.
+1:1-1:6 Fragments should contain more than one child - otherwise, there’s no need for a Fragment at all.
+4:13-4:31 Fragments should contain more than one child - otherwise, there’s no need for a Fragment at all.
+4:13-4:31 Passing a fragment to an HTML element is useless.
+2:9-4:34 Fragments should contain more than one child - otherwise, there’s no need for a Fragment at all.
+1:1-1:6 Fragments should contain more than one child - otherwise, there’s no need for a Fragment at all.
+1:15-3:4 Fragments should contain more than one child - otherwise, there’s no need for a Fragment at all.
+1:15-3:4 Passing a fragment to an HTML element is useless.
+2:9-4:12 Fragments should contain more than one child - otherwise, there’s no need for a Fragment at all.
+1:1-1:13 Fragments should contain more than one child - otherwise, there’s no need for a Fragment at all.

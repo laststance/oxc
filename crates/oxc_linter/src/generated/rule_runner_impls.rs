@@ -7493,6 +7493,14 @@ impl RuleRunner for crate::eslint_parity::rules::react::jsx_no_undef::JsxNoUndef
 }
 
 impl RuleRunner
+    for crate::eslint_parity::rules::react::jsx_no_useless_fragment::JsxNoUselessFragment
+{
+    const NODE_TYPES: Option<&AstTypesBitset> =
+        Some(&AstTypesBitset::from_types(&[AstType::JSXElement, AstType::JSXFragment]));
+    const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::Run;
+}
+
+impl RuleRunner
     for crate::eslint_parity::rules::react::jsx_one_expression_per_line::JsxOneExpressionPerLine
 {
     const NODE_TYPES: Option<&AstTypesBitset> =
