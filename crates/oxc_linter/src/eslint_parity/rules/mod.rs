@@ -296,6 +296,7 @@ pub(crate) mod typescript {
     pub mod no_unnecessary_type_constraint;
     pub mod no_unsafe_function_type;
     pub mod no_unused_expressions;
+    pub mod no_unused_vars;
     pub mod no_use_before_define;
     pub mod no_useless_constructor;
     pub mod no_useless_empty_export;

@@ -1,0 +1,407 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+2:8-2:14 'Unused' is defined but never used.
+2:16-2:22 'Unused' is defined but never used.
+4:1-4:2 'x' is assigned a value but never used.
+3:18-3:24 'coords' is assigned a value but never used.
+3:3-3:4 'b' is assigned a value but never used.
+4:3-4:4 'c' is assigned a value but never used.
+1:12-1:13 'a' is defined but never used. Allowed unused args must match /d/u.
+1:15-1:16 'b' is defined but never used. Allowed unused args must match /d/u.
+1:20-1:21 'c' is defined but never used. Allowed unused args must match /d/u.
+3:1-3:8 'myArray' is assigned a value but never used.
+4:10-4:11 'x' is assigned a value but never used.
+5:6-5:9 'Bar' is defined but never used.
+2:11-2:14 'Foo' is defined but never used.
+2:7-2:10 'foo' is assigned a value but only used as a type.
+2:8-2:12 'test' is defined but never used.
+4:1-4:4 'foo' is assigned a value but never used.
+1:7-1:10 'Foo' is defined but never used.
+3:8-3:9 'x' is assigned a value but never used.
+1:12-1:13 'a' is defined but never used. Allowed unused args must match /c/u.
+1:15-1:16 'b' is defined but never used. Allowed unused args must match /c/u.
+1:5-1:8 'min' is assigned a value but never used.
+2:16-2:22 'Unused' is defined but never used.
+3:3-3:5 'cb' is assigned a value but never used.
+2:6-2:10 '_Foo' is marked as ignored but is used. Used vars must not match /^_/u.
+2:26-2:33 'Unused1' is defined but never used.
+2:19-2:22 'foo' is defined but never used.
+2:24-2:27 'bar' is defined but never used.
+1:27-1:28 'a' is defined but never used.
+4:7-4:15 'newArray' is assigned a value but never used.
+3:10-3:17 'Another' is defined but never used.
+2:24-2:25 'y' is defined but never used.
+1:8-1:9 'a' is defined but never used.
+1:13-1:14 'b' is defined but never used.
+1:21-1:22 'd' is defined but never used.
+1:42-1:43 'f' is defined but never used.
+1:50-1:51 'g' is defined but never used.
+1:71-1:72 'i' is defined but never used.
+1:98-1:99 'l' is defined but never used.
+2:3-2:4 'r' is defined but never used.
+3:21-3:22 'T' is defined but never used.
+3:38-3:39 'U' is defined but never used.
+3:10-3:13 'err' is defined but never used.
+2:8-2:13 'React' is defined but never used.
+3:10-3:17 'Another' is defined but never used.
+2:7-2:15 'resource' is assigned a value but never used.
+3:12-3:13 'x' is assigned a value but never used.
+2:5-2:6 'a' is assigned a value but never used.
+3:3-3:4 'a' is assigned a value but never used.
+3:3-3:4 'a' is assigned a value but never used.
+2:7-2:10 'foo' is assigned a value but only used as a type.
+2:10-2:18 'Nullable' is defined but never used.
+2:10-2:11 'f' is defined but never used.
+1:12-1:14 '_a' is defined but never used.
+2:10-2:18 'Nullable' is defined but never used.
+2:8-2:14 'Unused' is defined but never used.
+2:18-2:25 'Unused2' is defined but never used.
+1:121-1:122 'D' is defined but never used.
+1:140-1:141 'E' is defined but never used.
+1:161-1:162 'F' is defined but never used.
+1:174-1:175 'G' is defined but never used.
+3:3-3:5 'cb' is assigned a value but never used.
+3:13-3:14 'T' is defined but never used.
+5:15-5:18 'Baz' is defined but never used.
+3:1-3:2 'a' is assigned a value but never used.
+2:10-2:11 'f' is defined but never used.
+1:11-1:17 'global' is defined but never used.
+2:15-2:18 'foo' is defined but only used as a type.
+2:10-2:18 'Nullable' is defined but never used.
+3:1-3:4 'foo' is assigned a value but never used.
+3:10-3:19 'SomeOther' is defined but never used.
+3:6-3:7 'x' is assigned a value but never used.
+11:1-11:2 'c' is assigned a value but never used.
+3:8-3:12 'Test' is defined but never used.
+3:1-3:2 'a' is assigned a value but never used.
+2:13-2:21 'resource' is assigned a value but never used.
+2:5-2:7 '_a' is defined but never used.
+2:9-2:10 'b' is assigned a value but never used.
+2:7-2:10 'Foo' is defined but never used.
+2:15-2:17 '_a' is marked as ignored but is used. Used args must not match /^_/u.
+3:10-3:13 'err' is defined but never used. Allowed unused caught errors must match /^ignore/u.
+1:12-1:13 'a' is assigned a value but never used.
+1:34-1:35 'b' is assigned a value but never used.
+1:54-1:55 'c' is assigned a value but never used.
+1:78-1:79 'd' is assigned a value but never used.
+1:160-1:161 'f' is defined but never used.
+1:185-1:186 'g' is assigned a value but never used.
+1:255-1:256 'j' is assigned a value but never used.
+1:278-1:279 'k' is assigned a value but never used.
+4:8-4:12 'name' is assigned a value but never used.
+3:7-3:8 'a' is defined but never used.
+2:13-2:16 'foo' is defined but never used.
+3:7-3:10 'bar' is assigned a value but never used.
+2:6-2:9 'Foo' is defined but never used.
+2:20-2:21 '$' is defined but never used.
+3:9-3:12 'foo' is defined but never used.
+3:10-3:19 'SomeOther' is defined but never used.
+3:12-3:16 'foox' is defined but never used.
+2:18-2:21 'bar' is defined but never used.
+2:13-2:14 'a' is defined but never used.
+4:13-4:16 'Bar' is defined but never used.
+2:50-2:51 'a' is defined but never used.
+3:9-3:12 'foo' is defined but never used.
+1:10-1:14 'rest' is defined but never used.
+3:10-3:18 'Fragment' is defined but never used.
+3:10-3:11 'x' is assigned a value but never used.
+2:11-2:15 '_Foo' is marked as ignored but is used. Used vars must not match /^_/u.
+2:8-2:14 'assert' is defined but never used.
+2:6-2:9 'Foo' is defined but never used.
+4:5-4:6 'b' is assigned a value but never used.
+1:19-1:20 'N' is defined but never used.
+1:196-1:197 'j' is defined but never used.
+2:10-2:31 'ClassDecoratorFactory' is defined but never used.
+3:1-3:2 'a' is assigned a value but never used.
+2:7-2:9 '_a' is marked as ignored but is used. Used vars must not match /^_/u.
+4:3-4:4 '_' is assigned a value but never used. Allowed unused caught errors must match /foo/u.
+3:16-3:17 'z' is assigned a value but never used.
+2:21-2:22 'c' is defined but never used. Allowed unused args must match /^_/u.
+2:7-2:10 'Foo' is defined but never used.
+3:9-3:10 'x' is assigned a value but never used.
+2:13-2:14 'a' is defined but never used.
+2:21-2:22 'c' is defined but never used.
+2:7-2:10 'foo' is defined but never used.
+1:11-1:12 'x' is defined but never used.
+1:14-1:15 'y' is defined but never used.
+1:40-1:41 'z' is assigned a value but never used.
+1:63-1:64 'w' is defined but never used.
+1:88-1:89 'v' is defined but never used.
+1:5-1:8 'min' is assigned a value but never used.
+3:10-3:17 'Another' is defined but never used.
+2:7-2:8 'A' is assigned a value but only used as a type.
+2:15-2:18 'Bar' is defined but never used.
+2:20-2:21 'b' is defined but never used.
+3:6-3:7 'x' is assigned a value but never used.
+7:18-7:25 'command' is defined but never used.
+2:30-2:35 'data2' is defined but only used as a type.
+2:7-2:10 'foo' is defined but never used.
+1:12-1:13 'a' is defined but never used. Allowed unused args must match /[cd]/u.
+1:15-1:16 'b' is defined but never used. Allowed unused args must match /[cd]/u.
+3:10-3:13 'err' is defined but never used.
+3:8-3:13 'React' is defined but never used.
+2:6-2:18 'FormFieldIds' is defined but never used.
+2:10-2:11 'f' is defined but never used.
+3:7-3:8 'a' is assigned a value but never used.
+3:3-3:5 'cb' is assigned a value but never used.
+3:12-3:19 'message' is defined but never used. Allowed unused caught errors must match /foo/u.
+3:30-3:40 'firstError' is defined but never used. Allowed unused caught errors must match /foo/u.
+2:30-2:31 'b' is defined but never used.
+5:17-5:20 'Bam' is defined but never used.
+2:16-2:22 'Unused' is defined but never used.
+3:8-3:12 'Test' is defined but never used.
+2:22-2:25 'bar' is defined but never used.
+1:176-1:177 'j' is assigned a value but never used.
+1:252-1:253 'N' is assigned a value but never used.
+1:284-1:285 'O' is assigned a value but only used as a type.
+5:17-5:20 'Bam' is defined but never used.
+2:13-2:19 'Unused' is defined but never used.
+3:2-3:3 'x' is assigned a value but never used.
+3:8-3:9 'a' is assigned a value but never used. Allowed unused elements of array destructuring must match /^_/u.
+3:15-3:16 'c' is assigned a value but never used. Allowed unused elements of array destructuring must match /^_/u.
+4:7-4:15 'fooArray' is assigned a value but never used. Allowed unused vars must match /ignore/u.
+5:7-5:15 'barArray' is assigned a value but never used. Allowed unused vars must match /ignore/u.
+3:7-3:16 'LocalName' is assigned a value but only used as a type.
+4:3-4:4 '_' is assigned a value but never used. Allowed unused caught errors must match /ignored/u.
+2:14-2:15 '数' is defined but never used.
+2:7-2:10 'foo' is defined but never used.
+1:16-1:17 'a' is defined but never used.
+2:7-2:10 'foo' is assigned a value but never used.
+3:13-3:14 'x' is assigned a value but never used.
+3:9-3:12 'foo' is defined but never used.
+2:17-2:19 '_a' is defined but never used.
+2:13-2:16 'foo' is defined but never used.
+2:10-2:13 'Foo' is defined but never used.
+3:13-3:16 'Foo' is defined but never used.
+3:8-3:9 'x' is assigned a value but never used.
+2:7-2:10 'foo' is defined but never used.
+3:9-3:12 'foo' is defined but never used.
+5:15-5:19 'deco' is defined but never used.
+5:29-5:34 'param' is defined but never used.
+3:1-3:2 'a' is assigned a value but never used.
+4:10-4:13 'foo' is defined but never used.
+3:10-3:13 'err' is defined but never used.
+2:26-2:27 'y' is defined but never used.
+2:10-2:16 'Unused' is defined but never used.
+2:18-2:25 'Unused2' is defined but never used.
+3:1-3:2 'a' is assigned a value but never used.
+3:9-3:12 'foo' is defined but never used.
+3:1-3:2 'a' is assigned a value but never used.
+3:4-3:7 'foo' is defined but never used.
+4:4-4:7 'bar' is defined but never used.
+4:8-4:12 'name' is assigned a value but never used.
+2:10-2:13 'foo' is defined but never used.
+2:5-2:6 'a' is assigned a value but never used.
+5:7-5:9 'c_' is defined but never used. Allowed unused vars must match /^_/u.
+3:5-3:6 'b' is defined but never used. Allowed unused vars must match /^_/u.
+2:11-2:14 'Foo' is defined but never used.
+2:21-2:24 'baz' is defined but never used.
+3:10-3:17 'Another' is defined but never used.
+2:8-2:14 'Unused' is defined but never used.
+3:10-3:19 'SomeOther' is defined but never used.
+2:16-2:22 'Unused' is defined but never used.
+9:20-9:21 'T' is defined but never used.
+3:13-3:19 'coords' is assigned a value but never used.
+2:7-2:10 'foo' is assigned a value but only used as a type.
+2:7-2:8 'A' is assigned a value but only used as a type.
+2:7-2:8 'a' is assigned a value but never used.
+2:11-2:14 'Foo' is defined but never used.
+3:8-3:11 'Foo' is defined but never used.
+2:7-2:10 'foo' is assigned a value but only used as a type.
+3:9-3:12 'foo' is defined but never used.
+4:18-4:19 'T' is defined but never used.
+1:8-1:9 'x' is defined but never used.
+1:10-1:11 'a' is defined but never used.
+1:7-1:8 'a' is assigned a value but never used.
+1:23-1:24 'c' is defined but never used.
+1:64-1:65 'g' is assigned a value but never used. Allowed unused elements of array destructuring must match /\//u.
+1:78-1:79 'i' is defined but never used.
+3:10-3:17 'Another' is defined but never used.
+3:1-3:2 'a' is assigned a value but never used.
+4:1-4:2 'a' is assigned a value but never used.
+2:11-2:14 'Foo' is defined but never used.
+3:9-3:12 'foo' is defined but never used.
+1:5-1:6 'a' is assigned a value but never used.
+3:1-3:2 'x' is assigned a value but never used.
+2:10-2:16 'Unused' is defined but never used.
+3:10-3:15 'error' is defined but never used. Allowed unused caught errors must match /^ignore/u.
+5:10-5:13 'err' is defined but never used. Allowed unused caught errors must match /^ignore/u.
+2:43-2:49 'assert' is defined but never used.
+3:1-3:2 'a' is assigned a value but never used.
+2:19-2:22 'Foo' is defined but never used.
+4:3-4:4 '$' is assigned a value but never used. Allowed unused caught errors must match /\w/u.
+3:8-3:9 'a' is assigned a value but never used. Allowed unused elements of array destructuring must match /^_/u.
+3:15-3:16 'c' is assigned a value but never used. Allowed unused elements of array destructuring must match /^_/u.
+2:7-2:10 'Foo' is assigned a value but only used as a type.
+2:6-2:9 'Foo' is defined but never used.
+2:19-2:20 'a' is defined but never used.
+2:30-2:31 'b' is defined but only used as a type.
+2:42-2:43 'c' is defined but never used.
+1:5-1:6 'a' is assigned a value but never used.
+3:10-3:13 'err' is defined but never used.
+2:18-2:19 'z' is defined but never used.
+3:3-3:5 'cb' is assigned a value but never used.
+7:15-7:16 'x' is assigned a value but never used.
+2:8-2:12 'test' is defined but never used.
+2:17-2:18 'T' is defined but never used.
+2:16-2:22 'Unused' is defined but never used.
+1:43-1:44 'a' is defined but never used.
+2:16-2:18 '𠮷' is defined but never used.
+2:7-2:10 'foo' is defined but never used.
+2:7-2:8 'a' is assigned a value but never used.
+3:3-3:6 'min' is assigned a value but never used.
+2:8-2:14 'Unused' is defined but never used.
+2:24-2:31 'Unused2' is defined but never used.
+3:9-3:10 'x' is assigned a value but never used.
+4:1-4:2 'z' is assigned a value but never used.
+2:19-2:20 'a' is defined but never used.
+2:30-2:31 'b' is defined but only used as a type.
+2:38-2:39 'c' is defined but never used.
+2:10-2:16 'Unused' is defined but never used.
+2:10-2:13 'foo' is defined but never used.
+2:8-2:15 'ignored' is marked as ignored but is used. Used vars must not match /[iI]gnored/u.
+2:18-2:22 '$foo' is defined but never used.
+1:25-1:26 'y' is assigned a value but never used.
+2:11-2:14 'Foo' is defined but never used.
+1:7-1:8 'a' is assigned a value but never used.
+1:23-1:24 'c' is defined but never used.
+1:28-1:29 'e' is defined but never used.
+1:44-1:45 'f' is assigned a value but never used.
+2:16-2:22 'Unused' is defined but never used.
+3:12-3:16 'name' is assigned a value but never used.
+2:12-2:15 'foo' is defined but never used.
+2:22-2:25 'bar' is defined but never used.
+6:10-6:16 'TheFoo' is defined but never used.
+1:26-1:27 'a' is defined but never used.
+6:17-6:20 'Bam' is defined but never used.
+2:23-2:29 'Unused' is defined but never used.
+2:26-2:33 'Unused1' is defined but never used.
+2:19-2:20 'a' is defined but never used.
+2:30-2:31 'b' is defined but only used as a type.
+2:42-2:43 'c' is defined but never used.
+2:50-2:51 'b' is defined but never used.
+2:53-2:54 'a' is defined but never used.
+4:8-4:12 'name' is assigned a value but never used.
+2:5-2:6 'a' is assigned a value but never used.
+2:8-2:13 'React' is defined but never used.
+2:10-2:13 'foo' is defined but never used.
+1:12-1:13 'a' is defined but never used. Allowed unused args must match /c/u.
+1:15-1:16 'b' is defined but never used. Allowed unused args must match /c/u.
+1:23-1:24 'd' is defined but never used. Allowed unused args must match /c/u.
+2:14-2:15 'a' is defined but never used.
+1:24-1:34 'secondItem' is assigned a value but never used. Allowed unused vars must match /[iI]gnored/u.
+2:7-2:10 'foo' is defined but never used.
+3:3-3:4 'a' is assigned a value but never used.
+3:3-3:4 'b' is assigned a value but never used.
+3:9-3:10 'x' is assigned a value but never used.
+3:1-3:4 'foo' is defined but never used.
+2:7-2:9 '_a' is marked as ignored but is used. Used vars must not match /^_/u.
+3:10-3:13 'err' is defined but never used.
+1:7-1:9 '_a' is marked as ignored but is used. Used vars must not match /^_/u.
+1:21-1:22 'b' is assigned a value but never used. Allowed unused vars must match /^_/u.
+1:38-1:39 'c' is defined but never used. Allowed unused vars must match /^_/u.
+1:40-1:42 '_d' is marked as ignored but is used. Used args must not match /^_/u.
+1:44-1:45 'e' is defined but never used. Allowed unused args must match /^_/u.
+1:75-1:77 '_f' is marked as ignored but is used. Used caught errors must not match /^_/u.
+1:93-1:95 '_g' is marked as ignored but is used. Used elements of array destructuring must not match /^_/u.
+1:97-1:98 'h' is assigned a value but never used. Allowed unused elements of array destructuring must match /^_/u.
+4:3-4:4 'c' is assigned a value but never used.
+3:1-3:2 'x' is assigned a value but never used.
+3:9-3:12 'foo' is defined but never used.
+1:11-1:15 '$foo' is defined but never used.
+2:11-2:14 'Foo' is defined but never used.
+1:102-1:103 'g' is assigned a value but never used.
+1:135-1:136 'i' is defined but never used.
+1:159-1:160 'J' is defined but never used.
+1:224-1:225 'o' is assigned a value but never used.
+1:272-1:273 'S' is defined but never used.
+1:292-1:293 'V' is defined but never used.
+2:14-2:17 'Foo' is defined but never used.
+3:13-3:14 'x' is assigned a value but never used.
+1:5-1:8 'min' is assigned a value but never used.
+5:10-5:13 'err' is defined but never used. Allowed unused caught errors must match /^ignore/u.
+3:5-3:6 'x' is assigned a value but never used.
+3:12-3:16 'name' is assigned a value but never used.
+3:3-3:4 '_' is assigned a value but never used. Allowed unused args must match /ignored/u.
+3:10-3:14 '_err' is marked as ignored but is used. Used caught errors must not match /^_/u.
+3:18-3:24 'coords' is assigned a value but never used.
+3:9-3:12 'foo' is defined but never used.
+1:10-1:13 'foo' is defined but never used.
+2:20-2:27 'Unused1' is defined but never used.
+3:2-3:4 '_x' is marked as ignored but is used. Used elements of array destructuring must not match /^_/u.
+3:10-3:13 'err' is defined but never used.
+2:7-2:10 'Foo' is defined but never used.
+3:9-3:12 'foo' is defined but never used.
+2:12-2:13 'a' is defined but never used.
+1:12-1:14 '_a' is defined but never used.
+4:1-4:2 'z' is assigned a value but never used.
+5:7-5:10 'Foo' is assigned a value but never used.
+2:7-2:10 'Foo' is defined but never used.
+2:10-2:11 'f' is defined but never used.
+2:14-2:16 '_a' is defined but never used. Allowed unused args must match /[iI]gnored/u.
+2:29-2:30 'b' is defined but never used.
+3:10-3:11 'x' is assigned a value but never used.
+8:7-8:8 'a' is assigned a value but never used.
+8:21-8:22 'b' is assigned a value but never used.
+8:37-8:38 'c' is defined but never used.
+8:45-8:46 'f' is defined but never used.
+8:71-8:72 'g' is defined but never used.
+8:85-8:86 'h' is assigned a value but never used.
+8:91-8:92 'i' is assigned a value but never used.
+8:129-8:130 'n' is defined but never used.
+8:151-8:152 'o' is assigned a value but never used.
+8:184-8:185 'r' is assigned a value but never used.
+8:200-8:201 's' is assigned a value but never used.
+3:10-3:12 '_a' is assigned a value but never used.
+2:7-2:10 'foo' is assigned a value but only used as a type.
+1:7-1:8 'a' is assigned a value but never used.
+1:21-1:22 'b' is assigned a value but never used.
+1:37-1:38 'c' is defined but never used.
+1:45-1:46 'f' is defined but never used.
+1:71-1:72 'g' is defined but never used.
+1:85-1:86 'h' is assigned a value but never used.
+1:91-1:92 'i' is assigned a value but never used.
+1:107-1:108 'k' is assigned a value but never used.
+1:129-1:130 'n' is defined but never used.
+1:151-1:152 'o' is assigned a value but never used.
+1:184-1:185 'r' is assigned a value but never used.
+1:200-1:201 's' is assigned a value but never used.
+2:10-2:11 'f' is defined but never used.
+2:8-2:14 'Unused' is defined but never used.
+2:18-2:25 'Unused2' is defined but never used.
+2:11-2:13 '_b' is marked as ignored but is used. Used elements of array destructuring must not match /^_/u.
+3:3-3:4 'x' is assigned a value but never used.
+3:9-3:13 'type' is assigned a value but never used.
+2:8-2:12 '_foo' is marked as ignored but is used. Used vars must not match /^_/u.
+2:14-2:15 'a' is defined but never used.
+2:24-2:25 'c' is defined but never used.
+2:6-2:9 'Foo' is defined but never used.
+2:14-2:15 'a' is defined but never used. Allowed unused args must match /^_/u.
+4:8-4:12 'name' is assigned a value but never used.
+3:3-3:4 'x' is assigned a value but never used.
+3:9-3:12 'foo' is defined but never used.
+4:15-4:16 'x' is assigned a value but never used.
+2:19-2:20 'a' is defined but never used.
+2:30-2:31 'b' is defined but only used as a type.
+2:42-2:43 'c' is defined but never used.
+3:11-3:14 'Foo' is defined but never used.
+2:11-2:14 'Foo' is defined but never used.
+2:6-2:10 '_Foo' is marked as ignored but is used. Used vars must not match /^_/u.
+4:9-4:12 'bar' is defined but never used.
+2:7-2:10 'foo' is defined but never used.
+2:14-2:15 'a' is defined but never used.
+2:24-2:25 'c' is defined but never used.
+2:10-2:14 '_foo' is marked as ignored but is used. Used vars must not match /^_/u.
+2:16-2:19 'bar' is defined but never used. Allowed unused vars must match /^_/u.
+2:7-2:10 'Foo' is defined but never used.
+2:13-2:14 'a' is defined but never used.
+2:21-2:22 'c' is defined but never used.
+2:10-2:14 'foox' is defined but never used.
+7:19-7:20 'T' is defined but never used.
+2:11-2:15 '_Foo' is marked as ignored but is used. Used vars must not match /^_/u.
+2:11-2:14 'Foo' is defined but never used.
+2:10-2:11 'f' is defined but never used.
+4:12-4:13 'a' is defined but never used.
+7:12-7:13 'b' is defined but never used.
+2:29-2:33 'data' is defined but only used as a type.
