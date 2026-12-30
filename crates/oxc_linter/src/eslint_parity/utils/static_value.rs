@@ -482,6 +482,24 @@ pub fn static_value<'a>(expression: &'a Expression<'a>, ctx: &LintContext<'a>) -
 /// [`static_value`] for a node. The web API rules call it for the parts they compare.
 pub fn static_node_value<'a>(node: AstKind<'a>, ctx: &LintContext<'a>) -> Option<Value> {
     let start = node.node_id();
+    evaluate_from(Some(start), node, ctx)
+}
+
+/// `getStaticValue(node)` without a scope, so that no name has a value.
+///
+/// `ReferenceTracker` reads computed keys this way, see `utils/reference_tracker.rs`.
+pub fn static_value_without_scope<'a>(
+    expression: &'a Expression<'a>,
+    ctx: &LintContext<'a>,
+) -> Option<Value> {
+    evaluate_from(None, AstKind::from_expression(expression), ctx)
+}
+
+fn evaluate_from<'a>(
+    start: Option<NodeId>,
+    node: AstKind<'a>,
+    ctx: &LintContext<'a>,
+) -> Option<Value> {
     let mut evaluator = Evaluator { ctx, start, variables: SmallVec::new(), steps: 0, depth: 0 };
     evaluator.evaluate_node(node).ok().map(|result| result.value)
 }
@@ -503,8 +521,8 @@ const STOPPED_CHAIN: Evaluated = Evaluated { value: Value::Undefined, is_stopped
 struct Evaluator<'a, 'c> {
     ctx: &'c LintContext<'a>,
     /// The original looks up names from the scope of this node. For a name outside of that scope
-    /// this differs from where the name is written.
-    start: NodeId,
+    /// this differs from where the name is written. `None` means that no name has a value.
+    start: Option<NodeId>,
     /// Variables whose value is being read.
     variables: SmallVec<VariableIndex, 4>,
     steps: u32,
@@ -681,7 +699,7 @@ impl<'a> Evaluator<'a, '_> {
     fn identifier(&mut self, name: &str, node: NodeId) -> Evaluation {
         let scopes = self.ctx.scope_manager();
         let own = scopes.scope_of(node, self.ctx);
-        let start = scopes.scope_of(self.start, self.ctx);
+        let start = scopes.scope_of(self.start.ok_or(Unknown)?, self.ctx);
         let is_inside = std::iter::successors(Some(own), |scope| scopes.scopes[*scope].upper)
             .any(|scope| scope == start);
         let index =
