@@ -7474,6 +7474,12 @@ impl RuleRunner for crate::eslint_parity::rules::react::jsx_no_literals::JsxNoLi
     const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::RunOnce;
 }
 
+impl RuleRunner for crate::eslint_parity::rules::react::jsx_no_script_url::JsxNoScriptUrl {
+    const NODE_TYPES: Option<&AstTypesBitset> =
+        Some(&AstTypesBitset::from_types(&[AstType::JSXAttribute]));
+    const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::Run;
+}
+
 impl RuleRunner
     for crate::eslint_parity::rules::react::jsx_one_expression_per_line::JsxOneExpressionPerLine
 {
