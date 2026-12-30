@@ -32,6 +32,11 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:20-1:31 Identifier 'category_id' is not in camel case.
 1:14-1:18 Identifier 'fo_o' is not in camel case.
 1:13-1:30 Identifier 'a_global_variable' is not in camel case.
+1:12-1:29 Identifier 'repo_name' is not in camel case.
+1:31-1:42 Identifier 'other_name' is not in camel case.
+1:46-1:49 Identifier 'a_b' is not in camel case.
+1:64-1:79 Identifier 'my_name' is not in camel case.
+1:82-1:91 Identifier 'repo_name' is not in camel case.
 1:16-1:29 Identifier 'no_camelcased' is not in camel case.
 1:8-1:21 Identifier 'no_camelcased' is not in camel case.
 1:27-1:41 Identifier 'no_camel_cased' is not in camel case.

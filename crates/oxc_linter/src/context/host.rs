@@ -10,6 +10,7 @@ use oxc_allocator::{Allocator, ArenaBox};
 use oxc_parser::Token;
 use oxc_semantic::Semantic;
 use oxc_span::{SourceType, Span};
+use oxc_type_aware::TypeServices;
 
 use crate::{
     AllowWarnDeny, FrameworkFlags,
@@ -86,6 +87,7 @@ impl<'a> ContextSubHost<'a> {
 
         let disable_directives = DisableDirectivesBuilder::new()
             .with_respect_eslint_disable_directives(options.respect_eslint_disable_directives)
+            .with_eslint_parity_rules(options.has_eslint_parity_rules)
             .build(semantic.source_text(), semantic.comments());
 
         Self {
@@ -199,6 +201,8 @@ pub struct ContextSubHostOptions<'a> {
     pub framework_options: FrameworkOptions,
     pub parser_tokens: ArenaBox<'a, [Token]>,
     pub respect_eslint_disable_directives: bool,
+    /// Whether the config has a rule that hides reports the way ESLint does.
+    pub has_eslint_parity_rules: bool,
 }
 
 impl Default for ContextSubHostOptions<'_> {
@@ -207,6 +211,7 @@ impl Default for ContextSubHostOptions<'_> {
             framework_options: FrameworkOptions::Default,
             parser_tokens: ArenaBox::new_empty_boxed_slice(),
             respect_eslint_disable_directives: true,
+            has_eslint_parity_rules: false,
         }
     }
 }
@@ -251,6 +256,8 @@ pub struct ContextHost<'a> {
     pub(crate) fix: FixKind,
     /// Path to the file being linted.
     pub(super) file_path: Box<Path>,
+    /// Folder that the linter runs in, see [`ContextHost::cwd`].
+    cwd: Option<Arc<Path>>,
     /// Extension of the file being linted.
     file_extension: Option<Box<OsStr>>,
     /// Global linter configuration, such as globals to include and the target
@@ -272,6 +279,8 @@ pub struct ContextHost<'a> {
     /// Config-derived environment additions for that shared run (from the
     /// `react/capitalized-calls` rule's options).
     react_compiler_env_options: Option<Arc<ReactCompilerEnvOptions>>,
+    /// TypeScript types of this file. Only the type-aware pass has them.
+    pub(super) types: Option<&'a TypeServices>,
 }
 
 impl std::fmt::Debug for ContextHost<'_> {
@@ -305,6 +314,7 @@ impl<'a> ContextHost<'a> {
             diagnostics: RefCell::default(),
             fix: options.fix,
             file_path,
+            cwd: None,
             file_extension,
             config,
             automatic_fix_rules: None,
@@ -313,6 +323,7 @@ impl<'a> ContextHost<'a> {
             react_compiler_results: OnceCell::new(),
             react_compiler_should_run: Cell::new(None),
             react_compiler_env_options: None,
+            types: None,
         }
         .sniff_for_frameworks()
     }
@@ -325,6 +336,18 @@ impl<'a> ContextHost<'a> {
         env_options: Arc<ReactCompilerEnvOptions>,
     ) -> Self {
         self.react_compiler_env_options = Some(env_options);
+        self
+    }
+
+    /// Sets the folder that rules get from [`ContextHost::cwd`].
+    pub(crate) fn with_cwd(mut self, cwd: Option<Arc<Path>>) -> Self {
+        self.cwd = cwd;
+        self
+    }
+
+    /// Lets rules declared with `types` read the TypeScript types of this file.
+    pub(crate) fn with_types(mut self, types: &'a TypeServices) -> Self {
+        self.types = Some(types);
         self
     }
 
@@ -401,6 +424,14 @@ impl<'a> ContextHost<'a> {
     #[inline]
     pub fn file_path(&self) -> &Path {
         &self.file_path
+    }
+
+    /// Folder that the linter runs in, like `context.cwd` and `process.cwd()` in ESLint.
+    ///
+    /// An editor starts one process for several projects, so the folder of the process can be
+    /// another one.
+    pub fn cwd(&self) -> &Path {
+        self.cwd.as_deref().unwrap_or_else(|| Path::new(""))
     }
 
     /// Extension of the file currently being linted, without the leading dot.
@@ -495,6 +526,28 @@ impl<'a> ContextHost<'a> {
             severity,
             Some((self.fix, self.source_text())),
         ));
+    }
+
+    /// Drops the `no-unused-vars` reports of variables that a rule marked as used.
+    ///
+    /// The linter calls it after all rules ran on a script block, so the order of the rules does
+    /// not matter. Upstream's `no-unused-vars` cannot be told about such variables itself.
+    pub(crate) fn drop_reports_of_used_variables(&self) {
+        let sub_host = self.current_sub_host();
+        let used = sub_host.eslint_parity.used_variables();
+        if used.is_empty() {
+            return;
+        }
+        let scoping = self.semantic().scoping();
+        // Its reports are labeled where the variable is declared
+        let declared_at: Vec<u32> = used
+            .iter()
+            .map(|symbol| scoping.symbol_span(*symbol).start + sub_host.source_text_offset)
+            .collect();
+        self.diagnostics.borrow_mut().retain(|message| {
+            message.error.code.number.as_deref() != Some("no-unused-vars")
+                || !declared_at.contains(&message.span.start)
+        });
     }
 
     /// Take ownership of all diagnostics collected during linting.

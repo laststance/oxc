@@ -5,6 +5,7 @@
   "description": "Compares every rule with the original ESLint plugin it came from.",
   "scripts": {
     "clone": "node clone-originals.mjs",
+    "copy-files": "node copy-case-files.mjs",
     "record": "node record-tests.mjs",
     "expect": "node run-original.mjs",
     "compare": "node compare.mjs",
@@ -55,6 +56,7 @@
     "esbuild": "^0.28.0",
     "eslint-import-resolver-node": "^0.3.9",
     "eslint-import-resolver-typescript": "^4.4.6",
+    "eslint-import-resolver-webpack": "0.13.10",
     "globals": "^17.0.0",
     "hermes-eslint": "^0.33.0",
     "prettier": "^3.6.0",

@@ -7,6 +7,7 @@
 use std::{
     collections::BTreeSet,
     env, fs,
+    hash::{DefaultHasher, Hash, Hasher},
     io::{BufRead, BufReader, Write},
     panic::{AssertUnwindSafe, catch_unwind},
     path::{Path, PathBuf},
@@ -22,7 +23,7 @@ use proptest::{
     collection::vec,
     prelude::any,
     sample::Index,
-    strategy::Strategy,
+    strategy::{Strategy, ValueTree},
     test_runner::{Config, RngSeed, TestCaseError, TestError, TestRunner},
 };
 use serde::Deserialize;
@@ -30,10 +31,11 @@ use serde_json::{Value, json};
 
 use oxc_allocator::Allocator;
 use oxc_ast::ast::{
-    CallExpression, Expression, IdentifierReference, Program, Statement, StaticMemberExpression,
+    CallExpression, Expression, FormalParameter, IdentifierReference, Program, Statement,
+    StaticMemberExpression, TSType, TSTypeName, VariableDeclarator,
 };
 use oxc_ast_visit::{Visit, walk};
-use oxc_linter::eslint_parity::case::{Case, Outcome, lint};
+use oxc_linter::eslint_parity::case::{Case, Outcome, RunsIn, lint, lint_typed, runs_in};
 use oxc_parser::{ParseOptions, Parser, config::TokensParserConfig};
 use oxc_span::{GetSpan, SourceType, Span};
 
@@ -62,8 +64,12 @@ struct Change {
     choice: Index,
 }
 
-fn change() -> impl Strategy<Value = Change> {
-    (0..12_u8, any::<Index>(), any::<Index>()).prop_map(|(kind, place, choice)| Change {
+/// Kinds that every program gets, and how many more only make sense where types matter.
+const KINDS: u8 = 13;
+const TYPED_KINDS: u8 = 4;
+
+fn change(kinds: u8) -> impl Strategy<Value = Change> {
+    (0..kinds, any::<Index>(), any::<Index>()).prop_map(|(kind, place, choice)| Change {
         kind,
         place,
         choice,
@@ -82,6 +88,9 @@ struct Places {
     calls: Vec<u32>,
     statements: Vec<Span>,
     names: BTreeSet<String>,
+    types: Vec<Span>,
+    /// Behind a parameter or variable that has no type.
+    untyped: Vec<u32>,
 }
 
 impl<'a> Visit<'a> for Places {
@@ -93,6 +102,29 @@ impl<'a> Visit<'a> for Places {
     fn visit_statement(&mut self, statement: &Statement<'a>) {
         self.statements.push(statement.span());
         walk::walk_statement(self, statement);
+    }
+
+    fn visit_ts_type(&mut self, ty: &TSType<'a>) {
+        // `const` is no type of its own
+        if !matches!(ty, TSType::TSTypeReference(it) if matches!(&it.type_name, TSTypeName::IdentifierReference(name) if name.name == "const"))
+        {
+            self.types.push(ty.span());
+        }
+        walk::walk_ts_type(self, ty);
+    }
+
+    fn visit_formal_parameter(&mut self, parameter: &FormalParameter<'a>) {
+        if parameter.type_annotation.is_none() && !parameter.optional {
+            self.untyped.push(parameter.pattern.span().end);
+        }
+        walk::walk_formal_parameter(self, parameter);
+    }
+
+    fn visit_variable_declarator(&mut self, declarator: &VariableDeclarator<'a>) {
+        if declarator.type_annotation.is_none() {
+            self.untyped.push(declarator.id.span().end);
+        }
+        walk::walk_variable_declarator(self, declarator);
     }
 
     fn visit_static_member_expression(&mut self, member: &StaticMemberExpression<'a>) {
@@ -138,7 +170,19 @@ fn find_places(code: &str, source_type: SourceType) -> Option<Places> {
     Some(places)
 }
 
-const FILLERS: [&str; 7] = [" ", "\n", "  ", "\t", "/* c */", " // c\n", "\n\n"];
+const FILLERS: [&str; 11] = [
+    " ",
+    "\n",
+    "  ",
+    "\t",
+    "/* c */",
+    " // c\n",
+    "\n\n",
+    "/* eslint-disable */",
+    "/* eslint-enable */",
+    "/* eslint-disable-line */",
+    "/* eslint-disable-next-line */",
+];
 
 fn replace(code: &str, span: Span, text: &str) -> String {
     format!("{}{text}{}", &code[..span.start as usize], &code[span.end as usize..])
@@ -166,7 +210,12 @@ fn apply(code: &str, places: &Places, change: &Change, others: &[Seed]) -> Optio
         // Parentheses, type assertions
         3 => {
             let span = *pick(&places.expressions, place)?;
-            replace(code, span, &format!("({})", span.source_text(code)))
+            let text = span.source_text(code);
+            // TypeScript 6 and 7 give `let x = ([])` another type, see KNOWN-DIFFERENCES.md
+            if text == "[]" && others[0].runner.typed.is_some() {
+                return None;
+            }
+            replace(code, span, &format!("({text})"))
         }
         4 => {
             let span = *pick(&places.expressions, place)?;
@@ -206,7 +255,51 @@ fn apply(code: &str, places: &Places, change: &Change, others: &[Seed]) -> Optio
         },
         // Removing and joining programs
         10 => replace(code, *pick(&places.statements, place)?, ""),
-        _ => format!("{code}\n{}", pick(others, place)?.runner.code),
+        11 => format!("{code}\n{}", pick(others, place)?.runner.code),
+        // A type where there was none. JavaScript files refuse it
+        12 => {
+            let text = [": any", ": string", "?: unknown", "?"];
+            replace(code, Span::empty(*pick(&places.untyped, place)?), choice.get(&text))
+        }
+        // Another type. The places where a type is written and used stay the same
+        13 | 14 => {
+            let span = *pick(&places.types, place)?;
+            let text = span.source_text(code);
+            let changed = match choice.index(10) {
+                0 => "any".to_string(),
+                1 => "unknown".to_string(),
+                2 => "never".to_string(),
+                3 => "void".to_string(),
+                4 => format!("(({text}) | undefined)"),
+                5 => format!("(({text}) | null)"),
+                6 => format!("Promise<{text}>"),
+                7 => format!("({text})[]"),
+                8 => format!("(({text}) & {{ brand: 1 }})"),
+                // The type of another place in the same program
+                _ => format!("({})", choice.get(&places.types).source_text(code)),
+            };
+            replace(code, span, &changed)
+        }
+        // Another value
+        15 => {
+            let span = *pick(&places.expressions, place)?;
+            let text = span.source_text(code);
+            let changed = match choice.index(8) {
+                0 => "undefined".to_string(),
+                1 => "null".to_string(),
+                2 => "0".to_string(),
+                3 => "''".to_string(),
+                4 => format!("[{text}]"),
+                5 => format!("(({text}) || undefined)"),
+                6 => format!("({text}, {text})"),
+                _ => format!("Promise.resolve({text})"),
+            };
+            replace(code, span, &changed)
+        }
+        _ => {
+            let span = *pick(&places.expressions, place)?;
+            replace(code, span, choice.get(&places.expressions).source_text(code))
+        }
     })
 }
 
@@ -287,7 +380,16 @@ impl Oracle {
     }
 
     fn ask(&mut self, package: &str, case: &Value) -> Value {
-        writeln!(self.input, "{}", json!({ "package": package, "case": case })).unwrap();
+        self.send(&json!({ "package": package, "case": case }))
+    }
+
+    /// Whether the types of a typed program depend on themselves, so it says nothing about a rule.
+    fn is_circular(&mut self, case: &Value) -> bool {
+        self.send(&json!({ "case": case, "circular": true }))["circular"] == true
+    }
+
+    fn send(&mut self, request: &Value) -> Value {
+        writeln!(self.input, "{request}").unwrap();
         let mut line = String::new();
         self.output.read_line(&mut line).unwrap();
         serde_json::from_str(&line).unwrap_or(json!({ "crash": "no answer" }))
@@ -317,6 +419,156 @@ fn is_same(expected: &Value, actual: &Value) -> bool {
         })
 }
 
+/// Everything that proptest picks for one program.
+type Input = (Index, Index, Vec<Change>);
+
+/// What both sides say about one program.
+struct Answer {
+    case: Case,
+    original: Value,
+    expected: Value,
+}
+
+/// Asks the original about a program. `None` means that it cannot parse or run it.
+fn ask_original(
+    oracle: &mut Oracle,
+    package: &str,
+    seeds: &[Seed],
+    (seed, options, changes): &Input,
+) -> Option<Answer> {
+    let (case, original) = build(seeds, seed, options, changes);
+    let answer = oracle.ask(package, &original);
+    let expected = answer.get("reports")?.clone();
+    let case = match_parser(case, &original, &answer);
+    Some(Answer { case, original, expected })
+}
+
+/// `None` means that Oxc cannot parse the program.
+fn differs(answer: &Answer, outcome: &Outcome) -> Option<bool> {
+    match outcome {
+        Outcome::Fatal { .. } => None,
+        Outcome::Reports { reports } => Some(!is_same(&answer.expected, &json!(reports))),
+        _ => Some(true),
+    }
+}
+
+/// Typed programs that one TypeScript run lints together.
+const TYPED_BATCH: usize = 128;
+
+/// The property test for rules that read types.
+///
+/// Each program is a TypeScript project of its own, and the types of the standard library are read
+/// again for every run. So programs go in batches, and only a program that differs is run alone, to
+/// make it shorter.
+///
+/// `main` calls it on each thread, in place of the loop that `TestRunner` has.
+///
+/// # Returns
+/// The first difference.
+fn run_typed(
+    runner: &mut TestRunner,
+    cases: usize,
+    seeds: &[Seed],
+    package: &str,
+    oracle: &mut Oracle,
+    (compared, reported): (&AtomicUsize, &AtomicUsize),
+) -> Option<Value> {
+    let input = (any::<Index>(), any::<Index>(), vec(change(KINDS + TYPED_KINDS), 0..6));
+    let mut left = cases;
+    while left > 0 {
+        let count = left.min(TYPED_BATCH);
+        left -= count;
+        let trees: Vec<_> = (0..count).map(|_| input.new_tree(runner).unwrap()).collect();
+        let (trees, answers): (Vec<_>, Vec<Answer>) = trees
+            .into_iter()
+            .filter_map(|tree| {
+                let answer = ask_original(oracle, package, seeds, &tree.current())?;
+                Some((tree, answer))
+            })
+            .unzip();
+        let batch: Vec<Case> = answers.iter().map(|answer| answer.case.clone()).collect();
+        for ((mut tree, mut answer), mut outcome) in
+            trees.into_iter().zip(answers).zip(lint_typed(&batch))
+        {
+            let Some(is_different) = differs(&answer, &outcome) else { continue };
+            compared.fetch_add(1, Ordering::Relaxed);
+            if answer.expected.as_array().is_some_and(|reports| !reports.is_empty()) {
+                reported.fetch_add(1, Ordering::Relaxed);
+            }
+            if !is_different || oracle.is_circular(&answer.original) {
+                continue;
+            }
+            // Keep each shorter program that still differs, and undo the others
+            let mut steps = 0;
+            let mut is_shorter = tree.simplify();
+            while is_shorter && steps < 200 {
+                steps += 1;
+                let next = ask_original(oracle, package, seeds, &tree.current()).and_then(|next| {
+                    let outcome = lint_typed(std::slice::from_ref(&next.case)).pop()?;
+                    let is_different = differs(&next, &outcome)?;
+                    (is_different && !oracle.is_circular(&next.original)).then_some((next, outcome))
+                });
+                is_shorter = if let Some(next) = next {
+                    (answer, outcome) = next;
+                    tree.simplify()
+                } else {
+                    tree.complicate()
+                };
+            }
+            let actual = serde_json::to_value(&outcome).unwrap();
+            return Some(json!({
+                "case": answer.original,
+                "want": answer.expected,
+                "got": actual.get("reports").unwrap_or(&actual),
+            }));
+        }
+    }
+    None
+}
+
+/// Prints what the port reports for each generated program, or shows one of them.
+///
+/// `kill-mutants.mjs` runs it with and without a mutant. A program with two different answers catches
+/// the mutant. It needs no original, because the port is known to be equal to it.
+fn print_reports(seeds: &[Seed], cases: u32, rng_seed: u64, wanted: Option<usize>) {
+    let mut runner = TestRunner::new(Config {
+        rng_seed: RngSeed::Fixed(rng_seed),
+        failure_persistence: None,
+        ..Config::default()
+    });
+    let is_typed = runs_in(&seeds[0].runner) != RunsIn::RegularPass;
+    let kinds = if is_typed { KINDS + TYPED_KINDS } else { KINDS };
+    let input = (any::<Index>(), any::<Index>(), vec(change(kinds), 0..6));
+    let mut programs = vec![];
+    for index in 0..cases as usize {
+        let (seed, options, changes) = input.new_tree(&mut runner).unwrap().current();
+        let (case, original) = build(seeds, &seed, &options, &changes);
+        if wanted == Some(index) {
+            println!("{original}");
+            return;
+        }
+        programs.push(case);
+    }
+    let print = |length: usize, outcome: &Outcome| {
+        let mut hasher = DefaultHasher::new();
+        serde_json::to_string(outcome).unwrap().hash(&mut hasher);
+        println!("{length} {:x}", hasher.finish());
+    };
+    if is_typed {
+        for batch in programs.chunks(TYPED_BATCH) {
+            for (case, outcome) in batch.iter().zip(lint_typed(batch)) {
+                print(case.code.len(), &outcome);
+            }
+        }
+        return;
+    }
+    for case in &programs {
+        let outcome = catch_unwind(AssertUnwindSafe(|| lint(case)))
+            .unwrap_or(Outcome::Panic { panic: String::new() });
+        print(case.code.len(), &outcome);
+    }
+}
+
 fn main() {
     // Proptest catches panics of the linter, so they need no output of their own
     std::panic::set_hook(Box::new(|_| {}));
@@ -325,6 +577,10 @@ fn main() {
         serde_json::from_str(&fs::read_to_string(&args[1]).unwrap()).unwrap();
     let cases: u32 = args[2].parse().unwrap();
     let rng_seed: u64 = args[3].parse().unwrap();
+    if args.get(4).is_some_and(|mode| mode == "--reports") {
+        print_reports(&seeds, cases, rng_seed, args.get(5).map(|index| index.parse().unwrap()));
+        return;
+    }
     // Each thread keeps a Node process busy too. Several workers share a machine while they port.
     let threads =
         env::var("ESLINT_PARITY_THREADS").ok().and_then(|count| count.parse().ok()).unwrap_or(3);
@@ -346,7 +602,19 @@ fn main() {
                     rng_seed: RngSeed::Fixed(rng_seed * 1000 + thread as u64),
                     ..Config::default()
                 });
-                let input = (any::<Index>(), any::<Index>(), vec(change(), 0..6));
+                if runs_in(&seeds[0].runner) != RunsIn::RegularPass {
+                    let found = run_typed(
+                        &mut runner,
+                        cases.div_ceil(u32::try_from(threads).unwrap()) as usize,
+                        seeds,
+                        package,
+                        oracle.get_mut().unwrap(),
+                        (compared, reported),
+                    );
+                    differences.lock().unwrap().extend(found);
+                    return;
+                }
+                let input = (any::<Index>(), any::<Index>(), vec(change(KINDS), 0..6));
                 let result = runner.run(&input, |(seed, options, changes)| {
                     let (case, original) = build(seeds, &seed, &options, &changes);
                     let answer = oracle.lock().unwrap().ask(package, &original);
