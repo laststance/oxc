@@ -183,6 +183,7 @@ pub(crate) mod eslint {
     pub mod no_unneeded_ternary;
     pub mod no_unsafe_finally;
     pub mod no_unsafe_negation;
+    pub mod no_unsafe_optional_chaining;
     pub mod no_whitespace_before_property;
     pub mod nonblock_statement_body_position;
     pub mod object_curly_newline;
