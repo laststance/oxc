@@ -14,8 +14,11 @@ for script in tasks/eslint_parity/*.mjs tasks/eslint_parity/*.cjs; do node --che
 "$cargo" run -q -p oxc_linter_codegen
 nice -n 5 "$cargo" build -q -p eslint_parity
 cd tasks/eslint_parity
-node record-tests.mjs | { ! grep -E 'lost cases [1-9]'; }
-node run-original.mjs 2>/dev/null >/dev/null
+# Pass --data-is-fresh when a run just made the data and only Rust changed since
+if [ "${1:-}" != "--data-is-fresh" ]; then
+  node record-tests.mjs | { ! grep -E 'lost cases [1-9]'; }
+  node run-original.mjs 2>/dev/null >/dev/null
+fi
 node check-expected.mjs | tail -1
 node write-cases.mjs
 node compare.mjs --check | tail -1
