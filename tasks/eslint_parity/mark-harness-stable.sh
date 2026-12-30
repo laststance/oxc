@@ -1,6 +1,7 @@
 #!/bin/bash
 # Checks the shared harness, then lets workers take it.
 # Run it in the main checkout after a change to the harness, with everything committed.
+# Never move the tag by hand. Broken commits reached the workers twice that way.
 set -euo pipefail
 
 cd "$(dirname "$0")/../.."
