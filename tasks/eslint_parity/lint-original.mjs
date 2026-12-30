@@ -4,18 +4,32 @@
  * `run-original.mjs` calls it for recorded tests. The property tests call it for generated code.
  */
 import fs from "node:fs";
-import { syncBuiltinESMExports } from "node:module";
+import Module, { createRequire, syncBuiltinESMExports } from "node:module";
 import { tmpdir } from "node:os";
 import { dirname, isAbsolute, join, parse, relative, resolve } from "node:path";
 import * as babelParser from "@babel/eslint-parser";
 import * as typescriptParser from "@typescript-eslint/parser";
 import { Linter as Linter10 } from "eslint";
 import { Linter as Linter9 } from "eslint-9";
+import { filesFolderOf, fixturesOf, withRealPaths, withRecordedPaths } from "./case-files.mjs";
 import { loadRules } from "./original-rules.mjs";
 import { MOCK_CWD, typedRootOf } from "./runner-case.mjs";
 
 /** These plugins call APIs that ESLint 10 removed, so their peer range stops at ESLint 9. */
 const NEEDS_ESLINT_9 = new Set(["eslint-plugin-import", "eslint-plugin-jsx-a11y", "eslint-plugin-react", "eslint-plugin-sort-keys-fix"]);
+
+const TABLE_RESOLVER = join(import.meta.dirname, "table-resolver.cjs");
+
+// `no-unused-modules` of `eslint-plugin-import` lists files with a part of ESLint that 10 removed
+const resolveFilename = Module._resolveFilename;
+Module._resolveFilename = function (request, parent, ...rest) {
+  const isForEslint9 = /^eslint($|\/)/.test(request) && /node_modules\/eslint-plugin-import\//.test(parent?.filename ?? "");
+  return resolveFilename.call(this, isForEslint9 ? request.replace("eslint", "eslint-9") : request, parent, ...rest);
+};
+
+/** Syntax that `babel-eslint` reads without being asked. Its successor wants a list. */
+const BABEL_SYNTAX = ["exportDefaultFrom"];
+const BABEL_PRESETS = ["@babel/preset-react", "@babel/preset-flow"].map((name) => createRequire(import.meta.url).resolve(name));
 
 const loaded = new Map();
 async function load(name) {
@@ -44,9 +58,32 @@ function realEnd(code, { endLine, endColumn }) {
   const text = code.replace(/^\uFEFF/u, "");
   const starts = [0, ...Array.from(text.matchAll(/\r\n|[\r\n\u2028\u2029]/gu), (found) => found.index + found[0].length)];
   if (endLine > starts.length) return { endLine: starts.length, endColumn: text.length - starts.at(-1) + 1 };
+  if (endLine === 0) return { endLine: 1, endColumn: 1 };
   // ESLint counts columns from 1 in a report, so 0 is one left of the line
   if (endColumn === 0) return { endLine: endLine - 1, endColumn: starts[endLine - 1] - starts[endLine - 2] };
   return { endLine, endColumn };
+}
+
+/** The file of a typed project that the last typed case replaced. */
+let replaced;
+
+/**
+ * Gives the last typed case's file its text from the disk back.
+ *
+ * `lintWithOriginal` calls it before a typed case. typescript-eslint keeps every file open with the
+ * text it last saw. A file without imports shares its names with the whole project, so the old text
+ * would change the types of a case in another file.
+ */
+function restoreTypedFile(filename, parserOptions) {
+  if (replaced && replaced.filename !== filename) {
+    const text = fs.existsSync(replaced.filename) ? fs.readFileSync(replaced.filename, "utf8") : "";
+    try {
+      typescriptParser.parseForESLint(text, { ...replaced.parserOptions, filePath: replaced.filename });
+    } catch {
+      // A project that refused the file never opened it
+    }
+  }
+  replaced = { filename, parserOptions };
 }
 
 /**
@@ -106,6 +143,48 @@ async function lintInProject(name, { project, ...testCase }) {
   }
 }
 
+/** Puts recorded answers in place of the resolvers of a test that are JavaScript code. */
+function withRecordedAnswers(settings, answers) {
+  if (settings["import-x/resolver-next"]) {
+    const { resolve: answer } = createRequire(import.meta.url)(TABLE_RESOLVER);
+    const { name } = [settings["import-x/resolver-next"]].flat()[0];
+    return { ...settings, "import-x/resolver-next": [{ name, interfaceVersion: 3, resolve: (specifier, file) => answer(specifier, file, { answers }) }] };
+  }
+  const key = "import-x/resolver" in settings ? "import-x/resolver" : "import/resolver";
+  const resolvers = typeof settings[key] === "string" ? { [settings[key]]: null } : settings[key];
+  return { ...settings, [key]: Object.fromEntries(Object.entries(resolvers).map(([name, options]) => (name === "webpack" ? [TABLE_RESOLVER, { answers }] : [name, options]))) };
+}
+
+/**
+ * Lints a case of a package whose rules read other files, in the folder of those files.
+ *
+ * `lintWithOriginal` calls it. The rules take paths in options from the folder that ESLint was
+ * started in, and some keep what they learned from one case for the next one.
+ */
+async function lintWithFiles(name, folder, testCase) {
+  const { resolved, hidesPackageJson, ...real } = withRealPaths(testCase, folder);
+  if (resolved) real.settings = withRecordedAnswers(real.settings, resolved);
+  // `run-original.mjs` does this for its worker threads, which are not allowed to
+  if (process.cwd() !== folder) process.chdir(folder);
+  const { existsSync } = fs;
+  const patched = async (run) => {
+    if (hidesPackageJson) fs.existsSync = (path) => !String(path).endsWith("package.json") && existsSync(path);
+    syncBuiltinESMExports();
+    try {
+      return await run();
+    } finally {
+      fs.existsSync = existsSync;
+      syncBuiltinESMExports();
+    }
+  };
+  const lint = (options) => patched(() => lintWithOriginal(name, { ...real, options, cwd: folder }));
+  // The rule keeps its list of exports as long as `src` stays the same, with changes that linted
+  // code made to it. Another `src` makes it forget them.
+  if (testCase.rule === "no-unused-modules") await lint([{ unusedExports: true, src: [join(fixturesOf(name), "bar.js")] }]);
+  const result = await lint(real.options);
+  return result.reports ? { ...result, reports: withRecordedPaths(result.reports, real.code, folder) } : JSON.parse(JSON.stringify(result).replaceAll(folder, "/recorded-files"));
+}
+
 /**
  * Whether TypeScript's parser lists a top-level statement twice. It reads a file without `import`
  * or `export` once as a script and then reparses each `await`, which can repeat what follows, as
@@ -155,6 +234,8 @@ function namesAwaitInModule(code, jsx, sourceType = "module") {
  */
 export async function lintWithOriginal(name, testCase) {
   if (testCase.project) return lintInProject(name, testCase);
+  const folder = filesFolderOf(name);
+  if (folder && testCase.cwd !== folder) return lintWithFiles(name, folder, testCase);
   const { rules, plugin } = await load(name);
   const { language } = testCase;
   const typescript = isTypeScript(testCase);
@@ -172,7 +253,10 @@ export async function lintWithOriginal(name, testCase) {
   }
   // A typed test names its project. Its file has to be one that project includes.
   const typedRoot = typedRootOf(testCase);
-  const parserOptions = { ...language.parserOptions, ...(typedRoot && { tsconfigRootDir: typedRoot }), ecmaFeatures: { jsx, globalReturn: language.globalReturn } };
+  const babelOptions = { requireConfigFile: false, babelOptions: { babelrc: false, configFile: false, presets: BABEL_PRESETS, parserOpts: { plugins: BABEL_SYNTAX } } };
+  // Imported files can have another parser than the linted one
+  const importsWithBabel = !babel && JSON.stringify(testCase.settings ?? {}).includes("@babel/eslint-parser");
+  const parserOptions = { ...language.parserOptions, ...(importsWithBabel && babelOptions), ...(typedRoot && { tsconfigRootDir: typedRoot }), ecmaFeatures: { jsx, globalReturn: language.globalReturn } };
   const fileName = testCase.filename ?? (typescript ? (jsx ? "react.tsx" : "file.ts") : "test.js");
   const filename = isAbsolute(fileName) ? fileName : join(typedRoot ?? cwd, fileName);
   const config = {
@@ -190,12 +274,13 @@ export async function lintWithOriginal(name, testCase) {
       ...(typescript && { parser: typescriptParser }),
       ...(babel && !typescript && {
         parser: babelParser.default ?? babelParser,
-        parserOptions: { ...parserOptions, requireConfigFile: false, babelOptions: { babelrc: false, configFile: false, presets: ["@babel/preset-react", "@babel/preset-flow"] } },
+        parserOptions: { ...parserOptions, ...babelOptions },
       }),
     },
   };
   // The Babel parser has no scope manager for ESLint 10 yet
   const Linter = NEEDS_ESLINT_9.has(name) || (babel && !typescript) ? Linter9 : Linter10;
+  if (typedRoot && typescript) restoreTypedFile(filename, parserOptions);
   let messages;
   try {
     // ESLint lints nothing outside its folder, and a test may name a file like `/app/layout.tsx`
@@ -222,7 +307,8 @@ export async function lintWithOriginal(name, testCase) {
       .filter((message) => message.ruleId === ruleId)
       .map((message) => ({
         message: message.message,
-        line: message.line,
+        // A report on line 0 is about the whole file. A span can only name the first line.
+        line: Math.max(message.line, 1),
         column: message.column,
         ...(message.endLine !== undefined && realEnd(testCase.code, message)),
         ...(message.fix && { fixed: applyFix(testCase.code, message.fix) }),

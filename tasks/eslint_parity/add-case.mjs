@@ -1,8 +1,7 @@
 /**
  * Adds a program that the original tests lack, for example to catch a missed mutant.
  *
- * `node add-case.mjs <package> <rule> '<code>' ['<options JSON>'] [--ts] [--file name.tsx]
- * [--settings '<JSON>']`.
+ * `node add-case.mjs <package> <rule> '<code>' ['<options JSON>'] [--ts] [--file name.tsx]`.
  * The expected result still comes from the original, so this only takes the code.
  */
 import { createHash } from "node:crypto";
@@ -12,15 +11,11 @@ import { lintWithOriginal } from "./lint-original.mjs";
 
 const args = process.argv.slice(2);
 const typescript = args.includes("--ts") && args.splice(args.indexOf("--ts"), 1).length > 0;
-const flag = (name) => {
-  const at = args.indexOf(name);
-  return at < 0 ? undefined : args.splice(at, 2)[1];
-};
-const filename = flag("--file");
-const settings = JSON.parse(flag("--settings") ?? "{}");
+const at = args.indexOf("--file");
+const filename = at < 0 ? undefined : args.splice(at, 2)[1];
 const [name, rule, code, options = "[]"] = args;
 const testCase = {
-  rule, code, options: JSON.parse(options), ...(filename && { filename }), settings,
+  rule, code, options: JSON.parse(options), ...(filename && { filename }), settings: {},
   language: { ...(typescript && { parser: "@typescript-eslint/parser" }), jsx: true, sourceType: "module", globals: {}, parserOptions: {} },
 };
 const result = await lintWithOriginal(name, testCase);
