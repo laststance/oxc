@@ -1,0 +1,64 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+5:11-5:30 state should be placed after constructor
+4:11-6:12 render should be placed after displayName
+2:3-2:9 b should be placed after a
+5:3-5:9 z should be placed after constructor
+3:11-3:47 getDerivedStateFromProps should be placed after foo
+3:11-3:22 foo should be placed after bar
+3:11-3:22 foo should be placed after bar
+4:11-4:23 setters should be placed after render
+4:11-4:27 constructor should be placed after props
+4:11-4:22 bar should be placed after render
+4:11-4:27 constructor should be placed after props
+4:11-6:12 render should be placed after onClick
+4:11-4:35 props should be placed after state
+4:11-6:12 render should be placed after onClick
+4:11-4:27 constructor should be placed after setter functions
+4:11-6:12 render should be placed after displayName
+4:11-6:12 render should be placed after displayName
+5:13-7:14 render should be placed after onClick
+4:11-4:22 render should be placed after foo
+4:11-6:12 render should be placed after displayName
+5:11-5:33 onClick should be placed after render
+7:11-7:19 foo should be placed before constructor
+4:11-4:22 bar should be placed after render
+4:11-6:12 render should be placed after displayName
+4:11-4:27 constructor should be placed after getter functions
+4:11-4:23 setters should be placed after render
+4:11-4:27 constructor should be placed after setter functions
+7:11-7:30 foo should be placed before constructor
+5:11-5:33 onClick should be placed after render
+4:11-4:35 componentDidMountOk should be placed after getA
+4:11-4:35 componentDidMountOk should be placed after getA
+7:11-7:30 foo should be placed before constructor
+4:11-4:27 constructor should be placed after getter functions
+2:3-2:8 f should be placed after render
+4:11-6:12 render should be placed after displayName
+4:11-4:35 componentDidMountOk should be placed after getA
+4:11-6:12 render should be placed after displayName
+4:11-4:35 props should be placed after state
+4:11-4:22 bar should be placed after render
+4:11-4:23 setters should be placed after render
+7:11-7:19 foo should be placed before constructor
+4:11-4:27 constructor should be placed after setter functions
+2:3-2:16 a should be placed after b
+4:3-4:9 c should be placed after d
+6:3-6:13 getter functions should be placed after setter functions
+8:3-8:11 onX should be placed after render
+4:11-4:22 render should be placed after foo
+4:11-6:12 render should be placed after onClick
+4:11-4:27 constructor should be placed after getter functions
+5:11-5:30 state should be placed after constructor
+4:11-6:12 render should be placed after displayName
+4:11-4:22 render should be placed after foo
+5:13-7:14 render should be placed after onClick
+7:11-7:30 foo should be placed before constructor
+3:11-3:47 getDerivedStateFromProps should be placed after foo
+4:11-6:12 render should be placed after displayName
+7:11-7:19 foo should be placed before constructor
+3:11-3:47 getDerivedStateFromProps should be placed after foo
+5:11-5:33 onClick should be placed after render
+3:11-3:22 foo should be placed after bar
+5:13-7:14 render should be placed after onClick

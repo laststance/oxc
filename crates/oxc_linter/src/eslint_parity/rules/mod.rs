@@ -319,7 +319,14 @@ pub(crate) mod nextjs {
     pub mod no_location_assign_relative_destination;
 }
 pub(crate) mod react {
+    pub mod boolean_prop_naming;
+    pub mod default_props_match_prop_types;
+    pub mod destructuring_assignment;
+    pub mod display_name;
     pub mod exhaustive_deps;
+    pub mod forbid_foreign_prop_types;
+    pub mod forbid_prop_types;
+    pub mod function_component_definition;
     pub mod jsx_boolean_value;
     pub mod jsx_child_element_spacing;
     pub mod jsx_closing_bracket_location;
@@ -357,7 +364,35 @@ pub(crate) mod react {
     pub mod jsx_uses_react;
     pub mod jsx_uses_vars;
     pub mod jsx_wrap_multilines;
+    pub mod no_access_state_in_setstate;
+    pub mod no_arrow_function_lifecycle;
+    pub mod no_deprecated;
+    pub mod no_did_mount_set_state;
+    pub mod no_did_update_set_state;
+    pub mod no_direct_mutation_state;
+    pub mod no_multi_comp;
+    pub mod no_redundant_should_component_update;
+    pub mod no_set_state;
+    pub mod no_this_in_sfc;
+    pub mod no_typos;
+    pub mod no_unstable_nested_components;
+    pub mod no_unused_class_component_methods;
+    pub mod no_unused_prop_types;
+    pub mod no_unused_state;
+    pub mod no_will_update_set_state;
+    pub mod prefer_es6_class;
+    pub mod prefer_exact_props;
+    pub mod prefer_read_only_props;
+    pub mod prefer_stateless_function;
+    pub mod prop_types;
+    pub mod require_default_props;
+    pub mod require_optimization;
+    pub mod require_render_return;
     pub mod rules_of_hooks;
+    pub mod sort_comp;
+    pub mod sort_default_props;
+    pub mod sort_prop_types;
+    pub mod static_property_placement;
 }
 pub(crate) mod react_you_might_not_need_an_effect {
     pub mod no_adjust_state_on_prop_change;
