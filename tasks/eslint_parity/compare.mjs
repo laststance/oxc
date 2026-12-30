@@ -6,10 +6,14 @@
  *
  * A case passes only when message, position, fix result and suggestions are all equal.
  * `--upstream` turns `eslintParity` off, which shows how upstream Oxlint differs.
+ *
+ * A plugin can ship one rule under two names. The tests use one name, so the other runs on the
+ * same cases and counts as a rule of its own.
  */
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { findAliases } from "./original-rules.mjs";
 import { isFlow, toRunnerCase } from "./runner-case.mjs";
 
 const ROOT = import.meta.dirname;
@@ -49,8 +53,13 @@ for (const [name, { plugin }] of Object.entries(ORIGINALS)) {
   if (onlyPackage && onlyPackage !== name) continue;
   const file = join(ROOT, "out/expected", `${name.replace("/", "__")}.jsonl`);
   if (!existsSync(file)) continue;
-  const cases = readFileSync(file, "utf8").split("\n").filter(Boolean).map((line) => JSON.parse(line))
-    .filter(({ rule, expected }) => (!onlyRule || rule === onlyRule) && expected?.reports);
+  const recorded = readFileSync(file, "utf8").split("\n").filter(Boolean).map((line) => JSON.parse(line)).filter(({ expected }) => expected?.reports);
+  const aliases = await findAliases(name, new Set(recorded.map(({ rule }) => rule)));
+  const cases = recorded.flatMap((testCase) => {
+    const names = [testCase.rule, ...(aliases.get(testCase.rule) ?? [])];
+    // Asking for a rule also shows its second name
+    return (!onlyRule || onlyRule === testCase.rule ? names : names.filter((rule) => rule === onlyRule)).map((rule) => ({ ...testCase, rule }));
+  });
   const input = cases.map((testCase) => JSON.stringify({ ...toRunnerCase(name, plugin, testCase), eslint_parity: parity })).join("\n");
   const run = spawnSync(binary, { input, encoding: "utf8", maxBuffer: 1 << 30 });
   if (run.status !== 0) throw new Error(`runner failed for ${name}: ${run.stderr.slice(0, 500)}`);

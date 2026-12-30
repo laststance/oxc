@@ -250,6 +250,8 @@ struct RecordedCase {
 /// Each parity rule's own test calls it, and so does the faster test in `tasks/eslint_parity`
 /// that `cargo mutants` runs.
 ///
+/// @param `alias` - Second name to run the rule under, instead of the name in the file.
+///
 /// # Returns
 /// One line per report, for a snapshot.
 ///
@@ -258,7 +260,7 @@ struct RecordedCase {
 ///
 /// # Panics
 /// Panics if the file is missing or not valid.
-pub fn check_recorded_cases(file: &Path) -> Result<String, String> {
+pub fn check_recorded_cases(file: &Path, alias: Option<&str>) -> Result<String, String> {
     let content = std::fs::read_to_string(file)
         .unwrap_or_else(|error| panic!("no recorded cases at {}: {error}", file.display()));
     let mut differences = String::new();
@@ -267,6 +269,9 @@ pub fn check_recorded_cases(file: &Path) -> Result<String, String> {
     for line in content.lines() {
         let RecordedCase { mut case, expected } = serde_json::from_str(line).unwrap();
         case.eslint_parity = true;
+        if let Some(alias) = alias {
+            case.rule = alias.to_string();
+        }
         case.cwd = Path::new(env!("CARGO_MANIFEST_DIR"))
             .join("src/eslint_parity/fixtures")
             .join(&case.cwd);
