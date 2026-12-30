@@ -263,6 +263,7 @@ pub(crate) mod react {
     pub mod jsx_handler_names;
     pub mod jsx_indent;
     pub mod jsx_indent_props;
+    pub mod jsx_key;
     pub mod jsx_max_props_per_line;
     pub mod jsx_newline;
     pub mod jsx_no_bind;
