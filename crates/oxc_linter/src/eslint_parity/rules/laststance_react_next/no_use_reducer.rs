@@ -6,7 +6,10 @@ use oxc_diagnostics::OxcDiagnostic;
 use oxc_macros::declare_oxc_lint;
 use oxc_span::Span;
 
-use crate::{AstNode, context::LintContext, rule::Rule};
+use crate::{
+    AstNode, context::LintContext,
+    eslint_parity::utils::laststance_react_next::identifier_property, rule::Rule,
+};
 
 #[derive(Debug, Default, Clone)]
 pub struct NoUseReducer;
@@ -47,10 +50,16 @@ impl Rule for NoUseReducer {
                     Expression::Identifier(callee) => callee.name == "useReducer",
                     // `React.useReducer`, `React[useReducer]` and `React.#useReducer`
                     _ => callee.as_member_expression().is_some_and(|member| {
+                        let property = match callee {
+                            Expression::PrivateFieldExpression(private) => {
+                                Some(private.field.name.as_str())
+                            }
+                            _ => identifier_property(callee),
+                        };
                         matches!(
                             member.object().without_parentheses(),
                             Expression::Identifier(object) if object.name == "React"
-                        ) && member_name(callee) == Some("useReducer")
+                        ) && property == Some("useReducer")
                     }),
                 };
                 if is_use_reducer {
@@ -74,21 +83,6 @@ impl Rule for NoUseReducer {
             }
             _ => {}
         }
-    }
-}
-
-/// `property.name` of a member expression. A string in brackets has none.
-fn member_name<'a>(member: &Expression<'a>) -> Option<&'a str> {
-    match member {
-        Expression::StaticMemberExpression(member) => Some(member.property.name.as_str()),
-        Expression::PrivateFieldExpression(member) => Some(member.field.name.as_str()),
-        Expression::ComputedMemberExpression(member) => {
-            match member.expression.without_parentheses() {
-                Expression::Identifier(property) => Some(property.name.as_str()),
-                _ => None,
-            }
-        }
-        _ => None,
     }
 }
 
