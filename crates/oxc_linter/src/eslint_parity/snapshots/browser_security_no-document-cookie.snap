@@ -1,0 +1,19 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+1:1-1:37 🔒 CWE-1004 OWASP:A02-Security CVSS:3.1 | Writing document.cookie builds the cookie from a string, where a missing Secure or SameSite attribute is a typo nobody sees. A cookie set from script is also readable by every script on the page. | LOW
+   Fix: Use cookieStore.set({ name, value, sameSite: "strict" }), or set the cookie server-side with HttpOnly. | https://developer.mozilla.org/en-US/docs/Web/API/Cookie_Store_API
+1:1-1:30 🔒 CWE-1004 OWASP:A02-Security CVSS:3.1 | Writing document.cookie builds the cookie from a string, where a missing Secure or SameSite attribute is a typo nobody sees. A cookie set from script is also readable by every script on the page. | LOW
+   Fix: Use cookieStore.set({ name, value, sameSite: "strict" }), or set the cookie server-side with HttpOnly. | https://developer.mozilla.org/en-US/docs/Web/API/Cookie_Store_API
+1:1-1:31 🔒 CWE-1004 OWASP:A02-Security CVSS:3.1 | Writing document.cookie builds the cookie from a string, where a missing Secure or SameSite attribute is a typo nobody sees. A cookie set from script is also readable by every script on the page. | LOW
+   Fix: Use cookieStore.set({ name, value, sameSite: "strict" }), or set the cookie server-side with HttpOnly. | https://developer.mozilla.org/en-US/docs/Web/API/Cookie_Store_API
+1:1-1:35 🔒 CWE-1004 OWASP:A02-Security CVSS:3.1 | Writing document.cookie builds the cookie from a string, where a missing Secure or SameSite attribute is a typo nobody sees. A cookie set from script is also readable by every script on the page. | LOW
+   Fix: Use cookieStore.set({ name, value, sameSite: "strict" }), or set the cookie server-side with HttpOnly. | https://developer.mozilla.org/en-US/docs/Web/API/Cookie_Store_API
+1:1-1:24 🔒 CWE-1004 OWASP:A02-Security CVSS:3.1 | Writing document.cookie builds the cookie from a string, where a missing Secure or SameSite attribute is a typo nobody sees. A cookie set from script is also readable by every script on the page. | LOW
+   Fix: Use cookieStore.set({ name, value, sameSite: "strict" }), or set the cookie server-side with HttpOnly. | https://developer.mozilla.org/en-US/docs/Web/API/Cookie_Store_API
+1:1-1:24 🔒 CWE-1004 OWASP:A02-Security CVSS:3.1 | Writing document.cookie builds the cookie from a string, where a missing Secure or SameSite attribute is a typo nobody sees. A cookie set from script is also readable by every script on the page. | LOW
+   Fix: Use cookieStore.set({ name, value, sameSite: "strict" }), or set the cookie server-side with HttpOnly. | https://developer.mozilla.org/en-US/docs/Web/API/Cookie_Store_API
+1:1-1:27 🔒 CWE-1004 OWASP:A02-Security CVSS:3.1 | Writing document.cookie builds the cookie from a string, where a missing Secure or SameSite attribute is a typo nobody sees. A cookie set from script is also readable by every script on the page. | LOW
+   Fix: Use cookieStore.set({ name, value, sameSite: "strict" }), or set the cookie server-side with HttpOnly. | https://developer.mozilla.org/en-US/docs/Web/API/Cookie_Store_API
+1:1-1:24 🔒 CWE-1004 OWASP:A02-Security CVSS:3.1 | Writing document.cookie builds the cookie from a string, where a missing Secure or SameSite attribute is a typo nobody sees. A cookie set from script is also readable by every script on the page. | LOW
+   Fix: Use cookieStore.set({ name, value, sameSite: "strict" }), or set the cookie server-side with HttpOnly. | https://developer.mozilla.org/en-US/docs/Web/API/Cookie_Store_API

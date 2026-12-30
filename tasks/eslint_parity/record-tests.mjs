@@ -6,12 +6,12 @@
  */
 import { execFile } from "node:child_process";
 import { createHash } from "node:crypto";
-import { globSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { globSync, mkdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { availableParallelism } from "node:os";
 import { basename, dirname, join, relative } from "node:path";
 import { transformSync } from "@babel/core";
 import { build } from "esbuild";
-import { FILES_ROOT, filesFolderOf, withoutRealPaths } from "./case-files.mjs";
+import { FILES_ROOT, filesFolderOf } from "./case-files.mjs";
 import { loadRules } from "./original-rules.mjs";
 
 const ROOT = import.meta.dirname;
@@ -94,8 +94,8 @@ const run = (args) =>
  * Only packages with `files` need it. Their tests put absolute paths in code, options and settings.
  */
 function withoutLocalPaths(text, folder) {
-  const parsers = new RegExp(`${ROOT}/node_modules/((?:@[^/"]+/)?[^/"]+)/[^"*\\s]*`, "g");
-  return withoutRealPaths(text, folder).replace(parsers, "$1").replaceAll("/__stub__/babel-eslint", "@babel/eslint-parser");
+  const parsers = new RegExp(`${realpathSync(join(ROOT, "node_modules"))}/((?:@[^/"]+/)?[^/"]+)/[^"*\\s]*`, "g");
+  return text.replaceAll(folder, FILES_ROOT).replace(parsers, "$1");
 }
 
 /** Test files whose name and test names do not hold the rule name. */
@@ -182,7 +182,8 @@ function readPrograms({ programs }, clone, rules) {
 const report = {};
 for (const [name, original] of Object.entries(ORIGINALS)) {
   if (only.length > 0 && !only.includes(name)) continue;
-  const clone = join(ROOT, "originals", name.replace("/", "__"));
+  // A worktree links `originals`, and the bundler sees the real paths
+  const clone = realpathSync(join(ROOT, "originals", name.replace("/", "__")));
   const files = [...new Set(original.tests.flatMap((pattern) => globSync(pattern, { cwd: clone })))].sort();
   const workspacePackages = new Map();
   for (const file of globSync(["*/package.json", "*/*/package.json", ".pkgs/*/package.json", "code/*/*/package.json"], { cwd: clone, exclude: (path) => /node_modules/.test(path) })) {

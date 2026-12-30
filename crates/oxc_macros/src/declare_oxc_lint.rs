@@ -32,6 +32,7 @@ pub struct LintRuleMeta {
     is_tsgolint_rule: bool,
     is_recommended: bool,
     needs_tokens: bool,
+    needs_types: bool,
     /// A second name that the original plugin ships for the same rule
     alias: Option<LitStr>,
     plugin: Ident,
@@ -129,6 +130,7 @@ impl Parse for LintRuleMeta {
         let mut version: Option<LitStr> = None;
         let mut is_recommended = false;
         let mut needs_tokens = false;
+        let mut needs_types = false;
         let mut alias: Option<LitStr> = None;
         #[cfg(feature = "ruledocs")]
         let mut short_description: Option<ShortDescriptionSource> = None;
@@ -148,6 +150,9 @@ impl Parse for LintRuleMeta {
                 }
                 "tokens" => {
                     needs_tokens = true;
+                }
+                "types" => {
+                    needs_types = true;
                 }
                 // alias = "x-no-debugger". `cargo lintgen` reads it too, and lists that name
                 "alias" => {
@@ -270,6 +275,7 @@ impl Parse for LintRuleMeta {
             is_tsgolint_rule,
             is_recommended,
             needs_tokens,
+            needs_types,
             alias,
             plugin,
             category,
@@ -297,6 +303,7 @@ pub fn declare_oxc_lint(metadata: LintRuleMeta) -> TokenStream {
         is_tsgolint_rule,
         is_recommended,
         needs_tokens,
+        needs_types,
         alias,
         plugin,
         category,
@@ -381,6 +388,9 @@ pub fn declare_oxc_lint(metadata: LintRuleMeta) -> TokenStream {
     }
     if needs_tokens {
         flags = quote! { #flags.union(RuleFlags::NEEDS_TOKENS) };
+    }
+    if needs_types {
+        flags = quote! { #flags.union(RuleFlags::NEEDS_TYPES) };
     }
 
     // Without rule docs, no schema or documentation code is generated. Still mention the

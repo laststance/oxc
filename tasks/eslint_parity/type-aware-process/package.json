@@ -1,0 +1,8 @@
+{
+  "name": "eslint-parity-type-aware-process",
+  "private": true,
+  "description": "The type-aware process that Oxlint starts, for typed rules without a parity version. It has its own folder, because typescript-eslint switches to `tsrs` when it finds the package.",
+  "devDependencies": {
+    "tsrs": "7.1.0"
+  }
+}

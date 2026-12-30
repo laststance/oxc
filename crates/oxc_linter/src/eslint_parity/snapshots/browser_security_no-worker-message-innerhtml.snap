@@ -1,0 +1,39 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+3:42-3:68 🔒 CWE-79 OWASP:A03-Injection CVSS:7.5 | Using innerHTML with Worker message data can enable XSS if the worker processes untrusted input. | HIGH [SOC2,PCI-DSS,GDPR,ISO27001]
+   Fix: Sanitize worker data with DOMPurify before rendering, or use textContent. | https://developer.mozilla.org/en-US/docs/Web/API/Worker/message_event
+4:11-4:55 🔒 CWE-79 OWASP:A03-Injection CVSS:7.5 | Using insertAdjacentHTML with Worker message data can enable XSS if the worker processes untrusted input. | HIGH [SOC2,PCI-DSS,GDPR,ISO27001]
+   Fix: Sanitize worker data with DOMPurify before rendering, or use textContent. | https://developer.mozilla.org/en-US/docs/Web/API/Worker/message_event
+4:11-4:41 🔒 CWE-79 OWASP:A03-Injection CVSS:7.5 | Using innerHTML with Worker message data can enable XSS if the worker processes untrusted input. | HIGH [SOC2,PCI-DSS,GDPR,ISO27001]
+   Fix: Sanitize worker data with DOMPurify before rendering, or use textContent. | https://developer.mozilla.org/en-US/docs/Web/API/Worker/message_event
+4:11-4:37 🔒 CWE-79 OWASP:A03-Injection CVSS:7.5 | Using innerHTML with Worker message data can enable XSS if the worker processes untrusted input. | HIGH [SOC2,PCI-DSS,GDPR,ISO27001]
+   Fix: Sanitize worker data with DOMPurify before rendering, or use textContent. | https://developer.mozilla.org/en-US/docs/Web/API/Worker/message_event
+4:11-4:37 🔒 CWE-79 OWASP:A03-Injection CVSS:7.5 | Using innerHTML with Worker message data can enable XSS if the worker processes untrusted input. | HIGH [SOC2,PCI-DSS,GDPR,ISO27001]
+   Fix: Sanitize worker data with DOMPurify before rendering, or use textContent. | https://developer.mozilla.org/en-US/docs/Web/API/Worker/message_event
+1:75-1:96 🔒 CWE-79 OWASP:A03-Injection CVSS:7.5 | Using innerHTML with Worker message data can enable XSS if the worker processes untrusted input. | HIGH [SOC2,PCI-DSS,GDPR,ISO27001]
+   Fix: Sanitize worker data with DOMPurify before rendering, or use textContent. | https://developer.mozilla.org/en-US/docs/Web/API/Worker/message_event
+4:11-4:36 🔒 CWE-79 OWASP:A03-Injection CVSS:7.5 | Using outerHTML with Worker message data can enable XSS if the worker processes untrusted input. | HIGH [SOC2,PCI-DSS,GDPR,ISO27001]
+   Fix: Sanitize worker data with DOMPurify before rendering, or use textContent. | https://developer.mozilla.org/en-US/docs/Web/API/Worker/message_event
+4:11-4:39 🔒 CWE-79 OWASP:A03-Injection CVSS:7.5 | Using innerHTML with Worker message data can enable XSS if the worker processes untrusted input. | HIGH [SOC2,PCI-DSS,GDPR,ISO27001]
+   Fix: Sanitize worker data with DOMPurify before rendering, or use textContent. | https://developer.mozilla.org/en-US/docs/Web/API/Worker/message_event
+1:77-1:98 🔒 CWE-79 OWASP:A03-Injection CVSS:7.5 | Using innerHTML with Worker message data can enable XSS if the worker processes untrusted input. | HIGH [SOC2,PCI-DSS,GDPR,ISO27001]
+   Fix: Sanitize worker data with DOMPurify before rendering, or use textContent. | https://developer.mozilla.org/en-US/docs/Web/API/Worker/message_event
+1:69-1:111 🔒 CWE-79 OWASP:A03-Injection CVSS:7.5 | Using insertAdjacentHTML with Worker message data can enable XSS if the worker processes untrusted input. | HIGH [SOC2,PCI-DSS,GDPR,ISO27001]
+   Fix: Sanitize worker data with DOMPurify before rendering, or use textContent. | https://developer.mozilla.org/en-US/docs/Web/API/Worker/message_event
+2:65-2:91 🔒 CWE-79 OWASP:A03-Injection CVSS:7.5 | Using outerHTML with Worker message data can enable XSS if the worker processes untrusted input. | HIGH [SOC2,PCI-DSS,GDPR,ISO27001]
+   Fix: Sanitize worker data with DOMPurify before rendering, or use textContent. | https://developer.mozilla.org/en-US/docs/Web/API/Worker/message_event
+4:11-4:37 🔒 CWE-79 OWASP:A03-Injection CVSS:7.5 | Using innerHTML with Worker message data can enable XSS if the worker processes untrusted input. | HIGH [SOC2,PCI-DSS,GDPR,ISO27001]
+   Fix: Sanitize worker data with DOMPurify before rendering, or use textContent. | https://developer.mozilla.org/en-US/docs/Web/API/Worker/message_event
+4:11-4:58 🔒 CWE-79 OWASP:A03-Injection CVSS:7.5 | Using insertAdjacentHTML with Worker message data can enable XSS if the worker processes untrusted input. | HIGH [SOC2,PCI-DSS,GDPR,ISO27001]
+   Fix: Sanitize worker data with DOMPurify before rendering, or use textContent. | https://developer.mozilla.org/en-US/docs/Web/API/Worker/message_event
+1:64-1:85 🔒 CWE-79 OWASP:A03-Injection CVSS:7.5 | Using innerHTML with Worker message data can enable XSS if the worker processes untrusted input. | HIGH [SOC2,PCI-DSS,GDPR,ISO27001]
+   Fix: Sanitize worker data with DOMPurify before rendering, or use textContent. | https://developer.mozilla.org/en-US/docs/Web/API/Worker/message_event
+1:64-1:85 🔒 CWE-79 OWASP:A03-Injection CVSS:7.5 | Using innerHTML with Worker message data can enable XSS if the worker processes untrusted input. | HIGH [SOC2,PCI-DSS,GDPR,ISO27001]
+   Fix: Sanitize worker data with DOMPurify before rendering, or use textContent. | https://developer.mozilla.org/en-US/docs/Web/API/Worker/message_event
+1:69-1:95 🔒 CWE-79 OWASP:A03-Injection CVSS:7.5 | Using innerHTML with Worker message data can enable XSS if the worker processes untrusted input. | HIGH [SOC2,PCI-DSS,GDPR,ISO27001]
+   Fix: Sanitize worker data with DOMPurify before rendering, or use textContent. | https://developer.mozilla.org/en-US/docs/Web/API/Worker/message_event
+1:64-1:85 🔒 CWE-79 OWASP:A03-Injection CVSS:7.5 | Using innerHTML with Worker message data can enable XSS if the worker processes untrusted input. | HIGH [SOC2,PCI-DSS,GDPR,ISO27001]
+   Fix: Sanitize worker data with DOMPurify before rendering, or use textContent. | https://developer.mozilla.org/en-US/docs/Web/API/Worker/message_event
+4:11-4:37 🔒 CWE-79 OWASP:A03-Injection CVSS:7.5 | Using innerHTML with Worker message data can enable XSS if the worker processes untrusted input. | HIGH [SOC2,PCI-DSS,GDPR,ISO27001]
+   Fix: Sanitize worker data with DOMPurify before rendering, or use textContent. | https://developer.mozilla.org/en-US/docs/Web/API/Worker/message_event

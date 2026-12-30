@@ -11,15 +11,16 @@ import * as babelParser from "@babel/eslint-parser";
 import * as typescriptParser from "@typescript-eslint/parser";
 import { Linter as Linter10 } from "eslint";
 import { Linter as Linter9 } from "eslint-9";
-import { filesFolderOf, fixturesOf, withRealPaths, withRecordedPaths, withoutRealPaths } from "./case-files.mjs";
+import { filesFolderOf, fixturesOf, withRealPaths, withRecordedPaths } from "./case-files.mjs";
 import { loadRules } from "./original-rules.mjs";
 import { MOCK_CWD, typedRootOf } from "./runner-case.mjs";
 
-/** These plugins call APIs that ESLint 10 removed, so their peer range stops at ESLint 9. */
-const NEEDS_ESLINT_9 = new Set(["eslint-plugin-import", "eslint-plugin-jsx-a11y", "eslint-plugin-react", "eslint-plugin-sort-keys-fix"]);
+// With `CI=true`, typescript-eslint keeps the types of the first text it saw for a file. Many cases
+// share a file name, so later ones would get the types of another case.
+process.env.TSESTREE_SINGLE_RUN = "false";
 
-// `no-extraneous-dependencies` of `eslint-plugin-import-x` names the tool that started this script
-delete process.env.npm_config_user_agent;
+/** These plugins call APIs that ESLint 10 removed, so their peer range stops at ESLint 9. */
+export const NEEDS_ESLINT_9 = new Set(["eslint-plugin-import", "eslint-plugin-jsx-a11y", "eslint-plugin-react", "eslint-plugin-sort-keys-fix"]);
 
 const TABLE_RESOLVER = join(import.meta.dirname, "table-resolver.cjs");
 
@@ -61,9 +62,52 @@ function realEnd(code, { endLine, endColumn }) {
   const text = code.replace(/^\uFEFF/u, "");
   const starts = [0, ...Array.from(text.matchAll(/\r\n|[\r\n\u2028\u2029]/gu), (found) => found.index + found[0].length)];
   if (endLine > starts.length) return { endLine: starts.length, endColumn: text.length - starts.at(-1) + 1 };
+  if (endLine === 0) return { endLine: 1, endColumn: 1 };
   // ESLint counts columns from 1 in a report, so 0 is one left of the line
   if (endColumn === 0) return { endLine: endLine - 1, endColumn: starts[endLine - 1] - starts[endLine - 2] };
   return { endLine, endColumn };
+}
+
+/** The file of a typed project that the last typed case replaced. */
+let replaced;
+
+/**
+ * Gives the last typed case's file its text from the disk back.
+ *
+ * `lintWithOriginal` calls it before a typed case. typescript-eslint keeps every file open with the
+ * text it last saw. A file without imports shares its names with the whole project, so the old text
+ * would change the types of a case in another file.
+ */
+function restoreTypedFile(filename, parserOptions) {
+  if (replaced && replaced.filename !== filename) {
+    const text = fs.existsSync(replaced.filename) ? fs.readFileSync(replaced.filename, "utf8") : "";
+    try {
+      typescriptParser.parseForESLint(text, { ...replaced.parserOptions, filePath: replaced.filename });
+    } catch {
+      // A project that refused the file never opened it
+    }
+  }
+  replaced = { filename, parserOptions };
+}
+
+/** TypeScript errors about something that is "referenced directly or indirectly" in itself. */
+const CIRCULAR = new Set([2310, 2313, 2456, 2502, 2506, 2615, 7022, 7023, 7024]);
+
+/**
+ * Whether a typed program uses a variable, function or class to find its own type.
+ *
+ * The property test calls it for a program that differs. TypeScript gives such a type up at the
+ * place where it notices the circle, and version 6 and 7 notice it at other places. So the program
+ * says nothing about the rule.
+ */
+export function isCircular({ code, filename, language }) {
+  const tsconfigRootDir = typedRootOf({ language });
+  const filePath = join(tsconfigRootDir, filename ?? (language.jsx ? "react.tsx" : "file.ts"));
+  const parserOptions = { ...language.parserOptions, tsconfigRootDir, ecmaFeatures: { jsx: language.jsx } };
+  restoreTypedFile(filePath, parserOptions);
+  const { services } = typescriptParser.parseForESLint(code, { ...parserOptions, filePath });
+  const file = services.program.getSourceFile(filePath);
+  return services.program.getSemanticDiagnostics(file).some((error) => CIRCULAR.has(error.code));
 }
 
 /**
@@ -135,27 +179,6 @@ function withRecordedAnswers(settings, answers) {
   return { ...settings, [key]: Object.fromEntries(Object.entries(resolvers).map(([name, options]) => (name === "webpack" ? [TABLE_RESOLVER, { answers }] : [name, options]))) };
 }
 
-/** Counts the cases with files, so that no case sees what the caches of the plugins kept for another. */
-let round = 0;
-const forgetful = new WeakSet();
-
-/**
- * Makes a `ModuleCache` of the import plugins forget everything between two cases.
- *
- * Its entries hold for 30 seconds and ignore some options, so results would depend on the order.
- */
-function forgetBetweenCases(ModuleCache) {
-  if (!ModuleCache || forgetful.has(ModuleCache)) return;
-  forgetful.add(ModuleCache);
-  const { get, set } = ModuleCache.prototype;
-  ModuleCache.prototype.set = function (key, value) {
-    return set.call(this, `${round}:${key}`, value);
-  };
-  ModuleCache.prototype.get = function (key, settings) {
-    return get.call(this, `${round}:${key}`, settings);
-  };
-}
-
 /**
  * Lints a case of a package whose rules read other files, in the folder of those files.
  *
@@ -164,9 +187,6 @@ function forgetBetweenCases(ModuleCache) {
  */
 async function lintWithFiles(name, folder, testCase) {
   const { resolved, hidesPackageJson, ...real } = withRealPaths(testCase, folder);
-  round++;
-  forgetBetweenCases(createRequire(import.meta.url)("eslint-module-utils/ModuleCache").default);
-  forgetBetweenCases((await import("eslint-plugin-import-x/utils")).ModuleCache);
   if (resolved) real.settings = withRecordedAnswers(real.settings, resolved);
   // `run-original.mjs` does this for its worker threads, which are not allowed to
   if (process.cwd() !== folder) process.chdir(folder);
@@ -181,12 +201,13 @@ async function lintWithFiles(name, folder, testCase) {
       syncBuiltinESMExports();
     }
   };
-  const lint = (options) => patched(() => lintWithOriginal(name, { ...real, options, cwd: folder }));
+  // A test can run in a folder of its own inside the files
+  const lint = (options) => patched(() => lintWithOriginal(name, { ...real, options, cwd: real.cwd ?? folder, inFiles: true }));
   // The rule keeps its list of exports as long as `src` stays the same, with changes that linted
   // code made to it. Another `src` makes it forget them.
   if (testCase.rule === "no-unused-modules") await lint([{ unusedExports: true, src: [join(fixturesOf(name), "bar.js")] }]);
   const result = await lint(real.options);
-  return result.reports ? { ...result, reports: withRecordedPaths(result.reports, real.code, folder) } : JSON.parse(withoutRealPaths(JSON.stringify(result), folder));
+  return result.reports ? { ...result, reports: withRecordedPaths(result.reports, real.code, folder) } : JSON.parse(JSON.stringify(result).replaceAll(folder, "/recorded-files"));
 }
 
 /**
@@ -239,7 +260,7 @@ function namesAwaitInModule(code, jsx, sourceType = "module") {
 export async function lintWithOriginal(name, testCase) {
   if (testCase.project) return lintInProject(name, testCase);
   const folder = filesFolderOf(name);
-  if (folder && testCase.cwd !== folder) return lintWithFiles(name, folder, testCase);
+  if (folder && !testCase.inFiles) return lintWithFiles(name, folder, testCase);
   const { rules, plugin } = await load(name);
   const { language } = testCase;
   const typescript = isTypeScript(testCase);
@@ -254,6 +275,11 @@ export async function lintWithOriginal(name, testCase) {
   }
   if (typescript && namesAwaitInModule(testCase.code, jsx, language.sourceType)) {
     return { fatal: "the TypeScript parser of the original reads await as a name in a module" };
+  }
+  // Before ES2015 `let` is a name, and a line break ends the statement behind it. Oxc has no such
+  // setting and reads a declaration.
+  if (language.ecmaVersion < 6 && /\blet\b(?:[^\S\n]|\/\*[^]*?\*\/|\/\/.*)*\n/u.test(testCase.code)) {
+    return { fatal: "the parser of the original reads let as a name" };
   }
   // A typed test names its project. Its file has to be one that project includes.
   const typedRoot = typedRootOf(testCase);
@@ -284,6 +310,7 @@ export async function lintWithOriginal(name, testCase) {
   };
   // The Babel parser has no scope manager for ESLint 10 yet
   const Linter = NEEDS_ESLINT_9.has(name) || (babel && !typescript) ? Linter9 : Linter10;
+  if (typedRoot && typescript) restoreTypedFile(filename, parserOptions);
   let messages;
   try {
     // ESLint lints nothing outside its folder, and a test may name a file like `/app/layout.tsx`
@@ -310,8 +337,8 @@ export async function lintWithOriginal(name, testCase) {
       .filter((message) => message.ruleId === ruleId)
       .map((message) => ({
         message: message.message,
-        // Some originals report on line 0, which is no line
-        line: Math.max(1, message.line),
+        // A report on line 0 is about the whole file. A span can only name the first line.
+        line: Math.max(message.line, 1),
         column: message.column,
         ...(message.endLine !== undefined && realEnd(testCase.code, message)),
         ...(message.fix && { fixed: applyFix(testCase.code, message.fix) }),

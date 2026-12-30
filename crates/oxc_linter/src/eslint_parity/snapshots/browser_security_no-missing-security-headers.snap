@@ -1,0 +1,127 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+1:1-1:58 🔒 CWE-693 OWASP:A05-Injection CVSS:7.5 | Missing security headers: Content-Security-Policy, X-Frame-Options, X-Content-Type-Options | HIGH
+   Fix: Set security headers: Content-Security-Policy, X-Frame-Options, X-Content-Type-Options | https://owasp.org/www-project-secure-headers/
+1:1-1:59 🔒 CWE-693 OWASP:A05-Injection CVSS:7.5 | Missing security headers: Content-Security-Policy, X-Frame-Options, X-Content-Type-Options | HIGH
+   Fix: Set security headers: Content-Security-Policy, X-Frame-Options, X-Content-Type-Options | https://owasp.org/www-project-secure-headers/
+1:1-1:30 🔒 CWE-693 OWASP:A05-Injection CVSS:7.5 | Missing security headers: Content-Security-Policy, X-Frame-Options, X-Content-Type-Options | HIGH
+   Fix: Set security headers: Content-Security-Policy, X-Frame-Options, X-Content-Type-Options | https://owasp.org/www-project-secure-headers/
+1:82-1:106 🔒 CWE-693 OWASP:A05-Injection CVSS:7.5 | Missing security headers: Content-Security-Policy, X-Content-Type-Options | HIGH
+   Fix: Set security headers: Content-Security-Policy, X-Frame-Options, X-Content-Type-Options | https://owasp.org/www-project-secure-headers/
+1:65-1:117 🔒 CWE-693 OWASP:A05-Injection CVSS:7.5 | Missing security headers: Content-Security-Policy, X-Content-Type-Options | HIGH
+   Fix: Set security headers: Content-Security-Policy, X-Frame-Options, X-Content-Type-Options | https://owasp.org/www-project-secure-headers/
+1:42-1:73 🔒 CWE-693 OWASP:A05-Injection CVSS:7.5 | Missing security headers: Content-Security-Policy, X-Content-Type-Options | HIGH
+   Fix: Set security headers: Content-Security-Policy, X-Frame-Options, X-Content-Type-Options | https://owasp.org/www-project-secure-headers/
+2:19-2:59 🔒 CWE-693 OWASP:A05-Injection CVSS:7.5 | Missing security headers: Content-Security-Policy, X-Content-Type-Options | HIGH
+   Fix: Set security headers: Content-Security-Policy, X-Frame-Options, X-Content-Type-Options | https://owasp.org/www-project-secure-headers/
+1:73-1:103 🔒 CWE-693 OWASP:A05-Injection CVSS:7.5 | Missing security headers: Content-Security-Policy, X-Content-Type-Options | HIGH
+   Fix: Set security headers: Content-Security-Policy, X-Frame-Options, X-Content-Type-Options | https://owasp.org/www-project-secure-headers/
+2:56-2:82 🔒 CWE-693 OWASP:A05-Injection CVSS:7.5 | Missing security headers: Content-Security-Policy, X-Content-Type-Options | HIGH
+   Fix: Set security headers: Content-Security-Policy, X-Frame-Options, X-Content-Type-Options | https://owasp.org/www-project-secure-headers/
+1:59-1:94 🔒 CWE-693 OWASP:A05-Injection CVSS:7.5 | Missing security headers: Content-Security-Policy, X-Content-Type-Options | HIGH
+   Fix: Set security headers: Content-Security-Policy, X-Frame-Options, X-Content-Type-Options | https://owasp.org/www-project-secure-headers/
+1:31-1:69 🔒 CWE-693 OWASP:A05-Injection CVSS:7.5 | Missing security headers: Content-Security-Policy, X-Content-Type-Options | HIGH
+   Fix: Set security headers: Content-Security-Policy, X-Frame-Options, X-Content-Type-Options | https://owasp.org/www-project-secure-headers/
+1:43-1:67 🔒 CWE-693 OWASP:A05-Injection CVSS:7.5 | Missing security headers: Content-Security-Policy, X-Content-Type-Options | HIGH
+   Fix: Set security headers: Content-Security-Policy, X-Frame-Options, X-Content-Type-Options | https://owasp.org/www-project-secure-headers/
+1:22-1:66 🔒 CWE-693 OWASP:A05-Injection CVSS:7.5 | Missing security headers: Content-Security-Policy, X-Frame-Options, X-Content-Type-Options | HIGH
+   Fix: Set security headers: Content-Security-Policy, X-Frame-Options, X-Content-Type-Options | https://owasp.org/www-project-secure-headers/
+1:22-1:64 🔒 CWE-693 OWASP:A05-Injection CVSS:7.5 | Missing security headers: Content-Security-Policy, X-Content-Type-Options | HIGH
+   Fix: Set security headers: Content-Security-Policy, X-Frame-Options, X-Content-Type-Options | https://owasp.org/www-project-secure-headers/
+1:38-1:62 🔒 CWE-693 OWASP:A05-Injection CVSS:7.5 | Missing security headers: Content-Security-Policy, X-Content-Type-Options | HIGH
+   Fix: Set security headers: Content-Security-Policy, X-Frame-Options, X-Content-Type-Options | https://owasp.org/www-project-secure-headers/
+1:1-1:81 🔒 CWE-693 OWASP:A05-Injection CVSS:7.5 | Missing security headers: Content-Security-Policy, X-Frame-Options, X-Content-Type-Options | HIGH
+   Fix: Set security headers: Content-Security-Policy, X-Frame-Options, X-Content-Type-Options | https://owasp.org/www-project-secure-headers/
+1:1-1:35 🔒 CWE-693 OWASP:A05-Injection CVSS:7.5 | Missing security headers: Content-Security-Policy, X-Frame-Options, X-Content-Type-Options | HIGH
+   Fix: Set security headers: Content-Security-Policy, X-Frame-Options, X-Content-Type-Options | https://owasp.org/www-project-secure-headers/
+1:1-1:41 🔒 CWE-693 OWASP:A05-Injection CVSS:7.5 | Missing security headers: Content-Security-Policy, X-Content-Type-Options | HIGH
+   Fix: Set security headers: Content-Security-Policy, X-Frame-Options, X-Content-Type-Options | https://owasp.org/www-project-secure-headers/
+1:1-1:41 🔒 CWE-693 OWASP:A05-Injection CVSS:7.5 | Missing security headers: Content-Security-Policy, X-Content-Type-Options | HIGH
+   Fix: Set security headers: Content-Security-Policy, X-Frame-Options, X-Content-Type-Options | https://owasp.org/www-project-secure-headers/
+1:28-1:52 🔒 CWE-693 OWASP:A05-Injection CVSS:7.5 | Missing security headers: Content-Security-Policy, X-Content-Type-Options | HIGH
+   Fix: Set security headers: Content-Security-Policy, X-Frame-Options, X-Content-Type-Options | https://owasp.org/www-project-secure-headers/
+1:19-1:59 🔒 CWE-693 OWASP:A05-Injection CVSS:7.5 | Missing security headers: Content-Security-Policy, X-Content-Type-Options | HIGH
+   Fix: Set security headers: Content-Security-Policy, X-Frame-Options, X-Content-Type-Options | https://owasp.org/www-project-secure-headers/
+1:19-1:59 🔒 CWE-693 OWASP:A05-Injection CVSS:7.5 | Missing security headers: Content-Security-Policy, X-Content-Type-Options | HIGH
+   Fix: Set security headers: Content-Security-Policy, X-Frame-Options, X-Content-Type-Options | https://owasp.org/www-project-secure-headers/
+2:19-2:59 🔒 CWE-693 OWASP:A05-Injection CVSS:7.5 | Missing security headers: Content-Security-Policy, X-Content-Type-Options | HIGH
+   Fix: Set security headers: Content-Security-Policy, X-Frame-Options, X-Content-Type-Options | https://owasp.org/www-project-secure-headers/
+1:1-1:40 🔒 CWE-693 OWASP:A05-Injection CVSS:7.5 | Missing security headers: Content-Security-Policy, X-Frame-Options, X-Content-Type-Options | HIGH
+   Fix: Set security headers: Content-Security-Policy, X-Frame-Options, X-Content-Type-Options | https://owasp.org/www-project-secure-headers/
+1:27-1:61 🔒 CWE-693 OWASP:A05-Injection CVSS:7.5 | Missing security headers: Content-Security-Policy, X-Content-Type-Options | HIGH
+   Fix: Set security headers: Content-Security-Policy, X-Frame-Options, X-Content-Type-Options | https://owasp.org/www-project-secure-headers/
+2:22-2:62 🔒 CWE-693 OWASP:A05-Injection CVSS:7.5 | Missing security headers: Content-Security-Policy, X-Content-Type-Options | HIGH
+   Fix: Set security headers: Content-Security-Policy, X-Frame-Options, X-Content-Type-Options | https://owasp.org/www-project-secure-headers/
+3:9-3:76 🔒 CWE-693 OWASP:A05-Injection CVSS:7.5 | Missing security headers: Content-Security-Policy, X-Content-Type-Options | HIGH
+   Fix: Set security headers: Content-Security-Policy, X-Frame-Options, X-Content-Type-Options | https://owasp.org/www-project-secure-headers/
+1:1-1:35 🔒 CWE-693 OWASP:A05-Injection CVSS:7.5 | Missing security headers: Content-Security-Policy, X-Content-Type-Options | HIGH
+   Fix: Set security headers: Content-Security-Policy, X-Frame-Options, X-Content-Type-Options | https://owasp.org/www-project-secure-headers/
+1:65-1:117 🔒 CWE-693 OWASP:A05-Injection CVSS:7.5 | Missing security headers: Content-Security-Policy, X-Content-Type-Options | HIGH
+   Fix: Set security headers: Content-Security-Policy, X-Frame-Options, X-Content-Type-Options | https://owasp.org/www-project-secure-headers/
+1:21-1:59 🔒 CWE-693 OWASP:A05-Injection CVSS:7.5 | Missing security headers: Content-Security-Policy, X-Content-Type-Options | HIGH
+   Fix: Set security headers: Content-Security-Policy, X-Frame-Options, X-Content-Type-Options | https://owasp.org/www-project-secure-headers/
+1:1-1:39 🔒 CWE-693 OWASP:A05-Injection CVSS:7.5 | Missing security headers: Custom-Header | HIGH
+   Fix: Set security headers: Content-Security-Policy, X-Frame-Options, X-Content-Type-Options | https://owasp.org/www-project-secure-headers/
+1:13-1:56 🔒 CWE-693 OWASP:A05-Injection CVSS:7.5 | Missing security headers: Content-Security-Policy, X-Frame-Options, X-Content-Type-Options | HIGH
+   Fix: Set security headers: Content-Security-Policy, X-Frame-Options, X-Content-Type-Options | https://owasp.org/www-project-secure-headers/
+1:33-1:70 🔒 CWE-693 OWASP:A05-Injection CVSS:7.5 | Missing security headers: Content-Security-Policy, X-Content-Type-Options | HIGH
+   Fix: Set security headers: Content-Security-Policy, X-Frame-Options, X-Content-Type-Options | https://owasp.org/www-project-secure-headers/
+1:1-1:41 🔒 CWE-693 OWASP:A05-Injection CVSS:7.5 | Missing security headers: Content-Security-Policy, X-Content-Type-Options | HIGH
+   Fix: Set security headers: Content-Security-Policy, X-Frame-Options, X-Content-Type-Options | https://owasp.org/www-project-secure-headers/
+2:28-2:68 🔒 CWE-693 OWASP:A05-Injection CVSS:7.5 | Missing security headers: Content-Security-Policy, X-Content-Type-Options | HIGH
+   Fix: Set security headers: Content-Security-Policy, X-Frame-Options, X-Content-Type-Options | https://owasp.org/www-project-secure-headers/
+1:20-1:58 🔒 CWE-693 OWASP:A05-Injection CVSS:7.5 | Missing security headers: Content-Security-Policy, X-Content-Type-Options | HIGH
+   Fix: Set security headers: Content-Security-Policy, X-Frame-Options, X-Content-Type-Options | https://owasp.org/www-project-secure-headers/
+1:13-1:47 🔒 CWE-693 OWASP:A05-Injection CVSS:7.5 | Missing security headers: Content-Security-Policy, X-Frame-Options, X-Content-Type-Options | HIGH
+   Fix: Set security headers: Content-Security-Policy, X-Frame-Options, X-Content-Type-Options | https://owasp.org/www-project-secure-headers/
+1:1-1:59 🔒 CWE-693 OWASP:A05-Injection CVSS:7.5 | Missing security headers: Content-Security-Policy, X-Content-Type-Options | HIGH
+   Fix: Set security headers: Content-Security-Policy, X-Frame-Options, X-Content-Type-Options | https://owasp.org/www-project-secure-headers/
+1:13-1:67 🔒 CWE-693 OWASP:A05-Injection CVSS:7.5 | Missing security headers: Content-Security-Policy, X-Frame-Options, X-Content-Type-Options | HIGH
+   Fix: Set security headers: Content-Security-Policy, X-Frame-Options, X-Content-Type-Options | https://owasp.org/www-project-secure-headers/
+1:22-1:89 🔒 CWE-693 OWASP:A05-Injection CVSS:7.5 | Missing security headers: Content-Security-Policy, X-Content-Type-Options | HIGH
+   Fix: Set security headers: Content-Security-Policy, X-Frame-Options, X-Content-Type-Options | https://owasp.org/www-project-secure-headers/
+1:60-1:91 🔒 CWE-693 OWASP:A05-Injection CVSS:7.5 | Missing security headers: Content-Security-Policy, X-Content-Type-Options | HIGH
+   Fix: Set security headers: Content-Security-Policy, X-Frame-Options, X-Content-Type-Options | https://owasp.org/www-project-secure-headers/
+1:30-1:70 🔒 CWE-693 OWASP:A05-Injection CVSS:7.5 | Missing security headers: Content-Security-Policy, X-Content-Type-Options | HIGH
+   Fix: Set security headers: Content-Security-Policy, X-Frame-Options, X-Content-Type-Options | https://owasp.org/www-project-secure-headers/
+1:19-1:63 🔒 CWE-693 OWASP:A05-Injection CVSS:7.5 | Missing security headers: Content-Security-Policy, X-Frame-Options, X-Content-Type-Options | HIGH
+   Fix: Set security headers: Content-Security-Policy, X-Frame-Options, X-Content-Type-Options | https://owasp.org/www-project-secure-headers/
+1:1-1:16 🔒 CWE-693 OWASP:A05-Injection CVSS:7.5 | Missing security headers: Content-Security-Policy, X-Frame-Options, X-Content-Type-Options | HIGH
+   Fix: Set security headers: Content-Security-Policy, X-Frame-Options, X-Content-Type-Options | https://owasp.org/www-project-secure-headers/
+1:32-1:61 🔒 CWE-693 OWASP:A05-Injection CVSS:7.5 | Missing security headers: Content-Security-Policy, X-Content-Type-Options | HIGH
+   Fix: Set security headers: Content-Security-Policy, X-Frame-Options, X-Content-Type-Options | https://owasp.org/www-project-secure-headers/
+1:1-1:37 🔒 CWE-693 OWASP:A05-Injection CVSS:7.5 | Missing security headers: X-Frame-Options | HIGH
+   Fix: Set security headers: Content-Security-Policy, X-Frame-Options, X-Content-Type-Options | https://owasp.org/www-project-secure-headers/
+1:13-1:67 🔒 CWE-693 OWASP:A05-Injection CVSS:7.5 | Missing security headers: Content-Security-Policy, X-Content-Type-Options | HIGH
+   Fix: Set security headers: Content-Security-Policy, X-Frame-Options, X-Content-Type-Options | https://owasp.org/www-project-secure-headers/
+1:24-1:62 🔒 CWE-693 OWASP:A05-Injection CVSS:7.5 | Missing security headers: Content-Security-Policy, X-Content-Type-Options | HIGH
+   Fix: Set security headers: Content-Security-Policy, X-Frame-Options, X-Content-Type-Options | https://owasp.org/www-project-secure-headers/
+1:29-1:67 🔒 CWE-693 OWASP:A05-Injection CVSS:7.5 | Missing security headers: Content-Security-Policy, X-Content-Type-Options | HIGH
+   Fix: Set security headers: Content-Security-Policy, X-Frame-Options, X-Content-Type-Options | https://owasp.org/www-project-secure-headers/
+2:7-2:47 🔒 CWE-693 OWASP:A05-Injection CVSS:7.5 | Missing security headers: Content-Security-Policy, X-Content-Type-Options | HIGH
+   Fix: Set security headers: Content-Security-Policy, X-Frame-Options, X-Content-Type-Options | https://owasp.org/www-project-secure-headers/
+1:19-1:59 🔒 CWE-693 OWASP:A05-Injection CVSS:7.5 | Missing security headers: Content-Security-Policy, X-Content-Type-Options | HIGH
+   Fix: Set security headers: Content-Security-Policy, X-Frame-Options, X-Content-Type-Options | https://owasp.org/www-project-secure-headers/
+1:1-1:37 🔒 CWE-693 OWASP:A05-Injection CVSS:7.5 | Missing security headers: Content-Security-Policy, X-Frame-Options, X-Content-Type-Options | HIGH
+   Fix: Set security headers: Content-Security-Policy, X-Frame-Options, X-Content-Type-Options | https://owasp.org/www-project-secure-headers/
+1:1-1:41 🔒 CWE-693 OWASP:A05-Injection CVSS:7.5 | Missing security headers: Content-Security-Policy, X-Content-Type-Options | HIGH
+   Fix: Set security headers: Content-Security-Policy, X-Frame-Options, X-Content-Type-Options | https://owasp.org/www-project-secure-headers/
+1:1-1:35 🔒 CWE-693 OWASP:A05-Injection CVSS:7.5 | Missing security headers: Content-Security-Policy, X-Content-Type-Options | HIGH
+   Fix: Set security headers: Content-Security-Policy, X-Frame-Options, X-Content-Type-Options | https://owasp.org/www-project-secure-headers/
+2:7-2:57 🔒 CWE-693 OWASP:A05-Injection CVSS:7.5 | Missing security headers: Content-Security-Policy, X-Frame-Options | HIGH
+   Fix: Set security headers: Content-Security-Policy, X-Frame-Options, X-Content-Type-Options | https://owasp.org/www-project-secure-headers/
+1:13-1:65 🔒 CWE-693 OWASP:A05-Injection CVSS:7.5 | Missing security headers: Content-Security-Policy, X-Frame-Options, X-Content-Type-Options | HIGH
+   Fix: Set security headers: Content-Security-Policy, X-Frame-Options, X-Content-Type-Options | https://owasp.org/www-project-secure-headers/
+1:1-1:59 🔒 CWE-693 OWASP:A05-Injection CVSS:7.5 | Missing security headers: Content-Security-Policy, X-Content-Type-Options | HIGH
+   Fix: Set security headers: Content-Security-Policy, X-Frame-Options, X-Content-Type-Options | https://owasp.org/www-project-secure-headers/
+1:22-1:62 🔒 CWE-693 OWASP:A05-Injection CVSS:7.5 | Missing security headers: Content-Security-Policy, X-Content-Type-Options | HIGH
+   Fix: Set security headers: Content-Security-Policy, X-Frame-Options, X-Content-Type-Options | https://owasp.org/www-project-secure-headers/
+1:1-1:61 🔒 CWE-693 OWASP:A05-Injection CVSS:7.5 | Missing security headers: X-Frame-Options, X-Content-Type-Options | HIGH
+   Fix: Set security headers: Content-Security-Policy, X-Frame-Options, X-Content-Type-Options | https://owasp.org/www-project-secure-headers/
+1:1-1:35 🔒 CWE-693 OWASP:A05-Injection CVSS:7.5 | Missing security headers: Content-Security-Policy, X-Frame-Options, X-Content-Type-Options | HIGH
+   Fix: Set security headers: Content-Security-Policy, X-Frame-Options, X-Content-Type-Options | https://owasp.org/www-project-secure-headers/
+1:24-1:62 🔒 CWE-693 OWASP:A05-Injection CVSS:7.5 | Missing security headers: Content-Security-Policy, X-Content-Type-Options | HIGH
+   Fix: Set security headers: Content-Security-Policy, X-Frame-Options, X-Content-Type-Options | https://owasp.org/www-project-secure-headers/
+1:30-1:73 🔒 CWE-693 OWASP:A05-Injection CVSS:7.5 | Missing security headers: Content-Security-Policy, X-Content-Type-Options | HIGH
+   Fix: Set security headers: Content-Security-Policy, X-Frame-Options, X-Content-Type-Options | https://owasp.org/www-project-secure-headers/
