@@ -232,8 +232,12 @@ pub fn lint(case: &Case) -> Outcome {
     let service = LintService::new(linter, options);
     let mut messages = service.run_source(&file_system, vec![Arc::<OsStr>::from(path.as_os_str())]);
 
-    // A parse error has no rule code
-    if let Some(error) = messages.iter().find(|message| message.error.code.number.is_none()) {
+    // An error from the parser has no code, or the number of a TypeScript error instead of a rule
+    let is_parse_error = |message: &&Message| {
+        let code = &message.error.code;
+        code.number.is_none() || code.scope.as_deref() == Some("TS")
+    };
+    if let Some(error) = messages.iter().find(is_parse_error) {
         return Outcome::Fatal { fatal: error.error.message.to_string() };
     }
     messages.sort_by_key(|message| message.span.start);
@@ -256,6 +260,8 @@ struct RecordedCase {
 /// Each parity rule's own test calls it, and so does the faster test in `tasks/eslint_parity`
 /// that `cargo mutants` runs.
 ///
+/// @param `alias` - Second name to run the rule under, instead of the name in the file.
+///
 /// # Returns
 /// One line per report, for a snapshot.
 ///
@@ -264,7 +270,7 @@ struct RecordedCase {
 ///
 /// # Panics
 /// Panics if the file is missing or not valid.
-pub fn check_recorded_cases(file: &Path) -> Result<String, String> {
+pub fn check_recorded_cases(file: &Path, alias: Option<&str>) -> Result<String, String> {
     let content = std::fs::read_to_string(file)
         .unwrap_or_else(|error| panic!("no recorded cases at {}: {error}", file.display()));
     let mut differences = String::new();
@@ -273,11 +279,19 @@ pub fn check_recorded_cases(file: &Path) -> Result<String, String> {
     for line in content.lines() {
         let RecordedCase { mut case, expected } = serde_json::from_str(line).unwrap();
         case.eslint_parity = true;
+        if let Some(alias) = alias {
+            case.rule = alias.to_string();
+        }
+        // Some originals skip test files, so this path must not look like one, as `fixtures/` does
         case.cwd = Path::new(env!("CARGO_MANIFEST_DIR"))
-            .join("src/eslint_parity/fixtures")
+            .join("src/eslint_parity/case_files")
             .join(&case.cwd);
         count += 1;
         let actual = lint(&case);
+        // Oxc cannot parse it, so no rule runs. `compare.mjs` counts these apart too
+        if matches!(actual, Outcome::Fatal { .. }) {
+            continue;
+        }
         if let Outcome::Reports { reports: actual } = &actual {
             for Report { message, line, column, end_line, end_column, .. } in actual {
                 let _ = writeln!(reports, "{line}:{column}-{end_line}:{end_column} {message}");

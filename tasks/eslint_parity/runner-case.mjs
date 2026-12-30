@@ -20,12 +20,17 @@ const PLUGIN_NAMES = {
 };
 
 /** Picks a file name that makes Oxc parse the code the way the original's parser did. */
-function pathFor({ filename, language, code }) {
+function pathFor({ filename, language, code, expected }) {
   if (filename) return filename;
-  if (/typescript/.test(language.parser ?? "")) {
+  // `expected.typescript` marks a test that names another parser but holds TypeScript
+  if (/typescript/.test(language.parser ?? "") || expected?.typescript) {
     return language.jsx || /<\/|\/>/.test(code) ? "react.tsx" : "file.ts";
   }
-  return language.sourceType === "script" || language.sourceType === "commonjs" ? "test.cjs" : "test.jsx";
+  // ESLint puts a function scope around CommonJS files, and none around scripts
+  if (language.sourceType === "commonjs" || (language.globalReturn && language.sourceType !== "module")) return "test.cjs";
+  // Oxc guesses the kind of a `.js` or `.jsx` file from its `import` and `export` statements. Only
+  // `.mjs` makes every file a module, which is what ESLint does by default.
+  return language.sourceType === "script" ? "test.js" : "test.mjs";
 }
 
 /** ESLint has many spellings for a writable global, the config file format has one. */
@@ -36,6 +41,14 @@ const globalsFor = (globals = {}) =>
       return [name, writable ? "writable" : value === "off" ? "off" : "readonly"];
     }),
   );
+
+/**
+ * Some originals change behavior with `languageOptions.ecmaVersion`, which Oxc does not have.
+ * Without this the Rust rule would be compared with a version that it was never told about.
+ */
+function settingsFor({ settings, language: { ecmaVersion } }) {
+  return typeof ecmaVersion === "number" ? { ...settings, languageOptions: { ecmaVersion } } : settings;
+}
 
 /**
  * @param name - npm name of the original plugin.
@@ -49,13 +62,13 @@ export function toRunnerCase(name, plugin, testCase) {
     rule: testCase.rule,
     code: testCase.code,
     options: testCase.options,
-    settings: testCase.settings,
+    settings: settingsFor(testCase),
     env: testCase.language.env,
     globals: globalsFor(testCase.language.globals),
     cwd: testCase.cwd ?? join(import.meta.dirname, "originals", name.replace("/", "__")),
     path,
     // The TypeScript parser reads TypeScript in a `.js` file, Oxc has to be told
-    ...(/typescript/.test(testCase.language.parser ?? "") && /\.[cm]?jsx?$/.test(path) && { typescript: true }),
+    ...((/typescript/.test(testCase.language.parser ?? "") || testCase.expected?.typescript) && /\.[cm]?jsx?$/.test(path) && { typescript: true }),
     cross_module: plugin === "import",
   };
 }

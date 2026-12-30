@@ -54,7 +54,7 @@ fn make_enum_ident(rule: &RuleEntry<'_>) -> Ident {
         "{}{}{}",
         if rule.is_eslint_parity { "EslintParity" } else { "" },
         rule.plugin_module_name.to_case(Case::Pascal),
-        rule.rule_module_name.to_case(Case::Pascal)
+        rule.variant_base_name().to_case(Case::Pascal)
     );
     Ident::new(&name, Span::call_site())
 }
@@ -66,7 +66,7 @@ fn make_const_ident(rule: &RuleEntry<'_>) -> Ident {
         "{}{}_{}_ID",
         if rule.is_eslint_parity { "ESLINT_PARITY_" } else { "" },
         rule.plugin_module_name.to_case(Case::UpperSnake),
-        rule.rule_module_name.to_case(Case::UpperSnake)
+        rule.variant_base_name().to_case(Case::UpperSnake)
     );
     Ident::new(&name, Span::call_site())
 }
@@ -154,7 +154,10 @@ fn generate_rule_enum_impl(rule_entries: &[RuleEntry<'_>]) -> TokenStream {
         .iter()
         .map(|rule| {
             let enum_name = make_enum_ident(rule);
-            quote! { #enum_name::NAME }
+            match &rule.alias {
+                Some(alias) => quote! { #alias },
+                None => quote! { #enum_name::NAME },
+            }
         })
         .collect();
     let rule_count = rule_entries.len();
@@ -195,7 +198,7 @@ fn generate_rule_enum_impl(rule_entries: &[RuleEntry<'_>]) -> TokenStream {
         .iter()
         .map(|rule| {
             let enum_name = make_enum_ident(rule);
-            // A parity plugin can be named unlike its folder, as `@laststance/react-next` is
+            // A parity plugin can have a name that is no Rust module name, like `@eslint-react`
             if rule.is_eslint_parity {
                 return quote! { Self::#enum_name(_) => #enum_name::PLUGIN };
             }
