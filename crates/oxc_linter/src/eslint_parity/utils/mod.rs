@@ -5,4 +5,5 @@ pub mod ast_utils;
 pub mod code_path;
 pub mod ecma_regex;
 pub mod estree_nodes;
+pub mod node_ignore;
 pub mod scope_manager;
