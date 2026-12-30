@@ -6935,6 +6935,19 @@ impl RuleRunner
 }
 
 impl RuleRunner
+    for crate::eslint_parity::rules::eslint::no_restricted_exports::NoRestrictedExports
+{
+    const NODE_TYPES: Option<&AstTypesBitset> = Some(&AstTypesBitset::from_types(&[
+        AstType::ExportAllDeclaration,
+        AstType::ExportDeclaration,
+        AstType::ExportDefaultDeclaration,
+        AstType::ExportFromDeclaration,
+        AstType::ExportNamedDeclaration,
+    ]));
+    const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::Run;
+}
+
+impl RuleRunner
     for crate::eslint_parity::rules::eslint::no_restricted_modules::NoRestrictedModules
 {
     const NODE_TYPES: Option<&AstTypesBitset> =
