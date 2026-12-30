@@ -34,6 +34,9 @@ use crate::{
 pub struct Case {
     pub plugin: String,
     pub rule: String,
+    /// More rules to turn on, as `plugin/rule`, for a rule that only changes what another reports.
+    #[serde(default)]
+    pub also: Vec<String>,
     pub code: String,
     pub options: Vec<Value>,
     #[serde(default)]
@@ -317,6 +320,9 @@ fn build_config(case: &Case) -> Result<(Config, ExternalPluginStore), Outcome> {
         "categories": {},
         "rules": { format!("{}/{}", case.plugin, case.rule): rule },
     });
+    for name in &case.also {
+        config["rules"][name] = json!("error");
+    }
     for (key, value) in
         [("settings", &case.settings), ("globals", &case.globals), ("env", &case.env)]
     {

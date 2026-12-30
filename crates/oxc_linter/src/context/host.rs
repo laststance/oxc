@@ -528,6 +528,28 @@ impl<'a> ContextHost<'a> {
         ));
     }
 
+    /// Drops the `no-unused-vars` reports of variables that a rule marked as used.
+    ///
+    /// The linter calls it after all rules ran on a script block, so the order of the rules does
+    /// not matter. Upstream's `no-unused-vars` cannot be told about such variables itself.
+    pub(crate) fn drop_reports_of_used_variables(&self) {
+        let sub_host = self.current_sub_host();
+        let used = sub_host.eslint_parity.used_variables();
+        if used.is_empty() {
+            return;
+        }
+        let scoping = self.semantic().scoping();
+        // Its reports are labeled where the variable is declared
+        let declared_at: Vec<u32> = used
+            .iter()
+            .map(|symbol| scoping.symbol_span(*symbol).start + sub_host.source_text_offset)
+            .collect();
+        self.diagnostics.borrow_mut().retain(|message| {
+            message.error.code.number.as_deref() != Some("no-unused-vars")
+                || !declared_at.contains(&message.span.start)
+        });
+    }
+
     /// Take ownership of all diagnostics collected during linting.
     pub fn take_diagnostics(&self) -> Vec<Message> {
         // NOTE: diagnostics are only ever borrowed here and in push_diagnostic, append_diagnostics.

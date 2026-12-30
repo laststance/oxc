@@ -39,6 +39,7 @@ fn case(plugin: &str, rule: &str, path: &str, code: &str) -> Case {
     Case {
         plugin: plugin.to_string(),
         rule: rule.to_string(),
+        also: vec![],
         code: code.to_string(),
         options: vec![],
         settings: serde_json::Value::Null,
