@@ -1,0 +1,46 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+3:9-3:11 Object properties must go on a new line if they aren't all on the same line.
+3:21-3:23 Object properties must go on a new line if they aren't all on the same line.
+1:19-1:22 Object properties must go on a new line.
+3:13-3:16 Object properties must go on a new line if they aren't all on the same line.
+4:4-4:6 Object properties must go on a new line.
+3:4-3:6 Object properties must go on a new line if they aren't all on the same line.
+2:13-2:15 Object properties must go on a new line.
+2:29-2:31 Object properties must go on a new line.
+2:41-2:43 Object properties must go on a new line.
+2:4-2:5 Object properties must go on a new line.
+3:13-3:15 Object properties must go on a new line if they aren't all on the same line.
+2:13-2:15 Object properties must go on a new line.
+1:26-1:29 Object properties must go on a new line.
+5:4-5:5 Object properties must go on a new line.
+1:25-1:27 Object properties must go on a new line.
+1:37-1:39 Object properties must go on a new line.
+3:13-3:16 Object properties must go on a new line if they aren't all on the same line.
+2:14-2:16 Object properties must go on a new line if they aren't all on the same line.
+1:10-1:11 Object properties must go on a new line.
+4:4-4:6 Object properties must go on a new line if they aren't all on the same line.
+2:14-2:16 Object properties must go on a new line if they aren't all on the same line.
+1:25-1:28 Object properties must go on a new line.
+4:4-4:6 Object properties must go on a new line if they aren't all on the same line.
+2:13-2:15 Object properties must go on a new line.
+1:19-1:20 Object properties must go on a new line.
+1:25-1:26 Object properties must go on a new line.
+2:13-2:16 Object properties must go on a new line.
+3:17-3:19 Object properties must go on a new line.
+3:13-3:15 Object properties must go on a new line if they aren't all on the same line.
+2:13-2:15 Object properties must go on a new line.
+3:13-3:15 Object properties must go on a new line.
+1:26-1:29 Object properties must go on a new line.
+3:4-3:6 Object properties must go on a new line.
+1:25-1:27 Object properties must go on a new line.
+2:13-2:15 Object properties must go on a new line if they aren't all on the same line.
+4:4-4:6 Object properties must go on a new line if they aren't all on the same line.
+3:13-3:15 Object properties must go on a new line if they aren't all on the same line.
+2:15-2:18 Object properties must go on a new line.
+3:13-3:15 Object properties must go on a new line if they aren't all on the same line.
+2:13-2:16 Object properties must go on a new line.
+2:11-2:14 Object properties must go on a new line.
+1:32-1:34 Object properties must go on a new line.
+1:19-1:21 Object properties must go on a new line.

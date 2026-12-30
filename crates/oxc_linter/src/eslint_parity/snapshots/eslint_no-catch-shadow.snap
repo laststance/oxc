@@ -1,0 +1,7 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+1:29-1:43 Value of 'foo' may be overwritten in IE 8 and earlier.
+1:32-1:46 Value of 'foo' may be overwritten in IE 8 and earlier.
+1:38-1:52 Value of 'foo' may be overwritten in IE 8 and earlier.
+1:33-1:47 Value of 'foo' may be overwritten in IE 8 and earlier.

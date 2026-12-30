@@ -7,17 +7,90 @@
     clippy::missing_errors_doc,
     clippy::match_same_arms
 )]
+pub use crate::eslint_parity::rules::eslint::arrow_parens::ArrowParens as EslintParityEslintArrowParens;
+pub use crate::eslint_parity::rules::eslint::arrow_spacing::ArrowSpacing as EslintParityEslintArrowSpacing;
+pub use crate::eslint_parity::rules::eslint::block_spacing::BlockSpacing as EslintParityEslintBlockSpacing;
+pub use crate::eslint_parity::rules::eslint::brace_style::BraceStyle as EslintParityEslintBraceStyle;
+pub use crate::eslint_parity::rules::eslint::callback_return::CallbackReturn as EslintParityEslintCallbackReturn;
+pub use crate::eslint_parity::rules::eslint::camelcase::Camelcase as EslintParityEslintCamelcase;
+pub use crate::eslint_parity::rules::eslint::comma_spacing::CommaSpacing as EslintParityEslintCommaSpacing;
+pub use crate::eslint_parity::rules::eslint::consistent_return::ConsistentReturn as EslintParityEslintConsistentReturn;
+pub use crate::eslint_parity::rules::eslint::consistent_this::ConsistentThis as EslintParityEslintConsistentThis;
+pub use crate::eslint_parity::rules::eslint::dot_location::DotLocation as EslintParityEslintDotLocation;
+pub use crate::eslint_parity::rules::eslint::dot_notation::DotNotation as EslintParityEslintDotNotation;
+pub use crate::eslint_parity::rules::eslint::eol_last::EolLast as EslintParityEslintEolLast;
+pub use crate::eslint_parity::rules::eslint::func_call_spacing::FuncCallSpacing as EslintParityEslintFuncCallSpacing;
+pub use crate::eslint_parity::rules::eslint::function_call_argument_newline::FunctionCallArgumentNewline as EslintParityEslintFunctionCallArgumentNewline;
+pub use crate::eslint_parity::rules::eslint::generator_star_spacing::GeneratorStarSpacing as EslintParityEslintGeneratorStarSpacing;
+pub use crate::eslint_parity::rules::eslint::global_require::GlobalRequire as EslintParityEslintGlobalRequire;
+pub use crate::eslint_parity::rules::eslint::handle_callback_err::HandleCallbackErr as EslintParityEslintHandleCallbackErr;
+pub use crate::eslint_parity::rules::eslint::id_blacklist::IdBlacklist as EslintParityEslintIdBlacklist;
+pub use crate::eslint_parity::rules::eslint::implicit_arrow_linebreak::ImplicitArrowLinebreak as EslintParityEslintImplicitArrowLinebreak;
 pub use crate::eslint_parity::rules::eslint::indent::Indent as EslintParityEslintIndent;
 pub use crate::eslint_parity::rules::eslint::indent_legacy::IndentLegacy as EslintParityEslintIndentLegacy;
 pub use crate::eslint_parity::rules::eslint::jsx_quotes::JsxQuotes as EslintParityEslintJsxQuotes;
 pub use crate::eslint_parity::rules::eslint::key_spacing::KeySpacing as EslintParityEslintKeySpacing;
+pub use crate::eslint_parity::rules::eslint::line_comment_position::LineCommentPosition as EslintParityEslintLineCommentPosition;
+pub use crate::eslint_parity::rules::eslint::linebreak_style::LinebreakStyle as EslintParityEslintLinebreakStyle;
 pub use crate::eslint_parity::rules::eslint::lines_around_comment::LinesAroundComment as EslintParityEslintLinesAroundComment;
 pub use crate::eslint_parity::rules::eslint::max_len::MaxLen as EslintParityEslintMaxLen;
+pub use crate::eslint_parity::rules::eslint::max_statements_per_line::MaxStatementsPerLine as EslintParityEslintMaxStatementsPerLine;
 pub use crate::eslint_parity::rules::eslint::multiline_comment_style::MultilineCommentStyle as EslintParityEslintMultilineCommentStyle;
+pub use crate::eslint_parity::rules::eslint::multiline_ternary::MultilineTernary as EslintParityEslintMultilineTernary;
+pub use crate::eslint_parity::rules::eslint::new_parens::NewParens as EslintParityEslintNewParens;
+pub use crate::eslint_parity::rules::eslint::newline_per_chained_call::NewlinePerChainedCall as EslintParityEslintNewlinePerChainedCall;
+pub use crate::eslint_parity::rules::eslint::no_buffer_constructor::NoBufferConstructor as EslintParityEslintNoBufferConstructor;
+pub use crate::eslint_parity::rules::eslint::no_catch_shadow::NoCatchShadow as EslintParityEslintNoCatchShadow;
+pub use crate::eslint_parity::rules::eslint::no_confusing_arrow::NoConfusingArrow as EslintParityEslintNoConfusingArrow;
 pub use crate::eslint_parity::rules::eslint::no_debugger::NoDebugger as EslintParityEslintNoDebugger;
+pub use crate::eslint_parity::rules::eslint::no_dupe_args::NoDupeArgs as EslintParityEslintNoDupeArgs;
 pub use crate::eslint_parity::rules::eslint::no_extra_parens::NoExtraParens as EslintParityEslintNoExtraParens;
+pub use crate::eslint_parity::rules::eslint::no_extra_semi::NoExtraSemi as EslintParityEslintNoExtraSemi;
+pub use crate::eslint_parity::rules::eslint::no_floating_decimal::NoFloatingDecimal as EslintParityEslintNoFloatingDecimal;
+pub use crate::eslint_parity::rules::eslint::no_invalid_this::NoInvalidThis as EslintParityEslintNoInvalidThis;
+pub use crate::eslint_parity::rules::eslint::no_mixed_operators::NoMixedOperators as EslintParityEslintNoMixedOperators;
+pub use crate::eslint_parity::rules::eslint::no_mixed_requires::NoMixedRequires as EslintParityEslintNoMixedRequires;
+pub use crate::eslint_parity::rules::eslint::no_mixed_spaces_and_tabs::NoMixedSpacesAndTabs as EslintParityEslintNoMixedSpacesAndTabs;
+pub use crate::eslint_parity::rules::eslint::no_multi_spaces::NoMultiSpaces as EslintParityEslintNoMultiSpaces;
+pub use crate::eslint_parity::rules::eslint::no_multiple_empty_lines::NoMultipleEmptyLines as EslintParityEslintNoMultipleEmptyLines;
+pub use crate::eslint_parity::rules::eslint::no_native_reassign::NoNativeReassign as EslintParityEslintNoNativeReassign;
+pub use crate::eslint_parity::rules::eslint::no_negated_in_lhs::NoNegatedInLhs as EslintParityEslintNoNegatedInLhs;
+pub use crate::eslint_parity::rules::eslint::no_new_object::NoNewObject as EslintParityEslintNoNewObject;
+pub use crate::eslint_parity::rules::eslint::no_new_require::NoNewRequire as EslintParityEslintNoNewRequire;
+pub use crate::eslint_parity::rules::eslint::no_new_symbol::NoNewSymbol as EslintParityEslintNoNewSymbol;
+pub use crate::eslint_parity::rules::eslint::no_octal::NoOctal as EslintParityEslintNoOctal;
+pub use crate::eslint_parity::rules::eslint::no_octal_escape::NoOctalEscape as EslintParityEslintNoOctalEscape;
+pub use crate::eslint_parity::rules::eslint::no_path_concat::NoPathConcat as EslintParityEslintNoPathConcat;
+pub use crate::eslint_parity::rules::eslint::no_process_env::NoProcessEnv as EslintParityEslintNoProcessEnv;
+pub use crate::eslint_parity::rules::eslint::no_process_exit::NoProcessExit as EslintParityEslintNoProcessExit;
+pub use crate::eslint_parity::rules::eslint::no_restricted_modules::NoRestrictedModules as EslintParityEslintNoRestrictedModules;
+pub use crate::eslint_parity::rules::eslint::no_restricted_syntax::NoRestrictedSyntax as EslintParityEslintNoRestrictedSyntax;
+pub use crate::eslint_parity::rules::eslint::no_return_await::NoReturnAwait as EslintParityEslintNoReturnAwait;
+pub use crate::eslint_parity::rules::eslint::no_spaced_func::NoSpacedFunc as EslintParityEslintNoSpacedFunc;
+pub use crate::eslint_parity::rules::eslint::no_sync::NoSync as EslintParityEslintNoSync;
+pub use crate::eslint_parity::rules::eslint::no_tabs::NoTabs as EslintParityEslintNoTabs;
+pub use crate::eslint_parity::rules::eslint::no_trailing_spaces::NoTrailingSpaces as EslintParityEslintNoTrailingSpaces;
+pub use crate::eslint_parity::rules::eslint::no_undef_init::NoUndefInit as EslintParityEslintNoUndefInit;
+pub use crate::eslint_parity::rules::eslint::no_whitespace_before_property::NoWhitespaceBeforeProperty as EslintParityEslintNoWhitespaceBeforeProperty;
+pub use crate::eslint_parity::rules::eslint::nonblock_statement_body_position::NonblockStatementBodyPosition as EslintParityEslintNonblockStatementBodyPosition;
+pub use crate::eslint_parity::rules::eslint::object_property_newline::ObjectPropertyNewline as EslintParityEslintObjectPropertyNewline;
+pub use crate::eslint_parity::rules::eslint::one_var_declaration_per_line::OneVarDeclarationPerLine as EslintParityEslintOneVarDeclarationPerLine;
 pub use crate::eslint_parity::rules::eslint::padding_line_between_statements::PaddingLineBetweenStatements as EslintParityEslintPaddingLineBetweenStatements;
+pub use crate::eslint_parity::rules::eslint::prefer_reflect::PreferReflect as EslintParityEslintPreferReflect;
+pub use crate::eslint_parity::rules::eslint::require_atomic_updates::RequireAtomicUpdates as EslintParityEslintRequireAtomicUpdates;
 pub use crate::eslint_parity::rules::eslint::rest_spread_spacing::RestSpreadSpacing as EslintParityEslintRestSpreadSpacing;
+pub use crate::eslint_parity::rules::eslint::semi_spacing::SemiSpacing as EslintParityEslintSemiSpacing;
+pub use crate::eslint_parity::rules::eslint::semi_style::SemiStyle as EslintParityEslintSemiStyle;
+pub use crate::eslint_parity::rules::eslint::space_before_blocks::SpaceBeforeBlocks as EslintParityEslintSpaceBeforeBlocks;
+pub use crate::eslint_parity::rules::eslint::space_before_function_paren::SpaceBeforeFunctionParen as EslintParityEslintSpaceBeforeFunctionParen;
+pub use crate::eslint_parity::rules::eslint::space_infix_ops::SpaceInfixOps as EslintParityEslintSpaceInfixOps;
+pub use crate::eslint_parity::rules::eslint::strict::Strict as EslintParityEslintStrict;
+pub use crate::eslint_parity::rules::eslint::switch_colon_spacing::SwitchColonSpacing as EslintParityEslintSwitchColonSpacing;
+pub use crate::eslint_parity::rules::eslint::template_curly_spacing::TemplateCurlySpacing as EslintParityEslintTemplateCurlySpacing;
+pub use crate::eslint_parity::rules::eslint::template_tag_spacing::TemplateTagSpacing as EslintParityEslintTemplateTagSpacing;
+pub use crate::eslint_parity::rules::eslint::wrap_iife::WrapIife as EslintParityEslintWrapIife;
+pub use crate::eslint_parity::rules::eslint::wrap_regex::WrapRegex as EslintParityEslintWrapRegex;
+pub use crate::eslint_parity::rules::eslint::yield_star_spacing::YieldStarSpacing as EslintParityEslintYieldStarSpacing;
 #[cfg(feature = "ruledocs")]
 use crate::rule::RuleInfo;
 pub use crate::rules::eslint::accessor_pairs::AccessorPairs as EslintAccessorPairs;
@@ -1818,17 +1891,92 @@ pub enum RuleEnum {
     VueValidDefineOptions(VueValidDefineOptions),
     VueValidDefineProps(VueValidDefineProps),
     VueValidNextTick(VueValidNextTick),
+    EslintParityEslintArrowParens(EslintParityEslintArrowParens),
+    EslintParityEslintArrowSpacing(EslintParityEslintArrowSpacing),
+    EslintParityEslintBlockSpacing(EslintParityEslintBlockSpacing),
+    EslintParityEslintBraceStyle(EslintParityEslintBraceStyle),
+    EslintParityEslintCallbackReturn(EslintParityEslintCallbackReturn),
+    EslintParityEslintCamelcase(EslintParityEslintCamelcase),
+    EslintParityEslintCommaSpacing(EslintParityEslintCommaSpacing),
+    EslintParityEslintConsistentReturn(EslintParityEslintConsistentReturn),
+    EslintParityEslintConsistentThis(EslintParityEslintConsistentThis),
+    EslintParityEslintDotLocation(EslintParityEslintDotLocation),
+    EslintParityEslintDotNotation(EslintParityEslintDotNotation),
+    EslintParityEslintEolLast(EslintParityEslintEolLast),
+    EslintParityEslintFuncCallSpacing(EslintParityEslintFuncCallSpacing),
+    EslintParityEslintFunctionCallArgumentNewline(EslintParityEslintFunctionCallArgumentNewline),
+    EslintParityEslintGeneratorStarSpacing(EslintParityEslintGeneratorStarSpacing),
+    EslintParityEslintGlobalRequire(EslintParityEslintGlobalRequire),
+    EslintParityEslintHandleCallbackErr(EslintParityEslintHandleCallbackErr),
+    EslintParityEslintIdBlacklist(EslintParityEslintIdBlacklist),
+    EslintParityEslintImplicitArrowLinebreak(EslintParityEslintImplicitArrowLinebreak),
     EslintParityEslintIndent(EslintParityEslintIndent),
     EslintParityEslintIndentLegacy(EslintParityEslintIndentLegacy),
     EslintParityEslintJsxQuotes(EslintParityEslintJsxQuotes),
     EslintParityEslintKeySpacing(EslintParityEslintKeySpacing),
+    EslintParityEslintLineCommentPosition(EslintParityEslintLineCommentPosition),
+    EslintParityEslintLinebreakStyle(EslintParityEslintLinebreakStyle),
     EslintParityEslintLinesAroundComment(EslintParityEslintLinesAroundComment),
     EslintParityEslintMaxLen(EslintParityEslintMaxLen),
+    EslintParityEslintMaxStatementsPerLine(EslintParityEslintMaxStatementsPerLine),
     EslintParityEslintMultilineCommentStyle(EslintParityEslintMultilineCommentStyle),
+    EslintParityEslintMultilineTernary(EslintParityEslintMultilineTernary),
+    EslintParityEslintNewParens(EslintParityEslintNewParens),
+    EslintParityEslintNewlinePerChainedCall(EslintParityEslintNewlinePerChainedCall),
+    EslintParityEslintNoBufferConstructor(EslintParityEslintNoBufferConstructor),
+    EslintParityEslintNoCatchShadow(EslintParityEslintNoCatchShadow),
+    EslintParityEslintNoConfusingArrow(EslintParityEslintNoConfusingArrow),
     EslintParityEslintNoDebugger(EslintParityEslintNoDebugger),
+    EslintParityEslintNoDupeArgs(EslintParityEslintNoDupeArgs),
     EslintParityEslintNoExtraParens(EslintParityEslintNoExtraParens),
+    EslintParityEslintNoExtraSemi(EslintParityEslintNoExtraSemi),
+    EslintParityEslintNoFloatingDecimal(EslintParityEslintNoFloatingDecimal),
+    EslintParityEslintNoInvalidThis(EslintParityEslintNoInvalidThis),
+    EslintParityEslintNoMixedOperators(EslintParityEslintNoMixedOperators),
+    EslintParityEslintNoMixedRequires(EslintParityEslintNoMixedRequires),
+    EslintParityEslintNoMixedSpacesAndTabs(EslintParityEslintNoMixedSpacesAndTabs),
+    EslintParityEslintNoMultiSpaces(EslintParityEslintNoMultiSpaces),
+    EslintParityEslintNoMultipleEmptyLines(EslintParityEslintNoMultipleEmptyLines),
+    EslintParityEslintNoNativeReassign(EslintParityEslintNoNativeReassign),
+    EslintParityEslintNoNegatedInLhs(EslintParityEslintNoNegatedInLhs),
+    EslintParityEslintNoNewObject(EslintParityEslintNoNewObject),
+    EslintParityEslintNoNewRequire(EslintParityEslintNoNewRequire),
+    EslintParityEslintNoNewSymbol(EslintParityEslintNoNewSymbol),
+    EslintParityEslintNoOctal(EslintParityEslintNoOctal),
+    EslintParityEslintNoOctalEscape(EslintParityEslintNoOctalEscape),
+    EslintParityEslintNoPathConcat(EslintParityEslintNoPathConcat),
+    EslintParityEslintNoProcessEnv(EslintParityEslintNoProcessEnv),
+    EslintParityEslintNoProcessExit(EslintParityEslintNoProcessExit),
+    EslintParityEslintNoRestrictedModules(EslintParityEslintNoRestrictedModules),
+    EslintParityEslintNoRestrictedSyntax(EslintParityEslintNoRestrictedSyntax),
+    EslintParityEslintNoReturnAwait(EslintParityEslintNoReturnAwait),
+    EslintParityEslintNoSpacedFunc(EslintParityEslintNoSpacedFunc),
+    EslintParityEslintNoSync(EslintParityEslintNoSync),
+    EslintParityEslintNoTabs(EslintParityEslintNoTabs),
+    EslintParityEslintNoTrailingSpaces(EslintParityEslintNoTrailingSpaces),
+    EslintParityEslintNoUndefInit(EslintParityEslintNoUndefInit),
+    EslintParityEslintNoWhitespaceBeforeProperty(EslintParityEslintNoWhitespaceBeforeProperty),
+    EslintParityEslintNonblockStatementBodyPosition(
+        EslintParityEslintNonblockStatementBodyPosition,
+    ),
+    EslintParityEslintObjectPropertyNewline(EslintParityEslintObjectPropertyNewline),
+    EslintParityEslintOneVarDeclarationPerLine(EslintParityEslintOneVarDeclarationPerLine),
     EslintParityEslintPaddingLineBetweenStatements(EslintParityEslintPaddingLineBetweenStatements),
+    EslintParityEslintPreferReflect(EslintParityEslintPreferReflect),
+    EslintParityEslintRequireAtomicUpdates(EslintParityEslintRequireAtomicUpdates),
     EslintParityEslintRestSpreadSpacing(EslintParityEslintRestSpreadSpacing),
+    EslintParityEslintSemiSpacing(EslintParityEslintSemiSpacing),
+    EslintParityEslintSemiStyle(EslintParityEslintSemiStyle),
+    EslintParityEslintSpaceBeforeBlocks(EslintParityEslintSpaceBeforeBlocks),
+    EslintParityEslintSpaceBeforeFunctionParen(EslintParityEslintSpaceBeforeFunctionParen),
+    EslintParityEslintSpaceInfixOps(EslintParityEslintSpaceInfixOps),
+    EslintParityEslintStrict(EslintParityEslintStrict),
+    EslintParityEslintSwitchColonSpacing(EslintParityEslintSwitchColonSpacing),
+    EslintParityEslintTemplateCurlySpacing(EslintParityEslintTemplateCurlySpacing),
+    EslintParityEslintTemplateTagSpacing(EslintParityEslintTemplateTagSpacing),
+    EslintParityEslintWrapIife(EslintParityEslintWrapIife),
+    EslintParityEslintWrapRegex(EslintParityEslintWrapRegex),
+    EslintParityEslintYieldStarSpacing(EslintParityEslintYieldStarSpacing),
 }
 const IMPORT_CONSISTENT_TYPE_SPECIFIER_STYLE_ID: usize = 0usize;
 const IMPORT_DEFAULT_ID: usize = 1usize;
@@ -2719,19 +2867,92 @@ const VUE_VALID_DEFINE_EMITS_ID: usize = 885usize;
 const VUE_VALID_DEFINE_OPTIONS_ID: usize = 886usize;
 const VUE_VALID_DEFINE_PROPS_ID: usize = 887usize;
 const VUE_VALID_NEXT_TICK_ID: usize = 888usize;
-const ESLINT_PARITY_ESLINT_INDENT_ID: usize = 889usize;
-const ESLINT_PARITY_ESLINT_INDENT_LEGACY_ID: usize = 890usize;
-const ESLINT_PARITY_ESLINT_JSX_QUOTES_ID: usize = 891usize;
-const ESLINT_PARITY_ESLINT_KEY_SPACING_ID: usize = 892usize;
-const ESLINT_PARITY_ESLINT_LINES_AROUND_COMMENT_ID: usize = 893usize;
-const ESLINT_PARITY_ESLINT_MAX_LEN_ID: usize = 894usize;
-const ESLINT_PARITY_ESLINT_MULTILINE_COMMENT_STYLE_ID: usize = 895usize;
-const ESLINT_PARITY_ESLINT_NO_DEBUGGER_ID: usize = 896usize;
-const ESLINT_PARITY_ESLINT_NO_EXTRA_PARENS_ID: usize = 897usize;
-const ESLINT_PARITY_ESLINT_PADDING_LINE_BETWEEN_STATEMENTS_ID: usize = 898usize;
-const ESLINT_PARITY_ESLINT_REST_SPREAD_SPACING_ID: usize = 899usize;
+const ESLINT_PARITY_ESLINT_ARROW_PARENS_ID: usize = 889usize;
+const ESLINT_PARITY_ESLINT_ARROW_SPACING_ID: usize = 890usize;
+const ESLINT_PARITY_ESLINT_BLOCK_SPACING_ID: usize = 891usize;
+const ESLINT_PARITY_ESLINT_BRACE_STYLE_ID: usize = 892usize;
+const ESLINT_PARITY_ESLINT_CALLBACK_RETURN_ID: usize = 893usize;
+const ESLINT_PARITY_ESLINT_CAMELCASE_ID: usize = 894usize;
+const ESLINT_PARITY_ESLINT_COMMA_SPACING_ID: usize = 895usize;
+const ESLINT_PARITY_ESLINT_CONSISTENT_RETURN_ID: usize = 896usize;
+const ESLINT_PARITY_ESLINT_CONSISTENT_THIS_ID: usize = 897usize;
+const ESLINT_PARITY_ESLINT_DOT_LOCATION_ID: usize = 898usize;
+const ESLINT_PARITY_ESLINT_DOT_NOTATION_ID: usize = 899usize;
+const ESLINT_PARITY_ESLINT_EOL_LAST_ID: usize = 900usize;
+const ESLINT_PARITY_ESLINT_FUNC_CALL_SPACING_ID: usize = 901usize;
+const ESLINT_PARITY_ESLINT_FUNCTION_CALL_ARGUMENT_NEWLINE_ID: usize = 902usize;
+const ESLINT_PARITY_ESLINT_GENERATOR_STAR_SPACING_ID: usize = 903usize;
+const ESLINT_PARITY_ESLINT_GLOBAL_REQUIRE_ID: usize = 904usize;
+const ESLINT_PARITY_ESLINT_HANDLE_CALLBACK_ERR_ID: usize = 905usize;
+const ESLINT_PARITY_ESLINT_ID_BLACKLIST_ID: usize = 906usize;
+const ESLINT_PARITY_ESLINT_IMPLICIT_ARROW_LINEBREAK_ID: usize = 907usize;
+const ESLINT_PARITY_ESLINT_INDENT_ID: usize = 908usize;
+const ESLINT_PARITY_ESLINT_INDENT_LEGACY_ID: usize = 909usize;
+const ESLINT_PARITY_ESLINT_JSX_QUOTES_ID: usize = 910usize;
+const ESLINT_PARITY_ESLINT_KEY_SPACING_ID: usize = 911usize;
+const ESLINT_PARITY_ESLINT_LINE_COMMENT_POSITION_ID: usize = 912usize;
+const ESLINT_PARITY_ESLINT_LINEBREAK_STYLE_ID: usize = 913usize;
+const ESLINT_PARITY_ESLINT_LINES_AROUND_COMMENT_ID: usize = 914usize;
+const ESLINT_PARITY_ESLINT_MAX_LEN_ID: usize = 915usize;
+const ESLINT_PARITY_ESLINT_MAX_STATEMENTS_PER_LINE_ID: usize = 916usize;
+const ESLINT_PARITY_ESLINT_MULTILINE_COMMENT_STYLE_ID: usize = 917usize;
+const ESLINT_PARITY_ESLINT_MULTILINE_TERNARY_ID: usize = 918usize;
+const ESLINT_PARITY_ESLINT_NEW_PARENS_ID: usize = 919usize;
+const ESLINT_PARITY_ESLINT_NEWLINE_PER_CHAINED_CALL_ID: usize = 920usize;
+const ESLINT_PARITY_ESLINT_NO_BUFFER_CONSTRUCTOR_ID: usize = 921usize;
+const ESLINT_PARITY_ESLINT_NO_CATCH_SHADOW_ID: usize = 922usize;
+const ESLINT_PARITY_ESLINT_NO_CONFUSING_ARROW_ID: usize = 923usize;
+const ESLINT_PARITY_ESLINT_NO_DEBUGGER_ID: usize = 924usize;
+const ESLINT_PARITY_ESLINT_NO_DUPE_ARGS_ID: usize = 925usize;
+const ESLINT_PARITY_ESLINT_NO_EXTRA_PARENS_ID: usize = 926usize;
+const ESLINT_PARITY_ESLINT_NO_EXTRA_SEMI_ID: usize = 927usize;
+const ESLINT_PARITY_ESLINT_NO_FLOATING_DECIMAL_ID: usize = 928usize;
+const ESLINT_PARITY_ESLINT_NO_INVALID_THIS_ID: usize = 929usize;
+const ESLINT_PARITY_ESLINT_NO_MIXED_OPERATORS_ID: usize = 930usize;
+const ESLINT_PARITY_ESLINT_NO_MIXED_REQUIRES_ID: usize = 931usize;
+const ESLINT_PARITY_ESLINT_NO_MIXED_SPACES_AND_TABS_ID: usize = 932usize;
+const ESLINT_PARITY_ESLINT_NO_MULTI_SPACES_ID: usize = 933usize;
+const ESLINT_PARITY_ESLINT_NO_MULTIPLE_EMPTY_LINES_ID: usize = 934usize;
+const ESLINT_PARITY_ESLINT_NO_NATIVE_REASSIGN_ID: usize = 935usize;
+const ESLINT_PARITY_ESLINT_NO_NEGATED_IN_LHS_ID: usize = 936usize;
+const ESLINT_PARITY_ESLINT_NO_NEW_OBJECT_ID: usize = 937usize;
+const ESLINT_PARITY_ESLINT_NO_NEW_REQUIRE_ID: usize = 938usize;
+const ESLINT_PARITY_ESLINT_NO_NEW_SYMBOL_ID: usize = 939usize;
+const ESLINT_PARITY_ESLINT_NO_OCTAL_ID: usize = 940usize;
+const ESLINT_PARITY_ESLINT_NO_OCTAL_ESCAPE_ID: usize = 941usize;
+const ESLINT_PARITY_ESLINT_NO_PATH_CONCAT_ID: usize = 942usize;
+const ESLINT_PARITY_ESLINT_NO_PROCESS_ENV_ID: usize = 943usize;
+const ESLINT_PARITY_ESLINT_NO_PROCESS_EXIT_ID: usize = 944usize;
+const ESLINT_PARITY_ESLINT_NO_RESTRICTED_MODULES_ID: usize = 945usize;
+const ESLINT_PARITY_ESLINT_NO_RESTRICTED_SYNTAX_ID: usize = 946usize;
+const ESLINT_PARITY_ESLINT_NO_RETURN_AWAIT_ID: usize = 947usize;
+const ESLINT_PARITY_ESLINT_NO_SPACED_FUNC_ID: usize = 948usize;
+const ESLINT_PARITY_ESLINT_NO_SYNC_ID: usize = 949usize;
+const ESLINT_PARITY_ESLINT_NO_TABS_ID: usize = 950usize;
+const ESLINT_PARITY_ESLINT_NO_TRAILING_SPACES_ID: usize = 951usize;
+const ESLINT_PARITY_ESLINT_NO_UNDEF_INIT_ID: usize = 952usize;
+const ESLINT_PARITY_ESLINT_NO_WHITESPACE_BEFORE_PROPERTY_ID: usize = 953usize;
+const ESLINT_PARITY_ESLINT_NONBLOCK_STATEMENT_BODY_POSITION_ID: usize = 954usize;
+const ESLINT_PARITY_ESLINT_OBJECT_PROPERTY_NEWLINE_ID: usize = 955usize;
+const ESLINT_PARITY_ESLINT_ONE_VAR_DECLARATION_PER_LINE_ID: usize = 956usize;
+const ESLINT_PARITY_ESLINT_PADDING_LINE_BETWEEN_STATEMENTS_ID: usize = 957usize;
+const ESLINT_PARITY_ESLINT_PREFER_REFLECT_ID: usize = 958usize;
+const ESLINT_PARITY_ESLINT_REQUIRE_ATOMIC_UPDATES_ID: usize = 959usize;
+const ESLINT_PARITY_ESLINT_REST_SPREAD_SPACING_ID: usize = 960usize;
+const ESLINT_PARITY_ESLINT_SEMI_SPACING_ID: usize = 961usize;
+const ESLINT_PARITY_ESLINT_SEMI_STYLE_ID: usize = 962usize;
+const ESLINT_PARITY_ESLINT_SPACE_BEFORE_BLOCKS_ID: usize = 963usize;
+const ESLINT_PARITY_ESLINT_SPACE_BEFORE_FUNCTION_PAREN_ID: usize = 964usize;
+const ESLINT_PARITY_ESLINT_SPACE_INFIX_OPS_ID: usize = 965usize;
+const ESLINT_PARITY_ESLINT_STRICT_ID: usize = 966usize;
+const ESLINT_PARITY_ESLINT_SWITCH_COLON_SPACING_ID: usize = 967usize;
+const ESLINT_PARITY_ESLINT_TEMPLATE_CURLY_SPACING_ID: usize = 968usize;
+const ESLINT_PARITY_ESLINT_TEMPLATE_TAG_SPACING_ID: usize = 969usize;
+const ESLINT_PARITY_ESLINT_WRAP_IIFE_ID: usize = 970usize;
+const ESLINT_PARITY_ESLINT_WRAP_REGEX_ID: usize = 971usize;
+const ESLINT_PARITY_ESLINT_YIELD_STAR_SPACING_ID: usize = 972usize;
 const UPSTREAM_RULE_COUNT: usize = 889usize;
-static RULE_NAMES: [&str; 900usize] = [
+static RULE_NAMES: [&str; 973usize] = [
     ImportConsistentTypeSpecifierStyle::NAME,
     ImportDefault::NAME,
     ImportExport::NAME,
@@ -3621,17 +3842,90 @@ static RULE_NAMES: [&str; 900usize] = [
     VueValidDefineOptions::NAME,
     VueValidDefineProps::NAME,
     VueValidNextTick::NAME,
+    EslintParityEslintArrowParens::NAME,
+    EslintParityEslintArrowSpacing::NAME,
+    EslintParityEslintBlockSpacing::NAME,
+    EslintParityEslintBraceStyle::NAME,
+    EslintParityEslintCallbackReturn::NAME,
+    EslintParityEslintCamelcase::NAME,
+    EslintParityEslintCommaSpacing::NAME,
+    EslintParityEslintConsistentReturn::NAME,
+    EslintParityEslintConsistentThis::NAME,
+    EslintParityEslintDotLocation::NAME,
+    EslintParityEslintDotNotation::NAME,
+    EslintParityEslintEolLast::NAME,
+    EslintParityEslintFuncCallSpacing::NAME,
+    EslintParityEslintFunctionCallArgumentNewline::NAME,
+    EslintParityEslintGeneratorStarSpacing::NAME,
+    EslintParityEslintGlobalRequire::NAME,
+    EslintParityEslintHandleCallbackErr::NAME,
+    EslintParityEslintIdBlacklist::NAME,
+    EslintParityEslintImplicitArrowLinebreak::NAME,
     EslintParityEslintIndent::NAME,
     EslintParityEslintIndentLegacy::NAME,
     EslintParityEslintJsxQuotes::NAME,
     EslintParityEslintKeySpacing::NAME,
+    EslintParityEslintLineCommentPosition::NAME,
+    EslintParityEslintLinebreakStyle::NAME,
     EslintParityEslintLinesAroundComment::NAME,
     EslintParityEslintMaxLen::NAME,
+    EslintParityEslintMaxStatementsPerLine::NAME,
     EslintParityEslintMultilineCommentStyle::NAME,
+    EslintParityEslintMultilineTernary::NAME,
+    EslintParityEslintNewParens::NAME,
+    EslintParityEslintNewlinePerChainedCall::NAME,
+    EslintParityEslintNoBufferConstructor::NAME,
+    EslintParityEslintNoCatchShadow::NAME,
+    EslintParityEslintNoConfusingArrow::NAME,
     EslintParityEslintNoDebugger::NAME,
+    EslintParityEslintNoDupeArgs::NAME,
     EslintParityEslintNoExtraParens::NAME,
+    EslintParityEslintNoExtraSemi::NAME,
+    EslintParityEslintNoFloatingDecimal::NAME,
+    EslintParityEslintNoInvalidThis::NAME,
+    EslintParityEslintNoMixedOperators::NAME,
+    EslintParityEslintNoMixedRequires::NAME,
+    EslintParityEslintNoMixedSpacesAndTabs::NAME,
+    EslintParityEslintNoMultiSpaces::NAME,
+    EslintParityEslintNoMultipleEmptyLines::NAME,
+    EslintParityEslintNoNativeReassign::NAME,
+    EslintParityEslintNoNegatedInLhs::NAME,
+    EslintParityEslintNoNewObject::NAME,
+    EslintParityEslintNoNewRequire::NAME,
+    EslintParityEslintNoNewSymbol::NAME,
+    EslintParityEslintNoOctal::NAME,
+    EslintParityEslintNoOctalEscape::NAME,
+    EslintParityEslintNoPathConcat::NAME,
+    EslintParityEslintNoProcessEnv::NAME,
+    EslintParityEslintNoProcessExit::NAME,
+    EslintParityEslintNoRestrictedModules::NAME,
+    EslintParityEslintNoRestrictedSyntax::NAME,
+    EslintParityEslintNoReturnAwait::NAME,
+    EslintParityEslintNoSpacedFunc::NAME,
+    EslintParityEslintNoSync::NAME,
+    EslintParityEslintNoTabs::NAME,
+    EslintParityEslintNoTrailingSpaces::NAME,
+    EslintParityEslintNoUndefInit::NAME,
+    EslintParityEslintNoWhitespaceBeforeProperty::NAME,
+    EslintParityEslintNonblockStatementBodyPosition::NAME,
+    EslintParityEslintObjectPropertyNewline::NAME,
+    EslintParityEslintOneVarDeclarationPerLine::NAME,
     EslintParityEslintPaddingLineBetweenStatements::NAME,
+    EslintParityEslintPreferReflect::NAME,
+    EslintParityEslintRequireAtomicUpdates::NAME,
     EslintParityEslintRestSpreadSpacing::NAME,
+    EslintParityEslintSemiSpacing::NAME,
+    EslintParityEslintSemiStyle::NAME,
+    EslintParityEslintSpaceBeforeBlocks::NAME,
+    EslintParityEslintSpaceBeforeFunctionParen::NAME,
+    EslintParityEslintSpaceInfixOps::NAME,
+    EslintParityEslintStrict::NAME,
+    EslintParityEslintSwitchColonSpacing::NAME,
+    EslintParityEslintTemplateCurlySpacing::NAME,
+    EslintParityEslintTemplateTagSpacing::NAME,
+    EslintParityEslintWrapIife::NAME,
+    EslintParityEslintWrapRegex::NAME,
+    EslintParityEslintYieldStarSpacing::NAME,
 ];
 impl RuleEnum {
     pub fn id(&self) -> usize {
@@ -4667,24 +4961,157 @@ impl RuleEnum {
             Self::VueValidDefineOptions(_) => VUE_VALID_DEFINE_OPTIONS_ID,
             Self::VueValidDefineProps(_) => VUE_VALID_DEFINE_PROPS_ID,
             Self::VueValidNextTick(_) => VUE_VALID_NEXT_TICK_ID,
+            Self::EslintParityEslintArrowParens(_) => ESLINT_PARITY_ESLINT_ARROW_PARENS_ID,
+            Self::EslintParityEslintArrowSpacing(_) => ESLINT_PARITY_ESLINT_ARROW_SPACING_ID,
+            Self::EslintParityEslintBlockSpacing(_) => ESLINT_PARITY_ESLINT_BLOCK_SPACING_ID,
+            Self::EslintParityEslintBraceStyle(_) => ESLINT_PARITY_ESLINT_BRACE_STYLE_ID,
+            Self::EslintParityEslintCallbackReturn(_) => ESLINT_PARITY_ESLINT_CALLBACK_RETURN_ID,
+            Self::EslintParityEslintCamelcase(_) => ESLINT_PARITY_ESLINT_CAMELCASE_ID,
+            Self::EslintParityEslintCommaSpacing(_) => ESLINT_PARITY_ESLINT_COMMA_SPACING_ID,
+            Self::EslintParityEslintConsistentReturn(_) => {
+                ESLINT_PARITY_ESLINT_CONSISTENT_RETURN_ID
+            }
+            Self::EslintParityEslintConsistentThis(_) => ESLINT_PARITY_ESLINT_CONSISTENT_THIS_ID,
+            Self::EslintParityEslintDotLocation(_) => ESLINT_PARITY_ESLINT_DOT_LOCATION_ID,
+            Self::EslintParityEslintDotNotation(_) => ESLINT_PARITY_ESLINT_DOT_NOTATION_ID,
+            Self::EslintParityEslintEolLast(_) => ESLINT_PARITY_ESLINT_EOL_LAST_ID,
+            Self::EslintParityEslintFuncCallSpacing(_) => ESLINT_PARITY_ESLINT_FUNC_CALL_SPACING_ID,
+            Self::EslintParityEslintFunctionCallArgumentNewline(_) => {
+                ESLINT_PARITY_ESLINT_FUNCTION_CALL_ARGUMENT_NEWLINE_ID
+            }
+            Self::EslintParityEslintGeneratorStarSpacing(_) => {
+                ESLINT_PARITY_ESLINT_GENERATOR_STAR_SPACING_ID
+            }
+            Self::EslintParityEslintGlobalRequire(_) => ESLINT_PARITY_ESLINT_GLOBAL_REQUIRE_ID,
+            Self::EslintParityEslintHandleCallbackErr(_) => {
+                ESLINT_PARITY_ESLINT_HANDLE_CALLBACK_ERR_ID
+            }
+            Self::EslintParityEslintIdBlacklist(_) => ESLINT_PARITY_ESLINT_ID_BLACKLIST_ID,
+            Self::EslintParityEslintImplicitArrowLinebreak(_) => {
+                ESLINT_PARITY_ESLINT_IMPLICIT_ARROW_LINEBREAK_ID
+            }
             Self::EslintParityEslintIndent(_) => ESLINT_PARITY_ESLINT_INDENT_ID,
             Self::EslintParityEslintIndentLegacy(_) => ESLINT_PARITY_ESLINT_INDENT_LEGACY_ID,
             Self::EslintParityEslintJsxQuotes(_) => ESLINT_PARITY_ESLINT_JSX_QUOTES_ID,
             Self::EslintParityEslintKeySpacing(_) => ESLINT_PARITY_ESLINT_KEY_SPACING_ID,
+            Self::EslintParityEslintLineCommentPosition(_) => {
+                ESLINT_PARITY_ESLINT_LINE_COMMENT_POSITION_ID
+            }
+            Self::EslintParityEslintLinebreakStyle(_) => ESLINT_PARITY_ESLINT_LINEBREAK_STYLE_ID,
             Self::EslintParityEslintLinesAroundComment(_) => {
                 ESLINT_PARITY_ESLINT_LINES_AROUND_COMMENT_ID
             }
             Self::EslintParityEslintMaxLen(_) => ESLINT_PARITY_ESLINT_MAX_LEN_ID,
+            Self::EslintParityEslintMaxStatementsPerLine(_) => {
+                ESLINT_PARITY_ESLINT_MAX_STATEMENTS_PER_LINE_ID
+            }
             Self::EslintParityEslintMultilineCommentStyle(_) => {
                 ESLINT_PARITY_ESLINT_MULTILINE_COMMENT_STYLE_ID
             }
+            Self::EslintParityEslintMultilineTernary(_) => {
+                ESLINT_PARITY_ESLINT_MULTILINE_TERNARY_ID
+            }
+            Self::EslintParityEslintNewParens(_) => ESLINT_PARITY_ESLINT_NEW_PARENS_ID,
+            Self::EslintParityEslintNewlinePerChainedCall(_) => {
+                ESLINT_PARITY_ESLINT_NEWLINE_PER_CHAINED_CALL_ID
+            }
+            Self::EslintParityEslintNoBufferConstructor(_) => {
+                ESLINT_PARITY_ESLINT_NO_BUFFER_CONSTRUCTOR_ID
+            }
+            Self::EslintParityEslintNoCatchShadow(_) => ESLINT_PARITY_ESLINT_NO_CATCH_SHADOW_ID,
+            Self::EslintParityEslintNoConfusingArrow(_) => {
+                ESLINT_PARITY_ESLINT_NO_CONFUSING_ARROW_ID
+            }
             Self::EslintParityEslintNoDebugger(_) => ESLINT_PARITY_ESLINT_NO_DEBUGGER_ID,
+            Self::EslintParityEslintNoDupeArgs(_) => ESLINT_PARITY_ESLINT_NO_DUPE_ARGS_ID,
             Self::EslintParityEslintNoExtraParens(_) => ESLINT_PARITY_ESLINT_NO_EXTRA_PARENS_ID,
+            Self::EslintParityEslintNoExtraSemi(_) => ESLINT_PARITY_ESLINT_NO_EXTRA_SEMI_ID,
+            Self::EslintParityEslintNoFloatingDecimal(_) => {
+                ESLINT_PARITY_ESLINT_NO_FLOATING_DECIMAL_ID
+            }
+            Self::EslintParityEslintNoInvalidThis(_) => ESLINT_PARITY_ESLINT_NO_INVALID_THIS_ID,
+            Self::EslintParityEslintNoMixedOperators(_) => {
+                ESLINT_PARITY_ESLINT_NO_MIXED_OPERATORS_ID
+            }
+            Self::EslintParityEslintNoMixedRequires(_) => ESLINT_PARITY_ESLINT_NO_MIXED_REQUIRES_ID,
+            Self::EslintParityEslintNoMixedSpacesAndTabs(_) => {
+                ESLINT_PARITY_ESLINT_NO_MIXED_SPACES_AND_TABS_ID
+            }
+            Self::EslintParityEslintNoMultiSpaces(_) => ESLINT_PARITY_ESLINT_NO_MULTI_SPACES_ID,
+            Self::EslintParityEslintNoMultipleEmptyLines(_) => {
+                ESLINT_PARITY_ESLINT_NO_MULTIPLE_EMPTY_LINES_ID
+            }
+            Self::EslintParityEslintNoNativeReassign(_) => {
+                ESLINT_PARITY_ESLINT_NO_NATIVE_REASSIGN_ID
+            }
+            Self::EslintParityEslintNoNegatedInLhs(_) => ESLINT_PARITY_ESLINT_NO_NEGATED_IN_LHS_ID,
+            Self::EslintParityEslintNoNewObject(_) => ESLINT_PARITY_ESLINT_NO_NEW_OBJECT_ID,
+            Self::EslintParityEslintNoNewRequire(_) => ESLINT_PARITY_ESLINT_NO_NEW_REQUIRE_ID,
+            Self::EslintParityEslintNoNewSymbol(_) => ESLINT_PARITY_ESLINT_NO_NEW_SYMBOL_ID,
+            Self::EslintParityEslintNoOctal(_) => ESLINT_PARITY_ESLINT_NO_OCTAL_ID,
+            Self::EslintParityEslintNoOctalEscape(_) => ESLINT_PARITY_ESLINT_NO_OCTAL_ESCAPE_ID,
+            Self::EslintParityEslintNoPathConcat(_) => ESLINT_PARITY_ESLINT_NO_PATH_CONCAT_ID,
+            Self::EslintParityEslintNoProcessEnv(_) => ESLINT_PARITY_ESLINT_NO_PROCESS_ENV_ID,
+            Self::EslintParityEslintNoProcessExit(_) => ESLINT_PARITY_ESLINT_NO_PROCESS_EXIT_ID,
+            Self::EslintParityEslintNoRestrictedModules(_) => {
+                ESLINT_PARITY_ESLINT_NO_RESTRICTED_MODULES_ID
+            }
+            Self::EslintParityEslintNoRestrictedSyntax(_) => {
+                ESLINT_PARITY_ESLINT_NO_RESTRICTED_SYNTAX_ID
+            }
+            Self::EslintParityEslintNoReturnAwait(_) => ESLINT_PARITY_ESLINT_NO_RETURN_AWAIT_ID,
+            Self::EslintParityEslintNoSpacedFunc(_) => ESLINT_PARITY_ESLINT_NO_SPACED_FUNC_ID,
+            Self::EslintParityEslintNoSync(_) => ESLINT_PARITY_ESLINT_NO_SYNC_ID,
+            Self::EslintParityEslintNoTabs(_) => ESLINT_PARITY_ESLINT_NO_TABS_ID,
+            Self::EslintParityEslintNoTrailingSpaces(_) => {
+                ESLINT_PARITY_ESLINT_NO_TRAILING_SPACES_ID
+            }
+            Self::EslintParityEslintNoUndefInit(_) => ESLINT_PARITY_ESLINT_NO_UNDEF_INIT_ID,
+            Self::EslintParityEslintNoWhitespaceBeforeProperty(_) => {
+                ESLINT_PARITY_ESLINT_NO_WHITESPACE_BEFORE_PROPERTY_ID
+            }
+            Self::EslintParityEslintNonblockStatementBodyPosition(_) => {
+                ESLINT_PARITY_ESLINT_NONBLOCK_STATEMENT_BODY_POSITION_ID
+            }
+            Self::EslintParityEslintObjectPropertyNewline(_) => {
+                ESLINT_PARITY_ESLINT_OBJECT_PROPERTY_NEWLINE_ID
+            }
+            Self::EslintParityEslintOneVarDeclarationPerLine(_) => {
+                ESLINT_PARITY_ESLINT_ONE_VAR_DECLARATION_PER_LINE_ID
+            }
             Self::EslintParityEslintPaddingLineBetweenStatements(_) => {
                 ESLINT_PARITY_ESLINT_PADDING_LINE_BETWEEN_STATEMENTS_ID
             }
+            Self::EslintParityEslintPreferReflect(_) => ESLINT_PARITY_ESLINT_PREFER_REFLECT_ID,
+            Self::EslintParityEslintRequireAtomicUpdates(_) => {
+                ESLINT_PARITY_ESLINT_REQUIRE_ATOMIC_UPDATES_ID
+            }
             Self::EslintParityEslintRestSpreadSpacing(_) => {
                 ESLINT_PARITY_ESLINT_REST_SPREAD_SPACING_ID
+            }
+            Self::EslintParityEslintSemiSpacing(_) => ESLINT_PARITY_ESLINT_SEMI_SPACING_ID,
+            Self::EslintParityEslintSemiStyle(_) => ESLINT_PARITY_ESLINT_SEMI_STYLE_ID,
+            Self::EslintParityEslintSpaceBeforeBlocks(_) => {
+                ESLINT_PARITY_ESLINT_SPACE_BEFORE_BLOCKS_ID
+            }
+            Self::EslintParityEslintSpaceBeforeFunctionParen(_) => {
+                ESLINT_PARITY_ESLINT_SPACE_BEFORE_FUNCTION_PAREN_ID
+            }
+            Self::EslintParityEslintSpaceInfixOps(_) => ESLINT_PARITY_ESLINT_SPACE_INFIX_OPS_ID,
+            Self::EslintParityEslintStrict(_) => ESLINT_PARITY_ESLINT_STRICT_ID,
+            Self::EslintParityEslintSwitchColonSpacing(_) => {
+                ESLINT_PARITY_ESLINT_SWITCH_COLON_SPACING_ID
+            }
+            Self::EslintParityEslintTemplateCurlySpacing(_) => {
+                ESLINT_PARITY_ESLINT_TEMPLATE_CURLY_SPACING_ID
+            }
+            Self::EslintParityEslintTemplateTagSpacing(_) => {
+                ESLINT_PARITY_ESLINT_TEMPLATE_TAG_SPACING_ID
+            }
+            Self::EslintParityEslintWrapIife(_) => ESLINT_PARITY_ESLINT_WRAP_IIFE_ID,
+            Self::EslintParityEslintWrapRegex(_) => ESLINT_PARITY_ESLINT_WRAP_REGEX_ID,
+            Self::EslintParityEslintYieldStarSpacing(_) => {
+                ESLINT_PARITY_ESLINT_YIELD_STAR_SPACING_ID
             }
         }
     }
@@ -5772,24 +6199,161 @@ impl RuleEnum {
             Self::VueValidDefineOptions(_) => VueValidDefineOptions::CATEGORY,
             Self::VueValidDefineProps(_) => VueValidDefineProps::CATEGORY,
             Self::VueValidNextTick(_) => VueValidNextTick::CATEGORY,
+            Self::EslintParityEslintArrowParens(_) => EslintParityEslintArrowParens::CATEGORY,
+            Self::EslintParityEslintArrowSpacing(_) => EslintParityEslintArrowSpacing::CATEGORY,
+            Self::EslintParityEslintBlockSpacing(_) => EslintParityEslintBlockSpacing::CATEGORY,
+            Self::EslintParityEslintBraceStyle(_) => EslintParityEslintBraceStyle::CATEGORY,
+            Self::EslintParityEslintCallbackReturn(_) => EslintParityEslintCallbackReturn::CATEGORY,
+            Self::EslintParityEslintCamelcase(_) => EslintParityEslintCamelcase::CATEGORY,
+            Self::EslintParityEslintCommaSpacing(_) => EslintParityEslintCommaSpacing::CATEGORY,
+            Self::EslintParityEslintConsistentReturn(_) => {
+                EslintParityEslintConsistentReturn::CATEGORY
+            }
+            Self::EslintParityEslintConsistentThis(_) => EslintParityEslintConsistentThis::CATEGORY,
+            Self::EslintParityEslintDotLocation(_) => EslintParityEslintDotLocation::CATEGORY,
+            Self::EslintParityEslintDotNotation(_) => EslintParityEslintDotNotation::CATEGORY,
+            Self::EslintParityEslintEolLast(_) => EslintParityEslintEolLast::CATEGORY,
+            Self::EslintParityEslintFuncCallSpacing(_) => {
+                EslintParityEslintFuncCallSpacing::CATEGORY
+            }
+            Self::EslintParityEslintFunctionCallArgumentNewline(_) => {
+                EslintParityEslintFunctionCallArgumentNewline::CATEGORY
+            }
+            Self::EslintParityEslintGeneratorStarSpacing(_) => {
+                EslintParityEslintGeneratorStarSpacing::CATEGORY
+            }
+            Self::EslintParityEslintGlobalRequire(_) => EslintParityEslintGlobalRequire::CATEGORY,
+            Self::EslintParityEslintHandleCallbackErr(_) => {
+                EslintParityEslintHandleCallbackErr::CATEGORY
+            }
+            Self::EslintParityEslintIdBlacklist(_) => EslintParityEslintIdBlacklist::CATEGORY,
+            Self::EslintParityEslintImplicitArrowLinebreak(_) => {
+                EslintParityEslintImplicitArrowLinebreak::CATEGORY
+            }
             Self::EslintParityEslintIndent(_) => EslintParityEslintIndent::CATEGORY,
             Self::EslintParityEslintIndentLegacy(_) => EslintParityEslintIndentLegacy::CATEGORY,
             Self::EslintParityEslintJsxQuotes(_) => EslintParityEslintJsxQuotes::CATEGORY,
             Self::EslintParityEslintKeySpacing(_) => EslintParityEslintKeySpacing::CATEGORY,
+            Self::EslintParityEslintLineCommentPosition(_) => {
+                EslintParityEslintLineCommentPosition::CATEGORY
+            }
+            Self::EslintParityEslintLinebreakStyle(_) => EslintParityEslintLinebreakStyle::CATEGORY,
             Self::EslintParityEslintLinesAroundComment(_) => {
                 EslintParityEslintLinesAroundComment::CATEGORY
             }
             Self::EslintParityEslintMaxLen(_) => EslintParityEslintMaxLen::CATEGORY,
+            Self::EslintParityEslintMaxStatementsPerLine(_) => {
+                EslintParityEslintMaxStatementsPerLine::CATEGORY
+            }
             Self::EslintParityEslintMultilineCommentStyle(_) => {
                 EslintParityEslintMultilineCommentStyle::CATEGORY
             }
+            Self::EslintParityEslintMultilineTernary(_) => {
+                EslintParityEslintMultilineTernary::CATEGORY
+            }
+            Self::EslintParityEslintNewParens(_) => EslintParityEslintNewParens::CATEGORY,
+            Self::EslintParityEslintNewlinePerChainedCall(_) => {
+                EslintParityEslintNewlinePerChainedCall::CATEGORY
+            }
+            Self::EslintParityEslintNoBufferConstructor(_) => {
+                EslintParityEslintNoBufferConstructor::CATEGORY
+            }
+            Self::EslintParityEslintNoCatchShadow(_) => EslintParityEslintNoCatchShadow::CATEGORY,
+            Self::EslintParityEslintNoConfusingArrow(_) => {
+                EslintParityEslintNoConfusingArrow::CATEGORY
+            }
             Self::EslintParityEslintNoDebugger(_) => EslintParityEslintNoDebugger::CATEGORY,
+            Self::EslintParityEslintNoDupeArgs(_) => EslintParityEslintNoDupeArgs::CATEGORY,
             Self::EslintParityEslintNoExtraParens(_) => EslintParityEslintNoExtraParens::CATEGORY,
+            Self::EslintParityEslintNoExtraSemi(_) => EslintParityEslintNoExtraSemi::CATEGORY,
+            Self::EslintParityEslintNoFloatingDecimal(_) => {
+                EslintParityEslintNoFloatingDecimal::CATEGORY
+            }
+            Self::EslintParityEslintNoInvalidThis(_) => EslintParityEslintNoInvalidThis::CATEGORY,
+            Self::EslintParityEslintNoMixedOperators(_) => {
+                EslintParityEslintNoMixedOperators::CATEGORY
+            }
+            Self::EslintParityEslintNoMixedRequires(_) => {
+                EslintParityEslintNoMixedRequires::CATEGORY
+            }
+            Self::EslintParityEslintNoMixedSpacesAndTabs(_) => {
+                EslintParityEslintNoMixedSpacesAndTabs::CATEGORY
+            }
+            Self::EslintParityEslintNoMultiSpaces(_) => EslintParityEslintNoMultiSpaces::CATEGORY,
+            Self::EslintParityEslintNoMultipleEmptyLines(_) => {
+                EslintParityEslintNoMultipleEmptyLines::CATEGORY
+            }
+            Self::EslintParityEslintNoNativeReassign(_) => {
+                EslintParityEslintNoNativeReassign::CATEGORY
+            }
+            Self::EslintParityEslintNoNegatedInLhs(_) => EslintParityEslintNoNegatedInLhs::CATEGORY,
+            Self::EslintParityEslintNoNewObject(_) => EslintParityEslintNoNewObject::CATEGORY,
+            Self::EslintParityEslintNoNewRequire(_) => EslintParityEslintNoNewRequire::CATEGORY,
+            Self::EslintParityEslintNoNewSymbol(_) => EslintParityEslintNoNewSymbol::CATEGORY,
+            Self::EslintParityEslintNoOctal(_) => EslintParityEslintNoOctal::CATEGORY,
+            Self::EslintParityEslintNoOctalEscape(_) => EslintParityEslintNoOctalEscape::CATEGORY,
+            Self::EslintParityEslintNoPathConcat(_) => EslintParityEslintNoPathConcat::CATEGORY,
+            Self::EslintParityEslintNoProcessEnv(_) => EslintParityEslintNoProcessEnv::CATEGORY,
+            Self::EslintParityEslintNoProcessExit(_) => EslintParityEslintNoProcessExit::CATEGORY,
+            Self::EslintParityEslintNoRestrictedModules(_) => {
+                EslintParityEslintNoRestrictedModules::CATEGORY
+            }
+            Self::EslintParityEslintNoRestrictedSyntax(_) => {
+                EslintParityEslintNoRestrictedSyntax::CATEGORY
+            }
+            Self::EslintParityEslintNoReturnAwait(_) => EslintParityEslintNoReturnAwait::CATEGORY,
+            Self::EslintParityEslintNoSpacedFunc(_) => EslintParityEslintNoSpacedFunc::CATEGORY,
+            Self::EslintParityEslintNoSync(_) => EslintParityEslintNoSync::CATEGORY,
+            Self::EslintParityEslintNoTabs(_) => EslintParityEslintNoTabs::CATEGORY,
+            Self::EslintParityEslintNoTrailingSpaces(_) => {
+                EslintParityEslintNoTrailingSpaces::CATEGORY
+            }
+            Self::EslintParityEslintNoUndefInit(_) => EslintParityEslintNoUndefInit::CATEGORY,
+            Self::EslintParityEslintNoWhitespaceBeforeProperty(_) => {
+                EslintParityEslintNoWhitespaceBeforeProperty::CATEGORY
+            }
+            Self::EslintParityEslintNonblockStatementBodyPosition(_) => {
+                EslintParityEslintNonblockStatementBodyPosition::CATEGORY
+            }
+            Self::EslintParityEslintObjectPropertyNewline(_) => {
+                EslintParityEslintObjectPropertyNewline::CATEGORY
+            }
+            Self::EslintParityEslintOneVarDeclarationPerLine(_) => {
+                EslintParityEslintOneVarDeclarationPerLine::CATEGORY
+            }
             Self::EslintParityEslintPaddingLineBetweenStatements(_) => {
                 EslintParityEslintPaddingLineBetweenStatements::CATEGORY
             }
+            Self::EslintParityEslintPreferReflect(_) => EslintParityEslintPreferReflect::CATEGORY,
+            Self::EslintParityEslintRequireAtomicUpdates(_) => {
+                EslintParityEslintRequireAtomicUpdates::CATEGORY
+            }
             Self::EslintParityEslintRestSpreadSpacing(_) => {
                 EslintParityEslintRestSpreadSpacing::CATEGORY
+            }
+            Self::EslintParityEslintSemiSpacing(_) => EslintParityEslintSemiSpacing::CATEGORY,
+            Self::EslintParityEslintSemiStyle(_) => EslintParityEslintSemiStyle::CATEGORY,
+            Self::EslintParityEslintSpaceBeforeBlocks(_) => {
+                EslintParityEslintSpaceBeforeBlocks::CATEGORY
+            }
+            Self::EslintParityEslintSpaceBeforeFunctionParen(_) => {
+                EslintParityEslintSpaceBeforeFunctionParen::CATEGORY
+            }
+            Self::EslintParityEslintSpaceInfixOps(_) => EslintParityEslintSpaceInfixOps::CATEGORY,
+            Self::EslintParityEslintStrict(_) => EslintParityEslintStrict::CATEGORY,
+            Self::EslintParityEslintSwitchColonSpacing(_) => {
+                EslintParityEslintSwitchColonSpacing::CATEGORY
+            }
+            Self::EslintParityEslintTemplateCurlySpacing(_) => {
+                EslintParityEslintTemplateCurlySpacing::CATEGORY
+            }
+            Self::EslintParityEslintTemplateTagSpacing(_) => {
+                EslintParityEslintTemplateTagSpacing::CATEGORY
+            }
+            Self::EslintParityEslintWrapIife(_) => EslintParityEslintWrapIife::CATEGORY,
+            Self::EslintParityEslintWrapRegex(_) => EslintParityEslintWrapRegex::CATEGORY,
+            Self::EslintParityEslintYieldStarSpacing(_) => {
+                EslintParityEslintYieldStarSpacing::CATEGORY
             }
         }
     }
@@ -6807,25 +7371,144 @@ impl RuleEnum {
             Self::VueValidDefineOptions(_) => VueValidDefineOptions::FIX,
             Self::VueValidDefineProps(_) => VueValidDefineProps::FIX,
             Self::VueValidNextTick(_) => VueValidNextTick::FIX,
+            Self::EslintParityEslintArrowParens(_) => EslintParityEslintArrowParens::FIX,
+            Self::EslintParityEslintArrowSpacing(_) => EslintParityEslintArrowSpacing::FIX,
+            Self::EslintParityEslintBlockSpacing(_) => EslintParityEslintBlockSpacing::FIX,
+            Self::EslintParityEslintBraceStyle(_) => EslintParityEslintBraceStyle::FIX,
+            Self::EslintParityEslintCallbackReturn(_) => EslintParityEslintCallbackReturn::FIX,
+            Self::EslintParityEslintCamelcase(_) => EslintParityEslintCamelcase::FIX,
+            Self::EslintParityEslintCommaSpacing(_) => EslintParityEslintCommaSpacing::FIX,
+            Self::EslintParityEslintConsistentReturn(_) => EslintParityEslintConsistentReturn::FIX,
+            Self::EslintParityEslintConsistentThis(_) => EslintParityEslintConsistentThis::FIX,
+            Self::EslintParityEslintDotLocation(_) => EslintParityEslintDotLocation::FIX,
+            Self::EslintParityEslintDotNotation(_) => EslintParityEslintDotNotation::FIX,
+            Self::EslintParityEslintEolLast(_) => EslintParityEslintEolLast::FIX,
+            Self::EslintParityEslintFuncCallSpacing(_) => EslintParityEslintFuncCallSpacing::FIX,
+            Self::EslintParityEslintFunctionCallArgumentNewline(_) => {
+                EslintParityEslintFunctionCallArgumentNewline::FIX
+            }
+            Self::EslintParityEslintGeneratorStarSpacing(_) => {
+                EslintParityEslintGeneratorStarSpacing::FIX
+            }
+            Self::EslintParityEslintGlobalRequire(_) => EslintParityEslintGlobalRequire::FIX,
+            Self::EslintParityEslintHandleCallbackErr(_) => {
+                EslintParityEslintHandleCallbackErr::FIX
+            }
+            Self::EslintParityEslintIdBlacklist(_) => EslintParityEslintIdBlacklist::FIX,
+            Self::EslintParityEslintImplicitArrowLinebreak(_) => {
+                EslintParityEslintImplicitArrowLinebreak::FIX
+            }
             Self::EslintParityEslintIndent(_) => EslintParityEslintIndent::FIX,
             Self::EslintParityEslintIndentLegacy(_) => EslintParityEslintIndentLegacy::FIX,
             Self::EslintParityEslintJsxQuotes(_) => EslintParityEslintJsxQuotes::FIX,
             Self::EslintParityEslintKeySpacing(_) => EslintParityEslintKeySpacing::FIX,
+            Self::EslintParityEslintLineCommentPosition(_) => {
+                EslintParityEslintLineCommentPosition::FIX
+            }
+            Self::EslintParityEslintLinebreakStyle(_) => EslintParityEslintLinebreakStyle::FIX,
             Self::EslintParityEslintLinesAroundComment(_) => {
                 EslintParityEslintLinesAroundComment::FIX
             }
             Self::EslintParityEslintMaxLen(_) => EslintParityEslintMaxLen::FIX,
+            Self::EslintParityEslintMaxStatementsPerLine(_) => {
+                EslintParityEslintMaxStatementsPerLine::FIX
+            }
             Self::EslintParityEslintMultilineCommentStyle(_) => {
                 EslintParityEslintMultilineCommentStyle::FIX
             }
+            Self::EslintParityEslintMultilineTernary(_) => EslintParityEslintMultilineTernary::FIX,
+            Self::EslintParityEslintNewParens(_) => EslintParityEslintNewParens::FIX,
+            Self::EslintParityEslintNewlinePerChainedCall(_) => {
+                EslintParityEslintNewlinePerChainedCall::FIX
+            }
+            Self::EslintParityEslintNoBufferConstructor(_) => {
+                EslintParityEslintNoBufferConstructor::FIX
+            }
+            Self::EslintParityEslintNoCatchShadow(_) => EslintParityEslintNoCatchShadow::FIX,
+            Self::EslintParityEslintNoConfusingArrow(_) => EslintParityEslintNoConfusingArrow::FIX,
             Self::EslintParityEslintNoDebugger(_) => EslintParityEslintNoDebugger::FIX,
+            Self::EslintParityEslintNoDupeArgs(_) => EslintParityEslintNoDupeArgs::FIX,
             Self::EslintParityEslintNoExtraParens(_) => EslintParityEslintNoExtraParens::FIX,
+            Self::EslintParityEslintNoExtraSemi(_) => EslintParityEslintNoExtraSemi::FIX,
+            Self::EslintParityEslintNoFloatingDecimal(_) => {
+                EslintParityEslintNoFloatingDecimal::FIX
+            }
+            Self::EslintParityEslintNoInvalidThis(_) => EslintParityEslintNoInvalidThis::FIX,
+            Self::EslintParityEslintNoMixedOperators(_) => EslintParityEslintNoMixedOperators::FIX,
+            Self::EslintParityEslintNoMixedRequires(_) => EslintParityEslintNoMixedRequires::FIX,
+            Self::EslintParityEslintNoMixedSpacesAndTabs(_) => {
+                EslintParityEslintNoMixedSpacesAndTabs::FIX
+            }
+            Self::EslintParityEslintNoMultiSpaces(_) => EslintParityEslintNoMultiSpaces::FIX,
+            Self::EslintParityEslintNoMultipleEmptyLines(_) => {
+                EslintParityEslintNoMultipleEmptyLines::FIX
+            }
+            Self::EslintParityEslintNoNativeReassign(_) => EslintParityEslintNoNativeReassign::FIX,
+            Self::EslintParityEslintNoNegatedInLhs(_) => EslintParityEslintNoNegatedInLhs::FIX,
+            Self::EslintParityEslintNoNewObject(_) => EslintParityEslintNoNewObject::FIX,
+            Self::EslintParityEslintNoNewRequire(_) => EslintParityEslintNoNewRequire::FIX,
+            Self::EslintParityEslintNoNewSymbol(_) => EslintParityEslintNoNewSymbol::FIX,
+            Self::EslintParityEslintNoOctal(_) => EslintParityEslintNoOctal::FIX,
+            Self::EslintParityEslintNoOctalEscape(_) => EslintParityEslintNoOctalEscape::FIX,
+            Self::EslintParityEslintNoPathConcat(_) => EslintParityEslintNoPathConcat::FIX,
+            Self::EslintParityEslintNoProcessEnv(_) => EslintParityEslintNoProcessEnv::FIX,
+            Self::EslintParityEslintNoProcessExit(_) => EslintParityEslintNoProcessExit::FIX,
+            Self::EslintParityEslintNoRestrictedModules(_) => {
+                EslintParityEslintNoRestrictedModules::FIX
+            }
+            Self::EslintParityEslintNoRestrictedSyntax(_) => {
+                EslintParityEslintNoRestrictedSyntax::FIX
+            }
+            Self::EslintParityEslintNoReturnAwait(_) => EslintParityEslintNoReturnAwait::FIX,
+            Self::EslintParityEslintNoSpacedFunc(_) => EslintParityEslintNoSpacedFunc::FIX,
+            Self::EslintParityEslintNoSync(_) => EslintParityEslintNoSync::FIX,
+            Self::EslintParityEslintNoTabs(_) => EslintParityEslintNoTabs::FIX,
+            Self::EslintParityEslintNoTrailingSpaces(_) => EslintParityEslintNoTrailingSpaces::FIX,
+            Self::EslintParityEslintNoUndefInit(_) => EslintParityEslintNoUndefInit::FIX,
+            Self::EslintParityEslintNoWhitespaceBeforeProperty(_) => {
+                EslintParityEslintNoWhitespaceBeforeProperty::FIX
+            }
+            Self::EslintParityEslintNonblockStatementBodyPosition(_) => {
+                EslintParityEslintNonblockStatementBodyPosition::FIX
+            }
+            Self::EslintParityEslintObjectPropertyNewline(_) => {
+                EslintParityEslintObjectPropertyNewline::FIX
+            }
+            Self::EslintParityEslintOneVarDeclarationPerLine(_) => {
+                EslintParityEslintOneVarDeclarationPerLine::FIX
+            }
             Self::EslintParityEslintPaddingLineBetweenStatements(_) => {
                 EslintParityEslintPaddingLineBetweenStatements::FIX
+            }
+            Self::EslintParityEslintPreferReflect(_) => EslintParityEslintPreferReflect::FIX,
+            Self::EslintParityEslintRequireAtomicUpdates(_) => {
+                EslintParityEslintRequireAtomicUpdates::FIX
             }
             Self::EslintParityEslintRestSpreadSpacing(_) => {
                 EslintParityEslintRestSpreadSpacing::FIX
             }
+            Self::EslintParityEslintSemiSpacing(_) => EslintParityEslintSemiSpacing::FIX,
+            Self::EslintParityEslintSemiStyle(_) => EslintParityEslintSemiStyle::FIX,
+            Self::EslintParityEslintSpaceBeforeBlocks(_) => {
+                EslintParityEslintSpaceBeforeBlocks::FIX
+            }
+            Self::EslintParityEslintSpaceBeforeFunctionParen(_) => {
+                EslintParityEslintSpaceBeforeFunctionParen::FIX
+            }
+            Self::EslintParityEslintSpaceInfixOps(_) => EslintParityEslintSpaceInfixOps::FIX,
+            Self::EslintParityEslintStrict(_) => EslintParityEslintStrict::FIX,
+            Self::EslintParityEslintSwitchColonSpacing(_) => {
+                EslintParityEslintSwitchColonSpacing::FIX
+            }
+            Self::EslintParityEslintTemplateCurlySpacing(_) => {
+                EslintParityEslintTemplateCurlySpacing::FIX
+            }
+            Self::EslintParityEslintTemplateTagSpacing(_) => {
+                EslintParityEslintTemplateTagSpacing::FIX
+            }
+            Self::EslintParityEslintWrapIife(_) => EslintParityEslintWrapIife::FIX,
+            Self::EslintParityEslintWrapRegex(_) => EslintParityEslintWrapRegex::FIX,
+            Self::EslintParityEslintYieldStarSpacing(_) => EslintParityEslintYieldStarSpacing::FIX,
         }
     }
     #[cfg(feature = "ruledocs")]
@@ -8138,28 +8821,223 @@ impl RuleEnum {
             Self::VueValidDefineOptions(_) => VueValidDefineOptions::documentation(),
             Self::VueValidDefineProps(_) => VueValidDefineProps::documentation(),
             Self::VueValidNextTick(_) => VueValidNextTick::documentation(),
+            Self::EslintParityEslintArrowParens(_) => {
+                EslintParityEslintArrowParens::documentation()
+            }
+            Self::EslintParityEslintArrowSpacing(_) => {
+                EslintParityEslintArrowSpacing::documentation()
+            }
+            Self::EslintParityEslintBlockSpacing(_) => {
+                EslintParityEslintBlockSpacing::documentation()
+            }
+            Self::EslintParityEslintBraceStyle(_) => EslintParityEslintBraceStyle::documentation(),
+            Self::EslintParityEslintCallbackReturn(_) => {
+                EslintParityEslintCallbackReturn::documentation()
+            }
+            Self::EslintParityEslintCamelcase(_) => EslintParityEslintCamelcase::documentation(),
+            Self::EslintParityEslintCommaSpacing(_) => {
+                EslintParityEslintCommaSpacing::documentation()
+            }
+            Self::EslintParityEslintConsistentReturn(_) => {
+                EslintParityEslintConsistentReturn::documentation()
+            }
+            Self::EslintParityEslintConsistentThis(_) => {
+                EslintParityEslintConsistentThis::documentation()
+            }
+            Self::EslintParityEslintDotLocation(_) => {
+                EslintParityEslintDotLocation::documentation()
+            }
+            Self::EslintParityEslintDotNotation(_) => {
+                EslintParityEslintDotNotation::documentation()
+            }
+            Self::EslintParityEslintEolLast(_) => EslintParityEslintEolLast::documentation(),
+            Self::EslintParityEslintFuncCallSpacing(_) => {
+                EslintParityEslintFuncCallSpacing::documentation()
+            }
+            Self::EslintParityEslintFunctionCallArgumentNewline(_) => {
+                EslintParityEslintFunctionCallArgumentNewline::documentation()
+            }
+            Self::EslintParityEslintGeneratorStarSpacing(_) => {
+                EslintParityEslintGeneratorStarSpacing::documentation()
+            }
+            Self::EslintParityEslintGlobalRequire(_) => {
+                EslintParityEslintGlobalRequire::documentation()
+            }
+            Self::EslintParityEslintHandleCallbackErr(_) => {
+                EslintParityEslintHandleCallbackErr::documentation()
+            }
+            Self::EslintParityEslintIdBlacklist(_) => {
+                EslintParityEslintIdBlacklist::documentation()
+            }
+            Self::EslintParityEslintImplicitArrowLinebreak(_) => {
+                EslintParityEslintImplicitArrowLinebreak::documentation()
+            }
             Self::EslintParityEslintIndent(_) => EslintParityEslintIndent::documentation(),
             Self::EslintParityEslintIndentLegacy(_) => {
                 EslintParityEslintIndentLegacy::documentation()
             }
             Self::EslintParityEslintJsxQuotes(_) => EslintParityEslintJsxQuotes::documentation(),
             Self::EslintParityEslintKeySpacing(_) => EslintParityEslintKeySpacing::documentation(),
+            Self::EslintParityEslintLineCommentPosition(_) => {
+                EslintParityEslintLineCommentPosition::documentation()
+            }
+            Self::EslintParityEslintLinebreakStyle(_) => {
+                EslintParityEslintLinebreakStyle::documentation()
+            }
             Self::EslintParityEslintLinesAroundComment(_) => {
                 EslintParityEslintLinesAroundComment::documentation()
             }
             Self::EslintParityEslintMaxLen(_) => EslintParityEslintMaxLen::documentation(),
+            Self::EslintParityEslintMaxStatementsPerLine(_) => {
+                EslintParityEslintMaxStatementsPerLine::documentation()
+            }
             Self::EslintParityEslintMultilineCommentStyle(_) => {
                 EslintParityEslintMultilineCommentStyle::documentation()
             }
+            Self::EslintParityEslintMultilineTernary(_) => {
+                EslintParityEslintMultilineTernary::documentation()
+            }
+            Self::EslintParityEslintNewParens(_) => EslintParityEslintNewParens::documentation(),
+            Self::EslintParityEslintNewlinePerChainedCall(_) => {
+                EslintParityEslintNewlinePerChainedCall::documentation()
+            }
+            Self::EslintParityEslintNoBufferConstructor(_) => {
+                EslintParityEslintNoBufferConstructor::documentation()
+            }
+            Self::EslintParityEslintNoCatchShadow(_) => {
+                EslintParityEslintNoCatchShadow::documentation()
+            }
+            Self::EslintParityEslintNoConfusingArrow(_) => {
+                EslintParityEslintNoConfusingArrow::documentation()
+            }
             Self::EslintParityEslintNoDebugger(_) => EslintParityEslintNoDebugger::documentation(),
+            Self::EslintParityEslintNoDupeArgs(_) => EslintParityEslintNoDupeArgs::documentation(),
             Self::EslintParityEslintNoExtraParens(_) => {
                 EslintParityEslintNoExtraParens::documentation()
+            }
+            Self::EslintParityEslintNoExtraSemi(_) => {
+                EslintParityEslintNoExtraSemi::documentation()
+            }
+            Self::EslintParityEslintNoFloatingDecimal(_) => {
+                EslintParityEslintNoFloatingDecimal::documentation()
+            }
+            Self::EslintParityEslintNoInvalidThis(_) => {
+                EslintParityEslintNoInvalidThis::documentation()
+            }
+            Self::EslintParityEslintNoMixedOperators(_) => {
+                EslintParityEslintNoMixedOperators::documentation()
+            }
+            Self::EslintParityEslintNoMixedRequires(_) => {
+                EslintParityEslintNoMixedRequires::documentation()
+            }
+            Self::EslintParityEslintNoMixedSpacesAndTabs(_) => {
+                EslintParityEslintNoMixedSpacesAndTabs::documentation()
+            }
+            Self::EslintParityEslintNoMultiSpaces(_) => {
+                EslintParityEslintNoMultiSpaces::documentation()
+            }
+            Self::EslintParityEslintNoMultipleEmptyLines(_) => {
+                EslintParityEslintNoMultipleEmptyLines::documentation()
+            }
+            Self::EslintParityEslintNoNativeReassign(_) => {
+                EslintParityEslintNoNativeReassign::documentation()
+            }
+            Self::EslintParityEslintNoNegatedInLhs(_) => {
+                EslintParityEslintNoNegatedInLhs::documentation()
+            }
+            Self::EslintParityEslintNoNewObject(_) => {
+                EslintParityEslintNoNewObject::documentation()
+            }
+            Self::EslintParityEslintNoNewRequire(_) => {
+                EslintParityEslintNoNewRequire::documentation()
+            }
+            Self::EslintParityEslintNoNewSymbol(_) => {
+                EslintParityEslintNoNewSymbol::documentation()
+            }
+            Self::EslintParityEslintNoOctal(_) => EslintParityEslintNoOctal::documentation(),
+            Self::EslintParityEslintNoOctalEscape(_) => {
+                EslintParityEslintNoOctalEscape::documentation()
+            }
+            Self::EslintParityEslintNoPathConcat(_) => {
+                EslintParityEslintNoPathConcat::documentation()
+            }
+            Self::EslintParityEslintNoProcessEnv(_) => {
+                EslintParityEslintNoProcessEnv::documentation()
+            }
+            Self::EslintParityEslintNoProcessExit(_) => {
+                EslintParityEslintNoProcessExit::documentation()
+            }
+            Self::EslintParityEslintNoRestrictedModules(_) => {
+                EslintParityEslintNoRestrictedModules::documentation()
+            }
+            Self::EslintParityEslintNoRestrictedSyntax(_) => {
+                EslintParityEslintNoRestrictedSyntax::documentation()
+            }
+            Self::EslintParityEslintNoReturnAwait(_) => {
+                EslintParityEslintNoReturnAwait::documentation()
+            }
+            Self::EslintParityEslintNoSpacedFunc(_) => {
+                EslintParityEslintNoSpacedFunc::documentation()
+            }
+            Self::EslintParityEslintNoSync(_) => EslintParityEslintNoSync::documentation(),
+            Self::EslintParityEslintNoTabs(_) => EslintParityEslintNoTabs::documentation(),
+            Self::EslintParityEslintNoTrailingSpaces(_) => {
+                EslintParityEslintNoTrailingSpaces::documentation()
+            }
+            Self::EslintParityEslintNoUndefInit(_) => {
+                EslintParityEslintNoUndefInit::documentation()
+            }
+            Self::EslintParityEslintNoWhitespaceBeforeProperty(_) => {
+                EslintParityEslintNoWhitespaceBeforeProperty::documentation()
+            }
+            Self::EslintParityEslintNonblockStatementBodyPosition(_) => {
+                EslintParityEslintNonblockStatementBodyPosition::documentation()
+            }
+            Self::EslintParityEslintObjectPropertyNewline(_) => {
+                EslintParityEslintObjectPropertyNewline::documentation()
+            }
+            Self::EslintParityEslintOneVarDeclarationPerLine(_) => {
+                EslintParityEslintOneVarDeclarationPerLine::documentation()
             }
             Self::EslintParityEslintPaddingLineBetweenStatements(_) => {
                 EslintParityEslintPaddingLineBetweenStatements::documentation()
             }
+            Self::EslintParityEslintPreferReflect(_) => {
+                EslintParityEslintPreferReflect::documentation()
+            }
+            Self::EslintParityEslintRequireAtomicUpdates(_) => {
+                EslintParityEslintRequireAtomicUpdates::documentation()
+            }
             Self::EslintParityEslintRestSpreadSpacing(_) => {
                 EslintParityEslintRestSpreadSpacing::documentation()
+            }
+            Self::EslintParityEslintSemiSpacing(_) => {
+                EslintParityEslintSemiSpacing::documentation()
+            }
+            Self::EslintParityEslintSemiStyle(_) => EslintParityEslintSemiStyle::documentation(),
+            Self::EslintParityEslintSpaceBeforeBlocks(_) => {
+                EslintParityEslintSpaceBeforeBlocks::documentation()
+            }
+            Self::EslintParityEslintSpaceBeforeFunctionParen(_) => {
+                EslintParityEslintSpaceBeforeFunctionParen::documentation()
+            }
+            Self::EslintParityEslintSpaceInfixOps(_) => {
+                EslintParityEslintSpaceInfixOps::documentation()
+            }
+            Self::EslintParityEslintStrict(_) => EslintParityEslintStrict::documentation(),
+            Self::EslintParityEslintSwitchColonSpacing(_) => {
+                EslintParityEslintSwitchColonSpacing::documentation()
+            }
+            Self::EslintParityEslintTemplateCurlySpacing(_) => {
+                EslintParityEslintTemplateCurlySpacing::documentation()
+            }
+            Self::EslintParityEslintTemplateTagSpacing(_) => {
+                EslintParityEslintTemplateTagSpacing::documentation()
+            }
+            Self::EslintParityEslintWrapIife(_) => EslintParityEslintWrapIife::documentation(),
+            Self::EslintParityEslintWrapRegex(_) => EslintParityEslintWrapRegex::documentation(),
+            Self::EslintParityEslintYieldStarSpacing(_) => {
+                EslintParityEslintYieldStarSpacing::documentation()
             }
         }
     }
@@ -10730,6 +11608,82 @@ impl RuleEnum {
                 .or_else(|| VueValidDefineProps::schema(generator)),
             Self::VueValidNextTick(_) => VueValidNextTick::config_schema(generator)
                 .or_else(|| VueValidNextTick::schema(generator)),
+            Self::EslintParityEslintArrowParens(_) => {
+                EslintParityEslintArrowParens::config_schema(generator)
+                    .or_else(|| EslintParityEslintArrowParens::schema(generator))
+            }
+            Self::EslintParityEslintArrowSpacing(_) => {
+                EslintParityEslintArrowSpacing::config_schema(generator)
+                    .or_else(|| EslintParityEslintArrowSpacing::schema(generator))
+            }
+            Self::EslintParityEslintBlockSpacing(_) => {
+                EslintParityEslintBlockSpacing::config_schema(generator)
+                    .or_else(|| EslintParityEslintBlockSpacing::schema(generator))
+            }
+            Self::EslintParityEslintBraceStyle(_) => {
+                EslintParityEslintBraceStyle::config_schema(generator)
+                    .or_else(|| EslintParityEslintBraceStyle::schema(generator))
+            }
+            Self::EslintParityEslintCallbackReturn(_) => {
+                EslintParityEslintCallbackReturn::config_schema(generator)
+                    .or_else(|| EslintParityEslintCallbackReturn::schema(generator))
+            }
+            Self::EslintParityEslintCamelcase(_) => {
+                EslintParityEslintCamelcase::config_schema(generator)
+                    .or_else(|| EslintParityEslintCamelcase::schema(generator))
+            }
+            Self::EslintParityEslintCommaSpacing(_) => {
+                EslintParityEslintCommaSpacing::config_schema(generator)
+                    .or_else(|| EslintParityEslintCommaSpacing::schema(generator))
+            }
+            Self::EslintParityEslintConsistentReturn(_) => {
+                EslintParityEslintConsistentReturn::config_schema(generator)
+                    .or_else(|| EslintParityEslintConsistentReturn::schema(generator))
+            }
+            Self::EslintParityEslintConsistentThis(_) => {
+                EslintParityEslintConsistentThis::config_schema(generator)
+                    .or_else(|| EslintParityEslintConsistentThis::schema(generator))
+            }
+            Self::EslintParityEslintDotLocation(_) => {
+                EslintParityEslintDotLocation::config_schema(generator)
+                    .or_else(|| EslintParityEslintDotLocation::schema(generator))
+            }
+            Self::EslintParityEslintDotNotation(_) => {
+                EslintParityEslintDotNotation::config_schema(generator)
+                    .or_else(|| EslintParityEslintDotNotation::schema(generator))
+            }
+            Self::EslintParityEslintEolLast(_) => {
+                EslintParityEslintEolLast::config_schema(generator)
+                    .or_else(|| EslintParityEslintEolLast::schema(generator))
+            }
+            Self::EslintParityEslintFuncCallSpacing(_) => {
+                EslintParityEslintFuncCallSpacing::config_schema(generator)
+                    .or_else(|| EslintParityEslintFuncCallSpacing::schema(generator))
+            }
+            Self::EslintParityEslintFunctionCallArgumentNewline(_) => {
+                EslintParityEslintFunctionCallArgumentNewline::config_schema(generator)
+                    .or_else(|| EslintParityEslintFunctionCallArgumentNewline::schema(generator))
+            }
+            Self::EslintParityEslintGeneratorStarSpacing(_) => {
+                EslintParityEslintGeneratorStarSpacing::config_schema(generator)
+                    .or_else(|| EslintParityEslintGeneratorStarSpacing::schema(generator))
+            }
+            Self::EslintParityEslintGlobalRequire(_) => {
+                EslintParityEslintGlobalRequire::config_schema(generator)
+                    .or_else(|| EslintParityEslintGlobalRequire::schema(generator))
+            }
+            Self::EslintParityEslintHandleCallbackErr(_) => {
+                EslintParityEslintHandleCallbackErr::config_schema(generator)
+                    .or_else(|| EslintParityEslintHandleCallbackErr::schema(generator))
+            }
+            Self::EslintParityEslintIdBlacklist(_) => {
+                EslintParityEslintIdBlacklist::config_schema(generator)
+                    .or_else(|| EslintParityEslintIdBlacklist::schema(generator))
+            }
+            Self::EslintParityEslintImplicitArrowLinebreak(_) => {
+                EslintParityEslintImplicitArrowLinebreak::config_schema(generator)
+                    .or_else(|| EslintParityEslintImplicitArrowLinebreak::schema(generator))
+            }
             Self::EslintParityEslintIndent(_) => EslintParityEslintIndent::config_schema(generator)
                 .or_else(|| EslintParityEslintIndent::schema(generator)),
             Self::EslintParityEslintIndentLegacy(_) => {
@@ -10744,31 +11698,241 @@ impl RuleEnum {
                 EslintParityEslintKeySpacing::config_schema(generator)
                     .or_else(|| EslintParityEslintKeySpacing::schema(generator))
             }
+            Self::EslintParityEslintLineCommentPosition(_) => {
+                EslintParityEslintLineCommentPosition::config_schema(generator)
+                    .or_else(|| EslintParityEslintLineCommentPosition::schema(generator))
+            }
+            Self::EslintParityEslintLinebreakStyle(_) => {
+                EslintParityEslintLinebreakStyle::config_schema(generator)
+                    .or_else(|| EslintParityEslintLinebreakStyle::schema(generator))
+            }
             Self::EslintParityEslintLinesAroundComment(_) => {
                 EslintParityEslintLinesAroundComment::config_schema(generator)
                     .or_else(|| EslintParityEslintLinesAroundComment::schema(generator))
             }
             Self::EslintParityEslintMaxLen(_) => EslintParityEslintMaxLen::config_schema(generator)
                 .or_else(|| EslintParityEslintMaxLen::schema(generator)),
+            Self::EslintParityEslintMaxStatementsPerLine(_) => {
+                EslintParityEslintMaxStatementsPerLine::config_schema(generator)
+                    .or_else(|| EslintParityEslintMaxStatementsPerLine::schema(generator))
+            }
             Self::EslintParityEslintMultilineCommentStyle(_) => {
                 EslintParityEslintMultilineCommentStyle::config_schema(generator)
                     .or_else(|| EslintParityEslintMultilineCommentStyle::schema(generator))
+            }
+            Self::EslintParityEslintMultilineTernary(_) => {
+                EslintParityEslintMultilineTernary::config_schema(generator)
+                    .or_else(|| EslintParityEslintMultilineTernary::schema(generator))
+            }
+            Self::EslintParityEslintNewParens(_) => {
+                EslintParityEslintNewParens::config_schema(generator)
+                    .or_else(|| EslintParityEslintNewParens::schema(generator))
+            }
+            Self::EslintParityEslintNewlinePerChainedCall(_) => {
+                EslintParityEslintNewlinePerChainedCall::config_schema(generator)
+                    .or_else(|| EslintParityEslintNewlinePerChainedCall::schema(generator))
+            }
+            Self::EslintParityEslintNoBufferConstructor(_) => {
+                EslintParityEslintNoBufferConstructor::config_schema(generator)
+                    .or_else(|| EslintParityEslintNoBufferConstructor::schema(generator))
+            }
+            Self::EslintParityEslintNoCatchShadow(_) => {
+                EslintParityEslintNoCatchShadow::config_schema(generator)
+                    .or_else(|| EslintParityEslintNoCatchShadow::schema(generator))
+            }
+            Self::EslintParityEslintNoConfusingArrow(_) => {
+                EslintParityEslintNoConfusingArrow::config_schema(generator)
+                    .or_else(|| EslintParityEslintNoConfusingArrow::schema(generator))
             }
             Self::EslintParityEslintNoDebugger(_) => {
                 EslintParityEslintNoDebugger::config_schema(generator)
                     .or_else(|| EslintParityEslintNoDebugger::schema(generator))
             }
+            Self::EslintParityEslintNoDupeArgs(_) => {
+                EslintParityEslintNoDupeArgs::config_schema(generator)
+                    .or_else(|| EslintParityEslintNoDupeArgs::schema(generator))
+            }
             Self::EslintParityEslintNoExtraParens(_) => {
                 EslintParityEslintNoExtraParens::config_schema(generator)
                     .or_else(|| EslintParityEslintNoExtraParens::schema(generator))
+            }
+            Self::EslintParityEslintNoExtraSemi(_) => {
+                EslintParityEslintNoExtraSemi::config_schema(generator)
+                    .or_else(|| EslintParityEslintNoExtraSemi::schema(generator))
+            }
+            Self::EslintParityEslintNoFloatingDecimal(_) => {
+                EslintParityEslintNoFloatingDecimal::config_schema(generator)
+                    .or_else(|| EslintParityEslintNoFloatingDecimal::schema(generator))
+            }
+            Self::EslintParityEslintNoInvalidThis(_) => {
+                EslintParityEslintNoInvalidThis::config_schema(generator)
+                    .or_else(|| EslintParityEslintNoInvalidThis::schema(generator))
+            }
+            Self::EslintParityEslintNoMixedOperators(_) => {
+                EslintParityEslintNoMixedOperators::config_schema(generator)
+                    .or_else(|| EslintParityEslintNoMixedOperators::schema(generator))
+            }
+            Self::EslintParityEslintNoMixedRequires(_) => {
+                EslintParityEslintNoMixedRequires::config_schema(generator)
+                    .or_else(|| EslintParityEslintNoMixedRequires::schema(generator))
+            }
+            Self::EslintParityEslintNoMixedSpacesAndTabs(_) => {
+                EslintParityEslintNoMixedSpacesAndTabs::config_schema(generator)
+                    .or_else(|| EslintParityEslintNoMixedSpacesAndTabs::schema(generator))
+            }
+            Self::EslintParityEslintNoMultiSpaces(_) => {
+                EslintParityEslintNoMultiSpaces::config_schema(generator)
+                    .or_else(|| EslintParityEslintNoMultiSpaces::schema(generator))
+            }
+            Self::EslintParityEslintNoMultipleEmptyLines(_) => {
+                EslintParityEslintNoMultipleEmptyLines::config_schema(generator)
+                    .or_else(|| EslintParityEslintNoMultipleEmptyLines::schema(generator))
+            }
+            Self::EslintParityEslintNoNativeReassign(_) => {
+                EslintParityEslintNoNativeReassign::config_schema(generator)
+                    .or_else(|| EslintParityEslintNoNativeReassign::schema(generator))
+            }
+            Self::EslintParityEslintNoNegatedInLhs(_) => {
+                EslintParityEslintNoNegatedInLhs::config_schema(generator)
+                    .or_else(|| EslintParityEslintNoNegatedInLhs::schema(generator))
+            }
+            Self::EslintParityEslintNoNewObject(_) => {
+                EslintParityEslintNoNewObject::config_schema(generator)
+                    .or_else(|| EslintParityEslintNoNewObject::schema(generator))
+            }
+            Self::EslintParityEslintNoNewRequire(_) => {
+                EslintParityEslintNoNewRequire::config_schema(generator)
+                    .or_else(|| EslintParityEslintNoNewRequire::schema(generator))
+            }
+            Self::EslintParityEslintNoNewSymbol(_) => {
+                EslintParityEslintNoNewSymbol::config_schema(generator)
+                    .or_else(|| EslintParityEslintNoNewSymbol::schema(generator))
+            }
+            Self::EslintParityEslintNoOctal(_) => {
+                EslintParityEslintNoOctal::config_schema(generator)
+                    .or_else(|| EslintParityEslintNoOctal::schema(generator))
+            }
+            Self::EslintParityEslintNoOctalEscape(_) => {
+                EslintParityEslintNoOctalEscape::config_schema(generator)
+                    .or_else(|| EslintParityEslintNoOctalEscape::schema(generator))
+            }
+            Self::EslintParityEslintNoPathConcat(_) => {
+                EslintParityEslintNoPathConcat::config_schema(generator)
+                    .or_else(|| EslintParityEslintNoPathConcat::schema(generator))
+            }
+            Self::EslintParityEslintNoProcessEnv(_) => {
+                EslintParityEslintNoProcessEnv::config_schema(generator)
+                    .or_else(|| EslintParityEslintNoProcessEnv::schema(generator))
+            }
+            Self::EslintParityEslintNoProcessExit(_) => {
+                EslintParityEslintNoProcessExit::config_schema(generator)
+                    .or_else(|| EslintParityEslintNoProcessExit::schema(generator))
+            }
+            Self::EslintParityEslintNoRestrictedModules(_) => {
+                EslintParityEslintNoRestrictedModules::config_schema(generator)
+                    .or_else(|| EslintParityEslintNoRestrictedModules::schema(generator))
+            }
+            Self::EslintParityEslintNoRestrictedSyntax(_) => {
+                EslintParityEslintNoRestrictedSyntax::config_schema(generator)
+                    .or_else(|| EslintParityEslintNoRestrictedSyntax::schema(generator))
+            }
+            Self::EslintParityEslintNoReturnAwait(_) => {
+                EslintParityEslintNoReturnAwait::config_schema(generator)
+                    .or_else(|| EslintParityEslintNoReturnAwait::schema(generator))
+            }
+            Self::EslintParityEslintNoSpacedFunc(_) => {
+                EslintParityEslintNoSpacedFunc::config_schema(generator)
+                    .or_else(|| EslintParityEslintNoSpacedFunc::schema(generator))
+            }
+            Self::EslintParityEslintNoSync(_) => EslintParityEslintNoSync::config_schema(generator)
+                .or_else(|| EslintParityEslintNoSync::schema(generator)),
+            Self::EslintParityEslintNoTabs(_) => EslintParityEslintNoTabs::config_schema(generator)
+                .or_else(|| EslintParityEslintNoTabs::schema(generator)),
+            Self::EslintParityEslintNoTrailingSpaces(_) => {
+                EslintParityEslintNoTrailingSpaces::config_schema(generator)
+                    .or_else(|| EslintParityEslintNoTrailingSpaces::schema(generator))
+            }
+            Self::EslintParityEslintNoUndefInit(_) => {
+                EslintParityEslintNoUndefInit::config_schema(generator)
+                    .or_else(|| EslintParityEslintNoUndefInit::schema(generator))
+            }
+            Self::EslintParityEslintNoWhitespaceBeforeProperty(_) => {
+                EslintParityEslintNoWhitespaceBeforeProperty::config_schema(generator)
+                    .or_else(|| EslintParityEslintNoWhitespaceBeforeProperty::schema(generator))
+            }
+            Self::EslintParityEslintNonblockStatementBodyPosition(_) => {
+                EslintParityEslintNonblockStatementBodyPosition::config_schema(generator)
+                    .or_else(|| EslintParityEslintNonblockStatementBodyPosition::schema(generator))
+            }
+            Self::EslintParityEslintObjectPropertyNewline(_) => {
+                EslintParityEslintObjectPropertyNewline::config_schema(generator)
+                    .or_else(|| EslintParityEslintObjectPropertyNewline::schema(generator))
+            }
+            Self::EslintParityEslintOneVarDeclarationPerLine(_) => {
+                EslintParityEslintOneVarDeclarationPerLine::config_schema(generator)
+                    .or_else(|| EslintParityEslintOneVarDeclarationPerLine::schema(generator))
             }
             Self::EslintParityEslintPaddingLineBetweenStatements(_) => {
                 EslintParityEslintPaddingLineBetweenStatements::config_schema(generator)
                     .or_else(|| EslintParityEslintPaddingLineBetweenStatements::schema(generator))
             }
+            Self::EslintParityEslintPreferReflect(_) => {
+                EslintParityEslintPreferReflect::config_schema(generator)
+                    .or_else(|| EslintParityEslintPreferReflect::schema(generator))
+            }
+            Self::EslintParityEslintRequireAtomicUpdates(_) => {
+                EslintParityEslintRequireAtomicUpdates::config_schema(generator)
+                    .or_else(|| EslintParityEslintRequireAtomicUpdates::schema(generator))
+            }
             Self::EslintParityEslintRestSpreadSpacing(_) => {
                 EslintParityEslintRestSpreadSpacing::config_schema(generator)
                     .or_else(|| EslintParityEslintRestSpreadSpacing::schema(generator))
+            }
+            Self::EslintParityEslintSemiSpacing(_) => {
+                EslintParityEslintSemiSpacing::config_schema(generator)
+                    .or_else(|| EslintParityEslintSemiSpacing::schema(generator))
+            }
+            Self::EslintParityEslintSemiStyle(_) => {
+                EslintParityEslintSemiStyle::config_schema(generator)
+                    .or_else(|| EslintParityEslintSemiStyle::schema(generator))
+            }
+            Self::EslintParityEslintSpaceBeforeBlocks(_) => {
+                EslintParityEslintSpaceBeforeBlocks::config_schema(generator)
+                    .or_else(|| EslintParityEslintSpaceBeforeBlocks::schema(generator))
+            }
+            Self::EslintParityEslintSpaceBeforeFunctionParen(_) => {
+                EslintParityEslintSpaceBeforeFunctionParen::config_schema(generator)
+                    .or_else(|| EslintParityEslintSpaceBeforeFunctionParen::schema(generator))
+            }
+            Self::EslintParityEslintSpaceInfixOps(_) => {
+                EslintParityEslintSpaceInfixOps::config_schema(generator)
+                    .or_else(|| EslintParityEslintSpaceInfixOps::schema(generator))
+            }
+            Self::EslintParityEslintStrict(_) => EslintParityEslintStrict::config_schema(generator)
+                .or_else(|| EslintParityEslintStrict::schema(generator)),
+            Self::EslintParityEslintSwitchColonSpacing(_) => {
+                EslintParityEslintSwitchColonSpacing::config_schema(generator)
+                    .or_else(|| EslintParityEslintSwitchColonSpacing::schema(generator))
+            }
+            Self::EslintParityEslintTemplateCurlySpacing(_) => {
+                EslintParityEslintTemplateCurlySpacing::config_schema(generator)
+                    .or_else(|| EslintParityEslintTemplateCurlySpacing::schema(generator))
+            }
+            Self::EslintParityEslintTemplateTagSpacing(_) => {
+                EslintParityEslintTemplateTagSpacing::config_schema(generator)
+                    .or_else(|| EslintParityEslintTemplateTagSpacing::schema(generator))
+            }
+            Self::EslintParityEslintWrapIife(_) => {
+                EslintParityEslintWrapIife::config_schema(generator)
+                    .or_else(|| EslintParityEslintWrapIife::schema(generator))
+            }
+            Self::EslintParityEslintWrapRegex(_) => {
+                EslintParityEslintWrapRegex::config_schema(generator)
+                    .or_else(|| EslintParityEslintWrapRegex::schema(generator))
+            }
+            Self::EslintParityEslintYieldStarSpacing(_) => {
+                EslintParityEslintYieldStarSpacing::config_schema(generator)
+                    .or_else(|| EslintParityEslintYieldStarSpacing::schema(generator))
             }
         }
     }
@@ -11663,24 +12827,157 @@ impl RuleEnum {
             Self::VueValidDefineOptions(_) => "vue",
             Self::VueValidDefineProps(_) => "vue",
             Self::VueValidNextTick(_) => "vue",
+            Self::EslintParityEslintArrowParens(_) => EslintParityEslintArrowParens::PLUGIN,
+            Self::EslintParityEslintArrowSpacing(_) => EslintParityEslintArrowSpacing::PLUGIN,
+            Self::EslintParityEslintBlockSpacing(_) => EslintParityEslintBlockSpacing::PLUGIN,
+            Self::EslintParityEslintBraceStyle(_) => EslintParityEslintBraceStyle::PLUGIN,
+            Self::EslintParityEslintCallbackReturn(_) => EslintParityEslintCallbackReturn::PLUGIN,
+            Self::EslintParityEslintCamelcase(_) => EslintParityEslintCamelcase::PLUGIN,
+            Self::EslintParityEslintCommaSpacing(_) => EslintParityEslintCommaSpacing::PLUGIN,
+            Self::EslintParityEslintConsistentReturn(_) => {
+                EslintParityEslintConsistentReturn::PLUGIN
+            }
+            Self::EslintParityEslintConsistentThis(_) => EslintParityEslintConsistentThis::PLUGIN,
+            Self::EslintParityEslintDotLocation(_) => EslintParityEslintDotLocation::PLUGIN,
+            Self::EslintParityEslintDotNotation(_) => EslintParityEslintDotNotation::PLUGIN,
+            Self::EslintParityEslintEolLast(_) => EslintParityEslintEolLast::PLUGIN,
+            Self::EslintParityEslintFuncCallSpacing(_) => EslintParityEslintFuncCallSpacing::PLUGIN,
+            Self::EslintParityEslintFunctionCallArgumentNewline(_) => {
+                EslintParityEslintFunctionCallArgumentNewline::PLUGIN
+            }
+            Self::EslintParityEslintGeneratorStarSpacing(_) => {
+                EslintParityEslintGeneratorStarSpacing::PLUGIN
+            }
+            Self::EslintParityEslintGlobalRequire(_) => EslintParityEslintGlobalRequire::PLUGIN,
+            Self::EslintParityEslintHandleCallbackErr(_) => {
+                EslintParityEslintHandleCallbackErr::PLUGIN
+            }
+            Self::EslintParityEslintIdBlacklist(_) => EslintParityEslintIdBlacklist::PLUGIN,
+            Self::EslintParityEslintImplicitArrowLinebreak(_) => {
+                EslintParityEslintImplicitArrowLinebreak::PLUGIN
+            }
             Self::EslintParityEslintIndent(_) => EslintParityEslintIndent::PLUGIN,
             Self::EslintParityEslintIndentLegacy(_) => EslintParityEslintIndentLegacy::PLUGIN,
             Self::EslintParityEslintJsxQuotes(_) => EslintParityEslintJsxQuotes::PLUGIN,
             Self::EslintParityEslintKeySpacing(_) => EslintParityEslintKeySpacing::PLUGIN,
+            Self::EslintParityEslintLineCommentPosition(_) => {
+                EslintParityEslintLineCommentPosition::PLUGIN
+            }
+            Self::EslintParityEslintLinebreakStyle(_) => EslintParityEslintLinebreakStyle::PLUGIN,
             Self::EslintParityEslintLinesAroundComment(_) => {
                 EslintParityEslintLinesAroundComment::PLUGIN
             }
             Self::EslintParityEslintMaxLen(_) => EslintParityEslintMaxLen::PLUGIN,
+            Self::EslintParityEslintMaxStatementsPerLine(_) => {
+                EslintParityEslintMaxStatementsPerLine::PLUGIN
+            }
             Self::EslintParityEslintMultilineCommentStyle(_) => {
                 EslintParityEslintMultilineCommentStyle::PLUGIN
             }
+            Self::EslintParityEslintMultilineTernary(_) => {
+                EslintParityEslintMultilineTernary::PLUGIN
+            }
+            Self::EslintParityEslintNewParens(_) => EslintParityEslintNewParens::PLUGIN,
+            Self::EslintParityEslintNewlinePerChainedCall(_) => {
+                EslintParityEslintNewlinePerChainedCall::PLUGIN
+            }
+            Self::EslintParityEslintNoBufferConstructor(_) => {
+                EslintParityEslintNoBufferConstructor::PLUGIN
+            }
+            Self::EslintParityEslintNoCatchShadow(_) => EslintParityEslintNoCatchShadow::PLUGIN,
+            Self::EslintParityEslintNoConfusingArrow(_) => {
+                EslintParityEslintNoConfusingArrow::PLUGIN
+            }
             Self::EslintParityEslintNoDebugger(_) => EslintParityEslintNoDebugger::PLUGIN,
+            Self::EslintParityEslintNoDupeArgs(_) => EslintParityEslintNoDupeArgs::PLUGIN,
             Self::EslintParityEslintNoExtraParens(_) => EslintParityEslintNoExtraParens::PLUGIN,
+            Self::EslintParityEslintNoExtraSemi(_) => EslintParityEslintNoExtraSemi::PLUGIN,
+            Self::EslintParityEslintNoFloatingDecimal(_) => {
+                EslintParityEslintNoFloatingDecimal::PLUGIN
+            }
+            Self::EslintParityEslintNoInvalidThis(_) => EslintParityEslintNoInvalidThis::PLUGIN,
+            Self::EslintParityEslintNoMixedOperators(_) => {
+                EslintParityEslintNoMixedOperators::PLUGIN
+            }
+            Self::EslintParityEslintNoMixedRequires(_) => EslintParityEslintNoMixedRequires::PLUGIN,
+            Self::EslintParityEslintNoMixedSpacesAndTabs(_) => {
+                EslintParityEslintNoMixedSpacesAndTabs::PLUGIN
+            }
+            Self::EslintParityEslintNoMultiSpaces(_) => EslintParityEslintNoMultiSpaces::PLUGIN,
+            Self::EslintParityEslintNoMultipleEmptyLines(_) => {
+                EslintParityEslintNoMultipleEmptyLines::PLUGIN
+            }
+            Self::EslintParityEslintNoNativeReassign(_) => {
+                EslintParityEslintNoNativeReassign::PLUGIN
+            }
+            Self::EslintParityEslintNoNegatedInLhs(_) => EslintParityEslintNoNegatedInLhs::PLUGIN,
+            Self::EslintParityEslintNoNewObject(_) => EslintParityEslintNoNewObject::PLUGIN,
+            Self::EslintParityEslintNoNewRequire(_) => EslintParityEslintNoNewRequire::PLUGIN,
+            Self::EslintParityEslintNoNewSymbol(_) => EslintParityEslintNoNewSymbol::PLUGIN,
+            Self::EslintParityEslintNoOctal(_) => EslintParityEslintNoOctal::PLUGIN,
+            Self::EslintParityEslintNoOctalEscape(_) => EslintParityEslintNoOctalEscape::PLUGIN,
+            Self::EslintParityEslintNoPathConcat(_) => EslintParityEslintNoPathConcat::PLUGIN,
+            Self::EslintParityEslintNoProcessEnv(_) => EslintParityEslintNoProcessEnv::PLUGIN,
+            Self::EslintParityEslintNoProcessExit(_) => EslintParityEslintNoProcessExit::PLUGIN,
+            Self::EslintParityEslintNoRestrictedModules(_) => {
+                EslintParityEslintNoRestrictedModules::PLUGIN
+            }
+            Self::EslintParityEslintNoRestrictedSyntax(_) => {
+                EslintParityEslintNoRestrictedSyntax::PLUGIN
+            }
+            Self::EslintParityEslintNoReturnAwait(_) => EslintParityEslintNoReturnAwait::PLUGIN,
+            Self::EslintParityEslintNoSpacedFunc(_) => EslintParityEslintNoSpacedFunc::PLUGIN,
+            Self::EslintParityEslintNoSync(_) => EslintParityEslintNoSync::PLUGIN,
+            Self::EslintParityEslintNoTabs(_) => EslintParityEslintNoTabs::PLUGIN,
+            Self::EslintParityEslintNoTrailingSpaces(_) => {
+                EslintParityEslintNoTrailingSpaces::PLUGIN
+            }
+            Self::EslintParityEslintNoUndefInit(_) => EslintParityEslintNoUndefInit::PLUGIN,
+            Self::EslintParityEslintNoWhitespaceBeforeProperty(_) => {
+                EslintParityEslintNoWhitespaceBeforeProperty::PLUGIN
+            }
+            Self::EslintParityEslintNonblockStatementBodyPosition(_) => {
+                EslintParityEslintNonblockStatementBodyPosition::PLUGIN
+            }
+            Self::EslintParityEslintObjectPropertyNewline(_) => {
+                EslintParityEslintObjectPropertyNewline::PLUGIN
+            }
+            Self::EslintParityEslintOneVarDeclarationPerLine(_) => {
+                EslintParityEslintOneVarDeclarationPerLine::PLUGIN
+            }
             Self::EslintParityEslintPaddingLineBetweenStatements(_) => {
                 EslintParityEslintPaddingLineBetweenStatements::PLUGIN
             }
+            Self::EslintParityEslintPreferReflect(_) => EslintParityEslintPreferReflect::PLUGIN,
+            Self::EslintParityEslintRequireAtomicUpdates(_) => {
+                EslintParityEslintRequireAtomicUpdates::PLUGIN
+            }
             Self::EslintParityEslintRestSpreadSpacing(_) => {
                 EslintParityEslintRestSpreadSpacing::PLUGIN
+            }
+            Self::EslintParityEslintSemiSpacing(_) => EslintParityEslintSemiSpacing::PLUGIN,
+            Self::EslintParityEslintSemiStyle(_) => EslintParityEslintSemiStyle::PLUGIN,
+            Self::EslintParityEslintSpaceBeforeBlocks(_) => {
+                EslintParityEslintSpaceBeforeBlocks::PLUGIN
+            }
+            Self::EslintParityEslintSpaceBeforeFunctionParen(_) => {
+                EslintParityEslintSpaceBeforeFunctionParen::PLUGIN
+            }
+            Self::EslintParityEslintSpaceInfixOps(_) => EslintParityEslintSpaceInfixOps::PLUGIN,
+            Self::EslintParityEslintStrict(_) => EslintParityEslintStrict::PLUGIN,
+            Self::EslintParityEslintSwitchColonSpacing(_) => {
+                EslintParityEslintSwitchColonSpacing::PLUGIN
+            }
+            Self::EslintParityEslintTemplateCurlySpacing(_) => {
+                EslintParityEslintTemplateCurlySpacing::PLUGIN
+            }
+            Self::EslintParityEslintTemplateTagSpacing(_) => {
+                EslintParityEslintTemplateTagSpacing::PLUGIN
+            }
+            Self::EslintParityEslintWrapIife(_) => EslintParityEslintWrapIife::PLUGIN,
+            Self::EslintParityEslintWrapRegex(_) => EslintParityEslintWrapRegex::PLUGIN,
+            Self::EslintParityEslintYieldStarSpacing(_) => {
+                EslintParityEslintYieldStarSpacing::PLUGIN
             }
         }
     }
@@ -12796,6 +14093,76 @@ impl RuleEnum {
             Self::VueReturnInComputedProperty(_) => Ok(Self::VueReturnInComputedProperty(
                 VueReturnInComputedProperty::from_configuration(value)?,
             )),
+            Self::EslintParityEslintArrowParens(_) => Ok(Self::EslintParityEslintArrowParens(
+                EslintParityEslintArrowParens::from_configuration(value)?,
+            )),
+            Self::EslintParityEslintArrowSpacing(_) => Ok(Self::EslintParityEslintArrowSpacing(
+                EslintParityEslintArrowSpacing::from_configuration(value)?,
+            )),
+            Self::EslintParityEslintBlockSpacing(_) => Ok(Self::EslintParityEslintBlockSpacing(
+                EslintParityEslintBlockSpacing::from_configuration(value)?,
+            )),
+            Self::EslintParityEslintBraceStyle(_) => Ok(Self::EslintParityEslintBraceStyle(
+                EslintParityEslintBraceStyle::from_configuration(value)?,
+            )),
+            Self::EslintParityEslintCallbackReturn(_) => {
+                Ok(Self::EslintParityEslintCallbackReturn(
+                    EslintParityEslintCallbackReturn::from_configuration(value)?,
+                ))
+            }
+            Self::EslintParityEslintCamelcase(_) => Ok(Self::EslintParityEslintCamelcase(
+                EslintParityEslintCamelcase::from_configuration(value)?,
+            )),
+            Self::EslintParityEslintCommaSpacing(_) => Ok(Self::EslintParityEslintCommaSpacing(
+                EslintParityEslintCommaSpacing::from_configuration(value)?,
+            )),
+            Self::EslintParityEslintConsistentReturn(_) => {
+                Ok(Self::EslintParityEslintConsistentReturn(
+                    EslintParityEslintConsistentReturn::from_configuration(value)?,
+                ))
+            }
+            Self::EslintParityEslintConsistentThis(_) => {
+                Ok(Self::EslintParityEslintConsistentThis(
+                    EslintParityEslintConsistentThis::from_configuration(value)?,
+                ))
+            }
+            Self::EslintParityEslintDotLocation(_) => Ok(Self::EslintParityEslintDotLocation(
+                EslintParityEslintDotLocation::from_configuration(value)?,
+            )),
+            Self::EslintParityEslintDotNotation(_) => Ok(Self::EslintParityEslintDotNotation(
+                EslintParityEslintDotNotation::from_configuration(value)?,
+            )),
+            Self::EslintParityEslintEolLast(_) => Ok(Self::EslintParityEslintEolLast(
+                EslintParityEslintEolLast::from_configuration(value)?,
+            )),
+            Self::EslintParityEslintFuncCallSpacing(_) => {
+                Ok(Self::EslintParityEslintFuncCallSpacing(
+                    EslintParityEslintFuncCallSpacing::from_configuration(value)?,
+                ))
+            }
+            Self::EslintParityEslintFunctionCallArgumentNewline(_) => {
+                Ok(Self::EslintParityEslintFunctionCallArgumentNewline(
+                    EslintParityEslintFunctionCallArgumentNewline::from_configuration(value)?,
+                ))
+            }
+            Self::EslintParityEslintGeneratorStarSpacing(_) => {
+                Ok(Self::EslintParityEslintGeneratorStarSpacing(
+                    EslintParityEslintGeneratorStarSpacing::from_configuration(value)?,
+                ))
+            }
+            Self::EslintParityEslintHandleCallbackErr(_) => {
+                Ok(Self::EslintParityEslintHandleCallbackErr(
+                    EslintParityEslintHandleCallbackErr::from_configuration(value)?,
+                ))
+            }
+            Self::EslintParityEslintIdBlacklist(_) => Ok(Self::EslintParityEslintIdBlacklist(
+                EslintParityEslintIdBlacklist::from_configuration(value)?,
+            )),
+            Self::EslintParityEslintImplicitArrowLinebreak(_) => {
+                Ok(Self::EslintParityEslintImplicitArrowLinebreak(
+                    EslintParityEslintImplicitArrowLinebreak::from_configuration(value)?,
+                ))
+            }
             Self::EslintParityEslintIndent(_) => Ok(Self::EslintParityEslintIndent(
                 EslintParityEslintIndent::from_configuration(value)?,
             )),
@@ -12808,6 +14175,16 @@ impl RuleEnum {
             Self::EslintParityEslintKeySpacing(_) => Ok(Self::EslintParityEslintKeySpacing(
                 EslintParityEslintKeySpacing::from_configuration(value)?,
             )),
+            Self::EslintParityEslintLineCommentPosition(_) => {
+                Ok(Self::EslintParityEslintLineCommentPosition(
+                    EslintParityEslintLineCommentPosition::from_configuration(value)?,
+                ))
+            }
+            Self::EslintParityEslintLinebreakStyle(_) => {
+                Ok(Self::EslintParityEslintLinebreakStyle(
+                    EslintParityEslintLinebreakStyle::from_configuration(value)?,
+                ))
+            }
             Self::EslintParityEslintLinesAroundComment(_) => {
                 Ok(Self::EslintParityEslintLinesAroundComment(
                     EslintParityEslintLinesAroundComment::from_configuration(value)?,
@@ -12816,22 +14193,165 @@ impl RuleEnum {
             Self::EslintParityEslintMaxLen(_) => Ok(Self::EslintParityEslintMaxLen(
                 EslintParityEslintMaxLen::from_configuration(value)?,
             )),
+            Self::EslintParityEslintMaxStatementsPerLine(_) => {
+                Ok(Self::EslintParityEslintMaxStatementsPerLine(
+                    EslintParityEslintMaxStatementsPerLine::from_configuration(value)?,
+                ))
+            }
             Self::EslintParityEslintMultilineCommentStyle(_) => {
                 Ok(Self::EslintParityEslintMultilineCommentStyle(
                     EslintParityEslintMultilineCommentStyle::from_configuration(value)?,
                 ))
             }
+            Self::EslintParityEslintMultilineTernary(_) => {
+                Ok(Self::EslintParityEslintMultilineTernary(
+                    EslintParityEslintMultilineTernary::from_configuration(value)?,
+                ))
+            }
+            Self::EslintParityEslintNewParens(_) => Ok(Self::EslintParityEslintNewParens(
+                EslintParityEslintNewParens::from_configuration(value)?,
+            )),
+            Self::EslintParityEslintNewlinePerChainedCall(_) => {
+                Ok(Self::EslintParityEslintNewlinePerChainedCall(
+                    EslintParityEslintNewlinePerChainedCall::from_configuration(value)?,
+                ))
+            }
+            Self::EslintParityEslintNoConfusingArrow(_) => {
+                Ok(Self::EslintParityEslintNoConfusingArrow(
+                    EslintParityEslintNoConfusingArrow::from_configuration(value)?,
+                ))
+            }
             Self::EslintParityEslintNoExtraParens(_) => Ok(Self::EslintParityEslintNoExtraParens(
                 EslintParityEslintNoExtraParens::from_configuration(value)?,
             )),
+            Self::EslintParityEslintNoInvalidThis(_) => Ok(Self::EslintParityEslintNoInvalidThis(
+                EslintParityEslintNoInvalidThis::from_configuration(value)?,
+            )),
+            Self::EslintParityEslintNoMixedOperators(_) => {
+                Ok(Self::EslintParityEslintNoMixedOperators(
+                    EslintParityEslintNoMixedOperators::from_configuration(value)?,
+                ))
+            }
+            Self::EslintParityEslintNoMixedRequires(_) => {
+                Ok(Self::EslintParityEslintNoMixedRequires(
+                    EslintParityEslintNoMixedRequires::from_configuration(value)?,
+                ))
+            }
+            Self::EslintParityEslintNoMixedSpacesAndTabs(_) => {
+                Ok(Self::EslintParityEslintNoMixedSpacesAndTabs(
+                    EslintParityEslintNoMixedSpacesAndTabs::from_configuration(value)?,
+                ))
+            }
+            Self::EslintParityEslintNoMultiSpaces(_) => Ok(Self::EslintParityEslintNoMultiSpaces(
+                EslintParityEslintNoMultiSpaces::from_configuration(value)?,
+            )),
+            Self::EslintParityEslintNoMultipleEmptyLines(_) => {
+                Ok(Self::EslintParityEslintNoMultipleEmptyLines(
+                    EslintParityEslintNoMultipleEmptyLines::from_configuration(value)?,
+                ))
+            }
+            Self::EslintParityEslintNoNativeReassign(_) => {
+                Ok(Self::EslintParityEslintNoNativeReassign(
+                    EslintParityEslintNoNativeReassign::from_configuration(value)?,
+                ))
+            }
+            Self::EslintParityEslintNoRestrictedModules(_) => {
+                Ok(Self::EslintParityEslintNoRestrictedModules(
+                    EslintParityEslintNoRestrictedModules::from_configuration(value)?,
+                ))
+            }
+            Self::EslintParityEslintNoRestrictedSyntax(_) => {
+                Ok(Self::EslintParityEslintNoRestrictedSyntax(
+                    EslintParityEslintNoRestrictedSyntax::from_configuration(value)?,
+                ))
+            }
+            Self::EslintParityEslintNoSync(_) => Ok(Self::EslintParityEslintNoSync(
+                EslintParityEslintNoSync::from_configuration(value)?,
+            )),
+            Self::EslintParityEslintNoTabs(_) => Ok(Self::EslintParityEslintNoTabs(
+                EslintParityEslintNoTabs::from_configuration(value)?,
+            )),
+            Self::EslintParityEslintNoTrailingSpaces(_) => {
+                Ok(Self::EslintParityEslintNoTrailingSpaces(
+                    EslintParityEslintNoTrailingSpaces::from_configuration(value)?,
+                ))
+            }
+            Self::EslintParityEslintNonblockStatementBodyPosition(_) => {
+                Ok(Self::EslintParityEslintNonblockStatementBodyPosition(
+                    EslintParityEslintNonblockStatementBodyPosition::from_configuration(value)?,
+                ))
+            }
+            Self::EslintParityEslintObjectPropertyNewline(_) => {
+                Ok(Self::EslintParityEslintObjectPropertyNewline(
+                    EslintParityEslintObjectPropertyNewline::from_configuration(value)?,
+                ))
+            }
+            Self::EslintParityEslintOneVarDeclarationPerLine(_) => {
+                Ok(Self::EslintParityEslintOneVarDeclarationPerLine(
+                    EslintParityEslintOneVarDeclarationPerLine::from_configuration(value)?,
+                ))
+            }
             Self::EslintParityEslintPaddingLineBetweenStatements(_) => {
                 Ok(Self::EslintParityEslintPaddingLineBetweenStatements(
                     EslintParityEslintPaddingLineBetweenStatements::from_configuration(value)?,
                 ))
             }
+            Self::EslintParityEslintPreferReflect(_) => Ok(Self::EslintParityEslintPreferReflect(
+                EslintParityEslintPreferReflect::from_configuration(value)?,
+            )),
+            Self::EslintParityEslintRequireAtomicUpdates(_) => {
+                Ok(Self::EslintParityEslintRequireAtomicUpdates(
+                    EslintParityEslintRequireAtomicUpdates::from_configuration(value)?,
+                ))
+            }
             Self::EslintParityEslintRestSpreadSpacing(_) => {
                 Ok(Self::EslintParityEslintRestSpreadSpacing(
                     EslintParityEslintRestSpreadSpacing::from_configuration(value)?,
+                ))
+            }
+            Self::EslintParityEslintSemiSpacing(_) => Ok(Self::EslintParityEslintSemiSpacing(
+                EslintParityEslintSemiSpacing::from_configuration(value)?,
+            )),
+            Self::EslintParityEslintSemiStyle(_) => Ok(Self::EslintParityEslintSemiStyle(
+                EslintParityEslintSemiStyle::from_configuration(value)?,
+            )),
+            Self::EslintParityEslintSpaceBeforeBlocks(_) => {
+                Ok(Self::EslintParityEslintSpaceBeforeBlocks(
+                    EslintParityEslintSpaceBeforeBlocks::from_configuration(value)?,
+                ))
+            }
+            Self::EslintParityEslintSpaceBeforeFunctionParen(_) => {
+                Ok(Self::EslintParityEslintSpaceBeforeFunctionParen(
+                    EslintParityEslintSpaceBeforeFunctionParen::from_configuration(value)?,
+                ))
+            }
+            Self::EslintParityEslintSpaceInfixOps(_) => Ok(Self::EslintParityEslintSpaceInfixOps(
+                EslintParityEslintSpaceInfixOps::from_configuration(value)?,
+            )),
+            Self::EslintParityEslintStrict(_) => Ok(Self::EslintParityEslintStrict(
+                EslintParityEslintStrict::from_configuration(value)?,
+            )),
+            Self::EslintParityEslintSwitchColonSpacing(_) => {
+                Ok(Self::EslintParityEslintSwitchColonSpacing(
+                    EslintParityEslintSwitchColonSpacing::from_configuration(value)?,
+                ))
+            }
+            Self::EslintParityEslintTemplateCurlySpacing(_) => {
+                Ok(Self::EslintParityEslintTemplateCurlySpacing(
+                    EslintParityEslintTemplateCurlySpacing::from_configuration(value)?,
+                ))
+            }
+            Self::EslintParityEslintTemplateTagSpacing(_) => {
+                Ok(Self::EslintParityEslintTemplateTagSpacing(
+                    EslintParityEslintTemplateTagSpacing::from_configuration(value)?,
+                ))
+            }
+            Self::EslintParityEslintWrapIife(_) => Ok(Self::EslintParityEslintWrapIife(
+                EslintParityEslintWrapIife::from_configuration(value)?,
+            )),
+            Self::EslintParityEslintYieldStarSpacing(_) => {
+                Ok(Self::EslintParityEslintYieldStarSpacing(
+                    EslintParityEslintYieldStarSpacing::from_configuration(value)?,
                 ))
             }
             _ => Ok(default_rule(self.id()).clone()),
@@ -13768,17 +15288,90 @@ impl RuleEnum {
             Self::VueValidDefineOptions(rule) => rule.run(node, ctx),
             Self::VueValidDefineProps(rule) => rule.run(node, ctx),
             Self::VueValidNextTick(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintArrowParens(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintArrowSpacing(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintBlockSpacing(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintBraceStyle(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintCallbackReturn(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintCamelcase(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintCommaSpacing(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintConsistentReturn(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintConsistentThis(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintDotLocation(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintDotNotation(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintEolLast(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintFuncCallSpacing(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintFunctionCallArgumentNewline(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintGeneratorStarSpacing(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintGlobalRequire(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintHandleCallbackErr(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintIdBlacklist(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintImplicitArrowLinebreak(rule) => rule.run(node, ctx),
             Self::EslintParityEslintIndent(rule) => rule.run(node, ctx),
             Self::EslintParityEslintIndentLegacy(rule) => rule.run(node, ctx),
             Self::EslintParityEslintJsxQuotes(rule) => rule.run(node, ctx),
             Self::EslintParityEslintKeySpacing(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintLineCommentPosition(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintLinebreakStyle(rule) => rule.run(node, ctx),
             Self::EslintParityEslintLinesAroundComment(rule) => rule.run(node, ctx),
             Self::EslintParityEslintMaxLen(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintMaxStatementsPerLine(rule) => rule.run(node, ctx),
             Self::EslintParityEslintMultilineCommentStyle(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintMultilineTernary(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintNewParens(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintNewlinePerChainedCall(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintNoBufferConstructor(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintNoCatchShadow(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintNoConfusingArrow(rule) => rule.run(node, ctx),
             Self::EslintParityEslintNoDebugger(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintNoDupeArgs(rule) => rule.run(node, ctx),
             Self::EslintParityEslintNoExtraParens(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintNoExtraSemi(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintNoFloatingDecimal(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintNoInvalidThis(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintNoMixedOperators(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintNoMixedRequires(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintNoMixedSpacesAndTabs(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintNoMultiSpaces(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintNoMultipleEmptyLines(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintNoNativeReassign(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintNoNegatedInLhs(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintNoNewObject(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintNoNewRequire(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintNoNewSymbol(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintNoOctal(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintNoOctalEscape(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintNoPathConcat(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintNoProcessEnv(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintNoProcessExit(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintNoRestrictedModules(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintNoRestrictedSyntax(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintNoReturnAwait(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintNoSpacedFunc(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintNoSync(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintNoTabs(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintNoTrailingSpaces(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintNoUndefInit(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintNoWhitespaceBeforeProperty(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintNonblockStatementBodyPosition(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintObjectPropertyNewline(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintOneVarDeclarationPerLine(rule) => rule.run(node, ctx),
             Self::EslintParityEslintPaddingLineBetweenStatements(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintPreferReflect(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintRequireAtomicUpdates(rule) => rule.run(node, ctx),
             Self::EslintParityEslintRestSpreadSpacing(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintSemiSpacing(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintSemiStyle(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintSpaceBeforeBlocks(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintSpaceBeforeFunctionParen(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintSpaceInfixOps(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintStrict(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintSwitchColonSpacing(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintTemplateCurlySpacing(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintTemplateTagSpacing(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintWrapIife(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintWrapRegex(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintYieldStarSpacing(rule) => rule.run(node, ctx),
         }
     }
     pub(crate) fn run<'a, const TIMINGS: bool>(
@@ -14685,17 +16278,90 @@ impl RuleEnum {
             Self::VueValidDefineOptions(rule) => rule.run_once(ctx),
             Self::VueValidDefineProps(rule) => rule.run_once(ctx),
             Self::VueValidNextTick(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintArrowParens(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintArrowSpacing(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintBlockSpacing(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintBraceStyle(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintCallbackReturn(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintCamelcase(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintCommaSpacing(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintConsistentReturn(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintConsistentThis(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintDotLocation(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintDotNotation(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintEolLast(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintFuncCallSpacing(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintFunctionCallArgumentNewline(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintGeneratorStarSpacing(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintGlobalRequire(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintHandleCallbackErr(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintIdBlacklist(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintImplicitArrowLinebreak(rule) => rule.run_once(ctx),
             Self::EslintParityEslintIndent(rule) => rule.run_once(ctx),
             Self::EslintParityEslintIndentLegacy(rule) => rule.run_once(ctx),
             Self::EslintParityEslintJsxQuotes(rule) => rule.run_once(ctx),
             Self::EslintParityEslintKeySpacing(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintLineCommentPosition(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintLinebreakStyle(rule) => rule.run_once(ctx),
             Self::EslintParityEslintLinesAroundComment(rule) => rule.run_once(ctx),
             Self::EslintParityEslintMaxLen(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintMaxStatementsPerLine(rule) => rule.run_once(ctx),
             Self::EslintParityEslintMultilineCommentStyle(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintMultilineTernary(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintNewParens(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintNewlinePerChainedCall(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintNoBufferConstructor(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintNoCatchShadow(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintNoConfusingArrow(rule) => rule.run_once(ctx),
             Self::EslintParityEslintNoDebugger(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintNoDupeArgs(rule) => rule.run_once(ctx),
             Self::EslintParityEslintNoExtraParens(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintNoExtraSemi(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintNoFloatingDecimal(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintNoInvalidThis(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintNoMixedOperators(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintNoMixedRequires(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintNoMixedSpacesAndTabs(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintNoMultiSpaces(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintNoMultipleEmptyLines(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintNoNativeReassign(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintNoNegatedInLhs(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintNoNewObject(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintNoNewRequire(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintNoNewSymbol(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintNoOctal(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintNoOctalEscape(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintNoPathConcat(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintNoProcessEnv(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintNoProcessExit(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintNoRestrictedModules(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintNoRestrictedSyntax(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintNoReturnAwait(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintNoSpacedFunc(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintNoSync(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintNoTabs(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintNoTrailingSpaces(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintNoUndefInit(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintNoWhitespaceBeforeProperty(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintNonblockStatementBodyPosition(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintObjectPropertyNewline(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintOneVarDeclarationPerLine(rule) => rule.run_once(ctx),
             Self::EslintParityEslintPaddingLineBetweenStatements(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintPreferReflect(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintRequireAtomicUpdates(rule) => rule.run_once(ctx),
             Self::EslintParityEslintRestSpreadSpacing(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintSemiSpacing(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintSemiStyle(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintSpaceBeforeBlocks(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintSpaceBeforeFunctionParen(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintSpaceInfixOps(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintStrict(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintSwitchColonSpacing(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintTemplateCurlySpacing(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintTemplateTagSpacing(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintWrapIife(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintWrapRegex(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintYieldStarSpacing(rule) => rule.run_once(ctx),
         }
     }
     pub(crate) fn run_once<const TIMINGS: bool>(
@@ -15600,17 +17266,90 @@ impl RuleEnum {
             Self::VueValidDefineOptions(rule) => rule.should_run(ctx),
             Self::VueValidDefineProps(rule) => rule.should_run(ctx),
             Self::VueValidNextTick(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintArrowParens(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintArrowSpacing(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintBlockSpacing(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintBraceStyle(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintCallbackReturn(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintCamelcase(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintCommaSpacing(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintConsistentReturn(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintConsistentThis(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintDotLocation(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintDotNotation(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintEolLast(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintFuncCallSpacing(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintFunctionCallArgumentNewline(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintGeneratorStarSpacing(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintGlobalRequire(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintHandleCallbackErr(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintIdBlacklist(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintImplicitArrowLinebreak(rule) => rule.should_run(ctx),
             Self::EslintParityEslintIndent(rule) => rule.should_run(ctx),
             Self::EslintParityEslintIndentLegacy(rule) => rule.should_run(ctx),
             Self::EslintParityEslintJsxQuotes(rule) => rule.should_run(ctx),
             Self::EslintParityEslintKeySpacing(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintLineCommentPosition(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintLinebreakStyle(rule) => rule.should_run(ctx),
             Self::EslintParityEslintLinesAroundComment(rule) => rule.should_run(ctx),
             Self::EslintParityEslintMaxLen(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintMaxStatementsPerLine(rule) => rule.should_run(ctx),
             Self::EslintParityEslintMultilineCommentStyle(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintMultilineTernary(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintNewParens(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintNewlinePerChainedCall(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintNoBufferConstructor(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintNoCatchShadow(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintNoConfusingArrow(rule) => rule.should_run(ctx),
             Self::EslintParityEslintNoDebugger(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintNoDupeArgs(rule) => rule.should_run(ctx),
             Self::EslintParityEslintNoExtraParens(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintNoExtraSemi(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintNoFloatingDecimal(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintNoInvalidThis(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintNoMixedOperators(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintNoMixedRequires(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintNoMixedSpacesAndTabs(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintNoMultiSpaces(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintNoMultipleEmptyLines(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintNoNativeReassign(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintNoNegatedInLhs(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintNoNewObject(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintNoNewRequire(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintNoNewSymbol(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintNoOctal(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintNoOctalEscape(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintNoPathConcat(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintNoProcessEnv(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintNoProcessExit(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintNoRestrictedModules(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintNoRestrictedSyntax(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintNoReturnAwait(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintNoSpacedFunc(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintNoSync(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintNoTabs(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintNoTrailingSpaces(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintNoUndefInit(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintNoWhitespaceBeforeProperty(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintNonblockStatementBodyPosition(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintObjectPropertyNewline(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintOneVarDeclarationPerLine(rule) => rule.should_run(ctx),
             Self::EslintParityEslintPaddingLineBetweenStatements(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintPreferReflect(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintRequireAtomicUpdates(rule) => rule.should_run(ctx),
             Self::EslintParityEslintRestSpreadSpacing(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintSemiSpacing(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintSemiStyle(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintSpaceBeforeBlocks(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintSpaceBeforeFunctionParen(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintSpaceInfixOps(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintStrict(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintSwitchColonSpacing(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintTemplateCurlySpacing(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintTemplateTagSpacing(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintWrapIife(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintWrapRegex(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintYieldStarSpacing(rule) => rule.should_run(ctx),
         }
     }
     #[doc = r" Whether this rule comes from `ESLINT_PARITY_RULES`. Their IDs follow the upstream ones."]
@@ -16655,24 +18394,157 @@ impl RuleEnum {
             Self::VueValidDefineOptions(_) => VueValidDefineOptions::FLAGS,
             Self::VueValidDefineProps(_) => VueValidDefineProps::FLAGS,
             Self::VueValidNextTick(_) => VueValidNextTick::FLAGS,
+            Self::EslintParityEslintArrowParens(_) => EslintParityEslintArrowParens::FLAGS,
+            Self::EslintParityEslintArrowSpacing(_) => EslintParityEslintArrowSpacing::FLAGS,
+            Self::EslintParityEslintBlockSpacing(_) => EslintParityEslintBlockSpacing::FLAGS,
+            Self::EslintParityEslintBraceStyle(_) => EslintParityEslintBraceStyle::FLAGS,
+            Self::EslintParityEslintCallbackReturn(_) => EslintParityEslintCallbackReturn::FLAGS,
+            Self::EslintParityEslintCamelcase(_) => EslintParityEslintCamelcase::FLAGS,
+            Self::EslintParityEslintCommaSpacing(_) => EslintParityEslintCommaSpacing::FLAGS,
+            Self::EslintParityEslintConsistentReturn(_) => {
+                EslintParityEslintConsistentReturn::FLAGS
+            }
+            Self::EslintParityEslintConsistentThis(_) => EslintParityEslintConsistentThis::FLAGS,
+            Self::EslintParityEslintDotLocation(_) => EslintParityEslintDotLocation::FLAGS,
+            Self::EslintParityEslintDotNotation(_) => EslintParityEslintDotNotation::FLAGS,
+            Self::EslintParityEslintEolLast(_) => EslintParityEslintEolLast::FLAGS,
+            Self::EslintParityEslintFuncCallSpacing(_) => EslintParityEslintFuncCallSpacing::FLAGS,
+            Self::EslintParityEslintFunctionCallArgumentNewline(_) => {
+                EslintParityEslintFunctionCallArgumentNewline::FLAGS
+            }
+            Self::EslintParityEslintGeneratorStarSpacing(_) => {
+                EslintParityEslintGeneratorStarSpacing::FLAGS
+            }
+            Self::EslintParityEslintGlobalRequire(_) => EslintParityEslintGlobalRequire::FLAGS,
+            Self::EslintParityEslintHandleCallbackErr(_) => {
+                EslintParityEslintHandleCallbackErr::FLAGS
+            }
+            Self::EslintParityEslintIdBlacklist(_) => EslintParityEslintIdBlacklist::FLAGS,
+            Self::EslintParityEslintImplicitArrowLinebreak(_) => {
+                EslintParityEslintImplicitArrowLinebreak::FLAGS
+            }
             Self::EslintParityEslintIndent(_) => EslintParityEslintIndent::FLAGS,
             Self::EslintParityEslintIndentLegacy(_) => EslintParityEslintIndentLegacy::FLAGS,
             Self::EslintParityEslintJsxQuotes(_) => EslintParityEslintJsxQuotes::FLAGS,
             Self::EslintParityEslintKeySpacing(_) => EslintParityEslintKeySpacing::FLAGS,
+            Self::EslintParityEslintLineCommentPosition(_) => {
+                EslintParityEslintLineCommentPosition::FLAGS
+            }
+            Self::EslintParityEslintLinebreakStyle(_) => EslintParityEslintLinebreakStyle::FLAGS,
             Self::EslintParityEslintLinesAroundComment(_) => {
                 EslintParityEslintLinesAroundComment::FLAGS
             }
             Self::EslintParityEslintMaxLen(_) => EslintParityEslintMaxLen::FLAGS,
+            Self::EslintParityEslintMaxStatementsPerLine(_) => {
+                EslintParityEslintMaxStatementsPerLine::FLAGS
+            }
             Self::EslintParityEslintMultilineCommentStyle(_) => {
                 EslintParityEslintMultilineCommentStyle::FLAGS
             }
+            Self::EslintParityEslintMultilineTernary(_) => {
+                EslintParityEslintMultilineTernary::FLAGS
+            }
+            Self::EslintParityEslintNewParens(_) => EslintParityEslintNewParens::FLAGS,
+            Self::EslintParityEslintNewlinePerChainedCall(_) => {
+                EslintParityEslintNewlinePerChainedCall::FLAGS
+            }
+            Self::EslintParityEslintNoBufferConstructor(_) => {
+                EslintParityEslintNoBufferConstructor::FLAGS
+            }
+            Self::EslintParityEslintNoCatchShadow(_) => EslintParityEslintNoCatchShadow::FLAGS,
+            Self::EslintParityEslintNoConfusingArrow(_) => {
+                EslintParityEslintNoConfusingArrow::FLAGS
+            }
             Self::EslintParityEslintNoDebugger(_) => EslintParityEslintNoDebugger::FLAGS,
+            Self::EslintParityEslintNoDupeArgs(_) => EslintParityEslintNoDupeArgs::FLAGS,
             Self::EslintParityEslintNoExtraParens(_) => EslintParityEslintNoExtraParens::FLAGS,
+            Self::EslintParityEslintNoExtraSemi(_) => EslintParityEslintNoExtraSemi::FLAGS,
+            Self::EslintParityEslintNoFloatingDecimal(_) => {
+                EslintParityEslintNoFloatingDecimal::FLAGS
+            }
+            Self::EslintParityEslintNoInvalidThis(_) => EslintParityEslintNoInvalidThis::FLAGS,
+            Self::EslintParityEslintNoMixedOperators(_) => {
+                EslintParityEslintNoMixedOperators::FLAGS
+            }
+            Self::EslintParityEslintNoMixedRequires(_) => EslintParityEslintNoMixedRequires::FLAGS,
+            Self::EslintParityEslintNoMixedSpacesAndTabs(_) => {
+                EslintParityEslintNoMixedSpacesAndTabs::FLAGS
+            }
+            Self::EslintParityEslintNoMultiSpaces(_) => EslintParityEslintNoMultiSpaces::FLAGS,
+            Self::EslintParityEslintNoMultipleEmptyLines(_) => {
+                EslintParityEslintNoMultipleEmptyLines::FLAGS
+            }
+            Self::EslintParityEslintNoNativeReassign(_) => {
+                EslintParityEslintNoNativeReassign::FLAGS
+            }
+            Self::EslintParityEslintNoNegatedInLhs(_) => EslintParityEslintNoNegatedInLhs::FLAGS,
+            Self::EslintParityEslintNoNewObject(_) => EslintParityEslintNoNewObject::FLAGS,
+            Self::EslintParityEslintNoNewRequire(_) => EslintParityEslintNoNewRequire::FLAGS,
+            Self::EslintParityEslintNoNewSymbol(_) => EslintParityEslintNoNewSymbol::FLAGS,
+            Self::EslintParityEslintNoOctal(_) => EslintParityEslintNoOctal::FLAGS,
+            Self::EslintParityEslintNoOctalEscape(_) => EslintParityEslintNoOctalEscape::FLAGS,
+            Self::EslintParityEslintNoPathConcat(_) => EslintParityEslintNoPathConcat::FLAGS,
+            Self::EslintParityEslintNoProcessEnv(_) => EslintParityEslintNoProcessEnv::FLAGS,
+            Self::EslintParityEslintNoProcessExit(_) => EslintParityEslintNoProcessExit::FLAGS,
+            Self::EslintParityEslintNoRestrictedModules(_) => {
+                EslintParityEslintNoRestrictedModules::FLAGS
+            }
+            Self::EslintParityEslintNoRestrictedSyntax(_) => {
+                EslintParityEslintNoRestrictedSyntax::FLAGS
+            }
+            Self::EslintParityEslintNoReturnAwait(_) => EslintParityEslintNoReturnAwait::FLAGS,
+            Self::EslintParityEslintNoSpacedFunc(_) => EslintParityEslintNoSpacedFunc::FLAGS,
+            Self::EslintParityEslintNoSync(_) => EslintParityEslintNoSync::FLAGS,
+            Self::EslintParityEslintNoTabs(_) => EslintParityEslintNoTabs::FLAGS,
+            Self::EslintParityEslintNoTrailingSpaces(_) => {
+                EslintParityEslintNoTrailingSpaces::FLAGS
+            }
+            Self::EslintParityEslintNoUndefInit(_) => EslintParityEslintNoUndefInit::FLAGS,
+            Self::EslintParityEslintNoWhitespaceBeforeProperty(_) => {
+                EslintParityEslintNoWhitespaceBeforeProperty::FLAGS
+            }
+            Self::EslintParityEslintNonblockStatementBodyPosition(_) => {
+                EslintParityEslintNonblockStatementBodyPosition::FLAGS
+            }
+            Self::EslintParityEslintObjectPropertyNewline(_) => {
+                EslintParityEslintObjectPropertyNewline::FLAGS
+            }
+            Self::EslintParityEslintOneVarDeclarationPerLine(_) => {
+                EslintParityEslintOneVarDeclarationPerLine::FLAGS
+            }
             Self::EslintParityEslintPaddingLineBetweenStatements(_) => {
                 EslintParityEslintPaddingLineBetweenStatements::FLAGS
             }
+            Self::EslintParityEslintPreferReflect(_) => EslintParityEslintPreferReflect::FLAGS,
+            Self::EslintParityEslintRequireAtomicUpdates(_) => {
+                EslintParityEslintRequireAtomicUpdates::FLAGS
+            }
             Self::EslintParityEslintRestSpreadSpacing(_) => {
                 EslintParityEslintRestSpreadSpacing::FLAGS
+            }
+            Self::EslintParityEslintSemiSpacing(_) => EslintParityEslintSemiSpacing::FLAGS,
+            Self::EslintParityEslintSemiStyle(_) => EslintParityEslintSemiStyle::FLAGS,
+            Self::EslintParityEslintSpaceBeforeBlocks(_) => {
+                EslintParityEslintSpaceBeforeBlocks::FLAGS
+            }
+            Self::EslintParityEslintSpaceBeforeFunctionParen(_) => {
+                EslintParityEslintSpaceBeforeFunctionParen::FLAGS
+            }
+            Self::EslintParityEslintSpaceInfixOps(_) => EslintParityEslintSpaceInfixOps::FLAGS,
+            Self::EslintParityEslintStrict(_) => EslintParityEslintStrict::FLAGS,
+            Self::EslintParityEslintSwitchColonSpacing(_) => {
+                EslintParityEslintSwitchColonSpacing::FLAGS
+            }
+            Self::EslintParityEslintTemplateCurlySpacing(_) => {
+                EslintParityEslintTemplateCurlySpacing::FLAGS
+            }
+            Self::EslintParityEslintTemplateTagSpacing(_) => {
+                EslintParityEslintTemplateTagSpacing::FLAGS
+            }
+            Self::EslintParityEslintWrapIife(_) => EslintParityEslintWrapIife::FLAGS,
+            Self::EslintParityEslintWrapRegex(_) => EslintParityEslintWrapRegex::FLAGS,
+            Self::EslintParityEslintYieldStarSpacing(_) => {
+                EslintParityEslintYieldStarSpacing::FLAGS
             }
         }
     }
@@ -17766,24 +19638,161 @@ impl RuleEnum {
             Self::VueValidDefineOptions(_) => VueValidDefineOptions::VERSION,
             Self::VueValidDefineProps(_) => VueValidDefineProps::VERSION,
             Self::VueValidNextTick(_) => VueValidNextTick::VERSION,
+            Self::EslintParityEslintArrowParens(_) => EslintParityEslintArrowParens::VERSION,
+            Self::EslintParityEslintArrowSpacing(_) => EslintParityEslintArrowSpacing::VERSION,
+            Self::EslintParityEslintBlockSpacing(_) => EslintParityEslintBlockSpacing::VERSION,
+            Self::EslintParityEslintBraceStyle(_) => EslintParityEslintBraceStyle::VERSION,
+            Self::EslintParityEslintCallbackReturn(_) => EslintParityEslintCallbackReturn::VERSION,
+            Self::EslintParityEslintCamelcase(_) => EslintParityEslintCamelcase::VERSION,
+            Self::EslintParityEslintCommaSpacing(_) => EslintParityEslintCommaSpacing::VERSION,
+            Self::EslintParityEslintConsistentReturn(_) => {
+                EslintParityEslintConsistentReturn::VERSION
+            }
+            Self::EslintParityEslintConsistentThis(_) => EslintParityEslintConsistentThis::VERSION,
+            Self::EslintParityEslintDotLocation(_) => EslintParityEslintDotLocation::VERSION,
+            Self::EslintParityEslintDotNotation(_) => EslintParityEslintDotNotation::VERSION,
+            Self::EslintParityEslintEolLast(_) => EslintParityEslintEolLast::VERSION,
+            Self::EslintParityEslintFuncCallSpacing(_) => {
+                EslintParityEslintFuncCallSpacing::VERSION
+            }
+            Self::EslintParityEslintFunctionCallArgumentNewline(_) => {
+                EslintParityEslintFunctionCallArgumentNewline::VERSION
+            }
+            Self::EslintParityEslintGeneratorStarSpacing(_) => {
+                EslintParityEslintGeneratorStarSpacing::VERSION
+            }
+            Self::EslintParityEslintGlobalRequire(_) => EslintParityEslintGlobalRequire::VERSION,
+            Self::EslintParityEslintHandleCallbackErr(_) => {
+                EslintParityEslintHandleCallbackErr::VERSION
+            }
+            Self::EslintParityEslintIdBlacklist(_) => EslintParityEslintIdBlacklist::VERSION,
+            Self::EslintParityEslintImplicitArrowLinebreak(_) => {
+                EslintParityEslintImplicitArrowLinebreak::VERSION
+            }
             Self::EslintParityEslintIndent(_) => EslintParityEslintIndent::VERSION,
             Self::EslintParityEslintIndentLegacy(_) => EslintParityEslintIndentLegacy::VERSION,
             Self::EslintParityEslintJsxQuotes(_) => EslintParityEslintJsxQuotes::VERSION,
             Self::EslintParityEslintKeySpacing(_) => EslintParityEslintKeySpacing::VERSION,
+            Self::EslintParityEslintLineCommentPosition(_) => {
+                EslintParityEslintLineCommentPosition::VERSION
+            }
+            Self::EslintParityEslintLinebreakStyle(_) => EslintParityEslintLinebreakStyle::VERSION,
             Self::EslintParityEslintLinesAroundComment(_) => {
                 EslintParityEslintLinesAroundComment::VERSION
             }
             Self::EslintParityEslintMaxLen(_) => EslintParityEslintMaxLen::VERSION,
+            Self::EslintParityEslintMaxStatementsPerLine(_) => {
+                EslintParityEslintMaxStatementsPerLine::VERSION
+            }
             Self::EslintParityEslintMultilineCommentStyle(_) => {
                 EslintParityEslintMultilineCommentStyle::VERSION
             }
+            Self::EslintParityEslintMultilineTernary(_) => {
+                EslintParityEslintMultilineTernary::VERSION
+            }
+            Self::EslintParityEslintNewParens(_) => EslintParityEslintNewParens::VERSION,
+            Self::EslintParityEslintNewlinePerChainedCall(_) => {
+                EslintParityEslintNewlinePerChainedCall::VERSION
+            }
+            Self::EslintParityEslintNoBufferConstructor(_) => {
+                EslintParityEslintNoBufferConstructor::VERSION
+            }
+            Self::EslintParityEslintNoCatchShadow(_) => EslintParityEslintNoCatchShadow::VERSION,
+            Self::EslintParityEslintNoConfusingArrow(_) => {
+                EslintParityEslintNoConfusingArrow::VERSION
+            }
             Self::EslintParityEslintNoDebugger(_) => EslintParityEslintNoDebugger::VERSION,
+            Self::EslintParityEslintNoDupeArgs(_) => EslintParityEslintNoDupeArgs::VERSION,
             Self::EslintParityEslintNoExtraParens(_) => EslintParityEslintNoExtraParens::VERSION,
+            Self::EslintParityEslintNoExtraSemi(_) => EslintParityEslintNoExtraSemi::VERSION,
+            Self::EslintParityEslintNoFloatingDecimal(_) => {
+                EslintParityEslintNoFloatingDecimal::VERSION
+            }
+            Self::EslintParityEslintNoInvalidThis(_) => EslintParityEslintNoInvalidThis::VERSION,
+            Self::EslintParityEslintNoMixedOperators(_) => {
+                EslintParityEslintNoMixedOperators::VERSION
+            }
+            Self::EslintParityEslintNoMixedRequires(_) => {
+                EslintParityEslintNoMixedRequires::VERSION
+            }
+            Self::EslintParityEslintNoMixedSpacesAndTabs(_) => {
+                EslintParityEslintNoMixedSpacesAndTabs::VERSION
+            }
+            Self::EslintParityEslintNoMultiSpaces(_) => EslintParityEslintNoMultiSpaces::VERSION,
+            Self::EslintParityEslintNoMultipleEmptyLines(_) => {
+                EslintParityEslintNoMultipleEmptyLines::VERSION
+            }
+            Self::EslintParityEslintNoNativeReassign(_) => {
+                EslintParityEslintNoNativeReassign::VERSION
+            }
+            Self::EslintParityEslintNoNegatedInLhs(_) => EslintParityEslintNoNegatedInLhs::VERSION,
+            Self::EslintParityEslintNoNewObject(_) => EslintParityEslintNoNewObject::VERSION,
+            Self::EslintParityEslintNoNewRequire(_) => EslintParityEslintNoNewRequire::VERSION,
+            Self::EslintParityEslintNoNewSymbol(_) => EslintParityEslintNoNewSymbol::VERSION,
+            Self::EslintParityEslintNoOctal(_) => EslintParityEslintNoOctal::VERSION,
+            Self::EslintParityEslintNoOctalEscape(_) => EslintParityEslintNoOctalEscape::VERSION,
+            Self::EslintParityEslintNoPathConcat(_) => EslintParityEslintNoPathConcat::VERSION,
+            Self::EslintParityEslintNoProcessEnv(_) => EslintParityEslintNoProcessEnv::VERSION,
+            Self::EslintParityEslintNoProcessExit(_) => EslintParityEslintNoProcessExit::VERSION,
+            Self::EslintParityEslintNoRestrictedModules(_) => {
+                EslintParityEslintNoRestrictedModules::VERSION
+            }
+            Self::EslintParityEslintNoRestrictedSyntax(_) => {
+                EslintParityEslintNoRestrictedSyntax::VERSION
+            }
+            Self::EslintParityEslintNoReturnAwait(_) => EslintParityEslintNoReturnAwait::VERSION,
+            Self::EslintParityEslintNoSpacedFunc(_) => EslintParityEslintNoSpacedFunc::VERSION,
+            Self::EslintParityEslintNoSync(_) => EslintParityEslintNoSync::VERSION,
+            Self::EslintParityEslintNoTabs(_) => EslintParityEslintNoTabs::VERSION,
+            Self::EslintParityEslintNoTrailingSpaces(_) => {
+                EslintParityEslintNoTrailingSpaces::VERSION
+            }
+            Self::EslintParityEslintNoUndefInit(_) => EslintParityEslintNoUndefInit::VERSION,
+            Self::EslintParityEslintNoWhitespaceBeforeProperty(_) => {
+                EslintParityEslintNoWhitespaceBeforeProperty::VERSION
+            }
+            Self::EslintParityEslintNonblockStatementBodyPosition(_) => {
+                EslintParityEslintNonblockStatementBodyPosition::VERSION
+            }
+            Self::EslintParityEslintObjectPropertyNewline(_) => {
+                EslintParityEslintObjectPropertyNewline::VERSION
+            }
+            Self::EslintParityEslintOneVarDeclarationPerLine(_) => {
+                EslintParityEslintOneVarDeclarationPerLine::VERSION
+            }
             Self::EslintParityEslintPaddingLineBetweenStatements(_) => {
                 EslintParityEslintPaddingLineBetweenStatements::VERSION
             }
+            Self::EslintParityEslintPreferReflect(_) => EslintParityEslintPreferReflect::VERSION,
+            Self::EslintParityEslintRequireAtomicUpdates(_) => {
+                EslintParityEslintRequireAtomicUpdates::VERSION
+            }
             Self::EslintParityEslintRestSpreadSpacing(_) => {
                 EslintParityEslintRestSpreadSpacing::VERSION
+            }
+            Self::EslintParityEslintSemiSpacing(_) => EslintParityEslintSemiSpacing::VERSION,
+            Self::EslintParityEslintSemiStyle(_) => EslintParityEslintSemiStyle::VERSION,
+            Self::EslintParityEslintSpaceBeforeBlocks(_) => {
+                EslintParityEslintSpaceBeforeBlocks::VERSION
+            }
+            Self::EslintParityEslintSpaceBeforeFunctionParen(_) => {
+                EslintParityEslintSpaceBeforeFunctionParen::VERSION
+            }
+            Self::EslintParityEslintSpaceInfixOps(_) => EslintParityEslintSpaceInfixOps::VERSION,
+            Self::EslintParityEslintStrict(_) => EslintParityEslintStrict::VERSION,
+            Self::EslintParityEslintSwitchColonSpacing(_) => {
+                EslintParityEslintSwitchColonSpacing::VERSION
+            }
+            Self::EslintParityEslintTemplateCurlySpacing(_) => {
+                EslintParityEslintTemplateCurlySpacing::VERSION
+            }
+            Self::EslintParityEslintTemplateTagSpacing(_) => {
+                EslintParityEslintTemplateTagSpacing::VERSION
+            }
+            Self::EslintParityEslintWrapIife(_) => EslintParityEslintWrapIife::VERSION,
+            Self::EslintParityEslintWrapRegex(_) => EslintParityEslintWrapRegex::VERSION,
+            Self::EslintParityEslintYieldStarSpacing(_) => {
+                EslintParityEslintYieldStarSpacing::VERSION
             }
         }
     }
@@ -18806,25 +20815,144 @@ impl RuleEnum {
             Self::VueValidDefineOptions(_) => VueValidDefineOptions::INFO,
             Self::VueValidDefineProps(_) => VueValidDefineProps::INFO,
             Self::VueValidNextTick(_) => VueValidNextTick::INFO,
+            Self::EslintParityEslintArrowParens(_) => EslintParityEslintArrowParens::INFO,
+            Self::EslintParityEslintArrowSpacing(_) => EslintParityEslintArrowSpacing::INFO,
+            Self::EslintParityEslintBlockSpacing(_) => EslintParityEslintBlockSpacing::INFO,
+            Self::EslintParityEslintBraceStyle(_) => EslintParityEslintBraceStyle::INFO,
+            Self::EslintParityEslintCallbackReturn(_) => EslintParityEslintCallbackReturn::INFO,
+            Self::EslintParityEslintCamelcase(_) => EslintParityEslintCamelcase::INFO,
+            Self::EslintParityEslintCommaSpacing(_) => EslintParityEslintCommaSpacing::INFO,
+            Self::EslintParityEslintConsistentReturn(_) => EslintParityEslintConsistentReturn::INFO,
+            Self::EslintParityEslintConsistentThis(_) => EslintParityEslintConsistentThis::INFO,
+            Self::EslintParityEslintDotLocation(_) => EslintParityEslintDotLocation::INFO,
+            Self::EslintParityEslintDotNotation(_) => EslintParityEslintDotNotation::INFO,
+            Self::EslintParityEslintEolLast(_) => EslintParityEslintEolLast::INFO,
+            Self::EslintParityEslintFuncCallSpacing(_) => EslintParityEslintFuncCallSpacing::INFO,
+            Self::EslintParityEslintFunctionCallArgumentNewline(_) => {
+                EslintParityEslintFunctionCallArgumentNewline::INFO
+            }
+            Self::EslintParityEslintGeneratorStarSpacing(_) => {
+                EslintParityEslintGeneratorStarSpacing::INFO
+            }
+            Self::EslintParityEslintGlobalRequire(_) => EslintParityEslintGlobalRequire::INFO,
+            Self::EslintParityEslintHandleCallbackErr(_) => {
+                EslintParityEslintHandleCallbackErr::INFO
+            }
+            Self::EslintParityEslintIdBlacklist(_) => EslintParityEslintIdBlacklist::INFO,
+            Self::EslintParityEslintImplicitArrowLinebreak(_) => {
+                EslintParityEslintImplicitArrowLinebreak::INFO
+            }
             Self::EslintParityEslintIndent(_) => EslintParityEslintIndent::INFO,
             Self::EslintParityEslintIndentLegacy(_) => EslintParityEslintIndentLegacy::INFO,
             Self::EslintParityEslintJsxQuotes(_) => EslintParityEslintJsxQuotes::INFO,
             Self::EslintParityEslintKeySpacing(_) => EslintParityEslintKeySpacing::INFO,
+            Self::EslintParityEslintLineCommentPosition(_) => {
+                EslintParityEslintLineCommentPosition::INFO
+            }
+            Self::EslintParityEslintLinebreakStyle(_) => EslintParityEslintLinebreakStyle::INFO,
             Self::EslintParityEslintLinesAroundComment(_) => {
                 EslintParityEslintLinesAroundComment::INFO
             }
             Self::EslintParityEslintMaxLen(_) => EslintParityEslintMaxLen::INFO,
+            Self::EslintParityEslintMaxStatementsPerLine(_) => {
+                EslintParityEslintMaxStatementsPerLine::INFO
+            }
             Self::EslintParityEslintMultilineCommentStyle(_) => {
                 EslintParityEslintMultilineCommentStyle::INFO
             }
+            Self::EslintParityEslintMultilineTernary(_) => EslintParityEslintMultilineTernary::INFO,
+            Self::EslintParityEslintNewParens(_) => EslintParityEslintNewParens::INFO,
+            Self::EslintParityEslintNewlinePerChainedCall(_) => {
+                EslintParityEslintNewlinePerChainedCall::INFO
+            }
+            Self::EslintParityEslintNoBufferConstructor(_) => {
+                EslintParityEslintNoBufferConstructor::INFO
+            }
+            Self::EslintParityEslintNoCatchShadow(_) => EslintParityEslintNoCatchShadow::INFO,
+            Self::EslintParityEslintNoConfusingArrow(_) => EslintParityEslintNoConfusingArrow::INFO,
             Self::EslintParityEslintNoDebugger(_) => EslintParityEslintNoDebugger::INFO,
+            Self::EslintParityEslintNoDupeArgs(_) => EslintParityEslintNoDupeArgs::INFO,
             Self::EslintParityEslintNoExtraParens(_) => EslintParityEslintNoExtraParens::INFO,
+            Self::EslintParityEslintNoExtraSemi(_) => EslintParityEslintNoExtraSemi::INFO,
+            Self::EslintParityEslintNoFloatingDecimal(_) => {
+                EslintParityEslintNoFloatingDecimal::INFO
+            }
+            Self::EslintParityEslintNoInvalidThis(_) => EslintParityEslintNoInvalidThis::INFO,
+            Self::EslintParityEslintNoMixedOperators(_) => EslintParityEslintNoMixedOperators::INFO,
+            Self::EslintParityEslintNoMixedRequires(_) => EslintParityEslintNoMixedRequires::INFO,
+            Self::EslintParityEslintNoMixedSpacesAndTabs(_) => {
+                EslintParityEslintNoMixedSpacesAndTabs::INFO
+            }
+            Self::EslintParityEslintNoMultiSpaces(_) => EslintParityEslintNoMultiSpaces::INFO,
+            Self::EslintParityEslintNoMultipleEmptyLines(_) => {
+                EslintParityEslintNoMultipleEmptyLines::INFO
+            }
+            Self::EslintParityEslintNoNativeReassign(_) => EslintParityEslintNoNativeReassign::INFO,
+            Self::EslintParityEslintNoNegatedInLhs(_) => EslintParityEslintNoNegatedInLhs::INFO,
+            Self::EslintParityEslintNoNewObject(_) => EslintParityEslintNoNewObject::INFO,
+            Self::EslintParityEslintNoNewRequire(_) => EslintParityEslintNoNewRequire::INFO,
+            Self::EslintParityEslintNoNewSymbol(_) => EslintParityEslintNoNewSymbol::INFO,
+            Self::EslintParityEslintNoOctal(_) => EslintParityEslintNoOctal::INFO,
+            Self::EslintParityEslintNoOctalEscape(_) => EslintParityEslintNoOctalEscape::INFO,
+            Self::EslintParityEslintNoPathConcat(_) => EslintParityEslintNoPathConcat::INFO,
+            Self::EslintParityEslintNoProcessEnv(_) => EslintParityEslintNoProcessEnv::INFO,
+            Self::EslintParityEslintNoProcessExit(_) => EslintParityEslintNoProcessExit::INFO,
+            Self::EslintParityEslintNoRestrictedModules(_) => {
+                EslintParityEslintNoRestrictedModules::INFO
+            }
+            Self::EslintParityEslintNoRestrictedSyntax(_) => {
+                EslintParityEslintNoRestrictedSyntax::INFO
+            }
+            Self::EslintParityEslintNoReturnAwait(_) => EslintParityEslintNoReturnAwait::INFO,
+            Self::EslintParityEslintNoSpacedFunc(_) => EslintParityEslintNoSpacedFunc::INFO,
+            Self::EslintParityEslintNoSync(_) => EslintParityEslintNoSync::INFO,
+            Self::EslintParityEslintNoTabs(_) => EslintParityEslintNoTabs::INFO,
+            Self::EslintParityEslintNoTrailingSpaces(_) => EslintParityEslintNoTrailingSpaces::INFO,
+            Self::EslintParityEslintNoUndefInit(_) => EslintParityEslintNoUndefInit::INFO,
+            Self::EslintParityEslintNoWhitespaceBeforeProperty(_) => {
+                EslintParityEslintNoWhitespaceBeforeProperty::INFO
+            }
+            Self::EslintParityEslintNonblockStatementBodyPosition(_) => {
+                EslintParityEslintNonblockStatementBodyPosition::INFO
+            }
+            Self::EslintParityEslintObjectPropertyNewline(_) => {
+                EslintParityEslintObjectPropertyNewline::INFO
+            }
+            Self::EslintParityEslintOneVarDeclarationPerLine(_) => {
+                EslintParityEslintOneVarDeclarationPerLine::INFO
+            }
             Self::EslintParityEslintPaddingLineBetweenStatements(_) => {
                 EslintParityEslintPaddingLineBetweenStatements::INFO
+            }
+            Self::EslintParityEslintPreferReflect(_) => EslintParityEslintPreferReflect::INFO,
+            Self::EslintParityEslintRequireAtomicUpdates(_) => {
+                EslintParityEslintRequireAtomicUpdates::INFO
             }
             Self::EslintParityEslintRestSpreadSpacing(_) => {
                 EslintParityEslintRestSpreadSpacing::INFO
             }
+            Self::EslintParityEslintSemiSpacing(_) => EslintParityEslintSemiSpacing::INFO,
+            Self::EslintParityEslintSemiStyle(_) => EslintParityEslintSemiStyle::INFO,
+            Self::EslintParityEslintSpaceBeforeBlocks(_) => {
+                EslintParityEslintSpaceBeforeBlocks::INFO
+            }
+            Self::EslintParityEslintSpaceBeforeFunctionParen(_) => {
+                EslintParityEslintSpaceBeforeFunctionParen::INFO
+            }
+            Self::EslintParityEslintSpaceInfixOps(_) => EslintParityEslintSpaceInfixOps::INFO,
+            Self::EslintParityEslintStrict(_) => EslintParityEslintStrict::INFO,
+            Self::EslintParityEslintSwitchColonSpacing(_) => {
+                EslintParityEslintSwitchColonSpacing::INFO
+            }
+            Self::EslintParityEslintTemplateCurlySpacing(_) => {
+                EslintParityEslintTemplateCurlySpacing::INFO
+            }
+            Self::EslintParityEslintTemplateTagSpacing(_) => {
+                EslintParityEslintTemplateTagSpacing::INFO
+            }
+            Self::EslintParityEslintWrapIife(_) => EslintParityEslintWrapIife::INFO,
+            Self::EslintParityEslintWrapRegex(_) => EslintParityEslintWrapRegex::INFO,
+            Self::EslintParityEslintYieldStarSpacing(_) => EslintParityEslintYieldStarSpacing::INFO,
         }
     }
     #[doc = r" A short, one-line summary of what this rule does."]
@@ -19723,17 +21851,90 @@ impl RuleEnum {
             Self::VueValidDefineOptions(rule) => rule.types_info(),
             Self::VueValidDefineProps(rule) => rule.types_info(),
             Self::VueValidNextTick(rule) => rule.types_info(),
+            Self::EslintParityEslintArrowParens(rule) => rule.types_info(),
+            Self::EslintParityEslintArrowSpacing(rule) => rule.types_info(),
+            Self::EslintParityEslintBlockSpacing(rule) => rule.types_info(),
+            Self::EslintParityEslintBraceStyle(rule) => rule.types_info(),
+            Self::EslintParityEslintCallbackReturn(rule) => rule.types_info(),
+            Self::EslintParityEslintCamelcase(rule) => rule.types_info(),
+            Self::EslintParityEslintCommaSpacing(rule) => rule.types_info(),
+            Self::EslintParityEslintConsistentReturn(rule) => rule.types_info(),
+            Self::EslintParityEslintConsistentThis(rule) => rule.types_info(),
+            Self::EslintParityEslintDotLocation(rule) => rule.types_info(),
+            Self::EslintParityEslintDotNotation(rule) => rule.types_info(),
+            Self::EslintParityEslintEolLast(rule) => rule.types_info(),
+            Self::EslintParityEslintFuncCallSpacing(rule) => rule.types_info(),
+            Self::EslintParityEslintFunctionCallArgumentNewline(rule) => rule.types_info(),
+            Self::EslintParityEslintGeneratorStarSpacing(rule) => rule.types_info(),
+            Self::EslintParityEslintGlobalRequire(rule) => rule.types_info(),
+            Self::EslintParityEslintHandleCallbackErr(rule) => rule.types_info(),
+            Self::EslintParityEslintIdBlacklist(rule) => rule.types_info(),
+            Self::EslintParityEslintImplicitArrowLinebreak(rule) => rule.types_info(),
             Self::EslintParityEslintIndent(rule) => rule.types_info(),
             Self::EslintParityEslintIndentLegacy(rule) => rule.types_info(),
             Self::EslintParityEslintJsxQuotes(rule) => rule.types_info(),
             Self::EslintParityEslintKeySpacing(rule) => rule.types_info(),
+            Self::EslintParityEslintLineCommentPosition(rule) => rule.types_info(),
+            Self::EslintParityEslintLinebreakStyle(rule) => rule.types_info(),
             Self::EslintParityEslintLinesAroundComment(rule) => rule.types_info(),
             Self::EslintParityEslintMaxLen(rule) => rule.types_info(),
+            Self::EslintParityEslintMaxStatementsPerLine(rule) => rule.types_info(),
             Self::EslintParityEslintMultilineCommentStyle(rule) => rule.types_info(),
+            Self::EslintParityEslintMultilineTernary(rule) => rule.types_info(),
+            Self::EslintParityEslintNewParens(rule) => rule.types_info(),
+            Self::EslintParityEslintNewlinePerChainedCall(rule) => rule.types_info(),
+            Self::EslintParityEslintNoBufferConstructor(rule) => rule.types_info(),
+            Self::EslintParityEslintNoCatchShadow(rule) => rule.types_info(),
+            Self::EslintParityEslintNoConfusingArrow(rule) => rule.types_info(),
             Self::EslintParityEslintNoDebugger(rule) => rule.types_info(),
+            Self::EslintParityEslintNoDupeArgs(rule) => rule.types_info(),
             Self::EslintParityEslintNoExtraParens(rule) => rule.types_info(),
+            Self::EslintParityEslintNoExtraSemi(rule) => rule.types_info(),
+            Self::EslintParityEslintNoFloatingDecimal(rule) => rule.types_info(),
+            Self::EslintParityEslintNoInvalidThis(rule) => rule.types_info(),
+            Self::EslintParityEslintNoMixedOperators(rule) => rule.types_info(),
+            Self::EslintParityEslintNoMixedRequires(rule) => rule.types_info(),
+            Self::EslintParityEslintNoMixedSpacesAndTabs(rule) => rule.types_info(),
+            Self::EslintParityEslintNoMultiSpaces(rule) => rule.types_info(),
+            Self::EslintParityEslintNoMultipleEmptyLines(rule) => rule.types_info(),
+            Self::EslintParityEslintNoNativeReassign(rule) => rule.types_info(),
+            Self::EslintParityEslintNoNegatedInLhs(rule) => rule.types_info(),
+            Self::EslintParityEslintNoNewObject(rule) => rule.types_info(),
+            Self::EslintParityEslintNoNewRequire(rule) => rule.types_info(),
+            Self::EslintParityEslintNoNewSymbol(rule) => rule.types_info(),
+            Self::EslintParityEslintNoOctal(rule) => rule.types_info(),
+            Self::EslintParityEslintNoOctalEscape(rule) => rule.types_info(),
+            Self::EslintParityEslintNoPathConcat(rule) => rule.types_info(),
+            Self::EslintParityEslintNoProcessEnv(rule) => rule.types_info(),
+            Self::EslintParityEslintNoProcessExit(rule) => rule.types_info(),
+            Self::EslintParityEslintNoRestrictedModules(rule) => rule.types_info(),
+            Self::EslintParityEslintNoRestrictedSyntax(rule) => rule.types_info(),
+            Self::EslintParityEslintNoReturnAwait(rule) => rule.types_info(),
+            Self::EslintParityEslintNoSpacedFunc(rule) => rule.types_info(),
+            Self::EslintParityEslintNoSync(rule) => rule.types_info(),
+            Self::EslintParityEslintNoTabs(rule) => rule.types_info(),
+            Self::EslintParityEslintNoTrailingSpaces(rule) => rule.types_info(),
+            Self::EslintParityEslintNoUndefInit(rule) => rule.types_info(),
+            Self::EslintParityEslintNoWhitespaceBeforeProperty(rule) => rule.types_info(),
+            Self::EslintParityEslintNonblockStatementBodyPosition(rule) => rule.types_info(),
+            Self::EslintParityEslintObjectPropertyNewline(rule) => rule.types_info(),
+            Self::EslintParityEslintOneVarDeclarationPerLine(rule) => rule.types_info(),
             Self::EslintParityEslintPaddingLineBetweenStatements(rule) => rule.types_info(),
+            Self::EslintParityEslintPreferReflect(rule) => rule.types_info(),
+            Self::EslintParityEslintRequireAtomicUpdates(rule) => rule.types_info(),
             Self::EslintParityEslintRestSpreadSpacing(rule) => rule.types_info(),
+            Self::EslintParityEslintSemiSpacing(rule) => rule.types_info(),
+            Self::EslintParityEslintSemiStyle(rule) => rule.types_info(),
+            Self::EslintParityEslintSpaceBeforeBlocks(rule) => rule.types_info(),
+            Self::EslintParityEslintSpaceBeforeFunctionParen(rule) => rule.types_info(),
+            Self::EslintParityEslintSpaceInfixOps(rule) => rule.types_info(),
+            Self::EslintParityEslintStrict(rule) => rule.types_info(),
+            Self::EslintParityEslintSwitchColonSpacing(rule) => rule.types_info(),
+            Self::EslintParityEslintTemplateCurlySpacing(rule) => rule.types_info(),
+            Self::EslintParityEslintTemplateTagSpacing(rule) => rule.types_info(),
+            Self::EslintParityEslintWrapIife(rule) => rule.types_info(),
+            Self::EslintParityEslintWrapRegex(rule) => rule.types_info(),
+            Self::EslintParityEslintYieldStarSpacing(rule) => rule.types_info(),
         }
     }
     pub fn run_info(&self) -> RuleRunFunctionsImplemented {
@@ -20627,17 +22828,90 @@ impl RuleEnum {
             Self::VueValidDefineOptions(rule) => rule.run_info(),
             Self::VueValidDefineProps(rule) => rule.run_info(),
             Self::VueValidNextTick(rule) => rule.run_info(),
+            Self::EslintParityEslintArrowParens(rule) => rule.run_info(),
+            Self::EslintParityEslintArrowSpacing(rule) => rule.run_info(),
+            Self::EslintParityEslintBlockSpacing(rule) => rule.run_info(),
+            Self::EslintParityEslintBraceStyle(rule) => rule.run_info(),
+            Self::EslintParityEslintCallbackReturn(rule) => rule.run_info(),
+            Self::EslintParityEslintCamelcase(rule) => rule.run_info(),
+            Self::EslintParityEslintCommaSpacing(rule) => rule.run_info(),
+            Self::EslintParityEslintConsistentReturn(rule) => rule.run_info(),
+            Self::EslintParityEslintConsistentThis(rule) => rule.run_info(),
+            Self::EslintParityEslintDotLocation(rule) => rule.run_info(),
+            Self::EslintParityEslintDotNotation(rule) => rule.run_info(),
+            Self::EslintParityEslintEolLast(rule) => rule.run_info(),
+            Self::EslintParityEslintFuncCallSpacing(rule) => rule.run_info(),
+            Self::EslintParityEslintFunctionCallArgumentNewline(rule) => rule.run_info(),
+            Self::EslintParityEslintGeneratorStarSpacing(rule) => rule.run_info(),
+            Self::EslintParityEslintGlobalRequire(rule) => rule.run_info(),
+            Self::EslintParityEslintHandleCallbackErr(rule) => rule.run_info(),
+            Self::EslintParityEslintIdBlacklist(rule) => rule.run_info(),
+            Self::EslintParityEslintImplicitArrowLinebreak(rule) => rule.run_info(),
             Self::EslintParityEslintIndent(rule) => rule.run_info(),
             Self::EslintParityEslintIndentLegacy(rule) => rule.run_info(),
             Self::EslintParityEslintJsxQuotes(rule) => rule.run_info(),
             Self::EslintParityEslintKeySpacing(rule) => rule.run_info(),
+            Self::EslintParityEslintLineCommentPosition(rule) => rule.run_info(),
+            Self::EslintParityEslintLinebreakStyle(rule) => rule.run_info(),
             Self::EslintParityEslintLinesAroundComment(rule) => rule.run_info(),
             Self::EslintParityEslintMaxLen(rule) => rule.run_info(),
+            Self::EslintParityEslintMaxStatementsPerLine(rule) => rule.run_info(),
             Self::EslintParityEslintMultilineCommentStyle(rule) => rule.run_info(),
+            Self::EslintParityEslintMultilineTernary(rule) => rule.run_info(),
+            Self::EslintParityEslintNewParens(rule) => rule.run_info(),
+            Self::EslintParityEslintNewlinePerChainedCall(rule) => rule.run_info(),
+            Self::EslintParityEslintNoBufferConstructor(rule) => rule.run_info(),
+            Self::EslintParityEslintNoCatchShadow(rule) => rule.run_info(),
+            Self::EslintParityEslintNoConfusingArrow(rule) => rule.run_info(),
             Self::EslintParityEslintNoDebugger(rule) => rule.run_info(),
+            Self::EslintParityEslintNoDupeArgs(rule) => rule.run_info(),
             Self::EslintParityEslintNoExtraParens(rule) => rule.run_info(),
+            Self::EslintParityEslintNoExtraSemi(rule) => rule.run_info(),
+            Self::EslintParityEslintNoFloatingDecimal(rule) => rule.run_info(),
+            Self::EslintParityEslintNoInvalidThis(rule) => rule.run_info(),
+            Self::EslintParityEslintNoMixedOperators(rule) => rule.run_info(),
+            Self::EslintParityEslintNoMixedRequires(rule) => rule.run_info(),
+            Self::EslintParityEslintNoMixedSpacesAndTabs(rule) => rule.run_info(),
+            Self::EslintParityEslintNoMultiSpaces(rule) => rule.run_info(),
+            Self::EslintParityEslintNoMultipleEmptyLines(rule) => rule.run_info(),
+            Self::EslintParityEslintNoNativeReassign(rule) => rule.run_info(),
+            Self::EslintParityEslintNoNegatedInLhs(rule) => rule.run_info(),
+            Self::EslintParityEslintNoNewObject(rule) => rule.run_info(),
+            Self::EslintParityEslintNoNewRequire(rule) => rule.run_info(),
+            Self::EslintParityEslintNoNewSymbol(rule) => rule.run_info(),
+            Self::EslintParityEslintNoOctal(rule) => rule.run_info(),
+            Self::EslintParityEslintNoOctalEscape(rule) => rule.run_info(),
+            Self::EslintParityEslintNoPathConcat(rule) => rule.run_info(),
+            Self::EslintParityEslintNoProcessEnv(rule) => rule.run_info(),
+            Self::EslintParityEslintNoProcessExit(rule) => rule.run_info(),
+            Self::EslintParityEslintNoRestrictedModules(rule) => rule.run_info(),
+            Self::EslintParityEslintNoRestrictedSyntax(rule) => rule.run_info(),
+            Self::EslintParityEslintNoReturnAwait(rule) => rule.run_info(),
+            Self::EslintParityEslintNoSpacedFunc(rule) => rule.run_info(),
+            Self::EslintParityEslintNoSync(rule) => rule.run_info(),
+            Self::EslintParityEslintNoTabs(rule) => rule.run_info(),
+            Self::EslintParityEslintNoTrailingSpaces(rule) => rule.run_info(),
+            Self::EslintParityEslintNoUndefInit(rule) => rule.run_info(),
+            Self::EslintParityEslintNoWhitespaceBeforeProperty(rule) => rule.run_info(),
+            Self::EslintParityEslintNonblockStatementBodyPosition(rule) => rule.run_info(),
+            Self::EslintParityEslintObjectPropertyNewline(rule) => rule.run_info(),
+            Self::EslintParityEslintOneVarDeclarationPerLine(rule) => rule.run_info(),
             Self::EslintParityEslintPaddingLineBetweenStatements(rule) => rule.run_info(),
+            Self::EslintParityEslintPreferReflect(rule) => rule.run_info(),
+            Self::EslintParityEslintRequireAtomicUpdates(rule) => rule.run_info(),
             Self::EslintParityEslintRestSpreadSpacing(rule) => rule.run_info(),
+            Self::EslintParityEslintSemiSpacing(rule) => rule.run_info(),
+            Self::EslintParityEslintSemiStyle(rule) => rule.run_info(),
+            Self::EslintParityEslintSpaceBeforeBlocks(rule) => rule.run_info(),
+            Self::EslintParityEslintSpaceBeforeFunctionParen(rule) => rule.run_info(),
+            Self::EslintParityEslintSpaceInfixOps(rule) => rule.run_info(),
+            Self::EslintParityEslintStrict(rule) => rule.run_info(),
+            Self::EslintParityEslintSwitchColonSpacing(rule) => rule.run_info(),
+            Self::EslintParityEslintTemplateCurlySpacing(rule) => rule.run_info(),
+            Self::EslintParityEslintTemplateTagSpacing(rule) => rule.run_info(),
+            Self::EslintParityEslintWrapIife(rule) => rule.run_info(),
+            Self::EslintParityEslintWrapRegex(rule) => rule.run_info(),
+            Self::EslintParityEslintYieldStarSpacing(rule) => rule.run_info(),
         }
     }
 }
@@ -21681,24 +23955,161 @@ pub static RULES: std::sync::LazyLock<Vec<RuleEnum>> = std::sync::LazyLock::new(
 pub static ESLINT_PARITY_RULES: std::sync::LazyLock<Vec<RuleEnum>> =
     std::sync::LazyLock::new(|| {
         vec![
+            RuleEnum::EslintParityEslintArrowParens(EslintParityEslintArrowParens::default()),
+            RuleEnum::EslintParityEslintArrowSpacing(EslintParityEslintArrowSpacing::default()),
+            RuleEnum::EslintParityEslintBlockSpacing(EslintParityEslintBlockSpacing::default()),
+            RuleEnum::EslintParityEslintBraceStyle(EslintParityEslintBraceStyle::default()),
+            RuleEnum::EslintParityEslintCallbackReturn(EslintParityEslintCallbackReturn::default()),
+            RuleEnum::EslintParityEslintCamelcase(EslintParityEslintCamelcase::default()),
+            RuleEnum::EslintParityEslintCommaSpacing(EslintParityEslintCommaSpacing::default()),
+            RuleEnum::EslintParityEslintConsistentReturn(
+                EslintParityEslintConsistentReturn::default(),
+            ),
+            RuleEnum::EslintParityEslintConsistentThis(EslintParityEslintConsistentThis::default()),
+            RuleEnum::EslintParityEslintDotLocation(EslintParityEslintDotLocation::default()),
+            RuleEnum::EslintParityEslintDotNotation(EslintParityEslintDotNotation::default()),
+            RuleEnum::EslintParityEslintEolLast(EslintParityEslintEolLast::default()),
+            RuleEnum::EslintParityEslintFuncCallSpacing(
+                EslintParityEslintFuncCallSpacing::default(),
+            ),
+            RuleEnum::EslintParityEslintFunctionCallArgumentNewline(
+                EslintParityEslintFunctionCallArgumentNewline::default(),
+            ),
+            RuleEnum::EslintParityEslintGeneratorStarSpacing(
+                EslintParityEslintGeneratorStarSpacing::default(),
+            ),
+            RuleEnum::EslintParityEslintGlobalRequire(EslintParityEslintGlobalRequire::default()),
+            RuleEnum::EslintParityEslintHandleCallbackErr(
+                EslintParityEslintHandleCallbackErr::default(),
+            ),
+            RuleEnum::EslintParityEslintIdBlacklist(EslintParityEslintIdBlacklist::default()),
+            RuleEnum::EslintParityEslintImplicitArrowLinebreak(
+                EslintParityEslintImplicitArrowLinebreak::default(),
+            ),
             RuleEnum::EslintParityEslintIndent(EslintParityEslintIndent::default()),
             RuleEnum::EslintParityEslintIndentLegacy(EslintParityEslintIndentLegacy::default()),
             RuleEnum::EslintParityEslintJsxQuotes(EslintParityEslintJsxQuotes::default()),
             RuleEnum::EslintParityEslintKeySpacing(EslintParityEslintKeySpacing::default()),
+            RuleEnum::EslintParityEslintLineCommentPosition(
+                EslintParityEslintLineCommentPosition::default(),
+            ),
+            RuleEnum::EslintParityEslintLinebreakStyle(EslintParityEslintLinebreakStyle::default()),
             RuleEnum::EslintParityEslintLinesAroundComment(
                 EslintParityEslintLinesAroundComment::default(),
             ),
             RuleEnum::EslintParityEslintMaxLen(EslintParityEslintMaxLen::default()),
+            RuleEnum::EslintParityEslintMaxStatementsPerLine(
+                EslintParityEslintMaxStatementsPerLine::default(),
+            ),
             RuleEnum::EslintParityEslintMultilineCommentStyle(
                 EslintParityEslintMultilineCommentStyle::default(),
             ),
+            RuleEnum::EslintParityEslintMultilineTernary(
+                EslintParityEslintMultilineTernary::default(),
+            ),
+            RuleEnum::EslintParityEslintNewParens(EslintParityEslintNewParens::default()),
+            RuleEnum::EslintParityEslintNewlinePerChainedCall(
+                EslintParityEslintNewlinePerChainedCall::default(),
+            ),
+            RuleEnum::EslintParityEslintNoBufferConstructor(
+                EslintParityEslintNoBufferConstructor::default(),
+            ),
+            RuleEnum::EslintParityEslintNoCatchShadow(EslintParityEslintNoCatchShadow::default()),
+            RuleEnum::EslintParityEslintNoConfusingArrow(
+                EslintParityEslintNoConfusingArrow::default(),
+            ),
             RuleEnum::EslintParityEslintNoDebugger(EslintParityEslintNoDebugger::default()),
+            RuleEnum::EslintParityEslintNoDupeArgs(EslintParityEslintNoDupeArgs::default()),
             RuleEnum::EslintParityEslintNoExtraParens(EslintParityEslintNoExtraParens::default()),
+            RuleEnum::EslintParityEslintNoExtraSemi(EslintParityEslintNoExtraSemi::default()),
+            RuleEnum::EslintParityEslintNoFloatingDecimal(
+                EslintParityEslintNoFloatingDecimal::default(),
+            ),
+            RuleEnum::EslintParityEslintNoInvalidThis(EslintParityEslintNoInvalidThis::default()),
+            RuleEnum::EslintParityEslintNoMixedOperators(
+                EslintParityEslintNoMixedOperators::default(),
+            ),
+            RuleEnum::EslintParityEslintNoMixedRequires(
+                EslintParityEslintNoMixedRequires::default(),
+            ),
+            RuleEnum::EslintParityEslintNoMixedSpacesAndTabs(
+                EslintParityEslintNoMixedSpacesAndTabs::default(),
+            ),
+            RuleEnum::EslintParityEslintNoMultiSpaces(EslintParityEslintNoMultiSpaces::default()),
+            RuleEnum::EslintParityEslintNoMultipleEmptyLines(
+                EslintParityEslintNoMultipleEmptyLines::default(),
+            ),
+            RuleEnum::EslintParityEslintNoNativeReassign(
+                EslintParityEslintNoNativeReassign::default(),
+            ),
+            RuleEnum::EslintParityEslintNoNegatedInLhs(EslintParityEslintNoNegatedInLhs::default()),
+            RuleEnum::EslintParityEslintNoNewObject(EslintParityEslintNoNewObject::default()),
+            RuleEnum::EslintParityEslintNoNewRequire(EslintParityEslintNoNewRequire::default()),
+            RuleEnum::EslintParityEslintNoNewSymbol(EslintParityEslintNoNewSymbol::default()),
+            RuleEnum::EslintParityEslintNoOctal(EslintParityEslintNoOctal::default()),
+            RuleEnum::EslintParityEslintNoOctalEscape(EslintParityEslintNoOctalEscape::default()),
+            RuleEnum::EslintParityEslintNoPathConcat(EslintParityEslintNoPathConcat::default()),
+            RuleEnum::EslintParityEslintNoProcessEnv(EslintParityEslintNoProcessEnv::default()),
+            RuleEnum::EslintParityEslintNoProcessExit(EslintParityEslintNoProcessExit::default()),
+            RuleEnum::EslintParityEslintNoRestrictedModules(
+                EslintParityEslintNoRestrictedModules::default(),
+            ),
+            RuleEnum::EslintParityEslintNoRestrictedSyntax(
+                EslintParityEslintNoRestrictedSyntax::default(),
+            ),
+            RuleEnum::EslintParityEslintNoReturnAwait(EslintParityEslintNoReturnAwait::default()),
+            RuleEnum::EslintParityEslintNoSpacedFunc(EslintParityEslintNoSpacedFunc::default()),
+            RuleEnum::EslintParityEslintNoSync(EslintParityEslintNoSync::default()),
+            RuleEnum::EslintParityEslintNoTabs(EslintParityEslintNoTabs::default()),
+            RuleEnum::EslintParityEslintNoTrailingSpaces(
+                EslintParityEslintNoTrailingSpaces::default(),
+            ),
+            RuleEnum::EslintParityEslintNoUndefInit(EslintParityEslintNoUndefInit::default()),
+            RuleEnum::EslintParityEslintNoWhitespaceBeforeProperty(
+                EslintParityEslintNoWhitespaceBeforeProperty::default(),
+            ),
+            RuleEnum::EslintParityEslintNonblockStatementBodyPosition(
+                EslintParityEslintNonblockStatementBodyPosition::default(),
+            ),
+            RuleEnum::EslintParityEslintObjectPropertyNewline(
+                EslintParityEslintObjectPropertyNewline::default(),
+            ),
+            RuleEnum::EslintParityEslintOneVarDeclarationPerLine(
+                EslintParityEslintOneVarDeclarationPerLine::default(),
+            ),
             RuleEnum::EslintParityEslintPaddingLineBetweenStatements(
                 EslintParityEslintPaddingLineBetweenStatements::default(),
             ),
+            RuleEnum::EslintParityEslintPreferReflect(EslintParityEslintPreferReflect::default()),
+            RuleEnum::EslintParityEslintRequireAtomicUpdates(
+                EslintParityEslintRequireAtomicUpdates::default(),
+            ),
             RuleEnum::EslintParityEslintRestSpreadSpacing(
                 EslintParityEslintRestSpreadSpacing::default(),
+            ),
+            RuleEnum::EslintParityEslintSemiSpacing(EslintParityEslintSemiSpacing::default()),
+            RuleEnum::EslintParityEslintSemiStyle(EslintParityEslintSemiStyle::default()),
+            RuleEnum::EslintParityEslintSpaceBeforeBlocks(
+                EslintParityEslintSpaceBeforeBlocks::default(),
+            ),
+            RuleEnum::EslintParityEslintSpaceBeforeFunctionParen(
+                EslintParityEslintSpaceBeforeFunctionParen::default(),
+            ),
+            RuleEnum::EslintParityEslintSpaceInfixOps(EslintParityEslintSpaceInfixOps::default()),
+            RuleEnum::EslintParityEslintStrict(EslintParityEslintStrict::default()),
+            RuleEnum::EslintParityEslintSwitchColonSpacing(
+                EslintParityEslintSwitchColonSpacing::default(),
+            ),
+            RuleEnum::EslintParityEslintTemplateCurlySpacing(
+                EslintParityEslintTemplateCurlySpacing::default(),
+            ),
+            RuleEnum::EslintParityEslintTemplateTagSpacing(
+                EslintParityEslintTemplateTagSpacing::default(),
+            ),
+            RuleEnum::EslintParityEslintWrapIife(EslintParityEslintWrapIife::default()),
+            RuleEnum::EslintParityEslintWrapRegex(EslintParityEslintWrapRegex::default()),
+            RuleEnum::EslintParityEslintYieldStarSpacing(
+                EslintParityEslintYieldStarSpacing::default(),
             ),
         ]
     });

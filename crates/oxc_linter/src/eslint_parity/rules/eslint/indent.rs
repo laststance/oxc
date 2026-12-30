@@ -15,7 +15,8 @@ use crate::{
         SourceCode,
         source_code::is_whitespace,
         utils::{
-            esquery::{Selector, select},
+            esquery::{EsTree, Selector, serialize},
+            estree_nodes::is_module,
             estree_tree::{EstreeId, EstreeTree, Visit},
         },
     },
@@ -250,11 +251,16 @@ impl Rule for Indent {
     fn from_configuration(value: serde_json::Value) -> Result<Self, serde_json::Error> {
         let Config(size, options) =
             serde_json::from_value::<TupleRuleConfig<Config>>(value)?.into_inner();
-        let ignored_nodes = options
-            .ignored_nodes
-            .iter()
-            .map(|selector| Selector::parse(selector).map_err(serde_json::Error::custom))
-            .collect::<Result<_, _>>()?;
+        let mut ignored_nodes = vec![];
+        for source in &options.ignored_nodes {
+            let selector = Selector::parse(source).map_err(serde_json::Error::custom)?;
+            // The original's schema refuses them, because a node is ignored before its children
+            if selector.is_exit {
+                let message = format!("`ignoredNodes` cannot hold \"{source}\" with `:exit`");
+                return Err(serde_json::Error::custom(message));
+            }
+            ignored_nodes.push(selector);
+        }
         Ok(Self(Box::new(Settings { size, options, ignored_nodes })))
     }
 
@@ -264,7 +270,7 @@ impl Rule for Indent {
         if tokens.all.is_empty() {
             return;
         }
-        let tree = EstreeTree::new(ctx.nodes().program(), &source_code);
+        let tree = EstreeTree::new(ctx.nodes().program());
         let (indent_size, indent_char) = match self.0.size {
             Size::Spaces(size) => (size as usize, ' '),
             Size::Tab(_) => (1, '\t'),
@@ -277,9 +283,49 @@ impl Rule for Indent {
             offsets,
             parameter_parens: FxHashSet::default(),
         };
-        checker.set_offsets();
+        checker.set_offsets(&selected_nodes(ctx, &self.0.ignored_nodes, &tree));
         checker.report(ctx, &source_code);
     }
+}
+
+/// Finds the nodes that the selectors in `ignoredNodes` match.
+///
+/// Selectors run on a tree of their own, which holds more fields and takes longer to build. So it
+/// is made only if the option is in use. Type and range tell which nodes are the same.
+fn selected_nodes(
+    ctx: &LintContext,
+    selectors: &[Selector],
+    tree: &EstreeTree,
+) -> FxHashSet<EstreeId> {
+    let mut selected = FxHashSet::default();
+    if selectors.is_empty() {
+        return selected;
+    }
+    let program = ctx.nodes().program();
+    let json = serialize(program);
+    let selectable = EsTree::new(&json, program, is_module(ctx));
+    let mut wanted = FxHashSet::default();
+    selectable.traverse(&mut |node, is_exit| {
+        if !is_exit && selectors.iter().any(|selector| selector.matches(node, &selectable)) {
+            let node = &selectable.nodes[node];
+            wanted.insert((node.kind.as_ref(), node.span));
+        }
+    });
+    // The original throws here. Without a report, a typing mistake would go unnoticed.
+    if let Some((node, name)) = selectable.unknown_class.get() {
+        ctx.diagnostic(
+            OxcDiagnostic::warn(format!("Unknown class name: {name}"))
+                .with_label(selectable.nodes[*node].span),
+        );
+    }
+    tree.walk(|event| {
+        if let Visit::Enter(node) = event
+            && wanted.contains(&(tree.r#type(node), tree.span(node)))
+        {
+            selected.insert(node);
+        }
+    });
+    selected
 }
 
 /// Index of a token or comment in `TokenInfo::all`.
@@ -603,7 +649,7 @@ impl<'c> OffsetStorage<'c> {
 struct Checker<'c> {
     settings: &'c Settings,
     tokens: &'c TokenInfo<'c>,
-    tree: &'c EstreeTree<'c>,
+    tree: &'c EstreeTree,
     offsets: OffsetStorage<'c>,
     /// Parentheses of parameters and arguments, which `add_parens_indent` leaves alone.
     parameter_parens: FxHashSet<TokenId>,
@@ -611,12 +657,12 @@ struct Checker<'c> {
 
 impl Checker<'_> {
     /// Sets the offset of every token, in the order of the original.
-    fn set_offsets(&mut self) {
+    ///
+    /// @param `selected` - Nodes that the `ignoredNodes` option leaves out.
+    fn set_offsets(&mut self, selected: &FxHashSet<EstreeId>) {
         let mut is_ignored = FxHashSet::default();
         let mut ignored = vec![];
         let mut events = vec![];
-        let selectors = &self.settings.ignored_nodes;
-        let selected: FxHashSet<EstreeId> = select(self.tree, selectors).into_iter().collect();
         self.tree.walk(|event| {
             events.push(event);
             let ignored_node = match event {

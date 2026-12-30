@@ -1,0 +1,3 @@
+{"plugin":"eslint","rule":"no-negated-in-lhs","code":"!a in b","options":[],"settings":{},"env":{},"globals":{},"path":"test.mjs","cross_module":false,"expected":[{"message":"The 'in' expression's left operand is negated.","line":1,"column":1,"endLine":1,"endColumn":8}]}
+{"plugin":"eslint","rule":"no-negated-in-lhs","code":"a in b","options":[],"settings":{},"env":{},"globals":{},"path":"test.mjs","cross_module":false,"expected":[]}
+{"plugin":"eslint","rule":"no-negated-in-lhs","code":"!(a in b)","options":[],"settings":{},"env":{},"globals":{},"path":"test.mjs","cross_module":false,"expected":[]}

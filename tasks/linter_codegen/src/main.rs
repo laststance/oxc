@@ -56,6 +56,7 @@ fn generate_eslint_parity_modules() -> io::Result<()> {
     }
 
     let target_path = root.join("crates/oxc_linter/src/eslint_parity/rules/mod.rs");
+    let out = rust_fmt(&out);
     if !fs::read(&target_path).is_ok_and(|existing| existing == out.as_bytes()) {
         fs::write(&target_path, out)?;
     }

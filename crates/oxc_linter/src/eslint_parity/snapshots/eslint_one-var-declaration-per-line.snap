@@ -1,0 +1,20 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+1:10-1:13 Expected variable declaration to be on a new line.
+1:8-1:13 Expected variable declaration to be on a new line.
+3:4-3:5 Expected variable declaration to be on a new line.
+2:7-2:8 Expected variable declaration to be on a new line.
+1:14-1:19 Expected variable declaration to be on a new line.
+1:15-1:20 Expected variable declaration to be on a new line.
+1:15-1:16 Expected variable declaration to be on a new line.
+2:5-2:10 Expected variable declaration to be on a new line.
+1:8-1:9 Expected variable declaration to be on a new line.
+1:8-1:13 Expected variable declaration to be on a new line.
+1:8-1:9 Expected variable declaration to be on a new line.
+2:8-2:13 Expected variable declaration to be on a new line.
+1:11-1:16 Expected variable declaration to be on a new line.
+2:5-2:6 Expected variable declaration to be on a new line.
+3:4-3:5 Expected variable declaration to be on a new line.
+2:8-2:9 Expected variable declaration to be on a new line.
+1:15-1:22 Expected variable declaration to be on a new line.

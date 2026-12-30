@@ -1,0 +1,10 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+1:26-1:36 Unexpected sync method: 'fooSync'.
+1:34-1:44 Unexpected sync method: 'fooSync'.
+1:11-1:21 Unexpected sync method: 'fooSync'.
+1:12-1:22 Unexpected sync method: 'fooSync'.
+1:26-1:36 Unexpected sync method: 'fooSync'.
+1:11-1:21 Unexpected sync method: 'fooSync'.
+1:11-1:21 Unexpected sync method: 'fooSync'.

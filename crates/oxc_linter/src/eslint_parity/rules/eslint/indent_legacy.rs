@@ -164,7 +164,7 @@ impl Rule for IndentLegacy {
 
     fn run_once(&self, ctx: &LintContext) {
         let source_code = ctx.source_code();
-        let tree = EstreeTree::new(ctx.nodes().program(), &source_code);
+        let tree = EstreeTree::new(ctx.nodes().program());
         let Config(size, options) = &*self.0;
         let checker = Checker {
             is_tab: matches!(size, Size::Tab(_)),
@@ -207,7 +207,7 @@ struct Checker<'a, 'c> {
     /// Amounts are floats, because a missing option turns into `NaN` in the original.
     indent_size: f64,
     options: &'c Options,
-    tree: &'c EstreeTree<'c>,
+    tree: &'c EstreeTree,
     source_code: &'c SourceCode<'c>,
     ctx: &'c LintContext<'a>,
     /// Indentation of the clauses of each `switch`, by the line it starts on.

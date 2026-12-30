@@ -6,20 +6,18 @@ use oxc_estree::{
 };
 use oxc_span::Span;
 
-use crate::eslint_parity::SourceCode;
-
 /// Index of a node in an [`EstreeTree`].
 pub type EstreeId = u32;
 
 /// The AST in the exact shape that ESLint rules see, with the same node types, fields and ranges.
 ///
 /// Few rules need it. `indent` sets offsets for every ESTree node, unknown TypeScript nodes
-/// included, and its `ignoredNodes` option holds selectors that can name any field.
+/// included.
 ///
-/// Oxc's own ESTree serializer fills the tree, so the shape has the same conformance tests.
-pub struct EstreeTree<'c> {
-    source_code: &'c SourceCode<'c>,
-    is_typescript: bool,
+/// Oxc's own ESTree serializer fills the tree, so the shape has the same conformance tests. It
+/// never writes JSON, so it is cheaper than the tree in `utils/esquery.rs`. That one also restores
+/// the fields that only selectors can ask for.
+pub struct EstreeTree {
     nodes: Vec<Node>,
     fields: Vec<(&'static str, Value)>,
     items: Vec<Value>,
@@ -47,8 +45,8 @@ pub enum Value {
     Primitive(usize, usize),
 }
 
-impl<'c> EstreeTree<'c> {
-    pub fn new(program: &Program, source_code: &'c SourceCode<'c>) -> Self {
+impl EstreeTree {
+    pub fn new(program: &Program) -> Self {
         let is_typescript = program.source_type.is_typescript();
         let mut builder = Builder {
             buffer: CodeBuffer::new(),
@@ -67,23 +65,12 @@ impl<'c> EstreeTree<'c> {
             _ => 0,
         };
         Self {
-            source_code,
-            is_typescript,
             nodes: builder.nodes,
             fields: builder.fields,
             items: builder.items,
             text: builder.buffer.into_string(),
             root,
         }
-    }
-
-    pub fn source_code(&self) -> &'c SourceCode<'c> {
-        self.source_code
-    }
-
-    /// Whether ESLint would read the file with typescript-eslint, whose nodes lack some fields.
-    pub fn is_typescript(&self) -> bool {
-        self.is_typescript
     }
 
     /// ESTree name of the node type, for example `Property`.
@@ -319,6 +306,14 @@ impl StructSerializer for NodeBuilder<'_> {
             node.span.start -= 1;
             node.span.end += if is_tail { 1 } else { 2 };
         }
+        if r#type == "AssignmentPattern" {
+            // typescript-eslint starts `@A() b = c` at `b`
+            if let Some((_, Value::Node(left))) = own.iter().find(|(key, _)| *key == "left") {
+                let start = nodes[*left as usize].span.start;
+                nodes[self.id as usize].span.start = start;
+            }
+        }
+        let node = &mut nodes[self.id as usize];
         node.fields = (fields.len(), fields.len() + own.len());
         fields.extend(open_fields.drain(self.first_field..));
         for (_, value) in &fields[node.fields.0..node.fields.1] {

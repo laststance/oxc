@@ -1,0 +1,9 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+1:7-1:9 A leading decimal point can be confused with a dot.
+1:10-1:12 A trailing decimal point can be confused with a dot.
+1:11-1:13 A leading decimal point can be confused with a dot.
+1:9-1:11 A trailing decimal point can be confused with a dot.
+1:9-1:11 A leading decimal point can be confused with a dot.
+1:10-1:12 A leading decimal point can be confused with a dot.
