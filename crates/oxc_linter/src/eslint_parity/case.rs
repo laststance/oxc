@@ -346,17 +346,6 @@ fn read_project(folder: &Path, inside: &Path, files: &mut Vec<(PathBuf, String)>
     }
 }
 
-/// Absolute path of `tasks/eslint_parity`, with the npm packages that typed cases read.
-fn parity_tools() -> PathBuf {
-    let folder = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../tasks/eslint_parity");
-    let folder = folder.canonicalize().unwrap();
-    assert!(
-        folder.join("node_modules/typescript").exists(),
-        "run `pnpm install --ignore-scripts` in tasks/eslint_parity first"
-    );
-    folder
-}
-
 /// Lints typed cases through the type-aware linter that `oxlint` starts.
 ///
 /// One process start per case would take hours, so every case gets a copy of its project in
@@ -364,12 +353,55 @@ fn parity_tools() -> PathBuf {
 /// `../tsconfig.json` and `node_modules` are found the same way.
 ///
 /// `tasks/eslint_parity` calls it in batches.
+///
+/// # Panics
+/// Panics if the npm packages in `tasks/eslint_parity` are missing.
 pub fn lint_typed(cases: &[Case]) -> Vec<Outcome> {
+    // The original read the library files of its own TypeScript version
+    let default_lib = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../tasks/eslint_parity/node_modules/typescript/lib")
+        .canonicalize()
+        .expect("`pnpm install --ignore-scripts` ran in tasks/eslint_parity");
+    let files = ["array", "collection", "error", "typedarrays"].map(|name| {
+        // Version 7 looks for these under a new name
+        let text = std::fs::read_to_string(default_lib.join(format!("lib.esnext.{name}.d.ts")));
+        let path = default_lib.join(format!("lib.es2026.{name}.d.ts"));
+        (path.to_string_lossy().to_string(), text.unwrap_or_default())
+    });
+    let default_lib = default_lib.to_string_lossy().to_string();
+    lint_typed_with(cases, &files, Some(default_lib))
+}
+
+/// [`lint_typed`] with files from the repository alone, for `cargo test`.
+///
+/// `case_projects/types` stands in for the npm packages that the projects read, and the library
+/// files come from `tsrs`.
+fn lint_committed_typed(cases: &[Case]) -> Vec<Outcome> {
+    let projects = committed_projects();
+    let files = ["node", "react"].map(|name| {
+        let text = std::fs::read_to_string(projects.join("types").join(name).join("index.d.ts"));
+        let path = projects.join("node_modules/@types").join(name).join("index.d.ts");
+        (path.to_string_lossy().to_string(), text.unwrap())
+    });
+    lint_typed_with(cases, &files, None)
+}
+
+fn committed_projects() -> PathBuf {
+    Path::new(env!("CARGO_MANIFEST_DIR")).join("src/eslint_parity/case_projects")
+}
+
+/// @param `extra` - More files in memory, by absolute path.
+/// @param `default_lib` - Folder of the `lib.*.d.ts` files, in place of the ones of `tsrs`.
+fn lint_typed_with(
+    cases: &[Case],
+    extra: &[(String, String)],
+    default_lib: Option<String>,
+) -> Vec<Outcome> {
     let mut projects: FxHashMap<&TypedProject, Vec<(PathBuf, String)>> = FxHashMap::default();
     let mut outcomes: Vec<Option<Outcome>> = vec![None; cases.len()];
     let mut configs = FxHashMap::default();
     let mut directives = FxHashMap::default();
-    let mut memory = FxHashMap::default();
+    let mut memory: FxHashMap<String, String> = extra.iter().cloned().collect();
     let mut paths: Vec<(usize, PathBuf)> = vec![];
     let mut sources = FxHashMap::default();
 
@@ -432,16 +464,7 @@ pub fn lint_typed(cases: &[Case]) -> Vec<Outcome> {
                 .map(|(path, code)| (path.to_string_lossy().to_string(), code.to_string())),
         );
         let files = paths.iter().map(|(_, path)| path.to_string_lossy().to_string()).collect();
-        // The original read the library files of its own TypeScript version
-        let default_lib = parity_tools().join("node_modules/typescript/lib");
-        for name in ["array", "collection", "error", "typedarrays"] {
-            // Version 7 looks for these under a new name
-            let text = std::fs::read_to_string(default_lib.join(format!("lib.esnext.{name}.d.ts")));
-            let path = default_lib.join(format!("lib.es2026.{name}.d.ts"));
-            memory.insert(path.to_string_lossy().to_string(), text.unwrap_or_default());
-        }
-        let default_lib = default_lib.to_string_lossy().to_string();
-        linter.lint(files, memory, &cwd, Some(default_lib)).map(|output| {
+        linter.lint(files, memory, &cwd, default_lib.clone()).map(|output| {
             let found = output.messages.into_iter().flat_map(|(path, messages)| {
                 without_disabled(messages, directives.get(&path), lengths[&path])
                     .into_iter()
@@ -502,7 +525,8 @@ pub fn lint_typed(cases: &[Case]) -> Vec<Outcome> {
             let indexes: Vec<usize> = paths.into_iter().map(|(index, _)| index).collect();
             for half in indexes.chunks(indexes.len().div_ceil(2)) {
                 let part: Vec<Case> = half.iter().map(|index| cases[*index].clone()).collect();
-                for (index, outcome) in half.iter().zip(lint_typed(&part)) {
+                let outcomes_of_half = lint_typed_with(&part, extra, default_lib.clone());
+                for (index, outcome) in half.iter().zip(outcomes_of_half) {
                     outcomes[*index] = Some(outcome);
                 }
             }
@@ -544,7 +568,9 @@ pub fn check_recorded_cases(file: &Path, alias: Option<&str>) -> Result<String, 
         .unwrap_or_else(|error| panic!("no recorded cases at {}: {error}", file.display()));
     let mut differences = String::new();
     let mut reports = String::new();
-    let (mut count, mut different) = (0, 0);
+    let mut different = 0;
+    let mut cases = vec![];
+    let mut all_expected = vec![];
     for line in content.lines() {
         let RecordedCase { mut case, expected } = serde_json::from_str(line).unwrap();
         case.eslint_parity = true;
@@ -555,8 +581,26 @@ pub fn check_recorded_cases(file: &Path, alias: Option<&str>) -> Result<String, 
         case.cwd = Path::new(env!("CARGO_MANIFEST_DIR"))
             .join("src/eslint_parity/case_files")
             .join(&case.cwd);
-        count += 1;
-        let actual = lint(&case);
+        if let Some(project) = &mut case.typed {
+            project.root = committed_projects().join(&project.root);
+        }
+        cases.push(case);
+        all_expected.push(expected);
+    }
+    // All cases of a file run the same rule, but not all of them have a project
+    let (typed, regular): (Vec<usize>, Vec<usize>) =
+        (0..cases.len()).partition(|index| runs_in(&cases[*index]) != RunsIn::RegularPass);
+    let mut outcomes: Vec<(usize, Outcome)> =
+        regular.into_iter().map(|index| (index, lint(&cases[index]))).collect();
+    for batch in typed.chunks(256) {
+        let part: Vec<Case> = batch.iter().map(|index| cases[*index].clone()).collect();
+        outcomes.extend(batch.iter().copied().zip(lint_committed_typed(&part)));
+    }
+    outcomes.sort_unstable_by_key(|(index, _)| *index);
+
+    let count = cases.len();
+    for (index, actual) in outcomes {
+        let (case, expected) = (&cases[index], &all_expected[index]);
         // Oxc cannot parse it, so no rule runs. `compare.mjs` counts these apart too
         if matches!(actual, Outcome::Fatal { .. }) {
             continue;
@@ -565,7 +609,7 @@ pub fn check_recorded_cases(file: &Path, alias: Option<&str>) -> Result<String, 
             for Report { message, line, column, end_line, end_column, .. } in actual {
                 let _ = writeln!(reports, "{line}:{column}-{end_line}:{end_column} {message}");
             }
-            if is_same(&expected, actual) {
+            if is_same(expected, actual) {
                 continue;
             }
         }
