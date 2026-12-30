@@ -24,7 +24,7 @@ use crate::{
     Config, ConfigStore, ConfigStoreBuilder, DisableDirectives, ExternalPluginStore, Fix, FixKind,
     LintOptions, LintService, LintServiceOptions, Linter, Message, Oxlintrc, PossibleFixes,
     RuntimeFileSystem, TsGoLintState,
-    type_aware::{PANIC, TypeAwareLinter, without_disabled},
+    type_aware::{PANIC, TypeAwareLinter, UNPARSED, without_disabled},
 };
 
 /// One recorded case. `compare.mjs` adds `plugin` and `path` to what the recorder wrote.
@@ -437,11 +437,15 @@ pub fn lint_typed(cases: &[Case]) -> Vec<Outcome> {
                 outcomes[index] = Some(match messages.remove(&path) {
                     Some(Err(config)) => Outcome::Config { config },
                     Some(Ok(messages)) => {
-                        let panic =
-                            messages.iter().find_map(|it| it.error.message.strip_prefix(PANIC));
-                        match panic {
-                            Some(panic) => Outcome::Panic { panic: panic.to_string() },
-                            None => describe_all(&cases[index], messages),
+                        let marked = |mark: &str| {
+                            messages.iter().find_map(|it| it.error.message.strip_prefix(mark))
+                        };
+                        if let Some(panic) = marked(PANIC) {
+                            Outcome::Panic { panic: panic.to_string() }
+                        } else if let Some(fatal) = marked(UNPARSED) {
+                            Outcome::Fatal { fatal: fatal.to_string() }
+                        } else {
+                            describe_all(&cases[index], messages)
                         }
                     }
                     None => Outcome::Reports { reports: vec![] },

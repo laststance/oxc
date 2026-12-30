@@ -44,13 +44,18 @@ impl TypeServices {
         RefMut::map(self.checker.borrow_mut(), |checker| unsafe { checker.as_mut() })
     }
 
+    /// The TypeScript node, or `None` where TypeScript reads the code in another way.
+    pub fn find_ts_node(&self, node: AstKind<'_>) -> Option<P<Node>> {
+        self.nodes.get_or_init(|| NodeMap::new(self.file)).get(node)
+    }
+
     /// `services.esTreeNodeToTSNodeMap.get(node)`.
     ///
     /// # Panics
     /// Panics in debug builds if `node_map.rs` lacks the kind of this node. A release build
     /// answers with the whole file, which has no useful type.
     pub fn ts_node(&self, node: AstKind<'_>) -> P<Node> {
-        let found = self.nodes.get_or_init(|| NodeMap::new(self.file)).get(node);
+        let found = self.find_ts_node(node);
         debug_assert!(found.is_some(), "no TypeScript node for {:?} {:?}", node.ty(), node.span());
         found.unwrap_or_else(|| self.file.as_node())
     }

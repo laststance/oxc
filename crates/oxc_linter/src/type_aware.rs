@@ -206,13 +206,25 @@ impl TypeAwareLinter {
         let guess = if guess.is_javascript() { guess.with_jsx(true) } else { guess };
         let allocator = Allocator::default();
         let text = types.file.text();
-        // The regular pass reads a file in the same two steps, and reports the errors
-        let as_module = (self.linter.eslint_parity() && guess.is_unambiguous())
-            .then(|| self.parse(path, text, guess.with_module(true), &allocator))
-            .flatten();
-        let Some(sub_host) = as_module.or_else(|| self.parse(path, text, guess, &allocator)) else {
+        let mut attempts = vec![guess];
+        if self.linter.eslint_parity() && guess.is_unambiguous() {
+            // TypeScript reads `await (x)` as a call in a file without imports, and the original gets
+            // its syntax tree from TypeScript here
+            let is_module = types.file.external_module_indicator().is_some();
+            attempts.insert(usize::from(!is_module), guess.with_module(true));
+        }
+        // The regular pass reports the syntax errors
+        let Some(sub_host) = attempts
+            .into_iter()
+            .find_map(|source_type| self.parse(path, text, source_type, &allocator))
+        else {
             return vec![];
         };
+        #[cfg(any(test, feature = "eslint_parity_cases"))]
+        if has_call_of_await(&sub_host, types) {
+            let diagnostic = OxcDiagnostic::error(format!("{UNPARSED}TypeScript calls `await`"));
+            return vec![Message::new(diagnostic, crate::PossibleFixes::None)];
+        }
         self.linter.run_with_types(path, sub_host, &allocator, types)
     }
 
@@ -255,6 +267,22 @@ impl TypeAwareLinter {
             },
         ))
     }
+}
+
+/// Text in front of the message that stands for a file that Oxc and TypeScript read in two ways.
+#[cfg(any(test, feature = "eslint_parity_cases"))]
+pub const UNPARSED: &str = "unparsed: ";
+
+/// Whether TypeScript reads an `await (x)` as a call where Oxc waits for a value.
+///
+/// In a file without imports TypeScript decides this for each `await`. Oxc decides it once for the
+/// file, so one `await x` changes how it reads the others. No rule can make up for that.
+#[cfg(any(test, feature = "eslint_parity_cases"))]
+fn has_call_of_await(sub_host: &ContextSubHost<'_>, types: &TypeServices) -> bool {
+    sub_host.semantic().nodes().iter().any(|node| {
+        matches!(node.kind(), oxc_ast::AstKind::AwaitExpression(_))
+            && types.find_ts_node(node.kind()).is_none()
+    })
 }
 
 /// Text in front of the message that stands for a panic.
