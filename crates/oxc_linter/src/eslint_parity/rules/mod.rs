@@ -260,6 +260,7 @@ pub(crate) mod react {
     pub mod no_redundant_should_component_update;
     pub mod no_set_state;
     pub mod no_this_in_sfc;
+    pub mod no_typos;
     pub mod no_unstable_nested_components;
     pub mod no_unused_class_component_methods;
     pub mod no_unused_state;

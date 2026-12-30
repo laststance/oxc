@@ -1,0 +1,396 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+3:18-3:35 Typo in static class property declaration
+6:23-6:28 Typo in declared prop type: bools
+3:18-3:30 Typo in static class property declaration
+6:26-6:32 Typo in declared prop type: String
+2:9-2:28 `'prop-types'` imported without a local `PropTypes` binding.
+3:19-3:31 Typo in static class property declaration
+3:18-3:35 Typo in static class property declaration
+5:30-5:35 Typo in declared prop type: bools
+6:30-6:35 Typo in declared prop type: Array
+7:30-7:38 Typo in declared prop type: function
+8:30-8:38 Typo in declared prop type: objectof
+2:19-2:31 Typo in static class property declaration
+3:18-3:27 Typo in static class property declaration
+5:26-5:32 Typo in declared prop type: Number
+5:33-5:43 Typo in prop type chain qualifier: isrequired
+5:33-5:43 Typo in prop type chain qualifier: isrequired
+5:29-5:39 Typo in prop type chain qualifier: isrequired
+8:12-8:22 Typo in prop type chain qualifier: isrequired
+5:24-5:29 Typo in declared prop type: bools
+6:24-6:29 Typo in declared prop type: Array
+7:24-7:32 Typo in declared prop type: function
+8:24-8:32 Typo in declared prop type: objectof
+3:11-3:48 Typo in component lifecycle method declaration: getderivedstatefromprops should be getDerivedStateFromProps
+4:11-4:35 Typo in component lifecycle method declaration: componentwillmount should be componentWillMount
+5:11-5:42 Typo in component lifecycle method declaration: unsafe_componentwillmount should be UNSAFE_componentWillMount
+6:11-6:34 Typo in component lifecycle method declaration: componentdidmount should be componentDidMount
+7:11-7:42 Typo in component lifecycle method declaration: componentwillreceiveprops should be componentWillReceiveProps
+8:11-8:49 Typo in component lifecycle method declaration: unsafe_componentwillreceiveprops should be UNSAFE_componentWillReceiveProps
+9:11-9:38 Typo in component lifecycle method declaration: shouldcomponentupdate should be shouldComponentUpdate
+10:11-10:36 Typo in component lifecycle method declaration: componentwillupdate should be componentWillUpdate
+11:11-11:43 Typo in component lifecycle method declaration: unsafe_componentwillupdate should be UNSAFE_componentWillUpdate
+12:11-12:40 Typo in component lifecycle method declaration: getsnapshotbeforeupdate should be getSnapshotBeforeUpdate
+13:11-13:35 Typo in component lifecycle method declaration: componentdidupdate should be componentDidUpdate
+14:11-14:34 Typo in component lifecycle method declaration: componentdidcatch should be componentDidCatch
+15:11-15:37 Typo in component lifecycle method declaration: componentwillunmount should be componentWillUnmount
+5:28-5:33 Typo in declared prop type: bools
+6:28-6:33 Typo in declared prop type: Array
+7:28-7:36 Typo in declared prop type: function
+8:28-8:36 Typo in declared prop type: objectof
+6:33-6:43 Typo in prop type chain qualifier: isrequired
+9:16-9:26 Typo in prop type chain qualifier: isrequired
+3:18-3:27 Typo in static class property declaration
+3:21-3:30 Typo in static class property declaration
+5:28-5:33 Typo in declared prop type: bools
+6:28-6:33 Typo in declared prop type: Array
+7:28-7:36 Typo in declared prop type: function
+8:28-8:36 Typo in declared prop type: objectof
+3:11-3:49 Typo in component lifecycle method declaration: GetDerivedStateFromProps should be getDerivedStateFromProps
+4:11-4:35 Typo in component lifecycle method declaration: ComponentWillMount should be componentWillMount
+5:11-5:42 Typo in component lifecycle method declaration: UNSAFE_ComponentWillMount should be UNSAFE_componentWillMount
+6:11-6:34 Typo in component lifecycle method declaration: ComponentDidMount should be componentDidMount
+7:11-7:42 Typo in component lifecycle method declaration: ComponentWillReceiveProps should be componentWillReceiveProps
+8:11-8:49 Typo in component lifecycle method declaration: UNSAFE_ComponentWillReceiveProps should be UNSAFE_componentWillReceiveProps
+9:11-9:38 Typo in component lifecycle method declaration: ShouldComponentUpdate should be shouldComponentUpdate
+10:11-10:36 Typo in component lifecycle method declaration: ComponentWillUpdate should be componentWillUpdate
+11:11-11:43 Typo in component lifecycle method declaration: UNSAFE_ComponentWillUpdate should be UNSAFE_componentWillUpdate
+12:11-12:40 Typo in component lifecycle method declaration: GetSnapshotBeforeUpdate should be getSnapshotBeforeUpdate
+13:11-13:35 Typo in component lifecycle method declaration: ComponentDidUpdate should be componentDidUpdate
+14:11-14:34 Typo in component lifecycle method declaration: ComponentDidCatch should be componentDidCatch
+15:11-15:37 Typo in component lifecycle method declaration: ComponentWillUnmount should be componentWillUnmount
+5:26-5:32 Typo in declared prop type: Number
+3:21-3:38 Typo in static class property declaration
+5:33-5:43 Typo in prop type chain qualifier: isrequired
+4:11-4:20 Typo in property declaration
+5:11-5:28 Typo in property declaration
+6:11-6:23 Typo in property declaration
+7:11-7:32 Typo in component lifecycle method declaration: getdefaultProps should be getDefaultProps
+8:11-8:32 Typo in component lifecycle method declaration: getinitialState should be getInitialState
+9:11-9:32 Typo in component lifecycle method declaration: getChildcontext should be getChildContext
+10:11-10:35 Typo in component lifecycle method declaration: ComponentWillMount should be componentWillMount
+11:11-11:34 Typo in component lifecycle method declaration: ComponentDidMount should be componentDidMount
+12:11-12:42 Typo in component lifecycle method declaration: ComponentWillReceiveProps should be componentWillReceiveProps
+13:11-13:38 Typo in component lifecycle method declaration: ShouldComponentUpdate should be shouldComponentUpdate
+14:11-14:36 Typo in component lifecycle method declaration: ComponentWillUpdate should be componentWillUpdate
+15:11-15:35 Typo in component lifecycle method declaration: ComponentDidUpdate should be componentDidUpdate
+16:11-16:37 Typo in component lifecycle method declaration: ComponentWillUnmount should be componentWillUnmount
+4:21-4:30 Typo in static class property declaration
+3:11-3:41 Lifecycle method should be static: getDerivedStateFromProps
+5:24-5:29 Typo in declared prop type: bools
+6:24-6:29 Typo in declared prop type: Array
+7:24-7:32 Typo in declared prop type: function
+8:24-8:32 Typo in declared prop type: objectof
+2:19-2:31 Typo in static class property declaration
+3:19-3:31 Typo in static class property declaration
+3:21-3:33 Typo in static class property declaration
+2:7-2:22 `'react'` imported without a local `React` binding.
+4:21-4:30 Typo in static class property declaration
+2:9-2:28 `'prop-types'` imported without a local `PropTypes` binding.
+3:18-3:27 Typo in static class property declaration
+3:21-3:38 Typo in static class property declaration
+6:23-6:28 Typo in declared prop type: bools
+6:26-6:32 Typo in declared prop type: String
+3:19-3:31 Typo in static class property declaration
+5:29-5:39 Typo in prop type chain qualifier: isrequired
+8:12-8:22 Typo in prop type chain qualifier: isrequired
+3:21-3:33 Typo in static class property declaration
+3:11-3:48 Typo in component lifecycle method declaration: getderivedstatefromprops should be getDerivedStateFromProps
+4:11-4:35 Typo in component lifecycle method declaration: componentwillmount should be componentWillMount
+5:11-5:42 Typo in component lifecycle method declaration: unsafe_componentwillmount should be UNSAFE_componentWillMount
+6:11-6:34 Typo in component lifecycle method declaration: componentdidmount should be componentDidMount
+7:11-7:42 Typo in component lifecycle method declaration: componentwillreceiveprops should be componentWillReceiveProps
+8:11-8:49 Typo in component lifecycle method declaration: unsafe_componentwillreceiveprops should be UNSAFE_componentWillReceiveProps
+9:11-9:38 Typo in component lifecycle method declaration: shouldcomponentupdate should be shouldComponentUpdate
+10:11-10:36 Typo in component lifecycle method declaration: componentwillupdate should be componentWillUpdate
+11:11-11:43 Typo in component lifecycle method declaration: unsafe_componentwillupdate should be UNSAFE_componentWillUpdate
+12:11-12:40 Typo in component lifecycle method declaration: getsnapshotbeforeupdate should be getSnapshotBeforeUpdate
+13:11-13:35 Typo in component lifecycle method declaration: componentdidupdate should be componentDidUpdate
+14:11-14:34 Typo in component lifecycle method declaration: componentdidcatch should be componentDidCatch
+15:11-15:37 Typo in component lifecycle method declaration: componentwillunmount should be componentWillUnmount
+3:19-3:36 Typo in static class property declaration
+3:21-3:30 Typo in static class property declaration
+5:29-5:39 Typo in prop type chain qualifier: isrequired
+8:12-8:22 Typo in prop type chain qualifier: isrequired
+3:18-3:30 Typo in static class property declaration
+3:18-3:30 Typo in static class property declaration
+5:31-5:41 Typo in prop type chain qualifier: isrequired
+8:14-8:24 Typo in prop type chain qualifier: isrequired
+3:21-3:38 Typo in static class property declaration
+3:11-3:41 Lifecycle method should be static: getDerivedStateFromProps
+3:11-3:48 Typo in component lifecycle method declaration: Getderivedstatefromprops should be getDerivedStateFromProps
+4:11-4:35 Typo in component lifecycle method declaration: Componentwillmount should be componentWillMount
+5:11-5:42 Typo in component lifecycle method declaration: UNSAFE_Componentwillmount should be UNSAFE_componentWillMount
+6:11-6:34 Typo in component lifecycle method declaration: Componentdidmount should be componentDidMount
+7:11-7:42 Typo in component lifecycle method declaration: Componentwillreceiveprops should be componentWillReceiveProps
+8:11-8:49 Typo in component lifecycle method declaration: UNSAFE_Componentwillreceiveprops should be UNSAFE_componentWillReceiveProps
+9:11-9:38 Typo in component lifecycle method declaration: Shouldcomponentupdate should be shouldComponentUpdate
+10:11-10:36 Typo in component lifecycle method declaration: Componentwillupdate should be componentWillUpdate
+11:11-11:43 Typo in component lifecycle method declaration: UNSAFE_Componentwillupdate should be UNSAFE_componentWillUpdate
+12:11-12:40 Typo in component lifecycle method declaration: Getsnapshotbeforeupdate should be getSnapshotBeforeUpdate
+13:11-13:35 Typo in component lifecycle method declaration: Componentdidupdate should be componentDidUpdate
+14:11-14:34 Typo in component lifecycle method declaration: Componentdidcatch should be componentDidCatch
+15:11-15:37 Typo in component lifecycle method declaration: Componentwillunmount should be componentWillUnmount
+16:11-18:12 Typo in component lifecycle method declaration: Render should be render
+3:19-3:31 Typo in static class property declaration
+3:19-3:28 Typo in static class property declaration
+5:24-5:29 Typo in declared prop type: bools
+6:24-6:29 Typo in declared prop type: Array
+7:24-7:32 Typo in declared prop type: function
+8:24-8:32 Typo in declared prop type: objectof
+5:24-5:29 Typo in declared prop type: bools
+6:24-6:29 Typo in declared prop type: Array
+7:24-7:32 Typo in declared prop type: function
+8:24-8:32 Typo in declared prop type: objectof
+3:11-3:41 Lifecycle method should be static: getDerivedStateFromProps
+5:29-5:39 Typo in prop type chain qualifier: isrequired
+8:12-8:22 Typo in prop type chain qualifier: isrequired
+3:19-3:36 Typo in static class property declaration
+3:19-3:36 Typo in static class property declaration
+5:29-5:39 Typo in prop type chain qualifier: isrequired
+8:12-8:22 Typo in prop type chain qualifier: isrequired
+5:29-5:39 Typo in prop type chain qualifier: isrequired
+8:12-8:22 Typo in prop type chain qualifier: isrequired
+5:24-5:29 Typo in declared prop type: bools
+6:24-6:29 Typo in declared prop type: Array
+7:24-7:32 Typo in declared prop type: function
+8:24-8:32 Typo in declared prop type: objectof
+3:21-3:38 Typo in static class property declaration
+5:24-5:29 Typo in declared prop type: bools
+6:24-6:29 Typo in declared prop type: Array
+7:24-7:32 Typo in declared prop type: function
+8:24-8:32 Typo in declared prop type: objectof
+3:18-3:35 Typo in static class property declaration
+5:24-5:29 Typo in declared prop type: bools
+6:24-6:29 Typo in declared prop type: Array
+7:24-7:32 Typo in declared prop type: function
+8:24-8:32 Typo in declared prop type: objectof
+3:21-3:30 Typo in static class property declaration
+3:18-3:35 Typo in static class property declaration
+3:21-3:33 Typo in static class property declaration
+5:24-5:29 Typo in declared prop type: bools
+6:24-6:29 Typo in declared prop type: Array
+7:24-7:32 Typo in declared prop type: function
+8:24-8:32 Typo in declared prop type: objectof
+6:26-6:31 Typo in declared prop type: bools
+7:26-7:31 Typo in declared prop type: Array
+8:26-8:34 Typo in declared prop type: function
+9:26-9:34 Typo in declared prop type: objectof
+6:33-6:43 Typo in prop type chain qualifier: isrequired
+9:16-9:26 Typo in prop type chain qualifier: isrequired
+5:26-5:32 Typo in declared prop type: Number
+3:19-3:31 Typo in static class property declaration
+3:11-3:41 Lifecycle method should be static: GetDerivedStateFromProps
+3:11-3:41 Typo in component lifecycle method declaration: GetDerivedStateFromProps should be getDerivedStateFromProps
+5:26-5:32 Typo in declared prop type: Number
+3:21-3:30 Typo in static class property declaration
+2:9-2:28 `'prop-types'` imported without a local `PropTypes` binding.
+4:21-4:30 Typo in static class property declaration
+3:19-3:36 Typo in static class property declaration
+3:18-3:30 Typo in static class property declaration
+3:19-3:28 Typo in static class property declaration
+5:30-5:35 Typo in declared prop type: bools
+6:30-6:35 Typo in declared prop type: Array
+7:30-7:38 Typo in declared prop type: function
+8:30-8:38 Typo in declared prop type: objectof
+3:21-3:38 Typo in static class property declaration
+6:26-6:31 Typo in declared prop type: bools
+7:26-7:31 Typo in declared prop type: Array
+8:26-8:34 Typo in declared prop type: function
+9:26-9:34 Typo in declared prop type: objectof
+5:33-5:43 Typo in prop type chain qualifier: isrequired
+5:24-5:29 Typo in declared prop type: bools
+6:24-6:29 Typo in declared prop type: Array
+7:24-7:32 Typo in declared prop type: function
+8:24-8:32 Typo in declared prop type: objectof
+2:19-2:31 Typo in static class property declaration
+6:26-6:31 Typo in declared prop type: bools
+7:26-7:31 Typo in declared prop type: Array
+8:26-8:34 Typo in declared prop type: function
+9:26-9:34 Typo in declared prop type: objectof
+6:26-6:32 Typo in declared prop type: String
+3:21-3:30 Typo in static class property declaration
+3:18-3:30 Typo in static class property declaration
+3:11-3:49 Typo in component lifecycle method declaration: GetDerivedStateFromProps should be getDerivedStateFromProps
+4:11-4:35 Typo in component lifecycle method declaration: ComponentWillMount should be componentWillMount
+5:11-5:42 Typo in component lifecycle method declaration: UNSAFE_ComponentWillMount should be UNSAFE_componentWillMount
+6:11-6:34 Typo in component lifecycle method declaration: ComponentDidMount should be componentDidMount
+7:11-7:42 Typo in component lifecycle method declaration: ComponentWillReceiveProps should be componentWillReceiveProps
+8:11-8:49 Typo in component lifecycle method declaration: UNSAFE_ComponentWillReceiveProps should be UNSAFE_componentWillReceiveProps
+9:11-9:38 Typo in component lifecycle method declaration: ShouldComponentUpdate should be shouldComponentUpdate
+10:11-10:36 Typo in component lifecycle method declaration: ComponentWillUpdate should be componentWillUpdate
+11:11-11:43 Typo in component lifecycle method declaration: UNSAFE_ComponentWillUpdate should be UNSAFE_componentWillUpdate
+12:11-12:40 Typo in component lifecycle method declaration: GetSnapshotBeforeUpdate should be getSnapshotBeforeUpdate
+13:11-13:35 Typo in component lifecycle method declaration: ComponentDidUpdate should be componentDidUpdate
+14:11-14:34 Typo in component lifecycle method declaration: ComponentDidCatch should be componentDidCatch
+15:11-15:37 Typo in component lifecycle method declaration: ComponentWillUnmount should be componentWillUnmount
+3:18-3:27 Typo in static class property declaration
+3:18-3:27 Typo in static class property declaration
+3:18-3:30 Typo in static class property declaration
+5:26-5:32 Typo in declared prop type: Number
+5:24-5:29 Typo in declared prop type: bools
+6:24-6:29 Typo in declared prop type: Array
+7:24-7:32 Typo in declared prop type: function
+8:24-8:32 Typo in declared prop type: objectof
+3:19-3:31 Typo in static class property declaration
+3:18-3:30 Typo in static class property declaration
+3:21-3:33 Typo in static class property declaration
+3:19-3:36 Typo in static class property declaration
+5:26-5:32 Typo in declared prop type: Number
+3:19-3:28 Typo in static class property declaration
+4:11-4:20 Typo in property declaration
+5:11-5:28 Typo in property declaration
+6:11-6:23 Typo in property declaration
+7:11-7:32 Typo in component lifecycle method declaration: getdefaultProps should be getDefaultProps
+8:11-8:32 Typo in component lifecycle method declaration: getinitialState should be getInitialState
+9:11-9:32 Typo in component lifecycle method declaration: getChildcontext should be getChildContext
+10:11-10:35 Typo in component lifecycle method declaration: ComponentWillMount should be componentWillMount
+11:11-11:34 Typo in component lifecycle method declaration: ComponentDidMount should be componentDidMount
+12:11-12:42 Typo in component lifecycle method declaration: ComponentWillReceiveProps should be componentWillReceiveProps
+13:11-13:38 Typo in component lifecycle method declaration: ShouldComponentUpdate should be shouldComponentUpdate
+14:11-14:36 Typo in component lifecycle method declaration: ComponentWillUpdate should be componentWillUpdate
+15:11-15:35 Typo in component lifecycle method declaration: ComponentDidUpdate should be componentDidUpdate
+16:11-16:37 Typo in component lifecycle method declaration: ComponentWillUnmount should be componentWillUnmount
+3:19-3:28 Typo in static class property declaration
+5:35-5:45 Typo in prop type chain qualifier: isrequired
+8:12-8:22 Typo in prop type chain qualifier: isrequired
+3:21-3:33 Typo in static class property declaration
+3:18-3:35 Typo in static class property declaration
+5:26-5:32 Typo in declared prop type: Number
+5:29-5:39 Typo in prop type chain qualifier: isrequired
+8:12-8:22 Typo in prop type chain qualifier: isrequired
+6:33-6:43 Typo in prop type chain qualifier: isrequired
+9:16-9:26 Typo in prop type chain qualifier: isrequired
+3:18-3:30 Typo in static class property declaration
+5:28-5:33 Typo in declared prop type: bools
+6:28-6:33 Typo in declared prop type: Array
+7:28-7:36 Typo in declared prop type: function
+8:28-8:36 Typo in declared prop type: objectof
+3:19-3:31 Typo in static class property declaration
+5:33-5:43 Typo in prop type chain qualifier: isrequired
+3:21-3:33 Typo in static class property declaration
+3:11-3:48 Typo in component lifecycle method declaration: Getderivedstatefromprops should be getDerivedStateFromProps
+4:11-4:35 Typo in component lifecycle method declaration: Componentwillmount should be componentWillMount
+5:11-5:42 Typo in component lifecycle method declaration: UNSAFE_Componentwillmount should be UNSAFE_componentWillMount
+6:11-6:34 Typo in component lifecycle method declaration: Componentdidmount should be componentDidMount
+7:11-7:42 Typo in component lifecycle method declaration: Componentwillreceiveprops should be componentWillReceiveProps
+8:11-8:49 Typo in component lifecycle method declaration: UNSAFE_Componentwillreceiveprops should be UNSAFE_componentWillReceiveProps
+9:11-9:38 Typo in component lifecycle method declaration: Shouldcomponentupdate should be shouldComponentUpdate
+10:11-10:36 Typo in component lifecycle method declaration: Componentwillupdate should be componentWillUpdate
+11:11-11:43 Typo in component lifecycle method declaration: UNSAFE_Componentwillupdate should be UNSAFE_componentWillUpdate
+12:11-12:40 Typo in component lifecycle method declaration: Getsnapshotbeforeupdate should be getSnapshotBeforeUpdate
+13:11-13:35 Typo in component lifecycle method declaration: Componentdidupdate should be componentDidUpdate
+14:11-14:34 Typo in component lifecycle method declaration: Componentdidcatch should be componentDidCatch
+15:11-15:37 Typo in component lifecycle method declaration: Componentwillunmount should be componentWillUnmount
+16:11-18:12 Typo in component lifecycle method declaration: Render should be render
+3:18-3:30 Typo in static class property declaration
+3:19-3:31 Typo in static class property declaration
+6:23-6:28 Typo in declared prop type: bools
+3:19-3:31 Typo in static class property declaration
+3:19-3:36 Typo in static class property declaration
+5:33-5:43 Typo in prop type chain qualifier: isrequired
+3:18-3:35 Typo in static class property declaration
+5:31-5:41 Typo in prop type chain qualifier: isrequired
+8:14-8:24 Typo in prop type chain qualifier: isrequired
+3:18-3:30 Typo in static class property declaration
+2:7-2:22 `'react'` imported without a local `React` binding.
+3:21-3:33 Typo in static class property declaration
+3:11-3:41 Lifecycle method should be static: GetDerivedStateFromProps
+3:11-3:41 Typo in component lifecycle method declaration: GetDerivedStateFromProps should be getDerivedStateFromProps
+5:24-5:29 Typo in declared prop type: bools
+6:24-6:29 Typo in declared prop type: Array
+7:24-7:32 Typo in declared prop type: function
+8:24-8:32 Typo in declared prop type: objectof
+3:18-3:30 Typo in static class property declaration
+3:21-3:33 Typo in static class property declaration
+5:35-5:45 Typo in prop type chain qualifier: isrequired
+8:12-8:22 Typo in prop type chain qualifier: isrequired
+3:18-3:27 Typo in static class property declaration
+2:7-2:22 `'react'` imported without a local `React` binding.
+3:11-3:49 Typo in component lifecycle method declaration: GetDerivedStateFromProps should be getDerivedStateFromProps
+4:11-4:35 Typo in component lifecycle method declaration: ComponentWillMount should be componentWillMount
+5:11-5:42 Typo in component lifecycle method declaration: UNSAFE_ComponentWillMount should be UNSAFE_componentWillMount
+6:11-6:34 Typo in component lifecycle method declaration: ComponentDidMount should be componentDidMount
+7:11-7:42 Typo in component lifecycle method declaration: ComponentWillReceiveProps should be componentWillReceiveProps
+8:11-8:49 Typo in component lifecycle method declaration: UNSAFE_ComponentWillReceiveProps should be UNSAFE_componentWillReceiveProps
+9:11-9:38 Typo in component lifecycle method declaration: ShouldComponentUpdate should be shouldComponentUpdate
+10:11-10:36 Typo in component lifecycle method declaration: ComponentWillUpdate should be componentWillUpdate
+11:11-11:43 Typo in component lifecycle method declaration: UNSAFE_ComponentWillUpdate should be UNSAFE_componentWillUpdate
+12:11-12:40 Typo in component lifecycle method declaration: GetSnapshotBeforeUpdate should be getSnapshotBeforeUpdate
+13:11-13:35 Typo in component lifecycle method declaration: ComponentDidUpdate should be componentDidUpdate
+14:11-14:34 Typo in component lifecycle method declaration: ComponentDidCatch should be componentDidCatch
+15:11-15:37 Typo in component lifecycle method declaration: ComponentWillUnmount should be componentWillUnmount
+3:19-3:28 Typo in static class property declaration
+3:18-3:30 Typo in static class property declaration
+5:29-5:39 Typo in prop type chain qualifier: isrequired
+8:12-8:22 Typo in prop type chain qualifier: isrequired
+3:21-3:33 Typo in static class property declaration
+3:11-3:48 Typo in component lifecycle method declaration: Getderivedstatefromprops should be getDerivedStateFromProps
+4:11-4:35 Typo in component lifecycle method declaration: Componentwillmount should be componentWillMount
+5:11-5:42 Typo in component lifecycle method declaration: UNSAFE_Componentwillmount should be UNSAFE_componentWillMount
+6:11-6:34 Typo in component lifecycle method declaration: Componentdidmount should be componentDidMount
+7:11-7:42 Typo in component lifecycle method declaration: Componentwillreceiveprops should be componentWillReceiveProps
+8:11-8:49 Typo in component lifecycle method declaration: UNSAFE_Componentwillreceiveprops should be UNSAFE_componentWillReceiveProps
+9:11-9:38 Typo in component lifecycle method declaration: Shouldcomponentupdate should be shouldComponentUpdate
+10:11-10:36 Typo in component lifecycle method declaration: Componentwillupdate should be componentWillUpdate
+11:11-11:43 Typo in component lifecycle method declaration: UNSAFE_Componentwillupdate should be UNSAFE_componentWillUpdate
+12:11-12:40 Typo in component lifecycle method declaration: Getsnapshotbeforeupdate should be getSnapshotBeforeUpdate
+13:11-13:35 Typo in component lifecycle method declaration: Componentdidupdate should be componentDidUpdate
+14:11-14:34 Typo in component lifecycle method declaration: Componentdidcatch should be componentDidCatch
+15:11-15:37 Typo in component lifecycle method declaration: Componentwillunmount should be componentWillUnmount
+16:11-18:12 Typo in component lifecycle method declaration: Render should be render
+3:21-3:33 Typo in static class property declaration
+3:19-3:31 Typo in static class property declaration
+5:26-5:32 Typo in declared prop type: Number
+5:35-5:45 Typo in prop type chain qualifier: isrequired
+8:12-8:22 Typo in prop type chain qualifier: isrequired
+5:31-5:41 Typo in prop type chain qualifier: isrequired
+8:14-8:24 Typo in prop type chain qualifier: isrequired
+3:19-3:28 Typo in static class property declaration
+3:21-3:33 Typo in static class property declaration
+5:26-5:32 Typo in declared prop type: Number
+3:19-3:31 Typo in static class property declaration
+4:11-4:20 Typo in property declaration
+5:11-5:28 Typo in property declaration
+6:11-6:23 Typo in property declaration
+7:11-7:32 Typo in component lifecycle method declaration: getdefaultProps should be getDefaultProps
+8:11-8:32 Typo in component lifecycle method declaration: getinitialState should be getInitialState
+9:11-9:32 Typo in component lifecycle method declaration: getChildcontext should be getChildContext
+10:11-10:35 Typo in component lifecycle method declaration: ComponentWillMount should be componentWillMount
+11:11-11:34 Typo in component lifecycle method declaration: ComponentDidMount should be componentDidMount
+12:11-12:42 Typo in component lifecycle method declaration: ComponentWillReceiveProps should be componentWillReceiveProps
+13:11-13:38 Typo in component lifecycle method declaration: ShouldComponentUpdate should be shouldComponentUpdate
+14:11-14:36 Typo in component lifecycle method declaration: ComponentWillUpdate should be componentWillUpdate
+15:11-15:35 Typo in component lifecycle method declaration: ComponentDidUpdate should be componentDidUpdate
+16:11-16:37 Typo in component lifecycle method declaration: ComponentWillUnmount should be componentWillUnmount
+3:11-3:48 Typo in component lifecycle method declaration: getderivedstatefromprops should be getDerivedStateFromProps
+4:11-4:35 Typo in component lifecycle method declaration: componentwillmount should be componentWillMount
+5:11-5:42 Typo in component lifecycle method declaration: unsafe_componentwillmount should be UNSAFE_componentWillMount
+6:11-6:34 Typo in component lifecycle method declaration: componentdidmount should be componentDidMount
+7:11-7:42 Typo in component lifecycle method declaration: componentwillreceiveprops should be componentWillReceiveProps
+8:11-8:49 Typo in component lifecycle method declaration: unsafe_componentwillreceiveprops should be UNSAFE_componentWillReceiveProps
+9:11-9:38 Typo in component lifecycle method declaration: shouldcomponentupdate should be shouldComponentUpdate
+10:11-10:36 Typo in component lifecycle method declaration: componentwillupdate should be componentWillUpdate
+11:11-11:43 Typo in component lifecycle method declaration: unsafe_componentwillupdate should be UNSAFE_componentWillUpdate
+12:11-12:40 Typo in component lifecycle method declaration: getsnapshotbeforeupdate should be getSnapshotBeforeUpdate
+13:11-13:35 Typo in component lifecycle method declaration: componentdidupdate should be componentDidUpdate
+14:11-14:34 Typo in component lifecycle method declaration: componentdidcatch should be componentDidCatch
+15:11-15:37 Typo in component lifecycle method declaration: componentwillunmount should be componentWillUnmount
+5:29-5:39 Typo in prop type chain qualifier: isrequired
+8:12-8:22 Typo in prop type chain qualifier: isrequired
+3:11-3:41 Lifecycle method should be static: GetDerivedStateFromProps
+3:11-3:41 Typo in component lifecycle method declaration: GetDerivedStateFromProps should be getDerivedStateFromProps
+3:21-3:30 Typo in static class property declaration
+5:30-5:35 Typo in declared prop type: bools
+6:30-6:35 Typo in declared prop type: Array
+7:30-7:38 Typo in declared prop type: function
+8:30-8:38 Typo in declared prop type: objectof
+5:24-5:29 Typo in declared prop type: bools
+6:24-6:29 Typo in declared prop type: Array
+7:24-7:32 Typo in declared prop type: function
+8:24-8:32 Typo in declared prop type: objectof
+3:21-3:38 Typo in static class property declaration
+3:19-3:31 Typo in static class property declaration
+3:21-3:33 Typo in static class property declaration
