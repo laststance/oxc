@@ -1,0 +1,65 @@
+# @laststance/oxlint
+
+[Oxlint](https://oxc.rs/docs/guide/usage/linter) with popular ESLint plugins ported to Rust. It replaces the `oxlint` package. Your config, CLI flags, output and editor setup keep working.
+
+Find a rule: https://laststance.github.io/oxc/
+
+## Install
+
+If your project uses `oxlint`, point that name at this package:
+
+```sh
+pnpm add -D oxlint@npm:@laststance/oxlint
+```
+
+Scripts, `import { defineConfig } from "oxlint"` and editors still find `oxlint`. For a new project the command is the same.
+
+## Turn on a plugin
+
+Oxlint has no built-in version of these plugins. List them in `plugins`, then turn on their rules:
+
+```json
+{
+  "plugins": ["react", "@eslint-react", "storybook"],
+  "rules": {
+    "@eslint-react/no-missing-key": "error",
+    "storybook/await-interactions": "error"
+  }
+}
+```
+
+| Name in `plugins` | Ported from |
+| --- | --- |
+| `@eslint-react` | `@eslint-react/eslint-plugin` |
+| `@laststance/react-next` | `@laststance/react-next-eslint-plugin` |
+| `browser-security` | `eslint-plugin-browser-security` |
+| `expo` | `eslint-plugin-expo` |
+| `prettier` | `eslint-plugin-prettier` |
+| `react-you-might-not-need-an-effect` | `eslint-plugin-react-you-might-not-need-an-effect` |
+| `sort-keys-custom-order` | `eslint-plugin-sort-keys-custom-order` |
+| `sort-keys-fix` | `eslint-plugin-sort-keys-fix` |
+| `storybook` | `eslint-plugin-storybook` |
+
+Added rules stay off until your config names them. `categories` and `-D all` do not turn them on.
+
+If you load a plugin through `jsPlugins`, the JavaScript version still runs. The Rust version takes over once `plugins` lists the name.
+
+## Get the same reports as ESLint
+
+Oxlint words some messages and marks some code differently from ESLint. This option uses the message, position and fix of the ESLint original:
+
+```json
+{
+  "options": { "eslintParity": true }
+}
+```
+
+Without it, every rule that `oxlint` has behaves as in `oxlint`.
+
+## Versions
+
+A release follows the `oxlint` release with the same major and minor version. The patch number is the upstream patch times 100, plus our own revision. `1.100.3` is our third revision of `oxlint` 1.100.0. `oxlint --version` prints the upstream version.
+
+## License
+
+MIT. `ESLINT-RULES-LICENSE` holds the notices of the plugins that the rules come from.

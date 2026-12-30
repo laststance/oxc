@@ -73,7 +73,12 @@ class RecordingRuleTester {
   run(testName, rule, tests) {
     const record = (kind) => (testCase) => {
       const test = typeof testCase === "string" ? { code: testCase } : testCase;
-      if (test == null || typeof test.code !== "string") return;
+      if (test == null) return;
+      // Code built by a helper that did not load is no string. Without a note the case is just gone.
+      if (typeof test.code !== "string") {
+        problems.push(`${testName}: ${kind} case without a string as code`);
+        return;
+      }
       const config = mergeConfig(mergeConfig(mergeConfig(this.constructor.baseConfig, defaultConfig), this.config), test);
       recorded.push({
         testName,
