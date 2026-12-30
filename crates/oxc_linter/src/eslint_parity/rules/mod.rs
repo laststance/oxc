@@ -13,6 +13,7 @@ pub(crate) mod eslint {
     pub mod lines_around_directive;
     pub mod lines_between_class_members;
     pub mod newline_after_var;
+    pub mod newline_before_return;
     pub mod no_debugger;
     pub mod object_curly_newline;
     pub mod object_curly_spacing;

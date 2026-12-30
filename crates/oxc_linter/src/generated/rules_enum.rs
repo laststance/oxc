@@ -18,6 +18,7 @@ pub use crate::eslint_parity::rules::eslint::keyword_spacing::KeywordSpacing as 
 pub use crate::eslint_parity::rules::eslint::lines_around_directive::LinesAroundDirective as EslintParityEslintLinesAroundDirective;
 pub use crate::eslint_parity::rules::eslint::lines_between_class_members::LinesBetweenClassMembers as EslintParityEslintLinesBetweenClassMembers;
 pub use crate::eslint_parity::rules::eslint::newline_after_var::NewlineAfterVar as EslintParityEslintNewlineAfterVar;
+pub use crate::eslint_parity::rules::eslint::newline_before_return::NewlineBeforeReturn as EslintParityEslintNewlineBeforeReturn;
 pub use crate::eslint_parity::rules::eslint::no_debugger::NoDebugger as EslintParityEslintNoDebugger;
 pub use crate::eslint_parity::rules::eslint::object_curly_newline::ObjectCurlyNewline as EslintParityEslintObjectCurlyNewline;
 pub use crate::eslint_parity::rules::eslint::object_curly_spacing::ObjectCurlySpacing as EslintParityEslintObjectCurlySpacing;
@@ -1841,6 +1842,7 @@ pub enum RuleEnum {
     EslintParityEslintLinesAroundDirective(EslintParityEslintLinesAroundDirective),
     EslintParityEslintLinesBetweenClassMembers(EslintParityEslintLinesBetweenClassMembers),
     EslintParityEslintNewlineAfterVar(EslintParityEslintNewlineAfterVar),
+    EslintParityEslintNewlineBeforeReturn(EslintParityEslintNewlineBeforeReturn),
     EslintParityEslintNoDebugger(EslintParityEslintNoDebugger),
     EslintParityEslintObjectCurlyNewline(EslintParityEslintObjectCurlyNewline),
     EslintParityEslintObjectCurlySpacing(EslintParityEslintObjectCurlySpacing),
@@ -2754,19 +2756,20 @@ const ESLINT_PARITY_ESLINT_KEYWORD_SPACING_ID: usize = 896usize;
 const ESLINT_PARITY_ESLINT_LINES_AROUND_DIRECTIVE_ID: usize = 897usize;
 const ESLINT_PARITY_ESLINT_LINES_BETWEEN_CLASS_MEMBERS_ID: usize = 898usize;
 const ESLINT_PARITY_ESLINT_NEWLINE_AFTER_VAR_ID: usize = 899usize;
-const ESLINT_PARITY_ESLINT_NO_DEBUGGER_ID: usize = 900usize;
-const ESLINT_PARITY_ESLINT_OBJECT_CURLY_NEWLINE_ID: usize = 901usize;
-const ESLINT_PARITY_ESLINT_OBJECT_CURLY_SPACING_ID: usize = 902usize;
-const ESLINT_PARITY_ESLINT_OPERATOR_LINEBREAK_ID: usize = 903usize;
-const ESLINT_PARITY_ESLINT_PADDED_BLOCKS_ID: usize = 904usize;
-const ESLINT_PARITY_ESLINT_QUOTE_PROPS_ID: usize = 905usize;
-const ESLINT_PARITY_ESLINT_QUOTES_ID: usize = 906usize;
-const ESLINT_PARITY_ESLINT_REST_SPREAD_SPACING_ID: usize = 907usize;
-const ESLINT_PARITY_ESLINT_SEMI_ID: usize = 908usize;
-const ESLINT_PARITY_ESLINT_SPACE_IN_PARENS_ID: usize = 909usize;
-const ESLINT_PARITY_ESLINT_SPACE_UNARY_OPS_ID: usize = 910usize;
-const ESLINT_PARITY_ESLINT_SPACED_COMMENT_ID: usize = 911usize;
-static RULE_NAMES: [&str; 912usize] = [
+const ESLINT_PARITY_ESLINT_NEWLINE_BEFORE_RETURN_ID: usize = 900usize;
+const ESLINT_PARITY_ESLINT_NO_DEBUGGER_ID: usize = 901usize;
+const ESLINT_PARITY_ESLINT_OBJECT_CURLY_NEWLINE_ID: usize = 902usize;
+const ESLINT_PARITY_ESLINT_OBJECT_CURLY_SPACING_ID: usize = 903usize;
+const ESLINT_PARITY_ESLINT_OPERATOR_LINEBREAK_ID: usize = 904usize;
+const ESLINT_PARITY_ESLINT_PADDED_BLOCKS_ID: usize = 905usize;
+const ESLINT_PARITY_ESLINT_QUOTE_PROPS_ID: usize = 906usize;
+const ESLINT_PARITY_ESLINT_QUOTES_ID: usize = 907usize;
+const ESLINT_PARITY_ESLINT_REST_SPREAD_SPACING_ID: usize = 908usize;
+const ESLINT_PARITY_ESLINT_SEMI_ID: usize = 909usize;
+const ESLINT_PARITY_ESLINT_SPACE_IN_PARENS_ID: usize = 910usize;
+const ESLINT_PARITY_ESLINT_SPACE_UNARY_OPS_ID: usize = 911usize;
+const ESLINT_PARITY_ESLINT_SPACED_COMMENT_ID: usize = 912usize;
+static RULE_NAMES: [&str; 913usize] = [
     ImportConsistentTypeSpecifierStyle::NAME,
     ImportDefault::NAME,
     ImportExport::NAME,
@@ -3667,6 +3670,7 @@ static RULE_NAMES: [&str; 912usize] = [
     EslintParityEslintLinesAroundDirective::NAME,
     EslintParityEslintLinesBetweenClassMembers::NAME,
     EslintParityEslintNewlineAfterVar::NAME,
+    EslintParityEslintNewlineBeforeReturn::NAME,
     EslintParityEslintNoDebugger::NAME,
     EslintParityEslintObjectCurlyNewline::NAME,
     EslintParityEslintObjectCurlySpacing::NAME,
@@ -4739,6 +4743,9 @@ impl RuleEnum {
                 ESLINT_PARITY_ESLINT_LINES_BETWEEN_CLASS_MEMBERS_ID
             }
             Self::EslintParityEslintNewlineAfterVar(_) => ESLINT_PARITY_ESLINT_NEWLINE_AFTER_VAR_ID,
+            Self::EslintParityEslintNewlineBeforeReturn(_) => {
+                ESLINT_PARITY_ESLINT_NEWLINE_BEFORE_RETURN_ID
+            }
             Self::EslintParityEslintNoDebugger(_) => ESLINT_PARITY_ESLINT_NO_DEBUGGER_ID,
             Self::EslintParityEslintObjectCurlyNewline(_) => {
                 ESLINT_PARITY_ESLINT_OBJECT_CURLY_NEWLINE_ID
@@ -5872,6 +5879,9 @@ impl RuleEnum {
             Self::EslintParityEslintNewlineAfterVar(_) => {
                 EslintParityEslintNewlineAfterVar::CATEGORY
             }
+            Self::EslintParityEslintNewlineBeforeReturn(_) => {
+                EslintParityEslintNewlineBeforeReturn::CATEGORY
+            }
             Self::EslintParityEslintNoDebugger(_) => EslintParityEslintNoDebugger::CATEGORY,
             Self::EslintParityEslintObjectCurlyNewline(_) => {
                 EslintParityEslintObjectCurlyNewline::CATEGORY
@@ -6933,6 +6943,9 @@ impl RuleEnum {
                 EslintParityEslintLinesBetweenClassMembers::FIX
             }
             Self::EslintParityEslintNewlineAfterVar(_) => EslintParityEslintNewlineAfterVar::FIX,
+            Self::EslintParityEslintNewlineBeforeReturn(_) => {
+                EslintParityEslintNewlineBeforeReturn::FIX
+            }
             Self::EslintParityEslintNoDebugger(_) => EslintParityEslintNoDebugger::FIX,
             Self::EslintParityEslintObjectCurlyNewline(_) => {
                 EslintParityEslintObjectCurlyNewline::FIX
@@ -8295,6 +8308,9 @@ impl RuleEnum {
             }
             Self::EslintParityEslintNewlineAfterVar(_) => {
                 EslintParityEslintNewlineAfterVar::documentation()
+            }
+            Self::EslintParityEslintNewlineBeforeReturn(_) => {
+                EslintParityEslintNewlineBeforeReturn::documentation()
             }
             Self::EslintParityEslintNoDebugger(_) => EslintParityEslintNoDebugger::documentation(),
             Self::EslintParityEslintObjectCurlyNewline(_) => {
@@ -10937,6 +10953,10 @@ impl RuleEnum {
                 EslintParityEslintNewlineAfterVar::config_schema(generator)
                     .or_else(|| EslintParityEslintNewlineAfterVar::schema(generator))
             }
+            Self::EslintParityEslintNewlineBeforeReturn(_) => {
+                EslintParityEslintNewlineBeforeReturn::config_schema(generator)
+                    .or_else(|| EslintParityEslintNewlineBeforeReturn::schema(generator))
+            }
             Self::EslintParityEslintNoDebugger(_) => {
                 EslintParityEslintNoDebugger::config_schema(generator)
                     .or_else(|| EslintParityEslintNoDebugger::schema(generator))
@@ -11899,6 +11919,9 @@ impl RuleEnum {
                 EslintParityEslintLinesBetweenClassMembers::PLUGIN
             }
             Self::EslintParityEslintNewlineAfterVar(_) => EslintParityEslintNewlineAfterVar::PLUGIN,
+            Self::EslintParityEslintNewlineBeforeReturn(_) => {
+                EslintParityEslintNewlineBeforeReturn::PLUGIN
+            }
             Self::EslintParityEslintNoDebugger(_) => EslintParityEslintNoDebugger::PLUGIN,
             Self::EslintParityEslintObjectCurlyNewline(_) => {
                 EslintParityEslintObjectCurlyNewline::PLUGIN
@@ -14070,6 +14093,7 @@ impl RuleEnum {
             Self::EslintParityEslintLinesAroundDirective(rule) => rule.run(node, ctx),
             Self::EslintParityEslintLinesBetweenClassMembers(rule) => rule.run(node, ctx),
             Self::EslintParityEslintNewlineAfterVar(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintNewlineBeforeReturn(rule) => rule.run(node, ctx),
             Self::EslintParityEslintNoDebugger(rule) => rule.run(node, ctx),
             Self::EslintParityEslintObjectCurlyNewline(rule) => rule.run(node, ctx),
             Self::EslintParityEslintObjectCurlySpacing(rule) => rule.run(node, ctx),
@@ -14999,6 +15023,7 @@ impl RuleEnum {
             Self::EslintParityEslintLinesAroundDirective(rule) => rule.run_once(ctx),
             Self::EslintParityEslintLinesBetweenClassMembers(rule) => rule.run_once(ctx),
             Self::EslintParityEslintNewlineAfterVar(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintNewlineBeforeReturn(rule) => rule.run_once(ctx),
             Self::EslintParityEslintNoDebugger(rule) => rule.run_once(ctx),
             Self::EslintParityEslintObjectCurlyNewline(rule) => rule.run_once(ctx),
             Self::EslintParityEslintObjectCurlySpacing(rule) => rule.run_once(ctx),
@@ -15926,6 +15951,7 @@ impl RuleEnum {
             Self::EslintParityEslintLinesAroundDirective(rule) => rule.should_run(ctx),
             Self::EslintParityEslintLinesBetweenClassMembers(rule) => rule.should_run(ctx),
             Self::EslintParityEslintNewlineAfterVar(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintNewlineBeforeReturn(rule) => rule.should_run(ctx),
             Self::EslintParityEslintNoDebugger(rule) => rule.should_run(ctx),
             Self::EslintParityEslintObjectCurlyNewline(rule) => rule.should_run(ctx),
             Self::EslintParityEslintObjectCurlySpacing(rule) => rule.should_run(ctx),
@@ -17003,6 +17029,9 @@ impl RuleEnum {
                 EslintParityEslintLinesBetweenClassMembers::FLAGS
             }
             Self::EslintParityEslintNewlineAfterVar(_) => EslintParityEslintNewlineAfterVar::FLAGS,
+            Self::EslintParityEslintNewlineBeforeReturn(_) => {
+                EslintParityEslintNewlineBeforeReturn::FLAGS
+            }
             Self::EslintParityEslintNoDebugger(_) => EslintParityEslintNoDebugger::FLAGS,
             Self::EslintParityEslintObjectCurlyNewline(_) => {
                 EslintParityEslintObjectCurlyNewline::FLAGS
@@ -18142,6 +18171,9 @@ impl RuleEnum {
             Self::EslintParityEslintNewlineAfterVar(_) => {
                 EslintParityEslintNewlineAfterVar::VERSION
             }
+            Self::EslintParityEslintNewlineBeforeReturn(_) => {
+                EslintParityEslintNewlineBeforeReturn::VERSION
+            }
             Self::EslintParityEslintNoDebugger(_) => EslintParityEslintNoDebugger::VERSION,
             Self::EslintParityEslintObjectCurlyNewline(_) => {
                 EslintParityEslintObjectCurlyNewline::VERSION
@@ -19208,6 +19240,9 @@ impl RuleEnum {
                 EslintParityEslintLinesBetweenClassMembers::INFO
             }
             Self::EslintParityEslintNewlineAfterVar(_) => EslintParityEslintNewlineAfterVar::INFO,
+            Self::EslintParityEslintNewlineBeforeReturn(_) => {
+                EslintParityEslintNewlineBeforeReturn::INFO
+            }
             Self::EslintParityEslintNoDebugger(_) => EslintParityEslintNoDebugger::INFO,
             Self::EslintParityEslintObjectCurlyNewline(_) => {
                 EslintParityEslintObjectCurlyNewline::INFO
@@ -20137,6 +20172,7 @@ impl RuleEnum {
             Self::EslintParityEslintLinesAroundDirective(rule) => rule.types_info(),
             Self::EslintParityEslintLinesBetweenClassMembers(rule) => rule.types_info(),
             Self::EslintParityEslintNewlineAfterVar(rule) => rule.types_info(),
+            Self::EslintParityEslintNewlineBeforeReturn(rule) => rule.types_info(),
             Self::EslintParityEslintNoDebugger(rule) => rule.types_info(),
             Self::EslintParityEslintObjectCurlyNewline(rule) => rule.types_info(),
             Self::EslintParityEslintObjectCurlySpacing(rule) => rule.types_info(),
@@ -21053,6 +21089,7 @@ impl RuleEnum {
             Self::EslintParityEslintLinesAroundDirective(rule) => rule.run_info(),
             Self::EslintParityEslintLinesBetweenClassMembers(rule) => rule.run_info(),
             Self::EslintParityEslintNewlineAfterVar(rule) => rule.run_info(),
+            Self::EslintParityEslintNewlineBeforeReturn(rule) => rule.run_info(),
             Self::EslintParityEslintNoDebugger(rule) => rule.run_info(),
             Self::EslintParityEslintObjectCurlyNewline(rule) => rule.run_info(),
             Self::EslintParityEslintObjectCurlySpacing(rule) => rule.run_info(),
@@ -22134,6 +22171,9 @@ pub static ESLINT_PARITY_RULES: std::sync::LazyLock<Vec<RuleEnum>> =
             ),
             RuleEnum::EslintParityEslintNewlineAfterVar(
                 EslintParityEslintNewlineAfterVar::default(),
+            ),
+            RuleEnum::EslintParityEslintNewlineBeforeReturn(
+                EslintParityEslintNewlineBeforeReturn::default(),
             ),
             RuleEnum::EslintParityEslintNoDebugger(EslintParityEslintNoDebugger::default()),
             RuleEnum::EslintParityEslintObjectCurlyNewline(
