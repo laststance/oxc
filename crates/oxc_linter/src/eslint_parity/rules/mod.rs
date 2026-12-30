@@ -326,8 +326,44 @@ pub(crate) mod import_x {
 }
 pub(crate) mod jsx_a11y {
     pub mod accessible_emoji;
+    pub mod alt_text;
+    pub mod anchor_ambiguous_text;
+    pub mod anchor_has_content;
+    pub mod anchor_is_valid;
+    pub mod aria_activedescendant_has_tabindex;
+    pub mod aria_props;
+    pub mod aria_proptypes;
+    pub mod aria_role;
+    pub mod aria_unsupported_elements;
+    pub mod autocomplete_valid;
+    pub mod click_events_have_key_events;
+    pub mod control_has_associated_label;
+    pub mod heading_has_content;
+    pub mod html_has_lang;
+    pub mod iframe_has_title;
+    pub mod img_redundant_alt;
+    pub mod interactive_supports_focus;
+    pub mod label_has_associated_control;
     pub mod label_has_for;
+    pub mod lang;
+    pub mod media_has_caption;
+    pub mod mouse_events_have_key_events;
+    pub mod no_access_key;
+    pub mod no_aria_hidden_on_focusable;
+    pub mod no_autofocus;
+    pub mod no_distracting_elements;
+    pub mod no_interactive_element_to_noninteractive_role;
+    pub mod no_noninteractive_element_interactions;
+    pub mod no_noninteractive_element_to_interactive_role;
+    pub mod no_noninteractive_tabindex;
     pub mod no_onchange;
+    pub mod no_redundant_roles;
+    pub mod no_static_element_interactions;
+    pub mod prefer_tag_over_role;
+    pub mod role_has_required_aria_props;
+    pub mod role_supports_aria_props;
+    pub mod scope;
+    pub mod tabindex_no_positive;
 }
 pub(crate) mod laststance_react_next {
     pub mod all_memo;
@@ -355,7 +391,27 @@ pub(crate) mod laststance_react_next {
     pub mod prefer_usememo_might_work;
 }
 pub(crate) mod nextjs {
+    pub mod google_font_display;
+    pub mod google_font_preconnect;
+    pub mod inline_script_id;
+    pub mod next_script_for_ga;
+    pub mod no_assign_module_variable;
+    pub mod no_async_client_component;
+    pub mod no_before_interactive_script_outside_document;
+    pub mod no_css_tags;
+    pub mod no_duplicate_head;
+    pub mod no_head_element;
+    pub mod no_head_import_in_document;
+    pub mod no_html_link_for_pages;
+    pub mod no_img_element;
     pub mod no_location_assign_relative_destination;
+    pub mod no_page_custom_font;
+    pub mod no_script_component_in_head;
+    pub mod no_styled_jsx_in_document;
+    pub mod no_sync_scripts;
+    pub mod no_title_in_document_head;
+    pub mod no_typos;
+    pub mod no_unwanted_polyfillio;
 }
 pub(crate) mod react {
     pub mod boolean_prop_naming;
@@ -419,6 +475,7 @@ pub(crate) mod react {
     pub mod no_unused_prop_types;
     pub mod no_unused_state;
     pub mod no_will_update_set_state;
+    pub mod only_export_components;
     pub mod prefer_es6_class;
     pub mod prefer_exact_props;
     pub mod prefer_read_only_props;

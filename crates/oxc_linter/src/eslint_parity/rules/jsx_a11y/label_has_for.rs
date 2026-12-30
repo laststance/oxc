@@ -3,7 +3,7 @@ use serde::Deserialize;
 
 use oxc_ast::{
     AstKind,
-    ast::{Expression, JSXChild, JSXElement, JSXElementName, JSXOpeningElement},
+    ast::{JSXChild, JSXElementName},
 };
 use oxc_diagnostics::OxcDiagnostic;
 use oxc_macros::declare_oxc_lint;
@@ -11,9 +11,7 @@ use oxc_macros::declare_oxc_lint;
 use crate::{
     AstNode,
     context::LintContext,
-    eslint_parity::utils::jsx_a11y::{
-        element_type, get_prop, has_prop, is_hidden_from_screen_reader, prop_value,
-    },
+    eslint_parity::utils::jsx_a11y::{element_type, has_accessible_child, has_label_id},
     rule::{DefaultRuleConfig, Rule},
 };
 
@@ -107,7 +105,7 @@ impl Rule for LabelHasFor {
             }
             match control {
                 Control::Nesting => holds_control(&parent.children),
-                Control::Id => has_id(element, ctx),
+                Control::Id => has_label_id(element, ctx),
             }
         };
         let names =
@@ -152,41 +150,6 @@ fn holds_control(children: &[JSXChild<'_>]) -> bool {
         JSXChild::Fragment(fragment) => holds_control(&fragment.children),
         _ => false,
     })
-}
-
-/// `validateID`: the first attribute for `htmlFor` that is there has a truthy value.
-fn has_id<'a>(element: &JSXOpeningElement<'a>, ctx: &LintContext<'a>) -> bool {
-    let names = ctx
-        .settings()
-        .json
-        .as_ref()
-        .and_then(|json| json.get("jsx-a11y")?.get("attributes")?.get("for")?.as_array());
-    let names: Vec<&str> = match names {
-        Some(names) => names.iter().filter_map(serde_json::Value::as_str).collect(),
-        None => vec!["htmlFor"],
-    };
-    names.iter().find(|name| has_prop(&element.attributes, name)).is_some_and(|name| {
-        get_prop(&element.attributes, name).is_some_and(|prop| prop_value(&prop).is_truthy())
-    })
-}
-
-/// `hasAccessibleChild`.
-fn has_accessible_child<'a>(element: &JSXElement<'a>, ctx: &LintContext<'a>) -> bool {
-    element.children.iter().any(|child| match child {
-        JSXChild::Text(text) => !text.value.is_empty(),
-        JSXChild::Element(child) => {
-            let child = &child.opening_element;
-            let element_type = element_type(child, ctx).unwrap_or_default();
-            !is_hidden_from_screen_reader(&element_type, &child.attributes)
-        }
-        // `{}` counts, `{undefined}` does not
-        JSXChild::ExpressionContainer(container) => !matches!(
-            container.expression.as_expression().map(Expression::without_parentheses),
-            Some(Expression::Identifier(identifier)) if identifier.name == "undefined"
-        ),
-        _ => false,
-    }) || has_prop(&element.opening_element.attributes, "dangerouslySetInnerHTML")
-        || has_prop(&element.opening_element.attributes, "children")
 }
 
 #[test]
