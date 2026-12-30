@@ -2253,6 +2253,7 @@ pub enum RuleEnum {
     EslintParityTypescriptRestrictTemplateExpressions(
         EslintParityTypescriptRestrictTemplateExpressions,
     ),
+    EslintParityTypescriptStrictBooleanExpressions(EslintParityTypescriptStrictBooleanExpressions),
     EslintParityTypescriptUnboundMethod(EslintParityTypescriptUnboundMethod),
     EslintParityEslintReactXNoAccessStateInSetstate(
         EslintParityEslintReactXNoAccessStateInSetstate,
@@ -3504,44 +3505,45 @@ const ESLINT_PARITY_TYPESCRIPT_NO_UNSAFE_OPERAND_ID: usize = 1179usize;
 const ESLINT_PARITY_TYPESCRIPT_NO_UNSAFE_RETURN_ID: usize = 1180usize;
 const ESLINT_PARITY_TYPESCRIPT_REQUIRE_AWAIT_ID: usize = 1181usize;
 const ESLINT_PARITY_TYPESCRIPT_RESTRICT_TEMPLATE_EXPRESSIONS_ID: usize = 1182usize;
-const ESLINT_PARITY_TYPESCRIPT_UNBOUND_METHOD_ID: usize = 1183usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_ACCESS_STATE_IN_SETSTATE_ID: usize = 1184usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_ARRAY_INDEX_KEY_ID: usize = 1185usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_COUNT_ID: usize = 1186usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_FOR_EACH_ID: usize = 1187usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_MAP_ID: usize = 1188usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_ONLY_ID: usize = 1189usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_TO_ARRAY_ID: usize = 1190usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_CLASS_COMPONENT_ID: usize = 1191usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_CLONE_ELEMENT_ID: usize = 1192usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_COMPONENT_WILL_MOUNT_ID: usize = 1193usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_COMPONENT_WILL_RECEIVE_PROPS_ID: usize = 1194usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_COMPONENT_WILL_UPDATE_ID: usize = 1195usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_CONTEXT_PROVIDER_ID: usize = 1196usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_CREATE_REF_ID: usize = 1197usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_DIRECT_MUTATION_STATE_ID: usize = 1198usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_DUPLICATE_KEY_ID: usize = 1199usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_FORWARD_REF_ID: usize = 1200usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_MISSING_COMPONENT_DISPLAY_NAME_ID: usize = 1201usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_MISSING_CONTEXT_DISPLAY_NAME_ID: usize = 1202usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_MISSING_KEY_ID: usize = 1203usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_MISUSED_CAPTURE_OWNER_STACK_ID: usize = 1204usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_NESTED_COMPONENT_DEFINITIONS_ID: usize = 1205usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_NESTED_LAZY_COMPONENT_DECLARATIONS_ID: usize = 1206usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_SET_STATE_IN_COMPONENT_DID_MOUNT_ID: usize = 1207usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_SET_STATE_IN_COMPONENT_DID_UPDATE_ID: usize = 1208usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_SET_STATE_IN_COMPONENT_WILL_UPDATE_ID: usize = 1209usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_UNNECESSARY_USE_PREFIX_ID: usize = 1210usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_UNSAFE_COMPONENT_WILL_MOUNT_ID: usize = 1211usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_UNSAFE_COMPONENT_WILL_RECEIVE_PROPS_ID: usize = 1212usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_UNSAFE_COMPONENT_WILL_UPDATE_ID: usize = 1213usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_UNSTABLE_CONTEXT_VALUE_ID: usize = 1214usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_UNSTABLE_DEFAULT_PROPS_ID: usize = 1215usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_UNUSED_CLASS_COMPONENT_MEMBERS_ID: usize = 1216usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_UNUSED_STATE_ID: usize = 1217usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_USE_CONTEXT_ID: usize = 1218usize;
+const ESLINT_PARITY_TYPESCRIPT_STRICT_BOOLEAN_EXPRESSIONS_ID: usize = 1183usize;
+const ESLINT_PARITY_TYPESCRIPT_UNBOUND_METHOD_ID: usize = 1184usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_ACCESS_STATE_IN_SETSTATE_ID: usize = 1185usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_ARRAY_INDEX_KEY_ID: usize = 1186usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_COUNT_ID: usize = 1187usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_FOR_EACH_ID: usize = 1188usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_MAP_ID: usize = 1189usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_ONLY_ID: usize = 1190usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_TO_ARRAY_ID: usize = 1191usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_CLASS_COMPONENT_ID: usize = 1192usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_CLONE_ELEMENT_ID: usize = 1193usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_COMPONENT_WILL_MOUNT_ID: usize = 1194usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_COMPONENT_WILL_RECEIVE_PROPS_ID: usize = 1195usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_COMPONENT_WILL_UPDATE_ID: usize = 1196usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_CONTEXT_PROVIDER_ID: usize = 1197usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_CREATE_REF_ID: usize = 1198usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_DIRECT_MUTATION_STATE_ID: usize = 1199usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_DUPLICATE_KEY_ID: usize = 1200usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_FORWARD_REF_ID: usize = 1201usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_MISSING_COMPONENT_DISPLAY_NAME_ID: usize = 1202usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_MISSING_CONTEXT_DISPLAY_NAME_ID: usize = 1203usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_MISSING_KEY_ID: usize = 1204usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_MISUSED_CAPTURE_OWNER_STACK_ID: usize = 1205usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_NESTED_COMPONENT_DEFINITIONS_ID: usize = 1206usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_NESTED_LAZY_COMPONENT_DECLARATIONS_ID: usize = 1207usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_SET_STATE_IN_COMPONENT_DID_MOUNT_ID: usize = 1208usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_SET_STATE_IN_COMPONENT_DID_UPDATE_ID: usize = 1209usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_SET_STATE_IN_COMPONENT_WILL_UPDATE_ID: usize = 1210usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_UNNECESSARY_USE_PREFIX_ID: usize = 1211usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_UNSAFE_COMPONENT_WILL_MOUNT_ID: usize = 1212usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_UNSAFE_COMPONENT_WILL_RECEIVE_PROPS_ID: usize = 1213usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_UNSAFE_COMPONENT_WILL_UPDATE_ID: usize = 1214usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_UNSTABLE_CONTEXT_VALUE_ID: usize = 1215usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_UNSTABLE_DEFAULT_PROPS_ID: usize = 1216usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_UNUSED_CLASS_COMPONENT_MEMBERS_ID: usize = 1217usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_UNUSED_STATE_ID: usize = 1218usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_USE_CONTEXT_ID: usize = 1219usize;
 const UPSTREAM_RULE_COUNT: usize = 889usize;
-static RULE_NAMES: [&str; 1219usize] = [
+static RULE_NAMES: [&str; 1220usize] = [
     ImportConsistentTypeSpecifierStyle::NAME,
     ImportDefault::NAME,
     ImportExport::NAME,
@@ -4725,6 +4727,7 @@ static RULE_NAMES: [&str; 1219usize] = [
     EslintParityTypescriptNoUnsafeReturn::NAME,
     EslintParityTypescriptRequireAwait::NAME,
     EslintParityTypescriptRestrictTemplateExpressions::NAME,
+    EslintParityTypescriptStrictBooleanExpressions::NAME,
     EslintParityTypescriptUnboundMethod::NAME,
     "x-no-access-state-in-setstate",
     "x-no-array-index-key",
@@ -6537,6 +6540,9 @@ impl RuleEnum {
             }
             Self::EslintParityTypescriptRestrictTemplateExpressions(_) => {
                 ESLINT_PARITY_TYPESCRIPT_RESTRICT_TEMPLATE_EXPRESSIONS_ID
+            }
+            Self::EslintParityTypescriptStrictBooleanExpressions(_) => {
+                ESLINT_PARITY_TYPESCRIPT_STRICT_BOOLEAN_EXPRESSIONS_ID
             }
             Self::EslintParityTypescriptUnboundMethod(_) => {
                 ESLINT_PARITY_TYPESCRIPT_UNBOUND_METHOD_ID
@@ -8486,6 +8492,9 @@ impl RuleEnum {
             Self::EslintParityTypescriptRestrictTemplateExpressions(_) => {
                 EslintParityTypescriptRestrictTemplateExpressions::CATEGORY
             }
+            Self::EslintParityTypescriptStrictBooleanExpressions(_) => {
+                EslintParityTypescriptStrictBooleanExpressions::CATEGORY
+            }
             Self::EslintParityTypescriptUnboundMethod(_) => {
                 EslintParityTypescriptUnboundMethod::CATEGORY
             }
@@ -10325,6 +10334,9 @@ impl RuleEnum {
             Self::EslintParityTypescriptRequireAwait(_) => EslintParityTypescriptRequireAwait::FIX,
             Self::EslintParityTypescriptRestrictTemplateExpressions(_) => {
                 EslintParityTypescriptRestrictTemplateExpressions::FIX
+            }
+            Self::EslintParityTypescriptStrictBooleanExpressions(_) => {
+                EslintParityTypescriptStrictBooleanExpressions::FIX
             }
             Self::EslintParityTypescriptUnboundMethod(_) => {
                 EslintParityTypescriptUnboundMethod::FIX
@@ -12586,6 +12598,9 @@ impl RuleEnum {
             }
             Self::EslintParityTypescriptRestrictTemplateExpressions(_) => {
                 EslintParityTypescriptRestrictTemplateExpressions::documentation()
+            }
+            Self::EslintParityTypescriptStrictBooleanExpressions(_) => {
+                EslintParityTypescriptStrictBooleanExpressions::documentation()
             }
             Self::EslintParityTypescriptUnboundMethod(_) => {
                 EslintParityTypescriptUnboundMethod::documentation()
@@ -16556,6 +16571,10 @@ impl RuleEnum {
                     || EslintParityTypescriptRestrictTemplateExpressions::schema(generator),
                 )
             }
+            Self::EslintParityTypescriptStrictBooleanExpressions(_) => {
+                EslintParityTypescriptStrictBooleanExpressions::config_schema(generator)
+                    .or_else(|| EslintParityTypescriptStrictBooleanExpressions::schema(generator))
+            }
             Self::EslintParityTypescriptUnboundMethod(_) => {
                 EslintParityTypescriptUnboundMethod::config_schema(generator)
                     .or_else(|| EslintParityTypescriptUnboundMethod::schema(generator))
@@ -18360,6 +18379,9 @@ impl RuleEnum {
             }
             Self::EslintParityTypescriptRestrictTemplateExpressions(_) => {
                 EslintParityTypescriptRestrictTemplateExpressions::PLUGIN
+            }
+            Self::EslintParityTypescriptStrictBooleanExpressions(_) => {
+                EslintParityTypescriptStrictBooleanExpressions::PLUGIN
             }
             Self::EslintParityTypescriptUnboundMethod(_) => {
                 EslintParityTypescriptUnboundMethod::PLUGIN
@@ -20237,6 +20259,11 @@ impl RuleEnum {
                     EslintParityTypescriptRestrictTemplateExpressions::from_configuration(value)?,
                 ))
             }
+            Self::EslintParityTypescriptStrictBooleanExpressions(_) => {
+                Ok(Self::EslintParityTypescriptStrictBooleanExpressions(
+                    EslintParityTypescriptStrictBooleanExpressions::from_configuration(value)?,
+                ))
+            }
             Self::EslintParityTypescriptUnboundMethod(_) => {
                 Ok(Self::EslintParityTypescriptUnboundMethod(
                     EslintParityTypescriptUnboundMethod::from_configuration(value)?,
@@ -20295,6 +20322,7 @@ impl RuleEnum {
             Self::EslintParityTypescriptRestrictTemplateExpressions(rule) => {
                 rule.to_configuration()
             }
+            Self::EslintParityTypescriptStrictBooleanExpressions(rule) => rule.to_configuration(),
             Self::EslintParityTypescriptUnboundMethod(rule) => rule.to_configuration(),
             _ => None,
         }
@@ -21531,6 +21559,7 @@ impl RuleEnum {
             Self::EslintParityTypescriptNoUnsafeReturn(rule) => rule.run(node, ctx),
             Self::EslintParityTypescriptRequireAwait(rule) => rule.run(node, ctx),
             Self::EslintParityTypescriptRestrictTemplateExpressions(rule) => rule.run(node, ctx),
+            Self::EslintParityTypescriptStrictBooleanExpressions(rule) => rule.run(node, ctx),
             Self::EslintParityTypescriptUnboundMethod(rule) => rule.run(node, ctx),
             Self::EslintParityEslintReactXNoAccessStateInSetstate(rule) => rule.run(node, ctx),
             Self::EslintParityEslintReactXNoArrayIndexKey(rule) => rule.run(node, ctx),
@@ -22815,6 +22844,7 @@ impl RuleEnum {
             Self::EslintParityTypescriptNoUnsafeReturn(rule) => rule.run_once(ctx),
             Self::EslintParityTypescriptRequireAwait(rule) => rule.run_once(ctx),
             Self::EslintParityTypescriptRestrictTemplateExpressions(rule) => rule.run_once(ctx),
+            Self::EslintParityTypescriptStrictBooleanExpressions(rule) => rule.run_once(ctx),
             Self::EslintParityTypescriptUnboundMethod(rule) => rule.run_once(ctx),
             Self::EslintParityEslintReactXNoAccessStateInSetstate(rule) => rule.run_once(ctx),
             Self::EslintParityEslintReactXNoArrayIndexKey(rule) => rule.run_once(ctx),
@@ -24123,6 +24153,7 @@ impl RuleEnum {
             Self::EslintParityTypescriptNoUnsafeReturn(rule) => rule.should_run(ctx),
             Self::EslintParityTypescriptRequireAwait(rule) => rule.should_run(ctx),
             Self::EslintParityTypescriptRestrictTemplateExpressions(rule) => rule.should_run(ctx),
+            Self::EslintParityTypescriptStrictBooleanExpressions(rule) => rule.should_run(ctx),
             Self::EslintParityTypescriptUnboundMethod(rule) => rule.should_run(ctx),
             Self::EslintParityEslintReactXNoAccessStateInSetstate(rule) => rule.should_run(ctx),
             Self::EslintParityEslintReactXNoArrayIndexKey(rule) => rule.should_run(ctx),
@@ -25960,6 +25991,9 @@ impl RuleEnum {
             }
             Self::EslintParityTypescriptRestrictTemplateExpressions(_) => {
                 EslintParityTypescriptRestrictTemplateExpressions::FLAGS
+            }
+            Self::EslintParityTypescriptStrictBooleanExpressions(_) => {
+                EslintParityTypescriptStrictBooleanExpressions::FLAGS
             }
             Self::EslintParityTypescriptUnboundMethod(_) => {
                 EslintParityTypescriptUnboundMethod::FLAGS
@@ -27915,6 +27949,9 @@ impl RuleEnum {
             Self::EslintParityTypescriptRestrictTemplateExpressions(_) => {
                 EslintParityTypescriptRestrictTemplateExpressions::VERSION
             }
+            Self::EslintParityTypescriptStrictBooleanExpressions(_) => {
+                EslintParityTypescriptStrictBooleanExpressions::VERSION
+            }
             Self::EslintParityTypescriptUnboundMethod(_) => {
                 EslintParityTypescriptUnboundMethod::VERSION
             }
@@ -29760,6 +29797,9 @@ impl RuleEnum {
             Self::EslintParityTypescriptRestrictTemplateExpressions(_) => {
                 EslintParityTypescriptRestrictTemplateExpressions::INFO
             }
+            Self::EslintParityTypescriptStrictBooleanExpressions(_) => {
+                EslintParityTypescriptStrictBooleanExpressions::INFO
+            }
             Self::EslintParityTypescriptUnboundMethod(_) => {
                 EslintParityTypescriptUnboundMethod::INFO
             }
@@ -31084,6 +31124,7 @@ impl RuleEnum {
             Self::EslintParityTypescriptNoUnsafeReturn(rule) => rule.types_info(),
             Self::EslintParityTypescriptRequireAwait(rule) => rule.types_info(),
             Self::EslintParityTypescriptRestrictTemplateExpressions(rule) => rule.types_info(),
+            Self::EslintParityTypescriptStrictBooleanExpressions(rule) => rule.types_info(),
             Self::EslintParityTypescriptUnboundMethod(rule) => rule.types_info(),
             Self::EslintParityEslintReactXNoAccessStateInSetstate(rule) => rule.types_info(),
             Self::EslintParityEslintReactXNoArrayIndexKey(rule) => rule.types_info(),
@@ -32329,6 +32370,7 @@ impl RuleEnum {
             Self::EslintParityTypescriptNoUnsafeReturn(rule) => rule.run_info(),
             Self::EslintParityTypescriptRequireAwait(rule) => rule.run_info(),
             Self::EslintParityTypescriptRestrictTemplateExpressions(rule) => rule.run_info(),
+            Self::EslintParityTypescriptStrictBooleanExpressions(rule) => rule.run_info(),
             Self::EslintParityTypescriptUnboundMethod(rule) => rule.run_info(),
             Self::EslintParityEslintReactXNoAccessStateInSetstate(rule) => rule.run_info(),
             Self::EslintParityEslintReactXNoArrayIndexKey(rule) => rule.run_info(),
@@ -34166,6 +34208,9 @@ pub static ESLINT_PARITY_RULES: std::sync::LazyLock<Vec<RuleEnum>> =
             RuleEnum::EslintParityTypescriptRestrictTemplateExpressions(
                 EslintParityTypescriptRestrictTemplateExpressions::default(),
             ),
+            RuleEnum::EslintParityTypescriptStrictBooleanExpressions(
+                EslintParityTypescriptStrictBooleanExpressions::default(),
+            ),
             RuleEnum::EslintParityTypescriptUnboundMethod(
                 EslintParityTypescriptUnboundMethod::default(),
             ),
@@ -34869,6 +34914,8 @@ pub use crate::eslint_parity::rules::typescript::no_unsafe_return::NoUnsafeRetur
 pub use crate::eslint_parity::rules::typescript::require_await::RequireAwait as EslintParityTypescriptRequireAwait;
 #[rustfmt::skip]
 pub use crate::eslint_parity::rules::typescript::restrict_template_expressions::RestrictTemplateExpressions as EslintParityTypescriptRestrictTemplateExpressions;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::typescript::strict_boolean_expressions::StrictBooleanExpressions as EslintParityTypescriptStrictBooleanExpressions;
 #[rustfmt::skip]
 pub use crate::eslint_parity::rules::typescript::unbound_method::UnboundMethod as EslintParityTypescriptUnboundMethod;
 #[rustfmt::skip]
