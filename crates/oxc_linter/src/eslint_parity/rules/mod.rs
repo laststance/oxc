@@ -3,6 +3,7 @@
 
 pub(crate) mod browser_security {
     pub mod no_allow_arbitrary_loads;
+    pub mod no_cookie_auth_tokens;
     pub mod require_cookie_secure_attrs;
 }
 pub(crate) mod eslint {
