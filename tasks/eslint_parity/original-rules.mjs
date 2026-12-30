@@ -13,3 +13,23 @@ export async function loadRules(name) {
   const plugin = [loaded.default, loaded, loaded.default?.default].find((candidate) => candidate?.rules);
   return { rules: plugin.rules, plugin };
 }
+
+/**
+ * Finds rules that a plugin ships under a second name, like `x-no-children-map`.
+ *
+ * Both names point at the same object, and the original tests only use one of them.
+ * `compare.mjs` runs each second name on the cases of the first.
+ *
+ * @param name - npm name of the plugin.
+ * @param tested - Rule names that have recorded cases.
+ * @returns The second names of each tested rule. Rules without one are left out.
+ */
+export async function findAliases(name, tested) {
+  const { rules } = await loadRules(name);
+  const aliases = new Map();
+  for (const rule of tested) {
+    const others = Object.keys(rules).filter((other) => rules[other] === rules[rule] && !tested.has(other));
+    if (others.length > 0) aliases.set(rule, others);
+  }
+  return aliases;
+}

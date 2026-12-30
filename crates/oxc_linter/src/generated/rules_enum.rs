@@ -11540,9 +11540,11 @@ impl RuleEnum {
             Self::VueValidDefineOptions(_) => "vue",
             Self::VueValidDefineProps(_) => "vue",
             Self::VueValidNextTick(_) => "vue",
-            Self::EslintParityEslintNoDebugger(_) => "eslint",
-            Self::EslintParityEslintRestSpreadSpacing(_) => "eslint",
-            Self::EslintParityEslintSemi(_) => "eslint",
+            Self::EslintParityEslintNoDebugger(_) => EslintParityEslintNoDebugger::PLUGIN,
+            Self::EslintParityEslintRestSpreadSpacing(_) => {
+                EslintParityEslintRestSpreadSpacing::PLUGIN
+            }
+            Self::EslintParityEslintSemi(_) => EslintParityEslintSemi::PLUGIN,
         }
     }
     pub fn from_configuration(
