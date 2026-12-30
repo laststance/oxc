@@ -10,6 +10,7 @@ pub(crate) mod eslint {
     pub mod func_call_spacing;
     pub mod generator_star_spacing;
     pub mod no_debugger;
+    pub mod no_mixed_spaces_and_tabs;
     pub mod no_multi_spaces;
     pub mod no_multiple_empty_lines;
     pub mod no_spaced_func;
