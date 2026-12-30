@@ -245,6 +245,7 @@ pub(crate) mod expo {
 pub(crate) mod import {
     pub mod dynamic_import_chunkname;
     pub mod no_import_module_exports;
+    pub mod no_internal_modules;
     pub mod no_relative_packages;
     pub mod no_unresolved;
     pub mod order;
@@ -252,6 +253,7 @@ pub(crate) mod import {
 pub(crate) mod import_x {
     pub mod dynamic_import_chunkname;
     pub mod no_import_module_exports;
+    pub mod no_internal_modules;
     pub mod no_relative_packages;
     pub mod no_unresolved;
     pub mod order;
