@@ -9059,6 +9059,11 @@ impl RuleRunner for crate::eslint_parity::rules::typescript::prefer_promise_reje
     const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::Run;
 }
 
+impl RuleRunner for crate::eslint_parity::rules::typescript::prefer_reduce_type_parameter::PreferReduceTypeParameter {
+    const NODE_TYPES: Option<&AstTypesBitset> = Some(&AstTypesBitset::from_types(&[AstType::CallExpression]));
+    const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::Run;
+}
+
 impl RuleRunner
     for crate::eslint_parity::rules::typescript::prefer_ts_expect_error::PreferTsExpectError
 {
