@@ -2967,6 +2967,7 @@ const ESLINT_PARITY_ESLINT_REACT_X_NO_UNSTABLE_DEFAULT_PROPS_ID: usize = 957usiz
 const ESLINT_PARITY_ESLINT_REACT_X_NO_UNUSED_CLASS_COMPONENT_MEMBERS_ID: usize = 958usize;
 const ESLINT_PARITY_ESLINT_REACT_X_NO_UNUSED_STATE_ID: usize = 959usize;
 const ESLINT_PARITY_ESLINT_REACT_X_NO_USE_CONTEXT_ID: usize = 960usize;
+const UPSTREAM_RULE_COUNT: usize = 889usize;
 static RULE_NAMES: [&str; 961usize] = [
     ImportConsistentTypeSpecifierStyle::NAME,
     ImportDefault::NAME,
@@ -17402,6 +17403,10 @@ impl RuleEnum {
             Self::EslintParityEslintReactXNoUnusedState(rule) => rule.should_run(ctx),
             Self::EslintParityEslintReactXNoUseContext(rule) => rule.should_run(ctx),
         }
+    }
+    #[doc = r" Whether this rule comes from `ESLINT_PARITY_RULES`. Their IDs follow the upstream ones."]
+    pub fn is_eslint_parity(&self) -> bool {
+        self.id() >= UPSTREAM_RULE_COUNT
     }
     #[doc = r" Flags describing this rule's capabilities."]
     pub fn flags(&self) -> RuleFlags {

@@ -217,6 +217,10 @@ fn build(seeds: &[Seed], seed: &Index, options: &Index, changes: &[Change]) -> (
     if seed.runner.typescript {
         source_type = source_type.with_typescript(true);
     }
+    // `eslintParity` reads such a file as a module. A guess here would offer `await` as a name to shadow.
+    if !seed.runner.script && source_type.is_unambiguous() {
+        source_type = source_type.with_module(true);
+    }
     // The linter reads JSX in every JavaScript file, whatever the extension
     if seed.runner.typescript || source_type.is_javascript() {
         source_type = source_type.with_jsx(true);
@@ -244,13 +248,19 @@ fn build(seeds: &[Seed], seed: &Index, options: &Index, changes: &[Change]) -> (
 
 /// The original may only read a program with its TypeScript parser. Oxc then has to as well.
 fn match_parser(mut case: Case, original: &Value, answer: &Value) -> Case {
+    let language = &original["language"];
     if answer["typescript"] == true {
-        // Rules read a file name that the test gave, so only an invented one may change
-        if original["filename"].is_string() {
+        // Rules read a file name that the test gave, so only an invented one may change. A script
+        // keeps its name too, because `.tsx` files are modules for ESLint.
+        let is_script = matches!(language["sourceType"].as_str(), Some("script" | "commonjs"));
+        if original["filename"].is_string() || is_script {
             case.typescript = true;
         } else {
             case.path = "react.tsx".into();
         }
+    } else if !language["parser"].as_str().is_some_and(|parser| parser.contains("typescript")) {
+        // The seed held TypeScript, but this program does not
+        case.typescript = false;
     }
     case
 }
@@ -315,7 +325,9 @@ fn main() {
         serde_json::from_str(&fs::read_to_string(&args[1]).unwrap()).unwrap();
     let cases: u32 = args[2].parse().unwrap();
     let rng_seed: u64 = args[3].parse().unwrap();
-    let threads = thread::available_parallelism().map_or(4, |count| (count.get() / 2).max(1));
+    // Each thread keeps a Node process busy too. Several workers share a machine while they port.
+    let threads =
+        env::var("ESLINT_PARITY_THREADS").ok().and_then(|count| count.parse().ok()).unwrap_or(3);
     let script = Path::new(env!("CARGO_MANIFEST_DIR")).join("oracle-server.mjs");
     let (compared, reported) = (AtomicUsize::new(0), AtomicUsize::new(0));
     let differences = Mutex::new(Vec::new());
