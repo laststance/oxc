@@ -74,8 +74,7 @@ impl Case {
     /// `lint` calls it, and `Self::with_recorded_paths` turns the reports back.
     fn with_real_paths(&self) -> Self {
         let Some(package) = &self.files else { return self.clone() };
-        let cwd =
-            Path::new(env!("CARGO_MANIFEST_DIR")).join("eslint_parity_files").join(package);
+        let cwd = Path::new(env!("CARGO_MANIFEST_DIR")).join("eslint_parity_files").join(package);
         let folder = cwd.to_string_lossy();
         let expand = |value: &Value| {
             serde_json::from_str(&value.to_string().replace(FILES_ROOT, &folder)).unwrap()
@@ -101,16 +100,17 @@ impl Case {
         let distance = u32::try_from(folder.len() - FILES_ROOT.len()).unwrap();
         let shorten = |line: u32, column: u32| {
             let line = lines.get(line as usize - 1).copied().unwrap_or_default();
-            let before = line.char_indices().nth(column as usize - 1).map_or(line.len(), |(at, _)| at);
+            let before =
+                line.char_indices().nth(column as usize - 1).map_or(line.len(), |(at, _)| at);
             let paths = line[..before].matches(folder.as_ref()).count();
             column - distance * u32::try_from(paths).unwrap()
         };
         for report in reports {
             report.column = shorten(report.line, report.column);
             report.end_column = shorten(report.end_line, report.end_column);
-            let texts = std::iter::once(&mut report.message)
-                .chain(&mut report.fixed)
-                .chain(report.suggestions.iter_mut().flat_map(|it| [&mut it.message, &mut it.fixed]));
+            let texts = std::iter::once(&mut report.message).chain(&mut report.fixed).chain(
+                report.suggestions.iter_mut().flat_map(|it| [&mut it.message, &mut it.fixed]),
+            );
             for text in texts {
                 *text = text.replace(folder.as_ref(), FILES_ROOT);
             }
