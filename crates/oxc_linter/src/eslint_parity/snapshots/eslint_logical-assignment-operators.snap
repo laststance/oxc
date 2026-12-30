@@ -1,0 +1,287 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+1:1-1:18 Assignment (=) can be replaced with operator assignment (??=).
+1:1-1:41 'if' statement can be replaced with a logical operator assignment with operator ??=.
+1:4-1:16 Logical expression can be replaced with an assignment (||=).
+1:1-1:12 Unexpected logical operator assignment (??=) shorthand.
+1:15-1:22 Unexpected logical operator assignment (||=) shorthand.
+1:1-1:11 Assignment (=) can be replaced with operator assignment (||=).
+1:13-1:23 Assignment (=) can be replaced with operator assignment (&&=).
+1:25-1:35 Assignment (=) can be replaced with operator assignment (??=).
+1:49-1:64 Assignment (=) can be replaced with operator assignment (||=).
+1:85-1:102 Assignment (=) can be replaced with operator assignment (||=).
+1:121-1:135 Assignment (=) can be replaced with operator assignment (||=).
+1:137-1:154 Assignment (=) can be replaced with operator assignment (||=).
+1:156-1:172 Assignment (=) can be replaced with operator assignment (||=).
+1:174-1:194 Assignment (=) can be replaced with operator assignment (||=).
+1:196-1:214 Assignment (=) can be replaced with operator assignment (||=).
+1:216-1:231 Assignment (=) can be replaced with operator assignment (||=).
+1:233-1:245 Logical expression can be replaced with an assignment (||=).
+1:247-1:259 Logical expression can be replaced with an assignment (&&=).
+1:261-1:273 Logical expression can be replaced with an assignment (??=).
+1:275-1:291 Logical expression can be replaced with an assignment (||=).
+1:297-1:309 Logical expression can be replaced with an assignment (||=).
+1:316-1:328 Logical expression can be replaced with an assignment (||=).
+1:330-1:342 Logical expression can be replaced with an assignment (||=).
+1:350-1:362 Logical expression can be replaced with an assignment (||=).
+1:371-1:383 Logical expression can be replaced with an assignment (||=).
+1:15-1:31 'if' statement can be replaced with a logical operator assignment with operator &&=.
+1:1-1:15 Assignment (=) can be replaced with operator assignment (??=).
+1:16-1:26 Assignment (=) can be replaced with operator assignment (||=).
+1:1-1:11 Assignment (=) can be replaced with operator assignment (??=).
+2:1-2:15 'if' statement can be replaced with a logical operator assignment with operator &&=.
+1:1-1:26 'if' statement can be replaced with a logical operator assignment with operator ??=.
+1:15-1:25 Assignment (=) can be replaced with operator assignment (||=).
+1:1-1:10 Unexpected logical operator assignment (||=) shorthand.
+1:5-1:22 Logical expression can be replaced with an assignment (||=).
+1:15-1:27 'if' statement can be replaced with a logical operator assignment with operator &&=.
+1:31-1:44 'if' statement can be replaced with a logical operator assignment with operator &&=.
+1:1-1:22 'if' statement can be replaced with a logical operator assignment with operator &&=.
+1:1-1:21 Unexpected logical operator assignment (||=) shorthand.
+1:1-1:8 Unexpected logical operator assignment (||=) shorthand.
+1:1-1:17 'if' statement can be replaced with a logical operator assignment with operator &&=.
+1:1-1:28 Assignment (=) can be replaced with operator assignment (??=).
+1:1-1:19 Logical expression can be replaced with an assignment (||=).
+1:1-1:23 'if' statement can be replaced with a logical operator assignment with operator &&=.
+1:1-1:18 Assignment (=) can be replaced with operator assignment (||=).
+1:1-1:17 'if' statement can be replaced with a logical operator assignment with operator &&=.
+1:1-1:17 'if' statement can be replaced with a logical operator assignment with operator &&=.
+1:1-1:11 Assignment (=) can be replaced with operator assignment (||=).
+1:1-1:15 'if' statement can be replaced with a logical operator assignment with operator &&=.
+1:1-1:13 Logical expression can be replaced with an assignment (??=).
+1:14-1:26 Logical expression can be replaced with an assignment (||=).
+1:38-1:72 Logical expression can be replaced with an assignment (||=).
+2:1-2:15 'if' statement can be replaced with a logical operator assignment with operator &&=.
+1:1-1:17 Logical expression can be replaced with an assignment (||=).
+1:5-1:15 Assignment (=) can be replaced with operator assignment (||=).
+1:1-1:14 'if' statement can be replaced with a logical operator assignment with operator &&=.
+1:385-1:392 Unexpected logical operator assignment (||=) shorthand.
+1:394-1:406 Unexpected logical operator assignment (&&=) shorthand.
+1:408-1:420 Unexpected logical operator assignment (??=) shorthand.
+1:422-1:437 Unexpected logical operator assignment (||=) shorthand.
+1:439-1:448 Unexpected logical operator assignment (||=) shorthand.
+1:450-1:461 Unexpected logical operator assignment (||=) shorthand.
+1:463-1:475 Unexpected logical operator assignment (||=) shorthand.
+1:1-1:23 'if' statement can be replaced with a logical operator assignment with operator &&=.
+1:36-1:49 'if' statement can be replaced with a logical operator assignment with operator &&=.
+1:1-1:11 Assignment (=) can be replaced with operator assignment (||=).
+1:1-1:21 Assignment (=) can be replaced with operator assignment (||=).
+1:1-1:21 Assignment (=) can be replaced with operator assignment (??=).
+1:1-1:11 Assignment (=) can be replaced with operator assignment (||=).
+1:13-1:23 Assignment (=) can be replaced with operator assignment (&&=).
+1:25-1:35 Assignment (=) can be replaced with operator assignment (??=).
+1:49-1:64 Assignment (=) can be replaced with operator assignment (||=).
+1:85-1:102 Assignment (=) can be replaced with operator assignment (||=).
+1:121-1:135 Assignment (=) can be replaced with operator assignment (||=).
+1:137-1:154 Assignment (=) can be replaced with operator assignment (||=).
+1:156-1:172 Assignment (=) can be replaced with operator assignment (||=).
+1:174-1:194 Assignment (=) can be replaced with operator assignment (||=).
+1:196-1:214 Assignment (=) can be replaced with operator assignment (||=).
+1:216-1:231 Assignment (=) can be replaced with operator assignment (||=).
+1:233-1:245 Logical expression can be replaced with an assignment (||=).
+1:247-1:259 Logical expression can be replaced with an assignment (&&=).
+1:261-1:273 Logical expression can be replaced with an assignment (??=).
+1:275-1:291 Logical expression can be replaced with an assignment (||=).
+1:297-1:309 Logical expression can be replaced with an assignment (||=).
+1:316-1:328 Logical expression can be replaced with an assignment (||=).
+1:330-1:342 Logical expression can be replaced with an assignment (||=).
+1:350-1:362 Logical expression can be replaced with an assignment (||=).
+1:371-1:383 Logical expression can be replaced with an assignment (||=).
+1:14-1:26 'if' statement can be replaced with a logical operator assignment with operator &&=.
+3:4-3:14 Assignment (=) can be replaced with operator assignment (||=).
+1:1-1:14 Assignment (=) can be replaced with operator assignment (||=).
+1:1-1:18 'if' statement can be replaced with a logical operator assignment with operator &&=.
+1:1-1:13 Unexpected logical operator assignment (??=) shorthand.
+2:1-2:15 Logical expression can be replaced with an assignment (||=).
+1:7-1:17 Assignment (=) can be replaced with operator assignment (||=).
+1:1-1:25 Assignment (=) can be replaced with operator assignment (||=).
+1:1-1:11 Unexpected logical operator assignment (||=) shorthand.
+1:1-1:16 Assignment (=) can be replaced with operator assignment (||=).
+2:2-2:14 Logical expression can be replaced with an assignment (||=).
+1:18-1:28 Assignment (=) can be replaced with operator assignment (||=).
+1:1-1:13 Logical expression can be replaced with an assignment (||=).
+1:1-1:13 Unexpected logical operator assignment (||=) shorthand.
+1:1-1:16 Unexpected logical operator assignment (||=) shorthand.
+1:1-1:25 'if' statement can be replaced with a logical operator assignment with operator &&=.
+1:1-1:41 'if' statement can be replaced with a logical operator assignment with operator ??=.
+2:1-2:14 'if' statement can be replaced with a logical operator assignment with operator &&=.
+1:1-1:18 Assignment (=) can be replaced with operator assignment (||=).
+1:1-1:13 Unexpected logical operator assignment (??=) shorthand.
+1:1-1:24 Assignment (=) can be replaced with operator assignment (||=).
+1:1-1:15 'if' statement can be replaced with a logical operator assignment with operator &&=.
+2:1-2:13 Logical expression can be replaced with an assignment (||=).
+1:1-1:21 'if' statement can be replaced with a logical operator assignment with operator &&=.
+1:1-1:19 Logical expression can be replaced with an assignment (??=).
+1:1-1:18 Assignment (=) can be replaced with operator assignment (||=).
+1:1-2:2 'if' statement can be replaced with a logical operator assignment with operator &&=.
+1:1-2:7 'if' statement can be replaced with a logical operator assignment with operator &&=.
+1:1-1:25 Logical expression can be replaced with an assignment (||=).
+2:1-2:13 Logical expression can be replaced with an assignment (||=).
+1:1-1:23 Logical expression can be replaced with an assignment (||=).
+1:1-1:27 Logical expression can be replaced with an assignment (||=).
+1:1-1:41 'if' statement can be replaced with a logical operator assignment with operator ??=.
+1:5-1:17 Logical expression can be replaced with an assignment (||=).
+1:1-1:8 Unexpected logical operator assignment (||=) shorthand.
+1:1-1:8 Unexpected logical operator assignment (??=) shorthand.
+1:1-1:17 Assignment (=) can be replaced with operator assignment (||=).
+1:1-1:15 'if' statement can be replaced with a logical operator assignment with operator &&=.
+1:1-1:15 Assignment (=) can be replaced with operator assignment (||=).
+1:1-1:15 'if' statement can be replaced with a logical operator assignment with operator &&=.
+1:1-1:23 'if' statement can be replaced with a logical operator assignment with operator ||=.
+1:1-1:11 Assignment (=) can be replaced with operator assignment (||=).
+1:13-1:23 Assignment (=) can be replaced with operator assignment (&&=).
+1:25-1:35 Assignment (=) can be replaced with operator assignment (??=).
+1:49-1:64 Assignment (=) can be replaced with operator assignment (||=).
+1:85-1:102 Assignment (=) can be replaced with operator assignment (||=).
+1:121-1:135 Assignment (=) can be replaced with operator assignment (||=).
+1:137-1:154 Assignment (=) can be replaced with operator assignment (||=).
+1:156-1:172 Assignment (=) can be replaced with operator assignment (||=).
+1:174-1:194 Assignment (=) can be replaced with operator assignment (||=).
+1:196-1:214 Assignment (=) can be replaced with operator assignment (||=).
+1:216-1:231 Assignment (=) can be replaced with operator assignment (||=).
+1:233-1:245 Logical expression can be replaced with an assignment (||=).
+1:247-1:259 Logical expression can be replaced with an assignment (&&=).
+1:261-1:273 Logical expression can be replaced with an assignment (??=).
+1:275-1:291 Logical expression can be replaced with an assignment (||=).
+1:297-1:309 Logical expression can be replaced with an assignment (||=).
+1:316-1:328 Logical expression can be replaced with an assignment (||=).
+1:330-1:342 Logical expression can be replaced with an assignment (||=).
+1:350-1:362 Logical expression can be replaced with an assignment (||=).
+1:371-1:383 Logical expression can be replaced with an assignment (||=).
+1:477-1:490 'if' statement can be replaced with a logical operator assignment with operator &&=.
+1:491-1:505 'if' statement can be replaced with a logical operator assignment with operator ||=.
+1:506-1:521 'if' statement can be replaced with a logical operator assignment with operator &&=.
+1:522-1:544 'if' statement can be replaced with a logical operator assignment with operator &&=.
+1:545-1:568 'if' statement can be replaced with a logical operator assignment with operator ||=.
+1:569-1:590 'if' statement can be replaced with a logical operator assignment with operator ??=.
+1:591-1:617 'if' statement can be replaced with a logical operator assignment with operator ??=.
+1:618-1:639 'if' statement can be replaced with a logical operator assignment with operator ??=.
+1:640-1:681 'if' statement can be replaced with a logical operator assignment with operator ??=.
+1:682-1:723 'if' statement can be replaced with a logical operator assignment with operator ??=.
+1:724-1:762 'if' statement can be replaced with a logical operator assignment with operator ??=.
+1:763-1:779 'if' statement can be replaced with a logical operator assignment with operator &&=.
+1:780-1:797 'if' statement can be replaced with a logical operator assignment with operator &&=.
+1:801-1:818 'if' statement can be replaced with a logical operator assignment with operator &&=.
+1:819-1:840 'if' statement can be replaced with a logical operator assignment with operator &&=.
+1:841-1:856 'if' statement can be replaced with a logical operator assignment with operator &&=.
+1:857-2:5 'if' statement can be replaced with a logical operator assignment with operator &&=.
+3:1-3:16 'if' statement can be replaced with a logical operator assignment with operator &&=.
+1:1-1:21 Logical expression can be replaced with an assignment (||=).
+1:1-1:27 'if' statement can be replaced with a logical operator assignment with operator &&=.
+1:6-1:20 'if' statement can be replaced with a logical operator assignment with operator &&=.
+1:17-1:27 Assignment (=) can be replaced with operator assignment (||=).
+1:1-1:41 'if' statement can be replaced with a logical operator assignment with operator ??=.
+1:1-1:25 Assignment (=) can be replaced with operator assignment (||=).
+1:1-1:21 Assignment (=) can be replaced with operator assignment (||=).
+1:1-1:41 'if' statement can be replaced with a logical operator assignment with operator ??=.
+1:1-1:15 'if' statement can be replaced with a logical operator assignment with operator &&=.
+1:1-1:21 'if' statement can be replaced with a logical operator assignment with operator ??=.
+1:36-1:49 'if' statement can be replaced with a logical operator assignment with operator &&=.
+1:1-1:16 Assignment (=) can be replaced with operator assignment (||=).
+1:1-3:2 'if' statement can be replaced with a logical operator assignment with operator &&=.
+1:1-1:18 'if' statement can be replaced with a logical operator assignment with operator &&=.
+1:2-1:22 Logical expression can be replaced with an assignment (||=).
+1:1-1:27 Logical expression can be replaced with an assignment (||=).
+1:1-1:21 Assignment (=) can be replaced with operator assignment (&&=).
+1:1-1:41 'if' statement can be replaced with a logical operator assignment with operator ??=.
+1:1-1:41 'if' statement can be replaced with a logical operator assignment with operator ??=.
+1:14-1:24 Assignment (=) can be replaced with operator assignment (||=).
+1:1-1:19 Logical expression can be replaced with an assignment (||=).
+2:1-2:13 'if' statement can be replaced with a logical operator assignment with operator &&=.
+1:1-1:27 'if' statement can be replaced with a logical operator assignment with operator &&=.
+1:1-1:41 'if' statement can be replaced with a logical operator assignment with operator ??=.
+1:1-1:23 Assignment (=) can be replaced with operator assignment (||=).
+1:1-1:13 'if' statement can be replaced with a logical operator assignment with operator &&=.
+1:1-1:31 Logical expression can be replaced with an assignment (||=).
+2:1-2:15 'if' statement can be replaced with a logical operator assignment with operator &&=.
+1:1-1:20 Unexpected logical operator assignment (||=) shorthand.
+2:1-2:13 'if' statement can be replaced with a logical operator assignment with operator &&=.
+1:1-1:25 Logical expression can be replaced with an assignment (||=).
+1:1-1:15 Logical expression can be replaced with an assignment (||=).
+1:1-1:16 Unexpected logical operator assignment (||=) shorthand.
+1:2-1:12 Assignment (=) can be replaced with operator assignment (||=).
+1:30-1:44 Assignment (=) can be replaced with operator assignment (||=).
+3:6-5:2 'if' statement can be replaced with a logical operator assignment with operator &&=.
+1:1-1:19 'if' statement can be replaced with a logical operator assignment with operator &&=.
+1:1-1:13 Unexpected logical operator assignment (&&=) shorthand.
+1:1-1:13 Logical expression can be replaced with an assignment (||=).
+1:1-1:21 'if' statement can be replaced with a logical operator assignment with operator ??=.
+1:1-1:19 Assignment (=) can be replaced with operator assignment (??=).
+2:1-2:13 Logical expression can be replaced with an assignment (||=).
+1:1-1:43 'if' statement can be replaced with a logical operator assignment with operator &&=.
+1:20-1:32 'if' statement can be replaced with a logical operator assignment with operator &&=.
+1:1-1:13 Unexpected logical operator assignment (||=) shorthand.
+1:40-1:74 'if' statement can be replaced with a logical operator assignment with operator &&=.
+1:11-1:23 Logical expression can be replaced with an assignment (||=).
+1:1-1:21 Assignment (=) can be replaced with operator assignment (??=).
+1:1-1:13 Unexpected logical operator assignment (&&=) shorthand.
+1:1-1:18 Assignment (=) can be replaced with operator assignment (||=).
+1:1-1:33 Logical expression can be replaced with an assignment (||=).
+1:1-1:16 Assignment (=) can be replaced with operator assignment (&&=).
+1:1-1:13 Assignment (=) can be replaced with operator assignment (||=).
+1:42-1:55 'if' statement can be replaced with a logical operator assignment with operator &&=.
+1:1-1:15 Logical expression can be replaced with an assignment (||=).
+1:2-1:14 Logical expression can be replaced with an assignment (||=).
+1:1-1:19 Assignment (=) can be replaced with operator assignment (||=).
+1:2-1:16 'if' statement can be replaced with a logical operator assignment with operator &&=.
+1:1-1:38 'if' statement can be replaced with a logical operator assignment with operator ??=.
+1:1-1:18 Assignment (=) can be replaced with operator assignment (??=).
+1:1-1:13 Unexpected logical operator assignment (||=) shorthand.
+1:2-1:9 Unexpected logical operator assignment (||=) shorthand.
+1:1-1:15 Unexpected logical operator assignment (??=) shorthand.
+1:7-1:19 Logical expression can be replaced with an assignment (||=).
+1:1-1:27 Assignment (=) can be replaced with operator assignment (||=).
+1:1-1:23 Logical expression can be replaced with an assignment (||=).
+1:1-1:47 'if' statement can be replaced with a logical operator assignment with operator ??=.
+1:69-1:81 Logical expression can be replaced with an assignment (||=).
+1:1-1:13 Assignment (=) can be replaced with operator assignment (||=).
+1:43-1:55 'if' statement can be replaced with a logical operator assignment with operator &&=.
+1:24-1:37 'if' statement can be replaced with a logical operator assignment with operator &&=.
+1:32-1:42 Assignment (=) can be replaced with operator assignment (||=).
+1:1-1:17 Assignment (=) can be replaced with operator assignment (??=).
+1:1-1:14 'if' statement can be replaced with a logical operator assignment with operator ||=.
+2:1-2:13 Logical expression can be replaced with an assignment (||=).
+1:1-1:27 Logical expression can be replaced with an assignment (||=).
+1:1-1:15 Logical expression can be replaced with an assignment (||=).
+1:1-1:16 Assignment (=) can be replaced with operator assignment (??=).
+1:1-1:12 Unexpected logical operator assignment (||=) shorthand.
+1:1-1:17 'if' statement can be replaced with a logical operator assignment with operator &&=.
+1:1-1:13 Logical expression can be replaced with an assignment (&&=).
+1:1-1:10 Unexpected logical operator assignment (||=) shorthand.
+1:1-1:13 'if' statement can be replaced with a logical operator assignment with operator &&=.
+1:1-1:11 Assignment (=) can be replaced with operator assignment (&&=).
+1:1-1:33 'if' statement can be replaced with a logical operator assignment with operator &&=.
+2:1-2:15 'if' statement can be replaced with a logical operator assignment with operator &&=.
+1:15-1:31 Logical expression can be replaced with an assignment (||=).
+1:1-1:17 Logical expression can be replaced with an assignment (||=).
+1:1-1:13 Logical expression can be replaced with an assignment (||=).
+1:1-1:16 Logical expression can be replaced with an assignment (||=).
+1:4-1:14 Assignment (=) can be replaced with operator assignment (||=).
+1:1-1:13 Assignment (=) can be replaced with operator assignment (||=).
+1:2-1:12 Assignment (=) can be replaced with operator assignment (||=).
+1:14-1:21 Unexpected logical operator assignment (||=) shorthand.
+1:1-1:15 Logical expression can be replaced with an assignment (||=).
+2:6-2:20 'if' statement can be replaced with a logical operator assignment with operator &&=.
+1:32-1:45 'if' statement can be replaced with a logical operator assignment with operator &&=.
+1:1-1:26 'if' statement can be replaced with a logical operator assignment with operator ??=.
+1:1-1:21 Assignment (=) can be replaced with operator assignment (||=).
+2:1-2:26 'if' statement can be replaced with a logical operator assignment with operator ??=.
+1:1-1:11 Assignment (=) can be replaced with operator assignment (||=).
+1:1-1:16 Assignment (=) can be replaced with operator assignment (||=).
+1:1-1:26 'if' statement can be replaced with a logical operator assignment with operator ??=.
+1:1-1:21 Assignment (=) can be replaced with operator assignment (||=).
+1:3-1:19 'if' statement can be replaced with a logical operator assignment with operator &&=.
+1:1-1:13 Logical expression can be replaced with an assignment (||=).
+1:1-1:20 Logical expression can be replaced with an assignment (||=).
+1:1-1:13 Logical expression can be replaced with an assignment (||=).
+1:1-1:18 Unexpected logical operator assignment (||=) shorthand.
+1:1-1:38 'if' statement can be replaced with a logical operator assignment with operator ??=.
+1:5-1:15 Assignment (=) can be replaced with operator assignment (||=).
+1:1-1:13 Unexpected logical operator assignment (??=) shorthand.
+1:1-1:8 Unexpected logical operator assignment (&&=) shorthand.
+2:1-2:14 'if' statement can be replaced with a logical operator assignment with operator &&=.
+2:1-2:15 'if' statement can be replaced with a logical operator assignment with operator &&=.
+1:3-1:17 'if' statement can be replaced with a logical operator assignment with operator &&=.
+1:1-1:10 Unexpected logical operator assignment (||=) shorthand.
+1:1-1:15 'if' statement can be replaced with a logical operator assignment with operator &&=.

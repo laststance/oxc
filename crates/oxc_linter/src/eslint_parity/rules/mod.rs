@@ -89,6 +89,7 @@ pub(crate) mod eslint {
     pub mod lines_around_comment;
     pub mod lines_around_directive;
     pub mod lines_between_class_members;
+    pub mod logical_assignment_operators;
     pub mod max_classes_per_file;
     pub mod max_depth;
     pub mod max_len;
