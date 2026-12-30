@@ -91,6 +91,7 @@ fn is_content(child: &JSXChild) -> bool {
 }
 
 impl JsxNoUselessFragment {
+    /// Whether the fragment groups nothing that needs it. `check` asks for each fragment.
     fn is_content_useless(&self, children: &[JSXChild], inside_jsx: bool) -> bool {
         if children.is_empty() {
             return !self.allow_empty_fragment;
@@ -108,6 +109,7 @@ impl JsxNoUselessFragment {
         }
     }
 
+    /// Reports one fragment once per reason. `run` calls it for `<></>` and `<Fragment>`.
     fn check<'a>(&self, node: &AstNode<'a>, children: &[JSXChild<'a>], ctx: &LintContext<'a>) {
         let parent = es_parent(ctx, node.id()).map(AstNode::kind);
         let inside_jsx = matches!(parent, Some(AstKind::JSXElement(_) | AstKind::JSXFragment(_)));

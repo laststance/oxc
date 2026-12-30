@@ -64,6 +64,7 @@ declare_oxc_lint!(
     short_description = "Require `fetch` in effects to be aborted.",
 );
 
+/// Whether a parameter is called `name`. `binds` calls it for functions.
 fn params_bind(params: &FormalParameters, name: &str) -> bool {
     params
         .items
@@ -73,6 +74,7 @@ fn params_bind(params: &FormalParameters, name: &str) -> bool {
         .any(|pattern| pattern_binds(pattern, name))
 }
 
+/// Whether a declaration pattern introduces `name`. The `binds` family calls it.
 fn pattern_binds(pattern: &BindingPattern, name: &str) -> bool {
     pattern.get_binding_identifiers().iter().any(|id| id.name == name)
 }
@@ -100,6 +102,7 @@ fn statement_binds(statement: &Statement, name: &str) -> bool {
     }
 }
 
+/// Whether a declaration introduces `name`. `statement_binds` calls it.
 fn declaration_binds(declaration: &Declaration, name: &str) -> bool {
     match declaration {
         // `declare function` has another type in ESTree, and does not count
@@ -159,6 +162,7 @@ enum Call {
     Other,
 }
 
+/// Sorts a call into `fetch`, `abort` or neither. `run_once` calls it for every call.
 fn call_kind<'a>(ctx: &LintContext<'a>, call: &'a CallExpression<'a>, id: NodeId) -> Call {
     match unwrap_expression(&call.callee) {
         AstKind::IdentifierReference(name)

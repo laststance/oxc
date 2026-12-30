@@ -45,6 +45,7 @@ declare_oxc_lint!(
     short_description = "Disallow a `children` prop together with content.",
 );
 
+/// The one report of this rule. `run` uses it for `createElement` and for JSX.
 fn message() -> OxcDiagnostic {
     OxcDiagnostic::warn(
         "Do not pass 'children' as a prop when the element already has children content.",

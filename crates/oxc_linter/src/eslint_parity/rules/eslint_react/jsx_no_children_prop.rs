@@ -50,6 +50,7 @@ declare_oxc_lint!(
     short_description = "Disallow passing `children` as a prop.",
 );
 
+/// The one report of this rule. `run` uses it for `createElement` and for JSX.
 fn message() -> OxcDiagnostic {
     OxcDiagnostic::warn("Do not pass 'children' as props.")
 }

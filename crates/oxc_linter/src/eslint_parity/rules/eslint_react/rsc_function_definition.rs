@@ -81,10 +81,12 @@ fn match_directive(statement: &Statement) -> Option<(Spelling, &'static str, Spa
     Some((spelling, directive_name(value)?, statement.span))
 }
 
+/// The two directives that the rule checks. `match_directive` and `check_function` call it.
 fn directive_name(value: &str) -> Option<&'static str> {
     ["use client", "use server"].into_iter().find(|name| *name == value)
 }
 
+/// Whether a file or a function starts with `use server`. `run` and `check_function` ask.
 fn has_server_directive(directives: &[Directive]) -> bool {
     directives.iter().any(|directive| directive.directive == "use server")
 }

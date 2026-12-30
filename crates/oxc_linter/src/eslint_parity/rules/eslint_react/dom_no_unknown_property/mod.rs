@@ -144,6 +144,7 @@ impl Tables {
     }
 }
 
+/// A `data-*` name is valid without a lookup. `run` asks before it reads the tables.
 fn is_data_attribute(name: &str) -> bool {
     let xml = name.get(..8).is_some_and(|start| start.eq_ignore_ascii_case("data-xml"));
     !xml && name.strip_prefix("data-").is_some_and(|rest| !rest.contains(':'))

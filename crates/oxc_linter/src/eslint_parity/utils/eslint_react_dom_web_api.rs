@@ -117,6 +117,7 @@ pub enum Property<'a> {
     Computed(AstKind<'a>),
 }
 
+/// Gives `a.b`, `a[b]` and `a.#b` one shape. The equality checks and the rules call it.
 pub fn as_member(node: AstKind) -> Option<Member> {
     Some(match node {
         AstKind::StaticMemberExpression(it) => Member {
@@ -149,11 +150,13 @@ pub fn skip_parentheses(mut node: AstKind) -> AstKind {
     node
 }
 
+/// Drops parentheses and type assertions before two nodes are compared.
 fn without_types(node: AstKind) -> AstKind {
     let node = skip_parentheses(node);
     if is_type_expression(node) { unwrap(node) } else { node }
 }
 
+/// The text parts of a template literal. `is_equal` compares them.
 fn template_raw<'a>(template: &TemplateLiteral<'a>) -> impl Iterator<Item = &'a str> {
     template.quasis.iter().map(|quasi| quasi.value.raw.as_str())
 }
@@ -751,6 +754,7 @@ pub fn check_timers<'a>(ctx: &LintContext<'a>, rule: &TimerRule) {
     }
 }
 
+/// Reports a timer that no cleanup clears. `check_timers` calls it.
 fn report_uncleared(ctx: &LintContext, rule: &TimerRule, span: Span, kind: &str) {
     let TimerRule { set, clear, .. } = rule;
     ctx.diagnostic(

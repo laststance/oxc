@@ -98,6 +98,7 @@ fn symbol_of(ctx: &LintContext, name: &str, at: NodeId) -> Option<SymbolId> {
     }
 }
 
+/// What the variable behind an identifier stands for. The signal, option and callee lookups call it.
 fn resolve<'a>(
     ctx: &LintContext<'a>,
     node: AstKind<'a>,
@@ -189,6 +190,7 @@ fn is_signal_binding<'a>(ctx: &LintContext<'a>, name: &str, at: NodeId) -> bool 
         })
 }
 
+/// `new AbortController()`, which `is_signal` accepts behind `const { signal } = …`.
 fn is_new_abort_controller(node: AstKind) -> bool {
     matches!(node, AstKind::NewExpression(new)
         if matches!(unwrap_expression(&new.callee),
@@ -409,6 +411,7 @@ fn is_same_target<'a>(a: AstKind<'a>, b: AstKind<'a>) -> bool {
     }
 }
 
+/// Whether one `removeEventListener` undoes one `addEventListener`. `run_once` asks for each pair.
 fn removes<'a>(
     ctx: &LintContext<'a>,
     added: &Entry<'a>,

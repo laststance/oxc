@@ -228,14 +228,17 @@ fn react_x_setting<'c>(ctx: &'c LintContext, key: &str) -> Option<&'c str> {
     if is_valid { settings.get(key)?.as_str() } else { None }
 }
 
+/// The prop that renames a component, `as` by default. `dom_element_type` reads it.
 pub fn polymorphic_prop_name<'c>(ctx: &'c LintContext) -> &'c str {
     react_x_setting(ctx, "polymorphicPropName").unwrap_or("as")
 }
 
+/// The module that React hooks come from, `react` by default. `dom-no-use-form-state` reads it.
 pub fn import_source<'c>(ctx: &'c LintContext) -> &'c str {
     react_x_setting(ctx, "importSource").unwrap_or("react")
 }
 
+/// The setting that names more `useRef`-like hooks. `is_ref_hook_call` reads it.
 pub fn additional_ref_hooks<'c>(ctx: &'c LintContext) -> Option<&'c str> {
     react_x_setting(ctx, "additionalRefHooks")
 }
@@ -255,6 +258,7 @@ fn detected_react_version() -> &'static str {
     })
 }
 
+/// The React version from the settings, or the installed one. The version checks call it.
 pub fn react_version<'c>(ctx: &'c LintContext) -> &'c str {
     match react_x_setting(ctx, "version") {
         None | Some("" | "detect") => detected_react_version(),
@@ -341,6 +345,7 @@ pub fn jsx_identifier<'a>(name: &JSXElementName<'a>) -> Option<&'a str> {
     }
 }
 
+/// The dotted name of `<a.b.c>`. `element_name` calls it.
 fn member_name(member: &JSXMemberExpression) -> String {
     let object = match &member.object {
         JSXMemberExpressionObject::IdentifierReference(name) => name.name.to_string(),
@@ -371,6 +376,7 @@ pub fn is_host_element(element: &JSXElement) -> bool {
     name.is_some_and(|name| name.starts_with(|char: char| char.is_ascii_lowercase()))
 }
 
+/// The name of an attribute, with its namespace. `find_attribute` compares it.
 pub fn attribute_name<'a>(name: &JSXAttributeName<'a>) -> Cow<'a, str> {
     match name {
         JSXAttributeName::Identifier(name) => Cow::Borrowed(name.name.as_str()),
@@ -536,6 +542,7 @@ pub enum ImportFix {
     Conflict,
 }
 
+/// Whether a comment sits on a later line. `import_fix` asks before it moves past it.
 fn has_line_break(text: &str) -> bool {
     text.contains(['\n', '\r', '\u{2028}', '\u{2029}'])
 }
@@ -705,6 +712,7 @@ fn annotation<'a>(comment: &'a str, tag: &str) -> Option<&'a str> {
     })
 }
 
+/// Reads the `@jsx` comments of a file. `jsx-no-key-after-spread` and `jsx-no-useless-fragment` call it.
 pub fn jsx_config<'a>(ctx: &LintContext<'a>) -> JsxConfig<'a> {
     let mut fragment_factory = None;
     let mut runtime = None;

@@ -43,6 +43,7 @@ pub enum Value {
 }
 
 impl Value {
+    /// `Boolean(value)`. The operators and the listener options call it.
     pub fn is_truthy(&self) -> bool {
         match self {
             Self::Undefined | Self::Null => false,
@@ -67,6 +68,7 @@ impl Value {
         }
     }
 
+    /// `value == null`, which stops an optional chain and drives `??`.
     fn is_nullish(&self) -> bool {
         matches!(self, Self::Undefined | Self::Null)
     }
@@ -87,6 +89,7 @@ struct Evaluated {
     optional: bool,
 }
 
+/// Wraps a value that no optional chain cut short. The evaluator arms return through it.
 fn known(value: Value) -> Option<Evaluated> {
     Some(Evaluated { value, optional: false })
 }
@@ -164,10 +167,12 @@ struct Evaluator<'a, 'c> {
 }
 
 impl<'a> Evaluator<'a, '_> {
+    /// [`Self::evaluate_node`] for an expression.
     fn evaluate(&mut self, expression: &'a Expression<'a>) -> Option<Evaluated> {
         self.evaluate_node(AstKind::from_expression(expression))
     }
 
+    /// Entry of every step, which bounds depth and work so that cycles end.
     fn evaluate_node(&mut self, node: AstKind<'a>) -> Option<Evaluated> {
         // `const a = a;` recurses without end. The original catches the stack overflow.
         self.steps += 1;
@@ -180,10 +185,12 @@ impl<'a> Evaluator<'a, '_> {
         result
     }
 
+    /// The value of an expression without the optional chain flag. Most arms call it.
     fn value(&mut self, expression: &'a Expression<'a>) -> Option<Value> {
         self.evaluate(expression).map(|result| result.value)
     }
 
+    /// One arm per node type, like the `operations` table of the original.
     fn evaluate_inner(&mut self, node: AstKind<'a>) -> Option<Evaluated> {
         match node {
             AstKind::ParenthesizedExpression(it) => self.evaluate(&it.expression),
@@ -375,6 +382,7 @@ impl<'a> Evaluator<'a, '_> {
         }
     }
 
+    /// Looks a name up from its own scope. `evaluate_inner` calls it.
     fn identifier(&mut self, identifier: &'a IdentifierReference<'a>) -> Option<Value> {
         let scope = self.ctx.nodes().get_node(identifier.node_id.get()).scope_id();
         self.variable(&identifier.name, scope)
@@ -465,6 +473,7 @@ impl<'a> Evaluator<'a, '_> {
         false
     }
 
+    /// The key that an object literal writes. The `ObjectExpression` arm calls it.
     fn property_key(&mut self, key: &'a PropertyKey<'a>) -> Option<String> {
         match key {
             PropertyKey::StaticIdentifier(it) => Some(it.name.to_string()),
@@ -476,6 +485,7 @@ impl<'a> Evaluator<'a, '_> {
         }
     }
 
+    /// The property that `a.b` or `a[b]` reads. Member access, calls and `has_mutation` call it.
     fn member_name(&mut self, member: AstKind<'a>) -> Option<String> {
         match member {
             AstKind::StaticMemberExpression(it) => Some(it.property.name.to_string()),
@@ -493,6 +503,7 @@ impl<'a> Evaluator<'a, '_> {
         }
     }
 
+    /// Reads a property of a known value. `evaluate_inner` calls it for member access.
     fn member(&mut self, member: AstKind<'a>) -> Option<Evaluated> {
         let (object, optional) = Self::member_object(member)?;
         let object = self.evaluate(object)?;
@@ -503,6 +514,7 @@ impl<'a> Evaluator<'a, '_> {
         property_of(&object.value, &name).and_then(known)
     }
 
+    /// The values of a call, with spreads expanded. Calls and `new` use it.
     fn arguments(&mut self, arguments: &'a [Argument<'a>]) -> Option<Vec<Value>> {
         let mut values = Vec::new();
         for argument in arguments {
@@ -516,6 +528,7 @@ impl<'a> Evaluator<'a, '_> {
         Some(values)
     }
 
+    /// Runs a built-in that the original allows. `evaluate_inner` calls it.
     fn call(&mut self, call: &'a CallExpression<'a>) -> Option<Evaluated> {
         let arguments = self.arguments(&call.arguments)?;
         let callee = AstKind::from_expression(call.callee.without_parentheses());
@@ -544,6 +557,7 @@ impl<'a> Evaluator<'a, '_> {
     }
 }
 
+/// Sets a key and keeps its first position, like a JavaScript object. Object literals use it.
 fn assign(entries: &mut Vec<(String, Value)>, key: String, value: Value) {
     match entries.iter_mut().find(|(existing, _)| *existing == key) {
         Some(entry) => entry.1 = value,
@@ -551,6 +565,7 @@ fn assign(entries: &mut Vec<(String, Value)>, key: String, value: Value) {
     }
 }
 
+/// What `...value` yields. Spreads in arrays and calls use it.
 fn iterate(value: Value) -> Option<Vec<Value>> {
     match value {
         Value::Array(values) => Some(values),
@@ -561,6 +576,7 @@ fn iterate(value: Value) -> Option<Vec<Value>> {
     }
 }
 
+/// A built-in by its path. `property_of` returns it for methods.
 fn builtin(path: String) -> Value {
     Value::Builtin(Cow::Owned(path))
 }
@@ -728,11 +744,13 @@ fn property_of(value: &Value, name: &str) -> Option<Value> {
     }
 }
 
+/// A length as a JavaScript number. The string and array lookups use it.
 #[expect(clippy::cast_precision_loss, reason = "files are under 4 GiB")]
 fn count(length: usize) -> f64 {
     length as f64
 }
 
+/// What `typeof` says. The unary arm calls it.
 fn type_of(value: &Value) -> &'static str {
     match value {
         Value::Undefined => "undefined",
@@ -761,6 +779,7 @@ fn to_string(value: &Value) -> Option<String> {
     })
 }
 
+/// `Array.prototype.join`, also how an array turns into a string.
 fn join(values: &[Value], separator: &str) -> Option<String> {
     let parts = values
         .iter()
@@ -783,6 +802,7 @@ fn to_number(value: &Value) -> Option<f64> {
     })
 }
 
+/// `ToInt32`, which the bit operators apply first.
 fn to_int32(number: f64) -> i32 {
     oxc_ecmascript::ToInt32::to_int_32(&number)
 }
@@ -798,6 +818,7 @@ fn to_primitive(value: &Value) -> Option<Cow<'_, Value>> {
     })
 }
 
+/// `==`, for the two equality operators in `binary`.
 fn is_loosely_equal(left: &Value, right: &Value) -> Option<bool> {
     Some(match (left, right) {
         (Value::Undefined | Value::Null, Value::Undefined | Value::Null) => true,
@@ -827,6 +848,7 @@ fn is_less(left: &Value, right: &Value) -> Option<Option<bool>> {
     })
 }
 
+/// Applies a binary operator. The `BinaryExpression` arm calls it.
 fn binary(operator: BinaryOperator, left: &Value, right: &Value) -> Option<Value> {
     use BinaryOperator as Op;
     let numbers = || Some((to_number(left)?, to_number(right)?));
@@ -889,11 +911,13 @@ fn relative(index: i64, length: usize) -> usize {
     (if index < 0 { length + index } else { index }).clamp(0, length) as usize
 }
 
+/// `indexOf` on UTF-16 units. `string_method` calls it.
 fn find(haystack: &[u16], needle: &[u16], from: usize) -> Option<usize> {
     (from..=haystack.len().checked_sub(needle.len())?)
         .find(|&at| haystack[at..at + needle.len()] == *needle)
 }
 
+/// `lastIndexOf` on UTF-16 units. `string_method` calls it.
 fn rfind(haystack: &[u16], needle: &[u16], until: usize) -> Option<usize> {
     let last = haystack.len().checked_sub(needle.len())?.min(until);
     (0..=last).rev().find(|&at| haystack[at..at + needle.len()] == *needle)
@@ -1025,6 +1049,7 @@ fn call_builtin(path: &str, this: Option<&Value>, arguments: &[Value]) -> Option
     })
 }
 
+/// The `String.prototype` methods that the original may call.
 fn string_method(name: &str, string: &str, arguments: &[Value]) -> Option<Value> {
     let units: Vec<u16> = string.encode_utf16().collect();
     let text = |units: &[u16]| Value::String(String::from_utf16_lossy(units));
@@ -1143,6 +1168,7 @@ fn string_method(name: &str, string: &str, arguments: &[Value]) -> Option<Value>
     })
 }
 
+/// The `Array.prototype` methods that the original may call.
 fn array_method(name: &str, values: &[Value], arguments: &[Value]) -> Option<Value> {
     let first = arguments.first();
     let length = values.len();
@@ -1232,6 +1258,7 @@ fn array_method(name: &str, values: &[Value], arguments: &[Value]) -> Option<Val
     })
 }
 
+/// `Array.prototype.flat`, which `array_method` calls.
 fn flatten(values: &[Value], depth: i64) -> Vec<Value> {
     let mut result = Vec::new();
     for value in values {
@@ -1243,6 +1270,7 @@ fn flatten(values: &[Value], depth: i64) -> Vec<Value> {
     result
 }
 
+/// The `Math` functions, all but `random`.
 fn math(name: &str, arguments: &[Value]) -> Option<Value> {
     let numbers = arguments.iter().map(to_number).collect::<Option<Vec<_>>>()?;
     let x = numbers.first().copied().unwrap_or(f64::NAN);
@@ -1294,6 +1322,7 @@ fn math(name: &str, arguments: &[Value]) -> Option<Value> {
     }))
 }
 
+/// `parseInt`, which `call_builtin` calls.
 fn parse_int(string: &str, radix: f64) -> f64 {
     let string = string.trim_start_matches(is_whitespace);
     let (sign, string) = match string.strip_prefix('-') {
@@ -1321,6 +1350,7 @@ fn parse_int(string: &str, radix: f64) -> f64 {
     sign * digits.iter().fold(0.0, |value, &digit| value * f64::from(radix) + f64::from(digit))
 }
 
+/// `parseFloat`, which `call_builtin` calls.
 fn parse_float(string: &str) -> f64 {
     let string = string.trim_start_matches(is_whitespace);
     if string.starts_with("Infinity") || string.starts_with("+Infinity") {
@@ -1376,6 +1406,7 @@ fn decode(string: &str, reserved: &str) -> Option<String> {
     String::from_utf8(bytes).ok()
 }
 
+/// The legacy global `escape`, which `call_builtin` calls.
 fn escape(string: &str) -> String {
     let mut result = String::new();
     for unit in string.encode_utf16() {
@@ -1390,6 +1421,7 @@ fn escape(string: &str) -> String {
     result
 }
 
+/// The legacy global `unescape`, which `call_builtin` calls.
 fn unescape(string: &str) -> String {
     let units: Vec<u16> = string.encode_utf16().collect();
     let hex = |range: std::ops::Range<usize>| {
