@@ -276,6 +276,7 @@ pub(crate) mod storybook {
     pub mod use_storybook_testing_library;
 }
 pub(crate) mod typescript {
+    pub mod no_dupe_class_members;
     pub mod no_inferrable_types;
     pub mod no_invalid_void_type;
     pub mod no_misused_new;

@@ -1,0 +1,22 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+1:38-1:39 Duplicate name 'a'.
+1:49-1:50 Duplicate name 'a'.
+1:57-1:58 Duplicate name 'a'.
+1:64-1:65 Duplicate name 'a'.
+1:16-1:19 Duplicate name 'foo'.
+1:52-1:55 Duplicate name 'foo'.
+1:72-1:75 Duplicate name 'foo'.
+1:20-1:21 Duplicate name 'a'.
+1:34-1:37 Duplicate name '1'.
+1:43-1:46 Duplicate name '1'.
+1:88-1:90 Duplicate name '1'.
+1:20-1:23 Duplicate name 'foo'.
+1:26-1:35 Duplicate name '__proto__'.
+1:55-1:63 Duplicate name 'toString'.
+1:83-1:84 Duplicate name 'x'.
+1:102-1:108 Duplicate name 'static'.
+1:37-1:38 Duplicate name 'a'.
+1:47-1:48 Duplicate name 'a'.
+1:72-1:73 Duplicate name 'q'.

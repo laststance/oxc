@@ -99,6 +99,8 @@ impl ScopeKind {
 pub struct Scope<'a> {
     pub kind: ScopeKind,
     pub upper: Option<ScopeIndex>,
+    /// Node that opens the scope, which ESLint calls `scope.block`.
+    pub block: NodeId,
     pub child_scopes: Vec<ScopeIndex>,
     /// Closest scope that holds `var` declarations.
     pub variable_scope: ScopeIndex,
@@ -167,6 +169,18 @@ pub struct Reference<'a> {
     pub write_expr: Option<NodeId>,
     pub resolved: Option<VariableIndex>,
     space: Space,
+}
+
+impl Reference<'_> {
+    /// `isTypeReference` of the TypeScript scope manager. `export { x }` is one too.
+    pub fn is_type_reference(&self) -> bool {
+        self.space != Space::Value
+    }
+
+    /// `isValueReference` of the TypeScript scope manager.
+    pub fn is_value_reference(&self) -> bool {
+        matches!(self.space, Space::Value | Space::Both)
+    }
 }
 
 /// TypeScript keeps names of types and names of values apart.
@@ -272,6 +286,21 @@ impl<'a> ScopeManager<'a> {
             .copied()
             .or_else(|| environment_global(name, ctx))?;
         (value != GlobalValue::Off).then_some(value)
+    }
+
+    /// Setting of a global from `globals` and environments, without `/* global */` comments.
+    pub fn config_global(&self, name: &str, ctx: &LintContext<'a>) -> Option<GlobalValue> {
+        let value = ctx.globals().get(name).copied().or_else(|| environment_global(name, ctx))?;
+        (value != GlobalValue::Off).then_some(value)
+    }
+
+    /// Whether `lib.d.ts` of TypeScript declares the name, as a value and as a type.
+    pub fn lib_global(name: &str) -> Option<(bool, bool)> {
+        if TS_LIB_VALUES.binary_search(&name).is_ok() {
+            Some((true, true))
+        } else {
+            TS_LIB_TYPES.binary_search(&name).is_ok().then_some((false, true))
+        }
     }
 
     /// Whether the global scope has a variable that is not declared in the code.
@@ -554,42 +583,53 @@ fn environment_global(name: &str, ctx: &LintContext) -> Option<GlobalValue> {
 fn inline_globals<'a>(ctx: &LintContext<'a>) -> FxHashMap<&'a str, GlobalValue> {
     let mut globals = FxHashMap::default();
     for comment in ctx.comments().iter().filter(|comment| comment.is_block()) {
-        let text = ctx.source_range(comment.content_span()).trim_start();
-        let Some(list) = text.strip_prefix("globals").or_else(|| text.strip_prefix("global"))
-        else {
-            continue;
-        };
-        if !list.starts_with(char::is_whitespace) {
-            continue;
-        }
-        // Text after ` -- ` explains the comment
-        let list = list.split_once(" --").map_or(list, |(list, _)| list);
-        let mut words = Vec::new();
-        for word in list.split(|char: char| char.is_whitespace() || char == ',') {
-            // Spaces can surround the colon, so `a : true` arrives as three words
-            match words.last_mut() {
-                Some((_, value @ None)) if word.starts_with(':') => {
-                    *value = Some(&word[1..]);
-                }
-                Some((_, Some(value))) if value.is_empty() && !word.is_empty() => *value = word,
-                _ if word.is_empty() => {}
-                _ => words.push(match word.split_once(':') {
-                    Some((name, value)) => (name, Some(value)),
-                    None => (word, None),
-                }),
+        globals.extend(global_directive(ctx.source_range(comment.content_span())));
+    }
+    globals
+}
+
+/// Names and values that one `/* global */` comment declares, in the order it lists them.
+///
+/// Other comments give nothing. `no-redeclare` also calls it, to point at the comment.
+///
+/// @param `text` - The comment without `/*` and `*/`.
+pub fn global_directive(text: &str) -> Vec<(&str, GlobalValue)> {
+    let text = text.trim_start();
+    let Some(list) = text.strip_prefix("globals").or_else(|| text.strip_prefix("global")) else {
+        return vec![];
+    };
+    if !list.starts_with(char::is_whitespace) {
+        return vec![];
+    }
+    // Text after ` -- ` explains the comment
+    let list = list.split_once(" --").map_or(list, |(list, _)| list);
+    let mut words = Vec::new();
+    for word in list.split(|char: char| char.is_whitespace() || char == ',') {
+        // Spaces can surround the colon, so `a : true` arrives as three words
+        match words.last_mut() {
+            Some((_, value @ None)) if word.starts_with(':') => {
+                *value = Some(&word[1..]);
             }
+            Some((_, Some(value))) if value.is_empty() && !word.is_empty() => *value = word,
+            _ if word.is_empty() => {}
+            _ => words.push(match word.split_once(':') {
+                Some((name, value)) => (name, Some(value)),
+                None => (word, None),
+            }),
         }
-        for (name, value) in words {
+    }
+    words
+        .into_iter()
+        .filter_map(|(name, value)| {
             let value = match value.unwrap_or_default() {
                 "" | "false" | "readable" | "readonly" => GlobalValue::Readonly,
                 "true" | "writable" | "writeable" => GlobalValue::Writable,
                 "off" => GlobalValue::Off,
-                _ => continue,
+                _ => return None,
             };
-            globals.insert(name, value);
-        }
-    }
-    globals
+            Some((name, value))
+        })
+        .collect()
 }
 
 /// An identifier in a pattern, with the defaults that can also set it.
@@ -819,6 +859,7 @@ impl<'a> Builder<'a> {
         self.manager.scopes.push(Scope {
             kind: ScopeKind::Global,
             upper: None,
+            block,
             child_scopes: Vec::new(),
             variable_scope: ScopeManager::GLOBAL,
             is_strict: false,
@@ -844,6 +885,7 @@ impl<'a> Builder<'a> {
         scopes.push(Scope {
             kind,
             upper: Some(upper),
+            block,
             child_scopes: Vec::new(),
             variable_scope,
             is_strict,

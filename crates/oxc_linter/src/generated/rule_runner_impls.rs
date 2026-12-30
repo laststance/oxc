@@ -7472,6 +7472,14 @@ impl RuleRunner for crate::eslint_parity::rules::storybook::use_storybook_testin
 }
 
 impl RuleRunner
+    for crate::eslint_parity::rules::typescript::no_dupe_class_members::NoDupeClassMembers
+{
+    const NODE_TYPES: Option<&AstTypesBitset> =
+        Some(&AstTypesBitset::from_types(&[AstType::ClassBody]));
+    const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::Run;
+}
+
+impl RuleRunner
     for crate::eslint_parity::rules::typescript::no_inferrable_types::NoInferrableTypes
 {
     const NODE_TYPES: Option<&AstTypesBitset> = Some(&AstTypesBitset::from_types(&[
