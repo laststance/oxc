@@ -1,0 +1,42 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+1:7-1:12 ["bar"] is better written in dot notation.
+1:3-1:8 [false] is better written in dot notation.
+1:4-1:10 ["prop"] is better written in dot notation.
+1:5-1:11 ["prop"] is better written in dot notation.
+1:9-1:14 ["bar"] is better written in dot notation.
+1:3-1:13 ["toString"] is better written in dot notation.
+1:20-1:25 ["bar"] is better written in dot notation.
+1:5-1:8 ["c"] is better written in dot notation.
+1:5-1:11 ["prop"] is better written in dot notation.
+1:11-1:17 ["prop"] is better written in dot notation.
+3:6-3:13 ["catch"] is better written in dot notation.
+5:6-5:13 ["catch"] is better written in dot notation.
+1:3-1:9 ["prop"] is better written in dot notation.
+1:6-1:11 ["bar"] is better written in dot notation.
+1:4-1:10 ["prop"] is better written in dot notation.
+1:6-1:10 .true is a syntax error.
+1:20-1:25 .while is a syntax error.
+1:13-1:19 ["prop"] is better written in dot notation.
+1:4-1:10 ["prop"] is better written in dot notation.
+2:4-2:9 .while is a syntax error.
+1:3-1:7 [null] is better written in dot notation.
+1:5-1:10 ["bar"] is better written in dot notation.
+1:5-1:7 .if is a syntax error.
+1:3-1:9 [`time`] is better written in dot notation.
+1:3-1:6 ["b"] is better written in dot notation.
+1:7-1:13 ["prop"] is better written in dot notation.
+1:6-1:10 .true is a syntax error.
+1:3-1:9 ["true"] is better written in dot notation.
+1:3-1:12 ["_dangle"] is better written in dot notation.
+1:7-1:13 ["prop"] is better written in dot notation.
+1:10-1:16 ["prop"] is better written in dot notation.
+1:10-1:16 ["prop"] is better written in dot notation.
+1:6-1:10 [null] is better written in dot notation.
+2:4-2:16 ["SHOUT_CASE"] is better written in dot notation.
+1:6-1:11 ["bar"] is better written in dot notation.
+1:3-1:7 .true is a syntax error.
+1:3-1:7 [true] is better written in dot notation.
+1:3-1:15 ["SHOUT_CASE"] is better written in dot notation.
+1:5-1:11 ["prop"] is better written in dot notation.
