@@ -5955,6 +5955,29 @@ impl RuleRunner for crate::eslint_parity::rules::eslint::semi_spacing::SemiSpaci
     const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::Run;
 }
 
+impl RuleRunner for crate::eslint_parity::rules::eslint::semi_style::SemiStyle {
+    const NODE_TYPES: Option<&AstTypesBitset> = Some(&AstTypesBitset::from_types(&[
+        AstType::BreakStatement,
+        AstType::ContinueStatement,
+        AstType::DebuggerStatement,
+        AstType::Directive,
+        AstType::DoWhileStatement,
+        AstType::ExportAllDeclaration,
+        AstType::ExportDeclaration,
+        AstType::ExportDefaultDeclaration,
+        AstType::ExportFromDeclaration,
+        AstType::ExportNamedDeclaration,
+        AstType::ExpressionStatement,
+        AstType::ForStatement,
+        AstType::ImportDeclaration,
+        AstType::PropertyDefinition,
+        AstType::ReturnStatement,
+        AstType::ThrowStatement,
+        AstType::VariableDeclaration,
+    ]));
+    const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::Run;
+}
+
 impl RuleRunner for crate::eslint_parity::rules::eslint::space_before_blocks::SpaceBeforeBlocks {
     const NODE_TYPES: Option<&AstTypesBitset> = None;
     const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::Run;
