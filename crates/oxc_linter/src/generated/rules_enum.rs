@@ -9,6 +9,7 @@
 )]
 pub use crate::eslint_parity::rules::eslint::no_debugger::NoDebugger as EslintParityEslintNoDebugger;
 pub use crate::eslint_parity::rules::eslint::no_octal::NoOctal as EslintParityEslintNoOctal;
+pub use crate::eslint_parity::rules::eslint::no_octal_escape::NoOctalEscape as EslintParityEslintNoOctalEscape;
 pub use crate::eslint_parity::rules::eslint::rest_spread_spacing::RestSpreadSpacing as EslintParityEslintRestSpreadSpacing;
 #[cfg(feature = "ruledocs")]
 use crate::rule::RuleInfo;
@@ -1812,6 +1813,7 @@ pub enum RuleEnum {
     VueValidNextTick(VueValidNextTick),
     EslintParityEslintNoDebugger(EslintParityEslintNoDebugger),
     EslintParityEslintNoOctal(EslintParityEslintNoOctal),
+    EslintParityEslintNoOctalEscape(EslintParityEslintNoOctalEscape),
     EslintParityEslintRestSpreadSpacing(EslintParityEslintRestSpreadSpacing),
 }
 const IMPORT_CONSISTENT_TYPE_SPECIFIER_STYLE_ID: usize = 0usize;
@@ -2705,8 +2707,9 @@ const VUE_VALID_DEFINE_PROPS_ID: usize = 887usize;
 const VUE_VALID_NEXT_TICK_ID: usize = 888usize;
 const ESLINT_PARITY_ESLINT_NO_DEBUGGER_ID: usize = 889usize;
 const ESLINT_PARITY_ESLINT_NO_OCTAL_ID: usize = 890usize;
-const ESLINT_PARITY_ESLINT_REST_SPREAD_SPACING_ID: usize = 891usize;
-static RULE_NAMES: [&str; 892usize] = [
+const ESLINT_PARITY_ESLINT_NO_OCTAL_ESCAPE_ID: usize = 891usize;
+const ESLINT_PARITY_ESLINT_REST_SPREAD_SPACING_ID: usize = 892usize;
+static RULE_NAMES: [&str; 893usize] = [
     ImportConsistentTypeSpecifierStyle::NAME,
     ImportDefault::NAME,
     ImportExport::NAME,
@@ -3598,6 +3601,7 @@ static RULE_NAMES: [&str; 892usize] = [
     VueValidNextTick::NAME,
     EslintParityEslintNoDebugger::NAME,
     EslintParityEslintNoOctal::NAME,
+    EslintParityEslintNoOctalEscape::NAME,
     EslintParityEslintRestSpreadSpacing::NAME,
 ];
 impl RuleEnum {
@@ -4636,6 +4640,7 @@ impl RuleEnum {
             Self::VueValidNextTick(_) => VUE_VALID_NEXT_TICK_ID,
             Self::EslintParityEslintNoDebugger(_) => ESLINT_PARITY_ESLINT_NO_DEBUGGER_ID,
             Self::EslintParityEslintNoOctal(_) => ESLINT_PARITY_ESLINT_NO_OCTAL_ID,
+            Self::EslintParityEslintNoOctalEscape(_) => ESLINT_PARITY_ESLINT_NO_OCTAL_ESCAPE_ID,
             Self::EslintParityEslintRestSpreadSpacing(_) => {
                 ESLINT_PARITY_ESLINT_REST_SPREAD_SPACING_ID
             }
@@ -5727,6 +5732,7 @@ impl RuleEnum {
             Self::VueValidNextTick(_) => VueValidNextTick::CATEGORY,
             Self::EslintParityEslintNoDebugger(_) => EslintParityEslintNoDebugger::CATEGORY,
             Self::EslintParityEslintNoOctal(_) => EslintParityEslintNoOctal::CATEGORY,
+            Self::EslintParityEslintNoOctalEscape(_) => EslintParityEslintNoOctalEscape::CATEGORY,
             Self::EslintParityEslintRestSpreadSpacing(_) => {
                 EslintParityEslintRestSpreadSpacing::CATEGORY
             }
@@ -6748,6 +6754,7 @@ impl RuleEnum {
             Self::VueValidNextTick(_) => VueValidNextTick::FIX,
             Self::EslintParityEslintNoDebugger(_) => EslintParityEslintNoDebugger::FIX,
             Self::EslintParityEslintNoOctal(_) => EslintParityEslintNoOctal::FIX,
+            Self::EslintParityEslintNoOctalEscape(_) => EslintParityEslintNoOctalEscape::FIX,
             Self::EslintParityEslintRestSpreadSpacing(_) => {
                 EslintParityEslintRestSpreadSpacing::FIX
             }
@@ -8065,6 +8072,9 @@ impl RuleEnum {
             Self::VueValidNextTick(_) => VueValidNextTick::documentation(),
             Self::EslintParityEslintNoDebugger(_) => EslintParityEslintNoDebugger::documentation(),
             Self::EslintParityEslintNoOctal(_) => EslintParityEslintNoOctal::documentation(),
+            Self::EslintParityEslintNoOctalEscape(_) => {
+                EslintParityEslintNoOctalEscape::documentation()
+            }
             Self::EslintParityEslintRestSpreadSpacing(_) => {
                 EslintParityEslintRestSpreadSpacing::documentation()
             }
@@ -10645,6 +10655,10 @@ impl RuleEnum {
                 EslintParityEslintNoOctal::config_schema(generator)
                     .or_else(|| EslintParityEslintNoOctal::schema(generator))
             }
+            Self::EslintParityEslintNoOctalEscape(_) => {
+                EslintParityEslintNoOctalEscape::config_schema(generator)
+                    .or_else(|| EslintParityEslintNoOctalEscape::schema(generator))
+            }
             Self::EslintParityEslintRestSpreadSpacing(_) => {
                 EslintParityEslintRestSpreadSpacing::config_schema(generator)
                     .or_else(|| EslintParityEslintRestSpreadSpacing::schema(generator))
@@ -11544,6 +11558,7 @@ impl RuleEnum {
             Self::VueValidNextTick(_) => "vue",
             Self::EslintParityEslintNoDebugger(_) => "eslint",
             Self::EslintParityEslintNoOctal(_) => "eslint",
+            Self::EslintParityEslintNoOctalEscape(_) => "eslint",
             Self::EslintParityEslintRestSpreadSpacing(_) => "eslint",
         }
     }
@@ -13600,6 +13615,7 @@ impl RuleEnum {
             Self::VueValidNextTick(rule) => rule.run(node, ctx),
             Self::EslintParityEslintNoDebugger(rule) => rule.run(node, ctx),
             Self::EslintParityEslintNoOctal(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintNoOctalEscape(rule) => rule.run(node, ctx),
             Self::EslintParityEslintRestSpreadSpacing(rule) => rule.run(node, ctx),
         }
     }
@@ -14509,6 +14525,7 @@ impl RuleEnum {
             Self::VueValidNextTick(rule) => rule.run_once(ctx),
             Self::EslintParityEslintNoDebugger(rule) => rule.run_once(ctx),
             Self::EslintParityEslintNoOctal(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintNoOctalEscape(rule) => rule.run_once(ctx),
             Self::EslintParityEslintRestSpreadSpacing(rule) => rule.run_once(ctx),
         }
     }
@@ -15416,6 +15433,7 @@ impl RuleEnum {
             Self::VueValidNextTick(rule) => rule.should_run(ctx),
             Self::EslintParityEslintNoDebugger(rule) => rule.should_run(ctx),
             Self::EslintParityEslintNoOctal(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintNoOctalEscape(rule) => rule.should_run(ctx),
             Self::EslintParityEslintRestSpreadSpacing(rule) => rule.should_run(ctx),
         }
     }
@@ -16459,6 +16477,7 @@ impl RuleEnum {
             Self::VueValidNextTick(_) => VueValidNextTick::FLAGS,
             Self::EslintParityEslintNoDebugger(_) => EslintParityEslintNoDebugger::FLAGS,
             Self::EslintParityEslintNoOctal(_) => EslintParityEslintNoOctal::FLAGS,
+            Self::EslintParityEslintNoOctalEscape(_) => EslintParityEslintNoOctalEscape::FLAGS,
             Self::EslintParityEslintRestSpreadSpacing(_) => {
                 EslintParityEslintRestSpreadSpacing::FLAGS
             }
@@ -17556,6 +17575,7 @@ impl RuleEnum {
             Self::VueValidNextTick(_) => VueValidNextTick::VERSION,
             Self::EslintParityEslintNoDebugger(_) => EslintParityEslintNoDebugger::VERSION,
             Self::EslintParityEslintNoOctal(_) => EslintParityEslintNoOctal::VERSION,
+            Self::EslintParityEslintNoOctalEscape(_) => EslintParityEslintNoOctalEscape::VERSION,
             Self::EslintParityEslintRestSpreadSpacing(_) => {
                 EslintParityEslintRestSpreadSpacing::VERSION
             }
@@ -18582,6 +18602,7 @@ impl RuleEnum {
             Self::VueValidNextTick(_) => VueValidNextTick::INFO,
             Self::EslintParityEslintNoDebugger(_) => EslintParityEslintNoDebugger::INFO,
             Self::EslintParityEslintNoOctal(_) => EslintParityEslintNoOctal::INFO,
+            Self::EslintParityEslintNoOctalEscape(_) => EslintParityEslintNoOctalEscape::INFO,
             Self::EslintParityEslintRestSpreadSpacing(_) => {
                 EslintParityEslintRestSpreadSpacing::INFO
             }
@@ -19485,6 +19506,7 @@ impl RuleEnum {
             Self::VueValidNextTick(rule) => rule.types_info(),
             Self::EslintParityEslintNoDebugger(rule) => rule.types_info(),
             Self::EslintParityEslintNoOctal(rule) => rule.types_info(),
+            Self::EslintParityEslintNoOctalEscape(rule) => rule.types_info(),
             Self::EslintParityEslintRestSpreadSpacing(rule) => rule.types_info(),
         }
     }
@@ -20381,6 +20403,7 @@ impl RuleEnum {
             Self::VueValidNextTick(rule) => rule.run_info(),
             Self::EslintParityEslintNoDebugger(rule) => rule.run_info(),
             Self::EslintParityEslintNoOctal(rule) => rule.run_info(),
+            Self::EslintParityEslintNoOctalEscape(rule) => rule.run_info(),
             Self::EslintParityEslintRestSpreadSpacing(rule) => rule.run_info(),
         }
     }
@@ -21427,6 +21450,7 @@ pub static ESLINT_PARITY_RULES: std::sync::LazyLock<Vec<RuleEnum>> =
         vec![
             RuleEnum::EslintParityEslintNoDebugger(EslintParityEslintNoDebugger::default()),
             RuleEnum::EslintParityEslintNoOctal(EslintParityEslintNoOctal::default()),
+            RuleEnum::EslintParityEslintNoOctalEscape(EslintParityEslintNoOctalEscape::default()),
             RuleEnum::EslintParityEslintRestSpreadSpacing(
                 EslintParityEslintRestSpreadSpacing::default(),
             ),
