@@ -185,6 +185,7 @@ pub(crate) mod eslint {
     pub mod prefer_object_has_own;
     pub mod prefer_reflect;
     pub mod prefer_rest_params;
+    pub mod prefer_template;
     pub mod quote_props;
     pub mod quotes;
     pub mod radix;
