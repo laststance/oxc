@@ -1,5 +1,6 @@
 #!/bin/bash
-# Brings a worker's checkout up to the shared harness on `laststance/oxlint`.
+# Brings a worker's checkout up to the shared harness.
+# The tag `harness-stable` marks the newest commit of `laststance/oxlint` that passed every check.
 # Run it in the worker's checkout with everything committed.
 set -euo pipefail
 
@@ -8,7 +9,7 @@ export CARGO_NET_OFFLINE=true
 cargo="$HOME/.cargo/bin/cargo"
 # Untracked files count too, because `git add -A` below would put them in the merge commit
 if [ -n "$(git status --porcelain)" ]; then echo "commit your work first" && exit 1; fi
-shared=laststance/oxlint
+shared=harness-stable
 main="$(git worktree list --porcelain | sed -n '1s/^worktree //p')"
 
 git merge --no-commit --no-ff "$shared" || true
@@ -29,7 +30,7 @@ for file in tasks/eslint_parity/counterexamples/*.jsonl; do
   [ -e "$file" ] || continue
   name="$(basename "$file" .jsonl | sed 's/__/\//')"
   node -e 'for (const rule of new Set(require("node:fs").readFileSync(process.argv[1], "utf8").split("\n").filter(Boolean).map((line) => JSON.parse(line).rule))) console.log(rule)' "$file" |
-    while read -r rule; do node tasks/eslint_parity/run-original.mjs "$name" --rule "$rule" 2>/dev/null; done
+    while read -r rule; do node tasks/eslint_parity/run-original.mjs "$name" --rule "$rule" 2>/tmp/take-harness.err || { cat /tmp/take-harness.err; exit 1; }; done
 done
 node tasks/eslint_parity/write-cases.mjs
 node tasks/eslint_parity/compare.mjs --check | tail -30

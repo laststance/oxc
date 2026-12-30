@@ -2777,6 +2777,7 @@ const ESLINT_PARITY_BROWSER_SECURITY_REQUIRE_POSTMESSAGE_ORIGIN_CHECK_ID: usize 
 const ESLINT_PARITY_BROWSER_SECURITY_REQUIRE_WEBSOCKET_WSS_ID: usize = 908usize;
 const ESLINT_PARITY_ESLINT_NO_DEBUGGER_ID: usize = 909usize;
 const ESLINT_PARITY_ESLINT_REST_SPREAD_SPACING_ID: usize = 910usize;
+const UPSTREAM_RULE_COUNT: usize = 889usize;
 static RULE_NAMES: [&str; 911usize] = [
     ImportConsistentTypeSpecifierStyle::NAME,
     ImportDefault::NAME,
@@ -16031,6 +16032,10 @@ impl RuleEnum {
             Self::EslintParityEslintNoDebugger(rule) => rule.should_run(ctx),
             Self::EslintParityEslintRestSpreadSpacing(rule) => rule.should_run(ctx),
         }
+    }
+    #[doc = r" Whether this rule comes from `ESLINT_PARITY_RULES`. Their IDs follow the upstream ones."]
+    pub fn is_eslint_parity(&self) -> bool {
+        self.id() >= UPSTREAM_RULE_COUNT
     }
     #[doc = r" Flags describing this rule's capabilities."]
     pub fn flags(&self) -> RuleFlags {

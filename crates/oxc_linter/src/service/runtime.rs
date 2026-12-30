@@ -1414,13 +1414,8 @@ impl Runtime {
             if read_as_module {
                 section.source_type = guessed.with_module(true);
             }
-            let mut result = self.process_source_section(
-                path,
-                source,
-                section,
-                check_syntax_errors,
-                is_linted,
-            );
+            let mut result =
+                self.process_source_section(path, source, section, check_syntax_errors, is_linted);
             if read_as_module
                 && result.is_err()
                 && let Ok(text) = source.as_str()

@@ -1,2 +1,3 @@
 {"id":"a505296cedfb7c3e","rule":"rest-spread-spacing","code":"let { x, y, .../* c */z } = { x: 1, y: 2, a: 3, b: 4 };","options":["always"],"settings":{},"language":{"ecmaVersion":2018,"globals":{},"env":{},"typed":false,"parserOptions":{}},"kind":"linter","from":"property.mjs"}
 {"id":"9fd55c93bc978b94","rule":"rest-spread-spacing","code":"let a; [... a] = b; ({... a} = b);","options":[],"settings":{},"language":{"jsx":true,"sourceType":"module","globals":{},"parserOptions":{}},"kind":"linter","from":"add-case.mjs"}
+{"id":"e4300f2f25c0c756","rule":"rest-spread-spacing","code":"f(... /* eslint-disable */ a);","options":[],"settings":{},"language":{"jsx":true,"sourceType":"module","globals":{},"parserOptions":{}},"kind":"linter","from":"add-case.mjs"}

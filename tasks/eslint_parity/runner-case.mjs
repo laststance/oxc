@@ -65,11 +65,16 @@ const globalsFor = (globals = {}) =>
   );
 
 /**
- * Some originals change behavior with `languageOptions.ecmaVersion`, which Oxc does not have.
- * Without this the Rust rule would be compared with a version that it was never told about.
+ * Some originals change behavior with `languageOptions`, which Oxc does not have.
+ * Without this the Rust rule would be compared with a setup that it was never told about.
  */
-function settingsFor({ settings, mockedFile, language: { ecmaVersion } }) {
-  const known = typeof ecmaVersion === "number" ? { ...settings, languageOptions: { ecmaVersion } } : settings;
+function settingsFor({ settings, mockedFile, language: { ecmaVersion, globalReturn } }) {
+  const languageOptions = {
+    ...(typeof ecmaVersion === "number" && { ecmaVersion }),
+    // Both this and `sourceType: "commonjs"` run as `.cjs`, but no-invalid-this tells them apart
+    ...(globalReturn && { parserOptions: { ecmaFeatures: { globalReturn } } }),
+  };
+  const known = Object.keys(languageOptions).length > 0 ? { ...settings, languageOptions } : settings;
   // A Rust rule that reads a file takes this instead, in the builds that run cases
   return mockedFile === undefined ? known : { ...known, eslintParityCase: { cwd: MOCK_CWD, mockedFile } };
 }

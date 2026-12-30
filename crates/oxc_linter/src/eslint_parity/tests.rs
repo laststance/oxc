@@ -34,40 +34,58 @@ pub fn test_recorded_cases<R: RuleMeta>() {
     settings.bind(|| insta::assert_snapshot!(format!("{folder}_{}", R::NAME), reports));
 }
 
-/// Without the option, `await (x)` at the top of a file without imports is a call of `await`.
-#[test]
-fn eslint_parity_reads_a_file_without_imports_as_a_module() {
-    // Arrange
-    let mut case = Case {
-        plugin: "eslint".to_string(),
-        rule: "no-undef".to_string(),
-        code: "await (0);".to_string(),
+/// A case that a test only has to give its rule, file name and code.
+fn case(plugin: &str, rule: &str, path: &str, code: &str) -> Case {
+    Case {
+        plugin: plugin.to_string(),
+        rule: rule.to_string(),
+        code: code.to_string(),
         options: vec![],
         settings: serde_json::Value::Null,
         globals: serde_json::Value::Null,
         env: serde_json::Value::Null,
         cwd: "/".into(),
-        path: "file.ts".into(),
+        path: path.into(),
         typescript: false,
         script: false,
         typed: None,
         cross_module: false,
-        eslint_parity: false,
-    };
-    let count = |case: &Case| match lint(case) {
+        eslint_parity: true,
+    }
+}
+
+fn count_reports(case: &Case) -> usize {
+    match lint(case) {
         Outcome::Reports { reports } => reports.len(),
         other => panic!("{other:?}"),
-    };
+    }
+}
 
-    // Act
-    let without_the_option = count(&case);
-    case.eslint_parity = true;
-    let with_the_option = count(&case);
-    case.code = "with (0) {}".to_string();
-    let code_that_only_a_script_allows = lint(&case);
+/// Without the option, `await (x)` at the top of a file without imports is a call of `await`.
+#[test]
+fn eslint_parity_reads_a_file_without_imports_as_a_module() {
+    // Arrange
+    let with_the_option = case("eslint", "no-undef", "file.ts", "await (0);");
+    let without_the_option = Case { eslint_parity: false, ..with_the_option.clone() };
+    // Oxc refuses `with` in every TypeScript file, so this part needs a JavaScript one
+    let only_valid_as_a_script = case("eslint", "no-debugger", "file.js", "with (0) { debugger }");
 
-    // Assert
-    assert_eq!(without_the_option, 1);
-    assert_eq!(with_the_option, 0);
-    assert!(matches!(code_that_only_a_script_allows, Outcome::Reports { .. }));
+    // Act, Assert
+    assert_eq!(count_reports(&without_the_option), 1);
+    assert_eq!(count_reports(&with_the_option), 0);
+    assert_eq!(count_reports(&only_valid_as_a_script), 1);
+}
+
+/// ESLint hides a report if it starts in a disabled part. Oxlint also hides one that reaches it.
+#[test]
+fn eslint_parity_rule_reports_code_that_starts_before_a_disable_comment() {
+    // Arrange
+    let starts_before =
+        case("eslint", "rest-spread-spacing", "file.js", "f(... /* eslint-disable */ a);");
+    let starts_after =
+        case("eslint", "rest-spread-spacing", "file.js", "/* eslint-disable */ f(... a);");
+
+    // Act, Assert
+    assert_eq!(count_reports(&starts_before), 1);
+    assert_eq!(count_reports(&starts_after), 0);
 }
