@@ -5,6 +5,9 @@
  */
 import { join } from "node:path";
 
+/** Folder that a case with a mocked file runs in. Originals name it in their messages. */
+export const MOCK_CWD = "/project";
+
 /** Oxc does not parse Flow. These cases are counted apart, never as a pass. */
 export const isFlow = ({ code, language }) => /@flow/.test(code) || /hermes/.test(language.parser ?? "");
 
@@ -46,8 +49,10 @@ const globalsFor = (globals = {}) =>
  * Some originals change behavior with `languageOptions.ecmaVersion`, which Oxc does not have.
  * Without this the Rust rule would be compared with a version that it was never told about.
  */
-function settingsFor({ settings, language: { ecmaVersion } }) {
-  return typeof ecmaVersion === "number" ? { ...settings, languageOptions: { ecmaVersion } } : settings;
+function settingsFor({ settings, mockedFile, language: { ecmaVersion } }) {
+  const known = typeof ecmaVersion === "number" ? { ...settings, languageOptions: { ecmaVersion } } : settings;
+  // A Rust rule that reads a file takes this instead, in the builds that run cases
+  return mockedFile === undefined ? known : { ...known, eslintParityCase: { cwd: MOCK_CWD, mockedFile } };
 }
 
 /**

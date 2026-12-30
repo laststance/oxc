@@ -147,7 +147,10 @@ impl<'c> Positions<'c> {
     fn at(&self, offset: u32) -> (u32, u32) {
         let offset = (offset as usize).min(self.code.len());
         let line = self.line_starts.partition_point(|start| *start <= offset) - 1;
-        let column = self.code[self.line_starts[line]..offset].encode_utf16().count();
+        let line_text = &self.code[self.line_starts[line]..offset];
+        // ESLint counts from behind the byte order mark
+        let line_text = line_text.strip_prefix('\u{feff}').unwrap_or(line_text);
+        let column = line_text.encode_utf16().count();
         (u32::try_from(line).unwrap() + 1, u32::try_from(column).unwrap() + 1)
     }
 }
@@ -227,7 +230,8 @@ pub fn lint(case: &Case) -> Outcome {
 
     let path = case.cwd.join(&case.path);
     let options = LintServiceOptions::new(case.cwd.clone()).with_cross_module(case.cross_module);
-    let file_system = CaseFileSystem { path: &path, code: &case.code, typescript: case.typescript };
+    let file_system =
+        CaseFileSystem { path: &path, code: &case.code, typescript: case.typescript };
     let service = LintService::new(linter, options);
     let mut messages = service.run_source(&file_system, vec![Arc::<OsStr>::from(path.as_os_str())]);
 
