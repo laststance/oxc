@@ -42,3 +42,5 @@ pub mod scope_manager;
 pub mod sort_keys_custom_order;
 pub mod static_value;
 pub mod storybook;
+pub mod typescript_b;
+pub mod typescript_extends_b;
