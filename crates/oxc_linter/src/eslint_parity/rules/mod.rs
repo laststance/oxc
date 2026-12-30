@@ -81,6 +81,7 @@ pub(crate) mod eslint {
     pub mod no_case_declarations;
     pub mod no_catch_shadow;
     pub mod no_compare_neg_zero;
+    pub mod no_cond_assign;
     pub mod no_confusing_arrow;
     pub mod no_continue;
     pub mod no_debugger;
