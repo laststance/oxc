@@ -22,7 +22,7 @@ use oxc_ast_visit::{Visit, walk};
 use oxc_index::{IndexVec, define_index_type};
 use oxc_semantic::NodeId;
 use oxc_span::{GetSpan, Span};
-use oxc_syntax::scope::ScopeFlags;
+use oxc_syntax::{identifier::is_identifier_name, scope::ScopeFlags};
 
 use crate::{
     config::GlobalValue, context::LintContext, eslint_parity::utils::estree_nodes::is_module,
@@ -210,6 +210,12 @@ impl<'a> ScopeManager<'a> {
 
     pub fn new(ctx: &LintContext<'a>) -> Self {
         let program = ctx.nodes().program();
+        let (jsx_factory, jsx_fragment) =
+            if ctx.source_type().is_typescript() && ctx.source_type().is_jsx() {
+                jsx_pragmas(program, ctx)
+            } else {
+                (None, None)
+            };
         let mut builder = Builder {
             manager: Self {
                 scopes: IndexVec::new(),
@@ -225,6 +231,8 @@ impl<'a> ScopeManager<'a> {
             is_module: is_module(ctx),
             has_block_scopes: ctx.source_type().is_typescript() || ecma_version(ctx) >= 2015,
             has_strict_mode: has_strict_mode(ctx),
+            jsx_factory,
+            jsx_fragment,
         };
         builder.build(program);
         let mut manager = builder.manager;
@@ -412,6 +420,56 @@ impl<'a> ScopeManager<'a> {
         };
         fits.then_some(index)
     }
+}
+
+/// The names that JSX stands for in this file, as `@typescript-eslint/parser` picks them: `React`
+/// unless a `@jsx` comment or the automatic runtime says otherwise.
+fn jsx_pragmas<'a>(program: &Program<'a>, ctx: &LintContext<'a>) -> (Option<&'a str>, Option<&'a str>) {
+    // Only block comments before the first token count
+    let code_start = program
+        .directives
+        .first()
+        .map(|directive| directive.span.start)
+        .into_iter()
+        .chain(program.body.first().map(|statement| statement.span().start))
+        .min()
+        .unwrap_or(u32::MAX);
+    let (mut factory, mut fragment, mut import_source, mut runtime) = (None, None, None, None);
+    for comment in ctx.comments() {
+        if !comment.is_block() || comment.span.end > code_start {
+            continue;
+        }
+        let mut rest = ctx.source_range(comment.span);
+        while let Some(at) = rest.find('@') {
+            rest = &rest[at + 1..];
+            let end = rest.find(char::is_whitespace).unwrap_or(rest.len());
+            let (tag, after) = rest.split_at(end);
+            if tag.is_empty() {
+                continue;
+            }
+            // The value can stand on the next line, the rest of its line goes with it
+            let after = after.trim_start();
+            let line_end = after.find(['\n', '\r']).unwrap_or(after.len());
+            let value = after[..line_end].split_whitespace().next();
+            rest = &after[line_end..];
+            match tag {
+                _ if tag.eq_ignore_ascii_case("jsx") => factory = factory.or(value),
+                _ if tag.eq_ignore_ascii_case("jsxfrag") => fragment = fragment.or(value),
+                _ if tag.eq_ignore_ascii_case("jsximportsource") => import_source = value,
+                _ if tag.eq_ignore_ascii_case("jsxruntime") => runtime = value,
+                _ => {}
+            }
+        }
+    }
+    if runtime != Some("classic") && (runtime == Some("automatic") || import_source.is_some()) {
+        return (None, None);
+    }
+    // The first part of a name such as `preact.h`
+    let root = |name: Option<&'a str>| {
+        let name = name?;
+        name.split('.').all(is_identifier_name).then(|| name.split('.').next()).flatten()
+    };
+    (root(factory).or(Some("React")), root(fragment))
 }
 
 /// Globals from the `lib.d.ts` files of TypeScript that are both a value and a type.
@@ -823,6 +881,9 @@ struct Builder<'a> {
     has_block_scopes: bool,
     /// There is no strict mode before ES5.
     has_strict_mode: bool,
+    /// Names that JSX compiles to, which typescript-eslint counts as used once.
+    jsx_factory: Option<&'a str>,
+    jsx_fragment: Option<&'a str>,
 }
 
 /// What a write reference assigns.
@@ -950,6 +1011,36 @@ impl<'a> Builder<'a> {
         self.manager.scopes[self.current].left.push(reference);
     }
 
+    /// The pseudo reference that typescript-eslint adds for a JSX factory: a read of the closest
+    /// variable of this name, by its own declaration.
+    ///
+    /// @returns Whether there is such a variable, so the name needs no second reference.
+    fn refer_jsx_factory(&mut self, name: &str) -> bool {
+        let mut scope = Some(self.current);
+        while let Some(current) = scope {
+            if let Some(&identifier) = self
+                .manager
+                .variable_in(current, name)
+                .and_then(|variable| self.manager.variables[variable].identifiers.first())
+            {
+                let below = std::mem::replace(&mut self.current, current);
+                self.read(identifier, Space::Value);
+                self.current = below;
+                return true;
+            }
+            scope = self.manager.scopes[current].upper;
+        }
+        false
+    }
+
+    fn refer_jsx_pragma(&mut self) {
+        if let Some(name) = self.jsx_factory
+            && self.refer_jsx_factory(name)
+        {
+            self.jsx_factory = None;
+        }
+    }
+
     fn read(&mut self, identifier: Identifier<'a>, space: Space) {
         self.refer(identifier, true, None, space);
     }
@@ -994,7 +1085,6 @@ impl<'a> Builder<'a> {
             }
             self.visit_pattern_expressions(&pattern.expressions);
             self.visit_type_annotation(parameter.type_annotation.as_deref());
-            self.visit_decorators(&parameter.decorators);
         }
         if let Some(rest) = &params.rest {
             let pattern = Pattern::of_binding(&rest.rest.argument);
@@ -1004,7 +1094,6 @@ impl<'a> Builder<'a> {
             }
             self.visit_pattern_expressions(&pattern.expressions);
             self.visit_type_annotation(rest.type_annotation.as_deref());
-            self.visit_decorators(&rest.decorators);
         }
     }
 
@@ -1185,6 +1274,14 @@ impl<'a> Visit<'a> for Builder<'a> {
     }
 
     fn visit_method_definition(&mut self, method: &MethodDefinition<'a>) {
+        // typescript-eslint reads the decorators of parameters outside of the method
+        let params = &method.value.params;
+        for parameter in &params.items {
+            self.visit_decorators(&parameter.decorators);
+        }
+        if let Some(rest) = &params.rest {
+            self.visit_decorators(&rest.decorators);
+        }
         self.visit_property_key(&method.key);
         self.visit_function(&method.value, ScopeFlags::empty());
         self.visit_decorators(&method.decorators);
@@ -1418,7 +1515,18 @@ impl<'a> Visit<'a> for Builder<'a> {
         walk::walk_export_default_declaration(self, declaration);
     }
 
+    fn visit_jsx_fragment(&mut self, fragment: &JSXFragment<'a>) {
+        self.refer_jsx_pragma();
+        if let Some(name) = self.jsx_fragment
+            && self.refer_jsx_factory(name)
+        {
+            self.jsx_fragment = None;
+        }
+        walk::walk_jsx_fragment(self, fragment);
+    }
+
     fn visit_jsx_element(&mut self, element: &JSXElement<'a>) {
+        self.refer_jsx_pragma();
         self.visit_jsx_name(&element.opening_element.name);
         if let Some(type_arguments) = &element.opening_element.type_arguments {
             self.visit_ts_type_parameter_instantiation(type_arguments);
@@ -1609,12 +1717,18 @@ impl<'a> Visit<'a> for Builder<'a> {
     }
 
     fn visit_ts_namespace_declaration(&mut self, module: &TSNamespaceDeclaration<'a>) {
-        self.define(binding(&module.id), DefinitionKind::TsModuleName, module.node_id());
-        self.visit_module(module.node_id(), |this| match &module.body {
-            TSNamespaceDeclarationBody::TSNamespaceDeclaration(module) => {
-                this.visit_ts_namespace_declaration(module);
-            }
-            TSNamespaceDeclarationBody::TSModuleBlock(body) => {
+        // typescript-eslint declares no variable for a dotted name, and gives it one scope
+        let is_dotted =
+            matches!(module.body, TSNamespaceDeclarationBody::TSNamespaceDeclaration(_));
+        if !is_dotted {
+            self.define(binding(&module.id), DefinitionKind::TsModuleName, module.node_id());
+        }
+        let mut body = &module.body;
+        while let TSNamespaceDeclarationBody::TSNamespaceDeclaration(inner) = body {
+            body = &inner.body;
+        }
+        self.visit_module(module.node_id(), |this| {
+            if let TSNamespaceDeclarationBody::TSModuleBlock(body) = body {
                 this.visit_statements(&body.body);
             }
         });
