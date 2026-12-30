@@ -1,1 +1,2 @@
 {"package":"eslint","rule":"no-multi-spaces","code":"a  //aaaaaaaaaaa😀","options":[],"cause":"The original cuts the comment in its message after 12 UTF-16 units, which splits the emoji. A Rust string cannot hold half a surrogate pair, so the message has U+FFFD there."}
+{"package":"eslint","rule":"line-comment-position","code":"a; // x1","options":[{"ignorePattern":"x(?=1)"}],"cause":"`ignorePattern` is a JavaScript regular expression. The `regex` crate that Oxlint uses has no lookaround or backreference, so the config is refused."}
