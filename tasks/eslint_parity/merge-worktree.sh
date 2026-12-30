@@ -13,7 +13,7 @@ if [ "${2:-}" != "--continue" ]; then
   if [ -n "$(git status --porcelain)" ]; then echo "commit first" && exit 1; fi
   git merge --no-commit --no-ff "port/$name" >/dev/null || true
   # Generated files are written again below
-  mine=(crates/oxc_linter/src/generated crates/oxc_linter/src/eslint_parity/{rules,utils}/mod.rs)
+  mine=(crates/oxc_linter/src/generated crates/oxc_linter/src/eslint_parity/{rules,utils}/mod.rs website/laststance/generated)
   # Without the newest harness, the branch has an old copy of it and of the linter core
   if ! git merge-base --is-ancestor harness-stable "port/$name"; then
     mine+=(tasks/eslint_parity tasks/linter_codegen crates/oxc_macros
