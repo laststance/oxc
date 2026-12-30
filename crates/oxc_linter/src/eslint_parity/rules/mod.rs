@@ -8,4 +8,5 @@ pub(crate) mod eslint {
 pub(crate) mod eslint_react {
     pub mod dom_no_find_dom_node;
     pub mod dom_no_flush_sync;
+    pub mod dom_no_hydrate;
 }
