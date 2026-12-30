@@ -272,6 +272,7 @@ pub(crate) mod jsx_a11y {
     pub mod no_distracting_elements;
     pub mod no_interactive_element_to_noninteractive_role;
     pub mod no_noninteractive_element_interactions;
+    pub mod no_noninteractive_element_to_interactive_role;
     pub mod no_onchange;
     pub mod no_redundant_roles;
     pub mod prefer_tag_over_role;
