@@ -7393,6 +7393,11 @@ impl RuleRunner for crate::eslint_parity::rules::react::no_unstable_nested_compo
     const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::RunOnce;
 }
 
+impl RuleRunner for crate::eslint_parity::rules::react::no_unused_class_component_methods::NoUnusedClassComponentMethods {
+    const NODE_TYPES: Option<&AstTypesBitset> = None;
+    const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::RunOnce;
+}
+
 impl RuleRunner
     for crate::eslint_parity::rules::react::no_will_update_set_state::NoWillUpdateSetState
 {
