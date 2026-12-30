@@ -1,0 +1,90 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+1:21-1:93 Expected to call 'super()'.
+1:76-1:83 Unexpected duplicate 'super()'.
+1:40-1:47 Unexpected 'super()' because 'super' is not a constructor.
+2:37-2:44 Unexpected 'super()' because 'super' is not a constructor.
+3:43-3:50 Unexpected 'super()' because 'super' is not a constructor.
+5:45-5:52 Unexpected 'super()' because 'super' is not a constructor.
+6:44-6:51 Unexpected 'super()' because 'super' is not a constructor.
+8:44-8:51 Unexpected 'super()' because 'super' is not a constructor.
+10:47-10:54 Unexpected 'super()' because 'super' is not a constructor.
+11:45-11:52 Unexpected 'super()' because 'super' is not a constructor.
+13:21-13:78 Lacked a call of 'super()' in some code paths.
+14:21-14:74 Lacked a call of 'super()' in some code paths.
+14:61-14:68 Unexpected duplicate 'super()'.
+15:54-15:61 Unexpected duplicate 'super()'.
+16:21-16:95 Lacked a call of 'super()' in some code paths.
+16:82-16:89 Unexpected duplicate 'super()'.
+18:21-18:52 Lacked a call of 'super()' in some code paths.
+19:21-19:51 Lacked a call of 'super()' in some code paths.
+21:51-21:58 Unexpected duplicate 'super()'.
+21:68-21:75 Unexpected duplicate 'super()'.
+1:21-1:70 Lacked a call of 'super()' in some code paths.
+1:44-1:51 Unexpected 'super()' because 'super' is not a constructor.
+3:17-7:18 Expected to call 'super()'.
+1:21-1:58 Lacked a call of 'super()' in some code paths.
+1:48-1:55 Unexpected duplicate 'super()'.
+1:21-1:77 Lacked a call of 'super()' in some code paths.
+1:44-1:51 Unexpected 'super()' because 'super' is not a constructor.
+1:42-1:49 Unexpected 'super()' because 'super' is not a constructor.
+1:40-1:47 Unexpected 'super()' because 'super' is not a constructor.
+1:44-1:58 Unexpected duplicate 'super()'.
+1:44-1:51 Unexpected 'super()' because 'super' is not a constructor.
+1:21-1:70 Lacked a call of 'super()' in some code paths.
+1:39-1:46 Unexpected 'super()' because 'super' is not a constructor.
+1:44-1:51 Unexpected 'super()' because 'super' is not a constructor.
+1:43-1:50 Unexpected 'super()' because 'super' is not a constructor.
+5:25-5:32 Unexpected duplicate 'super()'.
+1:69-1:76 Unexpected 'super()' because 'super' is not a constructor.
+1:21-1:55 Expected to call 'super()'.
+1:21-1:80 Expected to call 'super()'.
+1:44-1:51 Unexpected 'super()' because 'super' is not a constructor.
+2:17-4:18 Expected to call 'super()'.
+1:53-1:60 Unexpected duplicate 'super()'.
+1:21-1:52 Lacked a call of 'super()' in some code paths.
+1:109-1:116 Unexpected duplicate 'super()'.
+1:21-1:60 Lacked a call of 'super()' in some code paths.
+1:45-1:52 Unexpected 'super()' because 'super' is not a constructor.
+3:17-9:18 Expected to call 'super()'.
+1:21-1:86 Lacked a call of 'super()' in some code paths.
+1:21-1:93 Expected to call 'super()'.
+1:21-1:61 Expected to call 'super()'.
+1:21-1:38 Expected to call 'super()'.
+1:21-1:54 Lacked a call of 'super()' in some code paths.
+1:66-1:83 Expected to call 'super()'.
+1:24-1:41 Expected to call 'super()'.
+1:21-1:74 Lacked a call of 'super()' in some code paths.
+1:45-1:52 Unexpected 'super()' because 'super' is not a constructor.
+1:75-1:82 Unexpected duplicate 'super()'.
+1:72-1:89 Expected to call 'super()'.
+1:46-1:53 Unexpected duplicate 'super()'.
+1:21-1:37 Expected to call 'super()'.
+2:46-2:53 Unexpected duplicate 'super()'.
+3:21-3:53 Lacked a call of 'super()' in some code paths.
+5:21-5:51 Lacked a call of 'super()' in some code paths.
+6:46-6:53 Unexpected duplicate 'super()'.
+7:21-7:60 Lacked a call of 'super()' in some code paths.
+7:49-7:56 Unexpected duplicate 'super()'.
+8:42-8:49 Unexpected duplicate 'super()'.
+9:54-9:61 Unexpected duplicate 'super()'.
+10:21-10:65 Lacked a call of 'super()' in some code paths.
+12:21-12:79 Lacked a call of 'super()' in some code paths.
+12:58-12:65 Unexpected duplicate 'super()'.
+14:21-14:66 Lacked a call of 'super()' in some code paths.
+15:61-15:68 Unexpected duplicate 'super()'.
+18:76-18:83 Unexpected duplicate 'super()'.
+19:21-19:45 Expected to call 'super()'.
+23:69-23:76 Unexpected duplicate 'super()'.
+24:21-24:56 Expected to call 'super()'.
+25:67-25:83 Expected to call 'super()'.
+1:21-1:68 Expected to call 'super()'.
+1:21-1:62 Lacked a call of 'super()' in some code paths.
+3:17-10:18 Lacked a call of 'super()' in some code paths.
+1:55-1:62 Unexpected duplicate 'super()'.
+1:71-1:78 Unexpected duplicate 'super()'.
+1:47-1:54 Unexpected 'super()' because 'super' is not a constructor.
+1:53-1:60 Unexpected duplicate 'super()'.
+1:48-1:55 Unexpected duplicate 'super()'.
+1:21-1:87 Expected to call 'super()'.
