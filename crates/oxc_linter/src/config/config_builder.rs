@@ -17,7 +17,7 @@ use crate::{
         plugins::{LintPlugins, is_normal_plugin_name, normalize_plugin_name},
         rules::{OverrideRulesError, RuleConfig, RuleSet},
     },
-    eslint_parity::parity_version,
+    eslint_parity::{find_import_x_rule, parity_version},
     external_linter::ExternalLinter,
     external_plugin_store::{ExternalOptionsId, ExternalRuleId},
     rules::RULES,
@@ -414,6 +414,13 @@ impl ConfigStoreBuilder {
                     self.upsert_where(severity, |r| r.category() == *category);
                 }
                 LintFilterKind::Rule(plugin, rule) => {
+                    if let Some(import_x) = self.import_x_parity_rule(plugin, rule) {
+                        self.rules
+                            .entry(import_x.clone())
+                            .and_modify(|existing| existing.severity = severity)
+                            .or_insert_with(|| RuleConfig::new(severity));
+                        return self;
+                    }
                     let (plugin, rule) = super::rules::unalias_plugin_name(plugin, rule);
                     self.upsert_where(severity, |r| r.plugin_name() == plugin && r.name() == rule);
                 }
@@ -427,6 +434,10 @@ impl ConfigStoreBuilder {
                     self.rules.retain(|rule, _| rule.category() != *category);
                 }
                 LintFilterKind::Rule(plugin, rule) => {
+                    if let Some(import_x) = self.import_x_parity_rule(plugin, rule) {
+                        self.rules.remove(import_x);
+                        return self;
+                    }
                     let (plugin, rule) = super::rules::unalias_plugin_name(plugin, rule);
                     self.rules.retain(|r, _| r.plugin_name() != plugin || r.name() != rule);
                 }
@@ -436,6 +447,17 @@ impl ConfigStoreBuilder {
         }
 
         self
+    }
+
+    /// Finds the rule of `eslint-plugin-import-x` that a CLI filter such as
+    /// `-A import-x/no-cycle` means.
+    ///
+    /// @returns `None` without `eslintParity`, or if the filter names another plugin.
+    fn import_x_parity_rule(&self, plugin: &str, rule: &str) -> Option<&'static RuleEnum> {
+        (self.eslint_parity() && super::rules::is_import_x(plugin))
+            .then(|| find_import_x_rule(rule, true))
+            .flatten()
+            .filter(|rule| rule.plugin_name() == "import-x")
     }
 
     /// Set the severity for matching rules from enabled plugins, preserving existing options.
@@ -839,6 +861,7 @@ mod test {
     use std::path::PathBuf;
 
     use cow_utils::CowUtils;
+    use serde_json::json;
 
     use super::*;
 
@@ -1802,6 +1825,54 @@ mod test {
         let err = builder.build(&mut external_plugin_store).unwrap_err();
 
         assert_eq!(err.to_string(), "Rule 'no-console-typo' not found in plugin 'eslint'");
+    }
+
+    /// Names each rule that a config turns on as `<plugin>/<rule>`.
+    fn rules_of(config: serde_json::Value, filters: &[LintFilter]) -> Result<Vec<String>, String> {
+        let mut external_plugin_store = ExternalPluginStore::default();
+        let oxlintrc: Oxlintrc = serde_json::from_value(config).unwrap();
+        let config = ConfigStoreBuilder::from_oxlintrc(
+            true,
+            oxlintrc,
+            None,
+            &mut external_plugin_store,
+            None,
+        )
+        .and_then(|builder| builder.with_filters(filters).build(&mut external_plugin_store))
+        .map_err(|error| error.to_string())?;
+        Ok(config
+            .rules()
+            .iter()
+            .map(|(rule, _)| format!("{}/{}", rule.plugin_name(), rule.name()))
+            .collect())
+    }
+
+    #[test]
+    fn import_x_means_the_upstream_import_rule_without_eslint_parity() {
+        let config = json!({
+            "plugins": ["import"],
+            "categories": {},
+            "rules": { "import-x/no-cycle": "error" },
+        });
+
+        assert_eq!(rules_of(config, &[]), Ok(vec!["import/no-cycle".to_string()]));
+    }
+
+    #[test]
+    fn unknown_import_x_rule_is_an_error_with_and_without_eslint_parity() {
+        for eslint_parity in [false, true] {
+            let config = json!({
+                "plugins": ["import"],
+                "categories": {},
+                "options": { "eslintParity": eslint_parity },
+                "rules": { "import-x/no-such-rule": "error" },
+            });
+
+            assert_eq!(
+                rules_of(config, &[]),
+                Err("Rule 'no-such-rule' not found in plugin 'import'".to_string())
+            );
+        }
     }
 
     fn config_store_from_path(path: &str) -> Config {

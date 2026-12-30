@@ -25,7 +25,7 @@ use oxc_diagnostics::{Error, OxcDiagnostic};
 use crate::utils::should_skip_config_schema;
 use crate::{
     AllowWarnDeny, ExternalPluginStore, LintPlugins,
-    eslint_parity::find_rule,
+    eslint_parity::{find_import_x_rule, find_rule},
     external_plugin_store::{ExternalOptionsId, ExternalRuleId, ExternalRuleLookupError},
     rules::{RULES, RuleEnum},
     utils::is_eslint_rule_adapted_to_typescript,
@@ -113,6 +113,7 @@ impl OxlintRules {
         let builtin_rules = builtin_rules.iter().map(|(rule, config)| ESLintRule {
             plugin_name: rule.plugin_name().to_string(),
             rule_name: rule.name().to_string(),
+            is_import_x: rule.plugin_name() == "import-x",
             severity: config.severity,
             config: config.options.as_deref().unwrap_or_default().iter().cloned().collect(),
         });
@@ -122,6 +123,7 @@ impl OxlintRules {
             ESLintRule {
                 plugin_name: plugin_name.to_string(),
                 rule_name: rule_name.to_string(),
+                is_import_x: false,
                 severity: *severity,
                 config: external_plugin_store
                     .resolve_rule_options(*options_id)
@@ -154,6 +156,9 @@ pub struct ESLintRule {
     pub plugin_name: String,
     /// Name of the rule: `no-console`, `prefer-const`, etc.
     pub rule_name: String,
+    /// Whether the config wrote `import-x`. Upstream has one version for `import` and `import-x`,
+    /// so `plugin_name` is `import` for both. Only `eslintParity` tells them apart.
+    pub is_import_x: bool,
     /// Severity of the rule: `off`, `warn`, `error`, etc.
     pub severity: AllowWarnDeny,
     /// JSON configuration for the rule, if any.
@@ -213,6 +218,10 @@ impl OxlintRules {
                 {
                     // Unlike Oxlint, typescript-eslint has its own version of some core rules
                     (rule_config.rule_name.as_str(), rule_config.plugin_name.as_str())
+                } else if rule_config.is_import_x
+                    && let Some(rule) = find_import_x_rule(&rule_config.rule_name, eslint_parity)
+                {
+                    (rule_config.rule_name.as_str(), rule.plugin_name())
                 } else {
                     transform_rule_and_plugin_name(&rule_config.rule_name, &rule_config.plugin_name)
                 };
@@ -714,7 +723,15 @@ impl<'de> Deserialize<'de> for OxlintRules {
                 while let Some((key, value)) = map.next_entry::<String, serde_json::Value>()? {
                     let (plugin_name, rule_name) = parse_rule_key(&key);
                     let (severity, config) = parse_rule_value(value).map_err(de::Error::custom)?;
-                    rules.push(ESLintRule { plugin_name, rule_name, severity, config });
+                    let is_import_x =
+                        key.split_once('/').is_some_and(|(plugin, _)| is_import_x(plugin));
+                    rules.push(ESLintRule {
+                        plugin_name,
+                        rule_name,
+                        is_import_x,
+                        severity,
+                        config,
+                    });
                 }
 
                 Ok(OxlintRules { rules })
@@ -754,6 +771,11 @@ pub fn normalize_rule_name(name: &str) -> String {
     let (plugin_name, rule_name) = parse_rule_key(name);
     let plugin_name = super::plugins::plugin_display_name(&plugin_name);
     if plugin_name == "eslint" { rule_name } else { format!("{plugin_name}/{rule_name}") }
+}
+
+/// Whether a config or a CLI filter names `eslint-plugin-import-x`, and not `eslint-plugin-import`.
+pub(super) fn is_import_x(plugin_name: &str) -> bool {
+    super::plugins::normalize_plugin_name(plugin_name) == "import-x"
 }
 
 pub(super) fn unalias_plugin_name(plugin_name: &str, rule_name: &str) -> (String, String) {

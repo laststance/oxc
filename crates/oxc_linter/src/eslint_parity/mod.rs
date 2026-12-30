@@ -42,6 +42,19 @@ pub fn find_rule(
     }
 }
 
+/// Finds the rule that `import-x/<rule>` means.
+///
+/// `eslint-plugin-import` and `eslint-plugin-import-x` report different things under the same
+/// name. Upstream has one version for both, which stays the first choice without `eslintParity`.
+/// The config loader calls this, because upstream turns `import-x` into `import` when it reads a
+/// config.
+pub fn find_import_x_rule(rule_name: &str, eslint_parity: bool) -> Option<&'static RuleEnum> {
+    let own = || find_rule("import-x", rule_name, true);
+    let upstream =
+        || RULES.iter().find(|rule| rule.name() == rule_name && rule.plugin_name() == "import");
+    if eslint_parity { own().or_else(upstream) } else { upstream().or_else(own) }
+}
+
 /// Finds the ESLint parity version of an upstream rule, if there is one.
 ///
 /// Categories and CLI filters only know upstream rules, so the config loader swaps their picks.
