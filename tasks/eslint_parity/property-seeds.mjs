@@ -40,6 +40,8 @@ export function writeSeeds(name, rule) {
   const seeds = readFileSync(join(ROOT, "out/expected", `${fileName}.jsonl`), "utf8").split("\n").filter(Boolean).map((line) => JSON.parse(line))
     // Huge programs make the search slow and add little
     .filter((testCase) => testCase.rule === rule && !isNotSupported(testCase) && testCase.expected?.reports && !isFlow(testCase) && testCase.code.length < 4000)
+    // A recorded resolver only knows the paths in the program of its test
+    .filter((testCase) => !testCase.resolved)
     // Most rules also run on TypeScript, but few of their tests do. The original says what is right there
     .flatMap((testCase) => {
       const { language } = testCase;

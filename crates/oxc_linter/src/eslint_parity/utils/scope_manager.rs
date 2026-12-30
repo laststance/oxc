@@ -112,7 +112,7 @@ pub struct Scope<'a> {
     pub through: Vec<ReferenceIndex>,
     set: FxHashMap<&'a str, VariableIndex>,
     /// Where the body of a function starts, zero for other scopes.
-    body_start: u32,
+    pub body_start: u32,
     left: Vec<ReferenceIndex>,
 }
 

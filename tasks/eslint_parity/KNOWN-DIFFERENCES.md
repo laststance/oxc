@@ -15,3 +15,8 @@ These come from the parser or the CLI, so no rule can remove them. Differences o
 | `languageOptions.ecmaVersion` | Some rules follow it | Rules read `settings.languageOptions.ecmaVersion` |
 | Top-level `await (` before other statements in a TypeScript file without imports | The TypeScript parser can list a statement twice, so a rule reports it twice | Reports it once |
 | `await` as a name in a TypeScript file that also has a top-level `await` | Reads both | Reads the whole file as a script, so `await (x)` is a call |
+| `import/resolver` and `import-x/resolver-next` with a resolver other than `node` and `typescript` | Runs the JavaScript of the resolver | Cannot run JavaScript. An installed resolver counts as `node`, a missing one gives the same error. An object in `resolver-next` is reported as invalid. |
+| `import/parsers` and `import-x/parsers` | Runs the named parser for imported files | Oxc reads the files. A name with `typescript` in it turns types on, and all other names stand for ESLint's own parser. |
+| Text of a parser error in an imported file | The words of ESLint's or TypeScript's parser | The same words for a wrong token, a missing semicolon and a `return` outside of a function. Other errors have the words of Oxc. |
+| `import/no-unused-modules` without an `.eslintrc` file, or with a pattern that matches no file | Throws, and ESLint stops | Runs as if the file was empty. A pattern without files counts for nothing. `ignorePatterns` of an `.eslintrc` file have no effect. |
+| `no-unused-modules` when the linted text differs from the file on disk, as in an editor | Changes its list of exports with each linted text, so the order of the files matters | Compares with the files that were on disk when the run started |

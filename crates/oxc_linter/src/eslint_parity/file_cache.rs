@@ -2,7 +2,7 @@ use std::cell::{OnceCell, RefCell};
 
 use oxc_semantic::SymbolId;
 
-use super::utils::{esquery, scope_manager::ScopeManager};
+use super::utils::{esquery, import_file::ImportFile, scope_manager::ScopeManager};
 use crate::context::LintContext;
 
 /// Views of one file that ESLint parity rules share. Each is built when a rule first asks for it.
@@ -15,6 +15,7 @@ pub struct FileCache<'a> {
     scopes: OnceCell<ScopeManager<'a>>,
     estree_json: OnceCell<String>,
     used_variables: RefCell<Vec<SymbolId>>,
+    import: OnceCell<Box<ImportFile<'a>>>,
 }
 
 impl<'a> FileCache<'a> {
@@ -35,6 +36,11 @@ impl<'a> FileCache<'a> {
     /// The variables that rules marked as used.
     pub fn used_variables(&self) -> std::cell::Ref<'_, Vec<SymbolId>> {
         self.used_variables.borrow()
+    }
+
+    /// What the rules of the import plugins know about the file.
+    pub fn import(&self) -> &ImportFile<'a> {
+        self.import.get_or_init(Box::default)
     }
 
     /// The program as ESTree JSON, which `esquery::EsTree` reads.
