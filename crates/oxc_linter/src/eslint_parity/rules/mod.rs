@@ -325,6 +325,7 @@ pub(crate) mod typescript {
     pub mod no_array_constructor;
     pub mod no_confusing_non_null_assertion;
     pub mod no_duplicate_enum_values;
+    pub mod no_empty_function;
     pub mod no_invalid_this;
     pub mod no_type_alias;
     pub mod require_types_exports;
