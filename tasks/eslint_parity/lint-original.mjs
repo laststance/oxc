@@ -5,7 +5,8 @@
  */
 import fs from "node:fs";
 import { syncBuiltinESMExports } from "node:module";
-import { isAbsolute, join } from "node:path";
+import { tmpdir } from "node:os";
+import { dirname, isAbsolute, join, resolve } from "node:path";
 import * as babelParser from "@babel/eslint-parser";
 import * as typescriptParser from "@typescript-eslint/parser";
 import { Linter as Linter10 } from "eslint";
@@ -71,11 +72,47 @@ function withMockedFile(content, lint) {
 }
 
 /**
+ * Writes the project that a case carries to a new temp folder, and lints the case in it with type
+ * information.
+ *
+ * `lintWithOriginal` calls it for a case with `project`. A rule that reads other files, or asks
+ * the TypeScript checker, cannot run without them. `recorder.cjs` names the folder
+ * `/recorded-project` in every path of the case.
+ */
+async function lintInProject(name, { project, ...testCase }) {
+  const root = fs.mkdtempSync(join(fs.realpathSync(tmpdir()), "eslint-parity-project-"));
+  const moved = (text) => text?.replaceAll("/recorded-project", root);
+  try {
+    for (const [file, content] of Object.entries(project)) {
+      const path = join(root, file);
+      fs.mkdirSync(dirname(path), { recursive: true });
+      if (typeof content === "string") fs.writeFileSync(path, moved(content));
+      else fs.symlinkSync(moved(content.link), path);
+    }
+    const { parserOptions } = testCase.language;
+    const tsconfigRootDir = moved(parserOptions.tsconfigRootDir);
+    // A test that hands over a built `ts.Program` leaves no project name behind
+    const typed = parserOptions.project || parserOptions.projectService ? {} : { project: "./tsconfig.json" };
+    const result = await lintWithOriginal(name, {
+      ...testCase,
+      cwd: moved(testCase.cwd) ?? tsconfigRootDir,
+      filename: testCase.filename && moved(resolve(testCase.cwd ?? parserOptions.tsconfigRootDir, testCase.filename)),
+      language: { ...testCase.language, parserOptions: { ...parserOptions, ...typed, tsconfigRootDir } },
+    });
+    // Errors name files, and the temp folder has a new name every time
+    return JSON.parse(JSON.stringify(result).replaceAll(root, "/recorded-project"));
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+}
+
+/**
  * @param name - npm name of the original plugin.
  * @param testCase - A recorded case, or one made by a property test.
  * @returns Every report in source order, or `fatal` when the original cannot parse the code.
  */
 export async function lintWithOriginal(name, testCase) {
+  if (testCase.project) return lintInProject(name, testCase);
   const { rules, plugin } = await load(name);
   const { language } = testCase;
   const typescript = isTypeScript(testCase);
