@@ -12,6 +12,7 @@ pub enum TokenOrComment<'c> {
 }
 
 impl TokenOrComment<'_> {
+    /// Range of either one, for rules that only need positions.
     pub fn span(self) -> Span {
         match self {
             Self::Token(token) => token.span(),
@@ -27,6 +28,7 @@ impl TokenOrComment<'_> {
         }
     }
 
+    /// Whether this is a `//` comment, which some spacing checks leave alone.
     pub fn is_line_comment(self) -> bool {
         matches!(self, Self::Comment(comment) if comment.is_line())
     }

@@ -146,7 +146,7 @@ impl NoMultiSpaces {
         }
         let mut nodes: Vec<EstreeNode> = vec![];
         for node in ctx.nodes() {
-            push_estree_nodes(node, &mut nodes);
+            push_estree_nodes(node, ctx, &mut nodes);
         }
         // Outer nodes first, so the last one that is still open is the innermost
         nodes.sort_by_key(|(_, span)| (span.start, std::cmp::Reverse(span.end)));

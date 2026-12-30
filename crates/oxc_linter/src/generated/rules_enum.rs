@@ -21,6 +21,7 @@ pub use crate::eslint_parity::rules::eslint::no_multiple_empty_lines::NoMultiple
 pub use crate::eslint_parity::rules::eslint::no_spaced_func::NoSpacedFunc as EslintParityEslintNoSpacedFunc;
 pub use crate::eslint_parity::rules::eslint::no_tabs::NoTabs as EslintParityEslintNoTabs;
 pub use crate::eslint_parity::rules::eslint::no_trailing_spaces::NoTrailingSpaces as EslintParityEslintNoTrailingSpaces;
+pub use crate::eslint_parity::rules::eslint::no_whitespace_before_property::NoWhitespaceBeforeProperty as EslintParityEslintNoWhitespaceBeforeProperty;
 pub use crate::eslint_parity::rules::eslint::rest_spread_spacing::RestSpreadSpacing as EslintParityEslintRestSpreadSpacing;
 pub use crate::eslint_parity::rules::eslint::semi_spacing::SemiSpacing as EslintParityEslintSemiSpacing;
 pub use crate::eslint_parity::rules::eslint::space_before_blocks::SpaceBeforeBlocks as EslintParityEslintSpaceBeforeBlocks;
@@ -1841,6 +1842,7 @@ pub enum RuleEnum {
     EslintParityEslintNoSpacedFunc(EslintParityEslintNoSpacedFunc),
     EslintParityEslintNoTabs(EslintParityEslintNoTabs),
     EslintParityEslintNoTrailingSpaces(EslintParityEslintNoTrailingSpaces),
+    EslintParityEslintNoWhitespaceBeforeProperty(EslintParityEslintNoWhitespaceBeforeProperty),
     EslintParityEslintRestSpreadSpacing(EslintParityEslintRestSpreadSpacing),
     EslintParityEslintSemiSpacing(EslintParityEslintSemiSpacing),
     EslintParityEslintSpaceBeforeBlocks(EslintParityEslintSpaceBeforeBlocks),
@@ -2751,13 +2753,14 @@ const ESLINT_PARITY_ESLINT_NO_MULTIPLE_EMPTY_LINES_ID: usize = 899usize;
 const ESLINT_PARITY_ESLINT_NO_SPACED_FUNC_ID: usize = 900usize;
 const ESLINT_PARITY_ESLINT_NO_TABS_ID: usize = 901usize;
 const ESLINT_PARITY_ESLINT_NO_TRAILING_SPACES_ID: usize = 902usize;
-const ESLINT_PARITY_ESLINT_REST_SPREAD_SPACING_ID: usize = 903usize;
-const ESLINT_PARITY_ESLINT_SEMI_SPACING_ID: usize = 904usize;
-const ESLINT_PARITY_ESLINT_SPACE_BEFORE_BLOCKS_ID: usize = 905usize;
-const ESLINT_PARITY_ESLINT_SPACE_BEFORE_FUNCTION_PAREN_ID: usize = 906usize;
-const ESLINT_PARITY_ESLINT_SPACE_INFIX_OPS_ID: usize = 907usize;
-const ESLINT_PARITY_ESLINT_YIELD_STAR_SPACING_ID: usize = 908usize;
-static RULE_NAMES: [&str; 909usize] = [
+const ESLINT_PARITY_ESLINT_NO_WHITESPACE_BEFORE_PROPERTY_ID: usize = 903usize;
+const ESLINT_PARITY_ESLINT_REST_SPREAD_SPACING_ID: usize = 904usize;
+const ESLINT_PARITY_ESLINT_SEMI_SPACING_ID: usize = 905usize;
+const ESLINT_PARITY_ESLINT_SPACE_BEFORE_BLOCKS_ID: usize = 906usize;
+const ESLINT_PARITY_ESLINT_SPACE_BEFORE_FUNCTION_PAREN_ID: usize = 907usize;
+const ESLINT_PARITY_ESLINT_SPACE_INFIX_OPS_ID: usize = 908usize;
+const ESLINT_PARITY_ESLINT_YIELD_STAR_SPACING_ID: usize = 909usize;
+static RULE_NAMES: [&str; 910usize] = [
     ImportConsistentTypeSpecifierStyle::NAME,
     ImportDefault::NAME,
     ImportExport::NAME,
@@ -3661,6 +3664,7 @@ static RULE_NAMES: [&str; 909usize] = [
     EslintParityEslintNoSpacedFunc::NAME,
     EslintParityEslintNoTabs::NAME,
     EslintParityEslintNoTrailingSpaces::NAME,
+    EslintParityEslintNoWhitespaceBeforeProperty::NAME,
     EslintParityEslintRestSpreadSpacing::NAME,
     EslintParityEslintSemiSpacing::NAME,
     EslintParityEslintSpaceBeforeBlocks::NAME,
@@ -4723,6 +4727,9 @@ impl RuleEnum {
             Self::EslintParityEslintNoTabs(_) => ESLINT_PARITY_ESLINT_NO_TABS_ID,
             Self::EslintParityEslintNoTrailingSpaces(_) => {
                 ESLINT_PARITY_ESLINT_NO_TRAILING_SPACES_ID
+            }
+            Self::EslintParityEslintNoWhitespaceBeforeProperty(_) => {
+                ESLINT_PARITY_ESLINT_NO_WHITESPACE_BEFORE_PROPERTY_ID
             }
             Self::EslintParityEslintRestSpreadSpacing(_) => {
                 ESLINT_PARITY_ESLINT_REST_SPREAD_SPACING_ID
@@ -5848,6 +5855,9 @@ impl RuleEnum {
             Self::EslintParityEslintNoTrailingSpaces(_) => {
                 EslintParityEslintNoTrailingSpaces::CATEGORY
             }
+            Self::EslintParityEslintNoWhitespaceBeforeProperty(_) => {
+                EslintParityEslintNoWhitespaceBeforeProperty::CATEGORY
+            }
             Self::EslintParityEslintRestSpreadSpacing(_) => {
                 EslintParityEslintRestSpreadSpacing::CATEGORY
             }
@@ -6898,6 +6908,9 @@ impl RuleEnum {
             Self::EslintParityEslintNoSpacedFunc(_) => EslintParityEslintNoSpacedFunc::FIX,
             Self::EslintParityEslintNoTabs(_) => EslintParityEslintNoTabs::FIX,
             Self::EslintParityEslintNoTrailingSpaces(_) => EslintParityEslintNoTrailingSpaces::FIX,
+            Self::EslintParityEslintNoWhitespaceBeforeProperty(_) => {
+                EslintParityEslintNoWhitespaceBeforeProperty::FIX
+            }
             Self::EslintParityEslintRestSpreadSpacing(_) => {
                 EslintParityEslintRestSpreadSpacing::FIX
             }
@@ -8257,6 +8270,9 @@ impl RuleEnum {
             Self::EslintParityEslintNoTabs(_) => EslintParityEslintNoTabs::documentation(),
             Self::EslintParityEslintNoTrailingSpaces(_) => {
                 EslintParityEslintNoTrailingSpaces::documentation()
+            }
+            Self::EslintParityEslintNoWhitespaceBeforeProperty(_) => {
+                EslintParityEslintNoWhitespaceBeforeProperty::documentation()
             }
             Self::EslintParityEslintRestSpreadSpacing(_) => {
                 EslintParityEslintRestSpreadSpacing::documentation()
@@ -10899,6 +10915,10 @@ impl RuleEnum {
                 EslintParityEslintNoTrailingSpaces::config_schema(generator)
                     .or_else(|| EslintParityEslintNoTrailingSpaces::schema(generator))
             }
+            Self::EslintParityEslintNoWhitespaceBeforeProperty(_) => {
+                EslintParityEslintNoWhitespaceBeforeProperty::config_schema(generator)
+                    .or_else(|| EslintParityEslintNoWhitespaceBeforeProperty::schema(generator))
+            }
             Self::EslintParityEslintRestSpreadSpacing(_) => {
                 EslintParityEslintRestSpreadSpacing::config_schema(generator)
                     .or_else(|| EslintParityEslintRestSpreadSpacing::schema(generator))
@@ -11837,6 +11857,9 @@ impl RuleEnum {
             Self::EslintParityEslintNoTabs(_) => EslintParityEslintNoTabs::PLUGIN,
             Self::EslintParityEslintNoTrailingSpaces(_) => {
                 EslintParityEslintNoTrailingSpaces::PLUGIN
+            }
+            Self::EslintParityEslintNoWhitespaceBeforeProperty(_) => {
+                EslintParityEslintNoWhitespaceBeforeProperty::PLUGIN
             }
             Self::EslintParityEslintRestSpreadSpacing(_) => {
                 EslintParityEslintRestSpreadSpacing::PLUGIN
@@ -13986,6 +14009,7 @@ impl RuleEnum {
             Self::EslintParityEslintNoSpacedFunc(rule) => rule.run(node, ctx),
             Self::EslintParityEslintNoTabs(rule) => rule.run(node, ctx),
             Self::EslintParityEslintNoTrailingSpaces(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintNoWhitespaceBeforeProperty(rule) => rule.run(node, ctx),
             Self::EslintParityEslintRestSpreadSpacing(rule) => rule.run(node, ctx),
             Self::EslintParityEslintSemiSpacing(rule) => rule.run(node, ctx),
             Self::EslintParityEslintSpaceBeforeBlocks(rule) => rule.run(node, ctx),
@@ -14912,6 +14936,7 @@ impl RuleEnum {
             Self::EslintParityEslintNoSpacedFunc(rule) => rule.run_once(ctx),
             Self::EslintParityEslintNoTabs(rule) => rule.run_once(ctx),
             Self::EslintParityEslintNoTrailingSpaces(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintNoWhitespaceBeforeProperty(rule) => rule.run_once(ctx),
             Self::EslintParityEslintRestSpreadSpacing(rule) => rule.run_once(ctx),
             Self::EslintParityEslintSemiSpacing(rule) => rule.run_once(ctx),
             Self::EslintParityEslintSpaceBeforeBlocks(rule) => rule.run_once(ctx),
@@ -15836,6 +15861,7 @@ impl RuleEnum {
             Self::EslintParityEslintNoSpacedFunc(rule) => rule.should_run(ctx),
             Self::EslintParityEslintNoTabs(rule) => rule.should_run(ctx),
             Self::EslintParityEslintNoTrailingSpaces(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintNoWhitespaceBeforeProperty(rule) => rule.should_run(ctx),
             Self::EslintParityEslintRestSpreadSpacing(rule) => rule.should_run(ctx),
             Self::EslintParityEslintSemiSpacing(rule) => rule.should_run(ctx),
             Self::EslintParityEslintSpaceBeforeBlocks(rule) => rule.should_run(ctx),
@@ -16903,6 +16929,9 @@ impl RuleEnum {
             Self::EslintParityEslintNoTabs(_) => EslintParityEslintNoTabs::FLAGS,
             Self::EslintParityEslintNoTrailingSpaces(_) => {
                 EslintParityEslintNoTrailingSpaces::FLAGS
+            }
+            Self::EslintParityEslintNoWhitespaceBeforeProperty(_) => {
+                EslintParityEslintNoWhitespaceBeforeProperty::FLAGS
             }
             Self::EslintParityEslintRestSpreadSpacing(_) => {
                 EslintParityEslintRestSpreadSpacing::FLAGS
@@ -18034,6 +18063,9 @@ impl RuleEnum {
             Self::EslintParityEslintNoTrailingSpaces(_) => {
                 EslintParityEslintNoTrailingSpaces::VERSION
             }
+            Self::EslintParityEslintNoWhitespaceBeforeProperty(_) => {
+                EslintParityEslintNoWhitespaceBeforeProperty::VERSION
+            }
             Self::EslintParityEslintRestSpreadSpacing(_) => {
                 EslintParityEslintRestSpreadSpacing::VERSION
             }
@@ -19089,6 +19121,9 @@ impl RuleEnum {
             Self::EslintParityEslintNoSpacedFunc(_) => EslintParityEslintNoSpacedFunc::INFO,
             Self::EslintParityEslintNoTabs(_) => EslintParityEslintNoTabs::INFO,
             Self::EslintParityEslintNoTrailingSpaces(_) => EslintParityEslintNoTrailingSpaces::INFO,
+            Self::EslintParityEslintNoWhitespaceBeforeProperty(_) => {
+                EslintParityEslintNoWhitespaceBeforeProperty::INFO
+            }
             Self::EslintParityEslintRestSpreadSpacing(_) => {
                 EslintParityEslintRestSpreadSpacing::INFO
             }
@@ -20013,6 +20048,7 @@ impl RuleEnum {
             Self::EslintParityEslintNoSpacedFunc(rule) => rule.types_info(),
             Self::EslintParityEslintNoTabs(rule) => rule.types_info(),
             Self::EslintParityEslintNoTrailingSpaces(rule) => rule.types_info(),
+            Self::EslintParityEslintNoWhitespaceBeforeProperty(rule) => rule.types_info(),
             Self::EslintParityEslintRestSpreadSpacing(rule) => rule.types_info(),
             Self::EslintParityEslintSemiSpacing(rule) => rule.types_info(),
             Self::EslintParityEslintSpaceBeforeBlocks(rule) => rule.types_info(),
@@ -20926,6 +20962,7 @@ impl RuleEnum {
             Self::EslintParityEslintNoSpacedFunc(rule) => rule.run_info(),
             Self::EslintParityEslintNoTabs(rule) => rule.run_info(),
             Self::EslintParityEslintNoTrailingSpaces(rule) => rule.run_info(),
+            Self::EslintParityEslintNoWhitespaceBeforeProperty(rule) => rule.run_info(),
             Self::EslintParityEslintRestSpreadSpacing(rule) => rule.run_info(),
             Self::EslintParityEslintSemiSpacing(rule) => rule.run_info(),
             Self::EslintParityEslintSpaceBeforeBlocks(rule) => rule.run_info(),
@@ -21998,6 +22035,9 @@ pub static ESLINT_PARITY_RULES: std::sync::LazyLock<Vec<RuleEnum>> =
             RuleEnum::EslintParityEslintNoTabs(EslintParityEslintNoTabs::default()),
             RuleEnum::EslintParityEslintNoTrailingSpaces(
                 EslintParityEslintNoTrailingSpaces::default(),
+            ),
+            RuleEnum::EslintParityEslintNoWhitespaceBeforeProperty(
+                EslintParityEslintNoWhitespaceBeforeProperty::default(),
             ),
             RuleEnum::EslintParityEslintRestSpreadSpacing(
                 EslintParityEslintRestSpreadSpacing::default(),

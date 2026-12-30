@@ -16,6 +16,7 @@ pub(crate) mod eslint {
     pub mod no_spaced_func;
     pub mod no_tabs;
     pub mod no_trailing_spaces;
+    pub mod no_whitespace_before_property;
     pub mod rest_spread_spacing;
     pub mod semi_spacing;
     pub mod space_before_blocks;

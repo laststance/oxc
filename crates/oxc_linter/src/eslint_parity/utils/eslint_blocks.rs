@@ -7,12 +7,12 @@ use serde::Deserialize;
 
 use oxc_ast::{
     AstKind,
-    ast::{BindingPattern, FunctionType, SwitchCase},
+    ast::{BindingPattern, Expression, FunctionType, SwitchCase},
 };
 use oxc_parser::{Kind, Token};
 use oxc_span::{GetSpan, Span};
 
-use crate::{AstNode, eslint_parity::SourceCode};
+use crate::{AstNode, context::LintContext, eslint_parity::SourceCode};
 
 /// Whether `right` starts on the line where `left` ends, `astUtils.isTokenOnSameLine`.
 ///
@@ -83,7 +83,7 @@ pub fn is_keyword_token(kind: Kind) -> bool {
 }
 
 /// Whether espree calls the token a `Punctuator`.
-fn is_punctuator(kind: Kind) -> bool {
+pub fn is_punctuator(kind: Kind) -> bool {
     kind as u8 >= Kind::Colon as u8 && kind as u8 <= Kind::QuestionDot as u8
 }
 
@@ -155,6 +155,7 @@ pub enum StarPreset {
 }
 
 impl StarPreset {
+    /// The sides that the name stands for. Both star spacing rules call it for a string option.
     pub fn sides(self) -> Sides {
         let (before, after) = match self {
             Self::Before => (true, false),
@@ -173,9 +174,14 @@ pub type EstreeNode = (Cow<'static, str>, Span);
 ///
 /// Rules that call `sourceCode.getNodeByRangeIndex` need it. Oxc names and nests some nodes
 /// differently, and ESTree has no node for parentheses or parameter lists.
-pub fn push_estree_nodes(node: &AstNode<'_>, nodes: &mut Vec<EstreeNode>) {
+pub fn push_estree_nodes<'a>(
+    node: &AstNode<'a>,
+    ctx: &LintContext<'a>,
+    nodes: &mut Vec<EstreeNode>,
+) {
     let span = node.kind().span();
     let name: &'static str = match node.kind() {
+        AstKind::TSQualifiedName(_) if is_heritage_member(node, ctx) => "MemberExpression",
         AstKind::ParenthesizedExpression(_)
         | AstKind::Elision(_)
         | AstKind::Hashbang(_)
@@ -289,4 +295,164 @@ fn push_pattern(pattern: &BindingPattern<'_>, span: Span, nodes: &mut Vec<Estree
         BindingPattern::AssignmentPattern(_) => "AssignmentPattern",
     };
     nodes.push((name.into(), span));
+}
+
+/// Whether the source text of a number is a plain integer, `astUtils.isDecimalInteger`.
+///
+/// Fixes call it, because a `.` right after such a number reads as a decimal point.
+pub fn is_decimal_integer(raw: &str) -> bool {
+    let bytes = raw.as_bytes();
+    match bytes {
+        [b'0'] => true,
+        // `08` and `019` are decimal, `07` is octal
+        [b'0', rest @ ..] => {
+            rest.iter().all(u8::is_ascii_digit) && rest.iter().any(|digit| *digit >= b'8')
+        }
+        [b'1'..=b'9', rest @ ..] => {
+            // Digits, with single `_` between them
+            let mut after_separator = false;
+            rest.iter().all(|byte| {
+                let is_fine = byte.is_ascii_digit() || (*byte == b'_' && !after_separator);
+                after_separator = *byte == b'_';
+                is_fine
+            }) && !after_separator
+        }
+        _ => false,
+    }
+}
+
+/// Whether ESTree has a `MemberExpression` where Oxc has a qualified name: `implements A.B`.
+///
+/// `typescript-estree` reads the names after `implements` and an interface's `extends` as
+/// expressions.
+pub fn is_heritage_member<'a>(node: &AstNode<'a>, ctx: &LintContext<'a>) -> bool {
+    matches!(node.kind(), AstKind::TSQualifiedName(_))
+        && ctx
+            .nodes()
+            .ancestor_kinds(node.id())
+            .find(|kind| !matches!(kind, AstKind::TSQualifiedName(_)))
+            .is_some_and(|kind| {
+                matches!(kind, AstKind::TSClassImplements(_) | AstKind::TSInterfaceHeritage(_))
+            })
+}
+
+/// The parts of an ESTree `MemberExpression`.
+pub struct Member<'n, 'a> {
+    /// The whole expression.
+    pub span: Span,
+    /// The object, without the parentheses that ESTree does not count.
+    pub object: Span,
+    /// The object as an expression. A qualified name has none.
+    pub object_expression: Option<&'n Expression<'a>>,
+    /// The property, inside the brackets if computed.
+    pub property: Span,
+    pub computed: bool,
+    pub optional: bool,
+}
+
+/// Reads a node as an ESTree `MemberExpression`, whichever of Oxc's four node kinds holds it.
+///
+/// Rules with a `MemberExpression` listener call it for every node.
+pub fn member_expression<'a>(node: &AstNode<'a>, ctx: &LintContext<'a>) -> Option<Member<'a, 'a>> {
+    let member = |span, object: &'a Expression<'a>, property, computed, optional| {
+        let inner = object.without_parentheses();
+        Member {
+            span,
+            object: inner.span(),
+            object_expression: Some(inner),
+            property,
+            computed,
+            optional,
+        }
+    };
+    Some(match node.kind() {
+        AstKind::StaticMemberExpression(expression) => member(
+            expression.span,
+            &expression.object,
+            expression.property.span,
+            false,
+            expression.optional,
+        ),
+        AstKind::PrivateFieldExpression(expression) => member(
+            expression.span,
+            &expression.object,
+            expression.field.span,
+            false,
+            expression.optional,
+        ),
+        AstKind::ComputedMemberExpression(expression) => member(
+            expression.span,
+            &expression.object,
+            expression.expression.without_parentheses().span(),
+            true,
+            expression.optional,
+        ),
+        AstKind::TSQualifiedName(name) if is_heritage_member(node, ctx) => Member {
+            span: name.span,
+            object: name.left.span(),
+            object_expression: None,
+            property: name.right.span,
+            computed: false,
+            optional: false,
+        },
+        _ => return None,
+    })
+}
+
+/// Whether `(` comes right before the node and `)` right after it, `astUtils.isParenthesised`.
+///
+/// Any parentheses count, also the ones of a call or an `if`.
+///
+/// @param span - Span of the node without its own parentheses.
+pub fn is_parenthesised(source_code: &SourceCode<'_>, span: Span) -> bool {
+    source_code.token_before(span.start).is_some_and(|token| token.kind() == Kind::LParen)
+        && source_code.token_after(span.end).is_some_and(|token| token.kind() == Kind::RParen)
+}
+
+/// Rewrites a pattern of a JavaScript `u` regular expression for the `regex` crate.
+///
+/// Rules with a pattern option call it, because `\d`, `\w` and `\b` cover only ASCII in
+/// JavaScript. Lookarounds and backreferences stay unsupported.
+pub fn javascript_regex(pattern: &str) -> String {
+    let mut rewritten = String::with_capacity(pattern.len());
+    let mut chars = pattern.chars();
+    let mut in_class = false;
+    while let Some(char) = chars.next() {
+        match char {
+            '\\' => {
+                let Some(escaped) = chars.next() else {
+                    rewritten.push(char);
+                    break;
+                };
+                let replacement = match escaped {
+                    'd' => "[0-9]",
+                    'D' => "[^0-9]",
+                    'w' => "[0-9A-Za-z_]",
+                    'W' => "[^0-9A-Za-z_]",
+                    's' => "[\\s\\x{feff}]",
+                    'S' => "[^\\s\\x{feff}]",
+                    'b' if !in_class => "(?-u:\\b)",
+                    'B' if !in_class => "(?-u:\\B)",
+                    _ => {
+                        rewritten.push(char);
+                        rewritten.push(escaped);
+                        continue;
+                    }
+                };
+                rewritten.push_str(replacement);
+            }
+            // A `[` inside a class is a plain character in JavaScript
+            '[' if in_class => rewritten.push_str("\\["),
+            '[' => {
+                in_class = true;
+                rewritten.push(char);
+            }
+            ']' => {
+                in_class = false;
+                rewritten.push(char);
+            }
+            _ => rewritten.push(char),
+        }
+    }
+    rewritten
 }
