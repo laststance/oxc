@@ -233,6 +233,7 @@ pub(crate) mod eslint_react {
     pub mod rules_of_hooks;
     pub mod unstable_exhaustive_deps;
     pub mod unsupported_syntax;
+    pub mod use_memo;
     pub mod use_state;
     pub mod web_api_no_leaked_event_listener;
     pub mod web_api_no_leaked_fetch;
