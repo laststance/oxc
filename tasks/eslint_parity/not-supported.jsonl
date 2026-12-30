@@ -1,0 +1,1 @@
+{"package":"@eslint-react/eslint-plugin","rule":"no-misused-capture-owner-stack","code":"import { captureOwnerStack } from \"react\"; let a: b?;","options":[],"cause":"Oxc reports the TypeScript error 17019 for the type `b?`, so no rule runs. The parser of the original accepts it."}
