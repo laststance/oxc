@@ -1,0 +1,23 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+1:1-1:28 Expected error to be handled.
+1:12-1:28 Expected error to be handled.
+1:12-1:23 Expected error to be handled.
+1:1-1:66 Expected error to be handled.
+1:36-1:62 Expected error to be handled.
+1:1-1:41 Expected error to be handled.
+1:19-1:116 Expected error to be handled.
+1:9-1:157 Expected error to be handled.
+1:52-1:153 Expected error to be handled.
+1:9-1:168 Expected error to be handled.
+1:12-1:59 Expected error to be handled.
+1:1-1:71 Expected error to be handled.
+1:1-1:91 Expected error to be handled.
+1:12-1:48 Expected error to be handled.
+1:1-1:41 Expected error to be handled.
+1:12-1:49 Expected error to be handled.
+1:12-1:34 Expected error to be handled.
+1:1-1:24 Expected error to be handled.
+1:12-1:39 Expected error to be handled.
+1:1-1:22 Expected error to be handled.

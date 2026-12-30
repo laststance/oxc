@@ -1,0 +1,7 @@
+{"plugin":"eslint","rule":"no-process-env","code":"process[env]","options":[],"settings":{},"env":{},"globals":{},"path":"test.mjs","cross_module":false,"expected":[]}
+{"plugin":"eslint","rule":"no-process-env","code":"f(process.env)","options":[],"settings":{},"env":{},"globals":{},"path":"test.mjs","cross_module":false,"expected":[{"message":"Unexpected use of process.env.","line":1,"column":3,"endLine":1,"endColumn":14}]}
+{"plugin":"eslint","rule":"no-process-env","code":"process.env.ENV","options":[],"settings":{},"env":{},"globals":{},"path":"test.mjs","cross_module":false,"expected":[{"message":"Unexpected use of process.env.","line":1,"column":1,"endLine":1,"endColumn":12}]}
+{"plugin":"eslint","rule":"no-process-env","code":"process.execArgv","options":[],"settings":{},"env":{},"globals":{},"path":"test.mjs","cross_module":false,"expected":[]}
+{"plugin":"eslint","rule":"no-process-env","code":"process.env","options":[],"settings":{},"env":{},"globals":{},"path":"test.mjs","cross_module":false,"expected":[{"message":"Unexpected use of process.env.","line":1,"column":1,"endLine":1,"endColumn":12}]}
+{"plugin":"eslint","rule":"no-process-env","code":"process.nextTick","options":[],"settings":{},"env":{},"globals":{},"path":"test.mjs","cross_module":false,"expected":[]}
+{"plugin":"eslint","rule":"no-process-env","code":"Process.env","options":[],"settings":{},"env":{},"globals":{},"path":"test.mjs","cross_module":false,"expected":[]}
