@@ -115,6 +115,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:80-1:84 Unexpected 'this'.
 1:49-1:53 Unexpected 'this'.
 1:78-1:82 Unexpected 'this'.
+2:48-2:52 Unexpected 'this'.
 1:54-1:58 Unexpected 'this'.
 1:83-1:87 Unexpected 'this'.
 1:34-1:38 Unexpected 'this'.
@@ -181,6 +182,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:84-1:88 Unexpected 'this'.
 1:51-1:55 Unexpected 'this'.
 1:80-1:84 Unexpected 'this'.
+1:58-1:62 Unexpected 'this'.
 1:26-1:30 Unexpected 'this'.
 1:23-1:27 Unexpected 'this'.
 6:7-6:11 Unexpected 'this'.
@@ -212,6 +214,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:23-1:27 Unexpected 'this'.
 1:27-1:31 Unexpected 'this'.
 1:56-1:60 Unexpected 'this'.
+1:32-1:36 Unexpected 'this'.
 3:19-3:23 Unexpected 'this'.
 4:29-4:33 Unexpected 'this'.
 1:51-1:55 Unexpected 'this'.
@@ -255,6 +258,8 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 4:29-4:33 Unexpected 'this'.
 1:70-1:74 Unexpected 'this'.
 1:99-1:103 Unexpected 'this'.
+1:79-1:83 Unexpected 'this'.
+1:108-1:112 Unexpected 'this'.
 3:19-3:23 Unexpected 'this'.
 4:29-4:33 Unexpected 'this'.
 1:51-1:55 Unexpected 'this'.
@@ -315,6 +320,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:39-1:43 Unexpected 'this'.
 1:53-1:57 Unexpected 'this'.
 1:33-1:37 Unexpected 'this'.
+1:58-1:62 Unexpected 'this'.
 1:23-1:27 Unexpected 'this'.
 1:76-1:80 Unexpected 'this'.
 1:105-1:109 Unexpected 'this'.
@@ -344,6 +350,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:102-1:106 Unexpected 'this'.
 3:19-3:23 Unexpected 'this'.
 4:29-4:33 Unexpected 'this'.
+1:46-1:50 Unexpected 'this'.
 1:50-1:54 Unexpected 'this'.
 1:79-1:83 Unexpected 'this'.
 1:51-1:55 Unexpected 'this'.
@@ -357,10 +364,3 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:87-1:91 Unexpected 'this'.
 1:27-1:31 Unexpected 'this'.
 1:56-1:60 Unexpected 'this'.
-2:48-2:52 Unexpected 'this'.
-1:79-1:83 Unexpected 'this'.
-1:108-1:112 Unexpected 'this'.
-1:46-1:50 Unexpected 'this'.
-1:58-1:62 Unexpected 'this'.
-1:32-1:36 Unexpected 'this'.
-1:58-1:62 Unexpected 'this'.
