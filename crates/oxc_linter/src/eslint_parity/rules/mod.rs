@@ -305,6 +305,7 @@ pub(crate) mod react {
     pub mod jsx_one_expression_per_line;
     pub mod jsx_pascal_case;
     pub mod jsx_props_no_multi_spaces;
+    pub mod jsx_props_no_spread_multi;
     pub mod jsx_sort_default_props;
     pub mod jsx_sort_props;
     pub mod jsx_space_before_closing;

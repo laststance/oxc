@@ -7684,6 +7684,14 @@ impl RuleRunner
 }
 
 impl RuleRunner
+    for crate::eslint_parity::rules::react::jsx_props_no_spread_multi::JsxPropsNoSpreadMulti
+{
+    const NODE_TYPES: Option<&AstTypesBitset> =
+        Some(&AstTypesBitset::from_types(&[AstType::JSXOpeningElement]));
+    const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::Run;
+}
+
+impl RuleRunner
     for crate::eslint_parity::rules::react::jsx_sort_default_props::JsxSortDefaultProps
 {
     const NODE_TYPES: Option<&AstTypesBitset> = None;
