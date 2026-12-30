@@ -9,7 +9,9 @@
     "expect": "node run-original.mjs",
     "compare": "node compare.mjs",
     "write-cases": "node write-cases.mjs",
-    "check": "node check-expected.mjs"
+    "check": "node check-expected.mjs",
+    "property": "node property.mjs",
+    "roadmap": "node roadmap.mjs"
   },
   "dependencies": {
     "@eslint-react/eslint-plugin": "5.30.10",
