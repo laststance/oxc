@@ -196,6 +196,11 @@ fn generate_rule_enum_impl(rule_entries: &[RuleEntry<'_>]) -> TokenStream {
         .map(|rule| {
             let enum_name = make_enum_ident(rule);
             let plugin_name = rule.plugin_module_name;
+            // A parity folder like `eslint_react` holds a plugin that configs call `@eslint-react`,
+            // and only `declare_oxc_lint!` knows that name
+            if rule.is_eslint_parity {
+                return quote! { Self::#enum_name(_) => #enum_name::PLUGIN };
+            }
             quote! { Self::#enum_name(_) => #plugin_name }
         })
         .collect();
