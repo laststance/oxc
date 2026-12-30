@@ -123,7 +123,8 @@ const rules = [...merged.values()].map(({ upstream, parity }) => {
     version: (upstream ?? parity).version,
     recommended: original?.recommended?.has(name) ?? recommended,
     deprecated: deprecation(meta),
-    docsUrl: meta?.docs?.url ?? docsUrl,
+    // `exhaustive-deps` names a GitHub issue as its docs, and Oxlint knows the real page
+    docsUrl: (/\/issues\/\d+/.test(meta?.docs?.url ?? "") && docsUrl) || (meta?.docs?.url ?? docsUrl),
     original: original ? { package: original.name, version: original.version, license: original.license } : null,
     otherOriginals: candidates.filter((other) => other !== original).map((other) => ({ package: other.name, version: other.version, license: other.license, equal: isEqual(other) })),
     parity: example ? "not supported" : equal ? "equal" : "upstream behavior only",
