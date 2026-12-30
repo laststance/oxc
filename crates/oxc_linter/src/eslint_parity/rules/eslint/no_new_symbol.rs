@@ -47,7 +47,7 @@ impl Rule for NoNewSymbol {
             if identifier_name(&expression.callee) != Some("Symbol") {
                 continue;
             }
-            let scopes = scopes.get_or_insert_with(|| ScopeManager::new(ctx));
+            let scopes = scopes.get_or_insert_with(|| ctx.scope_manager());
             let Some(variable) = scopes.variable_in(ScopeManager::GLOBAL, "Symbol") else { return };
             let variable = &scopes.variables[variable];
             let span = expression.callee.without_parentheses().span();

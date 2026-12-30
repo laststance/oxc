@@ -63,7 +63,7 @@ fn is_underscored(name: &str) -> bool {
 struct Checker<'c, 'a> {
     options: &'c Options,
     ctx: &'c LintContext<'a>,
-    scopes: ScopeManager<'a>,
+    scopes: &'c ScopeManager<'a>,
     /// Start of each reported name. A shorthand property is two nodes at one place.
     reported: FxHashSet<u32>,
 }
@@ -282,7 +282,7 @@ impl Rule for Camelcase {
         let mut checker = Checker {
             options: &self.0,
             ctx,
-            scopes: ScopeManager::new(ctx),
+            scopes: ctx.scope_manager(),
             reported: FxHashSet::default(),
         };
         checker.check_globals();

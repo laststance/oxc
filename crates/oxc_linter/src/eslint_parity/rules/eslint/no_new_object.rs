@@ -3,9 +3,7 @@ use oxc_diagnostics::OxcDiagnostic;
 use oxc_macros::declare_oxc_lint;
 
 use crate::{
-    context::LintContext,
-    eslint_parity::utils::{estree_nodes::identifier_name, scope_manager::ScopeManager},
-    rule::Rule,
+    context::LintContext, eslint_parity::utils::estree_nodes::identifier_name, rule::Rule,
 };
 
 #[derive(Debug, Default, Clone)]
@@ -46,7 +44,7 @@ impl Rule for NoNewObject {
             if identifier_name(&expression.callee) != Some("Object") {
                 continue;
             }
-            let scopes = scopes.get_or_insert_with(|| ScopeManager::new(ctx));
+            let scopes = scopes.get_or_insert_with(|| ctx.scope_manager());
             let scope = scopes.scope_of(node.id(), ctx);
             let is_shadowed = scopes
                 .variable_by_name(scope, "Object")

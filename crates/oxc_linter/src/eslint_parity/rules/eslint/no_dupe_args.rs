@@ -9,9 +9,7 @@ use oxc_macros::declare_oxc_lint;
 use oxc_span::Span;
 
 use crate::{
-    context::LintContext,
-    eslint_parity::utils::scope_manager::{DefinitionKind, ScopeManager},
-    rule::Rule,
+    context::LintContext, eslint_parity::utils::scope_manager::DefinitionKind, rule::Rule,
 };
 
 #[derive(Debug, Default, Clone)]
@@ -77,7 +75,7 @@ impl Rule for NoDupeArgs {
         if !functions().any(|(_, function)| has_duplicate(function)) {
             return;
         }
-        let scopes = ScopeManager::new(ctx);
+        let scopes = ctx.scope_manager();
         for (node, function) in functions() {
             // A nested function that shares the name of a duplicate gets a report too
             for variable in scopes.declared_variables(node) {

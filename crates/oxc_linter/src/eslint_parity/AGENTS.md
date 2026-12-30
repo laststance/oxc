@@ -11,7 +11,7 @@ Run everything from the repository root. Run cargo as `~/.cargo/bin/cargo` with 
 1. Read the original: `tasks/eslint_parity/originals/<package with / as __>/`. The code that npm ships, in `tasks/eslint_parity/node_modules/<package>/`, wins if the two differ.
 2. Read what the tests expect: `node tasks/eslint_parity/compare.mjs <package> <rule> --show 5`.
 3. Add `rules/<plugin>/<rule>.rs`. Use `rules/eslint/no_debugger.rs` (AST only) or `rules/eslint/rest_spread_spacing.rs` (tokens, options, fix) as the pattern. Then run `cargo lintgen`, which lists the new file.
-4. Build and compare. A rebuild takes about 10 seconds.
+4. Build and compare. A rebuild takes about 10 seconds on an idle machine, and minutes on a busy one.
    ```sh
    cargo build -p eslint_parity && node tasks/eslint_parity/compare.mjs <package> <rule> --show 3
    ```
@@ -19,14 +19,16 @@ Run everything from the repository root. Run cargo as `~/.cargo/bin/cargo` with 
    ```sh
    node tasks/eslint_parity/property.mjs <package> <rule>
    ```
-   Each difference is printed and saved to `tasks/eslint_parity/counterexamples/`. Fix the rule, then run it again with `--seed 2`. Repeat until a new seed finds nothing.
+   Each difference is printed and saved to `tasks/eslint_parity/counterexamples/`. Fix the rule, then run it again with `--seed 2` and `--seed 3`. Repeat until three new seeds find nothing. If a saved program can never match, take its line out of `counterexamples/` and write it to `not-supported.jsonl` with the cause.
+   The property test only reuses options of recorded cases. Try the other option shapes yourself with `node tasks/eslint_parity/add-case.mjs <package> <rule> '<code>' '<options>'`, which asks the original and keeps the case. Look at `meta.schema` and its `default` values, which ESLint fills in.
 6. Write the fixed cases and the snapshot:
    ```sh
    node tasks/eslint_parity/run-original.mjs <package> --rule <rule>
    node tasks/eslint_parity/write-cases.mjs <package> <rule>
    INSTA_UPDATE=always cargo test -p oxc_linter --lib eslint_parity::rules::<plugin>::<rule>
+   INSTA_UPDATE=no cargo test -p oxc_linter --lib eslint_parity
    ```
-7. `cargo fmt`, then commit that one rule: `feat(linter): add <plugin>/<rule> ESLint parity rule`.
+7. `cargo fmt`, and `cargo clippy -p oxc_linter` without a warning in your files. Then commit that one rule. `cargo lintgen` lists every rule file in the folder, so move unfinished ones aside first: `feat(linter): add <plugin>/<rule> ESLint parity rule`.
 
 `cargo mutants --in-place` leaves a changed binary in `target/debug`. Run `touch` on the rule file and build again before you trust `compare.mjs`.
 
@@ -45,9 +47,11 @@ A difference can also come from the harness, for example a case that needs a fil
 - `with_fix` output is compared after it is applied, so cover the same range as the original when text can sit in between.
 - Suggestions need `with_message` with the original's text. Declare `suggestion`, or `fix_suggestion` for rules that do both.
 - Declare `tokens` to call `ctx.source_code()`. It mirrors ESLint's `SourceCode`. Without that keyword the parser collects no tokens and no other rule pays for them.
-- ESLint counts lines and columns from positions in UTF-16. Use `source_code.column_of` when a rule compares columns.
+- ESLint counts columns in UTF-16 units. Use `source_code.column_of` when a rule compares columns.
+- Speed counts. The goal is 100 times ESLint. Match on the node type first and leave early. Never build something for the whole file per node. These views are built once per file and shared by all rules: `ctx.source_code()` (tokens, comments, lines), `ctx.scope_manager()` (scopes like `eslint-scope`), `ctx.estree_json()` (ESTree, for `utils/esquery.rs`).
 - ESTree and Oxc trees differ. Oxc has `ParenthesizedExpression` nodes, splits `Property` and `MethodDefinition`, and names assignment targets apart from patterns. Unwrap parentheses where the original would not see them.
-- Look for a helper before writing one: `crate::ast_util`, `crate::utils`, `utils/` here. Put helpers that several rules of a plugin share in `utils/<plugin>.rs`. `cargo lintgen` lists that file too.
-- Upstream may have the same rule already. Read it for how it walks the tree, then match the original instead of it.
+- Look for a helper before writing one: `crate::ast_util`, `crate::utils`, and `utils/` here. It has ports of ESLint's own parts: `scope_manager` (eslint-scope), `code_path` (code path analysis), `esquery` (selectors), `ast_utils` (`astUtils`), `estree_nodes` and `estree` (ESTree view of a node), `comments`, `eslint_react_dom_static_value` (`getStaticValue`).
+- A pattern from a rule option is a JavaScript regular expression. Use `utils/ecma_regex.rs`, never the `regex` crate, which has no lookaround and other meanings for `\w`. Put helpers that several rules of a plugin share in `utils/<plugin>.rs`. `cargo lintgen` lists that file too.
+- Upstream may have the same rule already. Leave it alone and add the parity version here under the same name. `options.eslintParity` then prefers yours. Read the upstream rule for how it walks the tree, and call its helpers where they fit, but match the original instead of it.
 
 Doc comment on the rule, in your own words, with these headings: `### What it does`, `### Why is this bad?`, `### Examples` with one **incorrect** and one **correct** block. The search page shows it. Add single-line comments where a branch or loop is not obvious.

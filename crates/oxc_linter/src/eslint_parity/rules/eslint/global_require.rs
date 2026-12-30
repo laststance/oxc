@@ -2,7 +2,7 @@ use oxc_ast::{AstKind, ast::Expression};
 use oxc_diagnostics::OxcDiagnostic;
 use oxc_macros::declare_oxc_lint;
 
-use crate::{context::LintContext, eslint_parity::utils::scope_manager::ScopeManager, rule::Rule};
+use crate::{context::LintContext, rule::Rule};
 
 #[derive(Debug, Default, Clone)]
 pub struct GlobalRequire;
@@ -75,7 +75,7 @@ impl Rule for GlobalRequire {
             {
                 continue;
             }
-            let scopes = scopes.get_or_insert_with(|| ScopeManager::new(ctx));
+            let scopes = scopes.get_or_insert_with(|| ctx.scope_manager());
             let scope = scopes.scope_of(node.id(), ctx);
             // The original only looks at references that belong to the scope of the call
             let is_shadowed = scopes.scopes[scope]

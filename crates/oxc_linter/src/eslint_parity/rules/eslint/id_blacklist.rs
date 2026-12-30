@@ -1,5 +1,3 @@
-use std::cell::OnceCell;
-
 use rustc_hash::FxHashSet;
 
 use oxc_ast::AstKind;
@@ -35,13 +33,7 @@ fn is_reference_to_global_variable(node: NodeId, name: &str, scopes: &ScopeManag
 }
 
 /// Whether a name in this place is one that the author of the code picked.
-fn should_check<'a>(
-    node: NodeId,
-    kind: AstKind<'a>,
-    name: &str,
-    ctx: &LintContext<'a>,
-    scopes: &OnceCell<ScopeManager<'a>>,
-) -> bool {
+fn should_check<'a>(node: NodeId, kind: AstKind<'a>, name: &str, ctx: &LintContext<'a>) -> bool {
     let around = parent(node, ctx);
     let is_renamed = |local: Span, exported: Span| local != exported;
     match (kind, around.kind()) {
@@ -82,11 +74,7 @@ fn should_check<'a>(
         _ => {}
     }
     !matches!(kind, AstKind::IdentifierReference(_))
-        || !is_reference_to_global_variable(
-            node,
-            name,
-            scopes.get_or_init(|| ScopeManager::new(ctx)),
-        )
+        || !is_reference_to_global_variable(node, name, ctx.scope_manager())
 }
 
 declare_oxc_lint!(
@@ -133,7 +121,6 @@ impl Rule for IdBlacklist {
         if self.0.is_empty() {
             return;
         }
-        let scopes = OnceCell::new();
         // One name can be two nodes, like `a` in `{ a }`
         let mut reported = FxHashSet::default();
         let mut report = |name: &str, span: Span| {
@@ -178,7 +165,7 @@ impl Rule for IdBlacklist {
                 }
                 _ => continue,
             };
-            if self.0.contains(name) && should_check(node.id(), kind, name, ctx, &scopes) {
+            if self.0.contains(name) && should_check(node.id(), kind, name, ctx) {
                 report(name, span);
             }
         }

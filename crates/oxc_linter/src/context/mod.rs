@@ -17,7 +17,7 @@ use crate::{
     FrameworkFlags, ModuleRecord, OxlintEnv, OxlintGlobals, OxlintSettings, WEBSITE_BASE_RULES_URL,
     config::{GlobalValue, plugins::plugin_display_name},
     disable_directives::DisableDirectives,
-    eslint_parity::SourceCode,
+    eslint_parity::{SourceCode, utils::scope_manager::ScopeManager},
     fixer::{Fix, FixKind, Message, PossibleFixes, RuleFix, RuleFixer},
     frameworks::FrameworkOptions,
     utils::{ReactCompilerResults, build_react_compiler_results},
@@ -133,7 +133,25 @@ impl<'a> LintContext<'a> {
                 .is_some_and(|rule| rule.flags().contains(crate::RuleFlags::NEEDS_TOKENS)),
             "declare the rule with `tokens` to read tokens"
         );
-        SourceCode::new(self.source_text(), self.parent.parser_tokens(), self.comments())
+        SourceCode::new(
+            self.source_text(),
+            self.parent.parser_tokens(),
+            self.comments(),
+            self.parent.eslint_parity_cache(),
+        )
+    }
+
+    /// Get the scopes of the file the way ESLint sees them. All rules share one copy per file.
+    ///
+    /// Use it where the original reads `sourceCode.scopeManager` or `getDeclaredVariables`. Upstream
+    /// rules read [`Semantic::scoping`] instead, which differs in what it calls a scope.
+    pub fn scope_manager(&self) -> &ScopeManager<'a> {
+        self.parent.eslint_parity_cache().scopes(self)
+    }
+
+    /// Get the file as ESTree JSON, for `esquery::EsTree`. All rules share one copy per file.
+    pub fn estree_json(&self) -> &str {
+        self.parent.eslint_parity_cache().estree_json(self)
     }
 
     /// List of all disable directives in the file being linted.

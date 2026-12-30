@@ -4,6 +4,8 @@ use oxc_ast::Comment;
 use oxc_parser::{Kind, Token};
 use oxc_span::Span;
 
+use super::FileCache;
+
 /// A token or a comment, for the rules that walk both together.
 #[derive(Debug, Clone, Copy)]
 pub enum TokenOrComment<'c> {
@@ -37,21 +39,27 @@ impl TokenOrComment<'_> {
 /// Tokens, comments and lines of a file, with the lookups that ESLint's `SourceCode` offers.
 ///
 /// Rules about spacing and punctuation read this, because the AST holds no tokens.
-/// `LintContext::source_code` creates it once per rule run.
+/// `LintContext::source_code` creates it. It is cheap to create again, because the line index is kept
+/// for the whole file.
 ///
 /// Offsets are UTF-8 bytes. A token is never a comment here, same as in ESLint.
 pub struct SourceCode<'c> {
     text: &'c str,
     tokens: &'c [Token],
     comments: &'c [Comment],
-    line_starts: OnceCell<Vec<u32>>,
+    line_starts: &'c OnceCell<Vec<u32>>,
 }
 
 impl<'c> SourceCode<'c> {
-    pub fn new(text: &'c str, tokens: &'c [Token], comments: &'c [Comment]) -> Self {
+    pub fn new(
+        text: &'c str,
+        tokens: &'c [Token],
+        comments: &'c [Comment],
+        cache: &'c FileCache<'_>,
+    ) -> Self {
         // ESLint has no end-of-file token
         let end = tokens.iter().rposition(|token| token.kind() != Kind::Eof).map_or(0, |i| i + 1);
-        Self { text, tokens: &tokens[..end], comments, line_starts: OnceCell::new() }
+        Self { text, tokens: &tokens[..end], comments, line_starts: &cache.line_starts }
     }
 
     pub fn text(&self) -> &'c str {

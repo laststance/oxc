@@ -17,6 +17,7 @@ use crate::{
     disable_directives::{
         DisableDirectives, DisableDirectivesBuilder, create_unused_directives_messages,
     },
+    eslint_parity::FileCache,
     fixer::{FixKind, Message},
     frameworks::FrameworkOptions,
     module_record::ModuleRecord,
@@ -58,6 +59,8 @@ pub struct ContextSubHost<'a> {
     /// The source text offset of the sub host
     pub(super) source_text_offset: u32,
     disable_fix_spans: OnceCell<Box<DisableFixSpans>>,
+    /// Views of this script block that ESLint parity rules share.
+    pub(super) eslint_parity: FileCache<'a>,
 }
 
 impl<'a> ContextSubHost<'a> {
@@ -90,6 +93,7 @@ impl<'a> ContextSubHost<'a> {
             module_record,
             source_text_offset,
             disable_fix_spans: OnceCell::new(),
+            eslint_parity: FileCache::default(),
             disable_directives,
             framework_options: options.framework_options,
             parser_tokens: options.parser_tokens,
@@ -373,6 +377,11 @@ impl<'a> ContextHost<'a> {
     /// Shared reference to the [`DisableDirectives`] of the current script block.
     pub fn disable_directives(&self) -> &DisableDirectives {
         &self.current_sub_host().disable_directives
+    }
+
+    /// Views of the current script block that ESLint parity rules share.
+    pub(super) fn eslint_parity_cache(&self) -> &FileCache<'a> {
+        &self.current_sub_host().eslint_parity
     }
 
     /// Shared reference to the parser tokens collected for this script block.

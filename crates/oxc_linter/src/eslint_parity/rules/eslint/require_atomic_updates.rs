@@ -49,7 +49,7 @@ struct Assignment {
 struct Checker<'c, 'a> {
     allow_properties: bool,
     ctx: &'c LintContext<'a>,
-    scopes: ScopeManager<'a>,
+    scopes: &'c ScopeManager<'a>,
     segments: FxHashMap<SegmentId, ReadVariables>,
     /// References to check when the walk leaves the value that they get.
     assignments: FxHashMap<NodeId, Vec<ReferenceIndex>>,
@@ -318,7 +318,7 @@ impl Rule for RequireAtomicUpdates {
         let mut checker = Checker {
             allow_properties: self.allow_properties,
             ctx,
-            scopes: ScopeManager::new(ctx),
+            scopes: ctx.scope_manager(),
             segments: FxHashMap::default(),
             assignments: FxHashMap::default(),
             functions: vec![],

@@ -90,7 +90,7 @@ impl Rule for ConsistentThis {
         if !has_alias {
             return;
         }
-        let scopes = ScopeManager::new(ctx);
+        let scopes = ctx.scope_manager();
         self.check_scope(ScopeManager::GLOBAL, &scopes, ctx);
         if is_module(ctx) {
             self.check_scope(scopes.global_scope().child_scopes[0], &scopes, ctx);

@@ -2,7 +2,7 @@ use oxc_ast::{AstKind, ast::BindingPattern};
 use oxc_diagnostics::OxcDiagnostic;
 use oxc_macros::declare_oxc_lint;
 
-use crate::{context::LintContext, eslint_parity::utils::scope_manager::ScopeManager, rule::Rule};
+use crate::{context::LintContext, rule::Rule};
 
 #[derive(Debug, Default, Clone)]
 pub struct NoCatchShadow;
@@ -54,7 +54,7 @@ impl Rule for NoCatchShadow {
             else {
                 continue;
             };
-            let scopes = scopes.get_or_insert_with(|| ScopeManager::new(ctx));
+            let scopes = scopes.get_or_insert_with(|| ctx.scope_manager());
             let scope = scopes.scope_of(node.id(), ctx);
             let Some(outer) = scopes.scopes[scope].upper else { continue };
             if scopes.variable_by_name(outer, &id.name).is_some()

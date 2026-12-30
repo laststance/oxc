@@ -7,7 +7,7 @@ use oxc_macros::declare_oxc_lint;
 use crate::{
     context::LintContext,
     eslint_parity::utils::{
-        esquery::{EsTree, Selector, serialize},
+        esquery::{EsTree, Selector},
         estree_nodes::is_module,
     },
     rule::Rule,
@@ -107,7 +107,7 @@ impl Rule for NoRestrictedSyntax {
             return;
         }
         let program = ctx.nodes().program();
-        let json = serialize(program);
+        let json = ctx.estree_json();
         let tree = EsTree::new(&json, program, is_module(ctx));
         tree.traverse(&mut |node, is_exit| {
             for Restriction { selector, message } in &*self.0 {

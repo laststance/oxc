@@ -5,10 +5,7 @@ use oxc_span::GetSpan;
 
 use crate::{
     context::LintContext,
-    eslint_parity::utils::{
-        ecma_regex::EcmaRegex,
-        scope_manager::{DefinitionKind, ScopeManager},
-    },
+    eslint_parity::utils::{ecma_regex::EcmaRegex, scope_manager::DefinitionKind},
     rule::{DefaultRuleConfig, Rule},
 };
 
@@ -89,7 +86,7 @@ impl Rule for HandleCallbackErr {
                     ) => {}
                 _ => continue,
             }
-            let scopes = scopes.get_or_insert_with(|| ScopeManager::new(ctx));
+            let scopes = scopes.get_or_insert_with(|| ctx.scope_manager());
             let scope = scopes.scope_of(node.id(), ctx);
             let first_parameter = scopes.scopes[scope]
                 .variables

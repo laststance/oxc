@@ -7,7 +7,6 @@ use oxc_macros::declare_oxc_lint;
 use crate::{
     config::GlobalValue,
     context::LintContext,
-    eslint_parity::utils::scope_manager::ScopeManager,
     rule::{DefaultRuleConfig, Rule},
 };
 
@@ -71,7 +70,7 @@ impl Rule for NoNativeReassign {
         if !can_write_global {
             return;
         }
-        let scopes = ScopeManager::new(ctx);
+        let scopes = ctx.scope_manager();
         for variable in &scopes.global_scope().variables {
             let variable = &scopes.variables[*variable];
             if variable.global != Some(GlobalValue::Readonly)
