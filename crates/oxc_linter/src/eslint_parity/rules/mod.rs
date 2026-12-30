@@ -182,6 +182,7 @@ pub(crate) mod eslint {
     pub mod padded_blocks;
     pub mod padding_line_between_statements;
     pub mod prefer_numeric_literals;
+    pub mod prefer_object_has_own;
     pub mod prefer_reflect;
     pub mod quote_props;
     pub mod quotes;
