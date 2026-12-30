@@ -49,13 +49,19 @@ fn should_check<'a>(
         (AstKind::IdentifierName(_), AstKind::StaticMemberExpression(_)) => {
             return is_assigned_member(around.id(), ctx);
         }
-        (_, AstKind::CallExpression(_) | AstKind::NewExpression(_)) => return false,
-        // JSX names are no `Identifier` nodes in ESTree
+        // JSX names are no `Identifier` nodes in ESTree, and the original skips every call
         (
             _,
-            AstKind::JSXOpeningElement(_)
+            AstKind::CallExpression(_)
+            | AstKind::NewExpression(_)
+            | AstKind::JSXOpeningElement(_)
             | AstKind::JSXClosingElement(_)
             | AstKind::JSXMemberExpression(_),
+        )
+        // `a` in `var { a: b } = c`
+        | (
+            AstKind::IdentifierName(_),
+            AstKind::BindingProperty(_) | AstKind::AssignmentTargetPropertyProperty(_),
         ) => return false,
         // `a` in `import { a as b }`
         (AstKind::IdentifierName(id), AstKind::ImportSpecifier(specifier)) => {
@@ -67,11 +73,6 @@ fn should_check<'a>(
         {
             return !is_renamed(id.span, specifier.exported.span());
         }
-        // `a` in `var { a: b } = c`
-        (
-            AstKind::IdentifierName(_),
-            AstKind::BindingProperty(_) | AstKind::AssignmentTargetPropertyProperty(_),
-        ) => return false,
         // `{ a }` creates a property with that name
         (AstKind::IdentifierReference(_), AstKind::ObjectProperty(property))
             if property.shorthand =>

@@ -1,3 +1,4 @@
+use cow_utils::CowUtils;
 use rustc_hash::FxHashSet;
 use schemars::JsonSchema;
 use serde::Deserialize;
@@ -58,7 +59,7 @@ enum Properties {
 fn is_underscored(name: &str) -> bool {
     let body = name.trim_matches('_');
     // `A_CONSTANT` is fine
-    body.contains('_') && body != body.to_uppercase()
+    body.contains('_') && body != body.cow_to_uppercase()
 }
 
 struct Checker<'c, 'a> {

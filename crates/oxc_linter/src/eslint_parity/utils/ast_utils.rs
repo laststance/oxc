@@ -3,6 +3,8 @@
 //! `crate::ast_util` has functions with similar names. They follow an older ESLint, for example with
 //! other words for a function in a message.
 
+use cow_utils::CowUtils;
+
 use oxc_ast::{AstKind, ast::*};
 use oxc_semantic::AstNode;
 use oxc_span::{GetSpan, Span};
@@ -502,7 +504,7 @@ fn find_jsdoc_comment<'c>(node: &AstNode, ctx: &'c LintContext) -> Option<&'c Co
     let start = node.span().start;
     comments_before(start, ctx).next().filter(|comment| {
         let gap = ctx.source_range(Span::new(comment.span.end, start));
-        let line_breaks = gap.replace("\r\n", "\n");
+        let line_breaks = gap.cow_replace("\r\n", "\n");
         comment.is_block()
             && ctx.source_range(comment.content_span()).starts_with('*')
             && line_breaks.matches(['\n', '\r', '\u{2028}', '\u{2029}']).count() <= 1

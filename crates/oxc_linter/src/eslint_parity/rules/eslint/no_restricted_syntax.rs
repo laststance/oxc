@@ -14,6 +14,7 @@ use crate::{
 };
 
 #[derive(Debug, Default, Clone)]
+#[expect(clippy::box_collection, reason = "a rule must fit in 16 bytes")]
 pub struct NoRestrictedSyntax(Box<Vec<Restriction>>);
 
 #[derive(Debug, Clone)]

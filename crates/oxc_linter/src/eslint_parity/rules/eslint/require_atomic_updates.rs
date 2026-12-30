@@ -167,7 +167,7 @@ fn is_estree_expression(node: AstKind) -> bool {
     !matches!(node, AstKind::JSXElement(_) | AstKind::JSXFragment(_))
 }
 
-impl<'a> Checker<'_, 'a> {
+impl Checker<'_, '_> {
     /// Collects the references in a function, without those in nested functions.
     fn collect_references(
         &self,

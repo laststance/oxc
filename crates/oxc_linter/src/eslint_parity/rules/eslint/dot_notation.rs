@@ -8,6 +8,7 @@ use oxc_ast::{
 use oxc_diagnostics::OxcDiagnostic;
 use oxc_macros::declare_oxc_lint;
 use oxc_span::{GetSpan, Span};
+use oxc_str::JSStr;
 
 use crate::{
     AstNode,
@@ -144,7 +145,7 @@ impl DotNotation {
             }
             Expression::NullLiteral(_) => ("null", "null".to_string()),
             Expression::TemplateLiteral(literal) => {
-                let Some(value) = literal.single_quasi().and_then(|value| value.as_str()) else {
+                let Some(value) = literal.single_quasi().and_then(JSStr::as_str) else {
                     return;
                 };
                 (value, format!("`{value}`"))
