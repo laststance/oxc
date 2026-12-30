@@ -52,6 +52,7 @@ pub(crate) mod eslint {
     pub mod consistent_return;
     pub mod consistent_this;
     pub mod constructor_super;
+    pub mod curly;
     pub mod default_case;
     pub mod default_case_last;
     pub mod default_param_last;

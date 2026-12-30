@@ -1,0 +1,235 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+1:8-1:13 Expected { after 'if' condition.
+3:2-3:8 Expected { after 'else'.
+1:21-1:50 Unnecessary { after 'while' condition.
+1:22-1:49 Unnecessary { after 'for-in'.
+1:22-1:40 Unnecessary { after 'for-in'.
+1:8-1:21 Unnecessary { after 'if' condition.
+1:10-3:3 Unnecessary { after 'if' condition.
+2:2-2:8 Expected { after 'do'.
+1:10-1:19 Unnecessary { after 'if' condition.
+1:4-1:10 Expected { after 'do'.
+2:1-3:2 Expected { after 'if' condition.
+1:8-1:15 Unnecessary { after 'if' condition.
+1:13-1:22 Unnecessary { after 'for' condition.
+1:8-1:15 Unnecessary { after 'if' condition.
+1:22-1:49 Unnecessary { after 'for-of'.
+1:13-1:22 Unnecessary { after 'while' condition.
+1:22-4:2 Unnecessary { after 'for-in'.
+1:28-1:34 Expected { after 'else'.
+1:13-4:2 Unnecessary { after 'while' condition.
+1:10-1:17 Unnecessary { after 'if' condition.
+2:2-2:6 Expected { after 'if' condition.
+2:14-3:3 Expected { after 'if' condition.
+1:3-1:10 Unnecessary { after 'do'.
+1:8-6:2 Unnecessary { after 'if' condition.
+1:8-1:15 Unnecessary { after 'if' condition.
+1:3-1:11 Unnecessary { after 'do'.
+2:2-2:7 Expected { after 'for' condition.
+1:8-1:12 Expected { after 'if' condition.
+1:18-1:22 Expected { after 'else'.
+1:50-1:54 Expected { after 'if' condition.
+1:83-1:87 Expected { after 'while' condition.
+1:91-1:95 Expected { after 'do'.
+1:116-1:120 Expected { after 'for' condition.
+1:134-1:138 Expected { after 'for-in'.
+1:242-1:245 Expected { after 'if' condition.
+1:253-1:257 Expected { after 'else'.
+1:276-1:286 Expected { after 'for' condition.
+1:283-1:286 Expected { after 'if' condition.
+1:294-1:298 Expected { after 'else'.
+1:326-1:327 Expected { after 'while' condition.
+2:2-2:6 Expected { after 'if' condition.
+2:14-3:3 Expected { after 'if' condition.
+6:11-6:15 Expected { after 'if' condition.
+1:10-1:32 Unnecessary { after 'if' condition.
+1:27-3:3 Unnecessary { after 'for' condition.
+1:7-1:24 Unnecessary { after 'if' condition.
+1:51-1:59 Unnecessary { after 'if' condition.
+2:2-3:22 Expected { after 'for-in'.
+1:8-1:12 Unnecessary { after 'if' condition.
+1:3-1:24 Unnecessary { after 'do'.
+2:2-2:18 Expected { after 'for-in'.
+1:22-1:31 Unnecessary { after 'else'.
+2:2-5:4 Expected { after 'if' condition.
+2:2-2:17 Expected { after 'for-of'.
+1:22-1:42 Unnecessary { after 'for-of'.
+1:10-1:20 Unnecessary { after 'for' condition.
+3:2-3:7 Expected { after 'while' condition.
+1:11-1:40 Unnecessary { after 'if' condition.
+1:8-1:37 Unnecessary { after 'if' condition.
+2:2-2:18 Expected { after 'for-of'.
+3:2-3:10 Unnecessary { after 'else'.
+1:30-1:37 Unnecessary { after 'if' condition.
+1:152-1:159 Unnecessary { after 'for-of'.
+1:306-1:315 Unnecessary { after 'if' condition.
+2:14-3:3 Expected { after 'if' condition.
+5:15-6:3 Unnecessary { after 'if' condition.
+7:2-7:9 Unnecessary { after 'else'.
+2:2-2:7 Expected { after 'if' condition.
+2:7-2:13 Expected { after 'else'.
+1:22-1:40 Unnecessary { after 'for-of'.
+1:11-1:28 Unnecessary { after 'do'.
+2:2-2:7 Expected { after 'while' condition.
+1:22-1:67 Expected { after 'for-in'.
+1:31-1:46 Expected { after 'if' condition.
+1:52-1:67 Expected { after 'else'.
+2:2-2:7 Expected { after 'while' condition.
+1:8-1:15 Unnecessary { after 'if' condition.
+1:11-1:17 Expected { after 'if' condition.
+1:10-1:37 Unnecessary { after 'if' condition.
+1:10-1:28 Unnecessary { after 'if' condition.
+1:4-4:2 Unnecessary { after 'do'.
+1:10-1:15 Expected { after 'if' condition.
+1:8-1:16 Unnecessary { after 'if' condition.
+1:4-1:10 Expected { after 'do'.
+1:50-1:54 Expected { after 'if' condition.
+1:253-1:257 Expected { after 'else'.
+1:294-1:298 Expected { after 'else'.
+2:2-2:6 Expected { after 'if' condition.
+2:14-3:3 Expected { after 'if' condition.
+6:11-6:15 Expected { after 'if' condition.
+1:8-1:54 Unnecessary { after 'if' condition.
+1:8-1:42 Unnecessary { after 'if' condition.
+1:23-1:40 Unnecessary { after 'while' condition.
+1:23-1:40 Unnecessary { after 'while' condition.
+1:8-1:15 Unnecessary { after 'if' condition.
+2:8-2:15 Unnecessary { after 'if' condition.
+2:2-5:20 Expected { after 'while' condition.
+1:10-1:17 Unnecessary { after 'if' condition.
+1:4-1:12 Unnecessary { after 'do'.
+4:4-4:9 Expected { after 'for-in'.
+1:3-1:10 Unnecessary { after 'do'.
+1:8-1:37 Unnecessary { after 'if' condition.
+1:8-1:13 Unnecessary { after 'if' condition.
+1:18-1:23 Unnecessary { after 'else'.
+1:10-1:15 Expected { after 'if' condition.
+1:11-2:7 Expected { after 'if' condition.
+1:30-1:37 Unnecessary { after 'if' condition.
+1:152-1:159 Unnecessary { after 'for-of'.
+1:306-1:315 Unnecessary { after 'if' condition.
+3:11-5:7 Unnecessary { after 'if' condition.
+5:15-6:3 Unnecessary { after 'if' condition.
+7:2-7:9 Unnecessary { after 'else'.
+1:8-1:37 Unnecessary { after 'if' condition.
+1:43-1:49 Expected { after 'else'.
+1:8-1:15 Unnecessary { after 'if' condition.
+1:23-1:33 Unnecessary { after 'else'.
+1:8-1:30 Unnecessary { after 'if' condition.
+1:13-1:23 Unnecessary { after 'while' condition.
+1:11-1:17 Expected { after 'if' condition.
+1:33-1:39 Expected { after 'if' condition.
+1:10-1:18 Unnecessary { after 'if' condition.
+1:8-1:30 Unnecessary { after 'if' condition.
+1:17-1:29 Unnecessary { after 'else'.
+1:10-1:17 Unnecessary { after 'if' condition.
+2:2-2:18 Expected { after 'for' condition.
+1:10-1:16 Expected { after 'if' condition.
+1:3-1:10 Unnecessary { after 'do'.
+1:10-1:17 Unnecessary { after 'if' condition.
+1:22-4:2 Unnecessary { after 'for-of'.
+1:8-1:15 Unnecessary { after 'if' condition.
+1:8-1:18 Unnecessary { after 'if' condition.
+1:19-1:28 Unnecessary { after 'if' condition.
+1:10-1:38 Unnecessary { after 'if' condition.
+1:8-1:15 Unnecessary { after 'if' condition.
+2:2-2:7 Expected { after 'if' condition.
+1:8-1:13 Unnecessary { after 'if' condition.
+1:18-1:23 Unnecessary { after 'else'.
+1:13-1:18 Expected { after 'for' condition.
+1:22-1:38 Expected { after 'for-in'.
+1:21-1:38 Unnecessary { after 'else'.
+1:8-1:12 Unnecessary { after 'if' condition.
+1:10-1:30 Unnecessary { after 'if' condition.
+1:3-1:11 Unnecessary { after 'do'.
+1:8-1:37 Unnecessary { after 'if' condition.
+2:2-2:18 Expected { after 'for-of'.
+1:8-1:25 Unnecessary { after 'if' condition.
+1:21-1:27 Expected { after 'if' condition.
+1:8-1:14 Unnecessary { after 'if' condition.
+2:15-5:2 Unnecessary { after 'if' condition.
+1:8-1:15 Unnecessary { after 'if' condition.
+6:8-11:2 Unnecessary { after 'else'.
+1:8-1:18 Unnecessary { after 'if' condition.
+1:8-1:15 Unnecessary { after 'if' condition.
+1:8-1:15 Unnecessary { after 'if' condition.
+1:8-1:24 Unnecessary { after 'if' condition.
+1:3-1:10 Unnecessary { after 'do'.
+1:41-1:53 Unnecessary { after 'if' condition.
+2:6-5:2 Unnecessary { after 'else'.
+1:50-1:54 Expected { after 'if' condition.
+1:152-1:159 Unnecessary { after 'for-of'.
+1:253-1:257 Expected { after 'else'.
+1:294-1:298 Expected { after 'else'.
+1:306-1:315 Unnecessary { after 'if' condition.
+2:14-3:3 Expected { after 'if' condition.
+5:15-6:3 Unnecessary { after 'if' condition.
+7:2-7:9 Unnecessary { after 'else'.
+1:10-2:6 Expected { after 'if' condition.
+1:21-1:38 Unnecessary { after 'while' condition.
+1:22-1:38 Expected { after 'for-of'.
+2:8-2:15 Unnecessary { after 'if' condition.
+4:3-4:10 Unnecessary { after 'for' condition.
+1:11-1:27 Expected { after 'for' condition.
+1:7-1:24 Unnecessary { after 'if' condition.
+1:13-1:18 Expected { after 'while' condition.
+1:27-4:2 Unnecessary { after 'for' condition.
+1:8-1:12 Expected { after 'if' condition.
+1:18-1:22 Expected { after 'else'.
+1:50-1:54 Expected { after 'if' condition.
+1:83-1:87 Expected { after 'while' condition.
+1:91-1:95 Expected { after 'do'.
+1:116-1:120 Expected { after 'for' condition.
+1:134-1:138 Expected { after 'for-in'.
+1:242-1:245 Expected { after 'if' condition.
+1:253-1:257 Expected { after 'else'.
+1:276-1:286 Expected { after 'for' condition.
+1:283-1:286 Expected { after 'if' condition.
+1:294-1:298 Expected { after 'else'.
+1:326-1:327 Expected { after 'while' condition.
+2:2-2:6 Expected { after 'if' condition.
+2:14-3:3 Expected { after 'if' condition.
+6:11-6:15 Expected { after 'if' condition.
+2:2-2:17 Expected { after 'for-in'.
+1:8-1:13 Expected { after 'for' condition.
+1:8-1:24 Unnecessary { after 'if' condition.
+1:25-1:34 Unnecessary { after 'else'.
+1:14-3:3 Unnecessary { after 'while' condition.
+5:1-5:6 Expected { after 'for' condition.
+1:8-1:15 Unnecessary { after 'if' condition.
+1:10-4:2 Unnecessary { after 'if' condition.
+1:10-3:3 Unnecessary { after 'if' condition.
+1:50-1:54 Expected { after 'if' condition.
+1:152-1:159 Unnecessary { after 'for-of'.
+1:253-1:257 Expected { after 'else'.
+1:294-1:298 Expected { after 'else'.
+1:306-1:315 Unnecessary { after 'if' condition.
+3:11-5:7 Unnecessary { after 'if' condition.
+5:15-6:3 Unnecessary { after 'if' condition.
+7:2-7:9 Unnecessary { after 'else'.
+2:1-2:9 Unnecessary { after 'do'.
+1:21-1:31 Unnecessary { after 'while' condition.
+1:8-1:38 Unnecessary { after 'if' condition.
+1:8-1:42 Unnecessary { after 'if' condition.
+1:8-1:15 Unnecessary { after 'if' condition.
+2:2-3:22 Expected { after 'for-of'.
+1:10-1:17 Unnecessary { after 'if' condition.
+1:8-1:16 Unnecessary { after 'if' condition.
+3:1-3:6 Expected { after 'for-of'.
+1:8-1:23 Unnecessary { after 'if' condition.
+2:2-2:7 Expected { after 'for' condition.
+1:10-1:17 Unnecessary { after 'if' condition.
+1:8-1:15 Unnecessary { after 'if' condition.
+2:1-3:10 Unnecessary { after 'while' condition.
+1:8-1:25 Unnecessary { after 'if' condition.
+1:25-1:30 Expected { after 'else'.
+1:8-1:23 Unnecessary { after 'if' condition.
+1:21-1:29 Unnecessary { after 'else'.
+1:34-1:39 Expected { after 'if' condition.
+1:8-1:14 Unnecessary { after 'if' condition.
+1:17-1:29 Unnecessary { after 'else'.
+1:10-1:19 Unnecessary { after 'if' condition.
+2:2-2:8 Expected { after 'do'.
+1:22-1:42 Unnecessary { after 'for-in'.
