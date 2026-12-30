@@ -4,7 +4,7 @@ use oxc_macros::declare_oxc_lint;
 use oxc_syntax::operator::BinaryOperator;
 
 use crate::{
-    AstNode, context::LintContext, eslint_parity::utils::estree::identifier_name, rule::Rule,
+    AstNode, context::LintContext, eslint_parity::utils::estree_nodes::identifier_name, rule::Rule,
 };
 
 #[derive(Debug, Default, Clone)]

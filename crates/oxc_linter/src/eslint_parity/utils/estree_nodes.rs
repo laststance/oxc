@@ -8,6 +8,7 @@ use oxc_ast::{
     ast::{Argument, Expression, FunctionType, MemberExpression},
 };
 use oxc_semantic::{AstNode, NodeId};
+use oxc_span::GetSpan;
 
 use crate::context::LintContext;
 
@@ -77,9 +78,27 @@ pub fn default_value<'a>(node: AstKind<'a>) -> Option<&'a Expression<'a>> {
 
 /// Whether ESLint treats the file as an ES module.
 ///
-/// Its config makes every TypeScript file a module by default. Oxc calls one without `import` and
-/// `export` a script.
+/// Its config makes every `.ts` and `.tsx` file a module by default. Oxc calls one without `import`
+/// and `export` a script.
 pub fn is_module(ctx: &LintContext) -> bool {
-    let source_type = ctx.source_type();
-    source_type.is_module() || (source_type.is_typescript() && !source_type.is_commonjs())
+    let is_ts_file = || ctx.file_extension().is_some_and(|ext| ext == "ts" || ext == "tsx");
+    ctx.source_type().is_module() || is_ts_file()
+}
+
+/// Whether an assignment or a destructuring pattern writes to a member expression.
+pub fn is_assigned_member(member: NodeId, ctx: &LintContext) -> bool {
+    match parent(member, ctx).kind() {
+        AstKind::AssignmentExpression(assignment) => {
+            assignment.left.span() == ctx.nodes().get_node(member).span()
+        }
+        AstKind::ArrayAssignmentTarget(_) | AstKind::AssignmentTargetRest(_) => true,
+        // The member can also be the key or the default value
+        AstKind::AssignmentTargetPropertyProperty(property) => {
+            property.binding.span() == ctx.nodes().get_node(member).span()
+        }
+        AstKind::AssignmentTargetWithDefault(target) => {
+            target.binding.span() == ctx.nodes().get_node(member).span()
+        }
+        _ => false,
+    }
 }

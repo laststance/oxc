@@ -7,7 +7,7 @@ use oxc_span::{GetSpan, Span};
 use crate::{
     AstNode,
     context::LintContext,
-    eslint_parity::utils::estree::{is_function, parent},
+    eslint_parity::utils::estree_nodes::{is_function, parent},
     rule::Rule,
 };
 

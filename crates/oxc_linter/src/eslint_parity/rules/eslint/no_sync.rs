@@ -8,7 +8,7 @@ use oxc_macros::declare_oxc_lint;
 use crate::{
     AstNode,
     context::LintContext,
-    eslint_parity::utils::estree::is_function,
+    eslint_parity::utils::estree_nodes::is_function,
     rule::{DefaultRuleConfig, Rule},
 };
 

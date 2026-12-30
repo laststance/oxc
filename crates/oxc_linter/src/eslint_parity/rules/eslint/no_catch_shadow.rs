@@ -61,7 +61,7 @@ impl Rule for NoCatchShadow {
             let scope = scopes.scope_of(node.id(), ctx);
             let Some(outer) = scopes.scopes[scope].upper else { continue };
             if scopes.variable_by_name(outer, &id.name).is_some()
-                || scopes.configured_global(&id.name, ctx).is_some()
+                || scopes.has_undeclared_global(&id.name, ctx)
             {
                 ctx.diagnostic(
                     OxcDiagnostic::warn(format!(

@@ -13,7 +13,7 @@
 //! Building it walks the whole program, so a rule creates it once per file, and only after it found
 //! something to check.
 
-use javascript_globals::{GLOBALS, GLOBALS_BUILTIN};
+use javascript_globals::GLOBALS;
 use rustc_hash::FxHashMap;
 use smallvec::SmallVec;
 
@@ -24,7 +24,9 @@ use oxc_semantic::NodeId;
 use oxc_span::{GetSpan, Span};
 use oxc_syntax::scope::ScopeFlags;
 
-use crate::{config::GlobalValue, context::LintContext, eslint_parity::utils::estree::is_module};
+use crate::{
+    config::GlobalValue, context::LintContext, eslint_parity::utils::estree_nodes::is_module,
+};
 
 define_index_type! {
     pub struct ScopeIndex = u32;
@@ -95,8 +97,6 @@ impl ScopeKind {
 #[derive(Debug)]
 pub struct Scope<'a> {
     pub kind: ScopeKind,
-    /// Node that opens the scope.
-    pub block: NodeId,
     pub upper: Option<ScopeIndex>,
     pub child_scopes: Vec<ScopeIndex>,
     /// Closest scope that holds `var` declarations.
@@ -145,8 +145,6 @@ pub struct Definition {
     pub name: Span,
     /// The declarator, function, class, catch clause or import specifier.
     pub node: NodeId,
-    /// The variable or import declaration around `node`.
-    pub parent: Option<NodeId>,
 }
 
 #[derive(Debug, Clone, Copy)]
@@ -210,6 +208,8 @@ impl<'a> ScopeManager<'a> {
             infer_scope: None,
             is_typescript: ctx.source_type().is_typescript(),
             is_module: is_module(ctx),
+            has_block_scopes: ctx.source_type().is_typescript() || ecma_version(ctx) >= 2015,
+            has_strict_mode: ecma_version(ctx) >= 5,
         };
         builder.build(program);
         let mut manager = builder.manager;
@@ -273,8 +273,17 @@ impl<'a> ScopeManager<'a> {
         (value != GlobalValue::Off).then_some(value)
     }
 
+    /// Whether the global scope has a variable that is not declared in the code.
+    pub fn has_undeclared_global(&self, name: &str, ctx: &LintContext<'a>) -> bool {
+        self.configured_global(name, ctx).is_some()
+            || (ctx.source_type().is_typescript()
+                && (TS_LIB_VALUES.binary_search(&name).is_ok()
+                    || TS_LIB_TYPES.binary_search(&name).is_ok()))
+    }
+
     /// Resolves references to globals that the code does not declare.
     fn add_configured_globals(&mut self, ctx: &LintContext<'a>) {
+        let is_typescript = ctx.source_type().is_typescript();
         // `var Object` at the top of a script is still the built-in global
         for variable in self.scopes[Self::GLOBAL].variables.clone() {
             let name = self.variables[variable].name;
@@ -282,18 +291,17 @@ impl<'a> ScopeManager<'a> {
         }
         for reference in std::mem::take(&mut self.scopes[Self::GLOBAL].through) {
             let name = self.references[reference].identifier.name;
-            let variable = match self.variable_in(Self::GLOBAL, name) {
-                Some(variable) if self.variables[variable].global.is_some() => variable,
-                _ => {
-                    let Some(value) = self.configured_global(name, ctx) else {
-                        self.scopes[Self::GLOBAL].through.push(reference);
-                        continue;
-                    };
-                    let variable = self.variable(Self::GLOBAL, name);
-                    self.variables[variable].global = Some(value);
-                    variable
-                }
-            };
+            let global = self.configured_global(name, ctx);
+            let is_in_lib = is_typescript
+                && (TS_LIB_VALUES.binary_search(&name).is_ok()
+                    || (self.references[reference].space != Space::Value
+                        && TS_LIB_TYPES.binary_search(&name).is_ok()));
+            if global.is_none() && !is_in_lib {
+                self.scopes[Self::GLOBAL].through.push(reference);
+                continue;
+            }
+            let variable = self.variable(Self::GLOBAL, name);
+            self.variables[variable].global = global;
             self.references[reference].resolved = Some(variable);
             self.variables[variable].references.push(reference);
         }
@@ -333,7 +341,7 @@ impl<'a> ScopeManager<'a> {
             }
         }
         let variable = &mut self.variables[variable];
-        variable.defs.push(Definition { kind, name: identifier.span, node, parent });
+        variable.defs.push(Definition { kind, name: identifier.span, node });
         // A string can name an enum member, and then there is no identifier
         variable.identifiers.push(identifier);
     }
@@ -376,25 +384,150 @@ impl<'a> ScopeManager<'a> {
     }
 }
 
-/// Names in ESLint's list of ECMAScript globals that `javascript_globals` leaves out.
-fn is_extra_builtin(name: &str) -> bool {
-    matches!(
-        name,
-        "constructor"
-            | "hasOwnProperty"
-            | "isPrototypeOf"
-            | "propertyIsEnumerable"
-            | "toLocaleString"
-            | "toString"
-            | "valueOf"
-            | "Temporal"
-    )
+/// Globals from the `lib.d.ts` files of TypeScript that are both a value and a type.
+///
+/// `@typescript-eslint/scope-manager` declares them in every file, whatever the config says. The
+/// list is sorted.
+#[rustfmt::skip]
+const TS_LIB_VALUES: [&str; 48] = [
+    "AggregateError", "Array", "ArrayBuffer", "AsyncDisposableStack", "Atomics", "BigInt",
+    "BigInt64Array", "BigUint64Array", "Boolean", "DataView", "Date", "DisposableStack",
+    "Error", "EvalError", "FinalizationRegistry", "Float16Array", "Float32Array",
+    "Float64Array", "Function", "Int16Array", "Int32Array", "Int8Array", "Intl", "Iterator",
+    "JSON", "Map", "Math", "Number", "Object", "RangeError", "ReferenceError", "Reflect",
+    "RegExp", "Set", "SharedArrayBuffer", "String", "SuppressedError", "SyntaxError",
+    "Temporal", "TypeError", "URIError", "Uint16Array", "Uint32Array", "Uint8Array",
+    "Uint8ClampedArray", "WeakMap", "WeakRef", "WeakSet",
+];
+
+/// Same for names that it knows as a type only. `Promise` and `Symbol` are among them.
+#[rustfmt::skip]
+const TS_LIB_TYPES: [&str; 148] = [
+    "AbstractModuleSource", "AggregateErrorConstructor", "ArrayBufferConstructor",
+    "ArrayBufferLike", "ArrayBufferTypes", "ArrayBufferView", "ArrayConstructor",
+    "ArrayIterator", "ArrayLike", "AsyncDisposable", "AsyncDisposableStackConstructor",
+    "AsyncGenerator", "AsyncGeneratorFunction", "AsyncGeneratorFunctionConstructor",
+    "AsyncIterable", "AsyncIterableIterator", "AsyncIterator", "AsyncIteratorObject",
+    "Awaited", "BigInt64ArrayConstructor", "BigIntConstructor",
+    "BigIntToLocaleStringOptions", "BigUint64ArrayConstructor", "BooleanConstructor",
+    "BuiltinIteratorReturn", "CallableFunction", "Capitalize",
+    "ClassAccessorDecoratorContext", "ClassAccessorDecoratorResult",
+    "ClassAccessorDecoratorTarget", "ClassDecorator", "ClassDecoratorContext",
+    "ClassFieldDecoratorContext", "ClassGetterDecoratorContext",
+    "ClassMemberDecoratorContext", "ClassMethodDecoratorContext",
+    "ClassSetterDecoratorContext", "ConcatArray", "ConstructorParameters",
+    "DataViewConstructor", "DateConstructor", "DecoratorContext", "DecoratorMetadata",
+    "DecoratorMetadataObject", "Disposable", "DisposableStackConstructor",
+    "ErrorConstructor", "ErrorOptions", "EvalErrorConstructor", "Exclude", "Extract",
+    "FinalizationRegistryConstructor", "FlatArray", "Float16ArrayConstructor",
+    "Float32ArrayConstructor", "Float64ArrayConstructor", "FunctionConstructor",
+    "Generator", "GeneratorFunction", "GeneratorFunctionConstructor", "IArguments",
+    "ImportAssertions", "ImportAttributes", "ImportCallOptions", "ImportMeta",
+    "InstanceType", "Int16ArrayConstructor", "Int32ArrayConstructor",
+    "Int8ArrayConstructor", "Iterable", "IterableIterator", "IteratorConstructor",
+    "IteratorObject", "IteratorResult", "IteratorReturnResult", "IteratorYieldResult",
+    "Lowercase", "MapConstructor", "MapIterator", "MethodDecorator", "NewableFunction",
+    "NoInfer", "NonNullable", "NumberConstructor", "ObjectConstructor", "Omit",
+    "OmitThisParameter", "ParameterDecorator", "Parameters", "Partial", "Pick", "Promise",
+    "PromiseConstructor", "PromiseConstructorLike", "PromiseFulfilledResult", "PromiseLike",
+    "PromiseRejectedResult", "PromiseSettledResult", "PromiseWithResolvers",
+    "PropertyDecorator", "PropertyDescriptor", "PropertyDescriptorMap", "PropertyKey",
+    "ProxyConstructor", "ProxyHandler", "RangeErrorConstructor", "RawJSON", "Readonly",
+    "ReadonlyArray", "ReadonlyMap", "ReadonlySet", "ReadonlySetLike", "Record",
+    "ReferenceErrorConstructor", "RegExpConstructor", "RegExpExecArray",
+    "RegExpIndicesArray", "RegExpMatchArray", "RegExpStringIterator", "Required",
+    "ReturnType", "SetConstructor", "SetIterator", "SharedArrayBufferConstructor",
+    "StringConstructor", "StringIterator", "SuppressedErrorConstructor", "Symbol",
+    "SymbolConstructor", "SyntaxErrorConstructor", "TemplateStringsArray",
+    "ThisParameterType", "ThisType", "TypeErrorConstructor", "TypedPropertyDescriptor",
+    "URIErrorConstructor", "Uint16ArrayConstructor", "Uint32ArrayConstructor",
+    "Uint8ArrayConstructor", "Uint8ClampedArrayConstructor", "Uncapitalize", "Uppercase",
+    "WeakKey", "WeakKeyTypes", "WeakMapConstructor", "WeakRefConstructor",
+    "WeakSetConstructor", "const",
+];
+
+/// Reads an option from `languageOptions` of an ESLint config.
+///
+/// Oxlint has no such options, so the comparison with the original passes them in `settings`.
+///
+/// @param `path` - Path below `languageOptions`, such as `/ecmaVersion`.
+pub fn language_option<'c>(ctx: &'c LintContext, path: &str) -> Option<&'c serde_json::Value> {
+    ctx.settings().json.as_ref()?.get("languageOptions")?.pointer(path)
+}
+
+/// Year of the ECMAScript version that a config asks for with `languageOptions.ecmaVersion`.
+///
+/// ES3 and ES5 keep their numbers. Without the option, this is the version that ESLint uses by
+/// default.
+pub fn ecma_version(ctx: &LintContext) -> u64 {
+    let version = language_option(ctx, "/ecmaVersion").and_then(serde_json::Value::as_u64);
+    match version {
+        Some(version @ 6..2015) => version + 2009,
+        Some(version) => version,
+        None => 2026,
+    }
+}
+
+/// ECMAScript version that added a global. This is the list in `eslint/conf/globals.js`.
+///
+/// `javascript_globals` leaves out names such as `toString`, and has no list for ES5.
+fn builtin_since(name: &str) -> Option<u64> {
+    Some(match name {
+        "Array"
+        | "Boolean"
+        | "constructor"
+        | "Date"
+        | "decodeURI"
+        | "decodeURIComponent"
+        | "encodeURI"
+        | "encodeURIComponent"
+        | "Error"
+        | "escape"
+        | "eval"
+        | "EvalError"
+        | "Function"
+        | "hasOwnProperty"
+        | "Infinity"
+        | "isFinite"
+        | "isNaN"
+        | "isPrototypeOf"
+        | "Math"
+        | "NaN"
+        | "Number"
+        | "Object"
+        | "parseFloat"
+        | "parseInt"
+        | "propertyIsEnumerable"
+        | "RangeError"
+        | "ReferenceError"
+        | "RegExp"
+        | "String"
+        | "SyntaxError"
+        | "toLocaleString"
+        | "toString"
+        | "TypeError"
+        | "undefined"
+        | "unescape"
+        | "URIError"
+        | "valueOf" => 3,
+        "JSON" => 5,
+        "ArrayBuffer" | "DataView" | "Float32Array" | "Float64Array" | "Int16Array"
+        | "Int32Array" | "Int8Array" | "Intl" | "Map" | "Promise" | "Proxy" | "Reflect" | "Set"
+        | "Symbol" | "Uint16Array" | "Uint32Array" | "Uint8Array" | "Uint8ClampedArray"
+        | "WeakMap" | "WeakSet" => 2015,
+        "Atomics" | "SharedArrayBuffer" => 2017,
+        "BigInt" | "BigInt64Array" | "BigUint64Array" | "globalThis" => 2020,
+        "AggregateError" | "FinalizationRegistry" | "WeakRef" => 2021,
+        "Float16Array" | "Iterator" => 2025,
+        "AsyncDisposableStack" | "DisposableStack" | "SuppressedError" | "Temporal" => 2026,
+        _ => return None,
+    })
 }
 
 /// Reads a global that an environment or the file type provides.
 fn environment_global(name: &str, ctx: &LintContext) -> Option<GlobalValue> {
-    if GLOBALS_BUILTIN.contains_key(name) || is_extra_builtin(name) {
-        return Some(GlobalValue::Readonly);
+    if let Some(since) = builtin_since(name) {
+        return (since <= ecma_version(ctx)).then_some(GlobalValue::Readonly);
     }
     if ctx.source_type().is_commonjs() {
         match name {
@@ -403,7 +536,12 @@ fn environment_global(name: &str, ctx: &LintContext) -> Option<GlobalValue> {
             _ => {}
         }
     }
-    ctx.env().iter().find_map(|env| GLOBALS.get(env)?.get(name)).map(|value| (*value).into())
+    ctx.env()
+        .iter()
+        // Oxlint turns on this environment by default. The list above replaces it.
+        .filter(|env| *env != "builtin")
+        .find_map(|env| GLOBALS.get(env)?.get(name))
+        .map(|value| (*value).into())
 }
 
 /// Collects `/* global a, b:writable */` comments.
@@ -635,6 +773,10 @@ struct Builder<'a> {
     infer_scope: Option<ScopeIndex>,
     is_typescript: bool,
     is_module: bool,
+    /// Blocks have no scope before ES2015.
+    has_block_scopes: bool,
+    /// There is no strict mode before ES5.
+    has_strict_mode: bool,
 }
 
 /// What a write reference assigns.
@@ -653,7 +795,8 @@ impl<'a> Builder<'a> {
             self.enter(ScopeKind::Function, block, has_directive);
             self.define_arguments();
         } else {
-            self.manager.scopes[ScopeManager::GLOBAL].is_strict = has_directive;
+            self.manager.scopes[ScopeManager::GLOBAL].is_strict =
+                self.has_strict_mode && has_directive;
             if self.is_module {
                 self.enter(ScopeKind::Module, block, false);
             }
@@ -669,7 +812,6 @@ impl<'a> Builder<'a> {
     fn enter_first(&mut self, block: NodeId) {
         self.manager.scopes.push(Scope {
             kind: ScopeKind::Global,
-            block,
             upper: None,
             child_scopes: Vec::new(),
             variable_scope: ScopeManager::GLOBAL,
@@ -688,13 +830,13 @@ impl<'a> Builder<'a> {
         let upper = self.current;
         let scopes = &mut self.manager.scopes;
         let index = scopes.next_idx();
-        let is_strict = scopes[upper].is_strict || kind.is_always_strict() || has_directive;
+        let is_strict = self.has_strict_mode
+            && (scopes[upper].is_strict || kind.is_always_strict() || has_directive);
         let variable_scope =
             if kind.is_variable_scope() { index } else { scopes[upper].variable_scope };
         scopes[upper].child_scopes.push(index);
         scopes.push(Scope {
             kind,
-            block,
             upper: Some(upper),
             child_scopes: Vec::new(),
             variable_scope,
@@ -1031,9 +1173,13 @@ impl<'a> Visit<'a> for Builder<'a> {
     }
 
     fn visit_block_statement(&mut self, block: &BlockStatement<'a>) {
-        self.enter(ScopeKind::Block, block.node_id(), false);
+        if self.has_block_scopes {
+            self.enter(ScopeKind::Block, block.node_id(), false);
+        }
         self.visit_statements(&block.body);
-        self.leave();
+        if self.has_block_scopes {
+            self.leave();
+        }
     }
 
     fn visit_catch_clause(&mut self, clause: &CatchClause<'a>) {
@@ -1060,9 +1206,13 @@ impl<'a> Visit<'a> for Builder<'a> {
 
     fn visit_switch_statement(&mut self, statement: &SwitchStatement<'a>) {
         self.visit_expression(&statement.discriminant);
-        self.enter(ScopeKind::Switch, statement.node_id(), false);
+        if self.has_block_scopes {
+            self.enter(ScopeKind::Switch, statement.node_id(), false);
+        }
         self.visit_switch_cases(&statement.cases);
-        self.leave();
+        if self.has_block_scopes {
+            self.leave();
+        }
     }
 
     fn visit_for_statement(&mut self, statement: &ForStatement<'a>) {

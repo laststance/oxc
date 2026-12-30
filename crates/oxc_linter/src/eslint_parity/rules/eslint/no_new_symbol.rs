@@ -5,7 +5,7 @@ use oxc_span::GetSpan;
 
 use crate::{
     context::LintContext,
-    eslint_parity::utils::{estree::identifier_name, scope_manager::ScopeManager},
+    eslint_parity::utils::{estree_nodes::identifier_name, scope_manager::ScopeManager},
     rule::Rule,
 };
 

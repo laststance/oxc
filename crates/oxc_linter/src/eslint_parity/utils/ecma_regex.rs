@@ -7,9 +7,9 @@ use std::fmt;
 
 /// A compiled pattern. It works like `new RegExp(pattern, flags).test(text)` without the `g` flag.
 #[derive(Clone)]
-pub struct JsRegex(regress::Regex, String);
+pub struct EcmaRegex(regress::Regex, String);
 
-impl JsRegex {
+impl EcmaRegex {
     /// # Errors
     /// Returns the reason if JavaScript would throw a `SyntaxError` for this pattern.
     pub fn new(pattern: &str, flags: &str) -> Result<Self, String> {
@@ -23,7 +23,7 @@ impl JsRegex {
     }
 }
 
-impl fmt::Debug for JsRegex {
+impl fmt::Debug for EcmaRegex {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         f.write_str(&self.1)
     }

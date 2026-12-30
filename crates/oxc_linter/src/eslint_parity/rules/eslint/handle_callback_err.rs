@@ -6,7 +6,7 @@ use oxc_span::GetSpan;
 use crate::{
     context::LintContext,
     eslint_parity::utils::{
-        js_regex::JsRegex,
+        ecma_regex::EcmaRegex,
         scope_manager::{DefinitionKind, ScopeManager},
     },
     rule::{DefaultRuleConfig, Rule},
@@ -19,7 +19,7 @@ pub struct HandleCallbackErr(Box<ErrorName>);
 #[derive(Debug, Clone)]
 enum ErrorName {
     Exact(String),
-    Pattern(JsRegex),
+    Pattern(EcmaRegex),
 }
 
 impl Default for HandleCallbackErr {
@@ -73,7 +73,7 @@ impl Rule for HandleCallbackErr {
             return Ok(Self::default());
         }
         Ok(Self(Box::new(if name.starts_with('^') {
-            ErrorName::Pattern(JsRegex::new(&name, "u").map_err(serde::de::Error::custom)?)
+            ErrorName::Pattern(EcmaRegex::new(&name, "u").map_err(serde::de::Error::custom)?)
         } else {
             ErrorName::Exact(name)
         })))
