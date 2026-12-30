@@ -12,13 +12,15 @@ cargo="$HOME/.cargo/bin/cargo"
 if [ "${2:-}" != "--continue" ]; then
   if [ -n "$(git status --porcelain)" ]; then echo "commit first" && exit 1; fi
   git merge --no-commit --no-ff "port/$name" >/dev/null || true
-  # The harness, the linter core and generated files are the main branch's own. A worker sends
-  # harness fixes as single commits, so its copy of these files is never newer.
-  git ls-tree -r --name-only HEAD -- tasks/eslint_parity tasks/linter_codegen crates/oxc_macros \
-    crates/oxc_linter/src/generated \
-    crates/oxc_linter/src/eslint_parity/{case,tests,mod}.rs \
-    crates/oxc_linter/src/eslint_parity/{rules,utils}/mod.rs \
-    crates/oxc_linter/src/{rule,lib}.rs crates/oxc_linter/src/{config,context,service} |
+  # Generated files are written again below
+  mine=(crates/oxc_linter/src/generated crates/oxc_linter/src/eslint_parity/{rules,utils}/mod.rs)
+  # Without the newest harness, the branch has an old copy of it and of the linter core
+  if ! git merge-base --is-ancestor harness-stable "port/$name"; then
+    mine+=(tasks/eslint_parity tasks/linter_codegen crates/oxc_macros
+      crates/oxc_linter/src/eslint_parity/{case,tests,mod}.rs
+      crates/oxc_linter/src/{rule,lib}.rs crates/oxc_linter/src/{config,context,service})
+  fi
+  git ls-tree -r --name-only HEAD -- "${mine[@]}" |
     grep -vE 'counterexamples/|not-supported' | xargs git checkout HEAD --
   # Recorded cases and snapshots are written again below, so either side will do
   git diff --name-only --diff-filter=U |
