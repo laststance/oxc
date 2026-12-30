@@ -30,9 +30,10 @@ function applyFix(code, { range, text }) {
 /**
  * @param name - npm name of the original plugin.
  * @param testCase - A recorded case, or one made by a property test.
+ * @param canChangeParser - Whether to try the TypeScript parser when the named one fails.
  * @returns Every report in source order, or `fatal` when the original cannot parse the code.
  */
-export async function lintWithOriginal(name, testCase) {
+export async function lintWithOriginal(name, testCase, canChangeParser = true) {
   const { rules, plugin } = await load(name);
   const { language } = testCase;
   const typescript = isTypeScript(testCase);
@@ -73,8 +74,14 @@ export async function lintWithOriginal(name, testCase) {
     return { crash: error.message.split("\n")[0] };
   }
   const fatal = messages.find((message) => message.fatal);
+  // Oxc always reads the newest syntax. An older `ecmaVersion` must not send plain JavaScript to
+  // the TypeScript parser below, because that one builds a slightly different tree.
+  if (fatal && canChangeParser && !typescript && !babel && language.ecmaVersion) {
+    const retry = await lintWithOriginal(name, { ...testCase, language: { ...language, ecmaVersion: undefined } }, false);
+    if (retry.reports) return retry;
+  }
   // Some tests hold TypeScript but name no parser. Oxc reads both, so the original should too.
-  if (fatal && !typescript) {
+  if (fatal && canChangeParser && !typescript) {
     const retry = await lintWithOriginal(name, { ...testCase, language: { ...language, parser: "@typescript-eslint/parser", jsx: true } });
     return retry.reports ? retry : { fatal: fatal.message };
   }
