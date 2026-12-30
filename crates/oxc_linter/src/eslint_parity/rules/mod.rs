@@ -195,6 +195,7 @@ pub(crate) mod eslint {
     pub mod no_void;
     pub mod no_warning_comments;
     pub mod no_whitespace_before_property;
+    pub mod no_with;
     pub mod nonblock_statement_body_position;
     pub mod object_curly_newline;
     pub mod object_curly_spacing;

@@ -1,0 +1,2 @@
+{"plugin":"eslint","rule":"no-with","code":"foo.bar()","options":[],"settings":{"languageOptions":{"ecmaVersion":5}},"env":{},"globals":{},"path":"test.js","script":true,"cross_module":false,"expected":[]}
+{"plugin":"eslint","rule":"no-with","code":"with(foo) { bar() }","options":[],"settings":{"languageOptions":{"ecmaVersion":5}},"env":{},"globals":{},"path":"test.js","script":true,"cross_module":false,"expected":[{"message":"Unexpected use of 'with' statement.","line":1,"column":1,"endLine":1,"endColumn":5}]}
