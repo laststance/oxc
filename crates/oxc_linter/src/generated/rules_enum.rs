@@ -9,6 +9,7 @@
 )]
 pub use crate::eslint_parity::rules::eslint::no_debugger::NoDebugger as EslintParityEslintNoDebugger;
 pub use crate::eslint_parity::rules::eslint::rest_spread_spacing::RestSpreadSpacing as EslintParityEslintRestSpreadSpacing;
+pub use crate::eslint_parity::rules::expo::no_dynamic_env_var::NoDynamicEnvVar as EslintParityExpoNoDynamicEnvVar;
 pub use crate::eslint_parity::rules::sort_keys_fix::sort_keys_fix::SortKeysFix as EslintParitySortKeysFixSortKeysFix;
 #[cfg(feature = "ruledocs")]
 use crate::rule::RuleInfo;
@@ -1812,6 +1813,7 @@ pub enum RuleEnum {
     VueValidNextTick(VueValidNextTick),
     EslintParityEslintNoDebugger(EslintParityEslintNoDebugger),
     EslintParityEslintRestSpreadSpacing(EslintParityEslintRestSpreadSpacing),
+    EslintParityExpoNoDynamicEnvVar(EslintParityExpoNoDynamicEnvVar),
     EslintParitySortKeysFixSortKeysFix(EslintParitySortKeysFixSortKeysFix),
 }
 const IMPORT_CONSISTENT_TYPE_SPECIFIER_STYLE_ID: usize = 0usize;
@@ -2705,8 +2707,9 @@ const VUE_VALID_DEFINE_PROPS_ID: usize = 887usize;
 const VUE_VALID_NEXT_TICK_ID: usize = 888usize;
 const ESLINT_PARITY_ESLINT_NO_DEBUGGER_ID: usize = 889usize;
 const ESLINT_PARITY_ESLINT_REST_SPREAD_SPACING_ID: usize = 890usize;
-const ESLINT_PARITY_SORT_KEYS_FIX_SORT_KEYS_FIX_ID: usize = 891usize;
-static RULE_NAMES: [&str; 892usize] = [
+const ESLINT_PARITY_EXPO_NO_DYNAMIC_ENV_VAR_ID: usize = 891usize;
+const ESLINT_PARITY_SORT_KEYS_FIX_SORT_KEYS_FIX_ID: usize = 892usize;
+static RULE_NAMES: [&str; 893usize] = [
     ImportConsistentTypeSpecifierStyle::NAME,
     ImportDefault::NAME,
     ImportExport::NAME,
@@ -3598,6 +3601,7 @@ static RULE_NAMES: [&str; 892usize] = [
     VueValidNextTick::NAME,
     EslintParityEslintNoDebugger::NAME,
     EslintParityEslintRestSpreadSpacing::NAME,
+    EslintParityExpoNoDynamicEnvVar::NAME,
     EslintParitySortKeysFixSortKeysFix::NAME,
 ];
 impl RuleEnum {
@@ -4638,6 +4642,7 @@ impl RuleEnum {
             Self::EslintParityEslintRestSpreadSpacing(_) => {
                 ESLINT_PARITY_ESLINT_REST_SPREAD_SPACING_ID
             }
+            Self::EslintParityExpoNoDynamicEnvVar(_) => ESLINT_PARITY_EXPO_NO_DYNAMIC_ENV_VAR_ID,
             Self::EslintParitySortKeysFixSortKeysFix(_) => {
                 ESLINT_PARITY_SORT_KEYS_FIX_SORT_KEYS_FIX_ID
             }
@@ -5731,6 +5736,7 @@ impl RuleEnum {
             Self::EslintParityEslintRestSpreadSpacing(_) => {
                 EslintParityEslintRestSpreadSpacing::CATEGORY
             }
+            Self::EslintParityExpoNoDynamicEnvVar(_) => EslintParityExpoNoDynamicEnvVar::CATEGORY,
             Self::EslintParitySortKeysFixSortKeysFix(_) => {
                 EslintParitySortKeysFixSortKeysFix::CATEGORY
             }
@@ -6754,6 +6760,7 @@ impl RuleEnum {
             Self::EslintParityEslintRestSpreadSpacing(_) => {
                 EslintParityEslintRestSpreadSpacing::FIX
             }
+            Self::EslintParityExpoNoDynamicEnvVar(_) => EslintParityExpoNoDynamicEnvVar::FIX,
             Self::EslintParitySortKeysFixSortKeysFix(_) => EslintParitySortKeysFixSortKeysFix::FIX,
         }
     }
@@ -8070,6 +8077,9 @@ impl RuleEnum {
             Self::EslintParityEslintNoDebugger(_) => EslintParityEslintNoDebugger::documentation(),
             Self::EslintParityEslintRestSpreadSpacing(_) => {
                 EslintParityEslintRestSpreadSpacing::documentation()
+            }
+            Self::EslintParityExpoNoDynamicEnvVar(_) => {
+                EslintParityExpoNoDynamicEnvVar::documentation()
             }
             Self::EslintParitySortKeysFixSortKeysFix(_) => {
                 EslintParitySortKeysFixSortKeysFix::documentation()
@@ -10651,6 +10661,10 @@ impl RuleEnum {
                 EslintParityEslintRestSpreadSpacing::config_schema(generator)
                     .or_else(|| EslintParityEslintRestSpreadSpacing::schema(generator))
             }
+            Self::EslintParityExpoNoDynamicEnvVar(_) => {
+                EslintParityExpoNoDynamicEnvVar::config_schema(generator)
+                    .or_else(|| EslintParityExpoNoDynamicEnvVar::schema(generator))
+            }
             Self::EslintParitySortKeysFixSortKeysFix(_) => {
                 EslintParitySortKeysFixSortKeysFix::config_schema(generator)
                     .or_else(|| EslintParitySortKeysFixSortKeysFix::schema(generator))
@@ -11552,6 +11566,7 @@ impl RuleEnum {
             Self::EslintParityEslintRestSpreadSpacing(_) => {
                 EslintParityEslintRestSpreadSpacing::PLUGIN
             }
+            Self::EslintParityExpoNoDynamicEnvVar(_) => EslintParityExpoNoDynamicEnvVar::PLUGIN,
             Self::EslintParitySortKeysFixSortKeysFix(_) => {
                 EslintParitySortKeysFixSortKeysFix::PLUGIN
             }
@@ -13615,6 +13630,7 @@ impl RuleEnum {
             Self::VueValidNextTick(rule) => rule.run(node, ctx),
             Self::EslintParityEslintNoDebugger(rule) => rule.run(node, ctx),
             Self::EslintParityEslintRestSpreadSpacing(rule) => rule.run(node, ctx),
+            Self::EslintParityExpoNoDynamicEnvVar(rule) => rule.run(node, ctx),
             Self::EslintParitySortKeysFixSortKeysFix(rule) => rule.run(node, ctx),
         }
     }
@@ -14524,6 +14540,7 @@ impl RuleEnum {
             Self::VueValidNextTick(rule) => rule.run_once(ctx),
             Self::EslintParityEslintNoDebugger(rule) => rule.run_once(ctx),
             Self::EslintParityEslintRestSpreadSpacing(rule) => rule.run_once(ctx),
+            Self::EslintParityExpoNoDynamicEnvVar(rule) => rule.run_once(ctx),
             Self::EslintParitySortKeysFixSortKeysFix(rule) => rule.run_once(ctx),
         }
     }
@@ -15431,6 +15448,7 @@ impl RuleEnum {
             Self::VueValidNextTick(rule) => rule.should_run(ctx),
             Self::EslintParityEslintNoDebugger(rule) => rule.should_run(ctx),
             Self::EslintParityEslintRestSpreadSpacing(rule) => rule.should_run(ctx),
+            Self::EslintParityExpoNoDynamicEnvVar(rule) => rule.should_run(ctx),
             Self::EslintParitySortKeysFixSortKeysFix(rule) => rule.should_run(ctx),
         }
     }
@@ -16476,6 +16494,7 @@ impl RuleEnum {
             Self::EslintParityEslintRestSpreadSpacing(_) => {
                 EslintParityEslintRestSpreadSpacing::FLAGS
             }
+            Self::EslintParityExpoNoDynamicEnvVar(_) => EslintParityExpoNoDynamicEnvVar::FLAGS,
             Self::EslintParitySortKeysFixSortKeysFix(_) => {
                 EslintParitySortKeysFixSortKeysFix::FLAGS
             }
@@ -17575,6 +17594,7 @@ impl RuleEnum {
             Self::EslintParityEslintRestSpreadSpacing(_) => {
                 EslintParityEslintRestSpreadSpacing::VERSION
             }
+            Self::EslintParityExpoNoDynamicEnvVar(_) => EslintParityExpoNoDynamicEnvVar::VERSION,
             Self::EslintParitySortKeysFixSortKeysFix(_) => {
                 EslintParitySortKeysFixSortKeysFix::VERSION
             }
@@ -18603,6 +18623,7 @@ impl RuleEnum {
             Self::EslintParityEslintRestSpreadSpacing(_) => {
                 EslintParityEslintRestSpreadSpacing::INFO
             }
+            Self::EslintParityExpoNoDynamicEnvVar(_) => EslintParityExpoNoDynamicEnvVar::INFO,
             Self::EslintParitySortKeysFixSortKeysFix(_) => EslintParitySortKeysFixSortKeysFix::INFO,
         }
     }
@@ -19504,6 +19525,7 @@ impl RuleEnum {
             Self::VueValidNextTick(rule) => rule.types_info(),
             Self::EslintParityEslintNoDebugger(rule) => rule.types_info(),
             Self::EslintParityEslintRestSpreadSpacing(rule) => rule.types_info(),
+            Self::EslintParityExpoNoDynamicEnvVar(rule) => rule.types_info(),
             Self::EslintParitySortKeysFixSortKeysFix(rule) => rule.types_info(),
         }
     }
@@ -20400,6 +20422,7 @@ impl RuleEnum {
             Self::VueValidNextTick(rule) => rule.run_info(),
             Self::EslintParityEslintNoDebugger(rule) => rule.run_info(),
             Self::EslintParityEslintRestSpreadSpacing(rule) => rule.run_info(),
+            Self::EslintParityExpoNoDynamicEnvVar(rule) => rule.run_info(),
             Self::EslintParitySortKeysFixSortKeysFix(rule) => rule.run_info(),
         }
     }
@@ -21448,6 +21471,7 @@ pub static ESLINT_PARITY_RULES: std::sync::LazyLock<Vec<RuleEnum>> =
             RuleEnum::EslintParityEslintRestSpreadSpacing(
                 EslintParityEslintRestSpreadSpacing::default(),
             ),
+            RuleEnum::EslintParityExpoNoDynamicEnvVar(EslintParityExpoNoDynamicEnvVar::default()),
             RuleEnum::EslintParitySortKeysFixSortKeysFix(
                 EslintParitySortKeysFixSortKeysFix::default(),
             ),

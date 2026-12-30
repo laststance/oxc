@@ -1,0 +1,5 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+1:36-1:67 Unexpected dynamic access. Cannot dynamically access dynamicVar from process.env
+1:7-1:36 Unexpected dynamic access. Cannot dynamically access MY_VAR from process.env
