@@ -234,7 +234,16 @@ pub fn resolve_declarator<'a>(
     identifier: &IdentifierReference<'a>,
     semantic: &Semantic<'a>,
 ) -> Option<(&'a VariableDeclarator<'a>, &'a Expression<'a>)> {
-    let symbol_id = find_variable(identifier, semantic)?;
+    declarator_of(find_variable(identifier, semantic)?, semantic)
+}
+
+/// The declarator and initializer of a variable that is written only once.
+///
+/// Also serves a rule that looks up a property name as if it were a variable.
+pub fn declarator_of<'a>(
+    symbol_id: SymbolId,
+    semantic: &Semantic<'a>,
+) -> Option<(&'a VariableDeclarator<'a>, &'a Expression<'a>)> {
     let scoping = semantic.scoping();
     if !scoping.symbol_redeclarations(symbol_id).is_empty() {
         return None;
@@ -781,4 +790,37 @@ pub fn literal_value<'a>(literal: &'a StringLiteral<'a>, semantic: &Semantic<'a>
     } else {
         js_text(literal.value)
     }
+}
+
+/// `isAnalyticsTransmission` of the plugin: a call that sends data to an analytics service.
+///
+/// `extra_methods` count on the `analytics` client only.
+pub fn is_analytics_call<T: AsRef<str>>(call: &CallExpression<'_>, extra_methods: &[T]) -> bool {
+    if identifier_name(&call.callee) == Some("gtag") {
+        return true;
+    }
+    let Some(callee) = Member::of(&call.callee) else { return false };
+    let Some(method) = callee.property_name() else { return false };
+    let methods_of = |client: &str| -> Option<&'static [&'static str]> {
+        Some(match client {
+            "analytics" => &["track", "identify", "page", "screen", "group"],
+            "mixpanel" => &["track", "identify", "register"],
+            "posthog" => &["capture", "identify", "setPersonProperties"],
+            "amplitude" => &["track", "logEvent", "identify"],
+            "Sentry" => &["setUser", "setContext"],
+            "dataLayer" => &["push"],
+            _ => return None,
+        })
+    };
+    // The client is a name, or a property of the global object such as `window.posthog`
+    let client = identifier_name(callee.object).map(Cow::Borrowed).or_else(|| {
+        let member = Member::of(callee.object)?;
+        matches!(identifier_name(member.object), Some("window" | "self" | "globalThis"))
+            .then(|| member.property_name())
+            .flatten()
+    });
+    let Some(client) = client else { return false };
+    let Some(methods) = methods_of(&client) else { return false };
+    methods.contains(&method.as_ref())
+        || (client == "analytics" && extra_methods.iter().any(|extra| extra.as_ref() == method))
 }
