@@ -20,6 +20,7 @@ pub(crate) mod eslint_react {
     pub mod no_context_provider;
     pub mod no_create_ref;
     pub mod no_direct_mutation_state;
+    pub mod no_forward_ref;
     pub mod no_set_state_in_component_did_mount;
     pub mod no_set_state_in_component_did_update;
     pub mod no_set_state_in_component_will_update;
