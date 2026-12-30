@@ -10,6 +10,7 @@ pub(crate) mod eslint {
     pub mod quotes;
     pub mod rest_spread_spacing;
     pub mod semi;
+    pub mod space_in_parens;
     pub mod space_unary_ops;
     pub mod spaced_comment;
 }

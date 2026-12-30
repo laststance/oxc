@@ -15,6 +15,7 @@ pub use crate::eslint_parity::rules::eslint::quote_props::QuoteProps as EslintPa
 pub use crate::eslint_parity::rules::eslint::quotes::Quotes as EslintParityEslintQuotes;
 pub use crate::eslint_parity::rules::eslint::rest_spread_spacing::RestSpreadSpacing as EslintParityEslintRestSpreadSpacing;
 pub use crate::eslint_parity::rules::eslint::semi::Semi as EslintParityEslintSemi;
+pub use crate::eslint_parity::rules::eslint::space_in_parens::SpaceInParens as EslintParityEslintSpaceInParens;
 pub use crate::eslint_parity::rules::eslint::space_unary_ops::SpaceUnaryOps as EslintParityEslintSpaceUnaryOps;
 pub use crate::eslint_parity::rules::eslint::spaced_comment::SpacedComment as EslintParityEslintSpacedComment;
 #[cfg(feature = "ruledocs")]
@@ -1825,6 +1826,7 @@ pub enum RuleEnum {
     EslintParityEslintQuotes(EslintParityEslintQuotes),
     EslintParityEslintRestSpreadSpacing(EslintParityEslintRestSpreadSpacing),
     EslintParityEslintSemi(EslintParityEslintSemi),
+    EslintParityEslintSpaceInParens(EslintParityEslintSpaceInParens),
     EslintParityEslintSpaceUnaryOps(EslintParityEslintSpaceUnaryOps),
     EslintParityEslintSpacedComment(EslintParityEslintSpacedComment),
 }
@@ -2725,9 +2727,10 @@ const ESLINT_PARITY_ESLINT_QUOTE_PROPS_ID: usize = 893usize;
 const ESLINT_PARITY_ESLINT_QUOTES_ID: usize = 894usize;
 const ESLINT_PARITY_ESLINT_REST_SPREAD_SPACING_ID: usize = 895usize;
 const ESLINT_PARITY_ESLINT_SEMI_ID: usize = 896usize;
-const ESLINT_PARITY_ESLINT_SPACE_UNARY_OPS_ID: usize = 897usize;
-const ESLINT_PARITY_ESLINT_SPACED_COMMENT_ID: usize = 898usize;
-static RULE_NAMES: [&str; 899usize] = [
+const ESLINT_PARITY_ESLINT_SPACE_IN_PARENS_ID: usize = 897usize;
+const ESLINT_PARITY_ESLINT_SPACE_UNARY_OPS_ID: usize = 898usize;
+const ESLINT_PARITY_ESLINT_SPACED_COMMENT_ID: usize = 899usize;
+static RULE_NAMES: [&str; 900usize] = [
     ImportConsistentTypeSpecifierStyle::NAME,
     ImportDefault::NAME,
     ImportExport::NAME,
@@ -3625,6 +3628,7 @@ static RULE_NAMES: [&str; 899usize] = [
     EslintParityEslintQuotes::NAME,
     EslintParityEslintRestSpreadSpacing::NAME,
     EslintParityEslintSemi::NAME,
+    EslintParityEslintSpaceInParens::NAME,
     EslintParityEslintSpaceUnaryOps::NAME,
     EslintParityEslintSpacedComment::NAME,
 ];
@@ -4672,6 +4676,7 @@ impl RuleEnum {
                 ESLINT_PARITY_ESLINT_REST_SPREAD_SPACING_ID
             }
             Self::EslintParityEslintSemi(_) => ESLINT_PARITY_ESLINT_SEMI_ID,
+            Self::EslintParityEslintSpaceInParens(_) => ESLINT_PARITY_ESLINT_SPACE_IN_PARENS_ID,
             Self::EslintParityEslintSpaceUnaryOps(_) => ESLINT_PARITY_ESLINT_SPACE_UNARY_OPS_ID,
             Self::EslintParityEslintSpacedComment(_) => ESLINT_PARITY_ESLINT_SPACED_COMMENT_ID,
         }
@@ -5770,6 +5775,7 @@ impl RuleEnum {
                 EslintParityEslintRestSpreadSpacing::CATEGORY
             }
             Self::EslintParityEslintSemi(_) => EslintParityEslintSemi::CATEGORY,
+            Self::EslintParityEslintSpaceInParens(_) => EslintParityEslintSpaceInParens::CATEGORY,
             Self::EslintParityEslintSpaceUnaryOps(_) => EslintParityEslintSpaceUnaryOps::CATEGORY,
             Self::EslintParityEslintSpacedComment(_) => EslintParityEslintSpacedComment::CATEGORY,
         }
@@ -6798,6 +6804,7 @@ impl RuleEnum {
                 EslintParityEslintRestSpreadSpacing::FIX
             }
             Self::EslintParityEslintSemi(_) => EslintParityEslintSemi::FIX,
+            Self::EslintParityEslintSpaceInParens(_) => EslintParityEslintSpaceInParens::FIX,
             Self::EslintParityEslintSpaceUnaryOps(_) => EslintParityEslintSpaceUnaryOps::FIX,
             Self::EslintParityEslintSpacedComment(_) => EslintParityEslintSpacedComment::FIX,
         }
@@ -8126,6 +8133,9 @@ impl RuleEnum {
                 EslintParityEslintRestSpreadSpacing::documentation()
             }
             Self::EslintParityEslintSemi(_) => EslintParityEslintSemi::documentation(),
+            Self::EslintParityEslintSpaceInParens(_) => {
+                EslintParityEslintSpaceInParens::documentation()
+            }
             Self::EslintParityEslintSpaceUnaryOps(_) => {
                 EslintParityEslintSpaceUnaryOps::documentation()
             }
@@ -10729,6 +10739,10 @@ impl RuleEnum {
             }
             Self::EslintParityEslintSemi(_) => EslintParityEslintSemi::config_schema(generator)
                 .or_else(|| EslintParityEslintSemi::schema(generator)),
+            Self::EslintParityEslintSpaceInParens(_) => {
+                EslintParityEslintSpaceInParens::config_schema(generator)
+                    .or_else(|| EslintParityEslintSpaceInParens::schema(generator))
+            }
             Self::EslintParityEslintSpaceUnaryOps(_) => {
                 EslintParityEslintSpaceUnaryOps::config_schema(generator)
                     .or_else(|| EslintParityEslintSpaceUnaryOps::schema(generator))
@@ -11640,6 +11654,7 @@ impl RuleEnum {
                 EslintParityEslintRestSpreadSpacing::PLUGIN
             }
             Self::EslintParityEslintSemi(_) => EslintParityEslintSemi::PLUGIN,
+            Self::EslintParityEslintSpaceInParens(_) => EslintParityEslintSpaceInParens::PLUGIN,
             Self::EslintParityEslintSpaceUnaryOps(_) => EslintParityEslintSpaceUnaryOps::PLUGIN,
             Self::EslintParityEslintSpacedComment(_) => EslintParityEslintSpacedComment::PLUGIN,
         }
@@ -12781,6 +12796,9 @@ impl RuleEnum {
             Self::EslintParityEslintSemi(_) => {
                 Ok(Self::EslintParityEslintSemi(EslintParityEslintSemi::from_configuration(value)?))
             }
+            Self::EslintParityEslintSpaceInParens(_) => Ok(Self::EslintParityEslintSpaceInParens(
+                EslintParityEslintSpaceInParens::from_configuration(value)?,
+            )),
             Self::EslintParityEslintSpaceUnaryOps(_) => Ok(Self::EslintParityEslintSpaceUnaryOps(
                 EslintParityEslintSpaceUnaryOps::from_configuration(value)?,
             )),
@@ -13729,6 +13747,7 @@ impl RuleEnum {
             Self::EslintParityEslintQuotes(rule) => rule.run(node, ctx),
             Self::EslintParityEslintRestSpreadSpacing(rule) => rule.run(node, ctx),
             Self::EslintParityEslintSemi(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintSpaceInParens(rule) => rule.run(node, ctx),
             Self::EslintParityEslintSpaceUnaryOps(rule) => rule.run(node, ctx),
             Self::EslintParityEslintSpacedComment(rule) => rule.run(node, ctx),
         }
@@ -14645,6 +14664,7 @@ impl RuleEnum {
             Self::EslintParityEslintQuotes(rule) => rule.run_once(ctx),
             Self::EslintParityEslintRestSpreadSpacing(rule) => rule.run_once(ctx),
             Self::EslintParityEslintSemi(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintSpaceInParens(rule) => rule.run_once(ctx),
             Self::EslintParityEslintSpaceUnaryOps(rule) => rule.run_once(ctx),
             Self::EslintParityEslintSpacedComment(rule) => rule.run_once(ctx),
         }
@@ -15559,6 +15579,7 @@ impl RuleEnum {
             Self::EslintParityEslintQuotes(rule) => rule.should_run(ctx),
             Self::EslintParityEslintRestSpreadSpacing(rule) => rule.should_run(ctx),
             Self::EslintParityEslintSemi(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintSpaceInParens(rule) => rule.should_run(ctx),
             Self::EslintParityEslintSpaceUnaryOps(rule) => rule.should_run(ctx),
             Self::EslintParityEslintSpacedComment(rule) => rule.should_run(ctx),
         }
@@ -16611,6 +16632,7 @@ impl RuleEnum {
                 EslintParityEslintRestSpreadSpacing::FLAGS
             }
             Self::EslintParityEslintSemi(_) => EslintParityEslintSemi::FLAGS,
+            Self::EslintParityEslintSpaceInParens(_) => EslintParityEslintSpaceInParens::FLAGS,
             Self::EslintParityEslintSpaceUnaryOps(_) => EslintParityEslintSpaceUnaryOps::FLAGS,
             Self::EslintParityEslintSpacedComment(_) => EslintParityEslintSpacedComment::FLAGS,
         }
@@ -17715,6 +17737,7 @@ impl RuleEnum {
                 EslintParityEslintRestSpreadSpacing::VERSION
             }
             Self::EslintParityEslintSemi(_) => EslintParityEslintSemi::VERSION,
+            Self::EslintParityEslintSpaceInParens(_) => EslintParityEslintSpaceInParens::VERSION,
             Self::EslintParityEslintSpaceUnaryOps(_) => EslintParityEslintSpaceUnaryOps::VERSION,
             Self::EslintParityEslintSpacedComment(_) => EslintParityEslintSpacedComment::VERSION,
         }
@@ -18748,6 +18771,7 @@ impl RuleEnum {
                 EslintParityEslintRestSpreadSpacing::INFO
             }
             Self::EslintParityEslintSemi(_) => EslintParityEslintSemi::INFO,
+            Self::EslintParityEslintSpaceInParens(_) => EslintParityEslintSpaceInParens::INFO,
             Self::EslintParityEslintSpaceUnaryOps(_) => EslintParityEslintSpaceUnaryOps::INFO,
             Self::EslintParityEslintSpacedComment(_) => EslintParityEslintSpacedComment::INFO,
         }
@@ -19656,6 +19680,7 @@ impl RuleEnum {
             Self::EslintParityEslintQuotes(rule) => rule.types_info(),
             Self::EslintParityEslintRestSpreadSpacing(rule) => rule.types_info(),
             Self::EslintParityEslintSemi(rule) => rule.types_info(),
+            Self::EslintParityEslintSpaceInParens(rule) => rule.types_info(),
             Self::EslintParityEslintSpaceUnaryOps(rule) => rule.types_info(),
             Self::EslintParityEslintSpacedComment(rule) => rule.types_info(),
         }
@@ -20559,6 +20584,7 @@ impl RuleEnum {
             Self::EslintParityEslintQuotes(rule) => rule.run_info(),
             Self::EslintParityEslintRestSpreadSpacing(rule) => rule.run_info(),
             Self::EslintParityEslintSemi(rule) => rule.run_info(),
+            Self::EslintParityEslintSpaceInParens(rule) => rule.run_info(),
             Self::EslintParityEslintSpaceUnaryOps(rule) => rule.run_info(),
             Self::EslintParityEslintSpacedComment(rule) => rule.run_info(),
         }
@@ -21614,6 +21640,7 @@ pub static ESLINT_PARITY_RULES: std::sync::LazyLock<Vec<RuleEnum>> =
                 EslintParityEslintRestSpreadSpacing::default(),
             ),
             RuleEnum::EslintParityEslintSemi(EslintParityEslintSemi::default()),
+            RuleEnum::EslintParityEslintSpaceInParens(EslintParityEslintSpaceInParens::default()),
             RuleEnum::EslintParityEslintSpaceUnaryOps(EslintParityEslintSpaceUnaryOps::default()),
             RuleEnum::EslintParityEslintSpacedComment(EslintParityEslintSpacedComment::default()),
         ]
