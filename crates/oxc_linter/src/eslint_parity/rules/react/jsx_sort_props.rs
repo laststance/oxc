@@ -144,8 +144,10 @@ const ACCENTED: [(char, &str); 16] = [
 type Weight = (u32, u32, u32);
 
 /// Latin letters that sort as a letter of their own, right behind another one.
-const AFTER: [(char, char); 6] =
-    [('æ', 'a'), ('ı', 'i'), ('ŋ', 'n'), ('œ', 'o'), ('ŧ', 't'), ('þ', 'z')];
+const AFTER: [(char, char); 4] = [('ı', 'i'), ('ŋ', 'n'), ('ŧ', 't'), ('þ', 'z')];
+
+/// Letters that sort like two, and behind those two only if nothing else differs.
+const EXPANDED: [(char, char, char); 3] = [('ß', 's', 's'), ('æ', 'a', 'e'), ('œ', 'o', 'e')];
 
 /// The weights of the next collation element of a name and how many bytes it takes.
 ///
@@ -193,11 +195,17 @@ fn locale_compare(a: &str, b: &str, locale: &str) -> Ordering {
         let mut weights = vec![];
         let mut rest = text;
         while !rest.is_empty() {
-            // `ß` sorts like `ss`, and behind it only if nothing else differs
-            if let Some(after) = rest.strip_prefix('ß') {
-                let s = u32::from('s') << 8;
-                weights.extend([(s, 1, 0), (s, 0, 0)]);
-                rest = after;
+            let mut chars = rest.chars();
+            let char = chars.next().unwrap_or_default();
+            if let Some((_, first, second)) =
+                EXPANDED.iter().find(|(letter, ..)| char.to_lowercase().eq([*letter]))
+            {
+                let case = u32::from(char.is_uppercase());
+                weights.extend([
+                    (u32::from(*first) << 8, 1, case),
+                    (u32::from(*second) << 8, 0, case),
+                ]);
+                rest = chars.as_str();
                 continue;
             }
             let (weight, length) = collation_element(rest, czech);

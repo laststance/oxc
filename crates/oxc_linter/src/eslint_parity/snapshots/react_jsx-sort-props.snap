@@ -28,6 +28,11 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:9-1:10 Props should be sorted alphabetically
 1:8-1:11 Callbacks must be listed after all other props
 1:14-1:17 Props should be sorted alphabetically
+1:8-1:9 Props should be sorted alphabetically
+1:10-1:11 Props should be sorted alphabetically
+1:12-1:14 Props should be sorted alphabetically
+1:15-1:16 Props should be sorted alphabetically
+1:19-1:20 Props should be sorted alphabetically
 1:14-1:19 Callbacks must be listed after all other props
 1:8-1:9 Props should be sorted alphabetically
 1:6-1:11 Callbacks must be listed after all other props
@@ -162,6 +167,11 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 12:11-12:14 Reserved props must be listed before all other props
 13:11-13:21 Shorthand props must be listed before all other props
 19:11-19:21 Callbacks must be listed after all other props
+1:9-1:10 Props should be sorted alphabetically
+1:11-1:12 Props should be sorted alphabetically
+1:13-1:15 Props should be sorted alphabetically
+1:16-1:17 Props should be sorted alphabetically
+1:20-1:21 Props should be sorted alphabetically
 1:16-1:19 Props should be sorted alphabetically
 1:26-1:37 Shorthand props must be listed after all other props
 1:28-1:29 Props should be sorted alphabetically
@@ -285,6 +295,9 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:14-1:17 Props should be sorted alphabetically
 1:16-1:17 Shorthand props must be listed after all other props
 1:6-1:13 A customized reserved first list must not be empty
+1:9-1:10 Props should be sorted alphabetically
+1:11-1:14 Props should be sorted alphabetically
+1:15-1:17 Props should be sorted alphabetically
 2:36-2:40 Props should be sorted alphabetically
 2:48-2:57 Props should be sorted alphabetically
 2:62-2:88 Props should be sorted alphabetically
