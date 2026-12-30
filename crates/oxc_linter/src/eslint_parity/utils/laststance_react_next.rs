@@ -10,10 +10,12 @@ use oxc_allocator::Allocator;
 use oxc_ast::{
     AstKind,
     ast::{
-        BindingPattern, CallExpression, ChainElement, Expression, FunctionBody, JSXAttributeItem,
-        JSXAttributeName, JSXAttributeValue, JSXElementName, JSXOpeningElement, ObjectExpression,
-        ObjectPropertyKind, PropertyKey, SimpleAssignmentTarget, Statement, StaticMemberExpression,
-        StringLiteral, VariableDeclarator,
+        AssignmentTarget, BindingPattern, CallExpression, ChainElement, Expression, FunctionBody,
+        ImportDeclaration, ImportDeclarationSpecifier, JSXAttributeItem, JSXAttributeName,
+        JSXAttributeValue, JSXElementName, JSXOpeningElement, MemberExpression, ModuleExportName,
+        ObjectExpression, ObjectMethodKind, ObjectPattern, ObjectPropertyKind, PropertyKey,
+        SimpleAssignmentTarget, Statement, StaticMemberExpression, StringLiteral,
+        VariableDeclarator,
     },
 };
 use oxc_semantic::{NodeId, ScopeId, SymbolId};
@@ -485,4 +487,454 @@ pub fn intrinsic_element_props<'a, 'b>(
         Expression::ObjectExpression(props) => Some(props),
         _ => None,
     }
+}
+
+/// Which new values the `prefer-use*` rules want wrapped.
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub enum StableKind {
+    /// Objects and arrays, which `useMemo` keeps.
+    Value,
+    /// Functions, which `useCallback` keeps.
+    Function,
+}
+
+impl StableKind {
+    fn hook(self) -> &'static str {
+        match self {
+            Self::Value => "useMemo",
+            Self::Function => "useCallback",
+        }
+    }
+
+    fn is_inline(self, value: &Normalized<'_, '_>) -> bool {
+        let Normalized::Expression(value) = value else { return false };
+        match self {
+            Self::Value => {
+                matches!(value, Expression::ObjectExpression(_) | Expression::ArrayExpression(_))
+            }
+            Self::Function => matches!(
+                value,
+                Expression::ArrowFunctionExpression(_) | Expression::FunctionExpression(_)
+            ),
+        }
+    }
+}
+
+/// A prop that receives a new value on every render.
+pub struct UnstableProp<'a> {
+    pub component: &'a str,
+    pub prop: &'a str,
+    /// The variable that holds the value, `None` if it is written in place.
+    pub variable: Option<&'a str>,
+    pub span: Span,
+}
+
+/// An expression the way `normalizeExpression` of the original leaves it.
+enum Normalized<'a, 'b> {
+    Call(&'b CallExpression<'a>),
+    Member(&'b MemberExpression<'a>),
+    Expression(&'b Expression<'a>),
+    Other,
+}
+
+/// Drops parentheses, `as`, `<T>` and `!`, then one optional chain. `satisfies` stays.
+fn normalize<'a, 'b>(mut expression: &'b Expression<'a>) -> Normalized<'a, 'b> {
+    loop {
+        expression = match expression {
+            Expression::ParenthesizedExpression(inner) => &inner.expression,
+            Expression::TSAsExpression(inner) => &inner.expression,
+            Expression::TSTypeAssertion(inner) => &inner.expression,
+            Expression::TSNonNullExpression(inner) => &inner.expression,
+            _ => break,
+        };
+    }
+    match expression {
+        Expression::CallExpression(call) => Normalized::Call(call),
+        Expression::ChainExpression(chain) => match &chain.expression {
+            ChainElement::CallExpression(call) => Normalized::Call(call),
+            element => element.as_member_expression().map_or(Normalized::Other, Normalized::Member),
+        },
+        expression => expression
+            .as_member_expression()
+            .map_or(Normalized::Expression(expression), Normalized::Member),
+    }
+}
+
+/// `object.name` or `object["name"]`.
+fn written_property<'a>(member: &MemberExpression<'a>) -> Option<&'a str> {
+    match member {
+        MemberExpression::ComputedMemberExpression(member) => {
+            match member.expression.without_parentheses() {
+                Expression::StringLiteral(property) => property.value.as_str(),
+                _ => None,
+            }
+        }
+        MemberExpression::StaticMemberExpression(member) => Some(member.property.name.as_str()),
+        MemberExpression::PrivateFieldExpression(_) => None,
+    }
+}
+
+fn identifier_name<'a>(expression: &Expression<'a>) -> Option<&'a str> {
+    match expression.without_parentheses() {
+        Expression::Identifier(identifier) => Some(identifier.name.as_str()),
+        _ => None,
+    }
+}
+
+/// `require("react")`, whatever `require` is.
+fn is_require_call(call: &CallExpression<'_>) -> bool {
+    identifier_name(&call.callee) == Some("require")
+        && call.arguments.len() == 1
+        && matches!(
+            call.arguments[0].as_expression().map(Expression::without_parentheses),
+            Some(Expression::StringLiteral(source)) if source.value == "react"
+        )
+}
+
+/// The names in a file that stand for React and some of its functions.
+struct ReactNames<'a> {
+    hook: &'static str,
+    namespaces: FxHashSet<&'a str>,
+    hooks: FxHashSet<&'a str>,
+    create_element: FxHashSet<&'a str>,
+    memo: FxHashSet<&'a str>,
+}
+
+impl<'a> ReactNames<'a> {
+    fn new(hook: &'static str) -> Self {
+        Self {
+            hook,
+            // `React` counts without an import
+            namespaces: std::iter::once("React").collect(),
+            hooks: FxHashSet::default(),
+            create_element: FxHashSet::default(),
+            memo: FxHashSet::default(),
+        }
+    }
+
+    /// Notes that `local` names the export `exported` of React.
+    fn add(&mut self, exported: &str, local: &'a str) {
+        if exported == "memo" {
+            self.memo.insert(local);
+        } else if exported == self.hook {
+            self.hooks.insert(local);
+        } else if exported == "createElement" {
+            self.create_element.insert(local);
+        }
+    }
+
+    fn import(&mut self, import: &ImportDeclaration<'a>) {
+        if import.source.value != "react" {
+            return;
+        }
+        for specifier in import.specifiers.iter().flatten() {
+            match specifier {
+                ImportDeclarationSpecifier::ImportDefaultSpecifier(specifier) => {
+                    self.namespaces.insert(specifier.local.name.as_str());
+                }
+                ImportDeclarationSpecifier::ImportNamespaceSpecifier(specifier) => {
+                    self.namespaces.insert(specifier.local.name.as_str());
+                }
+                ImportDeclarationSpecifier::ImportSpecifier(specifier) => {
+                    if !matches!(specifier.imported, ModuleExportName::StringLiteral(_)) {
+                        self.add(&specifier.imported.name(), specifier.local.name.as_str());
+                    }
+                }
+            }
+        }
+    }
+
+    /// `const { useMemo: memoize = fallback } = React`
+    fn destructure(&mut self, pattern: &ObjectPattern<'a>) {
+        for property in &pattern.properties {
+            let PropertyKey::StaticIdentifier(key) = &property.key else { continue };
+            let local = match &property.value {
+                BindingPattern::BindingIdentifier(local) => Some(local),
+                BindingPattern::AssignmentPattern(pattern) => match &pattern.left {
+                    BindingPattern::BindingIdentifier(local) => Some(local),
+                    _ => None,
+                },
+                _ => None,
+            };
+            if let Some(local) = local {
+                self.add(&key.name, local.name.as_str());
+            }
+        }
+    }
+
+    /// Follows `const x = React`, `require("react")` and their members.
+    fn declarator(&mut self, declarator: &VariableDeclarator<'a>) {
+        let Some(init) = &declarator.init else { return };
+        let init = normalize(init);
+        let local = match &declarator.id {
+            BindingPattern::BindingIdentifier(local) => Some(local.name.as_str()),
+            _ => None,
+        };
+        let pattern = match &declarator.id {
+            BindingPattern::ObjectPattern(pattern) => Some(pattern),
+            _ => None,
+        };
+        if matches!(init, Normalized::Call(call) if is_require_call(call)) {
+            if let Some(local) = local {
+                self.namespaces.insert(local);
+            } else if let Some(pattern) = pattern {
+                self.destructure(pattern);
+            }
+            return;
+        }
+        let is_react = |names: &Self, object: &Expression<'a>| {
+            identifier_name(object).is_some_and(|name| names.namespaces.contains(name))
+        };
+        let is_required = |object: &Expression<'a>| matches!(object.without_parentheses(), Expression::CallExpression(call) if is_require_call(call));
+        if let Some(local) = local
+            && let Normalized::Member(member) = init
+            && written_property(member) == Some("default")
+            && (is_react(self, member.object()) || is_required(member.object()))
+        {
+            self.namespaces.insert(local);
+            return;
+        }
+        let init_is_react = matches!(init, Normalized::Expression(init) if is_react(self, init));
+        if let Some(pattern) = pattern {
+            if init_is_react {
+                self.destructure(pattern);
+            }
+            return;
+        }
+        let Some(local) = local else { return };
+        if init_is_react {
+            self.namespaces.insert(local);
+        } else if let Normalized::Member(member) = init
+            && let Some(property) = written_property(member)
+            && (is_react(self, member.object()) || is_required(member.object()))
+        {
+            self.add(property, local);
+        }
+    }
+
+    /// Whether a callee is one of `names`, or `React.export` behind at most one optional chain.
+    fn is_callee(&self, callee: &Expression<'a>, names: &FxHashSet<&'a str>, export: &str) -> bool {
+        let member = match callee.without_parentheses() {
+            Expression::Identifier(identifier) => return names.contains(identifier.name.as_str()),
+            Expression::ChainExpression(chain) => chain.expression.as_member_expression(),
+            callee => callee.as_member_expression(),
+        };
+        member.is_some_and(|member| {
+            identifier_name(member.object()).is_some_and(|name| self.namespaces.contains(name))
+                && written_property(member) == Some(export)
+        })
+    }
+
+    fn is_hook(&self, callee: &Expression<'a>) -> bool {
+        self.is_callee(callee, &self.hooks, self.hook)
+    }
+
+    fn is_create_element(&self, callee: &Expression<'a>) -> bool {
+        self.is_callee(callee, &self.create_element, "createElement")
+    }
+
+    fn is_memo_call(&self, value: &Expression<'a>) -> bool {
+        matches!(normalize(value), Normalized::Call(call) if self.is_callee(&call.callee, &self.memo, "memo"))
+    }
+
+    /// The variable behind `name`, if it is a new value on every render.
+    ///
+    /// It has to be local, and not come from the hook.
+    fn is_unstable_variable(
+        &self,
+        name: &str,
+        scope_id: ScopeId,
+        kind: StableKind,
+        ctx: &LintContext<'a>,
+    ) -> bool {
+        let Some(symbol_id) = find_variable(name, scope_id, ctx) else { return false };
+        let declarations = declarations(symbol_id, ctx);
+        let initializers = || {
+            declarations.iter().filter_map(|declaration| match ctx.nodes().kind(*declaration) {
+                AstKind::VariableDeclarator(declarator) => declarator.init.as_ref(),
+                _ => None,
+            })
+        };
+        if initializers().any(
+            |init| matches!(normalize(init), Normalized::Call(call) if self.is_hook(&call.callee)),
+        ) {
+            return false;
+        }
+        // Module and global variables live as long as the file. CommonJS wraps it in a function
+        if ctx.scoping().symbol_scope_id(symbol_id) == ctx.scoping().root_scope_id()
+            && !ctx.source_type().is_commonjs()
+        {
+            return false;
+        }
+        if kind == StableKind::Function
+            && declarations
+                .iter()
+                .any(|declaration| matches!(ctx.nodes().kind(*declaration), AstKind::Function(_)))
+        {
+            return true;
+        }
+        initializers().any(|init| kind.is_inline(&normalize(init)))
+    }
+}
+
+/// The shared body of the four `prefer-use*` rules, in source order.
+///
+/// @param `memoized_only` - Check components that the file wraps in `memo`, instead of every
+/// component with a capital letter.
+pub fn find_unstable_props<'a>(
+    kind: StableKind,
+    memoized_only: bool,
+    ctx: &LintContext<'a>,
+) -> Vec<UnstableProp<'a>> {
+    let mut names = ReactNames::new(kind.hook());
+    // Components wrapped in `memo` so far, a later one is not seen
+    let mut memoized: FxHashSet<&str> = FxHashSet::default();
+    let mut found = Vec::new();
+    let is_checked = |component: &str, memoized: &FxHashSet<&str>| {
+        if memoized_only {
+            memoized.contains(component)
+        } else {
+            component.starts_with(|char: char| char.is_ascii_uppercase())
+        }
+    };
+    // Reports a value written in place, or a local variable that holds one
+    let check = |names: &ReactNames<'a>,
+                 value: &Expression<'a>,
+                 scope_id: ScopeId,
+                 component: &'a str,
+                 prop: &'a str,
+                 span: Span,
+                 found: &mut Vec<UnstableProp<'a>>| {
+        let value = normalize(value);
+        let variable = match &value {
+            value if kind.is_inline(value) => None,
+            Normalized::Expression(Expression::Identifier(identifier))
+                if names.is_unstable_variable(&identifier.name, scope_id, kind, ctx) =>
+            {
+                Some(identifier.name.as_str())
+            }
+            _ => return,
+        };
+        found.push(UnstableProp { component, prop, variable, span });
+    };
+    for node in ctx.nodes() {
+        match node.kind() {
+            AstKind::ImportDeclaration(import) => names.import(import),
+            AstKind::VariableDeclarator(declarator) => {
+                names.declarator(declarator);
+                if memoized_only
+                    && let Some(name) = declarator.id.get_binding_identifier()
+                    && declarator.init.as_ref().is_some_and(|init| names.is_memo_call(init))
+                {
+                    memoized.insert(name.name.as_str());
+                }
+            }
+            AstKind::AssignmentExpression(assignment) => {
+                if memoized_only
+                    && let AssignmentTarget::AssignmentTargetIdentifier(target) = &assignment.left
+                    && names.is_memo_call(&assignment.right)
+                {
+                    memoized.insert(target.name.as_str());
+                }
+            }
+            AstKind::JSXOpeningElement(element) => {
+                let component = match &element.name {
+                    JSXElementName::Identifier(name) => name.name.as_str(),
+                    JSXElementName::IdentifierReference(name) => name.name.as_str(),
+                    _ => continue,
+                };
+                if !is_checked(component, &memoized) {
+                    continue;
+                }
+                for attribute in &element.attributes {
+                    let JSXAttributeItem::Attribute(attribute) = attribute else { continue };
+                    let Some(JSXAttributeValue::ExpressionContainer(container)) = &attribute.value
+                    else {
+                        continue;
+                    };
+                    let prop = match &attribute.name {
+                        JSXAttributeName::Identifier(name) => name.name.as_str(),
+                        JSXAttributeName::NamespacedName(_) => "(unknown)",
+                    };
+                    if let Some(value) = container.expression.as_expression() {
+                        check(
+                            &names,
+                            value,
+                            node.scope_id(),
+                            component,
+                            prop,
+                            container.span,
+                            &mut found,
+                        );
+                    }
+                }
+            }
+            AstKind::CallExpression(call) => {
+                if !names.is_create_element(&call.callee) || call.arguments.len() < 2 {
+                    continue;
+                }
+                let Some(component) = call.arguments[0].as_expression().and_then(identifier_name)
+                else {
+                    continue;
+                };
+                if !is_checked(component, &memoized) {
+                    continue;
+                }
+                let Some(Expression::ObjectExpression(props)) =
+                    call.arguments[1].as_expression().map(Expression::without_parentheses)
+                else {
+                    continue;
+                };
+                for property in &props.properties {
+                    match property {
+                        ObjectPropertyKind::ObjectProperty(property) => {
+                            let Some(prop) = written_key(&property.key) else { continue };
+                            let span = property.value.without_parentheses().span();
+                            check(
+                                &names,
+                                &property.value,
+                                node.scope_id(),
+                                component,
+                                prop,
+                                span,
+                                &mut found,
+                            );
+                        }
+                        // A method is a function written in place, `get` and `set` are not
+                        ObjectPropertyKind::MethodProperty(property)
+                            if kind == StableKind::Function
+                                && property.kind == ObjectMethodKind::Method =>
+                        {
+                            if let Some(prop) = written_key(&property.key) {
+                                let span = property.value.span;
+                                found.push(UnstableProp { component, prop, variable: None, span });
+                            }
+                        }
+                        _ => {}
+                    }
+                }
+            }
+            _ => {}
+        }
+    }
+    found
+}
+
+/// The name of a key that is not computed and not empty, bare or in quotes.
+fn written_key<'a>(key: &PropertyKey<'a>) -> Option<&'a str> {
+    let name = match key {
+        PropertyKey::StaticIdentifier(key) => Some(key.name.as_str()),
+        PropertyKey::StaticStringLiteral(key) => key.value.as_str(),
+        _ => None,
+    };
+    name.filter(|name| !name.is_empty())
+}
+
+/// Whether a `return` directly in the body, not one inside an `if` or a loop, returns JSX.
+///
+/// `no-direct-use-effect` and `all-memo` tell components apart with it.
+pub fn returns_jsx_directly(body: &FunctionBody<'_>) -> bool {
+    body.statements.iter().any(|statement| {
+        matches!(statement, Statement::ReturnStatement(statement) if statement.argument.as_ref().is_some_and(is_jsx))
+    })
 }

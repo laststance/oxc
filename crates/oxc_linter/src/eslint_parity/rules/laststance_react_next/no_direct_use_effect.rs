@@ -1,6 +1,6 @@
 use oxc_ast::{
     AstKind,
-    ast::{ArrowFunctionBody, FunctionBody, FunctionType, Statement},
+    ast::{ArrowFunctionBody, FunctionType},
 };
 use oxc_diagnostics::OxcDiagnostic;
 use oxc_macros::declare_oxc_lint;
@@ -10,6 +10,7 @@ use crate::{
     context::LintContext,
     eslint_parity::utils::laststance_react_next::{
         callee_name, estree_parent, identifier_key, is_custom_hook_name, is_jsx, is_pascal_case,
+        returns_jsx_directly,
     },
     rule::Rule,
 };
@@ -66,13 +67,13 @@ impl Rule for NoDirectUseEffect {
                 {
                     (
                         function.id.as_ref().map(|id| id.name.as_str()),
-                        function.body.as_deref().is_some_and(body_returns_jsx),
+                        function.body.as_deref().is_some_and(returns_jsx_directly),
                     )
                 }
                 AstKind::ArrowFunctionExpression(arrow) => (
                     None,
                     match &arrow.body {
-                        ArrowFunctionBody::FunctionBody(body) => body_returns_jsx(body),
+                        ArrowFunctionBody::FunctionBody(body) => returns_jsx_directly(body),
                         body => body.as_expression().is_some_and(is_jsx),
                     },
                 ),
@@ -105,13 +106,6 @@ impl Rule for NoDirectUseEffect {
             }
         }
     }
-}
-
-/// Whether a `return` directly in the body, not inside an `if` or a loop, returns JSX.
-fn body_returns_jsx(body: &FunctionBody<'_>) -> bool {
-    body.statements.iter().any(|statement| {
-        matches!(statement, Statement::ReturnStatement(statement) if statement.argument.as_ref().is_some_and(is_jsx))
-    })
 }
 
 #[test]
