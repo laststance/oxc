@@ -6,7 +6,8 @@ set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
 export CARGO_NET_OFFLINE=true
 cargo="$HOME/.cargo/bin/cargo"
-if ! git diff --quiet HEAD; then echo "commit your work first" && exit 1; fi
+# Untracked files count too, because `git add -A` below would put them in the merge commit
+if [ -n "$(git status --porcelain)" ]; then echo "commit your work first" && exit 1; fi
 shared=laststance/oxlint
 main="$(git worktree list --porcelain | sed -n '1s/^worktree //p')"
 
