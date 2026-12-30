@@ -1,0 +1,35 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+1:1-1:35 🔒 CWE-1004 OWASP:A02-Cryptographic CVSS:8.1 | Setting "password" cookie via document.cookie makes it accessible to XSS attacks. Sensitive cookies should be set server-side with HttpOnly flag. | HIGH
+   Fix: Set the value server-side with HttpOnly, Secure and SameSite flags — or do not put it in a cookie at all. | https://developer.mozilla.org/en-US/docs/Web/HTTP/Cookies#security
+1:1-1:32 🔒 CWE-1004 OWASP:A02-Cryptographic CVSS:8.1 | Setting "dossier" cookie via document.cookie makes it accessible to XSS attacks. Sensitive cookies should be set server-side with HttpOnly flag. | HIGH
+   Fix: Set the value server-side with HttpOnly, Secure and SameSite flags — or do not put it in a cookie at all. | https://developer.mozilla.org/en-US/docs/Web/HTTP/Cookies#security
+1:1-1:72 🔒 CWE-1004 OWASP:A02-Cryptographic CVSS:8.1 | Setting "user_password" cookie via document.cookie makes it accessible to XSS attacks. Sensitive cookies should be set server-side with HttpOnly flag. | HIGH
+   Fix: Set the value server-side with HttpOnly, Secure and SameSite flags — or do not put it in a cookie at all. | https://developer.mozilla.org/en-US/docs/Web/HTTP/Cookies#security
+1:1-1:41 🔒 CWE-1004 OWASP:A02-Cryptographic CVSS:8.1 | Setting "ssn" cookie via document.cookie makes it accessible to XSS attacks. Sensitive cookies should be set server-side with HttpOnly flag. | HIGH
+   Fix: Set the value server-side with HttpOnly, Secure and SameSite flags — or do not put it in a cookie at all. | https://developer.mozilla.org/en-US/docs/Web/HTTP/Cookies#security
+1:1-1:35 🔒 CWE-1004 OWASP:A02-Cryptographic CVSS:8.1 | Setting "password" cookie via document.cookie makes it accessible to XSS attacks. Sensitive cookies should be set server-side with HttpOnly flag. | HIGH
+   Fix: Set the value server-side with HttpOnly, Secure and SameSite flags — or do not put it in a cookie at all. | https://developer.mozilla.org/en-US/docs/Web/HTTP/Cookies#security
+1:1-1:32 🔒 CWE-1004 OWASP:A02-Cryptographic CVSS:8.1 | Setting "cvv" cookie via document.cookie makes it accessible to XSS attacks. Sensitive cookies should be set server-side with HttpOnly flag. | HIGH
+   Fix: Set the value server-side with HttpOnly, Secure and SameSite flags — or do not put it in a cookie at all. | https://developer.mozilla.org/en-US/docs/Web/HTTP/Cookies#security
+1:1-1:68 🔒 CWE-1004 OWASP:A02-Cryptographic CVSS:8.1 | Setting "user_password" cookie via document.cookie makes it accessible to XSS attacks. Sensitive cookies should be set server-side with HttpOnly flag. | HIGH
+   Fix: Set the value server-side with HttpOnly, Secure and SameSite flags — or do not put it in a cookie at all. | https://developer.mozilla.org/en-US/docs/Web/HTTP/Cookies#security
+1:1-1:37 🔒 CWE-1004 OWASP:A02-Cryptographic CVSS:8.1 | Setting "api_key" cookie via document.cookie makes it accessible to XSS attacks. Sensitive cookies should be set server-side with HttpOnly flag. | HIGH
+   Fix: Set the value server-side with HttpOnly, Secure and SameSite flags — or do not put it in a cookie at all. | https://developer.mozilla.org/en-US/docs/Web/HTTP/Cookies#security
+1:1-1:39 🔒 CWE-1004 OWASP:A02-Cryptographic CVSS:8.1 | Setting "password" cookie via document.cookie makes it accessible to XSS attacks. Sensitive cookies should be set server-side with HttpOnly flag. | HIGH
+   Fix: Set the value server-side with HttpOnly, Secure and SameSite flags — or do not put it in a cookie at all. | https://developer.mozilla.org/en-US/docs/Web/HTTP/Cookies#security
+1:1-1:43 🔒 CWE-1004 OWASP:A02-Cryptographic CVSS:8.1 | Setting "api_key" cookie via document.cookie makes it accessible to XSS attacks. Sensitive cookies should be set server-side with HttpOnly flag. | HIGH
+   Fix: Set the value server-side with HttpOnly, Secure and SameSite flags — or do not put it in a cookie at all. | https://developer.mozilla.org/en-US/docs/Web/HTTP/Cookies#security
+1:1-1:38 🔒 CWE-1004 OWASP:A02-Cryptographic CVSS:8.1 | Setting "privateKey" cookie via document.cookie makes it accessible to XSS attacks. Sensitive cookies should be set server-side with HttpOnly flag. | HIGH
+   Fix: Set the value server-side with HttpOnly, Secure and SameSite flags — or do not put it in a cookie at all. | https://developer.mozilla.org/en-US/docs/Web/HTTP/Cookies#security
+1:1-1:35 🔒 CWE-1004 OWASP:A02-Cryptographic CVSS:8.1 | Setting "password" cookie via document.cookie makes it accessible to XSS attacks. Sensitive cookies should be set server-side with HttpOnly flag. | HIGH
+   Fix: Set the value server-side with HttpOnly, Secure and SameSite flags — or do not put it in a cookie at all. | https://developer.mozilla.org/en-US/docs/Web/HTTP/Cookies#security
+1:1-1:62 🔒 CWE-1004 OWASP:A02-Cryptographic CVSS:8.1 | Setting "api_key" cookie via document.cookie makes it accessible to XSS attacks. Sensitive cookies should be set server-side with HttpOnly flag. | HIGH
+   Fix: Set the value server-side with HttpOnly, Secure and SameSite flags — or do not put it in a cookie at all. | https://developer.mozilla.org/en-US/docs/Web/HTTP/Cookies#security
+1:1-1:48 🔒 CWE-1004 OWASP:A02-Cryptographic CVSS:8.1 | Setting "api_key" cookie via document.cookie makes it accessible to XSS attacks. Sensitive cookies should be set server-side with HttpOnly flag. | HIGH
+   Fix: Set the value server-side with HttpOnly, Secure and SameSite flags — or do not put it in a cookie at all. | https://developer.mozilla.org/en-US/docs/Web/HTTP/Cookies#security
+1:1-1:33 🔒 CWE-1004 OWASP:A02-Cryptographic CVSS:8.1 | Setting "password" cookie via document.cookie makes it accessible to XSS attacks. Sensitive cookies should be set server-side with HttpOnly flag. | HIGH
+   Fix: Set the value server-side with HttpOnly, Secure and SameSite flags — or do not put it in a cookie at all. | https://developer.mozilla.org/en-US/docs/Web/HTTP/Cookies#security
+1:1-1:51 🔒 CWE-1004 OWASP:A02-Cryptographic CVSS:8.1 | Setting "user_password" cookie via document.cookie makes it accessible to XSS attacks. Sensitive cookies should be set server-side with HttpOnly flag. | HIGH
+   Fix: Set the value server-side with HttpOnly, Secure and SameSite flags — or do not put it in a cookie at all. | https://developer.mozilla.org/en-US/docs/Web/HTTP/Cookies#security
