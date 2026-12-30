@@ -16,7 +16,7 @@ use crate::{
     context::LintContext,
     eslint_parity::utils::{
         ast_utils::{get_function_name_with_kind, get_static_property_name, static_string_value},
-        estree::nodes_at,
+        estree::{estree_span, nodes_at},
         estree_nodes::{identifier_name, is_argument, is_expression, parent},
         scope_manager::ScopeManager,
     },
@@ -411,24 +411,7 @@ pub fn identifiers_of<'a>(
             );
             [(!is_jsx).then(|| public(id.name.as_str(), id.span)).flatten(), None]
         }
-        AstKind::BindingIdentifier(id) => {
-            let end = match ctx.nodes().parent_kind(node.id()) {
-                AstKind::VariableDeclarator(declarator) => {
-                    declarator.type_annotation.as_ref().map(|annotation| annotation.span.end)
-                }
-                AstKind::CatchParameter(parameter) => {
-                    parameter.type_annotation.as_ref().map(|annotation| annotation.span.end)
-                }
-                AstKind::FormalParameter(parameter) => parameter
-                    .type_annotation
-                    .as_ref()
-                    .map(|annotation| annotation.span.end)
-                    .or_else(|| parameter.optional.then_some(parameter.span.end)),
-                _ => None,
-            };
-            let span = Span::new(id.span.start, end.unwrap_or(id.span.end));
-            [public(id.name.as_str(), span), None]
-        }
+        AstKind::BindingIdentifier(id) => [public(id.name.as_str(), estree_span(ctx, node)), None],
         AstKind::LabelIdentifier(id) => [public(id.name.as_str(), id.span), None],
         AstKind::TSIndexSignatureName(id) => [public(id.name.as_str(), id.span), None],
         AstKind::TSThisParameter(this) => [public("this", this.span), None],
