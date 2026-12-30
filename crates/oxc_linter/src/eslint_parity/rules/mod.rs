@@ -77,6 +77,7 @@ pub(crate) mod eslint {
     pub mod newline_per_chained_call;
     pub mod no_bitwise;
     pub mod no_buffer_constructor;
+    pub mod no_caller;
     pub mod no_catch_shadow;
     pub mod no_confusing_arrow;
     pub mod no_debugger;

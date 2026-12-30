@@ -1,0 +1,9 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+1:20-1:36 Avoid arguments.callee.
+1:66-1:83 Avoid arguments.callee.
+1:89-1:106 Avoid arguments.caller.
+1:108-1:126 Avoid arguments.callee.
+1:9-1:25 Avoid arguments.callee.
+1:9-1:25 Avoid arguments.caller.
