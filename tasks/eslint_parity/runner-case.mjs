@@ -40,6 +40,8 @@ const PLUGIN_NAMES = {
 /** Picks a file name that makes Oxc parse the code the way the original's parser did. */
 function pathFor({ filename, language, code, expected }) {
   if (filename) return filename;
+  // A project lists these two files. `lint-original.mjs` picks between them the same way.
+  if (language.typed) return language.jsx ? "react.tsx" : "file.ts";
   // `expected.typescript` marks a test that names another parser but holds TypeScript
   const typescript = /typescript/.test(language.parser ?? "") || expected?.typescript;
   // A `.ts` file is a module by default in ESLint. `toRunnerCase` makes Oxc read these as TypeScript.
@@ -79,6 +81,8 @@ function settingsFor({ settings, mockedFile, language: { ecmaVersion } }) {
  */
 export function toRunnerCase(name, plugin, testCase) {
   const path = pathFor(testCase);
+  const root = typedRootOf(testCase);
+  const { project } = testCase.language.parserOptions ?? {};
   return {
     plugin: PLUGIN_NAMES[plugin] ?? plugin,
     rule: testCase.rule,
@@ -93,5 +97,6 @@ export function toRunnerCase(name, plugin, testCase) {
     ...((/typescript/.test(testCase.language.parser ?? "") || testCase.expected?.typescript) && /\.[cm]?jsx?$/.test(path) && { typescript: true }),
     ...(testCase.language.sourceType === "script" && { script: true }),
     cross_module: plugin === "import",
+    ...(root && { typed: { root, tsconfig: typeof project === "string" ? basename(project) : "tsconfig.json" } }),
   };
 }
