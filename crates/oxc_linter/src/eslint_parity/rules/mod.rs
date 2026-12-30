@@ -529,6 +529,7 @@ pub(crate) mod typescript {
     pub mod prefer_at;
     pub mod prefer_destructuring;
     pub mod prefer_enum_initializers;
+    pub mod prefer_find;
     pub mod prefer_for_of;
     pub mod prefer_function_type;
     pub mod prefer_literal_enum_member;
