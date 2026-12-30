@@ -15,7 +15,10 @@ use crate::{
     context::LintContext,
     eslint_parity::{
         source_code::{is_line_break, is_whitespace},
-        utils::react_jsx::{expression_span, is_blank, string_value},
+        utils::{
+            js_text::js_text,
+            react_jsx::{expression_span, is_blank},
+        },
     },
     rule::Rule,
 };
@@ -205,7 +208,7 @@ impl JsxCurlyBracePresence {
                 // Single quotes stay around a double quote
                 if inside.contains('"') { raw.to_string() } else { format!("\"{inside}\"") }
             }
-            Some(Expression::StringLiteral(literal)) => string_value(literal.value).into_owned(),
+            Some(Expression::StringLiteral(literal)) => js_text(literal.value).into_owned(),
             Some(Expression::TemplateLiteral(template)) => {
                 let Some(quasi) = template.quasis.first() else { return };
                 if in_attribute {
@@ -214,7 +217,7 @@ impl JsxCurlyBracePresence {
                     quasi
                         .value
                         .cooked
-                        .map_or_else(String::new, |cooked| string_value(cooked).into_owned())
+                        .map_or_else(String::new, |cooked| js_text(cooked).into_owned())
                 }
             }
             _ => return,
@@ -276,7 +279,7 @@ impl JsxCurlyBracePresence {
         let raw = ctx.source_range(expression_span(&container.expression));
         let is_unnecessary = match expression {
             Some(Expression::StringLiteral(literal)) => {
-                let value = &*string_value(literal.value);
+                let value = &*js_text(literal.value);
                 let is_space = !value.is_empty() && is_blank(value);
                 ((in_attribute && !is_space) || value.is_empty() || !has_edge_space(value))
                     && !value.contains("/*")
@@ -292,7 +295,7 @@ impl JsxCurlyBracePresence {
                             && !quasi
                                 .value
                                 .cooked
-                                .is_some_and(|cooked| string_value(cooked).contains(['\'', '"']))
+                                .is_some_and(|cooked| js_text(cooked).contains(['\'', '"']))
                     })
             }
             Some(Expression::JSXElement(_) | Expression::JSXFragment(_)) => true,

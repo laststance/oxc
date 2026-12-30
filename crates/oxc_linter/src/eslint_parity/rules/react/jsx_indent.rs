@@ -21,7 +21,7 @@ use crate::{
         source_code::is_whitespace,
         utils::{
             eslint_spacing::is_punctuator,
-            jsx_a11y::decode_jsx,
+            js_text::jsx_child_text,
             react_jsx::{is_node_first_in_line, line_start, token_before_in_line},
         },
     },
@@ -274,7 +274,7 @@ impl<'a> Checker<'_, 'a> {
     /// `handleLiteral`: checks every line of the text between two tags.
     fn check_text(&self, text: &JSXText<'a>, parent_start: u32) {
         let needed = self.indent_at(parent_start).saturating_add(self.size);
-        let value = decode_jsx(&text.value);
+        let value = jsx_child_text(text, self.ctx);
         // `/\n( *)[\t ]*\S/g`, or the same with tabs
         let found: Vec<i64> = value
             .split('\n')

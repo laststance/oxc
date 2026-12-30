@@ -9,7 +9,7 @@ use oxc_span::{GetSpan, Span};
 use crate::{
     AstNode,
     context::LintContext,
-    eslint_parity::{source_code::is_whitespace, utils::jsx_a11y::decode_jsx},
+    eslint_parity::{source_code::is_whitespace, utils::js_text::jsx_child_text},
     rule::Rule,
 };
 
@@ -109,7 +109,7 @@ impl Rule for JsxChildElementSpacing {
             {
                 continue;
             }
-            let value = decode_jsx(&text.value);
+            let value = jsx_child_text(text, ctx);
             let report = |place: &str, name: &str, at: u32| {
                 let message = format!("Ambiguous spacing {place} element {name}");
                 ctx.diagnostic(OxcDiagnostic::warn(message).with_label(Span::empty(at)));

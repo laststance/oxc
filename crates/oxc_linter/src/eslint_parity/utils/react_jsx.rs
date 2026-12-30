@@ -1,14 +1,11 @@
 //! What the `react/jsx-*` rules share, much of it ports of `eslint-plugin-react/lib/util`.
 
-use std::borrow::Cow;
-
 use rustc_hash::FxHashMap;
 
 use oxc_ast::ast::{Expression, JSXAttributeName, JSXExpression};
 use oxc_parser::{Kind, Token};
 use oxc_semantic::NodeId;
 use oxc_span::{GetSpan, Span};
-use oxc_str::JSStr;
 
 use crate::{
     context::LintContext,
@@ -232,12 +229,4 @@ fn components(
         }
     }
     components
-}
-
-/// The value of a string as text. Oxc keeps a lone surrogate, which a Rust string cannot hold, so
-/// that one turns into U+FFFD.
-///
-/// Rules that read the text of a string literal call it.
-pub fn string_value(value: JSStr<'_>) -> Cow<'_, str> {
-    value.as_str().map_or_else(|| Cow::Owned(value.display().to_string()), Cow::Borrowed)
 }

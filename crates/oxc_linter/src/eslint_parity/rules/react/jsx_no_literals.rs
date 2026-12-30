@@ -22,8 +22,8 @@ use crate::{
     eslint_parity::{
         source_code::is_whitespace,
         utils::{
-            jsx_a11y::decode_jsx,
-            react_jsx::{is_blank, string_value},
+            js_text::{jsx_attribute_text, jsx_child_text, literal_value},
+            react_jsx::is_blank,
         },
     },
     rule::{DefaultRuleConfig, Rule},
@@ -376,13 +376,7 @@ impl Rule for JsxNoLiterals {
                     if in_element && config.allow_element {
                         continue;
                     }
-                    // A string that is written as the attribute value has its entities replaced
-                    let value =
-                        if matches!(ctx.nodes().parent_kind(node.id()), AstKind::JSXAttribute(_)) {
-                            decode_jsx(&string_value(literal.value)).into()
-                        } else {
-                            string_value(literal.value)
-                        };
+                    let value = literal_value(literal, ctx);
                     let raw = ctx.source_range(literal.span);
                     if file.is_viable(node.id(), raw, &value, config.element)
                         && (in_element || !self.0.base.ignore_props)
@@ -400,7 +394,7 @@ impl Rule for JsxNoLiterals {
                         && !config
                             .element
                             .allowed_strings
-                            .contains(&decode_jsx(&string_value(literal.value)))
+                            .contains(&*jsx_attribute_text(literal, ctx))
                     {
                         file.report_message(attribute.span, "Invalid prop value:", config);
                     }
@@ -411,7 +405,7 @@ impl Rule for JsxNoLiterals {
                         continue;
                     }
                     let raw = ctx.source_range(text.span);
-                    if file.is_viable(node.id(), raw, &decode_jsx(&text.value), config.element) {
+                    if file.is_viable(node.id(), raw, &jsx_child_text(text, ctx), config.element) {
                         file.report(text.span, config, file.is_in_element(node.id()));
                     }
                 }

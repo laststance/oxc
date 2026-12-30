@@ -12,7 +12,7 @@ use crate::{
     eslint_parity::{
         source_code::is_line_break,
         utils::{
-            jsx_a11y::decode_jsx,
+            js_text::jsx_child_text,
             react_jsx::{is_blank, is_same_line},
         },
     },
@@ -128,7 +128,7 @@ impl Rule for JsxNewline {
             {
                 continue;
             }
-            let has_empty_line = has_empty_line(&decode_jsx(&text.value));
+            let has_empty_line = has_empty_line(&jsx_child_text(text, ctx));
             let fix = |pattern: &str, replacement: &str| {
                 replace_last(ctx.source_range(text.span), pattern, replacement)
             };

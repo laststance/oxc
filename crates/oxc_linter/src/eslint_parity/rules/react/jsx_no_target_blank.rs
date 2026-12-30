@@ -11,6 +11,7 @@ use oxc_ast::{
 };
 use oxc_diagnostics::OxcDiagnostic;
 use oxc_macros::declare_oxc_lint;
+use oxc_semantic::Semantic;
 use oxc_span::GetSpan;
 use oxc_str::Ident;
 
@@ -18,8 +19,8 @@ use crate::{
     AstNode,
     context::LintContext,
     eslint_parity::utils::{
-        jsx_a11y::decode_jsx,
-        react_jsx::{form_components, link_components, string_value},
+        js_text::{js_text, jsx_attribute_text},
+        react_jsx::{form_components, link_components},
     },
     rule::{DefaultRuleConfig, Rule},
 };
@@ -118,10 +119,10 @@ fn string_of<'b>(expression: &'b Expression) -> Option<&'b str> {
 }
 
 /// `attributeValuePossiblyBlank`.
-fn may_be_blank(attribute: Option<&JSXAttribute>) -> bool {
+fn may_be_blank(attribute: Option<&JSXAttribute>, semantic: &Semantic) -> bool {
     match attribute.and_then(|attribute| attribute.value.as_ref()) {
         Some(JSXAttributeValue::StringLiteral(literal)) => {
-            is_blank_target(&decode_jsx(&string_value(literal.value)))
+            is_blank_target(&jsx_attribute_text(literal, semantic))
         }
         Some(JSXAttributeValue::ExpressionContainer(container)) => {
             match container.expression.as_expression().map(Expression::without_parentheses) {
@@ -151,6 +152,7 @@ struct Tag<'b, 'a> {
     attributes: &'b [JSXAttributeItem<'a>],
     /// Index of the last spread.
     spread: Option<usize>,
+    semantic: &'b Semantic<'a>,
 }
 
 impl<'a> Tag<'_, 'a> {
@@ -163,7 +165,7 @@ impl<'a> Tag<'_, 'a> {
             matches!(
                 &attribute.value,
                 Some(JSXAttributeValue::StringLiteral(url))
-                    if is_external(&decode_jsx(&string_value(url.value)))
+                    if is_external(&jsx_attribute_text(url, self.semantic))
             )
         });
         // A spread after the last link may hold one
@@ -182,17 +184,21 @@ impl<'a> Tag<'_, 'a> {
     }
 
     /// `getStringFromValue` for `rel`: the values that it may have.
-    fn rel_values(rel: &JSXAttribute<'a>, target: Option<&JSXAttribute<'a>>) -> Vec<Rel> {
+    fn rel_values(
+        rel: &JSXAttribute<'a>,
+        target: Option<&JSXAttribute<'a>>,
+        semantic: &Semantic<'a>,
+    ) -> Vec<Rel> {
         let owned = |expression: &Expression| string_of(expression).map(str::to_string);
         match &rel.value {
             Some(JSXAttributeValue::StringLiteral(literal)) => {
-                vec![Some(decode_jsx(&string_value(literal.value)))]
+                vec![Some(jsx_attribute_text(literal, semantic).into_owned())]
             }
             Some(JSXAttributeValue::ExpressionContainer(container)) => {
                 match container.expression.as_expression().map(Expression::without_parentheses) {
                     Some(Expression::TemplateLiteral(template)) => {
                         vec![template.quasis.first().and_then(|quasi| {
-                            quasi.value.cooked.map(|cooked| string_value(cooked).into_owned())
+                            quasi.value.cooked.map(|cooked| js_text(cooked).into_owned())
                         })]
                     }
                     Some(Expression::ConditionalExpression(conditional)) => {
@@ -245,7 +251,7 @@ impl<'a> Tag<'_, 'a> {
             return false;
         }
         let target = find_last(self.attributes, |attribute| is_named(attribute, "target"));
-        Self::rel_values(rel, target.map(|(_, target)| target)).iter().all(|value| {
+        Self::rel_values(rel, target.map(|(_, target)| target), self.semantic).iter().all(|value| {
             value.as_ref().is_some_and(|value| {
                 let value = value.cow_to_lowercase();
                 value.split(' ').any(|tag| tag == "noreferrer")
@@ -285,10 +291,10 @@ impl Rule for JsxNoTargetBlank {
         let target_index = target.map(|(index, _)| index);
         // Whether the tag can open a new window at all
         let may_open = || {
-            may_be_blank(target.map(|(_, attribute)| attribute))
+            may_be_blank(target.map(|(_, attribute)| attribute), ctx.semantic())
                 || (warn_on_spread && spread.is_some())
         };
-        let tag = Tag { attributes, spread };
+        let tag = Tag { attributes, spread, semantic: ctx.semantic() };
         let message = if allow_referrer {
             "Using target=\"_blank\" without rel=\"noreferrer\" or rel=\"noopener\" (the former implies the latter and is preferred due to wider support) is a security risk: see https://mathiasbynens.github.io/rel-noopener/#recommendations"
         } else {
@@ -327,7 +333,7 @@ impl Rule for JsxNoTargetBlank {
                             fixer.insert_text_after_range(rel.span, format!("=\"{relation}\""))
                         }),
                         Some(value @ JSXAttributeValue::StringLiteral(literal)) => {
-                            let text = with_noreferrer(&decode_jsx(&string_value(literal.value)));
+                            let text = with_noreferrer(&jsx_attribute_text(literal, ctx));
                             ctx.diagnostic_with_fix(diagnostic, |fixer| {
                                 fixer.replace(value.span(), text)
                             });
@@ -343,7 +349,7 @@ impl Rule for JsxNoTargetBlank {
                                 });
                             match literal {
                                 Some(Expression::StringLiteral(literal)) => {
-                                    let text = with_noreferrer(&string_value(literal.value));
+                                    let text = with_noreferrer(&js_text(literal.value));
                                     ctx.diagnostic_with_fix(diagnostic, |fixer| {
                                         fixer.replace(literal.span, text)
                                     });

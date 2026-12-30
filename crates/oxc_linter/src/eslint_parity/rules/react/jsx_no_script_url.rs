@@ -13,10 +13,7 @@ use oxc_macros::declare_oxc_lint;
 use crate::{
     AstNode,
     context::LintContext,
-    eslint_parity::utils::{
-        jsx_a11y::decode_jsx,
-        react_jsx::{link_components, string_value},
-    },
+    eslint_parity::utils::{js_text::jsx_attribute_text, react_jsx::link_components},
     rule::Rule,
 };
 
@@ -114,7 +111,7 @@ impl Rule for JsxNoScriptUrl {
     fn run<'a>(&self, node: &AstNode<'a>, ctx: &LintContext<'a>) {
         let AstKind::JSXAttribute(attribute) = node.kind() else { return };
         let Some(JSXAttributeValue::StringLiteral(url)) = &attribute.value else { return };
-        if !is_script_url(&decode_jsx(&string_value(url.value))) {
+        if !is_script_url(&jsx_attribute_text(url, ctx)) {
             return;
         }
         let JSXAttributeName::Identifier(name) = &attribute.name else { return };
