@@ -40,7 +40,7 @@ declare_oxc_lint!(
     /// ```jsx
     /// <script
     ///   src="https://cdn.example.com/a.js"
-    ///   integrity="sha256-47DEQpj8HBSa+/TImW+5JCeuQeRkm5NMpJWG3hSuFU="
+    ///   integrity="sha256-47DEQpj8HBSa+/TImW+5JCeuQeRkm5NMpJWZG3hSuFU="
     /// />;
     /// ```
     NoInvalidSriIntegrity,
