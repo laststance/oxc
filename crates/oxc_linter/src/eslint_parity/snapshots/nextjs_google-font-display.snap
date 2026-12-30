@@ -1,0 +1,7 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+6:12-9:14 A font-display parameter is missing (adding `&display=optional` is recommended). See: https://nextjs.org/docs/messages/google-font-display
+6:12-9:14 Auto is not recommended. See: https://nextjs.org/docs/messages/google-font-display
+6:12-9:14 Block is not recommended. See: https://nextjs.org/docs/messages/google-font-display
+6:12-9:14 Fallback is not recommended. See: https://nextjs.org/docs/messages/google-font-display
