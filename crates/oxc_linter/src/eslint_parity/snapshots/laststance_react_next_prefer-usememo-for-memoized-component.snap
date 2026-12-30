@@ -1,0 +1,10 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+5:35-5:46 Memoized component "MemoList" receives a new object/array for prop "config". Wrap it with useMemo to keep the value stable.
+1:38-1:42 Memoized component "l" receives a new object/array for prop "a". Wrap it with useMemo to keep the value stable.
+5:33-5:49 Memoized component "MemoList" receives a new object/array for prop "data". Wrap it with useMemo to keep the value stable.
+6:33-6:40 Value "value" passed to memoized component "MemoList" via prop "data" is not wrapped in useMemo. Wrap it with useMemo to prevent breaking memoization.
+6:50-6:57 Value "options" passed to memoized component "MemoList" via prop "options" is not wrapped in useMemo. Wrap it with useMemo to prevent breaking memoization.
+1:54-1:58 Memoized component "L" receives a new object/array for prop "a". Wrap it with useMemo to keep the value stable.
+1:68-1:72 Memoized component "L2" receives a new object/array for prop "a". Wrap it with useMemo to keep the value stable.

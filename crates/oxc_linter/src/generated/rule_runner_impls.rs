@@ -5950,6 +5950,11 @@ impl RuleRunner for crate::eslint_parity::rules::laststance_react_next::prefer_u
     const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::RunOnce;
 }
 
+impl RuleRunner for crate::eslint_parity::rules::laststance_react_next::prefer_usememo_for_memoized_component::PreferUsememoForMemoizedComponent {
+    const NODE_TYPES: Option<&AstTypesBitset> = None;
+    const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::RunOnce;
+}
+
 impl RuleRunner for crate::eslint_parity::rules::laststance_react_next::prefer_usememo_might_work::PreferUsememoMightWork {
     const NODE_TYPES: Option<&AstTypesBitset> = None;
     const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::RunOnce;
