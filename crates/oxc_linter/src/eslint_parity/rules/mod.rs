@@ -40,5 +40,6 @@ pub(crate) mod eslint {
     pub mod switch_colon_spacing;
     pub mod template_curly_spacing;
     pub mod template_tag_spacing;
+    pub mod wrap_iife;
     pub mod yield_star_spacing;
 }
