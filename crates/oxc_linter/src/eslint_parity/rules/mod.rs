@@ -236,6 +236,7 @@ pub(crate) mod eslint_react {
     pub mod refs;
     pub mod rsc_function_definition;
     pub mod rules_of_hooks;
+    pub mod set_state_in_effect;
     pub mod set_state_in_render;
     pub mod static_components;
     pub mod unstable_exhaustive_deps;

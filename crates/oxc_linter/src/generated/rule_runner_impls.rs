@@ -7292,6 +7292,13 @@ impl RuleRunner for crate::eslint_parity::rules::eslint_react::rules_of_hooks::R
 }
 
 impl RuleRunner
+    for crate::eslint_parity::rules::eslint_react::set_state_in_effect::SetStateInEffect
+{
+    const NODE_TYPES: Option<&AstTypesBitset> = None;
+    const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::RunOnce;
+}
+
+impl RuleRunner
     for crate::eslint_parity::rules::eslint_react::set_state_in_render::SetStateInRender
 {
     const NODE_TYPES: Option<&AstTypesBitset> = None;
