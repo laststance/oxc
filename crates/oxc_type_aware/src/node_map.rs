@@ -265,7 +265,8 @@ fn is_made_from(ty: AstType, kind: Kind) -> bool {
         AstType::TSTypeParameter => kind == K::TypeParameter,
         AstType::TSTypeAliasDeclaration => kind == K::TypeAliasDeclaration,
         AstType::TSClassImplements | AstType::TSInterfaceHeritage => {
-            kind == K::ExpressionWithTypeArguments
+            // Version 7 of TypeScript reads the name as a type
+            matches!(kind, K::TypeReference | K::ExpressionWithTypeArguments)
         }
         AstType::TSInstantiationExpression => kind == K::ExpressionWithTypeArguments,
         AstType::TSInterfaceDeclaration | AstType::TSInterfaceBody => {
