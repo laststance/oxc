@@ -2239,6 +2239,7 @@ pub enum RuleEnum {
     EslintParityTypescriptAdjacentOverloadSignatures(
         EslintParityTypescriptAdjacentOverloadSignatures,
     ),
+    EslintParityTypescriptArrayType(EslintParityTypescriptArrayType),
     EslintParityTypescriptBanTsComment(EslintParityTypescriptBanTsComment),
     EslintParityTypescriptBanTslintComment(EslintParityTypescriptBanTslintComment),
     EslintParityTypescriptClassLiteralPropertyStyle(
@@ -3487,51 +3488,52 @@ const ESLINT_PARITY_STORYBOOK_STORY_EXPORTS_ID: usize = 1167usize;
 const ESLINT_PARITY_STORYBOOK_USE_STORYBOOK_EXPECT_ID: usize = 1168usize;
 const ESLINT_PARITY_STORYBOOK_USE_STORYBOOK_TESTING_LIBRARY_ID: usize = 1169usize;
 const ESLINT_PARITY_TYPESCRIPT_ADJACENT_OVERLOAD_SIGNATURES_ID: usize = 1170usize;
-const ESLINT_PARITY_TYPESCRIPT_BAN_TS_COMMENT_ID: usize = 1171usize;
-const ESLINT_PARITY_TYPESCRIPT_BAN_TSLINT_COMMENT_ID: usize = 1172usize;
-const ESLINT_PARITY_TYPESCRIPT_CLASS_LITERAL_PROPERTY_STYLE_ID: usize = 1173usize;
-const ESLINT_PARITY_TYPESCRIPT_MEMBER_ORDERING_ID: usize = 1174usize;
-const ESLINT_PARITY_TYPESCRIPT_NO_INVALID_THIS_ID: usize = 1175usize;
-const ESLINT_PARITY_TYPESCRIPT_NO_TYPE_ALIAS_ID: usize = 1176usize;
-const ESLINT_PARITY_TYPESCRIPT_REQUIRE_TYPES_EXPORTS_ID: usize = 1177usize;
-const ESLINT_PARITY_TYPESCRIPT_SORT_TYPE_CONSTITUENTS_ID: usize = 1178usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_ACCESS_STATE_IN_SETSTATE_ID: usize = 1179usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_ARRAY_INDEX_KEY_ID: usize = 1180usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_COUNT_ID: usize = 1181usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_FOR_EACH_ID: usize = 1182usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_MAP_ID: usize = 1183usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_ONLY_ID: usize = 1184usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_TO_ARRAY_ID: usize = 1185usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_CLASS_COMPONENT_ID: usize = 1186usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_CLONE_ELEMENT_ID: usize = 1187usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_COMPONENT_WILL_MOUNT_ID: usize = 1188usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_COMPONENT_WILL_RECEIVE_PROPS_ID: usize = 1189usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_COMPONENT_WILL_UPDATE_ID: usize = 1190usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_CONTEXT_PROVIDER_ID: usize = 1191usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_CREATE_REF_ID: usize = 1192usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_DIRECT_MUTATION_STATE_ID: usize = 1193usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_DUPLICATE_KEY_ID: usize = 1194usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_FORWARD_REF_ID: usize = 1195usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_MISSING_COMPONENT_DISPLAY_NAME_ID: usize = 1196usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_MISSING_CONTEXT_DISPLAY_NAME_ID: usize = 1197usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_MISSING_KEY_ID: usize = 1198usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_MISUSED_CAPTURE_OWNER_STACK_ID: usize = 1199usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_NESTED_COMPONENT_DEFINITIONS_ID: usize = 1200usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_NESTED_LAZY_COMPONENT_DECLARATIONS_ID: usize = 1201usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_SET_STATE_IN_COMPONENT_DID_MOUNT_ID: usize = 1202usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_SET_STATE_IN_COMPONENT_DID_UPDATE_ID: usize = 1203usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_SET_STATE_IN_COMPONENT_WILL_UPDATE_ID: usize = 1204usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_UNNECESSARY_USE_PREFIX_ID: usize = 1205usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_UNSAFE_COMPONENT_WILL_MOUNT_ID: usize = 1206usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_UNSAFE_COMPONENT_WILL_RECEIVE_PROPS_ID: usize = 1207usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_UNSAFE_COMPONENT_WILL_UPDATE_ID: usize = 1208usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_UNSTABLE_CONTEXT_VALUE_ID: usize = 1209usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_UNSTABLE_DEFAULT_PROPS_ID: usize = 1210usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_UNUSED_CLASS_COMPONENT_MEMBERS_ID: usize = 1211usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_UNUSED_STATE_ID: usize = 1212usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_USE_CONTEXT_ID: usize = 1213usize;
+const ESLINT_PARITY_TYPESCRIPT_ARRAY_TYPE_ID: usize = 1171usize;
+const ESLINT_PARITY_TYPESCRIPT_BAN_TS_COMMENT_ID: usize = 1172usize;
+const ESLINT_PARITY_TYPESCRIPT_BAN_TSLINT_COMMENT_ID: usize = 1173usize;
+const ESLINT_PARITY_TYPESCRIPT_CLASS_LITERAL_PROPERTY_STYLE_ID: usize = 1174usize;
+const ESLINT_PARITY_TYPESCRIPT_MEMBER_ORDERING_ID: usize = 1175usize;
+const ESLINT_PARITY_TYPESCRIPT_NO_INVALID_THIS_ID: usize = 1176usize;
+const ESLINT_PARITY_TYPESCRIPT_NO_TYPE_ALIAS_ID: usize = 1177usize;
+const ESLINT_PARITY_TYPESCRIPT_REQUIRE_TYPES_EXPORTS_ID: usize = 1178usize;
+const ESLINT_PARITY_TYPESCRIPT_SORT_TYPE_CONSTITUENTS_ID: usize = 1179usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_ACCESS_STATE_IN_SETSTATE_ID: usize = 1180usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_ARRAY_INDEX_KEY_ID: usize = 1181usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_COUNT_ID: usize = 1182usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_FOR_EACH_ID: usize = 1183usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_MAP_ID: usize = 1184usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_ONLY_ID: usize = 1185usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_TO_ARRAY_ID: usize = 1186usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_CLASS_COMPONENT_ID: usize = 1187usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_CLONE_ELEMENT_ID: usize = 1188usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_COMPONENT_WILL_MOUNT_ID: usize = 1189usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_COMPONENT_WILL_RECEIVE_PROPS_ID: usize = 1190usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_COMPONENT_WILL_UPDATE_ID: usize = 1191usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_CONTEXT_PROVIDER_ID: usize = 1192usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_CREATE_REF_ID: usize = 1193usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_DIRECT_MUTATION_STATE_ID: usize = 1194usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_DUPLICATE_KEY_ID: usize = 1195usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_FORWARD_REF_ID: usize = 1196usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_MISSING_COMPONENT_DISPLAY_NAME_ID: usize = 1197usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_MISSING_CONTEXT_DISPLAY_NAME_ID: usize = 1198usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_MISSING_KEY_ID: usize = 1199usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_MISUSED_CAPTURE_OWNER_STACK_ID: usize = 1200usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_NESTED_COMPONENT_DEFINITIONS_ID: usize = 1201usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_NESTED_LAZY_COMPONENT_DECLARATIONS_ID: usize = 1202usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_SET_STATE_IN_COMPONENT_DID_MOUNT_ID: usize = 1203usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_SET_STATE_IN_COMPONENT_DID_UPDATE_ID: usize = 1204usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_SET_STATE_IN_COMPONENT_WILL_UPDATE_ID: usize = 1205usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_UNNECESSARY_USE_PREFIX_ID: usize = 1206usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_UNSAFE_COMPONENT_WILL_MOUNT_ID: usize = 1207usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_UNSAFE_COMPONENT_WILL_RECEIVE_PROPS_ID: usize = 1208usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_UNSAFE_COMPONENT_WILL_UPDATE_ID: usize = 1209usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_UNSTABLE_CONTEXT_VALUE_ID: usize = 1210usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_UNSTABLE_DEFAULT_PROPS_ID: usize = 1211usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_UNUSED_CLASS_COMPONENT_MEMBERS_ID: usize = 1212usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_UNUSED_STATE_ID: usize = 1213usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_USE_CONTEXT_ID: usize = 1214usize;
 const UPSTREAM_RULE_COUNT: usize = 889usize;
-static RULE_NAMES: [&str; 1214usize] = [
+static RULE_NAMES: [&str; 1215usize] = [
     ImportConsistentTypeSpecifierStyle::NAME,
     ImportDefault::NAME,
     ImportExport::NAME,
@@ -4703,6 +4705,7 @@ static RULE_NAMES: [&str; 1214usize] = [
     EslintParityStorybookUseStorybookExpect::NAME,
     EslintParityStorybookUseStorybookTestingLibrary::NAME,
     EslintParityTypescriptAdjacentOverloadSignatures::NAME,
+    EslintParityTypescriptArrayType::NAME,
     EslintParityTypescriptBanTsComment::NAME,
     EslintParityTypescriptBanTslintComment::NAME,
     EslintParityTypescriptClassLiteralPropertyStyle::NAME,
@@ -6487,6 +6490,7 @@ impl RuleEnum {
             Self::EslintParityTypescriptAdjacentOverloadSignatures(_) => {
                 ESLINT_PARITY_TYPESCRIPT_ADJACENT_OVERLOAD_SIGNATURES_ID
             }
+            Self::EslintParityTypescriptArrayType(_) => ESLINT_PARITY_TYPESCRIPT_ARRAY_TYPE_ID,
             Self::EslintParityTypescriptBanTsComment(_) => {
                 ESLINT_PARITY_TYPESCRIPT_BAN_TS_COMMENT_ID
             }
@@ -8418,6 +8422,7 @@ impl RuleEnum {
             Self::EslintParityTypescriptAdjacentOverloadSignatures(_) => {
                 EslintParityTypescriptAdjacentOverloadSignatures::CATEGORY
             }
+            Self::EslintParityTypescriptArrayType(_) => EslintParityTypescriptArrayType::CATEGORY,
             Self::EslintParityTypescriptBanTsComment(_) => {
                 EslintParityTypescriptBanTsComment::CATEGORY
             }
@@ -10247,6 +10252,7 @@ impl RuleEnum {
             Self::EslintParityTypescriptAdjacentOverloadSignatures(_) => {
                 EslintParityTypescriptAdjacentOverloadSignatures::FIX
             }
+            Self::EslintParityTypescriptArrayType(_) => EslintParityTypescriptArrayType::FIX,
             Self::EslintParityTypescriptBanTsComment(_) => EslintParityTypescriptBanTsComment::FIX,
             Self::EslintParityTypescriptBanTslintComment(_) => {
                 EslintParityTypescriptBanTslintComment::FIX
@@ -12488,6 +12494,9 @@ impl RuleEnum {
             }
             Self::EslintParityTypescriptAdjacentOverloadSignatures(_) => {
                 EslintParityTypescriptAdjacentOverloadSignatures::documentation()
+            }
+            Self::EslintParityTypescriptArrayType(_) => {
+                EslintParityTypescriptArrayType::documentation()
             }
             Self::EslintParityTypescriptBanTsComment(_) => {
                 EslintParityTypescriptBanTsComment::documentation()
@@ -16430,6 +16439,10 @@ impl RuleEnum {
                 EslintParityTypescriptAdjacentOverloadSignatures::config_schema(generator)
                     .or_else(|| EslintParityTypescriptAdjacentOverloadSignatures::schema(generator))
             }
+            Self::EslintParityTypescriptArrayType(_) => {
+                EslintParityTypescriptArrayType::config_schema(generator)
+                    .or_else(|| EslintParityTypescriptArrayType::schema(generator))
+            }
             Self::EslintParityTypescriptBanTsComment(_) => {
                 EslintParityTypescriptBanTsComment::config_schema(generator)
                     .or_else(|| EslintParityTypescriptBanTsComment::schema(generator))
@@ -18227,6 +18240,7 @@ impl RuleEnum {
             Self::EslintParityTypescriptAdjacentOverloadSignatures(_) => {
                 EslintParityTypescriptAdjacentOverloadSignatures::PLUGIN
             }
+            Self::EslintParityTypescriptArrayType(_) => EslintParityTypescriptArrayType::PLUGIN,
             Self::EslintParityTypescriptBanTsComment(_) => {
                 EslintParityTypescriptBanTsComment::PLUGIN
             }
@@ -20092,6 +20106,9 @@ impl RuleEnum {
                     EslintParityTypescriptAdjacentOverloadSignatures::from_configuration(value)?,
                 ))
             }
+            Self::EslintParityTypescriptArrayType(_) => Ok(Self::EslintParityTypescriptArrayType(
+                EslintParityTypescriptArrayType::from_configuration(value)?,
+            )),
             Self::EslintParityTypescriptBanTsComment(_) => {
                 Ok(Self::EslintParityTypescriptBanTsComment(
                     EslintParityTypescriptBanTsComment::from_configuration(value)?,
@@ -21389,6 +21406,7 @@ impl RuleEnum {
             Self::EslintParityStorybookUseStorybookExpect(rule) => rule.run(node, ctx),
             Self::EslintParityStorybookUseStorybookTestingLibrary(rule) => rule.run(node, ctx),
             Self::EslintParityTypescriptAdjacentOverloadSignatures(rule) => rule.run(node, ctx),
+            Self::EslintParityTypescriptArrayType(rule) => rule.run(node, ctx),
             Self::EslintParityTypescriptBanTsComment(rule) => rule.run(node, ctx),
             Self::EslintParityTypescriptBanTslintComment(rule) => rule.run(node, ctx),
             Self::EslintParityTypescriptClassLiteralPropertyStyle(rule) => rule.run(node, ctx),
@@ -22668,6 +22686,7 @@ impl RuleEnum {
             Self::EslintParityStorybookUseStorybookExpect(rule) => rule.run_once(ctx),
             Self::EslintParityStorybookUseStorybookTestingLibrary(rule) => rule.run_once(ctx),
             Self::EslintParityTypescriptAdjacentOverloadSignatures(rule) => rule.run_once(ctx),
+            Self::EslintParityTypescriptArrayType(rule) => rule.run_once(ctx),
             Self::EslintParityTypescriptBanTsComment(rule) => rule.run_once(ctx),
             Self::EslintParityTypescriptBanTslintComment(rule) => rule.run_once(ctx),
             Self::EslintParityTypescriptClassLiteralPropertyStyle(rule) => rule.run_once(ctx),
@@ -23971,6 +23990,7 @@ impl RuleEnum {
             Self::EslintParityStorybookUseStorybookExpect(rule) => rule.should_run(ctx),
             Self::EslintParityStorybookUseStorybookTestingLibrary(rule) => rule.should_run(ctx),
             Self::EslintParityTypescriptAdjacentOverloadSignatures(rule) => rule.should_run(ctx),
+            Self::EslintParityTypescriptArrayType(rule) => rule.should_run(ctx),
             Self::EslintParityTypescriptBanTsComment(rule) => rule.should_run(ctx),
             Self::EslintParityTypescriptBanTslintComment(rule) => rule.should_run(ctx),
             Self::EslintParityTypescriptClassLiteralPropertyStyle(rule) => rule.should_run(ctx),
@@ -25780,6 +25800,7 @@ impl RuleEnum {
             Self::EslintParityTypescriptAdjacentOverloadSignatures(_) => {
                 EslintParityTypescriptAdjacentOverloadSignatures::FLAGS
             }
+            Self::EslintParityTypescriptArrayType(_) => EslintParityTypescriptArrayType::FLAGS,
             Self::EslintParityTypescriptBanTsComment(_) => {
                 EslintParityTypescriptBanTsComment::FLAGS
             }
@@ -27717,6 +27738,7 @@ impl RuleEnum {
             Self::EslintParityTypescriptAdjacentOverloadSignatures(_) => {
                 EslintParityTypescriptAdjacentOverloadSignatures::VERSION
             }
+            Self::EslintParityTypescriptArrayType(_) => EslintParityTypescriptArrayType::VERSION,
             Self::EslintParityTypescriptBanTsComment(_) => {
                 EslintParityTypescriptBanTsComment::VERSION
             }
@@ -29551,6 +29573,7 @@ impl RuleEnum {
             Self::EslintParityTypescriptAdjacentOverloadSignatures(_) => {
                 EslintParityTypescriptAdjacentOverloadSignatures::INFO
             }
+            Self::EslintParityTypescriptArrayType(_) => EslintParityTypescriptArrayType::INFO,
             Self::EslintParityTypescriptBanTsComment(_) => EslintParityTypescriptBanTsComment::INFO,
             Self::EslintParityTypescriptBanTslintComment(_) => {
                 EslintParityTypescriptBanTslintComment::INFO
@@ -30880,6 +30903,7 @@ impl RuleEnum {
             Self::EslintParityStorybookUseStorybookExpect(rule) => rule.types_info(),
             Self::EslintParityStorybookUseStorybookTestingLibrary(rule) => rule.types_info(),
             Self::EslintParityTypescriptAdjacentOverloadSignatures(rule) => rule.types_info(),
+            Self::EslintParityTypescriptArrayType(rule) => rule.types_info(),
             Self::EslintParityTypescriptBanTsComment(rule) => rule.types_info(),
             Self::EslintParityTypescriptBanTslintComment(rule) => rule.types_info(),
             Self::EslintParityTypescriptClassLiteralPropertyStyle(rule) => rule.types_info(),
@@ -32120,6 +32144,7 @@ impl RuleEnum {
             Self::EslintParityStorybookUseStorybookExpect(rule) => rule.run_info(),
             Self::EslintParityStorybookUseStorybookTestingLibrary(rule) => rule.run_info(),
             Self::EslintParityTypescriptAdjacentOverloadSignatures(rule) => rule.run_info(),
+            Self::EslintParityTypescriptArrayType(rule) => rule.run_info(),
             Self::EslintParityTypescriptBanTsComment(rule) => rule.run_info(),
             Self::EslintParityTypescriptBanTslintComment(rule) => rule.run_info(),
             Self::EslintParityTypescriptClassLiteralPropertyStyle(rule) => rule.run_info(),
@@ -33928,6 +33953,7 @@ pub static ESLINT_PARITY_RULES: std::sync::LazyLock<Vec<RuleEnum>> =
             RuleEnum::EslintParityTypescriptAdjacentOverloadSignatures(
                 EslintParityTypescriptAdjacentOverloadSignatures::default(),
             ),
+            RuleEnum::EslintParityTypescriptArrayType(EslintParityTypescriptArrayType::default()),
             RuleEnum::EslintParityTypescriptBanTsComment(
                 EslintParityTypescriptBanTsComment::default(),
             ),
@@ -34628,6 +34654,8 @@ pub use crate::eslint_parity::rules::storybook::use_storybook_expect::UseStorybo
 pub use crate::eslint_parity::rules::storybook::use_storybook_testing_library::UseStorybookTestingLibrary as EslintParityStorybookUseStorybookTestingLibrary;
 #[rustfmt::skip]
 pub use crate::eslint_parity::rules::typescript::adjacent_overload_signatures::AdjacentOverloadSignatures as EslintParityTypescriptAdjacentOverloadSignatures;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::typescript::array_type::ArrayType as EslintParityTypescriptArrayType;
 #[rustfmt::skip]
 pub use crate::eslint_parity::rules::typescript::ban_ts_comment::BanTsComment as EslintParityTypescriptBanTsComment;
 #[rustfmt::skip]

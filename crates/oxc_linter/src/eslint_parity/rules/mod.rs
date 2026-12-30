@@ -304,6 +304,7 @@ pub(crate) mod storybook {
 }
 pub(crate) mod typescript {
     pub mod adjacent_overload_signatures;
+    pub mod array_type;
     pub mod ban_ts_comment;
     pub mod ban_tslint_comment;
     pub mod class_literal_property_style;
