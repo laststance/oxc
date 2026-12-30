@@ -239,6 +239,7 @@ pub(crate) mod eslint {
     pub mod no_useless_catch;
     pub mod no_useless_computed_key;
     pub mod no_useless_concat;
+    pub mod no_useless_constructor;
     pub mod no_useless_escape;
     pub mod no_useless_rename;
     pub mod no_useless_return;
