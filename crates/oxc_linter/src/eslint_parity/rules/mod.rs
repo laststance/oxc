@@ -46,6 +46,7 @@ pub(crate) mod eslint {
     pub mod computed_property_spacing;
     pub mod consistent_return;
     pub mod consistent_this;
+    pub mod default_case_last;
     pub mod dot_location;
     pub mod dot_notation;
     pub mod eol_last;

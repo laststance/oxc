@@ -1,0 +1,17 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+1:16-1:31 Default clause should be the last clause.
+1:16-1:24 Default clause should be the last clause.
+1:31-1:39 Default clause should be the last clause.
+1:16-1:24 Default clause should be the last clause.
+1:16-1:31 Default clause should be the last clause.
+1:24-1:32 Default clause should be the last clause.
+1:16-1:24 Default clause should be the last clause.
+1:16-1:38 Default clause should be the last clause.
+1:16-1:31 Default clause should be the last clause.
+1:24-1:32 Default clause should be the last clause.
+1:24-1:39 Default clause should be the last clause.
+1:31-1:46 Default clause should be the last clause.
+1:16-1:24 Default clause should be the last clause.
+1:16-1:24 Default clause should be the last clause.
