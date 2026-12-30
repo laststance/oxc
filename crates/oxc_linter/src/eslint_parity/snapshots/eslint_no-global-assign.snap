@@ -1,0 +1,29 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+1:35-1:36 Read-only global 'b' should not be modified.
+1:1-1:8 Read-only global 'require' should not be modified.
+1:1-1:7 Read-only global 'String' should not be modified.
+1:17-1:23 Read-only global 'Object' should not be modified.
+1:50-1:56 Read-only global 'String' should not be modified.
+1:77-1:86 Read-only global 'undefined' should not be modified.
+1:3-1:9 Read-only global 'Object' should not be modified.
+1:15-1:21 Read-only global 'String' should not be modified.
+1:13-1:19 Read-only global 'String' should not be modified.
+1:14-1:15 Read-only global 'b' should not be modified.
+1:39-1:40 Read-only global 'a' should not be modified.
+1:53-1:62 Read-only global 'undefined' should not be modified.
+1:68-1:71 Read-only global 'NaN' should not be modified.
+1:75-1:83 Read-only global 'Infinity' should not be modified.
+1:92-1:96 Read-only global 'Math' should not be modified.
+1:105-1:109 Read-only global 'JSON' should not be modified.
+1:122-1:127 Read-only global 'Array' should not be modified.
+1:138-1:145 Read-only global 'Reflect' should not be modified.
+1:152-1:155 Read-only global 'Map' should not be modified.
+1:166-1:169 Read-only global 'Set' should not be modified.
+1:178-1:184 Read-only global 'Symbol' should not be modified.
+1:35-1:36 Read-only global 'b' should not be modified.
+1:16-1:17 Read-only global 'b' should not be modified.
+1:1-1:7 Read-only global 'String' should not be modified.
+1:1-1:4 Read-only global 'top' should not be modified.
+1:1-1:6 Read-only global 'Array' should not be modified.
