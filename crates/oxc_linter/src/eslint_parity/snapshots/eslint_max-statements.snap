@@ -1,0 +1,56 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+1:36-1:45 Function has too many statements (2). Maximum allowed is 1.
+1:3-1:11 Function has too many statements (2). Maximum allowed is 1.
+1:49-1:57 Function has too many statements (2). Maximum allowed is 1.
+1:1-1:13 Function 'foo' has too many statements (5). Maximum allowed is 4.
+1:1-1:11 Function 'a' has too many statements (5). Maximum allowed is 0.
+1:55-1:57 Arrow function has too many statements (2). Maximum allowed is 0.
+1:64-1:73 Function has too many statements (3). Maximum allowed is 0.
+1:117-1:127 Function 'd' has too many statements (2). Maximum allowed is 0.
+1:141-1:142 Method 'm' has too many statements (3). Maximum allowed is 0.
+1:13-1:28 Method 'thing' has too many statements (3). Maximum allowed is 2.
+1:1-1:13 Function 'foo' has too many statements (6). Maximum allowed is 5.
+1:78-1:87 Function has too many statements (2). Maximum allowed is 1.
+1:13-1:28 Method 'thing' has too many statements (3). Maximum allowed is 2.
+1:1-1:11 Function 'f' has too many statements (2). Maximum allowed is 1.
+1:23-1:33 Function 'g' has too many statements (2). Maximum allowed is 1.
+1:1-1:11 Function 'a' has too many statements (5). Maximum allowed is 2.
+1:64-1:73 Function has too many statements (3). Maximum allowed is 2.
+1:141-1:142 Method 'm' has too many statements (3). Maximum allowed is 2.
+1:1-1:13 Function 'foo' has too many statements (11). Maximum allowed is 10.
+1:1-1:11 Function 'a' has too many statements (5). Maximum allowed is 0.
+1:55-1:57 Arrow function has too many statements (2). Maximum allowed is 0.
+1:64-1:73 Function has too many statements (3). Maximum allowed is 0.
+1:117-1:127 Function 'd' has too many statements (2). Maximum allowed is 0.
+1:141-1:142 Method 'm' has too many statements (3). Maximum allowed is 0.
+1:1-1:13 Function 'foo' has too many statements (3). Maximum allowed is 2.
+1:1-1:11 Function 'a' has too many statements (5). Maximum allowed is 1.
+1:55-1:57 Arrow function has too many statements (2). Maximum allowed is 1.
+1:64-1:73 Function has too many statements (3). Maximum allowed is 1.
+1:117-1:127 Function 'd' has too many statements (2). Maximum allowed is 1.
+1:141-1:142 Method 'm' has too many statements (3). Maximum allowed is 1.
+1:14-1:16 Arrow function has too many statements (3). Maximum allowed is 2.
+1:1-1:13 Function 'foo' has too many statements (5). Maximum allowed is 3.
+1:1-1:13 Function 'foo' has too many statements (5). Maximum allowed is 4.
+1:13-1:18 Method 'thing' has too many statements (3). Maximum allowed is 2.
+1:1-1:13 Function 'foo' has too many statements (5). Maximum allowed is 4.
+1:20-1:30 Function 'd' has too many statements (2). Maximum allowed is 1.
+1:1-1:13 Function 'foo' has too many statements (3). Maximum allowed is 2.
+1:1-1:11 Function 'a' has too many statements (5). Maximum allowed is 2.
+1:64-1:73 Function has too many statements (3). Maximum allowed is 2.
+1:141-1:142 Method 'm' has too many statements (3). Maximum allowed is 2.
+1:1-1:13 Function 'foo' has too many statements (11). Maximum allowed is 10.
+1:22-1:32 Function 'f' has too many statements (2). Maximum allowed is 1.
+1:13-1:20 Method 'thing' has too many statements (3). Maximum allowed is 2.
+1:43-1:65 Function 'not_top_level' has too many statements (3). Maximum allowed is 2.
+1:11-1:19 Function has too many statements (3). Maximum allowed is 2.
+1:45-1:67 Function 'not_top_level' has too many statements (3). Maximum allowed is 2.
+1:47-1:69 Function 'not_top_level' has too many statements (3). Maximum allowed is 2.
+1:1-1:11 Function 'a' has too many statements (5). Maximum allowed is 0.
+1:55-1:57 Arrow function has too many statements (2). Maximum allowed is 0.
+1:64-1:73 Function has too many statements (3). Maximum allowed is 0.
+1:117-1:127 Function 'd' has too many statements (2). Maximum allowed is 0.
+1:141-1:142 Method 'm' has too many statements (3). Maximum allowed is 0.
+1:1-1:13 Function 'foo' has too many statements (1). Maximum allowed is 0.

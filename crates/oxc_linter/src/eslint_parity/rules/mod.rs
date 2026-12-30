@@ -79,6 +79,7 @@ pub(crate) mod eslint {
     pub mod max_lines_per_function;
     pub mod max_nested_callbacks;
     pub mod max_params;
+    pub mod max_statements;
     pub mod max_statements_per_line;
     pub mod multiline_comment_style;
     pub mod multiline_ternary;
