@@ -188,6 +188,7 @@ pub(crate) mod eslint {
     pub mod no_implied_eval;
     pub mod no_invalid_this;
     pub mod no_loop_func;
+    pub mod no_magic_numbers;
     pub mod no_mixed_operators;
     pub mod no_mixed_requires;
     pub mod no_mixed_spaces_and_tabs;
