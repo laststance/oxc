@@ -196,6 +196,7 @@ pub(crate) mod eslint {
     pub mod no_self_assign;
     pub mod no_self_compare;
     pub mod no_sequences;
+    pub mod no_setter_return;
     pub mod no_spaced_func;
     pub mod no_sync;
     pub mod no_tabs;
