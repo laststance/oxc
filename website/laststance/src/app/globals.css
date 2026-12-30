@@ -1,0 +1,291 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Program listings were printed on green-bar paper. The rule list reads like one. */
+:root {
+  color-scheme: light;
+  --background: #fcfdfb;
+  --band: #ebf4ea;
+  --band-hover: #d9ead9;
+  --code: #f3f7f1;
+  --foreground: #17211a;
+  --muted-foreground: #4f5d54;
+  --border: #cad7cb;
+  --input: #7a8a7f;
+  --primary: #14532f;
+  --primary-foreground: #fcfdfb;
+  --ring: #14532f;
+  --signal: #bb2419;
+  --ok: #186a37;
+  --shiki-foreground: var(--foreground);
+  --shiki-background: transparent;
+  --shiki-token-keyword: #7a3e9d;
+  --shiki-token-string: #1c6b3a;
+  --shiki-token-string-expression: #1c6b3a;
+  --shiki-token-constant: #9a4a00;
+  --shiki-token-comment: #5f6d63;
+  --shiki-token-function: #1f55a5;
+  --shiki-token-parameter: var(--foreground);
+  --shiki-token-punctuation: var(--foreground);
+  --shiki-token-link: #1f55a5;
+}
+
+.dark {
+  color-scheme: dark;
+  --background: #101512;
+  --band: #171f1a;
+  --band-hover: #223029;
+  --code: #161d18;
+  --foreground: #e4ece5;
+  --muted-foreground: #a0aea4;
+  --border: #2c382f;
+  --input: #6c7b71;
+  --primary: #93d6a9;
+  --primary-foreground: #0d1710;
+  --ring: #93d6a9;
+  --signal: #ff8b7c;
+  --ok: #82d39b;
+  --shiki-token-keyword: #cfa8ec;
+  --shiki-token-string: #9fd8ae;
+  --shiki-token-string-expression: #9fd8ae;
+  --shiki-token-constant: #f0b27a;
+  --shiki-token-comment: #8c9a90;
+  --shiki-token-function: #93bff5;
+  --shiki-token-link: #93bff5;
+}
+
+@theme inline {
+  --font-sans: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-iosevka), ui-monospace, "SF Mono", Menlo, monospace;
+  --color-background: var(--background);
+  --color-band: var(--band);
+  --color-band-hover: var(--band-hover);
+  --color-code: var(--code);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--band);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-secondary: var(--band);
+  --color-secondary-foreground: var(--foreground);
+  --color-popover: var(--background);
+  --color-popover-foreground: var(--foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-destructive: var(--signal);
+  --color-ring: var(--ring);
+  --color-signal: var(--signal);
+  --color-ok: var(--ok);
+  --radius-sm: 3px;
+  --radius-md: 4px;
+  --radius-lg: 6px;
+}
+
+@layer base {
+  * {
+    border-color: var(--border);
+  }
+
+  html {
+    scrollbar-color: var(--input) transparent;
+  }
+
+  code,
+  pre,
+  .font-mono {
+    /* Iosevka draws `=>` and `!==` as one sign, which hides what to type */
+    font-variant-ligatures: none;
+  }
+
+  body {
+    background: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    line-height: 1.6;
+  }
+
+  ::selection {
+    background: var(--primary);
+    color: var(--primary-foreground);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+
+  button,
+  [role="checkbox"],
+  label:has([role="checkbox"]) {
+    cursor: pointer;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+/* A linter marks code with a wavy line, so the search marks its matches the same way */
+mark {
+  background: none;
+  color: inherit;
+  text-decoration: underline wavy var(--signal) 1.25px;
+  text-underline-offset: 3px;
+  text-decoration-skip-ink: none;
+}
+
+/* A link with filters loads as the plain list first. This hides it until the filters apply. */
+[data-restoring] .rule-list {
+  visibility: hidden;
+}
+
+/* Keeps a focused row clear of the search box that sticks above the list */
+.rule-row a {
+  scroll-margin-top: 10rem;
+}
+
+/* Rows far from the viewport cost no layout or paint, which keeps typing fast with every rule listed */
+.rule-row {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 2.75rem;
+}
+@media (width < 48rem) {
+  .rule-row {
+    contain-intrinsic-size: auto 5.5rem;
+  }
+}
+
+/* Shiki tokens carry a class instead of a style, which makes the pages a third smaller */
+.t-keyword {
+  color: var(--shiki-token-keyword);
+}
+.t-string,
+.t-string-expression {
+  color: var(--shiki-token-string);
+}
+.t-constant {
+  color: var(--shiki-token-constant);
+}
+.t-comment {
+  color: var(--shiki-token-comment);
+}
+.t-function {
+  color: var(--shiki-token-function);
+}
+.t-link {
+  color: var(--shiki-token-link);
+}
+
+.prose-docs {
+  max-width: 44rem;
+  overflow-wrap: break-word;
+}
+.prose-docs > * + * {
+  margin-top: 1rem;
+}
+.prose-docs h2 {
+  margin-top: 2.75rem;
+  scroll-margin-top: 1.5rem;
+  font-size: 1.375rem;
+  line-height: 1.3;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+.prose-docs h3 {
+  margin-top: 2.25rem;
+  font-size: 1.125rem;
+  line-height: 1.4;
+  font-weight: 650;
+}
+.prose-docs h4,
+.prose-docs h5,
+.prose-docs h6 {
+  margin-top: 1.5rem;
+  font-size: 1rem;
+  font-weight: 650;
+}
+.prose-docs :is(h2, h3, h4, h5, h6) + * {
+  margin-top: 0.5rem;
+}
+.prose-docs > :first-child {
+  margin-top: 0;
+}
+.prose-docs a {
+  color: var(--primary);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+}
+.prose-docs a:hover {
+  text-decoration-thickness: 2px;
+}
+.prose-docs ul {
+  list-style: disc;
+  padding-left: 1.25rem;
+}
+.prose-docs ol {
+  list-style: decimal;
+  padding-left: 1.25rem;
+}
+.prose-docs li + li {
+  margin-top: 0.25rem;
+}
+.prose-docs li > :is(ul, ol, pre, .code-block) {
+  margin-top: 0.25rem;
+}
+.prose-docs blockquote {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--band);
+  padding: 0.75rem 1rem;
+}
+.options-docs > * + * {
+  margin-top: 0.75rem;
+}
+.options-docs :is(h2, h3, h4, h5, h6) {
+  margin-top: 1.75rem;
+  font-family: var(--font-mono);
+  font-size: 1.0625rem;
+}
+.options-docs :is(h2, h3, h4, h5, h6) > code {
+  background: none;
+  padding: 0;
+  font-size: inherit;
+}
+.options-docs > :first-child {
+  margin-top: 0.75rem;
+}
+.prose-docs table {
+  display: block;
+  overflow-x: auto;
+  border-collapse: collapse;
+  font-size: 0.9375rem;
+}
+.prose-docs :is(th, td) {
+  border-bottom: 1px solid var(--border);
+  padding: 0.5rem 1rem 0.5rem 0;
+  text-align: left;
+  vertical-align: top;
+}
+.prose-docs th {
+  font-weight: 650;
+}
+
+:not(pre) > code {
+  font-family: var(--font-mono);
+  font-size: 0.95em;
+}
+:is(.prose-docs, .code-chip) :not(pre) > code {
+  background: var(--band);
+  border-radius: var(--radius-sm);
+  padding: 0.1em 0.3em;
+}

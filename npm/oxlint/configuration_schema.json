@@ -13136,7 +13136,16 @@
         "react-perf",
         "promise",
         "node",
-        "vue"
+        "vue",
+        "@eslint-react",
+        "@laststance/react-next",
+        "browser-security",
+        "expo",
+        "prettier",
+        "react-you-might-not-need-an-effect",
+        "sort-keys-custom-order",
+        "sort-keys-fix",
+        "storybook"
       ]
     },
     "LintPlugins": {
@@ -17508,6 +17517,11 @@
           "description": "Ensure warnings produce a non-zero exit code.\n\nEquivalent to passing `--deny-warnings` on the CLI.",
           "type": "boolean",
           "markdownDescription": "Ensure warnings produce a non-zero exit code.\n\nEquivalent to passing `--deny-warnings` on the CLI."
+        },
+        "eslintParity": {
+          "description": "Report exactly what the original ESLint rules report.\n\nOxlint words some messages and marks some code differently from ESLint. With this option,\nrules that have an ESLint parity version use its message, position and fix.\n\nDefaults to `false`, which keeps the behavior of `oxlint`.\nOnly supported in the root configuration file.",
+          "type": "boolean",
+          "markdownDescription": "Report exactly what the original ESLint rules report.\n\nOxlint words some messages and marks some code differently from ESLint. With this option,\nrules that have an ESLint parity version use its message, position and fix.\n\nDefaults to `false`, which keeps the behavior of `oxlint`.\nOnly supported in the root configuration file."
         },
         "maxWarnings": {
           "description": "Specify a warning threshold. Exits with an error status if warnings exceed this value.\n\nEquivalent to passing `--max-warnings` on the CLI.",

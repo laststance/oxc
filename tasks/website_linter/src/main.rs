@@ -20,6 +20,7 @@ fn main() {
         "schema-markdown-lsp" => json_schema::print_schema_markdown_lsp(),
         "cli" => cli::print_cli(),
         "rules" => rules::print_rules(args),
+        "rule-data" => rules::print_rule_data(),
         _ => eprintln!("Missing task command."),
     }
 }
