@@ -25,6 +25,7 @@ pub(crate) mod storybook {
     pub mod no_stories_of;
     pub mod no_title_property_in_meta;
     pub mod prefer_pascal_case;
+    pub mod static_csf_properties;
     pub mod story_exports;
     pub mod use_storybook_expect;
     pub mod use_storybook_testing_library;
