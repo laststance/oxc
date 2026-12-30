@@ -200,6 +200,7 @@ pub(crate) mod eslint {
     pub mod switch_colon_spacing;
     pub mod template_curly_spacing;
     pub mod template_tag_spacing;
+    pub mod unicode_bom;
     pub mod use_isnan;
     pub mod valid_typeof;
     pub mod wrap_iife;
