@@ -251,6 +251,7 @@ pub(crate) mod jsx_a11y {
     pub mod aria_unsupported_elements;
     pub mod html_has_lang;
     pub mod iframe_has_title;
+    pub mod img_redundant_alt;
     pub mod label_has_for;
     pub mod lang;
     pub mod no_access_key;
