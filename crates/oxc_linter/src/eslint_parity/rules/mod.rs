@@ -38,6 +38,7 @@ pub(crate) mod eslint {
     pub mod array_element_newline;
     pub mod arrow_parens;
     pub mod arrow_spacing;
+    pub mod block_scoped_var;
     pub mod block_spacing;
     pub mod brace_style;
     pub mod callback_return;
