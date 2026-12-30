@@ -7,6 +7,7 @@
     clippy::missing_errors_doc,
     clippy::match_same_arms
 )]
+pub use crate::eslint_parity::rules::eslint::indent::Indent as EslintParityEslintIndent;
 pub use crate::eslint_parity::rules::eslint::jsx_quotes::JsxQuotes as EslintParityEslintJsxQuotes;
 pub use crate::eslint_parity::rules::eslint::key_spacing::KeySpacing as EslintParityEslintKeySpacing;
 pub use crate::eslint_parity::rules::eslint::lines_around_comment::LinesAroundComment as EslintParityEslintLinesAroundComment;
@@ -1816,6 +1817,7 @@ pub enum RuleEnum {
     VueValidDefineOptions(VueValidDefineOptions),
     VueValidDefineProps(VueValidDefineProps),
     VueValidNextTick(VueValidNextTick),
+    EslintParityEslintIndent(EslintParityEslintIndent),
     EslintParityEslintJsxQuotes(EslintParityEslintJsxQuotes),
     EslintParityEslintKeySpacing(EslintParityEslintKeySpacing),
     EslintParityEslintLinesAroundComment(EslintParityEslintLinesAroundComment),
@@ -2715,16 +2717,17 @@ const VUE_VALID_DEFINE_EMITS_ID: usize = 885usize;
 const VUE_VALID_DEFINE_OPTIONS_ID: usize = 886usize;
 const VUE_VALID_DEFINE_PROPS_ID: usize = 887usize;
 const VUE_VALID_NEXT_TICK_ID: usize = 888usize;
-const ESLINT_PARITY_ESLINT_JSX_QUOTES_ID: usize = 889usize;
-const ESLINT_PARITY_ESLINT_KEY_SPACING_ID: usize = 890usize;
-const ESLINT_PARITY_ESLINT_LINES_AROUND_COMMENT_ID: usize = 891usize;
-const ESLINT_PARITY_ESLINT_MAX_LEN_ID: usize = 892usize;
-const ESLINT_PARITY_ESLINT_MULTILINE_COMMENT_STYLE_ID: usize = 893usize;
-const ESLINT_PARITY_ESLINT_NO_DEBUGGER_ID: usize = 894usize;
-const ESLINT_PARITY_ESLINT_NO_EXTRA_PARENS_ID: usize = 895usize;
-const ESLINT_PARITY_ESLINT_PADDING_LINE_BETWEEN_STATEMENTS_ID: usize = 896usize;
-const ESLINT_PARITY_ESLINT_REST_SPREAD_SPACING_ID: usize = 897usize;
-static RULE_NAMES: [&str; 898usize] = [
+const ESLINT_PARITY_ESLINT_INDENT_ID: usize = 889usize;
+const ESLINT_PARITY_ESLINT_JSX_QUOTES_ID: usize = 890usize;
+const ESLINT_PARITY_ESLINT_KEY_SPACING_ID: usize = 891usize;
+const ESLINT_PARITY_ESLINT_LINES_AROUND_COMMENT_ID: usize = 892usize;
+const ESLINT_PARITY_ESLINT_MAX_LEN_ID: usize = 893usize;
+const ESLINT_PARITY_ESLINT_MULTILINE_COMMENT_STYLE_ID: usize = 894usize;
+const ESLINT_PARITY_ESLINT_NO_DEBUGGER_ID: usize = 895usize;
+const ESLINT_PARITY_ESLINT_NO_EXTRA_PARENS_ID: usize = 896usize;
+const ESLINT_PARITY_ESLINT_PADDING_LINE_BETWEEN_STATEMENTS_ID: usize = 897usize;
+const ESLINT_PARITY_ESLINT_REST_SPREAD_SPACING_ID: usize = 898usize;
+static RULE_NAMES: [&str; 899usize] = [
     ImportConsistentTypeSpecifierStyle::NAME,
     ImportDefault::NAME,
     ImportExport::NAME,
@@ -3614,6 +3617,7 @@ static RULE_NAMES: [&str; 898usize] = [
     VueValidDefineOptions::NAME,
     VueValidDefineProps::NAME,
     VueValidNextTick::NAME,
+    EslintParityEslintIndent::NAME,
     EslintParityEslintJsxQuotes::NAME,
     EslintParityEslintKeySpacing::NAME,
     EslintParityEslintLinesAroundComment::NAME,
@@ -4658,6 +4662,7 @@ impl RuleEnum {
             Self::VueValidDefineOptions(_) => VUE_VALID_DEFINE_OPTIONS_ID,
             Self::VueValidDefineProps(_) => VUE_VALID_DEFINE_PROPS_ID,
             Self::VueValidNextTick(_) => VUE_VALID_NEXT_TICK_ID,
+            Self::EslintParityEslintIndent(_) => ESLINT_PARITY_ESLINT_INDENT_ID,
             Self::EslintParityEslintJsxQuotes(_) => ESLINT_PARITY_ESLINT_JSX_QUOTES_ID,
             Self::EslintParityEslintKeySpacing(_) => ESLINT_PARITY_ESLINT_KEY_SPACING_ID,
             Self::EslintParityEslintLinesAroundComment(_) => {
@@ -5761,6 +5766,7 @@ impl RuleEnum {
             Self::VueValidDefineOptions(_) => VueValidDefineOptions::CATEGORY,
             Self::VueValidDefineProps(_) => VueValidDefineProps::CATEGORY,
             Self::VueValidNextTick(_) => VueValidNextTick::CATEGORY,
+            Self::EslintParityEslintIndent(_) => EslintParityEslintIndent::CATEGORY,
             Self::EslintParityEslintJsxQuotes(_) => EslintParityEslintJsxQuotes::CATEGORY,
             Self::EslintParityEslintKeySpacing(_) => EslintParityEslintKeySpacing::CATEGORY,
             Self::EslintParityEslintLinesAroundComment(_) => {
@@ -6794,6 +6800,7 @@ impl RuleEnum {
             Self::VueValidDefineOptions(_) => VueValidDefineOptions::FIX,
             Self::VueValidDefineProps(_) => VueValidDefineProps::FIX,
             Self::VueValidNextTick(_) => VueValidNextTick::FIX,
+            Self::EslintParityEslintIndent(_) => EslintParityEslintIndent::FIX,
             Self::EslintParityEslintJsxQuotes(_) => EslintParityEslintJsxQuotes::FIX,
             Self::EslintParityEslintKeySpacing(_) => EslintParityEslintKeySpacing::FIX,
             Self::EslintParityEslintLinesAroundComment(_) => {
@@ -8123,6 +8130,7 @@ impl RuleEnum {
             Self::VueValidDefineOptions(_) => VueValidDefineOptions::documentation(),
             Self::VueValidDefineProps(_) => VueValidDefineProps::documentation(),
             Self::VueValidNextTick(_) => VueValidNextTick::documentation(),
+            Self::EslintParityEslintIndent(_) => EslintParityEslintIndent::documentation(),
             Self::EslintParityEslintJsxQuotes(_) => EslintParityEslintJsxQuotes::documentation(),
             Self::EslintParityEslintKeySpacing(_) => EslintParityEslintKeySpacing::documentation(),
             Self::EslintParityEslintLinesAroundComment(_) => {
@@ -10711,6 +10719,8 @@ impl RuleEnum {
                 .or_else(|| VueValidDefineProps::schema(generator)),
             Self::VueValidNextTick(_) => VueValidNextTick::config_schema(generator)
                 .or_else(|| VueValidNextTick::schema(generator)),
+            Self::EslintParityEslintIndent(_) => EslintParityEslintIndent::config_schema(generator)
+                .or_else(|| EslintParityEslintIndent::schema(generator)),
             Self::EslintParityEslintJsxQuotes(_) => {
                 EslintParityEslintJsxQuotes::config_schema(generator)
                     .or_else(|| EslintParityEslintJsxQuotes::schema(generator))
@@ -11638,6 +11648,7 @@ impl RuleEnum {
             Self::VueValidDefineOptions(_) => "vue",
             Self::VueValidDefineProps(_) => "vue",
             Self::VueValidNextTick(_) => "vue",
+            Self::EslintParityEslintIndent(_) => EslintParityEslintIndent::PLUGIN,
             Self::EslintParityEslintJsxQuotes(_) => EslintParityEslintJsxQuotes::PLUGIN,
             Self::EslintParityEslintKeySpacing(_) => EslintParityEslintKeySpacing::PLUGIN,
             Self::EslintParityEslintLinesAroundComment(_) => {
@@ -12769,6 +12780,9 @@ impl RuleEnum {
             Self::VueReturnInComputedProperty(_) => Ok(Self::VueReturnInComputedProperty(
                 VueReturnInComputedProperty::from_configuration(value)?,
             )),
+            Self::EslintParityEslintIndent(_) => Ok(Self::EslintParityEslintIndent(
+                EslintParityEslintIndent::from_configuration(value)?,
+            )),
             Self::EslintParityEslintJsxQuotes(_) => Ok(Self::EslintParityEslintJsxQuotes(
                 EslintParityEslintJsxQuotes::from_configuration(value)?,
             )),
@@ -13735,6 +13749,7 @@ impl RuleEnum {
             Self::VueValidDefineOptions(rule) => rule.run(node, ctx),
             Self::VueValidDefineProps(rule) => rule.run(node, ctx),
             Self::VueValidNextTick(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintIndent(rule) => rule.run(node, ctx),
             Self::EslintParityEslintJsxQuotes(rule) => rule.run(node, ctx),
             Self::EslintParityEslintKeySpacing(rule) => rule.run(node, ctx),
             Self::EslintParityEslintLinesAroundComment(rule) => rule.run(node, ctx),
@@ -14650,6 +14665,7 @@ impl RuleEnum {
             Self::VueValidDefineOptions(rule) => rule.run_once(ctx),
             Self::VueValidDefineProps(rule) => rule.run_once(ctx),
             Self::VueValidNextTick(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintIndent(rule) => rule.run_once(ctx),
             Self::EslintParityEslintJsxQuotes(rule) => rule.run_once(ctx),
             Self::EslintParityEslintKeySpacing(rule) => rule.run_once(ctx),
             Self::EslintParityEslintLinesAroundComment(rule) => rule.run_once(ctx),
@@ -15563,6 +15579,7 @@ impl RuleEnum {
             Self::VueValidDefineOptions(rule) => rule.should_run(ctx),
             Self::VueValidDefineProps(rule) => rule.should_run(ctx),
             Self::VueValidNextTick(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintIndent(rule) => rule.should_run(ctx),
             Self::EslintParityEslintJsxQuotes(rule) => rule.should_run(ctx),
             Self::EslintParityEslintKeySpacing(rule) => rule.should_run(ctx),
             Self::EslintParityEslintLinesAroundComment(rule) => rule.should_run(ctx),
@@ -16612,6 +16629,7 @@ impl RuleEnum {
             Self::VueValidDefineOptions(_) => VueValidDefineOptions::FLAGS,
             Self::VueValidDefineProps(_) => VueValidDefineProps::FLAGS,
             Self::VueValidNextTick(_) => VueValidNextTick::FLAGS,
+            Self::EslintParityEslintIndent(_) => EslintParityEslintIndent::FLAGS,
             Self::EslintParityEslintJsxQuotes(_) => EslintParityEslintJsxQuotes::FLAGS,
             Self::EslintParityEslintKeySpacing(_) => EslintParityEslintKeySpacing::FLAGS,
             Self::EslintParityEslintLinesAroundComment(_) => {
@@ -17721,6 +17739,7 @@ impl RuleEnum {
             Self::VueValidDefineOptions(_) => VueValidDefineOptions::VERSION,
             Self::VueValidDefineProps(_) => VueValidDefineProps::VERSION,
             Self::VueValidNextTick(_) => VueValidNextTick::VERSION,
+            Self::EslintParityEslintIndent(_) => EslintParityEslintIndent::VERSION,
             Self::EslintParityEslintJsxQuotes(_) => EslintParityEslintJsxQuotes::VERSION,
             Self::EslintParityEslintKeySpacing(_) => EslintParityEslintKeySpacing::VERSION,
             Self::EslintParityEslintLinesAroundComment(_) => {
@@ -18759,6 +18778,7 @@ impl RuleEnum {
             Self::VueValidDefineOptions(_) => VueValidDefineOptions::INFO,
             Self::VueValidDefineProps(_) => VueValidDefineProps::INFO,
             Self::VueValidNextTick(_) => VueValidNextTick::INFO,
+            Self::EslintParityEslintIndent(_) => EslintParityEslintIndent::INFO,
             Self::EslintParityEslintJsxQuotes(_) => EslintParityEslintJsxQuotes::INFO,
             Self::EslintParityEslintKeySpacing(_) => EslintParityEslintKeySpacing::INFO,
             Self::EslintParityEslintLinesAroundComment(_) => {
@@ -19674,6 +19694,7 @@ impl RuleEnum {
             Self::VueValidDefineOptions(rule) => rule.types_info(),
             Self::VueValidDefineProps(rule) => rule.types_info(),
             Self::VueValidNextTick(rule) => rule.types_info(),
+            Self::EslintParityEslintIndent(rule) => rule.types_info(),
             Self::EslintParityEslintJsxQuotes(rule) => rule.types_info(),
             Self::EslintParityEslintKeySpacing(rule) => rule.types_info(),
             Self::EslintParityEslintLinesAroundComment(rule) => rule.types_info(),
@@ -20576,6 +20597,7 @@ impl RuleEnum {
             Self::VueValidDefineOptions(rule) => rule.run_info(),
             Self::VueValidDefineProps(rule) => rule.run_info(),
             Self::VueValidNextTick(rule) => rule.run_info(),
+            Self::EslintParityEslintIndent(rule) => rule.run_info(),
             Self::EslintParityEslintJsxQuotes(rule) => rule.run_info(),
             Self::EslintParityEslintKeySpacing(rule) => rule.run_info(),
             Self::EslintParityEslintLinesAroundComment(rule) => rule.run_info(),
@@ -21628,6 +21650,7 @@ pub static RULES: std::sync::LazyLock<Vec<RuleEnum>> = std::sync::LazyLock::new(
 pub static ESLINT_PARITY_RULES: std::sync::LazyLock<Vec<RuleEnum>> =
     std::sync::LazyLock::new(|| {
         vec![
+            RuleEnum::EslintParityEslintIndent(EslintParityEslintIndent::default()),
             RuleEnum::EslintParityEslintJsxQuotes(EslintParityEslintJsxQuotes::default()),
             RuleEnum::EslintParityEslintKeySpacing(EslintParityEslintKeySpacing::default()),
             RuleEnum::EslintParityEslintLinesAroundComment(

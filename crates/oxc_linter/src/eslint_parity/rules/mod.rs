@@ -2,6 +2,7 @@
 // To regenerate: `cargo lintgen`
 
 pub(crate) mod eslint {
+    pub mod indent;
     pub mod jsx_quotes;
     pub mod key_spacing;
     pub mod lines_around_comment;

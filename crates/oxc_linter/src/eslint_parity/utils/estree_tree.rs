@@ -1,0 +1,367 @@
+use oxc_ast::ast::Program;
+use oxc_data_structures::code_buffer::CodeBuffer;
+use oxc_estree::{
+    CompactFormatter, ConfigNoFixes, ESTree, ESTreeSpan, SequenceSerializer, Serializer,
+    StructSerializer,
+};
+use oxc_span::Span;
+
+use crate::eslint_parity::SourceCode;
+
+/// Index of a node in an [`EstreeTree`].
+pub type EstreeId = u32;
+
+/// The AST in the exact shape that ESLint rules see, with the same node types, fields and ranges.
+///
+/// Few rules need it. `indent` sets offsets for every ESTree node, unknown TypeScript nodes
+/// included, and its `ignoredNodes` option holds selectors that can name any field.
+///
+/// Oxc's own ESTree serializer fills the tree, so the shape has the same conformance tests.
+pub struct EstreeTree<'c> {
+    source_code: &'c SourceCode<'c>,
+    is_typescript: bool,
+    nodes: Vec<Node>,
+    fields: Vec<(&'static str, Value)>,
+    items: Vec<Value>,
+    /// JSON text of all strings, numbers and booleans.
+    text: String,
+    root: EstreeId,
+}
+
+struct Node {
+    /// Where the node type stands in `text`, empty for a plain object such as `regex`.
+    r#type: (usize, usize),
+    span: Span,
+    parent: Option<EstreeId>,
+    /// Range in `EstreeTree::fields`.
+    fields: (usize, usize),
+}
+
+/// Value of a node's field.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Value {
+    Node(EstreeId),
+    /// Range in `EstreeTree::items`.
+    List(usize, usize),
+    /// Range in `EstreeTree::text`.
+    Primitive(usize, usize),
+}
+
+impl<'c> EstreeTree<'c> {
+    pub fn new(program: &Program, source_code: &'c SourceCode<'c>) -> Self {
+        let is_typescript = program.source_type.is_typescript();
+        let mut builder = Builder {
+            buffer: CodeBuffer::new(),
+            formatter: CompactFormatter,
+            is_typescript,
+            result: None,
+            nodes: vec![],
+            fields: vec![],
+            items: vec![],
+            open_fields: vec![],
+            open_items: vec![],
+        };
+        program.serialize(&mut builder);
+        let root = match builder.result {
+            Some(Value::Node(root)) => root,
+            _ => 0,
+        };
+        Self {
+            source_code,
+            is_typescript,
+            nodes: builder.nodes,
+            fields: builder.fields,
+            items: builder.items,
+            text: builder.buffer.into_string(),
+            root,
+        }
+    }
+
+    pub fn source_code(&self) -> &'c SourceCode<'c> {
+        self.source_code
+    }
+
+    /// Whether ESLint would read the file with typescript-eslint, whose nodes lack some fields.
+    pub fn is_typescript(&self) -> bool {
+        self.is_typescript
+    }
+
+    /// ESTree name of the node type, for example `Property`.
+    pub fn r#type(&self, node: EstreeId) -> &str {
+        let (start, end) = self.nodes[node as usize].r#type;
+        &self.text[start..end]
+    }
+
+    pub fn span(&self, node: EstreeId) -> Span {
+        self.nodes[node as usize].span
+    }
+
+    pub fn parent(&self, node: EstreeId) -> Option<EstreeId> {
+        self.nodes[node as usize].parent
+    }
+
+    pub fn fields(&self, node: EstreeId) -> &[(&'static str, Value)] {
+        let (start, end) = self.nodes[node as usize].fields;
+        &self.fields[start..end]
+    }
+
+    pub fn field(&self, node: EstreeId, name: &str) -> Option<Value> {
+        self.fields(node).iter().find(|(key, _)| *key == name).map(|(_, value)| *value)
+    }
+
+    pub fn items(&self, value: Value) -> &[Value] {
+        match value {
+            Value::List(start, end) => &self.items[start..end],
+            _ => &[],
+        }
+    }
+
+    /// JSON text of a primitive, for example `"a"` or `1`.
+    pub fn json(&self, value: Value) -> &str {
+        match value {
+            Value::Primitive(start, end) => &self.text[start..end],
+            _ => "",
+        }
+    }
+
+    /// Node in a field that holds one, or `None` if the field is `null` or missing.
+    pub fn node(&self, node: EstreeId, name: &str) -> Option<EstreeId> {
+        match self.field(node, name) {
+            Some(Value::Node(child)) => Some(child),
+            _ => None,
+        }
+    }
+
+    /// Entries of a list field. A hole in an array is `None`.
+    pub fn list(&self, node: EstreeId, name: &str) -> impl Iterator<Item = Option<EstreeId>> + '_ {
+        let list = self.field(node, name).map_or(&[][..], |value| self.items(value));
+        list.iter().map(|item| match item {
+            Value::Node(child) => Some(*child),
+            _ => None,
+        })
+    }
+
+    /// Nodes in a list field, without holes.
+    pub fn nodes(&self, node: EstreeId, name: &str) -> impl Iterator<Item = EstreeId> + '_ {
+        self.list(node, name).flatten()
+    }
+
+    pub fn is_true(&self, node: EstreeId, name: &str) -> bool {
+        self.field(node, name).is_some_and(|value| self.json(value) == "true")
+    }
+
+    /// Text of a string field without its quotes. It fits names and operators, which need no escapes.
+    pub fn string(&self, node: EstreeId, name: &str) -> &str {
+        self.field(node, name).map_or("", |value| self.json(value)).trim_matches('"')
+    }
+
+    /// Child nodes in source order. Plain objects do not count.
+    pub fn children(&self, node: EstreeId) -> Vec<EstreeId> {
+        let mut children = vec![];
+        for (_, value) in self.fields(node) {
+            let values = match value {
+                Value::Node(_) => std::slice::from_ref(value),
+                _ => self.items(*value),
+            };
+            children.extend(values.iter().filter_map(|value| match value {
+                Value::Node(child) if !self.r#type(*child).is_empty() => Some(*child),
+                _ => None,
+            }));
+        }
+        children.sort_by_key(|child| self.span(*child).start);
+        children
+    }
+
+    /// Visits all nodes in depth-first order.
+    pub fn walk(&self, mut visit: impl FnMut(Visit)) {
+        let mut stack = vec![Visit::Enter(self.root)];
+        while let Some(event) = stack.pop() {
+            visit(event);
+            if let Visit::Enter(node) = event {
+                stack.push(Visit::Exit(node));
+                stack.extend(self.children(node).into_iter().rev().map(Visit::Enter));
+            }
+        }
+    }
+}
+
+#[derive(Debug, Clone, Copy)]
+pub enum Visit {
+    Enter(EstreeId),
+    Exit(EstreeId),
+}
+
+/// Collects nodes where the JSON serializer would write braces.
+struct Builder {
+    buffer: CodeBuffer,
+    formatter: CompactFormatter,
+    is_typescript: bool,
+    /// The node or list that was serialized last. Primitives leave it empty.
+    result: Option<Value>,
+    nodes: Vec<Node>,
+    fields: Vec<(&'static str, Value)>,
+    items: Vec<Value>,
+    /// Fields of nodes that are not finished yet.
+    open_fields: Vec<(&'static str, Value)>,
+    /// Items of lists that are not finished yet.
+    open_items: Vec<Value>,
+}
+
+impl Builder {
+    fn add<T: ESTree + ?Sized>(&mut self, value: &T) -> Value {
+        let start = self.buffer.len();
+        self.result = None;
+        value.serialize(&mut *self);
+        self.result.take().unwrap_or(Value::Primitive(start, self.buffer.len()))
+    }
+}
+
+impl<'s> Serializer for &'s mut Builder {
+    type Formatter = CompactFormatter;
+    type StructSerializer = NodeBuilder<'s>;
+    type SequenceSerializer = ListBuilder<'s>;
+
+    fn include_ts_fields(&self) -> bool {
+        self.is_typescript
+    }
+
+    fn ranges(&self) -> bool {
+        false
+    }
+
+    fn serialize_struct(self) -> NodeBuilder<'s> {
+        let id = EstreeId::try_from(self.nodes.len()).unwrap_or(EstreeId::MAX);
+        self.nodes.push(Node {
+            r#type: (0, 0),
+            span: Span::empty(0),
+            parent: None,
+            fields: (0, 0),
+        });
+        NodeBuilder { id, first_field: self.open_fields.len(), builder: self }
+    }
+
+    fn serialize_sequence(self) -> ListBuilder<'s> {
+        ListBuilder { first_item: self.open_items.len(), builder: self }
+    }
+
+    fn record_fix_path(&mut self) {}
+
+    fn buffer_mut(&mut self) -> &mut CodeBuffer {
+        &mut self.buffer
+    }
+
+    fn buffer_and_formatter_mut(&mut self) -> (&mut CodeBuffer, &mut CompactFormatter) {
+        (&mut self.buffer, &mut self.formatter)
+    }
+}
+
+struct NodeBuilder<'s> {
+    id: EstreeId,
+    /// Where the fields of this node start in `Builder::open_fields`.
+    first_field: usize,
+    builder: &'s mut Builder,
+}
+
+impl StructSerializer for NodeBuilder<'_> {
+    type Config = ConfigNoFixes;
+    type Formatter = CompactFormatter;
+
+    fn serialize_field<T: ESTree + ?Sized>(&mut self, key: &'static str, value: &T) {
+        let value = self.builder.add(value);
+        if let ("type", Value::Primitive(start, end)) = (key, value) {
+            // Leave out the quotes
+            self.builder.nodes[self.id as usize].r#type = (start + 1, end - 1);
+        }
+        self.builder.open_fields.push((key, value));
+    }
+
+    fn serialize_js_field<T: ESTree + ?Sized>(&mut self, key: &'static str, value: &T) {
+        if !self.builder.is_typescript {
+            self.serialize_field(key, value);
+        }
+    }
+
+    fn serialize_ts_field<T: ESTree + ?Sized>(&mut self, key: &'static str, value: &T) {
+        if self.builder.is_typescript {
+            self.serialize_field(key, value);
+        }
+    }
+
+    fn serialize_span<S: ESTreeSpan>(&mut self, span: S) {
+        let [start, end] = span.range();
+        self.builder.nodes[self.id as usize].span = Span::new(start, end);
+    }
+
+    fn end(self) {
+        let Builder { nodes, fields, items, open_fields, buffer, is_typescript, result, .. } =
+            self.builder;
+        let own = &open_fields[self.first_field..];
+        let node = &mut nodes[self.id as usize];
+        let (start, end) = node.r#type;
+        let r#type = &buffer.as_str()[start..end];
+        // ESLint's parsers have no nodes for parentheses, so what they hold takes their place
+        let inner = match r#type {
+            "ParenthesizedExpression" => "expression",
+            "TSParenthesizedType" => "typeAnnotation",
+            _ => "",
+        };
+        if let Some((_, inner)) = own.iter().find(|(key, _)| *key == inner) {
+            *result = Some(*inner);
+            open_fields.truncate(self.first_field);
+            return;
+        }
+        if r#type == "TemplateElement" && !*is_typescript {
+            // espree widens the range over the delimiters, as typescript-eslint does
+            let is_tail = own.iter().any(|(key, value)| {
+                matches!((*key, value), ("tail", Value::Primitive(start, end))
+                    if &buffer.as_str()[*start..*end] == "true")
+            });
+            node.span.start -= 1;
+            node.span.end += if is_tail { 1 } else { 2 };
+        }
+        node.fields = (fields.len(), fields.len() + own.len());
+        fields.extend(open_fields.drain(self.first_field..));
+        for index in node.fields.0..node.fields.1 {
+            let value = fields[index].1;
+            let children = match &value {
+                Value::Node(_) => std::slice::from_ref(&value),
+                Value::List(start, end) => &items[*start..*end],
+                Value::Primitive(..) => &[],
+            };
+            for child in children {
+                if let Value::Node(child) = child {
+                    nodes[*child as usize].parent = Some(self.id);
+                }
+            }
+        }
+        *result = Some(Value::Node(self.id));
+    }
+
+    fn include_ts_fields(&self) -> bool {
+        self.builder.is_typescript
+    }
+
+    fn ranges(&self) -> bool {
+        false
+    }
+}
+
+struct ListBuilder<'s> {
+    /// Where the items of this list start in `Builder::open_items`.
+    first_item: usize,
+    builder: &'s mut Builder,
+}
+
+impl SequenceSerializer for ListBuilder<'_> {
+    fn serialize_element<T: ESTree + ?Sized>(&mut self, value: &T) {
+        let value = self.builder.add(value);
+        self.builder.open_items.push(value);
+    }
+
+    fn end(self) {
+        let Builder { items, open_items, result, .. } = self.builder;
+        let start = items.len();
+        items.extend(open_items.drain(self.first_item..));
+        *result = Some(Value::List(start, items.len()));
+    }
+}

@@ -196,6 +196,12 @@ impl<'c> SourceCode<'c> {
         self.text[start as usize..offset as usize].encode_utf16().count()
     }
 
+    /// Offset in UTF-16 units, which ESLint calls `range[0]`. A byte order mark does not count.
+    pub fn utf16_offset(&self, offset: u32) -> usize {
+        let start = self.line_starts()[0].min(offset);
+        self.text[start as usize..offset as usize].encode_utf16().count()
+    }
+
     /// Offset that lies `units` UTF-16 units after `offset`, or the end of the file.
     pub fn offset_after(&self, offset: u32, units: usize) -> u32 {
         let chars = self.text[offset as usize..].chars();
