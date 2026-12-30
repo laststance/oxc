@@ -27,5 +27,6 @@ pub(crate) mod eslint {
     pub mod no_return_await;
     pub mod no_sync;
     pub mod no_undef_init;
+    pub mod prefer_reflect;
     pub mod rest_spread_spacing;
 }
