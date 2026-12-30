@@ -13,6 +13,7 @@ pub(crate) mod eslint_react {
     pub mod no_children_to_array;
     pub mod no_class_component;
     pub mod no_clone_element;
+    pub mod no_component_will_mount;
     pub mod no_create_ref;
     pub mod no_use_context;
 }
