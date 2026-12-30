@@ -26,7 +26,8 @@ const seeds = readFileSync(join(ROOT, "out/expected", `${fileName}.jsonl`), "utf
   .filter((testCase) => testCase.rule === rule && testCase.expected?.reports && !isFlow(testCase) && testCase.code.length < 4000)
   .map((testCase) => {
     const { expected: _expected, ...original } = testCase;
-    return { original, runner: toRunnerCase(name, plugin, testCase) };
+    // `plain` is the path for a program that the original's own parser can read
+    return { original, runner: toRunnerCase(name, plugin, testCase), plain: toRunnerCase(name, plugin, original).path };
   });
 if (seeds.length === 0) throw new Error(`no recorded cases for ${rule}`);
 mkdirSync(join(ROOT, "out/property"), { recursive: true });

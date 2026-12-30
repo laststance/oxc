@@ -9,7 +9,7 @@ use std::{
     env, fs,
     io::{BufRead, BufReader, Write},
     panic::{AssertUnwindSafe, catch_unwind},
-    path::Path,
+    path::{Path, PathBuf},
     process::{Child, ChildStdin, ChildStdout, Command, Stdio},
     sync::{
         Mutex,
@@ -50,6 +50,8 @@ struct Seed {
     original: Value,
     /// The same case as the Rust runner reads it.
     runner: Case,
+    /// Where a program goes that the original reads without its TypeScript parser.
+    plain: PathBuf,
 }
 
 /// One random change. `place` and `choice` pick from what the current code offers.
@@ -228,8 +230,17 @@ fn build(seeds: &[Seed], seed: &Index, options: &Index, changes: &[Change]) -> (
     let mut original = seed.original.clone();
     original["code"] = json!(code);
     original["options"] = json!(options);
-    let runner = Case { code, options, eslint_parity: true, ..seed.runner.clone() };
+    let path = seed.plain.clone();
+    let runner = Case { code, options, path, eslint_parity: true, ..seed.runner.clone() };
     (runner, original)
+}
+
+/// The original may only read a program with its TypeScript parser. Oxc then has to as well.
+fn match_parser(mut case: Case, answer: &Value) -> Case {
+    if answer["typescript"] == true {
+        case.path = "react.tsx".into();
+    }
+    case
 }
 
 /// A running `oracle-server.mjs`.
@@ -316,6 +327,7 @@ fn main() {
                     let answer = oracle.lock().unwrap().ask(package, &original);
                     // The original cannot parse or run this program, so there is no truth
                     let Some(expected) = answer.get("reports") else { return Ok(()) };
+                    let case = match_parser(case, &answer);
                     let actual = match catch_unwind(AssertUnwindSafe(|| lint(&case))) {
                         Ok(Outcome::Fatal { .. }) => return Ok(()),
                         Ok(outcome) => serde_json::to_value(outcome).unwrap(),
@@ -334,6 +346,7 @@ fn main() {
                 if let Err(TestError::Fail(_, (seed, options, changes))) = result {
                     let (case, original) = build(seeds, &seed, &options, &changes);
                     let answer = oracle.get_mut().unwrap().ask(package, &original);
+                    let case = match_parser(case, &answer);
                     let actual = catch_unwind(AssertUnwindSafe(|| lint(&case)))
                         .map_or(json!({ "panic": true }), |outcome| serde_json::to_value(outcome).unwrap());
                     differences.lock().unwrap().push(json!({
