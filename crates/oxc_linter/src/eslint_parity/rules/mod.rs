@@ -242,6 +242,7 @@ pub(crate) mod eslint {
     pub mod radix;
     pub mod require_atomic_updates;
     pub mod require_await;
+    pub mod require_unicode_regexp;
     pub mod require_yield;
     pub mod rest_spread_spacing;
     pub mod semi;
