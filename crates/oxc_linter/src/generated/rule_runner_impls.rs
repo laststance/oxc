@@ -7503,3 +7503,8 @@ impl RuleRunner for crate::eslint_parity::rules::typescript::no_non_null_asserte
     const NODE_TYPES: Option<&AstTypesBitset> = Some(&AstTypesBitset::from_types(&[AstType::LogicalExpression]));
     const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::Run;
 }
+
+impl RuleRunner for crate::eslint_parity::rules::typescript::no_non_null_asserted_optional_chain::NoNonNullAssertedOptionalChain {
+    const NODE_TYPES: Option<&AstTypesBitset> = Some(&AstTypesBitset::from_types(&[AstType::ChainExpression, AstType::TSNonNullExpression]));
+    const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::Run;
+}
