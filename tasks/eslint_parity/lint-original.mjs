@@ -6,7 +6,7 @@
 import fs from "node:fs";
 import { syncBuiltinESMExports } from "node:module";
 import { tmpdir } from "node:os";
-import { dirname, isAbsolute, join, resolve } from "node:path";
+import { dirname, isAbsolute, join, parse, relative, resolve } from "node:path";
 import * as babelParser from "@babel/eslint-parser";
 import * as typescriptParser from "@typescript-eslint/parser";
 import { Linter as Linter10 } from "eslint";
@@ -150,7 +150,9 @@ export async function lintWithOriginal(name, testCase) {
   const Linter = NEEDS_ESLINT_9.has(name) || (babel && !typescript) ? Linter9 : Linter10;
   let messages;
   try {
-    const verify = () => new Linter({ cwd }).verify(testCase.code, config, { filename });
+    // ESLint lints nothing outside its folder, and a test may name a file like `/app/layout.tsx`
+    const base = relative(cwd, filename).startsWith("..") ? parse(filename).root : cwd;
+    const verify = () => new Linter({ cwd: base }).verify(testCase.code, config, { filename });
     messages = testCase.mockedFile === undefined ? verify() : withMockedFile(testCase.mockedFile, verify);
   } catch (error) {
     return { crash: error.message.split("\n")[0] };
