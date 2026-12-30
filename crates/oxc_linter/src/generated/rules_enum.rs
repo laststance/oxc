@@ -14,6 +14,7 @@ pub use crate::eslint_parity::rules::expo::no_env_var_destructuring::NoEnvVarDes
 pub use crate::eslint_parity::rules::expo::prefer_box_shadow::PreferBoxShadow as EslintParityExpoPreferBoxShadow;
 pub use crate::eslint_parity::rules::expo::use_dom_exports::UseDomExports as EslintParityExpoUseDomExports;
 pub use crate::eslint_parity::rules::jsx_a11y::accessible_emoji::AccessibleEmoji as EslintParityJsxA11YAccessibleEmoji;
+pub use crate::eslint_parity::rules::jsx_a11y::label_has_for::LabelHasFor as EslintParityJsxA11YLabelHasFor;
 pub use crate::eslint_parity::rules::jsx_a11y::no_onchange::NoOnchange as EslintParityJsxA11YNoOnchange;
 pub use crate::eslint_parity::rules::nextjs::no_location_assign_relative_destination::NoLocationAssignRelativeDestination as EslintParityNextjsNoLocationAssignRelativeDestination;
 pub use crate::eslint_parity::rules::sort_keys_custom_order::export_object_keys::ExportObjectKeys as EslintParitySortKeysCustomOrderExportObjectKeys;
@@ -1844,6 +1845,7 @@ pub enum RuleEnum {
     EslintParityExpoPreferBoxShadow(EslintParityExpoPreferBoxShadow),
     EslintParityExpoUseDomExports(EslintParityExpoUseDomExports),
     EslintParityJsxA11YAccessibleEmoji(EslintParityJsxA11YAccessibleEmoji),
+    EslintParityJsxA11YLabelHasFor(EslintParityJsxA11YLabelHasFor),
     EslintParityJsxA11YNoOnchange(EslintParityJsxA11YNoOnchange),
     EslintParityNextjsNoLocationAssignRelativeDestination(
         EslintParityNextjsNoLocationAssignRelativeDestination,
@@ -2772,31 +2774,32 @@ const ESLINT_PARITY_EXPO_NO_ENV_VAR_DESTRUCTURING_ID: usize = 892usize;
 const ESLINT_PARITY_EXPO_PREFER_BOX_SHADOW_ID: usize = 893usize;
 const ESLINT_PARITY_EXPO_USE_DOM_EXPORTS_ID: usize = 894usize;
 const ESLINT_PARITY_JSX_A_11_Y_ACCESSIBLE_EMOJI_ID: usize = 895usize;
-const ESLINT_PARITY_JSX_A_11_Y_NO_ONCHANGE_ID: usize = 896usize;
-const ESLINT_PARITY_NEXTJS_NO_LOCATION_ASSIGN_RELATIVE_DESTINATION_ID: usize = 897usize;
-const ESLINT_PARITY_SORT_KEYS_CUSTOM_ORDER_EXPORT_OBJECT_KEYS_ID: usize = 898usize;
-const ESLINT_PARITY_SORT_KEYS_CUSTOM_ORDER_IMPORT_OBJECT_KEYS_ID: usize = 899usize;
-const ESLINT_PARITY_SORT_KEYS_CUSTOM_ORDER_OBJECT_KEYS_ID: usize = 900usize;
-const ESLINT_PARITY_SORT_KEYS_CUSTOM_ORDER_TYPE_KEYS_ID: usize = 901usize;
-const ESLINT_PARITY_SORT_KEYS_FIX_SORT_KEYS_FIX_ID: usize = 902usize;
-const ESLINT_PARITY_STORYBOOK_AWAIT_INTERACTIONS_ID: usize = 903usize;
-const ESLINT_PARITY_STORYBOOK_CONTEXT_IN_PLAY_FUNCTION_ID: usize = 904usize;
-const ESLINT_PARITY_STORYBOOK_CSF_COMPONENT_ID: usize = 905usize;
-const ESLINT_PARITY_STORYBOOK_DEFAULT_EXPORTS_ID: usize = 906usize;
-const ESLINT_PARITY_STORYBOOK_HIERARCHY_SEPARATOR_ID: usize = 907usize;
-const ESLINT_PARITY_STORYBOOK_META_SATISFIES_TYPE_ID: usize = 908usize;
-const ESLINT_PARITY_STORYBOOK_NO_REDUNDANT_STORY_NAME_ID: usize = 909usize;
-const ESLINT_PARITY_STORYBOOK_NO_RENDERER_PACKAGES_ID: usize = 910usize;
-const ESLINT_PARITY_STORYBOOK_NO_STORIES_OF_ID: usize = 911usize;
-const ESLINT_PARITY_STORYBOOK_NO_TITLE_PROPERTY_IN_META_ID: usize = 912usize;
-const ESLINT_PARITY_STORYBOOK_NO_UNINSTALLED_ADDONS_ID: usize = 913usize;
-const ESLINT_PARITY_STORYBOOK_PREFER_PASCAL_CASE_ID: usize = 914usize;
-const ESLINT_PARITY_STORYBOOK_STATIC_CSF_PROPERTIES_ID: usize = 915usize;
-const ESLINT_PARITY_STORYBOOK_STORY_EXPORTS_ID: usize = 916usize;
-const ESLINT_PARITY_STORYBOOK_USE_STORYBOOK_EXPECT_ID: usize = 917usize;
-const ESLINT_PARITY_STORYBOOK_USE_STORYBOOK_TESTING_LIBRARY_ID: usize = 918usize;
+const ESLINT_PARITY_JSX_A_11_Y_LABEL_HAS_FOR_ID: usize = 896usize;
+const ESLINT_PARITY_JSX_A_11_Y_NO_ONCHANGE_ID: usize = 897usize;
+const ESLINT_PARITY_NEXTJS_NO_LOCATION_ASSIGN_RELATIVE_DESTINATION_ID: usize = 898usize;
+const ESLINT_PARITY_SORT_KEYS_CUSTOM_ORDER_EXPORT_OBJECT_KEYS_ID: usize = 899usize;
+const ESLINT_PARITY_SORT_KEYS_CUSTOM_ORDER_IMPORT_OBJECT_KEYS_ID: usize = 900usize;
+const ESLINT_PARITY_SORT_KEYS_CUSTOM_ORDER_OBJECT_KEYS_ID: usize = 901usize;
+const ESLINT_PARITY_SORT_KEYS_CUSTOM_ORDER_TYPE_KEYS_ID: usize = 902usize;
+const ESLINT_PARITY_SORT_KEYS_FIX_SORT_KEYS_FIX_ID: usize = 903usize;
+const ESLINT_PARITY_STORYBOOK_AWAIT_INTERACTIONS_ID: usize = 904usize;
+const ESLINT_PARITY_STORYBOOK_CONTEXT_IN_PLAY_FUNCTION_ID: usize = 905usize;
+const ESLINT_PARITY_STORYBOOK_CSF_COMPONENT_ID: usize = 906usize;
+const ESLINT_PARITY_STORYBOOK_DEFAULT_EXPORTS_ID: usize = 907usize;
+const ESLINT_PARITY_STORYBOOK_HIERARCHY_SEPARATOR_ID: usize = 908usize;
+const ESLINT_PARITY_STORYBOOK_META_SATISFIES_TYPE_ID: usize = 909usize;
+const ESLINT_PARITY_STORYBOOK_NO_REDUNDANT_STORY_NAME_ID: usize = 910usize;
+const ESLINT_PARITY_STORYBOOK_NO_RENDERER_PACKAGES_ID: usize = 911usize;
+const ESLINT_PARITY_STORYBOOK_NO_STORIES_OF_ID: usize = 912usize;
+const ESLINT_PARITY_STORYBOOK_NO_TITLE_PROPERTY_IN_META_ID: usize = 913usize;
+const ESLINT_PARITY_STORYBOOK_NO_UNINSTALLED_ADDONS_ID: usize = 914usize;
+const ESLINT_PARITY_STORYBOOK_PREFER_PASCAL_CASE_ID: usize = 915usize;
+const ESLINT_PARITY_STORYBOOK_STATIC_CSF_PROPERTIES_ID: usize = 916usize;
+const ESLINT_PARITY_STORYBOOK_STORY_EXPORTS_ID: usize = 917usize;
+const ESLINT_PARITY_STORYBOOK_USE_STORYBOOK_EXPECT_ID: usize = 918usize;
+const ESLINT_PARITY_STORYBOOK_USE_STORYBOOK_TESTING_LIBRARY_ID: usize = 919usize;
 const UPSTREAM_RULE_COUNT: usize = 889usize;
-static RULE_NAMES: [&str; 919usize] = [
+static RULE_NAMES: [&str; 920usize] = [
     ImportConsistentTypeSpecifierStyle::NAME,
     ImportDefault::NAME,
     ImportExport::NAME,
@@ -3693,6 +3696,7 @@ static RULE_NAMES: [&str; 919usize] = [
     EslintParityExpoPreferBoxShadow::NAME,
     EslintParityExpoUseDomExports::NAME,
     EslintParityJsxA11YAccessibleEmoji::NAME,
+    EslintParityJsxA11YLabelHasFor::NAME,
     EslintParityJsxA11YNoOnchange::NAME,
     EslintParityNextjsNoLocationAssignRelativeDestination::NAME,
     EslintParitySortKeysCustomOrderExportObjectKeys::NAME,
@@ -4764,6 +4768,7 @@ impl RuleEnum {
             Self::EslintParityJsxA11YAccessibleEmoji(_) => {
                 ESLINT_PARITY_JSX_A_11_Y_ACCESSIBLE_EMOJI_ID
             }
+            Self::EslintParityJsxA11YLabelHasFor(_) => ESLINT_PARITY_JSX_A_11_Y_LABEL_HAS_FOR_ID,
             Self::EslintParityJsxA11YNoOnchange(_) => ESLINT_PARITY_JSX_A_11_Y_NO_ONCHANGE_ID,
             Self::EslintParityNextjsNoLocationAssignRelativeDestination(_) => {
                 ESLINT_PARITY_NEXTJS_NO_LOCATION_ASSIGN_RELATIVE_DESTINATION_ID
@@ -5924,6 +5929,7 @@ impl RuleEnum {
             Self::EslintParityJsxA11YAccessibleEmoji(_) => {
                 EslintParityJsxA11YAccessibleEmoji::CATEGORY
             }
+            Self::EslintParityJsxA11YLabelHasFor(_) => EslintParityJsxA11YLabelHasFor::CATEGORY,
             Self::EslintParityJsxA11YNoOnchange(_) => EslintParityJsxA11YNoOnchange::CATEGORY,
             Self::EslintParityNextjsNoLocationAssignRelativeDestination(_) => {
                 EslintParityNextjsNoLocationAssignRelativeDestination::CATEGORY
@@ -7016,6 +7022,7 @@ impl RuleEnum {
             Self::EslintParityExpoPreferBoxShadow(_) => EslintParityExpoPreferBoxShadow::FIX,
             Self::EslintParityExpoUseDomExports(_) => EslintParityExpoUseDomExports::FIX,
             Self::EslintParityJsxA11YAccessibleEmoji(_) => EslintParityJsxA11YAccessibleEmoji::FIX,
+            Self::EslintParityJsxA11YLabelHasFor(_) => EslintParityJsxA11YLabelHasFor::FIX,
             Self::EslintParityJsxA11YNoOnchange(_) => EslintParityJsxA11YNoOnchange::FIX,
             Self::EslintParityNextjsNoLocationAssignRelativeDestination(_) => {
                 EslintParityNextjsNoLocationAssignRelativeDestination::FIX
@@ -8405,6 +8412,9 @@ impl RuleEnum {
             }
             Self::EslintParityJsxA11YAccessibleEmoji(_) => {
                 EslintParityJsxA11YAccessibleEmoji::documentation()
+            }
+            Self::EslintParityJsxA11YLabelHasFor(_) => {
+                EslintParityJsxA11YLabelHasFor::documentation()
             }
             Self::EslintParityJsxA11YNoOnchange(_) => {
                 EslintParityJsxA11YNoOnchange::documentation()
@@ -11072,6 +11082,10 @@ impl RuleEnum {
                 EslintParityJsxA11YAccessibleEmoji::config_schema(generator)
                     .or_else(|| EslintParityJsxA11YAccessibleEmoji::schema(generator))
             }
+            Self::EslintParityJsxA11YLabelHasFor(_) => {
+                EslintParityJsxA11YLabelHasFor::config_schema(generator)
+                    .or_else(|| EslintParityJsxA11YLabelHasFor::schema(generator))
+            }
             Self::EslintParityJsxA11YNoOnchange(_) => {
                 EslintParityJsxA11YNoOnchange::config_schema(generator)
                     .or_else(|| EslintParityJsxA11YNoOnchange::schema(generator))
@@ -12072,6 +12086,7 @@ impl RuleEnum {
             Self::EslintParityJsxA11YAccessibleEmoji(_) => {
                 EslintParityJsxA11YAccessibleEmoji::PLUGIN
             }
+            Self::EslintParityJsxA11YLabelHasFor(_) => EslintParityJsxA11YLabelHasFor::PLUGIN,
             Self::EslintParityJsxA11YNoOnchange(_) => EslintParityJsxA11YNoOnchange::PLUGIN,
             Self::EslintParityNextjsNoLocationAssignRelativeDestination(_) => {
                 EslintParityNextjsNoLocationAssignRelativeDestination::PLUGIN
@@ -13252,6 +13267,9 @@ impl RuleEnum {
                     EslintParityEslintRestSpreadSpacing::from_configuration(value)?,
                 ))
             }
+            Self::EslintParityJsxA11YLabelHasFor(_) => Ok(Self::EslintParityJsxA11YLabelHasFor(
+                EslintParityJsxA11YLabelHasFor::from_configuration(value)?,
+            )),
             Self::EslintParitySortKeysCustomOrderExportObjectKeys(_) => {
                 Ok(Self::EslintParitySortKeysCustomOrderExportObjectKeys(
                     EslintParitySortKeysCustomOrderExportObjectKeys::from_configuration(value)?,
@@ -14223,6 +14241,7 @@ impl RuleEnum {
             Self::EslintParityExpoPreferBoxShadow(rule) => rule.run(node, ctx),
             Self::EslintParityExpoUseDomExports(rule) => rule.run(node, ctx),
             Self::EslintParityJsxA11YAccessibleEmoji(rule) => rule.run(node, ctx),
+            Self::EslintParityJsxA11YLabelHasFor(rule) => rule.run(node, ctx),
             Self::EslintParityJsxA11YNoOnchange(rule) => rule.run(node, ctx),
             Self::EslintParityNextjsNoLocationAssignRelativeDestination(rule) => {
                 rule.run(node, ctx)
@@ -15161,6 +15180,7 @@ impl RuleEnum {
             Self::EslintParityExpoPreferBoxShadow(rule) => rule.run_once(ctx),
             Self::EslintParityExpoUseDomExports(rule) => rule.run_once(ctx),
             Self::EslintParityJsxA11YAccessibleEmoji(rule) => rule.run_once(ctx),
+            Self::EslintParityJsxA11YLabelHasFor(rule) => rule.run_once(ctx),
             Self::EslintParityJsxA11YNoOnchange(rule) => rule.run_once(ctx),
             Self::EslintParityNextjsNoLocationAssignRelativeDestination(rule) => rule.run_once(ctx),
             Self::EslintParitySortKeysCustomOrderExportObjectKeys(rule) => rule.run_once(ctx),
@@ -16095,6 +16115,7 @@ impl RuleEnum {
             Self::EslintParityExpoPreferBoxShadow(rule) => rule.should_run(ctx),
             Self::EslintParityExpoUseDomExports(rule) => rule.should_run(ctx),
             Self::EslintParityJsxA11YAccessibleEmoji(rule) => rule.should_run(ctx),
+            Self::EslintParityJsxA11YLabelHasFor(rule) => rule.should_run(ctx),
             Self::EslintParityJsxA11YNoOnchange(rule) => rule.should_run(ctx),
             Self::EslintParityNextjsNoLocationAssignRelativeDestination(rule) => {
                 rule.should_run(ctx)
@@ -17177,6 +17198,7 @@ impl RuleEnum {
             Self::EslintParityJsxA11YAccessibleEmoji(_) => {
                 EslintParityJsxA11YAccessibleEmoji::FLAGS
             }
+            Self::EslintParityJsxA11YLabelHasFor(_) => EslintParityJsxA11YLabelHasFor::FLAGS,
             Self::EslintParityJsxA11YNoOnchange(_) => EslintParityJsxA11YNoOnchange::FLAGS,
             Self::EslintParityNextjsNoLocationAssignRelativeDestination(_) => {
                 EslintParityNextjsNoLocationAssignRelativeDestination::FLAGS
@@ -18343,6 +18365,7 @@ impl RuleEnum {
             Self::EslintParityJsxA11YAccessibleEmoji(_) => {
                 EslintParityJsxA11YAccessibleEmoji::VERSION
             }
+            Self::EslintParityJsxA11YLabelHasFor(_) => EslintParityJsxA11YLabelHasFor::VERSION,
             Self::EslintParityJsxA11YNoOnchange(_) => EslintParityJsxA11YNoOnchange::VERSION,
             Self::EslintParityNextjsNoLocationAssignRelativeDestination(_) => {
                 EslintParityNextjsNoLocationAssignRelativeDestination::VERSION
@@ -19440,6 +19463,7 @@ impl RuleEnum {
             Self::EslintParityExpoPreferBoxShadow(_) => EslintParityExpoPreferBoxShadow::INFO,
             Self::EslintParityExpoUseDomExports(_) => EslintParityExpoUseDomExports::INFO,
             Self::EslintParityJsxA11YAccessibleEmoji(_) => EslintParityJsxA11YAccessibleEmoji::INFO,
+            Self::EslintParityJsxA11YLabelHasFor(_) => EslintParityJsxA11YLabelHasFor::INFO,
             Self::EslintParityJsxA11YNoOnchange(_) => EslintParityJsxA11YNoOnchange::INFO,
             Self::EslintParityNextjsNoLocationAssignRelativeDestination(_) => {
                 EslintParityNextjsNoLocationAssignRelativeDestination::INFO
@@ -20404,6 +20428,7 @@ impl RuleEnum {
             Self::EslintParityExpoPreferBoxShadow(rule) => rule.types_info(),
             Self::EslintParityExpoUseDomExports(rule) => rule.types_info(),
             Self::EslintParityJsxA11YAccessibleEmoji(rule) => rule.types_info(),
+            Self::EslintParityJsxA11YLabelHasFor(rule) => rule.types_info(),
             Self::EslintParityJsxA11YNoOnchange(rule) => rule.types_info(),
             Self::EslintParityNextjsNoLocationAssignRelativeDestination(rule) => rule.types_info(),
             Self::EslintParitySortKeysCustomOrderExportObjectKeys(rule) => rule.types_info(),
@@ -21327,6 +21352,7 @@ impl RuleEnum {
             Self::EslintParityExpoPreferBoxShadow(rule) => rule.run_info(),
             Self::EslintParityExpoUseDomExports(rule) => rule.run_info(),
             Self::EslintParityJsxA11YAccessibleEmoji(rule) => rule.run_info(),
+            Self::EslintParityJsxA11YLabelHasFor(rule) => rule.run_info(),
             Self::EslintParityJsxA11YNoOnchange(rule) => rule.run_info(),
             Self::EslintParityNextjsNoLocationAssignRelativeDestination(rule) => rule.run_info(),
             Self::EslintParitySortKeysCustomOrderExportObjectKeys(rule) => rule.run_info(),
@@ -22406,6 +22432,7 @@ pub static ESLINT_PARITY_RULES: std::sync::LazyLock<Vec<RuleEnum>> =
             RuleEnum::EslintParityJsxA11YAccessibleEmoji(
                 EslintParityJsxA11YAccessibleEmoji::default(),
             ),
+            RuleEnum::EslintParityJsxA11YLabelHasFor(EslintParityJsxA11YLabelHasFor::default()),
             RuleEnum::EslintParityJsxA11YNoOnchange(EslintParityJsxA11YNoOnchange::default()),
             RuleEnum::EslintParityNextjsNoLocationAssignRelativeDestination(
                 EslintParityNextjsNoLocationAssignRelativeDestination::default(),
