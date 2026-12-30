@@ -9,10 +9,11 @@ import { lintWithOriginal } from "./lint-original.mjs";
 // Plugins print warnings, which would break the one-line-per-answer format
 console.log = console.warn = console.error = console.info = () => {};
 
-/** Splits at `\n` only. `node:readline` also splits at U+2028, which JSON leaves unescaped. */
+/** `node:readline` also breaks lines at U+2028 and U+2029, which JSON leaves as they are. */
 async function* requests() {
   let pending = "";
-  for await (const chunk of process.stdin.setEncoding("utf8")) {
+  process.stdin.setEncoding("utf8");
+  for await (const chunk of process.stdin) {
     const lines = (pending + chunk).split("\n");
     pending = lines.pop();
     yield* lines;

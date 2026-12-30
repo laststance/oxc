@@ -11816,26 +11816,42 @@ impl RuleEnum {
             Self::VueValidDefineOptions(_) => "vue",
             Self::VueValidDefineProps(_) => "vue",
             Self::VueValidNextTick(_) => "vue",
-            Self::EslintParityEslintArrowParens(_) => "eslint",
-            Self::EslintParityEslintArrowSpacing(_) => "eslint",
-            Self::EslintParityEslintBlockSpacing(_) => "eslint",
-            Self::EslintParityEslintBraceStyle(_) => "eslint",
-            Self::EslintParityEslintCommaSpacing(_) => "eslint",
-            Self::EslintParityEslintFuncCallSpacing(_) => "eslint",
-            Self::EslintParityEslintGeneratorStarSpacing(_) => "eslint",
-            Self::EslintParityEslintNoDebugger(_) => "eslint",
-            Self::EslintParityEslintNoMixedSpacesAndTabs(_) => "eslint",
-            Self::EslintParityEslintNoMultiSpaces(_) => "eslint",
-            Self::EslintParityEslintNoMultipleEmptyLines(_) => "eslint",
-            Self::EslintParityEslintNoSpacedFunc(_) => "eslint",
-            Self::EslintParityEslintNoTabs(_) => "eslint",
-            Self::EslintParityEslintNoTrailingSpaces(_) => "eslint",
-            Self::EslintParityEslintRestSpreadSpacing(_) => "eslint",
-            Self::EslintParityEslintSemiSpacing(_) => "eslint",
-            Self::EslintParityEslintSpaceBeforeBlocks(_) => "eslint",
-            Self::EslintParityEslintSpaceBeforeFunctionParen(_) => "eslint",
-            Self::EslintParityEslintSpaceInfixOps(_) => "eslint",
-            Self::EslintParityEslintYieldStarSpacing(_) => "eslint",
+            Self::EslintParityEslintArrowParens(_) => EslintParityEslintArrowParens::PLUGIN,
+            Self::EslintParityEslintArrowSpacing(_) => EslintParityEslintArrowSpacing::PLUGIN,
+            Self::EslintParityEslintBlockSpacing(_) => EslintParityEslintBlockSpacing::PLUGIN,
+            Self::EslintParityEslintBraceStyle(_) => EslintParityEslintBraceStyle::PLUGIN,
+            Self::EslintParityEslintCommaSpacing(_) => EslintParityEslintCommaSpacing::PLUGIN,
+            Self::EslintParityEslintFuncCallSpacing(_) => EslintParityEslintFuncCallSpacing::PLUGIN,
+            Self::EslintParityEslintGeneratorStarSpacing(_) => {
+                EslintParityEslintGeneratorStarSpacing::PLUGIN
+            }
+            Self::EslintParityEslintNoDebugger(_) => EslintParityEslintNoDebugger::PLUGIN,
+            Self::EslintParityEslintNoMixedSpacesAndTabs(_) => {
+                EslintParityEslintNoMixedSpacesAndTabs::PLUGIN
+            }
+            Self::EslintParityEslintNoMultiSpaces(_) => EslintParityEslintNoMultiSpaces::PLUGIN,
+            Self::EslintParityEslintNoMultipleEmptyLines(_) => {
+                EslintParityEslintNoMultipleEmptyLines::PLUGIN
+            }
+            Self::EslintParityEslintNoSpacedFunc(_) => EslintParityEslintNoSpacedFunc::PLUGIN,
+            Self::EslintParityEslintNoTabs(_) => EslintParityEslintNoTabs::PLUGIN,
+            Self::EslintParityEslintNoTrailingSpaces(_) => {
+                EslintParityEslintNoTrailingSpaces::PLUGIN
+            }
+            Self::EslintParityEslintRestSpreadSpacing(_) => {
+                EslintParityEslintRestSpreadSpacing::PLUGIN
+            }
+            Self::EslintParityEslintSemiSpacing(_) => EslintParityEslintSemiSpacing::PLUGIN,
+            Self::EslintParityEslintSpaceBeforeBlocks(_) => {
+                EslintParityEslintSpaceBeforeBlocks::PLUGIN
+            }
+            Self::EslintParityEslintSpaceBeforeFunctionParen(_) => {
+                EslintParityEslintSpaceBeforeFunctionParen::PLUGIN
+            }
+            Self::EslintParityEslintSpaceInfixOps(_) => EslintParityEslintSpaceInfixOps::PLUGIN,
+            Self::EslintParityEslintYieldStarSpacing(_) => {
+                EslintParityEslintYieldStarSpacing::PLUGIN
+            }
         }
     }
     pub fn from_configuration(
