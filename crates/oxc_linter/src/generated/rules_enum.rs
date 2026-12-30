@@ -2185,6 +2185,7 @@ pub enum RuleEnum {
     EslintParityStorybookUseStorybookTestingLibrary(
         EslintParityStorybookUseStorybookTestingLibrary,
     ),
+    EslintParityTypescriptNoTypeAlias(EslintParityTypescriptNoTypeAlias),
     EslintParityTypescriptSortTypeConstituents(EslintParityTypescriptSortTypeConstituents),
     EslintParityEslintReactXNoAccessStateInSetstate(
         EslintParityEslintReactXNoAccessStateInSetstate,
@@ -3396,44 +3397,45 @@ const ESLINT_PARITY_STORYBOOK_STATIC_CSF_PROPERTIES_ID: usize = 1139usize;
 const ESLINT_PARITY_STORYBOOK_STORY_EXPORTS_ID: usize = 1140usize;
 const ESLINT_PARITY_STORYBOOK_USE_STORYBOOK_EXPECT_ID: usize = 1141usize;
 const ESLINT_PARITY_STORYBOOK_USE_STORYBOOK_TESTING_LIBRARY_ID: usize = 1142usize;
-const ESLINT_PARITY_TYPESCRIPT_SORT_TYPE_CONSTITUENTS_ID: usize = 1143usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_ACCESS_STATE_IN_SETSTATE_ID: usize = 1144usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_ARRAY_INDEX_KEY_ID: usize = 1145usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_COUNT_ID: usize = 1146usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_FOR_EACH_ID: usize = 1147usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_MAP_ID: usize = 1148usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_ONLY_ID: usize = 1149usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_TO_ARRAY_ID: usize = 1150usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_CLASS_COMPONENT_ID: usize = 1151usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_CLONE_ELEMENT_ID: usize = 1152usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_COMPONENT_WILL_MOUNT_ID: usize = 1153usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_COMPONENT_WILL_RECEIVE_PROPS_ID: usize = 1154usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_COMPONENT_WILL_UPDATE_ID: usize = 1155usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_CONTEXT_PROVIDER_ID: usize = 1156usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_CREATE_REF_ID: usize = 1157usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_DIRECT_MUTATION_STATE_ID: usize = 1158usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_DUPLICATE_KEY_ID: usize = 1159usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_FORWARD_REF_ID: usize = 1160usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_MISSING_COMPONENT_DISPLAY_NAME_ID: usize = 1161usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_MISSING_CONTEXT_DISPLAY_NAME_ID: usize = 1162usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_MISSING_KEY_ID: usize = 1163usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_MISUSED_CAPTURE_OWNER_STACK_ID: usize = 1164usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_NESTED_COMPONENT_DEFINITIONS_ID: usize = 1165usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_NESTED_LAZY_COMPONENT_DECLARATIONS_ID: usize = 1166usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_SET_STATE_IN_COMPONENT_DID_MOUNT_ID: usize = 1167usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_SET_STATE_IN_COMPONENT_DID_UPDATE_ID: usize = 1168usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_SET_STATE_IN_COMPONENT_WILL_UPDATE_ID: usize = 1169usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_UNNECESSARY_USE_PREFIX_ID: usize = 1170usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_UNSAFE_COMPONENT_WILL_MOUNT_ID: usize = 1171usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_UNSAFE_COMPONENT_WILL_RECEIVE_PROPS_ID: usize = 1172usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_UNSAFE_COMPONENT_WILL_UPDATE_ID: usize = 1173usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_UNSTABLE_CONTEXT_VALUE_ID: usize = 1174usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_UNSTABLE_DEFAULT_PROPS_ID: usize = 1175usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_UNUSED_CLASS_COMPONENT_MEMBERS_ID: usize = 1176usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_UNUSED_STATE_ID: usize = 1177usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_USE_CONTEXT_ID: usize = 1178usize;
+const ESLINT_PARITY_TYPESCRIPT_NO_TYPE_ALIAS_ID: usize = 1143usize;
+const ESLINT_PARITY_TYPESCRIPT_SORT_TYPE_CONSTITUENTS_ID: usize = 1144usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_ACCESS_STATE_IN_SETSTATE_ID: usize = 1145usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_ARRAY_INDEX_KEY_ID: usize = 1146usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_COUNT_ID: usize = 1147usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_FOR_EACH_ID: usize = 1148usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_MAP_ID: usize = 1149usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_ONLY_ID: usize = 1150usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_TO_ARRAY_ID: usize = 1151usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_CLASS_COMPONENT_ID: usize = 1152usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_CLONE_ELEMENT_ID: usize = 1153usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_COMPONENT_WILL_MOUNT_ID: usize = 1154usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_COMPONENT_WILL_RECEIVE_PROPS_ID: usize = 1155usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_COMPONENT_WILL_UPDATE_ID: usize = 1156usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_CONTEXT_PROVIDER_ID: usize = 1157usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_CREATE_REF_ID: usize = 1158usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_DIRECT_MUTATION_STATE_ID: usize = 1159usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_DUPLICATE_KEY_ID: usize = 1160usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_FORWARD_REF_ID: usize = 1161usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_MISSING_COMPONENT_DISPLAY_NAME_ID: usize = 1162usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_MISSING_CONTEXT_DISPLAY_NAME_ID: usize = 1163usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_MISSING_KEY_ID: usize = 1164usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_MISUSED_CAPTURE_OWNER_STACK_ID: usize = 1165usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_NESTED_COMPONENT_DEFINITIONS_ID: usize = 1166usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_NESTED_LAZY_COMPONENT_DECLARATIONS_ID: usize = 1167usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_SET_STATE_IN_COMPONENT_DID_MOUNT_ID: usize = 1168usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_SET_STATE_IN_COMPONENT_DID_UPDATE_ID: usize = 1169usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_SET_STATE_IN_COMPONENT_WILL_UPDATE_ID: usize = 1170usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_UNNECESSARY_USE_PREFIX_ID: usize = 1171usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_UNSAFE_COMPONENT_WILL_MOUNT_ID: usize = 1172usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_UNSAFE_COMPONENT_WILL_RECEIVE_PROPS_ID: usize = 1173usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_UNSAFE_COMPONENT_WILL_UPDATE_ID: usize = 1174usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_UNSTABLE_CONTEXT_VALUE_ID: usize = 1175usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_UNSTABLE_DEFAULT_PROPS_ID: usize = 1176usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_UNUSED_CLASS_COMPONENT_MEMBERS_ID: usize = 1177usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_UNUSED_STATE_ID: usize = 1178usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_USE_CONTEXT_ID: usize = 1179usize;
 const UPSTREAM_RULE_COUNT: usize = 889usize;
-static RULE_NAMES: [&str; 1179usize] = [
+static RULE_NAMES: [&str; 1180usize] = [
     ImportConsistentTypeSpecifierStyle::NAME,
     ImportDefault::NAME,
     ImportExport::NAME,
@@ -4577,6 +4579,7 @@ static RULE_NAMES: [&str; 1179usize] = [
     EslintParityStorybookStoryExports::NAME,
     EslintParityStorybookUseStorybookExpect::NAME,
     EslintParityStorybookUseStorybookTestingLibrary::NAME,
+    EslintParityTypescriptNoTypeAlias::NAME,
     EslintParityTypescriptSortTypeConstituents::NAME,
     "x-no-access-state-in-setstate",
     "x-no-array-index-key",
@@ -6272,6 +6275,7 @@ impl RuleEnum {
             Self::EslintParityStorybookUseStorybookTestingLibrary(_) => {
                 ESLINT_PARITY_STORYBOOK_USE_STORYBOOK_TESTING_LIBRARY_ID
             }
+            Self::EslintParityTypescriptNoTypeAlias(_) => ESLINT_PARITY_TYPESCRIPT_NO_TYPE_ALIAS_ID,
             Self::EslintParityTypescriptSortTypeConstituents(_) => {
                 ESLINT_PARITY_TYPESCRIPT_SORT_TYPE_CONSTITUENTS_ID
             }
@@ -8100,6 +8104,9 @@ impl RuleEnum {
             Self::EslintParityStorybookUseStorybookTestingLibrary(_) => {
                 EslintParityStorybookUseStorybookTestingLibrary::CATEGORY
             }
+            Self::EslintParityTypescriptNoTypeAlias(_) => {
+                EslintParityTypescriptNoTypeAlias::CATEGORY
+            }
             Self::EslintParityTypescriptSortTypeConstituents(_) => {
                 EslintParityTypescriptSortTypeConstituents::CATEGORY
             }
@@ -9826,6 +9833,7 @@ impl RuleEnum {
             Self::EslintParityStorybookUseStorybookTestingLibrary(_) => {
                 EslintParityStorybookUseStorybookTestingLibrary::FIX
             }
+            Self::EslintParityTypescriptNoTypeAlias(_) => EslintParityTypescriptNoTypeAlias::FIX,
             Self::EslintParityTypescriptSortTypeConstituents(_) => {
                 EslintParityTypescriptSortTypeConstituents::FIX
             }
@@ -11966,6 +11974,9 @@ impl RuleEnum {
             }
             Self::EslintParityStorybookUseStorybookTestingLibrary(_) => {
                 EslintParityStorybookUseStorybookTestingLibrary::documentation()
+            }
+            Self::EslintParityTypescriptNoTypeAlias(_) => {
+                EslintParityTypescriptNoTypeAlias::documentation()
             }
             Self::EslintParityTypescriptSortTypeConstituents(_) => {
                 EslintParityTypescriptSortTypeConstituents::documentation()
@@ -15756,6 +15767,10 @@ impl RuleEnum {
                 EslintParityStorybookUseStorybookTestingLibrary::config_schema(generator)
                     .or_else(|| EslintParityStorybookUseStorybookTestingLibrary::schema(generator))
             }
+            Self::EslintParityTypescriptNoTypeAlias(_) => {
+                EslintParityTypescriptNoTypeAlias::config_schema(generator)
+                    .or_else(|| EslintParityTypescriptNoTypeAlias::schema(generator))
+            }
             Self::EslintParityTypescriptSortTypeConstituents(_) => {
                 EslintParityTypescriptSortTypeConstituents::config_schema(generator)
                     .or_else(|| EslintParityTypescriptSortTypeConstituents::schema(generator))
@@ -17443,6 +17458,7 @@ impl RuleEnum {
             Self::EslintParityStorybookUseStorybookTestingLibrary(_) => {
                 EslintParityStorybookUseStorybookTestingLibrary::PLUGIN
             }
+            Self::EslintParityTypescriptNoTypeAlias(_) => EslintParityTypescriptNoTypeAlias::PLUGIN,
             Self::EslintParityTypescriptSortTypeConstituents(_) => {
                 EslintParityTypescriptSortTypeConstituents::PLUGIN
             }
@@ -19181,6 +19197,11 @@ impl RuleEnum {
                     EslintParityStorybookNoUninstalledAddons::from_configuration(value)?,
                 ))
             }
+            Self::EslintParityTypescriptNoTypeAlias(_) => {
+                Ok(Self::EslintParityTypescriptNoTypeAlias(
+                    EslintParityTypescriptNoTypeAlias::from_configuration(value)?,
+                ))
+            }
             Self::EslintParityTypescriptSortTypeConstituents(_) => {
                 Ok(Self::EslintParityTypescriptSortTypeConstituents(
                     EslintParityTypescriptSortTypeConstituents::from_configuration(value)?,
@@ -20419,6 +20440,7 @@ impl RuleEnum {
             Self::EslintParityStorybookStoryExports(rule) => rule.run(node, ctx),
             Self::EslintParityStorybookUseStorybookExpect(rule) => rule.run(node, ctx),
             Self::EslintParityStorybookUseStorybookTestingLibrary(rule) => rule.run(node, ctx),
+            Self::EslintParityTypescriptNoTypeAlias(rule) => rule.run(node, ctx),
             Self::EslintParityTypescriptSortTypeConstituents(rule) => rule.run(node, ctx),
             Self::EslintParityEslintReactXNoAccessStateInSetstate(rule) => rule.run(node, ctx),
             Self::EslintParityEslintReactXNoArrayIndexKey(rule) => rule.run(node, ctx),
@@ -21657,6 +21679,7 @@ impl RuleEnum {
             Self::EslintParityStorybookStoryExports(rule) => rule.run_once(ctx),
             Self::EslintParityStorybookUseStorybookExpect(rule) => rule.run_once(ctx),
             Self::EslintParityStorybookUseStorybookTestingLibrary(rule) => rule.run_once(ctx),
+            Self::EslintParityTypescriptNoTypeAlias(rule) => rule.run_once(ctx),
             Self::EslintParityTypescriptSortTypeConstituents(rule) => rule.run_once(ctx),
             Self::EslintParityEslintReactXNoAccessStateInSetstate(rule) => rule.run_once(ctx),
             Self::EslintParityEslintReactXNoArrayIndexKey(rule) => rule.run_once(ctx),
@@ -22913,6 +22936,7 @@ impl RuleEnum {
             Self::EslintParityStorybookStoryExports(rule) => rule.should_run(ctx),
             Self::EslintParityStorybookUseStorybookExpect(rule) => rule.should_run(ctx),
             Self::EslintParityStorybookUseStorybookTestingLibrary(rule) => rule.should_run(ctx),
+            Self::EslintParityTypescriptNoTypeAlias(rule) => rule.should_run(ctx),
             Self::EslintParityTypescriptSortTypeConstituents(rule) => rule.should_run(ctx),
             Self::EslintParityEslintReactXNoAccessStateInSetstate(rule) => rule.should_run(ctx),
             Self::EslintParityEslintReactXNoArrayIndexKey(rule) => rule.should_run(ctx),
@@ -24633,6 +24657,7 @@ impl RuleEnum {
             Self::EslintParityStorybookUseStorybookTestingLibrary(_) => {
                 EslintParityStorybookUseStorybookTestingLibrary::FLAGS
             }
+            Self::EslintParityTypescriptNoTypeAlias(_) => EslintParityTypescriptNoTypeAlias::FLAGS,
             Self::EslintParityTypescriptSortTypeConstituents(_) => {
                 EslintParityTypescriptSortTypeConstituents::FLAGS
             }
@@ -26467,6 +26492,9 @@ impl RuleEnum {
             Self::EslintParityStorybookUseStorybookTestingLibrary(_) => {
                 EslintParityStorybookUseStorybookTestingLibrary::VERSION
             }
+            Self::EslintParityTypescriptNoTypeAlias(_) => {
+                EslintParityTypescriptNoTypeAlias::VERSION
+            }
             Self::EslintParityTypescriptSortTypeConstituents(_) => {
                 EslintParityTypescriptSortTypeConstituents::VERSION
             }
@@ -28198,6 +28226,7 @@ impl RuleEnum {
             Self::EslintParityStorybookUseStorybookTestingLibrary(_) => {
                 EslintParityStorybookUseStorybookTestingLibrary::INFO
             }
+            Self::EslintParityTypescriptNoTypeAlias(_) => EslintParityTypescriptNoTypeAlias::INFO,
             Self::EslintParityTypescriptSortTypeConstituents(_) => {
                 EslintParityTypescriptSortTypeConstituents::INFO
             }
@@ -29480,6 +29509,7 @@ impl RuleEnum {
             Self::EslintParityStorybookStoryExports(rule) => rule.types_info(),
             Self::EslintParityStorybookUseStorybookExpect(rule) => rule.types_info(),
             Self::EslintParityStorybookUseStorybookTestingLibrary(rule) => rule.types_info(),
+            Self::EslintParityTypescriptNoTypeAlias(rule) => rule.types_info(),
             Self::EslintParityTypescriptSortTypeConstituents(rule) => rule.types_info(),
             Self::EslintParityEslintReactXNoAccessStateInSetstate(rule) => rule.types_info(),
             Self::EslintParityEslintReactXNoArrayIndexKey(rule) => rule.types_info(),
@@ -30685,6 +30715,7 @@ impl RuleEnum {
             Self::EslintParityStorybookStoryExports(rule) => rule.run_info(),
             Self::EslintParityStorybookUseStorybookExpect(rule) => rule.run_info(),
             Self::EslintParityStorybookUseStorybookTestingLibrary(rule) => rule.run_info(),
+            Self::EslintParityTypescriptNoTypeAlias(rule) => rule.run_info(),
             Self::EslintParityTypescriptSortTypeConstituents(rule) => rule.run_info(),
             Self::EslintParityEslintReactXNoAccessStateInSetstate(rule) => rule.run_info(),
             Self::EslintParityEslintReactXNoArrayIndexKey(rule) => rule.run_info(),
@@ -32402,6 +32433,9 @@ pub static ESLINT_PARITY_RULES: std::sync::LazyLock<Vec<RuleEnum>> =
             RuleEnum::EslintParityStorybookUseStorybookTestingLibrary(
                 EslintParityStorybookUseStorybookTestingLibrary::default(),
             ),
+            RuleEnum::EslintParityTypescriptNoTypeAlias(
+                EslintParityTypescriptNoTypeAlias::default(),
+            ),
             RuleEnum::EslintParityTypescriptSortTypeConstituents(
                 EslintParityTypescriptSortTypeConstituents::default(),
             ),
@@ -33025,6 +33059,8 @@ pub use crate::eslint_parity::rules::storybook::story_exports::StoryExports as E
 pub use crate::eslint_parity::rules::storybook::use_storybook_expect::UseStorybookExpect as EslintParityStorybookUseStorybookExpect;
 #[rustfmt::skip]
 pub use crate::eslint_parity::rules::storybook::use_storybook_testing_library::UseStorybookTestingLibrary as EslintParityStorybookUseStorybookTestingLibrary;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::typescript::no_type_alias::NoTypeAlias as EslintParityTypescriptNoTypeAlias;
 #[rustfmt::skip]
 pub use crate::eslint_parity::rules::typescript::sort_type_constituents::SortTypeConstituents as EslintParityTypescriptSortTypeConstituents;
 #[rustfmt::skip]
