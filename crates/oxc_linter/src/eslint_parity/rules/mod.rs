@@ -273,6 +273,7 @@ pub(crate) mod import_x {
     pub mod no_unresolved;
     pub mod no_useless_path_segments;
     pub mod order;
+    pub mod prefer_namespace_import;
 }
 pub(crate) mod jsx_a11y {
     pub mod accessible_emoji;
