@@ -1,0 +1,30 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+1:11-1:18 Empty class.
+1:11-1:26 Empty class.
+1:1-1:5 Empty class.
+1:14-1:21 Empty class.
+1:33-1:41 Empty class.
+1:54-1:64 Empty class.
+1:54-1:64 Empty class.
+1:90-1:97 Empty class.
+1:99-1:104 Empty class.
+1:106-1:116 Empty class.
+1:130-1:141 Empty class.
+1:130-1:141 Empty class.
+1:11-1:25 Empty class.
+1:11-1:24 Empty class.
+1:11-1:21 Empty class.
+1:11-1:21 Empty class.
+1:5-1:13 Empty class.
+1:11-1:21 Empty class.
+1:11-1:21 Empty class.
+1:11-1:16 Empty class.
+1:11-1:21 Empty class.
+1:11-1:16 Empty class.
+1:11-1:21 Empty class.
+1:11-1:17 Empty class.
+1:11-1:17 Empty class.
+1:11-1:19 Empty class.
+1:15-1:23 Empty class.
