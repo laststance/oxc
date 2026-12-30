@@ -191,6 +191,7 @@ pub(crate) mod eslint {
     pub mod semi_spacing;
     pub mod semi_style;
     pub mod sort_imports;
+    pub mod sort_keys;
     pub mod sort_vars;
     pub mod space_before_blocks;
     pub mod space_before_function_paren;

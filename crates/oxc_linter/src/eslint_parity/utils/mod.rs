@@ -31,6 +31,7 @@ pub mod laststance_react_next;
 pub mod minimatch;
 pub mod node_ignore;
 pub mod node_path;
+pub mod object_keys;
 pub mod react_you_might_not_need_an_effect;
 pub mod rules_of_hooks;
 pub mod scope_manager;
