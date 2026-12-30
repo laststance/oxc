@@ -20,6 +20,7 @@ pub mod esquery;
 pub mod estree;
 pub mod estree_nodes;
 pub mod estree_tree;
+pub mod exhaustive_deps;
 pub mod expo;
 pub mod jsx_a11y;
 pub mod laststance_react_next;

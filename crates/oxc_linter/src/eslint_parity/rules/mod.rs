@@ -249,6 +249,7 @@ pub(crate) mod nextjs {
     pub mod no_location_assign_relative_destination;
 }
 pub(crate) mod react {
+    pub mod exhaustive_deps;
     pub mod rules_of_hooks;
 }
 pub(crate) mod react_you_might_not_need_an_effect {
