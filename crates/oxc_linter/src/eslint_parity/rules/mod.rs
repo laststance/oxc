@@ -259,6 +259,7 @@ pub(crate) mod eslint {
     pub mod unicode_bom;
     pub mod use_isnan;
     pub mod valid_typeof;
+    pub mod vars_on_top;
     pub mod wrap_iife;
     pub mod wrap_regex;
     pub mod yield_star_spacing;
