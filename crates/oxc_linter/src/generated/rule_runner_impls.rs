@@ -6069,6 +6069,11 @@ impl RuleRunner for crate::eslint_parity::rules::eslint::comma_style::CommaStyle
     const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::Run;
 }
 
+impl RuleRunner for crate::eslint_parity::rules::eslint::complexity::Complexity {
+    const NODE_TYPES: Option<&AstTypesBitset> = None;
+    const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::RunOnce;
+}
+
 impl RuleRunner
     for crate::eslint_parity::rules::eslint::computed_property_spacing::ComputedPropertySpacing
 {

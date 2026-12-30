@@ -1,0 +1,132 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+1:11-1:15 Method 'x' has a complexity of 3. Maximum allowed is 2.
+1:11-1:17 Class static block has a complexity of 2. Maximum allowed is 1.
+1:1-1:11 Function 'a' has a complexity of 3. Maximum allowed is 2.
+1:27-1:33 Class field initializer has a complexity of 2. Maximum allowed is 1.
+1:1-1:11 Function 'a' has a complexity of 2. Maximum allowed is 1.
+1:1-1:11 Function 'a' has a complexity of 3. Maximum allowed is 2.
+1:1-1:11 Function 'a' has a complexity of 1. Maximum allowed is 0.
+1:1-1:11 Function 'a' has a complexity of 2. Maximum allowed is 1.
+1:1-1:14 Function 'foo' has a complexity of 3. Maximum allowed is 2.
+1:14-1:15 Method 'y' has a complexity of 3. Maximum allowed is 2.
+1:11-1:15 Method 'x' has a complexity of 3. Maximum allowed is 2.
+1:38-1:49 Class field initializer has a complexity of 3. Maximum allowed is 2.
+1:23-1:24 Method 'y' has a complexity of 3. Maximum allowed is 2.
+1:1-1:11 Function 'a' has a complexity of 3. Maximum allowed is 2.
+1:1-1:13 Function 'foo' has a complexity of 3. Maximum allowed is 2.
+1:30-1:36 Method 'static' has a complexity of 3. Maximum allowed is 2.
+1:1-1:11 Function 'a' has a complexity of 2. Maximum allowed is 1.
+1:1-1:15 Function 'test' has a complexity of 21. Maximum allowed is 20.
+1:1-1:11 Function 'f' has a complexity of 27. Maximum allowed is 0.
+1:1-1:14 Function 'foo' has a complexity of 3. Maximum allowed is 2.
+1:11-1:15 Method 'x' has a complexity of 3. Maximum allowed is 2.
+1:38-1:49 Class field initializer has a complexity of 3. Maximum allowed is 2.
+1:1-1:14 Function 'foo' has a complexity of 3. Maximum allowed is 2.
+1:17-1:25 Function has a complexity of 2. Maximum allowed is 1.
+1:23-1:29 Class static block has a complexity of 3. Maximum allowed is 2.
+1:1-1:11 Function 'a' has a complexity of 1. Maximum allowed is 0.
+1:22-1:28 Class field initializer has a complexity of 2. Maximum allowed is 1.
+1:15-1:38 Class field initializer has a complexity of 2. Maximum allowed is 1.
+1:27-1:38 Class field initializer has a complexity of 3. Maximum allowed is 2.
+1:14-1:15 Method 'a' has a complexity of 1. Maximum allowed is 0.
+1:15-1:26 Class field initializer has a complexity of 3. Maximum allowed is 2.
+1:44-1:55 Class field initializer has a complexity of 3. Maximum allowed is 2.
+1:1-1:11 Function 'a' has a complexity of 2. Maximum allowed is 1.
+1:11-1:15 Method 'x' has a complexity of 3. Maximum allowed is 2.
+1:41-1:52 Class field initializer has a complexity of 3. Maximum allowed is 2.
+1:19-1:21 Arrow function has a complexity of 3. Maximum allowed is 2.
+1:1-1:14 Function 'foo' has a complexity of 3. Maximum allowed is 2.
+1:1-1:11 Function 'a' has a complexity of 3. Maximum allowed is 2.
+1:30-1:41 Class field initializer has a complexity of 3. Maximum allowed is 2.
+1:1-1:11 Function 'a' has a complexity of 4. Maximum allowed is 3.
+1:1-1:11 Function 'a' has a complexity of 2. Maximum allowed is 1.
+1:13-1:26 Method 'a' has a complexity of 2. Maximum allowed is 1.
+1:1-1:11 Function 'a' has a complexity of 2. Maximum allowed is 1.
+1:12-1:21 Function has a complexity of 1. Maximum allowed is 0.
+1:11-1:17 Class static block has a complexity of 3. Maximum allowed is 2.
+1:11-1:17 Class static block has a complexity of 4. Maximum allowed is 3.
+1:1-1:11 Function 'a' has a complexity of 2. Maximum allowed is 1.
+1:30-1:65 Class field initializer has a complexity of 2. Maximum allowed is 0.
+1:42-1:48 Class field initializer has a complexity of 2. Maximum allowed is 0.
+1:50-1:58 Method has a complexity of 1. Maximum allowed is 0.
+1:13-1:14 Method 'a' has a complexity of 2. Maximum allowed is 1.
+1:13-1:14 Method 'a' has a complexity of 1. Maximum allowed is 0.
+1:11-1:24 Method 'x' has a complexity of 2. Maximum allowed is 1.
+1:39-1:52 Method 'y' has a complexity of 2. Maximum allowed is 1.
+1:1-1:11 Function 'a' has a complexity of 3. Maximum allowed is 2.
+1:1-1:11 Function 'a' has a complexity of 2. Maximum allowed is 1.
+1:1-1:11 Function 'a' has a complexity of 3. Maximum allowed is 2.
+1:11-1:17 Class static block has a complexity of 4. Maximum allowed is 3.
+1:40-1:46 Class static block has a complexity of 4. Maximum allowed is 3.
+1:15-1:21 Class field initializer has a complexity of 2. Maximum allowed is 0.
+1:23-1:27 Method 'y' has a complexity of 2. Maximum allowed is 0.
+1:27-1:39 Class field initializer has a complexity of 1. Maximum allowed is 0.
+1:53-1:62 Class field initializer has a complexity of 2. Maximum allowed is 0.
+1:76-1:77 Class field initializer has a complexity of 1. Maximum allowed is 0.
+1:79-1:85 Class static block has a complexity of 2. Maximum allowed is 0.
+1:118-1:131 Method 'p' has a complexity of 2. Maximum allowed is 0.
+1:122-1:144 Class field initializer has a complexity of 1. Maximum allowed is 0.
+1:150-1:157 Class field initializer has a complexity of 3. Maximum allowed is 0.
+1:1-1:14 Function 'foo' has a complexity of 3. Maximum allowed is 2.
+1:1-1:14 Function 'foo' has a complexity of 3. Maximum allowed is 2.
+1:1-1:11 Function 'f' has a complexity of 28. Maximum allowed is 20.
+1:1-1:11 Function 'a' has a complexity of 2. Maximum allowed is 1.
+1:11-1:17 Class static block has a complexity of 4. Maximum allowed is 3.
+1:44-1:45 Method 'm' has a complexity of 1. Maximum allowed is 0.
+1:52-1:63 Constructor has a complexity of 2. Maximum allowed is 0.
+1:136-1:142 Class field initializer has a complexity of 2. Maximum allowed is 0.
+1:1-1:14 Function 'foo' has a complexity of 3. Maximum allowed is 2.
+1:1-1:11 Function 'a' has a complexity of 3. Maximum allowed is 2.
+1:11-1:17 Class static block has a complexity of 4. Maximum allowed is 3.
+1:35-1:41 Class static block has a complexity of 4. Maximum allowed is 3.
+1:1-1:11 Function 'a' has a complexity of 2. Maximum allowed is 1.
+1:1-1:11 Function 'a' has a complexity of 2. Maximum allowed is 1.
+1:1-1:11 Function 'a' has a complexity of 2. Maximum allowed is 1.
+1:15-1:21 Class field initializer has a complexity of 2. Maximum allowed is 1.
+1:1-1:11 Function 'a' has a complexity of 3. Maximum allowed is 2.
+1:13-1:15 Arrow function has a complexity of 2. Maximum allowed is 1.
+1:1-1:14 Function 'foo' has a complexity of 3. Maximum allowed is 2.
+1:11-1:17 Class static block has a complexity of 3. Maximum allowed is 2.
+1:1-1:11 Function 'a' has a complexity of 3. Maximum allowed is 2.
+1:30-1:36 Class static block has a complexity of 3. Maximum allowed is 2.
+1:1-1:14 Function 'foo' has a complexity of 3. Maximum allowed is 2.
+1:1-1:11 Function 'f' has a complexity of 28. Maximum allowed is 0.
+1:1-1:11 Function 'a' has a complexity of 3. Maximum allowed is 2.
+1:12-1:14 Arrow function has a complexity of 1. Maximum allowed is 0.
+1:18-1:20 Arrow function has a complexity of 2. Maximum allowed is 0.
+1:32-1:33 Method 'm' has a complexity of 2. Maximum allowed is 0.
+1:48-1:53 Getter 'n' has a complexity of 2. Maximum allowed is 0.
+1:1-1:11 Function 'a' has a complexity of 4. Maximum allowed is 3.
+1:26-1:32 Class static block has a complexity of 3. Maximum allowed is 2.
+1:1-1:14 Function 'foo' has a complexity of 3. Maximum allowed is 2.
+1:1-1:11 Function 'a' has a complexity of 2. Maximum allowed is 1.
+1:1-1:11 Function 'f' has a complexity of 28. Maximum allowed is 5.
+1:11-1:17 Class static block has a complexity of 4. Maximum allowed is 3.
+1:1-1:11 Function 'a' has a complexity of 2. Maximum allowed is 1.
+1:17-1:25 Function has a complexity of 2. Maximum allowed is 1.
+1:55-1:63 Function has a complexity of 2. Maximum allowed is 1.
+1:15-1:18 Method 'b' has a complexity of 3. Maximum allowed is 2.
+1:34-1:46 Method 'c' has a complexity of 3. Maximum allowed is 2.
+1:1-1:11 Function 'f' has a complexity of 27. Maximum allowed is 20.
+1:1-1:11 Function 'a' has a complexity of 3. Maximum allowed is 2.
+1:1-1:14 Function 'foo' has a complexity of 3. Maximum allowed is 2.
+1:1-1:11 Function 'f' has a complexity of 28. Maximum allowed is 0.
+1:1-1:11 Function 'a' has a complexity of 2. Maximum allowed is 1.
+1:1-1:11 Function 'a' has a complexity of 2. Maximum allowed is 1.
+1:15-1:26 Class field initializer has a complexity of 3. Maximum allowed is 2.
+1:30-1:43 Static method 'static' has a complexity of 3. Maximum allowed is 2.
+1:1-1:11 Function 'a' has a complexity of 2. Maximum allowed is 1.
+1:15-1:34 Class field initializer has a complexity of 2. Maximum allowed is 1.
+1:1-1:11 Function 'a' has a complexity of 2. Maximum allowed is 1.
+1:11-1:17 Class static block has a complexity of 4. Maximum allowed is 3.
+1:14-1:20 Class field initializer has a complexity of 2. Maximum allowed is 1.
+1:1-1:11 Function 'a' has a complexity of 3. Maximum allowed is 1.
+1:1-1:11 Function 'a' has a complexity of 2. Maximum allowed is 1.
+1:1-1:11 Function 'a' has a complexity of 2. Maximum allowed is 1.
+1:1-1:11 Function 'a' has a complexity of 2. Maximum allowed is 1.
+1:1-1:15 Function 'test' has a complexity of 21. Maximum allowed is 20.
+1:1-1:11 Function 'f' has a complexity of 28. Maximum allowed is 20.
+1:14-1:23 Class field initializer has a complexity of 2. Maximum allowed is 1.
+1:1-1:11 Function 'a' has a complexity of 4. Maximum allowed is 3.

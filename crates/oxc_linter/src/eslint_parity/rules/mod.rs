@@ -43,6 +43,7 @@ pub(crate) mod eslint {
     pub mod comma_dangle;
     pub mod comma_spacing;
     pub mod comma_style;
+    pub mod complexity;
     pub mod computed_property_spacing;
     pub mod consistent_return;
     pub mod consistent_this;
