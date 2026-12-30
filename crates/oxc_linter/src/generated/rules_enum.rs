@@ -8,6 +8,7 @@
     clippy::match_same_arms
 )]
 pub use crate::eslint_parity::rules::eslint::callback_return::CallbackReturn as EslintParityEslintCallbackReturn;
+pub use crate::eslint_parity::rules::eslint::camelcase::Camelcase as EslintParityEslintCamelcase;
 pub use crate::eslint_parity::rules::eslint::consistent_return::ConsistentReturn as EslintParityEslintConsistentReturn;
 pub use crate::eslint_parity::rules::eslint::consistent_this::ConsistentThis as EslintParityEslintConsistentThis;
 pub use crate::eslint_parity::rules::eslint::dot_notation::DotNotation as EslintParityEslintDotNotation;
@@ -1836,6 +1837,7 @@ pub enum RuleEnum {
     VueValidDefineProps(VueValidDefineProps),
     VueValidNextTick(VueValidNextTick),
     EslintParityEslintCallbackReturn(EslintParityEslintCallbackReturn),
+    EslintParityEslintCamelcase(EslintParityEslintCamelcase),
     EslintParityEslintConsistentReturn(EslintParityEslintConsistentReturn),
     EslintParityEslintConsistentThis(EslintParityEslintConsistentThis),
     EslintParityEslintDotNotation(EslintParityEslintDotNotation),
@@ -2754,34 +2756,35 @@ const VUE_VALID_DEFINE_OPTIONS_ID: usize = 886usize;
 const VUE_VALID_DEFINE_PROPS_ID: usize = 887usize;
 const VUE_VALID_NEXT_TICK_ID: usize = 888usize;
 const ESLINT_PARITY_ESLINT_CALLBACK_RETURN_ID: usize = 889usize;
-const ESLINT_PARITY_ESLINT_CONSISTENT_RETURN_ID: usize = 890usize;
-const ESLINT_PARITY_ESLINT_CONSISTENT_THIS_ID: usize = 891usize;
-const ESLINT_PARITY_ESLINT_DOT_NOTATION_ID: usize = 892usize;
-const ESLINT_PARITY_ESLINT_GLOBAL_REQUIRE_ID: usize = 893usize;
-const ESLINT_PARITY_ESLINT_HANDLE_CALLBACK_ERR_ID: usize = 894usize;
-const ESLINT_PARITY_ESLINT_ID_BLACKLIST_ID: usize = 895usize;
-const ESLINT_PARITY_ESLINT_NO_BUFFER_CONSTRUCTOR_ID: usize = 896usize;
-const ESLINT_PARITY_ESLINT_NO_CATCH_SHADOW_ID: usize = 897usize;
-const ESLINT_PARITY_ESLINT_NO_DEBUGGER_ID: usize = 898usize;
-const ESLINT_PARITY_ESLINT_NO_DUPE_ARGS_ID: usize = 899usize;
-const ESLINT_PARITY_ESLINT_NO_MIXED_OPERATORS_ID: usize = 900usize;
-const ESLINT_PARITY_ESLINT_NO_MIXED_REQUIRES_ID: usize = 901usize;
-const ESLINT_PARITY_ESLINT_NO_NATIVE_REASSIGN_ID: usize = 902usize;
-const ESLINT_PARITY_ESLINT_NO_NEGATED_IN_LHS_ID: usize = 903usize;
-const ESLINT_PARITY_ESLINT_NO_NEW_OBJECT_ID: usize = 904usize;
-const ESLINT_PARITY_ESLINT_NO_NEW_REQUIRE_ID: usize = 905usize;
-const ESLINT_PARITY_ESLINT_NO_NEW_SYMBOL_ID: usize = 906usize;
-const ESLINT_PARITY_ESLINT_NO_OCTAL_ID: usize = 907usize;
-const ESLINT_PARITY_ESLINT_NO_OCTAL_ESCAPE_ID: usize = 908usize;
-const ESLINT_PARITY_ESLINT_NO_PATH_CONCAT_ID: usize = 909usize;
-const ESLINT_PARITY_ESLINT_NO_PROCESS_ENV_ID: usize = 910usize;
-const ESLINT_PARITY_ESLINT_NO_PROCESS_EXIT_ID: usize = 911usize;
-const ESLINT_PARITY_ESLINT_NO_RETURN_AWAIT_ID: usize = 912usize;
-const ESLINT_PARITY_ESLINT_NO_SYNC_ID: usize = 913usize;
-const ESLINT_PARITY_ESLINT_NO_UNDEF_INIT_ID: usize = 914usize;
-const ESLINT_PARITY_ESLINT_PREFER_REFLECT_ID: usize = 915usize;
-const ESLINT_PARITY_ESLINT_REST_SPREAD_SPACING_ID: usize = 916usize;
-static RULE_NAMES: [&str; 917usize] = [
+const ESLINT_PARITY_ESLINT_CAMELCASE_ID: usize = 890usize;
+const ESLINT_PARITY_ESLINT_CONSISTENT_RETURN_ID: usize = 891usize;
+const ESLINT_PARITY_ESLINT_CONSISTENT_THIS_ID: usize = 892usize;
+const ESLINT_PARITY_ESLINT_DOT_NOTATION_ID: usize = 893usize;
+const ESLINT_PARITY_ESLINT_GLOBAL_REQUIRE_ID: usize = 894usize;
+const ESLINT_PARITY_ESLINT_HANDLE_CALLBACK_ERR_ID: usize = 895usize;
+const ESLINT_PARITY_ESLINT_ID_BLACKLIST_ID: usize = 896usize;
+const ESLINT_PARITY_ESLINT_NO_BUFFER_CONSTRUCTOR_ID: usize = 897usize;
+const ESLINT_PARITY_ESLINT_NO_CATCH_SHADOW_ID: usize = 898usize;
+const ESLINT_PARITY_ESLINT_NO_DEBUGGER_ID: usize = 899usize;
+const ESLINT_PARITY_ESLINT_NO_DUPE_ARGS_ID: usize = 900usize;
+const ESLINT_PARITY_ESLINT_NO_MIXED_OPERATORS_ID: usize = 901usize;
+const ESLINT_PARITY_ESLINT_NO_MIXED_REQUIRES_ID: usize = 902usize;
+const ESLINT_PARITY_ESLINT_NO_NATIVE_REASSIGN_ID: usize = 903usize;
+const ESLINT_PARITY_ESLINT_NO_NEGATED_IN_LHS_ID: usize = 904usize;
+const ESLINT_PARITY_ESLINT_NO_NEW_OBJECT_ID: usize = 905usize;
+const ESLINT_PARITY_ESLINT_NO_NEW_REQUIRE_ID: usize = 906usize;
+const ESLINT_PARITY_ESLINT_NO_NEW_SYMBOL_ID: usize = 907usize;
+const ESLINT_PARITY_ESLINT_NO_OCTAL_ID: usize = 908usize;
+const ESLINT_PARITY_ESLINT_NO_OCTAL_ESCAPE_ID: usize = 909usize;
+const ESLINT_PARITY_ESLINT_NO_PATH_CONCAT_ID: usize = 910usize;
+const ESLINT_PARITY_ESLINT_NO_PROCESS_ENV_ID: usize = 911usize;
+const ESLINT_PARITY_ESLINT_NO_PROCESS_EXIT_ID: usize = 912usize;
+const ESLINT_PARITY_ESLINT_NO_RETURN_AWAIT_ID: usize = 913usize;
+const ESLINT_PARITY_ESLINT_NO_SYNC_ID: usize = 914usize;
+const ESLINT_PARITY_ESLINT_NO_UNDEF_INIT_ID: usize = 915usize;
+const ESLINT_PARITY_ESLINT_PREFER_REFLECT_ID: usize = 916usize;
+const ESLINT_PARITY_ESLINT_REST_SPREAD_SPACING_ID: usize = 917usize;
+static RULE_NAMES: [&str; 918usize] = [
     ImportConsistentTypeSpecifierStyle::NAME,
     ImportDefault::NAME,
     ImportExport::NAME,
@@ -3672,6 +3675,7 @@ static RULE_NAMES: [&str; 917usize] = [
     VueValidDefineProps::NAME,
     VueValidNextTick::NAME,
     EslintParityEslintCallbackReturn::NAME,
+    EslintParityEslintCamelcase::NAME,
     EslintParityEslintConsistentReturn::NAME,
     EslintParityEslintConsistentThis::NAME,
     EslintParityEslintDotNotation::NAME,
@@ -4735,6 +4739,7 @@ impl RuleEnum {
             Self::VueValidDefineProps(_) => VUE_VALID_DEFINE_PROPS_ID,
             Self::VueValidNextTick(_) => VUE_VALID_NEXT_TICK_ID,
             Self::EslintParityEslintCallbackReturn(_) => ESLINT_PARITY_ESLINT_CALLBACK_RETURN_ID,
+            Self::EslintParityEslintCamelcase(_) => ESLINT_PARITY_ESLINT_CAMELCASE_ID,
             Self::EslintParityEslintConsistentReturn(_) => {
                 ESLINT_PARITY_ESLINT_CONSISTENT_RETURN_ID
             }
@@ -5861,6 +5866,7 @@ impl RuleEnum {
             Self::VueValidDefineProps(_) => VueValidDefineProps::CATEGORY,
             Self::VueValidNextTick(_) => VueValidNextTick::CATEGORY,
             Self::EslintParityEslintCallbackReturn(_) => EslintParityEslintCallbackReturn::CATEGORY,
+            Self::EslintParityEslintCamelcase(_) => EslintParityEslintCamelcase::CATEGORY,
             Self::EslintParityEslintConsistentReturn(_) => {
                 EslintParityEslintConsistentReturn::CATEGORY
             }
@@ -6919,6 +6925,7 @@ impl RuleEnum {
             Self::VueValidDefineProps(_) => VueValidDefineProps::FIX,
             Self::VueValidNextTick(_) => VueValidNextTick::FIX,
             Self::EslintParityEslintCallbackReturn(_) => EslintParityEslintCallbackReturn::FIX,
+            Self::EslintParityEslintCamelcase(_) => EslintParityEslintCamelcase::FIX,
             Self::EslintParityEslintConsistentReturn(_) => EslintParityEslintConsistentReturn::FIX,
             Self::EslintParityEslintConsistentThis(_) => EslintParityEslintConsistentThis::FIX,
             Self::EslintParityEslintDotNotation(_) => EslintParityEslintDotNotation::FIX,
@@ -8267,6 +8274,7 @@ impl RuleEnum {
             Self::EslintParityEslintCallbackReturn(_) => {
                 EslintParityEslintCallbackReturn::documentation()
             }
+            Self::EslintParityEslintCamelcase(_) => EslintParityEslintCamelcase::documentation(),
             Self::EslintParityEslintConsistentReturn(_) => {
                 EslintParityEslintConsistentReturn::documentation()
             }
@@ -10913,6 +10921,10 @@ impl RuleEnum {
                 EslintParityEslintCallbackReturn::config_schema(generator)
                     .or_else(|| EslintParityEslintCallbackReturn::schema(generator))
             }
+            Self::EslintParityEslintCamelcase(_) => {
+                EslintParityEslintCamelcase::config_schema(generator)
+                    .or_else(|| EslintParityEslintCamelcase::schema(generator))
+            }
             Self::EslintParityEslintConsistentReturn(_) => {
                 EslintParityEslintConsistentReturn::config_schema(generator)
                     .or_else(|| EslintParityEslintConsistentReturn::schema(generator))
@@ -11913,6 +11925,7 @@ impl RuleEnum {
             Self::VueValidDefineProps(_) => "vue",
             Self::VueValidNextTick(_) => "vue",
             Self::EslintParityEslintCallbackReturn(_) => EslintParityEslintCallbackReturn::PLUGIN,
+            Self::EslintParityEslintCamelcase(_) => EslintParityEslintCamelcase::PLUGIN,
             Self::EslintParityEslintConsistentReturn(_) => {
                 EslintParityEslintConsistentReturn::PLUGIN
             }
@@ -13071,6 +13084,9 @@ impl RuleEnum {
                     EslintParityEslintCallbackReturn::from_configuration(value)?,
                 ))
             }
+            Self::EslintParityEslintCamelcase(_) => Ok(Self::EslintParityEslintCamelcase(
+                EslintParityEslintCamelcase::from_configuration(value)?,
+            )),
             Self::EslintParityEslintConsistentReturn(_) => {
                 Ok(Self::EslintParityEslintConsistentReturn(
                     EslintParityEslintConsistentReturn::from_configuration(value)?,
@@ -14053,6 +14069,7 @@ impl RuleEnum {
             Self::VueValidDefineProps(rule) => rule.run(node, ctx),
             Self::VueValidNextTick(rule) => rule.run(node, ctx),
             Self::EslintParityEslintCallbackReturn(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintCamelcase(rule) => rule.run(node, ctx),
             Self::EslintParityEslintConsistentReturn(rule) => rule.run(node, ctx),
             Self::EslintParityEslintConsistentThis(rule) => rule.run(node, ctx),
             Self::EslintParityEslintDotNotation(rule) => rule.run(node, ctx),
@@ -14987,6 +15004,7 @@ impl RuleEnum {
             Self::VueValidDefineProps(rule) => rule.run_once(ctx),
             Self::VueValidNextTick(rule) => rule.run_once(ctx),
             Self::EslintParityEslintCallbackReturn(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintCamelcase(rule) => rule.run_once(ctx),
             Self::EslintParityEslintConsistentReturn(rule) => rule.run_once(ctx),
             Self::EslintParityEslintConsistentThis(rule) => rule.run_once(ctx),
             Self::EslintParityEslintDotNotation(rule) => rule.run_once(ctx),
@@ -15919,6 +15937,7 @@ impl RuleEnum {
             Self::VueValidDefineProps(rule) => rule.should_run(ctx),
             Self::VueValidNextTick(rule) => rule.should_run(ctx),
             Self::EslintParityEslintCallbackReturn(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintCamelcase(rule) => rule.should_run(ctx),
             Self::EslintParityEslintConsistentReturn(rule) => rule.should_run(ctx),
             Self::EslintParityEslintConsistentThis(rule) => rule.should_run(ctx),
             Self::EslintParityEslintDotNotation(rule) => rule.should_run(ctx),
@@ -16987,6 +17006,7 @@ impl RuleEnum {
             Self::VueValidDefineProps(_) => VueValidDefineProps::FLAGS,
             Self::VueValidNextTick(_) => VueValidNextTick::FLAGS,
             Self::EslintParityEslintCallbackReturn(_) => EslintParityEslintCallbackReturn::FLAGS,
+            Self::EslintParityEslintCamelcase(_) => EslintParityEslintCamelcase::FLAGS,
             Self::EslintParityEslintConsistentReturn(_) => {
                 EslintParityEslintConsistentReturn::FLAGS
             }
@@ -18119,6 +18139,7 @@ impl RuleEnum {
             Self::VueValidDefineProps(_) => VueValidDefineProps::VERSION,
             Self::VueValidNextTick(_) => VueValidNextTick::VERSION,
             Self::EslintParityEslintCallbackReturn(_) => EslintParityEslintCallbackReturn::VERSION,
+            Self::EslintParityEslintCamelcase(_) => EslintParityEslintCamelcase::VERSION,
             Self::EslintParityEslintConsistentReturn(_) => {
                 EslintParityEslintConsistentReturn::VERSION
             }
@@ -19182,6 +19203,7 @@ impl RuleEnum {
             Self::VueValidDefineProps(_) => VueValidDefineProps::INFO,
             Self::VueValidNextTick(_) => VueValidNextTick::INFO,
             Self::EslintParityEslintCallbackReturn(_) => EslintParityEslintCallbackReturn::INFO,
+            Self::EslintParityEslintCamelcase(_) => EslintParityEslintCamelcase::INFO,
             Self::EslintParityEslintConsistentReturn(_) => EslintParityEslintConsistentReturn::INFO,
             Self::EslintParityEslintConsistentThis(_) => EslintParityEslintConsistentThis::INFO,
             Self::EslintParityEslintDotNotation(_) => EslintParityEslintDotNotation::INFO,
@@ -20114,6 +20136,7 @@ impl RuleEnum {
             Self::VueValidDefineProps(rule) => rule.types_info(),
             Self::VueValidNextTick(rule) => rule.types_info(),
             Self::EslintParityEslintCallbackReturn(rule) => rule.types_info(),
+            Self::EslintParityEslintCamelcase(rule) => rule.types_info(),
             Self::EslintParityEslintConsistentReturn(rule) => rule.types_info(),
             Self::EslintParityEslintConsistentThis(rule) => rule.types_info(),
             Self::EslintParityEslintDotNotation(rule) => rule.types_info(),
@@ -21035,6 +21058,7 @@ impl RuleEnum {
             Self::VueValidDefineProps(rule) => rule.run_info(),
             Self::VueValidNextTick(rule) => rule.run_info(),
             Self::EslintParityEslintCallbackReturn(rule) => rule.run_info(),
+            Self::EslintParityEslintCamelcase(rule) => rule.run_info(),
             Self::EslintParityEslintConsistentReturn(rule) => rule.run_info(),
             Self::EslintParityEslintConsistentThis(rule) => rule.run_info(),
             Self::EslintParityEslintDotNotation(rule) => rule.run_info(),
@@ -22106,6 +22130,7 @@ pub static ESLINT_PARITY_RULES: std::sync::LazyLock<Vec<RuleEnum>> =
     std::sync::LazyLock::new(|| {
         vec![
             RuleEnum::EslintParityEslintCallbackReturn(EslintParityEslintCallbackReturn::default()),
+            RuleEnum::EslintParityEslintCamelcase(EslintParityEslintCamelcase::default()),
             RuleEnum::EslintParityEslintConsistentReturn(
                 EslintParityEslintConsistentReturn::default(),
             ),
