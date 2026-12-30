@@ -22,6 +22,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 3:3-3:21 Type string trivially inferred from a string literal, remove type annotation.
 3:3-3:21 Type boolean trivially inferred from a boolean literal, remove type annotation.
 1:7-1:25 Type boolean trivially inferred from a boolean literal, remove type annotation.
+1:13-1:27 Type number trivially inferred from a number literal, remove type annotation.
 1:7-1:31 Type number trivially inferred from a number literal, remove type annotation.
 1:12-1:29 Type number trivially inferred from a number literal, remove type annotation.
 1:31-1:48 Type string trivially inferred from a string literal, remove type annotation.

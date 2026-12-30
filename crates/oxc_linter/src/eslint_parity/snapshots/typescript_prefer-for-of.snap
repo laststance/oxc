@@ -51,6 +51,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 2:1-4:2 Expected a `for-of` loop instead of a `for` loop with this simple iteration.
 2:1-4:2 Expected a `for-of` loop instead of a `for` loop with this simple iteration.
 2:1-4:2 Expected a `for-of` loop instead of a `for` loop with this simple iteration.
+2:1-4:2 Expected a `for-of` loop instead of a `for` loop with this simple iteration.
 2:1-5:2 Expected a `for-of` loop instead of a `for` loop with this simple iteration.
 2:1-4:2 Expected a `for-of` loop instead of a `for` loop with this simple iteration.
 2:1-5:2 Expected a `for-of` loop instead of a `for` loop with this simple iteration.
