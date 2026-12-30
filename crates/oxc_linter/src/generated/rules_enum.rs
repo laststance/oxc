@@ -8,6 +8,7 @@
     clippy::match_same_arms
 )]
 pub use crate::eslint_parity::rules::eslint::array_bracket_newline::ArrayBracketNewline as EslintParityEslintArrayBracketNewline;
+pub use crate::eslint_parity::rules::eslint::array_bracket_spacing::ArrayBracketSpacing as EslintParityEslintArrayBracketSpacing;
 pub use crate::eslint_parity::rules::eslint::array_element_newline::ArrayElementNewline as EslintParityEslintArrayElementNewline;
 pub use crate::eslint_parity::rules::eslint::comma_dangle::CommaDangle as EslintParityEslintCommaDangle;
 pub use crate::eslint_parity::rules::eslint::comma_style::CommaStyle as EslintParityEslintCommaStyle;
@@ -1823,6 +1824,7 @@ pub enum RuleEnum {
     VueValidDefineProps(VueValidDefineProps),
     VueValidNextTick(VueValidNextTick),
     EslintParityEslintArrayBracketNewline(EslintParityEslintArrayBracketNewline),
+    EslintParityEslintArrayBracketSpacing(EslintParityEslintArrayBracketSpacing),
     EslintParityEslintArrayElementNewline(EslintParityEslintArrayElementNewline),
     EslintParityEslintCommaDangle(EslintParityEslintCommaDangle),
     EslintParityEslintCommaStyle(EslintParityEslintCommaStyle),
@@ -2728,21 +2730,22 @@ const VUE_VALID_DEFINE_OPTIONS_ID: usize = 886usize;
 const VUE_VALID_DEFINE_PROPS_ID: usize = 887usize;
 const VUE_VALID_NEXT_TICK_ID: usize = 888usize;
 const ESLINT_PARITY_ESLINT_ARRAY_BRACKET_NEWLINE_ID: usize = 889usize;
-const ESLINT_PARITY_ESLINT_ARRAY_ELEMENT_NEWLINE_ID: usize = 890usize;
-const ESLINT_PARITY_ESLINT_COMMA_DANGLE_ID: usize = 891usize;
-const ESLINT_PARITY_ESLINT_COMMA_STYLE_ID: usize = 892usize;
-const ESLINT_PARITY_ESLINT_KEYWORD_SPACING_ID: usize = 893usize;
-const ESLINT_PARITY_ESLINT_NO_DEBUGGER_ID: usize = 894usize;
-const ESLINT_PARITY_ESLINT_OBJECT_CURLY_NEWLINE_ID: usize = 895usize;
-const ESLINT_PARITY_ESLINT_OBJECT_CURLY_SPACING_ID: usize = 896usize;
-const ESLINT_PARITY_ESLINT_QUOTE_PROPS_ID: usize = 897usize;
-const ESLINT_PARITY_ESLINT_QUOTES_ID: usize = 898usize;
-const ESLINT_PARITY_ESLINT_REST_SPREAD_SPACING_ID: usize = 899usize;
-const ESLINT_PARITY_ESLINT_SEMI_ID: usize = 900usize;
-const ESLINT_PARITY_ESLINT_SPACE_IN_PARENS_ID: usize = 901usize;
-const ESLINT_PARITY_ESLINT_SPACE_UNARY_OPS_ID: usize = 902usize;
-const ESLINT_PARITY_ESLINT_SPACED_COMMENT_ID: usize = 903usize;
-static RULE_NAMES: [&str; 904usize] = [
+const ESLINT_PARITY_ESLINT_ARRAY_BRACKET_SPACING_ID: usize = 890usize;
+const ESLINT_PARITY_ESLINT_ARRAY_ELEMENT_NEWLINE_ID: usize = 891usize;
+const ESLINT_PARITY_ESLINT_COMMA_DANGLE_ID: usize = 892usize;
+const ESLINT_PARITY_ESLINT_COMMA_STYLE_ID: usize = 893usize;
+const ESLINT_PARITY_ESLINT_KEYWORD_SPACING_ID: usize = 894usize;
+const ESLINT_PARITY_ESLINT_NO_DEBUGGER_ID: usize = 895usize;
+const ESLINT_PARITY_ESLINT_OBJECT_CURLY_NEWLINE_ID: usize = 896usize;
+const ESLINT_PARITY_ESLINT_OBJECT_CURLY_SPACING_ID: usize = 897usize;
+const ESLINT_PARITY_ESLINT_QUOTE_PROPS_ID: usize = 898usize;
+const ESLINT_PARITY_ESLINT_QUOTES_ID: usize = 899usize;
+const ESLINT_PARITY_ESLINT_REST_SPREAD_SPACING_ID: usize = 900usize;
+const ESLINT_PARITY_ESLINT_SEMI_ID: usize = 901usize;
+const ESLINT_PARITY_ESLINT_SPACE_IN_PARENS_ID: usize = 902usize;
+const ESLINT_PARITY_ESLINT_SPACE_UNARY_OPS_ID: usize = 903usize;
+const ESLINT_PARITY_ESLINT_SPACED_COMMENT_ID: usize = 904usize;
+static RULE_NAMES: [&str; 905usize] = [
     ImportConsistentTypeSpecifierStyle::NAME,
     ImportDefault::NAME,
     ImportExport::NAME,
@@ -3633,6 +3636,7 @@ static RULE_NAMES: [&str; 904usize] = [
     VueValidDefineProps::NAME,
     VueValidNextTick::NAME,
     EslintParityEslintArrayBracketNewline::NAME,
+    EslintParityEslintArrayBracketSpacing::NAME,
     EslintParityEslintArrayElementNewline::NAME,
     EslintParityEslintCommaDangle::NAME,
     EslintParityEslintCommaStyle::NAME,
@@ -4684,6 +4688,9 @@ impl RuleEnum {
             Self::VueValidNextTick(_) => VUE_VALID_NEXT_TICK_ID,
             Self::EslintParityEslintArrayBracketNewline(_) => {
                 ESLINT_PARITY_ESLINT_ARRAY_BRACKET_NEWLINE_ID
+            }
+            Self::EslintParityEslintArrayBracketSpacing(_) => {
+                ESLINT_PARITY_ESLINT_ARRAY_BRACKET_SPACING_ID
             }
             Self::EslintParityEslintArrayElementNewline(_) => {
                 ESLINT_PARITY_ESLINT_ARRAY_ELEMENT_NEWLINE_ID
@@ -5796,6 +5803,9 @@ impl RuleEnum {
             Self::EslintParityEslintArrayBracketNewline(_) => {
                 EslintParityEslintArrayBracketNewline::CATEGORY
             }
+            Self::EslintParityEslintArrayBracketSpacing(_) => {
+                EslintParityEslintArrayBracketSpacing::CATEGORY
+            }
             Self::EslintParityEslintArrayElementNewline(_) => {
                 EslintParityEslintArrayElementNewline::CATEGORY
             }
@@ -6836,6 +6846,9 @@ impl RuleEnum {
             Self::VueValidNextTick(_) => VueValidNextTick::FIX,
             Self::EslintParityEslintArrayBracketNewline(_) => {
                 EslintParityEslintArrayBracketNewline::FIX
+            }
+            Self::EslintParityEslintArrayBracketSpacing(_) => {
+                EslintParityEslintArrayBracketSpacing::FIX
             }
             Self::EslintParityEslintArrayElementNewline(_) => {
                 EslintParityEslintArrayElementNewline::FIX
@@ -8173,6 +8186,9 @@ impl RuleEnum {
             Self::VueValidNextTick(_) => VueValidNextTick::documentation(),
             Self::EslintParityEslintArrayBracketNewline(_) => {
                 EslintParityEslintArrayBracketNewline::documentation()
+            }
+            Self::EslintParityEslintArrayBracketSpacing(_) => {
+                EslintParityEslintArrayBracketSpacing::documentation()
             }
             Self::EslintParityEslintArrayElementNewline(_) => {
                 EslintParityEslintArrayElementNewline::documentation()
@@ -10779,6 +10795,10 @@ impl RuleEnum {
                 EslintParityEslintArrayBracketNewline::config_schema(generator)
                     .or_else(|| EslintParityEslintArrayBracketNewline::schema(generator))
             }
+            Self::EslintParityEslintArrayBracketSpacing(_) => {
+                EslintParityEslintArrayBracketSpacing::config_schema(generator)
+                    .or_else(|| EslintParityEslintArrayBracketSpacing::schema(generator))
+            }
             Self::EslintParityEslintArrayElementNewline(_) => {
                 EslintParityEslintArrayElementNewline::config_schema(generator)
                     .or_else(|| EslintParityEslintArrayElementNewline::schema(generator))
@@ -11726,6 +11746,9 @@ impl RuleEnum {
             Self::VueValidNextTick(_) => "vue",
             Self::EslintParityEslintArrayBracketNewline(_) => {
                 EslintParityEslintArrayBracketNewline::PLUGIN
+            }
+            Self::EslintParityEslintArrayBracketSpacing(_) => {
+                EslintParityEslintArrayBracketSpacing::PLUGIN
             }
             Self::EslintParityEslintArrayElementNewline(_) => {
                 EslintParityEslintArrayElementNewline::PLUGIN
@@ -12868,6 +12891,11 @@ impl RuleEnum {
                     EslintParityEslintArrayBracketNewline::from_configuration(value)?,
                 ))
             }
+            Self::EslintParityEslintArrayBracketSpacing(_) => {
+                Ok(Self::EslintParityEslintArrayBracketSpacing(
+                    EslintParityEslintArrayBracketSpacing::from_configuration(value)?,
+                ))
+            }
             Self::EslintParityEslintArrayElementNewline(_) => {
                 Ok(Self::EslintParityEslintArrayElementNewline(
                     EslintParityEslintArrayElementNewline::from_configuration(value)?,
@@ -13852,6 +13880,7 @@ impl RuleEnum {
             Self::VueValidDefineProps(rule) => rule.run(node, ctx),
             Self::VueValidNextTick(rule) => rule.run(node, ctx),
             Self::EslintParityEslintArrayBracketNewline(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintArrayBracketSpacing(rule) => rule.run(node, ctx),
             Self::EslintParityEslintArrayElementNewline(rule) => rule.run(node, ctx),
             Self::EslintParityEslintCommaDangle(rule) => rule.run(node, ctx),
             Self::EslintParityEslintCommaStyle(rule) => rule.run(node, ctx),
@@ -14773,6 +14802,7 @@ impl RuleEnum {
             Self::VueValidDefineProps(rule) => rule.run_once(ctx),
             Self::VueValidNextTick(rule) => rule.run_once(ctx),
             Self::EslintParityEslintArrayBracketNewline(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintArrayBracketSpacing(rule) => rule.run_once(ctx),
             Self::EslintParityEslintArrayElementNewline(rule) => rule.run_once(ctx),
             Self::EslintParityEslintCommaDangle(rule) => rule.run_once(ctx),
             Self::EslintParityEslintCommaStyle(rule) => rule.run_once(ctx),
@@ -15692,6 +15722,7 @@ impl RuleEnum {
             Self::VueValidDefineProps(rule) => rule.should_run(ctx),
             Self::VueValidNextTick(rule) => rule.should_run(ctx),
             Self::EslintParityEslintArrayBracketNewline(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintArrayBracketSpacing(rule) => rule.should_run(ctx),
             Self::EslintParityEslintArrayElementNewline(rule) => rule.should_run(ctx),
             Self::EslintParityEslintCommaDangle(rule) => rule.should_run(ctx),
             Self::EslintParityEslintCommaStyle(rule) => rule.should_run(ctx),
@@ -16748,6 +16779,9 @@ impl RuleEnum {
             Self::VueValidNextTick(_) => VueValidNextTick::FLAGS,
             Self::EslintParityEslintArrayBracketNewline(_) => {
                 EslintParityEslintArrayBracketNewline::FLAGS
+            }
+            Self::EslintParityEslintArrayBracketSpacing(_) => {
+                EslintParityEslintArrayBracketSpacing::FLAGS
             }
             Self::EslintParityEslintArrayElementNewline(_) => {
                 EslintParityEslintArrayElementNewline::FLAGS
@@ -17866,6 +17900,9 @@ impl RuleEnum {
             Self::EslintParityEslintArrayBracketNewline(_) => {
                 EslintParityEslintArrayBracketNewline::VERSION
             }
+            Self::EslintParityEslintArrayBracketSpacing(_) => {
+                EslintParityEslintArrayBracketSpacing::VERSION
+            }
             Self::EslintParityEslintArrayElementNewline(_) => {
                 EslintParityEslintArrayElementNewline::VERSION
             }
@@ -18912,6 +18949,9 @@ impl RuleEnum {
             Self::EslintParityEslintArrayBracketNewline(_) => {
                 EslintParityEslintArrayBracketNewline::INFO
             }
+            Self::EslintParityEslintArrayBracketSpacing(_) => {
+                EslintParityEslintArrayBracketSpacing::INFO
+            }
             Self::EslintParityEslintArrayElementNewline(_) => {
                 EslintParityEslintArrayElementNewline::INFO
             }
@@ -19833,6 +19873,7 @@ impl RuleEnum {
             Self::VueValidDefineProps(rule) => rule.types_info(),
             Self::VueValidNextTick(rule) => rule.types_info(),
             Self::EslintParityEslintArrayBracketNewline(rule) => rule.types_info(),
+            Self::EslintParityEslintArrayBracketSpacing(rule) => rule.types_info(),
             Self::EslintParityEslintArrayElementNewline(rule) => rule.types_info(),
             Self::EslintParityEslintCommaDangle(rule) => rule.types_info(),
             Self::EslintParityEslintCommaStyle(rule) => rule.types_info(),
@@ -20741,6 +20782,7 @@ impl RuleEnum {
             Self::VueValidDefineProps(rule) => rule.run_info(),
             Self::VueValidNextTick(rule) => rule.run_info(),
             Self::EslintParityEslintArrayBracketNewline(rule) => rule.run_info(),
+            Self::EslintParityEslintArrayBracketSpacing(rule) => rule.run_info(),
             Self::EslintParityEslintArrayElementNewline(rule) => rule.run_info(),
             Self::EslintParityEslintCommaDangle(rule) => rule.run_info(),
             Self::EslintParityEslintCommaStyle(rule) => rule.run_info(),
@@ -21800,6 +21842,9 @@ pub static ESLINT_PARITY_RULES: std::sync::LazyLock<Vec<RuleEnum>> =
         vec![
             RuleEnum::EslintParityEslintArrayBracketNewline(
                 EslintParityEslintArrayBracketNewline::default(),
+            ),
+            RuleEnum::EslintParityEslintArrayBracketSpacing(
+                EslintParityEslintArrayBracketSpacing::default(),
             ),
             RuleEnum::EslintParityEslintArrayElementNewline(
                 EslintParityEslintArrayElementNewline::default(),

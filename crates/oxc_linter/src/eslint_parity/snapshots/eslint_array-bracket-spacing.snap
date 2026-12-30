@@ -1,0 +1,63 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+1:5-1:6 A space is required after '['.
+1:30-1:31 There should be no space before ']'.
+1:5-1:6 A space is required after '['.
+1:12-1:13 There should be no space after '['.
+1:14-1:15 There should be no space after '['.
+1:12-1:13 There should be no space after '['.
+1:34-1:35 There should be no space before ']'.
+1:3-1:4 There should be no space after '['.
+1:8-1:9 There should be no space before ']'.
+1:11-1:12 A space is required after '['.
+1:12-1:13 There should be no space after '['.
+1:36-1:37 A space is required before ']'.
+1:12-1:14 There should be no space after '['.
+1:18-1:21 There should be no space before ']'.
+1:22-1:23 There should be no space before ']'.
+1:12-1:13 There should be no space after '['.
+1:14-1:17 There should be no space after '['.
+1:21-1:23 There should be no space before ']'.
+1:23-1:24 A space is required before ']'.
+1:11-1:12 A space is required after '['.
+1:17-1:18 A space is required before ']'.
+1:12-1:13 There should be no space after '['.
+1:33-1:34 There should be no space before ']'.
+1:14-1:15 There should be no space before ']'.
+1:25-1:26 There should be no space before ']'.
+1:14-1:15 There should be no space before ']'.
+1:2-1:3 A space is required after '['.
+1:7-1:8 A space is required before ']'.
+1:12-1:13 There should be no space after '['.
+1:6-1:7 There should be no space after '['.
+1:12-1:13 There should be no space after '['.
+1:18-1:19 There should be no space before ']'.
+1:11-1:12 A space is required after '['.
+1:22-1:23 A space is required before ']'.
+1:12-1:14 There should be no space after '['.
+1:18-1:19 There should be no space after '['.
+1:23-1:25 There should be no space before ']'.
+1:26-1:27 There should be no space before ']'.
+1:12-1:13 There should be no space after '['.
+1:49-1:50 There should be no space before ']'.
+1:2-1:3 There should be no space after '['.
+1:12-1:13 There should be no space after '['.
+1:12-1:13 There should be no space after '['.
+1:23-1:24 There should be no space before ']'.
+1:12-1:13 There should be no space after '['.
+2:5-2:8 There should be no space before ']'.
+1:5-1:6 A space is required after '['.
+1:14-1:15 A space is required before ']'.
+1:11-1:12 A space is required after '['.
+1:34-1:35 There should be no space before ']'.
+1:13-1:14 A space is required before ']'.
+1:5-1:6 A space is required after '['.
+1:9-1:10 A space is required before ']'.
+1:12-1:13 There should be no space after '['.
+1:11-1:12 A space is required after '['.
+1:29-1:30 A space is required before ']'.
+1:5-1:6 A space is required after '['.
+1:12-1:13 A space is required before ']'.
+1:17-1:18 There should be no space before ']'.
+1:12-1:13 There should be no space after '['.
