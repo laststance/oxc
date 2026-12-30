@@ -1,0 +1,33 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+3:15-3:22 Literals should be exposed using readonly fields.
+3:14-3:21 Literals should be exposed using readonly fields.
+3:26-3:28 Literals should be exposed using getters.
+3:21-3:22 Literals should be exposed using readonly fields.
+3:12-3:14 Literals should be exposed using getters.
+1:17-1:18 Literals should be exposed using readonly fields.
+1:49-1:52 Literals should be exposed using readonly fields.
+4:21-4:24 Literals should be exposed using readonly fields.
+3:21-3:23 Literals should be exposed using readonly fields.
+3:14-3:16 Literals should be exposed using readonly fields.
+3:20-3:23 Literals should be exposed using getters.
+3:20-3:23 Literals should be exposed using getters.
+1:20-1:23 Literals should be exposed using getters.
+1:40-1:41 Literals should be exposed using getters.
+3:16-3:23 Literals should be exposed using readonly fields.
+6:24-6:27 Literals should be exposed using getters.
+3:21-3:22 Literals should be exposed using readonly fields.
+3:21-3:24 Literals should be exposed using readonly fields.
+3:15-3:22 Literals should be exposed using readonly fields.
+3:22-3:24 Literals should be exposed using getters.
+3:12-3:14 Literals should be exposed using getters.
+3:7-3:9 Literals should be exposed using readonly fields.
+3:21-3:28 Literals should be exposed using getters.
+3:17-3:19 Literals should be exposed using readonly fields.
+3:7-3:9 Literals should be exposed using readonly fields.
+3:19-3:21 Literals should be exposed using getters.
+3:20-3:27 Literals should be exposed using getters.
+3:19-3:26 Literals should be exposed using getters.
+1:15-1:17 Literals should be exposed using readonly fields.
+1:54-1:55 Literals should be exposed using readonly fields.
