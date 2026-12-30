@@ -183,7 +183,11 @@ fn apply(code: &str, places: &Places, change: &Change, others: &[Seed]) -> Optio
             let span = *pick(&places.expressions, place)?;
             let text = span.source_text(code);
             // TypeScript 6 and 7 give `let x = ([])` another type, see KNOWN-DIFFERENCES.md
-            if text == "[]" && others[0].runner.typed.is_some() {
+            let is_empty_array = text.starts_with('[')
+                && Parser::new(&Allocator::default(), text, SourceType::ts())
+                    .parse_expression()
+                    .is_ok_and(|it| matches!(it, Expression::ArrayExpression(it) if it.elements.is_empty()));
+            if is_empty_array && others[0].runner.typed.is_some() {
                 return None;
             }
             replace(code, span, &format!("({text})"))
