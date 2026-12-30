@@ -24,6 +24,8 @@ pub mod esquery;
 pub mod estree_nodes;
 pub mod estree_tree;
 pub mod expo;
+pub mod js_date;
+pub mod js_number;
 pub mod js_text;
 pub mod jsx_a11y;
 pub mod laststance_react_next;
