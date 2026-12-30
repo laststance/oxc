@@ -32,7 +32,7 @@ const CODES: [&str; 24] = [
 
 /// Parts of messages that name such an error, for the ones without a code or with one that this list
 /// cannot take as a whole.
-const MESSAGES: [&str; 26] = [
+const MESSAGES: [&str; 53] = [
     "' modifier cannot be used with '",
     "' modifier cannot be used with a private identifier",
     "'!' at the end of a type is not valid TypeScript syntax",
@@ -43,6 +43,12 @@ const MESSAGES: [&str; 26] = [
     "A type predicate is only allowed in return type position",
     "An accessibility modifier cannot be used with a private identifier",
     "Augmentations for the global scope should have",
+    // These five are for a declaration that stands alone behind `if (a)`, `while (a)` or a label
+    "Async functions can only be declared at the top level or inside a block",
+    "Generators can only be declared at the top level or inside a block",
+    "Invalid class declaration",
+    "Invalid function declaration",
+    "eclaration cannot appear in a single-statement context",
     "Cannot assign to this expression",
     "Constructor can't have get/set modifier",
     "Enum member must have initializer",
@@ -59,6 +65,28 @@ const MESSAGES: [&str; 26] = [
     "is not allowed in property names",
     "is not allowed outside class bodies",
     "must be declared in an enclosing class",
+    "' cannot be used as a parameter property name",
+    "' in strict mode",
+    "' modifier must precede '",
+    "'arguments' is not allowed in static initialization block",
+    "'super' can only be referenced in",
+    "'with' statements are not allowed",
+    "A 'declare' modifier cannot be used with an import declaration",
+    "A 'set' accessor cannot have rest parameter",
+    "Classes may not have a static property named 'prototype'",
+    "Type parameter name cannot be '",
+    "Type parameters cannot appear on a constructor declaration",
+    "await expression not allowed in formal parameter",
+    "Delete of an unqualified identifier in strict mode",
+    "Illegal 'use strict' directive in function with non-simple parameter list",
+    "Illegal break statement",
+    "Illegal continue statement",
+    "Invalid regular expression",
+    "Super calls are not permitted outside constructors",
+    "Unexpected new.target expression",
+    "Use of undefined label",
+    "is mentioned twice in regular expression literal",
+    "yield expression not allowed in formal parameter",
 ];
 
 /// Whether ESLint lints a TypeScript file in spite of this error.
