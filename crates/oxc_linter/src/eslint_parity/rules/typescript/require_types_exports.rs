@@ -18,7 +18,7 @@ use oxc_ast_visit::{Visit, walk};
 use oxc_diagnostics::OxcDiagnostic;
 use oxc_macros::declare_oxc_lint;
 use oxc_semantic::NodeId;
-use oxc_span::Span;
+use oxc_span::{GetSpan, Span};
 
 use crate::{
     context::{ContextHost, LintContext},
@@ -223,7 +223,14 @@ impl<'a> Checker<'a, '_> {
         if self.is_exported(definition, container) {
             return;
         }
-        let name = self.ctx.source_range(definition.name);
+        // The span of a name with a type reaches to the end of the type, as in ESTree
+        let id = match self.ctx.nodes().kind(definition.node) {
+            AstKind::VariableDeclarator(declarator) => declarator.id.span(),
+            _ => definition.name,
+        };
+        // A pattern names several variables, and none of them has a type of its own
+        let id = if definition.name.contains_inclusive(id) { id } else { definition.name };
+        let name = self.ctx.source_range(id);
         let message = match usage {
             Use::Type => format!("`{name}` is used in exports, so it should also be exported."),
             Use::TypeQuery => format!(
@@ -231,7 +238,7 @@ impl<'a> Checker<'a, '_> {
                  type alias of `typeof {name}` instead."
             ),
         };
-        self.ctx.diagnostic(OxcDiagnostic::warn(message).with_label(definition.name));
+        self.ctx.diagnostic(OxcDiagnostic::warn(message).with_label(id));
     }
 
     /// File or namespace directly around a declaration that has no `export` yet.
