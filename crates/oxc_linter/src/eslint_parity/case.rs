@@ -226,8 +226,10 @@ pub fn lint(case: &Case) -> Outcome {
     let service = LintService::new(linter, options);
     let mut messages = service.run_source(&file_system, vec![Arc::<OsStr>::from(path.as_os_str())]);
 
-    // A parse error has no rule code
-    if let Some(error) = messages.iter().find(|message| message.error.code.number.is_none()) {
+    // A parse error has no rule code, or the TypeScript error number if the parser went on
+    if let Some(error) = messages.iter().find(|message| {
+        message.error.code.number.is_none() || message.error.code.scope.as_deref() == Some("TS")
+    }) {
         return Outcome::Fatal { fatal: error.error.message.to_string() };
     }
     messages.sort_by_key(|message| message.span.start);
@@ -272,6 +274,10 @@ pub fn check_recorded_cases(file: &Path) -> Result<String, String> {
             .join(&case.cwd);
         count += 1;
         let actual = lint(&case);
+        // No rule runs on a program that Oxc cannot parse. `compare.mjs` counts it apart too.
+        if matches!(actual, Outcome::Fatal { .. }) {
+            continue;
+        }
         if let Outcome::Reports { reports: actual } = &actual {
             for Report { message, line, column, end_line, end_column, .. } in actual {
                 let _ = writeln!(reports, "{line}:{column}-{end_line}:{end_column} {message}");
