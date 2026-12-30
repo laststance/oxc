@@ -6340,6 +6340,11 @@ impl RuleRunner for crate::eslint_parity::rules::eslint::no_const_assign::NoCons
     const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::Run;
 }
 
+impl RuleRunner for crate::eslint_parity::rules::eslint::no_constant_binary_expression::NoConstantBinaryExpression {
+    const NODE_TYPES: Option<&AstTypesBitset> = Some(&AstTypesBitset::from_types(&[AstType::BinaryExpression, AstType::LogicalExpression]));
+    const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::Run;
+}
+
 impl RuleRunner
     for crate::eslint_parity::rules::eslint::no_constant_condition::NoConstantCondition
 {
