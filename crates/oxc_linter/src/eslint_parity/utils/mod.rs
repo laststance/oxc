@@ -34,6 +34,7 @@ pub mod node_path;
 pub mod object_keys;
 pub mod react_you_might_not_need_an_effect;
 pub mod rules_of_hooks;
+pub mod same_reference;
 pub mod scope_manager;
 pub mod sort_keys_custom_order;
 pub mod static_value;
