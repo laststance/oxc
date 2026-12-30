@@ -19,7 +19,13 @@ pub fn test_recorded_cases<R: RuleMeta>() {
         .join(&folder)
         .join(R::NAME)
         .with_extension("jsonl");
-    let reports = check_recorded_cases(&file).unwrap_or_else(|differences| panic!("{differences}"));
+    let check = |alias| {
+        check_recorded_cases(&file, alias).unwrap_or_else(|differences| panic!("{differences}"))
+    };
+    let reports = check(None);
+    if let Some(alias) = R::ALIAS {
+        assert_eq!(check(Some(alias)), reports, "`{alias}` must report what `{}` reports", R::NAME);
+    }
 
     let mut settings = insta::Settings::clone_current();
     settings.set_prepend_module_to_snapshot(false);

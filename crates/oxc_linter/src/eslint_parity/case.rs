@@ -41,6 +41,9 @@ pub struct Case {
     #[serde(default)]
     pub cwd: PathBuf,
     pub path: PathBuf,
+    /// The original read this file with its TypeScript parser, whatever the extension says.
+    #[serde(default)]
+    pub typescript: bool,
     /// Rules that read other files need the module graph.
     #[serde(default)]
     pub cross_module: bool,
@@ -95,6 +98,7 @@ pub enum Outcome {
 struct CaseFileSystem<'c> {
     pub path: &'c Path,
     pub code: &'c str,
+    pub typescript: bool,
 }
 
 impl RuntimeFileSystem for CaseFileSystem<'_> {
@@ -105,6 +109,7 @@ impl RuntimeFileSystem for CaseFileSystem<'_> {
         allocator: &'a Allocator,
     ) -> io::Result<Source<'a>> {
         if path == self.path {
+            let source_type = source_type.with_typescript(self.typescript);
             return Ok(Source::from_str(self.code, source_type, allocator));
         }
         Source::read_from_file_with_source_type(path, source_type, allocator)
@@ -222,14 +227,17 @@ pub fn lint(case: &Case) -> Outcome {
 
     let path = case.cwd.join(&case.path);
     let options = LintServiceOptions::new(case.cwd.clone()).with_cross_module(case.cross_module);
-    let file_system = CaseFileSystem { path: &path, code: &case.code };
+    let file_system =
+        CaseFileSystem { path: &path, code: &case.code, typescript: case.typescript };
     let service = LintService::new(linter, options);
     let mut messages = service.run_source(&file_system, vec![Arc::<OsStr>::from(path.as_os_str())]);
 
-    // A parse error does not carry the rule's name. Some carry a TypeScript error code instead.
-    let is_from_rule =
-        |message: &Message| message.error.code.number.as_deref() == Some(case.rule.as_str());
-    if let Some(error) = messages.iter().find(|message| !is_from_rule(message)) {
+    // An error from the parser has no code, or the number of a TypeScript error instead of a rule
+    let is_parse_error = |message: &&Message| {
+        let code = &message.error.code;
+        code.number.is_none() || code.scope.as_deref() == Some("TS")
+    };
+    if let Some(error) = messages.iter().find(is_parse_error) {
         return Outcome::Fatal { fatal: error.error.message.to_string() };
     }
     messages.sort_by_key(|message| message.span.start);
@@ -247,31 +255,12 @@ struct RecordedCase {
     expected: Vec<Report>,
 }
 
-/// A line of `tasks/eslint_parity/not-supported.jsonl`.
-#[derive(Debug, Deserialize)]
-struct Unsupported {
-    rule: String,
-    code: String,
-}
-
-/// Programs that a rule is written down as unable to match.
-///
-/// [`check_recorded_cases`] reads them to leave out the ones that Oxc cannot parse.
-fn unsupported_programs() -> Vec<Unsupported> {
-    let file =
-        Path::new(env!("CARGO_MANIFEST_DIR")).join("../../tasks/eslint_parity/not-supported.jsonl");
-    std::fs::read_to_string(file)
-        .unwrap_or_default()
-        .lines()
-        .filter(|line| !line.trim().is_empty())
-        .map(|line| serde_json::from_str(line).unwrap())
-        .collect()
-}
-
 /// Runs every case in a `cases/<plugin>/<rule>.jsonl` file and compares it with the original.
 ///
 /// Each parity rule's own test calls it, and so does the faster test in `tasks/eslint_parity`
 /// that `cargo mutants` runs.
+///
+/// @param `alias` - Second name to run the rule under, instead of the name in the file.
 ///
 /// # Returns
 /// One line per report, for a snapshot.
@@ -281,25 +270,26 @@ fn unsupported_programs() -> Vec<Unsupported> {
 ///
 /// # Panics
 /// Panics if the file is missing or not valid.
-pub fn check_recorded_cases(file: &Path) -> Result<String, String> {
+pub fn check_recorded_cases(file: &Path, alias: Option<&str>) -> Result<String, String> {
     let content = std::fs::read_to_string(file)
         .unwrap_or_else(|error| panic!("no recorded cases at {}: {error}", file.display()));
-    let unsupported = unsupported_programs();
     let mut differences = String::new();
     let mut reports = String::new();
     let (mut count, mut different) = (0, 0);
     for line in content.lines() {
         let RecordedCase { mut case, expected } = serde_json::from_str(line).unwrap();
         case.eslint_parity = true;
-        // Rules that skip test files must not see a test folder, such as `fixtures`, in this path
-        case.cwd =
-            Path::new(env!("CARGO_MANIFEST_DIR")).join("src/eslint_parity/project").join(&case.cwd);
+        if let Some(alias) = alias {
+            case.rule = alias.to_string();
+        }
+        // Some originals skip test files, so this path must not look like one, as `fixtures/` does
+        case.cwd = Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("src/eslint_parity/case_files")
+            .join(&case.cwd);
         count += 1;
         let actual = lint(&case);
-        // No rule code reaches a program that Oxc cannot parse, once it is written down
-        if matches!(actual, Outcome::Fatal { .. })
-            && unsupported.iter().any(|entry| entry.rule == case.rule && entry.code == case.code)
-        {
+        // Oxc cannot parse it, so no rule runs. `compare.mjs` counts these apart too
+        if matches!(actual, Outcome::Fatal { .. }) {
             continue;
         }
         if let Outcome::Reports { reports: actual } = &actual {

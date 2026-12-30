@@ -28,6 +28,20 @@ function applyFix(code, { range, text }) {
 }
 
 /**
+ * Names an end that a byte span cannot name by the position it stands for. A few rules end a report
+ * at column 0, which is the line break before that line, or on a line behind the last one, which is
+ * the end of the file.
+ */
+function realEnd(code, { endLine, endColumn }) {
+  const text = code.replace(/^\uFEFF/u, "");
+  const starts = [0, ...Array.from(text.matchAll(/\r\n|[\r\n\u2028\u2029]/gu), (found) => found.index + found[0].length)];
+  if (endLine > starts.length) return { endLine: starts.length, endColumn: text.length - starts.at(-1) + 1 };
+  // ESLint counts columns from 1 in a report, so 0 is one left of the line
+  if (endColumn === 0) return { endLine: endLine - 1, endColumn: starts[endLine - 1] - starts[endLine - 2] };
+  return { endLine, endColumn };
+}
+
+/**
  * @param name - npm name of the original plugin.
  * @param testCase - A recorded case, or one made by a property test.
  * @returns Every report in source order, or `fatal` when the original cannot parse the code.
@@ -76,7 +90,8 @@ export async function lintWithOriginal(name, testCase) {
   // Some tests hold TypeScript but name no parser. Oxc reads both, so the original should too.
   if (fatal && !typescript) {
     const retry = await lintWithOriginal(name, { ...testCase, language: { ...language, parser: "@typescript-eslint/parser", jsx: true } });
-    return retry.reports ? retry : { fatal: fatal.message };
+    // Says so, because the Rust runner has to read this code as TypeScript too
+    return retry.reports ? { ...retry, typescript: true } : { fatal: fatal.message };
   }
   if (fatal) return { fatal: fatal.message };
   // Without this check, a file ESLint never linted would count as clean
@@ -90,8 +105,7 @@ export async function lintWithOriginal(name, testCase) {
         message: message.message,
         line: message.line,
         column: message.column,
-        endLine: message.endLine,
-        endColumn: message.endColumn,
+        ...(message.endLine !== undefined && realEnd(testCase.code, message)),
         ...(message.fix && { fixed: applyFix(testCase.code, message.fix) }),
         ...(message.suggestions?.length && {
           suggestions: message.suggestions.map(({ desc, fix }) => ({ message: desc, fixed: applyFix(testCase.code, fix) })),

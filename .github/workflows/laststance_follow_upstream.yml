@@ -1,0 +1,158 @@
+name: Follow upstream oxlint
+
+# Looks for a new upstream release every three hours. Merges it, runs every check, then publishes.
+# Upstream releases about once a week, and a release has to be out within 24 hours.
+
+on:
+  schedule:
+    - cron: "17 */3 * * *"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Upstream tag to merge, for example oxlint_v1.101.0. The newest one if empty.
+        type: string
+        default: ""
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+jobs:
+  find:
+    name: Look for a new release
+    if: github.repository == 'laststance/oxc'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      tag: ${{ steps.find.outputs.tag }}
+    steps:
+      - uses: taiki-e/checkout-action@7d1e50e93dc4fb3bba58f85018fadf77898aee8b # v1.4.2
+      - id: find
+        env:
+          GH_TOKEN: ${{ github.token }}
+          WANTED: ${{ inputs.tag }}
+        run: |
+          current=$(node -p "require('./npm/laststance-oxlint/version.json').upstream")
+          tag="$WANTED"
+          if [ -z "$tag" ]; then
+            tag=$(gh api 'repos/oxc-project/oxc/releases?per_page=50' --jq '[.[] | select(.draft or .prerelease | not) | .tag_name | select(startswith("oxlint_v"))][0]')
+            newest=$(printf '%s\n%s\n' "$current" "${tag#oxlint_v}" | sort -V | tail -1)
+            if [ "$newest" = "$current" ]; then echo "already at $current" && exit 0; fi
+            # A failed attempt leaves its branch and an issue, so do not try again on our own
+            if gh api "repos/$GITHUB_REPOSITORY/branches/upstream/$tag" >/dev/null 2>&1; then echo "$tag was tried before" && exit 0; fi
+          fi
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+
+  merge:
+    name: Merge ${{ needs.find.outputs.tag }}
+    needs: find
+    if: needs.find.outputs.tag != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    permissions:
+      contents: write
+    outputs:
+      commit: ${{ steps.push.outputs.commit }}
+    env:
+      TAG: ${{ needs.find.outputs.tag }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          fetch-depth: 0
+      - uses: oxc-project/setup-node@f46a72f95efdc55273fcd042d61c84e723b2892c # v1.4.1
+      - name: Merge without help
+        id: merge
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git fetch --quiet https://github.com/oxc-project/oxc.git "refs/tags/$TAG:refs/tags/$TAG"
+          git switch -c "upstream/$TAG"
+          code=0
+          npm/laststance-oxlint/merge-upstream.sh "$TAG" || code=$?
+          if [ "$code" -ne 0 ] && [ "$code" -ne 2 ]; then exit "$code"; fi
+          echo "needs_help=$([ "$code" -eq 2 ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+      - name: Let Claude resolve what is left
+        if: steps.merge.outputs.needs_help == 'true'
+        uses: anthropics/claude-code-action@bbf0250c9672175517039bce8e01e0ec1dfc7b23 # v1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          github_token: ${{ github.token }}
+          prompt: |
+            A merge of the upstream tag ${{ needs.find.outputs.tag }} into this fork is in progress in the working tree. It has conflicts, or the build broke. Finish it.
+
+            Read crates/oxc_linter/src/eslint_parity/AGENTS.md and crates/oxc_linter/src/eslint_parity/mod.rs first. They say what this fork adds.
+
+            - Upstream wins everywhere outside our own additions. `crates/oxc_linter/src/rules` and `src/rules.rs` must be equal to the tag.
+            - Keep our additions working: the plugin names in `config/plugins.rs`, `options.eslintParity`, the `ESLINT_PARITY_RULES` list, `NEEDS_TOKENS`, and the rules in `src/eslint_parity`.
+            - If upstream changed an API that our rules use, change our rules. Do not add a copy of the old API.
+            - Do not change a file in `src/eslint_parity/cases`, a snapshot, a test expectation, or a workflow. Do not add a skip.
+            - Never edit `src/generated` or a `mod.rs` in `src/eslint_parity` by hand.
+
+            You are done when `npm/laststance-oxlint/merge-upstream.sh --finish` exits with 0. It commits. Do not push.
+          claude_args: |
+            --model claude-opus-5-6
+            --max-turns 200
+            --allowedTools "Read,Edit,Write,Glob,Grep,Bash(git status:*),Bash(git diff:*),Bash(git log:*),Bash(git show:*),Bash(git checkout:*),Bash(git add:*),Bash(cargo:*),Bash(npm/laststance-oxlint/merge-upstream.sh:*)"
+      - name: Check the merge again
+        # Claude's own word is not proof. A finished merge has two parents and builds.
+        run: |
+          test -z "$(git status --porcelain)"
+          git merge-base --is-ancestor "$TAG" HEAD
+          git diff --exit-code "$TAG" -- crates/oxc_linter/src/rules crates/oxc_linter/src/rules.rs
+          git diff --exit-code HEAD~1 HEAD -- crates/oxc_linter/src/eslint_parity/cases tasks/eslint_parity/not-supported.jsonl
+          cargo check -p oxlint -p eslint_parity
+      - id: push
+        run: |
+          git push origin "HEAD:refs/heads/upstream/$TAG"
+          echo "commit=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+  checks:
+    name: Checks
+    needs: merge
+    uses: ./.github/workflows/laststance_checks.yml
+    with:
+      ref: ${{ needs.merge.outputs.commit }}
+
+  release:
+    name: Take the merge and publish
+    needs: [merge, checks]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: write
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          fetch-depth: 0
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          COMMIT: ${{ needs.merge.outputs.commit }}
+          BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          # A plain push fails if the branch moved on, and then the checks no longer cover it
+          git push origin "$COMMIT:refs/heads/$BRANCH"
+          gh workflow run laststance_release.yml --ref "$BRANCH" -f publish=true
+
+  report:
+    name: Open an issue
+    if: failure() && needs.find.outputs.tag != ''
+    needs: [find, merge, checks, release]
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.find.outputs.tag }}
+          RESULTS: "merge ${{ needs.merge.result }}, checks ${{ needs.checks.result }}, release ${{ needs.release.result }}"
+          RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          gh issue create --repo "$GITHUB_REPOSITORY" --title "$TAG was not published" --body "The upstream release $TAG did not pass, so nothing was published.
+
+          Results: $RESULTS
+          Run: $RUN
+
+          Branch \`upstream/$TAG\` holds the merge, if it got that far. Delete the branch and start the workflow \"Follow upstream oxlint\" again to retry."
