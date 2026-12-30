@@ -1,0 +1,51 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+1:12-1:18 Don't use `Banned` as a type.
+1:12-1:16 Don't use `void` as a type. Use Ok instead.
+1:12-1:18 Don't use `number` as a type. Use Ok instead.
+1:13-1:19 Don't use `Banned` as a type. Use '{}' instead.
+1:27-1:33 Don't use `Banned` as a type. Use Ok instead.
+1:12-1:17 Don't use `never` as a type. Use Ok instead.
+1:12-1:18 Don't use `bigint` as a type. Use Ok instead.
+1:6-1:12 Don't use `Banned` as a type. Use Ok instead.
+1:12-1:21 Don't use `NS.Banned` as a type. Use NS.Ok instead.
+1:12-1:18 Don't use `object` as a type. Use Ok instead.
+1:12-1:19 Don't use `boolean` as a type. Use Ok instead.
+1:12-1:16 Don't use `[]` as a type. Use unknown[] instead.
+1:12-1:18 Don't use `string` as a type. Use Ok instead.
+1:12-1:19 Don't use `unknown` as a type. Use Ok instead.
+1:26-1:32 Don't use `Banned` as a type. Use Ok instead.
+1:12-1:18 Don't use `Banned` as a type. Use '{}' instead.
+1:21-1:32 Don't use `Banned<A,B>` as a type. Don't pass `A, B` as parameters to `Banned`
+1:13-1:19 Don't use `Banned` as a type. Use Ok instead.
+1:12-1:14 Don't use `{}` as a type. Use object instead.
+1:26-1:30 Don't use `Omit` as a type. Use Ok instead.
+1:12-1:18 Don't use `Banned` as a type. Use '{}' instead.
+1:21-1:27 Don't use `Banned` as a type. Use Ok instead.
+1:27-1:31 Don't use `Omit` as a type. Use Ok instead.
+1:8-1:12 Don't use `null` as a type.
+1:21-1:30 Don't use `undefined` as a type. Use null.
+1:39-1:42 Don't use `[]` as a type. No.
+1:51-1:55 Don't use `{}` as a type.
+1:64-1:78 Don't use `Foo<string>` as a type. x
+1:70-1:76 Don't use `string` as a type.
+1:87-1:90 Don't use `A.B` as a type.
+1:111-1:115 Don't use `H<I>` as a type.
+1:117-1:118 Don't use `J` as a type.
+1:142-1:143 Don't use `L` as a type.
+1:157-1:163 Don't use `Object` as a type. space
+1:178-1:183 Don't use `const` as a type.
+1:192-1:198 Don't use `string` as a type.
+1:12-1:21 Don't use `NS.Banned` as a type. Use NS.Ok instead.
+1:12-1:21 Don't use `undefined` as a type. Use Ok instead.
+1:26-1:33 Don't use `Banned1` as a type. Use Ok1 instead.
+1:35-1:42 Don't use `Banned2` as a type. Use Ok2 instead.
+1:12-1:16 Don't use `null` as a type. Use Ok instead.
+1:12-1:18 Don't use `symbol` as a type. Use Ok instead.
+1:21-1:32 Don't use `Banned<any>` as a type. Don't use `any` as a type parameter to `Banned`
+1:13-1:15 Don't use `[]` as a type. Use unknown[] instead.
+1:12-1:14 Don't use `[]` as a type. Use unknown[] instead.
+1:14-1:20 Don't use `Banned` as a type. Use Ok instead.
+1:12-1:18 Don't use `Banned` as a type.
+1:20-1:26 Don't use `Banned` as a type. Use Ok instead.

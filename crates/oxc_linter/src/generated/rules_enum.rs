@@ -2197,6 +2197,7 @@ pub enum RuleEnum {
     ),
     EslintParityTypescriptNoNonNullAssertion(EslintParityTypescriptNoNonNullAssertion),
     EslintParityTypescriptNoRequireImports(EslintParityTypescriptNoRequireImports),
+    EslintParityTypescriptNoRestrictedTypes(EslintParityTypescriptNoRestrictedTypes),
     EslintParityTypescriptNoThisAlias(EslintParityTypescriptNoThisAlias),
     EslintParityTypescriptNoUnnecessaryParameterPropertyAssignment(
         EslintParityTypescriptNoUnnecessaryParameterPropertyAssignment,
@@ -3433,57 +3434,58 @@ const ESLINT_PARITY_TYPESCRIPT_NO_NON_NULL_ASSERTED_NULLISH_COALESCING_ID: usize
 const ESLINT_PARITY_TYPESCRIPT_NO_NON_NULL_ASSERTED_OPTIONAL_CHAIN_ID: usize = 1148usize;
 const ESLINT_PARITY_TYPESCRIPT_NO_NON_NULL_ASSERTION_ID: usize = 1149usize;
 const ESLINT_PARITY_TYPESCRIPT_NO_REQUIRE_IMPORTS_ID: usize = 1150usize;
-const ESLINT_PARITY_TYPESCRIPT_NO_THIS_ALIAS_ID: usize = 1151usize;
-const ESLINT_PARITY_TYPESCRIPT_NO_UNNECESSARY_PARAMETER_PROPERTY_ASSIGNMENT_ID: usize = 1152usize;
-const ESLINT_PARITY_TYPESCRIPT_NO_UNNECESSARY_TYPE_CONSTRAINT_ID: usize = 1153usize;
-const ESLINT_PARITY_TYPESCRIPT_NO_UNSAFE_FUNCTION_TYPE_ID: usize = 1154usize;
-const ESLINT_PARITY_TYPESCRIPT_NO_USELESS_EMPTY_EXPORT_ID: usize = 1155usize;
-const ESLINT_PARITY_TYPESCRIPT_NO_VAR_REQUIRES_ID: usize = 1156usize;
-const ESLINT_PARITY_TYPESCRIPT_NO_WRAPPER_OBJECT_TYPES_ID: usize = 1157usize;
-const ESLINT_PARITY_TYPESCRIPT_PREFER_AS_CONST_ID: usize = 1158usize;
-const ESLINT_PARITY_TYPESCRIPT_PREFER_ENUM_INITIALIZERS_ID: usize = 1159usize;
-const ESLINT_PARITY_TYPESCRIPT_PREFER_FUNCTION_TYPE_ID: usize = 1160usize;
-const ESLINT_PARITY_TYPESCRIPT_PREFER_LITERAL_ENUM_MEMBER_ID: usize = 1161usize;
-const ESLINT_PARITY_TYPESCRIPT_PREFER_NAMESPACE_KEYWORD_ID: usize = 1162usize;
-const ESLINT_PARITY_TYPESCRIPT_PREFER_TS_EXPECT_ERROR_ID: usize = 1163usize;
-const ESLINT_PARITY_TYPESCRIPT_TRIPLE_SLASH_REFERENCE_ID: usize = 1164usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_ACCESS_STATE_IN_SETSTATE_ID: usize = 1165usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_ARRAY_INDEX_KEY_ID: usize = 1166usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_COUNT_ID: usize = 1167usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_FOR_EACH_ID: usize = 1168usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_MAP_ID: usize = 1169usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_ONLY_ID: usize = 1170usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_TO_ARRAY_ID: usize = 1171usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_CLASS_COMPONENT_ID: usize = 1172usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_CLONE_ELEMENT_ID: usize = 1173usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_COMPONENT_WILL_MOUNT_ID: usize = 1174usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_COMPONENT_WILL_RECEIVE_PROPS_ID: usize = 1175usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_COMPONENT_WILL_UPDATE_ID: usize = 1176usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_CONTEXT_PROVIDER_ID: usize = 1177usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_CREATE_REF_ID: usize = 1178usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_DIRECT_MUTATION_STATE_ID: usize = 1179usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_DUPLICATE_KEY_ID: usize = 1180usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_FORWARD_REF_ID: usize = 1181usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_MISSING_COMPONENT_DISPLAY_NAME_ID: usize = 1182usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_MISSING_CONTEXT_DISPLAY_NAME_ID: usize = 1183usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_MISSING_KEY_ID: usize = 1184usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_MISUSED_CAPTURE_OWNER_STACK_ID: usize = 1185usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_NESTED_COMPONENT_DEFINITIONS_ID: usize = 1186usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_NESTED_LAZY_COMPONENT_DECLARATIONS_ID: usize = 1187usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_SET_STATE_IN_COMPONENT_DID_MOUNT_ID: usize = 1188usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_SET_STATE_IN_COMPONENT_DID_UPDATE_ID: usize = 1189usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_SET_STATE_IN_COMPONENT_WILL_UPDATE_ID: usize = 1190usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_UNNECESSARY_USE_PREFIX_ID: usize = 1191usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_UNSAFE_COMPONENT_WILL_MOUNT_ID: usize = 1192usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_UNSAFE_COMPONENT_WILL_RECEIVE_PROPS_ID: usize = 1193usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_UNSAFE_COMPONENT_WILL_UPDATE_ID: usize = 1194usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_UNSTABLE_CONTEXT_VALUE_ID: usize = 1195usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_UNSTABLE_DEFAULT_PROPS_ID: usize = 1196usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_UNUSED_CLASS_COMPONENT_MEMBERS_ID: usize = 1197usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_UNUSED_STATE_ID: usize = 1198usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_USE_CONTEXT_ID: usize = 1199usize;
+const ESLINT_PARITY_TYPESCRIPT_NO_RESTRICTED_TYPES_ID: usize = 1151usize;
+const ESLINT_PARITY_TYPESCRIPT_NO_THIS_ALIAS_ID: usize = 1152usize;
+const ESLINT_PARITY_TYPESCRIPT_NO_UNNECESSARY_PARAMETER_PROPERTY_ASSIGNMENT_ID: usize = 1153usize;
+const ESLINT_PARITY_TYPESCRIPT_NO_UNNECESSARY_TYPE_CONSTRAINT_ID: usize = 1154usize;
+const ESLINT_PARITY_TYPESCRIPT_NO_UNSAFE_FUNCTION_TYPE_ID: usize = 1155usize;
+const ESLINT_PARITY_TYPESCRIPT_NO_USELESS_EMPTY_EXPORT_ID: usize = 1156usize;
+const ESLINT_PARITY_TYPESCRIPT_NO_VAR_REQUIRES_ID: usize = 1157usize;
+const ESLINT_PARITY_TYPESCRIPT_NO_WRAPPER_OBJECT_TYPES_ID: usize = 1158usize;
+const ESLINT_PARITY_TYPESCRIPT_PREFER_AS_CONST_ID: usize = 1159usize;
+const ESLINT_PARITY_TYPESCRIPT_PREFER_ENUM_INITIALIZERS_ID: usize = 1160usize;
+const ESLINT_PARITY_TYPESCRIPT_PREFER_FUNCTION_TYPE_ID: usize = 1161usize;
+const ESLINT_PARITY_TYPESCRIPT_PREFER_LITERAL_ENUM_MEMBER_ID: usize = 1162usize;
+const ESLINT_PARITY_TYPESCRIPT_PREFER_NAMESPACE_KEYWORD_ID: usize = 1163usize;
+const ESLINT_PARITY_TYPESCRIPT_PREFER_TS_EXPECT_ERROR_ID: usize = 1164usize;
+const ESLINT_PARITY_TYPESCRIPT_TRIPLE_SLASH_REFERENCE_ID: usize = 1165usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_ACCESS_STATE_IN_SETSTATE_ID: usize = 1166usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_ARRAY_INDEX_KEY_ID: usize = 1167usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_COUNT_ID: usize = 1168usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_FOR_EACH_ID: usize = 1169usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_MAP_ID: usize = 1170usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_ONLY_ID: usize = 1171usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_TO_ARRAY_ID: usize = 1172usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_CLASS_COMPONENT_ID: usize = 1173usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_CLONE_ELEMENT_ID: usize = 1174usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_COMPONENT_WILL_MOUNT_ID: usize = 1175usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_COMPONENT_WILL_RECEIVE_PROPS_ID: usize = 1176usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_COMPONENT_WILL_UPDATE_ID: usize = 1177usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_CONTEXT_PROVIDER_ID: usize = 1178usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_CREATE_REF_ID: usize = 1179usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_DIRECT_MUTATION_STATE_ID: usize = 1180usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_DUPLICATE_KEY_ID: usize = 1181usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_FORWARD_REF_ID: usize = 1182usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_MISSING_COMPONENT_DISPLAY_NAME_ID: usize = 1183usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_MISSING_CONTEXT_DISPLAY_NAME_ID: usize = 1184usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_MISSING_KEY_ID: usize = 1185usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_MISUSED_CAPTURE_OWNER_STACK_ID: usize = 1186usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_NESTED_COMPONENT_DEFINITIONS_ID: usize = 1187usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_NESTED_LAZY_COMPONENT_DECLARATIONS_ID: usize = 1188usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_SET_STATE_IN_COMPONENT_DID_MOUNT_ID: usize = 1189usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_SET_STATE_IN_COMPONENT_DID_UPDATE_ID: usize = 1190usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_SET_STATE_IN_COMPONENT_WILL_UPDATE_ID: usize = 1191usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_UNNECESSARY_USE_PREFIX_ID: usize = 1192usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_UNSAFE_COMPONENT_WILL_MOUNT_ID: usize = 1193usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_UNSAFE_COMPONENT_WILL_RECEIVE_PROPS_ID: usize = 1194usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_UNSAFE_COMPONENT_WILL_UPDATE_ID: usize = 1195usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_UNSTABLE_CONTEXT_VALUE_ID: usize = 1196usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_UNSTABLE_DEFAULT_PROPS_ID: usize = 1197usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_UNUSED_CLASS_COMPONENT_MEMBERS_ID: usize = 1198usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_UNUSED_STATE_ID: usize = 1199usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_USE_CONTEXT_ID: usize = 1200usize;
 const UPSTREAM_RULE_COUNT: usize = 889usize;
-static RULE_NAMES: [&str; 1200usize] = [
+static RULE_NAMES: [&str; 1201usize] = [
     ImportConsistentTypeSpecifierStyle::NAME,
     ImportDefault::NAME,
     ImportExport::NAME,
@@ -4635,6 +4637,7 @@ static RULE_NAMES: [&str; 1200usize] = [
     EslintParityTypescriptNoNonNullAssertedOptionalChain::NAME,
     EslintParityTypescriptNoNonNullAssertion::NAME,
     EslintParityTypescriptNoRequireImports::NAME,
+    EslintParityTypescriptNoRestrictedTypes::NAME,
     EslintParityTypescriptNoThisAlias::NAME,
     EslintParityTypescriptNoUnnecessaryParameterPropertyAssignment::NAME,
     EslintParityTypescriptNoUnnecessaryTypeConstraint::NAME,
@@ -6364,6 +6367,9 @@ impl RuleEnum {
             }
             Self::EslintParityTypescriptNoRequireImports(_) => {
                 ESLINT_PARITY_TYPESCRIPT_NO_REQUIRE_IMPORTS_ID
+            }
+            Self::EslintParityTypescriptNoRestrictedTypes(_) => {
+                ESLINT_PARITY_TYPESCRIPT_NO_RESTRICTED_TYPES_ID
             }
             Self::EslintParityTypescriptNoThisAlias(_) => ESLINT_PARITY_TYPESCRIPT_NO_THIS_ALIAS_ID,
             Self::EslintParityTypescriptNoUnnecessaryParameterPropertyAssignment(_) => {
@@ -8254,6 +8260,9 @@ impl RuleEnum {
             Self::EslintParityTypescriptNoRequireImports(_) => {
                 EslintParityTypescriptNoRequireImports::CATEGORY
             }
+            Self::EslintParityTypescriptNoRestrictedTypes(_) => {
+                EslintParityTypescriptNoRestrictedTypes::CATEGORY
+            }
             Self::EslintParityTypescriptNoThisAlias(_) => {
                 EslintParityTypescriptNoThisAlias::CATEGORY
             }
@@ -10038,6 +10047,9 @@ impl RuleEnum {
             }
             Self::EslintParityTypescriptNoRequireImports(_) => {
                 EslintParityTypescriptNoRequireImports::FIX
+            }
+            Self::EslintParityTypescriptNoRestrictedTypes(_) => {
+                EslintParityTypescriptNoRestrictedTypes::FIX
             }
             Self::EslintParityTypescriptNoThisAlias(_) => EslintParityTypescriptNoThisAlias::FIX,
             Self::EslintParityTypescriptNoUnnecessaryParameterPropertyAssignment(_) => {
@@ -12240,6 +12252,9 @@ impl RuleEnum {
             }
             Self::EslintParityTypescriptNoRequireImports(_) => {
                 EslintParityTypescriptNoRequireImports::documentation()
+            }
+            Self::EslintParityTypescriptNoRestrictedTypes(_) => {
+                EslintParityTypescriptNoRestrictedTypes::documentation()
             }
             Self::EslintParityTypescriptNoThisAlias(_) => {
                 EslintParityTypescriptNoThisAlias::documentation()
@@ -16105,6 +16120,10 @@ impl RuleEnum {
                 EslintParityTypescriptNoRequireImports::config_schema(generator)
                     .or_else(|| EslintParityTypescriptNoRequireImports::schema(generator))
             }
+            Self::EslintParityTypescriptNoRestrictedTypes(_) => {
+                EslintParityTypescriptNoRestrictedTypes::config_schema(generator)
+                    .or_else(|| EslintParityTypescriptNoRestrictedTypes::schema(generator))
+            }
             Self::EslintParityTypescriptNoThisAlias(_) => {
                 EslintParityTypescriptNoThisAlias::config_schema(generator)
                     .or_else(|| EslintParityTypescriptNoThisAlias::schema(generator))
@@ -17872,6 +17891,9 @@ impl RuleEnum {
             }
             Self::EslintParityTypescriptNoRequireImports(_) => {
                 EslintParityTypescriptNoRequireImports::PLUGIN
+            }
+            Self::EslintParityTypescriptNoRestrictedTypes(_) => {
+                EslintParityTypescriptNoRestrictedTypes::PLUGIN
             }
             Self::EslintParityTypescriptNoThisAlias(_) => EslintParityTypescriptNoThisAlias::PLUGIN,
             Self::EslintParityTypescriptNoUnnecessaryParameterPropertyAssignment(_) => {
@@ -19668,6 +19690,11 @@ impl RuleEnum {
                     EslintParityTypescriptNoRequireImports::from_configuration(value)?,
                 ))
             }
+            Self::EslintParityTypescriptNoRestrictedTypes(_) => {
+                Ok(Self::EslintParityTypescriptNoRestrictedTypes(
+                    EslintParityTypescriptNoRestrictedTypes::from_configuration(value)?,
+                ))
+            }
             Self::EslintParityTypescriptNoThisAlias(_) => {
                 Ok(Self::EslintParityTypescriptNoThisAlias(
                     EslintParityTypescriptNoThisAlias::from_configuration(value)?,
@@ -20931,6 +20958,7 @@ impl RuleEnum {
             Self::EslintParityTypescriptNoNonNullAssertedOptionalChain(rule) => rule.run(node, ctx),
             Self::EslintParityTypescriptNoNonNullAssertion(rule) => rule.run(node, ctx),
             Self::EslintParityTypescriptNoRequireImports(rule) => rule.run(node, ctx),
+            Self::EslintParityTypescriptNoRestrictedTypes(rule) => rule.run(node, ctx),
             Self::EslintParityTypescriptNoThisAlias(rule) => rule.run(node, ctx),
             Self::EslintParityTypescriptNoUnnecessaryParameterPropertyAssignment(rule) => {
                 rule.run(node, ctx)
@@ -22194,6 +22222,7 @@ impl RuleEnum {
             Self::EslintParityTypescriptNoNonNullAssertedOptionalChain(rule) => rule.run_once(ctx),
             Self::EslintParityTypescriptNoNonNullAssertion(rule) => rule.run_once(ctx),
             Self::EslintParityTypescriptNoRequireImports(rule) => rule.run_once(ctx),
+            Self::EslintParityTypescriptNoRestrictedTypes(rule) => rule.run_once(ctx),
             Self::EslintParityTypescriptNoThisAlias(rule) => rule.run_once(ctx),
             Self::EslintParityTypescriptNoUnnecessaryParameterPropertyAssignment(rule) => {
                 rule.run_once(ctx)
@@ -23477,6 +23506,7 @@ impl RuleEnum {
             }
             Self::EslintParityTypescriptNoNonNullAssertion(rule) => rule.should_run(ctx),
             Self::EslintParityTypescriptNoRequireImports(rule) => rule.should_run(ctx),
+            Self::EslintParityTypescriptNoRestrictedTypes(rule) => rule.should_run(ctx),
             Self::EslintParityTypescriptNoThisAlias(rule) => rule.should_run(ctx),
             Self::EslintParityTypescriptNoUnnecessaryParameterPropertyAssignment(rule) => {
                 rule.should_run(ctx)
@@ -25233,6 +25263,9 @@ impl RuleEnum {
             }
             Self::EslintParityTypescriptNoRequireImports(_) => {
                 EslintParityTypescriptNoRequireImports::FLAGS
+            }
+            Self::EslintParityTypescriptNoRestrictedTypes(_) => {
+                EslintParityTypescriptNoRestrictedTypes::FLAGS
             }
             Self::EslintParityTypescriptNoThisAlias(_) => EslintParityTypescriptNoThisAlias::FLAGS,
             Self::EslintParityTypescriptNoUnnecessaryParameterPropertyAssignment(_) => {
@@ -27129,6 +27162,9 @@ impl RuleEnum {
             Self::EslintParityTypescriptNoRequireImports(_) => {
                 EslintParityTypescriptNoRequireImports::VERSION
             }
+            Self::EslintParityTypescriptNoRestrictedTypes(_) => {
+                EslintParityTypescriptNoRestrictedTypes::VERSION
+            }
             Self::EslintParityTypescriptNoThisAlias(_) => {
                 EslintParityTypescriptNoThisAlias::VERSION
             }
@@ -28919,6 +28955,9 @@ impl RuleEnum {
             Self::EslintParityTypescriptNoRequireImports(_) => {
                 EslintParityTypescriptNoRequireImports::INFO
             }
+            Self::EslintParityTypescriptNoRestrictedTypes(_) => {
+                EslintParityTypescriptNoRestrictedTypes::INFO
+            }
             Self::EslintParityTypescriptNoThisAlias(_) => EslintParityTypescriptNoThisAlias::INFO,
             Self::EslintParityTypescriptNoUnnecessaryParameterPropertyAssignment(_) => {
                 EslintParityTypescriptNoUnnecessaryParameterPropertyAssignment::INFO
@@ -30248,6 +30287,7 @@ impl RuleEnum {
             Self::EslintParityTypescriptNoNonNullAssertedOptionalChain(rule) => rule.types_info(),
             Self::EslintParityTypescriptNoNonNullAssertion(rule) => rule.types_info(),
             Self::EslintParityTypescriptNoRequireImports(rule) => rule.types_info(),
+            Self::EslintParityTypescriptNoRestrictedTypes(rule) => rule.types_info(),
             Self::EslintParityTypescriptNoThisAlias(rule) => rule.types_info(),
             Self::EslintParityTypescriptNoUnnecessaryParameterPropertyAssignment(rule) => {
                 rule.types_info()
@@ -31476,6 +31516,7 @@ impl RuleEnum {
             Self::EslintParityTypescriptNoNonNullAssertedOptionalChain(rule) => rule.run_info(),
             Self::EslintParityTypescriptNoNonNullAssertion(rule) => rule.run_info(),
             Self::EslintParityTypescriptNoRequireImports(rule) => rule.run_info(),
+            Self::EslintParityTypescriptNoRestrictedTypes(rule) => rule.run_info(),
             Self::EslintParityTypescriptNoThisAlias(rule) => rule.run_info(),
             Self::EslintParityTypescriptNoUnnecessaryParameterPropertyAssignment(rule) => {
                 rule.run_info()
@@ -33232,6 +33273,9 @@ pub static ESLINT_PARITY_RULES: std::sync::LazyLock<Vec<RuleEnum>> =
             RuleEnum::EslintParityTypescriptNoRequireImports(
                 EslintParityTypescriptNoRequireImports::default(),
             ),
+            RuleEnum::EslintParityTypescriptNoRestrictedTypes(
+                EslintParityTypescriptNoRestrictedTypes::default(),
+            ),
             RuleEnum::EslintParityTypescriptNoThisAlias(
                 EslintParityTypescriptNoThisAlias::default(),
             ),
@@ -33910,6 +33954,8 @@ pub use crate::eslint_parity::rules::typescript::no_non_null_asserted_optional_c
 pub use crate::eslint_parity::rules::typescript::no_non_null_assertion::NoNonNullAssertion as EslintParityTypescriptNoNonNullAssertion;
 #[rustfmt::skip]
 pub use crate::eslint_parity::rules::typescript::no_require_imports::NoRequireImports as EslintParityTypescriptNoRequireImports;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::typescript::no_restricted_types::NoRestrictedTypes as EslintParityTypescriptNoRestrictedTypes;
 #[rustfmt::skip]
 pub use crate::eslint_parity::rules::typescript::no_this_alias::NoThisAlias as EslintParityTypescriptNoThisAlias;
 #[rustfmt::skip]
