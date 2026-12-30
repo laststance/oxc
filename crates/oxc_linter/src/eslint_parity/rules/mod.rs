@@ -272,6 +272,7 @@ pub(crate) mod react {
     pub mod jsx_no_leaked_render;
     pub mod jsx_no_literals;
     pub mod jsx_no_script_url;
+    pub mod jsx_no_target_blank;
     pub mod jsx_one_expression_per_line;
     pub mod jsx_props_no_multi_spaces;
     pub mod jsx_sort_default_props;
