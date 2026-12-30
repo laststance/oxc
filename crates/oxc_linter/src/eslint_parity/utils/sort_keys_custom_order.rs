@@ -247,7 +247,7 @@ fn matches_glob(path: &str, pattern: &str) -> bool {
 }
 
 /// `{a,b}` and `{1..3}` into one pattern each. Other braces stay as they are.
-fn expand_braces(pattern: &str) -> Vec<String> {
+pub fn expand_braces(pattern: &str) -> Vec<String> {
     for (open, _) in pattern.match_indices('{') {
         let mut depth = 0;
         let mut commas = Vec::new();
@@ -330,7 +330,7 @@ fn matches_segment(pattern: &str, name: &str) -> bool {
 }
 
 /// The regular expression of one path segment, and whether it has any wildcard.
-fn glob_to_regex(glob: &[char]) -> (String, bool) {
+pub fn glob_to_regex(glob: &[char]) -> (String, bool) {
     let mut regex = String::new();
     let mut is_pattern = false;
     let mut at = 0;

@@ -249,6 +249,7 @@ pub(crate) mod nextjs {
     pub mod no_location_assign_relative_destination;
 }
 pub(crate) mod react {
+    pub mod jsx_boolean_value;
     pub mod jsx_child_element_spacing;
     pub mod jsx_closing_bracket_location;
     pub mod jsx_closing_tag_location;

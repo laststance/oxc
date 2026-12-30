@@ -1,16 +1,24 @@
 //! What the `react/jsx-*` rules share, much of it ports of `eslint-plugin-react/lib/util`.
 
+use std::borrow::Cow;
+
+use rustc_hash::FxHashMap;
+
 use oxc_ast::ast::{Expression, JSXAttributeName, JSXExpression};
 use oxc_parser::{Kind, Token};
 use oxc_semantic::NodeId;
 use oxc_span::{GetSpan, Span};
+use oxc_str::JSStr;
 
 use crate::{
     context::LintContext,
     eslint_parity::{
         SourceCode,
         source_code::{is_line_break, is_whitespace},
-        utils::scope_manager::{ScopeIndex, ScopeManager, VariableIndex},
+        utils::{
+            scope_manager::{ScopeIndex, ScopeManager, VariableIndex},
+            sort_keys_custom_order::{expand_braces, glob_to_regex},
+        },
     },
 };
 
@@ -182,4 +190,76 @@ pub fn react_version_at_least(ctx: &LintContext, major: u32, minor: u32) -> bool
         |version| Some((version.major(), version.minor())),
     );
     version.is_none_or(|version: (u32, u32)| version >= (major, minor))
+}
+
+/// `linkComponentsUtil`: the components that link, and the props that hold their URL.
+///
+/// `jsx-no-target-blank` and `jsx-no-script-url` call it for the elements they check.
+///
+/// @param from_settings - Whether to read `settings.linkComponents` too.
+pub fn link_components(ctx: &LintContext, from_settings: bool) -> FxHashMap<String, Vec<String>> {
+    components(ctx, from_settings, "linkComponents", ("a", "href"), "linkAttribute")
+}
+
+/// The same for forms, from `settings.formComponents`.
+///
+/// `jsx-no-target-blank` calls it.
+pub fn form_components(ctx: &LintContext) -> FxHashMap<String, Vec<String>> {
+    components(ctx, true, "formComponents", ("form", "action"), "formAttribute")
+}
+
+/// One default component, then what the setting adds. A later entry of a name wins.
+fn components(
+    ctx: &LintContext,
+    from_settings: bool,
+    key: &str,
+    (element, default_attribute): (&str, &str),
+    attribute_key: &str,
+) -> FxHashMap<String, Vec<String>> {
+    let mut components = FxHashMap::default();
+    components.insert(element.to_string(), vec![default_attribute.to_string()]);
+    let setting = ctx.settings().json.as_ref().and_then(|json| json.get(key));
+    let Some(setting) = setting.filter(|_| from_settings) else { return components };
+    // As with `concat`, one value that is no list counts as a list of it
+    let entries = setting.as_array().map_or_else(|| std::slice::from_ref(setting), Vec::as_slice);
+    for entry in entries {
+        if let Some(name) = entry.as_str() {
+            components.insert(name.to_string(), vec![default_attribute.to_string()]);
+        } else if let Some(name) = entry.get("name").and_then(serde_json::Value::as_str) {
+            let attributes = match entry.get(attribute_key) {
+                Some(serde_json::Value::Array(values)) => values.iter().collect(),
+                value => value.into_iter().collect::<Vec<_>>(),
+            };
+            let attributes = attributes.iter().filter_map(|value| value.as_str());
+            components.insert(name.to_string(), attributes.map(str::to_string).collect());
+        }
+    }
+    components
+}
+
+/// `minimatch(name, pattern)` for a name without slashes, such as a component name.
+///
+/// Rules with a list of name patterns call it.
+pub fn minimatch(name: &str, pattern: &str) -> bool {
+    if pattern.starts_with('#') {
+        return false;
+    }
+    let negations = pattern.chars().take_while(|char| *char == '!').count();
+    // `!(…)` is a group, not a negation
+    let negations =
+        if pattern[negations..].starts_with('(') { negations.saturating_sub(1) } else { negations };
+    let matches = expand_braces(&pattern[negations..]).iter().any(|pattern| {
+        let chars: Vec<char> = pattern.chars().collect();
+        let (regex, _) = glob_to_regex(&chars);
+        regress::Regex::new(&format!("^(?:{regex})$")).is_ok_and(|regex| regex.find(name).is_some())
+    });
+    matches != (negations % 2 == 1)
+}
+
+/// The value of a string as text. Oxc keeps a lone surrogate, which a Rust string cannot hold, so
+/// that one turns into U+FFFD.
+///
+/// Rules that read the text of a string literal call it.
+pub fn string_value(value: JSStr<'_>) -> Cow<'_, str> {
+    value.as_str().map_or_else(|| Cow::Owned(value.display().to_string()), Cow::Borrowed)
 }
