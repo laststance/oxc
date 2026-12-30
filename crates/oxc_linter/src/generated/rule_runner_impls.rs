@@ -6013,3 +6013,10 @@ impl RuleRunner for crate::eslint_parity::rules::eslint_react::web_api_no_leaked
     const NODE_TYPES: Option<&AstTypesBitset> = None;
     const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::RunOnce;
 }
+
+impl RuleRunner
+    for crate::eslint_parity::rules::eslint_react::web_api_no_leaked_fetch::WebApiNoLeakedFetch
+{
+    const NODE_TYPES: Option<&AstTypesBitset> = None;
+    const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::RunOnce;
+}

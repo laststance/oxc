@@ -38,6 +38,7 @@ pub use crate::eslint_parity::rules::eslint_react::naming_convention_id_name::Na
 pub use crate::eslint_parity::rules::eslint_react::naming_convention_ref_name::NamingConventionRefName as EslintParityEslintReactNamingConventionRefName;
 pub use crate::eslint_parity::rules::eslint_react::rsc_function_definition::RscFunctionDefinition as EslintParityEslintReactRscFunctionDefinition;
 pub use crate::eslint_parity::rules::eslint_react::web_api_no_leaked_event_listener::WebApiNoLeakedEventListener as EslintParityEslintReactWebApiNoLeakedEventListener;
+pub use crate::eslint_parity::rules::eslint_react::web_api_no_leaked_fetch::WebApiNoLeakedFetch as EslintParityEslintReactWebApiNoLeakedFetch;
 #[cfg(feature = "ruledocs")]
 use crate::rule::RuleInfo;
 pub use crate::rules::eslint::accessor_pairs::AccessorPairs as EslintAccessorPairs;
@@ -1885,6 +1886,7 @@ pub enum RuleEnum {
     EslintParityEslintReactWebApiNoLeakedEventListener(
         EslintParityEslintReactWebApiNoLeakedEventListener,
     ),
+    EslintParityEslintReactWebApiNoLeakedFetch(EslintParityEslintReactWebApiNoLeakedFetch),
 }
 const IMPORT_CONSISTENT_TYPE_SPECIFIER_STYLE_ID: usize = 0usize;
 const IMPORT_DEFAULT_ID: usize = 1usize;
@@ -2807,7 +2809,8 @@ const ESLINT_PARITY_ESLINT_REACT_NAMING_CONVENTION_ID_NAME_ID: usize = 916usize;
 const ESLINT_PARITY_ESLINT_REACT_NAMING_CONVENTION_REF_NAME_ID: usize = 917usize;
 const ESLINT_PARITY_ESLINT_REACT_RSC_FUNCTION_DEFINITION_ID: usize = 918usize;
 const ESLINT_PARITY_ESLINT_REACT_WEB_API_NO_LEAKED_EVENT_LISTENER_ID: usize = 919usize;
-static RULE_NAMES: [&str; 920usize] = [
+const ESLINT_PARITY_ESLINT_REACT_WEB_API_NO_LEAKED_FETCH_ID: usize = 920usize;
+static RULE_NAMES: [&str; 921usize] = [
     ImportConsistentTypeSpecifierStyle::NAME,
     ImportDefault::NAME,
     ImportExport::NAME,
@@ -3728,6 +3731,7 @@ static RULE_NAMES: [&str; 920usize] = [
     EslintParityEslintReactNamingConventionRefName::NAME,
     EslintParityEslintReactRscFunctionDefinition::NAME,
     EslintParityEslintReactWebApiNoLeakedEventListener::NAME,
+    EslintParityEslintReactWebApiNoLeakedFetch::NAME,
 ];
 impl RuleEnum {
     pub fn id(&self) -> usize {
@@ -4853,6 +4857,9 @@ impl RuleEnum {
             }
             Self::EslintParityEslintReactWebApiNoLeakedEventListener(_) => {
                 ESLINT_PARITY_ESLINT_REACT_WEB_API_NO_LEAKED_EVENT_LISTENER_ID
+            }
+            Self::EslintParityEslintReactWebApiNoLeakedFetch(_) => {
+                ESLINT_PARITY_ESLINT_REACT_WEB_API_NO_LEAKED_FETCH_ID
             }
         }
     }
@@ -6031,6 +6038,9 @@ impl RuleEnum {
             Self::EslintParityEslintReactWebApiNoLeakedEventListener(_) => {
                 EslintParityEslintReactWebApiNoLeakedEventListener::CATEGORY
             }
+            Self::EslintParityEslintReactWebApiNoLeakedFetch(_) => {
+                EslintParityEslintReactWebApiNoLeakedFetch::CATEGORY
+            }
         }
     }
     #[doc = r" This [`Rule`]'s auto-fix capabilities."]
@@ -7135,6 +7145,9 @@ impl RuleEnum {
             }
             Self::EslintParityEslintReactWebApiNoLeakedEventListener(_) => {
                 EslintParityEslintReactWebApiNoLeakedEventListener::FIX
+            }
+            Self::EslintParityEslintReactWebApiNoLeakedFetch(_) => {
+                EslintParityEslintReactWebApiNoLeakedFetch::FIX
             }
         }
     }
@@ -8538,6 +8551,9 @@ impl RuleEnum {
             }
             Self::EslintParityEslintReactWebApiNoLeakedEventListener(_) => {
                 EslintParityEslintReactWebApiNoLeakedEventListener::documentation()
+            }
+            Self::EslintParityEslintReactWebApiNoLeakedFetch(_) => {
+                EslintParityEslintReactWebApiNoLeakedFetch::documentation()
             }
         }
     }
@@ -11248,6 +11264,10 @@ impl RuleEnum {
                         EslintParityEslintReactWebApiNoLeakedEventListener::schema(generator)
                     })
             }
+            Self::EslintParityEslintReactWebApiNoLeakedFetch(_) => {
+                EslintParityEslintReactWebApiNoLeakedFetch::config_schema(generator)
+                    .or_else(|| EslintParityEslintReactWebApiNoLeakedFetch::schema(generator))
+            }
         }
     }
     pub fn plugin_name(&self) -> &'static str {
@@ -12231,6 +12251,9 @@ impl RuleEnum {
             }
             Self::EslintParityEslintReactWebApiNoLeakedEventListener(_) => {
                 EslintParityEslintReactWebApiNoLeakedEventListener::PLUGIN
+            }
+            Self::EslintParityEslintReactWebApiNoLeakedFetch(_) => {
+                EslintParityEslintReactWebApiNoLeakedFetch::PLUGIN
             }
         }
     }
@@ -14333,6 +14356,7 @@ impl RuleEnum {
             Self::EslintParityEslintReactNamingConventionRefName(rule) => rule.run(node, ctx),
             Self::EslintParityEslintReactRscFunctionDefinition(rule) => rule.run(node, ctx),
             Self::EslintParityEslintReactWebApiNoLeakedEventListener(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintReactWebApiNoLeakedFetch(rule) => rule.run(node, ctx),
         }
     }
     pub(crate) fn run<'a, const TIMINGS: bool>(
@@ -15272,6 +15296,7 @@ impl RuleEnum {
             Self::EslintParityEslintReactNamingConventionRefName(rule) => rule.run_once(ctx),
             Self::EslintParityEslintReactRscFunctionDefinition(rule) => rule.run_once(ctx),
             Self::EslintParityEslintReactWebApiNoLeakedEventListener(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintReactWebApiNoLeakedFetch(rule) => rule.run_once(ctx),
         }
     }
     pub(crate) fn run_once<const TIMINGS: bool>(
@@ -16213,6 +16238,7 @@ impl RuleEnum {
             Self::EslintParityEslintReactNamingConventionRefName(rule) => rule.should_run(ctx),
             Self::EslintParityEslintReactRscFunctionDefinition(rule) => rule.should_run(ctx),
             Self::EslintParityEslintReactWebApiNoLeakedEventListener(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintReactWebApiNoLeakedFetch(rule) => rule.should_run(ctx),
         }
     }
     #[doc = r" Flags describing this rule's capabilities."]
@@ -17343,6 +17369,9 @@ impl RuleEnum {
             }
             Self::EslintParityEslintReactWebApiNoLeakedEventListener(_) => {
                 EslintParityEslintReactWebApiNoLeakedEventListener::FLAGS
+            }
+            Self::EslintParityEslintReactWebApiNoLeakedFetch(_) => {
+                EslintParityEslintReactWebApiNoLeakedFetch::FLAGS
             }
         }
     }
@@ -18527,6 +18556,9 @@ impl RuleEnum {
             Self::EslintParityEslintReactWebApiNoLeakedEventListener(_) => {
                 EslintParityEslintReactWebApiNoLeakedEventListener::VERSION
             }
+            Self::EslintParityEslintReactWebApiNoLeakedFetch(_) => {
+                EslintParityEslintReactWebApiNoLeakedFetch::VERSION
+            }
         }
     }
     #[doc = r" Whether this rule declares a configuration type."]
@@ -19637,6 +19669,9 @@ impl RuleEnum {
             Self::EslintParityEslintReactWebApiNoLeakedEventListener(_) => {
                 EslintParityEslintReactWebApiNoLeakedEventListener::INFO
             }
+            Self::EslintParityEslintReactWebApiNoLeakedFetch(_) => {
+                EslintParityEslintReactWebApiNoLeakedFetch::INFO
+            }
         }
     }
     #[doc = r" A short, one-line summary of what this rule does."]
@@ -20568,6 +20603,7 @@ impl RuleEnum {
             Self::EslintParityEslintReactNamingConventionRefName(rule) => rule.types_info(),
             Self::EslintParityEslintReactRscFunctionDefinition(rule) => rule.types_info(),
             Self::EslintParityEslintReactWebApiNoLeakedEventListener(rule) => rule.types_info(),
+            Self::EslintParityEslintReactWebApiNoLeakedFetch(rule) => rule.types_info(),
         }
     }
     pub fn run_info(&self) -> RuleRunFunctionsImplemented {
@@ -21494,6 +21530,7 @@ impl RuleEnum {
             Self::EslintParityEslintReactNamingConventionRefName(rule) => rule.run_info(),
             Self::EslintParityEslintReactRscFunctionDefinition(rule) => rule.run_info(),
             Self::EslintParityEslintReactWebApiNoLeakedEventListener(rule) => rule.run_info(),
+            Self::EslintParityEslintReactWebApiNoLeakedFetch(rule) => rule.run_info(),
         }
     }
 }
@@ -22627,6 +22664,9 @@ pub static ESLINT_PARITY_RULES: std::sync::LazyLock<Vec<RuleEnum>> =
             ),
             RuleEnum::EslintParityEslintReactWebApiNoLeakedEventListener(
                 EslintParityEslintReactWebApiNoLeakedEventListener::default(),
+            ),
+            RuleEnum::EslintParityEslintReactWebApiNoLeakedFetch(
+                EslintParityEslintReactWebApiNoLeakedFetch::default(),
             ),
         ]
     });
