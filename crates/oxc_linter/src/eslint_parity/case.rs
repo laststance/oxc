@@ -44,6 +44,9 @@ pub struct Case {
     /// The original read this file with its TypeScript parser, whatever the extension says.
     #[serde(default)]
     pub typescript: bool,
+    /// The original read this file as a script, not as a module.
+    #[serde(default)]
+    pub script: bool,
     /// Rules that read other files need the module graph.
     #[serde(default)]
     pub cross_module: bool,
@@ -99,6 +102,7 @@ struct CaseFileSystem<'c> {
     pub path: &'c Path,
     pub code: &'c str,
     pub typescript: bool,
+    pub module: bool,
 }
 
 impl RuntimeFileSystem for CaseFileSystem<'_> {
@@ -110,6 +114,7 @@ impl RuntimeFileSystem for CaseFileSystem<'_> {
     ) -> io::Result<Source<'a>> {
         if path == self.path {
             let source_type = source_type.with_typescript(self.typescript);
+            let source_type = source_type.with_module(self.module && source_type.is_unambiguous());
             return Ok(Source::from_str(self.code, source_type, allocator));
         }
         Source::read_from_file_with_source_type(path, source_type, allocator)
@@ -189,6 +194,20 @@ fn describe(code: &str, positions: &Positions<'_>, message: &Message) -> Report 
 /// `tasks/eslint_parity` calls it for the comparison tables, and every parity rule's test calls
 /// it for that rule's recorded cases.
 pub fn lint(case: &Case) -> Outcome {
+    // ESLint reads a file as a module unless told otherwise. Oxc guesses from `import` and
+    // `export`, and without them takes `await (x)` for a call.
+    if !case.script {
+        let outcome = lint_as(case, true);
+        // Some code only parses as a script, and the original's parser let it through
+        if !matches!(outcome, Outcome::Fatal { .. }) {
+            return outcome;
+        }
+    }
+    lint_as(case, false)
+}
+
+/// Lints one case, reading an ambiguous file as a module if `module` says so.
+fn lint_as(case: &Case, module: bool) -> Outcome {
     let mut rule = vec![json!("error")];
     rule.extend(case.options.iter().cloned());
     let mut config = json!({
@@ -228,7 +247,7 @@ pub fn lint(case: &Case) -> Outcome {
     let path = case.cwd.join(&case.path);
     let options = LintServiceOptions::new(case.cwd.clone()).with_cross_module(case.cross_module);
     let file_system =
-        CaseFileSystem { path: &path, code: &case.code, typescript: case.typescript };
+        CaseFileSystem { path: &path, code: &case.code, typescript: case.typescript, module };
     let service = LintService::new(linter, options);
     let mut messages = service.run_source(&file_system, vec![Arc::<OsStr>::from(path.as_os_str())]);
 

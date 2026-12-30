@@ -69,6 +69,8 @@ export function toRunnerCase(name, plugin, testCase) {
     path,
     // The TypeScript parser reads TypeScript in a `.js` file, Oxc has to be told
     ...((/typescript/.test(testCase.language.parser ?? "") || testCase.expected?.typescript) && /\.[cm]?jsx?$/.test(path) && { typescript: true }),
+    // ESLint reads a file as a module unless the config says otherwise
+    ...(["script", "commonjs"].includes(testCase.language.sourceType) && { script: true }),
     cross_module: plugin === "import",
   };
 }
