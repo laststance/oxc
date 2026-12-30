@@ -8,6 +8,7 @@ use std::borrow::Cow;
 use cow_utils::CowUtils;
 use lazy_regex::{Lazy, Regex, lazy_regex};
 use oxc_ast::{AstKind, ast::*};
+use oxc_diagnostics::OxcDiagnostic;
 use oxc_semantic::AstNode;
 use oxc_span::{GetSpan, Span};
 use oxc_str::{Ident, JSStr};
@@ -322,6 +323,11 @@ impl Variable<'_> {
             return vec![ctx.scoping().symbol_declaration(symbol)];
         }
         redeclarations.iter().map(|redeclaration| redeclaration.declaration).collect()
+    }
+
+    /// The Oxc symbol, which tells two variables apart. A global has none.
+    pub fn symbol(&self) -> Option<SymbolId> {
+        self.symbol
     }
 
     /// The nodes of `variable.references`, without the writes of declarations.
@@ -1437,4 +1443,87 @@ fn is_path_member<'a>(
         path = &path[1..];
     }
     matches!(path, [member] if members.contains(&member.as_ref()))
+}
+
+/// Reports each HTML sink that receives a handler's message.
+///
+/// The four `no-…-innerhtml` rules of one message source each call it once per file.
+///
+/// @param `source` - The handler whose messages count.
+/// @param `accepts` - An extra condition on the value that reaches the sink.
+/// @param `message` - Builds the report text from the name of the sink.
+pub fn report_message_sinks<'a>(
+    ctx: &LintContext<'a>,
+    source: PayloadSource,
+    accepts: impl Fn(&'a Expression<'a>) -> bool,
+    message: impl Fn(&str) -> String,
+) {
+    let payloads = PayloadResolver::new(ctx);
+    let reaches = |value: &'a Expression<'a>| {
+        payloads.source_of(value) == Some(source) && accepts(value.without_parentheses())
+    };
+    let report = |span: Span, sink: &str| {
+        ctx.diagnostic(OxcDiagnostic::warn(message(sink)).with_label(span));
+    };
+    for node in ctx.nodes().iter() {
+        match node.kind() {
+            AstKind::AssignmentExpression(assignment) => {
+                let Some(target) = Member::of_target(&assignment.left) else { continue };
+                let Some(sink) = target.property_name() else { continue };
+                if matches!(sink.as_ref(), "innerHTML" | "outerHTML") && reaches(&assignment.right)
+                {
+                    report(assignment.span, &sink);
+                }
+            }
+            AstKind::CallExpression(call) => {
+                let Some(callee) = Member::of(&call.callee) else { continue };
+                let Some(sink) = callee.property_name() else { continue };
+                if matches!(sink.as_ref(), "insertAdjacentHTML" | "write" | "writeln")
+                    && call.arguments.iter().filter_map(Argument::as_expression).any(&reaches)
+                {
+                    report(call.span, &sink);
+                }
+            }
+            _ => {}
+        }
+    }
+}
+
+// ----- `utils/regexp-anchoring.js` of the plugin -----
+
+/// Whether a pattern is anchored at both ends and leaves no `.` unescaped.
+pub fn is_anchored_host_pattern(pattern: &str) -> bool {
+    if !pattern.starts_with('^') || !pattern.ends_with('$') || pattern.ends_with("\\$") {
+        return false;
+    }
+    let (mut escaped, mut in_class) = (false, false);
+    for char in pattern.chars() {
+        match char {
+            _ if escaped => escaped = false,
+            '\\' => escaped = true,
+            ']' if in_class => in_class = false,
+            _ if in_class => {}
+            '[' => in_class = true,
+            '.' => return false,
+            _ => {}
+        }
+    }
+    true
+}
+
+/// `pattern.test(…)` with an anchored pattern, written here or held in a variable.
+pub fn is_anchored_regexp_test<'a>(ctx: &LintContext<'a>, call: &'a CallExpression<'a>) -> bool {
+    let Expression::StaticMemberExpression(callee) = call.callee.without_parentheses() else {
+        return false;
+    };
+    if callee.property.name != "test" {
+        return false;
+    }
+    let mut object = callee.object.without_parentheses();
+    if let Some(name) = identifier(object) {
+        let Some(init) = resolve_initializer(ctx, name) else { return false };
+        object = init;
+    }
+    matches!(object, Expression::RegExpLiteral(literal)
+        if is_anchored_host_pattern(literal.regex.pattern.text.as_str()))
 }
