@@ -56,7 +56,16 @@ export type LintPluginOptionsSchema =
   | "react-perf"
   | "promise"
   | "node"
-  | "vue";
+  | "vue"
+  | "@eslint-react"
+  | "@laststance/react-next"
+  | "browser-security"
+  | "expo"
+  | "prettier"
+  | "react-you-might-not-need-an-effect"
+  | "sort-keys-custom-order"
+  | "sort-keys-fix"
+  | "storybook";
 export type LintPlugins = LintPluginOptionsSchema[];
 export type RuleNoConfig = AllowWarnDeny | [AllowWarnDeny];
 export type Mode2 = "as-needed" | "always" | "never";
@@ -829,6 +838,16 @@ export interface OxlintOptions {
    * Equivalent to passing `--deny-warnings` on the CLI.
    */
   denyWarnings?: boolean;
+  /**
+   * Report exactly what the original ESLint rules report.
+   *
+   * Oxlint words some messages and marks some code differently from ESLint. With this option,
+   * rules that have an ESLint parity version use its message, position and fix.
+   *
+   * Defaults to `false`, which keeps the behavior of `oxlint`.
+   * Only supported in the root configuration file.
+   */
+  eslintParity?: boolean;
   /**
    * Specify a warning threshold. Exits with an error status if warnings exceed this value.
    *
