@@ -1,0 +1,198 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+1:1-1:9 Embedded <object> elements must have alternative text by providing inner text, aria-label or aria-labelledby props.
+1:1-1:41 The aria-label attribute must have a value. The alt attribute is preferred over aria-label for images.
+1:1-1:18 Invalid alt value for Thumbnail. Use alt="" for presentational images.
+1:1-1:14 Invalid alt value for Image. Use alt="" for presentational images.
+1:1-1:46 <input> elements with type="image" must have a text alternative through the `alt`, `aria-label`, or `aria-labelledby` prop.
+1:1-1:14 Invalid alt value for Image. Use alt="" for presentational images.
+1:1-1:23 <input> elements with type="image" must have a text alternative through the `alt`, `aria-label`, or `aria-labelledby` prop.
+1:1-1:46 <input> elements with type="image" must have a text alternative through the `alt`, `aria-label`, or `aria-labelledby` prop.
+1:1-1:20 Image elements must have an alt prop, either with meaningful text, or an empty string for decorative images.
+1:1-1:18 img elements must have an alt prop, either with meaningful text, or an empty string for decorative images.
+1:1-1:26 Image elements must have an alt prop, either with meaningful text, or an empty string for decorative images.
+1:1-1:39 <input> elements with type="image" must have a text alternative through the `alt`, `aria-label`, or `aria-labelledby` prop.
+1:1-1:39 <input> elements with type="image" must have a text alternative through the `alt`, `aria-label`, or `aria-labelledby` prop.
+1:1-1:25 Each area of an image map must have a text alternative through the `alt`, `aria-label`, or `aria-labelledby` prop.
+1:1-1:9 Each area of an image map must have a text alternative through the `alt`, `aria-label`, or `aria-labelledby` prop.
+1:1-1:19 Each area of an image map must have a text alternative through the `alt`, `aria-label`, or `aria-labelledby` prop.
+1:1-1:32 Each area of an image map must have a text alternative through the `alt`, `aria-label`, or `aria-labelledby` prop.
+1:1-1:14 Thumbnail elements must have an alt prop, either with meaningful text, or an empty string for decorative images.
+1:1-1:26 Image elements must have an alt prop, either with meaningful text, or an empty string for decorative images.
+1:1-1:20 Image elements must have an alt prop, either with meaningful text, or an empty string for decorative images.
+1:1-1:8 img elements must have an alt prop, either with meaningful text, or an empty string for decorative images.
+1:1-1:28 Each area of an image map must have a text alternative through the `alt`, `aria-label`, or `aria-labelledby` prop.
+1:1-1:24 Invalid alt value for img. Use alt="" for presentational images.
+1:1-1:8 img elements must have an alt prop, either with meaningful text, or an empty string for decorative images.
+1:1-1:18 Invalid alt value for Thumbnail. Use alt="" for presentational images.
+1:1-1:11 Embedded <object> elements must have alternative text by providing inner text, aria-label or aria-labelledby props.
+1:1-1:32 Invalid alt value for img. Use alt="" for presentational images.
+1:1-1:29 Embedded <object> elements must have alternative text by providing inner text, aria-label or aria-labelledby props.
+1:1-1:31 <input> elements with type="image" must have a text alternative through the `alt`, `aria-label`, or `aria-labelledby` prop.
+1:1-1:29 Invalid alt value for img. Use alt="" for presentational images.
+1:1-1:13 <input> elements with type="image" must have a text alternative through the `alt`, `aria-label`, or `aria-labelledby` prop.
+1:1-1:23 Each area of an image map must have a text alternative through the `alt`, `aria-label`, or `aria-labelledby` prop.
+1:1-1:10 Image elements must have an alt prop, either with meaningful text, or an empty string for decorative images.
+1:1-1:28 Prefer alt="" over a presentational role. First rule of aria is to not use aria if it can be achieved via native HTML.
+1:1-1:25 Each area of an image map must have a text alternative through the `alt`, `aria-label`, or `aria-labelledby` prop.
+1:1-1:9 Each area of an image map must have a text alternative through the `alt`, `aria-label`, or `aria-labelledby` prop.
+1:1-1:39 <input> elements with type="image" must have a text alternative through the `alt`, `aria-label`, or `aria-labelledby` prop.
+1:1-1:25 Each area of an image map must have a text alternative through the `alt`, `aria-label`, or `aria-labelledby` prop.
+1:1-1:31 <input> elements with type="image" must have a text alternative through the `alt`, `aria-label`, or `aria-labelledby` prop.
+1:1-1:14 Invalid alt value for Image. Use alt="" for presentational images.
+1:1-1:25 Each area of an image map must have a text alternative through the `alt`, `aria-label`, or `aria-labelledby` prop.
+1:1-1:13 Each area of an image map must have a text alternative through the `alt`, `aria-label`, or `aria-labelledby` prop.
+1:1-1:23 <input> elements with type="image" must have a text alternative through the `alt`, `aria-label`, or `aria-labelledby` prop.
+1:1-1:44 Invalid alt value for img. Use alt="" for presentational images.
+1:1-1:23 Each area of an image map must have a text alternative through the `alt`, `aria-label`, or `aria-labelledby` prop.
+1:1-1:34 Embedded <object> elements must have alternative text by providing inner text, aria-label or aria-labelledby props.
+1:1-1:51 <input> elements with type="image" must have a text alternative through the `alt`, `aria-label`, or `aria-labelledby` prop.
+1:1-1:39 Embedded <object> elements must have alternative text by providing inner text, aria-label or aria-labelledby props.
+1:1-1:8 img elements must have an alt prop, either with meaningful text, or an empty string for decorative images.
+1:1-1:15 <input> elements with type="image" must have a text alternative through the `alt`, `aria-label`, or `aria-labelledby` prop.
+1:1-1:9 Embedded <object> elements must have alternative text by providing inner text, aria-label or aria-labelledby props.
+1:1-1:21 <input> elements with type="image" must have a text alternative through the `alt`, `aria-label`, or `aria-labelledby` prop.
+1:1-1:24 Thumbnail elements must have an alt prop, either with meaningful text, or an empty string for decorative images.
+1:1-1:29 Embedded <object> elements must have alternative text by providing inner text, aria-label or aria-labelledby props.
+1:1-1:27 <input> elements with type="image" must have a text alternative through the `alt`, `aria-label`, or `aria-labelledby` prop.
+1:1-1:18 img elements must have an alt prop, either with meaningful text, or an empty string for decorative images.
+1:1-1:27 The aria-labelledby attribute must have a value. The alt attribute is preferred over aria-labelledby for images.
+1:1-1:30 Thumbnail elements must have an alt prop, either with meaningful text, or an empty string for decorative images.
+1:1-1:13 Each area of an image map must have a text alternative through the `alt`, `aria-label`, or `aria-labelledby` prop.
+1:1-1:29 Embedded <object> elements must have alternative text by providing inner text, aria-label or aria-labelledby props.
+1:1-1:31 <input> elements with type="image" must have a text alternative through the `alt`, `aria-label`, or `aria-labelledby` prop.
+1:1-1:12 Invalid alt value for img. Use alt="" for presentational images.
+1:1-1:19 Each area of an image map must have a text alternative through the `alt`, `aria-label`, or `aria-labelledby` prop.
+1:1-1:28 Each area of an image map must have a text alternative through the `alt`, `aria-label`, or `aria-labelledby` prop.
+1:1-1:24 img elements must have an alt prop, either with meaningful text, or an empty string for decorative images.
+1:1-1:36 The aria-labelledby attribute must have a value. The alt attribute is preferred over aria-labelledby for images.
+1:1-1:20 Prefer alt="" over a presentational role. First rule of aria is to not use aria if it can be achieved via native HTML.
+1:1-1:31 The aria-label attribute must have a value. The alt attribute is preferred over aria-label for images.
+1:1-1:24 Thumbnail elements must have an alt prop, either with meaningful text, or an empty string for decorative images.
+1:1-1:23 <input> elements with type="image" must have a text alternative through the `alt`, `aria-label`, or `aria-labelledby` prop.
+1:1-1:21 <input> elements with type="image" must have a text alternative through the `alt`, `aria-label`, or `aria-labelledby` prop.
+1:1-1:29 Embedded <object> elements must have alternative text by providing inner text, aria-label or aria-labelledby props.
+1:1-1:34 Embedded <object> elements must have alternative text by providing inner text, aria-label or aria-labelledby props.
+1:1-1:25 Embedded <object> elements must have alternative text by providing inner text, aria-label or aria-labelledby props.
+1:1-1:22 The aria-label attribute must have a value. The alt attribute is preferred over aria-label for images.
+1:1-1:25 Each area of an image map must have a text alternative through the `alt`, `aria-label`, or `aria-labelledby` prop.
+1:1-1:25 Each area of an image map must have a text alternative through the `alt`, `aria-label`, or `aria-labelledby` prop.
+1:1-1:39 <input> elements with type="image" must have a text alternative through the `alt`, `aria-label`, or `aria-labelledby` prop.
+1:1-1:10 Image elements must have an alt prop, either with meaningful text, or an empty string for decorative images.
+1:1-1:37 Each area of an image map must have a text alternative through the `alt`, `aria-label`, or `aria-labelledby` prop.
+1:1-1:25 Each area of an image map must have a text alternative through the `alt`, `aria-label`, or `aria-labelledby` prop.
+1:1-1:42 <input> elements with type="image" must have a text alternative through the `alt`, `aria-label`, or `aria-labelledby` prop.
+1:1-1:11 Embedded <object> elements must have alternative text by providing inner text, aria-label or aria-labelledby props.
+1:1-1:14 Thumbnail elements must have an alt prop, either with meaningful text, or an empty string for decorative images.
+1:1-1:34 Embedded <object> elements must have alternative text by providing inner text, aria-label or aria-labelledby props.
+1:1-1:41 The aria-label attribute must have a value. The alt attribute is preferred over aria-label for images.
+1:1-1:14 Thumbnail elements must have an alt prop, either with meaningful text, or an empty string for decorative images.
+1:1-1:12 Invalid alt value for img. Use alt="" for presentational images.
+1:1-1:9 Each area of an image map must have a text alternative through the `alt`, `aria-label`, or `aria-labelledby` prop.
+1:1-1:13 Each area of an image map must have a text alternative through the `alt`, `aria-label`, or `aria-labelledby` prop.
+1:1-1:23 <input> elements with type="image" must have a text alternative through the `alt`, `aria-label`, or `aria-labelledby` prop.
+1:1-1:42 <input> elements with type="image" must have a text alternative through the `alt`, `aria-label`, or `aria-labelledby` prop.
+1:1-1:42 <input> elements with type="image" must have a text alternative through the `alt`, `aria-label`, or `aria-labelledby` prop.
+1:1-1:19 <input> elements with type="image" must have a text alternative through the `alt`, `aria-label`, or `aria-labelledby` prop.
+1:1-1:30 Invalid alt value for Thumbnail. Use alt="" for presentational images.
+1:1-1:23 <input> elements with type="image" must have a text alternative through the `alt`, `aria-label`, or `aria-labelledby` prop.
+1:1-1:28 Each area of an image map must have a text alternative through the `alt`, `aria-label`, or `aria-labelledby` prop.
+1:1-1:30 Invalid alt value for Thumbnail. Use alt="" for presentational images.
+1:1-1:11 Embedded <object> elements must have alternative text by providing inner text, aria-label or aria-labelledby props.
+1:1-1:9 Embedded <object> elements must have alternative text by providing inner text, aria-label or aria-labelledby props.
+1:1-1:19 Each area of an image map must have a text alternative through the `alt`, `aria-label`, or `aria-labelledby` prop.
+1:1-1:27 <input> elements with type="image" must have a text alternative through the `alt`, `aria-label`, or `aria-labelledby` prop.
+1:1-1:9 Embedded <object> elements must have alternative text by providing inner text, aria-label or aria-labelledby props.
+1:1-1:22 The aria-label attribute must have a value. The alt attribute is preferred over aria-label for images.
+1:1-1:11 Embedded <object> elements must have alternative text by providing inner text, aria-label or aria-labelledby props.
+1:1-1:39 Embedded <object> elements must have alternative text by providing inner text, aria-label or aria-labelledby props.
+1:1-1:26 Invalid alt value for Image. Use alt="" for presentational images.
+1:1-1:9 Embedded <object> elements must have alternative text by providing inner text, aria-label or aria-labelledby props.
+1:1-1:31 <input> elements with type="image" must have a text alternative through the `alt`, `aria-label`, or `aria-labelledby` prop.
+1:1-1:15 <input> elements with type="image" must have a text alternative through the `alt`, `aria-label`, or `aria-labelledby` prop.
+1:1-1:32 Invalid alt value for img. Use alt="" for presentational images.
+1:1-1:29 Embedded <object> elements must have alternative text by providing inner text, aria-label or aria-labelledby props.
+1:1-1:23 <input> elements with type="image" must have a text alternative through the `alt`, `aria-label`, or `aria-labelledby` prop.
+1:1-1:36 The aria-labelledby attribute must have a value. The alt attribute is preferred over aria-labelledby for images.
+1:1-1:22 The aria-label attribute must have a value. The alt attribute is preferred over aria-label for images.
+1:1-1:13 img elements must have an alt prop, either with meaningful text, or an empty string for decorative images.
+1:1-1:41 The aria-label attribute must have a value. The alt attribute is preferred over aria-label for images.
+1:1-1:30 Embedded <object> elements must have alternative text by providing inner text, aria-label or aria-labelledby props.
+1:1-1:39 <input> elements with type="image" must have a text alternative through the `alt`, `aria-label`, or `aria-labelledby` prop.
+1:1-1:37 <input> elements with type="image" must have a text alternative through the `alt`, `aria-label`, or `aria-labelledby` prop.
+1:1-1:27 <input> elements with type="image" must have a text alternative through the `alt`, `aria-label`, or `aria-labelledby` prop.
+1:1-1:20 Prefer alt="" over a presentational role. First rule of aria is to not use aria if it can be achieved via native HTML.
+1:1-1:13 Each area of an image map must have a text alternative through the `alt`, `aria-label`, or `aria-labelledby` prop.
+1:1-1:24 Invalid alt value for img. Use alt="" for presentational images.
+1:1-1:36 The aria-labelledby attribute must have a value. The alt attribute is preferred over aria-labelledby for images.
+1:1-1:27 The aria-labelledby attribute must have a value. The alt attribute is preferred over aria-labelledby for images.
+1:1-1:13 Each area of an image map must have a text alternative through the `alt`, `aria-label`, or `aria-labelledby` prop.
+1:1-1:25 Each area of an image map must have a text alternative through the `alt`, `aria-label`, or `aria-labelledby` prop.
+1:1-1:27 The aria-labelledby attribute must have a value. The alt attribute is preferred over aria-labelledby for images.
+1:1-1:9 Each area of an image map must have a text alternative through the `alt`, `aria-label`, or `aria-labelledby` prop.
+1:1-1:9 Each area of an image map must have a text alternative through the `alt`, `aria-label`, or `aria-labelledby` prop.
+1:1-1:31 <input> elements with type="image" must have a text alternative through the `alt`, `aria-label`, or `aria-labelledby` prop.
+1:1-1:26 Image elements must have an alt prop, either with meaningful text, or an empty string for decorative images.
+1:1-1:37 <input> elements with type="image" must have a text alternative through the `alt`, `aria-label`, or `aria-labelledby` prop.
+1:1-1:44 Invalid alt value for img. Use alt="" for presentational images.
+1:1-1:30 Thumbnail elements must have an alt prop, either with meaningful text, or an empty string for decorative images.
+1:1-1:24 img elements must have an alt prop, either with meaningful text, or an empty string for decorative images.
+1:1-1:24 Thumbnail elements must have an alt prop, either with meaningful text, or an empty string for decorative images.
+1:1-1:25 Each area of an image map must have a text alternative through the `alt`, `aria-label`, or `aria-labelledby` prop.
+1:1-1:25 Each area of an image map must have a text alternative through the `alt`, `aria-label`, or `aria-labelledby` prop.
+1:1-1:11 Embedded <object> elements must have alternative text by providing inner text, aria-label or aria-labelledby props.
+1:1-1:32 Each area of an image map must have a text alternative through the `alt`, `aria-label`, or `aria-labelledby` prop.
+1:1-1:37 Each area of an image map must have a text alternative through the `alt`, `aria-label`, or `aria-labelledby` prop.
+1:1-1:25 Embedded <object> elements must have alternative text by providing inner text, aria-label or aria-labelledby props.
+1:1-1:26 Invalid alt value for Image. Use alt="" for presentational images.
+1:1-1:19 <input> elements with type="image" must have a text alternative through the `alt`, `aria-label`, or `aria-labelledby` prop.
+1:1-1:20 Prefer alt="" over a presentational role. First rule of aria is to not use aria if it can be achieved via native HTML.
+1:1-1:15 <input> elements with type="image" must have a text alternative through the `alt`, `aria-label`, or `aria-labelledby` prop.
+1:1-1:13 img elements must have an alt prop, either with meaningful text, or an empty string for decorative images.
+1:1-1:19 Each area of an image map must have a text alternative through the `alt`, `aria-label`, or `aria-labelledby` prop.
+1:1-1:51 <input> elements with type="image" must have a text alternative through the `alt`, `aria-label`, or `aria-labelledby` prop.
+1:1-1:39 Embedded <object> elements must have alternative text by providing inner text, aria-label or aria-labelledby props.
+1:1-1:9 Embedded <object> elements must have alternative text by providing inner text, aria-label or aria-labelledby props.
+1:1-1:13 <input> elements with type="image" must have a text alternative through the `alt`, `aria-label`, or `aria-labelledby` prop.
+1:1-1:29 Invalid alt value for img. Use alt="" for presentational images.
+1:1-1:12 Invalid alt value for img. Use alt="" for presentational images.
+1:1-1:19 <input> elements with type="image" must have a text alternative through the `alt`, `aria-label`, or `aria-labelledby` prop.
+1:1-1:26 Invalid alt value for Image. Use alt="" for presentational images.
+1:1-1:31 The aria-label attribute must have a value. The alt attribute is preferred over aria-label for images.
+1:1-1:18 img elements must have an alt prop, either with meaningful text, or an empty string for decorative images.
+1:1-1:30 Invalid alt value for Thumbnail. Use alt="" for presentational images.
+1:1-1:18 Invalid alt value for Thumbnail. Use alt="" for presentational images.
+1:1-1:32 Invalid alt value for img. Use alt="" for presentational images.
+1:1-1:39 <input> elements with type="image" must have a text alternative through the `alt`, `aria-label`, or `aria-labelledby` prop.
+1:1-1:10 Image elements must have an alt prop, either with meaningful text, or an empty string for decorative images.
+1:1-1:21 <input> elements with type="image" must have a text alternative through the `alt`, `aria-label`, or `aria-labelledby` prop.
+1:1-1:29 Embedded <object> elements must have alternative text by providing inner text, aria-label or aria-labelledby props.
+1:1-1:23 Each area of an image map must have a text alternative through the `alt`, `aria-label`, or `aria-labelledby` prop.
+1:1-1:51 <input> elements with type="image" must have a text alternative through the `alt`, `aria-label`, or `aria-labelledby` prop.
+1:1-1:32 Each area of an image map must have a text alternative through the `alt`, `aria-label`, or `aria-labelledby` prop.
+1:1-1:24 Invalid alt value for img. Use alt="" for presentational images.
+1:1-1:13 Each area of an image map must have a text alternative through the `alt`, `aria-label`, or `aria-labelledby` prop.
+1:1-1:29 Invalid alt value for img. Use alt="" for presentational images.
+1:1-1:30 Embedded <object> elements must have alternative text by providing inner text, aria-label or aria-labelledby props.
+1:1-1:37 <input> elements with type="image" must have a text alternative through the `alt`, `aria-label`, or `aria-labelledby` prop.
+1:1-1:44 Invalid alt value for img. Use alt="" for presentational images.
+1:1-1:30 Embedded <object> elements must have alternative text by providing inner text, aria-label or aria-labelledby props.
+1:1-1:9 Each area of an image map must have a text alternative through the `alt`, `aria-label`, or `aria-labelledby` prop.
+1:1-1:11 Embedded <object> elements must have alternative text by providing inner text, aria-label or aria-labelledby props.
+1:1-1:30 Thumbnail elements must have an alt prop, either with meaningful text, or an empty string for decorative images.
+1:1-1:28 Prefer alt="" over a presentational role. First rule of aria is to not use aria if it can be achieved via native HTML.
+1:1-1:24 img elements must have an alt prop, either with meaningful text, or an empty string for decorative images.
+1:1-1:19 Each area of an image map must have a text alternative through the `alt`, `aria-label`, or `aria-labelledby` prop.
+1:1-1:13 img elements must have an alt prop, either with meaningful text, or an empty string for decorative images.
+1:1-1:46 <input> elements with type="image" must have a text alternative through the `alt`, `aria-label`, or `aria-labelledby` prop.
+1:1-1:37 Each area of an image map must have a text alternative through the `alt`, `aria-label`, or `aria-labelledby` prop.
+1:1-1:19 Each area of an image map must have a text alternative through the `alt`, `aria-label`, or `aria-labelledby` prop.
+1:1-1:28 Prefer alt="" over a presentational role. First rule of aria is to not use aria if it can be achieved via native HTML.
+1:1-1:31 The aria-label attribute must have a value. The alt attribute is preferred over aria-label for images.
+1:1-1:25 Each area of an image map must have a text alternative through the `alt`, `aria-label`, or `aria-labelledby` prop.
+1:1-1:31 <input> elements with type="image" must have a text alternative through the `alt`, `aria-label`, or `aria-labelledby` prop.
+1:1-1:25 Each area of an image map must have a text alternative through the `alt`, `aria-label`, or `aria-labelledby` prop.
+1:1-1:25 Embedded <object> elements must have alternative text by providing inner text, aria-label or aria-labelledby props.
+1:1-1:13 <input> elements with type="image" must have a text alternative through the `alt`, `aria-label`, or `aria-labelledby` prop.
+1:1-1:20 Image elements must have an alt prop, either with meaningful text, or an empty string for decorative images.

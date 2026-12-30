@@ -1,0 +1,66 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+6:9-6:14 Unsafe use of a `never`-typed value where type `string` is expected.
+3:1-3:6 Unsafe use of a `never`-typed value where type `string` is expected.
+8:10-8:15 Unsafe use of a `never`-typed value where type `string` is expected.
+4:9-4:14 Unsafe use of a `never`-typed value where type `string` is expected.
+4:27-4:32 Unsafe spread of a `never`-typed value in an array.
+4:18-4:23 Unsafe use of a `never`-typed value where type `string` is expected.
+3:16-3:21 Unsafe `never`-typed computed key.
+3:27-3:32 Unsafe use of a `never`-typed value where type `string[]` is expected.
+5:24-5:29 Unsafe use of a `never`-typed value where type `{ foo: number; }` is expected.
+3:22-3:27 Unsafe use of a `never`-typed value where type `string` is expected.
+3:9-3:14 Unsafe use of a `never`-typed value where type `string` is expected.
+3:16-3:23 Unsafe destructuring of a `never`-typed value.
+4:28-4:33 Unsafe use of a `never`-typed value where type `string` is expected.
+3:1-3:6 Unsafe `never`-typed operand of the `++` operator.
+4:4-4:9 Unsafe `never`-typed computed key.
+5:19-5:24 Unsafe `never`-typed computed key.
+4:10-4:15 Unsafe use of a `never`-typed value where type `string` is expected.
+4:29-4:34 Unsafe use of a `never`-typed value where type `string` is expected.
+4:37-4:42 Unsafe use of a `never`-typed value where type `string` is expected.
+4:27-4:32 Unsafe use of a `never`-typed value where type `string` is expected.
+4:10-4:15 Unsafe use of a `never`-typed value where type `string` is expected.
+5:12-5:25 Unsafe use of a `never`-typed value where type `string` is expected.
+3:24-3:29 Unsafe use of a `never`-typed value where type `string` is expected.
+4:11-4:16 Unsafe use of a `never`-typed value where type `string | Set<never>` is expected.
+3:39-3:44 Unsafe use of a `never`-typed value where type `string` is expected.
+4:25-4:30 Unsafe `never`-typed operand of the `*` operator.
+5:17-5:22 Unsafe `never`-typed operand of the `-=` operator.
+5:10-5:15 Unsafe use of a `never`-typed value where type `Text` is expected.
+8:10-8:15 Unsafe use of a `never`-typed value where type `number | PromiseLike<number>` is expected.
+4:19-4:24 Unsafe use of a `never`-typed value where type `Set<never>` is expected.
+5:13-5:20 Unsafe destructuring of a `never`-typed value.
+4:12-4:20 Unsafe use of a `never`-typed value where type `string` is expected.
+4:7-4:12 Unsafe use of a `never`-typed value where type `string` is expected.
+4:10-4:15 Unsafe `never`-typed computed key.
+4:12-4:17 Unsafe member access ['key'] on a `never`-typed value.
+3:29-3:34 Unsafe spread of a `never`-typed value in an array.
+4:12-4:17 Unsafe use of a `never`-typed value where type `string` is expected.
+4:10-4:15 Unsafe use of a `never`-typed value where type `string` is expected.
+4:19-4:24 Unsafe use of a `never`-typed value where type `string` is expected.
+4:25-4:30 Unsafe `never`-typed operand of the `*` operator.
+4:37-4:42 Unsafe use of a `never`-typed value where type `string` is expected.
+3:26-3:31 Unsafe use of a `never`-typed value where type `string` is expected.
+4:10-4:15 Unsafe use of a `never`-typed value where type `Promise<void>` is expected.
+4:27-4:32 Unsafe `never`-typed operand of the `-` operator.
+4:10-4:15 Unsafe use of a `never`-typed value where type `string` is expected.
+9:10-9:15 Unsafe use of a `never`-typed value where type `number` is expected.
+3:17-3:22 Unsafe destructuring of a `never`-typed value.
+4:16-4:21 Unsafe use of a `never`-typed value where type `string | undefined` is expected.
+5:10-5:15 Unsafe use of a `never`-typed value where type `Text` is expected.
+4:10-4:15 Unsafe use of a `never`-typed value where type `string | undefined` is expected.
+3:2-3:7 Unsafe `never`-typed operand of the `~` operator.
+3:5-3:10 Unsafe `never`-typed operand of the `<` operator.
+4:31-4:36 Unsafe use of a `never`-typed value where type `string` is expected.
+4:31-4:36 Unsafe use of a `never`-typed value where type `number` is expected.
+4:13-4:18 Unsafe `never`-typed computed key.
+4:40-4:45 Unsafe use of a `never`-typed value where type `string` is expected.
+4:4-4:9 Unsafe `never`-typed computed key.
+4:31-4:36 Unsafe use of a `never`-typed value where type `number` is expected.
+4:12-4:17 Unsafe member access ['key'] on a `never`-typed value.
+4:31-4:36 Unsafe use of a `never`-typed value where type `number` is expected.
+3:1-3:6 Unsafe `never`-typed operand of the `*` operator.
+8:25-8:30 Unsafe use of a `never`-typed value where type `number` is expected.
+5:18-5:23 Unsafe use of a `never`-typed value where type `string` is expected.

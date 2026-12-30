@@ -1,0 +1,44 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+1:7-1:10 Fast refresh only works when a file only exports components. Move your component(s) to a separate file. If all exports are HOCs, add them to the `extraHOCs` option.
+1:16-1:60 Fast refresh can't handle anonymous components. Add a name to your export.
+1:7-1:10 Fast refresh only works when a file only exports components. Move your component(s) to a separate file. If all exports are HOCs, add them to the `extraHOCs` option.
+1:75-1:78 Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+1:14-1:17 Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+1:43-1:49 Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+1:7-1:18 Fast refresh only works when a file only exports components. Move your component(s) to a separate file. If all exports are HOCs, add them to the `extraHOCs` option.
+1:47-1:50 Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+1:51-1:60 Fast refresh only works when a file only exports components. Move your React context(s) to a separate file.
+1:43-1:48 Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+1:7-1:10 Fast refresh only works when a file has exports. Move your component(s) to a separate file.
+1:7-1:11 Fast refresh only works when a file only exports components. Move your component(s) to a separate file. If all exports are HOCs, add them to the `extraHOCs` option.
+1:35-1:40 Fast refresh only works when a file only exports components. Move your component(s) to a separate file. If all exports are HOCs, add them to the `extraHOCs` option.
+1:14-1:17 Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+1:46-1:48 Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+1:7-1:11 Fast refresh only works when a file only exports components. Move your component(s) to a separate file. If all exports are HOCs, add them to the `extraHOCs` option.
+1:7-1:11 Fast refresh only works when a file only exports components. Move your component(s) to a separate file. If all exports are HOCs, add them to the `extraHOCs` option.
+1:45-1:51 Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+1:7-1:11 Fast refresh only works when a file only exports components. Move your component(s) to a separate file. If all exports are HOCs, add them to the `extraHOCs` option.
+1:35-1:40 Fast refresh only works when a file only exports components. Move your component(s) to a separate file. If all exports are HOCs, add them to the `extraHOCs` option.
+1:7-1:10 Fast refresh only works when a file only exports components. Move your component(s) to a separate file. If all exports are HOCs, add them to the `extraHOCs` option.
+1:117-1:120 Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+1:7-1:11 Fast refresh only works when a file only exports components. Move your component(s) to a separate file. If all exports are HOCs, add them to the `extraHOCs` option.
+1:7-1:15 Fast refresh only works when a file only exports components. Move your component(s) to a separate file. If all exports are HOCs, add them to the `extraHOCs` option.
+1:43-1:46 Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+1:7-1:18 Fast refresh only works when a file only exports components. Move your component(s) to a separate file. If all exports are HOCs, add them to the `extraHOCs` option.
+1:52-1:55 Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+1:51-1:60 Fast refresh only works when a file only exports components. Move your React context(s) to a separate file.
+1:16-1:30 Fast refresh can't handle anonymous components. Add a name to your export.
+1:48-1:51 Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+1:1-1:23 This rule can't verify that `export *` only exports components.
+1:16-1:30 Fast refresh can't handle anonymous components. Add a name to your export.
+1:14-1:17 Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+1:8-1:35 Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+1:43-1:54 Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+1:14-1:22 Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+1:14-1:40 Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+1:43-1:46 Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+1:1-1:25 Fast refresh can't handle anonymous components. Add a name to your export.
+3:19-3:27 Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+1:14-1:18 Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.

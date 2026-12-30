@@ -1,0 +1,8 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+5:9-5:50 getStaticPathss may be a typo. Did you mean getStaticPaths?
+6:9-6:50 getStaticPropss may be a typo. Did you mean getStaticProps?
+5:9-5:52 getServurSideProps may be a typo. Did you mean getServerSideProps?
+5:9-5:53 getServurSideProps may be a typo. Did you mean getServerSideProps?
+5:9-5:54 getStaticpaths may be a typo. Did you mean getStaticPaths?

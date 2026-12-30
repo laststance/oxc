@@ -1,0 +1,7 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+5:13-7:24 `next/script` components with inline content must specify an `id` attribute. See: https://nextjs.org/docs/messages/inline-script-id
+5:13-7:22 `next/script` components with inline content must specify an `id` attribute. See: https://nextjs.org/docs/messages/inline-script-id
+5:13-9:15 `next/script` components with inline content must specify an `id` attribute. See: https://nextjs.org/docs/messages/inline-script-id
+5:13-9:15 `next/script` components with inline content must specify an `id` attribute. See: https://nextjs.org/docs/messages/inline-script-id

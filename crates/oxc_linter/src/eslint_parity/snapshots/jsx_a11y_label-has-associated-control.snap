@@ -1,0 +1,216 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+1:1-1:8 A form label must have accessible text.
+1:1-1:8 A form label must be associated with a control.
+1:1-1:8 A form label must be associated with a control.
+1:1-1:8 A form label must have accessible text.
+1:1-1:8 A form label must be associated with a control.
+1:1-1:8 A form label must be associated with a control.
+1:1-1:14 A form label must have accessible text.
+1:1-1:26 A form label must be associated with a control.
+1:1-1:14 A form label must have accessible text.
+1:1-1:14 A form label must have accessible text.
+1:1-1:37 A form label must be associated with a control.
+1:1-1:8 A form label must have accessible text.
+1:1-1:8 A form label must be associated with a control.
+1:1-1:8 A form label must be associated with a control.
+1:1-1:52 A form label must be associated with a control.
+1:1-1:8 A form label must be associated with a control.
+1:1-1:24 A form label must have accessible text.
+1:6-1:15 A form label must have accessible text.
+1:1-1:8 A form label must be associated with a control.
+1:1-1:14 A form label must be associated with a control.
+1:1-1:48 A form label must be associated with a control.
+1:1-1:14 A form label must have accessible text.
+1:1-1:14 A form label must be associated with a control.
+1:6-1:13 A form label must be associated with a control.
+1:1-1:42 A form label must be associated with a control.
+1:1-1:8 A form label must have accessible text.
+1:1-1:37 A form label must be associated with a control.
+1:1-1:8 A form label must be associated with a control.
+1:1-1:26 A form label must have accessible text.
+1:1-1:32 A form label must be associated with a control.
+1:1-1:14 A form label must have accessible text.
+1:1-1:8 A form label must be associated with a control.
+1:1-1:37 A form label must be associated with a control.
+1:1-1:14 A form label must have accessible text.
+1:1-1:14 A form label must have accessible text.
+1:1-1:8 A form label must have accessible text.
+1:1-1:8 A form label must be associated with a control.
+1:1-1:8 A form label must be associated with a control.
+1:1-1:8 A form label must be associated with a control.
+1:1-1:26 A form label must have accessible text.
+1:1-1:32 A form label must be associated with a control.
+1:6-1:15 A form label must have accessible text.
+1:1-1:8 A form label must have accessible text.
+1:1-1:53 A form label must be associated with a control.
+1:1-1:24 A form label must have accessible text.
+1:1-1:14 A form label must have accessible text.
+1:1-1:32 A form label must be associated with a control.
+1:1-1:32 A form label must be associated with a control.
+1:1-1:24 A form label must have accessible text.
+1:1-1:53 A form label must be associated with a control.
+1:1-1:14 A form label must have accessible text.
+1:1-1:26 A form label must be associated with a control.
+1:1-1:26 A form label must have accessible text.
+1:1-1:14 A form label must have accessible text.
+1:1-1:14 A form label must be associated with a control.
+1:1-1:8 A form label must have accessible text.
+1:1-1:26 A form label must have accessible text.
+1:1-1:24 A form label must have accessible text.
+1:1-1:8 A form label must have accessible text.
+1:1-1:8 A form label must have accessible text.
+1:1-1:8 A form label must be associated with a control.
+1:1-1:8 A form label must have accessible text.
+1:1-1:26 A form label must be associated with a control.
+1:1-1:8 A form label must be associated with a control.
+1:1-1:24 A form label must have accessible text.
+1:1-1:8 A form label must have accessible text.
+1:1-1:53 A form label must be associated with a control.
+1:1-1:8 A form label must be associated with a control.
+1:1-1:37 A form label must be associated with a control.
+1:1-1:37 A form label must be associated with a control.
+1:6-1:15 A form label must have accessible text.
+1:6-1:15 A form label must have accessible text.
+1:1-1:14 A form label must have accessible text.
+1:1-1:14 A form label must be associated with a control.
+1:1-1:24 A form label must have accessible text.
+1:1-1:8 A form label must have accessible text.
+1:6-1:15 A form label must have accessible text.
+1:1-1:8 A form label must be associated with a control.
+1:1-1:52 A form label must be associated with a control.
+1:1-1:14 A form label must be associated with a control.
+1:1-1:8 A form label must have accessible text.
+1:1-1:8 A form label must be associated with a control.
+1:1-1:8 A form label must have accessible text.
+1:1-1:37 A form label must be associated with a control.
+1:1-1:26 A form label must have accessible text.
+1:1-1:8 A form label must be associated with a control.
+1:1-1:14 A form label must have accessible text.
+1:1-1:26 A form label must have accessible text.
+1:1-1:32 A form label must be associated with a control.
+1:1-1:8 A form label must have accessible text.
+1:1-1:14 A form label must be associated with a control.
+1:1-1:14 A form label must have accessible text.
+1:1-1:26 A form label must have accessible text.
+1:1-1:8 A form label must be associated with a control.
+1:1-1:8 A form label must have accessible text.
+1:1-1:8 A form label must be associated with a control.
+1:6-1:13 A form label must be associated with a control.
+1:1-1:24 A form label must have accessible text.
+1:1-1:24 A form label must have accessible text.
+1:1-1:24 A form label must have accessible text.
+1:1-1:26 A form label must have accessible text.
+1:1-1:8 A form label must have accessible text.
+1:1-1:8 A form label must be associated with a control.
+1:1-1:26 A form label must be associated with a control.
+1:1-1:8 A form label must have accessible text.
+1:1-1:14 A form label must have accessible text.
+1:1-1:37 A form label must be associated with a control.
+1:1-1:14 A form label must be associated with a control.
+1:1-1:8 A form label must be associated with a control.
+1:1-1:47 A form label must be associated with a control.
+1:1-1:32 A form label must be associated with a control.
+1:1-1:8 A form label must be associated with a control.
+1:1-1:37 A form label must be associated with a control.
+1:6-1:15 A form label must have accessible text.
+1:1-1:24 A form label must have accessible text.
+1:1-1:26 A form label must be associated with a control.
+1:6-1:15 A form label must have accessible text.
+1:1-1:8 A form label must be associated with a control.
+1:1-1:8 A form label must have accessible text.
+1:1-1:8 A form label must have accessible text.
+1:1-1:24 A form label must have accessible text.
+1:1-1:47 A form label must be associated with a control.
+1:1-1:14 A form label must have accessible text.
+1:1-1:26 A form label must be associated with a control.
+1:1-1:8 A form label must be associated with a control.
+1:1-1:24 A form label must have accessible text.
+1:6-1:13 A form label must be associated with a control.
+1:1-1:24 A form label must have accessible text.
+1:1-1:8 A form label must be associated with a control.
+1:1-1:8 A form label must be associated with a control.
+1:1-1:8 A form label must be associated with a control.
+1:1-1:14 A form label must have accessible text.
+1:1-1:52 A form label must be associated with a control.
+1:6-1:13 A form label must be associated with a control.
+1:1-1:37 A form label must be associated with a control.
+1:1-1:8 A form label must be associated with a control.
+1:1-1:8 A form label must be associated with a control.
+1:1-1:8 A form label must have accessible text.
+1:1-1:26 A form label must have accessible text.
+1:1-1:14 A form label must have accessible text.
+1:1-1:8 A form label must have accessible text.
+1:1-1:37 A form label must be associated with a control.
+1:1-1:32 A form label must be associated with a control.
+1:6-1:13 A form label must be associated with a control.
+1:1-1:14 A form label must have accessible text.
+1:1-1:14 A form label must have accessible text.
+1:1-1:37 A form label must be associated with a control.
+1:1-1:26 A form label must be associated with a control.
+1:1-1:14 A form label must be associated with a control.
+1:1-1:8 A form label must be associated with a control.
+1:1-1:8 A form label must be associated with a control.
+1:1-1:48 A form label must be associated with a control.
+1:1-1:8 A form label must be associated with a control.
+1:1-1:8 A form label must be associated with a control.
+1:1-1:14 A form label must have accessible text.
+1:1-1:37 A form label must be associated with a control.
+1:6-1:13 A form label must be associated with a control.
+1:1-1:24 A form label must be associated with a control.
+1:1-1:42 A form label must be associated with a control.
+1:6-1:13 A form label must be associated with a control.
+1:1-1:14 A form label must be associated with a control.
+1:1-1:24 A form label must have accessible text.
+1:1-1:24 A form label must have accessible text.
+1:1-1:26 A form label must be associated with a control.
+1:1-1:53 A form label must be associated with a control.
+1:1-1:8 A form label must be associated with a control.
+1:1-1:42 A form label must be associated with a control.
+1:1-1:8 A form label must be associated with a control.
+1:1-1:24 A form label must have accessible text.
+1:1-1:24 A form label must have accessible text.
+1:1-1:24 A form label must be associated with a control.
+1:1-1:14 A form label must have accessible text.
+1:1-1:14 A form label must have accessible text.
+1:1-1:24 A form label must be associated with a control.
+1:1-1:53 A form label must be associated with a control.
+1:1-1:14 A form label must have accessible text.
+1:1-1:32 A form label must be associated with a control.
+1:1-1:8 A form label must be associated with a control.
+1:1-1:8 A form label must be associated with a control.
+1:1-1:37 A form label must be associated with a control.
+1:1-1:53 A form label must be associated with a control.
+1:1-1:8 A form label must have accessible text.
+1:6-1:13 A form label must be associated with a control.
+1:1-1:14 A form label must have accessible text.
+1:6-1:13 A form label must be associated with a control.
+1:1-1:8 A form label must be associated with a control.
+1:1-1:14 A form label must have accessible text.
+1:1-1:14 A form label must have accessible text.
+1:1-1:37 A form label must be associated with a control.
+1:1-1:8 A form label must be associated with a control.
+1:1-1:8 A form label must be associated with a control.
+1:1-1:26 A form label must be associated with a control.
+1:1-1:37 A form label must be associated with a control.
+1:1-1:37 A form label must be associated with a control.
+1:1-1:8 A form label must have accessible text.
+1:1-1:8 A form label must have accessible text.
+1:1-1:8 A form label must have accessible text.
+1:1-1:32 A form label must be associated with a control.
+1:1-1:8 A form label must have accessible text.
+1:1-1:14 A form label must have accessible text.
+1:6-1:15 A form label must have accessible text.
+1:1-1:48 A form label must be associated with a control.
+1:6-1:15 A form label must have accessible text.
+1:1-1:8 A form label must be associated with a control.
+1:1-1:47 A form label must be associated with a control.
+1:1-1:8 A form label must be associated with a control.
+1:1-1:37 A form label must be associated with a control.
+1:1-1:8 A form label must be associated with a control.
+1:1-1:8 A form label must be associated with a control.
+1:1-1:24 A form label must have accessible text.
+1:1-1:8 A form label must be associated with a control.
+1:1-1:37 A form label must be associated with a control.
+1:1-1:8 A form label must be associated with a control.

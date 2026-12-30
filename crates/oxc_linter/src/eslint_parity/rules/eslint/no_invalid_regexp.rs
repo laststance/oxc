@@ -25,10 +25,14 @@ const FLAGS: &str = "dgimsuvy";
 
 #[derive(Debug, Default, Clone, Deserialize, JsonSchema)]
 #[serde(rename_all = "camelCase", default, deny_unknown_fields)]
-pub struct NoInvalidRegexp {
+#[schemars(rename = "NoInvalidRegexp")]
+pub struct Config {
     /// Flags that the `RegExp` of the code knows besides the ones of JavaScript.
     allow_constructor_flags: Vec<String>,
 }
+
+#[derive(Debug, Default, Clone)]
+pub struct NoInvalidRegexp(Box<Config>);
 
 declare_oxc_lint!(
     /// ### What it does
@@ -53,7 +57,7 @@ declare_oxc_lint!(
     NoInvalidRegexp,
     eslint,
     correctness,
-    config = NoInvalidRegexp,
+    config = Config,
     version = "1.100.0",
     short_description = "Disallow invalid regular expression strings in `RegExp` constructors.",
 );
@@ -76,7 +80,7 @@ impl NoInvalidRegexp {
     /// `validateRegExpFlags`.
     fn flags_error(&self, flags: &str) -> Option<String> {
         let mut all: Vec<char> = FLAGS.chars().collect();
-        for flag in self.allow_constructor_flags.iter().flat_map(|flags| flags.chars()) {
+        for flag in self.0.allow_constructor_flags.iter().flat_map(|flags| flags.chars()) {
             if !all.contains(&flag) {
                 all.push(flag);
             }
@@ -137,7 +141,8 @@ impl NoInvalidRegexp {
 
 impl Rule for NoInvalidRegexp {
     fn from_configuration(value: serde_json::Value) -> Result<Self, serde_json::Error> {
-        serde_json::from_value::<DefaultRuleConfig<Self>>(value).map(DefaultRuleConfig::into_inner)
+        serde_json::from_value::<DefaultRuleConfig<Config>>(value)
+            .map(|config| Self(Box::new(config.into_inner())))
     }
 
     fn run<'a>(&self, node: &AstNode<'a>, ctx: &LintContext<'a>) {

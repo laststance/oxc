@@ -1,0 +1,4 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+7:13-9:20 `next/script` should not be used in `next/head` component. Move `<Script />` outside of `<Head>` instead. See: https://nextjs.org/docs/messages/no-script-component-in-head

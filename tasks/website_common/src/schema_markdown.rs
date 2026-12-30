@@ -1,5 +1,7 @@
 #![expect(clippy::disallowed_methods)]
 
+use std::sync::LazyLock;
+
 use handlebars::Handlebars;
 use itertools::Itertools;
 use schemars::schema::{
@@ -118,9 +120,11 @@ impl Renderer {
     }
 
     fn get_schema_object(schema: &Schema) -> &SchemaObject {
+        /// An option that takes any value has the schema `true`, which says nothing.
+        static ANY: LazyLock<SchemaObject> = LazyLock::new(SchemaObject::default);
         match schema {
             Schema::Object(schema_object) => schema_object,
-            Schema::Bool(_) => panic!("definition must be an object."),
+            Schema::Bool(_) => &ANY,
         }
     }
 
