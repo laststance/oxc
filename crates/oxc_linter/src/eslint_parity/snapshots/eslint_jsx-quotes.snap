@@ -1,0 +1,15 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+1:10-1:18 Unexpected usage of doublequote.
+1:10-1:15 Unexpected usage of doublequote.
+1:10-1:17 Unexpected usage of singlequote.
+1:10-1:15 Unexpected usage of singlequote.
+1:51-1:66 Unexpected usage of singlequote.
+1:69-1:77 Unexpected usage of singlequote.
+1:93-1:101 Unexpected usage of singlequote.
+1:104-1:110 Unexpected usage of singlequote.
+1:38-1:48 Unexpected usage of singlequote.
+1:69-1:77 Unexpected usage of singlequote.
+1:93-1:101 Unexpected usage of singlequote.
+1:104-1:110 Unexpected usage of singlequote.
