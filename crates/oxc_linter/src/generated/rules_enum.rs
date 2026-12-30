@@ -19,6 +19,7 @@ pub use crate::eslint_parity::rules::storybook::no_renderer_packages::NoRenderer
 pub use crate::eslint_parity::rules::storybook::no_stories_of::NoStoriesOf as EslintParityStorybookNoStoriesOf;
 pub use crate::eslint_parity::rules::storybook::no_title_property_in_meta::NoTitlePropertyInMeta as EslintParityStorybookNoTitlePropertyInMeta;
 pub use crate::eslint_parity::rules::storybook::use_storybook_expect::UseStorybookExpect as EslintParityStorybookUseStorybookExpect;
+pub use crate::eslint_parity::rules::storybook::use_storybook_testing_library::UseStorybookTestingLibrary as EslintParityStorybookUseStorybookTestingLibrary;
 #[cfg(feature = "ruledocs")]
 use crate::rule::RuleInfo;
 pub use crate::rules::eslint::accessor_pairs::AccessorPairs as EslintAccessorPairs;
@@ -1831,6 +1832,9 @@ pub enum RuleEnum {
     EslintParityStorybookNoStoriesOf(EslintParityStorybookNoStoriesOf),
     EslintParityStorybookNoTitlePropertyInMeta(EslintParityStorybookNoTitlePropertyInMeta),
     EslintParityStorybookUseStorybookExpect(EslintParityStorybookUseStorybookExpect),
+    EslintParityStorybookUseStorybookTestingLibrary(
+        EslintParityStorybookUseStorybookTestingLibrary,
+    ),
 }
 const IMPORT_CONSISTENT_TYPE_SPECIFIER_STYLE_ID: usize = 0usize;
 const IMPORT_DEFAULT_ID: usize = 1usize;
@@ -2733,7 +2737,8 @@ const ESLINT_PARITY_STORYBOOK_NO_RENDERER_PACKAGES_ID: usize = 897usize;
 const ESLINT_PARITY_STORYBOOK_NO_STORIES_OF_ID: usize = 898usize;
 const ESLINT_PARITY_STORYBOOK_NO_TITLE_PROPERTY_IN_META_ID: usize = 899usize;
 const ESLINT_PARITY_STORYBOOK_USE_STORYBOOK_EXPECT_ID: usize = 900usize;
-static RULE_NAMES: [&str; 901usize] = [
+const ESLINT_PARITY_STORYBOOK_USE_STORYBOOK_TESTING_LIBRARY_ID: usize = 901usize;
+static RULE_NAMES: [&str; 902usize] = [
     ImportConsistentTypeSpecifierStyle::NAME,
     ImportDefault::NAME,
     ImportExport::NAME,
@@ -3635,6 +3640,7 @@ static RULE_NAMES: [&str; 901usize] = [
     EslintParityStorybookNoStoriesOf::NAME,
     EslintParityStorybookNoTitlePropertyInMeta::NAME,
     EslintParityStorybookUseStorybookExpect::NAME,
+    EslintParityStorybookUseStorybookTestingLibrary::NAME,
 ];
 impl RuleEnum {
     pub fn id(&self) -> usize {
@@ -4695,6 +4701,9 @@ impl RuleEnum {
             }
             Self::EslintParityStorybookUseStorybookExpect(_) => {
                 ESLINT_PARITY_STORYBOOK_USE_STORYBOOK_EXPECT_ID
+            }
+            Self::EslintParityStorybookUseStorybookTestingLibrary(_) => {
+                ESLINT_PARITY_STORYBOOK_USE_STORYBOOK_TESTING_LIBRARY_ID
             }
         }
     }
@@ -5808,6 +5817,9 @@ impl RuleEnum {
             Self::EslintParityStorybookUseStorybookExpect(_) => {
                 EslintParityStorybookUseStorybookExpect::CATEGORY
             }
+            Self::EslintParityStorybookUseStorybookTestingLibrary(_) => {
+                EslintParityStorybookUseStorybookTestingLibrary::CATEGORY
+            }
         }
     }
     #[doc = r" This [`Rule`]'s auto-fix capabilities."]
@@ -6847,6 +6859,9 @@ impl RuleEnum {
             }
             Self::EslintParityStorybookUseStorybookExpect(_) => {
                 EslintParityStorybookUseStorybookExpect::FIX
+            }
+            Self::EslintParityStorybookUseStorybookTestingLibrary(_) => {
+                EslintParityStorybookUseStorybookTestingLibrary::FIX
             }
         }
     }
@@ -8193,6 +8208,9 @@ impl RuleEnum {
             }
             Self::EslintParityStorybookUseStorybookExpect(_) => {
                 EslintParityStorybookUseStorybookExpect::documentation()
+            }
+            Self::EslintParityStorybookUseStorybookTestingLibrary(_) => {
+                EslintParityStorybookUseStorybookTestingLibrary::documentation()
             }
         }
     }
@@ -10811,6 +10829,10 @@ impl RuleEnum {
                 EslintParityStorybookUseStorybookExpect::config_schema(generator)
                     .or_else(|| EslintParityStorybookUseStorybookExpect::schema(generator))
             }
+            Self::EslintParityStorybookUseStorybookTestingLibrary(_) => {
+                EslintParityStorybookUseStorybookTestingLibrary::config_schema(generator)
+                    .or_else(|| EslintParityStorybookUseStorybookTestingLibrary::schema(generator))
+            }
         }
     }
     pub fn plugin_name(&self) -> &'static str {
@@ -11729,6 +11751,9 @@ impl RuleEnum {
             }
             Self::EslintParityStorybookUseStorybookExpect(_) => {
                 EslintParityStorybookUseStorybookExpect::PLUGIN
+            }
+            Self::EslintParityStorybookUseStorybookTestingLibrary(_) => {
+                EslintParityStorybookUseStorybookTestingLibrary::PLUGIN
             }
         }
     }
@@ -13800,6 +13825,7 @@ impl RuleEnum {
             Self::EslintParityStorybookNoStoriesOf(rule) => rule.run(node, ctx),
             Self::EslintParityStorybookNoTitlePropertyInMeta(rule) => rule.run(node, ctx),
             Self::EslintParityStorybookUseStorybookExpect(rule) => rule.run(node, ctx),
+            Self::EslintParityStorybookUseStorybookTestingLibrary(rule) => rule.run(node, ctx),
         }
     }
     pub(crate) fn run<'a, const TIMINGS: bool>(
@@ -14718,6 +14744,7 @@ impl RuleEnum {
             Self::EslintParityStorybookNoStoriesOf(rule) => rule.run_once(ctx),
             Self::EslintParityStorybookNoTitlePropertyInMeta(rule) => rule.run_once(ctx),
             Self::EslintParityStorybookUseStorybookExpect(rule) => rule.run_once(ctx),
+            Self::EslintParityStorybookUseStorybookTestingLibrary(rule) => rule.run_once(ctx),
         }
     }
     pub(crate) fn run_once<const TIMINGS: bool>(
@@ -15634,6 +15661,7 @@ impl RuleEnum {
             Self::EslintParityStorybookNoStoriesOf(rule) => rule.should_run(ctx),
             Self::EslintParityStorybookNoTitlePropertyInMeta(rule) => rule.should_run(ctx),
             Self::EslintParityStorybookUseStorybookExpect(rule) => rule.should_run(ctx),
+            Self::EslintParityStorybookUseStorybookTestingLibrary(rule) => rule.should_run(ctx),
         }
     }
     #[doc = r" Flags describing this rule's capabilities."]
@@ -16699,6 +16727,9 @@ impl RuleEnum {
             }
             Self::EslintParityStorybookUseStorybookExpect(_) => {
                 EslintParityStorybookUseStorybookExpect::FLAGS
+            }
+            Self::EslintParityStorybookUseStorybookTestingLibrary(_) => {
+                EslintParityStorybookUseStorybookTestingLibrary::FLAGS
             }
         }
     }
@@ -17818,6 +17849,9 @@ impl RuleEnum {
             Self::EslintParityStorybookUseStorybookExpect(_) => {
                 EslintParityStorybookUseStorybookExpect::VERSION
             }
+            Self::EslintParityStorybookUseStorybookTestingLibrary(_) => {
+                EslintParityStorybookUseStorybookTestingLibrary::VERSION
+            }
         }
     }
     #[doc = r" Whether this rule declares a configuration type."]
@@ -18863,6 +18897,9 @@ impl RuleEnum {
             Self::EslintParityStorybookUseStorybookExpect(_) => {
                 EslintParityStorybookUseStorybookExpect::INFO
             }
+            Self::EslintParityStorybookUseStorybookTestingLibrary(_) => {
+                EslintParityStorybookUseStorybookTestingLibrary::INFO
+            }
         }
     }
     #[doc = r" A short, one-line summary of what this rule does."]
@@ -19773,6 +19810,7 @@ impl RuleEnum {
             Self::EslintParityStorybookNoStoriesOf(rule) => rule.types_info(),
             Self::EslintParityStorybookNoTitlePropertyInMeta(rule) => rule.types_info(),
             Self::EslintParityStorybookUseStorybookExpect(rule) => rule.types_info(),
+            Self::EslintParityStorybookUseStorybookTestingLibrary(rule) => rule.types_info(),
         }
     }
     pub fn run_info(&self) -> RuleRunFunctionsImplemented {
@@ -20678,6 +20716,7 @@ impl RuleEnum {
             Self::EslintParityStorybookNoStoriesOf(rule) => rule.run_info(),
             Self::EslintParityStorybookNoTitlePropertyInMeta(rule) => rule.run_info(),
             Self::EslintParityStorybookUseStorybookExpect(rule) => rule.run_info(),
+            Self::EslintParityStorybookUseStorybookTestingLibrary(rule) => rule.run_info(),
         }
     }
 }
@@ -21746,6 +21785,9 @@ pub static ESLINT_PARITY_RULES: std::sync::LazyLock<Vec<RuleEnum>> =
             ),
             RuleEnum::EslintParityStorybookUseStorybookExpect(
                 EslintParityStorybookUseStorybookExpect::default(),
+            ),
+            RuleEnum::EslintParityStorybookUseStorybookTestingLibrary(
+                EslintParityStorybookUseStorybookTestingLibrary::default(),
             ),
         ]
     });
