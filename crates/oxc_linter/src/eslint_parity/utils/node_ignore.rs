@@ -7,13 +7,15 @@ use std::fmt::Write as _;
 
 use regress::{Match, Regex};
 
+use crate::eslint_parity::utils::ecma_regex::EcmaRegex;
+
 #[derive(Debug, Clone, Default)]
 pub struct NodeIgnore(Vec<IgnoreRule>);
 
 #[derive(Debug, Clone)]
 struct IgnoreRule {
     is_negative: bool,
-    regex: Regex,
+    regex: EcmaRegex,
 }
 
 impl NodeIgnore {
@@ -38,7 +40,7 @@ impl NodeIgnore {
                     Some(rest) if rest.starts_with(['!', '#']) => rest,
                     _ => pattern,
                 };
-                Regex::with_flags(&regex_source(pattern), "i")
+                EcmaRegex::new(&regex_source(pattern), "i")
                     .map(|regex| IgnoreRule { is_negative, regex })
                     .map_err(|error| format!("Invalid pattern `{pattern}`: {error}"))
             })
@@ -58,7 +60,7 @@ impl NodeIgnore {
     fn test(&self, path: &str) -> bool {
         self.0.iter().fold(false, |is_ignored, rule| {
             // A rule that would not change the result does not run
-            if is_ignored == rule.is_negative && rule.regex.find(path).is_some() {
+            if is_ignored == rule.is_negative && rule.regex.is_match(path) {
                 !rule.is_negative
             } else {
                 is_ignored

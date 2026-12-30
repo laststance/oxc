@@ -209,7 +209,7 @@ impl<'a> ScopeManager<'a> {
             is_typescript: ctx.source_type().is_typescript(),
             is_module: is_module(ctx),
             has_block_scopes: ctx.source_type().is_typescript() || ecma_version(ctx) >= 2015,
-            has_strict_mode: ecma_version(ctx) >= 5,
+            has_strict_mode: has_strict_mode(ctx),
         };
         builder.build(program);
         let mut manager = builder.manager;
@@ -466,6 +466,11 @@ pub fn ecma_version(ctx: &LintContext) -> u64 {
         Some(version) => version,
         None => 2026,
     }
+}
+
+/// Whether the language of the file knows `"use strict"`. ES3 does not, and TypeScript always does.
+pub fn has_strict_mode(ctx: &LintContext) -> bool {
+    ctx.source_type().is_typescript() || ecma_version(ctx) >= 5
 }
 
 /// ECMAScript version that added a global. This is the list in `eslint/conf/globals.js`.
