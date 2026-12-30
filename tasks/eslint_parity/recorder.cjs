@@ -73,7 +73,12 @@ class RecordingRuleTester {
   run(testName, rule, tests) {
     const record = (kind) => (testCase) => {
       const test = typeof testCase === "string" ? { code: testCase } : testCase;
-      if (test == null || typeof test.code !== "string") return;
+      if (test == null) return;
+      // Code built by a helper that did not load is no string. Without a note the case is just gone.
+      if (typeof test.code !== "string") {
+        problems.push(`${testName}: ${kind} case without a string as code`);
+        return;
+      }
       const config = mergeConfig(mergeConfig(mergeConfig(this.constructor.baseConfig, defaultConfig), this.config), test);
       recorded.push({
         testName,
@@ -86,6 +91,7 @@ class RecordingRuleTester {
         language: describeLanguage(config),
         // Some originals mark cases that need another TypeScript or ESLint version
         skip: test.skip === true || undefined,
+        ...(mockedFile !== undefined && { mockedFile }),
       });
     };
     const list = (cases) => (Array.isArray(cases) ? cases : [...(cases ?? [])]).flat(Infinity);
@@ -163,10 +169,21 @@ const anything = new Proxy(function () {}, {
   get: (_, key) => (key === "then" ? undefined : anything),
   apply: () => anything,
 });
+/** What `fs.readFileSync` returns in a test file that mocks `fs`. Its cases carry it. */
+let mockedFile;
+const mockModule = (id, factory) => {
+  if (!/^(node:)?fs$/.test(id)) return;
+  const content = factory?.().readFileSync?.();
+  if (typeof content === "string") mockedFile = content;
+};
+const vi = new Proxy(function () {}, {
+  get: (_, key) => (key === "mock" ? mockModule : key === "then" ? undefined : anything),
+  apply: () => anything,
+});
 const testTools = {
   describe: block, it: block, test: block, suite: block, context: block, specify: block,
   before: hook, beforeAll: hook, beforeEach: hook, after: () => {}, afterAll: () => {}, afterEach: () => {},
-  expect: anything, vi: anything, jest: anything, mock: anything,
+  expect: anything, vi, jest: anything, mock: anything,
 };
 Object.assign(globalThis, testTools);
 

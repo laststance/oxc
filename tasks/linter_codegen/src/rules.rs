@@ -3,7 +3,7 @@ use std::path::Path;
 use convert_case::{Case, Casing};
 
 /// Represents a lint rule entry in the `declare_all_lint_rules!` macro.
-#[derive(PartialEq, Eq, PartialOrd, Ord)]
+#[derive(Clone, PartialEq, Eq, PartialOrd, Ord)]
 pub struct RuleEntry<'e> {
     /// The module name of the rule's plugin, like `eslint` in `eslint::no_debugger::NoDebugger`.
     pub plugin_module_name: &'e str,
@@ -15,9 +15,18 @@ pub struct RuleEntry<'e> {
     pub has_custom_to_configuration: bool,
     /// Whether the rule lives in `src/eslint_parity/rules/` instead of `src/rules/`.
     pub is_eslint_parity: bool,
+    /// Set on the entry that lists a rule under its second name, like `x-no-debugger`.
+    ///
+    /// The struct and its module stay those of the rule, so both names run the same code.
+    pub alias: Option<String>,
 }
 
 impl RuleEntry<'_> {
+    /// Name that the enum variant and the ID constant are made from.
+    pub fn variant_base_name(&self) -> &str {
+        self.alias.as_deref().unwrap_or(self.rule_module_name)
+    }
+
     /// Get the rule's struct name, like `NoDebugger` in `eslint::no_debugger::NoDebugger`.
     pub fn rule_struct_name(&self) -> String {
         self.rule_module_name.to_case(Case::Pascal)
@@ -94,6 +103,7 @@ pub fn get_all_rules(contents: &str) -> Vec<RuleEntry<'_>> {
                 has_custom_from_configuration: true,
                 has_custom_to_configuration: true,
                 is_eslint_parity: false,
+                alias: None,
             });
         }
     }

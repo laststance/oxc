@@ -3,12 +3,15 @@
  *
  * `run-original.mjs` calls it for recorded tests. The property tests call it for generated code.
  */
+import fs from "node:fs";
+import { syncBuiltinESMExports } from "node:module";
 import { isAbsolute, join } from "node:path";
 import * as babelParser from "@babel/eslint-parser";
 import * as typescriptParser from "@typescript-eslint/parser";
 import { Linter as Linter10 } from "eslint";
 import { Linter as Linter9 } from "eslint-9";
 import { loadRules } from "./original-rules.mjs";
+import { MOCK_CWD } from "./runner-case.mjs";
 
 /** These plugins call APIs that ESLint 10 removed, so their peer range stops at ESLint 9. */
 const NEEDS_ESLINT_9 = new Set(["eslint-plugin-import", "eslint-plugin-jsx-a11y", "eslint-plugin-react", "eslint-plugin-sort-keys-fix"]);
@@ -22,9 +25,49 @@ async function load(name) {
 const isTypeScript = (testCase) => /typescript/.test(testCase.language.parser ?? "") || /\.[cm]?tsx?$/.test(testCase.filename ?? "");
 
 /** Applies fixes that do not overlap, the way ESLint does in one pass. */
-function applyFix(code, { range, text }) {
-  // A negative start means the fix removes the byte order mark
-  return code.slice(0, Math.max(0, range[0])) + text + code.slice(range[1]);
+function applyFix(code, { range: [start, end], text }) {
+  // ESLint lints the text without the byte order mark, so ranges count from behind it
+  const bom = code.startsWith("\uFEFF") ? "\uFEFF" : "";
+  const body = code.slice(bom.length);
+  // A negative start means the fix removes the mark
+  const removesBom = (start < 0 && end >= 0) || (start === 0 && text.startsWith("\uFEFF"));
+  return (removesBom ? "" : bom) + body.slice(0, Math.max(0, start)) + text + body.slice(Math.max(0, end));
+}
+
+/**
+ * Names an end that a byte span cannot name by the position it stands for. A few rules end a report
+ * at column 0, which is the line break before that line, or on a line behind the last one, which is
+ * the end of the file.
+ */
+function realEnd(code, { endLine, endColumn }) {
+  const text = code.replace(/^\uFEFF/u, "");
+  const starts = [0, ...Array.from(text.matchAll(/\r\n|[\r\n\u2028\u2029]/gu), (found) => found.index + found[0].length)];
+  if (endLine > starts.length) return { endLine: starts.length, endColumn: text.length - starts.at(-1) + 1 };
+  // ESLint counts columns from 1 in a report, so 0 is one left of the line
+  if (endColumn === 0) return { endLine: endLine - 1, endColumn: starts[endLine - 1] - starts[endLine - 2] };
+  return { endLine, endColumn };
+}
+
+/**
+ * Lints in a fixed folder where every JSON file holds `content`, as a test that mocks `fs` does.
+ *
+ * `lintWithOriginal` calls it for a case with `mockedFile`. The rule would read the real disk
+ * otherwise, and name the folder that the script happened to start in.
+ */
+function withMockedFile(content, lint) {
+  const { readFileSync } = fs;
+  const { cwd } = process;
+  fs.readFileSync = (path, ...rest) => (String(path).endsWith(".json") ? content : readFileSync(path, ...rest));
+  process.cwd = () => MOCK_CWD;
+  // Updates the `import { readFileSync } from "fs"` of the plugins
+  syncBuiltinESMExports();
+  try {
+    return lint();
+  } finally {
+    fs.readFileSync = readFileSync;
+    process.cwd = cwd;
+    syncBuiltinESMExports();
+  }
 }
 
 /**
@@ -39,7 +82,9 @@ export async function lintWithOriginal(name, testCase) {
   const babel = /babel|hermes/.test(language.parser ?? "");
   const cwd = testCase.cwd ?? join(import.meta.dirname, "originals", name.replace("/", "__"));
   const jsx = language.jsx ?? (typescript ? /\.tsx$/.test(testCase.filename ?? "") : true);
-  const ruleId = plugin ? `p/${testCase.rule}` : testCase.rule;
+  // RuleTester runs every rule under this plugin name, and some tests disable their rule by it
+  const pluginName = testCase.code.includes("rule-to-test/") ? "rule-to-test" : plugin ? "p" : undefined;
+  const ruleId = pluginName ? `${pluginName}/${testCase.rule}` : testCase.rule;
   const parserOptions = { ...language.parserOptions, ecmaFeatures: { jsx, globalReturn: language.globalReturn } };
   // A typed test names its project. Its file has to be one that project includes.
   const typedRoot = language.typed ? (language.parserOptions.tsconfigRootDir ?? cwd) : undefined;
@@ -48,7 +93,7 @@ export async function lintWithOriginal(name, testCase) {
   const config = {
     // ESLint skips non-JavaScript files when the only pattern is `**/*`
     files: ["**/*.*", "**/{*,.*}"],
-    ...(plugin && { plugins: { p: { rules } } }),
+    ...(pluginName && { plugins: { [pluginName]: { rules } } }),
     rules: { [ruleId]: ["error", ...testCase.options] },
     settings: testCase.settings ?? {},
     linterOptions: { reportUnusedDisableDirectives: "off" },
@@ -68,7 +113,8 @@ export async function lintWithOriginal(name, testCase) {
   const Linter = NEEDS_ESLINT_9.has(name) || (babel && !typescript) ? Linter9 : Linter10;
   let messages;
   try {
-    messages = new Linter({ cwd }).verify(testCase.code, config, { filename });
+    const verify = () => new Linter({ cwd }).verify(testCase.code, config, { filename });
+    messages = testCase.mockedFile === undefined ? verify() : withMockedFile(testCase.mockedFile, verify);
   } catch (error) {
     return { crash: error.message.split("\n")[0] };
   }
@@ -76,7 +122,8 @@ export async function lintWithOriginal(name, testCase) {
   // Some tests hold TypeScript but name no parser. Oxc reads both, so the original should too.
   if (fatal && !typescript) {
     const retry = await lintWithOriginal(name, { ...testCase, language: { ...language, parser: "@typescript-eslint/parser", jsx: true } });
-    return retry.reports ? retry : { fatal: fatal.message };
+    // Says so, because the Rust runner has to read this code as TypeScript too
+    return retry.reports ? { ...retry, typescript: true } : { fatal: fatal.message };
   }
   if (fatal) return { fatal: fatal.message };
   // Without this check, a file ESLint never linted would count as clean
@@ -90,8 +137,7 @@ export async function lintWithOriginal(name, testCase) {
         message: message.message,
         line: message.line,
         column: message.column,
-        endLine: message.endLine,
-        endColumn: message.endColumn,
+        ...(message.endLine !== undefined && realEnd(testCase.code, message)),
         ...(message.fix && { fixed: applyFix(testCase.code, message.fix) }),
         ...(message.suggestions?.length && {
           suggestions: message.suggestions.map(({ desc, fix }) => ({ message: desc, fixed: applyFix(testCase.code, fix) })),

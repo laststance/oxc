@@ -32,6 +32,8 @@ pub struct LintRuleMeta {
     is_tsgolint_rule: bool,
     is_recommended: bool,
     needs_tokens: bool,
+    /// A second name that the original plugin ships for the same rule
+    alias: Option<LitStr>,
     plugin: Ident,
     category: Ident,
     /// Describes what auto-fixing capabilities the rule has
@@ -127,6 +129,7 @@ impl Parse for LintRuleMeta {
         let mut version: Option<LitStr> = None;
         let mut is_recommended = false;
         let mut needs_tokens = false;
+        let mut alias: Option<LitStr> = None;
         #[cfg(feature = "ruledocs")]
         let mut short_description: Option<ShortDescriptionSource> = None;
         #[cfg(not(feature = "ruledocs"))]
@@ -145,6 +148,11 @@ impl Parse for LintRuleMeta {
                 }
                 "tokens" => {
                     needs_tokens = true;
+                }
+                // alias = "x-no-debugger". `cargo lintgen` reads it too, and lists that name
+                "alias" => {
+                    input.parse::<Token!(=)>()?;
+                    alias.replace(input.parse()?);
                 }
                 "fix" => {
                     if fix.is_some() {
@@ -262,6 +270,7 @@ impl Parse for LintRuleMeta {
             is_tsgolint_rule,
             is_recommended,
             needs_tokens,
+            alias,
             plugin,
             category,
             fix,
@@ -288,6 +297,7 @@ pub fn declare_oxc_lint(metadata: LintRuleMeta) -> TokenStream {
         is_tsgolint_rule,
         is_recommended,
         needs_tokens,
+        alias,
         plugin,
         category,
         fix,
@@ -402,6 +412,12 @@ pub fn declare_oxc_lint(metadata: LintRuleMeta) -> TokenStream {
         }),
     };
 
+    let alias_const = alias.map(|alias| {
+        quote! {
+            const ALIAS: Option<&'static str> = Some(#alias);
+        }
+    });
+
     let version_const = {
         quote! {
             const VERSION: &'static str = #version;
@@ -435,6 +451,8 @@ pub fn declare_oxc_lint(metadata: LintRuleMeta) -> TokenStream {
             const CATEGORY: RuleCategory = #category;
 
             const FLAGS: RuleFlags = #flags;
+
+            #alias_const
 
             #fix
 
