@@ -41,6 +41,9 @@ pub struct Case {
     #[serde(default)]
     pub cwd: PathBuf,
     pub path: PathBuf,
+    /// The original read this file with its TypeScript parser, whatever the extension says.
+    #[serde(default)]
+    pub typescript: bool,
     /// Rules that read other files need the module graph.
     #[serde(default)]
     pub cross_module: bool,
@@ -95,6 +98,7 @@ pub enum Outcome {
 struct CaseFileSystem<'c> {
     pub path: &'c Path,
     pub code: &'c str,
+    pub typescript: bool,
 }
 
 impl RuntimeFileSystem for CaseFileSystem<'_> {
@@ -105,6 +109,7 @@ impl RuntimeFileSystem for CaseFileSystem<'_> {
         allocator: &'a Allocator,
     ) -> io::Result<Source<'a>> {
         if path == self.path {
+            let source_type = source_type.with_typescript(self.typescript);
             return Ok(Source::from_str(self.code, source_type, allocator));
         }
         Source::read_from_file_with_source_type(path, source_type, allocator)
@@ -142,7 +147,10 @@ impl<'c> Positions<'c> {
     fn at(&self, offset: u32) -> (u32, u32) {
         let offset = (offset as usize).min(self.code.len());
         let line = self.line_starts.partition_point(|start| *start <= offset) - 1;
-        let column = self.code[self.line_starts[line]..offset].encode_utf16().count();
+        let line_text = &self.code[self.line_starts[line]..offset];
+        // ESLint counts from behind the byte order mark
+        let line_text = line_text.strip_prefix('\u{feff}').unwrap_or(line_text);
+        let column = line_text.encode_utf16().count();
         (u32::try_from(line).unwrap() + 1, u32::try_from(column).unwrap() + 1)
     }
 }
@@ -222,7 +230,8 @@ pub fn lint(case: &Case) -> Outcome {
 
     let path = case.cwd.join(&case.path);
     let options = LintServiceOptions::new(case.cwd.clone()).with_cross_module(case.cross_module);
-    let file_system = CaseFileSystem { path: &path, code: &case.code };
+    let file_system =
+        CaseFileSystem { path: &path, code: &case.code, typescript: case.typescript };
     let service = LintService::new(linter, options);
     let mut messages = service.run_source(&file_system, vec![Arc::<OsStr>::from(path.as_os_str())]);
 
@@ -276,8 +285,9 @@ pub fn check_recorded_cases(file: &Path, alias: Option<&str>) -> Result<String, 
         if let Some(alias) = alias {
             case.rule = alias.to_string();
         }
+        // Some originals skip test files, so this path must not look like one, as `fixtures/` does
         case.cwd = Path::new(env!("CARGO_MANIFEST_DIR"))
-            .join("src/eslint_parity/fixtures")
+            .join("src/eslint_parity/case_files")
             .join(&case.cwd);
         count += 1;
         let actual = lint(&case);

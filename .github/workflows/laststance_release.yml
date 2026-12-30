@@ -1,0 +1,206 @@
+name: Release @laststance/oxlint
+
+# Builds every platform that `oxlint` ships. Publishes only when asked to, after the checks passed.
+
+on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish to npm. Without it, this run only builds and tests the packages.
+        type: boolean
+        default: false
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.repository == 'laststance/oxc'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            target: x86_64-pc-windows-msvc
+            build: pnpm run build-napi-release --target x86_64-pc-windows-msvc
+
+          - os: windows-latest
+            target: aarch64-pc-windows-msvc
+            build: pnpm run build-napi-release --target aarch64-pc-windows-msvc
+
+          - os: windows-latest
+            target: i686-pc-windows-msvc
+            build: pnpm run build-napi-release --target i686-pc-windows-msvc
+
+          - os: ubuntu-latest
+            target: x86_64-unknown-linux-gnu
+            build: pnpm run build-napi-release --target x86_64-unknown-linux-gnu --use-napi-cross
+
+          - os: ubuntu-latest
+            target: aarch64-unknown-linux-gnu
+            build: pnpm run build-napi-release --target aarch64-unknown-linux-gnu --use-napi-cross
+
+          - os: ubuntu-latest
+            target: armv7-unknown-linux-gnueabihf
+            build: pnpm run build-napi-release --target armv7-unknown-linux-gnueabihf --use-napi-cross
+
+          - os: ubuntu-latest
+            target: x86_64-unknown-linux-musl
+            build: pnpm run build-napi-release --target x86_64-unknown-linux-musl -x
+
+          - os: ubuntu-latest
+            target: aarch64-unknown-linux-musl
+            build: pnpm run build-napi-release --target aarch64-unknown-linux-musl -x
+
+          - os: ubuntu-latest
+            target: armv7-unknown-linux-musleabihf
+            build: pnpm run build-napi-release --target armv7-unknown-linux-musleabihf -x
+
+          - os: macos-latest
+            target: x86_64-apple-darwin
+            build: pnpm run build-napi-release --target x86_64-apple-darwin
+
+          - os: macos-latest
+            target: aarch64-apple-darwin
+            build: pnpm run build-napi-release --target aarch64-apple-darwin
+
+          - os: ubuntu-latest
+            target: aarch64-linux-android
+            build: pnpm run build-napi-release --target aarch64-linux-android
+
+          - os: ubuntu-latest
+            target: armv7-linux-androideabi
+            build: pnpm run build-napi-release --target armv7-linux-androideabi
+
+          - os: ubuntu-latest
+            target: aarch64-unknown-linux-ohos
+            build: pnpm run build-napi-release --target aarch64-unknown-linux-ohos
+
+          - os: ubuntu-latest
+            target: powerpc64le-unknown-linux-gnu
+            build: pnpm run build-napi-release --target powerpc64le-unknown-linux-gnu --use-napi-cross
+
+          - os: ubuntu-latest
+            target: riscv64gc-unknown-linux-gnu
+            build: |
+              sudo apt-get update
+              sudo apt-get install gcc-riscv64-linux-gnu g++-riscv64-linux-gnu -y
+              export TARGET_CC=riscv64-linux-gnu-gcc
+              export CXX=riscv64-linux-gnu-g++
+              pnpm run build-napi-release --target riscv64gc-unknown-linux-gnu
+
+          - os: ubuntu-latest
+            target: riscv64gc-unknown-linux-musl
+            build: pnpm run build-napi-release --target riscv64gc-unknown-linux-musl -x
+
+          - os: ubuntu-latest
+            target: s390x-unknown-linux-gnu
+            build: export CFLAGS="-fuse-ld=lld" && pnpm run build-napi-release --target s390x-unknown-linux-gnu --use-napi-cross
+
+          - os: ubuntu-latest
+            target: x86_64-unknown-freebsd
+            build: pnpm run build-napi-release --target x86_64-unknown-freebsd -x
+
+    name: Build ${{ matrix.target }}
+    runs-on: ${{ matrix.os }}
+    permissions:
+      contents: read
+    env:
+      # Same exception as upstream: `clang` lacks intrinsics that mimalloc needs on Windows
+      TARGET_CC: ${{ !contains(matrix.target, 'pc-windows-msvc') && 'clang' || '' }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - if: ${{ contains(matrix.os, 'windows') }}
+        run: git config --system core.longpaths true
+
+      - uses: taiki-e/checkout-action@7d1e50e93dc4fb3bba58f85018fadf77898aee8b # v1.4.2
+
+      # No Rust cache, so a poisoned cache cannot reach a published binary
+      - uses: oxc-project/setup-node@f46a72f95efdc55273fcd042d61c84e723b2892c # v1.4.1
+
+      # cargo-zigbuild needs Zig. Same versions as upstream, FreeBSD does not link with 0.13
+      - uses: mlugg/setup-zig@d1434d08867e3ee9daa34448df10607b98908d29 # v2.2.1
+        if: ${{ contains(matrix.target, 'musl') || contains(matrix.target, 'freebsd') }}
+        with:
+          version: ${{ contains(matrix.target, 'freebsd') && '0.15.2' || '0.13.0' }}
+      - name: Setup OpenHarmony SDK
+        if: ${{ contains(matrix.target, 'ohos') }}
+        uses: Boshen/setup-ohos-sdk@edb865a89a712f1f15dbad932dfa9cfce849d95c # v1.0.0
+
+      - run: rustup target add ${{ matrix.target }}
+
+      - name: Build the native binding
+        working-directory: apps/oxlint
+        run: ${{ matrix.build }}
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          if-no-files-found: error
+          name: binding-${{ matrix.target }}
+          path: apps/oxlint/src-js/*.node
+
+  package:
+    needs: build
+    name: Test the packages
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: taiki-e/checkout-action@7d1e50e93dc4fb3bba58f85018fadf77898aee8b # v1.4.2
+      - uses: oxc-project/setup-node@f46a72f95efdc55273fcd042d61c84e723b2892c # v1.4.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          path: apps/oxlint/src-js
+          pattern: binding-*
+          merge-multiple: true
+      - run: pnpm run build-js
+        working-directory: apps/oxlint
+      - run: node npm/laststance-oxlint/prepare-package.mjs
+      - name: Every platform of upstream has a binding
+        run: |
+          expected=$(node -p "require('./npm/oxlint/package.json').napi.targets.length")
+          found=$(find npm/laststance-oxlint/out -maxdepth 1 -name 'binding-*' | wc -l)
+          echo "expected $expected, found $found"
+          test "$expected" -eq "$found"
+      - run: node npm/laststance-oxlint/check-package.mjs
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          if-no-files-found: error
+          name: npm-packages
+          path: npm/laststance-oxlint/out
+
+  publish:
+    if: inputs.publish
+    needs: package
+    name: Publish to npm
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # for the release tag
+      id-token: write # for npm trusted publishing
+    steps:
+      - uses: taiki-e/checkout-action@7d1e50e93dc4fb3bba58f85018fadf77898aee8b # v1.4.2
+      - uses: oxc-project/setup-node@f46a72f95efdc55273fcd042d61c84e723b2892c # v1.4.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          path: npm/laststance-oxlint/out
+          name: npm-packages
+      - name: Publish the bindings, then the main package
+        run: |
+          # An install between the two steps would miss its binding, so the main package goes last
+          for package in npm/laststance-oxlint/out/binding-*; do
+            bash .github/scripts/publish-if-needed.sh "$package" --provenance --access public --no-git-checks
+          done
+          node .github/scripts/wait-for-npm-packages.mts npm/laststance-oxlint/out/binding-*
+          bash .github/scripts/publish-if-needed.sh npm/laststance-oxlint/out/oxlint --provenance --access public --no-git-checks
+      - name: Tag the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(node -p "require('./npm/laststance-oxlint/out/oxlint/package.json').version")
+          tag="laststance_oxlint_v$version"
+          gh release view "$tag" >/dev/null 2>&1 || gh release create "$tag" --target "$GITHUB_SHA" --title "@laststance/oxlint $version" --generate-notes
