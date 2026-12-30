@@ -252,8 +252,9 @@ impl<'c> Positions<'c> {
         let offset = (offset as usize).min(self.code.len());
         let line = self.line_starts.partition_point(|start| *start <= offset) - 1;
         let line_text = &self.code[self.line_starts[line]..offset];
-        // ESLint counts from behind the byte order mark
-        let line_text = line_text.strip_prefix('\u{feff}').unwrap_or(line_text);
+        // ESLint counts from behind the byte order mark, which only the first line can have
+        let line_text =
+            line_text.strip_prefix('\u{feff}').filter(|_| line == 0).unwrap_or(line_text);
         let column = line_text.encode_utf16().count();
         (u32::try_from(line).unwrap() + 1, u32::try_from(column).unwrap() + 1)
     }
