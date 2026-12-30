@@ -7455,6 +7455,14 @@ impl RuleRunner for crate::eslint_parity::rules::react::jsx_no_bind::JsxNoBind {
     const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::RunOnce;
 }
 
+impl RuleRunner
+    for crate::eslint_parity::rules::react::jsx_no_duplicate_props::JsxNoDuplicateProps
+{
+    const NODE_TYPES: Option<&AstTypesBitset> =
+        Some(&AstTypesBitset::from_types(&[AstType::JSXOpeningElement]));
+    const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::Run;
+}
+
 impl RuleRunner for crate::eslint_parity::rules::react::jsx_no_leaked_render::JsxNoLeakedRender {
     const NODE_TYPES: Option<&AstTypesBitset> =
         Some(&AstTypesBitset::from_types(&[AstType::JSXExpressionContainer]));
