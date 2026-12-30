@@ -300,4 +300,5 @@ pub(crate) mod typescript {
     pub mod prefer_namespace_keyword;
     pub mod prefer_ts_expect_error;
     pub mod triple_slash_reference;
+    pub mod unified_signatures;
 }
