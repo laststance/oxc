@@ -26,4 +26,5 @@ pub(crate) mod eslint_react {
     pub mod jsx_no_children_prop_with_children;
     pub mod jsx_no_comment_textnodes;
     pub mod jsx_no_key_after_spread;
+    pub mod jsx_no_leaked_dollar;
 }
