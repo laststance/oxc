@@ -2,6 +2,9 @@
 //!
 //! They mirror `eslint/lib/rules/utils/ast-utils.js` and `SourceCode`, for Oxc trees.
 
+use schemars::JsonSchema;
+use serde::Deserialize;
+
 use oxc_ast::{AstKind, ast::*};
 use oxc_parser::{Kind, Token};
 use oxc_semantic::{AstNode, NodeId};
@@ -10,10 +13,109 @@ use oxc_span::{GetSpan, Span};
 use crate::{
     context::LintContext,
     eslint_parity::utils::{
-        ast_utils::static_string_value, estree::nodes_at, estree_nodes::parent,
+        ast_utils::{get_function_name_with_kind, static_string_value},
+        estree::nodes_at,
+        estree_nodes::parent,
         scope_manager::ScopeManager,
     },
 };
+
+/// An option that is either a number or an object, as the `max-*` rules and `complexity` take.
+#[derive(Debug, Clone, Deserialize, JsonSchema)]
+#[serde(untagged)]
+pub enum NumberOr<T> {
+    Number(u64),
+    Object(T),
+}
+
+impl<T: Default> Default for NumberOr<T> {
+    fn default() -> Self {
+        Self::Object(T::default())
+    }
+}
+
+/// The limit that `max` or the older `maximum` of an options object mean.
+///
+/// The originals read `option.maximum || option.max`, so `{ "maximum": 0 }` alone gives no limit
+/// and nothing is reported.
+pub fn limit_of(maximum: Option<u64>, max: Option<u64>, default: u64) -> Option<u64> {
+    if maximum.is_none() && max.is_none() {
+        return Some(default);
+    }
+    maximum.filter(|maximum| *maximum > 0).or(max)
+}
+
+/// `upperCaseFirst` of ESLint's string utilities.
+pub fn upper_case_first(text: &str) -> String {
+    let mut chars = text.chars();
+    chars.next().into_iter().flat_map(char::to_uppercase).chain(chars).collect()
+}
+
+/// Name of a function at the start of a message, for example `Async method 'foo'`.
+pub fn upper_case_function_name<'a>(node: &AstNode<'a>, ctx: &LintContext<'a>) -> String {
+    upper_case_first(&get_function_name_with_kind(node, ctx))
+}
+
+/// Where a rule points at a function, `astUtils.getFunctionHeadLoc`.
+///
+/// It is the `=>` of an arrow function, and else the text from the start of the function or of its
+/// property up to the `(` of the parameters.
+///
+/// @param `node` - A function, an arrow function or a `TSFunctionType`.
+pub fn function_head_span<'a>(node: &AstNode<'a>, ctx: &LintContext<'a>) -> Span {
+    let source_code = ctx.source_code();
+    let span = node.span();
+    let around = parent(node.id(), ctx);
+    let property_start = matches!(
+        around.kind(),
+        AstKind::MethodDefinition(_)
+            | AstKind::PropertyDefinition(_)
+            | AstKind::AccessorProperty(_)
+            | AstKind::ObjectProperty(_)
+            | AstKind::ObjectMethodProperty(_)
+            | AstKind::BindingProperty(_)
+            | AstKind::AssignmentTargetPropertyProperty(_)
+    )
+    .then(|| around.span().start);
+
+    let arrow_before =
+        |offset: u32| source_code.token_before_of(offset, Kind::Arrow).map_or(span, Token::span);
+    let paren_after = |offset: u32| {
+        source_code.token_after_of(offset, Kind::LParen).map_or(span.end, Token::start)
+    };
+    let paren = match node.kind() {
+        AstKind::ArrowFunctionExpression(arrow) if arrow.params.parameters_count() == 1 => {
+            // The only parameter needs no parentheses
+            let first = arrow.params.items.first().map(GetSpan::span);
+            let first = first.or_else(|| arrow.params.rest.as_ref().map(|rest| rest.span));
+            let start = first.map_or(arrow.params.span.start, |first| first.start);
+            source_code
+                .token_before(start)
+                .filter(|token| token.kind() == Kind::LParen)
+                .map_or(start, Token::start)
+        }
+        AstKind::ArrowFunctionExpression(arrow) => {
+            paren_after(arrow.type_parameters.as_ref().map_or(span.start, |types| types.span.end))
+        }
+        AstKind::Function(function) => paren_after(
+            function
+                .type_parameters
+                .as_ref()
+                .map(|types| types.span.end)
+                .or_else(|| function.id.as_ref().map(|id| id.span.end))
+                .unwrap_or(span.start),
+        ),
+        _ => span.start,
+    };
+    match (property_start, node.kind()) {
+        (Some(start), _) => Span::new(start.min(paren), paren),
+        (None, AstKind::ArrowFunctionExpression(arrow)) => arrow_before(arrow.body.span().start),
+        (None, AstKind::TSFunctionType(function)) => {
+            arrow_before(function.return_type.type_annotation.span().start)
+        }
+        (None, _) => Span::new(span.start, paren),
+    }
+}
 
 /// Whether an identifier reads a global that the code does not declare.
 ///
