@@ -2152,6 +2152,7 @@ pub enum RuleEnum {
     EslintParityExpoNoEnvVarDestructuring(EslintParityExpoNoEnvVarDestructuring),
     EslintParityExpoPreferBoxShadow(EslintParityExpoPreferBoxShadow),
     EslintParityExpoUseDomExports(EslintParityExpoUseDomExports),
+    EslintParityImportConsistentTypeSpecifierStyle(EslintParityImportConsistentTypeSpecifierStyle),
     EslintParityImportDynamicImportChunkname(EslintParityImportDynamicImportChunkname),
     EslintParityImportEnforceNodeProtocolUsage(EslintParityImportEnforceNodeProtocolUsage),
     EslintParityImportNoImportModuleExports(EslintParityImportNoImportModuleExports),
@@ -2161,6 +2162,9 @@ pub enum RuleEnum {
     EslintParityImportNoUnresolved(EslintParityImportNoUnresolved),
     EslintParityImportNoUselessPathSegments(EslintParityImportNoUselessPathSegments),
     EslintParityImportOrder(EslintParityImportOrder),
+    EslintParityImportXConsistentTypeSpecifierStyle(
+        EslintParityImportXConsistentTypeSpecifierStyle,
+    ),
     EslintParityImportXDynamicImportChunkname(EslintParityImportXDynamicImportChunkname),
     EslintParityImportXNoImportModuleExports(EslintParityImportXNoImportModuleExports),
     EslintParityImportXNoInternalModules(EslintParityImportXNoInternalModules),
@@ -3440,110 +3444,112 @@ const ESLINT_PARITY_EXPO_NO_DYNAMIC_ENV_VAR_ID: usize = 1118usize;
 const ESLINT_PARITY_EXPO_NO_ENV_VAR_DESTRUCTURING_ID: usize = 1119usize;
 const ESLINT_PARITY_EXPO_PREFER_BOX_SHADOW_ID: usize = 1120usize;
 const ESLINT_PARITY_EXPO_USE_DOM_EXPORTS_ID: usize = 1121usize;
-const ESLINT_PARITY_IMPORT_DYNAMIC_IMPORT_CHUNKNAME_ID: usize = 1122usize;
-const ESLINT_PARITY_IMPORT_ENFORCE_NODE_PROTOCOL_USAGE_ID: usize = 1123usize;
-const ESLINT_PARITY_IMPORT_NO_IMPORT_MODULE_EXPORTS_ID: usize = 1124usize;
-const ESLINT_PARITY_IMPORT_NO_INTERNAL_MODULES_ID: usize = 1125usize;
-const ESLINT_PARITY_IMPORT_NO_RELATIVE_PACKAGES_ID: usize = 1126usize;
-const ESLINT_PARITY_IMPORT_NO_RESTRICTED_PATHS_ID: usize = 1127usize;
-const ESLINT_PARITY_IMPORT_NO_UNRESOLVED_ID: usize = 1128usize;
-const ESLINT_PARITY_IMPORT_NO_USELESS_PATH_SEGMENTS_ID: usize = 1129usize;
-const ESLINT_PARITY_IMPORT_ORDER_ID: usize = 1130usize;
-const ESLINT_PARITY_IMPORT_X_DYNAMIC_IMPORT_CHUNKNAME_ID: usize = 1131usize;
-const ESLINT_PARITY_IMPORT_X_NO_IMPORT_MODULE_EXPORTS_ID: usize = 1132usize;
-const ESLINT_PARITY_IMPORT_X_NO_INTERNAL_MODULES_ID: usize = 1133usize;
-const ESLINT_PARITY_IMPORT_X_NO_RELATIVE_PACKAGES_ID: usize = 1134usize;
-const ESLINT_PARITY_IMPORT_X_NO_RESTRICTED_PATHS_ID: usize = 1135usize;
-const ESLINT_PARITY_IMPORT_X_NO_UNRESOLVED_ID: usize = 1136usize;
-const ESLINT_PARITY_IMPORT_X_NO_USELESS_PATH_SEGMENTS_ID: usize = 1137usize;
-const ESLINT_PARITY_IMPORT_X_ORDER_ID: usize = 1138usize;
-const ESLINT_PARITY_JSX_A_11_Y_ACCESSIBLE_EMOJI_ID: usize = 1139usize;
-const ESLINT_PARITY_JSX_A_11_Y_LABEL_HAS_FOR_ID: usize = 1140usize;
-const ESLINT_PARITY_JSX_A_11_Y_NO_ONCHANGE_ID: usize = 1141usize;
-const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_ALL_MEMO_ID: usize = 1142usize;
-const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_JSX_NO_USELESS_FRAGMENT_ID: usize = 1143usize;
-const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_CONTEXT_PROVIDER_ID: usize = 1144usize;
-const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_DEOPT_USE_CALLBACK_ID: usize = 1145usize;
-const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_DEOPT_USE_MEMO_ID: usize = 1146usize;
-const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_DIRECT_USE_EFFECT_ID: usize = 1147usize;
-const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_DUPLICATE_KEY_ID: usize = 1148usize;
-const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_FORWARD_REF_ID: usize = 1149usize;
-const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_JSX_IIFE_ID: usize = 1150usize;
-const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_JSX_WITHOUT_RETURN_ID: usize = 1151usize;
-const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_MISSING_BUTTON_TYPE_ID: usize = 1152usize;
-const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_MISSING_COMPONENT_DISPLAY_NAME_ID: usize = 1153usize;
-const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_MISSING_KEY_ID: usize = 1154usize;
-const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_NESTED_COMPONENT_DEFINITIONS_ID: usize = 1155usize;
-const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_PROP_DRILLING_ID: usize = 1156usize;
-const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_REACT_CONTEXT_ID: usize = 1157usize;
-const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_SET_STATE_PROP_DRILLING_ID: usize = 1158usize;
-const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_USE_REDUCER_ID: usize = 1159usize;
-const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_PREFER_STABLE_CONTEXT_VALUE_ID: usize = 1160usize;
+const ESLINT_PARITY_IMPORT_CONSISTENT_TYPE_SPECIFIER_STYLE_ID: usize = 1122usize;
+const ESLINT_PARITY_IMPORT_DYNAMIC_IMPORT_CHUNKNAME_ID: usize = 1123usize;
+const ESLINT_PARITY_IMPORT_ENFORCE_NODE_PROTOCOL_USAGE_ID: usize = 1124usize;
+const ESLINT_PARITY_IMPORT_NO_IMPORT_MODULE_EXPORTS_ID: usize = 1125usize;
+const ESLINT_PARITY_IMPORT_NO_INTERNAL_MODULES_ID: usize = 1126usize;
+const ESLINT_PARITY_IMPORT_NO_RELATIVE_PACKAGES_ID: usize = 1127usize;
+const ESLINT_PARITY_IMPORT_NO_RESTRICTED_PATHS_ID: usize = 1128usize;
+const ESLINT_PARITY_IMPORT_NO_UNRESOLVED_ID: usize = 1129usize;
+const ESLINT_PARITY_IMPORT_NO_USELESS_PATH_SEGMENTS_ID: usize = 1130usize;
+const ESLINT_PARITY_IMPORT_ORDER_ID: usize = 1131usize;
+const ESLINT_PARITY_IMPORT_X_CONSISTENT_TYPE_SPECIFIER_STYLE_ID: usize = 1132usize;
+const ESLINT_PARITY_IMPORT_X_DYNAMIC_IMPORT_CHUNKNAME_ID: usize = 1133usize;
+const ESLINT_PARITY_IMPORT_X_NO_IMPORT_MODULE_EXPORTS_ID: usize = 1134usize;
+const ESLINT_PARITY_IMPORT_X_NO_INTERNAL_MODULES_ID: usize = 1135usize;
+const ESLINT_PARITY_IMPORT_X_NO_RELATIVE_PACKAGES_ID: usize = 1136usize;
+const ESLINT_PARITY_IMPORT_X_NO_RESTRICTED_PATHS_ID: usize = 1137usize;
+const ESLINT_PARITY_IMPORT_X_NO_UNRESOLVED_ID: usize = 1138usize;
+const ESLINT_PARITY_IMPORT_X_NO_USELESS_PATH_SEGMENTS_ID: usize = 1139usize;
+const ESLINT_PARITY_IMPORT_X_ORDER_ID: usize = 1140usize;
+const ESLINT_PARITY_JSX_A_11_Y_ACCESSIBLE_EMOJI_ID: usize = 1141usize;
+const ESLINT_PARITY_JSX_A_11_Y_LABEL_HAS_FOR_ID: usize = 1142usize;
+const ESLINT_PARITY_JSX_A_11_Y_NO_ONCHANGE_ID: usize = 1143usize;
+const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_ALL_MEMO_ID: usize = 1144usize;
+const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_JSX_NO_USELESS_FRAGMENT_ID: usize = 1145usize;
+const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_CONTEXT_PROVIDER_ID: usize = 1146usize;
+const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_DEOPT_USE_CALLBACK_ID: usize = 1147usize;
+const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_DEOPT_USE_MEMO_ID: usize = 1148usize;
+const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_DIRECT_USE_EFFECT_ID: usize = 1149usize;
+const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_DUPLICATE_KEY_ID: usize = 1150usize;
+const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_FORWARD_REF_ID: usize = 1151usize;
+const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_JSX_IIFE_ID: usize = 1152usize;
+const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_JSX_WITHOUT_RETURN_ID: usize = 1153usize;
+const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_MISSING_BUTTON_TYPE_ID: usize = 1154usize;
+const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_MISSING_COMPONENT_DISPLAY_NAME_ID: usize = 1155usize;
+const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_MISSING_KEY_ID: usize = 1156usize;
+const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_NESTED_COMPONENT_DEFINITIONS_ID: usize = 1157usize;
+const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_PROP_DRILLING_ID: usize = 1158usize;
+const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_REACT_CONTEXT_ID: usize = 1159usize;
+const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_SET_STATE_PROP_DRILLING_ID: usize = 1160usize;
+const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_USE_REDUCER_ID: usize = 1161usize;
+const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_PREFER_STABLE_CONTEXT_VALUE_ID: usize = 1162usize;
 const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_PREFER_USECALLBACK_FOR_MEMOIZED_COMPONENT_ID: usize =
-    1161usize;
-const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_PREFER_USECALLBACK_MIGHT_WORK_ID: usize = 1162usize;
-const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_PREFER_USEMEMO_FOR_MEMOIZED_COMPONENT_ID: usize =
     1163usize;
-const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_PREFER_USEMEMO_MIGHT_WORK_ID: usize = 1164usize;
-const ESLINT_PARITY_NEXTJS_NO_LOCATION_ASSIGN_RELATIVE_DESTINATION_ID: usize = 1165usize;
-const ESLINT_PARITY_SORT_KEYS_CUSTOM_ORDER_EXPORT_OBJECT_KEYS_ID: usize = 1166usize;
-const ESLINT_PARITY_SORT_KEYS_CUSTOM_ORDER_IMPORT_OBJECT_KEYS_ID: usize = 1167usize;
-const ESLINT_PARITY_SORT_KEYS_CUSTOM_ORDER_OBJECT_KEYS_ID: usize = 1168usize;
-const ESLINT_PARITY_SORT_KEYS_CUSTOM_ORDER_TYPE_KEYS_ID: usize = 1169usize;
-const ESLINT_PARITY_SORT_KEYS_FIX_SORT_KEYS_FIX_ID: usize = 1170usize;
-const ESLINT_PARITY_STORYBOOK_AWAIT_INTERACTIONS_ID: usize = 1171usize;
-const ESLINT_PARITY_STORYBOOK_CONTEXT_IN_PLAY_FUNCTION_ID: usize = 1172usize;
-const ESLINT_PARITY_STORYBOOK_CSF_COMPONENT_ID: usize = 1173usize;
-const ESLINT_PARITY_STORYBOOK_DEFAULT_EXPORTS_ID: usize = 1174usize;
-const ESLINT_PARITY_STORYBOOK_HIERARCHY_SEPARATOR_ID: usize = 1175usize;
-const ESLINT_PARITY_STORYBOOK_META_SATISFIES_TYPE_ID: usize = 1176usize;
-const ESLINT_PARITY_STORYBOOK_NO_REDUNDANT_STORY_NAME_ID: usize = 1177usize;
-const ESLINT_PARITY_STORYBOOK_NO_RENDERER_PACKAGES_ID: usize = 1178usize;
-const ESLINT_PARITY_STORYBOOK_NO_STORIES_OF_ID: usize = 1179usize;
-const ESLINT_PARITY_STORYBOOK_NO_TITLE_PROPERTY_IN_META_ID: usize = 1180usize;
-const ESLINT_PARITY_STORYBOOK_NO_UNINSTALLED_ADDONS_ID: usize = 1181usize;
-const ESLINT_PARITY_STORYBOOK_PREFER_PASCAL_CASE_ID: usize = 1182usize;
-const ESLINT_PARITY_STORYBOOK_STATIC_CSF_PROPERTIES_ID: usize = 1183usize;
-const ESLINT_PARITY_STORYBOOK_STORY_EXPORTS_ID: usize = 1184usize;
-const ESLINT_PARITY_STORYBOOK_USE_STORYBOOK_EXPECT_ID: usize = 1185usize;
-const ESLINT_PARITY_STORYBOOK_USE_STORYBOOK_TESTING_LIBRARY_ID: usize = 1186usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_ACCESS_STATE_IN_SETSTATE_ID: usize = 1187usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_ARRAY_INDEX_KEY_ID: usize = 1188usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_COUNT_ID: usize = 1189usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_FOR_EACH_ID: usize = 1190usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_MAP_ID: usize = 1191usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_ONLY_ID: usize = 1192usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_TO_ARRAY_ID: usize = 1193usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_CLASS_COMPONENT_ID: usize = 1194usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_CLONE_ELEMENT_ID: usize = 1195usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_COMPONENT_WILL_MOUNT_ID: usize = 1196usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_COMPONENT_WILL_RECEIVE_PROPS_ID: usize = 1197usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_COMPONENT_WILL_UPDATE_ID: usize = 1198usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_CONTEXT_PROVIDER_ID: usize = 1199usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_CREATE_REF_ID: usize = 1200usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_DIRECT_MUTATION_STATE_ID: usize = 1201usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_DUPLICATE_KEY_ID: usize = 1202usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_FORWARD_REF_ID: usize = 1203usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_MISSING_COMPONENT_DISPLAY_NAME_ID: usize = 1204usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_MISSING_CONTEXT_DISPLAY_NAME_ID: usize = 1205usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_MISSING_KEY_ID: usize = 1206usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_MISUSED_CAPTURE_OWNER_STACK_ID: usize = 1207usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_NESTED_COMPONENT_DEFINITIONS_ID: usize = 1208usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_NESTED_LAZY_COMPONENT_DECLARATIONS_ID: usize = 1209usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_SET_STATE_IN_COMPONENT_DID_MOUNT_ID: usize = 1210usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_SET_STATE_IN_COMPONENT_DID_UPDATE_ID: usize = 1211usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_SET_STATE_IN_COMPONENT_WILL_UPDATE_ID: usize = 1212usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_UNNECESSARY_USE_PREFIX_ID: usize = 1213usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_UNSAFE_COMPONENT_WILL_MOUNT_ID: usize = 1214usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_UNSAFE_COMPONENT_WILL_RECEIVE_PROPS_ID: usize = 1215usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_UNSAFE_COMPONENT_WILL_UPDATE_ID: usize = 1216usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_UNSTABLE_CONTEXT_VALUE_ID: usize = 1217usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_UNSTABLE_DEFAULT_PROPS_ID: usize = 1218usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_UNUSED_CLASS_COMPONENT_MEMBERS_ID: usize = 1219usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_UNUSED_STATE_ID: usize = 1220usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_USE_CONTEXT_ID: usize = 1221usize;
+const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_PREFER_USECALLBACK_MIGHT_WORK_ID: usize = 1164usize;
+const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_PREFER_USEMEMO_FOR_MEMOIZED_COMPONENT_ID: usize =
+    1165usize;
+const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_PREFER_USEMEMO_MIGHT_WORK_ID: usize = 1166usize;
+const ESLINT_PARITY_NEXTJS_NO_LOCATION_ASSIGN_RELATIVE_DESTINATION_ID: usize = 1167usize;
+const ESLINT_PARITY_SORT_KEYS_CUSTOM_ORDER_EXPORT_OBJECT_KEYS_ID: usize = 1168usize;
+const ESLINT_PARITY_SORT_KEYS_CUSTOM_ORDER_IMPORT_OBJECT_KEYS_ID: usize = 1169usize;
+const ESLINT_PARITY_SORT_KEYS_CUSTOM_ORDER_OBJECT_KEYS_ID: usize = 1170usize;
+const ESLINT_PARITY_SORT_KEYS_CUSTOM_ORDER_TYPE_KEYS_ID: usize = 1171usize;
+const ESLINT_PARITY_SORT_KEYS_FIX_SORT_KEYS_FIX_ID: usize = 1172usize;
+const ESLINT_PARITY_STORYBOOK_AWAIT_INTERACTIONS_ID: usize = 1173usize;
+const ESLINT_PARITY_STORYBOOK_CONTEXT_IN_PLAY_FUNCTION_ID: usize = 1174usize;
+const ESLINT_PARITY_STORYBOOK_CSF_COMPONENT_ID: usize = 1175usize;
+const ESLINT_PARITY_STORYBOOK_DEFAULT_EXPORTS_ID: usize = 1176usize;
+const ESLINT_PARITY_STORYBOOK_HIERARCHY_SEPARATOR_ID: usize = 1177usize;
+const ESLINT_PARITY_STORYBOOK_META_SATISFIES_TYPE_ID: usize = 1178usize;
+const ESLINT_PARITY_STORYBOOK_NO_REDUNDANT_STORY_NAME_ID: usize = 1179usize;
+const ESLINT_PARITY_STORYBOOK_NO_RENDERER_PACKAGES_ID: usize = 1180usize;
+const ESLINT_PARITY_STORYBOOK_NO_STORIES_OF_ID: usize = 1181usize;
+const ESLINT_PARITY_STORYBOOK_NO_TITLE_PROPERTY_IN_META_ID: usize = 1182usize;
+const ESLINT_PARITY_STORYBOOK_NO_UNINSTALLED_ADDONS_ID: usize = 1183usize;
+const ESLINT_PARITY_STORYBOOK_PREFER_PASCAL_CASE_ID: usize = 1184usize;
+const ESLINT_PARITY_STORYBOOK_STATIC_CSF_PROPERTIES_ID: usize = 1185usize;
+const ESLINT_PARITY_STORYBOOK_STORY_EXPORTS_ID: usize = 1186usize;
+const ESLINT_PARITY_STORYBOOK_USE_STORYBOOK_EXPECT_ID: usize = 1187usize;
+const ESLINT_PARITY_STORYBOOK_USE_STORYBOOK_TESTING_LIBRARY_ID: usize = 1188usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_ACCESS_STATE_IN_SETSTATE_ID: usize = 1189usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_ARRAY_INDEX_KEY_ID: usize = 1190usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_COUNT_ID: usize = 1191usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_FOR_EACH_ID: usize = 1192usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_MAP_ID: usize = 1193usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_ONLY_ID: usize = 1194usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_TO_ARRAY_ID: usize = 1195usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_CLASS_COMPONENT_ID: usize = 1196usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_CLONE_ELEMENT_ID: usize = 1197usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_COMPONENT_WILL_MOUNT_ID: usize = 1198usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_COMPONENT_WILL_RECEIVE_PROPS_ID: usize = 1199usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_COMPONENT_WILL_UPDATE_ID: usize = 1200usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_CONTEXT_PROVIDER_ID: usize = 1201usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_CREATE_REF_ID: usize = 1202usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_DIRECT_MUTATION_STATE_ID: usize = 1203usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_DUPLICATE_KEY_ID: usize = 1204usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_FORWARD_REF_ID: usize = 1205usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_MISSING_COMPONENT_DISPLAY_NAME_ID: usize = 1206usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_MISSING_CONTEXT_DISPLAY_NAME_ID: usize = 1207usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_MISSING_KEY_ID: usize = 1208usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_MISUSED_CAPTURE_OWNER_STACK_ID: usize = 1209usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_NESTED_COMPONENT_DEFINITIONS_ID: usize = 1210usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_NESTED_LAZY_COMPONENT_DECLARATIONS_ID: usize = 1211usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_SET_STATE_IN_COMPONENT_DID_MOUNT_ID: usize = 1212usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_SET_STATE_IN_COMPONENT_DID_UPDATE_ID: usize = 1213usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_SET_STATE_IN_COMPONENT_WILL_UPDATE_ID: usize = 1214usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_UNNECESSARY_USE_PREFIX_ID: usize = 1215usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_UNSAFE_COMPONENT_WILL_MOUNT_ID: usize = 1216usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_UNSAFE_COMPONENT_WILL_RECEIVE_PROPS_ID: usize = 1217usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_UNSAFE_COMPONENT_WILL_UPDATE_ID: usize = 1218usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_UNSTABLE_CONTEXT_VALUE_ID: usize = 1219usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_UNSTABLE_DEFAULT_PROPS_ID: usize = 1220usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_UNUSED_CLASS_COMPONENT_MEMBERS_ID: usize = 1221usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_UNUSED_STATE_ID: usize = 1222usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_USE_CONTEXT_ID: usize = 1223usize;
 const UPSTREAM_RULE_COUNT: usize = 889usize;
-static RULE_NAMES: [&str; 1222usize] = [
+static RULE_NAMES: [&str; 1224usize] = [
     ImportConsistentTypeSpecifierStyle::NAME,
     ImportDefault::NAME,
     ImportExport::NAME,
@@ -4666,6 +4672,7 @@ static RULE_NAMES: [&str; 1222usize] = [
     EslintParityExpoNoEnvVarDestructuring::NAME,
     EslintParityExpoPreferBoxShadow::NAME,
     EslintParityExpoUseDomExports::NAME,
+    EslintParityImportConsistentTypeSpecifierStyle::NAME,
     EslintParityImportDynamicImportChunkname::NAME,
     EslintParityImportEnforceNodeProtocolUsage::NAME,
     EslintParityImportNoImportModuleExports::NAME,
@@ -4675,6 +4682,7 @@ static RULE_NAMES: [&str; 1222usize] = [
     EslintParityImportNoUnresolved::NAME,
     EslintParityImportNoUselessPathSegments::NAME,
     EslintParityImportOrder::NAME,
+    EslintParityImportXConsistentTypeSpecifierStyle::NAME,
     EslintParityImportXDynamicImportChunkname::NAME,
     EslintParityImportXNoImportModuleExports::NAME,
     EslintParityImportXNoInternalModules::NAME,
@@ -6370,6 +6378,9 @@ impl RuleEnum {
             }
             Self::EslintParityExpoPreferBoxShadow(_) => ESLINT_PARITY_EXPO_PREFER_BOX_SHADOW_ID,
             Self::EslintParityExpoUseDomExports(_) => ESLINT_PARITY_EXPO_USE_DOM_EXPORTS_ID,
+            Self::EslintParityImportConsistentTypeSpecifierStyle(_) => {
+                ESLINT_PARITY_IMPORT_CONSISTENT_TYPE_SPECIFIER_STYLE_ID
+            }
             Self::EslintParityImportDynamicImportChunkname(_) => {
                 ESLINT_PARITY_IMPORT_DYNAMIC_IMPORT_CHUNKNAME_ID
             }
@@ -6393,6 +6404,9 @@ impl RuleEnum {
                 ESLINT_PARITY_IMPORT_NO_USELESS_PATH_SEGMENTS_ID
             }
             Self::EslintParityImportOrder(_) => ESLINT_PARITY_IMPORT_ORDER_ID,
+            Self::EslintParityImportXConsistentTypeSpecifierStyle(_) => {
+                ESLINT_PARITY_IMPORT_X_CONSISTENT_TYPE_SPECIFIER_STYLE_ID
+            }
             Self::EslintParityImportXDynamicImportChunkname(_) => {
                 ESLINT_PARITY_IMPORT_X_DYNAMIC_IMPORT_CHUNKNAME_ID
             }
@@ -8315,6 +8329,9 @@ impl RuleEnum {
             }
             Self::EslintParityExpoPreferBoxShadow(_) => EslintParityExpoPreferBoxShadow::CATEGORY,
             Self::EslintParityExpoUseDomExports(_) => EslintParityExpoUseDomExports::CATEGORY,
+            Self::EslintParityImportConsistentTypeSpecifierStyle(_) => {
+                EslintParityImportConsistentTypeSpecifierStyle::CATEGORY
+            }
             Self::EslintParityImportDynamicImportChunkname(_) => {
                 EslintParityImportDynamicImportChunkname::CATEGORY
             }
@@ -8338,6 +8355,9 @@ impl RuleEnum {
                 EslintParityImportNoUselessPathSegments::CATEGORY
             }
             Self::EslintParityImportOrder(_) => EslintParityImportOrder::CATEGORY,
+            Self::EslintParityImportXConsistentTypeSpecifierStyle(_) => {
+                EslintParityImportXConsistentTypeSpecifierStyle::CATEGORY
+            }
             Self::EslintParityImportXDynamicImportChunkname(_) => {
                 EslintParityImportXDynamicImportChunkname::CATEGORY
             }
@@ -10168,6 +10188,9 @@ impl RuleEnum {
             }
             Self::EslintParityExpoPreferBoxShadow(_) => EslintParityExpoPreferBoxShadow::FIX,
             Self::EslintParityExpoUseDomExports(_) => EslintParityExpoUseDomExports::FIX,
+            Self::EslintParityImportConsistentTypeSpecifierStyle(_) => {
+                EslintParityImportConsistentTypeSpecifierStyle::FIX
+            }
             Self::EslintParityImportDynamicImportChunkname(_) => {
                 EslintParityImportDynamicImportChunkname::FIX
             }
@@ -10191,6 +10214,9 @@ impl RuleEnum {
                 EslintParityImportNoUselessPathSegments::FIX
             }
             Self::EslintParityImportOrder(_) => EslintParityImportOrder::FIX,
+            Self::EslintParityImportXConsistentTypeSpecifierStyle(_) => {
+                EslintParityImportXConsistentTypeSpecifierStyle::FIX
+            }
             Self::EslintParityImportXDynamicImportChunkname(_) => {
                 EslintParityImportXDynamicImportChunkname::FIX
             }
@@ -12415,6 +12441,9 @@ impl RuleEnum {
             Self::EslintParityExpoUseDomExports(_) => {
                 EslintParityExpoUseDomExports::documentation()
             }
+            Self::EslintParityImportConsistentTypeSpecifierStyle(_) => {
+                EslintParityImportConsistentTypeSpecifierStyle::documentation()
+            }
             Self::EslintParityImportDynamicImportChunkname(_) => {
                 EslintParityImportDynamicImportChunkname::documentation()
             }
@@ -12440,6 +12469,9 @@ impl RuleEnum {
                 EslintParityImportNoUselessPathSegments::documentation()
             }
             Self::EslintParityImportOrder(_) => EslintParityImportOrder::documentation(),
+            Self::EslintParityImportXConsistentTypeSpecifierStyle(_) => {
+                EslintParityImportXConsistentTypeSpecifierStyle::documentation()
+            }
             Self::EslintParityImportXDynamicImportChunkname(_) => {
                 EslintParityImportXDynamicImportChunkname::documentation()
             }
@@ -16292,6 +16324,10 @@ impl RuleEnum {
                 EslintParityExpoUseDomExports::config_schema(generator)
                     .or_else(|| EslintParityExpoUseDomExports::schema(generator))
             }
+            Self::EslintParityImportConsistentTypeSpecifierStyle(_) => {
+                EslintParityImportConsistentTypeSpecifierStyle::config_schema(generator)
+                    .or_else(|| EslintParityImportConsistentTypeSpecifierStyle::schema(generator))
+            }
             Self::EslintParityImportDynamicImportChunkname(_) => {
                 EslintParityImportDynamicImportChunkname::config_schema(generator)
                     .or_else(|| EslintParityImportDynamicImportChunkname::schema(generator))
@@ -16326,6 +16362,10 @@ impl RuleEnum {
             }
             Self::EslintParityImportOrder(_) => EslintParityImportOrder::config_schema(generator)
                 .or_else(|| EslintParityImportOrder::schema(generator)),
+            Self::EslintParityImportXConsistentTypeSpecifierStyle(_) => {
+                EslintParityImportXConsistentTypeSpecifierStyle::config_schema(generator)
+                    .or_else(|| EslintParityImportXConsistentTypeSpecifierStyle::schema(generator))
+            }
             Self::EslintParityImportXDynamicImportChunkname(_) => {
                 EslintParityImportXDynamicImportChunkname::config_schema(generator)
                     .or_else(|| EslintParityImportXDynamicImportChunkname::schema(generator))
@@ -18212,6 +18252,9 @@ impl RuleEnum {
             }
             Self::EslintParityExpoPreferBoxShadow(_) => EslintParityExpoPreferBoxShadow::PLUGIN,
             Self::EslintParityExpoUseDomExports(_) => EslintParityExpoUseDomExports::PLUGIN,
+            Self::EslintParityImportConsistentTypeSpecifierStyle(_) => {
+                EslintParityImportConsistentTypeSpecifierStyle::PLUGIN
+            }
             Self::EslintParityImportDynamicImportChunkname(_) => {
                 EslintParityImportDynamicImportChunkname::PLUGIN
             }
@@ -18235,6 +18278,9 @@ impl RuleEnum {
                 EslintParityImportNoUselessPathSegments::PLUGIN
             }
             Self::EslintParityImportOrder(_) => EslintParityImportOrder::PLUGIN,
+            Self::EslintParityImportXConsistentTypeSpecifierStyle(_) => {
+                EslintParityImportXConsistentTypeSpecifierStyle::PLUGIN
+            }
             Self::EslintParityImportXDynamicImportChunkname(_) => {
                 EslintParityImportXDynamicImportChunkname::PLUGIN
             }
@@ -20182,6 +20228,11 @@ impl RuleEnum {
                     EslintParityEslintReactNoUnstableDefaultProps::from_configuration(value)?,
                 ))
             }
+            Self::EslintParityImportConsistentTypeSpecifierStyle(_) => {
+                Ok(Self::EslintParityImportConsistentTypeSpecifierStyle(
+                    EslintParityImportConsistentTypeSpecifierStyle::from_configuration(value)?,
+                ))
+            }
             Self::EslintParityImportDynamicImportChunkname(_) => {
                 Ok(Self::EslintParityImportDynamicImportChunkname(
                     EslintParityImportDynamicImportChunkname::from_configuration(value)?,
@@ -20223,6 +20274,11 @@ impl RuleEnum {
             Self::EslintParityImportOrder(_) => Ok(Self::EslintParityImportOrder(
                 EslintParityImportOrder::from_configuration(value)?,
             )),
+            Self::EslintParityImportXConsistentTypeSpecifierStyle(_) => {
+                Ok(Self::EslintParityImportXConsistentTypeSpecifierStyle(
+                    EslintParityImportXConsistentTypeSpecifierStyle::from_configuration(value)?,
+                ))
+            }
             Self::EslintParityImportXDynamicImportChunkname(_) => {
                 Ok(Self::EslintParityImportXDynamicImportChunkname(
                     EslintParityImportXDynamicImportChunkname::from_configuration(value)?,
@@ -21504,6 +21560,7 @@ impl RuleEnum {
             Self::EslintParityExpoNoEnvVarDestructuring(rule) => rule.run(node, ctx),
             Self::EslintParityExpoPreferBoxShadow(rule) => rule.run(node, ctx),
             Self::EslintParityExpoUseDomExports(rule) => rule.run(node, ctx),
+            Self::EslintParityImportConsistentTypeSpecifierStyle(rule) => rule.run(node, ctx),
             Self::EslintParityImportDynamicImportChunkname(rule) => rule.run(node, ctx),
             Self::EslintParityImportEnforceNodeProtocolUsage(rule) => rule.run(node, ctx),
             Self::EslintParityImportNoImportModuleExports(rule) => rule.run(node, ctx),
@@ -21513,6 +21570,7 @@ impl RuleEnum {
             Self::EslintParityImportNoUnresolved(rule) => rule.run(node, ctx),
             Self::EslintParityImportNoUselessPathSegments(rule) => rule.run(node, ctx),
             Self::EslintParityImportOrder(rule) => rule.run(node, ctx),
+            Self::EslintParityImportXConsistentTypeSpecifierStyle(rule) => rule.run(node, ctx),
             Self::EslintParityImportXDynamicImportChunkname(rule) => rule.run(node, ctx),
             Self::EslintParityImportXNoImportModuleExports(rule) => rule.run(node, ctx),
             Self::EslintParityImportXNoInternalModules(rule) => rule.run(node, ctx),
@@ -22797,6 +22855,7 @@ impl RuleEnum {
             Self::EslintParityExpoNoEnvVarDestructuring(rule) => rule.run_once(ctx),
             Self::EslintParityExpoPreferBoxShadow(rule) => rule.run_once(ctx),
             Self::EslintParityExpoUseDomExports(rule) => rule.run_once(ctx),
+            Self::EslintParityImportConsistentTypeSpecifierStyle(rule) => rule.run_once(ctx),
             Self::EslintParityImportDynamicImportChunkname(rule) => rule.run_once(ctx),
             Self::EslintParityImportEnforceNodeProtocolUsage(rule) => rule.run_once(ctx),
             Self::EslintParityImportNoImportModuleExports(rule) => rule.run_once(ctx),
@@ -22806,6 +22865,7 @@ impl RuleEnum {
             Self::EslintParityImportNoUnresolved(rule) => rule.run_once(ctx),
             Self::EslintParityImportNoUselessPathSegments(rule) => rule.run_once(ctx),
             Self::EslintParityImportOrder(rule) => rule.run_once(ctx),
+            Self::EslintParityImportXConsistentTypeSpecifierStyle(rule) => rule.run_once(ctx),
             Self::EslintParityImportXDynamicImportChunkname(rule) => rule.run_once(ctx),
             Self::EslintParityImportXNoImportModuleExports(rule) => rule.run_once(ctx),
             Self::EslintParityImportXNoInternalModules(rule) => rule.run_once(ctx),
@@ -24102,6 +24162,7 @@ impl RuleEnum {
             Self::EslintParityExpoNoEnvVarDestructuring(rule) => rule.should_run(ctx),
             Self::EslintParityExpoPreferBoxShadow(rule) => rule.should_run(ctx),
             Self::EslintParityExpoUseDomExports(rule) => rule.should_run(ctx),
+            Self::EslintParityImportConsistentTypeSpecifierStyle(rule) => rule.should_run(ctx),
             Self::EslintParityImportDynamicImportChunkname(rule) => rule.should_run(ctx),
             Self::EslintParityImportEnforceNodeProtocolUsage(rule) => rule.should_run(ctx),
             Self::EslintParityImportNoImportModuleExports(rule) => rule.should_run(ctx),
@@ -24111,6 +24172,7 @@ impl RuleEnum {
             Self::EslintParityImportNoUnresolved(rule) => rule.should_run(ctx),
             Self::EslintParityImportNoUselessPathSegments(rule) => rule.should_run(ctx),
             Self::EslintParityImportOrder(rule) => rule.should_run(ctx),
+            Self::EslintParityImportXConsistentTypeSpecifierStyle(rule) => rule.should_run(ctx),
             Self::EslintParityImportXDynamicImportChunkname(rule) => rule.should_run(ctx),
             Self::EslintParityImportXNoImportModuleExports(rule) => rule.should_run(ctx),
             Self::EslintParityImportXNoInternalModules(rule) => rule.should_run(ctx),
@@ -25849,6 +25911,9 @@ impl RuleEnum {
             }
             Self::EslintParityExpoPreferBoxShadow(_) => EslintParityExpoPreferBoxShadow::FLAGS,
             Self::EslintParityExpoUseDomExports(_) => EslintParityExpoUseDomExports::FLAGS,
+            Self::EslintParityImportConsistentTypeSpecifierStyle(_) => {
+                EslintParityImportConsistentTypeSpecifierStyle::FLAGS
+            }
             Self::EslintParityImportDynamicImportChunkname(_) => {
                 EslintParityImportDynamicImportChunkname::FLAGS
             }
@@ -25872,6 +25937,9 @@ impl RuleEnum {
                 EslintParityImportNoUselessPathSegments::FLAGS
             }
             Self::EslintParityImportOrder(_) => EslintParityImportOrder::FLAGS,
+            Self::EslintParityImportXConsistentTypeSpecifierStyle(_) => {
+                EslintParityImportXConsistentTypeSpecifierStyle::FLAGS
+            }
             Self::EslintParityImportXDynamicImportChunkname(_) => {
                 EslintParityImportXDynamicImportChunkname::FLAGS
             }
@@ -27800,6 +27868,9 @@ impl RuleEnum {
             }
             Self::EslintParityExpoPreferBoxShadow(_) => EslintParityExpoPreferBoxShadow::VERSION,
             Self::EslintParityExpoUseDomExports(_) => EslintParityExpoUseDomExports::VERSION,
+            Self::EslintParityImportConsistentTypeSpecifierStyle(_) => {
+                EslintParityImportConsistentTypeSpecifierStyle::VERSION
+            }
             Self::EslintParityImportDynamicImportChunkname(_) => {
                 EslintParityImportDynamicImportChunkname::VERSION
             }
@@ -27823,6 +27894,9 @@ impl RuleEnum {
                 EslintParityImportNoUselessPathSegments::VERSION
             }
             Self::EslintParityImportOrder(_) => EslintParityImportOrder::VERSION,
+            Self::EslintParityImportXConsistentTypeSpecifierStyle(_) => {
+                EslintParityImportXConsistentTypeSpecifierStyle::VERSION
+            }
             Self::EslintParityImportXDynamicImportChunkname(_) => {
                 EslintParityImportXDynamicImportChunkname::VERSION
             }
@@ -29658,6 +29732,9 @@ impl RuleEnum {
             }
             Self::EslintParityExpoPreferBoxShadow(_) => EslintParityExpoPreferBoxShadow::INFO,
             Self::EslintParityExpoUseDomExports(_) => EslintParityExpoUseDomExports::INFO,
+            Self::EslintParityImportConsistentTypeSpecifierStyle(_) => {
+                EslintParityImportConsistentTypeSpecifierStyle::INFO
+            }
             Self::EslintParityImportDynamicImportChunkname(_) => {
                 EslintParityImportDynamicImportChunkname::INFO
             }
@@ -29681,6 +29758,9 @@ impl RuleEnum {
                 EslintParityImportNoUselessPathSegments::INFO
             }
             Self::EslintParityImportOrder(_) => EslintParityImportOrder::INFO,
+            Self::EslintParityImportXConsistentTypeSpecifierStyle(_) => {
+                EslintParityImportXConsistentTypeSpecifierStyle::INFO
+            }
             Self::EslintParityImportXDynamicImportChunkname(_) => {
                 EslintParityImportXDynamicImportChunkname::INFO
             }
@@ -31079,6 +31159,7 @@ impl RuleEnum {
             Self::EslintParityExpoNoEnvVarDestructuring(rule) => rule.types_info(),
             Self::EslintParityExpoPreferBoxShadow(rule) => rule.types_info(),
             Self::EslintParityExpoUseDomExports(rule) => rule.types_info(),
+            Self::EslintParityImportConsistentTypeSpecifierStyle(rule) => rule.types_info(),
             Self::EslintParityImportDynamicImportChunkname(rule) => rule.types_info(),
             Self::EslintParityImportEnforceNodeProtocolUsage(rule) => rule.types_info(),
             Self::EslintParityImportNoImportModuleExports(rule) => rule.types_info(),
@@ -31088,6 +31169,7 @@ impl RuleEnum {
             Self::EslintParityImportNoUnresolved(rule) => rule.types_info(),
             Self::EslintParityImportNoUselessPathSegments(rule) => rule.types_info(),
             Self::EslintParityImportOrder(rule) => rule.types_info(),
+            Self::EslintParityImportXConsistentTypeSpecifierStyle(rule) => rule.types_info(),
             Self::EslintParityImportXDynamicImportChunkname(rule) => rule.types_info(),
             Self::EslintParityImportXNoImportModuleExports(rule) => rule.types_info(),
             Self::EslintParityImportXNoInternalModules(rule) => rule.types_info(),
@@ -32329,6 +32411,7 @@ impl RuleEnum {
             Self::EslintParityExpoNoEnvVarDestructuring(rule) => rule.run_info(),
             Self::EslintParityExpoPreferBoxShadow(rule) => rule.run_info(),
             Self::EslintParityExpoUseDomExports(rule) => rule.run_info(),
+            Self::EslintParityImportConsistentTypeSpecifierStyle(rule) => rule.run_info(),
             Self::EslintParityImportDynamicImportChunkname(rule) => rule.run_info(),
             Self::EslintParityImportEnforceNodeProtocolUsage(rule) => rule.run_info(),
             Self::EslintParityImportNoImportModuleExports(rule) => rule.run_info(),
@@ -32338,6 +32421,7 @@ impl RuleEnum {
             Self::EslintParityImportNoUnresolved(rule) => rule.run_info(),
             Self::EslintParityImportNoUselessPathSegments(rule) => rule.run_info(),
             Self::EslintParityImportOrder(rule) => rule.run_info(),
+            Self::EslintParityImportXConsistentTypeSpecifierStyle(rule) => rule.run_info(),
             Self::EslintParityImportXDynamicImportChunkname(rule) => rule.run_info(),
             Self::EslintParityImportXNoImportModuleExports(rule) => rule.run_info(),
             Self::EslintParityImportXNoInternalModules(rule) => rule.run_info(),
@@ -34063,6 +34147,9 @@ pub static ESLINT_PARITY_RULES: std::sync::LazyLock<Vec<RuleEnum>> =
             ),
             RuleEnum::EslintParityExpoPreferBoxShadow(EslintParityExpoPreferBoxShadow::default()),
             RuleEnum::EslintParityExpoUseDomExports(EslintParityExpoUseDomExports::default()),
+            RuleEnum::EslintParityImportConsistentTypeSpecifierStyle(
+                EslintParityImportConsistentTypeSpecifierStyle::default(),
+            ),
             RuleEnum::EslintParityImportDynamicImportChunkname(
                 EslintParityImportDynamicImportChunkname::default(),
             ),
@@ -34086,6 +34173,9 @@ pub static ESLINT_PARITY_RULES: std::sync::LazyLock<Vec<RuleEnum>> =
                 EslintParityImportNoUselessPathSegments::default(),
             ),
             RuleEnum::EslintParityImportOrder(EslintParityImportOrder::default()),
+            RuleEnum::EslintParityImportXConsistentTypeSpecifierStyle(
+                EslintParityImportXConsistentTypeSpecifierStyle::default(),
+            ),
             RuleEnum::EslintParityImportXDynamicImportChunkname(
                 EslintParityImportXDynamicImportChunkname::default(),
             ),
@@ -34823,6 +34913,8 @@ pub use crate::eslint_parity::rules::expo::prefer_box_shadow::PreferBoxShadow as
 #[rustfmt::skip]
 pub use crate::eslint_parity::rules::expo::use_dom_exports::UseDomExports as EslintParityExpoUseDomExports;
 #[rustfmt::skip]
+pub use crate::eslint_parity::rules::import::consistent_type_specifier_style::ConsistentTypeSpecifierStyle as EslintParityImportConsistentTypeSpecifierStyle;
+#[rustfmt::skip]
 pub use crate::eslint_parity::rules::import::dynamic_import_chunkname::DynamicImportChunkname as EslintParityImportDynamicImportChunkname;
 #[rustfmt::skip]
 pub use crate::eslint_parity::rules::import::enforce_node_protocol_usage::EnforceNodeProtocolUsage as EslintParityImportEnforceNodeProtocolUsage;
@@ -34840,6 +34932,8 @@ pub use crate::eslint_parity::rules::import::no_unresolved::NoUnresolved as Esli
 pub use crate::eslint_parity::rules::import::no_useless_path_segments::NoUselessPathSegments as EslintParityImportNoUselessPathSegments;
 #[rustfmt::skip]
 pub use crate::eslint_parity::rules::import::order::Order as EslintParityImportOrder;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::import_x::consistent_type_specifier_style::ConsistentTypeSpecifierStyle as EslintParityImportXConsistentTypeSpecifierStyle;
 #[rustfmt::skip]
 pub use crate::eslint_parity::rules::import_x::dynamic_import_chunkname::DynamicImportChunkname as EslintParityImportXDynamicImportChunkname;
 #[rustfmt::skip]

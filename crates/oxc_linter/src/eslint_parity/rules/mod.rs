@@ -243,6 +243,7 @@ pub(crate) mod expo {
     pub mod use_dom_exports;
 }
 pub(crate) mod import {
+    pub mod consistent_type_specifier_style;
     pub mod dynamic_import_chunkname;
     pub mod enforce_node_protocol_usage;
     pub mod no_import_module_exports;
@@ -254,6 +255,7 @@ pub(crate) mod import {
     pub mod order;
 }
 pub(crate) mod import_x {
+    pub mod consistent_type_specifier_style;
     pub mod dynamic_import_chunkname;
     pub mod no_import_module_exports;
     pub mod no_internal_modules;
