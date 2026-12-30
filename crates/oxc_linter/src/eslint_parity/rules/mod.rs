@@ -310,6 +310,7 @@ pub(crate) mod react {
     pub mod static_components;
     pub mod syntax;
     pub mod todo;
+    pub mod unsupported_syntax;
     pub mod use_memo;
     pub mod void_use_memo;
 }
