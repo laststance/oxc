@@ -1,0 +1,25 @@
+[package]
+name = "eslint_parity_fuzz"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+# `cargo fuzz` needs a nightly compiler and its own flags, so this is no member of the main workspace
+[workspace]
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+libfuzzer-sys = "0.4"
+oxc_linter = { path = "../../../crates/oxc_linter", features = ["eslint_parity_cases"] }
+
+[[bin]]
+name = "all_rules"
+path = "fuzz_targets/all_rules.rs"
+test = false
+doc = false
+bench = false
+
+[profile.release]
+debug = 1

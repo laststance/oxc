@@ -8,8 +8,11 @@ use oxc_span::{GetSpan, Span};
 
 use crate::{
     context::LintContext,
-    eslint_parity::utils::browser_security_a::{
-        is_loopback_url, is_reserved_example_url, is_test_file, is_websocket_constructor, js_text,
+    eslint_parity::utils::{
+        browser_security_a::{
+            is_loopback_url, is_reserved_example_url, is_test_file, is_websocket_constructor,
+        },
+        js_text::js_text,
     },
     rule::{DefaultRuleConfig, Rule},
 };

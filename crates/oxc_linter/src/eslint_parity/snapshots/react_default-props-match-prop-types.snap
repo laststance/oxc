@@ -1,0 +1,103 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+11:11-11:21 defaultProp "baz" has no corresponding propTypes declaration.
+3:11-3:23 defaultProp "bar" defined for isRequired propType.
+14:9-14:42 defaultProp "foo" defined for isRequired propType.
+10:11-10:21 defaultProp "bar" defined for isRequired propType.
+12:9-12:54 defaultProp "baz" has no corresponding propTypes declaration.
+7:11-7:21 defaultProp "baz" has no corresponding propTypes declaration.
+14:11-14:21 defaultProp "baz" has no corresponding propTypes declaration.
+12:11-12:43 defaultProp "firstProperty" defined for isRequired propType.
+12:15-12:25 defaultProp "baz" has no corresponding propTypes declaration.
+12:11-12:21 defaultProp "bar" defined for isRequired propType.
+10:11-10:21 defaultProp "foo" defined for isRequired propType.
+10:15-10:27 defaultProp "name" defined for isRequired propType.
+5:32-5:42 defaultProp "foo" defined for isRequired propType.
+9:13-9:29 defaultProp "fooBar" has no corresponding propTypes declaration.
+10:13-10:23 defaultProp "foo" defined for isRequired propType.
+13:13-13:23 defaultProp "bar" defined for isRequired propType.
+12:15-12:25 defaultProp "foo" defined for isRequired propType.
+7:11-7:21 defaultProp "bar" defined for isRequired propType.
+10:11-10:21 defaultProp "baz" has no corresponding propTypes declaration.
+14:11-14:21 defaultProp "foo" defined for isRequired propType.
+15:11-15:21 defaultProp "bar" defined for isRequired propType.
+14:11-14:21 defaultProp "baz" has no corresponding propTypes declaration.
+11:11-11:21 defaultProp "baz" has no corresponding propTypes declaration.
+14:11-14:21 defaultProp "foo" defined for isRequired propType.
+5:32-5:42 defaultProp "foo" defined for isRequired propType.
+13:13-13:23 defaultProp "bar" defined for isRequired propType.
+13:13-13:23 defaultProp "bar" defined for isRequired propType.
+11:15-11:27 defaultProp "baz" has no corresponding propTypes declaration.
+6:11-6:21 defaultProp "baz" has no corresponding propTypes declaration.
+10:11-10:21 defaultProp "foo" defined for isRequired propType.
+10:11-10:21 defaultProp "baz" has no corresponding propTypes declaration.
+15:11-15:21 defaultProp "bar" defined for isRequired propType.
+14:11-14:21 defaultProp "baz" has no corresponding propTypes declaration.
+12:11-12:21 defaultProp "foo" defined for isRequired propType.
+13:13-13:23 defaultProp "baz" has no corresponding propTypes declaration.
+14:9-14:42 defaultProp "baz" has no corresponding propTypes declaration.
+12:15-12:25 defaultProp "baz" has no corresponding propTypes declaration.
+12:11-12:21 defaultProp "bar" defined for isRequired propType.
+9:13-9:29 defaultProp "fooBar" has no corresponding propTypes declaration.
+10:13-10:23 defaultProp "foo" defined for isRequired propType.
+13:13-13:23 defaultProp "baz" has no corresponding propTypes declaration.
+14:9-14:42 defaultProp "foo" defined for isRequired propType.
+12:15-12:25 defaultProp "foo" defined for isRequired propType.
+10:15-10:27 defaultProp "name" defined for isRequired propType.
+13:13-13:23 defaultProp "baz" has no corresponding propTypes declaration.
+14:11-14:21 defaultProp "foo" defined for isRequired propType.
+10:11-10:21 defaultProp "baz" has no corresponding propTypes declaration.
+12:11-12:21 defaultProp "bar" defined for isRequired propType.
+10:11-10:21 defaultProp "baz" has no corresponding propTypes declaration.
+3:11-3:21 defaultProp "foo" defined for isRequired propType.
+1:125-1:129 defaultProp "c" has no corresponding propTypes declaration.
+6:11-6:21 defaultProp "foo" defined for isRequired propType.
+3:11-3:21 defaultProp "foo" defined for isRequired propType.
+12:11-12:43 defaultProp "firstProperty" defined for isRequired propType.
+12:15-12:25 defaultProp "foo" defined for isRequired propType.
+12:11-12:21 defaultProp "foo" defined for isRequired propType.
+7:11-7:21 defaultProp "baz" has no corresponding propTypes declaration.
+14:11-14:21 defaultProp "foo" defined for isRequired propType.
+7:11-7:21 defaultProp "bar" defined for isRequired propType.
+7:11-7:21 defaultProp "bar" defined for isRequired propType.
+9:11-9:21 defaultProp "foo" defined for isRequired propType.
+6:11-6:21 defaultProp "baz" has no corresponding propTypes declaration.
+10:11-10:21 defaultProp "baz" has no corresponding propTypes declaration.
+10:11-10:21 defaultProp "baz" has no corresponding propTypes declaration.
+14:11-14:21 defaultProp "baz" has no corresponding propTypes declaration.
+15:11-15:21 defaultProp "bar" defined for isRequired propType.
+10:11-10:21 defaultProp "baz" has no corresponding propTypes declaration.
+12:9-12:42 defaultProp "foo" defined for isRequired propType.
+3:11-3:21 defaultProp "foo" defined for isRequired propType.
+10:11-10:21 defaultProp "bar" defined for isRequired propType.
+12:9-12:54 defaultProp "baz" has no corresponding propTypes declaration.
+9:11-9:21 defaultProp "foo" defined for isRequired propType.
+12:9-12:42 defaultProp "foo" defined for isRequired propType.
+14:11-14:21 defaultProp "foo" defined for isRequired propType.
+14:9-14:42 defaultProp "baz" has no corresponding propTypes declaration.
+3:11-3:21 defaultProp "foo" defined for isRequired propType.
+12:9-12:42 defaultProp "foo" defined for isRequired propType.
+10:11-10:21 defaultProp "bar" defined for isRequired propType.
+12:9-12:54 defaultProp "baz" has no corresponding propTypes declaration.
+10:15-10:27 defaultProp "name" defined for isRequired propType.
+3:11-3:21 defaultProp "foo" defined for isRequired propType.
+11:15-11:27 defaultProp "baz" has no corresponding propTypes declaration.
+9:11-9:21 defaultProp "foo" defined for isRequired propType.
+12:11-12:21 defaultProp "foo" defined for isRequired propType.
+14:11-14:21 defaultProp "baz" has no corresponding propTypes declaration.
+12:15-12:25 defaultProp "baz" has no corresponding propTypes declaration.
+3:11-3:21 defaultProp "foo" defined for isRequired propType.
+14:9-14:42 defaultProp "foo" defined for isRequired propType.
+10:11-10:21 defaultProp "baz" has no corresponding propTypes declaration.
+14:9-14:42 defaultProp "baz" has no corresponding propTypes declaration.
+3:11-3:23 defaultProp "bar" defined for isRequired propType.
+11:15-11:27 defaultProp "baz" has no corresponding propTypes declaration.
+6:11-6:21 defaultProp "baz" has no corresponding propTypes declaration.
+12:11-12:43 defaultProp "firstProperty" defined for isRequired propType.
+10:11-10:21 defaultProp "baz" has no corresponding propTypes declaration.
+11:11-11:21 defaultProp "baz" has no corresponding propTypes declaration.
+6:11-6:21 defaultProp "foo" defined for isRequired propType.
+7:11-7:21 defaultProp "baz" has no corresponding propTypes declaration.
+14:11-14:21 defaultProp "baz" has no corresponding propTypes declaration.
+3:11-3:23 defaultProp "bar" defined for isRequired propType.

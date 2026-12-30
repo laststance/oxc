@@ -5,9 +5,20 @@
  */
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { filesFolderOf } from "./case-files.mjs";
 import { isFlow, readNotSupported, toRunnerCase } from "./runner-case.mjs";
 
 const ROOT = import.meta.dirname;
+
+/**
+ * Leaves out Babel, whose tree differs from the one of ESLint's own parser: another start of
+ * `Program`, and `importKind` in plain JavaScript. The recorded cases still use it.
+ */
+function withoutBabel(name, testCase) {
+  if (!filesFolderOf(name) || !/babel/.test(testCase.language.parser ?? "")) return testCase;
+  const { parser: _parser, ...language } = testCase.language;
+  return { ...testCase, language };
+}
 
 /**
  * @param name - npm name of the original plugin.
@@ -21,6 +32,9 @@ export function writeSeeds(name, rule) {
   const seeds = readFileSync(join(ROOT, "out/expected", `${fileName}.jsonl`), "utf8").split("\n").filter(Boolean).map((line) => JSON.parse(line))
     // Huge programs make the search slow and add little
     .filter((testCase) => testCase.rule === rule && !isNotSupported(testCase) && testCase.expected?.reports && !isFlow(testCase) && testCase.code.length < 4000)
+    // Babel's parser makes no references for JSX names like `<Comp />`. The parsers of ESLint and
+    // typescript-eslint do, and Oxlint stands for those two. Recorded cases keep their own parser.
+    .map((testCase) => (/babel|hermes/.test(testCase.language.parser ?? "") ? { ...testCase, language: { ...testCase.language, parser: undefined } } : testCase))
     // Most rules also run on TypeScript, but few of their tests do. The original says what is right there
     .flatMap((testCase) => {
       const { language } = testCase;
@@ -30,7 +44,7 @@ export function writeSeeds(name, rule) {
       return [testCase, { ...testCase, language: { ...language, parser: "@typescript-eslint/parser" } }];
     })
     .map((testCase) => {
-      const { expected: _expected, ...original } = testCase;
+      const { expected: _expected, ...original } = withoutBabel(name, testCase);
       // `plain` is the path for a program that the original's own parser can read
       return { original, runner: toRunnerCase(name, plugin, testCase), plain: toRunnerCase(name, plugin, original).path };
     });

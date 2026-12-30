@@ -1,0 +1,1886 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+1:47-1:49 Unexpected empty getter 'foo'.
+1:43-1:45 Unexpected empty static getter 'foo'.
+1:43-1:45 Unexpected empty constructor.
+1:44-1:46 Unexpected empty static method 'foo'.
+1:45-1:47 Unexpected empty static generator method 'foo'.
+1:36-1:38 Unexpected empty method 'foo'.
+1:20-1:22 Unexpected empty getter 'foo'.
+1:33-1:35 Unexpected empty setter 'foo'.
+1:22-1:24 Unexpected empty function.
+1:24-1:26 Unexpected empty constructor.
+1:54-1:56 Unexpected empty static getter 'foo'.
+1:33-1:35 Unexpected empty constructor.
+1:30-1:32 Unexpected empty constructor.
+1:18-1:20 Unexpected empty method 'foo'.
+1:38-1:40 Unexpected empty method 'foo'.
+1:16-1:18 Unexpected empty function 'foo'.
+1:48-1:50 Unexpected empty static getter 'foo'.
+1:41-1:43 Unexpected empty static method 'foo'.
+1:30-1:32 Unexpected empty generator function 'foo'.
+1:38-1:40 Unexpected empty static setter 'foo'.
+1:35-1:37 Unexpected empty constructor.
+1:37-1:39 Unexpected empty function.
+1:44-1:46 Unexpected empty generator method 'foo'.
+1:29-1:31 Unexpected empty generator method 'foo'.
+1:30-1:32 Unexpected empty method 'foo'.
+1:34-1:36 Unexpected empty static method 'foo'.
+1:45-1:47 Unexpected empty static generator method 'foo'.
+1:24-1:26 Unexpected empty static generator method 'foo'.
+1:37-1:39 Unexpected empty setter 'foo'.
+1:49-1:51 Unexpected empty getter 'foo'.
+1:30-1:32 Unexpected empty constructor.
+1:25-1:27 Unexpected empty setter 'foo'.
+1:49-1:51 Unexpected empty async method 'foo'.
+1:30-1:32 Unexpected empty generator function 'foo'.
+1:26-1:28 Unexpected empty getter 'foo'.
+1:27-1:29 Unexpected empty static getter 'foo'.
+1:54-1:56 Unexpected empty setter 'foo'.
+1:48-1:50 Unexpected empty static getter 'foo'.
+1:54-1:56 Unexpected empty static getter 'foo'.
+1:48-1:50 Unexpected empty static setter 'foo'.
+1:28-1:30 Unexpected empty method 'foo'.
+1:30-1:32 Unexpected empty async method 'method'.
+1:53-1:55 Unexpected empty static setter 'foo'.
+1:41-1:43 Unexpected empty constructor.
+1:27-1:29 Unexpected empty method 'foo'.
+1:25-1:27 Unexpected empty setter 'foo'.
+1:25-1:27 Unexpected empty async arrow function.
+1:29-1:31 Unexpected empty static method 'foo'.
+1:53-1:55 Unexpected empty static setter 'foo'.
+1:24-1:26 Unexpected empty static generator method 'foo'.
+1:62-1:64 Unexpected empty static getter 'foo'.
+1:35-1:37 Unexpected empty constructor.
+1:32-1:34 Unexpected empty arrow function.
+1:33-1:35 Unexpected empty constructor.
+1:16-1:18 Unexpected empty function 'foo'.
+1:55-1:57 Unexpected empty async method 'foo'.
+1:55-1:57 Unexpected empty async method 'foo'.
+1:41-1:43 Unexpected empty getter 'foo'.
+1:36-1:38 Unexpected empty getter 'foo'.
+1:32-1:34 Unexpected empty static method 'foo'.
+1:49-1:51 Unexpected empty method 'foo'.
+1:33-1:35 Unexpected empty method 'foo'.
+1:18-1:20 Unexpected empty method 'foo'.
+1:41-1:43 Unexpected empty constructor.
+1:36-1:38 Unexpected empty method 'foo'.
+1:22-1:24 Unexpected empty method 'foo'.
+1:32-1:34 Unexpected empty static setter 'foo'.
+1:36-1:38 Unexpected empty async method 'foo'.
+1:47-1:49 Unexpected empty getter 'foo'.
+1:48-1:50 Unexpected empty static getter 'foo'.
+1:62-1:64 Unexpected empty static getter 'foo'.
+1:40-1:42 Unexpected empty async arrow function.
+1:23-1:25 Unexpected empty generator function.
+1:49-1:51 Unexpected empty getter 'foo'.
+1:32-1:34 Unexpected empty static generator method 'foo'.
+1:38-1:40 Unexpected empty generator function.
+1:44-1:46 Unexpected empty generator method 'foo'.
+1:37-1:39 Unexpected empty method 'foo'.
+1:19-1:21 Unexpected empty generator method 'foo'.
+1:54-1:56 Unexpected empty setter 'foo'.
+1:41-1:43 Unexpected empty setter 'foo'.
+1:56-1:58 Unexpected empty static getter 'foo'.
+1:25-1:27 Unexpected empty method 'foo'.
+1:54-1:56 Unexpected empty setter 'foo'.
+1:23-1:25 Unexpected empty generator function.
+1:17-1:19 Unexpected empty generator method 'foo'.
+1:43-1:45 Unexpected empty constructor.
+1:54-1:56 Unexpected empty setter 'foo'.
+1:41-1:43 Unexpected empty constructor.
+1:38-1:40 Unexpected empty static setter 'foo'.
+1:43-1:45 Unexpected empty async method 'method'.
+1:33-1:35 Unexpected empty method 'foo'.
+1:35-1:37 Unexpected empty constructor.
+1:23-1:25 Unexpected empty generator method 'foo'.
+1:30-1:32 Unexpected empty generator function 'foo'.
+1:39-1:41 Unexpected empty static method 'foo'.
+1:36-1:38 Unexpected empty method 'foo'.
+1:49-1:51 Unexpected empty async method 'foo'.
+1:49-1:51 Unexpected empty method 'foo'.
+1:20-1:22 Unexpected empty getter 'foo'.
+1:19-1:21 Unexpected empty async function 'a'.
+1:37-1:39 Unexpected empty static method 'foo'.
+1:54-1:56 Unexpected empty static getter 'foo'.
+1:60-1:62 Unexpected empty setter 'foo'.
+1:62-1:64 Unexpected empty static getter 'foo'.
+1:55-1:57 Unexpected empty getter 'foo'.
+1:54-1:56 Unexpected empty setter 'foo'.
+1:32-1:34 Unexpected empty static generator method 'foo'.
+1:15-1:17 Unexpected empty method.
+1:28-1:30 Unexpected empty method.
+1:34-1:36 Unexpected empty method.
+1:51-1:53 Unexpected empty method 'a'.
+1:70-1:72 Unexpected empty async method 'b'.
+1:78-1:80 Unexpected empty generator method 'c'.
+1:91-1:93 Unexpected empty async method 'd'.
+1:105-1:107 Unexpected empty async generator method 'e'.
+1:116-1:118 Unexpected empty getter 'f'.
+1:128-1:130 Unexpected empty setter 'f'.
+1:146-1:148 Unexpected empty generator method 'g'.
+1:169-1:171 Unexpected empty async method 'h'.
+1:199-1:201 Unexpected empty constructor.
+1:235-1:237 Unexpected empty static async generator method.
+1:242-1:244 Unexpected empty private method #x.
+1:267-1:269 Unexpected empty static private method #y.
+1:281-1:283 Unexpected empty method 'z'.
+1:308-1:310 Unexpected empty method 'w'.
+1:323-1:325 Unexpected empty method.
+1:328-1:330 Unexpected empty method.
+1:336-1:338 Unexpected empty method 'q'.
+1:342-1:344 Unexpected empty method '1'.
+1:359-1:361 Unexpected empty static getter 's'.
+1:389-1:391 Unexpected empty function.
+1:407-1:409 Unexpected empty function 'k'.
+1:30-1:32 Unexpected empty static generator method 'foo'.
+1:27-1:29 Unexpected empty method 'foo'.
+1:23-1:25 Unexpected empty static method 'foo'.
+1:35-1:37 Unexpected empty static getter 'foo'.
+1:29-1:31 Unexpected empty static method 'foo'.
+1:34-1:36 Unexpected empty static method 'foo'.
+1:31-1:33 Unexpected empty setter 'foo'.
+1:41-1:43 Unexpected empty constructor.
+1:27-1:29 Unexpected empty static getter 'foo'.
+1:46-1:48 Unexpected empty setter 'foo'.
+1:26-1:28 Unexpected empty getter 'foo'.
+1:43-1:45 Unexpected empty constructor.
+1:33-1:35 Unexpected empty static getter 'foo'.
+1:33-1:35 Unexpected empty method 'foo'.
+1:27-1:29 Unexpected empty setter 'foo'.
+1:43-1:45 Unexpected empty static getter 'foo'.
+1:32-1:34 Unexpected empty static generator method 'foo'.
+1:62-1:64 Unexpected empty static getter 'foo'.
+1:37-1:39 Unexpected empty setter 'foo'.
+1:43-1:45 Unexpected empty async method 'method'.
+1:46-1:48 Unexpected empty setter 'foo'.
+1:30-1:32 Unexpected empty static generator method 'foo'.
+1:23-1:25 Unexpected empty static method 'foo'.
+1:15-1:17 Unexpected empty method.
+1:28-1:30 Unexpected empty method.
+1:34-1:36 Unexpected empty method.
+1:51-1:53 Unexpected empty method 'a'.
+1:70-1:72 Unexpected empty async method 'b'.
+1:78-1:80 Unexpected empty generator method 'c'.
+1:91-1:93 Unexpected empty async method 'd'.
+1:105-1:107 Unexpected empty async generator method 'e'.
+1:146-1:148 Unexpected empty generator method 'g'.
+1:169-1:171 Unexpected empty async method 'h'.
+1:235-1:237 Unexpected empty static async generator method.
+1:242-1:244 Unexpected empty private method #x.
+1:267-1:269 Unexpected empty static private method #y.
+1:281-1:283 Unexpected empty method 'z'.
+1:308-1:310 Unexpected empty method 'w'.
+1:323-1:325 Unexpected empty method.
+1:328-1:330 Unexpected empty method.
+1:336-1:338 Unexpected empty method 'q'.
+1:342-1:344 Unexpected empty method '1'.
+1:389-1:391 Unexpected empty function.
+1:407-1:409 Unexpected empty function 'k'.
+1:19-1:21 Unexpected empty async function 'a'.
+1:44-1:46 Unexpected empty static method 'foo'.
+1:61-1:63 Unexpected empty static setter 'foo'.
+1:48-1:50 Unexpected empty static getter 'foo'.
+1:16-1:18 Unexpected empty function 'foo'.
+1:33-1:35 Unexpected empty method 'foo'.
+1:55-1:57 Unexpected empty async method 'foo'.
+1:16-1:18 Unexpected empty function 'foo'.
+1:35-1:37 Unexpected empty constructor.
+1:33-1:35 Unexpected empty static getter 'foo'.
+1:61-1:63 Unexpected empty static setter 'foo'.
+1:41-1:43 Unexpected empty setter 'foo'.
+1:48-1:50 Unexpected empty static setter 'foo'.
+1:31-1:33 Unexpected empty generator method 'foo'.
+1:32-1:34 Unexpected empty arrow function.
+1:32-1:34 Unexpected empty getter 'foo'.
+1:56-1:58 Unexpected empty static getter 'foo'.
+1:17-1:19 Unexpected empty generator method 'foo'.
+1:17-1:19 Unexpected empty generator function 'foo'.
+1:60-1:62 Unexpected empty setter 'foo'.
+1:39-1:41 Unexpected empty static method 'foo'.
+1:19-1:21 Unexpected empty generator method 'foo'.
+1:17-1:19 Unexpected empty generator function 'foo'.
+1:54-1:56 Unexpected empty static getter 'foo'.
+1:37-1:39 Unexpected empty setter 'foo'.
+1:49-1:51 Unexpected empty method 'foo'.
+1:38-1:40 Unexpected empty generator function.
+1:23-1:25 Unexpected empty static method 'foo'.
+1:36-1:38 Unexpected empty method 'foo'.
+1:37-1:39 Unexpected empty function.
+1:30-1:32 Unexpected empty constructor.
+1:54-1:56 Unexpected empty static getter 'foo'.
+1:49-1:51 Unexpected empty async method 'foo'.
+1:52-1:54 Unexpected empty setter 'foo'.
+1:53-1:55 Unexpected empty static setter 'foo'.
+1:34-1:36 Unexpected empty static method 'foo'.
+1:16-1:18 Unexpected empty function 'foo'.
+1:25-1:27 Unexpected empty setter 'foo'.
+1:43-1:45 Unexpected empty constructor.
+1:27-1:29 Unexpected empty static getter 'foo'.
+1:25-1:27 Unexpected empty method 'foo'.
+1:28-1:30 Unexpected empty getter 'foo'.
+1:54-1:56 Unexpected empty setter 'foo'.
+1:36-1:38 Unexpected empty method 'foo'.
+1:16-1:18 Unexpected empty method 'foo'.
+1:55-1:57 Unexpected empty async method 'foo'.
+1:54-1:56 Unexpected empty setter 'foo'.
+1:31-1:33 Unexpected empty async function.
+1:45-1:47 Unexpected empty constructor.
+1:52-1:54 Unexpected empty setter 'foo'.
+1:33-1:35 Unexpected empty static getter 'foo'.
+1:59-1:61 Unexpected empty static setter 'foo'.
+1:27-1:29 Unexpected empty setter 'foo'.
+1:38-1:40 Unexpected empty static setter 'foo'.
+1:33-1:35 Unexpected empty static getter 'foo'.
+1:41-1:43 Unexpected empty getter 'foo'.
+1:43-1:45 Unexpected empty static getter 'foo'.
+1:29-1:31 Unexpected empty generator method 'foo'.
+1:25-1:27 Unexpected empty async method 'bar'.
+1:36-1:38 Unexpected empty method 'foo'.
+1:56-1:58 Unexpected empty static getter 'foo'.
+1:32-1:34 Unexpected empty static setter 'foo'.
+1:39-1:41 Unexpected empty static method 'foo'.
+1:59-1:61 Unexpected empty static setter 'foo'.
+1:49-1:51 Unexpected empty getter 'foo'.
+1:38-1:40 Unexpected empty static setter 'foo'.
+1:54-1:56 Unexpected empty static getter 'foo'.
+1:25-1:27 Unexpected empty method 'foo'.
+1:25-1:27 Unexpected empty setter 'foo'.
+1:52-1:54 Unexpected empty setter 'foo'.
+1:32-1:34 Unexpected empty async function 'a'.
+1:40-1:42 Unexpected empty async arrow function.
+1:32-1:34 Unexpected empty async function 'a'.
+1:47-1:49 Unexpected empty getter 'foo'.
+1:26-1:28 Unexpected empty getter 'foo'.
+1:20-1:22 Unexpected empty getter 'foo'.
+1:19-1:21 Unexpected empty async function 'a'.
+1:53-1:55 Unexpected empty static setter 'foo'.
+1:32-1:34 Unexpected empty arrow function.
+1:16-1:18 Unexpected empty function 'foo'.
+1:61-1:63 Unexpected empty static setter 'foo'.
+1:16-1:18 Unexpected empty function 'foo'.
+1:37-1:39 Unexpected empty setter 'foo'.
+1:27-1:29 Unexpected empty setter 'foo'.
+1:49-1:51 Unexpected empty method 'foo'.
+1:34-1:36 Unexpected empty static method 'foo'.
+1:34-1:36 Unexpected empty static method 'foo'.
+1:49-1:51 Unexpected empty method 'foo'.
+1:33-1:35 Unexpected empty method 'foo'.
+1:60-1:62 Unexpected empty setter 'foo'.
+1:23-1:25 Unexpected empty generator method 'foo'.
+1:30-1:32 Unexpected empty static generator method 'foo'.
+1:27-1:29 Unexpected empty static getter 'foo'.
+1:60-1:62 Unexpected empty setter 'foo'.
+1:48-1:50 Unexpected empty static setter 'foo'.
+1:60-1:62 Unexpected empty setter 'foo'.
+1:48-1:50 Unexpected empty static getter 'foo'.
+1:22-1:24 Unexpected empty method 'foo'.
+1:19-1:21 Unexpected empty generator method 'foo'.
+1:17-1:19 Unexpected empty arrow function.
+1:38-1:40 Unexpected empty generator method 'foo'.
+1:55-1:57 Unexpected empty getter 'foo'.
+1:32-1:34 Unexpected empty static generator method 'foo'.
+1:46-1:48 Unexpected empty setter 'foo'.
+1:31-1:33 Unexpected empty async function.
+1:49-1:51 Unexpected empty async method 'foo'.
+1:19-1:21 Unexpected empty generator method 'foo'.
+1:19-1:21 Unexpected empty async function 'a'.
+1:37-1:39 Unexpected empty setter 'foo'.
+1:34-1:36 Unexpected empty static method 'foo'.
+1:30-1:32 Unexpected empty constructor.
+1:19-1:21 Unexpected empty async function 'a'.
+1:17-1:19 Unexpected empty generator function 'foo'.
+1:44-1:46 Unexpected empty generator method 'foo'.
+1:49-1:51 Unexpected empty async method 'foo'.
+1:52-1:54 Unexpected empty setter 'foo'.
+1:61-1:63 Unexpected empty static setter 'foo'.
+1:38-1:40 Unexpected empty method 'foo'.
+1:36-1:38 Unexpected empty method 'foo'.
+1:55-1:57 Unexpected empty async method 'foo'.
+1:41-1:43 Unexpected empty getter 'foo'.
+1:30-1:32 Unexpected empty generator function 'foo'.
+1:43-1:45 Unexpected empty async function.
+1:45-1:47 Unexpected empty static generator method 'foo'.
+1:49-1:51 Unexpected empty async method 'foo'.
+1:37-1:39 Unexpected empty static generator method 'foo'.
+1:43-1:45 Unexpected empty method 'foo'.
+1:30-1:32 Unexpected empty generator function 'foo'.
+1:45-1:47 Unexpected empty constructor.
+1:16-1:18 Unexpected empty function 'foo'.
+1:32-1:34 Unexpected empty static generator method 'foo'.
+1:23-1:25 Unexpected empty generator method 'foo'.
+1:53-1:55 Unexpected empty static setter 'foo'.
+1:30-1:32 Unexpected empty method 'foo'.
+1:38-1:40 Unexpected empty static setter 'foo'.
+1:37-1:39 Unexpected empty method 'foo'.
+1:37-1:39 Unexpected empty method 'foo'.
+1:62-1:64 Unexpected empty static getter 'foo'.
+1:56-1:58 Unexpected empty static getter 'foo'.
+1:54-1:56 Unexpected empty setter 'foo'.
+1:48-1:50 Unexpected empty static getter 'foo'.
+1:43-1:45 Unexpected empty async method 'method'.
+1:30-1:32 Unexpected empty method 'foo'.
+1:38-1:40 Unexpected empty method 'foo'.
+1:33-1:35 Unexpected empty setter 'foo'.
+1:27-1:29 Unexpected empty setter 'foo'.
+1:16-1:18 Unexpected empty function 'foo'.
+1:59-1:61 Unexpected empty static setter 'foo'.
+1:19-1:21 Unexpected empty async function 'a'.
+1:30-1:32 Unexpected empty method 'foo'.
+1:41-1:43 Unexpected empty static method 'foo'.
+1:36-1:38 Unexpected empty getter 'foo'.
+1:20-1:22 Unexpected empty getter 'foo'.
+1:36-1:38 Unexpected empty getter 'foo'.
+1:18-1:20 Unexpected empty method 'foo'.
+1:38-1:40 Unexpected empty constructor.
+1:41-1:43 Unexpected empty getter 'foo'.
+1:22-1:24 Unexpected empty function.
+1:36-1:38 Unexpected empty method 'foo'.
+1:62-1:64 Unexpected empty static getter 'foo'.
+1:52-1:54 Unexpected empty setter 'foo'.
+1:38-1:40 Unexpected empty method 'foo'.
+1:20-1:22 Unexpected empty getter 'foo'.
+1:33-1:35 Unexpected empty method 'foo'.
+1:18-1:20 Unexpected empty method 'foo'.
+1:23-1:25 Unexpected empty generator function.
+1:41-1:43 Unexpected empty static method 'foo'.
+1:41-1:43 Unexpected empty getter 'foo'.
+1:41-1:43 Unexpected empty static method 'foo'.
+1:54-1:56 Unexpected empty setter 'foo'.
+1:43-1:45 Unexpected empty async method 'method'.
+1:41-1:43 Unexpected empty setter 'foo'.
+1:54-1:56 Unexpected empty setter 'foo'.
+1:40-1:42 Unexpected empty async arrow function.
+1:34-1:36 Unexpected empty generator method 'foo'.
+1:47-1:49 Unexpected empty getter 'foo'.
+1:39-1:41 Unexpected empty static method 'foo'.
+1:41-1:43 Unexpected empty constructor.
+1:36-1:38 Unexpected empty async method 'foo'.
+1:32-1:34 Unexpected empty static method 'foo'.
+1:18-1:20 Unexpected empty method 'foo'.
+1:30-1:32 Unexpected empty async method 'method'.
+1:49-1:51 Unexpected empty getter 'foo'.
+1:27-1:29 Unexpected empty static getter 'foo'.
+1:38-1:40 Unexpected empty method 'foo'.
+1:41-1:43 Unexpected empty constructor.
+1:33-1:35 Unexpected empty constructor.
+1:49-1:51 Unexpected empty async method 'foo'.
+1:44-1:46 Unexpected empty static method 'foo'.
+1:30-1:32 Unexpected empty method 'foo'.
+1:30-1:32 Unexpected empty generator function 'foo'.
+1:30-1:32 Unexpected empty constructor.
+1:22-1:24 Unexpected empty method 'foo'.
+1:43-1:45 Unexpected empty constructor.
+1:24-1:26 Unexpected empty static generator method 'foo'.
+1:34-1:36 Unexpected empty static generator method 'foo'.
+1:45-1:47 Unexpected empty static generator method 'foo'.
+1:25-1:27 Unexpected empty async arrow function.
+1:33-1:35 Unexpected empty constructor.
+1:55-1:57 Unexpected empty getter 'foo'.
+1:22-1:24 Unexpected empty method 'foo'.
+1:60-1:62 Unexpected empty setter 'foo'.
+1:33-1:35 Unexpected empty setter 'foo'.
+1:34-1:36 Unexpected empty method.
+1:78-1:80 Unexpected empty generator method 'c'.
+1:91-1:93 Unexpected empty async method 'd'.
+1:105-1:107 Unexpected empty async generator method 'e'.
+1:116-1:118 Unexpected empty getter 'f'.
+1:128-1:130 Unexpected empty setter 'f'.
+1:146-1:148 Unexpected empty generator method 'g'.
+1:169-1:171 Unexpected empty async method 'h'.
+1:199-1:201 Unexpected empty constructor.
+1:235-1:237 Unexpected empty static async generator method.
+1:242-1:244 Unexpected empty private method #x.
+1:323-1:325 Unexpected empty method.
+1:328-1:330 Unexpected empty method.
+1:336-1:338 Unexpected empty method 'q'.
+1:342-1:344 Unexpected empty method '1'.
+1:359-1:361 Unexpected empty static getter 's'.
+1:36-1:38 Unexpected empty method 'foo'.
+1:45-1:47 Unexpected empty static generator method 'foo'.
+1:67-1:69 Unexpected empty static setter 'foo'.
+1:16-1:18 Unexpected empty method 'foo'.
+1:49-1:51 Unexpected empty method 'foo'.
+1:27-1:29 Unexpected empty setter 'foo'.
+1:54-1:56 Unexpected empty static getter 'foo'.
+1:32-1:34 Unexpected empty static setter 'foo'.
+1:31-1:33 Unexpected empty setter 'foo'.
+1:37-1:39 Unexpected empty static method 'foo'.
+1:32-1:34 Unexpected empty getter 'foo'.
+1:53-1:55 Unexpected empty static setter 'foo'.
+1:35-1:37 Unexpected empty static getter 'foo'.
+1:41-1:43 Unexpected empty static method 'foo'.
+1:49-1:51 Unexpected empty getter 'foo'.
+1:30-1:32 Unexpected empty method 'foo'.
+1:38-1:40 Unexpected empty generator function.
+1:38-1:40 Unexpected empty method 'foo'.
+1:43-1:45 Unexpected empty async function.
+1:43-1:45 Unexpected empty async method 'method'.
+1:16-1:18 Unexpected empty method 'foo'.
+1:30-1:32 Unexpected empty generator function 'foo'.
+1:33-1:35 Unexpected empty method 'foo'.
+1:32-1:34 Unexpected empty arrow function.
+1:30-1:32 Unexpected empty constructor.
+1:36-1:38 Unexpected empty method 'foo'.
+1:37-1:39 Unexpected empty method 'foo'.
+1:25-1:27 Unexpected empty setter 'foo'.
+1:56-1:58 Unexpected empty static getter 'foo'.
+1:32-1:34 Unexpected empty async function 'a'.
+1:54-1:56 Unexpected empty setter 'foo'.
+1:37-1:39 Unexpected empty static method 'foo'.
+1:37-1:39 Unexpected empty function.
+1:43-1:45 Unexpected empty method 'foo'.
+1:23-1:25 Unexpected empty generator function.
+1:34-1:36 Unexpected empty static method 'foo'.
+1:36-1:38 Unexpected empty async method 'foo'.
+1:33-1:35 Unexpected empty static getter 'foo'.
+1:46-1:48 Unexpected empty setter 'foo'.
+1:33-1:35 Unexpected empty method 'foo'.
+1:24-1:26 Unexpected empty static generator method 'foo'.
+1:25-1:27 Unexpected empty method 'foo'.
+1:54-1:56 Unexpected empty static getter 'foo'.
+1:49-1:51 Unexpected empty method 'foo'.
+1:20-1:22 Unexpected empty getter 'foo'.
+1:62-1:64 Unexpected empty static getter 'foo'.
+1:17-1:19 Unexpected empty generator method 'foo'.
+1:39-1:41 Unexpected empty static method 'foo'.
+1:33-1:35 Unexpected empty constructor.
+1:25-1:27 Unexpected empty method 'foo'.
+1:54-1:56 Unexpected empty static getter 'foo'.
+1:45-1:47 Unexpected empty constructor.
+1:43-1:45 Unexpected empty async method 'method'.
+1:38-1:40 Unexpected empty static setter 'foo'.
+1:37-1:39 Unexpected empty setter 'foo'.
+1:34-1:36 Unexpected empty static generator method 'foo'.
+1:36-1:38 Unexpected empty getter 'foo'.
+1:55-1:57 Unexpected empty async method 'foo'.
+1:32-1:34 Unexpected empty static generator method 'foo'.
+1:23-1:25 Unexpected empty static method 'foo'.
+1:26-1:28 Unexpected empty getter 'foo'.
+1:23-1:25 Unexpected empty static method 'foo'.
+1:49-1:51 Unexpected empty method 'foo'.
+1:38-1:40 Unexpected empty static setter 'foo'.
+1:61-1:63 Unexpected empty static setter 'foo'.
+1:32-1:34 Unexpected empty arrow function.
+1:32-1:34 Unexpected empty static method 'foo'.
+1:49-1:51 Unexpected empty method 'foo'.
+1:25-1:27 Unexpected empty method 'foo'.
+1:59-1:61 Unexpected empty static setter 'foo'.
+1:39-1:41 Unexpected empty static method 'foo'.
+1:38-1:40 Unexpected empty method 'foo'.
+1:52-1:54 Unexpected empty setter 'foo'.
+1:55-1:57 Unexpected empty getter 'foo'.
+1:28-1:30 Unexpected empty getter 'foo'.
+1:43-1:45 Unexpected empty static getter 'foo'.
+1:24-1:26 Unexpected empty constructor.
+1:37-1:39 Unexpected empty setter 'foo'.
+1:49-1:51 Unexpected empty async method 'foo'.
+1:55-1:57 Unexpected empty async method 'foo'.
+1:62-1:64 Unexpected empty static getter 'foo'.
+1:59-1:61 Unexpected empty static setter 'foo'.
+1:37-1:39 Unexpected empty static generator method 'foo'.
+1:35-1:37 Unexpected empty constructor.
+1:22-1:24 Unexpected empty getter 'foo'.
+1:37-1:39 Unexpected empty function.
+1:49-1:51 Unexpected empty method 'foo'.
+1:56-1:58 Unexpected empty static getter 'foo'.
+1:60-1:62 Unexpected empty setter 'foo'.
+1:41-1:43 Unexpected empty constructor.
+1:44-1:46 Unexpected empty static method 'foo'.
+1:33-1:35 Unexpected empty constructor.
+1:25-1:27 Unexpected empty method 'foo'.
+1:32-1:34 Unexpected empty static method 'foo'.
+1:49-1:51 Unexpected empty async method 'foo'.
+1:56-1:58 Unexpected empty static getter 'foo'.
+1:47-1:49 Unexpected empty getter 'foo'.
+1:56-1:58 Unexpected empty static getter 'foo'.
+1:67-1:69 Unexpected empty static setter 'foo'.
+1:17-1:19 Unexpected empty arrow function.
+1:53-1:55 Unexpected empty static setter 'foo'.
+1:49-1:51 Unexpected empty method 'foo'.
+1:17-1:19 Unexpected empty arrow function.
+1:41-1:43 Unexpected empty constructor.
+1:38-1:40 Unexpected empty method 'foo'.
+1:39-1:41 Unexpected empty static method 'foo'.
+1:28-1:30 Unexpected empty method 'foo'.
+1:52-1:54 Unexpected empty setter 'foo'.
+1:17-1:19 Unexpected empty generator method 'foo'.
+1:30-1:32 Unexpected empty method 'foo'.
+1:43-1:45 Unexpected empty method 'foo'.
+1:59-1:61 Unexpected empty static setter 'foo'.
+1:49-1:51 Unexpected empty getter 'foo'.
+1:15-1:17 Unexpected empty method.
+1:28-1:30 Unexpected empty method.
+1:34-1:36 Unexpected empty method.
+1:51-1:53 Unexpected empty method 'a'.
+1:70-1:72 Unexpected empty async method 'b'.
+1:116-1:118 Unexpected empty getter 'f'.
+1:128-1:130 Unexpected empty setter 'f'.
+1:199-1:201 Unexpected empty constructor.
+1:242-1:244 Unexpected empty private method #x.
+1:267-1:269 Unexpected empty static private method #y.
+1:281-1:283 Unexpected empty method 'z'.
+1:308-1:310 Unexpected empty method 'w'.
+1:323-1:325 Unexpected empty method.
+1:328-1:330 Unexpected empty method.
+1:336-1:338 Unexpected empty method 'q'.
+1:342-1:344 Unexpected empty method '1'.
+1:359-1:361 Unexpected empty static getter 's'.
+1:389-1:391 Unexpected empty function.
+1:407-1:409 Unexpected empty function 'k'.
+1:43-1:45 Unexpected empty method 'foo'.
+1:37-1:39 Unexpected empty method 'foo'.
+1:40-1:42 Unexpected empty async arrow function.
+1:30-1:32 Unexpected empty constructor.
+1:35-1:37 Unexpected empty constructor.
+1:55-1:57 Unexpected empty getter 'foo'.
+1:36-1:38 Unexpected empty method 'foo'.
+1:39-1:41 Unexpected empty static method 'foo'.
+1:34-1:36 Unexpected empty static generator method 'foo'.
+1:22-1:24 Unexpected empty function.
+1:46-1:48 Unexpected empty setter 'foo'.
+1:28-1:30 Unexpected empty method 'foo'.
+1:40-1:42 Unexpected empty static setter 'foo'.
+1:33-1:35 Unexpected empty constructor.
+1:37-1:39 Unexpected empty static generator method 'foo'.
+1:31-1:33 Unexpected empty setter 'foo'.
+1:35-1:37 Unexpected empty constructor.
+1:33-1:35 Unexpected empty setter 'foo'.
+1:55-1:57 Unexpected empty async method 'foo'.
+1:38-1:40 Unexpected empty constructor.
+1:37-1:39 Unexpected empty function.
+1:30-1:32 Unexpected empty method 'foo'.
+1:36-1:38 Unexpected empty method 'foo'.
+1:40-1:42 Unexpected empty async arrow function.
+1:41-1:43 Unexpected empty constructor.
+1:34-1:36 Unexpected empty generator method 'foo'.
+1:53-1:55 Unexpected empty static setter 'foo'.
+1:24-1:26 Unexpected empty static generator method 'foo'.
+1:43-1:45 Unexpected empty async function.
+1:48-1:50 Unexpected empty static setter 'foo'.
+1:47-1:49 Unexpected empty getter 'foo'.
+1:23-1:25 Unexpected empty static method 'foo'.
+1:55-1:57 Unexpected empty async method 'foo'.
+1:47-1:49 Unexpected empty getter 'foo'.
+1:32-1:34 Unexpected empty static method 'foo'.
+1:35-1:37 Unexpected empty constructor.
+1:23-1:25 Unexpected empty generator method 'foo'.
+1:33-1:35 Unexpected empty method 'foo'.
+1:56-1:58 Unexpected empty static getter 'foo'.
+1:31-1:33 Unexpected empty setter 'foo'.
+1:44-1:46 Unexpected empty static method 'foo'.
+1:16-1:18 Unexpected empty method 'foo'.
+1:54-1:56 Unexpected empty static getter 'foo'.
+1:36-1:38 Unexpected empty async method 'foo'.
+1:33-1:35 Unexpected empty static getter 'foo'.
+1:38-1:40 Unexpected empty method 'foo'.
+1:47-1:49 Unexpected empty getter 'foo'.
+1:60-1:62 Unexpected empty setter 'foo'.
+1:25-1:27 Unexpected empty method 'foo'.
+1:32-1:34 Unexpected empty static method 'foo'.
+1:34-1:36 Unexpected empty static generator method 'foo'.
+1:23-1:25 Unexpected empty generator method 'foo'.
+1:62-1:64 Unexpected empty static getter 'foo'.
+1:79-1:81 Unexpected empty constructor.
+1:118-1:120 Unexpected empty constructor.
+1:156-1:158 Unexpected empty method 'm'.
+1:168-1:170 Unexpected empty method 'n'.
+1:184-1:187 Unexpected empty getter 'g'.
+1:206-1:208 Unexpected empty setter 's'.
+1:228-1:230 Unexpected empty async method 'o'.
+1:241-1:243 Unexpected empty generator method 'p'.
+1:334-1:336 Unexpected empty function 'j'.
+1:380-1:382 Unexpected empty function.
+1:492-1:494 Unexpected empty constructor.
+1:522-1:524 Unexpected empty method 'q'.
+1:48-1:50 Unexpected empty static setter 'foo'.
+1:43-1:45 Unexpected empty async function.
+1:25-1:27 Unexpected empty async method 'bar'.
+1:38-1:40 Unexpected empty method 'foo'.
+1:38-1:40 Unexpected empty static setter 'foo'.
+1:38-1:40 Unexpected empty generator method 'foo'.
+1:18-1:20 Unexpected empty method 'foo'.
+1:40-1:42 Unexpected empty static setter 'foo'.
+1:31-1:33 Unexpected empty generator method 'foo'.
+1:31-1:33 Unexpected empty async function.
+1:35-1:37 Unexpected empty constructor.
+1:49-1:51 Unexpected empty async method 'foo'.
+1:60-1:62 Unexpected empty setter 'foo'.
+1:25-1:27 Unexpected empty setter 'foo'.
+1:23-1:25 Unexpected empty generator method 'foo'.
+1:54-1:56 Unexpected empty setter 'foo'.
+1:59-1:61 Unexpected empty static setter 'foo'.
+1:45-1:47 Unexpected empty constructor.
+1:47-1:49 Unexpected empty getter 'foo'.
+1:33-1:35 Unexpected empty setter 'foo'.
+1:28-1:30 Unexpected empty getter 'foo'.
+1:53-1:55 Unexpected empty static setter 'foo'.
+1:41-1:43 Unexpected empty setter 'foo'.
+1:30-1:32 Unexpected empty method 'foo'.
+1:40-1:42 Unexpected empty static setter 'foo'.
+1:55-1:57 Unexpected empty getter 'foo'.
+1:32-1:34 Unexpected empty getter 'foo'.
+1:47-1:49 Unexpected empty getter 'foo'.
+1:41-1:43 Unexpected empty setter 'foo'.
+1:52-1:54 Unexpected empty setter 'foo'.
+1:53-1:55 Unexpected empty static setter 'foo'.
+1:67-1:69 Unexpected empty static setter 'foo'.
+1:33-1:35 Unexpected empty constructor.
+1:54-1:56 Unexpected empty static getter 'foo'.
+1:22-1:24 Unexpected empty function.
+1:25-1:27 Unexpected empty async method 'bar'.
+1:38-1:40 Unexpected empty method 'foo'.
+1:17-1:19 Unexpected empty generator method 'foo'.
+1:46-1:48 Unexpected empty setter 'foo'.
+1:43-1:45 Unexpected empty constructor.
+1:31-1:33 Unexpected empty generator method 'foo'.
+1:16-1:18 Unexpected empty function 'foo'.
+1:47-1:49 Unexpected empty getter 'foo'.
+1:31-1:33 Unexpected empty setter 'foo'.
+1:33-1:35 Unexpected empty static getter 'foo'.
+1:22-1:24 Unexpected empty function.
+1:54-1:56 Unexpected empty static getter 'foo'.
+1:23-2:2 Unexpected empty function.
+1:38-1:40 Unexpected empty constructor.
+1:38-1:40 Unexpected empty constructor.
+1:37-1:39 Unexpected empty static generator method 'foo'.
+1:55-1:57 Unexpected empty async method 'foo'.
+1:60-1:62 Unexpected empty setter 'foo'.
+1:55-1:57 Unexpected empty async method 'foo'.
+1:41-1:43 Unexpected empty constructor.
+1:54-1:56 Unexpected empty static getter 'foo'.
+1:41-1:43 Unexpected empty setter 'foo'.
+1:38-1:40 Unexpected empty constructor.
+1:16-1:18 Unexpected empty method 'foo'.
+1:62-1:64 Unexpected empty static getter 'foo'.
+1:24-1:26 Unexpected empty constructor.
+1:30-1:32 Unexpected empty static generator method 'foo'.
+1:38-1:40 Unexpected empty generator function.
+1:22-1:24 Unexpected empty function.
+1:48-1:50 Unexpected empty static getter 'foo'.
+1:53-1:55 Unexpected empty static setter 'foo'.
+1:61-1:63 Unexpected empty static setter 'foo'.
+1:37-1:39 Unexpected empty static method 'foo'.
+1:35-1:37 Unexpected empty static getter 'foo'.
+1:22-1:24 Unexpected empty getter 'foo'.
+1:40-1:42 Unexpected empty static setter 'foo'.
+1:37-1:39 Unexpected empty static method 'foo'.
+1:30-1:32 Unexpected empty generator function 'foo'.
+1:16-1:18 Unexpected empty function 'foo'.
+1:17-1:19 Unexpected empty generator method 'foo'.
+1:30-1:32 Unexpected empty constructor.
+1:61-1:63 Unexpected empty static setter 'foo'.
+1:19-1:21 Unexpected empty async function 'a'.
+1:39-1:41 Unexpected empty static method 'foo'.
+1:53-1:55 Unexpected empty static setter 'foo'.
+1:61-1:63 Unexpected empty static setter 'foo'.
+1:28-1:30 Unexpected empty getter 'foo'.
+1:41-1:43 Unexpected empty static method 'foo'.
+1:31-1:33 Unexpected empty async function.
+1:25-1:27 Unexpected empty async arrow function.
+1:33-1:35 Unexpected empty constructor.
+1:46-1:48 Unexpected empty setter 'foo'.
+1:45-1:47 Unexpected empty static generator method 'foo'.
+1:25-1:27 Unexpected empty async method 'bar'.
+1:28-1:30 Unexpected empty method 'foo'.
+1:53-1:55 Unexpected empty static setter 'foo'.
+1:54-1:56 Unexpected empty static getter 'foo'.
+1:54-1:56 Unexpected empty static getter 'foo'.
+1:55-1:57 Unexpected empty getter 'foo'.
+1:48-1:50 Unexpected empty static setter 'foo'.
+1:35-1:37 Unexpected empty constructor.
+1:49-1:51 Unexpected empty method 'foo'.
+1:41-1:43 Unexpected empty getter 'foo'.
+1:40-1:42 Unexpected empty static setter 'foo'.
+1:56-1:58 Unexpected empty static getter 'foo'.
+1:27-1:29 Unexpected empty static getter 'foo'.
+1:29-1:31 Unexpected empty static method 'foo'.
+1:48-1:50 Unexpected empty static setter 'foo'.
+1:45-1:47 Unexpected empty constructor.
+1:41-1:43 Unexpected empty static method 'foo'.
+1:36-1:38 Unexpected empty method 'foo'.
+1:28-1:30 Unexpected empty getter 'foo'.
+1:16-1:18 Unexpected empty function 'foo'.
+1:49-1:51 Unexpected empty method 'foo'.
+1:43-1:45 Unexpected empty constructor.
+1:38-1:40 Unexpected empty method 'foo'.
+1:39-1:41 Unexpected empty static method 'foo'.
+1:41-1:43 Unexpected empty getter 'foo'.
+1:37-1:39 Unexpected empty function.
+1:17-1:19 Unexpected empty generator function 'foo'.
+1:16-1:18 Unexpected empty method 'foo'.
+1:17-1:19 Unexpected empty generator function 'foo'.
+1:19-1:21 Unexpected empty generator method 'foo'.
+1:37-1:39 Unexpected empty function.
+1:17-1:19 Unexpected empty generator function 'foo'.
+1:30-1:32 Unexpected empty method 'foo'.
+1:25-1:27 Unexpected empty async arrow function.
+1:44-1:46 Unexpected empty static method 'foo'.
+1:32-1:34 Unexpected empty getter 'foo'.
+1:16-1:18 Unexpected empty function 'foo'.
+1:26-1:28 Unexpected empty getter 'foo'.
+1:32-1:34 Unexpected empty arrow function.
+1:25-1:27 Unexpected empty async method 'bar'.
+1:31-1:33 Unexpected empty async function.
+1:33-1:35 Unexpected empty constructor.
+1:32-1:34 Unexpected empty arrow function.
+1:52-1:54 Unexpected empty setter 'foo'.
+1:56-1:58 Unexpected empty static getter 'foo'.
+1:43-1:45 Unexpected empty async function.
+1:44-1:46 Unexpected empty generator method 'foo'.
+1:44-1:46 Unexpected empty static method 'foo'.
+1:30-1:32 Unexpected empty method 'foo'.
+1:23-1:25 Unexpected empty generator function.
+1:25-1:27 Unexpected empty setter 'foo'.
+1:49-1:51 Unexpected empty getter 'foo'.
+1:61-1:63 Unexpected empty static setter 'foo'.
+1:27-1:29 Unexpected empty setter 'foo'.
+1:27-1:29 Unexpected empty static getter 'foo'.
+1:49-1:51 Unexpected empty method 'foo'.
+1:22-1:24 Unexpected empty getter 'foo'.
+1:60-1:62 Unexpected empty setter 'foo'.
+1:60-1:62 Unexpected empty setter 'foo'.
+1:56-1:58 Unexpected empty static getter 'foo'.
+1:35-1:37 Unexpected empty constructor.
+1:54-1:56 Unexpected empty setter 'foo'.
+1:48-1:50 Unexpected empty static getter 'foo'.
+1:37-1:39 Unexpected empty function.
+1:61-1:63 Unexpected empty static setter 'foo'.
+1:41-1:43 Unexpected empty getter 'foo'.
+1:30-1:32 Unexpected empty method 'foo'.
+1:36-1:38 Unexpected empty getter 'foo'.
+1:32-1:34 Unexpected empty static generator method 'foo'.
+1:32-1:34 Unexpected empty async function 'a'.
+1:54-1:56 Unexpected empty static getter 'foo'.
+1:41-1:43 Unexpected empty constructor.
+1:39-1:41 Unexpected empty static method 'foo'.
+1:48-1:50 Unexpected empty static getter 'foo'.
+1:25-1:27 Unexpected empty async arrow function.
+1:32-1:34 Unexpected empty getter 'foo'.
+1:56-1:58 Unexpected empty static getter 'foo'.
+1:60-1:62 Unexpected empty setter 'foo'.
+1:55-1:57 Unexpected empty async method 'foo'.
+1:28-1:30 Unexpected empty getter 'foo'.
+1:37-1:39 Unexpected empty static method 'foo'.
+1:38-1:40 Unexpected empty generator method 'foo'.
+1:22-1:24 Unexpected empty method 'foo'.
+1:55-1:57 Unexpected empty getter 'foo'.
+1:52-1:54 Unexpected empty setter 'foo'.
+1:16-1:18 Unexpected empty method 'foo'.
+1:46-1:48 Unexpected empty setter 'foo'.
+1:61-1:63 Unexpected empty static setter 'foo'.
+1:43-1:45 Unexpected empty constructor.
+1:43-1:45 Unexpected empty async method 'method'.
+1:27-1:29 Unexpected empty method 'foo'.
+1:59-1:61 Unexpected empty static setter 'foo'.
+1:43-1:45 Unexpected empty static getter 'foo'.
+1:29-1:31 Unexpected empty generator method 'foo'.
+1:62-1:64 Unexpected empty static getter 'foo'.
+1:32-1:34 Unexpected empty static setter 'foo'.
+1:55-1:57 Unexpected empty getter 'foo'.
+1:49-1:51 Unexpected empty method 'foo'.
+1:46-1:48 Unexpected empty setter 'foo'.
+1:31-1:33 Unexpected empty setter 'foo'.
+1:38-1:40 Unexpected empty generator method 'foo'.
+1:45-1:47 Unexpected empty constructor.
+1:32-1:34 Unexpected empty async function 'a'.
+1:67-1:69 Unexpected empty static setter 'foo'.
+1:33-1:35 Unexpected empty setter 'foo'.
+1:67-1:69 Unexpected empty static setter 'foo'.
+1:37-1:39 Unexpected empty method 'foo'.
+1:25-1:27 Unexpected empty setter 'foo'.
+1:38-1:40 Unexpected empty generator function.
+1:41-1:43 Unexpected empty constructor.
+1:17-1:20 Unexpected empty method 'foo'.
+1:20-1:22 Unexpected empty getter 'foo'.
+1:53-1:55 Unexpected empty static setter 'foo'.
+1:33-1:35 Unexpected empty constructor.
+1:49-1:51 Unexpected empty getter 'foo'.
+1:53-1:55 Unexpected empty static setter 'foo'.
+1:27-1:29 Unexpected empty method 'foo'.
+1:54-1:56 Unexpected empty static getter 'foo'.
+1:35-1:37 Unexpected empty static getter 'foo'.
+1:46-1:48 Unexpected empty setter 'foo'.
+1:49-1:51 Unexpected empty getter 'foo'.
+1:31-1:33 Unexpected empty generator method 'foo'.
+1:17-1:19 Unexpected empty generator function 'foo'.
+1:29-1:31 Unexpected empty static method 'foo'.
+1:38-1:40 Unexpected empty method 'foo'.
+1:54-1:56 Unexpected empty static getter 'foo'.
+1:61-1:63 Unexpected empty static setter 'foo'.
+1:31-1:33 Unexpected empty setter 'foo'.
+1:61-1:63 Unexpected empty static setter 'foo'.
+1:53-1:55 Unexpected empty static setter 'foo'.
+1:30-1:32 Unexpected empty static generator method 'foo'.
+1:17-1:19 Unexpected empty arrow function.
+1:45-1:47 Unexpected empty static generator method 'foo'.
+1:28-1:30 Unexpected empty method 'foo'.
+1:38-1:40 Unexpected empty generator function.
+1:59-1:61 Unexpected empty static setter 'foo'.
+1:34-1:36 Unexpected empty generator method 'foo'.
+1:48-1:50 Unexpected empty static getter 'foo'.
+1:25-1:27 Unexpected empty async arrow function.
+1:24-1:26 Unexpected empty static generator method 'foo'.
+2:8-3:3 Unexpected empty method 'foo'.
+1:48-1:50 Unexpected empty static setter 'foo'.
+1:56-1:58 Unexpected empty static getter 'foo'.
+1:29-1:31 Unexpected empty generator method 'foo'.
+1:44-1:46 Unexpected empty generator method 'foo'.
+1:32-1:34 Unexpected empty static method 'foo'.
+1:41-1:43 Unexpected empty setter 'foo'.
+1:54-1:56 Unexpected empty setter 'foo'.
+1:35-1:37 Unexpected empty static getter 'foo'.
+1:44-1:46 Unexpected empty generator method 'foo'.
+1:67-1:69 Unexpected empty static setter 'foo'.
+1:35-1:37 Unexpected empty constructor.
+1:38-1:40 Unexpected empty generator method 'foo'.
+1:33-1:35 Unexpected empty method 'foo'.
+1:30-1:32 Unexpected empty method 'foo'.
+1:25-1:27 Unexpected empty async method 'bar'.
+1:30-1:32 Unexpected empty async method 'method'.
+1:43-1:45 Unexpected empty constructor.
+1:46-1:48 Unexpected empty setter 'foo'.
+1:30-1:32 Unexpected empty method 'foo'.
+1:33-1:35 Unexpected empty constructor.
+1:43-1:45 Unexpected empty method 'foo'.
+1:27-1:29 Unexpected empty method 'foo'.
+1:32-1:34 Unexpected empty static setter 'foo'.
+1:30-1:32 Unexpected empty async method 'method'.
+1:46-1:48 Unexpected empty setter 'foo'.
+1:30-1:32 Unexpected empty method 'foo'.
+1:56-1:58 Unexpected empty static getter 'foo'.
+1:43-1:45 Unexpected empty method 'foo'.
+1:49-1:51 Unexpected empty method 'foo'.
+1:23-1:25 Unexpected empty static method 'foo'.
+1:36-1:38 Unexpected empty getter 'foo'.
+1:43-1:45 Unexpected empty method 'foo'.
+1:47-1:49 Unexpected empty getter 'foo'.
+1:27-1:29 Unexpected empty method 'foo'.
+1:49-1:51 Unexpected empty async method 'foo'.
+1:17-1:19 Unexpected empty generator method 'foo'.
+1:49-1:51 Unexpected empty async method 'foo'.
+1:55-1:57 Unexpected empty getter 'foo'.
+1:30-1:32 Unexpected empty method 'foo'.
+1:59-1:61 Unexpected empty static setter 'foo'.
+1:37-1:39 Unexpected empty function.
+1:47-1:49 Unexpected empty getter 'foo'.
+1:46-1:48 Unexpected empty setter 'foo'.
+1:19-1:21 Unexpected empty async function 'a'.
+1:41-1:43 Unexpected empty getter 'foo'.
+1:48-1:50 Unexpected empty static getter 'foo'.
+1:47-1:49 Unexpected empty getter 'foo'.
+1:16-1:18 Unexpected empty method 'foo'.
+1:62-1:64 Unexpected empty static getter 'foo'.
+1:31-1:33 Unexpected empty generator method 'foo'.
+1:30-1:32 Unexpected empty method 'foo'.
+1:29-1:31 Unexpected empty generator method 'foo'.
+1:38-1:40 Unexpected empty method 'foo'.
+1:62-1:64 Unexpected empty static getter 'foo'.
+1:36-1:38 Unexpected empty async method 'foo'.
+1:22-1:24 Unexpected empty getter 'foo'.
+1:59-1:61 Unexpected empty static setter 'foo'.
+1:56-1:58 Unexpected empty static getter 'foo'.
+1:33-1:35 Unexpected empty constructor.
+1:16-1:18 Unexpected empty function 'foo'.
+1:49-1:51 Unexpected empty async method 'foo'.
+1:25-1:27 Unexpected empty setter 'foo'.
+1:30-1:32 Unexpected empty method 'foo'.
+1:27-1:29 Unexpected empty method 'foo'.
+1:28-1:30 Unexpected empty method 'foo'.
+1:17-1:19 Unexpected empty arrow function.
+1:54-1:56 Unexpected empty setter 'foo'.
+1:59-1:61 Unexpected empty static setter 'foo'.
+1:45-1:47 Unexpected empty static generator method 'foo'.
+1:30-1:32 Unexpected empty constructor.
+1:34-1:36 Unexpected empty generator method 'foo'.
+1:48-1:50 Unexpected empty static getter 'foo'.
+1:41-1:43 Unexpected empty getter 'foo'.
+1:41-1:43 Unexpected empty static method 'foo'.
+1:48-1:50 Unexpected empty static setter 'foo'.
+1:61-1:63 Unexpected empty static setter 'foo'.
+1:54-1:56 Unexpected empty static getter 'foo'.
+1:53-1:55 Unexpected empty static setter 'foo'.
+1:32-1:34 Unexpected empty arrow function.
+1:43-1:45 Unexpected empty method 'foo'.
+1:25-1:27 Unexpected empty method 'foo'.
+1:48-1:50 Unexpected empty static setter 'foo'.
+1:52-1:54 Unexpected empty setter 'foo'.
+1:38-1:40 Unexpected empty generator function.
+1:49-1:51 Unexpected empty getter 'foo'.
+1:49-1:51 Unexpected empty method 'foo'.
+1:33-1:35 Unexpected empty method 'foo'.
+1:41-1:43 Unexpected empty getter 'foo'.
+1:28-1:30 Unexpected empty method 'foo'.
+1:32-1:34 Unexpected empty getter 'foo'.
+1:26-1:28 Unexpected empty getter 'foo'.
+1:53-1:55 Unexpected empty static setter 'foo'.
+1:60-1:62 Unexpected empty setter 'foo'.
+1:28-1:30 Unexpected empty getter 'foo'.
+1:43-1:45 Unexpected empty async method 'method'.
+1:48-1:50 Unexpected empty static getter 'foo'.
+1:30-1:32 Unexpected empty method 'foo'.
+1:38-1:40 Unexpected empty constructor.
+1:60-1:62 Unexpected empty setter 'foo'.
+1:23-1:25 Unexpected empty static method 'foo'.
+1:24-1:26 Unexpected empty constructor.
+1:41-1:43 Unexpected empty setter 'foo'.
+1:24-1:26 Unexpected empty static generator method 'foo'.
+1:43-1:45 Unexpected empty constructor.
+1:16-1:18 Unexpected empty function 'foo'.
+1:30-1:32 Unexpected empty method 'foo'.
+1:30-1:32 Unexpected empty constructor.
+1:17-1:19 Unexpected empty generator function 'foo'.
+1:49-1:51 Unexpected empty getter 'foo'.
+1:34-1:36 Unexpected empty static method 'foo'.
+1:17-1:19 Unexpected empty generator method 'foo'.
+1:30-1:32 Unexpected empty static generator method 'foo'.
+1:25-1:27 Unexpected empty setter 'foo'.
+1:49-1:51 Unexpected empty async method 'foo'.
+1:31-1:33 Unexpected empty async function.
+1:30-1:32 Unexpected empty constructor.
+1:48-1:50 Unexpected empty static setter 'foo'.
+1:52-1:54 Unexpected empty setter 'foo'.
+1:17-1:19 Unexpected empty generator function 'foo'.
+1:23-1:25 Unexpected empty generator function.
+1:31-1:33 Unexpected empty async function.
+1:30-1:32 Unexpected empty async method 'method'.
+1:49-1:51 Unexpected empty method 'foo'.
+1:60-1:62 Unexpected empty setter 'foo'.
+1:34-1:36 Unexpected empty static generator method 'foo'.
+1:33-1:35 Unexpected empty constructor.
+1:49-1:51 Unexpected empty method 'foo'.
+1:67-1:69 Unexpected empty static setter 'foo'.
+1:41-1:43 Unexpected empty constructor.
+1:59-1:61 Unexpected empty static setter 'foo'.
+1:30-1:32 Unexpected empty method 'foo'.
+1:33-1:35 Unexpected empty static getter 'foo'.
+1:32-1:34 Unexpected empty static method 'foo'.
+1:43-1:45 Unexpected empty static getter 'foo'.
+1:49-1:51 Unexpected empty getter 'foo'.
+1:28-1:30 Unexpected empty method 'foo'.
+1:59-1:61 Unexpected empty static setter 'foo'.
+1:25-1:27 Unexpected empty async arrow function.
+1:25-1:27 Unexpected empty async method 'bar'.
+1:49-1:51 Unexpected empty method 'foo'.
+1:52-1:54 Unexpected empty setter 'foo'.
+1:52-1:54 Unexpected empty setter 'foo'.
+1:40-1:42 Unexpected empty static setter 'foo'.
+1:17-1:19 Unexpected empty arrow function.
+1:43-1:45 Unexpected empty method 'foo'.
+1:52-1:54 Unexpected empty setter 'foo'.
+1:38-1:40 Unexpected empty static setter 'foo'.
+1:32-1:34 Unexpected empty static method 'foo'.
+1:41-1:43 Unexpected empty constructor.
+1:23-1:25 Unexpected empty generator method 'foo'.
+1:34-1:36 Unexpected empty static generator method 'foo'.
+1:16-1:18 Unexpected empty function 'foo'.
+1:22-1:24 Unexpected empty function.
+1:22-1:24 Unexpected empty method 'foo'.
+1:56-1:58 Unexpected empty static getter 'foo'.
+1:33-1:35 Unexpected empty setter 'foo'.
+1:31-1:33 Unexpected empty async function.
+1:34-1:36 Unexpected empty static generator method 'foo'.
+1:24-1:26 Unexpected empty static generator method 'foo'.
+1:23-1:25 Unexpected empty static method 'foo'.
+1:19-1:21 Unexpected empty generator method 'foo'.
+1:54-1:56 Unexpected empty static getter 'foo'.
+1:38-1:40 Unexpected empty generator method 'foo'.
+1:54-1:56 Unexpected empty static getter 'foo'.
+1:47-1:49 Unexpected empty getter 'foo'.
+1:25-1:27 Unexpected empty method 'foo'.
+1:37-1:39 Unexpected empty static method 'foo'.
+1:61-1:63 Unexpected empty static setter 'foo'.
+1:55-1:57 Unexpected empty async method 'foo'.
+1:56-1:58 Unexpected empty static getter 'foo'.
+1:25-1:27 Unexpected empty method 'foo'.
+1:33-1:35 Unexpected empty static getter 'foo'.
+1:25-1:27 Unexpected empty async arrow function.
+1:36-1:38 Unexpected empty async method 'foo'.
+1:30-1:32 Unexpected empty method 'foo'.
+1:28-1:30 Unexpected empty method 'foo'.
+1:19-1:21 Unexpected empty async function 'a'.
+1:43-1:45 Unexpected empty constructor.
+1:30-1:32 Unexpected empty async method 'method'.
+1:41-1:43 Unexpected empty constructor.
+1:22-1:24 Unexpected empty method 'foo'.
+1:67-1:69 Unexpected empty static setter 'foo'.
+1:34-1:36 Unexpected empty generator method 'foo'.
+1:45-1:47 Unexpected empty constructor.
+1:32-1:34 Unexpected empty async function 'a'.
+1:31-1:33 Unexpected empty setter 'foo'.
+1:55-1:57 Unexpected empty async method 'foo'.
+1:67-1:69 Unexpected empty static setter 'foo'.
+1:40-1:42 Unexpected empty async arrow function.
+1:40-1:42 Unexpected empty static setter 'foo'.
+1:38-1:40 Unexpected empty method 'foo'.
+1:28-1:30 Unexpected empty getter 'foo'.
+1:34-1:36 Unexpected empty static method 'foo'.
+1:28-1:30 Unexpected empty method 'foo'.
+1:30-1:32 Unexpected empty method 'foo'.
+1:33-1:35 Unexpected empty method 'foo'.
+1:43-1:45 Unexpected empty async function.
+1:17-1:19 Unexpected empty arrow function.
+1:25-1:27 Unexpected empty async method 'bar'.
+1:17-1:19 Unexpected empty arrow function.
+1:36-1:38 Unexpected empty method 'foo'.
+1:28-1:30 Unexpected empty getter 'foo'.
+1:24-1:26 Unexpected empty constructor.
+1:61-1:63 Unexpected empty static setter 'foo'.
+1:19-1:21 Unexpected empty async function 'a'.
+1:30-1:32 Unexpected empty async method 'method'.
+1:27-1:29 Unexpected empty setter 'foo'.
+1:55-1:57 Unexpected empty getter 'foo'.
+1:30-1:32 Unexpected empty method 'foo'.
+1:37-1:39 Unexpected empty static method 'foo'.
+1:41-1:43 Unexpected empty setter 'foo'.
+1:49-1:51 Unexpected empty method 'foo'.
+1:30-1:32 Unexpected empty async method 'method'.
+1:32-1:34 Unexpected empty static setter 'foo'.
+1:48-1:50 Unexpected empty static getter 'foo'.
+1:34-1:36 Unexpected empty generator method 'foo'.
+1:59-1:61 Unexpected empty static setter 'foo'.
+1:38-1:40 Unexpected empty generator method 'foo'.
+1:43-1:45 Unexpected empty static getter 'foo'.
+1:48-1:50 Unexpected empty static setter 'foo'.
+1:49-1:51 Unexpected empty getter 'foo'.
+1:36-1:38 Unexpected empty method 'foo'.
+1:38-1:40 Unexpected empty static setter 'foo'.
+1:62-1:64 Unexpected empty static getter 'foo'.
+1:30-1:32 Unexpected empty async method 'method'.
+1:23-1:25 Unexpected empty generator function.
+1:33-1:35 Unexpected empty static getter 'foo'.
+1:47-1:49 Unexpected empty getter 'foo'.
+1:37-1:39 Unexpected empty static generator method 'foo'.
+1:35-1:37 Unexpected empty constructor.
+1:38-1:40 Unexpected empty generator function.
+1:49-1:51 Unexpected empty getter 'foo'.
+1:62-1:64 Unexpected empty static getter 'foo'.
+1:49-1:51 Unexpected empty method 'foo'.
+1:38-1:40 Unexpected empty method 'foo'.
+1:30-1:32 Unexpected empty method 'foo'.
+1:33-1:35 Unexpected empty constructor.
+1:67-1:69 Unexpected empty static setter 'foo'.
+1:46-1:48 Unexpected empty setter 'foo'.
+1:27-1:29 Unexpected empty static getter 'foo'.
+1:48-1:50 Unexpected empty static setter 'foo'.
+1:43-1:45 Unexpected empty constructor.
+1:55-1:57 Unexpected empty getter 'foo'.
+1:48-1:50 Unexpected empty static getter 'foo'.
+1:26-1:28 Unexpected empty getter 'foo'.
+1:24-1:26 Unexpected empty constructor.
+1:43-1:45 Unexpected empty constructor.
+1:59-1:61 Unexpected empty static setter 'foo'.
+1:19-1:21 Unexpected empty generator method 'foo'.
+1:30-1:32 Unexpected empty method 'foo'.
+1:29-1:31 Unexpected empty generator method 'foo'.
+1:41-1:43 Unexpected empty constructor.
+1:41-1:43 Unexpected empty getter 'foo'.
+1:37-1:39 Unexpected empty static generator method 'foo'.
+1:34-1:36 Unexpected empty static generator method 'foo'.
+1:38-1:40 Unexpected empty generator function.
+1:44-1:46 Unexpected empty generator method 'foo'.
+1:33-1:35 Unexpected empty constructor.
+1:33-1:35 Unexpected empty constructor.
+1:16-1:18 Unexpected empty function 'foo'.
+1:62-1:64 Unexpected empty static getter 'foo'.
+1:32-1:34 Unexpected empty async function 'a'.
+1:45-1:47 Unexpected empty static generator method 'foo'.
+1:24-1:26 Unexpected empty constructor.
+1:53-1:55 Unexpected empty static setter 'foo'.
+1:24-1:26 Unexpected empty static generator method 'foo'.
+1:67-1:69 Unexpected empty static setter 'foo'.
+1:36-1:38 Unexpected empty method 'foo'.
+1:34-1:36 Unexpected empty generator method 'foo'.
+1:60-1:62 Unexpected empty setter 'foo'.
+1:44-1:46 Unexpected empty static method 'foo'.
+1:35-1:37 Unexpected empty static getter 'foo'.
+1:38-1:40 Unexpected empty generator function.
+1:49-1:51 Unexpected empty getter 'foo'.
+1:55-1:57 Unexpected empty async method 'foo'.
+1:54-1:56 Unexpected empty static getter 'foo'.
+1:33-1:35 Unexpected empty constructor.
+1:41-1:43 Unexpected empty constructor.
+1:55-1:57 Unexpected empty getter 'foo'.
+1:31-1:33 Unexpected empty generator method 'foo'.
+1:56-1:58 Unexpected empty static getter 'foo'.
+1:23-1:25 Unexpected empty generator method 'foo'.
+1:27-1:29 Unexpected empty static getter 'foo'.
+1:49-1:51 Unexpected empty method 'foo'.
+1:25-1:27 Unexpected empty async method 'bar'.
+1:37-1:39 Unexpected empty static generator method 'foo'.
+1:43-1:45 Unexpected empty async function.
+1:35-1:37 Unexpected empty constructor.
+1:41-1:43 Unexpected empty getter 'foo'.
+1:49-1:51 Unexpected empty getter 'foo'.
+1:36-1:38 Unexpected empty method 'foo'.
+1:48-1:50 Unexpected empty static getter 'foo'.
+1:38-1:40 Unexpected empty generator method 'foo'.
+1:33-1:35 Unexpected empty static getter 'foo'.
+1:44-1:46 Unexpected empty generator method 'foo'.
+1:49-1:51 Unexpected empty async method 'foo'.
+1:30-1:32 Unexpected empty async method 'method'.
+1:48-1:50 Unexpected empty static getter 'foo'.
+1:40-1:42 Unexpected empty async arrow function.
+1:49-1:51 Unexpected empty async method 'foo'.
+1:44-1:46 Unexpected empty static method 'foo'.
+1:40-1:42 Unexpected empty async arrow function.
+1:18-1:20 Unexpected empty method 'foo'.
+1:16-1:18 Unexpected empty function 'foo'.
+1:25-1:27 Unexpected empty method 'foo'.
+1:44-1:46 Unexpected empty static method 'foo'.
+1:52-1:54 Unexpected empty setter 'foo'.
+1:33-1:35 Unexpected empty constructor.
+1:43-1:45 Unexpected empty method 'foo'.
+1:62-1:64 Unexpected empty static getter 'foo'.
+1:37-1:39 Unexpected empty static method 'foo'.
+1:16-1:18 Unexpected empty function 'foo'.
+1:29-1:31 Unexpected empty static method 'foo'.
+1:37-1:39 Unexpected empty method 'foo'.
+1:29-1:31 Unexpected empty generator method 'foo'.
+1:67-1:69 Unexpected empty static setter 'foo'.
+1:32-1:34 Unexpected empty async function 'a'.
+1:40-1:42 Unexpected empty async arrow function.
+1:24-1:26 Unexpected empty static generator method 'foo'.
+1:67-1:69 Unexpected empty static setter 'foo'.
+1:22-1:24 Unexpected empty getter 'foo'.
+1:29-1:31 Unexpected empty static method 'foo'.
+1:34-1:36 Unexpected empty static generator method 'foo'.
+1:30-1:32 Unexpected empty generator function 'foo'.
+1:37-1:39 Unexpected empty function.
+1:33-1:35 Unexpected empty setter 'foo'.
+1:33-1:35 Unexpected empty constructor.
+1:43-1:45 Unexpected empty constructor.
+1:38-1:40 Unexpected empty constructor.
+1:25-1:27 Unexpected empty async arrow function.
+1:36-1:38 Unexpected empty method 'foo'.
+1:32-1:34 Unexpected empty arrow function.
+1:62-1:64 Unexpected empty static getter 'foo'.
+1:33-1:35 Unexpected empty constructor.
+1:59-1:61 Unexpected empty static setter 'foo'.
+1:32-1:34 Unexpected empty async function 'a'.
+1:48-1:50 Unexpected empty static getter 'foo'.
+1:37-1:39 Unexpected empty method 'foo'.
+1:25-1:27 Unexpected empty method 'foo'.
+1:43-1:45 Unexpected empty async method 'method'.
+1:29-1:31 Unexpected empty static method 'foo'.
+1:53-1:55 Unexpected empty static setter 'foo'.
+1:23-1:25 Unexpected empty generator function.
+1:27-1:29 Unexpected empty setter 'foo'.
+1:41-1:43 Unexpected empty constructor.
+1:43-1:45 Unexpected empty async function.
+1:38-1:40 Unexpected empty generator method 'foo'.
+1:34-1:36 Unexpected empty generator method 'foo'.
+1:55-1:57 Unexpected empty getter 'foo'.
+1:30-1:32 Unexpected empty generator function 'foo'.
+1:31-1:33 Unexpected empty generator method 'foo'.
+1:23-1:25 Unexpected empty static method 'foo'.
+1:23-1:25 Unexpected empty static method 'foo'.
+1:35-1:37 Unexpected empty static getter 'foo'.
+1:16-1:18 Unexpected empty function 'foo'.
+1:41-1:43 Unexpected empty setter 'foo'.
+1:30-1:32 Unexpected empty method 'foo'.
+1:34-1:36 Unexpected empty generator method 'foo'.
+1:29-1:31 Unexpected empty static method 'foo'.
+1:35-1:37 Unexpected empty static getter 'foo'.
+1:22-1:24 Unexpected empty getter 'foo'.
+1:38-1:40 Unexpected empty generator function.
+1:29-1:31 Unexpected empty generator method 'foo'.
+1:32-1:34 Unexpected empty static method 'foo'.
+1:54-1:56 Unexpected empty setter 'foo'.
+1:16-1:18 Unexpected empty function 'foo'.
+1:43-1:45 Unexpected empty method 'foo'.
+1:36-1:38 Unexpected empty async method 'foo'.
+1:45-1:47 Unexpected empty constructor.
+1:37-1:39 Unexpected empty method 'foo'.
+1:30-1:32 Unexpected empty generator function 'foo'.
+1:32-1:34 Unexpected empty static generator method 'foo'.
+1:18-1:20 Unexpected empty method 'foo'.
+1:22-1:24 Unexpected empty method 'foo'.
+1:62-1:64 Unexpected empty static getter 'foo'.
+1:31-1:33 Unexpected empty generator method 'foo'.
+1:36-1:38 Unexpected empty getter 'foo'.
+1:54-1:56 Unexpected empty setter 'foo'.
+1:56-1:58 Unexpected empty static getter 'foo'.
+1:54-1:56 Unexpected empty setter 'foo'.
+1:60-1:62 Unexpected empty setter 'foo'.
+1:39-1:41 Unexpected empty static method 'foo'.
+1:54-1:56 Unexpected empty setter 'foo'.
+1:49-1:51 Unexpected empty method 'foo'.
+1:47-1:49 Unexpected empty getter 'foo'.
+1:46-1:48 Unexpected empty setter 'foo'.
+1:60-1:62 Unexpected empty setter 'foo'.
+1:43-1:45 Unexpected empty constructor.
+1:41-1:43 Unexpected empty getter 'foo'.
+1:35-1:37 Unexpected empty constructor.
+1:25-1:27 Unexpected empty async arrow function.
+1:35-1:37 Unexpected empty constructor.
+1:43-1:45 Unexpected empty constructor.
+1:19-1:21 Unexpected empty async function 'a'.
+1:41-1:43 Unexpected empty getter 'foo'.
+1:61-1:63 Unexpected empty static setter 'foo'.
+1:55-1:57 Unexpected empty async method 'foo'.
+1:45-1:47 Unexpected empty constructor.
+1:49-1:51 Unexpected empty method 'foo'.
+1:16-1:18 Unexpected empty method 'foo'.
+1:48-1:50 Unexpected empty static getter 'foo'.
+1:23-1:25 Unexpected empty generator method 'foo'.
+1:59-1:61 Unexpected empty static setter 'foo'.
+1:55-1:57 Unexpected empty getter 'foo'.
+1:32-1:34 Unexpected empty static generator method 'foo'.
+1:43-1:45 Unexpected empty constructor.
+1:18-1:20 Unexpected empty method 'foo'.
+1:49-1:51 Unexpected empty async method 'foo'.
+1:62-1:64 Unexpected empty static getter 'foo'.
+1:32-1:34 Unexpected empty getter 'foo'.
+1:67-1:69 Unexpected empty static setter 'foo'.
+1:46-1:48 Unexpected empty setter 'foo'.
+1:43-1:45 Unexpected empty constructor.
+1:20-1:22 Unexpected empty getter 'foo'.
+1:49-1:51 Unexpected empty method 'foo'.
+1:55-1:57 Unexpected empty getter 'foo'.
+1:56-1:58 Unexpected empty static getter 'foo'.
+1:40-1:42 Unexpected empty async arrow function.
+1:31-1:33 Unexpected empty generator method 'foo'.
+1:49-1:51 Unexpected empty getter 'foo'.
+1:31-1:33 Unexpected empty setter 'foo'.
+1:31-1:33 Unexpected empty async function.
+1:37-1:39 Unexpected empty static method 'foo'.
+1:67-1:69 Unexpected empty static setter 'foo'.
+1:37-1:39 Unexpected empty method 'foo'.
+1:43-1:45 Unexpected empty method 'foo'.
+1:34-1:36 Unexpected empty generator method 'foo'.
+1:55-1:57 Unexpected empty async method 'foo'.
+1:47-1:49 Unexpected empty getter 'foo'.
+1:37-1:39 Unexpected empty static method 'foo'.
+1:55-1:57 Unexpected empty async method 'foo'.
+1:45-1:47 Unexpected empty static generator method 'foo'.
+1:18-1:20 Unexpected empty method 'foo'.
+1:31-1:33 Unexpected empty async function.
+1:32-1:34 Unexpected empty static generator method 'foo'.
+1:27-1:29 Unexpected empty static getter 'foo'.
+1:30-1:32 Unexpected empty method 'foo'.
+1:61-1:63 Unexpected empty static setter 'foo'.
+1:43-1:45 Unexpected empty static getter 'foo'.
+1:55-1:57 Unexpected empty async method 'foo'.
+1:37-1:39 Unexpected empty setter 'foo'.
+1:22-1:24 Unexpected empty function.
+1:36-1:38 Unexpected empty getter 'foo'.
+1:52-1:54 Unexpected empty setter 'foo'.
+1:33-1:35 Unexpected empty method 'foo'.
+1:52-1:54 Unexpected empty setter 'foo'.
+1:27-1:29 Unexpected empty method 'foo'.
+1:35-1:37 Unexpected empty static getter 'foo'.
+1:38-1:40 Unexpected empty static setter 'foo'.
+1:43-1:45 Unexpected empty constructor.
+1:79-1:81 Unexpected empty constructor.
+1:168-1:170 Unexpected empty method 'n'.
+1:184-1:187 Unexpected empty getter 'g'.
+1:241-1:243 Unexpected empty generator method 'p'.
+1:334-1:336 Unexpected empty function 'j'.
+1:380-1:382 Unexpected empty function.
+1:492-1:494 Unexpected empty constructor.
+1:522-1:524 Unexpected empty method 'q'.
+1:35-1:37 Unexpected empty constructor.
+1:56-1:58 Unexpected empty static getter 'foo'.
+1:37-1:39 Unexpected empty method 'foo'.
+1:17-1:19 Unexpected empty generator function 'foo'.
+1:25-1:27 Unexpected empty async method 'bar'.
+1:30-1:32 Unexpected empty method 'foo'.
+1:36-1:38 Unexpected empty method 'foo'.
+1:30-1:32 Unexpected empty method 'foo'.
+1:16-1:18 Unexpected empty method 'foo'.
+1:17-1:19 Unexpected empty arrow function.
+1:35-1:37 Unexpected empty constructor.
+1:30-1:32 Unexpected empty generator function 'foo'.
+1:31-1:33 Unexpected empty generator method 'foo'.
+1:55-1:57 Unexpected empty async method 'foo'.
+1:24-1:26 Unexpected empty constructor.
+1:33-1:35 Unexpected empty setter 'foo'.
+1:43-1:45 Unexpected empty static getter 'foo'.
+1:28-1:30 Unexpected empty method 'foo'.
+1:49-1:51 Unexpected empty method 'foo'.
+1:43-1:45 Unexpected empty async function.
+1:15-1:17 Unexpected empty method.
+1:28-1:30 Unexpected empty method.
+1:51-1:53 Unexpected empty method 'a'.
+1:70-1:72 Unexpected empty async method 'b'.
+1:78-1:80 Unexpected empty generator method 'c'.
+1:91-1:93 Unexpected empty async method 'd'.
+1:105-1:107 Unexpected empty async generator method 'e'.
+1:116-1:118 Unexpected empty getter 'f'.
+1:128-1:130 Unexpected empty setter 'f'.
+1:146-1:148 Unexpected empty generator method 'g'.
+1:169-1:171 Unexpected empty async method 'h'.
+1:199-1:201 Unexpected empty constructor.
+1:235-1:237 Unexpected empty static async generator method.
+1:267-1:269 Unexpected empty static private method #y.
+1:281-1:283 Unexpected empty method 'z'.
+1:308-1:310 Unexpected empty method 'w'.
+1:359-1:361 Unexpected empty static getter 's'.
+1:389-1:391 Unexpected empty function.
+1:407-1:409 Unexpected empty function 'k'.
+1:43-1:45 Unexpected empty method 'foo'.
+1:55-1:57 Unexpected empty async method 'foo'.
+1:18-1:20 Unexpected empty method 'foo'.
+1:54-1:56 Unexpected empty setter 'foo'.
+1:52-1:54 Unexpected empty setter 'foo'.
+1:22-1:24 Unexpected empty getter 'foo'.
+1:40-1:42 Unexpected empty async arrow function.
+1:17-1:19 Unexpected empty arrow function.
+1:32-1:34 Unexpected empty arrow function.
+1:33-1:35 Unexpected empty constructor.
+1:36-1:38 Unexpected empty async method 'foo'.
+1:41-1:43 Unexpected empty constructor.
+1:23-1:25 Unexpected empty generator method 'foo'.
+1:47-1:49 Unexpected empty getter 'foo'.
+1:25-1:27 Unexpected empty async arrow function.
+1:30-1:32 Unexpected empty constructor.
+1:35-1:37 Unexpected empty constructor.
+1:49-1:51 Unexpected empty getter 'foo'.
+1:41-1:43 Unexpected empty getter 'foo'.
+1:38-1:40 Unexpected empty constructor.
+1:16-1:18 Unexpected empty method 'foo'.
+1:38-1:40 Unexpected empty constructor.
+1:37-1:39 Unexpected empty setter 'foo'.
+1:53-1:55 Unexpected empty static setter 'foo'.
+1:34-1:36 Unexpected empty static method 'foo'.
+1:32-1:34 Unexpected empty static generator method 'foo'.
+1:24-1:26 Unexpected empty constructor.
+1:37-1:39 Unexpected empty static generator method 'foo'.
+1:27-1:29 Unexpected empty static getter 'foo'.
+1:19-1:21 Unexpected empty async function 'a'.
+1:26-1:28 Unexpected empty getter 'foo'.
+1:32-1:34 Unexpected empty arrow function.
+1:41-1:43 Unexpected empty constructor.
+1:53-1:55 Unexpected empty static setter 'foo'.
+1:55-1:57 Unexpected empty getter 'foo'.
+1:59-1:61 Unexpected empty static setter 'foo'.
+1:41-1:43 Unexpected empty getter 'foo'.
+1:16-1:18 Unexpected empty function 'foo'.
+1:26-1:28 Unexpected empty getter 'foo'.
+1:55-1:57 Unexpected empty async method 'foo'.
+1:25-1:27 Unexpected empty setter 'foo'.
+1:25-1:27 Unexpected empty setter 'foo'.
+1:49-1:51 Unexpected empty async method 'foo'.
+1:49-1:51 Unexpected empty getter 'foo'.
+1:47-1:49 Unexpected empty getter 'foo'.
+1:55-1:57 Unexpected empty async method 'foo'.
+1:49-1:51 Unexpected empty getter 'foo'.
+1:40-1:42 Unexpected empty async arrow function.
+1:37-1:39 Unexpected empty method 'foo'.
+1:38-1:40 Unexpected empty method 'foo'.
+1:56-1:58 Unexpected empty static getter 'foo'.
+1:43-1:45 Unexpected empty static getter 'foo'.
+1:37-1:39 Unexpected empty method 'foo'.
+1:25-1:27 Unexpected empty async method 'bar'.
+1:17-1:19 Unexpected empty generator method 'foo'.
+1:22-1:24 Unexpected empty getter 'foo'.
+1:43-1:45 Unexpected empty constructor.
+1:38-1:40 Unexpected empty static setter 'foo'.
+1:36-1:38 Unexpected empty method 'foo'.
+1:67-1:69 Unexpected empty static setter 'foo'.
+1:34-1:36 Unexpected empty static generator method 'foo'.
+1:31-1:33 Unexpected empty generator method 'foo'.
+1:37-1:39 Unexpected empty static method 'foo'.
+1:49-1:51 Unexpected empty getter 'foo'.
+1:59-1:61 Unexpected empty static setter 'foo'.
+1:32-1:34 Unexpected empty static generator method 'foo'.
+1:44-1:46 Unexpected empty static method 'foo'.
+1:41-1:43 Unexpected empty static method 'foo'.
+1:49-1:51 Unexpected empty method 'foo'.
+1:17-1:19 Unexpected empty arrow function.
+1:33-1:35 Unexpected empty static getter 'foo'.
+1:62-1:64 Unexpected empty static getter 'foo'.
+1:38-1:40 Unexpected empty method 'foo'.
+1:36-1:38 Unexpected empty async method 'foo'.
+1:23-1:25 Unexpected empty generator function.
+1:38-1:40 Unexpected empty generator function.
+1:27-1:29 Unexpected empty static getter 'foo'.
+1:41-1:43 Unexpected empty static method 'foo'.
+1:34-1:36 Unexpected empty static method 'foo'.
+1:33-1:35 Unexpected empty constructor.
+1:49-1:51 Unexpected empty async method 'foo'.
+1:55-1:57 Unexpected empty async method 'foo'.
+1:46-1:48 Unexpected empty setter 'foo'.
+1:30-1:32 Unexpected empty method 'foo'.
+1:48-1:50 Unexpected empty static getter 'foo'.
+1:16-1:18 Unexpected empty function 'foo'.
+1:59-1:61 Unexpected empty static setter 'foo'.
+1:28-1:30 Unexpected empty getter 'foo'.
+1:59-1:61 Unexpected empty static setter 'foo'.
+1:38-1:40 Unexpected empty method 'foo'.
+1:60-1:62 Unexpected empty setter 'foo'.
+1:60-1:62 Unexpected empty setter 'foo'.
+1:67-1:69 Unexpected empty static setter 'foo'.
+1:62-1:64 Unexpected empty static getter 'foo'.
+1:26-1:28 Unexpected empty getter 'foo'.
+1:37-1:39 Unexpected empty function.
+1:27-1:29 Unexpected empty method 'foo'.
+1:36-1:38 Unexpected empty getter 'foo'.
+1:19-1:21 Unexpected empty generator method 'foo'.
+1:30-1:32 Unexpected empty static generator method 'foo'.
+1:32-1:34 Unexpected empty getter 'foo'.
+1:25-1:27 Unexpected empty async method 'bar'.
+1:28-1:30 Unexpected empty method 'foo'.
+1:62-1:64 Unexpected empty static getter 'foo'.
+1:34-1:36 Unexpected empty static generator method 'foo'.
+1:29-1:31 Unexpected empty generator method 'foo'.
+1:17-1:19 Unexpected empty arrow function.
+1:49-1:51 Unexpected empty async method 'foo'.
+1:55-1:57 Unexpected empty getter 'foo'.
+1:54-1:56 Unexpected empty setter 'foo'.
+1:29-1:31 Unexpected empty generator method 'foo'.
+1:55-1:57 Unexpected empty async method 'foo'.
+1:40-1:42 Unexpected empty static setter 'foo'.
+1:20-1:22 Unexpected empty getter 'foo'.
+1:40-1:42 Unexpected empty static setter 'foo'.
+1:24-1:26 Unexpected empty static generator method 'foo'.
+1:37-1:39 Unexpected empty static generator method 'foo'.
+1:46-1:48 Unexpected empty setter 'foo'.
+1:29-1:31 Unexpected empty static method 'foo'.
+1:22-1:24 Unexpected empty method 'foo'.
+1:44-1:46 Unexpected empty static method 'foo'.
+1:41-1:43 Unexpected empty setter 'foo'.
+1:19-1:21 Unexpected empty generator method 'foo'.
+1:55-1:57 Unexpected empty getter 'foo'.
+1:35-1:37 Unexpected empty constructor.
+1:30-1:32 Unexpected empty method 'foo'.
+1:38-1:40 Unexpected empty static setter 'foo'.
+1:38-1:40 Unexpected empty constructor.
+1:46-1:48 Unexpected empty setter 'foo'.
+1:47-1:49 Unexpected empty getter 'foo'.
+1:62-1:64 Unexpected empty static getter 'foo'.
+1:62-1:64 Unexpected empty static getter 'foo'.
+1:54-1:56 Unexpected empty static getter 'foo'.
+1:24-1:26 Unexpected empty constructor.
+1:32-1:34 Unexpected empty static setter 'foo'.
+1:27-1:29 Unexpected empty static getter 'foo'.
+1:22-1:24 Unexpected empty getter 'foo'.
+1:30-1:32 Unexpected empty generator function 'foo'.
+1:30-1:32 Unexpected empty method 'foo'.
+1:19-1:21 Unexpected empty async function 'a'.
+1:43-1:45 Unexpected empty async function.
+1:45-1:47 Unexpected empty constructor.
+1:22-1:24 Unexpected empty function.
+1:38-1:40 Unexpected empty generator method 'foo'.
+1:52-1:54 Unexpected empty setter 'foo'.
+1:23-1:25 Unexpected empty generator function.
+1:41-1:43 Unexpected empty constructor.
+1:33-1:35 Unexpected empty static getter 'foo'.
+1:62-1:64 Unexpected empty static getter 'foo'.
+1:25-1:27 Unexpected empty async arrow function.
+1:29-1:31 Unexpected empty static method 'foo'.
+1:16-1:18 Unexpected empty function 'foo'.
+1:22-1:24 Unexpected empty function.
+1:32-1:34 Unexpected empty arrow function.
+1:17-1:19 Unexpected empty arrow function.
+1:25-1:27 Unexpected empty setter 'foo'.
+1:55-1:57 Unexpected empty async method 'foo'.
+1:48-1:50 Unexpected empty static getter 'foo'.
+1:35-1:37 Unexpected empty constructor.
+1:61-1:63 Unexpected empty static setter 'foo'.
+1:49-1:51 Unexpected empty async method 'foo'.
+1:23-1:25 Unexpected empty static method 'foo'.
+1:59-1:61 Unexpected empty static setter 'foo'.
+1:48-1:50 Unexpected empty static getter 'foo'.
+1:27-1:29 Unexpected empty static getter 'foo'.
+1:26-1:28 Unexpected empty getter 'foo'.
+1:41-1:43 Unexpected empty constructor.
+1:33-1:35 Unexpected empty setter 'foo'.
+1:25-1:27 Unexpected empty async method 'bar'.
+1:52-1:54 Unexpected empty setter 'foo'.
+1:26-1:28 Unexpected empty getter 'foo'.
+1:16-1:18 Unexpected empty function 'foo'.
+1:45-1:47 Unexpected empty static generator method 'foo'.
+1:41-1:43 Unexpected empty constructor.
+1:31-1:33 Unexpected empty async function.
+1:30-1:32 Unexpected empty method 'foo'.
+1:36-1:38 Unexpected empty method 'foo'.
+1:41-1:43 Unexpected empty constructor.
+1:36-1:38 Unexpected empty getter 'foo'.
+1:55-1:57 Unexpected empty getter 'foo'.
+1:118-1:120 Unexpected empty constructor.
+1:156-1:158 Unexpected empty method 'm'.
+1:206-1:208 Unexpected empty setter 's'.
+1:228-1:230 Unexpected empty async method 'o'.
+1:334-1:336 Unexpected empty function 'j'.
+1:380-1:382 Unexpected empty function.
+1:492-1:494 Unexpected empty constructor.
+1:522-1:524 Unexpected empty method 'q'.
+1:43-1:45 Unexpected empty method 'foo'.
+1:34-1:36 Unexpected empty static method 'foo'.
+1:17-1:19 Unexpected empty generator function 'foo'.
+1:20-1:22 Unexpected empty getter 'foo'.
+1:30-1:32 Unexpected empty static generator method 'foo'.
+1:27-1:29 Unexpected empty method 'foo'.
+1:22-1:24 Unexpected empty method 'foo'.
+1:41-1:43 Unexpected empty static method 'foo'.
+1:32-1:34 Unexpected empty static setter 'foo'.
+1:43-1:45 Unexpected empty constructor.
+1:32-1:34 Unexpected empty static method 'foo'.
+1:43-1:45 Unexpected empty static getter 'foo'.
+1:27-1:29 Unexpected empty setter 'foo'.
+1:18-1:20 Unexpected empty method 'foo'.
+1:22-1:24 Unexpected empty method 'foo'.
+1:22-1:24 Unexpected empty function.
+1:41-1:43 Unexpected empty static method 'foo'.
+1:49-1:51 Unexpected empty getter 'foo'.
+1:49-1:51 Unexpected empty async method 'foo'.
+1:31-1:33 Unexpected empty generator method 'foo'.
+1:33-1:35 Unexpected empty constructor.
+1:32-1:34 Unexpected empty static setter 'foo'.
+1:22-1:24 Unexpected empty function.
+1:20-1:22 Unexpected empty getter 'foo'.
+1:32-1:34 Unexpected empty async function 'a'.
+1:67-1:69 Unexpected empty static setter 'foo'.
+1:40-1:42 Unexpected empty static setter 'foo'.
+1:30-1:32 Unexpected empty static generator method 'foo'.
+1:30-1:32 Unexpected empty async method 'method'.
+1:44-1:46 Unexpected empty generator method 'foo'.
+1:27-1:29 Unexpected empty setter 'foo'.
+1:16-1:18 Unexpected empty function 'foo'.
+1:36-1:38 Unexpected empty getter 'foo'.
+1:24-1:26 Unexpected empty constructor.
+1:37-1:39 Unexpected empty function.
+1:32-1:34 Unexpected empty static method 'foo'.
+1:37-1:39 Unexpected empty function.
+1:33-1:35 Unexpected empty method 'foo'.
+1:45-1:47 Unexpected empty constructor.
+1:36-1:38 Unexpected empty getter 'foo'.
+1:55-1:57 Unexpected empty getter 'foo'.
+1:38-1:40 Unexpected empty generator method 'foo'.
+1:34-1:36 Unexpected empty static generator method 'foo'.
+1:30-1:32 Unexpected empty method 'foo'.
+1:44-1:46 Unexpected empty generator method 'foo'.
+1:48-1:50 Unexpected empty static getter 'foo'.
+1:56-1:58 Unexpected empty static getter 'foo'.
+1:33-1:35 Unexpected empty setter 'foo'.
+1:55-1:57 Unexpected empty getter 'foo'.
+1:25-1:27 Unexpected empty async arrow function.
+1:38-1:40 Unexpected empty generator method 'foo'.
+1:16-1:18 Unexpected empty function 'foo'.
+1:37-1:39 Unexpected empty setter 'foo'.
+1:45-1:47 Unexpected empty static generator method 'foo'.
+1:38-1:40 Unexpected empty generator method 'foo'.
+1:45-1:47 Unexpected empty constructor.
+1:23-1:25 Unexpected empty generator method 'foo'.
+1:17-1:19 Unexpected empty generator method 'foo'.
+1:31-1:33 Unexpected empty generator method 'foo'.
+1:32-1:34 Unexpected empty static setter 'foo'.
+1:18-1:20 Unexpected empty method 'foo'.
+1:56-1:58 Unexpected empty static getter 'foo'.
+1:37-1:39 Unexpected empty setter 'foo'.
+1:29-1:31 Unexpected empty generator method 'foo'.
+1:22-1:24 Unexpected empty function.
+1:19-1:21 Unexpected empty generator method 'foo'.
+1:54-1:56 Unexpected empty setter 'foo'.
+1:36-1:38 Unexpected empty method 'foo'.
+1:22-1:24 Unexpected empty method 'foo'.
+1:53-1:55 Unexpected empty static setter 'foo'.
+1:34-1:36 Unexpected empty static generator method 'foo'.
+1:38-1:40 Unexpected empty constructor.
+1:18-1:20 Unexpected empty method 'foo'.
+1:32-1:34 Unexpected empty async function 'a'.
+1:37-1:39 Unexpected empty method 'foo'.
+1:24-1:26 Unexpected empty constructor.
+1:40-1:42 Unexpected empty async arrow function.
+1:23-1:25 Unexpected empty generator function.
+1:56-1:58 Unexpected empty static getter 'foo'.
+1:30-1:32 Unexpected empty async method 'method'.
+1:32-1:34 Unexpected empty async function 'a'.
+1:43-1:45 Unexpected empty constructor.
+1:30-1:32 Unexpected empty static generator method 'foo'.
+1:43-1:45 Unexpected empty static getter 'foo'.
+1:67-1:69 Unexpected empty static setter 'foo'.
+1:17-1:19 Unexpected empty generator method 'foo'.
+1:27-1:29 Unexpected empty method 'foo'.
+1:23-1:25 Unexpected empty generator method 'foo'.
+1:16-1:18 Unexpected empty function 'foo'.
+1:61-1:63 Unexpected empty static setter 'foo'.
+1:55-1:57 Unexpected empty getter 'foo'.
+1:38-1:40 Unexpected empty method 'foo'.
+1:67-1:69 Unexpected empty static setter 'foo'.
+1:49-1:51 Unexpected empty method 'foo'.
+1:46-1:48 Unexpected empty setter 'foo'.
+1:41-1:43 Unexpected empty getter 'foo'.
+1:24-1:26 Unexpected empty constructor.
+1:41-1:43 Unexpected empty getter 'foo'.
+1:22-1:24 Unexpected empty getter 'foo'.
+1:55-1:57 Unexpected empty getter 'foo'.
+1:46-1:48 Unexpected empty setter 'foo'.
+1:54-1:56 Unexpected empty static getter 'foo'.
+1:32-1:34 Unexpected empty getter 'foo'.
+1:16-1:18 Unexpected empty method 'foo'.
+1:24-1:26 Unexpected empty static generator method 'foo'.
+1:27-1:29 Unexpected empty method 'foo'.
+1:48-1:50 Unexpected empty static getter 'foo'.
+1:37-1:39 Unexpected empty static generator method 'foo'.
+1:49-1:51 Unexpected empty method 'foo'.
+1:27-1:29 Unexpected empty setter 'foo'.
+1:31-1:33 Unexpected empty generator method 'foo'.
+1:46-1:48 Unexpected empty setter 'foo'.
+1:53-1:55 Unexpected empty static setter 'foo'.
+1:54-1:56 Unexpected empty static getter 'foo'.
+1:61-1:63 Unexpected empty static setter 'foo'.
+1:36-1:38 Unexpected empty getter 'foo'.
+1:34-1:36 Unexpected empty generator method 'foo'.
+1:35-1:37 Unexpected empty constructor.
+1:41-1:43 Unexpected empty constructor.
+1:27-1:29 Unexpected empty setter 'foo'.
+1:29-1:31 Unexpected empty generator method 'foo'.
+1:47-1:49 Unexpected empty getter 'foo'.
+1:30-1:32 Unexpected empty static generator method 'foo'.
+1:29-1:31 Unexpected empty static method 'foo'.
+1:27-1:29 Unexpected empty setter 'foo'.
+1:29-1:31 Unexpected empty static method 'foo'.
+1:30-1:32 Unexpected empty generator function 'foo'.
+1:49-1:51 Unexpected empty getter 'foo'.
+1:22-1:24 Unexpected empty getter 'foo'.
+1:35-1:37 Unexpected empty constructor.
+1:37-1:39 Unexpected empty setter 'foo'.
+1:45-1:47 Unexpected empty static generator method 'foo'.
+1:38-1:40 Unexpected empty method 'foo'.
+1:49-1:51 Unexpected empty method 'foo'.
+1:43-1:45 Unexpected empty async method 'method'.
+1:24-1:26 Unexpected empty constructor.
+1:28-1:30 Unexpected empty getter 'foo'.
+1:31-1:33 Unexpected empty async function.
+1:38-1:40 Unexpected empty method 'foo'.
+1:47-1:49 Unexpected empty getter 'foo'.
+1:33-1:35 Unexpected empty setter 'foo'.
+1:44-1:46 Unexpected empty generator method 'foo'.
+1:38-1:40 Unexpected empty generator function.
+1:30-1:32 Unexpected empty method 'foo'.
+1:43-1:45 Unexpected empty constructor.
+1:44-1:46 Unexpected empty static method 'foo'.
+1:25-1:27 Unexpected empty async arrow function.
+1:59-1:61 Unexpected empty static setter 'foo'.
+1:17-1:19 Unexpected empty generator function 'foo'.
+1:46-1:48 Unexpected empty setter 'foo'.
+1:67-1:69 Unexpected empty static setter 'foo'.
+1:43-1:45 Unexpected empty constructor.
+1:30-1:32 Unexpected empty static generator method 'foo'.
+1:41-1:43 Unexpected empty static method 'foo'.
+1:40-1:42 Unexpected empty async arrow function.
+1:17-1:19 Unexpected empty generator method 'foo'.
+1:35-1:37 Unexpected empty static getter 'foo'.
+1:43-1:45 Unexpected empty async function.
+1:35-1:37 Unexpected empty constructor.
+1:43-1:45 Unexpected empty async method 'method'.
+1:48-1:50 Unexpected empty static getter 'foo'.
+1:36-1:38 Unexpected empty async method 'foo'.
+1:43-1:45 Unexpected empty async method 'method'.
+1:32-1:34 Unexpected empty static setter 'foo'.
+1:49-1:51 Unexpected empty async method 'foo'.
+1:67-1:69 Unexpected empty static setter 'foo'.
+1:41-1:43 Unexpected empty getter 'foo'.
+1:26-1:28 Unexpected empty getter 'foo'.
+1:41-1:43 Unexpected empty getter 'foo'.
+1:67-1:69 Unexpected empty static setter 'foo'.
+1:43-1:45 Unexpected empty async function.
+1:20-1:22 Unexpected empty getter 'foo'.
+1:43-1:45 Unexpected empty async function.
+1:35-1:37 Unexpected empty static getter 'foo'.
+1:38-1:40 Unexpected empty generator method 'foo'.
+1:38-1:40 Unexpected empty static setter 'foo'.
+1:32-1:34 Unexpected empty getter 'foo'.
+1:32-1:34 Unexpected empty static generator method 'foo'.
+1:36-1:38 Unexpected empty async method 'foo'.
+1:53-1:55 Unexpected empty static setter 'foo'.
+1:36-1:38 Unexpected empty async method 'foo'.
+1:61-1:63 Unexpected empty static setter 'foo'.
+1:46-1:48 Unexpected empty setter 'foo'.
+1:43-1:45 Unexpected empty async function.
+1:67-1:69 Unexpected empty static setter 'foo'.
+1:19-1:21 Unexpected empty generator method 'foo'.
+1:36-1:38 Unexpected empty async method 'foo'.
+1:30-1:32 Unexpected empty async method 'method'.
+1:60-1:62 Unexpected empty setter 'foo'.
+1:29-1:31 Unexpected empty static method 'foo'.
+1:48-1:50 Unexpected empty static setter 'foo'.
+1:32-1:34 Unexpected empty getter 'foo'.
+1:44-1:46 Unexpected empty static method 'foo'.
+1:32-1:34 Unexpected empty static setter 'foo'.
+1:49-1:51 Unexpected empty async method 'foo'.
+1:55-1:57 Unexpected empty getter 'foo'.
+1:25-1:27 Unexpected empty method 'foo'.
+1:34-1:36 Unexpected empty static method 'foo'.
+1:31-1:33 Unexpected empty setter 'foo'.
+1:37-1:39 Unexpected empty setter 'foo'.
+1:43-1:45 Unexpected empty constructor.
+1:32-1:34 Unexpected empty getter 'foo'.
+1:35-1:37 Unexpected empty static getter 'foo'.
+1:34-1:36 Unexpected empty generator method 'foo'.
+1:30-1:32 Unexpected empty method 'foo'.
+1:17-1:19 Unexpected empty arrow function.
+1:38-1:40 Unexpected empty constructor.
+1:37-1:39 Unexpected empty static method 'foo'.
+1:31-1:33 Unexpected empty setter 'foo'.
+1:43-1:45 Unexpected empty async method 'method'.
+1:59-1:61 Unexpected empty static setter 'foo'.
+1:32-1:34 Unexpected empty static setter 'foo'.
+1:49-1:51 Unexpected empty async method 'foo'.
+1:47-1:49 Unexpected empty getter 'foo'.
+1:34-1:36 Unexpected empty static generator method 'foo'.
+1:54-1:56 Unexpected empty setter 'foo'.
+1:31-1:33 Unexpected empty async function.
+1:26-1:28 Unexpected empty getter 'foo'.
+1:49-1:51 Unexpected empty method 'foo'.
+1:45-1:47 Unexpected empty static generator method 'foo'.
+1:60-1:62 Unexpected empty setter 'foo'.
+1:36-1:38 Unexpected empty method 'foo'.
+1:38-1:40 Unexpected empty constructor.
+1:32-1:34 Unexpected empty static method 'foo'.
+1:37-1:39 Unexpected empty static generator method 'foo'.
+1:23-1:25 Unexpected empty generator function.
+1:46-1:48 Unexpected empty setter 'foo'.
+1:32-1:34 Unexpected empty arrow function.
+1:37-1:39 Unexpected empty static generator method 'foo'.
+1:33-1:35 Unexpected empty setter 'foo'.
+1:30-1:32 Unexpected empty method 'foo'.
+1:37-1:39 Unexpected empty static generator method 'foo'.
+1:45-1:47 Unexpected empty constructor.
+1:36-1:38 Unexpected empty method 'foo'.
+1:33-1:35 Unexpected empty constructor.
+1:54-1:56 Unexpected empty setter 'foo'.
+1:22-1:24 Unexpected empty getter 'foo'.
+1:35-1:37 Unexpected empty constructor.
+1:34-1:36 Unexpected empty generator method 'foo'.
+1:17-1:19 Unexpected empty generator function 'foo'.
+1:52-1:54 Unexpected empty setter 'foo'.
+1:31-1:33 Unexpected empty async function.
+1:33-1:35 Unexpected empty static getter 'foo'.
+1:45-1:47 Unexpected empty constructor.
+1:43-1:45 Unexpected empty static getter 'foo'.
+1:30-1:32 Unexpected empty static generator method 'foo'.
+1:60-1:62 Unexpected empty setter 'foo'.
+1:46-1:48 Unexpected empty setter 'foo'.
+1:54-1:56 Unexpected empty setter 'foo'.
+1:40-1:42 Unexpected empty static setter 'foo'.
+1:39-1:41 Unexpected empty static method 'foo'.
+1:37-1:39 Unexpected empty function.
+1:36-1:38 Unexpected empty async method 'foo'.
+1:20-1:22 Unexpected empty getter 'foo'.
+1:41-1:43 Unexpected empty getter 'foo'.
+1:49-1:51 Unexpected empty getter 'foo'.
+1:40-1:42 Unexpected empty static setter 'foo'.
+1:49-1:51 Unexpected empty getter 'foo'.
+1:60-1:62 Unexpected empty setter 'foo'.
+1:17-1:19 Unexpected empty generator method 'foo'.
+1:30-1:32 Unexpected empty method 'foo'.
+1:61-1:63 Unexpected empty static setter 'foo'.
+1:41-1:43 Unexpected empty getter 'foo'.
+1:49-1:51 Unexpected empty async method 'foo'.
+1:41-1:43 Unexpected empty setter 'foo'.
+1:27-1:29 Unexpected empty method 'foo'.
+1:61-1:63 Unexpected empty static setter 'foo'.
+1:23-1:25 Unexpected empty generator function.
+1:25-1:27 Unexpected empty setter 'foo'.
+1:40-1:42 Unexpected empty static setter 'foo'.
+1:29-1:31 Unexpected empty generator method 'foo'.
+1:28-1:30 Unexpected empty method 'foo'.
+1:67-1:69 Unexpected empty static setter 'foo'.
+1:47-1:49 Unexpected empty getter 'foo'.
+1:36-1:38 Unexpected empty getter 'foo'.
+1:38-1:40 Unexpected empty method 'foo'.
+1:27-1:29 Unexpected empty setter 'foo'.
+1:37-1:39 Unexpected empty setter 'foo'.
+1:28-1:30 Unexpected empty getter 'foo'.
+1:16-1:18 Unexpected empty method 'foo'.
+1:49-1:51 Unexpected empty method 'foo'.
+1:38-1:40 Unexpected empty method 'foo'.
+1:24-1:26 Unexpected empty static generator method 'foo'.
+1:17-3:4 Unexpected empty arrow function.
+1:33-1:35 Unexpected empty setter 'foo'.
+1:49-1:51 Unexpected empty method 'foo'.
+1:60-1:62 Unexpected empty setter 'foo'.
+1:59-1:61 Unexpected empty static setter 'foo'.
+1:30-1:32 Unexpected empty constructor.
+1:41-1:43 Unexpected empty getter 'foo'.
+1:31-1:33 Unexpected empty setter 'foo'.
+1:32-1:34 Unexpected empty static generator method 'foo'.
+1:32-1:34 Unexpected empty async function 'a'.
+1:52-1:54 Unexpected empty setter 'foo'.
+1:38-1:40 Unexpected empty method 'foo'.
+1:35-1:37 Unexpected empty static getter 'foo'.
+1:44-1:46 Unexpected empty generator method 'foo'.
+1:43-1:45 Unexpected empty static getter 'foo'.
+1:34-1:36 Unexpected empty generator method 'foo'.
+1:49-1:51 Unexpected empty method 'foo'.
+1:41-1:43 Unexpected empty getter 'foo'.
+1:28-1:30 Unexpected empty getter 'foo'.
+1:19-1:21 Unexpected empty generator method 'foo'.
+1:39-1:41 Unexpected empty static method 'foo'.
+1:19-1:21 Unexpected empty async function 'a'.
+1:32-1:34 Unexpected empty arrow function.
+1:43-1:45 Unexpected empty async method 'method'.
+1:27-1:29 Unexpected empty method 'foo'.
+1:52-1:54 Unexpected empty setter 'foo'.
+1:29-1:31 Unexpected empty generator method 'foo'.
+1:22-1:24 Unexpected empty method 'foo'.
+1:25-1:27 Unexpected empty async method 'bar'.
+1:23-1:25 Unexpected empty generator function.
+1:32-1:34 Unexpected empty async function 'a'.
+1:19-1:21 Unexpected empty generator method 'foo'.
+1:23-1:25 Unexpected empty static method 'foo'.
+1:40-1:42 Unexpected empty static setter 'foo'.
+1:41-1:43 Unexpected empty constructor.
+1:17-1:19 Unexpected empty generator function 'foo'.
+1:41-1:43 Unexpected empty getter 'foo'.
+1:44-1:46 Unexpected empty generator method 'foo'.
+1:43-1:45 Unexpected empty constructor.
+1:55-1:57 Unexpected empty getter 'foo'.
+1:47-1:49 Unexpected empty getter 'foo'.
+1:28-1:30 Unexpected empty method 'foo'.
+1:22-1:24 Unexpected empty function.
+1:31-1:33 Unexpected empty setter 'foo'.
+1:54-1:56 Unexpected empty setter 'foo'.
+1:67-1:69 Unexpected empty static setter 'foo'.
+1:41-1:43 Unexpected empty setter 'foo'.
+1:53-1:55 Unexpected empty static setter 'foo'.
+1:36-1:38 Unexpected empty method 'foo'.
+1:35-1:37 Unexpected empty static getter 'foo'.
+1:28-1:30 Unexpected empty getter 'foo'.
+1:41-1:43 Unexpected empty setter 'foo'.
+1:29-1:31 Unexpected empty static method 'foo'.
+1:23-1:25 Unexpected empty static method 'foo'.
+1:48-1:50 Unexpected empty static getter 'foo'.
+1:19-1:21 Unexpected empty generator method 'foo'.
+1:32-1:34 Unexpected empty static method 'foo'.
+1:38-1:40 Unexpected empty generator function.
+1:24-1:26 Unexpected empty static generator method 'foo'.
+1:30-1:32 Unexpected empty static generator method 'foo'.
+1:32-1:34 Unexpected empty getter 'foo'.
+1:54-1:56 Unexpected empty static getter 'foo'.
+1:22-1:24 Unexpected empty method 'foo'.
+1:36-1:38 Unexpected empty method 'foo'.
+1:49-1:51 Unexpected empty getter 'foo'.
+1:23-1:25 Unexpected empty generator method 'foo'.
+1:44-1:46 Unexpected empty generator method 'foo'.
+1:38-1:40 Unexpected empty constructor.
+1:32-1:34 Unexpected empty getter 'foo'.
+1:61-1:63 Unexpected empty static setter 'foo'.
+1:37-1:39 Unexpected empty static method 'foo'.
+1:52-1:54 Unexpected empty setter 'foo'.
+1:33-1:35 Unexpected empty constructor.
+1:23-1:25 Unexpected empty generator method 'foo'.
+1:30-1:32 Unexpected empty constructor.
+1:37-1:39 Unexpected empty static generator method 'foo'.
+1:32-1:34 Unexpected empty static setter 'foo'.
+1:30-1:32 Unexpected empty method 'foo'.
+1:16-1:18 Unexpected empty method 'foo'.
+1:52-1:54 Unexpected empty setter 'foo'.
+1:49-1:51 Unexpected empty method 'foo'.
+1:31-1:33 Unexpected empty setter 'foo'.
+1:22-1:24 Unexpected empty getter 'foo'.
+1:20-1:22 Unexpected empty getter 'foo'.
+1:38-1:40 Unexpected empty method 'foo'.
+1:30-1:32 Unexpected empty async method 'method'.
+1:16-1:18 Unexpected empty function 'foo'.
+1:61-1:63 Unexpected empty static setter 'foo'.
+1:35-1:37 Unexpected empty constructor.
+1:22-1:24 Unexpected empty getter 'foo'.
+1:41-1:43 Unexpected empty static method 'foo'.
+1:34-1:36 Unexpected empty static method 'foo'.
+1:17-1:19 Unexpected empty generator method 'foo'.

@@ -1,0 +1,24 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+1:12-1:13 No duplicate props allowed
+1:18-1:23 No duplicate props allowed
+1:12-1:13 No duplicate props allowed
+1:8-1:9 No duplicate props allowed
+1:8-1:9 No duplicate props allowed
+1:18-1:23 No duplicate props allowed
+1:8-1:9 No duplicate props allowed
+1:18-1:23 No duplicate props allowed
+1:8-1:9 No duplicate props allowed
+1:12-1:13 No duplicate props allowed
+1:8-1:9 No duplicate props allowed
+1:6-1:7 No duplicate props allowed
+1:12-1:13 No duplicate props allowed
+1:18-1:23 No duplicate props allowed
+1:12-1:13 No duplicate props allowed
+1:18-1:23 No duplicate props allowed
+1:18-1:23 No duplicate props allowed
+1:8-1:9 No duplicate props allowed
+1:6-1:7 No duplicate props allowed
+1:10-1:11 No duplicate props allowed
+1:12-1:13 No duplicate props allowed

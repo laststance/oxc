@@ -1,0 +1,34 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+1:19-1:20 'x' is constant.
+1:14-1:15 'x' is constant.
+1:21-1:22 'x' is constant.
+1:18-1:19 'x' is constant.
+1:14-1:15 'x' is constant.
+1:19-1:20 'x' is constant.
+1:24-1:25 'x' is constant.
+1:14-1:15 'x' is constant.
+1:25-1:26 'x' is constant.
+1:24-1:25 'x' is constant.
+1:16-1:17 'x' is constant.
+1:29-1:30 'i' is constant.
+1:14-1:15 'a' is constant.
+1:22-1:23 'a' is constant.
+1:32-1:33 'a' is constant.
+1:46-1:47 'a' is constant.
+1:57-1:58 'a' is constant.
+1:62-1:63 'a' is constant.
+1:94-1:95 'd' is constant.
+1:122-1:123 'f' is constant.
+1:145-1:146 'g' is constant.
+1:174-1:175 'i' is constant.
+1:16-1:17 'x' is constant.
+1:31-1:32 'x' is constant.
+1:41-1:42 'a' is constant.
+1:74-1:75 'c' is constant.
+1:95-1:96 'd' is constant.
+1:32-1:33 'x' is constant.
+1:24-1:25 'x' is constant.
+1:29-1:30 'x' is constant.
+1:18-1:19 'x' is constant.

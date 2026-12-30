@@ -4,27 +4,36 @@
 //! user's `.oxlintrc.json`.
 
 use std::{
+    cell::OnceCell,
     ffi::OsStr,
     fmt::Write as _,
     io,
     path::{Path, PathBuf},
+    rc::Rc,
     sync::{Arc, Mutex},
 };
 
+use cow_utils::CowUtils;
 use rustc_hash::FxHashMap;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 
 use oxc_allocator::Allocator;
+use oxc_ast::AstKind;
 use oxc_diagnostics::OxcDiagnostic;
 use oxc_parser::Source;
+use oxc_semantic::SemanticBuilder;
 use oxc_span::SourceType;
 
-use super::find_rule;
+use super::{
+    find_rule,
+    utils::{node_path::HAS_CASE_SENSITIVE_FILES, static_value::static_value},
+};
 use crate::{
-    Config, ConfigStore, ConfigStoreBuilder, DisableDirectives, ExternalPluginStore, Fix, FixKind,
-    LintOptions, LintService, LintServiceOptions, Linter, Message, Oxlintrc, PossibleFixes,
-    RuntimeFileSystem, TsGoLintState,
+    AllowWarnDeny, Config, ConfigStore, ConfigStoreBuilder, ContextHost, DisableDirectives,
+    ExternalPluginStore, Fix, FixKind, LintOptions, LintService, LintServiceOptions, Linter,
+    Message, ModuleRecord, Oxlintrc, PossibleFixes, RuntimeFileSystem, TsGoLintState,
+    context::{ContextSubHost, ContextSubHostOptions},
     rule::RuleFlags,
     type_aware::{PANIC, TypeAwareLinter, UNPARSED, without_disabled},
 };
@@ -37,6 +46,9 @@ pub struct Case {
     /// More rules to turn on, as `plugin/rule`, for a rule that only changes what another reports.
     #[serde(default)]
     pub also: Vec<String>,
+    /// Leaves the reports of the `also` rules out of the outcome.
+    #[serde(default)]
+    pub only_own_reports: bool,
     pub code: String,
     pub options: Vec<Value>,
     #[serde(default)]
@@ -60,6 +72,9 @@ pub struct Case {
     /// the case names that folder `/recorded-files`.
     #[serde(default)]
     pub files: Option<String>,
+    /// The original only reports this on a file system that ignores the casing of names.
+    #[serde(default)]
+    pub ignores_casing: bool,
     /// Rules that read other files need the module graph.
     #[serde(default)]
     pub cross_module: bool,
@@ -71,8 +86,9 @@ pub struct Case {
     pub typed: Option<TypedProject>,
 }
 
-/// What a case calls the folder of the files that it reads.
+/// What a case calls the folder of the files that it reads, and the same in capitals.
 const FILES_ROOT: &str = "/recorded-files";
+const FILES_ROOT_IN_CAPITALS: &str = "/RECORDED-FILES";
 
 /// Where those files are on this machine.
 fn files_folder(package: &str) -> PathBuf {
@@ -80,6 +96,30 @@ fn files_folder(package: &str) -> PathBuf {
 }
 
 impl Case {
+    /// A file that several rules lint at once, so it names none.
+    fn of_file(cwd: &Path, path: &Path, code: &str) -> Self {
+        Self {
+            plugin: String::new(),
+            rule: String::new(),
+            code: code.to_string(),
+            options: vec![],
+            settings: Value::Null,
+            globals: Value::Null,
+            env: Value::Null,
+            cwd: cwd.to_path_buf(),
+            path: path.to_path_buf(),
+            typescript: false,
+            script: false,
+            cross_module: false,
+            eslint_parity: true,
+            typed: None,
+            files: None,
+            ignores_casing: false,
+            also: vec![],
+            only_own_reports: false,
+        }
+    }
+
     /// Gives a case with files the real paths of this machine.
     ///
     /// `lint` calls it, and `Self::with_recorded_paths` turns the reports back.
@@ -92,11 +132,14 @@ impl Case {
             Err(_) => files.clone(),
         };
         let folder = files.to_string_lossy();
-        let expand = |value: &Value| {
-            serde_json::from_str(&value.to_string().replace(FILES_ROOT, &folder)).unwrap()
+        let in_capitals = folder.to_uppercase();
+        let expand_text = |text: &str| {
+            text.replace(FILES_ROOT, &folder).replace(FILES_ROOT_IN_CAPITALS, &in_capitals)
         };
+        let expand =
+            |value: &Value| serde_json::from_str(&expand_text(&value.to_string())).unwrap();
         Self {
-            code: self.code.replace(FILES_ROOT, &folder),
+            code: expand_text(&self.code),
             options: self.options.iter().map(expand).collect(),
             settings: expand(&self.settings),
             cwd,
@@ -110,6 +153,7 @@ impl Case {
         let Outcome::Reports { reports } = &mut outcome else { return outcome };
         let files = files_folder(package);
         let folder = files.to_string_lossy();
+        let in_capitals = folder.to_uppercase();
         let lines: Vec<&str> = self.code.split('\n').collect();
         // Each path in front of a column moves it by the same distance
         let distance = u32::try_from(folder.len() - FILES_ROOT.len()).unwrap();
@@ -117,7 +161,8 @@ impl Case {
             let line = lines.get(line as usize - 1).copied().unwrap_or_default();
             let before =
                 line.char_indices().nth(column as usize - 1).map_or(line.len(), |(at, _)| at);
-            let paths = line[..before].matches(folder.as_ref()).count();
+            let paths = line[..before].matches(folder.as_ref()).count()
+                + line[..before].matches(&in_capitals).count();
             column - distance * u32::try_from(paths).unwrap()
         };
         for report in reports {
@@ -127,7 +172,9 @@ impl Case {
                 report.suggestions.iter_mut().flat_map(|it| [&mut it.message, &mut it.fixed]),
             );
             for text in texts {
-                *text = text.replace(folder.as_ref(), FILES_ROOT);
+                *text = text
+                    .replace(folder.as_ref(), FILES_ROOT)
+                    .replace(&in_capitals, FILES_ROOT_IN_CAPITALS);
             }
         }
         outcome
@@ -290,12 +337,19 @@ fn split_fixes(message: &Message) -> (Vec<&Fix>, Vec<&Fix>) {
     fixes.iter().partition(|fix| fix.kind.contains(FixKind::Suggestion))
 }
 
-fn describe(code: &str, positions: &Positions<'_>, message: &Message) -> Report {
+fn describe(case: &Case, positions: &Positions<'_>, message: &Message) -> Report {
+    let code = &case.code;
+    // The full path would name the folder of this checkout, so only the name of the file stays
+    let path = case.cwd.join(&case.path);
     let (line, column) = positions.at(message.span.start);
     let (end_line, end_column) = positions.at(message.span.end);
     let (suggestions, automatic) = split_fixes(message);
     Report {
-        message: message.error.message.to_string(),
+        message: message
+            .error
+            .message
+            .cow_replace(&*path.to_string_lossy(), &case.path.to_string_lossy())
+            .into_owned(),
         line,
         column,
         end_line,
@@ -339,7 +393,8 @@ fn build_config(case: &Case) -> Result<(Config, ExternalPluginStore), Outcome> {
 
 fn read_config(config: serde_json::Value) -> Result<(Config, ExternalPluginStore), Outcome> {
     let refused = |config: String| Outcome::Config { config };
-    let oxlintrc = Oxlintrc::deserialize(config).map_err(|error| refused(error.to_string()))?;
+    let oxlintrc =
+        Oxlintrc::from_json_value(&config).map_err(|error| refused(error.to_string()))?;
     let mut plugins = ExternalPluginStore::default();
     let config = ConfigStoreBuilder::from_oxlintrc(true, oxlintrc, None, &mut plugins, None)
         .and_then(|builder| builder.build(&mut plugins))
@@ -375,9 +430,12 @@ fn lint_syntax(
 
 fn describe_all(case: &Case, mut messages: Vec<Message>) -> Outcome {
     messages.sort_by_key(|message| message.span.start);
+    if case.only_own_reports {
+        messages.retain(|message| message.error.code.number.as_deref() == Some(&*case.rule));
+    }
     let positions = Positions::new(&case.code);
     Outcome::Reports {
-        reports: messages.iter().map(|message| describe(&case.code, &positions, message)).collect(),
+        reports: messages.iter().map(|message| describe(case, &positions, message)).collect(),
     }
 }
 
@@ -431,24 +489,7 @@ pub fn lint_file(
     code: &str,
 ) -> Result<Vec<FileReport>, Outcome> {
     let (config, plugins) = read_config(config)?;
-    let case = Case {
-        plugin: String::new(),
-        rule: String::new(),
-        code: code.to_string(),
-        options: vec![],
-        settings: Value::Null,
-        globals: Value::Null,
-        env: Value::Null,
-        cwd: cwd.to_path_buf(),
-        path: path.to_path_buf(),
-        typescript: false,
-        script: false,
-        cross_module: false,
-        eslint_parity: true,
-        typed: None,
-        files: None,
-        also: vec![],
-    };
+    let case = Case::of_file(cwd, path, code);
     let (mut messages, _) = lint_syntax(&case, path, config, plugins)?;
     messages.sort_by_key(|message| message.span.start);
     let positions = Positions::new(code);
@@ -476,6 +517,80 @@ pub fn lint_file(
             }
         })
         .collect())
+}
+
+/// Every parity rule with the options of its recorded cases. The fuzz target runs them all at once.
+pub struct RuleSet {
+    /// Name with its plugin, and every list of options that a case has.
+    rules: Vec<(String, Vec<Vec<Value>>)>,
+    plugins: Vec<String>,
+    /// Built when a program first asks for that choice of options.
+    configs: Vec<OnceCell<Config>>,
+}
+
+impl RuleSet {
+    /// # Panics
+    /// Panics if the recorded cases cannot be read.
+    pub fn every_parity_rule() -> Self {
+        let cases = Path::new(env!("CARGO_MANIFEST_DIR")).join("src/eslint_parity/cases");
+        let mut rules = vec![];
+        let mut plugins = vec![];
+        for plugin in std::fs::read_dir(cases).unwrap() {
+            for file in std::fs::read_dir(plugin.unwrap().path()).unwrap() {
+                let content = std::fs::read_to_string(file.unwrap().path()).unwrap();
+                let cases = content.lines().map(|line| serde_json::from_str::<Case>(line).unwrap());
+                let mut options: Vec<Vec<Value>> = vec![];
+                let mut name = String::new();
+                for case in cases.filter(|case| case.typed.is_none()) {
+                    name = format!("{}/{}", case.plugin, case.rule);
+                    if !plugins.contains(&case.plugin) {
+                        plugins.push(case.plugin);
+                    }
+                    if !options.contains(&case.options) {
+                        options.push(case.options);
+                    }
+                }
+                if !name.is_empty() {
+                    rules.push((name, options));
+                }
+            }
+        }
+        Self { rules, plugins, configs: (0..=u8::MAX).map(|_| OnceCell::new()).collect() }
+    }
+
+    /// Lints one program. A panic of a rule goes through to the caller.
+    ///
+    /// @param `choice` - Picks the options of each rule.
+    ///
+    /// # Panics
+    /// Panics if a rule refuses the options of its own cases.
+    pub fn lint(&self, path: &str, code: &str, choice: u8) {
+        let choice = usize::from(choice);
+        let config = self.configs[choice].get_or_init(|| {
+            let rules: serde_json::Map<_, _> = self
+                .rules
+                .iter()
+                .map(|(name, options)| {
+                    let mut entry = vec![json!("error")];
+                    entry.extend(options[choice % options.len()].iter().cloned());
+                    (name.clone(), entry.into())
+                })
+                .collect();
+            read_config(json!({
+                "plugins": self.plugins,
+                "categories": {},
+                "options": { "eslintParity": true },
+                "rules": rules,
+            }))
+            .expect("recorded options are valid")
+            .0
+        });
+        let cwd = Path::new("/");
+        let path = cwd.join(path);
+        let case = Case::of_file(cwd, &path, code);
+        // A program that Oxc cannot parse says nothing about the rules
+        let _ = lint_syntax(&case, &path, config.clone(), ExternalPluginStore::default());
+    }
 }
 
 /// Which part of Oxlint runs the rule of a case.
@@ -750,6 +865,10 @@ pub fn check_recorded_cases(file: &Path, alias: Option<&str>) -> Result<String, 
         if let Some(project) = &mut case.typed {
             project.root = committed_projects().join(&project.root);
         }
+        // Linux gives another truth, and the tests of the original leave such a case out as well
+        if case.ignores_casing && *HAS_CASE_SENSITIVE_FILES {
+            continue;
+        }
         cases.push(case);
         all_expected.push(expected);
     }
@@ -807,4 +926,31 @@ fn is_same(expected: &[Report], actual: &[Report]) -> bool {
             }
             *want == got
         })
+}
+
+/// Evaluates what a program passes to `use(…)`, for `static-value.mjs` and the test of its cases.
+///
+/// @returns The text that `describe` gives, or `none` without a static value.
+///
+/// # Panics
+/// Panics if the program does not parse or has no such call.
+pub fn describe_static_value(code: &str) -> String {
+    let allocator = Allocator::default();
+    let parsed = Source::from_str(code, SourceType::ts().with_module(true), &allocator).parse();
+    let program = allocator.alloc(parsed.program);
+    let semantic = SemanticBuilder::new_linter().build(program).semantic;
+    let record = Arc::new(ModuleRecord::default());
+    let host = ContextSubHost::new(semantic, record, 0, ContextSubHostOptions::default());
+    let host =
+        ContextHost::new("file.ts", vec![host], &allocator, LintOptions::default(), Arc::default());
+    let rule = find_rule("eslint", "no-debugger", true).expect("the rule exists");
+    let ctx = Rc::new(host).spawn(rule, AllowWarnDeny::Warn);
+    let argument = ctx.nodes().iter().find_map(|node| match node.kind() {
+        AstKind::CallExpression(call) if call.callee.is_specific_id("use") => {
+            call.arguments.first()?.as_expression()
+        }
+        _ => None,
+    });
+    static_value(argument.expect("the program calls `use`"), &ctx)
+        .map_or_else(|| "none".to_string(), |value| value.describe())
 }

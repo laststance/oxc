@@ -19,7 +19,7 @@ use oxc_type_aware::{
 use crate::{
     context::LintContext,
     eslint_parity::utils::{
-        eslint_react_dom_static_value::{self, Value, static_node_value},
+        static_value::{self, Value, static_node_value},
         ts_api_utils::{
             call_signatures, construct_signatures, get_call_signatures_of_type,
             get_property_of_type, intersection_constituents, is_boolean_literal_type,
@@ -498,7 +498,7 @@ fn compare(left: &Value, operator: BinaryOperator, right: &Value) -> Option<bool
         return None;
     }
     if !matches!((left, right), (Value::BigInt(_), _) | (_, Value::BigInt(_))) {
-        return match eslint_react_dom_static_value::binary(operator, left, right)? {
+        return match static_value::binary(operator, left, right).ok()? {
             Value::Boolean(value) => Some(value),
             _ => None,
         };

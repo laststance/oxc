@@ -1,0 +1,26 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+3:9-3:55 Component is not optimized. Please add a shouldComponentUpdate method.
+3:9-8:10 Component is not optimized. Please add a shouldComponentUpdate method.
+3:9-3:49 Component is not optimized. Please add a shouldComponentUpdate method.
+3:9-8:10 Component is not optimized. Please add a shouldComponentUpdate method.
+2:9-3:54 Component is not optimized. Please add a shouldComponentUpdate method.
+3:9-8:10 Component is not optimized. Please add a shouldComponentUpdate method.
+2:9-5:54 Component is not optimized. Please add a shouldComponentUpdate method.
+3:9-3:55 Component is not optimized. Please add a shouldComponentUpdate method.
+3:26-3:28 Component is not optimized. Please add a shouldComponentUpdate method.
+3:9-8:10 Component is not optimized. Please add a shouldComponentUpdate method.
+3:9-3:55 Component is not optimized. Please add a shouldComponentUpdate method.
+2:9-3:54 Component is not optimized. Please add a shouldComponentUpdate method.
+3:26-5:10 Component is not optimized. Please add a shouldComponentUpdate method.
+3:26-5:10 Component is not optimized. Please add a shouldComponentUpdate method.
+3:9-8:10 Component is not optimized. Please add a shouldComponentUpdate method.
+2:9-5:54 Component is not optimized. Please add a shouldComponentUpdate method.
+3:26-3:28 Component is not optimized. Please add a shouldComponentUpdate method.
+1:1-1:58 Component is not optimized. Please add a shouldComponentUpdate method.
+3:26-5:10 Component is not optimized. Please add a shouldComponentUpdate method.
+3:9-3:49 Component is not optimized. Please add a shouldComponentUpdate method.
+3:9-8:10 Component is not optimized. Please add a shouldComponentUpdate method.
+3:26-3:28 Component is not optimized. Please add a shouldComponentUpdate method.
+3:9-3:49 Component is not optimized. Please add a shouldComponentUpdate method.

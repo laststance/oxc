@@ -12,10 +12,13 @@ use oxc_ast::{AstKind, ast::*};
 use oxc_semantic::{NodeId, Semantic};
 use oxc_span::GetSpan;
 
-use super::browser_security_b::{
-    FunctionNode, Member, MemberKey, estree_ancestors, identifier_name, is_module_binding,
-    is_unshadowed_global, js_text, resolve_declarator, resolve_function_node, resolve_initializer,
-    single_function,
+use super::{
+    browser_security_b::{
+        FunctionNode, Member, MemberKey, estree_ancestors, identifier_name, is_module_binding,
+        is_unshadowed_global, resolve_declarator, resolve_function_node, resolve_initializer,
+        single_function,
+    },
+    js_text::js_text,
 };
 
 /// Names already followed, so a cycle of variables ends.

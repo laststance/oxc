@@ -1,0 +1,2 @@
+{"plugin":"eslint","rule":"no-delete-var","code":"delete x.prop;","options":[],"settings":{"languageOptions":{"ecmaVersion":5}},"env":{},"globals":{},"path":"test.js","script":true,"cross_module":false,"expected":[]}
+{"plugin":"eslint","rule":"no-delete-var","code":"delete x","options":[],"settings":{"languageOptions":{"ecmaVersion":5}},"env":{},"globals":{},"path":"test.js","script":true,"cross_module":false,"expected":[{"message":"Variables should not be deleted.","line":1,"column":1,"endLine":1,"endColumn":9}]}

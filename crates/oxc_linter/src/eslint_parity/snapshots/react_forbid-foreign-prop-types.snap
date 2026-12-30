@@ -1,0 +1,25 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+3:26-3:35 Using propTypes from another component is not safe because they may be removed in production builds
+2:15-2:38 Using propTypes from another component is not safe because they may be removed in production builds
+1:112-1:121 Using propTypes from another component is not safe because they may be removed in production builds
+1:131-1:140 Using propTypes from another component is not safe because they may be removed in production builds
+8:25-8:34 Using propTypes from another component is not safe because they may be removed in production builds
+3:26-3:35 Using propTypes from another component is not safe because they may be removed in production builds
+2:15-2:24 Using propTypes from another component is not safe because they may be removed in production builds
+3:26-3:37 Using propTypes from another component is not safe because they may be removed in production builds
+3:26-3:37 Using propTypes from another component is not safe because they may be removed in production builds
+2:15-2:38 Using propTypes from another component is not safe because they may be removed in production builds
+3:26-3:35 Using propTypes from another component is not safe because they may be removed in production builds
+2:15-2:32 Using propTypes from another component is not safe because they may be removed in production builds
+2:15-2:24 Using propTypes from another component is not safe because they may be removed in production builds
+2:15-2:24 Using propTypes from another component is not safe because they may be removed in production builds
+2:15-2:38 Using propTypes from another component is not safe because they may be removed in production builds
+4:22-4:31 Using propTypes from another component is not safe because they may be removed in production builds
+8:25-8:34 Using propTypes from another component is not safe because they may be removed in production builds
+2:15-2:32 Using propTypes from another component is not safe because they may be removed in production builds
+3:26-3:37 Using propTypes from another component is not safe because they may be removed in production builds
+4:22-4:31 Using propTypes from another component is not safe because they may be removed in production builds
+8:25-8:34 Using propTypes from another component is not safe because they may be removed in production builds
+2:15-2:32 Using propTypes from another component is not safe because they may be removed in production builds

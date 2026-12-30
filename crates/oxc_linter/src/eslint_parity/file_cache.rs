@@ -1,8 +1,9 @@
 use std::cell::{OnceCell, RefCell};
 
-use oxc_semantic::SymbolId;
-
-use super::utils::{esquery, scope_manager::ScopeManager};
+use super::utils::{
+    esquery, react::ReactFile, react_you_might_not_need_an_effect::EffectIndex,
+    scope_manager::ScopeManager,
+};
 use crate::context::LintContext;
 
 /// Views of one file that ESLint parity rules share. Each is built when a rule first asks for it.
@@ -14,7 +15,10 @@ pub struct FileCache<'a> {
     pub(super) line_starts: OnceCell<Vec<u32>>,
     scopes: OnceCell<ScopeManager<'a>>,
     estree_json: OnceCell<String>,
-    used_variables: RefCell<Vec<SymbolId>>,
+    effects: OnceCell<EffectIndex>,
+    /// Where each variable that a rule marked as used is declared.
+    used_variables: RefCell<Vec<u32>>,
+    react: OnceCell<ReactFile<'a>>,
 }
 
 impl<'a> FileCache<'a> {
@@ -24,21 +28,31 @@ impl<'a> FileCache<'a> {
     }
 
     /// Keeps a variable that a rule marks as used. `LintContext::mark_variable_as_used` calls it.
-    pub fn mark_variable_as_used(&self, symbol: SymbolId) {
+    pub fn mark_variable_as_used(&self, declared_at: u32) {
         let mut used = self.used_variables.borrow_mut();
         // A file has few such variables, and each is marked once per place that uses it
-        if !used.contains(&symbol) {
-            used.push(symbol);
+        if !used.contains(&declared_at) {
+            used.push(declared_at);
         }
     }
 
     /// The variables that rules marked as used.
-    pub fn used_variables(&self) -> std::cell::Ref<'_, Vec<SymbolId>> {
+    pub fn used_variables(&self) -> std::cell::Ref<'_, Vec<u32>> {
         self.used_variables.borrow()
     }
 
     /// The program as ESTree JSON, which `esquery::EsTree` reads.
     pub fn estree_json(&self, ctx: &LintContext<'a>) -> &str {
         self.estree_json.get_or_init(|| esquery::serialize(ctx.nodes().program()))
+    }
+
+    /// Effects of the file, for the `react-you-might-not-need-an-effect` rules.
+    pub fn effects(&self, ctx: &LintContext<'a>) -> &EffectIndex {
+        self.effects.get_or_init(|| EffectIndex::new(ctx))
+    }
+
+    /// The components of the file the way `eslint-plugin-react` detects them.
+    pub fn react(&self, ctx: &LintContext<'a>) -> &ReactFile<'a> {
+        self.react.get_or_init(|| ReactFile::new(ctx, &[]))
     }
 }

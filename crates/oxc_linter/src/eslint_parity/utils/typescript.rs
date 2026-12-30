@@ -26,7 +26,7 @@ use oxc_type_aware::{
 /// `node.parent` of a rule of this plugin. Helpers here call other nodes `parent` too.
 pub use super::estree_nodes::parent as estree_parent_node;
 use super::{
-    eslint_react_dom_static_value::{Value, static_value},
+    static_value::{Value, static_value},
     ts_api_utils::{
         intersection_constituents, is_object_flag_set, is_object_type, is_thenable_type,
         is_type_parameter, is_type_reference, literal_text, union_constituents,
@@ -172,7 +172,7 @@ pub fn get_static_string<'a>(key: &'a Expression<'a>, ctx: &LintContext<'a>) -> 
 
 /// `String(value)`.
 fn value_to_string(value: &Value) -> Option<String> {
-    crate::eslint_parity::utils::eslint_react_dom_static_value::to_string(value)
+    crate::eslint_parity::utils::static_value::to_string(value)
 }
 
 /// `getStaticName` of a type or value specifier. It knows names and string literals.
@@ -1040,14 +1040,6 @@ pub fn is_assignee(node: NodeId, ctx: &LintContext<'_>) -> bool {
     }
 }
 
-/// Name of a member as the original compares it. A symbol such as `Symbol.iterator` has one too.
-fn member_key<'a>(key: &'a PropertyKey<'a>, ctx: &LintContext<'a>) -> Option<String> {
-    get_static_property_name(key, ctx).or_else(|| match static_value(key.as_expression()?, ctx)? {
-        Value::Builtin(path) => Some(path.into_owned()),
-        _ => None,
-    })
-}
-
 /// Whether other declarations without a body belong to this function or method.
 pub fn has_overload_signatures<'a>(node: AstKind<'a>, ctx: &LintContext<'a>) -> bool {
     fn statements_of(node: AstKind<'_>) -> &[Statement<'_>] {
@@ -1065,12 +1057,12 @@ pub fn has_overload_signatures<'a>(node: AstKind<'a>, ctx: &LintContext<'a>) -> 
     let function = match node {
         AstKind::MethodDefinition(method) => {
             let AstKind::ClassBody(body) = parent.kind() else { return false };
-            let key = member_key(&method.key, ctx);
+            let key = get_static_property_name(&method.key, ctx);
             return body.body.iter().any(|member| {
                 matches!(member, ClassElement::MethodDefinition(it)
                     if it.value.body.is_none()
                         && !it.r#type.is_abstract()
-                        && member_key(&it.key, ctx) == key)
+                        && get_static_property_name(&it.key, ctx) == key)
             });
         }
         AstKind::Function(it) => it,

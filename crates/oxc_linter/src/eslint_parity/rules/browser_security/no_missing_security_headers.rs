@@ -14,9 +14,12 @@ use oxc_syntax::node::NodeId;
 
 use crate::{
     context::LintContext,
-    eslint_parity::utils::browser_security_a::{
-        Member, MemberKey, declared_variable, element_at, es_parent, fold_to_array, identifier,
-        is_test_file, js_text, js_trim, object_key_name, resolve_initializer, static_string,
+    eslint_parity::utils::{
+        browser_security_a::{
+            Member, MemberKey, declared_variable, element_at, es_parent, fold_to_array, identifier,
+            is_test_file, object_key_name, resolve_initializer, static_string,
+        },
+        js_text::{js_text, js_trim},
     },
     rule::{DefaultRuleConfig, Rule},
 };

@@ -5,8 +5,10 @@
 //! A rule that must report exactly the same needs the same segments, so this is a port of
 //! `eslint/lib/linter/code-path-analysis`. Method names follow the original.
 //!
-//! A rule implements [`CodePathRule`] and starts the walk with [`analyze_code_paths`].
+//! A rule implements [`CodePathRule`] and starts the walk with [`analyze_code_paths`]. The rules
+//! of Hooks carry an old copy of the original, see [`Dialect`].
 
+use rustc_hash::FxHashSet;
 use smallvec::SmallVec;
 
 use oxc_ast::{AstKind, ast::*};
@@ -22,6 +24,18 @@ define_index_type! {
     pub struct SegmentId = u32;
 }
 
+/// Which copy of the original to follow.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Dialect {
+    /// The one in ESLint itself.
+    Eslint,
+    /// The copy in `eslint-plugin-react-hooks` and `@eslint-react/eslint-plugin`.
+    ///
+    /// There, `yield` does not leave the function, only code in a `try` block can throw, and `&&`
+    /// does not count as a source of `null`.
+    ReactHooks,
+}
+
 /// Segments that run side by side. There are two inside of `finally`, one for the normal path and
 /// one for the path that leaves the function.
 type SegmentList = SmallVec<SegmentId, 2>;
@@ -29,15 +43,26 @@ type SegmentList = SmallVec<SegmentId, 2>;
 #[derive(Debug)]
 struct Segment {
     prev: Vec<SegmentId>,
+    next: Vec<SegmentId>,
     /// Includes segments that no code can reach.
     all_prev: Vec<SegmentId>,
     reachable: bool,
     /// Segments without any node are skipped when later segments connect.
     used: bool,
+    /// Segments before this one that lead back to it from further down.
+    looped_prev: Vec<SegmentId>,
 }
 
 #[derive(Debug, Default)]
-pub struct Segments(IndexVec<SegmentId, Segment>);
+pub struct Segments(IndexVec<SegmentId, Segment>, Option<Vec<Vec<LoopedSegment>>>);
+
+/// One segment that ESLint walks again when a loop closes.
+#[derive(Debug)]
+pub struct LoopedSegment {
+    pub segment: SegmentId,
+    /// Reachable segments before it at the time the loop closed.
+    pub prev: Vec<SegmentId>,
+}
 
 /// How a new segment connects to the ones before it.
 #[derive(Clone, Copy)]
@@ -53,12 +78,38 @@ impl Segments {
         &self.0[segment].prev
     }
 
+    /// Segments that run right after this one.
+    pub fn next(&self, segment: SegmentId) -> &[SegmentId] {
+        &self.0[segment].next
+    }
+
     pub fn is_reachable(&self, segment: SegmentId) -> bool {
         self.0[segment].reachable
     }
 
     fn new_root(&mut self) -> SegmentId {
-        self.0.push(Segment { prev: vec![], all_prev: vec![], reachable: true, used: false })
+        self.0.push(Segment {
+            prev: vec![],
+            next: vec![],
+            all_prev: vec![],
+            reachable: true,
+            used: false,
+            looped_prev: vec![],
+        })
+    }
+
+    /// Notes that a segment holds a node. Only then do the segments before it lead to it.
+    fn mark_used(&mut self, segment: SegmentId) {
+        if self.0[segment].used {
+            return;
+        }
+        self.0[segment].used = true;
+        if self.is_reachable(segment) {
+            for index in 0..self.0[segment].all_prev.len() {
+                let prev = self.0[segment].all_prev[index];
+                self.0[prev].next.push(segment);
+            }
+        }
     }
 
     fn create(&mut self, all_prev: &[SegmentId], connection: Connection) -> SegmentId {
@@ -70,7 +121,7 @@ impl Segments {
         };
         let prev = all_prev.iter().copied().filter(|prev| self.is_reachable(*prev)).collect();
         let used = matches!(connection, Connection::Unreachable);
-        self.0.push(Segment { prev, all_prev, reachable, used })
+        self.0.push(Segment { prev, next: vec![], all_prev, reachable, used, looped_prev: vec![] })
     }
 
     /// Replaces segments that hold no node by the segments before them.
@@ -98,11 +149,65 @@ impl Segments {
         let from = self.flatten_unused(from);
         let to = self.flatten_unused(to);
         for (from, to) in from.into_iter().zip(to) {
+            if self.is_reachable(to) {
+                self.0[from].next.push(to);
+            }
             if self.is_reachable(from) {
                 self.0[to].prev.push(from);
             }
             self.0[to].all_prev.push(from);
+            if self.0[to].all_prev.len() >= 2 {
+                self.0[to].looped_prev.push(from);
+            }
+            if self.1.is_some() && self.is_reachable(from) && self.is_reachable(to) {
+                let walk = self.walk(to, from);
+                self.1.get_or_insert_default().push(walk);
+            }
         }
+    }
+
+    /// The segments from `first` to `last`, each one behind those that lead to it. This is
+    /// `CodePath#traverseSegments`.
+    fn walk(&self, first: SegmentId, last: SegmentId) -> Vec<LoopedSegment> {
+        let mut walk = vec![];
+        let mut visited = FxHashSet::default();
+        let mut skipped = FxHashSet::default();
+        let mut stack = vec![(first, 0)];
+        while let Some(&(segment, index)) = stack.last() {
+            let Segment { prev, next, looped_prev, .. } = &self.0[segment];
+            if index == 0 {
+                let is_done = |done: &FxHashSet<SegmentId>| {
+                    prev.iter().all(|prev| done.contains(prev) || looped_prev.contains(prev))
+                };
+                if visited.contains(&segment)
+                    || (segment != first && !prev.is_empty() && !is_done(&visited))
+                {
+                    stack.pop();
+                    continue;
+                }
+                visited.insert(segment);
+                // Nothing behind the last segment is walked
+                if !skipped.is_empty() && !prev.is_empty() && is_done(&skipped) {
+                    skipped.insert(segment);
+                } else {
+                    walk.push(LoopedSegment { segment, prev: prev.clone() });
+                    if segment == last {
+                        skipped.insert(segment);
+                    }
+                }
+            }
+            match next.get(index) {
+                Some(&following) if index + 1 < next.len() => {
+                    stack.last_mut().unwrap().1 += 1;
+                    stack.push((following, 0));
+                }
+                Some(&following) => *stack.last_mut().unwrap() = (following, 0),
+                None => {
+                    stack.pop();
+                }
+            }
+        }
+        walk
     }
 
     fn disconnect(&mut self, prev: &[SegmentId], next: &[SegmentId]) {
@@ -118,6 +223,7 @@ impl Segments {
             }
         }
         for (prev, next) in prev.iter().zip(next) {
+            remove(&mut self.0[*prev].next, *next);
             remove(&mut self.0[*next].prev, *prev);
             remove(&mut self.0[*next].all_prev, *prev);
         }
@@ -299,6 +405,7 @@ struct LoopContext<'a> {
 /// State of one function, class field, static block or program.
 #[derive(Debug)]
 struct State<'a> {
+    initial_segment: SegmentId,
     forks: Vec<ForkContext>,
     choices: Vec<ChoiceContext>,
     breaks: Vec<BreakContext<'a>>,
@@ -308,12 +415,51 @@ struct State<'a> {
     /// Number of choices that each optional chain opened.
     chains: Vec<usize>,
     current: SegmentList,
+    dialect: Dialect,
+    ends: PathEnds,
+}
+
+/// Segments that leave a code path.
+#[derive(Debug, Default)]
+pub struct PathEnds {
+    returned: Vec<SegmentId>,
+    thrown: Vec<SegmentId>,
+    all: Vec<SegmentId>,
+}
+
+impl PathEnds {
+    /// Segments that end with a `return`, or by reaching the end.
+    pub fn returned(&self) -> &[SegmentId] {
+        &self.returned
+    }
+
+    /// Segments that end with an error.
+    pub fn thrown(&self) -> &[SegmentId] {
+        &self.thrown
+    }
+
+    /// Every last segment, which ESLint calls `codePath.finalSegments`.
+    pub fn all(&self) -> &[SegmentId] {
+        &self.all
+    }
+
+    fn add_returned(&mut self, list: &[SegmentId]) {
+        self.returned.extend(list);
+        self.all.extend(list.iter().filter(|segment| !self.thrown.contains(segment)));
+    }
+
+    fn add_thrown(&mut self, list: &[SegmentId]) {
+        self.thrown.extend(list);
+        self.all.extend(list.iter().filter(|segment| !self.returned.contains(segment)));
+    }
 }
 
 impl<'a> State<'a> {
-    fn new(segments: &mut Segments) -> Self {
-        let root = ForkContext { count: 1, list: vec![SegmentList::from([segments.new_root()])] };
+    fn new(segments: &mut Segments, dialect: Dialect) -> Self {
+        let initial_segment = segments.new_root();
+        let root = ForkContext { count: 1, list: vec![SegmentList::from([initial_segment])] };
         Self {
+            initial_segment,
             forks: vec![root],
             choices: vec![],
             breaks: vec![],
@@ -322,6 +468,8 @@ impl<'a> State<'a> {
             loops: vec![],
             chains: vec![],
             current: SegmentList::new(),
+            dialect,
+            ends: PathEnds::default(),
         }
     }
 
@@ -429,7 +577,9 @@ impl<'a> State<'a> {
             match context.kind {
                 ChoiceKind::And => {
                     context.on_false.add(head.clone(), segments);
-                    context.on_nullish.add(head, segments);
+                    if self.dialect == Dialect::Eslint {
+                        context.on_nullish.add(head, segments);
+                    }
                 }
                 ChoiceKind::Or => context.on_true.add(head, segments),
                 _ => {
@@ -629,7 +779,10 @@ impl<'a> State<'a> {
             return;
         }
         let Some(context) = self.throw_context() else { return };
-        if !self.tries[context].thrown.is_empty() {
+        let is_in_try = self.tries[context].position == TryPosition::Try;
+        if (self.dialect == Dialect::ReactHooks && !is_in_try)
+            || !self.tries[context].thrown.is_empty()
+        {
             return;
         }
         let head = self.head();
@@ -917,14 +1070,16 @@ impl<'a> State<'a> {
             .tries
             .iter_mut()
             .rfind(|context| context.has_finalizer && context.position != TryPosition::Finally);
-        if let Some(context) = context {
-            context.returned.add(list, segments);
+        match context {
+            Some(context) => context.returned.add(list, segments),
+            None => self.ends.add_returned(&list),
         }
     }
 
     fn add_thrown(&mut self, list: SegmentList, segments: &mut Segments) {
-        if let Some(context) = self.throw_context() {
-            self.tries[context].thrown.add(list, segments);
+        match self.throw_context() {
+            Some(context) => self.tries[context].thrown.add(list, segments),
+            None => self.ends.add_thrown(&list),
         }
     }
 
@@ -945,8 +1100,19 @@ impl<'a> State<'a> {
 pub trait CodePathRule<'a> {
     fn on_code_path_start(&mut self, _node: AstKind<'a>) {}
     fn on_code_path_end(&mut self) {}
+    /// Same moment as `on_code_path_end`, for rules that look at the finished code path.
+    fn on_code_path_finish(&mut self, _node: AstKind<'a>, _path: &FinishedPath<'_>) {}
     /// @param `segments` - Gives access to the segments before this one.
     fn on_segment_start(&mut self, _segment: SegmentId, _segments: &Segments) {}
+    fn on_segment_end(&mut self, _segment: SegmentId) {}
+    /// Whether the rule wants [`CodePathRule::on_segment_loop`]. Walking loops costs time.
+    fn follows_loops(&self) -> bool {
+        false
+    }
+    /// A loop closed. ESLint calls this `onCodePathSegmentLoop`.
+    ///
+    /// @param `walk` - What `traverseSegments` visits from the start of the loop to its end.
+    fn on_segment_loop(&mut self, _walk: &[LoopedSegment]) {}
     /// @param `path` - The code path that the node belongs to.
     fn enter_node(&mut self, _node: AstKind<'a>, _path: &CurrentPath<'_>) {}
     fn leave_node(&mut self, _node: AstKind<'a>, _path: &CurrentPath<'_>) {}
@@ -964,11 +1130,30 @@ impl CurrentPath<'_> {
     }
 }
 
+/// A code path that the walk has left.
+pub struct FinishedPath<'s> {
+    pub initial_segment: SegmentId,
+    pub ends: &'s PathEnds,
+    /// Holds the segments of the code paths around it too, which are not finished.
+    pub segments: &'s Segments,
+}
+
 /// Walks a program and tells the rule about every node and segment.
 pub fn analyze_code_paths<'a>(program: &Program<'a>, rule: &mut impl CodePathRule<'a>) {
-    let mut analyzer =
-        Analyzer { rule, segments: Segments::default(), paths: vec![], ancestors: vec![] };
-    analyzer.visit_program(program);
+    analyze_code_paths_like(Dialect::Eslint, program, rule);
+}
+
+/// Like [`analyze_code_paths`], for an original that has its own copy of the analysis.
+pub fn analyze_code_paths_like<'a>(
+    dialect: Dialect,
+    program: &Program<'a>,
+    rule: &mut impl CodePathRule<'a>,
+) {
+    let mut segments = Segments::default();
+    if rule.follows_loops() {
+        segments.1 = Some(vec![]);
+    }
+    Analyzer { rule, segments, paths: vec![], ancestors: vec![], dialect }.visit_program(program);
 }
 
 struct Analyzer<'a, 'r, R> {
@@ -977,6 +1162,7 @@ struct Analyzer<'a, 'r, R> {
     paths: Vec<State<'a>>,
     /// Nodes around the current one, without parentheses.
     ancestors: Vec<AstKind<'a>>,
+    dialect: Dialect,
 }
 
 impl<'a, R: CodePathRule<'a>> Analyzer<'a, '_, R> {
@@ -985,12 +1171,23 @@ impl<'a, R: CodePathRule<'a>> Analyzer<'a, '_, R> {
     }
 
     fn forward_current_to_head(&mut self) {
+        // ESLint tells about a loop when it closes, which is before the segments after it start
+        if let Some(loops) = &mut self.segments.1 {
+            for walk in std::mem::take(loops) {
+                self.rule.on_segment_loop(&walk);
+            }
+        }
         let Some(state) = self.paths.last_mut() else { return };
         let head = state.head();
         let current = std::mem::replace(&mut state.current, head.clone());
+        for (index, segment) in current.iter().enumerate() {
+            if head.get(index) != Some(segment) && self.segments.is_reachable(*segment) {
+                self.rule.on_segment_end(*segment);
+            }
+        }
         for (index, segment) in head.iter().enumerate() {
             if current.get(index) != Some(segment) {
-                self.segments.0[*segment].used = true;
+                self.segments.mark_used(*segment);
                 if self.segments.is_reachable(*segment) {
                     self.rule.on_segment_start(*segment, &self.segments);
                 }
@@ -1000,13 +1197,25 @@ impl<'a, R: CodePathRule<'a>> Analyzer<'a, '_, R> {
 
     fn start_code_path(&mut self, node: AstKind<'a>) {
         self.forward_current_to_head();
-        self.paths.push(State::new(&mut self.segments));
+        self.paths.push(State::new(&mut self.segments, self.dialect));
         self.rule.on_code_path_start(node);
     }
 
-    fn end_code_path(&mut self) {
+    fn end_code_path(&mut self, node: AstKind<'a>) {
+        let mut state = self.paths.pop().unwrap();
+        // Code that reaches the end returns
+        if state.current.first().is_some_and(|segment| self.segments.is_reachable(*segment)) {
+            state.ends.add_returned(&state.current);
+        }
+        for segment in &state.current {
+            if self.segments.is_reachable(*segment) {
+                self.rule.on_segment_end(*segment);
+            }
+        }
+        let (initial_segment, ends) = (state.initial_segment, &state.ends);
+        let path = FinishedPath { initial_segment, ends, segments: &self.segments };
+        self.rule.on_code_path_finish(node, &path);
         self.rule.on_code_path_end();
-        self.paths.pop();
     }
 
     /// Changes the state because of where the node sits in its parent.
@@ -1277,7 +1486,11 @@ impl<'a, R: CodePathRule<'a>> Analyzer<'a, '_, R> {
                 state.make_first_throwable_path_in_try_or_catch_block(segments);
                 forward = false;
             }
+            AstKind::YieldExpression(_) if state.dialect == Dialect::Eslint => {
+                state.make_yield(segments);
+            }
             AstKind::CallExpression(_)
+            | AstKind::YieldExpression(_)
             | AstKind::ImportExpression(_)
             | AstKind::StaticMemberExpression(_)
             | AstKind::ComputedMemberExpression(_)
@@ -1288,7 +1501,6 @@ impl<'a, R: CodePathRule<'a>> Analyzer<'a, '_, R> {
             | AstKind::NewTarget(_) => {
                 state.make_first_throwable_path_in_try_or_catch_block(segments);
             }
-            AstKind::YieldExpression(_) => state.make_yield(segments),
             AstKind::WhileStatement(_)
             | AstKind::DoWhileStatement(_)
             | AstKind::ForStatement(_)
@@ -1307,7 +1519,7 @@ impl<'a, R: CodePathRule<'a>> Analyzer<'a, '_, R> {
 
     fn postprocess(&mut self, node: AstKind<'a>) {
         if starts_code_path(node) {
-            self.end_code_path();
+            self.end_code_path(node);
         }
         if let AstKind::CallExpression(call) = node
             && call.optional
@@ -1317,7 +1529,7 @@ impl<'a, R: CodePathRule<'a>> Analyzer<'a, '_, R> {
             state.make_optional_right(segments);
         }
         if self.is_field_value(node) {
-            self.end_code_path();
+            self.end_code_path(node);
         }
     }
 

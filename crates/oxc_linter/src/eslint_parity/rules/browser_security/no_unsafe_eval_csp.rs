@@ -7,9 +7,12 @@ use oxc_span::Span;
 
 use crate::{
     context::LintContext,
-    eslint_parity::utils::browser_security_a::{
-        SkipTests, csp_source_keyword, is_csp_source_list_element, is_test_file, literal_value,
-        policy_grants_keyword,
+    eslint_parity::utils::{
+        browser_security_a::{
+            SkipTests, csp_source_keyword, is_csp_source_list_element, is_test_file,
+            policy_grants_keyword,
+        },
+        js_text::literal_value,
     },
     rule::{DefaultRuleConfig, Rule},
 };
@@ -63,7 +66,7 @@ impl Rule for NoUnsafeEvalCsp {
         for node in ctx.nodes().iter() {
             match node.kind() {
                 AstKind::StringLiteral(literal) => {
-                    let value = literal_value(ctx, node.id(), literal);
+                    let value = literal_value(literal, ctx);
                     if policy_grants_keyword(&value, UNSAFE_EVAL) {
                         report(literal.span);
                     }

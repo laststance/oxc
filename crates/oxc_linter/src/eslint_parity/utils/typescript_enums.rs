@@ -10,7 +10,7 @@ use oxc_type_aware::{
 };
 
 use super::{
-    eslint_react_dom_static_value::Value,
+    static_value::Value,
     ts_api_utils::{is_symbol_flag_set, is_type_flag_set, union_constituents},
     type_utils::{is_number_like, is_string_like},
 };

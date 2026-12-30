@@ -73,9 +73,42 @@ impl EstreeTree {
         }
     }
 
-    /// The `Program` node.
+    /// Number of nodes. A parent has a lower index than its children.
+    pub fn len(&self) -> EstreeId {
+        EstreeId::try_from(self.nodes.len()).unwrap_or(EstreeId::MAX)
+    }
+
     pub fn root(&self) -> EstreeId {
         self.root
+    }
+
+    /// Adds the child nodes in the order of the fields. Plain objects do not count.
+    ///
+    /// It needs no list of its own, for a walk through the whole file.
+    ///
+    /// @param `last` - Field that comes behind all others.
+    pub fn push_children(&self, node: EstreeId, last: Option<&str>, children: &mut Vec<EstreeId>) {
+        let mut push = |value: &Value| {
+            let values = match value {
+                Value::Node(_) => std::slice::from_ref(value),
+                _ => self.items(*value),
+            };
+            for value in values {
+                if let Value::Node(child) = value
+                    && !self.r#type(*child).is_empty()
+                {
+                    children.push(*child);
+                }
+            }
+        };
+        for (key, value) in self.fields(node) {
+            if last != Some(*key) {
+                push(value);
+            }
+        }
+        if let Some(value) = last.and_then(|last| self.field(node, last)) {
+            push(&value);
+        }
     }
 
     /// ESTree name of the node type, for example `Property`.
@@ -162,37 +195,6 @@ impl EstreeTree {
         }
         children.sort_by_key(|child| self.span(*child).start);
         children
-    }
-
-    /// The outermost node with this range.
-    pub fn find_outermost(&self, span: Span) -> Option<EstreeId> {
-        let mut node = self.root;
-        while self.span(node) != span {
-            let children = self.children(node);
-            node = *children.iter().find(|child| self.span(**child).contains_inclusive(span))?;
-        }
-        Some(node)
-    }
-
-    /// Whether two values say the same, wherever they stand in the file.
-    pub fn is_same(&self, a: Value, b: Value) -> bool {
-        match (a, b) {
-            (Value::Node(a), Value::Node(b)) => {
-                let (a_fields, b_fields) = (self.fields(a), self.fields(b));
-                self.r#type(a) == self.r#type(b)
-                    && a_fields.len() == b_fields.len()
-                    && a_fields
-                        .iter()
-                        .zip(b_fields)
-                        .all(|((a_name, a), (b_name, b))| a_name == b_name && self.is_same(*a, *b))
-            }
-            (Value::List(..), Value::List(..)) => {
-                let (a, b) = (self.items(a), self.items(b));
-                a.len() == b.len() && a.iter().zip(b).all(|(a, b)| self.is_same(*a, *b))
-            }
-            (Value::Primitive(..), Value::Primitive(..)) => self.json(a) == self.json(b),
-            _ => false,
-        }
     }
 
     /// Visits all nodes in depth-first order.

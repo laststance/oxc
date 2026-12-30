@@ -22,7 +22,7 @@ use super::{
         Definition, Projection, Variable, callee_name, definition, es_parent, find_parent,
         find_variable, is_function, is_type_expression, resolve_definition, resolve_value, unwrap,
     },
-    eslint_react_dom_static_value::static_node_value,
+    static_value::static_node_value,
 };
 use crate::context::LintContext;
 
