@@ -1,3 +1,5 @@
+use std::cmp::Reverse;
+
 use rustc_hash::FxHashMap;
 use schemars::JsonSchema;
 use serde::Deserialize;
@@ -154,6 +156,8 @@ impl Rule for Complexity {
             }
         }
 
+        // Where each code path ends, its node, and what to report there
+        let mut reports = vec![];
         for node in ctx.nodes() {
             let kind = node.kind();
             if matches!(kind, AstKind::ParenthesizedExpression(_)) {
@@ -162,32 +166,36 @@ impl Rule for Complexity {
             let is_value = is_field_value(node.id(), ctx);
             let complexity =
                 |is_value: bool| 1 + paths.get(&(node.id(), is_value)).copied().unwrap_or_default();
+            let order = (node.span().end, Reverse(node.id()));
             // A function as a field value is both the function and the field
             if is_function(kind) && complexity(false) > max {
                 let name = upper_case_function_name(node, ctx);
-                report(&name, complexity(false), max, function_head_span(node, ctx), ctx);
+                let span = function_head_span(node, ctx);
+                reports.push((order, name, complexity(false), span));
             }
             if matches!(kind, AstKind::StaticBlock(_)) && complexity(false) > max {
                 let span = Span::sized(node.span().start, 6);
-                report("Class static block", complexity(false), max, span, ctx);
+                reports.push((order, "Class static block".to_string(), complexity(false), span));
             }
             // The paths of a function count for itself, never for the field
             let value_complexity = if is_function(kind) { 1 } else { complexity(true) };
             if is_value && value_complexity > max {
-                report("Class field initializer", value_complexity, max, node.span(), ctx);
+                let name = "Class field initializer".to_string();
+                reports.push((order, name, value_complexity, node.span()));
             }
         }
+        // A code path reports when it ends, so an inner one comes before the one around it. Two of
+        // them can point at the same place
+        reports.sort_by_key(|(order, ..)| *order);
+        for (_, name, complexity, span) in reports {
+            ctx.diagnostic(
+                OxcDiagnostic::warn(format!(
+                    "{name} has a complexity of {complexity}. Maximum allowed is {max}."
+                ))
+                .with_label(span),
+            );
+        }
     }
-}
-
-/// Reports one function, static block or class field that is too complex.
-fn report(name: &str, complexity: u64, max: u64, span: Span, ctx: &LintContext) {
-    ctx.diagnostic(
-        OxcDiagnostic::warn(format!(
-            "{name} has a complexity of {complexity}. Maximum allowed is {max}."
-        ))
-        .with_label(span),
-    );
 }
 
 #[test]
