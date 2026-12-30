@@ -1,0 +1,42 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+1:7-1:38 The generic type arguments should be specified as part of the type annotation.
+2:7-3:26 The generic type arguments should be specified as part of the constructor type arguments.
+3:3-3:26 The generic type arguments should be specified as part of the type annotation.
+2:14-2:44 The generic type arguments should be specified as part of the constructor type arguments.
+2:14-2:37 The generic type arguments should be specified as part of the type annotation.
+3:3-3:34 The generic type arguments should be specified as part of the type annotation.
+1:7-1:64 The generic type arguments should be specified as part of the type annotation.
+3:3-3:35 The generic type arguments should be specified as part of the type annotation.
+3:15-3:36 The generic type arguments should be specified as part of the type annotation.
+3:7-3:60 The generic type arguments should be specified as part of the constructor type arguments.
+1:7-3:4 The generic type arguments should be specified as part of the constructor type arguments.
+1:7-1:28 The generic type arguments should be specified as part of the type annotation.
+4:3-4:28 The generic type arguments should be specified as part of the type annotation.
+1:7-1:38 The generic type arguments should be specified as part of the type annotation.
+1:7-1:33 The generic type arguments should be specified as part of the constructor type arguments.
+1:7-1:61 The generic type arguments should be specified as part of the constructor type arguments.
+2:14-2:40 The generic type arguments should be specified as part of the constructor type arguments.
+3:3-3:25 The generic type arguments should be specified as part of the type annotation.
+1:7-1:36 The generic type arguments should be specified as part of the type annotation.
+1:7-1:43 The generic type arguments should be specified as part of the constructor type arguments.
+3:3-3:27 The generic type arguments should be specified as part of the type annotation.
+2:14-2:35 The generic type arguments should be specified as part of the type annotation.
+1:7-1:42 The generic type arguments should be specified as part of the constructor type arguments.
+3:3-3:32 The generic type arguments should be specified as part of the constructor type arguments.
+3:15-3:41 The generic type arguments should be specified as part of the constructor type arguments.
+2:14-2:42 The generic type arguments should be specified as part of the constructor type arguments.
+3:3-3:41 The generic type arguments should be specified as part of the constructor type arguments.
+2:21-2:47 The generic type arguments should be specified as part of the constructor type arguments.
+2:21-2:42 The generic type arguments should be specified as part of the type annotation.
+2:14-2:39 The generic type arguments should be specified as part of the type annotation.
+1:7-3:4 The generic type arguments should be specified as part of the type annotation.
+3:3-3:39 The generic type arguments should be specified as part of the constructor type arguments.
+1:7-1:42 The generic type arguments should be specified as part of the constructor type arguments.
+1:7-1:61 The generic type arguments should be specified as part of the constructor type arguments.
+3:3-3:30 The generic type arguments should be specified as part of the constructor type arguments.
+1:7-1:56 The generic type arguments should be specified as part of the type annotation.
+3:3-3:31 The generic type arguments should be specified as part of the type annotation.
+1:7-1:41 The generic type arguments should be specified as part of the constructor type arguments.
+1:7-1:31 The generic type arguments should be specified as part of the constructor type arguments.

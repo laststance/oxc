@@ -1,0 +1,14 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+1:11-1:14 An empty interface is equivalent to `{}`.
+6:11-6:14 An interface declaring no members is equivalent to its supertype.
+4:20-4:23 An interface declaring no members is equivalent to its supertype.
+3:11-3:14 An interface declaring no members is equivalent to its supertype.
+5:11-5:14 An interface declaring no members is equivalent to its supertype.
+2:11-2:14 An interface declaring no members is equivalent to its supertype.
+6:11-6:14 An interface declaring no members is equivalent to its supertype.
+1:11-1:14 An interface declaring no members is equivalent to its supertype.
+6:11-6:14 An interface declaring no members is equivalent to its supertype.
+1:11-1:14 An interface declaring no members is equivalent to its supertype.
+6:11-6:14 An interface declaring no members is equivalent to its supertype.

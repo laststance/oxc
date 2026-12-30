@@ -1,0 +1,104 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+3:12-3:26 Use 'as any' instead of '<any>'.
+1:11-1:16 Always prefer const x: T = { ... }.
+1:12-1:19 Always prefer const x: T = { ... }.
+1:11-1:37 Use 'as Foo' instead of '<Foo>'.
+1:11-1:25 Always prefer const x: T = { ... }.
+1:11-1:25 Use '<string[]>' instead of 'as string[]'.
+1:16-1:25 Always prefer const x: T = { ... }.
+1:11-1:36 Use '<Foo>' instead of 'as Foo'.
+1:11-1:26 Always prefer const x: T = { ... }.
+3:9-3:17 Always prefer const x: T[] = [ ... ].
+1:17-1:32 Do not use any type assertions.
+1:16-1:38 Use '<Foo>' instead of 'as Foo'.
+1:11-1:23 Use 'as A' instead of '<A>'.
+1:17-1:36 Use '<Foo>' instead of 'as Foo'.
+1:9-1:26 Always prefer const x: T = { ... }.
+1:11-1:25 Always prefer const x: T[] = [ ... ].
+1:11-1:23 Always prefer const x: T = { ... }.
+1:11-1:39 Use '<Foo>' instead of 'as Foo'.
+1:17-1:25 Use 'as Foo' instead of '<Foo>'.
+1:16-1:36 Use 'as Foo' instead of '<Foo>'.
+1:11-1:34 Do not use any type assertions.
+1:17-1:32 Use 'as Foo' instead of '<Foo>'.
+1:16-1:38 Do not use any type assertions.
+1:12-1:19 Always prefer const x: T = { ... }.
+1:11-1:33 Use 'as readonly number[]' instead of '<readonly number[]>'.
+1:11-1:39 Use '<Foo>' instead of 'as Foo'.
+1:9-1:19 Always prefer const x: T[] = [ ... ].
+1:13-1:28 Always prefer const x: T = { ... }.
+1:17-1:36 Use 'as any' instead of '<any>'.
+1:11-1:15 Do not use any type assertions.
+3:9-3:24 Always prefer const x: T = { ... }.
+1:11-1:33 Do not use any type assertions.
+1:11-1:23 Do not use any type assertions.
+1:19-1:29 Always prefer const x: T[] = [ ... ].
+1:11-1:22 Always prefer const x: T = { ... }.
+1:11-1:35 Do not use any type assertions.
+1:11-1:28 Always prefer const x: T = { ... }.
+1:11-1:20 Always prefer const x: T = { ... }.
+1:16-1:38 Do not use any type assertions.
+1:11-1:20 Always prefer const x: T = { ... }.
+1:12-1:18 Do not use any type assertions.
+1:16-1:36 Do not use any type assertions.
+1:11-1:28 Use '<a | b>' instead of 'as a | b'.
+1:17-1:36 Do not use any type assertions.
+1:11-1:36 Use '<const>' instead of 'as const'.
+1:16-1:38 Use '<Foo>' instead of 'as Foo'.
+1:11-1:23 Always prefer const x: T = { ... }.
+1:11-1:28 Do not use any type assertions.
+1:25-1:42 Do not use any type assertions.
+1:9-1:26 Always prefer const x: T = { ... }.
+1:11-1:39 Do not use any type assertions.
+1:17-1:27 Do not use any type assertions.
+1:11-1:23 Always prefer const x: T[] = [ ... ].
+1:11-1:34 Use 'as Foo' instead of '<Foo>'.
+3:9-3:19 Always prefer const x: T[] = [ ... ].
+1:11-1:36 Do not use any type assertions.
+1:16-1:28 Always prefer const x: T[] = [ ... ].
+1:11-1:34 Use 'as const' instead of '<const>'.
+1:11-1:15 Use 'as A' instead of '<A>'.
+3:13-3:27 Use 'as any' instead of '<any>'.
+1:11-1:22 Use 'as any' instead of '<any>'.
+1:11-1:25 Do not use any type assertions.
+1:11-1:25 Use '<A>' instead of 'as A'.
+1:13-1:30 Always prefer const x: T = { ... }.
+1:11-1:30 Use 'as any' instead of '<any>'.
+1:11-1:15 Do not use any type assertions.
+1:11-1:26 Use 'as any' instead of '<any>'.
+1:11-1:26 Do not use any type assertions.
+1:9-1:24 Always prefer const x: T = { ... }.
+1:11-1:17 Do not use any type assertions.
+1:11-1:37 Use 'as Foo' instead of '<Foo>'.
+1:11-1:35 Use '<readonly number[]>' instead of 'as readonly number[]'.
+1:11-1:25 Always prefer const x: T = { ... }.
+1:16-1:30 Always prefer const x: T[] = [ ... ].
+1:13-1:21 Always prefer const x: T[] = [ ... ].
+1:11-1:16 Always prefer const x: T = { ... }.
+1:16-1:29 Always prefer const x: T = { ... }.
+1:11-1:37 Do not use any type assertions.
+1:16-1:36 Do not use any type assertions.
+1:7-1:24 Always prefer const x: T = { ... }.
+1:11-1:32 Use 'as any' instead of '<any>'.
+1:7-1:22 Always prefer const x: T = { ... }.
+1:11-1:17 Use '<A>' instead of 'as A'.
+1:9-1:17 Always prefer const x: T[] = [ ... ].
+1:17-1:25 Do not use any type assertions.
+1:11-1:37 Do not use any type assertions.
+1:12-1:18 Use '<A>' instead of 'as A'.
+1:11-1:15 Use 'as A' instead of '<A>'.
+1:11-1:23 Use 'as string[]' instead of '<string[]>'.
+1:16-1:36 Use 'as Foo' instead of '<Foo>'.
+3:9-3:26 Always prefer const x: T = { ... }.
+1:11-1:21 Always prefer const x: T[] = [ ... ].
+1:11-1:26 Use 'as a | b' instead of '<a | b>'.
+1:9-1:24 Always prefer const x: T = { ... }.
+1:11-1:22 Always prefer const x: T = { ... }.
+1:11-1:25 Do not use any type assertions.
+1:11-1:19 Always prefer const x: T[] = [ ... ].
+1:7-1:17 Always prefer const x: T[] = [ ... ].
+1:11-1:23 Do not use any type assertions.
+1:11-1:39 Do not use any type assertions.
+1:17-1:27 Use '<Foo>' instead of 'as Foo'.
