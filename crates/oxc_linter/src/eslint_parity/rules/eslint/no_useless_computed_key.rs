@@ -89,11 +89,7 @@ impl Place {
 
 impl NoUselessComputedKey {
     /// The property that the node is, with its key.
-    fn property<'a>(
-        &self,
-        node: &AstNode<'a>,
-        ctx: &LintContext<'a>,
-    ) -> Option<(&'a PropertyKey<'a>, Place)> {
+    fn property<'a>(&self, node: &AstNode<'a>) -> Option<(&'a PropertyKey<'a>, Place)> {
         let checks_classes = self.0.enforce_for_class_members;
         Some(match node.kind() {
             AstKind::ObjectProperty(property) => (&property.key, Place::Object),
@@ -123,7 +119,7 @@ impl Rule for NoUselessComputedKey {
     }
 
     fn run<'a>(&self, node: &AstNode<'a>, ctx: &LintContext<'a>) {
-        let Some((key, place)) = self.property(node, ctx) else { return };
+        let Some((key, place)) = self.property(node) else { return };
         // Only a computed key is an expression
         let key = match key.as_expression().map(Expression::without_parentheses) {
             Some(Expression::StringLiteral(literal))

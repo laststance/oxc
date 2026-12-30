@@ -79,7 +79,7 @@ struct Checker<'c, 'a> {
     segments: FxHashMap<SegmentId, SegmentInfo>,
 }
 
-impl<'a> Checker<'_, 'a> {
+impl Checker<'_, '_> {
     fn is_returned(&self, segment: SegmentId) -> bool {
         self.segments.get(&segment).is_none_or(|info| info.returned)
     }
