@@ -87,6 +87,7 @@ jobs:
         run: pnpm install --ignore-scripts --frozen-lockfile
       - run: cargo build -p eslint_parity
       - run: node tasks/eslint_parity/compare.mjs --check
+      - run: node tasks/eslint_parity/metamorphic.mjs
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: runner
@@ -134,42 +135,131 @@ jobs:
         with:
           ref: ${{ env.CHECK_REF }}
           fetch-depth: 0
+      - uses: oxc-project/setup-node@f46a72f95efdc55273fcd042d61c84e723b2892c # v1.4.1
       - uses: taiki-e/install-action@f7e5d7c961414b23f5b25b2da9294395d08513ad # v2.87.26
         with:
           tool: cargo-mutants
       - env:
           BASE: ${{ github.event.pull_request.base.sha }}
         run: |
-          git diff "$BASE"...HEAD -- crates/oxc_linter/src/eslint_parity > changes.diff
-          cargo mutants -p oxc_linter --test-package eslint_parity --in-diff changes.diff --in-place --baseline=skip --timeout 120 -- --test recorded_cases
+          git diff "$BASE"...HEAD -- crates/oxc_linter/src/eslint_parity > /tmp/changes.diff
+          node tasks/eslint_parity/mutants.mjs --checkout . --in-diff /tmp/changes.diff
+
+  # The weekly runs below take hours, so they do not hold back a release
 
   mutants:
-    name: Mutation tests ${{ matrix.shard }}/40
+    name: Mutation tests ${{ matrix.shard }}/12
+    needs: results-of-originals
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 350
     strategy:
       fail-fast: false
       matrix:
-        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39]
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
     steps:
       - uses: taiki-e/checkout-action@7d1e50e93dc4fb3bba58f85018fadf77898aee8b # v1.4.2
         with:
           ref: ${{ env.CHECK_REF }}
+      - uses: oxc-project/setup-node@f46a72f95efdc55273fcd042d61c84e723b2892c # v1.4.1
       - uses: taiki-e/install-action@f7e5d7c961414b23f5b25b2da9294395d08513ad # v2.87.26
         with:
           tool: cargo-mutants
-      - run: cargo mutants -p oxc_linter --test-package eslint_parity -f 'crates/oxc_linter/src/eslint_parity/rules/**' -f 'crates/oxc_linter/src/eslint_parity/utils/**' --shard ${{ matrix.shard }}/40 --in-place --baseline=skip --timeout 120 -- --test recorded_cases
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: parity-data
+      - run: tar -xzf parity-data.tgz
+      - run: node tasks/eslint_parity/mutants.mjs --checkout . --shard ${{ matrix.shard }}/12 --jobs 4
+      - name: Search cases for the missed mutants
+        if: failure()
+        run: node tasks/eslint_parity/kill-mutants.mjs --jobs 4 --programs 10000
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: mutants-${{ matrix.shard }}
-          path: mutants.out/*.txt
+          path: |
+            tasks/eslint_parity/out/mutants.json
+            tasks/eslint_parity/out/mutants-left.json
+            tasks/eslint_parity/counterexamples/
+
+  fuzz:
+    name: Fuzz all rules
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: taiki-e/checkout-action@7d1e50e93dc4fb3bba58f85018fadf77898aee8b # v1.4.2
+        with:
+          ref: ${{ env.CHECK_REF }}
+      - uses: oxc-project/setup-node@f46a72f95efdc55273fcd042d61c84e723b2892c # v1.4.1
+      - uses: taiki-e/install-action@f7e5d7c961414b23f5b25b2da9294395d08513ad # v2.87.26
+        with:
+          tool: cargo-fuzz
+      - run: rustup toolchain install nightly --profile minimal
+      - run: node tasks/eslint_parity/fuzz.mjs --seconds 7200 --jobs 4
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: fuzz-artifacts
+          path: tasks/eslint_parity/fuzz/artifacts/
+
+  targets:
+    name: Real repositories ${{ matrix.shard }}/12
+    needs: results-of-originals
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
+    steps:
+      - uses: taiki-e/checkout-action@7d1e50e93dc4fb3bba58f85018fadf77898aee8b # v1.4.2
+        with:
+          ref: ${{ env.CHECK_REF }}
+      - uses: oxc-project/setup-node@f46a72f95efdc55273fcd042d61c84e723b2892c # v1.4.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: parity-data
+      - run: tar -xzf parity-data.tgz
+      - run: cargo build -p eslint_parity
+      # Only the public repositories, because this log is public too
+      - run: node tasks/eslint_parity/clone-targets.mjs
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - run: node tasks/eslint_parity/compare-targets.mjs --shard ${{ matrix.shard }}/12
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: target-differences-${{ matrix.shard }}
+          path: tasks/eslint_parity/out/target-differences/
+
+  coverage:
+    name: Coverage of the ported rules
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: taiki-e/checkout-action@7d1e50e93dc4fb3bba58f85018fadf77898aee8b # v1.4.2
+        with:
+          ref: ${{ env.CHECK_REF }}
+      - uses: oxc-project/setup-node@f46a72f95efdc55273fcd042d61c84e723b2892c # v1.4.1
+      - uses: taiki-e/install-action@f7e5d7c961414b23f5b25b2da9294395d08513ad # v2.87.26
+        with:
+          tool: cargo-llvm-cov,cargo-nextest
+      - run: rustup component add llvm-tools-preview
+      - run: cargo llvm-cov nextest -p oxc_linter --lib --json --output-path coverage.json -E 'test(eslint_parity::)'
+      - run: node tasks/eslint_parity/coverage.mjs coverage.json >> "$GITHUB_STEP_SUMMARY"
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: coverage
+          path: coverage.json
 
   passed:
     name: All checks passed
     if: always()
-    needs: [test, results-of-originals, compare, property, mutants-in-diff, mutants]
+    needs: [test, results-of-originals, compare, property, mutants-in-diff]
     runs-on: ubuntu-latest
     steps:
       - name: Fail if any check failed
