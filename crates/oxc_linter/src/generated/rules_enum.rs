@@ -27,6 +27,8 @@ pub use crate::eslint_parity::rules::eslint_react::no_component_will_mount::NoCo
 pub use crate::eslint_parity::rules::eslint_react::no_component_will_mount::NoComponentWillMount as EslintParityEslintReactXNoComponentWillMount;
 pub use crate::eslint_parity::rules::eslint_react::no_component_will_receive_props::NoComponentWillReceiveProps as EslintParityEslintReactNoComponentWillReceiveProps;
 pub use crate::eslint_parity::rules::eslint_react::no_component_will_receive_props::NoComponentWillReceiveProps as EslintParityEslintReactXNoComponentWillReceiveProps;
+pub use crate::eslint_parity::rules::eslint_react::no_component_will_update::NoComponentWillUpdate as EslintParityEslintReactNoComponentWillUpdate;
+pub use crate::eslint_parity::rules::eslint_react::no_component_will_update::NoComponentWillUpdate as EslintParityEslintReactXNoComponentWillUpdate;
 pub use crate::eslint_parity::rules::eslint_react::no_create_ref::NoCreateRef as EslintParityEslintReactNoCreateRef;
 pub use crate::eslint_parity::rules::eslint_react::no_create_ref::NoCreateRef as EslintParityEslintReactXNoCreateRef;
 pub use crate::eslint_parity::rules::eslint_react::no_use_context::NoUseContext as EslintParityEslintReactNoUseContext;
@@ -1844,6 +1846,7 @@ pub enum RuleEnum {
     EslintParityEslintReactNoComponentWillReceiveProps(
         EslintParityEslintReactNoComponentWillReceiveProps,
     ),
+    EslintParityEslintReactNoComponentWillUpdate(EslintParityEslintReactNoComponentWillUpdate),
     EslintParityEslintReactNoCreateRef(EslintParityEslintReactNoCreateRef),
     EslintParityEslintReactNoUseContext(EslintParityEslintReactNoUseContext),
     EslintParityEslintReactXNoChildrenCount(EslintParityEslintReactXNoChildrenCount),
@@ -1857,6 +1860,7 @@ pub enum RuleEnum {
     EslintParityEslintReactXNoComponentWillReceiveProps(
         EslintParityEslintReactXNoComponentWillReceiveProps,
     ),
+    EslintParityEslintReactXNoComponentWillUpdate(EslintParityEslintReactXNoComponentWillUpdate),
     EslintParityEslintReactXNoCreateRef(EslintParityEslintReactXNoCreateRef),
     EslintParityEslintReactXNoUseContext(EslintParityEslintReactXNoUseContext),
 }
@@ -2760,20 +2764,22 @@ const ESLINT_PARITY_ESLINT_REACT_NO_CLASS_COMPONENT_ID: usize = 896usize;
 const ESLINT_PARITY_ESLINT_REACT_NO_CLONE_ELEMENT_ID: usize = 897usize;
 const ESLINT_PARITY_ESLINT_REACT_NO_COMPONENT_WILL_MOUNT_ID: usize = 898usize;
 const ESLINT_PARITY_ESLINT_REACT_NO_COMPONENT_WILL_RECEIVE_PROPS_ID: usize = 899usize;
-const ESLINT_PARITY_ESLINT_REACT_NO_CREATE_REF_ID: usize = 900usize;
-const ESLINT_PARITY_ESLINT_REACT_NO_USE_CONTEXT_ID: usize = 901usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_COUNT_ID: usize = 902usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_FOR_EACH_ID: usize = 903usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_MAP_ID: usize = 904usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_ONLY_ID: usize = 905usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_TO_ARRAY_ID: usize = 906usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_CLASS_COMPONENT_ID: usize = 907usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_CLONE_ELEMENT_ID: usize = 908usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_COMPONENT_WILL_MOUNT_ID: usize = 909usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_COMPONENT_WILL_RECEIVE_PROPS_ID: usize = 910usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_CREATE_REF_ID: usize = 911usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_USE_CONTEXT_ID: usize = 912usize;
-static RULE_NAMES: [&str; 913usize] = [
+const ESLINT_PARITY_ESLINT_REACT_NO_COMPONENT_WILL_UPDATE_ID: usize = 900usize;
+const ESLINT_PARITY_ESLINT_REACT_NO_CREATE_REF_ID: usize = 901usize;
+const ESLINT_PARITY_ESLINT_REACT_NO_USE_CONTEXT_ID: usize = 902usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_COUNT_ID: usize = 903usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_FOR_EACH_ID: usize = 904usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_MAP_ID: usize = 905usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_ONLY_ID: usize = 906usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_TO_ARRAY_ID: usize = 907usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_CLASS_COMPONENT_ID: usize = 908usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_CLONE_ELEMENT_ID: usize = 909usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_COMPONENT_WILL_MOUNT_ID: usize = 910usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_COMPONENT_WILL_RECEIVE_PROPS_ID: usize = 911usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_COMPONENT_WILL_UPDATE_ID: usize = 912usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_CREATE_REF_ID: usize = 913usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_USE_CONTEXT_ID: usize = 914usize;
+static RULE_NAMES: [&str; 915usize] = [
     ImportConsistentTypeSpecifierStyle::NAME,
     ImportDefault::NAME,
     ImportExport::NAME,
@@ -3674,6 +3680,7 @@ static RULE_NAMES: [&str; 913usize] = [
     EslintParityEslintReactNoCloneElement::NAME,
     EslintParityEslintReactNoComponentWillMount::NAME,
     EslintParityEslintReactNoComponentWillReceiveProps::NAME,
+    EslintParityEslintReactNoComponentWillUpdate::NAME,
     EslintParityEslintReactNoCreateRef::NAME,
     EslintParityEslintReactNoUseContext::NAME,
     "x-no-children-count",
@@ -3685,6 +3692,7 @@ static RULE_NAMES: [&str; 913usize] = [
     "x-no-clone-element",
     "x-no-component-will-mount",
     "x-no-component-will-receive-props",
+    "x-no-component-will-update",
     "x-no-create-ref",
     "x-no-use-context",
 ];
@@ -4753,6 +4761,9 @@ impl RuleEnum {
             Self::EslintParityEslintReactNoComponentWillReceiveProps(_) => {
                 ESLINT_PARITY_ESLINT_REACT_NO_COMPONENT_WILL_RECEIVE_PROPS_ID
             }
+            Self::EslintParityEslintReactNoComponentWillUpdate(_) => {
+                ESLINT_PARITY_ESLINT_REACT_NO_COMPONENT_WILL_UPDATE_ID
+            }
             Self::EslintParityEslintReactNoCreateRef(_) => {
                 ESLINT_PARITY_ESLINT_REACT_NO_CREATE_REF_ID
             }
@@ -4785,6 +4796,9 @@ impl RuleEnum {
             }
             Self::EslintParityEslintReactXNoComponentWillReceiveProps(_) => {
                 ESLINT_PARITY_ESLINT_REACT_X_NO_COMPONENT_WILL_RECEIVE_PROPS_ID
+            }
+            Self::EslintParityEslintReactXNoComponentWillUpdate(_) => {
+                ESLINT_PARITY_ESLINT_REACT_X_NO_COMPONENT_WILL_UPDATE_ID
             }
             Self::EslintParityEslintReactXNoCreateRef(_) => {
                 ESLINT_PARITY_ESLINT_REACT_X_NO_CREATE_REF_ID
@@ -5909,6 +5923,9 @@ impl RuleEnum {
             Self::EslintParityEslintReactNoComponentWillReceiveProps(_) => {
                 EslintParityEslintReactNoComponentWillReceiveProps::CATEGORY
             }
+            Self::EslintParityEslintReactNoComponentWillUpdate(_) => {
+                EslintParityEslintReactNoComponentWillUpdate::CATEGORY
+            }
             Self::EslintParityEslintReactNoCreateRef(_) => {
                 EslintParityEslintReactNoCreateRef::CATEGORY
             }
@@ -5941,6 +5958,9 @@ impl RuleEnum {
             }
             Self::EslintParityEslintReactXNoComponentWillReceiveProps(_) => {
                 EslintParityEslintReactXNoComponentWillReceiveProps::CATEGORY
+            }
+            Self::EslintParityEslintReactXNoComponentWillUpdate(_) => {
+                EslintParityEslintReactXNoComponentWillUpdate::CATEGORY
             }
             Self::EslintParityEslintReactXNoCreateRef(_) => {
                 EslintParityEslintReactXNoCreateRef::CATEGORY
@@ -6995,6 +7015,9 @@ impl RuleEnum {
             Self::EslintParityEslintReactNoComponentWillReceiveProps(_) => {
                 EslintParityEslintReactNoComponentWillReceiveProps::FIX
             }
+            Self::EslintParityEslintReactNoComponentWillUpdate(_) => {
+                EslintParityEslintReactNoComponentWillUpdate::FIX
+            }
             Self::EslintParityEslintReactNoCreateRef(_) => EslintParityEslintReactNoCreateRef::FIX,
             Self::EslintParityEslintReactNoUseContext(_) => {
                 EslintParityEslintReactNoUseContext::FIX
@@ -7025,6 +7048,9 @@ impl RuleEnum {
             }
             Self::EslintParityEslintReactXNoComponentWillReceiveProps(_) => {
                 EslintParityEslintReactXNoComponentWillReceiveProps::FIX
+            }
+            Self::EslintParityEslintReactXNoComponentWillUpdate(_) => {
+                EslintParityEslintReactXNoComponentWillUpdate::FIX
             }
             Self::EslintParityEslintReactXNoCreateRef(_) => {
                 EslintParityEslintReactXNoCreateRef::FIX
@@ -8375,6 +8401,9 @@ impl RuleEnum {
             Self::EslintParityEslintReactNoComponentWillReceiveProps(_) => {
                 EslintParityEslintReactNoComponentWillReceiveProps::documentation()
             }
+            Self::EslintParityEslintReactNoComponentWillUpdate(_) => {
+                EslintParityEslintReactNoComponentWillUpdate::documentation()
+            }
             Self::EslintParityEslintReactNoCreateRef(_) => {
                 EslintParityEslintReactNoCreateRef::documentation()
             }
@@ -8407,6 +8436,9 @@ impl RuleEnum {
             }
             Self::EslintParityEslintReactXNoComponentWillReceiveProps(_) => {
                 EslintParityEslintReactXNoComponentWillReceiveProps::documentation()
+            }
+            Self::EslintParityEslintReactXNoComponentWillUpdate(_) => {
+                EslintParityEslintReactXNoComponentWillUpdate::documentation()
             }
             Self::EslintParityEslintReactXNoCreateRef(_) => {
                 EslintParityEslintReactXNoCreateRef::documentation()
@@ -11029,6 +11061,10 @@ impl RuleEnum {
                         EslintParityEslintReactNoComponentWillReceiveProps::schema(generator)
                     })
             }
+            Self::EslintParityEslintReactNoComponentWillUpdate(_) => {
+                EslintParityEslintReactNoComponentWillUpdate::config_schema(generator)
+                    .or_else(|| EslintParityEslintReactNoComponentWillUpdate::schema(generator))
+            }
             Self::EslintParityEslintReactNoCreateRef(_) => {
                 EslintParityEslintReactNoCreateRef::config_schema(generator)
                     .or_else(|| EslintParityEslintReactNoCreateRef::schema(generator))
@@ -11074,6 +11110,10 @@ impl RuleEnum {
                     .or_else(|| {
                         EslintParityEslintReactXNoComponentWillReceiveProps::schema(generator)
                     })
+            }
+            Self::EslintParityEslintReactXNoComponentWillUpdate(_) => {
+                EslintParityEslintReactXNoComponentWillUpdate::config_schema(generator)
+                    .or_else(|| EslintParityEslintReactXNoComponentWillUpdate::schema(generator))
             }
             Self::EslintParityEslintReactXNoCreateRef(_) => {
                 EslintParityEslintReactXNoCreateRef::config_schema(generator)
@@ -12007,6 +12047,9 @@ impl RuleEnum {
             Self::EslintParityEslintReactNoComponentWillReceiveProps(_) => {
                 EslintParityEslintReactNoComponentWillReceiveProps::PLUGIN
             }
+            Self::EslintParityEslintReactNoComponentWillUpdate(_) => {
+                EslintParityEslintReactNoComponentWillUpdate::PLUGIN
+            }
             Self::EslintParityEslintReactNoCreateRef(_) => {
                 EslintParityEslintReactNoCreateRef::PLUGIN
             }
@@ -12039,6 +12082,9 @@ impl RuleEnum {
             }
             Self::EslintParityEslintReactXNoComponentWillReceiveProps(_) => {
                 EslintParityEslintReactXNoComponentWillReceiveProps::PLUGIN
+            }
+            Self::EslintParityEslintReactXNoComponentWillUpdate(_) => {
+                EslintParityEslintReactXNoComponentWillUpdate::PLUGIN
             }
             Self::EslintParityEslintReactXNoCreateRef(_) => {
                 EslintParityEslintReactXNoCreateRef::PLUGIN
@@ -14110,6 +14156,7 @@ impl RuleEnum {
             Self::EslintParityEslintReactNoCloneElement(rule) => rule.run(node, ctx),
             Self::EslintParityEslintReactNoComponentWillMount(rule) => rule.run(node, ctx),
             Self::EslintParityEslintReactNoComponentWillReceiveProps(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintReactNoComponentWillUpdate(rule) => rule.run(node, ctx),
             Self::EslintParityEslintReactNoCreateRef(rule) => rule.run(node, ctx),
             Self::EslintParityEslintReactNoUseContext(rule) => rule.run(node, ctx),
             Self::EslintParityEslintReactXNoChildrenCount(rule) => rule.run(node, ctx),
@@ -14121,6 +14168,7 @@ impl RuleEnum {
             Self::EslintParityEslintReactXNoCloneElement(rule) => rule.run(node, ctx),
             Self::EslintParityEslintReactXNoComponentWillMount(rule) => rule.run(node, ctx),
             Self::EslintParityEslintReactXNoComponentWillReceiveProps(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintReactXNoComponentWillUpdate(rule) => rule.run(node, ctx),
             Self::EslintParityEslintReactXNoCreateRef(rule) => rule.run(node, ctx),
             Self::EslintParityEslintReactXNoUseContext(rule) => rule.run(node, ctx),
         }
@@ -15040,6 +15088,7 @@ impl RuleEnum {
             Self::EslintParityEslintReactNoCloneElement(rule) => rule.run_once(ctx),
             Self::EslintParityEslintReactNoComponentWillMount(rule) => rule.run_once(ctx),
             Self::EslintParityEslintReactNoComponentWillReceiveProps(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintReactNoComponentWillUpdate(rule) => rule.run_once(ctx),
             Self::EslintParityEslintReactNoCreateRef(rule) => rule.run_once(ctx),
             Self::EslintParityEslintReactNoUseContext(rule) => rule.run_once(ctx),
             Self::EslintParityEslintReactXNoChildrenCount(rule) => rule.run_once(ctx),
@@ -15051,6 +15100,7 @@ impl RuleEnum {
             Self::EslintParityEslintReactXNoCloneElement(rule) => rule.run_once(ctx),
             Self::EslintParityEslintReactXNoComponentWillMount(rule) => rule.run_once(ctx),
             Self::EslintParityEslintReactXNoComponentWillReceiveProps(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintReactXNoComponentWillUpdate(rule) => rule.run_once(ctx),
             Self::EslintParityEslintReactXNoCreateRef(rule) => rule.run_once(ctx),
             Self::EslintParityEslintReactXNoUseContext(rule) => rule.run_once(ctx),
         }
@@ -15968,6 +16018,7 @@ impl RuleEnum {
             Self::EslintParityEslintReactNoCloneElement(rule) => rule.should_run(ctx),
             Self::EslintParityEslintReactNoComponentWillMount(rule) => rule.should_run(ctx),
             Self::EslintParityEslintReactNoComponentWillReceiveProps(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintReactNoComponentWillUpdate(rule) => rule.should_run(ctx),
             Self::EslintParityEslintReactNoCreateRef(rule) => rule.should_run(ctx),
             Self::EslintParityEslintReactNoUseContext(rule) => rule.should_run(ctx),
             Self::EslintParityEslintReactXNoChildrenCount(rule) => rule.should_run(ctx),
@@ -15979,6 +16030,7 @@ impl RuleEnum {
             Self::EslintParityEslintReactXNoCloneElement(rule) => rule.should_run(ctx),
             Self::EslintParityEslintReactXNoComponentWillMount(rule) => rule.should_run(ctx),
             Self::EslintParityEslintReactXNoComponentWillReceiveProps(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintReactXNoComponentWillUpdate(rule) => rule.should_run(ctx),
             Self::EslintParityEslintReactXNoCreateRef(rule) => rule.should_run(ctx),
             Self::EslintParityEslintReactXNoUseContext(rule) => rule.should_run(ctx),
         }
@@ -17052,6 +17104,9 @@ impl RuleEnum {
             Self::EslintParityEslintReactNoComponentWillReceiveProps(_) => {
                 EslintParityEslintReactNoComponentWillReceiveProps::FLAGS
             }
+            Self::EslintParityEslintReactNoComponentWillUpdate(_) => {
+                EslintParityEslintReactNoComponentWillUpdate::FLAGS
+            }
             Self::EslintParityEslintReactNoCreateRef(_) => {
                 EslintParityEslintReactNoCreateRef::FLAGS
             }
@@ -17084,6 +17139,9 @@ impl RuleEnum {
             }
             Self::EslintParityEslintReactXNoComponentWillReceiveProps(_) => {
                 EslintParityEslintReactXNoComponentWillReceiveProps::FLAGS
+            }
+            Self::EslintParityEslintReactXNoComponentWillUpdate(_) => {
+                EslintParityEslintReactXNoComponentWillUpdate::FLAGS
             }
             Self::EslintParityEslintReactXNoCreateRef(_) => {
                 EslintParityEslintReactXNoCreateRef::FLAGS
@@ -18214,6 +18272,9 @@ impl RuleEnum {
             Self::EslintParityEslintReactNoComponentWillReceiveProps(_) => {
                 EslintParityEslintReactNoComponentWillReceiveProps::VERSION
             }
+            Self::EslintParityEslintReactNoComponentWillUpdate(_) => {
+                EslintParityEslintReactNoComponentWillUpdate::VERSION
+            }
             Self::EslintParityEslintReactNoCreateRef(_) => {
                 EslintParityEslintReactNoCreateRef::VERSION
             }
@@ -18246,6 +18307,9 @@ impl RuleEnum {
             }
             Self::EslintParityEslintReactXNoComponentWillReceiveProps(_) => {
                 EslintParityEslintReactXNoComponentWillReceiveProps::VERSION
+            }
+            Self::EslintParityEslintReactXNoComponentWillUpdate(_) => {
+                EslintParityEslintReactXNoComponentWillUpdate::VERSION
             }
             Self::EslintParityEslintReactXNoCreateRef(_) => {
                 EslintParityEslintReactXNoCreateRef::VERSION
@@ -19305,6 +19369,9 @@ impl RuleEnum {
             Self::EslintParityEslintReactNoComponentWillReceiveProps(_) => {
                 EslintParityEslintReactNoComponentWillReceiveProps::INFO
             }
+            Self::EslintParityEslintReactNoComponentWillUpdate(_) => {
+                EslintParityEslintReactNoComponentWillUpdate::INFO
+            }
             Self::EslintParityEslintReactNoCreateRef(_) => EslintParityEslintReactNoCreateRef::INFO,
             Self::EslintParityEslintReactNoUseContext(_) => {
                 EslintParityEslintReactNoUseContext::INFO
@@ -19335,6 +19402,9 @@ impl RuleEnum {
             }
             Self::EslintParityEslintReactXNoComponentWillReceiveProps(_) => {
                 EslintParityEslintReactXNoComponentWillReceiveProps::INFO
+            }
+            Self::EslintParityEslintReactXNoComponentWillUpdate(_) => {
+                EslintParityEslintReactXNoComponentWillUpdate::INFO
             }
             Self::EslintParityEslintReactXNoCreateRef(_) => {
                 EslintParityEslintReactXNoCreateRef::INFO
@@ -20251,6 +20321,7 @@ impl RuleEnum {
             Self::EslintParityEslintReactNoCloneElement(rule) => rule.types_info(),
             Self::EslintParityEslintReactNoComponentWillMount(rule) => rule.types_info(),
             Self::EslintParityEslintReactNoComponentWillReceiveProps(rule) => rule.types_info(),
+            Self::EslintParityEslintReactNoComponentWillUpdate(rule) => rule.types_info(),
             Self::EslintParityEslintReactNoCreateRef(rule) => rule.types_info(),
             Self::EslintParityEslintReactNoUseContext(rule) => rule.types_info(),
             Self::EslintParityEslintReactXNoChildrenCount(rule) => rule.types_info(),
@@ -20262,6 +20333,7 @@ impl RuleEnum {
             Self::EslintParityEslintReactXNoCloneElement(rule) => rule.types_info(),
             Self::EslintParityEslintReactXNoComponentWillMount(rule) => rule.types_info(),
             Self::EslintParityEslintReactXNoComponentWillReceiveProps(rule) => rule.types_info(),
+            Self::EslintParityEslintReactXNoComponentWillUpdate(rule) => rule.types_info(),
             Self::EslintParityEslintReactXNoCreateRef(rule) => rule.types_info(),
             Self::EslintParityEslintReactXNoUseContext(rule) => rule.types_info(),
         }
@@ -21168,6 +21240,7 @@ impl RuleEnum {
             Self::EslintParityEslintReactNoCloneElement(rule) => rule.run_info(),
             Self::EslintParityEslintReactNoComponentWillMount(rule) => rule.run_info(),
             Self::EslintParityEslintReactNoComponentWillReceiveProps(rule) => rule.run_info(),
+            Self::EslintParityEslintReactNoComponentWillUpdate(rule) => rule.run_info(),
             Self::EslintParityEslintReactNoCreateRef(rule) => rule.run_info(),
             Self::EslintParityEslintReactNoUseContext(rule) => rule.run_info(),
             Self::EslintParityEslintReactXNoChildrenCount(rule) => rule.run_info(),
@@ -21179,6 +21252,7 @@ impl RuleEnum {
             Self::EslintParityEslintReactXNoCloneElement(rule) => rule.run_info(),
             Self::EslintParityEslintReactXNoComponentWillMount(rule) => rule.run_info(),
             Self::EslintParityEslintReactXNoComponentWillReceiveProps(rule) => rule.run_info(),
+            Self::EslintParityEslintReactXNoComponentWillUpdate(rule) => rule.run_info(),
             Self::EslintParityEslintReactXNoCreateRef(rule) => rule.run_info(),
             Self::EslintParityEslintReactXNoUseContext(rule) => rule.run_info(),
         }
@@ -22255,6 +22329,9 @@ pub static ESLINT_PARITY_RULES: std::sync::LazyLock<Vec<RuleEnum>> =
             RuleEnum::EslintParityEslintReactNoComponentWillReceiveProps(
                 EslintParityEslintReactNoComponentWillReceiveProps::default(),
             ),
+            RuleEnum::EslintParityEslintReactNoComponentWillUpdate(
+                EslintParityEslintReactNoComponentWillUpdate::default(),
+            ),
             RuleEnum::EslintParityEslintReactNoCreateRef(
                 EslintParityEslintReactNoCreateRef::default(),
             ),
@@ -22287,6 +22364,9 @@ pub static ESLINT_PARITY_RULES: std::sync::LazyLock<Vec<RuleEnum>> =
             ),
             RuleEnum::EslintParityEslintReactXNoComponentWillReceiveProps(
                 EslintParityEslintReactXNoComponentWillReceiveProps::default(),
+            ),
+            RuleEnum::EslintParityEslintReactXNoComponentWillUpdate(
+                EslintParityEslintReactXNoComponentWillUpdate::default(),
             ),
             RuleEnum::EslintParityEslintReactXNoCreateRef(
                 EslintParityEslintReactXNoCreateRef::default(),
