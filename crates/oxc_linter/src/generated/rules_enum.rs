@@ -13,6 +13,7 @@ pub use crate::eslint_parity::rules::browser_security::no_invalid_sri_integrity:
 pub use crate::eslint_parity::rules::browser_security::no_sensitive_cookie_js::NoSensitiveCookieJs as EslintParityBrowserSecurityNoSensitiveCookieJs;
 pub use crate::eslint_parity::rules::browser_security::require_cookie_secure_attrs::RequireCookieSecureAttrs as EslintParityBrowserSecurityRequireCookieSecureAttrs;
 pub use crate::eslint_parity::rules::browser_security::require_subresource_integrity::RequireSubresourceIntegrity as EslintParityBrowserSecurityRequireSubresourceIntegrity;
+pub use crate::eslint_parity::rules::browser_security::require_url_validation::RequireUrlValidation as EslintParityBrowserSecurityRequireUrlValidation;
 pub use crate::eslint_parity::rules::eslint::no_debugger::NoDebugger as EslintParityEslintNoDebugger;
 pub use crate::eslint_parity::rules::eslint::rest_spread_spacing::RestSpreadSpacing as EslintParityEslintRestSpreadSpacing;
 #[cfg(feature = "ruledocs")]
@@ -1829,6 +1830,9 @@ pub enum RuleEnum {
     EslintParityBrowserSecurityRequireSubresourceIntegrity(
         EslintParityBrowserSecurityRequireSubresourceIntegrity,
     ),
+    EslintParityBrowserSecurityRequireUrlValidation(
+        EslintParityBrowserSecurityRequireUrlValidation,
+    ),
     EslintParityEslintNoDebugger(EslintParityEslintNoDebugger),
     EslintParityEslintRestSpreadSpacing(EslintParityEslintRestSpreadSpacing),
 }
@@ -2727,9 +2731,10 @@ const ESLINT_PARITY_BROWSER_SECURITY_NO_INVALID_SRI_INTEGRITY_ID: usize = 891usi
 const ESLINT_PARITY_BROWSER_SECURITY_NO_SENSITIVE_COOKIE_JS_ID: usize = 892usize;
 const ESLINT_PARITY_BROWSER_SECURITY_REQUIRE_COOKIE_SECURE_ATTRS_ID: usize = 893usize;
 const ESLINT_PARITY_BROWSER_SECURITY_REQUIRE_SUBRESOURCE_INTEGRITY_ID: usize = 894usize;
-const ESLINT_PARITY_ESLINT_NO_DEBUGGER_ID: usize = 895usize;
-const ESLINT_PARITY_ESLINT_REST_SPREAD_SPACING_ID: usize = 896usize;
-static RULE_NAMES: [&str; 897usize] = [
+const ESLINT_PARITY_BROWSER_SECURITY_REQUIRE_URL_VALIDATION_ID: usize = 895usize;
+const ESLINT_PARITY_ESLINT_NO_DEBUGGER_ID: usize = 896usize;
+const ESLINT_PARITY_ESLINT_REST_SPREAD_SPACING_ID: usize = 897usize;
+static RULE_NAMES: [&str; 898usize] = [
     ImportConsistentTypeSpecifierStyle::NAME,
     ImportDefault::NAME,
     ImportExport::NAME,
@@ -3625,6 +3630,7 @@ static RULE_NAMES: [&str; 897usize] = [
     EslintParityBrowserSecurityNoSensitiveCookieJs::NAME,
     EslintParityBrowserSecurityRequireCookieSecureAttrs::NAME,
     EslintParityBrowserSecurityRequireSubresourceIntegrity::NAME,
+    EslintParityBrowserSecurityRequireUrlValidation::NAME,
     EslintParityEslintNoDebugger::NAME,
     EslintParityEslintRestSpreadSpacing::NAME,
 ];
@@ -4679,6 +4685,9 @@ impl RuleEnum {
             }
             Self::EslintParityBrowserSecurityRequireSubresourceIntegrity(_) => {
                 ESLINT_PARITY_BROWSER_SECURITY_REQUIRE_SUBRESOURCE_INTEGRITY_ID
+            }
+            Self::EslintParityBrowserSecurityRequireUrlValidation(_) => {
+                ESLINT_PARITY_BROWSER_SECURITY_REQUIRE_URL_VALIDATION_ID
             }
             Self::EslintParityEslintNoDebugger(_) => ESLINT_PARITY_ESLINT_NO_DEBUGGER_ID,
             Self::EslintParityEslintRestSpreadSpacing(_) => {
@@ -5788,6 +5797,9 @@ impl RuleEnum {
             Self::EslintParityBrowserSecurityRequireSubresourceIntegrity(_) => {
                 EslintParityBrowserSecurityRequireSubresourceIntegrity::CATEGORY
             }
+            Self::EslintParityBrowserSecurityRequireUrlValidation(_) => {
+                EslintParityBrowserSecurityRequireUrlValidation::CATEGORY
+            }
             Self::EslintParityEslintNoDebugger(_) => EslintParityEslintNoDebugger::CATEGORY,
             Self::EslintParityEslintRestSpreadSpacing(_) => {
                 EslintParityEslintRestSpreadSpacing::CATEGORY
@@ -6825,6 +6837,9 @@ impl RuleEnum {
             }
             Self::EslintParityBrowserSecurityRequireSubresourceIntegrity(_) => {
                 EslintParityBrowserSecurityRequireSubresourceIntegrity::FIX
+            }
+            Self::EslintParityBrowserSecurityRequireUrlValidation(_) => {
+                EslintParityBrowserSecurityRequireUrlValidation::FIX
             }
             Self::EslintParityEslintNoDebugger(_) => EslintParityEslintNoDebugger::FIX,
             Self::EslintParityEslintRestSpreadSpacing(_) => {
@@ -8159,6 +8174,9 @@ impl RuleEnum {
             }
             Self::EslintParityBrowserSecurityRequireSubresourceIntegrity(_) => {
                 EslintParityBrowserSecurityRequireSubresourceIntegrity::documentation()
+            }
+            Self::EslintParityBrowserSecurityRequireUrlValidation(_) => {
+                EslintParityBrowserSecurityRequireUrlValidation::documentation()
             }
             Self::EslintParityEslintNoDebugger(_) => EslintParityEslintNoDebugger::documentation(),
             Self::EslintParityEslintRestSpreadSpacing(_) => {
@@ -10761,6 +10779,10 @@ impl RuleEnum {
                         EslintParityBrowserSecurityRequireSubresourceIntegrity::schema(generator)
                     })
             }
+            Self::EslintParityBrowserSecurityRequireUrlValidation(_) => {
+                EslintParityBrowserSecurityRequireUrlValidation::config_schema(generator)
+                    .or_else(|| EslintParityBrowserSecurityRequireUrlValidation::schema(generator))
+            }
             Self::EslintParityEslintNoDebugger(_) => {
                 EslintParityEslintNoDebugger::config_schema(generator)
                     .or_else(|| EslintParityEslintNoDebugger::schema(generator))
@@ -11679,6 +11701,9 @@ impl RuleEnum {
             }
             Self::EslintParityBrowserSecurityRequireSubresourceIntegrity(_) => {
                 EslintParityBrowserSecurityRequireSubresourceIntegrity::PLUGIN
+            }
+            Self::EslintParityBrowserSecurityRequireUrlValidation(_) => {
+                EslintParityBrowserSecurityRequireUrlValidation::PLUGIN
             }
             Self::EslintParityEslintNoDebugger(_) => EslintParityEslintNoDebugger::PLUGIN,
             Self::EslintParityEslintRestSpreadSpacing(_) => {
@@ -13765,6 +13790,7 @@ impl RuleEnum {
             Self::EslintParityBrowserSecurityRequireSubresourceIntegrity(rule) => {
                 rule.run(node, ctx)
             }
+            Self::EslintParityBrowserSecurityRequireUrlValidation(rule) => rule.run(node, ctx),
             Self::EslintParityEslintNoDebugger(rule) => rule.run(node, ctx),
             Self::EslintParityEslintRestSpreadSpacing(rule) => rule.run(node, ctx),
         }
@@ -14681,6 +14707,7 @@ impl RuleEnum {
             Self::EslintParityBrowserSecurityRequireSubresourceIntegrity(rule) => {
                 rule.run_once(ctx)
             }
+            Self::EslintParityBrowserSecurityRequireUrlValidation(rule) => rule.run_once(ctx),
             Self::EslintParityEslintNoDebugger(rule) => rule.run_once(ctx),
             Self::EslintParityEslintRestSpreadSpacing(rule) => rule.run_once(ctx),
         }
@@ -15595,6 +15622,7 @@ impl RuleEnum {
             Self::EslintParityBrowserSecurityRequireSubresourceIntegrity(rule) => {
                 rule.should_run(ctx)
             }
+            Self::EslintParityBrowserSecurityRequireUrlValidation(rule) => rule.should_run(ctx),
             Self::EslintParityEslintNoDebugger(rule) => rule.should_run(ctx),
             Self::EslintParityEslintRestSpreadSpacing(rule) => rule.should_run(ctx),
         }
@@ -16654,6 +16682,9 @@ impl RuleEnum {
             }
             Self::EslintParityBrowserSecurityRequireSubresourceIntegrity(_) => {
                 EslintParityBrowserSecurityRequireSubresourceIntegrity::FLAGS
+            }
+            Self::EslintParityBrowserSecurityRequireUrlValidation(_) => {
+                EslintParityBrowserSecurityRequireUrlValidation::FLAGS
             }
             Self::EslintParityEslintNoDebugger(_) => EslintParityEslintNoDebugger::FLAGS,
             Self::EslintParityEslintRestSpreadSpacing(_) => {
@@ -17769,6 +17800,9 @@ impl RuleEnum {
             Self::EslintParityBrowserSecurityRequireSubresourceIntegrity(_) => {
                 EslintParityBrowserSecurityRequireSubresourceIntegrity::VERSION
             }
+            Self::EslintParityBrowserSecurityRequireUrlValidation(_) => {
+                EslintParityBrowserSecurityRequireUrlValidation::VERSION
+            }
             Self::EslintParityEslintNoDebugger(_) => EslintParityEslintNoDebugger::VERSION,
             Self::EslintParityEslintRestSpreadSpacing(_) => {
                 EslintParityEslintRestSpreadSpacing::VERSION
@@ -18812,6 +18846,9 @@ impl RuleEnum {
             Self::EslintParityBrowserSecurityRequireSubresourceIntegrity(_) => {
                 EslintParityBrowserSecurityRequireSubresourceIntegrity::INFO
             }
+            Self::EslintParityBrowserSecurityRequireUrlValidation(_) => {
+                EslintParityBrowserSecurityRequireUrlValidation::INFO
+            }
             Self::EslintParityEslintNoDebugger(_) => EslintParityEslintNoDebugger::INFO,
             Self::EslintParityEslintRestSpreadSpacing(_) => {
                 EslintParityEslintRestSpreadSpacing::INFO
@@ -19720,6 +19757,7 @@ impl RuleEnum {
             Self::EslintParityBrowserSecurityNoSensitiveCookieJs(rule) => rule.types_info(),
             Self::EslintParityBrowserSecurityRequireCookieSecureAttrs(rule) => rule.types_info(),
             Self::EslintParityBrowserSecurityRequireSubresourceIntegrity(rule) => rule.types_info(),
+            Self::EslintParityBrowserSecurityRequireUrlValidation(rule) => rule.types_info(),
             Self::EslintParityEslintNoDebugger(rule) => rule.types_info(),
             Self::EslintParityEslintRestSpreadSpacing(rule) => rule.types_info(),
         }
@@ -20621,6 +20659,7 @@ impl RuleEnum {
             Self::EslintParityBrowserSecurityNoSensitiveCookieJs(rule) => rule.run_info(),
             Self::EslintParityBrowserSecurityRequireCookieSecureAttrs(rule) => rule.run_info(),
             Self::EslintParityBrowserSecurityRequireSubresourceIntegrity(rule) => rule.run_info(),
+            Self::EslintParityBrowserSecurityRequireUrlValidation(rule) => rule.run_info(),
             Self::EslintParityEslintNoDebugger(rule) => rule.run_info(),
             Self::EslintParityEslintRestSpreadSpacing(rule) => rule.run_info(),
         }
@@ -21683,6 +21722,9 @@ pub static ESLINT_PARITY_RULES: std::sync::LazyLock<Vec<RuleEnum>> =
             ),
             RuleEnum::EslintParityBrowserSecurityRequireSubresourceIntegrity(
                 EslintParityBrowserSecurityRequireSubresourceIntegrity::default(),
+            ),
+            RuleEnum::EslintParityBrowserSecurityRequireUrlValidation(
+                EslintParityBrowserSecurityRequireUrlValidation::default(),
             ),
             RuleEnum::EslintParityEslintNoDebugger(EslintParityEslintNoDebugger::default()),
             RuleEnum::EslintParityEslintRestSpreadSpacing(
