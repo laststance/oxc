@@ -10,6 +10,7 @@ use oxc_cfg::ControlFlowGraph;
 use oxc_diagnostics::{OxcDiagnostic, Severity};
 use oxc_semantic::{IsGlobalReference, Semantic};
 use oxc_span::Span;
+use oxc_type_aware::TypeServices;
 
 #[cfg(debug_assertions)]
 use crate::rule::RuleFixMeta;
@@ -152,6 +153,14 @@ impl<'a> LintContext<'a> {
     /// Get the file as ESTree JSON, for `esquery::EsTree`. All rules share one copy per file.
     pub fn estree_json(&self) -> &str {
         self.parent.eslint_parity_cache().estree_json(self)
+    }
+
+    /// Get the TypeScript types of the file, the way typescript-eslint's `getParserServices` does.
+    ///
+    /// # Panics
+    /// Panics if the rule is not declared with `types`. Only such rules run where types exist.
+    pub fn types(&self) -> &'a TypeServices {
+        self.parent.types.expect("declare the rule with `types` to read types")
     }
 
     /// List of all disable directives in the file being linted.

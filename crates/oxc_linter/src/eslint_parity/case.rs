@@ -16,6 +16,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 
 use oxc_allocator::Allocator;
+use oxc_diagnostics::OxcDiagnostic;
 use oxc_parser::Source;
 use oxc_span::SourceType;
 
@@ -23,7 +24,9 @@ use super::find_rule;
 use crate::{
     Config, ConfigStore, ConfigStoreBuilder, DisableDirectives, ExternalPluginStore, Fix, FixKind,
     LintOptions, LintService, LintServiceOptions, Linter, Message, Oxlintrc, PossibleFixes,
-    RuntimeFileSystem, TsGoLintState, rules::RuleEnum,
+    RuntimeFileSystem, TsGoLintState,
+    rule::RuleFlags,
+    type_aware::{PANIC, TypeAwareLinter, UNPARSED, without_disabled},
 };
 
 /// One recorded case. `compare.mjs` adds `plugin` and `path` to what the recorder wrote.
@@ -250,6 +253,10 @@ fn build_config(case: &Case) -> Result<(Config, ExternalPluginStore), Outcome> {
     if case.eslint_parity {
         config["options"] = json!({ "eslintParity": true });
     }
+    read_config(config)
+}
+
+fn read_config(config: serde_json::Value) -> Result<(Config, ExternalPluginStore), Outcome> {
     let refused = |config: String| Outcome::Config { config };
     let oxlintrc = Oxlintrc::deserialize(config).map_err(|error| refused(error.to_string()))?;
     let mut plugins = ExternalPluginStore::default();
@@ -304,11 +311,27 @@ pub fn lint(case: &Case) -> Outcome {
         .map_or_else(|outcome| outcome, |(messages, _)| describe_all(case, messages))
 }
 
-/// Whether the rule of a typed case runs in the separate type-aware process.
-///
-/// Some originals are tested with types but never read them. Their Rust rule runs like any other.
-pub fn runs_in_type_aware_linter(case: &Case) -> bool {
-    find_rule(&case.plugin, &case.rule, case.eslint_parity).is_some_and(RuleEnum::is_tsgolint_rule)
+/// Which part of Oxlint runs the rule of a case.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum RunsIn {
+    /// The regular pass. Some originals are tested with types but never read them.
+    RegularPass,
+    /// The type checker inside this process.
+    TypedPass,
+    /// The separate type-aware process.
+    TypeAwareProcess,
+}
+
+/// `lint` takes the cases of the regular pass, `lint_typed` a batch of one of the other two.
+pub fn runs_in(case: &Case) -> RunsIn {
+    if case.typed.is_none() {
+        return RunsIn::RegularPass;
+    }
+    match find_rule(&case.plugin, &case.rule, case.eslint_parity) {
+        Some(rule) if rule.flags().contains(RuleFlags::NEEDS_TYPES) => RunsIn::TypedPass,
+        Some(rule) if rule.is_tsgolint_rule() => RunsIn::TypeAwareProcess,
+        _ => RunsIn::RegularPass,
+    }
 }
 
 /// Text files of a project by their path in it, without projects in its subfolders.
@@ -381,15 +404,44 @@ pub fn lint_typed(cases: &[Case]) -> Vec<Outcome> {
     }
 
     let cwd = cases.first().map(|case| case.cwd.clone()).unwrap_or_default();
-    let mut plugins = ExternalPluginStore::default();
-    let base = ConfigStoreBuilder::empty().build(&mut plugins).expect("an empty config is valid");
+    // Each case has its own config for its rule, but this option only counts in the root config
+    let is_parity = cases.first().is_some_and(|case| case.eslint_parity);
+    let base = json!({ "categories": {}, "options": { "eslintParity": is_parity } });
+    let Ok((base, plugins)) = read_config(base) else { unreachable!("the config is valid") };
     let mut messages: FxHashMap<PathBuf, Result<Vec<Message>, String>> = FxHashMap::default();
-    let os_paths: Vec<Arc<OsStr>> = paths.iter().map(|(_, path)| path.as_os_str().into()).collect();
-    let run = TsGoLintState::try_new(&cwd, ConfigStore::new(base, configs, plugins), FixKind::All)
-        .and_then(|state| {
+    let config = ConfigStore::new(base, configs, plugins);
+    let options = LintOptions { fix: FixKind::All, ..LintOptions::default() };
+    let run = if let Some(linter) = TypeAwareLinter::new(options, &config) {
+        let lengths: FxHashMap<PathBuf, usize> =
+            sources.iter().map(|(path, code)| (path.clone(), code.len())).collect();
+        // Rules declared with `types` run inside this process
+        memory.extend(
+            sources
+                .iter()
+                .map(|(path, code)| (path.to_string_lossy().to_string(), code.to_string())),
+        );
+        let files = paths.iter().map(|(_, path)| path.to_string_lossy().to_string()).collect();
+        linter.lint(files, memory, &cwd).map(|output| {
+            let found = output.messages.into_iter().flat_map(|(path, messages)| {
+                without_disabled(messages, directives.get(&path), lengths[&path])
+                    .into_iter()
+                    .map(|message| (Some(path.clone()), message))
+                    .collect::<Vec<_>>()
+            });
+            let errors = output.config_errors.into_iter().map(|error| {
+                let diagnostic = OxcDiagnostic::error("Invalid tsconfig").with_help(error.message);
+                (Some(PathBuf::from(error.path)), Message::new(diagnostic, PossibleFixes::None))
+            });
+            found.chain(errors).collect()
+        })
+    } else {
+        let os_paths: Vec<Arc<OsStr>> =
+            paths.iter().map(|(_, path)| path.as_os_str().into()).collect();
+        TsGoLintState::try_new(&cwd, config, FixKind::All).and_then(|state| {
             let directives = Arc::new(Mutex::new(directives));
             state.lint_sources(&os_paths, &MemoryFileSystem(sources), &directives, memory)
-        });
+        })
+    };
     match run {
         Ok(found) => {
             for (path, message) in found {
@@ -409,7 +461,18 @@ pub fn lint_typed(cases: &[Case]) -> Vec<Outcome> {
             for (index, path) in paths {
                 outcomes[index] = Some(match messages.remove(&path) {
                     Some(Err(config)) => Outcome::Config { config },
-                    Some(Ok(messages)) => describe_all(&cases[index], messages),
+                    Some(Ok(messages)) => {
+                        let marked = |mark: &str| {
+                            messages.iter().find_map(|it| it.error.message.strip_prefix(mark))
+                        };
+                        if let Some(panic) = marked(PANIC) {
+                            Outcome::Panic { panic: panic.to_string() }
+                        } else if let Some(fatal) = marked(UNPARSED) {
+                            Outcome::Fatal { fatal: fatal.to_string() }
+                        } else {
+                            describe_all(&cases[index], messages)
+                        }
+                    }
                     None => Outcome::Reports { reports: vec![] },
                 });
             }

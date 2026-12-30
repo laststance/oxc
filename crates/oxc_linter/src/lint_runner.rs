@@ -12,7 +12,8 @@ use oxc_span::SourceType;
 use crate::{
     AllowWarnDeny, DisableDirectives, FixKind, Fixer, LintService, LintServiceOptions, Linter,
     Message, OsFileSystem, RuleTimingStore, RuntimeFileSystem, TsGoLintState,
-    create_unused_directives_messages, suppression::DiffManager,
+    create_unused_directives_messages, rule::RuleFlags, suppression::DiffManager,
+    type_aware::TypeAwareLinter,
 };
 
 /// Unified runner that orchestrates both regular (oxc) and type-aware (tsgolint) linting
@@ -22,6 +23,8 @@ pub struct LintRunner {
     lint_service: LintService,
     /// Type-aware tsgolint
     type_aware_linter: Option<TsGoLintState>,
+    /// Rules that read types inside this process
+    typed_rules: Option<TypeAwareLinter>,
     /// Current working directory
     cwd: PathBuf,
     fix_kind: FixKind,
@@ -221,7 +224,15 @@ impl LintRunnerBuilder {
     /// # Errors
     /// Returns an error if the type-aware linter fails to initialize.
     pub fn build(self) -> Result<LintRunner, String> {
-        let type_aware_linter = if self.type_aware_enabled {
+        let config = &self.regular_linter.config;
+        let typed_rules = (self.type_aware_enabled && !self.type_check_only)
+            .then(|| TypeAwareLinter::new(*self.regular_linter.options(), config))
+            .flatten();
+        // The separate linter is only needed for what `typed_rules` cannot do
+        let needs_tsgolint = typed_rules.is_none()
+            || self.type_check
+            || config.has_rule_with(RuleFlags::IS_TSGOLINT_RULE);
+        let type_aware_linter = if self.type_aware_enabled && needs_tsgolint {
             match TsGoLintState::try_new(
                 self.lint_service_options.cwd(),
                 self.regular_linter.config.clone(),
@@ -248,6 +259,7 @@ impl LintRunnerBuilder {
         Ok(LintRunner {
             lint_service,
             type_aware_linter,
+            typed_rules,
             cwd,
             fix_kind: self.fix_kind,
             type_check_only: self.type_check_only,
@@ -277,8 +289,10 @@ impl LintRunner {
         // Start type-aware linting first so it runs alongside the regular pass. Its diagnostics
         // are only filtered and reported after the regular pass has collected disable directives.
         let mut type_aware_run = None;
+        let mut typed_rules_run = None;
         if !self.regular_pass_writes_files {
             type_aware_run = self.type_aware_linter.take().map(|linter| linter.start(files));
+            typed_rules_run = self.typed_rules.take().map(|linter| linter.start(files, &self.cwd));
         }
 
         if self.type_check_only {
@@ -291,6 +305,12 @@ impl LintRunner {
                 diff_manager,
                 rule_timing_store,
             );
+        }
+
+        let typed_rules_run = typed_rules_run
+            .or_else(|| self.typed_rules.take().map(|linter| linter.start(files, &self.cwd)));
+        if let Some(typed_rules_run) = typed_rules_run {
+            typed_rules_run.finish(self.directives_coordinator(), &tx_error, fs, diff_manager)?;
         }
 
         let type_aware_run = type_aware_run
@@ -319,6 +339,15 @@ impl LintRunner {
         file_system: &(dyn crate::RuntimeFileSystem + Sync + Send),
     ) -> Result<Vec<Message>, String> {
         let mut messages = self.lint_service.run_source(file_system, files.to_owned());
+
+        if let Some(typed_rules) = &self.typed_rules {
+            messages.extend(typed_rules.lint_source(
+                files,
+                file_system,
+                self.directives_coordinator(),
+                &self.cwd,
+            )?);
+        }
 
         if let Some(type_aware_linter) = &self.type_aware_linter {
             let tsgo_messages = type_aware_linter.lint_source(
@@ -355,6 +384,6 @@ impl LintRunner {
 
     /// Check if type-aware linting is enabled
     pub fn has_type_aware(&self) -> bool {
-        self.type_aware_linter.is_some()
+        self.type_aware_linter.is_some() || self.typed_rules.is_some()
     }
 }

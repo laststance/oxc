@@ -66,6 +66,7 @@ mod service;
 mod suppression;
 pub(crate) mod timing;
 mod tsgolint;
+mod type_aware;
 mod utils;
 
 pub mod loader;
@@ -414,7 +415,8 @@ impl Linter {
             let rules = rules
                 .iter()
                 .filter(|(rule, _)| {
-                    if rule.is_tsgolint_rule() {
+                    // The type-aware pass runs these
+                    if rule.is_tsgolint_rule() || rule.flags().contains(RuleFlags::NEEDS_TYPES) {
                         return false;
                     }
 
@@ -547,6 +549,34 @@ impl Linter {
             );
         }
         result
+    }
+
+    /// Runs the rules that read TypeScript types on one file.
+    ///
+    /// `TypeAwareLinter` calls it for each file once the types are known. Disable comments are not
+    /// applied here, because the regular pass collects them.
+    pub(crate) fn run_with_types<'a>(
+        &self,
+        path: &Path,
+        sub_host: ContextSubHost<'a>,
+        allocator: &'a Allocator,
+        types: &'a oxc_type_aware::TypeServices,
+    ) -> Vec<Message> {
+        let ResolvedLinterState { rules, config, .. } = self.config.resolve(path);
+        let host = ContextHost::new(path, vec![sub_host], allocator, self.options, config)
+            .with_types(types);
+        let host = Rc::new(host);
+        let rules = rules
+            .iter()
+            .filter(|(rule, config)| {
+                rule.flags().contains(RuleFlags::NEEDS_TYPES)
+                    && config.severity.is_warn_deny()
+                    && rule.should_run(&host)
+            })
+            .map(|(rule, config)| (rule, Rc::clone(&host).spawn(rule, config.severity)))
+            .collect::<Vec<_>>();
+        execute_rules::<false>(&rules, host.semantic(), true, None);
+        host.take_diagnostics()
     }
 
     #[cfg(all(target_pointer_width = "64", target_endian = "little"))]
