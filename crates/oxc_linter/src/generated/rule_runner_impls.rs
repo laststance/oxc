@@ -6987,6 +6987,16 @@ impl RuleRunner for crate::eslint_parity::rules::eslint::no_useless_concat::NoUs
     const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::Run;
 }
 
+impl RuleRunner for crate::eslint_parity::rules::eslint::no_useless_rename::NoUselessRename {
+    const NODE_TYPES: Option<&AstTypesBitset> = Some(&AstTypesBitset::from_types(&[
+        AstType::ExportSpecifier,
+        AstType::ImportSpecifier,
+        AstType::ObjectAssignmentTarget,
+        AstType::ObjectPattern,
+    ]));
+    const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::Run;
+}
+
 impl RuleRunner for crate::eslint_parity::rules::eslint::no_whitespace_before_property::NoWhitespaceBeforeProperty {
     const NODE_TYPES: Option<&AstTypesBitset> = None;
     const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::Run;
