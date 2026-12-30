@@ -311,7 +311,10 @@ fn apply(code: &str, places: &Places, change: &Change, others: &[Seed]) -> Optio
 fn build(seeds: &[Seed], seed: &Index, options: &Index, changes: &[Change]) -> (Case, Value) {
     let seed = seed.get(seeds);
     let mut source_type = SourceType::from_path(&seed.runner.path).unwrap_or_default();
-    if seed.runner.typescript {
+    // The pass with types reads a `.js` file as JavaScript, so a type in it stops the lint run there.
+    // Such a program never gets one.
+    let is_typed_javascript = seed.runner.typed.is_some() && source_type.is_javascript();
+    if seed.runner.typescript && !is_typed_javascript {
         source_type = source_type.with_typescript(true);
     }
     // `eslintParity` reads such a file as a module. A guess here would offer `await` as a name to shadow.
