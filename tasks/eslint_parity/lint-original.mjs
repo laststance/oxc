@@ -3,12 +3,15 @@
  *
  * `run-original.mjs` calls it for recorded tests. The property tests call it for generated code.
  */
+import fs from "node:fs";
+import { syncBuiltinESMExports } from "node:module";
 import { isAbsolute, join } from "node:path";
 import * as babelParser from "@babel/eslint-parser";
 import * as typescriptParser from "@typescript-eslint/parser";
 import { Linter as Linter10 } from "eslint";
 import { Linter as Linter9 } from "eslint-9";
 import { loadRules } from "./original-rules.mjs";
+import { MOCK_CWD } from "./runner-case.mjs";
 
 /** These plugins call APIs that ESLint 10 removed, so their peer range stops at ESLint 9. */
 const NEEDS_ESLINT_9 = new Set(["eslint-plugin-import", "eslint-plugin-jsx-a11y", "eslint-plugin-react", "eslint-plugin-sort-keys-fix"]);
@@ -39,6 +42,28 @@ function realEnd(code, { endLine, endColumn }) {
   // ESLint counts columns from 1 in a report, so 0 is one left of the line
   if (endColumn === 0) return { endLine: endLine - 1, endColumn: starts[endLine - 1] - starts[endLine - 2] };
   return { endLine, endColumn };
+}
+
+/**
+ * Lints in a fixed folder where every JSON file holds `content`, as a test that mocks `fs` does.
+ *
+ * `lintWithOriginal` calls it for a case with `mockedFile`. The rule would read the real disk
+ * otherwise, and name the folder that the script happened to start in.
+ */
+function withMockedFile(content, lint) {
+  const { readFileSync } = fs;
+  const { cwd } = process;
+  fs.readFileSync = (path, ...rest) => (String(path).endsWith(".json") ? content : readFileSync(path, ...rest));
+  process.cwd = () => MOCK_CWD;
+  // Updates the `import { readFileSync } from "fs"` of the plugins
+  syncBuiltinESMExports();
+  try {
+    return lint();
+  } finally {
+    fs.readFileSync = readFileSync;
+    process.cwd = cwd;
+    syncBuiltinESMExports();
+  }
 }
 
 /**
@@ -82,7 +107,8 @@ export async function lintWithOriginal(name, testCase) {
   const Linter = NEEDS_ESLINT_9.has(name) || (babel && !typescript) ? Linter9 : Linter10;
   let messages;
   try {
-    messages = new Linter({ cwd }).verify(testCase.code, config, { filename });
+    const verify = () => new Linter({ cwd }).verify(testCase.code, config, { filename });
+    messages = testCase.mockedFile === undefined ? verify() : withMockedFile(testCase.mockedFile, verify);
   } catch (error) {
     return { crash: error.message.split("\n")[0] };
   }
