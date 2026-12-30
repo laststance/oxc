@@ -185,6 +185,7 @@ pub(crate) mod eslint {
     pub mod quotes;
     pub mod radix;
     pub mod require_atomic_updates;
+    pub mod require_yield;
     pub mod rest_spread_spacing;
     pub mod semi;
     pub mod semi_spacing;
