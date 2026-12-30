@@ -15,6 +15,7 @@ pub use crate::eslint_parity::rules::eslint::comma_spacing::CommaSpacing as Esli
 pub use crate::eslint_parity::rules::eslint::dot_location::DotLocation as EslintParityEslintDotLocation;
 pub use crate::eslint_parity::rules::eslint::eol_last::EolLast as EslintParityEslintEolLast;
 pub use crate::eslint_parity::rules::eslint::func_call_spacing::FuncCallSpacing as EslintParityEslintFuncCallSpacing;
+pub use crate::eslint_parity::rules::eslint::function_call_argument_newline::FunctionCallArgumentNewline as EslintParityEslintFunctionCallArgumentNewline;
 pub use crate::eslint_parity::rules::eslint::generator_star_spacing::GeneratorStarSpacing as EslintParityEslintGeneratorStarSpacing;
 pub use crate::eslint_parity::rules::eslint::implicit_arrow_linebreak::ImplicitArrowLinebreak as EslintParityEslintImplicitArrowLinebreak;
 pub use crate::eslint_parity::rules::eslint::linebreak_style::LinebreakStyle as EslintParityEslintLinebreakStyle;
@@ -1851,6 +1852,7 @@ pub enum RuleEnum {
     EslintParityEslintDotLocation(EslintParityEslintDotLocation),
     EslintParityEslintEolLast(EslintParityEslintEolLast),
     EslintParityEslintFuncCallSpacing(EslintParityEslintFuncCallSpacing),
+    EslintParityEslintFunctionCallArgumentNewline(EslintParityEslintFunctionCallArgumentNewline),
     EslintParityEslintGeneratorStarSpacing(EslintParityEslintGeneratorStarSpacing),
     EslintParityEslintImplicitArrowLinebreak(EslintParityEslintImplicitArrowLinebreak),
     EslintParityEslintLinebreakStyle(EslintParityEslintLinebreakStyle),
@@ -2779,35 +2781,36 @@ const ESLINT_PARITY_ESLINT_COMMA_SPACING_ID: usize = 893usize;
 const ESLINT_PARITY_ESLINT_DOT_LOCATION_ID: usize = 894usize;
 const ESLINT_PARITY_ESLINT_EOL_LAST_ID: usize = 895usize;
 const ESLINT_PARITY_ESLINT_FUNC_CALL_SPACING_ID: usize = 896usize;
-const ESLINT_PARITY_ESLINT_GENERATOR_STAR_SPACING_ID: usize = 897usize;
-const ESLINT_PARITY_ESLINT_IMPLICIT_ARROW_LINEBREAK_ID: usize = 898usize;
-const ESLINT_PARITY_ESLINT_LINEBREAK_STYLE_ID: usize = 899usize;
-const ESLINT_PARITY_ESLINT_MAX_STATEMENTS_PER_LINE_ID: usize = 900usize;
-const ESLINT_PARITY_ESLINT_MULTILINE_TERNARY_ID: usize = 901usize;
-const ESLINT_PARITY_ESLINT_NEWLINE_PER_CHAINED_CALL_ID: usize = 902usize;
-const ESLINT_PARITY_ESLINT_NO_DEBUGGER_ID: usize = 903usize;
-const ESLINT_PARITY_ESLINT_NO_EXTRA_SEMI_ID: usize = 904usize;
-const ESLINT_PARITY_ESLINT_NO_MIXED_SPACES_AND_TABS_ID: usize = 905usize;
-const ESLINT_PARITY_ESLINT_NO_MULTI_SPACES_ID: usize = 906usize;
-const ESLINT_PARITY_ESLINT_NO_MULTIPLE_EMPTY_LINES_ID: usize = 907usize;
-const ESLINT_PARITY_ESLINT_NO_SPACED_FUNC_ID: usize = 908usize;
-const ESLINT_PARITY_ESLINT_NO_TABS_ID: usize = 909usize;
-const ESLINT_PARITY_ESLINT_NO_TRAILING_SPACES_ID: usize = 910usize;
-const ESLINT_PARITY_ESLINT_NO_WHITESPACE_BEFORE_PROPERTY_ID: usize = 911usize;
-const ESLINT_PARITY_ESLINT_NONBLOCK_STATEMENT_BODY_POSITION_ID: usize = 912usize;
-const ESLINT_PARITY_ESLINT_OBJECT_PROPERTY_NEWLINE_ID: usize = 913usize;
-const ESLINT_PARITY_ESLINT_ONE_VAR_DECLARATION_PER_LINE_ID: usize = 914usize;
-const ESLINT_PARITY_ESLINT_REST_SPREAD_SPACING_ID: usize = 915usize;
-const ESLINT_PARITY_ESLINT_SEMI_SPACING_ID: usize = 916usize;
-const ESLINT_PARITY_ESLINT_SEMI_STYLE_ID: usize = 917usize;
-const ESLINT_PARITY_ESLINT_SPACE_BEFORE_BLOCKS_ID: usize = 918usize;
-const ESLINT_PARITY_ESLINT_SPACE_BEFORE_FUNCTION_PAREN_ID: usize = 919usize;
-const ESLINT_PARITY_ESLINT_SPACE_INFIX_OPS_ID: usize = 920usize;
-const ESLINT_PARITY_ESLINT_SWITCH_COLON_SPACING_ID: usize = 921usize;
-const ESLINT_PARITY_ESLINT_TEMPLATE_CURLY_SPACING_ID: usize = 922usize;
-const ESLINT_PARITY_ESLINT_TEMPLATE_TAG_SPACING_ID: usize = 923usize;
-const ESLINT_PARITY_ESLINT_YIELD_STAR_SPACING_ID: usize = 924usize;
-static RULE_NAMES: [&str; 925usize] = [
+const ESLINT_PARITY_ESLINT_FUNCTION_CALL_ARGUMENT_NEWLINE_ID: usize = 897usize;
+const ESLINT_PARITY_ESLINT_GENERATOR_STAR_SPACING_ID: usize = 898usize;
+const ESLINT_PARITY_ESLINT_IMPLICIT_ARROW_LINEBREAK_ID: usize = 899usize;
+const ESLINT_PARITY_ESLINT_LINEBREAK_STYLE_ID: usize = 900usize;
+const ESLINT_PARITY_ESLINT_MAX_STATEMENTS_PER_LINE_ID: usize = 901usize;
+const ESLINT_PARITY_ESLINT_MULTILINE_TERNARY_ID: usize = 902usize;
+const ESLINT_PARITY_ESLINT_NEWLINE_PER_CHAINED_CALL_ID: usize = 903usize;
+const ESLINT_PARITY_ESLINT_NO_DEBUGGER_ID: usize = 904usize;
+const ESLINT_PARITY_ESLINT_NO_EXTRA_SEMI_ID: usize = 905usize;
+const ESLINT_PARITY_ESLINT_NO_MIXED_SPACES_AND_TABS_ID: usize = 906usize;
+const ESLINT_PARITY_ESLINT_NO_MULTI_SPACES_ID: usize = 907usize;
+const ESLINT_PARITY_ESLINT_NO_MULTIPLE_EMPTY_LINES_ID: usize = 908usize;
+const ESLINT_PARITY_ESLINT_NO_SPACED_FUNC_ID: usize = 909usize;
+const ESLINT_PARITY_ESLINT_NO_TABS_ID: usize = 910usize;
+const ESLINT_PARITY_ESLINT_NO_TRAILING_SPACES_ID: usize = 911usize;
+const ESLINT_PARITY_ESLINT_NO_WHITESPACE_BEFORE_PROPERTY_ID: usize = 912usize;
+const ESLINT_PARITY_ESLINT_NONBLOCK_STATEMENT_BODY_POSITION_ID: usize = 913usize;
+const ESLINT_PARITY_ESLINT_OBJECT_PROPERTY_NEWLINE_ID: usize = 914usize;
+const ESLINT_PARITY_ESLINT_ONE_VAR_DECLARATION_PER_LINE_ID: usize = 915usize;
+const ESLINT_PARITY_ESLINT_REST_SPREAD_SPACING_ID: usize = 916usize;
+const ESLINT_PARITY_ESLINT_SEMI_SPACING_ID: usize = 917usize;
+const ESLINT_PARITY_ESLINT_SEMI_STYLE_ID: usize = 918usize;
+const ESLINT_PARITY_ESLINT_SPACE_BEFORE_BLOCKS_ID: usize = 919usize;
+const ESLINT_PARITY_ESLINT_SPACE_BEFORE_FUNCTION_PAREN_ID: usize = 920usize;
+const ESLINT_PARITY_ESLINT_SPACE_INFIX_OPS_ID: usize = 921usize;
+const ESLINT_PARITY_ESLINT_SWITCH_COLON_SPACING_ID: usize = 922usize;
+const ESLINT_PARITY_ESLINT_TEMPLATE_CURLY_SPACING_ID: usize = 923usize;
+const ESLINT_PARITY_ESLINT_TEMPLATE_TAG_SPACING_ID: usize = 924usize;
+const ESLINT_PARITY_ESLINT_YIELD_STAR_SPACING_ID: usize = 925usize;
+static RULE_NAMES: [&str; 926usize] = [
     ImportConsistentTypeSpecifierStyle::NAME,
     ImportDefault::NAME,
     ImportExport::NAME,
@@ -3705,6 +3708,7 @@ static RULE_NAMES: [&str; 925usize] = [
     EslintParityEslintDotLocation::NAME,
     EslintParityEslintEolLast::NAME,
     EslintParityEslintFuncCallSpacing::NAME,
+    EslintParityEslintFunctionCallArgumentNewline::NAME,
     EslintParityEslintGeneratorStarSpacing::NAME,
     EslintParityEslintImplicitArrowLinebreak::NAME,
     EslintParityEslintLinebreakStyle::NAME,
@@ -4776,6 +4780,9 @@ impl RuleEnum {
             Self::EslintParityEslintDotLocation(_) => ESLINT_PARITY_ESLINT_DOT_LOCATION_ID,
             Self::EslintParityEslintEolLast(_) => ESLINT_PARITY_ESLINT_EOL_LAST_ID,
             Self::EslintParityEslintFuncCallSpacing(_) => ESLINT_PARITY_ESLINT_FUNC_CALL_SPACING_ID,
+            Self::EslintParityEslintFunctionCallArgumentNewline(_) => {
+                ESLINT_PARITY_ESLINT_FUNCTION_CALL_ARGUMENT_NEWLINE_ID
+            }
             Self::EslintParityEslintGeneratorStarSpacing(_) => {
                 ESLINT_PARITY_ESLINT_GENERATOR_STAR_SPACING_ID
             }
@@ -5938,6 +5945,9 @@ impl RuleEnum {
             Self::EslintParityEslintFuncCallSpacing(_) => {
                 EslintParityEslintFuncCallSpacing::CATEGORY
             }
+            Self::EslintParityEslintFunctionCallArgumentNewline(_) => {
+                EslintParityEslintFunctionCallArgumentNewline::CATEGORY
+            }
             Self::EslintParityEslintGeneratorStarSpacing(_) => {
                 EslintParityEslintGeneratorStarSpacing::CATEGORY
             }
@@ -7028,6 +7038,9 @@ impl RuleEnum {
             Self::EslintParityEslintDotLocation(_) => EslintParityEslintDotLocation::FIX,
             Self::EslintParityEslintEolLast(_) => EslintParityEslintEolLast::FIX,
             Self::EslintParityEslintFuncCallSpacing(_) => EslintParityEslintFuncCallSpacing::FIX,
+            Self::EslintParityEslintFunctionCallArgumentNewline(_) => {
+                EslintParityEslintFunctionCallArgumentNewline::FIX
+            }
             Self::EslintParityEslintGeneratorStarSpacing(_) => {
                 EslintParityEslintGeneratorStarSpacing::FIX
             }
@@ -8419,6 +8432,9 @@ impl RuleEnum {
             Self::EslintParityEslintEolLast(_) => EslintParityEslintEolLast::documentation(),
             Self::EslintParityEslintFuncCallSpacing(_) => {
                 EslintParityEslintFuncCallSpacing::documentation()
+            }
+            Self::EslintParityEslintFunctionCallArgumentNewline(_) => {
+                EslintParityEslintFunctionCallArgumentNewline::documentation()
             }
             Self::EslintParityEslintGeneratorStarSpacing(_) => {
                 EslintParityEslintGeneratorStarSpacing::documentation()
@@ -11099,6 +11115,10 @@ impl RuleEnum {
                 EslintParityEslintFuncCallSpacing::config_schema(generator)
                     .or_else(|| EslintParityEslintFuncCallSpacing::schema(generator))
             }
+            Self::EslintParityEslintFunctionCallArgumentNewline(_) => {
+                EslintParityEslintFunctionCallArgumentNewline::config_schema(generator)
+                    .or_else(|| EslintParityEslintFunctionCallArgumentNewline::schema(generator))
+            }
             Self::EslintParityEslintGeneratorStarSpacing(_) => {
                 EslintParityEslintGeneratorStarSpacing::config_schema(generator)
                     .or_else(|| EslintParityEslintGeneratorStarSpacing::schema(generator))
@@ -12110,6 +12130,9 @@ impl RuleEnum {
             Self::EslintParityEslintDotLocation(_) => EslintParityEslintDotLocation::PLUGIN,
             Self::EslintParityEslintEolLast(_) => EslintParityEslintEolLast::PLUGIN,
             Self::EslintParityEslintFuncCallSpacing(_) => EslintParityEslintFuncCallSpacing::PLUGIN,
+            Self::EslintParityEslintFunctionCallArgumentNewline(_) => {
+                EslintParityEslintFunctionCallArgumentNewline::PLUGIN
+            }
             Self::EslintParityEslintGeneratorStarSpacing(_) => {
                 EslintParityEslintGeneratorStarSpacing::PLUGIN
             }
@@ -13316,6 +13339,11 @@ impl RuleEnum {
                     EslintParityEslintFuncCallSpacing::from_configuration(value)?,
                 ))
             }
+            Self::EslintParityEslintFunctionCallArgumentNewline(_) => {
+                Ok(Self::EslintParityEslintFunctionCallArgumentNewline(
+                    EslintParityEslintFunctionCallArgumentNewline::from_configuration(value)?,
+                ))
+            }
             Self::EslintParityEslintGeneratorStarSpacing(_) => {
                 Ok(Self::EslintParityEslintGeneratorStarSpacing(
                     EslintParityEslintGeneratorStarSpacing::from_configuration(value)?,
@@ -14368,6 +14396,7 @@ impl RuleEnum {
             Self::EslintParityEslintDotLocation(rule) => rule.run(node, ctx),
             Self::EslintParityEslintEolLast(rule) => rule.run(node, ctx),
             Self::EslintParityEslintFuncCallSpacing(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintFunctionCallArgumentNewline(rule) => rule.run(node, ctx),
             Self::EslintParityEslintGeneratorStarSpacing(rule) => rule.run(node, ctx),
             Self::EslintParityEslintImplicitArrowLinebreak(rule) => rule.run(node, ctx),
             Self::EslintParityEslintLinebreakStyle(rule) => rule.run(node, ctx),
@@ -15310,6 +15339,7 @@ impl RuleEnum {
             Self::EslintParityEslintDotLocation(rule) => rule.run_once(ctx),
             Self::EslintParityEslintEolLast(rule) => rule.run_once(ctx),
             Self::EslintParityEslintFuncCallSpacing(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintFunctionCallArgumentNewline(rule) => rule.run_once(ctx),
             Self::EslintParityEslintGeneratorStarSpacing(rule) => rule.run_once(ctx),
             Self::EslintParityEslintImplicitArrowLinebreak(rule) => rule.run_once(ctx),
             Self::EslintParityEslintLinebreakStyle(rule) => rule.run_once(ctx),
@@ -16250,6 +16280,7 @@ impl RuleEnum {
             Self::EslintParityEslintDotLocation(rule) => rule.should_run(ctx),
             Self::EslintParityEslintEolLast(rule) => rule.should_run(ctx),
             Self::EslintParityEslintFuncCallSpacing(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintFunctionCallArgumentNewline(rule) => rule.should_run(ctx),
             Self::EslintParityEslintGeneratorStarSpacing(rule) => rule.should_run(ctx),
             Self::EslintParityEslintImplicitArrowLinebreak(rule) => rule.should_run(ctx),
             Self::EslintParityEslintLinebreakStyle(rule) => rule.should_run(ctx),
@@ -17326,6 +17357,9 @@ impl RuleEnum {
             Self::EslintParityEslintDotLocation(_) => EslintParityEslintDotLocation::FLAGS,
             Self::EslintParityEslintEolLast(_) => EslintParityEslintEolLast::FLAGS,
             Self::EslintParityEslintFuncCallSpacing(_) => EslintParityEslintFuncCallSpacing::FLAGS,
+            Self::EslintParityEslintFunctionCallArgumentNewline(_) => {
+                EslintParityEslintFunctionCallArgumentNewline::FLAGS
+            }
             Self::EslintParityEslintGeneratorStarSpacing(_) => {
                 EslintParityEslintGeneratorStarSpacing::FLAGS
             }
@@ -18494,6 +18528,9 @@ impl RuleEnum {
             Self::EslintParityEslintFuncCallSpacing(_) => {
                 EslintParityEslintFuncCallSpacing::VERSION
             }
+            Self::EslintParityEslintFunctionCallArgumentNewline(_) => {
+                EslintParityEslintFunctionCallArgumentNewline::VERSION
+            }
             Self::EslintParityEslintGeneratorStarSpacing(_) => {
                 EslintParityEslintGeneratorStarSpacing::VERSION
             }
@@ -19589,6 +19626,9 @@ impl RuleEnum {
             Self::EslintParityEslintDotLocation(_) => EslintParityEslintDotLocation::INFO,
             Self::EslintParityEslintEolLast(_) => EslintParityEslintEolLast::INFO,
             Self::EslintParityEslintFuncCallSpacing(_) => EslintParityEslintFuncCallSpacing::INFO,
+            Self::EslintParityEslintFunctionCallArgumentNewline(_) => {
+                EslintParityEslintFunctionCallArgumentNewline::INFO
+            }
             Self::EslintParityEslintGeneratorStarSpacing(_) => {
                 EslintParityEslintGeneratorStarSpacing::INFO
             }
@@ -20555,6 +20595,7 @@ impl RuleEnum {
             Self::EslintParityEslintDotLocation(rule) => rule.types_info(),
             Self::EslintParityEslintEolLast(rule) => rule.types_info(),
             Self::EslintParityEslintFuncCallSpacing(rule) => rule.types_info(),
+            Self::EslintParityEslintFunctionCallArgumentNewline(rule) => rule.types_info(),
             Self::EslintParityEslintGeneratorStarSpacing(rule) => rule.types_info(),
             Self::EslintParityEslintImplicitArrowLinebreak(rule) => rule.types_info(),
             Self::EslintParityEslintLinebreakStyle(rule) => rule.types_info(),
@@ -21484,6 +21525,7 @@ impl RuleEnum {
             Self::EslintParityEslintDotLocation(rule) => rule.run_info(),
             Self::EslintParityEslintEolLast(rule) => rule.run_info(),
             Self::EslintParityEslintFuncCallSpacing(rule) => rule.run_info(),
+            Self::EslintParityEslintFunctionCallArgumentNewline(rule) => rule.run_info(),
             Self::EslintParityEslintGeneratorStarSpacing(rule) => rule.run_info(),
             Self::EslintParityEslintImplicitArrowLinebreak(rule) => rule.run_info(),
             Self::EslintParityEslintLinebreakStyle(rule) => rule.run_info(),
@@ -22564,6 +22606,9 @@ pub static ESLINT_PARITY_RULES: std::sync::LazyLock<Vec<RuleEnum>> =
             RuleEnum::EslintParityEslintEolLast(EslintParityEslintEolLast::default()),
             RuleEnum::EslintParityEslintFuncCallSpacing(
                 EslintParityEslintFuncCallSpacing::default(),
+            ),
+            RuleEnum::EslintParityEslintFunctionCallArgumentNewline(
+                EslintParityEslintFunctionCallArgumentNewline::default(),
             ),
             RuleEnum::EslintParityEslintGeneratorStarSpacing(
                 EslintParityEslintGeneratorStarSpacing::default(),

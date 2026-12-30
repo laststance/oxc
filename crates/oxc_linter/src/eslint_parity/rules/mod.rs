@@ -10,6 +10,7 @@ pub(crate) mod eslint {
     pub mod dot_location;
     pub mod eol_last;
     pub mod func_call_spacing;
+    pub mod function_call_argument_newline;
     pub mod generator_star_spacing;
     pub mod implicit_arrow_linebreak;
     pub mod linebreak_style;

@@ -5868,6 +5868,11 @@ impl RuleRunner for crate::eslint_parity::rules::eslint::func_call_spacing::Func
     const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::Run;
 }
 
+impl RuleRunner for crate::eslint_parity::rules::eslint::function_call_argument_newline::FunctionCallArgumentNewline {
+    const NODE_TYPES: Option<&AstTypesBitset> = Some(&AstTypesBitset::from_types(&[AstType::CallExpression, AstType::NewExpression]));
+    const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::Run;
+}
+
 impl RuleRunner
     for crate::eslint_parity::rules::eslint::generator_star_spacing::GeneratorStarSpacing
 {
