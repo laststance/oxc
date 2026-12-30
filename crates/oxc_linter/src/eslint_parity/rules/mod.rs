@@ -220,6 +220,7 @@ pub(crate) mod eslint {
     pub mod operator_linebreak;
     pub mod padded_blocks;
     pub mod padding_line_between_statements;
+    pub mod prefer_const;
     pub mod prefer_destructuring;
     pub mod prefer_numeric_literals;
     pub mod prefer_object_has_own;
