@@ -10,6 +10,7 @@
 pub use crate::eslint_parity::rules::browser_security::no_document_cookie::NoDocumentCookie as EslintParityBrowserSecurityNoDocumentCookie;
 pub use crate::eslint_parity::rules::browser_security::no_eval::NoEval as EslintParityBrowserSecurityNoEval;
 pub use crate::eslint_parity::rules::browser_security::no_filereader_innerhtml::NoFilereaderInnerhtml as EslintParityBrowserSecurityNoFilereaderInnerhtml;
+pub use crate::eslint_parity::rules::browser_security::no_http_urls::NoHttpUrls as EslintParityBrowserSecurityNoHttpUrls;
 pub use crate::eslint_parity::rules::browser_security::no_innerhtml::NoInnerhtml as EslintParityBrowserSecurityNoInnerhtml;
 pub use crate::eslint_parity::rules::browser_security::no_insecure_websocket::NoInsecureWebsocket as EslintParityBrowserSecurityNoInsecureWebsocket;
 pub use crate::eslint_parity::rules::browser_security::no_javascript_url::NoJavascriptUrl as EslintParityBrowserSecurityNoJavascriptUrl;
@@ -1830,6 +1831,7 @@ pub enum RuleEnum {
     EslintParityBrowserSecurityNoFilereaderInnerhtml(
         EslintParityBrowserSecurityNoFilereaderInnerhtml,
     ),
+    EslintParityBrowserSecurityNoHttpUrls(EslintParityBrowserSecurityNoHttpUrls),
     EslintParityBrowserSecurityNoInnerhtml(EslintParityBrowserSecurityNoInnerhtml),
     EslintParityBrowserSecurityNoInsecureWebsocket(EslintParityBrowserSecurityNoInsecureWebsocket),
     EslintParityBrowserSecurityNoJavascriptUrl(EslintParityBrowserSecurityNoJavascriptUrl),
@@ -2748,22 +2750,23 @@ const VUE_VALID_NEXT_TICK_ID: usize = 888usize;
 const ESLINT_PARITY_BROWSER_SECURITY_NO_DOCUMENT_COOKIE_ID: usize = 889usize;
 const ESLINT_PARITY_BROWSER_SECURITY_NO_EVAL_ID: usize = 890usize;
 const ESLINT_PARITY_BROWSER_SECURITY_NO_FILEREADER_INNERHTML_ID: usize = 891usize;
-const ESLINT_PARITY_BROWSER_SECURITY_NO_INNERHTML_ID: usize = 892usize;
-const ESLINT_PARITY_BROWSER_SECURITY_NO_INSECURE_WEBSOCKET_ID: usize = 893usize;
-const ESLINT_PARITY_BROWSER_SECURITY_NO_JAVASCRIPT_URL_ID: usize = 894usize;
-const ESLINT_PARITY_BROWSER_SECURITY_NO_POSTMESSAGE_INNERHTML_ID: usize = 895usize;
-const ESLINT_PARITY_BROWSER_SECURITY_NO_POSTMESSAGE_WILDCARD_ORIGIN_ID: usize = 896usize;
-const ESLINT_PARITY_BROWSER_SECURITY_NO_UNSAFE_EVAL_CSP_ID: usize = 897usize;
-const ESLINT_PARITY_BROWSER_SECURITY_NO_UNSAFE_INLINE_CSP_ID: usize = 898usize;
-const ESLINT_PARITY_BROWSER_SECURITY_NO_WEBSOCKET_EVAL_ID: usize = 899usize;
-const ESLINT_PARITY_BROWSER_SECURITY_NO_WEBSOCKET_INNERHTML_ID: usize = 900usize;
-const ESLINT_PARITY_BROWSER_SECURITY_NO_WORKER_MESSAGE_INNERHTML_ID: usize = 901usize;
-const ESLINT_PARITY_BROWSER_SECURITY_REQUIRE_CSS_ESCAPE_ID: usize = 902usize;
-const ESLINT_PARITY_BROWSER_SECURITY_REQUIRE_POSTMESSAGE_ORIGIN_CHECK_ID: usize = 903usize;
-const ESLINT_PARITY_BROWSER_SECURITY_REQUIRE_WEBSOCKET_WSS_ID: usize = 904usize;
-const ESLINT_PARITY_ESLINT_NO_DEBUGGER_ID: usize = 905usize;
-const ESLINT_PARITY_ESLINT_REST_SPREAD_SPACING_ID: usize = 906usize;
-static RULE_NAMES: [&str; 907usize] = [
+const ESLINT_PARITY_BROWSER_SECURITY_NO_HTTP_URLS_ID: usize = 892usize;
+const ESLINT_PARITY_BROWSER_SECURITY_NO_INNERHTML_ID: usize = 893usize;
+const ESLINT_PARITY_BROWSER_SECURITY_NO_INSECURE_WEBSOCKET_ID: usize = 894usize;
+const ESLINT_PARITY_BROWSER_SECURITY_NO_JAVASCRIPT_URL_ID: usize = 895usize;
+const ESLINT_PARITY_BROWSER_SECURITY_NO_POSTMESSAGE_INNERHTML_ID: usize = 896usize;
+const ESLINT_PARITY_BROWSER_SECURITY_NO_POSTMESSAGE_WILDCARD_ORIGIN_ID: usize = 897usize;
+const ESLINT_PARITY_BROWSER_SECURITY_NO_UNSAFE_EVAL_CSP_ID: usize = 898usize;
+const ESLINT_PARITY_BROWSER_SECURITY_NO_UNSAFE_INLINE_CSP_ID: usize = 899usize;
+const ESLINT_PARITY_BROWSER_SECURITY_NO_WEBSOCKET_EVAL_ID: usize = 900usize;
+const ESLINT_PARITY_BROWSER_SECURITY_NO_WEBSOCKET_INNERHTML_ID: usize = 901usize;
+const ESLINT_PARITY_BROWSER_SECURITY_NO_WORKER_MESSAGE_INNERHTML_ID: usize = 902usize;
+const ESLINT_PARITY_BROWSER_SECURITY_REQUIRE_CSS_ESCAPE_ID: usize = 903usize;
+const ESLINT_PARITY_BROWSER_SECURITY_REQUIRE_POSTMESSAGE_ORIGIN_CHECK_ID: usize = 904usize;
+const ESLINT_PARITY_BROWSER_SECURITY_REQUIRE_WEBSOCKET_WSS_ID: usize = 905usize;
+const ESLINT_PARITY_ESLINT_NO_DEBUGGER_ID: usize = 906usize;
+const ESLINT_PARITY_ESLINT_REST_SPREAD_SPACING_ID: usize = 907usize;
+static RULE_NAMES: [&str; 908usize] = [
     ImportConsistentTypeSpecifierStyle::NAME,
     ImportDefault::NAME,
     ImportExport::NAME,
@@ -3656,6 +3659,7 @@ static RULE_NAMES: [&str; 907usize] = [
     EslintParityBrowserSecurityNoDocumentCookie::NAME,
     EslintParityBrowserSecurityNoEval::NAME,
     EslintParityBrowserSecurityNoFilereaderInnerhtml::NAME,
+    EslintParityBrowserSecurityNoHttpUrls::NAME,
     EslintParityBrowserSecurityNoInnerhtml::NAME,
     EslintParityBrowserSecurityNoInsecureWebsocket::NAME,
     EslintParityBrowserSecurityNoJavascriptUrl::NAME,
@@ -4712,6 +4716,9 @@ impl RuleEnum {
             Self::EslintParityBrowserSecurityNoEval(_) => ESLINT_PARITY_BROWSER_SECURITY_NO_EVAL_ID,
             Self::EslintParityBrowserSecurityNoFilereaderInnerhtml(_) => {
                 ESLINT_PARITY_BROWSER_SECURITY_NO_FILEREADER_INNERHTML_ID
+            }
+            Self::EslintParityBrowserSecurityNoHttpUrls(_) => {
+                ESLINT_PARITY_BROWSER_SECURITY_NO_HTTP_URLS_ID
             }
             Self::EslintParityBrowserSecurityNoInnerhtml(_) => {
                 ESLINT_PARITY_BROWSER_SECURITY_NO_INNERHTML_ID
@@ -5851,6 +5858,9 @@ impl RuleEnum {
             Self::EslintParityBrowserSecurityNoFilereaderInnerhtml(_) => {
                 EslintParityBrowserSecurityNoFilereaderInnerhtml::CATEGORY
             }
+            Self::EslintParityBrowserSecurityNoHttpUrls(_) => {
+                EslintParityBrowserSecurityNoHttpUrls::CATEGORY
+            }
             Self::EslintParityBrowserSecurityNoInnerhtml(_) => {
                 EslintParityBrowserSecurityNoInnerhtml::CATEGORY
             }
@@ -6916,6 +6926,9 @@ impl RuleEnum {
             Self::EslintParityBrowserSecurityNoEval(_) => EslintParityBrowserSecurityNoEval::FIX,
             Self::EslintParityBrowserSecurityNoFilereaderInnerhtml(_) => {
                 EslintParityBrowserSecurityNoFilereaderInnerhtml::FIX
+            }
+            Self::EslintParityBrowserSecurityNoHttpUrls(_) => {
+                EslintParityBrowserSecurityNoHttpUrls::FIX
             }
             Self::EslintParityBrowserSecurityNoInnerhtml(_) => {
                 EslintParityBrowserSecurityNoInnerhtml::FIX
@@ -8280,6 +8293,9 @@ impl RuleEnum {
             }
             Self::EslintParityBrowserSecurityNoFilereaderInnerhtml(_) => {
                 EslintParityBrowserSecurityNoFilereaderInnerhtml::documentation()
+            }
+            Self::EslintParityBrowserSecurityNoHttpUrls(_) => {
+                EslintParityBrowserSecurityNoHttpUrls::documentation()
             }
             Self::EslintParityBrowserSecurityNoInnerhtml(_) => {
                 EslintParityBrowserSecurityNoInnerhtml::documentation()
@@ -10905,6 +10921,10 @@ impl RuleEnum {
                 EslintParityBrowserSecurityNoFilereaderInnerhtml::config_schema(generator)
                     .or_else(|| EslintParityBrowserSecurityNoFilereaderInnerhtml::schema(generator))
             }
+            Self::EslintParityBrowserSecurityNoHttpUrls(_) => {
+                EslintParityBrowserSecurityNoHttpUrls::config_schema(generator)
+                    .or_else(|| EslintParityBrowserSecurityNoHttpUrls::schema(generator))
+            }
             Self::EslintParityBrowserSecurityNoInnerhtml(_) => {
                 EslintParityBrowserSecurityNoInnerhtml::config_schema(generator)
                     .or_else(|| EslintParityBrowserSecurityNoInnerhtml::schema(generator))
@@ -11871,6 +11891,9 @@ impl RuleEnum {
             Self::EslintParityBrowserSecurityNoEval(_) => EslintParityBrowserSecurityNoEval::PLUGIN,
             Self::EslintParityBrowserSecurityNoFilereaderInnerhtml(_) => {
                 EslintParityBrowserSecurityNoFilereaderInnerhtml::PLUGIN
+            }
+            Self::EslintParityBrowserSecurityNoHttpUrls(_) => {
+                EslintParityBrowserSecurityNoHttpUrls::PLUGIN
             }
             Self::EslintParityBrowserSecurityNoInnerhtml(_) => {
                 EslintParityBrowserSecurityNoInnerhtml::PLUGIN
@@ -13039,6 +13062,11 @@ impl RuleEnum {
                     EslintParityBrowserSecurityNoFilereaderInnerhtml::from_configuration(value)?,
                 ))
             }
+            Self::EslintParityBrowserSecurityNoHttpUrls(_) => {
+                Ok(Self::EslintParityBrowserSecurityNoHttpUrls(
+                    EslintParityBrowserSecurityNoHttpUrls::from_configuration(value)?,
+                ))
+            }
             Self::EslintParityBrowserSecurityNoInnerhtml(_) => {
                 Ok(Self::EslintParityBrowserSecurityNoInnerhtml(
                     EslintParityBrowserSecurityNoInnerhtml::from_configuration(value)?,
@@ -14035,6 +14063,7 @@ impl RuleEnum {
             Self::EslintParityBrowserSecurityNoDocumentCookie(rule) => rule.run(node, ctx),
             Self::EslintParityBrowserSecurityNoEval(rule) => rule.run(node, ctx),
             Self::EslintParityBrowserSecurityNoFilereaderInnerhtml(rule) => rule.run(node, ctx),
+            Self::EslintParityBrowserSecurityNoHttpUrls(rule) => rule.run(node, ctx),
             Self::EslintParityBrowserSecurityNoInnerhtml(rule) => rule.run(node, ctx),
             Self::EslintParityBrowserSecurityNoInsecureWebsocket(rule) => rule.run(node, ctx),
             Self::EslintParityBrowserSecurityNoJavascriptUrl(rule) => rule.run(node, ctx),
@@ -14963,6 +14992,7 @@ impl RuleEnum {
             Self::EslintParityBrowserSecurityNoDocumentCookie(rule) => rule.run_once(ctx),
             Self::EslintParityBrowserSecurityNoEval(rule) => rule.run_once(ctx),
             Self::EslintParityBrowserSecurityNoFilereaderInnerhtml(rule) => rule.run_once(ctx),
+            Self::EslintParityBrowserSecurityNoHttpUrls(rule) => rule.run_once(ctx),
             Self::EslintParityBrowserSecurityNoInnerhtml(rule) => rule.run_once(ctx),
             Self::EslintParityBrowserSecurityNoInsecureWebsocket(rule) => rule.run_once(ctx),
             Self::EslintParityBrowserSecurityNoJavascriptUrl(rule) => rule.run_once(ctx),
@@ -15889,6 +15919,7 @@ impl RuleEnum {
             Self::EslintParityBrowserSecurityNoDocumentCookie(rule) => rule.should_run(ctx),
             Self::EslintParityBrowserSecurityNoEval(rule) => rule.should_run(ctx),
             Self::EslintParityBrowserSecurityNoFilereaderInnerhtml(rule) => rule.should_run(ctx),
+            Self::EslintParityBrowserSecurityNoHttpUrls(rule) => rule.should_run(ctx),
             Self::EslintParityBrowserSecurityNoInnerhtml(rule) => rule.should_run(ctx),
             Self::EslintParityBrowserSecurityNoInsecureWebsocket(rule) => rule.should_run(ctx),
             Self::EslintParityBrowserSecurityNoJavascriptUrl(rule) => rule.should_run(ctx),
@@ -16954,6 +16985,9 @@ impl RuleEnum {
             Self::EslintParityBrowserSecurityNoEval(_) => EslintParityBrowserSecurityNoEval::FLAGS,
             Self::EslintParityBrowserSecurityNoFilereaderInnerhtml(_) => {
                 EslintParityBrowserSecurityNoFilereaderInnerhtml::FLAGS
+            }
+            Self::EslintParityBrowserSecurityNoHttpUrls(_) => {
+                EslintParityBrowserSecurityNoHttpUrls::FLAGS
             }
             Self::EslintParityBrowserSecurityNoInnerhtml(_) => {
                 EslintParityBrowserSecurityNoInnerhtml::FLAGS
@@ -18099,6 +18133,9 @@ impl RuleEnum {
             Self::EslintParityBrowserSecurityNoFilereaderInnerhtml(_) => {
                 EslintParityBrowserSecurityNoFilereaderInnerhtml::VERSION
             }
+            Self::EslintParityBrowserSecurityNoHttpUrls(_) => {
+                EslintParityBrowserSecurityNoHttpUrls::VERSION
+            }
             Self::EslintParityBrowserSecurityNoInnerhtml(_) => {
                 EslintParityBrowserSecurityNoInnerhtml::VERSION
             }
@@ -19170,6 +19207,9 @@ impl RuleEnum {
             Self::EslintParityBrowserSecurityNoFilereaderInnerhtml(_) => {
                 EslintParityBrowserSecurityNoFilereaderInnerhtml::INFO
             }
+            Self::EslintParityBrowserSecurityNoHttpUrls(_) => {
+                EslintParityBrowserSecurityNoHttpUrls::INFO
+            }
             Self::EslintParityBrowserSecurityNoInnerhtml(_) => {
                 EslintParityBrowserSecurityNoInnerhtml::INFO
             }
@@ -20114,6 +20154,7 @@ impl RuleEnum {
             Self::EslintParityBrowserSecurityNoDocumentCookie(rule) => rule.types_info(),
             Self::EslintParityBrowserSecurityNoEval(rule) => rule.types_info(),
             Self::EslintParityBrowserSecurityNoFilereaderInnerhtml(rule) => rule.types_info(),
+            Self::EslintParityBrowserSecurityNoHttpUrls(rule) => rule.types_info(),
             Self::EslintParityBrowserSecurityNoInnerhtml(rule) => rule.types_info(),
             Self::EslintParityBrowserSecurityNoInsecureWebsocket(rule) => rule.types_info(),
             Self::EslintParityBrowserSecurityNoJavascriptUrl(rule) => rule.types_info(),
@@ -21027,6 +21068,7 @@ impl RuleEnum {
             Self::EslintParityBrowserSecurityNoDocumentCookie(rule) => rule.run_info(),
             Self::EslintParityBrowserSecurityNoEval(rule) => rule.run_info(),
             Self::EslintParityBrowserSecurityNoFilereaderInnerhtml(rule) => rule.run_info(),
+            Self::EslintParityBrowserSecurityNoHttpUrls(rule) => rule.run_info(),
             Self::EslintParityBrowserSecurityNoInnerhtml(rule) => rule.run_info(),
             Self::EslintParityBrowserSecurityNoInsecureWebsocket(rule) => rule.run_info(),
             Self::EslintParityBrowserSecurityNoJavascriptUrl(rule) => rule.run_info(),
@@ -22093,6 +22135,9 @@ pub static ESLINT_PARITY_RULES: std::sync::LazyLock<Vec<RuleEnum>> =
             ),
             RuleEnum::EslintParityBrowserSecurityNoFilereaderInnerhtml(
                 EslintParityBrowserSecurityNoFilereaderInnerhtml::default(),
+            ),
+            RuleEnum::EslintParityBrowserSecurityNoHttpUrls(
+                EslintParityBrowserSecurityNoHttpUrls::default(),
             ),
             RuleEnum::EslintParityBrowserSecurityNoInnerhtml(
                 EslintParityBrowserSecurityNoInnerhtml::default(),
