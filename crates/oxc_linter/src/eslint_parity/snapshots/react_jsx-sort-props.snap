@@ -42,6 +42,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 11:11-11:12 Props should be sorted alphabetically
 1:50-1:53 Reserved props must be listed before all other props
 1:58-1:59 Props should be sorted alphabetically
+1:16-1:20 Props should be sorted alphabetically
 1:6-1:7 A customized reserved first list must only contain a subset of React reserved props. Remove: a,1,,b
 1:8-1:11 A customized reserved first list must only contain a subset of React reserved props. Remove: a,1,,b
 1:28-1:29 Props should be sorted alphabetically
@@ -244,6 +245,12 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:16-1:19 Props should be sorted alphabetically
 1:26-1:37 Shorthand props must be listed after all other props
 1:6-1:11 Callbacks must be listed after all other props
+1:8-1:9 Props should be sorted alphabetically
+1:10-1:11 Props should be sorted alphabetically
+1:12-1:13 Props should be sorted alphabetically
+1:14-1:15 Props should be sorted alphabetically
+1:16-1:17 Props should be sorted alphabetically
+1:20-1:21 Props should be sorted alphabetically
 1:16-1:17 Props should be sorted alphabetically
 1:8-1:11 Reserved props must be listed before all other props
 11:11-11:24 Props should be sorted alphabetically
@@ -315,6 +322,16 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 11:11-11:12 Props should be sorted alphabetically
 1:14-1:17 Props should be sorted alphabetically
 1:14-1:19 Callbacks must be listed after all other props
+1:10-1:11 Props should be sorted alphabetically
+1:12-1:13 Props should be sorted alphabetically
+1:14-1:15 Props should be sorted alphabetically
+1:21-1:23 Props should be sorted alphabetically
+1:24-1:25 Props should be sorted alphabetically
+1:26-1:27 Props should be sorted alphabetically
+1:28-1:29 Props should be sorted alphabetically
+1:30-1:31 Props should be sorted alphabetically
+1:32-1:33 Props should be sorted alphabetically
+1:34-1:35 Props should be sorted alphabetically
 1:8-1:9 Props should be sorted alphabetically
 1:24-1:25 Props should be sorted alphabetically
 5:11-5:12 Props should be sorted alphabetically

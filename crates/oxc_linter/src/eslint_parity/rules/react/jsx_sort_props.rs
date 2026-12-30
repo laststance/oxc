@@ -121,16 +121,17 @@ fn is_callback(name: &str) -> bool {
 }
 
 /// Accented Latin letters by their base letter, in the order that Unicode collation gives them.
-const ACCENTED: [(char, &str); 15] = [
-    ('a', "áàăâǎåäãąā"),
+const ACCENTED: [(char, &str); 16] = [
+    ('a', "áàăâǎåäãȧąā"),
     ('c', "ćĉčċç"),
-    ('d', "ď"),
+    ('d', "ďđð"),
     ('e', "éèĕêěëėęē"),
     ('g', "ğĝǧġģ"),
+    ('h', "ħ"),
     ('i', "íìĭîǐïĩįī"),
-    ('l', "ĺľļ"),
+    ('l', "ĺľļł"),
     ('n', "ńǹňñņ"),
-    ('o', "óòŏôǒöőõǫō"),
+    ('o', "óòŏôǒöőõǫōø"),
     ('r', "ŕřŗ"),
     ('s', "śŝšş"),
     ('t', "ťţ"),
@@ -141,6 +142,10 @@ const ACCENTED: [(char, &str); 15] = [
 
 /// The weights of one collation element: letter, accent and case.
 type Weight = (u32, u32, u32);
+
+/// Latin letters that sort as a letter of their own, right behind another one.
+const AFTER: [(char, char); 6] =
+    [('æ', 'a'), ('ı', 'i'), ('ŋ', 'n'), ('œ', 'o'), ('ŧ', 't'), ('þ', 'z')];
 
 /// The weights of the next collation element of a name and how many bytes it takes.
 ///
@@ -172,7 +177,10 @@ fn collation_element(text: &str, czech: bool) -> (Weight, usize) {
         '$' => 5,
         '0'..='9' => 16 + u32::from(base),
         'a'..='z' => u32::from(base) << 8,
-        _ => 0x0100_0000 + u32::from(base),
+        _ => AFTER.iter().find(|(letter, _)| *letter == base).map_or_else(
+            || 0x0100_0000 + u32::from(base),
+            |(_, before)| (u32::from(*before) << 8) + 2,
+        ),
     };
     ((primary, accent, u32::from(is_upper)), length)
 }
@@ -185,6 +193,13 @@ fn locale_compare(a: &str, b: &str, locale: &str) -> Ordering {
         let mut weights = vec![];
         let mut rest = text;
         while !rest.is_empty() {
+            // `ß` sorts like `ss`, and behind it only if nothing else differs
+            if let Some(after) = rest.strip_prefix('ß') {
+                let s = u32::from('s') << 8;
+                weights.extend([(s, 1, 0), (s, 0, 0)]);
+                rest = after;
+                continue;
+            }
             let (weight, length) = collation_element(rest, czech);
             weights.push(weight);
             rest = &rest[length..];
