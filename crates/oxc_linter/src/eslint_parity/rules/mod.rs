@@ -247,6 +247,7 @@ pub(crate) mod import {
     pub mod default;
     pub mod dynamic_import_chunkname;
     pub mod enforce_node_protocol_usage;
+    pub mod export;
     pub mod exports_last;
     pub mod max_dependencies;
     pub mod no_deprecated;
@@ -266,6 +267,7 @@ pub(crate) mod import_x {
     pub mod consistent_type_specifier_style;
     pub mod default;
     pub mod dynamic_import_chunkname;
+    pub mod export;
     pub mod exports_last;
     pub mod max_dependencies;
     pub mod no_deprecated;
