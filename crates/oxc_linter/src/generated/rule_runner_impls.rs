@@ -7552,6 +7552,13 @@ impl RuleRunner for crate::eslint_parity::rules::typescript::no_require_imports:
 }
 
 impl RuleRunner
+    for crate::eslint_parity::rules::typescript::no_restricted_imports::NoRestrictedImports
+{
+    const NODE_TYPES: Option<&AstTypesBitset> = None;
+    const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::Run;
+}
+
+impl RuleRunner
     for crate::eslint_parity::rules::typescript::no_restricted_types::NoRestrictedTypes
 {
     const NODE_TYPES: Option<&AstTypesBitset> = None;
