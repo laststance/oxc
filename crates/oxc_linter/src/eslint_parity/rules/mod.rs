@@ -260,6 +260,7 @@ pub(crate) mod react {
     pub mod jsx_indent_props;
     pub mod jsx_max_props_per_line;
     pub mod jsx_newline;
+    pub mod jsx_no_bind;
     pub mod jsx_no_leaked_render;
     pub mod jsx_one_expression_per_line;
     pub mod jsx_props_no_multi_spaces;
