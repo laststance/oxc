@@ -15,6 +15,10 @@ import { filesFolderOf, fixturesOf, withRealPaths, withRecordedPaths } from "./c
 import { loadRules } from "./original-rules.mjs";
 import { MOCK_CWD, typedRootOf } from "./runner-case.mjs";
 
+// With `CI=true`, typescript-eslint keeps the types of the first text it saw for a file. Many cases
+// share a file name, so later ones would get the types of another case.
+process.env.TSESTREE_SINGLE_RUN = "false";
+
 /** These plugins call APIs that ESLint 10 removed, so their peer range stops at ESLint 9. */
 const NEEDS_ESLINT_9 = new Set(["eslint-plugin-import", "eslint-plugin-jsx-a11y", "eslint-plugin-react", "eslint-plugin-sort-keys-fix"]);
 
