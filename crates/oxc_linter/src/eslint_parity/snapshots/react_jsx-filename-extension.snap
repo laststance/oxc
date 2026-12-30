@@ -1,0 +1,21 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+1:1-1:20 Only files containing JSX may use the extension '.jsx'
+1:50-2:4 JSX not allowed in files with extension '.jsx'
+1:50-2:4 JSX not allowed in files with extension '.jsx'
+1:1-2:85 Only files containing JSX may use the extension '.jsx'
+1:50-3:7 JSX not allowed in files with extension '.js'
+1:50-2:4 JSX not allowed in files with extension '.jsx'
+1:50-2:4 JSX not allowed in files with extension '.js'
+1:50-3:7 JSX not allowed in files with extension '.js'
+1:50-3:7 JSX not allowed in files with extension '.jsx'
+1:50-3:7 JSX not allowed in files with extension '.js'
+1:1-1:20 Only files containing JSX may use the extension '.jsx'
+1:50-2:4 JSX not allowed in files with extension '.js'
+1:50-3:7 JSX not allowed in files with extension '.jsx'
+1:50-2:4 JSX not allowed in files with extension '.js'
+1:50-3:7 JSX not allowed in files with extension '.jsx'
+1:50-3:7 JSX not allowed in files with extension '.js'
+1:50-3:7 JSX not allowed in files with extension '.js'
+1:50-3:7 JSX not allowed in files with extension '.js'

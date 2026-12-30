@@ -7389,6 +7389,13 @@ impl RuleRunner for crate::eslint_parity::rules::react::jsx_equals_spacing::JsxE
 }
 
 impl RuleRunner
+    for crate::eslint_parity::rules::react::jsx_filename_extension::JsxFilenameExtension
+{
+    const NODE_TYPES: Option<&AstTypesBitset> = None;
+    const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::RunOnce;
+}
+
+impl RuleRunner
     for crate::eslint_parity::rules::react::jsx_first_prop_new_line::JsxFirstPropNewLine
 {
     const NODE_TYPES: Option<&AstTypesBitset> =
