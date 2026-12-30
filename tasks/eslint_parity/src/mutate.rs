@@ -68,6 +68,8 @@ struct Finder<'m> {
     edits: Vec<Edit>,
     /// Arms that a `match` cannot do without. A switch in their guard would not compile.
     needed_arms: HashSet<usize>,
+    /// Mutants that no compiler accepts, so there is nothing to test.
+    unviable: Vec<usize>,
 }
 
 fn text(text: &str) -> Piece {
@@ -157,7 +159,10 @@ impl<'ast> Visit<'ast> for Finder<'_> {
             let [left, right] = [&node.left, &node.right].map(|side| side.span().byte_range());
             let id = found[0].0;
             let pieces = match &node.op {
-                BinOp::And(_) | BinOp::Or(_) if has_let(&node.left) || has_let(&node.right) => None,
+                BinOp::And(_) | BinOp::Or(_) if has_let(&node.left) || has_let(&node.right) => {
+                    self.unviable.extend(found.iter().map(|(id, _)| *id));
+                    None
+                }
                 // `a && b` is `if a { b } else { a }`. A mutant turns the test around.
                 BinOp::And(_) | BinOp::Or(_) => {
                     let test = if matches!(node.op, BinOp::And(_)) { "!=" } else { "==" };
@@ -278,8 +283,11 @@ impl<'ast> Visit<'ast> for Finder<'_> {
                 at.start == range.start && at.end >= range.end && at.end <= range.end + 1
             })
             .flat_map(|(_, found)| found)
-            .find(|(_, it)| it.genre == "MatchArm" && !self.needed_arms.contains(&range.start))
+            .find(|(_, it)| it.genre == "MatchArm")
             .map(|(id, _)| *id);
+        let is_needed = self.needed_arms.contains(&range.start);
+        self.unviable.extend(removed.filter(|_| is_needed));
+        let removed = removed.filter(|_| !is_needed);
         let (pattern, guard) = match &node.pat {
             Pat::Guard(it) => (&*it.pat, Some(&*it.guard)),
             pattern => (pattern, None),
@@ -423,6 +431,7 @@ fn main() {
         by_file.entry(&mutant.file).or_default().push((index + 1, mutant));
     }
     let mut placed = HashSet::new();
+    let mut unviable = HashSet::new();
     let mut files = serde_json::Map::new();
     for (file, found) in by_file {
         let source = read(&root.join(file).to_string_lossy());
@@ -443,8 +452,14 @@ fn main() {
             }
         }
         let syntax = syn::parse_file(&source).unwrap_or_else(|error| panic!("{file}: {error}"));
-        let mut finder = Finder { mutants: &by_range, edits: vec![], needed_arms: HashSet::new() };
+        let mut finder = Finder {
+            mutants: &by_range,
+            edits: vec![],
+            needed_arms: HashSet::new(),
+            unviable: vec![],
+        };
         finder.visit_file(&syntax);
+        unviable.extend(finder.unviable.iter().copied());
         placed.extend(finder.edits.iter().flat_map(|edit| edit.mutants.iter().copied()));
         let mut writer =
             Writer { source: &source, edits: &finder.edits, out: String::new(), places: vec![] };
@@ -465,8 +480,13 @@ fn main() {
         fs::write(&list, format!("{text}\npub mod mutant;\n")).unwrap();
     }
     // The ones without a place are left for `cargo mutants` itself
-    let left: Vec<usize> =
-        (1..=mutants.len()).filter(|id| !placed.contains(id) && !skipped.contains(id)).collect();
-    fs::write(&args[4], json!({ "files": files, "unplaced": left }).to_string()).unwrap();
+    let left: Vec<usize> = (1..=mutants.len())
+        .filter(|id| ![&placed, &skipped, &unviable].iter().any(|set| set.contains(id)))
+        .collect();
+    fs::write(
+        &args[4],
+        json!({ "files": files, "unplaced": left, "unviable": unviable }).to_string(),
+    )
+    .unwrap();
     println!("{} mutants in the build, {} without a switch", placed.len(), left.len());
 }

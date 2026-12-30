@@ -7,6 +7,7 @@
 use std::{
     collections::BTreeSet,
     env, fs,
+    hash::{DefaultHasher, Hash, Hasher},
     io::{BufRead, BufReader, Write},
     panic::{AssertUnwindSafe, catch_unwind},
     path::{Path, PathBuf},
@@ -525,6 +526,49 @@ fn run_typed(
     None
 }
 
+/// Prints what the port reports for each generated program, or shows one of them.
+///
+/// `kill-mutants.mjs` runs it with and without a mutant. A program with two different answers catches
+/// the mutant. It needs no original, because the port is known to be equal to it.
+fn print_reports(seeds: &[Seed], cases: u32, rng_seed: u64, wanted: Option<usize>) {
+    let mut runner = TestRunner::new(Config {
+        rng_seed: RngSeed::Fixed(rng_seed),
+        failure_persistence: None,
+        ..Config::default()
+    });
+    let is_typed = runs_in(&seeds[0].runner) != RunsIn::RegularPass;
+    let kinds = if is_typed { KINDS + TYPED_KINDS } else { KINDS };
+    let input = (any::<Index>(), any::<Index>(), vec(change(kinds), 0..6));
+    let mut programs = vec![];
+    for index in 0..cases as usize {
+        let (seed, options, changes) = input.new_tree(&mut runner).unwrap().current();
+        let (case, original) = build(seeds, &seed, &options, &changes);
+        if wanted == Some(index) {
+            println!("{original}");
+            return;
+        }
+        programs.push(case);
+    }
+    let print = |length: usize, outcome: &Outcome| {
+        let mut hasher = DefaultHasher::new();
+        serde_json::to_string(outcome).unwrap().hash(&mut hasher);
+        println!("{length} {:x}", hasher.finish());
+    };
+    if is_typed {
+        for batch in programs.chunks(TYPED_BATCH) {
+            for (case, outcome) in batch.iter().zip(lint_typed(batch)) {
+                print(case.code.len(), &outcome);
+            }
+        }
+        return;
+    }
+    for case in &programs {
+        let outcome = catch_unwind(AssertUnwindSafe(|| lint(case)))
+            .unwrap_or(Outcome::Panic { panic: String::new() });
+        print(case.code.len(), &outcome);
+    }
+}
+
 fn main() {
     // Proptest catches panics of the linter, so they need no output of their own
     std::panic::set_hook(Box::new(|_| {}));
@@ -533,6 +577,10 @@ fn main() {
         serde_json::from_str(&fs::read_to_string(&args[1]).unwrap()).unwrap();
     let cases: u32 = args[2].parse().unwrap();
     let rng_seed: u64 = args[3].parse().unwrap();
+    if args.get(4).is_some_and(|mode| mode == "--reports") {
+        print_reports(&seeds, cases, rng_seed, args.get(5).map(|index| index.parse().unwrap()));
+        return;
+    }
     // Each thread keeps a Node process busy too. Several workers share a machine while they port.
     let threads =
         env::var("ESLINT_PARITY_THREADS").ok().and_then(|count| count.parse().ok()).unwrap_or(3);
