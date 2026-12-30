@@ -176,6 +176,7 @@ pub(crate) mod eslint {
     pub mod no_octal;
     pub mod no_octal_escape;
     pub mod no_path_concat;
+    pub mod no_plusplus;
     pub mod no_process_env;
     pub mod no_process_exit;
     pub mod no_proto;
