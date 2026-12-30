@@ -6,5 +6,6 @@ pub(crate) mod eslint {
     pub mod rest_spread_spacing;
 }
 pub(crate) mod laststance_react_next {
+    pub mod no_missing_button_type;
     pub mod prefer_stable_context_value;
 }
