@@ -180,6 +180,7 @@ impl Rule for Complexity {
     }
 }
 
+/// Reports one function, static block or class field that is too complex.
 fn report(name: &str, complexity: u64, max: u64, span: Span, ctx: &LintContext) {
     ctx.diagnostic(
         OxcDiagnostic::warn(format!(

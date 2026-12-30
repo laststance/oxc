@@ -76,6 +76,7 @@ declare_oxc_lint!(
     short_description = "Enforce a maximum number of parameters in function definitions.",
 );
 
+/// Whether the type of `this` is `void`, which `except-void` does not count.
 fn is_void(this: &TSThisParameter) -> bool {
     let mut kind = this.type_annotation.as_ref().map(|annotation| &annotation.type_annotation);
     while let Some(TSType::TSParenthesizedType(inner)) = kind {

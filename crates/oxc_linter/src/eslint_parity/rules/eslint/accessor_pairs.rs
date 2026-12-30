@@ -227,6 +227,7 @@ impl Rule for AccessorPairs {
     }
 }
 
+/// Checks the signatures of an interface or a type literal, with `enforceForTSTypes`.
 fn check_signatures<'a>(members: &[TSSignature<'a>], config: &Config, ctx: &LintContext<'a>) {
     let accessors = members.iter().filter_map(|member| {
         let TSSignature::TSMethodSignature(signature) = member else { return None };

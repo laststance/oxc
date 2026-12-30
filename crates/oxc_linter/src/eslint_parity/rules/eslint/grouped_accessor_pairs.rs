@@ -150,6 +150,7 @@ fn check_list<'a>(
     }
 }
 
+/// Checks the signatures of an interface or a type literal, with `enforceForTSTypes`.
 fn check_signatures<'a>(members: &[TSSignature<'a>], order: Order, ctx: &LintContext<'a>) {
     let accessors = members.iter().enumerate().filter_map(|(index, member)| {
         let TSSignature::TSMethodSignature(signature) = member else { return None };

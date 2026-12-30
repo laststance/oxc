@@ -45,6 +45,7 @@ declare_oxc_lint!(
     short_description = "Disallow the use of `alert`, `confirm`, and `prompt`.",
 );
 
+/// Whether the name is one of the three dialogs.
 fn is_prohibited(name: &str) -> bool {
     matches!(name, "alert" | "confirm" | "prompt")
 }

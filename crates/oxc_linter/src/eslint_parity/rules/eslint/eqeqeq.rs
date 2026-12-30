@@ -103,6 +103,7 @@ fn literal_type(expression: &Expression) -> Option<&'static str> {
     })
 }
 
+/// Whether the side is `typeof x`, which always gives a string.
 fn is_typeof(expression: &Expression) -> bool {
     matches!(
         expression.without_parentheses(),
@@ -110,6 +111,7 @@ fn is_typeof(expression: &Expression) -> bool {
     )
 }
 
+/// Whether the side is the `null` literal.
 fn is_null(expression: &Expression) -> bool {
     matches!(expression.without_parentheses(), Expression::NullLiteral(_))
 }
