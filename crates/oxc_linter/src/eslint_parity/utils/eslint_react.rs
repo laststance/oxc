@@ -494,7 +494,9 @@ pub struct Settings<'c> {
     version: Cow<'c, str>,
     pub import_source: &'c str,
     pub compilation_mode: CompilationMode,
+    pub additional_ref_hooks: NamePattern,
     pub additional_state_hooks: NamePattern,
+    pub additional_effect_hooks: NamePattern,
 }
 
 impl<'c> Settings<'c> {
@@ -537,7 +539,11 @@ impl<'c> Settings<'c> {
                 Some("all") => CompilationMode::All,
                 _ => CompilationMode::Off,
             },
+            additional_ref_hooks: get("additionalRefHooks")
+                .map_or(NamePattern::Never, NamePattern::new),
             additional_state_hooks: get("additionalStateHooks")
+                .map_or(NamePattern::Never, NamePattern::new),
+            additional_effect_hooks: get("additionalEffectHooks")
                 .map_or(NamePattern::Never, NamePattern::new),
         }
     }
@@ -1392,6 +1398,14 @@ fn is_component_wrapper_call(node: AstKind<'_>, ctx: &LintContext<'_>) -> bool {
     is_api_call(node, "memo", ctx) || is_api_call(node, "forwardRef", ctx)
 }
 
+/// Whether a function is the first argument of `memo()` or `forwardRef()`.
+///
+/// Same as `isFunctionComponentWrapperCallback`.
+pub fn is_component_wrapper_callback<'a>(node: AstKind<'a>, ctx: &LintContext<'a>) -> bool {
+    let (child, call) = climb_type_expressions(node, ctx);
+    is_wrapped_by(call, child, ctx)
+}
+
 /// The calls around a function that `const Name = memo(forwardRef(() => {}))` binds to a name.
 ///
 /// These are the calls in what the original names `FunctionInitPath`.
@@ -1460,6 +1474,11 @@ pub fn has_directive(node: AstKind<'_>, name: &str) -> bool {
 /// Same as `isFunctionComponentNameLoose`.
 pub fn is_component_name(name: &str) -> bool {
     name.strip_prefix('_').unwrap_or(name).starts_with(|char: char| char.is_ascii_uppercase())
+}
+
+/// Whether a name starts like a component. Same as `isFunctionComponentName`.
+pub fn is_strict_component_name(name: &str) -> bool {
+    name.starts_with(|char: char| char.is_ascii_uppercase())
 }
 
 /// Whether a function is named like a component. `None` means that it has no name.
