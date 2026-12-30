@@ -5910,6 +5910,19 @@ impl RuleRunner for crate::eslint_parity::rules::laststance_react_next::no_neste
 }
 
 impl RuleRunner
+    for crate::eslint_parity::rules::laststance_react_next::no_react_context::NoReactContext
+{
+    const NODE_TYPES: Option<&AstTypesBitset> = Some(&AstTypesBitset::from_types(&[
+        AstType::ComputedMemberExpression,
+        AstType::ImportDeclaration,
+        AstType::StaticMemberExpression,
+        AstType::TSQualifiedName,
+        AstType::VariableDeclarator,
+    ]));
+    const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::Run;
+}
+
+impl RuleRunner
     for crate::eslint_parity::rules::laststance_react_next::no_use_reducer::NoUseReducer
 {
     const NODE_TYPES: Option<&AstTypesBitset> =

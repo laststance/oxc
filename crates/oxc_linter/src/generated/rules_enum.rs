@@ -21,6 +21,7 @@ pub use crate::eslint_parity::rules::laststance_react_next::no_missing_button_ty
 pub use crate::eslint_parity::rules::laststance_react_next::no_missing_component_display_name::NoMissingComponentDisplayName as EslintParityLaststanceReactNextNoMissingComponentDisplayName;
 pub use crate::eslint_parity::rules::laststance_react_next::no_missing_key::NoMissingKey as EslintParityLaststanceReactNextNoMissingKey;
 pub use crate::eslint_parity::rules::laststance_react_next::no_nested_component_definitions::NoNestedComponentDefinitions as EslintParityLaststanceReactNextNoNestedComponentDefinitions;
+pub use crate::eslint_parity::rules::laststance_react_next::no_react_context::NoReactContext as EslintParityLaststanceReactNextNoReactContext;
 pub use crate::eslint_parity::rules::laststance_react_next::no_use_reducer::NoUseReducer as EslintParityLaststanceReactNextNoUseReducer;
 pub use crate::eslint_parity::rules::laststance_react_next::prefer_stable_context_value::PreferStableContextValue as EslintParityLaststanceReactNextPreferStableContextValue;
 #[cfg(feature = "ruledocs")]
@@ -1851,6 +1852,7 @@ pub enum RuleEnum {
     EslintParityLaststanceReactNextNoNestedComponentDefinitions(
         EslintParityLaststanceReactNextNoNestedComponentDefinitions,
     ),
+    EslintParityLaststanceReactNextNoReactContext(EslintParityLaststanceReactNextNoReactContext),
     EslintParityLaststanceReactNextNoUseReducer(EslintParityLaststanceReactNextNoUseReducer),
     EslintParityLaststanceReactNextPreferStableContextValue(
         EslintParityLaststanceReactNextPreferStableContextValue,
@@ -2759,9 +2761,10 @@ const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_MISSING_BUTTON_TYPE_ID: usize = 899
 const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_MISSING_COMPONENT_DISPLAY_NAME_ID: usize = 900usize;
 const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_MISSING_KEY_ID: usize = 901usize;
 const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_NESTED_COMPONENT_DEFINITIONS_ID: usize = 902usize;
-const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_USE_REDUCER_ID: usize = 903usize;
-const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_PREFER_STABLE_CONTEXT_VALUE_ID: usize = 904usize;
-static RULE_NAMES: [&str; 905usize] = [
+const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_REACT_CONTEXT_ID: usize = 903usize;
+const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_USE_REDUCER_ID: usize = 904usize;
+const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_PREFER_STABLE_CONTEXT_VALUE_ID: usize = 905usize;
+static RULE_NAMES: [&str; 906usize] = [
     ImportConsistentTypeSpecifierStyle::NAME,
     ImportDefault::NAME,
     ImportExport::NAME,
@@ -3665,6 +3668,7 @@ static RULE_NAMES: [&str; 905usize] = [
     EslintParityLaststanceReactNextNoMissingComponentDisplayName::NAME,
     EslintParityLaststanceReactNextNoMissingKey::NAME,
     EslintParityLaststanceReactNextNoNestedComponentDefinitions::NAME,
+    EslintParityLaststanceReactNextNoReactContext::NAME,
     EslintParityLaststanceReactNextNoUseReducer::NAME,
     EslintParityLaststanceReactNextPreferStableContextValue::NAME,
 ];
@@ -4741,6 +4745,9 @@ impl RuleEnum {
             }
             Self::EslintParityLaststanceReactNextNoNestedComponentDefinitions(_) => {
                 ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_NESTED_COMPONENT_DEFINITIONS_ID
+            }
+            Self::EslintParityLaststanceReactNextNoReactContext(_) => {
+                ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_REACT_CONTEXT_ID
             }
             Self::EslintParityLaststanceReactNextNoUseReducer(_) => {
                 ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_USE_REDUCER_ID
@@ -5874,6 +5881,9 @@ impl RuleEnum {
             Self::EslintParityLaststanceReactNextNoNestedComponentDefinitions(_) => {
                 EslintParityLaststanceReactNextNoNestedComponentDefinitions::CATEGORY
             }
+            Self::EslintParityLaststanceReactNextNoReactContext(_) => {
+                EslintParityLaststanceReactNextNoReactContext::CATEGORY
+            }
             Self::EslintParityLaststanceReactNextNoUseReducer(_) => {
                 EslintParityLaststanceReactNextNoUseReducer::CATEGORY
             }
@@ -6935,6 +6945,9 @@ impl RuleEnum {
             }
             Self::EslintParityLaststanceReactNextNoNestedComponentDefinitions(_) => {
                 EslintParityLaststanceReactNextNoNestedComponentDefinitions::FIX
+            }
+            Self::EslintParityLaststanceReactNextNoReactContext(_) => {
+                EslintParityLaststanceReactNextNoReactContext::FIX
             }
             Self::EslintParityLaststanceReactNextNoUseReducer(_) => {
                 EslintParityLaststanceReactNextNoUseReducer::FIX
@@ -8293,6 +8306,9 @@ impl RuleEnum {
             }
             Self::EslintParityLaststanceReactNextNoNestedComponentDefinitions(_) => {
                 EslintParityLaststanceReactNextNoNestedComponentDefinitions::documentation()
+            }
+            Self::EslintParityLaststanceReactNextNoReactContext(_) => {
+                EslintParityLaststanceReactNextNoReactContext::documentation()
             }
             Self::EslintParityLaststanceReactNextNoUseReducer(_) => {
                 EslintParityLaststanceReactNextNoUseReducer::documentation()
@@ -10937,6 +10953,10 @@ impl RuleEnum {
                     EslintParityLaststanceReactNextNoNestedComponentDefinitions::schema(generator)
                 })
             }
+            Self::EslintParityLaststanceReactNextNoReactContext(_) => {
+                EslintParityLaststanceReactNextNoReactContext::config_schema(generator)
+                    .or_else(|| EslintParityLaststanceReactNextNoReactContext::schema(generator))
+            }
             Self::EslintParityLaststanceReactNextNoUseReducer(_) => {
                 EslintParityLaststanceReactNextNoUseReducer::config_schema(generator)
                     .or_else(|| EslintParityLaststanceReactNextNoUseReducer::schema(generator))
@@ -11879,6 +11899,9 @@ impl RuleEnum {
             }
             Self::EslintParityLaststanceReactNextNoNestedComponentDefinitions(_) => {
                 EslintParityLaststanceReactNextNoNestedComponentDefinitions::PLUGIN
+            }
+            Self::EslintParityLaststanceReactNextNoReactContext(_) => {
+                EslintParityLaststanceReactNextNoReactContext::PLUGIN
             }
             Self::EslintParityLaststanceReactNextNoUseReducer(_) => {
                 EslintParityLaststanceReactNextNoUseReducer::PLUGIN
@@ -13957,6 +13980,7 @@ impl RuleEnum {
             Self::EslintParityLaststanceReactNextNoNestedComponentDefinitions(rule) => {
                 rule.run(node, ctx)
             }
+            Self::EslintParityLaststanceReactNextNoReactContext(rule) => rule.run(node, ctx),
             Self::EslintParityLaststanceReactNextNoUseReducer(rule) => rule.run(node, ctx),
             Self::EslintParityLaststanceReactNextPreferStableContextValue(rule) => {
                 rule.run(node, ctx)
@@ -14885,6 +14909,7 @@ impl RuleEnum {
             Self::EslintParityLaststanceReactNextNoNestedComponentDefinitions(rule) => {
                 rule.run_once(ctx)
             }
+            Self::EslintParityLaststanceReactNextNoReactContext(rule) => rule.run_once(ctx),
             Self::EslintParityLaststanceReactNextNoUseReducer(rule) => rule.run_once(ctx),
             Self::EslintParityLaststanceReactNextPreferStableContextValue(rule) => {
                 rule.run_once(ctx)
@@ -15811,6 +15836,7 @@ impl RuleEnum {
             Self::EslintParityLaststanceReactNextNoNestedComponentDefinitions(rule) => {
                 rule.should_run(ctx)
             }
+            Self::EslintParityLaststanceReactNextNoReactContext(rule) => rule.should_run(ctx),
             Self::EslintParityLaststanceReactNextNoUseReducer(rule) => rule.should_run(ctx),
             Self::EslintParityLaststanceReactNextPreferStableContextValue(rule) => {
                 rule.should_run(ctx)
@@ -16894,6 +16920,9 @@ impl RuleEnum {
             }
             Self::EslintParityLaststanceReactNextNoNestedComponentDefinitions(_) => {
                 EslintParityLaststanceReactNextNoNestedComponentDefinitions::FLAGS
+            }
+            Self::EslintParityLaststanceReactNextNoReactContext(_) => {
+                EslintParityLaststanceReactNextNoReactContext::FLAGS
             }
             Self::EslintParityLaststanceReactNextNoUseReducer(_) => {
                 EslintParityLaststanceReactNextNoUseReducer::FLAGS
@@ -18033,6 +18062,9 @@ impl RuleEnum {
             Self::EslintParityLaststanceReactNextNoNestedComponentDefinitions(_) => {
                 EslintParityLaststanceReactNextNoNestedComponentDefinitions::VERSION
             }
+            Self::EslintParityLaststanceReactNextNoReactContext(_) => {
+                EslintParityLaststanceReactNextNoReactContext::VERSION
+            }
             Self::EslintParityLaststanceReactNextNoUseReducer(_) => {
                 EslintParityLaststanceReactNextNoUseReducer::VERSION
             }
@@ -19100,6 +19132,9 @@ impl RuleEnum {
             Self::EslintParityLaststanceReactNextNoNestedComponentDefinitions(_) => {
                 EslintParityLaststanceReactNextNoNestedComponentDefinitions::INFO
             }
+            Self::EslintParityLaststanceReactNextNoReactContext(_) => {
+                EslintParityLaststanceReactNextNoReactContext::INFO
+            }
             Self::EslintParityLaststanceReactNextNoUseReducer(_) => {
                 EslintParityLaststanceReactNextNoUseReducer::INFO
             }
@@ -20022,6 +20057,7 @@ impl RuleEnum {
             Self::EslintParityLaststanceReactNextNoNestedComponentDefinitions(rule) => {
                 rule.types_info()
             }
+            Self::EslintParityLaststanceReactNextNoReactContext(rule) => rule.types_info(),
             Self::EslintParityLaststanceReactNextNoUseReducer(rule) => rule.types_info(),
             Self::EslintParityLaststanceReactNextPreferStableContextValue(rule) => {
                 rule.types_info()
@@ -20937,6 +20973,7 @@ impl RuleEnum {
             Self::EslintParityLaststanceReactNextNoNestedComponentDefinitions(rule) => {
                 rule.run_info()
             }
+            Self::EslintParityLaststanceReactNextNoReactContext(rule) => rule.run_info(),
             Self::EslintParityLaststanceReactNextNoUseReducer(rule) => rule.run_info(),
             Self::EslintParityLaststanceReactNextPreferStableContextValue(rule) => rule.run_info(),
         }
@@ -22021,6 +22058,9 @@ pub static ESLINT_PARITY_RULES: std::sync::LazyLock<Vec<RuleEnum>> =
             ),
             RuleEnum::EslintParityLaststanceReactNextNoNestedComponentDefinitions(
                 EslintParityLaststanceReactNextNoNestedComponentDefinitions::default(),
+            ),
+            RuleEnum::EslintParityLaststanceReactNextNoReactContext(
+                EslintParityLaststanceReactNextNoReactContext::default(),
             ),
             RuleEnum::EslintParityLaststanceReactNextNoUseReducer(
                 EslintParityLaststanceReactNextNoUseReducer::default(),

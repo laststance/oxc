@@ -1,0 +1,30 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+3:11-3:39 Do not use React.createContext. Prefer explicit props, component composition, or an external state store.
+4:11-4:36 Do not use React.useContext. Prefer explicit props, component composition, or an external state store.
+4:9-4:35 Do not use React.useContext. Prefer explicit props, component composition, or an external state store.
+4:9-4:28 Do not use React.createContext. Prefer explicit props, component composition, or an external state store.
+5:9-5:34 Do not use React.useContext. Prefer explicit props, component composition, or an external state store.
+4:17-4:30 Do not use React.createContext. Prefer explicit props, component composition, or an external state store.
+4:32-4:55 Do not use React.useContext. Prefer explicit props, component composition, or an external state store.
+2:18-2:31 Do not use React.createContext. Prefer explicit props, component composition, or an external state store.
+2:33-2:43 Do not use React.useContext. Prefer explicit props, component composition, or an external state store.
+3:11-3:37 Do not use React.createContext. Prefer explicit props, component composition, or an external state store.
+4:11-4:34 Do not use React.useContext. Prefer explicit props, component composition, or an external state store.
+7:9-7:33 Do not use React.createContext. Prefer explicit props, component composition, or an external state store.
+8:9-8:36 Do not use React.useContext. Prefer explicit props, component composition, or an external state store.
+4:9-4:35 Do not use React.createContext. Prefer explicit props, component composition, or an external state store.
+5:9-5:36 Do not use React.useContext. Prefer explicit props, component composition, or an external state store.
+4:9-4:28 Do not use React.createContext. Prefer explicit props, component composition, or an external state store.
+5:9-5:25 Do not use React.useContext. Prefer explicit props, component composition, or an external state store.
+1:36-1:48 Do not use React.useContext. Prefer explicit props, component composition, or an external state store.
+1:34-1:49 Do not use React.useContext. Prefer explicit props, component composition, or an external state store.
+1:72-1:85 Do not use React.useContext. Prefer explicit props, component composition, or an external state store.
+1:37-1:50 Do not use React.createContext. Prefer explicit props, component composition, or an external state store.
+1:69-1:86 Do not use React.useContext. Prefer explicit props, component composition, or an external state store.
+1:34-1:50 Do not use React.useContext. Prefer explicit props, component composition, or an external state store.
+1:36-1:48 Do not use React.useContext. Prefer explicit props, component composition, or an external state store.
+1:43-1:55 Do not use React.useContext. Prefer explicit props, component composition, or an external state store.
+1:80-1:95 Do not use React.createContext. Prefer explicit props, component composition, or an external state store.
+1:36-1:68 Do not use React.createContext. Prefer explicit props, component composition, or an external state store.
