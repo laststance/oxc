@@ -128,10 +128,8 @@ fn unwrap_component<'a>(
     let Some(props) = props else {
         // A component without parameters only gets one if its type is known
         if let Some((ref_type, props_type)) = types
-            && let Some(offset) =
-                ctx.find_next_token_within(component_span.start, component_span.end, "(")
+            && let Some(parenthesis) = first_parenthesis(component, ctx)
         {
-            let parenthesis = Span::sized(component_span.start + offset, 1);
             fix.push(fixer.insert_text_after(
                 &parenthesis,
                 format!("{{ ref }}: {props_type} & {{ ref?: React.RefObject<{ref_type} | null> }}"),
@@ -151,6 +149,27 @@ fn unwrap_component<'a>(
         fix.push(fixer.delete_range(reference.span()));
     }
     fix
+}
+
+/// Span of the first token `(` in a function.
+///
+/// The original looks for the token by its text, so one in `<T extends (x) => y>` comes first.
+fn first_parenthesis<'a>(function: AstKind<'a>, ctx: &LintContext<'a>) -> Option<Span> {
+    let span = function.span();
+    let mut start = span.start;
+    loop {
+        start += ctx.find_next_token_within(start, span.end, "(")?;
+        // A parenthesis inside of a string type is no token
+        let string = ctx.nodes().iter().map(|node| node.kind()).find(|kind| {
+            matches!(kind, AstKind::StringLiteral(_) | AstKind::TemplateElement(_))
+                && kind.span().start <= start
+                && start < kind.span().end
+        });
+        match string {
+            Some(string) => start = string.span().end,
+            None => return Some(Span::sized(start, 1)),
+        }
+    }
 }
 
 /// Text of a type without the parentheses around it, which ESTree does not have.
