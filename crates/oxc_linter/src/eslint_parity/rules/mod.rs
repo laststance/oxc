@@ -275,6 +275,7 @@ pub(crate) mod laststance_react_next {
 pub(crate) mod nextjs {
     pub mod no_css_tags;
     pub mod no_location_assign_relative_destination;
+    pub mod no_sync_scripts;
 }
 pub(crate) mod sort_keys_custom_order {
     pub mod export_object_keys;
