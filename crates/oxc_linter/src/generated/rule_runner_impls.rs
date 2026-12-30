@@ -8861,6 +8861,11 @@ impl RuleRunner for crate::eslint_parity::rules::typescript::no_unsafe_call::NoU
     const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::Run;
 }
 
+impl RuleRunner for crate::eslint_parity::rules::typescript::no_unsafe_declaration_merging::NoUnsafeDeclarationMerging {
+    const NODE_TYPES: Option<&AstTypesBitset> = None;
+    const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::Run;
+}
+
 impl RuleRunner
     for crate::eslint_parity::rules::typescript::no_unsafe_enum_comparison::NoUnsafeEnumComparison
 {
