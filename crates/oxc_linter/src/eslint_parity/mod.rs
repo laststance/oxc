@@ -12,7 +12,6 @@ use crate::rules::{ESLINT_PARITY_RULES, RULES, RuleEnum};
 
 #[cfg(any(test, feature = "eslint_parity_cases"))]
 pub mod case;
-#[rustfmt::skip]
 pub mod rules;
 mod source_code;
 #[cfg(test)]
