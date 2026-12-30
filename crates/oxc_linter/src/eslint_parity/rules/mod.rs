@@ -5,6 +5,7 @@ pub(crate) mod eslint {
     pub mod comma_dangle;
     pub mod keyword_spacing;
     pub mod no_debugger;
+    pub mod quotes;
     pub mod rest_spread_spacing;
     pub mod semi;
     pub mod spaced_comment;
