@@ -2,8 +2,7 @@
 //! `@eslint-react/eslint-plugin` originals use to read values through constants, operators and
 //! built-in calls.
 //!
-//! Not ported: methods of `Map`, `Set` and `Date`, and `Number.prototype` formatting. Code that
-//! needs them has no static value here.
+//! Not ported: methods of `Map`, `Set` and `Date`. Code that needs them has no static value here.
 
 use std::borrow::Cow;
 
@@ -923,6 +922,101 @@ fn rfind(haystack: &[u16], needle: &[u16], until: usize) -> Option<usize> {
     (0..=last).rev().find(|&at| haystack[at..at + needle.len()] == *needle)
 }
 
+/// `toString`, `toFixed`, `toExponential` and `toPrecision` of a number. `call_builtin` uses it.
+///
+/// Gives `None` where JavaScript throws, and for a fraction in another base than ten.
+fn number_method(name: &str, number: f64, arguments: &[Value]) -> Option<String> {
+    let digits = match arguments.first() {
+        None | Some(Value::Undefined) => None,
+        Some(value) => {
+            let value = to_number(value)?;
+            Some(if value.is_nan() { 0.0 } else { value.trunc() })
+        }
+    };
+    // The count of digits as JavaScript accepts it
+    #[expect(clippy::cast_possible_truncation, clippy::cast_sign_loss, reason = "it is in range")]
+    let count = |least: f64| {
+        digits.filter(|digits| (least..=100.0).contains(digits)).map(|digits| digits as usize)
+    };
+    #[expect(clippy::float_cmp, reason = "the base is a whole number")]
+    let is_decimal = digits.is_none_or(|digits| digits == 10.0);
+    if name == "toString" {
+        return if is_decimal { Some(number.to_js_string()) } else { None };
+    }
+    let fixed_is_too_large = name == "toFixed" && number.abs() >= 1e21;
+    if !number.is_finite() || fixed_is_too_large || (name == "toPrecision" && digits.is_none()) {
+        return Some(number.to_js_string());
+    }
+    let sign = if number < 0.0 { "-" } else { "" };
+    // Enough places to hold any number exactly, so that rounding up at a half is right
+    let exact = format!("{:.1100}", number.abs());
+    let point = exact.find('.')?;
+    let all: Vec<u8> = exact.bytes().filter(u8::is_ascii_digit).map(|byte| byte - b'0').collect();
+    if name == "toFixed" {
+        let places = if digits.is_none() { 0 } else { count(0.0)? };
+        let mut kept = round_up_at_half(&all, point + places);
+        let text_point = kept.len() - places;
+        if places > 0 {
+            kept.insert(text_point, '.');
+        }
+        return Some(format!("{sign}{}", kept.into_iter().collect::<String>()));
+    }
+    let first = all.iter().position(|digit| *digit != 0);
+    #[expect(clippy::cast_possible_wrap, reason = "a number has few digits")]
+    let mut exponent = first.map_or(0, |first| point as isize - 1 - first as isize);
+    let significant = match name {
+        "toPrecision" => count(1.0)?,
+        // Without a count, as many digits as the number needs
+        _ if digits.is_none() => {
+            let shortest = format!("{:e}", number.abs());
+            shortest.split('e').next()?.bytes().filter(u8::is_ascii_digit).count()
+        }
+        _ => count(0.0)? + 1,
+    };
+    let mut kept = round_up_at_half(&all[first.unwrap_or(0)..], significant);
+    if kept.len() > significant {
+        exponent += 1;
+        kept.truncate(significant);
+    }
+    #[expect(clippy::cast_possible_wrap, reason = "at most 100")]
+    let is_exponential =
+        name == "toExponential" || exponent < -6 || exponent >= significant as isize;
+    let text = if is_exponential {
+        if significant > 1 {
+            kept.insert(1, '.');
+        }
+        let mantissa: String = kept.into_iter().collect();
+        format!("{mantissa}e{exponent:+}")
+    } else if exponent < 0 {
+        let zeros = "0".repeat(exponent.unsigned_abs() - 1);
+        format!("0.{zeros}{}", kept.into_iter().collect::<String>())
+    } else {
+        let point = exponent.unsigned_abs() + 1;
+        if point < significant {
+            kept.insert(point, '.');
+        }
+        kept.into_iter().collect()
+    };
+    Some(format!("{sign}{text}"))
+}
+
+/// The first `keep` digits, rounded up if the next one is 5 or more. A carry adds a digit.
+fn round_up_at_half(digits: &[u8], keep: usize) -> Vec<char> {
+    let mut kept: Vec<u8> = (0..keep).map(|at| digits.get(at).copied().unwrap_or(0)).collect();
+    let mut carry = digits.get(keep).is_some_and(|next| *next >= 5);
+    for digit in kept.iter_mut().rev() {
+        if !carry {
+            break;
+        }
+        carry = *digit == 9;
+        *digit = if carry { 0 } else { *digit + 1 };
+    }
+    if carry {
+        kept.insert(0, 1);
+    }
+    kept.into_iter().map(|digit| char::from(b'0' + digit)).collect()
+}
+
 /// Calls a built-in that the original allows.
 fn call_builtin(path: &str, this: Option<&Value>, arguments: &[Value]) -> Option<Value> {
     let argument = |index: usize| arguments.get(index).cloned().unwrap_or(Value::Undefined);
@@ -933,6 +1027,10 @@ fn call_builtin(path: &str, this: Option<&Value>, arguments: &[Value]) -> Option
     if let Some(name) = path.strip_prefix("Array.prototype.") {
         let Some(Value::Array(values)) = this else { return None };
         return array_method(name, values, arguments);
+    }
+    if let Some(name) = path.strip_prefix("Number.prototype.") {
+        let Some(Value::Number(number)) = this else { return None };
+        return number_method(name, *number, arguments).map(Value::String);
     }
     if let Some(name) = path.strip_prefix("Math.") {
         return math(name, arguments);
@@ -1451,4 +1549,267 @@ fn unescape(string: &str) -> String {
         at += 1;
     }
     String::from_utf16_lossy(&result)
+}
+
+#[test]
+#[expect(clippy::unreadable_literal, reason = "the numbers as Node prints them")]
+fn numbers_format_as_in_javascript() {
+    // Arrange: what Node prints
+    let cases: &[(f64, &str, Option<f64>, &str)] = &[
+        (0.0, "toFixed", None, "0"),
+        (0.0, "toExponential", None, "0e+0"),
+        (0.0, "toFixed", Some(0.0), "0"),
+        (0.0, "toExponential", Some(0.0), "0e+0"),
+        (0.0, "toFixed", Some(2.0), "0.00"),
+        (0.0, "toExponential", Some(2.0), "0.00e+0"),
+        (0.0, "toFixed", Some(5.0), "0.00000"),
+        (0.0, "toExponential", Some(5.0), "0.00000e+0"),
+        (0.0, "toPrecision", None, "0"),
+        (0.0, "toPrecision", Some(1.0), "0"),
+        (0.0, "toPrecision", Some(3.0), "0.00"),
+        (0.0, "toPrecision", Some(8.0), "0.0000000"),
+        (0.0, "toString", None, "0"),
+        (-0.0, "toFixed", None, "0"),
+        (-0.0, "toExponential", None, "0e+0"),
+        (-0.0, "toFixed", Some(0.0), "0"),
+        (-0.0, "toExponential", Some(0.0), "0e+0"),
+        (-0.0, "toFixed", Some(2.0), "0.00"),
+        (-0.0, "toExponential", Some(2.0), "0.00e+0"),
+        (-0.0, "toFixed", Some(5.0), "0.00000"),
+        (-0.0, "toExponential", Some(5.0), "0.00000e+0"),
+        (-0.0, "toPrecision", None, "0"),
+        (-0.0, "toPrecision", Some(1.0), "0"),
+        (-0.0, "toPrecision", Some(3.0), "0.00"),
+        (-0.0, "toPrecision", Some(8.0), "0.0000000"),
+        (-0.0, "toString", None, "0"),
+        (1.0, "toFixed", None, "1"),
+        (1.0, "toExponential", None, "1e+0"),
+        (1.0, "toFixed", Some(0.0), "1"),
+        (1.0, "toExponential", Some(0.0), "1e+0"),
+        (1.0, "toFixed", Some(2.0), "1.00"),
+        (1.0, "toExponential", Some(2.0), "1.00e+0"),
+        (1.0, "toFixed", Some(5.0), "1.00000"),
+        (1.0, "toExponential", Some(5.0), "1.00000e+0"),
+        (1.0, "toPrecision", None, "1"),
+        (1.0, "toPrecision", Some(1.0), "1"),
+        (1.0, "toPrecision", Some(3.0), "1.00"),
+        (1.0, "toPrecision", Some(8.0), "1.0000000"),
+        (1.0, "toString", None, "1"),
+        (-1.5e0, "toFixed", None, "-2"),
+        (-1.5e0, "toExponential", None, "-1.5e+0"),
+        (-1.5e0, "toFixed", Some(0.0), "-2"),
+        (-1.5e0, "toExponential", Some(0.0), "-2e+0"),
+        (-1.5e0, "toFixed", Some(2.0), "-1.50"),
+        (-1.5e0, "toExponential", Some(2.0), "-1.50e+0"),
+        (-1.5e0, "toFixed", Some(5.0), "-1.50000"),
+        (-1.5e0, "toExponential", Some(5.0), "-1.50000e+0"),
+        (-1.5e0, "toPrecision", None, "-1.5"),
+        (-1.5e0, "toPrecision", Some(1.0), "-2"),
+        (-1.5e0, "toPrecision", Some(3.0), "-1.50"),
+        (-1.5e0, "toPrecision", Some(8.0), "-1.5000000"),
+        (-1.5e0, "toString", None, "-1.5"),
+        (1.25e-1, "toFixed", None, "0"),
+        (1.25e-1, "toExponential", None, "1.25e-1"),
+        (1.25e-1, "toFixed", Some(0.0), "0"),
+        (1.25e-1, "toExponential", Some(0.0), "1e-1"),
+        (1.25e-1, "toFixed", Some(2.0), "0.13"),
+        (1.25e-1, "toExponential", Some(2.0), "1.25e-1"),
+        (1.25e-1, "toFixed", Some(5.0), "0.12500"),
+        (1.25e-1, "toExponential", Some(5.0), "1.25000e-1"),
+        (1.25e-1, "toPrecision", None, "0.125"),
+        (1.25e-1, "toPrecision", Some(1.0), "0.1"),
+        (1.25e-1, "toPrecision", Some(3.0), "0.125"),
+        (1.25e-1, "toPrecision", Some(8.0), "0.12500000"),
+        (1.25e-1, "toString", None, "0.125"),
+        (1.005e0, "toFixed", None, "1"),
+        (1.005e0, "toExponential", None, "1.005e+0"),
+        (1.005e0, "toFixed", Some(0.0), "1"),
+        (1.005e0, "toExponential", Some(0.0), "1e+0"),
+        (1.005e0, "toFixed", Some(2.0), "1.00"),
+        (1.005e0, "toExponential", Some(2.0), "1.00e+0"),
+        (1.005e0, "toFixed", Some(5.0), "1.00500"),
+        (1.005e0, "toExponential", Some(5.0), "1.00500e+0"),
+        (1.005e0, "toPrecision", None, "1.005"),
+        (1.005e0, "toPrecision", Some(1.0), "1"),
+        (1.005e0, "toPrecision", Some(3.0), "1.00"),
+        (1.005e0, "toPrecision", Some(8.0), "1.0050000"),
+        (1.005e0, "toString", None, "1.005"),
+        (1.23456e2, "toFixed", None, "123"),
+        (1.23456e2, "toExponential", None, "1.23456e+2"),
+        (1.23456e2, "toFixed", Some(0.0), "123"),
+        (1.23456e2, "toExponential", Some(0.0), "1e+2"),
+        (1.23456e2, "toFixed", Some(2.0), "123.46"),
+        (1.23456e2, "toExponential", Some(2.0), "1.23e+2"),
+        (1.23456e2, "toFixed", Some(5.0), "123.45600"),
+        (1.23456e2, "toExponential", Some(5.0), "1.23456e+2"),
+        (1.23456e2, "toPrecision", None, "123.456"),
+        (1.23456e2, "toPrecision", Some(1.0), "1e+2"),
+        (1.23456e2, "toPrecision", Some(3.0), "123"),
+        (1.23456e2, "toPrecision", Some(8.0), "123.45600"),
+        (1.23456e2, "toString", None, "123.456"),
+        (1e21, "toFixed", None, "1e+21"),
+        (1e21, "toExponential", None, "1e+21"),
+        (1e21, "toFixed", Some(0.0), "1e+21"),
+        (1e21, "toExponential", Some(0.0), "1e+21"),
+        (1e21, "toFixed", Some(2.0), "1e+21"),
+        (1e21, "toExponential", Some(2.0), "1.00e+21"),
+        (1e21, "toFixed", Some(5.0), "1e+21"),
+        (1e21, "toExponential", Some(5.0), "1.00000e+21"),
+        (1e21, "toPrecision", None, "1e+21"),
+        (1e21, "toPrecision", Some(1.0), "1e+21"),
+        (1e21, "toPrecision", Some(3.0), "1.00e+21"),
+        (1e21, "toPrecision", Some(8.0), "1.0000000e+21"),
+        (1e21, "toString", None, "1e+21"),
+        (1e-7, "toFixed", None, "0"),
+        (1e-7, "toExponential", None, "1e-7"),
+        (1e-7, "toFixed", Some(0.0), "0"),
+        (1e-7, "toExponential", Some(0.0), "1e-7"),
+        (1e-7, "toFixed", Some(2.0), "0.00"),
+        (1e-7, "toExponential", Some(2.0), "1.00e-7"),
+        (1e-7, "toFixed", Some(5.0), "0.00000"),
+        (1e-7, "toExponential", Some(5.0), "1.00000e-7"),
+        (1e-7, "toPrecision", None, "1e-7"),
+        (1e-7, "toPrecision", Some(1.0), "1e-7"),
+        (1e-7, "toPrecision", Some(3.0), "1.00e-7"),
+        (1e-7, "toPrecision", Some(8.0), "1.0000000e-7"),
+        (1e-7, "toString", None, "1e-7"),
+        (-1e-7, "toFixed", None, "-0"),
+        (-1e-7, "toExponential", None, "-1e-7"),
+        (-1e-7, "toFixed", Some(0.0), "-0"),
+        (-1e-7, "toExponential", Some(0.0), "-1e-7"),
+        (-1e-7, "toFixed", Some(2.0), "-0.00"),
+        (-1e-7, "toExponential", Some(2.0), "-1.00e-7"),
+        (-1e-7, "toFixed", Some(5.0), "-0.00000"),
+        (-1e-7, "toExponential", Some(5.0), "-1.00000e-7"),
+        (-1e-7, "toPrecision", None, "-1e-7"),
+        (-1e-7, "toPrecision", Some(1.0), "-1e-7"),
+        (-1e-7, "toPrecision", Some(3.0), "-1.00e-7"),
+        (-1e-7, "toPrecision", Some(8.0), "-1.0000000e-7"),
+        (-1e-7, "toString", None, "-1e-7"),
+        (9.9995e1, "toFixed", None, "100"),
+        (9.9995e1, "toExponential", None, "9.9995e+1"),
+        (9.9995e1, "toFixed", Some(0.0), "100"),
+        (9.9995e1, "toExponential", Some(0.0), "1e+2"),
+        (9.9995e1, "toFixed", Some(2.0), "100.00"),
+        (9.9995e1, "toExponential", Some(2.0), "1.00e+2"),
+        (9.9995e1, "toFixed", Some(5.0), "99.99500"),
+        (9.9995e1, "toExponential", Some(5.0), "9.99950e+1"),
+        (9.9995e1, "toPrecision", None, "99.995"),
+        (9.9995e1, "toPrecision", Some(1.0), "1e+2"),
+        (9.9995e1, "toPrecision", Some(3.0), "100"),
+        (9.9995e1, "toPrecision", Some(8.0), "99.995000"),
+        (9.9995e1, "toString", None, "99.995"),
+        (9.5e0, "toFixed", None, "10"),
+        (9.5e0, "toExponential", None, "9.5e+0"),
+        (9.5e0, "toFixed", Some(0.0), "10"),
+        (9.5e0, "toExponential", Some(0.0), "1e+1"),
+        (9.5e0, "toFixed", Some(2.0), "9.50"),
+        (9.5e0, "toExponential", Some(2.0), "9.50e+0"),
+        (9.5e0, "toFixed", Some(5.0), "9.50000"),
+        (9.5e0, "toExponential", Some(5.0), "9.50000e+0"),
+        (9.5e0, "toPrecision", None, "9.5"),
+        (9.5e0, "toPrecision", Some(1.0), "1e+1"),
+        (9.5e0, "toPrecision", Some(3.0), "9.50"),
+        (9.5e0, "toPrecision", Some(8.0), "9.5000000"),
+        (9.5e0, "toString", None, "9.5"),
+        (1.234567891e6, "toFixed", None, "1234568"),
+        (1.234567891e6, "toExponential", None, "1.234567891e+6"),
+        (1.234567891e6, "toFixed", Some(0.0), "1234568"),
+        (1.234567891e6, "toExponential", Some(0.0), "1e+6"),
+        (1.234567891e6, "toFixed", Some(2.0), "1234567.89"),
+        (1.234567891e6, "toExponential", Some(2.0), "1.23e+6"),
+        (1.234567891e6, "toFixed", Some(5.0), "1234567.89100"),
+        (1.234567891e6, "toExponential", Some(5.0), "1.23457e+6"),
+        (1.234567891e6, "toPrecision", None, "1234567.891"),
+        (1.234567891e6, "toPrecision", Some(1.0), "1e+6"),
+        (1.234567891e6, "toPrecision", Some(3.0), "1.23e+6"),
+        (1.234567891e6, "toPrecision", Some(8.0), "1234567.9"),
+        (1.234567891e6, "toString", None, "1234567.891"),
+        (5e-324, "toFixed", None, "0"),
+        (5e-324, "toExponential", None, "5e-324"),
+        (5e-324, "toFixed", Some(0.0), "0"),
+        (5e-324, "toExponential", Some(0.0), "5e-324"),
+        (5e-324, "toFixed", Some(2.0), "0.00"),
+        (5e-324, "toExponential", Some(2.0), "4.94e-324"),
+        (5e-324, "toFixed", Some(5.0), "0.00000"),
+        (5e-324, "toExponential", Some(5.0), "4.94066e-324"),
+        (5e-324, "toPrecision", None, "5e-324"),
+        (5e-324, "toPrecision", Some(1.0), "5e-324"),
+        (5e-324, "toPrecision", Some(3.0), "4.94e-324"),
+        (5e-324, "toPrecision", Some(8.0), "4.9406565e-324"),
+        (5e-324, "toString", None, "5e-324"),
+        (f64::NAN, "toFixed", None, "NaN"),
+        (f64::NAN, "toExponential", None, "NaN"),
+        (f64::NAN, "toFixed", Some(0.0), "NaN"),
+        (f64::NAN, "toExponential", Some(0.0), "NaN"),
+        (f64::NAN, "toFixed", Some(2.0), "NaN"),
+        (f64::NAN, "toExponential", Some(2.0), "NaN"),
+        (f64::NAN, "toFixed", Some(5.0), "NaN"),
+        (f64::NAN, "toExponential", Some(5.0), "NaN"),
+        (f64::NAN, "toPrecision", None, "NaN"),
+        (f64::NAN, "toPrecision", Some(1.0), "NaN"),
+        (f64::NAN, "toPrecision", Some(3.0), "NaN"),
+        (f64::NAN, "toPrecision", Some(8.0), "NaN"),
+        (f64::NAN, "toString", None, "NaN"),
+        (f64::INFINITY, "toFixed", None, "Infinity"),
+        (f64::INFINITY, "toExponential", None, "Infinity"),
+        (f64::INFINITY, "toFixed", Some(0.0), "Infinity"),
+        (f64::INFINITY, "toExponential", Some(0.0), "Infinity"),
+        (f64::INFINITY, "toFixed", Some(2.0), "Infinity"),
+        (f64::INFINITY, "toExponential", Some(2.0), "Infinity"),
+        (f64::INFINITY, "toFixed", Some(5.0), "Infinity"),
+        (f64::INFINITY, "toExponential", Some(5.0), "Infinity"),
+        (f64::INFINITY, "toPrecision", None, "Infinity"),
+        (f64::INFINITY, "toPrecision", Some(1.0), "Infinity"),
+        (f64::INFINITY, "toPrecision", Some(3.0), "Infinity"),
+        (f64::INFINITY, "toPrecision", Some(8.0), "Infinity"),
+        (f64::INFINITY, "toString", None, "Infinity"),
+        (f64::NEG_INFINITY, "toFixed", None, "-Infinity"),
+        (f64::NEG_INFINITY, "toExponential", None, "-Infinity"),
+        (f64::NEG_INFINITY, "toFixed", Some(0.0), "-Infinity"),
+        (f64::NEG_INFINITY, "toExponential", Some(0.0), "-Infinity"),
+        (f64::NEG_INFINITY, "toFixed", Some(2.0), "-Infinity"),
+        (f64::NEG_INFINITY, "toExponential", Some(2.0), "-Infinity"),
+        (f64::NEG_INFINITY, "toFixed", Some(5.0), "-Infinity"),
+        (f64::NEG_INFINITY, "toExponential", Some(5.0), "-Infinity"),
+        (f64::NEG_INFINITY, "toPrecision", None, "-Infinity"),
+        (f64::NEG_INFINITY, "toPrecision", Some(1.0), "-Infinity"),
+        (f64::NEG_INFINITY, "toPrecision", Some(3.0), "-Infinity"),
+        (f64::NEG_INFINITY, "toPrecision", Some(8.0), "-Infinity"),
+        (f64::NEG_INFINITY, "toString", None, "-Infinity"),
+        (100.0, "toFixed", None, "100"),
+        (100.0, "toExponential", None, "1e+2"),
+        (100.0, "toFixed", Some(0.0), "100"),
+        (100.0, "toExponential", Some(0.0), "1e+2"),
+        (100.0, "toFixed", Some(2.0), "100.00"),
+        (100.0, "toExponential", Some(2.0), "1.00e+2"),
+        (100.0, "toFixed", Some(5.0), "100.00000"),
+        (100.0, "toExponential", Some(5.0), "1.00000e+2"),
+        (100.0, "toPrecision", None, "100"),
+        (100.0, "toPrecision", Some(1.0), "1e+2"),
+        (100.0, "toPrecision", Some(3.0), "100"),
+        (100.0, "toPrecision", Some(8.0), "100.00000"),
+        (100.0, "toString", None, "100"),
+        (1.234e-6, "toFixed", None, "0"),
+        (1.234e-6, "toExponential", None, "1.234e-6"),
+        (1.234e-6, "toFixed", Some(0.0), "0"),
+        (1.234e-6, "toExponential", Some(0.0), "1e-6"),
+        (1.234e-6, "toFixed", Some(2.0), "0.00"),
+        (1.234e-6, "toExponential", Some(2.0), "1.23e-6"),
+        (1.234e-6, "toFixed", Some(5.0), "0.00000"),
+        (1.234e-6, "toExponential", Some(5.0), "1.23400e-6"),
+        (1.234e-6, "toPrecision", None, "0.000001234"),
+        (1.234e-6, "toPrecision", Some(1.0), "0.000001"),
+        (1.234e-6, "toPrecision", Some(3.0), "0.00000123"),
+        (1.234e-6, "toPrecision", Some(8.0), "0.0000012340000"),
+        (1.234e-6, "toString", None, "0.000001234"),
+    ];
+    for (number, method, argument, expected) in cases {
+        // Act
+        let arguments: Vec<Value> = argument.iter().map(|digits| Value::Number(*digits)).collect();
+        let text = number_method(method, *number, &arguments);
+
+        // Assert
+        assert_eq!(text.as_deref(), Some(*expected), "{number:e}.{method}({argument:?})");
+    }
 }
