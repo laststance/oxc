@@ -11,6 +11,9 @@ pub(crate) mod expo {
     pub mod prefer_box_shadow;
     pub mod use_dom_exports;
 }
+pub(crate) mod sort_keys_custom_order {
+    pub mod object_keys;
+}
 pub(crate) mod sort_keys_fix {
     pub mod sort_keys_fix;
 }
