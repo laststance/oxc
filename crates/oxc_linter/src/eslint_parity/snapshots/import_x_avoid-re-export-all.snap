@@ -1,0 +1,11 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+1:1-1:21 Avoid re-exporting * from a module, it leads to unused imports and prevents treeshaking.
+1:1-1:28 Avoid re-exporting * from a module, it leads to unused imports and prevents treeshaking.
+1:106-1:138 Avoid re-exporting * from a module, it leads to unused imports and prevents treeshaking.
+2:9-2:28 Avoid re-exporting * from a module, it leads to unused imports and prevents treeshaking.
+1:1-1:19 Avoid re-exporting * from a module, it leads to unused imports and prevents treeshaking.
+1:20-1:38 Avoid re-exporting * from a module, it leads to unused imports and prevents treeshaking.
+1:39-1:57 Avoid re-exporting * from a module, it leads to unused imports and prevents treeshaking.
+1:58-1:75 Avoid re-exporting * from a module, it leads to unused imports and prevents treeshaking.

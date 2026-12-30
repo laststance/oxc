@@ -258,6 +258,7 @@ pub(crate) mod import {
     pub mod order;
 }
 pub(crate) mod import_x {
+    pub mod avoid_re_export_all;
     pub mod consistent_type_specifier_style;
     pub mod dynamic_import_chunkname;
     pub mod exports_last;
