@@ -74,7 +74,9 @@ impl<'c> SourceCode<'c> {
     }
 
     /// Tokens and comments in source order, which ESLint calls `tokensAndComments`.
-    pub fn tokens_and_comments(&self) -> impl Iterator<Item = TokenOrComment<'c>> + use<'c> {
+    pub fn tokens_and_comments(
+        &self,
+    ) -> impl Iterator<Item = TokenOrComment<'c>> + Clone + use<'c> {
         let mut tokens = self.tokens.iter().peekable();
         let mut comments = self.comments.iter().peekable();
         std::iter::from_fn(move || {
@@ -233,6 +235,20 @@ impl<'c> SourceCode<'c> {
         let trimmed = text.trim_end_matches(['\n', '\r', '\u{2028}', '\u{2029}']);
         #[expect(clippy::cast_possible_truncation, reason = "files are under 4 GiB")]
         Span::new(start, start + trimmed.len() as u32)
+    }
+
+    /// Each line without its break, as in ESLint's `SourceCode.lines`, with its start offset.
+    ///
+    /// The byte order mark is not part of the first line, because ESLint removes it.
+    pub fn lines(&self) -> impl Iterator<Item = (u32, &'c str)> {
+        (0..self.line_count()).map(|line| {
+            let span = self.line_span(line);
+            let text = self.text_of(span);
+            match text.strip_prefix('\u{feff}') {
+                Some(stripped) if line == 0 => (span.start + 3, stripped),
+                _ => (span.start, text),
+            }
+        })
     }
 
     pub fn line_count(&self) -> usize {

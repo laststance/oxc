@@ -1,10 +1,18 @@
 //! Helpers that mirror ESLint's `astUtils`, shared by the rules about spacing and blocks.
 
-use oxc_ast::ast::SwitchCase;
+use std::borrow::Cow;
+
+use schemars::JsonSchema;
+use serde::Deserialize;
+
+use oxc_ast::{
+    AstKind,
+    ast::{BindingPattern, FunctionType, SwitchCase},
+};
 use oxc_parser::{Kind, Token};
 use oxc_span::{GetSpan, Span};
 
-use crate::eslint_parity::SourceCode;
+use crate::{AstNode, eslint_parity::SourceCode};
 
 /// Whether `right` starts on the line where `left` ends, `astUtils.isTokenOnSameLine`.
 ///
@@ -72,4 +80,213 @@ pub fn is_keyword_token(kind: Kind) -> bool {
             | Kind::With
             | Kind::Yield
     )
+}
+
+/// Whether espree calls the token a `Punctuator`.
+fn is_punctuator(kind: Kind) -> bool {
+    kind as u8 >= Kind::Colon as u8 && kind as u8 <= Kind::QuestionDot as u8
+}
+
+/// Whether the token is a part of a template literal, `Template` in espree.
+pub fn is_template(kind: Kind) -> bool {
+    matches!(
+        kind,
+        Kind::NoSubstitutionTemplate
+            | Kind::TemplateHead
+            | Kind::TemplateMiddle
+            | Kind::TemplateTail
+    )
+}
+
+/// Whether two tokens can touch without changing their meaning, `astUtils.canTokensBeAdjacent`.
+///
+/// Fixes call it before they join a token to the next one.
+///
+/// @param right_kind - Kind of the token on the right, or `None` for a comment.
+pub fn can_tokens_be_adjacent(
+    left_kind: Kind,
+    left: &str,
+    right_kind: Option<Kind>,
+    right: &str,
+) -> bool {
+    let right_is_punctuator = right_kind.is_some_and(is_punctuator);
+    if is_punctuator(left_kind) || right_is_punctuator {
+        if is_punctuator(left_kind) && right_is_punctuator {
+            let both = |signs: [&str; 2]| signs.contains(&left) && signs.contains(&right);
+            return !(both(["+", "++"]) || both(["-", "--"]));
+        }
+        if left == "/" && is_punctuator(left_kind) {
+            return !matches!(right_kind, None | Some(Kind::RegExp));
+        }
+        return true;
+    }
+    let is_quoted = |kind: Kind| kind == Kind::Str || is_template(kind);
+    is_quoted(left_kind)
+        || right_kind.is_some_and(is_quoted)
+        || (!left_kind.is_number()
+            && right_kind.is_some_and(Kind::is_number)
+            && right.starts_with('.'))
+        || right_kind.is_none()
+        || right_kind == Some(Kind::PrivateIdentifier)
+}
+
+/// The sides of a `*` that want a space, for the two star spacing rules.
+#[derive(Debug, Clone, Copy)]
+pub struct Sides {
+    pub before: bool,
+    pub after: bool,
+}
+
+impl Sides {
+    /// Replaces the sides that a config sets.
+    pub fn with(self, before: Option<bool>, after: Option<bool>) -> Self {
+        Self { before: before.unwrap_or(self.before), after: after.unwrap_or(self.after) }
+    }
+}
+
+/// The named styles that both star spacing rules accept.
+#[derive(Debug, Clone, Copy, Deserialize, JsonSchema)]
+#[serde(rename_all = "lowercase")]
+pub enum StarPreset {
+    Before,
+    After,
+    Both,
+    Neither,
+}
+
+impl StarPreset {
+    pub fn sides(self) -> Sides {
+        let (before, after) = match self {
+            Self::Before => (true, false),
+            Self::After => (false, true),
+            Self::Both => (true, true),
+            Self::Neither => (false, false),
+        };
+        Sides { before, after }
+    }
+}
+
+/// A node of the ESTree that ESLint walks: its `type` and `range`.
+pub type EstreeNode = (Cow<'static, str>, Span);
+
+/// Adds the ESTree nodes that an Oxc node stands for, under ESLint's type names and ranges.
+///
+/// Rules that call `sourceCode.getNodeByRangeIndex` need it. Oxc names and nests some nodes
+/// differently, and ESTree has no node for parentheses or parameter lists.
+pub fn push_estree_nodes(node: &AstNode<'_>, nodes: &mut Vec<EstreeNode>) {
+    let span = node.kind().span();
+    let name: &'static str = match node.kind() {
+        AstKind::ParenthesizedExpression(_)
+        | AstKind::Elision(_)
+        | AstKind::Hashbang(_)
+        | AstKind::CatchParameter(_)
+        | AstKind::FormalParameters(_)
+        | AstKind::WithClause(_) => {
+            // A typed name ends after its type annotation in ESTree
+            if let AstKind::CatchParameter(parameter) = node.kind()
+                && parameter.type_annotation.is_some()
+            {
+                push_pattern(&parameter.pattern, span, nodes);
+            }
+            return;
+        }
+        AstKind::IdentifierName(_)
+        | AstKind::IdentifierReference(_)
+        | AstKind::BindingIdentifier(_)
+        | AstKind::LabelIdentifier(_)
+        | AstKind::TSIndexSignatureName(_)
+        | AstKind::TSThisParameter(_) => "Identifier",
+        AstKind::BooleanLiteral(_)
+        | AstKind::NullLiteral(_)
+        | AstKind::NumericLiteral(_)
+        | AstKind::StringLiteral(_)
+        | AstKind::BigIntLiteral(_)
+        | AstKind::RegExpLiteral(_) => "Literal",
+        AstKind::ObjectProperty(_)
+        | AstKind::ObjectMethodProperty(_)
+        | AstKind::BindingProperty(_)
+        | AstKind::AssignmentTargetPropertyIdentifier(_)
+        | AstKind::AssignmentTargetPropertyProperty(_) => "Property",
+        AstKind::ComputedMemberExpression(_)
+        | AstKind::StaticMemberExpression(_)
+        | AstKind::PrivateFieldExpression(_) => "MemberExpression",
+        AstKind::ImportMeta(_) | AstKind::NewTarget(_) => "MetaProperty",
+        AstKind::PrivateInExpression(_) => "BinaryExpression",
+        AstKind::ArrayAssignmentTarget(_) => "ArrayPattern",
+        AstKind::ObjectAssignmentTarget(_) => "ObjectPattern",
+        AstKind::AssignmentTargetRest(_)
+        | AstKind::BindingRestElement(_)
+        | AstKind::FormalParameterRest(_) => "RestElement",
+        AstKind::AssignmentTargetWithDefault(_) => "AssignmentPattern",
+        AstKind::Directive(_) => "ExpressionStatement",
+        AstKind::FunctionBody(_) => "BlockStatement",
+        AstKind::ExportDeclaration(_) | AstKind::ExportFromDeclaration(_) => {
+            "ExportNamedDeclaration"
+        }
+        AstKind::TSExternalModuleDeclaration(_)
+        | AstKind::TSNamespaceDeclaration(_)
+        | AstKind::TSGlobalDeclaration(_) => "TSModuleDeclaration",
+        AstKind::TSImportTypeQualifiedName(_) => "TSQualifiedName",
+        AstKind::Function(function) => match function.r#type {
+            FunctionType::FunctionDeclaration => "FunctionDeclaration",
+            FunctionType::FunctionExpression => "FunctionExpression",
+            FunctionType::TSDeclareFunction => "TSDeclareFunction",
+            FunctionType::TSEmptyBodyFunctionExpression => "TSEmptyBodyFunctionExpression",
+        },
+        AstKind::Class(class) if class.is_expression() => "ClassExpression",
+        AstKind::Class(_) => "ClassDeclaration",
+        AstKind::MethodDefinition(method) if method.r#type.is_abstract() => {
+            "TSAbstractMethodDefinition"
+        }
+        AstKind::PropertyDefinition(property) if property.r#type.is_abstract() => {
+            "TSAbstractPropertyDefinition"
+        }
+        AstKind::AccessorProperty(property) if property.r#type.is_abstract() => {
+            "TSAbstractAccessorProperty"
+        }
+        // ESTree includes the backtick, `}` or `${` around the text
+        AstKind::TemplateElement(element) => {
+            let end = span.end + if element.tail { 1 } else { 2 };
+            nodes.push(("TemplateElement".into(), Span::new(span.start - 1, end)));
+            return;
+        }
+        AstKind::VariableDeclarator(declarator) => {
+            nodes.push(("VariableDeclarator".into(), span));
+            if let Some(annotation) = &declarator.type_annotation {
+                let typed = Span::new(declarator.id.span().start, annotation.span.end);
+                push_pattern(&declarator.id, typed, nodes);
+            }
+            return;
+        }
+        // Only a default value or a modifier makes a parameter a node of its own
+        AstKind::FormalParameter(parameter) => {
+            if parameter.accessibility.is_some() || parameter.readonly || parameter.r#override {
+                nodes.push(("TSParameterProperty".into(), span));
+            }
+            if parameter.initializer.is_some() {
+                let pattern = Span::new(parameter.pattern.span().start, span.end);
+                nodes.push(("AssignmentPattern".into(), pattern));
+            } else if parameter.type_annotation.is_some() {
+                push_pattern(&parameter.pattern, span, nodes);
+            }
+            return;
+        }
+        // The rest have the same name in both trees
+        kind => {
+            nodes.push((format!("{:?}", kind.ty()).into(), span));
+            return;
+        }
+    };
+    nodes.push((name.into(), span));
+}
+
+/// Adds a destructuring pattern or a name under a range that includes its type annotation.
+fn push_pattern(pattern: &BindingPattern<'_>, span: Span, nodes: &mut Vec<EstreeNode>) {
+    let name = match pattern {
+        BindingPattern::BindingIdentifier(_) => "Identifier",
+        BindingPattern::ObjectPattern(_) => "ObjectPattern",
+        BindingPattern::ArrayPattern(_) => "ArrayPattern",
+        BindingPattern::AssignmentPattern(_) => "AssignmentPattern",
+    };
+    nodes.push((name.into(), span));
 }
