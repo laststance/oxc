@@ -7332,6 +7332,14 @@ impl RuleRunner for crate::eslint_parity::rules::react::jsx_equals_spacing::JsxE
 }
 
 impl RuleRunner
+    for crate::eslint_parity::rules::react::jsx_first_prop_new_line::JsxFirstPropNewLine
+{
+    const NODE_TYPES: Option<&AstTypesBitset> =
+        Some(&AstTypesBitset::from_types(&[AstType::JSXOpeningElement]));
+    const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::Run;
+}
+
+impl RuleRunner
     for crate::eslint_parity::rules::sort_keys_custom_order::export_object_keys::ExportObjectKeys
 {
     const NODE_TYPES: Option<&AstTypesBitset> = None;
