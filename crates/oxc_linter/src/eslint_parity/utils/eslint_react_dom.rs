@@ -620,7 +620,11 @@ pub fn import_fix(ctx: &LintContext, name: &str, source: &str) -> ImportFix {
         .or_else(|| program.hashbang.as_ref().map(|hashbang| hashbang.span.end));
     match last_comment {
         Some(end) => ImportFix::Add { at: end, text: format!("{eol}{import}") },
-        None => ImportFix::Add { at: 0, text: format!("{import}{eol}") },
+        None => {
+            // A byte order mark stays first in the file
+            let at = if text.starts_with('\u{feff}') { 3 } else { 0 };
+            ImportFix::Add { at, text: format!("{import}{eol}") }
+        }
     }
 }
 

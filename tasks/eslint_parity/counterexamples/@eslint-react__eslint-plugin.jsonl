@@ -1,0 +1,1 @@
+{"id":"012ad7a64a18ae6b","rule":"dom-no-render","code":"﻿\nReactDOM.render(a, b);","options":[],"settings":{},"language":{"parser":"@typescript-eslint/parser","jsx":true,"sourceType":"module","globals":{},"parserOptions":{}},"kind":"linter","from":"add-case.mjs"}
