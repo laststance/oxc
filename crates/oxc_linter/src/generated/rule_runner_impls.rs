@@ -7486,6 +7486,12 @@ impl RuleRunner for crate::eslint_parity::rules::react::jsx_no_target_blank::Jsx
     const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::Run;
 }
 
+impl RuleRunner for crate::eslint_parity::rules::react::jsx_no_undef::JsxNoUndef {
+    const NODE_TYPES: Option<&AstTypesBitset> =
+        Some(&AstTypesBitset::from_types(&[AstType::JSXOpeningElement]));
+    const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::Run;
+}
+
 impl RuleRunner
     for crate::eslint_parity::rules::react::jsx_one_expression_per_line::JsxOneExpressionPerLine
 {
