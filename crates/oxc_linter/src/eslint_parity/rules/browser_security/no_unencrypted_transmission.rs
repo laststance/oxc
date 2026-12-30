@@ -15,9 +15,10 @@ use crate::{
     eslint_parity::{
         source_code::is_whitespace,
         utils::{
-            browser_security_a::{
+            browser_security::{is_test_file, template_element_span},
+            browser_security_urls::{
                 is_in_scheme_prefix_table, is_loopback_host, is_non_transmitting_url,
-                is_protocol_inspection, is_test_file, template_element_span,
+                is_protocol_inspection,
             },
             ecma_regex::EcmaRegex,
             js_text::literal_value,
@@ -86,7 +87,7 @@ impl Rule for NoUnencryptedTransmission {
 
     fn run_once(&self, ctx: &LintContext<'_>) {
         // Test files are not skipped, they only accept more hosts
-        let in_test = self.0.allow_in_tests && is_test_file(ctx);
+        let in_test = self.0.allow_in_tests && is_test_file(ctx.file_path(), ctx.cwd());
         // An invalid pattern ignores nothing
         let ignored: Vec<_> = self
             .0
@@ -100,8 +101,8 @@ impl Rule for NoUnencryptedTransmission {
             match node.kind() {
                 AstKind::StringLiteral(literal) => {
                     let value = literal_value(literal, ctx);
-                    if is_protocol_inspection(ctx, node.id(), false)
-                        || is_in_scheme_prefix_table(ctx, node.id())
+                    if is_protocol_inspection(node.id(), false, ctx)
+                        || is_in_scheme_prefix_table(node.id(), ctx)
                         || is_namespace_uri(&value)
                         || is_non_transmitting_url(&value)
                         || (in_test && is_loopback_host(&value))

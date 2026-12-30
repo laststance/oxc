@@ -10,7 +10,7 @@ use oxc_span::{GetSpan, Span};
 use crate::{
     AstNode,
     context::LintContext,
-    eslint_parity::SourceCode,
+    eslint_parity::{SourceCode, source_code::is_line_break},
     rule::{Rule, TupleRuleConfig},
 };
 
@@ -197,7 +197,8 @@ fn fixed_text(source_code: &SourceCode, token: Span, range: Span, style: Style) 
     } else {
         let keep_before = style == Style::Before || !before.trim().is_empty();
         let keep_after = style == Style::After || !after.trim().is_empty();
-        let without_breaks = |text: &str| text.replace(['\n', '\r', '\u{2028}', '\u{2029}'], "");
+        let without_breaks =
+            |text: &str| text.chars().filter(|char| !is_line_break(*char)).collect::<String>();
         let new_before = if keep_before { before.to_string() } else { without_breaks(before) };
         let new_after = if keep_after { after.to_string() } else { without_breaks(after) };
         if new_before == before && new_after == after {

@@ -5,7 +5,7 @@ use oxc_macros::declare_oxc_lint;
 use crate::{
     AstNode,
     context::LintContext,
-    eslint_parity::utils::eslint_react_dom::{
+    eslint_parity::utils::eslint_react_jsx::{
         attribute_string, attribute_value_span, find_attribute, is_host_element,
     },
     rule::Rule,
@@ -48,7 +48,7 @@ impl Rule for DomNoStringStyleProp {
             return;
         }
         let Some(style) = find_attribute(element, "style") else { return };
-        if attribute_string(ctx, style).is_some() {
+        if attribute_string(style, ctx).is_some() {
             ctx.diagnostic(
                 OxcDiagnostic::warn("Do not use string style prop. Use an object instead.")
                     .with_label(attribute_value_span(style)),

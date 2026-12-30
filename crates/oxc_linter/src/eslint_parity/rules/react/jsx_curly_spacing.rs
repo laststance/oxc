@@ -13,7 +13,7 @@ use crate::{
     eslint_parity::{
         SourceCode,
         source_code::{is_line_break, is_whitespace},
-        utils::eslint_spacing::token_or_comment_value,
+        utils::eslint_tokens::token_or_comment_value,
     },
     rule::Rule,
 };

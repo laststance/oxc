@@ -12,7 +12,7 @@ use crate::{
         eslint_b::{
             is_start_of_expression_statement, is_undeclared_variable, needs_preceding_semicolon,
         },
-        eslint_blocks::is_parenthesised,
+        eslint_tokens::is_parenthesised,
         estree_nodes::parent,
     },
     fixer::{RuleFix, RuleFixer},

@@ -19,7 +19,7 @@ use crate::{
     context::LintContext,
     eslint_parity::{
         SourceCode,
-        utils::eslint_spacing::{ecma_version, is_keyword},
+        utils::{eslint_tokens::is_keyword, scope_manager::ecma_version},
     },
     rule::{DefaultRuleConfig, Rule},
 };
@@ -294,17 +294,17 @@ impl<'c> Checker<'c, '_> {
             {
                 self.around_first_token(property.span);
             }
-            AstKind::ObjectMethodProperty(property) => {
-                if property.kind != ObjectMethodKind::Method || property.value.r#async {
-                    self.around_accessor_keyword(&property.key);
-                }
+            AstKind::ObjectMethodProperty(property)
+                if property.kind != ObjectMethodKind::Method || property.value.r#async =>
+            {
+                self.around_accessor_keyword(&property.key);
             }
             _ => {}
         }
     }
 
     fn is_keyword(&self, token: &Token) -> bool {
-        is_keyword(token, self.is_typescript, self.ecma_version)
+        is_keyword(token.kind(), self.is_typescript, self.ecma_version)
     }
 
     /// Token types that need a check whatever their text is.

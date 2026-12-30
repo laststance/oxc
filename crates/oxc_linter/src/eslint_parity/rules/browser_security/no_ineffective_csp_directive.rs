@@ -11,7 +11,7 @@ use crate::{
     eslint_parity::{
         source_code::is_whitespace,
         utils::{
-            browser_security_a::{Member, identifier, static_string},
+            browser_security::{Member, identifier, static_string},
             js_text::{js_trim, literal_value},
         },
     },

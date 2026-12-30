@@ -25,17 +25,19 @@ use crate::{
     AstNode,
     config::GlobalValue,
     context::LintContext,
-    eslint_parity::source_code::is_whitespace,
-    eslint_parity::utils::{
-        ast_utils::get_static_property_name,
-        ecma_regex::EcmaRegex,
-        estree::nodes_at,
-        node_ignore::NodeIgnore,
-        scope_manager::{
-            DefinitionKind, Identifier, Reference, ReferenceIndex, ScopeIndex, ScopeKind,
-            ScopeManager, Variable, global_directive,
+    eslint_parity::{
+        source_code::is_whitespace,
+        utils::{
+            ast_utils::get_static_property_name,
+            ecma_regex::EcmaRegex,
+            estree_nodes::nodes_at,
+            node_ignore::NodeIgnore,
+            scope_manager::{
+                DefinitionKind, Identifier, Reference, ReferenceIndex, ScopeIndex, ScopeKind,
+                ScopeManager, Variable, global_directive,
+            },
+            typescript_b::estree_parent,
         },
-        typescript_b::estree_parent,
     },
     fixer::{FixKind, RuleFixer},
 };

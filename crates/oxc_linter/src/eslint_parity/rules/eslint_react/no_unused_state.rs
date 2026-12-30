@@ -4,7 +4,7 @@ use oxc_macros::declare_oxc_lint;
 
 use crate::{
     context::LintContext,
-    eslint_parity::utils::eslint_react::{Settings, callee_name, parent},
+    eslint_parity::utils::eslint_react::{Settings, callee_name, find_variable, parent},
     rule::Rule,
 };
 
@@ -67,10 +67,13 @@ impl Rule for NoUnusedState {
                 continue;
             };
             // `count++` reads the value too, but the original counts it as a write
-            let is_read = ctx
-                .scoping()
-                .get_resolved_references(state.symbol_id())
-                .any(|reference| !reference.is_write());
+            let scopes = ctx.scope_manager();
+            let state_node = AstKind::BindingIdentifier(state);
+            let Some(variable) = find_variable(&state.name, state_node, ctx) else { continue };
+            let is_read = scopes.variables[variable]
+                .references
+                .iter()
+                .any(|reference| !scopes.references[*reference].is_write);
             if !is_read {
                 ctx.diagnostic(
                     OxcDiagnostic::warn(format!(

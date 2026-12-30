@@ -27,7 +27,7 @@ use oxc_syntax::{identifier::is_identifier_name, scope::ScopeFlags};
 use crate::{
     config::GlobalValue,
     context::LintContext,
-    eslint_parity::utils::{estree::estree_span, estree_nodes::is_module},
+    eslint_parity::utils::estree_nodes::{estree_span, is_module},
 };
 
 define_index_type! {
@@ -385,6 +385,10 @@ impl<'a> ScopeManager<'a> {
                         && TS_LIB_TYPES.binary_search(&name).is_ok()));
             if global.is_none() && !is_in_lib {
                 self.scopes[Self::GLOBAL].through.push(reference);
+                // A type of the library is a variable too, only no value can refer to it
+                if is_typescript && TS_LIB_TYPES.binary_search(&name).is_ok() {
+                    self.variable(Self::GLOBAL, name);
+                }
                 continue;
             }
             let variable = self.variable(Self::GLOBAL, name);

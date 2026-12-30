@@ -16,10 +16,11 @@ use crate::{
     AstNode,
     context::{ContextHost, LintContext},
     eslint_parity::utils::{
-        browser_security_b::{
-            BEARER_CREDENTIAL_TERMS, Member, NON_BEARER_SECRET_TERMS, is_test_file, names_secret,
+        browser_security::{Member, is_test_file},
+        browser_security_sensitive::{
+            BEARER_CREDENTIAL_TERMS, NON_BEARER_SECRET_TERMS, names_secret,
         },
-        browser_security_b_storage::{is_idb_database, is_object_store, key_text},
+        browser_security_storage::{is_idb_database, is_object_store, key_text},
         js_text::js_text,
     },
     rule::{DefaultRuleConfig, Rule},
@@ -113,7 +114,7 @@ fn property_name<'a>(key: &'a PropertyKey<'a>, ctx: &LintContext<'a>) -> Option<
         PropertyKey::StaticNumericLiteral(_)
         | PropertyKey::StaticBigIntLiteral(_)
         | PropertyKey::PrivateIdentifier(_) => None,
-        _ => key_text(key.to_expression(), ctx.semantic(), true),
+        _ => key_text(key.to_expression(), ctx, true),
     }
 }
 
@@ -124,17 +125,16 @@ impl Rule for NoSensitiveIndexeddb {
     }
 
     fn should_run(&self, ctx: &ContextHost) -> bool {
-        !(self.0.allow_in_tests && is_test_file(ctx.file_path()))
+        !(self.0.allow_in_tests && is_test_file(ctx.file_path(), ctx.cwd()))
     }
 
     fn run<'a>(&self, node: &AstNode<'a>, ctx: &LintContext<'a>) {
         let AstKind::CallExpression(call) = node.kind() else { return };
         let Some(callee) = Member::of(&call.callee) else { return };
-        let semantic = ctx.semantic();
-        let Some(method) = callee.member_name(Some(semantic)) else { return };
+        let Some(method) = callee.member_name(Some(ctx)) else { return };
         let argument = |index: usize| call.arguments.get(index).and_then(Argument::as_expression);
         let check_argument = |index| {
-            if let Some(name) = argument(index).and_then(|name| key_text(name, semantic, true)) {
+            if let Some(name) = argument(index).and_then(|name| key_text(name, ctx, true)) {
                 self.check(&name, call.span, ctx);
             }
         };
@@ -146,8 +146,8 @@ impl Rule for NoSensitiveIndexeddb {
             return;
         }
         // The `idb` package takes the store name first: `database.put(store, value, key)`
-        let via_wrapper = is_idb_database(callee.object, semantic);
-        if !via_wrapper && !is_object_store(callee.object, semantic, 3) {
+        let via_wrapper = is_idb_database(callee.object, ctx);
+        if !via_wrapper && !is_object_store(callee.object, ctx, 3) {
             return;
         }
         if via_wrapper {

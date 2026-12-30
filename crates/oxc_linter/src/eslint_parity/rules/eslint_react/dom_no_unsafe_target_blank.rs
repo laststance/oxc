@@ -9,7 +9,7 @@ use oxc_span::GetSpan;
 use crate::{
     AstNode,
     context::LintContext,
-    eslint_parity::utils::eslint_react_dom::{attribute_string, dom_element_type, find_attribute},
+    eslint_parity::utils::eslint_react_jsx::{attribute_string, dom_element_type, find_attribute},
     fixer::RuleFixer,
     rule::{DefaultRuleConfig, Rule},
 };
@@ -58,11 +58,11 @@ impl Rule for DomNoUnsafeTargetBlank {
 
     fn run<'a>(&self, node: &AstNode<'a>, ctx: &LintContext<'a>) {
         let AstKind::JSXElement(element) = node.kind() else { return };
-        if dom_element_type(ctx, element) != "a" {
+        if dom_element_type(element, ctx) != "a" {
             return;
         }
         let value_of = |name: &str| {
-            find_attribute(element, name).and_then(|attribute| attribute_string(ctx, attribute))
+            find_attribute(element, name).and_then(|attribute| attribute_string(attribute, ctx))
         };
         let external = lazy_regex::regex!(r"^(?:(?-u:\w)+:|//)");
         if value_of("target").is_none_or(|target| target != "_blank")
@@ -83,7 +83,7 @@ impl Rule for DomNoUnsafeTargetBlank {
             Some(rel) => {
                 let noreferrer = lazy_regex::regex!(r"(?-u:\b)noreferrer(?-u:\b)");
                 let noopener = lazy_regex::regex!(r"(?-u:\b)noopener(?-u:\b)");
-                let is_safe = attribute_string(ctx, rel).is_some_and(|value| {
+                let is_safe = attribute_string(rel, ctx).is_some_and(|value| {
                     noreferrer.is_match(&value) || self.allow_referrer && noopener.is_match(&value)
                 });
                 if is_safe {

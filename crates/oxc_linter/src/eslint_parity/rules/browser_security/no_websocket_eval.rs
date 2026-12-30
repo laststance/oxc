@@ -6,8 +6,9 @@ use oxc_macros::declare_oxc_lint;
 
 use crate::{
     context::LintContext,
-    eslint_parity::utils::browser_security_a::{
-        PayloadResolver, PayloadSource, SkipTests, dynamic_code_sink, is_test_file,
+    eslint_parity::utils::{
+        browser_security::{SkipTests, is_test_file},
+        browser_security_sinks::{PayloadResolver, PayloadSource, dynamic_code_sink},
     },
     rule::{DefaultRuleConfig, Rule},
 };
@@ -56,7 +57,7 @@ impl Rule for NoWebsocketEval {
     }
 
     fn run_once(&self, ctx: &LintContext<'_>) {
-        if self.0.allow_in_tests && is_test_file(ctx) {
+        if self.0.allow_in_tests && is_test_file(ctx.file_path(), ctx.cwd()) {
             return;
         }
         let payloads = PayloadResolver::new(ctx);
@@ -66,7 +67,7 @@ impl Rule for NoWebsocketEval {
                 AstKind::NewExpression(new) => (new.span, &new.callee, &new.arguments, true),
                 _ => continue,
             };
-            let Some(sink) = dynamic_code_sink(ctx, callee, arguments, !is_new) else { continue };
+            let Some(sink) = dynamic_code_sink(callee, arguments, !is_new, ctx) else { continue };
             let reads_socket = sink
                 .code_arguments
                 .iter()

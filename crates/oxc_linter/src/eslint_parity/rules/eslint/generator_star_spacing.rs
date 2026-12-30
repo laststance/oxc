@@ -10,7 +10,7 @@ use oxc_span::Span;
 use crate::{
     AstNode,
     context::LintContext,
-    eslint_parity::utils::eslint_blocks::{Sides, StarPreset},
+    eslint_parity::utils::eslint_tokens::{Sides, StarPreset},
     rule::{DefaultRuleConfig, Rule},
 };
 

@@ -7,14 +7,13 @@ use oxc_ast::{
 };
 use oxc_diagnostics::OxcDiagnostic;
 use oxc_macros::declare_oxc_lint;
-use oxc_semantic::NodeId;
 use oxc_span::{GetSpan, Span};
 
 use crate::{
     AstNode,
     context::LintContext,
-    eslint_parity::utils::eslint_react_dom::{
-        es_parent, is_function, resolve_value, unwrap, unwrap_expression,
+    eslint_parity::utils::eslint_react::{
+        Definition, first_definition, is_function, parent, unwrap, unwrap_expression,
     },
     rule::Rule,
 };
@@ -113,15 +112,14 @@ fn directive_message(spelling: Option<Spelling>, name: &str, in_function: bool) 
 }
 
 /// Where `async` goes in front of a function, if anywhere.
-fn async_position<'a>(ctx: &LintContext<'a>, node: &AstNode<'a>) -> Option<u32> {
-    let AstKind::Function(function) = node.kind() else { return Some(node.kind().span().start) };
-    let parent = es_parent(ctx, node.id()).map(AstNode::kind);
-    match parent {
-        Some(AstKind::ObjectMethodProperty(property)) => {
+fn async_position<'a>(node: AstKind<'a>, ctx: &LintContext<'a>) -> Option<u32> {
+    let AstKind::Function(function) = node else { return Some(node.span().start) };
+    match parent(node, ctx) {
+        AstKind::ObjectMethodProperty(property) => {
             // Getters and setters cannot be `async`
             (property.kind == ObjectMethodKind::Method).then_some(property.span.start)
         }
-        Some(AstKind::MethodDefinition(method)) => {
+        AstKind::MethodDefinition(method) => {
             if method.kind != MethodDefinitionKind::Method {
                 return None;
             }
@@ -163,7 +161,7 @@ fn require_async<'a>(ctx: &LintContext<'a>, node: AstKind<'a>, message: &'static
         return;
     }
     let diagnostic = OxcDiagnostic::warn(message).with_label(node.span());
-    match async_position(ctx, ctx.nodes().get_node(node.node_id())) {
+    match async_position(node, ctx) {
         Some(at) => ctx.diagnostic_with_fix(diagnostic, |fixer| {
             fixer.insert_text_before_range(Span::empty(at), "async ").with_message("Add `async`.")
         }),
@@ -193,8 +191,8 @@ fn check_function<'a>(ctx: &LintContext<'a>, node: AstKind<'a>, body: &FunctionB
 }
 
 /// The function that an exported name stands for.
-fn require_async_name<'a>(ctx: &LintContext<'a>, name: &str, at: NodeId) {
-    if let Some(value) = resolve_value(ctx, name, at) {
+fn require_async_name<'a>(name: AstKind<'a>, ctx: &LintContext<'a>) {
+    if let Some(value) = first_definition(name, ctx).and_then(Definition::value) {
         require_async(ctx, value, FILE);
     }
 }
@@ -233,9 +231,7 @@ impl Rule for RscFunctionDefinition {
                 let declaration = &export.declaration;
                 if let Some(expression) = declaration.as_expression() {
                     match unwrap_expression(expression) {
-                        AstKind::IdentifierReference(name) => {
-                            require_async_name(ctx, &name.name, name.node_id.get());
-                        }
+                        name @ AstKind::IdentifierReference(_) => require_async_name(name, ctx),
                         value => require_async(ctx, value, FILE),
                     }
                 } else if let oxc_ast::ast::ExportDefaultDeclarationKind::FunctionDeclaration(
@@ -261,7 +257,7 @@ impl Rule for RscFunctionDefinition {
             AstKind::ExportNamedDeclaration(export) if is_server_file() => {
                 for specifier in &export.specifiers {
                     if let ModuleExportName::IdentifierReference(name) = &specifier.local {
-                        require_async_name(ctx, &name.name, name.node_id.get());
+                        require_async_name(AstKind::IdentifierReference(name), ctx);
                     }
                 }
             }

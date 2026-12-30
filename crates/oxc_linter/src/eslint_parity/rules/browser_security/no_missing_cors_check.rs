@@ -16,10 +16,9 @@ use crate::{
     AstNode,
     context::{ContextHost, LintContext},
     eslint_parity::utils::{
-        browser_security_b::{
-            Member, estree_ancestors, is_test_file, key_name, resolve_initializer, static_string,
-        },
-        browser_security_b_server::{holds_request_origin, is_cors_call},
+        browser_security::{Member, estree_ancestors, is_test_file, key_name, static_string},
+        browser_security_scope::resolve_initializer,
+        browser_security_server::{holds_request_origin, is_cors_call},
         ecma_regex::EcmaRegex,
     },
     rule::{DefaultRuleConfig, Rule},
@@ -98,7 +97,7 @@ fn is_origin_key(key: &str) -> bool {
 
 /// Whether something between the call and its function makes it conditional.
 fn is_guarded(node_id: NodeId, ctx: &LintContext<'_>) -> bool {
-    estree_ancestors(node_id, ctx.semantic())
+    estree_ancestors(node_id, ctx)
         .find_map(|parent| match parent {
             AstKind::IfStatement(_)
             | AstKind::ConditionalExpression(_)
@@ -127,7 +126,7 @@ impl NoMissingCorsCheck {
 
     /// `cors()` or `cors({ … })` without an `origin` key.
     fn check_missing_origin<'a>(&self, call: &'a CallExpression<'a>, ctx: &LintContext<'a>) {
-        if !is_cors_call(call, ctx.semantic()) {
+        if !is_cors_call(call, ctx) {
             return;
         }
         let is_missing = match call.arguments.first() {
@@ -152,9 +151,7 @@ impl NoMissingCorsCheck {
 
     /// `cors({ origin: "*" })` and `cors({ origin: true })`.
     fn check_wildcard_origin<'a>(&self, call: &'a CallExpression<'a>, ctx: &LintContext<'a>) {
-        if !is_cors_call(call, ctx.semantic())
-            || self.is_trusted(call, ctx)
-            || self.is_ignored(call.span, ctx)
+        if !is_cors_call(call, ctx) || self.is_trusted(call, ctx) || self.is_ignored(call.span, ctx)
         {
             return;
         }
@@ -177,9 +174,7 @@ impl NoMissingCorsCheck {
                 continue;
             }
             let (options, is_inline): (Option<&'a Expression<'a>>, bool) = match argument {
-                Expression::Identifier(identifier) => {
-                    (resolve_initializer(identifier, ctx.semantic()), false)
-                }
+                Expression::Identifier(identifier) => (resolve_initializer(identifier, ctx), false),
                 argument => (Some(argument), true),
             };
             let Some(Expression::ObjectExpression(object)) = options else { continue };
@@ -222,7 +217,7 @@ impl NoMissingCorsCheck {
             return;
         }
         let span = value.without_parentheses().span();
-        if holds_request_origin(value, ctx.semantic()) && !is_guarded(node.id(), ctx) {
+        if holds_request_origin(value, ctx) && !is_guarded(node.id(), ctx) {
             report(
                 "Reflecting the request Origin header unchecked allows every origin",
                 VALIDATE_HEADER,
@@ -249,7 +244,7 @@ impl Rule for NoMissingCorsCheck {
     }
 
     fn should_run(&self, ctx: &ContextHost) -> bool {
-        !(self.0.0.allow_in_tests && is_test_file(ctx.file_path()))
+        !(self.0.0.allow_in_tests && is_test_file(ctx.file_path(), ctx.cwd()))
     }
 
     fn run<'a>(&self, node: &AstNode<'a>, ctx: &LintContext<'a>) {
