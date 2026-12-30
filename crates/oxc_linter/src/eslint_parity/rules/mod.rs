@@ -19,6 +19,7 @@ pub(crate) mod eslint_react {
     pub mod no_create_ref;
     pub mod no_set_state_in_component_did_mount;
     pub mod no_set_state_in_component_did_update;
+    pub mod no_set_state_in_component_will_update;
     pub mod no_unsafe_component_will_mount;
     pub mod no_unsafe_component_will_receive_props;
     pub mod no_unsafe_component_will_update;
