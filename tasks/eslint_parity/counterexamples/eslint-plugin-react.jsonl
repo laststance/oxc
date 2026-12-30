@@ -1,0 +1,2 @@
+{"id":"dc57e1d804b22348","rule":"jsx-equals-spacing","code":"<App a /*c*/ = /*d*/ \"e\" b\n=\n{1} a:c ={<b d = \"1\"/>} é =<></> />","options":[],"settings":{},"language":{"jsx":true,"sourceType":"module","globals":{},"parserOptions":{}},"kind":"linter","from":"add-case.mjs"}
+{"id":"763ced081a83e50a","rule":"jsx-equals-spacing","code":"<App a/*c*/=/*d*/\"e\" data-x\t={1} {...y} />","options":["always"],"settings":{},"language":{"jsx":true,"sourceType":"module","globals":{},"parserOptions":{}},"kind":"linter","from":"add-case.mjs"}
