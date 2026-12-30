@@ -9058,3 +9058,8 @@ impl RuleRunner for crate::eslint_parity::rules::typescript::unified_signatures:
     ]));
     const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::Run;
 }
+
+impl RuleRunner for crate::eslint_parity::rules::typescript::use_unknown_in_catch_callback_variable::UseUnknownInCatchCallbackVariable {
+    const NODE_TYPES: Option<&AstTypesBitset> = Some(&AstTypesBitset::from_types(&[AstType::CallExpression]));
+    const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::Run;
+}

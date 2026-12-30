@@ -538,4 +538,5 @@ pub(crate) mod typescript {
     pub mod typedef;
     pub mod unbound_method;
     pub mod unified_signatures;
+    pub mod use_unknown_in_catch_callback_variable;
 }
