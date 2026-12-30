@@ -1,0 +1,261 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+1:22-1:31 Array.prototype.forEach() expects no useless return value from arrow function.
+1:29-1:35 Array.prototype.filter() expects a return value from function 'bar'.
+1:14-1:16 Array.prototype.every() expects a return value from arrow function.
+1:15-1:23 Array.from() expects a return value from function.
+1:12-1:24 Array.prototype.filter() expects a return value from function 'foo'.
+1:13-1:25 Array.prototype.flatMap() expects a return value from function 'foo'.
+1:17-1:25 Array.prototype.reduceRight() expects a return value from function.
+1:17-1:25 Array.prototype.every() expects a return value from function.
+1:19-1:31 Array.prototype.findLastIndex() expects a return value from function 'foo'.
+1:15-1:17 Array.prototype.forEach() expects no useless return value from arrow function.
+1:41-1:50 Array.prototype.forEach() expects no useless return value from function 'bar'.
+1:22-1:41 Array.prototype.forEach() expects no useless return value from arrow function.
+1:9-1:17 Array.prototype.map() expects a return value from function.
+1:19-1:31 Array.prototype.every() expects a return value from function 'foo'.
+1:20-1:28 Array.fromAsync() expects a return value from function.
+1:15-1:23 Array.prototype.findIndex() expects a return value from function.
+1:11-1:23 Array.prototype.every() expects a value to be returned at the end of function 'foo'.
+1:14-1:26 Array.prototype.every() expects a return value from function 'foo'.
+1:23-1:25 Array.fromAsync() expects a return value from arrow function.
+1:17-1:25 Array.prototype.reduceRight() expects a return value from function.
+1:22-1:32 Array.prototype.forEach() expects no useless return value from arrow function.
+1:14-1:16 Array.prototype.every() expects a return value from arrow function.
+1:12-1:24 Array.prototype.filter() expects a return value from function 'foo'.
+1:12-1:24 Array.prototype.reduce() expects a return value from function 'foo'.
+2:1-3:4 Array.fromAsync() expects a return value from async function 'foo'.
+1:37-1:52 Array.prototype.forEach() expects no useless return value from arrow function.
+1:40-1:49 Array.prototype.forEach() expects no useless return value from function.
+1:9-1:21 Array.prototype.map() expects a return value from function 'foo'.
+1:24-1:36 Array.prototype.toSorted() expects a return value from function 'foo'.
+1:22-1:37 Array.prototype.forEach() expects no useless return value from arrow function.
+1:15-1:23 Array.from() expects a return value from function.
+1:9-1:17 Array.prototype.map() expects a return value from function.
+1:29-1:36 Array.prototype.filter() expects a return value from function 'foo'.
+1:59-1:68 Array.prototype.forEach() expects no useless return value from function.
+1:40-1:57 Array.prototype.forEach() expects no useless return value from function.
+1:10-1:22 Array.prototype.find() expects a return value from function 'foo'.
+1:10-1:12 Array.prototype.map() expects a return value from arrow function.
+1:417-1:419 Array.from() expects a return value from arrow function.
+1:443-1:452 Array.from() expects a return value from function.
+1:488-1:490 Array.fromAsync() expects a return value from async arrow function.
+1:540-1:542 Array.prototype.reduce() expects a return value from arrow function.
+1:561-1:563 Array.prototype.sort() expects a value to be returned at the end of arrow function.
+1:645-1:647 Array.prototype.map() expects a return value from arrow function.
+1:663-1:665 Array.prototype.map() expects a return value from arrow function.
+1:683-1:685 Array.prototype.map() expects a return value from arrow function.
+1:702-1:711 Array.prototype.map() expects a return value from function.
+1:741-1:750 Array.prototype.map() expects a return value from function.
+1:776-1:778 Array.prototype.map() expects a return value from arrow function.
+1:846-1:848 Array.prototype.find() expects a value to be returned at the end of arrow function.
+1:947-1:956 Array.prototype.map() expects a return value from function.
+1:10-1:18 Array.prototype.find() expects a return value from function.
+1:10-1:22 Array.prototype.find() expects a return value from function 'foo'.
+1:21-1:23 Array.from() expects a return value from arrow function.
+1:25-1:27 Array.prototype.forEach() expects no useless return value from arrow function.
+1:21-1:28 Array.prototype.filter() expects a return value from arrow function.
+1:20-1:32 Array.from() expects a return value from function 'foo'.
+1:37-1:39 Array.prototype.filter() expects a return value from arrow function.
+1:26-1:28 Array.prototype.filter() expects a return value from arrow function.
+1:10-1:12 Array.prototype.map() expects a return value from arrow function.
+1:42-1:48 Array.prototype.filter() expects a return value from function 'f'.
+1:417-1:419 Array.from() expects a return value from arrow function.
+1:443-1:452 Array.from() expects a return value from function.
+1:488-1:490 Array.fromAsync() expects a return value from async arrow function.
+1:540-1:542 Array.prototype.reduce() expects a return value from arrow function.
+1:561-1:563 Array.prototype.sort() expects a value to be returned at the end of arrow function.
+1:645-1:647 Array.prototype.map() expects a return value from arrow function.
+1:663-1:665 Array.prototype.map() expects a return value from arrow function.
+1:683-1:685 Array.prototype.map() expects a return value from arrow function.
+1:702-1:711 Array.prototype.map() expects a return value from function.
+1:741-1:750 Array.prototype.map() expects a return value from function.
+1:776-1:778 Array.prototype.map() expects a return value from arrow function.
+1:846-1:848 Array.prototype.find() expects a value to be returned at the end of arrow function.
+1:947-1:956 Array.prototype.map() expects a return value from function.
+1:24-1:31 Array.prototype.every() expects a return value from function.
+1:10-1:18 Array.prototype.sort() expects a return value from function.
+2:4-2:6 Array.prototype.filter() expects a return value from arrow function.
+1:17-1:19 Array.prototype.forEach() expects no useless return value from arrow function.
+1:14-1:26 Array.prototype.toSorted() expects a return value from function 'foo'.
+1:31-1:38 Array.prototype.every() expects a return value from function.
+1:44-1:51 Array.prototype.every() expects a return value from function.
+1:12-1:20 Array.prototype.filter() expects a return value from function.
+1:15-1:17 Array.prototype.forEach() expects no useless return value from arrow function.
+1:11-1:19 Array.prototype.every() expects a return value from function.
+1:19-1:31 Array.prototype.every() expects a return value from function 'foo'.
+1:15-1:23 Array.prototype.every() expects a return value from function.
+1:31-1:39 Array.prototype.every() expects a return value from function.
+1:20-1:32 Array.prototype.sort() expects a return value from function 'foo'.
+1:14-1:22 Array.prototype.toSorted() expects a return value from function.
+2:13-2:15 Array.prototype.forEach() expects no useless return value from arrow function.
+1:22-1:24 Array.from() expects a return value from arrow function.
+1:28-1:35 Array.prototype.every() expects a return value from function 'foo'.
+1:11-1:19 Array.prototype.every() expects a value to be returned at the end of function.
+1:17-1:29 Array.prototype.reduceRight() expects a return value from function 'foo'.
+1:11-1:19 Array.prototype.every() expects a value to be returned at the end of function.
+1:31-1:38 Array.prototype.every() expects a return value from function.
+1:22-1:31 Array.prototype.forEach() expects no useless return value from arrow function.
+1:15-1:17 Array.prototype.forEach() expects no useless return value from arrow function.
+1:17-1:29 Array.from() expects a return value from function 'bar'.
+1:10-1:18 Array.prototype.some() expects a return value from function.
+1:11-1:23 Array.prototype.every() expects a value to be returned at the end of function 'foo'.
+1:10-1:12 Array.prototype.map() expects a return value from arrow function.
+1:42-1:48 Array.prototype.filter() expects a return value from function 'f'.
+1:417-1:419 Array.from() expects a return value from arrow function.
+1:443-1:452 Array.from() expects a return value from function.
+1:488-1:490 Array.fromAsync() expects a return value from async arrow function.
+1:540-1:542 Array.prototype.reduce() expects a return value from arrow function.
+1:561-1:563 Array.prototype.sort() expects a value to be returned at the end of arrow function.
+1:645-1:647 Array.prototype.map() expects a return value from arrow function.
+1:663-1:665 Array.prototype.map() expects a return value from arrow function.
+1:683-1:685 Array.prototype.map() expects a return value from arrow function.
+1:702-1:711 Array.prototype.map() expects a return value from function.
+1:741-1:750 Array.prototype.map() expects a return value from function.
+1:776-1:778 Array.prototype.map() expects a return value from arrow function.
+1:846-1:848 Array.prototype.find() expects a value to be returned at the end of arrow function.
+1:947-1:956 Array.prototype.map() expects a return value from function.
+1:29-1:31 Array.fromAsync() expects a return value from async arrow function.
+1:11-1:19 Array.prototype.every() expects a return value from function.
+1:20-1:28 Array.from() expects a return value from function.
+1:13-1:21 Array.prototype.flatMap() expects a return value from function.
+1:18-1:20 Array.prototype.filter() expects a return value from arrow function.
+1:11-1:19 Array.prototype.every() expects a value to be returned at the end of function.
+1:37-1:46 Array.prototype.forEach() expects no useless return value from arrow function.
+1:10-1:22 Array.prototype.sort() expects a return value from function 'foo'.
+1:23-1:32 Array.from() expects a return value from function.
+1:14-1:26 Array.prototype.findLast() expects a return value from function 'foo'.
+1:17-1:29 Array.prototype.every() expects a return value from function 'foo'.
+1:14-1:22 Array.prototype.every() expects a return value from function.
+1:35-1:42 Array.prototype.every() expects a return value from function 'foo'.
+1:48-1:55 Array.prototype.every() expects a return value from function 'foo'.
+1:11-1:22 Array.prototype.every() expects a value to be returned at the end of function 'cb'.
+1:12-2:1 Array.prototype.filter() expects a return value from function.
+1:10-1:12 Array.prototype.map() expects a return value from arrow function.
+1:42-1:48 Array.prototype.filter() expects a return value from function 'f'.
+1:65-1:67 Array.prototype.forEach() expects no useless return value from arrow function.
+1:84-1:86 Array.prototype.forEach() expects no useless return value from arrow function.
+1:108-1:110 Array.prototype.forEach() expects no useless return value from arrow function.
+1:134-1:142 Array.prototype.forEach() expects no useless return value from arrow function.
+1:164-1:173 Array.prototype.forEach() expects no useless return value from arrow function.
+1:202-1:215 Array.prototype.forEach() expects no useless return value from function.
+1:232-1:234 Array.prototype.forEach() expects no useless return value from arrow function.
+1:254-1:256 Array.prototype.forEach() expects no useless return value from arrow function.
+1:278-1:280 Array.prototype.forEach() expects no useless return value from arrow function.
+1:298-1:300 Array.prototype.forEach() expects no useless return value from arrow function.
+1:324-1:326 Array.prototype.forEach() expects no useless return value from arrow function.
+1:380-1:382 Array.prototype.forEach() expects no useless return value from arrow function.
+1:417-1:419 Array.from() expects a return value from arrow function.
+1:443-1:452 Array.from() expects a return value from function.
+1:488-1:490 Array.fromAsync() expects a return value from async arrow function.
+1:540-1:542 Array.prototype.reduce() expects a return value from arrow function.
+1:561-1:563 Array.prototype.sort() expects a value to be returned at the end of arrow function.
+1:645-1:647 Array.prototype.map() expects a return value from arrow function.
+1:663-1:665 Array.prototype.map() expects a return value from arrow function.
+1:683-1:685 Array.prototype.map() expects a return value from arrow function.
+1:702-1:711 Array.prototype.map() expects a return value from function.
+1:741-1:750 Array.prototype.map() expects a return value from function.
+1:776-1:778 Array.prototype.map() expects a return value from arrow function.
+1:846-1:848 Array.prototype.find() expects a value to be returned at the end of arrow function.
+1:947-1:956 Array.prototype.map() expects a return value from function.
+1:16-1:18 Array.prototype.filter() expects a return value from arrow function.
+1:17-1:19 Array.prototype.forEach() expects no useless return value from arrow function.
+1:16-1:18 Array.prototype.filter() expects a return value from arrow function.
+1:10-1:12 Array.prototype.map() expects a return value from arrow function.
+1:42-1:48 Array.prototype.filter() expects a return value from function 'f'.
+1:65-1:67 Array.prototype.forEach() expects no useless return value from arrow function.
+1:108-1:110 Array.prototype.forEach() expects no useless return value from arrow function.
+1:134-1:142 Array.prototype.forEach() expects no useless return value from arrow function.
+1:164-1:173 Array.prototype.forEach() expects no useless return value from arrow function.
+1:232-1:234 Array.prototype.forEach() expects no useless return value from arrow function.
+1:254-1:256 Array.prototype.forEach() expects no useless return value from arrow function.
+1:278-1:280 Array.prototype.forEach() expects no useless return value from arrow function.
+1:298-1:300 Array.prototype.forEach() expects no useless return value from arrow function.
+1:324-1:326 Array.prototype.forEach() expects no useless return value from arrow function.
+1:380-1:382 Array.prototype.forEach() expects no useless return value from arrow function.
+1:417-1:419 Array.from() expects a return value from arrow function.
+1:443-1:452 Array.from() expects a return value from function.
+1:488-1:490 Array.fromAsync() expects a return value from async arrow function.
+1:540-1:542 Array.prototype.reduce() expects a return value from arrow function.
+1:561-1:563 Array.prototype.sort() expects a value to be returned at the end of arrow function.
+1:645-1:647 Array.prototype.map() expects a return value from arrow function.
+1:663-1:665 Array.prototype.map() expects a return value from arrow function.
+1:683-1:685 Array.prototype.map() expects a return value from arrow function.
+1:702-1:711 Array.prototype.map() expects a return value from function.
+1:741-1:750 Array.prototype.map() expects a return value from function.
+1:776-1:778 Array.prototype.map() expects a return value from arrow function.
+1:846-1:848 Array.prototype.find() expects a value to be returned at the end of arrow function.
+1:947-1:956 Array.prototype.map() expects a return value from function.
+1:15-1:17 Array.prototype.forEach() expects no useless return value from arrow function.
+2:10-2:20 Array.prototype.forEach() expects no useless return value from function.
+1:14-1:16 Array.prototype.every() expects a return value from arrow function.
+1:20-1:28 Array.fromAsync() expects a return value from function.
+1:14-1:22 Array.prototype.findLast() expects a return value from function.
+1:17-1:19 Array.prototype.forEach() expects no useless return value from arrow function.
+1:12-1:24 Array.prototype.filter() expects a return value from function 'foo'.
+1:20-1:32 Array.fromAsync() expects a return value from function 'foo'.
+1:37-1:46 Array.prototype.forEach() expects no useless return value from function 'bar'.
+1:30-1:38 Array.prototype.every() expects a return value from function.
+1:11-1:19 Array.prototype.every() expects a return value from function.
+1:15-1:17 Array.prototype.forEach() expects no useless return value from arrow function.
+1:21-1:23 Array.prototype.forEach() expects no useless return value from arrow function.
+1:12-1:26 Array.prototype.filter() expects a return value from function 'bar'.
+1:37-1:51 Array.prototype.forEach() expects no useless return value from arrow function.
+1:41-1:43 Array.prototype.forEach() expects no useless return value from arrow function.
+1:10-1:12 Array.prototype.map() expects a return value from arrow function.
+1:42-1:48 Array.prototype.filter() expects a return value from function 'f'.
+1:417-1:419 Array.from() expects a return value from arrow function.
+1:443-1:452 Array.from() expects a return value from function.
+1:488-1:490 Array.fromAsync() expects a return value from async arrow function.
+1:540-1:542 Array.prototype.reduce() expects a return value from arrow function.
+1:561-1:563 Array.prototype.sort() expects a value to be returned at the end of arrow function.
+1:645-1:647 Array.prototype.map() expects a return value from arrow function.
+1:663-1:665 Array.prototype.map() expects a return value from arrow function.
+1:683-1:685 Array.prototype.map() expects a return value from arrow function.
+1:702-1:711 Array.prototype.map() expects a return value from function.
+1:741-1:750 Array.prototype.map() expects a return value from function.
+1:776-1:778 Array.prototype.map() expects a return value from arrow function.
+1:846-1:848 Array.prototype.find() expects a value to be returned at the end of arrow function.
+1:947-1:956 Array.prototype.map() expects a return value from function.
+1:19-1:27 Array.prototype.every() expects a return value from function.
+1:13-1:15 Array.prototype.forEach() expects no useless return value from arrow function.
+1:37-1:39 Array.prototype.forEach() expects no useless return value from arrow function.
+1:60-1:62 Array.prototype.forEach() expects no useless return value from arrow function.
+1:89-1:99 Array.prototype.forEach() expects no useless return value from arrow function.
+1:121-1:129 Array.prototype.forEach() expects no useless return value from arrow function.
+1:151-1:162 Array.prototype.forEach() expects no useless return value from arrow function.
+1:184-1:199 Array.prototype.forEach() expects no useless return value from arrow function.
+2:2-4:3 Array.prototype.forEach() expects no useless return value from arrow function.
+1:12-1:20 Array.prototype.filter() expects a return value from function.
+1:31-1:40 Array.prototype.forEach() expects no useless return value from function 'bar'.
+1:12-1:20 Array.prototype.reduce() expects a return value from function.
+1:12-1:24 Array.prototype.filter() expects a return value from function 'bar'.
+1:20-1:34 Array.fromAsync() expects a return value from async function.
+1:52-1:64 Array.prototype.forEach() expects no useless return value from arrow function.
+1:10-1:22 Array.prototype.some() expects a return value from function 'foo'.
+1:37-1:47 Array.prototype.forEach() expects no useless return value from arrow function.
+1:17-1:25 Array.prototype.every() expects a return value from function.
+1:15-1:27 Array.prototype.every() expects a return value from function 'foo'.
+1:35-1:47 Array.prototype.every() expects a return value from function 'bar'.
+1:17-1:19 Array.prototype.forEach() expects no useless return value from arrow function.
+1:40-1:49 Array.prototype.forEach() expects no useless return value from function.
+1:22-1:32 Array.prototype.forEach() expects no useless return value from arrow function.
+1:19-1:27 Array.prototype.findLastIndex() expects a return value from function.
+1:12-2:5 Array.prototype.filter() expects a return value from function 'bar'.
+1:14-1:22 Array.prototype.every() expects a return value from function.
+1:15-1:27 Array.prototype.findIndex() expects a return value from function 'foo'.
+1:11-1:23 Array.prototype.every() expects a return value from function 'foo'.
+1:15-1:17 Array.prototype.forEach() expects no useless return value from arrow function.
+1:12-1:20 Array.prototype.reduce() expects a return value from function.
+1:20-1:22 Array.from() expects a return value from arrow function.
+1:31-1:40 Array.prototype.forEach() expects no useless return value from function 'bar'.
+1:11-1:23 Array.prototype.every() expects a value to be returned at the end of function 'foo'.
+1:35-1:42 Array.prototype.every() expects a return value from function 'foo'.
+1:11-1:19 Array.prototype.every() expects a value to be returned at the end of function.
+1:15-1:23 Array.from() expects a return value from function.
+1:30-1:42 Array.prototype.every() expects a return value from function 'foo'.
+1:12-1:21 Array.prototype.filter() expects a return value from function.
+1:15-1:27 Array.from() expects a return value from function 'foo'.
+1:17-1:25 Array.prototype.every() expects a return value from function.
+1:14-1:26 Array.prototype.every() expects a return value from function 'foo'.
