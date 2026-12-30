@@ -301,6 +301,7 @@ pub(crate) mod react {
     pub mod memo_dependencies;
     pub mod no_deriving_state_in_effects;
     pub mod preserve_manual_memoization;
+    pub mod purity;
     pub mod refs;
     pub mod rules_of_hooks;
     pub mod set_state_in_effect;
