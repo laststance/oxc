@@ -261,6 +261,7 @@ pub(crate) mod react {
     pub mod no_this_in_sfc;
     pub mod no_will_update_set_state;
     pub mod prefer_es6_class;
+    pub mod prefer_stateless_function;
     pub mod require_optimization;
     pub mod require_render_return;
 }
