@@ -253,6 +253,7 @@ pub(crate) mod eslint {
     pub mod spaced_comment;
     pub mod strict;
     pub mod switch_colon_spacing;
+    pub mod symbol_description;
     pub mod template_curly_spacing;
     pub mod template_tag_spacing;
     pub mod unicode_bom;
