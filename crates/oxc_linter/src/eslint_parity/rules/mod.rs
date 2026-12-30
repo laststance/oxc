@@ -14,6 +14,7 @@ pub(crate) mod eslint {
     pub mod no_debugger;
     pub mod object_curly_newline;
     pub mod object_curly_spacing;
+    pub mod operator_linebreak;
     pub mod padded_blocks;
     pub mod quote_props;
     pub mod quotes;

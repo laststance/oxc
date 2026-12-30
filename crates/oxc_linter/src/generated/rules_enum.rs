@@ -19,6 +19,7 @@ pub use crate::eslint_parity::rules::eslint::lines_between_class_members::LinesB
 pub use crate::eslint_parity::rules::eslint::no_debugger::NoDebugger as EslintParityEslintNoDebugger;
 pub use crate::eslint_parity::rules::eslint::object_curly_newline::ObjectCurlyNewline as EslintParityEslintObjectCurlyNewline;
 pub use crate::eslint_parity::rules::eslint::object_curly_spacing::ObjectCurlySpacing as EslintParityEslintObjectCurlySpacing;
+pub use crate::eslint_parity::rules::eslint::operator_linebreak::OperatorLinebreak as EslintParityEslintOperatorLinebreak;
 pub use crate::eslint_parity::rules::eslint::padded_blocks::PaddedBlocks as EslintParityEslintPaddedBlocks;
 pub use crate::eslint_parity::rules::eslint::quote_props::QuoteProps as EslintParityEslintQuoteProps;
 pub use crate::eslint_parity::rules::eslint::quotes::Quotes as EslintParityEslintQuotes;
@@ -1839,6 +1840,7 @@ pub enum RuleEnum {
     EslintParityEslintNoDebugger(EslintParityEslintNoDebugger),
     EslintParityEslintObjectCurlyNewline(EslintParityEslintObjectCurlyNewline),
     EslintParityEslintObjectCurlySpacing(EslintParityEslintObjectCurlySpacing),
+    EslintParityEslintOperatorLinebreak(EslintParityEslintOperatorLinebreak),
     EslintParityEslintPaddedBlocks(EslintParityEslintPaddedBlocks),
     EslintParityEslintQuoteProps(EslintParityEslintQuoteProps),
     EslintParityEslintQuotes(EslintParityEslintQuotes),
@@ -2749,15 +2751,16 @@ const ESLINT_PARITY_ESLINT_LINES_BETWEEN_CLASS_MEMBERS_ID: usize = 897usize;
 const ESLINT_PARITY_ESLINT_NO_DEBUGGER_ID: usize = 898usize;
 const ESLINT_PARITY_ESLINT_OBJECT_CURLY_NEWLINE_ID: usize = 899usize;
 const ESLINT_PARITY_ESLINT_OBJECT_CURLY_SPACING_ID: usize = 900usize;
-const ESLINT_PARITY_ESLINT_PADDED_BLOCKS_ID: usize = 901usize;
-const ESLINT_PARITY_ESLINT_QUOTE_PROPS_ID: usize = 902usize;
-const ESLINT_PARITY_ESLINT_QUOTES_ID: usize = 903usize;
-const ESLINT_PARITY_ESLINT_REST_SPREAD_SPACING_ID: usize = 904usize;
-const ESLINT_PARITY_ESLINT_SEMI_ID: usize = 905usize;
-const ESLINT_PARITY_ESLINT_SPACE_IN_PARENS_ID: usize = 906usize;
-const ESLINT_PARITY_ESLINT_SPACE_UNARY_OPS_ID: usize = 907usize;
-const ESLINT_PARITY_ESLINT_SPACED_COMMENT_ID: usize = 908usize;
-static RULE_NAMES: [&str; 909usize] = [
+const ESLINT_PARITY_ESLINT_OPERATOR_LINEBREAK_ID: usize = 901usize;
+const ESLINT_PARITY_ESLINT_PADDED_BLOCKS_ID: usize = 902usize;
+const ESLINT_PARITY_ESLINT_QUOTE_PROPS_ID: usize = 903usize;
+const ESLINT_PARITY_ESLINT_QUOTES_ID: usize = 904usize;
+const ESLINT_PARITY_ESLINT_REST_SPREAD_SPACING_ID: usize = 905usize;
+const ESLINT_PARITY_ESLINT_SEMI_ID: usize = 906usize;
+const ESLINT_PARITY_ESLINT_SPACE_IN_PARENS_ID: usize = 907usize;
+const ESLINT_PARITY_ESLINT_SPACE_UNARY_OPS_ID: usize = 908usize;
+const ESLINT_PARITY_ESLINT_SPACED_COMMENT_ID: usize = 909usize;
+static RULE_NAMES: [&str; 910usize] = [
     ImportConsistentTypeSpecifierStyle::NAME,
     ImportDefault::NAME,
     ImportExport::NAME,
@@ -3659,6 +3662,7 @@ static RULE_NAMES: [&str; 909usize] = [
     EslintParityEslintNoDebugger::NAME,
     EslintParityEslintObjectCurlyNewline::NAME,
     EslintParityEslintObjectCurlySpacing::NAME,
+    EslintParityEslintOperatorLinebreak::NAME,
     EslintParityEslintPaddedBlocks::NAME,
     EslintParityEslintQuoteProps::NAME,
     EslintParityEslintQuotes::NAME,
@@ -4729,6 +4733,9 @@ impl RuleEnum {
             }
             Self::EslintParityEslintObjectCurlySpacing(_) => {
                 ESLINT_PARITY_ESLINT_OBJECT_CURLY_SPACING_ID
+            }
+            Self::EslintParityEslintOperatorLinebreak(_) => {
+                ESLINT_PARITY_ESLINT_OPERATOR_LINEBREAK_ID
             }
             Self::EslintParityEslintPaddedBlocks(_) => ESLINT_PARITY_ESLINT_PADDED_BLOCKS_ID,
             Self::EslintParityEslintQuoteProps(_) => ESLINT_PARITY_ESLINT_QUOTE_PROPS_ID,
@@ -5854,6 +5861,9 @@ impl RuleEnum {
             Self::EslintParityEslintObjectCurlySpacing(_) => {
                 EslintParityEslintObjectCurlySpacing::CATEGORY
             }
+            Self::EslintParityEslintOperatorLinebreak(_) => {
+                EslintParityEslintOperatorLinebreak::CATEGORY
+            }
             Self::EslintParityEslintPaddedBlocks(_) => EslintParityEslintPaddedBlocks::CATEGORY,
             Self::EslintParityEslintQuoteProps(_) => EslintParityEslintQuoteProps::CATEGORY,
             Self::EslintParityEslintQuotes(_) => EslintParityEslintQuotes::CATEGORY,
@@ -6907,6 +6917,9 @@ impl RuleEnum {
             }
             Self::EslintParityEslintObjectCurlySpacing(_) => {
                 EslintParityEslintObjectCurlySpacing::FIX
+            }
+            Self::EslintParityEslintOperatorLinebreak(_) => {
+                EslintParityEslintOperatorLinebreak::FIX
             }
             Self::EslintParityEslintPaddedBlocks(_) => EslintParityEslintPaddedBlocks::FIX,
             Self::EslintParityEslintQuoteProps(_) => EslintParityEslintQuoteProps::FIX,
@@ -8261,6 +8274,9 @@ impl RuleEnum {
             }
             Self::EslintParityEslintObjectCurlySpacing(_) => {
                 EslintParityEslintObjectCurlySpacing::documentation()
+            }
+            Self::EslintParityEslintOperatorLinebreak(_) => {
+                EslintParityEslintOperatorLinebreak::documentation()
             }
             Self::EslintParityEslintPaddedBlocks(_) => {
                 EslintParityEslintPaddedBlocks::documentation()
@@ -10897,6 +10913,10 @@ impl RuleEnum {
                 EslintParityEslintObjectCurlySpacing::config_schema(generator)
                     .or_else(|| EslintParityEslintObjectCurlySpacing::schema(generator))
             }
+            Self::EslintParityEslintOperatorLinebreak(_) => {
+                EslintParityEslintOperatorLinebreak::config_schema(generator)
+                    .or_else(|| EslintParityEslintOperatorLinebreak::schema(generator))
+            }
             Self::EslintParityEslintPaddedBlocks(_) => {
                 EslintParityEslintPaddedBlocks::config_schema(generator)
                     .or_else(|| EslintParityEslintPaddedBlocks::schema(generator))
@@ -11845,6 +11865,9 @@ impl RuleEnum {
             }
             Self::EslintParityEslintObjectCurlySpacing(_) => {
                 EslintParityEslintObjectCurlySpacing::PLUGIN
+            }
+            Self::EslintParityEslintOperatorLinebreak(_) => {
+                EslintParityEslintOperatorLinebreak::PLUGIN
             }
             Self::EslintParityEslintPaddedBlocks(_) => EslintParityEslintPaddedBlocks::PLUGIN,
             Self::EslintParityEslintQuoteProps(_) => EslintParityEslintQuoteProps::PLUGIN,
@@ -13021,6 +13044,11 @@ impl RuleEnum {
                     EslintParityEslintObjectCurlySpacing::from_configuration(value)?,
                 ))
             }
+            Self::EslintParityEslintOperatorLinebreak(_) => {
+                Ok(Self::EslintParityEslintOperatorLinebreak(
+                    EslintParityEslintOperatorLinebreak::from_configuration(value)?,
+                ))
+            }
             Self::EslintParityEslintPaddedBlocks(_) => Ok(Self::EslintParityEslintPaddedBlocks(
                 EslintParityEslintPaddedBlocks::from_configuration(value)?,
             )),
@@ -13993,6 +14021,7 @@ impl RuleEnum {
             Self::EslintParityEslintNoDebugger(rule) => rule.run(node, ctx),
             Self::EslintParityEslintObjectCurlyNewline(rule) => rule.run(node, ctx),
             Self::EslintParityEslintObjectCurlySpacing(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintOperatorLinebreak(rule) => rule.run(node, ctx),
             Self::EslintParityEslintPaddedBlocks(rule) => rule.run(node, ctx),
             Self::EslintParityEslintQuoteProps(rule) => rule.run(node, ctx),
             Self::EslintParityEslintQuotes(rule) => rule.run(node, ctx),
@@ -14919,6 +14948,7 @@ impl RuleEnum {
             Self::EslintParityEslintNoDebugger(rule) => rule.run_once(ctx),
             Self::EslintParityEslintObjectCurlyNewline(rule) => rule.run_once(ctx),
             Self::EslintParityEslintObjectCurlySpacing(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintOperatorLinebreak(rule) => rule.run_once(ctx),
             Self::EslintParityEslintPaddedBlocks(rule) => rule.run_once(ctx),
             Self::EslintParityEslintQuoteProps(rule) => rule.run_once(ctx),
             Self::EslintParityEslintQuotes(rule) => rule.run_once(ctx),
@@ -15843,6 +15873,7 @@ impl RuleEnum {
             Self::EslintParityEslintNoDebugger(rule) => rule.should_run(ctx),
             Self::EslintParityEslintObjectCurlyNewline(rule) => rule.should_run(ctx),
             Self::EslintParityEslintObjectCurlySpacing(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintOperatorLinebreak(rule) => rule.should_run(ctx),
             Self::EslintParityEslintPaddedBlocks(rule) => rule.should_run(ctx),
             Self::EslintParityEslintQuoteProps(rule) => rule.should_run(ctx),
             Self::EslintParityEslintQuotes(rule) => rule.should_run(ctx),
@@ -16918,6 +16949,9 @@ impl RuleEnum {
             }
             Self::EslintParityEslintObjectCurlySpacing(_) => {
                 EslintParityEslintObjectCurlySpacing::FLAGS
+            }
+            Self::EslintParityEslintOperatorLinebreak(_) => {
+                EslintParityEslintOperatorLinebreak::FLAGS
             }
             Self::EslintParityEslintPaddedBlocks(_) => EslintParityEslintPaddedBlocks::FLAGS,
             Self::EslintParityEslintQuoteProps(_) => EslintParityEslintQuoteProps::FLAGS,
@@ -18049,6 +18083,9 @@ impl RuleEnum {
             Self::EslintParityEslintObjectCurlySpacing(_) => {
                 EslintParityEslintObjectCurlySpacing::VERSION
             }
+            Self::EslintParityEslintOperatorLinebreak(_) => {
+                EslintParityEslintOperatorLinebreak::VERSION
+            }
             Self::EslintParityEslintPaddedBlocks(_) => EslintParityEslintPaddedBlocks::VERSION,
             Self::EslintParityEslintQuoteProps(_) => EslintParityEslintQuoteProps::VERSION,
             Self::EslintParityEslintQuotes(_) => EslintParityEslintQuotes::VERSION,
@@ -19108,6 +19145,9 @@ impl RuleEnum {
             Self::EslintParityEslintObjectCurlySpacing(_) => {
                 EslintParityEslintObjectCurlySpacing::INFO
             }
+            Self::EslintParityEslintOperatorLinebreak(_) => {
+                EslintParityEslintOperatorLinebreak::INFO
+            }
             Self::EslintParityEslintPaddedBlocks(_) => EslintParityEslintPaddedBlocks::INFO,
             Self::EslintParityEslintQuoteProps(_) => EslintParityEslintQuoteProps::INFO,
             Self::EslintParityEslintQuotes(_) => EslintParityEslintQuotes::INFO,
@@ -20028,6 +20068,7 @@ impl RuleEnum {
             Self::EslintParityEslintNoDebugger(rule) => rule.types_info(),
             Self::EslintParityEslintObjectCurlyNewline(rule) => rule.types_info(),
             Self::EslintParityEslintObjectCurlySpacing(rule) => rule.types_info(),
+            Self::EslintParityEslintOperatorLinebreak(rule) => rule.types_info(),
             Self::EslintParityEslintPaddedBlocks(rule) => rule.types_info(),
             Self::EslintParityEslintQuoteProps(rule) => rule.types_info(),
             Self::EslintParityEslintQuotes(rule) => rule.types_info(),
@@ -20941,6 +20982,7 @@ impl RuleEnum {
             Self::EslintParityEslintNoDebugger(rule) => rule.run_info(),
             Self::EslintParityEslintObjectCurlyNewline(rule) => rule.run_info(),
             Self::EslintParityEslintObjectCurlySpacing(rule) => rule.run_info(),
+            Self::EslintParityEslintOperatorLinebreak(rule) => rule.run_info(),
             Self::EslintParityEslintPaddedBlocks(rule) => rule.run_info(),
             Self::EslintParityEslintQuoteProps(rule) => rule.run_info(),
             Self::EslintParityEslintQuotes(rule) => rule.run_info(),
@@ -22019,6 +22061,9 @@ pub static ESLINT_PARITY_RULES: std::sync::LazyLock<Vec<RuleEnum>> =
             ),
             RuleEnum::EslintParityEslintObjectCurlySpacing(
                 EslintParityEslintObjectCurlySpacing::default(),
+            ),
+            RuleEnum::EslintParityEslintOperatorLinebreak(
+                EslintParityEslintOperatorLinebreak::default(),
             ),
             RuleEnum::EslintParityEslintPaddedBlocks(EslintParityEslintPaddedBlocks::default()),
             RuleEnum::EslintParityEslintQuoteProps(EslintParityEslintQuoteProps::default()),
