@@ -11,17 +11,17 @@ use oxc_ast::{
 };
 use oxc_diagnostics::OxcDiagnostic;
 use oxc_macros::declare_oxc_lint;
-use oxc_semantic::ScopeId;
 use oxc_span::{GetSpan, Span};
 use oxc_str::CompactStr;
 
 use crate::{
     context::{ContextHost, LintContext},
     eslint_parity::utils::{
-        browser_security_b::{
-            IgnorePattern, Member, is_module_binding_from, is_test_file, resolve_initializer,
-        },
-        browser_security_b_server::{chained_route_registration, route_registration},
+        browser_security::{IgnorePattern, Member, is_test_file},
+        browser_security_scope::{is_module_binding, resolve_initializer},
+        browser_security_server::{chained_route_registration, route_registration},
+        scope_manager::ScopeIndex,
+        variables::scope_of,
     },
     rule::{DefaultRuleConfig, Rule},
 };
@@ -86,7 +86,7 @@ declare_oxc_lint!(
 /// `suppliesCsrfProtection`: the middleware comes from a CSRF package or has a CSRF name.
 fn supplies_csrf<'a>(
     expression: &'a Expression<'a>,
-    scope_id: ScopeId,
+    scope: ScopeIndex,
     names: &[CompactStr],
     seen: &mut FxHashSet<Span>,
     ctx: &LintContext<'a>,
@@ -99,8 +99,7 @@ fn supplies_csrf<'a>(
         Expression::CallExpression(call) => call.callee.without_parentheses(),
         expression => expression,
     };
-    let semantic = ctx.semantic();
-    let from = |module, path| is_module_binding_from(callee, scope_id, semantic, module, path);
+    let from = |module, path| is_module_binding(callee, scope, ctx, module, path);
     if ["csurf", "csrf", "tiny-csrf", "edge-csrf", "csrf-csrf", "@dr.pogodin/csurf"]
         .into_iter()
         .any(|module| from(module, &[]))
@@ -112,8 +111,8 @@ fn supplies_csrf<'a>(
     if names.iter().any(|name| name.as_str() == identifier.name.as_str()) {
         return true;
     }
-    resolve_initializer(identifier, semantic)
-        .is_some_and(|init| supplies_csrf(init, scope_id, names, seen, ctx))
+    resolve_initializer(identifier, ctx)
+        .is_some_and(|init| supplies_csrf(init, scope, names, seen, ctx))
 }
 
 /// Whether a top-level `something.use(…)` mounts CSRF middleware for every route.
@@ -125,10 +124,10 @@ fn has_global_csrf(names: &[CompactStr], ctx: &LintContext<'_>) -> bool {
         };
         let is_use =
             Member::of(&call.callee).is_some_and(|callee| callee.is_named_one_of(&["use"]));
-        let scope_id = ctx.nodes().get_node(call.node_id.get()).scope_id();
+        let scope = scope_of(call.node_id.get(), ctx);
         is_use
             && call.arguments.iter().filter_map(Argument::as_expression).any(|argument| {
-                supplies_csrf(argument, scope_id, names, &mut FxHashSet::default(), ctx)
+                supplies_csrf(argument, scope, names, &mut FxHashSet::default(), ctx)
             })
     })
 }
@@ -141,22 +140,21 @@ impl NoMissingCsrfProtection {
     fn check<'a>(
         &self,
         call: &'a CallExpression<'a>,
-        scope_id: ScopeId,
+        scope: ScopeIndex,
         global: &OnceCell<bool>,
         ctx: &LintContext<'a>,
     ) {
         if self.is_ignored(ctx.source_range(call.span)) {
             return;
         }
-        let semantic = ctx.semantic();
         let methods = &self.0.methods;
-        let Some(registration) = route_registration(call, scope_id, semantic, methods)
-            .or_else(|| chained_route_registration(call, scope_id, semantic, methods))
+        let Some(registration) = route_registration(call, scope, ctx, methods)
+            .or_else(|| chained_route_registration(call, scope, ctx, methods))
         else {
             return;
         };
         let protects = |middleware: &'a Expression<'a>| {
-            supplies_csrf(middleware, scope_id, &self.0.names, &mut FxHashSet::default(), ctx)
+            supplies_csrf(middleware, scope, &self.0.names, &mut FxHashSet::default(), ctx)
         };
         // The first argument is the path, unless `.route(path)` took it
         let handlers = call.arguments.iter().skip(usize::from(registration.path.is_some()));
@@ -246,7 +244,7 @@ impl Rule for NoMissingCsrfProtection {
     }
 
     fn should_run(&self, ctx: &ContextHost) -> bool {
-        !(self.0.allow_in_tests && is_test_file(ctx.file_path()))
+        !(self.0.allow_in_tests && is_test_file(ctx.file_path(), ctx.cwd()))
     }
 
     // One pass, so the search for global middleware runs at most once per file
@@ -254,7 +252,7 @@ impl Rule for NoMissingCsrfProtection {
         let global = OnceCell::new();
         for node in ctx.nodes() {
             if let AstKind::CallExpression(call) = node.kind() {
-                self.check(call, node.scope_id(), &global, ctx);
+                self.check(call, scope_of(node.id(), ctx), &global, ctx);
             }
         }
     }

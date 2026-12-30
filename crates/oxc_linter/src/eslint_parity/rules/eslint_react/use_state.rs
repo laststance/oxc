@@ -18,7 +18,7 @@ use crate::{
             Settings, ancestors, argument_kind, callee_name, climb_type_expressions,
             expression_kind, identifier_name, is_api_call, is_function_or_class, is_hook_name,
         },
-        estree::annotated_span,
+        estree_nodes::annotated_span,
     },
     rule::{DefaultRuleConfig, Rule},
 };

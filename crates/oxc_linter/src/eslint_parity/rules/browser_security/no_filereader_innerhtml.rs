@@ -5,8 +5,9 @@ use oxc_macros::declare_oxc_lint;
 
 use crate::{
     context::LintContext,
-    eslint_parity::utils::browser_security_a::{
-        Member, PayloadSource, SkipTests, identifier, is_test_file, report_message_sinks,
+    eslint_parity::utils::{
+        browser_security::{Member, SkipTests, identifier, is_test_file},
+        browser_security_sinks::{PayloadSource, report_message_sinks},
     },
     rule::{DefaultRuleConfig, Rule},
 };
@@ -55,14 +56,19 @@ impl Rule for NoFilereaderInnerhtml {
     }
 
     fn run_once(&self, ctx: &LintContext<'_>) {
-        if self.0.allow_in_tests && is_test_file(ctx) {
+        if self.0.allow_in_tests && is_test_file(ctx.file_path(), ctx.cwd()) {
             return;
         }
-        report_message_sinks(ctx, PayloadSource::FileReader, reads_file_reader_result, |sink| {
-            format!(
-                "🔒 CWE-79 OWASP:A03-Injection CVSS:8.1 | Using {sink} with FileReader result enables XSS attacks. Malicious files can contain scripts that execute when rendered. | HIGH [SOC2,PCI-DSS,GDPR,ISO27001]\n   Fix: Sanitize file content with DOMPurify before rendering, or use textContent for plain text. | https://developer.mozilla.org/en-US/docs/Web/API/FileReader"
-            )
-        });
+        report_message_sinks(
+            PayloadSource::FileReader,
+            reads_file_reader_result,
+            |sink| {
+                format!(
+                    "🔒 CWE-79 OWASP:A03-Injection CVSS:8.1 | Using {sink} with FileReader result enables XSS attacks. Malicious files can contain scripts that execute when rendered. | HIGH [SOC2,PCI-DSS,GDPR,ISO27001]\n   Fix: Sanitize file content with DOMPurify before rendering, or use textContent for plain text. | https://developer.mozilla.org/en-US/docs/Web/API/FileReader"
+                )
+            },
+            ctx,
+        );
     }
 }
 

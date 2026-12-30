@@ -14,8 +14,10 @@ use oxc_str::CompactStr;
 use crate::{
     AstNode,
     context::LintContext,
-    eslint_parity::utils::browser_security_b::{
-        is_analytics_call, key_name, name_has_any_word, resolve_initializer,
+    eslint_parity::utils::{
+        browser_security::key_name,
+        browser_security_scope::resolve_initializer,
+        browser_security_sensitive::{is_analytics_call, name_has_any_word},
     },
     rule::{DefaultRuleConfig, Rule},
 };
@@ -97,7 +99,7 @@ impl NoSensitiveDataInAnalytics {
             return;
         }
         if let Expression::Identifier(identifier) = expression {
-            if let Some(init) = resolve_initializer(identifier, ctx.semantic()) {
+            if let Some(init) = resolve_initializer(identifier, ctx) {
                 self.scan(init, seen, ctx);
             }
             return;

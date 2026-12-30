@@ -6,22 +6,23 @@ use cow_utils::CowUtils;
 use rustc_hash::FxHashSet;
 
 use oxc_ast::ast::*;
-use oxc_semantic::{ScopeId, Semantic};
 use oxc_span::{GetSpan, Span};
 
-use super::browser_security_b::{
-    Member, declarator_of, find_variable, is_module_binding, is_module_binding_from,
-    resolve_initializer,
+use super::{
+    browser_security::Member,
+    browser_security_scope::{is_module_binding, resolve_initializer},
+    estree_nodes::identifier_name,
+    scope_manager::ScopeIndex,
+    variables::{find_variable, initializer_of, is_undeclared, scope_of},
 };
 
+use crate::context::LintContext;
+
 /// `isCorsPackageCall`: a call of the `cors` package, or of an undeclared `cors`.
-pub fn is_cors_call<'a>(call: &'a CallExpression<'a>, semantic: &Semantic<'a>) -> bool {
-    if is_module_binding(&call.callee, semantic, "cors", &[]) {
-        return true;
-    }
-    matches!(call.callee.without_parentheses(), Expression::Identifier(identifier)
-        if identifier.name == "cors"
-            && find_variable(identifier, semantic).is_none())
+pub fn is_cors_call<'a>(call: &'a CallExpression<'a>, ctx: &LintContext<'a>) -> bool {
+    let scope = scope_of(call.node_id.get(), ctx);
+    is_module_binding(&call.callee, scope, ctx, "cors", &[])
+        || (identifier_name(&call.callee) == Some("cors") && is_undeclared("cors", scope, ctx))
 }
 
 /// `readsRequestOrigin`: `request.headers.origin` and its spellings.
@@ -34,23 +35,23 @@ pub fn reads_request_origin(expression: &Expression<'_>) -> bool {
 }
 
 /// `holdsRequestOrigin`: the request's origin, or a variable that was given it.
-pub fn holds_request_origin<'a>(expression: &'a Expression<'a>, semantic: &Semantic<'a>) -> bool {
+pub fn holds_request_origin<'a>(expression: &'a Expression<'a>, ctx: &LintContext<'a>) -> bool {
     if reads_request_origin(expression) {
         return true;
     }
     let Expression::Identifier(identifier) = expression.without_parentheses() else {
         return false;
     };
-    resolve_initializer(identifier, semantic).is_some_and(reads_request_origin)
+    resolve_initializer(identifier, ctx).is_some_and(reads_request_origin)
 }
 
 /// `isExpressAppOrRouter`: an `express()` app, a `Router`, or a variable or chain from one.
 ///
-/// Names are looked up from `scope_id`, where the route is registered.
+/// Names are looked up from `scope`, where the route is registered.
 pub fn is_express_app<'a>(
     expression: &'a Expression<'a>,
-    scope_id: ScopeId,
-    semantic: &Semantic<'a>,
+    scope: ScopeIndex,
+    ctx: &LintContext<'a>,
     seen: &mut FxHashSet<Span>,
 ) -> bool {
     let expression = expression.without_parentheses();
@@ -61,22 +62,19 @@ pub fn is_express_app<'a>(
         Expression::CallExpression(call) => &call.callee,
         Expression::NewExpression(new) => &new.callee,
         Expression::Identifier(identifier) => {
-            return semantic
-                .scoping()
-                .find_binding(scope_id, identifier.name)
-                .and_then(|symbol_id| declarator_of(symbol_id, semantic))
-                .is_some_and(|(_, init)| is_express_app(init, scope_id, semantic, seen));
+            return find_variable(&identifier.name, scope, ctx)
+                .and_then(|variable| initializer_of(variable, ctx))
+                .is_some_and(|(_, init)| is_express_app(init, scope, ctx, seen));
         }
         _ => return false,
     };
-    if is_module_binding_from(callee, scope_id, semantic, "express", &[])
-        || is_module_binding_from(callee, scope_id, semantic, "express", &["Router"])
+    if is_module_binding(callee, scope, ctx, "express", &[])
+        || is_module_binding(callee, scope, ctx, "express", &["Router"])
     {
         return true;
     }
     Member::of(callee).is_some_and(|member| {
-        member.is_named_one_of(&["route", "use"])
-            && is_express_app(member.object, scope_id, semantic, seen)
+        member.is_named_one_of(&["route", "use"]) && is_express_app(member.object, scope, ctx, seen)
     })
 }
 
@@ -112,14 +110,14 @@ fn is_route_path(expression: &Expression<'_>) -> bool {
 /// `asExpressRouteRegistration`: `app.post(path, handler)` or `app.route(path).post(handler)`.
 pub fn route_registration<'a>(
     call: &'a CallExpression<'a>,
-    scope_id: ScopeId,
-    semantic: &Semantic<'a>,
+    scope: ScopeIndex,
+    ctx: &LintContext<'a>,
     methods: &[String],
 ) -> Option<Registration<'a>> {
     let callee = Member::of(&call.callee)?;
     let method = callee.property_name()?;
     if !methods.iter().any(|allowed| *allowed == method.cow_to_lowercase())
-        || !is_express_app(callee.object, scope_id, semantic, &mut FxHashSet::default())
+        || !is_express_app(callee.object, scope, ctx, &mut FxHashSet::default())
     {
         return None;
     }
@@ -137,8 +135,8 @@ pub fn route_registration<'a>(
 /// A later verb of a chain such as `app.route(path).get(read).post(write)`.
 pub fn chained_route_registration<'a>(
     call: &'a CallExpression<'a>,
-    scope_id: ScopeId,
-    semantic: &Semantic<'a>,
+    scope: ScopeIndex,
+    ctx: &LintContext<'a>,
     methods: &[String],
 ) -> Option<Registration<'a>> {
     let callee = Member::of(&call.callee)?;
@@ -160,7 +158,7 @@ pub fn chained_route_registration<'a>(
             continue;
         }
         if !member.is_named_one_of(&["route"])
-            || !is_express_app(receiver, scope_id, semantic, &mut FxHashSet::default())
+            || !is_express_app(receiver, scope, ctx, &mut FxHashSet::default())
         {
             return None;
         }

@@ -7,12 +7,15 @@ use oxc_ast::{
 };
 use oxc_diagnostics::OxcDiagnostic;
 use oxc_macros::declare_oxc_lint;
-use oxc_parser::Kind;
 use oxc_span::{GetSpan, Span};
 
 use crate::{
     AstNode,
     context::LintContext,
+    eslint_parity::{
+        source_code::is_line_break,
+        utils::{eslint_tokens::is_parenthesised, estree_nodes::parent},
+    },
     rule::{Rule, TupleRuleConfig},
 };
 
@@ -141,7 +144,7 @@ impl Quotes {
             || (avoid_escape
                 && is_surrounded_by(style.alternate_quote())
                 && raw.contains(style.quote()))
-            || matches!(estree_parent(node, ctx).kind(), AstKind::JSXAttribute(_))
+            || matches!(parent(node.id(), ctx).kind(), AstKind::JSXAttribute(_))
             || (style == Style::Backtick && is_allowed_as_non_backtick(node, span, ctx))
         {
             return;
@@ -169,7 +172,7 @@ impl Quotes {
         if allowed || style == Style::Backtick {
             return;
         }
-        let parent = estree_parent(node, ctx);
+        let parent = parent(node.id(), ctx);
         let is_tagged = matches!(
             parent.kind(),
             AstKind::TaggedTemplateExpression(tagged) if tagged.quasi.span == template.span
@@ -184,29 +187,15 @@ impl Quotes {
         let span = template.span;
         let diagnostic = OxcDiagnostic::warn(style.message()).with_label(span);
         // A fix could turn this statement into a directive
-        if is_top_level_expression_statement(parent, ctx) && !is_parenthesized(span, ctx) {
+        if is_top_level_expression_statement(parent, ctx)
+            && !is_parenthesised(&ctx.source_code(), span)
+        {
             ctx.diagnostic(diagnostic);
             return;
         }
         let converted = convert(ctx.source_range(span), style.quote());
         ctx.diagnostic_with_fix(diagnostic, |fixer| fixer.replace(span, converted));
     }
-}
-
-/// The parent that ESTree has, which knows no parentheses.
-fn estree_parent<'a, 'c>(node: &AstNode<'a>, ctx: &'c LintContext<'a>) -> &'c AstNode<'a> {
-    let mut parent = ctx.nodes().parent_node(node.id());
-    while matches!(parent.kind(), AstKind::ParenthesizedExpression(_)) {
-        parent = ctx.nodes().parent_node(parent.id());
-    }
-    parent
-}
-
-/// Mirrors `astUtils.isParenthesised`, which only looks at the two tokens around.
-fn is_parenthesized(span: Span, ctx: &LintContext) -> bool {
-    let source_code = ctx.source_code();
-    source_code.token_before(span.start).is_some_and(|token| token.kind() == Kind::LParen)
-        && source_code.token_after(span.end).is_some_and(|token| token.kind() == Kind::RParen)
 }
 
 /// An expression statement directly in a file, a function body or a TypeScript module.
@@ -221,7 +210,7 @@ fn is_top_level_expression_statement<'a>(node: &AstNode<'a>, ctx: &LintContext<'
 /// Places where a string cannot become a template literal.
 fn is_allowed_as_non_backtick<'a>(node: &AstNode<'a>, span: Span, ctx: &LintContext<'a>) -> bool {
     let is_key = |key: &PropertyKey| matches!(key, PropertyKey::StaticStringLiteral(literal) if literal.span == span);
-    match estree_parent(node, ctx).kind() {
+    match parent(node.id(), ctx).kind() {
         // A directive. A string that comes right after them is one too, unless parenthesized
         AstKind::Directive(_) => true,
         AstKind::ObjectProperty(property) => is_key(&property.key),
@@ -246,10 +235,6 @@ fn is_allowed_as_non_backtick<'a>(node: &AstNode<'a>, span: Span, ctx: &LintCont
         }
         _ => false,
     }
-}
-
-fn is_line_break(char: char) -> bool {
-    matches!(char, '\r' | '\n' | '\u{2028}' | '\u{2029}')
 }
 
 /// Whether the text holds a line break that no backslash escapes.

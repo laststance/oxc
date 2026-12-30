@@ -13,7 +13,7 @@ use oxc_span::{GetSpan, Span};
 use crate::{
     AstNode,
     context::LintContext,
-    eslint_parity::{SourceCode, utils::eslint_spacing::token_or_comment_value},
+    eslint_parity::{SourceCode, utils::eslint_tokens::token_or_comment_value},
     rule::{DefaultRuleConfig, Rule},
 };
 

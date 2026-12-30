@@ -9,7 +9,7 @@ use oxc_span::{GetSpan, Span};
 use crate::{
     AstNode,
     context::LintContext,
-    eslint_parity::utils::eslint_spacing::pattern_end,
+    eslint_parity::utils::estree_nodes::estree_span,
     rule::{DefaultRuleConfig, Rule},
 };
 
@@ -110,7 +110,7 @@ impl Rule for ArrayBracketNewline {
             AstKind::ArrayExpression(array) => array.elements.len(),
             AstKind::ArrayPattern(pattern) => {
                 // The last token of an annotated pattern is the one of its type
-                span.end = pattern_end(node, ctx);
+                span.end = estree_span(ctx, node).end;
                 pattern.elements.len() + usize::from(pattern.rest.is_some())
             }
             AstKind::ArrayAssignmentTarget(target) => {

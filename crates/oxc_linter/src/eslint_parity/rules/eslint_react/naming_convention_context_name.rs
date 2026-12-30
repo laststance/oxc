@@ -1,11 +1,10 @@
-use oxc_ast::AstKind;
 use oxc_diagnostics::OxcDiagnostic;
 use oxc_macros::declare_oxc_lint;
 
 use crate::{
     AstNode,
     context::LintContext,
-    eslint_parity::utils::eslint_react_dom::{is_api_call, naming_target},
+    eslint_parity::utils::eslint_react::{is_api_call, naming_target},
     rule::Rule,
 };
 
@@ -42,12 +41,13 @@ declare_oxc_lint!(
 
 impl Rule for NamingConventionContextName {
     fn run<'a>(&self, node: &AstNode<'a>, ctx: &LintContext<'a>) {
-        let AstKind::CallExpression(call) = node.kind() else { return };
         // The original skips a file that never spells the name out
-        if !is_api_call(call, "createContext") || !ctx.source_text().contains("createContext") {
+        if !is_api_call(node.kind(), "createContext", ctx)
+            || !ctx.source_text().contains("createContext")
+        {
             return;
         }
-        let Some((span, name)) = naming_target(ctx, node.id()) else { return };
+        let Some((span, name)) = naming_target(node.kind(), ctx) else { return };
         if name.starts_with(|char: char| char.is_ascii_uppercase()) && name.ends_with("Context") {
             return;
         }

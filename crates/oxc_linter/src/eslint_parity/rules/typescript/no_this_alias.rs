@@ -12,7 +12,7 @@ use oxc_span::{GetSpan, Span};
 use crate::{
     AstNode,
     context::LintContext,
-    eslint_parity::utils::estree::annotated_span,
+    eslint_parity::utils::estree_nodes::annotated_span,
     rule::{DefaultRuleConfig, Rule},
 };
 

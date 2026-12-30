@@ -98,11 +98,14 @@ function build(mutants) {
     for (const line of compiled.stdout.split("\n").filter((text) => text.includes('"level":"error"'))) {
       const { message } = JSON.parse(line);
       for (const { file_name: file, byte_start: start, byte_end: end } of message.spans.filter((span) => span.is_primary)) {
-        const around = (places[file] ?? []).filter(([from, to]) => from <= start && end <= to).sort(([a, b], [c, d]) => b - a - (d - c));
-        // The code of one mutant is wrong by itself. Anything else comes from the way it was put in.
-        const own = around.find(([, , , isOwn]) => isOwn);
+        const size = ([from, to]) => to - from;
+        const around = (places[file] ?? []).filter(([from, to]) => from <= start && end <= to).sort((a, b) => size(a) - size(b));
+        const [own, change, whole] = [0, 1, 2].map((kind) => around.find((place) => place[3] === kind));
+        // The code of one mutant is wrong by itself. A `match` that lacks a case says so in `cargo mutants` too.
         if (own) unviable.add(own[2][0]);
-        else if (around.length > 0) around[0][2].forEach((id) => left.add(id));
+        else if (message.code?.code === "E0004" && whole) whole[2].forEach((id) => unviable.add(id));
+        // Anything else comes from the way it was put in
+        else if (change ?? whole) (change ?? whole)[2].forEach((id) => left.add(id));
         else throw new Error(`cannot place this error:\n${message.rendered}`);
       }
     }

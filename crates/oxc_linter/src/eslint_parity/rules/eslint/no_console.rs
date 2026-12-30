@@ -12,8 +12,7 @@ use crate::{
     eslint_parity::utils::{
         ast_utils::static_string_value,
         eslint_b::is_in_statement_list,
-        eslint_blocks::member_expression,
-        estree_nodes::{is_expression, parent},
+        estree_nodes::{is_expression, member_expression, parent},
         scope_manager::ScopeManager,
     },
     rule::{DefaultRuleConfig, Rule},

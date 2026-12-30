@@ -7,16 +7,20 @@ use oxc_ast::{
     AstKind,
     ast::{
         BindingPattern, CallExpression, Declaration, ExportDefaultDeclaration, Expression,
-        ImportDeclaration, ImportDeclarationSpecifier, ModuleExportName, ObjectExpression,
-        ObjectPropertyKind, Program, PropertyKey, Statement,
+        IdentifierReference, ImportDeclaration, ImportDeclarationSpecifier, ModuleExportName,
+        ObjectExpression, ObjectPropertyKind, Program, PropertyKey, Statement,
     },
 };
-use oxc_semantic::{NodeId, ScopeId, SymbolId};
 use oxc_span::{GetSpan, Span};
-use oxc_str::Ident;
 use oxc_syntax::number::ToJsString;
 
-use crate::{context::LintContext, eslint_parity::utils::ecma_regex::EcmaRegex};
+use crate::{
+    context::LintContext,
+    eslint_parity::utils::{
+        ecma_regex::EcmaRegex,
+        variables::{declarator_of, variable_of, writes},
+    },
+};
 
 /// An ESTree `Property`: a key-value pair, a shorthand or a method. Rules that search an object
 /// by key walk these, since Oxc keeps methods apart.
@@ -110,34 +114,23 @@ pub fn unwrap_expression<'a, 'b>(mut expression: &'b Expression<'a>) -> &'b Expr
     }
 }
 
-/// Every declaration of a symbol, which ESLint calls `variable.defs`. [`meta_object`] and
-/// [`factory_meta`] call it to follow a name to its value or its `import`.
-pub fn declarations<'c>(
-    symbol: SymbolId,
-    ctx: &'c LintContext<'_>,
-) -> impl Iterator<Item = NodeId> + 'c {
-    let redeclarations = ctx.scoping().symbol_redeclarations(symbol);
-    let only = redeclarations.is_empty().then(|| ctx.scoping().symbol_declaration(symbol));
-    only.into_iter().chain(redeclarations.iter().map(|redeclaration| redeclaration.declaration))
-}
-
 /// The object that `export default` gives as the CSF meta. Rules about meta call it.
 ///
 /// An identifier is followed to its `const`, `let` or `var`, and then one `as` or `satisfies`
 /// is removed.
 pub fn meta_object<'a>(
     export: &'a ExportDefaultDeclaration<'a>,
-    scope: ScopeId,
     ctx: &LintContext<'a>,
 ) -> Option<&'a ObjectExpression<'a>> {
     let mut meta = export.declaration.as_expression()?.without_parentheses();
     if let Expression::Identifier(identifier) = meta
-        && let Some(symbol) = ctx.scoping().find_binding(scope, identifier.name)
+        && let Some(variable) = variable_of(identifier, ctx)
     {
-        let declarator = declarations(symbol, ctx).find_map(|id| match ctx.nodes().kind(id) {
-            AstKind::VariableDeclarator(declarator) => Some(declarator),
-            _ => None,
-        });
+        let declarator =
+            variable.defs.iter().find_map(|definition| match ctx.nodes().kind(definition.node) {
+                AstKind::VariableDeclarator(declarator) => Some(declarator),
+                _ => None,
+            });
         if let Some(declarator) = declarator {
             meta = declarator.init.as_ref()?;
         }
@@ -149,6 +142,7 @@ pub fn meta_object<'a>(
 }
 
 /// What a `preview.meta()` call says about the meta of a CSF factory file.
+#[derive(Clone, Copy)]
 pub enum FactoryMeta<'a> {
     /// `preview` comes from a module that is not the preview file.
     InvalidPreviewImport,
@@ -161,7 +155,6 @@ pub enum FactoryMeta<'a> {
 /// Returns `None` for any other call, and for `preview` that no `import` declares.
 pub fn factory_meta<'a>(
     call: &'a CallExpression<'a>,
-    scope: ScopeId,
     ctx: &LintContext<'a>,
 ) -> Option<FactoryMeta<'a>> {
     let Expression::StaticMemberExpression(callee) = call.callee.without_parentheses() else {
@@ -178,19 +171,18 @@ pub fn factory_meta<'a>(
         root = member.object().without_parentheses();
     }
     let Expression::Identifier(root) = root else { return None };
-    let symbol = ctx.scoping().find_binding(scope, root.name)?;
-    let import = declarations(symbol, ctx).find_map(|id| match ctx.nodes().parent_kind(id) {
-        AstKind::ImportDeclaration(import) => Some(import),
-        _ => None,
+    let import = variable_of(root, ctx)?.defs.iter().find_map(|definition| {
+        match ctx.nodes().parent_kind(definition.node) {
+            AstKind::ImportDeclaration(import) => Some(import),
+            _ => None,
+        }
     })?;
     if !import.source.value.as_str().is_some_and(is_preview_path) {
         return (root.name == "preview").then_some(FactoryMeta::InvalidPreviewImport);
     }
     let argument = call.arguments.first().and_then(|argument| argument.as_expression());
     let meta = argument.map(|argument| match argument.without_parentheses() {
-        Expression::Identifier(identifier) => {
-            constant_init(identifier.name, scope, ctx).unwrap_or(argument)
-        }
+        Expression::Identifier(identifier) => constant_init(identifier, ctx).unwrap_or(argument),
         _ => argument,
     });
     Some(FactoryMeta::Meta(match meta.map(unwrap_expression) {
@@ -216,18 +208,12 @@ fn is_preview_path(path: &str) -> bool {
 /// `resolveConstantInit`: the value of a variable that is declared once and never written.
 /// [`factory_meta`] calls it for `preview.meta(name)`.
 fn constant_init<'a>(
-    name: Ident<'a>,
-    scope: ScopeId,
+    identifier: &IdentifierReference<'_>,
     ctx: &LintContext<'a>,
 ) -> Option<&'a Expression<'a>> {
-    let symbol = ctx.scoping().find_binding(scope, name)?;
-    let mut all = declarations(symbol, ctx);
-    let (first, None) = (all.next()?, all.next()) else { return None };
-    let AstKind::VariableDeclarator(declarator) = ctx.nodes().kind(first) else { return None };
-    if ctx.scoping().get_resolved_references(symbol).any(|reference| reference.is_write()) {
-        return None;
-    }
-    declarator.init.as_ref()
+    let variable = variable_of(identifier, ctx)?;
+    let init = declarator_of(variable, ctx)?.init.as_ref()?;
+    writes(variable, ctx).all(|write| write.is_init).then_some(init)
 }
 
 /// The call of a CSF factory story, such as `meta.story({})`. `isCsfFactoryStoryCall`. Rules

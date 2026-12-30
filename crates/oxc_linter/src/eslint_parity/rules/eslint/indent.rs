@@ -303,7 +303,7 @@ fn selected_nodes(
     }
     let program = ctx.nodes().program();
     let json = ctx.estree_json();
-    let selectable = EsTree::new(&json, program, is_module(ctx));
+    let selectable = EsTree::new(json, program, is_module(ctx));
     let mut wanted = FxHashSet::default();
     selectable.traverse(&mut |node, is_exit| {
         if !is_exit && selectors.iter().any(|selector| selector.matches(node, &selectable)) {
@@ -596,7 +596,9 @@ impl<'c> OffsetStorage<'c> {
             }
             let (from, width) = if let Some(base) = self.locked_first_tokens.get(&current) {
                 let first = self.tokens.first_token_of_line(*base);
-                let width = self.tokens.column_of(*base) - self.tokens.column_of(first);
+                // The original throws if a token over several lines ends in front of its start
+                let width =
+                    self.tokens.column_of(*base).saturating_sub(self.tokens.column_of(first));
                 (Some(first), width)
             } else {
                 let offset = self.offset_at(self.tokens.span(current).start);

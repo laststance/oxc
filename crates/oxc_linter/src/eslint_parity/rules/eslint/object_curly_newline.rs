@@ -10,7 +10,7 @@ use oxc_span::{GetSpan, Span};
 use crate::{
     AstNode,
     context::LintContext,
-    eslint_parity::utils::eslint_spacing::pattern_end,
+    eslint_parity::utils::estree_nodes::estree_span,
     rule::{DefaultRuleConfig, Rule},
 };
 
@@ -32,7 +32,7 @@ pub struct Config {
 #[serde(untagged)]
 pub enum OptionValue {
     Keyword(Keyword),
-    Object(Box<Object>),
+    Object(Box<Settings>),
 }
 
 #[derive(Debug, Clone, Copy, Deserialize, JsonSchema)]
@@ -46,7 +46,7 @@ pub enum Keyword {
 
 #[derive(Debug, Default, Clone, Deserialize, JsonSchema)]
 #[serde(default)]
-pub struct Object {
+pub struct Settings {
     /// Require line breaks if a line break is inside the braces.
     multiline: Option<bool>,
     /// Require line breaks from this number of properties on.
@@ -205,7 +205,7 @@ impl Rule for ObjectCurlyNewline {
     }
 }
 
-fn check(node: &AstNode, breaks: Breaks, count: usize, ctx: &LintContext) {
+fn check<'a>(node: &AstNode<'a>, breaks: Breaks, count: usize, ctx: &LintContext<'a>) {
     let source_code = ctx.source_code();
     let span = node.kind().span();
     let Some(open) = source_code.tokens_in(span).iter().find(|token| token.kind() == Kind::LCurly)
@@ -213,7 +213,7 @@ fn check(node: &AstNode, breaks: Breaks, count: usize, ctx: &LintContext) {
         return;
     };
     let annotated_end = match node.kind() {
-        AstKind::ObjectPattern(_) => pattern_end(node, ctx),
+        AstKind::ObjectPattern(_) => estree_span(ctx, node).end,
         _ => span.end,
     };
     let close = if annotated_end > span.end {

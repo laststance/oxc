@@ -3,13 +3,11 @@ use serde::Deserialize;
 
 use oxc_ast::{
     AstKind,
-    ast::{
-        Argument, BindingPattern, Expression, JSXAttributeName, TemplateLiteral, VariableDeclarator,
-    },
+    ast::{Argument, BindingPattern, Expression, JSXAttributeName, TemplateLiteral},
 };
 use oxc_diagnostics::OxcDiagnostic;
 use oxc_macros::declare_oxc_lint;
-use oxc_semantic::{NodeId, SymbolId};
+use oxc_semantic::NodeId;
 use oxc_span::GetSpan;
 use oxc_str::CompactStr;
 use oxc_syntax::operator::BinaryOperator;
@@ -18,13 +16,14 @@ use crate::{
     AstNode,
     context::{ContextHost, LintContext},
     eslint_parity::utils::{
-        browser_security_b::{
-            IgnorePattern, Member, estree_ancestors, is_test_file, is_unshadowed_global, js_regex,
-            module_binding, resolve_initializer, static_string,
+        browser_security::{
+            IgnorePattern, Member, estree_ancestors, is_test_file, js_regex, static_string,
         },
-        browser_security_b_navigation::Seen,
-        browser_security_b_untrusted::{carries_untrusted_text, is_arithmetic},
+        browser_security_navigation::Seen,
+        browser_security_scope::{module_binding, resolve_initializer},
+        browser_security_untrusted::{carries_untrusted_text, is_arithmetic},
         js_text::js_text,
+        variables::{is_unshadowed_global, references, writes},
     },
     rule::{DefaultRuleConfig, Rule},
 };
@@ -154,8 +153,7 @@ impl<'a> Shape<'a> {
             return;
         }
         if let Expression::Identifier(identifier) = expression
-            && let Some(Expression::StringLiteral(literal)) =
-                resolve_initializer(identifier, ctx.semantic())
+            && let Some(Expression::StringLiteral(literal)) = resolve_initializer(identifier, ctx)
         {
             self.text.push_str(&js_text(literal.value));
             return;
@@ -186,7 +184,6 @@ impl<'a> Shape<'a> {
 
 /// Whether the node is where a URL is read: an attribute, `fetch`, `new URL` and the like.
 fn is_url_sink(node_id: NodeId, ctx: &LintContext<'_>) -> bool {
-    let semantic = ctx.semantic();
     let span = ctx.nodes().kind(node_id).span();
     let is_argument = |arguments: &[Argument<'_>], index: usize| {
         arguments
@@ -194,7 +191,7 @@ fn is_url_sink(node_id: NodeId, ctx: &LintContext<'_>) -> bool {
             .and_then(Argument::as_expression)
             .is_some_and(|argument| argument.without_parentheses().span() == span)
     };
-    match estree_ancestors(node_id, semantic).next() {
+    match estree_ancestors(node_id, ctx).next() {
         Some(AstKind::JSXExpressionContainer(container)) => {
             matches!(ctx.nodes().parent_kind(container.node_id.get()),
                 AstKind::JSXAttribute(attribute)
@@ -204,13 +201,13 @@ fn is_url_sink(node_id: NodeId, ctx: &LintContext<'_>) -> bool {
         }
         Some(AstKind::NewExpression(new)) => {
             is_argument(&new.arguments, 0)
-                && (is_unshadowed_global(&new.callee, "URL", semantic)
-                    || is_unshadowed_global(&new.callee, "Request", semantic))
+                && (is_unshadowed_global(&new.callee, "URL", ctx)
+                    || is_unshadowed_global(&new.callee, "Request", ctx))
         }
         Some(AstKind::CallExpression(call)) => {
             if is_argument(&call.arguments, 0)
-                && (is_unshadowed_global(&call.callee, "fetch", semantic)
-                    || module_binding(&call.callee, semantic)
+                && (is_unshadowed_global(&call.callee, "fetch", ctx)
+                    || module_binding(&call.callee, ctx)
                         .is_some_and(|binding| matches!(binding.module.as_ref(), "axios" | "ky")))
             {
                 return true;
@@ -223,37 +220,24 @@ fn is_url_sink(node_id: NodeId, ctx: &LintContext<'_>) -> bool {
     }
 }
 
-/// Whether the variable is written once and read at a URL sink.
-fn is_read_at_sink(symbol_id: SymbolId, ctx: &LintContext<'_>) -> bool {
-    let scoping = ctx.scoping();
-    let initialized = |node_id: NodeId| {
-        matches!(
-            ctx.nodes().kind(node_id),
-            AstKind::VariableDeclarator(VariableDeclarator { init: Some(_), .. })
-        )
-    };
-    let redeclarations = scoping.symbol_redeclarations(symbol_id);
-    let declarations = if redeclarations.is_empty() {
-        usize::from(initialized(scoping.symbol_declaration(symbol_id)))
-    } else {
-        redeclarations.iter().filter(|again| initialized(again.declaration)).count()
-    };
-    let writes = scoping.get_resolved_references(symbol_id).filter(|r| r.is_write()).count();
-    declarations + writes == 1
-        && scoping
-            .get_resolved_references(symbol_id)
-            .any(|reference| !reference.is_write() && is_url_sink(reference.node_id(), ctx))
-}
-
 /// Whether the string goes to a URL sink, directly or through one variable.
 fn reaches_url_sink(node_id: NodeId, ctx: &LintContext<'_>) -> bool {
     if is_url_sink(node_id, ctx) {
         return true;
     }
-    matches!(estree_ancestors(node_id, ctx.semantic()).next(),
-        Some(AstKind::VariableDeclarator(declarator))
-            if matches!(&declarator.id, BindingPattern::BindingIdentifier(id)
-                if is_read_at_sink(id.symbol_id(), ctx)))
+    let Some(AstKind::VariableDeclarator(declarator)) = estree_ancestors(node_id, ctx).next()
+    else {
+        return false;
+    };
+    let scopes = ctx.scope_manager();
+    matches!(declarator.id, BindingPattern::BindingIdentifier(_))
+        && scopes.declared_variables(declarator.node_id()).iter().any(|variable| {
+            let variable = &scopes.variables[*variable];
+            writes(variable, ctx).count() == 1
+                && references(variable, ctx).any(|reference| {
+                    !reference.is_write && is_url_sink(reference.identifier.node, ctx)
+                })
+        })
 }
 
 impl NoUnescapedUrlParameter {
@@ -266,13 +250,12 @@ impl NoUnescapedUrlParameter {
         if shape.authority_length().is_none() && !reaches_url_sink(node.id(), ctx) {
             return;
         }
-        let semantic = ctx.semantic();
         for (expression, offset) in &shape.holes {
             if !shape.is_encoding_position(*offset) {
                 continue;
             }
             let is_trusted = matches!(expression, Expression::CallExpression(call)
-            if module_binding(&call.callee, semantic).is_some_and(|binding| {
+            if module_binding(&call.callee, ctx).is_some_and(|binding| {
                 self.0.trusted.iter().any(|library| library.as_str() == binding.module)
             }));
             if is_trusted {
@@ -281,7 +264,7 @@ impl NoUnescapedUrlParameter {
             let span = expression.span();
             let text = ctx.source_range(span);
             if self.is_ignored(text)
-                || !carries_untrusted_text(expression, semantic, &mut Seen::default())
+                || !carries_untrusted_text(expression, ctx, &mut Seen::default())
             {
                 continue;
             }
@@ -302,7 +285,7 @@ impl Rule for NoUnescapedUrlParameter {
     }
 
     fn should_run(&self, ctx: &ContextHost) -> bool {
-        !(self.0.allow_in_tests && is_test_file(ctx.file_path()))
+        !(self.0.allow_in_tests && is_test_file(ctx.file_path(), ctx.cwd()))
     }
 
     fn run<'a>(&self, node: &AstNode<'a>, ctx: &LintContext<'a>) {
@@ -319,7 +302,7 @@ impl Rule for NoUnescapedUrlParameter {
             _ => return,
         }
         // Only the outermost `+` is read, and a tag decides what its template means
-        match estree_ancestors(node.id(), ctx.semantic()).next() {
+        match estree_ancestors(node.id(), ctx).next() {
             Some(AstKind::BinaryExpression(parent))
                 if parent.operator == BinaryOperator::Addition =>
             {

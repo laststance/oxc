@@ -18,7 +18,7 @@ use crate::{
         ast_utils::get_function_name_with_kind,
         code_path::{CodePathRule, CurrentPath, analyze_code_paths},
         eslint_a::{function_head_span, precedence_of, skip_chain_to_member, static_member_name},
-        eslint_blocks::is_parenthesised,
+        eslint_tokens::is_parenthesised,
         estree_nodes::{is_argument, is_expression, is_function, parent},
     },
     fixer::{RuleFix, RuleFixer},

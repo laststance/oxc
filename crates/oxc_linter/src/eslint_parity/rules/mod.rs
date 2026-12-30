@@ -523,6 +523,7 @@ pub(crate) mod sort_keys_custom_order {
     pub mod type_keys;
 }
 pub(crate) mod sort_keys_fix {
+    #[expect(clippy::module_inception, reason = "the plugin has a rule of its own name")]
     pub mod sort_keys_fix;
 }
 pub(crate) mod storybook {

@@ -12,7 +12,7 @@ use oxc_syntax::operator::UnaryOperator;
 use crate::{
     AstNode,
     context::LintContext,
-    eslint_parity::{SourceCode, utils::eslint_spacing::can_tokens_be_adjacent},
+    eslint_parity::{SourceCode, utils::eslint_tokens::can_tokens_be_adjacent},
     rule::{DefaultRuleConfig, Rule},
 };
 
@@ -145,7 +145,11 @@ impl SpaceUnaryOps {
                     "Unexpected space after unary operator '{operator}'."
                 ))
                 .with_label(span);
-                if can_tokens_be_adjacent(&source_code, first, second) {
+                if can_tokens_be_adjacent(
+                    first.kind(),
+                    Some(second.kind()),
+                    source_code.value(second),
+                ) {
                     ctx.diagnostic_with_fix(diagnostic, |fixer| fixer.delete_range(gap));
                 } else {
                     ctx.diagnostic(diagnostic);
@@ -182,7 +186,8 @@ impl SpaceUnaryOps {
                     |fixer| fixer.replace(Span::empty(first.end()), " "),
                 );
             }
-        } else if second.start() > first.end() && can_tokens_be_adjacent(source_code, first, second)
+        } else if second.start() > first.end()
+            && can_tokens_be_adjacent(first.kind(), Some(second.kind()), source_code.value(second))
         {
             let gap = Span::new(first.end(), second.start());
             ctx.diagnostic_with_fix(

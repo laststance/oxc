@@ -4,8 +4,9 @@ use oxc_macros::declare_oxc_lint;
 
 use crate::{
     context::LintContext,
-    eslint_parity::utils::browser_security_a::{
-        PayloadSource, SkipTests, is_test_file, report_message_sinks,
+    eslint_parity::utils::{
+        browser_security::{SkipTests, is_test_file},
+        browser_security_sinks::{PayloadSource, report_message_sinks},
     },
     rule::{DefaultRuleConfig, Rule},
 };
@@ -52,11 +53,10 @@ impl Rule for NoPostmessageInnerhtml {
     }
 
     fn run_once(&self, ctx: &LintContext<'_>) {
-        if self.0.allow_in_tests && is_test_file(ctx) {
+        if self.0.allow_in_tests && is_test_file(ctx.file_path(), ctx.cwd()) {
             return;
         }
         report_message_sinks(
-            ctx,
             PayloadSource::PostMessage,
             |_| true,
             |sink| {
@@ -64,6 +64,7 @@ impl Rule for NoPostmessageInnerhtml {
                     "🔒 CWE-79 OWASP:A03-Injection CVSS:8.8 | Using {sink} with postMessage data allows XSS attacks. Any window can send malicious HTML that will be executed. | HIGH [SOC2,PCI-DSS,GDPR,ISO27001]\n   Fix: Use textContent for plain text, or sanitize with DOMPurify before using innerHTML. | https://developer.mozilla.org/en-US/docs/Web/API/Window/postMessage#security_concerns"
                 )
             },
+            ctx,
         );
     }
 }

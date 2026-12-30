@@ -179,7 +179,7 @@ fn remove_block_comments(text: &str) -> String {
                 rest = &body[end + 2..];
             }
             _ => {
-                kept.push_str(&rest[..start + 1]);
+                kept.push_str(&rest[..=start]);
                 rest = &rest[start + 1..];
             }
         }

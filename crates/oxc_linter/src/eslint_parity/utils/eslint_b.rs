@@ -17,13 +17,14 @@ use oxc_syntax::operator::{AssignmentOperator, BinaryOperator, LogicalOperator, 
 use crate::{
     AstNode,
     context::LintContext,
-    eslint_parity::SourceCode,
-    eslint_parity::utils::{
-        ast_utils::static_string_value,
-        eslint_blocks::{is_heritage_member, is_keyword_token},
-        estree::nodes_at,
-        estree_nodes::parent,
-        scope_manager::{Reference, ScopeIndex, ScopeManager, VariableIndex},
+    eslint_parity::{
+        SourceCode,
+        utils::{
+            ast_utils::static_string_value,
+            eslint_tokens::is_keyword,
+            estree_nodes::{is_heritage_member, nodes_at, parent},
+            scope_manager::{Reference, ScopeIndex, ScopeManager, VariableIndex, ecma_version},
+        },
     },
 };
 
@@ -144,7 +145,9 @@ pub fn needs_preceding_semicolon(ctx: &LintContext, start: u32) -> bool {
         ),
         // `true`, `false` and `null` are neither identifiers nor keywords to espree
         Kind::True | Kind::False | Kind::Null => true,
-        kind if kind == Kind::Ident || is_keyword_token(kind) => {
+        kind if kind == Kind::Ident
+            || is_keyword(kind, ctx.source_type().is_typescript(), ecma_version(ctx)) =>
+        {
             match around.kind() {
                 AstKind::VariableDeclarator(declarator) if declarator.init.is_none() => {
                     return false;

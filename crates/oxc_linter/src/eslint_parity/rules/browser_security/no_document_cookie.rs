@@ -5,7 +5,7 @@ use oxc_macros::declare_oxc_lint;
 use crate::{
     AstNode,
     context::LintContext,
-    eslint_parity::utils::browser_security_a::{Member, MemberKey, is_global_object},
+    eslint_parity::utils::browser_security::{Member, MemberKey, global_object},
     rule::Rule,
 };
 
@@ -54,7 +54,7 @@ impl Rule for NoDocumentCookie {
             }
             MemberKey::Computed(_) | MemberKey::Private(_) => false,
         };
-        if is_cookie && is_global_object(member.object, &["document"]) {
+        if is_cookie && global_object(member.object, &["document"]).is_some() {
             ctx.diagnostic(OxcDiagnostic::warn(MESSAGE).with_label(assignment.span));
         }
     }

@@ -12,7 +12,10 @@ use crate::{
     context::LintContext,
     eslint_parity::{
         SourceCode,
-        utils::eslint_blocks::{is_keyword_token, switch_case_colon},
+        utils::{
+            eslint_tokens::{is_keyword, switch_case_colon},
+            scope_manager::ecma_version,
+        },
     },
     rule::{DefaultRuleConfig, Rule},
 };
@@ -128,12 +131,11 @@ impl Rule for SpaceBeforeBlocks {
             // The `{` of the cases is not a node, so the token stands for it
             AstKind::SwitchStatement(switch) => {
                 let source_code = ctx.source_code();
-                let open = match switch.cases.first() {
-                    Some(case) => source_code.token_before(case.span.start),
-                    None => {
-                        let tokens = source_code.tokens_in(switch.span);
-                        tokens.len().checked_sub(2).map(|index| &tokens[index])
-                    }
+                let open = if let Some(case) = switch.cases.first() {
+                    source_code.token_before(case.span.start)
+                } else {
+                    let tokens = source_code.tokens_in(switch.span);
+                    tokens.len().checked_sub(2).map(|index| &tokens[index])
                 };
                 if let Some(open) = open {
                     check(open.span(), node, per_kind.keywords, false, &source_code, ctx);
@@ -159,7 +161,8 @@ fn check<'a>(
     let Some(preceding) = source_code.token_before(block.start) else { return };
     // `arrow-spacing`, `keyword-spacing` and `switch-colon-spacing` own these places
     if preceding.kind() == Kind::Arrow
-        || (is_keyword_token(preceding.kind()) && !is_function_body)
+        || (is_keyword(preceding.kind(), ctx.source_type().is_typescript(), ecma_version(ctx))
+            && !is_function_body)
         || (preceding.kind() == Kind::Colon
             && follows_case_colon(node, preceding.start(), source_code, ctx))
         || !source_code.is_same_line(preceding.end(), block.start)

@@ -13,7 +13,7 @@ use oxc_span::{GetSpan, Span};
 use crate::{
     AstNode,
     context::LintContext,
-    eslint_parity::{SourceCode, utils::eslint_blocks::is_parenthesised},
+    eslint_parity::{SourceCode, utils::eslint_tokens::is_parenthesised},
     rule::{Rule, TupleRuleConfig},
 };
 

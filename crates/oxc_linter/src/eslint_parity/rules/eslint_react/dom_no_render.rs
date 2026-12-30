@@ -1,13 +1,16 @@
+use std::cmp::Ordering;
+
 use oxc_ast::AstKind;
 use oxc_diagnostics::OxcDiagnostic;
 use oxc_macros::declare_oxc_lint;
-use oxc_span::{GetSpan, Span};
+use oxc_span::GetSpan;
 
 use crate::{
     AstNode,
     context::LintContext,
-    eslint_parity::utils::eslint_react_dom::{
-        ImportFix, argument, es_parent, import_fix, is_react_at_least, is_react_dom_call,
+    eslint_parity::utils::{
+        eslint_react::{argument, compare_react, parent},
+        eslint_react_dom::{is_react_dom_call, report_replaced},
     },
     rule::Rule,
 };
@@ -51,7 +54,7 @@ impl Rule for DomNoRender {
         // The original skips the file without the word, and React before 18
         if !is_react_dom_call(&call.callee, ctx.nodes().program(), "render", &["ReactDOM"], false)
             || !ctx.source_text().contains("render")
-            || is_react_at_least(ctx, "18.0.0") != Some(true)
+            || compare_react("18.0.0", ctx).is_none_or(Ordering::is_lt)
         {
             return;
         }
@@ -64,13 +67,7 @@ impl Rule for DomNoRender {
         else {
             return ctx.diagnostic(diagnostic);
         };
-        if !es_parent(ctx, node.id())
-            .is_some_and(|parent| matches!(parent.kind(), AstKind::ExpressionStatement(_)))
-        {
-            return ctx.diagnostic(diagnostic);
-        }
-        let import = import_fix(ctx, "createRoot", "react-dom/client");
-        if matches!(import, ImportFix::Conflict) {
+        if !matches!(parent(node.kind(), ctx), AstKind::ExpressionStatement(_)) {
             return ctx.diagnostic(diagnostic);
         }
         let replacement = format!(
@@ -78,20 +75,12 @@ impl Rule for DomNoRender {
             ctx.source_range(container.without_parentheses().span()),
             ctx.source_range(element.without_parentheses().span())
         );
-        ctx.diagnostic_with_fix(diagnostic, |fixer| {
-            let fixer = fixer.for_multifix();
-            let replace = fixer.replace(call.span, replacement);
-            let fix = match import {
-                ImportFix::Add { at, text } => {
-                    let mut fix = fixer.new_fix_with_capacity(2);
-                    fix.push(fixer.insert_text_before_range(Span::empty(at), text));
-                    fix.push(replace);
-                    fix
-                }
-                ImportFix::Exists | ImportFix::Conflict => replace,
-            };
-            fix.with_message("Use `createRoot` instead.")
-        });
+        report_replaced(
+            diagnostic,
+            ("createRoot", "react-dom/client"),
+            (call.span, replacement),
+            ctx,
+        );
     }
 }
 

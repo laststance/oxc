@@ -31,7 +31,9 @@ for (const { case: found, want, got } of differences) {
   const { id: _id, kind: _kind, from: _from, ...identity } = found;
   const id = createHash("sha256").update(JSON.stringify(identity)).digest("hex").slice(0, 16);
   appendFileSync(join(ROOT, "counterexamples", `${fileName}.jsonl`), `${JSON.stringify({ id, ...identity, kind: "linter", from: "property.mjs" })}\n`);
-  console.log(`--- options ${JSON.stringify(found.options)}\n${found.code}\n  want ${JSON.stringify(want)}\n  got  ${JSON.stringify(got)}`);
+  // Without the parser and the settings, nobody can run the program again from a log of GitHub Actions
+  const { parser, sourceType, globalReturn, ecmaVersion } = found.language;
+  console.log(`--- options ${JSON.stringify(found.options)} language ${JSON.stringify({ parser, sourceType, globalReturn, ecmaVersion, filename: found.filename, settings: found.settings })}\n${found.code}\n  want ${JSON.stringify(want)}\n  got  ${JSON.stringify(got)}`);
 }
 console.log(`${rule}: compared ${compared}, original reported in ${reported}, differences ${differences.length}`);
 process.exit(differences.length === 0 ? 0 : 1);

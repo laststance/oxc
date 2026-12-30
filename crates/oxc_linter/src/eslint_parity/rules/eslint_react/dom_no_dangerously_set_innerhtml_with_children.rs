@@ -6,7 +6,7 @@ use oxc_span::GetSpan;
 use crate::{
     AstNode,
     context::LintContext,
-    eslint_parity::utils::eslint_react_dom::{find_attribute, is_child_content},
+    eslint_parity::utils::eslint_react_jsx::{find_attribute, is_child_content},
     rule::Rule,
 };
 

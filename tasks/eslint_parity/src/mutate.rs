@@ -53,11 +53,24 @@ enum Piece {
     Mutant(usize, Vec<Piece>),
 }
 
+/// What `mutants.mjs` can conclude from a compile error in a place.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Place {
+    /// Code of one mutant. It is wrong by itself.
+    Mutant,
+    /// The code around it that turns it on and off.
+    Switch,
+    /// A whole `match` or function. The compiler blames these for a removed arm and for the value that a
+    /// mutant returns.
+    Around,
+}
+
 struct Edit {
     range: Range<usize>,
     pieces: Vec<Piece>,
     /// Every mutant behind this edit.
     mutants: Vec<usize>,
+    place: Place,
 }
 
 /// Finds the node of each mutant.
@@ -117,6 +130,27 @@ impl<'m> Finder<'m> {
         pieces
     }
 
+    /// Notes a place that changes nothing. It has to come before the edits inside of it.
+    fn note_around(&mut self, range: Range<usize>, mutants: Vec<usize>) {
+        if !mutants.is_empty() {
+            let pieces = vec![Piece::Source(range.clone())];
+            self.edits.push(Edit { range, pieces, mutants, place: Place::Around });
+        }
+    }
+
+    /// Mutant that deletes this arm. Its span can hold the comma behind the arm.
+    fn removal_of(&self, arm: &Arm) -> Option<usize> {
+        let range = arm.span().byte_range();
+        self.mutants
+            .iter()
+            .filter(|(at, _)| {
+                at.start == range.start && at.end >= range.end && at.end <= range.end + 1
+            })
+            .flat_map(|(_, found)| found)
+            .find(|(_, it)| it.genre == "MatchArm")
+            .map(|(id, _)| *id)
+    }
+
     fn body(&mut self, signature: &Signature, block: &Block) {
         let (Some(first), Some(last)) = (block.stmts.first(), block.stmts.last()) else { return };
         let range = first.span().byte_range().start..last.span().byte_range().end;
@@ -124,6 +158,8 @@ impl<'m> Finder<'m> {
         if found.is_empty() || signature.constness.is_some() {
             return;
         }
+        let whole = signature.span().byte_range().start..block.span().byte_range().end;
+        self.note_around(whole, found.iter().map(|(id, _)| *id).collect());
         let mut pieces = vec![];
         for (id, mutant) in &found {
             pieces.push(Piece::Text(format!("if {} {{ return ", is_on(*id))));
@@ -131,7 +167,12 @@ impl<'m> Finder<'m> {
             pieces.push(text("; } "));
         }
         pieces.push(Piece::Source(range.clone()));
-        self.edits.push(Edit { range, pieces, mutants: found.iter().map(|(id, _)| *id).collect() });
+        self.edits.push(Edit {
+            range,
+            pieces,
+            mutants: found.iter().map(|(id, _)| *id).collect(),
+            place: Place::Switch,
+        });
     }
 }
 
@@ -234,7 +275,12 @@ impl<'ast> Visit<'ast> for Finder<'_> {
             };
             if let Some(pieces) = pieces {
                 let mutants = found.iter().map(|(id, _)| *id).collect();
-                self.edits.push(Edit { range: node.span().byte_range(), pieces, mutants });
+                self.edits.push(Edit {
+                    range: node.span().byte_range(),
+                    pieces,
+                    mutants,
+                    place: Place::Switch,
+                });
             }
         }
         syn::visit::visit_expr_binary(self, node);
@@ -254,6 +300,7 @@ impl<'ast> Visit<'ast> for Finder<'_> {
                     Piece::Text(format!(" }} else {{ {sign}mutant_value }} }})")),
                 ],
                 mutants: vec![*id],
+                place: Place::Switch,
             });
         }
         syn::visit::visit_expr_unary(self, node);
@@ -270,21 +317,14 @@ impl<'ast> Visit<'ast> for Finder<'_> {
         if !node.arms.iter().any(takes_the_rest) {
             self.needed_arms.extend(node.arms.iter().map(|arm| arm.span().byte_range().start));
         }
+        let removals = node.arms.iter().filter_map(|arm| self.removal_of(arm)).collect();
+        self.note_around(node.span().byte_range(), removals);
         syn::visit::visit_expr_match(self, node);
     }
 
     fn visit_arm(&mut self, node: &'ast Arm) {
         let range = node.span().byte_range();
-        // The span of the mutant can hold the comma behind the arm
-        let removed = self
-            .mutants
-            .iter()
-            .filter(|(at, _)| {
-                at.start == range.start && at.end >= range.end && at.end <= range.end + 1
-            })
-            .flat_map(|(_, found)| found)
-            .find(|(_, it)| it.genre == "MatchArm")
-            .map(|(id, _)| *id);
+        let removed = self.removal_of(node);
         let is_needed = self.needed_arms.contains(&range.start);
         self.unviable.extend(removed.filter(|_| is_needed));
         let removed = removed.filter(|_| !is_needed);
@@ -326,7 +366,12 @@ impl<'ast> Visit<'ast> for Finder<'_> {
             let after_pattern = pattern.span().byte_range().end;
             pieces.insert(0, text(" if "));
             let end = guard_range.map_or(after_pattern, |range| range.end);
-            self.edits.push(Edit { range: after_pattern..end, pieces, mutants });
+            self.edits.push(Edit {
+                range: after_pattern..end,
+                pieces,
+                mutants,
+                place: Place::Switch,
+            });
         }
         syn::visit::visit_arm(self, node);
     }
@@ -357,8 +402,8 @@ struct Writer<'s> {
     source: &'s str,
     edits: &'s [Edit],
     out: String,
-    /// Range in `out`, the mutants behind it, and whether it is code that only one mutant runs.
-    places: Vec<(Range<usize>, Vec<usize>, bool)>,
+    /// Range in `out`, the mutants behind it, and what the range is.
+    places: Vec<(Range<usize>, Vec<usize>, Place)>,
 }
 
 impl Writer<'_> {
@@ -383,7 +428,7 @@ impl Writer<'_> {
             for piece in &edit.pieces {
                 self.piece(piece, index);
             }
-            self.places.push((start..self.out.len(), edit.mutants.clone(), false));
+            self.places.push((start..self.out.len(), edit.mutants.clone(), edit.place));
             at = edit.range.end;
             first = index + 1;
         }
@@ -399,7 +444,7 @@ impl Writer<'_> {
                 for piece in pieces {
                     self.piece(piece, edit);
                 }
-                self.places.push((start..self.out.len(), vec![*id], true));
+                self.places.push((start..self.out.len(), vec![*id], Place::Mutant));
             }
         }
     }
@@ -468,7 +513,7 @@ fn main() {
         let places: Vec<_> = writer
             .places
             .iter()
-            .map(|(range, mutants, is_own)| json!([range.start, range.end, mutants, is_own]))
+            .map(|(range, mutants, place)| json!([range.start, range.end, mutants, *place as u8]))
             .collect();
         files.insert(file.to_string(), places.into());
     }
