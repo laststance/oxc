@@ -7519,6 +7519,14 @@ impl RuleRunner for crate::eslint_parity::rules::nextjs::no_sync_scripts::NoSync
 }
 
 impl RuleRunner
+    for crate::eslint_parity::rules::nextjs::no_title_in_document_head::NoTitleInDocumentHead
+{
+    const NODE_TYPES: Option<&AstTypesBitset> =
+        Some(&AstTypesBitset::from_types(&[AstType::JSXElement]));
+    const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::Run;
+}
+
+impl RuleRunner
     for crate::eslint_parity::rules::sort_keys_custom_order::export_object_keys::ExportObjectKeys
 {
     const NODE_TYPES: Option<&AstTypesBitset> = None;

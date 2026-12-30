@@ -1,0 +1,4 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+8:15-8:43 Do not use `<title>` element with `<Head />` component from `next/document`. Titles should defined at the page-level using `<Head />` from `next/head` instead. See: https://nextjs.org/docs/messages/no-title-in-document-head
