@@ -1,2 +1,0 @@
-{"package":"eslint-plugin-browser-security","rule":"no-invalid-sri-integrity","code":"<script integrity={/* x */} />","options":[],"cause":"Oxc rejects an empty expression in a JSX attribute (TS17000) and lints nothing. typescript-estree accepts it."}
-{"package":"eslint-plugin-browser-security","rule":"require-subresource-integrity","code":"<script src={/* later */} />","options":[],"cause":"Oxc rejects an empty expression in a JSX attribute (TS17000) and lints nothing. typescript-estree accepts it."}
