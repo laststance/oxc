@@ -1,0 +1,45 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+1:1-1:20 Imported JSX component TEST_COMPONENT_ must be in PascalCase or SCREAMING_SNAKE_CASE
+1:1-1:7 Imported JSX component __ must be in PascalCase or SCREAMING_SNAKE_CASE
+1:1-1:20 Imported JSX component TEST_COMPONENT_ must be in PascalCase or SCREAMING_SNAKE_CASE
+1:1-1:14 Imported JSX component h1 must be in PascalCase
+1:1-1:9 Imported JSX component _div must be in PascalCase
+1:1-1:7 Imported JSX component $a must be in PascalCase
+1:1-1:20 Imported JSX component _TEST_COMPONENT must be in PascalCase or SCREAMING_SNAKE_CASE
+1:1-1:7 Imported JSX component __ must be in PascalCase or SCREAMING_SNAKE_CASE
+1:1-1:18 Imported JSX component $Typography must be in PascalCase
+1:1-1:7 Imported JSX component __ must be in PascalCase or SCREAMING_SNAKE_CASE
+1:1-1:9 Imported JSX component _div must be in PascalCase
+1:1-1:9 Imported JSX component YMCA must be in PascalCase
+1:1-1:7 Imported JSX component $a must be in PascalCase
+1:1-1:20 Imported JSX component TEST_COMPONENT_ must be in PascalCase or SCREAMING_SNAKE_CASE
+1:1-1:9 Imported JSX component YMCA must be in PascalCase
+1:1-1:14 Imported JSX component h1 must be in PascalCase
+1:1-1:14 Imported JSX component h1 must be in PascalCase
+1:1-1:14 Imported JSX component STYLED must be in PascalCase
+1:1-1:19 Imported JSX component TEST_COMPONENT must be in PascalCase
+1:1-1:19 Imported JSX component Test_component must be in PascalCase
+1:1-1:14 Imported JSX component STYLED must be in PascalCase
+1:1-1:19 Imported JSX component TEST-COMPONENT must be in PascalCase or SCREAMING_SNAKE_CASE
+1:1-1:19 Imported JSX component TEST-COMPONENT must be in PascalCase or SCREAMING_SNAKE_CASE
+1:1-1:9 Imported JSX component _div must be in PascalCase
+1:1-1:18 Imported JSX component $Typography must be in PascalCase
+1:1-1:19 Imported JSX component Foo_DEPRECATED must be in PascalCase
+1:1-1:7 Imported JSX component __ must be in PascalCase or SCREAMING_SNAKE_CASE
+1:1-1:19 Imported JSX component TEST_COMPONENT must be in PascalCase
+1:1-1:19 Imported JSX component Foo_DEPRECATED must be in PascalCase
+1:1-1:7 Imported JSX component __ must be in PascalCase or SCREAMING_SNAKE_CASE
+1:1-1:20 Imported JSX component _TEST_COMPONENT must be in PascalCase or SCREAMING_SNAKE_CASE
+1:1-1:20 Imported JSX component _TEST_COMPONENT must be in PascalCase or SCREAMING_SNAKE_CASE
+1:1-1:14 Imported JSX component STYLED must be in PascalCase
+1:1-1:19 Imported JSX component TEST-COMPONENT must be in PascalCase or SCREAMING_SNAKE_CASE
+1:1-1:19 Imported JSX component Foo_DEPRECATED must be in PascalCase
+1:1-1:7 Imported JSX component __ must be in PascalCase or SCREAMING_SNAKE_CASE
+1:1-1:19 Imported JSX component Test_component must be in PascalCase
+1:1-1:9 Imported JSX component YMCA must be in PascalCase
+1:1-1:19 Imported JSX component TEST_COMPONENT must be in PascalCase
+1:1-1:19 Imported JSX component Test_component must be in PascalCase
+1:1-1:18 Imported JSX component $Typography must be in PascalCase
+1:1-1:7 Imported JSX component $a must be in PascalCase
