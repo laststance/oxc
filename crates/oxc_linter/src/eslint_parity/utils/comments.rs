@@ -1,11 +1,11 @@
-use lazy_regex::{Lazy, Regex};
+use lazy_regex::Lazy;
 
-use super::js_regex::js_regex;
+use super::ecma_regex::EcmaRegex;
 
 /// ESLint's `COMMENTS_IGNORE_PATTERN`.
-static IGNORE_PATTERN: Lazy<Regex> = Lazy::new(|| {
-    js_regex(r"^\s*(?:eslint|jshint\s+|jslint\s+|istanbul\s+|globals?\s+|exported\s+|jscs)")
-        .unwrap()
+static IGNORE_PATTERN: Lazy<EcmaRegex> = Lazy::new(|| {
+    let pattern = r"^\s*(?:eslint|jshint\s+|jslint\s+|istanbul\s+|globals?\s+|exported\s+|jscs)";
+    EcmaRegex::new(pattern, "u").unwrap()
 });
 
 /// Whether a comment holds instructions for a tool, such as `eslint-disable`.

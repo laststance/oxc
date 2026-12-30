@@ -1,6 +1,6 @@
 use std::cell::OnceCell;
 
-use lazy_regex::{Lazy, Regex};
+use lazy_regex::Lazy;
 use rustc_hash::FxHashSet;
 use schemars::JsonSchema;
 use serde::Deserialize;
@@ -16,12 +16,12 @@ use oxc_span::{GetSpan, Span};
 
 use crate::{
     context::LintContext,
-    eslint_parity::{SourceCode, utils::js_regex::js_regex},
+    eslint_parity::{SourceCode, utils::ecma_regex::EcmaRegex},
     rule::Rule,
 };
 
-static CJS_EXPORT: Lazy<Regex> =
-    Lazy::new(|| js_regex(r"^(?:module\s*\.\s*)?exports(?:\s*\.|\s*\[|$)").unwrap());
+static CJS_EXPORT: Lazy<EcmaRegex> =
+    Lazy::new(|| EcmaRegex::new(r"^(?:module\s*\.\s*)?exports(?:\s*\.|\s*\[|$)", "u").unwrap());
 
 const LINE_BREAKS: [char; 4] = ['\n', '\r', '\u{2028}', '\u{2029}'];
 
@@ -185,11 +185,14 @@ impl Rule for PaddingLineBetweenStatements {
             // `TSModuleBlock` is missing, because the original does not know it
             match node.kind() {
                 AstKind::Program(program) => {
-                    checker.check_list(directives(&program.directives).chain(statements(&program.body)));
+                    checker.check_list(
+                        directives(&program.directives).chain(statements(&program.body)),
+                    );
                 }
                 AstKind::FunctionBody(body) => {
-                    checker
-                        .check_list(directives(&body.directives).chain(statements(&body.statements)));
+                    checker.check_list(
+                        directives(&body.directives).chain(statements(&body.statements)),
+                    );
                 }
                 AstKind::BlockStatement(block) => checker.check_list(statements(&block.body)),
                 AstKind::StaticBlock(block) => {
@@ -274,8 +277,9 @@ impl<'a> Checker<'a, '_> {
         let gaps = self.blank_gaps(last_token.span(), next.span().start);
         match padding {
             Padding::Never if !gaps.is_empty() => {
-                let diagnostic = OxcDiagnostic::warn("Unexpected blank line before this statement.")
-                    .with_label(next.span());
+                let diagnostic =
+                    OxcDiagnostic::warn("Unexpected blank line before this statement.")
+                        .with_label(next.span());
                 // With several gaps the original reports without a fix
                 if let [gap] = gaps[..] {
                     self.ctx.diagnostic_with_fix(diagnostic, |fixer| {
@@ -304,7 +308,10 @@ impl<'a> Checker<'a, '_> {
                     OxcDiagnostic::warn("Expected blank line before this statement.")
                         .with_label(next.span()),
                     |fixer| {
-                        fixer.insert_text_after_range(before, if is_same_line { "\n\n" } else { "\n" })
+                        fixer.insert_text_after_range(
+                            before,
+                            if is_same_line { "\n\n" } else { "\n" },
+                        )
                     },
                 );
             }
@@ -368,8 +375,7 @@ impl<'a> Checker<'a, '_> {
                 .first_token(span)
                 .is_some_and(|token| self.source_code.value(token) == keyword)
         };
-        let is_expression =
-            matches!(item, Item::Statement(Statement::ExpressionStatement(_)));
+        let is_expression = matches!(item, Item::Statement(Statement::ExpressionStatement(_)));
         match wanted {
             StatementType::Any => true,
             StatementType::BlockLike => self.is_block_like(item),
@@ -380,9 +386,9 @@ impl<'a> Checker<'a, '_> {
             }
             StatementType::CjsImport => {
                 matches!(item, Item::Statement(Statement::VariableDeclaration(declaration))
-                    if declaration.declarations.first().and_then(|first| first.init.as_ref()).is_some_and(|init| {
-                        self.source_code.text_of(init.without_parentheses().span()).starts_with("require(")
-                    }))
+                if declaration.declarations.first().and_then(|first| first.init.as_ref()).is_some_and(|init| {
+                    self.source_code.text_of(init.without_parentheses().span()).starts_with("require(")
+                }))
             }
             StatementType::Directive => matches!(item, Item::Directive(_)),
             StatementType::Expression => is_expression,

@@ -262,7 +262,8 @@ impl Checker<'_, '_> {
                     return None;
                 }
                 let switch = self.tree.parent(node)?;
-                let indent = self.case_indent(switch, self.indent_of(self.node(switch), false)?.good);
+                let indent =
+                    self.case_indent(switch, self.indent_of(self.node(switch), false)?.good);
                 self.check_list(node, "consequent", 0, indent + self.indent_size)
             }
             "FunctionDeclaration" => {
@@ -417,9 +418,7 @@ impl Checker<'_, '_> {
         let text = self.source_code.text_of(Span::new(start, token.end()));
         // Without any other character, the original leaves out the last one
         let end = text.find(|char| char != ' ' && char != '\t').unwrap_or(text.len() - 1);
-        let count = |wanted| {
-            u32::try_from(text[..end].matches(wanted).count()).unwrap_or(u32::MAX)
-        };
+        let count = |wanted| u32::try_from(text[..end].matches(wanted).count()).unwrap_or(u32::MAX);
         let (spaces, tabs) = (count(' '), count('\t'));
         let (good, bad) = if self.is_tab { (tabs, spaces) } else { (spaces, tabs) };
         Some(LineIndent { spaces, tabs, good: f64::from(good), bad })
@@ -531,10 +530,8 @@ impl Checker<'_, '_> {
             (spaces, _) if self.is_tab => format!("{spaces} space{}", plural(f64::from(spaces))),
             (spaces, _) => spaces.to_string(),
         };
-        let message = format!(
-            "Expected indentation of {needed} {unit}{} but found {found}.",
-            plural(needed)
-        );
+        let message =
+            format!("Expected indentation of {needed} {unit}{} but found {found}.", plural(needed));
         let start = self.source_code.line_span(self.line_of(fixed)).start;
         // A `;` below `return (\n)` ends the node on another line than the measured one, so the
         // original can replace more than whitespace, up to the end of the file
@@ -792,8 +789,7 @@ impl Checker<'_, '_> {
         {
             return None;
         }
-        let indent =
-            self.indent_of(self.node(node), false)?.good + self.width_of(levels);
+        let indent = self.indent_of(self.node(node), false)?.good + self.width_of(levels);
         let property = self.child(node, "property")?;
         self.check_target(self.node(property), indent)?;
         let dot = self.source_code.token_before(self.tree.span(property).start)?;

@@ -6,12 +6,11 @@ use schemars::JsonSchema;
 use serde::Deserialize;
 
 use oxc_ast::{
-    AstKind,
-    Comment,
+    AstKind, Comment,
     ast::{
-        Argument, AssignmentTarget, ChainElement, Class, Expression,
-        ForStatementInit, ForStatementLeft, MemberExpression, MethodDefinitionType, PropertyKey,
-        PropertyDefinitionType,
+        Argument, AssignmentTarget, ChainElement, Class, Expression, ForStatementInit,
+        ForStatementLeft, MemberExpression, MethodDefinitionType, PropertyDefinitionType,
+        PropertyKey,
     },
 };
 use oxc_diagnostics::OxcDiagnostic;
@@ -24,13 +23,15 @@ use oxc_syntax::operator::{AssignmentOperator, BinaryOperator, LogicalOperator};
 use crate::{
     AstNode,
     context::LintContext,
-    eslint_parity::{SourceCode, utils::js_regex::deserialize_js_regex},
+    eslint_parity::{
+        SourceCode,
+        utils::ecma_regex::{EcmaRegex, deserialize_pattern},
+    },
     rule::{Rule, TupleRuleConfig},
 };
 
 /// ESLint's `DECIMAL_INTEGER_PATTERN`. Such a number needs parentheses before `.name`.
-static DECIMAL_INTEGER: Lazy<Regex> =
-    lazy_regex!(r"^(?:0|0[0-7]*[89][0-9]*|[1-9](?:_?[0-9])*)$");
+static DECIMAL_INTEGER: Lazy<Regex> = lazy_regex!(r"^(?:0|0[0-7]*[89][0-9]*|[1-9](?:_?[0-9])*)$");
 
 #[derive(Debug, Default, Clone)]
 pub struct NoExtraParens(Box<Config>);
@@ -72,9 +73,9 @@ struct Options {
     /// `false` allows extra parentheses around `.call()` and `.apply()` on a function expression.
     enforce_for_function_prototype_methods: bool,
     /// Allows extra parentheses after a comment that matches this regular expression.
-    #[serde(deserialize_with = "deserialize_js_regex")]
+    #[serde(deserialize_with = "deserialize_pattern")]
     #[schemars(with = "Option<String>")]
-    allow_parens_after_comment_pattern: Option<Regex>,
+    allow_parens_after_comment_pattern: Option<EcmaRegex>,
 }
 
 #[derive(Debug, Default, Clone, Copy, PartialEq, Eq, Deserialize, JsonSchema)]
@@ -309,7 +310,8 @@ impl<'a, 'c> Checker<'a, 'c> {
             }
             AstKind::ImportExpression(import) => {
                 let source = self.node(&import.source);
-                let count = if matches!(source.kind(), AstKind::SequenceExpression(_)) { 2 } else { 1 };
+                let count =
+                    if matches!(source.kind(), AstKind::SequenceExpression(_)) { 2 } else { 1 };
                 if self.rule_applies(source) && self.is_parenthesized(source, count) {
                     self.report(source);
                 }
@@ -356,8 +358,9 @@ impl<'a, 'c> Checker<'a, 'c> {
             }
             AstKind::ArrayAssignmentTarget(array) => {
                 for element in &array.elements {
-                    if let Some(target) =
-                        element.as_assignment_target_maybe_default().and_then(|e| e.as_assignment_target())
+                    if let Some(target) = element
+                        .as_assignment_target_maybe_default()
+                        .and_then(|e| e.as_assignment_target())
                     {
                         self.check_target(target);
                     }
@@ -492,12 +495,14 @@ impl<'a, 'c> Checker<'a, 'c> {
         let is_node =
             |expression: &Expression<'a>| expression.without_parentheses().node_id() == node.id();
         let paren_after = |offset| self.source_code.token_after_of(offset, Kind::LParen);
-        let of_call = |callee: &Expression<'a>, type_arguments: Option<Span>, arguments: &[Argument<'a>]| {
-            let [argument] = arguments else { return None };
-            argument.as_expression().filter(|argument| is_node(argument))?;
-            let end = type_arguments.map_or(callee.without_parentheses().span().end, |span| span.end);
-            paren_after(end)
-        };
+        let of_call =
+            |callee: &Expression<'a>, type_arguments: Option<Span>, arguments: &[Argument<'a>]| {
+                let [argument] = arguments else { return None };
+                argument.as_expression().filter(|argument| is_node(argument))?;
+                let end =
+                    type_arguments.map_or(callee.without_parentheses().span().end, |span| span.end);
+                paren_after(end)
+            };
         let parent = self.parent(node)?;
         let is_second_token = match parent.kind() {
             AstKind::CallExpression(call) => {
@@ -538,8 +543,7 @@ impl<'a, 'c> Checker<'a, 'c> {
             if left.kind() != Kind::LParen || right.kind() != Kind::RParen {
                 return false;
             }
-            let syntax_paren =
-                *syntax_paren.get_or_insert_with(|| self.parent_syntax_paren(node));
+            let syntax_paren = *syntax_paren.get_or_insert_with(|| self.parent_syntax_paren(node));
             if syntax_paren == Some(left.start()) {
                 return false;
             }
@@ -597,7 +601,11 @@ impl<'a, 'c> Checker<'a, 'c> {
             .source_code
             .first_token(statement.span())
             .is_some_and(|keyword| self.source_code.is_same_line(keyword.end(), node.span().start));
-        if is_same_line { self.has_excess_parens(node) } else { self.has_double_excess_parens(node) }
+        if is_same_line {
+            self.has_excess_parens(node)
+        } else {
+            self.has_double_excess_parens(node)
+        }
     }
 
     // Checks
@@ -650,7 +658,8 @@ impl<'a, 'c> Checker<'a, 'c> {
             AstKind::ArrowFunctionExpression(function) => function.body.is_expression(),
             _ => false,
         };
-        if !is_in_return(node.kind()) && !self.ctx.nodes().ancestor_kinds(node.id()).any(is_in_return)
+        if !is_in_return(node.kind())
+            && !self.ctx.nodes().ancestor_kinds(node.id()).any(is_in_return)
         {
             return false;
         }
@@ -679,7 +688,10 @@ impl<'a, 'c> Checker<'a, 'c> {
         // `() => ({}).a` needs its parentheses, or `{` would open a block
         if let Some(first) = self.first_token_after_parens(body.span())
             && first.kind() == Kind::LCurly
-            && self.source_code.token_before(first.start()).is_some_and(|t| t.kind() == Kind::LParen)
+            && self
+                .source_code
+                .token_before(first.start())
+                .is_some_and(|t| t.kind() == Kind::LParen)
         {
             self.needed.borrow_mut().insert(first.start());
         }
@@ -835,7 +847,8 @@ impl<'a, 'c> Checker<'a, 'c> {
     /// typescript-eslint never does, and espree does since ECMAScript 2015.
     fn is_let_keyword(&self) -> bool {
         let settings = self.ctx.settings().json.as_ref();
-        let ecma_version = settings.and_then(|json| json.get("languageOptions")?.get("ecmaVersion")?.as_u64());
+        let ecma_version =
+            settings.and_then(|json| json.get("languageOptions")?.get("ecmaVersion")?.as_u64());
         !self.ctx.source_type().is_typescript() && ecma_version.is_none_or(|version| version > 5)
     }
 
@@ -882,7 +895,13 @@ impl<'a, 'c> Checker<'a, 'c> {
         }
     }
 
-    fn check_member(&self, node: &AstNode<'a>, object: &Expression<'a>, optional: bool, computed: bool) {
+    fn check_member(
+        &self,
+        node: &AstNode<'a>,
+        object: &Expression<'a>,
+        optional: bool,
+        computed: bool,
+    ) {
         let object = self.node(object);
         let is_wrap_allowed = self.is_in_new_callee(node) && contains_call(node.kind());
         let has_excess_parens = if is_wrap_allowed {
@@ -1044,19 +1063,14 @@ impl<'a, 'c> Checker<'a, 'c> {
     fn can_be_adjacent(&self, left: Span, right: Span) -> bool {
         let text = |span| self.source_code.text_of(span);
         match (self.token_type(left), self.token_type(right)) {
-            (TokenType::Punctuator, TokenType::Punctuator) => {
-                !['+', '-'].iter().any(|sign| {
-                    text(left).trim_matches(*sign).is_empty()
-                        && text(right).trim_matches(*sign).is_empty()
-                })
-            }
+            (TokenType::Punctuator, TokenType::Punctuator) => !['+', '-'].iter().any(|sign| {
+                text(left).trim_matches(*sign).is_empty()
+                    && text(right).trim_matches(*sign).is_empty()
+            }),
             (TokenType::Punctuator, right) if text(left) == "/" => {
                 !matches!(right, TokenType::Block | TokenType::Line | TokenType::RegularExpression)
             }
-            (
-                TokenType::Punctuator | TokenType::StringOrTemplate | TokenType::Block,
-                _,
-            )
+            (TokenType::Punctuator | TokenType::StringOrTemplate | TokenType::Block, _)
             | (
                 _,
                 TokenType::Punctuator
@@ -1106,7 +1120,12 @@ impl<'a, 'c> Checker<'a, 'c> {
 
     /// Ends the buffer of every `init` that does not hold `next`, the next node to visit.
     fn leave_for_inits(&self, next: Span) {
-        while self.buffers.borrow().last().is_some_and(|buffer| !buffer.span.contains_inclusive(next)) {
+        while self
+            .buffers
+            .borrow()
+            .last()
+            .is_some_and(|buffer| !buffer.span.contains_inclusive(next))
+        {
             let Some(mut buffer) = self.buffers.borrow_mut().pop() else { return };
             if !buffer.reports.is_empty() {
                 for in_expression in &buffer.in_expressions {
@@ -1206,9 +1225,9 @@ fn precedence(kind: AstKind) -> i8 {
         AstKind::PrivateInExpression(_) => 10,
         AstKind::UnaryExpression(_) | AstKind::AwaitExpression(_) => 16,
         AstKind::UpdateExpression(_) => OF_UPDATE,
-        AstKind::CallExpression(_)
-        | AstKind::ChainExpression(_)
-        | AstKind::ImportExpression(_) => 18,
+        AstKind::CallExpression(_) | AstKind::ChainExpression(_) | AstKind::ImportExpression(_) => {
+            18
+        }
         AstKind::NewExpression(_) => 19,
         AstKind::TSAsExpression(_)
         | AstKind::TSSatisfiesExpression(_)
@@ -1261,7 +1280,7 @@ fn is_member(kind: AstKind) -> bool {
     member_object(kind).is_some()
 }
 
-fn member_object<'a>(kind: AstKind<'a>) -> Option<&'a Expression<'a>> {
+fn member_object(kind: AstKind<'_>) -> Option<&Expression<'_>> {
     match kind {
         AstKind::ComputedMemberExpression(member) => Some(&member.object),
         AstKind::StaticMemberExpression(member) => Some(&member.object),
@@ -1326,7 +1345,11 @@ fn is_function_prototype_call(kind: AstKind) -> bool {
 /// Whether the assignment gives its name to an anonymous function or class.
 ///
 /// `(a) = function() {}` leaves the function without a name, so the parentheses matter.
-fn names_a_function(left: &AssignmentTarget, operator: AssignmentOperator, right: &Expression) -> bool {
+fn names_a_function(
+    left: &AssignmentTarget,
+    operator: AssignmentOperator,
+    right: &Expression,
+) -> bool {
     matches!(left, AssignmentTarget::AssignmentTargetIdentifier(_))
         && (operator == AssignmentOperator::Assign || operator.is_logical())
         && match right.without_parentheses() {

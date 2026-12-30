@@ -8,9 +8,7 @@ use oxc_span::Span;
 
 use crate::{
     context::LintContext,
-    eslint_parity::{
-        SourceCode, source_code::is_whitespace, utils::comments::is_tool_comment,
-    },
+    eslint_parity::{SourceCode, source_code::is_whitespace, utils::comments::is_tool_comment},
     rule::{Rule, TupleRuleConfig},
 };
 
@@ -159,10 +157,9 @@ impl<'c> Group<'_, 'c> {
     }
 
     fn report(&self, message: &'static str, label: Span, replaced: Span, text: String) {
-        self.ctx.diagnostic_with_fix(
-            OxcDiagnostic::warn(message).with_label(label),
-            |fixer| fixer.replace(replaced, text),
-        );
+        self.ctx.diagnostic_with_fix(OxcDiagnostic::warn(message).with_label(label), |fixer| {
+            fixer.replace(replaced, text)
+        });
     }
 
     fn check_starred_block(&self) {
@@ -248,7 +245,8 @@ impl<'c> Group<'_, 'c> {
             .unwrap_or(after_indent);
         let has_star = after_star.len() < after_indent.len();
         let space = if has_star { leading_whitespace(after_star) } else { "" };
-        let prefix_length = model.chars().count() - after_star.chars().count() + space.chars().count();
+        let prefix_length =
+            model.chars().count() - after_star.chars().count() + space.chars().count();
 
         let mut offset: String = indent.chars().skip(prefix_length).collect();
         offset.push_str(space);
@@ -379,7 +377,10 @@ impl<'c> Group<'_, 'c> {
                     return text;
                 }
                 let kept = (shift + indent.len() - leading.len()).min(indent.len());
-                indent[indent.len() - kept..].iter().chain(&text.chars().collect::<Vec<_>>()).collect()
+                indent[indent.len() - kept..]
+                    .iter()
+                    .chain(&text.chars().collect::<Vec<_>>())
+                    .collect()
             })
             .collect()
     }

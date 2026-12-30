@@ -10,6 +10,5 @@ pub mod esquery;
 pub mod estree;
 pub mod estree_nodes;
 pub mod estree_tree;
-pub mod js_regex;
 pub mod node_ignore;
 pub mod scope_manager;

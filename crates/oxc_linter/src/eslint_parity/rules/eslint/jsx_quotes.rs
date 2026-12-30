@@ -56,7 +56,8 @@ declare_oxc_lint!(
     fix = fix,
     config = Mode,
     version = "1.100.0",
-    short_description = "Enforce the consistent use of either double or single quotes in JSX attributes.",
+    short_description =
+        "Enforce the consistent use of either double or single quotes in JSX attributes.",
 );
 
 impl Rule for JsxQuotes {

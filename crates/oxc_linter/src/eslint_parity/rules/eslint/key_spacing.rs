@@ -173,7 +173,8 @@ declare_oxc_lint!(
     fix = fix,
     config = Config,
     version = "1.100.0",
-    short_description = "Enforce consistent spacing between keys and values in object literal properties.",
+    short_description =
+        "Enforce consistent spacing between keys and values in object literal properties.",
 );
 
 impl Rule for KeySpacing {
@@ -345,7 +346,8 @@ impl Checker<'_, '_> {
     }
 
     fn check_property(&self, property: &Property, expected: Spacing) {
-        let gap = Span::new(property.key_span().end, property.value_start.max(property.key_span().end));
+        let gap =
+            Span::new(property.key_span().end, property.value_start.max(property.key_span().end));
         let text = self.source_code.text_of(gap);
         // The original takes the first `:` it finds, even one inside a comment
         let Some((before, after)) = text.split_once(':') else { return };
@@ -370,8 +372,7 @@ impl Checker<'_, '_> {
             Mode::Strict => difference != 0,
             Mode::Minimum => difference < 0 || (difference > 0 && expected == 0),
         };
-        if !is_wrong
-            || (expected != 0 && whitespace.contains(['\n', '\r', '\u{2028}', '\u{2029}']))
+        if !is_wrong || (expected != 0 && whitespace.contains(['\n', '\r', '\u{2028}', '\u{2029}']))
         {
             return;
         }
@@ -386,7 +387,10 @@ impl Checker<'_, '_> {
         let count = usize::try_from(difference.unsigned_abs()).unwrap_or(0);
         let computed = if property.key.is_computed() { "computed " } else { "" };
         let key = if computed.is_empty() {
-            property.key.static_name().map_or_else(|| "null".into(), |name| name.display().to_string())
+            property
+                .key
+                .static_name()
+                .map_or_else(|| "null".into(), |name| name.display().to_string())
         } else {
             self.source_code.text_of(property.key_span()).to_string()
         };
@@ -406,20 +410,22 @@ impl Checker<'_, '_> {
                     Span::new(start, after.start),
                 )
             };
-            self.ctx.diagnostic_with_fix(
-                OxcDiagnostic::warn(message).with_label(label),
-                |fixer| fixer.delete_range(removed),
-            );
+            self.ctx.diagnostic_with_fix(OxcDiagnostic::warn(message).with_label(label), |fixer| {
+                fixer.delete_range(removed)
+            });
         } else {
             let (message, label, at) = if side == Side::Key {
                 (format!("Missing space after {computed}key '{key}'."), before, before.end)
             } else {
-                (format!("Missing space before value for {computed}key '{key}'."), after, after.start)
+                (
+                    format!("Missing space before value for {computed}key '{key}'."),
+                    after,
+                    after.start,
+                )
             };
-            self.ctx.diagnostic_with_fix(
-                OxcDiagnostic::warn(message).with_label(label),
-                |fixer| fixer.insert_text_before_range(Span::empty(at), " ".repeat(count)),
-            );
+            self.ctx.diagnostic_with_fix(OxcDiagnostic::warn(message).with_label(label), |fixer| {
+                fixer.insert_text_before_range(Span::empty(at), " ".repeat(count))
+            });
         }
     }
 }
@@ -427,9 +433,7 @@ impl Checker<'_, '_> {
 /// Leaves out spreads, methods, accessors and shorthands.
 fn key_value_property<'a, 'b>(property: &'b ObjectPropertyKind<'a>) -> Option<Property<'a, 'b>> {
     match property {
-        ObjectPropertyKind::ObjectProperty(property)
-            if !property.shorthand =>
-        {
+        ObjectPropertyKind::ObjectProperty(property) if !property.shorthand => {
             Some(Property::from_object_property(property))
         }
         _ => None,

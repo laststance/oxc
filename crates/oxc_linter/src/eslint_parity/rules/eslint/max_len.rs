@@ -11,7 +11,9 @@ use oxc_span::Span;
 use crate::{
     context::LintContext,
     eslint_parity::{
-        SourceCode, source_code::is_whitespace, utils::js_regex::deserialize_js_regex,
+        SourceCode,
+        source_code::is_whitespace,
+        utils::ecma_regex::{EcmaRegex, deserialize_pattern},
     },
     rule::{Rule, TupleRuleConfig},
 };
@@ -43,9 +45,9 @@ struct Options {
     /// Width of a tab. Defaults to 4.
     tab_width: Option<u32>,
     /// Ignores lines that match this regular expression.
-    #[serde(deserialize_with = "deserialize_js_regex")]
+    #[serde(deserialize_with = "deserialize_pattern")]
     #[schemars(with = "Option<String>")]
-    ignore_pattern: Option<Regex>,
+    ignore_pattern: Option<EcmaRegex>,
     /// Ignores all trailing comments and comments on their own line.
     ignore_comments: bool,
     /// Ignores lines that hold a string.
@@ -175,7 +177,9 @@ impl Rule for MaxLen {
             }
             let message = match limit {
                 Some(limit) => {
-                    format!("This line has a comment length of {length}. Maximum allowed is {limit}.")
+                    format!(
+                        "This line has a comment length of {length}. Maximum allowed is {limit}."
+                    )
                 }
                 None => {
                     format!("This line has a length of {length}. Maximum allowed is {max_length}.")

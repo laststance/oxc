@@ -1,4 +1,3 @@
-use lazy_regex::Regex;
 use rustc_hash::FxHashSet;
 use schemars::JsonSchema;
 use serde::Deserialize;
@@ -20,8 +19,8 @@ use crate::{
         source_code::is_whitespace,
         utils::{
             comments::is_tool_comment,
+            ecma_regex::{EcmaRegex, deserialize_pattern},
             estree::{estree_span, nodes_at},
-            js_regex::deserialize_js_regex,
         },
     },
     rule::{DefaultRuleConfig, Rule},
@@ -60,9 +59,9 @@ struct Config {
     /// Allows comments at the end of array literals.
     allow_array_end: bool,
     /// Ignores comments that match this regular expression.
-    #[serde(deserialize_with = "deserialize_js_regex")]
+    #[serde(deserialize_with = "deserialize_pattern")]
     #[schemars(with = "Option<String>")]
-    ignore_pattern: Option<Regex>,
+    ignore_pattern: Option<EcmaRegex>,
     /// Ignores comments such as `eslint`, `jshint` and `global`.
     apply_default_ignore_patterns: bool,
     /// Requires an empty line after a hashbang comment.
@@ -187,10 +186,10 @@ impl Rule for LinesAroundComment {
             }
             let place = node.map(|node| Place::new(ctx, &source_code, node, span));
 
-            let has_comment_before =
-                source_code.comments_before(span.start).last().is_some_and(|previous| {
-                    line_of(previous.span.end) == first_line
-                });
+            let has_comment_before = source_code
+                .comments_before(span.start)
+                .last()
+                .is_some_and(|previous| line_of(previous.span.end) == first_line);
             if comment.before
                 && first_line > 0
                 && !is_comment_or_empty(first_line - 1)

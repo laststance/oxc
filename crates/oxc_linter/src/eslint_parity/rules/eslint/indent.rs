@@ -537,10 +537,10 @@ impl<'c> OffsetStorage<'c> {
 
     fn offset_at(&self, position: u32) -> Offset {
         // The entry at 0 always stays
-        self.offsets.range(..=position).next_back().map_or(
-            Offset { levels: 0, from: None, force: false },
-            |(_, offset)| *offset,
-        )
+        self.offsets
+            .range(..=position)
+            .next_back()
+            .map_or(Offset { levels: 0, from: None, force: false }, |(_, offset)| *offset)
     }
 
     /// Aligns `token` with `base`.
@@ -556,9 +556,9 @@ impl<'c> OffsetStorage<'c> {
     fn set_range(&mut self, span: Span, from: Option<TokenId>, levels: u32, force: bool) {
         let offset = Offset { levels, from, force };
         let after = self.offset_at(span.end);
-        let inner = from.map(|from| self.tokens.span(from)).filter(|from| {
-            from.start >= span.start && from.end <= span.end
-        });
+        let inner = from
+            .map(|from| self.tokens.span(from))
+            .filter(|from| from.start >= span.start && from.end <= span.end);
         let of_inner = inner.map(|inner| self.offset_at(inner.start));
 
         let stale: Vec<u32> = if span.start + 1 < span.end {
@@ -806,7 +806,8 @@ impl Checker<'_> {
             self.tokens.find_before(start, |id| !self.tokens.is_kind(id, Kind::LParen))?;
         let mut first = self.first_token(node)?;
         let mut last = self.last_token(node)?;
-        while let (Some(before), Some(after)) = (self.tokens.previous(first), self.tokens.next(last))
+        while let (Some(before), Some(after)) =
+            (self.tokens.previous(first), self.tokens.next(last))
             && self.tokens.is_kind(before, Kind::LParen)
             && self.tokens.is_kind(after, Kind::RParen)
         {
@@ -832,8 +833,9 @@ impl Checker<'_> {
         // `?.(` counts from the callee, the same way as `.name`
         if self.tree.is_true(node, "optional") {
             let callee_end = self.span(callee).end;
-            let dot =
-                self.tokens.find_after(callee_end, |id| self.tokens.is_kind(id, Kind::QuestionDot))?;
+            let dot = self
+                .tokens
+                .find_after(callee_end, |id| self.tokens.is_kind(id, Kind::QuestionDot))?;
             let first_of_callee =
                 self.first_token_with_parens(callee, self.tokens.span(dot).start)?;
             let last_of_callee = self.tokens.previous(dot)?;
@@ -1175,9 +1177,8 @@ impl Checker<'_> {
             "VariableDeclaration" => self.enter_variable_declaration(node),
             "VariableDeclarator" => {
                 let init = self.child(node, "init")?;
-                let equals = tokens.find_before(self.span(init).start, |id| {
-                    !tokens.is_kind(id, Kind::LParen)
-                })?;
+                let equals = tokens
+                    .find_before(self.span(init).start, |id| !tokens.is_kind(id, Kind::LParen))?;
                 let after = tokens.next(equals)?;
                 self.offsets.ignore(equals);
                 self.offsets.ignore(after);
@@ -1349,8 +1350,7 @@ impl Checker<'_> {
         let property = self.child(node, "property")?;
         let is_computed = self.tree.is_true(node, "computed");
         let between = self.between(object, property);
-        let first_after_object =
-            tokens.find_in(between, |id| !tokens.is_kind(id, Kind::RParen))?;
+        let first_after_object = tokens.find_in(between, |id| !tokens.is_kind(id, Kind::RParen))?;
         let second_after_object = tokens.next(first_after_object)?;
         let first_of_object = self.first_token_with_parens(object, between.end)?;
         let last_of_object = tokens.previous(first_after_object)?;

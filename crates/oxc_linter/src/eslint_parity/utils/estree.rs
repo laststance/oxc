@@ -55,7 +55,7 @@ fn to_estree_node<'a, 'c>(
 }
 
 /// Pattern and type annotation, which Oxc keeps side by side and ESTree keeps in one node.
-fn annotated_pattern<'a>(kind: AstKind<'a>) -> Option<(&'a BindingPattern<'a>, Span)> {
+fn annotated_pattern(kind: AstKind<'_>) -> Option<(&BindingPattern<'_>, Span)> {
     let (pattern, annotation) = match kind {
         AstKind::VariableDeclarator(declarator) => (&declarator.id, &declarator.type_annotation),
         AstKind::FormalParameter(parameter) => (&parameter.pattern, &parameter.type_annotation),
