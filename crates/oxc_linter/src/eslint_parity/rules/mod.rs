@@ -280,6 +280,7 @@ pub(crate) mod nextjs {
     pub mod no_img_element;
     pub mod no_location_assign_relative_destination;
     pub mod no_page_custom_font;
+    pub mod no_script_component_in_head;
     pub mod no_sync_scripts;
     pub mod no_title_in_document_head;
 }
