@@ -11,6 +11,7 @@ pub(crate) mod eslint {
     pub mod eol_last;
     pub mod func_call_spacing;
     pub mod generator_star_spacing;
+    pub mod linebreak_style;
     pub mod no_debugger;
     pub mod no_extra_semi;
     pub mod no_mixed_spaces_and_tabs;
