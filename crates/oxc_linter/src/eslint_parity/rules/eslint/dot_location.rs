@@ -8,7 +8,7 @@ use oxc_span::Span;
 use crate::{
     AstNode,
     context::LintContext,
-    eslint_parity::utils::eslint_blocks::{is_decimal_integer, member_expression},
+    eslint_parity::utils::{eslint_tokens::is_decimal_integer, estree_nodes::member_expression},
     rule::{DefaultRuleConfig, Rule},
 };
 

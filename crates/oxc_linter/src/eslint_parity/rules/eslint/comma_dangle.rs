@@ -18,7 +18,7 @@ use crate::{
     context::LintContext,
     eslint_parity::{
         SourceCode,
-        utils::eslint_spacing::{ecma_version, next_location},
+        utils::{eslint_tokens::next_location, scope_manager::ecma_version},
     },
     rule::{DefaultRuleConfig, Rule},
 };

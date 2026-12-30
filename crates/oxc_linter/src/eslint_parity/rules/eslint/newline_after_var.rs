@@ -13,7 +13,7 @@ use crate::{
     context::LintContext,
     eslint_parity::{
         SourceCode,
-        utils::eslint_spacing::{ecma_version, is_keyword},
+        utils::{eslint_tokens::is_keyword, scope_manager::ecma_version},
     },
     rule::{DefaultRuleConfig, Rule},
 };
@@ -170,7 +170,7 @@ impl NewlineAfterVar {
 /// Whether the token is the keyword `var`, `let` or `const`.
 fn is_declaration_keyword(token: &Token, checker: &Checker) -> bool {
     matches!(token.kind(), Kind::Var | Kind::Let | Kind::Const)
-        && is_keyword(token, checker.ctx.source_type().is_typescript(), checker.ecma_version)
+        && is_keyword(token.kind(), checker.ctx.source_type().is_typescript(), checker.ecma_version)
 }
 
 /// Last line of the comments that follow each other without a gap from `start` on.

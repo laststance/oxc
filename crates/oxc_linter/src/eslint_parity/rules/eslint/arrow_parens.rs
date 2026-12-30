@@ -13,7 +13,7 @@ use oxc_span::Span;
 use crate::{
     AstNode,
     context::LintContext,
-    eslint_parity::utils::eslint_blocks::can_tokens_be_adjacent,
+    eslint_parity::utils::eslint_tokens::can_tokens_be_adjacent,
     rule::{Rule, TupleRuleConfig},
 };
 
@@ -157,12 +157,7 @@ impl Rule for ArrowParens {
         if let Some(before) = source_code.token_before(open.start())
             && let Some(first) = source_code.first_token(parameter.span)
             && before.end() == open.start()
-            && !can_tokens_be_adjacent(
-                before.kind(),
-                source_code.value(before),
-                Some(first.kind()),
-                source_code.value(first),
-            )
+            && !can_tokens_be_adjacent(before.kind(), first.kind(), source_code.value(first))
         {
             text.push(' ');
         }

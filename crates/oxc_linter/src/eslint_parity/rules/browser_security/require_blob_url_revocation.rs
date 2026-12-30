@@ -23,7 +23,7 @@ use crate::{
         },
         browser_security_scope::{
             declarator_of, initializer_of, parameter_function, parameter_position, scope_of,
-            variable_of,
+            single_variable,
         },
         scope_manager::{DefinitionKind, Variable, VariableIndex},
     },
@@ -125,14 +125,6 @@ fn key_of(expression: &Expression<'_>, ctx: &LintContext<'_>) -> Option<Key> {
     }
 }
 
-/// `variableOf`: the variable of a name that is declared exactly once.
-fn single_variable<'c, 'a>(
-    expression: &Expression<'_>,
-    ctx: &'c LintContext<'a>,
-) -> Option<&'c Variable<'a>> {
-    variable_of(identifier(expression)?, ctx).filter(|variable| variable.defs.len() == 1)
-}
-
 /// The methods that add what they are given to a collection.
 fn adds_to_collection(method: &str) -> bool {
     matches!(method, "set" | "add" | "push" | "unshift")
@@ -185,7 +177,7 @@ fn ranges_over<'a>(variable: &Variable<'a>, ctx: &LintContext<'a>) -> Option<&'a
 
 /// The function that the call reaches, when it calls a local one by name.
 fn called_function<'a>(call: &CallExpression<'a>, ctx: &LintContext<'a>) -> Option<NodeId> {
-    let variable = single_variable(&call.callee, ctx)?;
+    let variable = identifier(&call.callee).and_then(|name| single_variable(name, ctx))?;
     if variable.defs[0].kind == DefinitionKind::FunctionName {
         return Some(variable.defs[0].node);
     }
@@ -212,7 +204,7 @@ fn state_of_setter<'a>(setter: &Variable<'a>, ctx: &LintContext<'a>) -> Option<K
         .filter(|member| member.is_named_one_of(&["useState"]))
         .map(|member| member.object);
     let root = if matches!(hook, Expression::Identifier(_)) { hook } else { namespace? };
-    let imported = single_variable(root, ctx)?.defs[0];
+    let imported = identifier(root).and_then(|name| single_variable(name, ctx))?.defs[0];
     let is_use_state = match ctx.nodes().kind(imported.node) {
         AstKind::ImportSpecifier(specifier) => match &specifier.imported {
             ModuleExportName::IdentifierName(name) => name.name == "useState",
@@ -305,7 +297,10 @@ impl Tracked {
             return;
         };
         self.mark(key_of(argument, ctx));
-        let Some(variable) = single_variable(argument, ctx) else { return };
+        let Some(variable) = identifier(argument).and_then(|name| single_variable(name, ctx))
+        else {
+            return;
+        };
         if let Some((_, alias)) = initializer_of(variable, ctx) {
             self.mark(key_of(alias, ctx));
         }
@@ -362,8 +357,9 @@ impl Tracked {
                     .collect();
                 self.released.extend(keys);
             }
-            let state =
-                single_variable(&call.callee, ctx).and_then(|setter| state_of_setter(setter, ctx));
+            let state = identifier(&call.callee)
+                .and_then(|name| single_variable(name, ctx))
+                .and_then(|setter| state_of_setter(setter, ctx));
             for argument in call.arguments.iter().filter_map(Argument::as_expression) {
                 if let Expression::Identifier(identifier) = argument.without_parentheses() {
                     self.release_with(

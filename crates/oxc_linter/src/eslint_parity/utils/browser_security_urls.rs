@@ -312,3 +312,8 @@ pub fn is_in_scheme_prefix_table(node_id: NodeId, ctx: &LintContext<'_>) -> bool
             value.is_empty() || BARE_SCHEME.is_match(&value) || AUTHORITY_PREFIX.is_match(&value)
         })
 }
+
+/// `/^ws:\/\//i`
+pub fn is_cleartext_websocket(value: &str) -> bool {
+    value.get(..5).is_some_and(|scheme| scheme.eq_ignore_ascii_case("ws://"))
+}

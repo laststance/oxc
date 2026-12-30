@@ -14,7 +14,7 @@ use crate::{
     eslint_parity::{
         SourceCode,
         source_code::{TokenOrComment, is_line_break},
-        utils::eslint_blocks::{EstreeNode, push_estree_nodes},
+        utils::estree_nodes::{EstreeNode, push_estree_nodes},
     },
     rule::{DefaultRuleConfig, Rule},
 };

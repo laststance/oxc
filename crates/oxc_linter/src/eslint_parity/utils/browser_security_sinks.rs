@@ -14,7 +14,7 @@ use oxc_syntax::operator::BinaryOperator;
 use super::{
     browser_security::*, browser_security_scope::*, js_text::js_text, scope_manager::DefinitionKind,
 };
-use crate::{context::LintContext, eslint_parity::source_code::is_whitespace};
+use crate::{context::LintContext, eslint_parity::utils::ast_utils::comments_before};
 
 /// A call that runs a string as code.
 pub struct DynamicCodeSink<'a> {
@@ -462,23 +462,6 @@ pub fn is_input_safe(node_id: NodeId, annotations: &[String], ctx: &LintContext<
     has_safe_annotation(node_id, annotations, ctx) || is_in_orm_call(node_id, ctx)
 }
 
-/// The comments that have no token between them and `start`.
-fn comments_before<'a>(start: u32, ctx: &LintContext<'a>) -> impl Iterator<Item = &'a str> {
-    let source = ctx.source_text();
-    let comments = ctx.semantic().comments();
-    let mut index = comments.partition_point(|comment| comment.span.end <= start);
-    let mut at = start as usize;
-    std::iter::from_fn(move || {
-        let comment = comments.get(index.checked_sub(1)?)?;
-        if !source[comment.span.end as usize..at].chars().all(is_whitespace) {
-            return None;
-        }
-        index -= 1;
-        at = comment.span.start as usize;
-        Some(comment.content_span().source_text(source))
-    })
-}
-
 fn has_safe_annotation(node_id: NodeId, annotations: &[String], ctx: &LintContext<'_>) -> bool {
     let has_annotation = |comment: &str| {
         let comment = comment.cow_to_lowercase();
@@ -506,7 +489,9 @@ fn has_safe_annotation(node_id: NodeId, annotations: &[String], ctx: &LintContex
         if matches!(node.kind(), AstKind::Program(_)) {
             return false;
         }
-        if comments_before(node.kind().span().start, ctx).any(has_annotation) {
+        if comments_before(node.kind().span().start, ctx)
+            .any(|comment| has_annotation(ctx.source_range(comment.content_span())))
+        {
             return true;
         }
         if matches!(

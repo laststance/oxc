@@ -7,7 +7,7 @@ use oxc_ast::{
     ast::{
         ArrayPatternElement, ArrowFunctionBody, BindingPattern, Expression, FunctionBody,
         FunctionType, JSXAttributeItem, JSXAttributeName, JSXAttributeValue, JSXElementName,
-        ObjectExpression, ObjectPropertyKind, PropertyKey, Statement,
+        ObjectExpression, ObjectPropertyKind, Statement,
     },
 };
 use oxc_diagnostics::OxcDiagnostic;
@@ -18,7 +18,7 @@ use oxc_span::{GetSpan, Span};
 use crate::{
     context::LintContext,
     eslint_parity::utils::laststance_react_next::{
-        callee_name, estree_parent, is_jsx, is_pascal_case,
+        callee_name, estree_parent, is_jsx, is_pascal_case, written_key,
     },
     rule::{DefaultRuleConfig, Rule},
 };
@@ -311,7 +311,7 @@ fn frame_of<'a>(function: AstKind<'a>) -> Frame<'a> {
         }
         BindingPattern::ObjectPattern(pattern) => {
             for property in &pattern.properties {
-                let Some(prop) = static_name(&property.key) else { continue };
+                let Some(prop) = written_key(&property.key) else { continue };
                 let local = match &property.value {
                     BindingPattern::BindingIdentifier(local) => local,
                     BindingPattern::AssignmentPattern(pattern) => match &pattern.left {
@@ -328,16 +328,6 @@ fn frame_of<'a>(function: AstKind<'a>) -> Frame<'a> {
     frame
 }
 
-/// The name of a key that is not computed and not empty, bare or in quotes.
-fn static_name<'a>(key: &PropertyKey<'a>) -> Option<&'a str> {
-    let name = match key {
-        PropertyKey::StaticIdentifier(key) => Some(key.name.as_str()),
-        PropertyKey::StaticStringLiteral(key) => key.value.as_str(),
-        _ => None,
-    };
-    name.filter(|name| !name.is_empty())
-}
-
 /// The props of a `createElement` object. A method is a function, which is never reported.
 fn entries_of<'a, 'b>(
     props: &'b ObjectExpression<'a>,
@@ -347,7 +337,7 @@ fn entries_of<'a, 'b>(
         .iter()
         .filter_map(|property| {
             let ObjectPropertyKind::ObjectProperty(property) = property else { return None };
-            Some((Some(static_name(&property.key)?), &property.value))
+            Some((Some(written_key(&property.key)?), &property.value))
         })
         .collect()
 }

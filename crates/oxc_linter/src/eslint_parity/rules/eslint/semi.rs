@@ -21,7 +21,7 @@ use crate::{
     context::LintContext,
     eslint_parity::{
         SourceCode,
-        utils::eslint_spacing::{is_closing_brace, is_semicolon, next_location},
+        utils::eslint_tokens::{is_closing_brace, is_semicolon, next_location},
     },
     rule::{Rule, TupleRuleConfig},
 };

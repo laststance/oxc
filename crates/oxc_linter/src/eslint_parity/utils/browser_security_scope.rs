@@ -40,6 +40,14 @@ pub fn variable_of<'c, 'a>(
     find_variable(&identifier.name, scope_of(identifier.node_id.get(), ctx), ctx)
 }
 
+/// The variable that an identifier means, if the code declares it exactly once.
+pub fn single_variable<'c, 'a>(
+    identifier: &IdentifierReference<'_>,
+    ctx: &'c LintContext<'a>,
+) -> Option<&'c Variable<'a>> {
+    variable_of(identifier, ctx).filter(|variable| variable.defs.len() == 1)
+}
+
 /// The variable that an identifier means, if the code declares it. The index tells two variables
 /// apart.
 pub fn declared_variable(

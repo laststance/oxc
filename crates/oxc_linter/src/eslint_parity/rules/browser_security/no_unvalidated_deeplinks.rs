@@ -25,7 +25,7 @@ use crate::{
         },
         browser_security_scope::{
             declarator_of, is_module_binding, parameter_function, resolve_initializer, scope_of,
-            variable_of,
+            single_variable,
         },
         scope_manager::Variable,
     },
@@ -141,14 +141,6 @@ fn kind_of_function(function: NodeId, ctx: &LintContext<'_>) -> Option<Parameter
     (callee.is_named_one_of(&["then"])
         && is_linking_expression(callee.object, "getInitialURL", ctx))
     .then_some(ParameterKind::Url)
-}
-
-/// The variable of this name, if it is declared once.
-fn single_variable<'c, 'a>(
-    identifier: &IdentifierReference<'_>,
-    ctx: &'c LintContext<'a>,
-) -> Option<&'c Variable<'a>> {
-    variable_of(identifier, ctx).filter(|variable| variable.defs.len() == 1)
 }
 
 fn parameter_kind(

@@ -15,7 +15,10 @@ use oxc_span::Span;
 use crate::{
     AstNode,
     context::LintContext,
-    eslint_parity::utils::laststance_react_next::{declarations, find_variable},
+    eslint_parity::utils::{
+        estree_nodes::is_heritage_member,
+        laststance_react_next::{declarations, find_variable},
+    },
     rule::Rule,
 };
 
@@ -88,7 +91,7 @@ impl Rule for NoReactContext {
             }
             // `implements React.useContext` and `extends` of an interface are members in ESTree
             AstKind::TSQualifiedName(name)
-                if is_context_api(&name.right.name) && is_heritage(node, ctx) =>
+                if is_context_api(&name.right.name) && is_heritage_member(node, ctx) =>
             {
                 if let TSTypeName::IdentifierReference(object) = &name.left
                     && is_react_variable(
@@ -124,16 +127,6 @@ impl Rule for NoReactContext {
             _ => {}
         }
     }
-}
-
-/// Whether a qualified name is what a class `implements` or an interface `extends`.
-fn is_heritage(node: &AstNode<'_>, ctx: &LintContext<'_>) -> bool {
-    ctx.nodes()
-        .ancestor_kinds(node.id())
-        .find(|kind| !matches!(kind, AstKind::TSQualifiedName(_)))
-        .is_some_and(|kind| {
-            matches!(kind, AstKind::TSClassImplements(_) | AstKind::TSInterfaceHeritage(_))
-        })
 }
 
 /// `isReactNamespaceExpression`: `require("react")` or a variable that holds React.

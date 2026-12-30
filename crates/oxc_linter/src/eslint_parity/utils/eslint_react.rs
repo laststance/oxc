@@ -33,8 +33,7 @@ use crate::{
     context::LintContext,
     eslint_parity::utils::{
         ecma_regex::EcmaRegex,
-        estree::annotated_span,
-        estree_nodes::is_expression,
+        estree_nodes::{annotated_span, is_expression},
         scope_manager::{self, DefinitionKind, VariableIndex},
         static_value::static_node_value,
     },

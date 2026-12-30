@@ -7,7 +7,7 @@ use oxc_span::Span;
 
 use crate::{
     context::LintContext,
-    eslint_parity::utils::eslint_blocks::is_template,
+    eslint_parity::utils::eslint_tokens::is_template,
     rule::{DefaultRuleConfig, Rule},
 };
 

@@ -27,7 +27,7 @@ use oxc_syntax::scope::ScopeFlags;
 use crate::{
     config::GlobalValue,
     context::LintContext,
-    eslint_parity::utils::{estree::estree_span, estree_nodes::is_module},
+    eslint_parity::utils::estree_nodes::{estree_span, is_module},
 };
 
 define_index_type! {

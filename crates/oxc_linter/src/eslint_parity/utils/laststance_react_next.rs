@@ -912,7 +912,7 @@ pub fn find_unstable_props<'a>(
 }
 
 /// The name of a key that is not computed and not empty, bare or in quotes.
-fn written_key<'a>(key: &PropertyKey<'a>) -> Option<&'a str> {
+pub fn written_key<'a>(key: &PropertyKey<'a>) -> Option<&'a str> {
     let name = match key {
         PropertyKey::StaticIdentifier(key) => Some(key.name.as_str()),
         PropertyKey::StaticStringLiteral(key) => key.value.as_str(),

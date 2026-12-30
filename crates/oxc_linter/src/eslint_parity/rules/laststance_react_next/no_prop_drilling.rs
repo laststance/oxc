@@ -6,7 +6,7 @@ use oxc_ast::{
         ArrowFunctionBody, BindingPattern, CallExpression, Expression, FunctionBody, FunctionType,
         JSXAttributeItem, JSXAttributeName, JSXAttributeValue, JSXElement, JSXElementName,
         JSXFragment, MemberExpression, ModuleExportName, ObjectExpression, ObjectPropertyKind,
-        PropertyKey, VariableDeclarator,
+        VariableDeclarator,
     },
 };
 use oxc_ast_visit::{Visit, walk};
@@ -19,7 +19,7 @@ use crate::{
     config::GlobalValue,
     context::LintContext,
     eslint_parity::utils::laststance_react_next::{
-        declarations, estree_parent, find_variable, is_pascal_case, return_arguments,
+        declarations, estree_parent, find_variable, is_pascal_case, return_arguments, written_key,
     },
     rule::Rule,
 };
@@ -351,20 +351,10 @@ fn entries_of<'a, 'b>(
     props.properties.iter().filter_map(|property| match property {
         ObjectPropertyKind::SpreadProperty(spread) => Some((spread.span, ALL, &spread.argument)),
         ObjectPropertyKind::ObjectProperty(property) => {
-            Some((property.span, static_name(&property.key)?, &property.value))
+            Some((property.span, written_key(&property.key)?, &property.value))
         }
         ObjectPropertyKind::MethodProperty(_) => None,
     })
-}
-
-/// The name of a key that is not computed and not empty, bare or in quotes.
-fn static_name<'a>(key: &PropertyKey<'a>) -> Option<&'a str> {
-    let name = match key {
-        PropertyKey::StaticIdentifier(key) => Some(key.name.as_str()),
-        PropertyKey::StaticStringLiteral(key) => key.value.as_str(),
-        _ => None,
-    };
-    name.filter(|name| !name.is_empty())
 }
 
 /// The `name` in `object.name` or `object["name"]`.
@@ -619,7 +609,7 @@ impl<'a> Graph<'a, '_> {
                         component.props.insert(symbol_id, ALL);
                     }
                     for property in &pattern.properties {
-                        let Some(prop) = static_name(&property.key) else { continue };
+                        let Some(prop) = written_key(&property.key) else { continue };
                         if let Some(local) = local_name(&property.value)
                             && let Some(symbol_id) = resolve(local).and_then(Variable::symbol)
                         {
@@ -669,7 +659,7 @@ impl<'a> Graph<'a, '_> {
                     }
                     let Some(local) = local_name(&property.value) else { continue };
                     let prop =
-                        if source == ALL { static_name(&property.key) } else { Some(source) };
+                        if source == ALL { written_key(&property.key) } else { Some(source) };
                     if let Some(prop) = prop {
                         add(local, prop);
                     }
