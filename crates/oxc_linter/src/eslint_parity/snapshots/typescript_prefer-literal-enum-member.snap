@@ -1,0 +1,47 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+3:3-3:4 Explicit enum value must only be a literal value (string or number).
+5:3-5:4 Explicit enum value must only be a literal value (string or number) or a bitwise expression.
+4:3-4:4 Explicit enum value must only be a literal value (string or number) or a bitwise expression.
+3:3-3:4 Explicit enum value must only be a literal value (string or number).
+3:3-3:4 Explicit enum value must only be a literal value (string or number).
+5:3-5:4 Explicit enum value must only be a literal value (string or number).
+3:3-3:4 Explicit enum value must only be a literal value (string or number).
+5:3-5:4 Explicit enum value must only be a literal value (string or number) or a bitwise expression.
+7:3-7:4 Explicit enum value must only be a literal value (string or number).
+3:3-3:4 Explicit enum value must only be a literal value (string or number).
+3:3-3:4 Explicit enum value must only be a literal value (string or number).
+3:3-3:4 Explicit enum value must only be a literal value (string or number).
+3:3-3:4 Explicit enum value must only be a literal value (string or number).
+4:3-4:4 Explicit enum value must only be a literal value (string or number) or a bitwise expression.
+4:3-4:4 Explicit enum value must only be a literal value (string or number) or a bitwise expression.
+3:3-3:4 Explicit enum value must only be a literal value (string or number).
+4:3-4:4 Explicit enum value must only be a literal value (string or number) or a bitwise expression.
+4:3-4:4 Explicit enum value must only be a literal value (string or number).
+1:10-1:11 Explicit enum value must only be a literal value (string or number).
+1:18-1:19 Explicit enum value must only be a literal value (string or number).
+1:39-1:40 Explicit enum value must only be a literal value (string or number).
+1:48-1:49 Explicit enum value must only be a literal value (string or number).
+1:55-1:56 Explicit enum value must only be a literal value (string or number).
+3:3-3:4 Explicit enum value must only be a literal value (string or number).
+3:3-3:4 Explicit enum value must only be a literal value (string or number).
+3:3-3:4 Explicit enum value must only be a literal value (string or number).
+7:3-7:4 Explicit enum value must only be a literal value (string or number).
+3:3-3:4 Explicit enum value must only be a literal value (string or number).
+3:3-3:4 Explicit enum value must only be a literal value (string or number).
+4:3-4:4 Explicit enum value must only be a literal value (string or number) or a bitwise expression.
+1:56-1:57 Explicit enum value must only be a literal value (string or number) or a bitwise expression.
+1:87-1:88 Explicit enum value must only be a literal value (string or number) or a bitwise expression.
+1:95-1:96 Explicit enum value must only be a literal value (string or number) or a bitwise expression.
+1:134-1:135 Explicit enum value must only be a literal value (string or number) or a bitwise expression.
+1:147-1:150 Explicit enum value must only be a literal value (string or number) or a bitwise expression.
+1:156-1:157 Explicit enum value must only be a literal value (string or number) or a bitwise expression.
+1:188-1:189 Explicit enum value must only be a literal value (string or number) or a bitwise expression.
+4:3-4:4 Explicit enum value must only be a literal value (string or number) or a bitwise expression.
+3:3-3:4 Explicit enum value must only be a literal value (string or number).
+4:3-4:4 Explicit enum value must only be a literal value (string or number).
+5:3-5:4 Explicit enum value must only be a literal value (string or number).
+3:3-3:4 Explicit enum value must only be a literal value (string or number).
+4:3-4:4 Explicit enum value must only be a literal value (string or number) or a bitwise expression.
+3:3-3:4 Explicit enum value must only be a literal value (string or number).
