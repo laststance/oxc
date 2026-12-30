@@ -135,7 +135,8 @@ impl TypeAwareLinter {
         let files = lintable(files);
         let cwd = cwd.to_path_buf();
         let folder = cwd.clone();
-        let thread = std::thread::spawn(move || self.lint(files, FxHashMap::default(), &folder));
+        let thread =
+            std::thread::spawn(move || self.lint(files, FxHashMap::default(), &folder, None));
         TypeAwareRun { thread, cwd }
     }
 
@@ -163,7 +164,7 @@ impl TypeAwareLinter {
         }
         let lengths: FxHashMap<PathBuf, usize> =
             source_overrides.iter().map(|(path, text)| (path.into(), text.len())).collect();
-        let output = self.lint(files, source_overrides, cwd)?;
+        let output = self.lint(files, source_overrides, cwd, None)?;
         Ok(output
             .messages
             .into_iter()
@@ -184,10 +185,12 @@ impl TypeAwareLinter {
         files: Vec<String>,
         source_overrides: FxHashMap<String, String>,
         cwd: &Path,
+        default_lib: Option<String>,
     ) -> Result<TypeAwareOutput, String> {
         let messages: Mutex<FxHashMap<PathBuf, Vec<Message>>> = Mutex::default();
         let paths: Vec<PathBuf> = files.iter().map(PathBuf::from).collect();
-        let request = Request { files, source_overrides, cwd: cwd.to_string_lossy().into_owned() };
+        let cwd = cwd.to_string_lossy().into_owned();
+        let request = Request { files, source_overrides, cwd, default_lib };
         let config_errors = oxc_type_aware::run(request, &|types, index| {
             #[cfg(not(any(test, feature = "eslint_parity_cases")))]
             let found = self.lint_file(&paths[index], types);

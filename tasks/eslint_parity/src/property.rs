@@ -181,7 +181,12 @@ fn apply(code: &str, places: &Places, change: &Change, others: &[Seed]) -> Optio
         // Parentheses, type assertions
         3 => {
             let span = *pick(&places.expressions, place)?;
-            replace(code, span, &format!("({})", span.source_text(code)))
+            let text = span.source_text(code);
+            // TypeScript 6 and 7 give `let x = ([])` another type, see KNOWN-DIFFERENCES.md
+            if text == "[]" && others[0].runner.typed.is_some() {
+                return None;
+            }
+            replace(code, span, &format!("({text})"))
         }
         4 => {
             let span = *pick(&places.expressions, place)?;
@@ -341,7 +346,16 @@ impl Oracle {
     }
 
     fn ask(&mut self, package: &str, case: &Value) -> Value {
-        writeln!(self.input, "{}", json!({ "package": package, "case": case })).unwrap();
+        self.send(&json!({ "package": package, "case": case }))
+    }
+
+    /// Whether the types of a typed program depend on themselves, so it says nothing about a rule.
+    fn is_circular(&mut self, case: &Value) -> bool {
+        self.send(&json!({ "case": case, "circular": true }))["circular"] == true
+    }
+
+    fn send(&mut self, request: &Value) -> Value {
+        writeln!(self.input, "{request}").unwrap();
         let mut line = String::new();
         self.output.read_line(&mut line).unwrap();
         serde_json::from_str(&line).unwrap_or(json!({ "crash": "no answer" }))
@@ -447,7 +461,7 @@ fn run_typed(
             if answer.expected.as_array().is_some_and(|reports| !reports.is_empty()) {
                 reported.fetch_add(1, Ordering::Relaxed);
             }
-            if !is_different {
+            if !is_different || oracle.is_circular(&answer.original) {
                 continue;
             }
             // Keep each shorter program that still differs, and undo the others
@@ -457,7 +471,8 @@ fn run_typed(
                 steps += 1;
                 let next = ask_original(oracle, package, seeds, &tree.current()).and_then(|next| {
                     let outcome = lint_typed(std::slice::from_ref(&next.case)).pop()?;
-                    differs(&next, &outcome)?.then_some((next, outcome))
+                    let is_different = differs(&next, &outcome)?;
+                    (is_different && !oracle.is_circular(&next.original)).then_some((next, outcome))
                 });
                 is_shorter = if let Some(next) = next {
                     (answer, outcome) = next;

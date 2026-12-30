@@ -321,6 +321,17 @@ fn read_project(folder: &Path, inside: &Path, files: &mut Vec<(PathBuf, String)>
     }
 }
 
+/// Absolute path of `tasks/eslint_parity`, with the npm packages that typed cases read.
+fn parity_tools() -> PathBuf {
+    let folder = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../tasks/eslint_parity");
+    let folder = folder.canonicalize().unwrap();
+    assert!(
+        folder.join("node_modules/typescript").exists(),
+        "run `pnpm install --ignore-scripts` in tasks/eslint_parity first"
+    );
+    folder
+}
+
 /// Lints typed cases through the type-aware linter that `oxlint` starts.
 ///
 /// One process start per case would take hours, so every case gets a copy of its project in
@@ -396,7 +407,16 @@ pub fn lint_typed(cases: &[Case]) -> Vec<Outcome> {
                 .map(|(path, code)| (path.to_string_lossy().to_string(), code.to_string())),
         );
         let files = paths.iter().map(|(_, path)| path.to_string_lossy().to_string()).collect();
-        linter.lint(files, memory, &cwd).map(|output| {
+        // The original read the library files of its own TypeScript version
+        let default_lib = parity_tools().join("node_modules/typescript/lib");
+        for name in ["array", "collection", "error", "typedarrays"] {
+            // Version 7 looks for these under a new name
+            let text = std::fs::read_to_string(default_lib.join(format!("lib.esnext.{name}.d.ts")));
+            let path = default_lib.join(format!("lib.es2026.{name}.d.ts"));
+            memory.insert(path.to_string_lossy().to_string(), text.unwrap_or_default());
+        }
+        let default_lib = default_lib.to_string_lossy().to_string();
+        linter.lint(files, memory, &cwd, Some(default_lib)).map(|output| {
             let found = output.messages.into_iter().flat_map(|(path, messages)| {
                 without_disabled(messages, directives.get(&path), lengths[&path])
                     .into_iter()
