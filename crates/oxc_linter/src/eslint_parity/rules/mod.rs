@@ -147,6 +147,7 @@ pub(crate) mod eslint {
     pub mod no_extra_parens;
     pub mod no_extra_semi;
     pub mod no_floating_decimal;
+    pub mod no_import_assign;
     pub mod no_invalid_this;
     pub mod no_iterator;
     pub mod no_mixed_operators;
