@@ -60,6 +60,7 @@ pub(crate) mod eslint {
     pub mod function_paren_newline;
     pub mod generator_star_spacing;
     pub mod global_require;
+    pub mod grouped_accessor_pairs;
     pub mod guard_for_in;
     pub mod handle_callback_err;
     pub mod id_blacklist;
