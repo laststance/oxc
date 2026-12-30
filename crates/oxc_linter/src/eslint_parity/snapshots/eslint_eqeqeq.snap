@@ -167,6 +167,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:7-1:9 Expected '===' and instead saw '=='.
 2:3-2:5 Expected '===' and instead saw '=='.
 2:3-2:5 Expected '===' and instead saw '=='.
+2:3-2:5 Expected '===' and instead saw '=='.
 1:37-1:39 Expected '===' and instead saw '=='.
 1:4-1:6 Expected '===' and instead saw '=='.
 1:10-1:12 Expected '===' and instead saw '=='.

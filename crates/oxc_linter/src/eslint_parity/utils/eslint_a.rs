@@ -4,7 +4,7 @@
 
 use schemars::JsonSchema;
 use serde::Deserialize;
-use smallvec::{SmallVec, smallvec};
+use smallvec::SmallVec;
 
 use oxc_ast::{AstKind, ast::*};
 use oxc_parser::{Kind, Token};
@@ -450,12 +450,14 @@ pub fn is_import_attribute_key(node: &AstNode, ctx: &LintContext) -> bool {
     let key = match around.kind() {
         AstKind::ImportAttribute(attribute) => return attribute.key.span() == node.span(),
         AstKind::ObjectProperty(property)
-            if property.key.span() == node.span()
+            if key_span(&property.key) == node.span()
                 || (property.shorthand && property.value.span() == node.span()) =>
         {
             &property.key
         }
-        AstKind::ObjectMethodProperty(method) if method.key.span() == node.span() => &method.key,
+        AstKind::ObjectMethodProperty(method) if key_span(&method.key) == node.span() => {
+            &method.key
+        }
         _ => return false,
     };
     is_key_of_options(around, key, ctx)
@@ -489,15 +491,30 @@ fn is_key_of_options(property: &AstNode, key: &PropertyKey, ctx: &LintContext) -
 /// How ESTree sees the parent of an identifier. `id-length` and `id-match` decide by it.
 pub enum NameParent<'c, 'a> {
     /// The object or the property of a member expression.
-    Member { member: &'c AstNode<'a>, is_computed: bool },
+    Member {
+        member: &'c AstNode<'a>,
+        is_computed: bool,
+    },
     /// A property of an object pattern.
     PatternProperty(PatternProperty<'a>),
     /// A property of an object literal.
-    LiteralProperty { is_key: bool, is_computed: bool, key_name: Option<&'a str> },
+    LiteralProperty {
+        is_key: bool,
+        is_computed: bool,
+        key_name: Option<&'a str>,
+    },
     /// A default value, `left = right`.
-    AssignmentPattern { is_left: bool },
-    VariableDeclarator { is_id: bool },
-    ImportSpecifier { is_local: bool, local: &'a str, imported: &'a str },
+    AssignmentPattern {
+        is_left: bool,
+    },
+    VariableDeclarator {
+        is_id: bool,
+    },
+    ImportSpecifier {
+        is_local: bool,
+        local: &'a str,
+        imported: &'a str,
+    },
     /// `a` in `import a from` and `import * as a from`.
     ImportBinding,
     RestElement,
@@ -533,6 +550,12 @@ pub struct NamePlace<'c, 'a> {
     pub is_reference: bool,
 }
 
+/// Span of a key in ESTree, which has no parentheses around a computed one.
+pub fn key_span(key: &PropertyKey) -> Span {
+    key.as_expression().map_or_else(|| key.span(), |key| key.without_parentheses().span())
+}
+
+/// Whether the key is in brackets, which ESTree marks with `computed`.
 fn is_computed_key(key: &PropertyKey) -> bool {
     !matches!(
         key,
@@ -552,6 +575,7 @@ fn key_identifier_name<'a>(key: &PropertyKey<'a>) -> Option<&'a str> {
     }
 }
 
+/// Name of a property value that is a plain binding.
 fn pattern_value_name<'a>(value: &BindingPattern<'a>) -> Option<&'a str> {
     match value {
         BindingPattern::BindingIdentifier(id) => Some(id.name.as_str()),
@@ -559,6 +583,7 @@ fn pattern_value_name<'a>(value: &BindingPattern<'a>) -> Option<&'a str> {
     }
 }
 
+/// Name of an import or export, which can be written as a string.
 fn module_export_name<'a>(name: &ModuleExportName<'a>) -> &'a str {
     match name {
         ModuleExportName::IdentifierName(id) => id.name.as_str(),
@@ -575,7 +600,7 @@ pub fn name_places<'c, 'a>(
     ctx: &'c LintContext<'a>,
 ) -> SmallVec<NamePlace<'c, 'a>, 2> {
     let is_reference = matches!(node.kind(), AstKind::IdentifierReference(_));
-    let one = |parent| smallvec![NamePlace { parent, is_reference }];
+    let one = |parent| SmallVec::from_iter([NamePlace { parent, is_reference }]);
     let span = node.span();
     let around = parent(node.id(), ctx);
     match around.kind() {
@@ -611,7 +636,7 @@ pub fn name_places<'c, 'a>(
             // A shorthand has a key node and a value node at the same place
             let is_value_node = matches!(node.kind(), AstKind::BindingIdentifier(_));
             one(NameParent::PatternProperty(PatternProperty {
-                is_key: !is_value_node && property.key.span() == span,
+                is_key: !is_value_node && key_span(&property.key) == span,
                 is_shorthand: property.shorthand,
                 has_default: matches!(property.value, BindingPattern::AssignmentPattern(_)),
                 is_computed: is_computed_key(&property.key),
@@ -627,7 +652,7 @@ pub fn name_places<'c, 'a>(
                 _ => None,
             };
             one(NameParent::PatternProperty(PatternProperty {
-                is_key: property.name.span() == span && !is_reference,
+                is_key: key_span(&property.name) == span && !is_reference,
                 is_shorthand: false,
                 has_default: matches!(
                     property.binding,
@@ -659,18 +684,18 @@ pub fn name_places<'c, 'a>(
             } else {
                 shorthand(false)
             };
-            smallvec![
+            SmallVec::from_iter([
                 NamePlace { parent: shorthand(true), is_reference: false },
                 NamePlace { parent: value, is_reference: true },
-            ]
+            ])
         }
         AstKind::ObjectProperty(property) => one(NameParent::LiteralProperty {
-            is_key: !is_reference && property.key.span() == span,
+            is_key: !is_reference && key_span(&property.key) == span,
             is_computed: is_computed_key(&property.key),
             key_name: key_identifier_name(&property.key),
         }),
         AstKind::ObjectMethodProperty(method) => one(NameParent::LiteralProperty {
-            is_key: method.key.span() == span,
+            is_key: key_span(&method.key) == span,
             is_computed: is_computed_key(&method.key),
             key_name: key_identifier_name(&method.key),
         }),
@@ -704,7 +729,8 @@ pub fn name_places<'c, 'a>(
     }
 }
 
-fn function_place<'c, 'a>(kind: AstKind<'a>) -> NameParent<'c, 'a> {
+/// The place of a name whose ESTree parent is a function, or nothing that the rules list.
+fn function_place<'c>(kind: AstKind<'_>) -> NameParent<'c, '_> {
     match kind {
         AstKind::Function(function) if function.r#type == FunctionType::FunctionDeclaration => {
             NameParent::FunctionDeclaration
@@ -758,9 +784,9 @@ pub fn precedence_of(kind: AstKind) -> i8 {
         AstKind::PrivateInExpression(_) => 10,
         AstKind::UnaryExpression(_) | AstKind::AwaitExpression(_) => 16,
         AstKind::UpdateExpression(_) => 17,
-        AstKind::CallExpression(_)
-        | AstKind::ChainExpression(_)
-        | AstKind::ImportExpression(_) => 18,
+        AstKind::CallExpression(_) | AstKind::ChainExpression(_) | AstKind::ImportExpression(_) => {
+            18
+        }
         AstKind::NewExpression(_) => 19,
         AstKind::TSAsExpression(_)
         | AstKind::TSSatisfiesExpression(_)
