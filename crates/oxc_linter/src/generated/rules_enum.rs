@@ -7,6 +7,7 @@
     clippy::missing_errors_doc,
     clippy::match_same_arms
 )]
+pub use crate::eslint_parity::rules::eslint::no_buffer_constructor::NoBufferConstructor as EslintParityEslintNoBufferConstructor;
 pub use crate::eslint_parity::rules::eslint::no_debugger::NoDebugger as EslintParityEslintNoDebugger;
 pub use crate::eslint_parity::rules::eslint::no_negated_in_lhs::NoNegatedInLhs as EslintParityEslintNoNegatedInLhs;
 pub use crate::eslint_parity::rules::eslint::no_new_object::NoNewObject as EslintParityEslintNoNewObject;
@@ -1817,6 +1818,7 @@ pub enum RuleEnum {
     VueValidDefineOptions(VueValidDefineOptions),
     VueValidDefineProps(VueValidDefineProps),
     VueValidNextTick(VueValidNextTick),
+    EslintParityEslintNoBufferConstructor(EslintParityEslintNoBufferConstructor),
     EslintParityEslintNoDebugger(EslintParityEslintNoDebugger),
     EslintParityEslintNoNegatedInLhs(EslintParityEslintNoNegatedInLhs),
     EslintParityEslintNoNewObject(EslintParityEslintNoNewObject),
@@ -2717,17 +2719,18 @@ const VUE_VALID_DEFINE_EMITS_ID: usize = 885usize;
 const VUE_VALID_DEFINE_OPTIONS_ID: usize = 886usize;
 const VUE_VALID_DEFINE_PROPS_ID: usize = 887usize;
 const VUE_VALID_NEXT_TICK_ID: usize = 888usize;
-const ESLINT_PARITY_ESLINT_NO_DEBUGGER_ID: usize = 889usize;
-const ESLINT_PARITY_ESLINT_NO_NEGATED_IN_LHS_ID: usize = 890usize;
-const ESLINT_PARITY_ESLINT_NO_NEW_OBJECT_ID: usize = 891usize;
-const ESLINT_PARITY_ESLINT_NO_NEW_REQUIRE_ID: usize = 892usize;
-const ESLINT_PARITY_ESLINT_NO_NEW_SYMBOL_ID: usize = 893usize;
-const ESLINT_PARITY_ESLINT_NO_OCTAL_ID: usize = 894usize;
-const ESLINT_PARITY_ESLINT_NO_OCTAL_ESCAPE_ID: usize = 895usize;
-const ESLINT_PARITY_ESLINT_NO_PROCESS_ENV_ID: usize = 896usize;
-const ESLINT_PARITY_ESLINT_NO_PROCESS_EXIT_ID: usize = 897usize;
-const ESLINT_PARITY_ESLINT_REST_SPREAD_SPACING_ID: usize = 898usize;
-static RULE_NAMES: [&str; 899usize] = [
+const ESLINT_PARITY_ESLINT_NO_BUFFER_CONSTRUCTOR_ID: usize = 889usize;
+const ESLINT_PARITY_ESLINT_NO_DEBUGGER_ID: usize = 890usize;
+const ESLINT_PARITY_ESLINT_NO_NEGATED_IN_LHS_ID: usize = 891usize;
+const ESLINT_PARITY_ESLINT_NO_NEW_OBJECT_ID: usize = 892usize;
+const ESLINT_PARITY_ESLINT_NO_NEW_REQUIRE_ID: usize = 893usize;
+const ESLINT_PARITY_ESLINT_NO_NEW_SYMBOL_ID: usize = 894usize;
+const ESLINT_PARITY_ESLINT_NO_OCTAL_ID: usize = 895usize;
+const ESLINT_PARITY_ESLINT_NO_OCTAL_ESCAPE_ID: usize = 896usize;
+const ESLINT_PARITY_ESLINT_NO_PROCESS_ENV_ID: usize = 897usize;
+const ESLINT_PARITY_ESLINT_NO_PROCESS_EXIT_ID: usize = 898usize;
+const ESLINT_PARITY_ESLINT_REST_SPREAD_SPACING_ID: usize = 899usize;
+static RULE_NAMES: [&str; 900usize] = [
     ImportConsistentTypeSpecifierStyle::NAME,
     ImportDefault::NAME,
     ImportExport::NAME,
@@ -3617,6 +3620,7 @@ static RULE_NAMES: [&str; 899usize] = [
     VueValidDefineOptions::NAME,
     VueValidDefineProps::NAME,
     VueValidNextTick::NAME,
+    EslintParityEslintNoBufferConstructor::NAME,
     EslintParityEslintNoDebugger::NAME,
     EslintParityEslintNoNegatedInLhs::NAME,
     EslintParityEslintNoNewObject::NAME,
@@ -4662,6 +4666,9 @@ impl RuleEnum {
             Self::VueValidDefineOptions(_) => VUE_VALID_DEFINE_OPTIONS_ID,
             Self::VueValidDefineProps(_) => VUE_VALID_DEFINE_PROPS_ID,
             Self::VueValidNextTick(_) => VUE_VALID_NEXT_TICK_ID,
+            Self::EslintParityEslintNoBufferConstructor(_) => {
+                ESLINT_PARITY_ESLINT_NO_BUFFER_CONSTRUCTOR_ID
+            }
             Self::EslintParityEslintNoDebugger(_) => ESLINT_PARITY_ESLINT_NO_DEBUGGER_ID,
             Self::EslintParityEslintNoNegatedInLhs(_) => ESLINT_PARITY_ESLINT_NO_NEGATED_IN_LHS_ID,
             Self::EslintParityEslintNoNewObject(_) => ESLINT_PARITY_ESLINT_NO_NEW_OBJECT_ID,
@@ -5760,6 +5767,9 @@ impl RuleEnum {
             Self::VueValidDefineOptions(_) => VueValidDefineOptions::CATEGORY,
             Self::VueValidDefineProps(_) => VueValidDefineProps::CATEGORY,
             Self::VueValidNextTick(_) => VueValidNextTick::CATEGORY,
+            Self::EslintParityEslintNoBufferConstructor(_) => {
+                EslintParityEslintNoBufferConstructor::CATEGORY
+            }
             Self::EslintParityEslintNoDebugger(_) => EslintParityEslintNoDebugger::CATEGORY,
             Self::EslintParityEslintNoNegatedInLhs(_) => EslintParityEslintNoNegatedInLhs::CATEGORY,
             Self::EslintParityEslintNoNewObject(_) => EslintParityEslintNoNewObject::CATEGORY,
@@ -6788,6 +6798,9 @@ impl RuleEnum {
             Self::VueValidDefineOptions(_) => VueValidDefineOptions::FIX,
             Self::VueValidDefineProps(_) => VueValidDefineProps::FIX,
             Self::VueValidNextTick(_) => VueValidNextTick::FIX,
+            Self::EslintParityEslintNoBufferConstructor(_) => {
+                EslintParityEslintNoBufferConstructor::FIX
+            }
             Self::EslintParityEslintNoDebugger(_) => EslintParityEslintNoDebugger::FIX,
             Self::EslintParityEslintNoNegatedInLhs(_) => EslintParityEslintNoNegatedInLhs::FIX,
             Self::EslintParityEslintNoNewObject(_) => EslintParityEslintNoNewObject::FIX,
@@ -8112,6 +8125,9 @@ impl RuleEnum {
             Self::VueValidDefineOptions(_) => VueValidDefineOptions::documentation(),
             Self::VueValidDefineProps(_) => VueValidDefineProps::documentation(),
             Self::VueValidNextTick(_) => VueValidNextTick::documentation(),
+            Self::EslintParityEslintNoBufferConstructor(_) => {
+                EslintParityEslintNoBufferConstructor::documentation()
+            }
             Self::EslintParityEslintNoDebugger(_) => EslintParityEslintNoDebugger::documentation(),
             Self::EslintParityEslintNoNegatedInLhs(_) => {
                 EslintParityEslintNoNegatedInLhs::documentation()
@@ -10707,6 +10723,10 @@ impl RuleEnum {
                 .or_else(|| VueValidDefineProps::schema(generator)),
             Self::VueValidNextTick(_) => VueValidNextTick::config_schema(generator)
                 .or_else(|| VueValidNextTick::schema(generator)),
+            Self::EslintParityEslintNoBufferConstructor(_) => {
+                EslintParityEslintNoBufferConstructor::config_schema(generator)
+                    .or_else(|| EslintParityEslintNoBufferConstructor::schema(generator))
+            }
             Self::EslintParityEslintNoDebugger(_) => {
                 EslintParityEslintNoDebugger::config_schema(generator)
                     .or_else(|| EslintParityEslintNoDebugger::schema(generator))
@@ -11640,6 +11660,7 @@ impl RuleEnum {
             Self::VueValidDefineOptions(_) => "vue",
             Self::VueValidDefineProps(_) => "vue",
             Self::VueValidNextTick(_) => "vue",
+            Self::EslintParityEslintNoBufferConstructor(_) => "eslint",
             Self::EslintParityEslintNoDebugger(_) => "eslint",
             Self::EslintParityEslintNoNegatedInLhs(_) => "eslint",
             Self::EslintParityEslintNoNewObject(_) => "eslint",
@@ -13703,6 +13724,7 @@ impl RuleEnum {
             Self::VueValidDefineOptions(rule) => rule.run(node, ctx),
             Self::VueValidDefineProps(rule) => rule.run(node, ctx),
             Self::VueValidNextTick(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintNoBufferConstructor(rule) => rule.run(node, ctx),
             Self::EslintParityEslintNoDebugger(rule) => rule.run(node, ctx),
             Self::EslintParityEslintNoNegatedInLhs(rule) => rule.run(node, ctx),
             Self::EslintParityEslintNoNewObject(rule) => rule.run(node, ctx),
@@ -14619,6 +14641,7 @@ impl RuleEnum {
             Self::VueValidDefineOptions(rule) => rule.run_once(ctx),
             Self::VueValidDefineProps(rule) => rule.run_once(ctx),
             Self::VueValidNextTick(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintNoBufferConstructor(rule) => rule.run_once(ctx),
             Self::EslintParityEslintNoDebugger(rule) => rule.run_once(ctx),
             Self::EslintParityEslintNoNegatedInLhs(rule) => rule.run_once(ctx),
             Self::EslintParityEslintNoNewObject(rule) => rule.run_once(ctx),
@@ -15533,6 +15556,7 @@ impl RuleEnum {
             Self::VueValidDefineOptions(rule) => rule.should_run(ctx),
             Self::VueValidDefineProps(rule) => rule.should_run(ctx),
             Self::VueValidNextTick(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintNoBufferConstructor(rule) => rule.should_run(ctx),
             Self::EslintParityEslintNoDebugger(rule) => rule.should_run(ctx),
             Self::EslintParityEslintNoNegatedInLhs(rule) => rule.should_run(ctx),
             Self::EslintParityEslintNoNewObject(rule) => rule.should_run(ctx),
@@ -16583,6 +16607,9 @@ impl RuleEnum {
             Self::VueValidDefineOptions(_) => VueValidDefineOptions::FLAGS,
             Self::VueValidDefineProps(_) => VueValidDefineProps::FLAGS,
             Self::VueValidNextTick(_) => VueValidNextTick::FLAGS,
+            Self::EslintParityEslintNoBufferConstructor(_) => {
+                EslintParityEslintNoBufferConstructor::FLAGS
+            }
             Self::EslintParityEslintNoDebugger(_) => EslintParityEslintNoDebugger::FLAGS,
             Self::EslintParityEslintNoNegatedInLhs(_) => EslintParityEslintNoNegatedInLhs::FLAGS,
             Self::EslintParityEslintNoNewObject(_) => EslintParityEslintNoNewObject::FLAGS,
@@ -17687,6 +17714,9 @@ impl RuleEnum {
             Self::VueValidDefineOptions(_) => VueValidDefineOptions::VERSION,
             Self::VueValidDefineProps(_) => VueValidDefineProps::VERSION,
             Self::VueValidNextTick(_) => VueValidNextTick::VERSION,
+            Self::EslintParityEslintNoBufferConstructor(_) => {
+                EslintParityEslintNoBufferConstructor::VERSION
+            }
             Self::EslintParityEslintNoDebugger(_) => EslintParityEslintNoDebugger::VERSION,
             Self::EslintParityEslintNoNegatedInLhs(_) => EslintParityEslintNoNegatedInLhs::VERSION,
             Self::EslintParityEslintNoNewObject(_) => EslintParityEslintNoNewObject::VERSION,
@@ -18720,6 +18750,9 @@ impl RuleEnum {
             Self::VueValidDefineOptions(_) => VueValidDefineOptions::INFO,
             Self::VueValidDefineProps(_) => VueValidDefineProps::INFO,
             Self::VueValidNextTick(_) => VueValidNextTick::INFO,
+            Self::EslintParityEslintNoBufferConstructor(_) => {
+                EslintParityEslintNoBufferConstructor::INFO
+            }
             Self::EslintParityEslintNoDebugger(_) => EslintParityEslintNoDebugger::INFO,
             Self::EslintParityEslintNoNegatedInLhs(_) => EslintParityEslintNoNegatedInLhs::INFO,
             Self::EslintParityEslintNoNewObject(_) => EslintParityEslintNoNewObject::INFO,
@@ -19630,6 +19663,7 @@ impl RuleEnum {
             Self::VueValidDefineOptions(rule) => rule.types_info(),
             Self::VueValidDefineProps(rule) => rule.types_info(),
             Self::VueValidNextTick(rule) => rule.types_info(),
+            Self::EslintParityEslintNoBufferConstructor(rule) => rule.types_info(),
             Self::EslintParityEslintNoDebugger(rule) => rule.types_info(),
             Self::EslintParityEslintNoNegatedInLhs(rule) => rule.types_info(),
             Self::EslintParityEslintNoNewObject(rule) => rule.types_info(),
@@ -20533,6 +20567,7 @@ impl RuleEnum {
             Self::VueValidDefineOptions(rule) => rule.run_info(),
             Self::VueValidDefineProps(rule) => rule.run_info(),
             Self::VueValidNextTick(rule) => rule.run_info(),
+            Self::EslintParityEslintNoBufferConstructor(rule) => rule.run_info(),
             Self::EslintParityEslintNoDebugger(rule) => rule.run_info(),
             Self::EslintParityEslintNoNegatedInLhs(rule) => rule.run_info(),
             Self::EslintParityEslintNoNewObject(rule) => rule.run_info(),
@@ -21586,6 +21621,9 @@ pub static RULES: std::sync::LazyLock<Vec<RuleEnum>> = std::sync::LazyLock::new(
 pub static ESLINT_PARITY_RULES: std::sync::LazyLock<Vec<RuleEnum>> =
     std::sync::LazyLock::new(|| {
         vec![
+            RuleEnum::EslintParityEslintNoBufferConstructor(
+                EslintParityEslintNoBufferConstructor::default(),
+            ),
             RuleEnum::EslintParityEslintNoDebugger(EslintParityEslintNoDebugger::default()),
             RuleEnum::EslintParityEslintNoNegatedInLhs(EslintParityEslintNoNegatedInLhs::default()),
             RuleEnum::EslintParityEslintNoNewObject(EslintParityEslintNoNewObject::default()),
