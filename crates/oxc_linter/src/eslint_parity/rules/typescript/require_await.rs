@@ -15,8 +15,8 @@ use crate::{
         automatic_semicolons::is_start_of_expression_statement,
         ts_api_utils::{get_well_known_symbol_property_of_type, is_thenable_type},
         typescript::{
-            FunctionNode, get_function_head_loc, get_function_name_with_kind,
-            get_parent_function_node, needs_preceding_semicolon, unparenthesized,
+            FunctionNode, eslint_utils_function_name, function_head_loc, get_parent_function_node,
+            needs_preceding_semicolon, unparenthesized,
         },
     },
     fixer::RuleFixer,
@@ -192,9 +192,10 @@ fn is_async_yield<'a>(expression: &'a YieldExpression<'a>, ctx: &LintContext<'a>
 }
 
 fn report<'a>(function: FunctionNode<'a>, ctx: &LintContext<'a>) {
-    let name = upper_case_first(&get_function_name_with_kind(function, ctx));
+    let node = ctx.nodes().get_node(function.kind().node_id());
+    let name = upper_case_first(&eslint_utils_function_name(node, ctx));
     let diagnostic = OxcDiagnostic::warn(format!("{name} has no 'await' expression."))
-        .with_label(get_function_head_loc(function, ctx));
+        .with_label(function_head_loc(node, ctx));
     let source = ctx.source_code();
 
     // The keyword of a method lies outside of the function itself

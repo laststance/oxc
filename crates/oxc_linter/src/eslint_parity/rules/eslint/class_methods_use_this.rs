@@ -11,15 +11,14 @@ use oxc_ast::{
 };
 use oxc_diagnostics::OxcDiagnostic;
 use oxc_macros::declare_oxc_lint;
-use oxc_semantic::NodeId;
-use oxc_span::GetSpan;
 
 use crate::{
     AstNode,
     context::LintContext,
     eslint_parity::utils::{
         ast_utils::{function_head_span, get_function_name_with_kind, get_static_property_name},
-        estree_nodes::{is_expression, is_function, parent},
+        estree_nodes::parent,
+        typescript_extends::member_functions_without_this,
     },
     rule::{DefaultRuleConfig, Rule},
 };
@@ -173,56 +172,6 @@ impl Config {
     }
 }
 
-/// The function or block whose `this` a `this` or `super` is, if it is a function.
-fn user_of_this(node: &AstNode, fields: bool, ctx: &LintContext) -> Option<NodeId> {
-    let mut child = node;
-    for around in ctx.nodes().ancestors(node.id()) {
-        match around.kind() {
-            AstKind::Function(_) if is_function(around.kind()) => return Some(around.id()),
-            AstKind::ArrowFunctionExpression(_) if fields && is_field_value(around, ctx) => {
-                return Some(around.id());
-            }
-            // What follows the key of a field has its own `this`
-            AstKind::PropertyDefinition(property)
-                if property.r#type == PropertyDefinitionType::PropertyDefinition
-                    && property.key.span() != child.span()
-                    && !matches!(child.kind(), AstKind::Decorator(_)) =>
-            {
-                return None;
-            }
-            AstKind::AccessorProperty(property)
-                if property.r#type == AccessorPropertyType::AccessorProperty
-                    && property.key.span() != child.span()
-                    && !matches!(child.kind(), AstKind::Decorator(_)) =>
-            {
-                return None;
-            }
-            AstKind::StaticBlock(_) => return None,
-            _ => {}
-        }
-        child = around;
-    }
-    None
-}
-
-/// Whether the node is the value of a class field.
-fn is_field_value(node: &AstNode, ctx: &LintContext) -> bool {
-    let value = match parent(node.id(), ctx).kind() {
-        AstKind::PropertyDefinition(property)
-            if property.r#type == PropertyDefinitionType::PropertyDefinition =>
-        {
-            property.value.as_ref()
-        }
-        AstKind::AccessorProperty(property)
-            if property.r#type == AccessorPropertyType::AccessorProperty =>
-        {
-            property.value.as_ref()
-        }
-        _ => None,
-    };
-    value.is_some_and(|value| is_expression(value, node.id()))
-}
-
 impl Rule for ClassMethodsUseThis {
     fn from_configuration(value: serde_json::Value) -> Result<Self, serde_json::Error> {
         serde_json::from_value::<DefaultRuleConfig<Config>>(value)
@@ -231,38 +180,14 @@ impl Rule for ClassMethodsUseThis {
 
     fn run_once(&self, ctx: &LintContext) {
         let config = &*self.0;
-        let fields = config.enforce_for_class_fields;
-        let mut users = FxHashSet::default();
-        for node in ctx.nodes() {
-            let is_this = match node.kind() {
-                AstKind::Super(_) => true,
-                // ESTree reads `this` in a JSX name as a name, not as `this`
-                AstKind::ThisExpression(_) => !matches!(
-                    ctx.nodes().parent_kind(node.id()),
-                    AstKind::JSXMemberExpression(_)
-                        | AstKind::JSXOpeningElement(_)
-                        | AstKind::JSXClosingElement(_)
-                ),
-                _ => false,
-            };
-            if is_this && let Some(user) = user_of_this(node, fields, ctx) {
-                users.insert(user);
-            }
-        }
-        for node in ctx.nodes() {
-            let is_checked = match node.kind() {
-                AstKind::Function(_) => is_function(node.kind()),
-                AstKind::ArrowFunctionExpression(_) => fields && is_field_value(node, ctx),
-                _ => false,
-            };
-            if is_checked
-                && !users.contains(&node.id())
-                && config.is_checked_member(parent(node.id(), ctx), ctx)
-            {
-                let name = get_function_name_with_kind(node, ctx);
+        for (function, member) in
+            member_functions_without_this(ctx, config.enforce_for_class_fields)
+        {
+            if config.is_checked_member(member, ctx) {
+                let name = get_function_name_with_kind(function, ctx);
                 ctx.diagnostic(
                     OxcDiagnostic::warn(format!("Expected 'this' to be used by class {name}."))
-                        .with_label(function_head_span(node, ctx)),
+                        .with_label(function_head_span(function, ctx)),
                 );
             }
         }

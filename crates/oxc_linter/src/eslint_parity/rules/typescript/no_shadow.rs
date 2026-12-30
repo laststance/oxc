@@ -14,8 +14,7 @@ use crate::{
         scope_manager::{
             DefinitionKind, ScopeIndex, ScopeKind, ScopeManager, Variable, VariableIndex,
         },
-        typescript::is_type_import,
-        typescript_b::is_definition_file,
+        typescript::{is_definition_file, is_type_import},
         typescript_extends_b::{is_init_pattern_node, is_on_initializer},
     },
     rule::{DefaultRuleConfig, Rule},

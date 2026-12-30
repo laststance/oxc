@@ -4,18 +4,15 @@
 
 use std::cmp::Ordering;
 
+use cow_utils::CowUtils;
 use oxc_allocator::Allocator;
 use oxc_ast::{AstKind, ast::*};
 use oxc_ast_visit::{Visit, walk};
 use oxc_diagnostics::OxcDiagnostic;
 use oxc_parser::{Kind, Token};
 use oxc_regular_expression::{LiteralParser, Options, ast::Term};
-use oxc_semantic::{NodeId, ScopeFlags};
+use oxc_semantic::{AstNode, NodeId, ScopeFlags};
 use oxc_span::{GetSpan, Span};
-use oxc_syntax::{
-    identifier::{is_identifier_part, is_identifier_start},
-    number::ToJsString,
-};
 use oxc_type_aware::{
     TypeServices,
     ast::Node,
@@ -26,9 +23,12 @@ use oxc_type_aware::{
 /// `node.parent` of a rule of this plugin. Helpers here call other nodes `parent` too.
 pub use super::estree_nodes::parent as estree_parent_node;
 use super::{
+    ast_utils::static_string_value,
     automatic_semicolons::{can_go_on_after, ends_statement, is_start_of_expression_statement},
-    estree_nodes::{nodes_at, statements_of},
-    static_value::{Value, static_value},
+    ecma_regex::EcmaRegex,
+    estree_nodes::{is_expression, nodes_at, statements_of},
+    member_names::static_member_value,
+    static_value::{Value, static_value, static_value_without_names, to_string},
     ts_api_utils::{
         intersection_constituents, is_object_flag_set, is_object_type, is_thenable_type,
         is_type_parameter, is_type_reference, literal_text, union_constituents,
@@ -121,21 +121,6 @@ pub fn get_static_member_access_value_of<'a>(
             static_value(&it.expression, ctx).as_ref().and_then(value_to_string)
         }
         _ => None,
-    }
-}
-
-/// `getStaticMemberAccessValue` of an object property or a class member.
-pub fn get_static_property_name<'a>(
-    key: &'a PropertyKey<'a>,
-    ctx: &LintContext<'a>,
-) -> Option<String> {
-    match key {
-        PropertyKey::StaticIdentifier(it) => Some(it.name.to_string()),
-        PropertyKey::PrivateIdentifier(it) => Some(it.name.to_string()),
-        PropertyKey::StaticStringLiteral(it) => Some(it.value.display().to_string()),
-        PropertyKey::StaticNumericLiteral(it) => Some(it.value.to_js_string()),
-        PropertyKey::StaticBigIntLiteral(it) => Some(it.value.to_string()),
-        key => static_value(key.as_expression()?, ctx).as_ref().and_then(value_to_string),
     }
 }
 
@@ -491,57 +476,6 @@ impl<'a> FunctionNode<'a> {
     }
 }
 
-/// Location of a function up to its parameters, or of the `=>` of an arrow function.
-pub fn get_function_head_loc<'a>(function: FunctionNode<'a>, ctx: &LintContext<'a>) -> Span {
-    let source = ctx.source_code();
-    let span = function.kind().span();
-    let params = function.params();
-    let paren = match function {
-        // The only parameter of an arrow function needs no parentheses
-        FunctionNode::Arrow(_) if params.parameters_count() == 1 => {
-            let first = params.items.first().map(GetSpan::span);
-            let first = first.or_else(|| params.rest.as_ref().map(|rest| rest.span));
-            let start = first.map_or(params.span.start, |first| first.start);
-            source
-                .token_before(start)
-                .filter(|token| token.kind() == Kind::LParen)
-                .map_or(start, Token::start)
-        }
-        _ => {
-            let after = match function {
-                FunctionNode::Function(it) => it.id.as_ref().map(|id| id.span.end),
-                FunctionNode::Arrow(_) => None,
-            };
-            source
-                .token_after_of(after.unwrap_or(span.start), Kind::LParen)
-                .map_or(params.span.start, Token::start)
-        }
-    };
-    let start = match estree_parent_node(function.kind().node_id(), ctx).kind() {
-        AstKind::MethodDefinition(it) => member_start(&source, it.span, &it.decorators),
-        AstKind::PropertyDefinition(it) => member_start(&source, it.span, &it.decorators),
-        AstKind::ObjectProperty(it) => it.span.start,
-        AstKind::ObjectMethodProperty(it) => it.span.start,
-        _ => match function {
-            FunctionNode::Function(_) => span.start,
-            FunctionNode::Arrow(it) => {
-                return source
-                    .token_before_of(it.body.span().start, Kind::Arrow)
-                    .map_or(span, Token::span);
-            }
-        },
-    };
-    Span::new(start, paren)
-}
-
-/// Start of a class member without its decorators.
-fn member_start(source: &SourceCode<'_>, span: Span, decorators: &[Decorator<'_>]) -> u32 {
-    decorators
-        .last()
-        .and_then(|last| source.token_after(last.span.end))
-        .map_or(span.start, Token::start)
-}
-
 /// Whether the call is an array method such as `filter`, which asks its callback yes or no.
 pub fn is_array_method_call_with_predicate<'a>(
     call: &'a CallExpression<'a>,
@@ -649,118 +583,6 @@ pub fn needs_preceding_semicolon(node: Span, ctx: &LintContext<'_>) -> bool {
     }
     let Some(before) = nodes_at(ctx, &[token.start()])[0] else { return false };
     !matches!(before.kind(), AstKind::Program(_)) && can_go_on_after(token, before, ctx)
-}
-
-/// Describes a function for a message, for example `async arrow function 'foo'`.
-///
-/// It stands in for the function of the same name in `@eslint-community/eslint-utils`, called
-/// without the source code.
-pub fn get_function_name_with_kind<'a>(
-    function: FunctionNode<'a>,
-    ctx: &LintContext<'a>,
-) -> String {
-    let parent = estree_parent_node(function.kind().node_id(), ctx).kind();
-    // The member that holds the function: its key, and whether it is static
-    let (key, is_static, kind) = match parent {
-        AstKind::MethodDefinition(it) => {
-            let kind = match it.kind {
-                MethodDefinitionKind::Constructor => return "constructor".to_string(),
-                MethodDefinitionKind::Get => "getter",
-                MethodDefinitionKind::Set => "setter",
-                MethodDefinitionKind::Method => "method",
-            };
-            (Some(&it.key), it.r#static, kind)
-        }
-        AstKind::PropertyDefinition(it) => (Some(&it.key), it.r#static, "method"),
-        AstKind::ObjectMethodProperty(it) => {
-            let kind = match it.kind {
-                ObjectMethodKind::Get => "getter",
-                ObjectMethodKind::Set => "setter",
-                ObjectMethodKind::Method => "method",
-            };
-            (Some(&it.key), false, kind)
-        }
-        AstKind::ObjectProperty(it) if is_same_expression(&it.value, function.kind().node_id()) => {
-            (Some(&it.key), false, "method")
-        }
-        _ => (None, false, "function"),
-    };
-    let is_class_member =
-        matches!(parent, AstKind::MethodDefinition(_) | AstKind::PropertyDefinition(_));
-    let mut words: Vec<String> = vec![];
-    let mut add = |word: &str| words.push(word.to_string());
-    if is_static {
-        add("static");
-    }
-    if is_class_member && matches!(key, Some(PropertyKey::PrivateIdentifier(_))) {
-        add("private");
-    }
-    if function.is_async() {
-        add("async");
-    }
-    if function.is_generator() {
-        add("generator");
-    }
-    if key.is_none() && matches!(function, FunctionNode::Arrow(_)) {
-        add("arrow");
-    }
-    add(kind);
-    let id = match function {
-        FunctionNode::Function(it) => it.id.as_ref().map(|id| id.name.to_string()),
-        FunctionNode::Arrow(_) => None,
-    };
-    let name = match (key, parent) {
-        (Some(PropertyKey::PrivateIdentifier(it)), _) => {
-            add(&format!("#{}", it.name));
-            None
-        }
-        (Some(key), _) => static_key_without_scope(key, ctx).filter(|name| !name.is_empty()),
-        _ if id.is_some() => id,
-        (None, AstKind::VariableDeclarator(it)) => {
-            it.id.get_binding_identifier().map(|id| id.name.to_string())
-        }
-        (None, AstKind::AssignmentExpression(it)) => match &it.left {
-            AssignmentTarget::AssignmentTargetIdentifier(it) => Some(it.name.to_string()),
-            _ => None,
-        },
-        (None, AstKind::AssignmentPattern(it)) => {
-            it.left.get_binding_identifier().map(|id| id.name.to_string())
-        }
-        (None, AstKind::FormalParameter(it)) => {
-            it.pattern.get_binding_identifier().map(|id| id.name.to_string())
-        }
-        (None, AstKind::AssignmentTargetWithDefault(it)) => match &it.binding {
-            AssignmentTarget::AssignmentTargetIdentifier(it) => Some(it.name.to_string()),
-            _ => None,
-        },
-        (None, AstKind::AssignmentTargetPropertyIdentifier(it)) => {
-            Some(it.binding.name.to_string())
-        }
-        (None, AstKind::ExportDefaultDeclaration(_)) => Some("default".to_string()),
-        _ => None,
-    };
-    if let Some(name) = name {
-        add(&format!("'{name}'"));
-    }
-    words.join(" ")
-}
-
-/// `getPropertyName(node)` without a scope, so a variable in the key has no known value.
-fn static_key_without_scope<'a>(key: &'a PropertyKey<'a>, ctx: &LintContext<'a>) -> Option<String> {
-    struct FindReference(bool);
-    impl<'a> Visit<'a> for FindReference {
-        fn visit_identifier_reference(&mut self, _: &IdentifierReference<'a>) {
-            self.0 = true;
-        }
-    }
-    if let Some(expression) = key.as_expression() {
-        let mut found = FindReference(false);
-        found.visit_expression(expression);
-        if found.0 {
-            return None;
-        }
-    }
-    get_static_property_name(key, ctx)
 }
 
 /// Arguments of a call up to the first spread, whose position in the parameter list is known.
@@ -963,19 +785,21 @@ pub fn is_assignee(node: NodeId, ctx: &LintContext<'_>) -> bool {
     }
 }
 
-/// Whether other declarations without a body belong to this function or method.
-pub fn has_overload_signatures<'a>(node: AstKind<'a>, ctx: &LintContext<'a>) -> bool {
+/// Whether a function or a method has overload signatures beside it.
+///
+/// @param `node` - A `FunctionDeclaration` or a `MethodDefinition`.
+pub fn has_overload_signatures<'a>(node: &AstNode<'a>, ctx: &LintContext<'a>) -> bool {
     let is_signature = |it: &Function<'a>| it.r#type == FunctionType::TSDeclareFunction;
-    let parent = ctx.nodes().parent_node(node.node_id());
-    let function = match node {
+    let parent = ctx.nodes().parent_node(node.id());
+    let function = match node.kind() {
         AstKind::MethodDefinition(method) => {
             let AstKind::ClassBody(body) = parent.kind() else { return false };
-            let key = get_static_property_name(&method.key, ctx);
+            let key = static_member_value(&method.key, ctx);
             return body.body.iter().any(|member| {
                 matches!(member, ClassElement::MethodDefinition(it)
                     if it.value.body.is_none()
                         && !it.r#type.is_abstract()
-                        && get_static_property_name(&it.key, ctx) == key)
+                        && static_member_value(&it.key, ctx) == key)
             });
         }
         AstKind::Function(it) => it,
@@ -1037,15 +861,6 @@ pub fn is_reference_to_global_function(
         scope = scopes.scopes[index].upper;
     }
     true
-}
-
-/// Whether a property name only works in quotes, as in `{ 'a-b': 1 }`.
-pub fn requires_quoting(name: &str) -> bool {
-    // The original looks at UTF-16 units, so no character beyond them is part of a name
-    let is_in_units = |char: char| char <= '\u{ffff}';
-    let mut chars = name.chars();
-    !chars.next().is_some_and(|first| is_identifier_start(first) && is_in_units(first))
-        || !chars.all(|char| is_identifier_part(char) && is_in_units(char))
 }
 
 /// `a.localeCompare(b)` for text of a type, which is nearly always ASCII.
@@ -1134,30 +949,6 @@ pub fn regex_text(pattern: &str) -> String {
     }
     text.push('/');
     text
-}
-
-/// `getNameFromMember(member).name`: the text that tells whether two members have the same name.
-pub fn name_from_member(key: &PropertyKey<'_>, ctx: &LintContext<'_>) -> String {
-    let quoted = |name: String| if requires_quoting(&name) { format!("\"{name}\"") } else { name };
-    match key {
-        PropertyKey::StaticIdentifier(it) => it.name.to_string(),
-        PropertyKey::PrivateIdentifier(it) => format!("#{}", it.name),
-        key => match unparenthesized(key.to_expression()) {
-            Expression::Identifier(it) => it.name.to_string(),
-            Expression::StringLiteral(it) => quoted(it.value.display().to_string()),
-            Expression::NumericLiteral(it) => quoted(it.value.to_js_string()),
-            Expression::BigIntLiteral(it) => quoted(it.value.to_string()),
-            expression => {
-                let text = ctx.source_range(expression.span()).to_string();
-                if expression.is_literal() && !matches!(expression, Expression::TemplateLiteral(_))
-                {
-                    quoted(text)
-                } else {
-                    text
-                }
-            }
-        },
-    }
 }
 
 /// Values after `return`, without those of functions inside, and whether a `return` has none.
@@ -1390,4 +1181,200 @@ pub fn is_type_import(definition: NodeId, ctx: &LintContext) -> bool {
         }
         _ => false,
     }
+}
+
+/// Where a report about a function points, as typescript-eslint's `getFunctionHeadLoc` decides.
+///
+/// Rules that name a whole function call it. The rule has to declare `tokens`.
+///
+/// @param `node` - A function or an arrow function.
+pub fn function_head_loc(node: &AstNode, ctx: &LintContext) -> Span {
+    let source_code = ctx.source_code();
+    let is_paren = |token: &Token| token.kind() == Kind::LParen;
+    // The `(` of the parameters, or the only parameter of an arrow function without one
+    let opening_paren = || match node.kind() {
+        AstKind::ArrowFunctionExpression(arrow) if arrow.params.parameters_count() == 1 => {
+            let param = arrow.params.items.first().map_or_else(
+                || arrow.params.rest.as_ref().map(|rest| rest.span),
+                |param| Some(param.span),
+            );
+            let first = param.and_then(|param| source_code.first_token(param));
+            first.map_or(node.span().start, |first| match source_code.token_before(first.start()) {
+                Some(before) if is_paren(before) => before.start(),
+                _ => first.start(),
+            })
+        }
+        kind => {
+            let from = match kind {
+                AstKind::Function(function) => {
+                    function.id.as_ref().map_or(function.span.start, |id| id.span.end)
+                }
+                _ => node.span().start,
+            };
+            source_code.find_token_after(from, is_paren).map_or(node.span().start, Token::start)
+        }
+    };
+
+    let parent = estree_parent_node(node.id(), ctx);
+    let member = match parent.kind() {
+        // ESTree has no other node for the method of an object literal
+        AstKind::ObjectProperty(property) => Some((property.span, None)),
+        AstKind::ObjectMethodProperty(method) => Some((method.span, None)),
+        AstKind::BindingProperty(property) => Some((property.span, None)),
+        AstKind::AssignmentTargetPropertyProperty(property) => Some((property.span, None)),
+        AstKind::MethodDefinition(method) => Some((method.span, method.decorators.last())),
+        AstKind::PropertyDefinition(property) => Some((property.span, property.decorators.last())),
+        _ => None,
+    };
+    if let Some((span, decorator)) = member {
+        // Decorators are part of the member, but not of its head
+        let start = decorator
+            .and_then(|decorator| source_code.token_after(decorator.span.end))
+            .map_or(span.start, Token::start);
+        return Span::new(start, opening_paren());
+    }
+    if let AstKind::ArrowFunctionExpression(arrow) = node.kind() {
+        return source_code
+            .token_before_of(arrow.body.span().start, Kind::Arrow)
+            .map_or(arrow.span, Token::span);
+    }
+    Span::new(node.span().start, opening_paren())
+}
+
+/// Words that `getFunctionNameWithKind` of `eslint-utils` uses for a function, such as
+/// `static async method 'a'`.
+///
+/// ESLint's own `astUtils` version differs, see [`super::ast_utils::get_function_name_with_kind`].
+///
+/// @param `node` - A function or an arrow function.
+pub fn eslint_utils_function_name(node: &AstNode, ctx: &LintContext) -> String {
+    let around = estree_parent_node(node.id(), ctx).kind();
+    let (is_async, is_generator, id, is_arrow) = match node.kind() {
+        AstKind::Function(function) => {
+            (function.r#async, function.generator, function.id.as_ref(), false)
+        }
+        AstKind::ArrowFunctionExpression(arrow) => (arrow.r#async, false, None, true),
+        _ => (false, false, None, false),
+    };
+    let is_value = |value: &Expression| is_expression(value, node.id());
+    // The key of the member that holds the function, and whether a member of a class is static
+    let (key, is_static, kind) = match around {
+        AstKind::MethodDefinition(method) if method.value.node_id() == node.id() => {
+            let kind = match method.kind {
+                MethodDefinitionKind::Constructor => return "constructor".to_string(),
+                MethodDefinitionKind::Get => "getter",
+                MethodDefinitionKind::Set => "setter",
+                MethodDefinitionKind::Method => "method",
+            };
+            (Some(&method.key), Some(method.r#static), kind)
+        }
+        AstKind::PropertyDefinition(property) if property.value.as_ref().is_some_and(is_value) => {
+            (Some(&property.key), Some(property.r#static), "method")
+        }
+        AstKind::ObjectMethodProperty(method) if method.value.node_id() == node.id() => {
+            let kind = match method.kind {
+                ObjectMethodKind::Get => "getter",
+                ObjectMethodKind::Set => "setter",
+                ObjectMethodKind::Method => "method",
+            };
+            (Some(&method.key), None, kind)
+        }
+        AstKind::ObjectProperty(property) if is_value(&property.value) => {
+            (Some(&property.key), None, "method")
+        }
+        _ => (None, None, "function"),
+    };
+    let is_private = is_static.is_some() && key.is_some_and(PropertyKey::is_private_identifier);
+    let binding_name =
+        |pattern: &BindingPattern| pattern.get_binding_identifier().map(|id| id.name.to_string());
+    let target_name = |target: &AssignmentTarget| match target {
+        AssignmentTarget::AssignmentTargetIdentifier(id) => Some(id.name.to_string()),
+        _ => None,
+    };
+    let name = match key {
+        Some(PropertyKey::PrivateIdentifier(name)) => Some(format!("#{}", name.name)),
+        Some(key) => {
+            let name = match key.as_expression() {
+                // `String()` of what `getStaticValue` finds without a scope
+                Some(key) => {
+                    static_value_without_names(key, ctx).and_then(|value| to_string(&value))
+                }
+                None => static_member_value(key, ctx),
+            };
+            name.filter(|name| !name.is_empty()).map(|name| format!("'{name}'"))
+        }
+        None => id
+            .map(|id| id.name.to_string())
+            // Without a name of its own, a function goes by what it is given to
+            .or_else(|| match around {
+                AstKind::VariableDeclarator(it) => binding_name(&it.id),
+                AstKind::AssignmentPattern(it) => binding_name(&it.left),
+                AstKind::FormalParameter(it) => binding_name(&it.pattern),
+                AstKind::AssignmentExpression(it) => target_name(&it.left),
+                AstKind::AssignmentTargetWithDefault(it) => target_name(&it.binding),
+                AstKind::AssignmentTargetPropertyIdentifier(it) => {
+                    Some(it.binding.name.to_string())
+                }
+                AstKind::ExportDefaultDeclaration(_) => Some("default".to_string()),
+                _ => None,
+            })
+            .map(|name| format!("'{name}'")),
+    };
+    let flags = [
+        (is_static == Some(true), "static"),
+        (is_private, "private"),
+        (is_async, "async"),
+        (is_generator, "generator"),
+        (key.is_none() && is_arrow, "arrow"),
+        (true, kind),
+    ];
+    let mut words: Vec<&str> =
+        flags.into_iter().filter_map(|(is_set, word)| is_set.then_some(word)).collect();
+    words.extend(name.as_deref());
+    words.join(" ")
+}
+
+/// typescript-eslint's `isDefinitionFile`: `.d.ts`, `.d.cts`, `.d.mts` and `.d.css.ts`.
+pub fn is_definition_file(ctx: &LintContext) -> bool {
+    let file_name = ctx
+        .file_path()
+        .file_name()
+        .and_then(|name| name.to_str())
+        .unwrap_or_default()
+        .cow_to_lowercase();
+    file_name.rsplit_once('.').is_some_and(|(stem, extension)| {
+        let is_after_d = stem.rsplit_once('.').is_some_and(|(_, last)| last == "d");
+        is_after_d && matches!(extension, "cts" | "mts" | "ts")
+            || extension == "ts" && stem.contains(".d.")
+    })
+}
+
+/// Whether a call or an import names a module that the `allow` option of a rule lets through.
+///
+/// `no-var-requires` and `no-require-imports` call it with the first argument of `require`.
+pub fn is_allowed_module(path: &Expression, allow: &[EcmaRegex]) -> bool {
+    !allow.is_empty()
+        && matches!(path, Expression::StringLiteral(_) | Expression::TemplateLiteral(_))
+        && static_string_value(path)
+            .is_some_and(|text| allow.iter().any(|pattern| pattern.is_match(&text)))
+}
+
+/// Whether the name stands after `typeof` in a type, also as `typeof name.member`.
+///
+/// `no-use-before-define` and `no-unused-vars` call it for a reference.
+pub fn is_in_type_query(node: NodeId, ctx: &LintContext) -> bool {
+    is_in(node, ctx, |kind| matches!(kind, AstKind::TSTypeQuery(_)))
+}
+
+/// Whether the name is what a type predicate is about, as in `name is string`.
+pub fn is_in_type_predicate(node: NodeId, ctx: &LintContext) -> bool {
+    is_in(node, ctx, |kind| matches!(kind, AstKind::TSTypePredicate(_)))
+}
+
+/// Looks at the first node around that is no part of a dotted name.
+fn is_in(node: NodeId, ctx: &LintContext, is_wanted: impl Fn(AstKind) -> bool) -> bool {
+    ctx.nodes()
+        .ancestor_kinds(node)
+        .find(|kind| !matches!(kind, AstKind::TSQualifiedName(_)))
+        .is_some_and(is_wanted)
 }

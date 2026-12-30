@@ -11,7 +11,7 @@ use oxc_span::{GetSpan, Span};
 use crate::{
     AstNode,
     context::LintContext,
-    eslint_parity::utils::typescript_a::{compare_base_numeric, compare_code_units},
+    eslint_parity::utils::collation::{compare_base_numeric, compare_code_units},
     fixer::{RuleFix, RuleFixer},
     rule::{DefaultRuleConfig, Rule},
 };

@@ -8,20 +8,24 @@ use std::borrow::Cow;
 use oxc_ast::{
     AstKind,
     ast::{
-        Argument, BindingPattern, Expression, FormalParameters, FunctionType, JSXAttributeName,
-        MemberExpression, PropertyKey, Statement, TSTypeAnnotation,
+        AccessorProperty, Argument, BindingPattern, Expression, FormalParameters, FunctionType,
+        JSXAttributeName, MemberExpression, PropertyKey, Statement, TSTypeAnnotation,
     },
 };
 use oxc_parser::Kind;
 use oxc_semantic::{AstNode, NodeId};
 use oxc_span::{GetSpan, Span};
 
-use crate::context::LintContext;
+use crate::{context::LintContext, eslint_parity::source_code::is_whitespace};
 
-/// Closest node around `node` that is not a pair of parentheses.
+/// Closest node around `node` that ESTree also has, so not a pair of parentheses around a value or a
+/// type.
 pub fn parent<'c, 'a>(node: NodeId, ctx: &'c LintContext<'a>) -> &'c AstNode<'a> {
     let mut parent = ctx.nodes().parent_node(node);
-    while matches!(parent.kind(), AstKind::ParenthesizedExpression(_)) {
+    while matches!(
+        parent.kind(),
+        AstKind::ParenthesizedExpression(_) | AstKind::TSParenthesizedType(_)
+    ) {
         parent = ctx.nodes().parent_node(parent.id());
     }
     parent
@@ -509,5 +513,25 @@ pub fn test_of<'a>(kind: AstKind<'a>) -> Option<&'a Expression<'a>> {
         AstKind::ForStatement(statement) => statement.test.as_ref(),
         AstKind::ConditionalExpression(expression) => Some(&expression.test),
         _ => None,
+    }
+}
+
+/// Whether an `accessor` member is written with `?`, which Oxc's node does not keep.
+///
+/// ESTree has `optional` on it, so `member-ordering` and `consistent-generic-constructors` call it.
+pub fn is_optional_accessor(property: &AccessorProperty, ctx: &LintContext) -> bool {
+    let range = property.key.span().end as usize..property.span.end as usize;
+    let mut rest = &ctx.source_text()[range];
+    loop {
+        // The `)` and `]` around a computed key stand in front of the `?`
+        rest = rest.trim_start_matches(|c| is_whitespace(c) || c == ']' || c == ')');
+        if let Some(comment) = rest.strip_prefix("/*") {
+            rest = comment.split_once("*/").map_or("", |(_, after)| after);
+        } else if let Some(comment) = rest.strip_prefix("//") {
+            let end_of_line = ['\n', '\r', '\u{2028}', '\u{2029}'];
+            rest = comment.split_once(end_of_line).map_or("", |(_, after)| after);
+        } else {
+            return rest.starts_with('?');
+        }
     }
 }

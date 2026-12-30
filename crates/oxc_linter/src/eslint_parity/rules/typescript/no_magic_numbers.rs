@@ -11,7 +11,7 @@ use crate::{
     AstNode,
     context::LintContext,
     eslint_parity::utils::{
-        typescript_b::estree_parent,
+        estree_nodes,
         typescript_extends_b::{
             MagicNumber, MagicNumberOptions, check_magic_number, outside_unions,
         },
@@ -109,7 +109,7 @@ impl Rule for NoMagicNumbers {
 impl NoMagicNumbers {
     /// What the options of the TypeScript rule say, or `None` if the core rule decides.
     fn typescript_choice(&self, node: &AstNode, ctx: &LintContext) -> Option<bool> {
-        let parent = estree_parent(node.id(), ctx);
+        let parent = estree_nodes::parent(node.id(), ctx);
         let unary = match parent.kind() {
             AstKind::UnaryExpression(unary)
                 if matches!(
@@ -126,15 +126,15 @@ impl NoMagicNumbers {
             return Some(true);
         }
         // What holds the number, and its sign if it has one
-        let owner = if unary.is_some() { estree_parent(parent.id(), ctx) } else { parent };
+        let owner = if unary.is_some() { estree_nodes::parent(parent.id(), ctx) } else { parent };
         if matches!(owner.kind(), AstKind::TSEnumMember(_)) {
             return Some(self.0.ignore_enums);
         }
         let literal = if negate { owner } else { parent };
         if matches!(literal.kind(), AstKind::TSLiteralType(_)) {
-            let mut above = estree_parent(literal.id(), ctx);
+            let mut above = estree_nodes::parent(literal.id(), ctx);
             if matches!(above.kind(), AstKind::TSUnionType(_)) {
-                above = estree_parent(above.id(), ctx);
+                above = estree_nodes::parent(above.id(), ctx);
             }
             if matches!(above.kind(), AstKind::TSTypeAliasDeclaration(_)) {
                 return Some(self.0.ignore_numeric_literal_types);
@@ -155,7 +155,7 @@ impl NoMagicNumbers {
 
 /// The report of the TypeScript rule itself, which only knows a `-` sign.
 fn report_typescript(node: &AstNode, ctx: &LintContext) {
-    let parent = estree_parent(node.id(), ctx);
+    let parent = estree_nodes::parent(node.id(), ctx);
     let raw = ctx.source_range(node.span());
     let (span, sign) = match parent.kind() {
         AstKind::UnaryExpression(unary) if unary.operator == UnaryOperator::UnaryNegation => {

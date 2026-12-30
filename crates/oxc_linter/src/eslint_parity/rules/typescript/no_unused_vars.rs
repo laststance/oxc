@@ -22,13 +22,13 @@ use crate::{
         source_code::is_whitespace,
         utils::{
             ecma_regex::EcmaRegex,
+            estree_nodes,
             scope_manager::{
                 DefinitionKind, Reference, ScopeKind, ScopeManager, Variable, VariableIndex,
                 global_directive,
             },
-            typescript::is_type_import,
-            typescript_b::{
-                estree_parent, is_definition_file, is_in_type_predicate, is_in_type_query,
+            typescript::{
+                is_definition_file, is_in_type_predicate, is_in_type_query, is_type_import,
             },
             typescript_extends_b::{
                 has_rest_sibling, is_inside_blocks, is_used_variable, name_in_comment, regex_text,
@@ -312,7 +312,7 @@ impl Check<'_, '_> {
             || variable.references.iter().any(|reference| {
                 let node = self.manager.references[*reference].identifier.node;
                 matches!(
-                    estree_parent(node, ctx).kind(),
+                    estree_nodes::parent(node, ctx).kind(),
                     AstKind::ArrayPattern(_) | AstKind::ArrayAssignmentTarget(_)
                 )
             });

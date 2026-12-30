@@ -24,8 +24,8 @@ use crate::{
     context::{ContextHost, LintContext},
     eslint_parity::utils::{
         estree_nodes,
+        member_names::static_member_value,
         scope_manager::{Definition, DefinitionKind, ReferenceIndex, ScopeManager},
-        typescript_a::static_member_value,
     },
     rule::Rule,
 };

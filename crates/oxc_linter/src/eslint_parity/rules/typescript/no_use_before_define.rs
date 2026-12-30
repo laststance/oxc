@@ -11,7 +11,7 @@ use crate::{
     context::LintContext,
     eslint_parity::utils::{
         scope_manager::{DefinitionKind, Reference, ScopeKind, ScopeManager, Variable},
-        typescript_b::is_in_type_query,
+        typescript::is_in_type_query,
         typescript_extends_b::is_in_initializer,
     },
     rule::{DefaultRuleConfig, Rule},

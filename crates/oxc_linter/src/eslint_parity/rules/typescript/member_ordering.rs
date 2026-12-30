@@ -24,8 +24,10 @@ use crate::{
     AstNode,
     context::LintContext,
     eslint_parity::utils::{
+        collation::compare_code_units,
+        estree_nodes::is_optional_accessor,
+        member_names::{literal_value, member_name},
         natural_compare::natural_compare,
-        typescript_a::{compare_code_units, is_optional_accessor, literal_value, member_name},
     },
     rule::{DefaultRuleConfig, Rule},
 };

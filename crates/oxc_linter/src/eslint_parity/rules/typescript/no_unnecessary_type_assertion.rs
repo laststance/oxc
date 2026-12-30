@@ -18,6 +18,7 @@ use crate::{
     AstNode,
     context::LintContext,
     eslint_parity::utils::{
+        member_names::static_member_value,
         ts_api_utils::{
             call_signatures, construct_signatures, is_boolean_literal_type, is_rest_parameter,
             is_type_parameter, is_type_reference, number_index_type, type_constituents,
@@ -28,7 +29,7 @@ use crate::{
             is_property_readonly_in_type, is_type_any_type, is_type_flag_set, is_type_literal_type,
         },
         typescript::{
-            Callee, estree_parent_node, get_static_property_name, is_same_expression,
+            Callee, estree_parent_node, is_same_expression,
             is_start_of_arrow_function_body_needing_parentheses,
             is_start_of_expression_statement_needing_parentheses, unparenthesized,
         },
@@ -333,7 +334,7 @@ impl<'a> Check<'_, 'a> {
                 AstKind::ObjectProperty(property)
                     if is_same_expression(&property.value, literal) =>
                 {
-                    let name = get_static_property_name(&property.key, ctx);
+                    let name = static_member_value(&property.key, ctx);
                     // `String(undefined)`
                     let name = name.unwrap_or_else(|| "undefined".to_string());
                     path.insert(0, PathKey::Name(name));

@@ -19,9 +19,8 @@ use crate::{
     context::LintContext,
     eslint_parity::utils::{
         ast_utils::get_static_property_name,
-        estree_nodes::statements_of,
+        estree_nodes::{self, statements_of},
         static_value::{Value, static_value, to_string},
-        typescript_b::estree_parent,
     },
     rule::{DefaultRuleConfig, Rule},
 };
@@ -93,8 +92,8 @@ impl Rule for NoInvalidVoidType {
     fn run<'a>(&self, node: &AstNode<'a>, ctx: &LintContext<'a>) {
         let AstKind::TSVoidKeyword(void) = node.kind() else { return };
         let span = void.span;
-        let parent = estree_parent(node.id(), ctx);
-        let grandparent = estree_parent(parent.id(), ctx);
+        let parent = estree_nodes::parent(node.id(), ctx);
+        let grandparent = estree_nodes::parent(parent.id(), ctx);
         let allow_this = self.0.allow_as_this_parameter;
         let generics = &self.0.allow_in_generic_type_arguments;
         // An array of names counts as allowed too
@@ -233,17 +232,17 @@ fn has_overloads(union: NodeId, ctx: &LintContext) -> bool {
         AstKind::MethodDefinition(method) => method_name(method, ctx),
         _ => return false,
     };
-    let parent = estree_parent(declaring.id(), ctx);
+    let parent = estree_nodes::parent(declaring.id(), ctx);
     let is_signature = |function: &Function| function.body.is_none();
     match parent.kind() {
         AstKind::ExportDefaultDeclaration(_) => {
-            statements_of(estree_parent(parent.id(), ctx).kind()).into_iter().flatten().any(|statement| {
+            statements_of(estree_nodes::parent(parent.id(), ctx).kind()).into_iter().flatten().any(|statement| {
                 matches!(statement, Statement::ExportDefaultDeclaration(export)
                     if matches!(&export.declaration, ExportDefaultDeclarationKind::FunctionDeclaration(function) if is_signature(function)))
             })
         }
         AstKind::ExportDeclaration(_) => {
-            statements_of(estree_parent(parent.id(), ctx).kind()).into_iter().flatten().any(|statement| {
+            statements_of(estree_nodes::parent(parent.id(), ctx).kind()).into_iter().flatten().any(|statement| {
                 matches!(statement, Statement::ExportDeclaration(export)
                     if matches!(&export.declaration, Declaration::FunctionDeclaration(function)
                         if is_signature(function)

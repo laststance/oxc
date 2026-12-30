@@ -31,12 +31,12 @@ use crate::{
             ast_utils::get_static_property_name,
             automatic_semicolons::needs_preceding_semicolon,
             ecma_regex::EcmaRegex,
+            estree_nodes,
             node_ignore::NodeIgnore,
             scope_manager::{
                 DefinitionKind, Identifier, Reference, ReferenceIndex, ScopeIndex, ScopeKind,
                 ScopeManager, Variable, global_directive,
             },
-            typescript_b::estree_parent,
         },
     },
     fixer::{FixKind, RuleFixer},
@@ -284,7 +284,7 @@ impl UnusedExpressionOptions {
 /// Whether only string statements stand in front of this one in a file or a function body, and it
 /// is one itself.
 fn is_in_directive_prologue(node: &AstNode, ctx: &LintContext) -> bool {
-    let statements = match estree_parent(node.id(), ctx).kind() {
+    let statements = match estree_nodes::parent(node.id(), ctx).kind() {
         AstKind::Program(program) => &program.body,
         AstKind::FunctionBody(body) => &body.statements,
         _ => return false,
@@ -371,9 +371,9 @@ impl MagicNumber {
 
 /// Closest node around that is no union or intersection type.
 pub fn outside_unions<'c, 'a>(node: NodeId, ctx: &'c LintContext<'a>) -> &'c AstNode<'a> {
-    let mut parent = estree_parent(node, ctx);
+    let mut parent = estree_nodes::parent(node, ctx);
     while matches!(parent.kind(), AstKind::TSUnionType(_) | AstKind::TSIntersectionType(_)) {
-        parent = estree_parent(parent.id(), ctx);
+        parent = estree_nodes::parent(parent.id(), ctx);
     }
     parent
 }
@@ -383,14 +383,14 @@ pub fn outside_unions<'c, 'a>(node: NodeId, ctx: &'c LintContext<'a>) -> &'c Ast
 /// @param `node` - A `NumericLiteral` or `BigIntLiteral`.
 pub fn check_magic_number(node: &AstNode, options: &MagicNumberOptions, ctx: &LintContext) {
     let mut full = node;
-    let mut parent = estree_parent(node.id(), ctx);
+    let mut parent = estree_nodes::parent(node.id(), ctx);
     let mut sign = "";
     if let AstKind::UnaryExpression(unary) = parent.kind()
         && matches!(unary.operator, UnaryOperator::UnaryNegation | UnaryOperator::UnaryPlus)
     {
         sign = unary.operator.as_str();
         full = parent;
-        parent = estree_parent(full.id(), ctx);
+        parent = estree_nodes::parent(full.id(), ctx);
     }
     let Some(value) = MagicNumber::of_literal(node.kind(), sign == "-") else { return };
     if options.ignore.contains(&value) {
@@ -472,9 +472,9 @@ pub fn check_magic_number(node: &AstNode, options: &MagicNumberOptions, ctx: &Li
 
 /// Whether the parent of a number is a member of a type alias, also inside unions.
 fn is_in_type_alias(parent: &AstNode, ctx: &LintContext) -> bool {
-    let mut above = estree_parent(parent.id(), ctx);
+    let mut above = estree_nodes::parent(parent.id(), ctx);
     while matches!(above.kind(), AstKind::TSUnionType(_)) {
-        above = estree_parent(above.id(), ctx);
+        above = estree_nodes::parent(above.id(), ctx);
     }
     matches!(above.kind(), AstKind::TSTypeAliasDeclaration(_))
 }
@@ -579,7 +579,7 @@ fn check_loop_function<'a>(
         AstKind::ArrowFunctionExpression(arrow) => (!arrow.r#async, None),
         _ => return,
     };
-    let is_iife = matches!(estree_parent(node.id(), ctx).kind(), AstKind::CallExpression(call)
+    let is_iife = matches!(estree_nodes::parent(node.id(), ctx).kind(), AstKind::CallExpression(call)
         if call.callee.without_parentheses().span() == node.span());
     if is_plain && is_iife {
         let calls_itself = id.is_some_and(|id| {
@@ -1321,7 +1321,7 @@ pub fn is_on_initializer(variable: &Variable, outer: &Variable, ctx: &LintContex
         if span == initializer {
             return true;
         }
-        let parent = estree_parent(current, ctx);
+        let parent = estree_nodes::parent(current, ctx);
         match parent.kind() {
             AstKind::LogicalExpression(_) => current = parent.id(),
             AstKind::ConditionalExpression(it) if it.test.without_parentheses().span() != span => {
@@ -1465,7 +1465,7 @@ pub fn is_inside_blocks(scope: ScopeIndex, blocks: &[NodeId], manager: &ScopeMan
 /// Whether nothing takes the value of the expression.
 fn is_unused_value(node: NodeId, ctx: &LintContext) -> bool {
     let span = ctx.nodes().get_node(node).span();
-    let parent = estree_parent(node, ctx);
+    let parent = estree_nodes::parent(node, ctx);
     match parent.kind() {
         AstKind::ExpressionStatement(_) => true,
         AstKind::SequenceExpression(sequence) => {
@@ -1483,7 +1483,7 @@ fn is_unused_value(node: NodeId, ctx: &LintContext) -> bool {
 ///
 /// The reference of `a` in `a = 1`, `a += 1` and `a++` sits right below the expression.
 fn writer(node: NodeId, ctx: &LintContext) -> (NodeId, Option<Span>) {
-    let parent = estree_parent(node, ctx);
+    let parent = estree_nodes::parent(node, ctx);
     let target = ctx.nodes().get_node(node).span();
     let right = match parent.kind() {
         AstKind::AssignmentExpression(assignment) if assignment.left.span() == target => {
@@ -1537,7 +1537,7 @@ fn is_read_for_itself(reference: &Reference, right_side: Option<Span>, ctx: &Lin
     }
     let node = reference.identifier.node;
     let span = reference.identifier.span;
-    let parent = estree_parent(node, ctx);
+    let parent = estree_nodes::parent(node, ctx);
     let is_own_update = match parent.kind() {
         AstKind::AssignmentExpression(assignment) => {
             !assignment.operator.is_logical()
@@ -1565,7 +1565,7 @@ fn is_in_stored_function(node: NodeId, right: Span, ctx: &LintContext) -> bool {
     let mut current = function.id();
     loop {
         let span = ctx.nodes().get_node(current).span();
-        let parent = estree_parent(current, ctx);
+        let parent = estree_nodes::parent(current, ctx);
         if !right.contains_inclusive(parent.span()) {
             return false;
         }

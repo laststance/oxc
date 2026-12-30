@@ -15,8 +15,9 @@ use oxc_span::{GetSpan, Span};
 use crate::{
     context::LintContext,
     eslint_parity::utils::{
-        ast_utils::static_string_value, estree_nodes::estree_span, scope_manager::DefinitionKind,
-        typescript_b::estree_parent,
+        ast_utils::static_string_value,
+        estree_nodes::{self, estree_span},
+        scope_manager::DefinitionKind,
     },
     rule::Rule,
 };
@@ -345,7 +346,7 @@ impl<'a> Analysis<'_, 'a> {
 
     /// `#name` belongs to the closest class around that has it.
     fn count_private(&mut self, node: NodeId, key: &str) {
-        let parent = estree_parent(node, self.ctx).id();
+        let parent = estree_nodes::parent(node, self.ctx).id();
         let write_only = is_write(parent, self.ctx);
         let mut inside = node;
         while let Some((scope, context)) = self.scope_around(inside) {
@@ -496,9 +497,10 @@ fn count(member: &mut Member, write_only: bool) {
 /// Whether the expression only gets a value here, as `countReference` of the original decides.
 fn is_write(node: NodeId, ctx: &LintContext) -> bool {
     let span = ctx.nodes().get_node(node).span();
-    let parent = estree_parent(node, ctx);
-    let is_statement =
-        |node: NodeId| matches!(estree_parent(node, ctx).kind(), AstKind::ExpressionStatement(_));
+    let parent = estree_nodes::parent(node, ctx);
+    let is_statement = |node: NodeId| {
+        matches!(estree_nodes::parent(node, ctx).kind(), AstKind::ExpressionStatement(_))
+    };
     match parent.kind() {
         AstKind::AssignmentExpression(assignment) => {
             assignment.left.span() == span

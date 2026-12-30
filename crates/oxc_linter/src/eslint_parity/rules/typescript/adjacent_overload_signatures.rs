@@ -17,7 +17,7 @@ use oxc_span::{GetSpan, Span};
 use crate::{
     AstNode,
     context::LintContext,
-    eslint_parity::utils::typescript_a::{MemberNameType, name_from_member},
+    eslint_parity::utils::member_names::{MemberNameType, name_from_member},
     rule::{DefaultRuleConfig, Rule},
 };
 

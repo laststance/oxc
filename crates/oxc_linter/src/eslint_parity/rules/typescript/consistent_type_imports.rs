@@ -19,7 +19,6 @@ use crate::{
             estree_nodes,
             js_text::js_text,
             scope_manager::{DefinitionKind, Reference, ScopeManager, language_option},
-            typescript_a::merge_fixes,
         },
     },
     fixer::{RuleFix, RuleFixer},
@@ -633,6 +632,28 @@ fn check_no_type_imports<'a>(declaration: &ImportDeclaration<'a>, ctx: &LintCont
             );
         }
     }
+}
+
+/// Puts several edits of one fix together, as ESLint's `mergeFixes` does.
+///
+/// Edits at one place keep their order. Rules whose original yields many edits call it.
+///
+/// @param `edits` - Ranges that do not overlap, each with its new text.
+fn merge_fixes<'a>(
+    fixer: RuleFixer<'_, 'a>,
+    mut edits: Vec<(Span, String)>,
+    ctx: &LintContext<'a>,
+) -> RuleFix {
+    edits.sort_by_key(|(span, _)| (span.start, span.end));
+    let Some(&(first, _)) = edits.first() else { return fixer.noop() };
+    let mut text = String::new();
+    let mut end = first.start;
+    for (span, edit) in edits {
+        text.push_str(ctx.source_range(Span::new(end, span.start)));
+        text.push_str(&edit);
+        end = span.end;
+    }
+    fixer.replace(Span::new(first.start, end), text)
 }
 
 #[test]
