@@ -319,6 +319,7 @@ pub(crate) mod typescript {
     pub mod no_unsafe_return;
     pub mod no_unused_destructure_type_properties;
     pub mod prefer_at;
+    pub mod prefer_destructuring;
     pub mod require_await;
     pub mod restrict_plus_operands;
     pub mod restrict_template_expressions;
