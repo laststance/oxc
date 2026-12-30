@@ -7321,6 +7321,11 @@ impl RuleRunner for crate::eslint_parity::rules::import::consistent_type_specifi
     const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::RunOnce;
 }
 
+impl RuleRunner for crate::eslint_parity::rules::import::default::Default {
+    const NODE_TYPES: Option<&AstTypesBitset> = None;
+    const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::RunOnce;
+}
+
 impl RuleRunner
     for crate::eslint_parity::rules::import::dynamic_import_chunkname::DynamicImportChunkname
 {
@@ -7414,6 +7419,11 @@ impl RuleRunner for crate::eslint_parity::rules::import_x::avoid_re_export_all::
 }
 
 impl RuleRunner for crate::eslint_parity::rules::import_x::consistent_type_specifier_style::ConsistentTypeSpecifierStyle {
+    const NODE_TYPES: Option<&AstTypesBitset> = None;
+    const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::RunOnce;
+}
+
+impl RuleRunner for crate::eslint_parity::rules::import_x::default::Default {
     const NODE_TYPES: Option<&AstTypesBitset> = None;
     const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::RunOnce;
 }
