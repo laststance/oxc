@@ -3,6 +3,7 @@
 
 pub(crate) mod eslint {
     pub mod callback_return;
+    pub mod consistent_this;
     pub mod dot_notation;
     pub mod global_require;
     pub mod handle_callback_err;
