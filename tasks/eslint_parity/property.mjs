@@ -24,7 +24,10 @@ const fileName = name.replace("/", "__");
 const seeds = readFileSync(join(ROOT, "out/expected", `${fileName}.jsonl`), "utf8").split("\n").filter(Boolean).map((line) => JSON.parse(line))
   // Huge programs make the search slow and add little
   .filter((testCase) => testCase.rule === rule && testCase.expected?.reports && !isFlow(testCase) && testCase.code.length < 4000)
-  .map(({ expected: _expected, ...original }) => ({ original, runner: toRunnerCase(name, plugin, original) }));
+  .map((testCase) => {
+    const { expected: _expected, ...original } = testCase;
+    return { original, runner: toRunnerCase(name, plugin, testCase) };
+  });
 if (seeds.length === 0) throw new Error(`no recorded cases for ${rule}`);
 mkdirSync(join(ROOT, "out/property"), { recursive: true });
 const seedFile = join(ROOT, "out/property", `${fileName}__${rule.replaceAll("/", "_")}.json`);
