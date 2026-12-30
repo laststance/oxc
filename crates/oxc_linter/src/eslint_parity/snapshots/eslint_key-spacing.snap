@@ -1,0 +1,157 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+3:5-3:6 Missing space after key 'a'.
+12:6-12:7 Extra space after key 'f'.
+1:18-1:19 Missing space before value for key 'prop'.
+1:13-1:16 Missing space after key 'foo'.
+3:11-3:12 Missing space after key 'b'.
+4:6-4:7 Extra space after key 'ex'.
+2:5-2:8 Missing space after key 'foo'.
+3:5-3:10 Missing space after key 'bar'.
+3:16-3:19 Missing space after key 'baz'.
+2:8-2:9 Extra space after key 'foo'.
+2:19-2:20 Extra space after key 'bar'.
+2:28-2:29 Extra space after key 'baz'.
+2:46-2:47 Extra space after key 'longlonglong'.
+1:7-1:18 Missing space after key 'foo'.
+1:19-1:30 Missing space before value for key 'foo'.
+1:14-1:15 Missing space after key 'b'.
+2:11-2:13 Missing space before value for key 'key1'.
+4:12-4:16 Missing space before value for key 'key12'.
+2:15-2:16 Extra space after key 'singleLine'.
+3:13-3:14 Extra space after key 'newGroup'.
+2:10-2:11 Missing space before value for key 'foo'.
+3:12-3:13 Missing space before value for key 'bar'.
+3:20-3:21 Missing space before value for key 'baz'.
+4:19-4:25 Extra space after key 'id'.
+5:21-5:25 Extra space after key 'code'.
+2:8-2:9 Missing space before value for key '日本語'.
+3:2-3:3 Missing space after key 'a'.
+4:2-4:12 Missing space after key '👨‍👩‍👧'.
+2:2-2:3 Missing space after key 'a'.
+1:20-1:21 Extra space after key 'foo'.
+4:7-4:8 Missing space before value for key 'ex'.
+2:8-3:9 Extra space before value for key 'key'.
+4:9-5:9 Extra space after key 'key2'.
+1:7-1:8 Missing space before value for key '1'.
+1:15-1:16 Missing space before value for key '16'.
+1:23-1:24 Missing space before value for key '1e+21'.
+1:32-1:33 Missing space before value for key 'q
+'.
+1:40-1:41 Missing space before value for computed key '1n'.
+1:7-1:9 Extra space before value for key 'foo'.
+6:11-6:13 Missing space after key 'a2'.
+2:9-2:11 Extra space before value for key 'a'.
+3:5-3:8 Missing space after key 'foo'.
+4:6-4:10 Extra space after key 'b'.
+3:17-3:20 Missing space after key 'a'.
+4:10-4:13 Missing space before value for key 'baz'.
+4:9-4:14 Extra space before value for key 'key2'.
+5:9-5:14 Extra space before value for key 'key3'.
+2:5-2:8 Missing space after key 'foo'.
+2:9-2:10 Missing space before value for key 'foo'.
+2:12-2:17 Missing space after key 'bar'.
+2:18-2:19 Missing space before value for key 'bar'.
+2:21-2:24 Missing space after key 'baz'.
+2:25-2:26 Missing space before value for key 'baz'.
+2:5-2:9 Missing space after key 'aInv'.
+2:11-2:13 Missing space before value for key 'aInv'.
+6:15-6:17 Extra space before value for key 'a1'.
+2:10-2:18 Missing space before value for key 'func'.
+5:5-5:13 Missing space after key 'longName'.
+6:5-6:10 Missing space after key 'small'.
+7:7-7:19 Extra space after key 'xs'.
+11:15-11:16 Extra space after key 'singleLine'.
+4:9-4:14 Extra space before value for key 'key2'.
+5:9-5:14 Extra space before value for key 'key3'.
+2:9-2:10 Missing space before value for key 'foo'.
+1:16-1:18 Extra space before value for key 'foo'.
+1:26-1:28 Extra space before value for key 'bar'.
+1:34-1:35 Extra space after key 'baz'.
+1:51-1:52 Extra space after key 'longlonglong'.
+2:5-2:8 Missing space after key 'foo'.
+1:12-1:13 Missing space before value for key 'c'.
+1:16-1:17 Extra space after key 'e'.
+1:28-1:29 Missing space before value for key 'g'.
+3:26-3:27 Missing space before value for key 'c'.
+4:35-4:36 Missing space before value for key 'a'.
+2:4-2:5 Missing space before value for key 'a'.
+3:7-3:8 Missing space before value for key 'bbb'.
+1:13-1:15 Extra space after key 'a'.
+4:10-4:13 Missing space before value for key 'baz'.
+3:6-3:9 Extra space after key 'b'.
+6:8-6:13 Extra space before value for key 'baz'.
+2:5-2:8 Missing space after key 'foo'.
+3:5-3:10 Missing space after key 'bar'.
+3:15-3:18 Missing space after key 'baz'.
+1:14-2:2 Extra space after key 'key'.
+2:2-3:1 Extra space before value for key 'key'.
+1:18-1:21 Missing space before value for key 'foo'.
+2:5-2:6 Missing space after key 'a'.
+5:9-5:11 Extra space before value for key 'bar'.
+1:14-1:15 Extra space after key 'key'.
+1:15-1:17 Extra space before value for key 'key'.
+3:6-3:7 Extra space after key 'c'.
+2:11-2:14 Extra space before value for key 'foobar'.
+2:2-2:8 Extra space before value for key 'key'.
+1:25-1:30 Missing space before value for computed key 'a + b'.
+2:13-2:13 Extra space after key 'a'.
+5:5-5:6 Extra space after key 'bbb'.
+5:7-5:8 Missing space before value for key 'bbb'.
+2:10-2:18 Missing space before value for key 'func'.
+6:5-6:10 Missing space after key 'small'.
+7:7-7:19 Extra space after key 'xs'.
+7:19-7:21 Extra space before value for key 'xs'.
+8:14-8:16 Extra space before value for key 'func2'.
+11:15-11:16 Extra space after key 'singleLine'.
+3:18-3:22 Extra space before value for key 'a'.
+3:13-3:17 Missing space after key 'item'.
+3:21-3:27 Extra space before value for key '🌷'.
+4:21-4:27 Extra space before value for key '🎁'.
+5:23-5:27 Extra space before value for key '🇮🇳'.
+1:20-1:21 Extra space after key 'key'.
+1:14-1:14 Extra space after key 'a'.
+1:38-1:39 Extra space after computed key '"e"'.
+1:40-1:41 Missing space before value for computed key '"e"'.
+1:49-1:50 Missing space before value for computed key 'g'.
+1:60-1:61 Missing space before value for computed key '`i`'.
+1:13-1:18 Missing space before value for key 'key'.
+1:13-1:14 Missing space before value for key 'key'.
+2:5-2:8 Missing space after key 'key'.
+2:8-2:12 Extra space before value for key 'key'.
+3:12-3:14 Missing space before value for key 'foobar'.
+2:9-2:10 Missing space before value for key 'bar'.
+3:20-3:23 Extra space before value for key 'a'.
+2:5-2:6 Missing space after key 'a'.
+5:5-5:6 Missing space after key 'e'.
+6:8-6:9 Missing space before value for key 'fg'.
+2:6-2:7 Extra space after key 'a'.
+1:6-1:7 Missing space before value for key 'a'.
+1:21-1:22 Extra space after key 'c'.
+4:19-4:26 Extra space before value for key 'id'.
+5:21-5:26 Extra space before value for key 'code'.
+6:20-6:26 Extra space before value for computed key 'n'.
+1:47-1:49 Extra space before value for key 'key'.
+2:17-2:20 Extra space before value for key 'cats'.
+2:11-2:14 Extra space before value for key 'foobar'.
+1:17-1:20 Extra space before value for key 'foo'.
+1:13-1:14 Missing space before value for key 'key'.
+1:16-1:18 Extra space after key 'foo'.
+3:9-3:12 Extra space before value for key 'cats'.
+2:5-2:6 Missing space after key 'a'.
+1:6-1:8 Extra space after key 'a'.
+1:9-1:12 Missing space before value for key 'a'.
+1:16-1:17 Missing space after key 'b'.
+1:17-1:20 Extra space before value for key 'b'.
+3:22-3:27 Missing space before value for key 'a'.
+2:6-2:11 Extra space before value for key 'a'.
+3:8-3:9 Extra space after key 'b'.
+4:9-4:10 Missing space before value for key 'foo'.
+6:8-6:9 Extra space after computed key 'a'.
+1:14-1:15 Extra space after key 'key'.
+1:16-1:21 Missing space before value for key 'key'.
+2:5-2:13 Missing space after key 'longName'.
+2:14-2:15 Missing space before value for key 'longName'.
+3:15-3:16 Missing space before value for key 'small'.
+4:5-4:7 Missing space after key 'xs'.

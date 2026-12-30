@@ -1,0 +1,85 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+1:12-1:48 🔒 CWE-319 OWASP:A02-Security CVSS:7.5 | Unencrypted transmission detected: using insecure protocol mongodb:// | HIGH
+   Fix: Use mongodb+srv:// instead of mongodb:// | https://cwe.mitre.org/data/definitions/319.html
+1:12-1:37 🔒 CWE-319 OWASP:A02-Security CVSS:7.5 | Unencrypted transmission detected: using insecure protocol ftp:// | HIGH
+   Fix: Use ftps:// instead of ftp:// | https://cwe.mitre.org/data/definitions/319.html
+1:26-1:44 🔒 CWE-319 OWASP:A02-Security CVSS:7.5 | Unencrypted transmission detected: using insecure protocol ws:// | HIGH
+   Fix: Use wss:// instead of ws:// | https://cwe.mitre.org/data/definitions/319.html
+1:11-1:21 🔒 CWE-319 OWASP:A02-Security CVSS:7.5 | Unencrypted transmission detected: using insecure protocol redis:// | HIGH
+   Fix: Use rediss:// instead of redis:// | https://cwe.mitre.org/data/definitions/319.html
+1:11-1:65 🔒 CWE-319 OWASP:A02-Security CVSS:7.5 | Unencrypted transmission detected: using insecure protocol mongodb:// | HIGH
+   Fix: Use mongodb+srv:// instead of mongodb:// | https://cwe.mitre.org/data/definitions/319.html
+1:13-1:41 🔒 CWE-319 OWASP:A02-Security CVSS:7.5 | Unencrypted transmission detected: using insecure protocol http:// | HIGH
+   Fix: Use https:// instead of http:// | https://cwe.mitre.org/data/definitions/319.html
+1:11-1:57 🔒 CWE-319 OWASP:A02-Security CVSS:7.5 | Unencrypted transmission detected: using insecure protocol mongodb:// | HIGH
+   Fix: Use mongodb+srv:// instead of mongodb:// | https://cwe.mitre.org/data/definitions/319.html
+1:12-1:39 🔒 CWE-319 OWASP:A02-Security CVSS:7.5 | Unencrypted transmission detected: using insecure protocol http:// | HIGH
+   Fix: Use https:// instead of http:// | https://cwe.mitre.org/data/definitions/319.html
+1:15-1:47 🔒 CWE-319 OWASP:A02-Security CVSS:7.5 | Unencrypted transmission detected: using insecure protocol redis:// | HIGH
+   Fix: Use rediss:// instead of redis:// | https://cwe.mitre.org/data/definitions/319.html
+1:11-1:26 🔒 CWE-319 OWASP:A02-Security CVSS:7.5 | Unencrypted transmission detected: using insecure protocol constructor | HIGH
+   Fix: Use function Object() { [native code] } instead of constructor | https://cwe.mitre.org/data/definitions/319.html
+1:38-1:51 🔒 CWE-319 OWASP:A02-Security CVSS:7.5 | Unencrypted transmission detected: using insecure protocol __proto__ | HIGH
+   Fix: Use [object Object] instead of __proto__ | https://cwe.mitre.org/data/definitions/319.html
+1:11-1:26 🔒 CWE-319 OWASP:A02-Security CVSS:7.5 | Unencrypted transmission detected: using insecure protocol gopher:// | HIGH
+   Fix: Use secure protocol instead of gopher:// | https://cwe.mitre.org/data/definitions/319.html
+1:7-1:36 🔒 CWE-319 OWASP:A02-Security CVSS:7.5 | Unencrypted transmission detected: using insecure protocol http:// | HIGH
+   Fix: Use https:// instead of http:// | https://cwe.mitre.org/data/definitions/319.html
+1:12-1:36 🔒 CWE-319 OWASP:A02-Security CVSS:7.5 | Unencrypted transmission detected: using insecure protocol redis:// | HIGH
+   Fix: Use rediss:// instead of redis:// | https://cwe.mitre.org/data/definitions/319.html
+1:11-1:65 🔒 CWE-319 OWASP:A02-Security CVSS:7.5 | Unencrypted transmission detected: using insecure protocol http:// | HIGH
+   Fix: Use https:// instead of http:// | https://cwe.mitre.org/data/definitions/319.html
+1:13-1:23 🔒 CWE-319 OWASP:A02-Security CVSS:7.5 | Unencrypted transmission detected: using insecure protocol http:// in template literal | HIGH
+   Fix: Use https:// instead of http:// | https://cwe.mitre.org/data/definitions/319.html
+1:14-1:49 🔒 CWE-319 OWASP:A02-Security CVSS:7.5 | Unencrypted transmission detected: using insecure protocol ftp:// | HIGH
+   Fix: Use ftps:// instead of ftp:// | https://cwe.mitre.org/data/definitions/319.html
+1:13-1:50 🔒 CWE-319 OWASP:A02-Security CVSS:7.5 | Unencrypted transmission detected: using insecure protocol mysql:// | HIGH
+   Fix: Use mysqls:// instead of mysql:// | https://cwe.mitre.org/data/definitions/319.html
+1:33-1:59 🔒 CWE-319 OWASP:A02-Security CVSS:7.5 | Unencrypted transmission detected: using insecure protocol ftp:// | HIGH
+   Fix: Use ftps:// instead of ftp:// | https://cwe.mitre.org/data/definitions/319.html
+1:12-1:49 🔒 CWE-319 OWASP:A02-Security CVSS:7.5 | Unencrypted transmission detected: using insecure protocol mongodb:// | HIGH
+   Fix: Use mongodb+srv:// instead of mongodb:// | https://cwe.mitre.org/data/definitions/319.html
+1:14-1:48 🔒 CWE-319 OWASP:A02-Security CVSS:7.5 | Unencrypted transmission detected: using insecure protocol ftp:// | HIGH
+   Fix: Use ftps:// instead of ftp:// | https://cwe.mitre.org/data/definitions/319.html
+1:14-1:39 🔒 CWE-319 OWASP:A02-Security CVSS:7.5 | Unencrypted transmission detected: using insecure protocol smtp:// | HIGH
+   Fix: Use smtps:// instead of smtp:// | https://cwe.mitre.org/data/definitions/319.html
+1:11-1:45 🔒 CWE-319 OWASP:A02-Security CVSS:7.5 | Unencrypted transmission detected: using insecure protocol redis:// | HIGH
+   Fix: Use rediss:// instead of redis:// | https://cwe.mitre.org/data/definitions/319.html
+1:11-1:36 🔒 CWE-319 OWASP:A02-Security CVSS:7.5 | Unencrypted transmission detected: using insecure protocol http:// | HIGH
+   Fix: Use https:// instead of http:// | https://cwe.mitre.org/data/definitions/319.html
+1:31-1:60 🔒 CWE-319 OWASP:A02-Security CVSS:7.5 | Unencrypted transmission detected: using insecure protocol ftp:// | HIGH
+   Fix: Use ftps:// instead of ftp:// | https://cwe.mitre.org/data/definitions/319.html
+1:20-1:53 🔒 CWE-319 OWASP:A02-Security CVSS:7.5 | Unencrypted transmission detected: using insecure protocol ftp:// | HIGH
+   Fix: Use ftps:// instead of ftp:// | https://cwe.mitre.org/data/definitions/319.html
+1:13-1:45 🔒 CWE-319 OWASP:A02-Security CVSS:7.5 | Unencrypted transmission detected: using insecure protocol tcp:// | HIGH
+   Fix: Use tls:// instead of tcp:// | https://cwe.mitre.org/data/definitions/319.html
+1:11-1:28 🔒 CWE-319 OWASP:A02-Security CVSS:7.5 | Unencrypted transmission detected: using insecure protocol gopher:// in template literal | HIGH
+   Fix: Use secure protocol instead of gopher:// | https://cwe.mitre.org/data/definitions/319.html
+1:26-1:51 🔒 CWE-319 OWASP:A02-Security CVSS:7.5 | Unencrypted transmission detected: using insecure protocol ftp:// | HIGH
+   Fix: Use ftps:// instead of ftp:// | https://cwe.mitre.org/data/definitions/319.html
+1:13-1:37 🔒 CWE-319 OWASP:A02-Security CVSS:7.5 | Unencrypted transmission detected: using insecure protocol http:// | HIGH
+   Fix: Use https:// instead of http:// | https://cwe.mitre.org/data/definitions/319.html
+1:11-1:44 🔒 CWE-319 OWASP:A02-Security CVSS:7.5 | Unencrypted transmission detected: using insecure protocol redis:// | HIGH
+   Fix: Use rediss:// instead of redis:// | https://cwe.mitre.org/data/definitions/319.html
+1:13-1:43 🔒 CWE-319 OWASP:A02-Security CVSS:7.5 | Unencrypted transmission detected: using insecure protocol mongodb:// | HIGH
+   Fix: Use mongodb+srv:// instead of mongodb:// | https://cwe.mitre.org/data/definitions/319.html
+1:15-1:39 🔒 CWE-319 OWASP:A02-Security CVSS:7.5 | Unencrypted transmission detected: using insecure protocol redis:// | HIGH
+   Fix: Use rediss:// instead of redis:// | https://cwe.mitre.org/data/definitions/319.html
+1:36-1:69 🔒 CWE-319 OWASP:A02-Security CVSS:7.5 | Unencrypted transmission detected: using insecure protocol redis:// | HIGH
+   Fix: Use rediss:// instead of redis:// | https://cwe.mitre.org/data/definitions/319.html
+1:11-1:57 🔒 CWE-319 OWASP:A02-Security CVSS:7.5 | Unencrypted transmission detected: using insecure protocol mongodb:// | HIGH
+   Fix: Use mongodb+srv:// instead of mongodb:// | https://cwe.mitre.org/data/definitions/319.html
+1:11-1:36 🔒 CWE-319 OWASP:A02-Security CVSS:7.5 | Unencrypted transmission detected: using insecure protocol http:// | HIGH
+   Fix: Use https:// instead of http:// | https://cwe.mitre.org/data/definitions/319.html
+1:12-1:36 🔒 CWE-319 OWASP:A02-Security CVSS:7.5 | Unencrypted transmission detected: using insecure protocol redis:// | HIGH
+   Fix: Use rediss:// instead of redis:// | https://cwe.mitre.org/data/definitions/319.html
+1:18-1:55 🔒 CWE-319 OWASP:A02-Security CVSS:7.5 | Unencrypted transmission detected: using insecure protocol mongodb:// | HIGH
+   Fix: Use mongodb+srv:// instead of mongodb:// | https://cwe.mitre.org/data/definitions/319.html
+1:12-1:43 🔒 CWE-319 OWASP:A02-Security CVSS:7.5 | Unencrypted transmission detected: using insecure protocol mongodb:// in template literal | HIGH
+   Fix: Use mongodb+srv:// instead of mongodb:// | https://cwe.mitre.org/data/definitions/319.html
+1:12-1:41 🔒 CWE-319 OWASP:A02-Security CVSS:7.5 | Unencrypted transmission detected: using insecure protocol redis:// | HIGH
+   Fix: Use rediss:// instead of redis:// | https://cwe.mitre.org/data/definitions/319.html
+1:38-1:65 🔒 CWE-319 OWASP:A02-Security CVSS:7.5 | Unencrypted transmission detected: using insecure protocol http:// | HIGH
+   Fix: Use https:// instead of http:// | https://cwe.mitre.org/data/definitions/319.html

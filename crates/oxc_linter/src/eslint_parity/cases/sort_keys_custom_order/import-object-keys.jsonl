@@ -1,0 +1,2 @@
+{"plugin":"sort-keys-custom-order","rule":"import-object-keys","code":"import {a,b,c} from 'test'","options":[],"settings":{},"env":{},"globals":{},"path":"file.ts","cross_module":false,"expected":[]}
+{"plugin":"sort-keys-custom-order","rule":"import-object-keys","code":"import {b,a,c} from 'test'","options":[],"settings":{},"env":{},"globals":{},"path":"file.ts","cross_module":false,"expected":[{"message":"Expected import object keys to be in correct order. 'a' should be before 'b'.","line":1,"column":11,"endLine":1,"endColumn":12,"fixed":"import {a,b,c} from 'test'"}]}

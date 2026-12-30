@@ -1,0 +1,46 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+1:7-1:8 Operator ':' must be spaced.
+1:12-1:13 Operator '=' must be spaced.
+1:16-1:18 Operator '||' must be spaced.
+1:2-1:5 Operator '??=' must be spaced.
+1:2-1:3 Operator '?' must be spaced.
+1:16-1:17 Operator '=' must be spaced.
+1:6-1:7 Operator ':' must be spaced.
+1:43-1:45 Operator '||' must be spaced.
+1:2-1:3 Operator '+' must be spaced.
+1:2-1:4 Operator '||' must be spaced.
+1:3-1:4 Operator '=' must be spaced.
+1:2-1:3 Operator '?' must be spaced.
+1:2-1:3 Operator '+' must be spaced.
+1:15-1:16 Operator '=' must be spaced.
+1:13-1:14 Operator '=' must be spaced.
+1:2-1:3 Operator '|' must be spaced.
+1:7-1:8 Operator '=' must be spaced.
+1:3-1:4 Operator '?' must be spaced.
+1:23-1:24 Operator '=' must be spaced.
+1:2-1:3 Operator '?' must be spaced.
+1:6-1:7 Operator ':' must be spaced.
+1:3-1:4 Operator '?' must be spaced.
+1:5-1:6 Operator ':' must be spaced.
+1:2-1:5 Operator '&&=' must be spaced.
+1:6-1:8 Operator 'in' must be spaced.
+1:6-1:16 Operator 'instanceof' must be spaced.
+1:15-1:16 Operator '=' must be spaced.
+1:15-1:17 Operator '||' must be spaced.
+1:2-1:3 Operator '?' must be spaced.
+1:4-1:5 Operator ':' must be spaced.
+1:2-1:4 Operator '||' must be spaced.
+1:3-1:6 Operator '||=' must be spaced.
+1:2-1:3 Operator '=' must be spaced.
+1:6-1:7 Operator '=' must be spaced.
+1:11-1:12 Operator '=' must be spaced.
+1:3-1:5 Operator '||' must be spaced.
+1:6-1:7 Operator ':' must be spaced.
+1:2-1:4 Operator '**' must be spaced.
+1:2-1:3 Operator '=' must be spaced.
+1:6-1:7 Operator '=' must be spaced.
+1:7-1:8 Operator '=' must be spaced.
+1:10-1:11 Operator '=' must be spaced.
+1:3-1:4 Operator '+' must be spaced.

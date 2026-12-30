@@ -34,7 +34,7 @@ use oxc_ast::ast::{
     TSType, TSTypeName,
 };
 use oxc_ast_visit::{Visit, walk};
-use oxc_linter::eslint_parity::case::{Case, Outcome, lint, lint_typed};
+use oxc_linter::eslint_parity::case::{Case, Outcome, RunsIn, lint, lint_typed, runs_in};
 use oxc_parser::{ParseOptions, Parser, config::TokensParserConfig};
 use oxc_span::{GetSpan, SourceType, Span};
 
@@ -521,7 +521,7 @@ fn main() {
                     rng_seed: RngSeed::Fixed(rng_seed * 1000 + thread as u64),
                     ..Config::default()
                 });
-                if seeds[0].runner.typed.is_some() {
+                if runs_in(&seeds[0].runner) != RunsIn::RegularPass {
                     let found = run_typed(
                         &mut runner,
                         cases.div_ceil(u32::try_from(threads).unwrap()) as usize,

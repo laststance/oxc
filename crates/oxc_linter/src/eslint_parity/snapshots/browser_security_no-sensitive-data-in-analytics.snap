@@ -1,0 +1,59 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+1:26-1:38 🔒 CWE-359 OWASP:A02-Security CVSS:5.3 | Sensitive field sent to analytics - this is a privacy violation | HIGH
+   Fix: Remove PII from analytics tracking data | https://cwe.mitre.org/data/definitions/359.html
+1:28-1:42 🔒 CWE-359 OWASP:A02-Security CVSS:5.3 | Sensitive field sent to analytics - this is a privacy violation | HIGH
+   Fix: Remove PII from analytics tracking data | https://cwe.mitre.org/data/definitions/359.html
+1:28-1:40 🔒 CWE-359 OWASP:A02-Security CVSS:5.3 | Sensitive field sent to analytics - this is a privacy violation | HIGH
+   Fix: Remove PII from analytics tracking data | https://cwe.mitre.org/data/definitions/359.html
+1:28-1:41 🔒 CWE-359 OWASP:A02-Security CVSS:5.3 | Sensitive field sent to analytics - this is a privacy violation | HIGH
+   Fix: Remove PII from analytics tracking data | https://cwe.mitre.org/data/definitions/359.html
+1:29-1:50 🔒 CWE-359 OWASP:A02-Security CVSS:5.3 | Sensitive field sent to analytics - this is a privacy violation | HIGH
+   Fix: Remove PII from analytics tracking data | https://cwe.mitre.org/data/definitions/359.html
+1:30-1:43 🔒 CWE-359 OWASP:A02-Security CVSS:5.3 | Sensitive field sent to analytics - this is a privacy violation | HIGH
+   Fix: Remove PII from analytics tracking data | https://cwe.mitre.org/data/definitions/359.html
+1:29-1:58 🔒 CWE-359 OWASP:A02-Security CVSS:5.3 | Sensitive field sent to analytics - this is a privacy violation | HIGH
+   Fix: Remove PII from analytics tracking data | https://cwe.mitre.org/data/definitions/359.html
+1:32-1:48 🔒 CWE-359 OWASP:A02-Security CVSS:5.3 | Sensitive field sent to analytics - this is a privacy violation | HIGH
+   Fix: Remove PII from analytics tracking data | https://cwe.mitre.org/data/definitions/359.html
+1:47-1:64 🔒 CWE-359 OWASP:A02-Security CVSS:5.3 | Sensitive field sent to analytics - this is a privacy violation | HIGH
+   Fix: Remove PII from analytics tracking data | https://cwe.mitre.org/data/definitions/359.html
+1:36-1:52 🔒 CWE-359 OWASP:A02-Security CVSS:5.3 | Sensitive field sent to analytics - this is a privacy violation | HIGH
+   Fix: Remove PII from analytics tracking data | https://cwe.mitre.org/data/definitions/359.html
+1:27-1:46 🔒 CWE-359 OWASP:A02-Security CVSS:5.3 | Sensitive field sent to analytics - this is a privacy violation | HIGH
+   Fix: Remove PII from analytics tracking data | https://cwe.mitre.org/data/definitions/359.html
+1:39-1:66 🔒 CWE-359 OWASP:A02-Security CVSS:5.3 | Sensitive field sent to analytics - this is a privacy violation | HIGH
+   Fix: Remove PII from analytics tracking data | https://cwe.mitre.org/data/definitions/359.html
+1:59-1:64 🔒 CWE-359 OWASP:A02-Security CVSS:5.3 | Sensitive field sent to analytics - this is a privacy violation | HIGH
+   Fix: Remove PII from analytics tracking data | https://cwe.mitre.org/data/definitions/359.html
+1:29-1:41 🔒 CWE-359 OWASP:A02-Security CVSS:5.3 | Sensitive field sent to analytics - this is a privacy violation | HIGH
+   Fix: Remove PII from analytics tracking data | https://cwe.mitre.org/data/definitions/359.html
+1:54-1:69 🔒 CWE-359 OWASP:A02-Security CVSS:5.3 | Sensitive field sent to analytics - this is a privacy violation | HIGH
+   Fix: Remove PII from analytics tracking data | https://cwe.mitre.org/data/definitions/359.html
+1:42-1:56 🔒 CWE-359 OWASP:A02-Security CVSS:5.3 | Sensitive field sent to analytics - this is a privacy violation | HIGH
+   Fix: Remove PII from analytics tracking data | https://cwe.mitre.org/data/definitions/359.html
+1:28-1:44 🔒 CWE-359 OWASP:A02-Security CVSS:5.3 | Sensitive field sent to analytics - this is a privacy violation | HIGH
+   Fix: Remove PII from analytics tracking data | https://cwe.mitre.org/data/definitions/359.html
+1:27-1:44 🔒 CWE-359 OWASP:A02-Security CVSS:5.3 | Sensitive field sent to analytics - this is a privacy violation | HIGH
+   Fix: Remove PII from analytics tracking data | https://cwe.mitre.org/data/definitions/359.html
+1:43-1:65 🔒 CWE-359 OWASP:A02-Security CVSS:5.3 | Sensitive field sent to analytics - this is a privacy violation | HIGH
+   Fix: Remove PII from analytics tracking data | https://cwe.mitre.org/data/definitions/359.html
+1:29-1:46 🔒 CWE-359 OWASP:A02-Security CVSS:5.3 | Sensitive field sent to analytics - this is a privacy violation | HIGH
+   Fix: Remove PII from analytics tracking data | https://cwe.mitre.org/data/definitions/359.html
+1:78-1:95 🔒 CWE-359 OWASP:A02-Security CVSS:5.3 | Sensitive field sent to analytics - this is a privacy violation | HIGH
+   Fix: Remove PII from analytics tracking data | https://cwe.mitre.org/data/definitions/359.html
+1:40-1:57 🔒 CWE-359 OWASP:A02-Security CVSS:5.3 | Sensitive field sent to analytics - this is a privacy violation | HIGH
+   Fix: Remove PII from analytics tracking data | https://cwe.mitre.org/data/definitions/359.html
+1:31-1:47 🔒 CWE-359 OWASP:A02-Security CVSS:5.3 | Sensitive field sent to analytics - this is a privacy violation | HIGH
+   Fix: Remove PII from analytics tracking data | https://cwe.mitre.org/data/definitions/359.html
+1:29-1:46 🔒 CWE-359 OWASP:A02-Security CVSS:5.3 | Sensitive field sent to analytics - this is a privacy violation | HIGH
+   Fix: Remove PII from analytics tracking data | https://cwe.mitre.org/data/definitions/359.html
+1:30-1:38 🔒 CWE-359 OWASP:A02-Security CVSS:5.3 | Sensitive field sent to analytics - this is a privacy violation | HIGH
+   Fix: Remove PII from analytics tracking data | https://cwe.mitre.org/data/definitions/359.html
+1:40-1:48 🔒 CWE-359 OWASP:A02-Security CVSS:5.3 | Sensitive field sent to analytics - this is a privacy violation | HIGH
+   Fix: Remove PII from analytics tracking data | https://cwe.mitre.org/data/definitions/359.html
+1:19-1:40 🔒 CWE-359 OWASP:A02-Security CVSS:5.3 | Sensitive field sent to analytics - this is a privacy violation | HIGH
+   Fix: Remove PII from analytics tracking data | https://cwe.mitre.org/data/definitions/359.html
+1:27-1:40 🔒 CWE-359 OWASP:A02-Security CVSS:5.3 | Sensitive field sent to analytics - this is a privacy violation | HIGH
+   Fix: Remove PII from analytics tracking data | https://cwe.mitre.org/data/definitions/359.html

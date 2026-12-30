@@ -1,0 +1,68 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+7:5-7:82 An 'addEventListener' in 'useEffect' should have a corresponding 'removeEventListener' in its cleanup function.
+10:7-10:51 An 'addEventListener' in 'useEffect' should have a corresponding 'removeEventListener' in its cleanup function.
+13:5-13:48 An 'addEventListener' in 'useEffect' should have a corresponding 'removeEventListener' in its cleanup function.
+6:5-6:71 An 'addEventListener' in 'useEffect' should have a corresponding 'removeEventListener' in its cleanup function.
+6:5-6:71 An 'addEventListener' in 'useEffect' should have a corresponding 'removeEventListener' in its cleanup function.
+6:5-6:71 An 'addEventListener' in 'useEffect' should have a corresponding 'removeEventListener' in its cleanup function.
+11:5-11:48 An 'addEventListener' in 'useEffect' should have a corresponding 'removeEventListener' in its cleanup function.
+6:5-6:52 An 'addEventListener' in 'useEffect' should have a corresponding 'removeEventListener' in its cleanup function.
+8:5-8:67 An 'addEventListener' in 'useEffect' should have a corresponding 'removeEventListener' in its cleanup function.
+11:7-11:53 An 'addEventListener' in 'useEffect' should have a corresponding 'removeEventListener' in its cleanup function.
+6:5-6:52 An 'addEventListener' in 'useEffect' should have a corresponding 'removeEventListener' in its cleanup function.
+7:7-7:54 An 'addEventListener' in 'useEffect' should have a corresponding 'removeEventListener' in its cleanup function.
+6:5-6:58 An 'addEventListener' in 'useEffect' should have a corresponding 'removeEventListener' in its cleanup function.
+6:5-6:64 An 'addEventListener' in 'useEffect' should have a corresponding 'removeEventListener' in its cleanup function.
+6:5-6:59 An 'addEventListener' in 'useEffect' should have a corresponding 'removeEventListener' in its cleanup function.
+10:7-10:53 An 'addEventListener' in 'useEffect' should have a corresponding 'removeEventListener' in its cleanup function.
+5:5-5:48 An 'addEventListener' in 'useEffect' should have a corresponding 'removeEventListener' in its cleanup function.
+5:39-5:47 A/an 'addEventListener' should not have an inline listener function.
+7:44-7:52 A/an 'removeEventListener' should not have an inline listener function.
+7:7-7:63 An 'addEventListener' in 'useLayoutEffect' should have a corresponding 'removeEventListener' in its cleanup function.
+6:5-6:45 An 'addEventListener' in 'useEffect' should have a corresponding 'removeEventListener' in its cleanup function.
+6:5-6:52 An 'addEventListener' in 'useEffect' should have a corresponding 'removeEventListener' in its cleanup function.
+6:5-6:52 An 'addEventListener' in 'useCustomEffect' should have a corresponding 'removeEventListener' in its cleanup function.
+8:5-8:64 An 'addEventListener' in 'useEffect' should have a corresponding 'removeEventListener' in its cleanup function.
+7:5-7:46 An 'addEventListener' in 'useEffect' should have a corresponding 'removeEventListener' in its cleanup function.
+6:5-6:69 An 'addEventListener' in 'useEffect' should have a corresponding 'removeEventListener' in its cleanup function.
+9:5-9:48 An 'addEventListener' in 'useEffect' should have a corresponding 'removeEventListener' in its cleanup function.
+5:5-5:58 An 'addEventListener' in 'useEffect' should have a corresponding 'removeEventListener' in its cleanup function.
+7:5-7:77 An 'addEventListener' in 'useEffect' should have a corresponding 'removeEventListener' in its cleanup function.
+7:5-7:64 An 'addEventListener' in 'useEffect' should have a corresponding 'removeEventListener' in its cleanup function.
+6:5-6:58 An 'addEventListener' in 'useEffect' should have a corresponding 'removeEventListener' in its cleanup function.
+7:5-7:71 An 'addEventListener' in 'useEffect' should have a corresponding 'removeEventListener' in its cleanup function.
+6:5-6:52 An 'addEventListener' in 'useEffect' should have a corresponding 'removeEventListener' in its cleanup function.
+8:5-8:43 An 'addEventListener' in 'useEffect' should have a corresponding 'removeEventListener' in its cleanup function.
+13:7-13:57 An 'addEventListener' in 'useEffect' should have a corresponding 'removeEventListener' in its cleanup function.
+6:5-6:45 An 'addEventListener' in 'useEffect' should have a corresponding 'removeEventListener' in its cleanup function.
+10:7-10:63 An 'addEventListener' in 'useEffect' should have a corresponding 'removeEventListener' in its cleanup function.
+6:5-6:56 An 'addEventListener' in 'useEffect' should have a corresponding 'removeEventListener' in its cleanup function.
+6:5-6:71 An 'addEventListener' in 'useEffect' should have a corresponding 'removeEventListener' in its cleanup function.
+11:7-11:54 An 'addEventListener' in 'useEffect' should have a corresponding 'removeEventListener' in its cleanup function.
+7:5-7:64 An 'addEventListener' in 'useEffect' should have a corresponding 'removeEventListener' in its cleanup function.
+11:7-11:54 An 'addEventListener' in 'useEffect' should have a corresponding 'removeEventListener' in its cleanup function.
+6:5-6:52 An 'addEventListener' in 'useEffect' should have a corresponding 'removeEventListener' in its cleanup function.
+6:5-6:71 An 'addEventListener' in 'useEffect' should have a corresponding 'removeEventListener' in its cleanup function.
+6:5-6:45 An 'addEventListener' in 'useEffect' should have a corresponding 'removeEventListener' in its cleanup function.
+10:7-10:53 An 'addEventListener' in 'useEffect' should have a corresponding 'removeEventListener' in its cleanup function.
+6:5-6:52 An 'addEventListener' in 'useLayoutEffect' should have a corresponding 'removeEventListener' in its cleanup function.
+9:5-9:52 An 'addEventListener' in 'useEffect' should have a corresponding 'removeEventListener' in its cleanup function.
+5:5-5:64 An 'addEventListener' in 'useEffect' should have a corresponding 'removeEventListener' in its cleanup function.
+5:39-5:47 A/an 'addEventListener' should not have an inline listener function.
+7:44-7:52 A/an 'removeEventListener' should not have an inline listener function.
+7:5-7:53 An 'addEventListener' in 'useEffect' should have a corresponding 'removeEventListener' in its cleanup function.
+11:7-11:54 An 'addEventListener' in 'useEffect' should have a corresponding 'removeEventListener' in its cleanup function.
+5:5-5:52 An 'addEventListener' in 'useEffect' should have a corresponding 'removeEventListener' in its cleanup function.
+7:5-7:61 An 'addEventListener' in 'useEffect' should have a corresponding 'removeEventListener' in its cleanup function.
+5:5-5:64 An 'addEventListener' in 'useEffect' should have a corresponding 'removeEventListener' in its cleanup function.
+5:39-5:47 A/an 'addEventListener' should not have an inline listener function.
+8:44-8:52 A/an 'removeEventListener' should not have an inline listener function.
+11:7-11:54 An 'addEventListener' in 'useEffect' should have a corresponding 'removeEventListener' in its cleanup function.
+6:5-6:52 An 'addEventListener' in 'useEffect' should have a corresponding 'removeEventListener' in its cleanup function.
+6:5-6:52 An 'addEventListener' in 'useEffect' should have a corresponding 'removeEventListener' in its cleanup function.
+6:5-6:71 An 'addEventListener' in 'useEffect' should have a corresponding 'removeEventListener' in its cleanup function.
+6:5-6:52 An 'addEventListener' in 'useLayoutEffect' should have a corresponding 'removeEventListener' in its cleanup function.
+5:5-5:61 An 'addEventListener' in 'useEffect' should have a corresponding 'removeEventListener' in its cleanup function.
+8:7-8:63 An 'addEventListener' in 'useEffect' should have a corresponding 'removeEventListener' in its cleanup function.

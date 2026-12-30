@@ -1,0 +1,13 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+1:1-2:1 Expected linebreaks to be 'CRLF' but found 'LF'.
+1:1-2:1 Expected linebreaks to be 'LF' but found 'CRLF'.
+3:1-4:1 Expected linebreaks to be 'CRLF' but found 'LF'.
+5:1-6:1 Expected linebreaks to be 'CRLF' but found 'LF'.
+6:17-7:1 Expected linebreaks to be 'CRLF' but found 'LF'.
+1:13-2:1 Expected linebreaks to be 'LF' but found 'CRLF'.
+1:13-2:1 Expected linebreaks to be 'CRLF' but found 'LF'.
+4:24-5:1 Expected linebreaks to be 'LF' but found 'CRLF'.
+6:3-7:1 Expected linebreaks to be 'LF' but found 'CRLF'.
+1:13-2:1 Expected linebreaks to be 'LF' but found 'CRLF'.

@@ -1,27 +1,50 @@
 #!/bin/bash
-# Merges a worker's branch, and rebuilds the rule lists that every branch changes.
+# Merges a worker's branch, checks it, and commits only if everything holds.
 # Usage: tasks/eslint_parity/merge-worktree.sh <name>. Run it from the main checkout.
+#   --continue finishes after you resolved conflicts by hand.
 set -euo pipefail
 
 name="$1"
 cd "$(dirname "$0")/../.."
 export CARGO_NET_OFFLINE=true
 cargo="$HOME/.cargo/bin/cargo"
-generated=(
-  crates/oxc_linter/src/generated
-  crates/oxc_linter/src/eslint_parity/rules/mod.rs
-  crates/oxc_linter/src/eslint_parity/utils/mod.rs
-)
 
-git merge --no-commit --no-ff "port/$name" || true
-git checkout HEAD -- "${generated[@]}"
+if [ "${2:-}" != "--continue" ]; then
+  if [ -n "$(git status --porcelain)" ]; then echo "commit first" && exit 1; fi
+  git merge --no-commit --no-ff "port/$name" >/dev/null || true
+  # The harness, the linter core and generated files are the main branch's own. A worker sends
+  # harness fixes as single commits, so its copy of these files is never newer.
+  git ls-tree -r --name-only HEAD -- tasks/eslint_parity tasks/linter_codegen crates/oxc_macros \
+    crates/oxc_linter/src/generated \
+    crates/oxc_linter/src/eslint_parity/{case,tests,mod}.rs \
+    crates/oxc_linter/src/eslint_parity/{rules,utils}/mod.rs \
+    crates/oxc_linter/src/{rule,lib}.rs crates/oxc_linter/src/{config,context,service} |
+    grep -vE 'counterexamples/|not-supported' | xargs git checkout HEAD --
+  # Recorded cases and snapshots are written again below, so either side will do
+  git diff --name-only --diff-filter=U |
+    grep -E 'eslint_parity/(cases|snapshots)/' | xargs -I{} sh -c 'git checkout --theirs -- "{}" && git add -- "{}"' || true
+fi
 if git diff --name-only --diff-filter=U | grep -q .; then
-  echo "conflicts left:" && git diff --name-only --diff-filter=U
+  echo "resolve by hand, then run this again with --continue:"
+  git diff --name-only --diff-filter=U
   exit 1
 fi
-"$cargo" run -q -p oxc_linter_codegen
+
+"$cargo" run -q -p oxc_linter_codegen >/dev/null
 "$cargo" fmt --all
-"$cargo" build -q -p eslint_parity
-git add -A crates tasks
+nice -n 2 "$cargo" build -q -p eslint_parity -p website_linter
+cd tasks/eslint_parity
+# The branch brings counterexamples, and their expected results are not in `out/` yet
+for file in counterexamples/*.jsonl; do
+  package="$(basename "$file" .jsonl | sed 's/__/\//')"
+  if ! git diff --quiet HEAD -- "$file"; then node run-original.mjs "$package" 2>/dev/null; fi
+done
+node write-cases.mjs
+node compare.mjs --check | tail -12
+# The site does not deploy when a rule has no page
+node rule-data.mjs | tail -1
+cd ../..
+INSTA_UPDATE=always nice -n 2 "$cargo" test -q -p oxc_linter --lib 2>&1 | tail -4
+git add -A crates tasks website/laststance/generated Cargo.toml Cargo.lock
 git commit -q -m "merge: ESLint parity rules from port/$name"
 git log --oneline -1

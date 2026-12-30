@@ -1,0 +1,23 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+1:1-1:29 Avoid using Object.preventExtensions, instead use Reflect.preventExtensions.
+1:1-1:31 Avoid using Object.getOwnPropertyNames, instead use Reflect.getOwnPropertyNames.
+1:1-1:26 Avoid using Object.getPrototypeOf, instead use Reflect.getPrototypeOf.
+1:1-1:32 Avoid using Function.prototype.call, instead use Reflect.apply.
+1:1-1:44 Avoid using Object.setPrototypeOf, instead use Reflect.setPrototypeOf.
+1:1-1:35 Avoid using Function.prototype.apply, instead use Reflect.apply.
+1:1-1:24 Avoid using Object.isExtensible, instead use Reflect.isExtensible.
+1:1-1:31 Avoid using Object.getOwnPropertyNames, instead use Reflect.getOwnPropertyNames.
+1:1-1:43 Avoid using Object.getOwnPropertyDescriptor, instead use Reflect.getOwnPropertyDescriptor.
+1:1-1:47 Avoid using Object.defineProperty, instead use Reflect.defineProperty.
+1:1-1:47 Avoid using Object.defineProperty, instead use Reflect.defineProperty.
+1:1-1:26 Avoid using Object.getPrototypeOf, instead use Reflect.getPrototypeOf.
+1:1-1:16 Avoid using the delete keyword, instead use Reflect.deleteProperty.
+1:1-1:35 Avoid using Function.prototype.apply, instead use Reflect.apply.
+1:1-1:32 Avoid using Function.prototype.call, instead use Reflect.apply.
+1:1-1:16 Avoid using the delete keyword, instead use Reflect.deleteProperty.
+1:1-1:43 Avoid using Object.getOwnPropertyDescriptor, instead use Reflect.getOwnPropertyDescriptor.
+1:1-1:29 Avoid using Object.preventExtensions, instead use Reflect.preventExtensions.
+1:1-1:24 Avoid using Object.isExtensible, instead use Reflect.isExtensible.
+1:1-1:44 Avoid using Object.setPrototypeOf, instead use Reflect.setPrototypeOf.

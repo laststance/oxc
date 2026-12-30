@@ -20,13 +20,15 @@ Oxlint has no built-in version of these plugins. List them in `plugins`, then tu
 
 ```json
 {
-  "plugins": ["react", "@eslint-react", "storybook"],
+  "plugins": ["typescript", "unicorn", "oxc", "react", "@eslint-react", "storybook"],
   "rules": {
     "@eslint-react/no-missing-key": "error",
     "storybook/await-interactions": "error"
   }
 }
 ```
+
+`typescript`, `unicorn` and `oxc` are on by default. A `plugins` list replaces that default, so name them if you want to keep them.
 
 | Name in `plugins` | Ported from |
 | --- | --- |

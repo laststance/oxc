@@ -1,0 +1,105 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+1:24-1:27 🔒 CWE-346 OWASP:A01-Broken CVSS:7.5 | Missing CORS validation detected: Wildcard CORS origin (*) allows all origins | HIGH
+   Fix: Use origin validation: app.use(cors({ origin: (origin, callback) => { if (allowedOrigins.includes(origin)) callback(null, true); else callback(new Error("Not allowed")); } } })); | https://cwe.mitre.org/data/definitions/346.html
+1:40-1:43 🔒 CWE-346 OWASP:A01-Broken CVSS:7.5 | Missing CORS validation detected: Wildcard CORS origin (*) allows all origins | HIGH
+   Fix: Use origin validation: app.use(cors({ origin: (origin, callback) => { if (allowedOrigins.includes(origin)) callback(null, true); else callback(new Error("Not allowed")); } } })); | https://cwe.mitre.org/data/definitions/346.html
+1:24-1:27 🔒 CWE-346 OWASP:A01-Broken CVSS:7.5 | Missing CORS validation detected: Wildcard CORS origin (*) allows all origins | HIGH
+   Fix: Use origin validation: app.use(cors({ origin: (origin, callback) => { if (allowedOrigins.includes(origin)) callback(null, true); else callback(new Error("Not allowed")); } } })); | https://cwe.mitre.org/data/definitions/346.html
+1:32-1:35 🔒 CWE-346 OWASP:A01-Broken CVSS:7.5 | Missing CORS validation detected: Wildcard CORS origin (*) allows all origins | HIGH
+   Fix: Use origin validation: app.use(cors({ origin: (origin, callback) => { if (allowedOrigins.includes(origin)) callback(null, true); else callback(new Error("Not allowed")); } } })); | https://cwe.mitre.org/data/definitions/346.html
+2:37-2:45 🔒 CWE-346 OWASP:A01-Broken CVSS:7.5 | Missing CORS validation detected: Wildcard CORS origin (*) allows all origins | HIGH
+   Fix: Use origin validation: app.use(cors({ origin: (origin, callback) => { if (allowedOrigins.includes(origin)) callback(null, true); else callback(new Error("Not allowed")); } } })); | https://cwe.mitre.org/data/definitions/346.html
+1:9-1:15 🔒 CWE-346 OWASP:A01-Broken CVSS:7.5 | Missing CORS validation detected: CORS middleware without an origin option allows every origin (the cors default is *) | HIGH
+   Fix: Use origin validation: app.use(cors({ origin: (origin, callback) => { if (allowedOrigins.includes(origin)) callback(null, true); else callback(new Error("Not allowed")); } } })); | https://cwe.mitre.org/data/definitions/346.html
+2:37-2:45 🔒 CWE-346 OWASP:A01-Broken CVSS:7.5 | Missing CORS validation detected: Wildcard CORS origin (*) allows all origins | HIGH
+   Fix: Use origin validation: app.use(cors({ origin: (origin, callback) => { if (allowedOrigins.includes(origin)) callback(null, true); else callback(new Error("Not allowed")); } } })); | https://cwe.mitre.org/data/definitions/346.html
+1:106-1:107 🔒 CWE-346 OWASP:A01-Broken CVSS:7.5 | Missing CORS validation detected: Reflecting the request Origin header unchecked allows every origin | HIGH
+   Fix: Validate origin before setting header: res.setHeader("Access-Control-Allow-Origin", allowedOrigins.includes(origin) ? origin : "null"); | https://cwe.mitre.org/data/definitions/346.html
+3:26-3:34 🔒 CWE-346 OWASP:A01-Broken CVSS:7.5 | Missing CORS validation detected: Wildcard CORS origin (*) allows all origins | HIGH
+   Fix: Use origin validation: app.use(cors({ origin: (origin, callback) => { if (allowedOrigins.includes(origin)) callback(null, true); else callback(new Error("Not allowed")); } } })); | https://cwe.mitre.org/data/definitions/346.html
+1:46-1:49 🔒 CWE-346 OWASP:A01-Broken CVSS:7.5 | Missing CORS validation detected: Wildcard CORS header allows all origins | HIGH
+   Fix: Validate origin before setting header: res.setHeader("Access-Control-Allow-Origin", allowedOrigins.includes(origin) ? origin : "null"); | https://cwe.mitre.org/data/definitions/346.html
+1:50-1:60 🔒 CWE-346 OWASP:A01-Broken CVSS:7.5 | Missing CORS validation detected: Wildcard CORS origin (*) allows all origins | HIGH
+   Fix: Use origin validation: app.use(cors({ origin: (origin, callback) => { if (allowedOrigins.includes(origin)) callback(null, true); else callback(new Error("Not allowed")); } } })); | https://cwe.mitre.org/data/definitions/346.html
+1:43-1:46 🔒 CWE-346 OWASP:A01-Broken CVSS:7.5 | Missing CORS validation detected: Wildcard CORS header allows all origins | HIGH
+   Fix: Validate origin before setting header: res.setHeader("Access-Control-Allow-Origin", allowedOrigins.includes(origin) ? origin : "null"); | https://cwe.mitre.org/data/definitions/346.html
+2:14-2:24 🔒 CWE-346 OWASP:A01-Broken CVSS:7.5 | Missing CORS validation detected: origin: true reflects the request Origin header, allowing every origin — and unlike "*" it still works with credentials | HIGH
+   Fix: Use origin validation: app.use(cors({ origin: (origin, callback) => { if (allowedOrigins.includes(origin)) callback(null, true); else callback(new Error("Not allowed")); } } })); | https://cwe.mitre.org/data/definitions/346.html
+1:34-1:61 🔒 CWE-346 OWASP:A01-Broken CVSS:7.5 | Missing CORS validation detected: CORS middleware without an origin option allows every origin (the cors default is *) | HIGH
+   Fix: Use origin validation: app.use(cors({ origin: (origin, callback) => { if (allowedOrigins.includes(origin)) callback(null, true); else callback(new Error("Not allowed")); } } })); | https://cwe.mitre.org/data/definitions/346.html
+1:24-1:28 🔒 CWE-346 OWASP:A01-Broken CVSS:7.5 | Missing CORS validation detected: origin: true reflects the request Origin header, allowing every origin — and unlike "*" it still works with credentials | HIGH
+   Fix: Use origin validation: app.use(cors({ origin: (origin, callback) => { if (allowedOrigins.includes(origin)) callback(null, true); else callback(new Error("Not allowed")); } } })); | https://cwe.mitre.org/data/definitions/346.html
+1:24-1:27 🔒 CWE-346 OWASP:A01-Broken CVSS:7.5 | Missing CORS validation detected: Wildcard CORS origin (*) allows all origins | HIGH
+   Fix: Use origin validation: app.use(cors({ origin: (origin, callback) => { if (allowedOrigins.includes(origin)) callback(null, true); else callback(new Error("Not allowed")); } } })); | https://cwe.mitre.org/data/definitions/346.html
+1:28-1:31 🔒 CWE-346 OWASP:A01-Broken CVSS:7.5 | Missing CORS validation detected: Wildcard CORS origin (*) allows all origins | HIGH
+   Fix: Use origin validation: app.use(cors({ origin: (origin, callback) => { if (allowedOrigins.includes(origin)) callback(null, true); else callback(new Error("Not allowed")); } } })); | https://cwe.mitre.org/data/definitions/346.html
+1:11-1:33 🔒 CWE-346 OWASP:A01-Broken CVSS:7.5 | Missing CORS validation detected: CORS middleware without an origin option allows every origin (the cors default is *) | HIGH
+   Fix: Use origin validation: app.use(cors({ origin: (origin, callback) => { if (allowedOrigins.includes(origin)) callback(null, true); else callback(new Error("Not allowed")); } } })); | https://cwe.mitre.org/data/definitions/346.html
+1:23-1:26 🔒 CWE-346 OWASP:A01-Broken CVSS:7.5 | Missing CORS validation detected: Wildcard CORS origin (*) allows all origins | HIGH
+   Fix: Use origin validation: app.use(cors({ origin: (origin, callback) => { if (allowedOrigins.includes(origin)) callback(null, true); else callback(new Error("Not allowed")); } } })); | https://cwe.mitre.org/data/definitions/346.html
+1:24-1:27 🔒 CWE-346 OWASP:A01-Broken CVSS:7.5 | Missing CORS validation detected: Wildcard CORS origin (*) allows all origins | HIGH
+   Fix: Use origin validation: app.use(cors({ origin: (origin, callback) => { if (allowedOrigins.includes(origin)) callback(null, true); else callback(new Error("Not allowed")); } } })); | https://cwe.mitre.org/data/definitions/346.html
+1:69-1:72 🔒 CWE-346 OWASP:A01-Broken CVSS:7.5 | Missing CORS validation detected: Wildcard CORS origin (*) allows all origins | HIGH
+   Fix: Use origin validation: app.use(cors({ origin: (origin, callback) => { if (allowedOrigins.includes(origin)) callback(null, true); else callback(new Error("Not allowed")); } } })); | https://cwe.mitre.org/data/definitions/346.html
+1:24-1:27 🔒 CWE-346 OWASP:A01-Broken CVSS:7.5 | Missing CORS validation detected: Wildcard CORS origin (*) allows all origins | HIGH
+   Fix: Use origin validation: app.use(cors({ origin: (origin, callback) => { if (allowedOrigins.includes(origin)) callback(null, true); else callback(new Error("Not allowed")); } } })); | https://cwe.mitre.org/data/definitions/346.html
+1:85-1:103 🔒 CWE-346 OWASP:A01-Broken CVSS:7.5 | Missing CORS validation detected: Reflecting the request Origin header unchecked allows every origin | HIGH
+   Fix: Validate origin before setting header: res.setHeader("Access-Control-Allow-Origin", allowedOrigins.includes(origin) ? origin : "null"); | https://cwe.mitre.org/data/definitions/346.html
+2:52-2:55 🔒 CWE-346 OWASP:A01-Broken CVSS:7.5 | Missing CORS validation detected: Wildcard CORS header allows all origins | HIGH
+   Fix: Validate origin before setting header: res.setHeader("Access-Control-Allow-Origin", allowedOrigins.includes(origin) ? origin : "null"); | https://cwe.mitre.org/data/definitions/346.html
+1:49-1:52 🔒 CWE-346 OWASP:A01-Broken CVSS:7.5 | Missing CORS validation detected: Wildcard CORS header allows all origins | HIGH
+   Fix: Validate origin before setting header: res.setHeader("Access-Control-Allow-Origin", allowedOrigins.includes(origin) ? origin : "null"); | https://cwe.mitre.org/data/definitions/346.html
+1:43-1:46 🔒 CWE-346 OWASP:A01-Broken CVSS:7.5 | Missing CORS validation detected: Wildcard CORS header allows all origins | HIGH
+   Fix: Validate origin before setting header: res.setHeader("Access-Control-Allow-Origin", allowedOrigins.includes(origin) ? origin : "null"); | https://cwe.mitre.org/data/definitions/346.html
+4:28-4:34 🔒 CWE-346 OWASP:A01-Broken CVSS:7.5 | Missing CORS validation detected: Wildcard CORS origin (*) allows all origins | HIGH
+   Fix: Use origin validation: app.use(cors({ origin: (origin, callback) => { if (allowedOrigins.includes(origin)) callback(null, true); else callback(new Error("Not allowed")); } } })); | https://cwe.mitre.org/data/definitions/346.html
+1:46-1:64 🔒 CWE-346 OWASP:A01-Broken CVSS:7.5 | Missing CORS validation detected: Reflecting the request Origin header unchecked allows every origin | HIGH
+   Fix: Validate origin before setting header: res.setHeader("Access-Control-Allow-Origin", allowedOrigins.includes(origin) ? origin : "null"); | https://cwe.mitre.org/data/definitions/346.html
+1:76-1:94 🔒 CWE-346 OWASP:A01-Broken CVSS:7.5 | Missing CORS validation detected: Reflecting the request Origin header unchecked allows every origin | HIGH
+   Fix: Validate origin before setting header: res.setHeader("Access-Control-Allow-Origin", allowedOrigins.includes(origin) ? origin : "null"); | https://cwe.mitre.org/data/definitions/346.html
+1:91-1:109 🔒 CWE-346 OWASP:A01-Broken CVSS:7.5 | Missing CORS validation detected: Reflecting the request Origin header unchecked allows every origin | HIGH
+   Fix: Validate origin before setting header: res.setHeader("Access-Control-Allow-Origin", allowedOrigins.includes(origin) ? origin : "null"); | https://cwe.mitre.org/data/definitions/346.html
+1:43-1:47 🔒 CWE-346 OWASP:A01-Broken CVSS:7.5 | Missing CORS validation detected: Wildcard CORS origin (*) allows all origins | HIGH
+   Fix: Use origin validation: app.use(cors({ origin: (origin, callback) => { if (allowedOrigins.includes(origin)) callback(null, true); else callback(new Error("Not allowed")); } } })); | https://cwe.mitre.org/data/definitions/346.html
+3:26-3:36 🔒 CWE-346 OWASP:A01-Broken CVSS:7.5 | Missing CORS validation detected: Wildcard CORS origin (*) allows all origins | HIGH
+   Fix: Use origin validation: app.use(cors({ origin: (origin, callback) => { if (allowedOrigins.includes(origin)) callback(null, true); else callback(new Error("Not allowed")); } } })); | https://cwe.mitre.org/data/definitions/346.html
+1:39-1:66 🔒 CWE-346 OWASP:A01-Broken CVSS:7.5 | Missing CORS validation detected: CORS middleware without an origin option allows every origin (the cors default is *) | HIGH
+   Fix: Use origin validation: app.use(cors({ origin: (origin, callback) => { if (allowedOrigins.includes(origin)) callback(null, true); else callback(new Error("Not allowed")); } } })); | https://cwe.mitre.org/data/definitions/346.html
+1:89-1:107 🔒 CWE-346 OWASP:A01-Broken CVSS:7.5 | Missing CORS validation detected: Reflecting the request Origin header unchecked allows every origin | HIGH
+   Fix: Validate origin before setting header: res.setHeader("Access-Control-Allow-Origin", allowedOrigins.includes(origin) ? origin : "null"); | https://cwe.mitre.org/data/definitions/346.html
+1:46-1:52 🔒 CWE-346 OWASP:A01-Broken CVSS:7.5 | Missing CORS validation detected: Wildcard CORS origin (*) allows all origins | HIGH
+   Fix: Use origin validation: app.use(cors({ origin: (origin, callback) => { if (allowedOrigins.includes(origin)) callback(null, true); else callback(new Error("Not allowed")); } } })); | https://cwe.mitre.org/data/definitions/346.html
+1:24-1:27 🔒 CWE-346 OWASP:A01-Broken CVSS:7.5 | Missing CORS validation detected: Wildcard CORS origin (*) allows all origins | HIGH
+   Fix: Use origin validation: app.use(cors({ origin: (origin, callback) => { if (allowedOrigins.includes(origin)) callback(null, true); else callback(new Error("Not allowed")); } } })); | https://cwe.mitre.org/data/definitions/346.html
+1:65-1:68 🔒 CWE-346 OWASP:A01-Broken CVSS:7.5 | Missing CORS validation detected: Wildcard CORS origin (*) allows all origins | HIGH
+   Fix: Use origin validation: app.use(cors({ origin: (origin, callback) => { if (allowedOrigins.includes(origin)) callback(null, true); else callback(new Error("Not allowed")); } } })); | https://cwe.mitre.org/data/definitions/346.html
+1:16-1:19 🔒 CWE-346 OWASP:A01-Broken CVSS:7.5 | Missing CORS validation detected: Wildcard CORS origin (*) allows all origins | HIGH
+   Fix: Use origin validation: app.use(cors({ origin: (origin, callback) => { if (allowedOrigins.includes(origin)) callback(null, true); else callback(new Error("Not allowed")); } } })); | https://cwe.mitre.org/data/definitions/346.html
+1:46-1:49 🔒 CWE-346 OWASP:A01-Broken CVSS:7.5 | Missing CORS validation detected: Wildcard CORS header allows all origins | HIGH
+   Fix: Validate origin before setting header: res.setHeader("Access-Control-Allow-Origin", allowedOrigins.includes(origin) ? origin : "null"); | https://cwe.mitre.org/data/definitions/346.html
+2:52-2:70 🔒 CWE-346 OWASP:A01-Broken CVSS:7.5 | Missing CORS validation detected: Reflecting the request Origin header unchecked allows every origin | HIGH
+   Fix: Validate origin before setting header: res.setHeader("Access-Control-Allow-Origin", allowedOrigins.includes(origin) ? origin : "null"); | https://cwe.mitre.org/data/definitions/346.html
+1:46-1:49 🔒 CWE-346 OWASP:A01-Broken CVSS:7.5 | Missing CORS validation detected: Wildcard CORS header allows all origins | HIGH
+   Fix: Validate origin before setting header: res.setHeader("Access-Control-Allow-Origin", allowedOrigins.includes(origin) ? origin : "null"); | https://cwe.mitre.org/data/definitions/346.html
+1:46-1:49 🔒 CWE-346 OWASP:A01-Broken CVSS:7.5 | Missing CORS validation detected: Wildcard CORS header allows all origins | HIGH
+   Fix: Validate origin before setting header: res.setHeader("Access-Control-Allow-Origin", allowedOrigins.includes(origin) ? origin : "null"); | https://cwe.mitre.org/data/definitions/346.html
+1:24-1:27 🔒 CWE-346 OWASP:A01-Broken CVSS:7.5 | Missing CORS validation detected: Wildcard CORS origin (*) allows all origins | HIGH
+   Fix: Use origin validation: app.use(cors({ origin: (origin, callback) => { if (allowedOrigins.includes(origin)) callback(null, true); else callback(new Error("Not allowed")); } } })); | https://cwe.mitre.org/data/definitions/346.html
+1:24-1:28 🔒 CWE-346 OWASP:A01-Broken CVSS:7.5 | Missing CORS validation detected: origin: true reflects the request Origin header, allowing every origin — and unlike "*" it still works with credentials | HIGH
+   Fix: Use origin validation: app.use(cors({ origin: (origin, callback) => { if (allowedOrigins.includes(origin)) callback(null, true); else callback(new Error("Not allowed")); } } })); | https://cwe.mitre.org/data/definitions/346.html
+1:11-1:33 🔒 CWE-346 OWASP:A01-Broken CVSS:7.5 | Missing CORS validation detected: CORS middleware without an origin option allows every origin (the cors default is *) | HIGH
+   Fix: Use origin validation: app.use(cors({ origin: (origin, callback) => { if (allowedOrigins.includes(origin)) callback(null, true); else callback(new Error("Not allowed")); } } })); | https://cwe.mitre.org/data/definitions/346.html
+1:14-1:17 🔒 CWE-346 OWASP:A01-Broken CVSS:7.5 | Missing CORS validation detected: Wildcard CORS origin (*) allows all origins | HIGH
+   Fix: Use origin validation: app.use(cors({ origin: (origin, callback) => { if (allowedOrigins.includes(origin)) callback(null, true); else callback(new Error("Not allowed")); } } })); | https://cwe.mitre.org/data/definitions/346.html
+1:34-1:40 🔒 CWE-346 OWASP:A01-Broken CVSS:7.5 | Missing CORS validation detected: CORS middleware without an origin option allows every origin (the cors default is *) | HIGH
+   Fix: Use origin validation: app.use(cors({ origin: (origin, callback) => { if (allowedOrigins.includes(origin)) callback(null, true); else callback(new Error("Not allowed")); } } })); | https://cwe.mitre.org/data/definitions/346.html
+1:62-1:65 🔒 CWE-346 OWASP:A01-Broken CVSS:7.5 | Missing CORS validation detected: Wildcard CORS origin (*) allows all origins | HIGH
+   Fix: Use origin validation: app.use(cors({ origin: (origin, callback) => { if (allowedOrigins.includes(origin)) callback(null, true); else callback(new Error("Not allowed")); } } })); | https://cwe.mitre.org/data/definitions/346.html
+1:27-1:30 🔒 CWE-346 OWASP:A01-Broken CVSS:7.5 | Missing CORS validation detected: Wildcard CORS origin (*) allows all origins | HIGH
+   Fix: Use origin validation: app.use(cors({ origin: (origin, callback) => { if (allowedOrigins.includes(origin)) callback(null, true); else callback(new Error("Not allowed")); } } })); | https://cwe.mitre.org/data/definitions/346.html
+1:21-1:24 🔒 CWE-346 OWASP:A01-Broken CVSS:7.5 | Missing CORS validation detected: Wildcard CORS origin (*) allows all origins | HIGH
+   Fix: Use origin validation: app.use(cors({ origin: (origin, callback) => { if (allowedOrigins.includes(origin)) callback(null, true); else callback(new Error("Not allowed")); } } })); | https://cwe.mitre.org/data/definitions/346.html
+1:24-1:27 🔒 CWE-346 OWASP:A01-Broken CVSS:7.5 | Missing CORS validation detected: Wildcard CORS origin (*) allows all origins | HIGH
+   Fix: Use origin validation: app.use(cors({ origin: (origin, callback) => { if (allowedOrigins.includes(origin)) callback(null, true); else callback(new Error("Not allowed")); } } })); | https://cwe.mitre.org/data/definitions/346.html

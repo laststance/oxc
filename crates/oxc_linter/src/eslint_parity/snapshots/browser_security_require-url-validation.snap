@@ -1,0 +1,47 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+1:1-1:38 🔒 CWE-601 OWASP:A01-Broken CVSS:6.1 | Unvalidated URL used for navigation - this is a security risk | HIGH
+   Fix: Validate URLs before using them for navigation | https://cwe.mitre.org/data/definitions/601.html
+4:56-4:70 🔒 CWE-601 OWASP:A01-Broken CVSS:6.1 | Unvalidated URL used for navigation - this is a security risk | HIGH
+   Fix: Validate URLs before using them for navigation | https://cwe.mitre.org/data/definitions/601.html
+2:14-2:94 🔒 CWE-601 OWASP:A01-Broken CVSS:6.1 | Unvalidated URL used for navigation - this is a security risk | HIGH
+   Fix: Validate URLs before using them for navigation | https://cwe.mitre.org/data/definitions/601.html
+1:1-1:30 🔒 CWE-601 OWASP:A01-Broken CVSS:6.1 | Unvalidated URL used for navigation - this is a security risk | HIGH
+   Fix: Validate URLs before using them for navigation | https://cwe.mitre.org/data/definitions/601.html
+2:29-2:55 🔒 CWE-601 OWASP:A01-Broken CVSS:6.1 | Unvalidated URL used for navigation - this is a security risk | HIGH
+   Fix: Validate URLs before using them for navigation | https://cwe.mitre.org/data/definitions/601.html
+2:57-2:71 🔒 CWE-601 OWASP:A01-Broken CVSS:6.1 | Unvalidated URL used for navigation - this is a security risk | HIGH
+   Fix: Validate URLs before using them for navigation | https://cwe.mitre.org/data/definitions/601.html
+1:121-1:148 🔒 CWE-601 OWASP:A01-Broken CVSS:6.1 | Unvalidated URL used for navigation - this is a security risk | HIGH
+   Fix: Validate URLs before using them for navigation | https://cwe.mitre.org/data/definitions/601.html
+2:39-2:53 🔒 CWE-601 OWASP:A01-Broken CVSS:6.1 | Unvalidated URL used for navigation - this is a security risk | HIGH
+   Fix: Validate URLs before using them for navigation | https://cwe.mitre.org/data/definitions/601.html
+1:38-1:55 🔒 CWE-601 OWASP:A01-Broken CVSS:6.1 | Unvalidated URL used for navigation - this is a security risk | HIGH
+   Fix: Validate URLs before using them for navigation | https://cwe.mitre.org/data/definitions/601.html
+1:1-1:63 🔒 CWE-601 OWASP:A01-Broken CVSS:6.1 | Unvalidated URL used for navigation - this is a security risk | HIGH
+   Fix: Validate URLs before using them for navigation | https://cwe.mitre.org/data/definitions/601.html
+2:29-2:56 🔒 CWE-601 OWASP:A01-Broken CVSS:6.1 | Unvalidated URL used for navigation - this is a security risk | HIGH
+   Fix: Validate URLs before using them for navigation | https://cwe.mitre.org/data/definitions/601.html
+1:1-1:31 🔒 CWE-601 OWASP:A01-Broken CVSS:6.1 | Unvalidated URL used for navigation - this is a security risk | HIGH
+   Fix: Validate URLs before using them for navigation | https://cwe.mitre.org/data/definitions/601.html
+2:29-2:57 🔒 CWE-601 OWASP:A01-Broken CVSS:6.1 | Unvalidated URL used for navigation - this is a security risk | HIGH
+   Fix: Validate URLs before using them for navigation | https://cwe.mitre.org/data/definitions/601.html
+1:55-1:82 🔒 CWE-601 OWASP:A01-Broken CVSS:6.1 | Unvalidated URL used for navigation - this is a security risk | HIGH
+   Fix: Validate URLs before using them for navigation | https://cwe.mitre.org/data/definitions/601.html
+1:1-1:31 🔒 CWE-601 OWASP:A01-Broken CVSS:6.1 | Unvalidated URL used for navigation - this is a security risk | HIGH
+   Fix: Validate URLs before using them for navigation | https://cwe.mitre.org/data/definitions/601.html
+2:29-2:56 🔒 CWE-601 OWASP:A01-Broken CVSS:6.1 | Unvalidated URL used for navigation - this is a security risk | HIGH
+   Fix: Validate URLs before using them for navigation | https://cwe.mitre.org/data/definitions/601.html
+1:1-1:27 🔒 CWE-601 OWASP:A01-Broken CVSS:6.1 | Unvalidated URL used for navigation - this is a security risk | HIGH
+   Fix: Validate URLs before using them for navigation | https://cwe.mitre.org/data/definitions/601.html
+1:65-1:89 🔒 CWE-601 OWASP:A01-Broken CVSS:6.1 | Unvalidated URL used for navigation - this is a security risk | HIGH
+   Fix: Validate URLs before using them for navigation | https://cwe.mitre.org/data/definitions/601.html
+1:1-1:27 🔒 CWE-601 OWASP:A01-Broken CVSS:6.1 | Unvalidated URL used for navigation - this is a security risk | HIGH
+   Fix: Validate URLs before using them for navigation | https://cwe.mitre.org/data/definitions/601.html
+2:29-2:55 🔒 CWE-601 OWASP:A01-Broken CVSS:6.1 | Unvalidated URL used for navigation - this is a security risk | HIGH
+   Fix: Validate URLs before using them for navigation | https://cwe.mitre.org/data/definitions/601.html
+1:89-1:120 🔒 CWE-601 OWASP:A01-Broken CVSS:6.1 | Unvalidated URL used for navigation - this is a security risk | HIGH
+   Fix: Validate URLs before using them for navigation | https://cwe.mitre.org/data/definitions/601.html
+1:55-1:82 🔒 CWE-601 OWASP:A01-Broken CVSS:6.1 | Unvalidated URL used for navigation - this is a security risk | HIGH
+   Fix: Validate URLs before using them for navigation | https://cwe.mitre.org/data/definitions/601.html

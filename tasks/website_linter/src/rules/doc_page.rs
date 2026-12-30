@@ -129,6 +129,14 @@ const source = `{}`;{}
         Ok(self.page.take())
     }
 
+    /// Render the options of one rule as Markdown, without the heading a full page adds.
+    pub(super) fn render_options(&self, schema: &Schema) -> String {
+        match self.schemas.dereference(schema).unwrap_or(schema) {
+            Schema::Object(schema) => self.rule_config(schema),
+            Schema::Bool(_) => String::new(),
+        }
+    }
+
     fn rule_config(&self, schema: &SchemaObject) -> String {
         if let Some(array) = &schema.array
             && let Some(SingleOrVec::Vec(options)) = &array.items
@@ -248,6 +256,21 @@ fn rule_source(rule: &RuleTableRow) -> String {
     )
 }
 
+/// Returns the path from the repository root to the Rust file of a rule, if the file exists.
+///
+/// Unlike [`rule_source`], this also finds the rules in `src/eslint_parity/`.
+#[expect(clippy::disallowed_methods)]
+pub(super) fn rule_source_path(plugin: &str, name: &str, eslint_parity: bool) -> Option<String> {
+    let rules = if eslint_parity { "eslint_parity/rules" } else { "rules" };
+    // The folder of `@laststance/react-next` is `laststance_react_next`
+    let folder = plugin.trim_start_matches('@').replace(['-', '/'], "_");
+    let rule = format!("crates/oxc_linter/src/{rules}/{folder}/{}", name.replace('-', "_"));
+    let root = project_root::get_project_root().unwrap();
+    [format!("{rule}.rs"), format!("{rule}/mod.rs")]
+        .into_iter()
+        .find(|path| root.join(path).is_file())
+}
+
 /// Returns the URL to the source code of a tsgolint rule.
 /// Only applicable for tsgolint rules.
 // TODO: Provide a way to link to a specific git ref? We'd need to update the justfile to pass it in correctly.
@@ -291,7 +314,7 @@ fn full_rule_name(
 /// plugins. Per-rule overrides handle directories that do not match their true
 /// upstream (e.g. React Hooks rules under `react/` are sourced from
 /// `eslint-plugin-react-hooks`).
-fn upstream_docs_url(plugin: &str, name: &str) -> Option<String> {
+pub(super) fn upstream_docs_url(plugin: &str, name: &str) -> Option<String> {
     let override_url: Option<&'static str> = match (plugin, name) {
         ("react", "rules-of-hooks") => Some("https://react.dev/reference/rules/rules-of-hooks"),
         // React Compiler rules without a dedicated upstream page share the

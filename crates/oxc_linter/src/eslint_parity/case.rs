@@ -20,10 +20,12 @@ use oxc_diagnostics::OxcDiagnostic;
 use oxc_parser::Source;
 use oxc_span::SourceType;
 
+use super::find_rule;
 use crate::{
     Config, ConfigStore, ConfigStoreBuilder, DisableDirectives, ExternalPluginStore, Fix, FixKind,
     LintOptions, LintService, LintServiceOptions, Linter, Message, Oxlintrc, PossibleFixes,
     RuntimeFileSystem, TsGoLintState,
+    rule::RuleFlags,
     type_aware::{PANIC, TypeAwareLinter, UNPARSED, without_disabled},
 };
 
@@ -307,6 +309,29 @@ pub fn lint(case: &Case) -> Outcome {
     build_config(case)
         .and_then(|(config, plugins)| lint_syntax(case, &path, config, plugins))
         .map_or_else(|outcome| outcome, |(messages, _)| describe_all(case, messages))
+}
+
+/// Which part of Oxlint runs the rule of a case.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum RunsIn {
+    /// The regular pass. Some originals are tested with types but never read them.
+    RegularPass,
+    /// The type checker inside this process.
+    TypedPass,
+    /// The separate type-aware process.
+    TypeAwareProcess,
+}
+
+/// `lint` takes the cases of the regular pass, `lint_typed` a batch of one of the other two.
+pub fn runs_in(case: &Case) -> RunsIn {
+    if case.typed.is_none() {
+        return RunsIn::RegularPass;
+    }
+    match find_rule(&case.plugin, &case.rule, case.eslint_parity) {
+        Some(rule) if rule.flags().contains(RuleFlags::NEEDS_TYPES) => RunsIn::TypedPass,
+        Some(rule) if rule.is_tsgolint_rule() => RunsIn::TypeAwareProcess,
+        _ => RunsIn::RegularPass,
+    }
 }
 
 /// Text files of a project by their path in it, without projects in its subfolders.

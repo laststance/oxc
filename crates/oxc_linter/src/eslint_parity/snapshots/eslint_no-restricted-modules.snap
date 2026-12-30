@@ -1,0 +1,21 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+1:25-1:40 '/foo' module is restricted from being used.
+1:20-1:38 'foo/bar' module is restricted from being used by a pattern.
+1:22-1:40 'foo/bar' module is restricted from being used by a pattern.
+1:28-1:46 'foo/bar' module is restricted from being used by a pattern.
+1:1-1:14 'fs' module is restricted from being used.
+1:22-1:36 'foo' module is restricted from being used. Please use 'bar' module instead.
+1:16-1:31 '/foo' module is restricted from being used.
+1:28-1:43 '/foo' module is restricted from being used by a pattern.
+1:1-1:15 'os' module is restricted from being used.
+1:1-1:14 'fs' module is restricted from being used.
+1:22-1:36 'bar' module is restricted from being used. Please use 'baz' module instead.
+1:16-1:33 '../foo' module is restricted from being used.
+1:17-1:35 'foo/bar' module is restricted from being used.
+1:1-1:19 'foo/bar' module is restricted from being used.
+1:25-1:42 '../foo' module is restricted from being used.
+1:22-1:36 'foo' module is restricted from being used. Please use 'bar' module instead.
+1:1-1:19 'crypto' module is restricted from being used.
+1:28-1:45 '../foo' module is restricted from being used by a pattern.

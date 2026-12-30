@@ -1,0 +1,21 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+1:15-1:16 Leaked ';' in JSX. This ';' will be rendered as text nodes.
+4:14-5:5 Leaked ';' in JSX. This ';' will be rendered as text nodes.
+1:13-1:14 Leaked ';' in JSX. This ';' will be rendered as text nodes.
+1:14-2:1 Leaked ';' in JSX. This ';' will be rendered as text nodes.
+4:13-5:7 Leaked ';' in JSX. This ';' will be rendered as text nodes.
+4:14-6:5 Leaked ';' in JSX. This ';' will be rendered as text nodes.
+4:14-5:5 Leaked ';' in JSX. This ';' will be rendered as text nodes.
+1:14-2:1 Leaked ';' in JSX. This ';' will be rendered as text nodes.
+5:16-6:7 Leaked ';' in JSX. This ';' will be rendered as text nodes.
+4:14-5:5 Leaked ';' in JSX. This ';' will be rendered as text nodes.
+3:18-4:3 Leaked ';' in JSX. This ';' will be rendered as text nodes.
+6:19-7:5 Leaked ';' in JSX. This ';' will be rendered as text nodes.
+1:9-1:10 Leaked ';' in JSX. This ';' will be rendered as text nodes.
+1:8-1:9 Leaked ';' in JSX. This ';' will be rendered as text nodes.
+1:14-2:1 Leaked ';' in JSX. This ';' will be rendered as text nodes.
+1:24-1:25 Leaked ';' in JSX. This ';' will be rendered as text nodes.
+1:14-2:1 Leaked ';' in JSX. This ';' will be rendered as text nodes.
+6:19-7:5 Leaked ';' in JSX. This ';' will be rendered as text nodes.

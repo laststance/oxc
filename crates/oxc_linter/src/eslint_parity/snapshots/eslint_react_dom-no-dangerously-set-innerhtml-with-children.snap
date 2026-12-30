@@ -1,0 +1,16 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+1:51-1:56 A DOM component cannot use both children and 'dangerouslySetInnerHTML'.
+1:51-1:70 A DOM component cannot use both children and 'dangerouslySetInnerHTML'.
+1:51-1:57 A DOM component cannot use both children and 'dangerouslySetInnerHTML'.
+1:51-1:70 A DOM component cannot use both children and 'dangerouslySetInnerHTML'.
+5:64-7:7 A DOM component cannot use both children and 'dangerouslySetInnerHTML'.
+11:9-11:29 A DOM component cannot use both children and 'dangerouslySetInnerHTML'.
+1:51-1:52 A DOM component cannot use both children and 'dangerouslySetInnerHTML'.
+1:51-1:59 A DOM component cannot use both children and 'dangerouslySetInnerHTML'.
+1:51-1:59 A DOM component cannot use both children and 'dangerouslySetInnerHTML'.
+1:51-1:58 A DOM component cannot use both children and 'dangerouslySetInnerHTML'.
+1:51-1:57 A DOM component cannot use both children and 'dangerouslySetInnerHTML'.
+1:51-1:59 A DOM component cannot use both children and 'dangerouslySetInnerHTML'.
+1:51-1:55 A DOM component cannot use both children and 'dangerouslySetInnerHTML'.

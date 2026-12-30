@@ -435,6 +435,20 @@ Ensure warnings produce a non-zero exit code.
 Equivalent to passing `--deny-warnings` on the CLI.
 
 
+### options.eslintParity
+
+type: `boolean`
+
+
+Report exactly what the original ESLint rules report.
+
+Oxlint words some messages and marks some code differently from ESLint. With this option,
+rules that have an ESLint parity version use its message, position and fix.
+
+Defaults to `false`, which keeps the behavior of `oxlint`.
+Only supported in the root configuration file.
+
+
 ### options.maxWarnings
 
 type: `integer`
@@ -622,7 +636,7 @@ omitted, the base config's plugins are used.
 
 ##### overrides[n].plugins[n]
 
-type: `"eslint" | "react" | "unicorn" | "typescript" | "oxc" | "import" | "jsdoc" | "jest" | "vitest" | "jsx-a11y" | "nextjs" | "react-perf" | "promise" | "node" | "vue"`
+type: `"eslint" | "react" | "unicorn" | "typescript" | "oxc" | "import" | "jsdoc" | "jest" | "vitest" | "jsx-a11y" | "nextjs" | "react-perf" | "promise" | "node" | "vue" | "@eslint-react" | "@laststance/react-next" | "browser-security" | "expo" | "prettier" | "react-you-might-not-need-an-effect" | "sort-keys-custom-order" | "sort-keys-fix" | "storybook"`
 
 
 
@@ -652,7 +666,7 @@ The `plugins` array should reflect all of the plugins you want to use.
 
 ### plugins[n]
 
-type: `"eslint" | "react" | "unicorn" | "typescript" | "oxc" | "import" | "jsdoc" | "jest" | "vitest" | "jsx-a11y" | "nextjs" | "react-perf" | "promise" | "node" | "vue"`
+type: `"eslint" | "react" | "unicorn" | "typescript" | "oxc" | "import" | "jsdoc" | "jest" | "vitest" | "jsx-a11y" | "nextjs" | "react-perf" | "promise" | "node" | "vue" | "@eslint-react" | "@laststance/react-next" | "browser-security" | "expo" | "prettier" | "react-you-might-not-need-an-effect" | "sort-keys-custom-order" | "sort-keys-fix" | "storybook"`
 
 
 

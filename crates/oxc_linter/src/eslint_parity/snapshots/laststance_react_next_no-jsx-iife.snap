@@ -1,0 +1,12 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+3:24-3:37 Do not use immediately invoked function expressions inside JSX. Move the logic outside JSX and reference the computed value instead.
+4:26-4:44 Do not use immediately invoked function expressions inside JSX. Move the logic outside JSX and reference the computed value instead.
+3:24-3:39 Do not use immediately invoked function expressions inside JSX. Move the logic outside JSX and reference the computed value instead.
+3:32-3:63 Do not use immediately invoked function expressions inside JSX. Move the logic outside JSX and reference the computed value instead.
+3:33-3:66 Do not use immediately invoked function expressions inside JSX. Move the logic outside JSX and reference the computed value instead.
+1:8-1:19 Do not use immediately invoked function expressions inside JSX. Move the logic outside JSX and reference the computed value instead.
+3:33-3:46 Do not use immediately invoked function expressions inside JSX. Move the logic outside JSX and reference the computed value instead.
+1:9-1:27 Do not use immediately invoked function expressions inside JSX. Move the logic outside JSX and reference the computed value instead.
+3:24-3:55 Do not use immediately invoked function expressions inside JSX. Move the logic outside JSX and reference the computed value instead.

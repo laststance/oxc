@@ -1,0 +1,36 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+3:24-3:35 Redundant use of `await` on a return value.
+3:26-3:37 Redundant use of `await` on a return value.
+2:19-2:30 Redundant use of `await` on a return value.
+2:13-2:24 Redundant use of `await` on a return value.
+3:13-3:24 Redundant use of `await` on a return value.
+3:22-3:33 Redundant use of `await` on a return value.
+2:22-2:33 Redundant use of `await` on a return value.
+2:32-2:43 Redundant use of `await` on a return value.
+3:22-3:33 Redundant use of `await` on a return value.
+3:24-5:19 Redundant use of `await` on a return value.
+3:20-3:31 Redundant use of `await` on a return value.
+3:29-3:40 Redundant use of `await` on a return value.
+5:26-5:37 Redundant use of `await` on a return value.
+3:23-3:34 Redundant use of `await` on a return value.
+4:26-4:37 Redundant use of `await` on a return value.
+7:28-7:39 Redundant use of `await` on a return value.
+3:9-3:20 Redundant use of `await` on a return value.
+5:11-5:22 Redundant use of `await` on a return value.
+2:22-2:33 Redundant use of `await` on a return value.
+3:22-3:33 Redundant use of `await` on a return value.
+3:9-3:21 Redundant use of `await` on a return value.
+3:24-4:20 Redundant use of `await` on a return value.
+3:18-3:29 Redundant use of `await` on a return value.
+3:28-3:39 Redundant use of `await` on a return value.
+5:26-5:37 Redundant use of `await` on a return value.
+3:26-3:37 Redundant use of `await` on a return value.
+3:15-3:26 Redundant use of `await` on a return value.
+2:30-2:41 Redundant use of `await` on a return value.
+3:24-5:18 Redundant use of `await` on a return value.
+2:20-2:31 Redundant use of `await` on a return value.
+3:16-3:27 Redundant use of `await` on a return value.
+5:11-5:22 Redundant use of `await` on a return value.
+3:15-3:26 Redundant use of `await` on a return value.

@@ -1,0 +1,47 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+3:18-3:31 Add missing 'displayName' for component.
+1:24-3:2 Add missing 'displayName' for component.
+2:22-2:47 Add missing 'displayName' for component.
+3:22-3:50 Add missing 'displayName' for component.
+4:22-4:49 Add missing 'displayName' for component.
+5:22-5:40 Add missing 'displayName' for component.
+6:22-6:48 Add missing 'displayName' for component.
+7:22-7:52 Add missing 'displayName' for component.
+9:22-9:40 Add missing 'displayName' for component.
+10:23-10:43 Add missing 'displayName' for component.
+11:23-11:43 Add missing 'displayName' for component.
+15:22-15:77 Add missing 'displayName' for component.
+1:61-1:78 Add missing 'displayName' for component.
+1:46-1:63 Add missing 'displayName' for component.
+1:24-1:44 Add missing 'displayName' for component.
+1:159-1:179 Add missing 'displayName' for component.
+2:48-2:68 Add missing 'displayName' for component.
+4:38-4:58 Add missing 'displayName' for component.
+5:49-5:86 Add missing 'displayName' for component.
+6:22-6:39 Add missing 'displayName' for component.
+7:22-7:37 Add missing 'displayName' for component.
+8:22-8:35 Add missing 'displayName' for component.
+9:22-9:38 Add missing 'displayName' for component.
+10:28-10:44 Add missing 'displayName' for component.
+11:28-11:59 Add missing 'displayName' for component.
+1:55-1:72 Add missing 'displayName' for component.
+1:35-1:45 Add missing 'displayName' for component.
+1:162-1:172 Add missing 'displayName' for component.
+1:218-1:228 Add missing 'displayName' for component.
+1:330-1:370 Add missing 'displayName' for component.
+1:79-1:89 Add missing 'displayName' for component.
+1:35-1:48 Add missing 'displayName' for component.
+2:277-2:297 Add missing 'displayName' for component.
+1:141-1:151 Add missing 'displayName' for component.
+1:16-1:26 Add missing 'displayName' for component.
+1:110-1:120 Add missing 'displayName' for component.
+1:226-1:236 Add missing 'displayName' for component.
+1:304-1:314 Add missing 'displayName' for component.
+1:400-1:410 Add missing 'displayName' for component.
+1:617-1:627 Add missing 'displayName' for component.
+1:686-1:696 Add missing 'displayName' for component.
+1:722-1:732 Add missing 'displayName' for component.
+1:30-1:50 Add missing 'displayName' for component.
+1:34-1:51 Add missing 'displayName' for component.

@@ -1,0 +1,5 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+1:17-1:42 Unexpected use of new with require.
+1:17-1:39 Unexpected use of new with require.

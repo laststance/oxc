@@ -1,0 +1,103 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+1:21-1:49 🔒 CWE-359 OWASP:A02-Security CVSS:5.3 | Analytics tracking without consent check - violates privacy regulations | MEDIUM
+   Fix: Wrap tracking calls in consent check: if (hasConsent) { analytics.track(...) } | https://cwe.mitre.org/data/definitions/359.html
+1:44-1:69 🔒 CWE-359 OWASP:A02-Security CVSS:5.3 | Analytics tracking without consent check - violates privacy regulations | MEDIUM
+   Fix: Wrap tracking calls in consent check: if (hasConsent) { analytics.track(...) } | https://cwe.mitre.org/data/definitions/359.html
+1:49-1:74 🔒 CWE-359 OWASP:A02-Security CVSS:5.3 | Analytics tracking without consent check - violates privacy regulations | MEDIUM
+   Fix: Wrap tracking calls in consent check: if (hasConsent) { analytics.track(...) } | https://cwe.mitre.org/data/definitions/359.html
+1:30-1:55 🔒 CWE-359 OWASP:A02-Security CVSS:5.3 | Analytics tracking without consent check - violates privacy regulations | MEDIUM
+   Fix: Wrap tracking calls in consent check: if (hasConsent) { analytics.track(...) } | https://cwe.mitre.org/data/definitions/359.html
+1:1-1:71 🔒 CWE-359 OWASP:A02-Security CVSS:5.3 | Analytics tracking without consent check - violates privacy regulations | MEDIUM
+   Fix: Wrap tracking calls in consent check: if (hasConsent) { analytics.track(...) } | https://cwe.mitre.org/data/definitions/359.html
+1:22-1:50 🔒 CWE-359 OWASP:A02-Security CVSS:5.3 | Analytics tracking without consent check - violates privacy regulations | MEDIUM
+   Fix: Wrap tracking calls in consent check: if (hasConsent) { analytics.track(...) } | https://cwe.mitre.org/data/definitions/359.html
+1:21-1:46 🔒 CWE-359 OWASP:A02-Security CVSS:5.3 | Analytics tracking without consent check - violates privacy regulations | MEDIUM
+   Fix: Wrap tracking calls in consent check: if (hasConsent) { analytics.track(...) } | https://cwe.mitre.org/data/definitions/359.html
+1:29-1:54 🔒 CWE-359 OWASP:A02-Security CVSS:5.3 | Analytics tracking without consent check - violates privacy regulations | MEDIUM
+   Fix: Wrap tracking calls in consent check: if (hasConsent) { analytics.track(...) } | https://cwe.mitre.org/data/definitions/359.html
+1:1-1:29 🔒 CWE-359 OWASP:A02-Security CVSS:5.3 | Analytics tracking without consent check - violates privacy regulations | MEDIUM
+   Fix: Wrap tracking calls in consent check: if (hasConsent) { analytics.track(...) } | https://cwe.mitre.org/data/definitions/359.html
+1:1-1:27 🔒 CWE-359 OWASP:A02-Security CVSS:5.3 | Analytics tracking without consent check - violates privacy regulations | MEDIUM
+   Fix: Wrap tracking calls in consent check: if (hasConsent) { analytics.track(...) } | https://cwe.mitre.org/data/definitions/359.html
+1:1-1:29 🔒 CWE-359 OWASP:A02-Security CVSS:5.3 | Analytics tracking without consent check - violates privacy regulations | MEDIUM
+   Fix: Wrap tracking calls in consent check: if (hasConsent) { analytics.track(...) } | https://cwe.mitre.org/data/definitions/359.html
+1:28-1:53 🔒 CWE-359 OWASP:A02-Security CVSS:5.3 | Analytics tracking without consent check - violates privacy regulations | MEDIUM
+   Fix: Wrap tracking calls in consent check: if (hasConsent) { analytics.track(...) } | https://cwe.mitre.org/data/definitions/359.html
+1:1-1:53 🔒 CWE-359 OWASP:A02-Security CVSS:5.3 | Analytics tracking without consent check - violates privacy regulations | MEDIUM
+   Fix: Wrap tracking calls in consent check: if (hasConsent) { analytics.track(...) } | https://cwe.mitre.org/data/definitions/359.html
+1:19-1:43 🔒 CWE-359 OWASP:A02-Security CVSS:5.3 | Analytics tracking without consent check - violates privacy regulations | MEDIUM
+   Fix: Wrap tracking calls in consent check: if (hasConsent) { analytics.track(...) } | https://cwe.mitre.org/data/definitions/359.html
+1:1-1:57 🔒 CWE-359 OWASP:A02-Security CVSS:5.3 | Analytics tracking without consent check - violates privacy regulations | MEDIUM
+   Fix: Wrap tracking calls in consent check: if (hasConsent) { analytics.track(...) } | https://cwe.mitre.org/data/definitions/359.html
+1:22-1:47 🔒 CWE-359 OWASP:A02-Security CVSS:5.3 | Analytics tracking without consent check - violates privacy regulations | MEDIUM
+   Fix: Wrap tracking calls in consent check: if (hasConsent) { analytics.track(...) } | https://cwe.mitre.org/data/definitions/359.html
+1:37-1:62 🔒 CWE-359 OWASP:A02-Security CVSS:5.3 | Analytics tracking without consent check - violates privacy regulations | MEDIUM
+   Fix: Wrap tracking calls in consent check: if (hasConsent) { analytics.track(...) } | https://cwe.mitre.org/data/definitions/359.html
+1:1-1:25 🔒 CWE-359 OWASP:A02-Security CVSS:5.3 | Analytics tracking without consent check - violates privacy regulations | MEDIUM
+   Fix: Wrap tracking calls in consent check: if (hasConsent) { analytics.track(...) } | https://cwe.mitre.org/data/definitions/359.html
+1:18-1:42 🔒 CWE-359 OWASP:A02-Security CVSS:5.3 | Analytics tracking without consent check - violates privacy regulations | MEDIUM
+   Fix: Wrap tracking calls in consent check: if (hasConsent) { analytics.track(...) } | https://cwe.mitre.org/data/definitions/359.html
+1:1-1:21 🔒 CWE-359 OWASP:A02-Security CVSS:5.3 | Analytics tracking without consent check - violates privacy regulations | MEDIUM
+   Fix: Wrap tracking calls in consent check: if (hasConsent) { analytics.track(...) } | https://cwe.mitre.org/data/definitions/359.html
+1:32-1:52 🔒 CWE-359 OWASP:A02-Security CVSS:5.3 | Analytics tracking without consent check - violates privacy regulations | MEDIUM
+   Fix: Wrap tracking calls in consent check: if (hasConsent) { analytics.track(...) } | https://cwe.mitre.org/data/definitions/359.html
+1:28-1:56 🔒 CWE-359 OWASP:A02-Security CVSS:5.3 | Analytics tracking without consent check - violates privacy regulations | MEDIUM
+   Fix: Wrap tracking calls in consent check: if (hasConsent) { analytics.track(...) } | https://cwe.mitre.org/data/definitions/359.html
+1:31-1:56 🔒 CWE-359 OWASP:A02-Security CVSS:5.3 | Analytics tracking without consent check - violates privacy regulations | MEDIUM
+   Fix: Wrap tracking calls in consent check: if (hasConsent) { analytics.track(...) } | https://cwe.mitre.org/data/definitions/359.html
+1:20-1:48 🔒 CWE-359 OWASP:A02-Security CVSS:5.3 | Analytics tracking without consent check - violates privacy regulations | MEDIUM
+   Fix: Wrap tracking calls in consent check: if (hasConsent) { analytics.track(...) } | https://cwe.mitre.org/data/definitions/359.html
+1:22-1:47 🔒 CWE-359 OWASP:A02-Security CVSS:5.3 | Analytics tracking without consent check - violates privacy regulations | MEDIUM
+   Fix: Wrap tracking calls in consent check: if (hasConsent) { analytics.track(...) } | https://cwe.mitre.org/data/definitions/359.html
+1:13-1:41 🔒 CWE-359 OWASP:A02-Security CVSS:5.3 | Analytics tracking without consent check - violates privacy regulations | MEDIUM
+   Fix: Wrap tracking calls in consent check: if (hasConsent) { analytics.track(...) } | https://cwe.mitre.org/data/definitions/359.html
+1:29-1:54 🔒 CWE-359 OWASP:A02-Security CVSS:5.3 | Analytics tracking without consent check - violates privacy regulations | MEDIUM
+   Fix: Wrap tracking calls in consent check: if (hasConsent) { analytics.track(...) } | https://cwe.mitre.org/data/definitions/359.html
+1:17-1:38 🔒 CWE-359 OWASP:A02-Security CVSS:5.3 | Analytics tracking without consent check - violates privacy regulations | MEDIUM
+   Fix: Wrap tracking calls in consent check: if (hasConsent) { analytics.track(...) } | https://cwe.mitre.org/data/definitions/359.html
+1:1-1:49 🔒 CWE-359 OWASP:A02-Security CVSS:5.3 | Analytics tracking without consent check - violates privacy regulations | MEDIUM
+   Fix: Wrap tracking calls in consent check: if (hasConsent) { analytics.track(...) } | https://cwe.mitre.org/data/definitions/359.html
+1:1-1:26 🔒 CWE-359 OWASP:A02-Security CVSS:5.3 | Analytics tracking without consent check - violates privacy regulations | MEDIUM
+   Fix: Wrap tracking calls in consent check: if (hasConsent) { analytics.track(...) } | https://cwe.mitre.org/data/definitions/359.html
+1:44-1:72 🔒 CWE-359 OWASP:A02-Security CVSS:5.3 | Analytics tracking without consent check - violates privacy regulations | MEDIUM
+   Fix: Wrap tracking calls in consent check: if (hasConsent) { analytics.track(...) } | https://cwe.mitre.org/data/definitions/359.html
+1:58-1:83 🔒 CWE-359 OWASP:A02-Security CVSS:5.3 | Analytics tracking without consent check - violates privacy regulations | MEDIUM
+   Fix: Wrap tracking calls in consent check: if (hasConsent) { analytics.track(...) } | https://cwe.mitre.org/data/definitions/359.html
+1:1-1:25 🔒 CWE-359 OWASP:A02-Security CVSS:5.3 | Analytics tracking without consent check - violates privacy regulations | MEDIUM
+   Fix: Wrap tracking calls in consent check: if (hasConsent) { analytics.track(...) } | https://cwe.mitre.org/data/definitions/359.html
+1:33-1:61 🔒 CWE-359 OWASP:A02-Security CVSS:5.3 | Analytics tracking without consent check - violates privacy regulations | MEDIUM
+   Fix: Wrap tracking calls in consent check: if (hasConsent) { analytics.track(...) } | https://cwe.mitre.org/data/definitions/359.html
+1:1-1:24 🔒 CWE-359 OWASP:A02-Security CVSS:5.3 | Analytics tracking without consent check - violates privacy regulations | MEDIUM
+   Fix: Wrap tracking calls in consent check: if (hasConsent) { analytics.track(...) } | https://cwe.mitre.org/data/definitions/359.html
+1:1-1:49 🔒 CWE-359 OWASP:A02-Security CVSS:5.3 | Analytics tracking without consent check - violates privacy regulations | MEDIUM
+   Fix: Wrap tracking calls in consent check: if (hasConsent) { analytics.track(...) } | https://cwe.mitre.org/data/definitions/359.html
+1:16-1:39 🔒 CWE-359 OWASP:A02-Security CVSS:5.3 | Analytics tracking without consent check - violates privacy regulations | MEDIUM
+   Fix: Wrap tracking calls in consent check: if (hasConsent) { analytics.track(...) } | https://cwe.mitre.org/data/definitions/359.html
+1:58-1:83 🔒 CWE-359 OWASP:A02-Security CVSS:5.3 | Analytics tracking without consent check - violates privacy regulations | MEDIUM
+   Fix: Wrap tracking calls in consent check: if (hasConsent) { analytics.track(...) } | https://cwe.mitre.org/data/definitions/359.html
+1:1-1:29 🔒 CWE-359 OWASP:A02-Security CVSS:5.3 | Analytics tracking without consent check - violates privacy regulations | MEDIUM
+   Fix: Wrap tracking calls in consent check: if (hasConsent) { analytics.track(...) } | https://cwe.mitre.org/data/definitions/359.html
+1:46-1:66 🔒 CWE-359 OWASP:A02-Security CVSS:5.3 | Analytics tracking without consent check - violates privacy regulations | MEDIUM
+   Fix: Wrap tracking calls in consent check: if (hasConsent) { analytics.track(...) } | https://cwe.mitre.org/data/definitions/359.html
+1:35-1:55 🔒 CWE-359 OWASP:A02-Security CVSS:5.3 | Analytics tracking without consent check - violates privacy regulations | MEDIUM
+   Fix: Wrap tracking calls in consent check: if (hasConsent) { analytics.track(...) } | https://cwe.mitre.org/data/definitions/359.html
+1:29-1:57 🔒 CWE-359 OWASP:A02-Security CVSS:5.3 | Analytics tracking without consent check - violates privacy regulations | MEDIUM
+   Fix: Wrap tracking calls in consent check: if (hasConsent) { analytics.track(...) } | https://cwe.mitre.org/data/definitions/359.html
+1:1-1:43 🔒 CWE-359 OWASP:A02-Security CVSS:5.3 | Analytics tracking without consent check - violates privacy regulations | MEDIUM
+   Fix: Wrap tracking calls in consent check: if (hasConsent) { analytics.track(...) } | https://cwe.mitre.org/data/definitions/359.html
+1:30-1:55 🔒 CWE-359 OWASP:A02-Security CVSS:5.3 | Analytics tracking without consent check - violates privacy regulations | MEDIUM
+   Fix: Wrap tracking calls in consent check: if (hasConsent) { analytics.track(...) } | https://cwe.mitre.org/data/definitions/359.html
+1:17-1:45 🔒 CWE-359 OWASP:A02-Security CVSS:5.3 | Analytics tracking without consent check - violates privacy regulations | MEDIUM
+   Fix: Wrap tracking calls in consent check: if (hasConsent) { analytics.track(...) } | https://cwe.mitre.org/data/definitions/359.html
+1:1-1:59 🔒 CWE-359 OWASP:A02-Security CVSS:5.3 | Analytics tracking without consent check - violates privacy regulations | MEDIUM
+   Fix: Wrap tracking calls in consent check: if (hasConsent) { analytics.track(...) } | https://cwe.mitre.org/data/definitions/359.html
+1:17-1:37 🔒 CWE-359 OWASP:A02-Security CVSS:5.3 | Analytics tracking without consent check - violates privacy regulations | MEDIUM
+   Fix: Wrap tracking calls in consent check: if (hasConsent) { analytics.track(...) } | https://cwe.mitre.org/data/definitions/359.html
+1:16-1:44 🔒 CWE-359 OWASP:A02-Security CVSS:5.3 | Analytics tracking without consent check - violates privacy regulations | MEDIUM
+   Fix: Wrap tracking calls in consent check: if (hasConsent) { analytics.track(...) } | https://cwe.mitre.org/data/definitions/359.html
+1:1-1:43 🔒 CWE-359 OWASP:A02-Security CVSS:5.3 | Analytics tracking without consent check - violates privacy regulations | MEDIUM
+   Fix: Wrap tracking calls in consent check: if (hasConsent) { analytics.track(...) } | https://cwe.mitre.org/data/definitions/359.html
+1:54-1:79 🔒 CWE-359 OWASP:A02-Security CVSS:5.3 | Analytics tracking without consent check - violates privacy regulations | MEDIUM
+   Fix: Wrap tracking calls in consent check: if (hasConsent) { analytics.track(...) } | https://cwe.mitre.org/data/definitions/359.html

@@ -1,0 +1,25 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+1:9-1:17 Missing '()' invoking a constructor.
+1:9-1:19 Unnecessary '()' invoking a constructor with no arguments.
+1:10-1:19 Unnecessary '()' invoking a constructor with no arguments.
+1:9-1:19 Missing '()' invoking a constructor.
+1:9-1:21 Unnecessary '()' invoking a constructor with no arguments.
+1:9-1:17 Missing '()' invoking a constructor.
+1:10-1:18 Missing '()' invoking a constructor.
+1:9-1:20 Missing '()' invoking a constructor.
+1:9-1:20 Missing '()' invoking a constructor.
+1:9-1:22 Missing '()' invoking a constructor.
+1:10-1:18 Missing '()' invoking a constructor.
+1:10-1:20 Unnecessary '()' invoking a constructor with no arguments.
+1:9-1:17 Missing '()' invoking a constructor.
+1:9-1:21 Unnecessary '()' invoking a constructor with no arguments.
+1:9-1:19 Missing '()' invoking a constructor.
+1:10-1:20 Unnecessary '()' invoking a constructor with no arguments.
+1:9-1:22 Unnecessary '()' invoking a constructor with no arguments.
+1:9-1:19 Unnecessary '()' invoking a constructor with no arguments.
+1:10-1:17 Missing '()' invoking a constructor.
+1:1-1:12 Missing '()' invoking a constructor.
+1:10-1:17 Missing '()' invoking a constructor.
+1:13-1:22 Unnecessary '()' invoking a constructor with no arguments.

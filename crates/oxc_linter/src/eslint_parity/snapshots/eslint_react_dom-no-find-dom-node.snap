@@ -1,0 +1,14 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+1:1-1:18 [Deprecated] Use alternatives instead.
+1:26-1:43 [Deprecated] Use alternatives instead.
+6:5-6:31 [Deprecated] Use alternatives instead.
+3:5-3:31 [Deprecated] Use alternatives instead.
+2:10-2:27 [Deprecated] Use alternatives instead.
+3:5-3:22 [Deprecated] Use alternatives instead.
+3:5-3:28 [Deprecated] Use alternatives instead.
+1:13-1:30 [Deprecated] Use alternatives instead.
+3:17-3:34 [Deprecated] Use alternatives instead.
+4:3-4:16 [Deprecated] Use alternatives instead.
+4:3-4:25 [Deprecated] Use alternatives instead.

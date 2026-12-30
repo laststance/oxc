@@ -1,0 +1,11 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+3:5-3:34 Do not call `this.setState` in `componentWillUpdate` outside functions such as callbacks.
+4:5-4:34 Do not call `this.setState` in `componentWillUpdate` outside functions such as callbacks.
+5:9-5:38 Do not call `this.setState` in `componentWillUpdate` outside functions such as callbacks.
+3:5-3:34 Do not call `this.setState` in `componentWillUpdate` outside functions such as callbacks.
+3:5-3:34 Do not call `this.setState` in `componentWillUpdate` outside functions such as callbacks.
+3:5-3:34 Do not call `this.setState` in `componentWillUpdate` outside functions such as callbacks.
+3:5-3:67 Do not call `this.setState` in `componentWillUpdate` outside functions such as callbacks.
+3:5-3:34 Do not call `this.setState` in `componentWillUpdate` outside functions such as callbacks.

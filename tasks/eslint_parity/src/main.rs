@@ -11,7 +11,7 @@ use std::{
 
 use rayon::prelude::*;
 
-use oxc_linter::eslint_parity::case::{Case, Outcome, lint, lint_typed};
+use oxc_linter::eslint_parity::case::{Case, Outcome, RunsIn, lint, lint_typed, runs_in};
 
 /// Typed cases per process. Each case is a TypeScript program of its own, so memory sets the limit.
 const TYPED_BATCH: usize = 256;
@@ -31,7 +31,7 @@ fn main() {
                 }
             };
             // The type-aware linter uses every core on its own, so these run after the others
-            if case.typed.is_some() {
+            if runs_in(&case) != RunsIn::RegularPass {
                 return String::new();
             }
             let outcome = catch_unwind(AssertUnwindSafe(|| lint(&case))).unwrap_or_else(|panic| {
@@ -45,12 +45,17 @@ fn main() {
             serde_json::to_string(&outcome).unwrap()
         })
         .collect();
-    let typed: Vec<usize> = (0..lines.len()).filter(|index| results[*index].is_empty()).collect();
-    for batch in typed.chunks(TYPED_BATCH) {
-        let cases: Vec<Case> =
-            batch.iter().map(|index| serde_json::from_str(&lines[*index]).unwrap()).collect();
-        for (index, outcome) in batch.iter().zip(lint_typed(&cases)) {
-            results[*index] = serde_json::to_string(&outcome).unwrap();
+    for pass in [RunsIn::TypedPass, RunsIn::TypeAwareProcess] {
+        let typed: Vec<(usize, Case)> = (0..lines.len())
+            .filter(|index| results[*index].is_empty())
+            .map(|index| (index, serde_json::from_str(&lines[index]).unwrap()))
+            .filter(|(_, case)| runs_in(case) == pass)
+            .collect();
+        for batch in typed.chunks(TYPED_BATCH) {
+            let cases: Vec<Case> = batch.iter().map(|(_, case)| case.clone()).collect();
+            for ((index, _), outcome) in batch.iter().zip(lint_typed(&cases)) {
+                results[*index] = serde_json::to_string(&outcome).unwrap();
+            }
         }
     }
     let mut out = io::BufWriter::new(io::stdout().lock());

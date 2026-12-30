@@ -1,0 +1,11 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+1:6-1:50 Using 'dangerouslySetInnerHTML' may have security implications.
+1:13-1:57 Using 'dangerouslySetInnerHTML' may have security implications.
+1:6-1:50 Using 'dangerouslySetInnerHTML' may have security implications.
+1:6-1:50 Using 'dangerouslySetInnerHTML' may have security implications.
+1:6-1:50 Using 'dangerouslySetInnerHTML' may have security implications.
+1:20-1:64 Using 'dangerouslySetInnerHTML' may have security implications.
+1:6-1:50 Using 'dangerouslySetInnerHTML' may have security implications.
+1:6-1:50 Using 'dangerouslySetInnerHTML' may have security implications.

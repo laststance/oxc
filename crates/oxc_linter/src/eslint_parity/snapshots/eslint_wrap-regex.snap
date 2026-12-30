@@ -1,0 +1,6 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+1:4-1:11 Wrap the regexp literal in parens to disambiguate the slash.
+1:1-1:6 Wrap the regexp literal in parens to disambiguate the slash.
+1:1-1:8 Wrap the regexp literal in parens to disambiguate the slash.

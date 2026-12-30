@@ -1,0 +1,85 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+1:8-1:9 There should be no space before '}'.
+1:5-1:6 A space is required after '{'.
+1:21-1:22 A space is required before '}'.
+1:55-1:56 A space is required before '}'.
+1:25-1:26 A space is required before '}'.
+1:11-1:12 A space is required after '{'.
+1:12-1:13 There should be no space after '{'.
+1:11-1:12 A space is required after '{'.
+1:5-1:6 A space is required after '{'.
+1:10-1:11 A space is required before '}'.
+1:36-1:37 A space is required before '}'.
+1:16-1:17 A space is required before '}'.
+1:6-1:7 There should be no space after '{'.
+1:10-1:11 There should be no space before '}'.
+1:8-1:9 A space is required after '{'.
+1:17-1:18 A space is required before '}'.
+1:11-1:12 A space is required after '{'.
+1:30-1:32 There should be no space before '}'.
+1:49-1:50 A space is required before '}'.
+1:30-1:31 There should be no space before '}'.
+1:9-1:10 There should be no space after '{'.
+1:14-1:15 There should be no space before '}'.
+1:11-1:12 A space is required after '{'.
+1:11-1:12 A space is required after '{'.
+1:12-1:13 There should be no space after '{'.
+1:12-1:13 There should be no space after '{'.
+1:31-1:32 There should be no space before '}'.
+1:54-1:55 There should be no space before '}'.
+1:8-1:9 A space is required after '{'.
+1:12-1:13 A space is required before '}'.
+1:6-1:9 There should be no space after '{'.
+1:12-1:16 There should be no space before '}'.
+1:6-1:7 There should be no space after '{'.
+1:11-1:12 There should be no space before '}'.
+1:13-1:14 A space is required before '}'.
+2:9-2:10 There should be no space after '{'.
+2:25-2:26 There should be no space before '}'.
+1:18-1:19 A space is required before '}'.
+1:22-1:23 A space is required after '{'.
+1:6-1:8 There should be no space after '{'.
+1:11-1:13 There should be no space before '}'.
+1:60-1:61 There should be no space before '}'.
+1:42-1:43 There should be no space before '}'.
+1:9-1:10 There should be no space before '}'.
+1:20-1:21 There should be no space before '}'.
+1:5-1:6 A space is required after '{'.
+1:5-1:6 A space is required after '{'.
+1:12-1:14 There should be no space after '{'.
+1:32-1:33 There should be no space before '}'.
+1:11-1:12 A space is required after '{'.
+1:30-1:31 A space is required before '}'.
+2:8-2:9 A space is required after '{'.
+2:12-2:13 A space is required before '}'.
+2:8-2:9 A space is required after '{'.
+1:28-1:29 There should be no space before '}'.
+1:12-1:14 There should be no space after '{'.
+1:39-1:40 A space is required before '}'.
+1:8-1:9 A space is required after '{'.
+1:13-1:14 A space is required before '}'.
+1:27-1:28 There should be no space before '}'.
+1:39-1:40 There should be no space before '}'.
+1:16-1:17 A space is required before '}'.
+1:6-1:7 There should be no space after '{'.
+1:11-1:12 A space is required after '{'.
+1:15-1:16 A space is required before '}'.
+2:8-2:9 A space is required after '{'.
+2:24-2:25 A space is required before '}'.
+1:12-1:13 There should be no space after '{'.
+1:19-1:20 There should be no space after '{'.
+1:36-1:37 There should be no space before '}'.
+1:11-1:12 A space is required before '}'.
+1:11-1:12 A space is required after '{'.
+1:20-1:21 A space is required before '}'.
+1:21-1:22 A space is required before '}'.
+1:9-1:10 There should be no space after '{'.
+1:26-1:27 There should be no space before '}'.
+1:31-1:32 A space is required before '}'.
+1:10-1:11 There should be no space before '}'.
+1:11-1:12 A space is required before '}'.
+2:10-2:11 There should be no space before '}'.
+1:9-1:10 A space is required before '}'.
+1:15-1:16 There should be no space before '}'.

@@ -7,8 +7,6 @@
     clippy::missing_errors_doc,
     clippy::match_same_arms
 )]
-pub use crate::eslint_parity::rules::eslint::no_debugger::NoDebugger as EslintParityEslintNoDebugger;
-pub use crate::eslint_parity::rules::eslint::rest_spread_spacing::RestSpreadSpacing as EslintParityEslintRestSpreadSpacing;
 #[cfg(feature = "ruledocs")]
 use crate::rule::RuleInfo;
 pub use crate::rules::eslint::accessor_pairs::AccessorPairs as EslintAccessorPairs;
@@ -1809,8 +1807,498 @@ pub enum RuleEnum {
     VueValidDefineOptions(VueValidDefineOptions),
     VueValidDefineProps(VueValidDefineProps),
     VueValidNextTick(VueValidNextTick),
+    EslintParityBrowserSecurityDetectMixedContent(EslintParityBrowserSecurityDetectMixedContent),
+    EslintParityBrowserSecurityNoAllowArbitraryLoads(
+        EslintParityBrowserSecurityNoAllowArbitraryLoads,
+    ),
+    EslintParityBrowserSecurityNoAngularBypassSanitization(
+        EslintParityBrowserSecurityNoAngularBypassSanitization,
+    ),
+    EslintParityBrowserSecurityNoClickjacking(EslintParityBrowserSecurityNoClickjacking),
+    EslintParityBrowserSecurityNoClientSideAuthLogic(
+        EslintParityBrowserSecurityNoClientSideAuthLogic,
+    ),
+    EslintParityBrowserSecurityNoCookieAuthTokens(EslintParityBrowserSecurityNoCookieAuthTokens),
+    EslintParityBrowserSecurityNoCredentialsInQueryParams(
+        EslintParityBrowserSecurityNoCredentialsInQueryParams,
+    ),
+    EslintParityBrowserSecurityNoDisabledCertificateValidation(
+        EslintParityBrowserSecurityNoDisabledCertificateValidation,
+    ),
+    EslintParityBrowserSecurityNoDocumentCookie(EslintParityBrowserSecurityNoDocumentCookie),
+    EslintParityBrowserSecurityNoDynamicServiceWorkerUrl(
+        EslintParityBrowserSecurityNoDynamicServiceWorkerUrl,
+    ),
+    EslintParityBrowserSecurityNoEval(EslintParityBrowserSecurityNoEval),
+    EslintParityBrowserSecurityNoFilereaderInnerhtml(
+        EslintParityBrowserSecurityNoFilereaderInnerhtml,
+    ),
+    EslintParityBrowserSecurityNoHttpUrls(EslintParityBrowserSecurityNoHttpUrls),
+    EslintParityBrowserSecurityNoIncompleteUrlSanitization(
+        EslintParityBrowserSecurityNoIncompleteUrlSanitization,
+    ),
+    EslintParityBrowserSecurityNoIneffectiveCspDirective(
+        EslintParityBrowserSecurityNoIneffectiveCspDirective,
+    ),
+    EslintParityBrowserSecurityNoInnerhtml(EslintParityBrowserSecurityNoInnerhtml),
+    EslintParityBrowserSecurityNoInsecureRedirects(EslintParityBrowserSecurityNoInsecureRedirects),
+    EslintParityBrowserSecurityNoInsecureWebsocket(EslintParityBrowserSecurityNoInsecureWebsocket),
+    EslintParityBrowserSecurityNoInvalidSriIntegrity(
+        EslintParityBrowserSecurityNoInvalidSriIntegrity,
+    ),
+    EslintParityBrowserSecurityNoJavascriptUrl(EslintParityBrowserSecurityNoJavascriptUrl),
+    EslintParityBrowserSecurityNoJwtInStorage(EslintParityBrowserSecurityNoJwtInStorage),
+    EslintParityBrowserSecurityNoMissingCorsCheck(EslintParityBrowserSecurityNoMissingCorsCheck),
+    EslintParityBrowserSecurityNoMissingCsrfProtection(
+        EslintParityBrowserSecurityNoMissingCsrfProtection,
+    ),
+    EslintParityBrowserSecurityNoMissingSecurityHeaders(
+        EslintParityBrowserSecurityNoMissingSecurityHeaders,
+    ),
+    EslintParityBrowserSecurityNoPasswordInUrl(EslintParityBrowserSecurityNoPasswordInUrl),
+    EslintParityBrowserSecurityNoPermissiveCors(EslintParityBrowserSecurityNoPermissiveCors),
+    EslintParityBrowserSecurityNoPostmessageInnerhtml(
+        EslintParityBrowserSecurityNoPostmessageInnerhtml,
+    ),
+    EslintParityBrowserSecurityNoPostmessageWildcardOrigin(
+        EslintParityBrowserSecurityNoPostmessageWildcardOrigin,
+    ),
+    EslintParityBrowserSecurityNoSensitiveCookieJs(EslintParityBrowserSecurityNoSensitiveCookieJs),
+    EslintParityBrowserSecurityNoSensitiveDataInAnalytics(
+        EslintParityBrowserSecurityNoSensitiveDataInAnalytics,
+    ),
+    EslintParityBrowserSecurityNoSensitiveDataInCache(
+        EslintParityBrowserSecurityNoSensitiveDataInCache,
+    ),
+    EslintParityBrowserSecurityNoSensitiveIndexeddb(
+        EslintParityBrowserSecurityNoSensitiveIndexeddb,
+    ),
+    EslintParityBrowserSecurityNoSensitiveLocalstorage(
+        EslintParityBrowserSecurityNoSensitiveLocalstorage,
+    ),
+    EslintParityBrowserSecurityNoSensitiveSessionstorage(
+        EslintParityBrowserSecurityNoSensitiveSessionstorage,
+    ),
+    EslintParityBrowserSecurityNoTrackingWithoutConsent(
+        EslintParityBrowserSecurityNoTrackingWithoutConsent,
+    ),
+    EslintParityBrowserSecurityNoUnencryptedTransmission(
+        EslintParityBrowserSecurityNoUnencryptedTransmission,
+    ),
+    EslintParityBrowserSecurityNoUnescapedUrlParameter(
+        EslintParityBrowserSecurityNoUnescapedUrlParameter,
+    ),
+    EslintParityBrowserSecurityNoUnsafeDompurifyConfig(
+        EslintParityBrowserSecurityNoUnsafeDompurifyConfig,
+    ),
+    EslintParityBrowserSecurityNoUnsafeEvalCsp(EslintParityBrowserSecurityNoUnsafeEvalCsp),
+    EslintParityBrowserSecurityNoUnsafeInlineCsp(EslintParityBrowserSecurityNoUnsafeInlineCsp),
+    EslintParityBrowserSecurityNoUnvalidatedDeeplinks(
+        EslintParityBrowserSecurityNoUnvalidatedDeeplinks,
+    ),
+    EslintParityBrowserSecurityNoWebsocketEval(EslintParityBrowserSecurityNoWebsocketEval),
+    EslintParityBrowserSecurityNoWebsocketInnerhtml(
+        EslintParityBrowserSecurityNoWebsocketInnerhtml,
+    ),
+    EslintParityBrowserSecurityNoWorkerMessageInnerhtml(
+        EslintParityBrowserSecurityNoWorkerMessageInnerhtml,
+    ),
+    EslintParityBrowserSecurityRequireBlobUrlRevocation(
+        EslintParityBrowserSecurityRequireBlobUrlRevocation,
+    ),
+    EslintParityBrowserSecurityRequireCookieSecureAttrs(
+        EslintParityBrowserSecurityRequireCookieSecureAttrs,
+    ),
+    EslintParityBrowserSecurityRequireCspHeaders(EslintParityBrowserSecurityRequireCspHeaders),
+    EslintParityBrowserSecurityRequireCssEscape(EslintParityBrowserSecurityRequireCssEscape),
+    EslintParityBrowserSecurityRequireHttpsOnly(EslintParityBrowserSecurityRequireHttpsOnly),
+    EslintParityBrowserSecurityRequireMimeTypeValidation(
+        EslintParityBrowserSecurityRequireMimeTypeValidation,
+    ),
+    EslintParityBrowserSecurityRequirePostmessageOriginCheck(
+        EslintParityBrowserSecurityRequirePostmessageOriginCheck,
+    ),
+    EslintParityBrowserSecurityRequireSubresourceIntegrity(
+        EslintParityBrowserSecurityRequireSubresourceIntegrity,
+    ),
+    EslintParityBrowserSecurityRequireUrlValidation(
+        EslintParityBrowserSecurityRequireUrlValidation,
+    ),
+    EslintParityBrowserSecurityRequireWebsocketWss(EslintParityBrowserSecurityRequireWebsocketWss),
+    EslintParityEslintArrayBracketNewline(EslintParityEslintArrayBracketNewline),
+    EslintParityEslintArrayBracketSpacing(EslintParityEslintArrayBracketSpacing),
+    EslintParityEslintArrayElementNewline(EslintParityEslintArrayElementNewline),
+    EslintParityEslintArrowParens(EslintParityEslintArrowParens),
+    EslintParityEslintArrowSpacing(EslintParityEslintArrowSpacing),
+    EslintParityEslintBlockSpacing(EslintParityEslintBlockSpacing),
+    EslintParityEslintBraceStyle(EslintParityEslintBraceStyle),
+    EslintParityEslintCallbackReturn(EslintParityEslintCallbackReturn),
+    EslintParityEslintCamelcase(EslintParityEslintCamelcase),
+    EslintParityEslintCommaDangle(EslintParityEslintCommaDangle),
+    EslintParityEslintCommaSpacing(EslintParityEslintCommaSpacing),
+    EslintParityEslintCommaStyle(EslintParityEslintCommaStyle),
+    EslintParityEslintComputedPropertySpacing(EslintParityEslintComputedPropertySpacing),
+    EslintParityEslintConsistentReturn(EslintParityEslintConsistentReturn),
+    EslintParityEslintConsistentThis(EslintParityEslintConsistentThis),
+    EslintParityEslintDotLocation(EslintParityEslintDotLocation),
+    EslintParityEslintDotNotation(EslintParityEslintDotNotation),
+    EslintParityEslintEolLast(EslintParityEslintEolLast),
+    EslintParityEslintFuncCallSpacing(EslintParityEslintFuncCallSpacing),
+    EslintParityEslintFunctionCallArgumentNewline(EslintParityEslintFunctionCallArgumentNewline),
+    EslintParityEslintFunctionParenNewline(EslintParityEslintFunctionParenNewline),
+    EslintParityEslintGeneratorStarSpacing(EslintParityEslintGeneratorStarSpacing),
+    EslintParityEslintGlobalRequire(EslintParityEslintGlobalRequire),
+    EslintParityEslintHandleCallbackErr(EslintParityEslintHandleCallbackErr),
+    EslintParityEslintIdBlacklist(EslintParityEslintIdBlacklist),
+    EslintParityEslintImplicitArrowLinebreak(EslintParityEslintImplicitArrowLinebreak),
+    EslintParityEslintIndent(EslintParityEslintIndent),
+    EslintParityEslintIndentLegacy(EslintParityEslintIndentLegacy),
+    EslintParityEslintJsxQuotes(EslintParityEslintJsxQuotes),
+    EslintParityEslintKeySpacing(EslintParityEslintKeySpacing),
+    EslintParityEslintKeywordSpacing(EslintParityEslintKeywordSpacing),
+    EslintParityEslintLineCommentPosition(EslintParityEslintLineCommentPosition),
+    EslintParityEslintLinebreakStyle(EslintParityEslintLinebreakStyle),
+    EslintParityEslintLinesAroundComment(EslintParityEslintLinesAroundComment),
+    EslintParityEslintLinesAroundDirective(EslintParityEslintLinesAroundDirective),
+    EslintParityEslintLinesBetweenClassMembers(EslintParityEslintLinesBetweenClassMembers),
+    EslintParityEslintMaxLen(EslintParityEslintMaxLen),
+    EslintParityEslintMaxStatementsPerLine(EslintParityEslintMaxStatementsPerLine),
+    EslintParityEslintMultilineCommentStyle(EslintParityEslintMultilineCommentStyle),
+    EslintParityEslintMultilineTernary(EslintParityEslintMultilineTernary),
+    EslintParityEslintNewParens(EslintParityEslintNewParens),
+    EslintParityEslintNewlineAfterVar(EslintParityEslintNewlineAfterVar),
+    EslintParityEslintNewlineBeforeReturn(EslintParityEslintNewlineBeforeReturn),
+    EslintParityEslintNewlinePerChainedCall(EslintParityEslintNewlinePerChainedCall),
+    EslintParityEslintNoBufferConstructor(EslintParityEslintNoBufferConstructor),
+    EslintParityEslintNoCatchShadow(EslintParityEslintNoCatchShadow),
+    EslintParityEslintNoConfusingArrow(EslintParityEslintNoConfusingArrow),
     EslintParityEslintNoDebugger(EslintParityEslintNoDebugger),
+    EslintParityEslintNoDupeArgs(EslintParityEslintNoDupeArgs),
+    EslintParityEslintNoExtraParens(EslintParityEslintNoExtraParens),
+    EslintParityEslintNoExtraSemi(EslintParityEslintNoExtraSemi),
+    EslintParityEslintNoFloatingDecimal(EslintParityEslintNoFloatingDecimal),
+    EslintParityEslintNoInvalidThis(EslintParityEslintNoInvalidThis),
+    EslintParityEslintNoMixedOperators(EslintParityEslintNoMixedOperators),
+    EslintParityEslintNoMixedRequires(EslintParityEslintNoMixedRequires),
+    EslintParityEslintNoMixedSpacesAndTabs(EslintParityEslintNoMixedSpacesAndTabs),
+    EslintParityEslintNoMultiSpaces(EslintParityEslintNoMultiSpaces),
+    EslintParityEslintNoMultipleEmptyLines(EslintParityEslintNoMultipleEmptyLines),
+    EslintParityEslintNoNativeReassign(EslintParityEslintNoNativeReassign),
+    EslintParityEslintNoNegatedInLhs(EslintParityEslintNoNegatedInLhs),
+    EslintParityEslintNoNewObject(EslintParityEslintNoNewObject),
+    EslintParityEslintNoNewRequire(EslintParityEslintNoNewRequire),
+    EslintParityEslintNoNewSymbol(EslintParityEslintNoNewSymbol),
+    EslintParityEslintNoOctal(EslintParityEslintNoOctal),
+    EslintParityEslintNoOctalEscape(EslintParityEslintNoOctalEscape),
+    EslintParityEslintNoPathConcat(EslintParityEslintNoPathConcat),
+    EslintParityEslintNoProcessEnv(EslintParityEslintNoProcessEnv),
+    EslintParityEslintNoProcessExit(EslintParityEslintNoProcessExit),
+    EslintParityEslintNoRestrictedModules(EslintParityEslintNoRestrictedModules),
+    EslintParityEslintNoRestrictedSyntax(EslintParityEslintNoRestrictedSyntax),
+    EslintParityEslintNoReturnAwait(EslintParityEslintNoReturnAwait),
+    EslintParityEslintNoSpacedFunc(EslintParityEslintNoSpacedFunc),
+    EslintParityEslintNoSync(EslintParityEslintNoSync),
+    EslintParityEslintNoTabs(EslintParityEslintNoTabs),
+    EslintParityEslintNoTrailingSpaces(EslintParityEslintNoTrailingSpaces),
+    EslintParityEslintNoUndefInit(EslintParityEslintNoUndefInit),
+    EslintParityEslintNoWhitespaceBeforeProperty(EslintParityEslintNoWhitespaceBeforeProperty),
+    EslintParityEslintNonblockStatementBodyPosition(
+        EslintParityEslintNonblockStatementBodyPosition,
+    ),
+    EslintParityEslintObjectCurlyNewline(EslintParityEslintObjectCurlyNewline),
+    EslintParityEslintObjectCurlySpacing(EslintParityEslintObjectCurlySpacing),
+    EslintParityEslintObjectPropertyNewline(EslintParityEslintObjectPropertyNewline),
+    EslintParityEslintOneVarDeclarationPerLine(EslintParityEslintOneVarDeclarationPerLine),
+    EslintParityEslintOperatorLinebreak(EslintParityEslintOperatorLinebreak),
+    EslintParityEslintPaddedBlocks(EslintParityEslintPaddedBlocks),
+    EslintParityEslintPaddingLineBetweenStatements(EslintParityEslintPaddingLineBetweenStatements),
+    EslintParityEslintPreferReflect(EslintParityEslintPreferReflect),
+    EslintParityEslintQuoteProps(EslintParityEslintQuoteProps),
+    EslintParityEslintQuotes(EslintParityEslintQuotes),
+    EslintParityEslintRequireAtomicUpdates(EslintParityEslintRequireAtomicUpdates),
     EslintParityEslintRestSpreadSpacing(EslintParityEslintRestSpreadSpacing),
+    EslintParityEslintSemi(EslintParityEslintSemi),
+    EslintParityEslintSemiSpacing(EslintParityEslintSemiSpacing),
+    EslintParityEslintSemiStyle(EslintParityEslintSemiStyle),
+    EslintParityEslintSpaceBeforeBlocks(EslintParityEslintSpaceBeforeBlocks),
+    EslintParityEslintSpaceBeforeFunctionParen(EslintParityEslintSpaceBeforeFunctionParen),
+    EslintParityEslintSpaceInParens(EslintParityEslintSpaceInParens),
+    EslintParityEslintSpaceInfixOps(EslintParityEslintSpaceInfixOps),
+    EslintParityEslintSpaceUnaryOps(EslintParityEslintSpaceUnaryOps),
+    EslintParityEslintSpacedComment(EslintParityEslintSpacedComment),
+    EslintParityEslintStrict(EslintParityEslintStrict),
+    EslintParityEslintSwitchColonSpacing(EslintParityEslintSwitchColonSpacing),
+    EslintParityEslintTemplateCurlySpacing(EslintParityEslintTemplateCurlySpacing),
+    EslintParityEslintTemplateTagSpacing(EslintParityEslintTemplateTagSpacing),
+    EslintParityEslintWrapIife(EslintParityEslintWrapIife),
+    EslintParityEslintWrapRegex(EslintParityEslintWrapRegex),
+    EslintParityEslintYieldStarSpacing(EslintParityEslintYieldStarSpacing),
+    EslintParityEslintReactDomNoDangerouslySetInnerhtml(
+        EslintParityEslintReactDomNoDangerouslySetInnerhtml,
+    ),
+    EslintParityEslintReactDomNoDangerouslySetInnerhtmlWithChildren(
+        EslintParityEslintReactDomNoDangerouslySetInnerhtmlWithChildren,
+    ),
+    EslintParityEslintReactDomNoFindDomNode(EslintParityEslintReactDomNoFindDomNode),
+    EslintParityEslintReactDomNoFlushSync(EslintParityEslintReactDomNoFlushSync),
+    EslintParityEslintReactDomNoHydrate(EslintParityEslintReactDomNoHydrate),
+    EslintParityEslintReactDomNoMissingButtonType(EslintParityEslintReactDomNoMissingButtonType),
+    EslintParityEslintReactDomNoMissingIframeSandbox(
+        EslintParityEslintReactDomNoMissingIframeSandbox,
+    ),
+    EslintParityEslintReactDomNoRender(EslintParityEslintReactDomNoRender),
+    EslintParityEslintReactDomNoRenderReturnValue(EslintParityEslintReactDomNoRenderReturnValue),
+    EslintParityEslintReactDomNoScriptUrl(EslintParityEslintReactDomNoScriptUrl),
+    EslintParityEslintReactDomNoStringStyleProp(EslintParityEslintReactDomNoStringStyleProp),
+    EslintParityEslintReactDomNoUnknownProperty(EslintParityEslintReactDomNoUnknownProperty),
+    EslintParityEslintReactDomNoUnsafeIframeSandbox(
+        EslintParityEslintReactDomNoUnsafeIframeSandbox,
+    ),
+    EslintParityEslintReactDomNoUnsafeTargetBlank(EslintParityEslintReactDomNoUnsafeTargetBlank),
+    EslintParityEslintReactDomNoUseFormState(EslintParityEslintReactDomNoUseFormState),
+    EslintParityEslintReactDomNoVoidElementsWithChildren(
+        EslintParityEslintReactDomNoVoidElementsWithChildren,
+    ),
+    EslintParityEslintReactJsxNoChildrenProp(EslintParityEslintReactJsxNoChildrenProp),
+    EslintParityEslintReactJsxNoChildrenPropWithChildren(
+        EslintParityEslintReactJsxNoChildrenPropWithChildren,
+    ),
+    EslintParityEslintReactJsxNoCommentTextnodes(EslintParityEslintReactJsxNoCommentTextnodes),
+    EslintParityEslintReactJsxNoKeyAfterSpread(EslintParityEslintReactJsxNoKeyAfterSpread),
+    EslintParityEslintReactJsxNoLeakedDollar(EslintParityEslintReactJsxNoLeakedDollar),
+    EslintParityEslintReactJsxNoLeakedSemicolon(EslintParityEslintReactJsxNoLeakedSemicolon),
+    EslintParityEslintReactJsxNoNamespace(EslintParityEslintReactJsxNoNamespace),
+    EslintParityEslintReactJsxNoUselessFragment(EslintParityEslintReactJsxNoUselessFragment),
+    EslintParityEslintReactNamingConventionContextName(
+        EslintParityEslintReactNamingConventionContextName,
+    ),
+    EslintParityEslintReactNamingConventionIdName(EslintParityEslintReactNamingConventionIdName),
+    EslintParityEslintReactNamingConventionRefName(EslintParityEslintReactNamingConventionRefName),
+    EslintParityEslintReactNoAccessStateInSetstate(EslintParityEslintReactNoAccessStateInSetstate),
+    EslintParityEslintReactNoArrayIndexKey(EslintParityEslintReactNoArrayIndexKey),
+    EslintParityEslintReactNoChildrenCount(EslintParityEslintReactNoChildrenCount),
+    EslintParityEslintReactNoChildrenForEach(EslintParityEslintReactNoChildrenForEach),
+    EslintParityEslintReactNoChildrenMap(EslintParityEslintReactNoChildrenMap),
+    EslintParityEslintReactNoChildrenOnly(EslintParityEslintReactNoChildrenOnly),
+    EslintParityEslintReactNoChildrenToArray(EslintParityEslintReactNoChildrenToArray),
+    EslintParityEslintReactNoClassComponent(EslintParityEslintReactNoClassComponent),
+    EslintParityEslintReactNoCloneElement(EslintParityEslintReactNoCloneElement),
+    EslintParityEslintReactNoComponentWillMount(EslintParityEslintReactNoComponentWillMount),
+    EslintParityEslintReactNoComponentWillReceiveProps(
+        EslintParityEslintReactNoComponentWillReceiveProps,
+    ),
+    EslintParityEslintReactNoComponentWillUpdate(EslintParityEslintReactNoComponentWillUpdate),
+    EslintParityEslintReactNoContextProvider(EslintParityEslintReactNoContextProvider),
+    EslintParityEslintReactNoCreateRef(EslintParityEslintReactNoCreateRef),
+    EslintParityEslintReactNoDirectMutationState(EslintParityEslintReactNoDirectMutationState),
+    EslintParityEslintReactNoDuplicateKey(EslintParityEslintReactNoDuplicateKey),
+    EslintParityEslintReactNoForwardRef(EslintParityEslintReactNoForwardRef),
+    EslintParityEslintReactNoMissingComponentDisplayName(
+        EslintParityEslintReactNoMissingComponentDisplayName,
+    ),
+    EslintParityEslintReactNoMissingContextDisplayName(
+        EslintParityEslintReactNoMissingContextDisplayName,
+    ),
+    EslintParityEslintReactNoMissingKey(EslintParityEslintReactNoMissingKey),
+    EslintParityEslintReactNoMisusedCaptureOwnerStack(
+        EslintParityEslintReactNoMisusedCaptureOwnerStack,
+    ),
+    EslintParityEslintReactNoNestedComponentDefinitions(
+        EslintParityEslintReactNoNestedComponentDefinitions,
+    ),
+    EslintParityEslintReactNoNestedLazyComponentDeclarations(
+        EslintParityEslintReactNoNestedLazyComponentDeclarations,
+    ),
+    EslintParityEslintReactNoSetStateInComponentDidMount(
+        EslintParityEslintReactNoSetStateInComponentDidMount,
+    ),
+    EslintParityEslintReactNoSetStateInComponentDidUpdate(
+        EslintParityEslintReactNoSetStateInComponentDidUpdate,
+    ),
+    EslintParityEslintReactNoSetStateInComponentWillUpdate(
+        EslintParityEslintReactNoSetStateInComponentWillUpdate,
+    ),
+    EslintParityEslintReactNoUnnecessaryUsePrefix(EslintParityEslintReactNoUnnecessaryUsePrefix),
+    EslintParityEslintReactNoUnsafeComponentWillMount(
+        EslintParityEslintReactNoUnsafeComponentWillMount,
+    ),
+    EslintParityEslintReactNoUnsafeComponentWillReceiveProps(
+        EslintParityEslintReactNoUnsafeComponentWillReceiveProps,
+    ),
+    EslintParityEslintReactNoUnsafeComponentWillUpdate(
+        EslintParityEslintReactNoUnsafeComponentWillUpdate,
+    ),
+    EslintParityEslintReactNoUnstableContextValue(EslintParityEslintReactNoUnstableContextValue),
+    EslintParityEslintReactNoUnstableDefaultProps(EslintParityEslintReactNoUnstableDefaultProps),
+    EslintParityEslintReactNoUnusedClassComponentMembers(
+        EslintParityEslintReactNoUnusedClassComponentMembers,
+    ),
+    EslintParityEslintReactNoUnusedState(EslintParityEslintReactNoUnusedState),
+    EslintParityEslintReactNoUseContext(EslintParityEslintReactNoUseContext),
+    EslintParityEslintReactRscFunctionDefinition(EslintParityEslintReactRscFunctionDefinition),
+    EslintParityEslintReactWebApiNoLeakedEventListener(
+        EslintParityEslintReactWebApiNoLeakedEventListener,
+    ),
+    EslintParityEslintReactWebApiNoLeakedFetch(EslintParityEslintReactWebApiNoLeakedFetch),
+    EslintParityEslintReactWebApiNoLeakedIntersectionObserver(
+        EslintParityEslintReactWebApiNoLeakedIntersectionObserver,
+    ),
+    EslintParityEslintReactWebApiNoLeakedInterval(EslintParityEslintReactWebApiNoLeakedInterval),
+    EslintParityEslintReactWebApiNoLeakedResizeObserver(
+        EslintParityEslintReactWebApiNoLeakedResizeObserver,
+    ),
+    EslintParityEslintReactWebApiNoLeakedTimeout(EslintParityEslintReactWebApiNoLeakedTimeout),
+    EslintParityExpoNoDynamicEnvVar(EslintParityExpoNoDynamicEnvVar),
+    EslintParityExpoNoEnvVarDestructuring(EslintParityExpoNoEnvVarDestructuring),
+    EslintParityExpoPreferBoxShadow(EslintParityExpoPreferBoxShadow),
+    EslintParityExpoUseDomExports(EslintParityExpoUseDomExports),
+    EslintParityJsxA11YAccessibleEmoji(EslintParityJsxA11YAccessibleEmoji),
+    EslintParityJsxA11YLabelHasFor(EslintParityJsxA11YLabelHasFor),
+    EslintParityJsxA11YNoOnchange(EslintParityJsxA11YNoOnchange),
+    EslintParityLaststanceReactNextAllMemo(EslintParityLaststanceReactNextAllMemo),
+    EslintParityLaststanceReactNextJsxNoUselessFragment(
+        EslintParityLaststanceReactNextJsxNoUselessFragment,
+    ),
+    EslintParityLaststanceReactNextNoContextProvider(
+        EslintParityLaststanceReactNextNoContextProvider,
+    ),
+    EslintParityLaststanceReactNextNoDeoptUseCallback(
+        EslintParityLaststanceReactNextNoDeoptUseCallback,
+    ),
+    EslintParityLaststanceReactNextNoDeoptUseMemo(EslintParityLaststanceReactNextNoDeoptUseMemo),
+    EslintParityLaststanceReactNextNoDirectUseEffect(
+        EslintParityLaststanceReactNextNoDirectUseEffect,
+    ),
+    EslintParityLaststanceReactNextNoDuplicateKey(EslintParityLaststanceReactNextNoDuplicateKey),
+    EslintParityLaststanceReactNextNoForwardRef(EslintParityLaststanceReactNextNoForwardRef),
+    EslintParityLaststanceReactNextNoJsxIife(EslintParityLaststanceReactNextNoJsxIife),
+    EslintParityLaststanceReactNextNoJsxWithoutReturn(
+        EslintParityLaststanceReactNextNoJsxWithoutReturn,
+    ),
+    EslintParityLaststanceReactNextNoMissingButtonType(
+        EslintParityLaststanceReactNextNoMissingButtonType,
+    ),
+    EslintParityLaststanceReactNextNoMissingComponentDisplayName(
+        EslintParityLaststanceReactNextNoMissingComponentDisplayName,
+    ),
+    EslintParityLaststanceReactNextNoMissingKey(EslintParityLaststanceReactNextNoMissingKey),
+    EslintParityLaststanceReactNextNoNestedComponentDefinitions(
+        EslintParityLaststanceReactNextNoNestedComponentDefinitions,
+    ),
+    EslintParityLaststanceReactNextNoPropDrilling(EslintParityLaststanceReactNextNoPropDrilling),
+    EslintParityLaststanceReactNextNoReactContext(EslintParityLaststanceReactNextNoReactContext),
+    EslintParityLaststanceReactNextNoSetStatePropDrilling(
+        EslintParityLaststanceReactNextNoSetStatePropDrilling,
+    ),
+    EslintParityLaststanceReactNextNoUseReducer(EslintParityLaststanceReactNextNoUseReducer),
+    EslintParityLaststanceReactNextPreferStableContextValue(
+        EslintParityLaststanceReactNextPreferStableContextValue,
+    ),
+    EslintParityLaststanceReactNextPreferUsecallbackForMemoizedComponent(
+        EslintParityLaststanceReactNextPreferUsecallbackForMemoizedComponent,
+    ),
+    EslintParityLaststanceReactNextPreferUsecallbackMightWork(
+        EslintParityLaststanceReactNextPreferUsecallbackMightWork,
+    ),
+    EslintParityLaststanceReactNextPreferUsememoForMemoizedComponent(
+        EslintParityLaststanceReactNextPreferUsememoForMemoizedComponent,
+    ),
+    EslintParityLaststanceReactNextPreferUsememoMightWork(
+        EslintParityLaststanceReactNextPreferUsememoMightWork,
+    ),
+    EslintParityNextjsNoLocationAssignRelativeDestination(
+        EslintParityNextjsNoLocationAssignRelativeDestination,
+    ),
+    EslintParitySortKeysCustomOrderExportObjectKeys(
+        EslintParitySortKeysCustomOrderExportObjectKeys,
+    ),
+    EslintParitySortKeysCustomOrderImportObjectKeys(
+        EslintParitySortKeysCustomOrderImportObjectKeys,
+    ),
+    EslintParitySortKeysCustomOrderObjectKeys(EslintParitySortKeysCustomOrderObjectKeys),
+    EslintParitySortKeysCustomOrderTypeKeys(EslintParitySortKeysCustomOrderTypeKeys),
+    EslintParitySortKeysFixSortKeysFix(EslintParitySortKeysFixSortKeysFix),
+    EslintParityStorybookAwaitInteractions(EslintParityStorybookAwaitInteractions),
+    EslintParityStorybookContextInPlayFunction(EslintParityStorybookContextInPlayFunction),
+    EslintParityStorybookCsfComponent(EslintParityStorybookCsfComponent),
+    EslintParityStorybookDefaultExports(EslintParityStorybookDefaultExports),
+    EslintParityStorybookHierarchySeparator(EslintParityStorybookHierarchySeparator),
+    EslintParityStorybookMetaSatisfiesType(EslintParityStorybookMetaSatisfiesType),
+    EslintParityStorybookNoRedundantStoryName(EslintParityStorybookNoRedundantStoryName),
+    EslintParityStorybookNoRendererPackages(EslintParityStorybookNoRendererPackages),
+    EslintParityStorybookNoStoriesOf(EslintParityStorybookNoStoriesOf),
+    EslintParityStorybookNoTitlePropertyInMeta(EslintParityStorybookNoTitlePropertyInMeta),
+    EslintParityStorybookNoUninstalledAddons(EslintParityStorybookNoUninstalledAddons),
+    EslintParityStorybookPreferPascalCase(EslintParityStorybookPreferPascalCase),
+    EslintParityStorybookStaticCsfProperties(EslintParityStorybookStaticCsfProperties),
+    EslintParityStorybookStoryExports(EslintParityStorybookStoryExports),
+    EslintParityStorybookUseStorybookExpect(EslintParityStorybookUseStorybookExpect),
+    EslintParityStorybookUseStorybookTestingLibrary(
+        EslintParityStorybookUseStorybookTestingLibrary,
+    ),
+    EslintParityEslintReactXNoAccessStateInSetstate(
+        EslintParityEslintReactXNoAccessStateInSetstate,
+    ),
+    EslintParityEslintReactXNoArrayIndexKey(EslintParityEslintReactXNoArrayIndexKey),
+    EslintParityEslintReactXNoChildrenCount(EslintParityEslintReactXNoChildrenCount),
+    EslintParityEslintReactXNoChildrenForEach(EslintParityEslintReactXNoChildrenForEach),
+    EslintParityEslintReactXNoChildrenMap(EslintParityEslintReactXNoChildrenMap),
+    EslintParityEslintReactXNoChildrenOnly(EslintParityEslintReactXNoChildrenOnly),
+    EslintParityEslintReactXNoChildrenToArray(EslintParityEslintReactXNoChildrenToArray),
+    EslintParityEslintReactXNoClassComponent(EslintParityEslintReactXNoClassComponent),
+    EslintParityEslintReactXNoCloneElement(EslintParityEslintReactXNoCloneElement),
+    EslintParityEslintReactXNoComponentWillMount(EslintParityEslintReactXNoComponentWillMount),
+    EslintParityEslintReactXNoComponentWillReceiveProps(
+        EslintParityEslintReactXNoComponentWillReceiveProps,
+    ),
+    EslintParityEslintReactXNoComponentWillUpdate(EslintParityEslintReactXNoComponentWillUpdate),
+    EslintParityEslintReactXNoContextProvider(EslintParityEslintReactXNoContextProvider),
+    EslintParityEslintReactXNoCreateRef(EslintParityEslintReactXNoCreateRef),
+    EslintParityEslintReactXNoDirectMutationState(EslintParityEslintReactXNoDirectMutationState),
+    EslintParityEslintReactXNoDuplicateKey(EslintParityEslintReactXNoDuplicateKey),
+    EslintParityEslintReactXNoForwardRef(EslintParityEslintReactXNoForwardRef),
+    EslintParityEslintReactXNoMissingComponentDisplayName(
+        EslintParityEslintReactXNoMissingComponentDisplayName,
+    ),
+    EslintParityEslintReactXNoMissingContextDisplayName(
+        EslintParityEslintReactXNoMissingContextDisplayName,
+    ),
+    EslintParityEslintReactXNoMissingKey(EslintParityEslintReactXNoMissingKey),
+    EslintParityEslintReactXNoMisusedCaptureOwnerStack(
+        EslintParityEslintReactXNoMisusedCaptureOwnerStack,
+    ),
+    EslintParityEslintReactXNoNestedComponentDefinitions(
+        EslintParityEslintReactXNoNestedComponentDefinitions,
+    ),
+    EslintParityEslintReactXNoNestedLazyComponentDeclarations(
+        EslintParityEslintReactXNoNestedLazyComponentDeclarations,
+    ),
+    EslintParityEslintReactXNoSetStateInComponentDidMount(
+        EslintParityEslintReactXNoSetStateInComponentDidMount,
+    ),
+    EslintParityEslintReactXNoSetStateInComponentDidUpdate(
+        EslintParityEslintReactXNoSetStateInComponentDidUpdate,
+    ),
+    EslintParityEslintReactXNoSetStateInComponentWillUpdate(
+        EslintParityEslintReactXNoSetStateInComponentWillUpdate,
+    ),
+    EslintParityEslintReactXNoUnnecessaryUsePrefix(EslintParityEslintReactXNoUnnecessaryUsePrefix),
+    EslintParityEslintReactXNoUnsafeComponentWillMount(
+        EslintParityEslintReactXNoUnsafeComponentWillMount,
+    ),
+    EslintParityEslintReactXNoUnsafeComponentWillReceiveProps(
+        EslintParityEslintReactXNoUnsafeComponentWillReceiveProps,
+    ),
+    EslintParityEslintReactXNoUnsafeComponentWillUpdate(
+        EslintParityEslintReactXNoUnsafeComponentWillUpdate,
+    ),
+    EslintParityEslintReactXNoUnstableContextValue(EslintParityEslintReactXNoUnstableContextValue),
+    EslintParityEslintReactXNoUnstableDefaultProps(EslintParityEslintReactXNoUnstableDefaultProps),
+    EslintParityEslintReactXNoUnusedClassComponentMembers(
+        EslintParityEslintReactXNoUnusedClassComponentMembers,
+    ),
+    EslintParityEslintReactXNoUnusedState(EslintParityEslintReactXNoUnusedState),
+    EslintParityEslintReactXNoUseContext(EslintParityEslintReactXNoUseContext),
 }
 const IMPORT_CONSISTENT_TYPE_SPECIFIER_STYLE_ID: usize = 0usize;
 const IMPORT_DEFAULT_ID: usize = 1usize;
@@ -2701,10 +3189,327 @@ const VUE_VALID_DEFINE_EMITS_ID: usize = 885usize;
 const VUE_VALID_DEFINE_OPTIONS_ID: usize = 886usize;
 const VUE_VALID_DEFINE_PROPS_ID: usize = 887usize;
 const VUE_VALID_NEXT_TICK_ID: usize = 888usize;
-const ESLINT_PARITY_ESLINT_NO_DEBUGGER_ID: usize = 889usize;
-const ESLINT_PARITY_ESLINT_REST_SPREAD_SPACING_ID: usize = 890usize;
+const ESLINT_PARITY_BROWSER_SECURITY_DETECT_MIXED_CONTENT_ID: usize = 889usize;
+const ESLINT_PARITY_BROWSER_SECURITY_NO_ALLOW_ARBITRARY_LOADS_ID: usize = 890usize;
+const ESLINT_PARITY_BROWSER_SECURITY_NO_ANGULAR_BYPASS_SANITIZATION_ID: usize = 891usize;
+const ESLINT_PARITY_BROWSER_SECURITY_NO_CLICKJACKING_ID: usize = 892usize;
+const ESLINT_PARITY_BROWSER_SECURITY_NO_CLIENT_SIDE_AUTH_LOGIC_ID: usize = 893usize;
+const ESLINT_PARITY_BROWSER_SECURITY_NO_COOKIE_AUTH_TOKENS_ID: usize = 894usize;
+const ESLINT_PARITY_BROWSER_SECURITY_NO_CREDENTIALS_IN_QUERY_PARAMS_ID: usize = 895usize;
+const ESLINT_PARITY_BROWSER_SECURITY_NO_DISABLED_CERTIFICATE_VALIDATION_ID: usize = 896usize;
+const ESLINT_PARITY_BROWSER_SECURITY_NO_DOCUMENT_COOKIE_ID: usize = 897usize;
+const ESLINT_PARITY_BROWSER_SECURITY_NO_DYNAMIC_SERVICE_WORKER_URL_ID: usize = 898usize;
+const ESLINT_PARITY_BROWSER_SECURITY_NO_EVAL_ID: usize = 899usize;
+const ESLINT_PARITY_BROWSER_SECURITY_NO_FILEREADER_INNERHTML_ID: usize = 900usize;
+const ESLINT_PARITY_BROWSER_SECURITY_NO_HTTP_URLS_ID: usize = 901usize;
+const ESLINT_PARITY_BROWSER_SECURITY_NO_INCOMPLETE_URL_SANITIZATION_ID: usize = 902usize;
+const ESLINT_PARITY_BROWSER_SECURITY_NO_INEFFECTIVE_CSP_DIRECTIVE_ID: usize = 903usize;
+const ESLINT_PARITY_BROWSER_SECURITY_NO_INNERHTML_ID: usize = 904usize;
+const ESLINT_PARITY_BROWSER_SECURITY_NO_INSECURE_REDIRECTS_ID: usize = 905usize;
+const ESLINT_PARITY_BROWSER_SECURITY_NO_INSECURE_WEBSOCKET_ID: usize = 906usize;
+const ESLINT_PARITY_BROWSER_SECURITY_NO_INVALID_SRI_INTEGRITY_ID: usize = 907usize;
+const ESLINT_PARITY_BROWSER_SECURITY_NO_JAVASCRIPT_URL_ID: usize = 908usize;
+const ESLINT_PARITY_BROWSER_SECURITY_NO_JWT_IN_STORAGE_ID: usize = 909usize;
+const ESLINT_PARITY_BROWSER_SECURITY_NO_MISSING_CORS_CHECK_ID: usize = 910usize;
+const ESLINT_PARITY_BROWSER_SECURITY_NO_MISSING_CSRF_PROTECTION_ID: usize = 911usize;
+const ESLINT_PARITY_BROWSER_SECURITY_NO_MISSING_SECURITY_HEADERS_ID: usize = 912usize;
+const ESLINT_PARITY_BROWSER_SECURITY_NO_PASSWORD_IN_URL_ID: usize = 913usize;
+const ESLINT_PARITY_BROWSER_SECURITY_NO_PERMISSIVE_CORS_ID: usize = 914usize;
+const ESLINT_PARITY_BROWSER_SECURITY_NO_POSTMESSAGE_INNERHTML_ID: usize = 915usize;
+const ESLINT_PARITY_BROWSER_SECURITY_NO_POSTMESSAGE_WILDCARD_ORIGIN_ID: usize = 916usize;
+const ESLINT_PARITY_BROWSER_SECURITY_NO_SENSITIVE_COOKIE_JS_ID: usize = 917usize;
+const ESLINT_PARITY_BROWSER_SECURITY_NO_SENSITIVE_DATA_IN_ANALYTICS_ID: usize = 918usize;
+const ESLINT_PARITY_BROWSER_SECURITY_NO_SENSITIVE_DATA_IN_CACHE_ID: usize = 919usize;
+const ESLINT_PARITY_BROWSER_SECURITY_NO_SENSITIVE_INDEXEDDB_ID: usize = 920usize;
+const ESLINT_PARITY_BROWSER_SECURITY_NO_SENSITIVE_LOCALSTORAGE_ID: usize = 921usize;
+const ESLINT_PARITY_BROWSER_SECURITY_NO_SENSITIVE_SESSIONSTORAGE_ID: usize = 922usize;
+const ESLINT_PARITY_BROWSER_SECURITY_NO_TRACKING_WITHOUT_CONSENT_ID: usize = 923usize;
+const ESLINT_PARITY_BROWSER_SECURITY_NO_UNENCRYPTED_TRANSMISSION_ID: usize = 924usize;
+const ESLINT_PARITY_BROWSER_SECURITY_NO_UNESCAPED_URL_PARAMETER_ID: usize = 925usize;
+const ESLINT_PARITY_BROWSER_SECURITY_NO_UNSAFE_DOMPURIFY_CONFIG_ID: usize = 926usize;
+const ESLINT_PARITY_BROWSER_SECURITY_NO_UNSAFE_EVAL_CSP_ID: usize = 927usize;
+const ESLINT_PARITY_BROWSER_SECURITY_NO_UNSAFE_INLINE_CSP_ID: usize = 928usize;
+const ESLINT_PARITY_BROWSER_SECURITY_NO_UNVALIDATED_DEEPLINKS_ID: usize = 929usize;
+const ESLINT_PARITY_BROWSER_SECURITY_NO_WEBSOCKET_EVAL_ID: usize = 930usize;
+const ESLINT_PARITY_BROWSER_SECURITY_NO_WEBSOCKET_INNERHTML_ID: usize = 931usize;
+const ESLINT_PARITY_BROWSER_SECURITY_NO_WORKER_MESSAGE_INNERHTML_ID: usize = 932usize;
+const ESLINT_PARITY_BROWSER_SECURITY_REQUIRE_BLOB_URL_REVOCATION_ID: usize = 933usize;
+const ESLINT_PARITY_BROWSER_SECURITY_REQUIRE_COOKIE_SECURE_ATTRS_ID: usize = 934usize;
+const ESLINT_PARITY_BROWSER_SECURITY_REQUIRE_CSP_HEADERS_ID: usize = 935usize;
+const ESLINT_PARITY_BROWSER_SECURITY_REQUIRE_CSS_ESCAPE_ID: usize = 936usize;
+const ESLINT_PARITY_BROWSER_SECURITY_REQUIRE_HTTPS_ONLY_ID: usize = 937usize;
+const ESLINT_PARITY_BROWSER_SECURITY_REQUIRE_MIME_TYPE_VALIDATION_ID: usize = 938usize;
+const ESLINT_PARITY_BROWSER_SECURITY_REQUIRE_POSTMESSAGE_ORIGIN_CHECK_ID: usize = 939usize;
+const ESLINT_PARITY_BROWSER_SECURITY_REQUIRE_SUBRESOURCE_INTEGRITY_ID: usize = 940usize;
+const ESLINT_PARITY_BROWSER_SECURITY_REQUIRE_URL_VALIDATION_ID: usize = 941usize;
+const ESLINT_PARITY_BROWSER_SECURITY_REQUIRE_WEBSOCKET_WSS_ID: usize = 942usize;
+const ESLINT_PARITY_ESLINT_ARRAY_BRACKET_NEWLINE_ID: usize = 943usize;
+const ESLINT_PARITY_ESLINT_ARRAY_BRACKET_SPACING_ID: usize = 944usize;
+const ESLINT_PARITY_ESLINT_ARRAY_ELEMENT_NEWLINE_ID: usize = 945usize;
+const ESLINT_PARITY_ESLINT_ARROW_PARENS_ID: usize = 946usize;
+const ESLINT_PARITY_ESLINT_ARROW_SPACING_ID: usize = 947usize;
+const ESLINT_PARITY_ESLINT_BLOCK_SPACING_ID: usize = 948usize;
+const ESLINT_PARITY_ESLINT_BRACE_STYLE_ID: usize = 949usize;
+const ESLINT_PARITY_ESLINT_CALLBACK_RETURN_ID: usize = 950usize;
+const ESLINT_PARITY_ESLINT_CAMELCASE_ID: usize = 951usize;
+const ESLINT_PARITY_ESLINT_COMMA_DANGLE_ID: usize = 952usize;
+const ESLINT_PARITY_ESLINT_COMMA_SPACING_ID: usize = 953usize;
+const ESLINT_PARITY_ESLINT_COMMA_STYLE_ID: usize = 954usize;
+const ESLINT_PARITY_ESLINT_COMPUTED_PROPERTY_SPACING_ID: usize = 955usize;
+const ESLINT_PARITY_ESLINT_CONSISTENT_RETURN_ID: usize = 956usize;
+const ESLINT_PARITY_ESLINT_CONSISTENT_THIS_ID: usize = 957usize;
+const ESLINT_PARITY_ESLINT_DOT_LOCATION_ID: usize = 958usize;
+const ESLINT_PARITY_ESLINT_DOT_NOTATION_ID: usize = 959usize;
+const ESLINT_PARITY_ESLINT_EOL_LAST_ID: usize = 960usize;
+const ESLINT_PARITY_ESLINT_FUNC_CALL_SPACING_ID: usize = 961usize;
+const ESLINT_PARITY_ESLINT_FUNCTION_CALL_ARGUMENT_NEWLINE_ID: usize = 962usize;
+const ESLINT_PARITY_ESLINT_FUNCTION_PAREN_NEWLINE_ID: usize = 963usize;
+const ESLINT_PARITY_ESLINT_GENERATOR_STAR_SPACING_ID: usize = 964usize;
+const ESLINT_PARITY_ESLINT_GLOBAL_REQUIRE_ID: usize = 965usize;
+const ESLINT_PARITY_ESLINT_HANDLE_CALLBACK_ERR_ID: usize = 966usize;
+const ESLINT_PARITY_ESLINT_ID_BLACKLIST_ID: usize = 967usize;
+const ESLINT_PARITY_ESLINT_IMPLICIT_ARROW_LINEBREAK_ID: usize = 968usize;
+const ESLINT_PARITY_ESLINT_INDENT_ID: usize = 969usize;
+const ESLINT_PARITY_ESLINT_INDENT_LEGACY_ID: usize = 970usize;
+const ESLINT_PARITY_ESLINT_JSX_QUOTES_ID: usize = 971usize;
+const ESLINT_PARITY_ESLINT_KEY_SPACING_ID: usize = 972usize;
+const ESLINT_PARITY_ESLINT_KEYWORD_SPACING_ID: usize = 973usize;
+const ESLINT_PARITY_ESLINT_LINE_COMMENT_POSITION_ID: usize = 974usize;
+const ESLINT_PARITY_ESLINT_LINEBREAK_STYLE_ID: usize = 975usize;
+const ESLINT_PARITY_ESLINT_LINES_AROUND_COMMENT_ID: usize = 976usize;
+const ESLINT_PARITY_ESLINT_LINES_AROUND_DIRECTIVE_ID: usize = 977usize;
+const ESLINT_PARITY_ESLINT_LINES_BETWEEN_CLASS_MEMBERS_ID: usize = 978usize;
+const ESLINT_PARITY_ESLINT_MAX_LEN_ID: usize = 979usize;
+const ESLINT_PARITY_ESLINT_MAX_STATEMENTS_PER_LINE_ID: usize = 980usize;
+const ESLINT_PARITY_ESLINT_MULTILINE_COMMENT_STYLE_ID: usize = 981usize;
+const ESLINT_PARITY_ESLINT_MULTILINE_TERNARY_ID: usize = 982usize;
+const ESLINT_PARITY_ESLINT_NEW_PARENS_ID: usize = 983usize;
+const ESLINT_PARITY_ESLINT_NEWLINE_AFTER_VAR_ID: usize = 984usize;
+const ESLINT_PARITY_ESLINT_NEWLINE_BEFORE_RETURN_ID: usize = 985usize;
+const ESLINT_PARITY_ESLINT_NEWLINE_PER_CHAINED_CALL_ID: usize = 986usize;
+const ESLINT_PARITY_ESLINT_NO_BUFFER_CONSTRUCTOR_ID: usize = 987usize;
+const ESLINT_PARITY_ESLINT_NO_CATCH_SHADOW_ID: usize = 988usize;
+const ESLINT_PARITY_ESLINT_NO_CONFUSING_ARROW_ID: usize = 989usize;
+const ESLINT_PARITY_ESLINT_NO_DEBUGGER_ID: usize = 990usize;
+const ESLINT_PARITY_ESLINT_NO_DUPE_ARGS_ID: usize = 991usize;
+const ESLINT_PARITY_ESLINT_NO_EXTRA_PARENS_ID: usize = 992usize;
+const ESLINT_PARITY_ESLINT_NO_EXTRA_SEMI_ID: usize = 993usize;
+const ESLINT_PARITY_ESLINT_NO_FLOATING_DECIMAL_ID: usize = 994usize;
+const ESLINT_PARITY_ESLINT_NO_INVALID_THIS_ID: usize = 995usize;
+const ESLINT_PARITY_ESLINT_NO_MIXED_OPERATORS_ID: usize = 996usize;
+const ESLINT_PARITY_ESLINT_NO_MIXED_REQUIRES_ID: usize = 997usize;
+const ESLINT_PARITY_ESLINT_NO_MIXED_SPACES_AND_TABS_ID: usize = 998usize;
+const ESLINT_PARITY_ESLINT_NO_MULTI_SPACES_ID: usize = 999usize;
+const ESLINT_PARITY_ESLINT_NO_MULTIPLE_EMPTY_LINES_ID: usize = 1000usize;
+const ESLINT_PARITY_ESLINT_NO_NATIVE_REASSIGN_ID: usize = 1001usize;
+const ESLINT_PARITY_ESLINT_NO_NEGATED_IN_LHS_ID: usize = 1002usize;
+const ESLINT_PARITY_ESLINT_NO_NEW_OBJECT_ID: usize = 1003usize;
+const ESLINT_PARITY_ESLINT_NO_NEW_REQUIRE_ID: usize = 1004usize;
+const ESLINT_PARITY_ESLINT_NO_NEW_SYMBOL_ID: usize = 1005usize;
+const ESLINT_PARITY_ESLINT_NO_OCTAL_ID: usize = 1006usize;
+const ESLINT_PARITY_ESLINT_NO_OCTAL_ESCAPE_ID: usize = 1007usize;
+const ESLINT_PARITY_ESLINT_NO_PATH_CONCAT_ID: usize = 1008usize;
+const ESLINT_PARITY_ESLINT_NO_PROCESS_ENV_ID: usize = 1009usize;
+const ESLINT_PARITY_ESLINT_NO_PROCESS_EXIT_ID: usize = 1010usize;
+const ESLINT_PARITY_ESLINT_NO_RESTRICTED_MODULES_ID: usize = 1011usize;
+const ESLINT_PARITY_ESLINT_NO_RESTRICTED_SYNTAX_ID: usize = 1012usize;
+const ESLINT_PARITY_ESLINT_NO_RETURN_AWAIT_ID: usize = 1013usize;
+const ESLINT_PARITY_ESLINT_NO_SPACED_FUNC_ID: usize = 1014usize;
+const ESLINT_PARITY_ESLINT_NO_SYNC_ID: usize = 1015usize;
+const ESLINT_PARITY_ESLINT_NO_TABS_ID: usize = 1016usize;
+const ESLINT_PARITY_ESLINT_NO_TRAILING_SPACES_ID: usize = 1017usize;
+const ESLINT_PARITY_ESLINT_NO_UNDEF_INIT_ID: usize = 1018usize;
+const ESLINT_PARITY_ESLINT_NO_WHITESPACE_BEFORE_PROPERTY_ID: usize = 1019usize;
+const ESLINT_PARITY_ESLINT_NONBLOCK_STATEMENT_BODY_POSITION_ID: usize = 1020usize;
+const ESLINT_PARITY_ESLINT_OBJECT_CURLY_NEWLINE_ID: usize = 1021usize;
+const ESLINT_PARITY_ESLINT_OBJECT_CURLY_SPACING_ID: usize = 1022usize;
+const ESLINT_PARITY_ESLINT_OBJECT_PROPERTY_NEWLINE_ID: usize = 1023usize;
+const ESLINT_PARITY_ESLINT_ONE_VAR_DECLARATION_PER_LINE_ID: usize = 1024usize;
+const ESLINT_PARITY_ESLINT_OPERATOR_LINEBREAK_ID: usize = 1025usize;
+const ESLINT_PARITY_ESLINT_PADDED_BLOCKS_ID: usize = 1026usize;
+const ESLINT_PARITY_ESLINT_PADDING_LINE_BETWEEN_STATEMENTS_ID: usize = 1027usize;
+const ESLINT_PARITY_ESLINT_PREFER_REFLECT_ID: usize = 1028usize;
+const ESLINT_PARITY_ESLINT_QUOTE_PROPS_ID: usize = 1029usize;
+const ESLINT_PARITY_ESLINT_QUOTES_ID: usize = 1030usize;
+const ESLINT_PARITY_ESLINT_REQUIRE_ATOMIC_UPDATES_ID: usize = 1031usize;
+const ESLINT_PARITY_ESLINT_REST_SPREAD_SPACING_ID: usize = 1032usize;
+const ESLINT_PARITY_ESLINT_SEMI_ID: usize = 1033usize;
+const ESLINT_PARITY_ESLINT_SEMI_SPACING_ID: usize = 1034usize;
+const ESLINT_PARITY_ESLINT_SEMI_STYLE_ID: usize = 1035usize;
+const ESLINT_PARITY_ESLINT_SPACE_BEFORE_BLOCKS_ID: usize = 1036usize;
+const ESLINT_PARITY_ESLINT_SPACE_BEFORE_FUNCTION_PAREN_ID: usize = 1037usize;
+const ESLINT_PARITY_ESLINT_SPACE_IN_PARENS_ID: usize = 1038usize;
+const ESLINT_PARITY_ESLINT_SPACE_INFIX_OPS_ID: usize = 1039usize;
+const ESLINT_PARITY_ESLINT_SPACE_UNARY_OPS_ID: usize = 1040usize;
+const ESLINT_PARITY_ESLINT_SPACED_COMMENT_ID: usize = 1041usize;
+const ESLINT_PARITY_ESLINT_STRICT_ID: usize = 1042usize;
+const ESLINT_PARITY_ESLINT_SWITCH_COLON_SPACING_ID: usize = 1043usize;
+const ESLINT_PARITY_ESLINT_TEMPLATE_CURLY_SPACING_ID: usize = 1044usize;
+const ESLINT_PARITY_ESLINT_TEMPLATE_TAG_SPACING_ID: usize = 1045usize;
+const ESLINT_PARITY_ESLINT_WRAP_IIFE_ID: usize = 1046usize;
+const ESLINT_PARITY_ESLINT_WRAP_REGEX_ID: usize = 1047usize;
+const ESLINT_PARITY_ESLINT_YIELD_STAR_SPACING_ID: usize = 1048usize;
+const ESLINT_PARITY_ESLINT_REACT_DOM_NO_DANGEROUSLY_SET_INNERHTML_ID: usize = 1049usize;
+const ESLINT_PARITY_ESLINT_REACT_DOM_NO_DANGEROUSLY_SET_INNERHTML_WITH_CHILDREN_ID: usize =
+    1050usize;
+const ESLINT_PARITY_ESLINT_REACT_DOM_NO_FIND_DOM_NODE_ID: usize = 1051usize;
+const ESLINT_PARITY_ESLINT_REACT_DOM_NO_FLUSH_SYNC_ID: usize = 1052usize;
+const ESLINT_PARITY_ESLINT_REACT_DOM_NO_HYDRATE_ID: usize = 1053usize;
+const ESLINT_PARITY_ESLINT_REACT_DOM_NO_MISSING_BUTTON_TYPE_ID: usize = 1054usize;
+const ESLINT_PARITY_ESLINT_REACT_DOM_NO_MISSING_IFRAME_SANDBOX_ID: usize = 1055usize;
+const ESLINT_PARITY_ESLINT_REACT_DOM_NO_RENDER_ID: usize = 1056usize;
+const ESLINT_PARITY_ESLINT_REACT_DOM_NO_RENDER_RETURN_VALUE_ID: usize = 1057usize;
+const ESLINT_PARITY_ESLINT_REACT_DOM_NO_SCRIPT_URL_ID: usize = 1058usize;
+const ESLINT_PARITY_ESLINT_REACT_DOM_NO_STRING_STYLE_PROP_ID: usize = 1059usize;
+const ESLINT_PARITY_ESLINT_REACT_DOM_NO_UNKNOWN_PROPERTY_ID: usize = 1060usize;
+const ESLINT_PARITY_ESLINT_REACT_DOM_NO_UNSAFE_IFRAME_SANDBOX_ID: usize = 1061usize;
+const ESLINT_PARITY_ESLINT_REACT_DOM_NO_UNSAFE_TARGET_BLANK_ID: usize = 1062usize;
+const ESLINT_PARITY_ESLINT_REACT_DOM_NO_USE_FORM_STATE_ID: usize = 1063usize;
+const ESLINT_PARITY_ESLINT_REACT_DOM_NO_VOID_ELEMENTS_WITH_CHILDREN_ID: usize = 1064usize;
+const ESLINT_PARITY_ESLINT_REACT_JSX_NO_CHILDREN_PROP_ID: usize = 1065usize;
+const ESLINT_PARITY_ESLINT_REACT_JSX_NO_CHILDREN_PROP_WITH_CHILDREN_ID: usize = 1066usize;
+const ESLINT_PARITY_ESLINT_REACT_JSX_NO_COMMENT_TEXTNODES_ID: usize = 1067usize;
+const ESLINT_PARITY_ESLINT_REACT_JSX_NO_KEY_AFTER_SPREAD_ID: usize = 1068usize;
+const ESLINT_PARITY_ESLINT_REACT_JSX_NO_LEAKED_DOLLAR_ID: usize = 1069usize;
+const ESLINT_PARITY_ESLINT_REACT_JSX_NO_LEAKED_SEMICOLON_ID: usize = 1070usize;
+const ESLINT_PARITY_ESLINT_REACT_JSX_NO_NAMESPACE_ID: usize = 1071usize;
+const ESLINT_PARITY_ESLINT_REACT_JSX_NO_USELESS_FRAGMENT_ID: usize = 1072usize;
+const ESLINT_PARITY_ESLINT_REACT_NAMING_CONVENTION_CONTEXT_NAME_ID: usize = 1073usize;
+const ESLINT_PARITY_ESLINT_REACT_NAMING_CONVENTION_ID_NAME_ID: usize = 1074usize;
+const ESLINT_PARITY_ESLINT_REACT_NAMING_CONVENTION_REF_NAME_ID: usize = 1075usize;
+const ESLINT_PARITY_ESLINT_REACT_NO_ACCESS_STATE_IN_SETSTATE_ID: usize = 1076usize;
+const ESLINT_PARITY_ESLINT_REACT_NO_ARRAY_INDEX_KEY_ID: usize = 1077usize;
+const ESLINT_PARITY_ESLINT_REACT_NO_CHILDREN_COUNT_ID: usize = 1078usize;
+const ESLINT_PARITY_ESLINT_REACT_NO_CHILDREN_FOR_EACH_ID: usize = 1079usize;
+const ESLINT_PARITY_ESLINT_REACT_NO_CHILDREN_MAP_ID: usize = 1080usize;
+const ESLINT_PARITY_ESLINT_REACT_NO_CHILDREN_ONLY_ID: usize = 1081usize;
+const ESLINT_PARITY_ESLINT_REACT_NO_CHILDREN_TO_ARRAY_ID: usize = 1082usize;
+const ESLINT_PARITY_ESLINT_REACT_NO_CLASS_COMPONENT_ID: usize = 1083usize;
+const ESLINT_PARITY_ESLINT_REACT_NO_CLONE_ELEMENT_ID: usize = 1084usize;
+const ESLINT_PARITY_ESLINT_REACT_NO_COMPONENT_WILL_MOUNT_ID: usize = 1085usize;
+const ESLINT_PARITY_ESLINT_REACT_NO_COMPONENT_WILL_RECEIVE_PROPS_ID: usize = 1086usize;
+const ESLINT_PARITY_ESLINT_REACT_NO_COMPONENT_WILL_UPDATE_ID: usize = 1087usize;
+const ESLINT_PARITY_ESLINT_REACT_NO_CONTEXT_PROVIDER_ID: usize = 1088usize;
+const ESLINT_PARITY_ESLINT_REACT_NO_CREATE_REF_ID: usize = 1089usize;
+const ESLINT_PARITY_ESLINT_REACT_NO_DIRECT_MUTATION_STATE_ID: usize = 1090usize;
+const ESLINT_PARITY_ESLINT_REACT_NO_DUPLICATE_KEY_ID: usize = 1091usize;
+const ESLINT_PARITY_ESLINT_REACT_NO_FORWARD_REF_ID: usize = 1092usize;
+const ESLINT_PARITY_ESLINT_REACT_NO_MISSING_COMPONENT_DISPLAY_NAME_ID: usize = 1093usize;
+const ESLINT_PARITY_ESLINT_REACT_NO_MISSING_CONTEXT_DISPLAY_NAME_ID: usize = 1094usize;
+const ESLINT_PARITY_ESLINT_REACT_NO_MISSING_KEY_ID: usize = 1095usize;
+const ESLINT_PARITY_ESLINT_REACT_NO_MISUSED_CAPTURE_OWNER_STACK_ID: usize = 1096usize;
+const ESLINT_PARITY_ESLINT_REACT_NO_NESTED_COMPONENT_DEFINITIONS_ID: usize = 1097usize;
+const ESLINT_PARITY_ESLINT_REACT_NO_NESTED_LAZY_COMPONENT_DECLARATIONS_ID: usize = 1098usize;
+const ESLINT_PARITY_ESLINT_REACT_NO_SET_STATE_IN_COMPONENT_DID_MOUNT_ID: usize = 1099usize;
+const ESLINT_PARITY_ESLINT_REACT_NO_SET_STATE_IN_COMPONENT_DID_UPDATE_ID: usize = 1100usize;
+const ESLINT_PARITY_ESLINT_REACT_NO_SET_STATE_IN_COMPONENT_WILL_UPDATE_ID: usize = 1101usize;
+const ESLINT_PARITY_ESLINT_REACT_NO_UNNECESSARY_USE_PREFIX_ID: usize = 1102usize;
+const ESLINT_PARITY_ESLINT_REACT_NO_UNSAFE_COMPONENT_WILL_MOUNT_ID: usize = 1103usize;
+const ESLINT_PARITY_ESLINT_REACT_NO_UNSAFE_COMPONENT_WILL_RECEIVE_PROPS_ID: usize = 1104usize;
+const ESLINT_PARITY_ESLINT_REACT_NO_UNSAFE_COMPONENT_WILL_UPDATE_ID: usize = 1105usize;
+const ESLINT_PARITY_ESLINT_REACT_NO_UNSTABLE_CONTEXT_VALUE_ID: usize = 1106usize;
+const ESLINT_PARITY_ESLINT_REACT_NO_UNSTABLE_DEFAULT_PROPS_ID: usize = 1107usize;
+const ESLINT_PARITY_ESLINT_REACT_NO_UNUSED_CLASS_COMPONENT_MEMBERS_ID: usize = 1108usize;
+const ESLINT_PARITY_ESLINT_REACT_NO_UNUSED_STATE_ID: usize = 1109usize;
+const ESLINT_PARITY_ESLINT_REACT_NO_USE_CONTEXT_ID: usize = 1110usize;
+const ESLINT_PARITY_ESLINT_REACT_RSC_FUNCTION_DEFINITION_ID: usize = 1111usize;
+const ESLINT_PARITY_ESLINT_REACT_WEB_API_NO_LEAKED_EVENT_LISTENER_ID: usize = 1112usize;
+const ESLINT_PARITY_ESLINT_REACT_WEB_API_NO_LEAKED_FETCH_ID: usize = 1113usize;
+const ESLINT_PARITY_ESLINT_REACT_WEB_API_NO_LEAKED_INTERSECTION_OBSERVER_ID: usize = 1114usize;
+const ESLINT_PARITY_ESLINT_REACT_WEB_API_NO_LEAKED_INTERVAL_ID: usize = 1115usize;
+const ESLINT_PARITY_ESLINT_REACT_WEB_API_NO_LEAKED_RESIZE_OBSERVER_ID: usize = 1116usize;
+const ESLINT_PARITY_ESLINT_REACT_WEB_API_NO_LEAKED_TIMEOUT_ID: usize = 1117usize;
+const ESLINT_PARITY_EXPO_NO_DYNAMIC_ENV_VAR_ID: usize = 1118usize;
+const ESLINT_PARITY_EXPO_NO_ENV_VAR_DESTRUCTURING_ID: usize = 1119usize;
+const ESLINT_PARITY_EXPO_PREFER_BOX_SHADOW_ID: usize = 1120usize;
+const ESLINT_PARITY_EXPO_USE_DOM_EXPORTS_ID: usize = 1121usize;
+const ESLINT_PARITY_JSX_A_11_Y_ACCESSIBLE_EMOJI_ID: usize = 1122usize;
+const ESLINT_PARITY_JSX_A_11_Y_LABEL_HAS_FOR_ID: usize = 1123usize;
+const ESLINT_PARITY_JSX_A_11_Y_NO_ONCHANGE_ID: usize = 1124usize;
+const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_ALL_MEMO_ID: usize = 1125usize;
+const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_JSX_NO_USELESS_FRAGMENT_ID: usize = 1126usize;
+const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_CONTEXT_PROVIDER_ID: usize = 1127usize;
+const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_DEOPT_USE_CALLBACK_ID: usize = 1128usize;
+const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_DEOPT_USE_MEMO_ID: usize = 1129usize;
+const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_DIRECT_USE_EFFECT_ID: usize = 1130usize;
+const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_DUPLICATE_KEY_ID: usize = 1131usize;
+const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_FORWARD_REF_ID: usize = 1132usize;
+const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_JSX_IIFE_ID: usize = 1133usize;
+const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_JSX_WITHOUT_RETURN_ID: usize = 1134usize;
+const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_MISSING_BUTTON_TYPE_ID: usize = 1135usize;
+const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_MISSING_COMPONENT_DISPLAY_NAME_ID: usize = 1136usize;
+const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_MISSING_KEY_ID: usize = 1137usize;
+const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_NESTED_COMPONENT_DEFINITIONS_ID: usize = 1138usize;
+const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_PROP_DRILLING_ID: usize = 1139usize;
+const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_REACT_CONTEXT_ID: usize = 1140usize;
+const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_SET_STATE_PROP_DRILLING_ID: usize = 1141usize;
+const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_USE_REDUCER_ID: usize = 1142usize;
+const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_PREFER_STABLE_CONTEXT_VALUE_ID: usize = 1143usize;
+const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_PREFER_USECALLBACK_FOR_MEMOIZED_COMPONENT_ID: usize =
+    1144usize;
+const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_PREFER_USECALLBACK_MIGHT_WORK_ID: usize = 1145usize;
+const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_PREFER_USEMEMO_FOR_MEMOIZED_COMPONENT_ID: usize =
+    1146usize;
+const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_PREFER_USEMEMO_MIGHT_WORK_ID: usize = 1147usize;
+const ESLINT_PARITY_NEXTJS_NO_LOCATION_ASSIGN_RELATIVE_DESTINATION_ID: usize = 1148usize;
+const ESLINT_PARITY_SORT_KEYS_CUSTOM_ORDER_EXPORT_OBJECT_KEYS_ID: usize = 1149usize;
+const ESLINT_PARITY_SORT_KEYS_CUSTOM_ORDER_IMPORT_OBJECT_KEYS_ID: usize = 1150usize;
+const ESLINT_PARITY_SORT_KEYS_CUSTOM_ORDER_OBJECT_KEYS_ID: usize = 1151usize;
+const ESLINT_PARITY_SORT_KEYS_CUSTOM_ORDER_TYPE_KEYS_ID: usize = 1152usize;
+const ESLINT_PARITY_SORT_KEYS_FIX_SORT_KEYS_FIX_ID: usize = 1153usize;
+const ESLINT_PARITY_STORYBOOK_AWAIT_INTERACTIONS_ID: usize = 1154usize;
+const ESLINT_PARITY_STORYBOOK_CONTEXT_IN_PLAY_FUNCTION_ID: usize = 1155usize;
+const ESLINT_PARITY_STORYBOOK_CSF_COMPONENT_ID: usize = 1156usize;
+const ESLINT_PARITY_STORYBOOK_DEFAULT_EXPORTS_ID: usize = 1157usize;
+const ESLINT_PARITY_STORYBOOK_HIERARCHY_SEPARATOR_ID: usize = 1158usize;
+const ESLINT_PARITY_STORYBOOK_META_SATISFIES_TYPE_ID: usize = 1159usize;
+const ESLINT_PARITY_STORYBOOK_NO_REDUNDANT_STORY_NAME_ID: usize = 1160usize;
+const ESLINT_PARITY_STORYBOOK_NO_RENDERER_PACKAGES_ID: usize = 1161usize;
+const ESLINT_PARITY_STORYBOOK_NO_STORIES_OF_ID: usize = 1162usize;
+const ESLINT_PARITY_STORYBOOK_NO_TITLE_PROPERTY_IN_META_ID: usize = 1163usize;
+const ESLINT_PARITY_STORYBOOK_NO_UNINSTALLED_ADDONS_ID: usize = 1164usize;
+const ESLINT_PARITY_STORYBOOK_PREFER_PASCAL_CASE_ID: usize = 1165usize;
+const ESLINT_PARITY_STORYBOOK_STATIC_CSF_PROPERTIES_ID: usize = 1166usize;
+const ESLINT_PARITY_STORYBOOK_STORY_EXPORTS_ID: usize = 1167usize;
+const ESLINT_PARITY_STORYBOOK_USE_STORYBOOK_EXPECT_ID: usize = 1168usize;
+const ESLINT_PARITY_STORYBOOK_USE_STORYBOOK_TESTING_LIBRARY_ID: usize = 1169usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_ACCESS_STATE_IN_SETSTATE_ID: usize = 1170usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_ARRAY_INDEX_KEY_ID: usize = 1171usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_COUNT_ID: usize = 1172usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_FOR_EACH_ID: usize = 1173usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_MAP_ID: usize = 1174usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_ONLY_ID: usize = 1175usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_TO_ARRAY_ID: usize = 1176usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_CLASS_COMPONENT_ID: usize = 1177usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_CLONE_ELEMENT_ID: usize = 1178usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_COMPONENT_WILL_MOUNT_ID: usize = 1179usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_COMPONENT_WILL_RECEIVE_PROPS_ID: usize = 1180usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_COMPONENT_WILL_UPDATE_ID: usize = 1181usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_CONTEXT_PROVIDER_ID: usize = 1182usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_CREATE_REF_ID: usize = 1183usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_DIRECT_MUTATION_STATE_ID: usize = 1184usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_DUPLICATE_KEY_ID: usize = 1185usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_FORWARD_REF_ID: usize = 1186usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_MISSING_COMPONENT_DISPLAY_NAME_ID: usize = 1187usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_MISSING_CONTEXT_DISPLAY_NAME_ID: usize = 1188usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_MISSING_KEY_ID: usize = 1189usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_MISUSED_CAPTURE_OWNER_STACK_ID: usize = 1190usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_NESTED_COMPONENT_DEFINITIONS_ID: usize = 1191usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_NESTED_LAZY_COMPONENT_DECLARATIONS_ID: usize = 1192usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_SET_STATE_IN_COMPONENT_DID_MOUNT_ID: usize = 1193usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_SET_STATE_IN_COMPONENT_DID_UPDATE_ID: usize = 1194usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_SET_STATE_IN_COMPONENT_WILL_UPDATE_ID: usize = 1195usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_UNNECESSARY_USE_PREFIX_ID: usize = 1196usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_UNSAFE_COMPONENT_WILL_MOUNT_ID: usize = 1197usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_UNSAFE_COMPONENT_WILL_RECEIVE_PROPS_ID: usize = 1198usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_UNSAFE_COMPONENT_WILL_UPDATE_ID: usize = 1199usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_UNSTABLE_CONTEXT_VALUE_ID: usize = 1200usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_UNSTABLE_DEFAULT_PROPS_ID: usize = 1201usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_UNUSED_CLASS_COMPONENT_MEMBERS_ID: usize = 1202usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_UNUSED_STATE_ID: usize = 1203usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_USE_CONTEXT_ID: usize = 1204usize;
 const UPSTREAM_RULE_COUNT: usize = 889usize;
-static RULE_NAMES: [&str; 891usize] = [
+static RULE_NAMES: [&str; 1205usize] = [
     ImportConsistentTypeSpecifierStyle::NAME,
     ImportDefault::NAME,
     ImportExport::NAME,
@@ -3594,8 +4399,322 @@ static RULE_NAMES: [&str; 891usize] = [
     VueValidDefineOptions::NAME,
     VueValidDefineProps::NAME,
     VueValidNextTick::NAME,
+    EslintParityBrowserSecurityDetectMixedContent::NAME,
+    EslintParityBrowserSecurityNoAllowArbitraryLoads::NAME,
+    EslintParityBrowserSecurityNoAngularBypassSanitization::NAME,
+    EslintParityBrowserSecurityNoClickjacking::NAME,
+    EslintParityBrowserSecurityNoClientSideAuthLogic::NAME,
+    EslintParityBrowserSecurityNoCookieAuthTokens::NAME,
+    EslintParityBrowserSecurityNoCredentialsInQueryParams::NAME,
+    EslintParityBrowserSecurityNoDisabledCertificateValidation::NAME,
+    EslintParityBrowserSecurityNoDocumentCookie::NAME,
+    EslintParityBrowserSecurityNoDynamicServiceWorkerUrl::NAME,
+    EslintParityBrowserSecurityNoEval::NAME,
+    EslintParityBrowserSecurityNoFilereaderInnerhtml::NAME,
+    EslintParityBrowserSecurityNoHttpUrls::NAME,
+    EslintParityBrowserSecurityNoIncompleteUrlSanitization::NAME,
+    EslintParityBrowserSecurityNoIneffectiveCspDirective::NAME,
+    EslintParityBrowserSecurityNoInnerhtml::NAME,
+    EslintParityBrowserSecurityNoInsecureRedirects::NAME,
+    EslintParityBrowserSecurityNoInsecureWebsocket::NAME,
+    EslintParityBrowserSecurityNoInvalidSriIntegrity::NAME,
+    EslintParityBrowserSecurityNoJavascriptUrl::NAME,
+    EslintParityBrowserSecurityNoJwtInStorage::NAME,
+    EslintParityBrowserSecurityNoMissingCorsCheck::NAME,
+    EslintParityBrowserSecurityNoMissingCsrfProtection::NAME,
+    EslintParityBrowserSecurityNoMissingSecurityHeaders::NAME,
+    EslintParityBrowserSecurityNoPasswordInUrl::NAME,
+    EslintParityBrowserSecurityNoPermissiveCors::NAME,
+    EslintParityBrowserSecurityNoPostmessageInnerhtml::NAME,
+    EslintParityBrowserSecurityNoPostmessageWildcardOrigin::NAME,
+    EslintParityBrowserSecurityNoSensitiveCookieJs::NAME,
+    EslintParityBrowserSecurityNoSensitiveDataInAnalytics::NAME,
+    EslintParityBrowserSecurityNoSensitiveDataInCache::NAME,
+    EslintParityBrowserSecurityNoSensitiveIndexeddb::NAME,
+    EslintParityBrowserSecurityNoSensitiveLocalstorage::NAME,
+    EslintParityBrowserSecurityNoSensitiveSessionstorage::NAME,
+    EslintParityBrowserSecurityNoTrackingWithoutConsent::NAME,
+    EslintParityBrowserSecurityNoUnencryptedTransmission::NAME,
+    EslintParityBrowserSecurityNoUnescapedUrlParameter::NAME,
+    EslintParityBrowserSecurityNoUnsafeDompurifyConfig::NAME,
+    EslintParityBrowserSecurityNoUnsafeEvalCsp::NAME,
+    EslintParityBrowserSecurityNoUnsafeInlineCsp::NAME,
+    EslintParityBrowserSecurityNoUnvalidatedDeeplinks::NAME,
+    EslintParityBrowserSecurityNoWebsocketEval::NAME,
+    EslintParityBrowserSecurityNoWebsocketInnerhtml::NAME,
+    EslintParityBrowserSecurityNoWorkerMessageInnerhtml::NAME,
+    EslintParityBrowserSecurityRequireBlobUrlRevocation::NAME,
+    EslintParityBrowserSecurityRequireCookieSecureAttrs::NAME,
+    EslintParityBrowserSecurityRequireCspHeaders::NAME,
+    EslintParityBrowserSecurityRequireCssEscape::NAME,
+    EslintParityBrowserSecurityRequireHttpsOnly::NAME,
+    EslintParityBrowserSecurityRequireMimeTypeValidation::NAME,
+    EslintParityBrowserSecurityRequirePostmessageOriginCheck::NAME,
+    EslintParityBrowserSecurityRequireSubresourceIntegrity::NAME,
+    EslintParityBrowserSecurityRequireUrlValidation::NAME,
+    EslintParityBrowserSecurityRequireWebsocketWss::NAME,
+    EslintParityEslintArrayBracketNewline::NAME,
+    EslintParityEslintArrayBracketSpacing::NAME,
+    EslintParityEslintArrayElementNewline::NAME,
+    EslintParityEslintArrowParens::NAME,
+    EslintParityEslintArrowSpacing::NAME,
+    EslintParityEslintBlockSpacing::NAME,
+    EslintParityEslintBraceStyle::NAME,
+    EslintParityEslintCallbackReturn::NAME,
+    EslintParityEslintCamelcase::NAME,
+    EslintParityEslintCommaDangle::NAME,
+    EslintParityEslintCommaSpacing::NAME,
+    EslintParityEslintCommaStyle::NAME,
+    EslintParityEslintComputedPropertySpacing::NAME,
+    EslintParityEslintConsistentReturn::NAME,
+    EslintParityEslintConsistentThis::NAME,
+    EslintParityEslintDotLocation::NAME,
+    EslintParityEslintDotNotation::NAME,
+    EslintParityEslintEolLast::NAME,
+    EslintParityEslintFuncCallSpacing::NAME,
+    EslintParityEslintFunctionCallArgumentNewline::NAME,
+    EslintParityEslintFunctionParenNewline::NAME,
+    EslintParityEslintGeneratorStarSpacing::NAME,
+    EslintParityEslintGlobalRequire::NAME,
+    EslintParityEslintHandleCallbackErr::NAME,
+    EslintParityEslintIdBlacklist::NAME,
+    EslintParityEslintImplicitArrowLinebreak::NAME,
+    EslintParityEslintIndent::NAME,
+    EslintParityEslintIndentLegacy::NAME,
+    EslintParityEslintJsxQuotes::NAME,
+    EslintParityEslintKeySpacing::NAME,
+    EslintParityEslintKeywordSpacing::NAME,
+    EslintParityEslintLineCommentPosition::NAME,
+    EslintParityEslintLinebreakStyle::NAME,
+    EslintParityEslintLinesAroundComment::NAME,
+    EslintParityEslintLinesAroundDirective::NAME,
+    EslintParityEslintLinesBetweenClassMembers::NAME,
+    EslintParityEslintMaxLen::NAME,
+    EslintParityEslintMaxStatementsPerLine::NAME,
+    EslintParityEslintMultilineCommentStyle::NAME,
+    EslintParityEslintMultilineTernary::NAME,
+    EslintParityEslintNewParens::NAME,
+    EslintParityEslintNewlineAfterVar::NAME,
+    EslintParityEslintNewlineBeforeReturn::NAME,
+    EslintParityEslintNewlinePerChainedCall::NAME,
+    EslintParityEslintNoBufferConstructor::NAME,
+    EslintParityEslintNoCatchShadow::NAME,
+    EslintParityEslintNoConfusingArrow::NAME,
     EslintParityEslintNoDebugger::NAME,
+    EslintParityEslintNoDupeArgs::NAME,
+    EslintParityEslintNoExtraParens::NAME,
+    EslintParityEslintNoExtraSemi::NAME,
+    EslintParityEslintNoFloatingDecimal::NAME,
+    EslintParityEslintNoInvalidThis::NAME,
+    EslintParityEslintNoMixedOperators::NAME,
+    EslintParityEslintNoMixedRequires::NAME,
+    EslintParityEslintNoMixedSpacesAndTabs::NAME,
+    EslintParityEslintNoMultiSpaces::NAME,
+    EslintParityEslintNoMultipleEmptyLines::NAME,
+    EslintParityEslintNoNativeReassign::NAME,
+    EslintParityEslintNoNegatedInLhs::NAME,
+    EslintParityEslintNoNewObject::NAME,
+    EslintParityEslintNoNewRequire::NAME,
+    EslintParityEslintNoNewSymbol::NAME,
+    EslintParityEslintNoOctal::NAME,
+    EslintParityEslintNoOctalEscape::NAME,
+    EslintParityEslintNoPathConcat::NAME,
+    EslintParityEslintNoProcessEnv::NAME,
+    EslintParityEslintNoProcessExit::NAME,
+    EslintParityEslintNoRestrictedModules::NAME,
+    EslintParityEslintNoRestrictedSyntax::NAME,
+    EslintParityEslintNoReturnAwait::NAME,
+    EslintParityEslintNoSpacedFunc::NAME,
+    EslintParityEslintNoSync::NAME,
+    EslintParityEslintNoTabs::NAME,
+    EslintParityEslintNoTrailingSpaces::NAME,
+    EslintParityEslintNoUndefInit::NAME,
+    EslintParityEslintNoWhitespaceBeforeProperty::NAME,
+    EslintParityEslintNonblockStatementBodyPosition::NAME,
+    EslintParityEslintObjectCurlyNewline::NAME,
+    EslintParityEslintObjectCurlySpacing::NAME,
+    EslintParityEslintObjectPropertyNewline::NAME,
+    EslintParityEslintOneVarDeclarationPerLine::NAME,
+    EslintParityEslintOperatorLinebreak::NAME,
+    EslintParityEslintPaddedBlocks::NAME,
+    EslintParityEslintPaddingLineBetweenStatements::NAME,
+    EslintParityEslintPreferReflect::NAME,
+    EslintParityEslintQuoteProps::NAME,
+    EslintParityEslintQuotes::NAME,
+    EslintParityEslintRequireAtomicUpdates::NAME,
     EslintParityEslintRestSpreadSpacing::NAME,
+    EslintParityEslintSemi::NAME,
+    EslintParityEslintSemiSpacing::NAME,
+    EslintParityEslintSemiStyle::NAME,
+    EslintParityEslintSpaceBeforeBlocks::NAME,
+    EslintParityEslintSpaceBeforeFunctionParen::NAME,
+    EslintParityEslintSpaceInParens::NAME,
+    EslintParityEslintSpaceInfixOps::NAME,
+    EslintParityEslintSpaceUnaryOps::NAME,
+    EslintParityEslintSpacedComment::NAME,
+    EslintParityEslintStrict::NAME,
+    EslintParityEslintSwitchColonSpacing::NAME,
+    EslintParityEslintTemplateCurlySpacing::NAME,
+    EslintParityEslintTemplateTagSpacing::NAME,
+    EslintParityEslintWrapIife::NAME,
+    EslintParityEslintWrapRegex::NAME,
+    EslintParityEslintYieldStarSpacing::NAME,
+    EslintParityEslintReactDomNoDangerouslySetInnerhtml::NAME,
+    EslintParityEslintReactDomNoDangerouslySetInnerhtmlWithChildren::NAME,
+    EslintParityEslintReactDomNoFindDomNode::NAME,
+    EslintParityEslintReactDomNoFlushSync::NAME,
+    EslintParityEslintReactDomNoHydrate::NAME,
+    EslintParityEslintReactDomNoMissingButtonType::NAME,
+    EslintParityEslintReactDomNoMissingIframeSandbox::NAME,
+    EslintParityEslintReactDomNoRender::NAME,
+    EslintParityEslintReactDomNoRenderReturnValue::NAME,
+    EslintParityEslintReactDomNoScriptUrl::NAME,
+    EslintParityEslintReactDomNoStringStyleProp::NAME,
+    EslintParityEslintReactDomNoUnknownProperty::NAME,
+    EslintParityEslintReactDomNoUnsafeIframeSandbox::NAME,
+    EslintParityEslintReactDomNoUnsafeTargetBlank::NAME,
+    EslintParityEslintReactDomNoUseFormState::NAME,
+    EslintParityEslintReactDomNoVoidElementsWithChildren::NAME,
+    EslintParityEslintReactJsxNoChildrenProp::NAME,
+    EslintParityEslintReactJsxNoChildrenPropWithChildren::NAME,
+    EslintParityEslintReactJsxNoCommentTextnodes::NAME,
+    EslintParityEslintReactJsxNoKeyAfterSpread::NAME,
+    EslintParityEslintReactJsxNoLeakedDollar::NAME,
+    EslintParityEslintReactJsxNoLeakedSemicolon::NAME,
+    EslintParityEslintReactJsxNoNamespace::NAME,
+    EslintParityEslintReactJsxNoUselessFragment::NAME,
+    EslintParityEslintReactNamingConventionContextName::NAME,
+    EslintParityEslintReactNamingConventionIdName::NAME,
+    EslintParityEslintReactNamingConventionRefName::NAME,
+    EslintParityEslintReactNoAccessStateInSetstate::NAME,
+    EslintParityEslintReactNoArrayIndexKey::NAME,
+    EslintParityEslintReactNoChildrenCount::NAME,
+    EslintParityEslintReactNoChildrenForEach::NAME,
+    EslintParityEslintReactNoChildrenMap::NAME,
+    EslintParityEslintReactNoChildrenOnly::NAME,
+    EslintParityEslintReactNoChildrenToArray::NAME,
+    EslintParityEslintReactNoClassComponent::NAME,
+    EslintParityEslintReactNoCloneElement::NAME,
+    EslintParityEslintReactNoComponentWillMount::NAME,
+    EslintParityEslintReactNoComponentWillReceiveProps::NAME,
+    EslintParityEslintReactNoComponentWillUpdate::NAME,
+    EslintParityEslintReactNoContextProvider::NAME,
+    EslintParityEslintReactNoCreateRef::NAME,
+    EslintParityEslintReactNoDirectMutationState::NAME,
+    EslintParityEslintReactNoDuplicateKey::NAME,
+    EslintParityEslintReactNoForwardRef::NAME,
+    EslintParityEslintReactNoMissingComponentDisplayName::NAME,
+    EslintParityEslintReactNoMissingContextDisplayName::NAME,
+    EslintParityEslintReactNoMissingKey::NAME,
+    EslintParityEslintReactNoMisusedCaptureOwnerStack::NAME,
+    EslintParityEslintReactNoNestedComponentDefinitions::NAME,
+    EslintParityEslintReactNoNestedLazyComponentDeclarations::NAME,
+    EslintParityEslintReactNoSetStateInComponentDidMount::NAME,
+    EslintParityEslintReactNoSetStateInComponentDidUpdate::NAME,
+    EslintParityEslintReactNoSetStateInComponentWillUpdate::NAME,
+    EslintParityEslintReactNoUnnecessaryUsePrefix::NAME,
+    EslintParityEslintReactNoUnsafeComponentWillMount::NAME,
+    EslintParityEslintReactNoUnsafeComponentWillReceiveProps::NAME,
+    EslintParityEslintReactNoUnsafeComponentWillUpdate::NAME,
+    EslintParityEslintReactNoUnstableContextValue::NAME,
+    EslintParityEslintReactNoUnstableDefaultProps::NAME,
+    EslintParityEslintReactNoUnusedClassComponentMembers::NAME,
+    EslintParityEslintReactNoUnusedState::NAME,
+    EslintParityEslintReactNoUseContext::NAME,
+    EslintParityEslintReactRscFunctionDefinition::NAME,
+    EslintParityEslintReactWebApiNoLeakedEventListener::NAME,
+    EslintParityEslintReactWebApiNoLeakedFetch::NAME,
+    EslintParityEslintReactWebApiNoLeakedIntersectionObserver::NAME,
+    EslintParityEslintReactWebApiNoLeakedInterval::NAME,
+    EslintParityEslintReactWebApiNoLeakedResizeObserver::NAME,
+    EslintParityEslintReactWebApiNoLeakedTimeout::NAME,
+    EslintParityExpoNoDynamicEnvVar::NAME,
+    EslintParityExpoNoEnvVarDestructuring::NAME,
+    EslintParityExpoPreferBoxShadow::NAME,
+    EslintParityExpoUseDomExports::NAME,
+    EslintParityJsxA11YAccessibleEmoji::NAME,
+    EslintParityJsxA11YLabelHasFor::NAME,
+    EslintParityJsxA11YNoOnchange::NAME,
+    EslintParityLaststanceReactNextAllMemo::NAME,
+    EslintParityLaststanceReactNextJsxNoUselessFragment::NAME,
+    EslintParityLaststanceReactNextNoContextProvider::NAME,
+    EslintParityLaststanceReactNextNoDeoptUseCallback::NAME,
+    EslintParityLaststanceReactNextNoDeoptUseMemo::NAME,
+    EslintParityLaststanceReactNextNoDirectUseEffect::NAME,
+    EslintParityLaststanceReactNextNoDuplicateKey::NAME,
+    EslintParityLaststanceReactNextNoForwardRef::NAME,
+    EslintParityLaststanceReactNextNoJsxIife::NAME,
+    EslintParityLaststanceReactNextNoJsxWithoutReturn::NAME,
+    EslintParityLaststanceReactNextNoMissingButtonType::NAME,
+    EslintParityLaststanceReactNextNoMissingComponentDisplayName::NAME,
+    EslintParityLaststanceReactNextNoMissingKey::NAME,
+    EslintParityLaststanceReactNextNoNestedComponentDefinitions::NAME,
+    EslintParityLaststanceReactNextNoPropDrilling::NAME,
+    EslintParityLaststanceReactNextNoReactContext::NAME,
+    EslintParityLaststanceReactNextNoSetStatePropDrilling::NAME,
+    EslintParityLaststanceReactNextNoUseReducer::NAME,
+    EslintParityLaststanceReactNextPreferStableContextValue::NAME,
+    EslintParityLaststanceReactNextPreferUsecallbackForMemoizedComponent::NAME,
+    EslintParityLaststanceReactNextPreferUsecallbackMightWork::NAME,
+    EslintParityLaststanceReactNextPreferUsememoForMemoizedComponent::NAME,
+    EslintParityLaststanceReactNextPreferUsememoMightWork::NAME,
+    EslintParityNextjsNoLocationAssignRelativeDestination::NAME,
+    EslintParitySortKeysCustomOrderExportObjectKeys::NAME,
+    EslintParitySortKeysCustomOrderImportObjectKeys::NAME,
+    EslintParitySortKeysCustomOrderObjectKeys::NAME,
+    EslintParitySortKeysCustomOrderTypeKeys::NAME,
+    EslintParitySortKeysFixSortKeysFix::NAME,
+    EslintParityStorybookAwaitInteractions::NAME,
+    EslintParityStorybookContextInPlayFunction::NAME,
+    EslintParityStorybookCsfComponent::NAME,
+    EslintParityStorybookDefaultExports::NAME,
+    EslintParityStorybookHierarchySeparator::NAME,
+    EslintParityStorybookMetaSatisfiesType::NAME,
+    EslintParityStorybookNoRedundantStoryName::NAME,
+    EslintParityStorybookNoRendererPackages::NAME,
+    EslintParityStorybookNoStoriesOf::NAME,
+    EslintParityStorybookNoTitlePropertyInMeta::NAME,
+    EslintParityStorybookNoUninstalledAddons::NAME,
+    EslintParityStorybookPreferPascalCase::NAME,
+    EslintParityStorybookStaticCsfProperties::NAME,
+    EslintParityStorybookStoryExports::NAME,
+    EslintParityStorybookUseStorybookExpect::NAME,
+    EslintParityStorybookUseStorybookTestingLibrary::NAME,
+    "x-no-access-state-in-setstate",
+    "x-no-array-index-key",
+    "x-no-children-count",
+    "x-no-children-for-each",
+    "x-no-children-map",
+    "x-no-children-only",
+    "x-no-children-to-array",
+    "x-no-class-component",
+    "x-no-clone-element",
+    "x-no-component-will-mount",
+    "x-no-component-will-receive-props",
+    "x-no-component-will-update",
+    "x-no-context-provider",
+    "x-no-create-ref",
+    "x-no-direct-mutation-state",
+    "x-no-duplicate-key",
+    "x-no-forward-ref",
+    "x-no-missing-component-display-name",
+    "x-no-missing-context-display-name",
+    "x-no-missing-key",
+    "x-no-misused-capture-owner-stack",
+    "x-no-nested-component-definitions",
+    "x-no-nested-lazy-component-declarations",
+    "x-no-set-state-in-component-did-mount",
+    "x-no-set-state-in-component-did-update",
+    "x-no-set-state-in-component-will-update",
+    "x-no-unnecessary-use-prefix",
+    "x-no-unsafe-component-will-mount",
+    "x-no-unsafe-component-will-receive-props",
+    "x-no-unsafe-component-will-update",
+    "x-no-unstable-context-value",
+    "x-no-unstable-default-props",
+    "x-no-unused-class-component-members",
+    "x-no-unused-state",
+    "x-no-use-context",
 ];
 impl RuleEnum {
     pub fn id(&self) -> usize {
@@ -4631,9 +5750,813 @@ impl RuleEnum {
             Self::VueValidDefineOptions(_) => VUE_VALID_DEFINE_OPTIONS_ID,
             Self::VueValidDefineProps(_) => VUE_VALID_DEFINE_PROPS_ID,
             Self::VueValidNextTick(_) => VUE_VALID_NEXT_TICK_ID,
+            Self::EslintParityBrowserSecurityDetectMixedContent(_) => {
+                ESLINT_PARITY_BROWSER_SECURITY_DETECT_MIXED_CONTENT_ID
+            }
+            Self::EslintParityBrowserSecurityNoAllowArbitraryLoads(_) => {
+                ESLINT_PARITY_BROWSER_SECURITY_NO_ALLOW_ARBITRARY_LOADS_ID
+            }
+            Self::EslintParityBrowserSecurityNoAngularBypassSanitization(_) => {
+                ESLINT_PARITY_BROWSER_SECURITY_NO_ANGULAR_BYPASS_SANITIZATION_ID
+            }
+            Self::EslintParityBrowserSecurityNoClickjacking(_) => {
+                ESLINT_PARITY_BROWSER_SECURITY_NO_CLICKJACKING_ID
+            }
+            Self::EslintParityBrowserSecurityNoClientSideAuthLogic(_) => {
+                ESLINT_PARITY_BROWSER_SECURITY_NO_CLIENT_SIDE_AUTH_LOGIC_ID
+            }
+            Self::EslintParityBrowserSecurityNoCookieAuthTokens(_) => {
+                ESLINT_PARITY_BROWSER_SECURITY_NO_COOKIE_AUTH_TOKENS_ID
+            }
+            Self::EslintParityBrowserSecurityNoCredentialsInQueryParams(_) => {
+                ESLINT_PARITY_BROWSER_SECURITY_NO_CREDENTIALS_IN_QUERY_PARAMS_ID
+            }
+            Self::EslintParityBrowserSecurityNoDisabledCertificateValidation(_) => {
+                ESLINT_PARITY_BROWSER_SECURITY_NO_DISABLED_CERTIFICATE_VALIDATION_ID
+            }
+            Self::EslintParityBrowserSecurityNoDocumentCookie(_) => {
+                ESLINT_PARITY_BROWSER_SECURITY_NO_DOCUMENT_COOKIE_ID
+            }
+            Self::EslintParityBrowserSecurityNoDynamicServiceWorkerUrl(_) => {
+                ESLINT_PARITY_BROWSER_SECURITY_NO_DYNAMIC_SERVICE_WORKER_URL_ID
+            }
+            Self::EslintParityBrowserSecurityNoEval(_) => ESLINT_PARITY_BROWSER_SECURITY_NO_EVAL_ID,
+            Self::EslintParityBrowserSecurityNoFilereaderInnerhtml(_) => {
+                ESLINT_PARITY_BROWSER_SECURITY_NO_FILEREADER_INNERHTML_ID
+            }
+            Self::EslintParityBrowserSecurityNoHttpUrls(_) => {
+                ESLINT_PARITY_BROWSER_SECURITY_NO_HTTP_URLS_ID
+            }
+            Self::EslintParityBrowserSecurityNoIncompleteUrlSanitization(_) => {
+                ESLINT_PARITY_BROWSER_SECURITY_NO_INCOMPLETE_URL_SANITIZATION_ID
+            }
+            Self::EslintParityBrowserSecurityNoIneffectiveCspDirective(_) => {
+                ESLINT_PARITY_BROWSER_SECURITY_NO_INEFFECTIVE_CSP_DIRECTIVE_ID
+            }
+            Self::EslintParityBrowserSecurityNoInnerhtml(_) => {
+                ESLINT_PARITY_BROWSER_SECURITY_NO_INNERHTML_ID
+            }
+            Self::EslintParityBrowserSecurityNoInsecureRedirects(_) => {
+                ESLINT_PARITY_BROWSER_SECURITY_NO_INSECURE_REDIRECTS_ID
+            }
+            Self::EslintParityBrowserSecurityNoInsecureWebsocket(_) => {
+                ESLINT_PARITY_BROWSER_SECURITY_NO_INSECURE_WEBSOCKET_ID
+            }
+            Self::EslintParityBrowserSecurityNoInvalidSriIntegrity(_) => {
+                ESLINT_PARITY_BROWSER_SECURITY_NO_INVALID_SRI_INTEGRITY_ID
+            }
+            Self::EslintParityBrowserSecurityNoJavascriptUrl(_) => {
+                ESLINT_PARITY_BROWSER_SECURITY_NO_JAVASCRIPT_URL_ID
+            }
+            Self::EslintParityBrowserSecurityNoJwtInStorage(_) => {
+                ESLINT_PARITY_BROWSER_SECURITY_NO_JWT_IN_STORAGE_ID
+            }
+            Self::EslintParityBrowserSecurityNoMissingCorsCheck(_) => {
+                ESLINT_PARITY_BROWSER_SECURITY_NO_MISSING_CORS_CHECK_ID
+            }
+            Self::EslintParityBrowserSecurityNoMissingCsrfProtection(_) => {
+                ESLINT_PARITY_BROWSER_SECURITY_NO_MISSING_CSRF_PROTECTION_ID
+            }
+            Self::EslintParityBrowserSecurityNoMissingSecurityHeaders(_) => {
+                ESLINT_PARITY_BROWSER_SECURITY_NO_MISSING_SECURITY_HEADERS_ID
+            }
+            Self::EslintParityBrowserSecurityNoPasswordInUrl(_) => {
+                ESLINT_PARITY_BROWSER_SECURITY_NO_PASSWORD_IN_URL_ID
+            }
+            Self::EslintParityBrowserSecurityNoPermissiveCors(_) => {
+                ESLINT_PARITY_BROWSER_SECURITY_NO_PERMISSIVE_CORS_ID
+            }
+            Self::EslintParityBrowserSecurityNoPostmessageInnerhtml(_) => {
+                ESLINT_PARITY_BROWSER_SECURITY_NO_POSTMESSAGE_INNERHTML_ID
+            }
+            Self::EslintParityBrowserSecurityNoPostmessageWildcardOrigin(_) => {
+                ESLINT_PARITY_BROWSER_SECURITY_NO_POSTMESSAGE_WILDCARD_ORIGIN_ID
+            }
+            Self::EslintParityBrowserSecurityNoSensitiveCookieJs(_) => {
+                ESLINT_PARITY_BROWSER_SECURITY_NO_SENSITIVE_COOKIE_JS_ID
+            }
+            Self::EslintParityBrowserSecurityNoSensitiveDataInAnalytics(_) => {
+                ESLINT_PARITY_BROWSER_SECURITY_NO_SENSITIVE_DATA_IN_ANALYTICS_ID
+            }
+            Self::EslintParityBrowserSecurityNoSensitiveDataInCache(_) => {
+                ESLINT_PARITY_BROWSER_SECURITY_NO_SENSITIVE_DATA_IN_CACHE_ID
+            }
+            Self::EslintParityBrowserSecurityNoSensitiveIndexeddb(_) => {
+                ESLINT_PARITY_BROWSER_SECURITY_NO_SENSITIVE_INDEXEDDB_ID
+            }
+            Self::EslintParityBrowserSecurityNoSensitiveLocalstorage(_) => {
+                ESLINT_PARITY_BROWSER_SECURITY_NO_SENSITIVE_LOCALSTORAGE_ID
+            }
+            Self::EslintParityBrowserSecurityNoSensitiveSessionstorage(_) => {
+                ESLINT_PARITY_BROWSER_SECURITY_NO_SENSITIVE_SESSIONSTORAGE_ID
+            }
+            Self::EslintParityBrowserSecurityNoTrackingWithoutConsent(_) => {
+                ESLINT_PARITY_BROWSER_SECURITY_NO_TRACKING_WITHOUT_CONSENT_ID
+            }
+            Self::EslintParityBrowserSecurityNoUnencryptedTransmission(_) => {
+                ESLINT_PARITY_BROWSER_SECURITY_NO_UNENCRYPTED_TRANSMISSION_ID
+            }
+            Self::EslintParityBrowserSecurityNoUnescapedUrlParameter(_) => {
+                ESLINT_PARITY_BROWSER_SECURITY_NO_UNESCAPED_URL_PARAMETER_ID
+            }
+            Self::EslintParityBrowserSecurityNoUnsafeDompurifyConfig(_) => {
+                ESLINT_PARITY_BROWSER_SECURITY_NO_UNSAFE_DOMPURIFY_CONFIG_ID
+            }
+            Self::EslintParityBrowserSecurityNoUnsafeEvalCsp(_) => {
+                ESLINT_PARITY_BROWSER_SECURITY_NO_UNSAFE_EVAL_CSP_ID
+            }
+            Self::EslintParityBrowserSecurityNoUnsafeInlineCsp(_) => {
+                ESLINT_PARITY_BROWSER_SECURITY_NO_UNSAFE_INLINE_CSP_ID
+            }
+            Self::EslintParityBrowserSecurityNoUnvalidatedDeeplinks(_) => {
+                ESLINT_PARITY_BROWSER_SECURITY_NO_UNVALIDATED_DEEPLINKS_ID
+            }
+            Self::EslintParityBrowserSecurityNoWebsocketEval(_) => {
+                ESLINT_PARITY_BROWSER_SECURITY_NO_WEBSOCKET_EVAL_ID
+            }
+            Self::EslintParityBrowserSecurityNoWebsocketInnerhtml(_) => {
+                ESLINT_PARITY_BROWSER_SECURITY_NO_WEBSOCKET_INNERHTML_ID
+            }
+            Self::EslintParityBrowserSecurityNoWorkerMessageInnerhtml(_) => {
+                ESLINT_PARITY_BROWSER_SECURITY_NO_WORKER_MESSAGE_INNERHTML_ID
+            }
+            Self::EslintParityBrowserSecurityRequireBlobUrlRevocation(_) => {
+                ESLINT_PARITY_BROWSER_SECURITY_REQUIRE_BLOB_URL_REVOCATION_ID
+            }
+            Self::EslintParityBrowserSecurityRequireCookieSecureAttrs(_) => {
+                ESLINT_PARITY_BROWSER_SECURITY_REQUIRE_COOKIE_SECURE_ATTRS_ID
+            }
+            Self::EslintParityBrowserSecurityRequireCspHeaders(_) => {
+                ESLINT_PARITY_BROWSER_SECURITY_REQUIRE_CSP_HEADERS_ID
+            }
+            Self::EslintParityBrowserSecurityRequireCssEscape(_) => {
+                ESLINT_PARITY_BROWSER_SECURITY_REQUIRE_CSS_ESCAPE_ID
+            }
+            Self::EslintParityBrowserSecurityRequireHttpsOnly(_) => {
+                ESLINT_PARITY_BROWSER_SECURITY_REQUIRE_HTTPS_ONLY_ID
+            }
+            Self::EslintParityBrowserSecurityRequireMimeTypeValidation(_) => {
+                ESLINT_PARITY_BROWSER_SECURITY_REQUIRE_MIME_TYPE_VALIDATION_ID
+            }
+            Self::EslintParityBrowserSecurityRequirePostmessageOriginCheck(_) => {
+                ESLINT_PARITY_BROWSER_SECURITY_REQUIRE_POSTMESSAGE_ORIGIN_CHECK_ID
+            }
+            Self::EslintParityBrowserSecurityRequireSubresourceIntegrity(_) => {
+                ESLINT_PARITY_BROWSER_SECURITY_REQUIRE_SUBRESOURCE_INTEGRITY_ID
+            }
+            Self::EslintParityBrowserSecurityRequireUrlValidation(_) => {
+                ESLINT_PARITY_BROWSER_SECURITY_REQUIRE_URL_VALIDATION_ID
+            }
+            Self::EslintParityBrowserSecurityRequireWebsocketWss(_) => {
+                ESLINT_PARITY_BROWSER_SECURITY_REQUIRE_WEBSOCKET_WSS_ID
+            }
+            Self::EslintParityEslintArrayBracketNewline(_) => {
+                ESLINT_PARITY_ESLINT_ARRAY_BRACKET_NEWLINE_ID
+            }
+            Self::EslintParityEslintArrayBracketSpacing(_) => {
+                ESLINT_PARITY_ESLINT_ARRAY_BRACKET_SPACING_ID
+            }
+            Self::EslintParityEslintArrayElementNewline(_) => {
+                ESLINT_PARITY_ESLINT_ARRAY_ELEMENT_NEWLINE_ID
+            }
+            Self::EslintParityEslintArrowParens(_) => ESLINT_PARITY_ESLINT_ARROW_PARENS_ID,
+            Self::EslintParityEslintArrowSpacing(_) => ESLINT_PARITY_ESLINT_ARROW_SPACING_ID,
+            Self::EslintParityEslintBlockSpacing(_) => ESLINT_PARITY_ESLINT_BLOCK_SPACING_ID,
+            Self::EslintParityEslintBraceStyle(_) => ESLINT_PARITY_ESLINT_BRACE_STYLE_ID,
+            Self::EslintParityEslintCallbackReturn(_) => ESLINT_PARITY_ESLINT_CALLBACK_RETURN_ID,
+            Self::EslintParityEslintCamelcase(_) => ESLINT_PARITY_ESLINT_CAMELCASE_ID,
+            Self::EslintParityEslintCommaDangle(_) => ESLINT_PARITY_ESLINT_COMMA_DANGLE_ID,
+            Self::EslintParityEslintCommaSpacing(_) => ESLINT_PARITY_ESLINT_COMMA_SPACING_ID,
+            Self::EslintParityEslintCommaStyle(_) => ESLINT_PARITY_ESLINT_COMMA_STYLE_ID,
+            Self::EslintParityEslintComputedPropertySpacing(_) => {
+                ESLINT_PARITY_ESLINT_COMPUTED_PROPERTY_SPACING_ID
+            }
+            Self::EslintParityEslintConsistentReturn(_) => {
+                ESLINT_PARITY_ESLINT_CONSISTENT_RETURN_ID
+            }
+            Self::EslintParityEslintConsistentThis(_) => ESLINT_PARITY_ESLINT_CONSISTENT_THIS_ID,
+            Self::EslintParityEslintDotLocation(_) => ESLINT_PARITY_ESLINT_DOT_LOCATION_ID,
+            Self::EslintParityEslintDotNotation(_) => ESLINT_PARITY_ESLINT_DOT_NOTATION_ID,
+            Self::EslintParityEslintEolLast(_) => ESLINT_PARITY_ESLINT_EOL_LAST_ID,
+            Self::EslintParityEslintFuncCallSpacing(_) => ESLINT_PARITY_ESLINT_FUNC_CALL_SPACING_ID,
+            Self::EslintParityEslintFunctionCallArgumentNewline(_) => {
+                ESLINT_PARITY_ESLINT_FUNCTION_CALL_ARGUMENT_NEWLINE_ID
+            }
+            Self::EslintParityEslintFunctionParenNewline(_) => {
+                ESLINT_PARITY_ESLINT_FUNCTION_PAREN_NEWLINE_ID
+            }
+            Self::EslintParityEslintGeneratorStarSpacing(_) => {
+                ESLINT_PARITY_ESLINT_GENERATOR_STAR_SPACING_ID
+            }
+            Self::EslintParityEslintGlobalRequire(_) => ESLINT_PARITY_ESLINT_GLOBAL_REQUIRE_ID,
+            Self::EslintParityEslintHandleCallbackErr(_) => {
+                ESLINT_PARITY_ESLINT_HANDLE_CALLBACK_ERR_ID
+            }
+            Self::EslintParityEslintIdBlacklist(_) => ESLINT_PARITY_ESLINT_ID_BLACKLIST_ID,
+            Self::EslintParityEslintImplicitArrowLinebreak(_) => {
+                ESLINT_PARITY_ESLINT_IMPLICIT_ARROW_LINEBREAK_ID
+            }
+            Self::EslintParityEslintIndent(_) => ESLINT_PARITY_ESLINT_INDENT_ID,
+            Self::EslintParityEslintIndentLegacy(_) => ESLINT_PARITY_ESLINT_INDENT_LEGACY_ID,
+            Self::EslintParityEslintJsxQuotes(_) => ESLINT_PARITY_ESLINT_JSX_QUOTES_ID,
+            Self::EslintParityEslintKeySpacing(_) => ESLINT_PARITY_ESLINT_KEY_SPACING_ID,
+            Self::EslintParityEslintKeywordSpacing(_) => ESLINT_PARITY_ESLINT_KEYWORD_SPACING_ID,
+            Self::EslintParityEslintLineCommentPosition(_) => {
+                ESLINT_PARITY_ESLINT_LINE_COMMENT_POSITION_ID
+            }
+            Self::EslintParityEslintLinebreakStyle(_) => ESLINT_PARITY_ESLINT_LINEBREAK_STYLE_ID,
+            Self::EslintParityEslintLinesAroundComment(_) => {
+                ESLINT_PARITY_ESLINT_LINES_AROUND_COMMENT_ID
+            }
+            Self::EslintParityEslintLinesAroundDirective(_) => {
+                ESLINT_PARITY_ESLINT_LINES_AROUND_DIRECTIVE_ID
+            }
+            Self::EslintParityEslintLinesBetweenClassMembers(_) => {
+                ESLINT_PARITY_ESLINT_LINES_BETWEEN_CLASS_MEMBERS_ID
+            }
+            Self::EslintParityEslintMaxLen(_) => ESLINT_PARITY_ESLINT_MAX_LEN_ID,
+            Self::EslintParityEslintMaxStatementsPerLine(_) => {
+                ESLINT_PARITY_ESLINT_MAX_STATEMENTS_PER_LINE_ID
+            }
+            Self::EslintParityEslintMultilineCommentStyle(_) => {
+                ESLINT_PARITY_ESLINT_MULTILINE_COMMENT_STYLE_ID
+            }
+            Self::EslintParityEslintMultilineTernary(_) => {
+                ESLINT_PARITY_ESLINT_MULTILINE_TERNARY_ID
+            }
+            Self::EslintParityEslintNewParens(_) => ESLINT_PARITY_ESLINT_NEW_PARENS_ID,
+            Self::EslintParityEslintNewlineAfterVar(_) => ESLINT_PARITY_ESLINT_NEWLINE_AFTER_VAR_ID,
+            Self::EslintParityEslintNewlineBeforeReturn(_) => {
+                ESLINT_PARITY_ESLINT_NEWLINE_BEFORE_RETURN_ID
+            }
+            Self::EslintParityEslintNewlinePerChainedCall(_) => {
+                ESLINT_PARITY_ESLINT_NEWLINE_PER_CHAINED_CALL_ID
+            }
+            Self::EslintParityEslintNoBufferConstructor(_) => {
+                ESLINT_PARITY_ESLINT_NO_BUFFER_CONSTRUCTOR_ID
+            }
+            Self::EslintParityEslintNoCatchShadow(_) => ESLINT_PARITY_ESLINT_NO_CATCH_SHADOW_ID,
+            Self::EslintParityEslintNoConfusingArrow(_) => {
+                ESLINT_PARITY_ESLINT_NO_CONFUSING_ARROW_ID
+            }
             Self::EslintParityEslintNoDebugger(_) => ESLINT_PARITY_ESLINT_NO_DEBUGGER_ID,
+            Self::EslintParityEslintNoDupeArgs(_) => ESLINT_PARITY_ESLINT_NO_DUPE_ARGS_ID,
+            Self::EslintParityEslintNoExtraParens(_) => ESLINT_PARITY_ESLINT_NO_EXTRA_PARENS_ID,
+            Self::EslintParityEslintNoExtraSemi(_) => ESLINT_PARITY_ESLINT_NO_EXTRA_SEMI_ID,
+            Self::EslintParityEslintNoFloatingDecimal(_) => {
+                ESLINT_PARITY_ESLINT_NO_FLOATING_DECIMAL_ID
+            }
+            Self::EslintParityEslintNoInvalidThis(_) => ESLINT_PARITY_ESLINT_NO_INVALID_THIS_ID,
+            Self::EslintParityEslintNoMixedOperators(_) => {
+                ESLINT_PARITY_ESLINT_NO_MIXED_OPERATORS_ID
+            }
+            Self::EslintParityEslintNoMixedRequires(_) => ESLINT_PARITY_ESLINT_NO_MIXED_REQUIRES_ID,
+            Self::EslintParityEslintNoMixedSpacesAndTabs(_) => {
+                ESLINT_PARITY_ESLINT_NO_MIXED_SPACES_AND_TABS_ID
+            }
+            Self::EslintParityEslintNoMultiSpaces(_) => ESLINT_PARITY_ESLINT_NO_MULTI_SPACES_ID,
+            Self::EslintParityEslintNoMultipleEmptyLines(_) => {
+                ESLINT_PARITY_ESLINT_NO_MULTIPLE_EMPTY_LINES_ID
+            }
+            Self::EslintParityEslintNoNativeReassign(_) => {
+                ESLINT_PARITY_ESLINT_NO_NATIVE_REASSIGN_ID
+            }
+            Self::EslintParityEslintNoNegatedInLhs(_) => ESLINT_PARITY_ESLINT_NO_NEGATED_IN_LHS_ID,
+            Self::EslintParityEslintNoNewObject(_) => ESLINT_PARITY_ESLINT_NO_NEW_OBJECT_ID,
+            Self::EslintParityEslintNoNewRequire(_) => ESLINT_PARITY_ESLINT_NO_NEW_REQUIRE_ID,
+            Self::EslintParityEslintNoNewSymbol(_) => ESLINT_PARITY_ESLINT_NO_NEW_SYMBOL_ID,
+            Self::EslintParityEslintNoOctal(_) => ESLINT_PARITY_ESLINT_NO_OCTAL_ID,
+            Self::EslintParityEslintNoOctalEscape(_) => ESLINT_PARITY_ESLINT_NO_OCTAL_ESCAPE_ID,
+            Self::EslintParityEslintNoPathConcat(_) => ESLINT_PARITY_ESLINT_NO_PATH_CONCAT_ID,
+            Self::EslintParityEslintNoProcessEnv(_) => ESLINT_PARITY_ESLINT_NO_PROCESS_ENV_ID,
+            Self::EslintParityEslintNoProcessExit(_) => ESLINT_PARITY_ESLINT_NO_PROCESS_EXIT_ID,
+            Self::EslintParityEslintNoRestrictedModules(_) => {
+                ESLINT_PARITY_ESLINT_NO_RESTRICTED_MODULES_ID
+            }
+            Self::EslintParityEslintNoRestrictedSyntax(_) => {
+                ESLINT_PARITY_ESLINT_NO_RESTRICTED_SYNTAX_ID
+            }
+            Self::EslintParityEslintNoReturnAwait(_) => ESLINT_PARITY_ESLINT_NO_RETURN_AWAIT_ID,
+            Self::EslintParityEslintNoSpacedFunc(_) => ESLINT_PARITY_ESLINT_NO_SPACED_FUNC_ID,
+            Self::EslintParityEslintNoSync(_) => ESLINT_PARITY_ESLINT_NO_SYNC_ID,
+            Self::EslintParityEslintNoTabs(_) => ESLINT_PARITY_ESLINT_NO_TABS_ID,
+            Self::EslintParityEslintNoTrailingSpaces(_) => {
+                ESLINT_PARITY_ESLINT_NO_TRAILING_SPACES_ID
+            }
+            Self::EslintParityEslintNoUndefInit(_) => ESLINT_PARITY_ESLINT_NO_UNDEF_INIT_ID,
+            Self::EslintParityEslintNoWhitespaceBeforeProperty(_) => {
+                ESLINT_PARITY_ESLINT_NO_WHITESPACE_BEFORE_PROPERTY_ID
+            }
+            Self::EslintParityEslintNonblockStatementBodyPosition(_) => {
+                ESLINT_PARITY_ESLINT_NONBLOCK_STATEMENT_BODY_POSITION_ID
+            }
+            Self::EslintParityEslintObjectCurlyNewline(_) => {
+                ESLINT_PARITY_ESLINT_OBJECT_CURLY_NEWLINE_ID
+            }
+            Self::EslintParityEslintObjectCurlySpacing(_) => {
+                ESLINT_PARITY_ESLINT_OBJECT_CURLY_SPACING_ID
+            }
+            Self::EslintParityEslintObjectPropertyNewline(_) => {
+                ESLINT_PARITY_ESLINT_OBJECT_PROPERTY_NEWLINE_ID
+            }
+            Self::EslintParityEslintOneVarDeclarationPerLine(_) => {
+                ESLINT_PARITY_ESLINT_ONE_VAR_DECLARATION_PER_LINE_ID
+            }
+            Self::EslintParityEslintOperatorLinebreak(_) => {
+                ESLINT_PARITY_ESLINT_OPERATOR_LINEBREAK_ID
+            }
+            Self::EslintParityEslintPaddedBlocks(_) => ESLINT_PARITY_ESLINT_PADDED_BLOCKS_ID,
+            Self::EslintParityEslintPaddingLineBetweenStatements(_) => {
+                ESLINT_PARITY_ESLINT_PADDING_LINE_BETWEEN_STATEMENTS_ID
+            }
+            Self::EslintParityEslintPreferReflect(_) => ESLINT_PARITY_ESLINT_PREFER_REFLECT_ID,
+            Self::EslintParityEslintQuoteProps(_) => ESLINT_PARITY_ESLINT_QUOTE_PROPS_ID,
+            Self::EslintParityEslintQuotes(_) => ESLINT_PARITY_ESLINT_QUOTES_ID,
+            Self::EslintParityEslintRequireAtomicUpdates(_) => {
+                ESLINT_PARITY_ESLINT_REQUIRE_ATOMIC_UPDATES_ID
+            }
             Self::EslintParityEslintRestSpreadSpacing(_) => {
                 ESLINT_PARITY_ESLINT_REST_SPREAD_SPACING_ID
+            }
+            Self::EslintParityEslintSemi(_) => ESLINT_PARITY_ESLINT_SEMI_ID,
+            Self::EslintParityEslintSemiSpacing(_) => ESLINT_PARITY_ESLINT_SEMI_SPACING_ID,
+            Self::EslintParityEslintSemiStyle(_) => ESLINT_PARITY_ESLINT_SEMI_STYLE_ID,
+            Self::EslintParityEslintSpaceBeforeBlocks(_) => {
+                ESLINT_PARITY_ESLINT_SPACE_BEFORE_BLOCKS_ID
+            }
+            Self::EslintParityEslintSpaceBeforeFunctionParen(_) => {
+                ESLINT_PARITY_ESLINT_SPACE_BEFORE_FUNCTION_PAREN_ID
+            }
+            Self::EslintParityEslintSpaceInParens(_) => ESLINT_PARITY_ESLINT_SPACE_IN_PARENS_ID,
+            Self::EslintParityEslintSpaceInfixOps(_) => ESLINT_PARITY_ESLINT_SPACE_INFIX_OPS_ID,
+            Self::EslintParityEslintSpaceUnaryOps(_) => ESLINT_PARITY_ESLINT_SPACE_UNARY_OPS_ID,
+            Self::EslintParityEslintSpacedComment(_) => ESLINT_PARITY_ESLINT_SPACED_COMMENT_ID,
+            Self::EslintParityEslintStrict(_) => ESLINT_PARITY_ESLINT_STRICT_ID,
+            Self::EslintParityEslintSwitchColonSpacing(_) => {
+                ESLINT_PARITY_ESLINT_SWITCH_COLON_SPACING_ID
+            }
+            Self::EslintParityEslintTemplateCurlySpacing(_) => {
+                ESLINT_PARITY_ESLINT_TEMPLATE_CURLY_SPACING_ID
+            }
+            Self::EslintParityEslintTemplateTagSpacing(_) => {
+                ESLINT_PARITY_ESLINT_TEMPLATE_TAG_SPACING_ID
+            }
+            Self::EslintParityEslintWrapIife(_) => ESLINT_PARITY_ESLINT_WRAP_IIFE_ID,
+            Self::EslintParityEslintWrapRegex(_) => ESLINT_PARITY_ESLINT_WRAP_REGEX_ID,
+            Self::EslintParityEslintYieldStarSpacing(_) => {
+                ESLINT_PARITY_ESLINT_YIELD_STAR_SPACING_ID
+            }
+            Self::EslintParityEslintReactDomNoDangerouslySetInnerhtml(_) => {
+                ESLINT_PARITY_ESLINT_REACT_DOM_NO_DANGEROUSLY_SET_INNERHTML_ID
+            }
+            Self::EslintParityEslintReactDomNoDangerouslySetInnerhtmlWithChildren(_) => {
+                ESLINT_PARITY_ESLINT_REACT_DOM_NO_DANGEROUSLY_SET_INNERHTML_WITH_CHILDREN_ID
+            }
+            Self::EslintParityEslintReactDomNoFindDomNode(_) => {
+                ESLINT_PARITY_ESLINT_REACT_DOM_NO_FIND_DOM_NODE_ID
+            }
+            Self::EslintParityEslintReactDomNoFlushSync(_) => {
+                ESLINT_PARITY_ESLINT_REACT_DOM_NO_FLUSH_SYNC_ID
+            }
+            Self::EslintParityEslintReactDomNoHydrate(_) => {
+                ESLINT_PARITY_ESLINT_REACT_DOM_NO_HYDRATE_ID
+            }
+            Self::EslintParityEslintReactDomNoMissingButtonType(_) => {
+                ESLINT_PARITY_ESLINT_REACT_DOM_NO_MISSING_BUTTON_TYPE_ID
+            }
+            Self::EslintParityEslintReactDomNoMissingIframeSandbox(_) => {
+                ESLINT_PARITY_ESLINT_REACT_DOM_NO_MISSING_IFRAME_SANDBOX_ID
+            }
+            Self::EslintParityEslintReactDomNoRender(_) => {
+                ESLINT_PARITY_ESLINT_REACT_DOM_NO_RENDER_ID
+            }
+            Self::EslintParityEslintReactDomNoRenderReturnValue(_) => {
+                ESLINT_PARITY_ESLINT_REACT_DOM_NO_RENDER_RETURN_VALUE_ID
+            }
+            Self::EslintParityEslintReactDomNoScriptUrl(_) => {
+                ESLINT_PARITY_ESLINT_REACT_DOM_NO_SCRIPT_URL_ID
+            }
+            Self::EslintParityEslintReactDomNoStringStyleProp(_) => {
+                ESLINT_PARITY_ESLINT_REACT_DOM_NO_STRING_STYLE_PROP_ID
+            }
+            Self::EslintParityEslintReactDomNoUnknownProperty(_) => {
+                ESLINT_PARITY_ESLINT_REACT_DOM_NO_UNKNOWN_PROPERTY_ID
+            }
+            Self::EslintParityEslintReactDomNoUnsafeIframeSandbox(_) => {
+                ESLINT_PARITY_ESLINT_REACT_DOM_NO_UNSAFE_IFRAME_SANDBOX_ID
+            }
+            Self::EslintParityEslintReactDomNoUnsafeTargetBlank(_) => {
+                ESLINT_PARITY_ESLINT_REACT_DOM_NO_UNSAFE_TARGET_BLANK_ID
+            }
+            Self::EslintParityEslintReactDomNoUseFormState(_) => {
+                ESLINT_PARITY_ESLINT_REACT_DOM_NO_USE_FORM_STATE_ID
+            }
+            Self::EslintParityEslintReactDomNoVoidElementsWithChildren(_) => {
+                ESLINT_PARITY_ESLINT_REACT_DOM_NO_VOID_ELEMENTS_WITH_CHILDREN_ID
+            }
+            Self::EslintParityEslintReactJsxNoChildrenProp(_) => {
+                ESLINT_PARITY_ESLINT_REACT_JSX_NO_CHILDREN_PROP_ID
+            }
+            Self::EslintParityEslintReactJsxNoChildrenPropWithChildren(_) => {
+                ESLINT_PARITY_ESLINT_REACT_JSX_NO_CHILDREN_PROP_WITH_CHILDREN_ID
+            }
+            Self::EslintParityEslintReactJsxNoCommentTextnodes(_) => {
+                ESLINT_PARITY_ESLINT_REACT_JSX_NO_COMMENT_TEXTNODES_ID
+            }
+            Self::EslintParityEslintReactJsxNoKeyAfterSpread(_) => {
+                ESLINT_PARITY_ESLINT_REACT_JSX_NO_KEY_AFTER_SPREAD_ID
+            }
+            Self::EslintParityEslintReactJsxNoLeakedDollar(_) => {
+                ESLINT_PARITY_ESLINT_REACT_JSX_NO_LEAKED_DOLLAR_ID
+            }
+            Self::EslintParityEslintReactJsxNoLeakedSemicolon(_) => {
+                ESLINT_PARITY_ESLINT_REACT_JSX_NO_LEAKED_SEMICOLON_ID
+            }
+            Self::EslintParityEslintReactJsxNoNamespace(_) => {
+                ESLINT_PARITY_ESLINT_REACT_JSX_NO_NAMESPACE_ID
+            }
+            Self::EslintParityEslintReactJsxNoUselessFragment(_) => {
+                ESLINT_PARITY_ESLINT_REACT_JSX_NO_USELESS_FRAGMENT_ID
+            }
+            Self::EslintParityEslintReactNamingConventionContextName(_) => {
+                ESLINT_PARITY_ESLINT_REACT_NAMING_CONVENTION_CONTEXT_NAME_ID
+            }
+            Self::EslintParityEslintReactNamingConventionIdName(_) => {
+                ESLINT_PARITY_ESLINT_REACT_NAMING_CONVENTION_ID_NAME_ID
+            }
+            Self::EslintParityEslintReactNamingConventionRefName(_) => {
+                ESLINT_PARITY_ESLINT_REACT_NAMING_CONVENTION_REF_NAME_ID
+            }
+            Self::EslintParityEslintReactNoAccessStateInSetstate(_) => {
+                ESLINT_PARITY_ESLINT_REACT_NO_ACCESS_STATE_IN_SETSTATE_ID
+            }
+            Self::EslintParityEslintReactNoArrayIndexKey(_) => {
+                ESLINT_PARITY_ESLINT_REACT_NO_ARRAY_INDEX_KEY_ID
+            }
+            Self::EslintParityEslintReactNoChildrenCount(_) => {
+                ESLINT_PARITY_ESLINT_REACT_NO_CHILDREN_COUNT_ID
+            }
+            Self::EslintParityEslintReactNoChildrenForEach(_) => {
+                ESLINT_PARITY_ESLINT_REACT_NO_CHILDREN_FOR_EACH_ID
+            }
+            Self::EslintParityEslintReactNoChildrenMap(_) => {
+                ESLINT_PARITY_ESLINT_REACT_NO_CHILDREN_MAP_ID
+            }
+            Self::EslintParityEslintReactNoChildrenOnly(_) => {
+                ESLINT_PARITY_ESLINT_REACT_NO_CHILDREN_ONLY_ID
+            }
+            Self::EslintParityEslintReactNoChildrenToArray(_) => {
+                ESLINT_PARITY_ESLINT_REACT_NO_CHILDREN_TO_ARRAY_ID
+            }
+            Self::EslintParityEslintReactNoClassComponent(_) => {
+                ESLINT_PARITY_ESLINT_REACT_NO_CLASS_COMPONENT_ID
+            }
+            Self::EslintParityEslintReactNoCloneElement(_) => {
+                ESLINT_PARITY_ESLINT_REACT_NO_CLONE_ELEMENT_ID
+            }
+            Self::EslintParityEslintReactNoComponentWillMount(_) => {
+                ESLINT_PARITY_ESLINT_REACT_NO_COMPONENT_WILL_MOUNT_ID
+            }
+            Self::EslintParityEslintReactNoComponentWillReceiveProps(_) => {
+                ESLINT_PARITY_ESLINT_REACT_NO_COMPONENT_WILL_RECEIVE_PROPS_ID
+            }
+            Self::EslintParityEslintReactNoComponentWillUpdate(_) => {
+                ESLINT_PARITY_ESLINT_REACT_NO_COMPONENT_WILL_UPDATE_ID
+            }
+            Self::EslintParityEslintReactNoContextProvider(_) => {
+                ESLINT_PARITY_ESLINT_REACT_NO_CONTEXT_PROVIDER_ID
+            }
+            Self::EslintParityEslintReactNoCreateRef(_) => {
+                ESLINT_PARITY_ESLINT_REACT_NO_CREATE_REF_ID
+            }
+            Self::EslintParityEslintReactNoDirectMutationState(_) => {
+                ESLINT_PARITY_ESLINT_REACT_NO_DIRECT_MUTATION_STATE_ID
+            }
+            Self::EslintParityEslintReactNoDuplicateKey(_) => {
+                ESLINT_PARITY_ESLINT_REACT_NO_DUPLICATE_KEY_ID
+            }
+            Self::EslintParityEslintReactNoForwardRef(_) => {
+                ESLINT_PARITY_ESLINT_REACT_NO_FORWARD_REF_ID
+            }
+            Self::EslintParityEslintReactNoMissingComponentDisplayName(_) => {
+                ESLINT_PARITY_ESLINT_REACT_NO_MISSING_COMPONENT_DISPLAY_NAME_ID
+            }
+            Self::EslintParityEslintReactNoMissingContextDisplayName(_) => {
+                ESLINT_PARITY_ESLINT_REACT_NO_MISSING_CONTEXT_DISPLAY_NAME_ID
+            }
+            Self::EslintParityEslintReactNoMissingKey(_) => {
+                ESLINT_PARITY_ESLINT_REACT_NO_MISSING_KEY_ID
+            }
+            Self::EslintParityEslintReactNoMisusedCaptureOwnerStack(_) => {
+                ESLINT_PARITY_ESLINT_REACT_NO_MISUSED_CAPTURE_OWNER_STACK_ID
+            }
+            Self::EslintParityEslintReactNoNestedComponentDefinitions(_) => {
+                ESLINT_PARITY_ESLINT_REACT_NO_NESTED_COMPONENT_DEFINITIONS_ID
+            }
+            Self::EslintParityEslintReactNoNestedLazyComponentDeclarations(_) => {
+                ESLINT_PARITY_ESLINT_REACT_NO_NESTED_LAZY_COMPONENT_DECLARATIONS_ID
+            }
+            Self::EslintParityEslintReactNoSetStateInComponentDidMount(_) => {
+                ESLINT_PARITY_ESLINT_REACT_NO_SET_STATE_IN_COMPONENT_DID_MOUNT_ID
+            }
+            Self::EslintParityEslintReactNoSetStateInComponentDidUpdate(_) => {
+                ESLINT_PARITY_ESLINT_REACT_NO_SET_STATE_IN_COMPONENT_DID_UPDATE_ID
+            }
+            Self::EslintParityEslintReactNoSetStateInComponentWillUpdate(_) => {
+                ESLINT_PARITY_ESLINT_REACT_NO_SET_STATE_IN_COMPONENT_WILL_UPDATE_ID
+            }
+            Self::EslintParityEslintReactNoUnnecessaryUsePrefix(_) => {
+                ESLINT_PARITY_ESLINT_REACT_NO_UNNECESSARY_USE_PREFIX_ID
+            }
+            Self::EslintParityEslintReactNoUnsafeComponentWillMount(_) => {
+                ESLINT_PARITY_ESLINT_REACT_NO_UNSAFE_COMPONENT_WILL_MOUNT_ID
+            }
+            Self::EslintParityEslintReactNoUnsafeComponentWillReceiveProps(_) => {
+                ESLINT_PARITY_ESLINT_REACT_NO_UNSAFE_COMPONENT_WILL_RECEIVE_PROPS_ID
+            }
+            Self::EslintParityEslintReactNoUnsafeComponentWillUpdate(_) => {
+                ESLINT_PARITY_ESLINT_REACT_NO_UNSAFE_COMPONENT_WILL_UPDATE_ID
+            }
+            Self::EslintParityEslintReactNoUnstableContextValue(_) => {
+                ESLINT_PARITY_ESLINT_REACT_NO_UNSTABLE_CONTEXT_VALUE_ID
+            }
+            Self::EslintParityEslintReactNoUnstableDefaultProps(_) => {
+                ESLINT_PARITY_ESLINT_REACT_NO_UNSTABLE_DEFAULT_PROPS_ID
+            }
+            Self::EslintParityEslintReactNoUnusedClassComponentMembers(_) => {
+                ESLINT_PARITY_ESLINT_REACT_NO_UNUSED_CLASS_COMPONENT_MEMBERS_ID
+            }
+            Self::EslintParityEslintReactNoUnusedState(_) => {
+                ESLINT_PARITY_ESLINT_REACT_NO_UNUSED_STATE_ID
+            }
+            Self::EslintParityEslintReactNoUseContext(_) => {
+                ESLINT_PARITY_ESLINT_REACT_NO_USE_CONTEXT_ID
+            }
+            Self::EslintParityEslintReactRscFunctionDefinition(_) => {
+                ESLINT_PARITY_ESLINT_REACT_RSC_FUNCTION_DEFINITION_ID
+            }
+            Self::EslintParityEslintReactWebApiNoLeakedEventListener(_) => {
+                ESLINT_PARITY_ESLINT_REACT_WEB_API_NO_LEAKED_EVENT_LISTENER_ID
+            }
+            Self::EslintParityEslintReactWebApiNoLeakedFetch(_) => {
+                ESLINT_PARITY_ESLINT_REACT_WEB_API_NO_LEAKED_FETCH_ID
+            }
+            Self::EslintParityEslintReactWebApiNoLeakedIntersectionObserver(_) => {
+                ESLINT_PARITY_ESLINT_REACT_WEB_API_NO_LEAKED_INTERSECTION_OBSERVER_ID
+            }
+            Self::EslintParityEslintReactWebApiNoLeakedInterval(_) => {
+                ESLINT_PARITY_ESLINT_REACT_WEB_API_NO_LEAKED_INTERVAL_ID
+            }
+            Self::EslintParityEslintReactWebApiNoLeakedResizeObserver(_) => {
+                ESLINT_PARITY_ESLINT_REACT_WEB_API_NO_LEAKED_RESIZE_OBSERVER_ID
+            }
+            Self::EslintParityEslintReactWebApiNoLeakedTimeout(_) => {
+                ESLINT_PARITY_ESLINT_REACT_WEB_API_NO_LEAKED_TIMEOUT_ID
+            }
+            Self::EslintParityExpoNoDynamicEnvVar(_) => ESLINT_PARITY_EXPO_NO_DYNAMIC_ENV_VAR_ID,
+            Self::EslintParityExpoNoEnvVarDestructuring(_) => {
+                ESLINT_PARITY_EXPO_NO_ENV_VAR_DESTRUCTURING_ID
+            }
+            Self::EslintParityExpoPreferBoxShadow(_) => ESLINT_PARITY_EXPO_PREFER_BOX_SHADOW_ID,
+            Self::EslintParityExpoUseDomExports(_) => ESLINT_PARITY_EXPO_USE_DOM_EXPORTS_ID,
+            Self::EslintParityJsxA11YAccessibleEmoji(_) => {
+                ESLINT_PARITY_JSX_A_11_Y_ACCESSIBLE_EMOJI_ID
+            }
+            Self::EslintParityJsxA11YLabelHasFor(_) => ESLINT_PARITY_JSX_A_11_Y_LABEL_HAS_FOR_ID,
+            Self::EslintParityJsxA11YNoOnchange(_) => ESLINT_PARITY_JSX_A_11_Y_NO_ONCHANGE_ID,
+            Self::EslintParityLaststanceReactNextAllMemo(_) => {
+                ESLINT_PARITY_LASTSTANCE_REACT_NEXT_ALL_MEMO_ID
+            }
+            Self::EslintParityLaststanceReactNextJsxNoUselessFragment(_) => {
+                ESLINT_PARITY_LASTSTANCE_REACT_NEXT_JSX_NO_USELESS_FRAGMENT_ID
+            }
+            Self::EslintParityLaststanceReactNextNoContextProvider(_) => {
+                ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_CONTEXT_PROVIDER_ID
+            }
+            Self::EslintParityLaststanceReactNextNoDeoptUseCallback(_) => {
+                ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_DEOPT_USE_CALLBACK_ID
+            }
+            Self::EslintParityLaststanceReactNextNoDeoptUseMemo(_) => {
+                ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_DEOPT_USE_MEMO_ID
+            }
+            Self::EslintParityLaststanceReactNextNoDirectUseEffect(_) => {
+                ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_DIRECT_USE_EFFECT_ID
+            }
+            Self::EslintParityLaststanceReactNextNoDuplicateKey(_) => {
+                ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_DUPLICATE_KEY_ID
+            }
+            Self::EslintParityLaststanceReactNextNoForwardRef(_) => {
+                ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_FORWARD_REF_ID
+            }
+            Self::EslintParityLaststanceReactNextNoJsxIife(_) => {
+                ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_JSX_IIFE_ID
+            }
+            Self::EslintParityLaststanceReactNextNoJsxWithoutReturn(_) => {
+                ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_JSX_WITHOUT_RETURN_ID
+            }
+            Self::EslintParityLaststanceReactNextNoMissingButtonType(_) => {
+                ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_MISSING_BUTTON_TYPE_ID
+            }
+            Self::EslintParityLaststanceReactNextNoMissingComponentDisplayName(_) => {
+                ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_MISSING_COMPONENT_DISPLAY_NAME_ID
+            }
+            Self::EslintParityLaststanceReactNextNoMissingKey(_) => {
+                ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_MISSING_KEY_ID
+            }
+            Self::EslintParityLaststanceReactNextNoNestedComponentDefinitions(_) => {
+                ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_NESTED_COMPONENT_DEFINITIONS_ID
+            }
+            Self::EslintParityLaststanceReactNextNoPropDrilling(_) => {
+                ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_PROP_DRILLING_ID
+            }
+            Self::EslintParityLaststanceReactNextNoReactContext(_) => {
+                ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_REACT_CONTEXT_ID
+            }
+            Self::EslintParityLaststanceReactNextNoSetStatePropDrilling(_) => {
+                ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_SET_STATE_PROP_DRILLING_ID
+            }
+            Self::EslintParityLaststanceReactNextNoUseReducer(_) => {
+                ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_USE_REDUCER_ID
+            }
+            Self::EslintParityLaststanceReactNextPreferStableContextValue(_) => {
+                ESLINT_PARITY_LASTSTANCE_REACT_NEXT_PREFER_STABLE_CONTEXT_VALUE_ID
+            }
+            Self::EslintParityLaststanceReactNextPreferUsecallbackForMemoizedComponent(_) => {
+                ESLINT_PARITY_LASTSTANCE_REACT_NEXT_PREFER_USECALLBACK_FOR_MEMOIZED_COMPONENT_ID
+            }
+            Self::EslintParityLaststanceReactNextPreferUsecallbackMightWork(_) => {
+                ESLINT_PARITY_LASTSTANCE_REACT_NEXT_PREFER_USECALLBACK_MIGHT_WORK_ID
+            }
+            Self::EslintParityLaststanceReactNextPreferUsememoForMemoizedComponent(_) => {
+                ESLINT_PARITY_LASTSTANCE_REACT_NEXT_PREFER_USEMEMO_FOR_MEMOIZED_COMPONENT_ID
+            }
+            Self::EslintParityLaststanceReactNextPreferUsememoMightWork(_) => {
+                ESLINT_PARITY_LASTSTANCE_REACT_NEXT_PREFER_USEMEMO_MIGHT_WORK_ID
+            }
+            Self::EslintParityNextjsNoLocationAssignRelativeDestination(_) => {
+                ESLINT_PARITY_NEXTJS_NO_LOCATION_ASSIGN_RELATIVE_DESTINATION_ID
+            }
+            Self::EslintParitySortKeysCustomOrderExportObjectKeys(_) => {
+                ESLINT_PARITY_SORT_KEYS_CUSTOM_ORDER_EXPORT_OBJECT_KEYS_ID
+            }
+            Self::EslintParitySortKeysCustomOrderImportObjectKeys(_) => {
+                ESLINT_PARITY_SORT_KEYS_CUSTOM_ORDER_IMPORT_OBJECT_KEYS_ID
+            }
+            Self::EslintParitySortKeysCustomOrderObjectKeys(_) => {
+                ESLINT_PARITY_SORT_KEYS_CUSTOM_ORDER_OBJECT_KEYS_ID
+            }
+            Self::EslintParitySortKeysCustomOrderTypeKeys(_) => {
+                ESLINT_PARITY_SORT_KEYS_CUSTOM_ORDER_TYPE_KEYS_ID
+            }
+            Self::EslintParitySortKeysFixSortKeysFix(_) => {
+                ESLINT_PARITY_SORT_KEYS_FIX_SORT_KEYS_FIX_ID
+            }
+            Self::EslintParityStorybookAwaitInteractions(_) => {
+                ESLINT_PARITY_STORYBOOK_AWAIT_INTERACTIONS_ID
+            }
+            Self::EslintParityStorybookContextInPlayFunction(_) => {
+                ESLINT_PARITY_STORYBOOK_CONTEXT_IN_PLAY_FUNCTION_ID
+            }
+            Self::EslintParityStorybookCsfComponent(_) => ESLINT_PARITY_STORYBOOK_CSF_COMPONENT_ID,
+            Self::EslintParityStorybookDefaultExports(_) => {
+                ESLINT_PARITY_STORYBOOK_DEFAULT_EXPORTS_ID
+            }
+            Self::EslintParityStorybookHierarchySeparator(_) => {
+                ESLINT_PARITY_STORYBOOK_HIERARCHY_SEPARATOR_ID
+            }
+            Self::EslintParityStorybookMetaSatisfiesType(_) => {
+                ESLINT_PARITY_STORYBOOK_META_SATISFIES_TYPE_ID
+            }
+            Self::EslintParityStorybookNoRedundantStoryName(_) => {
+                ESLINT_PARITY_STORYBOOK_NO_REDUNDANT_STORY_NAME_ID
+            }
+            Self::EslintParityStorybookNoRendererPackages(_) => {
+                ESLINT_PARITY_STORYBOOK_NO_RENDERER_PACKAGES_ID
+            }
+            Self::EslintParityStorybookNoStoriesOf(_) => ESLINT_PARITY_STORYBOOK_NO_STORIES_OF_ID,
+            Self::EslintParityStorybookNoTitlePropertyInMeta(_) => {
+                ESLINT_PARITY_STORYBOOK_NO_TITLE_PROPERTY_IN_META_ID
+            }
+            Self::EslintParityStorybookNoUninstalledAddons(_) => {
+                ESLINT_PARITY_STORYBOOK_NO_UNINSTALLED_ADDONS_ID
+            }
+            Self::EslintParityStorybookPreferPascalCase(_) => {
+                ESLINT_PARITY_STORYBOOK_PREFER_PASCAL_CASE_ID
+            }
+            Self::EslintParityStorybookStaticCsfProperties(_) => {
+                ESLINT_PARITY_STORYBOOK_STATIC_CSF_PROPERTIES_ID
+            }
+            Self::EslintParityStorybookStoryExports(_) => ESLINT_PARITY_STORYBOOK_STORY_EXPORTS_ID,
+            Self::EslintParityStorybookUseStorybookExpect(_) => {
+                ESLINT_PARITY_STORYBOOK_USE_STORYBOOK_EXPECT_ID
+            }
+            Self::EslintParityStorybookUseStorybookTestingLibrary(_) => {
+                ESLINT_PARITY_STORYBOOK_USE_STORYBOOK_TESTING_LIBRARY_ID
+            }
+            Self::EslintParityEslintReactXNoAccessStateInSetstate(_) => {
+                ESLINT_PARITY_ESLINT_REACT_X_NO_ACCESS_STATE_IN_SETSTATE_ID
+            }
+            Self::EslintParityEslintReactXNoArrayIndexKey(_) => {
+                ESLINT_PARITY_ESLINT_REACT_X_NO_ARRAY_INDEX_KEY_ID
+            }
+            Self::EslintParityEslintReactXNoChildrenCount(_) => {
+                ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_COUNT_ID
+            }
+            Self::EslintParityEslintReactXNoChildrenForEach(_) => {
+                ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_FOR_EACH_ID
+            }
+            Self::EslintParityEslintReactXNoChildrenMap(_) => {
+                ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_MAP_ID
+            }
+            Self::EslintParityEslintReactXNoChildrenOnly(_) => {
+                ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_ONLY_ID
+            }
+            Self::EslintParityEslintReactXNoChildrenToArray(_) => {
+                ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_TO_ARRAY_ID
+            }
+            Self::EslintParityEslintReactXNoClassComponent(_) => {
+                ESLINT_PARITY_ESLINT_REACT_X_NO_CLASS_COMPONENT_ID
+            }
+            Self::EslintParityEslintReactXNoCloneElement(_) => {
+                ESLINT_PARITY_ESLINT_REACT_X_NO_CLONE_ELEMENT_ID
+            }
+            Self::EslintParityEslintReactXNoComponentWillMount(_) => {
+                ESLINT_PARITY_ESLINT_REACT_X_NO_COMPONENT_WILL_MOUNT_ID
+            }
+            Self::EslintParityEslintReactXNoComponentWillReceiveProps(_) => {
+                ESLINT_PARITY_ESLINT_REACT_X_NO_COMPONENT_WILL_RECEIVE_PROPS_ID
+            }
+            Self::EslintParityEslintReactXNoComponentWillUpdate(_) => {
+                ESLINT_PARITY_ESLINT_REACT_X_NO_COMPONENT_WILL_UPDATE_ID
+            }
+            Self::EslintParityEslintReactXNoContextProvider(_) => {
+                ESLINT_PARITY_ESLINT_REACT_X_NO_CONTEXT_PROVIDER_ID
+            }
+            Self::EslintParityEslintReactXNoCreateRef(_) => {
+                ESLINT_PARITY_ESLINT_REACT_X_NO_CREATE_REF_ID
+            }
+            Self::EslintParityEslintReactXNoDirectMutationState(_) => {
+                ESLINT_PARITY_ESLINT_REACT_X_NO_DIRECT_MUTATION_STATE_ID
+            }
+            Self::EslintParityEslintReactXNoDuplicateKey(_) => {
+                ESLINT_PARITY_ESLINT_REACT_X_NO_DUPLICATE_KEY_ID
+            }
+            Self::EslintParityEslintReactXNoForwardRef(_) => {
+                ESLINT_PARITY_ESLINT_REACT_X_NO_FORWARD_REF_ID
+            }
+            Self::EslintParityEslintReactXNoMissingComponentDisplayName(_) => {
+                ESLINT_PARITY_ESLINT_REACT_X_NO_MISSING_COMPONENT_DISPLAY_NAME_ID
+            }
+            Self::EslintParityEslintReactXNoMissingContextDisplayName(_) => {
+                ESLINT_PARITY_ESLINT_REACT_X_NO_MISSING_CONTEXT_DISPLAY_NAME_ID
+            }
+            Self::EslintParityEslintReactXNoMissingKey(_) => {
+                ESLINT_PARITY_ESLINT_REACT_X_NO_MISSING_KEY_ID
+            }
+            Self::EslintParityEslintReactXNoMisusedCaptureOwnerStack(_) => {
+                ESLINT_PARITY_ESLINT_REACT_X_NO_MISUSED_CAPTURE_OWNER_STACK_ID
+            }
+            Self::EslintParityEslintReactXNoNestedComponentDefinitions(_) => {
+                ESLINT_PARITY_ESLINT_REACT_X_NO_NESTED_COMPONENT_DEFINITIONS_ID
+            }
+            Self::EslintParityEslintReactXNoNestedLazyComponentDeclarations(_) => {
+                ESLINT_PARITY_ESLINT_REACT_X_NO_NESTED_LAZY_COMPONENT_DECLARATIONS_ID
+            }
+            Self::EslintParityEslintReactXNoSetStateInComponentDidMount(_) => {
+                ESLINT_PARITY_ESLINT_REACT_X_NO_SET_STATE_IN_COMPONENT_DID_MOUNT_ID
+            }
+            Self::EslintParityEslintReactXNoSetStateInComponentDidUpdate(_) => {
+                ESLINT_PARITY_ESLINT_REACT_X_NO_SET_STATE_IN_COMPONENT_DID_UPDATE_ID
+            }
+            Self::EslintParityEslintReactXNoSetStateInComponentWillUpdate(_) => {
+                ESLINT_PARITY_ESLINT_REACT_X_NO_SET_STATE_IN_COMPONENT_WILL_UPDATE_ID
+            }
+            Self::EslintParityEslintReactXNoUnnecessaryUsePrefix(_) => {
+                ESLINT_PARITY_ESLINT_REACT_X_NO_UNNECESSARY_USE_PREFIX_ID
+            }
+            Self::EslintParityEslintReactXNoUnsafeComponentWillMount(_) => {
+                ESLINT_PARITY_ESLINT_REACT_X_NO_UNSAFE_COMPONENT_WILL_MOUNT_ID
+            }
+            Self::EslintParityEslintReactXNoUnsafeComponentWillReceiveProps(_) => {
+                ESLINT_PARITY_ESLINT_REACT_X_NO_UNSAFE_COMPONENT_WILL_RECEIVE_PROPS_ID
+            }
+            Self::EslintParityEslintReactXNoUnsafeComponentWillUpdate(_) => {
+                ESLINT_PARITY_ESLINT_REACT_X_NO_UNSAFE_COMPONENT_WILL_UPDATE_ID
+            }
+            Self::EslintParityEslintReactXNoUnstableContextValue(_) => {
+                ESLINT_PARITY_ESLINT_REACT_X_NO_UNSTABLE_CONTEXT_VALUE_ID
+            }
+            Self::EslintParityEslintReactXNoUnstableDefaultProps(_) => {
+                ESLINT_PARITY_ESLINT_REACT_X_NO_UNSTABLE_DEFAULT_PROPS_ID
+            }
+            Self::EslintParityEslintReactXNoUnusedClassComponentMembers(_) => {
+                ESLINT_PARITY_ESLINT_REACT_X_NO_UNUSED_CLASS_COMPONENT_MEMBERS_ID
+            }
+            Self::EslintParityEslintReactXNoUnusedState(_) => {
+                ESLINT_PARITY_ESLINT_REACT_X_NO_UNUSED_STATE_ID
+            }
+            Self::EslintParityEslintReactXNoUseContext(_) => {
+                ESLINT_PARITY_ESLINT_REACT_X_NO_USE_CONTEXT_ID
             }
         }
     }
@@ -5721,9 +7644,825 @@ impl RuleEnum {
             Self::VueValidDefineOptions(_) => VueValidDefineOptions::CATEGORY,
             Self::VueValidDefineProps(_) => VueValidDefineProps::CATEGORY,
             Self::VueValidNextTick(_) => VueValidNextTick::CATEGORY,
+            Self::EslintParityBrowserSecurityDetectMixedContent(_) => {
+                EslintParityBrowserSecurityDetectMixedContent::CATEGORY
+            }
+            Self::EslintParityBrowserSecurityNoAllowArbitraryLoads(_) => {
+                EslintParityBrowserSecurityNoAllowArbitraryLoads::CATEGORY
+            }
+            Self::EslintParityBrowserSecurityNoAngularBypassSanitization(_) => {
+                EslintParityBrowserSecurityNoAngularBypassSanitization::CATEGORY
+            }
+            Self::EslintParityBrowserSecurityNoClickjacking(_) => {
+                EslintParityBrowserSecurityNoClickjacking::CATEGORY
+            }
+            Self::EslintParityBrowserSecurityNoClientSideAuthLogic(_) => {
+                EslintParityBrowserSecurityNoClientSideAuthLogic::CATEGORY
+            }
+            Self::EslintParityBrowserSecurityNoCookieAuthTokens(_) => {
+                EslintParityBrowserSecurityNoCookieAuthTokens::CATEGORY
+            }
+            Self::EslintParityBrowserSecurityNoCredentialsInQueryParams(_) => {
+                EslintParityBrowserSecurityNoCredentialsInQueryParams::CATEGORY
+            }
+            Self::EslintParityBrowserSecurityNoDisabledCertificateValidation(_) => {
+                EslintParityBrowserSecurityNoDisabledCertificateValidation::CATEGORY
+            }
+            Self::EslintParityBrowserSecurityNoDocumentCookie(_) => {
+                EslintParityBrowserSecurityNoDocumentCookie::CATEGORY
+            }
+            Self::EslintParityBrowserSecurityNoDynamicServiceWorkerUrl(_) => {
+                EslintParityBrowserSecurityNoDynamicServiceWorkerUrl::CATEGORY
+            }
+            Self::EslintParityBrowserSecurityNoEval(_) => {
+                EslintParityBrowserSecurityNoEval::CATEGORY
+            }
+            Self::EslintParityBrowserSecurityNoFilereaderInnerhtml(_) => {
+                EslintParityBrowserSecurityNoFilereaderInnerhtml::CATEGORY
+            }
+            Self::EslintParityBrowserSecurityNoHttpUrls(_) => {
+                EslintParityBrowserSecurityNoHttpUrls::CATEGORY
+            }
+            Self::EslintParityBrowserSecurityNoIncompleteUrlSanitization(_) => {
+                EslintParityBrowserSecurityNoIncompleteUrlSanitization::CATEGORY
+            }
+            Self::EslintParityBrowserSecurityNoIneffectiveCspDirective(_) => {
+                EslintParityBrowserSecurityNoIneffectiveCspDirective::CATEGORY
+            }
+            Self::EslintParityBrowserSecurityNoInnerhtml(_) => {
+                EslintParityBrowserSecurityNoInnerhtml::CATEGORY
+            }
+            Self::EslintParityBrowserSecurityNoInsecureRedirects(_) => {
+                EslintParityBrowserSecurityNoInsecureRedirects::CATEGORY
+            }
+            Self::EslintParityBrowserSecurityNoInsecureWebsocket(_) => {
+                EslintParityBrowserSecurityNoInsecureWebsocket::CATEGORY
+            }
+            Self::EslintParityBrowserSecurityNoInvalidSriIntegrity(_) => {
+                EslintParityBrowserSecurityNoInvalidSriIntegrity::CATEGORY
+            }
+            Self::EslintParityBrowserSecurityNoJavascriptUrl(_) => {
+                EslintParityBrowserSecurityNoJavascriptUrl::CATEGORY
+            }
+            Self::EslintParityBrowserSecurityNoJwtInStorage(_) => {
+                EslintParityBrowserSecurityNoJwtInStorage::CATEGORY
+            }
+            Self::EslintParityBrowserSecurityNoMissingCorsCheck(_) => {
+                EslintParityBrowserSecurityNoMissingCorsCheck::CATEGORY
+            }
+            Self::EslintParityBrowserSecurityNoMissingCsrfProtection(_) => {
+                EslintParityBrowserSecurityNoMissingCsrfProtection::CATEGORY
+            }
+            Self::EslintParityBrowserSecurityNoMissingSecurityHeaders(_) => {
+                EslintParityBrowserSecurityNoMissingSecurityHeaders::CATEGORY
+            }
+            Self::EslintParityBrowserSecurityNoPasswordInUrl(_) => {
+                EslintParityBrowserSecurityNoPasswordInUrl::CATEGORY
+            }
+            Self::EslintParityBrowserSecurityNoPermissiveCors(_) => {
+                EslintParityBrowserSecurityNoPermissiveCors::CATEGORY
+            }
+            Self::EslintParityBrowserSecurityNoPostmessageInnerhtml(_) => {
+                EslintParityBrowserSecurityNoPostmessageInnerhtml::CATEGORY
+            }
+            Self::EslintParityBrowserSecurityNoPostmessageWildcardOrigin(_) => {
+                EslintParityBrowserSecurityNoPostmessageWildcardOrigin::CATEGORY
+            }
+            Self::EslintParityBrowserSecurityNoSensitiveCookieJs(_) => {
+                EslintParityBrowserSecurityNoSensitiveCookieJs::CATEGORY
+            }
+            Self::EslintParityBrowserSecurityNoSensitiveDataInAnalytics(_) => {
+                EslintParityBrowserSecurityNoSensitiveDataInAnalytics::CATEGORY
+            }
+            Self::EslintParityBrowserSecurityNoSensitiveDataInCache(_) => {
+                EslintParityBrowserSecurityNoSensitiveDataInCache::CATEGORY
+            }
+            Self::EslintParityBrowserSecurityNoSensitiveIndexeddb(_) => {
+                EslintParityBrowserSecurityNoSensitiveIndexeddb::CATEGORY
+            }
+            Self::EslintParityBrowserSecurityNoSensitiveLocalstorage(_) => {
+                EslintParityBrowserSecurityNoSensitiveLocalstorage::CATEGORY
+            }
+            Self::EslintParityBrowserSecurityNoSensitiveSessionstorage(_) => {
+                EslintParityBrowserSecurityNoSensitiveSessionstorage::CATEGORY
+            }
+            Self::EslintParityBrowserSecurityNoTrackingWithoutConsent(_) => {
+                EslintParityBrowserSecurityNoTrackingWithoutConsent::CATEGORY
+            }
+            Self::EslintParityBrowserSecurityNoUnencryptedTransmission(_) => {
+                EslintParityBrowserSecurityNoUnencryptedTransmission::CATEGORY
+            }
+            Self::EslintParityBrowserSecurityNoUnescapedUrlParameter(_) => {
+                EslintParityBrowserSecurityNoUnescapedUrlParameter::CATEGORY
+            }
+            Self::EslintParityBrowserSecurityNoUnsafeDompurifyConfig(_) => {
+                EslintParityBrowserSecurityNoUnsafeDompurifyConfig::CATEGORY
+            }
+            Self::EslintParityBrowserSecurityNoUnsafeEvalCsp(_) => {
+                EslintParityBrowserSecurityNoUnsafeEvalCsp::CATEGORY
+            }
+            Self::EslintParityBrowserSecurityNoUnsafeInlineCsp(_) => {
+                EslintParityBrowserSecurityNoUnsafeInlineCsp::CATEGORY
+            }
+            Self::EslintParityBrowserSecurityNoUnvalidatedDeeplinks(_) => {
+                EslintParityBrowserSecurityNoUnvalidatedDeeplinks::CATEGORY
+            }
+            Self::EslintParityBrowserSecurityNoWebsocketEval(_) => {
+                EslintParityBrowserSecurityNoWebsocketEval::CATEGORY
+            }
+            Self::EslintParityBrowserSecurityNoWebsocketInnerhtml(_) => {
+                EslintParityBrowserSecurityNoWebsocketInnerhtml::CATEGORY
+            }
+            Self::EslintParityBrowserSecurityNoWorkerMessageInnerhtml(_) => {
+                EslintParityBrowserSecurityNoWorkerMessageInnerhtml::CATEGORY
+            }
+            Self::EslintParityBrowserSecurityRequireBlobUrlRevocation(_) => {
+                EslintParityBrowserSecurityRequireBlobUrlRevocation::CATEGORY
+            }
+            Self::EslintParityBrowserSecurityRequireCookieSecureAttrs(_) => {
+                EslintParityBrowserSecurityRequireCookieSecureAttrs::CATEGORY
+            }
+            Self::EslintParityBrowserSecurityRequireCspHeaders(_) => {
+                EslintParityBrowserSecurityRequireCspHeaders::CATEGORY
+            }
+            Self::EslintParityBrowserSecurityRequireCssEscape(_) => {
+                EslintParityBrowserSecurityRequireCssEscape::CATEGORY
+            }
+            Self::EslintParityBrowserSecurityRequireHttpsOnly(_) => {
+                EslintParityBrowserSecurityRequireHttpsOnly::CATEGORY
+            }
+            Self::EslintParityBrowserSecurityRequireMimeTypeValidation(_) => {
+                EslintParityBrowserSecurityRequireMimeTypeValidation::CATEGORY
+            }
+            Self::EslintParityBrowserSecurityRequirePostmessageOriginCheck(_) => {
+                EslintParityBrowserSecurityRequirePostmessageOriginCheck::CATEGORY
+            }
+            Self::EslintParityBrowserSecurityRequireSubresourceIntegrity(_) => {
+                EslintParityBrowserSecurityRequireSubresourceIntegrity::CATEGORY
+            }
+            Self::EslintParityBrowserSecurityRequireUrlValidation(_) => {
+                EslintParityBrowserSecurityRequireUrlValidation::CATEGORY
+            }
+            Self::EslintParityBrowserSecurityRequireWebsocketWss(_) => {
+                EslintParityBrowserSecurityRequireWebsocketWss::CATEGORY
+            }
+            Self::EslintParityEslintArrayBracketNewline(_) => {
+                EslintParityEslintArrayBracketNewline::CATEGORY
+            }
+            Self::EslintParityEslintArrayBracketSpacing(_) => {
+                EslintParityEslintArrayBracketSpacing::CATEGORY
+            }
+            Self::EslintParityEslintArrayElementNewline(_) => {
+                EslintParityEslintArrayElementNewline::CATEGORY
+            }
+            Self::EslintParityEslintArrowParens(_) => EslintParityEslintArrowParens::CATEGORY,
+            Self::EslintParityEslintArrowSpacing(_) => EslintParityEslintArrowSpacing::CATEGORY,
+            Self::EslintParityEslintBlockSpacing(_) => EslintParityEslintBlockSpacing::CATEGORY,
+            Self::EslintParityEslintBraceStyle(_) => EslintParityEslintBraceStyle::CATEGORY,
+            Self::EslintParityEslintCallbackReturn(_) => EslintParityEslintCallbackReturn::CATEGORY,
+            Self::EslintParityEslintCamelcase(_) => EslintParityEslintCamelcase::CATEGORY,
+            Self::EslintParityEslintCommaDangle(_) => EslintParityEslintCommaDangle::CATEGORY,
+            Self::EslintParityEslintCommaSpacing(_) => EslintParityEslintCommaSpacing::CATEGORY,
+            Self::EslintParityEslintCommaStyle(_) => EslintParityEslintCommaStyle::CATEGORY,
+            Self::EslintParityEslintComputedPropertySpacing(_) => {
+                EslintParityEslintComputedPropertySpacing::CATEGORY
+            }
+            Self::EslintParityEslintConsistentReturn(_) => {
+                EslintParityEslintConsistentReturn::CATEGORY
+            }
+            Self::EslintParityEslintConsistentThis(_) => EslintParityEslintConsistentThis::CATEGORY,
+            Self::EslintParityEslintDotLocation(_) => EslintParityEslintDotLocation::CATEGORY,
+            Self::EslintParityEslintDotNotation(_) => EslintParityEslintDotNotation::CATEGORY,
+            Self::EslintParityEslintEolLast(_) => EslintParityEslintEolLast::CATEGORY,
+            Self::EslintParityEslintFuncCallSpacing(_) => {
+                EslintParityEslintFuncCallSpacing::CATEGORY
+            }
+            Self::EslintParityEslintFunctionCallArgumentNewline(_) => {
+                EslintParityEslintFunctionCallArgumentNewline::CATEGORY
+            }
+            Self::EslintParityEslintFunctionParenNewline(_) => {
+                EslintParityEslintFunctionParenNewline::CATEGORY
+            }
+            Self::EslintParityEslintGeneratorStarSpacing(_) => {
+                EslintParityEslintGeneratorStarSpacing::CATEGORY
+            }
+            Self::EslintParityEslintGlobalRequire(_) => EslintParityEslintGlobalRequire::CATEGORY,
+            Self::EslintParityEslintHandleCallbackErr(_) => {
+                EslintParityEslintHandleCallbackErr::CATEGORY
+            }
+            Self::EslintParityEslintIdBlacklist(_) => EslintParityEslintIdBlacklist::CATEGORY,
+            Self::EslintParityEslintImplicitArrowLinebreak(_) => {
+                EslintParityEslintImplicitArrowLinebreak::CATEGORY
+            }
+            Self::EslintParityEslintIndent(_) => EslintParityEslintIndent::CATEGORY,
+            Self::EslintParityEslintIndentLegacy(_) => EslintParityEslintIndentLegacy::CATEGORY,
+            Self::EslintParityEslintJsxQuotes(_) => EslintParityEslintJsxQuotes::CATEGORY,
+            Self::EslintParityEslintKeySpacing(_) => EslintParityEslintKeySpacing::CATEGORY,
+            Self::EslintParityEslintKeywordSpacing(_) => EslintParityEslintKeywordSpacing::CATEGORY,
+            Self::EslintParityEslintLineCommentPosition(_) => {
+                EslintParityEslintLineCommentPosition::CATEGORY
+            }
+            Self::EslintParityEslintLinebreakStyle(_) => EslintParityEslintLinebreakStyle::CATEGORY,
+            Self::EslintParityEslintLinesAroundComment(_) => {
+                EslintParityEslintLinesAroundComment::CATEGORY
+            }
+            Self::EslintParityEslintLinesAroundDirective(_) => {
+                EslintParityEslintLinesAroundDirective::CATEGORY
+            }
+            Self::EslintParityEslintLinesBetweenClassMembers(_) => {
+                EslintParityEslintLinesBetweenClassMembers::CATEGORY
+            }
+            Self::EslintParityEslintMaxLen(_) => EslintParityEslintMaxLen::CATEGORY,
+            Self::EslintParityEslintMaxStatementsPerLine(_) => {
+                EslintParityEslintMaxStatementsPerLine::CATEGORY
+            }
+            Self::EslintParityEslintMultilineCommentStyle(_) => {
+                EslintParityEslintMultilineCommentStyle::CATEGORY
+            }
+            Self::EslintParityEslintMultilineTernary(_) => {
+                EslintParityEslintMultilineTernary::CATEGORY
+            }
+            Self::EslintParityEslintNewParens(_) => EslintParityEslintNewParens::CATEGORY,
+            Self::EslintParityEslintNewlineAfterVar(_) => {
+                EslintParityEslintNewlineAfterVar::CATEGORY
+            }
+            Self::EslintParityEslintNewlineBeforeReturn(_) => {
+                EslintParityEslintNewlineBeforeReturn::CATEGORY
+            }
+            Self::EslintParityEslintNewlinePerChainedCall(_) => {
+                EslintParityEslintNewlinePerChainedCall::CATEGORY
+            }
+            Self::EslintParityEslintNoBufferConstructor(_) => {
+                EslintParityEslintNoBufferConstructor::CATEGORY
+            }
+            Self::EslintParityEslintNoCatchShadow(_) => EslintParityEslintNoCatchShadow::CATEGORY,
+            Self::EslintParityEslintNoConfusingArrow(_) => {
+                EslintParityEslintNoConfusingArrow::CATEGORY
+            }
             Self::EslintParityEslintNoDebugger(_) => EslintParityEslintNoDebugger::CATEGORY,
+            Self::EslintParityEslintNoDupeArgs(_) => EslintParityEslintNoDupeArgs::CATEGORY,
+            Self::EslintParityEslintNoExtraParens(_) => EslintParityEslintNoExtraParens::CATEGORY,
+            Self::EslintParityEslintNoExtraSemi(_) => EslintParityEslintNoExtraSemi::CATEGORY,
+            Self::EslintParityEslintNoFloatingDecimal(_) => {
+                EslintParityEslintNoFloatingDecimal::CATEGORY
+            }
+            Self::EslintParityEslintNoInvalidThis(_) => EslintParityEslintNoInvalidThis::CATEGORY,
+            Self::EslintParityEslintNoMixedOperators(_) => {
+                EslintParityEslintNoMixedOperators::CATEGORY
+            }
+            Self::EslintParityEslintNoMixedRequires(_) => {
+                EslintParityEslintNoMixedRequires::CATEGORY
+            }
+            Self::EslintParityEslintNoMixedSpacesAndTabs(_) => {
+                EslintParityEslintNoMixedSpacesAndTabs::CATEGORY
+            }
+            Self::EslintParityEslintNoMultiSpaces(_) => EslintParityEslintNoMultiSpaces::CATEGORY,
+            Self::EslintParityEslintNoMultipleEmptyLines(_) => {
+                EslintParityEslintNoMultipleEmptyLines::CATEGORY
+            }
+            Self::EslintParityEslintNoNativeReassign(_) => {
+                EslintParityEslintNoNativeReassign::CATEGORY
+            }
+            Self::EslintParityEslintNoNegatedInLhs(_) => EslintParityEslintNoNegatedInLhs::CATEGORY,
+            Self::EslintParityEslintNoNewObject(_) => EslintParityEslintNoNewObject::CATEGORY,
+            Self::EslintParityEslintNoNewRequire(_) => EslintParityEslintNoNewRequire::CATEGORY,
+            Self::EslintParityEslintNoNewSymbol(_) => EslintParityEslintNoNewSymbol::CATEGORY,
+            Self::EslintParityEslintNoOctal(_) => EslintParityEslintNoOctal::CATEGORY,
+            Self::EslintParityEslintNoOctalEscape(_) => EslintParityEslintNoOctalEscape::CATEGORY,
+            Self::EslintParityEslintNoPathConcat(_) => EslintParityEslintNoPathConcat::CATEGORY,
+            Self::EslintParityEslintNoProcessEnv(_) => EslintParityEslintNoProcessEnv::CATEGORY,
+            Self::EslintParityEslintNoProcessExit(_) => EslintParityEslintNoProcessExit::CATEGORY,
+            Self::EslintParityEslintNoRestrictedModules(_) => {
+                EslintParityEslintNoRestrictedModules::CATEGORY
+            }
+            Self::EslintParityEslintNoRestrictedSyntax(_) => {
+                EslintParityEslintNoRestrictedSyntax::CATEGORY
+            }
+            Self::EslintParityEslintNoReturnAwait(_) => EslintParityEslintNoReturnAwait::CATEGORY,
+            Self::EslintParityEslintNoSpacedFunc(_) => EslintParityEslintNoSpacedFunc::CATEGORY,
+            Self::EslintParityEslintNoSync(_) => EslintParityEslintNoSync::CATEGORY,
+            Self::EslintParityEslintNoTabs(_) => EslintParityEslintNoTabs::CATEGORY,
+            Self::EslintParityEslintNoTrailingSpaces(_) => {
+                EslintParityEslintNoTrailingSpaces::CATEGORY
+            }
+            Self::EslintParityEslintNoUndefInit(_) => EslintParityEslintNoUndefInit::CATEGORY,
+            Self::EslintParityEslintNoWhitespaceBeforeProperty(_) => {
+                EslintParityEslintNoWhitespaceBeforeProperty::CATEGORY
+            }
+            Self::EslintParityEslintNonblockStatementBodyPosition(_) => {
+                EslintParityEslintNonblockStatementBodyPosition::CATEGORY
+            }
+            Self::EslintParityEslintObjectCurlyNewline(_) => {
+                EslintParityEslintObjectCurlyNewline::CATEGORY
+            }
+            Self::EslintParityEslintObjectCurlySpacing(_) => {
+                EslintParityEslintObjectCurlySpacing::CATEGORY
+            }
+            Self::EslintParityEslintObjectPropertyNewline(_) => {
+                EslintParityEslintObjectPropertyNewline::CATEGORY
+            }
+            Self::EslintParityEslintOneVarDeclarationPerLine(_) => {
+                EslintParityEslintOneVarDeclarationPerLine::CATEGORY
+            }
+            Self::EslintParityEslintOperatorLinebreak(_) => {
+                EslintParityEslintOperatorLinebreak::CATEGORY
+            }
+            Self::EslintParityEslintPaddedBlocks(_) => EslintParityEslintPaddedBlocks::CATEGORY,
+            Self::EslintParityEslintPaddingLineBetweenStatements(_) => {
+                EslintParityEslintPaddingLineBetweenStatements::CATEGORY
+            }
+            Self::EslintParityEslintPreferReflect(_) => EslintParityEslintPreferReflect::CATEGORY,
+            Self::EslintParityEslintQuoteProps(_) => EslintParityEslintQuoteProps::CATEGORY,
+            Self::EslintParityEslintQuotes(_) => EslintParityEslintQuotes::CATEGORY,
+            Self::EslintParityEslintRequireAtomicUpdates(_) => {
+                EslintParityEslintRequireAtomicUpdates::CATEGORY
+            }
             Self::EslintParityEslintRestSpreadSpacing(_) => {
                 EslintParityEslintRestSpreadSpacing::CATEGORY
+            }
+            Self::EslintParityEslintSemi(_) => EslintParityEslintSemi::CATEGORY,
+            Self::EslintParityEslintSemiSpacing(_) => EslintParityEslintSemiSpacing::CATEGORY,
+            Self::EslintParityEslintSemiStyle(_) => EslintParityEslintSemiStyle::CATEGORY,
+            Self::EslintParityEslintSpaceBeforeBlocks(_) => {
+                EslintParityEslintSpaceBeforeBlocks::CATEGORY
+            }
+            Self::EslintParityEslintSpaceBeforeFunctionParen(_) => {
+                EslintParityEslintSpaceBeforeFunctionParen::CATEGORY
+            }
+            Self::EslintParityEslintSpaceInParens(_) => EslintParityEslintSpaceInParens::CATEGORY,
+            Self::EslintParityEslintSpaceInfixOps(_) => EslintParityEslintSpaceInfixOps::CATEGORY,
+            Self::EslintParityEslintSpaceUnaryOps(_) => EslintParityEslintSpaceUnaryOps::CATEGORY,
+            Self::EslintParityEslintSpacedComment(_) => EslintParityEslintSpacedComment::CATEGORY,
+            Self::EslintParityEslintStrict(_) => EslintParityEslintStrict::CATEGORY,
+            Self::EslintParityEslintSwitchColonSpacing(_) => {
+                EslintParityEslintSwitchColonSpacing::CATEGORY
+            }
+            Self::EslintParityEslintTemplateCurlySpacing(_) => {
+                EslintParityEslintTemplateCurlySpacing::CATEGORY
+            }
+            Self::EslintParityEslintTemplateTagSpacing(_) => {
+                EslintParityEslintTemplateTagSpacing::CATEGORY
+            }
+            Self::EslintParityEslintWrapIife(_) => EslintParityEslintWrapIife::CATEGORY,
+            Self::EslintParityEslintWrapRegex(_) => EslintParityEslintWrapRegex::CATEGORY,
+            Self::EslintParityEslintYieldStarSpacing(_) => {
+                EslintParityEslintYieldStarSpacing::CATEGORY
+            }
+            Self::EslintParityEslintReactDomNoDangerouslySetInnerhtml(_) => {
+                EslintParityEslintReactDomNoDangerouslySetInnerhtml::CATEGORY
+            }
+            Self::EslintParityEslintReactDomNoDangerouslySetInnerhtmlWithChildren(_) => {
+                EslintParityEslintReactDomNoDangerouslySetInnerhtmlWithChildren::CATEGORY
+            }
+            Self::EslintParityEslintReactDomNoFindDomNode(_) => {
+                EslintParityEslintReactDomNoFindDomNode::CATEGORY
+            }
+            Self::EslintParityEslintReactDomNoFlushSync(_) => {
+                EslintParityEslintReactDomNoFlushSync::CATEGORY
+            }
+            Self::EslintParityEslintReactDomNoHydrate(_) => {
+                EslintParityEslintReactDomNoHydrate::CATEGORY
+            }
+            Self::EslintParityEslintReactDomNoMissingButtonType(_) => {
+                EslintParityEslintReactDomNoMissingButtonType::CATEGORY
+            }
+            Self::EslintParityEslintReactDomNoMissingIframeSandbox(_) => {
+                EslintParityEslintReactDomNoMissingIframeSandbox::CATEGORY
+            }
+            Self::EslintParityEslintReactDomNoRender(_) => {
+                EslintParityEslintReactDomNoRender::CATEGORY
+            }
+            Self::EslintParityEslintReactDomNoRenderReturnValue(_) => {
+                EslintParityEslintReactDomNoRenderReturnValue::CATEGORY
+            }
+            Self::EslintParityEslintReactDomNoScriptUrl(_) => {
+                EslintParityEslintReactDomNoScriptUrl::CATEGORY
+            }
+            Self::EslintParityEslintReactDomNoStringStyleProp(_) => {
+                EslintParityEslintReactDomNoStringStyleProp::CATEGORY
+            }
+            Self::EslintParityEslintReactDomNoUnknownProperty(_) => {
+                EslintParityEslintReactDomNoUnknownProperty::CATEGORY
+            }
+            Self::EslintParityEslintReactDomNoUnsafeIframeSandbox(_) => {
+                EslintParityEslintReactDomNoUnsafeIframeSandbox::CATEGORY
+            }
+            Self::EslintParityEslintReactDomNoUnsafeTargetBlank(_) => {
+                EslintParityEslintReactDomNoUnsafeTargetBlank::CATEGORY
+            }
+            Self::EslintParityEslintReactDomNoUseFormState(_) => {
+                EslintParityEslintReactDomNoUseFormState::CATEGORY
+            }
+            Self::EslintParityEslintReactDomNoVoidElementsWithChildren(_) => {
+                EslintParityEslintReactDomNoVoidElementsWithChildren::CATEGORY
+            }
+            Self::EslintParityEslintReactJsxNoChildrenProp(_) => {
+                EslintParityEslintReactJsxNoChildrenProp::CATEGORY
+            }
+            Self::EslintParityEslintReactJsxNoChildrenPropWithChildren(_) => {
+                EslintParityEslintReactJsxNoChildrenPropWithChildren::CATEGORY
+            }
+            Self::EslintParityEslintReactJsxNoCommentTextnodes(_) => {
+                EslintParityEslintReactJsxNoCommentTextnodes::CATEGORY
+            }
+            Self::EslintParityEslintReactJsxNoKeyAfterSpread(_) => {
+                EslintParityEslintReactJsxNoKeyAfterSpread::CATEGORY
+            }
+            Self::EslintParityEslintReactJsxNoLeakedDollar(_) => {
+                EslintParityEslintReactJsxNoLeakedDollar::CATEGORY
+            }
+            Self::EslintParityEslintReactJsxNoLeakedSemicolon(_) => {
+                EslintParityEslintReactJsxNoLeakedSemicolon::CATEGORY
+            }
+            Self::EslintParityEslintReactJsxNoNamespace(_) => {
+                EslintParityEslintReactJsxNoNamespace::CATEGORY
+            }
+            Self::EslintParityEslintReactJsxNoUselessFragment(_) => {
+                EslintParityEslintReactJsxNoUselessFragment::CATEGORY
+            }
+            Self::EslintParityEslintReactNamingConventionContextName(_) => {
+                EslintParityEslintReactNamingConventionContextName::CATEGORY
+            }
+            Self::EslintParityEslintReactNamingConventionIdName(_) => {
+                EslintParityEslintReactNamingConventionIdName::CATEGORY
+            }
+            Self::EslintParityEslintReactNamingConventionRefName(_) => {
+                EslintParityEslintReactNamingConventionRefName::CATEGORY
+            }
+            Self::EslintParityEslintReactNoAccessStateInSetstate(_) => {
+                EslintParityEslintReactNoAccessStateInSetstate::CATEGORY
+            }
+            Self::EslintParityEslintReactNoArrayIndexKey(_) => {
+                EslintParityEslintReactNoArrayIndexKey::CATEGORY
+            }
+            Self::EslintParityEslintReactNoChildrenCount(_) => {
+                EslintParityEslintReactNoChildrenCount::CATEGORY
+            }
+            Self::EslintParityEslintReactNoChildrenForEach(_) => {
+                EslintParityEslintReactNoChildrenForEach::CATEGORY
+            }
+            Self::EslintParityEslintReactNoChildrenMap(_) => {
+                EslintParityEslintReactNoChildrenMap::CATEGORY
+            }
+            Self::EslintParityEslintReactNoChildrenOnly(_) => {
+                EslintParityEslintReactNoChildrenOnly::CATEGORY
+            }
+            Self::EslintParityEslintReactNoChildrenToArray(_) => {
+                EslintParityEslintReactNoChildrenToArray::CATEGORY
+            }
+            Self::EslintParityEslintReactNoClassComponent(_) => {
+                EslintParityEslintReactNoClassComponent::CATEGORY
+            }
+            Self::EslintParityEslintReactNoCloneElement(_) => {
+                EslintParityEslintReactNoCloneElement::CATEGORY
+            }
+            Self::EslintParityEslintReactNoComponentWillMount(_) => {
+                EslintParityEslintReactNoComponentWillMount::CATEGORY
+            }
+            Self::EslintParityEslintReactNoComponentWillReceiveProps(_) => {
+                EslintParityEslintReactNoComponentWillReceiveProps::CATEGORY
+            }
+            Self::EslintParityEslintReactNoComponentWillUpdate(_) => {
+                EslintParityEslintReactNoComponentWillUpdate::CATEGORY
+            }
+            Self::EslintParityEslintReactNoContextProvider(_) => {
+                EslintParityEslintReactNoContextProvider::CATEGORY
+            }
+            Self::EslintParityEslintReactNoCreateRef(_) => {
+                EslintParityEslintReactNoCreateRef::CATEGORY
+            }
+            Self::EslintParityEslintReactNoDirectMutationState(_) => {
+                EslintParityEslintReactNoDirectMutationState::CATEGORY
+            }
+            Self::EslintParityEslintReactNoDuplicateKey(_) => {
+                EslintParityEslintReactNoDuplicateKey::CATEGORY
+            }
+            Self::EslintParityEslintReactNoForwardRef(_) => {
+                EslintParityEslintReactNoForwardRef::CATEGORY
+            }
+            Self::EslintParityEslintReactNoMissingComponentDisplayName(_) => {
+                EslintParityEslintReactNoMissingComponentDisplayName::CATEGORY
+            }
+            Self::EslintParityEslintReactNoMissingContextDisplayName(_) => {
+                EslintParityEslintReactNoMissingContextDisplayName::CATEGORY
+            }
+            Self::EslintParityEslintReactNoMissingKey(_) => {
+                EslintParityEslintReactNoMissingKey::CATEGORY
+            }
+            Self::EslintParityEslintReactNoMisusedCaptureOwnerStack(_) => {
+                EslintParityEslintReactNoMisusedCaptureOwnerStack::CATEGORY
+            }
+            Self::EslintParityEslintReactNoNestedComponentDefinitions(_) => {
+                EslintParityEslintReactNoNestedComponentDefinitions::CATEGORY
+            }
+            Self::EslintParityEslintReactNoNestedLazyComponentDeclarations(_) => {
+                EslintParityEslintReactNoNestedLazyComponentDeclarations::CATEGORY
+            }
+            Self::EslintParityEslintReactNoSetStateInComponentDidMount(_) => {
+                EslintParityEslintReactNoSetStateInComponentDidMount::CATEGORY
+            }
+            Self::EslintParityEslintReactNoSetStateInComponentDidUpdate(_) => {
+                EslintParityEslintReactNoSetStateInComponentDidUpdate::CATEGORY
+            }
+            Self::EslintParityEslintReactNoSetStateInComponentWillUpdate(_) => {
+                EslintParityEslintReactNoSetStateInComponentWillUpdate::CATEGORY
+            }
+            Self::EslintParityEslintReactNoUnnecessaryUsePrefix(_) => {
+                EslintParityEslintReactNoUnnecessaryUsePrefix::CATEGORY
+            }
+            Self::EslintParityEslintReactNoUnsafeComponentWillMount(_) => {
+                EslintParityEslintReactNoUnsafeComponentWillMount::CATEGORY
+            }
+            Self::EslintParityEslintReactNoUnsafeComponentWillReceiveProps(_) => {
+                EslintParityEslintReactNoUnsafeComponentWillReceiveProps::CATEGORY
+            }
+            Self::EslintParityEslintReactNoUnsafeComponentWillUpdate(_) => {
+                EslintParityEslintReactNoUnsafeComponentWillUpdate::CATEGORY
+            }
+            Self::EslintParityEslintReactNoUnstableContextValue(_) => {
+                EslintParityEslintReactNoUnstableContextValue::CATEGORY
+            }
+            Self::EslintParityEslintReactNoUnstableDefaultProps(_) => {
+                EslintParityEslintReactNoUnstableDefaultProps::CATEGORY
+            }
+            Self::EslintParityEslintReactNoUnusedClassComponentMembers(_) => {
+                EslintParityEslintReactNoUnusedClassComponentMembers::CATEGORY
+            }
+            Self::EslintParityEslintReactNoUnusedState(_) => {
+                EslintParityEslintReactNoUnusedState::CATEGORY
+            }
+            Self::EslintParityEslintReactNoUseContext(_) => {
+                EslintParityEslintReactNoUseContext::CATEGORY
+            }
+            Self::EslintParityEslintReactRscFunctionDefinition(_) => {
+                EslintParityEslintReactRscFunctionDefinition::CATEGORY
+            }
+            Self::EslintParityEslintReactWebApiNoLeakedEventListener(_) => {
+                EslintParityEslintReactWebApiNoLeakedEventListener::CATEGORY
+            }
+            Self::EslintParityEslintReactWebApiNoLeakedFetch(_) => {
+                EslintParityEslintReactWebApiNoLeakedFetch::CATEGORY
+            }
+            Self::EslintParityEslintReactWebApiNoLeakedIntersectionObserver(_) => {
+                EslintParityEslintReactWebApiNoLeakedIntersectionObserver::CATEGORY
+            }
+            Self::EslintParityEslintReactWebApiNoLeakedInterval(_) => {
+                EslintParityEslintReactWebApiNoLeakedInterval::CATEGORY
+            }
+            Self::EslintParityEslintReactWebApiNoLeakedResizeObserver(_) => {
+                EslintParityEslintReactWebApiNoLeakedResizeObserver::CATEGORY
+            }
+            Self::EslintParityEslintReactWebApiNoLeakedTimeout(_) => {
+                EslintParityEslintReactWebApiNoLeakedTimeout::CATEGORY
+            }
+            Self::EslintParityExpoNoDynamicEnvVar(_) => EslintParityExpoNoDynamicEnvVar::CATEGORY,
+            Self::EslintParityExpoNoEnvVarDestructuring(_) => {
+                EslintParityExpoNoEnvVarDestructuring::CATEGORY
+            }
+            Self::EslintParityExpoPreferBoxShadow(_) => EslintParityExpoPreferBoxShadow::CATEGORY,
+            Self::EslintParityExpoUseDomExports(_) => EslintParityExpoUseDomExports::CATEGORY,
+            Self::EslintParityJsxA11YAccessibleEmoji(_) => {
+                EslintParityJsxA11YAccessibleEmoji::CATEGORY
+            }
+            Self::EslintParityJsxA11YLabelHasFor(_) => EslintParityJsxA11YLabelHasFor::CATEGORY,
+            Self::EslintParityJsxA11YNoOnchange(_) => EslintParityJsxA11YNoOnchange::CATEGORY,
+            Self::EslintParityLaststanceReactNextAllMemo(_) => {
+                EslintParityLaststanceReactNextAllMemo::CATEGORY
+            }
+            Self::EslintParityLaststanceReactNextJsxNoUselessFragment(_) => {
+                EslintParityLaststanceReactNextJsxNoUselessFragment::CATEGORY
+            }
+            Self::EslintParityLaststanceReactNextNoContextProvider(_) => {
+                EslintParityLaststanceReactNextNoContextProvider::CATEGORY
+            }
+            Self::EslintParityLaststanceReactNextNoDeoptUseCallback(_) => {
+                EslintParityLaststanceReactNextNoDeoptUseCallback::CATEGORY
+            }
+            Self::EslintParityLaststanceReactNextNoDeoptUseMemo(_) => {
+                EslintParityLaststanceReactNextNoDeoptUseMemo::CATEGORY
+            }
+            Self::EslintParityLaststanceReactNextNoDirectUseEffect(_) => {
+                EslintParityLaststanceReactNextNoDirectUseEffect::CATEGORY
+            }
+            Self::EslintParityLaststanceReactNextNoDuplicateKey(_) => {
+                EslintParityLaststanceReactNextNoDuplicateKey::CATEGORY
+            }
+            Self::EslintParityLaststanceReactNextNoForwardRef(_) => {
+                EslintParityLaststanceReactNextNoForwardRef::CATEGORY
+            }
+            Self::EslintParityLaststanceReactNextNoJsxIife(_) => {
+                EslintParityLaststanceReactNextNoJsxIife::CATEGORY
+            }
+            Self::EslintParityLaststanceReactNextNoJsxWithoutReturn(_) => {
+                EslintParityLaststanceReactNextNoJsxWithoutReturn::CATEGORY
+            }
+            Self::EslintParityLaststanceReactNextNoMissingButtonType(_) => {
+                EslintParityLaststanceReactNextNoMissingButtonType::CATEGORY
+            }
+            Self::EslintParityLaststanceReactNextNoMissingComponentDisplayName(_) => {
+                EslintParityLaststanceReactNextNoMissingComponentDisplayName::CATEGORY
+            }
+            Self::EslintParityLaststanceReactNextNoMissingKey(_) => {
+                EslintParityLaststanceReactNextNoMissingKey::CATEGORY
+            }
+            Self::EslintParityLaststanceReactNextNoNestedComponentDefinitions(_) => {
+                EslintParityLaststanceReactNextNoNestedComponentDefinitions::CATEGORY
+            }
+            Self::EslintParityLaststanceReactNextNoPropDrilling(_) => {
+                EslintParityLaststanceReactNextNoPropDrilling::CATEGORY
+            }
+            Self::EslintParityLaststanceReactNextNoReactContext(_) => {
+                EslintParityLaststanceReactNextNoReactContext::CATEGORY
+            }
+            Self::EslintParityLaststanceReactNextNoSetStatePropDrilling(_) => {
+                EslintParityLaststanceReactNextNoSetStatePropDrilling::CATEGORY
+            }
+            Self::EslintParityLaststanceReactNextNoUseReducer(_) => {
+                EslintParityLaststanceReactNextNoUseReducer::CATEGORY
+            }
+            Self::EslintParityLaststanceReactNextPreferStableContextValue(_) => {
+                EslintParityLaststanceReactNextPreferStableContextValue::CATEGORY
+            }
+            Self::EslintParityLaststanceReactNextPreferUsecallbackForMemoizedComponent(_) => {
+                EslintParityLaststanceReactNextPreferUsecallbackForMemoizedComponent::CATEGORY
+            }
+            Self::EslintParityLaststanceReactNextPreferUsecallbackMightWork(_) => {
+                EslintParityLaststanceReactNextPreferUsecallbackMightWork::CATEGORY
+            }
+            Self::EslintParityLaststanceReactNextPreferUsememoForMemoizedComponent(_) => {
+                EslintParityLaststanceReactNextPreferUsememoForMemoizedComponent::CATEGORY
+            }
+            Self::EslintParityLaststanceReactNextPreferUsememoMightWork(_) => {
+                EslintParityLaststanceReactNextPreferUsememoMightWork::CATEGORY
+            }
+            Self::EslintParityNextjsNoLocationAssignRelativeDestination(_) => {
+                EslintParityNextjsNoLocationAssignRelativeDestination::CATEGORY
+            }
+            Self::EslintParitySortKeysCustomOrderExportObjectKeys(_) => {
+                EslintParitySortKeysCustomOrderExportObjectKeys::CATEGORY
+            }
+            Self::EslintParitySortKeysCustomOrderImportObjectKeys(_) => {
+                EslintParitySortKeysCustomOrderImportObjectKeys::CATEGORY
+            }
+            Self::EslintParitySortKeysCustomOrderObjectKeys(_) => {
+                EslintParitySortKeysCustomOrderObjectKeys::CATEGORY
+            }
+            Self::EslintParitySortKeysCustomOrderTypeKeys(_) => {
+                EslintParitySortKeysCustomOrderTypeKeys::CATEGORY
+            }
+            Self::EslintParitySortKeysFixSortKeysFix(_) => {
+                EslintParitySortKeysFixSortKeysFix::CATEGORY
+            }
+            Self::EslintParityStorybookAwaitInteractions(_) => {
+                EslintParityStorybookAwaitInteractions::CATEGORY
+            }
+            Self::EslintParityStorybookContextInPlayFunction(_) => {
+                EslintParityStorybookContextInPlayFunction::CATEGORY
+            }
+            Self::EslintParityStorybookCsfComponent(_) => {
+                EslintParityStorybookCsfComponent::CATEGORY
+            }
+            Self::EslintParityStorybookDefaultExports(_) => {
+                EslintParityStorybookDefaultExports::CATEGORY
+            }
+            Self::EslintParityStorybookHierarchySeparator(_) => {
+                EslintParityStorybookHierarchySeparator::CATEGORY
+            }
+            Self::EslintParityStorybookMetaSatisfiesType(_) => {
+                EslintParityStorybookMetaSatisfiesType::CATEGORY
+            }
+            Self::EslintParityStorybookNoRedundantStoryName(_) => {
+                EslintParityStorybookNoRedundantStoryName::CATEGORY
+            }
+            Self::EslintParityStorybookNoRendererPackages(_) => {
+                EslintParityStorybookNoRendererPackages::CATEGORY
+            }
+            Self::EslintParityStorybookNoStoriesOf(_) => EslintParityStorybookNoStoriesOf::CATEGORY,
+            Self::EslintParityStorybookNoTitlePropertyInMeta(_) => {
+                EslintParityStorybookNoTitlePropertyInMeta::CATEGORY
+            }
+            Self::EslintParityStorybookNoUninstalledAddons(_) => {
+                EslintParityStorybookNoUninstalledAddons::CATEGORY
+            }
+            Self::EslintParityStorybookPreferPascalCase(_) => {
+                EslintParityStorybookPreferPascalCase::CATEGORY
+            }
+            Self::EslintParityStorybookStaticCsfProperties(_) => {
+                EslintParityStorybookStaticCsfProperties::CATEGORY
+            }
+            Self::EslintParityStorybookStoryExports(_) => {
+                EslintParityStorybookStoryExports::CATEGORY
+            }
+            Self::EslintParityStorybookUseStorybookExpect(_) => {
+                EslintParityStorybookUseStorybookExpect::CATEGORY
+            }
+            Self::EslintParityStorybookUseStorybookTestingLibrary(_) => {
+                EslintParityStorybookUseStorybookTestingLibrary::CATEGORY
+            }
+            Self::EslintParityEslintReactXNoAccessStateInSetstate(_) => {
+                EslintParityEslintReactXNoAccessStateInSetstate::CATEGORY
+            }
+            Self::EslintParityEslintReactXNoArrayIndexKey(_) => {
+                EslintParityEslintReactXNoArrayIndexKey::CATEGORY
+            }
+            Self::EslintParityEslintReactXNoChildrenCount(_) => {
+                EslintParityEslintReactXNoChildrenCount::CATEGORY
+            }
+            Self::EslintParityEslintReactXNoChildrenForEach(_) => {
+                EslintParityEslintReactXNoChildrenForEach::CATEGORY
+            }
+            Self::EslintParityEslintReactXNoChildrenMap(_) => {
+                EslintParityEslintReactXNoChildrenMap::CATEGORY
+            }
+            Self::EslintParityEslintReactXNoChildrenOnly(_) => {
+                EslintParityEslintReactXNoChildrenOnly::CATEGORY
+            }
+            Self::EslintParityEslintReactXNoChildrenToArray(_) => {
+                EslintParityEslintReactXNoChildrenToArray::CATEGORY
+            }
+            Self::EslintParityEslintReactXNoClassComponent(_) => {
+                EslintParityEslintReactXNoClassComponent::CATEGORY
+            }
+            Self::EslintParityEslintReactXNoCloneElement(_) => {
+                EslintParityEslintReactXNoCloneElement::CATEGORY
+            }
+            Self::EslintParityEslintReactXNoComponentWillMount(_) => {
+                EslintParityEslintReactXNoComponentWillMount::CATEGORY
+            }
+            Self::EslintParityEslintReactXNoComponentWillReceiveProps(_) => {
+                EslintParityEslintReactXNoComponentWillReceiveProps::CATEGORY
+            }
+            Self::EslintParityEslintReactXNoComponentWillUpdate(_) => {
+                EslintParityEslintReactXNoComponentWillUpdate::CATEGORY
+            }
+            Self::EslintParityEslintReactXNoContextProvider(_) => {
+                EslintParityEslintReactXNoContextProvider::CATEGORY
+            }
+            Self::EslintParityEslintReactXNoCreateRef(_) => {
+                EslintParityEslintReactXNoCreateRef::CATEGORY
+            }
+            Self::EslintParityEslintReactXNoDirectMutationState(_) => {
+                EslintParityEslintReactXNoDirectMutationState::CATEGORY
+            }
+            Self::EslintParityEslintReactXNoDuplicateKey(_) => {
+                EslintParityEslintReactXNoDuplicateKey::CATEGORY
+            }
+            Self::EslintParityEslintReactXNoForwardRef(_) => {
+                EslintParityEslintReactXNoForwardRef::CATEGORY
+            }
+            Self::EslintParityEslintReactXNoMissingComponentDisplayName(_) => {
+                EslintParityEslintReactXNoMissingComponentDisplayName::CATEGORY
+            }
+            Self::EslintParityEslintReactXNoMissingContextDisplayName(_) => {
+                EslintParityEslintReactXNoMissingContextDisplayName::CATEGORY
+            }
+            Self::EslintParityEslintReactXNoMissingKey(_) => {
+                EslintParityEslintReactXNoMissingKey::CATEGORY
+            }
+            Self::EslintParityEslintReactXNoMisusedCaptureOwnerStack(_) => {
+                EslintParityEslintReactXNoMisusedCaptureOwnerStack::CATEGORY
+            }
+            Self::EslintParityEslintReactXNoNestedComponentDefinitions(_) => {
+                EslintParityEslintReactXNoNestedComponentDefinitions::CATEGORY
+            }
+            Self::EslintParityEslintReactXNoNestedLazyComponentDeclarations(_) => {
+                EslintParityEslintReactXNoNestedLazyComponentDeclarations::CATEGORY
+            }
+            Self::EslintParityEslintReactXNoSetStateInComponentDidMount(_) => {
+                EslintParityEslintReactXNoSetStateInComponentDidMount::CATEGORY
+            }
+            Self::EslintParityEslintReactXNoSetStateInComponentDidUpdate(_) => {
+                EslintParityEslintReactXNoSetStateInComponentDidUpdate::CATEGORY
+            }
+            Self::EslintParityEslintReactXNoSetStateInComponentWillUpdate(_) => {
+                EslintParityEslintReactXNoSetStateInComponentWillUpdate::CATEGORY
+            }
+            Self::EslintParityEslintReactXNoUnnecessaryUsePrefix(_) => {
+                EslintParityEslintReactXNoUnnecessaryUsePrefix::CATEGORY
+            }
+            Self::EslintParityEslintReactXNoUnsafeComponentWillMount(_) => {
+                EslintParityEslintReactXNoUnsafeComponentWillMount::CATEGORY
+            }
+            Self::EslintParityEslintReactXNoUnsafeComponentWillReceiveProps(_) => {
+                EslintParityEslintReactXNoUnsafeComponentWillReceiveProps::CATEGORY
+            }
+            Self::EslintParityEslintReactXNoUnsafeComponentWillUpdate(_) => {
+                EslintParityEslintReactXNoUnsafeComponentWillUpdate::CATEGORY
+            }
+            Self::EslintParityEslintReactXNoUnstableContextValue(_) => {
+                EslintParityEslintReactXNoUnstableContextValue::CATEGORY
+            }
+            Self::EslintParityEslintReactXNoUnstableDefaultProps(_) => {
+                EslintParityEslintReactXNoUnstableDefaultProps::CATEGORY
+            }
+            Self::EslintParityEslintReactXNoUnusedClassComponentMembers(_) => {
+                EslintParityEslintReactXNoUnusedClassComponentMembers::CATEGORY
+            }
+            Self::EslintParityEslintReactXNoUnusedState(_) => {
+                EslintParityEslintReactXNoUnusedState::CATEGORY
+            }
+            Self::EslintParityEslintReactXNoUseContext(_) => {
+                EslintParityEslintReactXNoUseContext::CATEGORY
             }
         }
     }
@@ -6741,9 +9480,791 @@ impl RuleEnum {
             Self::VueValidDefineOptions(_) => VueValidDefineOptions::FIX,
             Self::VueValidDefineProps(_) => VueValidDefineProps::FIX,
             Self::VueValidNextTick(_) => VueValidNextTick::FIX,
+            Self::EslintParityBrowserSecurityDetectMixedContent(_) => {
+                EslintParityBrowserSecurityDetectMixedContent::FIX
+            }
+            Self::EslintParityBrowserSecurityNoAllowArbitraryLoads(_) => {
+                EslintParityBrowserSecurityNoAllowArbitraryLoads::FIX
+            }
+            Self::EslintParityBrowserSecurityNoAngularBypassSanitization(_) => {
+                EslintParityBrowserSecurityNoAngularBypassSanitization::FIX
+            }
+            Self::EslintParityBrowserSecurityNoClickjacking(_) => {
+                EslintParityBrowserSecurityNoClickjacking::FIX
+            }
+            Self::EslintParityBrowserSecurityNoClientSideAuthLogic(_) => {
+                EslintParityBrowserSecurityNoClientSideAuthLogic::FIX
+            }
+            Self::EslintParityBrowserSecurityNoCookieAuthTokens(_) => {
+                EslintParityBrowserSecurityNoCookieAuthTokens::FIX
+            }
+            Self::EslintParityBrowserSecurityNoCredentialsInQueryParams(_) => {
+                EslintParityBrowserSecurityNoCredentialsInQueryParams::FIX
+            }
+            Self::EslintParityBrowserSecurityNoDisabledCertificateValidation(_) => {
+                EslintParityBrowserSecurityNoDisabledCertificateValidation::FIX
+            }
+            Self::EslintParityBrowserSecurityNoDocumentCookie(_) => {
+                EslintParityBrowserSecurityNoDocumentCookie::FIX
+            }
+            Self::EslintParityBrowserSecurityNoDynamicServiceWorkerUrl(_) => {
+                EslintParityBrowserSecurityNoDynamicServiceWorkerUrl::FIX
+            }
+            Self::EslintParityBrowserSecurityNoEval(_) => EslintParityBrowserSecurityNoEval::FIX,
+            Self::EslintParityBrowserSecurityNoFilereaderInnerhtml(_) => {
+                EslintParityBrowserSecurityNoFilereaderInnerhtml::FIX
+            }
+            Self::EslintParityBrowserSecurityNoHttpUrls(_) => {
+                EslintParityBrowserSecurityNoHttpUrls::FIX
+            }
+            Self::EslintParityBrowserSecurityNoIncompleteUrlSanitization(_) => {
+                EslintParityBrowserSecurityNoIncompleteUrlSanitization::FIX
+            }
+            Self::EslintParityBrowserSecurityNoIneffectiveCspDirective(_) => {
+                EslintParityBrowserSecurityNoIneffectiveCspDirective::FIX
+            }
+            Self::EslintParityBrowserSecurityNoInnerhtml(_) => {
+                EslintParityBrowserSecurityNoInnerhtml::FIX
+            }
+            Self::EslintParityBrowserSecurityNoInsecureRedirects(_) => {
+                EslintParityBrowserSecurityNoInsecureRedirects::FIX
+            }
+            Self::EslintParityBrowserSecurityNoInsecureWebsocket(_) => {
+                EslintParityBrowserSecurityNoInsecureWebsocket::FIX
+            }
+            Self::EslintParityBrowserSecurityNoInvalidSriIntegrity(_) => {
+                EslintParityBrowserSecurityNoInvalidSriIntegrity::FIX
+            }
+            Self::EslintParityBrowserSecurityNoJavascriptUrl(_) => {
+                EslintParityBrowserSecurityNoJavascriptUrl::FIX
+            }
+            Self::EslintParityBrowserSecurityNoJwtInStorage(_) => {
+                EslintParityBrowserSecurityNoJwtInStorage::FIX
+            }
+            Self::EslintParityBrowserSecurityNoMissingCorsCheck(_) => {
+                EslintParityBrowserSecurityNoMissingCorsCheck::FIX
+            }
+            Self::EslintParityBrowserSecurityNoMissingCsrfProtection(_) => {
+                EslintParityBrowserSecurityNoMissingCsrfProtection::FIX
+            }
+            Self::EslintParityBrowserSecurityNoMissingSecurityHeaders(_) => {
+                EslintParityBrowserSecurityNoMissingSecurityHeaders::FIX
+            }
+            Self::EslintParityBrowserSecurityNoPasswordInUrl(_) => {
+                EslintParityBrowserSecurityNoPasswordInUrl::FIX
+            }
+            Self::EslintParityBrowserSecurityNoPermissiveCors(_) => {
+                EslintParityBrowserSecurityNoPermissiveCors::FIX
+            }
+            Self::EslintParityBrowserSecurityNoPostmessageInnerhtml(_) => {
+                EslintParityBrowserSecurityNoPostmessageInnerhtml::FIX
+            }
+            Self::EslintParityBrowserSecurityNoPostmessageWildcardOrigin(_) => {
+                EslintParityBrowserSecurityNoPostmessageWildcardOrigin::FIX
+            }
+            Self::EslintParityBrowserSecurityNoSensitiveCookieJs(_) => {
+                EslintParityBrowserSecurityNoSensitiveCookieJs::FIX
+            }
+            Self::EslintParityBrowserSecurityNoSensitiveDataInAnalytics(_) => {
+                EslintParityBrowserSecurityNoSensitiveDataInAnalytics::FIX
+            }
+            Self::EslintParityBrowserSecurityNoSensitiveDataInCache(_) => {
+                EslintParityBrowserSecurityNoSensitiveDataInCache::FIX
+            }
+            Self::EslintParityBrowserSecurityNoSensitiveIndexeddb(_) => {
+                EslintParityBrowserSecurityNoSensitiveIndexeddb::FIX
+            }
+            Self::EslintParityBrowserSecurityNoSensitiveLocalstorage(_) => {
+                EslintParityBrowserSecurityNoSensitiveLocalstorage::FIX
+            }
+            Self::EslintParityBrowserSecurityNoSensitiveSessionstorage(_) => {
+                EslintParityBrowserSecurityNoSensitiveSessionstorage::FIX
+            }
+            Self::EslintParityBrowserSecurityNoTrackingWithoutConsent(_) => {
+                EslintParityBrowserSecurityNoTrackingWithoutConsent::FIX
+            }
+            Self::EslintParityBrowserSecurityNoUnencryptedTransmission(_) => {
+                EslintParityBrowserSecurityNoUnencryptedTransmission::FIX
+            }
+            Self::EslintParityBrowserSecurityNoUnescapedUrlParameter(_) => {
+                EslintParityBrowserSecurityNoUnescapedUrlParameter::FIX
+            }
+            Self::EslintParityBrowserSecurityNoUnsafeDompurifyConfig(_) => {
+                EslintParityBrowserSecurityNoUnsafeDompurifyConfig::FIX
+            }
+            Self::EslintParityBrowserSecurityNoUnsafeEvalCsp(_) => {
+                EslintParityBrowserSecurityNoUnsafeEvalCsp::FIX
+            }
+            Self::EslintParityBrowserSecurityNoUnsafeInlineCsp(_) => {
+                EslintParityBrowserSecurityNoUnsafeInlineCsp::FIX
+            }
+            Self::EslintParityBrowserSecurityNoUnvalidatedDeeplinks(_) => {
+                EslintParityBrowserSecurityNoUnvalidatedDeeplinks::FIX
+            }
+            Self::EslintParityBrowserSecurityNoWebsocketEval(_) => {
+                EslintParityBrowserSecurityNoWebsocketEval::FIX
+            }
+            Self::EslintParityBrowserSecurityNoWebsocketInnerhtml(_) => {
+                EslintParityBrowserSecurityNoWebsocketInnerhtml::FIX
+            }
+            Self::EslintParityBrowserSecurityNoWorkerMessageInnerhtml(_) => {
+                EslintParityBrowserSecurityNoWorkerMessageInnerhtml::FIX
+            }
+            Self::EslintParityBrowserSecurityRequireBlobUrlRevocation(_) => {
+                EslintParityBrowserSecurityRequireBlobUrlRevocation::FIX
+            }
+            Self::EslintParityBrowserSecurityRequireCookieSecureAttrs(_) => {
+                EslintParityBrowserSecurityRequireCookieSecureAttrs::FIX
+            }
+            Self::EslintParityBrowserSecurityRequireCspHeaders(_) => {
+                EslintParityBrowserSecurityRequireCspHeaders::FIX
+            }
+            Self::EslintParityBrowserSecurityRequireCssEscape(_) => {
+                EslintParityBrowserSecurityRequireCssEscape::FIX
+            }
+            Self::EslintParityBrowserSecurityRequireHttpsOnly(_) => {
+                EslintParityBrowserSecurityRequireHttpsOnly::FIX
+            }
+            Self::EslintParityBrowserSecurityRequireMimeTypeValidation(_) => {
+                EslintParityBrowserSecurityRequireMimeTypeValidation::FIX
+            }
+            Self::EslintParityBrowserSecurityRequirePostmessageOriginCheck(_) => {
+                EslintParityBrowserSecurityRequirePostmessageOriginCheck::FIX
+            }
+            Self::EslintParityBrowserSecurityRequireSubresourceIntegrity(_) => {
+                EslintParityBrowserSecurityRequireSubresourceIntegrity::FIX
+            }
+            Self::EslintParityBrowserSecurityRequireUrlValidation(_) => {
+                EslintParityBrowserSecurityRequireUrlValidation::FIX
+            }
+            Self::EslintParityBrowserSecurityRequireWebsocketWss(_) => {
+                EslintParityBrowserSecurityRequireWebsocketWss::FIX
+            }
+            Self::EslintParityEslintArrayBracketNewline(_) => {
+                EslintParityEslintArrayBracketNewline::FIX
+            }
+            Self::EslintParityEslintArrayBracketSpacing(_) => {
+                EslintParityEslintArrayBracketSpacing::FIX
+            }
+            Self::EslintParityEslintArrayElementNewline(_) => {
+                EslintParityEslintArrayElementNewline::FIX
+            }
+            Self::EslintParityEslintArrowParens(_) => EslintParityEslintArrowParens::FIX,
+            Self::EslintParityEslintArrowSpacing(_) => EslintParityEslintArrowSpacing::FIX,
+            Self::EslintParityEslintBlockSpacing(_) => EslintParityEslintBlockSpacing::FIX,
+            Self::EslintParityEslintBraceStyle(_) => EslintParityEslintBraceStyle::FIX,
+            Self::EslintParityEslintCallbackReturn(_) => EslintParityEslintCallbackReturn::FIX,
+            Self::EslintParityEslintCamelcase(_) => EslintParityEslintCamelcase::FIX,
+            Self::EslintParityEslintCommaDangle(_) => EslintParityEslintCommaDangle::FIX,
+            Self::EslintParityEslintCommaSpacing(_) => EslintParityEslintCommaSpacing::FIX,
+            Self::EslintParityEslintCommaStyle(_) => EslintParityEslintCommaStyle::FIX,
+            Self::EslintParityEslintComputedPropertySpacing(_) => {
+                EslintParityEslintComputedPropertySpacing::FIX
+            }
+            Self::EslintParityEslintConsistentReturn(_) => EslintParityEslintConsistentReturn::FIX,
+            Self::EslintParityEslintConsistentThis(_) => EslintParityEslintConsistentThis::FIX,
+            Self::EslintParityEslintDotLocation(_) => EslintParityEslintDotLocation::FIX,
+            Self::EslintParityEslintDotNotation(_) => EslintParityEslintDotNotation::FIX,
+            Self::EslintParityEslintEolLast(_) => EslintParityEslintEolLast::FIX,
+            Self::EslintParityEslintFuncCallSpacing(_) => EslintParityEslintFuncCallSpacing::FIX,
+            Self::EslintParityEslintFunctionCallArgumentNewline(_) => {
+                EslintParityEslintFunctionCallArgumentNewline::FIX
+            }
+            Self::EslintParityEslintFunctionParenNewline(_) => {
+                EslintParityEslintFunctionParenNewline::FIX
+            }
+            Self::EslintParityEslintGeneratorStarSpacing(_) => {
+                EslintParityEslintGeneratorStarSpacing::FIX
+            }
+            Self::EslintParityEslintGlobalRequire(_) => EslintParityEslintGlobalRequire::FIX,
+            Self::EslintParityEslintHandleCallbackErr(_) => {
+                EslintParityEslintHandleCallbackErr::FIX
+            }
+            Self::EslintParityEslintIdBlacklist(_) => EslintParityEslintIdBlacklist::FIX,
+            Self::EslintParityEslintImplicitArrowLinebreak(_) => {
+                EslintParityEslintImplicitArrowLinebreak::FIX
+            }
+            Self::EslintParityEslintIndent(_) => EslintParityEslintIndent::FIX,
+            Self::EslintParityEslintIndentLegacy(_) => EslintParityEslintIndentLegacy::FIX,
+            Self::EslintParityEslintJsxQuotes(_) => EslintParityEslintJsxQuotes::FIX,
+            Self::EslintParityEslintKeySpacing(_) => EslintParityEslintKeySpacing::FIX,
+            Self::EslintParityEslintKeywordSpacing(_) => EslintParityEslintKeywordSpacing::FIX,
+            Self::EslintParityEslintLineCommentPosition(_) => {
+                EslintParityEslintLineCommentPosition::FIX
+            }
+            Self::EslintParityEslintLinebreakStyle(_) => EslintParityEslintLinebreakStyle::FIX,
+            Self::EslintParityEslintLinesAroundComment(_) => {
+                EslintParityEslintLinesAroundComment::FIX
+            }
+            Self::EslintParityEslintLinesAroundDirective(_) => {
+                EslintParityEslintLinesAroundDirective::FIX
+            }
+            Self::EslintParityEslintLinesBetweenClassMembers(_) => {
+                EslintParityEslintLinesBetweenClassMembers::FIX
+            }
+            Self::EslintParityEslintMaxLen(_) => EslintParityEslintMaxLen::FIX,
+            Self::EslintParityEslintMaxStatementsPerLine(_) => {
+                EslintParityEslintMaxStatementsPerLine::FIX
+            }
+            Self::EslintParityEslintMultilineCommentStyle(_) => {
+                EslintParityEslintMultilineCommentStyle::FIX
+            }
+            Self::EslintParityEslintMultilineTernary(_) => EslintParityEslintMultilineTernary::FIX,
+            Self::EslintParityEslintNewParens(_) => EslintParityEslintNewParens::FIX,
+            Self::EslintParityEslintNewlineAfterVar(_) => EslintParityEslintNewlineAfterVar::FIX,
+            Self::EslintParityEslintNewlineBeforeReturn(_) => {
+                EslintParityEslintNewlineBeforeReturn::FIX
+            }
+            Self::EslintParityEslintNewlinePerChainedCall(_) => {
+                EslintParityEslintNewlinePerChainedCall::FIX
+            }
+            Self::EslintParityEslintNoBufferConstructor(_) => {
+                EslintParityEslintNoBufferConstructor::FIX
+            }
+            Self::EslintParityEslintNoCatchShadow(_) => EslintParityEslintNoCatchShadow::FIX,
+            Self::EslintParityEslintNoConfusingArrow(_) => EslintParityEslintNoConfusingArrow::FIX,
             Self::EslintParityEslintNoDebugger(_) => EslintParityEslintNoDebugger::FIX,
+            Self::EslintParityEslintNoDupeArgs(_) => EslintParityEslintNoDupeArgs::FIX,
+            Self::EslintParityEslintNoExtraParens(_) => EslintParityEslintNoExtraParens::FIX,
+            Self::EslintParityEslintNoExtraSemi(_) => EslintParityEslintNoExtraSemi::FIX,
+            Self::EslintParityEslintNoFloatingDecimal(_) => {
+                EslintParityEslintNoFloatingDecimal::FIX
+            }
+            Self::EslintParityEslintNoInvalidThis(_) => EslintParityEslintNoInvalidThis::FIX,
+            Self::EslintParityEslintNoMixedOperators(_) => EslintParityEslintNoMixedOperators::FIX,
+            Self::EslintParityEslintNoMixedRequires(_) => EslintParityEslintNoMixedRequires::FIX,
+            Self::EslintParityEslintNoMixedSpacesAndTabs(_) => {
+                EslintParityEslintNoMixedSpacesAndTabs::FIX
+            }
+            Self::EslintParityEslintNoMultiSpaces(_) => EslintParityEslintNoMultiSpaces::FIX,
+            Self::EslintParityEslintNoMultipleEmptyLines(_) => {
+                EslintParityEslintNoMultipleEmptyLines::FIX
+            }
+            Self::EslintParityEslintNoNativeReassign(_) => EslintParityEslintNoNativeReassign::FIX,
+            Self::EslintParityEslintNoNegatedInLhs(_) => EslintParityEslintNoNegatedInLhs::FIX,
+            Self::EslintParityEslintNoNewObject(_) => EslintParityEslintNoNewObject::FIX,
+            Self::EslintParityEslintNoNewRequire(_) => EslintParityEslintNoNewRequire::FIX,
+            Self::EslintParityEslintNoNewSymbol(_) => EslintParityEslintNoNewSymbol::FIX,
+            Self::EslintParityEslintNoOctal(_) => EslintParityEslintNoOctal::FIX,
+            Self::EslintParityEslintNoOctalEscape(_) => EslintParityEslintNoOctalEscape::FIX,
+            Self::EslintParityEslintNoPathConcat(_) => EslintParityEslintNoPathConcat::FIX,
+            Self::EslintParityEslintNoProcessEnv(_) => EslintParityEslintNoProcessEnv::FIX,
+            Self::EslintParityEslintNoProcessExit(_) => EslintParityEslintNoProcessExit::FIX,
+            Self::EslintParityEslintNoRestrictedModules(_) => {
+                EslintParityEslintNoRestrictedModules::FIX
+            }
+            Self::EslintParityEslintNoRestrictedSyntax(_) => {
+                EslintParityEslintNoRestrictedSyntax::FIX
+            }
+            Self::EslintParityEslintNoReturnAwait(_) => EslintParityEslintNoReturnAwait::FIX,
+            Self::EslintParityEslintNoSpacedFunc(_) => EslintParityEslintNoSpacedFunc::FIX,
+            Self::EslintParityEslintNoSync(_) => EslintParityEslintNoSync::FIX,
+            Self::EslintParityEslintNoTabs(_) => EslintParityEslintNoTabs::FIX,
+            Self::EslintParityEslintNoTrailingSpaces(_) => EslintParityEslintNoTrailingSpaces::FIX,
+            Self::EslintParityEslintNoUndefInit(_) => EslintParityEslintNoUndefInit::FIX,
+            Self::EslintParityEslintNoWhitespaceBeforeProperty(_) => {
+                EslintParityEslintNoWhitespaceBeforeProperty::FIX
+            }
+            Self::EslintParityEslintNonblockStatementBodyPosition(_) => {
+                EslintParityEslintNonblockStatementBodyPosition::FIX
+            }
+            Self::EslintParityEslintObjectCurlyNewline(_) => {
+                EslintParityEslintObjectCurlyNewline::FIX
+            }
+            Self::EslintParityEslintObjectCurlySpacing(_) => {
+                EslintParityEslintObjectCurlySpacing::FIX
+            }
+            Self::EslintParityEslintObjectPropertyNewline(_) => {
+                EslintParityEslintObjectPropertyNewline::FIX
+            }
+            Self::EslintParityEslintOneVarDeclarationPerLine(_) => {
+                EslintParityEslintOneVarDeclarationPerLine::FIX
+            }
+            Self::EslintParityEslintOperatorLinebreak(_) => {
+                EslintParityEslintOperatorLinebreak::FIX
+            }
+            Self::EslintParityEslintPaddedBlocks(_) => EslintParityEslintPaddedBlocks::FIX,
+            Self::EslintParityEslintPaddingLineBetweenStatements(_) => {
+                EslintParityEslintPaddingLineBetweenStatements::FIX
+            }
+            Self::EslintParityEslintPreferReflect(_) => EslintParityEslintPreferReflect::FIX,
+            Self::EslintParityEslintQuoteProps(_) => EslintParityEslintQuoteProps::FIX,
+            Self::EslintParityEslintQuotes(_) => EslintParityEslintQuotes::FIX,
+            Self::EslintParityEslintRequireAtomicUpdates(_) => {
+                EslintParityEslintRequireAtomicUpdates::FIX
+            }
             Self::EslintParityEslintRestSpreadSpacing(_) => {
                 EslintParityEslintRestSpreadSpacing::FIX
+            }
+            Self::EslintParityEslintSemi(_) => EslintParityEslintSemi::FIX,
+            Self::EslintParityEslintSemiSpacing(_) => EslintParityEslintSemiSpacing::FIX,
+            Self::EslintParityEslintSemiStyle(_) => EslintParityEslintSemiStyle::FIX,
+            Self::EslintParityEslintSpaceBeforeBlocks(_) => {
+                EslintParityEslintSpaceBeforeBlocks::FIX
+            }
+            Self::EslintParityEslintSpaceBeforeFunctionParen(_) => {
+                EslintParityEslintSpaceBeforeFunctionParen::FIX
+            }
+            Self::EslintParityEslintSpaceInParens(_) => EslintParityEslintSpaceInParens::FIX,
+            Self::EslintParityEslintSpaceInfixOps(_) => EslintParityEslintSpaceInfixOps::FIX,
+            Self::EslintParityEslintSpaceUnaryOps(_) => EslintParityEslintSpaceUnaryOps::FIX,
+            Self::EslintParityEslintSpacedComment(_) => EslintParityEslintSpacedComment::FIX,
+            Self::EslintParityEslintStrict(_) => EslintParityEslintStrict::FIX,
+            Self::EslintParityEslintSwitchColonSpacing(_) => {
+                EslintParityEslintSwitchColonSpacing::FIX
+            }
+            Self::EslintParityEslintTemplateCurlySpacing(_) => {
+                EslintParityEslintTemplateCurlySpacing::FIX
+            }
+            Self::EslintParityEslintTemplateTagSpacing(_) => {
+                EslintParityEslintTemplateTagSpacing::FIX
+            }
+            Self::EslintParityEslintWrapIife(_) => EslintParityEslintWrapIife::FIX,
+            Self::EslintParityEslintWrapRegex(_) => EslintParityEslintWrapRegex::FIX,
+            Self::EslintParityEslintYieldStarSpacing(_) => EslintParityEslintYieldStarSpacing::FIX,
+            Self::EslintParityEslintReactDomNoDangerouslySetInnerhtml(_) => {
+                EslintParityEslintReactDomNoDangerouslySetInnerhtml::FIX
+            }
+            Self::EslintParityEslintReactDomNoDangerouslySetInnerhtmlWithChildren(_) => {
+                EslintParityEslintReactDomNoDangerouslySetInnerhtmlWithChildren::FIX
+            }
+            Self::EslintParityEslintReactDomNoFindDomNode(_) => {
+                EslintParityEslintReactDomNoFindDomNode::FIX
+            }
+            Self::EslintParityEslintReactDomNoFlushSync(_) => {
+                EslintParityEslintReactDomNoFlushSync::FIX
+            }
+            Self::EslintParityEslintReactDomNoHydrate(_) => {
+                EslintParityEslintReactDomNoHydrate::FIX
+            }
+            Self::EslintParityEslintReactDomNoMissingButtonType(_) => {
+                EslintParityEslintReactDomNoMissingButtonType::FIX
+            }
+            Self::EslintParityEslintReactDomNoMissingIframeSandbox(_) => {
+                EslintParityEslintReactDomNoMissingIframeSandbox::FIX
+            }
+            Self::EslintParityEslintReactDomNoRender(_) => EslintParityEslintReactDomNoRender::FIX,
+            Self::EslintParityEslintReactDomNoRenderReturnValue(_) => {
+                EslintParityEslintReactDomNoRenderReturnValue::FIX
+            }
+            Self::EslintParityEslintReactDomNoScriptUrl(_) => {
+                EslintParityEslintReactDomNoScriptUrl::FIX
+            }
+            Self::EslintParityEslintReactDomNoStringStyleProp(_) => {
+                EslintParityEslintReactDomNoStringStyleProp::FIX
+            }
+            Self::EslintParityEslintReactDomNoUnknownProperty(_) => {
+                EslintParityEslintReactDomNoUnknownProperty::FIX
+            }
+            Self::EslintParityEslintReactDomNoUnsafeIframeSandbox(_) => {
+                EslintParityEslintReactDomNoUnsafeIframeSandbox::FIX
+            }
+            Self::EslintParityEslintReactDomNoUnsafeTargetBlank(_) => {
+                EslintParityEslintReactDomNoUnsafeTargetBlank::FIX
+            }
+            Self::EslintParityEslintReactDomNoUseFormState(_) => {
+                EslintParityEslintReactDomNoUseFormState::FIX
+            }
+            Self::EslintParityEslintReactDomNoVoidElementsWithChildren(_) => {
+                EslintParityEslintReactDomNoVoidElementsWithChildren::FIX
+            }
+            Self::EslintParityEslintReactJsxNoChildrenProp(_) => {
+                EslintParityEslintReactJsxNoChildrenProp::FIX
+            }
+            Self::EslintParityEslintReactJsxNoChildrenPropWithChildren(_) => {
+                EslintParityEslintReactJsxNoChildrenPropWithChildren::FIX
+            }
+            Self::EslintParityEslintReactJsxNoCommentTextnodes(_) => {
+                EslintParityEslintReactJsxNoCommentTextnodes::FIX
+            }
+            Self::EslintParityEslintReactJsxNoKeyAfterSpread(_) => {
+                EslintParityEslintReactJsxNoKeyAfterSpread::FIX
+            }
+            Self::EslintParityEslintReactJsxNoLeakedDollar(_) => {
+                EslintParityEslintReactJsxNoLeakedDollar::FIX
+            }
+            Self::EslintParityEslintReactJsxNoLeakedSemicolon(_) => {
+                EslintParityEslintReactJsxNoLeakedSemicolon::FIX
+            }
+            Self::EslintParityEslintReactJsxNoNamespace(_) => {
+                EslintParityEslintReactJsxNoNamespace::FIX
+            }
+            Self::EslintParityEslintReactJsxNoUselessFragment(_) => {
+                EslintParityEslintReactJsxNoUselessFragment::FIX
+            }
+            Self::EslintParityEslintReactNamingConventionContextName(_) => {
+                EslintParityEslintReactNamingConventionContextName::FIX
+            }
+            Self::EslintParityEslintReactNamingConventionIdName(_) => {
+                EslintParityEslintReactNamingConventionIdName::FIX
+            }
+            Self::EslintParityEslintReactNamingConventionRefName(_) => {
+                EslintParityEslintReactNamingConventionRefName::FIX
+            }
+            Self::EslintParityEslintReactNoAccessStateInSetstate(_) => {
+                EslintParityEslintReactNoAccessStateInSetstate::FIX
+            }
+            Self::EslintParityEslintReactNoArrayIndexKey(_) => {
+                EslintParityEslintReactNoArrayIndexKey::FIX
+            }
+            Self::EslintParityEslintReactNoChildrenCount(_) => {
+                EslintParityEslintReactNoChildrenCount::FIX
+            }
+            Self::EslintParityEslintReactNoChildrenForEach(_) => {
+                EslintParityEslintReactNoChildrenForEach::FIX
+            }
+            Self::EslintParityEslintReactNoChildrenMap(_) => {
+                EslintParityEslintReactNoChildrenMap::FIX
+            }
+            Self::EslintParityEslintReactNoChildrenOnly(_) => {
+                EslintParityEslintReactNoChildrenOnly::FIX
+            }
+            Self::EslintParityEslintReactNoChildrenToArray(_) => {
+                EslintParityEslintReactNoChildrenToArray::FIX
+            }
+            Self::EslintParityEslintReactNoClassComponent(_) => {
+                EslintParityEslintReactNoClassComponent::FIX
+            }
+            Self::EslintParityEslintReactNoCloneElement(_) => {
+                EslintParityEslintReactNoCloneElement::FIX
+            }
+            Self::EslintParityEslintReactNoComponentWillMount(_) => {
+                EslintParityEslintReactNoComponentWillMount::FIX
+            }
+            Self::EslintParityEslintReactNoComponentWillReceiveProps(_) => {
+                EslintParityEslintReactNoComponentWillReceiveProps::FIX
+            }
+            Self::EslintParityEslintReactNoComponentWillUpdate(_) => {
+                EslintParityEslintReactNoComponentWillUpdate::FIX
+            }
+            Self::EslintParityEslintReactNoContextProvider(_) => {
+                EslintParityEslintReactNoContextProvider::FIX
+            }
+            Self::EslintParityEslintReactNoCreateRef(_) => EslintParityEslintReactNoCreateRef::FIX,
+            Self::EslintParityEslintReactNoDirectMutationState(_) => {
+                EslintParityEslintReactNoDirectMutationState::FIX
+            }
+            Self::EslintParityEslintReactNoDuplicateKey(_) => {
+                EslintParityEslintReactNoDuplicateKey::FIX
+            }
+            Self::EslintParityEslintReactNoForwardRef(_) => {
+                EslintParityEslintReactNoForwardRef::FIX
+            }
+            Self::EslintParityEslintReactNoMissingComponentDisplayName(_) => {
+                EslintParityEslintReactNoMissingComponentDisplayName::FIX
+            }
+            Self::EslintParityEslintReactNoMissingContextDisplayName(_) => {
+                EslintParityEslintReactNoMissingContextDisplayName::FIX
+            }
+            Self::EslintParityEslintReactNoMissingKey(_) => {
+                EslintParityEslintReactNoMissingKey::FIX
+            }
+            Self::EslintParityEslintReactNoMisusedCaptureOwnerStack(_) => {
+                EslintParityEslintReactNoMisusedCaptureOwnerStack::FIX
+            }
+            Self::EslintParityEslintReactNoNestedComponentDefinitions(_) => {
+                EslintParityEslintReactNoNestedComponentDefinitions::FIX
+            }
+            Self::EslintParityEslintReactNoNestedLazyComponentDeclarations(_) => {
+                EslintParityEslintReactNoNestedLazyComponentDeclarations::FIX
+            }
+            Self::EslintParityEslintReactNoSetStateInComponentDidMount(_) => {
+                EslintParityEslintReactNoSetStateInComponentDidMount::FIX
+            }
+            Self::EslintParityEslintReactNoSetStateInComponentDidUpdate(_) => {
+                EslintParityEslintReactNoSetStateInComponentDidUpdate::FIX
+            }
+            Self::EslintParityEslintReactNoSetStateInComponentWillUpdate(_) => {
+                EslintParityEslintReactNoSetStateInComponentWillUpdate::FIX
+            }
+            Self::EslintParityEslintReactNoUnnecessaryUsePrefix(_) => {
+                EslintParityEslintReactNoUnnecessaryUsePrefix::FIX
+            }
+            Self::EslintParityEslintReactNoUnsafeComponentWillMount(_) => {
+                EslintParityEslintReactNoUnsafeComponentWillMount::FIX
+            }
+            Self::EslintParityEslintReactNoUnsafeComponentWillReceiveProps(_) => {
+                EslintParityEslintReactNoUnsafeComponentWillReceiveProps::FIX
+            }
+            Self::EslintParityEslintReactNoUnsafeComponentWillUpdate(_) => {
+                EslintParityEslintReactNoUnsafeComponentWillUpdate::FIX
+            }
+            Self::EslintParityEslintReactNoUnstableContextValue(_) => {
+                EslintParityEslintReactNoUnstableContextValue::FIX
+            }
+            Self::EslintParityEslintReactNoUnstableDefaultProps(_) => {
+                EslintParityEslintReactNoUnstableDefaultProps::FIX
+            }
+            Self::EslintParityEslintReactNoUnusedClassComponentMembers(_) => {
+                EslintParityEslintReactNoUnusedClassComponentMembers::FIX
+            }
+            Self::EslintParityEslintReactNoUnusedState(_) => {
+                EslintParityEslintReactNoUnusedState::FIX
+            }
+            Self::EslintParityEslintReactNoUseContext(_) => {
+                EslintParityEslintReactNoUseContext::FIX
+            }
+            Self::EslintParityEslintReactRscFunctionDefinition(_) => {
+                EslintParityEslintReactRscFunctionDefinition::FIX
+            }
+            Self::EslintParityEslintReactWebApiNoLeakedEventListener(_) => {
+                EslintParityEslintReactWebApiNoLeakedEventListener::FIX
+            }
+            Self::EslintParityEslintReactWebApiNoLeakedFetch(_) => {
+                EslintParityEslintReactWebApiNoLeakedFetch::FIX
+            }
+            Self::EslintParityEslintReactWebApiNoLeakedIntersectionObserver(_) => {
+                EslintParityEslintReactWebApiNoLeakedIntersectionObserver::FIX
+            }
+            Self::EslintParityEslintReactWebApiNoLeakedInterval(_) => {
+                EslintParityEslintReactWebApiNoLeakedInterval::FIX
+            }
+            Self::EslintParityEslintReactWebApiNoLeakedResizeObserver(_) => {
+                EslintParityEslintReactWebApiNoLeakedResizeObserver::FIX
+            }
+            Self::EslintParityEslintReactWebApiNoLeakedTimeout(_) => {
+                EslintParityEslintReactWebApiNoLeakedTimeout::FIX
+            }
+            Self::EslintParityExpoNoDynamicEnvVar(_) => EslintParityExpoNoDynamicEnvVar::FIX,
+            Self::EslintParityExpoNoEnvVarDestructuring(_) => {
+                EslintParityExpoNoEnvVarDestructuring::FIX
+            }
+            Self::EslintParityExpoPreferBoxShadow(_) => EslintParityExpoPreferBoxShadow::FIX,
+            Self::EslintParityExpoUseDomExports(_) => EslintParityExpoUseDomExports::FIX,
+            Self::EslintParityJsxA11YAccessibleEmoji(_) => EslintParityJsxA11YAccessibleEmoji::FIX,
+            Self::EslintParityJsxA11YLabelHasFor(_) => EslintParityJsxA11YLabelHasFor::FIX,
+            Self::EslintParityJsxA11YNoOnchange(_) => EslintParityJsxA11YNoOnchange::FIX,
+            Self::EslintParityLaststanceReactNextAllMemo(_) => {
+                EslintParityLaststanceReactNextAllMemo::FIX
+            }
+            Self::EslintParityLaststanceReactNextJsxNoUselessFragment(_) => {
+                EslintParityLaststanceReactNextJsxNoUselessFragment::FIX
+            }
+            Self::EslintParityLaststanceReactNextNoContextProvider(_) => {
+                EslintParityLaststanceReactNextNoContextProvider::FIX
+            }
+            Self::EslintParityLaststanceReactNextNoDeoptUseCallback(_) => {
+                EslintParityLaststanceReactNextNoDeoptUseCallback::FIX
+            }
+            Self::EslintParityLaststanceReactNextNoDeoptUseMemo(_) => {
+                EslintParityLaststanceReactNextNoDeoptUseMemo::FIX
+            }
+            Self::EslintParityLaststanceReactNextNoDirectUseEffect(_) => {
+                EslintParityLaststanceReactNextNoDirectUseEffect::FIX
+            }
+            Self::EslintParityLaststanceReactNextNoDuplicateKey(_) => {
+                EslintParityLaststanceReactNextNoDuplicateKey::FIX
+            }
+            Self::EslintParityLaststanceReactNextNoForwardRef(_) => {
+                EslintParityLaststanceReactNextNoForwardRef::FIX
+            }
+            Self::EslintParityLaststanceReactNextNoJsxIife(_) => {
+                EslintParityLaststanceReactNextNoJsxIife::FIX
+            }
+            Self::EslintParityLaststanceReactNextNoJsxWithoutReturn(_) => {
+                EslintParityLaststanceReactNextNoJsxWithoutReturn::FIX
+            }
+            Self::EslintParityLaststanceReactNextNoMissingButtonType(_) => {
+                EslintParityLaststanceReactNextNoMissingButtonType::FIX
+            }
+            Self::EslintParityLaststanceReactNextNoMissingComponentDisplayName(_) => {
+                EslintParityLaststanceReactNextNoMissingComponentDisplayName::FIX
+            }
+            Self::EslintParityLaststanceReactNextNoMissingKey(_) => {
+                EslintParityLaststanceReactNextNoMissingKey::FIX
+            }
+            Self::EslintParityLaststanceReactNextNoNestedComponentDefinitions(_) => {
+                EslintParityLaststanceReactNextNoNestedComponentDefinitions::FIX
+            }
+            Self::EslintParityLaststanceReactNextNoPropDrilling(_) => {
+                EslintParityLaststanceReactNextNoPropDrilling::FIX
+            }
+            Self::EslintParityLaststanceReactNextNoReactContext(_) => {
+                EslintParityLaststanceReactNextNoReactContext::FIX
+            }
+            Self::EslintParityLaststanceReactNextNoSetStatePropDrilling(_) => {
+                EslintParityLaststanceReactNextNoSetStatePropDrilling::FIX
+            }
+            Self::EslintParityLaststanceReactNextNoUseReducer(_) => {
+                EslintParityLaststanceReactNextNoUseReducer::FIX
+            }
+            Self::EslintParityLaststanceReactNextPreferStableContextValue(_) => {
+                EslintParityLaststanceReactNextPreferStableContextValue::FIX
+            }
+            Self::EslintParityLaststanceReactNextPreferUsecallbackForMemoizedComponent(_) => {
+                EslintParityLaststanceReactNextPreferUsecallbackForMemoizedComponent::FIX
+            }
+            Self::EslintParityLaststanceReactNextPreferUsecallbackMightWork(_) => {
+                EslintParityLaststanceReactNextPreferUsecallbackMightWork::FIX
+            }
+            Self::EslintParityLaststanceReactNextPreferUsememoForMemoizedComponent(_) => {
+                EslintParityLaststanceReactNextPreferUsememoForMemoizedComponent::FIX
+            }
+            Self::EslintParityLaststanceReactNextPreferUsememoMightWork(_) => {
+                EslintParityLaststanceReactNextPreferUsememoMightWork::FIX
+            }
+            Self::EslintParityNextjsNoLocationAssignRelativeDestination(_) => {
+                EslintParityNextjsNoLocationAssignRelativeDestination::FIX
+            }
+            Self::EslintParitySortKeysCustomOrderExportObjectKeys(_) => {
+                EslintParitySortKeysCustomOrderExportObjectKeys::FIX
+            }
+            Self::EslintParitySortKeysCustomOrderImportObjectKeys(_) => {
+                EslintParitySortKeysCustomOrderImportObjectKeys::FIX
+            }
+            Self::EslintParitySortKeysCustomOrderObjectKeys(_) => {
+                EslintParitySortKeysCustomOrderObjectKeys::FIX
+            }
+            Self::EslintParitySortKeysCustomOrderTypeKeys(_) => {
+                EslintParitySortKeysCustomOrderTypeKeys::FIX
+            }
+            Self::EslintParitySortKeysFixSortKeysFix(_) => EslintParitySortKeysFixSortKeysFix::FIX,
+            Self::EslintParityStorybookAwaitInteractions(_) => {
+                EslintParityStorybookAwaitInteractions::FIX
+            }
+            Self::EslintParityStorybookContextInPlayFunction(_) => {
+                EslintParityStorybookContextInPlayFunction::FIX
+            }
+            Self::EslintParityStorybookCsfComponent(_) => EslintParityStorybookCsfComponent::FIX,
+            Self::EslintParityStorybookDefaultExports(_) => {
+                EslintParityStorybookDefaultExports::FIX
+            }
+            Self::EslintParityStorybookHierarchySeparator(_) => {
+                EslintParityStorybookHierarchySeparator::FIX
+            }
+            Self::EslintParityStorybookMetaSatisfiesType(_) => {
+                EslintParityStorybookMetaSatisfiesType::FIX
+            }
+            Self::EslintParityStorybookNoRedundantStoryName(_) => {
+                EslintParityStorybookNoRedundantStoryName::FIX
+            }
+            Self::EslintParityStorybookNoRendererPackages(_) => {
+                EslintParityStorybookNoRendererPackages::FIX
+            }
+            Self::EslintParityStorybookNoStoriesOf(_) => EslintParityStorybookNoStoriesOf::FIX,
+            Self::EslintParityStorybookNoTitlePropertyInMeta(_) => {
+                EslintParityStorybookNoTitlePropertyInMeta::FIX
+            }
+            Self::EslintParityStorybookNoUninstalledAddons(_) => {
+                EslintParityStorybookNoUninstalledAddons::FIX
+            }
+            Self::EslintParityStorybookPreferPascalCase(_) => {
+                EslintParityStorybookPreferPascalCase::FIX
+            }
+            Self::EslintParityStorybookStaticCsfProperties(_) => {
+                EslintParityStorybookStaticCsfProperties::FIX
+            }
+            Self::EslintParityStorybookStoryExports(_) => EslintParityStorybookStoryExports::FIX,
+            Self::EslintParityStorybookUseStorybookExpect(_) => {
+                EslintParityStorybookUseStorybookExpect::FIX
+            }
+            Self::EslintParityStorybookUseStorybookTestingLibrary(_) => {
+                EslintParityStorybookUseStorybookTestingLibrary::FIX
+            }
+            Self::EslintParityEslintReactXNoAccessStateInSetstate(_) => {
+                EslintParityEslintReactXNoAccessStateInSetstate::FIX
+            }
+            Self::EslintParityEslintReactXNoArrayIndexKey(_) => {
+                EslintParityEslintReactXNoArrayIndexKey::FIX
+            }
+            Self::EslintParityEslintReactXNoChildrenCount(_) => {
+                EslintParityEslintReactXNoChildrenCount::FIX
+            }
+            Self::EslintParityEslintReactXNoChildrenForEach(_) => {
+                EslintParityEslintReactXNoChildrenForEach::FIX
+            }
+            Self::EslintParityEslintReactXNoChildrenMap(_) => {
+                EslintParityEslintReactXNoChildrenMap::FIX
+            }
+            Self::EslintParityEslintReactXNoChildrenOnly(_) => {
+                EslintParityEslintReactXNoChildrenOnly::FIX
+            }
+            Self::EslintParityEslintReactXNoChildrenToArray(_) => {
+                EslintParityEslintReactXNoChildrenToArray::FIX
+            }
+            Self::EslintParityEslintReactXNoClassComponent(_) => {
+                EslintParityEslintReactXNoClassComponent::FIX
+            }
+            Self::EslintParityEslintReactXNoCloneElement(_) => {
+                EslintParityEslintReactXNoCloneElement::FIX
+            }
+            Self::EslintParityEslintReactXNoComponentWillMount(_) => {
+                EslintParityEslintReactXNoComponentWillMount::FIX
+            }
+            Self::EslintParityEslintReactXNoComponentWillReceiveProps(_) => {
+                EslintParityEslintReactXNoComponentWillReceiveProps::FIX
+            }
+            Self::EslintParityEslintReactXNoComponentWillUpdate(_) => {
+                EslintParityEslintReactXNoComponentWillUpdate::FIX
+            }
+            Self::EslintParityEslintReactXNoContextProvider(_) => {
+                EslintParityEslintReactXNoContextProvider::FIX
+            }
+            Self::EslintParityEslintReactXNoCreateRef(_) => {
+                EslintParityEslintReactXNoCreateRef::FIX
+            }
+            Self::EslintParityEslintReactXNoDirectMutationState(_) => {
+                EslintParityEslintReactXNoDirectMutationState::FIX
+            }
+            Self::EslintParityEslintReactXNoDuplicateKey(_) => {
+                EslintParityEslintReactXNoDuplicateKey::FIX
+            }
+            Self::EslintParityEslintReactXNoForwardRef(_) => {
+                EslintParityEslintReactXNoForwardRef::FIX
+            }
+            Self::EslintParityEslintReactXNoMissingComponentDisplayName(_) => {
+                EslintParityEslintReactXNoMissingComponentDisplayName::FIX
+            }
+            Self::EslintParityEslintReactXNoMissingContextDisplayName(_) => {
+                EslintParityEslintReactXNoMissingContextDisplayName::FIX
+            }
+            Self::EslintParityEslintReactXNoMissingKey(_) => {
+                EslintParityEslintReactXNoMissingKey::FIX
+            }
+            Self::EslintParityEslintReactXNoMisusedCaptureOwnerStack(_) => {
+                EslintParityEslintReactXNoMisusedCaptureOwnerStack::FIX
+            }
+            Self::EslintParityEslintReactXNoNestedComponentDefinitions(_) => {
+                EslintParityEslintReactXNoNestedComponentDefinitions::FIX
+            }
+            Self::EslintParityEslintReactXNoNestedLazyComponentDeclarations(_) => {
+                EslintParityEslintReactXNoNestedLazyComponentDeclarations::FIX
+            }
+            Self::EslintParityEslintReactXNoSetStateInComponentDidMount(_) => {
+                EslintParityEslintReactXNoSetStateInComponentDidMount::FIX
+            }
+            Self::EslintParityEslintReactXNoSetStateInComponentDidUpdate(_) => {
+                EslintParityEslintReactXNoSetStateInComponentDidUpdate::FIX
+            }
+            Self::EslintParityEslintReactXNoSetStateInComponentWillUpdate(_) => {
+                EslintParityEslintReactXNoSetStateInComponentWillUpdate::FIX
+            }
+            Self::EslintParityEslintReactXNoUnnecessaryUsePrefix(_) => {
+                EslintParityEslintReactXNoUnnecessaryUsePrefix::FIX
+            }
+            Self::EslintParityEslintReactXNoUnsafeComponentWillMount(_) => {
+                EslintParityEslintReactXNoUnsafeComponentWillMount::FIX
+            }
+            Self::EslintParityEslintReactXNoUnsafeComponentWillReceiveProps(_) => {
+                EslintParityEslintReactXNoUnsafeComponentWillReceiveProps::FIX
+            }
+            Self::EslintParityEslintReactXNoUnsafeComponentWillUpdate(_) => {
+                EslintParityEslintReactXNoUnsafeComponentWillUpdate::FIX
+            }
+            Self::EslintParityEslintReactXNoUnstableContextValue(_) => {
+                EslintParityEslintReactXNoUnstableContextValue::FIX
+            }
+            Self::EslintParityEslintReactXNoUnstableDefaultProps(_) => {
+                EslintParityEslintReactXNoUnstableDefaultProps::FIX
+            }
+            Self::EslintParityEslintReactXNoUnusedClassComponentMembers(_) => {
+                EslintParityEslintReactXNoUnusedClassComponentMembers::FIX
+            }
+            Self::EslintParityEslintReactXNoUnusedState(_) => {
+                EslintParityEslintReactXNoUnusedState::FIX
+            }
+            Self::EslintParityEslintReactXNoUseContext(_) => {
+                EslintParityEslintReactXNoUseContext::FIX
             }
         }
     }
@@ -8057,9 +11578,912 @@ impl RuleEnum {
             Self::VueValidDefineOptions(_) => VueValidDefineOptions::documentation(),
             Self::VueValidDefineProps(_) => VueValidDefineProps::documentation(),
             Self::VueValidNextTick(_) => VueValidNextTick::documentation(),
+            Self::EslintParityBrowserSecurityDetectMixedContent(_) => {
+                EslintParityBrowserSecurityDetectMixedContent::documentation()
+            }
+            Self::EslintParityBrowserSecurityNoAllowArbitraryLoads(_) => {
+                EslintParityBrowserSecurityNoAllowArbitraryLoads::documentation()
+            }
+            Self::EslintParityBrowserSecurityNoAngularBypassSanitization(_) => {
+                EslintParityBrowserSecurityNoAngularBypassSanitization::documentation()
+            }
+            Self::EslintParityBrowserSecurityNoClickjacking(_) => {
+                EslintParityBrowserSecurityNoClickjacking::documentation()
+            }
+            Self::EslintParityBrowserSecurityNoClientSideAuthLogic(_) => {
+                EslintParityBrowserSecurityNoClientSideAuthLogic::documentation()
+            }
+            Self::EslintParityBrowserSecurityNoCookieAuthTokens(_) => {
+                EslintParityBrowserSecurityNoCookieAuthTokens::documentation()
+            }
+            Self::EslintParityBrowserSecurityNoCredentialsInQueryParams(_) => {
+                EslintParityBrowserSecurityNoCredentialsInQueryParams::documentation()
+            }
+            Self::EslintParityBrowserSecurityNoDisabledCertificateValidation(_) => {
+                EslintParityBrowserSecurityNoDisabledCertificateValidation::documentation()
+            }
+            Self::EslintParityBrowserSecurityNoDocumentCookie(_) => {
+                EslintParityBrowserSecurityNoDocumentCookie::documentation()
+            }
+            Self::EslintParityBrowserSecurityNoDynamicServiceWorkerUrl(_) => {
+                EslintParityBrowserSecurityNoDynamicServiceWorkerUrl::documentation()
+            }
+            Self::EslintParityBrowserSecurityNoEval(_) => {
+                EslintParityBrowserSecurityNoEval::documentation()
+            }
+            Self::EslintParityBrowserSecurityNoFilereaderInnerhtml(_) => {
+                EslintParityBrowserSecurityNoFilereaderInnerhtml::documentation()
+            }
+            Self::EslintParityBrowserSecurityNoHttpUrls(_) => {
+                EslintParityBrowserSecurityNoHttpUrls::documentation()
+            }
+            Self::EslintParityBrowserSecurityNoIncompleteUrlSanitization(_) => {
+                EslintParityBrowserSecurityNoIncompleteUrlSanitization::documentation()
+            }
+            Self::EslintParityBrowserSecurityNoIneffectiveCspDirective(_) => {
+                EslintParityBrowserSecurityNoIneffectiveCspDirective::documentation()
+            }
+            Self::EslintParityBrowserSecurityNoInnerhtml(_) => {
+                EslintParityBrowserSecurityNoInnerhtml::documentation()
+            }
+            Self::EslintParityBrowserSecurityNoInsecureRedirects(_) => {
+                EslintParityBrowserSecurityNoInsecureRedirects::documentation()
+            }
+            Self::EslintParityBrowserSecurityNoInsecureWebsocket(_) => {
+                EslintParityBrowserSecurityNoInsecureWebsocket::documentation()
+            }
+            Self::EslintParityBrowserSecurityNoInvalidSriIntegrity(_) => {
+                EslintParityBrowserSecurityNoInvalidSriIntegrity::documentation()
+            }
+            Self::EslintParityBrowserSecurityNoJavascriptUrl(_) => {
+                EslintParityBrowserSecurityNoJavascriptUrl::documentation()
+            }
+            Self::EslintParityBrowserSecurityNoJwtInStorage(_) => {
+                EslintParityBrowserSecurityNoJwtInStorage::documentation()
+            }
+            Self::EslintParityBrowserSecurityNoMissingCorsCheck(_) => {
+                EslintParityBrowserSecurityNoMissingCorsCheck::documentation()
+            }
+            Self::EslintParityBrowserSecurityNoMissingCsrfProtection(_) => {
+                EslintParityBrowserSecurityNoMissingCsrfProtection::documentation()
+            }
+            Self::EslintParityBrowserSecurityNoMissingSecurityHeaders(_) => {
+                EslintParityBrowserSecurityNoMissingSecurityHeaders::documentation()
+            }
+            Self::EslintParityBrowserSecurityNoPasswordInUrl(_) => {
+                EslintParityBrowserSecurityNoPasswordInUrl::documentation()
+            }
+            Self::EslintParityBrowserSecurityNoPermissiveCors(_) => {
+                EslintParityBrowserSecurityNoPermissiveCors::documentation()
+            }
+            Self::EslintParityBrowserSecurityNoPostmessageInnerhtml(_) => {
+                EslintParityBrowserSecurityNoPostmessageInnerhtml::documentation()
+            }
+            Self::EslintParityBrowserSecurityNoPostmessageWildcardOrigin(_) => {
+                EslintParityBrowserSecurityNoPostmessageWildcardOrigin::documentation()
+            }
+            Self::EslintParityBrowserSecurityNoSensitiveCookieJs(_) => {
+                EslintParityBrowserSecurityNoSensitiveCookieJs::documentation()
+            }
+            Self::EslintParityBrowserSecurityNoSensitiveDataInAnalytics(_) => {
+                EslintParityBrowserSecurityNoSensitiveDataInAnalytics::documentation()
+            }
+            Self::EslintParityBrowserSecurityNoSensitiveDataInCache(_) => {
+                EslintParityBrowserSecurityNoSensitiveDataInCache::documentation()
+            }
+            Self::EslintParityBrowserSecurityNoSensitiveIndexeddb(_) => {
+                EslintParityBrowserSecurityNoSensitiveIndexeddb::documentation()
+            }
+            Self::EslintParityBrowserSecurityNoSensitiveLocalstorage(_) => {
+                EslintParityBrowserSecurityNoSensitiveLocalstorage::documentation()
+            }
+            Self::EslintParityBrowserSecurityNoSensitiveSessionstorage(_) => {
+                EslintParityBrowserSecurityNoSensitiveSessionstorage::documentation()
+            }
+            Self::EslintParityBrowserSecurityNoTrackingWithoutConsent(_) => {
+                EslintParityBrowserSecurityNoTrackingWithoutConsent::documentation()
+            }
+            Self::EslintParityBrowserSecurityNoUnencryptedTransmission(_) => {
+                EslintParityBrowserSecurityNoUnencryptedTransmission::documentation()
+            }
+            Self::EslintParityBrowserSecurityNoUnescapedUrlParameter(_) => {
+                EslintParityBrowserSecurityNoUnescapedUrlParameter::documentation()
+            }
+            Self::EslintParityBrowserSecurityNoUnsafeDompurifyConfig(_) => {
+                EslintParityBrowserSecurityNoUnsafeDompurifyConfig::documentation()
+            }
+            Self::EslintParityBrowserSecurityNoUnsafeEvalCsp(_) => {
+                EslintParityBrowserSecurityNoUnsafeEvalCsp::documentation()
+            }
+            Self::EslintParityBrowserSecurityNoUnsafeInlineCsp(_) => {
+                EslintParityBrowserSecurityNoUnsafeInlineCsp::documentation()
+            }
+            Self::EslintParityBrowserSecurityNoUnvalidatedDeeplinks(_) => {
+                EslintParityBrowserSecurityNoUnvalidatedDeeplinks::documentation()
+            }
+            Self::EslintParityBrowserSecurityNoWebsocketEval(_) => {
+                EslintParityBrowserSecurityNoWebsocketEval::documentation()
+            }
+            Self::EslintParityBrowserSecurityNoWebsocketInnerhtml(_) => {
+                EslintParityBrowserSecurityNoWebsocketInnerhtml::documentation()
+            }
+            Self::EslintParityBrowserSecurityNoWorkerMessageInnerhtml(_) => {
+                EslintParityBrowserSecurityNoWorkerMessageInnerhtml::documentation()
+            }
+            Self::EslintParityBrowserSecurityRequireBlobUrlRevocation(_) => {
+                EslintParityBrowserSecurityRequireBlobUrlRevocation::documentation()
+            }
+            Self::EslintParityBrowserSecurityRequireCookieSecureAttrs(_) => {
+                EslintParityBrowserSecurityRequireCookieSecureAttrs::documentation()
+            }
+            Self::EslintParityBrowserSecurityRequireCspHeaders(_) => {
+                EslintParityBrowserSecurityRequireCspHeaders::documentation()
+            }
+            Self::EslintParityBrowserSecurityRequireCssEscape(_) => {
+                EslintParityBrowserSecurityRequireCssEscape::documentation()
+            }
+            Self::EslintParityBrowserSecurityRequireHttpsOnly(_) => {
+                EslintParityBrowserSecurityRequireHttpsOnly::documentation()
+            }
+            Self::EslintParityBrowserSecurityRequireMimeTypeValidation(_) => {
+                EslintParityBrowserSecurityRequireMimeTypeValidation::documentation()
+            }
+            Self::EslintParityBrowserSecurityRequirePostmessageOriginCheck(_) => {
+                EslintParityBrowserSecurityRequirePostmessageOriginCheck::documentation()
+            }
+            Self::EslintParityBrowserSecurityRequireSubresourceIntegrity(_) => {
+                EslintParityBrowserSecurityRequireSubresourceIntegrity::documentation()
+            }
+            Self::EslintParityBrowserSecurityRequireUrlValidation(_) => {
+                EslintParityBrowserSecurityRequireUrlValidation::documentation()
+            }
+            Self::EslintParityBrowserSecurityRequireWebsocketWss(_) => {
+                EslintParityBrowserSecurityRequireWebsocketWss::documentation()
+            }
+            Self::EslintParityEslintArrayBracketNewline(_) => {
+                EslintParityEslintArrayBracketNewline::documentation()
+            }
+            Self::EslintParityEslintArrayBracketSpacing(_) => {
+                EslintParityEslintArrayBracketSpacing::documentation()
+            }
+            Self::EslintParityEslintArrayElementNewline(_) => {
+                EslintParityEslintArrayElementNewline::documentation()
+            }
+            Self::EslintParityEslintArrowParens(_) => {
+                EslintParityEslintArrowParens::documentation()
+            }
+            Self::EslintParityEslintArrowSpacing(_) => {
+                EslintParityEslintArrowSpacing::documentation()
+            }
+            Self::EslintParityEslintBlockSpacing(_) => {
+                EslintParityEslintBlockSpacing::documentation()
+            }
+            Self::EslintParityEslintBraceStyle(_) => EslintParityEslintBraceStyle::documentation(),
+            Self::EslintParityEslintCallbackReturn(_) => {
+                EslintParityEslintCallbackReturn::documentation()
+            }
+            Self::EslintParityEslintCamelcase(_) => EslintParityEslintCamelcase::documentation(),
+            Self::EslintParityEslintCommaDangle(_) => {
+                EslintParityEslintCommaDangle::documentation()
+            }
+            Self::EslintParityEslintCommaSpacing(_) => {
+                EslintParityEslintCommaSpacing::documentation()
+            }
+            Self::EslintParityEslintCommaStyle(_) => EslintParityEslintCommaStyle::documentation(),
+            Self::EslintParityEslintComputedPropertySpacing(_) => {
+                EslintParityEslintComputedPropertySpacing::documentation()
+            }
+            Self::EslintParityEslintConsistentReturn(_) => {
+                EslintParityEslintConsistentReturn::documentation()
+            }
+            Self::EslintParityEslintConsistentThis(_) => {
+                EslintParityEslintConsistentThis::documentation()
+            }
+            Self::EslintParityEslintDotLocation(_) => {
+                EslintParityEslintDotLocation::documentation()
+            }
+            Self::EslintParityEslintDotNotation(_) => {
+                EslintParityEslintDotNotation::documentation()
+            }
+            Self::EslintParityEslintEolLast(_) => EslintParityEslintEolLast::documentation(),
+            Self::EslintParityEslintFuncCallSpacing(_) => {
+                EslintParityEslintFuncCallSpacing::documentation()
+            }
+            Self::EslintParityEslintFunctionCallArgumentNewline(_) => {
+                EslintParityEslintFunctionCallArgumentNewline::documentation()
+            }
+            Self::EslintParityEslintFunctionParenNewline(_) => {
+                EslintParityEslintFunctionParenNewline::documentation()
+            }
+            Self::EslintParityEslintGeneratorStarSpacing(_) => {
+                EslintParityEslintGeneratorStarSpacing::documentation()
+            }
+            Self::EslintParityEslintGlobalRequire(_) => {
+                EslintParityEslintGlobalRequire::documentation()
+            }
+            Self::EslintParityEslintHandleCallbackErr(_) => {
+                EslintParityEslintHandleCallbackErr::documentation()
+            }
+            Self::EslintParityEslintIdBlacklist(_) => {
+                EslintParityEslintIdBlacklist::documentation()
+            }
+            Self::EslintParityEslintImplicitArrowLinebreak(_) => {
+                EslintParityEslintImplicitArrowLinebreak::documentation()
+            }
+            Self::EslintParityEslintIndent(_) => EslintParityEslintIndent::documentation(),
+            Self::EslintParityEslintIndentLegacy(_) => {
+                EslintParityEslintIndentLegacy::documentation()
+            }
+            Self::EslintParityEslintJsxQuotes(_) => EslintParityEslintJsxQuotes::documentation(),
+            Self::EslintParityEslintKeySpacing(_) => EslintParityEslintKeySpacing::documentation(),
+            Self::EslintParityEslintKeywordSpacing(_) => {
+                EslintParityEslintKeywordSpacing::documentation()
+            }
+            Self::EslintParityEslintLineCommentPosition(_) => {
+                EslintParityEslintLineCommentPosition::documentation()
+            }
+            Self::EslintParityEslintLinebreakStyle(_) => {
+                EslintParityEslintLinebreakStyle::documentation()
+            }
+            Self::EslintParityEslintLinesAroundComment(_) => {
+                EslintParityEslintLinesAroundComment::documentation()
+            }
+            Self::EslintParityEslintLinesAroundDirective(_) => {
+                EslintParityEslintLinesAroundDirective::documentation()
+            }
+            Self::EslintParityEslintLinesBetweenClassMembers(_) => {
+                EslintParityEslintLinesBetweenClassMembers::documentation()
+            }
+            Self::EslintParityEslintMaxLen(_) => EslintParityEslintMaxLen::documentation(),
+            Self::EslintParityEslintMaxStatementsPerLine(_) => {
+                EslintParityEslintMaxStatementsPerLine::documentation()
+            }
+            Self::EslintParityEslintMultilineCommentStyle(_) => {
+                EslintParityEslintMultilineCommentStyle::documentation()
+            }
+            Self::EslintParityEslintMultilineTernary(_) => {
+                EslintParityEslintMultilineTernary::documentation()
+            }
+            Self::EslintParityEslintNewParens(_) => EslintParityEslintNewParens::documentation(),
+            Self::EslintParityEslintNewlineAfterVar(_) => {
+                EslintParityEslintNewlineAfterVar::documentation()
+            }
+            Self::EslintParityEslintNewlineBeforeReturn(_) => {
+                EslintParityEslintNewlineBeforeReturn::documentation()
+            }
+            Self::EslintParityEslintNewlinePerChainedCall(_) => {
+                EslintParityEslintNewlinePerChainedCall::documentation()
+            }
+            Self::EslintParityEslintNoBufferConstructor(_) => {
+                EslintParityEslintNoBufferConstructor::documentation()
+            }
+            Self::EslintParityEslintNoCatchShadow(_) => {
+                EslintParityEslintNoCatchShadow::documentation()
+            }
+            Self::EslintParityEslintNoConfusingArrow(_) => {
+                EslintParityEslintNoConfusingArrow::documentation()
+            }
             Self::EslintParityEslintNoDebugger(_) => EslintParityEslintNoDebugger::documentation(),
+            Self::EslintParityEslintNoDupeArgs(_) => EslintParityEslintNoDupeArgs::documentation(),
+            Self::EslintParityEslintNoExtraParens(_) => {
+                EslintParityEslintNoExtraParens::documentation()
+            }
+            Self::EslintParityEslintNoExtraSemi(_) => {
+                EslintParityEslintNoExtraSemi::documentation()
+            }
+            Self::EslintParityEslintNoFloatingDecimal(_) => {
+                EslintParityEslintNoFloatingDecimal::documentation()
+            }
+            Self::EslintParityEslintNoInvalidThis(_) => {
+                EslintParityEslintNoInvalidThis::documentation()
+            }
+            Self::EslintParityEslintNoMixedOperators(_) => {
+                EslintParityEslintNoMixedOperators::documentation()
+            }
+            Self::EslintParityEslintNoMixedRequires(_) => {
+                EslintParityEslintNoMixedRequires::documentation()
+            }
+            Self::EslintParityEslintNoMixedSpacesAndTabs(_) => {
+                EslintParityEslintNoMixedSpacesAndTabs::documentation()
+            }
+            Self::EslintParityEslintNoMultiSpaces(_) => {
+                EslintParityEslintNoMultiSpaces::documentation()
+            }
+            Self::EslintParityEslintNoMultipleEmptyLines(_) => {
+                EslintParityEslintNoMultipleEmptyLines::documentation()
+            }
+            Self::EslintParityEslintNoNativeReassign(_) => {
+                EslintParityEslintNoNativeReassign::documentation()
+            }
+            Self::EslintParityEslintNoNegatedInLhs(_) => {
+                EslintParityEslintNoNegatedInLhs::documentation()
+            }
+            Self::EslintParityEslintNoNewObject(_) => {
+                EslintParityEslintNoNewObject::documentation()
+            }
+            Self::EslintParityEslintNoNewRequire(_) => {
+                EslintParityEslintNoNewRequire::documentation()
+            }
+            Self::EslintParityEslintNoNewSymbol(_) => {
+                EslintParityEslintNoNewSymbol::documentation()
+            }
+            Self::EslintParityEslintNoOctal(_) => EslintParityEslintNoOctal::documentation(),
+            Self::EslintParityEslintNoOctalEscape(_) => {
+                EslintParityEslintNoOctalEscape::documentation()
+            }
+            Self::EslintParityEslintNoPathConcat(_) => {
+                EslintParityEslintNoPathConcat::documentation()
+            }
+            Self::EslintParityEslintNoProcessEnv(_) => {
+                EslintParityEslintNoProcessEnv::documentation()
+            }
+            Self::EslintParityEslintNoProcessExit(_) => {
+                EslintParityEslintNoProcessExit::documentation()
+            }
+            Self::EslintParityEslintNoRestrictedModules(_) => {
+                EslintParityEslintNoRestrictedModules::documentation()
+            }
+            Self::EslintParityEslintNoRestrictedSyntax(_) => {
+                EslintParityEslintNoRestrictedSyntax::documentation()
+            }
+            Self::EslintParityEslintNoReturnAwait(_) => {
+                EslintParityEslintNoReturnAwait::documentation()
+            }
+            Self::EslintParityEslintNoSpacedFunc(_) => {
+                EslintParityEslintNoSpacedFunc::documentation()
+            }
+            Self::EslintParityEslintNoSync(_) => EslintParityEslintNoSync::documentation(),
+            Self::EslintParityEslintNoTabs(_) => EslintParityEslintNoTabs::documentation(),
+            Self::EslintParityEslintNoTrailingSpaces(_) => {
+                EslintParityEslintNoTrailingSpaces::documentation()
+            }
+            Self::EslintParityEslintNoUndefInit(_) => {
+                EslintParityEslintNoUndefInit::documentation()
+            }
+            Self::EslintParityEslintNoWhitespaceBeforeProperty(_) => {
+                EslintParityEslintNoWhitespaceBeforeProperty::documentation()
+            }
+            Self::EslintParityEslintNonblockStatementBodyPosition(_) => {
+                EslintParityEslintNonblockStatementBodyPosition::documentation()
+            }
+            Self::EslintParityEslintObjectCurlyNewline(_) => {
+                EslintParityEslintObjectCurlyNewline::documentation()
+            }
+            Self::EslintParityEslintObjectCurlySpacing(_) => {
+                EslintParityEslintObjectCurlySpacing::documentation()
+            }
+            Self::EslintParityEslintObjectPropertyNewline(_) => {
+                EslintParityEslintObjectPropertyNewline::documentation()
+            }
+            Self::EslintParityEslintOneVarDeclarationPerLine(_) => {
+                EslintParityEslintOneVarDeclarationPerLine::documentation()
+            }
+            Self::EslintParityEslintOperatorLinebreak(_) => {
+                EslintParityEslintOperatorLinebreak::documentation()
+            }
+            Self::EslintParityEslintPaddedBlocks(_) => {
+                EslintParityEslintPaddedBlocks::documentation()
+            }
+            Self::EslintParityEslintPaddingLineBetweenStatements(_) => {
+                EslintParityEslintPaddingLineBetweenStatements::documentation()
+            }
+            Self::EslintParityEslintPreferReflect(_) => {
+                EslintParityEslintPreferReflect::documentation()
+            }
+            Self::EslintParityEslintQuoteProps(_) => EslintParityEslintQuoteProps::documentation(),
+            Self::EslintParityEslintQuotes(_) => EslintParityEslintQuotes::documentation(),
+            Self::EslintParityEslintRequireAtomicUpdates(_) => {
+                EslintParityEslintRequireAtomicUpdates::documentation()
+            }
             Self::EslintParityEslintRestSpreadSpacing(_) => {
                 EslintParityEslintRestSpreadSpacing::documentation()
+            }
+            Self::EslintParityEslintSemi(_) => EslintParityEslintSemi::documentation(),
+            Self::EslintParityEslintSemiSpacing(_) => {
+                EslintParityEslintSemiSpacing::documentation()
+            }
+            Self::EslintParityEslintSemiStyle(_) => EslintParityEslintSemiStyle::documentation(),
+            Self::EslintParityEslintSpaceBeforeBlocks(_) => {
+                EslintParityEslintSpaceBeforeBlocks::documentation()
+            }
+            Self::EslintParityEslintSpaceBeforeFunctionParen(_) => {
+                EslintParityEslintSpaceBeforeFunctionParen::documentation()
+            }
+            Self::EslintParityEslintSpaceInParens(_) => {
+                EslintParityEslintSpaceInParens::documentation()
+            }
+            Self::EslintParityEslintSpaceInfixOps(_) => {
+                EslintParityEslintSpaceInfixOps::documentation()
+            }
+            Self::EslintParityEslintSpaceUnaryOps(_) => {
+                EslintParityEslintSpaceUnaryOps::documentation()
+            }
+            Self::EslintParityEslintSpacedComment(_) => {
+                EslintParityEslintSpacedComment::documentation()
+            }
+            Self::EslintParityEslintStrict(_) => EslintParityEslintStrict::documentation(),
+            Self::EslintParityEslintSwitchColonSpacing(_) => {
+                EslintParityEslintSwitchColonSpacing::documentation()
+            }
+            Self::EslintParityEslintTemplateCurlySpacing(_) => {
+                EslintParityEslintTemplateCurlySpacing::documentation()
+            }
+            Self::EslintParityEslintTemplateTagSpacing(_) => {
+                EslintParityEslintTemplateTagSpacing::documentation()
+            }
+            Self::EslintParityEslintWrapIife(_) => EslintParityEslintWrapIife::documentation(),
+            Self::EslintParityEslintWrapRegex(_) => EslintParityEslintWrapRegex::documentation(),
+            Self::EslintParityEslintYieldStarSpacing(_) => {
+                EslintParityEslintYieldStarSpacing::documentation()
+            }
+            Self::EslintParityEslintReactDomNoDangerouslySetInnerhtml(_) => {
+                EslintParityEslintReactDomNoDangerouslySetInnerhtml::documentation()
+            }
+            Self::EslintParityEslintReactDomNoDangerouslySetInnerhtmlWithChildren(_) => {
+                EslintParityEslintReactDomNoDangerouslySetInnerhtmlWithChildren::documentation()
+            }
+            Self::EslintParityEslintReactDomNoFindDomNode(_) => {
+                EslintParityEslintReactDomNoFindDomNode::documentation()
+            }
+            Self::EslintParityEslintReactDomNoFlushSync(_) => {
+                EslintParityEslintReactDomNoFlushSync::documentation()
+            }
+            Self::EslintParityEslintReactDomNoHydrate(_) => {
+                EslintParityEslintReactDomNoHydrate::documentation()
+            }
+            Self::EslintParityEslintReactDomNoMissingButtonType(_) => {
+                EslintParityEslintReactDomNoMissingButtonType::documentation()
+            }
+            Self::EslintParityEslintReactDomNoMissingIframeSandbox(_) => {
+                EslintParityEslintReactDomNoMissingIframeSandbox::documentation()
+            }
+            Self::EslintParityEslintReactDomNoRender(_) => {
+                EslintParityEslintReactDomNoRender::documentation()
+            }
+            Self::EslintParityEslintReactDomNoRenderReturnValue(_) => {
+                EslintParityEslintReactDomNoRenderReturnValue::documentation()
+            }
+            Self::EslintParityEslintReactDomNoScriptUrl(_) => {
+                EslintParityEslintReactDomNoScriptUrl::documentation()
+            }
+            Self::EslintParityEslintReactDomNoStringStyleProp(_) => {
+                EslintParityEslintReactDomNoStringStyleProp::documentation()
+            }
+            Self::EslintParityEslintReactDomNoUnknownProperty(_) => {
+                EslintParityEslintReactDomNoUnknownProperty::documentation()
+            }
+            Self::EslintParityEslintReactDomNoUnsafeIframeSandbox(_) => {
+                EslintParityEslintReactDomNoUnsafeIframeSandbox::documentation()
+            }
+            Self::EslintParityEslintReactDomNoUnsafeTargetBlank(_) => {
+                EslintParityEslintReactDomNoUnsafeTargetBlank::documentation()
+            }
+            Self::EslintParityEslintReactDomNoUseFormState(_) => {
+                EslintParityEslintReactDomNoUseFormState::documentation()
+            }
+            Self::EslintParityEslintReactDomNoVoidElementsWithChildren(_) => {
+                EslintParityEslintReactDomNoVoidElementsWithChildren::documentation()
+            }
+            Self::EslintParityEslintReactJsxNoChildrenProp(_) => {
+                EslintParityEslintReactJsxNoChildrenProp::documentation()
+            }
+            Self::EslintParityEslintReactJsxNoChildrenPropWithChildren(_) => {
+                EslintParityEslintReactJsxNoChildrenPropWithChildren::documentation()
+            }
+            Self::EslintParityEslintReactJsxNoCommentTextnodes(_) => {
+                EslintParityEslintReactJsxNoCommentTextnodes::documentation()
+            }
+            Self::EslintParityEslintReactJsxNoKeyAfterSpread(_) => {
+                EslintParityEslintReactJsxNoKeyAfterSpread::documentation()
+            }
+            Self::EslintParityEslintReactJsxNoLeakedDollar(_) => {
+                EslintParityEslintReactJsxNoLeakedDollar::documentation()
+            }
+            Self::EslintParityEslintReactJsxNoLeakedSemicolon(_) => {
+                EslintParityEslintReactJsxNoLeakedSemicolon::documentation()
+            }
+            Self::EslintParityEslintReactJsxNoNamespace(_) => {
+                EslintParityEslintReactJsxNoNamespace::documentation()
+            }
+            Self::EslintParityEslintReactJsxNoUselessFragment(_) => {
+                EslintParityEslintReactJsxNoUselessFragment::documentation()
+            }
+            Self::EslintParityEslintReactNamingConventionContextName(_) => {
+                EslintParityEslintReactNamingConventionContextName::documentation()
+            }
+            Self::EslintParityEslintReactNamingConventionIdName(_) => {
+                EslintParityEslintReactNamingConventionIdName::documentation()
+            }
+            Self::EslintParityEslintReactNamingConventionRefName(_) => {
+                EslintParityEslintReactNamingConventionRefName::documentation()
+            }
+            Self::EslintParityEslintReactNoAccessStateInSetstate(_) => {
+                EslintParityEslintReactNoAccessStateInSetstate::documentation()
+            }
+            Self::EslintParityEslintReactNoArrayIndexKey(_) => {
+                EslintParityEslintReactNoArrayIndexKey::documentation()
+            }
+            Self::EslintParityEslintReactNoChildrenCount(_) => {
+                EslintParityEslintReactNoChildrenCount::documentation()
+            }
+            Self::EslintParityEslintReactNoChildrenForEach(_) => {
+                EslintParityEslintReactNoChildrenForEach::documentation()
+            }
+            Self::EslintParityEslintReactNoChildrenMap(_) => {
+                EslintParityEslintReactNoChildrenMap::documentation()
+            }
+            Self::EslintParityEslintReactNoChildrenOnly(_) => {
+                EslintParityEslintReactNoChildrenOnly::documentation()
+            }
+            Self::EslintParityEslintReactNoChildrenToArray(_) => {
+                EslintParityEslintReactNoChildrenToArray::documentation()
+            }
+            Self::EslintParityEslintReactNoClassComponent(_) => {
+                EslintParityEslintReactNoClassComponent::documentation()
+            }
+            Self::EslintParityEslintReactNoCloneElement(_) => {
+                EslintParityEslintReactNoCloneElement::documentation()
+            }
+            Self::EslintParityEslintReactNoComponentWillMount(_) => {
+                EslintParityEslintReactNoComponentWillMount::documentation()
+            }
+            Self::EslintParityEslintReactNoComponentWillReceiveProps(_) => {
+                EslintParityEslintReactNoComponentWillReceiveProps::documentation()
+            }
+            Self::EslintParityEslintReactNoComponentWillUpdate(_) => {
+                EslintParityEslintReactNoComponentWillUpdate::documentation()
+            }
+            Self::EslintParityEslintReactNoContextProvider(_) => {
+                EslintParityEslintReactNoContextProvider::documentation()
+            }
+            Self::EslintParityEslintReactNoCreateRef(_) => {
+                EslintParityEslintReactNoCreateRef::documentation()
+            }
+            Self::EslintParityEslintReactNoDirectMutationState(_) => {
+                EslintParityEslintReactNoDirectMutationState::documentation()
+            }
+            Self::EslintParityEslintReactNoDuplicateKey(_) => {
+                EslintParityEslintReactNoDuplicateKey::documentation()
+            }
+            Self::EslintParityEslintReactNoForwardRef(_) => {
+                EslintParityEslintReactNoForwardRef::documentation()
+            }
+            Self::EslintParityEslintReactNoMissingComponentDisplayName(_) => {
+                EslintParityEslintReactNoMissingComponentDisplayName::documentation()
+            }
+            Self::EslintParityEslintReactNoMissingContextDisplayName(_) => {
+                EslintParityEslintReactNoMissingContextDisplayName::documentation()
+            }
+            Self::EslintParityEslintReactNoMissingKey(_) => {
+                EslintParityEslintReactNoMissingKey::documentation()
+            }
+            Self::EslintParityEslintReactNoMisusedCaptureOwnerStack(_) => {
+                EslintParityEslintReactNoMisusedCaptureOwnerStack::documentation()
+            }
+            Self::EslintParityEslintReactNoNestedComponentDefinitions(_) => {
+                EslintParityEslintReactNoNestedComponentDefinitions::documentation()
+            }
+            Self::EslintParityEslintReactNoNestedLazyComponentDeclarations(_) => {
+                EslintParityEslintReactNoNestedLazyComponentDeclarations::documentation()
+            }
+            Self::EslintParityEslintReactNoSetStateInComponentDidMount(_) => {
+                EslintParityEslintReactNoSetStateInComponentDidMount::documentation()
+            }
+            Self::EslintParityEslintReactNoSetStateInComponentDidUpdate(_) => {
+                EslintParityEslintReactNoSetStateInComponentDidUpdate::documentation()
+            }
+            Self::EslintParityEslintReactNoSetStateInComponentWillUpdate(_) => {
+                EslintParityEslintReactNoSetStateInComponentWillUpdate::documentation()
+            }
+            Self::EslintParityEslintReactNoUnnecessaryUsePrefix(_) => {
+                EslintParityEslintReactNoUnnecessaryUsePrefix::documentation()
+            }
+            Self::EslintParityEslintReactNoUnsafeComponentWillMount(_) => {
+                EslintParityEslintReactNoUnsafeComponentWillMount::documentation()
+            }
+            Self::EslintParityEslintReactNoUnsafeComponentWillReceiveProps(_) => {
+                EslintParityEslintReactNoUnsafeComponentWillReceiveProps::documentation()
+            }
+            Self::EslintParityEslintReactNoUnsafeComponentWillUpdate(_) => {
+                EslintParityEslintReactNoUnsafeComponentWillUpdate::documentation()
+            }
+            Self::EslintParityEslintReactNoUnstableContextValue(_) => {
+                EslintParityEslintReactNoUnstableContextValue::documentation()
+            }
+            Self::EslintParityEslintReactNoUnstableDefaultProps(_) => {
+                EslintParityEslintReactNoUnstableDefaultProps::documentation()
+            }
+            Self::EslintParityEslintReactNoUnusedClassComponentMembers(_) => {
+                EslintParityEslintReactNoUnusedClassComponentMembers::documentation()
+            }
+            Self::EslintParityEslintReactNoUnusedState(_) => {
+                EslintParityEslintReactNoUnusedState::documentation()
+            }
+            Self::EslintParityEslintReactNoUseContext(_) => {
+                EslintParityEslintReactNoUseContext::documentation()
+            }
+            Self::EslintParityEslintReactRscFunctionDefinition(_) => {
+                EslintParityEslintReactRscFunctionDefinition::documentation()
+            }
+            Self::EslintParityEslintReactWebApiNoLeakedEventListener(_) => {
+                EslintParityEslintReactWebApiNoLeakedEventListener::documentation()
+            }
+            Self::EslintParityEslintReactWebApiNoLeakedFetch(_) => {
+                EslintParityEslintReactWebApiNoLeakedFetch::documentation()
+            }
+            Self::EslintParityEslintReactWebApiNoLeakedIntersectionObserver(_) => {
+                EslintParityEslintReactWebApiNoLeakedIntersectionObserver::documentation()
+            }
+            Self::EslintParityEslintReactWebApiNoLeakedInterval(_) => {
+                EslintParityEslintReactWebApiNoLeakedInterval::documentation()
+            }
+            Self::EslintParityEslintReactWebApiNoLeakedResizeObserver(_) => {
+                EslintParityEslintReactWebApiNoLeakedResizeObserver::documentation()
+            }
+            Self::EslintParityEslintReactWebApiNoLeakedTimeout(_) => {
+                EslintParityEslintReactWebApiNoLeakedTimeout::documentation()
+            }
+            Self::EslintParityExpoNoDynamicEnvVar(_) => {
+                EslintParityExpoNoDynamicEnvVar::documentation()
+            }
+            Self::EslintParityExpoNoEnvVarDestructuring(_) => {
+                EslintParityExpoNoEnvVarDestructuring::documentation()
+            }
+            Self::EslintParityExpoPreferBoxShadow(_) => {
+                EslintParityExpoPreferBoxShadow::documentation()
+            }
+            Self::EslintParityExpoUseDomExports(_) => {
+                EslintParityExpoUseDomExports::documentation()
+            }
+            Self::EslintParityJsxA11YAccessibleEmoji(_) => {
+                EslintParityJsxA11YAccessibleEmoji::documentation()
+            }
+            Self::EslintParityJsxA11YLabelHasFor(_) => {
+                EslintParityJsxA11YLabelHasFor::documentation()
+            }
+            Self::EslintParityJsxA11YNoOnchange(_) => {
+                EslintParityJsxA11YNoOnchange::documentation()
+            }
+            Self::EslintParityLaststanceReactNextAllMemo(_) => {
+                EslintParityLaststanceReactNextAllMemo::documentation()
+            }
+            Self::EslintParityLaststanceReactNextJsxNoUselessFragment(_) => {
+                EslintParityLaststanceReactNextJsxNoUselessFragment::documentation()
+            }
+            Self::EslintParityLaststanceReactNextNoContextProvider(_) => {
+                EslintParityLaststanceReactNextNoContextProvider::documentation()
+            }
+            Self::EslintParityLaststanceReactNextNoDeoptUseCallback(_) => {
+                EslintParityLaststanceReactNextNoDeoptUseCallback::documentation()
+            }
+            Self::EslintParityLaststanceReactNextNoDeoptUseMemo(_) => {
+                EslintParityLaststanceReactNextNoDeoptUseMemo::documentation()
+            }
+            Self::EslintParityLaststanceReactNextNoDirectUseEffect(_) => {
+                EslintParityLaststanceReactNextNoDirectUseEffect::documentation()
+            }
+            Self::EslintParityLaststanceReactNextNoDuplicateKey(_) => {
+                EslintParityLaststanceReactNextNoDuplicateKey::documentation()
+            }
+            Self::EslintParityLaststanceReactNextNoForwardRef(_) => {
+                EslintParityLaststanceReactNextNoForwardRef::documentation()
+            }
+            Self::EslintParityLaststanceReactNextNoJsxIife(_) => {
+                EslintParityLaststanceReactNextNoJsxIife::documentation()
+            }
+            Self::EslintParityLaststanceReactNextNoJsxWithoutReturn(_) => {
+                EslintParityLaststanceReactNextNoJsxWithoutReturn::documentation()
+            }
+            Self::EslintParityLaststanceReactNextNoMissingButtonType(_) => {
+                EslintParityLaststanceReactNextNoMissingButtonType::documentation()
+            }
+            Self::EslintParityLaststanceReactNextNoMissingComponentDisplayName(_) => {
+                EslintParityLaststanceReactNextNoMissingComponentDisplayName::documentation()
+            }
+            Self::EslintParityLaststanceReactNextNoMissingKey(_) => {
+                EslintParityLaststanceReactNextNoMissingKey::documentation()
+            }
+            Self::EslintParityLaststanceReactNextNoNestedComponentDefinitions(_) => {
+                EslintParityLaststanceReactNextNoNestedComponentDefinitions::documentation()
+            }
+            Self::EslintParityLaststanceReactNextNoPropDrilling(_) => {
+                EslintParityLaststanceReactNextNoPropDrilling::documentation()
+            }
+            Self::EslintParityLaststanceReactNextNoReactContext(_) => {
+                EslintParityLaststanceReactNextNoReactContext::documentation()
+            }
+            Self::EslintParityLaststanceReactNextNoSetStatePropDrilling(_) => {
+                EslintParityLaststanceReactNextNoSetStatePropDrilling::documentation()
+            }
+            Self::EslintParityLaststanceReactNextNoUseReducer(_) => {
+                EslintParityLaststanceReactNextNoUseReducer::documentation()
+            }
+            Self::EslintParityLaststanceReactNextPreferStableContextValue(_) => {
+                EslintParityLaststanceReactNextPreferStableContextValue::documentation()
+            }
+            Self::EslintParityLaststanceReactNextPreferUsecallbackForMemoizedComponent(_) => {
+                EslintParityLaststanceReactNextPreferUsecallbackForMemoizedComponent::documentation(
+                )
+            }
+            Self::EslintParityLaststanceReactNextPreferUsecallbackMightWork(_) => {
+                EslintParityLaststanceReactNextPreferUsecallbackMightWork::documentation()
+            }
+            Self::EslintParityLaststanceReactNextPreferUsememoForMemoizedComponent(_) => {
+                EslintParityLaststanceReactNextPreferUsememoForMemoizedComponent::documentation()
+            }
+            Self::EslintParityLaststanceReactNextPreferUsememoMightWork(_) => {
+                EslintParityLaststanceReactNextPreferUsememoMightWork::documentation()
+            }
+            Self::EslintParityNextjsNoLocationAssignRelativeDestination(_) => {
+                EslintParityNextjsNoLocationAssignRelativeDestination::documentation()
+            }
+            Self::EslintParitySortKeysCustomOrderExportObjectKeys(_) => {
+                EslintParitySortKeysCustomOrderExportObjectKeys::documentation()
+            }
+            Self::EslintParitySortKeysCustomOrderImportObjectKeys(_) => {
+                EslintParitySortKeysCustomOrderImportObjectKeys::documentation()
+            }
+            Self::EslintParitySortKeysCustomOrderObjectKeys(_) => {
+                EslintParitySortKeysCustomOrderObjectKeys::documentation()
+            }
+            Self::EslintParitySortKeysCustomOrderTypeKeys(_) => {
+                EslintParitySortKeysCustomOrderTypeKeys::documentation()
+            }
+            Self::EslintParitySortKeysFixSortKeysFix(_) => {
+                EslintParitySortKeysFixSortKeysFix::documentation()
+            }
+            Self::EslintParityStorybookAwaitInteractions(_) => {
+                EslintParityStorybookAwaitInteractions::documentation()
+            }
+            Self::EslintParityStorybookContextInPlayFunction(_) => {
+                EslintParityStorybookContextInPlayFunction::documentation()
+            }
+            Self::EslintParityStorybookCsfComponent(_) => {
+                EslintParityStorybookCsfComponent::documentation()
+            }
+            Self::EslintParityStorybookDefaultExports(_) => {
+                EslintParityStorybookDefaultExports::documentation()
+            }
+            Self::EslintParityStorybookHierarchySeparator(_) => {
+                EslintParityStorybookHierarchySeparator::documentation()
+            }
+            Self::EslintParityStorybookMetaSatisfiesType(_) => {
+                EslintParityStorybookMetaSatisfiesType::documentation()
+            }
+            Self::EslintParityStorybookNoRedundantStoryName(_) => {
+                EslintParityStorybookNoRedundantStoryName::documentation()
+            }
+            Self::EslintParityStorybookNoRendererPackages(_) => {
+                EslintParityStorybookNoRendererPackages::documentation()
+            }
+            Self::EslintParityStorybookNoStoriesOf(_) => {
+                EslintParityStorybookNoStoriesOf::documentation()
+            }
+            Self::EslintParityStorybookNoTitlePropertyInMeta(_) => {
+                EslintParityStorybookNoTitlePropertyInMeta::documentation()
+            }
+            Self::EslintParityStorybookNoUninstalledAddons(_) => {
+                EslintParityStorybookNoUninstalledAddons::documentation()
+            }
+            Self::EslintParityStorybookPreferPascalCase(_) => {
+                EslintParityStorybookPreferPascalCase::documentation()
+            }
+            Self::EslintParityStorybookStaticCsfProperties(_) => {
+                EslintParityStorybookStaticCsfProperties::documentation()
+            }
+            Self::EslintParityStorybookStoryExports(_) => {
+                EslintParityStorybookStoryExports::documentation()
+            }
+            Self::EslintParityStorybookUseStorybookExpect(_) => {
+                EslintParityStorybookUseStorybookExpect::documentation()
+            }
+            Self::EslintParityStorybookUseStorybookTestingLibrary(_) => {
+                EslintParityStorybookUseStorybookTestingLibrary::documentation()
+            }
+            Self::EslintParityEslintReactXNoAccessStateInSetstate(_) => {
+                EslintParityEslintReactXNoAccessStateInSetstate::documentation()
+            }
+            Self::EslintParityEslintReactXNoArrayIndexKey(_) => {
+                EslintParityEslintReactXNoArrayIndexKey::documentation()
+            }
+            Self::EslintParityEslintReactXNoChildrenCount(_) => {
+                EslintParityEslintReactXNoChildrenCount::documentation()
+            }
+            Self::EslintParityEslintReactXNoChildrenForEach(_) => {
+                EslintParityEslintReactXNoChildrenForEach::documentation()
+            }
+            Self::EslintParityEslintReactXNoChildrenMap(_) => {
+                EslintParityEslintReactXNoChildrenMap::documentation()
+            }
+            Self::EslintParityEslintReactXNoChildrenOnly(_) => {
+                EslintParityEslintReactXNoChildrenOnly::documentation()
+            }
+            Self::EslintParityEslintReactXNoChildrenToArray(_) => {
+                EslintParityEslintReactXNoChildrenToArray::documentation()
+            }
+            Self::EslintParityEslintReactXNoClassComponent(_) => {
+                EslintParityEslintReactXNoClassComponent::documentation()
+            }
+            Self::EslintParityEslintReactXNoCloneElement(_) => {
+                EslintParityEslintReactXNoCloneElement::documentation()
+            }
+            Self::EslintParityEslintReactXNoComponentWillMount(_) => {
+                EslintParityEslintReactXNoComponentWillMount::documentation()
+            }
+            Self::EslintParityEslintReactXNoComponentWillReceiveProps(_) => {
+                EslintParityEslintReactXNoComponentWillReceiveProps::documentation()
+            }
+            Self::EslintParityEslintReactXNoComponentWillUpdate(_) => {
+                EslintParityEslintReactXNoComponentWillUpdate::documentation()
+            }
+            Self::EslintParityEslintReactXNoContextProvider(_) => {
+                EslintParityEslintReactXNoContextProvider::documentation()
+            }
+            Self::EslintParityEslintReactXNoCreateRef(_) => {
+                EslintParityEslintReactXNoCreateRef::documentation()
+            }
+            Self::EslintParityEslintReactXNoDirectMutationState(_) => {
+                EslintParityEslintReactXNoDirectMutationState::documentation()
+            }
+            Self::EslintParityEslintReactXNoDuplicateKey(_) => {
+                EslintParityEslintReactXNoDuplicateKey::documentation()
+            }
+            Self::EslintParityEslintReactXNoForwardRef(_) => {
+                EslintParityEslintReactXNoForwardRef::documentation()
+            }
+            Self::EslintParityEslintReactXNoMissingComponentDisplayName(_) => {
+                EslintParityEslintReactXNoMissingComponentDisplayName::documentation()
+            }
+            Self::EslintParityEslintReactXNoMissingContextDisplayName(_) => {
+                EslintParityEslintReactXNoMissingContextDisplayName::documentation()
+            }
+            Self::EslintParityEslintReactXNoMissingKey(_) => {
+                EslintParityEslintReactXNoMissingKey::documentation()
+            }
+            Self::EslintParityEslintReactXNoMisusedCaptureOwnerStack(_) => {
+                EslintParityEslintReactXNoMisusedCaptureOwnerStack::documentation()
+            }
+            Self::EslintParityEslintReactXNoNestedComponentDefinitions(_) => {
+                EslintParityEslintReactXNoNestedComponentDefinitions::documentation()
+            }
+            Self::EslintParityEslintReactXNoNestedLazyComponentDeclarations(_) => {
+                EslintParityEslintReactXNoNestedLazyComponentDeclarations::documentation()
+            }
+            Self::EslintParityEslintReactXNoSetStateInComponentDidMount(_) => {
+                EslintParityEslintReactXNoSetStateInComponentDidMount::documentation()
+            }
+            Self::EslintParityEslintReactXNoSetStateInComponentDidUpdate(_) => {
+                EslintParityEslintReactXNoSetStateInComponentDidUpdate::documentation()
+            }
+            Self::EslintParityEslintReactXNoSetStateInComponentWillUpdate(_) => {
+                EslintParityEslintReactXNoSetStateInComponentWillUpdate::documentation()
+            }
+            Self::EslintParityEslintReactXNoUnnecessaryUsePrefix(_) => {
+                EslintParityEslintReactXNoUnnecessaryUsePrefix::documentation()
+            }
+            Self::EslintParityEslintReactXNoUnsafeComponentWillMount(_) => {
+                EslintParityEslintReactXNoUnsafeComponentWillMount::documentation()
+            }
+            Self::EslintParityEslintReactXNoUnsafeComponentWillReceiveProps(_) => {
+                EslintParityEslintReactXNoUnsafeComponentWillReceiveProps::documentation()
+            }
+            Self::EslintParityEslintReactXNoUnsafeComponentWillUpdate(_) => {
+                EslintParityEslintReactXNoUnsafeComponentWillUpdate::documentation()
+            }
+            Self::EslintParityEslintReactXNoUnstableContextValue(_) => {
+                EslintParityEslintReactXNoUnstableContextValue::documentation()
+            }
+            Self::EslintParityEslintReactXNoUnstableDefaultProps(_) => {
+                EslintParityEslintReactXNoUnstableDefaultProps::documentation()
+            }
+            Self::EslintParityEslintReactXNoUnusedClassComponentMembers(_) => {
+                EslintParityEslintReactXNoUnusedClassComponentMembers::documentation()
+            }
+            Self::EslintParityEslintReactXNoUnusedState(_) => {
+                EslintParityEslintReactXNoUnusedState::documentation()
+            }
+            Self::EslintParityEslintReactXNoUseContext(_) => {
+                EslintParityEslintReactXNoUseContext::documentation()
             }
         }
     }
@@ -10630,13 +15054,1410 @@ impl RuleEnum {
                 .or_else(|| VueValidDefineProps::schema(generator)),
             Self::VueValidNextTick(_) => VueValidNextTick::config_schema(generator)
                 .or_else(|| VueValidNextTick::schema(generator)),
+            Self::EslintParityBrowserSecurityDetectMixedContent(_) => {
+                EslintParityBrowserSecurityDetectMixedContent::config_schema(generator)
+                    .or_else(|| EslintParityBrowserSecurityDetectMixedContent::schema(generator))
+            }
+            Self::EslintParityBrowserSecurityNoAllowArbitraryLoads(_) => {
+                EslintParityBrowserSecurityNoAllowArbitraryLoads::config_schema(generator)
+                    .or_else(|| EslintParityBrowserSecurityNoAllowArbitraryLoads::schema(generator))
+            }
+            Self::EslintParityBrowserSecurityNoAngularBypassSanitization(_) => {
+                EslintParityBrowserSecurityNoAngularBypassSanitization::config_schema(generator)
+                    .or_else(|| {
+                        EslintParityBrowserSecurityNoAngularBypassSanitization::schema(generator)
+                    })
+            }
+            Self::EslintParityBrowserSecurityNoClickjacking(_) => {
+                EslintParityBrowserSecurityNoClickjacking::config_schema(generator)
+                    .or_else(|| EslintParityBrowserSecurityNoClickjacking::schema(generator))
+            }
+            Self::EslintParityBrowserSecurityNoClientSideAuthLogic(_) => {
+                EslintParityBrowserSecurityNoClientSideAuthLogic::config_schema(generator)
+                    .or_else(|| EslintParityBrowserSecurityNoClientSideAuthLogic::schema(generator))
+            }
+            Self::EslintParityBrowserSecurityNoCookieAuthTokens(_) => {
+                EslintParityBrowserSecurityNoCookieAuthTokens::config_schema(generator)
+                    .or_else(|| EslintParityBrowserSecurityNoCookieAuthTokens::schema(generator))
+            }
+            Self::EslintParityBrowserSecurityNoCredentialsInQueryParams(_) => {
+                EslintParityBrowserSecurityNoCredentialsInQueryParams::config_schema(generator)
+                    .or_else(|| {
+                        EslintParityBrowserSecurityNoCredentialsInQueryParams::schema(generator)
+                    })
+            }
+            Self::EslintParityBrowserSecurityNoDisabledCertificateValidation(_) => {
+                EslintParityBrowserSecurityNoDisabledCertificateValidation::config_schema(generator)
+                    .or_else(|| {
+                        EslintParityBrowserSecurityNoDisabledCertificateValidation::schema(
+                            generator,
+                        )
+                    })
+            }
+            Self::EslintParityBrowserSecurityNoDocumentCookie(_) => {
+                EslintParityBrowserSecurityNoDocumentCookie::config_schema(generator)
+                    .or_else(|| EslintParityBrowserSecurityNoDocumentCookie::schema(generator))
+            }
+            Self::EslintParityBrowserSecurityNoDynamicServiceWorkerUrl(_) => {
+                EslintParityBrowserSecurityNoDynamicServiceWorkerUrl::config_schema(generator)
+                    .or_else(|| {
+                        EslintParityBrowserSecurityNoDynamicServiceWorkerUrl::schema(generator)
+                    })
+            }
+            Self::EslintParityBrowserSecurityNoEval(_) => {
+                EslintParityBrowserSecurityNoEval::config_schema(generator)
+                    .or_else(|| EslintParityBrowserSecurityNoEval::schema(generator))
+            }
+            Self::EslintParityBrowserSecurityNoFilereaderInnerhtml(_) => {
+                EslintParityBrowserSecurityNoFilereaderInnerhtml::config_schema(generator)
+                    .or_else(|| EslintParityBrowserSecurityNoFilereaderInnerhtml::schema(generator))
+            }
+            Self::EslintParityBrowserSecurityNoHttpUrls(_) => {
+                EslintParityBrowserSecurityNoHttpUrls::config_schema(generator)
+                    .or_else(|| EslintParityBrowserSecurityNoHttpUrls::schema(generator))
+            }
+            Self::EslintParityBrowserSecurityNoIncompleteUrlSanitization(_) => {
+                EslintParityBrowserSecurityNoIncompleteUrlSanitization::config_schema(generator)
+                    .or_else(|| {
+                        EslintParityBrowserSecurityNoIncompleteUrlSanitization::schema(generator)
+                    })
+            }
+            Self::EslintParityBrowserSecurityNoIneffectiveCspDirective(_) => {
+                EslintParityBrowserSecurityNoIneffectiveCspDirective::config_schema(generator)
+                    .or_else(|| {
+                        EslintParityBrowserSecurityNoIneffectiveCspDirective::schema(generator)
+                    })
+            }
+            Self::EslintParityBrowserSecurityNoInnerhtml(_) => {
+                EslintParityBrowserSecurityNoInnerhtml::config_schema(generator)
+                    .or_else(|| EslintParityBrowserSecurityNoInnerhtml::schema(generator))
+            }
+            Self::EslintParityBrowserSecurityNoInsecureRedirects(_) => {
+                EslintParityBrowserSecurityNoInsecureRedirects::config_schema(generator)
+                    .or_else(|| EslintParityBrowserSecurityNoInsecureRedirects::schema(generator))
+            }
+            Self::EslintParityBrowserSecurityNoInsecureWebsocket(_) => {
+                EslintParityBrowserSecurityNoInsecureWebsocket::config_schema(generator)
+                    .or_else(|| EslintParityBrowserSecurityNoInsecureWebsocket::schema(generator))
+            }
+            Self::EslintParityBrowserSecurityNoInvalidSriIntegrity(_) => {
+                EslintParityBrowserSecurityNoInvalidSriIntegrity::config_schema(generator)
+                    .or_else(|| EslintParityBrowserSecurityNoInvalidSriIntegrity::schema(generator))
+            }
+            Self::EslintParityBrowserSecurityNoJavascriptUrl(_) => {
+                EslintParityBrowserSecurityNoJavascriptUrl::config_schema(generator)
+                    .or_else(|| EslintParityBrowserSecurityNoJavascriptUrl::schema(generator))
+            }
+            Self::EslintParityBrowserSecurityNoJwtInStorage(_) => {
+                EslintParityBrowserSecurityNoJwtInStorage::config_schema(generator)
+                    .or_else(|| EslintParityBrowserSecurityNoJwtInStorage::schema(generator))
+            }
+            Self::EslintParityBrowserSecurityNoMissingCorsCheck(_) => {
+                EslintParityBrowserSecurityNoMissingCorsCheck::config_schema(generator)
+                    .or_else(|| EslintParityBrowserSecurityNoMissingCorsCheck::schema(generator))
+            }
+            Self::EslintParityBrowserSecurityNoMissingCsrfProtection(_) => {
+                EslintParityBrowserSecurityNoMissingCsrfProtection::config_schema(generator)
+                    .or_else(|| {
+                        EslintParityBrowserSecurityNoMissingCsrfProtection::schema(generator)
+                    })
+            }
+            Self::EslintParityBrowserSecurityNoMissingSecurityHeaders(_) => {
+                EslintParityBrowserSecurityNoMissingSecurityHeaders::config_schema(generator)
+                    .or_else(|| {
+                        EslintParityBrowserSecurityNoMissingSecurityHeaders::schema(generator)
+                    })
+            }
+            Self::EslintParityBrowserSecurityNoPasswordInUrl(_) => {
+                EslintParityBrowserSecurityNoPasswordInUrl::config_schema(generator)
+                    .or_else(|| EslintParityBrowserSecurityNoPasswordInUrl::schema(generator))
+            }
+            Self::EslintParityBrowserSecurityNoPermissiveCors(_) => {
+                EslintParityBrowserSecurityNoPermissiveCors::config_schema(generator)
+                    .or_else(|| EslintParityBrowserSecurityNoPermissiveCors::schema(generator))
+            }
+            Self::EslintParityBrowserSecurityNoPostmessageInnerhtml(_) => {
+                EslintParityBrowserSecurityNoPostmessageInnerhtml::config_schema(generator).or_else(
+                    || EslintParityBrowserSecurityNoPostmessageInnerhtml::schema(generator),
+                )
+            }
+            Self::EslintParityBrowserSecurityNoPostmessageWildcardOrigin(_) => {
+                EslintParityBrowserSecurityNoPostmessageWildcardOrigin::config_schema(generator)
+                    .or_else(|| {
+                        EslintParityBrowserSecurityNoPostmessageWildcardOrigin::schema(generator)
+                    })
+            }
+            Self::EslintParityBrowserSecurityNoSensitiveCookieJs(_) => {
+                EslintParityBrowserSecurityNoSensitiveCookieJs::config_schema(generator)
+                    .or_else(|| EslintParityBrowserSecurityNoSensitiveCookieJs::schema(generator))
+            }
+            Self::EslintParityBrowserSecurityNoSensitiveDataInAnalytics(_) => {
+                EslintParityBrowserSecurityNoSensitiveDataInAnalytics::config_schema(generator)
+                    .or_else(|| {
+                        EslintParityBrowserSecurityNoSensitiveDataInAnalytics::schema(generator)
+                    })
+            }
+            Self::EslintParityBrowserSecurityNoSensitiveDataInCache(_) => {
+                EslintParityBrowserSecurityNoSensitiveDataInCache::config_schema(generator).or_else(
+                    || EslintParityBrowserSecurityNoSensitiveDataInCache::schema(generator),
+                )
+            }
+            Self::EslintParityBrowserSecurityNoSensitiveIndexeddb(_) => {
+                EslintParityBrowserSecurityNoSensitiveIndexeddb::config_schema(generator)
+                    .or_else(|| EslintParityBrowserSecurityNoSensitiveIndexeddb::schema(generator))
+            }
+            Self::EslintParityBrowserSecurityNoSensitiveLocalstorage(_) => {
+                EslintParityBrowserSecurityNoSensitiveLocalstorage::config_schema(generator)
+                    .or_else(|| {
+                        EslintParityBrowserSecurityNoSensitiveLocalstorage::schema(generator)
+                    })
+            }
+            Self::EslintParityBrowserSecurityNoSensitiveSessionstorage(_) => {
+                EslintParityBrowserSecurityNoSensitiveSessionstorage::config_schema(generator)
+                    .or_else(|| {
+                        EslintParityBrowserSecurityNoSensitiveSessionstorage::schema(generator)
+                    })
+            }
+            Self::EslintParityBrowserSecurityNoTrackingWithoutConsent(_) => {
+                EslintParityBrowserSecurityNoTrackingWithoutConsent::config_schema(generator)
+                    .or_else(|| {
+                        EslintParityBrowserSecurityNoTrackingWithoutConsent::schema(generator)
+                    })
+            }
+            Self::EslintParityBrowserSecurityNoUnencryptedTransmission(_) => {
+                EslintParityBrowserSecurityNoUnencryptedTransmission::config_schema(generator)
+                    .or_else(|| {
+                        EslintParityBrowserSecurityNoUnencryptedTransmission::schema(generator)
+                    })
+            }
+            Self::EslintParityBrowserSecurityNoUnescapedUrlParameter(_) => {
+                EslintParityBrowserSecurityNoUnescapedUrlParameter::config_schema(generator)
+                    .or_else(|| {
+                        EslintParityBrowserSecurityNoUnescapedUrlParameter::schema(generator)
+                    })
+            }
+            Self::EslintParityBrowserSecurityNoUnsafeDompurifyConfig(_) => {
+                EslintParityBrowserSecurityNoUnsafeDompurifyConfig::config_schema(generator)
+                    .or_else(|| {
+                        EslintParityBrowserSecurityNoUnsafeDompurifyConfig::schema(generator)
+                    })
+            }
+            Self::EslintParityBrowserSecurityNoUnsafeEvalCsp(_) => {
+                EslintParityBrowserSecurityNoUnsafeEvalCsp::config_schema(generator)
+                    .or_else(|| EslintParityBrowserSecurityNoUnsafeEvalCsp::schema(generator))
+            }
+            Self::EslintParityBrowserSecurityNoUnsafeInlineCsp(_) => {
+                EslintParityBrowserSecurityNoUnsafeInlineCsp::config_schema(generator)
+                    .or_else(|| EslintParityBrowserSecurityNoUnsafeInlineCsp::schema(generator))
+            }
+            Self::EslintParityBrowserSecurityNoUnvalidatedDeeplinks(_) => {
+                EslintParityBrowserSecurityNoUnvalidatedDeeplinks::config_schema(generator).or_else(
+                    || EslintParityBrowserSecurityNoUnvalidatedDeeplinks::schema(generator),
+                )
+            }
+            Self::EslintParityBrowserSecurityNoWebsocketEval(_) => {
+                EslintParityBrowserSecurityNoWebsocketEval::config_schema(generator)
+                    .or_else(|| EslintParityBrowserSecurityNoWebsocketEval::schema(generator))
+            }
+            Self::EslintParityBrowserSecurityNoWebsocketInnerhtml(_) => {
+                EslintParityBrowserSecurityNoWebsocketInnerhtml::config_schema(generator)
+                    .or_else(|| EslintParityBrowserSecurityNoWebsocketInnerhtml::schema(generator))
+            }
+            Self::EslintParityBrowserSecurityNoWorkerMessageInnerhtml(_) => {
+                EslintParityBrowserSecurityNoWorkerMessageInnerhtml::config_schema(generator)
+                    .or_else(|| {
+                        EslintParityBrowserSecurityNoWorkerMessageInnerhtml::schema(generator)
+                    })
+            }
+            Self::EslintParityBrowserSecurityRequireBlobUrlRevocation(_) => {
+                EslintParityBrowserSecurityRequireBlobUrlRevocation::config_schema(generator)
+                    .or_else(|| {
+                        EslintParityBrowserSecurityRequireBlobUrlRevocation::schema(generator)
+                    })
+            }
+            Self::EslintParityBrowserSecurityRequireCookieSecureAttrs(_) => {
+                EslintParityBrowserSecurityRequireCookieSecureAttrs::config_schema(generator)
+                    .or_else(|| {
+                        EslintParityBrowserSecurityRequireCookieSecureAttrs::schema(generator)
+                    })
+            }
+            Self::EslintParityBrowserSecurityRequireCspHeaders(_) => {
+                EslintParityBrowserSecurityRequireCspHeaders::config_schema(generator)
+                    .or_else(|| EslintParityBrowserSecurityRequireCspHeaders::schema(generator))
+            }
+            Self::EslintParityBrowserSecurityRequireCssEscape(_) => {
+                EslintParityBrowserSecurityRequireCssEscape::config_schema(generator)
+                    .or_else(|| EslintParityBrowserSecurityRequireCssEscape::schema(generator))
+            }
+            Self::EslintParityBrowserSecurityRequireHttpsOnly(_) => {
+                EslintParityBrowserSecurityRequireHttpsOnly::config_schema(generator)
+                    .or_else(|| EslintParityBrowserSecurityRequireHttpsOnly::schema(generator))
+            }
+            Self::EslintParityBrowserSecurityRequireMimeTypeValidation(_) => {
+                EslintParityBrowserSecurityRequireMimeTypeValidation::config_schema(generator)
+                    .or_else(|| {
+                        EslintParityBrowserSecurityRequireMimeTypeValidation::schema(generator)
+                    })
+            }
+            Self::EslintParityBrowserSecurityRequirePostmessageOriginCheck(_) => {
+                EslintParityBrowserSecurityRequirePostmessageOriginCheck::config_schema(generator)
+                    .or_else(|| {
+                        EslintParityBrowserSecurityRequirePostmessageOriginCheck::schema(generator)
+                    })
+            }
+            Self::EslintParityBrowserSecurityRequireSubresourceIntegrity(_) => {
+                EslintParityBrowserSecurityRequireSubresourceIntegrity::config_schema(generator)
+                    .or_else(|| {
+                        EslintParityBrowserSecurityRequireSubresourceIntegrity::schema(generator)
+                    })
+            }
+            Self::EslintParityBrowserSecurityRequireUrlValidation(_) => {
+                EslintParityBrowserSecurityRequireUrlValidation::config_schema(generator)
+                    .or_else(|| EslintParityBrowserSecurityRequireUrlValidation::schema(generator))
+            }
+            Self::EslintParityBrowserSecurityRequireWebsocketWss(_) => {
+                EslintParityBrowserSecurityRequireWebsocketWss::config_schema(generator)
+                    .or_else(|| EslintParityBrowserSecurityRequireWebsocketWss::schema(generator))
+            }
+            Self::EslintParityEslintArrayBracketNewline(_) => {
+                EslintParityEslintArrayBracketNewline::config_schema(generator)
+                    .or_else(|| EslintParityEslintArrayBracketNewline::schema(generator))
+            }
+            Self::EslintParityEslintArrayBracketSpacing(_) => {
+                EslintParityEslintArrayBracketSpacing::config_schema(generator)
+                    .or_else(|| EslintParityEslintArrayBracketSpacing::schema(generator))
+            }
+            Self::EslintParityEslintArrayElementNewline(_) => {
+                EslintParityEslintArrayElementNewline::config_schema(generator)
+                    .or_else(|| EslintParityEslintArrayElementNewline::schema(generator))
+            }
+            Self::EslintParityEslintArrowParens(_) => {
+                EslintParityEslintArrowParens::config_schema(generator)
+                    .or_else(|| EslintParityEslintArrowParens::schema(generator))
+            }
+            Self::EslintParityEslintArrowSpacing(_) => {
+                EslintParityEslintArrowSpacing::config_schema(generator)
+                    .or_else(|| EslintParityEslintArrowSpacing::schema(generator))
+            }
+            Self::EslintParityEslintBlockSpacing(_) => {
+                EslintParityEslintBlockSpacing::config_schema(generator)
+                    .or_else(|| EslintParityEslintBlockSpacing::schema(generator))
+            }
+            Self::EslintParityEslintBraceStyle(_) => {
+                EslintParityEslintBraceStyle::config_schema(generator)
+                    .or_else(|| EslintParityEslintBraceStyle::schema(generator))
+            }
+            Self::EslintParityEslintCallbackReturn(_) => {
+                EslintParityEslintCallbackReturn::config_schema(generator)
+                    .or_else(|| EslintParityEslintCallbackReturn::schema(generator))
+            }
+            Self::EslintParityEslintCamelcase(_) => {
+                EslintParityEslintCamelcase::config_schema(generator)
+                    .or_else(|| EslintParityEslintCamelcase::schema(generator))
+            }
+            Self::EslintParityEslintCommaDangle(_) => {
+                EslintParityEslintCommaDangle::config_schema(generator)
+                    .or_else(|| EslintParityEslintCommaDangle::schema(generator))
+            }
+            Self::EslintParityEslintCommaSpacing(_) => {
+                EslintParityEslintCommaSpacing::config_schema(generator)
+                    .or_else(|| EslintParityEslintCommaSpacing::schema(generator))
+            }
+            Self::EslintParityEslintCommaStyle(_) => {
+                EslintParityEslintCommaStyle::config_schema(generator)
+                    .or_else(|| EslintParityEslintCommaStyle::schema(generator))
+            }
+            Self::EslintParityEslintComputedPropertySpacing(_) => {
+                EslintParityEslintComputedPropertySpacing::config_schema(generator)
+                    .or_else(|| EslintParityEslintComputedPropertySpacing::schema(generator))
+            }
+            Self::EslintParityEslintConsistentReturn(_) => {
+                EslintParityEslintConsistentReturn::config_schema(generator)
+                    .or_else(|| EslintParityEslintConsistentReturn::schema(generator))
+            }
+            Self::EslintParityEslintConsistentThis(_) => {
+                EslintParityEslintConsistentThis::config_schema(generator)
+                    .or_else(|| EslintParityEslintConsistentThis::schema(generator))
+            }
+            Self::EslintParityEslintDotLocation(_) => {
+                EslintParityEslintDotLocation::config_schema(generator)
+                    .or_else(|| EslintParityEslintDotLocation::schema(generator))
+            }
+            Self::EslintParityEslintDotNotation(_) => {
+                EslintParityEslintDotNotation::config_schema(generator)
+                    .or_else(|| EslintParityEslintDotNotation::schema(generator))
+            }
+            Self::EslintParityEslintEolLast(_) => {
+                EslintParityEslintEolLast::config_schema(generator)
+                    .or_else(|| EslintParityEslintEolLast::schema(generator))
+            }
+            Self::EslintParityEslintFuncCallSpacing(_) => {
+                EslintParityEslintFuncCallSpacing::config_schema(generator)
+                    .or_else(|| EslintParityEslintFuncCallSpacing::schema(generator))
+            }
+            Self::EslintParityEslintFunctionCallArgumentNewline(_) => {
+                EslintParityEslintFunctionCallArgumentNewline::config_schema(generator)
+                    .or_else(|| EslintParityEslintFunctionCallArgumentNewline::schema(generator))
+            }
+            Self::EslintParityEslintFunctionParenNewline(_) => {
+                EslintParityEslintFunctionParenNewline::config_schema(generator)
+                    .or_else(|| EslintParityEslintFunctionParenNewline::schema(generator))
+            }
+            Self::EslintParityEslintGeneratorStarSpacing(_) => {
+                EslintParityEslintGeneratorStarSpacing::config_schema(generator)
+                    .or_else(|| EslintParityEslintGeneratorStarSpacing::schema(generator))
+            }
+            Self::EslintParityEslintGlobalRequire(_) => {
+                EslintParityEslintGlobalRequire::config_schema(generator)
+                    .or_else(|| EslintParityEslintGlobalRequire::schema(generator))
+            }
+            Self::EslintParityEslintHandleCallbackErr(_) => {
+                EslintParityEslintHandleCallbackErr::config_schema(generator)
+                    .or_else(|| EslintParityEslintHandleCallbackErr::schema(generator))
+            }
+            Self::EslintParityEslintIdBlacklist(_) => {
+                EslintParityEslintIdBlacklist::config_schema(generator)
+                    .or_else(|| EslintParityEslintIdBlacklist::schema(generator))
+            }
+            Self::EslintParityEslintImplicitArrowLinebreak(_) => {
+                EslintParityEslintImplicitArrowLinebreak::config_schema(generator)
+                    .or_else(|| EslintParityEslintImplicitArrowLinebreak::schema(generator))
+            }
+            Self::EslintParityEslintIndent(_) => EslintParityEslintIndent::config_schema(generator)
+                .or_else(|| EslintParityEslintIndent::schema(generator)),
+            Self::EslintParityEslintIndentLegacy(_) => {
+                EslintParityEslintIndentLegacy::config_schema(generator)
+                    .or_else(|| EslintParityEslintIndentLegacy::schema(generator))
+            }
+            Self::EslintParityEslintJsxQuotes(_) => {
+                EslintParityEslintJsxQuotes::config_schema(generator)
+                    .or_else(|| EslintParityEslintJsxQuotes::schema(generator))
+            }
+            Self::EslintParityEslintKeySpacing(_) => {
+                EslintParityEslintKeySpacing::config_schema(generator)
+                    .or_else(|| EslintParityEslintKeySpacing::schema(generator))
+            }
+            Self::EslintParityEslintKeywordSpacing(_) => {
+                EslintParityEslintKeywordSpacing::config_schema(generator)
+                    .or_else(|| EslintParityEslintKeywordSpacing::schema(generator))
+            }
+            Self::EslintParityEslintLineCommentPosition(_) => {
+                EslintParityEslintLineCommentPosition::config_schema(generator)
+                    .or_else(|| EslintParityEslintLineCommentPosition::schema(generator))
+            }
+            Self::EslintParityEslintLinebreakStyle(_) => {
+                EslintParityEslintLinebreakStyle::config_schema(generator)
+                    .or_else(|| EslintParityEslintLinebreakStyle::schema(generator))
+            }
+            Self::EslintParityEslintLinesAroundComment(_) => {
+                EslintParityEslintLinesAroundComment::config_schema(generator)
+                    .or_else(|| EslintParityEslintLinesAroundComment::schema(generator))
+            }
+            Self::EslintParityEslintLinesAroundDirective(_) => {
+                EslintParityEslintLinesAroundDirective::config_schema(generator)
+                    .or_else(|| EslintParityEslintLinesAroundDirective::schema(generator))
+            }
+            Self::EslintParityEslintLinesBetweenClassMembers(_) => {
+                EslintParityEslintLinesBetweenClassMembers::config_schema(generator)
+                    .or_else(|| EslintParityEslintLinesBetweenClassMembers::schema(generator))
+            }
+            Self::EslintParityEslintMaxLen(_) => EslintParityEslintMaxLen::config_schema(generator)
+                .or_else(|| EslintParityEslintMaxLen::schema(generator)),
+            Self::EslintParityEslintMaxStatementsPerLine(_) => {
+                EslintParityEslintMaxStatementsPerLine::config_schema(generator)
+                    .or_else(|| EslintParityEslintMaxStatementsPerLine::schema(generator))
+            }
+            Self::EslintParityEslintMultilineCommentStyle(_) => {
+                EslintParityEslintMultilineCommentStyle::config_schema(generator)
+                    .or_else(|| EslintParityEslintMultilineCommentStyle::schema(generator))
+            }
+            Self::EslintParityEslintMultilineTernary(_) => {
+                EslintParityEslintMultilineTernary::config_schema(generator)
+                    .or_else(|| EslintParityEslintMultilineTernary::schema(generator))
+            }
+            Self::EslintParityEslintNewParens(_) => {
+                EslintParityEslintNewParens::config_schema(generator)
+                    .or_else(|| EslintParityEslintNewParens::schema(generator))
+            }
+            Self::EslintParityEslintNewlineAfterVar(_) => {
+                EslintParityEslintNewlineAfterVar::config_schema(generator)
+                    .or_else(|| EslintParityEslintNewlineAfterVar::schema(generator))
+            }
+            Self::EslintParityEslintNewlineBeforeReturn(_) => {
+                EslintParityEslintNewlineBeforeReturn::config_schema(generator)
+                    .or_else(|| EslintParityEslintNewlineBeforeReturn::schema(generator))
+            }
+            Self::EslintParityEslintNewlinePerChainedCall(_) => {
+                EslintParityEslintNewlinePerChainedCall::config_schema(generator)
+                    .or_else(|| EslintParityEslintNewlinePerChainedCall::schema(generator))
+            }
+            Self::EslintParityEslintNoBufferConstructor(_) => {
+                EslintParityEslintNoBufferConstructor::config_schema(generator)
+                    .or_else(|| EslintParityEslintNoBufferConstructor::schema(generator))
+            }
+            Self::EslintParityEslintNoCatchShadow(_) => {
+                EslintParityEslintNoCatchShadow::config_schema(generator)
+                    .or_else(|| EslintParityEslintNoCatchShadow::schema(generator))
+            }
+            Self::EslintParityEslintNoConfusingArrow(_) => {
+                EslintParityEslintNoConfusingArrow::config_schema(generator)
+                    .or_else(|| EslintParityEslintNoConfusingArrow::schema(generator))
+            }
             Self::EslintParityEslintNoDebugger(_) => {
                 EslintParityEslintNoDebugger::config_schema(generator)
                     .or_else(|| EslintParityEslintNoDebugger::schema(generator))
             }
+            Self::EslintParityEslintNoDupeArgs(_) => {
+                EslintParityEslintNoDupeArgs::config_schema(generator)
+                    .or_else(|| EslintParityEslintNoDupeArgs::schema(generator))
+            }
+            Self::EslintParityEslintNoExtraParens(_) => {
+                EslintParityEslintNoExtraParens::config_schema(generator)
+                    .or_else(|| EslintParityEslintNoExtraParens::schema(generator))
+            }
+            Self::EslintParityEslintNoExtraSemi(_) => {
+                EslintParityEslintNoExtraSemi::config_schema(generator)
+                    .or_else(|| EslintParityEslintNoExtraSemi::schema(generator))
+            }
+            Self::EslintParityEslintNoFloatingDecimal(_) => {
+                EslintParityEslintNoFloatingDecimal::config_schema(generator)
+                    .or_else(|| EslintParityEslintNoFloatingDecimal::schema(generator))
+            }
+            Self::EslintParityEslintNoInvalidThis(_) => {
+                EslintParityEslintNoInvalidThis::config_schema(generator)
+                    .or_else(|| EslintParityEslintNoInvalidThis::schema(generator))
+            }
+            Self::EslintParityEslintNoMixedOperators(_) => {
+                EslintParityEslintNoMixedOperators::config_schema(generator)
+                    .or_else(|| EslintParityEslintNoMixedOperators::schema(generator))
+            }
+            Self::EslintParityEslintNoMixedRequires(_) => {
+                EslintParityEslintNoMixedRequires::config_schema(generator)
+                    .or_else(|| EslintParityEslintNoMixedRequires::schema(generator))
+            }
+            Self::EslintParityEslintNoMixedSpacesAndTabs(_) => {
+                EslintParityEslintNoMixedSpacesAndTabs::config_schema(generator)
+                    .or_else(|| EslintParityEslintNoMixedSpacesAndTabs::schema(generator))
+            }
+            Self::EslintParityEslintNoMultiSpaces(_) => {
+                EslintParityEslintNoMultiSpaces::config_schema(generator)
+                    .or_else(|| EslintParityEslintNoMultiSpaces::schema(generator))
+            }
+            Self::EslintParityEslintNoMultipleEmptyLines(_) => {
+                EslintParityEslintNoMultipleEmptyLines::config_schema(generator)
+                    .or_else(|| EslintParityEslintNoMultipleEmptyLines::schema(generator))
+            }
+            Self::EslintParityEslintNoNativeReassign(_) => {
+                EslintParityEslintNoNativeReassign::config_schema(generator)
+                    .or_else(|| EslintParityEslintNoNativeReassign::schema(generator))
+            }
+            Self::EslintParityEslintNoNegatedInLhs(_) => {
+                EslintParityEslintNoNegatedInLhs::config_schema(generator)
+                    .or_else(|| EslintParityEslintNoNegatedInLhs::schema(generator))
+            }
+            Self::EslintParityEslintNoNewObject(_) => {
+                EslintParityEslintNoNewObject::config_schema(generator)
+                    .or_else(|| EslintParityEslintNoNewObject::schema(generator))
+            }
+            Self::EslintParityEslintNoNewRequire(_) => {
+                EslintParityEslintNoNewRequire::config_schema(generator)
+                    .or_else(|| EslintParityEslintNoNewRequire::schema(generator))
+            }
+            Self::EslintParityEslintNoNewSymbol(_) => {
+                EslintParityEslintNoNewSymbol::config_schema(generator)
+                    .or_else(|| EslintParityEslintNoNewSymbol::schema(generator))
+            }
+            Self::EslintParityEslintNoOctal(_) => {
+                EslintParityEslintNoOctal::config_schema(generator)
+                    .or_else(|| EslintParityEslintNoOctal::schema(generator))
+            }
+            Self::EslintParityEslintNoOctalEscape(_) => {
+                EslintParityEslintNoOctalEscape::config_schema(generator)
+                    .or_else(|| EslintParityEslintNoOctalEscape::schema(generator))
+            }
+            Self::EslintParityEslintNoPathConcat(_) => {
+                EslintParityEslintNoPathConcat::config_schema(generator)
+                    .or_else(|| EslintParityEslintNoPathConcat::schema(generator))
+            }
+            Self::EslintParityEslintNoProcessEnv(_) => {
+                EslintParityEslintNoProcessEnv::config_schema(generator)
+                    .or_else(|| EslintParityEslintNoProcessEnv::schema(generator))
+            }
+            Self::EslintParityEslintNoProcessExit(_) => {
+                EslintParityEslintNoProcessExit::config_schema(generator)
+                    .or_else(|| EslintParityEslintNoProcessExit::schema(generator))
+            }
+            Self::EslintParityEslintNoRestrictedModules(_) => {
+                EslintParityEslintNoRestrictedModules::config_schema(generator)
+                    .or_else(|| EslintParityEslintNoRestrictedModules::schema(generator))
+            }
+            Self::EslintParityEslintNoRestrictedSyntax(_) => {
+                EslintParityEslintNoRestrictedSyntax::config_schema(generator)
+                    .or_else(|| EslintParityEslintNoRestrictedSyntax::schema(generator))
+            }
+            Self::EslintParityEslintNoReturnAwait(_) => {
+                EslintParityEslintNoReturnAwait::config_schema(generator)
+                    .or_else(|| EslintParityEslintNoReturnAwait::schema(generator))
+            }
+            Self::EslintParityEslintNoSpacedFunc(_) => {
+                EslintParityEslintNoSpacedFunc::config_schema(generator)
+                    .or_else(|| EslintParityEslintNoSpacedFunc::schema(generator))
+            }
+            Self::EslintParityEslintNoSync(_) => EslintParityEslintNoSync::config_schema(generator)
+                .or_else(|| EslintParityEslintNoSync::schema(generator)),
+            Self::EslintParityEslintNoTabs(_) => EslintParityEslintNoTabs::config_schema(generator)
+                .or_else(|| EslintParityEslintNoTabs::schema(generator)),
+            Self::EslintParityEslintNoTrailingSpaces(_) => {
+                EslintParityEslintNoTrailingSpaces::config_schema(generator)
+                    .or_else(|| EslintParityEslintNoTrailingSpaces::schema(generator))
+            }
+            Self::EslintParityEslintNoUndefInit(_) => {
+                EslintParityEslintNoUndefInit::config_schema(generator)
+                    .or_else(|| EslintParityEslintNoUndefInit::schema(generator))
+            }
+            Self::EslintParityEslintNoWhitespaceBeforeProperty(_) => {
+                EslintParityEslintNoWhitespaceBeforeProperty::config_schema(generator)
+                    .or_else(|| EslintParityEslintNoWhitespaceBeforeProperty::schema(generator))
+            }
+            Self::EslintParityEslintNonblockStatementBodyPosition(_) => {
+                EslintParityEslintNonblockStatementBodyPosition::config_schema(generator)
+                    .or_else(|| EslintParityEslintNonblockStatementBodyPosition::schema(generator))
+            }
+            Self::EslintParityEslintObjectCurlyNewline(_) => {
+                EslintParityEslintObjectCurlyNewline::config_schema(generator)
+                    .or_else(|| EslintParityEslintObjectCurlyNewline::schema(generator))
+            }
+            Self::EslintParityEslintObjectCurlySpacing(_) => {
+                EslintParityEslintObjectCurlySpacing::config_schema(generator)
+                    .or_else(|| EslintParityEslintObjectCurlySpacing::schema(generator))
+            }
+            Self::EslintParityEslintObjectPropertyNewline(_) => {
+                EslintParityEslintObjectPropertyNewline::config_schema(generator)
+                    .or_else(|| EslintParityEslintObjectPropertyNewline::schema(generator))
+            }
+            Self::EslintParityEslintOneVarDeclarationPerLine(_) => {
+                EslintParityEslintOneVarDeclarationPerLine::config_schema(generator)
+                    .or_else(|| EslintParityEslintOneVarDeclarationPerLine::schema(generator))
+            }
+            Self::EslintParityEslintOperatorLinebreak(_) => {
+                EslintParityEslintOperatorLinebreak::config_schema(generator)
+                    .or_else(|| EslintParityEslintOperatorLinebreak::schema(generator))
+            }
+            Self::EslintParityEslintPaddedBlocks(_) => {
+                EslintParityEslintPaddedBlocks::config_schema(generator)
+                    .or_else(|| EslintParityEslintPaddedBlocks::schema(generator))
+            }
+            Self::EslintParityEslintPaddingLineBetweenStatements(_) => {
+                EslintParityEslintPaddingLineBetweenStatements::config_schema(generator)
+                    .or_else(|| EslintParityEslintPaddingLineBetweenStatements::schema(generator))
+            }
+            Self::EslintParityEslintPreferReflect(_) => {
+                EslintParityEslintPreferReflect::config_schema(generator)
+                    .or_else(|| EslintParityEslintPreferReflect::schema(generator))
+            }
+            Self::EslintParityEslintQuoteProps(_) => {
+                EslintParityEslintQuoteProps::config_schema(generator)
+                    .or_else(|| EslintParityEslintQuoteProps::schema(generator))
+            }
+            Self::EslintParityEslintQuotes(_) => EslintParityEslintQuotes::config_schema(generator)
+                .or_else(|| EslintParityEslintQuotes::schema(generator)),
+            Self::EslintParityEslintRequireAtomicUpdates(_) => {
+                EslintParityEslintRequireAtomicUpdates::config_schema(generator)
+                    .or_else(|| EslintParityEslintRequireAtomicUpdates::schema(generator))
+            }
             Self::EslintParityEslintRestSpreadSpacing(_) => {
                 EslintParityEslintRestSpreadSpacing::config_schema(generator)
                     .or_else(|| EslintParityEslintRestSpreadSpacing::schema(generator))
+            }
+            Self::EslintParityEslintSemi(_) => EslintParityEslintSemi::config_schema(generator)
+                .or_else(|| EslintParityEslintSemi::schema(generator)),
+            Self::EslintParityEslintSemiSpacing(_) => {
+                EslintParityEslintSemiSpacing::config_schema(generator)
+                    .or_else(|| EslintParityEslintSemiSpacing::schema(generator))
+            }
+            Self::EslintParityEslintSemiStyle(_) => {
+                EslintParityEslintSemiStyle::config_schema(generator)
+                    .or_else(|| EslintParityEslintSemiStyle::schema(generator))
+            }
+            Self::EslintParityEslintSpaceBeforeBlocks(_) => {
+                EslintParityEslintSpaceBeforeBlocks::config_schema(generator)
+                    .or_else(|| EslintParityEslintSpaceBeforeBlocks::schema(generator))
+            }
+            Self::EslintParityEslintSpaceBeforeFunctionParen(_) => {
+                EslintParityEslintSpaceBeforeFunctionParen::config_schema(generator)
+                    .or_else(|| EslintParityEslintSpaceBeforeFunctionParen::schema(generator))
+            }
+            Self::EslintParityEslintSpaceInParens(_) => {
+                EslintParityEslintSpaceInParens::config_schema(generator)
+                    .or_else(|| EslintParityEslintSpaceInParens::schema(generator))
+            }
+            Self::EslintParityEslintSpaceInfixOps(_) => {
+                EslintParityEslintSpaceInfixOps::config_schema(generator)
+                    .or_else(|| EslintParityEslintSpaceInfixOps::schema(generator))
+            }
+            Self::EslintParityEslintSpaceUnaryOps(_) => {
+                EslintParityEslintSpaceUnaryOps::config_schema(generator)
+                    .or_else(|| EslintParityEslintSpaceUnaryOps::schema(generator))
+            }
+            Self::EslintParityEslintSpacedComment(_) => {
+                EslintParityEslintSpacedComment::config_schema(generator)
+                    .or_else(|| EslintParityEslintSpacedComment::schema(generator))
+            }
+            Self::EslintParityEslintStrict(_) => EslintParityEslintStrict::config_schema(generator)
+                .or_else(|| EslintParityEslintStrict::schema(generator)),
+            Self::EslintParityEslintSwitchColonSpacing(_) => {
+                EslintParityEslintSwitchColonSpacing::config_schema(generator)
+                    .or_else(|| EslintParityEslintSwitchColonSpacing::schema(generator))
+            }
+            Self::EslintParityEslintTemplateCurlySpacing(_) => {
+                EslintParityEslintTemplateCurlySpacing::config_schema(generator)
+                    .or_else(|| EslintParityEslintTemplateCurlySpacing::schema(generator))
+            }
+            Self::EslintParityEslintTemplateTagSpacing(_) => {
+                EslintParityEslintTemplateTagSpacing::config_schema(generator)
+                    .or_else(|| EslintParityEslintTemplateTagSpacing::schema(generator))
+            }
+            Self::EslintParityEslintWrapIife(_) => {
+                EslintParityEslintWrapIife::config_schema(generator)
+                    .or_else(|| EslintParityEslintWrapIife::schema(generator))
+            }
+            Self::EslintParityEslintWrapRegex(_) => {
+                EslintParityEslintWrapRegex::config_schema(generator)
+                    .or_else(|| EslintParityEslintWrapRegex::schema(generator))
+            }
+            Self::EslintParityEslintYieldStarSpacing(_) => {
+                EslintParityEslintYieldStarSpacing::config_schema(generator)
+                    .or_else(|| EslintParityEslintYieldStarSpacing::schema(generator))
+            }
+            Self::EslintParityEslintReactDomNoDangerouslySetInnerhtml(_) => {
+                EslintParityEslintReactDomNoDangerouslySetInnerhtml::config_schema(generator)
+                    .or_else(|| {
+                        EslintParityEslintReactDomNoDangerouslySetInnerhtml::schema(generator)
+                    })
+            }
+            Self::EslintParityEslintReactDomNoDangerouslySetInnerhtmlWithChildren(_) => {
+                EslintParityEslintReactDomNoDangerouslySetInnerhtmlWithChildren::config_schema(
+                    generator,
+                )
+                .or_else(|| {
+                    EslintParityEslintReactDomNoDangerouslySetInnerhtmlWithChildren::schema(
+                        generator,
+                    )
+                })
+            }
+            Self::EslintParityEslintReactDomNoFindDomNode(_) => {
+                EslintParityEslintReactDomNoFindDomNode::config_schema(generator)
+                    .or_else(|| EslintParityEslintReactDomNoFindDomNode::schema(generator))
+            }
+            Self::EslintParityEslintReactDomNoFlushSync(_) => {
+                EslintParityEslintReactDomNoFlushSync::config_schema(generator)
+                    .or_else(|| EslintParityEslintReactDomNoFlushSync::schema(generator))
+            }
+            Self::EslintParityEslintReactDomNoHydrate(_) => {
+                EslintParityEslintReactDomNoHydrate::config_schema(generator)
+                    .or_else(|| EslintParityEslintReactDomNoHydrate::schema(generator))
+            }
+            Self::EslintParityEslintReactDomNoMissingButtonType(_) => {
+                EslintParityEslintReactDomNoMissingButtonType::config_schema(generator)
+                    .or_else(|| EslintParityEslintReactDomNoMissingButtonType::schema(generator))
+            }
+            Self::EslintParityEslintReactDomNoMissingIframeSandbox(_) => {
+                EslintParityEslintReactDomNoMissingIframeSandbox::config_schema(generator)
+                    .or_else(|| EslintParityEslintReactDomNoMissingIframeSandbox::schema(generator))
+            }
+            Self::EslintParityEslintReactDomNoRender(_) => {
+                EslintParityEslintReactDomNoRender::config_schema(generator)
+                    .or_else(|| EslintParityEslintReactDomNoRender::schema(generator))
+            }
+            Self::EslintParityEslintReactDomNoRenderReturnValue(_) => {
+                EslintParityEslintReactDomNoRenderReturnValue::config_schema(generator)
+                    .or_else(|| EslintParityEslintReactDomNoRenderReturnValue::schema(generator))
+            }
+            Self::EslintParityEslintReactDomNoScriptUrl(_) => {
+                EslintParityEslintReactDomNoScriptUrl::config_schema(generator)
+                    .or_else(|| EslintParityEslintReactDomNoScriptUrl::schema(generator))
+            }
+            Self::EslintParityEslintReactDomNoStringStyleProp(_) => {
+                EslintParityEslintReactDomNoStringStyleProp::config_schema(generator)
+                    .or_else(|| EslintParityEslintReactDomNoStringStyleProp::schema(generator))
+            }
+            Self::EslintParityEslintReactDomNoUnknownProperty(_) => {
+                EslintParityEslintReactDomNoUnknownProperty::config_schema(generator)
+                    .or_else(|| EslintParityEslintReactDomNoUnknownProperty::schema(generator))
+            }
+            Self::EslintParityEslintReactDomNoUnsafeIframeSandbox(_) => {
+                EslintParityEslintReactDomNoUnsafeIframeSandbox::config_schema(generator)
+                    .or_else(|| EslintParityEslintReactDomNoUnsafeIframeSandbox::schema(generator))
+            }
+            Self::EslintParityEslintReactDomNoUnsafeTargetBlank(_) => {
+                EslintParityEslintReactDomNoUnsafeTargetBlank::config_schema(generator)
+                    .or_else(|| EslintParityEslintReactDomNoUnsafeTargetBlank::schema(generator))
+            }
+            Self::EslintParityEslintReactDomNoUseFormState(_) => {
+                EslintParityEslintReactDomNoUseFormState::config_schema(generator)
+                    .or_else(|| EslintParityEslintReactDomNoUseFormState::schema(generator))
+            }
+            Self::EslintParityEslintReactDomNoVoidElementsWithChildren(_) => {
+                EslintParityEslintReactDomNoVoidElementsWithChildren::config_schema(generator)
+                    .or_else(|| {
+                        EslintParityEslintReactDomNoVoidElementsWithChildren::schema(generator)
+                    })
+            }
+            Self::EslintParityEslintReactJsxNoChildrenProp(_) => {
+                EslintParityEslintReactJsxNoChildrenProp::config_schema(generator)
+                    .or_else(|| EslintParityEslintReactJsxNoChildrenProp::schema(generator))
+            }
+            Self::EslintParityEslintReactJsxNoChildrenPropWithChildren(_) => {
+                EslintParityEslintReactJsxNoChildrenPropWithChildren::config_schema(generator)
+                    .or_else(|| {
+                        EslintParityEslintReactJsxNoChildrenPropWithChildren::schema(generator)
+                    })
+            }
+            Self::EslintParityEslintReactJsxNoCommentTextnodes(_) => {
+                EslintParityEslintReactJsxNoCommentTextnodes::config_schema(generator)
+                    .or_else(|| EslintParityEslintReactJsxNoCommentTextnodes::schema(generator))
+            }
+            Self::EslintParityEslintReactJsxNoKeyAfterSpread(_) => {
+                EslintParityEslintReactJsxNoKeyAfterSpread::config_schema(generator)
+                    .or_else(|| EslintParityEslintReactJsxNoKeyAfterSpread::schema(generator))
+            }
+            Self::EslintParityEslintReactJsxNoLeakedDollar(_) => {
+                EslintParityEslintReactJsxNoLeakedDollar::config_schema(generator)
+                    .or_else(|| EslintParityEslintReactJsxNoLeakedDollar::schema(generator))
+            }
+            Self::EslintParityEslintReactJsxNoLeakedSemicolon(_) => {
+                EslintParityEslintReactJsxNoLeakedSemicolon::config_schema(generator)
+                    .or_else(|| EslintParityEslintReactJsxNoLeakedSemicolon::schema(generator))
+            }
+            Self::EslintParityEslintReactJsxNoNamespace(_) => {
+                EslintParityEslintReactJsxNoNamespace::config_schema(generator)
+                    .or_else(|| EslintParityEslintReactJsxNoNamespace::schema(generator))
+            }
+            Self::EslintParityEslintReactJsxNoUselessFragment(_) => {
+                EslintParityEslintReactJsxNoUselessFragment::config_schema(generator)
+                    .or_else(|| EslintParityEslintReactJsxNoUselessFragment::schema(generator))
+            }
+            Self::EslintParityEslintReactNamingConventionContextName(_) => {
+                EslintParityEslintReactNamingConventionContextName::config_schema(generator)
+                    .or_else(|| {
+                        EslintParityEslintReactNamingConventionContextName::schema(generator)
+                    })
+            }
+            Self::EslintParityEslintReactNamingConventionIdName(_) => {
+                EslintParityEslintReactNamingConventionIdName::config_schema(generator)
+                    .or_else(|| EslintParityEslintReactNamingConventionIdName::schema(generator))
+            }
+            Self::EslintParityEslintReactNamingConventionRefName(_) => {
+                EslintParityEslintReactNamingConventionRefName::config_schema(generator)
+                    .or_else(|| EslintParityEslintReactNamingConventionRefName::schema(generator))
+            }
+            Self::EslintParityEslintReactNoAccessStateInSetstate(_) => {
+                EslintParityEslintReactNoAccessStateInSetstate::config_schema(generator)
+                    .or_else(|| EslintParityEslintReactNoAccessStateInSetstate::schema(generator))
+            }
+            Self::EslintParityEslintReactNoArrayIndexKey(_) => {
+                EslintParityEslintReactNoArrayIndexKey::config_schema(generator)
+                    .or_else(|| EslintParityEslintReactNoArrayIndexKey::schema(generator))
+            }
+            Self::EslintParityEslintReactNoChildrenCount(_) => {
+                EslintParityEslintReactNoChildrenCount::config_schema(generator)
+                    .or_else(|| EslintParityEslintReactNoChildrenCount::schema(generator))
+            }
+            Self::EslintParityEslintReactNoChildrenForEach(_) => {
+                EslintParityEslintReactNoChildrenForEach::config_schema(generator)
+                    .or_else(|| EslintParityEslintReactNoChildrenForEach::schema(generator))
+            }
+            Self::EslintParityEslintReactNoChildrenMap(_) => {
+                EslintParityEslintReactNoChildrenMap::config_schema(generator)
+                    .or_else(|| EslintParityEslintReactNoChildrenMap::schema(generator))
+            }
+            Self::EslintParityEslintReactNoChildrenOnly(_) => {
+                EslintParityEslintReactNoChildrenOnly::config_schema(generator)
+                    .or_else(|| EslintParityEslintReactNoChildrenOnly::schema(generator))
+            }
+            Self::EslintParityEslintReactNoChildrenToArray(_) => {
+                EslintParityEslintReactNoChildrenToArray::config_schema(generator)
+                    .or_else(|| EslintParityEslintReactNoChildrenToArray::schema(generator))
+            }
+            Self::EslintParityEslintReactNoClassComponent(_) => {
+                EslintParityEslintReactNoClassComponent::config_schema(generator)
+                    .or_else(|| EslintParityEslintReactNoClassComponent::schema(generator))
+            }
+            Self::EslintParityEslintReactNoCloneElement(_) => {
+                EslintParityEslintReactNoCloneElement::config_schema(generator)
+                    .or_else(|| EslintParityEslintReactNoCloneElement::schema(generator))
+            }
+            Self::EslintParityEslintReactNoComponentWillMount(_) => {
+                EslintParityEslintReactNoComponentWillMount::config_schema(generator)
+                    .or_else(|| EslintParityEslintReactNoComponentWillMount::schema(generator))
+            }
+            Self::EslintParityEslintReactNoComponentWillReceiveProps(_) => {
+                EslintParityEslintReactNoComponentWillReceiveProps::config_schema(generator)
+                    .or_else(|| {
+                        EslintParityEslintReactNoComponentWillReceiveProps::schema(generator)
+                    })
+            }
+            Self::EslintParityEslintReactNoComponentWillUpdate(_) => {
+                EslintParityEslintReactNoComponentWillUpdate::config_schema(generator)
+                    .or_else(|| EslintParityEslintReactNoComponentWillUpdate::schema(generator))
+            }
+            Self::EslintParityEslintReactNoContextProvider(_) => {
+                EslintParityEslintReactNoContextProvider::config_schema(generator)
+                    .or_else(|| EslintParityEslintReactNoContextProvider::schema(generator))
+            }
+            Self::EslintParityEslintReactNoCreateRef(_) => {
+                EslintParityEslintReactNoCreateRef::config_schema(generator)
+                    .or_else(|| EslintParityEslintReactNoCreateRef::schema(generator))
+            }
+            Self::EslintParityEslintReactNoDirectMutationState(_) => {
+                EslintParityEslintReactNoDirectMutationState::config_schema(generator)
+                    .or_else(|| EslintParityEslintReactNoDirectMutationState::schema(generator))
+            }
+            Self::EslintParityEslintReactNoDuplicateKey(_) => {
+                EslintParityEslintReactNoDuplicateKey::config_schema(generator)
+                    .or_else(|| EslintParityEslintReactNoDuplicateKey::schema(generator))
+            }
+            Self::EslintParityEslintReactNoForwardRef(_) => {
+                EslintParityEslintReactNoForwardRef::config_schema(generator)
+                    .or_else(|| EslintParityEslintReactNoForwardRef::schema(generator))
+            }
+            Self::EslintParityEslintReactNoMissingComponentDisplayName(_) => {
+                EslintParityEslintReactNoMissingComponentDisplayName::config_schema(generator)
+                    .or_else(|| {
+                        EslintParityEslintReactNoMissingComponentDisplayName::schema(generator)
+                    })
+            }
+            Self::EslintParityEslintReactNoMissingContextDisplayName(_) => {
+                EslintParityEslintReactNoMissingContextDisplayName::config_schema(generator)
+                    .or_else(|| {
+                        EslintParityEslintReactNoMissingContextDisplayName::schema(generator)
+                    })
+            }
+            Self::EslintParityEslintReactNoMissingKey(_) => {
+                EslintParityEslintReactNoMissingKey::config_schema(generator)
+                    .or_else(|| EslintParityEslintReactNoMissingKey::schema(generator))
+            }
+            Self::EslintParityEslintReactNoMisusedCaptureOwnerStack(_) => {
+                EslintParityEslintReactNoMisusedCaptureOwnerStack::config_schema(generator).or_else(
+                    || EslintParityEslintReactNoMisusedCaptureOwnerStack::schema(generator),
+                )
+            }
+            Self::EslintParityEslintReactNoNestedComponentDefinitions(_) => {
+                EslintParityEslintReactNoNestedComponentDefinitions::config_schema(generator)
+                    .or_else(|| {
+                        EslintParityEslintReactNoNestedComponentDefinitions::schema(generator)
+                    })
+            }
+            Self::EslintParityEslintReactNoNestedLazyComponentDeclarations(_) => {
+                EslintParityEslintReactNoNestedLazyComponentDeclarations::config_schema(generator)
+                    .or_else(|| {
+                        EslintParityEslintReactNoNestedLazyComponentDeclarations::schema(generator)
+                    })
+            }
+            Self::EslintParityEslintReactNoSetStateInComponentDidMount(_) => {
+                EslintParityEslintReactNoSetStateInComponentDidMount::config_schema(generator)
+                    .or_else(|| {
+                        EslintParityEslintReactNoSetStateInComponentDidMount::schema(generator)
+                    })
+            }
+            Self::EslintParityEslintReactNoSetStateInComponentDidUpdate(_) => {
+                EslintParityEslintReactNoSetStateInComponentDidUpdate::config_schema(generator)
+                    .or_else(|| {
+                        EslintParityEslintReactNoSetStateInComponentDidUpdate::schema(generator)
+                    })
+            }
+            Self::EslintParityEslintReactNoSetStateInComponentWillUpdate(_) => {
+                EslintParityEslintReactNoSetStateInComponentWillUpdate::config_schema(generator)
+                    .or_else(|| {
+                        EslintParityEslintReactNoSetStateInComponentWillUpdate::schema(generator)
+                    })
+            }
+            Self::EslintParityEslintReactNoUnnecessaryUsePrefix(_) => {
+                EslintParityEslintReactNoUnnecessaryUsePrefix::config_schema(generator)
+                    .or_else(|| EslintParityEslintReactNoUnnecessaryUsePrefix::schema(generator))
+            }
+            Self::EslintParityEslintReactNoUnsafeComponentWillMount(_) => {
+                EslintParityEslintReactNoUnsafeComponentWillMount::config_schema(generator).or_else(
+                    || EslintParityEslintReactNoUnsafeComponentWillMount::schema(generator),
+                )
+            }
+            Self::EslintParityEslintReactNoUnsafeComponentWillReceiveProps(_) => {
+                EslintParityEslintReactNoUnsafeComponentWillReceiveProps::config_schema(generator)
+                    .or_else(|| {
+                        EslintParityEslintReactNoUnsafeComponentWillReceiveProps::schema(generator)
+                    })
+            }
+            Self::EslintParityEslintReactNoUnsafeComponentWillUpdate(_) => {
+                EslintParityEslintReactNoUnsafeComponentWillUpdate::config_schema(generator)
+                    .or_else(|| {
+                        EslintParityEslintReactNoUnsafeComponentWillUpdate::schema(generator)
+                    })
+            }
+            Self::EslintParityEslintReactNoUnstableContextValue(_) => {
+                EslintParityEslintReactNoUnstableContextValue::config_schema(generator)
+                    .or_else(|| EslintParityEslintReactNoUnstableContextValue::schema(generator))
+            }
+            Self::EslintParityEslintReactNoUnstableDefaultProps(_) => {
+                EslintParityEslintReactNoUnstableDefaultProps::config_schema(generator)
+                    .or_else(|| EslintParityEslintReactNoUnstableDefaultProps::schema(generator))
+            }
+            Self::EslintParityEslintReactNoUnusedClassComponentMembers(_) => {
+                EslintParityEslintReactNoUnusedClassComponentMembers::config_schema(generator)
+                    .or_else(|| {
+                        EslintParityEslintReactNoUnusedClassComponentMembers::schema(generator)
+                    })
+            }
+            Self::EslintParityEslintReactNoUnusedState(_) => {
+                EslintParityEslintReactNoUnusedState::config_schema(generator)
+                    .or_else(|| EslintParityEslintReactNoUnusedState::schema(generator))
+            }
+            Self::EslintParityEslintReactNoUseContext(_) => {
+                EslintParityEslintReactNoUseContext::config_schema(generator)
+                    .or_else(|| EslintParityEslintReactNoUseContext::schema(generator))
+            }
+            Self::EslintParityEslintReactRscFunctionDefinition(_) => {
+                EslintParityEslintReactRscFunctionDefinition::config_schema(generator)
+                    .or_else(|| EslintParityEslintReactRscFunctionDefinition::schema(generator))
+            }
+            Self::EslintParityEslintReactWebApiNoLeakedEventListener(_) => {
+                EslintParityEslintReactWebApiNoLeakedEventListener::config_schema(generator)
+                    .or_else(|| {
+                        EslintParityEslintReactWebApiNoLeakedEventListener::schema(generator)
+                    })
+            }
+            Self::EslintParityEslintReactWebApiNoLeakedFetch(_) => {
+                EslintParityEslintReactWebApiNoLeakedFetch::config_schema(generator)
+                    .or_else(|| EslintParityEslintReactWebApiNoLeakedFetch::schema(generator))
+            }
+            Self::EslintParityEslintReactWebApiNoLeakedIntersectionObserver(_) => {
+                EslintParityEslintReactWebApiNoLeakedIntersectionObserver::config_schema(generator)
+                    .or_else(|| {
+                        EslintParityEslintReactWebApiNoLeakedIntersectionObserver::schema(generator)
+                    })
+            }
+            Self::EslintParityEslintReactWebApiNoLeakedInterval(_) => {
+                EslintParityEslintReactWebApiNoLeakedInterval::config_schema(generator)
+                    .or_else(|| EslintParityEslintReactWebApiNoLeakedInterval::schema(generator))
+            }
+            Self::EslintParityEslintReactWebApiNoLeakedResizeObserver(_) => {
+                EslintParityEslintReactWebApiNoLeakedResizeObserver::config_schema(generator)
+                    .or_else(|| {
+                        EslintParityEslintReactWebApiNoLeakedResizeObserver::schema(generator)
+                    })
+            }
+            Self::EslintParityEslintReactWebApiNoLeakedTimeout(_) => {
+                EslintParityEslintReactWebApiNoLeakedTimeout::config_schema(generator)
+                    .or_else(|| EslintParityEslintReactWebApiNoLeakedTimeout::schema(generator))
+            }
+            Self::EslintParityExpoNoDynamicEnvVar(_) => {
+                EslintParityExpoNoDynamicEnvVar::config_schema(generator)
+                    .or_else(|| EslintParityExpoNoDynamicEnvVar::schema(generator))
+            }
+            Self::EslintParityExpoNoEnvVarDestructuring(_) => {
+                EslintParityExpoNoEnvVarDestructuring::config_schema(generator)
+                    .or_else(|| EslintParityExpoNoEnvVarDestructuring::schema(generator))
+            }
+            Self::EslintParityExpoPreferBoxShadow(_) => {
+                EslintParityExpoPreferBoxShadow::config_schema(generator)
+                    .or_else(|| EslintParityExpoPreferBoxShadow::schema(generator))
+            }
+            Self::EslintParityExpoUseDomExports(_) => {
+                EslintParityExpoUseDomExports::config_schema(generator)
+                    .or_else(|| EslintParityExpoUseDomExports::schema(generator))
+            }
+            Self::EslintParityJsxA11YAccessibleEmoji(_) => {
+                EslintParityJsxA11YAccessibleEmoji::config_schema(generator)
+                    .or_else(|| EslintParityJsxA11YAccessibleEmoji::schema(generator))
+            }
+            Self::EslintParityJsxA11YLabelHasFor(_) => {
+                EslintParityJsxA11YLabelHasFor::config_schema(generator)
+                    .or_else(|| EslintParityJsxA11YLabelHasFor::schema(generator))
+            }
+            Self::EslintParityJsxA11YNoOnchange(_) => {
+                EslintParityJsxA11YNoOnchange::config_schema(generator)
+                    .or_else(|| EslintParityJsxA11YNoOnchange::schema(generator))
+            }
+            Self::EslintParityLaststanceReactNextAllMemo(_) => {
+                EslintParityLaststanceReactNextAllMemo::config_schema(generator)
+                    .or_else(|| EslintParityLaststanceReactNextAllMemo::schema(generator))
+            }
+            Self::EslintParityLaststanceReactNextJsxNoUselessFragment(_) => {
+                EslintParityLaststanceReactNextJsxNoUselessFragment::config_schema(generator)
+                    .or_else(|| {
+                        EslintParityLaststanceReactNextJsxNoUselessFragment::schema(generator)
+                    })
+            }
+            Self::EslintParityLaststanceReactNextNoContextProvider(_) => {
+                EslintParityLaststanceReactNextNoContextProvider::config_schema(generator)
+                    .or_else(|| EslintParityLaststanceReactNextNoContextProvider::schema(generator))
+            }
+            Self::EslintParityLaststanceReactNextNoDeoptUseCallback(_) => {
+                EslintParityLaststanceReactNextNoDeoptUseCallback::config_schema(generator).or_else(
+                    || EslintParityLaststanceReactNextNoDeoptUseCallback::schema(generator),
+                )
+            }
+            Self::EslintParityLaststanceReactNextNoDeoptUseMemo(_) => {
+                EslintParityLaststanceReactNextNoDeoptUseMemo::config_schema(generator)
+                    .or_else(|| EslintParityLaststanceReactNextNoDeoptUseMemo::schema(generator))
+            }
+            Self::EslintParityLaststanceReactNextNoDirectUseEffect(_) => {
+                EslintParityLaststanceReactNextNoDirectUseEffect::config_schema(generator)
+                    .or_else(|| EslintParityLaststanceReactNextNoDirectUseEffect::schema(generator))
+            }
+            Self::EslintParityLaststanceReactNextNoDuplicateKey(_) => {
+                EslintParityLaststanceReactNextNoDuplicateKey::config_schema(generator)
+                    .or_else(|| EslintParityLaststanceReactNextNoDuplicateKey::schema(generator))
+            }
+            Self::EslintParityLaststanceReactNextNoForwardRef(_) => {
+                EslintParityLaststanceReactNextNoForwardRef::config_schema(generator)
+                    .or_else(|| EslintParityLaststanceReactNextNoForwardRef::schema(generator))
+            }
+            Self::EslintParityLaststanceReactNextNoJsxIife(_) => {
+                EslintParityLaststanceReactNextNoJsxIife::config_schema(generator)
+                    .or_else(|| EslintParityLaststanceReactNextNoJsxIife::schema(generator))
+            }
+            Self::EslintParityLaststanceReactNextNoJsxWithoutReturn(_) => {
+                EslintParityLaststanceReactNextNoJsxWithoutReturn::config_schema(generator).or_else(
+                    || EslintParityLaststanceReactNextNoJsxWithoutReturn::schema(generator),
+                )
+            }
+            Self::EslintParityLaststanceReactNextNoMissingButtonType(_) => {
+                EslintParityLaststanceReactNextNoMissingButtonType::config_schema(generator)
+                    .or_else(|| {
+                        EslintParityLaststanceReactNextNoMissingButtonType::schema(generator)
+                    })
+            }
+            Self::EslintParityLaststanceReactNextNoMissingComponentDisplayName(_) => {
+                EslintParityLaststanceReactNextNoMissingComponentDisplayName::config_schema(
+                    generator,
+                )
+                .or_else(|| {
+                    EslintParityLaststanceReactNextNoMissingComponentDisplayName::schema(generator)
+                })
+            }
+            Self::EslintParityLaststanceReactNextNoMissingKey(_) => {
+                EslintParityLaststanceReactNextNoMissingKey::config_schema(generator)
+                    .or_else(|| EslintParityLaststanceReactNextNoMissingKey::schema(generator))
+            }
+            Self::EslintParityLaststanceReactNextNoNestedComponentDefinitions(_) => {
+                EslintParityLaststanceReactNextNoNestedComponentDefinitions::config_schema(
+                    generator,
+                )
+                .or_else(|| {
+                    EslintParityLaststanceReactNextNoNestedComponentDefinitions::schema(generator)
+                })
+            }
+            Self::EslintParityLaststanceReactNextNoPropDrilling(_) => {
+                EslintParityLaststanceReactNextNoPropDrilling::config_schema(generator)
+                    .or_else(|| EslintParityLaststanceReactNextNoPropDrilling::schema(generator))
+            }
+            Self::EslintParityLaststanceReactNextNoReactContext(_) => {
+                EslintParityLaststanceReactNextNoReactContext::config_schema(generator)
+                    .or_else(|| EslintParityLaststanceReactNextNoReactContext::schema(generator))
+            }
+            Self::EslintParityLaststanceReactNextNoSetStatePropDrilling(_) => {
+                EslintParityLaststanceReactNextNoSetStatePropDrilling::config_schema(generator)
+                    .or_else(|| {
+                        EslintParityLaststanceReactNextNoSetStatePropDrilling::schema(generator)
+                    })
+            }
+            Self::EslintParityLaststanceReactNextNoUseReducer(_) => {
+                EslintParityLaststanceReactNextNoUseReducer::config_schema(generator)
+                    .or_else(|| EslintParityLaststanceReactNextNoUseReducer::schema(generator))
+            }
+            Self::EslintParityLaststanceReactNextPreferStableContextValue(_) => {
+                EslintParityLaststanceReactNextPreferStableContextValue::config_schema(generator)
+                    .or_else(|| {
+                        EslintParityLaststanceReactNextPreferStableContextValue::schema(generator)
+                    })
+            }
+            Self::EslintParityLaststanceReactNextPreferUsecallbackForMemoizedComponent(_) => {
+                EslintParityLaststanceReactNextPreferUsecallbackForMemoizedComponent::config_schema(
+                    generator,
+                )
+                .or_else(|| {
+                    EslintParityLaststanceReactNextPreferUsecallbackForMemoizedComponent::schema(
+                        generator,
+                    )
+                })
+            }
+            Self::EslintParityLaststanceReactNextPreferUsecallbackMightWork(_) => {
+                EslintParityLaststanceReactNextPreferUsecallbackMightWork::config_schema(generator)
+                    .or_else(|| {
+                        EslintParityLaststanceReactNextPreferUsecallbackMightWork::schema(generator)
+                    })
+            }
+            Self::EslintParityLaststanceReactNextPreferUsememoForMemoizedComponent(_) => {
+                EslintParityLaststanceReactNextPreferUsememoForMemoizedComponent::config_schema(
+                    generator,
+                )
+                .or_else(|| {
+                    EslintParityLaststanceReactNextPreferUsememoForMemoizedComponent::schema(
+                        generator,
+                    )
+                })
+            }
+            Self::EslintParityLaststanceReactNextPreferUsememoMightWork(_) => {
+                EslintParityLaststanceReactNextPreferUsememoMightWork::config_schema(generator)
+                    .or_else(|| {
+                        EslintParityLaststanceReactNextPreferUsememoMightWork::schema(generator)
+                    })
+            }
+            Self::EslintParityNextjsNoLocationAssignRelativeDestination(_) => {
+                EslintParityNextjsNoLocationAssignRelativeDestination::config_schema(generator)
+                    .or_else(|| {
+                        EslintParityNextjsNoLocationAssignRelativeDestination::schema(generator)
+                    })
+            }
+            Self::EslintParitySortKeysCustomOrderExportObjectKeys(_) => {
+                EslintParitySortKeysCustomOrderExportObjectKeys::config_schema(generator)
+                    .or_else(|| EslintParitySortKeysCustomOrderExportObjectKeys::schema(generator))
+            }
+            Self::EslintParitySortKeysCustomOrderImportObjectKeys(_) => {
+                EslintParitySortKeysCustomOrderImportObjectKeys::config_schema(generator)
+                    .or_else(|| EslintParitySortKeysCustomOrderImportObjectKeys::schema(generator))
+            }
+            Self::EslintParitySortKeysCustomOrderObjectKeys(_) => {
+                EslintParitySortKeysCustomOrderObjectKeys::config_schema(generator)
+                    .or_else(|| EslintParitySortKeysCustomOrderObjectKeys::schema(generator))
+            }
+            Self::EslintParitySortKeysCustomOrderTypeKeys(_) => {
+                EslintParitySortKeysCustomOrderTypeKeys::config_schema(generator)
+                    .or_else(|| EslintParitySortKeysCustomOrderTypeKeys::schema(generator))
+            }
+            Self::EslintParitySortKeysFixSortKeysFix(_) => {
+                EslintParitySortKeysFixSortKeysFix::config_schema(generator)
+                    .or_else(|| EslintParitySortKeysFixSortKeysFix::schema(generator))
+            }
+            Self::EslintParityStorybookAwaitInteractions(_) => {
+                EslintParityStorybookAwaitInteractions::config_schema(generator)
+                    .or_else(|| EslintParityStorybookAwaitInteractions::schema(generator))
+            }
+            Self::EslintParityStorybookContextInPlayFunction(_) => {
+                EslintParityStorybookContextInPlayFunction::config_schema(generator)
+                    .or_else(|| EslintParityStorybookContextInPlayFunction::schema(generator))
+            }
+            Self::EslintParityStorybookCsfComponent(_) => {
+                EslintParityStorybookCsfComponent::config_schema(generator)
+                    .or_else(|| EslintParityStorybookCsfComponent::schema(generator))
+            }
+            Self::EslintParityStorybookDefaultExports(_) => {
+                EslintParityStorybookDefaultExports::config_schema(generator)
+                    .or_else(|| EslintParityStorybookDefaultExports::schema(generator))
+            }
+            Self::EslintParityStorybookHierarchySeparator(_) => {
+                EslintParityStorybookHierarchySeparator::config_schema(generator)
+                    .or_else(|| EslintParityStorybookHierarchySeparator::schema(generator))
+            }
+            Self::EslintParityStorybookMetaSatisfiesType(_) => {
+                EslintParityStorybookMetaSatisfiesType::config_schema(generator)
+                    .or_else(|| EslintParityStorybookMetaSatisfiesType::schema(generator))
+            }
+            Self::EslintParityStorybookNoRedundantStoryName(_) => {
+                EslintParityStorybookNoRedundantStoryName::config_schema(generator)
+                    .or_else(|| EslintParityStorybookNoRedundantStoryName::schema(generator))
+            }
+            Self::EslintParityStorybookNoRendererPackages(_) => {
+                EslintParityStorybookNoRendererPackages::config_schema(generator)
+                    .or_else(|| EslintParityStorybookNoRendererPackages::schema(generator))
+            }
+            Self::EslintParityStorybookNoStoriesOf(_) => {
+                EslintParityStorybookNoStoriesOf::config_schema(generator)
+                    .or_else(|| EslintParityStorybookNoStoriesOf::schema(generator))
+            }
+            Self::EslintParityStorybookNoTitlePropertyInMeta(_) => {
+                EslintParityStorybookNoTitlePropertyInMeta::config_schema(generator)
+                    .or_else(|| EslintParityStorybookNoTitlePropertyInMeta::schema(generator))
+            }
+            Self::EslintParityStorybookNoUninstalledAddons(_) => {
+                EslintParityStorybookNoUninstalledAddons::config_schema(generator)
+                    .or_else(|| EslintParityStorybookNoUninstalledAddons::schema(generator))
+            }
+            Self::EslintParityStorybookPreferPascalCase(_) => {
+                EslintParityStorybookPreferPascalCase::config_schema(generator)
+                    .or_else(|| EslintParityStorybookPreferPascalCase::schema(generator))
+            }
+            Self::EslintParityStorybookStaticCsfProperties(_) => {
+                EslintParityStorybookStaticCsfProperties::config_schema(generator)
+                    .or_else(|| EslintParityStorybookStaticCsfProperties::schema(generator))
+            }
+            Self::EslintParityStorybookStoryExports(_) => {
+                EslintParityStorybookStoryExports::config_schema(generator)
+                    .or_else(|| EslintParityStorybookStoryExports::schema(generator))
+            }
+            Self::EslintParityStorybookUseStorybookExpect(_) => {
+                EslintParityStorybookUseStorybookExpect::config_schema(generator)
+                    .or_else(|| EslintParityStorybookUseStorybookExpect::schema(generator))
+            }
+            Self::EslintParityStorybookUseStorybookTestingLibrary(_) => {
+                EslintParityStorybookUseStorybookTestingLibrary::config_schema(generator)
+                    .or_else(|| EslintParityStorybookUseStorybookTestingLibrary::schema(generator))
+            }
+            Self::EslintParityEslintReactXNoAccessStateInSetstate(_) => {
+                EslintParityEslintReactXNoAccessStateInSetstate::config_schema(generator)
+                    .or_else(|| EslintParityEslintReactXNoAccessStateInSetstate::schema(generator))
+            }
+            Self::EslintParityEslintReactXNoArrayIndexKey(_) => {
+                EslintParityEslintReactXNoArrayIndexKey::config_schema(generator)
+                    .or_else(|| EslintParityEslintReactXNoArrayIndexKey::schema(generator))
+            }
+            Self::EslintParityEslintReactXNoChildrenCount(_) => {
+                EslintParityEslintReactXNoChildrenCount::config_schema(generator)
+                    .or_else(|| EslintParityEslintReactXNoChildrenCount::schema(generator))
+            }
+            Self::EslintParityEslintReactXNoChildrenForEach(_) => {
+                EslintParityEslintReactXNoChildrenForEach::config_schema(generator)
+                    .or_else(|| EslintParityEslintReactXNoChildrenForEach::schema(generator))
+            }
+            Self::EslintParityEslintReactXNoChildrenMap(_) => {
+                EslintParityEslintReactXNoChildrenMap::config_schema(generator)
+                    .or_else(|| EslintParityEslintReactXNoChildrenMap::schema(generator))
+            }
+            Self::EslintParityEslintReactXNoChildrenOnly(_) => {
+                EslintParityEslintReactXNoChildrenOnly::config_schema(generator)
+                    .or_else(|| EslintParityEslintReactXNoChildrenOnly::schema(generator))
+            }
+            Self::EslintParityEslintReactXNoChildrenToArray(_) => {
+                EslintParityEslintReactXNoChildrenToArray::config_schema(generator)
+                    .or_else(|| EslintParityEslintReactXNoChildrenToArray::schema(generator))
+            }
+            Self::EslintParityEslintReactXNoClassComponent(_) => {
+                EslintParityEslintReactXNoClassComponent::config_schema(generator)
+                    .or_else(|| EslintParityEslintReactXNoClassComponent::schema(generator))
+            }
+            Self::EslintParityEslintReactXNoCloneElement(_) => {
+                EslintParityEslintReactXNoCloneElement::config_schema(generator)
+                    .or_else(|| EslintParityEslintReactXNoCloneElement::schema(generator))
+            }
+            Self::EslintParityEslintReactXNoComponentWillMount(_) => {
+                EslintParityEslintReactXNoComponentWillMount::config_schema(generator)
+                    .or_else(|| EslintParityEslintReactXNoComponentWillMount::schema(generator))
+            }
+            Self::EslintParityEslintReactXNoComponentWillReceiveProps(_) => {
+                EslintParityEslintReactXNoComponentWillReceiveProps::config_schema(generator)
+                    .or_else(|| {
+                        EslintParityEslintReactXNoComponentWillReceiveProps::schema(generator)
+                    })
+            }
+            Self::EslintParityEslintReactXNoComponentWillUpdate(_) => {
+                EslintParityEslintReactXNoComponentWillUpdate::config_schema(generator)
+                    .or_else(|| EslintParityEslintReactXNoComponentWillUpdate::schema(generator))
+            }
+            Self::EslintParityEslintReactXNoContextProvider(_) => {
+                EslintParityEslintReactXNoContextProvider::config_schema(generator)
+                    .or_else(|| EslintParityEslintReactXNoContextProvider::schema(generator))
+            }
+            Self::EslintParityEslintReactXNoCreateRef(_) => {
+                EslintParityEslintReactXNoCreateRef::config_schema(generator)
+                    .or_else(|| EslintParityEslintReactXNoCreateRef::schema(generator))
+            }
+            Self::EslintParityEslintReactXNoDirectMutationState(_) => {
+                EslintParityEslintReactXNoDirectMutationState::config_schema(generator)
+                    .or_else(|| EslintParityEslintReactXNoDirectMutationState::schema(generator))
+            }
+            Self::EslintParityEslintReactXNoDuplicateKey(_) => {
+                EslintParityEslintReactXNoDuplicateKey::config_schema(generator)
+                    .or_else(|| EslintParityEslintReactXNoDuplicateKey::schema(generator))
+            }
+            Self::EslintParityEslintReactXNoForwardRef(_) => {
+                EslintParityEslintReactXNoForwardRef::config_schema(generator)
+                    .or_else(|| EslintParityEslintReactXNoForwardRef::schema(generator))
+            }
+            Self::EslintParityEslintReactXNoMissingComponentDisplayName(_) => {
+                EslintParityEslintReactXNoMissingComponentDisplayName::config_schema(generator)
+                    .or_else(|| {
+                        EslintParityEslintReactXNoMissingComponentDisplayName::schema(generator)
+                    })
+            }
+            Self::EslintParityEslintReactXNoMissingContextDisplayName(_) => {
+                EslintParityEslintReactXNoMissingContextDisplayName::config_schema(generator)
+                    .or_else(|| {
+                        EslintParityEslintReactXNoMissingContextDisplayName::schema(generator)
+                    })
+            }
+            Self::EslintParityEslintReactXNoMissingKey(_) => {
+                EslintParityEslintReactXNoMissingKey::config_schema(generator)
+                    .or_else(|| EslintParityEslintReactXNoMissingKey::schema(generator))
+            }
+            Self::EslintParityEslintReactXNoMisusedCaptureOwnerStack(_) => {
+                EslintParityEslintReactXNoMisusedCaptureOwnerStack::config_schema(generator)
+                    .or_else(|| {
+                        EslintParityEslintReactXNoMisusedCaptureOwnerStack::schema(generator)
+                    })
+            }
+            Self::EslintParityEslintReactXNoNestedComponentDefinitions(_) => {
+                EslintParityEslintReactXNoNestedComponentDefinitions::config_schema(generator)
+                    .or_else(|| {
+                        EslintParityEslintReactXNoNestedComponentDefinitions::schema(generator)
+                    })
+            }
+            Self::EslintParityEslintReactXNoNestedLazyComponentDeclarations(_) => {
+                EslintParityEslintReactXNoNestedLazyComponentDeclarations::config_schema(generator)
+                    .or_else(|| {
+                        EslintParityEslintReactXNoNestedLazyComponentDeclarations::schema(generator)
+                    })
+            }
+            Self::EslintParityEslintReactXNoSetStateInComponentDidMount(_) => {
+                EslintParityEslintReactXNoSetStateInComponentDidMount::config_schema(generator)
+                    .or_else(|| {
+                        EslintParityEslintReactXNoSetStateInComponentDidMount::schema(generator)
+                    })
+            }
+            Self::EslintParityEslintReactXNoSetStateInComponentDidUpdate(_) => {
+                EslintParityEslintReactXNoSetStateInComponentDidUpdate::config_schema(generator)
+                    .or_else(|| {
+                        EslintParityEslintReactXNoSetStateInComponentDidUpdate::schema(generator)
+                    })
+            }
+            Self::EslintParityEslintReactXNoSetStateInComponentWillUpdate(_) => {
+                EslintParityEslintReactXNoSetStateInComponentWillUpdate::config_schema(generator)
+                    .or_else(|| {
+                        EslintParityEslintReactXNoSetStateInComponentWillUpdate::schema(generator)
+                    })
+            }
+            Self::EslintParityEslintReactXNoUnnecessaryUsePrefix(_) => {
+                EslintParityEslintReactXNoUnnecessaryUsePrefix::config_schema(generator)
+                    .or_else(|| EslintParityEslintReactXNoUnnecessaryUsePrefix::schema(generator))
+            }
+            Self::EslintParityEslintReactXNoUnsafeComponentWillMount(_) => {
+                EslintParityEslintReactXNoUnsafeComponentWillMount::config_schema(generator)
+                    .or_else(|| {
+                        EslintParityEslintReactXNoUnsafeComponentWillMount::schema(generator)
+                    })
+            }
+            Self::EslintParityEslintReactXNoUnsafeComponentWillReceiveProps(_) => {
+                EslintParityEslintReactXNoUnsafeComponentWillReceiveProps::config_schema(generator)
+                    .or_else(|| {
+                        EslintParityEslintReactXNoUnsafeComponentWillReceiveProps::schema(generator)
+                    })
+            }
+            Self::EslintParityEslintReactXNoUnsafeComponentWillUpdate(_) => {
+                EslintParityEslintReactXNoUnsafeComponentWillUpdate::config_schema(generator)
+                    .or_else(|| {
+                        EslintParityEslintReactXNoUnsafeComponentWillUpdate::schema(generator)
+                    })
+            }
+            Self::EslintParityEslintReactXNoUnstableContextValue(_) => {
+                EslintParityEslintReactXNoUnstableContextValue::config_schema(generator)
+                    .or_else(|| EslintParityEslintReactXNoUnstableContextValue::schema(generator))
+            }
+            Self::EslintParityEslintReactXNoUnstableDefaultProps(_) => {
+                EslintParityEslintReactXNoUnstableDefaultProps::config_schema(generator)
+                    .or_else(|| EslintParityEslintReactXNoUnstableDefaultProps::schema(generator))
+            }
+            Self::EslintParityEslintReactXNoUnusedClassComponentMembers(_) => {
+                EslintParityEslintReactXNoUnusedClassComponentMembers::config_schema(generator)
+                    .or_else(|| {
+                        EslintParityEslintReactXNoUnusedClassComponentMembers::schema(generator)
+                    })
+            }
+            Self::EslintParityEslintReactXNoUnusedState(_) => {
+                EslintParityEslintReactXNoUnusedState::config_schema(generator)
+                    .or_else(|| EslintParityEslintReactXNoUnusedState::schema(generator))
+            }
+            Self::EslintParityEslintReactXNoUseContext(_) => {
+                EslintParityEslintReactXNoUseContext::config_schema(generator)
+                    .or_else(|| EslintParityEslintReactXNoUseContext::schema(generator))
             }
         }
     }
@@ -11531,9 +17352,813 @@ impl RuleEnum {
             Self::VueValidDefineOptions(_) => "vue",
             Self::VueValidDefineProps(_) => "vue",
             Self::VueValidNextTick(_) => "vue",
+            Self::EslintParityBrowserSecurityDetectMixedContent(_) => {
+                EslintParityBrowserSecurityDetectMixedContent::PLUGIN
+            }
+            Self::EslintParityBrowserSecurityNoAllowArbitraryLoads(_) => {
+                EslintParityBrowserSecurityNoAllowArbitraryLoads::PLUGIN
+            }
+            Self::EslintParityBrowserSecurityNoAngularBypassSanitization(_) => {
+                EslintParityBrowserSecurityNoAngularBypassSanitization::PLUGIN
+            }
+            Self::EslintParityBrowserSecurityNoClickjacking(_) => {
+                EslintParityBrowserSecurityNoClickjacking::PLUGIN
+            }
+            Self::EslintParityBrowserSecurityNoClientSideAuthLogic(_) => {
+                EslintParityBrowserSecurityNoClientSideAuthLogic::PLUGIN
+            }
+            Self::EslintParityBrowserSecurityNoCookieAuthTokens(_) => {
+                EslintParityBrowserSecurityNoCookieAuthTokens::PLUGIN
+            }
+            Self::EslintParityBrowserSecurityNoCredentialsInQueryParams(_) => {
+                EslintParityBrowserSecurityNoCredentialsInQueryParams::PLUGIN
+            }
+            Self::EslintParityBrowserSecurityNoDisabledCertificateValidation(_) => {
+                EslintParityBrowserSecurityNoDisabledCertificateValidation::PLUGIN
+            }
+            Self::EslintParityBrowserSecurityNoDocumentCookie(_) => {
+                EslintParityBrowserSecurityNoDocumentCookie::PLUGIN
+            }
+            Self::EslintParityBrowserSecurityNoDynamicServiceWorkerUrl(_) => {
+                EslintParityBrowserSecurityNoDynamicServiceWorkerUrl::PLUGIN
+            }
+            Self::EslintParityBrowserSecurityNoEval(_) => EslintParityBrowserSecurityNoEval::PLUGIN,
+            Self::EslintParityBrowserSecurityNoFilereaderInnerhtml(_) => {
+                EslintParityBrowserSecurityNoFilereaderInnerhtml::PLUGIN
+            }
+            Self::EslintParityBrowserSecurityNoHttpUrls(_) => {
+                EslintParityBrowserSecurityNoHttpUrls::PLUGIN
+            }
+            Self::EslintParityBrowserSecurityNoIncompleteUrlSanitization(_) => {
+                EslintParityBrowserSecurityNoIncompleteUrlSanitization::PLUGIN
+            }
+            Self::EslintParityBrowserSecurityNoIneffectiveCspDirective(_) => {
+                EslintParityBrowserSecurityNoIneffectiveCspDirective::PLUGIN
+            }
+            Self::EslintParityBrowserSecurityNoInnerhtml(_) => {
+                EslintParityBrowserSecurityNoInnerhtml::PLUGIN
+            }
+            Self::EslintParityBrowserSecurityNoInsecureRedirects(_) => {
+                EslintParityBrowserSecurityNoInsecureRedirects::PLUGIN
+            }
+            Self::EslintParityBrowserSecurityNoInsecureWebsocket(_) => {
+                EslintParityBrowserSecurityNoInsecureWebsocket::PLUGIN
+            }
+            Self::EslintParityBrowserSecurityNoInvalidSriIntegrity(_) => {
+                EslintParityBrowserSecurityNoInvalidSriIntegrity::PLUGIN
+            }
+            Self::EslintParityBrowserSecurityNoJavascriptUrl(_) => {
+                EslintParityBrowserSecurityNoJavascriptUrl::PLUGIN
+            }
+            Self::EslintParityBrowserSecurityNoJwtInStorage(_) => {
+                EslintParityBrowserSecurityNoJwtInStorage::PLUGIN
+            }
+            Self::EslintParityBrowserSecurityNoMissingCorsCheck(_) => {
+                EslintParityBrowserSecurityNoMissingCorsCheck::PLUGIN
+            }
+            Self::EslintParityBrowserSecurityNoMissingCsrfProtection(_) => {
+                EslintParityBrowserSecurityNoMissingCsrfProtection::PLUGIN
+            }
+            Self::EslintParityBrowserSecurityNoMissingSecurityHeaders(_) => {
+                EslintParityBrowserSecurityNoMissingSecurityHeaders::PLUGIN
+            }
+            Self::EslintParityBrowserSecurityNoPasswordInUrl(_) => {
+                EslintParityBrowserSecurityNoPasswordInUrl::PLUGIN
+            }
+            Self::EslintParityBrowserSecurityNoPermissiveCors(_) => {
+                EslintParityBrowserSecurityNoPermissiveCors::PLUGIN
+            }
+            Self::EslintParityBrowserSecurityNoPostmessageInnerhtml(_) => {
+                EslintParityBrowserSecurityNoPostmessageInnerhtml::PLUGIN
+            }
+            Self::EslintParityBrowserSecurityNoPostmessageWildcardOrigin(_) => {
+                EslintParityBrowserSecurityNoPostmessageWildcardOrigin::PLUGIN
+            }
+            Self::EslintParityBrowserSecurityNoSensitiveCookieJs(_) => {
+                EslintParityBrowserSecurityNoSensitiveCookieJs::PLUGIN
+            }
+            Self::EslintParityBrowserSecurityNoSensitiveDataInAnalytics(_) => {
+                EslintParityBrowserSecurityNoSensitiveDataInAnalytics::PLUGIN
+            }
+            Self::EslintParityBrowserSecurityNoSensitiveDataInCache(_) => {
+                EslintParityBrowserSecurityNoSensitiveDataInCache::PLUGIN
+            }
+            Self::EslintParityBrowserSecurityNoSensitiveIndexeddb(_) => {
+                EslintParityBrowserSecurityNoSensitiveIndexeddb::PLUGIN
+            }
+            Self::EslintParityBrowserSecurityNoSensitiveLocalstorage(_) => {
+                EslintParityBrowserSecurityNoSensitiveLocalstorage::PLUGIN
+            }
+            Self::EslintParityBrowserSecurityNoSensitiveSessionstorage(_) => {
+                EslintParityBrowserSecurityNoSensitiveSessionstorage::PLUGIN
+            }
+            Self::EslintParityBrowserSecurityNoTrackingWithoutConsent(_) => {
+                EslintParityBrowserSecurityNoTrackingWithoutConsent::PLUGIN
+            }
+            Self::EslintParityBrowserSecurityNoUnencryptedTransmission(_) => {
+                EslintParityBrowserSecurityNoUnencryptedTransmission::PLUGIN
+            }
+            Self::EslintParityBrowserSecurityNoUnescapedUrlParameter(_) => {
+                EslintParityBrowserSecurityNoUnescapedUrlParameter::PLUGIN
+            }
+            Self::EslintParityBrowserSecurityNoUnsafeDompurifyConfig(_) => {
+                EslintParityBrowserSecurityNoUnsafeDompurifyConfig::PLUGIN
+            }
+            Self::EslintParityBrowserSecurityNoUnsafeEvalCsp(_) => {
+                EslintParityBrowserSecurityNoUnsafeEvalCsp::PLUGIN
+            }
+            Self::EslintParityBrowserSecurityNoUnsafeInlineCsp(_) => {
+                EslintParityBrowserSecurityNoUnsafeInlineCsp::PLUGIN
+            }
+            Self::EslintParityBrowserSecurityNoUnvalidatedDeeplinks(_) => {
+                EslintParityBrowserSecurityNoUnvalidatedDeeplinks::PLUGIN
+            }
+            Self::EslintParityBrowserSecurityNoWebsocketEval(_) => {
+                EslintParityBrowserSecurityNoWebsocketEval::PLUGIN
+            }
+            Self::EslintParityBrowserSecurityNoWebsocketInnerhtml(_) => {
+                EslintParityBrowserSecurityNoWebsocketInnerhtml::PLUGIN
+            }
+            Self::EslintParityBrowserSecurityNoWorkerMessageInnerhtml(_) => {
+                EslintParityBrowserSecurityNoWorkerMessageInnerhtml::PLUGIN
+            }
+            Self::EslintParityBrowserSecurityRequireBlobUrlRevocation(_) => {
+                EslintParityBrowserSecurityRequireBlobUrlRevocation::PLUGIN
+            }
+            Self::EslintParityBrowserSecurityRequireCookieSecureAttrs(_) => {
+                EslintParityBrowserSecurityRequireCookieSecureAttrs::PLUGIN
+            }
+            Self::EslintParityBrowserSecurityRequireCspHeaders(_) => {
+                EslintParityBrowserSecurityRequireCspHeaders::PLUGIN
+            }
+            Self::EslintParityBrowserSecurityRequireCssEscape(_) => {
+                EslintParityBrowserSecurityRequireCssEscape::PLUGIN
+            }
+            Self::EslintParityBrowserSecurityRequireHttpsOnly(_) => {
+                EslintParityBrowserSecurityRequireHttpsOnly::PLUGIN
+            }
+            Self::EslintParityBrowserSecurityRequireMimeTypeValidation(_) => {
+                EslintParityBrowserSecurityRequireMimeTypeValidation::PLUGIN
+            }
+            Self::EslintParityBrowserSecurityRequirePostmessageOriginCheck(_) => {
+                EslintParityBrowserSecurityRequirePostmessageOriginCheck::PLUGIN
+            }
+            Self::EslintParityBrowserSecurityRequireSubresourceIntegrity(_) => {
+                EslintParityBrowserSecurityRequireSubresourceIntegrity::PLUGIN
+            }
+            Self::EslintParityBrowserSecurityRequireUrlValidation(_) => {
+                EslintParityBrowserSecurityRequireUrlValidation::PLUGIN
+            }
+            Self::EslintParityBrowserSecurityRequireWebsocketWss(_) => {
+                EslintParityBrowserSecurityRequireWebsocketWss::PLUGIN
+            }
+            Self::EslintParityEslintArrayBracketNewline(_) => {
+                EslintParityEslintArrayBracketNewline::PLUGIN
+            }
+            Self::EslintParityEslintArrayBracketSpacing(_) => {
+                EslintParityEslintArrayBracketSpacing::PLUGIN
+            }
+            Self::EslintParityEslintArrayElementNewline(_) => {
+                EslintParityEslintArrayElementNewline::PLUGIN
+            }
+            Self::EslintParityEslintArrowParens(_) => EslintParityEslintArrowParens::PLUGIN,
+            Self::EslintParityEslintArrowSpacing(_) => EslintParityEslintArrowSpacing::PLUGIN,
+            Self::EslintParityEslintBlockSpacing(_) => EslintParityEslintBlockSpacing::PLUGIN,
+            Self::EslintParityEslintBraceStyle(_) => EslintParityEslintBraceStyle::PLUGIN,
+            Self::EslintParityEslintCallbackReturn(_) => EslintParityEslintCallbackReturn::PLUGIN,
+            Self::EslintParityEslintCamelcase(_) => EslintParityEslintCamelcase::PLUGIN,
+            Self::EslintParityEslintCommaDangle(_) => EslintParityEslintCommaDangle::PLUGIN,
+            Self::EslintParityEslintCommaSpacing(_) => EslintParityEslintCommaSpacing::PLUGIN,
+            Self::EslintParityEslintCommaStyle(_) => EslintParityEslintCommaStyle::PLUGIN,
+            Self::EslintParityEslintComputedPropertySpacing(_) => {
+                EslintParityEslintComputedPropertySpacing::PLUGIN
+            }
+            Self::EslintParityEslintConsistentReturn(_) => {
+                EslintParityEslintConsistentReturn::PLUGIN
+            }
+            Self::EslintParityEslintConsistentThis(_) => EslintParityEslintConsistentThis::PLUGIN,
+            Self::EslintParityEslintDotLocation(_) => EslintParityEslintDotLocation::PLUGIN,
+            Self::EslintParityEslintDotNotation(_) => EslintParityEslintDotNotation::PLUGIN,
+            Self::EslintParityEslintEolLast(_) => EslintParityEslintEolLast::PLUGIN,
+            Self::EslintParityEslintFuncCallSpacing(_) => EslintParityEslintFuncCallSpacing::PLUGIN,
+            Self::EslintParityEslintFunctionCallArgumentNewline(_) => {
+                EslintParityEslintFunctionCallArgumentNewline::PLUGIN
+            }
+            Self::EslintParityEslintFunctionParenNewline(_) => {
+                EslintParityEslintFunctionParenNewline::PLUGIN
+            }
+            Self::EslintParityEslintGeneratorStarSpacing(_) => {
+                EslintParityEslintGeneratorStarSpacing::PLUGIN
+            }
+            Self::EslintParityEslintGlobalRequire(_) => EslintParityEslintGlobalRequire::PLUGIN,
+            Self::EslintParityEslintHandleCallbackErr(_) => {
+                EslintParityEslintHandleCallbackErr::PLUGIN
+            }
+            Self::EslintParityEslintIdBlacklist(_) => EslintParityEslintIdBlacklist::PLUGIN,
+            Self::EslintParityEslintImplicitArrowLinebreak(_) => {
+                EslintParityEslintImplicitArrowLinebreak::PLUGIN
+            }
+            Self::EslintParityEslintIndent(_) => EslintParityEslintIndent::PLUGIN,
+            Self::EslintParityEslintIndentLegacy(_) => EslintParityEslintIndentLegacy::PLUGIN,
+            Self::EslintParityEslintJsxQuotes(_) => EslintParityEslintJsxQuotes::PLUGIN,
+            Self::EslintParityEslintKeySpacing(_) => EslintParityEslintKeySpacing::PLUGIN,
+            Self::EslintParityEslintKeywordSpacing(_) => EslintParityEslintKeywordSpacing::PLUGIN,
+            Self::EslintParityEslintLineCommentPosition(_) => {
+                EslintParityEslintLineCommentPosition::PLUGIN
+            }
+            Self::EslintParityEslintLinebreakStyle(_) => EslintParityEslintLinebreakStyle::PLUGIN,
+            Self::EslintParityEslintLinesAroundComment(_) => {
+                EslintParityEslintLinesAroundComment::PLUGIN
+            }
+            Self::EslintParityEslintLinesAroundDirective(_) => {
+                EslintParityEslintLinesAroundDirective::PLUGIN
+            }
+            Self::EslintParityEslintLinesBetweenClassMembers(_) => {
+                EslintParityEslintLinesBetweenClassMembers::PLUGIN
+            }
+            Self::EslintParityEslintMaxLen(_) => EslintParityEslintMaxLen::PLUGIN,
+            Self::EslintParityEslintMaxStatementsPerLine(_) => {
+                EslintParityEslintMaxStatementsPerLine::PLUGIN
+            }
+            Self::EslintParityEslintMultilineCommentStyle(_) => {
+                EslintParityEslintMultilineCommentStyle::PLUGIN
+            }
+            Self::EslintParityEslintMultilineTernary(_) => {
+                EslintParityEslintMultilineTernary::PLUGIN
+            }
+            Self::EslintParityEslintNewParens(_) => EslintParityEslintNewParens::PLUGIN,
+            Self::EslintParityEslintNewlineAfterVar(_) => EslintParityEslintNewlineAfterVar::PLUGIN,
+            Self::EslintParityEslintNewlineBeforeReturn(_) => {
+                EslintParityEslintNewlineBeforeReturn::PLUGIN
+            }
+            Self::EslintParityEslintNewlinePerChainedCall(_) => {
+                EslintParityEslintNewlinePerChainedCall::PLUGIN
+            }
+            Self::EslintParityEslintNoBufferConstructor(_) => {
+                EslintParityEslintNoBufferConstructor::PLUGIN
+            }
+            Self::EslintParityEslintNoCatchShadow(_) => EslintParityEslintNoCatchShadow::PLUGIN,
+            Self::EslintParityEslintNoConfusingArrow(_) => {
+                EslintParityEslintNoConfusingArrow::PLUGIN
+            }
             Self::EslintParityEslintNoDebugger(_) => EslintParityEslintNoDebugger::PLUGIN,
+            Self::EslintParityEslintNoDupeArgs(_) => EslintParityEslintNoDupeArgs::PLUGIN,
+            Self::EslintParityEslintNoExtraParens(_) => EslintParityEslintNoExtraParens::PLUGIN,
+            Self::EslintParityEslintNoExtraSemi(_) => EslintParityEslintNoExtraSemi::PLUGIN,
+            Self::EslintParityEslintNoFloatingDecimal(_) => {
+                EslintParityEslintNoFloatingDecimal::PLUGIN
+            }
+            Self::EslintParityEslintNoInvalidThis(_) => EslintParityEslintNoInvalidThis::PLUGIN,
+            Self::EslintParityEslintNoMixedOperators(_) => {
+                EslintParityEslintNoMixedOperators::PLUGIN
+            }
+            Self::EslintParityEslintNoMixedRequires(_) => EslintParityEslintNoMixedRequires::PLUGIN,
+            Self::EslintParityEslintNoMixedSpacesAndTabs(_) => {
+                EslintParityEslintNoMixedSpacesAndTabs::PLUGIN
+            }
+            Self::EslintParityEslintNoMultiSpaces(_) => EslintParityEslintNoMultiSpaces::PLUGIN,
+            Self::EslintParityEslintNoMultipleEmptyLines(_) => {
+                EslintParityEslintNoMultipleEmptyLines::PLUGIN
+            }
+            Self::EslintParityEslintNoNativeReassign(_) => {
+                EslintParityEslintNoNativeReassign::PLUGIN
+            }
+            Self::EslintParityEslintNoNegatedInLhs(_) => EslintParityEslintNoNegatedInLhs::PLUGIN,
+            Self::EslintParityEslintNoNewObject(_) => EslintParityEslintNoNewObject::PLUGIN,
+            Self::EslintParityEslintNoNewRequire(_) => EslintParityEslintNoNewRequire::PLUGIN,
+            Self::EslintParityEslintNoNewSymbol(_) => EslintParityEslintNoNewSymbol::PLUGIN,
+            Self::EslintParityEslintNoOctal(_) => EslintParityEslintNoOctal::PLUGIN,
+            Self::EslintParityEslintNoOctalEscape(_) => EslintParityEslintNoOctalEscape::PLUGIN,
+            Self::EslintParityEslintNoPathConcat(_) => EslintParityEslintNoPathConcat::PLUGIN,
+            Self::EslintParityEslintNoProcessEnv(_) => EslintParityEslintNoProcessEnv::PLUGIN,
+            Self::EslintParityEslintNoProcessExit(_) => EslintParityEslintNoProcessExit::PLUGIN,
+            Self::EslintParityEslintNoRestrictedModules(_) => {
+                EslintParityEslintNoRestrictedModules::PLUGIN
+            }
+            Self::EslintParityEslintNoRestrictedSyntax(_) => {
+                EslintParityEslintNoRestrictedSyntax::PLUGIN
+            }
+            Self::EslintParityEslintNoReturnAwait(_) => EslintParityEslintNoReturnAwait::PLUGIN,
+            Self::EslintParityEslintNoSpacedFunc(_) => EslintParityEslintNoSpacedFunc::PLUGIN,
+            Self::EslintParityEslintNoSync(_) => EslintParityEslintNoSync::PLUGIN,
+            Self::EslintParityEslintNoTabs(_) => EslintParityEslintNoTabs::PLUGIN,
+            Self::EslintParityEslintNoTrailingSpaces(_) => {
+                EslintParityEslintNoTrailingSpaces::PLUGIN
+            }
+            Self::EslintParityEslintNoUndefInit(_) => EslintParityEslintNoUndefInit::PLUGIN,
+            Self::EslintParityEslintNoWhitespaceBeforeProperty(_) => {
+                EslintParityEslintNoWhitespaceBeforeProperty::PLUGIN
+            }
+            Self::EslintParityEslintNonblockStatementBodyPosition(_) => {
+                EslintParityEslintNonblockStatementBodyPosition::PLUGIN
+            }
+            Self::EslintParityEslintObjectCurlyNewline(_) => {
+                EslintParityEslintObjectCurlyNewline::PLUGIN
+            }
+            Self::EslintParityEslintObjectCurlySpacing(_) => {
+                EslintParityEslintObjectCurlySpacing::PLUGIN
+            }
+            Self::EslintParityEslintObjectPropertyNewline(_) => {
+                EslintParityEslintObjectPropertyNewline::PLUGIN
+            }
+            Self::EslintParityEslintOneVarDeclarationPerLine(_) => {
+                EslintParityEslintOneVarDeclarationPerLine::PLUGIN
+            }
+            Self::EslintParityEslintOperatorLinebreak(_) => {
+                EslintParityEslintOperatorLinebreak::PLUGIN
+            }
+            Self::EslintParityEslintPaddedBlocks(_) => EslintParityEslintPaddedBlocks::PLUGIN,
+            Self::EslintParityEslintPaddingLineBetweenStatements(_) => {
+                EslintParityEslintPaddingLineBetweenStatements::PLUGIN
+            }
+            Self::EslintParityEslintPreferReflect(_) => EslintParityEslintPreferReflect::PLUGIN,
+            Self::EslintParityEslintQuoteProps(_) => EslintParityEslintQuoteProps::PLUGIN,
+            Self::EslintParityEslintQuotes(_) => EslintParityEslintQuotes::PLUGIN,
+            Self::EslintParityEslintRequireAtomicUpdates(_) => {
+                EslintParityEslintRequireAtomicUpdates::PLUGIN
+            }
             Self::EslintParityEslintRestSpreadSpacing(_) => {
                 EslintParityEslintRestSpreadSpacing::PLUGIN
+            }
+            Self::EslintParityEslintSemi(_) => EslintParityEslintSemi::PLUGIN,
+            Self::EslintParityEslintSemiSpacing(_) => EslintParityEslintSemiSpacing::PLUGIN,
+            Self::EslintParityEslintSemiStyle(_) => EslintParityEslintSemiStyle::PLUGIN,
+            Self::EslintParityEslintSpaceBeforeBlocks(_) => {
+                EslintParityEslintSpaceBeforeBlocks::PLUGIN
+            }
+            Self::EslintParityEslintSpaceBeforeFunctionParen(_) => {
+                EslintParityEslintSpaceBeforeFunctionParen::PLUGIN
+            }
+            Self::EslintParityEslintSpaceInParens(_) => EslintParityEslintSpaceInParens::PLUGIN,
+            Self::EslintParityEslintSpaceInfixOps(_) => EslintParityEslintSpaceInfixOps::PLUGIN,
+            Self::EslintParityEslintSpaceUnaryOps(_) => EslintParityEslintSpaceUnaryOps::PLUGIN,
+            Self::EslintParityEslintSpacedComment(_) => EslintParityEslintSpacedComment::PLUGIN,
+            Self::EslintParityEslintStrict(_) => EslintParityEslintStrict::PLUGIN,
+            Self::EslintParityEslintSwitchColonSpacing(_) => {
+                EslintParityEslintSwitchColonSpacing::PLUGIN
+            }
+            Self::EslintParityEslintTemplateCurlySpacing(_) => {
+                EslintParityEslintTemplateCurlySpacing::PLUGIN
+            }
+            Self::EslintParityEslintTemplateTagSpacing(_) => {
+                EslintParityEslintTemplateTagSpacing::PLUGIN
+            }
+            Self::EslintParityEslintWrapIife(_) => EslintParityEslintWrapIife::PLUGIN,
+            Self::EslintParityEslintWrapRegex(_) => EslintParityEslintWrapRegex::PLUGIN,
+            Self::EslintParityEslintYieldStarSpacing(_) => {
+                EslintParityEslintYieldStarSpacing::PLUGIN
+            }
+            Self::EslintParityEslintReactDomNoDangerouslySetInnerhtml(_) => {
+                EslintParityEslintReactDomNoDangerouslySetInnerhtml::PLUGIN
+            }
+            Self::EslintParityEslintReactDomNoDangerouslySetInnerhtmlWithChildren(_) => {
+                EslintParityEslintReactDomNoDangerouslySetInnerhtmlWithChildren::PLUGIN
+            }
+            Self::EslintParityEslintReactDomNoFindDomNode(_) => {
+                EslintParityEslintReactDomNoFindDomNode::PLUGIN
+            }
+            Self::EslintParityEslintReactDomNoFlushSync(_) => {
+                EslintParityEslintReactDomNoFlushSync::PLUGIN
+            }
+            Self::EslintParityEslintReactDomNoHydrate(_) => {
+                EslintParityEslintReactDomNoHydrate::PLUGIN
+            }
+            Self::EslintParityEslintReactDomNoMissingButtonType(_) => {
+                EslintParityEslintReactDomNoMissingButtonType::PLUGIN
+            }
+            Self::EslintParityEslintReactDomNoMissingIframeSandbox(_) => {
+                EslintParityEslintReactDomNoMissingIframeSandbox::PLUGIN
+            }
+            Self::EslintParityEslintReactDomNoRender(_) => {
+                EslintParityEslintReactDomNoRender::PLUGIN
+            }
+            Self::EslintParityEslintReactDomNoRenderReturnValue(_) => {
+                EslintParityEslintReactDomNoRenderReturnValue::PLUGIN
+            }
+            Self::EslintParityEslintReactDomNoScriptUrl(_) => {
+                EslintParityEslintReactDomNoScriptUrl::PLUGIN
+            }
+            Self::EslintParityEslintReactDomNoStringStyleProp(_) => {
+                EslintParityEslintReactDomNoStringStyleProp::PLUGIN
+            }
+            Self::EslintParityEslintReactDomNoUnknownProperty(_) => {
+                EslintParityEslintReactDomNoUnknownProperty::PLUGIN
+            }
+            Self::EslintParityEslintReactDomNoUnsafeIframeSandbox(_) => {
+                EslintParityEslintReactDomNoUnsafeIframeSandbox::PLUGIN
+            }
+            Self::EslintParityEslintReactDomNoUnsafeTargetBlank(_) => {
+                EslintParityEslintReactDomNoUnsafeTargetBlank::PLUGIN
+            }
+            Self::EslintParityEslintReactDomNoUseFormState(_) => {
+                EslintParityEslintReactDomNoUseFormState::PLUGIN
+            }
+            Self::EslintParityEslintReactDomNoVoidElementsWithChildren(_) => {
+                EslintParityEslintReactDomNoVoidElementsWithChildren::PLUGIN
+            }
+            Self::EslintParityEslintReactJsxNoChildrenProp(_) => {
+                EslintParityEslintReactJsxNoChildrenProp::PLUGIN
+            }
+            Self::EslintParityEslintReactJsxNoChildrenPropWithChildren(_) => {
+                EslintParityEslintReactJsxNoChildrenPropWithChildren::PLUGIN
+            }
+            Self::EslintParityEslintReactJsxNoCommentTextnodes(_) => {
+                EslintParityEslintReactJsxNoCommentTextnodes::PLUGIN
+            }
+            Self::EslintParityEslintReactJsxNoKeyAfterSpread(_) => {
+                EslintParityEslintReactJsxNoKeyAfterSpread::PLUGIN
+            }
+            Self::EslintParityEslintReactJsxNoLeakedDollar(_) => {
+                EslintParityEslintReactJsxNoLeakedDollar::PLUGIN
+            }
+            Self::EslintParityEslintReactJsxNoLeakedSemicolon(_) => {
+                EslintParityEslintReactJsxNoLeakedSemicolon::PLUGIN
+            }
+            Self::EslintParityEslintReactJsxNoNamespace(_) => {
+                EslintParityEslintReactJsxNoNamespace::PLUGIN
+            }
+            Self::EslintParityEslintReactJsxNoUselessFragment(_) => {
+                EslintParityEslintReactJsxNoUselessFragment::PLUGIN
+            }
+            Self::EslintParityEslintReactNamingConventionContextName(_) => {
+                EslintParityEslintReactNamingConventionContextName::PLUGIN
+            }
+            Self::EslintParityEslintReactNamingConventionIdName(_) => {
+                EslintParityEslintReactNamingConventionIdName::PLUGIN
+            }
+            Self::EslintParityEslintReactNamingConventionRefName(_) => {
+                EslintParityEslintReactNamingConventionRefName::PLUGIN
+            }
+            Self::EslintParityEslintReactNoAccessStateInSetstate(_) => {
+                EslintParityEslintReactNoAccessStateInSetstate::PLUGIN
+            }
+            Self::EslintParityEslintReactNoArrayIndexKey(_) => {
+                EslintParityEslintReactNoArrayIndexKey::PLUGIN
+            }
+            Self::EslintParityEslintReactNoChildrenCount(_) => {
+                EslintParityEslintReactNoChildrenCount::PLUGIN
+            }
+            Self::EslintParityEslintReactNoChildrenForEach(_) => {
+                EslintParityEslintReactNoChildrenForEach::PLUGIN
+            }
+            Self::EslintParityEslintReactNoChildrenMap(_) => {
+                EslintParityEslintReactNoChildrenMap::PLUGIN
+            }
+            Self::EslintParityEslintReactNoChildrenOnly(_) => {
+                EslintParityEslintReactNoChildrenOnly::PLUGIN
+            }
+            Self::EslintParityEslintReactNoChildrenToArray(_) => {
+                EslintParityEslintReactNoChildrenToArray::PLUGIN
+            }
+            Self::EslintParityEslintReactNoClassComponent(_) => {
+                EslintParityEslintReactNoClassComponent::PLUGIN
+            }
+            Self::EslintParityEslintReactNoCloneElement(_) => {
+                EslintParityEslintReactNoCloneElement::PLUGIN
+            }
+            Self::EslintParityEslintReactNoComponentWillMount(_) => {
+                EslintParityEslintReactNoComponentWillMount::PLUGIN
+            }
+            Self::EslintParityEslintReactNoComponentWillReceiveProps(_) => {
+                EslintParityEslintReactNoComponentWillReceiveProps::PLUGIN
+            }
+            Self::EslintParityEslintReactNoComponentWillUpdate(_) => {
+                EslintParityEslintReactNoComponentWillUpdate::PLUGIN
+            }
+            Self::EslintParityEslintReactNoContextProvider(_) => {
+                EslintParityEslintReactNoContextProvider::PLUGIN
+            }
+            Self::EslintParityEslintReactNoCreateRef(_) => {
+                EslintParityEslintReactNoCreateRef::PLUGIN
+            }
+            Self::EslintParityEslintReactNoDirectMutationState(_) => {
+                EslintParityEslintReactNoDirectMutationState::PLUGIN
+            }
+            Self::EslintParityEslintReactNoDuplicateKey(_) => {
+                EslintParityEslintReactNoDuplicateKey::PLUGIN
+            }
+            Self::EslintParityEslintReactNoForwardRef(_) => {
+                EslintParityEslintReactNoForwardRef::PLUGIN
+            }
+            Self::EslintParityEslintReactNoMissingComponentDisplayName(_) => {
+                EslintParityEslintReactNoMissingComponentDisplayName::PLUGIN
+            }
+            Self::EslintParityEslintReactNoMissingContextDisplayName(_) => {
+                EslintParityEslintReactNoMissingContextDisplayName::PLUGIN
+            }
+            Self::EslintParityEslintReactNoMissingKey(_) => {
+                EslintParityEslintReactNoMissingKey::PLUGIN
+            }
+            Self::EslintParityEslintReactNoMisusedCaptureOwnerStack(_) => {
+                EslintParityEslintReactNoMisusedCaptureOwnerStack::PLUGIN
+            }
+            Self::EslintParityEslintReactNoNestedComponentDefinitions(_) => {
+                EslintParityEslintReactNoNestedComponentDefinitions::PLUGIN
+            }
+            Self::EslintParityEslintReactNoNestedLazyComponentDeclarations(_) => {
+                EslintParityEslintReactNoNestedLazyComponentDeclarations::PLUGIN
+            }
+            Self::EslintParityEslintReactNoSetStateInComponentDidMount(_) => {
+                EslintParityEslintReactNoSetStateInComponentDidMount::PLUGIN
+            }
+            Self::EslintParityEslintReactNoSetStateInComponentDidUpdate(_) => {
+                EslintParityEslintReactNoSetStateInComponentDidUpdate::PLUGIN
+            }
+            Self::EslintParityEslintReactNoSetStateInComponentWillUpdate(_) => {
+                EslintParityEslintReactNoSetStateInComponentWillUpdate::PLUGIN
+            }
+            Self::EslintParityEslintReactNoUnnecessaryUsePrefix(_) => {
+                EslintParityEslintReactNoUnnecessaryUsePrefix::PLUGIN
+            }
+            Self::EslintParityEslintReactNoUnsafeComponentWillMount(_) => {
+                EslintParityEslintReactNoUnsafeComponentWillMount::PLUGIN
+            }
+            Self::EslintParityEslintReactNoUnsafeComponentWillReceiveProps(_) => {
+                EslintParityEslintReactNoUnsafeComponentWillReceiveProps::PLUGIN
+            }
+            Self::EslintParityEslintReactNoUnsafeComponentWillUpdate(_) => {
+                EslintParityEslintReactNoUnsafeComponentWillUpdate::PLUGIN
+            }
+            Self::EslintParityEslintReactNoUnstableContextValue(_) => {
+                EslintParityEslintReactNoUnstableContextValue::PLUGIN
+            }
+            Self::EslintParityEslintReactNoUnstableDefaultProps(_) => {
+                EslintParityEslintReactNoUnstableDefaultProps::PLUGIN
+            }
+            Self::EslintParityEslintReactNoUnusedClassComponentMembers(_) => {
+                EslintParityEslintReactNoUnusedClassComponentMembers::PLUGIN
+            }
+            Self::EslintParityEslintReactNoUnusedState(_) => {
+                EslintParityEslintReactNoUnusedState::PLUGIN
+            }
+            Self::EslintParityEslintReactNoUseContext(_) => {
+                EslintParityEslintReactNoUseContext::PLUGIN
+            }
+            Self::EslintParityEslintReactRscFunctionDefinition(_) => {
+                EslintParityEslintReactRscFunctionDefinition::PLUGIN
+            }
+            Self::EslintParityEslintReactWebApiNoLeakedEventListener(_) => {
+                EslintParityEslintReactWebApiNoLeakedEventListener::PLUGIN
+            }
+            Self::EslintParityEslintReactWebApiNoLeakedFetch(_) => {
+                EslintParityEslintReactWebApiNoLeakedFetch::PLUGIN
+            }
+            Self::EslintParityEslintReactWebApiNoLeakedIntersectionObserver(_) => {
+                EslintParityEslintReactWebApiNoLeakedIntersectionObserver::PLUGIN
+            }
+            Self::EslintParityEslintReactWebApiNoLeakedInterval(_) => {
+                EslintParityEslintReactWebApiNoLeakedInterval::PLUGIN
+            }
+            Self::EslintParityEslintReactWebApiNoLeakedResizeObserver(_) => {
+                EslintParityEslintReactWebApiNoLeakedResizeObserver::PLUGIN
+            }
+            Self::EslintParityEslintReactWebApiNoLeakedTimeout(_) => {
+                EslintParityEslintReactWebApiNoLeakedTimeout::PLUGIN
+            }
+            Self::EslintParityExpoNoDynamicEnvVar(_) => EslintParityExpoNoDynamicEnvVar::PLUGIN,
+            Self::EslintParityExpoNoEnvVarDestructuring(_) => {
+                EslintParityExpoNoEnvVarDestructuring::PLUGIN
+            }
+            Self::EslintParityExpoPreferBoxShadow(_) => EslintParityExpoPreferBoxShadow::PLUGIN,
+            Self::EslintParityExpoUseDomExports(_) => EslintParityExpoUseDomExports::PLUGIN,
+            Self::EslintParityJsxA11YAccessibleEmoji(_) => {
+                EslintParityJsxA11YAccessibleEmoji::PLUGIN
+            }
+            Self::EslintParityJsxA11YLabelHasFor(_) => EslintParityJsxA11YLabelHasFor::PLUGIN,
+            Self::EslintParityJsxA11YNoOnchange(_) => EslintParityJsxA11YNoOnchange::PLUGIN,
+            Self::EslintParityLaststanceReactNextAllMemo(_) => {
+                EslintParityLaststanceReactNextAllMemo::PLUGIN
+            }
+            Self::EslintParityLaststanceReactNextJsxNoUselessFragment(_) => {
+                EslintParityLaststanceReactNextJsxNoUselessFragment::PLUGIN
+            }
+            Self::EslintParityLaststanceReactNextNoContextProvider(_) => {
+                EslintParityLaststanceReactNextNoContextProvider::PLUGIN
+            }
+            Self::EslintParityLaststanceReactNextNoDeoptUseCallback(_) => {
+                EslintParityLaststanceReactNextNoDeoptUseCallback::PLUGIN
+            }
+            Self::EslintParityLaststanceReactNextNoDeoptUseMemo(_) => {
+                EslintParityLaststanceReactNextNoDeoptUseMemo::PLUGIN
+            }
+            Self::EslintParityLaststanceReactNextNoDirectUseEffect(_) => {
+                EslintParityLaststanceReactNextNoDirectUseEffect::PLUGIN
+            }
+            Self::EslintParityLaststanceReactNextNoDuplicateKey(_) => {
+                EslintParityLaststanceReactNextNoDuplicateKey::PLUGIN
+            }
+            Self::EslintParityLaststanceReactNextNoForwardRef(_) => {
+                EslintParityLaststanceReactNextNoForwardRef::PLUGIN
+            }
+            Self::EslintParityLaststanceReactNextNoJsxIife(_) => {
+                EslintParityLaststanceReactNextNoJsxIife::PLUGIN
+            }
+            Self::EslintParityLaststanceReactNextNoJsxWithoutReturn(_) => {
+                EslintParityLaststanceReactNextNoJsxWithoutReturn::PLUGIN
+            }
+            Self::EslintParityLaststanceReactNextNoMissingButtonType(_) => {
+                EslintParityLaststanceReactNextNoMissingButtonType::PLUGIN
+            }
+            Self::EslintParityLaststanceReactNextNoMissingComponentDisplayName(_) => {
+                EslintParityLaststanceReactNextNoMissingComponentDisplayName::PLUGIN
+            }
+            Self::EslintParityLaststanceReactNextNoMissingKey(_) => {
+                EslintParityLaststanceReactNextNoMissingKey::PLUGIN
+            }
+            Self::EslintParityLaststanceReactNextNoNestedComponentDefinitions(_) => {
+                EslintParityLaststanceReactNextNoNestedComponentDefinitions::PLUGIN
+            }
+            Self::EslintParityLaststanceReactNextNoPropDrilling(_) => {
+                EslintParityLaststanceReactNextNoPropDrilling::PLUGIN
+            }
+            Self::EslintParityLaststanceReactNextNoReactContext(_) => {
+                EslintParityLaststanceReactNextNoReactContext::PLUGIN
+            }
+            Self::EslintParityLaststanceReactNextNoSetStatePropDrilling(_) => {
+                EslintParityLaststanceReactNextNoSetStatePropDrilling::PLUGIN
+            }
+            Self::EslintParityLaststanceReactNextNoUseReducer(_) => {
+                EslintParityLaststanceReactNextNoUseReducer::PLUGIN
+            }
+            Self::EslintParityLaststanceReactNextPreferStableContextValue(_) => {
+                EslintParityLaststanceReactNextPreferStableContextValue::PLUGIN
+            }
+            Self::EslintParityLaststanceReactNextPreferUsecallbackForMemoizedComponent(_) => {
+                EslintParityLaststanceReactNextPreferUsecallbackForMemoizedComponent::PLUGIN
+            }
+            Self::EslintParityLaststanceReactNextPreferUsecallbackMightWork(_) => {
+                EslintParityLaststanceReactNextPreferUsecallbackMightWork::PLUGIN
+            }
+            Self::EslintParityLaststanceReactNextPreferUsememoForMemoizedComponent(_) => {
+                EslintParityLaststanceReactNextPreferUsememoForMemoizedComponent::PLUGIN
+            }
+            Self::EslintParityLaststanceReactNextPreferUsememoMightWork(_) => {
+                EslintParityLaststanceReactNextPreferUsememoMightWork::PLUGIN
+            }
+            Self::EslintParityNextjsNoLocationAssignRelativeDestination(_) => {
+                EslintParityNextjsNoLocationAssignRelativeDestination::PLUGIN
+            }
+            Self::EslintParitySortKeysCustomOrderExportObjectKeys(_) => {
+                EslintParitySortKeysCustomOrderExportObjectKeys::PLUGIN
+            }
+            Self::EslintParitySortKeysCustomOrderImportObjectKeys(_) => {
+                EslintParitySortKeysCustomOrderImportObjectKeys::PLUGIN
+            }
+            Self::EslintParitySortKeysCustomOrderObjectKeys(_) => {
+                EslintParitySortKeysCustomOrderObjectKeys::PLUGIN
+            }
+            Self::EslintParitySortKeysCustomOrderTypeKeys(_) => {
+                EslintParitySortKeysCustomOrderTypeKeys::PLUGIN
+            }
+            Self::EslintParitySortKeysFixSortKeysFix(_) => {
+                EslintParitySortKeysFixSortKeysFix::PLUGIN
+            }
+            Self::EslintParityStorybookAwaitInteractions(_) => {
+                EslintParityStorybookAwaitInteractions::PLUGIN
+            }
+            Self::EslintParityStorybookContextInPlayFunction(_) => {
+                EslintParityStorybookContextInPlayFunction::PLUGIN
+            }
+            Self::EslintParityStorybookCsfComponent(_) => EslintParityStorybookCsfComponent::PLUGIN,
+            Self::EslintParityStorybookDefaultExports(_) => {
+                EslintParityStorybookDefaultExports::PLUGIN
+            }
+            Self::EslintParityStorybookHierarchySeparator(_) => {
+                EslintParityStorybookHierarchySeparator::PLUGIN
+            }
+            Self::EslintParityStorybookMetaSatisfiesType(_) => {
+                EslintParityStorybookMetaSatisfiesType::PLUGIN
+            }
+            Self::EslintParityStorybookNoRedundantStoryName(_) => {
+                EslintParityStorybookNoRedundantStoryName::PLUGIN
+            }
+            Self::EslintParityStorybookNoRendererPackages(_) => {
+                EslintParityStorybookNoRendererPackages::PLUGIN
+            }
+            Self::EslintParityStorybookNoStoriesOf(_) => EslintParityStorybookNoStoriesOf::PLUGIN,
+            Self::EslintParityStorybookNoTitlePropertyInMeta(_) => {
+                EslintParityStorybookNoTitlePropertyInMeta::PLUGIN
+            }
+            Self::EslintParityStorybookNoUninstalledAddons(_) => {
+                EslintParityStorybookNoUninstalledAddons::PLUGIN
+            }
+            Self::EslintParityStorybookPreferPascalCase(_) => {
+                EslintParityStorybookPreferPascalCase::PLUGIN
+            }
+            Self::EslintParityStorybookStaticCsfProperties(_) => {
+                EslintParityStorybookStaticCsfProperties::PLUGIN
+            }
+            Self::EslintParityStorybookStoryExports(_) => EslintParityStorybookStoryExports::PLUGIN,
+            Self::EslintParityStorybookUseStorybookExpect(_) => {
+                EslintParityStorybookUseStorybookExpect::PLUGIN
+            }
+            Self::EslintParityStorybookUseStorybookTestingLibrary(_) => {
+                EslintParityStorybookUseStorybookTestingLibrary::PLUGIN
+            }
+            Self::EslintParityEslintReactXNoAccessStateInSetstate(_) => {
+                EslintParityEslintReactXNoAccessStateInSetstate::PLUGIN
+            }
+            Self::EslintParityEslintReactXNoArrayIndexKey(_) => {
+                EslintParityEslintReactXNoArrayIndexKey::PLUGIN
+            }
+            Self::EslintParityEslintReactXNoChildrenCount(_) => {
+                EslintParityEslintReactXNoChildrenCount::PLUGIN
+            }
+            Self::EslintParityEslintReactXNoChildrenForEach(_) => {
+                EslintParityEslintReactXNoChildrenForEach::PLUGIN
+            }
+            Self::EslintParityEslintReactXNoChildrenMap(_) => {
+                EslintParityEslintReactXNoChildrenMap::PLUGIN
+            }
+            Self::EslintParityEslintReactXNoChildrenOnly(_) => {
+                EslintParityEslintReactXNoChildrenOnly::PLUGIN
+            }
+            Self::EslintParityEslintReactXNoChildrenToArray(_) => {
+                EslintParityEslintReactXNoChildrenToArray::PLUGIN
+            }
+            Self::EslintParityEslintReactXNoClassComponent(_) => {
+                EslintParityEslintReactXNoClassComponent::PLUGIN
+            }
+            Self::EslintParityEslintReactXNoCloneElement(_) => {
+                EslintParityEslintReactXNoCloneElement::PLUGIN
+            }
+            Self::EslintParityEslintReactXNoComponentWillMount(_) => {
+                EslintParityEslintReactXNoComponentWillMount::PLUGIN
+            }
+            Self::EslintParityEslintReactXNoComponentWillReceiveProps(_) => {
+                EslintParityEslintReactXNoComponentWillReceiveProps::PLUGIN
+            }
+            Self::EslintParityEslintReactXNoComponentWillUpdate(_) => {
+                EslintParityEslintReactXNoComponentWillUpdate::PLUGIN
+            }
+            Self::EslintParityEslintReactXNoContextProvider(_) => {
+                EslintParityEslintReactXNoContextProvider::PLUGIN
+            }
+            Self::EslintParityEslintReactXNoCreateRef(_) => {
+                EslintParityEslintReactXNoCreateRef::PLUGIN
+            }
+            Self::EslintParityEslintReactXNoDirectMutationState(_) => {
+                EslintParityEslintReactXNoDirectMutationState::PLUGIN
+            }
+            Self::EslintParityEslintReactXNoDuplicateKey(_) => {
+                EslintParityEslintReactXNoDuplicateKey::PLUGIN
+            }
+            Self::EslintParityEslintReactXNoForwardRef(_) => {
+                EslintParityEslintReactXNoForwardRef::PLUGIN
+            }
+            Self::EslintParityEslintReactXNoMissingComponentDisplayName(_) => {
+                EslintParityEslintReactXNoMissingComponentDisplayName::PLUGIN
+            }
+            Self::EslintParityEslintReactXNoMissingContextDisplayName(_) => {
+                EslintParityEslintReactXNoMissingContextDisplayName::PLUGIN
+            }
+            Self::EslintParityEslintReactXNoMissingKey(_) => {
+                EslintParityEslintReactXNoMissingKey::PLUGIN
+            }
+            Self::EslintParityEslintReactXNoMisusedCaptureOwnerStack(_) => {
+                EslintParityEslintReactXNoMisusedCaptureOwnerStack::PLUGIN
+            }
+            Self::EslintParityEslintReactXNoNestedComponentDefinitions(_) => {
+                EslintParityEslintReactXNoNestedComponentDefinitions::PLUGIN
+            }
+            Self::EslintParityEslintReactXNoNestedLazyComponentDeclarations(_) => {
+                EslintParityEslintReactXNoNestedLazyComponentDeclarations::PLUGIN
+            }
+            Self::EslintParityEslintReactXNoSetStateInComponentDidMount(_) => {
+                EslintParityEslintReactXNoSetStateInComponentDidMount::PLUGIN
+            }
+            Self::EslintParityEslintReactXNoSetStateInComponentDidUpdate(_) => {
+                EslintParityEslintReactXNoSetStateInComponentDidUpdate::PLUGIN
+            }
+            Self::EslintParityEslintReactXNoSetStateInComponentWillUpdate(_) => {
+                EslintParityEslintReactXNoSetStateInComponentWillUpdate::PLUGIN
+            }
+            Self::EslintParityEslintReactXNoUnnecessaryUsePrefix(_) => {
+                EslintParityEslintReactXNoUnnecessaryUsePrefix::PLUGIN
+            }
+            Self::EslintParityEslintReactXNoUnsafeComponentWillMount(_) => {
+                EslintParityEslintReactXNoUnsafeComponentWillMount::PLUGIN
+            }
+            Self::EslintParityEslintReactXNoUnsafeComponentWillReceiveProps(_) => {
+                EslintParityEslintReactXNoUnsafeComponentWillReceiveProps::PLUGIN
+            }
+            Self::EslintParityEslintReactXNoUnsafeComponentWillUpdate(_) => {
+                EslintParityEslintReactXNoUnsafeComponentWillUpdate::PLUGIN
+            }
+            Self::EslintParityEslintReactXNoUnstableContextValue(_) => {
+                EslintParityEslintReactXNoUnstableContextValue::PLUGIN
+            }
+            Self::EslintParityEslintReactXNoUnstableDefaultProps(_) => {
+                EslintParityEslintReactXNoUnstableDefaultProps::PLUGIN
+            }
+            Self::EslintParityEslintReactXNoUnusedClassComponentMembers(_) => {
+                EslintParityEslintReactXNoUnusedClassComponentMembers::PLUGIN
+            }
+            Self::EslintParityEslintReactXNoUnusedState(_) => {
+                EslintParityEslintReactXNoUnusedState::PLUGIN
+            }
+            Self::EslintParityEslintReactXNoUseContext(_) => {
+                EslintParityEslintReactXNoUseContext::PLUGIN
             }
         }
     }
@@ -12649,9 +19274,628 @@ impl RuleEnum {
             Self::VueReturnInComputedProperty(_) => Ok(Self::VueReturnInComputedProperty(
                 VueReturnInComputedProperty::from_configuration(value)?,
             )),
+            Self::EslintParityBrowserSecurityNoAllowArbitraryLoads(_) => {
+                Ok(Self::EslintParityBrowserSecurityNoAllowArbitraryLoads(
+                    EslintParityBrowserSecurityNoAllowArbitraryLoads::from_configuration(value)?,
+                ))
+            }
+            Self::EslintParityBrowserSecurityNoClickjacking(_) => {
+                Ok(Self::EslintParityBrowserSecurityNoClickjacking(
+                    EslintParityBrowserSecurityNoClickjacking::from_configuration(value)?,
+                ))
+            }
+            Self::EslintParityBrowserSecurityNoClientSideAuthLogic(_) => {
+                Ok(Self::EslintParityBrowserSecurityNoClientSideAuthLogic(
+                    EslintParityBrowserSecurityNoClientSideAuthLogic::from_configuration(value)?,
+                ))
+            }
+            Self::EslintParityBrowserSecurityNoCookieAuthTokens(_) => {
+                Ok(Self::EslintParityBrowserSecurityNoCookieAuthTokens(
+                    EslintParityBrowserSecurityNoCookieAuthTokens::from_configuration(value)?,
+                ))
+            }
+            Self::EslintParityBrowserSecurityNoCredentialsInQueryParams(_) => {
+                Ok(Self::EslintParityBrowserSecurityNoCredentialsInQueryParams(
+                    EslintParityBrowserSecurityNoCredentialsInQueryParams::from_configuration(
+                        value,
+                    )?,
+                ))
+            }
+            Self::EslintParityBrowserSecurityNoDynamicServiceWorkerUrl(_) => {
+                Ok(Self::EslintParityBrowserSecurityNoDynamicServiceWorkerUrl(
+                    EslintParityBrowserSecurityNoDynamicServiceWorkerUrl::from_configuration(
+                        value,
+                    )?,
+                ))
+            }
+            Self::EslintParityBrowserSecurityNoEval(_) => {
+                Ok(Self::EslintParityBrowserSecurityNoEval(
+                    EslintParityBrowserSecurityNoEval::from_configuration(value)?,
+                ))
+            }
+            Self::EslintParityBrowserSecurityNoFilereaderInnerhtml(_) => {
+                Ok(Self::EslintParityBrowserSecurityNoFilereaderInnerhtml(
+                    EslintParityBrowserSecurityNoFilereaderInnerhtml::from_configuration(value)?,
+                ))
+            }
+            Self::EslintParityBrowserSecurityNoHttpUrls(_) => {
+                Ok(Self::EslintParityBrowserSecurityNoHttpUrls(
+                    EslintParityBrowserSecurityNoHttpUrls::from_configuration(value)?,
+                ))
+            }
+            Self::EslintParityBrowserSecurityNoIncompleteUrlSanitization(_) => {
+                Ok(Self::EslintParityBrowserSecurityNoIncompleteUrlSanitization(
+                    EslintParityBrowserSecurityNoIncompleteUrlSanitization::from_configuration(
+                        value,
+                    )?,
+                ))
+            }
+            Self::EslintParityBrowserSecurityNoInnerhtml(_) => {
+                Ok(Self::EslintParityBrowserSecurityNoInnerhtml(
+                    EslintParityBrowserSecurityNoInnerhtml::from_configuration(value)?,
+                ))
+            }
+            Self::EslintParityBrowserSecurityNoInsecureRedirects(_) => {
+                Ok(Self::EslintParityBrowserSecurityNoInsecureRedirects(
+                    EslintParityBrowserSecurityNoInsecureRedirects::from_configuration(value)?,
+                ))
+            }
+            Self::EslintParityBrowserSecurityNoJwtInStorage(_) => {
+                Ok(Self::EslintParityBrowserSecurityNoJwtInStorage(
+                    EslintParityBrowserSecurityNoJwtInStorage::from_configuration(value)?,
+                ))
+            }
+            Self::EslintParityBrowserSecurityNoMissingCorsCheck(_) => {
+                Ok(Self::EslintParityBrowserSecurityNoMissingCorsCheck(
+                    EslintParityBrowserSecurityNoMissingCorsCheck::from_configuration(value)?,
+                ))
+            }
+            Self::EslintParityBrowserSecurityNoMissingCsrfProtection(_) => {
+                Ok(Self::EslintParityBrowserSecurityNoMissingCsrfProtection(
+                    EslintParityBrowserSecurityNoMissingCsrfProtection::from_configuration(value)?,
+                ))
+            }
+            Self::EslintParityBrowserSecurityNoMissingSecurityHeaders(_) => {
+                Ok(Self::EslintParityBrowserSecurityNoMissingSecurityHeaders(
+                    EslintParityBrowserSecurityNoMissingSecurityHeaders::from_configuration(value)?,
+                ))
+            }
+            Self::EslintParityBrowserSecurityNoPostmessageInnerhtml(_) => {
+                Ok(Self::EslintParityBrowserSecurityNoPostmessageInnerhtml(
+                    EslintParityBrowserSecurityNoPostmessageInnerhtml::from_configuration(value)?,
+                ))
+            }
+            Self::EslintParityBrowserSecurityNoPostmessageWildcardOrigin(_) => {
+                Ok(Self::EslintParityBrowserSecurityNoPostmessageWildcardOrigin(
+                    EslintParityBrowserSecurityNoPostmessageWildcardOrigin::from_configuration(
+                        value,
+                    )?,
+                ))
+            }
+            Self::EslintParityBrowserSecurityNoSensitiveCookieJs(_) => {
+                Ok(Self::EslintParityBrowserSecurityNoSensitiveCookieJs(
+                    EslintParityBrowserSecurityNoSensitiveCookieJs::from_configuration(value)?,
+                ))
+            }
+            Self::EslintParityBrowserSecurityNoSensitiveDataInAnalytics(_) => {
+                Ok(Self::EslintParityBrowserSecurityNoSensitiveDataInAnalytics(
+                    EslintParityBrowserSecurityNoSensitiveDataInAnalytics::from_configuration(
+                        value,
+                    )?,
+                ))
+            }
+            Self::EslintParityBrowserSecurityNoSensitiveDataInCache(_) => {
+                Ok(Self::EslintParityBrowserSecurityNoSensitiveDataInCache(
+                    EslintParityBrowserSecurityNoSensitiveDataInCache::from_configuration(value)?,
+                ))
+            }
+            Self::EslintParityBrowserSecurityNoSensitiveIndexeddb(_) => {
+                Ok(Self::EslintParityBrowserSecurityNoSensitiveIndexeddb(
+                    EslintParityBrowserSecurityNoSensitiveIndexeddb::from_configuration(value)?,
+                ))
+            }
+            Self::EslintParityBrowserSecurityNoSensitiveLocalstorage(_) => {
+                Ok(Self::EslintParityBrowserSecurityNoSensitiveLocalstorage(
+                    EslintParityBrowserSecurityNoSensitiveLocalstorage::from_configuration(value)?,
+                ))
+            }
+            Self::EslintParityBrowserSecurityNoSensitiveSessionstorage(_) => {
+                Ok(Self::EslintParityBrowserSecurityNoSensitiveSessionstorage(
+                    EslintParityBrowserSecurityNoSensitiveSessionstorage::from_configuration(
+                        value,
+                    )?,
+                ))
+            }
+            Self::EslintParityBrowserSecurityNoTrackingWithoutConsent(_) => {
+                Ok(Self::EslintParityBrowserSecurityNoTrackingWithoutConsent(
+                    EslintParityBrowserSecurityNoTrackingWithoutConsent::from_configuration(value)?,
+                ))
+            }
+            Self::EslintParityBrowserSecurityNoUnencryptedTransmission(_) => {
+                Ok(Self::EslintParityBrowserSecurityNoUnencryptedTransmission(
+                    EslintParityBrowserSecurityNoUnencryptedTransmission::from_configuration(
+                        value,
+                    )?,
+                ))
+            }
+            Self::EslintParityBrowserSecurityNoUnescapedUrlParameter(_) => {
+                Ok(Self::EslintParityBrowserSecurityNoUnescapedUrlParameter(
+                    EslintParityBrowserSecurityNoUnescapedUrlParameter::from_configuration(value)?,
+                ))
+            }
+            Self::EslintParityBrowserSecurityNoUnsafeDompurifyConfig(_) => {
+                Ok(Self::EslintParityBrowserSecurityNoUnsafeDompurifyConfig(
+                    EslintParityBrowserSecurityNoUnsafeDompurifyConfig::from_configuration(value)?,
+                ))
+            }
+            Self::EslintParityBrowserSecurityNoUnsafeEvalCsp(_) => {
+                Ok(Self::EslintParityBrowserSecurityNoUnsafeEvalCsp(
+                    EslintParityBrowserSecurityNoUnsafeEvalCsp::from_configuration(value)?,
+                ))
+            }
+            Self::EslintParityBrowserSecurityNoUnsafeInlineCsp(_) => {
+                Ok(Self::EslintParityBrowserSecurityNoUnsafeInlineCsp(
+                    EslintParityBrowserSecurityNoUnsafeInlineCsp::from_configuration(value)?,
+                ))
+            }
+            Self::EslintParityBrowserSecurityNoWebsocketEval(_) => {
+                Ok(Self::EslintParityBrowserSecurityNoWebsocketEval(
+                    EslintParityBrowserSecurityNoWebsocketEval::from_configuration(value)?,
+                ))
+            }
+            Self::EslintParityBrowserSecurityNoWebsocketInnerhtml(_) => {
+                Ok(Self::EslintParityBrowserSecurityNoWebsocketInnerhtml(
+                    EslintParityBrowserSecurityNoWebsocketInnerhtml::from_configuration(value)?,
+                ))
+            }
+            Self::EslintParityBrowserSecurityNoWorkerMessageInnerhtml(_) => {
+                Ok(Self::EslintParityBrowserSecurityNoWorkerMessageInnerhtml(
+                    EslintParityBrowserSecurityNoWorkerMessageInnerhtml::from_configuration(value)?,
+                ))
+            }
+            Self::EslintParityBrowserSecurityRequireBlobUrlRevocation(_) => {
+                Ok(Self::EslintParityBrowserSecurityRequireBlobUrlRevocation(
+                    EslintParityBrowserSecurityRequireBlobUrlRevocation::from_configuration(value)?,
+                ))
+            }
+            Self::EslintParityBrowserSecurityRequireCookieSecureAttrs(_) => {
+                Ok(Self::EslintParityBrowserSecurityRequireCookieSecureAttrs(
+                    EslintParityBrowserSecurityRequireCookieSecureAttrs::from_configuration(value)?,
+                ))
+            }
+            Self::EslintParityBrowserSecurityRequireCspHeaders(_) => {
+                Ok(Self::EslintParityBrowserSecurityRequireCspHeaders(
+                    EslintParityBrowserSecurityRequireCspHeaders::from_configuration(value)?,
+                ))
+            }
+            Self::EslintParityBrowserSecurityRequirePostmessageOriginCheck(_) => {
+                Ok(Self::EslintParityBrowserSecurityRequirePostmessageOriginCheck(
+                    EslintParityBrowserSecurityRequirePostmessageOriginCheck::from_configuration(
+                        value,
+                    )?,
+                ))
+            }
+            Self::EslintParityBrowserSecurityRequireWebsocketWss(_) => {
+                Ok(Self::EslintParityBrowserSecurityRequireWebsocketWss(
+                    EslintParityBrowserSecurityRequireWebsocketWss::from_configuration(value)?,
+                ))
+            }
+            Self::EslintParityEslintArrayBracketNewline(_) => {
+                Ok(Self::EslintParityEslintArrayBracketNewline(
+                    EslintParityEslintArrayBracketNewline::from_configuration(value)?,
+                ))
+            }
+            Self::EslintParityEslintArrayBracketSpacing(_) => {
+                Ok(Self::EslintParityEslintArrayBracketSpacing(
+                    EslintParityEslintArrayBracketSpacing::from_configuration(value)?,
+                ))
+            }
+            Self::EslintParityEslintArrayElementNewline(_) => {
+                Ok(Self::EslintParityEslintArrayElementNewline(
+                    EslintParityEslintArrayElementNewline::from_configuration(value)?,
+                ))
+            }
+            Self::EslintParityEslintArrowParens(_) => Ok(Self::EslintParityEslintArrowParens(
+                EslintParityEslintArrowParens::from_configuration(value)?,
+            )),
+            Self::EslintParityEslintArrowSpacing(_) => Ok(Self::EslintParityEslintArrowSpacing(
+                EslintParityEslintArrowSpacing::from_configuration(value)?,
+            )),
+            Self::EslintParityEslintBlockSpacing(_) => Ok(Self::EslintParityEslintBlockSpacing(
+                EslintParityEslintBlockSpacing::from_configuration(value)?,
+            )),
+            Self::EslintParityEslintBraceStyle(_) => Ok(Self::EslintParityEslintBraceStyle(
+                EslintParityEslintBraceStyle::from_configuration(value)?,
+            )),
+            Self::EslintParityEslintCallbackReturn(_) => {
+                Ok(Self::EslintParityEslintCallbackReturn(
+                    EslintParityEslintCallbackReturn::from_configuration(value)?,
+                ))
+            }
+            Self::EslintParityEslintCamelcase(_) => Ok(Self::EslintParityEslintCamelcase(
+                EslintParityEslintCamelcase::from_configuration(value)?,
+            )),
+            Self::EslintParityEslintCommaDangle(_) => Ok(Self::EslintParityEslintCommaDangle(
+                EslintParityEslintCommaDangle::from_configuration(value)?,
+            )),
+            Self::EslintParityEslintCommaSpacing(_) => Ok(Self::EslintParityEslintCommaSpacing(
+                EslintParityEslintCommaSpacing::from_configuration(value)?,
+            )),
+            Self::EslintParityEslintCommaStyle(_) => Ok(Self::EslintParityEslintCommaStyle(
+                EslintParityEslintCommaStyle::from_configuration(value)?,
+            )),
+            Self::EslintParityEslintComputedPropertySpacing(_) => {
+                Ok(Self::EslintParityEslintComputedPropertySpacing(
+                    EslintParityEslintComputedPropertySpacing::from_configuration(value)?,
+                ))
+            }
+            Self::EslintParityEslintConsistentReturn(_) => {
+                Ok(Self::EslintParityEslintConsistentReturn(
+                    EslintParityEslintConsistentReturn::from_configuration(value)?,
+                ))
+            }
+            Self::EslintParityEslintConsistentThis(_) => {
+                Ok(Self::EslintParityEslintConsistentThis(
+                    EslintParityEslintConsistentThis::from_configuration(value)?,
+                ))
+            }
+            Self::EslintParityEslintDotLocation(_) => Ok(Self::EslintParityEslintDotLocation(
+                EslintParityEslintDotLocation::from_configuration(value)?,
+            )),
+            Self::EslintParityEslintDotNotation(_) => Ok(Self::EslintParityEslintDotNotation(
+                EslintParityEslintDotNotation::from_configuration(value)?,
+            )),
+            Self::EslintParityEslintEolLast(_) => Ok(Self::EslintParityEslintEolLast(
+                EslintParityEslintEolLast::from_configuration(value)?,
+            )),
+            Self::EslintParityEslintFuncCallSpacing(_) => {
+                Ok(Self::EslintParityEslintFuncCallSpacing(
+                    EslintParityEslintFuncCallSpacing::from_configuration(value)?,
+                ))
+            }
+            Self::EslintParityEslintFunctionCallArgumentNewline(_) => {
+                Ok(Self::EslintParityEslintFunctionCallArgumentNewline(
+                    EslintParityEslintFunctionCallArgumentNewline::from_configuration(value)?,
+                ))
+            }
+            Self::EslintParityEslintFunctionParenNewline(_) => {
+                Ok(Self::EslintParityEslintFunctionParenNewline(
+                    EslintParityEslintFunctionParenNewline::from_configuration(value)?,
+                ))
+            }
+            Self::EslintParityEslintGeneratorStarSpacing(_) => {
+                Ok(Self::EslintParityEslintGeneratorStarSpacing(
+                    EslintParityEslintGeneratorStarSpacing::from_configuration(value)?,
+                ))
+            }
+            Self::EslintParityEslintHandleCallbackErr(_) => {
+                Ok(Self::EslintParityEslintHandleCallbackErr(
+                    EslintParityEslintHandleCallbackErr::from_configuration(value)?,
+                ))
+            }
+            Self::EslintParityEslintIdBlacklist(_) => Ok(Self::EslintParityEslintIdBlacklist(
+                EslintParityEslintIdBlacklist::from_configuration(value)?,
+            )),
+            Self::EslintParityEslintImplicitArrowLinebreak(_) => {
+                Ok(Self::EslintParityEslintImplicitArrowLinebreak(
+                    EslintParityEslintImplicitArrowLinebreak::from_configuration(value)?,
+                ))
+            }
+            Self::EslintParityEslintIndent(_) => Ok(Self::EslintParityEslintIndent(
+                EslintParityEslintIndent::from_configuration(value)?,
+            )),
+            Self::EslintParityEslintIndentLegacy(_) => Ok(Self::EslintParityEslintIndentLegacy(
+                EslintParityEslintIndentLegacy::from_configuration(value)?,
+            )),
+            Self::EslintParityEslintJsxQuotes(_) => Ok(Self::EslintParityEslintJsxQuotes(
+                EslintParityEslintJsxQuotes::from_configuration(value)?,
+            )),
+            Self::EslintParityEslintKeySpacing(_) => Ok(Self::EslintParityEslintKeySpacing(
+                EslintParityEslintKeySpacing::from_configuration(value)?,
+            )),
+            Self::EslintParityEslintKeywordSpacing(_) => {
+                Ok(Self::EslintParityEslintKeywordSpacing(
+                    EslintParityEslintKeywordSpacing::from_configuration(value)?,
+                ))
+            }
+            Self::EslintParityEslintLineCommentPosition(_) => {
+                Ok(Self::EslintParityEslintLineCommentPosition(
+                    EslintParityEslintLineCommentPosition::from_configuration(value)?,
+                ))
+            }
+            Self::EslintParityEslintLinebreakStyle(_) => {
+                Ok(Self::EslintParityEslintLinebreakStyle(
+                    EslintParityEslintLinebreakStyle::from_configuration(value)?,
+                ))
+            }
+            Self::EslintParityEslintLinesAroundComment(_) => {
+                Ok(Self::EslintParityEslintLinesAroundComment(
+                    EslintParityEslintLinesAroundComment::from_configuration(value)?,
+                ))
+            }
+            Self::EslintParityEslintLinesAroundDirective(_) => {
+                Ok(Self::EslintParityEslintLinesAroundDirective(
+                    EslintParityEslintLinesAroundDirective::from_configuration(value)?,
+                ))
+            }
+            Self::EslintParityEslintLinesBetweenClassMembers(_) => {
+                Ok(Self::EslintParityEslintLinesBetweenClassMembers(
+                    EslintParityEslintLinesBetweenClassMembers::from_configuration(value)?,
+                ))
+            }
+            Self::EslintParityEslintMaxLen(_) => Ok(Self::EslintParityEslintMaxLen(
+                EslintParityEslintMaxLen::from_configuration(value)?,
+            )),
+            Self::EslintParityEslintMaxStatementsPerLine(_) => {
+                Ok(Self::EslintParityEslintMaxStatementsPerLine(
+                    EslintParityEslintMaxStatementsPerLine::from_configuration(value)?,
+                ))
+            }
+            Self::EslintParityEslintMultilineCommentStyle(_) => {
+                Ok(Self::EslintParityEslintMultilineCommentStyle(
+                    EslintParityEslintMultilineCommentStyle::from_configuration(value)?,
+                ))
+            }
+            Self::EslintParityEslintMultilineTernary(_) => {
+                Ok(Self::EslintParityEslintMultilineTernary(
+                    EslintParityEslintMultilineTernary::from_configuration(value)?,
+                ))
+            }
+            Self::EslintParityEslintNewParens(_) => Ok(Self::EslintParityEslintNewParens(
+                EslintParityEslintNewParens::from_configuration(value)?,
+            )),
+            Self::EslintParityEslintNewlineAfterVar(_) => {
+                Ok(Self::EslintParityEslintNewlineAfterVar(
+                    EslintParityEslintNewlineAfterVar::from_configuration(value)?,
+                ))
+            }
+            Self::EslintParityEslintNewlinePerChainedCall(_) => {
+                Ok(Self::EslintParityEslintNewlinePerChainedCall(
+                    EslintParityEslintNewlinePerChainedCall::from_configuration(value)?,
+                ))
+            }
+            Self::EslintParityEslintNoConfusingArrow(_) => {
+                Ok(Self::EslintParityEslintNoConfusingArrow(
+                    EslintParityEslintNoConfusingArrow::from_configuration(value)?,
+                ))
+            }
+            Self::EslintParityEslintNoExtraParens(_) => Ok(Self::EslintParityEslintNoExtraParens(
+                EslintParityEslintNoExtraParens::from_configuration(value)?,
+            )),
+            Self::EslintParityEslintNoInvalidThis(_) => Ok(Self::EslintParityEslintNoInvalidThis(
+                EslintParityEslintNoInvalidThis::from_configuration(value)?,
+            )),
+            Self::EslintParityEslintNoMixedOperators(_) => {
+                Ok(Self::EslintParityEslintNoMixedOperators(
+                    EslintParityEslintNoMixedOperators::from_configuration(value)?,
+                ))
+            }
+            Self::EslintParityEslintNoMixedRequires(_) => {
+                Ok(Self::EslintParityEslintNoMixedRequires(
+                    EslintParityEslintNoMixedRequires::from_configuration(value)?,
+                ))
+            }
+            Self::EslintParityEslintNoMixedSpacesAndTabs(_) => {
+                Ok(Self::EslintParityEslintNoMixedSpacesAndTabs(
+                    EslintParityEslintNoMixedSpacesAndTabs::from_configuration(value)?,
+                ))
+            }
+            Self::EslintParityEslintNoMultiSpaces(_) => Ok(Self::EslintParityEslintNoMultiSpaces(
+                EslintParityEslintNoMultiSpaces::from_configuration(value)?,
+            )),
+            Self::EslintParityEslintNoMultipleEmptyLines(_) => {
+                Ok(Self::EslintParityEslintNoMultipleEmptyLines(
+                    EslintParityEslintNoMultipleEmptyLines::from_configuration(value)?,
+                ))
+            }
+            Self::EslintParityEslintNoNativeReassign(_) => {
+                Ok(Self::EslintParityEslintNoNativeReassign(
+                    EslintParityEslintNoNativeReassign::from_configuration(value)?,
+                ))
+            }
+            Self::EslintParityEslintNoRestrictedModules(_) => {
+                Ok(Self::EslintParityEslintNoRestrictedModules(
+                    EslintParityEslintNoRestrictedModules::from_configuration(value)?,
+                ))
+            }
+            Self::EslintParityEslintNoRestrictedSyntax(_) => {
+                Ok(Self::EslintParityEslintNoRestrictedSyntax(
+                    EslintParityEslintNoRestrictedSyntax::from_configuration(value)?,
+                ))
+            }
+            Self::EslintParityEslintNoSync(_) => Ok(Self::EslintParityEslintNoSync(
+                EslintParityEslintNoSync::from_configuration(value)?,
+            )),
+            Self::EslintParityEslintNoTabs(_) => Ok(Self::EslintParityEslintNoTabs(
+                EslintParityEslintNoTabs::from_configuration(value)?,
+            )),
+            Self::EslintParityEslintNoTrailingSpaces(_) => {
+                Ok(Self::EslintParityEslintNoTrailingSpaces(
+                    EslintParityEslintNoTrailingSpaces::from_configuration(value)?,
+                ))
+            }
+            Self::EslintParityEslintNonblockStatementBodyPosition(_) => {
+                Ok(Self::EslintParityEslintNonblockStatementBodyPosition(
+                    EslintParityEslintNonblockStatementBodyPosition::from_configuration(value)?,
+                ))
+            }
+            Self::EslintParityEslintObjectCurlyNewline(_) => {
+                Ok(Self::EslintParityEslintObjectCurlyNewline(
+                    EslintParityEslintObjectCurlyNewline::from_configuration(value)?,
+                ))
+            }
+            Self::EslintParityEslintObjectCurlySpacing(_) => {
+                Ok(Self::EslintParityEslintObjectCurlySpacing(
+                    EslintParityEslintObjectCurlySpacing::from_configuration(value)?,
+                ))
+            }
+            Self::EslintParityEslintObjectPropertyNewline(_) => {
+                Ok(Self::EslintParityEslintObjectPropertyNewline(
+                    EslintParityEslintObjectPropertyNewline::from_configuration(value)?,
+                ))
+            }
+            Self::EslintParityEslintOneVarDeclarationPerLine(_) => {
+                Ok(Self::EslintParityEslintOneVarDeclarationPerLine(
+                    EslintParityEslintOneVarDeclarationPerLine::from_configuration(value)?,
+                ))
+            }
+            Self::EslintParityEslintOperatorLinebreak(_) => {
+                Ok(Self::EslintParityEslintOperatorLinebreak(
+                    EslintParityEslintOperatorLinebreak::from_configuration(value)?,
+                ))
+            }
+            Self::EslintParityEslintPaddedBlocks(_) => Ok(Self::EslintParityEslintPaddedBlocks(
+                EslintParityEslintPaddedBlocks::from_configuration(value)?,
+            )),
+            Self::EslintParityEslintPaddingLineBetweenStatements(_) => {
+                Ok(Self::EslintParityEslintPaddingLineBetweenStatements(
+                    EslintParityEslintPaddingLineBetweenStatements::from_configuration(value)?,
+                ))
+            }
+            Self::EslintParityEslintPreferReflect(_) => Ok(Self::EslintParityEslintPreferReflect(
+                EslintParityEslintPreferReflect::from_configuration(value)?,
+            )),
+            Self::EslintParityEslintQuoteProps(_) => Ok(Self::EslintParityEslintQuoteProps(
+                EslintParityEslintQuoteProps::from_configuration(value)?,
+            )),
+            Self::EslintParityEslintQuotes(_) => Ok(Self::EslintParityEslintQuotes(
+                EslintParityEslintQuotes::from_configuration(value)?,
+            )),
+            Self::EslintParityEslintRequireAtomicUpdates(_) => {
+                Ok(Self::EslintParityEslintRequireAtomicUpdates(
+                    EslintParityEslintRequireAtomicUpdates::from_configuration(value)?,
+                ))
+            }
             Self::EslintParityEslintRestSpreadSpacing(_) => {
                 Ok(Self::EslintParityEslintRestSpreadSpacing(
                     EslintParityEslintRestSpreadSpacing::from_configuration(value)?,
+                ))
+            }
+            Self::EslintParityEslintSemi(_) => {
+                Ok(Self::EslintParityEslintSemi(EslintParityEslintSemi::from_configuration(value)?))
+            }
+            Self::EslintParityEslintSemiSpacing(_) => Ok(Self::EslintParityEslintSemiSpacing(
+                EslintParityEslintSemiSpacing::from_configuration(value)?,
+            )),
+            Self::EslintParityEslintSemiStyle(_) => Ok(Self::EslintParityEslintSemiStyle(
+                EslintParityEslintSemiStyle::from_configuration(value)?,
+            )),
+            Self::EslintParityEslintSpaceBeforeBlocks(_) => {
+                Ok(Self::EslintParityEslintSpaceBeforeBlocks(
+                    EslintParityEslintSpaceBeforeBlocks::from_configuration(value)?,
+                ))
+            }
+            Self::EslintParityEslintSpaceBeforeFunctionParen(_) => {
+                Ok(Self::EslintParityEslintSpaceBeforeFunctionParen(
+                    EslintParityEslintSpaceBeforeFunctionParen::from_configuration(value)?,
+                ))
+            }
+            Self::EslintParityEslintSpaceInParens(_) => Ok(Self::EslintParityEslintSpaceInParens(
+                EslintParityEslintSpaceInParens::from_configuration(value)?,
+            )),
+            Self::EslintParityEslintSpaceInfixOps(_) => Ok(Self::EslintParityEslintSpaceInfixOps(
+                EslintParityEslintSpaceInfixOps::from_configuration(value)?,
+            )),
+            Self::EslintParityEslintSpaceUnaryOps(_) => Ok(Self::EslintParityEslintSpaceUnaryOps(
+                EslintParityEslintSpaceUnaryOps::from_configuration(value)?,
+            )),
+            Self::EslintParityEslintSpacedComment(_) => Ok(Self::EslintParityEslintSpacedComment(
+                EslintParityEslintSpacedComment::from_configuration(value)?,
+            )),
+            Self::EslintParityEslintStrict(_) => Ok(Self::EslintParityEslintStrict(
+                EslintParityEslintStrict::from_configuration(value)?,
+            )),
+            Self::EslintParityEslintSwitchColonSpacing(_) => {
+                Ok(Self::EslintParityEslintSwitchColonSpacing(
+                    EslintParityEslintSwitchColonSpacing::from_configuration(value)?,
+                ))
+            }
+            Self::EslintParityEslintTemplateCurlySpacing(_) => {
+                Ok(Self::EslintParityEslintTemplateCurlySpacing(
+                    EslintParityEslintTemplateCurlySpacing::from_configuration(value)?,
+                ))
+            }
+            Self::EslintParityEslintTemplateTagSpacing(_) => {
+                Ok(Self::EslintParityEslintTemplateTagSpacing(
+                    EslintParityEslintTemplateTagSpacing::from_configuration(value)?,
+                ))
+            }
+            Self::EslintParityEslintWrapIife(_) => Ok(Self::EslintParityEslintWrapIife(
+                EslintParityEslintWrapIife::from_configuration(value)?,
+            )),
+            Self::EslintParityEslintYieldStarSpacing(_) => {
+                Ok(Self::EslintParityEslintYieldStarSpacing(
+                    EslintParityEslintYieldStarSpacing::from_configuration(value)?,
+                ))
+            }
+            Self::EslintParityEslintReactDomNoUnknownProperty(_) => {
+                Ok(Self::EslintParityEslintReactDomNoUnknownProperty(
+                    EslintParityEslintReactDomNoUnknownProperty::from_configuration(value)?,
+                ))
+            }
+            Self::EslintParityEslintReactDomNoUnsafeTargetBlank(_) => {
+                Ok(Self::EslintParityEslintReactDomNoUnsafeTargetBlank(
+                    EslintParityEslintReactDomNoUnsafeTargetBlank::from_configuration(value)?,
+                ))
+            }
+            Self::EslintParityEslintReactJsxNoUselessFragment(_) => {
+                Ok(Self::EslintParityEslintReactJsxNoUselessFragment(
+                    EslintParityEslintReactJsxNoUselessFragment::from_configuration(value)?,
+                ))
+            }
+            Self::EslintParityEslintReactNoUnstableDefaultProps(_) => {
+                Ok(Self::EslintParityEslintReactNoUnstableDefaultProps(
+                    EslintParityEslintReactNoUnstableDefaultProps::from_configuration(value)?,
+                ))
+            }
+            Self::EslintParityJsxA11YLabelHasFor(_) => Ok(Self::EslintParityJsxA11YLabelHasFor(
+                EslintParityJsxA11YLabelHasFor::from_configuration(value)?,
+            )),
+            Self::EslintParityLaststanceReactNextJsxNoUselessFragment(_) => {
+                Ok(Self::EslintParityLaststanceReactNextJsxNoUselessFragment(
+                    EslintParityLaststanceReactNextJsxNoUselessFragment::from_configuration(value)?,
+                ))
+            }
+            Self::EslintParityLaststanceReactNextNoSetStatePropDrilling(_) => {
+                Ok(Self::EslintParityLaststanceReactNextNoSetStatePropDrilling(
+                    EslintParityLaststanceReactNextNoSetStatePropDrilling::from_configuration(
+                        value,
+                    )?,
+                ))
+            }
+            Self::EslintParitySortKeysCustomOrderExportObjectKeys(_) => {
+                Ok(Self::EslintParitySortKeysCustomOrderExportObjectKeys(
+                    EslintParitySortKeysCustomOrderExportObjectKeys::from_configuration(value)?,
+                ))
+            }
+            Self::EslintParitySortKeysCustomOrderImportObjectKeys(_) => {
+                Ok(Self::EslintParitySortKeysCustomOrderImportObjectKeys(
+                    EslintParitySortKeysCustomOrderImportObjectKeys::from_configuration(value)?,
+                ))
+            }
+            Self::EslintParitySortKeysCustomOrderObjectKeys(_) => {
+                Ok(Self::EslintParitySortKeysCustomOrderObjectKeys(
+                    EslintParitySortKeysCustomOrderObjectKeys::from_configuration(value)?,
+                ))
+            }
+            Self::EslintParitySortKeysCustomOrderTypeKeys(_) => {
+                Ok(Self::EslintParitySortKeysCustomOrderTypeKeys(
+                    EslintParitySortKeysCustomOrderTypeKeys::from_configuration(value)?,
+                ))
+            }
+            Self::EslintParitySortKeysFixSortKeysFix(_) => {
+                Ok(Self::EslintParitySortKeysFixSortKeysFix(
+                    EslintParitySortKeysFixSortKeysFix::from_configuration(value)?,
+                ))
+            }
+            Self::EslintParityStorybookNoUninstalledAddons(_) => {
+                Ok(Self::EslintParityStorybookNoUninstalledAddons(
+                    EslintParityStorybookNoUninstalledAddons::from_configuration(value)?,
+                ))
+            }
+            Self::EslintParityEslintReactXNoUnstableDefaultProps(_) => {
+                Ok(Self::EslintParityEslintReactXNoUnstableDefaultProps(
+                    EslintParityEslintReactXNoUnstableDefaultProps::from_configuration(value)?,
                 ))
             }
             _ => Ok(default_rule(self.id()).clone()),
@@ -13588,8 +20832,382 @@ impl RuleEnum {
             Self::VueValidDefineOptions(rule) => rule.run(node, ctx),
             Self::VueValidDefineProps(rule) => rule.run(node, ctx),
             Self::VueValidNextTick(rule) => rule.run(node, ctx),
+            Self::EslintParityBrowserSecurityDetectMixedContent(rule) => rule.run(node, ctx),
+            Self::EslintParityBrowserSecurityNoAllowArbitraryLoads(rule) => rule.run(node, ctx),
+            Self::EslintParityBrowserSecurityNoAngularBypassSanitization(rule) => {
+                rule.run(node, ctx)
+            }
+            Self::EslintParityBrowserSecurityNoClickjacking(rule) => rule.run(node, ctx),
+            Self::EslintParityBrowserSecurityNoClientSideAuthLogic(rule) => rule.run(node, ctx),
+            Self::EslintParityBrowserSecurityNoCookieAuthTokens(rule) => rule.run(node, ctx),
+            Self::EslintParityBrowserSecurityNoCredentialsInQueryParams(rule) => {
+                rule.run(node, ctx)
+            }
+            Self::EslintParityBrowserSecurityNoDisabledCertificateValidation(rule) => {
+                rule.run(node, ctx)
+            }
+            Self::EslintParityBrowserSecurityNoDocumentCookie(rule) => rule.run(node, ctx),
+            Self::EslintParityBrowserSecurityNoDynamicServiceWorkerUrl(rule) => rule.run(node, ctx),
+            Self::EslintParityBrowserSecurityNoEval(rule) => rule.run(node, ctx),
+            Self::EslintParityBrowserSecurityNoFilereaderInnerhtml(rule) => rule.run(node, ctx),
+            Self::EslintParityBrowserSecurityNoHttpUrls(rule) => rule.run(node, ctx),
+            Self::EslintParityBrowserSecurityNoIncompleteUrlSanitization(rule) => {
+                rule.run(node, ctx)
+            }
+            Self::EslintParityBrowserSecurityNoIneffectiveCspDirective(rule) => rule.run(node, ctx),
+            Self::EslintParityBrowserSecurityNoInnerhtml(rule) => rule.run(node, ctx),
+            Self::EslintParityBrowserSecurityNoInsecureRedirects(rule) => rule.run(node, ctx),
+            Self::EslintParityBrowserSecurityNoInsecureWebsocket(rule) => rule.run(node, ctx),
+            Self::EslintParityBrowserSecurityNoInvalidSriIntegrity(rule) => rule.run(node, ctx),
+            Self::EslintParityBrowserSecurityNoJavascriptUrl(rule) => rule.run(node, ctx),
+            Self::EslintParityBrowserSecurityNoJwtInStorage(rule) => rule.run(node, ctx),
+            Self::EslintParityBrowserSecurityNoMissingCorsCheck(rule) => rule.run(node, ctx),
+            Self::EslintParityBrowserSecurityNoMissingCsrfProtection(rule) => rule.run(node, ctx),
+            Self::EslintParityBrowserSecurityNoMissingSecurityHeaders(rule) => rule.run(node, ctx),
+            Self::EslintParityBrowserSecurityNoPasswordInUrl(rule) => rule.run(node, ctx),
+            Self::EslintParityBrowserSecurityNoPermissiveCors(rule) => rule.run(node, ctx),
+            Self::EslintParityBrowserSecurityNoPostmessageInnerhtml(rule) => rule.run(node, ctx),
+            Self::EslintParityBrowserSecurityNoPostmessageWildcardOrigin(rule) => {
+                rule.run(node, ctx)
+            }
+            Self::EslintParityBrowserSecurityNoSensitiveCookieJs(rule) => rule.run(node, ctx),
+            Self::EslintParityBrowserSecurityNoSensitiveDataInAnalytics(rule) => {
+                rule.run(node, ctx)
+            }
+            Self::EslintParityBrowserSecurityNoSensitiveDataInCache(rule) => rule.run(node, ctx),
+            Self::EslintParityBrowserSecurityNoSensitiveIndexeddb(rule) => rule.run(node, ctx),
+            Self::EslintParityBrowserSecurityNoSensitiveLocalstorage(rule) => rule.run(node, ctx),
+            Self::EslintParityBrowserSecurityNoSensitiveSessionstorage(rule) => rule.run(node, ctx),
+            Self::EslintParityBrowserSecurityNoTrackingWithoutConsent(rule) => rule.run(node, ctx),
+            Self::EslintParityBrowserSecurityNoUnencryptedTransmission(rule) => rule.run(node, ctx),
+            Self::EslintParityBrowserSecurityNoUnescapedUrlParameter(rule) => rule.run(node, ctx),
+            Self::EslintParityBrowserSecurityNoUnsafeDompurifyConfig(rule) => rule.run(node, ctx),
+            Self::EslintParityBrowserSecurityNoUnsafeEvalCsp(rule) => rule.run(node, ctx),
+            Self::EslintParityBrowserSecurityNoUnsafeInlineCsp(rule) => rule.run(node, ctx),
+            Self::EslintParityBrowserSecurityNoUnvalidatedDeeplinks(rule) => rule.run(node, ctx),
+            Self::EslintParityBrowserSecurityNoWebsocketEval(rule) => rule.run(node, ctx),
+            Self::EslintParityBrowserSecurityNoWebsocketInnerhtml(rule) => rule.run(node, ctx),
+            Self::EslintParityBrowserSecurityNoWorkerMessageInnerhtml(rule) => rule.run(node, ctx),
+            Self::EslintParityBrowserSecurityRequireBlobUrlRevocation(rule) => rule.run(node, ctx),
+            Self::EslintParityBrowserSecurityRequireCookieSecureAttrs(rule) => rule.run(node, ctx),
+            Self::EslintParityBrowserSecurityRequireCspHeaders(rule) => rule.run(node, ctx),
+            Self::EslintParityBrowserSecurityRequireCssEscape(rule) => rule.run(node, ctx),
+            Self::EslintParityBrowserSecurityRequireHttpsOnly(rule) => rule.run(node, ctx),
+            Self::EslintParityBrowserSecurityRequireMimeTypeValidation(rule) => rule.run(node, ctx),
+            Self::EslintParityBrowserSecurityRequirePostmessageOriginCheck(rule) => {
+                rule.run(node, ctx)
+            }
+            Self::EslintParityBrowserSecurityRequireSubresourceIntegrity(rule) => {
+                rule.run(node, ctx)
+            }
+            Self::EslintParityBrowserSecurityRequireUrlValidation(rule) => rule.run(node, ctx),
+            Self::EslintParityBrowserSecurityRequireWebsocketWss(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintArrayBracketNewline(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintArrayBracketSpacing(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintArrayElementNewline(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintArrowParens(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintArrowSpacing(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintBlockSpacing(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintBraceStyle(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintCallbackReturn(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintCamelcase(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintCommaDangle(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintCommaSpacing(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintCommaStyle(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintComputedPropertySpacing(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintConsistentReturn(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintConsistentThis(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintDotLocation(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintDotNotation(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintEolLast(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintFuncCallSpacing(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintFunctionCallArgumentNewline(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintFunctionParenNewline(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintGeneratorStarSpacing(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintGlobalRequire(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintHandleCallbackErr(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintIdBlacklist(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintImplicitArrowLinebreak(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintIndent(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintIndentLegacy(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintJsxQuotes(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintKeySpacing(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintKeywordSpacing(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintLineCommentPosition(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintLinebreakStyle(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintLinesAroundComment(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintLinesAroundDirective(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintLinesBetweenClassMembers(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintMaxLen(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintMaxStatementsPerLine(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintMultilineCommentStyle(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintMultilineTernary(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintNewParens(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintNewlineAfterVar(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintNewlineBeforeReturn(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintNewlinePerChainedCall(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintNoBufferConstructor(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintNoCatchShadow(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintNoConfusingArrow(rule) => rule.run(node, ctx),
             Self::EslintParityEslintNoDebugger(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintNoDupeArgs(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintNoExtraParens(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintNoExtraSemi(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintNoFloatingDecimal(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintNoInvalidThis(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintNoMixedOperators(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintNoMixedRequires(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintNoMixedSpacesAndTabs(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintNoMultiSpaces(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintNoMultipleEmptyLines(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintNoNativeReassign(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintNoNegatedInLhs(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintNoNewObject(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintNoNewRequire(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintNoNewSymbol(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintNoOctal(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintNoOctalEscape(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintNoPathConcat(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintNoProcessEnv(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintNoProcessExit(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintNoRestrictedModules(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintNoRestrictedSyntax(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintNoReturnAwait(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintNoSpacedFunc(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintNoSync(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintNoTabs(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintNoTrailingSpaces(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintNoUndefInit(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintNoWhitespaceBeforeProperty(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintNonblockStatementBodyPosition(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintObjectCurlyNewline(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintObjectCurlySpacing(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintObjectPropertyNewline(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintOneVarDeclarationPerLine(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintOperatorLinebreak(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintPaddedBlocks(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintPaddingLineBetweenStatements(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintPreferReflect(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintQuoteProps(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintQuotes(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintRequireAtomicUpdates(rule) => rule.run(node, ctx),
             Self::EslintParityEslintRestSpreadSpacing(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintSemi(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintSemiSpacing(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintSemiStyle(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintSpaceBeforeBlocks(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintSpaceBeforeFunctionParen(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintSpaceInParens(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintSpaceInfixOps(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintSpaceUnaryOps(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintSpacedComment(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintStrict(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintSwitchColonSpacing(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintTemplateCurlySpacing(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintTemplateTagSpacing(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintWrapIife(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintWrapRegex(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintYieldStarSpacing(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintReactDomNoDangerouslySetInnerhtml(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintReactDomNoDangerouslySetInnerhtmlWithChildren(rule) => {
+                rule.run(node, ctx)
+            }
+            Self::EslintParityEslintReactDomNoFindDomNode(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintReactDomNoFlushSync(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintReactDomNoHydrate(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintReactDomNoMissingButtonType(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintReactDomNoMissingIframeSandbox(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintReactDomNoRender(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintReactDomNoRenderReturnValue(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintReactDomNoScriptUrl(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintReactDomNoStringStyleProp(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintReactDomNoUnknownProperty(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintReactDomNoUnsafeIframeSandbox(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintReactDomNoUnsafeTargetBlank(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintReactDomNoUseFormState(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintReactDomNoVoidElementsWithChildren(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintReactJsxNoChildrenProp(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintReactJsxNoChildrenPropWithChildren(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintReactJsxNoCommentTextnodes(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintReactJsxNoKeyAfterSpread(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintReactJsxNoLeakedDollar(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintReactJsxNoLeakedSemicolon(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintReactJsxNoNamespace(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintReactJsxNoUselessFragment(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintReactNamingConventionContextName(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintReactNamingConventionIdName(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintReactNamingConventionRefName(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintReactNoAccessStateInSetstate(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintReactNoArrayIndexKey(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintReactNoChildrenCount(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintReactNoChildrenForEach(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintReactNoChildrenMap(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintReactNoChildrenOnly(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintReactNoChildrenToArray(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintReactNoClassComponent(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintReactNoCloneElement(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintReactNoComponentWillMount(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintReactNoComponentWillReceiveProps(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintReactNoComponentWillUpdate(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintReactNoContextProvider(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintReactNoCreateRef(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintReactNoDirectMutationState(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintReactNoDuplicateKey(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintReactNoForwardRef(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintReactNoMissingComponentDisplayName(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintReactNoMissingContextDisplayName(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintReactNoMissingKey(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintReactNoMisusedCaptureOwnerStack(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintReactNoNestedComponentDefinitions(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintReactNoNestedLazyComponentDeclarations(rule) => {
+                rule.run(node, ctx)
+            }
+            Self::EslintParityEslintReactNoSetStateInComponentDidMount(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintReactNoSetStateInComponentDidUpdate(rule) => {
+                rule.run(node, ctx)
+            }
+            Self::EslintParityEslintReactNoSetStateInComponentWillUpdate(rule) => {
+                rule.run(node, ctx)
+            }
+            Self::EslintParityEslintReactNoUnnecessaryUsePrefix(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintReactNoUnsafeComponentWillMount(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintReactNoUnsafeComponentWillReceiveProps(rule) => {
+                rule.run(node, ctx)
+            }
+            Self::EslintParityEslintReactNoUnsafeComponentWillUpdate(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintReactNoUnstableContextValue(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintReactNoUnstableDefaultProps(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintReactNoUnusedClassComponentMembers(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintReactNoUnusedState(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintReactNoUseContext(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintReactRscFunctionDefinition(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintReactWebApiNoLeakedEventListener(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintReactWebApiNoLeakedFetch(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintReactWebApiNoLeakedIntersectionObserver(rule) => {
+                rule.run(node, ctx)
+            }
+            Self::EslintParityEslintReactWebApiNoLeakedInterval(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintReactWebApiNoLeakedResizeObserver(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintReactWebApiNoLeakedTimeout(rule) => rule.run(node, ctx),
+            Self::EslintParityExpoNoDynamicEnvVar(rule) => rule.run(node, ctx),
+            Self::EslintParityExpoNoEnvVarDestructuring(rule) => rule.run(node, ctx),
+            Self::EslintParityExpoPreferBoxShadow(rule) => rule.run(node, ctx),
+            Self::EslintParityExpoUseDomExports(rule) => rule.run(node, ctx),
+            Self::EslintParityJsxA11YAccessibleEmoji(rule) => rule.run(node, ctx),
+            Self::EslintParityJsxA11YLabelHasFor(rule) => rule.run(node, ctx),
+            Self::EslintParityJsxA11YNoOnchange(rule) => rule.run(node, ctx),
+            Self::EslintParityLaststanceReactNextAllMemo(rule) => rule.run(node, ctx),
+            Self::EslintParityLaststanceReactNextJsxNoUselessFragment(rule) => rule.run(node, ctx),
+            Self::EslintParityLaststanceReactNextNoContextProvider(rule) => rule.run(node, ctx),
+            Self::EslintParityLaststanceReactNextNoDeoptUseCallback(rule) => rule.run(node, ctx),
+            Self::EslintParityLaststanceReactNextNoDeoptUseMemo(rule) => rule.run(node, ctx),
+            Self::EslintParityLaststanceReactNextNoDirectUseEffect(rule) => rule.run(node, ctx),
+            Self::EslintParityLaststanceReactNextNoDuplicateKey(rule) => rule.run(node, ctx),
+            Self::EslintParityLaststanceReactNextNoForwardRef(rule) => rule.run(node, ctx),
+            Self::EslintParityLaststanceReactNextNoJsxIife(rule) => rule.run(node, ctx),
+            Self::EslintParityLaststanceReactNextNoJsxWithoutReturn(rule) => rule.run(node, ctx),
+            Self::EslintParityLaststanceReactNextNoMissingButtonType(rule) => rule.run(node, ctx),
+            Self::EslintParityLaststanceReactNextNoMissingComponentDisplayName(rule) => {
+                rule.run(node, ctx)
+            }
+            Self::EslintParityLaststanceReactNextNoMissingKey(rule) => rule.run(node, ctx),
+            Self::EslintParityLaststanceReactNextNoNestedComponentDefinitions(rule) => {
+                rule.run(node, ctx)
+            }
+            Self::EslintParityLaststanceReactNextNoPropDrilling(rule) => rule.run(node, ctx),
+            Self::EslintParityLaststanceReactNextNoReactContext(rule) => rule.run(node, ctx),
+            Self::EslintParityLaststanceReactNextNoSetStatePropDrilling(rule) => {
+                rule.run(node, ctx)
+            }
+            Self::EslintParityLaststanceReactNextNoUseReducer(rule) => rule.run(node, ctx),
+            Self::EslintParityLaststanceReactNextPreferStableContextValue(rule) => {
+                rule.run(node, ctx)
+            }
+            Self::EslintParityLaststanceReactNextPreferUsecallbackForMemoizedComponent(rule) => {
+                rule.run(node, ctx)
+            }
+            Self::EslintParityLaststanceReactNextPreferUsecallbackMightWork(rule) => {
+                rule.run(node, ctx)
+            }
+            Self::EslintParityLaststanceReactNextPreferUsememoForMemoizedComponent(rule) => {
+                rule.run(node, ctx)
+            }
+            Self::EslintParityLaststanceReactNextPreferUsememoMightWork(rule) => {
+                rule.run(node, ctx)
+            }
+            Self::EslintParityNextjsNoLocationAssignRelativeDestination(rule) => {
+                rule.run(node, ctx)
+            }
+            Self::EslintParitySortKeysCustomOrderExportObjectKeys(rule) => rule.run(node, ctx),
+            Self::EslintParitySortKeysCustomOrderImportObjectKeys(rule) => rule.run(node, ctx),
+            Self::EslintParitySortKeysCustomOrderObjectKeys(rule) => rule.run(node, ctx),
+            Self::EslintParitySortKeysCustomOrderTypeKeys(rule) => rule.run(node, ctx),
+            Self::EslintParitySortKeysFixSortKeysFix(rule) => rule.run(node, ctx),
+            Self::EslintParityStorybookAwaitInteractions(rule) => rule.run(node, ctx),
+            Self::EslintParityStorybookContextInPlayFunction(rule) => rule.run(node, ctx),
+            Self::EslintParityStorybookCsfComponent(rule) => rule.run(node, ctx),
+            Self::EslintParityStorybookDefaultExports(rule) => rule.run(node, ctx),
+            Self::EslintParityStorybookHierarchySeparator(rule) => rule.run(node, ctx),
+            Self::EslintParityStorybookMetaSatisfiesType(rule) => rule.run(node, ctx),
+            Self::EslintParityStorybookNoRedundantStoryName(rule) => rule.run(node, ctx),
+            Self::EslintParityStorybookNoRendererPackages(rule) => rule.run(node, ctx),
+            Self::EslintParityStorybookNoStoriesOf(rule) => rule.run(node, ctx),
+            Self::EslintParityStorybookNoTitlePropertyInMeta(rule) => rule.run(node, ctx),
+            Self::EslintParityStorybookNoUninstalledAddons(rule) => rule.run(node, ctx),
+            Self::EslintParityStorybookPreferPascalCase(rule) => rule.run(node, ctx),
+            Self::EslintParityStorybookStaticCsfProperties(rule) => rule.run(node, ctx),
+            Self::EslintParityStorybookStoryExports(rule) => rule.run(node, ctx),
+            Self::EslintParityStorybookUseStorybookExpect(rule) => rule.run(node, ctx),
+            Self::EslintParityStorybookUseStorybookTestingLibrary(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintReactXNoAccessStateInSetstate(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintReactXNoArrayIndexKey(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintReactXNoChildrenCount(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintReactXNoChildrenForEach(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintReactXNoChildrenMap(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintReactXNoChildrenOnly(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintReactXNoChildrenToArray(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintReactXNoClassComponent(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintReactXNoCloneElement(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintReactXNoComponentWillMount(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintReactXNoComponentWillReceiveProps(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintReactXNoComponentWillUpdate(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintReactXNoContextProvider(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintReactXNoCreateRef(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintReactXNoDirectMutationState(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintReactXNoDuplicateKey(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintReactXNoForwardRef(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintReactXNoMissingComponentDisplayName(rule) => {
+                rule.run(node, ctx)
+            }
+            Self::EslintParityEslintReactXNoMissingContextDisplayName(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintReactXNoMissingKey(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintReactXNoMisusedCaptureOwnerStack(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintReactXNoNestedComponentDefinitions(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintReactXNoNestedLazyComponentDeclarations(rule) => {
+                rule.run(node, ctx)
+            }
+            Self::EslintParityEslintReactXNoSetStateInComponentDidMount(rule) => {
+                rule.run(node, ctx)
+            }
+            Self::EslintParityEslintReactXNoSetStateInComponentDidUpdate(rule) => {
+                rule.run(node, ctx)
+            }
+            Self::EslintParityEslintReactXNoSetStateInComponentWillUpdate(rule) => {
+                rule.run(node, ctx)
+            }
+            Self::EslintParityEslintReactXNoUnnecessaryUsePrefix(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintReactXNoUnsafeComponentWillMount(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintReactXNoUnsafeComponentWillReceiveProps(rule) => {
+                rule.run(node, ctx)
+            }
+            Self::EslintParityEslintReactXNoUnsafeComponentWillUpdate(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintReactXNoUnstableContextValue(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintReactXNoUnstableDefaultProps(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintReactXNoUnusedClassComponentMembers(rule) => {
+                rule.run(node, ctx)
+            }
+            Self::EslintParityEslintReactXNoUnusedState(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintReactXNoUseContext(rule) => rule.run(node, ctx),
         }
     }
     pub(crate) fn run<'a, const TIMINGS: bool>(
@@ -14496,8 +22114,364 @@ impl RuleEnum {
             Self::VueValidDefineOptions(rule) => rule.run_once(ctx),
             Self::VueValidDefineProps(rule) => rule.run_once(ctx),
             Self::VueValidNextTick(rule) => rule.run_once(ctx),
+            Self::EslintParityBrowserSecurityDetectMixedContent(rule) => rule.run_once(ctx),
+            Self::EslintParityBrowserSecurityNoAllowArbitraryLoads(rule) => rule.run_once(ctx),
+            Self::EslintParityBrowserSecurityNoAngularBypassSanitization(rule) => {
+                rule.run_once(ctx)
+            }
+            Self::EslintParityBrowserSecurityNoClickjacking(rule) => rule.run_once(ctx),
+            Self::EslintParityBrowserSecurityNoClientSideAuthLogic(rule) => rule.run_once(ctx),
+            Self::EslintParityBrowserSecurityNoCookieAuthTokens(rule) => rule.run_once(ctx),
+            Self::EslintParityBrowserSecurityNoCredentialsInQueryParams(rule) => rule.run_once(ctx),
+            Self::EslintParityBrowserSecurityNoDisabledCertificateValidation(rule) => {
+                rule.run_once(ctx)
+            }
+            Self::EslintParityBrowserSecurityNoDocumentCookie(rule) => rule.run_once(ctx),
+            Self::EslintParityBrowserSecurityNoDynamicServiceWorkerUrl(rule) => rule.run_once(ctx),
+            Self::EslintParityBrowserSecurityNoEval(rule) => rule.run_once(ctx),
+            Self::EslintParityBrowserSecurityNoFilereaderInnerhtml(rule) => rule.run_once(ctx),
+            Self::EslintParityBrowserSecurityNoHttpUrls(rule) => rule.run_once(ctx),
+            Self::EslintParityBrowserSecurityNoIncompleteUrlSanitization(rule) => {
+                rule.run_once(ctx)
+            }
+            Self::EslintParityBrowserSecurityNoIneffectiveCspDirective(rule) => rule.run_once(ctx),
+            Self::EslintParityBrowserSecurityNoInnerhtml(rule) => rule.run_once(ctx),
+            Self::EslintParityBrowserSecurityNoInsecureRedirects(rule) => rule.run_once(ctx),
+            Self::EslintParityBrowserSecurityNoInsecureWebsocket(rule) => rule.run_once(ctx),
+            Self::EslintParityBrowserSecurityNoInvalidSriIntegrity(rule) => rule.run_once(ctx),
+            Self::EslintParityBrowserSecurityNoJavascriptUrl(rule) => rule.run_once(ctx),
+            Self::EslintParityBrowserSecurityNoJwtInStorage(rule) => rule.run_once(ctx),
+            Self::EslintParityBrowserSecurityNoMissingCorsCheck(rule) => rule.run_once(ctx),
+            Self::EslintParityBrowserSecurityNoMissingCsrfProtection(rule) => rule.run_once(ctx),
+            Self::EslintParityBrowserSecurityNoMissingSecurityHeaders(rule) => rule.run_once(ctx),
+            Self::EslintParityBrowserSecurityNoPasswordInUrl(rule) => rule.run_once(ctx),
+            Self::EslintParityBrowserSecurityNoPermissiveCors(rule) => rule.run_once(ctx),
+            Self::EslintParityBrowserSecurityNoPostmessageInnerhtml(rule) => rule.run_once(ctx),
+            Self::EslintParityBrowserSecurityNoPostmessageWildcardOrigin(rule) => {
+                rule.run_once(ctx)
+            }
+            Self::EslintParityBrowserSecurityNoSensitiveCookieJs(rule) => rule.run_once(ctx),
+            Self::EslintParityBrowserSecurityNoSensitiveDataInAnalytics(rule) => rule.run_once(ctx),
+            Self::EslintParityBrowserSecurityNoSensitiveDataInCache(rule) => rule.run_once(ctx),
+            Self::EslintParityBrowserSecurityNoSensitiveIndexeddb(rule) => rule.run_once(ctx),
+            Self::EslintParityBrowserSecurityNoSensitiveLocalstorage(rule) => rule.run_once(ctx),
+            Self::EslintParityBrowserSecurityNoSensitiveSessionstorage(rule) => rule.run_once(ctx),
+            Self::EslintParityBrowserSecurityNoTrackingWithoutConsent(rule) => rule.run_once(ctx),
+            Self::EslintParityBrowserSecurityNoUnencryptedTransmission(rule) => rule.run_once(ctx),
+            Self::EslintParityBrowserSecurityNoUnescapedUrlParameter(rule) => rule.run_once(ctx),
+            Self::EslintParityBrowserSecurityNoUnsafeDompurifyConfig(rule) => rule.run_once(ctx),
+            Self::EslintParityBrowserSecurityNoUnsafeEvalCsp(rule) => rule.run_once(ctx),
+            Self::EslintParityBrowserSecurityNoUnsafeInlineCsp(rule) => rule.run_once(ctx),
+            Self::EslintParityBrowserSecurityNoUnvalidatedDeeplinks(rule) => rule.run_once(ctx),
+            Self::EslintParityBrowserSecurityNoWebsocketEval(rule) => rule.run_once(ctx),
+            Self::EslintParityBrowserSecurityNoWebsocketInnerhtml(rule) => rule.run_once(ctx),
+            Self::EslintParityBrowserSecurityNoWorkerMessageInnerhtml(rule) => rule.run_once(ctx),
+            Self::EslintParityBrowserSecurityRequireBlobUrlRevocation(rule) => rule.run_once(ctx),
+            Self::EslintParityBrowserSecurityRequireCookieSecureAttrs(rule) => rule.run_once(ctx),
+            Self::EslintParityBrowserSecurityRequireCspHeaders(rule) => rule.run_once(ctx),
+            Self::EslintParityBrowserSecurityRequireCssEscape(rule) => rule.run_once(ctx),
+            Self::EslintParityBrowserSecurityRequireHttpsOnly(rule) => rule.run_once(ctx),
+            Self::EslintParityBrowserSecurityRequireMimeTypeValidation(rule) => rule.run_once(ctx),
+            Self::EslintParityBrowserSecurityRequirePostmessageOriginCheck(rule) => {
+                rule.run_once(ctx)
+            }
+            Self::EslintParityBrowserSecurityRequireSubresourceIntegrity(rule) => {
+                rule.run_once(ctx)
+            }
+            Self::EslintParityBrowserSecurityRequireUrlValidation(rule) => rule.run_once(ctx),
+            Self::EslintParityBrowserSecurityRequireWebsocketWss(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintArrayBracketNewline(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintArrayBracketSpacing(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintArrayElementNewline(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintArrowParens(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintArrowSpacing(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintBlockSpacing(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintBraceStyle(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintCallbackReturn(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintCamelcase(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintCommaDangle(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintCommaSpacing(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintCommaStyle(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintComputedPropertySpacing(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintConsistentReturn(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintConsistentThis(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintDotLocation(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintDotNotation(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintEolLast(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintFuncCallSpacing(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintFunctionCallArgumentNewline(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintFunctionParenNewline(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintGeneratorStarSpacing(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintGlobalRequire(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintHandleCallbackErr(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintIdBlacklist(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintImplicitArrowLinebreak(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintIndent(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintIndentLegacy(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintJsxQuotes(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintKeySpacing(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintKeywordSpacing(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintLineCommentPosition(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintLinebreakStyle(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintLinesAroundComment(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintLinesAroundDirective(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintLinesBetweenClassMembers(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintMaxLen(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintMaxStatementsPerLine(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintMultilineCommentStyle(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintMultilineTernary(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintNewParens(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintNewlineAfterVar(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintNewlineBeforeReturn(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintNewlinePerChainedCall(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintNoBufferConstructor(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintNoCatchShadow(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintNoConfusingArrow(rule) => rule.run_once(ctx),
             Self::EslintParityEslintNoDebugger(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintNoDupeArgs(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintNoExtraParens(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintNoExtraSemi(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintNoFloatingDecimal(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintNoInvalidThis(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintNoMixedOperators(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintNoMixedRequires(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintNoMixedSpacesAndTabs(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintNoMultiSpaces(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintNoMultipleEmptyLines(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintNoNativeReassign(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintNoNegatedInLhs(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintNoNewObject(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintNoNewRequire(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintNoNewSymbol(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintNoOctal(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintNoOctalEscape(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintNoPathConcat(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintNoProcessEnv(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintNoProcessExit(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintNoRestrictedModules(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintNoRestrictedSyntax(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintNoReturnAwait(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintNoSpacedFunc(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintNoSync(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintNoTabs(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintNoTrailingSpaces(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintNoUndefInit(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintNoWhitespaceBeforeProperty(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintNonblockStatementBodyPosition(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintObjectCurlyNewline(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintObjectCurlySpacing(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintObjectPropertyNewline(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintOneVarDeclarationPerLine(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintOperatorLinebreak(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintPaddedBlocks(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintPaddingLineBetweenStatements(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintPreferReflect(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintQuoteProps(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintQuotes(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintRequireAtomicUpdates(rule) => rule.run_once(ctx),
             Self::EslintParityEslintRestSpreadSpacing(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintSemi(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintSemiSpacing(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintSemiStyle(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintSpaceBeforeBlocks(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintSpaceBeforeFunctionParen(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintSpaceInParens(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintSpaceInfixOps(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintSpaceUnaryOps(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintSpacedComment(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintStrict(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintSwitchColonSpacing(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintTemplateCurlySpacing(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintTemplateTagSpacing(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintWrapIife(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintWrapRegex(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintYieldStarSpacing(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintReactDomNoDangerouslySetInnerhtml(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintReactDomNoDangerouslySetInnerhtmlWithChildren(rule) => {
+                rule.run_once(ctx)
+            }
+            Self::EslintParityEslintReactDomNoFindDomNode(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintReactDomNoFlushSync(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintReactDomNoHydrate(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintReactDomNoMissingButtonType(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintReactDomNoMissingIframeSandbox(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintReactDomNoRender(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintReactDomNoRenderReturnValue(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintReactDomNoScriptUrl(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintReactDomNoStringStyleProp(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintReactDomNoUnknownProperty(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintReactDomNoUnsafeIframeSandbox(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintReactDomNoUnsafeTargetBlank(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintReactDomNoUseFormState(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintReactDomNoVoidElementsWithChildren(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintReactJsxNoChildrenProp(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintReactJsxNoChildrenPropWithChildren(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintReactJsxNoCommentTextnodes(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintReactJsxNoKeyAfterSpread(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintReactJsxNoLeakedDollar(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintReactJsxNoLeakedSemicolon(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintReactJsxNoNamespace(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintReactJsxNoUselessFragment(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintReactNamingConventionContextName(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintReactNamingConventionIdName(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintReactNamingConventionRefName(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintReactNoAccessStateInSetstate(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintReactNoArrayIndexKey(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintReactNoChildrenCount(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintReactNoChildrenForEach(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintReactNoChildrenMap(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintReactNoChildrenOnly(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintReactNoChildrenToArray(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintReactNoClassComponent(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintReactNoCloneElement(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintReactNoComponentWillMount(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintReactNoComponentWillReceiveProps(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintReactNoComponentWillUpdate(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintReactNoContextProvider(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintReactNoCreateRef(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintReactNoDirectMutationState(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintReactNoDuplicateKey(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintReactNoForwardRef(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintReactNoMissingComponentDisplayName(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintReactNoMissingContextDisplayName(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintReactNoMissingKey(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintReactNoMisusedCaptureOwnerStack(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintReactNoNestedComponentDefinitions(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintReactNoNestedLazyComponentDeclarations(rule) => {
+                rule.run_once(ctx)
+            }
+            Self::EslintParityEslintReactNoSetStateInComponentDidMount(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintReactNoSetStateInComponentDidUpdate(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintReactNoSetStateInComponentWillUpdate(rule) => {
+                rule.run_once(ctx)
+            }
+            Self::EslintParityEslintReactNoUnnecessaryUsePrefix(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintReactNoUnsafeComponentWillMount(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintReactNoUnsafeComponentWillReceiveProps(rule) => {
+                rule.run_once(ctx)
+            }
+            Self::EslintParityEslintReactNoUnsafeComponentWillUpdate(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintReactNoUnstableContextValue(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintReactNoUnstableDefaultProps(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintReactNoUnusedClassComponentMembers(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintReactNoUnusedState(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintReactNoUseContext(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintReactRscFunctionDefinition(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintReactWebApiNoLeakedEventListener(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintReactWebApiNoLeakedFetch(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintReactWebApiNoLeakedIntersectionObserver(rule) => {
+                rule.run_once(ctx)
+            }
+            Self::EslintParityEslintReactWebApiNoLeakedInterval(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintReactWebApiNoLeakedResizeObserver(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintReactWebApiNoLeakedTimeout(rule) => rule.run_once(ctx),
+            Self::EslintParityExpoNoDynamicEnvVar(rule) => rule.run_once(ctx),
+            Self::EslintParityExpoNoEnvVarDestructuring(rule) => rule.run_once(ctx),
+            Self::EslintParityExpoPreferBoxShadow(rule) => rule.run_once(ctx),
+            Self::EslintParityExpoUseDomExports(rule) => rule.run_once(ctx),
+            Self::EslintParityJsxA11YAccessibleEmoji(rule) => rule.run_once(ctx),
+            Self::EslintParityJsxA11YLabelHasFor(rule) => rule.run_once(ctx),
+            Self::EslintParityJsxA11YNoOnchange(rule) => rule.run_once(ctx),
+            Self::EslintParityLaststanceReactNextAllMemo(rule) => rule.run_once(ctx),
+            Self::EslintParityLaststanceReactNextJsxNoUselessFragment(rule) => rule.run_once(ctx),
+            Self::EslintParityLaststanceReactNextNoContextProvider(rule) => rule.run_once(ctx),
+            Self::EslintParityLaststanceReactNextNoDeoptUseCallback(rule) => rule.run_once(ctx),
+            Self::EslintParityLaststanceReactNextNoDeoptUseMemo(rule) => rule.run_once(ctx),
+            Self::EslintParityLaststanceReactNextNoDirectUseEffect(rule) => rule.run_once(ctx),
+            Self::EslintParityLaststanceReactNextNoDuplicateKey(rule) => rule.run_once(ctx),
+            Self::EslintParityLaststanceReactNextNoForwardRef(rule) => rule.run_once(ctx),
+            Self::EslintParityLaststanceReactNextNoJsxIife(rule) => rule.run_once(ctx),
+            Self::EslintParityLaststanceReactNextNoJsxWithoutReturn(rule) => rule.run_once(ctx),
+            Self::EslintParityLaststanceReactNextNoMissingButtonType(rule) => rule.run_once(ctx),
+            Self::EslintParityLaststanceReactNextNoMissingComponentDisplayName(rule) => {
+                rule.run_once(ctx)
+            }
+            Self::EslintParityLaststanceReactNextNoMissingKey(rule) => rule.run_once(ctx),
+            Self::EslintParityLaststanceReactNextNoNestedComponentDefinitions(rule) => {
+                rule.run_once(ctx)
+            }
+            Self::EslintParityLaststanceReactNextNoPropDrilling(rule) => rule.run_once(ctx),
+            Self::EslintParityLaststanceReactNextNoReactContext(rule) => rule.run_once(ctx),
+            Self::EslintParityLaststanceReactNextNoSetStatePropDrilling(rule) => rule.run_once(ctx),
+            Self::EslintParityLaststanceReactNextNoUseReducer(rule) => rule.run_once(ctx),
+            Self::EslintParityLaststanceReactNextPreferStableContextValue(rule) => {
+                rule.run_once(ctx)
+            }
+            Self::EslintParityLaststanceReactNextPreferUsecallbackForMemoizedComponent(rule) => {
+                rule.run_once(ctx)
+            }
+            Self::EslintParityLaststanceReactNextPreferUsecallbackMightWork(rule) => {
+                rule.run_once(ctx)
+            }
+            Self::EslintParityLaststanceReactNextPreferUsememoForMemoizedComponent(rule) => {
+                rule.run_once(ctx)
+            }
+            Self::EslintParityLaststanceReactNextPreferUsememoMightWork(rule) => rule.run_once(ctx),
+            Self::EslintParityNextjsNoLocationAssignRelativeDestination(rule) => rule.run_once(ctx),
+            Self::EslintParitySortKeysCustomOrderExportObjectKeys(rule) => rule.run_once(ctx),
+            Self::EslintParitySortKeysCustomOrderImportObjectKeys(rule) => rule.run_once(ctx),
+            Self::EslintParitySortKeysCustomOrderObjectKeys(rule) => rule.run_once(ctx),
+            Self::EslintParitySortKeysCustomOrderTypeKeys(rule) => rule.run_once(ctx),
+            Self::EslintParitySortKeysFixSortKeysFix(rule) => rule.run_once(ctx),
+            Self::EslintParityStorybookAwaitInteractions(rule) => rule.run_once(ctx),
+            Self::EslintParityStorybookContextInPlayFunction(rule) => rule.run_once(ctx),
+            Self::EslintParityStorybookCsfComponent(rule) => rule.run_once(ctx),
+            Self::EslintParityStorybookDefaultExports(rule) => rule.run_once(ctx),
+            Self::EslintParityStorybookHierarchySeparator(rule) => rule.run_once(ctx),
+            Self::EslintParityStorybookMetaSatisfiesType(rule) => rule.run_once(ctx),
+            Self::EslintParityStorybookNoRedundantStoryName(rule) => rule.run_once(ctx),
+            Self::EslintParityStorybookNoRendererPackages(rule) => rule.run_once(ctx),
+            Self::EslintParityStorybookNoStoriesOf(rule) => rule.run_once(ctx),
+            Self::EslintParityStorybookNoTitlePropertyInMeta(rule) => rule.run_once(ctx),
+            Self::EslintParityStorybookNoUninstalledAddons(rule) => rule.run_once(ctx),
+            Self::EslintParityStorybookPreferPascalCase(rule) => rule.run_once(ctx),
+            Self::EslintParityStorybookStaticCsfProperties(rule) => rule.run_once(ctx),
+            Self::EslintParityStorybookStoryExports(rule) => rule.run_once(ctx),
+            Self::EslintParityStorybookUseStorybookExpect(rule) => rule.run_once(ctx),
+            Self::EslintParityStorybookUseStorybookTestingLibrary(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintReactXNoAccessStateInSetstate(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintReactXNoArrayIndexKey(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintReactXNoChildrenCount(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintReactXNoChildrenForEach(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintReactXNoChildrenMap(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintReactXNoChildrenOnly(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintReactXNoChildrenToArray(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintReactXNoClassComponent(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintReactXNoCloneElement(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintReactXNoComponentWillMount(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintReactXNoComponentWillReceiveProps(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintReactXNoComponentWillUpdate(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintReactXNoContextProvider(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintReactXNoCreateRef(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintReactXNoDirectMutationState(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintReactXNoDuplicateKey(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintReactXNoForwardRef(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintReactXNoMissingComponentDisplayName(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintReactXNoMissingContextDisplayName(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintReactXNoMissingKey(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintReactXNoMisusedCaptureOwnerStack(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintReactXNoNestedComponentDefinitions(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintReactXNoNestedLazyComponentDeclarations(rule) => {
+                rule.run_once(ctx)
+            }
+            Self::EslintParityEslintReactXNoSetStateInComponentDidMount(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintReactXNoSetStateInComponentDidUpdate(rule) => {
+                rule.run_once(ctx)
+            }
+            Self::EslintParityEslintReactXNoSetStateInComponentWillUpdate(rule) => {
+                rule.run_once(ctx)
+            }
+            Self::EslintParityEslintReactXNoUnnecessaryUsePrefix(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintReactXNoUnsafeComponentWillMount(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintReactXNoUnsafeComponentWillReceiveProps(rule) => {
+                rule.run_once(ctx)
+            }
+            Self::EslintParityEslintReactXNoUnsafeComponentWillUpdate(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintReactXNoUnstableContextValue(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintReactXNoUnstableDefaultProps(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintReactXNoUnusedClassComponentMembers(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintReactXNoUnusedState(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintReactXNoUseContext(rule) => rule.run_once(ctx),
         }
     }
     pub(crate) fn run_once<const TIMINGS: bool>(
@@ -15402,8 +23376,404 @@ impl RuleEnum {
             Self::VueValidDefineOptions(rule) => rule.should_run(ctx),
             Self::VueValidDefineProps(rule) => rule.should_run(ctx),
             Self::VueValidNextTick(rule) => rule.should_run(ctx),
+            Self::EslintParityBrowserSecurityDetectMixedContent(rule) => rule.should_run(ctx),
+            Self::EslintParityBrowserSecurityNoAllowArbitraryLoads(rule) => rule.should_run(ctx),
+            Self::EslintParityBrowserSecurityNoAngularBypassSanitization(rule) => {
+                rule.should_run(ctx)
+            }
+            Self::EslintParityBrowserSecurityNoClickjacking(rule) => rule.should_run(ctx),
+            Self::EslintParityBrowserSecurityNoClientSideAuthLogic(rule) => rule.should_run(ctx),
+            Self::EslintParityBrowserSecurityNoCookieAuthTokens(rule) => rule.should_run(ctx),
+            Self::EslintParityBrowserSecurityNoCredentialsInQueryParams(rule) => {
+                rule.should_run(ctx)
+            }
+            Self::EslintParityBrowserSecurityNoDisabledCertificateValidation(rule) => {
+                rule.should_run(ctx)
+            }
+            Self::EslintParityBrowserSecurityNoDocumentCookie(rule) => rule.should_run(ctx),
+            Self::EslintParityBrowserSecurityNoDynamicServiceWorkerUrl(rule) => {
+                rule.should_run(ctx)
+            }
+            Self::EslintParityBrowserSecurityNoEval(rule) => rule.should_run(ctx),
+            Self::EslintParityBrowserSecurityNoFilereaderInnerhtml(rule) => rule.should_run(ctx),
+            Self::EslintParityBrowserSecurityNoHttpUrls(rule) => rule.should_run(ctx),
+            Self::EslintParityBrowserSecurityNoIncompleteUrlSanitization(rule) => {
+                rule.should_run(ctx)
+            }
+            Self::EslintParityBrowserSecurityNoIneffectiveCspDirective(rule) => {
+                rule.should_run(ctx)
+            }
+            Self::EslintParityBrowserSecurityNoInnerhtml(rule) => rule.should_run(ctx),
+            Self::EslintParityBrowserSecurityNoInsecureRedirects(rule) => rule.should_run(ctx),
+            Self::EslintParityBrowserSecurityNoInsecureWebsocket(rule) => rule.should_run(ctx),
+            Self::EslintParityBrowserSecurityNoInvalidSriIntegrity(rule) => rule.should_run(ctx),
+            Self::EslintParityBrowserSecurityNoJavascriptUrl(rule) => rule.should_run(ctx),
+            Self::EslintParityBrowserSecurityNoJwtInStorage(rule) => rule.should_run(ctx),
+            Self::EslintParityBrowserSecurityNoMissingCorsCheck(rule) => rule.should_run(ctx),
+            Self::EslintParityBrowserSecurityNoMissingCsrfProtection(rule) => rule.should_run(ctx),
+            Self::EslintParityBrowserSecurityNoMissingSecurityHeaders(rule) => rule.should_run(ctx),
+            Self::EslintParityBrowserSecurityNoPasswordInUrl(rule) => rule.should_run(ctx),
+            Self::EslintParityBrowserSecurityNoPermissiveCors(rule) => rule.should_run(ctx),
+            Self::EslintParityBrowserSecurityNoPostmessageInnerhtml(rule) => rule.should_run(ctx),
+            Self::EslintParityBrowserSecurityNoPostmessageWildcardOrigin(rule) => {
+                rule.should_run(ctx)
+            }
+            Self::EslintParityBrowserSecurityNoSensitiveCookieJs(rule) => rule.should_run(ctx),
+            Self::EslintParityBrowserSecurityNoSensitiveDataInAnalytics(rule) => {
+                rule.should_run(ctx)
+            }
+            Self::EslintParityBrowserSecurityNoSensitiveDataInCache(rule) => rule.should_run(ctx),
+            Self::EslintParityBrowserSecurityNoSensitiveIndexeddb(rule) => rule.should_run(ctx),
+            Self::EslintParityBrowserSecurityNoSensitiveLocalstorage(rule) => rule.should_run(ctx),
+            Self::EslintParityBrowserSecurityNoSensitiveSessionstorage(rule) => {
+                rule.should_run(ctx)
+            }
+            Self::EslintParityBrowserSecurityNoTrackingWithoutConsent(rule) => rule.should_run(ctx),
+            Self::EslintParityBrowserSecurityNoUnencryptedTransmission(rule) => {
+                rule.should_run(ctx)
+            }
+            Self::EslintParityBrowserSecurityNoUnescapedUrlParameter(rule) => rule.should_run(ctx),
+            Self::EslintParityBrowserSecurityNoUnsafeDompurifyConfig(rule) => rule.should_run(ctx),
+            Self::EslintParityBrowserSecurityNoUnsafeEvalCsp(rule) => rule.should_run(ctx),
+            Self::EslintParityBrowserSecurityNoUnsafeInlineCsp(rule) => rule.should_run(ctx),
+            Self::EslintParityBrowserSecurityNoUnvalidatedDeeplinks(rule) => rule.should_run(ctx),
+            Self::EslintParityBrowserSecurityNoWebsocketEval(rule) => rule.should_run(ctx),
+            Self::EslintParityBrowserSecurityNoWebsocketInnerhtml(rule) => rule.should_run(ctx),
+            Self::EslintParityBrowserSecurityNoWorkerMessageInnerhtml(rule) => rule.should_run(ctx),
+            Self::EslintParityBrowserSecurityRequireBlobUrlRevocation(rule) => rule.should_run(ctx),
+            Self::EslintParityBrowserSecurityRequireCookieSecureAttrs(rule) => rule.should_run(ctx),
+            Self::EslintParityBrowserSecurityRequireCspHeaders(rule) => rule.should_run(ctx),
+            Self::EslintParityBrowserSecurityRequireCssEscape(rule) => rule.should_run(ctx),
+            Self::EslintParityBrowserSecurityRequireHttpsOnly(rule) => rule.should_run(ctx),
+            Self::EslintParityBrowserSecurityRequireMimeTypeValidation(rule) => {
+                rule.should_run(ctx)
+            }
+            Self::EslintParityBrowserSecurityRequirePostmessageOriginCheck(rule) => {
+                rule.should_run(ctx)
+            }
+            Self::EslintParityBrowserSecurityRequireSubresourceIntegrity(rule) => {
+                rule.should_run(ctx)
+            }
+            Self::EslintParityBrowserSecurityRequireUrlValidation(rule) => rule.should_run(ctx),
+            Self::EslintParityBrowserSecurityRequireWebsocketWss(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintArrayBracketNewline(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintArrayBracketSpacing(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintArrayElementNewline(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintArrowParens(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintArrowSpacing(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintBlockSpacing(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintBraceStyle(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintCallbackReturn(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintCamelcase(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintCommaDangle(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintCommaSpacing(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintCommaStyle(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintComputedPropertySpacing(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintConsistentReturn(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintConsistentThis(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintDotLocation(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintDotNotation(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintEolLast(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintFuncCallSpacing(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintFunctionCallArgumentNewline(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintFunctionParenNewline(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintGeneratorStarSpacing(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintGlobalRequire(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintHandleCallbackErr(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintIdBlacklist(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintImplicitArrowLinebreak(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintIndent(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintIndentLegacy(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintJsxQuotes(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintKeySpacing(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintKeywordSpacing(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintLineCommentPosition(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintLinebreakStyle(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintLinesAroundComment(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintLinesAroundDirective(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintLinesBetweenClassMembers(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintMaxLen(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintMaxStatementsPerLine(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintMultilineCommentStyle(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintMultilineTernary(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintNewParens(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintNewlineAfterVar(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintNewlineBeforeReturn(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintNewlinePerChainedCall(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintNoBufferConstructor(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintNoCatchShadow(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintNoConfusingArrow(rule) => rule.should_run(ctx),
             Self::EslintParityEslintNoDebugger(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintNoDupeArgs(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintNoExtraParens(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintNoExtraSemi(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintNoFloatingDecimal(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintNoInvalidThis(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintNoMixedOperators(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintNoMixedRequires(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintNoMixedSpacesAndTabs(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintNoMultiSpaces(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintNoMultipleEmptyLines(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintNoNativeReassign(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintNoNegatedInLhs(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintNoNewObject(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintNoNewRequire(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintNoNewSymbol(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintNoOctal(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintNoOctalEscape(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintNoPathConcat(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintNoProcessEnv(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintNoProcessExit(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintNoRestrictedModules(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintNoRestrictedSyntax(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintNoReturnAwait(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintNoSpacedFunc(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintNoSync(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintNoTabs(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintNoTrailingSpaces(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintNoUndefInit(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintNoWhitespaceBeforeProperty(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintNonblockStatementBodyPosition(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintObjectCurlyNewline(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintObjectCurlySpacing(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintObjectPropertyNewline(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintOneVarDeclarationPerLine(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintOperatorLinebreak(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintPaddedBlocks(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintPaddingLineBetweenStatements(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintPreferReflect(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintQuoteProps(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintQuotes(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintRequireAtomicUpdates(rule) => rule.should_run(ctx),
             Self::EslintParityEslintRestSpreadSpacing(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintSemi(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintSemiSpacing(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintSemiStyle(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintSpaceBeforeBlocks(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintSpaceBeforeFunctionParen(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintSpaceInParens(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintSpaceInfixOps(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintSpaceUnaryOps(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintSpacedComment(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintStrict(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintSwitchColonSpacing(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintTemplateCurlySpacing(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintTemplateTagSpacing(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintWrapIife(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintWrapRegex(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintYieldStarSpacing(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintReactDomNoDangerouslySetInnerhtml(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintReactDomNoDangerouslySetInnerhtmlWithChildren(rule) => {
+                rule.should_run(ctx)
+            }
+            Self::EslintParityEslintReactDomNoFindDomNode(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintReactDomNoFlushSync(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintReactDomNoHydrate(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintReactDomNoMissingButtonType(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintReactDomNoMissingIframeSandbox(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintReactDomNoRender(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintReactDomNoRenderReturnValue(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintReactDomNoScriptUrl(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintReactDomNoStringStyleProp(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintReactDomNoUnknownProperty(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintReactDomNoUnsafeIframeSandbox(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintReactDomNoUnsafeTargetBlank(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintReactDomNoUseFormState(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintReactDomNoVoidElementsWithChildren(rule) => {
+                rule.should_run(ctx)
+            }
+            Self::EslintParityEslintReactJsxNoChildrenProp(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintReactJsxNoChildrenPropWithChildren(rule) => {
+                rule.should_run(ctx)
+            }
+            Self::EslintParityEslintReactJsxNoCommentTextnodes(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintReactJsxNoKeyAfterSpread(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintReactJsxNoLeakedDollar(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintReactJsxNoLeakedSemicolon(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintReactJsxNoNamespace(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintReactJsxNoUselessFragment(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintReactNamingConventionContextName(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintReactNamingConventionIdName(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintReactNamingConventionRefName(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintReactNoAccessStateInSetstate(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintReactNoArrayIndexKey(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintReactNoChildrenCount(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintReactNoChildrenForEach(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintReactNoChildrenMap(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintReactNoChildrenOnly(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintReactNoChildrenToArray(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintReactNoClassComponent(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintReactNoCloneElement(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintReactNoComponentWillMount(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintReactNoComponentWillReceiveProps(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintReactNoComponentWillUpdate(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintReactNoContextProvider(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintReactNoCreateRef(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintReactNoDirectMutationState(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintReactNoDuplicateKey(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintReactNoForwardRef(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintReactNoMissingComponentDisplayName(rule) => {
+                rule.should_run(ctx)
+            }
+            Self::EslintParityEslintReactNoMissingContextDisplayName(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintReactNoMissingKey(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintReactNoMisusedCaptureOwnerStack(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintReactNoNestedComponentDefinitions(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintReactNoNestedLazyComponentDeclarations(rule) => {
+                rule.should_run(ctx)
+            }
+            Self::EslintParityEslintReactNoSetStateInComponentDidMount(rule) => {
+                rule.should_run(ctx)
+            }
+            Self::EslintParityEslintReactNoSetStateInComponentDidUpdate(rule) => {
+                rule.should_run(ctx)
+            }
+            Self::EslintParityEslintReactNoSetStateInComponentWillUpdate(rule) => {
+                rule.should_run(ctx)
+            }
+            Self::EslintParityEslintReactNoUnnecessaryUsePrefix(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintReactNoUnsafeComponentWillMount(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintReactNoUnsafeComponentWillReceiveProps(rule) => {
+                rule.should_run(ctx)
+            }
+            Self::EslintParityEslintReactNoUnsafeComponentWillUpdate(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintReactNoUnstableContextValue(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintReactNoUnstableDefaultProps(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintReactNoUnusedClassComponentMembers(rule) => {
+                rule.should_run(ctx)
+            }
+            Self::EslintParityEslintReactNoUnusedState(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintReactNoUseContext(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintReactRscFunctionDefinition(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintReactWebApiNoLeakedEventListener(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintReactWebApiNoLeakedFetch(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintReactWebApiNoLeakedIntersectionObserver(rule) => {
+                rule.should_run(ctx)
+            }
+            Self::EslintParityEslintReactWebApiNoLeakedInterval(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintReactWebApiNoLeakedResizeObserver(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintReactWebApiNoLeakedTimeout(rule) => rule.should_run(ctx),
+            Self::EslintParityExpoNoDynamicEnvVar(rule) => rule.should_run(ctx),
+            Self::EslintParityExpoNoEnvVarDestructuring(rule) => rule.should_run(ctx),
+            Self::EslintParityExpoPreferBoxShadow(rule) => rule.should_run(ctx),
+            Self::EslintParityExpoUseDomExports(rule) => rule.should_run(ctx),
+            Self::EslintParityJsxA11YAccessibleEmoji(rule) => rule.should_run(ctx),
+            Self::EslintParityJsxA11YLabelHasFor(rule) => rule.should_run(ctx),
+            Self::EslintParityJsxA11YNoOnchange(rule) => rule.should_run(ctx),
+            Self::EslintParityLaststanceReactNextAllMemo(rule) => rule.should_run(ctx),
+            Self::EslintParityLaststanceReactNextJsxNoUselessFragment(rule) => rule.should_run(ctx),
+            Self::EslintParityLaststanceReactNextNoContextProvider(rule) => rule.should_run(ctx),
+            Self::EslintParityLaststanceReactNextNoDeoptUseCallback(rule) => rule.should_run(ctx),
+            Self::EslintParityLaststanceReactNextNoDeoptUseMemo(rule) => rule.should_run(ctx),
+            Self::EslintParityLaststanceReactNextNoDirectUseEffect(rule) => rule.should_run(ctx),
+            Self::EslintParityLaststanceReactNextNoDuplicateKey(rule) => rule.should_run(ctx),
+            Self::EslintParityLaststanceReactNextNoForwardRef(rule) => rule.should_run(ctx),
+            Self::EslintParityLaststanceReactNextNoJsxIife(rule) => rule.should_run(ctx),
+            Self::EslintParityLaststanceReactNextNoJsxWithoutReturn(rule) => rule.should_run(ctx),
+            Self::EslintParityLaststanceReactNextNoMissingButtonType(rule) => rule.should_run(ctx),
+            Self::EslintParityLaststanceReactNextNoMissingComponentDisplayName(rule) => {
+                rule.should_run(ctx)
+            }
+            Self::EslintParityLaststanceReactNextNoMissingKey(rule) => rule.should_run(ctx),
+            Self::EslintParityLaststanceReactNextNoNestedComponentDefinitions(rule) => {
+                rule.should_run(ctx)
+            }
+            Self::EslintParityLaststanceReactNextNoPropDrilling(rule) => rule.should_run(ctx),
+            Self::EslintParityLaststanceReactNextNoReactContext(rule) => rule.should_run(ctx),
+            Self::EslintParityLaststanceReactNextNoSetStatePropDrilling(rule) => {
+                rule.should_run(ctx)
+            }
+            Self::EslintParityLaststanceReactNextNoUseReducer(rule) => rule.should_run(ctx),
+            Self::EslintParityLaststanceReactNextPreferStableContextValue(rule) => {
+                rule.should_run(ctx)
+            }
+            Self::EslintParityLaststanceReactNextPreferUsecallbackForMemoizedComponent(rule) => {
+                rule.should_run(ctx)
+            }
+            Self::EslintParityLaststanceReactNextPreferUsecallbackMightWork(rule) => {
+                rule.should_run(ctx)
+            }
+            Self::EslintParityLaststanceReactNextPreferUsememoForMemoizedComponent(rule) => {
+                rule.should_run(ctx)
+            }
+            Self::EslintParityLaststanceReactNextPreferUsememoMightWork(rule) => {
+                rule.should_run(ctx)
+            }
+            Self::EslintParityNextjsNoLocationAssignRelativeDestination(rule) => {
+                rule.should_run(ctx)
+            }
+            Self::EslintParitySortKeysCustomOrderExportObjectKeys(rule) => rule.should_run(ctx),
+            Self::EslintParitySortKeysCustomOrderImportObjectKeys(rule) => rule.should_run(ctx),
+            Self::EslintParitySortKeysCustomOrderObjectKeys(rule) => rule.should_run(ctx),
+            Self::EslintParitySortKeysCustomOrderTypeKeys(rule) => rule.should_run(ctx),
+            Self::EslintParitySortKeysFixSortKeysFix(rule) => rule.should_run(ctx),
+            Self::EslintParityStorybookAwaitInteractions(rule) => rule.should_run(ctx),
+            Self::EslintParityStorybookContextInPlayFunction(rule) => rule.should_run(ctx),
+            Self::EslintParityStorybookCsfComponent(rule) => rule.should_run(ctx),
+            Self::EslintParityStorybookDefaultExports(rule) => rule.should_run(ctx),
+            Self::EslintParityStorybookHierarchySeparator(rule) => rule.should_run(ctx),
+            Self::EslintParityStorybookMetaSatisfiesType(rule) => rule.should_run(ctx),
+            Self::EslintParityStorybookNoRedundantStoryName(rule) => rule.should_run(ctx),
+            Self::EslintParityStorybookNoRendererPackages(rule) => rule.should_run(ctx),
+            Self::EslintParityStorybookNoStoriesOf(rule) => rule.should_run(ctx),
+            Self::EslintParityStorybookNoTitlePropertyInMeta(rule) => rule.should_run(ctx),
+            Self::EslintParityStorybookNoUninstalledAddons(rule) => rule.should_run(ctx),
+            Self::EslintParityStorybookPreferPascalCase(rule) => rule.should_run(ctx),
+            Self::EslintParityStorybookStaticCsfProperties(rule) => rule.should_run(ctx),
+            Self::EslintParityStorybookStoryExports(rule) => rule.should_run(ctx),
+            Self::EslintParityStorybookUseStorybookExpect(rule) => rule.should_run(ctx),
+            Self::EslintParityStorybookUseStorybookTestingLibrary(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintReactXNoAccessStateInSetstate(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintReactXNoArrayIndexKey(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintReactXNoChildrenCount(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintReactXNoChildrenForEach(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintReactXNoChildrenMap(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintReactXNoChildrenOnly(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintReactXNoChildrenToArray(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintReactXNoClassComponent(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintReactXNoCloneElement(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintReactXNoComponentWillMount(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintReactXNoComponentWillReceiveProps(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintReactXNoComponentWillUpdate(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintReactXNoContextProvider(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintReactXNoCreateRef(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintReactXNoDirectMutationState(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintReactXNoDuplicateKey(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintReactXNoForwardRef(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintReactXNoMissingComponentDisplayName(rule) => {
+                rule.should_run(ctx)
+            }
+            Self::EslintParityEslintReactXNoMissingContextDisplayName(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintReactXNoMissingKey(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintReactXNoMisusedCaptureOwnerStack(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintReactXNoNestedComponentDefinitions(rule) => {
+                rule.should_run(ctx)
+            }
+            Self::EslintParityEslintReactXNoNestedLazyComponentDeclarations(rule) => {
+                rule.should_run(ctx)
+            }
+            Self::EslintParityEslintReactXNoSetStateInComponentDidMount(rule) => {
+                rule.should_run(ctx)
+            }
+            Self::EslintParityEslintReactXNoSetStateInComponentDidUpdate(rule) => {
+                rule.should_run(ctx)
+            }
+            Self::EslintParityEslintReactXNoSetStateInComponentWillUpdate(rule) => {
+                rule.should_run(ctx)
+            }
+            Self::EslintParityEslintReactXNoUnnecessaryUsePrefix(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintReactXNoUnsafeComponentWillMount(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintReactXNoUnsafeComponentWillReceiveProps(rule) => {
+                rule.should_run(ctx)
+            }
+            Self::EslintParityEslintReactXNoUnsafeComponentWillUpdate(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintReactXNoUnstableContextValue(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintReactXNoUnstableDefaultProps(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintReactXNoUnusedClassComponentMembers(rule) => {
+                rule.should_run(ctx)
+            }
+            Self::EslintParityEslintReactXNoUnusedState(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintReactXNoUseContext(rule) => rule.should_run(ctx),
         }
     }
     #[doc = r" Whether this rule comes from `ESLINT_PARITY_RULES`. Their IDs follow the upstream ones."]
@@ -16448,9 +24818,813 @@ impl RuleEnum {
             Self::VueValidDefineOptions(_) => VueValidDefineOptions::FLAGS,
             Self::VueValidDefineProps(_) => VueValidDefineProps::FLAGS,
             Self::VueValidNextTick(_) => VueValidNextTick::FLAGS,
+            Self::EslintParityBrowserSecurityDetectMixedContent(_) => {
+                EslintParityBrowserSecurityDetectMixedContent::FLAGS
+            }
+            Self::EslintParityBrowserSecurityNoAllowArbitraryLoads(_) => {
+                EslintParityBrowserSecurityNoAllowArbitraryLoads::FLAGS
+            }
+            Self::EslintParityBrowserSecurityNoAngularBypassSanitization(_) => {
+                EslintParityBrowserSecurityNoAngularBypassSanitization::FLAGS
+            }
+            Self::EslintParityBrowserSecurityNoClickjacking(_) => {
+                EslintParityBrowserSecurityNoClickjacking::FLAGS
+            }
+            Self::EslintParityBrowserSecurityNoClientSideAuthLogic(_) => {
+                EslintParityBrowserSecurityNoClientSideAuthLogic::FLAGS
+            }
+            Self::EslintParityBrowserSecurityNoCookieAuthTokens(_) => {
+                EslintParityBrowserSecurityNoCookieAuthTokens::FLAGS
+            }
+            Self::EslintParityBrowserSecurityNoCredentialsInQueryParams(_) => {
+                EslintParityBrowserSecurityNoCredentialsInQueryParams::FLAGS
+            }
+            Self::EslintParityBrowserSecurityNoDisabledCertificateValidation(_) => {
+                EslintParityBrowserSecurityNoDisabledCertificateValidation::FLAGS
+            }
+            Self::EslintParityBrowserSecurityNoDocumentCookie(_) => {
+                EslintParityBrowserSecurityNoDocumentCookie::FLAGS
+            }
+            Self::EslintParityBrowserSecurityNoDynamicServiceWorkerUrl(_) => {
+                EslintParityBrowserSecurityNoDynamicServiceWorkerUrl::FLAGS
+            }
+            Self::EslintParityBrowserSecurityNoEval(_) => EslintParityBrowserSecurityNoEval::FLAGS,
+            Self::EslintParityBrowserSecurityNoFilereaderInnerhtml(_) => {
+                EslintParityBrowserSecurityNoFilereaderInnerhtml::FLAGS
+            }
+            Self::EslintParityBrowserSecurityNoHttpUrls(_) => {
+                EslintParityBrowserSecurityNoHttpUrls::FLAGS
+            }
+            Self::EslintParityBrowserSecurityNoIncompleteUrlSanitization(_) => {
+                EslintParityBrowserSecurityNoIncompleteUrlSanitization::FLAGS
+            }
+            Self::EslintParityBrowserSecurityNoIneffectiveCspDirective(_) => {
+                EslintParityBrowserSecurityNoIneffectiveCspDirective::FLAGS
+            }
+            Self::EslintParityBrowserSecurityNoInnerhtml(_) => {
+                EslintParityBrowserSecurityNoInnerhtml::FLAGS
+            }
+            Self::EslintParityBrowserSecurityNoInsecureRedirects(_) => {
+                EslintParityBrowserSecurityNoInsecureRedirects::FLAGS
+            }
+            Self::EslintParityBrowserSecurityNoInsecureWebsocket(_) => {
+                EslintParityBrowserSecurityNoInsecureWebsocket::FLAGS
+            }
+            Self::EslintParityBrowserSecurityNoInvalidSriIntegrity(_) => {
+                EslintParityBrowserSecurityNoInvalidSriIntegrity::FLAGS
+            }
+            Self::EslintParityBrowserSecurityNoJavascriptUrl(_) => {
+                EslintParityBrowserSecurityNoJavascriptUrl::FLAGS
+            }
+            Self::EslintParityBrowserSecurityNoJwtInStorage(_) => {
+                EslintParityBrowserSecurityNoJwtInStorage::FLAGS
+            }
+            Self::EslintParityBrowserSecurityNoMissingCorsCheck(_) => {
+                EslintParityBrowserSecurityNoMissingCorsCheck::FLAGS
+            }
+            Self::EslintParityBrowserSecurityNoMissingCsrfProtection(_) => {
+                EslintParityBrowserSecurityNoMissingCsrfProtection::FLAGS
+            }
+            Self::EslintParityBrowserSecurityNoMissingSecurityHeaders(_) => {
+                EslintParityBrowserSecurityNoMissingSecurityHeaders::FLAGS
+            }
+            Self::EslintParityBrowserSecurityNoPasswordInUrl(_) => {
+                EslintParityBrowserSecurityNoPasswordInUrl::FLAGS
+            }
+            Self::EslintParityBrowserSecurityNoPermissiveCors(_) => {
+                EslintParityBrowserSecurityNoPermissiveCors::FLAGS
+            }
+            Self::EslintParityBrowserSecurityNoPostmessageInnerhtml(_) => {
+                EslintParityBrowserSecurityNoPostmessageInnerhtml::FLAGS
+            }
+            Self::EslintParityBrowserSecurityNoPostmessageWildcardOrigin(_) => {
+                EslintParityBrowserSecurityNoPostmessageWildcardOrigin::FLAGS
+            }
+            Self::EslintParityBrowserSecurityNoSensitiveCookieJs(_) => {
+                EslintParityBrowserSecurityNoSensitiveCookieJs::FLAGS
+            }
+            Self::EslintParityBrowserSecurityNoSensitiveDataInAnalytics(_) => {
+                EslintParityBrowserSecurityNoSensitiveDataInAnalytics::FLAGS
+            }
+            Self::EslintParityBrowserSecurityNoSensitiveDataInCache(_) => {
+                EslintParityBrowserSecurityNoSensitiveDataInCache::FLAGS
+            }
+            Self::EslintParityBrowserSecurityNoSensitiveIndexeddb(_) => {
+                EslintParityBrowserSecurityNoSensitiveIndexeddb::FLAGS
+            }
+            Self::EslintParityBrowserSecurityNoSensitiveLocalstorage(_) => {
+                EslintParityBrowserSecurityNoSensitiveLocalstorage::FLAGS
+            }
+            Self::EslintParityBrowserSecurityNoSensitiveSessionstorage(_) => {
+                EslintParityBrowserSecurityNoSensitiveSessionstorage::FLAGS
+            }
+            Self::EslintParityBrowserSecurityNoTrackingWithoutConsent(_) => {
+                EslintParityBrowserSecurityNoTrackingWithoutConsent::FLAGS
+            }
+            Self::EslintParityBrowserSecurityNoUnencryptedTransmission(_) => {
+                EslintParityBrowserSecurityNoUnencryptedTransmission::FLAGS
+            }
+            Self::EslintParityBrowserSecurityNoUnescapedUrlParameter(_) => {
+                EslintParityBrowserSecurityNoUnescapedUrlParameter::FLAGS
+            }
+            Self::EslintParityBrowserSecurityNoUnsafeDompurifyConfig(_) => {
+                EslintParityBrowserSecurityNoUnsafeDompurifyConfig::FLAGS
+            }
+            Self::EslintParityBrowserSecurityNoUnsafeEvalCsp(_) => {
+                EslintParityBrowserSecurityNoUnsafeEvalCsp::FLAGS
+            }
+            Self::EslintParityBrowserSecurityNoUnsafeInlineCsp(_) => {
+                EslintParityBrowserSecurityNoUnsafeInlineCsp::FLAGS
+            }
+            Self::EslintParityBrowserSecurityNoUnvalidatedDeeplinks(_) => {
+                EslintParityBrowserSecurityNoUnvalidatedDeeplinks::FLAGS
+            }
+            Self::EslintParityBrowserSecurityNoWebsocketEval(_) => {
+                EslintParityBrowserSecurityNoWebsocketEval::FLAGS
+            }
+            Self::EslintParityBrowserSecurityNoWebsocketInnerhtml(_) => {
+                EslintParityBrowserSecurityNoWebsocketInnerhtml::FLAGS
+            }
+            Self::EslintParityBrowserSecurityNoWorkerMessageInnerhtml(_) => {
+                EslintParityBrowserSecurityNoWorkerMessageInnerhtml::FLAGS
+            }
+            Self::EslintParityBrowserSecurityRequireBlobUrlRevocation(_) => {
+                EslintParityBrowserSecurityRequireBlobUrlRevocation::FLAGS
+            }
+            Self::EslintParityBrowserSecurityRequireCookieSecureAttrs(_) => {
+                EslintParityBrowserSecurityRequireCookieSecureAttrs::FLAGS
+            }
+            Self::EslintParityBrowserSecurityRequireCspHeaders(_) => {
+                EslintParityBrowserSecurityRequireCspHeaders::FLAGS
+            }
+            Self::EslintParityBrowserSecurityRequireCssEscape(_) => {
+                EslintParityBrowserSecurityRequireCssEscape::FLAGS
+            }
+            Self::EslintParityBrowserSecurityRequireHttpsOnly(_) => {
+                EslintParityBrowserSecurityRequireHttpsOnly::FLAGS
+            }
+            Self::EslintParityBrowserSecurityRequireMimeTypeValidation(_) => {
+                EslintParityBrowserSecurityRequireMimeTypeValidation::FLAGS
+            }
+            Self::EslintParityBrowserSecurityRequirePostmessageOriginCheck(_) => {
+                EslintParityBrowserSecurityRequirePostmessageOriginCheck::FLAGS
+            }
+            Self::EslintParityBrowserSecurityRequireSubresourceIntegrity(_) => {
+                EslintParityBrowserSecurityRequireSubresourceIntegrity::FLAGS
+            }
+            Self::EslintParityBrowserSecurityRequireUrlValidation(_) => {
+                EslintParityBrowserSecurityRequireUrlValidation::FLAGS
+            }
+            Self::EslintParityBrowserSecurityRequireWebsocketWss(_) => {
+                EslintParityBrowserSecurityRequireWebsocketWss::FLAGS
+            }
+            Self::EslintParityEslintArrayBracketNewline(_) => {
+                EslintParityEslintArrayBracketNewline::FLAGS
+            }
+            Self::EslintParityEslintArrayBracketSpacing(_) => {
+                EslintParityEslintArrayBracketSpacing::FLAGS
+            }
+            Self::EslintParityEslintArrayElementNewline(_) => {
+                EslintParityEslintArrayElementNewline::FLAGS
+            }
+            Self::EslintParityEslintArrowParens(_) => EslintParityEslintArrowParens::FLAGS,
+            Self::EslintParityEslintArrowSpacing(_) => EslintParityEslintArrowSpacing::FLAGS,
+            Self::EslintParityEslintBlockSpacing(_) => EslintParityEslintBlockSpacing::FLAGS,
+            Self::EslintParityEslintBraceStyle(_) => EslintParityEslintBraceStyle::FLAGS,
+            Self::EslintParityEslintCallbackReturn(_) => EslintParityEslintCallbackReturn::FLAGS,
+            Self::EslintParityEslintCamelcase(_) => EslintParityEslintCamelcase::FLAGS,
+            Self::EslintParityEslintCommaDangle(_) => EslintParityEslintCommaDangle::FLAGS,
+            Self::EslintParityEslintCommaSpacing(_) => EslintParityEslintCommaSpacing::FLAGS,
+            Self::EslintParityEslintCommaStyle(_) => EslintParityEslintCommaStyle::FLAGS,
+            Self::EslintParityEslintComputedPropertySpacing(_) => {
+                EslintParityEslintComputedPropertySpacing::FLAGS
+            }
+            Self::EslintParityEslintConsistentReturn(_) => {
+                EslintParityEslintConsistentReturn::FLAGS
+            }
+            Self::EslintParityEslintConsistentThis(_) => EslintParityEslintConsistentThis::FLAGS,
+            Self::EslintParityEslintDotLocation(_) => EslintParityEslintDotLocation::FLAGS,
+            Self::EslintParityEslintDotNotation(_) => EslintParityEslintDotNotation::FLAGS,
+            Self::EslintParityEslintEolLast(_) => EslintParityEslintEolLast::FLAGS,
+            Self::EslintParityEslintFuncCallSpacing(_) => EslintParityEslintFuncCallSpacing::FLAGS,
+            Self::EslintParityEslintFunctionCallArgumentNewline(_) => {
+                EslintParityEslintFunctionCallArgumentNewline::FLAGS
+            }
+            Self::EslintParityEslintFunctionParenNewline(_) => {
+                EslintParityEslintFunctionParenNewline::FLAGS
+            }
+            Self::EslintParityEslintGeneratorStarSpacing(_) => {
+                EslintParityEslintGeneratorStarSpacing::FLAGS
+            }
+            Self::EslintParityEslintGlobalRequire(_) => EslintParityEslintGlobalRequire::FLAGS,
+            Self::EslintParityEslintHandleCallbackErr(_) => {
+                EslintParityEslintHandleCallbackErr::FLAGS
+            }
+            Self::EslintParityEslintIdBlacklist(_) => EslintParityEslintIdBlacklist::FLAGS,
+            Self::EslintParityEslintImplicitArrowLinebreak(_) => {
+                EslintParityEslintImplicitArrowLinebreak::FLAGS
+            }
+            Self::EslintParityEslintIndent(_) => EslintParityEslintIndent::FLAGS,
+            Self::EslintParityEslintIndentLegacy(_) => EslintParityEslintIndentLegacy::FLAGS,
+            Self::EslintParityEslintJsxQuotes(_) => EslintParityEslintJsxQuotes::FLAGS,
+            Self::EslintParityEslintKeySpacing(_) => EslintParityEslintKeySpacing::FLAGS,
+            Self::EslintParityEslintKeywordSpacing(_) => EslintParityEslintKeywordSpacing::FLAGS,
+            Self::EslintParityEslintLineCommentPosition(_) => {
+                EslintParityEslintLineCommentPosition::FLAGS
+            }
+            Self::EslintParityEslintLinebreakStyle(_) => EslintParityEslintLinebreakStyle::FLAGS,
+            Self::EslintParityEslintLinesAroundComment(_) => {
+                EslintParityEslintLinesAroundComment::FLAGS
+            }
+            Self::EslintParityEslintLinesAroundDirective(_) => {
+                EslintParityEslintLinesAroundDirective::FLAGS
+            }
+            Self::EslintParityEslintLinesBetweenClassMembers(_) => {
+                EslintParityEslintLinesBetweenClassMembers::FLAGS
+            }
+            Self::EslintParityEslintMaxLen(_) => EslintParityEslintMaxLen::FLAGS,
+            Self::EslintParityEslintMaxStatementsPerLine(_) => {
+                EslintParityEslintMaxStatementsPerLine::FLAGS
+            }
+            Self::EslintParityEslintMultilineCommentStyle(_) => {
+                EslintParityEslintMultilineCommentStyle::FLAGS
+            }
+            Self::EslintParityEslintMultilineTernary(_) => {
+                EslintParityEslintMultilineTernary::FLAGS
+            }
+            Self::EslintParityEslintNewParens(_) => EslintParityEslintNewParens::FLAGS,
+            Self::EslintParityEslintNewlineAfterVar(_) => EslintParityEslintNewlineAfterVar::FLAGS,
+            Self::EslintParityEslintNewlineBeforeReturn(_) => {
+                EslintParityEslintNewlineBeforeReturn::FLAGS
+            }
+            Self::EslintParityEslintNewlinePerChainedCall(_) => {
+                EslintParityEslintNewlinePerChainedCall::FLAGS
+            }
+            Self::EslintParityEslintNoBufferConstructor(_) => {
+                EslintParityEslintNoBufferConstructor::FLAGS
+            }
+            Self::EslintParityEslintNoCatchShadow(_) => EslintParityEslintNoCatchShadow::FLAGS,
+            Self::EslintParityEslintNoConfusingArrow(_) => {
+                EslintParityEslintNoConfusingArrow::FLAGS
+            }
             Self::EslintParityEslintNoDebugger(_) => EslintParityEslintNoDebugger::FLAGS,
+            Self::EslintParityEslintNoDupeArgs(_) => EslintParityEslintNoDupeArgs::FLAGS,
+            Self::EslintParityEslintNoExtraParens(_) => EslintParityEslintNoExtraParens::FLAGS,
+            Self::EslintParityEslintNoExtraSemi(_) => EslintParityEslintNoExtraSemi::FLAGS,
+            Self::EslintParityEslintNoFloatingDecimal(_) => {
+                EslintParityEslintNoFloatingDecimal::FLAGS
+            }
+            Self::EslintParityEslintNoInvalidThis(_) => EslintParityEslintNoInvalidThis::FLAGS,
+            Self::EslintParityEslintNoMixedOperators(_) => {
+                EslintParityEslintNoMixedOperators::FLAGS
+            }
+            Self::EslintParityEslintNoMixedRequires(_) => EslintParityEslintNoMixedRequires::FLAGS,
+            Self::EslintParityEslintNoMixedSpacesAndTabs(_) => {
+                EslintParityEslintNoMixedSpacesAndTabs::FLAGS
+            }
+            Self::EslintParityEslintNoMultiSpaces(_) => EslintParityEslintNoMultiSpaces::FLAGS,
+            Self::EslintParityEslintNoMultipleEmptyLines(_) => {
+                EslintParityEslintNoMultipleEmptyLines::FLAGS
+            }
+            Self::EslintParityEslintNoNativeReassign(_) => {
+                EslintParityEslintNoNativeReassign::FLAGS
+            }
+            Self::EslintParityEslintNoNegatedInLhs(_) => EslintParityEslintNoNegatedInLhs::FLAGS,
+            Self::EslintParityEslintNoNewObject(_) => EslintParityEslintNoNewObject::FLAGS,
+            Self::EslintParityEslintNoNewRequire(_) => EslintParityEslintNoNewRequire::FLAGS,
+            Self::EslintParityEslintNoNewSymbol(_) => EslintParityEslintNoNewSymbol::FLAGS,
+            Self::EslintParityEslintNoOctal(_) => EslintParityEslintNoOctal::FLAGS,
+            Self::EslintParityEslintNoOctalEscape(_) => EslintParityEslintNoOctalEscape::FLAGS,
+            Self::EslintParityEslintNoPathConcat(_) => EslintParityEslintNoPathConcat::FLAGS,
+            Self::EslintParityEslintNoProcessEnv(_) => EslintParityEslintNoProcessEnv::FLAGS,
+            Self::EslintParityEslintNoProcessExit(_) => EslintParityEslintNoProcessExit::FLAGS,
+            Self::EslintParityEslintNoRestrictedModules(_) => {
+                EslintParityEslintNoRestrictedModules::FLAGS
+            }
+            Self::EslintParityEslintNoRestrictedSyntax(_) => {
+                EslintParityEslintNoRestrictedSyntax::FLAGS
+            }
+            Self::EslintParityEslintNoReturnAwait(_) => EslintParityEslintNoReturnAwait::FLAGS,
+            Self::EslintParityEslintNoSpacedFunc(_) => EslintParityEslintNoSpacedFunc::FLAGS,
+            Self::EslintParityEslintNoSync(_) => EslintParityEslintNoSync::FLAGS,
+            Self::EslintParityEslintNoTabs(_) => EslintParityEslintNoTabs::FLAGS,
+            Self::EslintParityEslintNoTrailingSpaces(_) => {
+                EslintParityEslintNoTrailingSpaces::FLAGS
+            }
+            Self::EslintParityEslintNoUndefInit(_) => EslintParityEslintNoUndefInit::FLAGS,
+            Self::EslintParityEslintNoWhitespaceBeforeProperty(_) => {
+                EslintParityEslintNoWhitespaceBeforeProperty::FLAGS
+            }
+            Self::EslintParityEslintNonblockStatementBodyPosition(_) => {
+                EslintParityEslintNonblockStatementBodyPosition::FLAGS
+            }
+            Self::EslintParityEslintObjectCurlyNewline(_) => {
+                EslintParityEslintObjectCurlyNewline::FLAGS
+            }
+            Self::EslintParityEslintObjectCurlySpacing(_) => {
+                EslintParityEslintObjectCurlySpacing::FLAGS
+            }
+            Self::EslintParityEslintObjectPropertyNewline(_) => {
+                EslintParityEslintObjectPropertyNewline::FLAGS
+            }
+            Self::EslintParityEslintOneVarDeclarationPerLine(_) => {
+                EslintParityEslintOneVarDeclarationPerLine::FLAGS
+            }
+            Self::EslintParityEslintOperatorLinebreak(_) => {
+                EslintParityEslintOperatorLinebreak::FLAGS
+            }
+            Self::EslintParityEslintPaddedBlocks(_) => EslintParityEslintPaddedBlocks::FLAGS,
+            Self::EslintParityEslintPaddingLineBetweenStatements(_) => {
+                EslintParityEslintPaddingLineBetweenStatements::FLAGS
+            }
+            Self::EslintParityEslintPreferReflect(_) => EslintParityEslintPreferReflect::FLAGS,
+            Self::EslintParityEslintQuoteProps(_) => EslintParityEslintQuoteProps::FLAGS,
+            Self::EslintParityEslintQuotes(_) => EslintParityEslintQuotes::FLAGS,
+            Self::EslintParityEslintRequireAtomicUpdates(_) => {
+                EslintParityEslintRequireAtomicUpdates::FLAGS
+            }
             Self::EslintParityEslintRestSpreadSpacing(_) => {
                 EslintParityEslintRestSpreadSpacing::FLAGS
+            }
+            Self::EslintParityEslintSemi(_) => EslintParityEslintSemi::FLAGS,
+            Self::EslintParityEslintSemiSpacing(_) => EslintParityEslintSemiSpacing::FLAGS,
+            Self::EslintParityEslintSemiStyle(_) => EslintParityEslintSemiStyle::FLAGS,
+            Self::EslintParityEslintSpaceBeforeBlocks(_) => {
+                EslintParityEslintSpaceBeforeBlocks::FLAGS
+            }
+            Self::EslintParityEslintSpaceBeforeFunctionParen(_) => {
+                EslintParityEslintSpaceBeforeFunctionParen::FLAGS
+            }
+            Self::EslintParityEslintSpaceInParens(_) => EslintParityEslintSpaceInParens::FLAGS,
+            Self::EslintParityEslintSpaceInfixOps(_) => EslintParityEslintSpaceInfixOps::FLAGS,
+            Self::EslintParityEslintSpaceUnaryOps(_) => EslintParityEslintSpaceUnaryOps::FLAGS,
+            Self::EslintParityEslintSpacedComment(_) => EslintParityEslintSpacedComment::FLAGS,
+            Self::EslintParityEslintStrict(_) => EslintParityEslintStrict::FLAGS,
+            Self::EslintParityEslintSwitchColonSpacing(_) => {
+                EslintParityEslintSwitchColonSpacing::FLAGS
+            }
+            Self::EslintParityEslintTemplateCurlySpacing(_) => {
+                EslintParityEslintTemplateCurlySpacing::FLAGS
+            }
+            Self::EslintParityEslintTemplateTagSpacing(_) => {
+                EslintParityEslintTemplateTagSpacing::FLAGS
+            }
+            Self::EslintParityEslintWrapIife(_) => EslintParityEslintWrapIife::FLAGS,
+            Self::EslintParityEslintWrapRegex(_) => EslintParityEslintWrapRegex::FLAGS,
+            Self::EslintParityEslintYieldStarSpacing(_) => {
+                EslintParityEslintYieldStarSpacing::FLAGS
+            }
+            Self::EslintParityEslintReactDomNoDangerouslySetInnerhtml(_) => {
+                EslintParityEslintReactDomNoDangerouslySetInnerhtml::FLAGS
+            }
+            Self::EslintParityEslintReactDomNoDangerouslySetInnerhtmlWithChildren(_) => {
+                EslintParityEslintReactDomNoDangerouslySetInnerhtmlWithChildren::FLAGS
+            }
+            Self::EslintParityEslintReactDomNoFindDomNode(_) => {
+                EslintParityEslintReactDomNoFindDomNode::FLAGS
+            }
+            Self::EslintParityEslintReactDomNoFlushSync(_) => {
+                EslintParityEslintReactDomNoFlushSync::FLAGS
+            }
+            Self::EslintParityEslintReactDomNoHydrate(_) => {
+                EslintParityEslintReactDomNoHydrate::FLAGS
+            }
+            Self::EslintParityEslintReactDomNoMissingButtonType(_) => {
+                EslintParityEslintReactDomNoMissingButtonType::FLAGS
+            }
+            Self::EslintParityEslintReactDomNoMissingIframeSandbox(_) => {
+                EslintParityEslintReactDomNoMissingIframeSandbox::FLAGS
+            }
+            Self::EslintParityEslintReactDomNoRender(_) => {
+                EslintParityEslintReactDomNoRender::FLAGS
+            }
+            Self::EslintParityEslintReactDomNoRenderReturnValue(_) => {
+                EslintParityEslintReactDomNoRenderReturnValue::FLAGS
+            }
+            Self::EslintParityEslintReactDomNoScriptUrl(_) => {
+                EslintParityEslintReactDomNoScriptUrl::FLAGS
+            }
+            Self::EslintParityEslintReactDomNoStringStyleProp(_) => {
+                EslintParityEslintReactDomNoStringStyleProp::FLAGS
+            }
+            Self::EslintParityEslintReactDomNoUnknownProperty(_) => {
+                EslintParityEslintReactDomNoUnknownProperty::FLAGS
+            }
+            Self::EslintParityEslintReactDomNoUnsafeIframeSandbox(_) => {
+                EslintParityEslintReactDomNoUnsafeIframeSandbox::FLAGS
+            }
+            Self::EslintParityEslintReactDomNoUnsafeTargetBlank(_) => {
+                EslintParityEslintReactDomNoUnsafeTargetBlank::FLAGS
+            }
+            Self::EslintParityEslintReactDomNoUseFormState(_) => {
+                EslintParityEslintReactDomNoUseFormState::FLAGS
+            }
+            Self::EslintParityEslintReactDomNoVoidElementsWithChildren(_) => {
+                EslintParityEslintReactDomNoVoidElementsWithChildren::FLAGS
+            }
+            Self::EslintParityEslintReactJsxNoChildrenProp(_) => {
+                EslintParityEslintReactJsxNoChildrenProp::FLAGS
+            }
+            Self::EslintParityEslintReactJsxNoChildrenPropWithChildren(_) => {
+                EslintParityEslintReactJsxNoChildrenPropWithChildren::FLAGS
+            }
+            Self::EslintParityEslintReactJsxNoCommentTextnodes(_) => {
+                EslintParityEslintReactJsxNoCommentTextnodes::FLAGS
+            }
+            Self::EslintParityEslintReactJsxNoKeyAfterSpread(_) => {
+                EslintParityEslintReactJsxNoKeyAfterSpread::FLAGS
+            }
+            Self::EslintParityEslintReactJsxNoLeakedDollar(_) => {
+                EslintParityEslintReactJsxNoLeakedDollar::FLAGS
+            }
+            Self::EslintParityEslintReactJsxNoLeakedSemicolon(_) => {
+                EslintParityEslintReactJsxNoLeakedSemicolon::FLAGS
+            }
+            Self::EslintParityEslintReactJsxNoNamespace(_) => {
+                EslintParityEslintReactJsxNoNamespace::FLAGS
+            }
+            Self::EslintParityEslintReactJsxNoUselessFragment(_) => {
+                EslintParityEslintReactJsxNoUselessFragment::FLAGS
+            }
+            Self::EslintParityEslintReactNamingConventionContextName(_) => {
+                EslintParityEslintReactNamingConventionContextName::FLAGS
+            }
+            Self::EslintParityEslintReactNamingConventionIdName(_) => {
+                EslintParityEslintReactNamingConventionIdName::FLAGS
+            }
+            Self::EslintParityEslintReactNamingConventionRefName(_) => {
+                EslintParityEslintReactNamingConventionRefName::FLAGS
+            }
+            Self::EslintParityEslintReactNoAccessStateInSetstate(_) => {
+                EslintParityEslintReactNoAccessStateInSetstate::FLAGS
+            }
+            Self::EslintParityEslintReactNoArrayIndexKey(_) => {
+                EslintParityEslintReactNoArrayIndexKey::FLAGS
+            }
+            Self::EslintParityEslintReactNoChildrenCount(_) => {
+                EslintParityEslintReactNoChildrenCount::FLAGS
+            }
+            Self::EslintParityEslintReactNoChildrenForEach(_) => {
+                EslintParityEslintReactNoChildrenForEach::FLAGS
+            }
+            Self::EslintParityEslintReactNoChildrenMap(_) => {
+                EslintParityEslintReactNoChildrenMap::FLAGS
+            }
+            Self::EslintParityEslintReactNoChildrenOnly(_) => {
+                EslintParityEslintReactNoChildrenOnly::FLAGS
+            }
+            Self::EslintParityEslintReactNoChildrenToArray(_) => {
+                EslintParityEslintReactNoChildrenToArray::FLAGS
+            }
+            Self::EslintParityEslintReactNoClassComponent(_) => {
+                EslintParityEslintReactNoClassComponent::FLAGS
+            }
+            Self::EslintParityEslintReactNoCloneElement(_) => {
+                EslintParityEslintReactNoCloneElement::FLAGS
+            }
+            Self::EslintParityEslintReactNoComponentWillMount(_) => {
+                EslintParityEslintReactNoComponentWillMount::FLAGS
+            }
+            Self::EslintParityEslintReactNoComponentWillReceiveProps(_) => {
+                EslintParityEslintReactNoComponentWillReceiveProps::FLAGS
+            }
+            Self::EslintParityEslintReactNoComponentWillUpdate(_) => {
+                EslintParityEslintReactNoComponentWillUpdate::FLAGS
+            }
+            Self::EslintParityEslintReactNoContextProvider(_) => {
+                EslintParityEslintReactNoContextProvider::FLAGS
+            }
+            Self::EslintParityEslintReactNoCreateRef(_) => {
+                EslintParityEslintReactNoCreateRef::FLAGS
+            }
+            Self::EslintParityEslintReactNoDirectMutationState(_) => {
+                EslintParityEslintReactNoDirectMutationState::FLAGS
+            }
+            Self::EslintParityEslintReactNoDuplicateKey(_) => {
+                EslintParityEslintReactNoDuplicateKey::FLAGS
+            }
+            Self::EslintParityEslintReactNoForwardRef(_) => {
+                EslintParityEslintReactNoForwardRef::FLAGS
+            }
+            Self::EslintParityEslintReactNoMissingComponentDisplayName(_) => {
+                EslintParityEslintReactNoMissingComponentDisplayName::FLAGS
+            }
+            Self::EslintParityEslintReactNoMissingContextDisplayName(_) => {
+                EslintParityEslintReactNoMissingContextDisplayName::FLAGS
+            }
+            Self::EslintParityEslintReactNoMissingKey(_) => {
+                EslintParityEslintReactNoMissingKey::FLAGS
+            }
+            Self::EslintParityEslintReactNoMisusedCaptureOwnerStack(_) => {
+                EslintParityEslintReactNoMisusedCaptureOwnerStack::FLAGS
+            }
+            Self::EslintParityEslintReactNoNestedComponentDefinitions(_) => {
+                EslintParityEslintReactNoNestedComponentDefinitions::FLAGS
+            }
+            Self::EslintParityEslintReactNoNestedLazyComponentDeclarations(_) => {
+                EslintParityEslintReactNoNestedLazyComponentDeclarations::FLAGS
+            }
+            Self::EslintParityEslintReactNoSetStateInComponentDidMount(_) => {
+                EslintParityEslintReactNoSetStateInComponentDidMount::FLAGS
+            }
+            Self::EslintParityEslintReactNoSetStateInComponentDidUpdate(_) => {
+                EslintParityEslintReactNoSetStateInComponentDidUpdate::FLAGS
+            }
+            Self::EslintParityEslintReactNoSetStateInComponentWillUpdate(_) => {
+                EslintParityEslintReactNoSetStateInComponentWillUpdate::FLAGS
+            }
+            Self::EslintParityEslintReactNoUnnecessaryUsePrefix(_) => {
+                EslintParityEslintReactNoUnnecessaryUsePrefix::FLAGS
+            }
+            Self::EslintParityEslintReactNoUnsafeComponentWillMount(_) => {
+                EslintParityEslintReactNoUnsafeComponentWillMount::FLAGS
+            }
+            Self::EslintParityEslintReactNoUnsafeComponentWillReceiveProps(_) => {
+                EslintParityEslintReactNoUnsafeComponentWillReceiveProps::FLAGS
+            }
+            Self::EslintParityEslintReactNoUnsafeComponentWillUpdate(_) => {
+                EslintParityEslintReactNoUnsafeComponentWillUpdate::FLAGS
+            }
+            Self::EslintParityEslintReactNoUnstableContextValue(_) => {
+                EslintParityEslintReactNoUnstableContextValue::FLAGS
+            }
+            Self::EslintParityEslintReactNoUnstableDefaultProps(_) => {
+                EslintParityEslintReactNoUnstableDefaultProps::FLAGS
+            }
+            Self::EslintParityEslintReactNoUnusedClassComponentMembers(_) => {
+                EslintParityEslintReactNoUnusedClassComponentMembers::FLAGS
+            }
+            Self::EslintParityEslintReactNoUnusedState(_) => {
+                EslintParityEslintReactNoUnusedState::FLAGS
+            }
+            Self::EslintParityEslintReactNoUseContext(_) => {
+                EslintParityEslintReactNoUseContext::FLAGS
+            }
+            Self::EslintParityEslintReactRscFunctionDefinition(_) => {
+                EslintParityEslintReactRscFunctionDefinition::FLAGS
+            }
+            Self::EslintParityEslintReactWebApiNoLeakedEventListener(_) => {
+                EslintParityEslintReactWebApiNoLeakedEventListener::FLAGS
+            }
+            Self::EslintParityEslintReactWebApiNoLeakedFetch(_) => {
+                EslintParityEslintReactWebApiNoLeakedFetch::FLAGS
+            }
+            Self::EslintParityEslintReactWebApiNoLeakedIntersectionObserver(_) => {
+                EslintParityEslintReactWebApiNoLeakedIntersectionObserver::FLAGS
+            }
+            Self::EslintParityEslintReactWebApiNoLeakedInterval(_) => {
+                EslintParityEslintReactWebApiNoLeakedInterval::FLAGS
+            }
+            Self::EslintParityEslintReactWebApiNoLeakedResizeObserver(_) => {
+                EslintParityEslintReactWebApiNoLeakedResizeObserver::FLAGS
+            }
+            Self::EslintParityEslintReactWebApiNoLeakedTimeout(_) => {
+                EslintParityEslintReactWebApiNoLeakedTimeout::FLAGS
+            }
+            Self::EslintParityExpoNoDynamicEnvVar(_) => EslintParityExpoNoDynamicEnvVar::FLAGS,
+            Self::EslintParityExpoNoEnvVarDestructuring(_) => {
+                EslintParityExpoNoEnvVarDestructuring::FLAGS
+            }
+            Self::EslintParityExpoPreferBoxShadow(_) => EslintParityExpoPreferBoxShadow::FLAGS,
+            Self::EslintParityExpoUseDomExports(_) => EslintParityExpoUseDomExports::FLAGS,
+            Self::EslintParityJsxA11YAccessibleEmoji(_) => {
+                EslintParityJsxA11YAccessibleEmoji::FLAGS
+            }
+            Self::EslintParityJsxA11YLabelHasFor(_) => EslintParityJsxA11YLabelHasFor::FLAGS,
+            Self::EslintParityJsxA11YNoOnchange(_) => EslintParityJsxA11YNoOnchange::FLAGS,
+            Self::EslintParityLaststanceReactNextAllMemo(_) => {
+                EslintParityLaststanceReactNextAllMemo::FLAGS
+            }
+            Self::EslintParityLaststanceReactNextJsxNoUselessFragment(_) => {
+                EslintParityLaststanceReactNextJsxNoUselessFragment::FLAGS
+            }
+            Self::EslintParityLaststanceReactNextNoContextProvider(_) => {
+                EslintParityLaststanceReactNextNoContextProvider::FLAGS
+            }
+            Self::EslintParityLaststanceReactNextNoDeoptUseCallback(_) => {
+                EslintParityLaststanceReactNextNoDeoptUseCallback::FLAGS
+            }
+            Self::EslintParityLaststanceReactNextNoDeoptUseMemo(_) => {
+                EslintParityLaststanceReactNextNoDeoptUseMemo::FLAGS
+            }
+            Self::EslintParityLaststanceReactNextNoDirectUseEffect(_) => {
+                EslintParityLaststanceReactNextNoDirectUseEffect::FLAGS
+            }
+            Self::EslintParityLaststanceReactNextNoDuplicateKey(_) => {
+                EslintParityLaststanceReactNextNoDuplicateKey::FLAGS
+            }
+            Self::EslintParityLaststanceReactNextNoForwardRef(_) => {
+                EslintParityLaststanceReactNextNoForwardRef::FLAGS
+            }
+            Self::EslintParityLaststanceReactNextNoJsxIife(_) => {
+                EslintParityLaststanceReactNextNoJsxIife::FLAGS
+            }
+            Self::EslintParityLaststanceReactNextNoJsxWithoutReturn(_) => {
+                EslintParityLaststanceReactNextNoJsxWithoutReturn::FLAGS
+            }
+            Self::EslintParityLaststanceReactNextNoMissingButtonType(_) => {
+                EslintParityLaststanceReactNextNoMissingButtonType::FLAGS
+            }
+            Self::EslintParityLaststanceReactNextNoMissingComponentDisplayName(_) => {
+                EslintParityLaststanceReactNextNoMissingComponentDisplayName::FLAGS
+            }
+            Self::EslintParityLaststanceReactNextNoMissingKey(_) => {
+                EslintParityLaststanceReactNextNoMissingKey::FLAGS
+            }
+            Self::EslintParityLaststanceReactNextNoNestedComponentDefinitions(_) => {
+                EslintParityLaststanceReactNextNoNestedComponentDefinitions::FLAGS
+            }
+            Self::EslintParityLaststanceReactNextNoPropDrilling(_) => {
+                EslintParityLaststanceReactNextNoPropDrilling::FLAGS
+            }
+            Self::EslintParityLaststanceReactNextNoReactContext(_) => {
+                EslintParityLaststanceReactNextNoReactContext::FLAGS
+            }
+            Self::EslintParityLaststanceReactNextNoSetStatePropDrilling(_) => {
+                EslintParityLaststanceReactNextNoSetStatePropDrilling::FLAGS
+            }
+            Self::EslintParityLaststanceReactNextNoUseReducer(_) => {
+                EslintParityLaststanceReactNextNoUseReducer::FLAGS
+            }
+            Self::EslintParityLaststanceReactNextPreferStableContextValue(_) => {
+                EslintParityLaststanceReactNextPreferStableContextValue::FLAGS
+            }
+            Self::EslintParityLaststanceReactNextPreferUsecallbackForMemoizedComponent(_) => {
+                EslintParityLaststanceReactNextPreferUsecallbackForMemoizedComponent::FLAGS
+            }
+            Self::EslintParityLaststanceReactNextPreferUsecallbackMightWork(_) => {
+                EslintParityLaststanceReactNextPreferUsecallbackMightWork::FLAGS
+            }
+            Self::EslintParityLaststanceReactNextPreferUsememoForMemoizedComponent(_) => {
+                EslintParityLaststanceReactNextPreferUsememoForMemoizedComponent::FLAGS
+            }
+            Self::EslintParityLaststanceReactNextPreferUsememoMightWork(_) => {
+                EslintParityLaststanceReactNextPreferUsememoMightWork::FLAGS
+            }
+            Self::EslintParityNextjsNoLocationAssignRelativeDestination(_) => {
+                EslintParityNextjsNoLocationAssignRelativeDestination::FLAGS
+            }
+            Self::EslintParitySortKeysCustomOrderExportObjectKeys(_) => {
+                EslintParitySortKeysCustomOrderExportObjectKeys::FLAGS
+            }
+            Self::EslintParitySortKeysCustomOrderImportObjectKeys(_) => {
+                EslintParitySortKeysCustomOrderImportObjectKeys::FLAGS
+            }
+            Self::EslintParitySortKeysCustomOrderObjectKeys(_) => {
+                EslintParitySortKeysCustomOrderObjectKeys::FLAGS
+            }
+            Self::EslintParitySortKeysCustomOrderTypeKeys(_) => {
+                EslintParitySortKeysCustomOrderTypeKeys::FLAGS
+            }
+            Self::EslintParitySortKeysFixSortKeysFix(_) => {
+                EslintParitySortKeysFixSortKeysFix::FLAGS
+            }
+            Self::EslintParityStorybookAwaitInteractions(_) => {
+                EslintParityStorybookAwaitInteractions::FLAGS
+            }
+            Self::EslintParityStorybookContextInPlayFunction(_) => {
+                EslintParityStorybookContextInPlayFunction::FLAGS
+            }
+            Self::EslintParityStorybookCsfComponent(_) => EslintParityStorybookCsfComponent::FLAGS,
+            Self::EslintParityStorybookDefaultExports(_) => {
+                EslintParityStorybookDefaultExports::FLAGS
+            }
+            Self::EslintParityStorybookHierarchySeparator(_) => {
+                EslintParityStorybookHierarchySeparator::FLAGS
+            }
+            Self::EslintParityStorybookMetaSatisfiesType(_) => {
+                EslintParityStorybookMetaSatisfiesType::FLAGS
+            }
+            Self::EslintParityStorybookNoRedundantStoryName(_) => {
+                EslintParityStorybookNoRedundantStoryName::FLAGS
+            }
+            Self::EslintParityStorybookNoRendererPackages(_) => {
+                EslintParityStorybookNoRendererPackages::FLAGS
+            }
+            Self::EslintParityStorybookNoStoriesOf(_) => EslintParityStorybookNoStoriesOf::FLAGS,
+            Self::EslintParityStorybookNoTitlePropertyInMeta(_) => {
+                EslintParityStorybookNoTitlePropertyInMeta::FLAGS
+            }
+            Self::EslintParityStorybookNoUninstalledAddons(_) => {
+                EslintParityStorybookNoUninstalledAddons::FLAGS
+            }
+            Self::EslintParityStorybookPreferPascalCase(_) => {
+                EslintParityStorybookPreferPascalCase::FLAGS
+            }
+            Self::EslintParityStorybookStaticCsfProperties(_) => {
+                EslintParityStorybookStaticCsfProperties::FLAGS
+            }
+            Self::EslintParityStorybookStoryExports(_) => EslintParityStorybookStoryExports::FLAGS,
+            Self::EslintParityStorybookUseStorybookExpect(_) => {
+                EslintParityStorybookUseStorybookExpect::FLAGS
+            }
+            Self::EslintParityStorybookUseStorybookTestingLibrary(_) => {
+                EslintParityStorybookUseStorybookTestingLibrary::FLAGS
+            }
+            Self::EslintParityEslintReactXNoAccessStateInSetstate(_) => {
+                EslintParityEslintReactXNoAccessStateInSetstate::FLAGS
+            }
+            Self::EslintParityEslintReactXNoArrayIndexKey(_) => {
+                EslintParityEslintReactXNoArrayIndexKey::FLAGS
+            }
+            Self::EslintParityEslintReactXNoChildrenCount(_) => {
+                EslintParityEslintReactXNoChildrenCount::FLAGS
+            }
+            Self::EslintParityEslintReactXNoChildrenForEach(_) => {
+                EslintParityEslintReactXNoChildrenForEach::FLAGS
+            }
+            Self::EslintParityEslintReactXNoChildrenMap(_) => {
+                EslintParityEslintReactXNoChildrenMap::FLAGS
+            }
+            Self::EslintParityEslintReactXNoChildrenOnly(_) => {
+                EslintParityEslintReactXNoChildrenOnly::FLAGS
+            }
+            Self::EslintParityEslintReactXNoChildrenToArray(_) => {
+                EslintParityEslintReactXNoChildrenToArray::FLAGS
+            }
+            Self::EslintParityEslintReactXNoClassComponent(_) => {
+                EslintParityEslintReactXNoClassComponent::FLAGS
+            }
+            Self::EslintParityEslintReactXNoCloneElement(_) => {
+                EslintParityEslintReactXNoCloneElement::FLAGS
+            }
+            Self::EslintParityEslintReactXNoComponentWillMount(_) => {
+                EslintParityEslintReactXNoComponentWillMount::FLAGS
+            }
+            Self::EslintParityEslintReactXNoComponentWillReceiveProps(_) => {
+                EslintParityEslintReactXNoComponentWillReceiveProps::FLAGS
+            }
+            Self::EslintParityEslintReactXNoComponentWillUpdate(_) => {
+                EslintParityEslintReactXNoComponentWillUpdate::FLAGS
+            }
+            Self::EslintParityEslintReactXNoContextProvider(_) => {
+                EslintParityEslintReactXNoContextProvider::FLAGS
+            }
+            Self::EslintParityEslintReactXNoCreateRef(_) => {
+                EslintParityEslintReactXNoCreateRef::FLAGS
+            }
+            Self::EslintParityEslintReactXNoDirectMutationState(_) => {
+                EslintParityEslintReactXNoDirectMutationState::FLAGS
+            }
+            Self::EslintParityEslintReactXNoDuplicateKey(_) => {
+                EslintParityEslintReactXNoDuplicateKey::FLAGS
+            }
+            Self::EslintParityEslintReactXNoForwardRef(_) => {
+                EslintParityEslintReactXNoForwardRef::FLAGS
+            }
+            Self::EslintParityEslintReactXNoMissingComponentDisplayName(_) => {
+                EslintParityEslintReactXNoMissingComponentDisplayName::FLAGS
+            }
+            Self::EslintParityEslintReactXNoMissingContextDisplayName(_) => {
+                EslintParityEslintReactXNoMissingContextDisplayName::FLAGS
+            }
+            Self::EslintParityEslintReactXNoMissingKey(_) => {
+                EslintParityEslintReactXNoMissingKey::FLAGS
+            }
+            Self::EslintParityEslintReactXNoMisusedCaptureOwnerStack(_) => {
+                EslintParityEslintReactXNoMisusedCaptureOwnerStack::FLAGS
+            }
+            Self::EslintParityEslintReactXNoNestedComponentDefinitions(_) => {
+                EslintParityEslintReactXNoNestedComponentDefinitions::FLAGS
+            }
+            Self::EslintParityEslintReactXNoNestedLazyComponentDeclarations(_) => {
+                EslintParityEslintReactXNoNestedLazyComponentDeclarations::FLAGS
+            }
+            Self::EslintParityEslintReactXNoSetStateInComponentDidMount(_) => {
+                EslintParityEslintReactXNoSetStateInComponentDidMount::FLAGS
+            }
+            Self::EslintParityEslintReactXNoSetStateInComponentDidUpdate(_) => {
+                EslintParityEslintReactXNoSetStateInComponentDidUpdate::FLAGS
+            }
+            Self::EslintParityEslintReactXNoSetStateInComponentWillUpdate(_) => {
+                EslintParityEslintReactXNoSetStateInComponentWillUpdate::FLAGS
+            }
+            Self::EslintParityEslintReactXNoUnnecessaryUsePrefix(_) => {
+                EslintParityEslintReactXNoUnnecessaryUsePrefix::FLAGS
+            }
+            Self::EslintParityEslintReactXNoUnsafeComponentWillMount(_) => {
+                EslintParityEslintReactXNoUnsafeComponentWillMount::FLAGS
+            }
+            Self::EslintParityEslintReactXNoUnsafeComponentWillReceiveProps(_) => {
+                EslintParityEslintReactXNoUnsafeComponentWillReceiveProps::FLAGS
+            }
+            Self::EslintParityEslintReactXNoUnsafeComponentWillUpdate(_) => {
+                EslintParityEslintReactXNoUnsafeComponentWillUpdate::FLAGS
+            }
+            Self::EslintParityEslintReactXNoUnstableContextValue(_) => {
+                EslintParityEslintReactXNoUnstableContextValue::FLAGS
+            }
+            Self::EslintParityEslintReactXNoUnstableDefaultProps(_) => {
+                EslintParityEslintReactXNoUnstableDefaultProps::FLAGS
+            }
+            Self::EslintParityEslintReactXNoUnusedClassComponentMembers(_) => {
+                EslintParityEslintReactXNoUnusedClassComponentMembers::FLAGS
+            }
+            Self::EslintParityEslintReactXNoUnusedState(_) => {
+                EslintParityEslintReactXNoUnusedState::FLAGS
+            }
+            Self::EslintParityEslintReactXNoUseContext(_) => {
+                EslintParityEslintReactXNoUseContext::FLAGS
             }
         }
     }
@@ -17544,9 +26718,825 @@ impl RuleEnum {
             Self::VueValidDefineOptions(_) => VueValidDefineOptions::VERSION,
             Self::VueValidDefineProps(_) => VueValidDefineProps::VERSION,
             Self::VueValidNextTick(_) => VueValidNextTick::VERSION,
+            Self::EslintParityBrowserSecurityDetectMixedContent(_) => {
+                EslintParityBrowserSecurityDetectMixedContent::VERSION
+            }
+            Self::EslintParityBrowserSecurityNoAllowArbitraryLoads(_) => {
+                EslintParityBrowserSecurityNoAllowArbitraryLoads::VERSION
+            }
+            Self::EslintParityBrowserSecurityNoAngularBypassSanitization(_) => {
+                EslintParityBrowserSecurityNoAngularBypassSanitization::VERSION
+            }
+            Self::EslintParityBrowserSecurityNoClickjacking(_) => {
+                EslintParityBrowserSecurityNoClickjacking::VERSION
+            }
+            Self::EslintParityBrowserSecurityNoClientSideAuthLogic(_) => {
+                EslintParityBrowserSecurityNoClientSideAuthLogic::VERSION
+            }
+            Self::EslintParityBrowserSecurityNoCookieAuthTokens(_) => {
+                EslintParityBrowserSecurityNoCookieAuthTokens::VERSION
+            }
+            Self::EslintParityBrowserSecurityNoCredentialsInQueryParams(_) => {
+                EslintParityBrowserSecurityNoCredentialsInQueryParams::VERSION
+            }
+            Self::EslintParityBrowserSecurityNoDisabledCertificateValidation(_) => {
+                EslintParityBrowserSecurityNoDisabledCertificateValidation::VERSION
+            }
+            Self::EslintParityBrowserSecurityNoDocumentCookie(_) => {
+                EslintParityBrowserSecurityNoDocumentCookie::VERSION
+            }
+            Self::EslintParityBrowserSecurityNoDynamicServiceWorkerUrl(_) => {
+                EslintParityBrowserSecurityNoDynamicServiceWorkerUrl::VERSION
+            }
+            Self::EslintParityBrowserSecurityNoEval(_) => {
+                EslintParityBrowserSecurityNoEval::VERSION
+            }
+            Self::EslintParityBrowserSecurityNoFilereaderInnerhtml(_) => {
+                EslintParityBrowserSecurityNoFilereaderInnerhtml::VERSION
+            }
+            Self::EslintParityBrowserSecurityNoHttpUrls(_) => {
+                EslintParityBrowserSecurityNoHttpUrls::VERSION
+            }
+            Self::EslintParityBrowserSecurityNoIncompleteUrlSanitization(_) => {
+                EslintParityBrowserSecurityNoIncompleteUrlSanitization::VERSION
+            }
+            Self::EslintParityBrowserSecurityNoIneffectiveCspDirective(_) => {
+                EslintParityBrowserSecurityNoIneffectiveCspDirective::VERSION
+            }
+            Self::EslintParityBrowserSecurityNoInnerhtml(_) => {
+                EslintParityBrowserSecurityNoInnerhtml::VERSION
+            }
+            Self::EslintParityBrowserSecurityNoInsecureRedirects(_) => {
+                EslintParityBrowserSecurityNoInsecureRedirects::VERSION
+            }
+            Self::EslintParityBrowserSecurityNoInsecureWebsocket(_) => {
+                EslintParityBrowserSecurityNoInsecureWebsocket::VERSION
+            }
+            Self::EslintParityBrowserSecurityNoInvalidSriIntegrity(_) => {
+                EslintParityBrowserSecurityNoInvalidSriIntegrity::VERSION
+            }
+            Self::EslintParityBrowserSecurityNoJavascriptUrl(_) => {
+                EslintParityBrowserSecurityNoJavascriptUrl::VERSION
+            }
+            Self::EslintParityBrowserSecurityNoJwtInStorage(_) => {
+                EslintParityBrowserSecurityNoJwtInStorage::VERSION
+            }
+            Self::EslintParityBrowserSecurityNoMissingCorsCheck(_) => {
+                EslintParityBrowserSecurityNoMissingCorsCheck::VERSION
+            }
+            Self::EslintParityBrowserSecurityNoMissingCsrfProtection(_) => {
+                EslintParityBrowserSecurityNoMissingCsrfProtection::VERSION
+            }
+            Self::EslintParityBrowserSecurityNoMissingSecurityHeaders(_) => {
+                EslintParityBrowserSecurityNoMissingSecurityHeaders::VERSION
+            }
+            Self::EslintParityBrowserSecurityNoPasswordInUrl(_) => {
+                EslintParityBrowserSecurityNoPasswordInUrl::VERSION
+            }
+            Self::EslintParityBrowserSecurityNoPermissiveCors(_) => {
+                EslintParityBrowserSecurityNoPermissiveCors::VERSION
+            }
+            Self::EslintParityBrowserSecurityNoPostmessageInnerhtml(_) => {
+                EslintParityBrowserSecurityNoPostmessageInnerhtml::VERSION
+            }
+            Self::EslintParityBrowserSecurityNoPostmessageWildcardOrigin(_) => {
+                EslintParityBrowserSecurityNoPostmessageWildcardOrigin::VERSION
+            }
+            Self::EslintParityBrowserSecurityNoSensitiveCookieJs(_) => {
+                EslintParityBrowserSecurityNoSensitiveCookieJs::VERSION
+            }
+            Self::EslintParityBrowserSecurityNoSensitiveDataInAnalytics(_) => {
+                EslintParityBrowserSecurityNoSensitiveDataInAnalytics::VERSION
+            }
+            Self::EslintParityBrowserSecurityNoSensitiveDataInCache(_) => {
+                EslintParityBrowserSecurityNoSensitiveDataInCache::VERSION
+            }
+            Self::EslintParityBrowserSecurityNoSensitiveIndexeddb(_) => {
+                EslintParityBrowserSecurityNoSensitiveIndexeddb::VERSION
+            }
+            Self::EslintParityBrowserSecurityNoSensitiveLocalstorage(_) => {
+                EslintParityBrowserSecurityNoSensitiveLocalstorage::VERSION
+            }
+            Self::EslintParityBrowserSecurityNoSensitiveSessionstorage(_) => {
+                EslintParityBrowserSecurityNoSensitiveSessionstorage::VERSION
+            }
+            Self::EslintParityBrowserSecurityNoTrackingWithoutConsent(_) => {
+                EslintParityBrowserSecurityNoTrackingWithoutConsent::VERSION
+            }
+            Self::EslintParityBrowserSecurityNoUnencryptedTransmission(_) => {
+                EslintParityBrowserSecurityNoUnencryptedTransmission::VERSION
+            }
+            Self::EslintParityBrowserSecurityNoUnescapedUrlParameter(_) => {
+                EslintParityBrowserSecurityNoUnescapedUrlParameter::VERSION
+            }
+            Self::EslintParityBrowserSecurityNoUnsafeDompurifyConfig(_) => {
+                EslintParityBrowserSecurityNoUnsafeDompurifyConfig::VERSION
+            }
+            Self::EslintParityBrowserSecurityNoUnsafeEvalCsp(_) => {
+                EslintParityBrowserSecurityNoUnsafeEvalCsp::VERSION
+            }
+            Self::EslintParityBrowserSecurityNoUnsafeInlineCsp(_) => {
+                EslintParityBrowserSecurityNoUnsafeInlineCsp::VERSION
+            }
+            Self::EslintParityBrowserSecurityNoUnvalidatedDeeplinks(_) => {
+                EslintParityBrowserSecurityNoUnvalidatedDeeplinks::VERSION
+            }
+            Self::EslintParityBrowserSecurityNoWebsocketEval(_) => {
+                EslintParityBrowserSecurityNoWebsocketEval::VERSION
+            }
+            Self::EslintParityBrowserSecurityNoWebsocketInnerhtml(_) => {
+                EslintParityBrowserSecurityNoWebsocketInnerhtml::VERSION
+            }
+            Self::EslintParityBrowserSecurityNoWorkerMessageInnerhtml(_) => {
+                EslintParityBrowserSecurityNoWorkerMessageInnerhtml::VERSION
+            }
+            Self::EslintParityBrowserSecurityRequireBlobUrlRevocation(_) => {
+                EslintParityBrowserSecurityRequireBlobUrlRevocation::VERSION
+            }
+            Self::EslintParityBrowserSecurityRequireCookieSecureAttrs(_) => {
+                EslintParityBrowserSecurityRequireCookieSecureAttrs::VERSION
+            }
+            Self::EslintParityBrowserSecurityRequireCspHeaders(_) => {
+                EslintParityBrowserSecurityRequireCspHeaders::VERSION
+            }
+            Self::EslintParityBrowserSecurityRequireCssEscape(_) => {
+                EslintParityBrowserSecurityRequireCssEscape::VERSION
+            }
+            Self::EslintParityBrowserSecurityRequireHttpsOnly(_) => {
+                EslintParityBrowserSecurityRequireHttpsOnly::VERSION
+            }
+            Self::EslintParityBrowserSecurityRequireMimeTypeValidation(_) => {
+                EslintParityBrowserSecurityRequireMimeTypeValidation::VERSION
+            }
+            Self::EslintParityBrowserSecurityRequirePostmessageOriginCheck(_) => {
+                EslintParityBrowserSecurityRequirePostmessageOriginCheck::VERSION
+            }
+            Self::EslintParityBrowserSecurityRequireSubresourceIntegrity(_) => {
+                EslintParityBrowserSecurityRequireSubresourceIntegrity::VERSION
+            }
+            Self::EslintParityBrowserSecurityRequireUrlValidation(_) => {
+                EslintParityBrowserSecurityRequireUrlValidation::VERSION
+            }
+            Self::EslintParityBrowserSecurityRequireWebsocketWss(_) => {
+                EslintParityBrowserSecurityRequireWebsocketWss::VERSION
+            }
+            Self::EslintParityEslintArrayBracketNewline(_) => {
+                EslintParityEslintArrayBracketNewline::VERSION
+            }
+            Self::EslintParityEslintArrayBracketSpacing(_) => {
+                EslintParityEslintArrayBracketSpacing::VERSION
+            }
+            Self::EslintParityEslintArrayElementNewline(_) => {
+                EslintParityEslintArrayElementNewline::VERSION
+            }
+            Self::EslintParityEslintArrowParens(_) => EslintParityEslintArrowParens::VERSION,
+            Self::EslintParityEslintArrowSpacing(_) => EslintParityEslintArrowSpacing::VERSION,
+            Self::EslintParityEslintBlockSpacing(_) => EslintParityEslintBlockSpacing::VERSION,
+            Self::EslintParityEslintBraceStyle(_) => EslintParityEslintBraceStyle::VERSION,
+            Self::EslintParityEslintCallbackReturn(_) => EslintParityEslintCallbackReturn::VERSION,
+            Self::EslintParityEslintCamelcase(_) => EslintParityEslintCamelcase::VERSION,
+            Self::EslintParityEslintCommaDangle(_) => EslintParityEslintCommaDangle::VERSION,
+            Self::EslintParityEslintCommaSpacing(_) => EslintParityEslintCommaSpacing::VERSION,
+            Self::EslintParityEslintCommaStyle(_) => EslintParityEslintCommaStyle::VERSION,
+            Self::EslintParityEslintComputedPropertySpacing(_) => {
+                EslintParityEslintComputedPropertySpacing::VERSION
+            }
+            Self::EslintParityEslintConsistentReturn(_) => {
+                EslintParityEslintConsistentReturn::VERSION
+            }
+            Self::EslintParityEslintConsistentThis(_) => EslintParityEslintConsistentThis::VERSION,
+            Self::EslintParityEslintDotLocation(_) => EslintParityEslintDotLocation::VERSION,
+            Self::EslintParityEslintDotNotation(_) => EslintParityEslintDotNotation::VERSION,
+            Self::EslintParityEslintEolLast(_) => EslintParityEslintEolLast::VERSION,
+            Self::EslintParityEslintFuncCallSpacing(_) => {
+                EslintParityEslintFuncCallSpacing::VERSION
+            }
+            Self::EslintParityEslintFunctionCallArgumentNewline(_) => {
+                EslintParityEslintFunctionCallArgumentNewline::VERSION
+            }
+            Self::EslintParityEslintFunctionParenNewline(_) => {
+                EslintParityEslintFunctionParenNewline::VERSION
+            }
+            Self::EslintParityEslintGeneratorStarSpacing(_) => {
+                EslintParityEslintGeneratorStarSpacing::VERSION
+            }
+            Self::EslintParityEslintGlobalRequire(_) => EslintParityEslintGlobalRequire::VERSION,
+            Self::EslintParityEslintHandleCallbackErr(_) => {
+                EslintParityEslintHandleCallbackErr::VERSION
+            }
+            Self::EslintParityEslintIdBlacklist(_) => EslintParityEslintIdBlacklist::VERSION,
+            Self::EslintParityEslintImplicitArrowLinebreak(_) => {
+                EslintParityEslintImplicitArrowLinebreak::VERSION
+            }
+            Self::EslintParityEslintIndent(_) => EslintParityEslintIndent::VERSION,
+            Self::EslintParityEslintIndentLegacy(_) => EslintParityEslintIndentLegacy::VERSION,
+            Self::EslintParityEslintJsxQuotes(_) => EslintParityEslintJsxQuotes::VERSION,
+            Self::EslintParityEslintKeySpacing(_) => EslintParityEslintKeySpacing::VERSION,
+            Self::EslintParityEslintKeywordSpacing(_) => EslintParityEslintKeywordSpacing::VERSION,
+            Self::EslintParityEslintLineCommentPosition(_) => {
+                EslintParityEslintLineCommentPosition::VERSION
+            }
+            Self::EslintParityEslintLinebreakStyle(_) => EslintParityEslintLinebreakStyle::VERSION,
+            Self::EslintParityEslintLinesAroundComment(_) => {
+                EslintParityEslintLinesAroundComment::VERSION
+            }
+            Self::EslintParityEslintLinesAroundDirective(_) => {
+                EslintParityEslintLinesAroundDirective::VERSION
+            }
+            Self::EslintParityEslintLinesBetweenClassMembers(_) => {
+                EslintParityEslintLinesBetweenClassMembers::VERSION
+            }
+            Self::EslintParityEslintMaxLen(_) => EslintParityEslintMaxLen::VERSION,
+            Self::EslintParityEslintMaxStatementsPerLine(_) => {
+                EslintParityEslintMaxStatementsPerLine::VERSION
+            }
+            Self::EslintParityEslintMultilineCommentStyle(_) => {
+                EslintParityEslintMultilineCommentStyle::VERSION
+            }
+            Self::EslintParityEslintMultilineTernary(_) => {
+                EslintParityEslintMultilineTernary::VERSION
+            }
+            Self::EslintParityEslintNewParens(_) => EslintParityEslintNewParens::VERSION,
+            Self::EslintParityEslintNewlineAfterVar(_) => {
+                EslintParityEslintNewlineAfterVar::VERSION
+            }
+            Self::EslintParityEslintNewlineBeforeReturn(_) => {
+                EslintParityEslintNewlineBeforeReturn::VERSION
+            }
+            Self::EslintParityEslintNewlinePerChainedCall(_) => {
+                EslintParityEslintNewlinePerChainedCall::VERSION
+            }
+            Self::EslintParityEslintNoBufferConstructor(_) => {
+                EslintParityEslintNoBufferConstructor::VERSION
+            }
+            Self::EslintParityEslintNoCatchShadow(_) => EslintParityEslintNoCatchShadow::VERSION,
+            Self::EslintParityEslintNoConfusingArrow(_) => {
+                EslintParityEslintNoConfusingArrow::VERSION
+            }
             Self::EslintParityEslintNoDebugger(_) => EslintParityEslintNoDebugger::VERSION,
+            Self::EslintParityEslintNoDupeArgs(_) => EslintParityEslintNoDupeArgs::VERSION,
+            Self::EslintParityEslintNoExtraParens(_) => EslintParityEslintNoExtraParens::VERSION,
+            Self::EslintParityEslintNoExtraSemi(_) => EslintParityEslintNoExtraSemi::VERSION,
+            Self::EslintParityEslintNoFloatingDecimal(_) => {
+                EslintParityEslintNoFloatingDecimal::VERSION
+            }
+            Self::EslintParityEslintNoInvalidThis(_) => EslintParityEslintNoInvalidThis::VERSION,
+            Self::EslintParityEslintNoMixedOperators(_) => {
+                EslintParityEslintNoMixedOperators::VERSION
+            }
+            Self::EslintParityEslintNoMixedRequires(_) => {
+                EslintParityEslintNoMixedRequires::VERSION
+            }
+            Self::EslintParityEslintNoMixedSpacesAndTabs(_) => {
+                EslintParityEslintNoMixedSpacesAndTabs::VERSION
+            }
+            Self::EslintParityEslintNoMultiSpaces(_) => EslintParityEslintNoMultiSpaces::VERSION,
+            Self::EslintParityEslintNoMultipleEmptyLines(_) => {
+                EslintParityEslintNoMultipleEmptyLines::VERSION
+            }
+            Self::EslintParityEslintNoNativeReassign(_) => {
+                EslintParityEslintNoNativeReassign::VERSION
+            }
+            Self::EslintParityEslintNoNegatedInLhs(_) => EslintParityEslintNoNegatedInLhs::VERSION,
+            Self::EslintParityEslintNoNewObject(_) => EslintParityEslintNoNewObject::VERSION,
+            Self::EslintParityEslintNoNewRequire(_) => EslintParityEslintNoNewRequire::VERSION,
+            Self::EslintParityEslintNoNewSymbol(_) => EslintParityEslintNoNewSymbol::VERSION,
+            Self::EslintParityEslintNoOctal(_) => EslintParityEslintNoOctal::VERSION,
+            Self::EslintParityEslintNoOctalEscape(_) => EslintParityEslintNoOctalEscape::VERSION,
+            Self::EslintParityEslintNoPathConcat(_) => EslintParityEslintNoPathConcat::VERSION,
+            Self::EslintParityEslintNoProcessEnv(_) => EslintParityEslintNoProcessEnv::VERSION,
+            Self::EslintParityEslintNoProcessExit(_) => EslintParityEslintNoProcessExit::VERSION,
+            Self::EslintParityEslintNoRestrictedModules(_) => {
+                EslintParityEslintNoRestrictedModules::VERSION
+            }
+            Self::EslintParityEslintNoRestrictedSyntax(_) => {
+                EslintParityEslintNoRestrictedSyntax::VERSION
+            }
+            Self::EslintParityEslintNoReturnAwait(_) => EslintParityEslintNoReturnAwait::VERSION,
+            Self::EslintParityEslintNoSpacedFunc(_) => EslintParityEslintNoSpacedFunc::VERSION,
+            Self::EslintParityEslintNoSync(_) => EslintParityEslintNoSync::VERSION,
+            Self::EslintParityEslintNoTabs(_) => EslintParityEslintNoTabs::VERSION,
+            Self::EslintParityEslintNoTrailingSpaces(_) => {
+                EslintParityEslintNoTrailingSpaces::VERSION
+            }
+            Self::EslintParityEslintNoUndefInit(_) => EslintParityEslintNoUndefInit::VERSION,
+            Self::EslintParityEslintNoWhitespaceBeforeProperty(_) => {
+                EslintParityEslintNoWhitespaceBeforeProperty::VERSION
+            }
+            Self::EslintParityEslintNonblockStatementBodyPosition(_) => {
+                EslintParityEslintNonblockStatementBodyPosition::VERSION
+            }
+            Self::EslintParityEslintObjectCurlyNewline(_) => {
+                EslintParityEslintObjectCurlyNewline::VERSION
+            }
+            Self::EslintParityEslintObjectCurlySpacing(_) => {
+                EslintParityEslintObjectCurlySpacing::VERSION
+            }
+            Self::EslintParityEslintObjectPropertyNewline(_) => {
+                EslintParityEslintObjectPropertyNewline::VERSION
+            }
+            Self::EslintParityEslintOneVarDeclarationPerLine(_) => {
+                EslintParityEslintOneVarDeclarationPerLine::VERSION
+            }
+            Self::EslintParityEslintOperatorLinebreak(_) => {
+                EslintParityEslintOperatorLinebreak::VERSION
+            }
+            Self::EslintParityEslintPaddedBlocks(_) => EslintParityEslintPaddedBlocks::VERSION,
+            Self::EslintParityEslintPaddingLineBetweenStatements(_) => {
+                EslintParityEslintPaddingLineBetweenStatements::VERSION
+            }
+            Self::EslintParityEslintPreferReflect(_) => EslintParityEslintPreferReflect::VERSION,
+            Self::EslintParityEslintQuoteProps(_) => EslintParityEslintQuoteProps::VERSION,
+            Self::EslintParityEslintQuotes(_) => EslintParityEslintQuotes::VERSION,
+            Self::EslintParityEslintRequireAtomicUpdates(_) => {
+                EslintParityEslintRequireAtomicUpdates::VERSION
+            }
             Self::EslintParityEslintRestSpreadSpacing(_) => {
                 EslintParityEslintRestSpreadSpacing::VERSION
+            }
+            Self::EslintParityEslintSemi(_) => EslintParityEslintSemi::VERSION,
+            Self::EslintParityEslintSemiSpacing(_) => EslintParityEslintSemiSpacing::VERSION,
+            Self::EslintParityEslintSemiStyle(_) => EslintParityEslintSemiStyle::VERSION,
+            Self::EslintParityEslintSpaceBeforeBlocks(_) => {
+                EslintParityEslintSpaceBeforeBlocks::VERSION
+            }
+            Self::EslintParityEslintSpaceBeforeFunctionParen(_) => {
+                EslintParityEslintSpaceBeforeFunctionParen::VERSION
+            }
+            Self::EslintParityEslintSpaceInParens(_) => EslintParityEslintSpaceInParens::VERSION,
+            Self::EslintParityEslintSpaceInfixOps(_) => EslintParityEslintSpaceInfixOps::VERSION,
+            Self::EslintParityEslintSpaceUnaryOps(_) => EslintParityEslintSpaceUnaryOps::VERSION,
+            Self::EslintParityEslintSpacedComment(_) => EslintParityEslintSpacedComment::VERSION,
+            Self::EslintParityEslintStrict(_) => EslintParityEslintStrict::VERSION,
+            Self::EslintParityEslintSwitchColonSpacing(_) => {
+                EslintParityEslintSwitchColonSpacing::VERSION
+            }
+            Self::EslintParityEslintTemplateCurlySpacing(_) => {
+                EslintParityEslintTemplateCurlySpacing::VERSION
+            }
+            Self::EslintParityEslintTemplateTagSpacing(_) => {
+                EslintParityEslintTemplateTagSpacing::VERSION
+            }
+            Self::EslintParityEslintWrapIife(_) => EslintParityEslintWrapIife::VERSION,
+            Self::EslintParityEslintWrapRegex(_) => EslintParityEslintWrapRegex::VERSION,
+            Self::EslintParityEslintYieldStarSpacing(_) => {
+                EslintParityEslintYieldStarSpacing::VERSION
+            }
+            Self::EslintParityEslintReactDomNoDangerouslySetInnerhtml(_) => {
+                EslintParityEslintReactDomNoDangerouslySetInnerhtml::VERSION
+            }
+            Self::EslintParityEslintReactDomNoDangerouslySetInnerhtmlWithChildren(_) => {
+                EslintParityEslintReactDomNoDangerouslySetInnerhtmlWithChildren::VERSION
+            }
+            Self::EslintParityEslintReactDomNoFindDomNode(_) => {
+                EslintParityEslintReactDomNoFindDomNode::VERSION
+            }
+            Self::EslintParityEslintReactDomNoFlushSync(_) => {
+                EslintParityEslintReactDomNoFlushSync::VERSION
+            }
+            Self::EslintParityEslintReactDomNoHydrate(_) => {
+                EslintParityEslintReactDomNoHydrate::VERSION
+            }
+            Self::EslintParityEslintReactDomNoMissingButtonType(_) => {
+                EslintParityEslintReactDomNoMissingButtonType::VERSION
+            }
+            Self::EslintParityEslintReactDomNoMissingIframeSandbox(_) => {
+                EslintParityEslintReactDomNoMissingIframeSandbox::VERSION
+            }
+            Self::EslintParityEslintReactDomNoRender(_) => {
+                EslintParityEslintReactDomNoRender::VERSION
+            }
+            Self::EslintParityEslintReactDomNoRenderReturnValue(_) => {
+                EslintParityEslintReactDomNoRenderReturnValue::VERSION
+            }
+            Self::EslintParityEslintReactDomNoScriptUrl(_) => {
+                EslintParityEslintReactDomNoScriptUrl::VERSION
+            }
+            Self::EslintParityEslintReactDomNoStringStyleProp(_) => {
+                EslintParityEslintReactDomNoStringStyleProp::VERSION
+            }
+            Self::EslintParityEslintReactDomNoUnknownProperty(_) => {
+                EslintParityEslintReactDomNoUnknownProperty::VERSION
+            }
+            Self::EslintParityEslintReactDomNoUnsafeIframeSandbox(_) => {
+                EslintParityEslintReactDomNoUnsafeIframeSandbox::VERSION
+            }
+            Self::EslintParityEslintReactDomNoUnsafeTargetBlank(_) => {
+                EslintParityEslintReactDomNoUnsafeTargetBlank::VERSION
+            }
+            Self::EslintParityEslintReactDomNoUseFormState(_) => {
+                EslintParityEslintReactDomNoUseFormState::VERSION
+            }
+            Self::EslintParityEslintReactDomNoVoidElementsWithChildren(_) => {
+                EslintParityEslintReactDomNoVoidElementsWithChildren::VERSION
+            }
+            Self::EslintParityEslintReactJsxNoChildrenProp(_) => {
+                EslintParityEslintReactJsxNoChildrenProp::VERSION
+            }
+            Self::EslintParityEslintReactJsxNoChildrenPropWithChildren(_) => {
+                EslintParityEslintReactJsxNoChildrenPropWithChildren::VERSION
+            }
+            Self::EslintParityEslintReactJsxNoCommentTextnodes(_) => {
+                EslintParityEslintReactJsxNoCommentTextnodes::VERSION
+            }
+            Self::EslintParityEslintReactJsxNoKeyAfterSpread(_) => {
+                EslintParityEslintReactJsxNoKeyAfterSpread::VERSION
+            }
+            Self::EslintParityEslintReactJsxNoLeakedDollar(_) => {
+                EslintParityEslintReactJsxNoLeakedDollar::VERSION
+            }
+            Self::EslintParityEslintReactJsxNoLeakedSemicolon(_) => {
+                EslintParityEslintReactJsxNoLeakedSemicolon::VERSION
+            }
+            Self::EslintParityEslintReactJsxNoNamespace(_) => {
+                EslintParityEslintReactJsxNoNamespace::VERSION
+            }
+            Self::EslintParityEslintReactJsxNoUselessFragment(_) => {
+                EslintParityEslintReactJsxNoUselessFragment::VERSION
+            }
+            Self::EslintParityEslintReactNamingConventionContextName(_) => {
+                EslintParityEslintReactNamingConventionContextName::VERSION
+            }
+            Self::EslintParityEslintReactNamingConventionIdName(_) => {
+                EslintParityEslintReactNamingConventionIdName::VERSION
+            }
+            Self::EslintParityEslintReactNamingConventionRefName(_) => {
+                EslintParityEslintReactNamingConventionRefName::VERSION
+            }
+            Self::EslintParityEslintReactNoAccessStateInSetstate(_) => {
+                EslintParityEslintReactNoAccessStateInSetstate::VERSION
+            }
+            Self::EslintParityEslintReactNoArrayIndexKey(_) => {
+                EslintParityEslintReactNoArrayIndexKey::VERSION
+            }
+            Self::EslintParityEslintReactNoChildrenCount(_) => {
+                EslintParityEslintReactNoChildrenCount::VERSION
+            }
+            Self::EslintParityEslintReactNoChildrenForEach(_) => {
+                EslintParityEslintReactNoChildrenForEach::VERSION
+            }
+            Self::EslintParityEslintReactNoChildrenMap(_) => {
+                EslintParityEslintReactNoChildrenMap::VERSION
+            }
+            Self::EslintParityEslintReactNoChildrenOnly(_) => {
+                EslintParityEslintReactNoChildrenOnly::VERSION
+            }
+            Self::EslintParityEslintReactNoChildrenToArray(_) => {
+                EslintParityEslintReactNoChildrenToArray::VERSION
+            }
+            Self::EslintParityEslintReactNoClassComponent(_) => {
+                EslintParityEslintReactNoClassComponent::VERSION
+            }
+            Self::EslintParityEslintReactNoCloneElement(_) => {
+                EslintParityEslintReactNoCloneElement::VERSION
+            }
+            Self::EslintParityEslintReactNoComponentWillMount(_) => {
+                EslintParityEslintReactNoComponentWillMount::VERSION
+            }
+            Self::EslintParityEslintReactNoComponentWillReceiveProps(_) => {
+                EslintParityEslintReactNoComponentWillReceiveProps::VERSION
+            }
+            Self::EslintParityEslintReactNoComponentWillUpdate(_) => {
+                EslintParityEslintReactNoComponentWillUpdate::VERSION
+            }
+            Self::EslintParityEslintReactNoContextProvider(_) => {
+                EslintParityEslintReactNoContextProvider::VERSION
+            }
+            Self::EslintParityEslintReactNoCreateRef(_) => {
+                EslintParityEslintReactNoCreateRef::VERSION
+            }
+            Self::EslintParityEslintReactNoDirectMutationState(_) => {
+                EslintParityEslintReactNoDirectMutationState::VERSION
+            }
+            Self::EslintParityEslintReactNoDuplicateKey(_) => {
+                EslintParityEslintReactNoDuplicateKey::VERSION
+            }
+            Self::EslintParityEslintReactNoForwardRef(_) => {
+                EslintParityEslintReactNoForwardRef::VERSION
+            }
+            Self::EslintParityEslintReactNoMissingComponentDisplayName(_) => {
+                EslintParityEslintReactNoMissingComponentDisplayName::VERSION
+            }
+            Self::EslintParityEslintReactNoMissingContextDisplayName(_) => {
+                EslintParityEslintReactNoMissingContextDisplayName::VERSION
+            }
+            Self::EslintParityEslintReactNoMissingKey(_) => {
+                EslintParityEslintReactNoMissingKey::VERSION
+            }
+            Self::EslintParityEslintReactNoMisusedCaptureOwnerStack(_) => {
+                EslintParityEslintReactNoMisusedCaptureOwnerStack::VERSION
+            }
+            Self::EslintParityEslintReactNoNestedComponentDefinitions(_) => {
+                EslintParityEslintReactNoNestedComponentDefinitions::VERSION
+            }
+            Self::EslintParityEslintReactNoNestedLazyComponentDeclarations(_) => {
+                EslintParityEslintReactNoNestedLazyComponentDeclarations::VERSION
+            }
+            Self::EslintParityEslintReactNoSetStateInComponentDidMount(_) => {
+                EslintParityEslintReactNoSetStateInComponentDidMount::VERSION
+            }
+            Self::EslintParityEslintReactNoSetStateInComponentDidUpdate(_) => {
+                EslintParityEslintReactNoSetStateInComponentDidUpdate::VERSION
+            }
+            Self::EslintParityEslintReactNoSetStateInComponentWillUpdate(_) => {
+                EslintParityEslintReactNoSetStateInComponentWillUpdate::VERSION
+            }
+            Self::EslintParityEslintReactNoUnnecessaryUsePrefix(_) => {
+                EslintParityEslintReactNoUnnecessaryUsePrefix::VERSION
+            }
+            Self::EslintParityEslintReactNoUnsafeComponentWillMount(_) => {
+                EslintParityEslintReactNoUnsafeComponentWillMount::VERSION
+            }
+            Self::EslintParityEslintReactNoUnsafeComponentWillReceiveProps(_) => {
+                EslintParityEslintReactNoUnsafeComponentWillReceiveProps::VERSION
+            }
+            Self::EslintParityEslintReactNoUnsafeComponentWillUpdate(_) => {
+                EslintParityEslintReactNoUnsafeComponentWillUpdate::VERSION
+            }
+            Self::EslintParityEslintReactNoUnstableContextValue(_) => {
+                EslintParityEslintReactNoUnstableContextValue::VERSION
+            }
+            Self::EslintParityEslintReactNoUnstableDefaultProps(_) => {
+                EslintParityEslintReactNoUnstableDefaultProps::VERSION
+            }
+            Self::EslintParityEslintReactNoUnusedClassComponentMembers(_) => {
+                EslintParityEslintReactNoUnusedClassComponentMembers::VERSION
+            }
+            Self::EslintParityEslintReactNoUnusedState(_) => {
+                EslintParityEslintReactNoUnusedState::VERSION
+            }
+            Self::EslintParityEslintReactNoUseContext(_) => {
+                EslintParityEslintReactNoUseContext::VERSION
+            }
+            Self::EslintParityEslintReactRscFunctionDefinition(_) => {
+                EslintParityEslintReactRscFunctionDefinition::VERSION
+            }
+            Self::EslintParityEslintReactWebApiNoLeakedEventListener(_) => {
+                EslintParityEslintReactWebApiNoLeakedEventListener::VERSION
+            }
+            Self::EslintParityEslintReactWebApiNoLeakedFetch(_) => {
+                EslintParityEslintReactWebApiNoLeakedFetch::VERSION
+            }
+            Self::EslintParityEslintReactWebApiNoLeakedIntersectionObserver(_) => {
+                EslintParityEslintReactWebApiNoLeakedIntersectionObserver::VERSION
+            }
+            Self::EslintParityEslintReactWebApiNoLeakedInterval(_) => {
+                EslintParityEslintReactWebApiNoLeakedInterval::VERSION
+            }
+            Self::EslintParityEslintReactWebApiNoLeakedResizeObserver(_) => {
+                EslintParityEslintReactWebApiNoLeakedResizeObserver::VERSION
+            }
+            Self::EslintParityEslintReactWebApiNoLeakedTimeout(_) => {
+                EslintParityEslintReactWebApiNoLeakedTimeout::VERSION
+            }
+            Self::EslintParityExpoNoDynamicEnvVar(_) => EslintParityExpoNoDynamicEnvVar::VERSION,
+            Self::EslintParityExpoNoEnvVarDestructuring(_) => {
+                EslintParityExpoNoEnvVarDestructuring::VERSION
+            }
+            Self::EslintParityExpoPreferBoxShadow(_) => EslintParityExpoPreferBoxShadow::VERSION,
+            Self::EslintParityExpoUseDomExports(_) => EslintParityExpoUseDomExports::VERSION,
+            Self::EslintParityJsxA11YAccessibleEmoji(_) => {
+                EslintParityJsxA11YAccessibleEmoji::VERSION
+            }
+            Self::EslintParityJsxA11YLabelHasFor(_) => EslintParityJsxA11YLabelHasFor::VERSION,
+            Self::EslintParityJsxA11YNoOnchange(_) => EslintParityJsxA11YNoOnchange::VERSION,
+            Self::EslintParityLaststanceReactNextAllMemo(_) => {
+                EslintParityLaststanceReactNextAllMemo::VERSION
+            }
+            Self::EslintParityLaststanceReactNextJsxNoUselessFragment(_) => {
+                EslintParityLaststanceReactNextJsxNoUselessFragment::VERSION
+            }
+            Self::EslintParityLaststanceReactNextNoContextProvider(_) => {
+                EslintParityLaststanceReactNextNoContextProvider::VERSION
+            }
+            Self::EslintParityLaststanceReactNextNoDeoptUseCallback(_) => {
+                EslintParityLaststanceReactNextNoDeoptUseCallback::VERSION
+            }
+            Self::EslintParityLaststanceReactNextNoDeoptUseMemo(_) => {
+                EslintParityLaststanceReactNextNoDeoptUseMemo::VERSION
+            }
+            Self::EslintParityLaststanceReactNextNoDirectUseEffect(_) => {
+                EslintParityLaststanceReactNextNoDirectUseEffect::VERSION
+            }
+            Self::EslintParityLaststanceReactNextNoDuplicateKey(_) => {
+                EslintParityLaststanceReactNextNoDuplicateKey::VERSION
+            }
+            Self::EslintParityLaststanceReactNextNoForwardRef(_) => {
+                EslintParityLaststanceReactNextNoForwardRef::VERSION
+            }
+            Self::EslintParityLaststanceReactNextNoJsxIife(_) => {
+                EslintParityLaststanceReactNextNoJsxIife::VERSION
+            }
+            Self::EslintParityLaststanceReactNextNoJsxWithoutReturn(_) => {
+                EslintParityLaststanceReactNextNoJsxWithoutReturn::VERSION
+            }
+            Self::EslintParityLaststanceReactNextNoMissingButtonType(_) => {
+                EslintParityLaststanceReactNextNoMissingButtonType::VERSION
+            }
+            Self::EslintParityLaststanceReactNextNoMissingComponentDisplayName(_) => {
+                EslintParityLaststanceReactNextNoMissingComponentDisplayName::VERSION
+            }
+            Self::EslintParityLaststanceReactNextNoMissingKey(_) => {
+                EslintParityLaststanceReactNextNoMissingKey::VERSION
+            }
+            Self::EslintParityLaststanceReactNextNoNestedComponentDefinitions(_) => {
+                EslintParityLaststanceReactNextNoNestedComponentDefinitions::VERSION
+            }
+            Self::EslintParityLaststanceReactNextNoPropDrilling(_) => {
+                EslintParityLaststanceReactNextNoPropDrilling::VERSION
+            }
+            Self::EslintParityLaststanceReactNextNoReactContext(_) => {
+                EslintParityLaststanceReactNextNoReactContext::VERSION
+            }
+            Self::EslintParityLaststanceReactNextNoSetStatePropDrilling(_) => {
+                EslintParityLaststanceReactNextNoSetStatePropDrilling::VERSION
+            }
+            Self::EslintParityLaststanceReactNextNoUseReducer(_) => {
+                EslintParityLaststanceReactNextNoUseReducer::VERSION
+            }
+            Self::EslintParityLaststanceReactNextPreferStableContextValue(_) => {
+                EslintParityLaststanceReactNextPreferStableContextValue::VERSION
+            }
+            Self::EslintParityLaststanceReactNextPreferUsecallbackForMemoizedComponent(_) => {
+                EslintParityLaststanceReactNextPreferUsecallbackForMemoizedComponent::VERSION
+            }
+            Self::EslintParityLaststanceReactNextPreferUsecallbackMightWork(_) => {
+                EslintParityLaststanceReactNextPreferUsecallbackMightWork::VERSION
+            }
+            Self::EslintParityLaststanceReactNextPreferUsememoForMemoizedComponent(_) => {
+                EslintParityLaststanceReactNextPreferUsememoForMemoizedComponent::VERSION
+            }
+            Self::EslintParityLaststanceReactNextPreferUsememoMightWork(_) => {
+                EslintParityLaststanceReactNextPreferUsememoMightWork::VERSION
+            }
+            Self::EslintParityNextjsNoLocationAssignRelativeDestination(_) => {
+                EslintParityNextjsNoLocationAssignRelativeDestination::VERSION
+            }
+            Self::EslintParitySortKeysCustomOrderExportObjectKeys(_) => {
+                EslintParitySortKeysCustomOrderExportObjectKeys::VERSION
+            }
+            Self::EslintParitySortKeysCustomOrderImportObjectKeys(_) => {
+                EslintParitySortKeysCustomOrderImportObjectKeys::VERSION
+            }
+            Self::EslintParitySortKeysCustomOrderObjectKeys(_) => {
+                EslintParitySortKeysCustomOrderObjectKeys::VERSION
+            }
+            Self::EslintParitySortKeysCustomOrderTypeKeys(_) => {
+                EslintParitySortKeysCustomOrderTypeKeys::VERSION
+            }
+            Self::EslintParitySortKeysFixSortKeysFix(_) => {
+                EslintParitySortKeysFixSortKeysFix::VERSION
+            }
+            Self::EslintParityStorybookAwaitInteractions(_) => {
+                EslintParityStorybookAwaitInteractions::VERSION
+            }
+            Self::EslintParityStorybookContextInPlayFunction(_) => {
+                EslintParityStorybookContextInPlayFunction::VERSION
+            }
+            Self::EslintParityStorybookCsfComponent(_) => {
+                EslintParityStorybookCsfComponent::VERSION
+            }
+            Self::EslintParityStorybookDefaultExports(_) => {
+                EslintParityStorybookDefaultExports::VERSION
+            }
+            Self::EslintParityStorybookHierarchySeparator(_) => {
+                EslintParityStorybookHierarchySeparator::VERSION
+            }
+            Self::EslintParityStorybookMetaSatisfiesType(_) => {
+                EslintParityStorybookMetaSatisfiesType::VERSION
+            }
+            Self::EslintParityStorybookNoRedundantStoryName(_) => {
+                EslintParityStorybookNoRedundantStoryName::VERSION
+            }
+            Self::EslintParityStorybookNoRendererPackages(_) => {
+                EslintParityStorybookNoRendererPackages::VERSION
+            }
+            Self::EslintParityStorybookNoStoriesOf(_) => EslintParityStorybookNoStoriesOf::VERSION,
+            Self::EslintParityStorybookNoTitlePropertyInMeta(_) => {
+                EslintParityStorybookNoTitlePropertyInMeta::VERSION
+            }
+            Self::EslintParityStorybookNoUninstalledAddons(_) => {
+                EslintParityStorybookNoUninstalledAddons::VERSION
+            }
+            Self::EslintParityStorybookPreferPascalCase(_) => {
+                EslintParityStorybookPreferPascalCase::VERSION
+            }
+            Self::EslintParityStorybookStaticCsfProperties(_) => {
+                EslintParityStorybookStaticCsfProperties::VERSION
+            }
+            Self::EslintParityStorybookStoryExports(_) => {
+                EslintParityStorybookStoryExports::VERSION
+            }
+            Self::EslintParityStorybookUseStorybookExpect(_) => {
+                EslintParityStorybookUseStorybookExpect::VERSION
+            }
+            Self::EslintParityStorybookUseStorybookTestingLibrary(_) => {
+                EslintParityStorybookUseStorybookTestingLibrary::VERSION
+            }
+            Self::EslintParityEslintReactXNoAccessStateInSetstate(_) => {
+                EslintParityEslintReactXNoAccessStateInSetstate::VERSION
+            }
+            Self::EslintParityEslintReactXNoArrayIndexKey(_) => {
+                EslintParityEslintReactXNoArrayIndexKey::VERSION
+            }
+            Self::EslintParityEslintReactXNoChildrenCount(_) => {
+                EslintParityEslintReactXNoChildrenCount::VERSION
+            }
+            Self::EslintParityEslintReactXNoChildrenForEach(_) => {
+                EslintParityEslintReactXNoChildrenForEach::VERSION
+            }
+            Self::EslintParityEslintReactXNoChildrenMap(_) => {
+                EslintParityEslintReactXNoChildrenMap::VERSION
+            }
+            Self::EslintParityEslintReactXNoChildrenOnly(_) => {
+                EslintParityEslintReactXNoChildrenOnly::VERSION
+            }
+            Self::EslintParityEslintReactXNoChildrenToArray(_) => {
+                EslintParityEslintReactXNoChildrenToArray::VERSION
+            }
+            Self::EslintParityEslintReactXNoClassComponent(_) => {
+                EslintParityEslintReactXNoClassComponent::VERSION
+            }
+            Self::EslintParityEslintReactXNoCloneElement(_) => {
+                EslintParityEslintReactXNoCloneElement::VERSION
+            }
+            Self::EslintParityEslintReactXNoComponentWillMount(_) => {
+                EslintParityEslintReactXNoComponentWillMount::VERSION
+            }
+            Self::EslintParityEslintReactXNoComponentWillReceiveProps(_) => {
+                EslintParityEslintReactXNoComponentWillReceiveProps::VERSION
+            }
+            Self::EslintParityEslintReactXNoComponentWillUpdate(_) => {
+                EslintParityEslintReactXNoComponentWillUpdate::VERSION
+            }
+            Self::EslintParityEslintReactXNoContextProvider(_) => {
+                EslintParityEslintReactXNoContextProvider::VERSION
+            }
+            Self::EslintParityEslintReactXNoCreateRef(_) => {
+                EslintParityEslintReactXNoCreateRef::VERSION
+            }
+            Self::EslintParityEslintReactXNoDirectMutationState(_) => {
+                EslintParityEslintReactXNoDirectMutationState::VERSION
+            }
+            Self::EslintParityEslintReactXNoDuplicateKey(_) => {
+                EslintParityEslintReactXNoDuplicateKey::VERSION
+            }
+            Self::EslintParityEslintReactXNoForwardRef(_) => {
+                EslintParityEslintReactXNoForwardRef::VERSION
+            }
+            Self::EslintParityEslintReactXNoMissingComponentDisplayName(_) => {
+                EslintParityEslintReactXNoMissingComponentDisplayName::VERSION
+            }
+            Self::EslintParityEslintReactXNoMissingContextDisplayName(_) => {
+                EslintParityEslintReactXNoMissingContextDisplayName::VERSION
+            }
+            Self::EslintParityEslintReactXNoMissingKey(_) => {
+                EslintParityEslintReactXNoMissingKey::VERSION
+            }
+            Self::EslintParityEslintReactXNoMisusedCaptureOwnerStack(_) => {
+                EslintParityEslintReactXNoMisusedCaptureOwnerStack::VERSION
+            }
+            Self::EslintParityEslintReactXNoNestedComponentDefinitions(_) => {
+                EslintParityEslintReactXNoNestedComponentDefinitions::VERSION
+            }
+            Self::EslintParityEslintReactXNoNestedLazyComponentDeclarations(_) => {
+                EslintParityEslintReactXNoNestedLazyComponentDeclarations::VERSION
+            }
+            Self::EslintParityEslintReactXNoSetStateInComponentDidMount(_) => {
+                EslintParityEslintReactXNoSetStateInComponentDidMount::VERSION
+            }
+            Self::EslintParityEslintReactXNoSetStateInComponentDidUpdate(_) => {
+                EslintParityEslintReactXNoSetStateInComponentDidUpdate::VERSION
+            }
+            Self::EslintParityEslintReactXNoSetStateInComponentWillUpdate(_) => {
+                EslintParityEslintReactXNoSetStateInComponentWillUpdate::VERSION
+            }
+            Self::EslintParityEslintReactXNoUnnecessaryUsePrefix(_) => {
+                EslintParityEslintReactXNoUnnecessaryUsePrefix::VERSION
+            }
+            Self::EslintParityEslintReactXNoUnsafeComponentWillMount(_) => {
+                EslintParityEslintReactXNoUnsafeComponentWillMount::VERSION
+            }
+            Self::EslintParityEslintReactXNoUnsafeComponentWillReceiveProps(_) => {
+                EslintParityEslintReactXNoUnsafeComponentWillReceiveProps::VERSION
+            }
+            Self::EslintParityEslintReactXNoUnsafeComponentWillUpdate(_) => {
+                EslintParityEslintReactXNoUnsafeComponentWillUpdate::VERSION
+            }
+            Self::EslintParityEslintReactXNoUnstableContextValue(_) => {
+                EslintParityEslintReactXNoUnstableContextValue::VERSION
+            }
+            Self::EslintParityEslintReactXNoUnstableDefaultProps(_) => {
+                EslintParityEslintReactXNoUnstableDefaultProps::VERSION
+            }
+            Self::EslintParityEslintReactXNoUnusedClassComponentMembers(_) => {
+                EslintParityEslintReactXNoUnusedClassComponentMembers::VERSION
+            }
+            Self::EslintParityEslintReactXNoUnusedState(_) => {
+                EslintParityEslintReactXNoUnusedState::VERSION
+            }
+            Self::EslintParityEslintReactXNoUseContext(_) => {
+                EslintParityEslintReactXNoUseContext::VERSION
             }
         }
     }
@@ -18569,9 +28559,791 @@ impl RuleEnum {
             Self::VueValidDefineOptions(_) => VueValidDefineOptions::INFO,
             Self::VueValidDefineProps(_) => VueValidDefineProps::INFO,
             Self::VueValidNextTick(_) => VueValidNextTick::INFO,
+            Self::EslintParityBrowserSecurityDetectMixedContent(_) => {
+                EslintParityBrowserSecurityDetectMixedContent::INFO
+            }
+            Self::EslintParityBrowserSecurityNoAllowArbitraryLoads(_) => {
+                EslintParityBrowserSecurityNoAllowArbitraryLoads::INFO
+            }
+            Self::EslintParityBrowserSecurityNoAngularBypassSanitization(_) => {
+                EslintParityBrowserSecurityNoAngularBypassSanitization::INFO
+            }
+            Self::EslintParityBrowserSecurityNoClickjacking(_) => {
+                EslintParityBrowserSecurityNoClickjacking::INFO
+            }
+            Self::EslintParityBrowserSecurityNoClientSideAuthLogic(_) => {
+                EslintParityBrowserSecurityNoClientSideAuthLogic::INFO
+            }
+            Self::EslintParityBrowserSecurityNoCookieAuthTokens(_) => {
+                EslintParityBrowserSecurityNoCookieAuthTokens::INFO
+            }
+            Self::EslintParityBrowserSecurityNoCredentialsInQueryParams(_) => {
+                EslintParityBrowserSecurityNoCredentialsInQueryParams::INFO
+            }
+            Self::EslintParityBrowserSecurityNoDisabledCertificateValidation(_) => {
+                EslintParityBrowserSecurityNoDisabledCertificateValidation::INFO
+            }
+            Self::EslintParityBrowserSecurityNoDocumentCookie(_) => {
+                EslintParityBrowserSecurityNoDocumentCookie::INFO
+            }
+            Self::EslintParityBrowserSecurityNoDynamicServiceWorkerUrl(_) => {
+                EslintParityBrowserSecurityNoDynamicServiceWorkerUrl::INFO
+            }
+            Self::EslintParityBrowserSecurityNoEval(_) => EslintParityBrowserSecurityNoEval::INFO,
+            Self::EslintParityBrowserSecurityNoFilereaderInnerhtml(_) => {
+                EslintParityBrowserSecurityNoFilereaderInnerhtml::INFO
+            }
+            Self::EslintParityBrowserSecurityNoHttpUrls(_) => {
+                EslintParityBrowserSecurityNoHttpUrls::INFO
+            }
+            Self::EslintParityBrowserSecurityNoIncompleteUrlSanitization(_) => {
+                EslintParityBrowserSecurityNoIncompleteUrlSanitization::INFO
+            }
+            Self::EslintParityBrowserSecurityNoIneffectiveCspDirective(_) => {
+                EslintParityBrowserSecurityNoIneffectiveCspDirective::INFO
+            }
+            Self::EslintParityBrowserSecurityNoInnerhtml(_) => {
+                EslintParityBrowserSecurityNoInnerhtml::INFO
+            }
+            Self::EslintParityBrowserSecurityNoInsecureRedirects(_) => {
+                EslintParityBrowserSecurityNoInsecureRedirects::INFO
+            }
+            Self::EslintParityBrowserSecurityNoInsecureWebsocket(_) => {
+                EslintParityBrowserSecurityNoInsecureWebsocket::INFO
+            }
+            Self::EslintParityBrowserSecurityNoInvalidSriIntegrity(_) => {
+                EslintParityBrowserSecurityNoInvalidSriIntegrity::INFO
+            }
+            Self::EslintParityBrowserSecurityNoJavascriptUrl(_) => {
+                EslintParityBrowserSecurityNoJavascriptUrl::INFO
+            }
+            Self::EslintParityBrowserSecurityNoJwtInStorage(_) => {
+                EslintParityBrowserSecurityNoJwtInStorage::INFO
+            }
+            Self::EslintParityBrowserSecurityNoMissingCorsCheck(_) => {
+                EslintParityBrowserSecurityNoMissingCorsCheck::INFO
+            }
+            Self::EslintParityBrowserSecurityNoMissingCsrfProtection(_) => {
+                EslintParityBrowserSecurityNoMissingCsrfProtection::INFO
+            }
+            Self::EslintParityBrowserSecurityNoMissingSecurityHeaders(_) => {
+                EslintParityBrowserSecurityNoMissingSecurityHeaders::INFO
+            }
+            Self::EslintParityBrowserSecurityNoPasswordInUrl(_) => {
+                EslintParityBrowserSecurityNoPasswordInUrl::INFO
+            }
+            Self::EslintParityBrowserSecurityNoPermissiveCors(_) => {
+                EslintParityBrowserSecurityNoPermissiveCors::INFO
+            }
+            Self::EslintParityBrowserSecurityNoPostmessageInnerhtml(_) => {
+                EslintParityBrowserSecurityNoPostmessageInnerhtml::INFO
+            }
+            Self::EslintParityBrowserSecurityNoPostmessageWildcardOrigin(_) => {
+                EslintParityBrowserSecurityNoPostmessageWildcardOrigin::INFO
+            }
+            Self::EslintParityBrowserSecurityNoSensitiveCookieJs(_) => {
+                EslintParityBrowserSecurityNoSensitiveCookieJs::INFO
+            }
+            Self::EslintParityBrowserSecurityNoSensitiveDataInAnalytics(_) => {
+                EslintParityBrowserSecurityNoSensitiveDataInAnalytics::INFO
+            }
+            Self::EslintParityBrowserSecurityNoSensitiveDataInCache(_) => {
+                EslintParityBrowserSecurityNoSensitiveDataInCache::INFO
+            }
+            Self::EslintParityBrowserSecurityNoSensitiveIndexeddb(_) => {
+                EslintParityBrowserSecurityNoSensitiveIndexeddb::INFO
+            }
+            Self::EslintParityBrowserSecurityNoSensitiveLocalstorage(_) => {
+                EslintParityBrowserSecurityNoSensitiveLocalstorage::INFO
+            }
+            Self::EslintParityBrowserSecurityNoSensitiveSessionstorage(_) => {
+                EslintParityBrowserSecurityNoSensitiveSessionstorage::INFO
+            }
+            Self::EslintParityBrowserSecurityNoTrackingWithoutConsent(_) => {
+                EslintParityBrowserSecurityNoTrackingWithoutConsent::INFO
+            }
+            Self::EslintParityBrowserSecurityNoUnencryptedTransmission(_) => {
+                EslintParityBrowserSecurityNoUnencryptedTransmission::INFO
+            }
+            Self::EslintParityBrowserSecurityNoUnescapedUrlParameter(_) => {
+                EslintParityBrowserSecurityNoUnescapedUrlParameter::INFO
+            }
+            Self::EslintParityBrowserSecurityNoUnsafeDompurifyConfig(_) => {
+                EslintParityBrowserSecurityNoUnsafeDompurifyConfig::INFO
+            }
+            Self::EslintParityBrowserSecurityNoUnsafeEvalCsp(_) => {
+                EslintParityBrowserSecurityNoUnsafeEvalCsp::INFO
+            }
+            Self::EslintParityBrowserSecurityNoUnsafeInlineCsp(_) => {
+                EslintParityBrowserSecurityNoUnsafeInlineCsp::INFO
+            }
+            Self::EslintParityBrowserSecurityNoUnvalidatedDeeplinks(_) => {
+                EslintParityBrowserSecurityNoUnvalidatedDeeplinks::INFO
+            }
+            Self::EslintParityBrowserSecurityNoWebsocketEval(_) => {
+                EslintParityBrowserSecurityNoWebsocketEval::INFO
+            }
+            Self::EslintParityBrowserSecurityNoWebsocketInnerhtml(_) => {
+                EslintParityBrowserSecurityNoWebsocketInnerhtml::INFO
+            }
+            Self::EslintParityBrowserSecurityNoWorkerMessageInnerhtml(_) => {
+                EslintParityBrowserSecurityNoWorkerMessageInnerhtml::INFO
+            }
+            Self::EslintParityBrowserSecurityRequireBlobUrlRevocation(_) => {
+                EslintParityBrowserSecurityRequireBlobUrlRevocation::INFO
+            }
+            Self::EslintParityBrowserSecurityRequireCookieSecureAttrs(_) => {
+                EslintParityBrowserSecurityRequireCookieSecureAttrs::INFO
+            }
+            Self::EslintParityBrowserSecurityRequireCspHeaders(_) => {
+                EslintParityBrowserSecurityRequireCspHeaders::INFO
+            }
+            Self::EslintParityBrowserSecurityRequireCssEscape(_) => {
+                EslintParityBrowserSecurityRequireCssEscape::INFO
+            }
+            Self::EslintParityBrowserSecurityRequireHttpsOnly(_) => {
+                EslintParityBrowserSecurityRequireHttpsOnly::INFO
+            }
+            Self::EslintParityBrowserSecurityRequireMimeTypeValidation(_) => {
+                EslintParityBrowserSecurityRequireMimeTypeValidation::INFO
+            }
+            Self::EslintParityBrowserSecurityRequirePostmessageOriginCheck(_) => {
+                EslintParityBrowserSecurityRequirePostmessageOriginCheck::INFO
+            }
+            Self::EslintParityBrowserSecurityRequireSubresourceIntegrity(_) => {
+                EslintParityBrowserSecurityRequireSubresourceIntegrity::INFO
+            }
+            Self::EslintParityBrowserSecurityRequireUrlValidation(_) => {
+                EslintParityBrowserSecurityRequireUrlValidation::INFO
+            }
+            Self::EslintParityBrowserSecurityRequireWebsocketWss(_) => {
+                EslintParityBrowserSecurityRequireWebsocketWss::INFO
+            }
+            Self::EslintParityEslintArrayBracketNewline(_) => {
+                EslintParityEslintArrayBracketNewline::INFO
+            }
+            Self::EslintParityEslintArrayBracketSpacing(_) => {
+                EslintParityEslintArrayBracketSpacing::INFO
+            }
+            Self::EslintParityEslintArrayElementNewline(_) => {
+                EslintParityEslintArrayElementNewline::INFO
+            }
+            Self::EslintParityEslintArrowParens(_) => EslintParityEslintArrowParens::INFO,
+            Self::EslintParityEslintArrowSpacing(_) => EslintParityEslintArrowSpacing::INFO,
+            Self::EslintParityEslintBlockSpacing(_) => EslintParityEslintBlockSpacing::INFO,
+            Self::EslintParityEslintBraceStyle(_) => EslintParityEslintBraceStyle::INFO,
+            Self::EslintParityEslintCallbackReturn(_) => EslintParityEslintCallbackReturn::INFO,
+            Self::EslintParityEslintCamelcase(_) => EslintParityEslintCamelcase::INFO,
+            Self::EslintParityEslintCommaDangle(_) => EslintParityEslintCommaDangle::INFO,
+            Self::EslintParityEslintCommaSpacing(_) => EslintParityEslintCommaSpacing::INFO,
+            Self::EslintParityEslintCommaStyle(_) => EslintParityEslintCommaStyle::INFO,
+            Self::EslintParityEslintComputedPropertySpacing(_) => {
+                EslintParityEslintComputedPropertySpacing::INFO
+            }
+            Self::EslintParityEslintConsistentReturn(_) => EslintParityEslintConsistentReturn::INFO,
+            Self::EslintParityEslintConsistentThis(_) => EslintParityEslintConsistentThis::INFO,
+            Self::EslintParityEslintDotLocation(_) => EslintParityEslintDotLocation::INFO,
+            Self::EslintParityEslintDotNotation(_) => EslintParityEslintDotNotation::INFO,
+            Self::EslintParityEslintEolLast(_) => EslintParityEslintEolLast::INFO,
+            Self::EslintParityEslintFuncCallSpacing(_) => EslintParityEslintFuncCallSpacing::INFO,
+            Self::EslintParityEslintFunctionCallArgumentNewline(_) => {
+                EslintParityEslintFunctionCallArgumentNewline::INFO
+            }
+            Self::EslintParityEslintFunctionParenNewline(_) => {
+                EslintParityEslintFunctionParenNewline::INFO
+            }
+            Self::EslintParityEslintGeneratorStarSpacing(_) => {
+                EslintParityEslintGeneratorStarSpacing::INFO
+            }
+            Self::EslintParityEslintGlobalRequire(_) => EslintParityEslintGlobalRequire::INFO,
+            Self::EslintParityEslintHandleCallbackErr(_) => {
+                EslintParityEslintHandleCallbackErr::INFO
+            }
+            Self::EslintParityEslintIdBlacklist(_) => EslintParityEslintIdBlacklist::INFO,
+            Self::EslintParityEslintImplicitArrowLinebreak(_) => {
+                EslintParityEslintImplicitArrowLinebreak::INFO
+            }
+            Self::EslintParityEslintIndent(_) => EslintParityEslintIndent::INFO,
+            Self::EslintParityEslintIndentLegacy(_) => EslintParityEslintIndentLegacy::INFO,
+            Self::EslintParityEslintJsxQuotes(_) => EslintParityEslintJsxQuotes::INFO,
+            Self::EslintParityEslintKeySpacing(_) => EslintParityEslintKeySpacing::INFO,
+            Self::EslintParityEslintKeywordSpacing(_) => EslintParityEslintKeywordSpacing::INFO,
+            Self::EslintParityEslintLineCommentPosition(_) => {
+                EslintParityEslintLineCommentPosition::INFO
+            }
+            Self::EslintParityEslintLinebreakStyle(_) => EslintParityEslintLinebreakStyle::INFO,
+            Self::EslintParityEslintLinesAroundComment(_) => {
+                EslintParityEslintLinesAroundComment::INFO
+            }
+            Self::EslintParityEslintLinesAroundDirective(_) => {
+                EslintParityEslintLinesAroundDirective::INFO
+            }
+            Self::EslintParityEslintLinesBetweenClassMembers(_) => {
+                EslintParityEslintLinesBetweenClassMembers::INFO
+            }
+            Self::EslintParityEslintMaxLen(_) => EslintParityEslintMaxLen::INFO,
+            Self::EslintParityEslintMaxStatementsPerLine(_) => {
+                EslintParityEslintMaxStatementsPerLine::INFO
+            }
+            Self::EslintParityEslintMultilineCommentStyle(_) => {
+                EslintParityEslintMultilineCommentStyle::INFO
+            }
+            Self::EslintParityEslintMultilineTernary(_) => EslintParityEslintMultilineTernary::INFO,
+            Self::EslintParityEslintNewParens(_) => EslintParityEslintNewParens::INFO,
+            Self::EslintParityEslintNewlineAfterVar(_) => EslintParityEslintNewlineAfterVar::INFO,
+            Self::EslintParityEslintNewlineBeforeReturn(_) => {
+                EslintParityEslintNewlineBeforeReturn::INFO
+            }
+            Self::EslintParityEslintNewlinePerChainedCall(_) => {
+                EslintParityEslintNewlinePerChainedCall::INFO
+            }
+            Self::EslintParityEslintNoBufferConstructor(_) => {
+                EslintParityEslintNoBufferConstructor::INFO
+            }
+            Self::EslintParityEslintNoCatchShadow(_) => EslintParityEslintNoCatchShadow::INFO,
+            Self::EslintParityEslintNoConfusingArrow(_) => EslintParityEslintNoConfusingArrow::INFO,
             Self::EslintParityEslintNoDebugger(_) => EslintParityEslintNoDebugger::INFO,
+            Self::EslintParityEslintNoDupeArgs(_) => EslintParityEslintNoDupeArgs::INFO,
+            Self::EslintParityEslintNoExtraParens(_) => EslintParityEslintNoExtraParens::INFO,
+            Self::EslintParityEslintNoExtraSemi(_) => EslintParityEslintNoExtraSemi::INFO,
+            Self::EslintParityEslintNoFloatingDecimal(_) => {
+                EslintParityEslintNoFloatingDecimal::INFO
+            }
+            Self::EslintParityEslintNoInvalidThis(_) => EslintParityEslintNoInvalidThis::INFO,
+            Self::EslintParityEslintNoMixedOperators(_) => EslintParityEslintNoMixedOperators::INFO,
+            Self::EslintParityEslintNoMixedRequires(_) => EslintParityEslintNoMixedRequires::INFO,
+            Self::EslintParityEslintNoMixedSpacesAndTabs(_) => {
+                EslintParityEslintNoMixedSpacesAndTabs::INFO
+            }
+            Self::EslintParityEslintNoMultiSpaces(_) => EslintParityEslintNoMultiSpaces::INFO,
+            Self::EslintParityEslintNoMultipleEmptyLines(_) => {
+                EslintParityEslintNoMultipleEmptyLines::INFO
+            }
+            Self::EslintParityEslintNoNativeReassign(_) => EslintParityEslintNoNativeReassign::INFO,
+            Self::EslintParityEslintNoNegatedInLhs(_) => EslintParityEslintNoNegatedInLhs::INFO,
+            Self::EslintParityEslintNoNewObject(_) => EslintParityEslintNoNewObject::INFO,
+            Self::EslintParityEslintNoNewRequire(_) => EslintParityEslintNoNewRequire::INFO,
+            Self::EslintParityEslintNoNewSymbol(_) => EslintParityEslintNoNewSymbol::INFO,
+            Self::EslintParityEslintNoOctal(_) => EslintParityEslintNoOctal::INFO,
+            Self::EslintParityEslintNoOctalEscape(_) => EslintParityEslintNoOctalEscape::INFO,
+            Self::EslintParityEslintNoPathConcat(_) => EslintParityEslintNoPathConcat::INFO,
+            Self::EslintParityEslintNoProcessEnv(_) => EslintParityEslintNoProcessEnv::INFO,
+            Self::EslintParityEslintNoProcessExit(_) => EslintParityEslintNoProcessExit::INFO,
+            Self::EslintParityEslintNoRestrictedModules(_) => {
+                EslintParityEslintNoRestrictedModules::INFO
+            }
+            Self::EslintParityEslintNoRestrictedSyntax(_) => {
+                EslintParityEslintNoRestrictedSyntax::INFO
+            }
+            Self::EslintParityEslintNoReturnAwait(_) => EslintParityEslintNoReturnAwait::INFO,
+            Self::EslintParityEslintNoSpacedFunc(_) => EslintParityEslintNoSpacedFunc::INFO,
+            Self::EslintParityEslintNoSync(_) => EslintParityEslintNoSync::INFO,
+            Self::EslintParityEslintNoTabs(_) => EslintParityEslintNoTabs::INFO,
+            Self::EslintParityEslintNoTrailingSpaces(_) => EslintParityEslintNoTrailingSpaces::INFO,
+            Self::EslintParityEslintNoUndefInit(_) => EslintParityEslintNoUndefInit::INFO,
+            Self::EslintParityEslintNoWhitespaceBeforeProperty(_) => {
+                EslintParityEslintNoWhitespaceBeforeProperty::INFO
+            }
+            Self::EslintParityEslintNonblockStatementBodyPosition(_) => {
+                EslintParityEslintNonblockStatementBodyPosition::INFO
+            }
+            Self::EslintParityEslintObjectCurlyNewline(_) => {
+                EslintParityEslintObjectCurlyNewline::INFO
+            }
+            Self::EslintParityEslintObjectCurlySpacing(_) => {
+                EslintParityEslintObjectCurlySpacing::INFO
+            }
+            Self::EslintParityEslintObjectPropertyNewline(_) => {
+                EslintParityEslintObjectPropertyNewline::INFO
+            }
+            Self::EslintParityEslintOneVarDeclarationPerLine(_) => {
+                EslintParityEslintOneVarDeclarationPerLine::INFO
+            }
+            Self::EslintParityEslintOperatorLinebreak(_) => {
+                EslintParityEslintOperatorLinebreak::INFO
+            }
+            Self::EslintParityEslintPaddedBlocks(_) => EslintParityEslintPaddedBlocks::INFO,
+            Self::EslintParityEslintPaddingLineBetweenStatements(_) => {
+                EslintParityEslintPaddingLineBetweenStatements::INFO
+            }
+            Self::EslintParityEslintPreferReflect(_) => EslintParityEslintPreferReflect::INFO,
+            Self::EslintParityEslintQuoteProps(_) => EslintParityEslintQuoteProps::INFO,
+            Self::EslintParityEslintQuotes(_) => EslintParityEslintQuotes::INFO,
+            Self::EslintParityEslintRequireAtomicUpdates(_) => {
+                EslintParityEslintRequireAtomicUpdates::INFO
+            }
             Self::EslintParityEslintRestSpreadSpacing(_) => {
                 EslintParityEslintRestSpreadSpacing::INFO
+            }
+            Self::EslintParityEslintSemi(_) => EslintParityEslintSemi::INFO,
+            Self::EslintParityEslintSemiSpacing(_) => EslintParityEslintSemiSpacing::INFO,
+            Self::EslintParityEslintSemiStyle(_) => EslintParityEslintSemiStyle::INFO,
+            Self::EslintParityEslintSpaceBeforeBlocks(_) => {
+                EslintParityEslintSpaceBeforeBlocks::INFO
+            }
+            Self::EslintParityEslintSpaceBeforeFunctionParen(_) => {
+                EslintParityEslintSpaceBeforeFunctionParen::INFO
+            }
+            Self::EslintParityEslintSpaceInParens(_) => EslintParityEslintSpaceInParens::INFO,
+            Self::EslintParityEslintSpaceInfixOps(_) => EslintParityEslintSpaceInfixOps::INFO,
+            Self::EslintParityEslintSpaceUnaryOps(_) => EslintParityEslintSpaceUnaryOps::INFO,
+            Self::EslintParityEslintSpacedComment(_) => EslintParityEslintSpacedComment::INFO,
+            Self::EslintParityEslintStrict(_) => EslintParityEslintStrict::INFO,
+            Self::EslintParityEslintSwitchColonSpacing(_) => {
+                EslintParityEslintSwitchColonSpacing::INFO
+            }
+            Self::EslintParityEslintTemplateCurlySpacing(_) => {
+                EslintParityEslintTemplateCurlySpacing::INFO
+            }
+            Self::EslintParityEslintTemplateTagSpacing(_) => {
+                EslintParityEslintTemplateTagSpacing::INFO
+            }
+            Self::EslintParityEslintWrapIife(_) => EslintParityEslintWrapIife::INFO,
+            Self::EslintParityEslintWrapRegex(_) => EslintParityEslintWrapRegex::INFO,
+            Self::EslintParityEslintYieldStarSpacing(_) => EslintParityEslintYieldStarSpacing::INFO,
+            Self::EslintParityEslintReactDomNoDangerouslySetInnerhtml(_) => {
+                EslintParityEslintReactDomNoDangerouslySetInnerhtml::INFO
+            }
+            Self::EslintParityEslintReactDomNoDangerouslySetInnerhtmlWithChildren(_) => {
+                EslintParityEslintReactDomNoDangerouslySetInnerhtmlWithChildren::INFO
+            }
+            Self::EslintParityEslintReactDomNoFindDomNode(_) => {
+                EslintParityEslintReactDomNoFindDomNode::INFO
+            }
+            Self::EslintParityEslintReactDomNoFlushSync(_) => {
+                EslintParityEslintReactDomNoFlushSync::INFO
+            }
+            Self::EslintParityEslintReactDomNoHydrate(_) => {
+                EslintParityEslintReactDomNoHydrate::INFO
+            }
+            Self::EslintParityEslintReactDomNoMissingButtonType(_) => {
+                EslintParityEslintReactDomNoMissingButtonType::INFO
+            }
+            Self::EslintParityEslintReactDomNoMissingIframeSandbox(_) => {
+                EslintParityEslintReactDomNoMissingIframeSandbox::INFO
+            }
+            Self::EslintParityEslintReactDomNoRender(_) => EslintParityEslintReactDomNoRender::INFO,
+            Self::EslintParityEslintReactDomNoRenderReturnValue(_) => {
+                EslintParityEslintReactDomNoRenderReturnValue::INFO
+            }
+            Self::EslintParityEslintReactDomNoScriptUrl(_) => {
+                EslintParityEslintReactDomNoScriptUrl::INFO
+            }
+            Self::EslintParityEslintReactDomNoStringStyleProp(_) => {
+                EslintParityEslintReactDomNoStringStyleProp::INFO
+            }
+            Self::EslintParityEslintReactDomNoUnknownProperty(_) => {
+                EslintParityEslintReactDomNoUnknownProperty::INFO
+            }
+            Self::EslintParityEslintReactDomNoUnsafeIframeSandbox(_) => {
+                EslintParityEslintReactDomNoUnsafeIframeSandbox::INFO
+            }
+            Self::EslintParityEslintReactDomNoUnsafeTargetBlank(_) => {
+                EslintParityEslintReactDomNoUnsafeTargetBlank::INFO
+            }
+            Self::EslintParityEslintReactDomNoUseFormState(_) => {
+                EslintParityEslintReactDomNoUseFormState::INFO
+            }
+            Self::EslintParityEslintReactDomNoVoidElementsWithChildren(_) => {
+                EslintParityEslintReactDomNoVoidElementsWithChildren::INFO
+            }
+            Self::EslintParityEslintReactJsxNoChildrenProp(_) => {
+                EslintParityEslintReactJsxNoChildrenProp::INFO
+            }
+            Self::EslintParityEslintReactJsxNoChildrenPropWithChildren(_) => {
+                EslintParityEslintReactJsxNoChildrenPropWithChildren::INFO
+            }
+            Self::EslintParityEslintReactJsxNoCommentTextnodes(_) => {
+                EslintParityEslintReactJsxNoCommentTextnodes::INFO
+            }
+            Self::EslintParityEslintReactJsxNoKeyAfterSpread(_) => {
+                EslintParityEslintReactJsxNoKeyAfterSpread::INFO
+            }
+            Self::EslintParityEslintReactJsxNoLeakedDollar(_) => {
+                EslintParityEslintReactJsxNoLeakedDollar::INFO
+            }
+            Self::EslintParityEslintReactJsxNoLeakedSemicolon(_) => {
+                EslintParityEslintReactJsxNoLeakedSemicolon::INFO
+            }
+            Self::EslintParityEslintReactJsxNoNamespace(_) => {
+                EslintParityEslintReactJsxNoNamespace::INFO
+            }
+            Self::EslintParityEslintReactJsxNoUselessFragment(_) => {
+                EslintParityEslintReactJsxNoUselessFragment::INFO
+            }
+            Self::EslintParityEslintReactNamingConventionContextName(_) => {
+                EslintParityEslintReactNamingConventionContextName::INFO
+            }
+            Self::EslintParityEslintReactNamingConventionIdName(_) => {
+                EslintParityEslintReactNamingConventionIdName::INFO
+            }
+            Self::EslintParityEslintReactNamingConventionRefName(_) => {
+                EslintParityEslintReactNamingConventionRefName::INFO
+            }
+            Self::EslintParityEslintReactNoAccessStateInSetstate(_) => {
+                EslintParityEslintReactNoAccessStateInSetstate::INFO
+            }
+            Self::EslintParityEslintReactNoArrayIndexKey(_) => {
+                EslintParityEslintReactNoArrayIndexKey::INFO
+            }
+            Self::EslintParityEslintReactNoChildrenCount(_) => {
+                EslintParityEslintReactNoChildrenCount::INFO
+            }
+            Self::EslintParityEslintReactNoChildrenForEach(_) => {
+                EslintParityEslintReactNoChildrenForEach::INFO
+            }
+            Self::EslintParityEslintReactNoChildrenMap(_) => {
+                EslintParityEslintReactNoChildrenMap::INFO
+            }
+            Self::EslintParityEslintReactNoChildrenOnly(_) => {
+                EslintParityEslintReactNoChildrenOnly::INFO
+            }
+            Self::EslintParityEslintReactNoChildrenToArray(_) => {
+                EslintParityEslintReactNoChildrenToArray::INFO
+            }
+            Self::EslintParityEslintReactNoClassComponent(_) => {
+                EslintParityEslintReactNoClassComponent::INFO
+            }
+            Self::EslintParityEslintReactNoCloneElement(_) => {
+                EslintParityEslintReactNoCloneElement::INFO
+            }
+            Self::EslintParityEslintReactNoComponentWillMount(_) => {
+                EslintParityEslintReactNoComponentWillMount::INFO
+            }
+            Self::EslintParityEslintReactNoComponentWillReceiveProps(_) => {
+                EslintParityEslintReactNoComponentWillReceiveProps::INFO
+            }
+            Self::EslintParityEslintReactNoComponentWillUpdate(_) => {
+                EslintParityEslintReactNoComponentWillUpdate::INFO
+            }
+            Self::EslintParityEslintReactNoContextProvider(_) => {
+                EslintParityEslintReactNoContextProvider::INFO
+            }
+            Self::EslintParityEslintReactNoCreateRef(_) => EslintParityEslintReactNoCreateRef::INFO,
+            Self::EslintParityEslintReactNoDirectMutationState(_) => {
+                EslintParityEslintReactNoDirectMutationState::INFO
+            }
+            Self::EslintParityEslintReactNoDuplicateKey(_) => {
+                EslintParityEslintReactNoDuplicateKey::INFO
+            }
+            Self::EslintParityEslintReactNoForwardRef(_) => {
+                EslintParityEslintReactNoForwardRef::INFO
+            }
+            Self::EslintParityEslintReactNoMissingComponentDisplayName(_) => {
+                EslintParityEslintReactNoMissingComponentDisplayName::INFO
+            }
+            Self::EslintParityEslintReactNoMissingContextDisplayName(_) => {
+                EslintParityEslintReactNoMissingContextDisplayName::INFO
+            }
+            Self::EslintParityEslintReactNoMissingKey(_) => {
+                EslintParityEslintReactNoMissingKey::INFO
+            }
+            Self::EslintParityEslintReactNoMisusedCaptureOwnerStack(_) => {
+                EslintParityEslintReactNoMisusedCaptureOwnerStack::INFO
+            }
+            Self::EslintParityEslintReactNoNestedComponentDefinitions(_) => {
+                EslintParityEslintReactNoNestedComponentDefinitions::INFO
+            }
+            Self::EslintParityEslintReactNoNestedLazyComponentDeclarations(_) => {
+                EslintParityEslintReactNoNestedLazyComponentDeclarations::INFO
+            }
+            Self::EslintParityEslintReactNoSetStateInComponentDidMount(_) => {
+                EslintParityEslintReactNoSetStateInComponentDidMount::INFO
+            }
+            Self::EslintParityEslintReactNoSetStateInComponentDidUpdate(_) => {
+                EslintParityEslintReactNoSetStateInComponentDidUpdate::INFO
+            }
+            Self::EslintParityEslintReactNoSetStateInComponentWillUpdate(_) => {
+                EslintParityEslintReactNoSetStateInComponentWillUpdate::INFO
+            }
+            Self::EslintParityEslintReactNoUnnecessaryUsePrefix(_) => {
+                EslintParityEslintReactNoUnnecessaryUsePrefix::INFO
+            }
+            Self::EslintParityEslintReactNoUnsafeComponentWillMount(_) => {
+                EslintParityEslintReactNoUnsafeComponentWillMount::INFO
+            }
+            Self::EslintParityEslintReactNoUnsafeComponentWillReceiveProps(_) => {
+                EslintParityEslintReactNoUnsafeComponentWillReceiveProps::INFO
+            }
+            Self::EslintParityEslintReactNoUnsafeComponentWillUpdate(_) => {
+                EslintParityEslintReactNoUnsafeComponentWillUpdate::INFO
+            }
+            Self::EslintParityEslintReactNoUnstableContextValue(_) => {
+                EslintParityEslintReactNoUnstableContextValue::INFO
+            }
+            Self::EslintParityEslintReactNoUnstableDefaultProps(_) => {
+                EslintParityEslintReactNoUnstableDefaultProps::INFO
+            }
+            Self::EslintParityEslintReactNoUnusedClassComponentMembers(_) => {
+                EslintParityEslintReactNoUnusedClassComponentMembers::INFO
+            }
+            Self::EslintParityEslintReactNoUnusedState(_) => {
+                EslintParityEslintReactNoUnusedState::INFO
+            }
+            Self::EslintParityEslintReactNoUseContext(_) => {
+                EslintParityEslintReactNoUseContext::INFO
+            }
+            Self::EslintParityEslintReactRscFunctionDefinition(_) => {
+                EslintParityEslintReactRscFunctionDefinition::INFO
+            }
+            Self::EslintParityEslintReactWebApiNoLeakedEventListener(_) => {
+                EslintParityEslintReactWebApiNoLeakedEventListener::INFO
+            }
+            Self::EslintParityEslintReactWebApiNoLeakedFetch(_) => {
+                EslintParityEslintReactWebApiNoLeakedFetch::INFO
+            }
+            Self::EslintParityEslintReactWebApiNoLeakedIntersectionObserver(_) => {
+                EslintParityEslintReactWebApiNoLeakedIntersectionObserver::INFO
+            }
+            Self::EslintParityEslintReactWebApiNoLeakedInterval(_) => {
+                EslintParityEslintReactWebApiNoLeakedInterval::INFO
+            }
+            Self::EslintParityEslintReactWebApiNoLeakedResizeObserver(_) => {
+                EslintParityEslintReactWebApiNoLeakedResizeObserver::INFO
+            }
+            Self::EslintParityEslintReactWebApiNoLeakedTimeout(_) => {
+                EslintParityEslintReactWebApiNoLeakedTimeout::INFO
+            }
+            Self::EslintParityExpoNoDynamicEnvVar(_) => EslintParityExpoNoDynamicEnvVar::INFO,
+            Self::EslintParityExpoNoEnvVarDestructuring(_) => {
+                EslintParityExpoNoEnvVarDestructuring::INFO
+            }
+            Self::EslintParityExpoPreferBoxShadow(_) => EslintParityExpoPreferBoxShadow::INFO,
+            Self::EslintParityExpoUseDomExports(_) => EslintParityExpoUseDomExports::INFO,
+            Self::EslintParityJsxA11YAccessibleEmoji(_) => EslintParityJsxA11YAccessibleEmoji::INFO,
+            Self::EslintParityJsxA11YLabelHasFor(_) => EslintParityJsxA11YLabelHasFor::INFO,
+            Self::EslintParityJsxA11YNoOnchange(_) => EslintParityJsxA11YNoOnchange::INFO,
+            Self::EslintParityLaststanceReactNextAllMemo(_) => {
+                EslintParityLaststanceReactNextAllMemo::INFO
+            }
+            Self::EslintParityLaststanceReactNextJsxNoUselessFragment(_) => {
+                EslintParityLaststanceReactNextJsxNoUselessFragment::INFO
+            }
+            Self::EslintParityLaststanceReactNextNoContextProvider(_) => {
+                EslintParityLaststanceReactNextNoContextProvider::INFO
+            }
+            Self::EslintParityLaststanceReactNextNoDeoptUseCallback(_) => {
+                EslintParityLaststanceReactNextNoDeoptUseCallback::INFO
+            }
+            Self::EslintParityLaststanceReactNextNoDeoptUseMemo(_) => {
+                EslintParityLaststanceReactNextNoDeoptUseMemo::INFO
+            }
+            Self::EslintParityLaststanceReactNextNoDirectUseEffect(_) => {
+                EslintParityLaststanceReactNextNoDirectUseEffect::INFO
+            }
+            Self::EslintParityLaststanceReactNextNoDuplicateKey(_) => {
+                EslintParityLaststanceReactNextNoDuplicateKey::INFO
+            }
+            Self::EslintParityLaststanceReactNextNoForwardRef(_) => {
+                EslintParityLaststanceReactNextNoForwardRef::INFO
+            }
+            Self::EslintParityLaststanceReactNextNoJsxIife(_) => {
+                EslintParityLaststanceReactNextNoJsxIife::INFO
+            }
+            Self::EslintParityLaststanceReactNextNoJsxWithoutReturn(_) => {
+                EslintParityLaststanceReactNextNoJsxWithoutReturn::INFO
+            }
+            Self::EslintParityLaststanceReactNextNoMissingButtonType(_) => {
+                EslintParityLaststanceReactNextNoMissingButtonType::INFO
+            }
+            Self::EslintParityLaststanceReactNextNoMissingComponentDisplayName(_) => {
+                EslintParityLaststanceReactNextNoMissingComponentDisplayName::INFO
+            }
+            Self::EslintParityLaststanceReactNextNoMissingKey(_) => {
+                EslintParityLaststanceReactNextNoMissingKey::INFO
+            }
+            Self::EslintParityLaststanceReactNextNoNestedComponentDefinitions(_) => {
+                EslintParityLaststanceReactNextNoNestedComponentDefinitions::INFO
+            }
+            Self::EslintParityLaststanceReactNextNoPropDrilling(_) => {
+                EslintParityLaststanceReactNextNoPropDrilling::INFO
+            }
+            Self::EslintParityLaststanceReactNextNoReactContext(_) => {
+                EslintParityLaststanceReactNextNoReactContext::INFO
+            }
+            Self::EslintParityLaststanceReactNextNoSetStatePropDrilling(_) => {
+                EslintParityLaststanceReactNextNoSetStatePropDrilling::INFO
+            }
+            Self::EslintParityLaststanceReactNextNoUseReducer(_) => {
+                EslintParityLaststanceReactNextNoUseReducer::INFO
+            }
+            Self::EslintParityLaststanceReactNextPreferStableContextValue(_) => {
+                EslintParityLaststanceReactNextPreferStableContextValue::INFO
+            }
+            Self::EslintParityLaststanceReactNextPreferUsecallbackForMemoizedComponent(_) => {
+                EslintParityLaststanceReactNextPreferUsecallbackForMemoizedComponent::INFO
+            }
+            Self::EslintParityLaststanceReactNextPreferUsecallbackMightWork(_) => {
+                EslintParityLaststanceReactNextPreferUsecallbackMightWork::INFO
+            }
+            Self::EslintParityLaststanceReactNextPreferUsememoForMemoizedComponent(_) => {
+                EslintParityLaststanceReactNextPreferUsememoForMemoizedComponent::INFO
+            }
+            Self::EslintParityLaststanceReactNextPreferUsememoMightWork(_) => {
+                EslintParityLaststanceReactNextPreferUsememoMightWork::INFO
+            }
+            Self::EslintParityNextjsNoLocationAssignRelativeDestination(_) => {
+                EslintParityNextjsNoLocationAssignRelativeDestination::INFO
+            }
+            Self::EslintParitySortKeysCustomOrderExportObjectKeys(_) => {
+                EslintParitySortKeysCustomOrderExportObjectKeys::INFO
+            }
+            Self::EslintParitySortKeysCustomOrderImportObjectKeys(_) => {
+                EslintParitySortKeysCustomOrderImportObjectKeys::INFO
+            }
+            Self::EslintParitySortKeysCustomOrderObjectKeys(_) => {
+                EslintParitySortKeysCustomOrderObjectKeys::INFO
+            }
+            Self::EslintParitySortKeysCustomOrderTypeKeys(_) => {
+                EslintParitySortKeysCustomOrderTypeKeys::INFO
+            }
+            Self::EslintParitySortKeysFixSortKeysFix(_) => EslintParitySortKeysFixSortKeysFix::INFO,
+            Self::EslintParityStorybookAwaitInteractions(_) => {
+                EslintParityStorybookAwaitInteractions::INFO
+            }
+            Self::EslintParityStorybookContextInPlayFunction(_) => {
+                EslintParityStorybookContextInPlayFunction::INFO
+            }
+            Self::EslintParityStorybookCsfComponent(_) => EslintParityStorybookCsfComponent::INFO,
+            Self::EslintParityStorybookDefaultExports(_) => {
+                EslintParityStorybookDefaultExports::INFO
+            }
+            Self::EslintParityStorybookHierarchySeparator(_) => {
+                EslintParityStorybookHierarchySeparator::INFO
+            }
+            Self::EslintParityStorybookMetaSatisfiesType(_) => {
+                EslintParityStorybookMetaSatisfiesType::INFO
+            }
+            Self::EslintParityStorybookNoRedundantStoryName(_) => {
+                EslintParityStorybookNoRedundantStoryName::INFO
+            }
+            Self::EslintParityStorybookNoRendererPackages(_) => {
+                EslintParityStorybookNoRendererPackages::INFO
+            }
+            Self::EslintParityStorybookNoStoriesOf(_) => EslintParityStorybookNoStoriesOf::INFO,
+            Self::EslintParityStorybookNoTitlePropertyInMeta(_) => {
+                EslintParityStorybookNoTitlePropertyInMeta::INFO
+            }
+            Self::EslintParityStorybookNoUninstalledAddons(_) => {
+                EslintParityStorybookNoUninstalledAddons::INFO
+            }
+            Self::EslintParityStorybookPreferPascalCase(_) => {
+                EslintParityStorybookPreferPascalCase::INFO
+            }
+            Self::EslintParityStorybookStaticCsfProperties(_) => {
+                EslintParityStorybookStaticCsfProperties::INFO
+            }
+            Self::EslintParityStorybookStoryExports(_) => EslintParityStorybookStoryExports::INFO,
+            Self::EslintParityStorybookUseStorybookExpect(_) => {
+                EslintParityStorybookUseStorybookExpect::INFO
+            }
+            Self::EslintParityStorybookUseStorybookTestingLibrary(_) => {
+                EslintParityStorybookUseStorybookTestingLibrary::INFO
+            }
+            Self::EslintParityEslintReactXNoAccessStateInSetstate(_) => {
+                EslintParityEslintReactXNoAccessStateInSetstate::INFO
+            }
+            Self::EslintParityEslintReactXNoArrayIndexKey(_) => {
+                EslintParityEslintReactXNoArrayIndexKey::INFO
+            }
+            Self::EslintParityEslintReactXNoChildrenCount(_) => {
+                EslintParityEslintReactXNoChildrenCount::INFO
+            }
+            Self::EslintParityEslintReactXNoChildrenForEach(_) => {
+                EslintParityEslintReactXNoChildrenForEach::INFO
+            }
+            Self::EslintParityEslintReactXNoChildrenMap(_) => {
+                EslintParityEslintReactXNoChildrenMap::INFO
+            }
+            Self::EslintParityEslintReactXNoChildrenOnly(_) => {
+                EslintParityEslintReactXNoChildrenOnly::INFO
+            }
+            Self::EslintParityEslintReactXNoChildrenToArray(_) => {
+                EslintParityEslintReactXNoChildrenToArray::INFO
+            }
+            Self::EslintParityEslintReactXNoClassComponent(_) => {
+                EslintParityEslintReactXNoClassComponent::INFO
+            }
+            Self::EslintParityEslintReactXNoCloneElement(_) => {
+                EslintParityEslintReactXNoCloneElement::INFO
+            }
+            Self::EslintParityEslintReactXNoComponentWillMount(_) => {
+                EslintParityEslintReactXNoComponentWillMount::INFO
+            }
+            Self::EslintParityEslintReactXNoComponentWillReceiveProps(_) => {
+                EslintParityEslintReactXNoComponentWillReceiveProps::INFO
+            }
+            Self::EslintParityEslintReactXNoComponentWillUpdate(_) => {
+                EslintParityEslintReactXNoComponentWillUpdate::INFO
+            }
+            Self::EslintParityEslintReactXNoContextProvider(_) => {
+                EslintParityEslintReactXNoContextProvider::INFO
+            }
+            Self::EslintParityEslintReactXNoCreateRef(_) => {
+                EslintParityEslintReactXNoCreateRef::INFO
+            }
+            Self::EslintParityEslintReactXNoDirectMutationState(_) => {
+                EslintParityEslintReactXNoDirectMutationState::INFO
+            }
+            Self::EslintParityEslintReactXNoDuplicateKey(_) => {
+                EslintParityEslintReactXNoDuplicateKey::INFO
+            }
+            Self::EslintParityEslintReactXNoForwardRef(_) => {
+                EslintParityEslintReactXNoForwardRef::INFO
+            }
+            Self::EslintParityEslintReactXNoMissingComponentDisplayName(_) => {
+                EslintParityEslintReactXNoMissingComponentDisplayName::INFO
+            }
+            Self::EslintParityEslintReactXNoMissingContextDisplayName(_) => {
+                EslintParityEslintReactXNoMissingContextDisplayName::INFO
+            }
+            Self::EslintParityEslintReactXNoMissingKey(_) => {
+                EslintParityEslintReactXNoMissingKey::INFO
+            }
+            Self::EslintParityEslintReactXNoMisusedCaptureOwnerStack(_) => {
+                EslintParityEslintReactXNoMisusedCaptureOwnerStack::INFO
+            }
+            Self::EslintParityEslintReactXNoNestedComponentDefinitions(_) => {
+                EslintParityEslintReactXNoNestedComponentDefinitions::INFO
+            }
+            Self::EslintParityEslintReactXNoNestedLazyComponentDeclarations(_) => {
+                EslintParityEslintReactXNoNestedLazyComponentDeclarations::INFO
+            }
+            Self::EslintParityEslintReactXNoSetStateInComponentDidMount(_) => {
+                EslintParityEslintReactXNoSetStateInComponentDidMount::INFO
+            }
+            Self::EslintParityEslintReactXNoSetStateInComponentDidUpdate(_) => {
+                EslintParityEslintReactXNoSetStateInComponentDidUpdate::INFO
+            }
+            Self::EslintParityEslintReactXNoSetStateInComponentWillUpdate(_) => {
+                EslintParityEslintReactXNoSetStateInComponentWillUpdate::INFO
+            }
+            Self::EslintParityEslintReactXNoUnnecessaryUsePrefix(_) => {
+                EslintParityEslintReactXNoUnnecessaryUsePrefix::INFO
+            }
+            Self::EslintParityEslintReactXNoUnsafeComponentWillMount(_) => {
+                EslintParityEslintReactXNoUnsafeComponentWillMount::INFO
+            }
+            Self::EslintParityEslintReactXNoUnsafeComponentWillReceiveProps(_) => {
+                EslintParityEslintReactXNoUnsafeComponentWillReceiveProps::INFO
+            }
+            Self::EslintParityEslintReactXNoUnsafeComponentWillUpdate(_) => {
+                EslintParityEslintReactXNoUnsafeComponentWillUpdate::INFO
+            }
+            Self::EslintParityEslintReactXNoUnstableContextValue(_) => {
+                EslintParityEslintReactXNoUnstableContextValue::INFO
+            }
+            Self::EslintParityEslintReactXNoUnstableDefaultProps(_) => {
+                EslintParityEslintReactXNoUnstableDefaultProps::INFO
+            }
+            Self::EslintParityEslintReactXNoUnusedClassComponentMembers(_) => {
+                EslintParityEslintReactXNoUnusedClassComponentMembers::INFO
+            }
+            Self::EslintParityEslintReactXNoUnusedState(_) => {
+                EslintParityEslintReactXNoUnusedState::INFO
+            }
+            Self::EslintParityEslintReactXNoUseContext(_) => {
+                EslintParityEslintReactXNoUseContext::INFO
             }
         }
     }
@@ -19471,8 +30243,352 @@ impl RuleEnum {
             Self::VueValidDefineOptions(rule) => rule.types_info(),
             Self::VueValidDefineProps(rule) => rule.types_info(),
             Self::VueValidNextTick(rule) => rule.types_info(),
+            Self::EslintParityBrowserSecurityDetectMixedContent(rule) => rule.types_info(),
+            Self::EslintParityBrowserSecurityNoAllowArbitraryLoads(rule) => rule.types_info(),
+            Self::EslintParityBrowserSecurityNoAngularBypassSanitization(rule) => rule.types_info(),
+            Self::EslintParityBrowserSecurityNoClickjacking(rule) => rule.types_info(),
+            Self::EslintParityBrowserSecurityNoClientSideAuthLogic(rule) => rule.types_info(),
+            Self::EslintParityBrowserSecurityNoCookieAuthTokens(rule) => rule.types_info(),
+            Self::EslintParityBrowserSecurityNoCredentialsInQueryParams(rule) => rule.types_info(),
+            Self::EslintParityBrowserSecurityNoDisabledCertificateValidation(rule) => {
+                rule.types_info()
+            }
+            Self::EslintParityBrowserSecurityNoDocumentCookie(rule) => rule.types_info(),
+            Self::EslintParityBrowserSecurityNoDynamicServiceWorkerUrl(rule) => rule.types_info(),
+            Self::EslintParityBrowserSecurityNoEval(rule) => rule.types_info(),
+            Self::EslintParityBrowserSecurityNoFilereaderInnerhtml(rule) => rule.types_info(),
+            Self::EslintParityBrowserSecurityNoHttpUrls(rule) => rule.types_info(),
+            Self::EslintParityBrowserSecurityNoIncompleteUrlSanitization(rule) => rule.types_info(),
+            Self::EslintParityBrowserSecurityNoIneffectiveCspDirective(rule) => rule.types_info(),
+            Self::EslintParityBrowserSecurityNoInnerhtml(rule) => rule.types_info(),
+            Self::EslintParityBrowserSecurityNoInsecureRedirects(rule) => rule.types_info(),
+            Self::EslintParityBrowserSecurityNoInsecureWebsocket(rule) => rule.types_info(),
+            Self::EslintParityBrowserSecurityNoInvalidSriIntegrity(rule) => rule.types_info(),
+            Self::EslintParityBrowserSecurityNoJavascriptUrl(rule) => rule.types_info(),
+            Self::EslintParityBrowserSecurityNoJwtInStorage(rule) => rule.types_info(),
+            Self::EslintParityBrowserSecurityNoMissingCorsCheck(rule) => rule.types_info(),
+            Self::EslintParityBrowserSecurityNoMissingCsrfProtection(rule) => rule.types_info(),
+            Self::EslintParityBrowserSecurityNoMissingSecurityHeaders(rule) => rule.types_info(),
+            Self::EslintParityBrowserSecurityNoPasswordInUrl(rule) => rule.types_info(),
+            Self::EslintParityBrowserSecurityNoPermissiveCors(rule) => rule.types_info(),
+            Self::EslintParityBrowserSecurityNoPostmessageInnerhtml(rule) => rule.types_info(),
+            Self::EslintParityBrowserSecurityNoPostmessageWildcardOrigin(rule) => rule.types_info(),
+            Self::EslintParityBrowserSecurityNoSensitiveCookieJs(rule) => rule.types_info(),
+            Self::EslintParityBrowserSecurityNoSensitiveDataInAnalytics(rule) => rule.types_info(),
+            Self::EslintParityBrowserSecurityNoSensitiveDataInCache(rule) => rule.types_info(),
+            Self::EslintParityBrowserSecurityNoSensitiveIndexeddb(rule) => rule.types_info(),
+            Self::EslintParityBrowserSecurityNoSensitiveLocalstorage(rule) => rule.types_info(),
+            Self::EslintParityBrowserSecurityNoSensitiveSessionstorage(rule) => rule.types_info(),
+            Self::EslintParityBrowserSecurityNoTrackingWithoutConsent(rule) => rule.types_info(),
+            Self::EslintParityBrowserSecurityNoUnencryptedTransmission(rule) => rule.types_info(),
+            Self::EslintParityBrowserSecurityNoUnescapedUrlParameter(rule) => rule.types_info(),
+            Self::EslintParityBrowserSecurityNoUnsafeDompurifyConfig(rule) => rule.types_info(),
+            Self::EslintParityBrowserSecurityNoUnsafeEvalCsp(rule) => rule.types_info(),
+            Self::EslintParityBrowserSecurityNoUnsafeInlineCsp(rule) => rule.types_info(),
+            Self::EslintParityBrowserSecurityNoUnvalidatedDeeplinks(rule) => rule.types_info(),
+            Self::EslintParityBrowserSecurityNoWebsocketEval(rule) => rule.types_info(),
+            Self::EslintParityBrowserSecurityNoWebsocketInnerhtml(rule) => rule.types_info(),
+            Self::EslintParityBrowserSecurityNoWorkerMessageInnerhtml(rule) => rule.types_info(),
+            Self::EslintParityBrowserSecurityRequireBlobUrlRevocation(rule) => rule.types_info(),
+            Self::EslintParityBrowserSecurityRequireCookieSecureAttrs(rule) => rule.types_info(),
+            Self::EslintParityBrowserSecurityRequireCspHeaders(rule) => rule.types_info(),
+            Self::EslintParityBrowserSecurityRequireCssEscape(rule) => rule.types_info(),
+            Self::EslintParityBrowserSecurityRequireHttpsOnly(rule) => rule.types_info(),
+            Self::EslintParityBrowserSecurityRequireMimeTypeValidation(rule) => rule.types_info(),
+            Self::EslintParityBrowserSecurityRequirePostmessageOriginCheck(rule) => {
+                rule.types_info()
+            }
+            Self::EslintParityBrowserSecurityRequireSubresourceIntegrity(rule) => rule.types_info(),
+            Self::EslintParityBrowserSecurityRequireUrlValidation(rule) => rule.types_info(),
+            Self::EslintParityBrowserSecurityRequireWebsocketWss(rule) => rule.types_info(),
+            Self::EslintParityEslintArrayBracketNewline(rule) => rule.types_info(),
+            Self::EslintParityEslintArrayBracketSpacing(rule) => rule.types_info(),
+            Self::EslintParityEslintArrayElementNewline(rule) => rule.types_info(),
+            Self::EslintParityEslintArrowParens(rule) => rule.types_info(),
+            Self::EslintParityEslintArrowSpacing(rule) => rule.types_info(),
+            Self::EslintParityEslintBlockSpacing(rule) => rule.types_info(),
+            Self::EslintParityEslintBraceStyle(rule) => rule.types_info(),
+            Self::EslintParityEslintCallbackReturn(rule) => rule.types_info(),
+            Self::EslintParityEslintCamelcase(rule) => rule.types_info(),
+            Self::EslintParityEslintCommaDangle(rule) => rule.types_info(),
+            Self::EslintParityEslintCommaSpacing(rule) => rule.types_info(),
+            Self::EslintParityEslintCommaStyle(rule) => rule.types_info(),
+            Self::EslintParityEslintComputedPropertySpacing(rule) => rule.types_info(),
+            Self::EslintParityEslintConsistentReturn(rule) => rule.types_info(),
+            Self::EslintParityEslintConsistentThis(rule) => rule.types_info(),
+            Self::EslintParityEslintDotLocation(rule) => rule.types_info(),
+            Self::EslintParityEslintDotNotation(rule) => rule.types_info(),
+            Self::EslintParityEslintEolLast(rule) => rule.types_info(),
+            Self::EslintParityEslintFuncCallSpacing(rule) => rule.types_info(),
+            Self::EslintParityEslintFunctionCallArgumentNewline(rule) => rule.types_info(),
+            Self::EslintParityEslintFunctionParenNewline(rule) => rule.types_info(),
+            Self::EslintParityEslintGeneratorStarSpacing(rule) => rule.types_info(),
+            Self::EslintParityEslintGlobalRequire(rule) => rule.types_info(),
+            Self::EslintParityEslintHandleCallbackErr(rule) => rule.types_info(),
+            Self::EslintParityEslintIdBlacklist(rule) => rule.types_info(),
+            Self::EslintParityEslintImplicitArrowLinebreak(rule) => rule.types_info(),
+            Self::EslintParityEslintIndent(rule) => rule.types_info(),
+            Self::EslintParityEslintIndentLegacy(rule) => rule.types_info(),
+            Self::EslintParityEslintJsxQuotes(rule) => rule.types_info(),
+            Self::EslintParityEslintKeySpacing(rule) => rule.types_info(),
+            Self::EslintParityEslintKeywordSpacing(rule) => rule.types_info(),
+            Self::EslintParityEslintLineCommentPosition(rule) => rule.types_info(),
+            Self::EslintParityEslintLinebreakStyle(rule) => rule.types_info(),
+            Self::EslintParityEslintLinesAroundComment(rule) => rule.types_info(),
+            Self::EslintParityEslintLinesAroundDirective(rule) => rule.types_info(),
+            Self::EslintParityEslintLinesBetweenClassMembers(rule) => rule.types_info(),
+            Self::EslintParityEslintMaxLen(rule) => rule.types_info(),
+            Self::EslintParityEslintMaxStatementsPerLine(rule) => rule.types_info(),
+            Self::EslintParityEslintMultilineCommentStyle(rule) => rule.types_info(),
+            Self::EslintParityEslintMultilineTernary(rule) => rule.types_info(),
+            Self::EslintParityEslintNewParens(rule) => rule.types_info(),
+            Self::EslintParityEslintNewlineAfterVar(rule) => rule.types_info(),
+            Self::EslintParityEslintNewlineBeforeReturn(rule) => rule.types_info(),
+            Self::EslintParityEslintNewlinePerChainedCall(rule) => rule.types_info(),
+            Self::EslintParityEslintNoBufferConstructor(rule) => rule.types_info(),
+            Self::EslintParityEslintNoCatchShadow(rule) => rule.types_info(),
+            Self::EslintParityEslintNoConfusingArrow(rule) => rule.types_info(),
             Self::EslintParityEslintNoDebugger(rule) => rule.types_info(),
+            Self::EslintParityEslintNoDupeArgs(rule) => rule.types_info(),
+            Self::EslintParityEslintNoExtraParens(rule) => rule.types_info(),
+            Self::EslintParityEslintNoExtraSemi(rule) => rule.types_info(),
+            Self::EslintParityEslintNoFloatingDecimal(rule) => rule.types_info(),
+            Self::EslintParityEslintNoInvalidThis(rule) => rule.types_info(),
+            Self::EslintParityEslintNoMixedOperators(rule) => rule.types_info(),
+            Self::EslintParityEslintNoMixedRequires(rule) => rule.types_info(),
+            Self::EslintParityEslintNoMixedSpacesAndTabs(rule) => rule.types_info(),
+            Self::EslintParityEslintNoMultiSpaces(rule) => rule.types_info(),
+            Self::EslintParityEslintNoMultipleEmptyLines(rule) => rule.types_info(),
+            Self::EslintParityEslintNoNativeReassign(rule) => rule.types_info(),
+            Self::EslintParityEslintNoNegatedInLhs(rule) => rule.types_info(),
+            Self::EslintParityEslintNoNewObject(rule) => rule.types_info(),
+            Self::EslintParityEslintNoNewRequire(rule) => rule.types_info(),
+            Self::EslintParityEslintNoNewSymbol(rule) => rule.types_info(),
+            Self::EslintParityEslintNoOctal(rule) => rule.types_info(),
+            Self::EslintParityEslintNoOctalEscape(rule) => rule.types_info(),
+            Self::EslintParityEslintNoPathConcat(rule) => rule.types_info(),
+            Self::EslintParityEslintNoProcessEnv(rule) => rule.types_info(),
+            Self::EslintParityEslintNoProcessExit(rule) => rule.types_info(),
+            Self::EslintParityEslintNoRestrictedModules(rule) => rule.types_info(),
+            Self::EslintParityEslintNoRestrictedSyntax(rule) => rule.types_info(),
+            Self::EslintParityEslintNoReturnAwait(rule) => rule.types_info(),
+            Self::EslintParityEslintNoSpacedFunc(rule) => rule.types_info(),
+            Self::EslintParityEslintNoSync(rule) => rule.types_info(),
+            Self::EslintParityEslintNoTabs(rule) => rule.types_info(),
+            Self::EslintParityEslintNoTrailingSpaces(rule) => rule.types_info(),
+            Self::EslintParityEslintNoUndefInit(rule) => rule.types_info(),
+            Self::EslintParityEslintNoWhitespaceBeforeProperty(rule) => rule.types_info(),
+            Self::EslintParityEslintNonblockStatementBodyPosition(rule) => rule.types_info(),
+            Self::EslintParityEslintObjectCurlyNewline(rule) => rule.types_info(),
+            Self::EslintParityEslintObjectCurlySpacing(rule) => rule.types_info(),
+            Self::EslintParityEslintObjectPropertyNewline(rule) => rule.types_info(),
+            Self::EslintParityEslintOneVarDeclarationPerLine(rule) => rule.types_info(),
+            Self::EslintParityEslintOperatorLinebreak(rule) => rule.types_info(),
+            Self::EslintParityEslintPaddedBlocks(rule) => rule.types_info(),
+            Self::EslintParityEslintPaddingLineBetweenStatements(rule) => rule.types_info(),
+            Self::EslintParityEslintPreferReflect(rule) => rule.types_info(),
+            Self::EslintParityEslintQuoteProps(rule) => rule.types_info(),
+            Self::EslintParityEslintQuotes(rule) => rule.types_info(),
+            Self::EslintParityEslintRequireAtomicUpdates(rule) => rule.types_info(),
             Self::EslintParityEslintRestSpreadSpacing(rule) => rule.types_info(),
+            Self::EslintParityEslintSemi(rule) => rule.types_info(),
+            Self::EslintParityEslintSemiSpacing(rule) => rule.types_info(),
+            Self::EslintParityEslintSemiStyle(rule) => rule.types_info(),
+            Self::EslintParityEslintSpaceBeforeBlocks(rule) => rule.types_info(),
+            Self::EslintParityEslintSpaceBeforeFunctionParen(rule) => rule.types_info(),
+            Self::EslintParityEslintSpaceInParens(rule) => rule.types_info(),
+            Self::EslintParityEslintSpaceInfixOps(rule) => rule.types_info(),
+            Self::EslintParityEslintSpaceUnaryOps(rule) => rule.types_info(),
+            Self::EslintParityEslintSpacedComment(rule) => rule.types_info(),
+            Self::EslintParityEslintStrict(rule) => rule.types_info(),
+            Self::EslintParityEslintSwitchColonSpacing(rule) => rule.types_info(),
+            Self::EslintParityEslintTemplateCurlySpacing(rule) => rule.types_info(),
+            Self::EslintParityEslintTemplateTagSpacing(rule) => rule.types_info(),
+            Self::EslintParityEslintWrapIife(rule) => rule.types_info(),
+            Self::EslintParityEslintWrapRegex(rule) => rule.types_info(),
+            Self::EslintParityEslintYieldStarSpacing(rule) => rule.types_info(),
+            Self::EslintParityEslintReactDomNoDangerouslySetInnerhtml(rule) => rule.types_info(),
+            Self::EslintParityEslintReactDomNoDangerouslySetInnerhtmlWithChildren(rule) => {
+                rule.types_info()
+            }
+            Self::EslintParityEslintReactDomNoFindDomNode(rule) => rule.types_info(),
+            Self::EslintParityEslintReactDomNoFlushSync(rule) => rule.types_info(),
+            Self::EslintParityEslintReactDomNoHydrate(rule) => rule.types_info(),
+            Self::EslintParityEslintReactDomNoMissingButtonType(rule) => rule.types_info(),
+            Self::EslintParityEslintReactDomNoMissingIframeSandbox(rule) => rule.types_info(),
+            Self::EslintParityEslintReactDomNoRender(rule) => rule.types_info(),
+            Self::EslintParityEslintReactDomNoRenderReturnValue(rule) => rule.types_info(),
+            Self::EslintParityEslintReactDomNoScriptUrl(rule) => rule.types_info(),
+            Self::EslintParityEslintReactDomNoStringStyleProp(rule) => rule.types_info(),
+            Self::EslintParityEslintReactDomNoUnknownProperty(rule) => rule.types_info(),
+            Self::EslintParityEslintReactDomNoUnsafeIframeSandbox(rule) => rule.types_info(),
+            Self::EslintParityEslintReactDomNoUnsafeTargetBlank(rule) => rule.types_info(),
+            Self::EslintParityEslintReactDomNoUseFormState(rule) => rule.types_info(),
+            Self::EslintParityEslintReactDomNoVoidElementsWithChildren(rule) => rule.types_info(),
+            Self::EslintParityEslintReactJsxNoChildrenProp(rule) => rule.types_info(),
+            Self::EslintParityEslintReactJsxNoChildrenPropWithChildren(rule) => rule.types_info(),
+            Self::EslintParityEslintReactJsxNoCommentTextnodes(rule) => rule.types_info(),
+            Self::EslintParityEslintReactJsxNoKeyAfterSpread(rule) => rule.types_info(),
+            Self::EslintParityEslintReactJsxNoLeakedDollar(rule) => rule.types_info(),
+            Self::EslintParityEslintReactJsxNoLeakedSemicolon(rule) => rule.types_info(),
+            Self::EslintParityEslintReactJsxNoNamespace(rule) => rule.types_info(),
+            Self::EslintParityEslintReactJsxNoUselessFragment(rule) => rule.types_info(),
+            Self::EslintParityEslintReactNamingConventionContextName(rule) => rule.types_info(),
+            Self::EslintParityEslintReactNamingConventionIdName(rule) => rule.types_info(),
+            Self::EslintParityEslintReactNamingConventionRefName(rule) => rule.types_info(),
+            Self::EslintParityEslintReactNoAccessStateInSetstate(rule) => rule.types_info(),
+            Self::EslintParityEslintReactNoArrayIndexKey(rule) => rule.types_info(),
+            Self::EslintParityEslintReactNoChildrenCount(rule) => rule.types_info(),
+            Self::EslintParityEslintReactNoChildrenForEach(rule) => rule.types_info(),
+            Self::EslintParityEslintReactNoChildrenMap(rule) => rule.types_info(),
+            Self::EslintParityEslintReactNoChildrenOnly(rule) => rule.types_info(),
+            Self::EslintParityEslintReactNoChildrenToArray(rule) => rule.types_info(),
+            Self::EslintParityEslintReactNoClassComponent(rule) => rule.types_info(),
+            Self::EslintParityEslintReactNoCloneElement(rule) => rule.types_info(),
+            Self::EslintParityEslintReactNoComponentWillMount(rule) => rule.types_info(),
+            Self::EslintParityEslintReactNoComponentWillReceiveProps(rule) => rule.types_info(),
+            Self::EslintParityEslintReactNoComponentWillUpdate(rule) => rule.types_info(),
+            Self::EslintParityEslintReactNoContextProvider(rule) => rule.types_info(),
+            Self::EslintParityEslintReactNoCreateRef(rule) => rule.types_info(),
+            Self::EslintParityEslintReactNoDirectMutationState(rule) => rule.types_info(),
+            Self::EslintParityEslintReactNoDuplicateKey(rule) => rule.types_info(),
+            Self::EslintParityEslintReactNoForwardRef(rule) => rule.types_info(),
+            Self::EslintParityEslintReactNoMissingComponentDisplayName(rule) => rule.types_info(),
+            Self::EslintParityEslintReactNoMissingContextDisplayName(rule) => rule.types_info(),
+            Self::EslintParityEslintReactNoMissingKey(rule) => rule.types_info(),
+            Self::EslintParityEslintReactNoMisusedCaptureOwnerStack(rule) => rule.types_info(),
+            Self::EslintParityEslintReactNoNestedComponentDefinitions(rule) => rule.types_info(),
+            Self::EslintParityEslintReactNoNestedLazyComponentDeclarations(rule) => {
+                rule.types_info()
+            }
+            Self::EslintParityEslintReactNoSetStateInComponentDidMount(rule) => rule.types_info(),
+            Self::EslintParityEslintReactNoSetStateInComponentDidUpdate(rule) => rule.types_info(),
+            Self::EslintParityEslintReactNoSetStateInComponentWillUpdate(rule) => rule.types_info(),
+            Self::EslintParityEslintReactNoUnnecessaryUsePrefix(rule) => rule.types_info(),
+            Self::EslintParityEslintReactNoUnsafeComponentWillMount(rule) => rule.types_info(),
+            Self::EslintParityEslintReactNoUnsafeComponentWillReceiveProps(rule) => {
+                rule.types_info()
+            }
+            Self::EslintParityEslintReactNoUnsafeComponentWillUpdate(rule) => rule.types_info(),
+            Self::EslintParityEslintReactNoUnstableContextValue(rule) => rule.types_info(),
+            Self::EslintParityEslintReactNoUnstableDefaultProps(rule) => rule.types_info(),
+            Self::EslintParityEslintReactNoUnusedClassComponentMembers(rule) => rule.types_info(),
+            Self::EslintParityEslintReactNoUnusedState(rule) => rule.types_info(),
+            Self::EslintParityEslintReactNoUseContext(rule) => rule.types_info(),
+            Self::EslintParityEslintReactRscFunctionDefinition(rule) => rule.types_info(),
+            Self::EslintParityEslintReactWebApiNoLeakedEventListener(rule) => rule.types_info(),
+            Self::EslintParityEslintReactWebApiNoLeakedFetch(rule) => rule.types_info(),
+            Self::EslintParityEslintReactWebApiNoLeakedIntersectionObserver(rule) => {
+                rule.types_info()
+            }
+            Self::EslintParityEslintReactWebApiNoLeakedInterval(rule) => rule.types_info(),
+            Self::EslintParityEslintReactWebApiNoLeakedResizeObserver(rule) => rule.types_info(),
+            Self::EslintParityEslintReactWebApiNoLeakedTimeout(rule) => rule.types_info(),
+            Self::EslintParityExpoNoDynamicEnvVar(rule) => rule.types_info(),
+            Self::EslintParityExpoNoEnvVarDestructuring(rule) => rule.types_info(),
+            Self::EslintParityExpoPreferBoxShadow(rule) => rule.types_info(),
+            Self::EslintParityExpoUseDomExports(rule) => rule.types_info(),
+            Self::EslintParityJsxA11YAccessibleEmoji(rule) => rule.types_info(),
+            Self::EslintParityJsxA11YLabelHasFor(rule) => rule.types_info(),
+            Self::EslintParityJsxA11YNoOnchange(rule) => rule.types_info(),
+            Self::EslintParityLaststanceReactNextAllMemo(rule) => rule.types_info(),
+            Self::EslintParityLaststanceReactNextJsxNoUselessFragment(rule) => rule.types_info(),
+            Self::EslintParityLaststanceReactNextNoContextProvider(rule) => rule.types_info(),
+            Self::EslintParityLaststanceReactNextNoDeoptUseCallback(rule) => rule.types_info(),
+            Self::EslintParityLaststanceReactNextNoDeoptUseMemo(rule) => rule.types_info(),
+            Self::EslintParityLaststanceReactNextNoDirectUseEffect(rule) => rule.types_info(),
+            Self::EslintParityLaststanceReactNextNoDuplicateKey(rule) => rule.types_info(),
+            Self::EslintParityLaststanceReactNextNoForwardRef(rule) => rule.types_info(),
+            Self::EslintParityLaststanceReactNextNoJsxIife(rule) => rule.types_info(),
+            Self::EslintParityLaststanceReactNextNoJsxWithoutReturn(rule) => rule.types_info(),
+            Self::EslintParityLaststanceReactNextNoMissingButtonType(rule) => rule.types_info(),
+            Self::EslintParityLaststanceReactNextNoMissingComponentDisplayName(rule) => {
+                rule.types_info()
+            }
+            Self::EslintParityLaststanceReactNextNoMissingKey(rule) => rule.types_info(),
+            Self::EslintParityLaststanceReactNextNoNestedComponentDefinitions(rule) => {
+                rule.types_info()
+            }
+            Self::EslintParityLaststanceReactNextNoPropDrilling(rule) => rule.types_info(),
+            Self::EslintParityLaststanceReactNextNoReactContext(rule) => rule.types_info(),
+            Self::EslintParityLaststanceReactNextNoSetStatePropDrilling(rule) => rule.types_info(),
+            Self::EslintParityLaststanceReactNextNoUseReducer(rule) => rule.types_info(),
+            Self::EslintParityLaststanceReactNextPreferStableContextValue(rule) => {
+                rule.types_info()
+            }
+            Self::EslintParityLaststanceReactNextPreferUsecallbackForMemoizedComponent(rule) => {
+                rule.types_info()
+            }
+            Self::EslintParityLaststanceReactNextPreferUsecallbackMightWork(rule) => {
+                rule.types_info()
+            }
+            Self::EslintParityLaststanceReactNextPreferUsememoForMemoizedComponent(rule) => {
+                rule.types_info()
+            }
+            Self::EslintParityLaststanceReactNextPreferUsememoMightWork(rule) => rule.types_info(),
+            Self::EslintParityNextjsNoLocationAssignRelativeDestination(rule) => rule.types_info(),
+            Self::EslintParitySortKeysCustomOrderExportObjectKeys(rule) => rule.types_info(),
+            Self::EslintParitySortKeysCustomOrderImportObjectKeys(rule) => rule.types_info(),
+            Self::EslintParitySortKeysCustomOrderObjectKeys(rule) => rule.types_info(),
+            Self::EslintParitySortKeysCustomOrderTypeKeys(rule) => rule.types_info(),
+            Self::EslintParitySortKeysFixSortKeysFix(rule) => rule.types_info(),
+            Self::EslintParityStorybookAwaitInteractions(rule) => rule.types_info(),
+            Self::EslintParityStorybookContextInPlayFunction(rule) => rule.types_info(),
+            Self::EslintParityStorybookCsfComponent(rule) => rule.types_info(),
+            Self::EslintParityStorybookDefaultExports(rule) => rule.types_info(),
+            Self::EslintParityStorybookHierarchySeparator(rule) => rule.types_info(),
+            Self::EslintParityStorybookMetaSatisfiesType(rule) => rule.types_info(),
+            Self::EslintParityStorybookNoRedundantStoryName(rule) => rule.types_info(),
+            Self::EslintParityStorybookNoRendererPackages(rule) => rule.types_info(),
+            Self::EslintParityStorybookNoStoriesOf(rule) => rule.types_info(),
+            Self::EslintParityStorybookNoTitlePropertyInMeta(rule) => rule.types_info(),
+            Self::EslintParityStorybookNoUninstalledAddons(rule) => rule.types_info(),
+            Self::EslintParityStorybookPreferPascalCase(rule) => rule.types_info(),
+            Self::EslintParityStorybookStaticCsfProperties(rule) => rule.types_info(),
+            Self::EslintParityStorybookStoryExports(rule) => rule.types_info(),
+            Self::EslintParityStorybookUseStorybookExpect(rule) => rule.types_info(),
+            Self::EslintParityStorybookUseStorybookTestingLibrary(rule) => rule.types_info(),
+            Self::EslintParityEslintReactXNoAccessStateInSetstate(rule) => rule.types_info(),
+            Self::EslintParityEslintReactXNoArrayIndexKey(rule) => rule.types_info(),
+            Self::EslintParityEslintReactXNoChildrenCount(rule) => rule.types_info(),
+            Self::EslintParityEslintReactXNoChildrenForEach(rule) => rule.types_info(),
+            Self::EslintParityEslintReactXNoChildrenMap(rule) => rule.types_info(),
+            Self::EslintParityEslintReactXNoChildrenOnly(rule) => rule.types_info(),
+            Self::EslintParityEslintReactXNoChildrenToArray(rule) => rule.types_info(),
+            Self::EslintParityEslintReactXNoClassComponent(rule) => rule.types_info(),
+            Self::EslintParityEslintReactXNoCloneElement(rule) => rule.types_info(),
+            Self::EslintParityEslintReactXNoComponentWillMount(rule) => rule.types_info(),
+            Self::EslintParityEslintReactXNoComponentWillReceiveProps(rule) => rule.types_info(),
+            Self::EslintParityEslintReactXNoComponentWillUpdate(rule) => rule.types_info(),
+            Self::EslintParityEslintReactXNoContextProvider(rule) => rule.types_info(),
+            Self::EslintParityEslintReactXNoCreateRef(rule) => rule.types_info(),
+            Self::EslintParityEslintReactXNoDirectMutationState(rule) => rule.types_info(),
+            Self::EslintParityEslintReactXNoDuplicateKey(rule) => rule.types_info(),
+            Self::EslintParityEslintReactXNoForwardRef(rule) => rule.types_info(),
+            Self::EslintParityEslintReactXNoMissingComponentDisplayName(rule) => rule.types_info(),
+            Self::EslintParityEslintReactXNoMissingContextDisplayName(rule) => rule.types_info(),
+            Self::EslintParityEslintReactXNoMissingKey(rule) => rule.types_info(),
+            Self::EslintParityEslintReactXNoMisusedCaptureOwnerStack(rule) => rule.types_info(),
+            Self::EslintParityEslintReactXNoNestedComponentDefinitions(rule) => rule.types_info(),
+            Self::EslintParityEslintReactXNoNestedLazyComponentDeclarations(rule) => {
+                rule.types_info()
+            }
+            Self::EslintParityEslintReactXNoSetStateInComponentDidMount(rule) => rule.types_info(),
+            Self::EslintParityEslintReactXNoSetStateInComponentDidUpdate(rule) => rule.types_info(),
+            Self::EslintParityEslintReactXNoSetStateInComponentWillUpdate(rule) => {
+                rule.types_info()
+            }
+            Self::EslintParityEslintReactXNoUnnecessaryUsePrefix(rule) => rule.types_info(),
+            Self::EslintParityEslintReactXNoUnsafeComponentWillMount(rule) => rule.types_info(),
+            Self::EslintParityEslintReactXNoUnsafeComponentWillReceiveProps(rule) => {
+                rule.types_info()
+            }
+            Self::EslintParityEslintReactXNoUnsafeComponentWillUpdate(rule) => rule.types_info(),
+            Self::EslintParityEslintReactXNoUnstableContextValue(rule) => rule.types_info(),
+            Self::EslintParityEslintReactXNoUnstableDefaultProps(rule) => rule.types_info(),
+            Self::EslintParityEslintReactXNoUnusedClassComponentMembers(rule) => rule.types_info(),
+            Self::EslintParityEslintReactXNoUnusedState(rule) => rule.types_info(),
+            Self::EslintParityEslintReactXNoUseContext(rule) => rule.types_info(),
         }
     }
     pub fn run_info(&self) -> RuleRunFunctionsImplemented {
@@ -20366,8 +31482,342 @@ impl RuleEnum {
             Self::VueValidDefineOptions(rule) => rule.run_info(),
             Self::VueValidDefineProps(rule) => rule.run_info(),
             Self::VueValidNextTick(rule) => rule.run_info(),
+            Self::EslintParityBrowserSecurityDetectMixedContent(rule) => rule.run_info(),
+            Self::EslintParityBrowserSecurityNoAllowArbitraryLoads(rule) => rule.run_info(),
+            Self::EslintParityBrowserSecurityNoAngularBypassSanitization(rule) => rule.run_info(),
+            Self::EslintParityBrowserSecurityNoClickjacking(rule) => rule.run_info(),
+            Self::EslintParityBrowserSecurityNoClientSideAuthLogic(rule) => rule.run_info(),
+            Self::EslintParityBrowserSecurityNoCookieAuthTokens(rule) => rule.run_info(),
+            Self::EslintParityBrowserSecurityNoCredentialsInQueryParams(rule) => rule.run_info(),
+            Self::EslintParityBrowserSecurityNoDisabledCertificateValidation(rule) => {
+                rule.run_info()
+            }
+            Self::EslintParityBrowserSecurityNoDocumentCookie(rule) => rule.run_info(),
+            Self::EslintParityBrowserSecurityNoDynamicServiceWorkerUrl(rule) => rule.run_info(),
+            Self::EslintParityBrowserSecurityNoEval(rule) => rule.run_info(),
+            Self::EslintParityBrowserSecurityNoFilereaderInnerhtml(rule) => rule.run_info(),
+            Self::EslintParityBrowserSecurityNoHttpUrls(rule) => rule.run_info(),
+            Self::EslintParityBrowserSecurityNoIncompleteUrlSanitization(rule) => rule.run_info(),
+            Self::EslintParityBrowserSecurityNoIneffectiveCspDirective(rule) => rule.run_info(),
+            Self::EslintParityBrowserSecurityNoInnerhtml(rule) => rule.run_info(),
+            Self::EslintParityBrowserSecurityNoInsecureRedirects(rule) => rule.run_info(),
+            Self::EslintParityBrowserSecurityNoInsecureWebsocket(rule) => rule.run_info(),
+            Self::EslintParityBrowserSecurityNoInvalidSriIntegrity(rule) => rule.run_info(),
+            Self::EslintParityBrowserSecurityNoJavascriptUrl(rule) => rule.run_info(),
+            Self::EslintParityBrowserSecurityNoJwtInStorage(rule) => rule.run_info(),
+            Self::EslintParityBrowserSecurityNoMissingCorsCheck(rule) => rule.run_info(),
+            Self::EslintParityBrowserSecurityNoMissingCsrfProtection(rule) => rule.run_info(),
+            Self::EslintParityBrowserSecurityNoMissingSecurityHeaders(rule) => rule.run_info(),
+            Self::EslintParityBrowserSecurityNoPasswordInUrl(rule) => rule.run_info(),
+            Self::EslintParityBrowserSecurityNoPermissiveCors(rule) => rule.run_info(),
+            Self::EslintParityBrowserSecurityNoPostmessageInnerhtml(rule) => rule.run_info(),
+            Self::EslintParityBrowserSecurityNoPostmessageWildcardOrigin(rule) => rule.run_info(),
+            Self::EslintParityBrowserSecurityNoSensitiveCookieJs(rule) => rule.run_info(),
+            Self::EslintParityBrowserSecurityNoSensitiveDataInAnalytics(rule) => rule.run_info(),
+            Self::EslintParityBrowserSecurityNoSensitiveDataInCache(rule) => rule.run_info(),
+            Self::EslintParityBrowserSecurityNoSensitiveIndexeddb(rule) => rule.run_info(),
+            Self::EslintParityBrowserSecurityNoSensitiveLocalstorage(rule) => rule.run_info(),
+            Self::EslintParityBrowserSecurityNoSensitiveSessionstorage(rule) => rule.run_info(),
+            Self::EslintParityBrowserSecurityNoTrackingWithoutConsent(rule) => rule.run_info(),
+            Self::EslintParityBrowserSecurityNoUnencryptedTransmission(rule) => rule.run_info(),
+            Self::EslintParityBrowserSecurityNoUnescapedUrlParameter(rule) => rule.run_info(),
+            Self::EslintParityBrowserSecurityNoUnsafeDompurifyConfig(rule) => rule.run_info(),
+            Self::EslintParityBrowserSecurityNoUnsafeEvalCsp(rule) => rule.run_info(),
+            Self::EslintParityBrowserSecurityNoUnsafeInlineCsp(rule) => rule.run_info(),
+            Self::EslintParityBrowserSecurityNoUnvalidatedDeeplinks(rule) => rule.run_info(),
+            Self::EslintParityBrowserSecurityNoWebsocketEval(rule) => rule.run_info(),
+            Self::EslintParityBrowserSecurityNoWebsocketInnerhtml(rule) => rule.run_info(),
+            Self::EslintParityBrowserSecurityNoWorkerMessageInnerhtml(rule) => rule.run_info(),
+            Self::EslintParityBrowserSecurityRequireBlobUrlRevocation(rule) => rule.run_info(),
+            Self::EslintParityBrowserSecurityRequireCookieSecureAttrs(rule) => rule.run_info(),
+            Self::EslintParityBrowserSecurityRequireCspHeaders(rule) => rule.run_info(),
+            Self::EslintParityBrowserSecurityRequireCssEscape(rule) => rule.run_info(),
+            Self::EslintParityBrowserSecurityRequireHttpsOnly(rule) => rule.run_info(),
+            Self::EslintParityBrowserSecurityRequireMimeTypeValidation(rule) => rule.run_info(),
+            Self::EslintParityBrowserSecurityRequirePostmessageOriginCheck(rule) => rule.run_info(),
+            Self::EslintParityBrowserSecurityRequireSubresourceIntegrity(rule) => rule.run_info(),
+            Self::EslintParityBrowserSecurityRequireUrlValidation(rule) => rule.run_info(),
+            Self::EslintParityBrowserSecurityRequireWebsocketWss(rule) => rule.run_info(),
+            Self::EslintParityEslintArrayBracketNewline(rule) => rule.run_info(),
+            Self::EslintParityEslintArrayBracketSpacing(rule) => rule.run_info(),
+            Self::EslintParityEslintArrayElementNewline(rule) => rule.run_info(),
+            Self::EslintParityEslintArrowParens(rule) => rule.run_info(),
+            Self::EslintParityEslintArrowSpacing(rule) => rule.run_info(),
+            Self::EslintParityEslintBlockSpacing(rule) => rule.run_info(),
+            Self::EslintParityEslintBraceStyle(rule) => rule.run_info(),
+            Self::EslintParityEslintCallbackReturn(rule) => rule.run_info(),
+            Self::EslintParityEslintCamelcase(rule) => rule.run_info(),
+            Self::EslintParityEslintCommaDangle(rule) => rule.run_info(),
+            Self::EslintParityEslintCommaSpacing(rule) => rule.run_info(),
+            Self::EslintParityEslintCommaStyle(rule) => rule.run_info(),
+            Self::EslintParityEslintComputedPropertySpacing(rule) => rule.run_info(),
+            Self::EslintParityEslintConsistentReturn(rule) => rule.run_info(),
+            Self::EslintParityEslintConsistentThis(rule) => rule.run_info(),
+            Self::EslintParityEslintDotLocation(rule) => rule.run_info(),
+            Self::EslintParityEslintDotNotation(rule) => rule.run_info(),
+            Self::EslintParityEslintEolLast(rule) => rule.run_info(),
+            Self::EslintParityEslintFuncCallSpacing(rule) => rule.run_info(),
+            Self::EslintParityEslintFunctionCallArgumentNewline(rule) => rule.run_info(),
+            Self::EslintParityEslintFunctionParenNewline(rule) => rule.run_info(),
+            Self::EslintParityEslintGeneratorStarSpacing(rule) => rule.run_info(),
+            Self::EslintParityEslintGlobalRequire(rule) => rule.run_info(),
+            Self::EslintParityEslintHandleCallbackErr(rule) => rule.run_info(),
+            Self::EslintParityEslintIdBlacklist(rule) => rule.run_info(),
+            Self::EslintParityEslintImplicitArrowLinebreak(rule) => rule.run_info(),
+            Self::EslintParityEslintIndent(rule) => rule.run_info(),
+            Self::EslintParityEslintIndentLegacy(rule) => rule.run_info(),
+            Self::EslintParityEslintJsxQuotes(rule) => rule.run_info(),
+            Self::EslintParityEslintKeySpacing(rule) => rule.run_info(),
+            Self::EslintParityEslintKeywordSpacing(rule) => rule.run_info(),
+            Self::EslintParityEslintLineCommentPosition(rule) => rule.run_info(),
+            Self::EslintParityEslintLinebreakStyle(rule) => rule.run_info(),
+            Self::EslintParityEslintLinesAroundComment(rule) => rule.run_info(),
+            Self::EslintParityEslintLinesAroundDirective(rule) => rule.run_info(),
+            Self::EslintParityEslintLinesBetweenClassMembers(rule) => rule.run_info(),
+            Self::EslintParityEslintMaxLen(rule) => rule.run_info(),
+            Self::EslintParityEslintMaxStatementsPerLine(rule) => rule.run_info(),
+            Self::EslintParityEslintMultilineCommentStyle(rule) => rule.run_info(),
+            Self::EslintParityEslintMultilineTernary(rule) => rule.run_info(),
+            Self::EslintParityEslintNewParens(rule) => rule.run_info(),
+            Self::EslintParityEslintNewlineAfterVar(rule) => rule.run_info(),
+            Self::EslintParityEslintNewlineBeforeReturn(rule) => rule.run_info(),
+            Self::EslintParityEslintNewlinePerChainedCall(rule) => rule.run_info(),
+            Self::EslintParityEslintNoBufferConstructor(rule) => rule.run_info(),
+            Self::EslintParityEslintNoCatchShadow(rule) => rule.run_info(),
+            Self::EslintParityEslintNoConfusingArrow(rule) => rule.run_info(),
             Self::EslintParityEslintNoDebugger(rule) => rule.run_info(),
+            Self::EslintParityEslintNoDupeArgs(rule) => rule.run_info(),
+            Self::EslintParityEslintNoExtraParens(rule) => rule.run_info(),
+            Self::EslintParityEslintNoExtraSemi(rule) => rule.run_info(),
+            Self::EslintParityEslintNoFloatingDecimal(rule) => rule.run_info(),
+            Self::EslintParityEslintNoInvalidThis(rule) => rule.run_info(),
+            Self::EslintParityEslintNoMixedOperators(rule) => rule.run_info(),
+            Self::EslintParityEslintNoMixedRequires(rule) => rule.run_info(),
+            Self::EslintParityEslintNoMixedSpacesAndTabs(rule) => rule.run_info(),
+            Self::EslintParityEslintNoMultiSpaces(rule) => rule.run_info(),
+            Self::EslintParityEslintNoMultipleEmptyLines(rule) => rule.run_info(),
+            Self::EslintParityEslintNoNativeReassign(rule) => rule.run_info(),
+            Self::EslintParityEslintNoNegatedInLhs(rule) => rule.run_info(),
+            Self::EslintParityEslintNoNewObject(rule) => rule.run_info(),
+            Self::EslintParityEslintNoNewRequire(rule) => rule.run_info(),
+            Self::EslintParityEslintNoNewSymbol(rule) => rule.run_info(),
+            Self::EslintParityEslintNoOctal(rule) => rule.run_info(),
+            Self::EslintParityEslintNoOctalEscape(rule) => rule.run_info(),
+            Self::EslintParityEslintNoPathConcat(rule) => rule.run_info(),
+            Self::EslintParityEslintNoProcessEnv(rule) => rule.run_info(),
+            Self::EslintParityEslintNoProcessExit(rule) => rule.run_info(),
+            Self::EslintParityEslintNoRestrictedModules(rule) => rule.run_info(),
+            Self::EslintParityEslintNoRestrictedSyntax(rule) => rule.run_info(),
+            Self::EslintParityEslintNoReturnAwait(rule) => rule.run_info(),
+            Self::EslintParityEslintNoSpacedFunc(rule) => rule.run_info(),
+            Self::EslintParityEslintNoSync(rule) => rule.run_info(),
+            Self::EslintParityEslintNoTabs(rule) => rule.run_info(),
+            Self::EslintParityEslintNoTrailingSpaces(rule) => rule.run_info(),
+            Self::EslintParityEslintNoUndefInit(rule) => rule.run_info(),
+            Self::EslintParityEslintNoWhitespaceBeforeProperty(rule) => rule.run_info(),
+            Self::EslintParityEslintNonblockStatementBodyPosition(rule) => rule.run_info(),
+            Self::EslintParityEslintObjectCurlyNewline(rule) => rule.run_info(),
+            Self::EslintParityEslintObjectCurlySpacing(rule) => rule.run_info(),
+            Self::EslintParityEslintObjectPropertyNewline(rule) => rule.run_info(),
+            Self::EslintParityEslintOneVarDeclarationPerLine(rule) => rule.run_info(),
+            Self::EslintParityEslintOperatorLinebreak(rule) => rule.run_info(),
+            Self::EslintParityEslintPaddedBlocks(rule) => rule.run_info(),
+            Self::EslintParityEslintPaddingLineBetweenStatements(rule) => rule.run_info(),
+            Self::EslintParityEslintPreferReflect(rule) => rule.run_info(),
+            Self::EslintParityEslintQuoteProps(rule) => rule.run_info(),
+            Self::EslintParityEslintQuotes(rule) => rule.run_info(),
+            Self::EslintParityEslintRequireAtomicUpdates(rule) => rule.run_info(),
             Self::EslintParityEslintRestSpreadSpacing(rule) => rule.run_info(),
+            Self::EslintParityEslintSemi(rule) => rule.run_info(),
+            Self::EslintParityEslintSemiSpacing(rule) => rule.run_info(),
+            Self::EslintParityEslintSemiStyle(rule) => rule.run_info(),
+            Self::EslintParityEslintSpaceBeforeBlocks(rule) => rule.run_info(),
+            Self::EslintParityEslintSpaceBeforeFunctionParen(rule) => rule.run_info(),
+            Self::EslintParityEslintSpaceInParens(rule) => rule.run_info(),
+            Self::EslintParityEslintSpaceInfixOps(rule) => rule.run_info(),
+            Self::EslintParityEslintSpaceUnaryOps(rule) => rule.run_info(),
+            Self::EslintParityEslintSpacedComment(rule) => rule.run_info(),
+            Self::EslintParityEslintStrict(rule) => rule.run_info(),
+            Self::EslintParityEslintSwitchColonSpacing(rule) => rule.run_info(),
+            Self::EslintParityEslintTemplateCurlySpacing(rule) => rule.run_info(),
+            Self::EslintParityEslintTemplateTagSpacing(rule) => rule.run_info(),
+            Self::EslintParityEslintWrapIife(rule) => rule.run_info(),
+            Self::EslintParityEslintWrapRegex(rule) => rule.run_info(),
+            Self::EslintParityEslintYieldStarSpacing(rule) => rule.run_info(),
+            Self::EslintParityEslintReactDomNoDangerouslySetInnerhtml(rule) => rule.run_info(),
+            Self::EslintParityEslintReactDomNoDangerouslySetInnerhtmlWithChildren(rule) => {
+                rule.run_info()
+            }
+            Self::EslintParityEslintReactDomNoFindDomNode(rule) => rule.run_info(),
+            Self::EslintParityEslintReactDomNoFlushSync(rule) => rule.run_info(),
+            Self::EslintParityEslintReactDomNoHydrate(rule) => rule.run_info(),
+            Self::EslintParityEslintReactDomNoMissingButtonType(rule) => rule.run_info(),
+            Self::EslintParityEslintReactDomNoMissingIframeSandbox(rule) => rule.run_info(),
+            Self::EslintParityEslintReactDomNoRender(rule) => rule.run_info(),
+            Self::EslintParityEslintReactDomNoRenderReturnValue(rule) => rule.run_info(),
+            Self::EslintParityEslintReactDomNoScriptUrl(rule) => rule.run_info(),
+            Self::EslintParityEslintReactDomNoStringStyleProp(rule) => rule.run_info(),
+            Self::EslintParityEslintReactDomNoUnknownProperty(rule) => rule.run_info(),
+            Self::EslintParityEslintReactDomNoUnsafeIframeSandbox(rule) => rule.run_info(),
+            Self::EslintParityEslintReactDomNoUnsafeTargetBlank(rule) => rule.run_info(),
+            Self::EslintParityEslintReactDomNoUseFormState(rule) => rule.run_info(),
+            Self::EslintParityEslintReactDomNoVoidElementsWithChildren(rule) => rule.run_info(),
+            Self::EslintParityEslintReactJsxNoChildrenProp(rule) => rule.run_info(),
+            Self::EslintParityEslintReactJsxNoChildrenPropWithChildren(rule) => rule.run_info(),
+            Self::EslintParityEslintReactJsxNoCommentTextnodes(rule) => rule.run_info(),
+            Self::EslintParityEslintReactJsxNoKeyAfterSpread(rule) => rule.run_info(),
+            Self::EslintParityEslintReactJsxNoLeakedDollar(rule) => rule.run_info(),
+            Self::EslintParityEslintReactJsxNoLeakedSemicolon(rule) => rule.run_info(),
+            Self::EslintParityEslintReactJsxNoNamespace(rule) => rule.run_info(),
+            Self::EslintParityEslintReactJsxNoUselessFragment(rule) => rule.run_info(),
+            Self::EslintParityEslintReactNamingConventionContextName(rule) => rule.run_info(),
+            Self::EslintParityEslintReactNamingConventionIdName(rule) => rule.run_info(),
+            Self::EslintParityEslintReactNamingConventionRefName(rule) => rule.run_info(),
+            Self::EslintParityEslintReactNoAccessStateInSetstate(rule) => rule.run_info(),
+            Self::EslintParityEslintReactNoArrayIndexKey(rule) => rule.run_info(),
+            Self::EslintParityEslintReactNoChildrenCount(rule) => rule.run_info(),
+            Self::EslintParityEslintReactNoChildrenForEach(rule) => rule.run_info(),
+            Self::EslintParityEslintReactNoChildrenMap(rule) => rule.run_info(),
+            Self::EslintParityEslintReactNoChildrenOnly(rule) => rule.run_info(),
+            Self::EslintParityEslintReactNoChildrenToArray(rule) => rule.run_info(),
+            Self::EslintParityEslintReactNoClassComponent(rule) => rule.run_info(),
+            Self::EslintParityEslintReactNoCloneElement(rule) => rule.run_info(),
+            Self::EslintParityEslintReactNoComponentWillMount(rule) => rule.run_info(),
+            Self::EslintParityEslintReactNoComponentWillReceiveProps(rule) => rule.run_info(),
+            Self::EslintParityEslintReactNoComponentWillUpdate(rule) => rule.run_info(),
+            Self::EslintParityEslintReactNoContextProvider(rule) => rule.run_info(),
+            Self::EslintParityEslintReactNoCreateRef(rule) => rule.run_info(),
+            Self::EslintParityEslintReactNoDirectMutationState(rule) => rule.run_info(),
+            Self::EslintParityEslintReactNoDuplicateKey(rule) => rule.run_info(),
+            Self::EslintParityEslintReactNoForwardRef(rule) => rule.run_info(),
+            Self::EslintParityEslintReactNoMissingComponentDisplayName(rule) => rule.run_info(),
+            Self::EslintParityEslintReactNoMissingContextDisplayName(rule) => rule.run_info(),
+            Self::EslintParityEslintReactNoMissingKey(rule) => rule.run_info(),
+            Self::EslintParityEslintReactNoMisusedCaptureOwnerStack(rule) => rule.run_info(),
+            Self::EslintParityEslintReactNoNestedComponentDefinitions(rule) => rule.run_info(),
+            Self::EslintParityEslintReactNoNestedLazyComponentDeclarations(rule) => rule.run_info(),
+            Self::EslintParityEslintReactNoSetStateInComponentDidMount(rule) => rule.run_info(),
+            Self::EslintParityEslintReactNoSetStateInComponentDidUpdate(rule) => rule.run_info(),
+            Self::EslintParityEslintReactNoSetStateInComponentWillUpdate(rule) => rule.run_info(),
+            Self::EslintParityEslintReactNoUnnecessaryUsePrefix(rule) => rule.run_info(),
+            Self::EslintParityEslintReactNoUnsafeComponentWillMount(rule) => rule.run_info(),
+            Self::EslintParityEslintReactNoUnsafeComponentWillReceiveProps(rule) => rule.run_info(),
+            Self::EslintParityEslintReactNoUnsafeComponentWillUpdate(rule) => rule.run_info(),
+            Self::EslintParityEslintReactNoUnstableContextValue(rule) => rule.run_info(),
+            Self::EslintParityEslintReactNoUnstableDefaultProps(rule) => rule.run_info(),
+            Self::EslintParityEslintReactNoUnusedClassComponentMembers(rule) => rule.run_info(),
+            Self::EslintParityEslintReactNoUnusedState(rule) => rule.run_info(),
+            Self::EslintParityEslintReactNoUseContext(rule) => rule.run_info(),
+            Self::EslintParityEslintReactRscFunctionDefinition(rule) => rule.run_info(),
+            Self::EslintParityEslintReactWebApiNoLeakedEventListener(rule) => rule.run_info(),
+            Self::EslintParityEslintReactWebApiNoLeakedFetch(rule) => rule.run_info(),
+            Self::EslintParityEslintReactWebApiNoLeakedIntersectionObserver(rule) => {
+                rule.run_info()
+            }
+            Self::EslintParityEslintReactWebApiNoLeakedInterval(rule) => rule.run_info(),
+            Self::EslintParityEslintReactWebApiNoLeakedResizeObserver(rule) => rule.run_info(),
+            Self::EslintParityEslintReactWebApiNoLeakedTimeout(rule) => rule.run_info(),
+            Self::EslintParityExpoNoDynamicEnvVar(rule) => rule.run_info(),
+            Self::EslintParityExpoNoEnvVarDestructuring(rule) => rule.run_info(),
+            Self::EslintParityExpoPreferBoxShadow(rule) => rule.run_info(),
+            Self::EslintParityExpoUseDomExports(rule) => rule.run_info(),
+            Self::EslintParityJsxA11YAccessibleEmoji(rule) => rule.run_info(),
+            Self::EslintParityJsxA11YLabelHasFor(rule) => rule.run_info(),
+            Self::EslintParityJsxA11YNoOnchange(rule) => rule.run_info(),
+            Self::EslintParityLaststanceReactNextAllMemo(rule) => rule.run_info(),
+            Self::EslintParityLaststanceReactNextJsxNoUselessFragment(rule) => rule.run_info(),
+            Self::EslintParityLaststanceReactNextNoContextProvider(rule) => rule.run_info(),
+            Self::EslintParityLaststanceReactNextNoDeoptUseCallback(rule) => rule.run_info(),
+            Self::EslintParityLaststanceReactNextNoDeoptUseMemo(rule) => rule.run_info(),
+            Self::EslintParityLaststanceReactNextNoDirectUseEffect(rule) => rule.run_info(),
+            Self::EslintParityLaststanceReactNextNoDuplicateKey(rule) => rule.run_info(),
+            Self::EslintParityLaststanceReactNextNoForwardRef(rule) => rule.run_info(),
+            Self::EslintParityLaststanceReactNextNoJsxIife(rule) => rule.run_info(),
+            Self::EslintParityLaststanceReactNextNoJsxWithoutReturn(rule) => rule.run_info(),
+            Self::EslintParityLaststanceReactNextNoMissingButtonType(rule) => rule.run_info(),
+            Self::EslintParityLaststanceReactNextNoMissingComponentDisplayName(rule) => {
+                rule.run_info()
+            }
+            Self::EslintParityLaststanceReactNextNoMissingKey(rule) => rule.run_info(),
+            Self::EslintParityLaststanceReactNextNoNestedComponentDefinitions(rule) => {
+                rule.run_info()
+            }
+            Self::EslintParityLaststanceReactNextNoPropDrilling(rule) => rule.run_info(),
+            Self::EslintParityLaststanceReactNextNoReactContext(rule) => rule.run_info(),
+            Self::EslintParityLaststanceReactNextNoSetStatePropDrilling(rule) => rule.run_info(),
+            Self::EslintParityLaststanceReactNextNoUseReducer(rule) => rule.run_info(),
+            Self::EslintParityLaststanceReactNextPreferStableContextValue(rule) => rule.run_info(),
+            Self::EslintParityLaststanceReactNextPreferUsecallbackForMemoizedComponent(rule) => {
+                rule.run_info()
+            }
+            Self::EslintParityLaststanceReactNextPreferUsecallbackMightWork(rule) => {
+                rule.run_info()
+            }
+            Self::EslintParityLaststanceReactNextPreferUsememoForMemoizedComponent(rule) => {
+                rule.run_info()
+            }
+            Self::EslintParityLaststanceReactNextPreferUsememoMightWork(rule) => rule.run_info(),
+            Self::EslintParityNextjsNoLocationAssignRelativeDestination(rule) => rule.run_info(),
+            Self::EslintParitySortKeysCustomOrderExportObjectKeys(rule) => rule.run_info(),
+            Self::EslintParitySortKeysCustomOrderImportObjectKeys(rule) => rule.run_info(),
+            Self::EslintParitySortKeysCustomOrderObjectKeys(rule) => rule.run_info(),
+            Self::EslintParitySortKeysCustomOrderTypeKeys(rule) => rule.run_info(),
+            Self::EslintParitySortKeysFixSortKeysFix(rule) => rule.run_info(),
+            Self::EslintParityStorybookAwaitInteractions(rule) => rule.run_info(),
+            Self::EslintParityStorybookContextInPlayFunction(rule) => rule.run_info(),
+            Self::EslintParityStorybookCsfComponent(rule) => rule.run_info(),
+            Self::EslintParityStorybookDefaultExports(rule) => rule.run_info(),
+            Self::EslintParityStorybookHierarchySeparator(rule) => rule.run_info(),
+            Self::EslintParityStorybookMetaSatisfiesType(rule) => rule.run_info(),
+            Self::EslintParityStorybookNoRedundantStoryName(rule) => rule.run_info(),
+            Self::EslintParityStorybookNoRendererPackages(rule) => rule.run_info(),
+            Self::EslintParityStorybookNoStoriesOf(rule) => rule.run_info(),
+            Self::EslintParityStorybookNoTitlePropertyInMeta(rule) => rule.run_info(),
+            Self::EslintParityStorybookNoUninstalledAddons(rule) => rule.run_info(),
+            Self::EslintParityStorybookPreferPascalCase(rule) => rule.run_info(),
+            Self::EslintParityStorybookStaticCsfProperties(rule) => rule.run_info(),
+            Self::EslintParityStorybookStoryExports(rule) => rule.run_info(),
+            Self::EslintParityStorybookUseStorybookExpect(rule) => rule.run_info(),
+            Self::EslintParityStorybookUseStorybookTestingLibrary(rule) => rule.run_info(),
+            Self::EslintParityEslintReactXNoAccessStateInSetstate(rule) => rule.run_info(),
+            Self::EslintParityEslintReactXNoArrayIndexKey(rule) => rule.run_info(),
+            Self::EslintParityEslintReactXNoChildrenCount(rule) => rule.run_info(),
+            Self::EslintParityEslintReactXNoChildrenForEach(rule) => rule.run_info(),
+            Self::EslintParityEslintReactXNoChildrenMap(rule) => rule.run_info(),
+            Self::EslintParityEslintReactXNoChildrenOnly(rule) => rule.run_info(),
+            Self::EslintParityEslintReactXNoChildrenToArray(rule) => rule.run_info(),
+            Self::EslintParityEslintReactXNoClassComponent(rule) => rule.run_info(),
+            Self::EslintParityEslintReactXNoCloneElement(rule) => rule.run_info(),
+            Self::EslintParityEslintReactXNoComponentWillMount(rule) => rule.run_info(),
+            Self::EslintParityEslintReactXNoComponentWillReceiveProps(rule) => rule.run_info(),
+            Self::EslintParityEslintReactXNoComponentWillUpdate(rule) => rule.run_info(),
+            Self::EslintParityEslintReactXNoContextProvider(rule) => rule.run_info(),
+            Self::EslintParityEslintReactXNoCreateRef(rule) => rule.run_info(),
+            Self::EslintParityEslintReactXNoDirectMutationState(rule) => rule.run_info(),
+            Self::EslintParityEslintReactXNoDuplicateKey(rule) => rule.run_info(),
+            Self::EslintParityEslintReactXNoForwardRef(rule) => rule.run_info(),
+            Self::EslintParityEslintReactXNoMissingComponentDisplayName(rule) => rule.run_info(),
+            Self::EslintParityEslintReactXNoMissingContextDisplayName(rule) => rule.run_info(),
+            Self::EslintParityEslintReactXNoMissingKey(rule) => rule.run_info(),
+            Self::EslintParityEslintReactXNoMisusedCaptureOwnerStack(rule) => rule.run_info(),
+            Self::EslintParityEslintReactXNoNestedComponentDefinitions(rule) => rule.run_info(),
+            Self::EslintParityEslintReactXNoNestedLazyComponentDeclarations(rule) => {
+                rule.run_info()
+            }
+            Self::EslintParityEslintReactXNoSetStateInComponentDidMount(rule) => rule.run_info(),
+            Self::EslintParityEslintReactXNoSetStateInComponentDidUpdate(rule) => rule.run_info(),
+            Self::EslintParityEslintReactXNoSetStateInComponentWillUpdate(rule) => rule.run_info(),
+            Self::EslintParityEslintReactXNoUnnecessaryUsePrefix(rule) => rule.run_info(),
+            Self::EslintParityEslintReactXNoUnsafeComponentWillMount(rule) => rule.run_info(),
+            Self::EslintParityEslintReactXNoUnsafeComponentWillReceiveProps(rule) => {
+                rule.run_info()
+            }
+            Self::EslintParityEslintReactXNoUnsafeComponentWillUpdate(rule) => rule.run_info(),
+            Self::EslintParityEslintReactXNoUnstableContextValue(rule) => rule.run_info(),
+            Self::EslintParityEslintReactXNoUnstableDefaultProps(rule) => rule.run_info(),
+            Self::EslintParityEslintReactXNoUnusedClassComponentMembers(rule) => rule.run_info(),
+            Self::EslintParityEslintReactXNoUnusedState(rule) => rule.run_info(),
+            Self::EslintParityEslintReactXNoUseContext(rule) => rule.run_info(),
         }
     }
 }
@@ -21411,9 +32861,825 @@ pub static RULES: std::sync::LazyLock<Vec<RuleEnum>> = std::sync::LazyLock::new(
 pub static ESLINT_PARITY_RULES: std::sync::LazyLock<Vec<RuleEnum>> =
     std::sync::LazyLock::new(|| {
         vec![
+            RuleEnum::EslintParityBrowserSecurityDetectMixedContent(
+                EslintParityBrowserSecurityDetectMixedContent::default(),
+            ),
+            RuleEnum::EslintParityBrowserSecurityNoAllowArbitraryLoads(
+                EslintParityBrowserSecurityNoAllowArbitraryLoads::default(),
+            ),
+            RuleEnum::EslintParityBrowserSecurityNoAngularBypassSanitization(
+                EslintParityBrowserSecurityNoAngularBypassSanitization::default(),
+            ),
+            RuleEnum::EslintParityBrowserSecurityNoClickjacking(
+                EslintParityBrowserSecurityNoClickjacking::default(),
+            ),
+            RuleEnum::EslintParityBrowserSecurityNoClientSideAuthLogic(
+                EslintParityBrowserSecurityNoClientSideAuthLogic::default(),
+            ),
+            RuleEnum::EslintParityBrowserSecurityNoCookieAuthTokens(
+                EslintParityBrowserSecurityNoCookieAuthTokens::default(),
+            ),
+            RuleEnum::EslintParityBrowserSecurityNoCredentialsInQueryParams(
+                EslintParityBrowserSecurityNoCredentialsInQueryParams::default(),
+            ),
+            RuleEnum::EslintParityBrowserSecurityNoDisabledCertificateValidation(
+                EslintParityBrowserSecurityNoDisabledCertificateValidation::default(),
+            ),
+            RuleEnum::EslintParityBrowserSecurityNoDocumentCookie(
+                EslintParityBrowserSecurityNoDocumentCookie::default(),
+            ),
+            RuleEnum::EslintParityBrowserSecurityNoDynamicServiceWorkerUrl(
+                EslintParityBrowserSecurityNoDynamicServiceWorkerUrl::default(),
+            ),
+            RuleEnum::EslintParityBrowserSecurityNoEval(
+                EslintParityBrowserSecurityNoEval::default(),
+            ),
+            RuleEnum::EslintParityBrowserSecurityNoFilereaderInnerhtml(
+                EslintParityBrowserSecurityNoFilereaderInnerhtml::default(),
+            ),
+            RuleEnum::EslintParityBrowserSecurityNoHttpUrls(
+                EslintParityBrowserSecurityNoHttpUrls::default(),
+            ),
+            RuleEnum::EslintParityBrowserSecurityNoIncompleteUrlSanitization(
+                EslintParityBrowserSecurityNoIncompleteUrlSanitization::default(),
+            ),
+            RuleEnum::EslintParityBrowserSecurityNoIneffectiveCspDirective(
+                EslintParityBrowserSecurityNoIneffectiveCspDirective::default(),
+            ),
+            RuleEnum::EslintParityBrowserSecurityNoInnerhtml(
+                EslintParityBrowserSecurityNoInnerhtml::default(),
+            ),
+            RuleEnum::EslintParityBrowserSecurityNoInsecureRedirects(
+                EslintParityBrowserSecurityNoInsecureRedirects::default(),
+            ),
+            RuleEnum::EslintParityBrowserSecurityNoInsecureWebsocket(
+                EslintParityBrowserSecurityNoInsecureWebsocket::default(),
+            ),
+            RuleEnum::EslintParityBrowserSecurityNoInvalidSriIntegrity(
+                EslintParityBrowserSecurityNoInvalidSriIntegrity::default(),
+            ),
+            RuleEnum::EslintParityBrowserSecurityNoJavascriptUrl(
+                EslintParityBrowserSecurityNoJavascriptUrl::default(),
+            ),
+            RuleEnum::EslintParityBrowserSecurityNoJwtInStorage(
+                EslintParityBrowserSecurityNoJwtInStorage::default(),
+            ),
+            RuleEnum::EslintParityBrowserSecurityNoMissingCorsCheck(
+                EslintParityBrowserSecurityNoMissingCorsCheck::default(),
+            ),
+            RuleEnum::EslintParityBrowserSecurityNoMissingCsrfProtection(
+                EslintParityBrowserSecurityNoMissingCsrfProtection::default(),
+            ),
+            RuleEnum::EslintParityBrowserSecurityNoMissingSecurityHeaders(
+                EslintParityBrowserSecurityNoMissingSecurityHeaders::default(),
+            ),
+            RuleEnum::EslintParityBrowserSecurityNoPasswordInUrl(
+                EslintParityBrowserSecurityNoPasswordInUrl::default(),
+            ),
+            RuleEnum::EslintParityBrowserSecurityNoPermissiveCors(
+                EslintParityBrowserSecurityNoPermissiveCors::default(),
+            ),
+            RuleEnum::EslintParityBrowserSecurityNoPostmessageInnerhtml(
+                EslintParityBrowserSecurityNoPostmessageInnerhtml::default(),
+            ),
+            RuleEnum::EslintParityBrowserSecurityNoPostmessageWildcardOrigin(
+                EslintParityBrowserSecurityNoPostmessageWildcardOrigin::default(),
+            ),
+            RuleEnum::EslintParityBrowserSecurityNoSensitiveCookieJs(
+                EslintParityBrowserSecurityNoSensitiveCookieJs::default(),
+            ),
+            RuleEnum::EslintParityBrowserSecurityNoSensitiveDataInAnalytics(
+                EslintParityBrowserSecurityNoSensitiveDataInAnalytics::default(),
+            ),
+            RuleEnum::EslintParityBrowserSecurityNoSensitiveDataInCache(
+                EslintParityBrowserSecurityNoSensitiveDataInCache::default(),
+            ),
+            RuleEnum::EslintParityBrowserSecurityNoSensitiveIndexeddb(
+                EslintParityBrowserSecurityNoSensitiveIndexeddb::default(),
+            ),
+            RuleEnum::EslintParityBrowserSecurityNoSensitiveLocalstorage(
+                EslintParityBrowserSecurityNoSensitiveLocalstorage::default(),
+            ),
+            RuleEnum::EslintParityBrowserSecurityNoSensitiveSessionstorage(
+                EslintParityBrowserSecurityNoSensitiveSessionstorage::default(),
+            ),
+            RuleEnum::EslintParityBrowserSecurityNoTrackingWithoutConsent(
+                EslintParityBrowserSecurityNoTrackingWithoutConsent::default(),
+            ),
+            RuleEnum::EslintParityBrowserSecurityNoUnencryptedTransmission(
+                EslintParityBrowserSecurityNoUnencryptedTransmission::default(),
+            ),
+            RuleEnum::EslintParityBrowserSecurityNoUnescapedUrlParameter(
+                EslintParityBrowserSecurityNoUnescapedUrlParameter::default(),
+            ),
+            RuleEnum::EslintParityBrowserSecurityNoUnsafeDompurifyConfig(
+                EslintParityBrowserSecurityNoUnsafeDompurifyConfig::default(),
+            ),
+            RuleEnum::EslintParityBrowserSecurityNoUnsafeEvalCsp(
+                EslintParityBrowserSecurityNoUnsafeEvalCsp::default(),
+            ),
+            RuleEnum::EslintParityBrowserSecurityNoUnsafeInlineCsp(
+                EslintParityBrowserSecurityNoUnsafeInlineCsp::default(),
+            ),
+            RuleEnum::EslintParityBrowserSecurityNoUnvalidatedDeeplinks(
+                EslintParityBrowserSecurityNoUnvalidatedDeeplinks::default(),
+            ),
+            RuleEnum::EslintParityBrowserSecurityNoWebsocketEval(
+                EslintParityBrowserSecurityNoWebsocketEval::default(),
+            ),
+            RuleEnum::EslintParityBrowserSecurityNoWebsocketInnerhtml(
+                EslintParityBrowserSecurityNoWebsocketInnerhtml::default(),
+            ),
+            RuleEnum::EslintParityBrowserSecurityNoWorkerMessageInnerhtml(
+                EslintParityBrowserSecurityNoWorkerMessageInnerhtml::default(),
+            ),
+            RuleEnum::EslintParityBrowserSecurityRequireBlobUrlRevocation(
+                EslintParityBrowserSecurityRequireBlobUrlRevocation::default(),
+            ),
+            RuleEnum::EslintParityBrowserSecurityRequireCookieSecureAttrs(
+                EslintParityBrowserSecurityRequireCookieSecureAttrs::default(),
+            ),
+            RuleEnum::EslintParityBrowserSecurityRequireCspHeaders(
+                EslintParityBrowserSecurityRequireCspHeaders::default(),
+            ),
+            RuleEnum::EslintParityBrowserSecurityRequireCssEscape(
+                EslintParityBrowserSecurityRequireCssEscape::default(),
+            ),
+            RuleEnum::EslintParityBrowserSecurityRequireHttpsOnly(
+                EslintParityBrowserSecurityRequireHttpsOnly::default(),
+            ),
+            RuleEnum::EslintParityBrowserSecurityRequireMimeTypeValidation(
+                EslintParityBrowserSecurityRequireMimeTypeValidation::default(),
+            ),
+            RuleEnum::EslintParityBrowserSecurityRequirePostmessageOriginCheck(
+                EslintParityBrowserSecurityRequirePostmessageOriginCheck::default(),
+            ),
+            RuleEnum::EslintParityBrowserSecurityRequireSubresourceIntegrity(
+                EslintParityBrowserSecurityRequireSubresourceIntegrity::default(),
+            ),
+            RuleEnum::EslintParityBrowserSecurityRequireUrlValidation(
+                EslintParityBrowserSecurityRequireUrlValidation::default(),
+            ),
+            RuleEnum::EslintParityBrowserSecurityRequireWebsocketWss(
+                EslintParityBrowserSecurityRequireWebsocketWss::default(),
+            ),
+            RuleEnum::EslintParityEslintArrayBracketNewline(
+                EslintParityEslintArrayBracketNewline::default(),
+            ),
+            RuleEnum::EslintParityEslintArrayBracketSpacing(
+                EslintParityEslintArrayBracketSpacing::default(),
+            ),
+            RuleEnum::EslintParityEslintArrayElementNewline(
+                EslintParityEslintArrayElementNewline::default(),
+            ),
+            RuleEnum::EslintParityEslintArrowParens(EslintParityEslintArrowParens::default()),
+            RuleEnum::EslintParityEslintArrowSpacing(EslintParityEslintArrowSpacing::default()),
+            RuleEnum::EslintParityEslintBlockSpacing(EslintParityEslintBlockSpacing::default()),
+            RuleEnum::EslintParityEslintBraceStyle(EslintParityEslintBraceStyle::default()),
+            RuleEnum::EslintParityEslintCallbackReturn(EslintParityEslintCallbackReturn::default()),
+            RuleEnum::EslintParityEslintCamelcase(EslintParityEslintCamelcase::default()),
+            RuleEnum::EslintParityEslintCommaDangle(EslintParityEslintCommaDangle::default()),
+            RuleEnum::EslintParityEslintCommaSpacing(EslintParityEslintCommaSpacing::default()),
+            RuleEnum::EslintParityEslintCommaStyle(EslintParityEslintCommaStyle::default()),
+            RuleEnum::EslintParityEslintComputedPropertySpacing(
+                EslintParityEslintComputedPropertySpacing::default(),
+            ),
+            RuleEnum::EslintParityEslintConsistentReturn(
+                EslintParityEslintConsistentReturn::default(),
+            ),
+            RuleEnum::EslintParityEslintConsistentThis(EslintParityEslintConsistentThis::default()),
+            RuleEnum::EslintParityEslintDotLocation(EslintParityEslintDotLocation::default()),
+            RuleEnum::EslintParityEslintDotNotation(EslintParityEslintDotNotation::default()),
+            RuleEnum::EslintParityEslintEolLast(EslintParityEslintEolLast::default()),
+            RuleEnum::EslintParityEslintFuncCallSpacing(
+                EslintParityEslintFuncCallSpacing::default(),
+            ),
+            RuleEnum::EslintParityEslintFunctionCallArgumentNewline(
+                EslintParityEslintFunctionCallArgumentNewline::default(),
+            ),
+            RuleEnum::EslintParityEslintFunctionParenNewline(
+                EslintParityEslintFunctionParenNewline::default(),
+            ),
+            RuleEnum::EslintParityEslintGeneratorStarSpacing(
+                EslintParityEslintGeneratorStarSpacing::default(),
+            ),
+            RuleEnum::EslintParityEslintGlobalRequire(EslintParityEslintGlobalRequire::default()),
+            RuleEnum::EslintParityEslintHandleCallbackErr(
+                EslintParityEslintHandleCallbackErr::default(),
+            ),
+            RuleEnum::EslintParityEslintIdBlacklist(EslintParityEslintIdBlacklist::default()),
+            RuleEnum::EslintParityEslintImplicitArrowLinebreak(
+                EslintParityEslintImplicitArrowLinebreak::default(),
+            ),
+            RuleEnum::EslintParityEslintIndent(EslintParityEslintIndent::default()),
+            RuleEnum::EslintParityEslintIndentLegacy(EslintParityEslintIndentLegacy::default()),
+            RuleEnum::EslintParityEslintJsxQuotes(EslintParityEslintJsxQuotes::default()),
+            RuleEnum::EslintParityEslintKeySpacing(EslintParityEslintKeySpacing::default()),
+            RuleEnum::EslintParityEslintKeywordSpacing(EslintParityEslintKeywordSpacing::default()),
+            RuleEnum::EslintParityEslintLineCommentPosition(
+                EslintParityEslintLineCommentPosition::default(),
+            ),
+            RuleEnum::EslintParityEslintLinebreakStyle(EslintParityEslintLinebreakStyle::default()),
+            RuleEnum::EslintParityEslintLinesAroundComment(
+                EslintParityEslintLinesAroundComment::default(),
+            ),
+            RuleEnum::EslintParityEslintLinesAroundDirective(
+                EslintParityEslintLinesAroundDirective::default(),
+            ),
+            RuleEnum::EslintParityEslintLinesBetweenClassMembers(
+                EslintParityEslintLinesBetweenClassMembers::default(),
+            ),
+            RuleEnum::EslintParityEslintMaxLen(EslintParityEslintMaxLen::default()),
+            RuleEnum::EslintParityEslintMaxStatementsPerLine(
+                EslintParityEslintMaxStatementsPerLine::default(),
+            ),
+            RuleEnum::EslintParityEslintMultilineCommentStyle(
+                EslintParityEslintMultilineCommentStyle::default(),
+            ),
+            RuleEnum::EslintParityEslintMultilineTernary(
+                EslintParityEslintMultilineTernary::default(),
+            ),
+            RuleEnum::EslintParityEslintNewParens(EslintParityEslintNewParens::default()),
+            RuleEnum::EslintParityEslintNewlineAfterVar(
+                EslintParityEslintNewlineAfterVar::default(),
+            ),
+            RuleEnum::EslintParityEslintNewlineBeforeReturn(
+                EslintParityEslintNewlineBeforeReturn::default(),
+            ),
+            RuleEnum::EslintParityEslintNewlinePerChainedCall(
+                EslintParityEslintNewlinePerChainedCall::default(),
+            ),
+            RuleEnum::EslintParityEslintNoBufferConstructor(
+                EslintParityEslintNoBufferConstructor::default(),
+            ),
+            RuleEnum::EslintParityEslintNoCatchShadow(EslintParityEslintNoCatchShadow::default()),
+            RuleEnum::EslintParityEslintNoConfusingArrow(
+                EslintParityEslintNoConfusingArrow::default(),
+            ),
             RuleEnum::EslintParityEslintNoDebugger(EslintParityEslintNoDebugger::default()),
+            RuleEnum::EslintParityEslintNoDupeArgs(EslintParityEslintNoDupeArgs::default()),
+            RuleEnum::EslintParityEslintNoExtraParens(EslintParityEslintNoExtraParens::default()),
+            RuleEnum::EslintParityEslintNoExtraSemi(EslintParityEslintNoExtraSemi::default()),
+            RuleEnum::EslintParityEslintNoFloatingDecimal(
+                EslintParityEslintNoFloatingDecimal::default(),
+            ),
+            RuleEnum::EslintParityEslintNoInvalidThis(EslintParityEslintNoInvalidThis::default()),
+            RuleEnum::EslintParityEslintNoMixedOperators(
+                EslintParityEslintNoMixedOperators::default(),
+            ),
+            RuleEnum::EslintParityEslintNoMixedRequires(
+                EslintParityEslintNoMixedRequires::default(),
+            ),
+            RuleEnum::EslintParityEslintNoMixedSpacesAndTabs(
+                EslintParityEslintNoMixedSpacesAndTabs::default(),
+            ),
+            RuleEnum::EslintParityEslintNoMultiSpaces(EslintParityEslintNoMultiSpaces::default()),
+            RuleEnum::EslintParityEslintNoMultipleEmptyLines(
+                EslintParityEslintNoMultipleEmptyLines::default(),
+            ),
+            RuleEnum::EslintParityEslintNoNativeReassign(
+                EslintParityEslintNoNativeReassign::default(),
+            ),
+            RuleEnum::EslintParityEslintNoNegatedInLhs(EslintParityEslintNoNegatedInLhs::default()),
+            RuleEnum::EslintParityEslintNoNewObject(EslintParityEslintNoNewObject::default()),
+            RuleEnum::EslintParityEslintNoNewRequire(EslintParityEslintNoNewRequire::default()),
+            RuleEnum::EslintParityEslintNoNewSymbol(EslintParityEslintNoNewSymbol::default()),
+            RuleEnum::EslintParityEslintNoOctal(EslintParityEslintNoOctal::default()),
+            RuleEnum::EslintParityEslintNoOctalEscape(EslintParityEslintNoOctalEscape::default()),
+            RuleEnum::EslintParityEslintNoPathConcat(EslintParityEslintNoPathConcat::default()),
+            RuleEnum::EslintParityEslintNoProcessEnv(EslintParityEslintNoProcessEnv::default()),
+            RuleEnum::EslintParityEslintNoProcessExit(EslintParityEslintNoProcessExit::default()),
+            RuleEnum::EslintParityEslintNoRestrictedModules(
+                EslintParityEslintNoRestrictedModules::default(),
+            ),
+            RuleEnum::EslintParityEslintNoRestrictedSyntax(
+                EslintParityEslintNoRestrictedSyntax::default(),
+            ),
+            RuleEnum::EslintParityEslintNoReturnAwait(EslintParityEslintNoReturnAwait::default()),
+            RuleEnum::EslintParityEslintNoSpacedFunc(EslintParityEslintNoSpacedFunc::default()),
+            RuleEnum::EslintParityEslintNoSync(EslintParityEslintNoSync::default()),
+            RuleEnum::EslintParityEslintNoTabs(EslintParityEslintNoTabs::default()),
+            RuleEnum::EslintParityEslintNoTrailingSpaces(
+                EslintParityEslintNoTrailingSpaces::default(),
+            ),
+            RuleEnum::EslintParityEslintNoUndefInit(EslintParityEslintNoUndefInit::default()),
+            RuleEnum::EslintParityEslintNoWhitespaceBeforeProperty(
+                EslintParityEslintNoWhitespaceBeforeProperty::default(),
+            ),
+            RuleEnum::EslintParityEslintNonblockStatementBodyPosition(
+                EslintParityEslintNonblockStatementBodyPosition::default(),
+            ),
+            RuleEnum::EslintParityEslintObjectCurlyNewline(
+                EslintParityEslintObjectCurlyNewline::default(),
+            ),
+            RuleEnum::EslintParityEslintObjectCurlySpacing(
+                EslintParityEslintObjectCurlySpacing::default(),
+            ),
+            RuleEnum::EslintParityEslintObjectPropertyNewline(
+                EslintParityEslintObjectPropertyNewline::default(),
+            ),
+            RuleEnum::EslintParityEslintOneVarDeclarationPerLine(
+                EslintParityEslintOneVarDeclarationPerLine::default(),
+            ),
+            RuleEnum::EslintParityEslintOperatorLinebreak(
+                EslintParityEslintOperatorLinebreak::default(),
+            ),
+            RuleEnum::EslintParityEslintPaddedBlocks(EslintParityEslintPaddedBlocks::default()),
+            RuleEnum::EslintParityEslintPaddingLineBetweenStatements(
+                EslintParityEslintPaddingLineBetweenStatements::default(),
+            ),
+            RuleEnum::EslintParityEslintPreferReflect(EslintParityEslintPreferReflect::default()),
+            RuleEnum::EslintParityEslintQuoteProps(EslintParityEslintQuoteProps::default()),
+            RuleEnum::EslintParityEslintQuotes(EslintParityEslintQuotes::default()),
+            RuleEnum::EslintParityEslintRequireAtomicUpdates(
+                EslintParityEslintRequireAtomicUpdates::default(),
+            ),
             RuleEnum::EslintParityEslintRestSpreadSpacing(
                 EslintParityEslintRestSpreadSpacing::default(),
+            ),
+            RuleEnum::EslintParityEslintSemi(EslintParityEslintSemi::default()),
+            RuleEnum::EslintParityEslintSemiSpacing(EslintParityEslintSemiSpacing::default()),
+            RuleEnum::EslintParityEslintSemiStyle(EslintParityEslintSemiStyle::default()),
+            RuleEnum::EslintParityEslintSpaceBeforeBlocks(
+                EslintParityEslintSpaceBeforeBlocks::default(),
+            ),
+            RuleEnum::EslintParityEslintSpaceBeforeFunctionParen(
+                EslintParityEslintSpaceBeforeFunctionParen::default(),
+            ),
+            RuleEnum::EslintParityEslintSpaceInParens(EslintParityEslintSpaceInParens::default()),
+            RuleEnum::EslintParityEslintSpaceInfixOps(EslintParityEslintSpaceInfixOps::default()),
+            RuleEnum::EslintParityEslintSpaceUnaryOps(EslintParityEslintSpaceUnaryOps::default()),
+            RuleEnum::EslintParityEslintSpacedComment(EslintParityEslintSpacedComment::default()),
+            RuleEnum::EslintParityEslintStrict(EslintParityEslintStrict::default()),
+            RuleEnum::EslintParityEslintSwitchColonSpacing(
+                EslintParityEslintSwitchColonSpacing::default(),
+            ),
+            RuleEnum::EslintParityEslintTemplateCurlySpacing(
+                EslintParityEslintTemplateCurlySpacing::default(),
+            ),
+            RuleEnum::EslintParityEslintTemplateTagSpacing(
+                EslintParityEslintTemplateTagSpacing::default(),
+            ),
+            RuleEnum::EslintParityEslintWrapIife(EslintParityEslintWrapIife::default()),
+            RuleEnum::EslintParityEslintWrapRegex(EslintParityEslintWrapRegex::default()),
+            RuleEnum::EslintParityEslintYieldStarSpacing(
+                EslintParityEslintYieldStarSpacing::default(),
+            ),
+            RuleEnum::EslintParityEslintReactDomNoDangerouslySetInnerhtml(
+                EslintParityEslintReactDomNoDangerouslySetInnerhtml::default(),
+            ),
+            RuleEnum::EslintParityEslintReactDomNoDangerouslySetInnerhtmlWithChildren(
+                EslintParityEslintReactDomNoDangerouslySetInnerhtmlWithChildren::default(),
+            ),
+            RuleEnum::EslintParityEslintReactDomNoFindDomNode(
+                EslintParityEslintReactDomNoFindDomNode::default(),
+            ),
+            RuleEnum::EslintParityEslintReactDomNoFlushSync(
+                EslintParityEslintReactDomNoFlushSync::default(),
+            ),
+            RuleEnum::EslintParityEslintReactDomNoHydrate(
+                EslintParityEslintReactDomNoHydrate::default(),
+            ),
+            RuleEnum::EslintParityEslintReactDomNoMissingButtonType(
+                EslintParityEslintReactDomNoMissingButtonType::default(),
+            ),
+            RuleEnum::EslintParityEslintReactDomNoMissingIframeSandbox(
+                EslintParityEslintReactDomNoMissingIframeSandbox::default(),
+            ),
+            RuleEnum::EslintParityEslintReactDomNoRender(
+                EslintParityEslintReactDomNoRender::default(),
+            ),
+            RuleEnum::EslintParityEslintReactDomNoRenderReturnValue(
+                EslintParityEslintReactDomNoRenderReturnValue::default(),
+            ),
+            RuleEnum::EslintParityEslintReactDomNoScriptUrl(
+                EslintParityEslintReactDomNoScriptUrl::default(),
+            ),
+            RuleEnum::EslintParityEslintReactDomNoStringStyleProp(
+                EslintParityEslintReactDomNoStringStyleProp::default(),
+            ),
+            RuleEnum::EslintParityEslintReactDomNoUnknownProperty(
+                EslintParityEslintReactDomNoUnknownProperty::default(),
+            ),
+            RuleEnum::EslintParityEslintReactDomNoUnsafeIframeSandbox(
+                EslintParityEslintReactDomNoUnsafeIframeSandbox::default(),
+            ),
+            RuleEnum::EslintParityEslintReactDomNoUnsafeTargetBlank(
+                EslintParityEslintReactDomNoUnsafeTargetBlank::default(),
+            ),
+            RuleEnum::EslintParityEslintReactDomNoUseFormState(
+                EslintParityEslintReactDomNoUseFormState::default(),
+            ),
+            RuleEnum::EslintParityEslintReactDomNoVoidElementsWithChildren(
+                EslintParityEslintReactDomNoVoidElementsWithChildren::default(),
+            ),
+            RuleEnum::EslintParityEslintReactJsxNoChildrenProp(
+                EslintParityEslintReactJsxNoChildrenProp::default(),
+            ),
+            RuleEnum::EslintParityEslintReactJsxNoChildrenPropWithChildren(
+                EslintParityEslintReactJsxNoChildrenPropWithChildren::default(),
+            ),
+            RuleEnum::EslintParityEslintReactJsxNoCommentTextnodes(
+                EslintParityEslintReactJsxNoCommentTextnodes::default(),
+            ),
+            RuleEnum::EslintParityEslintReactJsxNoKeyAfterSpread(
+                EslintParityEslintReactJsxNoKeyAfterSpread::default(),
+            ),
+            RuleEnum::EslintParityEslintReactJsxNoLeakedDollar(
+                EslintParityEslintReactJsxNoLeakedDollar::default(),
+            ),
+            RuleEnum::EslintParityEslintReactJsxNoLeakedSemicolon(
+                EslintParityEslintReactJsxNoLeakedSemicolon::default(),
+            ),
+            RuleEnum::EslintParityEslintReactJsxNoNamespace(
+                EslintParityEslintReactJsxNoNamespace::default(),
+            ),
+            RuleEnum::EslintParityEslintReactJsxNoUselessFragment(
+                EslintParityEslintReactJsxNoUselessFragment::default(),
+            ),
+            RuleEnum::EslintParityEslintReactNamingConventionContextName(
+                EslintParityEslintReactNamingConventionContextName::default(),
+            ),
+            RuleEnum::EslintParityEslintReactNamingConventionIdName(
+                EslintParityEslintReactNamingConventionIdName::default(),
+            ),
+            RuleEnum::EslintParityEslintReactNamingConventionRefName(
+                EslintParityEslintReactNamingConventionRefName::default(),
+            ),
+            RuleEnum::EslintParityEslintReactNoAccessStateInSetstate(
+                EslintParityEslintReactNoAccessStateInSetstate::default(),
+            ),
+            RuleEnum::EslintParityEslintReactNoArrayIndexKey(
+                EslintParityEslintReactNoArrayIndexKey::default(),
+            ),
+            RuleEnum::EslintParityEslintReactNoChildrenCount(
+                EslintParityEslintReactNoChildrenCount::default(),
+            ),
+            RuleEnum::EslintParityEslintReactNoChildrenForEach(
+                EslintParityEslintReactNoChildrenForEach::default(),
+            ),
+            RuleEnum::EslintParityEslintReactNoChildrenMap(
+                EslintParityEslintReactNoChildrenMap::default(),
+            ),
+            RuleEnum::EslintParityEslintReactNoChildrenOnly(
+                EslintParityEslintReactNoChildrenOnly::default(),
+            ),
+            RuleEnum::EslintParityEslintReactNoChildrenToArray(
+                EslintParityEslintReactNoChildrenToArray::default(),
+            ),
+            RuleEnum::EslintParityEslintReactNoClassComponent(
+                EslintParityEslintReactNoClassComponent::default(),
+            ),
+            RuleEnum::EslintParityEslintReactNoCloneElement(
+                EslintParityEslintReactNoCloneElement::default(),
+            ),
+            RuleEnum::EslintParityEslintReactNoComponentWillMount(
+                EslintParityEslintReactNoComponentWillMount::default(),
+            ),
+            RuleEnum::EslintParityEslintReactNoComponentWillReceiveProps(
+                EslintParityEslintReactNoComponentWillReceiveProps::default(),
+            ),
+            RuleEnum::EslintParityEslintReactNoComponentWillUpdate(
+                EslintParityEslintReactNoComponentWillUpdate::default(),
+            ),
+            RuleEnum::EslintParityEslintReactNoContextProvider(
+                EslintParityEslintReactNoContextProvider::default(),
+            ),
+            RuleEnum::EslintParityEslintReactNoCreateRef(
+                EslintParityEslintReactNoCreateRef::default(),
+            ),
+            RuleEnum::EslintParityEslintReactNoDirectMutationState(
+                EslintParityEslintReactNoDirectMutationState::default(),
+            ),
+            RuleEnum::EslintParityEslintReactNoDuplicateKey(
+                EslintParityEslintReactNoDuplicateKey::default(),
+            ),
+            RuleEnum::EslintParityEslintReactNoForwardRef(
+                EslintParityEslintReactNoForwardRef::default(),
+            ),
+            RuleEnum::EslintParityEslintReactNoMissingComponentDisplayName(
+                EslintParityEslintReactNoMissingComponentDisplayName::default(),
+            ),
+            RuleEnum::EslintParityEslintReactNoMissingContextDisplayName(
+                EslintParityEslintReactNoMissingContextDisplayName::default(),
+            ),
+            RuleEnum::EslintParityEslintReactNoMissingKey(
+                EslintParityEslintReactNoMissingKey::default(),
+            ),
+            RuleEnum::EslintParityEslintReactNoMisusedCaptureOwnerStack(
+                EslintParityEslintReactNoMisusedCaptureOwnerStack::default(),
+            ),
+            RuleEnum::EslintParityEslintReactNoNestedComponentDefinitions(
+                EslintParityEslintReactNoNestedComponentDefinitions::default(),
+            ),
+            RuleEnum::EslintParityEslintReactNoNestedLazyComponentDeclarations(
+                EslintParityEslintReactNoNestedLazyComponentDeclarations::default(),
+            ),
+            RuleEnum::EslintParityEslintReactNoSetStateInComponentDidMount(
+                EslintParityEslintReactNoSetStateInComponentDidMount::default(),
+            ),
+            RuleEnum::EslintParityEslintReactNoSetStateInComponentDidUpdate(
+                EslintParityEslintReactNoSetStateInComponentDidUpdate::default(),
+            ),
+            RuleEnum::EslintParityEslintReactNoSetStateInComponentWillUpdate(
+                EslintParityEslintReactNoSetStateInComponentWillUpdate::default(),
+            ),
+            RuleEnum::EslintParityEslintReactNoUnnecessaryUsePrefix(
+                EslintParityEslintReactNoUnnecessaryUsePrefix::default(),
+            ),
+            RuleEnum::EslintParityEslintReactNoUnsafeComponentWillMount(
+                EslintParityEslintReactNoUnsafeComponentWillMount::default(),
+            ),
+            RuleEnum::EslintParityEslintReactNoUnsafeComponentWillReceiveProps(
+                EslintParityEslintReactNoUnsafeComponentWillReceiveProps::default(),
+            ),
+            RuleEnum::EslintParityEslintReactNoUnsafeComponentWillUpdate(
+                EslintParityEslintReactNoUnsafeComponentWillUpdate::default(),
+            ),
+            RuleEnum::EslintParityEslintReactNoUnstableContextValue(
+                EslintParityEslintReactNoUnstableContextValue::default(),
+            ),
+            RuleEnum::EslintParityEslintReactNoUnstableDefaultProps(
+                EslintParityEslintReactNoUnstableDefaultProps::default(),
+            ),
+            RuleEnum::EslintParityEslintReactNoUnusedClassComponentMembers(
+                EslintParityEslintReactNoUnusedClassComponentMembers::default(),
+            ),
+            RuleEnum::EslintParityEslintReactNoUnusedState(
+                EslintParityEslintReactNoUnusedState::default(),
+            ),
+            RuleEnum::EslintParityEslintReactNoUseContext(
+                EslintParityEslintReactNoUseContext::default(),
+            ),
+            RuleEnum::EslintParityEslintReactRscFunctionDefinition(
+                EslintParityEslintReactRscFunctionDefinition::default(),
+            ),
+            RuleEnum::EslintParityEslintReactWebApiNoLeakedEventListener(
+                EslintParityEslintReactWebApiNoLeakedEventListener::default(),
+            ),
+            RuleEnum::EslintParityEslintReactWebApiNoLeakedFetch(
+                EslintParityEslintReactWebApiNoLeakedFetch::default(),
+            ),
+            RuleEnum::EslintParityEslintReactWebApiNoLeakedIntersectionObserver(
+                EslintParityEslintReactWebApiNoLeakedIntersectionObserver::default(),
+            ),
+            RuleEnum::EslintParityEslintReactWebApiNoLeakedInterval(
+                EslintParityEslintReactWebApiNoLeakedInterval::default(),
+            ),
+            RuleEnum::EslintParityEslintReactWebApiNoLeakedResizeObserver(
+                EslintParityEslintReactWebApiNoLeakedResizeObserver::default(),
+            ),
+            RuleEnum::EslintParityEslintReactWebApiNoLeakedTimeout(
+                EslintParityEslintReactWebApiNoLeakedTimeout::default(),
+            ),
+            RuleEnum::EslintParityExpoNoDynamicEnvVar(EslintParityExpoNoDynamicEnvVar::default()),
+            RuleEnum::EslintParityExpoNoEnvVarDestructuring(
+                EslintParityExpoNoEnvVarDestructuring::default(),
+            ),
+            RuleEnum::EslintParityExpoPreferBoxShadow(EslintParityExpoPreferBoxShadow::default()),
+            RuleEnum::EslintParityExpoUseDomExports(EslintParityExpoUseDomExports::default()),
+            RuleEnum::EslintParityJsxA11YAccessibleEmoji(
+                EslintParityJsxA11YAccessibleEmoji::default(),
+            ),
+            RuleEnum::EslintParityJsxA11YLabelHasFor(EslintParityJsxA11YLabelHasFor::default()),
+            RuleEnum::EslintParityJsxA11YNoOnchange(EslintParityJsxA11YNoOnchange::default()),
+            RuleEnum::EslintParityLaststanceReactNextAllMemo(
+                EslintParityLaststanceReactNextAllMemo::default(),
+            ),
+            RuleEnum::EslintParityLaststanceReactNextJsxNoUselessFragment(
+                EslintParityLaststanceReactNextJsxNoUselessFragment::default(),
+            ),
+            RuleEnum::EslintParityLaststanceReactNextNoContextProvider(
+                EslintParityLaststanceReactNextNoContextProvider::default(),
+            ),
+            RuleEnum::EslintParityLaststanceReactNextNoDeoptUseCallback(
+                EslintParityLaststanceReactNextNoDeoptUseCallback::default(),
+            ),
+            RuleEnum::EslintParityLaststanceReactNextNoDeoptUseMemo(
+                EslintParityLaststanceReactNextNoDeoptUseMemo::default(),
+            ),
+            RuleEnum::EslintParityLaststanceReactNextNoDirectUseEffect(
+                EslintParityLaststanceReactNextNoDirectUseEffect::default(),
+            ),
+            RuleEnum::EslintParityLaststanceReactNextNoDuplicateKey(
+                EslintParityLaststanceReactNextNoDuplicateKey::default(),
+            ),
+            RuleEnum::EslintParityLaststanceReactNextNoForwardRef(
+                EslintParityLaststanceReactNextNoForwardRef::default(),
+            ),
+            RuleEnum::EslintParityLaststanceReactNextNoJsxIife(
+                EslintParityLaststanceReactNextNoJsxIife::default(),
+            ),
+            RuleEnum::EslintParityLaststanceReactNextNoJsxWithoutReturn(
+                EslintParityLaststanceReactNextNoJsxWithoutReturn::default(),
+            ),
+            RuleEnum::EslintParityLaststanceReactNextNoMissingButtonType(
+                EslintParityLaststanceReactNextNoMissingButtonType::default(),
+            ),
+            RuleEnum::EslintParityLaststanceReactNextNoMissingComponentDisplayName(
+                EslintParityLaststanceReactNextNoMissingComponentDisplayName::default(),
+            ),
+            RuleEnum::EslintParityLaststanceReactNextNoMissingKey(
+                EslintParityLaststanceReactNextNoMissingKey::default(),
+            ),
+            RuleEnum::EslintParityLaststanceReactNextNoNestedComponentDefinitions(
+                EslintParityLaststanceReactNextNoNestedComponentDefinitions::default(),
+            ),
+            RuleEnum::EslintParityLaststanceReactNextNoPropDrilling(
+                EslintParityLaststanceReactNextNoPropDrilling::default(),
+            ),
+            RuleEnum::EslintParityLaststanceReactNextNoReactContext(
+                EslintParityLaststanceReactNextNoReactContext::default(),
+            ),
+            RuleEnum::EslintParityLaststanceReactNextNoSetStatePropDrilling(
+                EslintParityLaststanceReactNextNoSetStatePropDrilling::default(),
+            ),
+            RuleEnum::EslintParityLaststanceReactNextNoUseReducer(
+                EslintParityLaststanceReactNextNoUseReducer::default(),
+            ),
+            RuleEnum::EslintParityLaststanceReactNextPreferStableContextValue(
+                EslintParityLaststanceReactNextPreferStableContextValue::default(),
+            ),
+            RuleEnum::EslintParityLaststanceReactNextPreferUsecallbackForMemoizedComponent(
+                EslintParityLaststanceReactNextPreferUsecallbackForMemoizedComponent::default(),
+            ),
+            RuleEnum::EslintParityLaststanceReactNextPreferUsecallbackMightWork(
+                EslintParityLaststanceReactNextPreferUsecallbackMightWork::default(),
+            ),
+            RuleEnum::EslintParityLaststanceReactNextPreferUsememoForMemoizedComponent(
+                EslintParityLaststanceReactNextPreferUsememoForMemoizedComponent::default(),
+            ),
+            RuleEnum::EslintParityLaststanceReactNextPreferUsememoMightWork(
+                EslintParityLaststanceReactNextPreferUsememoMightWork::default(),
+            ),
+            RuleEnum::EslintParityNextjsNoLocationAssignRelativeDestination(
+                EslintParityNextjsNoLocationAssignRelativeDestination::default(),
+            ),
+            RuleEnum::EslintParitySortKeysCustomOrderExportObjectKeys(
+                EslintParitySortKeysCustomOrderExportObjectKeys::default(),
+            ),
+            RuleEnum::EslintParitySortKeysCustomOrderImportObjectKeys(
+                EslintParitySortKeysCustomOrderImportObjectKeys::default(),
+            ),
+            RuleEnum::EslintParitySortKeysCustomOrderObjectKeys(
+                EslintParitySortKeysCustomOrderObjectKeys::default(),
+            ),
+            RuleEnum::EslintParitySortKeysCustomOrderTypeKeys(
+                EslintParitySortKeysCustomOrderTypeKeys::default(),
+            ),
+            RuleEnum::EslintParitySortKeysFixSortKeysFix(
+                EslintParitySortKeysFixSortKeysFix::default(),
+            ),
+            RuleEnum::EslintParityStorybookAwaitInteractions(
+                EslintParityStorybookAwaitInteractions::default(),
+            ),
+            RuleEnum::EslintParityStorybookContextInPlayFunction(
+                EslintParityStorybookContextInPlayFunction::default(),
+            ),
+            RuleEnum::EslintParityStorybookCsfComponent(
+                EslintParityStorybookCsfComponent::default(),
+            ),
+            RuleEnum::EslintParityStorybookDefaultExports(
+                EslintParityStorybookDefaultExports::default(),
+            ),
+            RuleEnum::EslintParityStorybookHierarchySeparator(
+                EslintParityStorybookHierarchySeparator::default(),
+            ),
+            RuleEnum::EslintParityStorybookMetaSatisfiesType(
+                EslintParityStorybookMetaSatisfiesType::default(),
+            ),
+            RuleEnum::EslintParityStorybookNoRedundantStoryName(
+                EslintParityStorybookNoRedundantStoryName::default(),
+            ),
+            RuleEnum::EslintParityStorybookNoRendererPackages(
+                EslintParityStorybookNoRendererPackages::default(),
+            ),
+            RuleEnum::EslintParityStorybookNoStoriesOf(EslintParityStorybookNoStoriesOf::default()),
+            RuleEnum::EslintParityStorybookNoTitlePropertyInMeta(
+                EslintParityStorybookNoTitlePropertyInMeta::default(),
+            ),
+            RuleEnum::EslintParityStorybookNoUninstalledAddons(
+                EslintParityStorybookNoUninstalledAddons::default(),
+            ),
+            RuleEnum::EslintParityStorybookPreferPascalCase(
+                EslintParityStorybookPreferPascalCase::default(),
+            ),
+            RuleEnum::EslintParityStorybookStaticCsfProperties(
+                EslintParityStorybookStaticCsfProperties::default(),
+            ),
+            RuleEnum::EslintParityStorybookStoryExports(
+                EslintParityStorybookStoryExports::default(),
+            ),
+            RuleEnum::EslintParityStorybookUseStorybookExpect(
+                EslintParityStorybookUseStorybookExpect::default(),
+            ),
+            RuleEnum::EslintParityStorybookUseStorybookTestingLibrary(
+                EslintParityStorybookUseStorybookTestingLibrary::default(),
+            ),
+            RuleEnum::EslintParityEslintReactXNoAccessStateInSetstate(
+                EslintParityEslintReactXNoAccessStateInSetstate::default(),
+            ),
+            RuleEnum::EslintParityEslintReactXNoArrayIndexKey(
+                EslintParityEslintReactXNoArrayIndexKey::default(),
+            ),
+            RuleEnum::EslintParityEslintReactXNoChildrenCount(
+                EslintParityEslintReactXNoChildrenCount::default(),
+            ),
+            RuleEnum::EslintParityEslintReactXNoChildrenForEach(
+                EslintParityEslintReactXNoChildrenForEach::default(),
+            ),
+            RuleEnum::EslintParityEslintReactXNoChildrenMap(
+                EslintParityEslintReactXNoChildrenMap::default(),
+            ),
+            RuleEnum::EslintParityEslintReactXNoChildrenOnly(
+                EslintParityEslintReactXNoChildrenOnly::default(),
+            ),
+            RuleEnum::EslintParityEslintReactXNoChildrenToArray(
+                EslintParityEslintReactXNoChildrenToArray::default(),
+            ),
+            RuleEnum::EslintParityEslintReactXNoClassComponent(
+                EslintParityEslintReactXNoClassComponent::default(),
+            ),
+            RuleEnum::EslintParityEslintReactXNoCloneElement(
+                EslintParityEslintReactXNoCloneElement::default(),
+            ),
+            RuleEnum::EslintParityEslintReactXNoComponentWillMount(
+                EslintParityEslintReactXNoComponentWillMount::default(),
+            ),
+            RuleEnum::EslintParityEslintReactXNoComponentWillReceiveProps(
+                EslintParityEslintReactXNoComponentWillReceiveProps::default(),
+            ),
+            RuleEnum::EslintParityEslintReactXNoComponentWillUpdate(
+                EslintParityEslintReactXNoComponentWillUpdate::default(),
+            ),
+            RuleEnum::EslintParityEslintReactXNoContextProvider(
+                EslintParityEslintReactXNoContextProvider::default(),
+            ),
+            RuleEnum::EslintParityEslintReactXNoCreateRef(
+                EslintParityEslintReactXNoCreateRef::default(),
+            ),
+            RuleEnum::EslintParityEslintReactXNoDirectMutationState(
+                EslintParityEslintReactXNoDirectMutationState::default(),
+            ),
+            RuleEnum::EslintParityEslintReactXNoDuplicateKey(
+                EslintParityEslintReactXNoDuplicateKey::default(),
+            ),
+            RuleEnum::EslintParityEslintReactXNoForwardRef(
+                EslintParityEslintReactXNoForwardRef::default(),
+            ),
+            RuleEnum::EslintParityEslintReactXNoMissingComponentDisplayName(
+                EslintParityEslintReactXNoMissingComponentDisplayName::default(),
+            ),
+            RuleEnum::EslintParityEslintReactXNoMissingContextDisplayName(
+                EslintParityEslintReactXNoMissingContextDisplayName::default(),
+            ),
+            RuleEnum::EslintParityEslintReactXNoMissingKey(
+                EslintParityEslintReactXNoMissingKey::default(),
+            ),
+            RuleEnum::EslintParityEslintReactXNoMisusedCaptureOwnerStack(
+                EslintParityEslintReactXNoMisusedCaptureOwnerStack::default(),
+            ),
+            RuleEnum::EslintParityEslintReactXNoNestedComponentDefinitions(
+                EslintParityEslintReactXNoNestedComponentDefinitions::default(),
+            ),
+            RuleEnum::EslintParityEslintReactXNoNestedLazyComponentDeclarations(
+                EslintParityEslintReactXNoNestedLazyComponentDeclarations::default(),
+            ),
+            RuleEnum::EslintParityEslintReactXNoSetStateInComponentDidMount(
+                EslintParityEslintReactXNoSetStateInComponentDidMount::default(),
+            ),
+            RuleEnum::EslintParityEslintReactXNoSetStateInComponentDidUpdate(
+                EslintParityEslintReactXNoSetStateInComponentDidUpdate::default(),
+            ),
+            RuleEnum::EslintParityEslintReactXNoSetStateInComponentWillUpdate(
+                EslintParityEslintReactXNoSetStateInComponentWillUpdate::default(),
+            ),
+            RuleEnum::EslintParityEslintReactXNoUnnecessaryUsePrefix(
+                EslintParityEslintReactXNoUnnecessaryUsePrefix::default(),
+            ),
+            RuleEnum::EslintParityEslintReactXNoUnsafeComponentWillMount(
+                EslintParityEslintReactXNoUnsafeComponentWillMount::default(),
+            ),
+            RuleEnum::EslintParityEslintReactXNoUnsafeComponentWillReceiveProps(
+                EslintParityEslintReactXNoUnsafeComponentWillReceiveProps::default(),
+            ),
+            RuleEnum::EslintParityEslintReactXNoUnsafeComponentWillUpdate(
+                EslintParityEslintReactXNoUnsafeComponentWillUpdate::default(),
+            ),
+            RuleEnum::EslintParityEslintReactXNoUnstableContextValue(
+                EslintParityEslintReactXNoUnstableContextValue::default(),
+            ),
+            RuleEnum::EslintParityEslintReactXNoUnstableDefaultProps(
+                EslintParityEslintReactXNoUnstableDefaultProps::default(),
+            ),
+            RuleEnum::EslintParityEslintReactXNoUnusedClassComponentMembers(
+                EslintParityEslintReactXNoUnusedClassComponentMembers::default(),
+            ),
+            RuleEnum::EslintParityEslintReactXNoUnusedState(
+                EslintParityEslintReactXNoUnusedState::default(),
+            ),
+            RuleEnum::EslintParityEslintReactXNoUseContext(
+                EslintParityEslintReactXNoUseContext::default(),
             ),
         ]
     });
@@ -21421,3 +33687,636 @@ pub static ESLINT_PARITY_RULES: std::sync::LazyLock<Vec<RuleEnum>> =
 fn default_rule(id: usize) -> &'static RuleEnum {
     RULES.get(id).unwrap_or_else(|| &ESLINT_PARITY_RULES[id - RULES.len()])
 }
+
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::browser_security::detect_mixed_content::DetectMixedContent as EslintParityBrowserSecurityDetectMixedContent;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::browser_security::no_allow_arbitrary_loads::NoAllowArbitraryLoads as EslintParityBrowserSecurityNoAllowArbitraryLoads;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::browser_security::no_angular_bypass_sanitization::NoAngularBypassSanitization as EslintParityBrowserSecurityNoAngularBypassSanitization;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::browser_security::no_clickjacking::NoClickjacking as EslintParityBrowserSecurityNoClickjacking;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::browser_security::no_client_side_auth_logic::NoClientSideAuthLogic as EslintParityBrowserSecurityNoClientSideAuthLogic;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::browser_security::no_cookie_auth_tokens::NoCookieAuthTokens as EslintParityBrowserSecurityNoCookieAuthTokens;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::browser_security::no_credentials_in_query_params::NoCredentialsInQueryParams as EslintParityBrowserSecurityNoCredentialsInQueryParams;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::browser_security::no_disabled_certificate_validation::NoDisabledCertificateValidation as EslintParityBrowserSecurityNoDisabledCertificateValidation;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::browser_security::no_document_cookie::NoDocumentCookie as EslintParityBrowserSecurityNoDocumentCookie;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::browser_security::no_dynamic_service_worker_url::NoDynamicServiceWorkerUrl as EslintParityBrowserSecurityNoDynamicServiceWorkerUrl;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::browser_security::no_eval::NoEval as EslintParityBrowserSecurityNoEval;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::browser_security::no_filereader_innerhtml::NoFilereaderInnerhtml as EslintParityBrowserSecurityNoFilereaderInnerhtml;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::browser_security::no_http_urls::NoHttpUrls as EslintParityBrowserSecurityNoHttpUrls;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::browser_security::no_incomplete_url_sanitization::NoIncompleteUrlSanitization as EslintParityBrowserSecurityNoIncompleteUrlSanitization;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::browser_security::no_ineffective_csp_directive::NoIneffectiveCspDirective as EslintParityBrowserSecurityNoIneffectiveCspDirective;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::browser_security::no_innerhtml::NoInnerhtml as EslintParityBrowserSecurityNoInnerhtml;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::browser_security::no_insecure_redirects::NoInsecureRedirects as EslintParityBrowserSecurityNoInsecureRedirects;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::browser_security::no_insecure_websocket::NoInsecureWebsocket as EslintParityBrowserSecurityNoInsecureWebsocket;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::browser_security::no_invalid_sri_integrity::NoInvalidSriIntegrity as EslintParityBrowserSecurityNoInvalidSriIntegrity;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::browser_security::no_javascript_url::NoJavascriptUrl as EslintParityBrowserSecurityNoJavascriptUrl;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::browser_security::no_jwt_in_storage::NoJwtInStorage as EslintParityBrowserSecurityNoJwtInStorage;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::browser_security::no_missing_cors_check::NoMissingCorsCheck as EslintParityBrowserSecurityNoMissingCorsCheck;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::browser_security::no_missing_csrf_protection::NoMissingCsrfProtection as EslintParityBrowserSecurityNoMissingCsrfProtection;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::browser_security::no_missing_security_headers::NoMissingSecurityHeaders as EslintParityBrowserSecurityNoMissingSecurityHeaders;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::browser_security::no_password_in_url::NoPasswordInUrl as EslintParityBrowserSecurityNoPasswordInUrl;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::browser_security::no_permissive_cors::NoPermissiveCors as EslintParityBrowserSecurityNoPermissiveCors;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::browser_security::no_postmessage_innerhtml::NoPostmessageInnerhtml as EslintParityBrowserSecurityNoPostmessageInnerhtml;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::browser_security::no_postmessage_wildcard_origin::NoPostmessageWildcardOrigin as EslintParityBrowserSecurityNoPostmessageWildcardOrigin;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::browser_security::no_sensitive_cookie_js::NoSensitiveCookieJs as EslintParityBrowserSecurityNoSensitiveCookieJs;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::browser_security::no_sensitive_data_in_analytics::NoSensitiveDataInAnalytics as EslintParityBrowserSecurityNoSensitiveDataInAnalytics;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::browser_security::no_sensitive_data_in_cache::NoSensitiveDataInCache as EslintParityBrowserSecurityNoSensitiveDataInCache;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::browser_security::no_sensitive_indexeddb::NoSensitiveIndexeddb as EslintParityBrowserSecurityNoSensitiveIndexeddb;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::browser_security::no_sensitive_localstorage::NoSensitiveLocalstorage as EslintParityBrowserSecurityNoSensitiveLocalstorage;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::browser_security::no_sensitive_sessionstorage::NoSensitiveSessionstorage as EslintParityBrowserSecurityNoSensitiveSessionstorage;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::browser_security::no_tracking_without_consent::NoTrackingWithoutConsent as EslintParityBrowserSecurityNoTrackingWithoutConsent;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::browser_security::no_unencrypted_transmission::NoUnencryptedTransmission as EslintParityBrowserSecurityNoUnencryptedTransmission;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::browser_security::no_unescaped_url_parameter::NoUnescapedUrlParameter as EslintParityBrowserSecurityNoUnescapedUrlParameter;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::browser_security::no_unsafe_dompurify_config::NoUnsafeDompurifyConfig as EslintParityBrowserSecurityNoUnsafeDompurifyConfig;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::browser_security::no_unsafe_eval_csp::NoUnsafeEvalCsp as EslintParityBrowserSecurityNoUnsafeEvalCsp;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::browser_security::no_unsafe_inline_csp::NoUnsafeInlineCsp as EslintParityBrowserSecurityNoUnsafeInlineCsp;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::browser_security::no_unvalidated_deeplinks::NoUnvalidatedDeeplinks as EslintParityBrowserSecurityNoUnvalidatedDeeplinks;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::browser_security::no_websocket_eval::NoWebsocketEval as EslintParityBrowserSecurityNoWebsocketEval;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::browser_security::no_websocket_innerhtml::NoWebsocketInnerhtml as EslintParityBrowserSecurityNoWebsocketInnerhtml;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::browser_security::no_worker_message_innerhtml::NoWorkerMessageInnerhtml as EslintParityBrowserSecurityNoWorkerMessageInnerhtml;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::browser_security::require_blob_url_revocation::RequireBlobUrlRevocation as EslintParityBrowserSecurityRequireBlobUrlRevocation;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::browser_security::require_cookie_secure_attrs::RequireCookieSecureAttrs as EslintParityBrowserSecurityRequireCookieSecureAttrs;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::browser_security::require_csp_headers::RequireCspHeaders as EslintParityBrowserSecurityRequireCspHeaders;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::browser_security::require_css_escape::RequireCssEscape as EslintParityBrowserSecurityRequireCssEscape;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::browser_security::require_https_only::RequireHttpsOnly as EslintParityBrowserSecurityRequireHttpsOnly;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::browser_security::require_mime_type_validation::RequireMimeTypeValidation as EslintParityBrowserSecurityRequireMimeTypeValidation;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::browser_security::require_postmessage_origin_check::RequirePostmessageOriginCheck as EslintParityBrowserSecurityRequirePostmessageOriginCheck;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::browser_security::require_subresource_integrity::RequireSubresourceIntegrity as EslintParityBrowserSecurityRequireSubresourceIntegrity;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::browser_security::require_url_validation::RequireUrlValidation as EslintParityBrowserSecurityRequireUrlValidation;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::browser_security::require_websocket_wss::RequireWebsocketWss as EslintParityBrowserSecurityRequireWebsocketWss;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::eslint::array_bracket_newline::ArrayBracketNewline as EslintParityEslintArrayBracketNewline;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::eslint::array_bracket_spacing::ArrayBracketSpacing as EslintParityEslintArrayBracketSpacing;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::eslint::array_element_newline::ArrayElementNewline as EslintParityEslintArrayElementNewline;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::eslint::arrow_parens::ArrowParens as EslintParityEslintArrowParens;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::eslint::arrow_spacing::ArrowSpacing as EslintParityEslintArrowSpacing;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::eslint::block_spacing::BlockSpacing as EslintParityEslintBlockSpacing;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::eslint::brace_style::BraceStyle as EslintParityEslintBraceStyle;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::eslint::callback_return::CallbackReturn as EslintParityEslintCallbackReturn;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::eslint::camelcase::Camelcase as EslintParityEslintCamelcase;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::eslint::comma_dangle::CommaDangle as EslintParityEslintCommaDangle;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::eslint::comma_spacing::CommaSpacing as EslintParityEslintCommaSpacing;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::eslint::comma_style::CommaStyle as EslintParityEslintCommaStyle;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::eslint::computed_property_spacing::ComputedPropertySpacing as EslintParityEslintComputedPropertySpacing;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::eslint::consistent_return::ConsistentReturn as EslintParityEslintConsistentReturn;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::eslint::consistent_this::ConsistentThis as EslintParityEslintConsistentThis;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::eslint::dot_location::DotLocation as EslintParityEslintDotLocation;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::eslint::dot_notation::DotNotation as EslintParityEslintDotNotation;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::eslint::eol_last::EolLast as EslintParityEslintEolLast;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::eslint::func_call_spacing::FuncCallSpacing as EslintParityEslintFuncCallSpacing;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::eslint::function_call_argument_newline::FunctionCallArgumentNewline as EslintParityEslintFunctionCallArgumentNewline;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::eslint::function_paren_newline::FunctionParenNewline as EslintParityEslintFunctionParenNewline;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::eslint::generator_star_spacing::GeneratorStarSpacing as EslintParityEslintGeneratorStarSpacing;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::eslint::global_require::GlobalRequire as EslintParityEslintGlobalRequire;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::eslint::handle_callback_err::HandleCallbackErr as EslintParityEslintHandleCallbackErr;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::eslint::id_blacklist::IdBlacklist as EslintParityEslintIdBlacklist;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::eslint::implicit_arrow_linebreak::ImplicitArrowLinebreak as EslintParityEslintImplicitArrowLinebreak;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::eslint::indent::Indent as EslintParityEslintIndent;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::eslint::indent_legacy::IndentLegacy as EslintParityEslintIndentLegacy;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::eslint::jsx_quotes::JsxQuotes as EslintParityEslintJsxQuotes;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::eslint::key_spacing::KeySpacing as EslintParityEslintKeySpacing;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::eslint::keyword_spacing::KeywordSpacing as EslintParityEslintKeywordSpacing;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::eslint::line_comment_position::LineCommentPosition as EslintParityEslintLineCommentPosition;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::eslint::linebreak_style::LinebreakStyle as EslintParityEslintLinebreakStyle;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::eslint::lines_around_comment::LinesAroundComment as EslintParityEslintLinesAroundComment;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::eslint::lines_around_directive::LinesAroundDirective as EslintParityEslintLinesAroundDirective;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::eslint::lines_between_class_members::LinesBetweenClassMembers as EslintParityEslintLinesBetweenClassMembers;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::eslint::max_len::MaxLen as EslintParityEslintMaxLen;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::eslint::max_statements_per_line::MaxStatementsPerLine as EslintParityEslintMaxStatementsPerLine;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::eslint::multiline_comment_style::MultilineCommentStyle as EslintParityEslintMultilineCommentStyle;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::eslint::multiline_ternary::MultilineTernary as EslintParityEslintMultilineTernary;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::eslint::new_parens::NewParens as EslintParityEslintNewParens;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::eslint::newline_after_var::NewlineAfterVar as EslintParityEslintNewlineAfterVar;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::eslint::newline_before_return::NewlineBeforeReturn as EslintParityEslintNewlineBeforeReturn;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::eslint::newline_per_chained_call::NewlinePerChainedCall as EslintParityEslintNewlinePerChainedCall;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::eslint::no_buffer_constructor::NoBufferConstructor as EslintParityEslintNoBufferConstructor;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::eslint::no_catch_shadow::NoCatchShadow as EslintParityEslintNoCatchShadow;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::eslint::no_confusing_arrow::NoConfusingArrow as EslintParityEslintNoConfusingArrow;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::eslint::no_debugger::NoDebugger as EslintParityEslintNoDebugger;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::eslint::no_dupe_args::NoDupeArgs as EslintParityEslintNoDupeArgs;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::eslint::no_extra_parens::NoExtraParens as EslintParityEslintNoExtraParens;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::eslint::no_extra_semi::NoExtraSemi as EslintParityEslintNoExtraSemi;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::eslint::no_floating_decimal::NoFloatingDecimal as EslintParityEslintNoFloatingDecimal;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::eslint::no_invalid_this::NoInvalidThis as EslintParityEslintNoInvalidThis;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::eslint::no_mixed_operators::NoMixedOperators as EslintParityEslintNoMixedOperators;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::eslint::no_mixed_requires::NoMixedRequires as EslintParityEslintNoMixedRequires;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::eslint::no_mixed_spaces_and_tabs::NoMixedSpacesAndTabs as EslintParityEslintNoMixedSpacesAndTabs;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::eslint::no_multi_spaces::NoMultiSpaces as EslintParityEslintNoMultiSpaces;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::eslint::no_multiple_empty_lines::NoMultipleEmptyLines as EslintParityEslintNoMultipleEmptyLines;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::eslint::no_native_reassign::NoNativeReassign as EslintParityEslintNoNativeReassign;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::eslint::no_negated_in_lhs::NoNegatedInLhs as EslintParityEslintNoNegatedInLhs;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::eslint::no_new_object::NoNewObject as EslintParityEslintNoNewObject;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::eslint::no_new_require::NoNewRequire as EslintParityEslintNoNewRequire;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::eslint::no_new_symbol::NoNewSymbol as EslintParityEslintNoNewSymbol;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::eslint::no_octal::NoOctal as EslintParityEslintNoOctal;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::eslint::no_octal_escape::NoOctalEscape as EslintParityEslintNoOctalEscape;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::eslint::no_path_concat::NoPathConcat as EslintParityEslintNoPathConcat;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::eslint::no_process_env::NoProcessEnv as EslintParityEslintNoProcessEnv;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::eslint::no_process_exit::NoProcessExit as EslintParityEslintNoProcessExit;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::eslint::no_restricted_modules::NoRestrictedModules as EslintParityEslintNoRestrictedModules;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::eslint::no_restricted_syntax::NoRestrictedSyntax as EslintParityEslintNoRestrictedSyntax;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::eslint::no_return_await::NoReturnAwait as EslintParityEslintNoReturnAwait;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::eslint::no_spaced_func::NoSpacedFunc as EslintParityEslintNoSpacedFunc;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::eslint::no_sync::NoSync as EslintParityEslintNoSync;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::eslint::no_tabs::NoTabs as EslintParityEslintNoTabs;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::eslint::no_trailing_spaces::NoTrailingSpaces as EslintParityEslintNoTrailingSpaces;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::eslint::no_undef_init::NoUndefInit as EslintParityEslintNoUndefInit;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::eslint::no_whitespace_before_property::NoWhitespaceBeforeProperty as EslintParityEslintNoWhitespaceBeforeProperty;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::eslint::nonblock_statement_body_position::NonblockStatementBodyPosition as EslintParityEslintNonblockStatementBodyPosition;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::eslint::object_curly_newline::ObjectCurlyNewline as EslintParityEslintObjectCurlyNewline;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::eslint::object_curly_spacing::ObjectCurlySpacing as EslintParityEslintObjectCurlySpacing;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::eslint::object_property_newline::ObjectPropertyNewline as EslintParityEslintObjectPropertyNewline;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::eslint::one_var_declaration_per_line::OneVarDeclarationPerLine as EslintParityEslintOneVarDeclarationPerLine;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::eslint::operator_linebreak::OperatorLinebreak as EslintParityEslintOperatorLinebreak;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::eslint::padded_blocks::PaddedBlocks as EslintParityEslintPaddedBlocks;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::eslint::padding_line_between_statements::PaddingLineBetweenStatements as EslintParityEslintPaddingLineBetweenStatements;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::eslint::prefer_reflect::PreferReflect as EslintParityEslintPreferReflect;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::eslint::quote_props::QuoteProps as EslintParityEslintQuoteProps;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::eslint::quotes::Quotes as EslintParityEslintQuotes;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::eslint::require_atomic_updates::RequireAtomicUpdates as EslintParityEslintRequireAtomicUpdates;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::eslint::rest_spread_spacing::RestSpreadSpacing as EslintParityEslintRestSpreadSpacing;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::eslint::semi::Semi as EslintParityEslintSemi;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::eslint::semi_spacing::SemiSpacing as EslintParityEslintSemiSpacing;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::eslint::semi_style::SemiStyle as EslintParityEslintSemiStyle;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::eslint::space_before_blocks::SpaceBeforeBlocks as EslintParityEslintSpaceBeforeBlocks;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::eslint::space_before_function_paren::SpaceBeforeFunctionParen as EslintParityEslintSpaceBeforeFunctionParen;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::eslint::space_in_parens::SpaceInParens as EslintParityEslintSpaceInParens;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::eslint::space_infix_ops::SpaceInfixOps as EslintParityEslintSpaceInfixOps;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::eslint::space_unary_ops::SpaceUnaryOps as EslintParityEslintSpaceUnaryOps;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::eslint::spaced_comment::SpacedComment as EslintParityEslintSpacedComment;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::eslint::strict::Strict as EslintParityEslintStrict;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::eslint::switch_colon_spacing::SwitchColonSpacing as EslintParityEslintSwitchColonSpacing;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::eslint::template_curly_spacing::TemplateCurlySpacing as EslintParityEslintTemplateCurlySpacing;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::eslint::template_tag_spacing::TemplateTagSpacing as EslintParityEslintTemplateTagSpacing;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::eslint::wrap_iife::WrapIife as EslintParityEslintWrapIife;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::eslint::wrap_regex::WrapRegex as EslintParityEslintWrapRegex;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::eslint::yield_star_spacing::YieldStarSpacing as EslintParityEslintYieldStarSpacing;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::eslint_react::dom_no_dangerously_set_innerhtml::DomNoDangerouslySetInnerhtml as EslintParityEslintReactDomNoDangerouslySetInnerhtml;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::eslint_react::dom_no_dangerously_set_innerhtml_with_children::DomNoDangerouslySetInnerhtmlWithChildren as EslintParityEslintReactDomNoDangerouslySetInnerhtmlWithChildren;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::eslint_react::dom_no_find_dom_node::DomNoFindDomNode as EslintParityEslintReactDomNoFindDomNode;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::eslint_react::dom_no_flush_sync::DomNoFlushSync as EslintParityEslintReactDomNoFlushSync;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::eslint_react::dom_no_hydrate::DomNoHydrate as EslintParityEslintReactDomNoHydrate;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::eslint_react::dom_no_missing_button_type::DomNoMissingButtonType as EslintParityEslintReactDomNoMissingButtonType;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::eslint_react::dom_no_missing_iframe_sandbox::DomNoMissingIframeSandbox as EslintParityEslintReactDomNoMissingIframeSandbox;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::eslint_react::dom_no_render::DomNoRender as EslintParityEslintReactDomNoRender;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::eslint_react::dom_no_render_return_value::DomNoRenderReturnValue as EslintParityEslintReactDomNoRenderReturnValue;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::eslint_react::dom_no_script_url::DomNoScriptUrl as EslintParityEslintReactDomNoScriptUrl;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::eslint_react::dom_no_string_style_prop::DomNoStringStyleProp as EslintParityEslintReactDomNoStringStyleProp;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::eslint_react::dom_no_unknown_property::DomNoUnknownProperty as EslintParityEslintReactDomNoUnknownProperty;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::eslint_react::dom_no_unsafe_iframe_sandbox::DomNoUnsafeIframeSandbox as EslintParityEslintReactDomNoUnsafeIframeSandbox;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::eslint_react::dom_no_unsafe_target_blank::DomNoUnsafeTargetBlank as EslintParityEslintReactDomNoUnsafeTargetBlank;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::eslint_react::dom_no_use_form_state::DomNoUseFormState as EslintParityEslintReactDomNoUseFormState;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::eslint_react::dom_no_void_elements_with_children::DomNoVoidElementsWithChildren as EslintParityEslintReactDomNoVoidElementsWithChildren;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::eslint_react::jsx_no_children_prop::JsxNoChildrenProp as EslintParityEslintReactJsxNoChildrenProp;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::eslint_react::jsx_no_children_prop_with_children::JsxNoChildrenPropWithChildren as EslintParityEslintReactJsxNoChildrenPropWithChildren;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::eslint_react::jsx_no_comment_textnodes::JsxNoCommentTextnodes as EslintParityEslintReactJsxNoCommentTextnodes;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::eslint_react::jsx_no_key_after_spread::JsxNoKeyAfterSpread as EslintParityEslintReactJsxNoKeyAfterSpread;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::eslint_react::jsx_no_leaked_dollar::JsxNoLeakedDollar as EslintParityEslintReactJsxNoLeakedDollar;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::eslint_react::jsx_no_leaked_semicolon::JsxNoLeakedSemicolon as EslintParityEslintReactJsxNoLeakedSemicolon;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::eslint_react::jsx_no_namespace::JsxNoNamespace as EslintParityEslintReactJsxNoNamespace;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::eslint_react::jsx_no_useless_fragment::JsxNoUselessFragment as EslintParityEslintReactJsxNoUselessFragment;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::eslint_react::naming_convention_context_name::NamingConventionContextName as EslintParityEslintReactNamingConventionContextName;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::eslint_react::naming_convention_id_name::NamingConventionIdName as EslintParityEslintReactNamingConventionIdName;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::eslint_react::naming_convention_ref_name::NamingConventionRefName as EslintParityEslintReactNamingConventionRefName;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::eslint_react::no_access_state_in_setstate::NoAccessStateInSetstate as EslintParityEslintReactNoAccessStateInSetstate;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::eslint_react::no_array_index_key::NoArrayIndexKey as EslintParityEslintReactNoArrayIndexKey;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::eslint_react::no_children_count::NoChildrenCount as EslintParityEslintReactNoChildrenCount;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::eslint_react::no_children_for_each::NoChildrenForEach as EslintParityEslintReactNoChildrenForEach;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::eslint_react::no_children_map::NoChildrenMap as EslintParityEslintReactNoChildrenMap;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::eslint_react::no_children_only::NoChildrenOnly as EslintParityEslintReactNoChildrenOnly;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::eslint_react::no_children_to_array::NoChildrenToArray as EslintParityEslintReactNoChildrenToArray;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::eslint_react::no_class_component::NoClassComponent as EslintParityEslintReactNoClassComponent;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::eslint_react::no_clone_element::NoCloneElement as EslintParityEslintReactNoCloneElement;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::eslint_react::no_component_will_mount::NoComponentWillMount as EslintParityEslintReactNoComponentWillMount;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::eslint_react::no_component_will_receive_props::NoComponentWillReceiveProps as EslintParityEslintReactNoComponentWillReceiveProps;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::eslint_react::no_component_will_update::NoComponentWillUpdate as EslintParityEslintReactNoComponentWillUpdate;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::eslint_react::no_context_provider::NoContextProvider as EslintParityEslintReactNoContextProvider;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::eslint_react::no_create_ref::NoCreateRef as EslintParityEslintReactNoCreateRef;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::eslint_react::no_direct_mutation_state::NoDirectMutationState as EslintParityEslintReactNoDirectMutationState;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::eslint_react::no_duplicate_key::NoDuplicateKey as EslintParityEslintReactNoDuplicateKey;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::eslint_react::no_forward_ref::NoForwardRef as EslintParityEslintReactNoForwardRef;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::eslint_react::no_missing_component_display_name::NoMissingComponentDisplayName as EslintParityEslintReactNoMissingComponentDisplayName;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::eslint_react::no_missing_context_display_name::NoMissingContextDisplayName as EslintParityEslintReactNoMissingContextDisplayName;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::eslint_react::no_missing_key::NoMissingKey as EslintParityEslintReactNoMissingKey;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::eslint_react::no_misused_capture_owner_stack::NoMisusedCaptureOwnerStack as EslintParityEslintReactNoMisusedCaptureOwnerStack;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::eslint_react::no_nested_component_definitions::NoNestedComponentDefinitions as EslintParityEslintReactNoNestedComponentDefinitions;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::eslint_react::no_nested_lazy_component_declarations::NoNestedLazyComponentDeclarations as EslintParityEslintReactNoNestedLazyComponentDeclarations;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::eslint_react::no_set_state_in_component_did_mount::NoSetStateInComponentDidMount as EslintParityEslintReactNoSetStateInComponentDidMount;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::eslint_react::no_set_state_in_component_did_update::NoSetStateInComponentDidUpdate as EslintParityEslintReactNoSetStateInComponentDidUpdate;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::eslint_react::no_set_state_in_component_will_update::NoSetStateInComponentWillUpdate as EslintParityEslintReactNoSetStateInComponentWillUpdate;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::eslint_react::no_unnecessary_use_prefix::NoUnnecessaryUsePrefix as EslintParityEslintReactNoUnnecessaryUsePrefix;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::eslint_react::no_unsafe_component_will_mount::NoUnsafeComponentWillMount as EslintParityEslintReactNoUnsafeComponentWillMount;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::eslint_react::no_unsafe_component_will_receive_props::NoUnsafeComponentWillReceiveProps as EslintParityEslintReactNoUnsafeComponentWillReceiveProps;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::eslint_react::no_unsafe_component_will_update::NoUnsafeComponentWillUpdate as EslintParityEslintReactNoUnsafeComponentWillUpdate;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::eslint_react::no_unstable_context_value::NoUnstableContextValue as EslintParityEslintReactNoUnstableContextValue;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::eslint_react::no_unstable_default_props::NoUnstableDefaultProps as EslintParityEslintReactNoUnstableDefaultProps;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::eslint_react::no_unused_class_component_members::NoUnusedClassComponentMembers as EslintParityEslintReactNoUnusedClassComponentMembers;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::eslint_react::no_unused_state::NoUnusedState as EslintParityEslintReactNoUnusedState;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::eslint_react::no_use_context::NoUseContext as EslintParityEslintReactNoUseContext;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::eslint_react::rsc_function_definition::RscFunctionDefinition as EslintParityEslintReactRscFunctionDefinition;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::eslint_react::web_api_no_leaked_event_listener::WebApiNoLeakedEventListener as EslintParityEslintReactWebApiNoLeakedEventListener;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::eslint_react::web_api_no_leaked_fetch::WebApiNoLeakedFetch as EslintParityEslintReactWebApiNoLeakedFetch;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::eslint_react::web_api_no_leaked_intersection_observer::WebApiNoLeakedIntersectionObserver as EslintParityEslintReactWebApiNoLeakedIntersectionObserver;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::eslint_react::web_api_no_leaked_interval::WebApiNoLeakedInterval as EslintParityEslintReactWebApiNoLeakedInterval;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::eslint_react::web_api_no_leaked_resize_observer::WebApiNoLeakedResizeObserver as EslintParityEslintReactWebApiNoLeakedResizeObserver;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::eslint_react::web_api_no_leaked_timeout::WebApiNoLeakedTimeout as EslintParityEslintReactWebApiNoLeakedTimeout;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::expo::no_dynamic_env_var::NoDynamicEnvVar as EslintParityExpoNoDynamicEnvVar;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::expo::no_env_var_destructuring::NoEnvVarDestructuring as EslintParityExpoNoEnvVarDestructuring;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::expo::prefer_box_shadow::PreferBoxShadow as EslintParityExpoPreferBoxShadow;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::expo::use_dom_exports::UseDomExports as EslintParityExpoUseDomExports;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::jsx_a11y::accessible_emoji::AccessibleEmoji as EslintParityJsxA11YAccessibleEmoji;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::jsx_a11y::label_has_for::LabelHasFor as EslintParityJsxA11YLabelHasFor;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::jsx_a11y::no_onchange::NoOnchange as EslintParityJsxA11YNoOnchange;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::laststance_react_next::all_memo::AllMemo as EslintParityLaststanceReactNextAllMemo;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::laststance_react_next::jsx_no_useless_fragment::JsxNoUselessFragment as EslintParityLaststanceReactNextJsxNoUselessFragment;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::laststance_react_next::no_context_provider::NoContextProvider as EslintParityLaststanceReactNextNoContextProvider;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::laststance_react_next::no_deopt_use_callback::NoDeoptUseCallback as EslintParityLaststanceReactNextNoDeoptUseCallback;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::laststance_react_next::no_deopt_use_memo::NoDeoptUseMemo as EslintParityLaststanceReactNextNoDeoptUseMemo;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::laststance_react_next::no_direct_use_effect::NoDirectUseEffect as EslintParityLaststanceReactNextNoDirectUseEffect;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::laststance_react_next::no_duplicate_key::NoDuplicateKey as EslintParityLaststanceReactNextNoDuplicateKey;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::laststance_react_next::no_forward_ref::NoForwardRef as EslintParityLaststanceReactNextNoForwardRef;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::laststance_react_next::no_jsx_iife::NoJsxIife as EslintParityLaststanceReactNextNoJsxIife;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::laststance_react_next::no_jsx_without_return::NoJsxWithoutReturn as EslintParityLaststanceReactNextNoJsxWithoutReturn;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::laststance_react_next::no_missing_button_type::NoMissingButtonType as EslintParityLaststanceReactNextNoMissingButtonType;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::laststance_react_next::no_missing_component_display_name::NoMissingComponentDisplayName as EslintParityLaststanceReactNextNoMissingComponentDisplayName;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::laststance_react_next::no_missing_key::NoMissingKey as EslintParityLaststanceReactNextNoMissingKey;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::laststance_react_next::no_nested_component_definitions::NoNestedComponentDefinitions as EslintParityLaststanceReactNextNoNestedComponentDefinitions;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::laststance_react_next::no_prop_drilling::NoPropDrilling as EslintParityLaststanceReactNextNoPropDrilling;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::laststance_react_next::no_react_context::NoReactContext as EslintParityLaststanceReactNextNoReactContext;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::laststance_react_next::no_set_state_prop_drilling::NoSetStatePropDrilling as EslintParityLaststanceReactNextNoSetStatePropDrilling;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::laststance_react_next::no_use_reducer::NoUseReducer as EslintParityLaststanceReactNextNoUseReducer;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::laststance_react_next::prefer_stable_context_value::PreferStableContextValue as EslintParityLaststanceReactNextPreferStableContextValue;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::laststance_react_next::prefer_usecallback_for_memoized_component::PreferUsecallbackForMemoizedComponent as EslintParityLaststanceReactNextPreferUsecallbackForMemoizedComponent;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::laststance_react_next::prefer_usecallback_might_work::PreferUsecallbackMightWork as EslintParityLaststanceReactNextPreferUsecallbackMightWork;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::laststance_react_next::prefer_usememo_for_memoized_component::PreferUsememoForMemoizedComponent as EslintParityLaststanceReactNextPreferUsememoForMemoizedComponent;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::laststance_react_next::prefer_usememo_might_work::PreferUsememoMightWork as EslintParityLaststanceReactNextPreferUsememoMightWork;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::nextjs::no_location_assign_relative_destination::NoLocationAssignRelativeDestination as EslintParityNextjsNoLocationAssignRelativeDestination;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::sort_keys_custom_order::export_object_keys::ExportObjectKeys as EslintParitySortKeysCustomOrderExportObjectKeys;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::sort_keys_custom_order::import_object_keys::ImportObjectKeys as EslintParitySortKeysCustomOrderImportObjectKeys;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::sort_keys_custom_order::object_keys::ObjectKeys as EslintParitySortKeysCustomOrderObjectKeys;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::sort_keys_custom_order::type_keys::TypeKeys as EslintParitySortKeysCustomOrderTypeKeys;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::sort_keys_fix::sort_keys_fix::SortKeysFix as EslintParitySortKeysFixSortKeysFix;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::storybook::await_interactions::AwaitInteractions as EslintParityStorybookAwaitInteractions;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::storybook::context_in_play_function::ContextInPlayFunction as EslintParityStorybookContextInPlayFunction;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::storybook::csf_component::CsfComponent as EslintParityStorybookCsfComponent;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::storybook::default_exports::DefaultExports as EslintParityStorybookDefaultExports;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::storybook::hierarchy_separator::HierarchySeparator as EslintParityStorybookHierarchySeparator;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::storybook::meta_satisfies_type::MetaSatisfiesType as EslintParityStorybookMetaSatisfiesType;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::storybook::no_redundant_story_name::NoRedundantStoryName as EslintParityStorybookNoRedundantStoryName;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::storybook::no_renderer_packages::NoRendererPackages as EslintParityStorybookNoRendererPackages;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::storybook::no_stories_of::NoStoriesOf as EslintParityStorybookNoStoriesOf;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::storybook::no_title_property_in_meta::NoTitlePropertyInMeta as EslintParityStorybookNoTitlePropertyInMeta;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::storybook::no_uninstalled_addons::NoUninstalledAddons as EslintParityStorybookNoUninstalledAddons;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::storybook::prefer_pascal_case::PreferPascalCase as EslintParityStorybookPreferPascalCase;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::storybook::static_csf_properties::StaticCsfProperties as EslintParityStorybookStaticCsfProperties;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::storybook::story_exports::StoryExports as EslintParityStorybookStoryExports;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::storybook::use_storybook_expect::UseStorybookExpect as EslintParityStorybookUseStorybookExpect;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::storybook::use_storybook_testing_library::UseStorybookTestingLibrary as EslintParityStorybookUseStorybookTestingLibrary;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::eslint_react::no_access_state_in_setstate::NoAccessStateInSetstate as EslintParityEslintReactXNoAccessStateInSetstate;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::eslint_react::no_array_index_key::NoArrayIndexKey as EslintParityEslintReactXNoArrayIndexKey;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::eslint_react::no_children_count::NoChildrenCount as EslintParityEslintReactXNoChildrenCount;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::eslint_react::no_children_for_each::NoChildrenForEach as EslintParityEslintReactXNoChildrenForEach;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::eslint_react::no_children_map::NoChildrenMap as EslintParityEslintReactXNoChildrenMap;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::eslint_react::no_children_only::NoChildrenOnly as EslintParityEslintReactXNoChildrenOnly;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::eslint_react::no_children_to_array::NoChildrenToArray as EslintParityEslintReactXNoChildrenToArray;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::eslint_react::no_class_component::NoClassComponent as EslintParityEslintReactXNoClassComponent;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::eslint_react::no_clone_element::NoCloneElement as EslintParityEslintReactXNoCloneElement;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::eslint_react::no_component_will_mount::NoComponentWillMount as EslintParityEslintReactXNoComponentWillMount;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::eslint_react::no_component_will_receive_props::NoComponentWillReceiveProps as EslintParityEslintReactXNoComponentWillReceiveProps;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::eslint_react::no_component_will_update::NoComponentWillUpdate as EslintParityEslintReactXNoComponentWillUpdate;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::eslint_react::no_context_provider::NoContextProvider as EslintParityEslintReactXNoContextProvider;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::eslint_react::no_create_ref::NoCreateRef as EslintParityEslintReactXNoCreateRef;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::eslint_react::no_direct_mutation_state::NoDirectMutationState as EslintParityEslintReactXNoDirectMutationState;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::eslint_react::no_duplicate_key::NoDuplicateKey as EslintParityEslintReactXNoDuplicateKey;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::eslint_react::no_forward_ref::NoForwardRef as EslintParityEslintReactXNoForwardRef;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::eslint_react::no_missing_component_display_name::NoMissingComponentDisplayName as EslintParityEslintReactXNoMissingComponentDisplayName;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::eslint_react::no_missing_context_display_name::NoMissingContextDisplayName as EslintParityEslintReactXNoMissingContextDisplayName;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::eslint_react::no_missing_key::NoMissingKey as EslintParityEslintReactXNoMissingKey;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::eslint_react::no_misused_capture_owner_stack::NoMisusedCaptureOwnerStack as EslintParityEslintReactXNoMisusedCaptureOwnerStack;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::eslint_react::no_nested_component_definitions::NoNestedComponentDefinitions as EslintParityEslintReactXNoNestedComponentDefinitions;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::eslint_react::no_nested_lazy_component_declarations::NoNestedLazyComponentDeclarations as EslintParityEslintReactXNoNestedLazyComponentDeclarations;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::eslint_react::no_set_state_in_component_did_mount::NoSetStateInComponentDidMount as EslintParityEslintReactXNoSetStateInComponentDidMount;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::eslint_react::no_set_state_in_component_did_update::NoSetStateInComponentDidUpdate as EslintParityEslintReactXNoSetStateInComponentDidUpdate;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::eslint_react::no_set_state_in_component_will_update::NoSetStateInComponentWillUpdate as EslintParityEslintReactXNoSetStateInComponentWillUpdate;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::eslint_react::no_unnecessary_use_prefix::NoUnnecessaryUsePrefix as EslintParityEslintReactXNoUnnecessaryUsePrefix;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::eslint_react::no_unsafe_component_will_mount::NoUnsafeComponentWillMount as EslintParityEslintReactXNoUnsafeComponentWillMount;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::eslint_react::no_unsafe_component_will_receive_props::NoUnsafeComponentWillReceiveProps as EslintParityEslintReactXNoUnsafeComponentWillReceiveProps;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::eslint_react::no_unsafe_component_will_update::NoUnsafeComponentWillUpdate as EslintParityEslintReactXNoUnsafeComponentWillUpdate;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::eslint_react::no_unstable_context_value::NoUnstableContextValue as EslintParityEslintReactXNoUnstableContextValue;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::eslint_react::no_unstable_default_props::NoUnstableDefaultProps as EslintParityEslintReactXNoUnstableDefaultProps;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::eslint_react::no_unused_class_component_members::NoUnusedClassComponentMembers as EslintParityEslintReactXNoUnusedClassComponentMembers;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::eslint_react::no_unused_state::NoUnusedState as EslintParityEslintReactXNoUnusedState;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::eslint_react::no_use_context::NoUseContext as EslintParityEslintReactXNoUseContext;

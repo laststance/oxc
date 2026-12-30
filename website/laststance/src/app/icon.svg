@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <style>
+    path { fill: none; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+    .code { stroke: #14532f; }
+    .mark { stroke: #bb2419; }
+    @media (prefers-color-scheme: dark) {
+      .code { stroke: #93d6a9; }
+      .mark { stroke: #ff8b7c; }
+    }
+  </style>
+  <path class="code" d="M4 11h24" />
+  <path class="mark" d="M4 22q3-5 6 0t6 0 6 0 6 0" />
+</svg>

@@ -4,17 +4,18 @@
  * `pnpm run compare` calls it for everything. While porting a rule, call
  * `node compare.mjs <package> <rule> --show 5` to see the first differences.
  *
- * A case passes only when message, position, fix result and suggestions are all equal.
+ * A case passes only when message, position, fix result and suggestions are all equal. A rule is
+ * `documented` if every case that differs is listed in `not-supported.jsonl` with its cause.
  * `--upstream` turns `eslintParity` off, which shows how upstream Oxlint differs.
  *
  * A plugin can ship one rule under two names. The tests use one name, so the other runs on the
  * same cases and counts as a rule of its own.
  */
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { closeSync, existsSync, mkdirSync, openSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { findAliases } from "./original-rules.mjs";
-import { isFlow, toRunnerCase } from "./runner-case.mjs";
+import { isFlow, readNotSupported, toRunnerCase } from "./runner-case.mjs";
 
 const RULES = join(import.meta.dirname, "../../crates/oxc_linter/src/eslint_parity/rules");
 
@@ -53,7 +54,7 @@ const problems = (expected, actual) => {
 };
 
 const table = {};
-const totals = { rules: 0, passing: 0, missing: 0, cases: 0, equal: 0 };
+const totals = { rules: 0, passing: 0, documented: 0, missing: 0, cases: 0, equal: 0 };
 for (const [name, { plugin }] of Object.entries(ORIGINALS)) {
   if (onlyPackage && onlyPackage !== name) continue;
   const file = join(ROOT, "out/expected", `${name.replace("/", "__")}.jsonl`);
@@ -66,21 +67,29 @@ for (const [name, { plugin }] of Object.entries(ORIGINALS)) {
     return (!onlyRule || onlyRule === testCase.rule ? names : names.filter((rule) => rule === onlyRule)).map((rule) => ({ ...testCase, rule }));
   });
   const input = cases.map((testCase) => JSON.stringify({ ...toRunnerCase(name, plugin, testCase), eslint_parity: parity })).join("\n");
-  const run = spawnSync(binary, { input, encoding: "utf8", maxBuffer: 1 << 30 });
+  // Through a file, because the runner sometimes waited forever for the end of a pipe
+  const inputFile = join(ROOT, "out", `runner-input-${process.pid}.jsonl`);
+  writeFileSync(inputFile, input);
+  const inputHandle = openSync(inputFile);
+  const run = spawnSync(binary, { stdio: [inputHandle, "pipe", "pipe"], encoding: "utf8", maxBuffer: 1 << 30 });
+  closeSync(inputHandle);
+  rmSync(inputFile);
   if (run.status !== 0) throw new Error(`runner failed for ${name}: ${run.stderr.slice(0, 500)}`);
   const results = run.stdout.split("\n").filter(Boolean).map((line) => JSON.parse(line));
   if (results.length !== cases.length) throw new Error(`${name}: ${cases.length} cases in, ${results.length} results out`);
 
+  const isNotSupported = readNotSupported(name);
   const rules = {};
   cases.forEach((testCase, index) => {
     const result = results[index];
-    const row = (rules[testCase.rule] ??= { cases: 0, equal: 0, reported: 0, flow: 0, unparsed: 0, state: "", differences: {} });
+    const row = (rules[testCase.rule] ??= { cases: 0, equal: 0, reported: 0, flow: 0, unparsed: 0, notSupported: 0, state: "", differences: {} });
     if (isFlow(testCase)) return void row.flow++;
     if (result.fatal) return void row.unparsed++;
     row.cases++;
     if (testCase.expected.reports.length > 0) row.reported++;
     const kinds = result.config ? [/not found|Unknown plugin/.test(result.config) ? "missing" : "config"] : result.panic !== undefined ? ["panic"] : problems(testCase.expected.reports, result.reports);
     if (kinds.length === 0) return void row.equal++;
+    if (isNotSupported(testCase)) row.notSupported++;
     for (const kind of kinds) row.differences[kind] = (row.differences[kind] ?? 0) + 1;
     if (show && row.shown !== show) {
       row.shown = (row.shown ?? 0) + 1;
@@ -89,31 +98,30 @@ for (const [name, { plugin }] of Object.entries(ORIGINALS)) {
   });
   for (const row of Object.values(rules)) {
     delete row.shown;
-    row.state = row.differences.missing ? "missing" : row.cases > 0 && row.equal === row.cases ? "pass" : "differs";
+    row.state = row.differences.missing ? "missing" : row.cases > 0 && row.equal === row.cases ? "pass" : row.notSupported > 0 && row.equal + row.notSupported === row.cases ? "documented" : "differs";
   }
   table[name] = rules;
   const rows = Object.values(rules);
   const count = (state) => rows.filter((row) => row.state === state).length;
   const sum = (key) => rows.reduce((total, row) => total + row[key], 0);
-  console.log(`${name.padEnd(50)} rules ${String(rows.length).padStart(3)}  pass ${String(count("pass")).padStart(3)}  differs ${String(count("differs")).padStart(3)}  missing ${String(count("missing")).padStart(3)}  cases ${String(sum("equal")).padStart(6)}/${sum("cases")}  flow ${sum("flow")}  unparsed ${sum("unparsed")}`);
+  console.log(`${name.padEnd(50)} rules ${String(rows.length).padStart(3)}  pass ${String(count("pass")).padStart(3)}  documented ${String(count("documented")).padStart(2)}  differs ${String(count("differs")).padStart(3)}  missing ${String(count("missing")).padStart(3)}  cases ${String(sum("equal")).padStart(6)}/${sum("cases")}  flow ${sum("flow")}  unparsed ${sum("unparsed")}`);
   totals.rules += rows.length;
   totals.passing += count("pass");
+  totals.documented += count("documented");
   totals.missing += count("missing");
   totals.cases += sum("cases");
   totals.equal += sum("equal");
 }
-console.log(`total: rules ${totals.rules}, pass ${totals.passing}, missing ${totals.missing}, equal cases ${totals.equal}/${totals.cases}`);
+console.log(`total: rules ${totals.rules}, pass ${totals.passing}, documented ${totals.documented}, missing ${totals.missing}, equal cases ${totals.equal}/${totals.cases}`);
 mkdirSync(join(ROOT, "out"), { recursive: true });
 if (!onlyPackage || outName !== "result") writeFileSync(join(ROOT, `out/${outName}.json`), JSON.stringify(table, null, 2));
 
 if (checkAt >= 0) {
-  // Cases that cannot match are listed with their cause
-  const notSupported = new Set(readFileSync(join(ROOT, "not-supported.jsonl"), "utf8").split("\n").filter(Boolean).map((line) => JSON.parse(line)).map((entry) => `${entry.package}/${entry.rule}`));
   const broken = Object.entries(table).flatMap(([name, rules]) =>
     Object.entries(rules)
       .filter(([rule, row]) => {
         const file = join(RULES, ORIGINALS[name].plugin, rule.replaceAll(/[-/]/g, "_"));
-        return row.state !== "pass" && !notSupported.has(`${name}/${rule}`) && (existsSync(`${file}.rs`) || existsSync(join(file, "mod.rs")));
+        return !["pass", "documented"].includes(row.state) && (existsSync(`${file}.rs`) || existsSync(join(file, "mod.rs")));
       })
       .map(([rule, row]) => `${name}/${rule}: ${row.equal} of ${row.cases} cases equal`),
   );

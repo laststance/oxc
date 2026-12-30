@@ -1,0 +1,32 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+1:1-1:7 Emojis should be wrapped in <span>, have role="img", and have an accessible description with aria-label or aria-labelledby.
+1:1-1:16 Emojis should be wrapped in <span>, have role="img", and have an accessible description with aria-label or aria-labelledby.
+1:1-1:39 Emojis should be wrapped in <span>, have role="img", and have an accessible description with aria-label or aria-labelledby.
+1:1-1:6 Emojis should be wrapped in <span>, have role="img", and have an accessible description with aria-label or aria-labelledby.
+1:1-1:28 Emojis should be wrapped in <span>, have role="img", and have an accessible description with aria-label or aria-labelledby.
+1:1-1:7 Emojis should be wrapped in <span>, have role="img", and have an accessible description with aria-label or aria-labelledby.
+1:1-1:37 Emojis should be wrapped in <span>, have role="img", and have an accessible description with aria-label or aria-labelledby.
+1:1-1:27 Emojis should be wrapped in <span>, have role="img", and have an accessible description with aria-label or aria-labelledby.
+1:1-1:39 Emojis should be wrapped in <span>, have role="img", and have an accessible description with aria-label or aria-labelledby.
+1:1-1:7 Emojis should be wrapped in <span>, have role="img", and have an accessible description with aria-label or aria-labelledby.
+1:1-1:6 Emojis should be wrapped in <span>, have role="img", and have an accessible description with aria-label or aria-labelledby.
+1:1-1:6 Emojis should be wrapped in <span>, have role="img", and have an accessible description with aria-label or aria-labelledby.
+1:1-1:16 Emojis should be wrapped in <span>, have role="img", and have an accessible description with aria-label or aria-labelledby.
+1:1-1:37 Emojis should be wrapped in <span>, have role="img", and have an accessible description with aria-label or aria-labelledby.
+1:1-1:39 Emojis should be wrapped in <span>, have role="img", and have an accessible description with aria-label or aria-labelledby.
+1:1-1:7 Emojis should be wrapped in <span>, have role="img", and have an accessible description with aria-label or aria-labelledby.
+1:1-1:7 Emojis should be wrapped in <span>, have role="img", and have an accessible description with aria-label or aria-labelledby.
+1:1-1:28 Emojis should be wrapped in <span>, have role="img", and have an accessible description with aria-label or aria-labelledby.
+1:1-1:7 Emojis should be wrapped in <span>, have role="img", and have an accessible description with aria-label or aria-labelledby.
+1:1-1:27 Emojis should be wrapped in <span>, have role="img", and have an accessible description with aria-label or aria-labelledby.
+1:1-1:37 Emojis should be wrapped in <span>, have role="img", and have an accessible description with aria-label or aria-labelledby.
+1:1-1:28 Emojis should be wrapped in <span>, have role="img", and have an accessible description with aria-label or aria-labelledby.
+1:1-1:16 Emojis should be wrapped in <span>, have role="img", and have an accessible description with aria-label or aria-labelledby.
+1:1-1:7 Emojis should be wrapped in <span>, have role="img", and have an accessible description with aria-label or aria-labelledby.
+1:29-1:35 Emojis should be wrapped in <span>, have role="img", and have an accessible description with aria-label or aria-labelledby.
+1:1-1:7 Emojis should be wrapped in <span>, have role="img", and have an accessible description with aria-label or aria-labelledby.
+1:1-1:27 Emojis should be wrapped in <span>, have role="img", and have an accessible description with aria-label or aria-labelledby.
+1:1-1:16 Emojis should be wrapped in <span>, have role="img", and have an accessible description with aria-label or aria-labelledby.
+1:1-1:7 Emojis should be wrapped in <span>, have role="img", and have an accessible description with aria-label or aria-labelledby.

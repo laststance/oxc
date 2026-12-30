@@ -1,0 +1,4 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+1:11-1:12 Expected export object keys to be in correct order. 'a' should be before 'b'.

@@ -1,0 +1,14 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+1:44-1:48 Component "List" receives a new object/array for prop "(unknown)". Wrap it with useMemo to keep the value stable.
+4:31-4:49 Component "Panel" receives a new object/array for prop "style". Wrap it with useMemo to keep the value stable.
+5:31-5:38 Value "style" passed to component "Panel" via prop "style" is not wrapped in useMemo. Wrap it with useMemo to avoid unnecessary renders.
+1:45-1:48 Value "o" passed to component "List" via prop "a" is not wrapped in useMemo. Wrap it with useMemo to avoid unnecessary renders.
+1:51-1:56 Value "o" passed to component "List" via prop "b" is not wrapped in useMemo. Wrap it with useMemo to avoid unnecessary renders.
+1:59-1:69 Value "o" passed to component "List" via prop "c" is not wrapped in useMemo. Wrap it with useMemo to avoid unnecessary renders.
+1:72-1:76 Value "o" passed to component "List" via prop "d" is not wrapped in useMemo. Wrap it with useMemo to avoid unnecessary renders.
+1:25-1:28 Value "o" passed to component "List" via prop "a" is not wrapped in useMemo. Wrap it with useMemo to avoid unnecessary renders.
+6:40-6:47 Value "options" passed to component "Card" via prop "options" is not wrapped in useMemo. Wrap it with useMemo to avoid unnecessary renders.
+1:33-1:35 Component "List" receives a new object/array for prop "a". Wrap it with useMemo to keep the value stable.
+1:43-1:45 Component "List" receives a new object/array for prop "b". Wrap it with useMemo to keep the value stable.

@@ -1,0 +1,27 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+2:14-2:49 The `preview` factory must be imported from your `.storybook/preview` file; Storybook cannot index this file otherwise.
+3:44-3:63 Storybook indexes stories without running them, so `tags` must be an inline array of string literals (or a top-level `const` in this file holding one). A dynamic value breaks indexing for this file.
+2:18-2:39 Storybook indexes stories without running them, so `title` must be a string literal (or a top-level `const` in this file holding one). A dynamic value breaks indexing for this file.
+1:18-1:41 Storybook indexes stories without running them, so `title` must be a string literal (or a top-level `const` in this file holding one). A dynamic value breaks indexing for this file.
+2:26-2:46 Storybook indexes stories without running them, so `tags` must be an inline array of string literals (or a top-level `const` in this file holding one). A dynamic value breaks indexing for this file.
+4:25-4:30 Storybook indexes stories without running them, so `title` must be a string literal (or a top-level `const` in this file holding one). A dynamic value breaks indexing for this file.
+2:18-2:30 Storybook indexes stories without running them, so `title` must be a string literal (or a top-level `const` in this file holding one). A dynamic value breaks indexing for this file.
+1:18-1:49 Storybook indexes stories without running them, so `tags` must be an inline array of string literals (or a top-level `const` in this file holding one). A dynamic value breaks indexing for this file.
+2:29-2:46 Storybook indexes stories without running them, so `title` must be a string literal (or a top-level `const` in this file holding one). A dynamic value breaks indexing for this file.
+1:16-1:33 Storybook indexes stories without running them, so `title` must be a string literal (or a top-level `const` in this file holding one). A dynamic value breaks indexing for this file.
+2:18-2:38 Storybook indexes stories without running them, so `tags` must be an inline array of string literals (or a top-level `const` in this file holding one). A dynamic value breaks indexing for this file.
+1:18-1:33 Storybook reads `title` statically, but a later spread can override it at runtime. Move it after the spread so the index matches what renders.
+1:18-1:35 Storybook indexes stories without running them, so `title` must be a string literal (or a top-level `const` in this file holding one). A dynamic value breaks indexing for this file.
+2:18-2:24 Storybook indexes stories without running them, so `id` must be a string literal. A dynamic value breaks indexing for this file.
+1:18-1:43 Storybook indexes stories without running them, so `title` must be a string literal (or a top-level `const` in this file holding one). A dynamic value breaks indexing for this file.
+4:1-4:29 Storybook indexes stories without running them, so `tags` must be an inline array of string literals (or a top-level `const` in this file holding one). A dynamic value breaks indexing for this file.
+2:27-2:41 `.meta()` must be given an inline object literal (or a `const` in this file holding one); otherwise Storybook indexes this file as if the meta were empty.
+3:37-3:56 Storybook indexes stories without running them, so `tags` must be an inline array of string literals (or a top-level `const` in this file holding one). A dynamic value breaks indexing for this file.
+3:1-3:30 Storybook indexes stories without running them, so `tags` must be an inline array of string literals (or a top-level `const` in this file holding one). A dynamic value breaks indexing for this file.
+1:17-1:33 Storybook indexes stories without running them, so `tags` must be an inline array of string literals (or a top-level `const` in this file holding one). A dynamic value breaks indexing for this file.
+2:26-2:44 Storybook reads `tags` statically, but a later spread can override it at runtime. Move it after the spread so the index matches what renders.
+2:18-2:42 Storybook indexes stories without running them, so `includeStories` must be a string literal, regular expression literal, or inline array of string literals. A dynamic value breaks indexing for this file.
+1:18-1:43 Storybook indexes stories without running them, so `title` must be a string literal (or a top-level `const` in this file holding one). A dynamic value breaks indexing for this file.
+4:27-4:33 `.meta()` must be given an inline object literal (or a `const` in this file holding one); otherwise Storybook indexes this file as if the meta were empty.

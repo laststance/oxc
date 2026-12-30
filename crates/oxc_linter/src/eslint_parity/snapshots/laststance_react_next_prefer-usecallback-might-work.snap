@@ -1,0 +1,11 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+1:49-1:54 Function "Foo" passed to component "List" via prop "a" is not wrapped in useCallback. Wrap it with useCallback to avoid unnecessary renders.
+5:34-5:42 Function "handle" passed to component "Button" via prop "onClick" is not wrapped in useCallback. Wrap it with useCallback to avoid unnecessary renders.
+7:35-7:43 Function "handle" passed to component "Wrapper" via prop "onClick" is not wrapped in useCallback. Wrap it with useCallback to avoid unnecessary renders.
+4:34-4:62 Component "Button" receives a new inline function for prop "onClick". Wrap it with useCallback to keep the reference stable.
+1:47-1:50 Function "g" passed to component "List" via prop "a" is not wrapped in useCallback. Wrap it with useCallback to avoid unnecessary renders.
+1:30-1:35 Component "List" receives a new inline function for prop "a". Wrap it with useCallback to keep the reference stable.
+1:62-1:69 Component "List" receives a new inline function for prop "f". Wrap it with useCallback to keep the reference stable.
+6:57-6:63 Function "handle" passed to component "Button" via prop "onClick" is not wrapped in useCallback. Wrap it with useCallback to avoid unnecessary renders.

@@ -1,0 +1,24 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+1:27-1:40 It's not necessary to initialize 'a' to undefined.
+1:5-2:10 It's not necessary to initialize 'a' to undefined.
+1:5-1:18 It's not necessary to initialize 'a' to undefined.
+1:5-1:18 It's not necessary to initialize 'a' to undefined.
+1:5-1:18 It's not necessary to initialize 'a' to undefined.
+1:5-2:12 It's not necessary to initialize 'a' to undefined.
+1:12-1:25 It's not necessary to initialize 'b' to undefined.
+1:5-1:20 It's not necessary to initialize '[a]' to undefined.
+1:5-1:18 It's not necessary to initialize 'a' to undefined.
+1:5-1:20 It's not necessary to initialize '{a}' to undefined.
+1:5-1:18 It's not necessary to initialize 'a' to undefined.
+1:5-1:20 It's not necessary to initialize '[a]' to undefined.
+1:27-1:40 It's not necessary to initialize 'a' to undefined.
+1:5-1:22 It's not necessary to initialize 'a' to undefined.
+1:5-1:20 It's not necessary to initialize '{a}' to undefined.
+1:12-1:25 It's not necessary to initialize 'b' to undefined.
+1:5-1:23 It's not necessary to initialize 'a' to undefined.
+1:5-1:22 It's not necessary to initialize 'a' to undefined.
+1:5-1:18 It's not necessary to initialize 'a' to undefined.
+1:18-1:31 It's not necessary to initialize 'a' to undefined.
+1:5-1:18 It's not necessary to initialize 'a' to undefined.

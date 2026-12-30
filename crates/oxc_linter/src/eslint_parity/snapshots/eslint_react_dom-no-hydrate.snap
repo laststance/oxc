@@ -1,0 +1,18 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+2:1-2:70 [Deprecated] Use 'hydrateRoot()' instead.
+2:1-2:23 [Deprecated] Use 'hydrateRoot()' instead.
+4:1-4:64 [Deprecated] Use 'hydrateRoot()' instead.
+2:1-2:41 [Deprecated] Use 'hydrateRoot()' instead.
+4:1-4:32 [Deprecated] Use 'hydrateRoot()' instead.
+2:1-2:10 [Deprecated] Use 'hydrateRoot()' instead.
+4:1-4:32 [Deprecated] Use 'hydrateRoot()' instead.
+4:1-4:32 [Deprecated] Use 'hydrateRoot()' instead.
+6:1-6:40 [Deprecated] Use 'hydrateRoot()' instead.
+2:14-2:68 [Deprecated] Use 'hydrateRoot()' instead.
+4:1-4:32 [Deprecated] Use 'hydrateRoot()' instead.
+2:1-2:65 [Deprecated] Use 'hydrateRoot()' instead.
+3:10-3:64 [Deprecated] Use 'hydrateRoot()' instead.
+5:1-5:32 [Deprecated] Use 'hydrateRoot()' instead.
+5:1-5:65 [Deprecated] Use 'hydrateRoot()' instead.

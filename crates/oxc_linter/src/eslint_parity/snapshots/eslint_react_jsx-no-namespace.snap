@@ -1,0 +1,9 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+1:2-1:18 A React component 'ns:testcomponent' must not be in a namespace, as React does not support them.
+1:2-1:18 A React component 'ns:testComponent' must not be in a namespace, as React does not support them.
+1:2-1:12 A React component 'svg:circle' must not be in a namespace, as React does not support them.
+1:2-1:14 A React component 'ns:Component' must not be in a namespace, as React does not support them.
+1:2-1:14 A React component 'ns:Component' must not be in a namespace, as React does not support them.
+1:2-1:18 A React component 'Ns:TestComponent' must not be in a namespace, as React does not support them.

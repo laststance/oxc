@@ -1,0 +1,13 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+1:1-1:28 Do not mix 'require' and other declarations.
+1:1-1:82 Do not mix 'require' and other declarations.
+1:1-1:63 Do not mix core, module, file and computed requires.
+1:1-1:33 Do not mix 'require' and other declarations.
+1:1-1:45 Do not mix core, module, file and computed requires.
+1:1-1:51 Do not mix core, module, file and computed requires.
+1:1-1:45 Do not mix core, module, file and computed requires.
+1:1-1:47 Do not mix core, module, file and computed requires.
+1:1-1:77 Do not mix core, module, file and computed requires.
+1:1-1:50 Do not mix core, module, file and computed requires.

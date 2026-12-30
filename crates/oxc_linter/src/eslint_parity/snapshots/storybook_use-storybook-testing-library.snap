@@ -1,0 +1,6 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+1:1-1:52 Do not use `@testing-library/user-event` directly in the story. You should import the functions from `storybook/test` instead.
+1:1-1:46 Do not use `@testing-library/dom` directly in the story. You should import the functions from `storybook/test` instead.
+1:1-1:73 Do not use `@testing-library/user-event` directly in the story. You should import the functions from `storybook/test` instead.

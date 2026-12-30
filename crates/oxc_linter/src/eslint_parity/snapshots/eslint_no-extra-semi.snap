@@ -1,0 +1,39 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+1:1-1:2 Unnecessary semicolon.
+1:17-1:18 Unnecessary semicolon.
+1:24-1:25 Unnecessary semicolon.
+1:20-1:21 Unnecessary semicolon.
+1:10-1:11 Unnecessary semicolon.
+1:18-1:19 Unnecessary semicolon.
+1:26-1:27 Unnecessary semicolon.
+1:22-1:23 Unnecessary semicolon.
+1:9-1:10 Unnecessary semicolon.
+1:20-1:21 Unnecessary semicolon.
+1:3-1:4 Unnecessary semicolon.
+1:17-1:18 Unnecessary semicolon.
+1:1-1:2 Unnecessary semicolon.
+1:10-1:11 Unnecessary semicolon.
+1:11-1:12 Unnecessary semicolon.
+1:1-1:2 Unnecessary semicolon.
+1:3-1:4 Unnecessary semicolon.
+1:11-1:12 Unnecessary semicolon.
+1:11-1:12 Unnecessary semicolon.
+2:1-2:2 Unnecessary semicolon.
+1:11-1:12 Unnecessary semicolon.
+1:11-1:12 Unnecessary semicolon.
+1:10-1:11 Unnecessary semicolon.
+1:19-1:20 Unnecessary semicolon.
+1:17-1:18 Unnecessary semicolon.
+1:17-1:18 Unnecessary semicolon.
+1:17-1:18 Unnecessary semicolon.
+1:10-1:11 Unnecessary semicolon.
+1:13-1:14 Unnecessary semicolon.
+1:13-1:14 Unnecessary semicolon.
+1:17-1:18 Unnecessary semicolon.
+1:1-1:2 Unnecessary semicolon.
+1:18-1:19 Unnecessary semicolon.
+1:16-1:17 Unnecessary semicolon.
+1:6-1:7 Unnecessary semicolon.
+1:13-1:14 Unnecessary semicolon.

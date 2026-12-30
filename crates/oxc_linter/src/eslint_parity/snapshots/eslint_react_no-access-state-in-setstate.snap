@@ -1,0 +1,17 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+6:53-6:63 Do not access 'this.state' within 'setState'. Use the update function instead.
+6:60-6:70 Do not access 'this.state' within 'setState'. Use the update function instead.
+6:53-6:63 Do not access 'this.state' within 'setState'. Use the update function instead.
+6:53-6:63 Do not access 'this.state' within 'setState'. Use the update function instead.
+1:51-1:61 Do not access 'this.state' within 'setState'. Use the update function instead.
+1:69-1:79 Do not access 'this.state' within 'setState'. Use the update function instead.
+1:85-1:104 Do not access 'this.state' within 'setState'. Use the update function instead.
+1:109-1:120 Do not access 'this.state' within 'setState'. Use the update function instead.
+1:143-1:154 Do not access 'this.state' within 'setState'. Use the update function instead.
+1:159-1:173 Do not access 'this.state' within 'setState'. Use the update function instead.
+1:197-1:207 Do not access 'this.state' within 'setState'. Use the update function instead.
+1:239-1:249 Do not access 'this.state' within 'setState'. Use the update function instead.
+2:109-2:119 Do not access 'this.state' within 'setState'. Use the update function instead.
+6:60-6:70 Do not access 'this.state' within 'setState'. Use the update function instead.

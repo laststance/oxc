@@ -12,13 +12,14 @@ use crate::rules::{ESLINT_PARITY_RULES, RULES, RuleEnum};
 
 #[cfg(any(test, feature = "eslint_parity_cases"))]
 pub mod case;
-#[rustfmt::skip]
+mod file_cache;
 pub mod rules;
 mod source_code;
 #[cfg(test)]
 mod tests;
 pub(crate) mod utils;
 
+pub use file_cache::FileCache;
 pub use source_code::SourceCode;
 
 /// Finds the rule that a config entry means.

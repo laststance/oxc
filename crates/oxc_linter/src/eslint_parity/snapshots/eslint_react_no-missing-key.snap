@@ -1,0 +1,115 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+1:6-1:19 Missing 'key' for element when rendering list.
+1:27-1:32 Missing 'key' for element when rendering list.
+1:7-1:20 Missing 'key' for element when rendering list.
+1:2-1:7 Use fragment component instead of '<>' because it does not support `key`.
+1:118-1:122 Missing 'key' for element when rendering list.
+1:270-1:274 Missing 'key' for element when rendering list.
+1:278-1:282 Missing 'key' for element when rendering list.
+1:365-1:369 Missing 'key' for element when rendering list.
+1:415-1:419 Missing 'key' for element when rendering list.
+1:462-1:466 Missing 'key' for element when rendering list.
+1:511-1:515 Missing 'key' for element when rendering list.
+8:18-8:35 Missing 'key' for element when rendering list.
+11:16-11:23 Missing 'key' for element when rendering list.
+1:25-1:32 Missing 'key' for element when rendering list.
+1:34-1:46 Missing 'key' for element when rendering list.
+1:34-1:39 Missing 'key' for element when rendering list.
+1:33-1:40 Missing 'key' for element when rendering list.
+1:29-1:36 Missing 'key' for element when rendering list.
+2:33-2:40 Missing 'key' for element when rendering list.
+1:46-1:51 Missing 'key' for element when rendering list.
+1:36-1:41 Use fragment component instead of '<>' because it does not support `key`.
+1:340-1:359 Missing 'key' for element when rendering list.
+1:29-1:36 Missing 'key' for element when rendering list.
+1:21-1:44 Missing 'key' for element when rendering list.
+1:24-1:31 Missing 'key' for element when rendering list.
+1:34-1:46 Missing 'key' for element when rendering list.
+1:25-1:38 Missing 'key' for element when rendering list.
+1:35-1:40 Missing 'key' for element when rendering list.
+1:63-1:68 Missing 'key' for element when rendering list.
+1:162-1:166 Missing 'key' for element when rendering list.
+1:193-1:197 Missing 'key' for element when rendering list.
+1:732-1:736 Missing 'key' for element when rendering list.
+2:125-2:129 Missing 'key' for element when rendering list.
+2:156-2:160 Missing 'key' for element when rendering list.
+2:379-2:383 Missing 'key' for element when rendering list.
+1:2-1:9 Missing 'key' for element when rendering list.
+1:12-1:19 Missing 'key' for element when rendering list.
+1:57-1:75 Missing 'key' for element when rendering list.
+2:41-2:48 Missing 'key' for element when rendering list.
+1:38-1:45 Missing 'key' for element when rendering list.
+1:31-1:36 Missing 'key' for element when rendering list.
+1:40-1:45 Missing 'key' for element when rendering list.
+1:21-1:39 Missing 'key' for element when rendering list.
+1:42-1:47 Missing 'key' for element when rendering list.
+1:50-1:55 Missing 'key' for element when rendering list.
+1:716-1:730 Missing 'key' for element when rendering list.
+1:24-1:37 Missing 'key' for element when rendering list.
+1:33-1:38 Missing 'key' for element when rendering list.
+1:47-1:52 Missing 'key' for element when rendering list.
+1:6-1:14 Use fragment component instead of '<>' because it does not support `key`.
+7:30-7:47 Missing 'key' for element when rendering list.
+8:35-8:42 Missing 'key' for element when rendering list.
+9:21-9:28 Missing 'key' for element when rendering list.
+8:18-8:35 Missing 'key' for element when rendering list.
+10:18-10:29 Missing 'key' for element when rendering list.
+12:18-12:29 Missing 'key' for element when rendering list.
+15:16-15:23 Missing 'key' for element when rendering list.
+1:20-1:28 Use fragment component instead of '<>' because it does not support `key`.
+1:25-1:32 Missing 'key' for element when rendering list.
+1:20-1:27 Missing 'key' for element when rendering list.
+1:33-1:46 Missing 'key' for element when rendering list.
+3:14-3:21 Missing 'key' for element when rendering list.
+1:36-1:43 Missing 'key' for element when rendering list.
+1:50-1:55 Missing 'key' for element when rendering list.
+1:12-1:16 Missing 'key' for element when rendering list.
+1:18-1:23 Use fragment component instead of '<>' because it does not support `key`.
+1:48-1:58 Missing 'key' for element when rendering list.
+1:65-1:69 Missing 'key' for element when rendering list.
+1:75-1:79 Missing 'key' for element when rendering list.
+1:82-1:87 Use fragment component instead of '<>' because it does not support `key`.
+1:100-1:104 Missing 'key' for element when rendering list.
+1:114-1:118 Missing 'key' for element when rendering list.
+1:123-1:127 Missing 'key' for element when rendering list.
+1:156-1:160 Missing 'key' for element when rendering list.
+1:163-1:176 Missing 'key' for element when rendering list.
+1:213-1:217 Missing 'key' for element when rendering list.
+1:18-1:25 Missing 'key' for element when rendering list.
+1:34-1:47 Missing 'key' for element when rendering list.
+1:38-1:43 Missing 'key' for element when rendering list.
+1:21-1:28 Missing 'key' for element when rendering list.
+1:36-1:41 Missing 'key' for element when rendering list.
+1:62-1:67 Missing 'key' for element when rendering list.
+1:170-1:184 Missing 'key' for element when rendering list.
+1:42-1:47 Missing 'key' for element when rendering list.
+1:13-1:17 Missing 'key' for element when rendering list.
+1:41-1:45 Missing 'key' for element when rendering list.
+1:80-1:84 Missing 'key' for element when rendering list.
+1:94-1:99 Use fragment component instead of '<>' because it does not support `key`.
+1:274-1:278 Missing 'key' for element when rendering list.
+1:298-1:302 Missing 'key' for element when rendering list.
+1:325-1:329 Missing 'key' for element when rendering list.
+1:372-1:376 Missing 'key' for element when rendering list.
+1:392-1:396 Missing 'key' for element when rendering list.
+1:451-1:455 Missing 'key' for element when rendering list.
+1:479-1:483 Missing 'key' for element when rendering list.
+1:499-1:503 Missing 'key' for element when rendering list.
+1:564-1:568 Missing 'key' for element when rendering list.
+1:616-1:620 Missing 'key' for element when rendering list.
+1:638-1:643 Use fragment component instead of '<>' because it does not support `key`.
+1:664-1:668 Missing 'key' for element when rendering list.
+1:723-1:727 Missing 'key' for element when rendering list.
+1:793-1:797 Missing 'key' for element when rendering list.
+1:801-1:805 Missing 'key' for element when rendering list.
+1:826-1:830 Missing 'key' for element when rendering list.
+1:48-1:66 Missing 'key' for element when rendering list.
+1:40-1:45 Missing 'key' for element when rendering list.
+1:33-1:40 Missing 'key' for element when rendering list.
+1:43-1:55 Missing 'key' for element when rendering list.
+1:44-1:51 Missing 'key' for element when rendering list.
+5:16-5:25 Use fragment component instead of '<>' because it does not support `key`.
+8:16-8:53 Missing 'key' for element when rendering list.
+18:16-18:25 Use fragment component instead of '<>' because it does not support `key`.
