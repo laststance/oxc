@@ -11,6 +11,7 @@ pub use crate::eslint_parity::rules::browser_security::detect_mixed_content::Det
 pub use crate::eslint_parity::rules::browser_security::no_angular_bypass_sanitization::NoAngularBypassSanitization as EslintParityBrowserSecurityNoAngularBypassSanitization;
 pub use crate::eslint_parity::rules::browser_security::no_clickjacking::NoClickjacking as EslintParityBrowserSecurityNoClickjacking;
 pub use crate::eslint_parity::rules::browser_security::no_document_cookie::NoDocumentCookie as EslintParityBrowserSecurityNoDocumentCookie;
+pub use crate::eslint_parity::rules::browser_security::no_dynamic_service_worker_url::NoDynamicServiceWorkerUrl as EslintParityBrowserSecurityNoDynamicServiceWorkerUrl;
 pub use crate::eslint_parity::rules::browser_security::no_eval::NoEval as EslintParityBrowserSecurityNoEval;
 pub use crate::eslint_parity::rules::browser_security::no_filereader_innerhtml::NoFilereaderInnerhtml as EslintParityBrowserSecurityNoFilereaderInnerhtml;
 pub use crate::eslint_parity::rules::browser_security::no_http_urls::NoHttpUrls as EslintParityBrowserSecurityNoHttpUrls;
@@ -1841,6 +1842,9 @@ pub enum RuleEnum {
     ),
     EslintParityBrowserSecurityNoClickjacking(EslintParityBrowserSecurityNoClickjacking),
     EslintParityBrowserSecurityNoDocumentCookie(EslintParityBrowserSecurityNoDocumentCookie),
+    EslintParityBrowserSecurityNoDynamicServiceWorkerUrl(
+        EslintParityBrowserSecurityNoDynamicServiceWorkerUrl,
+    ),
     EslintParityBrowserSecurityNoEval(EslintParityBrowserSecurityNoEval),
     EslintParityBrowserSecurityNoFilereaderInnerhtml(
         EslintParityBrowserSecurityNoFilereaderInnerhtml,
@@ -2779,32 +2783,33 @@ const ESLINT_PARITY_BROWSER_SECURITY_DETECT_MIXED_CONTENT_ID: usize = 889usize;
 const ESLINT_PARITY_BROWSER_SECURITY_NO_ANGULAR_BYPASS_SANITIZATION_ID: usize = 890usize;
 const ESLINT_PARITY_BROWSER_SECURITY_NO_CLICKJACKING_ID: usize = 891usize;
 const ESLINT_PARITY_BROWSER_SECURITY_NO_DOCUMENT_COOKIE_ID: usize = 892usize;
-const ESLINT_PARITY_BROWSER_SECURITY_NO_EVAL_ID: usize = 893usize;
-const ESLINT_PARITY_BROWSER_SECURITY_NO_FILEREADER_INNERHTML_ID: usize = 894usize;
-const ESLINT_PARITY_BROWSER_SECURITY_NO_HTTP_URLS_ID: usize = 895usize;
-const ESLINT_PARITY_BROWSER_SECURITY_NO_INEFFECTIVE_CSP_DIRECTIVE_ID: usize = 896usize;
-const ESLINT_PARITY_BROWSER_SECURITY_NO_INNERHTML_ID: usize = 897usize;
-const ESLINT_PARITY_BROWSER_SECURITY_NO_INSECURE_WEBSOCKET_ID: usize = 898usize;
-const ESLINT_PARITY_BROWSER_SECURITY_NO_JAVASCRIPT_URL_ID: usize = 899usize;
-const ESLINT_PARITY_BROWSER_SECURITY_NO_MISSING_SECURITY_HEADERS_ID: usize = 900usize;
-const ESLINT_PARITY_BROWSER_SECURITY_NO_POSTMESSAGE_INNERHTML_ID: usize = 901usize;
-const ESLINT_PARITY_BROWSER_SECURITY_NO_POSTMESSAGE_WILDCARD_ORIGIN_ID: usize = 902usize;
-const ESLINT_PARITY_BROWSER_SECURITY_NO_UNENCRYPTED_TRANSMISSION_ID: usize = 903usize;
-const ESLINT_PARITY_BROWSER_SECURITY_NO_UNSAFE_DOMPURIFY_CONFIG_ID: usize = 904usize;
-const ESLINT_PARITY_BROWSER_SECURITY_NO_UNSAFE_EVAL_CSP_ID: usize = 905usize;
-const ESLINT_PARITY_BROWSER_SECURITY_NO_UNSAFE_INLINE_CSP_ID: usize = 906usize;
-const ESLINT_PARITY_BROWSER_SECURITY_NO_WEBSOCKET_EVAL_ID: usize = 907usize;
-const ESLINT_PARITY_BROWSER_SECURITY_NO_WEBSOCKET_INNERHTML_ID: usize = 908usize;
-const ESLINT_PARITY_BROWSER_SECURITY_NO_WORKER_MESSAGE_INNERHTML_ID: usize = 909usize;
-const ESLINT_PARITY_BROWSER_SECURITY_REQUIRE_CSP_HEADERS_ID: usize = 910usize;
-const ESLINT_PARITY_BROWSER_SECURITY_REQUIRE_CSS_ESCAPE_ID: usize = 911usize;
-const ESLINT_PARITY_BROWSER_SECURITY_REQUIRE_HTTPS_ONLY_ID: usize = 912usize;
-const ESLINT_PARITY_BROWSER_SECURITY_REQUIRE_POSTMESSAGE_ORIGIN_CHECK_ID: usize = 913usize;
-const ESLINT_PARITY_BROWSER_SECURITY_REQUIRE_WEBSOCKET_WSS_ID: usize = 914usize;
-const ESLINT_PARITY_ESLINT_NO_DEBUGGER_ID: usize = 915usize;
-const ESLINT_PARITY_ESLINT_REST_SPREAD_SPACING_ID: usize = 916usize;
+const ESLINT_PARITY_BROWSER_SECURITY_NO_DYNAMIC_SERVICE_WORKER_URL_ID: usize = 893usize;
+const ESLINT_PARITY_BROWSER_SECURITY_NO_EVAL_ID: usize = 894usize;
+const ESLINT_PARITY_BROWSER_SECURITY_NO_FILEREADER_INNERHTML_ID: usize = 895usize;
+const ESLINT_PARITY_BROWSER_SECURITY_NO_HTTP_URLS_ID: usize = 896usize;
+const ESLINT_PARITY_BROWSER_SECURITY_NO_INEFFECTIVE_CSP_DIRECTIVE_ID: usize = 897usize;
+const ESLINT_PARITY_BROWSER_SECURITY_NO_INNERHTML_ID: usize = 898usize;
+const ESLINT_PARITY_BROWSER_SECURITY_NO_INSECURE_WEBSOCKET_ID: usize = 899usize;
+const ESLINT_PARITY_BROWSER_SECURITY_NO_JAVASCRIPT_URL_ID: usize = 900usize;
+const ESLINT_PARITY_BROWSER_SECURITY_NO_MISSING_SECURITY_HEADERS_ID: usize = 901usize;
+const ESLINT_PARITY_BROWSER_SECURITY_NO_POSTMESSAGE_INNERHTML_ID: usize = 902usize;
+const ESLINT_PARITY_BROWSER_SECURITY_NO_POSTMESSAGE_WILDCARD_ORIGIN_ID: usize = 903usize;
+const ESLINT_PARITY_BROWSER_SECURITY_NO_UNENCRYPTED_TRANSMISSION_ID: usize = 904usize;
+const ESLINT_PARITY_BROWSER_SECURITY_NO_UNSAFE_DOMPURIFY_CONFIG_ID: usize = 905usize;
+const ESLINT_PARITY_BROWSER_SECURITY_NO_UNSAFE_EVAL_CSP_ID: usize = 906usize;
+const ESLINT_PARITY_BROWSER_SECURITY_NO_UNSAFE_INLINE_CSP_ID: usize = 907usize;
+const ESLINT_PARITY_BROWSER_SECURITY_NO_WEBSOCKET_EVAL_ID: usize = 908usize;
+const ESLINT_PARITY_BROWSER_SECURITY_NO_WEBSOCKET_INNERHTML_ID: usize = 909usize;
+const ESLINT_PARITY_BROWSER_SECURITY_NO_WORKER_MESSAGE_INNERHTML_ID: usize = 910usize;
+const ESLINT_PARITY_BROWSER_SECURITY_REQUIRE_CSP_HEADERS_ID: usize = 911usize;
+const ESLINT_PARITY_BROWSER_SECURITY_REQUIRE_CSS_ESCAPE_ID: usize = 912usize;
+const ESLINT_PARITY_BROWSER_SECURITY_REQUIRE_HTTPS_ONLY_ID: usize = 913usize;
+const ESLINT_PARITY_BROWSER_SECURITY_REQUIRE_POSTMESSAGE_ORIGIN_CHECK_ID: usize = 914usize;
+const ESLINT_PARITY_BROWSER_SECURITY_REQUIRE_WEBSOCKET_WSS_ID: usize = 915usize;
+const ESLINT_PARITY_ESLINT_NO_DEBUGGER_ID: usize = 916usize;
+const ESLINT_PARITY_ESLINT_REST_SPREAD_SPACING_ID: usize = 917usize;
 const UPSTREAM_RULE_COUNT: usize = 889usize;
-static RULE_NAMES: [&str; 917usize] = [
+static RULE_NAMES: [&str; 918usize] = [
     ImportConsistentTypeSpecifierStyle::NAME,
     ImportDefault::NAME,
     ImportExport::NAME,
@@ -3698,6 +3703,7 @@ static RULE_NAMES: [&str; 917usize] = [
     EslintParityBrowserSecurityNoAngularBypassSanitization::NAME,
     EslintParityBrowserSecurityNoClickjacking::NAME,
     EslintParityBrowserSecurityNoDocumentCookie::NAME,
+    EslintParityBrowserSecurityNoDynamicServiceWorkerUrl::NAME,
     EslintParityBrowserSecurityNoEval::NAME,
     EslintParityBrowserSecurityNoFilereaderInnerhtml::NAME,
     EslintParityBrowserSecurityNoHttpUrls::NAME,
@@ -4768,6 +4774,9 @@ impl RuleEnum {
             }
             Self::EslintParityBrowserSecurityNoDocumentCookie(_) => {
                 ESLINT_PARITY_BROWSER_SECURITY_NO_DOCUMENT_COOKIE_ID
+            }
+            Self::EslintParityBrowserSecurityNoDynamicServiceWorkerUrl(_) => {
+                ESLINT_PARITY_BROWSER_SECURITY_NO_DYNAMIC_SERVICE_WORKER_URL_ID
             }
             Self::EslintParityBrowserSecurityNoEval(_) => ESLINT_PARITY_BROWSER_SECURITY_NO_EVAL_ID,
             Self::EslintParityBrowserSecurityNoFilereaderInnerhtml(_) => {
@@ -5935,6 +5944,9 @@ impl RuleEnum {
             Self::EslintParityBrowserSecurityNoDocumentCookie(_) => {
                 EslintParityBrowserSecurityNoDocumentCookie::CATEGORY
             }
+            Self::EslintParityBrowserSecurityNoDynamicServiceWorkerUrl(_) => {
+                EslintParityBrowserSecurityNoDynamicServiceWorkerUrl::CATEGORY
+            }
             Self::EslintParityBrowserSecurityNoEval(_) => {
                 EslintParityBrowserSecurityNoEval::CATEGORY
             }
@@ -7032,6 +7044,9 @@ impl RuleEnum {
             }
             Self::EslintParityBrowserSecurityNoDocumentCookie(_) => {
                 EslintParityBrowserSecurityNoDocumentCookie::FIX
+            }
+            Self::EslintParityBrowserSecurityNoDynamicServiceWorkerUrl(_) => {
+                EslintParityBrowserSecurityNoDynamicServiceWorkerUrl::FIX
             }
             Self::EslintParityBrowserSecurityNoEval(_) => EslintParityBrowserSecurityNoEval::FIX,
             Self::EslintParityBrowserSecurityNoFilereaderInnerhtml(_) => {
@@ -8424,6 +8439,9 @@ impl RuleEnum {
             }
             Self::EslintParityBrowserSecurityNoDocumentCookie(_) => {
                 EslintParityBrowserSecurityNoDocumentCookie::documentation()
+            }
+            Self::EslintParityBrowserSecurityNoDynamicServiceWorkerUrl(_) => {
+                EslintParityBrowserSecurityNoDynamicServiceWorkerUrl::documentation()
             }
             Self::EslintParityBrowserSecurityNoEval(_) => {
                 EslintParityBrowserSecurityNoEval::documentation()
@@ -11082,6 +11100,12 @@ impl RuleEnum {
                 EslintParityBrowserSecurityNoDocumentCookie::config_schema(generator)
                     .or_else(|| EslintParityBrowserSecurityNoDocumentCookie::schema(generator))
             }
+            Self::EslintParityBrowserSecurityNoDynamicServiceWorkerUrl(_) => {
+                EslintParityBrowserSecurityNoDynamicServiceWorkerUrl::config_schema(generator)
+                    .or_else(|| {
+                        EslintParityBrowserSecurityNoDynamicServiceWorkerUrl::schema(generator)
+                    })
+            }
             Self::EslintParityBrowserSecurityNoEval(_) => {
                 EslintParityBrowserSecurityNoEval::config_schema(generator)
                     .or_else(|| EslintParityBrowserSecurityNoEval::schema(generator))
@@ -12097,6 +12121,9 @@ impl RuleEnum {
             }
             Self::EslintParityBrowserSecurityNoDocumentCookie(_) => {
                 EslintParityBrowserSecurityNoDocumentCookie::PLUGIN
+            }
+            Self::EslintParityBrowserSecurityNoDynamicServiceWorkerUrl(_) => {
+                EslintParityBrowserSecurityNoDynamicServiceWorkerUrl::PLUGIN
             }
             Self::EslintParityBrowserSecurityNoEval(_) => EslintParityBrowserSecurityNoEval::PLUGIN,
             Self::EslintParityBrowserSecurityNoFilereaderInnerhtml(_) => {
@@ -13285,6 +13312,13 @@ impl RuleEnum {
                     EslintParityBrowserSecurityNoClickjacking::from_configuration(value)?,
                 ))
             }
+            Self::EslintParityBrowserSecurityNoDynamicServiceWorkerUrl(_) => {
+                Ok(Self::EslintParityBrowserSecurityNoDynamicServiceWorkerUrl(
+                    EslintParityBrowserSecurityNoDynamicServiceWorkerUrl::from_configuration(
+                        value,
+                    )?,
+                ))
+            }
             Self::EslintParityBrowserSecurityNoEval(_) => {
                 Ok(Self::EslintParityBrowserSecurityNoEval(
                     EslintParityBrowserSecurityNoEval::from_configuration(value)?,
@@ -14321,6 +14355,7 @@ impl RuleEnum {
             }
             Self::EslintParityBrowserSecurityNoClickjacking(rule) => rule.run(node, ctx),
             Self::EslintParityBrowserSecurityNoDocumentCookie(rule) => rule.run(node, ctx),
+            Self::EslintParityBrowserSecurityNoDynamicServiceWorkerUrl(rule) => rule.run(node, ctx),
             Self::EslintParityBrowserSecurityNoEval(rule) => rule.run(node, ctx),
             Self::EslintParityBrowserSecurityNoFilereaderInnerhtml(rule) => rule.run(node, ctx),
             Self::EslintParityBrowserSecurityNoHttpUrls(rule) => rule.run(node, ctx),
@@ -15261,6 +15296,7 @@ impl RuleEnum {
             }
             Self::EslintParityBrowserSecurityNoClickjacking(rule) => rule.run_once(ctx),
             Self::EslintParityBrowserSecurityNoDocumentCookie(rule) => rule.run_once(ctx),
+            Self::EslintParityBrowserSecurityNoDynamicServiceWorkerUrl(rule) => rule.run_once(ctx),
             Self::EslintParityBrowserSecurityNoEval(rule) => rule.run_once(ctx),
             Self::EslintParityBrowserSecurityNoFilereaderInnerhtml(rule) => rule.run_once(ctx),
             Self::EslintParityBrowserSecurityNoHttpUrls(rule) => rule.run_once(ctx),
@@ -16199,6 +16235,9 @@ impl RuleEnum {
             }
             Self::EslintParityBrowserSecurityNoClickjacking(rule) => rule.should_run(ctx),
             Self::EslintParityBrowserSecurityNoDocumentCookie(rule) => rule.should_run(ctx),
+            Self::EslintParityBrowserSecurityNoDynamicServiceWorkerUrl(rule) => {
+                rule.should_run(ctx)
+            }
             Self::EslintParityBrowserSecurityNoEval(rule) => rule.should_run(ctx),
             Self::EslintParityBrowserSecurityNoFilereaderInnerhtml(rule) => rule.should_run(ctx),
             Self::EslintParityBrowserSecurityNoHttpUrls(rule) => rule.should_run(ctx),
@@ -17286,6 +17325,9 @@ impl RuleEnum {
             }
             Self::EslintParityBrowserSecurityNoDocumentCookie(_) => {
                 EslintParityBrowserSecurityNoDocumentCookie::FLAGS
+            }
+            Self::EslintParityBrowserSecurityNoDynamicServiceWorkerUrl(_) => {
+                EslintParityBrowserSecurityNoDynamicServiceWorkerUrl::FLAGS
             }
             Self::EslintParityBrowserSecurityNoEval(_) => EslintParityBrowserSecurityNoEval::FLAGS,
             Self::EslintParityBrowserSecurityNoFilereaderInnerhtml(_) => {
@@ -18459,6 +18501,9 @@ impl RuleEnum {
             Self::EslintParityBrowserSecurityNoDocumentCookie(_) => {
                 EslintParityBrowserSecurityNoDocumentCookie::VERSION
             }
+            Self::EslintParityBrowserSecurityNoDynamicServiceWorkerUrl(_) => {
+                EslintParityBrowserSecurityNoDynamicServiceWorkerUrl::VERSION
+            }
             Self::EslintParityBrowserSecurityNoEval(_) => {
                 EslintParityBrowserSecurityNoEval::VERSION
             }
@@ -19562,6 +19607,9 @@ impl RuleEnum {
             Self::EslintParityBrowserSecurityNoDocumentCookie(_) => {
                 EslintParityBrowserSecurityNoDocumentCookie::INFO
             }
+            Self::EslintParityBrowserSecurityNoDynamicServiceWorkerUrl(_) => {
+                EslintParityBrowserSecurityNoDynamicServiceWorkerUrl::INFO
+            }
             Self::EslintParityBrowserSecurityNoEval(_) => EslintParityBrowserSecurityNoEval::INFO,
             Self::EslintParityBrowserSecurityNoFilereaderInnerhtml(_) => {
                 EslintParityBrowserSecurityNoFilereaderInnerhtml::INFO
@@ -20532,6 +20580,7 @@ impl RuleEnum {
             Self::EslintParityBrowserSecurityNoAngularBypassSanitization(rule) => rule.types_info(),
             Self::EslintParityBrowserSecurityNoClickjacking(rule) => rule.types_info(),
             Self::EslintParityBrowserSecurityNoDocumentCookie(rule) => rule.types_info(),
+            Self::EslintParityBrowserSecurityNoDynamicServiceWorkerUrl(rule) => rule.types_info(),
             Self::EslintParityBrowserSecurityNoEval(rule) => rule.types_info(),
             Self::EslintParityBrowserSecurityNoFilereaderInnerhtml(rule) => rule.types_info(),
             Self::EslintParityBrowserSecurityNoHttpUrls(rule) => rule.types_info(),
@@ -21455,6 +21504,7 @@ impl RuleEnum {
             Self::EslintParityBrowserSecurityNoAngularBypassSanitization(rule) => rule.run_info(),
             Self::EslintParityBrowserSecurityNoClickjacking(rule) => rule.run_info(),
             Self::EslintParityBrowserSecurityNoDocumentCookie(rule) => rule.run_info(),
+            Self::EslintParityBrowserSecurityNoDynamicServiceWorkerUrl(rule) => rule.run_info(),
             Self::EslintParityBrowserSecurityNoEval(rule) => rule.run_info(),
             Self::EslintParityBrowserSecurityNoFilereaderInnerhtml(rule) => rule.run_info(),
             Self::EslintParityBrowserSecurityNoHttpUrls(rule) => rule.run_info(),
@@ -22533,6 +22583,9 @@ pub static ESLINT_PARITY_RULES: std::sync::LazyLock<Vec<RuleEnum>> =
             ),
             RuleEnum::EslintParityBrowserSecurityNoDocumentCookie(
                 EslintParityBrowserSecurityNoDocumentCookie::default(),
+            ),
+            RuleEnum::EslintParityBrowserSecurityNoDynamicServiceWorkerUrl(
+                EslintParityBrowserSecurityNoDynamicServiceWorkerUrl::default(),
             ),
             RuleEnum::EslintParityBrowserSecurityNoEval(
                 EslintParityBrowserSecurityNoEval::default(),
