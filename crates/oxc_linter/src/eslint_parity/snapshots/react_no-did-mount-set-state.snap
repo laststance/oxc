@@ -1,0 +1,36 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+5:13-5:26 Do not use setState in componentDidMount
+4:11-4:24 Do not use setState in componentDidMount
+4:11-4:24 Do not use setState in componentDidMount
+5:13-5:26 Do not use setState in componentDidMount
+5:13-5:26 Do not use setState in componentDidMount
+4:43-4:56 Do not use setState in componentDidMount
+4:43-4:56 Do not use setState in componentDidMount
+4:11-4:24 Do not use setState in componentDidMount
+5:13-5:26 Do not use setState in componentDidMount
+4:11-4:24 Do not use setState in componentDidMount
+4:43-4:56 Do not use setState in componentDidMount
+5:13-5:26 Do not use setState in componentDidMount
+5:13-5:26 Do not use setState in componentDidMount
+4:11-4:24 Do not use setState in componentDidMount
+4:43-4:56 Do not use setState in componentDidMount
+4:43-4:56 Do not use setState in componentDidMount
+5:13-5:26 Do not use setState in componentDidMount
+5:13-5:26 Do not use setState in componentDidMount
+4:11-4:24 Do not use setState in componentDidMount
+4:43-4:56 Do not use setState in componentDidMount
+4:11-4:24 Do not use setState in componentDidMount
+4:11-4:24 Do not use setState in componentDidMount
+4:11-4:24 Do not use setState in componentDidMount
+4:11-4:24 Do not use setState in componentDidMount
+5:13-5:26 Do not use setState in componentDidMount
+5:13-5:26 Do not use setState in componentDidMount
+5:13-5:26 Do not use setState in componentDidMount
+4:11-4:24 Do not use setState in componentDidMount
+4:11-4:24 Do not use setState in componentDidMount
+4:11-4:24 Do not use setState in componentDidMount
+2:51-2:64 Do not use setState in componentDidMount
+4:11-4:24 Do not use setState in componentDidMount
+5:13-5:26 Do not use setState in componentDidMount

@@ -249,6 +249,7 @@ pub(crate) mod nextjs {
     pub mod no_location_assign_relative_destination;
 }
 pub(crate) mod react {
+    pub mod no_did_mount_set_state;
     pub mod no_set_state;
 }
 pub(crate) mod sort_keys_custom_order {

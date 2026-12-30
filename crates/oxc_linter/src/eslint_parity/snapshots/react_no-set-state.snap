@@ -15,3 +15,4 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 4:13-4:26 Do not use setState
 4:45-4:58 Do not use setState
 4:13-4:26 Do not use setState
+2:50-2:63 Do not use setState
