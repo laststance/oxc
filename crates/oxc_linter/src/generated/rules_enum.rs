@@ -46,6 +46,7 @@ pub use crate::eslint_parity::rules::eslint::switch_colon_spacing::SwitchColonSp
 pub use crate::eslint_parity::rules::eslint::template_curly_spacing::TemplateCurlySpacing as EslintParityEslintTemplateCurlySpacing;
 pub use crate::eslint_parity::rules::eslint::template_tag_spacing::TemplateTagSpacing as EslintParityEslintTemplateTagSpacing;
 pub use crate::eslint_parity::rules::eslint::wrap_iife::WrapIife as EslintParityEslintWrapIife;
+pub use crate::eslint_parity::rules::eslint::wrap_regex::WrapRegex as EslintParityEslintWrapRegex;
 pub use crate::eslint_parity::rules::eslint::yield_star_spacing::YieldStarSpacing as EslintParityEslintYieldStarSpacing;
 #[cfg(feature = "ruledocs")]
 use crate::rule::RuleInfo;
@@ -1888,6 +1889,7 @@ pub enum RuleEnum {
     EslintParityEslintTemplateCurlySpacing(EslintParityEslintTemplateCurlySpacing),
     EslintParityEslintTemplateTagSpacing(EslintParityEslintTemplateTagSpacing),
     EslintParityEslintWrapIife(EslintParityEslintWrapIife),
+    EslintParityEslintWrapRegex(EslintParityEslintWrapRegex),
     EslintParityEslintYieldStarSpacing(EslintParityEslintYieldStarSpacing),
 }
 const IMPORT_CONSISTENT_TYPE_SPECIFIER_STYLE_ID: usize = 0usize;
@@ -2818,8 +2820,9 @@ const ESLINT_PARITY_ESLINT_SWITCH_COLON_SPACING_ID: usize = 924usize;
 const ESLINT_PARITY_ESLINT_TEMPLATE_CURLY_SPACING_ID: usize = 925usize;
 const ESLINT_PARITY_ESLINT_TEMPLATE_TAG_SPACING_ID: usize = 926usize;
 const ESLINT_PARITY_ESLINT_WRAP_IIFE_ID: usize = 927usize;
-const ESLINT_PARITY_ESLINT_YIELD_STAR_SPACING_ID: usize = 928usize;
-static RULE_NAMES: [&str; 929usize] = [
+const ESLINT_PARITY_ESLINT_WRAP_REGEX_ID: usize = 928usize;
+const ESLINT_PARITY_ESLINT_YIELD_STAR_SPACING_ID: usize = 929usize;
+static RULE_NAMES: [&str; 930usize] = [
     ImportConsistentTypeSpecifierStyle::NAME,
     ImportDefault::NAME,
     ImportExport::NAME,
@@ -3748,6 +3751,7 @@ static RULE_NAMES: [&str; 929usize] = [
     EslintParityEslintTemplateCurlySpacing::NAME,
     EslintParityEslintTemplateTagSpacing::NAME,
     EslintParityEslintWrapIife::NAME,
+    EslintParityEslintWrapRegex::NAME,
     EslintParityEslintYieldStarSpacing::NAME,
 ];
 impl RuleEnum {
@@ -4863,6 +4867,7 @@ impl RuleEnum {
                 ESLINT_PARITY_ESLINT_TEMPLATE_TAG_SPACING_ID
             }
             Self::EslintParityEslintWrapIife(_) => ESLINT_PARITY_ESLINT_WRAP_IIFE_ID,
+            Self::EslintParityEslintWrapRegex(_) => ESLINT_PARITY_ESLINT_WRAP_REGEX_ID,
             Self::EslintParityEslintYieldStarSpacing(_) => {
                 ESLINT_PARITY_ESLINT_YIELD_STAR_SPACING_ID
             }
@@ -6033,6 +6038,7 @@ impl RuleEnum {
                 EslintParityEslintTemplateTagSpacing::CATEGORY
             }
             Self::EslintParityEslintWrapIife(_) => EslintParityEslintWrapIife::CATEGORY,
+            Self::EslintParityEslintWrapRegex(_) => EslintParityEslintWrapRegex::CATEGORY,
             Self::EslintParityEslintYieldStarSpacing(_) => {
                 EslintParityEslintYieldStarSpacing::CATEGORY
             }
@@ -7127,6 +7133,7 @@ impl RuleEnum {
                 EslintParityEslintTemplateTagSpacing::FIX
             }
             Self::EslintParityEslintWrapIife(_) => EslintParityEslintWrapIife::FIX,
+            Self::EslintParityEslintWrapRegex(_) => EslintParityEslintWrapRegex::FIX,
             Self::EslintParityEslintYieldStarSpacing(_) => EslintParityEslintYieldStarSpacing::FIX,
         }
     }
@@ -8543,6 +8550,7 @@ impl RuleEnum {
                 EslintParityEslintTemplateTagSpacing::documentation()
             }
             Self::EslintParityEslintWrapIife(_) => EslintParityEslintWrapIife::documentation(),
+            Self::EslintParityEslintWrapRegex(_) => EslintParityEslintWrapRegex::documentation(),
             Self::EslintParityEslintYieldStarSpacing(_) => {
                 EslintParityEslintYieldStarSpacing::documentation()
             }
@@ -11269,6 +11277,10 @@ impl RuleEnum {
                 EslintParityEslintWrapIife::config_schema(generator)
                     .or_else(|| EslintParityEslintWrapIife::schema(generator))
             }
+            Self::EslintParityEslintWrapRegex(_) => {
+                EslintParityEslintWrapRegex::config_schema(generator)
+                    .or_else(|| EslintParityEslintWrapRegex::schema(generator))
+            }
             Self::EslintParityEslintYieldStarSpacing(_) => {
                 EslintParityEslintYieldStarSpacing::config_schema(generator)
                     .or_else(|| EslintParityEslintYieldStarSpacing::schema(generator))
@@ -12245,6 +12257,7 @@ impl RuleEnum {
                 EslintParityEslintTemplateTagSpacing::PLUGIN
             }
             Self::EslintParityEslintWrapIife(_) => EslintParityEslintWrapIife::PLUGIN,
+            Self::EslintParityEslintWrapRegex(_) => EslintParityEslintWrapRegex::PLUGIN,
             Self::EslintParityEslintYieldStarSpacing(_) => {
                 EslintParityEslintYieldStarSpacing::PLUGIN
             }
@@ -14487,6 +14500,7 @@ impl RuleEnum {
             Self::EslintParityEslintTemplateCurlySpacing(rule) => rule.run(node, ctx),
             Self::EslintParityEslintTemplateTagSpacing(rule) => rule.run(node, ctx),
             Self::EslintParityEslintWrapIife(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintWrapRegex(rule) => rule.run(node, ctx),
             Self::EslintParityEslintYieldStarSpacing(rule) => rule.run(node, ctx),
         }
     }
@@ -15433,6 +15447,7 @@ impl RuleEnum {
             Self::EslintParityEslintTemplateCurlySpacing(rule) => rule.run_once(ctx),
             Self::EslintParityEslintTemplateTagSpacing(rule) => rule.run_once(ctx),
             Self::EslintParityEslintWrapIife(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintWrapRegex(rule) => rule.run_once(ctx),
             Self::EslintParityEslintYieldStarSpacing(rule) => rule.run_once(ctx),
         }
     }
@@ -16377,6 +16392,7 @@ impl RuleEnum {
             Self::EslintParityEslintTemplateCurlySpacing(rule) => rule.should_run(ctx),
             Self::EslintParityEslintTemplateTagSpacing(rule) => rule.should_run(ctx),
             Self::EslintParityEslintWrapIife(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintWrapRegex(rule) => rule.should_run(ctx),
             Self::EslintParityEslintYieldStarSpacing(rule) => rule.should_run(ctx),
         }
     }
@@ -17497,6 +17513,7 @@ impl RuleEnum {
                 EslintParityEslintTemplateTagSpacing::FLAGS
             }
             Self::EslintParityEslintWrapIife(_) => EslintParityEslintWrapIife::FLAGS,
+            Self::EslintParityEslintWrapRegex(_) => EslintParityEslintWrapRegex::FLAGS,
             Self::EslintParityEslintYieldStarSpacing(_) => {
                 EslintParityEslintYieldStarSpacing::FLAGS
             }
@@ -18673,6 +18690,7 @@ impl RuleEnum {
                 EslintParityEslintTemplateTagSpacing::VERSION
             }
             Self::EslintParityEslintWrapIife(_) => EslintParityEslintWrapIife::VERSION,
+            Self::EslintParityEslintWrapRegex(_) => EslintParityEslintWrapRegex::VERSION,
             Self::EslintParityEslintYieldStarSpacing(_) => {
                 EslintParityEslintYieldStarSpacing::VERSION
             }
@@ -19772,6 +19790,7 @@ impl RuleEnum {
                 EslintParityEslintTemplateTagSpacing::INFO
             }
             Self::EslintParityEslintWrapIife(_) => EslintParityEslintWrapIife::INFO,
+            Self::EslintParityEslintWrapRegex(_) => EslintParityEslintWrapRegex::INFO,
             Self::EslintParityEslintYieldStarSpacing(_) => EslintParityEslintYieldStarSpacing::INFO,
         }
     }
@@ -20710,6 +20729,7 @@ impl RuleEnum {
             Self::EslintParityEslintTemplateCurlySpacing(rule) => rule.types_info(),
             Self::EslintParityEslintTemplateTagSpacing(rule) => rule.types_info(),
             Self::EslintParityEslintWrapIife(rule) => rule.types_info(),
+            Self::EslintParityEslintWrapRegex(rule) => rule.types_info(),
             Self::EslintParityEslintYieldStarSpacing(rule) => rule.types_info(),
         }
     }
@@ -21643,6 +21663,7 @@ impl RuleEnum {
             Self::EslintParityEslintTemplateCurlySpacing(rule) => rule.run_info(),
             Self::EslintParityEslintTemplateTagSpacing(rule) => rule.run_info(),
             Self::EslintParityEslintWrapIife(rule) => rule.run_info(),
+            Self::EslintParityEslintWrapRegex(rule) => rule.run_info(),
             Self::EslintParityEslintYieldStarSpacing(rule) => rule.run_info(),
         }
     }
@@ -22768,6 +22789,7 @@ pub static ESLINT_PARITY_RULES: std::sync::LazyLock<Vec<RuleEnum>> =
                 EslintParityEslintTemplateTagSpacing::default(),
             ),
             RuleEnum::EslintParityEslintWrapIife(EslintParityEslintWrapIife::default()),
+            RuleEnum::EslintParityEslintWrapRegex(EslintParityEslintWrapRegex::default()),
             RuleEnum::EslintParityEslintYieldStarSpacing(
                 EslintParityEslintYieldStarSpacing::default(),
             ),
