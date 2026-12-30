@@ -305,6 +305,7 @@ pub(crate) mod react {
     pub mod refs;
     pub mod rules_of_hooks;
     pub mod set_state_in_effect;
+    pub mod set_state_in_render;
     pub mod static_components;
     pub mod use_memo;
     pub mod void_use_memo;
