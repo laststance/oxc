@@ -6,6 +6,7 @@ pub(crate) mod eslint {
     pub mod rest_spread_spacing;
 }
 pub(crate) mod laststance_react_next {
+    pub mod no_context_provider;
     pub mod no_forward_ref;
     pub mod no_jsx_iife;
     pub mod no_jsx_without_return;

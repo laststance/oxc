@@ -5830,6 +5830,14 @@ impl RuleRunner for crate::eslint_parity::rules::eslint::rest_spread_spacing::Re
 }
 
 impl RuleRunner
+    for crate::eslint_parity::rules::laststance_react_next::no_context_provider::NoContextProvider
+{
+    const NODE_TYPES: Option<&AstTypesBitset> =
+        Some(&AstTypesBitset::from_types(&[AstType::JSXElement]));
+    const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::Run;
+}
+
+impl RuleRunner
     for crate::eslint_parity::rules::laststance_react_next::no_forward_ref::NoForwardRef
 {
     const NODE_TYPES: Option<&AstTypesBitset> =
