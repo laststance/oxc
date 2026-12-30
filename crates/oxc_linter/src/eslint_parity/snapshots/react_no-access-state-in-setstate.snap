@@ -1,0 +1,30 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+4:28-4:38 Use callback in setState when referencing the previous state.
+4:29-4:39 Use callback in setState when referencing the previous state.
+4:35-4:45 Use callback in setState when referencing the previous state.
+7:37-7:47 Use callback in setState when referencing the previous state.
+4:42-4:52 Use callback in setState when referencing the previous state.
+4:42-4:52 Use callback in setState when referencing the previous state.
+4:27-4:37 Use callback in setState when referencing the previous state.
+4:27-4:37 Use callback in setState when referencing the previous state.
+4:28-4:38 Use callback in setState when referencing the previous state.
+4:35-4:45 Use callback in setState when referencing the previous state.
+4:27-4:37 Use callback in setState when referencing the previous state.
+4:18-4:23 Use callback in setState when referencing the previous state.
+4:35-4:45 Use callback in setState when referencing the previous state.
+7:37-7:47 Use callback in setState when referencing the previous state.
+4:42-4:52 Use callback in setState when referencing the previous state.
+4:29-4:39 Use callback in setState when referencing the previous state.
+4:27-4:37 Use callback in setState when referencing the previous state.
+4:27-4:37 Use callback in setState when referencing the previous state.
+7:37-7:47 Use callback in setState when referencing the previous state.
+4:27-4:37 Use callback in setState when referencing the previous state.
+4:27-4:37 Use callback in setState when referencing the previous state.
+4:28-4:38 Use callback in setState when referencing the previous state.
+4:29-4:39 Use callback in setState when referencing the previous state.
+4:27-4:37 Use callback in setState when referencing the previous state.
+4:27-4:37 Use callback in setState when referencing the previous state.
+4:18-4:23 Use callback in setState when referencing the previous state.
+4:18-4:23 Use callback in setState when referencing the previous state.

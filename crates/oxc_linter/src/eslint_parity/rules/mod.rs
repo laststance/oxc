@@ -249,6 +249,7 @@ pub(crate) mod nextjs {
     pub mod no_location_assign_relative_destination;
 }
 pub(crate) mod react {
+    pub mod no_access_state_in_setstate;
     pub mod no_did_mount_set_state;
     pub mod no_did_update_set_state;
     pub mod no_direct_mutation_state;
