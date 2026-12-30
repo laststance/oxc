@@ -7427,6 +7427,11 @@ impl RuleRunner for crate::eslint_parity::rules::import::no_duplicates::NoDuplic
     const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::RunOnce;
 }
 
+impl RuleRunner for crate::eslint_parity::rules::import::no_dynamic_require::NoDynamicRequire {
+    const NODE_TYPES: Option<&AstTypesBitset> = None;
+    const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::RunOnce;
+}
+
 impl RuleRunner
     for crate::eslint_parity::rules::import::no_import_module_exports::NoImportModuleExports
 {
@@ -7592,6 +7597,11 @@ impl RuleRunner for crate::eslint_parity::rules::import_x::no_deprecated::NoDepr
 }
 
 impl RuleRunner for crate::eslint_parity::rules::import_x::no_duplicates::NoDuplicates {
+    const NODE_TYPES: Option<&AstTypesBitset> = None;
+    const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::RunOnce;
+}
+
+impl RuleRunner for crate::eslint_parity::rules::import_x::no_dynamic_require::NoDynamicRequire {
     const NODE_TYPES: Option<&AstTypesBitset> = None;
     const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::RunOnce;
 }

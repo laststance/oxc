@@ -264,6 +264,7 @@ pub(crate) mod import {
     pub mod no_default_export;
     pub mod no_deprecated;
     pub mod no_duplicates;
+    pub mod no_dynamic_require;
     pub mod no_import_module_exports;
     pub mod no_internal_modules;
     pub mod no_relative_packages;
@@ -297,6 +298,7 @@ pub(crate) mod import_x {
     pub mod no_default_export;
     pub mod no_deprecated;
     pub mod no_duplicates;
+    pub mod no_dynamic_require;
     pub mod no_import_module_exports;
     pub mod no_internal_modules;
     pub mod no_relative_packages;
