@@ -6957,6 +6957,11 @@ impl RuleRunner for crate::eslint_parity::rules::eslint_react::dom_no_void_eleme
     const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::Run;
 }
 
+impl RuleRunner for crate::eslint_parity::rules::eslint_react::exhaustive_deps::ExhaustiveDeps {
+    const NODE_TYPES: Option<&AstTypesBitset> = None;
+    const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::RunOnce;
+}
+
 impl RuleRunner
     for crate::eslint_parity::rules::eslint_react::jsx_no_children_prop::JsxNoChildrenProp
 {

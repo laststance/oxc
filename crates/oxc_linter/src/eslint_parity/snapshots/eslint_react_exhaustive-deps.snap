@@ -1,0 +1,45 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+2:16-2:23 React Hook useMemo does nothing when called with only one argument. Did you forget to pass an array of dependencies?
+10:6-10:19 React Hook useCallback has missing dependencies: 'free' and 'part'. Either include them or remove the dependency array.
+4:13-4:14 Assignments to the 'count' variable from inside React Hook useEffect will be lost after each render. To preserve the value over time, store it in a useRef Hook and keep the mutable value in the '.current' property. Otherwise, you can move this variable directly inside useEffect.
+4:6-4:8 React Hook useLayoutEffect has a missing dependency: 'value'. Either include it or remove the dependency array.
+2:47-2:49 React Hook useImperativeHandle has a missing dependency: 'value'. Either include it or remove the dependency array.
+2:13-4:4 Effect callbacks are synchronous to prevent race conditions. Put the async function inside:
+
+useEffect(() => {
+  async function fetchData() {
+    // You can await here
+    const response = await MyAPI.getData(someId);
+    // ...
+  }
+  fetchData();
+}, [someId]); // Or [] if effect doesn't need props or state
+
+Learn more about data fetching with Hooks: https://react.dev/link/hooks-data-fetching
+2:27-2:29 React Hook useMemo has a missing dependency: 'a'. Either include it or remove the dependency array.
+4:6-4:16 React Hook useEffect has an unnecessary dependency: 'bar'. Either exclude it or remove the dependency array. Outer scope values like 'bar' aren't valid dependencies because mutating them doesn't re-render the component.
+3:16-3:23 React Hook useMemo does nothing when called with only one argument. Did you forget to pass an array of dependencies?
+3:5-3:12 React Hook useMemo does nothing when called with only one argument. Did you forget to pass an array of dependencies?
+7:6-7:8 React Hook useMemo has a missing dependency: 'onClick'. Either include it or remove the dependency array.
+3:20-3:31 React Hook useCallback does nothing when called with only one argument. Did you forget to pass an array of dependencies?
+5:6-5:8 React Hook useEffect has a missing dependency: 'local'. Either include it or remove the dependency array.
+2:23-2:34 React Hook useCallback does nothing when called with only one argument. Did you forget to pass an array of dependencies?
+2:23-2:27 React Hook useEffect was passed a dependency list that is not an array literal. This means we can't statically verify whether you've passed the correct dependencies.
+5:6-5:8 React Hook React.useEffect has a missing dependency: 'local'. Either include it or remove the dependency array.
+2:41-2:46 React Hook useMemo has a missing dependency: 'bar'. Either include it or remove the dependency array.
+4:6-4:8 React Hook useDataEffect has missing dependencies: 'a' and 'b'. Either include them or remove the dependency array.
+2:24-2:31 React Hook useEffect has a spread element in its dependency array. This means we can't statically verify whether you've passed the correct dependencies.
+5:9-5:11 Assignments to the 'x' variable from inside React Hook useMemo will be lost after each render. To preserve the value over time, store it in a useRef Hook and keep the mutable value in the '.current' property. Otherwise, you can move this variable directly inside useMemo.
+2:25-2:32 React Hook useMemo does nothing when called with only one argument. Did you forget to pass an array of dependencies?
+2:3-2:12 React Hook useEffect requires an effect callback. Did you forget to pass a callback to the hook?
+11:6-11:19 React Hook useMemo has missing dependencies: 'free' and 'part'. Either include them or remove the dependency array.
+2:57-2:66 React Hook useCallback has a missing dependency: 'value'. Either include it or remove the dependency array.
+4:6-4:8 React Hook useEffect has missing dependencies: 'bar' and 'foo'. Either include them or remove the dependency array.
+4:6-4:8 React Hook useCustomEffect has a missing dependency: 'value'. Either include it or remove the dependency array.
+1:52-1:54 React Hook useMyEffect has a missing dependency: 'a'. Either include it or remove the dependency array.
+1:88-1:90 React Hook useMyEffect has a missing dependency: 'a'. Either include it or remove the dependency array.
+1:121-1:130 React Hook useEffect always requires dependencies. Please add a dependency array or an explicit `undefined`
+2:24-2:33 React Hook useEffect has a complex expression in the dependency array. Extract it to a separate variable so it can be statically checked.
+5:23-5:30 The ref value 'ref.current' will likely have changed by the time this effect cleanup function runs. If this ref points to a node rendered by React, copy 'ref.current' to a variable inside the effect, and use that variable in the cleanup function.
