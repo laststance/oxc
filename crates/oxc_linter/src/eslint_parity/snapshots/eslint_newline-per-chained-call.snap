@@ -1,0 +1,39 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+1:25-1:29 Expected line break before `.biz`.
+2:22-2:25 Expected line break before `.m4`.
+2:27-2:30 Expected line break before `.m5`.
+2:16-2:19 Expected line break before `.m6`.
+2:21-2:24 Expected line break before `.m7`.
+3:6-3:9 Expected line break before `.m5`.
+4:13-4:19 Expected line break before `.value`.
+1:14-1:22 Expected line break before `?.[foo2]`.
+1:24-1:32 Expected line break before `?.[foo3]`.
+1:19-1:25 Expected line break before `.value`.
+1:29-1:43 Expected line break before `['method' + n]`.
+1:45-3:15 Expected line break before `[aCondition ?`.
+1:14-1:19 Expected line break before `.baz`.
+1:22-1:27 Expected line break before `.quux`.
+1:10-2:10 Expected line break before `['foo' + `.
+16:3-16:6 Expected line break before `.on`.
+27:3-27:7 Expected line break before `.end`.
+1:13-1:19 Expected line break before `?.foo2`.
+1:22-1:28 Expected line break before `?.foo3`.
+1:12-1:14 Expected line break before `.d`.
+1:10-1:17 Expected line break before `[biz]`.
+1:16-1:24 Expected line break before `?.[foo2]`.
+1:26-1:34 Expected line break before `?.[foo3]`.
+2:20-2:27 Expected line break before `.filter`.
+2:32-2:38 Expected line break before `.value`.
+1:15-1:23 Expected line break before `?.[foo2]`.
+1:26-1:34 Expected line break before `?.[foo3]`.
+1:8-1:10 Expected line break before `.c`.
+1:14-1:20 Expected line break before `?.foo2`.
+1:22-1:28 Expected line break before `?.foo3`.
+1:10-1:29 Expected line break before `.biz`.
+1:12-1:16 Expected line break before `.biz`.
+1:12-1:18 Expected line break before `?.foo2`.
+1:20-1:26 Expected line break before `?.foo3`.
+1:14-1:21 Expected line break before `[a + b]`.
+1:26-1:35 Expected line break before `[c + d]`.

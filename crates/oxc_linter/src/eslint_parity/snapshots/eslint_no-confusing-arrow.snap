@@ -1,0 +1,18 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+1:9-1:27 Arrow function used ambiguously with a conditional expression.
+1:1-1:15 Arrow function used ambiguously with a conditional expression.
+1:9-1:29 Arrow function used ambiguously with a conditional expression.
+1:9-1:24 Arrow function used ambiguously with a conditional expression.
+1:9-1:24 Arrow function used ambiguously with a conditional expression.
+1:9-1:28 Arrow function used ambiguously with a conditional expression.
+1:9-1:23 Arrow function used ambiguously with a conditional expression.
+1:9-1:25 Arrow function used ambiguously with a conditional expression.
+1:1-1:15 Arrow function used ambiguously with a conditional expression.
+1:9-1:23 Arrow function used ambiguously with a conditional expression.
+1:9-1:23 Arrow function used ambiguously with a conditional expression.
+1:1-1:15 Arrow function used ambiguously with a conditional expression.
+1:9-1:28 Arrow function used ambiguously with a conditional expression.
+1:9-1:24 Arrow function used ambiguously with a conditional expression.
+1:9-1:29 Arrow function used ambiguously with a conditional expression.

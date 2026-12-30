@@ -4,6 +4,36 @@ use oxc_ast::Comment;
 use oxc_parser::{Kind, Token};
 use oxc_span::Span;
 
+/// A token or a comment, for the rules that walk both together.
+#[derive(Debug, Clone, Copy)]
+pub enum TokenOrComment<'c> {
+    Token(&'c Token),
+    Comment(&'c Comment),
+}
+
+impl TokenOrComment<'_> {
+    /// Range of either one, for rules that only need positions.
+    pub fn span(self) -> Span {
+        match self {
+            Self::Token(token) => token.span(),
+            Self::Comment(comment) => comment.span,
+        }
+    }
+
+    /// Kind of the token, or `None` for a comment.
+    pub fn kind(self) -> Option<Kind> {
+        match self {
+            Self::Token(token) => Some(token.kind()),
+            Self::Comment(_) => None,
+        }
+    }
+
+    /// Whether this is a `//` comment, which some spacing checks leave alone.
+    pub fn is_line_comment(self) -> bool {
+        matches!(self, Self::Comment(comment) if comment.is_line())
+    }
+}
+
 /// Tokens, comments and lines of a file, with the lookups that ESLint's `SourceCode` offers.
 ///
 /// Rules about spacing and punctuation read this, because the AST holds no tokens.
@@ -43,6 +73,25 @@ impl<'c> SourceCode<'c> {
 
     pub fn comments(&self) -> &'c [Comment] {
         self.comments
+    }
+
+    /// Tokens and comments in source order, which ESLint calls `tokensAndComments`.
+    pub fn tokens_and_comments(
+        &self,
+    ) -> impl Iterator<Item = TokenOrComment<'c>> + Clone + use<'c> {
+        let mut tokens = self.tokens.iter().peekable();
+        let mut comments = self.comments.iter().peekable();
+        std::iter::from_fn(move || {
+            let comment_is_next = match (tokens.peek(), comments.peek()) {
+                (Some(token), Some(comment)) => comment.span.start < token.start(),
+                (token, _) => token.is_none(),
+            };
+            if comment_is_next {
+                comments.next().map(TokenOrComment::Comment)
+            } else {
+                tokens.next().map(TokenOrComment::Token)
+            }
+        })
     }
 
     /// Tokens that lie fully inside `span`.
@@ -171,8 +220,12 @@ impl<'c> SourceCode<'c> {
         self.text[start as usize..offset as usize].encode_utf16().count()
     }
 
+    /// Whether no line break lies between two offsets.
+    ///
+    /// Scans only the text between them, because a rule that runs per node creates a new
+    /// `SourceCode` each time and must not index every line of the file again.
     pub fn is_same_line(&self, a: u32, b: u32) -> bool {
-        self.line_of(a) == self.line_of(b)
+        !self.text[a.min(b) as usize..a.max(b) as usize].contains(is_line_break)
     }
 
     /// Span of a zero-based line without its line break.
@@ -186,6 +239,20 @@ impl<'c> SourceCode<'c> {
         Span::new(start, start + trimmed.len() as u32)
     }
 
+    /// Each line without its break, as in ESLint's `SourceCode.lines`, with its start offset.
+    ///
+    /// The byte order mark is not part of the first line, because ESLint removes it.
+    pub fn lines(&self) -> impl Iterator<Item = (u32, &'c str)> {
+        (0..self.line_count()).map(|line| {
+            let span = self.line_span(line);
+            let text = self.text_of(span);
+            match text.strip_prefix('\u{feff}') {
+                Some(stripped) if line == 0 => (span.start + 3, stripped),
+                _ => (span.start, text),
+            }
+        })
+    }
+
     pub fn line_count(&self) -> usize {
         self.line_starts().len()
     }
@@ -194,6 +261,11 @@ impl<'c> SourceCode<'c> {
     fn end(&self) -> u32 {
         self.text.len() as u32
     }
+}
+
+/// Whether ESLint ends a line at this character.
+pub fn is_line_break(char: char) -> bool {
+    matches!(char, '\n' | '\r' | '\u{2028}' | '\u{2029}')
 }
 
 /// Matches `\s` in a JavaScript regular expression.

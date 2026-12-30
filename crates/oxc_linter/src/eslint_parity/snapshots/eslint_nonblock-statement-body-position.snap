@@ -1,0 +1,22 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+3:21-3:27 Expected no linebreak before this statement.
+5:21-5:27 Expected no linebreak before this statement.
+3:21-3:27 Expected no linebreak before this statement.
+1:10-1:16 Expected a linebreak before this statement.
+3:21-3:27 Expected no linebreak before this statement.
+2:26-2:32 Expected a linebreak before this statement.
+3:22-3:28 Expected a linebreak before this statement.
+1:18-1:24 Expected a linebreak before this statement.
+1:4-1:10 Expected a linebreak before this statement.
+3:21-3:27 Expected no linebreak before this statement.
+1:10-1:16 Expected a linebreak before this statement.
+1:13-1:19 Expected a linebreak before this statement.
+1:4-1:10 Expected a linebreak before this statement.
+3:21-3:27 Expected no linebreak before this statement.
+1:13-1:19 Expected a linebreak before this statement.
+3:21-3:27 Expected no linebreak before this statement.
+3:21-3:27 Expected no linebreak before this statement.
+3:21-3:27 Expected no linebreak before this statement.
+1:18-1:24 Expected a linebreak before this statement.

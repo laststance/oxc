@@ -1,0 +1,44 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+1:17-1:18 Trailing spaces not allowed.
+1:1-1:6 Trailing spaces not allowed.
+1:11-1:17 Trailing spaces not allowed.
+3:7-3:9 Trailing spaces not allowed.
+1:1-1:6 Trailing spaces not allowed.
+1:25-1:27 Trailing spaces not allowed.
+4:16-4:20 Trailing spaces not allowed.
+1:3-1:4 Trailing spaces not allowed.
+2:24-2:25 Trailing spaces not allowed.
+1:1-1:2 Trailing spaces not allowed.
+1:26-1:27 Trailing spaces not allowed.
+4:7-4:9 Trailing spaces not allowed.
+5:1-5:2 Trailing spaces not allowed.
+1:9-1:10 Trailing spaces not allowed.
+1:11-1:12 Trailing spaces not allowed.
+2:8-2:9 Trailing spaces not allowed.
+1:15-1:17 Trailing spaces not allowed.
+4:16-4:20 Trailing spaces not allowed.
+1:34-1:35 Trailing spaces not allowed.
+1:11-1:12 Trailing spaces not allowed.
+2:4-2:5 Trailing spaces not allowed.
+1:6-1:7 Trailing spaces not allowed.
+1:1-1:5 Trailing spaces not allowed.
+2:8-2:9 Trailing spaces not allowed.
+1:11-1:17 Trailing spaces not allowed.
+2:8-2:9 Trailing spaces not allowed.
+1:11-1:12 Trailing spaces not allowed.
+1:1-1:2 Trailing spaces not allowed.
+4:9-4:13 Trailing spaces not allowed.
+3:7-3:9 Trailing spaces not allowed.
+2:8-2:9 Trailing spaces not allowed.
+1:11-1:12 Trailing spaces not allowed.
+3:8-3:9 Trailing spaces not allowed.
+4:7-4:9 Trailing spaces not allowed.
+2:25-2:27 Trailing spaces not allowed.
+1:15-1:18 Trailing spaces not allowed.
+2:15-2:17 Trailing spaces not allowed.
+4:16-4:20 Trailing spaces not allowed.
+1:11-1:12 Trailing spaces not allowed.
+2:8-2:9 Trailing spaces not allowed.
+1:20-1:21 Trailing spaces not allowed.
