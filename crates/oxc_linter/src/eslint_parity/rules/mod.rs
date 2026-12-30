@@ -277,4 +277,5 @@ pub(crate) mod storybook {
 }
 pub(crate) mod typescript {
     pub mod no_inferrable_types;
+    pub mod no_misused_new;
 }

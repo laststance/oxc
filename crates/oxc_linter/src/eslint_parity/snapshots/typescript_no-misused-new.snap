@@ -1,0 +1,17 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+3:3-3:13 Interfaces cannot be constructed, only classes.
+1:12-1:32 Interfaces cannot be constructed, only classes.
+1:33-1:55 Interfaces cannot be constructed, only classes.
+1:56-1:82 Interfaces cannot be constructed, only classes.
+3:3-3:23 Interfaces cannot be constructed, only classes.
+3:3-3:23 Interfaces cannot be constructed, only classes.
+1:30-1:45 Class cannot have method named `new`.
+3:3-3:21 Interfaces cannot be constructed, only classes.
+3:3-3:19 Interfaces cannot be constructed, only classes.
+1:47-1:70 Class cannot have method named `new`.
+3:3-3:12 Class cannot have method named `new`.
+1:15-1:24 Interfaces cannot be constructed, only classes.
+1:25-1:43 Interfaces cannot be constructed, only classes.
+1:44-1:64 Interfaces cannot be constructed, only classes.
