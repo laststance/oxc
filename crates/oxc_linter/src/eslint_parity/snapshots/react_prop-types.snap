@@ -224,6 +224,10 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 5:28-5:32 'name' is missing in props validation
 3:12-3:14 'id' is missing in props validation
 5:47-5:53 'source' is missing in props validation
+16:39-16:40 'toString.a' is missing in props validation
+16:44-16:48 '1' is missing in props validation
+16:50-16:58 'c-d' is missing in props validation
+16:112-16:113 'x' is missing in props validation
 3:25-3:29 'a.nope' is missing in props validation
 4:66-4:74 'lastname' is missing in props validation
 4:25-4:29 'a.b.nope' is missing in props validation
@@ -247,6 +251,10 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 5:61-5:69 'lastname' is missing in props validation
 6:25-6:33 'username' is missing in props validation
 2:41-2:45 'text' is missing in props validation
+1:39-1:40 'toString.a' is missing in props validation
+1:44-1:48 '1' is missing in props validation
+1:50-1:58 'c-d' is missing in props validation
+1:112-1:113 'x' is missing in props validation
 5:13-5:16 'foo.baz' is missing in props validation
 4:26-4:29 'bar' is missing in props validation
 2:41-2:45 'text' is missing in props validation
@@ -339,6 +347,10 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 15:33-15:36 'prop$.events.map' is missing in props validation
 4:31-4:35 'type' is missing in props validation
 4:41-4:44 'foo.baz' is missing in props validation
+24:39-24:40 'toString.a' is missing in props validation
+24:44-24:48 '1' is missing in props validation
+24:50-24:58 'c-d' is missing in props validation
+24:112-24:113 'x' is missing in props validation
 4:36-4:39 'zoo' is missing in props validation
 2:43-2:57 'cryptoCurrency' is missing in props validation
 4:21-4:25 'name' is missing in props validation

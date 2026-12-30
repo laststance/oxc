@@ -1,0 +1,88 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+1:44-1:56 To prevent re-computation, consider using lazy initial state for useState calls that involve function calls. Ex: 'useState(() => getValue())'.
+1:45-1:55 To prevent re-computation, consider using lazy initial state for useState calls that involve function calls. Ex: 'useState(() => getValue())'.
+2:3-2:14 useState should be destructured into a value and setter pair, e.g., const [state, setState] = useState(...).
+2:17-2:24 The setter should be named 'set' followed by the capitalized state variable name, e.g., 'setState' for 'state'.
+4:10-4:27 useState should be destructured into a value and setter pair, e.g., const [state, setState] = useState(...).
+1:44-1:53 To prevent re-computation, consider using lazy initial state for useState calls that involve function calls. Ex: 'useState(() => getValue())'.
+4:10-4:27 useState should be destructured into a value and setter pair, e.g., const [state, setState] = useState(...).
+1:44-1:54 To prevent re-computation, consider using lazy initial state for useState calls that involve function calls. Ex: 'useState(() => getValue())'.
+1:44-1:54 To prevent re-computation, consider using lazy initial state for useState calls that involve function calls. Ex: 'useState(() => getValue())'.
+2:25-2:36 useState should be destructured into a value and setter pair, e.g., const [state, setState] = useState(...).
+1:26-1:27 The setter should be named 'set' followed by the capitalized state variable name, e.g., 'setState' for 'state'.
+1:40-1:45 To prevent re-computation, consider using lazy initial state for useState calls that involve function calls. Ex: 'useState(() => getValue())'.
+1:75-1:113 To prevent re-computation, consider using lazy initial state for useState calls that involve function calls. Ex: 'useState(() => getValue())'.
+1:123-1:128 useState should be destructured into a value and setter pair, e.g., const [state, setState] = useState(...).
+1:167-1:175 useState should be destructured into a value and setter pair, e.g., const [state, setState] = useState(...).
+1:200-1:204 The setter should be named 'set' followed by the capitalized state variable name, e.g., 'setState' for 'state'.
+1:22-1:23 useState should be destructured into a value and setter pair, e.g., const [state, setState] = useState(...).
+1:43-1:50 To prevent re-computation, consider using lazy initial state for useState calls that involve function calls. Ex: 'useState(() => getValue())'.
+1:177-1:180 To prevent re-computation, consider using lazy initial state for useState calls that involve function calls. Ex: 'useState(() => getValue())'.
+1:221-1:225 The setter should be named 'set' followed by the capitalized state variable name, e.g., 'setState' for 'state'.
+1:252-1:262 useState should be destructured into a value and setter pair, e.g., const [state, setState] = useState(...).
+1:270-1:275 useState should be destructured into a value and setter pair, e.g., const [state, setState] = useState(...).
+1:296-1:302 useState should be destructured into a value and setter pair, e.g., const [state, setState] = useState(...).
+1:321-1:331 useState should be destructured into a value and setter pair, e.g., const [state, setState] = useState(...).
+1:60-1:69 To prevent re-computation, consider using lazy initial state for useState calls that involve function calls. Ex: 'useState(() => getValue())'.
+1:48-1:56 To prevent re-computation, consider using lazy initial state for useState calls that involve function calls. Ex: 'useState(() => getValue())'.
+1:60-1:63 To prevent re-computation, consider using lazy initial state for useState calls that involve function calls. Ex: 'useState(() => getValue())'.
+4:17-4:28 The setter should be named 'set' followed by the capitalized state variable name, e.g., 'setState' for 'state'.
+4:17-4:28 The setter should be named 'set' followed by the capitalized state variable name, e.g., 'setState' for 'state'.
+1:53-1:57 To prevent re-computation, consider using lazy initial state for useState calls that involve function calls. Ex: 'useState(() => getValue())'.
+1:47-1:56 To prevent re-computation, consider using lazy initial state for useState calls that involve function calls. Ex: 'useState(() => getValue())'.
+4:10-4:27 useState should be destructured into a value and setter pair, e.g., const [state, setState] = useState(...).
+1:52-1:61 To prevent re-computation, consider using lazy initial state for useState calls that involve function calls. Ex: 'useState(() => getValue())'.
+1:52-1:62 To prevent re-computation, consider using lazy initial state for useState calls that involve function calls. Ex: 'useState(() => getValue())'.
+4:3-4:20 useState should be destructured into a value and setter pair, e.g., const [state, setState] = useState(...).
+1:16-1:25 To prevent re-computation, consider using lazy initial state for useState calls that involve function calls. Ex: 'useState(() => getValue())'.
+2:3-2:20 useState should be destructured into a value and setter pair, e.g., const [state, setState] = useState(...).
+2:9-2:21 useState should be destructured into a value and setter pair, e.g., const [state, setState] = useState(...).
+1:48-1:57 To prevent re-computation, consider using lazy initial state for useState calls that involve function calls. Ex: 'useState(() => getValue())'.
+2:17-2:20 The setter should be named 'set' followed by the capitalized state variable name, e.g., 'setState' for 'state'.
+1:47-1:55 To prevent re-computation, consider using lazy initial state for useState calls that involve function calls. Ex: 'useState(() => getValue())'.
+1:58-1:68 To prevent re-computation, consider using lazy initial state for useState calls that involve function calls. Ex: 'useState(() => getValue())'.
+1:45-1:48 To prevent re-computation, consider using lazy initial state for useState calls that involve function calls. Ex: 'useState(() => getValue())'.
+1:50-1:53 To prevent re-computation, consider using lazy initial state for useState calls that involve function calls. Ex: 'useState(() => getValue())'.
+1:49-1:59 To prevent re-computation, consider using lazy initial state for useState calls that involve function calls. Ex: 'useState(() => getValue())'.
+2:13-2:15 The setter should be named 'set' followed by the capitalized state variable name, e.g., 'setState' for 'state'.
+1:44-1:62 To prevent re-computation, consider using lazy initial state for useState calls that involve function calls. Ex: 'useState(() => getValue())'.
+1:52-1:61 To prevent re-computation, consider using lazy initial state for useState calls that involve function calls. Ex: 'useState(() => getValue())'.
+1:48-1:58 To prevent re-computation, consider using lazy initial state for useState calls that involve function calls. Ex: 'useState(() => getValue())'.
+1:50-1:60 To prevent re-computation, consider using lazy initial state for useState calls that involve function calls. Ex: 'useState(() => getValue())'.
+4:42-4:53 To prevent re-computation, consider using lazy initial state for useState calls that involve function calls. Ex: 'useState(() => getValue())'.
+2:9-2:13 useState should be destructured into a value and setter pair, e.g., const [state, setState] = useState(...).
+2:9-2:13 useState should be destructured into a value and setter pair, e.g., const [state, setState] = useState(...).
+1:52-1:62 To prevent re-computation, consider using lazy initial state for useState calls that involve function calls. Ex: 'useState(() => getValue())'.
+4:55-4:65 To prevent re-computation, consider using lazy initial state for useState calls that involve function calls. Ex: 'useState(() => getValue())'.
+1:44-1:55 To prevent re-computation, consider using lazy initial state for useState calls that involve function calls. Ex: 'useState(() => getValue())'.
+1:45-1:54 To prevent re-computation, consider using lazy initial state for useState calls that involve function calls. Ex: 'useState(() => getValue())'.
+1:51-1:60 To prevent re-computation, consider using lazy initial state for useState calls that involve function calls. Ex: 'useState(() => getValue())'.
+1:44-1:47 To prevent re-computation, consider using lazy initial state for useState calls that involve function calls. Ex: 'useState(() => getValue())'.
+1:51-1:60 To prevent re-computation, consider using lazy initial state for useState calls that involve function calls. Ex: 'useState(() => getValue())'.
+1:44-1:53 To prevent re-computation, consider using lazy initial state for useState calls that involve function calls. Ex: 'useState(() => getValue())'.
+1:49-1:59 To prevent re-computation, consider using lazy initial state for useState calls that involve function calls. Ex: 'useState(() => getValue())'.
+2:17-2:25 The setter should be named 'set' followed by the capitalized state variable name, e.g., 'setState' for 'state'.
+1:49-1:61 To prevent re-computation, consider using lazy initial state for useState calls that involve function calls. Ex: 'useState(() => getValue())'.
+1:49-1:59 To prevent re-computation, consider using lazy initial state for useState calls that involve function calls. Ex: 'useState(() => getValue())'.
+4:17-4:25 The setter should be named 'set' followed by the capitalized state variable name, e.g., 'setState' for 'state'.
+1:44-1:53 To prevent re-computation, consider using lazy initial state for useState calls that involve function calls. Ex: 'useState(() => getValue())'.
+1:44-1:56 To prevent re-computation, consider using lazy initial state for useState calls that involve function calls. Ex: 'useState(() => getValue())'.
+1:57-1:66 To prevent re-computation, consider using lazy initial state for useState calls that involve function calls. Ex: 'useState(() => getValue())'.
+1:45-1:55 To prevent re-computation, consider using lazy initial state for useState calls that involve function calls. Ex: 'useState(() => getValue())'.
+2:14-2:15 The setter should be named 'set' followed by the capitalized state variable name, e.g., 'setState' for 'state'.
+1:53-1:63 To prevent re-computation, consider using lazy initial state for useState calls that involve function calls. Ex: 'useState(() => getValue())'.
+4:18-4:26 The setter should be named 'set' followed by the capitalized state variable name, e.g., 'setState' for 'state'.
+3:11-3:22 useState should be destructured into a value and setter pair, e.g., const [state, setState] = useState(...).
+1:44-1:58 To prevent re-computation, consider using lazy initial state for useState calls that involve function calls. Ex: 'useState(() => getValue())'.
+1:50-1:57 To prevent re-computation, consider using lazy initial state for useState calls that involve function calls. Ex: 'useState(() => getValue())'.
+2:20-2:29 To prevent re-computation, consider using lazy initial state for useState calls that involve function calls. Ex: 'useState(() => getValue())'.
+4:17-4:28 The setter should be named 'set' followed by the capitalized state variable name, e.g., 'setState' for 'state'.
+1:51-1:60 To prevent re-computation, consider using lazy initial state for useState calls that involve function calls. Ex: 'useState(() => getValue())'.
+1:53-1:60 To prevent re-computation, consider using lazy initial state for useState calls that involve function calls. Ex: 'useState(() => getValue())'.
+2:16-2:27 useState should be destructured into a value and setter pair, e.g., const [state, setState] = useState(...).
+1:51-1:60 To prevent re-computation, consider using lazy initial state for useState calls that involve function calls. Ex: 'useState(() => getValue())'.
+1:63-1:72 To prevent re-computation, consider using lazy initial state for useState calls that involve function calls. Ex: 'useState(() => getValue())'.
+1:44-1:54 To prevent re-computation, consider using lazy initial state for useState calls that involve function calls. Ex: 'useState(() => getValue())'.
+1:48-1:58 To prevent re-computation, consider using lazy initial state for useState calls that involve function calls. Ex: 'useState(() => getValue())'.

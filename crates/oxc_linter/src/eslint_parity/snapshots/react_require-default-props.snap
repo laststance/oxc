@@ -124,6 +124,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 10:13-10:34 propType "bar" is not required, but has no corresponding defaultProps declaration.
 6:11-6:32 propType "foo" is not required, but has no corresponding defaultProps declaration.
 3:11-3:30 propType "a" is not required, but has no corresponding defaultProps declaration.
+1:31-1:42 propType "b" is not required, but has no corresponding defaultProps declaration.
 7:13-7:34 propType "foo" is not required, but has no corresponding defaultProps declaration.
 2:9-4:10 Don’t use defaultProps with function components.
 1:1-1:60 Don’t use defaultProps with function components.

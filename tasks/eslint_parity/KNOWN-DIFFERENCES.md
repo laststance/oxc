@@ -10,7 +10,10 @@ These come from the parser or the CLI, so no rule can remove them. Differences o
 | `await (x)` at the top of a TypeScript file without imports, linted with types | TypeScript reads a call of `await`. Another `await x` in the file does not change that. | Reads a call too, but not if the file also has an `await x`. The comparison counts such a program as one that Oxc cannot parse. |
 | Rules that read types | TypeScript 6.0.3, the version that typescript-eslint supports | `tsrs`, which follows TypeScript 7. It ships other `lib.*.d.ts` files, gives up at another place when a type depends on itself, and reads `let x = ([])` as `never[]` in place of `any[]`. The comparison uses the files of version 6, and generated programs avoid the other two. |
 | Flow syntax | Works with the Babel or Hermes parser | Not supported, Oxc does not parse Flow |
-| Code that TypeScript rejects but typescript-eslint parses, such as `<div style={} />` | Runs the rules | Reports the parse error |
+| Code that TypeScript rejects but typescript-eslint parses, such as `class A { foo() {} foo() {} }` | Runs the rules | Runs the rules too, except where the parser of Oxc stops in the middle of the file, as in `x?.a = 1` |
+| `/* eslint semi: "error" */` in a file | Turns the rule on for the file | Reads rules and options from the config file only. `/* eslint-disable */` comments and `/* global */` work. |
+| `// oxlint-disable-line` | Plain text | Works like `// eslint-disable-line`, and takes rule names without the plugin |
+| Half of an emoji in a string, such as `"\ud800"`, in a message or a key | Prints it as it is | Prints its number, and can give no fix where ESLint does, or the other way around |
 | `languageOptions.sourceType: "script"` for a `.js` file | Reads a script | Reads a module first, and a script only if that fails |
 | `languageOptions.ecmaVersion` | Some rules follow it | Rules read `settings.languageOptions.ecmaVersion` |
 | Top-level `await (` before other statements in a TypeScript file without imports | The TypeScript parser can list a statement twice, so a rule reports it twice | Reports it once |

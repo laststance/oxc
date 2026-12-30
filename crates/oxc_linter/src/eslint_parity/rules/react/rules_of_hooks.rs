@@ -69,7 +69,7 @@ impl Rule for RulesOfHooks {
     }
 
     fn run_once(&self, ctx: &LintContext<'_>) {
-        let additional_effect_hooks = ctx
+        let pattern = ctx
             .settings()
             .json
             .as_ref()
@@ -77,7 +77,15 @@ impl Rule for RulesOfHooks {
                 settings.get("react-hooks")?.get("additionalEffectHooks")?.as_str()
             })
             .and_then(|pattern| EcmaRegex::new(pattern, "").ok());
-        check(ctx, &Variant { sees_through_assertions: false, additional_effect_hooks });
+        let is_additional_effect_hook =
+            |name: &str| pattern.as_ref().is_some_and(|pattern| pattern.is_match(name));
+        check(
+            ctx,
+            &Variant {
+                sees_through_assertions: false,
+                is_additional_effect_hook: &is_additional_effect_hook,
+            },
+        );
     }
 }
 

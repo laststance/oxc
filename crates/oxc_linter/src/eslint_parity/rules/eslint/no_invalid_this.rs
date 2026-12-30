@@ -90,6 +90,15 @@ impl Rule for NoInvalidThis {
 
     fn run<'a>(&self, node: &AstNode<'a>, ctx: &LintContext<'a>) {
         let AstKind::ThisExpression(this) = node.kind() else { return };
+        // `this` in `<this.component />` is a `JSXIdentifier` in ESTree
+        if matches!(
+            ctx.nodes().parent_kind(node.id()),
+            AstKind::JSXMemberExpression(_)
+                | AstKind::JSXOpeningElement(_)
+                | AstKind::JSXClosingElement(_)
+        ) {
+            return;
+        }
         // Find the code that `this` belongs to. Arrow functions take it from the code around them.
         let mut child = node.id();
         for around in ctx.nodes().ancestors(node.id()) {

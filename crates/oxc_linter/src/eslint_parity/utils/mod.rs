@@ -18,6 +18,7 @@ pub mod eslint_react;
 pub mod eslint_react_dom;
 pub mod eslint_react_dom_web_api;
 pub mod eslint_react_types;
+pub mod eslint_react_values;
 pub mod eslint_spacing;
 pub mod esquery;
 pub mod estree;
