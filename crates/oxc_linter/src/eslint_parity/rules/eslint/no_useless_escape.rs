@@ -16,6 +16,7 @@ use oxc_span::{GetSpan, Span};
 use crate::{
     AstNode,
     context::LintContext,
+    eslint_parity::utils::estree_nodes::is_static_block_directive,
     fixer::RuleFixer,
     rule::{DefaultRuleConfig, Rule},
 };
@@ -296,6 +297,11 @@ impl Rule for NoUselessEscape {
                     // JSX has no escapes
                     AstKind::JSXAttribute(_) => return,
                     AstKind::Directive(_) => Offer::DoubleItInDirective,
+                    AstKind::ExpressionStatement(_)
+                        if is_static_block_directive(ctx.nodes().parent_id(node.id()), ctx) =>
+                    {
+                        Offer::DoubleItInDirective
+                    }
                     _ => Offer::DoubleIt,
                 };
                 for_each_escape(text, |at, escaped| {

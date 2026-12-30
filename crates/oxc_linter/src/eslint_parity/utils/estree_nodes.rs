@@ -5,7 +5,7 @@
 
 use oxc_ast::{
     AstKind,
-    ast::{Argument, Expression, FunctionType, MemberExpression},
+    ast::{Argument, Expression, FunctionType, MemberExpression, Statement},
 };
 use oxc_semantic::{AstNode, NodeId};
 use oxc_span::GetSpan;
@@ -102,4 +102,24 @@ pub fn is_assigned_member(member: NodeId, ctx: &LintContext) -> bool {
         }
         _ => false,
     }
+}
+
+/// Whether the TypeScript parser reads the statement as a directive of a `static` block.
+///
+/// ESLint's own parser and Oxc only know directives of files and functions. Rules that treat
+/// directives in their own way call it next to a check for `AstKind::Directive`.
+pub fn is_static_block_directive(statement: NodeId, ctx: &LintContext) -> bool {
+    ctx.source_type().is_typescript()
+        && matches!(
+            ctx.nodes().parent_kind(statement),
+            AstKind::StaticBlock(block) if block
+                .body
+                .iter()
+                .take_while(|statement| matches!(
+                    statement,
+                    Statement::ExpressionStatement(it)
+                        if matches!(it.expression, Expression::StringLiteral(_))
+                ))
+                .any(|other| other.node_id() == statement)
+        )
 }
