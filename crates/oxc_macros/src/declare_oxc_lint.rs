@@ -318,6 +318,7 @@ pub fn declare_oxc_lint(metadata: LintRuleMeta) -> TokenStream {
     let plugin = match plugin.as_str() {
         "browser_security" => "browser-security",
         "eslint_react" => "@eslint-react",
+        "import_x" => "import-x",
         "laststance_react_next" => "@laststance/react-next",
         "react_you_might_not_need_an_effect" => "react-you-might-not-need-an-effect",
         "sort_keys_custom_order" => "sort-keys-custom-order",

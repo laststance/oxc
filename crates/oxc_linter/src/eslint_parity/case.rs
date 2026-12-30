@@ -50,6 +50,10 @@ pub struct Case {
     /// setting, and `eslintParity` reads every file as a module first.
     #[serde(default)]
     pub script: bool,
+    /// npm name of the original, if its tests read files. They are in `eslint_parity_files/`, and
+    /// the case names that folder `/recorded-files`.
+    #[serde(default)]
+    pub files: Option<String>,
     /// Rules that read other files need the module graph.
     #[serde(default)]
     pub cross_module: bool,
@@ -59,6 +63,60 @@ pub struct Case {
     /// The rule reads types of this TypeScript project.
     #[serde(default)]
     pub typed: Option<TypedProject>,
+}
+
+/// What a case calls the folder of the files that it reads.
+const FILES_ROOT: &str = "/recorded-files";
+
+impl Case {
+    /// Gives a case with files the real paths of this machine.
+    ///
+    /// `lint` calls it, and `Self::with_recorded_paths` turns the reports back.
+    fn with_real_paths(&self) -> Self {
+        let Some(package) = &self.files else { return self.clone() };
+        let cwd =
+            Path::new(env!("CARGO_MANIFEST_DIR")).join("eslint_parity_files").join(package);
+        let folder = cwd.to_string_lossy();
+        let expand = |value: &Value| {
+            serde_json::from_str(&value.to_string().replace(FILES_ROOT, &folder)).unwrap()
+        };
+        Self {
+            code: self.code.replace(FILES_ROOT, &folder),
+            options: self.options.iter().map(expand).collect(),
+            settings: expand(&self.settings),
+            cwd: cwd.clone(),
+            ..self.clone()
+        }
+    }
+
+    /// Names the folder in the reports of a case as the case itself does.
+    fn with_recorded_paths(&self, mut outcome: Outcome) -> Outcome {
+        if self.files.is_none() {
+            return outcome;
+        }
+        let Outcome::Reports { reports } = &mut outcome else { return outcome };
+        let folder = self.cwd.to_string_lossy();
+        let lines: Vec<&str> = self.code.split('\n').collect();
+        // Each path in front of a column moves it by the same distance
+        let distance = u32::try_from(folder.len() - FILES_ROOT.len()).unwrap();
+        let shorten = |line: u32, column: u32| {
+            let line = lines.get(line as usize - 1).copied().unwrap_or_default();
+            let before = line.char_indices().nth(column as usize - 1).map_or(line.len(), |(at, _)| at);
+            let paths = line[..before].matches(folder.as_ref()).count();
+            column - distance * u32::try_from(paths).unwrap()
+        };
+        for report in reports {
+            report.column = shorten(report.line, report.column);
+            report.end_column = shorten(report.end_line, report.end_column);
+            let texts = std::iter::once(&mut report.message)
+                .chain(&mut report.fixed)
+                .chain(report.suggestions.iter_mut().flat_map(|it| [&mut it.message, &mut it.fixed]));
+            for text in texts {
+                *text = text.replace(folder.as_ref(), FILES_ROOT);
+            }
+        }
+        outcome
+    }
 }
 
 /// The project that a typed case adds its code to.
@@ -298,10 +356,12 @@ fn describe_all(case: &Case, mut messages: Vec<Message>) -> Outcome {
 /// `tasks/eslint_parity` calls it for the comparison tables, and every parity rule's test calls
 /// it for that rule's recorded cases.
 pub fn lint(case: &Case) -> Outcome {
+    let case = &case.with_real_paths();
     let path = case.cwd.join(&case.path);
-    build_config(case)
+    let outcome = build_config(case)
         .and_then(|(config, plugins)| lint_syntax(case, &path, config, plugins))
-        .map_or_else(|outcome| outcome, |(messages, _)| describe_all(case, messages))
+        .map_or_else(|outcome| outcome, |(messages, _)| describe_all(case, messages));
+    case.with_recorded_paths(outcome)
 }
 
 /// Whether the rule of a typed case runs in the separate type-aware process.
