@@ -251,6 +251,10 @@ fn build_config(case: &Case) -> Result<(Config, ExternalPluginStore), Outcome> {
     if case.eslint_parity {
         config["options"] = json!({ "eslintParity": true });
     }
+    read_config(config)
+}
+
+fn read_config(config: serde_json::Value) -> Result<(Config, ExternalPluginStore), Outcome> {
     let refused = |config: String| Outcome::Config { config };
     let oxlintrc = Oxlintrc::deserialize(config).map_err(|error| refused(error.to_string()))?;
     let mut plugins = ExternalPluginStore::default();
@@ -375,8 +379,10 @@ pub fn lint_typed(cases: &[Case]) -> Vec<Outcome> {
     }
 
     let cwd = cases.first().map(|case| case.cwd.clone()).unwrap_or_default();
-    let mut plugins = ExternalPluginStore::default();
-    let base = ConfigStoreBuilder::empty().build(&mut plugins).expect("an empty config is valid");
+    // Each case has its own config for its rule, but this option only counts in the root config
+    let is_parity = cases.first().is_some_and(|case| case.eslint_parity);
+    let base = json!({ "categories": {}, "options": { "eslintParity": is_parity } });
+    let Ok((base, plugins)) = read_config(base) else { unreachable!("the config is valid") };
     let mut messages: FxHashMap<PathBuf, Result<Vec<Message>, String>> = FxHashMap::default();
     let config = ConfigStore::new(base, configs, plugins);
     let options = LintOptions { fix: FixKind::All, ..LintOptions::default() };
