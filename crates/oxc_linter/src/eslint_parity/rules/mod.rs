@@ -295,6 +295,7 @@ pub(crate) mod react {
     pub mod error_boundaries;
     pub mod exhaustive_deps;
     pub mod exhaustive_effect_dependencies;
+    pub mod fbt;
     pub mod gating;
     pub mod globals;
     pub mod hooks;
