@@ -132,6 +132,8 @@ function compilerOptions(code) {
       value = raw;
     }
     if (key === "flow" || key === "skip") continue;
+    // A bare flag stands for the compiler's test default, which is an empty list here
+    if (key === "validateNoCapitalizedCalls" && value === true) value = [];
     if (COMPILER_KEYS.has(key)) options[key] = value;
     else options.environment[key] = value;
   }
@@ -153,7 +155,7 @@ function readPrograms({ programs }, clone, rules) {
     const typescript = /\.tsx?$/.test(file);
     return names.map((rule) => {
       const identity = {
-        rule, code, options: compilerOptions(code), filename: basename(file), settings: {},
+        rule, code, options: rules[rule].meta.schema?.length > 0 ? compilerOptions(code) : [], filename: basename(file), settings: {},
         language: { ...(typescript && { parser: "@typescript-eslint/parser" }), jsx: !file.endsWith(".ts"), sourceType: "module", globals: {}, env: {}, typed: false, parserOptions: {} },
       };
       const id = createHash("sha256").update(JSON.stringify(identity)).digest("hex").slice(0, 16);
