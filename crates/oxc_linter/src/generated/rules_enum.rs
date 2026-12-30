@@ -22,6 +22,7 @@ pub use crate::eslint_parity::rules::browser_security::no_websocket_innerhtml::N
 pub use crate::eslint_parity::rules::browser_security::no_worker_message_innerhtml::NoWorkerMessageInnerhtml as EslintParityBrowserSecurityNoWorkerMessageInnerhtml;
 pub use crate::eslint_parity::rules::browser_security::require_css_escape::RequireCssEscape as EslintParityBrowserSecurityRequireCssEscape;
 pub use crate::eslint_parity::rules::browser_security::require_postmessage_origin_check::RequirePostmessageOriginCheck as EslintParityBrowserSecurityRequirePostmessageOriginCheck;
+pub use crate::eslint_parity::rules::browser_security::require_websocket_wss::RequireWebsocketWss as EslintParityBrowserSecurityRequireWebsocketWss;
 pub use crate::eslint_parity::rules::eslint::no_debugger::NoDebugger as EslintParityEslintNoDebugger;
 pub use crate::eslint_parity::rules::eslint::rest_spread_spacing::RestSpreadSpacing as EslintParityEslintRestSpreadSpacing;
 #[cfg(feature = "ruledocs")]
@@ -1851,6 +1852,7 @@ pub enum RuleEnum {
     EslintParityBrowserSecurityRequirePostmessageOriginCheck(
         EslintParityBrowserSecurityRequirePostmessageOriginCheck,
     ),
+    EslintParityBrowserSecurityRequireWebsocketWss(EslintParityBrowserSecurityRequireWebsocketWss),
     EslintParityEslintNoDebugger(EslintParityEslintNoDebugger),
     EslintParityEslintRestSpreadSpacing(EslintParityEslintRestSpreadSpacing),
 }
@@ -2758,9 +2760,10 @@ const ESLINT_PARITY_BROWSER_SECURITY_NO_WEBSOCKET_INNERHTML_ID: usize = 900usize
 const ESLINT_PARITY_BROWSER_SECURITY_NO_WORKER_MESSAGE_INNERHTML_ID: usize = 901usize;
 const ESLINT_PARITY_BROWSER_SECURITY_REQUIRE_CSS_ESCAPE_ID: usize = 902usize;
 const ESLINT_PARITY_BROWSER_SECURITY_REQUIRE_POSTMESSAGE_ORIGIN_CHECK_ID: usize = 903usize;
-const ESLINT_PARITY_ESLINT_NO_DEBUGGER_ID: usize = 904usize;
-const ESLINT_PARITY_ESLINT_REST_SPREAD_SPACING_ID: usize = 905usize;
-static RULE_NAMES: [&str; 906usize] = [
+const ESLINT_PARITY_BROWSER_SECURITY_REQUIRE_WEBSOCKET_WSS_ID: usize = 904usize;
+const ESLINT_PARITY_ESLINT_NO_DEBUGGER_ID: usize = 905usize;
+const ESLINT_PARITY_ESLINT_REST_SPREAD_SPACING_ID: usize = 906usize;
+static RULE_NAMES: [&str; 907usize] = [
     ImportConsistentTypeSpecifierStyle::NAME,
     ImportDefault::NAME,
     ImportExport::NAME,
@@ -3665,6 +3668,7 @@ static RULE_NAMES: [&str; 906usize] = [
     EslintParityBrowserSecurityNoWorkerMessageInnerhtml::NAME,
     EslintParityBrowserSecurityRequireCssEscape::NAME,
     EslintParityBrowserSecurityRequirePostmessageOriginCheck::NAME,
+    EslintParityBrowserSecurityRequireWebsocketWss::NAME,
     EslintParityEslintNoDebugger::NAME,
     EslintParityEslintRestSpreadSpacing::NAME,
 ];
@@ -4744,6 +4748,9 @@ impl RuleEnum {
             }
             Self::EslintParityBrowserSecurityRequirePostmessageOriginCheck(_) => {
                 ESLINT_PARITY_BROWSER_SECURITY_REQUIRE_POSTMESSAGE_ORIGIN_CHECK_ID
+            }
+            Self::EslintParityBrowserSecurityRequireWebsocketWss(_) => {
+                ESLINT_PARITY_BROWSER_SECURITY_REQUIRE_WEBSOCKET_WSS_ID
             }
             Self::EslintParityEslintNoDebugger(_) => ESLINT_PARITY_ESLINT_NO_DEBUGGER_ID,
             Self::EslintParityEslintRestSpreadSpacing(_) => {
@@ -5880,6 +5887,9 @@ impl RuleEnum {
             Self::EslintParityBrowserSecurityRequirePostmessageOriginCheck(_) => {
                 EslintParityBrowserSecurityRequirePostmessageOriginCheck::CATEGORY
             }
+            Self::EslintParityBrowserSecurityRequireWebsocketWss(_) => {
+                EslintParityBrowserSecurityRequireWebsocketWss::CATEGORY
+            }
             Self::EslintParityEslintNoDebugger(_) => EslintParityEslintNoDebugger::CATEGORY,
             Self::EslintParityEslintRestSpreadSpacing(_) => {
                 EslintParityEslintRestSpreadSpacing::CATEGORY
@@ -6942,6 +6952,9 @@ impl RuleEnum {
             }
             Self::EslintParityBrowserSecurityRequirePostmessageOriginCheck(_) => {
                 EslintParityBrowserSecurityRequirePostmessageOriginCheck::FIX
+            }
+            Self::EslintParityBrowserSecurityRequireWebsocketWss(_) => {
+                EslintParityBrowserSecurityRequireWebsocketWss::FIX
             }
             Self::EslintParityEslintNoDebugger(_) => EslintParityEslintNoDebugger::FIX,
             Self::EslintParityEslintRestSpreadSpacing(_) => {
@@ -8303,6 +8316,9 @@ impl RuleEnum {
             }
             Self::EslintParityBrowserSecurityRequirePostmessageOriginCheck(_) => {
                 EslintParityBrowserSecurityRequirePostmessageOriginCheck::documentation()
+            }
+            Self::EslintParityBrowserSecurityRequireWebsocketWss(_) => {
+                EslintParityBrowserSecurityRequireWebsocketWss::documentation()
             }
             Self::EslintParityEslintNoDebugger(_) => EslintParityEslintNoDebugger::documentation(),
             Self::EslintParityEslintRestSpreadSpacing(_) => {
@@ -10944,6 +10960,10 @@ impl RuleEnum {
                         EslintParityBrowserSecurityRequirePostmessageOriginCheck::schema(generator)
                     })
             }
+            Self::EslintParityBrowserSecurityRequireWebsocketWss(_) => {
+                EslintParityBrowserSecurityRequireWebsocketWss::config_schema(generator)
+                    .or_else(|| EslintParityBrowserSecurityRequireWebsocketWss::schema(generator))
+            }
             Self::EslintParityEslintNoDebugger(_) => {
                 EslintParityEslintNoDebugger::config_schema(generator)
                     .or_else(|| EslintParityEslintNoDebugger::schema(generator))
@@ -11887,6 +11907,9 @@ impl RuleEnum {
             }
             Self::EslintParityBrowserSecurityRequirePostmessageOriginCheck(_) => {
                 EslintParityBrowserSecurityRequirePostmessageOriginCheck::PLUGIN
+            }
+            Self::EslintParityBrowserSecurityRequireWebsocketWss(_) => {
+                EslintParityBrowserSecurityRequireWebsocketWss::PLUGIN
             }
             Self::EslintParityEslintNoDebugger(_) => EslintParityEslintNoDebugger::PLUGIN,
             Self::EslintParityEslintRestSpreadSpacing(_) => {
@@ -13065,6 +13088,11 @@ impl RuleEnum {
                     )?,
                 ))
             }
+            Self::EslintParityBrowserSecurityRequireWebsocketWss(_) => {
+                Ok(Self::EslintParityBrowserSecurityRequireWebsocketWss(
+                    EslintParityBrowserSecurityRequireWebsocketWss::from_configuration(value)?,
+                ))
+            }
             Self::EslintParityEslintRestSpreadSpacing(_) => {
                 Ok(Self::EslintParityEslintRestSpreadSpacing(
                     EslintParityEslintRestSpreadSpacing::from_configuration(value)?,
@@ -14023,6 +14051,7 @@ impl RuleEnum {
             Self::EslintParityBrowserSecurityRequirePostmessageOriginCheck(rule) => {
                 rule.run(node, ctx)
             }
+            Self::EslintParityBrowserSecurityRequireWebsocketWss(rule) => rule.run(node, ctx),
             Self::EslintParityEslintNoDebugger(rule) => rule.run(node, ctx),
             Self::EslintParityEslintRestSpreadSpacing(rule) => rule.run(node, ctx),
         }
@@ -14950,6 +14979,7 @@ impl RuleEnum {
             Self::EslintParityBrowserSecurityRequirePostmessageOriginCheck(rule) => {
                 rule.run_once(ctx)
             }
+            Self::EslintParityBrowserSecurityRequireWebsocketWss(rule) => rule.run_once(ctx),
             Self::EslintParityEslintNoDebugger(rule) => rule.run_once(ctx),
             Self::EslintParityEslintRestSpreadSpacing(rule) => rule.run_once(ctx),
         }
@@ -15875,6 +15905,7 @@ impl RuleEnum {
             Self::EslintParityBrowserSecurityRequirePostmessageOriginCheck(rule) => {
                 rule.should_run(ctx)
             }
+            Self::EslintParityBrowserSecurityRequireWebsocketWss(rule) => rule.should_run(ctx),
             Self::EslintParityEslintNoDebugger(rule) => rule.should_run(ctx),
             Self::EslintParityEslintRestSpreadSpacing(rule) => rule.should_run(ctx),
         }
@@ -16959,6 +16990,9 @@ impl RuleEnum {
             }
             Self::EslintParityBrowserSecurityRequirePostmessageOriginCheck(_) => {
                 EslintParityBrowserSecurityRequirePostmessageOriginCheck::FLAGS
+            }
+            Self::EslintParityBrowserSecurityRequireWebsocketWss(_) => {
+                EslintParityBrowserSecurityRequireWebsocketWss::FLAGS
             }
             Self::EslintParityEslintNoDebugger(_) => EslintParityEslintNoDebugger::FLAGS,
             Self::EslintParityEslintRestSpreadSpacing(_) => {
@@ -18101,6 +18135,9 @@ impl RuleEnum {
             Self::EslintParityBrowserSecurityRequirePostmessageOriginCheck(_) => {
                 EslintParityBrowserSecurityRequirePostmessageOriginCheck::VERSION
             }
+            Self::EslintParityBrowserSecurityRequireWebsocketWss(_) => {
+                EslintParityBrowserSecurityRequireWebsocketWss::VERSION
+            }
             Self::EslintParityEslintNoDebugger(_) => EslintParityEslintNoDebugger::VERSION,
             Self::EslintParityEslintRestSpreadSpacing(_) => {
                 EslintParityEslintRestSpreadSpacing::VERSION
@@ -19169,6 +19206,9 @@ impl RuleEnum {
             Self::EslintParityBrowserSecurityRequirePostmessageOriginCheck(_) => {
                 EslintParityBrowserSecurityRequirePostmessageOriginCheck::INFO
             }
+            Self::EslintParityBrowserSecurityRequireWebsocketWss(_) => {
+                EslintParityBrowserSecurityRequireWebsocketWss::INFO
+            }
             Self::EslintParityEslintNoDebugger(_) => EslintParityEslintNoDebugger::INFO,
             Self::EslintParityEslintRestSpreadSpacing(_) => {
                 EslintParityEslintRestSpreadSpacing::INFO
@@ -20088,6 +20128,7 @@ impl RuleEnum {
             Self::EslintParityBrowserSecurityRequirePostmessageOriginCheck(rule) => {
                 rule.types_info()
             }
+            Self::EslintParityBrowserSecurityRequireWebsocketWss(rule) => rule.types_info(),
             Self::EslintParityEslintNoDebugger(rule) => rule.types_info(),
             Self::EslintParityEslintRestSpreadSpacing(rule) => rule.types_info(),
         }
@@ -20998,6 +21039,7 @@ impl RuleEnum {
             Self::EslintParityBrowserSecurityNoWorkerMessageInnerhtml(rule) => rule.run_info(),
             Self::EslintParityBrowserSecurityRequireCssEscape(rule) => rule.run_info(),
             Self::EslintParityBrowserSecurityRequirePostmessageOriginCheck(rule) => rule.run_info(),
+            Self::EslintParityBrowserSecurityRequireWebsocketWss(rule) => rule.run_info(),
             Self::EslintParityEslintNoDebugger(rule) => rule.run_info(),
             Self::EslintParityEslintRestSpreadSpacing(rule) => rule.run_info(),
         }
@@ -22087,6 +22129,9 @@ pub static ESLINT_PARITY_RULES: std::sync::LazyLock<Vec<RuleEnum>> =
             ),
             RuleEnum::EslintParityBrowserSecurityRequirePostmessageOriginCheck(
                 EslintParityBrowserSecurityRequirePostmessageOriginCheck::default(),
+            ),
+            RuleEnum::EslintParityBrowserSecurityRequireWebsocketWss(
+                EslintParityBrowserSecurityRequireWebsocketWss::default(),
             ),
             RuleEnum::EslintParityEslintNoDebugger(EslintParityEslintNoDebugger::default()),
             RuleEnum::EslintParityEslintRestSpreadSpacing(

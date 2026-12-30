@@ -17,6 +17,7 @@ pub(crate) mod browser_security {
     pub mod no_worker_message_innerhtml;
     pub mod require_css_escape;
     pub mod require_postmessage_origin_check;
+    pub mod require_websocket_wss;
 }
 pub(crate) mod eslint {
     pub mod no_debugger;
