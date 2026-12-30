@@ -1,0 +1,139 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+1:100-1:110 🔒 CWE-79 OWASP:A05-Injection CVSS:6.1 | Unescaped URL parameter detected: f[i].value | HIGH [SOC2,PCI-DSS,GDPR,ISO27001]
+   Fix: Wrap it: encodeURIComponent(f[i].value) — or build the query with URLSearchParams. | https://cwe.mitre.org/data/definitions/79.html
+1:69-1:83 🔒 CWE-79 OWASP:A05-Injection CVSS:6.1 | Unescaped URL parameter detected: urlPart.trim() | HIGH [SOC2,PCI-DSS,GDPR,ISO27001]
+   Fix: Wrap it: encodeURIComponent(urlPart.trim()) — or build the query with URLSearchParams. | https://cwe.mitre.org/data/definitions/79.html
+1:67-1:71 🔒 CWE-79 OWASP:A05-Injection CVSS:6.1 | Unescaped URL parameter detected: term | HIGH [SOC2,PCI-DSS,GDPR,ISO27001]
+   Fix: Wrap it: encodeURIComponent(term) — or build the query with URLSearchParams. | https://cwe.mitre.org/data/definitions/79.html
+1:39-1:53 🔒 CWE-79 OWASP:A05-Injection CVSS:6.1 | Unescaped URL parameter detected: e.target.value | HIGH [SOC2,PCI-DSS,GDPR,ISO27001]
+   Fix: Wrap it: encodeURIComponent(e.target.value) — or build the query with URLSearchParams. | https://cwe.mitre.org/data/definitions/79.html
+1:41-1:53 🔒 CWE-79 OWASP:A05-Injection CVSS:6.1 | Unescaped URL parameter detected: req.query.id | HIGH [SOC2,PCI-DSS,GDPR,ISO27001]
+   Fix: Wrap it: encodeURIComponent(req.query.id) — or build the query with URLSearchParams. | https://cwe.mitre.org/data/definitions/79.html
+1:52-1:53 🔒 CWE-79 OWASP:A05-Injection CVSS:6.1 | Unescaped URL parameter detected: q | HIGH [SOC2,PCI-DSS,GDPR,ISO27001]
+   Fix: Wrap it: encodeURIComponent(q) — or build the query with URLSearchParams. | https://cwe.mitre.org/data/definitions/79.html
+1:81-1:84 🔒 CWE-79 OWASP:A05-Injection CVSS:6.1 | Unescaped URL parameter detected: dir | HIGH [SOC2,PCI-DSS,GDPR,ISO27001]
+   Fix: Wrap it: encodeURIComponent(dir) — or build the query with URLSearchParams. | https://cwe.mitre.org/data/definitions/79.html
+1:44-1:57 🔒 CWE-79 OWASP:A05-Injection CVSS:6.1 | Unescaped URL parameter detected: location.hash | HIGH [SOC2,PCI-DSS,GDPR,ISO27001]
+   Fix: Wrap it: encodeURIComponent(location.hash) — or build the query with URLSearchParams. | https://cwe.mitre.org/data/definitions/79.html
+1:41-1:57 🔒 CWE-79 OWASP:A05-Injection CVSS:6.1 | Unescaped URL parameter detected: `${req.query.a}` | HIGH [SOC2,PCI-DSS,GDPR,ISO27001]
+   Fix: Wrap it: encodeURIComponent(`${req.query.a}`) — or build the query with URLSearchParams. | https://cwe.mitre.org/data/definitions/79.html
+1:18-1:31 🔒 CWE-79 OWASP:A05-Injection CVSS:6.1 | Unescaped URL parameter detected: location.hash | HIGH [SOC2,PCI-DSS,GDPR,ISO27001]
+   Fix: Wrap it: encodeURIComponent(location.hash) — or build the query with URLSearchParams. | https://cwe.mitre.org/data/definitions/79.html
+1:43-1:56 🔒 CWE-79 OWASP:A05-Injection CVSS:6.1 | Unescaped URL parameter detected: location.hash | HIGH [SOC2,PCI-DSS,GDPR,ISO27001]
+   Fix: Wrap it: encodeURIComponent(location.hash) — or build the query with URLSearchParams. | https://cwe.mitre.org/data/definitions/79.html
+1:98-1:112 🔒 CWE-79 OWASP:A05-Injection CVSS:6.1 | Unescaped URL parameter detected: e.target.value | HIGH [SOC2,PCI-DSS,GDPR,ISO27001]
+   Fix: Wrap it: encodeURIComponent(e.target.value) — or build the query with URLSearchParams. | https://cwe.mitre.org/data/definitions/79.html
+1:65-1:82 🔒 CWE-79 OWASP:A05-Injection CVSS:6.1 | Unescaped URL parameter detected: url.toLowerCase() | HIGH [SOC2,PCI-DSS,GDPR,ISO27001]
+   Fix: Wrap it: encodeURIComponent(url.toLowerCase()) — or build the query with URLSearchParams. | https://cwe.mitre.org/data/definitions/79.html
+1:38-1:51 🔒 CWE-79 OWASP:A05-Injection CVSS:6.1 | Unescaped URL parameter detected: location.hash | HIGH [SOC2,PCI-DSS,GDPR,ISO27001]
+   Fix: Wrap it: encodeURIComponent(location.hash) — or build the query with URLSearchParams. | https://cwe.mitre.org/data/definitions/79.html
+1:63-1:70 🔒 CWE-79 OWASP:A05-Injection CVSS:6.1 | Unescaped URL parameter detected: q + "!" | HIGH [SOC2,PCI-DSS,GDPR,ISO27001]
+   Fix: Wrap it: encodeURIComponent(q + "!") — or build the query with URLSearchParams. | https://cwe.mitre.org/data/definitions/79.html
+1:41-1:64 🔒 CWE-79 OWASP:A05-Injection CVSS:6.1 | Unescaped URL parameter detected: String(location.search) | HIGH [SOC2,PCI-DSS,GDPR,ISO27001]
+   Fix: Wrap it: encodeURIComponent(String(location.search)) — or build the query with URLSearchParams. | https://cwe.mitre.org/data/definitions/79.html
+1:77-1:78 🔒 CWE-79 OWASP:A05-Injection CVSS:6.1 | Unescaped URL parameter detected: q | HIGH [SOC2,PCI-DSS,GDPR,ISO27001]
+   Fix: Wrap it: encodeURIComponent(q) — or build the query with URLSearchParams. | https://cwe.mitre.org/data/definitions/79.html
+1:90-1:103 🔒 CWE-79 OWASP:A05-Injection CVSS:6.1 | Unescaped URL parameter detected: p.get("next") | HIGH [SOC2,PCI-DSS,GDPR,ISO27001]
+   Fix: Wrap it: encodeURIComponent(p.get("next")) — or build the query with URLSearchParams. | https://cwe.mitre.org/data/definitions/79.html
+1:102-1:116 🔒 CWE-79 OWASP:A05-Injection CVSS:6.1 | Unescaped URL parameter detected: d.get("email") | HIGH [SOC2,PCI-DSS,GDPR,ISO27001]
+   Fix: Wrap it: encodeURIComponent(d.get("email")) — or build the query with URLSearchParams. | https://cwe.mitre.org/data/definitions/79.html
+1:43-1:61 🔒 CWE-79 OWASP:A05-Injection CVSS:6.1 | Unescaped URL parameter detected: location["search"] | HIGH [SOC2,PCI-DSS,GDPR,ISO27001]
+   Fix: Wrap it: encodeURIComponent(location["search"]) — or build the query with URLSearchParams. | https://cwe.mitre.org/data/definitions/79.html
+1:38-1:51 🔒 CWE-79 OWASP:A05-Injection CVSS:6.1 | Unescaped URL parameter detected: location.hash | HIGH [SOC2,PCI-DSS,GDPR,ISO27001]
+   Fix: Wrap it: encodeURIComponent(location.hash) — or build the query with URLSearchParams. | https://cwe.mitre.org/data/definitions/79.html
+1:85-1:101 🔒 CWE-79 OWASP:A05-Injection CVSS:6.1 | Unescaped URL parameter detected: req.body.message | HIGH [SOC2,PCI-DSS,GDPR,ISO27001]
+   Fix: Wrap it: encodeURIComponent(req.body.message) — or build the query with URLSearchParams. | https://cwe.mitre.org/data/definitions/79.html
+1:45-1:58 🔒 CWE-79 OWASP:A05-Injection CVSS:6.1 | Unescaped URL parameter detected: location.hash | HIGH [SOC2,PCI-DSS,GDPR,ISO27001]
+   Fix: Wrap it: encodeURIComponent(location.hash) — or build the query with URLSearchParams. | https://cwe.mitre.org/data/definitions/79.html
+1:90-1:91 🔒 CWE-79 OWASP:A05-Injection CVSS:6.1 | Unescaped URL parameter detected: t | HIGH [SOC2,PCI-DSS,GDPR,ISO27001]
+   Fix: Wrap it: encodeURIComponent(t) — or build the query with URLSearchParams. | https://cwe.mitre.org/data/definitions/79.html
+1:46-1:57 🔒 CWE-79 OWASP:A05-Injection CVSS:6.1 | Unescaped URL parameter detected: req.query.a | HIGH [SOC2,PCI-DSS,GDPR,ISO27001]
+   Fix: Wrap it: encodeURIComponent(req.query.a) — or build the query with URLSearchParams. | https://cwe.mitre.org/data/definitions/79.html
+1:116-1:130 🔒 CWE-79 OWASP:A05-Injection CVSS:6.1 | Unescaped URL parameter detected: e.target.value | HIGH [SOC2,PCI-DSS,GDPR,ISO27001]
+   Fix: Wrap it: encodeURIComponent(e.target.value) — or build the query with URLSearchParams. | https://cwe.mitre.org/data/definitions/79.html
+1:80-1:82 🔒 CWE-79 OWASP:A05-Injection CVSS:6.1 | Unescaped URL parameter detected: id | HIGH [SOC2,PCI-DSS,GDPR,ISO27001]
+   Fix: Wrap it: encodeURIComponent(id) — or build the query with URLSearchParams. | https://cwe.mitre.org/data/definitions/79.html
+1:41-1:65 🔒 CWE-79 OWASP:A05-Injection CVSS:6.1 | Unescaped URL parameter detected: flag ? 'x' : req.query.a | HIGH [SOC2,PCI-DSS,GDPR,ISO27001]
+   Fix: Wrap it: encodeURIComponent(flag ? 'x' : req.query.a) — or build the query with URLSearchParams. | https://cwe.mitre.org/data/definitions/79.html
+1:77-1:79 🔒 CWE-79 OWASP:A05-Injection CVSS:6.1 | Unescaped URL parameter detected: id | HIGH [SOC2,PCI-DSS,GDPR,ISO27001]
+   Fix: Wrap it: encodeURIComponent(id) — or build the query with URLSearchParams. | https://cwe.mitre.org/data/definitions/79.html
+1:82-1:86 🔒 CWE-79 OWASP:A05-Injection CVSS:6.1 | Unescaped URL parameter detected: term | HIGH [SOC2,PCI-DSS,GDPR,ISO27001]
+   Fix: Wrap it: encodeURIComponent(term) — or build the query with URLSearchParams. | https://cwe.mitre.org/data/definitions/79.html
+1:107-1:110 🔒 CWE-79 OWASP:A05-Injection CVSS:6.1 | Unescaped URL parameter detected: tag | HIGH [SOC2,PCI-DSS,GDPR,ISO27001]
+   Fix: Wrap it: encodeURIComponent(tag) — or build the query with URLSearchParams. | https://cwe.mitre.org/data/definitions/79.html
+1:63-1:64 🔒 CWE-79 OWASP:A05-Injection CVSS:6.1 | Unescaped URL parameter detected: q | HIGH [SOC2,PCI-DSS,GDPR,ISO27001]
+   Fix: Wrap it: encodeURIComponent(q) — or build the query with URLSearchParams. | https://cwe.mitre.org/data/definitions/79.html
+1:43-1:77 🔒 CWE-79 OWASP:A05-Injection CVSS:6.1 | Unescaped URL parameter detected: document.getElementById('q').value | HIGH [SOC2,PCI-DSS,GDPR,ISO27001]
+   Fix: Wrap it: encodeURIComponent(document.getElementById('q').value) — or build the query with URLSearchParams. | https://cwe.mitre.org/data/definitions/79.html
+1:70-1:71 🔒 CWE-79 OWASP:A05-Injection CVSS:6.1 | Unescaped URL parameter detected: q | HIGH [SOC2,PCI-DSS,GDPR,ISO27001]
+   Fix: Wrap it: encodeURIComponent(q) — or build the query with URLSearchParams. | https://cwe.mitre.org/data/definitions/79.html
+1:70-1:71 🔒 CWE-79 OWASP:A05-Injection CVSS:6.1 | Unescaped URL parameter detected: q | HIGH [SOC2,PCI-DSS,GDPR,ISO27001]
+   Fix: Wrap it: encodeURIComponent(q) — or build the query with URLSearchParams. | https://cwe.mitre.org/data/definitions/79.html
+1:58-1:72 🔒 CWE-79 OWASP:A05-Injection CVSS:6.1 | Unescaped URL parameter detected: e.target.value | HIGH [SOC2,PCI-DSS,GDPR,ISO27001]
+   Fix: Wrap it: encodeURIComponent(e.target.value) — or build the query with URLSearchParams. | https://cwe.mitre.org/data/definitions/79.html
+1:19-1:32 🔒 CWE-79 OWASP:A05-Injection CVSS:6.1 | Unescaped URL parameter detected: location.hash | HIGH [SOC2,PCI-DSS,GDPR,ISO27001]
+   Fix: Wrap it: encodeURIComponent(location.hash) — or build the query with URLSearchParams. | https://cwe.mitre.org/data/definitions/79.html
+1:41-1:59 🔒 CWE-79 OWASP:A05-Injection CVSS:6.1 | Unescaped URL parameter detected: 'x' || req.query.a | HIGH [SOC2,PCI-DSS,GDPR,ISO27001]
+   Fix: Wrap it: encodeURIComponent('x' || req.query.a) — or build the query with URLSearchParams. | https://cwe.mitre.org/data/definitions/79.html
+1:41-1:53 🔒 CWE-79 OWASP:A05-Injection CVSS:6.1 | Unescaped URL parameter detected: req.query.a! | HIGH [SOC2,PCI-DSS,GDPR,ISO27001]
+   Fix: Wrap it: encodeURIComponent(req.query.a!) — or build the query with URLSearchParams. | https://cwe.mitre.org/data/definitions/79.html
+1:67-1:79 🔒 CWE-79 OWASP:A05-Injection CVSS:6.1 | Unescaped URL parameter detected: req.query.id | HIGH [SOC2,PCI-DSS,GDPR,ISO27001]
+   Fix: Wrap it: encodeURIComponent(req.query.id) — or build the query with URLSearchParams. | https://cwe.mitre.org/data/definitions/79.html
+1:89-1:99 🔒 CWE-79 OWASP:A05-Injection CVSS:6.1 | Unescaped URL parameter detected: p.get('n') | HIGH [SOC2,PCI-DSS,GDPR,ISO27001]
+   Fix: Wrap it: encodeURIComponent(p.get('n')) — or build the query with URLSearchParams. | https://cwe.mitre.org/data/definitions/79.html
+1:105-1:116 🔒 CWE-79 OWASP:A05-Injection CVSS:6.1 | Unescaped URL parameter detected: t.join(",") | HIGH [SOC2,PCI-DSS,GDPR,ISO27001]
+   Fix: Wrap it: encodeURIComponent(t.join(",")) — or build the query with URLSearchParams. | https://cwe.mitre.org/data/definitions/79.html
+1:43-1:55 🔒 CWE-79 OWASP:A05-Injection CVSS:6.1 | Unescaped URL parameter detected: req.query.id | HIGH [SOC2,PCI-DSS,GDPR,ISO27001]
+   Fix: Wrap it: encodeURIComponent(req.query.id) — or build the query with URLSearchParams. | https://cwe.mitre.org/data/definitions/79.html
+1:41-1:62 🔒 CWE-79 OWASP:A05-Injection CVSS:6.1 | Unescaped URL parameter detected: req.query.a as string | HIGH [SOC2,PCI-DSS,GDPR,ISO27001]
+   Fix: Wrap it: encodeURIComponent(req.query.a as string) — or build the query with URLSearchParams. | https://cwe.mitre.org/data/definitions/79.html
+1:84-1:92 🔒 CWE-79 OWASP:A05-Injection CVSS:6.1 | Unescaped URL parameter detected: el.value | HIGH [SOC2,PCI-DSS,GDPR,ISO27001]
+   Fix: Wrap it: encodeURIComponent(el.value) — or build the query with URLSearchParams. | https://cwe.mitre.org/data/definitions/79.html
+1:80-1:84 🔒 CWE-79 OWASP:A05-Injection CVSS:6.1 | Unescaped URL parameter detected: name | HIGH [SOC2,PCI-DSS,GDPR,ISO27001]
+   Fix: Wrap it: encodeURIComponent(name) — or build the query with URLSearchParams. | https://cwe.mitre.org/data/definitions/79.html
+1:89-1:102 🔒 CWE-79 OWASP:A05-Injection CVSS:6.1 | Unescaped URL parameter detected: p['get']('n') | HIGH [SOC2,PCI-DSS,GDPR,ISO27001]
+   Fix: Wrap it: encodeURIComponent(p['get']('n')) — or build the query with URLSearchParams. | https://cwe.mitre.org/data/definitions/79.html
+1:49-1:62 🔒 CWE-79 OWASP:A05-Injection CVSS:6.1 | Unescaped URL parameter detected: location.hash | HIGH [SOC2,PCI-DSS,GDPR,ISO27001]
+   Fix: Wrap it: encodeURIComponent(location.hash) — or build the query with URLSearchParams. | https://cwe.mitre.org/data/definitions/79.html
+1:41-1:59 🔒 CWE-79 OWASP:A05-Injection CVSS:6.1 | Unescaped URL parameter detected: req.query.a || 'x' | HIGH [SOC2,PCI-DSS,GDPR,ISO27001]
+   Fix: Wrap it: encodeURIComponent(req.query.a || 'x') — or build the query with URLSearchParams. | https://cwe.mitre.org/data/definitions/79.html
+1:75-1:87 🔒 CWE-79 OWASP:A05-Injection CVSS:6.1 | Unescaped URL parameter detected: p.toString() | HIGH [SOC2,PCI-DSS,GDPR,ISO27001]
+   Fix: Wrap it: encodeURIComponent(p.toString()) — or build the query with URLSearchParams. | https://cwe.mitre.org/data/definitions/79.html
+1:89-1:102 🔒 CWE-79 OWASP:A05-Injection CVSS:6.1 | Unescaped URL parameter detected: f[0]["value"] | HIGH [SOC2,PCI-DSS,GDPR,ISO27001]
+   Fix: Wrap it: encodeURIComponent(f[0]["value"]) — or build the query with URLSearchParams. | https://cwe.mitre.org/data/definitions/79.html
+1:53-1:54 🔒 CWE-79 OWASP:A05-Injection CVSS:6.1 | Unescaped URL parameter detected: q | HIGH [SOC2,PCI-DSS,GDPR,ISO27001]
+   Fix: Wrap it: encodeURIComponent(q) — or build the query with URLSearchParams. | https://cwe.mitre.org/data/definitions/79.html
+1:41-1:65 🔒 CWE-79 OWASP:A05-Injection CVSS:6.1 | Unescaped URL parameter detected: flag ? req.query.a : 'x' | HIGH [SOC2,PCI-DSS,GDPR,ISO27001]
+   Fix: Wrap it: encodeURIComponent(flag ? req.query.a : 'x') — or build the query with URLSearchParams. | https://cwe.mitre.org/data/definitions/79.html
+1:100-1:101 🔒 CWE-79 OWASP:A05-Injection CVSS:6.1 | Unescaped URL parameter detected: q | HIGH [SOC2,PCI-DSS,GDPR,ISO27001]
+   Fix: Wrap it: encodeURIComponent(q) — or build the query with URLSearchParams. | https://cwe.mitre.org/data/definitions/79.html
+1:40-1:53 🔒 CWE-79 OWASP:A05-Injection CVSS:6.1 | Unescaped URL parameter detected: location.hash | HIGH [SOC2,PCI-DSS,GDPR,ISO27001]
+   Fix: Wrap it: encodeURIComponent(location.hash) — or build the query with URLSearchParams. | https://cwe.mitre.org/data/definitions/79.html
+1:43-1:73 🔒 CWE-79 OWASP:A05-Injection CVSS:6.1 | Unescaped URL parameter detected: location.hash satisfies string | HIGH [SOC2,PCI-DSS,GDPR,ISO27001]
+   Fix: Wrap it: encodeURIComponent(location.hash satisfies string) — or build the query with URLSearchParams. | https://cwe.mitre.org/data/definitions/79.html
+1:41-1:64 🔒 CWE-79 OWASP:A05-Injection CVSS:6.1 | Unescaped URL parameter detected: location.hash?.slice(1) | HIGH [SOC2,PCI-DSS,GDPR,ISO27001]
+   Fix: Wrap it: encodeURIComponent(location.hash?.slice(1)) — or build the query with URLSearchParams. | https://cwe.mitre.org/data/definitions/79.html
+1:59-1:63 🔒 CWE-79 OWASP:A05-Injection CVSS:6.1 | Unescaped URL parameter detected: slug | HIGH [SOC2,PCI-DSS,GDPR,ISO27001]
+   Fix: Wrap it: encodeURIComponent(slug) — or build the query with URLSearchParams. | https://cwe.mitre.org/data/definitions/79.html
+1:41-1:58 🔒 CWE-79 OWASP:A05-Injection CVSS:6.1 | Unescaped URL parameter detected: 'a' + req.query.b | HIGH [SOC2,PCI-DSS,GDPR,ISO27001]
+   Fix: Wrap it: encodeURIComponent('a' + req.query.b) — or build the query with URLSearchParams. | https://cwe.mitre.org/data/definitions/79.html
+1:43-1:56 🔒 CWE-79 OWASP:A05-Injection CVSS:6.1 | Unescaped URL parameter detected: location.hash | HIGH [SOC2,PCI-DSS,GDPR,ISO27001]
+   Fix: Wrap it: encodeURIComponent(location.hash) — or build the query with URLSearchParams. | https://cwe.mitre.org/data/definitions/79.html
+1:59-1:76 🔒 CWE-79 OWASP:A05-Injection CVSS:6.1 | Unescaped URL parameter detected: await req.query.a | HIGH [SOC2,PCI-DSS,GDPR,ISO27001]
+   Fix: Wrap it: encodeURIComponent(await req.query.a) — or build the query with URLSearchParams. | https://cwe.mitre.org/data/definitions/79.html
+1:60-1:73 🔒 CWE-79 OWASP:A05-Injection CVSS:6.1 | Unescaped URL parameter detected: location.hash | HIGH [SOC2,PCI-DSS,GDPR,ISO27001]
+   Fix: Wrap it: encodeURIComponent(location.hash) — or build the query with URLSearchParams. | https://cwe.mitre.org/data/definitions/79.html
+1:67-1:69 🔒 CWE-79 OWASP:A05-Injection CVSS:6.1 | Unescaped URL parameter detected: id | HIGH [SOC2,PCI-DSS,GDPR,ISO27001]
+   Fix: Wrap it: encodeURIComponent(id) — or build the query with URLSearchParams. | https://cwe.mitre.org/data/definitions/79.html
+1:124-1:139 🔒 CWE-79 OWASP:A05-Injection CVSS:6.1 | Unescaped URL parameter detected: r.current.value | HIGH [SOC2,PCI-DSS,GDPR,ISO27001]
+   Fix: Wrap it: encodeURIComponent(r.current.value) — or build the query with URLSearchParams. | https://cwe.mitre.org/data/definitions/79.html
+1:61-1:70 🔒 CWE-79 OWASP:A05-Injection CVSS:6.1 | Unescaped URL parameter detected: String(q) | HIGH [SOC2,PCI-DSS,GDPR,ISO27001]
+   Fix: Wrap it: encodeURIComponent(String(q)) — or build the query with URLSearchParams. | https://cwe.mitre.org/data/definitions/79.html
+1:71-1:72 🔒 CWE-79 OWASP:A05-Injection CVSS:6.1 | Unescaped URL parameter detected: q | HIGH [SOC2,PCI-DSS,GDPR,ISO27001]
+   Fix: Wrap it: encodeURIComponent(q) — or build the query with URLSearchParams. | https://cwe.mitre.org/data/definitions/79.html
+1:63-1:64 🔒 CWE-79 OWASP:A05-Injection CVSS:6.1 | Unescaped URL parameter detected: q | HIGH [SOC2,PCI-DSS,GDPR,ISO27001]
+   Fix: Wrap it: encodeURIComponent(q) — or build the query with URLSearchParams. | https://cwe.mitre.org/data/definitions/79.html
+1:64-1:77 🔒 CWE-79 OWASP:A05-Injection CVSS:6.1 | Unescaped URL parameter detected: location.hash | HIGH [SOC2,PCI-DSS,GDPR,ISO27001]
+   Fix: Wrap it: encodeURIComponent(location.hash) — or build the query with URLSearchParams. | https://cwe.mitre.org/data/definitions/79.html

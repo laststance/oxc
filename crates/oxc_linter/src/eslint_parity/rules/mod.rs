@@ -21,6 +21,7 @@ pub(crate) mod browser_security {
     pub mod no_sensitive_localstorage;
     pub mod no_sensitive_sessionstorage;
     pub mod no_tracking_without_consent;
+    pub mod no_unescaped_url_parameter;
     pub mod require_cookie_secure_attrs;
     pub mod require_subresource_integrity;
     pub mod require_url_validation;
