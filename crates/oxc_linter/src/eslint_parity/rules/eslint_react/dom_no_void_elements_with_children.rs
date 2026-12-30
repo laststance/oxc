@@ -5,7 +5,7 @@ use oxc_macros::declare_oxc_lint;
 use crate::{
     AstNode,
     context::LintContext,
-    eslint_parity::utils::eslint_react_dom::{dom_element_type, find_attribute, is_child_content},
+    eslint_parity::utils::eslint_react_jsx::{dom_element_type, find_attribute, is_child_content},
     rule::Rule,
 };
 
@@ -48,7 +48,7 @@ declare_oxc_lint!(
 impl Rule for DomNoVoidElementsWithChildren {
     fn run<'a>(&self, node: &AstNode<'a>, ctx: &LintContext<'a>) {
         let AstKind::JSXElement(element) = node.kind() else { return };
-        let element_type = dom_element_type(ctx, element);
+        let element_type = dom_element_type(element, ctx);
         if !VOID_ELEMENTS.contains(&element_type.as_str()) {
             return;
         }

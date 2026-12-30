@@ -16,8 +16,9 @@ use crate::{
     context::LintContext,
     eslint_parity::utils::{
         ast_utils::{get_function_name_with_kind, get_static_property_name, static_string_value},
-        estree::{estree_span, nodes_at},
-        estree_nodes::{identifier_name, is_argument, is_expression, parent},
+        estree_nodes::{
+            estree_span, identifier_name, is_argument, is_expression, nodes_at, parent,
+        },
         scope_manager::ScopeManager,
     },
 };

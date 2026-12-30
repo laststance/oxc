@@ -14,7 +14,8 @@ use crate::{
     eslint_parity::{
         source_code::is_whitespace,
         utils::{
-            browser_security_a::{es_parent, is_test_file, object_key_name, split_whitespace},
+            browser_security::{es_parent, is_test_file, key_name},
+            browser_security_csp::split_whitespace,
             js_text::{js_text, js_trim, literal_value},
         },
     },
@@ -89,7 +90,7 @@ impl Rule for NoUnsafeInlineCsp {
     }
 
     fn run_once(&self, ctx: &LintContext<'_>) {
-        if self.0.allow_in_tests && is_test_file(ctx) {
+        if self.0.allow_in_tests && is_test_file(ctx.file_path(), ctx.cwd()) {
             return;
         }
         for node in ctx.nodes().iter() {
@@ -171,7 +172,7 @@ fn policy_enables(policy: &str) -> (bool, bool, bool) {
 
 /// Whether the node stands where a program hands a policy to the browser.
 fn is_at_csp_sink(ctx: &LintContext<'_>, node_id: NodeId) -> bool {
-    let parent = es_parent(ctx, node_id);
+    let parent = es_parent(node_id, ctx);
     match parent.kind() {
         AstKind::CallExpression(call) => {
             let is_second = call
@@ -191,7 +192,7 @@ fn is_at_csp_sink(ctx: &LintContext<'_>, node_id: NodeId) -> bool {
         AstKind::ObjectProperty(property)
             if property.value.without_parentheses().node_id() == node_id =>
         {
-            return object_key_name(&property.key).is_some_and(|name| CSP_NAME.is_match(&name));
+            return key_name(&property.key).is_some_and(|name| CSP_NAME.is_match(&name));
         }
         _ => {}
     }
@@ -199,13 +200,13 @@ fn is_at_csp_sink(ctx: &LintContext<'_>, node_id: NodeId) -> bool {
     let attribute = if matches!(parent.kind(), AstKind::JSXAttribute(_)) {
         parent
     } else {
-        es_parent(ctx, parent.id())
+        es_parent(parent.id(), ctx)
     };
     let AstKind::JSXAttribute(content) = attribute.kind() else { return false };
     if !matches!(&content.name, JSXAttributeName::Identifier(name) if name.name == "content") {
         return false;
     }
-    let AstKind::JSXOpeningElement(element) = es_parent(ctx, attribute.id()).kind() else {
+    let AstKind::JSXOpeningElement(element) = es_parent(attribute.id(), ctx).kind() else {
         return false;
     };
     element.attributes.iter().any(|item| {

@@ -1,0 +1,204 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+2:4-2:36 Do not mutate 'props' directly. It is a prop of this component and must be treated as immutable.
+1:46-1:53 This modifies 'p'.
+1:80-1:97 This function may (indirectly) reassign or modify 'p' after render, which can cause inconsistent behavior on subsequent renders. Consider using state instead.
+1:88-1:95 This modifies 'p'.
+1:117-1:122 This function may (indirectly) reassign or modify 'p' after render, which can cause inconsistent behavior on subsequent renders. Consider using state instead.
+1:125-1:139 Do not mutate 'p' directly. It is a prop of this component and must be treated as immutable.
+4:5-4:12 This modifies 'count'.
+6:19-6:21 This function may (indirectly) reassign or modify 'count' after render, which can cause inconsistent behavior on subsequent renders. Consider using state instead.
+5:5-5:28 Do not mutate 'copy' directly. It is a shallow copy of 'items'; mutating nested values through it mutates 'items' in place.
+4:5-4:30 This modifies 'cache'.
+5:12-5:14 This function may (indirectly) reassign or modify 'cache' after render, which can cause inconsistent behavior on subsequent renders. Consider using state instead.
+1:62-1:67 This modifies 'n'.
+1:88-1:89 This function may (indirectly) reassign or modify 'n' after render, which can cause inconsistent behavior on subsequent renders. Consider using state instead.
+1:132-1:151 This function may (indirectly) reassign or modify 'o' after render, which can cause inconsistent behavior on subsequent renders. Consider using state instead.
+1:140-1:149 This modifies 'o'.
+4:5-4:17 This modifies 'items'.
+6:19-6:21 This function may (indirectly) reassign or modify 'items' after render, which can cause inconsistent behavior on subsequent renders. Consider using state instead.
+4:5-4:30 This modifies 'cache'.
+6:7-6:9 This function may (indirectly) reassign or modify 'cache' after render, which can cause inconsistent behavior on subsequent renders. Consider using state instead.
+4:5-4:18 This modifies 'items'.
+6:19-6:21 This function may (indirectly) reassign or modify 'items' after render, which can cause inconsistent behavior on subsequent renders. Consider using state instead.
+4:5-4:22 This modifies 'myref'.
+6:19-6:21 This function may (indirectly) reassign or modify 'myref' after render, which can cause inconsistent behavior on subsequent renders. Consider using state instead.
+4:5-4:23 Do not mutate 'state' directly. It is a state value returned from 'useState' and must be treated as immutable.
+3:10-5:4 This function may (indirectly) reassign or modify 'x' after render, which can cause inconsistent behavior on subsequent renders. Consider using state instead.
+4:5-4:14 This modifies 'x'.
+3:3-3:22 Do not mutate 'props' directly. It is a prop of this component and must be treated as immutable.
+3:3-3:20 Do not mutate 'props' directly. It is a prop of this component and must not be reassigned.
+3:5-3:20 This modifies 'props'.
+5:27-5:34 This function may (indirectly) reassign or modify 'props' after render, which can cause inconsistent behavior on subsequent renders. Consider using state instead.
+3:3-3:24 Do not mutate 'error' directly. It is a prop of this component and must be treated as immutable.
+3:5-3:21 Do not mutate 'item' directly. It is an element of 'props' and must be treated as immutable.
+4:5-4:30 This modifies 'cache'.
+6:19-6:21 This function may (indirectly) reassign or modify 'cache' after render, which can cause inconsistent behavior on subsequent renders. Consider using state instead.
+4:7-4:22 Do not mutate 'sub' directly. It is an element of 'item' and must be treated as immutable.
+4:5-4:18 Do not mutate 'state' directly. It is a state value returned from 'useReducer' and must be treated as immutable.
+2:3-4:4 Do not mutate 'props' directly. It is a prop of this component and must be treated as immutable.
+4:5-4:44 Do not mutate 'values' directly. It is a state value returned from 'useState' and must be treated as immutable.
+4:5-4:18 This modifies 'state'.
+6:19-6:21 This function may (indirectly) reassign or modify 'state' after render, which can cause inconsistent behavior on subsequent renders. Consider using state instead.
+5:5-5:20 Do not mutate 'values' directly. It is a state value returned from 'useState' and must be treated as immutable.
+4:5-4:18 Do not mutate 'items' directly. It is a state value returned from 'useState' and must be treated as immutable.
+4:5-4:20 This modifies 'state'.
+6:19-6:21 This function may (indirectly) reassign or modify 'state' after render, which can cause inconsistent behavior on subsequent renders. Consider using state instead.
+1:47-1:50 This modifies 'n'.
+1:47-1:50 This modifies 'n'.
+1:93-1:96 This function may (indirectly) reassign or modify 'n' after render, which can cause inconsistent behavior on subsequent renders. Consider using state instead.
+1:106-1:121 This function may (indirectly) reassign or modify 'n' after render, which can cause inconsistent behavior on subsequent renders. Consider using state instead.
+1:114-1:119 This modifies 'n'.
+1:143-1:146 This function may (indirectly) reassign or modify 'n' after render, which can cause inconsistent behavior on subsequent renders. Consider using state instead.
+1:151-1:167 This function may (indirectly) reassign or modify 'n' after render, which can cause inconsistent behavior on subsequent renders. Consider using state instead.
+1:159-1:165 This modifies 'n'.
+5:7-5:20 This modifies 'items'.
+7:21-7:26 This function may (indirectly) reassign or modify 'items' after render, which can cause inconsistent behavior on subsequent renders. Consider using state instead.
+4:7-4:23 Do not mutate 'item' directly. It is an element of 'items' and must be treated as immutable.
+3:5-3:23 Do not mutate 'props' directly. It is a prop of this component and must be treated as immutable.
+5:5-5:21 Do not mutate 'item' directly. It is an element of 'copy' and must be treated as immutable.
+3:19-3:50 This function may (indirectly) reassign or modify 'cache' after render, which can cause inconsistent behavior on subsequent renders. Consider using state instead.
+3:25-3:50 This modifies 'cache'.
+3:3-3:30 Do not mutate 'state' directly. It is a state value returned from 'useState' and must be treated as immutable.
+5:5-5:20 This modifies 'a'.
+7:19-7:21 This function may (indirectly) reassign or modify 'a' after render, which can cause inconsistent behavior on subsequent renders. Consider using state instead.
+4:5-4:15 This modifies 'count'.
+6:19-6:21 This function may (indirectly) reassign or modify 'count' after render, which can cause inconsistent behavior on subsequent renders. Consider using state instead.
+4:5-4:30 This modifies 'cache'.
+6:19-6:21 This function may (indirectly) reassign or modify 'cache' after render, which can cause inconsistent behavior on subsequent renders. Consider using state instead.
+2:3-2:10 Do not mutate 'error' directly. It is a prop of this component and must not be reassigned.
+3:10-5:4 This function may (indirectly) reassign or modify 'cache' after render, which can cause inconsistent behavior on subsequent renders. Consider using state instead.
+4:5-4:30 This modifies 'cache'.
+4:5-4:18 This modifies 'items'.
+6:24-6:26 This function may (indirectly) reassign or modify 'items' after render, which can cause inconsistent behavior on subsequent renders. Consider using state instead.
+3:3-3:20 Do not mutate 'count' directly. It is a state value returned from 'useState' and must not be reassigned.
+1:27-3:2 This function may (indirectly) reassign or modify 'cache' after render, which can cause inconsistent behavior on subsequent renders. Consider using state instead.
+2:3-2:28 This modifies 'cache'.
+1:77-1:82 This modifies 'v'.
+1:77-1:82 This modifies 'v'.
+1:77-1:82 This modifies 'v'.
+1:105-1:106 This function may (indirectly) reassign or modify 'v' after render, which can cause inconsistent behavior on subsequent renders. Consider using state instead.
+1:112-1:113 This function may (indirectly) reassign or modify 'v' after render, which can cause inconsistent behavior on subsequent renders. Consider using state instead.
+1:119-1:127 This function may (indirectly) reassign or modify 'v' after render, which can cause inconsistent behavior on subsequent renders. Consider using state instead.
+2:4-2:32 Do not mutate 'props' directly. It is a prop of this component and must be treated as immutable.
+4:5-4:22 Do not mutate 'value' directly. It is an element of 'entries' and must be treated as immutable.
+5:5-5:30 This modifies 'cache'.
+7:19-7:21 This function may (indirectly) reassign or modify 'cache' after render, which can cause inconsistent behavior on subsequent renders. Consider using state instead.
+4:3-4:16 Do not mutate 'props' directly. It is a prop of this component and must not be reassigned.
+6:7-6:13 This modifies 'a'.
+15:24-15:25 This function may (indirectly) reassign or modify 'a' after render, which can cause inconsistent behavior on subsequent renders. Consider using state instead.
+4:5-4:25 Do not mutate 'copy' directly. It is a shallow copy of 'props'; mutating nested values through it mutates 'props' in place.
+4:7-4:23 Do not mutate 'item' directly. It is an element of 'items' and must be treated as immutable.
+3:5-3:18 Do not mutate 'items' directly. It is a prop of this component and must be treated as immutable.
+2:3-2:18 Do not mutate 'props' directly. It is a prop of this component and must be treated as immutable.
+4:5-4:30 This modifies 'cache'.
+4:5-4:30 This modifies 'cache'.
+6:20-6:22 This function may (indirectly) reassign or modify 'cache' after render, which can cause inconsistent behavior on subsequent renders. Consider using state instead.
+6:29-6:31 This function may (indirectly) reassign or modify 'cache' after render, which can cause inconsistent behavior on subsequent renders. Consider using state instead.
+2:3-2:18 Do not mutate 'props' directly. It is a prop of this component and must be treated as immutable.
+4:5-4:30 This modifies 'cache'.
+6:13-6:15 This function may (indirectly) reassign or modify 'cache' after render, which can cause inconsistent behavior on subsequent renders. Consider using state instead.
+5:5-5:27 This modifies 'mounted'.
+7:19-7:21 This function may (indirectly) reassign or modify 'mounted' after render, which can cause inconsistent behavior on subsequent renders. Consider using state instead.
+3:5-3:17 Do not mutate 'item' directly. It is an element of 'items' and must be treated as immutable.
+4:5-4:29 This modifies 'x'.
+7:43-7:51 This function may (indirectly) reassign or modify 'x' after render, which can cause inconsistent behavior on subsequent renders. Consider using state instead.
+2:4-2:34 Do not mutate 'props' directly. It is a prop of this component and must be treated as immutable.
+4:5-4:27 This modifies 'nav'.
+6:19-6:21 This function may (indirectly) reassign or modify 'nav' after render, which can cause inconsistent behavior on subsequent renders. Consider using state instead.
+2:3-2:20 Do not mutate 'props' directly. It is a prop of this component and must be treated as immutable.
+4:5-4:25 Do not mutate 'item' directly. It is an element of 'items' and must be treated as immutable.
+3:5-3:21 Do not mutate 'item' directly. It is an element of 'items' and must be treated as immutable.
+4:5-4:21 Do not mutate 'state' directly. It is a state value returned from 'useReducer' and must be treated as immutable.
+5:5-5:48 Do not mutate 'copyValues' directly. It is a shallow copy of 'values'; mutating nested values through it mutates 'values' in place.
+2:3-3:4 Do not mutate 'error' directly. It is a prop of this component and must not be reassigned.
+3:3-5:4 Do not mutate 'state' directly. It is a state value returned from 'useState' and must be treated as immutable.
+3:5-3:21 Do not mutate 'item' directly. It is an element of 'items' and must be treated as immutable.
+5:5-5:22 This modifies 'alias'.
+7:19-7:21 This function may (indirectly) reassign or modify 'alias' after render, which can cause inconsistent behavior on subsequent renders. Consider using state instead.
+3:15-5:6 This function may (indirectly) reassign or modify 'item' after render, which can cause inconsistent behavior on subsequent renders. Consider using state instead.
+4:7-4:23 This modifies 'item'.
+3:11-5:4 This function may (indirectly) reassign or modify 'cache' after render, which can cause inconsistent behavior on subsequent renders. Consider using state instead.
+4:5-4:30 This modifies 'cache'.
+4:5-4:21 Do not mutate 'values' directly. It is a state value returned from 'useState' and must be treated as immutable.
+5:5-5:31 Do not mutate 'value' directly. It is an element of 'items' and must be treated as immutable.
+4:5-4:22 This modifies 'message'.
+6:19-6:21 This function may (indirectly) reassign or modify 'message' after render, which can cause inconsistent behavior on subsequent renders. Consider using state instead.
+4:5-4:22 This modifies 'cache'.
+7:19-7:22 This function may (indirectly) reassign or modify 'cache' after render, which can cause inconsistent behavior on subsequent renders. Consider using state instead.
+3:3-3:10 Do not mutate 'props' directly. It is a prop of this component and must be treated as immutable.
+4:5-4:22 This modifies 'cache'.
+8:19-8:22 This function may (indirectly) reassign or modify 'cache' after render, which can cause inconsistent behavior on subsequent renders. Consider using state instead.
+6:5-6:18 Do not mutate 'copy2' directly. It is a shallow copy of 'copy1'; mutating nested values through it mutates 'copy1' in place.
+1:38-1:45 Do not mutate 'a' directly. It is a prop of this component and must be treated as immutable.
+1:47-1:56 Do not mutate 'c' directly. It is a prop of this component and must be treated as immutable.
+1:58-1:68 Do not mutate 'rest' directly. It is a prop of this component and must be treated as immutable.
+1:70-1:87 Do not mutate 'a' directly. It is a prop of this component and must be treated as immutable.
+1:90-1:108 Do not mutate 'a' directly. It is a prop of this component and must be treated as immutable.
+1:111-1:129 Do not mutate 'a' directly. It is a prop of this component and must be treated as immutable.
+1:157-1:164 Do not mutate 'i' directly. It is an element of 'a' and must be treated as immutable.
+5:5-5:8 This modifies 'a'.
+8:19-8:21 This function may (indirectly) reassign or modify 'a' after render, which can cause inconsistent behavior on subsequent renders. Consider using state instead.
+4:5-4:16 This modifies 'obj'.
+6:19-6:21 This function may (indirectly) reassign or modify 'obj' after render, which can cause inconsistent behavior on subsequent renders. Consider using state instead.
+2:3-2:18 Do not mutate 'props' directly. It is a prop of this component and must be treated as immutable.
+4:5-4:21 Do not mutate 'values' directly. It is a state value returned from 'useMyState' and must be treated as immutable.
+4:15-4:40 This modifies 'cache'.
+6:19-6:21 This function may (indirectly) reassign or modify 'cache' after render, which can cause inconsistent behavior on subsequent renders. Consider using state instead.
+3:5-3:22 Do not mutate 'props' directly. It is a prop of this component and must be treated as immutable.
+3:5-3:30 This modifies 'cache'.
+5:19-5:21 This function may (indirectly) reassign or modify 'cache' after render, which can cause inconsistent behavior on subsequent renders. Consider using state instead.
+2:3-2:22 Do not mutate 'value' directly. It is a prop of this component and must not be reassigned.
+1:89-1:96 Do not mutate 'a' directly. It is a prop of this component and must be treated as immutable.
+1:98-1:108 Do not mutate 'a' directly. It is a prop of this component and must be treated as immutable.
+1:110-1:126 Do not mutate 'a' directly. It is a prop of this component and must be treated as immutable.
+3:3-3:19 Do not mutate 'error' directly. It is a prop of this component and must be treated as immutable.
+2:3-2:18 Do not mutate 'props' directly. It is a prop of this component and must be treated as immutable.
+4:5-4:31 This modifies 'cache'.
+6:19-6:21 This function may (indirectly) reassign or modify 'cache' after render, which can cause inconsistent behavior on subsequent renders. Consider using state instead.
+1:21-1:32 Do not mutate 'props' directly. It is a prop of this component and must be treated as immutable.
+1:34-1:51 Do not mutate 'props' directly. It is a prop of this component and must be treated as immutable.
+1:53-1:67 Do not mutate 'props' directly. It is a prop of this component and must be treated as immutable.
+1:69-1:78 Do not mutate 'props' directly. It is a prop of this component and must be treated as immutable.
+1:80-1:89 Do not mutate 'props' directly. It is a prop of this component and must not be reassigned.
+1:112-1:119 Do not mutate 'props' directly. It is a prop of this component and must be treated as immutable.
+1:153-1:160 Do not mutate 's' directly. It is a state value returned from 'useState' and must be treated as immutable.
+1:162-1:167 Do not mutate 's' directly. It is a state value returned from 'useState' and must not be reassigned.
+1:182-1:189 Do not mutate 's' directly. It is a state value returned from 'useState' and must be treated as immutable.
+1:65-1:77 Do not mutate 'st' directly. It is a state value returned from 'useReducer' and must be treated as immutable.
+1:112-1:119 Do not mutate 'x' directly. It is a state value returned from 'useState' and must be treated as immutable.
+1:150-1:159 Do not mutate 'all' directly. It is a state value returned from 'useState' and must be treated as immutable.
+4:5-4:20 Do not mutate 'props' directly. It is a prop of this component and must be treated as immutable.
+3:5-3:25 Do not mutate 'item' directly. It is an element of 'props' and must be treated as immutable.
+1:56-1:68 Do not mutate 'copy' directly. It is a shallow copy of 'a'; mutating nested values through it mutates 'a' in place.
+1:70-1:87 Do not mutate 'copy' directly. It is a shallow copy of 'a'; mutating nested values through it mutates 'a' in place.
+1:121-1:131 Do not mutate 'l' directly. It is a shallow copy of 'a'; mutating nested values through it mutates 'a' in place.
+1:172-1:181 Do not mutate 'n' directly. It is a shallow copy of 'copy'; mutating nested values through it mutates 'copy' in place.
+3:5-3:21 Do not mutate 'item' directly. It is an element of 'props' and must be treated as immutable.
+4:10-6:4 This function may (indirectly) reassign or modify 'cache' after render, which can cause inconsistent behavior on subsequent renders. Consider using state instead.
+5:5-5:30 This modifies 'cache'.
+2:3-2:18 Do not mutate 'props' directly. It is a prop of this component and must be treated as immutable.
+4:5-4:21 Do not mutate 'item' directly. It is an element of 'state' and must be treated as immutable.
+5:7-5:32 This modifies 'cache'.
+9:19-9:21 This function may (indirectly) reassign or modify 'cache' after render, which can cause inconsistent behavior on subsequent renders. Consider using state instead.
+3:5-3:21 Do not mutate 'item' directly. It is an element of 'items' and must be treated as immutable.
+3:5-3:17 Do not mutate 'list' directly. It is an element of 'lists' and must be treated as immutable.
+3:5-3:25 Do not mutate 'item' directly. It is an element of 'items' and must be treated as immutable.
+2:3-2:18 Do not mutate 'props' directly. It is a prop of this component and must be treated as immutable.
+4:5-4:14 Do not mutate 'state' directly. It is a state value returned from 'useState' and must be treated as immutable.
+7:5-7:14 Do not mutate 'state' directly. It is a state value returned from 'useState' and must be treated as immutable.
+3:5-3:20 This modifies 'callback'.
+5:24-5:32 This function may (indirectly) reassign or modify 'callback' after render, which can cause inconsistent behavior on subsequent renders. Consider using state instead.
+4:5-4:21 Do not mutate 'item' directly. It is an element of 'items' and must be treated as immutable.
+4:5-4:16 This modifies 'count'.
+6:19-6:21 This function may (indirectly) reassign or modify 'count' after render, which can cause inconsistent behavior on subsequent renders. Consider using state instead.
+4:5-4:30 This modifies 'cache'.
+6:19-6:35 This function may (indirectly) reassign or modify 'cache' after render, which can cause inconsistent behavior on subsequent renders. Consider using state instead.
+6:9-6:34 This modifies 'cache'.
+12:19-12:21 This function may (indirectly) reassign or modify 'cache' after render, which can cause inconsistent behavior on subsequent renders. Consider using state instead.
+4:5-4:23 This modifies 'state'.
+6:19-6:21 This function may (indirectly) reassign or modify 'state' after render, which can cause inconsistent behavior on subsequent renders. Consider using state instead.
+4:5-4:27 This modifies 'state'.
+6:19-6:21 This function may (indirectly) reassign or modify 'state' after render, which can cause inconsistent behavior on subsequent renders. Consider using state instead.
+4:3-4:18 Do not mutate 'error' directly. It is a prop of this component and must be treated as immutable.

@@ -11,7 +11,7 @@ use crate::{
     AstNode,
     context::LintContext,
     eslint_parity::utils::{
-        eslint_blocks::is_parenthesised,
+        eslint_tokens::is_parenthesised,
         estree_nodes::{is_expression, is_function, parent},
     },
     rule::{DefaultRuleConfig, Rule},

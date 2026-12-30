@@ -240,10 +240,10 @@ fn react_import<'a>(program: &Program<'a>) -> ReactImport<'a> {
 
 /// Where the import of `memo` goes, and its text.
 fn import_edit(import: &ReactImport<'_>, program: &Program<'_>) -> (Span, String) {
+    const LINE: &str = "import { memo } from 'react'";
     if let Some(start) = import.first_named {
         return (Span::empty(start), "memo, ".to_string());
     }
-    const LINE: &str = "import { memo } from 'react'";
     // ESTree lists directives as statements, Oxc keeps them apart
     let mut last_directive = program.directives.last().map(|directive| directive.span);
     let mut last_import = None;

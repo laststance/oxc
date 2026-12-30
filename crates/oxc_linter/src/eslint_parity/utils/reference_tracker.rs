@@ -13,10 +13,9 @@ use oxc_span::GetSpan;
 use crate::{
     context::LintContext,
     eslint_parity::utils::{
-        eslint_blocks::member_expression,
-        estree_nodes::{default_value, parent},
+        estree_nodes::{default_value, member_expression, parent},
         scope_manager::{ScopeManager, VariableIndex},
-        static_value::{static_value_without_scope, to_string},
+        static_value::{static_value_without_names, to_string},
     },
 };
 
@@ -313,7 +312,7 @@ fn is_passed_through(node: NodeId, parent: AstKind) -> bool {
 
 /// `String(getStaticValue(node))` without a scope, for a computed key.
 fn constant_text<'a>(expression: &'a Expression<'a>, ctx: &LintContext<'a>) -> Option<String> {
-    static_value_without_scope(expression, ctx).and_then(|value| to_string(&value))
+    static_value_without_names(expression, ctx).and_then(|value| to_string(&value))
 }
 
 /// `getPropertyName` for a member expression.

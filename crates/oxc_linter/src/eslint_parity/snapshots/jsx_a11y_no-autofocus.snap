@@ -1,0 +1,33 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+1:6-1:27 The autoFocus prop should not be used, as it can reduce usability and accessibility for users.
+1:9-1:18 The autoFocus prop should not be used, as it can reduce usability and accessibility for users.
+1:9-1:18 The autoFocus prop should not be used, as it can reduce usability and accessibility for users.
+1:6-1:22 The autoFocus prop should not be used, as it can reduce usability and accessibility for users.
+1:9-1:18 The autoFocus prop should not be used, as it can reduce usability and accessibility for users.
+1:6-1:15 The autoFocus prop should not be used, as it can reduce usability and accessibility for users.
+1:6-1:27 The autoFocus prop should not be used, as it can reduce usability and accessibility for users.
+1:6-1:15 The autoFocus prop should not be used, as it can reduce usability and accessibility for users.
+1:6-1:22 The autoFocus prop should not be used, as it can reduce usability and accessibility for users.
+1:6-1:22 The autoFocus prop should not be used, as it can reduce usability and accessibility for users.
+1:8-1:17 The autoFocus prop should not be used, as it can reduce usability and accessibility for users.
+1:6-1:15 The autoFocus prop should not be used, as it can reduce usability and accessibility for users.
+1:6-1:22 The autoFocus prop should not be used, as it can reduce usability and accessibility for users.
+1:6-1:23 The autoFocus prop should not be used, as it can reduce usability and accessibility for users.
+1:6-1:27 The autoFocus prop should not be used, as it can reduce usability and accessibility for users.
+1:6-1:23 The autoFocus prop should not be used, as it can reduce usability and accessibility for users.
+1:6-1:22 The autoFocus prop should not be used, as it can reduce usability and accessibility for users.
+1:6-1:15 The autoFocus prop should not be used, as it can reduce usability and accessibility for users.
+1:6-1:23 The autoFocus prop should not be used, as it can reduce usability and accessibility for users.
+1:6-1:23 The autoFocus prop should not be used, as it can reduce usability and accessibility for users.
+1:8-1:17 The autoFocus prop should not be used, as it can reduce usability and accessibility for users.
+1:9-1:18 The autoFocus prop should not be used, as it can reduce usability and accessibility for users.
+1:6-1:15 The autoFocus prop should not be used, as it can reduce usability and accessibility for users.
+1:6-1:23 The autoFocus prop should not be used, as it can reduce usability and accessibility for users.
+1:9-1:18 The autoFocus prop should not be used, as it can reduce usability and accessibility for users.
+1:6-1:15 The autoFocus prop should not be used, as it can reduce usability and accessibility for users.
+1:6-1:23 The autoFocus prop should not be used, as it can reduce usability and accessibility for users.
+1:8-1:17 The autoFocus prop should not be used, as it can reduce usability and accessibility for users.
+1:9-1:18 The autoFocus prop should not be used, as it can reduce usability and accessibility for users.
+1:6-1:22 The autoFocus prop should not be used, as it can reduce usability and accessibility for users.

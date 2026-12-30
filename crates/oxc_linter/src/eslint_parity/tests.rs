@@ -1,5 +1,7 @@
 //! Test entry point for ESLint parity rules.
 
+use cow_utils::CowUtils;
+
 use std::path::Path;
 
 use super::{
@@ -18,7 +20,7 @@ use crate::rule::RuleMeta;
 pub fn test_recorded_cases<R: RuleMeta>() {
     // Every rule is a variant of `RuleEnum`, so one large rule would make all of them larger
     assert!(size_of::<R>() <= 8, "put the options of `{}` in a `Box`", R::NAME);
-    let folder = R::PLUGIN.trim_start_matches('@').replace(['/', '-'], "_");
+    let folder = R::PLUGIN.trim_start_matches('@').cow_replace(&['/', '-'][..], "_").into_owned();
     let file = Path::new(env!("CARGO_MANIFEST_DIR"))
         .join("src/eslint_parity/cases")
         .join(&folder)

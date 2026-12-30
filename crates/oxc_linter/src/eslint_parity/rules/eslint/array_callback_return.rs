@@ -17,8 +17,8 @@ use crate::{
     eslint_parity::utils::{
         ast_utils::get_function_name_with_kind,
         code_path::{CodePathRule, CurrentPath, analyze_code_paths},
-        eslint_a::{function_head_span, skip_chain_to_member, static_member_name},
-        eslint_blocks::is_parenthesised,
+        eslint_a::{function_head_span, precedence_of, skip_chain_to_member, static_member_name},
+        eslint_tokens::is_parenthesised,
         estree_nodes::{is_argument, is_expression, is_function, parent},
     },
     fixer::{RuleFix, RuleFixer},
@@ -166,22 +166,6 @@ fn is_void(expression: &Expression) -> bool {
     )
 }
 
-/// Whether the expression binds less tightly than `void`, so it needs parentheses behind it.
-fn binds_looser_than_void(expression: &Expression) -> bool {
-    match expression.without_parentheses() {
-        Expression::SequenceExpression(_)
-        | Expression::AssignmentExpression(_)
-        | Expression::ArrowFunctionExpression(_)
-        | Expression::YieldExpression(_)
-        | Expression::ConditionalExpression(_)
-        | Expression::LogicalExpression(_)
-        // Every binary operator, `**` included, binds looser than a unary one
-        | Expression::BinaryExpression(_)
-        | Expression::PrivateInExpression(_) => true,
-        _ => false,
-    }
-}
-
 /// Puts braces around the body of an arrow function.
 fn wrap_in_braces<'a>(
     node: &AstNode<'a>,
@@ -210,8 +194,10 @@ fn prepend_void<'a>(
 ) -> Option<RuleFix> {
     let source_code = ctx.source_code();
     let span = expression.without_parentheses().span();
+    // `void` binds as tightly as 16. TypeScript nodes count as looser than all others
     let needs_parentheses =
-        binds_looser_than_void(expression) && !is_parenthesised(&source_code, span);
+        precedence_of(AstKind::from_expression(expression.without_parentheses())) < 16
+            && !is_parenthesised(&source_code, span);
     let keyword = source_code.token_before_of(span.start, keyword)?;
     let first = source_code.token_after(keyword.end())?;
     // `return(a)` would turn into `returnvoid (a)`

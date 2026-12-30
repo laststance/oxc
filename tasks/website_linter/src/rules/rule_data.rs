@@ -40,7 +40,11 @@ fn rule_data(
     let name = rule.name();
     let plugin_flag = LintPlugins::from_config_name(rule.plugin_name()).unwrap_or_default();
     // `react_perf` in code is `react-perf` in a config. ESLint core has no flag, so no name either.
-    let plugin: &str = if plugin_flag.is_empty() { rule.plugin_name() } else { plugin_flag.into() };
+    // `import-x` shares the flag of `import`, but its rules follow another original.
+    let plugin: &str = match rule.plugin_name() {
+        name if plugin_flag.is_empty() || name == "import-x" => name,
+        _ => plugin_flag.into(),
+    };
     json!({
         "plugin": plugin,
         "name": name,

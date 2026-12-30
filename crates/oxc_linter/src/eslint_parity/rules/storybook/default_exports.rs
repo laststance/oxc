@@ -55,7 +55,7 @@ impl Rule for DefaultExports {
                 is_identifier_name(&specifier.imported, "storiesOf")
             }
             // Any `preview.meta()` marks a CSF factory file
-            AstKind::CallExpression(call) => factory_meta(call, node.scope_id(), ctx).is_some(),
+            AstKind::CallExpression(call) => factory_meta(call, ctx).is_some(),
             _ => false,
         });
         if excused {

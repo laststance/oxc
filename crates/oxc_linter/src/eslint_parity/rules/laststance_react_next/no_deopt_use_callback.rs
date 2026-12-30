@@ -52,6 +52,7 @@ declare_oxc_lint!(
 );
 
 /// How a stable function reaches an intrinsic element.
+#[derive(Clone, Copy)]
 enum Use<'a> {
     Passed(&'a str),
     Called(&'a str),

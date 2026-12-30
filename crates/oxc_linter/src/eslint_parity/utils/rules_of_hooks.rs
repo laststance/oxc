@@ -21,7 +21,6 @@ use crate::{
                 CodePathRule, CurrentPath, Dialect, FinishedPath, SegmentId, Segments,
                 analyze_code_paths_like,
             },
-            ecma_regex::EcmaRegex,
             eslint_react::{
                 ancestors, expression_kind, identifier_name, member_object, parent,
                 strip_parentheses, text_of, unwrap,
@@ -35,15 +34,14 @@ use crate::{
 const FLOW_SUPPRESSION: &str = "$FlowFixMe[react-rule-hook]";
 
 /// Where the two originals differ.
-#[derive(Debug, Default)]
-pub struct Variant {
+pub struct Variant<'v> {
     /// Whether `useState!()` counts as a call of `useState`.
     pub sees_through_assertions: bool,
-    /// Names of more hooks that may call an Effect Event.
-    pub additional_effect_hooks: Option<EcmaRegex>,
+    /// Tests a name against the pattern for more hooks that may call an Effect Event.
+    pub is_additional_effect_hook: &'v dyn Fn(&str) -> bool,
 }
 
-impl Variant {
+impl Variant<'_> {
     /// The node that the original looks at when it asks whether something is a hook.
     fn unwrap<'a>(&self, node: AstKind<'a>) -> AstKind<'a> {
         if self.sees_through_assertions { unwrap(node) } else { strip_parentheses(node) }
@@ -66,7 +64,7 @@ impl Variant {
 /// Reports calls of Hooks that React does not allow.
 ///
 /// `react/rules-of-hooks` and `eslint_react/rules-of-hooks` call it once per file.
-pub fn check(ctx: &LintContext<'_>, variant: &Variant) {
+pub fn check(ctx: &LintContext<'_>, variant: &Variant<'_>) {
     let has_hook = ctx.nodes().iter().any(|node| {
         matches!(node.kind(), AstKind::CallExpression(call)
             if variant.is_hook(expression_kind(&call.callee)))
@@ -185,7 +183,7 @@ fn function_name<'a>(
 /// State of the walk over one file.
 struct Checker<'c, 'a> {
     ctx: &'c LintContext<'a>,
-    variant: &'c Variant,
+    variant: &'c Variant<'c>,
     /// The call of an effect or of `useEffectEvent` that the walk is in.
     last_effect: Option<NodeId>,
     /// Callees of each open code path, by the segment that calls them.
@@ -264,10 +262,10 @@ impl<'a> Checker<'_, 'a> {
         let is_effect_event = name == "useEffectEvent";
         let is_effect = || {
             matches!(name, "useEffect" | "useLayoutEffect" | "useInsertionEffect")
-                || (self.variant.additional_effect_hooks.as_ref())
-                    .is_some_and(|hooks| hooks.is_match(name))
+                || (self.variant.is_additional_effect_hook)(name)
         };
-        if !call.arguments.is_empty() && (is_effect_event || is_effect()) {
+        // A pattern with the flag `g` remembers its last match, so it has to see every name
+        if (is_effect() || is_effect_event) && !call.arguments.is_empty() {
             self.last_effect = Some(call.node_id());
         }
         if is_effect_event

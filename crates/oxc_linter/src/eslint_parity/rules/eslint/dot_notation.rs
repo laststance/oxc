@@ -164,12 +164,7 @@ impl Rule for DotNotation {
     fn from_configuration(value: serde_json::Value) -> Result<Self, serde_json::Error> {
         let config =
             serde_json::from_value::<DefaultRuleConfig<DotNotationConfig>>(value)?.into_inner();
-        let allow_pattern = if config.allow_pattern.is_empty() {
-            None
-        } else {
-            Some(EcmaRegex::new(&config.allow_pattern, "u").map_err(serde::de::Error::custom)?)
-        };
-        Ok(Self(Box::new(Options { allow_keywords: config.allow_keywords, allow_pattern })))
+        Self::new(config.allow_keywords, &config.allow_pattern).map_err(serde::de::Error::custom)
     }
 
     fn run<'a>(&self, node: &AstNode<'a>, ctx: &LintContext<'a>) {
@@ -184,6 +179,15 @@ impl Rule for DotNotation {
 }
 
 impl DotNotation {
+    /// The rule of `typescript` calls it, too. It adds options to this one.
+    ///
+    /// @param `allow_pattern` - Pattern of names that are fine in brackets. An empty one allows none.
+    pub fn new(allow_keywords: bool, allow_pattern: &str) -> Result<Self, String> {
+        let allow_pattern =
+            if allow_pattern.is_empty() { None } else { Some(EcmaRegex::new(allow_pattern, "u")?) };
+        Ok(Self(Box::new(Options { allow_keywords, allow_pattern })))
+    }
+
     fn check_computed(&self, member: &ComputedMemberExpression, ctx: &LintContext) {
         let property = member.expression.without_parentheses();
         let (value, key) = match property {

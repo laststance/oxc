@@ -36,8 +36,10 @@ const words = "function class extends return async await yield const let var if 
 writeFileSync(join(FOLDER, "words.dict"), words.map((word) => `"${word.replaceAll("_", " ")}"`).join("\n"));
 
 const cargo = join(homedir(), ".cargo/bin/cargo");
+// A downloaded `cargo-fuzz` builds for the platform that it was made on, which is not always this one
+const host = spawnSync("rustc", ["+nightly", "-vV"], { encoding: "utf8" }).stdout.match(/^host: (.+)$/m)[1];
 const run = spawnSync(existsSync(cargo) ? cargo : "cargo", [
-  "+nightly", "fuzz", "run", "all_rules", "--fuzz-dir", FOLDER, "--sanitizer", "none", "--",
+  "+nightly", "fuzz", "run", "all_rules", "--fuzz-dir", FOLDER, "--sanitizer", "none", "--target", host, "--",
   `-max_total_time=${flags.seconds}`, `-fork=${jobs}`, `-dict=${join(FOLDER, "words.dict")}`, "-max_len=4096", "-timeout=20", "-rss_limit_mb=4096",
 ], { stdio: "inherit", cwd: FOLDER });
 const artifacts = join(FOLDER, "artifacts/all_rules");

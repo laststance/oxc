@@ -10,7 +10,7 @@ use oxc_span::Span;
 use crate::{
     AstNode,
     context::LintContext,
-    eslint_parity::{SourceCode, utils::eslint_blocks::switch_case_colon},
+    eslint_parity::{SourceCode, utils::eslint_tokens::switch_case_colon},
     rule::{DefaultRuleConfig, Rule},
 };
 

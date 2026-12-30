@@ -15,7 +15,7 @@ use crate::{
     context::LintContext,
     eslint_parity::utils::{
         eslint_a::precedence_of,
-        eslint_blocks::{can_tokens_be_adjacent, is_parenthesised, parenthesised_span},
+        eslint_tokens::{can_tokens_be_adjacent, is_parenthesised, parenthesised_span},
         estree_nodes::identifier_name,
     },
     rule::{DefaultRuleConfig, Rule},
@@ -151,12 +151,7 @@ fn boolean_replacement<'a>(
         let source_code = ctx.source_code();
         let needs_space = source_code.token_before(expression.span.start).is_some_and(|before| {
             before.end() == expression.span.start
-                && !can_tokens_be_adjacent(
-                    before.kind(),
-                    source_code.value(before),
-                    Some(kind),
-                    text,
-                )
+                && !can_tokens_be_adjacent(before.kind(), Some(kind), text)
         });
         return Some(if needs_space { format!(" {text}") } else { text.to_string() });
     }

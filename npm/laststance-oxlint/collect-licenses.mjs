@@ -33,15 +33,57 @@ OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR
 PERFORMANCE OF THIS SOFTWARE.`;
 }
 
+/** The license file of a folder that a package or a clone can be in. */
+const licenseFile = (...folders) =>
+  folders.filter(existsSync).flatMap((folder) => readdirSync(folder).filter((entry) => /^(licen[sc]e|copying)/i.test(entry)).map((entry) => join(folder, entry)))[0];
+
+const section = (title, url, text) => `${"=".repeat(80)}\n${title}\n${url}\n${"=".repeat(80)}\n\n${text}\n`;
+
 const notices = Object.entries(originals).map(([name, { version, license, repo }]) => {
   // Some releases leave the file out, so the clone is the second place to look
-  const folders = [join(TOOLS, "node_modules", name), join(TOOLS, "originals", name.replace("/", "__"))];
-  const file = folders.filter(existsSync).flatMap((folder) => readdirSync(folder).filter((entry) => /^(licen[sc]e|copying)/i.test(entry)).map((entry) => join(folder, entry)))[0];
+  const file = licenseFile(join(TOOLS, "node_modules", name), join(TOOLS, "originals", name.replace("/", "__")));
   const text = file ? readFileSync(file, "utf8").trim() : declaredLicense(name, license);
-  return `${"=".repeat(80)}\n${name} ${version} (${license})\nhttps://github.com/${repo}\n${"=".repeat(80)}\n\n${text}\n`;
+  return section(`${name} ${version} (${license})`, `https://github.com/${repo}`, text);
 });
-writeFileSync(join(ROOT, "ESLINT-RULES-LICENSE"), `Rules in crates/oxc_linter/src/eslint_parity are Rust ports of rules from these packages.\nTheir tests are recorded in crates/oxc_linter/src/eslint_parity/cases.\n\n${notices.join("\n")}`);
-console.log(`${notices.length} notices`);
+
+/**
+ * Packages that are no plugins, whose tables a rule or a helper of the rules copies:
+ * `utils/jsx_a11y_data.rs`, `utils/language_tags_data.rs`, the terms in `autocomplete_valid.rs`
+ * and `emoji_regex.txt`.
+ */
+const TABLES = ["aria-query", "axobject-query", "axe-core", "emoji-regex", "jsx-ast-utils", "language-subtag-registry", "language-tags"];
+
+/** These two ship no license file. */
+const WITHOUT_FILE = {
+  "language-subtag-registry": "Dedicated to the public domain under CC0 1.0 Universal:\nhttps://creativecommons.org/publicdomain/zero/1.0/",
+  "language-tags": `Copyright (c) 2013, Matthew Caruana Galizia
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and
+associated documentation files (the "Software"), to deal in the Software without restriction,
+including without limitation the rights to use, copy, modify, merge, publish, distribute,
+sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or
+substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT
+NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM,
+DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT
+OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.`,
+};
+
+const tables = TABLES.map((name) => {
+  const folder = join(TOOLS, "node_modules", name);
+  const { version, license, repository } = JSON.parse(readFileSync(join(folder, "package.json"), "utf8"));
+  const file = licenseFile(folder);
+  const text = file ? readFileSync(file, "utf8").trim() : WITHOUT_FILE[name];
+  if (!text) throw new Error(`no license file for ${name}, add its notice by hand`);
+  return section(`${name} ${version} (${license})`, repository.url.replace(/^git\+|\.git$/g, "").replace(/^git:/, "https:"), text);
+});
+writeFileSync(join(ROOT, "ESLINT-RULES-LICENSE"), `Rules in crates/oxc_linter/src/eslint_parity are Rust ports of rules from these packages.\nTheir tests are recorded in crates/oxc_linter/src/eslint_parity/cases.\n\n${notices.join("\n")}\nThe rules also copy tables from these packages.\n\n${tables.join("\n")}`);
+console.log(`${notices.length + tables.length} notices`);
 
 // Every `tsrs` crate carries the same two files
 const version = readFileSync(join(ROOT, "Cargo.toml"), "utf8").match(/^tsrs_checker = "=(.+)"$/m)[1];

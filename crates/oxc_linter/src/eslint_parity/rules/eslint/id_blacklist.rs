@@ -9,8 +9,7 @@ use oxc_span::{GetSpan, Span};
 use crate::{
     context::LintContext,
     eslint_parity::utils::{
-        estree::estree_span,
-        estree_nodes::{is_assigned_member, parent},
+        estree_nodes::{estree_span, is_assigned_member, parent},
         scope_manager::ScopeManager,
     },
     rule::Rule,

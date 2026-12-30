@@ -16,7 +16,7 @@ use crate::{
     context::LintContext,
     eslint_parity::{
         SourceCode,
-        utils::{eslint_blocks::is_parenthesised, estree::nodes_at},
+        utils::{eslint_tokens::is_parenthesised, estree_nodes::nodes_at},
     },
     fixer::{RuleFix, RuleFixer},
     rule::{Rule, TupleRuleConfig},

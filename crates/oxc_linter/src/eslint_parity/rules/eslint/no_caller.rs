@@ -5,7 +5,7 @@ use oxc_macros::declare_oxc_lint;
 use crate::{
     AstNode,
     context::LintContext,
-    eslint_parity::utils::{eslint_blocks::is_heritage_member, estree_nodes::identifier_name},
+    eslint_parity::utils::estree_nodes::{identifier_name, is_heritage_member},
     rule::Rule,
 };
 

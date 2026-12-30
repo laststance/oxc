@@ -15,10 +15,7 @@ use crate::{
     context::LintContext,
     eslint_parity::{
         SourceCode,
-        utils::{
-            estree::{estree_span, nodes_at},
-            estree_nodes::is_function,
-        },
+        utils::estree_nodes::{estree_span, is_function, nodes_at},
     },
 };
 

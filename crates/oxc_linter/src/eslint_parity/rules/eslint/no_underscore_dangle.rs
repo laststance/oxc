@@ -16,9 +16,8 @@ use oxc_span::{GetSpan, Span};
 use crate::{
     AstNode,
     context::LintContext,
-    eslint_parity::utils::{
-        eslint_blocks::member_expression,
-        estree_nodes::{identifier_name, is_function, property_name},
+    eslint_parity::utils::estree_nodes::{
+        identifier_name, is_function, member_expression, property_name,
     },
     rule::{DefaultRuleConfig, Rule},
 };

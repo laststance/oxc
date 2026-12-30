@@ -9,8 +9,10 @@ use oxc_span::{GetSpan, Span};
 use crate::{
     context::LintContext,
     eslint_parity::utils::{
-        browser_security_a::{
-            is_loopback_url, is_reserved_example_url, is_test_file, is_websocket_constructor,
+        browser_security::is_test_file,
+        browser_security_urls::{
+            is_cleartext_websocket, is_loopback_url, is_reserved_example_url,
+            is_websocket_constructor,
         },
         js_text::js_text,
     },
@@ -74,7 +76,7 @@ impl Rule for RequireWebsocketWss {
     }
 
     fn run_once(&self, ctx: &LintContext<'_>) {
-        if self.0.allow_in_tests && is_test_file(ctx) {
+        if self.0.allow_in_tests && is_test_file(ctx.file_path(), ctx.cwd()) {
             return;
         }
         for node in ctx.nodes().iter() {
@@ -88,14 +90,14 @@ impl Rule for RequireWebsocketWss {
             match url.without_parentheses() {
                 Expression::StringLiteral(literal) => {
                     let value = js_text(literal.value);
-                    if !self.is_non_transmitting(&value) && is_cleartext(&value) {
+                    if !self.is_non_transmitting(&value) && is_cleartext_websocket(&value) {
                         report_literal(ctx, literal.span);
                     }
                 }
                 Expression::TemplateLiteral(template) => {
                     let Some(first) = template.quasis.first() else { continue };
                     let first = first.value.raw.as_str();
-                    if !is_cleartext(first) {
+                    if !is_cleartext_websocket(first) {
                         continue;
                     }
                     let authority = first[5..].split(['/', '?', '#']).next().unwrap_or_default();
@@ -116,16 +118,11 @@ impl RequireWebsocketWss {
     }
 }
 
-/// `/^ws:\/\//i`
-fn is_cleartext(value: &str) -> bool {
-    value.get(..5).is_some_and(|scheme| scheme.eq_ignore_ascii_case("ws://"))
-}
-
 /// The source with `ws://` replaced, if it starts right after the quote. Escapes can hide it.
 fn secured(ctx: &LintContext<'_>, span: Span) -> Option<String> {
     let source = ctx.source_range(span);
     let quote = source.chars().next()?.len_utf8();
-    is_cleartext(&source[quote..])
+    is_cleartext_websocket(&source[quote..])
         .then(|| format!("{}wss://{}", &source[..quote], &source[quote + 5..]))
 }
 

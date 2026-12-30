@@ -8,9 +8,9 @@ use oxc_span::Span;
 use crate::{
     context::LintContext,
     eslint_parity::utils::{
-        browser_security_a::{
-            SkipTests, csp_source_keyword, is_csp_source_list_element, is_test_file,
-            policy_grants_keyword,
+        browser_security::{SkipTests, is_test_file},
+        browser_security_csp::{
+            csp_source_keyword, is_csp_source_list_element, policy_grants_keyword,
         },
         js_text::literal_value,
     },
@@ -59,7 +59,7 @@ impl Rule for NoUnsafeEvalCsp {
     }
 
     fn run_once(&self, ctx: &LintContext<'_>) {
-        if self.0.allow_in_tests && is_test_file(ctx) {
+        if self.0.allow_in_tests && is_test_file(ctx.file_path(), ctx.cwd()) {
             return;
         }
         let report = |span: Span| ctx.diagnostic(OxcDiagnostic::warn(MESSAGE).with_label(span));
@@ -71,7 +71,7 @@ impl Rule for NoUnsafeEvalCsp {
                         report(literal.span);
                     }
                     if csp_source_keyword(&value) == Some(UNSAFE_EVAL)
-                        && is_csp_source_list_element(ctx, node.id())
+                        && is_csp_source_list_element(node.id(), ctx)
                     {
                         report(literal.span);
                     }

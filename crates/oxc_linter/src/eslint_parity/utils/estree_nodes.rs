@@ -3,12 +3,18 @@
 //! Oxc keeps nodes that ESTree does not have. Parentheses are the common one: a rule that asks for
 //! the parent of `b` in `a = (b)` expects the assignment.
 
+use std::borrow::Cow;
+
 use oxc_ast::{
     AstKind,
-    ast::{Argument, Expression, FunctionType, MemberExpression, Statement},
+    ast::{
+        Argument, BindingPattern, Expression, FormalParameters, FunctionType, JSXAttributeName,
+        MemberExpression, Statement, TSTypeAnnotation,
+    },
 };
+use oxc_parser::Kind;
 use oxc_semantic::{AstNode, NodeId};
-use oxc_span::GetSpan;
+use oxc_span::{GetSpan, Span};
 
 use crate::context::LintContext;
 
@@ -122,4 +128,370 @@ pub fn is_static_block_directive(statement: NodeId, ctx: &LintContext) -> bool {
                 ))
                 .any(|other| other.node_id() == statement)
         )
+}
+
+/// Finds the deepest ESTree node around each offset, like ESLint's `getNodeByRangeIndex`.
+///
+/// Rules call it for comments, which belong to no AST node. One pass over the AST answers all
+/// offsets, so a file with many comments stays fast.
+///
+/// @param `offsets` - Offsets in ascending order.
+pub fn nodes_at<'a, 'c>(ctx: &'c LintContext<'a>, offsets: &[u32]) -> Vec<Option<&'c AstNode<'a>>> {
+    let mut found = vec![None; offsets.len()];
+    if offsets.is_empty() {
+        return found;
+    }
+    for node in ctx.nodes().iter() {
+        let span = node.span();
+        let from = offsets.partition_point(|offset| *offset < span.start);
+        // A child comes after its parent, so the last match is the deepest
+        for (offset, found) in offsets[from..].iter().zip(&mut found[from..]) {
+            if *offset >= span.end {
+                break;
+            }
+            *found = Some(node);
+        }
+    }
+    let decorators = decorators_before_export(ctx);
+    offsets
+        .iter()
+        .zip(found)
+        .map(|(offset, node)| {
+            let outside = decorators
+                .iter()
+                .find(|(span, _)| span.start <= *offset && *offset < span.end)
+                .map(|(_, around)| *around);
+            outside.or_else(|| node.map(|node| to_estree_node(ctx, node, *offset)))
+        })
+        .collect()
+}
+
+/// Climbs out of nodes that ESTree does not have.
+fn to_estree_node<'a, 'c>(
+    ctx: &'c LintContext<'a>,
+    node: &'c AstNode<'a>,
+    offset: u32,
+) -> &'c AstNode<'a> {
+    let mut node = node;
+    while matches!(
+        node.kind(),
+        AstKind::ParenthesizedExpression(_) | AstKind::FormalParameters(_) | AstKind::WithClause(_)
+    ) {
+        node = ctx.nodes().parent_node(node.id());
+    }
+    // Between a pattern and its type annotation, ESTree is still inside the pattern
+    if let Some((pattern, annotation)) = annotated_pattern(node.kind())
+        && (pattern.span().start..annotation.end).contains(&offset)
+    {
+        return ctx.nodes().get_node(pattern.node_id());
+    }
+    node
+}
+
+/// Pattern and type annotation, which Oxc keeps side by side and ESTree keeps in one node.
+fn annotated_pattern(kind: AstKind<'_>) -> Option<(&BindingPattern<'_>, Span)> {
+    let (pattern, annotation) = match kind {
+        AstKind::VariableDeclarator(declarator) => (&declarator.id, &declarator.type_annotation),
+        AstKind::FormalParameter(parameter) => (&parameter.pattern, &parameter.type_annotation),
+        AstKind::CatchParameter(parameter) => (&parameter.pattern, &parameter.type_annotation),
+        _ => return None,
+    };
+    annotation.as_ref().map(|annotation| (pattern, annotation.span))
+}
+
+/// Span of a declared name or pattern together with its type annotation, for code that has the parent.
+pub fn annotated_span(
+    pattern: &BindingPattern<'_>,
+    annotation: Option<&TSTypeAnnotation<'_>>,
+) -> Span {
+    let span = pattern.span();
+    annotation.map_or(span, |annotation| span.merge(annotation.span))
+}
+
+/// Span of a node in ESTree, where a name or pattern reaches to the end of its type annotation.
+///
+/// `a?: string` is one `Identifier` in ESTree. Use this for every report on a declared name or a
+/// parameter. The spans that `ctx.scope_manager()` gives already count that way.
+pub fn estree_span<'a>(ctx: &LintContext<'a>, node: &AstNode<'a>) -> Span {
+    let span = node.span();
+    if !matches!(
+        node.kind(),
+        AstKind::ObjectPattern(_) | AstKind::ArrayPattern(_) | AstKind::BindingIdentifier(_)
+    ) {
+        return span;
+    }
+    let parent = ctx.nodes().parent_kind(node.id());
+    let end = match (annotated_pattern(parent), parent) {
+        (Some((_, annotation)), _) => annotation.end,
+        // The `?` belongs to the name too
+        (None, AstKind::FormalParameter(parameter)) if parameter.optional => parameter.span.end,
+        _ => span.end,
+    };
+    Span::new(span.start, end)
+}
+
+/// A node of the ESTree that ESLint walks: its `type` and `range`.
+pub type EstreeNode = (Cow<'static, str>, Span);
+
+/// Adds the ESTree nodes that an Oxc node stands for, under ESLint's type names and ranges.
+///
+/// Rules that call `sourceCode.getNodeByRangeIndex` need it. Oxc names and nests some nodes
+/// differently, and ESTree has no node for parentheses or parameter lists.
+pub fn push_estree_nodes<'a>(
+    node: &AstNode<'a>,
+    ctx: &LintContext<'a>,
+    nodes: &mut Vec<EstreeNode>,
+) {
+    let span = node.kind().span();
+    let name: &'static str = match node.kind() {
+        AstKind::TSQualifiedName(_) if is_heritage_member(node, ctx) => "MemberExpression",
+        AstKind::ParenthesizedExpression(_)
+        | AstKind::Elision(_)
+        | AstKind::Hashbang(_)
+        | AstKind::CatchParameter(_)
+        | AstKind::FormalParameters(_)
+        | AstKind::WithClause(_) => {
+            // A typed name ends after its type annotation in ESTree
+            if let AstKind::CatchParameter(parameter) = node.kind()
+                && parameter.type_annotation.is_some()
+            {
+                push_pattern(&parameter.pattern, span, nodes);
+            }
+            return;
+        }
+        AstKind::IdentifierName(_)
+        | AstKind::IdentifierReference(_)
+        | AstKind::BindingIdentifier(_)
+        | AstKind::LabelIdentifier(_)
+        | AstKind::TSIndexSignatureName(_)
+        | AstKind::TSThisParameter(_) => "Identifier",
+        AstKind::BooleanLiteral(_)
+        | AstKind::NullLiteral(_)
+        | AstKind::NumericLiteral(_)
+        | AstKind::StringLiteral(_)
+        | AstKind::BigIntLiteral(_)
+        | AstKind::RegExpLiteral(_) => "Literal",
+        AstKind::ObjectProperty(_)
+        | AstKind::ObjectMethodProperty(_)
+        | AstKind::BindingProperty(_)
+        | AstKind::AssignmentTargetPropertyIdentifier(_)
+        | AstKind::AssignmentTargetPropertyProperty(_) => "Property",
+        AstKind::ComputedMemberExpression(_)
+        | AstKind::StaticMemberExpression(_)
+        | AstKind::PrivateFieldExpression(_) => "MemberExpression",
+        AstKind::ImportMeta(_) | AstKind::NewTarget(_) => "MetaProperty",
+        AstKind::PrivateInExpression(_) => "BinaryExpression",
+        AstKind::ArrayAssignmentTarget(_) => "ArrayPattern",
+        AstKind::ObjectAssignmentTarget(_) => "ObjectPattern",
+        AstKind::AssignmentTargetRest(_)
+        | AstKind::BindingRestElement(_)
+        | AstKind::FormalParameterRest(_) => "RestElement",
+        AstKind::AssignmentTargetWithDefault(_) => "AssignmentPattern",
+        AstKind::Directive(_) => "ExpressionStatement",
+        AstKind::FunctionBody(_) => "BlockStatement",
+        AstKind::ExportDeclaration(_) | AstKind::ExportFromDeclaration(_) => {
+            "ExportNamedDeclaration"
+        }
+        AstKind::TSExternalModuleDeclaration(_)
+        | AstKind::TSNamespaceDeclaration(_)
+        | AstKind::TSGlobalDeclaration(_) => "TSModuleDeclaration",
+        AstKind::TSImportTypeQualifiedName(_) => "TSQualifiedName",
+        AstKind::Function(function) => match function.r#type {
+            FunctionType::FunctionDeclaration => "FunctionDeclaration",
+            FunctionType::FunctionExpression => "FunctionExpression",
+            FunctionType::TSDeclareFunction => "TSDeclareFunction",
+            FunctionType::TSEmptyBodyFunctionExpression => "TSEmptyBodyFunctionExpression",
+        },
+        AstKind::Class(class) if class.is_expression() => "ClassExpression",
+        AstKind::Class(_) => "ClassDeclaration",
+        AstKind::MethodDefinition(method) if method.r#type.is_abstract() => {
+            "TSAbstractMethodDefinition"
+        }
+        AstKind::PropertyDefinition(property) if property.r#type.is_abstract() => {
+            "TSAbstractPropertyDefinition"
+        }
+        AstKind::AccessorProperty(property) if property.r#type.is_abstract() => {
+            "TSAbstractAccessorProperty"
+        }
+        // ESTree includes the backtick, `}` or `${` around the text
+        AstKind::TemplateElement(element) => {
+            let end = span.end + if element.tail { 1 } else { 2 };
+            nodes.push(("TemplateElement".into(), Span::new(span.start - 1, end)));
+            return;
+        }
+        AstKind::VariableDeclarator(declarator) => {
+            nodes.push(("VariableDeclarator".into(), span));
+            if let Some(annotation) = &declarator.type_annotation {
+                let typed = Span::new(declarator.id.span().start, annotation.span.end);
+                push_pattern(&declarator.id, typed, nodes);
+            }
+            return;
+        }
+        // Only a default value or a modifier makes a parameter a node of its own
+        AstKind::FormalParameter(parameter) => {
+            if parameter.accessibility.is_some() || parameter.readonly || parameter.r#override {
+                nodes.push(("TSParameterProperty".into(), span));
+            }
+            if parameter.initializer.is_some() {
+                let pattern = Span::new(parameter.pattern.span().start, span.end);
+                nodes.push(("AssignmentPattern".into(), pattern));
+            } else if parameter.type_annotation.is_some() {
+                push_pattern(&parameter.pattern, span, nodes);
+            }
+            return;
+        }
+        // The rest have the same name in both trees
+        kind => {
+            nodes.push((format!("{:?}", kind.ty()).into(), span));
+            return;
+        }
+    };
+    nodes.push((name.into(), span));
+}
+
+/// Adds a destructuring pattern or a name under a range that includes its type annotation.
+fn push_pattern(pattern: &BindingPattern<'_>, span: Span, nodes: &mut Vec<EstreeNode>) {
+    let name = match pattern {
+        BindingPattern::BindingIdentifier(_) => "Identifier",
+        BindingPattern::ObjectPattern(_) => "ObjectPattern",
+        BindingPattern::ArrayPattern(_) => "ArrayPattern",
+        BindingPattern::AssignmentPattern(_) => "AssignmentPattern",
+    };
+    nodes.push((name.into(), span));
+}
+
+/// Whether ESTree has a `MemberExpression` where Oxc has a qualified name: `implements A.B`.
+///
+/// `typescript-estree` reads the names after `implements` and an interface's `extends` as
+/// expressions.
+pub fn is_heritage_member<'a>(node: &AstNode<'a>, ctx: &LintContext<'a>) -> bool {
+    matches!(node.kind(), AstKind::TSQualifiedName(_))
+        && ctx
+            .nodes()
+            .ancestor_kinds(node.id())
+            .find(|kind| !matches!(kind, AstKind::TSQualifiedName(_)))
+            .is_some_and(|kind| {
+                matches!(kind, AstKind::TSClassImplements(_) | AstKind::TSInterfaceHeritage(_))
+            })
+}
+
+/// The parts of an ESTree `MemberExpression`.
+pub struct Member<'n, 'a> {
+    /// The whole expression.
+    pub span: Span,
+    /// The object, without the parentheses that ESTree does not count.
+    pub object: Span,
+    /// The object as an expression. A qualified name has none.
+    pub object_expression: Option<&'n Expression<'a>>,
+    /// The property, inside the brackets if computed.
+    pub property: Span,
+    pub computed: bool,
+    pub optional: bool,
+}
+
+/// Reads a node as an ESTree `MemberExpression`, whichever of Oxc's four node kinds holds it.
+///
+/// Rules with a `MemberExpression` listener call it for every node.
+pub fn member_expression<'a>(node: &AstNode<'a>, ctx: &LintContext<'a>) -> Option<Member<'a, 'a>> {
+    let member = |span, object: &'a Expression<'a>, property, computed, optional| {
+        let inner = object.without_parentheses();
+        Member {
+            span,
+            object: inner.span(),
+            object_expression: Some(inner),
+            property,
+            computed,
+            optional,
+        }
+    };
+    Some(match node.kind() {
+        AstKind::StaticMemberExpression(expression) => member(
+            expression.span,
+            &expression.object,
+            expression.property.span,
+            false,
+            expression.optional,
+        ),
+        AstKind::PrivateFieldExpression(expression) => member(
+            expression.span,
+            &expression.object,
+            expression.field.span,
+            false,
+            expression.optional,
+        ),
+        AstKind::ComputedMemberExpression(expression) => member(
+            expression.span,
+            &expression.object,
+            expression.expression.without_parentheses().span(),
+            true,
+            expression.optional,
+        ),
+        AstKind::TSQualifiedName(name) if is_heritage_member(node, ctx) => Member {
+            span: name.span,
+            object: name.left.span(),
+            object_expression: None,
+            property: name.right.span,
+            computed: false,
+            optional: false,
+        },
+        _ => return None,
+    })
+}
+
+/// Span of an argument without the parentheses around it, which ESTree does not count.
+pub fn argument_span(argument: &Argument<'_>) -> Span {
+    argument
+        .as_expression()
+        .map_or_else(|| argument.span(), |expression| expression.without_parentheses().span())
+}
+
+/// Spans of the parameters that ESTree lists, where `this: T` is one too.
+pub fn parameter_spans(
+    params: &FormalParameters<'_>,
+    this: Option<Span>,
+) -> impl Iterator<Item = Span> {
+    this.into_iter()
+        .chain(params.items.iter().map(|param| param.span))
+        .chain(params.rest.iter().map(|rest| rest.span))
+}
+
+/// The name of a JSX attribute, with its namespace, such as `xlink:href`.
+pub fn attribute_name<'a>(name: &JSXAttributeName<'a>) -> Cow<'a, str> {
+    match name {
+        JSXAttributeName::Identifier(name) => Cow::Borrowed(name.name.as_str()),
+        JSXAttributeName::NamespacedName(name) => {
+            Cow::Owned(format!("{}:{}", name.namespace.name, name.name.name))
+        }
+    }
+}
+
+/// Decorators in front of an export, as in `@decorator() export class A {}`, with the node around the
+/// export.
+///
+/// In ESTree both the export and the class start behind such a decorator, so nothing inside of it is
+/// found by its place in the text. The rule has to be declared with `tokens`.
+pub fn decorators_before_export<'a, 'c>(ctx: &'c LintContext<'a>) -> Vec<(Span, &'c AstNode<'a>)> {
+    let nodes = ctx.nodes();
+    let mut found = vec![];
+    for node in nodes {
+        let AstKind::Decorator(decorator) = node.kind() else { continue };
+        let export = nodes.parent_node(nodes.parent_id(node.id()));
+        if !matches!(
+            export.kind(),
+            AstKind::ExportDeclaration(_) | AstKind::ExportDefaultDeclaration(_)
+        ) {
+            continue;
+        }
+        // `export @decorator() class A {}` has the keyword in front
+        let is_before = ctx
+            .source_code()
+            .tokens_in(export.span())
+            .iter()
+            .find(|token| token.kind() == Kind::Export)
+            .is_some_and(|keyword| decorator.span.end <= keyword.start());
+        if is_before {
+            found.push((decorator.span, nodes.parent_node(export.id())));
+        }
+    }
+    found
 }

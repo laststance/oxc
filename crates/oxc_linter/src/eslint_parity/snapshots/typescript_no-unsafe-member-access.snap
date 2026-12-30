@@ -1,0 +1,30 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+3:7-3:8 Computed name [y] resolves to an `any` value.
+3:5-3:6 Computed name [y] resolves to an `any` value.
+3:5-3:6 The type of computed name [y] cannot be resolved.
+4:7-4:12 Unsafe member access .outer on an `any` value.
+3:5-3:13 Computed name [1 as any] resolves to an `any` value.
+4:7-4:15 Unsafe member access .property on a type that cannot be resolved.
+3:5-3:6 Computed name [y] resolves to an `any` value.
+3:5-3:6 Unsafe member access .a on an `any` value.
+4:7-4:12 Unsafe member access .outer on an `any` value.
+4:21-4:26 Unsafe member access .inner on an `any` value.
+4:17-4:24 Unsafe member access .methodB on an `any` value. `this` is typed as `any`.
+You can try to fix this by turning on the `noImplicitThis` compiler option, or adding a `this` parameter to the function.
+3:5-3:6 Unsafe member access .a on an `any` value.
+5:19-5:26 Unsafe member access .methodA on an `any` value. `this` is typed as `any`.
+You can try to fix this by turning on the `noImplicitThis` compiler option, or adding a `this` parameter to the function.
+3:5-3:8 Computed name [y()] resolves to an `any` value.
+4:15-4:20 Unsafe member access .inner on an `any` value.
+4:14-4:20 Unsafe member access .middle on an `any` value.
+3:5-3:6 The type of computed name [y] cannot be resolved.
+5:18-5:22 Unsafe member access .pipe on an `any` value.
+5:25-5:34 Unsafe member access .subscribe on an `any` value.
+3:5-3:8 Unsafe member access ['a'] on an `any` value.
+3:6-3:12 Computed name [y += 1] resolves to an `any` value.
+3:5-3:8 Unsafe member access ['a'] on an `any` value.
+5:17-5:30 Unsafe member access [getProperty()] on an `any` value. `this` is typed as `any`.
+You can try to fix this by turning on the `noImplicitThis` compiler option, or adding a `this` parameter to the function.
+3:7-3:8 Unsafe member access .b on an `any` value.

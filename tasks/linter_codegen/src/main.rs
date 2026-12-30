@@ -49,7 +49,12 @@ fn generate_eslint_parity_modules() -> io::Result<()> {
     let rules = find_eslint_parity_rules(&root)?;
     for plugin_rules in rules.chunk_by(|(a, _), (b, _)| a == b) {
         writeln!(out, "pub(crate) mod {} {{", plugin_rules[0].0).unwrap();
-        for (_, rule) in plugin_rules {
+        for (plugin, rule) in plugin_rules {
+            if plugin == rule {
+                let reason = "the plugin has a rule of its own name";
+                writeln!(out, "    #[expect(clippy::module_inception, reason = \"{reason}\")]")
+                    .unwrap();
+            }
             writeln!(out, "    pub mod {rule};").unwrap();
         }
         out.push_str("}\n");

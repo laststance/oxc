@@ -1,0 +1,95 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+2:39-2:40 Invalid operand for a '+' operation. Operands must each be a number or string, allowing a string + any of: `any`, `null`, `RegExp`, `undefined`. Got `boolean`.
+1:11-1:13 Invalid operand for a '+' operation. Operands must each be a number or string, allowing a string + any of: `any`, `boolean`, `null`, `RegExp`, `undefined`. Got `never[]`.
+1:16-1:18 Invalid operand for a '+' operation. Operands must each be a number or string, allowing a string + any of: `any`, `boolean`, `null`, `RegExp`, `undefined`. Got `{}`.
+7:11-7:12 Invalid operand for a '+' operation. Operands must each be a number or string. Got `A`.
+4:11-4:12 Invalid operand for a '+' operation. Operands must each be a number or string. Got `RegExp`.
+4:11-4:12 Invalid operand for a '+' operation. Operands must each be a number or string. Got `any`.
+2:31-2:32 Invalid operand for a '+' operation. Operands must each be a number or string, allowing a string + any of: `boolean`, `null`, `RegExp`, `undefined`. Got `any`.
+2:35-2:36 Invalid operand for a '+' operation. Operands must each be a number or string, allowing a string + any of: `boolean`, `null`, `RegExp`, `undefined`. Got `any`.
+4:11-4:16 Operands of '+' operations must be a number or string, allowing a string + any of: `any`, `boolean`, `null`, `RegExp`, `undefined`. Got `string` + `number`.
+4:11-4:12 Invalid operand for a '+' operation. Operands must each be a number or string. Got `unique symbol`.
+3:1-3:10 Operands of '+' operations must be a number or string. Got `number` + `string`.
+4:11-4:12 Invalid operand for a '+' operation. Operands must each be a number or string. Got `{ a: 1; } & { b: 2; }`.
+5:15-5:16 Invalid operand for a '+' operation. Operands must each be a number or string, allowing a string + any of: `boolean`, `null`, `RegExp`, `undefined`. Got `any`.
+10:9-10:15 Numeric '+' operations must either be both bigints or both numbers. Got `number` + `bigint`.
+12:6-12:8 Invalid operand for a '+' operation. Operands must each be a number or string, allowing a string + any of: `boolean`, `null`, `RegExp`, `undefined`. Got `{}`.
+13:5-13:7 Invalid operand for a '+' operation. Operands must each be a number or string, allowing a string + any of: `boolean`, `null`, `RegExp`, `undefined`. Got `{}`.
+13:10-13:12 Invalid operand for a '+' operation. Operands must each be a number or string, allowing a string + any of: `boolean`, `null`, `RegExp`, `undefined`. Got `never[]`.
+2:35-2:36 Invalid operand for a '+' operation. Operands must each be a number or string, allowing a string + any of: `boolean`, `null`, `RegExp`, `undefined`. Got `any`.
+4:11-4:12 Invalid operand for a '+' operation. Operands must each be a number or string. Got `symbol`.
+5:19-5:20 Invalid operand for a '+' operation. Operands must each be a number or string, allowing a string + any of: `any`, `RegExp`. Got `boolean`.
+6:11-6:12 Invalid operand for a '+' operation. Operands must each be a number or string, allowing a string + any of: `any`, `RegExp`. Got `string | undefined`.
+10:9-10:15 Numeric '+' operations must either be both bigints or both numbers. Got `number` + `bigint`.
+12:6-12:8 Invalid operand for a '+' operation. Operands must each be a number or string, allowing a string + any of: `any`, `RegExp`. Got `{}`.
+13:5-13:7 Invalid operand for a '+' operation. Operands must each be a number or string, allowing a string + any of: `any`, `RegExp`. Got `{}`.
+13:10-13:12 Invalid operand for a '+' operation. Operands must each be a number or string, allowing a string + any of: `any`, `RegExp`. Got `never[]`.
+1:11-1:20 Operands of '+' operations must be a number or string, allowing a string + any of: `any`, `boolean`, `null`, `RegExp`, `undefined`. Got `string` + `number`.
+4:11-4:12 Invalid operand for a '+' operation. Operands must each be a number or string. Got `unique symbol`.
+4:11-4:12 Invalid operand for a '+' operation. Operands must each be a number or string. Got `never`.
+4:11-4:12 Invalid operand for a '+' operation. Operands must each be a number or string. Got `never`.
+2:39-2:40 Invalid operand for a '+' operation. Operands must each be a number or string, allowing a string + any of: `any`, `boolean`, `null`, `RegExp`, `undefined`. Got `unknown`.
+1:11-1:18 Operands of '+' operations must be a number or string, allowing a string + any of: `any`, `boolean`, `null`, `RegExp`, `undefined`. Got `string` + `number`.
+3:7-3:10 Invalid operand for a '+' operation. Operands must each be a number or string, allowing a string + any of: `any`, `null`, `RegExp`, `undefined`. Got `<T extends "a" | "b">(a: T) => string`.
+1:11-1:13 Invalid operand for a '+' operation. Operands must each be a number or string, allowing a string + any of: `any`, `boolean`, `null`, `RegExp`, `undefined`. Got `never[]`.
+1:16-1:18 Invalid operand for a '+' operation. Operands must each be a number or string, allowing a string + any of: `any`, `boolean`, `null`, `RegExp`, `undefined`. Got `never[]`.
+4:11-4:12 Invalid operand for a '+' operation. Operands must each be a number or string. Got `Symbol`.
+4:11-4:16 Operands of '+' operations must be a number or string, allowing a string + any of: `any`, `boolean`, `null`, `RegExp`, `undefined`. Got `number` + `string`.
+3:15-3:17 Invalid operand for a '+' operation. Operands must each be a number or string, allowing a string + any of: `any`, `boolean`, `null`, `RegExp`, `undefined`. Got `{}`.
+2:34-2:35 Invalid operand for a '+' operation. Operands must each be a number or string, allowing a string + any of: `boolean`, `null`, `RegExp`, `undefined`. Got `any`.
+1:11-1:17 Numeric '+' operations must either be both bigints or both numbers. Got `number` + `bigint`.
+3:1-3:4 Invalid operand for a '+' operation. Operands must each be a number or string. Got `string | null`.
+4:11-4:12 Invalid operand for a '+' operation. Operands must each be a number or string. Got `never`.
+2:34-2:35 Invalid operand for a '+' operation. Operands must each be a number or string, allowing a string + any of: `any`, `boolean`, `null`, `RegExp`, `undefined`. Got `[]`.
+3:1-3:21 Invalid operand for a '+' operation. Operands must each be a number or string, allowing a string + any of: `any`, `boolean`, `null`, `RegExp`, `undefined`. Got `Promise<(<T extends "a" | "b">(a: T) => string)>`.
+2:34-2:35 Invalid operand for a '+' operation. Operands must each be a number or string, allowing a string + any of: `boolean`, `null`, `RegExp`, `undefined`. Got `any`.
+1:11-1:20 Operands of '+' operations must be a number or string, allowing a string + any of: `any`, `boolean`, `null`, `RegExp`, `undefined`. Got `number` + `string`.
+1:11-1:19 Operands of '+' operations must be a number or string. Got `number` + `string`.
+2:41-2:42 Invalid operand for a '+' operation. Operands must each be a number or string, allowing a string + any of: `any`, `boolean`, `null`, `RegExp`, `undefined`. Got `RegExp`.
+2:34-2:35 Invalid operand for a '+' operation. Operands must each be a number or string, allowing a string + any of: `boolean`, `null`, `RegExp`, `undefined`. Got `any`.
+3:10-3:16 Operands of '+' operations must be a number or string. Got `number` + `string`.
+4:11-4:16 Operands of '+' operations must be a number or string. Got `string` + `number`.
+4:11-4:12 Invalid operand for a '+' operation. Operands must each be a number or string. Got `{ a: 1; } & { b: 2; }`.
+3:1-3:4 Invalid operand for a '+' operation. Operands must each be a number or string. Got `string | undefined`.
+4:11-4:12 Invalid operand for a '+' operation. Operands must each be a number or string. Got `never`.
+3:7-3:10 Invalid operand for a '+' operation. Operands must each be a number or string, allowing a string + any of: `any`, `null`, `RegExp`, `undefined`. Got `string | boolean`.
+3:1-3:9 Operands of '+' operations must be a number or string. Got `string` + `number`.
+3:1-3:8 Numeric '+' operations must either be both bigints or both numbers. Got `bigint` + `number`.
+1:15-1:18 Invalid operand for a '+' operation. Operands must each be a number or string, allowing a string + any of: `any`, `boolean`, `null`, `RegExp`, `undefined`. Got `number[]`.
+7:11-7:12 Invalid operand for a '+' operation. Operands must each be a number or string, allowing a string + any of: `any`, `boolean`, `null`, `undefined`. Got `RegExp`.
+8:5-8:12 Operands of '+' operations must be a number or string, allowing a string + any of: `any`, `boolean`, `null`, `undefined`. Got `string` + `number`.
+9:5-9:12 Operands of '+' operations must be a number or string, allowing a string + any of: `any`, `boolean`, `null`, `undefined`. Got `number` + `string`.
+10:9-10:15 Numeric '+' operations must either be both bigints or both numbers. Got `number` + `bigint`.
+11:1-11:7 Operands of '+' operations must be a number or string, allowing a string + any of: `any`, `boolean`, `null`, `undefined`. Got `string` + `number`.
+12:6-12:8 Invalid operand for a '+' operation. Operands must each be a number or string, allowing a string + any of: `any`, `boolean`, `null`, `undefined`. Got `{}`.
+13:5-13:7 Invalid operand for a '+' operation. Operands must each be a number or string, allowing a string + any of: `any`, `boolean`, `null`, `undefined`. Got `{}`.
+13:10-13:12 Invalid operand for a '+' operation. Operands must each be a number or string, allowing a string + any of: `any`, `boolean`, `null`, `undefined`. Got `never[]`.
+1:11-1:19 Operands of '+' operations must be a number or string, allowing a string + any of: `any`, `boolean`, `null`, `RegExp`, `undefined`. Got `string` + `bigint`.
+4:11-4:12 Invalid operand for a '+' operation. Operands must each be a number or string. Got `RegExp`.
+10:11-10:12 Invalid operand for a '+' operation. Operands must each be a number or string. Got `A2`.
+3:10-3:15 Operands of '+' operations must be a number or string. Got `string` + `number`.
+2:18-2:19 Invalid operand for a '+' operation. Operands must each be a number or string. Got `unique symbol`.
+4:11-4:12 Invalid operand for a '+' operation. Operands must each be a number or string. Got `any`.
+1:11-1:17 Numeric '+' operations must either be both bigints or both numbers. Got `bigint` + `number`.
+3:11-3:13 Invalid operand for a '+' operation. Operands must each be a number or string, allowing a string + any of: `any`, `boolean`, `null`, `RegExp`, `undefined`. Got `never[]`.
+3:1-3:4 Invalid operand for a '+' operation. Operands must each be a number or string, allowing a string + any of: `any`, `boolean`, `null`, `RegExp`, `undefined`. Got `<T extends "a" | "b">(a: T) => string`.
+3:7-3:10 Invalid operand for a '+' operation. Operands must each be a number or string, allowing a string + any of: `any`, `null`, `RegExp`, `undefined`. Got `boolean`.
+3:1-3:9 Numeric '+' operations must either be both bigints or both numbers. Got `number` + `bigint`.
+2:35-2:36 Invalid operand for a '+' operation. Operands must each be a number or string, allowing a string + any of: `null`, `RegExp`, `undefined`. Got `any`.
+2:39-2:40 Invalid operand for a '+' operation. Operands must each be a number or string, allowing a string + any of: `null`, `RegExp`, `undefined`. Got `boolean`.
+3:10-3:16 Operands of '+' operations must be a number or string. Got `number` + `string`.
+1:17-1:19 Invalid operand for a '+' operation. Operands must each be a number or string, allowing a string + any of: `any`, `boolean`, `null`, `RegExp`, `undefined`. Got `{}`.
+10:9-10:15 Numeric '+' operations must either be both bigints or both numbers. Got `number` + `bigint`.
+13:5-13:7 Invalid operand for a '+' operation. Operands must each be a number or string, allowing a string + any of: `any`, `boolean`, `null`, `RegExp`, `undefined`. Got `{}`.
+13:10-13:12 Invalid operand for a '+' operation. Operands must each be a number or string, allowing a string + any of: `any`, `boolean`, `null`, `RegExp`, `undefined`. Got `never[]`.
+3:11-3:15 Invalid operand for a '+' operation. Operands must each be a number or string. Got `{ first: number; second: string; }`.
+3:18-3:22 Invalid operand for a '+' operation. Operands must each be a number or string. Got `{ first: number; second: string; }`.
+3:10-3:15 Operands of '+' operations must be a number or string. Got `string` + `number`.
+1:11-1:13 Invalid operand for a '+' operation. Operands must each be a number or string, allowing a string + any of: `any`, `boolean`, `null`, `RegExp`, `undefined`. Got `never[]`.
+1:11-1:18 Operands of '+' operations must be a number or string. Got `string` + `number`.
+5:11-5:12 Invalid operand for a '+' operation. Operands must each be a number or string. Got `A`.
+4:11-4:12 Invalid operand for a '+' operation. Operands must each be a number or string. Got `any`.
+4:11-4:12 Invalid operand for a '+' operation. Operands must each be a number or string. Got `{ a: 1; } & { b: 2; }`.
+4:16-4:21 Invalid operand for a '+' operation. Operands must each be a number or string. Got `Valued`.

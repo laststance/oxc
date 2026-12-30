@@ -17,7 +17,7 @@ use oxc_span::{GetSpan, Span};
 use crate::{
     AstNode,
     context::LintContext,
-    eslint_parity::utils::{eslint_a::key_span, eslint_blocks::is_parenthesised, js_text::js_text},
+    eslint_parity::utils::{eslint_a::key_span, eslint_tokens::is_parenthesised, js_text::js_text},
     rule::{DefaultRuleConfig, Rule},
 };
 

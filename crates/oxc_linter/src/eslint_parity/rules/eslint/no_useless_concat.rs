@@ -8,7 +8,7 @@ use oxc_parser::Kind;
 use oxc_span::GetSpan;
 
 use crate::{
-    AstNode, context::LintContext, eslint_parity::utils::eslint_blocks::is_token_on_same_line,
+    AstNode, context::LintContext, eslint_parity::utils::eslint_tokens::is_token_on_same_line,
     rule::Rule,
 };
 

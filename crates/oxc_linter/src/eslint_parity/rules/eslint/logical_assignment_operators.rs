@@ -23,7 +23,7 @@ use crate::{
             is_start_of_expression_statement, needs_preceding_semicolon, precedence_of,
             static_member_name,
         },
-        eslint_blocks::is_parenthesised,
+        eslint_tokens::is_parenthesised,
         estree_nodes::parent,
         scope_manager::ScopeManager,
     },

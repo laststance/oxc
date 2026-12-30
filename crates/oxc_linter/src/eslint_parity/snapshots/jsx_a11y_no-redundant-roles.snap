@@ -1,0 +1,36 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+1:1-1:19 The element ol has an implicit role of list. Defining this explicitly is redundant and should be avoided.
+1:1-1:26 The element nav has an implicit role of navigation. Defining this explicitly is redundant and should be avoided.
+1:1-1:19 The element ul has an implicit role of list. Defining this explicitly is redundant and should be avoided.
+1:1-1:19 The element ol has an implicit role of list. Defining this explicitly is redundant and should be avoided.
+1:1-1:25 The element body has an implicit role of document. Defining this explicitly is redundant and should be avoided.
+1:1-1:25 The element button has an implicit role of button. Defining this explicitly is redundant and should be avoided.
+1:1-1:25 The element button has an implicit role of button. Defining this explicitly is redundant and should be avoided.
+1:1-1:25 The element button has an implicit role of button. Defining this explicitly is redundant and should be avoided.
+1:1-1:19 The element img has an implicit role of img. Defining this explicitly is redundant and should be avoided.
+1:1-1:25 The element button has an implicit role of button. Defining this explicitly is redundant and should be avoided.
+1:1-1:25 The element button has an implicit role of button. Defining this explicitly is redundant and should be avoided.
+1:1-1:25 The element body has an implicit role of document. Defining this explicitly is redundant and should be avoided.
+1:1-1:25 The element button has an implicit role of button. Defining this explicitly is redundant and should be avoided.
+1:1-1:38 The element img has an implicit role of img. Defining this explicitly is redundant and should be avoided.
+1:1-1:25 The element button has an implicit role of button. Defining this explicitly is redundant and should be avoided.
+1:1-1:38 The element img has an implicit role of img. Defining this explicitly is redundant and should be avoided.
+1:1-1:25 The element body has an implicit role of document. Defining this explicitly is redundant and should be avoided.
+1:1-1:38 The element img has an implicit role of img. Defining this explicitly is redundant and should be avoided.
+1:1-1:25 The element button has an implicit role of button. Defining this explicitly is redundant and should be avoided.
+1:1-1:25 The element body has an implicit role of document. Defining this explicitly is redundant and should be avoided.
+1:1-1:25 The element body has an implicit role of document. Defining this explicitly is redundant and should be avoided.
+1:1-1:19 The element ol has an implicit role of list. Defining this explicitly is redundant and should be avoided.
+1:1-1:26 The element nav has an implicit role of navigation. Defining this explicitly is redundant and should be avoided.
+1:1-1:26 The element nav has an implicit role of navigation. Defining this explicitly is redundant and should be avoided.
+1:1-1:19 The element img has an implicit role of img. Defining this explicitly is redundant and should be avoided.
+1:1-1:25 The element button has an implicit role of button. Defining this explicitly is redundant and should be avoided.
+1:1-1:25 The element button has an implicit role of button. Defining this explicitly is redundant and should be avoided.
+1:1-1:19 The element ul has an implicit role of list. Defining this explicitly is redundant and should be avoided.
+1:1-1:25 The element body has an implicit role of document. Defining this explicitly is redundant and should be avoided.
+1:1-1:25 The element button has an implicit role of button. Defining this explicitly is redundant and should be avoided.
+1:1-1:25 The element button has an implicit role of button. Defining this explicitly is redundant and should be avoided.
+1:1-1:19 The element ul has an implicit role of list. Defining this explicitly is redundant and should be avoided.
+1:1-1:19 The element img has an implicit role of img. Defining this explicitly is redundant and should be avoided.

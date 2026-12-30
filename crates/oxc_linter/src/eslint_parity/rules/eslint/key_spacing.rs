@@ -14,7 +14,7 @@ use oxc_span::{GetSpan, Span};
 use crate::{
     AstNode,
     context::LintContext,
-    eslint_parity::{SourceCode, source_code::is_whitespace, utils::estree::estree_span},
+    eslint_parity::{SourceCode, source_code::is_whitespace, utils::estree_nodes::estree_span},
     rule::{DefaultRuleConfig, Rule},
 };
 

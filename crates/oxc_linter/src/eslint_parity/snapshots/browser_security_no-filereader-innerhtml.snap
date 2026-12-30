@@ -43,5 +43,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
    Fix: Sanitize file content with DOMPurify before rendering, or use textContent for plain text. | https://developer.mozilla.org/en-US/docs/Web/API/FileReader
 4:11-4:46 🔒 CWE-79 OWASP:A03-Injection CVSS:8.1 | Using innerHTML with FileReader result enables XSS attacks. Malicious files can contain scripts that execute when rendered. | HIGH [SOC2,PCI-DSS,GDPR,ISO27001]
    Fix: Sanitize file content with DOMPurify before rendering, or use textContent for plain text. | https://developer.mozilla.org/en-US/docs/Web/API/FileReader
+4:11-4:46 🔒 CWE-79 OWASP:A03-Injection CVSS:8.1 | Using innerHTML with FileReader result enables XSS attacks. Malicious files can contain scripts that execute when rendered. | HIGH [SOC2,PCI-DSS,GDPR,ISO27001]
+   Fix: Sanitize file content with DOMPurify before rendering, or use textContent for plain text. | https://developer.mozilla.org/en-US/docs/Web/API/FileReader
 4:11-4:44 🔒 CWE-79 OWASP:A03-Injection CVSS:8.1 | Using writeln with FileReader result enables XSS attacks. Malicious files can contain scripts that execute when rendered. | HIGH [SOC2,PCI-DSS,GDPR,ISO27001]
    Fix: Sanitize file content with DOMPurify before rendering, or use textContent for plain text. | https://developer.mozilla.org/en-US/docs/Web/API/FileReader

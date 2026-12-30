@@ -3,11 +3,9 @@ use oxc_diagnostics::OxcDiagnostic;
 use oxc_macros::declare_oxc_lint;
 
 use crate::{
-    AstNode,
     context::LintContext,
-    eslint_parity::utils::{
-        eslint_react::Settings,
-        eslint_react_dom::{callee_name, es_parent, is_type_expression, naming_target},
+    eslint_parity::utils::eslint_react::{
+        Settings, callee_name, climb_type_expressions, naming_target,
     },
     rule::Rule,
 };
@@ -48,27 +46,21 @@ impl Rule for NamingConventionRefName {
         let additional_ref_hooks = settings.additional_ref_hooks.matcher();
         for node in ctx.nodes() {
             let AstKind::CallExpression(call) = node.kind() else { continue };
-            let is_ref_hook = callee_name(call)
+            let is_ref_hook = callee_name(&call.callee)
                 .is_some_and(|name| name == "useRef" || additional_ref_hooks.is_match(name));
             if is_ref_hook {
-                check(node, ctx);
+                check(node.kind(), ctx);
             }
         }
     }
 }
 
-fn check<'a>(node: &AstNode<'a>, ctx: &LintContext<'a>) {
-    let mut parent = es_parent(ctx, node.id());
-    while let Some(found) = parent
-        && is_type_expression(found.kind())
-    {
-        parent = es_parent(ctx, found.id());
-    }
+fn check<'a>(call: AstKind<'a>, ctx: &LintContext<'a>) {
     // `useRef(0).current` names no ref
-    if parent.is_some_and(|parent| parent.kind().as_member_expression_kind().is_some()) {
+    if climb_type_expressions(call, ctx).1.as_member_expression_kind().is_some() {
         return;
     }
-    let Some((span, name)) = naming_target(ctx, node.id()) else { return };
+    let Some((span, name)) = naming_target(call, ctx) else { return };
     if name.ends_with("Ref") || name == "ref" {
         return;
     }

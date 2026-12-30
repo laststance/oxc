@@ -21,7 +21,7 @@ use crate::{
         },
         comments::exported_names,
         eslint_a::identifiers_of,
-        estree::estree_span,
+        estree_nodes::estree_span,
         scope_manager::{
             DefinitionKind, ScopeIndex, ScopeKind, ScopeManager, Variable, VariableIndex,
         },

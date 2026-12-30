@@ -13,7 +13,7 @@ use oxc_span::{GetSpan, Span};
 use crate::{
     AstNode,
     context::LintContext,
-    eslint_parity::utils::eslint_blocks::can_tokens_be_adjacent,
+    eslint_parity::utils::eslint_tokens::can_tokens_be_adjacent,
     rule::{DefaultRuleConfig, Rule},
 };
 
@@ -148,12 +148,7 @@ impl Rule for NoUselessComputedKey {
         let needs_space = source_code.token_before(brackets.start).is_some_and(|before| {
             before.end() == brackets.start
                 && source_code.first_token(key).is_some_and(|first| {
-                    !can_tokens_be_adjacent(
-                        before.kind(),
-                        source_code.value(before),
-                        Some(first.kind()),
-                        text,
-                    )
+                    !can_tokens_be_adjacent(before.kind(), Some(first.kind()), text)
                 })
         });
         ctx.diagnostic_with_fix(diagnostic, |fixer| {
