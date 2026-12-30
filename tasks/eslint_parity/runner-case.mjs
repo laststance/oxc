@@ -20,9 +20,10 @@ const PLUGIN_NAMES = {
 };
 
 /** Picks a file name that makes Oxc parse the code the way the original's parser did. */
-function pathFor({ filename, language, code }) {
+function pathFor({ filename, language, code, expected }) {
   if (filename) return filename;
-  if (/typescript/.test(language.parser ?? "")) {
+  // `expected.typescript` marks a test that names another parser but holds TypeScript
+  if (/typescript/.test(language.parser ?? "") || expected?.typescript) {
     return language.jsx || /<\/|\/>/.test(code) ? "react.tsx" : "file.ts";
   }
   return language.sourceType === "script" || language.sourceType === "commonjs" ? "test.cjs" : "test.jsx";
