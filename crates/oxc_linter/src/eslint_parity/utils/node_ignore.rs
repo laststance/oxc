@@ -24,6 +24,11 @@ impl NodeIgnore {
     /// # Errors
     /// Returns the reason if a pattern turns into an invalid regular expression.
     pub fn new(patterns: &[String]) -> Result<Self, String> {
+        Self::with_case(patterns, true)
+    }
+
+    /// [`Self::new`] with the `ignoreCase` option of the original, which is on by default.
+    pub fn with_case(patterns: &[String], ignore_case: bool) -> Result<Self, String> {
         let ends_in_backslash = compile(r"(?:[^\\]|^)\\$");
         patterns
             .iter()
@@ -41,7 +46,7 @@ impl NodeIgnore {
                     Some(rest) if rest.starts_with(['!', '#']) => rest,
                     _ => pattern,
                 };
-                EcmaRegex::new(&regex_source(pattern), "i")
+                EcmaRegex::new(&regex_source(pattern), if ignore_case { "i" } else { "" })
                     .map(|regex| IgnoreRule { is_negative, regex })
                     .map_err(|error| format!("Invalid pattern `{pattern}`: {error}"))
             })

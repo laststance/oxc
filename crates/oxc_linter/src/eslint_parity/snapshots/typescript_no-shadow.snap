@@ -1,0 +1,123 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+3:13-3:14 'A' is already declared in the upper scope on line 5 column 6.
+2:15-2:16 'A' is already declared in the upper scope on line 3 column 6.
+3:9-3:10 'a' is already declared in the upper scope on line 5 column 10.
+2:10-2:11 'A' is already declared in the upper scope on line 3 column 11.
+2:15-2:16 'A' is already declared in the upper scope on line 3 column 11.
+2:39-2:54 'FooBarComponent' is already declared in the upper scope on line 2 column 7.
+3:7-3:8 'a' is already declared in the upper scope on line 5 column 5.
+4:9-4:10 'x' is already declared in the upper scope on line 2 column 9.
+2:14-2:15 'a' is already declared in the upper scope on line 3 column 5.
+3:7-3:8 'a' is already declared in the upper scope on line 5 column 5.
+4:9-4:10 'x' is already declared in the upper scope on line 2 column 12.
+3:7-3:8 'a' is already declared in the upper scope on line 5 column 10.
+5:13-5:14 'a' is already declared in the upper scope on line 3 column 7.
+2:15-2:16 'A' is already declared in the upper scope on line 3 column 11.
+3:7-3:8 'a' is already declared in the upper scope on line 5 column 5.
+3:7-3:8 'a' is already declared in the upper scope on line 5 column 5.
+3:13-3:14 'A' is already declared in the upper scope on line 5 column 6.
+5:6-5:17 'arg' is already declared in the upper scope on line 2 column 7.
+2:14-2:15 'a' is already declared in the upper scope on line 3 column 10.
+3:13-3:24 'has' is already declared in the upper scope on line 2 column 15.
+3:14-3:15 'T' is already declared in the upper scope on line 2 column 6.
+4:8-4:9 'T' is already declared in the upper scope on line 2 column 6.
+4:7-4:8 'a' is already declared in the upper scope on line 2 column 5.
+4:23-4:34 'arg' is already declared in the upper scope on line 2 column 7.
+3:7-3:8 'a' is already declared in the upper scope on line 5 column 10.
+3:3-3:4 Enum members are added to the enum scope, so references to 'A' in enum member initializers resolve to this member instead of the declaration in the upper scope on line 2 column 6.
+4:7-4:8 'a' is already declared in the upper scope on line 2 column 5.
+5:7-5:8 'b' is already declared in the upper scope on line 3 column 10.
+3:9-3:10 'a' is already declared in the upper scope on line 5 column 5.
+2:14-2:15 'a' is already declared in the upper scope on line 3 column 10.
+2:56-2:67 'args' is already a global variable.
+4:15-4:16 'a' is already declared in the upper scope on line 3 column 7.
+5:20-5:23 'Foo' is already declared in the upper scope on line 2 column 15.
+2:39-2:54 'FooBarComponent' is already declared in the upper scope on line 2 column 7.
+2:6-2:9 'Foo' is already a global variable.
+3:18-3:29 'foo' is already declared in the upper scope on line 2 column 15.
+3:8-3:9 'A' is already declared in the upper scope on line 5 column 6.
+3:8-3:9 'A' is already declared in the upper scope on line 5 column 6.
+3:7-3:8 'a' is already declared in the upper scope on line 5 column 5.
+1:5-1:8 'top' is already a global variable.
+5:20-5:23 'Foo' is already declared in the upper scope on line 2 column 15.
+5:8-5:19 'arg' is already declared in the upper scope on line 2 column 7.
+5:4-5:15 'arg' is already declared in the upper scope on line 2 column 7.
+3:7-3:8 'a' is already declared in the upper scope on line 5 column 10.
+2:10-2:11 'A' is already declared in the upper scope on line 3 column 6.
+2:15-2:16 'A' is already declared in the upper scope on line 3 column 6.
+1:25-1:26 'a' is already declared in the upper scope on line 1 column 7.
+1:186-1:187 'T' is already declared in the upper scope on line 1 column 155.
+1:5-1:11 'Object' is already a global variable.
+5:17-5:28 'arg' is already declared in the upper scope on line 2 column 7.
+4:14-4:15 'a' is already declared in the upper scope on line 3 column 7.
+5:6-5:17 'arg' is already declared in the upper scope on line 2 column 7.
+2:15-2:18 'has' is already a global variable.
+3:13-3:14 'A' is already declared in the upper scope on line 5 column 6.
+4:8-4:9 'x' is already declared in the upper scope on line 2 column 7.
+2:15-2:16 'A' is already declared in the upper scope on line 3 column 6.
+1:5-1:8 'top' is already a global variable.
+4:12-4:13 'a' is already declared in the upper scope on line 3 column 7.
+2:15-2:16 'A' is already declared in the upper scope on line 3 column 11.
+2:14-2:15 'x' is already declared in the upper scope on line 2 column 5.
+2:17-2:18 'y' is already declared in the upper scope on line 3 column 5.
+3:12-3:13 'a' is already declared in the upper scope on line 2 column 11.
+4:14-4:15 'a' is already declared in the upper scope on line 3 column 12.
+4:9-4:10 'x' is already declared in the upper scope on line 2 column 12.
+4:7-4:8 'x' is already declared in the upper scope on line 2 column 5.
+2:12-2:23 'Foo' is already a global variable.
+3:12-3:24 'test' is already declared in the upper scope on line 2 column 7.
+2:14-2:15 'a' is already declared in the upper scope on line 3 column 5.
+2:14-2:15 'x' is already declared in the upper scope on line 2 column 5.
+3:7-3:13 'Object' is already a global variable.
+3:18-3:29 'foo' is already declared in the upper scope on line 2 column 15.
+4:9-4:10 'x' is already declared in the upper scope on line 2 column 5.
+5:20-5:23 'Foo' is already declared in the upper scope on line 2 column 11.
+3:20-3:21 'T' is already declared in the upper scope on line 2 column 14.
+1:24-1:33 'a' is already declared in the upper scope on line 1 column 7.
+1:69-1:70 'a' is already declared in the upper scope on line 1 column 7.
+1:77-1:78 'T' is already declared in the upper scope on line 1 column 52.
+1:201-1:206 Enum members are added to the enum scope, so references to 'Color' in enum member initializers resolve to this member instead of the declaration in the upper scope on line 1 column 193.
+1:251-1:252 'a' is already declared in the upper scope on line 1 column 7.
+2:36-2:51 'FooBarComponent' is already declared in the upper scope on line 2 column 7.
+2:32-2:33 'a' is already declared in the upper scope on line 2 column 14.
+3:9-3:10 'a' is already declared in the upper scope on line 2 column 11.
+4:22-4:33 'arg' is already declared in the upper scope on line 2 column 7.
+3:7-3:8 'a' is already declared in the upper scope on line 5 column 10.
+3:12-3:13 'a' is already declared in the upper scope on line 2 column 11.
+3:18-3:19 'a' is already declared in the upper scope on line 2 column 5.
+7:3-7:4 Enum members are added to the enum scope, so references to 'A' in enum member initializers resolve to this member instead of the declaration in the upper scope on line 2 column 6.
+3:7-3:10 'top' is already a global variable.
+4:9-4:10 'A' is already declared in the upper scope on line 2 column 7.
+1:5-1:11 'Object' is already a global variable.
+3:10-3:11 'a' is already declared in the upper scope on line 2 column 11.
+3:9-3:10 'a' is already declared in the upper scope on line 5 column 7.
+4:7-4:8 'a' is already declared in the upper scope on line 2 column 5.
+1:12-1:17 'Array' is already a global variable.
+1:19-1:26 'Promise' is already a global variable.
+1:28-1:34 'Object' is already a global variable.
+1:43-1:49 'Record' is already a global variable.
+1:57-1:63 'Symbol' is already a global variable.
+1:70-1:74 'Date' is already a global variable.
+1:90-1:93 'Map' is already a global variable.
+3:7-3:8 'a' is already declared in the upper scope on line 5 column 10.
+3:8-3:9 'A' is already declared in the upper scope on line 5 column 6.
+2:10-2:11 'A' is already declared in the upper scope on line 3 column 6.
+3:18-3:29 'foo' is already declared in the upper scope on line 2 column 10.
+2:10-2:11 'A' is already declared in the upper scope on line 3 column 11.
+3:14-3:15 'T' is already declared in the upper scope on line 2 column 6.
+3:14-3:16 'cb' is already declared in the upper scope on line 2 column 14.
+3:21-3:22 'a' is already declared in the upper scope on line 3 column 7.
+3:7-3:8 'a' is already declared in the upper scope on line 5 column 10.
+3:9-3:10 'a' is already declared in the upper scope on line 5 column 10.
+3:7-3:8 'a' is already declared in the upper scope on line 5 column 5.
+3:12-3:13 'x' is already declared in the upper scope on line 2 column 5.
+2:10-2:11 'A' is already declared in the upper scope on line 3 column 6.
+3:13-3:14 'a' is already declared in the upper scope on line 2 column 11.
+2:10-2:11 'A' is already declared in the upper scope on line 3 column 11.
+4:11-4:12 'a' is already declared in the upper scope on line 3 column 7.
+1:27-1:28 'a' is already declared in the upper scope on line 1 column 55.
+1:36-1:37 'b' is already declared in the upper scope on line 1 column 58.
+1:45-1:46 'e' is already declared in the upper scope on line 1 column 97.
+4:17-4:28 'arg' is already declared in the upper scope on line 2 column 7.

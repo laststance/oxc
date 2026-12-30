@@ -471,3 +471,41 @@ pub(crate) mod storybook {
     pub mod use_storybook_expect;
     pub mod use_storybook_testing_library;
 }
+pub(crate) mod typescript {
+    pub mod no_dupe_class_members;
+    pub mod no_inferrable_types;
+    pub mod no_invalid_void_type;
+    pub mod no_loop_func;
+    pub mod no_magic_numbers;
+    pub mod no_misused_new;
+    pub mod no_namespace;
+    pub mod no_non_null_asserted_nullish_coalescing;
+    pub mod no_non_null_asserted_optional_chain;
+    pub mod no_non_null_assertion;
+    pub mod no_redeclare;
+    pub mod no_require_imports;
+    pub mod no_restricted_imports;
+    pub mod no_restricted_types;
+    pub mod no_shadow;
+    pub mod no_this_alias;
+    pub mod no_unnecessary_parameter_property_assignment;
+    pub mod no_unnecessary_type_constraint;
+    pub mod no_unsafe_function_type;
+    pub mod no_unused_expressions;
+    pub mod no_unused_private_class_members;
+    pub mod no_unused_vars;
+    pub mod no_use_before_define;
+    pub mod no_useless_constructor;
+    pub mod no_useless_empty_export;
+    pub mod no_var_requires;
+    pub mod no_wrapper_object_types;
+    pub mod prefer_as_const;
+    pub mod prefer_enum_initializers;
+    pub mod prefer_for_of;
+    pub mod prefer_function_type;
+    pub mod prefer_literal_enum_member;
+    pub mod prefer_namespace_keyword;
+    pub mod prefer_ts_expect_error;
+    pub mod triple_slash_reference;
+    pub mod unified_signatures;
+}

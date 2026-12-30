@@ -1,0 +1,34 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+1:14-1:39 A `require()` style import is forbidden.
+1:17-1:33 A `require()` style import is forbidden.
+1:14-1:39 A `require()` style import is forbidden.
+1:18-1:39 A `require()` style import is forbidden.
+1:12-1:27 A `require()` style import is forbidden.
+2:39-2:58 A `require()` style import is forbidden.
+2:12-2:27 A `require()` style import is forbidden.
+1:1-1:13 A `require()` style import is forbidden.
+1:13-1:39 A `require()` style import is forbidden.
+1:12-1:29 A `require()` style import is forbidden.
+1:14-1:40 A `require()` style import is forbidden.
+3:27-3:46 A `require()` style import is forbidden.
+2:12-2:29 A `require()` style import is forbidden.
+1:13-1:39 A `require()` style import is forbidden.
+1:41-1:57 A `require()` style import is forbidden.
+1:104-1:118 A `require()` style import is forbidden.
+1:120-1:134 A `require()` style import is forbidden.
+1:136-1:150 A `require()` style import is forbidden.
+1:152-1:169 A `require()` style import is forbidden.
+1:16-1:28 A `require()` style import is forbidden.
+1:18-1:39 A `require()` style import is forbidden.
+1:11-1:27 A `require()` style import is forbidden.
+1:7-1:21 A `require()` style import is forbidden.
+1:11-1:25 A `require()` style import is forbidden.
+1:15-1:30 A `require()` style import is forbidden.
+1:13-1:38 A `require()` style import is forbidden.
+1:11-1:27 A `require()` style import is forbidden.
+3:10-3:25 A `require()` style import is forbidden.
+1:1-1:15 A `require()` style import is forbidden.
+3:10-3:27 A `require()` style import is forbidden.
+1:13-1:34 A `require()` style import is forbidden.
