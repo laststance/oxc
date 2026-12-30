@@ -6805,6 +6805,11 @@ impl RuleRunner for crate::eslint_parity::rules::eslint::no_new_wrappers::NoNewW
     const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::Run;
 }
 
+impl RuleRunner for crate::eslint_parity::rules::eslint::no_obj_calls::NoObjCalls {
+    const NODE_TYPES: Option<&AstTypesBitset> = None;
+    const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::RunOnce;
+}
+
 impl RuleRunner
     for crate::eslint_parity::rules::eslint::no_object_constructor::NoObjectConstructor
 {
