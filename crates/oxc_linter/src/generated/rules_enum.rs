@@ -2164,6 +2164,7 @@ pub enum RuleEnum {
     EslintParityJsxA11YAriaProptypes(EslintParityJsxA11YAriaProptypes),
     EslintParityJsxA11YAriaRole(EslintParityJsxA11YAriaRole),
     EslintParityJsxA11YAriaUnsupportedElements(EslintParityJsxA11YAriaUnsupportedElements),
+    EslintParityJsxA11YClickEventsHaveKeyEvents(EslintParityJsxA11YClickEventsHaveKeyEvents),
     EslintParityJsxA11YHeadingHasContent(EslintParityJsxA11YHeadingHasContent),
     EslintParityJsxA11YHtmlHasLang(EslintParityJsxA11YHtmlHasLang),
     EslintParityJsxA11YIframeHasTitle(EslintParityJsxA11YIframeHasTitle),
@@ -3484,130 +3485,131 @@ const ESLINT_PARITY_JSX_A_11_Y_ARIA_PROPS_ID: usize = 1128usize;
 const ESLINT_PARITY_JSX_A_11_Y_ARIA_PROPTYPES_ID: usize = 1129usize;
 const ESLINT_PARITY_JSX_A_11_Y_ARIA_ROLE_ID: usize = 1130usize;
 const ESLINT_PARITY_JSX_A_11_Y_ARIA_UNSUPPORTED_ELEMENTS_ID: usize = 1131usize;
-const ESLINT_PARITY_JSX_A_11_Y_HEADING_HAS_CONTENT_ID: usize = 1132usize;
-const ESLINT_PARITY_JSX_A_11_Y_HTML_HAS_LANG_ID: usize = 1133usize;
-const ESLINT_PARITY_JSX_A_11_Y_IFRAME_HAS_TITLE_ID: usize = 1134usize;
-const ESLINT_PARITY_JSX_A_11_Y_IMG_REDUNDANT_ALT_ID: usize = 1135usize;
-const ESLINT_PARITY_JSX_A_11_Y_LABEL_HAS_FOR_ID: usize = 1136usize;
-const ESLINT_PARITY_JSX_A_11_Y_LANG_ID: usize = 1137usize;
-const ESLINT_PARITY_JSX_A_11_Y_MEDIA_HAS_CAPTION_ID: usize = 1138usize;
-const ESLINT_PARITY_JSX_A_11_Y_MOUSE_EVENTS_HAVE_KEY_EVENTS_ID: usize = 1139usize;
-const ESLINT_PARITY_JSX_A_11_Y_NO_ACCESS_KEY_ID: usize = 1140usize;
-const ESLINT_PARITY_JSX_A_11_Y_NO_ARIA_HIDDEN_ON_FOCUSABLE_ID: usize = 1141usize;
-const ESLINT_PARITY_JSX_A_11_Y_NO_AUTOFOCUS_ID: usize = 1142usize;
-const ESLINT_PARITY_JSX_A_11_Y_NO_DISTRACTING_ELEMENTS_ID: usize = 1143usize;
-const ESLINT_PARITY_JSX_A_11_Y_NO_ONCHANGE_ID: usize = 1144usize;
-const ESLINT_PARITY_JSX_A_11_Y_NO_REDUNDANT_ROLES_ID: usize = 1145usize;
-const ESLINT_PARITY_JSX_A_11_Y_PREFER_TAG_OVER_ROLE_ID: usize = 1146usize;
-const ESLINT_PARITY_JSX_A_11_Y_ROLE_HAS_REQUIRED_ARIA_PROPS_ID: usize = 1147usize;
-const ESLINT_PARITY_JSX_A_11_Y_ROLE_SUPPORTS_ARIA_PROPS_ID: usize = 1148usize;
-const ESLINT_PARITY_JSX_A_11_Y_SCOPE_ID: usize = 1149usize;
-const ESLINT_PARITY_JSX_A_11_Y_TABINDEX_NO_POSITIVE_ID: usize = 1150usize;
-const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_ALL_MEMO_ID: usize = 1151usize;
-const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_JSX_NO_USELESS_FRAGMENT_ID: usize = 1152usize;
-const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_CONTEXT_PROVIDER_ID: usize = 1153usize;
-const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_DEOPT_USE_CALLBACK_ID: usize = 1154usize;
-const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_DEOPT_USE_MEMO_ID: usize = 1155usize;
-const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_DIRECT_USE_EFFECT_ID: usize = 1156usize;
-const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_DUPLICATE_KEY_ID: usize = 1157usize;
-const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_FORWARD_REF_ID: usize = 1158usize;
-const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_JSX_IIFE_ID: usize = 1159usize;
-const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_JSX_WITHOUT_RETURN_ID: usize = 1160usize;
-const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_MISSING_BUTTON_TYPE_ID: usize = 1161usize;
-const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_MISSING_COMPONENT_DISPLAY_NAME_ID: usize = 1162usize;
-const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_MISSING_KEY_ID: usize = 1163usize;
-const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_NESTED_COMPONENT_DEFINITIONS_ID: usize = 1164usize;
-const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_PROP_DRILLING_ID: usize = 1165usize;
-const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_REACT_CONTEXT_ID: usize = 1166usize;
-const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_SET_STATE_PROP_DRILLING_ID: usize = 1167usize;
-const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_USE_REDUCER_ID: usize = 1168usize;
-const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_PREFER_STABLE_CONTEXT_VALUE_ID: usize = 1169usize;
+const ESLINT_PARITY_JSX_A_11_Y_CLICK_EVENTS_HAVE_KEY_EVENTS_ID: usize = 1132usize;
+const ESLINT_PARITY_JSX_A_11_Y_HEADING_HAS_CONTENT_ID: usize = 1133usize;
+const ESLINT_PARITY_JSX_A_11_Y_HTML_HAS_LANG_ID: usize = 1134usize;
+const ESLINT_PARITY_JSX_A_11_Y_IFRAME_HAS_TITLE_ID: usize = 1135usize;
+const ESLINT_PARITY_JSX_A_11_Y_IMG_REDUNDANT_ALT_ID: usize = 1136usize;
+const ESLINT_PARITY_JSX_A_11_Y_LABEL_HAS_FOR_ID: usize = 1137usize;
+const ESLINT_PARITY_JSX_A_11_Y_LANG_ID: usize = 1138usize;
+const ESLINT_PARITY_JSX_A_11_Y_MEDIA_HAS_CAPTION_ID: usize = 1139usize;
+const ESLINT_PARITY_JSX_A_11_Y_MOUSE_EVENTS_HAVE_KEY_EVENTS_ID: usize = 1140usize;
+const ESLINT_PARITY_JSX_A_11_Y_NO_ACCESS_KEY_ID: usize = 1141usize;
+const ESLINT_PARITY_JSX_A_11_Y_NO_ARIA_HIDDEN_ON_FOCUSABLE_ID: usize = 1142usize;
+const ESLINT_PARITY_JSX_A_11_Y_NO_AUTOFOCUS_ID: usize = 1143usize;
+const ESLINT_PARITY_JSX_A_11_Y_NO_DISTRACTING_ELEMENTS_ID: usize = 1144usize;
+const ESLINT_PARITY_JSX_A_11_Y_NO_ONCHANGE_ID: usize = 1145usize;
+const ESLINT_PARITY_JSX_A_11_Y_NO_REDUNDANT_ROLES_ID: usize = 1146usize;
+const ESLINT_PARITY_JSX_A_11_Y_PREFER_TAG_OVER_ROLE_ID: usize = 1147usize;
+const ESLINT_PARITY_JSX_A_11_Y_ROLE_HAS_REQUIRED_ARIA_PROPS_ID: usize = 1148usize;
+const ESLINT_PARITY_JSX_A_11_Y_ROLE_SUPPORTS_ARIA_PROPS_ID: usize = 1149usize;
+const ESLINT_PARITY_JSX_A_11_Y_SCOPE_ID: usize = 1150usize;
+const ESLINT_PARITY_JSX_A_11_Y_TABINDEX_NO_POSITIVE_ID: usize = 1151usize;
+const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_ALL_MEMO_ID: usize = 1152usize;
+const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_JSX_NO_USELESS_FRAGMENT_ID: usize = 1153usize;
+const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_CONTEXT_PROVIDER_ID: usize = 1154usize;
+const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_DEOPT_USE_CALLBACK_ID: usize = 1155usize;
+const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_DEOPT_USE_MEMO_ID: usize = 1156usize;
+const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_DIRECT_USE_EFFECT_ID: usize = 1157usize;
+const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_DUPLICATE_KEY_ID: usize = 1158usize;
+const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_FORWARD_REF_ID: usize = 1159usize;
+const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_JSX_IIFE_ID: usize = 1160usize;
+const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_JSX_WITHOUT_RETURN_ID: usize = 1161usize;
+const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_MISSING_BUTTON_TYPE_ID: usize = 1162usize;
+const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_MISSING_COMPONENT_DISPLAY_NAME_ID: usize = 1163usize;
+const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_MISSING_KEY_ID: usize = 1164usize;
+const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_NESTED_COMPONENT_DEFINITIONS_ID: usize = 1165usize;
+const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_PROP_DRILLING_ID: usize = 1166usize;
+const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_REACT_CONTEXT_ID: usize = 1167usize;
+const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_SET_STATE_PROP_DRILLING_ID: usize = 1168usize;
+const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_USE_REDUCER_ID: usize = 1169usize;
+const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_PREFER_STABLE_CONTEXT_VALUE_ID: usize = 1170usize;
 const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_PREFER_USECALLBACK_FOR_MEMOIZED_COMPONENT_ID: usize =
-    1170usize;
-const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_PREFER_USECALLBACK_MIGHT_WORK_ID: usize = 1171usize;
+    1171usize;
+const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_PREFER_USECALLBACK_MIGHT_WORK_ID: usize = 1172usize;
 const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_PREFER_USEMEMO_FOR_MEMOIZED_COMPONENT_ID: usize =
-    1172usize;
-const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_PREFER_USEMEMO_MIGHT_WORK_ID: usize = 1173usize;
-const ESLINT_PARITY_NEXTJS_GOOGLE_FONT_DISPLAY_ID: usize = 1174usize;
-const ESLINT_PARITY_NEXTJS_GOOGLE_FONT_PRECONNECT_ID: usize = 1175usize;
-const ESLINT_PARITY_NEXTJS_INLINE_SCRIPT_ID_ID: usize = 1176usize;
-const ESLINT_PARITY_NEXTJS_NEXT_SCRIPT_FOR_GA_ID: usize = 1177usize;
-const ESLINT_PARITY_NEXTJS_NO_ASSIGN_MODULE_VARIABLE_ID: usize = 1178usize;
-const ESLINT_PARITY_NEXTJS_NO_ASYNC_CLIENT_COMPONENT_ID: usize = 1179usize;
-const ESLINT_PARITY_NEXTJS_NO_BEFORE_INTERACTIVE_SCRIPT_OUTSIDE_DOCUMENT_ID: usize = 1180usize;
-const ESLINT_PARITY_NEXTJS_NO_CSS_TAGS_ID: usize = 1181usize;
-const ESLINT_PARITY_NEXTJS_NO_DUPLICATE_HEAD_ID: usize = 1182usize;
-const ESLINT_PARITY_NEXTJS_NO_HEAD_ELEMENT_ID: usize = 1183usize;
-const ESLINT_PARITY_NEXTJS_NO_HEAD_IMPORT_IN_DOCUMENT_ID: usize = 1184usize;
-const ESLINT_PARITY_NEXTJS_NO_HTML_LINK_FOR_PAGES_ID: usize = 1185usize;
-const ESLINT_PARITY_NEXTJS_NO_IMG_ELEMENT_ID: usize = 1186usize;
-const ESLINT_PARITY_NEXTJS_NO_LOCATION_ASSIGN_RELATIVE_DESTINATION_ID: usize = 1187usize;
-const ESLINT_PARITY_NEXTJS_NO_PAGE_CUSTOM_FONT_ID: usize = 1188usize;
-const ESLINT_PARITY_NEXTJS_NO_SCRIPT_COMPONENT_IN_HEAD_ID: usize = 1189usize;
-const ESLINT_PARITY_NEXTJS_NO_STYLED_JSX_IN_DOCUMENT_ID: usize = 1190usize;
-const ESLINT_PARITY_NEXTJS_NO_SYNC_SCRIPTS_ID: usize = 1191usize;
-const ESLINT_PARITY_NEXTJS_NO_TITLE_IN_DOCUMENT_HEAD_ID: usize = 1192usize;
-const ESLINT_PARITY_NEXTJS_NO_TYPOS_ID: usize = 1193usize;
-const ESLINT_PARITY_NEXTJS_NO_UNWANTED_POLYFILLIO_ID: usize = 1194usize;
-const ESLINT_PARITY_REACT_ONLY_EXPORT_COMPONENTS_ID: usize = 1195usize;
-const ESLINT_PARITY_SORT_KEYS_CUSTOM_ORDER_EXPORT_OBJECT_KEYS_ID: usize = 1196usize;
-const ESLINT_PARITY_SORT_KEYS_CUSTOM_ORDER_IMPORT_OBJECT_KEYS_ID: usize = 1197usize;
-const ESLINT_PARITY_SORT_KEYS_CUSTOM_ORDER_OBJECT_KEYS_ID: usize = 1198usize;
-const ESLINT_PARITY_SORT_KEYS_CUSTOM_ORDER_TYPE_KEYS_ID: usize = 1199usize;
-const ESLINT_PARITY_SORT_KEYS_FIX_SORT_KEYS_FIX_ID: usize = 1200usize;
-const ESLINT_PARITY_STORYBOOK_AWAIT_INTERACTIONS_ID: usize = 1201usize;
-const ESLINT_PARITY_STORYBOOK_CONTEXT_IN_PLAY_FUNCTION_ID: usize = 1202usize;
-const ESLINT_PARITY_STORYBOOK_CSF_COMPONENT_ID: usize = 1203usize;
-const ESLINT_PARITY_STORYBOOK_DEFAULT_EXPORTS_ID: usize = 1204usize;
-const ESLINT_PARITY_STORYBOOK_HIERARCHY_SEPARATOR_ID: usize = 1205usize;
-const ESLINT_PARITY_STORYBOOK_META_SATISFIES_TYPE_ID: usize = 1206usize;
-const ESLINT_PARITY_STORYBOOK_NO_REDUNDANT_STORY_NAME_ID: usize = 1207usize;
-const ESLINT_PARITY_STORYBOOK_NO_RENDERER_PACKAGES_ID: usize = 1208usize;
-const ESLINT_PARITY_STORYBOOK_NO_STORIES_OF_ID: usize = 1209usize;
-const ESLINT_PARITY_STORYBOOK_NO_TITLE_PROPERTY_IN_META_ID: usize = 1210usize;
-const ESLINT_PARITY_STORYBOOK_NO_UNINSTALLED_ADDONS_ID: usize = 1211usize;
-const ESLINT_PARITY_STORYBOOK_PREFER_PASCAL_CASE_ID: usize = 1212usize;
-const ESLINT_PARITY_STORYBOOK_STATIC_CSF_PROPERTIES_ID: usize = 1213usize;
-const ESLINT_PARITY_STORYBOOK_STORY_EXPORTS_ID: usize = 1214usize;
-const ESLINT_PARITY_STORYBOOK_USE_STORYBOOK_EXPECT_ID: usize = 1215usize;
-const ESLINT_PARITY_STORYBOOK_USE_STORYBOOK_TESTING_LIBRARY_ID: usize = 1216usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_ACCESS_STATE_IN_SETSTATE_ID: usize = 1217usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_ARRAY_INDEX_KEY_ID: usize = 1218usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_COUNT_ID: usize = 1219usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_FOR_EACH_ID: usize = 1220usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_MAP_ID: usize = 1221usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_ONLY_ID: usize = 1222usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_TO_ARRAY_ID: usize = 1223usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_CLASS_COMPONENT_ID: usize = 1224usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_CLONE_ELEMENT_ID: usize = 1225usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_COMPONENT_WILL_MOUNT_ID: usize = 1226usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_COMPONENT_WILL_RECEIVE_PROPS_ID: usize = 1227usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_COMPONENT_WILL_UPDATE_ID: usize = 1228usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_CONTEXT_PROVIDER_ID: usize = 1229usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_CREATE_REF_ID: usize = 1230usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_DIRECT_MUTATION_STATE_ID: usize = 1231usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_DUPLICATE_KEY_ID: usize = 1232usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_FORWARD_REF_ID: usize = 1233usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_MISSING_COMPONENT_DISPLAY_NAME_ID: usize = 1234usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_MISSING_CONTEXT_DISPLAY_NAME_ID: usize = 1235usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_MISSING_KEY_ID: usize = 1236usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_MISUSED_CAPTURE_OWNER_STACK_ID: usize = 1237usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_NESTED_COMPONENT_DEFINITIONS_ID: usize = 1238usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_NESTED_LAZY_COMPONENT_DECLARATIONS_ID: usize = 1239usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_SET_STATE_IN_COMPONENT_DID_MOUNT_ID: usize = 1240usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_SET_STATE_IN_COMPONENT_DID_UPDATE_ID: usize = 1241usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_SET_STATE_IN_COMPONENT_WILL_UPDATE_ID: usize = 1242usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_UNNECESSARY_USE_PREFIX_ID: usize = 1243usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_UNSAFE_COMPONENT_WILL_MOUNT_ID: usize = 1244usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_UNSAFE_COMPONENT_WILL_RECEIVE_PROPS_ID: usize = 1245usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_UNSAFE_COMPONENT_WILL_UPDATE_ID: usize = 1246usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_UNSTABLE_CONTEXT_VALUE_ID: usize = 1247usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_UNSTABLE_DEFAULT_PROPS_ID: usize = 1248usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_UNUSED_CLASS_COMPONENT_MEMBERS_ID: usize = 1249usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_UNUSED_STATE_ID: usize = 1250usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_USE_CONTEXT_ID: usize = 1251usize;
+    1173usize;
+const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_PREFER_USEMEMO_MIGHT_WORK_ID: usize = 1174usize;
+const ESLINT_PARITY_NEXTJS_GOOGLE_FONT_DISPLAY_ID: usize = 1175usize;
+const ESLINT_PARITY_NEXTJS_GOOGLE_FONT_PRECONNECT_ID: usize = 1176usize;
+const ESLINT_PARITY_NEXTJS_INLINE_SCRIPT_ID_ID: usize = 1177usize;
+const ESLINT_PARITY_NEXTJS_NEXT_SCRIPT_FOR_GA_ID: usize = 1178usize;
+const ESLINT_PARITY_NEXTJS_NO_ASSIGN_MODULE_VARIABLE_ID: usize = 1179usize;
+const ESLINT_PARITY_NEXTJS_NO_ASYNC_CLIENT_COMPONENT_ID: usize = 1180usize;
+const ESLINT_PARITY_NEXTJS_NO_BEFORE_INTERACTIVE_SCRIPT_OUTSIDE_DOCUMENT_ID: usize = 1181usize;
+const ESLINT_PARITY_NEXTJS_NO_CSS_TAGS_ID: usize = 1182usize;
+const ESLINT_PARITY_NEXTJS_NO_DUPLICATE_HEAD_ID: usize = 1183usize;
+const ESLINT_PARITY_NEXTJS_NO_HEAD_ELEMENT_ID: usize = 1184usize;
+const ESLINT_PARITY_NEXTJS_NO_HEAD_IMPORT_IN_DOCUMENT_ID: usize = 1185usize;
+const ESLINT_PARITY_NEXTJS_NO_HTML_LINK_FOR_PAGES_ID: usize = 1186usize;
+const ESLINT_PARITY_NEXTJS_NO_IMG_ELEMENT_ID: usize = 1187usize;
+const ESLINT_PARITY_NEXTJS_NO_LOCATION_ASSIGN_RELATIVE_DESTINATION_ID: usize = 1188usize;
+const ESLINT_PARITY_NEXTJS_NO_PAGE_CUSTOM_FONT_ID: usize = 1189usize;
+const ESLINT_PARITY_NEXTJS_NO_SCRIPT_COMPONENT_IN_HEAD_ID: usize = 1190usize;
+const ESLINT_PARITY_NEXTJS_NO_STYLED_JSX_IN_DOCUMENT_ID: usize = 1191usize;
+const ESLINT_PARITY_NEXTJS_NO_SYNC_SCRIPTS_ID: usize = 1192usize;
+const ESLINT_PARITY_NEXTJS_NO_TITLE_IN_DOCUMENT_HEAD_ID: usize = 1193usize;
+const ESLINT_PARITY_NEXTJS_NO_TYPOS_ID: usize = 1194usize;
+const ESLINT_PARITY_NEXTJS_NO_UNWANTED_POLYFILLIO_ID: usize = 1195usize;
+const ESLINT_PARITY_REACT_ONLY_EXPORT_COMPONENTS_ID: usize = 1196usize;
+const ESLINT_PARITY_SORT_KEYS_CUSTOM_ORDER_EXPORT_OBJECT_KEYS_ID: usize = 1197usize;
+const ESLINT_PARITY_SORT_KEYS_CUSTOM_ORDER_IMPORT_OBJECT_KEYS_ID: usize = 1198usize;
+const ESLINT_PARITY_SORT_KEYS_CUSTOM_ORDER_OBJECT_KEYS_ID: usize = 1199usize;
+const ESLINT_PARITY_SORT_KEYS_CUSTOM_ORDER_TYPE_KEYS_ID: usize = 1200usize;
+const ESLINT_PARITY_SORT_KEYS_FIX_SORT_KEYS_FIX_ID: usize = 1201usize;
+const ESLINT_PARITY_STORYBOOK_AWAIT_INTERACTIONS_ID: usize = 1202usize;
+const ESLINT_PARITY_STORYBOOK_CONTEXT_IN_PLAY_FUNCTION_ID: usize = 1203usize;
+const ESLINT_PARITY_STORYBOOK_CSF_COMPONENT_ID: usize = 1204usize;
+const ESLINT_PARITY_STORYBOOK_DEFAULT_EXPORTS_ID: usize = 1205usize;
+const ESLINT_PARITY_STORYBOOK_HIERARCHY_SEPARATOR_ID: usize = 1206usize;
+const ESLINT_PARITY_STORYBOOK_META_SATISFIES_TYPE_ID: usize = 1207usize;
+const ESLINT_PARITY_STORYBOOK_NO_REDUNDANT_STORY_NAME_ID: usize = 1208usize;
+const ESLINT_PARITY_STORYBOOK_NO_RENDERER_PACKAGES_ID: usize = 1209usize;
+const ESLINT_PARITY_STORYBOOK_NO_STORIES_OF_ID: usize = 1210usize;
+const ESLINT_PARITY_STORYBOOK_NO_TITLE_PROPERTY_IN_META_ID: usize = 1211usize;
+const ESLINT_PARITY_STORYBOOK_NO_UNINSTALLED_ADDONS_ID: usize = 1212usize;
+const ESLINT_PARITY_STORYBOOK_PREFER_PASCAL_CASE_ID: usize = 1213usize;
+const ESLINT_PARITY_STORYBOOK_STATIC_CSF_PROPERTIES_ID: usize = 1214usize;
+const ESLINT_PARITY_STORYBOOK_STORY_EXPORTS_ID: usize = 1215usize;
+const ESLINT_PARITY_STORYBOOK_USE_STORYBOOK_EXPECT_ID: usize = 1216usize;
+const ESLINT_PARITY_STORYBOOK_USE_STORYBOOK_TESTING_LIBRARY_ID: usize = 1217usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_ACCESS_STATE_IN_SETSTATE_ID: usize = 1218usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_ARRAY_INDEX_KEY_ID: usize = 1219usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_COUNT_ID: usize = 1220usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_FOR_EACH_ID: usize = 1221usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_MAP_ID: usize = 1222usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_ONLY_ID: usize = 1223usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_TO_ARRAY_ID: usize = 1224usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_CLASS_COMPONENT_ID: usize = 1225usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_CLONE_ELEMENT_ID: usize = 1226usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_COMPONENT_WILL_MOUNT_ID: usize = 1227usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_COMPONENT_WILL_RECEIVE_PROPS_ID: usize = 1228usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_COMPONENT_WILL_UPDATE_ID: usize = 1229usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_CONTEXT_PROVIDER_ID: usize = 1230usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_CREATE_REF_ID: usize = 1231usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_DIRECT_MUTATION_STATE_ID: usize = 1232usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_DUPLICATE_KEY_ID: usize = 1233usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_FORWARD_REF_ID: usize = 1234usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_MISSING_COMPONENT_DISPLAY_NAME_ID: usize = 1235usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_MISSING_CONTEXT_DISPLAY_NAME_ID: usize = 1236usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_MISSING_KEY_ID: usize = 1237usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_MISUSED_CAPTURE_OWNER_STACK_ID: usize = 1238usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_NESTED_COMPONENT_DEFINITIONS_ID: usize = 1239usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_NESTED_LAZY_COMPONENT_DECLARATIONS_ID: usize = 1240usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_SET_STATE_IN_COMPONENT_DID_MOUNT_ID: usize = 1241usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_SET_STATE_IN_COMPONENT_DID_UPDATE_ID: usize = 1242usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_SET_STATE_IN_COMPONENT_WILL_UPDATE_ID: usize = 1243usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_UNNECESSARY_USE_PREFIX_ID: usize = 1244usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_UNSAFE_COMPONENT_WILL_MOUNT_ID: usize = 1245usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_UNSAFE_COMPONENT_WILL_RECEIVE_PROPS_ID: usize = 1246usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_UNSAFE_COMPONENT_WILL_UPDATE_ID: usize = 1247usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_UNSTABLE_CONTEXT_VALUE_ID: usize = 1248usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_UNSTABLE_DEFAULT_PROPS_ID: usize = 1249usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_UNUSED_CLASS_COMPONENT_MEMBERS_ID: usize = 1250usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_UNUSED_STATE_ID: usize = 1251usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_USE_CONTEXT_ID: usize = 1252usize;
 const UPSTREAM_RULE_COUNT: usize = 889usize;
-static RULE_NAMES: [&str; 1252usize] = [
+static RULE_NAMES: [&str; 1253usize] = [
     ImportConsistentTypeSpecifierStyle::NAME,
     ImportDefault::NAME,
     ImportExport::NAME,
@@ -4740,6 +4742,7 @@ static RULE_NAMES: [&str; 1252usize] = [
     EslintParityJsxA11YAriaProptypes::NAME,
     EslintParityJsxA11YAriaRole::NAME,
     EslintParityJsxA11YAriaUnsupportedElements::NAME,
+    EslintParityJsxA11YClickEventsHaveKeyEvents::NAME,
     EslintParityJsxA11YHeadingHasContent::NAME,
     EslintParityJsxA11YHtmlHasLang::NAME,
     EslintParityJsxA11YIframeHasTitle::NAME,
@@ -6485,6 +6488,9 @@ impl RuleEnum {
             Self::EslintParityJsxA11YAriaRole(_) => ESLINT_PARITY_JSX_A_11_Y_ARIA_ROLE_ID,
             Self::EslintParityJsxA11YAriaUnsupportedElements(_) => {
                 ESLINT_PARITY_JSX_A_11_Y_ARIA_UNSUPPORTED_ELEMENTS_ID
+            }
+            Self::EslintParityJsxA11YClickEventsHaveKeyEvents(_) => {
+                ESLINT_PARITY_JSX_A_11_Y_CLICK_EVENTS_HAVE_KEY_EVENTS_ID
             }
             Self::EslintParityJsxA11YHeadingHasContent(_) => {
                 ESLINT_PARITY_JSX_A_11_Y_HEADING_HAS_CONTENT_ID
@@ -8495,6 +8501,9 @@ impl RuleEnum {
             Self::EslintParityJsxA11YAriaUnsupportedElements(_) => {
                 EslintParityJsxA11YAriaUnsupportedElements::CATEGORY
             }
+            Self::EslintParityJsxA11YClickEventsHaveKeyEvents(_) => {
+                EslintParityJsxA11YClickEventsHaveKeyEvents::CATEGORY
+            }
             Self::EslintParityJsxA11YHeadingHasContent(_) => {
                 EslintParityJsxA11YHeadingHasContent::CATEGORY
             }
@@ -10411,6 +10420,9 @@ impl RuleEnum {
             Self::EslintParityJsxA11YAriaRole(_) => EslintParityJsxA11YAriaRole::FIX,
             Self::EslintParityJsxA11YAriaUnsupportedElements(_) => {
                 EslintParityJsxA11YAriaUnsupportedElements::FIX
+            }
+            Self::EslintParityJsxA11YClickEventsHaveKeyEvents(_) => {
+                EslintParityJsxA11YClickEventsHaveKeyEvents::FIX
             }
             Self::EslintParityJsxA11YHeadingHasContent(_) => {
                 EslintParityJsxA11YHeadingHasContent::FIX
@@ -12718,6 +12730,9 @@ impl RuleEnum {
             Self::EslintParityJsxA11YAriaRole(_) => EslintParityJsxA11YAriaRole::documentation(),
             Self::EslintParityJsxA11YAriaUnsupportedElements(_) => {
                 EslintParityJsxA11YAriaUnsupportedElements::documentation()
+            }
+            Self::EslintParityJsxA11YClickEventsHaveKeyEvents(_) => {
+                EslintParityJsxA11YClickEventsHaveKeyEvents::documentation()
             }
             Self::EslintParityJsxA11YHeadingHasContent(_) => {
                 EslintParityJsxA11YHeadingHasContent::documentation()
@@ -16694,6 +16709,10 @@ impl RuleEnum {
                 EslintParityJsxA11YAriaUnsupportedElements::config_schema(generator)
                     .or_else(|| EslintParityJsxA11YAriaUnsupportedElements::schema(generator))
             }
+            Self::EslintParityJsxA11YClickEventsHaveKeyEvents(_) => {
+                EslintParityJsxA11YClickEventsHaveKeyEvents::config_schema(generator)
+                    .or_else(|| EslintParityJsxA11YClickEventsHaveKeyEvents::schema(generator))
+            }
             Self::EslintParityJsxA11YHeadingHasContent(_) => {
                 EslintParityJsxA11YHeadingHasContent::config_schema(generator)
                     .or_else(|| EslintParityJsxA11YHeadingHasContent::schema(generator))
@@ -18717,6 +18736,9 @@ impl RuleEnum {
             Self::EslintParityJsxA11YAriaRole(_) => EslintParityJsxA11YAriaRole::PLUGIN,
             Self::EslintParityJsxA11YAriaUnsupportedElements(_) => {
                 EslintParityJsxA11YAriaUnsupportedElements::PLUGIN
+            }
+            Self::EslintParityJsxA11YClickEventsHaveKeyEvents(_) => {
+                EslintParityJsxA11YClickEventsHaveKeyEvents::PLUGIN
             }
             Self::EslintParityJsxA11YHeadingHasContent(_) => {
                 EslintParityJsxA11YHeadingHasContent::PLUGIN
@@ -22047,6 +22069,7 @@ impl RuleEnum {
             Self::EslintParityJsxA11YAriaProptypes(rule) => rule.run(node, ctx),
             Self::EslintParityJsxA11YAriaRole(rule) => rule.run(node, ctx),
             Self::EslintParityJsxA11YAriaUnsupportedElements(rule) => rule.run(node, ctx),
+            Self::EslintParityJsxA11YClickEventsHaveKeyEvents(rule) => rule.run(node, ctx),
             Self::EslintParityJsxA11YHeadingHasContent(rule) => rule.run(node, ctx),
             Self::EslintParityJsxA11YHtmlHasLang(rule) => rule.run(node, ctx),
             Self::EslintParityJsxA11YIframeHasTitle(rule) => rule.run(node, ctx),
@@ -23372,6 +23395,7 @@ impl RuleEnum {
             Self::EslintParityJsxA11YAriaProptypes(rule) => rule.run_once(ctx),
             Self::EslintParityJsxA11YAriaRole(rule) => rule.run_once(ctx),
             Self::EslintParityJsxA11YAriaUnsupportedElements(rule) => rule.run_once(ctx),
+            Self::EslintParityJsxA11YClickEventsHaveKeyEvents(rule) => rule.run_once(ctx),
             Self::EslintParityJsxA11YHeadingHasContent(rule) => rule.run_once(ctx),
             Self::EslintParityJsxA11YHtmlHasLang(rule) => rule.run_once(ctx),
             Self::EslintParityJsxA11YIframeHasTitle(rule) => rule.run_once(ctx),
@@ -24709,6 +24733,7 @@ impl RuleEnum {
             Self::EslintParityJsxA11YAriaProptypes(rule) => rule.should_run(ctx),
             Self::EslintParityJsxA11YAriaRole(rule) => rule.should_run(ctx),
             Self::EslintParityJsxA11YAriaUnsupportedElements(rule) => rule.should_run(ctx),
+            Self::EslintParityJsxA11YClickEventsHaveKeyEvents(rule) => rule.should_run(ctx),
             Self::EslintParityJsxA11YHeadingHasContent(rule) => rule.should_run(ctx),
             Self::EslintParityJsxA11YHtmlHasLang(rule) => rule.should_run(ctx),
             Self::EslintParityJsxA11YIframeHasTitle(rule) => rule.should_run(ctx),
@@ -26497,6 +26522,9 @@ impl RuleEnum {
             Self::EslintParityJsxA11YAriaRole(_) => EslintParityJsxA11YAriaRole::FLAGS,
             Self::EslintParityJsxA11YAriaUnsupportedElements(_) => {
                 EslintParityJsxA11YAriaUnsupportedElements::FLAGS
+            }
+            Self::EslintParityJsxA11YClickEventsHaveKeyEvents(_) => {
+                EslintParityJsxA11YClickEventsHaveKeyEvents::FLAGS
             }
             Self::EslintParityJsxA11YHeadingHasContent(_) => {
                 EslintParityJsxA11YHeadingHasContent::FLAGS
@@ -28509,6 +28537,9 @@ impl RuleEnum {
             Self::EslintParityJsxA11YAriaUnsupportedElements(_) => {
                 EslintParityJsxA11YAriaUnsupportedElements::VERSION
             }
+            Self::EslintParityJsxA11YClickEventsHaveKeyEvents(_) => {
+                EslintParityJsxA11YClickEventsHaveKeyEvents::VERSION
+            }
             Self::EslintParityJsxA11YHeadingHasContent(_) => {
                 EslintParityJsxA11YHeadingHasContent::VERSION
             }
@@ -30431,6 +30462,9 @@ impl RuleEnum {
             Self::EslintParityJsxA11YAriaUnsupportedElements(_) => {
                 EslintParityJsxA11YAriaUnsupportedElements::INFO
             }
+            Self::EslintParityJsxA11YClickEventsHaveKeyEvents(_) => {
+                EslintParityJsxA11YClickEventsHaveKeyEvents::INFO
+            }
             Self::EslintParityJsxA11YHeadingHasContent(_) => {
                 EslintParityJsxA11YHeadingHasContent::INFO
             }
@@ -31898,6 +31932,7 @@ impl RuleEnum {
             Self::EslintParityJsxA11YAriaProptypes(rule) => rule.types_info(),
             Self::EslintParityJsxA11YAriaRole(rule) => rule.types_info(),
             Self::EslintParityJsxA11YAriaUnsupportedElements(rule) => rule.types_info(),
+            Self::EslintParityJsxA11YClickEventsHaveKeyEvents(rule) => rule.types_info(),
             Self::EslintParityJsxA11YHeadingHasContent(rule) => rule.types_info(),
             Self::EslintParityJsxA11YHtmlHasLang(rule) => rule.types_info(),
             Self::EslintParityJsxA11YIframeHasTitle(rule) => rule.types_info(),
@@ -33180,6 +33215,7 @@ impl RuleEnum {
             Self::EslintParityJsxA11YAriaProptypes(rule) => rule.run_info(),
             Self::EslintParityJsxA11YAriaRole(rule) => rule.run_info(),
             Self::EslintParityJsxA11YAriaUnsupportedElements(rule) => rule.run_info(),
+            Self::EslintParityJsxA11YClickEventsHaveKeyEvents(rule) => rule.run_info(),
             Self::EslintParityJsxA11YHeadingHasContent(rule) => rule.run_info(),
             Self::EslintParityJsxA11YHtmlHasLang(rule) => rule.run_info(),
             Self::EslintParityJsxA11YIframeHasTitle(rule) => rule.run_info(),
@@ -34956,6 +34992,9 @@ pub static ESLINT_PARITY_RULES: std::sync::LazyLock<Vec<RuleEnum>> =
             RuleEnum::EslintParityJsxA11YAriaUnsupportedElements(
                 EslintParityJsxA11YAriaUnsupportedElements::default(),
             ),
+            RuleEnum::EslintParityJsxA11YClickEventsHaveKeyEvents(
+                EslintParityJsxA11YClickEventsHaveKeyEvents::default(),
+            ),
             RuleEnum::EslintParityJsxA11YHeadingHasContent(
                 EslintParityJsxA11YHeadingHasContent::default(),
             ),
@@ -35781,6 +35820,8 @@ pub use crate::eslint_parity::rules::jsx_a11y::aria_proptypes::AriaProptypes as 
 pub use crate::eslint_parity::rules::jsx_a11y::aria_role::AriaRole as EslintParityJsxA11YAriaRole;
 #[rustfmt::skip]
 pub use crate::eslint_parity::rules::jsx_a11y::aria_unsupported_elements::AriaUnsupportedElements as EslintParityJsxA11YAriaUnsupportedElements;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::jsx_a11y::click_events_have_key_events::ClickEventsHaveKeyEvents as EslintParityJsxA11YClickEventsHaveKeyEvents;
 #[rustfmt::skip]
 pub use crate::eslint_parity::rules::jsx_a11y::heading_has_content::HeadingHasContent as EslintParityJsxA11YHeadingHasContent;
 #[rustfmt::skip]
