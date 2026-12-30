@@ -7675,3 +7675,10 @@ impl RuleRunner for crate::eslint_parity::rules::typescript::no_unsafe_call::NoU
     const NODE_TYPES: Option<&AstTypesBitset> = None;
     const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::Run;
 }
+
+impl RuleRunner
+    for crate::eslint_parity::rules::typescript::no_unsafe_member_access::NoUnsafeMemberAccess
+{
+    const NODE_TYPES: Option<&AstTypesBitset> = None;
+    const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::RunOnce;
+}
