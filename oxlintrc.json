@@ -92,6 +92,7 @@
   ],
   "ignorePatterns": [
     "**/fixtures/**",
+    "crates/oxc_linter/eslint_parity_files/**",
     "**/generated/**",
     "npm/runtime/**",
     "tasks/coverage/**",
