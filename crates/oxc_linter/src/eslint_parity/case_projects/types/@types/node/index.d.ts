@@ -1,5 +1,5 @@
 // The part of `@types/node` that recorded cases use, so that `cargo test` needs no npm packages.
-// Taken from DefinitelyTyped, see ../LICENSE. If a case needs more, copy more from there.
+// Taken from DefinitelyTyped, see ../../LICENSE. If a case needs more, copy more from there.
 
 interface Console {
   assert(condition?: unknown, ...data: any[]): void;

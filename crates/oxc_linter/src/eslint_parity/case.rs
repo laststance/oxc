@@ -545,9 +545,10 @@ pub fn lint_typed(cases: &[Case]) -> Vec<Outcome> {
 /// files come from `tsrs`.
 fn lint_committed_typed(cases: &[Case]) -> Vec<Outcome> {
     let projects = committed_projects();
-    let files = ["node", "react"].map(|name| {
-        let text = std::fs::read_to_string(projects.join("types").join(name).join("index.d.ts"));
-        let path = projects.join("node_modules/@types").join(name).join("index.d.ts");
+    let files = ["@types/node", "@types/react", "@typescript-eslint/types"].map(|name| {
+        let file = Path::new(name).join("index.d.ts");
+        let text = std::fs::read_to_string(projects.join("types").join(&file));
+        let path = projects.join("node_modules").join(file);
         (path.to_string_lossy().to_string(), text.unwrap())
     });
     lint_typed_with(cases, &files, None)
