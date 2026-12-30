@@ -1,0 +1,75 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+1:340-1:366 'typescript' should be listed in the project's dependencies. Run 'npm i typescript' to add it
+1:1-1:16 'eslint' should be listed in the project's dependencies, not devDependencies.
+1:1-1:1 The package.json file could not be parsed: Expected property name or '}' in JSON at position 1 (line 1 column 2)
+1:1-1:33 '@generated/bar' should be listed in the project's dependencies. Run 'npm i @generated/bar' to add it
+1:1-1:40 'not-a-dependency' should be listed in the project's dependencies. Run 'npm i not-a-dependency' to add it
+1:340-1:366 'typescript' should be listed in the project's dependencies. Run 'npm i typescript' to add it
+1:1-1:21 'qs' should be listed in the project's dependencies, not devDependencies.
+1:1-1:33 '@generated/bar' should be listed in the project's dependencies. Run 'npm i @generated/bar' to add it
+1:1-1:26 'not-a-dependency' should be listed in the project's dependencies. Run 'npm i not-a-dependency' to add it
+1:189-1:210 'glob' should be listed in the project's dependencies, not devDependencies.
+1:340-1:366 'typescript' should be listed in the project's dependencies. Run 'npm i typescript' to add it
+1:1-1:24 'jest' should be listed in the project's dependencies, not devDependencies.
+1:1-1:37 'package-named-imports-other' may only import itself if the exports field is defined in package.json
+1:1-1:27 'react' should be listed in the project's dependencies. Run 'npm i react' to add it
+1:1-1:45 'not-a-dependency' should be listed in the project's dependencies. Run 'npm i not-a-dependency' to add it
+1:1-1:26 'not-a-dependency' should be listed in the project's dependencies. Run 'npm i not-a-dependency' to add it
+1:1-1:32 'left-pad' should be listed in the project's dependencies. Run 'npm i left-pad' to add it
+1:189-1:210 'glob' should be listed in the project's dependencies, not devDependencies.
+1:340-1:366 'typescript' should be listed in the project's dependencies. Run 'npm i typescript' to add it
+1:1-1:26 'not-a-dependency' should be listed in the project's dependencies. Run 'npm i not-a-dependency' to add it
+1:1-1:31 'package-named-exports' should be listed in the project's dependencies. Run 'npm i package-named-exports' to add it
+1:1-1:31 'jest' should be listed in the project's dependencies. Run 'npm i jest' to add it
+1:1-1:53 'not-a-dependency' should be listed in the project's dependencies. Run 'npm i not-a-dependency' to add it
+1:1-1:1 The package.json file could not be found.
+1:1-1:26 'not-a-dependency' should be listed in the project's dependencies, not devDependencies.
+1:1-1:24 'a' should be listed in the project's dependencies, not devDependencies.
+1:1-1:33 '@babel/core' should be listed in the project's dependencies. Run 'npm i @babel/core' to add it
+1:1-1:13 'foo' should be listed in the project's dependencies. Run 'npm i foo' to add it
+1:1-1:26 'not-a-dependency' should be listed in the project's dependencies. Run 'npm i not-a-dependency' to add it
+1:18-1:50 '@org/not-a-dependency' should be listed in the project's dependencies. Run 'npm i @org/not-a-dependency' to add it
+1:1-1:48 'not-a-dependency' should be listed in the project's dependencies. Run 'npm i not-a-dependency' to add it
+1:340-1:366 'typescript' should be listed in the project's dependencies. Run 'npm i typescript' to add it
+1:1-1:26 'not-a-dependency' should be listed in the project's dependencies. Run 'npm i not-a-dependency' to add it
+1:1-1:1 The package.json file could not be found.
+1:1-1:21 'qs' should be listed in the project's dependencies, not optionalDependencies.
+1:11-1:38 'not-a-dependency' should be listed in the project's dependencies. Run 'npm i not-a-dependency' to add it
+1:1-1:22 '@types/babel__core' should be listed in the project's dependencies, not devDependencies.
+1:1-1:23 'package-named' may only import itself if the exports field is defined in package.json
+1:18-1:54 '@org/not-a-dependency' should be listed in the project's dependencies. Run 'npm i @org/not-a-dependency' to add it
+1:1-1:16 'react' should be listed in the project's dependencies. Run 'npm i react' to add it
+1:340-1:366 'typescript' should be listed in the project's dependencies. Run 'npm i typescript' to add it
+1:1-1:26 'not-a-dependency' should be listed in the project's dependencies. Run 'npm i not-a-dependency' to add it
+1:1-1:1 The package.json file could not be parsed: Expected property name or '}' in JSON at position 1 (line 1 column 2)
+1:1-1:49 'esm-package-not-in-pkg-json' should be listed in the project's dependencies. Run 'npm i esm-package-not-in-pkg-json' to add it
+1:1-1:19 'a' should be listed in the project's dependencies, not devDependencies.
+1:1-1:34 'package-named-unresolved' may only import itself if the exports field is defined in package.json
+1:1-1:21 'qs' should be listed in the project's dependencies. Run 'npm i qs' to add it
+1:1-1:24 'jest' should be listed in the project's dependencies, not devDependencies.
+1:1-1:16 'lodash' should be listed in the project's dependencies, not optionalDependencies.
+1:1-1:26 '@types/qs' should be listed in the project's dependencies, not devDependencies.
+1:1-1:13 '@types/qs' should be listed in the project's dependencies, not optionalDependencies.
+1:14-1:66 '@types/babel__core' should be listed in the project's dependencies. Run 'npm i @types/babel__core' to add it
+1:12-1:27 'glob' should be listed in the project's dependencies, not devDependencies.
+1:1-1:13 'qs' should be listed in the project's dependencies. Run 'npm i qs' to add it
+1:1-1:34 'not-a-dependency' should be listed in the project's dependencies. Run 'npm i not-a-dependency' to add it
+1:340-1:366 'typescript' should be listed in the project's dependencies. Run 'npm i typescript' to add it
+1:1-1:53 'not-a-dependency' should be listed in the project's dependencies. Run 'npm i not-a-dependency' to add it
+1:189-1:210 'glob' should be listed in the project's dependencies, not devDependencies.
+1:340-1:366 'typescript' should be listed in the project's dependencies. Run 'npm i typescript' to add it
+1:14-1:31 'lodash' should be listed in the project's dependencies, not optionalDependencies.
+1:1-1:26 'not-a-dependency' should be listed in the project's dependencies. Run 'npm i not-a-dependency' to add it
+1:1-1:26 'not-a-dependency' should be listed in the project's dependencies. Run 'npm i not-a-dependency' to add it
+1:340-1:366 'typescript' should be listed in the project's dependencies. Run 'npm i typescript' to add it
+1:1-1:21 'qs' should be listed in the project's dependencies. Run 'npm i qs' to add it
+1:1-1:1 The package.json file could not be parsed: Expected property name or '}' in JSON at position 1 (line 1 column 2)
+1:189-1:210 'glob' should be listed in the project's dependencies, not devDependencies.
+1:340-1:366 'typescript' should be listed in the project's dependencies. Run 'npm i typescript' to add it
+1:1-1:33 '@babel/core' should be listed in the project's dependencies. Run 'npm i @babel/core' to add it
+1:340-1:366 'typescript' should be listed in the project's dependencies. Run 'npm i typescript' to add it
+1:340-1:366 'typescript' should be listed in the project's dependencies. Run 'npm i typescript' to add it
+1:340-1:366 'typescript' should be listed in the project's dependencies. Run 'npm i typescript' to add it
+1:1-1:33 '@generated/foo' should be listed in the project's dependencies. Run 'npm i @generated/foo' to add it

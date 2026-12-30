@@ -1,0 +1,54 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+1:89-1:107 Deprecated: Please stop sending/handling this action type.
+1:10-1:28 Deprecated: Please stop sending/handling this action type.
+1:10-1:28 Deprecated: Please stop sending/handling this action type.
+1:64-1:82 Deprecated: Please stop sending/handling this action type.
+1:10-1:28 Deprecated: Please stop sending/handling this action type.
+1:1-1:38 Deprecated: This module is the worst.
+1:45-1:63 Deprecated: Please stop sending/handling this action type.
+1:13-1:31 Deprecated: Please stop sending/handling this action type.
+1:43-1:61 Deprecated: Please stop sending/handling this action type.
+1:66-1:84 Deprecated: Please stop sending/handling this action type.
+1:1-1:38 Deprecated: This module is the worst.
+1:1-1:39 Deprecated: This module is the worst.
+1:10-1:19 Deprecated: Please use 'x' instead.
+1:10-1:12 Deprecated: Please use 'x' instead.
+1:8-1:21 Deprecated: This is awful, use NotAsBadClass.
+1:10-1:28 Deprecated: Please stop sending/handling this action type.
+1:69-1:87 Deprecated: Please stop sending/handling this action type.
+1:8-1:24 Parse errors in imported module './malformed.js': ';' expected. (1:11)
+1:10-1:28 Deprecated: Please stop sending/handling this action type.
+1:61-1:79 Deprecated: Please stop sending/handling this action type.
+1:10-1:34 Deprecated: consider to find an alternative.
+1:61-1:79 Deprecated: Please stop sending/handling this action type.
+1:8-1:21 Deprecated: this is awful, use NotAsBadClass.
+1:10-1:28 Deprecated: Please stop sending/handling this action type.
+1:56-1:74 Deprecated: Please stop sending/handling this action type.
+1:8-1:9 Deprecated: This is awful, use NotAsBadClass.
+1:13-1:15 Deprecated: Please use 'x' instead.
+1:37-1:55 Deprecated: Please stop sending/handling this action type.
+1:79-1:81 Deprecated: Please use 'x' instead.
+1:97-1:115 Deprecated: Please stop sending/handling this action type.
+1:154-1:156 Deprecated: Please use 'x' instead.
+1:207-1:208 Deprecated: This is awful, use NotAsBadClass.
+1:212-1:246 Deprecated: This module is the worst.
+1:320-1:322 Deprecated: Please use 'x' instead.
+1:390-1:408 Deprecated: Please stop sending/handling this action type.
+1:10-1:12 Deprecated: This function is terrible.
+1:10-1:28 Deprecated: Please stop sending/handling this action type.
+1:69-1:87 Deprecated: Please stop sending/handling this action type.
+1:10-1:12 Deprecated: Please use 'x' instead.
+1:10-1:28 Deprecated: Please stop sending/handling this action type.
+1:10-1:28 Deprecated: Please stop sending/handling this action type.
+1:64-1:82 Deprecated: Please stop sending/handling this action type.
+1:10-1:28 Deprecated: Please stop sending/handling this action type.
+1:10-1:28 Deprecated: Please stop sending/handling this action type.
+1:64-1:82 Deprecated: Please stop sending/handling this action type.
+1:74-1:92 Deprecated: Please stop sending/handling this action type.
+1:69-1:87 Deprecated: Please stop sending/handling this action type.
+1:10-1:13 Deprecated: Don't use this!
+1:55-1:58 Deprecated: Don't use this!
+1:10-1:19 Deprecated: Please use 'x' instead.
+1:60-1:63 Deprecated: Please use 'x' instead.

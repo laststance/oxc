@@ -1,0 +1,92 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+1:1-1:23 Prefer default export on a file with single export.
+1:1-1:24 Prefer default export to be present on every file that has export.
+1:1-1:42 Prefer default export on a file with single export.
+1:1-1:27 Prefer default export on a file with single export.
+1:1-1:23 Prefer default export on a file with single export.
+1:1-1:26 Prefer default export on a file with single export.
+2:9-5:10 Prefer default export on a file with single export.
+3:9-3:38 Prefer default export to be present on every file that has export.
+1:1-1:36 Prefer default export on a file with single export.
+1:1-1:39 Prefer default export on a file with single export.
+1:1-1:57 Prefer default export to be present on every file that has export.
+1:1-1:21 Prefer default export on a file with single export.
+1:1-1:23 Prefer default export on a file with single export.
+1:1-1:23 Prefer default export on a file with single export.
+1:10-1:15 Prefer default export on a file with single export.
+1:1-1:39 Prefer default export to be present on every file that has export.
+1:1-1:24 Prefer default export on a file with single export.
+1:1-1:27 Prefer default export on a file with single export.
+1:1-1:26 Prefer default export on a file with single export.
+1:1-1:23 Prefer default export on a file with single export.
+1:1-1:27 Prefer default export on a file with single export.
+1:1-1:30 Prefer default export on a file with single export.
+1:10-1:11 Prefer default export to be present on every file that has export.
+1:1-1:21 Prefer default export to be present on every file that has export.
+1:1-1:35 Prefer default export on a file with single export.
+2:9-2:33 Prefer default export on a file with single export.
+1:1-1:26 Prefer default export to be present on every file that has export.
+1:1-1:23 Prefer default export on a file with single export.
+1:1-1:26 Prefer default export to be present on every file that has export.
+4:18-4:22 Prefer default export to be present on every file that has export.
+1:13-1:14 Prefer default export to be present on every file that has export.
+3:23-3:26 Prefer default export to be present on every file that has export.
+1:24-1:46 Prefer default export to be present on every file that has export.
+1:1-1:26 Prefer default export on a file with single export.
+1:10-1:15 Prefer default export to be present on every file that has export.
+1:1-1:25 Prefer default export on a file with single export.
+1:1-1:23 Prefer default export to be present on every file that has export.
+1:1-1:24 Prefer default export on a file with single export.
+1:1-1:21 Prefer default export on a file with single export.
+1:18-1:19 Prefer default export to be present on every file that has export.
+1:1-1:17 Prefer default export on a file with single export.
+1:1-1:42 Prefer default export on a file with single export.
+1:1-1:22 Prefer default export on a file with single export.
+1:1-1:23 Prefer default export to be present on every file that has export.
+1:18-1:19 Prefer default export to be present on every file that has export.
+1:1-1:17 Prefer default export to be present on every file that has export.
+1:10-1:11 Prefer default export on a file with single export.
+1:1-1:26 Prefer default export on a file with single export.
+1:1-1:22 Prefer default export to be present on every file that has export.
+3:9-3:34 Prefer default export to be present on every file that has export.
+3:18-3:21 Prefer default export to be present on every file that has export.
+1:1-1:22 Prefer default export on a file with single export.
+1:1-1:17 Prefer default export on a file with single export.
+1:1-1:26 Prefer default export on a file with single export.
+1:1-1:26 Prefer default export on a file with single export.
+1:1-1:36 Prefer default export on a file with single export.
+2:9-2:33 Prefer default export on a file with single export.
+1:1-1:23 Prefer default export on a file with single export.
+1:1-1:27 Prefer default export on a file with single export.
+1:1-1:23 Prefer default export to be present on every file that has export.
+1:1-1:27 Prefer default export to be present on every file that has export.
+1:10-1:15 Prefer default export on a file with single export.
+1:1-1:26 Prefer default export to be present on every file that has export.
+1:1-1:24 Prefer default export on a file with single export.
+1:1-1:39 Prefer default export to be present on every file that has export.
+2:9-2:33 Prefer default export on a file with single export.
+1:1-1:26 Prefer default export to be present on every file that has export.
+1:1-1:29 Prefer default export to be present on every file that has export.
+3:9-3:33 Prefer default export to be present on every file that has export.
+1:1-1:35 Prefer default export on a file with single export.
+1:1-1:16 Prefer default export to be present on every file that has export.
+1:1-1:35 Prefer default export on a file with single export.
+3:23-3:26 Prefer default export to be present on every file that has export.
+1:10-1:11 Prefer default export on a file with single export.
+1:1-1:17 Prefer default export on a file with single export.
+1:10-1:15 Prefer default export on a file with single export.
+1:1-1:42 Prefer default export on a file with single export.
+1:1-1:21 Prefer default export on a file with single export.
+1:1-1:57 Prefer default export on a file with single export.
+3:18-3:21 Prefer default export on a file with single export.
+2:9-5:10 Prefer default export on a file with single export.
+1:1-1:23 Prefer default export on a file with single export.
+1:10-1:11 Prefer default export on a file with single export.
+1:1-1:22 Prefer default export on a file with single export.
+1:1-1:23 Prefer default export on a file with single export.
+1:1-1:42 Prefer default export to be present on every file that has export.
+1:1-1:26 Prefer default export on a file with single export.
+1:1-1:30 Prefer default export to be present on every file that has export.
+1:1-1:35 Prefer default export to be present on every file that has export.

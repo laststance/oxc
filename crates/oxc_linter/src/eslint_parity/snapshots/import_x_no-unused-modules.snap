@@ -1,0 +1,195 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+1:1-1:20 exported declaration 'a' not used within other modules
+1:48-1:49 exported declaration 'b' not used within other modules
+1:51-1:57 exported declaration 'd' not used within other modules
+1:94-1:116 exported declaration 'e' not used within other modules
+1:117-1:134 exported declaration 'F' not used within other modules
+1:135-1:173 exported declaration 'g' not used within other modules
+1:135-1:173 exported declaration 'i' not used within other modules
+1:135-1:173 exported declaration 'j' not used within other modules
+1:174-1:209 exported declaration 'k' not used within other modules
+4:11-4:32 exported declaration 'baz' not used within other modules
+1:1-1:13 No exports found
+1:1-1:38 exported declaration 'late' not used within other modules
+1:1-1:22 exported declaration 'z' not used within other modules
+1:22-1:45 exported declaration 'default' not used within other modules
+12:18-12:25 exported declaration 'default' not used within other modules
+12:27-12:29 exported declaration 'o0' not used within other modules
+12:31-12:33 exported declaration 'o3' not used within other modules
+13:18-13:19 exported declaration 'p' not used within other modules
+1:1-1:8 No exports found
+1:40-1:41 exported declaration 'b' not used within other modules
+1:1-1:23 No exports found
+1:1-1:39 exported declaration 'privatePkg' not used within other modules
+1:1-1:19 exported declaration 'g' not used within other modules
+1:1-1:33 exported declaration 'j' not used within other modules
+1:1-1:24 exported declaration 'default' not used within other modules
+1:10-1:11 exported declaration 'T' not used within other modules
+2:9-2:28 exported declaration 'b' not used within other modules
+1:1-1:30 exported declaration 'a' not used within other modules
+1:1-1:30 exported declaration 'a' not used within other modules
+1:1-1:24 exported declaration 'default' not used within other modules
+2:10-2:22 exported declaration 'foo' not used within other modules
+1:1-1:12 No exports found
+2:1-2:40 exported declaration 'ImportDefaultSpecifier' not used within other modules
+1:1-1:20 exported declaration 'a' not used within other modules
+1:48-1:49 exported declaration 'b' not used within other modules
+1:51-1:57 exported declaration 'd' not used within other modules
+1:94-1:116 exported declaration 'e' not used within other modules
+1:117-1:134 exported declaration 'F' not used within other modules
+1:135-1:173 exported declaration 'g' not used within other modules
+1:135-1:173 exported declaration 'i' not used within other modules
+1:135-1:173 exported declaration 'j' not used within other modules
+1:174-1:209 exported declaration 'k' not used within other modules
+1:1-1:22 exported declaration 'z' not used within other modules
+1:22-1:45 exported declaration 'default' not used within other modules
+1:24-1:31 exported declaration 'k' not used within other modules
+1:1-1:30 exported declaration 'a' not used within other modules
+1:28-1:29 exported declaration 'd' not used within other modules
+1:1-1:25 exported declaration 'default' not used within other modules
+1:40-1:41 exported declaration 'b' not used within other modules
+1:1-1:20 exported declaration 'd' not used within other modules
+1:1-1:10 No exports found
+1:1-1:20 exported declaration 'a' not used within other modules
+1:48-1:49 exported declaration 'b' not used within other modules
+1:51-1:57 exported declaration 'd' not used within other modules
+1:94-1:116 exported declaration 'e' not used within other modules
+1:117-1:134 exported declaration 'F' not used within other modules
+1:135-1:173 exported declaration 'g' not used within other modules
+1:135-1:173 exported declaration 'i' not used within other modules
+1:135-1:173 exported declaration 'j' not used within other modules
+1:174-1:209 exported declaration 'k' not used within other modules
+1:21-1:37 exported declaration 'default' not used within other modules
+1:1-1:8 No exports found
+1:1-1:1 No exports found
+1:1-1:36 exported declaration 'unused' not used within other modules
+1:37-1:72 exported declaration 'default' not used within other modules
+1:10-1:11 exported declaration 'c' not used within other modules
+1:1-1:20 exported declaration 'a' not used within other modules
+1:48-1:49 exported declaration 'b' not used within other modules
+1:51-1:57 exported declaration 'd' not used within other modules
+1:94-1:116 exported declaration 'e' not used within other modules
+1:117-1:134 exported declaration 'F' not used within other modules
+1:135-1:173 exported declaration 'g' not used within other modules
+1:135-1:173 exported declaration 'i' not used within other modules
+1:135-1:173 exported declaration 'j' not used within other modules
+1:174-1:209 exported declaration 'k' not used within other modules
+1:40-1:41 exported declaration 'b' not used within other modules
+1:40-1:41 exported declaration 'b' not used within other modules
+1:1-1:18 No exports found
+1:1-1:18 No exports found
+1:10-1:11 exported declaration 'a' not used within other modules
+1:1-1:20 exported declaration 'a' not used within other modules
+1:21-1:38 exported declaration 'default' not used within other modules
+1:48-1:49 exported declaration 'b' not used within other modules
+1:51-1:57 exported declaration 'd' not used within other modules
+1:94-1:116 exported declaration 'e' not used within other modules
+1:117-1:134 exported declaration 'F' not used within other modules
+1:135-1:173 exported declaration 'g' not used within other modules
+1:135-1:173 exported declaration 'i' not used within other modules
+1:135-1:173 exported declaration 'j' not used within other modules
+1:174-1:209 exported declaration 'k' not used within other modules
+1:1-1:22 exported declaration 'c' not used within other modules
+1:1-1:20 exported declaration 'a' not used within other modules
+1:21-1:38 exported declaration 'default' not used within other modules
+1:48-1:49 exported declaration 'b' not used within other modules
+1:51-1:57 exported declaration 'd' not used within other modules
+1:94-1:116 exported declaration 'e' not used within other modules
+1:117-1:134 exported declaration 'F' not used within other modules
+1:135-1:173 exported declaration 'g' not used within other modules
+1:135-1:173 exported declaration 'i' not used within other modules
+1:135-1:173 exported declaration 'j' not used within other modules
+1:174-1:209 exported declaration 'k' not used within other modules
+1:27-1:45 exported declaration 'b' not used within other modules
+1:1-1:20 exported declaration 'e' not used within other modules
+1:53-1:54 exported declaration 'T' not used within other modules
+1:36-1:37 exported declaration 'd' not used within other modules
+1:1-1:20 exported declaration 'b' not used within other modules
+1:10-1:17 exported declaration 'default' not used within other modules
+1:19-1:21 exported declaration 'm1' not used within other modules
+1:1-1:24 exported declaration 'default' not used within other modules
+1:38-1:46 exported declaration 'm1' not used within other modules
+1:48-1:49 exported declaration 'm' not used within other modules
+1:53-1:76 exported declaration 'default' not used within other modules
+1:69-1:71 exported declaration 'h1' not used within other modules
+1:52-1:54 exported declaration 'i1' not used within other modules
+1:56-1:58 exported declaration 'i2' not used within other modules
+1:1-1:30 exported declaration 'a' not used within other modules
+1:1-1:20 exported declaration 'a' not used within other modules
+1:21-1:38 exported declaration 'default' not used within other modules
+1:48-1:49 exported declaration 'b' not used within other modules
+1:51-1:57 exported declaration 'd' not used within other modules
+1:94-1:116 exported declaration 'e' not used within other modules
+1:117-1:134 exported declaration 'F' not used within other modules
+1:135-1:173 exported declaration 'g' not used within other modules
+1:135-1:173 exported declaration 'i' not used within other modules
+1:135-1:173 exported declaration 'j' not used within other modules
+1:174-1:209 exported declaration 'k' not used within other modules
+1:1-1:20 exported declaration 'a' not used within other modules
+1:21-1:38 exported declaration 'default' not used within other modules
+1:48-1:49 exported declaration 'b' not used within other modules
+1:51-1:57 exported declaration 'd' not used within other modules
+1:94-1:116 exported declaration 'e' not used within other modules
+1:117-1:134 exported declaration 'F' not used within other modules
+1:135-1:173 exported declaration 'g' not used within other modules
+1:135-1:173 exported declaration 'i' not used within other modules
+1:135-1:173 exported declaration 'j' not used within other modules
+1:174-1:209 exported declaration 'k' not used within other modules
+1:1-1:36 exported declaration 'unused' not used within other modules
+1:37-1:72 exported declaration 'default' not used within other modules
+1:23-1:24 exported declaration 'b' not used within other modules
+1:1-1:36 exported declaration 'unused' not used within other modules
+1:37-1:72 exported declaration 'default' not used within other modules
+1:1-1:19 exported declaration 'a' not used within other modules
+1:1-1:20 exported declaration 'a' not used within other modules
+1:21-1:38 exported declaration 'default' not used within other modules
+1:48-1:49 exported declaration 'b' not used within other modules
+1:51-1:57 exported declaration 'd' not used within other modules
+1:94-1:116 exported declaration 'e' not used within other modules
+1:117-1:134 exported declaration 'F' not used within other modules
+1:135-1:173 exported declaration 'g' not used within other modules
+1:135-1:173 exported declaration 'i' not used within other modules
+1:135-1:173 exported declaration 'j' not used within other modules
+1:174-1:209 exported declaration 'k' not used within other modules
+1:1-1:31 exported declaration 'added' not used within other modules
+1:32-1:55 exported declaration 'default' not used within other modules
+1:1-1:30 exported declaration 'a' not used within other modules
+1:1-1:20 exported declaration 'a' not used within other modules
+1:48-1:49 exported declaration 'b' not used within other modules
+1:51-1:57 exported declaration 'd' not used within other modules
+1:94-1:116 exported declaration 'e' not used within other modules
+1:117-1:134 exported declaration 'F' not used within other modules
+1:135-1:173 exported declaration 'g' not used within other modules
+1:135-1:173 exported declaration 'i' not used within other modules
+1:135-1:173 exported declaration 'j' not used within other modules
+1:174-1:209 exported declaration 'k' not used within other modules
+1:10-1:11 exported declaration 'k' not used within other modules
+1:1-1:24 exported declaration 'default' not used within other modules
+1:44-1:45 exported declaration 'v' not used within other modules
+1:1-1:30 exported declaration 'added' not used within other modules
+1:10-1:12 exported declaration 'm1' not used within other modules
+1:14-1:15 exported declaration 'm' not used within other modules
+2:1-2:24 exported declaration 'unused' not used within other modules
+1:1-1:13 No exports found
+1:1-1:18 No exports found
+1:1-1:18 No exports found
+2:10-2:22 exported declaration 'default' not used within other modules
+1:50-1:51 exported declaration 'T' not used within other modules
+1:1-1:24 exported declaration 'default' not used within other modules
+1:10-1:11 exported declaration 'T' not used within other modules
+1:1-1:18 No exports found
+1:1-1:17 exported declaration 'default' not used within other modules
+1:1-1:20 exported declaration 'b' not used within other modules
+1:40-1:41 exported declaration 'b' not used within other modules
+1:1-1:37 exported declaration 'destructured2' not used within other modules
+1:1-1:12 No exports found
+1:1-1:1 No exports found
+1:1-1:10 No exports found
+2:9-2:28 exported declaration 'a' not used within other modules
+3:9-3:28 exported declaration 'b' not used within other modules
+4:9-4:28 exported declaration 'c' not used within other modules
+6:9-6:25 exported declaration 'default' not used within other modules
+2:1-2:24 exported declaration 'unused' not used within other modules
+1:52-1:75 exported declaration 'default' not used within other modules
