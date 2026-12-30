@@ -50,6 +50,7 @@ fn eslint_parity_reads_a_file_without_imports_as_a_module() {
         path: "file.ts".into(),
         typescript: false,
         script: false,
+        typed: None,
         cross_module: false,
         eslint_parity: false,
     };
