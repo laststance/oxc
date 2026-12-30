@@ -12,7 +12,7 @@ import * as typescriptParser from "@typescript-eslint/parser";
 import { Linter as Linter10 } from "eslint";
 import { Linter as Linter9 } from "eslint-9";
 import { loadRules } from "./original-rules.mjs";
-import { MOCK_CWD } from "./runner-case.mjs";
+import { MOCK_CWD, typedRootOf } from "./runner-case.mjs";
 
 /** These plugins call APIs that ESLint 10 removed, so their peer range stops at ESLint 9. */
 const NEEDS_ESLINT_9 = new Set(["eslint-plugin-import", "eslint-plugin-jsx-a11y", "eslint-plugin-react", "eslint-plugin-sort-keys-fix"]);
@@ -122,11 +122,11 @@ export async function lintWithOriginal(name, testCase) {
   // RuleTester runs every rule under this plugin name, and some tests disable their rule by it
   const pluginName = testCase.code.includes("rule-to-test/") ? "rule-to-test" : plugin ? "p" : undefined;
   const ruleId = pluginName ? `${pluginName}/${testCase.rule}` : testCase.rule;
-  const parserOptions = { ...language.parserOptions, ecmaFeatures: { jsx, globalReturn: language.globalReturn } };
   // A typed test names its project. Its file has to be one that project includes.
-  const typedRoot = language.typed ? (language.parserOptions.tsconfigRootDir ?? cwd) : undefined;
+  const typedRoot = typedRootOf(testCase);
+  const parserOptions = { ...language.parserOptions, ...(typedRoot && { tsconfigRootDir: typedRoot }), ecmaFeatures: { jsx, globalReturn: language.globalReturn } };
   const fileName = testCase.filename ?? (typescript ? (jsx ? "react.tsx" : "file.ts") : "test.js");
-  const filename = isAbsolute(fileName) ? fileName : testCase.filename ? join(cwd, fileName) : join(typedRoot ?? cwd, fileName);
+  const filename = isAbsolute(fileName) ? fileName : join(typedRoot ?? cwd, fileName);
   const config = {
     // ESLint skips non-JavaScript files when the only pattern is `**/*`
     files: ["**/*.*", "**/{*,.*}"],

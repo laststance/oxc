@@ -3,10 +3,25 @@
  *
  * `compare.mjs` and `write-cases.mjs` share it, so the table and `cargo test` see the same cases.
  */
-import { join } from "node:path";
+import { basename, join } from "node:path";
 
 /** Folder that a case with a mocked file runs in. Originals name it in their messages. */
 export const MOCK_CWD = "/project";
+
+/**
+ * Finds the folder of the TypeScript project that a typed case belongs to.
+ *
+ * `lint-original.mjs` and `toRunnerCase` call it. The recorder writes the folder of the checkout it
+ * ran in, and ESLint refuses to lint a file outside of the folder it works in.
+ *
+ * @returns The folder in this checkout, or `undefined` for a case without types.
+ */
+export function typedRootOf({ language: { typed, parserOptions } }) {
+  if (!typed) return undefined;
+  const root = parserOptions.tsconfigRootDir;
+  const [, inOriginals] = root?.split(/\/tasks\/eslint_parity\/originals\//) ?? [];
+  return inOriginals === undefined ? root : join(import.meta.dirname, "originals", inOriginals);
+}
 
 /** Oxc does not parse Flow. These cases are counted apart, never as a pass. */
 export const isFlow = ({ code, language }) => /@flow/.test(code) || /hermes/.test(language.parser ?? "");
