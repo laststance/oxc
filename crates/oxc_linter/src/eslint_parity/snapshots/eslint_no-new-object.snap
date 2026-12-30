@@ -1,0 +1,6 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+1:11-1:23 The object literal notation {} is preferable.
+1:1-1:13 The object literal notation {} is preferable.
+1:11-1:23 The object literal notation {} is preferable.

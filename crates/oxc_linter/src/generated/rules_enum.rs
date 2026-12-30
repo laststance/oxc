@@ -9,6 +9,7 @@
 )]
 pub use crate::eslint_parity::rules::eslint::no_debugger::NoDebugger as EslintParityEslintNoDebugger;
 pub use crate::eslint_parity::rules::eslint::no_negated_in_lhs::NoNegatedInLhs as EslintParityEslintNoNegatedInLhs;
+pub use crate::eslint_parity::rules::eslint::no_new_object::NoNewObject as EslintParityEslintNoNewObject;
 pub use crate::eslint_parity::rules::eslint::no_new_require::NoNewRequire as EslintParityEslintNoNewRequire;
 pub use crate::eslint_parity::rules::eslint::no_new_symbol::NoNewSymbol as EslintParityEslintNoNewSymbol;
 pub use crate::eslint_parity::rules::eslint::no_octal::NoOctal as EslintParityEslintNoOctal;
@@ -1818,6 +1819,7 @@ pub enum RuleEnum {
     VueValidNextTick(VueValidNextTick),
     EslintParityEslintNoDebugger(EslintParityEslintNoDebugger),
     EslintParityEslintNoNegatedInLhs(EslintParityEslintNoNegatedInLhs),
+    EslintParityEslintNoNewObject(EslintParityEslintNoNewObject),
     EslintParityEslintNoNewRequire(EslintParityEslintNoNewRequire),
     EslintParityEslintNoNewSymbol(EslintParityEslintNoNewSymbol),
     EslintParityEslintNoOctal(EslintParityEslintNoOctal),
@@ -2717,14 +2719,15 @@ const VUE_VALID_DEFINE_PROPS_ID: usize = 887usize;
 const VUE_VALID_NEXT_TICK_ID: usize = 888usize;
 const ESLINT_PARITY_ESLINT_NO_DEBUGGER_ID: usize = 889usize;
 const ESLINT_PARITY_ESLINT_NO_NEGATED_IN_LHS_ID: usize = 890usize;
-const ESLINT_PARITY_ESLINT_NO_NEW_REQUIRE_ID: usize = 891usize;
-const ESLINT_PARITY_ESLINT_NO_NEW_SYMBOL_ID: usize = 892usize;
-const ESLINT_PARITY_ESLINT_NO_OCTAL_ID: usize = 893usize;
-const ESLINT_PARITY_ESLINT_NO_OCTAL_ESCAPE_ID: usize = 894usize;
-const ESLINT_PARITY_ESLINT_NO_PROCESS_ENV_ID: usize = 895usize;
-const ESLINT_PARITY_ESLINT_NO_PROCESS_EXIT_ID: usize = 896usize;
-const ESLINT_PARITY_ESLINT_REST_SPREAD_SPACING_ID: usize = 897usize;
-static RULE_NAMES: [&str; 898usize] = [
+const ESLINT_PARITY_ESLINT_NO_NEW_OBJECT_ID: usize = 891usize;
+const ESLINT_PARITY_ESLINT_NO_NEW_REQUIRE_ID: usize = 892usize;
+const ESLINT_PARITY_ESLINT_NO_NEW_SYMBOL_ID: usize = 893usize;
+const ESLINT_PARITY_ESLINT_NO_OCTAL_ID: usize = 894usize;
+const ESLINT_PARITY_ESLINT_NO_OCTAL_ESCAPE_ID: usize = 895usize;
+const ESLINT_PARITY_ESLINT_NO_PROCESS_ENV_ID: usize = 896usize;
+const ESLINT_PARITY_ESLINT_NO_PROCESS_EXIT_ID: usize = 897usize;
+const ESLINT_PARITY_ESLINT_REST_SPREAD_SPACING_ID: usize = 898usize;
+static RULE_NAMES: [&str; 899usize] = [
     ImportConsistentTypeSpecifierStyle::NAME,
     ImportDefault::NAME,
     ImportExport::NAME,
@@ -3616,6 +3619,7 @@ static RULE_NAMES: [&str; 898usize] = [
     VueValidNextTick::NAME,
     EslintParityEslintNoDebugger::NAME,
     EslintParityEslintNoNegatedInLhs::NAME,
+    EslintParityEslintNoNewObject::NAME,
     EslintParityEslintNoNewRequire::NAME,
     EslintParityEslintNoNewSymbol::NAME,
     EslintParityEslintNoOctal::NAME,
@@ -4660,6 +4664,7 @@ impl RuleEnum {
             Self::VueValidNextTick(_) => VUE_VALID_NEXT_TICK_ID,
             Self::EslintParityEslintNoDebugger(_) => ESLINT_PARITY_ESLINT_NO_DEBUGGER_ID,
             Self::EslintParityEslintNoNegatedInLhs(_) => ESLINT_PARITY_ESLINT_NO_NEGATED_IN_LHS_ID,
+            Self::EslintParityEslintNoNewObject(_) => ESLINT_PARITY_ESLINT_NO_NEW_OBJECT_ID,
             Self::EslintParityEslintNoNewRequire(_) => ESLINT_PARITY_ESLINT_NO_NEW_REQUIRE_ID,
             Self::EslintParityEslintNoNewSymbol(_) => ESLINT_PARITY_ESLINT_NO_NEW_SYMBOL_ID,
             Self::EslintParityEslintNoOctal(_) => ESLINT_PARITY_ESLINT_NO_OCTAL_ID,
@@ -5757,6 +5762,7 @@ impl RuleEnum {
             Self::VueValidNextTick(_) => VueValidNextTick::CATEGORY,
             Self::EslintParityEslintNoDebugger(_) => EslintParityEslintNoDebugger::CATEGORY,
             Self::EslintParityEslintNoNegatedInLhs(_) => EslintParityEslintNoNegatedInLhs::CATEGORY,
+            Self::EslintParityEslintNoNewObject(_) => EslintParityEslintNoNewObject::CATEGORY,
             Self::EslintParityEslintNoNewRequire(_) => EslintParityEslintNoNewRequire::CATEGORY,
             Self::EslintParityEslintNoNewSymbol(_) => EslintParityEslintNoNewSymbol::CATEGORY,
             Self::EslintParityEslintNoOctal(_) => EslintParityEslintNoOctal::CATEGORY,
@@ -6784,6 +6790,7 @@ impl RuleEnum {
             Self::VueValidNextTick(_) => VueValidNextTick::FIX,
             Self::EslintParityEslintNoDebugger(_) => EslintParityEslintNoDebugger::FIX,
             Self::EslintParityEslintNoNegatedInLhs(_) => EslintParityEslintNoNegatedInLhs::FIX,
+            Self::EslintParityEslintNoNewObject(_) => EslintParityEslintNoNewObject::FIX,
             Self::EslintParityEslintNoNewRequire(_) => EslintParityEslintNoNewRequire::FIX,
             Self::EslintParityEslintNoNewSymbol(_) => EslintParityEslintNoNewSymbol::FIX,
             Self::EslintParityEslintNoOctal(_) => EslintParityEslintNoOctal::FIX,
@@ -8108,6 +8115,9 @@ impl RuleEnum {
             Self::EslintParityEslintNoDebugger(_) => EslintParityEslintNoDebugger::documentation(),
             Self::EslintParityEslintNoNegatedInLhs(_) => {
                 EslintParityEslintNoNegatedInLhs::documentation()
+            }
+            Self::EslintParityEslintNoNewObject(_) => {
+                EslintParityEslintNoNewObject::documentation()
             }
             Self::EslintParityEslintNoNewRequire(_) => {
                 EslintParityEslintNoNewRequire::documentation()
@@ -10705,6 +10715,10 @@ impl RuleEnum {
                 EslintParityEslintNoNegatedInLhs::config_schema(generator)
                     .or_else(|| EslintParityEslintNoNegatedInLhs::schema(generator))
             }
+            Self::EslintParityEslintNoNewObject(_) => {
+                EslintParityEslintNoNewObject::config_schema(generator)
+                    .or_else(|| EslintParityEslintNoNewObject::schema(generator))
+            }
             Self::EslintParityEslintNoNewRequire(_) => {
                 EslintParityEslintNoNewRequire::config_schema(generator)
                     .or_else(|| EslintParityEslintNoNewRequire::schema(generator))
@@ -11628,6 +11642,7 @@ impl RuleEnum {
             Self::VueValidNextTick(_) => "vue",
             Self::EslintParityEslintNoDebugger(_) => "eslint",
             Self::EslintParityEslintNoNegatedInLhs(_) => "eslint",
+            Self::EslintParityEslintNoNewObject(_) => "eslint",
             Self::EslintParityEslintNoNewRequire(_) => "eslint",
             Self::EslintParityEslintNoNewSymbol(_) => "eslint",
             Self::EslintParityEslintNoOctal(_) => "eslint",
@@ -13690,6 +13705,7 @@ impl RuleEnum {
             Self::VueValidNextTick(rule) => rule.run(node, ctx),
             Self::EslintParityEslintNoDebugger(rule) => rule.run(node, ctx),
             Self::EslintParityEslintNoNegatedInLhs(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintNoNewObject(rule) => rule.run(node, ctx),
             Self::EslintParityEslintNoNewRequire(rule) => rule.run(node, ctx),
             Self::EslintParityEslintNoNewSymbol(rule) => rule.run(node, ctx),
             Self::EslintParityEslintNoOctal(rule) => rule.run(node, ctx),
@@ -14605,6 +14621,7 @@ impl RuleEnum {
             Self::VueValidNextTick(rule) => rule.run_once(ctx),
             Self::EslintParityEslintNoDebugger(rule) => rule.run_once(ctx),
             Self::EslintParityEslintNoNegatedInLhs(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintNoNewObject(rule) => rule.run_once(ctx),
             Self::EslintParityEslintNoNewRequire(rule) => rule.run_once(ctx),
             Self::EslintParityEslintNoNewSymbol(rule) => rule.run_once(ctx),
             Self::EslintParityEslintNoOctal(rule) => rule.run_once(ctx),
@@ -15518,6 +15535,7 @@ impl RuleEnum {
             Self::VueValidNextTick(rule) => rule.should_run(ctx),
             Self::EslintParityEslintNoDebugger(rule) => rule.should_run(ctx),
             Self::EslintParityEslintNoNegatedInLhs(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintNoNewObject(rule) => rule.should_run(ctx),
             Self::EslintParityEslintNoNewRequire(rule) => rule.should_run(ctx),
             Self::EslintParityEslintNoNewSymbol(rule) => rule.should_run(ctx),
             Self::EslintParityEslintNoOctal(rule) => rule.should_run(ctx),
@@ -16567,6 +16585,7 @@ impl RuleEnum {
             Self::VueValidNextTick(_) => VueValidNextTick::FLAGS,
             Self::EslintParityEslintNoDebugger(_) => EslintParityEslintNoDebugger::FLAGS,
             Self::EslintParityEslintNoNegatedInLhs(_) => EslintParityEslintNoNegatedInLhs::FLAGS,
+            Self::EslintParityEslintNoNewObject(_) => EslintParityEslintNoNewObject::FLAGS,
             Self::EslintParityEslintNoNewRequire(_) => EslintParityEslintNoNewRequire::FLAGS,
             Self::EslintParityEslintNoNewSymbol(_) => EslintParityEslintNoNewSymbol::FLAGS,
             Self::EslintParityEslintNoOctal(_) => EslintParityEslintNoOctal::FLAGS,
@@ -17670,6 +17689,7 @@ impl RuleEnum {
             Self::VueValidNextTick(_) => VueValidNextTick::VERSION,
             Self::EslintParityEslintNoDebugger(_) => EslintParityEslintNoDebugger::VERSION,
             Self::EslintParityEslintNoNegatedInLhs(_) => EslintParityEslintNoNegatedInLhs::VERSION,
+            Self::EslintParityEslintNoNewObject(_) => EslintParityEslintNoNewObject::VERSION,
             Self::EslintParityEslintNoNewRequire(_) => EslintParityEslintNoNewRequire::VERSION,
             Self::EslintParityEslintNoNewSymbol(_) => EslintParityEslintNoNewSymbol::VERSION,
             Self::EslintParityEslintNoOctal(_) => EslintParityEslintNoOctal::VERSION,
@@ -18702,6 +18722,7 @@ impl RuleEnum {
             Self::VueValidNextTick(_) => VueValidNextTick::INFO,
             Self::EslintParityEslintNoDebugger(_) => EslintParityEslintNoDebugger::INFO,
             Self::EslintParityEslintNoNegatedInLhs(_) => EslintParityEslintNoNegatedInLhs::INFO,
+            Self::EslintParityEslintNoNewObject(_) => EslintParityEslintNoNewObject::INFO,
             Self::EslintParityEslintNoNewRequire(_) => EslintParityEslintNoNewRequire::INFO,
             Self::EslintParityEslintNoNewSymbol(_) => EslintParityEslintNoNewSymbol::INFO,
             Self::EslintParityEslintNoOctal(_) => EslintParityEslintNoOctal::INFO,
@@ -19611,6 +19632,7 @@ impl RuleEnum {
             Self::VueValidNextTick(rule) => rule.types_info(),
             Self::EslintParityEslintNoDebugger(rule) => rule.types_info(),
             Self::EslintParityEslintNoNegatedInLhs(rule) => rule.types_info(),
+            Self::EslintParityEslintNoNewObject(rule) => rule.types_info(),
             Self::EslintParityEslintNoNewRequire(rule) => rule.types_info(),
             Self::EslintParityEslintNoNewSymbol(rule) => rule.types_info(),
             Self::EslintParityEslintNoOctal(rule) => rule.types_info(),
@@ -20513,6 +20535,7 @@ impl RuleEnum {
             Self::VueValidNextTick(rule) => rule.run_info(),
             Self::EslintParityEslintNoDebugger(rule) => rule.run_info(),
             Self::EslintParityEslintNoNegatedInLhs(rule) => rule.run_info(),
+            Self::EslintParityEslintNoNewObject(rule) => rule.run_info(),
             Self::EslintParityEslintNoNewRequire(rule) => rule.run_info(),
             Self::EslintParityEslintNoNewSymbol(rule) => rule.run_info(),
             Self::EslintParityEslintNoOctal(rule) => rule.run_info(),
@@ -21565,6 +21588,7 @@ pub static ESLINT_PARITY_RULES: std::sync::LazyLock<Vec<RuleEnum>> =
         vec![
             RuleEnum::EslintParityEslintNoDebugger(EslintParityEslintNoDebugger::default()),
             RuleEnum::EslintParityEslintNoNegatedInLhs(EslintParityEslintNoNegatedInLhs::default()),
+            RuleEnum::EslintParityEslintNoNewObject(EslintParityEslintNoNewObject::default()),
             RuleEnum::EslintParityEslintNoNewRequire(EslintParityEslintNoNewRequire::default()),
             RuleEnum::EslintParityEslintNoNewSymbol(EslintParityEslintNoNewSymbol::default()),
             RuleEnum::EslintParityEslintNoOctal(EslintParityEslintNoOctal::default()),
