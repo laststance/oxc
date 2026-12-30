@@ -7326,6 +7326,14 @@ impl RuleRunner for crate::eslint_parity::rules::nextjs::no_location_assign_rela
 }
 
 impl RuleRunner
+    for crate::eslint_parity::rules::react::jsx_child_element_spacing::JsxChildElementSpacing
+{
+    const NODE_TYPES: Option<&AstTypesBitset> =
+        Some(&AstTypesBitset::from_types(&[AstType::JSXElement, AstType::JSXFragment]));
+    const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::Run;
+}
+
+impl RuleRunner
     for crate::eslint_parity::rules::react::jsx_closing_tag_location::JsxClosingTagLocation
 {
     const NODE_TYPES: Option<&AstTypesBitset> = Some(&AstTypesBitset::from_types(&[

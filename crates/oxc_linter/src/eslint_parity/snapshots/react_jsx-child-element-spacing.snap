@@ -1,0 +1,29 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+3:26-3:26 Ambiguous spacing after previous element a
+2:8-2:8 Ambiguous spacing before next element a
+3:11-3:11 Ambiguous spacing after previous element b
+4:11-4:11 Ambiguous spacing before next element a
+5:11-5:11 Ambiguous spacing before next element a
+4:11-4:11 Ambiguous spacing before next element a
+4:11-4:11 Ambiguous spacing before next element a
+4:11-4:11 Ambiguous spacing before next element a
+3:26-3:26 Ambiguous spacing after previous element a
+4:11-4:11 Ambiguous spacing before next element code
+4:11-4:11 Ambiguous spacing before next element a
+4:11-4:11 Ambiguous spacing before next element a
+4:11-4:11 Ambiguous spacing before next element a
+4:11-4:11 Ambiguous spacing before next element code
+3:21-3:21 Ambiguous spacing after previous element a
+4:11-4:11 Ambiguous spacing before next element a
+5:11-5:11 Ambiguous spacing before next element a
+3:21-3:21 Ambiguous spacing after previous element a
+4:11-4:11 Ambiguous spacing before next element a
+4:11-4:11 Ambiguous spacing before next element a
+4:11-4:11 Ambiguous spacing before next element code
+4:11-4:11 Ambiguous spacing before next element a
+3:26-3:26 Ambiguous spacing after previous element a
+4:11-4:11 Ambiguous spacing before next element a
+5:11-5:11 Ambiguous spacing before next element a
+3:21-3:21 Ambiguous spacing after previous element a
