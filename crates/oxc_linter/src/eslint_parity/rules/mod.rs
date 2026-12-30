@@ -287,6 +287,7 @@ pub(crate) mod nextjs {
     pub mod no_styled_jsx_in_document;
     pub mod no_sync_scripts;
     pub mod no_title_in_document_head;
+    pub mod no_typos;
 }
 pub(crate) mod sort_keys_custom_order {
     pub mod export_object_keys;
