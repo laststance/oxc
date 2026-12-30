@@ -29,6 +29,7 @@ use oxc_str::CompactStr;
 use crate::{
     DirectivesStore, Fixer, Linter, Message, PossibleFixes, RuleTimingStore,
     context::{ContextSubHost, ContextSubHostOptions},
+    eslint_parity::LINT_THREAD_STACK_SIZE,
     loader::{JavaScriptSource, LINT_PARTIAL_LOADER_EXTENSIONS, PartialLoader},
     module_graph_scc::{ImportGraphGroup, ImportGraphRun, cyclic_components},
     module_record::ModuleRecord,
@@ -464,7 +465,7 @@ impl Runtime {
         // `build_global` will return `Err` in that case, but we can ignore it.
         // That just means the config (and so number of threads) is already locked.
         // https://docs.rs/rayon/1.11.0/rayon/struct.ThreadPoolBuilder.html#method.build_global
-        let _ = rayon::ThreadPoolBuilder::new().build_global();
+        let _ = rayon::ThreadPoolBuilder::new().stack_size(LINT_THREAD_STACK_SIZE).build_global();
 
         let thread_count = rayon::current_num_threads();
 
@@ -930,6 +931,7 @@ impl Runtime {
 
                         let respect_eslint_disable_directives =
                             me.linter.respect_eslint_disable_directives();
+                        let has_eslint_parity_rules = me.linter.has_eslint_parity_rules();
                         let context_sub_hosts: Vec<ContextSubHost<'_>> = module_to_lint
                             .section_module_records
                             .into_iter()
@@ -943,6 +945,7 @@ impl Runtime {
                                         framework_options: section.source.framework_options,
                                         parser_tokens: section.parser_tokens,
                                         respect_eslint_disable_directives,
+                                        has_eslint_parity_rules,
                                         ..Default::default()
                                     },
                                 )),
@@ -1064,6 +1067,7 @@ impl Runtime {
 
                             let respect_eslint_disable_directives =
                                 me.linter.respect_eslint_disable_directives();
+                            let has_eslint_parity_rules = me.linter.has_eslint_parity_rules();
                             let context_sub_hosts: Vec<ContextSubHost<'_>> = module_to_lint
                                 .section_module_records
                                 .into_iter()
@@ -1077,6 +1081,7 @@ impl Runtime {
                                             framework_options: section.source.framework_options,
                                             parser_tokens: section.parser_tokens,
                                             respect_eslint_disable_directives,
+                                            has_eslint_parity_rules,
                                             ..Default::default()
                                         },
                                     )),
@@ -1204,6 +1209,7 @@ impl Runtime {
 
                         let respect_eslint_disable_directives =
                             me.linter.respect_eslint_disable_directives();
+                        let has_eslint_parity_rules = me.linter.has_eslint_parity_rules();
                         let context_sub_hosts: Vec<ContextSubHost<'_>> = module
                             .section_module_records
                             .into_iter()
@@ -1217,6 +1223,7 @@ impl Runtime {
                                         framework_options: section.source.framework_options,
                                         parser_tokens: section.parser_tokens,
                                         respect_eslint_disable_directives,
+                                        has_eslint_parity_rules,
                                         ..Default::default()
                                     },
                                 )),
@@ -1495,7 +1502,11 @@ impl Runtime {
             RuntimeParserConfig::new(collect_tokens),
         );
 
-        if !ret.diagnostics.is_empty() {
+        // With `eslintParity`, rules also run on what typescript-eslint can read
+        let accepts = |errors: &[OxcDiagnostic]| {
+            self.linter.accepts_errors(section_source.source_type, errors)
+        };
+        if !ret.diagnostics.is_empty() && (ret.fatal_error || !accepts(&ret.diagnostics)) {
             return Err(if ret.is_flow_language { vec![] } else { ret.diagnostics.into() });
         }
 
@@ -1507,7 +1518,7 @@ impl Runtime {
             .with_check_syntax_error(check_syntax_errors)
             .build(source.allocator().alloc(ret.program));
 
-        if !semantic_ret.diagnostics.is_empty() {
+        if !semantic_ret.diagnostics.is_empty() && !accepts(&semantic_ret.diagnostics) {
             return Err(semantic_ret.diagnostics.into());
         }
 

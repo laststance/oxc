@@ -9,6 +9,7 @@ use oxc_span::{GetSpan, Span};
 use crate::{
     context::LintContext,
     eslint_parity::utils::{
+        estree::estree_span,
         estree_nodes::{is_assigned_member, parent},
         scope_manager::ScopeManager,
     },
@@ -136,7 +137,7 @@ impl Rule for IdBlacklist {
             let (name, span) = match kind {
                 AstKind::IdentifierName(id) => (id.name.as_str(), id.span),
                 AstKind::IdentifierReference(id) => (id.name.as_str(), id.span),
-                AstKind::BindingIdentifier(id) => (id.name.as_str(), id.span),
+                AstKind::BindingIdentifier(id) => (id.name.as_str(), estree_span(ctx, node)),
                 AstKind::LabelIdentifier(id) => (id.name.as_str(), id.span),
                 // ESTree has two identifiers here
                 AstKind::ImportMeta(meta) => {

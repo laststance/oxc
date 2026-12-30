@@ -21,6 +21,24 @@ path = "src/property.rs"
 doctest = false
 test = false
 
+[[bin]]
+name = "eslint_parity_files"
+path = "src/files.rs"
+doctest = false
+test = false
+
+[[bin]]
+name = "eslint_parity_mutate"
+path = "src/mutate.rs"
+doctest = false
+test = false
+
+[[bin]]
+name = "eslint_parity_mutant_cases"
+path = "src/mutant_cases.rs"
+doctest = false
+test = false
+
 [dependencies]
 oxc_allocator = { workspace = true }
 oxc_ast = { workspace = true }
@@ -28,7 +46,9 @@ oxc_ast_visit = { workspace = true }
 oxc_linter = { workspace = true, features = ["eslint_parity_cases"] }
 oxc_parser = { workspace = true }
 oxc_span = { workspace = true }
+proc-macro2 = { workspace = true, features = ["span-locations"] }
 proptest = "1.12.0"
 rayon = { workspace = true }
 serde = { workspace = true, features = ["derive"] }
 serde_json = { workspace = true }
+syn = { workspace = true, features = ["full", "parsing", "printing", "visit"] }

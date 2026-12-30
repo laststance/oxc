@@ -223,6 +223,8 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
    Fix: Sanitize with DOMPurify.sanitize() before it reaches innerHTML; where the value is plain text, set textContent instead. | https://owasp.org/www-community/attacks/xss/
 1:38-1:79 🔒 CWE-79 OWASP:A05-Injection CVSS:6.1 | Assigning to innerHTML with dynamic content can execute malicious scripts. This is a critical XSS vulnerability. | CRITICAL [SOC2,PCI-DSS,GDPR,ISO27001]
    Fix: Sanitize with DOMPurify.sanitize() before it reaches innerHTML; where the value is plain text, set textContent instead. | https://owasp.org/www-community/attacks/xss/
+3:1-3:33 🔒 CWE-79 OWASP:A05-Injection CVSS:6.1 | Assigning to innerHTML with function call result can execute malicious scripts. This is a critical XSS vulnerability. | CRITICAL [SOC2,PCI-DSS,GDPR,ISO27001]
+   Fix: Sanitize with DOMPurify.sanitize() before it reaches innerHTML; where the value is plain text, set textContent instead. | https://owasp.org/www-community/attacks/xss/
 2:32-2:63 🔒 CWE-79 OWASP:A05-Injection CVSS:6.1 | Assigning to innerHTML with function call result can execute malicious scripts. This is a critical XSS vulnerability. | CRITICAL [SOC2,PCI-DSS,GDPR,ISO27001]
    Fix: Sanitize with DOMPurify.sanitize() before it reaches innerHTML; where the value is plain text, set textContent instead. | https://owasp.org/www-community/attacks/xss/
 1:1-1:25 🔒 CWE-79 OWASP:A05-Injection CVSS:6.1 | Assigning to write with variable "userHtml" can execute malicious scripts. This is a critical XSS vulnerability. | CRITICAL [SOC2,PCI-DSS,GDPR,ISO27001]

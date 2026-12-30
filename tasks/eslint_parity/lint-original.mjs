@@ -15,8 +15,12 @@ import { filesFolderOf, fixturesOf, withRealPaths, withRecordedPaths } from "./c
 import { loadRules } from "./original-rules.mjs";
 import { MOCK_CWD, typedRootOf } from "./runner-case.mjs";
 
+// With `CI=true`, typescript-eslint keeps the types of the first text it saw for a file. Many cases
+// share a file name, so later ones would get the types of another case.
+process.env.TSESTREE_SINGLE_RUN = "false";
+
 /** These plugins call APIs that ESLint 10 removed, so their peer range stops at ESLint 9. */
-const NEEDS_ESLINT_9 = new Set(["eslint-plugin-import", "eslint-plugin-jsx-a11y", "eslint-plugin-react", "eslint-plugin-sort-keys-fix"]);
+export const NEEDS_ESLINT_9 = new Set(["eslint-plugin-import", "eslint-plugin-jsx-a11y", "eslint-plugin-react", "eslint-plugin-sort-keys-fix"]);
 
 const TABLE_RESOLVER = join(import.meta.dirname, "table-resolver.cjs");
 
@@ -84,6 +88,26 @@ function restoreTypedFile(filename, parserOptions) {
     }
   }
   replaced = { filename, parserOptions };
+}
+
+/** TypeScript errors about something that is "referenced directly or indirectly" in itself. */
+const CIRCULAR = new Set([2310, 2313, 2456, 2502, 2506, 2615, 7022, 7023, 7024]);
+
+/**
+ * Whether a typed program uses a variable, function or class to find its own type.
+ *
+ * The property test calls it for a program that differs. TypeScript gives such a type up at the
+ * place where it notices the circle, and version 6 and 7 notice it at other places. So the program
+ * says nothing about the rule.
+ */
+export function isCircular({ code, filename, language }) {
+  const tsconfigRootDir = typedRootOf({ language });
+  const filePath = join(tsconfigRootDir, filename ?? (language.jsx ? "react.tsx" : "file.ts"));
+  const parserOptions = { ...language.parserOptions, tsconfigRootDir, ecmaFeatures: { jsx: language.jsx } };
+  restoreTypedFile(filePath, parserOptions);
+  const { services } = typescriptParser.parseForESLint(code, { ...parserOptions, filePath });
+  const file = services.program.getSourceFile(filePath);
+  return services.program.getSemanticDiagnostics(file).some((error) => CIRCULAR.has(error.code));
 }
 
 /**
@@ -251,6 +275,11 @@ export async function lintWithOriginal(name, testCase) {
   }
   if (typescript && namesAwaitInModule(testCase.code, jsx, language.sourceType)) {
     return { fatal: "the TypeScript parser of the original reads await as a name in a module" };
+  }
+  // Before ES2015 `let` is a name, and a line break ends the statement behind it. Oxc has no such
+  // setting and reads a declaration.
+  if (language.ecmaVersion < 6 && /\blet\b(?:[^\S\n]|\/\*[^]*?\*\/|\/\/.*)*\n/u.test(testCase.code)) {
+    return { fatal: "the parser of the original reads let as a name" };
   }
   // A typed test names its project. Its file has to be one that project includes.
   const typedRoot = typedRootOf(testCase);

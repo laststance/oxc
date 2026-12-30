@@ -1,6 +1,7 @@
 ---
 source: crates/oxc_linter/src/eslint_parity/tests.rs
 ---
+2:27-2:27 Missing an explicit sandbox attribute for iframe.
 1:1-1:30 Missing an explicit sandbox attribute for iframe.
 2:27-2:42 Missing an explicit sandbox attribute for iframe.
 2:27-2:31 Missing an explicit sandbox attribute for iframe.

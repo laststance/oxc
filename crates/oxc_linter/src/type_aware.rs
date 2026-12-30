@@ -79,7 +79,7 @@ impl TypeAwareRun {
         messages.sort_unstable_by(|(a, _), (b, _)| a.cmp(b));
         for (path, found) in messages {
             let source_text = std::fs::read_to_string(&path).unwrap_or_default();
-            let found = without_disabled(found, directives.get(&path).as_ref(), source_text.len());
+            let found = without_disabled(found, directives.get(&path).as_ref());
             let source_type = SourceType::from_path(&path)
                 .ok()
                 .map(|it| if it.is_javascript() { it.with_jsx(true) } else { it });
@@ -135,7 +135,8 @@ impl TypeAwareLinter {
         let files = lintable(files);
         let cwd = cwd.to_path_buf();
         let folder = cwd.clone();
-        let thread = std::thread::spawn(move || self.lint(files, FxHashMap::default(), &folder));
+        let thread =
+            std::thread::spawn(move || self.lint(files, FxHashMap::default(), &folder, None));
         TypeAwareRun { thread, cwd }
     }
 
@@ -161,15 +162,11 @@ impl TypeAwareLinter {
                 .ok_or_else(|| format!("Failed to read source text for file: {file}"))?;
             source_overrides.insert(file.clone(), text.to_string());
         }
-        let lengths: FxHashMap<PathBuf, usize> =
-            source_overrides.iter().map(|(path, text)| (path.into(), text.len())).collect();
-        let output = self.lint(files, source_overrides, cwd)?;
+        let output = self.lint(files, source_overrides, cwd, None)?;
         Ok(output
             .messages
             .into_iter()
-            .flat_map(|(path, messages)| {
-                without_disabled(messages, directives.get(&path).as_ref(), lengths[&path])
-            })
+            .flat_map(|(path, messages)| without_disabled(messages, directives.get(&path).as_ref()))
             .collect())
     }
 
@@ -184,10 +181,12 @@ impl TypeAwareLinter {
         files: Vec<String>,
         source_overrides: FxHashMap<String, String>,
         cwd: &Path,
+        default_lib: Option<String>,
     ) -> Result<TypeAwareOutput, String> {
         let messages: Mutex<FxHashMap<PathBuf, Vec<Message>>> = Mutex::default();
         let paths: Vec<PathBuf> = files.iter().map(PathBuf::from).collect();
-        let request = Request { files, source_overrides, cwd: cwd.to_string_lossy().into_owned() };
+        let cwd = cwd.to_string_lossy().into_owned();
+        let request = Request { files, source_overrides, cwd, default_lib };
         let config_errors = oxc_type_aware::run(request, &|types, index| {
             #[cfg(not(any(test, feature = "eslint_parity_cases")))]
             let found = self.lint_file(&paths[index], types);
@@ -245,13 +244,14 @@ impl TypeAwareLinter {
             })
             .with_config(RuntimeParserConfig::new(self.linter.needs_tokens()))
             .parse();
-        if !parsed.diagnostics.is_empty() {
+        let accepts = |errors: &[OxcDiagnostic]| self.linter.accepts_errors(source_type, errors);
+        if !parsed.diagnostics.is_empty() && (parsed.fatal_error || !accepts(&parsed.diagnostics)) {
             return None;
         }
         let built = SemanticBuilder::new_linter()
             .with_check_syntax_error(true)
             .build(allocator.alloc(parsed.program));
-        if !built.diagnostics.is_empty() {
+        if !built.diagnostics.is_empty() && !accepts(&built.diagnostics) {
             return None;
         }
         let module_record =
@@ -315,21 +315,19 @@ fn lintable(files: &[Arc<OsStr>]) -> Vec<String> {
 ///
 /// Call it with what the regular pass collected, so the comment counts as used.
 ///
-/// @param `source_len` - Length of the file in bytes.
 pub fn without_disabled(
     messages: Vec<Message>,
     directives: Option<&DisableDirectives>,
-    source_len: usize,
 ) -> Vec<Message> {
     let Some(directives) = directives else { return messages };
     let is_disabled = |message: &Message| {
-        let rule = message.error.code.number.as_deref().unwrap_or_default();
-        // ESLint only asks where a report starts
-        let start = message.span.start;
-        let span = Span::sized(start, u32::from((start as usize) < source_len));
-        directives.contains(rule, span)
-            || directives.contains(&format!("typescript-eslint/{rule}"), span)
-            || directives.contains(&format!("@typescript-eslint/{rule}"), span)
+        let code = &message.error.code;
+        let (plugin, rule) = (code.scope.as_deref(), code.number.as_deref());
+        directives.contains_like_eslint(
+            plugin.unwrap_or_default(),
+            rule.unwrap_or_default(),
+            message.span.start,
+        )
     };
     messages.into_iter().filter(|message| !is_disabled(message)).collect()
 }
