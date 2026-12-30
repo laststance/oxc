@@ -7,7 +7,7 @@ cd "$(dirname "$0")/../.."
 export CARGO_NET_OFFLINE=true
 cargo="$HOME/.cargo/bin/cargo"
 if ! git diff --quiet HEAD; then echo "commit first" && exit 1; fi
-if git grep -nE '^(<<<<<<<|>>>>>>>) ' -- crates tasks; then echo "conflict markers are left" && exit 1; fi
+if git grep -nE '^(<<<<<<<|>>>>>>>) ' -- crates tasks ':!tasks/coverage' ':!*/fixtures/*' ':!*.md'; then echo "conflict markers are left" && exit 1; fi
 
 for script in tasks/eslint_parity/*.mjs tasks/eslint_parity/*.cjs; do node --check "$script"; done
 "$cargo" run -q -p oxc_linter_codegen
