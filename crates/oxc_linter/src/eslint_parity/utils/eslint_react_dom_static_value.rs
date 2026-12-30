@@ -999,7 +999,6 @@ fn call_builtin(path: &str, this: Option<&Value>, arguments: &[Value]) -> Option
                     .enumerate()
                     .map(|(index, value)| (index.to_string(), value))
                     .collect(),
-                Value::Undefined | Value::Null => return None,
                 _ => return None,
             };
             Value::Array(

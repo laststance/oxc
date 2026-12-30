@@ -93,21 +93,23 @@ fn has_server_directive(directives: &[Directive]) -> bool {
 
 /// The text of a message with the directive name in it.
 fn directive_message(spelling: Option<Spelling>, name: &str, in_function: bool) -> String {
-    match (spelling, in_function) {
-        (Some(Spelling::Backtick), false) => format!(
+    if spelling == Some(Spelling::Backtick) {
+        return format!(
             "The '{name}' directive must be written with single or double quotes, not backticks."
-        ),
-        (_, false) => format!(
-            "The '{name}' directive must be at the very beginning of the file, before any imports or other code."
-        ),
-        (Some(Spelling::Backtick), true) => format!(
-            "The '{name}' directive must be written with single or double quotes, not backticks."
-        ),
-        _ if name == "use client" => format!(
-            "The '{name}' directive can only be used at the top of a file, not inside a function body."
-        ),
-        _ => format!("The '{name}' directive must be at the very beginning of the function body."),
+        );
     }
+    if !in_function {
+        return format!(
+            "The '{name}' directive must be at the very beginning of the file, before any imports or other code."
+        );
+    }
+    // Only a file can be a client module
+    if name == "use client" {
+        return format!(
+            "The '{name}' directive can only be used at the top of a file, not inside a function body."
+        );
+    }
+    format!("The '{name}' directive must be at the very beginning of the function body.")
 }
 
 /// Where `async` goes in front of a function, if anywhere.
