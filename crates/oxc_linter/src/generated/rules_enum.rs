@@ -12,6 +12,7 @@ pub use crate::eslint_parity::rules::browser_security::no_client_side_auth_logic
 pub use crate::eslint_parity::rules::browser_security::no_cookie_auth_tokens::NoCookieAuthTokens as EslintParityBrowserSecurityNoCookieAuthTokens;
 pub use crate::eslint_parity::rules::browser_security::no_credentials_in_query_params::NoCredentialsInQueryParams as EslintParityBrowserSecurityNoCredentialsInQueryParams;
 pub use crate::eslint_parity::rules::browser_security::no_disabled_certificate_validation::NoDisabledCertificateValidation as EslintParityBrowserSecurityNoDisabledCertificateValidation;
+pub use crate::eslint_parity::rules::browser_security::no_insecure_redirects::NoInsecureRedirects as EslintParityBrowserSecurityNoInsecureRedirects;
 pub use crate::eslint_parity::rules::browser_security::no_invalid_sri_integrity::NoInvalidSriIntegrity as EslintParityBrowserSecurityNoInvalidSriIntegrity;
 pub use crate::eslint_parity::rules::browser_security::no_jwt_in_storage::NoJwtInStorage as EslintParityBrowserSecurityNoJwtInStorage;
 pub use crate::eslint_parity::rules::browser_security::no_missing_cors_check::NoMissingCorsCheck as EslintParityBrowserSecurityNoMissingCorsCheck;
@@ -1843,6 +1844,7 @@ pub enum RuleEnum {
     EslintParityBrowserSecurityNoDisabledCertificateValidation(
         EslintParityBrowserSecurityNoDisabledCertificateValidation,
     ),
+    EslintParityBrowserSecurityNoInsecureRedirects(EslintParityBrowserSecurityNoInsecureRedirects),
     EslintParityBrowserSecurityNoInvalidSriIntegrity(
         EslintParityBrowserSecurityNoInvalidSriIntegrity,
     ),
@@ -2778,25 +2780,26 @@ const ESLINT_PARITY_BROWSER_SECURITY_NO_CLIENT_SIDE_AUTH_LOGIC_ID: usize = 890us
 const ESLINT_PARITY_BROWSER_SECURITY_NO_COOKIE_AUTH_TOKENS_ID: usize = 891usize;
 const ESLINT_PARITY_BROWSER_SECURITY_NO_CREDENTIALS_IN_QUERY_PARAMS_ID: usize = 892usize;
 const ESLINT_PARITY_BROWSER_SECURITY_NO_DISABLED_CERTIFICATE_VALIDATION_ID: usize = 893usize;
-const ESLINT_PARITY_BROWSER_SECURITY_NO_INVALID_SRI_INTEGRITY_ID: usize = 894usize;
-const ESLINT_PARITY_BROWSER_SECURITY_NO_JWT_IN_STORAGE_ID: usize = 895usize;
-const ESLINT_PARITY_BROWSER_SECURITY_NO_MISSING_CORS_CHECK_ID: usize = 896usize;
-const ESLINT_PARITY_BROWSER_SECURITY_NO_MISSING_CSRF_PROTECTION_ID: usize = 897usize;
-const ESLINT_PARITY_BROWSER_SECURITY_NO_PASSWORD_IN_URL_ID: usize = 898usize;
-const ESLINT_PARITY_BROWSER_SECURITY_NO_PERMISSIVE_CORS_ID: usize = 899usize;
-const ESLINT_PARITY_BROWSER_SECURITY_NO_SENSITIVE_COOKIE_JS_ID: usize = 900usize;
-const ESLINT_PARITY_BROWSER_SECURITY_NO_SENSITIVE_DATA_IN_ANALYTICS_ID: usize = 901usize;
-const ESLINT_PARITY_BROWSER_SECURITY_NO_SENSITIVE_DATA_IN_CACHE_ID: usize = 902usize;
-const ESLINT_PARITY_BROWSER_SECURITY_NO_SENSITIVE_INDEXEDDB_ID: usize = 903usize;
-const ESLINT_PARITY_BROWSER_SECURITY_NO_SENSITIVE_LOCALSTORAGE_ID: usize = 904usize;
-const ESLINT_PARITY_BROWSER_SECURITY_NO_SENSITIVE_SESSIONSTORAGE_ID: usize = 905usize;
-const ESLINT_PARITY_BROWSER_SECURITY_NO_TRACKING_WITHOUT_CONSENT_ID: usize = 906usize;
-const ESLINT_PARITY_BROWSER_SECURITY_REQUIRE_COOKIE_SECURE_ATTRS_ID: usize = 907usize;
-const ESLINT_PARITY_BROWSER_SECURITY_REQUIRE_SUBRESOURCE_INTEGRITY_ID: usize = 908usize;
-const ESLINT_PARITY_BROWSER_SECURITY_REQUIRE_URL_VALIDATION_ID: usize = 909usize;
-const ESLINT_PARITY_ESLINT_NO_DEBUGGER_ID: usize = 910usize;
-const ESLINT_PARITY_ESLINT_REST_SPREAD_SPACING_ID: usize = 911usize;
-static RULE_NAMES: [&str; 912usize] = [
+const ESLINT_PARITY_BROWSER_SECURITY_NO_INSECURE_REDIRECTS_ID: usize = 894usize;
+const ESLINT_PARITY_BROWSER_SECURITY_NO_INVALID_SRI_INTEGRITY_ID: usize = 895usize;
+const ESLINT_PARITY_BROWSER_SECURITY_NO_JWT_IN_STORAGE_ID: usize = 896usize;
+const ESLINT_PARITY_BROWSER_SECURITY_NO_MISSING_CORS_CHECK_ID: usize = 897usize;
+const ESLINT_PARITY_BROWSER_SECURITY_NO_MISSING_CSRF_PROTECTION_ID: usize = 898usize;
+const ESLINT_PARITY_BROWSER_SECURITY_NO_PASSWORD_IN_URL_ID: usize = 899usize;
+const ESLINT_PARITY_BROWSER_SECURITY_NO_PERMISSIVE_CORS_ID: usize = 900usize;
+const ESLINT_PARITY_BROWSER_SECURITY_NO_SENSITIVE_COOKIE_JS_ID: usize = 901usize;
+const ESLINT_PARITY_BROWSER_SECURITY_NO_SENSITIVE_DATA_IN_ANALYTICS_ID: usize = 902usize;
+const ESLINT_PARITY_BROWSER_SECURITY_NO_SENSITIVE_DATA_IN_CACHE_ID: usize = 903usize;
+const ESLINT_PARITY_BROWSER_SECURITY_NO_SENSITIVE_INDEXEDDB_ID: usize = 904usize;
+const ESLINT_PARITY_BROWSER_SECURITY_NO_SENSITIVE_LOCALSTORAGE_ID: usize = 905usize;
+const ESLINT_PARITY_BROWSER_SECURITY_NO_SENSITIVE_SESSIONSTORAGE_ID: usize = 906usize;
+const ESLINT_PARITY_BROWSER_SECURITY_NO_TRACKING_WITHOUT_CONSENT_ID: usize = 907usize;
+const ESLINT_PARITY_BROWSER_SECURITY_REQUIRE_COOKIE_SECURE_ATTRS_ID: usize = 908usize;
+const ESLINT_PARITY_BROWSER_SECURITY_REQUIRE_SUBRESOURCE_INTEGRITY_ID: usize = 909usize;
+const ESLINT_PARITY_BROWSER_SECURITY_REQUIRE_URL_VALIDATION_ID: usize = 910usize;
+const ESLINT_PARITY_ESLINT_NO_DEBUGGER_ID: usize = 911usize;
+const ESLINT_PARITY_ESLINT_REST_SPREAD_SPACING_ID: usize = 912usize;
+static RULE_NAMES: [&str; 913usize] = [
     ImportConsistentTypeSpecifierStyle::NAME,
     ImportDefault::NAME,
     ImportExport::NAME,
@@ -3691,6 +3694,7 @@ static RULE_NAMES: [&str; 912usize] = [
     EslintParityBrowserSecurityNoCookieAuthTokens::NAME,
     EslintParityBrowserSecurityNoCredentialsInQueryParams::NAME,
     EslintParityBrowserSecurityNoDisabledCertificateValidation::NAME,
+    EslintParityBrowserSecurityNoInsecureRedirects::NAME,
     EslintParityBrowserSecurityNoInvalidSriIntegrity::NAME,
     EslintParityBrowserSecurityNoJwtInStorage::NAME,
     EslintParityBrowserSecurityNoMissingCorsCheck::NAME,
@@ -4758,6 +4762,9 @@ impl RuleEnum {
             }
             Self::EslintParityBrowserSecurityNoDisabledCertificateValidation(_) => {
                 ESLINT_PARITY_BROWSER_SECURITY_NO_DISABLED_CERTIFICATE_VALIDATION_ID
+            }
+            Self::EslintParityBrowserSecurityNoInsecureRedirects(_) => {
+                ESLINT_PARITY_BROWSER_SECURITY_NO_INSECURE_REDIRECTS_ID
             }
             Self::EslintParityBrowserSecurityNoInvalidSriIntegrity(_) => {
                 ESLINT_PARITY_BROWSER_SECURITY_NO_INVALID_SRI_INTEGRITY_ID
@@ -5912,6 +5919,9 @@ impl RuleEnum {
             Self::EslintParityBrowserSecurityNoDisabledCertificateValidation(_) => {
                 EslintParityBrowserSecurityNoDisabledCertificateValidation::CATEGORY
             }
+            Self::EslintParityBrowserSecurityNoInsecureRedirects(_) => {
+                EslintParityBrowserSecurityNoInsecureRedirects::CATEGORY
+            }
             Self::EslintParityBrowserSecurityNoInvalidSriIntegrity(_) => {
                 EslintParityBrowserSecurityNoInvalidSriIntegrity::CATEGORY
             }
@@ -6994,6 +7004,9 @@ impl RuleEnum {
             }
             Self::EslintParityBrowserSecurityNoDisabledCertificateValidation(_) => {
                 EslintParityBrowserSecurityNoDisabledCertificateValidation::FIX
+            }
+            Self::EslintParityBrowserSecurityNoInsecureRedirects(_) => {
+                EslintParityBrowserSecurityNoInsecureRedirects::FIX
             }
             Self::EslintParityBrowserSecurityNoInvalidSriIntegrity(_) => {
                 EslintParityBrowserSecurityNoInvalidSriIntegrity::FIX
@@ -8373,6 +8386,9 @@ impl RuleEnum {
             }
             Self::EslintParityBrowserSecurityNoDisabledCertificateValidation(_) => {
                 EslintParityBrowserSecurityNoDisabledCertificateValidation::documentation()
+            }
+            Self::EslintParityBrowserSecurityNoInsecureRedirects(_) => {
+                EslintParityBrowserSecurityNoInsecureRedirects::documentation()
             }
             Self::EslintParityBrowserSecurityNoInvalidSriIntegrity(_) => {
                 EslintParityBrowserSecurityNoInvalidSriIntegrity::documentation()
@@ -11021,6 +11037,10 @@ impl RuleEnum {
                         )
                     })
             }
+            Self::EslintParityBrowserSecurityNoInsecureRedirects(_) => {
+                EslintParityBrowserSecurityNoInsecureRedirects::config_schema(generator)
+                    .or_else(|| EslintParityBrowserSecurityNoInsecureRedirects::schema(generator))
+            }
             Self::EslintParityBrowserSecurityNoInvalidSriIntegrity(_) => {
                 EslintParityBrowserSecurityNoInvalidSriIntegrity::config_schema(generator)
                     .or_else(|| EslintParityBrowserSecurityNoInvalidSriIntegrity::schema(generator))
@@ -12015,6 +12035,9 @@ impl RuleEnum {
             }
             Self::EslintParityBrowserSecurityNoDisabledCertificateValidation(_) => {
                 EslintParityBrowserSecurityNoDisabledCertificateValidation::PLUGIN
+            }
+            Self::EslintParityBrowserSecurityNoInsecureRedirects(_) => {
+                EslintParityBrowserSecurityNoInsecureRedirects::PLUGIN
             }
             Self::EslintParityBrowserSecurityNoInvalidSriIntegrity(_) => {
                 EslintParityBrowserSecurityNoInvalidSriIntegrity::PLUGIN
@@ -13204,6 +13227,11 @@ impl RuleEnum {
                     )?,
                 ))
             }
+            Self::EslintParityBrowserSecurityNoInsecureRedirects(_) => {
+                Ok(Self::EslintParityBrowserSecurityNoInsecureRedirects(
+                    EslintParityBrowserSecurityNoInsecureRedirects::from_configuration(value)?,
+                ))
+            }
             Self::EslintParityBrowserSecurityNoJwtInStorage(_) => {
                 Ok(Self::EslintParityBrowserSecurityNoJwtInStorage(
                     EslintParityBrowserSecurityNoJwtInStorage::from_configuration(value)?,
@@ -14211,6 +14239,7 @@ impl RuleEnum {
             Self::EslintParityBrowserSecurityNoDisabledCertificateValidation(rule) => {
                 rule.run(node, ctx)
             }
+            Self::EslintParityBrowserSecurityNoInsecureRedirects(rule) => rule.run(node, ctx),
             Self::EslintParityBrowserSecurityNoInvalidSriIntegrity(rule) => rule.run(node, ctx),
             Self::EslintParityBrowserSecurityNoJwtInStorage(rule) => rule.run(node, ctx),
             Self::EslintParityBrowserSecurityNoMissingCorsCheck(rule) => rule.run(node, ctx),
@@ -15146,6 +15175,7 @@ impl RuleEnum {
             Self::EslintParityBrowserSecurityNoDisabledCertificateValidation(rule) => {
                 rule.run_once(ctx)
             }
+            Self::EslintParityBrowserSecurityNoInsecureRedirects(rule) => rule.run_once(ctx),
             Self::EslintParityBrowserSecurityNoInvalidSriIntegrity(rule) => rule.run_once(ctx),
             Self::EslintParityBrowserSecurityNoJwtInStorage(rule) => rule.run_once(ctx),
             Self::EslintParityBrowserSecurityNoMissingCorsCheck(rule) => rule.run_once(ctx),
@@ -16079,6 +16109,7 @@ impl RuleEnum {
             Self::EslintParityBrowserSecurityNoDisabledCertificateValidation(rule) => {
                 rule.should_run(ctx)
             }
+            Self::EslintParityBrowserSecurityNoInsecureRedirects(rule) => rule.should_run(ctx),
             Self::EslintParityBrowserSecurityNoInvalidSriIntegrity(rule) => rule.should_run(ctx),
             Self::EslintParityBrowserSecurityNoJwtInStorage(rule) => rule.should_run(ctx),
             Self::EslintParityBrowserSecurityNoMissingCorsCheck(rule) => rule.should_run(ctx),
@@ -17157,6 +17188,9 @@ impl RuleEnum {
             }
             Self::EslintParityBrowserSecurityNoDisabledCertificateValidation(_) => {
                 EslintParityBrowserSecurityNoDisabledCertificateValidation::FLAGS
+            }
+            Self::EslintParityBrowserSecurityNoInsecureRedirects(_) => {
+                EslintParityBrowserSecurityNoInsecureRedirects::FLAGS
             }
             Self::EslintParityBrowserSecurityNoInvalidSriIntegrity(_) => {
                 EslintParityBrowserSecurityNoInvalidSriIntegrity::FLAGS
@@ -18317,6 +18351,9 @@ impl RuleEnum {
             Self::EslintParityBrowserSecurityNoDisabledCertificateValidation(_) => {
                 EslintParityBrowserSecurityNoDisabledCertificateValidation::VERSION
             }
+            Self::EslintParityBrowserSecurityNoInsecureRedirects(_) => {
+                EslintParityBrowserSecurityNoInsecureRedirects::VERSION
+            }
             Self::EslintParityBrowserSecurityNoInvalidSriIntegrity(_) => {
                 EslintParityBrowserSecurityNoInvalidSriIntegrity::VERSION
             }
@@ -19405,6 +19442,9 @@ impl RuleEnum {
             Self::EslintParityBrowserSecurityNoDisabledCertificateValidation(_) => {
                 EslintParityBrowserSecurityNoDisabledCertificateValidation::INFO
             }
+            Self::EslintParityBrowserSecurityNoInsecureRedirects(_) => {
+                EslintParityBrowserSecurityNoInsecureRedirects::INFO
+            }
             Self::EslintParityBrowserSecurityNoInvalidSriIntegrity(_) => {
                 EslintParityBrowserSecurityNoInvalidSriIntegrity::INFO
             }
@@ -20362,6 +20402,7 @@ impl RuleEnum {
             Self::EslintParityBrowserSecurityNoDisabledCertificateValidation(rule) => {
                 rule.types_info()
             }
+            Self::EslintParityBrowserSecurityNoInsecureRedirects(rule) => rule.types_info(),
             Self::EslintParityBrowserSecurityNoInvalidSriIntegrity(rule) => rule.types_info(),
             Self::EslintParityBrowserSecurityNoJwtInStorage(rule) => rule.types_info(),
             Self::EslintParityBrowserSecurityNoMissingCorsCheck(rule) => rule.types_info(),
@@ -21280,6 +21321,7 @@ impl RuleEnum {
             Self::EslintParityBrowserSecurityNoDisabledCertificateValidation(rule) => {
                 rule.run_info()
             }
+            Self::EslintParityBrowserSecurityNoInsecureRedirects(rule) => rule.run_info(),
             Self::EslintParityBrowserSecurityNoInvalidSriIntegrity(rule) => rule.run_info(),
             Self::EslintParityBrowserSecurityNoJwtInStorage(rule) => rule.run_info(),
             Self::EslintParityBrowserSecurityNoMissingCorsCheck(rule) => rule.run_info(),
@@ -22355,6 +22397,9 @@ pub static ESLINT_PARITY_RULES: std::sync::LazyLock<Vec<RuleEnum>> =
             ),
             RuleEnum::EslintParityBrowserSecurityNoDisabledCertificateValidation(
                 EslintParityBrowserSecurityNoDisabledCertificateValidation::default(),
+            ),
+            RuleEnum::EslintParityBrowserSecurityNoInsecureRedirects(
+                EslintParityBrowserSecurityNoInsecureRedirects::default(),
             ),
             RuleEnum::EslintParityBrowserSecurityNoInvalidSriIntegrity(
                 EslintParityBrowserSecurityNoInvalidSriIntegrity::default(),
