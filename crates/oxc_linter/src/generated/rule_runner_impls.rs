@@ -7330,6 +7330,11 @@ impl RuleRunner for crate::eslint_parity::rules::react::boolean_prop_naming::Boo
     const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::RunOnce;
 }
 
+impl RuleRunner for crate::eslint_parity::rules::react::default_props_match_prop_types::DefaultPropsMatchPropTypes {
+    const NODE_TYPES: Option<&AstTypesBitset> = None;
+    const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::RunOnce;
+}
+
 impl RuleRunner
     for crate::eslint_parity::rules::react::destructuring_assignment::DestructuringAssignment
 {

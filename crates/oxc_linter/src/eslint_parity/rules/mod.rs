@@ -250,6 +250,7 @@ pub(crate) mod nextjs {
 }
 pub(crate) mod react {
     pub mod boolean_prop_naming;
+    pub mod default_props_match_prop_types;
     pub mod destructuring_assignment;
     pub mod display_name;
     pub mod forbid_foreign_prop_types;
