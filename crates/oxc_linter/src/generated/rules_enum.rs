@@ -2211,6 +2211,7 @@ pub enum RuleEnum {
     EslintParityTypescriptNoWrapperObjectTypes(EslintParityTypescriptNoWrapperObjectTypes),
     EslintParityTypescriptPreferAsConst(EslintParityTypescriptPreferAsConst),
     EslintParityTypescriptPreferEnumInitializers(EslintParityTypescriptPreferEnumInitializers),
+    EslintParityTypescriptPreferForOf(EslintParityTypescriptPreferForOf),
     EslintParityTypescriptPreferFunctionType(EslintParityTypescriptPreferFunctionType),
     EslintParityTypescriptPreferLiteralEnumMember(EslintParityTypescriptPreferLiteralEnumMember),
     EslintParityTypescriptPreferNamespaceKeyword(EslintParityTypescriptPreferNamespaceKeyword),
@@ -3444,48 +3445,49 @@ const ESLINT_PARITY_TYPESCRIPT_NO_VAR_REQUIRES_ID: usize = 1157usize;
 const ESLINT_PARITY_TYPESCRIPT_NO_WRAPPER_OBJECT_TYPES_ID: usize = 1158usize;
 const ESLINT_PARITY_TYPESCRIPT_PREFER_AS_CONST_ID: usize = 1159usize;
 const ESLINT_PARITY_TYPESCRIPT_PREFER_ENUM_INITIALIZERS_ID: usize = 1160usize;
-const ESLINT_PARITY_TYPESCRIPT_PREFER_FUNCTION_TYPE_ID: usize = 1161usize;
-const ESLINT_PARITY_TYPESCRIPT_PREFER_LITERAL_ENUM_MEMBER_ID: usize = 1162usize;
-const ESLINT_PARITY_TYPESCRIPT_PREFER_NAMESPACE_KEYWORD_ID: usize = 1163usize;
-const ESLINT_PARITY_TYPESCRIPT_PREFER_TS_EXPECT_ERROR_ID: usize = 1164usize;
-const ESLINT_PARITY_TYPESCRIPT_TRIPLE_SLASH_REFERENCE_ID: usize = 1165usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_ACCESS_STATE_IN_SETSTATE_ID: usize = 1166usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_ARRAY_INDEX_KEY_ID: usize = 1167usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_COUNT_ID: usize = 1168usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_FOR_EACH_ID: usize = 1169usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_MAP_ID: usize = 1170usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_ONLY_ID: usize = 1171usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_TO_ARRAY_ID: usize = 1172usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_CLASS_COMPONENT_ID: usize = 1173usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_CLONE_ELEMENT_ID: usize = 1174usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_COMPONENT_WILL_MOUNT_ID: usize = 1175usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_COMPONENT_WILL_RECEIVE_PROPS_ID: usize = 1176usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_COMPONENT_WILL_UPDATE_ID: usize = 1177usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_CONTEXT_PROVIDER_ID: usize = 1178usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_CREATE_REF_ID: usize = 1179usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_DIRECT_MUTATION_STATE_ID: usize = 1180usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_DUPLICATE_KEY_ID: usize = 1181usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_FORWARD_REF_ID: usize = 1182usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_MISSING_COMPONENT_DISPLAY_NAME_ID: usize = 1183usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_MISSING_CONTEXT_DISPLAY_NAME_ID: usize = 1184usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_MISSING_KEY_ID: usize = 1185usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_MISUSED_CAPTURE_OWNER_STACK_ID: usize = 1186usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_NESTED_COMPONENT_DEFINITIONS_ID: usize = 1187usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_NESTED_LAZY_COMPONENT_DECLARATIONS_ID: usize = 1188usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_SET_STATE_IN_COMPONENT_DID_MOUNT_ID: usize = 1189usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_SET_STATE_IN_COMPONENT_DID_UPDATE_ID: usize = 1190usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_SET_STATE_IN_COMPONENT_WILL_UPDATE_ID: usize = 1191usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_UNNECESSARY_USE_PREFIX_ID: usize = 1192usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_UNSAFE_COMPONENT_WILL_MOUNT_ID: usize = 1193usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_UNSAFE_COMPONENT_WILL_RECEIVE_PROPS_ID: usize = 1194usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_UNSAFE_COMPONENT_WILL_UPDATE_ID: usize = 1195usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_UNSTABLE_CONTEXT_VALUE_ID: usize = 1196usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_UNSTABLE_DEFAULT_PROPS_ID: usize = 1197usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_UNUSED_CLASS_COMPONENT_MEMBERS_ID: usize = 1198usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_UNUSED_STATE_ID: usize = 1199usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_USE_CONTEXT_ID: usize = 1200usize;
+const ESLINT_PARITY_TYPESCRIPT_PREFER_FOR_OF_ID: usize = 1161usize;
+const ESLINT_PARITY_TYPESCRIPT_PREFER_FUNCTION_TYPE_ID: usize = 1162usize;
+const ESLINT_PARITY_TYPESCRIPT_PREFER_LITERAL_ENUM_MEMBER_ID: usize = 1163usize;
+const ESLINT_PARITY_TYPESCRIPT_PREFER_NAMESPACE_KEYWORD_ID: usize = 1164usize;
+const ESLINT_PARITY_TYPESCRIPT_PREFER_TS_EXPECT_ERROR_ID: usize = 1165usize;
+const ESLINT_PARITY_TYPESCRIPT_TRIPLE_SLASH_REFERENCE_ID: usize = 1166usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_ACCESS_STATE_IN_SETSTATE_ID: usize = 1167usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_ARRAY_INDEX_KEY_ID: usize = 1168usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_COUNT_ID: usize = 1169usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_FOR_EACH_ID: usize = 1170usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_MAP_ID: usize = 1171usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_ONLY_ID: usize = 1172usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_TO_ARRAY_ID: usize = 1173usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_CLASS_COMPONENT_ID: usize = 1174usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_CLONE_ELEMENT_ID: usize = 1175usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_COMPONENT_WILL_MOUNT_ID: usize = 1176usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_COMPONENT_WILL_RECEIVE_PROPS_ID: usize = 1177usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_COMPONENT_WILL_UPDATE_ID: usize = 1178usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_CONTEXT_PROVIDER_ID: usize = 1179usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_CREATE_REF_ID: usize = 1180usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_DIRECT_MUTATION_STATE_ID: usize = 1181usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_DUPLICATE_KEY_ID: usize = 1182usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_FORWARD_REF_ID: usize = 1183usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_MISSING_COMPONENT_DISPLAY_NAME_ID: usize = 1184usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_MISSING_CONTEXT_DISPLAY_NAME_ID: usize = 1185usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_MISSING_KEY_ID: usize = 1186usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_MISUSED_CAPTURE_OWNER_STACK_ID: usize = 1187usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_NESTED_COMPONENT_DEFINITIONS_ID: usize = 1188usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_NESTED_LAZY_COMPONENT_DECLARATIONS_ID: usize = 1189usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_SET_STATE_IN_COMPONENT_DID_MOUNT_ID: usize = 1190usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_SET_STATE_IN_COMPONENT_DID_UPDATE_ID: usize = 1191usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_SET_STATE_IN_COMPONENT_WILL_UPDATE_ID: usize = 1192usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_UNNECESSARY_USE_PREFIX_ID: usize = 1193usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_UNSAFE_COMPONENT_WILL_MOUNT_ID: usize = 1194usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_UNSAFE_COMPONENT_WILL_RECEIVE_PROPS_ID: usize = 1195usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_UNSAFE_COMPONENT_WILL_UPDATE_ID: usize = 1196usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_UNSTABLE_CONTEXT_VALUE_ID: usize = 1197usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_UNSTABLE_DEFAULT_PROPS_ID: usize = 1198usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_UNUSED_CLASS_COMPONENT_MEMBERS_ID: usize = 1199usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_UNUSED_STATE_ID: usize = 1200usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_USE_CONTEXT_ID: usize = 1201usize;
 const UPSTREAM_RULE_COUNT: usize = 889usize;
-static RULE_NAMES: [&str; 1201usize] = [
+static RULE_NAMES: [&str; 1202usize] = [
     ImportConsistentTypeSpecifierStyle::NAME,
     ImportDefault::NAME,
     ImportExport::NAME,
@@ -4647,6 +4649,7 @@ static RULE_NAMES: [&str; 1201usize] = [
     EslintParityTypescriptNoWrapperObjectTypes::NAME,
     EslintParityTypescriptPreferAsConst::NAME,
     EslintParityTypescriptPreferEnumInitializers::NAME,
+    EslintParityTypescriptPreferForOf::NAME,
     EslintParityTypescriptPreferFunctionType::NAME,
     EslintParityTypescriptPreferLiteralEnumMember::NAME,
     EslintParityTypescriptPreferNamespaceKeyword::NAME,
@@ -6396,6 +6399,7 @@ impl RuleEnum {
             Self::EslintParityTypescriptPreferEnumInitializers(_) => {
                 ESLINT_PARITY_TYPESCRIPT_PREFER_ENUM_INITIALIZERS_ID
             }
+            Self::EslintParityTypescriptPreferForOf(_) => ESLINT_PARITY_TYPESCRIPT_PREFER_FOR_OF_ID,
             Self::EslintParityTypescriptPreferFunctionType(_) => {
                 ESLINT_PARITY_TYPESCRIPT_PREFER_FUNCTION_TYPE_ID
             }
@@ -8290,6 +8294,9 @@ impl RuleEnum {
             Self::EslintParityTypescriptPreferEnumInitializers(_) => {
                 EslintParityTypescriptPreferEnumInitializers::CATEGORY
             }
+            Self::EslintParityTypescriptPreferForOf(_) => {
+                EslintParityTypescriptPreferForOf::CATEGORY
+            }
             Self::EslintParityTypescriptPreferFunctionType(_) => {
                 EslintParityTypescriptPreferFunctionType::CATEGORY
             }
@@ -10076,6 +10083,7 @@ impl RuleEnum {
             Self::EslintParityTypescriptPreferEnumInitializers(_) => {
                 EslintParityTypescriptPreferEnumInitializers::FIX
             }
+            Self::EslintParityTypescriptPreferForOf(_) => EslintParityTypescriptPreferForOf::FIX,
             Self::EslintParityTypescriptPreferFunctionType(_) => {
                 EslintParityTypescriptPreferFunctionType::FIX
             }
@@ -12282,6 +12290,9 @@ impl RuleEnum {
             }
             Self::EslintParityTypescriptPreferEnumInitializers(_) => {
                 EslintParityTypescriptPreferEnumInitializers::documentation()
+            }
+            Self::EslintParityTypescriptPreferForOf(_) => {
+                EslintParityTypescriptPreferForOf::documentation()
             }
             Self::EslintParityTypescriptPreferFunctionType(_) => {
                 EslintParityTypescriptPreferFunctionType::documentation()
@@ -16167,6 +16178,10 @@ impl RuleEnum {
                 EslintParityTypescriptPreferEnumInitializers::config_schema(generator)
                     .or_else(|| EslintParityTypescriptPreferEnumInitializers::schema(generator))
             }
+            Self::EslintParityTypescriptPreferForOf(_) => {
+                EslintParityTypescriptPreferForOf::config_schema(generator)
+                    .or_else(|| EslintParityTypescriptPreferForOf::schema(generator))
+            }
             Self::EslintParityTypescriptPreferFunctionType(_) => {
                 EslintParityTypescriptPreferFunctionType::config_schema(generator)
                     .or_else(|| EslintParityTypescriptPreferFunctionType::schema(generator))
@@ -17920,6 +17935,7 @@ impl RuleEnum {
             Self::EslintParityTypescriptPreferEnumInitializers(_) => {
                 EslintParityTypescriptPreferEnumInitializers::PLUGIN
             }
+            Self::EslintParityTypescriptPreferForOf(_) => EslintParityTypescriptPreferForOf::PLUGIN,
             Self::EslintParityTypescriptPreferFunctionType(_) => {
                 EslintParityTypescriptPreferFunctionType::PLUGIN
             }
@@ -20970,6 +20986,7 @@ impl RuleEnum {
             Self::EslintParityTypescriptNoWrapperObjectTypes(rule) => rule.run(node, ctx),
             Self::EslintParityTypescriptPreferAsConst(rule) => rule.run(node, ctx),
             Self::EslintParityTypescriptPreferEnumInitializers(rule) => rule.run(node, ctx),
+            Self::EslintParityTypescriptPreferForOf(rule) => rule.run(node, ctx),
             Self::EslintParityTypescriptPreferFunctionType(rule) => rule.run(node, ctx),
             Self::EslintParityTypescriptPreferLiteralEnumMember(rule) => rule.run(node, ctx),
             Self::EslintParityTypescriptPreferNamespaceKeyword(rule) => rule.run(node, ctx),
@@ -22234,6 +22251,7 @@ impl RuleEnum {
             Self::EslintParityTypescriptNoWrapperObjectTypes(rule) => rule.run_once(ctx),
             Self::EslintParityTypescriptPreferAsConst(rule) => rule.run_once(ctx),
             Self::EslintParityTypescriptPreferEnumInitializers(rule) => rule.run_once(ctx),
+            Self::EslintParityTypescriptPreferForOf(rule) => rule.run_once(ctx),
             Self::EslintParityTypescriptPreferFunctionType(rule) => rule.run_once(ctx),
             Self::EslintParityTypescriptPreferLiteralEnumMember(rule) => rule.run_once(ctx),
             Self::EslintParityTypescriptPreferNamespaceKeyword(rule) => rule.run_once(ctx),
@@ -23518,6 +23536,7 @@ impl RuleEnum {
             Self::EslintParityTypescriptNoWrapperObjectTypes(rule) => rule.should_run(ctx),
             Self::EslintParityTypescriptPreferAsConst(rule) => rule.should_run(ctx),
             Self::EslintParityTypescriptPreferEnumInitializers(rule) => rule.should_run(ctx),
+            Self::EslintParityTypescriptPreferForOf(rule) => rule.should_run(ctx),
             Self::EslintParityTypescriptPreferFunctionType(rule) => rule.should_run(ctx),
             Self::EslintParityTypescriptPreferLiteralEnumMember(rule) => rule.should_run(ctx),
             Self::EslintParityTypescriptPreferNamespaceKeyword(rule) => rule.should_run(ctx),
@@ -25292,6 +25311,7 @@ impl RuleEnum {
             Self::EslintParityTypescriptPreferEnumInitializers(_) => {
                 EslintParityTypescriptPreferEnumInitializers::FLAGS
             }
+            Self::EslintParityTypescriptPreferForOf(_) => EslintParityTypescriptPreferForOf::FLAGS,
             Self::EslintParityTypescriptPreferFunctionType(_) => {
                 EslintParityTypescriptPreferFunctionType::FLAGS
             }
@@ -27192,6 +27212,9 @@ impl RuleEnum {
             Self::EslintParityTypescriptPreferEnumInitializers(_) => {
                 EslintParityTypescriptPreferEnumInitializers::VERSION
             }
+            Self::EslintParityTypescriptPreferForOf(_) => {
+                EslintParityTypescriptPreferForOf::VERSION
+            }
             Self::EslintParityTypescriptPreferFunctionType(_) => {
                 EslintParityTypescriptPreferFunctionType::VERSION
             }
@@ -28983,6 +29006,7 @@ impl RuleEnum {
             Self::EslintParityTypescriptPreferEnumInitializers(_) => {
                 EslintParityTypescriptPreferEnumInitializers::INFO
             }
+            Self::EslintParityTypescriptPreferForOf(_) => EslintParityTypescriptPreferForOf::INFO,
             Self::EslintParityTypescriptPreferFunctionType(_) => {
                 EslintParityTypescriptPreferFunctionType::INFO
             }
@@ -30299,6 +30323,7 @@ impl RuleEnum {
             Self::EslintParityTypescriptNoWrapperObjectTypes(rule) => rule.types_info(),
             Self::EslintParityTypescriptPreferAsConst(rule) => rule.types_info(),
             Self::EslintParityTypescriptPreferEnumInitializers(rule) => rule.types_info(),
+            Self::EslintParityTypescriptPreferForOf(rule) => rule.types_info(),
             Self::EslintParityTypescriptPreferFunctionType(rule) => rule.types_info(),
             Self::EslintParityTypescriptPreferLiteralEnumMember(rule) => rule.types_info(),
             Self::EslintParityTypescriptPreferNamespaceKeyword(rule) => rule.types_info(),
@@ -31528,6 +31553,7 @@ impl RuleEnum {
             Self::EslintParityTypescriptNoWrapperObjectTypes(rule) => rule.run_info(),
             Self::EslintParityTypescriptPreferAsConst(rule) => rule.run_info(),
             Self::EslintParityTypescriptPreferEnumInitializers(rule) => rule.run_info(),
+            Self::EslintParityTypescriptPreferForOf(rule) => rule.run_info(),
             Self::EslintParityTypescriptPreferFunctionType(rule) => rule.run_info(),
             Self::EslintParityTypescriptPreferLiteralEnumMember(rule) => rule.run_info(),
             Self::EslintParityTypescriptPreferNamespaceKeyword(rule) => rule.run_info(),
@@ -33303,6 +33329,9 @@ pub static ESLINT_PARITY_RULES: std::sync::LazyLock<Vec<RuleEnum>> =
             RuleEnum::EslintParityTypescriptPreferEnumInitializers(
                 EslintParityTypescriptPreferEnumInitializers::default(),
             ),
+            RuleEnum::EslintParityTypescriptPreferForOf(
+                EslintParityTypescriptPreferForOf::default(),
+            ),
             RuleEnum::EslintParityTypescriptPreferFunctionType(
                 EslintParityTypescriptPreferFunctionType::default(),
             ),
@@ -33974,6 +34003,8 @@ pub use crate::eslint_parity::rules::typescript::no_wrapper_object_types::NoWrap
 pub use crate::eslint_parity::rules::typescript::prefer_as_const::PreferAsConst as EslintParityTypescriptPreferAsConst;
 #[rustfmt::skip]
 pub use crate::eslint_parity::rules::typescript::prefer_enum_initializers::PreferEnumInitializers as EslintParityTypescriptPreferEnumInitializers;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::typescript::prefer_for_of::PreferForOf as EslintParityTypescriptPreferForOf;
 #[rustfmt::skip]
 pub use crate::eslint_parity::rules::typescript::prefer_function_type::PreferFunctionType as EslintParityTypescriptPreferFunctionType;
 #[rustfmt::skip]
