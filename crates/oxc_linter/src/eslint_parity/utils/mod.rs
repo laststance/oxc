@@ -68,7 +68,6 @@ pub mod node_path;
 pub mod react;
 pub mod react_collation;
 pub mod react_jsx;
-pub mod react_minimatch;
 pub mod react_prop_types;
 pub mod react_you_might_not_need_an_effect;
 pub mod rules_of_hooks;

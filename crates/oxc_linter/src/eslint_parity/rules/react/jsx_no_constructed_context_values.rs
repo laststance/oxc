@@ -17,7 +17,7 @@ use oxc_span::{GetSpan, Span};
 use crate::{
     context::LintContext,
     eslint_parity::{
-        source_code::is_line_break,
+        source_code::count_line_breaks,
         utils::{
             react::Kind,
             scope_manager::{DefinitionKind, ScopeIndex},
@@ -244,15 +244,6 @@ fn constructed_value<'a>(
     construction(expression, scope, &mut FxHashSet::default(), ctx)
 }
 
-/// The line of an offset, counted from 1 as ESLint does.
-fn line_number(text: &str, offset: u32) -> usize {
-    let is_break = |(at, char): &(usize, char)| {
-        // `\r\n` is one break
-        is_line_break(*char) && !(*char == '\r' && text[at + 1..].starts_with('\n'))
-    };
-    text[..offset as usize].char_indices().filter(is_break).count() + 1
-}
-
 impl Rule for JsxNoConstructedContextValues {
     fn run_once(&self, ctx: &LintContext) {
         // Tags that would be reported if a component is around them, by where they start
@@ -269,7 +260,8 @@ impl Rule for JsxNoConstructedContextValues {
             return;
         }
         let react = ctx.react();
-        let line = |offset: u32| line_number(ctx.source_text(), offset);
+        // Lines count from 1
+        let line = |offset: u32| count_line_breaks(&ctx.source_text()[..offset as usize]) + 1;
         for element in react.nodes().filter(|node| node.is(Kind::JSXElement)) {
             // An element starts where its opening tag does
             let Some(construction) = found.remove(&element.span().start) else { continue };

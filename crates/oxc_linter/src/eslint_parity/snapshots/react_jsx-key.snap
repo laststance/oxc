@@ -119,3 +119,4 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:36-1:43 Missing "key" prop for element in iterator
 1:21-1:44 Missing "key" prop for element in iterator
 1:21-1:44 Missing "key" prop for element in iterator
+2:16-2:48 Missing "key" prop for element in iterator

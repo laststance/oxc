@@ -17,7 +17,10 @@ use crate::{
     context::LintContext,
     eslint_parity::{
         source_code::is_whitespace,
-        utils::react_jsx::{fragment_name, is_blank, pragma},
+        utils::{
+            react::{fragment_name, pragma},
+            react_jsx::is_blank,
+        },
     },
     rule::{DefaultRuleConfig, Rule},
 };
