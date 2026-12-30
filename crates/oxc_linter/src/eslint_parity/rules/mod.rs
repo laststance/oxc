@@ -182,6 +182,7 @@ pub(crate) mod eslint_react {
     pub mod dom_no_unsafe_target_blank;
     pub mod dom_no_use_form_state;
     pub mod dom_no_void_elements_with_children;
+    pub mod error_boundaries;
     pub mod exhaustive_deps;
     pub mod jsx_no_children_prop;
     pub mod jsx_no_children_prop_with_children;
