@@ -30,6 +30,7 @@ pub use crate::eslint_parity::rules::browser_security::no_tracking_without_conse
 pub use crate::eslint_parity::rules::browser_security::no_unescaped_url_parameter::NoUnescapedUrlParameter as EslintParityBrowserSecurityNoUnescapedUrlParameter;
 pub use crate::eslint_parity::rules::browser_security::no_unvalidated_deeplinks::NoUnvalidatedDeeplinks as EslintParityBrowserSecurityNoUnvalidatedDeeplinks;
 pub use crate::eslint_parity::rules::browser_security::require_cookie_secure_attrs::RequireCookieSecureAttrs as EslintParityBrowserSecurityRequireCookieSecureAttrs;
+pub use crate::eslint_parity::rules::browser_security::require_mime_type_validation::RequireMimeTypeValidation as EslintParityBrowserSecurityRequireMimeTypeValidation;
 pub use crate::eslint_parity::rules::browser_security::require_subresource_integrity::RequireSubresourceIntegrity as EslintParityBrowserSecurityRequireSubresourceIntegrity;
 pub use crate::eslint_parity::rules::browser_security::require_url_validation::RequireUrlValidation as EslintParityBrowserSecurityRequireUrlValidation;
 pub use crate::eslint_parity::rules::eslint::no_debugger::NoDebugger as EslintParityEslintNoDebugger;
@@ -1889,6 +1890,9 @@ pub enum RuleEnum {
     EslintParityBrowserSecurityRequireCookieSecureAttrs(
         EslintParityBrowserSecurityRequireCookieSecureAttrs,
     ),
+    EslintParityBrowserSecurityRequireMimeTypeValidation(
+        EslintParityBrowserSecurityRequireMimeTypeValidation,
+    ),
     EslintParityBrowserSecurityRequireSubresourceIntegrity(
         EslintParityBrowserSecurityRequireSubresourceIntegrity,
     ),
@@ -2810,11 +2814,12 @@ const ESLINT_PARITY_BROWSER_SECURITY_NO_TRACKING_WITHOUT_CONSENT_ID: usize = 908
 const ESLINT_PARITY_BROWSER_SECURITY_NO_UNESCAPED_URL_PARAMETER_ID: usize = 909usize;
 const ESLINT_PARITY_BROWSER_SECURITY_NO_UNVALIDATED_DEEPLINKS_ID: usize = 910usize;
 const ESLINT_PARITY_BROWSER_SECURITY_REQUIRE_COOKIE_SECURE_ATTRS_ID: usize = 911usize;
-const ESLINT_PARITY_BROWSER_SECURITY_REQUIRE_SUBRESOURCE_INTEGRITY_ID: usize = 912usize;
-const ESLINT_PARITY_BROWSER_SECURITY_REQUIRE_URL_VALIDATION_ID: usize = 913usize;
-const ESLINT_PARITY_ESLINT_NO_DEBUGGER_ID: usize = 914usize;
-const ESLINT_PARITY_ESLINT_REST_SPREAD_SPACING_ID: usize = 915usize;
-static RULE_NAMES: [&str; 916usize] = [
+const ESLINT_PARITY_BROWSER_SECURITY_REQUIRE_MIME_TYPE_VALIDATION_ID: usize = 912usize;
+const ESLINT_PARITY_BROWSER_SECURITY_REQUIRE_SUBRESOURCE_INTEGRITY_ID: usize = 913usize;
+const ESLINT_PARITY_BROWSER_SECURITY_REQUIRE_URL_VALIDATION_ID: usize = 914usize;
+const ESLINT_PARITY_ESLINT_NO_DEBUGGER_ID: usize = 915usize;
+const ESLINT_PARITY_ESLINT_REST_SPREAD_SPACING_ID: usize = 916usize;
+static RULE_NAMES: [&str; 917usize] = [
     ImportConsistentTypeSpecifierStyle::NAME,
     ImportDefault::NAME,
     ImportExport::NAME,
@@ -3727,6 +3732,7 @@ static RULE_NAMES: [&str; 916usize] = [
     EslintParityBrowserSecurityNoUnescapedUrlParameter::NAME,
     EslintParityBrowserSecurityNoUnvalidatedDeeplinks::NAME,
     EslintParityBrowserSecurityRequireCookieSecureAttrs::NAME,
+    EslintParityBrowserSecurityRequireMimeTypeValidation::NAME,
     EslintParityBrowserSecurityRequireSubresourceIntegrity::NAME,
     EslintParityBrowserSecurityRequireUrlValidation::NAME,
     EslintParityEslintNoDebugger::NAME,
@@ -4834,6 +4840,9 @@ impl RuleEnum {
             }
             Self::EslintParityBrowserSecurityRequireCookieSecureAttrs(_) => {
                 ESLINT_PARITY_BROWSER_SECURITY_REQUIRE_COOKIE_SECURE_ATTRS_ID
+            }
+            Self::EslintParityBrowserSecurityRequireMimeTypeValidation(_) => {
+                ESLINT_PARITY_BROWSER_SECURITY_REQUIRE_MIME_TYPE_VALIDATION_ID
             }
             Self::EslintParityBrowserSecurityRequireSubresourceIntegrity(_) => {
                 ESLINT_PARITY_BROWSER_SECURITY_REQUIRE_SUBRESOURCE_INTEGRITY_ID
@@ -6000,6 +6009,9 @@ impl RuleEnum {
             Self::EslintParityBrowserSecurityRequireCookieSecureAttrs(_) => {
                 EslintParityBrowserSecurityRequireCookieSecureAttrs::CATEGORY
             }
+            Self::EslintParityBrowserSecurityRequireMimeTypeValidation(_) => {
+                EslintParityBrowserSecurityRequireMimeTypeValidation::CATEGORY
+            }
             Self::EslintParityBrowserSecurityRequireSubresourceIntegrity(_) => {
                 EslintParityBrowserSecurityRequireSubresourceIntegrity::CATEGORY
             }
@@ -7094,6 +7106,9 @@ impl RuleEnum {
             }
             Self::EslintParityBrowserSecurityRequireCookieSecureAttrs(_) => {
                 EslintParityBrowserSecurityRequireCookieSecureAttrs::FIX
+            }
+            Self::EslintParityBrowserSecurityRequireMimeTypeValidation(_) => {
+                EslintParityBrowserSecurityRequireMimeTypeValidation::FIX
             }
             Self::EslintParityBrowserSecurityRequireSubresourceIntegrity(_) => {
                 EslintParityBrowserSecurityRequireSubresourceIntegrity::FIX
@@ -8485,6 +8500,9 @@ impl RuleEnum {
             }
             Self::EslintParityBrowserSecurityRequireCookieSecureAttrs(_) => {
                 EslintParityBrowserSecurityRequireCookieSecureAttrs::documentation()
+            }
+            Self::EslintParityBrowserSecurityRequireMimeTypeValidation(_) => {
+                EslintParityBrowserSecurityRequireMimeTypeValidation::documentation()
             }
             Self::EslintParityBrowserSecurityRequireSubresourceIntegrity(_) => {
                 EslintParityBrowserSecurityRequireSubresourceIntegrity::documentation()
@@ -11181,6 +11199,12 @@ impl RuleEnum {
                         EslintParityBrowserSecurityRequireCookieSecureAttrs::schema(generator)
                     })
             }
+            Self::EslintParityBrowserSecurityRequireMimeTypeValidation(_) => {
+                EslintParityBrowserSecurityRequireMimeTypeValidation::config_schema(generator)
+                    .or_else(|| {
+                        EslintParityBrowserSecurityRequireMimeTypeValidation::schema(generator)
+                    })
+            }
             Self::EslintParityBrowserSecurityRequireSubresourceIntegrity(_) => {
                 EslintParityBrowserSecurityRequireSubresourceIntegrity::config_schema(generator)
                     .or_else(|| {
@@ -12160,6 +12184,9 @@ impl RuleEnum {
             }
             Self::EslintParityBrowserSecurityRequireCookieSecureAttrs(_) => {
                 EslintParityBrowserSecurityRequireCookieSecureAttrs::PLUGIN
+            }
+            Self::EslintParityBrowserSecurityRequireMimeTypeValidation(_) => {
+                EslintParityBrowserSecurityRequireMimeTypeValidation::PLUGIN
             }
             Self::EslintParityBrowserSecurityRequireSubresourceIntegrity(_) => {
                 EslintParityBrowserSecurityRequireSubresourceIntegrity::PLUGIN
@@ -14353,6 +14380,7 @@ impl RuleEnum {
             Self::EslintParityBrowserSecurityNoUnescapedUrlParameter(rule) => rule.run(node, ctx),
             Self::EslintParityBrowserSecurityNoUnvalidatedDeeplinks(rule) => rule.run(node, ctx),
             Self::EslintParityBrowserSecurityRequireCookieSecureAttrs(rule) => rule.run(node, ctx),
+            Self::EslintParityBrowserSecurityRequireMimeTypeValidation(rule) => rule.run(node, ctx),
             Self::EslintParityBrowserSecurityRequireSubresourceIntegrity(rule) => {
                 rule.run(node, ctx)
             }
@@ -15292,6 +15320,7 @@ impl RuleEnum {
             Self::EslintParityBrowserSecurityNoUnescapedUrlParameter(rule) => rule.run_once(ctx),
             Self::EslintParityBrowserSecurityNoUnvalidatedDeeplinks(rule) => rule.run_once(ctx),
             Self::EslintParityBrowserSecurityRequireCookieSecureAttrs(rule) => rule.run_once(ctx),
+            Self::EslintParityBrowserSecurityRequireMimeTypeValidation(rule) => rule.run_once(ctx),
             Self::EslintParityBrowserSecurityRequireSubresourceIntegrity(rule) => {
                 rule.run_once(ctx)
             }
@@ -16235,6 +16264,9 @@ impl RuleEnum {
             Self::EslintParityBrowserSecurityNoUnescapedUrlParameter(rule) => rule.should_run(ctx),
             Self::EslintParityBrowserSecurityNoUnvalidatedDeeplinks(rule) => rule.should_run(ctx),
             Self::EslintParityBrowserSecurityRequireCookieSecureAttrs(rule) => rule.should_run(ctx),
+            Self::EslintParityBrowserSecurityRequireMimeTypeValidation(rule) => {
+                rule.should_run(ctx)
+            }
             Self::EslintParityBrowserSecurityRequireSubresourceIntegrity(rule) => {
                 rule.should_run(ctx)
             }
@@ -17349,6 +17381,9 @@ impl RuleEnum {
             }
             Self::EslintParityBrowserSecurityRequireCookieSecureAttrs(_) => {
                 EslintParityBrowserSecurityRequireCookieSecureAttrs::FLAGS
+            }
+            Self::EslintParityBrowserSecurityRequireMimeTypeValidation(_) => {
+                EslintParityBrowserSecurityRequireMimeTypeValidation::FLAGS
             }
             Self::EslintParityBrowserSecurityRequireSubresourceIntegrity(_) => {
                 EslintParityBrowserSecurityRequireSubresourceIntegrity::FLAGS
@@ -18521,6 +18556,9 @@ impl RuleEnum {
             Self::EslintParityBrowserSecurityRequireCookieSecureAttrs(_) => {
                 EslintParityBrowserSecurityRequireCookieSecureAttrs::VERSION
             }
+            Self::EslintParityBrowserSecurityRequireMimeTypeValidation(_) => {
+                EslintParityBrowserSecurityRequireMimeTypeValidation::VERSION
+            }
             Self::EslintParityBrowserSecurityRequireSubresourceIntegrity(_) => {
                 EslintParityBrowserSecurityRequireSubresourceIntegrity::VERSION
             }
@@ -19621,6 +19659,9 @@ impl RuleEnum {
             Self::EslintParityBrowserSecurityRequireCookieSecureAttrs(_) => {
                 EslintParityBrowserSecurityRequireCookieSecureAttrs::INFO
             }
+            Self::EslintParityBrowserSecurityRequireMimeTypeValidation(_) => {
+                EslintParityBrowserSecurityRequireMimeTypeValidation::INFO
+            }
             Self::EslintParityBrowserSecurityRequireSubresourceIntegrity(_) => {
                 EslintParityBrowserSecurityRequireSubresourceIntegrity::INFO
             }
@@ -20554,6 +20595,7 @@ impl RuleEnum {
             Self::EslintParityBrowserSecurityNoUnescapedUrlParameter(rule) => rule.types_info(),
             Self::EslintParityBrowserSecurityNoUnvalidatedDeeplinks(rule) => rule.types_info(),
             Self::EslintParityBrowserSecurityRequireCookieSecureAttrs(rule) => rule.types_info(),
+            Self::EslintParityBrowserSecurityRequireMimeTypeValidation(rule) => rule.types_info(),
             Self::EslintParityBrowserSecurityRequireSubresourceIntegrity(rule) => rule.types_info(),
             Self::EslintParityBrowserSecurityRequireUrlValidation(rule) => rule.types_info(),
             Self::EslintParityEslintNoDebugger(rule) => rule.types_info(),
@@ -21476,6 +21518,7 @@ impl RuleEnum {
             Self::EslintParityBrowserSecurityNoUnescapedUrlParameter(rule) => rule.run_info(),
             Self::EslintParityBrowserSecurityNoUnvalidatedDeeplinks(rule) => rule.run_info(),
             Self::EslintParityBrowserSecurityRequireCookieSecureAttrs(rule) => rule.run_info(),
+            Self::EslintParityBrowserSecurityRequireMimeTypeValidation(rule) => rule.run_info(),
             Self::EslintParityBrowserSecurityRequireSubresourceIntegrity(rule) => rule.run_info(),
             Self::EslintParityBrowserSecurityRequireUrlValidation(rule) => rule.run_info(),
             Self::EslintParityEslintNoDebugger(rule) => rule.run_info(),
@@ -22591,6 +22634,9 @@ pub static ESLINT_PARITY_RULES: std::sync::LazyLock<Vec<RuleEnum>> =
             ),
             RuleEnum::EslintParityBrowserSecurityRequireCookieSecureAttrs(
                 EslintParityBrowserSecurityRequireCookieSecureAttrs::default(),
+            ),
+            RuleEnum::EslintParityBrowserSecurityRequireMimeTypeValidation(
+                EslintParityBrowserSecurityRequireMimeTypeValidation::default(),
             ),
             RuleEnum::EslintParityBrowserSecurityRequireSubresourceIntegrity(
                 EslintParityBrowserSecurityRequireSubresourceIntegrity::default(),
