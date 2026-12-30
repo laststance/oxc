@@ -5872,6 +5872,17 @@ impl RuleRunner for crate::eslint_parity::rules::eslint::no_debugger::NoDebugger
     const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::Run;
 }
 
+impl RuleRunner for crate::eslint_parity::rules::eslint::no_extra_semi::NoExtraSemi {
+    const NODE_TYPES: Option<&AstTypesBitset> = Some(&AstTypesBitset::from_types(&[
+        AstType::ClassBody,
+        AstType::EmptyStatement,
+        AstType::MethodDefinition,
+        AstType::PropertyDefinition,
+        AstType::StaticBlock,
+    ]));
+    const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::Run;
+}
+
 impl RuleRunner
     for crate::eslint_parity::rules::eslint::no_mixed_spaces_and_tabs::NoMixedSpacesAndTabs
 {
