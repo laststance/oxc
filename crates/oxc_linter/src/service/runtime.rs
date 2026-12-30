@@ -930,6 +930,7 @@ impl Runtime {
 
                         let respect_eslint_disable_directives =
                             me.linter.respect_eslint_disable_directives();
+                        let has_eslint_parity_rules = me.linter.has_eslint_parity_rules();
                         let context_sub_hosts: Vec<ContextSubHost<'_>> = module_to_lint
                             .section_module_records
                             .into_iter()
@@ -943,6 +944,7 @@ impl Runtime {
                                         framework_options: section.source.framework_options,
                                         parser_tokens: section.parser_tokens,
                                         respect_eslint_disable_directives,
+                                        has_eslint_parity_rules,
                                         ..Default::default()
                                     },
                                 )),
@@ -1064,6 +1066,7 @@ impl Runtime {
 
                             let respect_eslint_disable_directives =
                                 me.linter.respect_eslint_disable_directives();
+                            let has_eslint_parity_rules = me.linter.has_eslint_parity_rules();
                             let context_sub_hosts: Vec<ContextSubHost<'_>> = module_to_lint
                                 .section_module_records
                                 .into_iter()
@@ -1077,6 +1080,7 @@ impl Runtime {
                                             framework_options: section.source.framework_options,
                                             parser_tokens: section.parser_tokens,
                                             respect_eslint_disable_directives,
+                                            has_eslint_parity_rules,
                                             ..Default::default()
                                         },
                                     )),
@@ -1204,6 +1208,7 @@ impl Runtime {
 
                         let respect_eslint_disable_directives =
                             me.linter.respect_eslint_disable_directives();
+                        let has_eslint_parity_rules = me.linter.has_eslint_parity_rules();
                         let context_sub_hosts: Vec<ContextSubHost<'_>> = module
                             .section_module_records
                             .into_iter()
@@ -1217,6 +1222,7 @@ impl Runtime {
                                         framework_options: section.source.framework_options,
                                         parser_tokens: section.parser_tokens,
                                         respect_eslint_disable_directives,
+                                        has_eslint_parity_rules,
                                         ..Default::default()
                                     },
                                 )),
@@ -1495,7 +1501,11 @@ impl Runtime {
             RuntimeParserConfig::new(collect_tokens),
         );
 
-        if !ret.diagnostics.is_empty() {
+        // With `eslintParity`, rules also run on what typescript-eslint can read
+        let accepts = |errors: &[OxcDiagnostic]| {
+            self.linter.accepts_errors(section_source.source_type, errors)
+        };
+        if !ret.diagnostics.is_empty() && (ret.fatal_error || !accepts(&ret.diagnostics)) {
             return Err(if ret.is_flow_language { vec![] } else { ret.diagnostics.into() });
         }
 
@@ -1507,7 +1517,7 @@ impl Runtime {
             .with_check_syntax_error(check_syntax_errors)
             .build(source.allocator().alloc(ret.program));
 
-        if !semantic_ret.diagnostics.is_empty() {
+        if !semantic_ret.diagnostics.is_empty() && !accepts(&semantic_ret.diagnostics) {
             return Err(semantic_ret.diagnostics.into());
         }
 

@@ -417,9 +417,12 @@ impl ConfigStore {
 
     /// Whether any rule in any config is one that this flag describes.
     pub(crate) fn has_rule_with(&self, flag: RuleFlags) -> bool {
-        let needs = |rules: &[(RuleEnum, RuleConfig)]| {
-            rules.iter().any(|(rule, _)| rule.flags().contains(flag))
-        };
+        self.has_rule(|rule| rule.flags().contains(flag))
+    }
+
+    /// Whether any rule in any config passes the test.
+    pub(crate) fn has_rule(&self, test: impl Fn(&RuleEnum) -> bool) -> bool {
+        let needs = |rules: &[(RuleEnum, RuleConfig)]| rules.iter().any(|(rule, _)| test(rule));
         std::iter::once(&self.base).chain(self.nested_configs.values()).any(|config| {
             needs(&config.base.rules)
                 || config.overrides.iter().any(|entry| needs(&entry.rules.builtin_rules))

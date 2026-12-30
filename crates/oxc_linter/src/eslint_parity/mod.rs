@@ -10,8 +10,10 @@
 
 use crate::rules::{ESLINT_PARITY_RULES, RULES, RuleEnum};
 
+mod accepted_errors;
 #[cfg(any(test, feature = "eslint_parity_cases"))]
 pub mod case;
+mod disable_comments;
 mod file_cache;
 pub mod rules;
 mod source_code;
@@ -19,6 +21,8 @@ mod source_code;
 mod tests;
 pub(crate) mod utils;
 
+pub use accepted_errors::is_accepted_by_typescript_eslint;
+pub use disable_comments::DisableComments;
 pub use file_cache::FileCache;
 pub use source_code::SourceCode;
 
