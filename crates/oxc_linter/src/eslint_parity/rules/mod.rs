@@ -59,6 +59,7 @@ pub(crate) mod eslint {
     pub mod dot_notation;
     pub mod eol_last;
     pub mod eqeqeq;
+    pub mod for_direction;
     pub mod func_call_spacing;
     pub mod func_name_matching;
     pub mod func_names;
