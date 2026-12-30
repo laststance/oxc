@@ -19,7 +19,7 @@ use oxc_span::{GetSpan, Span};
 use crate::{
     context::LintContext,
     eslint_parity::utils::{
-        import::{Original, PatternOptions, key_identifier},
+        import::{Original, PatternOptions, key_identifier, program_span},
         import_exports::{is_module_exports, named_cjs_export},
         import_file::ImportContext,
         import_order::{
@@ -430,7 +430,7 @@ impl OrderRule {
     fn run_ready(&self, ctx: &LintContext<'_>, original: Original) {
         if let Some(error) = &self.ranks.error {
             ctx.diagnostic(
-                OxcDiagnostic::warn(error.clone()).with_label(ctx.nodes().program().span),
+                OxcDiagnostic::warn(error.clone()).with_label(program_span(ctx, original)),
             );
             return;
         }

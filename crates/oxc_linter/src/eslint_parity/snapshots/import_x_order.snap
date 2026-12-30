@@ -6,19 +6,25 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 3:19-3:32 `fs` import should occur before import of `async`
 3:34-3:47 `fs` import should occur before import of `async`
 2:18-2:31 There should be no empty line between import groups
+1:1-2:1 Incorrect configuration of the rule: Unknown type `"UNKNOWN"`
+1:1-1:31 Incorrect configuration of the rule: `builtin` is duplicated
 3:9-3:28 `..` import should occur before import of `../a`
+1:1-2:1 Incorrect configuration of the rule: `builtin` is duplicated
 1:1-4:7 Incorrect configuration of the rule: `parent` is duplicated
 2:18-2:31 There should be no empty line between import groups
 2:24-2:43 `./local1` import should occur after import of `global5`
 3:24-3:43 `./local2` import should occur after import of `global5`
 4:24-4:43 `./local3` import should occur after import of `global5`
 5:24-5:43 `./local4` import should occur after import of `global5`
+1:1-1:1 Incorrect configuration of the rule: `builtin` is duplicated
 3:9-3:43 `async` import should occur before import of `sync`
 3:21-3:37 `async` import should occur before import of `../parent`
 1:1-1:19 `z` import should occur after import of `fs`
 1:28-1:48 `./t` import should occur after import of `a`
 3:9-3:31 `A` export should occur before export of `B`
 1:22-1:42 `fs` import should occur before import of `./b`
+1:1-2:1 Incorrect configuration of the rule: Unknown type `"UNKNOWN"`
+1:1-1:31 Incorrect configuration of the rule: Unknown type `"UNKNOWN"`
 2:13-2:31 There should be no empty line between import groups
 2:9-2:41 There should be at least one empty line between import groups
 4:9-4:38 There should be at least one empty line between import groups
@@ -95,6 +101,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:166-1:186 `@/i` import should occur after import of `c/n`
 1:187-1:214 There should be at least one empty line between import groups
 1:187-1:214 `j` type import should occur after import of `c/n`
+1:1-1:18 Incorrect configuration of the rule: Unknown type `"UNKNOWN"`
 1:1-1:19 There should be no empty line within import group
 3:1-3:19 There should be at least one empty line between import groups
 5:1-5:21 `fs` import should occur before import of `b`
@@ -164,9 +171,11 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:1-1:20 `./z` import should occur after import of `b`
 2:23-2:41 `./local` import should occur after import of `global2`
 8:9-8:54 `~/components/Output` import should occur before import of `#/components/Input`
+1:1-1:1 Incorrect configuration of the rule: Unknown type `"UNKNOWN"`
 5:9-5:28 `fs` import should occur before import of `z`
 6:9-6:32 `path` import should occur before import of `z`
 3:18-3:31 `fs` import should occur before import of `./foo`
+1:1-1:5 Incorrect configuration of the rule: Unknown type `"UNKNOWN"`
 5:1-5:21 `fs` import should occur before import of `b`
 2:9-2:33 There should be no empty line between import groups
 5:9-5:29 `fs` import should occur before import of `async`
@@ -190,6 +199,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 5:20-5:35 `path` import should occur before import of `./foo`
 3:15-3:44 `global1` import should occur before import of `./local1`
 5:15-5:32 `global2` import should occur before import of `./local1`
+1:1-2:1 Incorrect configuration of the rule: `builtin` is duplicated
 1:1-4:7 Incorrect configuration of the rule: Unknown type `2`
 3:18-3:31 `fs` import should occur before import of `async`
 2:9-2:41 `external` import should occur after import of `./a-side`
@@ -201,6 +211,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 2:18-2:31 There should be at least one empty line between import groups
 6:15-6:35 `bar` import should occur before import of `Bar`
 4:9-4:29 `fs` import should occur before import of `async`
+1:1-4:1 Incorrect configuration of the rule: `builtin` is duplicated
 4:15-4:35 `bar` import should occur before import of `Bar`
 9:15-9:44 `foo` type import should occur before type import of `Bar`
 4:9-4:29 `fs` import should occur before import of `async`
@@ -221,6 +232,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:270-1:289 `c/n` import should occur before import of `./b`
 4:9-4:29 `fs` import should occur before import of `async`
 3:19-3:33 `./a` import should occur before import of `./b`
+1:1-4:1 Incorrect configuration of the rule: Unknown type `"UNKNOWN"`
 3:9-3:32 `../bar` import should occur before import of `./foo`
 3:9-3:33 There should be no empty line between import groups
 3:23-3:43 `./sibling` import should occur before import of `./`
@@ -244,6 +256,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 7:23-7:39 There should be no empty line within import group
 3:9-3:41 `./blah` import should occur before import of `console.log`
 7:9-7:45 `./foo` import should occur before import of `fs`
+1:1-1:5 Incorrect configuration of the rule: `builtin` is duplicated
 5:1-5:21 `fs` import should occur before import of `b`
 5:9-5:52 `~/components/Input` import should occur before import of `lodash`
 1:61-1:82 `../d` import should occur after import of `c/n`
@@ -258,6 +271,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 4:14-4:27 `fs` import should occur before import of `./sibling`
 4:9-4:29 `fs` import should occur before import of `async`
 3:22-3:42 `../parent` import should occur before import of `./sibling`
+1:1-1:18 Incorrect configuration of the rule: `builtin` is duplicated
 4:9-4:29 `fs` import should occur before import of `async`
 4:9-4:29 `fs` import should occur before import of `-/components/Button`
 3:21-3:34 `./` import should occur before import of `fs`

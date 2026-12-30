@@ -166,6 +166,21 @@ fn has_glob_syntax(text: &[u8]) -> bool {
     false
 }
 
+/// Range of the whole program, as the parser of the original gives it.
+///
+/// `eslint-plugin-import` needs ESLint 9. Its own parser starts a program at the first statement and
+/// ends it with the last one, and the TypeScript parser takes the whole file.
+pub fn program_span(ctx: &LintContext, original: Original) -> Span {
+    let program = ctx.nodes().program();
+    if original == Original::ImportX || ctx.source_type().is_typescript() {
+        return program.span;
+    }
+    let directives = program.directives.iter().map(|directive| directive.span);
+    let mut statements = directives.chain(program.body.iter().map(GetSpan::span));
+    let Some(first) = statements.next() else { return program.span };
+    Span::new(first.start, statements.last().unwrap_or(first).end)
+}
+
 /// The scope that declares what a name means at a node, as `eslint-module-utils` looks it up.
 ///
 /// It only finds names that the innermost scope around the node mentions.

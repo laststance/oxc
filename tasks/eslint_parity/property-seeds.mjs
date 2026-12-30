@@ -51,9 +51,10 @@ export function writeSeeds(name, rule) {
       return [testCase, { ...testCase, language: { ...language, parser: "@typescript-eslint/parser" } }];
     })
     .map((testCase) => {
-      const { expected: _expected, ...original } = withNewestParser(name, testCase);
+      const seed = withNewestParser(name, testCase);
+      const { expected: _expected, ...original } = seed;
       // `plain` is the path for a program that the original's own parser can read
-      return { original, runner: toRunnerCase(name, plugin, testCase), plain: toRunnerCase(name, plugin, original).path };
+      return { original, runner: toRunnerCase(name, plugin, seed), plain: toRunnerCase(name, plugin, original).path };
     });
   if (seeds.length === 0) throw new Error(`no recorded cases for ${rule}`);
   mkdirSync(join(ROOT, "out/property"), { recursive: true });

@@ -9,6 +9,7 @@ use std::{
     time::SystemTime,
 };
 
+use cow_utils::CowUtils;
 use indexmap::IndexMap;
 use papaya::HashMap;
 use rustc_hash::{FxBuildHasher, FxHashSet};
@@ -262,7 +263,13 @@ pub fn parse<R>(
         SourceType::mjs().with_jsx(true)
     };
     let allocator = Allocator::default();
-    let parsed = Source::from_str(text, source_type, &allocator).parse();
+    let mut parsed = Source::from_str(text, source_type, &allocator).parse();
+    let without_pragma;
+    if text.contains("@flow") && !parsed.diagnostics.is_empty() {
+        // Oxc refuses a file with this comment as a whole. The parsers of ESLint do not look at it.
+        without_pragma = text.cow_replace("@flow", "@f_ow");
+        parsed = Source::from_str(&without_pragma, source_type, &allocator).parse();
+    }
     if !parsed.diagnostics.is_empty() {
         return Err(ParseError::new(&parsed.diagnostics, text, is_typescript));
     }
