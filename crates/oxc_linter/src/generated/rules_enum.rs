@@ -2166,6 +2166,7 @@ pub enum RuleEnum {
         EslintParityReactNoRedundantShouldComponentUpdate,
     ),
     EslintParityReactNoSetState(EslintParityReactNoSetState),
+    EslintParityReactNoThisInSfc(EslintParityReactNoThisInSfc),
     EslintParityReactNoWillUpdateSetState(EslintParityReactNoWillUpdateSetState),
     EslintParityReactPreferEs6Class(EslintParityReactPreferEs6Class),
     EslintParityReactRequireOptimization(EslintParityReactRequireOptimization),
@@ -3392,68 +3393,69 @@ const ESLINT_PARITY_REACT_NO_DID_UPDATE_SET_STATE_ID: usize = 1124usize;
 const ESLINT_PARITY_REACT_NO_DIRECT_MUTATION_STATE_ID: usize = 1125usize;
 const ESLINT_PARITY_REACT_NO_REDUNDANT_SHOULD_COMPONENT_UPDATE_ID: usize = 1126usize;
 const ESLINT_PARITY_REACT_NO_SET_STATE_ID: usize = 1127usize;
-const ESLINT_PARITY_REACT_NO_WILL_UPDATE_SET_STATE_ID: usize = 1128usize;
-const ESLINT_PARITY_REACT_PREFER_ES_6_CLASS_ID: usize = 1129usize;
-const ESLINT_PARITY_REACT_REQUIRE_OPTIMIZATION_ID: usize = 1130usize;
-const ESLINT_PARITY_REACT_REQUIRE_RENDER_RETURN_ID: usize = 1131usize;
-const ESLINT_PARITY_SORT_KEYS_CUSTOM_ORDER_EXPORT_OBJECT_KEYS_ID: usize = 1132usize;
-const ESLINT_PARITY_SORT_KEYS_CUSTOM_ORDER_IMPORT_OBJECT_KEYS_ID: usize = 1133usize;
-const ESLINT_PARITY_SORT_KEYS_CUSTOM_ORDER_OBJECT_KEYS_ID: usize = 1134usize;
-const ESLINT_PARITY_SORT_KEYS_CUSTOM_ORDER_TYPE_KEYS_ID: usize = 1135usize;
-const ESLINT_PARITY_SORT_KEYS_FIX_SORT_KEYS_FIX_ID: usize = 1136usize;
-const ESLINT_PARITY_STORYBOOK_AWAIT_INTERACTIONS_ID: usize = 1137usize;
-const ESLINT_PARITY_STORYBOOK_CONTEXT_IN_PLAY_FUNCTION_ID: usize = 1138usize;
-const ESLINT_PARITY_STORYBOOK_CSF_COMPONENT_ID: usize = 1139usize;
-const ESLINT_PARITY_STORYBOOK_DEFAULT_EXPORTS_ID: usize = 1140usize;
-const ESLINT_PARITY_STORYBOOK_HIERARCHY_SEPARATOR_ID: usize = 1141usize;
-const ESLINT_PARITY_STORYBOOK_META_SATISFIES_TYPE_ID: usize = 1142usize;
-const ESLINT_PARITY_STORYBOOK_NO_REDUNDANT_STORY_NAME_ID: usize = 1143usize;
-const ESLINT_PARITY_STORYBOOK_NO_RENDERER_PACKAGES_ID: usize = 1144usize;
-const ESLINT_PARITY_STORYBOOK_NO_STORIES_OF_ID: usize = 1145usize;
-const ESLINT_PARITY_STORYBOOK_NO_TITLE_PROPERTY_IN_META_ID: usize = 1146usize;
-const ESLINT_PARITY_STORYBOOK_NO_UNINSTALLED_ADDONS_ID: usize = 1147usize;
-const ESLINT_PARITY_STORYBOOK_PREFER_PASCAL_CASE_ID: usize = 1148usize;
-const ESLINT_PARITY_STORYBOOK_STATIC_CSF_PROPERTIES_ID: usize = 1149usize;
-const ESLINT_PARITY_STORYBOOK_STORY_EXPORTS_ID: usize = 1150usize;
-const ESLINT_PARITY_STORYBOOK_USE_STORYBOOK_EXPECT_ID: usize = 1151usize;
-const ESLINT_PARITY_STORYBOOK_USE_STORYBOOK_TESTING_LIBRARY_ID: usize = 1152usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_ACCESS_STATE_IN_SETSTATE_ID: usize = 1153usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_ARRAY_INDEX_KEY_ID: usize = 1154usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_COUNT_ID: usize = 1155usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_FOR_EACH_ID: usize = 1156usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_MAP_ID: usize = 1157usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_ONLY_ID: usize = 1158usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_TO_ARRAY_ID: usize = 1159usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_CLASS_COMPONENT_ID: usize = 1160usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_CLONE_ELEMENT_ID: usize = 1161usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_COMPONENT_WILL_MOUNT_ID: usize = 1162usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_COMPONENT_WILL_RECEIVE_PROPS_ID: usize = 1163usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_COMPONENT_WILL_UPDATE_ID: usize = 1164usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_CONTEXT_PROVIDER_ID: usize = 1165usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_CREATE_REF_ID: usize = 1166usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_DIRECT_MUTATION_STATE_ID: usize = 1167usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_DUPLICATE_KEY_ID: usize = 1168usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_FORWARD_REF_ID: usize = 1169usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_MISSING_COMPONENT_DISPLAY_NAME_ID: usize = 1170usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_MISSING_CONTEXT_DISPLAY_NAME_ID: usize = 1171usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_MISSING_KEY_ID: usize = 1172usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_MISUSED_CAPTURE_OWNER_STACK_ID: usize = 1173usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_NESTED_COMPONENT_DEFINITIONS_ID: usize = 1174usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_NESTED_LAZY_COMPONENT_DECLARATIONS_ID: usize = 1175usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_SET_STATE_IN_COMPONENT_DID_MOUNT_ID: usize = 1176usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_SET_STATE_IN_COMPONENT_DID_UPDATE_ID: usize = 1177usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_SET_STATE_IN_COMPONENT_WILL_UPDATE_ID: usize = 1178usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_UNNECESSARY_USE_PREFIX_ID: usize = 1179usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_UNSAFE_COMPONENT_WILL_MOUNT_ID: usize = 1180usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_UNSAFE_COMPONENT_WILL_RECEIVE_PROPS_ID: usize = 1181usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_UNSAFE_COMPONENT_WILL_UPDATE_ID: usize = 1182usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_UNSTABLE_CONTEXT_VALUE_ID: usize = 1183usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_UNSTABLE_DEFAULT_PROPS_ID: usize = 1184usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_UNUSED_CLASS_COMPONENT_MEMBERS_ID: usize = 1185usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_UNUSED_STATE_ID: usize = 1186usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_USE_CONTEXT_ID: usize = 1187usize;
+const ESLINT_PARITY_REACT_NO_THIS_IN_SFC_ID: usize = 1128usize;
+const ESLINT_PARITY_REACT_NO_WILL_UPDATE_SET_STATE_ID: usize = 1129usize;
+const ESLINT_PARITY_REACT_PREFER_ES_6_CLASS_ID: usize = 1130usize;
+const ESLINT_PARITY_REACT_REQUIRE_OPTIMIZATION_ID: usize = 1131usize;
+const ESLINT_PARITY_REACT_REQUIRE_RENDER_RETURN_ID: usize = 1132usize;
+const ESLINT_PARITY_SORT_KEYS_CUSTOM_ORDER_EXPORT_OBJECT_KEYS_ID: usize = 1133usize;
+const ESLINT_PARITY_SORT_KEYS_CUSTOM_ORDER_IMPORT_OBJECT_KEYS_ID: usize = 1134usize;
+const ESLINT_PARITY_SORT_KEYS_CUSTOM_ORDER_OBJECT_KEYS_ID: usize = 1135usize;
+const ESLINT_PARITY_SORT_KEYS_CUSTOM_ORDER_TYPE_KEYS_ID: usize = 1136usize;
+const ESLINT_PARITY_SORT_KEYS_FIX_SORT_KEYS_FIX_ID: usize = 1137usize;
+const ESLINT_PARITY_STORYBOOK_AWAIT_INTERACTIONS_ID: usize = 1138usize;
+const ESLINT_PARITY_STORYBOOK_CONTEXT_IN_PLAY_FUNCTION_ID: usize = 1139usize;
+const ESLINT_PARITY_STORYBOOK_CSF_COMPONENT_ID: usize = 1140usize;
+const ESLINT_PARITY_STORYBOOK_DEFAULT_EXPORTS_ID: usize = 1141usize;
+const ESLINT_PARITY_STORYBOOK_HIERARCHY_SEPARATOR_ID: usize = 1142usize;
+const ESLINT_PARITY_STORYBOOK_META_SATISFIES_TYPE_ID: usize = 1143usize;
+const ESLINT_PARITY_STORYBOOK_NO_REDUNDANT_STORY_NAME_ID: usize = 1144usize;
+const ESLINT_PARITY_STORYBOOK_NO_RENDERER_PACKAGES_ID: usize = 1145usize;
+const ESLINT_PARITY_STORYBOOK_NO_STORIES_OF_ID: usize = 1146usize;
+const ESLINT_PARITY_STORYBOOK_NO_TITLE_PROPERTY_IN_META_ID: usize = 1147usize;
+const ESLINT_PARITY_STORYBOOK_NO_UNINSTALLED_ADDONS_ID: usize = 1148usize;
+const ESLINT_PARITY_STORYBOOK_PREFER_PASCAL_CASE_ID: usize = 1149usize;
+const ESLINT_PARITY_STORYBOOK_STATIC_CSF_PROPERTIES_ID: usize = 1150usize;
+const ESLINT_PARITY_STORYBOOK_STORY_EXPORTS_ID: usize = 1151usize;
+const ESLINT_PARITY_STORYBOOK_USE_STORYBOOK_EXPECT_ID: usize = 1152usize;
+const ESLINT_PARITY_STORYBOOK_USE_STORYBOOK_TESTING_LIBRARY_ID: usize = 1153usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_ACCESS_STATE_IN_SETSTATE_ID: usize = 1154usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_ARRAY_INDEX_KEY_ID: usize = 1155usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_COUNT_ID: usize = 1156usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_FOR_EACH_ID: usize = 1157usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_MAP_ID: usize = 1158usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_ONLY_ID: usize = 1159usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_TO_ARRAY_ID: usize = 1160usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_CLASS_COMPONENT_ID: usize = 1161usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_CLONE_ELEMENT_ID: usize = 1162usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_COMPONENT_WILL_MOUNT_ID: usize = 1163usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_COMPONENT_WILL_RECEIVE_PROPS_ID: usize = 1164usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_COMPONENT_WILL_UPDATE_ID: usize = 1165usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_CONTEXT_PROVIDER_ID: usize = 1166usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_CREATE_REF_ID: usize = 1167usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_DIRECT_MUTATION_STATE_ID: usize = 1168usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_DUPLICATE_KEY_ID: usize = 1169usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_FORWARD_REF_ID: usize = 1170usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_MISSING_COMPONENT_DISPLAY_NAME_ID: usize = 1171usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_MISSING_CONTEXT_DISPLAY_NAME_ID: usize = 1172usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_MISSING_KEY_ID: usize = 1173usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_MISUSED_CAPTURE_OWNER_STACK_ID: usize = 1174usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_NESTED_COMPONENT_DEFINITIONS_ID: usize = 1175usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_NESTED_LAZY_COMPONENT_DECLARATIONS_ID: usize = 1176usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_SET_STATE_IN_COMPONENT_DID_MOUNT_ID: usize = 1177usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_SET_STATE_IN_COMPONENT_DID_UPDATE_ID: usize = 1178usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_SET_STATE_IN_COMPONENT_WILL_UPDATE_ID: usize = 1179usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_UNNECESSARY_USE_PREFIX_ID: usize = 1180usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_UNSAFE_COMPONENT_WILL_MOUNT_ID: usize = 1181usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_UNSAFE_COMPONENT_WILL_RECEIVE_PROPS_ID: usize = 1182usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_UNSAFE_COMPONENT_WILL_UPDATE_ID: usize = 1183usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_UNSTABLE_CONTEXT_VALUE_ID: usize = 1184usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_UNSTABLE_DEFAULT_PROPS_ID: usize = 1185usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_UNUSED_CLASS_COMPONENT_MEMBERS_ID: usize = 1186usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_UNUSED_STATE_ID: usize = 1187usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_USE_CONTEXT_ID: usize = 1188usize;
 const UPSTREAM_RULE_COUNT: usize = 889usize;
-static RULE_NAMES: [&str; 1188usize] = [
+static RULE_NAMES: [&str; 1189usize] = [
     ImportConsistentTypeSpecifierStyle::NAME,
     ImportDefault::NAME,
     ImportExport::NAME,
@@ -4582,6 +4584,7 @@ static RULE_NAMES: [&str; 1188usize] = [
     EslintParityReactNoDirectMutationState::NAME,
     EslintParityReactNoRedundantShouldComponentUpdate::NAME,
     EslintParityReactNoSetState::NAME,
+    EslintParityReactNoThisInSfc::NAME,
     EslintParityReactNoWillUpdateSetState::NAME,
     EslintParityReactPreferEs6Class::NAME,
     EslintParityReactRequireOptimization::NAME,
@@ -6260,6 +6263,7 @@ impl RuleEnum {
                 ESLINT_PARITY_REACT_NO_REDUNDANT_SHOULD_COMPONENT_UPDATE_ID
             }
             Self::EslintParityReactNoSetState(_) => ESLINT_PARITY_REACT_NO_SET_STATE_ID,
+            Self::EslintParityReactNoThisInSfc(_) => ESLINT_PARITY_REACT_NO_THIS_IN_SFC_ID,
             Self::EslintParityReactNoWillUpdateSetState(_) => {
                 ESLINT_PARITY_REACT_NO_WILL_UPDATE_SET_STATE_ID
             }
@@ -8107,6 +8111,7 @@ impl RuleEnum {
                 EslintParityReactNoRedundantShouldComponentUpdate::CATEGORY
             }
             Self::EslintParityReactNoSetState(_) => EslintParityReactNoSetState::CATEGORY,
+            Self::EslintParityReactNoThisInSfc(_) => EslintParityReactNoThisInSfc::CATEGORY,
             Self::EslintParityReactNoWillUpdateSetState(_) => {
                 EslintParityReactNoWillUpdateSetState::CATEGORY
             }
@@ -9862,6 +9867,7 @@ impl RuleEnum {
                 EslintParityReactNoRedundantShouldComponentUpdate::FIX
             }
             Self::EslintParityReactNoSetState(_) => EslintParityReactNoSetState::FIX,
+            Self::EslintParityReactNoThisInSfc(_) => EslintParityReactNoThisInSfc::FIX,
             Self::EslintParityReactNoWillUpdateSetState(_) => {
                 EslintParityReactNoWillUpdateSetState::FIX
             }
@@ -12018,6 +12024,7 @@ impl RuleEnum {
                 EslintParityReactNoRedundantShouldComponentUpdate::documentation()
             }
             Self::EslintParityReactNoSetState(_) => EslintParityReactNoSetState::documentation(),
+            Self::EslintParityReactNoThisInSfc(_) => EslintParityReactNoThisInSfc::documentation(),
             Self::EslintParityReactNoWillUpdateSetState(_) => {
                 EslintParityReactNoWillUpdateSetState::documentation()
             }
@@ -15820,6 +15827,10 @@ impl RuleEnum {
                 EslintParityReactNoSetState::config_schema(generator)
                     .or_else(|| EslintParityReactNoSetState::schema(generator))
             }
+            Self::EslintParityReactNoThisInSfc(_) => {
+                EslintParityReactNoThisInSfc::config_schema(generator)
+                    .or_else(|| EslintParityReactNoThisInSfc::schema(generator))
+            }
             Self::EslintParityReactNoWillUpdateSetState(_) => {
                 EslintParityReactNoWillUpdateSetState::config_schema(generator)
                     .or_else(|| EslintParityReactNoWillUpdateSetState::schema(generator))
@@ -17562,6 +17573,7 @@ impl RuleEnum {
                 EslintParityReactNoRedundantShouldComponentUpdate::PLUGIN
             }
             Self::EslintParityReactNoSetState(_) => EslintParityReactNoSetState::PLUGIN,
+            Self::EslintParityReactNoThisInSfc(_) => EslintParityReactNoThisInSfc::PLUGIN,
             Self::EslintParityReactNoWillUpdateSetState(_) => {
                 EslintParityReactNoWillUpdateSetState::PLUGIN
             }
@@ -20605,6 +20617,7 @@ impl RuleEnum {
             Self::EslintParityReactNoDirectMutationState(rule) => rule.run(node, ctx),
             Self::EslintParityReactNoRedundantShouldComponentUpdate(rule) => rule.run(node, ctx),
             Self::EslintParityReactNoSetState(rule) => rule.run(node, ctx),
+            Self::EslintParityReactNoThisInSfc(rule) => rule.run(node, ctx),
             Self::EslintParityReactNoWillUpdateSetState(rule) => rule.run(node, ctx),
             Self::EslintParityReactPreferEs6Class(rule) => rule.run(node, ctx),
             Self::EslintParityReactRequireOptimization(rule) => rule.run(node, ctx),
@@ -21852,6 +21865,7 @@ impl RuleEnum {
             Self::EslintParityReactNoDirectMutationState(rule) => rule.run_once(ctx),
             Self::EslintParityReactNoRedundantShouldComponentUpdate(rule) => rule.run_once(ctx),
             Self::EslintParityReactNoSetState(rule) => rule.run_once(ctx),
+            Self::EslintParityReactNoThisInSfc(rule) => rule.run_once(ctx),
             Self::EslintParityReactNoWillUpdateSetState(rule) => rule.run_once(ctx),
             Self::EslintParityReactPreferEs6Class(rule) => rule.run_once(ctx),
             Self::EslintParityReactRequireOptimization(rule) => rule.run_once(ctx),
@@ -23117,6 +23131,7 @@ impl RuleEnum {
             Self::EslintParityReactNoDirectMutationState(rule) => rule.should_run(ctx),
             Self::EslintParityReactNoRedundantShouldComponentUpdate(rule) => rule.should_run(ctx),
             Self::EslintParityReactNoSetState(rule) => rule.should_run(ctx),
+            Self::EslintParityReactNoThisInSfc(rule) => rule.should_run(ctx),
             Self::EslintParityReactNoWillUpdateSetState(rule) => rule.should_run(ctx),
             Self::EslintParityReactPreferEs6Class(rule) => rule.should_run(ctx),
             Self::EslintParityReactRequireOptimization(rule) => rule.should_run(ctx),
@@ -24820,6 +24835,7 @@ impl RuleEnum {
                 EslintParityReactNoRedundantShouldComponentUpdate::FLAGS
             }
             Self::EslintParityReactNoSetState(_) => EslintParityReactNoSetState::FLAGS,
+            Self::EslintParityReactNoThisInSfc(_) => EslintParityReactNoThisInSfc::FLAGS,
             Self::EslintParityReactNoWillUpdateSetState(_) => {
                 EslintParityReactNoWillUpdateSetState::FLAGS
             }
@@ -26673,6 +26689,7 @@ impl RuleEnum {
                 EslintParityReactNoRedundantShouldComponentUpdate::VERSION
             }
             Self::EslintParityReactNoSetState(_) => EslintParityReactNoSetState::VERSION,
+            Self::EslintParityReactNoThisInSfc(_) => EslintParityReactNoThisInSfc::VERSION,
             Self::EslintParityReactNoWillUpdateSetState(_) => {
                 EslintParityReactNoWillUpdateSetState::VERSION
             }
@@ -28433,6 +28450,7 @@ impl RuleEnum {
                 EslintParityReactNoRedundantShouldComponentUpdate::INFO
             }
             Self::EslintParityReactNoSetState(_) => EslintParityReactNoSetState::INFO,
+            Self::EslintParityReactNoThisInSfc(_) => EslintParityReactNoThisInSfc::INFO,
             Self::EslintParityReactNoWillUpdateSetState(_) => {
                 EslintParityReactNoWillUpdateSetState::INFO
             }
@@ -29762,6 +29780,7 @@ impl RuleEnum {
             Self::EslintParityReactNoDirectMutationState(rule) => rule.types_info(),
             Self::EslintParityReactNoRedundantShouldComponentUpdate(rule) => rule.types_info(),
             Self::EslintParityReactNoSetState(rule) => rule.types_info(),
+            Self::EslintParityReactNoThisInSfc(rule) => rule.types_info(),
             Self::EslintParityReactNoWillUpdateSetState(rule) => rule.types_info(),
             Self::EslintParityReactPreferEs6Class(rule) => rule.types_info(),
             Self::EslintParityReactRequireOptimization(rule) => rule.types_info(),
@@ -30976,6 +30995,7 @@ impl RuleEnum {
             Self::EslintParityReactNoDirectMutationState(rule) => rule.run_info(),
             Self::EslintParityReactNoRedundantShouldComponentUpdate(rule) => rule.run_info(),
             Self::EslintParityReactNoSetState(rule) => rule.run_info(),
+            Self::EslintParityReactNoThisInSfc(rule) => rule.run_info(),
             Self::EslintParityReactNoWillUpdateSetState(rule) => rule.run_info(),
             Self::EslintParityReactPreferEs6Class(rule) => rule.run_info(),
             Self::EslintParityReactRequireOptimization(rule) => rule.run_info(),
@@ -32672,6 +32692,7 @@ pub static ESLINT_PARITY_RULES: std::sync::LazyLock<Vec<RuleEnum>> =
                 EslintParityReactNoRedundantShouldComponentUpdate::default(),
             ),
             RuleEnum::EslintParityReactNoSetState(EslintParityReactNoSetState::default()),
+            RuleEnum::EslintParityReactNoThisInSfc(EslintParityReactNoThisInSfc::default()),
             RuleEnum::EslintParityReactNoWillUpdateSetState(
                 EslintParityReactNoWillUpdateSetState::default(),
             ),
@@ -33333,6 +33354,8 @@ pub use crate::eslint_parity::rules::react::no_direct_mutation_state::NoDirectMu
 pub use crate::eslint_parity::rules::react::no_redundant_should_component_update::NoRedundantShouldComponentUpdate as EslintParityReactNoRedundantShouldComponentUpdate;
 #[rustfmt::skip]
 pub use crate::eslint_parity::rules::react::no_set_state::NoSetState as EslintParityReactNoSetState;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::react::no_this_in_sfc::NoThisInSfc as EslintParityReactNoThisInSfc;
 #[rustfmt::skip]
 pub use crate::eslint_parity::rules::react::no_will_update_set_state::NoWillUpdateSetState as EslintParityReactNoWillUpdateSetState;
 #[rustfmt::skip]
