@@ -1,0 +1,13 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+2:1-2:30 Do not use a triple slash reference for foo, use `import` style instead.
+1:1-1:28 Do not use a triple slash reference for a, use `import` style instead.
+1:1-1:28 Do not use a triple slash reference for foo, use `import` style instead.
+1:1-1:30 Do not use a triple slash reference for foo, use `import` style instead.
+2:1-2:28 Do not use a triple slash reference for a, use `import` style instead.
+2:1-2:28 Do not use a triple slash reference for a, use `import` style instead.
+2:1-2:28 Do not use a triple slash reference for a, use `import` style instead.
+4:1-4:27 Do not use a triple slash reference for c, use `import` style instead.
+1:1-1:29 Do not use a triple slash reference for foo, use `import` style instead.
+2:1-2:30 Do not use a triple slash reference for foo, use `import` style instead.
