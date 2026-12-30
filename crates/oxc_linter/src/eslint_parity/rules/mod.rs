@@ -9,6 +9,7 @@ pub(crate) mod browser_security {
     pub mod no_invalid_sri_integrity;
     pub mod no_jwt_in_storage;
     pub mod no_missing_cors_check;
+    pub mod no_missing_csrf_protection;
     pub mod no_password_in_url;
     pub mod no_permissive_cors;
     pub mod no_sensitive_cookie_js;

@@ -1,0 +1,63 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+1:60-1:105 🔒 CWE-352 OWASP:A01-Broken CVSS:8.8 | Missing CSRF protection detected: PUT route handler missing CSRF protection | HIGH
+   Fix: Add CSRF middleware: app.put("/path", csrf(), handler) or use app.use(csrf()) globally | https://cwe.mitre.org/data/definitions/352.html
+1:60-1:119 🔒 CWE-352 OWASP:A01-Broken CVSS:8.8 | Missing CSRF protection detected: POST route handler missing CSRF protection | HIGH
+   Fix: Add CSRF middleware: app.post("/path", csrf(), handler) or use app.use(csrf()) globally | https://cwe.mitre.org/data/definitions/352.html
+1:98-1:115 🔒 CWE-352 OWASP:A01-Broken CVSS:8.8 | Missing CSRF protection detected: POST route handler missing CSRF protection | HIGH
+   Fix: Add CSRF middleware: app.post("/path", csrf(), handler) or use app.use(csrf()) globally | https://cwe.mitre.org/data/definitions/352.html
+3:1-3:27 🔒 CWE-352 OWASP:A01-Broken CVSS:8.8 | Missing CSRF protection detected: POST route handler missing CSRF protection | HIGH
+   Fix: Add CSRF middleware: app.post("/path", csrf(), handler) or use app.use(csrf()) globally | https://cwe.mitre.org/data/definitions/352.html
+1:60-1:94 🔒 CWE-352 OWASP:A01-Broken CVSS:8.8 | Missing CSRF protection detected: POST route handler missing CSRF protection | HIGH
+   Fix: Add CSRF middleware: app.post("/path", csrf(), handler) or use app.use(csrf()) globally | https://cwe.mitre.org/data/definitions/352.html
+1:65-1:93 🔒 CWE-352 OWASP:A01-Broken CVSS:8.8 | Missing CSRF protection detected: POST route handler missing CSRF protection | HIGH
+   Fix: Add CSRF middleware: app.post("/path", csrf(), handler) or use app.use(csrf()) globally | https://cwe.mitre.org/data/definitions/352.html
+1:60-1:80 🔒 CWE-352 OWASP:A01-Broken CVSS:8.8 | Missing CSRF protection detected: POST route handler missing CSRF protection | HIGH
+   Fix: Add CSRF middleware: app.post("/path", csrf(), handler) or use app.use(csrf()) globally | https://cwe.mitre.org/data/definitions/352.html
+3:1-3:29 🔒 CWE-352 OWASP:A01-Broken CVSS:8.8 | Missing CSRF protection detected: POST route handler missing CSRF protection | HIGH
+   Fix: Add CSRF middleware: app.post("/path", csrf(), handler) or use app.use(csrf()) globally | https://cwe.mitre.org/data/definitions/352.html
+3:1-3:44 🔒 CWE-352 OWASP:A01-Broken CVSS:8.8 | Missing CSRF protection detected: POST route handler missing CSRF protection | HIGH
+   Fix: Add CSRF middleware: app.post("/path", csrf(), handler) or use app.use(csrf()) globally | https://cwe.mitre.org/data/definitions/352.html
+1:65-1:108 🔒 CWE-352 OWASP:A01-Broken CVSS:8.8 | Missing CSRF protection detected: PUT route handler missing CSRF protection | HIGH
+   Fix: Add CSRF middleware: app.put("/path", csrf(), handler) or use app.use(csrf()) globally | https://cwe.mitre.org/data/definitions/352.html
+3:1-3:35 🔒 CWE-352 OWASP:A01-Broken CVSS:8.8 | Missing CSRF protection detected: OPTIONS route handler missing CSRF protection | HIGH
+   Fix: Add CSRF middleware: app.options("/path", csrf(), handler) or use app.use(csrf()) globally | https://cwe.mitre.org/data/definitions/352.html
+3:1-3:35 🔒 CWE-352 OWASP:A01-Broken CVSS:8.8 | Missing CSRF protection detected: PUT route handler missing CSRF protection | HIGH
+   Fix: Add CSRF middleware: app.put("/path", csrf(), handler) or use app.use(csrf()) globally | https://cwe.mitre.org/data/definitions/352.html
+3:1-3:37 🔒 CWE-352 OWASP:A01-Broken CVSS:8.8 | Missing CSRF protection detected: PATCH route handler missing CSRF protection | HIGH
+   Fix: Add CSRF middleware: app.patch("/path", csrf(), handler) or use app.use(csrf()) globally | https://cwe.mitre.org/data/definitions/352.html
+3:1-3:38 🔒 CWE-352 OWASP:A01-Broken CVSS:8.8 | Missing CSRF protection detected: DELETE route handler missing CSRF protection | HIGH
+   Fix: Add CSRF middleware: app.delete("/path", csrf(), handler) or use app.use(csrf()) globally | https://cwe.mitre.org/data/definitions/352.html
+3:1-3:44 🔒 CWE-352 OWASP:A01-Broken CVSS:8.8 | Missing CSRF protection detected: POST route handler missing CSRF protection | HIGH
+   Fix: Add CSRF middleware: app.post("/path", csrf(), handler) or use app.use(csrf()) globally | https://cwe.mitre.org/data/definitions/352.html
+3:1-3:43 🔒 CWE-352 OWASP:A01-Broken CVSS:8.8 | Missing CSRF protection detected: POST route handler missing CSRF protection | HIGH
+   Fix: Add CSRF middleware: app.post("/path", csrf(), handler) or use app.use(csrf()) globally | https://cwe.mitre.org/data/definitions/352.html
+4:1-4:32 🔒 CWE-352 OWASP:A01-Broken CVSS:8.8 | Missing CSRF protection detected: POST route handler missing CSRF protection | HIGH
+   Fix: Add CSRF middleware: app.post("/path", csrf(), handler) or use app.use(csrf()) globally | https://cwe.mitre.org/data/definitions/352.html
+3:1-3:32 🔒 CWE-352 OWASP:A01-Broken CVSS:8.8 | Missing CSRF protection detected: POST route handler missing CSRF protection | HIGH
+   Fix: Add CSRF middleware: app.post("/path", csrf(), handler) or use app.use(csrf()) globally | https://cwe.mitre.org/data/definitions/352.html
+1:87-1:117 🔒 CWE-352 OWASP:A01-Broken CVSS:8.8 | Missing CSRF protection detected: POST route handler missing CSRF protection | HIGH
+   Fix: Add CSRF middleware: app.post("/path", csrf(), handler) or use app.use(csrf()) globally | https://cwe.mitre.org/data/definitions/352.html
+3:1-3:35 🔒 CWE-352 OWASP:A01-Broken CVSS:8.8 | Missing CSRF protection detected: POST route handler missing CSRF protection | HIGH
+   Fix: Add CSRF middleware: app.post("/path", csrf(), handler) or use app.use(csrf()) globally | https://cwe.mitre.org/data/definitions/352.html
+1:106-1:136 🔒 CWE-352 OWASP:A01-Broken CVSS:8.8 | Missing CSRF protection detected: POST route handler missing CSRF protection | HIGH
+   Fix: Add CSRF middleware: app.post("/path", csrf(), handler) or use app.use(csrf()) globally | https://cwe.mitre.org/data/definitions/352.html
+3:1-3:51 🔒 CWE-352 OWASP:A01-Broken CVSS:8.8 | Missing CSRF protection detected: POST route handler missing CSRF protection | HIGH
+   Fix: Add CSRF middleware: app.post("/path", csrf(), handler) or use app.use(csrf()) globally | https://cwe.mitre.org/data/definitions/352.html
+3:1-3:48 🔒 CWE-352 OWASP:A01-Broken CVSS:8.8 | Missing CSRF protection detected: POST route handler missing CSRF protection | HIGH
+   Fix: Add CSRF middleware: app.post("/path", csrf(), handler) or use app.use(csrf()) globally | https://cwe.mitre.org/data/definitions/352.html
+3:1-3:35 🔒 CWE-352 OWASP:A01-Broken CVSS:8.8 | Missing CSRF protection detected: POST route handler missing CSRF protection | HIGH
+   Fix: Add CSRF middleware: app.post("/path", csrf(), handler) or use app.use(csrf()) globally | https://cwe.mitre.org/data/definitions/352.html
+1:143-1:160 🔒 CWE-352 OWASP:A01-Broken CVSS:8.8 | Missing CSRF protection detected: POST route handler missing CSRF protection | HIGH
+   Fix: Add CSRF middleware: app.post("/path", csrf(), handler) or use app.use(csrf()) globally | https://cwe.mitre.org/data/definitions/352.html
+1:65-1:108 🔒 CWE-352 OWASP:A01-Broken CVSS:8.8 | Missing CSRF protection detected: POST route handler missing CSRF protection | HIGH
+   Fix: Add CSRF middleware: app.post("/path", csrf(), handler) or use app.use(csrf()) globally | https://cwe.mitre.org/data/definitions/352.html
+1:120-1:150 🔒 CWE-352 OWASP:A01-Broken CVSS:8.8 | Missing CSRF protection detected: POST route handler missing CSRF protection | HIGH
+   Fix: Add CSRF middleware: app.post("/path", csrf(), handler) or use app.use(csrf()) globally | https://cwe.mitre.org/data/definitions/352.html
+3:1-3:24 🔒 CWE-352 OWASP:A01-Broken CVSS:8.8 | Missing CSRF protection detected: POST route handler missing CSRF protection | HIGH
+   Fix: Add CSRF middleware: app.post("/path", csrf(), handler) or use app.use(csrf()) globally | https://cwe.mitre.org/data/definitions/352.html
+1:60-1:82 🔒 CWE-352 OWASP:A01-Broken CVSS:8.8 | Missing CSRF protection detected: PUT route handler missing CSRF protection | HIGH
+   Fix: Add CSRF middleware: app.put("/path", csrf(), handler) or use app.use(csrf()) globally | https://cwe.mitre.org/data/definitions/352.html
+1:87-1:117 🔒 CWE-352 OWASP:A01-Broken CVSS:8.8 | Missing CSRF protection detected: POST route handler missing CSRF protection | HIGH
+   Fix: Add CSRF middleware: app.post("/path", csrf(), handler) or use app.use(csrf()) globally | https://cwe.mitre.org/data/definitions/352.html
