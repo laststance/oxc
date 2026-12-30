@@ -10,6 +10,7 @@ use oxc_allocator::{Allocator, ArenaBox};
 use oxc_parser::Token;
 use oxc_semantic::Semantic;
 use oxc_span::{SourceType, Span};
+use oxc_type_aware::TypeServices;
 
 use crate::{
     AllowWarnDeny, FrameworkFlags,
@@ -268,6 +269,8 @@ pub struct ContextHost<'a> {
     /// Config-derived environment additions for that shared run (from the
     /// `react/capitalized-calls` rule's options).
     react_compiler_env_options: Option<Arc<ReactCompilerEnvOptions>>,
+    /// TypeScript types of this file. Only the type-aware pass has them.
+    pub(super) types: Option<&'a TypeServices>,
 }
 
 impl std::fmt::Debug for ContextHost<'_> {
@@ -309,6 +312,7 @@ impl<'a> ContextHost<'a> {
             react_compiler_results: OnceCell::new(),
             react_compiler_should_run: Cell::new(None),
             react_compiler_env_options: None,
+            types: None,
         }
         .sniff_for_frameworks()
     }
@@ -321,6 +325,12 @@ impl<'a> ContextHost<'a> {
         env_options: Arc<ReactCompilerEnvOptions>,
     ) -> Self {
         self.react_compiler_env_options = Some(env_options);
+        self
+    }
+
+    /// Lets rules declared with `types` read the TypeScript types of this file.
+    pub(crate) fn with_types(mut self, types: &'a TypeServices) -> Self {
+        self.types = Some(types);
         self
     }
 

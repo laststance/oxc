@@ -62,4 +62,4 @@ A release follows the `oxlint` release with the same major and minor version. Th
 
 ## License
 
-MIT. `ESLINT-RULES-LICENSE` holds the notices of the plugins that the rules come from.
+MIT. `ESLINT-RULES-LICENSE` holds the notices of the plugins that the rules come from. `TSRS-LICENSE` holds those of the TypeScript checker inside the binary, which is Apache-2.0.

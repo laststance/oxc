@@ -16,6 +16,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 
 use oxc_allocator::Allocator;
+use oxc_diagnostics::OxcDiagnostic;
 use oxc_parser::Source;
 use oxc_span::SourceType;
 
@@ -23,6 +24,7 @@ use crate::{
     Config, ConfigStore, ConfigStoreBuilder, DisableDirectives, ExternalPluginStore, Fix, FixKind,
     LintOptions, LintService, LintServiceOptions, Linter, Message, Oxlintrc, PossibleFixes,
     RuntimeFileSystem, TsGoLintState,
+    type_aware::{PANIC, TypeAwareLinter, is_disabled},
 };
 
 /// One recorded case. `compare.mjs` adds `plugin` and `path` to what the recorder wrote.
@@ -364,12 +366,39 @@ pub fn lint_typed(cases: &[Case]) -> Vec<Outcome> {
     let mut plugins = ExternalPluginStore::default();
     let base = ConfigStoreBuilder::empty().build(&mut plugins).expect("an empty config is valid");
     let mut messages: FxHashMap<PathBuf, Result<Vec<Message>, String>> = FxHashMap::default();
-    let os_paths: Vec<Arc<OsStr>> = paths.iter().map(|(_, path)| path.as_os_str().into()).collect();
-    let run = TsGoLintState::try_new(&cwd, ConfigStore::new(base, configs, plugins), FixKind::All)
-        .and_then(|state| {
+    let config = ConfigStore::new(base, configs, plugins);
+    let options = LintOptions { fix: FixKind::All, ..LintOptions::default() };
+    let run = if let Some(linter) = TypeAwareLinter::new(options, &config) {
+        // Rules declared with `types` run inside this process
+        memory.extend(
+            sources
+                .iter()
+                .map(|(path, code)| (path.to_string_lossy().to_string(), code.to_string())),
+        );
+        let files = paths.iter().map(|(_, path)| path.to_string_lossy().to_string()).collect();
+        linter.lint(files, memory, &cwd).map(|output| {
+            let found = output.messages.into_iter().flat_map(|(path, messages)| {
+                let directives = directives.get(&path);
+                messages
+                    .into_iter()
+                    .filter(|message| !directives.is_some_and(|it| is_disabled(it, message)))
+                    .map(|message| (Some(path.clone()), message))
+                    .collect::<Vec<_>>()
+            });
+            let errors = output.config_errors.into_iter().map(|error| {
+                let diagnostic = OxcDiagnostic::error("Invalid tsconfig").with_help(error.message);
+                (Some(PathBuf::from(error.path)), Message::new(diagnostic, PossibleFixes::None))
+            });
+            found.chain(errors).collect()
+        })
+    } else {
+        let os_paths: Vec<Arc<OsStr>> =
+            paths.iter().map(|(_, path)| path.as_os_str().into()).collect();
+        TsGoLintState::try_new(&cwd, config, FixKind::All).and_then(|state| {
             let directives = Arc::new(Mutex::new(directives));
             state.lint_sources(&os_paths, &MemoryFileSystem(sources), &directives, memory)
-        });
+        })
+    };
     match run {
         Ok(found) => {
             for (path, message) in found {
@@ -389,7 +418,14 @@ pub fn lint_typed(cases: &[Case]) -> Vec<Outcome> {
             for (index, path) in paths {
                 outcomes[index] = Some(match messages.remove(&path) {
                     Some(Err(config)) => Outcome::Config { config },
-                    Some(Ok(messages)) => describe_all(&cases[index], messages),
+                    Some(Ok(messages)) => {
+                        let panic =
+                            messages.iter().find_map(|it| it.error.message.strip_prefix(PANIC));
+                        match panic {
+                            Some(panic) => Outcome::Panic { panic: panic.to_string() },
+                            None => describe_all(&cases[index], messages),
+                        }
+                    }
                     None => Outcome::Reports { reports: vec![] },
                 });
             }

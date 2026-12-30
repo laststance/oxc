@@ -10,6 +10,7 @@ use oxc_cfg::ControlFlowGraph;
 use oxc_diagnostics::{OxcDiagnostic, Severity};
 use oxc_semantic::{IsGlobalReference, Semantic};
 use oxc_span::Span;
+use oxc_type_aware::TypeServices;
 
 #[cfg(debug_assertions)]
 use crate::rule::RuleFixMeta;
@@ -132,6 +133,14 @@ impl<'a> LintContext<'a> {
             "declare the rule with `tokens` to read tokens"
         );
         SourceCode::new(self.source_text(), self.parent.parser_tokens(), self.comments())
+    }
+
+    /// Get the TypeScript types of the file, the way typescript-eslint's `getParserServices` does.
+    ///
+    /// # Panics
+    /// Panics if the rule is not declared with `types`. Only such rules run where types exist.
+    pub fn types(&self) -> &'a TypeServices {
+        self.parent.types.expect("declare the rule with `types` to read types")
     }
 
     /// List of all disable directives in the file being linted.

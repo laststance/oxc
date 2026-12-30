@@ -407,8 +407,13 @@ impl ConfigStore {
 
     /// Whether any rule in any config reads tokens, so the parser has to collect them.
     pub(crate) fn needs_tokens(&self) -> bool {
+        self.has_rule_with(RuleFlags::NEEDS_TOKENS)
+    }
+
+    /// Whether any rule in any config is one that this flag describes.
+    pub(crate) fn has_rule_with(&self, flag: RuleFlags) -> bool {
         let needs = |rules: &[(RuleEnum, RuleConfig)]| {
-            rules.iter().any(|(rule, _)| rule.flags().contains(RuleFlags::NEEDS_TOKENS))
+            rules.iter().any(|(rule, _)| rule.flags().contains(flag))
         };
         std::iter::once(&self.base).chain(self.nested_configs.values()).any(|config| {
             needs(&config.base.rules)

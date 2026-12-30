@@ -1,0 +1,280 @@
+use std::{
+    ffi::OsStr,
+    path::{Path, PathBuf},
+    sync::{Arc, Mutex},
+    thread::JoinHandle,
+};
+
+use rustc_hash::FxHashMap;
+
+use oxc_allocator::Allocator;
+use oxc_diagnostics::{DiagnosticSender, DiagnosticService, OxcDiagnostic};
+use oxc_parser::{ParseOptions, Parser};
+use oxc_semantic::SemanticBuilder;
+use oxc_span::{SourceType, Span};
+use oxc_type_aware::{ConfigError, Request, TypeServices};
+
+use crate::{
+    ConfigStore, DirectivesStore, DisableDirectives, Fixer, LintOptions, Linter, Message,
+    RuntimeFileSystem,
+    context::{ContextSubHost, ContextSubHostOptions},
+    module_record::ModuleRecord,
+    rule::RuleFlags,
+    suppression::DiffManager,
+};
+
+/// Runs the rules that read TypeScript types.
+///
+/// `LintRunner` owns one next to the regular `LintService`. It exists only if the config turns on
+/// a rule declared with `types`.
+pub struct TypeAwareLinter {
+    linter: Linter,
+}
+
+/// Messages of all files, before disable comments are applied.
+#[derive(Default)]
+pub struct TypeAwareOutput {
+    pub messages: FxHashMap<PathBuf, Vec<Message>>,
+    pub config_errors: Vec<ConfigError>,
+}
+
+/// A run that [`TypeAwareLinter::start`] started.
+pub struct TypeAwareRun {
+    thread: JoinHandle<Result<TypeAwareOutput, String>>,
+    cwd: PathBuf,
+}
+
+impl TypeAwareRun {
+    /// Waits for the types, then reports what the rules found and writes their fixes.
+    ///
+    /// `LintRunner::lint_files` calls it after the regular pass, which collects the disable
+    /// comments.
+    ///
+    /// # Errors
+    /// Returns a text if TypeScript cannot load a file.
+    ///
+    /// # Panics
+    /// Panics if a rule panicked.
+    pub fn finish(
+        self,
+        directives: &DirectivesStore,
+        tx_error: &DiagnosticSender,
+        file_system: &(dyn RuntimeFileSystem + Sync + Send),
+        diff_manager: &DiffManager,
+    ) -> Result<(), String> {
+        let TypeAwareOutput { messages, config_errors } =
+            self.thread.join().unwrap_or_else(|panic| std::panic::resume_unwind(panic))?;
+        for error in config_errors {
+            let mut diagnostic = OxcDiagnostic::error("Invalid tsconfig")
+                .with_error_code("typescript", "tsconfig-error")
+                .with_help(error.message);
+            if let Some((start, end)) = error.range {
+                diagnostic = diagnostic.with_label(Span::new(start, end));
+            }
+            let source_text = std::fs::read_to_string(&error.path).unwrap_or_default();
+            let path = PathBuf::from(error.path);
+            self::send(&self.cwd, &path, &source_text, vec![diagnostic], tx_error);
+        }
+        let mut messages: Vec<_> = messages.into_iter().collect();
+        messages.sort_unstable_by(|(a, _), (b, _)| a.cmp(b));
+        for (path, found) in messages {
+            let directives = directives.get(&path);
+            let found: Vec<Message> = found
+                .into_iter()
+                .filter(|message| !directives.as_ref().is_some_and(|it| is_disabled(it, message)))
+                .collect();
+            let source_text = std::fs::read_to_string(&path).unwrap_or_default();
+            let source_type = SourceType::from_path(&path)
+                .ok()
+                .map(|it| if it.is_javascript() { it.with_jsx(true) } else { it });
+            let fixed = Fixer::new(&source_text, found, source_type).fix();
+            if fixed.fixed
+                && let Err(error) = file_system.write_file(&path, &fixed.fixed_code)
+            {
+                let error =
+                    format!("Failed to write file {} with error \"{error}\"", path.display());
+                tx_error
+                    .send(vec![OxcDiagnostic::error(error).into()])
+                    .expect("Failed to send diagnostics");
+            }
+            let left = if diff_manager.skip() {
+                fixed.messages
+            } else {
+                diff_manager.collect_file(&path, &self.cwd, fixed.messages)
+            };
+            let text = if fixed.fixed { &*fixed.fixed_code } else { &source_text };
+            let left = left.into_iter().map(Into::into).collect();
+            self::send(&self.cwd, &path, text, left, tx_error);
+        }
+        Ok(())
+    }
+}
+
+fn send(
+    cwd: &Path,
+    path: &Path,
+    source_text: &str,
+    diagnostics: Vec<OxcDiagnostic>,
+    tx_error: &DiagnosticSender,
+) {
+    if !diagnostics.is_empty() {
+        let diagnostics = DiagnosticService::wrap_diagnostics(cwd, path, source_text, diagnostics);
+        tx_error.send(diagnostics).expect("Failed to send diagnostics");
+    }
+}
+
+impl TypeAwareLinter {
+    /// Returns `None` if no rule of the config reads types.
+    pub fn new(options: LintOptions, config: &ConfigStore) -> Option<Self> {
+        config
+            .has_rule_with(RuleFlags::NEEDS_TYPES)
+            .then(|| Self { linter: Linter::new(options, config.clone(), None) })
+    }
+
+    /// Starts to lint `files` on another thread, so the regular pass can run at the same time.
+    ///
+    /// # Panics
+    /// Panics if the thread cannot start.
+    pub fn start(self, files: &[Arc<OsStr>], cwd: &Path) -> TypeAwareRun {
+        let files = lintable(files);
+        let cwd = cwd.to_path_buf();
+        let folder = cwd.clone();
+        let thread = std::thread::spawn(move || self.lint(files, FxHashMap::default(), &folder));
+        TypeAwareRun { thread, cwd }
+    }
+
+    /// Lints files whose text comes from an editor.
+    ///
+    /// # Errors
+    /// Returns a text if TypeScript cannot load a file.
+    pub fn lint_source(
+        &self,
+        files: &[Arc<OsStr>],
+        file_system: &(dyn RuntimeFileSystem + Sync + Send),
+        directives: &DirectivesStore,
+        cwd: &Path,
+    ) -> Result<Vec<Message>, String> {
+        let allocator = Allocator::default();
+        let files = lintable(files);
+        let mut source_overrides = FxHashMap::default();
+        for file in &files {
+            let text = file_system
+                .read_source(Path::new(file), SourceType::default(), &allocator)
+                .ok()
+                .and_then(|source| source.into_str().ok())
+                .ok_or_else(|| format!("Failed to read source text for file: {file}"))?;
+            source_overrides.insert(file.clone(), text.to_string());
+        }
+        let output = self.lint(files, source_overrides, cwd)?;
+        Ok(output
+            .messages
+            .into_iter()
+            .flat_map(|(path, messages)| {
+                let directives = directives.get(&path);
+                messages.into_iter().filter(move |message| {
+                    !directives.as_ref().is_some_and(|it| is_disabled(it, message))
+                })
+            })
+            .collect())
+    }
+
+    /// Lints all files with one TypeScript analysis.
+    ///
+    /// @param `source_overrides` - Text of files that differ from the disk, by absolute path.
+    ///
+    /// # Errors
+    /// Returns a text if TypeScript cannot load a file.
+    pub fn lint(
+        &self,
+        files: Vec<String>,
+        source_overrides: FxHashMap<String, String>,
+        cwd: &Path,
+    ) -> Result<TypeAwareOutput, String> {
+        let messages: Mutex<FxHashMap<PathBuf, Vec<Message>>> = Mutex::default();
+        let paths: Vec<PathBuf> = files.iter().map(PathBuf::from).collect();
+        let request = Request { files, source_overrides, cwd: cwd.to_string_lossy().into_owned() };
+        let config_errors = oxc_type_aware::run(request, &|types, index| {
+            #[cfg(not(any(test, feature = "eslint_parity_cases")))]
+            let found = self.lint_file(&paths[index], types);
+            // One run lints many cases, so a panic must only cost the case that caused it
+            #[cfg(any(test, feature = "eslint_parity_cases"))]
+            let found = catch_panic(|| self.lint_file(&paths[index], types));
+            if !found.is_empty() {
+                messages.lock().unwrap().insert(paths[index].clone(), found);
+            }
+        })?;
+        Ok(TypeAwareOutput { messages: messages.into_inner().unwrap(), config_errors })
+    }
+
+    fn lint_file(&self, path: &Path, types: &TypeServices) -> Vec<Message> {
+        let Ok(source_type) = SourceType::from_path(path) else { return vec![] };
+        let source_type =
+            if source_type.is_javascript() { source_type.with_jsx(true) } else { source_type };
+        let allocator = Allocator::default();
+        let parsed = Parser::new(&allocator, types.file.text(), source_type)
+            .with_options(ParseOptions {
+                parse_regular_expression: true,
+                allow_return_outside_function: true,
+                build_module_record: true,
+                ..ParseOptions::default()
+            })
+            .with_config(oxc_parser::config::RuntimeParserConfig::new(self.linter.needs_tokens()))
+            .parse();
+        // The regular pass reports these
+        if !parsed.diagnostics.is_empty() {
+            return vec![];
+        }
+        let semantic =
+            SemanticBuilder::new_linter().build(allocator.alloc(parsed.program)).semantic;
+        let module_record =
+            Arc::new(ModuleRecord::new(path, parsed.module_record.as_ref().unwrap(), &semantic));
+        let sub_host = ContextSubHost::new(
+            semantic,
+            module_record,
+            0,
+            ContextSubHostOptions {
+                parser_tokens: parsed.tokens.into_boxed_slice(),
+                respect_eslint_disable_directives: false,
+                ..ContextSubHostOptions::default()
+            },
+        );
+        self.linter.run_with_types(path, sub_host, &allocator, types)
+    }
+}
+
+/// Text in front of the message that stands for a panic.
+#[cfg(any(test, feature = "eslint_parity_cases"))]
+pub const PANIC: &str = "panicked: ";
+
+#[cfg(any(test, feature = "eslint_parity_cases"))]
+fn catch_panic(lint: impl FnOnce() -> Vec<Message>) -> Vec<Message> {
+    std::panic::catch_unwind(std::panic::AssertUnwindSafe(lint)).unwrap_or_else(|panic| {
+        let text = panic
+            .downcast_ref::<String>()
+            .cloned()
+            .or_else(|| panic.downcast_ref::<&str>().map(ToString::to_string))
+            .unwrap_or_default();
+        let diagnostic = OxcDiagnostic::error(format!("{PANIC}{text}"));
+        vec![Message::new(diagnostic, crate::PossibleFixes::None)]
+    })
+}
+
+/// Paths that TypeScript can read. `.vue` and similar files are left out.
+fn lintable(files: &[Arc<OsStr>]) -> Vec<String> {
+    files
+        .iter()
+        .filter(|path| SourceType::from_path(Path::new(path)).is_ok())
+        .map(|path| path.to_string_lossy().into_owned())
+        .collect()
+}
+
+/// Whether a comment such as `eslint-disable-line` turns this message off.
+///
+/// Call it with what the regular pass collected, so the comment counts as used.
+pub fn is_disabled(directives: &DisableDirectives, message: &Message) -> bool {
+    let rule = message.error.code.number.as_deref().unwrap_or_default();
+    let span = message.span;
+    directives.contains(rule, span)
+        || directives.contains(&format!("typescript-eslint/{rule}"), span)
+        || directives.contains(&format!("@typescript-eslint/{rule}"), span)
+}
