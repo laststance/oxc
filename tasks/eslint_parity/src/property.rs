@@ -244,13 +244,19 @@ fn build(seeds: &[Seed], seed: &Index, options: &Index, changes: &[Change]) -> (
 
 /// The original may only read a program with its TypeScript parser. Oxc then has to as well.
 fn match_parser(mut case: Case, original: &Value, answer: &Value) -> Case {
+    let language = &original["language"];
     if answer["typescript"] == true {
-        // Rules read a file name that the test gave, so only an invented one may change
-        if original["filename"].is_string() {
+        // Rules read a file name that the test gave, so only an invented one may change. A script
+        // keeps its name too, because `.tsx` files are modules for ESLint.
+        let is_script = matches!(language["sourceType"].as_str(), Some("script" | "commonjs"));
+        if original["filename"].is_string() || is_script {
             case.typescript = true;
         } else {
             case.path = "react.tsx".into();
         }
+    } else if !language["parser"].as_str().is_some_and(|parser| parser.contains("typescript")) {
+        // The seed held TypeScript, but this program does not
+        case.typescript = false;
     }
     case
 }
