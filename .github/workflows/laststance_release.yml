@@ -123,11 +123,11 @@ jobs:
       # No Rust cache, so a poisoned cache cannot reach a published binary
       - uses: oxc-project/setup-node@f46a72f95efdc55273fcd042d61c84e723b2892c # v1.4.1
 
-      # cargo-zigbuild needs Zig for musl and FreeBSD
-      - uses: goto-bus-stop/setup-zig@abea47f85e598557f500fa1fd2ab7464fcb39406 # v2.2.1
+      # cargo-zigbuild needs Zig. Same versions as upstream, FreeBSD does not link with 0.13
+      - uses: mlugg/setup-zig@d1434d08867e3ee9daa34448df10607b98908d29 # v2.2.1
         if: ${{ contains(matrix.target, 'musl') || contains(matrix.target, 'freebsd') }}
         with:
-          version: 0.13.0
+          version: ${{ contains(matrix.target, 'freebsd') && '0.15.2' || '0.13.0' }}
       - name: Setup OpenHarmony SDK
         if: ${{ contains(matrix.target, 'ohos') }}
         uses: Boshen/setup-ohos-sdk@edb865a89a712f1f15dbad932dfa9cfce849d95c # v1.0.0
