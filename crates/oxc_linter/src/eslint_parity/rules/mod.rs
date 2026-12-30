@@ -277,6 +277,7 @@ pub(crate) mod import {
     pub mod no_namespace;
     pub mod no_nodejs_modules;
     pub mod no_relative_packages;
+    pub mod no_relative_parent_imports;
     pub mod no_restricted_paths;
     pub mod no_unresolved;
     pub mod no_useless_path_segments;
@@ -320,6 +321,7 @@ pub(crate) mod import_x {
     pub mod no_namespace;
     pub mod no_nodejs_modules;
     pub mod no_relative_packages;
+    pub mod no_relative_parent_imports;
     pub mod no_rename_default;
     pub mod no_restricted_paths;
     pub mod no_self_package_import;
