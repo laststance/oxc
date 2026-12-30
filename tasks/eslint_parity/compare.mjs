@@ -15,7 +15,7 @@ import { spawnSync } from "node:child_process";
 import { closeSync, existsSync, mkdirSync, openSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { findAliases } from "./original-rules.mjs";
-import { isFlow, readNotSupported, toRunnerCase } from "./runner-case.mjs";
+import { isFlow, readNotSupported, runnerEnvironment, toRunnerCase } from "./runner-case.mjs";
 
 const RULES = join(import.meta.dirname, "../../crates/oxc_linter/src/eslint_parity/rules");
 
@@ -71,7 +71,7 @@ for (const [name, { plugin }] of Object.entries(ORIGINALS)) {
   const inputFile = join(ROOT, "out", `runner-input-${process.pid}.jsonl`);
   writeFileSync(inputFile, input);
   const inputHandle = openSync(inputFile);
-  const run = spawnSync(binary, { stdio: [inputHandle, "pipe", "pipe"], encoding: "utf8", maxBuffer: 1 << 30 });
+  const run = spawnSync(binary, { env: runnerEnvironment(), stdio: [inputHandle, "pipe", "pipe"], encoding: "utf8", maxBuffer: 1 << 30 });
   closeSync(inputHandle);
   rmSync(inputFile);
   if (run.status !== 0) throw new Error(`runner failed for ${name}: ${run.stderr.slice(0, 500)}`);
