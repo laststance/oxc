@@ -71,15 +71,24 @@ pub struct Case {
 /// What a case calls the folder of the files that it reads.
 const FILES_ROOT: &str = "/recorded-files";
 
+/// Where those files are on this machine.
+fn files_folder(package: &str) -> PathBuf {
+    Path::new(env!("CARGO_MANIFEST_DIR")).join("eslint_parity_files").join(package)
+}
+
 impl Case {
     /// Gives a case with files the real paths of this machine.
     ///
     /// `lint` calls it, and `Self::with_recorded_paths` turns the reports back.
     fn with_real_paths(&self) -> Self {
         let Some(package) = &self.files else { return self.clone() };
-        let cwd =
-            Path::new(env!("CARGO_MANIFEST_DIR")).join("eslint_parity_files").join(package);
-        let folder = cwd.to_string_lossy();
+        let files = files_folder(package);
+        // A test can run in a folder of its own inside the files
+        let cwd = match self.cwd.strip_prefix(FILES_ROOT) {
+            Ok(inside) => files.join(inside),
+            Err(_) => files.clone(),
+        };
+        let folder = files.to_string_lossy();
         let expand = |value: &Value| {
             serde_json::from_str(&value.to_string().replace(FILES_ROOT, &folder)).unwrap()
         };
@@ -87,18 +96,17 @@ impl Case {
             code: self.code.replace(FILES_ROOT, &folder),
             options: self.options.iter().map(expand).collect(),
             settings: expand(&self.settings),
-            cwd: cwd.clone(),
+            cwd,
             ..self.clone()
         }
     }
 
     /// Names the folder in the reports of a case as the case itself does.
     fn with_recorded_paths(&self, mut outcome: Outcome) -> Outcome {
-        if self.files.is_none() {
-            return outcome;
-        }
+        let Some(package) = &self.files else { return outcome };
         let Outcome::Reports { reports } = &mut outcome else { return outcome };
-        let folder = self.cwd.to_string_lossy();
+        let files = files_folder(package);
+        let folder = files.to_string_lossy();
         let lines: Vec<&str> = self.code.split('\n').collect();
         // Each path in front of a column moves it by the same distance
         let distance = u32::try_from(folder.len() - FILES_ROOT.len()).unwrap();

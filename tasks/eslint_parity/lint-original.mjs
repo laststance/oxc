@@ -177,7 +177,8 @@ async function lintWithFiles(name, folder, testCase) {
       syncBuiltinESMExports();
     }
   };
-  const lint = (options) => patched(() => lintWithOriginal(name, { ...real, options, cwd: folder }));
+  // A test can run in a folder of its own inside the files
+  const lint = (options) => patched(() => lintWithOriginal(name, { ...real, options, cwd: real.cwd ?? folder, inFiles: true }));
   // The rule keeps its list of exports as long as `src` stays the same, with changes that linted
   // code made to it. Another `src` makes it forget them.
   if (testCase.rule === "no-unused-modules") await lint([{ unusedExports: true, src: [join(fixturesOf(name), "bar.js")] }]);
@@ -235,7 +236,7 @@ function namesAwaitInModule(code, jsx, sourceType = "module") {
 export async function lintWithOriginal(name, testCase) {
   if (testCase.project) return lintInProject(name, testCase);
   const folder = filesFolderOf(name);
-  if (folder && testCase.cwd !== folder) return lintWithFiles(name, folder, testCase);
+  if (folder && !testCase.inFiles) return lintWithFiles(name, folder, testCase);
   const { rules, plugin } = await load(name);
   const { language } = testCase;
   const typescript = isTypeScript(testCase);
