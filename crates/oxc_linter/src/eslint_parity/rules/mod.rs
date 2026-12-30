@@ -244,9 +244,11 @@ pub(crate) mod expo {
 }
 pub(crate) mod import {
     pub mod dynamic_import_chunkname;
+    pub mod no_unresolved;
 }
 pub(crate) mod import_x {
     pub mod dynamic_import_chunkname;
+    pub mod no_unresolved;
 }
 pub(crate) mod jsx_a11y {
     pub mod accessible_emoji;
