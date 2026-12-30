@@ -12,6 +12,7 @@ pub use crate::eslint_parity::rules::eslint::key_spacing::KeySpacing as EslintPa
 pub use crate::eslint_parity::rules::eslint::lines_around_comment::LinesAroundComment as EslintParityEslintLinesAroundComment;
 pub use crate::eslint_parity::rules::eslint::max_len::MaxLen as EslintParityEslintMaxLen;
 pub use crate::eslint_parity::rules::eslint::no_debugger::NoDebugger as EslintParityEslintNoDebugger;
+pub use crate::eslint_parity::rules::eslint::padding_line_between_statements::PaddingLineBetweenStatements as EslintParityEslintPaddingLineBetweenStatements;
 pub use crate::eslint_parity::rules::eslint::rest_spread_spacing::RestSpreadSpacing as EslintParityEslintRestSpreadSpacing;
 #[cfg(feature = "ruledocs")]
 use crate::rule::RuleInfo;
@@ -1818,6 +1819,7 @@ pub enum RuleEnum {
     EslintParityEslintLinesAroundComment(EslintParityEslintLinesAroundComment),
     EslintParityEslintMaxLen(EslintParityEslintMaxLen),
     EslintParityEslintNoDebugger(EslintParityEslintNoDebugger),
+    EslintParityEslintPaddingLineBetweenStatements(EslintParityEslintPaddingLineBetweenStatements),
     EslintParityEslintRestSpreadSpacing(EslintParityEslintRestSpreadSpacing),
 }
 const IMPORT_CONSISTENT_TYPE_SPECIFIER_STYLE_ID: usize = 0usize;
@@ -2714,8 +2716,9 @@ const ESLINT_PARITY_ESLINT_KEY_SPACING_ID: usize = 890usize;
 const ESLINT_PARITY_ESLINT_LINES_AROUND_COMMENT_ID: usize = 891usize;
 const ESLINT_PARITY_ESLINT_MAX_LEN_ID: usize = 892usize;
 const ESLINT_PARITY_ESLINT_NO_DEBUGGER_ID: usize = 893usize;
-const ESLINT_PARITY_ESLINT_REST_SPREAD_SPACING_ID: usize = 894usize;
-static RULE_NAMES: [&str; 895usize] = [
+const ESLINT_PARITY_ESLINT_PADDING_LINE_BETWEEN_STATEMENTS_ID: usize = 894usize;
+const ESLINT_PARITY_ESLINT_REST_SPREAD_SPACING_ID: usize = 895usize;
+static RULE_NAMES: [&str; 896usize] = [
     ImportConsistentTypeSpecifierStyle::NAME,
     ImportDefault::NAME,
     ImportExport::NAME,
@@ -3610,6 +3613,7 @@ static RULE_NAMES: [&str; 895usize] = [
     EslintParityEslintLinesAroundComment::NAME,
     EslintParityEslintMaxLen::NAME,
     EslintParityEslintNoDebugger::NAME,
+    EslintParityEslintPaddingLineBetweenStatements::NAME,
     EslintParityEslintRestSpreadSpacing::NAME,
 ];
 impl RuleEnum {
@@ -4653,6 +4657,9 @@ impl RuleEnum {
             }
             Self::EslintParityEslintMaxLen(_) => ESLINT_PARITY_ESLINT_MAX_LEN_ID,
             Self::EslintParityEslintNoDebugger(_) => ESLINT_PARITY_ESLINT_NO_DEBUGGER_ID,
+            Self::EslintParityEslintPaddingLineBetweenStatements(_) => {
+                ESLINT_PARITY_ESLINT_PADDING_LINE_BETWEEN_STATEMENTS_ID
+            }
             Self::EslintParityEslintRestSpreadSpacing(_) => {
                 ESLINT_PARITY_ESLINT_REST_SPREAD_SPACING_ID
             }
@@ -5749,6 +5756,9 @@ impl RuleEnum {
             }
             Self::EslintParityEslintMaxLen(_) => EslintParityEslintMaxLen::CATEGORY,
             Self::EslintParityEslintNoDebugger(_) => EslintParityEslintNoDebugger::CATEGORY,
+            Self::EslintParityEslintPaddingLineBetweenStatements(_) => {
+                EslintParityEslintPaddingLineBetweenStatements::CATEGORY
+            }
             Self::EslintParityEslintRestSpreadSpacing(_) => {
                 EslintParityEslintRestSpreadSpacing::CATEGORY
             }
@@ -6775,6 +6785,9 @@ impl RuleEnum {
             }
             Self::EslintParityEslintMaxLen(_) => EslintParityEslintMaxLen::FIX,
             Self::EslintParityEslintNoDebugger(_) => EslintParityEslintNoDebugger::FIX,
+            Self::EslintParityEslintPaddingLineBetweenStatements(_) => {
+                EslintParityEslintPaddingLineBetweenStatements::FIX
+            }
             Self::EslintParityEslintRestSpreadSpacing(_) => {
                 EslintParityEslintRestSpreadSpacing::FIX
             }
@@ -8097,6 +8110,9 @@ impl RuleEnum {
             }
             Self::EslintParityEslintMaxLen(_) => EslintParityEslintMaxLen::documentation(),
             Self::EslintParityEslintNoDebugger(_) => EslintParityEslintNoDebugger::documentation(),
+            Self::EslintParityEslintPaddingLineBetweenStatements(_) => {
+                EslintParityEslintPaddingLineBetweenStatements::documentation()
+            }
             Self::EslintParityEslintRestSpreadSpacing(_) => {
                 EslintParityEslintRestSpreadSpacing::documentation()
             }
@@ -10687,6 +10703,10 @@ impl RuleEnum {
                 EslintParityEslintNoDebugger::config_schema(generator)
                     .or_else(|| EslintParityEslintNoDebugger::schema(generator))
             }
+            Self::EslintParityEslintPaddingLineBetweenStatements(_) => {
+                EslintParityEslintPaddingLineBetweenStatements::config_schema(generator)
+                    .or_else(|| EslintParityEslintPaddingLineBetweenStatements::schema(generator))
+            }
             Self::EslintParityEslintRestSpreadSpacing(_) => {
                 EslintParityEslintRestSpreadSpacing::config_schema(generator)
                     .or_else(|| EslintParityEslintRestSpreadSpacing::schema(generator))
@@ -11589,6 +11609,7 @@ impl RuleEnum {
             Self::EslintParityEslintLinesAroundComment(_) => "eslint",
             Self::EslintParityEslintMaxLen(_) => "eslint",
             Self::EslintParityEslintNoDebugger(_) => "eslint",
+            Self::EslintParityEslintPaddingLineBetweenStatements(_) => "eslint",
             Self::EslintParityEslintRestSpreadSpacing(_) => "eslint",
         }
     }
@@ -12718,6 +12739,11 @@ impl RuleEnum {
             Self::EslintParityEslintMaxLen(_) => Ok(Self::EslintParityEslintMaxLen(
                 EslintParityEslintMaxLen::from_configuration(value)?,
             )),
+            Self::EslintParityEslintPaddingLineBetweenStatements(_) => {
+                Ok(Self::EslintParityEslintPaddingLineBetweenStatements(
+                    EslintParityEslintPaddingLineBetweenStatements::from_configuration(value)?,
+                ))
+            }
             Self::EslintParityEslintRestSpreadSpacing(_) => {
                 Ok(Self::EslintParityEslintRestSpreadSpacing(
                     EslintParityEslintRestSpreadSpacing::from_configuration(value)?,
@@ -13662,6 +13688,7 @@ impl RuleEnum {
             Self::EslintParityEslintLinesAroundComment(rule) => rule.run(node, ctx),
             Self::EslintParityEslintMaxLen(rule) => rule.run(node, ctx),
             Self::EslintParityEslintNoDebugger(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintPaddingLineBetweenStatements(rule) => rule.run(node, ctx),
             Self::EslintParityEslintRestSpreadSpacing(rule) => rule.run(node, ctx),
         }
     }
@@ -14574,6 +14601,7 @@ impl RuleEnum {
             Self::EslintParityEslintLinesAroundComment(rule) => rule.run_once(ctx),
             Self::EslintParityEslintMaxLen(rule) => rule.run_once(ctx),
             Self::EslintParityEslintNoDebugger(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintPaddingLineBetweenStatements(rule) => rule.run_once(ctx),
             Self::EslintParityEslintRestSpreadSpacing(rule) => rule.run_once(ctx),
         }
     }
@@ -15484,6 +15512,7 @@ impl RuleEnum {
             Self::EslintParityEslintLinesAroundComment(rule) => rule.should_run(ctx),
             Self::EslintParityEslintMaxLen(rule) => rule.should_run(ctx),
             Self::EslintParityEslintNoDebugger(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintPaddingLineBetweenStatements(rule) => rule.should_run(ctx),
             Self::EslintParityEslintRestSpreadSpacing(rule) => rule.should_run(ctx),
         }
     }
@@ -16532,6 +16561,9 @@ impl RuleEnum {
             }
             Self::EslintParityEslintMaxLen(_) => EslintParityEslintMaxLen::FLAGS,
             Self::EslintParityEslintNoDebugger(_) => EslintParityEslintNoDebugger::FLAGS,
+            Self::EslintParityEslintPaddingLineBetweenStatements(_) => {
+                EslintParityEslintPaddingLineBetweenStatements::FLAGS
+            }
             Self::EslintParityEslintRestSpreadSpacing(_) => {
                 EslintParityEslintRestSpreadSpacing::FLAGS
             }
@@ -17634,6 +17666,9 @@ impl RuleEnum {
             }
             Self::EslintParityEslintMaxLen(_) => EslintParityEslintMaxLen::VERSION,
             Self::EslintParityEslintNoDebugger(_) => EslintParityEslintNoDebugger::VERSION,
+            Self::EslintParityEslintPaddingLineBetweenStatements(_) => {
+                EslintParityEslintPaddingLineBetweenStatements::VERSION
+            }
             Self::EslintParityEslintRestSpreadSpacing(_) => {
                 EslintParityEslintRestSpreadSpacing::VERSION
             }
@@ -18665,6 +18700,9 @@ impl RuleEnum {
             }
             Self::EslintParityEslintMaxLen(_) => EslintParityEslintMaxLen::INFO,
             Self::EslintParityEslintNoDebugger(_) => EslintParityEslintNoDebugger::INFO,
+            Self::EslintParityEslintPaddingLineBetweenStatements(_) => {
+                EslintParityEslintPaddingLineBetweenStatements::INFO
+            }
             Self::EslintParityEslintRestSpreadSpacing(_) => {
                 EslintParityEslintRestSpreadSpacing::INFO
             }
@@ -19571,6 +19609,7 @@ impl RuleEnum {
             Self::EslintParityEslintLinesAroundComment(rule) => rule.types_info(),
             Self::EslintParityEslintMaxLen(rule) => rule.types_info(),
             Self::EslintParityEslintNoDebugger(rule) => rule.types_info(),
+            Self::EslintParityEslintPaddingLineBetweenStatements(rule) => rule.types_info(),
             Self::EslintParityEslintRestSpreadSpacing(rule) => rule.types_info(),
         }
     }
@@ -20470,6 +20509,7 @@ impl RuleEnum {
             Self::EslintParityEslintLinesAroundComment(rule) => rule.run_info(),
             Self::EslintParityEslintMaxLen(rule) => rule.run_info(),
             Self::EslintParityEslintNoDebugger(rule) => rule.run_info(),
+            Self::EslintParityEslintPaddingLineBetweenStatements(rule) => rule.run_info(),
             Self::EslintParityEslintRestSpreadSpacing(rule) => rule.run_info(),
         }
     }
@@ -21521,6 +21561,9 @@ pub static ESLINT_PARITY_RULES: std::sync::LazyLock<Vec<RuleEnum>> =
             ),
             RuleEnum::EslintParityEslintMaxLen(EslintParityEslintMaxLen::default()),
             RuleEnum::EslintParityEslintNoDebugger(EslintParityEslintNoDebugger::default()),
+            RuleEnum::EslintParityEslintPaddingLineBetweenStatements(
+                EslintParityEslintPaddingLineBetweenStatements::default(),
+            ),
             RuleEnum::EslintParityEslintRestSpreadSpacing(
                 EslintParityEslintRestSpreadSpacing::default(),
             ),
