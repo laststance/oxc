@@ -318,7 +318,7 @@ impl<'a> Check<'_, 'a> {
     }
 
     /// Checks `a.toString()` and `a.join()`.
-    fn check_method_call(&mut self, callee: &'a Expression<'a>) {
+    fn check_method_call(&self, callee: &'a Expression<'a>) {
         let (object, name) = match callee {
             Expression::StaticMemberExpression(it) => (&it.object, it.property.name.as_str()),
             // The original does not ask whether the name is in `[…]`
