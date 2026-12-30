@@ -105,6 +105,7 @@ pub(crate) mod eslint {
     pub mod newline_before_return;
     pub mod newline_per_chained_call;
     pub mod no_alert;
+    pub mod no_array_constructor;
     pub mod no_async_promise_executor;
     pub mod no_await_in_loop;
     pub mod no_buffer_constructor;
