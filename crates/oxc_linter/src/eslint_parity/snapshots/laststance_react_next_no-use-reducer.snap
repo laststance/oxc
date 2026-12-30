@@ -6,6 +6,8 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 6:39-6:74 Avoid useReducer hook. Instead, recommend using Redux Toolkit to eliminate the possibility of introducing bugs.
 2:18-2:28 Avoid useReducer hook. Instead, recommend using Redux Toolkit to eliminate the possibility of introducing bugs.
 5:37-5:70 Avoid useReducer hook. Instead, recommend using Redux Toolkit to eliminate the possibility of introducing bugs.
+1:1-1:20 Avoid useReducer hook. Instead, recommend using Redux Toolkit to eliminate the possibility of introducing bugs.
+1:45-1:64 Avoid useReducer hook. Instead, recommend using Redux Toolkit to eliminate the possibility of introducing bugs.
 2:18-2:28 Avoid useReducer hook. Instead, recommend using Redux Toolkit to eliminate the possibility of introducing bugs.
 4:18-4:49 Avoid useReducer hook. Instead, recommend using Redux Toolkit to eliminate the possibility of introducing bugs.
 2:18-2:28 Avoid useReducer hook. Instead, recommend using Redux Toolkit to eliminate the possibility of introducing bugs.
@@ -13,6 +15,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 2:18-2:28 Avoid useReducer hook. Instead, recommend using Redux Toolkit to eliminate the possibility of introducing bugs.
 5:37-5:70 Avoid useReducer hook. Instead, recommend using Redux Toolkit to eliminate the possibility of introducing bugs.
 5:37-5:76 Avoid useReducer hook. Instead, recommend using Redux Toolkit to eliminate the possibility of introducing bugs.
+1:10-1:25 Avoid useReducer hook. Instead, recommend using Redux Toolkit to eliminate the possibility of introducing bugs.
 4:24-4:55 Avoid useReducer hook. Instead, recommend using Redux Toolkit to eliminate the possibility of introducing bugs.
 2:18-2:28 Avoid useReducer hook. Instead, recommend using Redux Toolkit to eliminate the possibility of introducing bugs.
 16:37-16:70 Avoid useReducer hook. Instead, recommend using Redux Toolkit to eliminate the possibility of introducing bugs.
@@ -20,6 +23,3 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 2:39-2:49 Avoid useReducer hook. Instead, recommend using Redux Toolkit to eliminate the possibility of introducing bugs.
 6:37-6:70 Avoid useReducer hook. Instead, recommend using Redux Toolkit to eliminate the possibility of introducing bugs.
 4:18-4:55 Avoid useReducer hook. Instead, recommend using Redux Toolkit to eliminate the possibility of introducing bugs.
-1:1-1:20 Avoid useReducer hook. Instead, recommend using Redux Toolkit to eliminate the possibility of introducing bugs.
-1:45-1:64 Avoid useReducer hook. Instead, recommend using Redux Toolkit to eliminate the possibility of introducing bugs.
-1:10-1:25 Avoid useReducer hook. Instead, recommend using Redux Toolkit to eliminate the possibility of introducing bugs.
