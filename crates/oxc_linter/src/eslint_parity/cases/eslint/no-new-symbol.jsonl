@@ -1,0 +1,7 @@
+{"plugin":"eslint","rule":"no-new-symbol","code":"function Symbol() {} new Symbol();","options":[],"settings":{},"env":{},"globals":{},"path":"test.mjs","cross_module":false,"expected":[]}
+{"plugin":"eslint","rule":"no-new-symbol","code":"var foo = Symbol('foo');","options":[],"settings":{},"env":{},"globals":{},"path":"test.mjs","cross_module":false,"expected":[]}
+{"plugin":"eslint","rule":"no-new-symbol","code":"new foo(bar, Symbol);","options":[],"settings":{},"env":{},"globals":{},"path":"test.mjs","cross_module":false,"expected":[]}
+{"plugin":"eslint","rule":"no-new-symbol","code":"var foo = new Symbol('foo');","options":[],"settings":{},"env":{},"globals":{},"path":"test.mjs","cross_module":false,"expected":[{"message":"`Symbol` cannot be called as a constructor.","line":1,"column":15,"endLine":1,"endColumn":21}]}
+{"plugin":"eslint","rule":"no-new-symbol","code":"function bar(Symbol) { var baz = new Symbol('baz');}","options":[],"settings":{},"env":{},"globals":{},"path":"test.mjs","cross_module":false,"expected":[]}
+{"plugin":"eslint","rule":"no-new-symbol","code":"new foo(Symbol);","options":[],"settings":{},"env":{},"globals":{},"path":"test.mjs","cross_module":false,"expected":[]}
+{"plugin":"eslint","rule":"no-new-symbol","code":"function bar() { return function Symbol() {}; } var baz = new Symbol('baz');","options":[],"settings":{},"env":{},"globals":{},"path":"test.mjs","cross_module":false,"expected":[{"message":"`Symbol` cannot be called as a constructor.","line":1,"column":63,"endLine":1,"endColumn":69}]}

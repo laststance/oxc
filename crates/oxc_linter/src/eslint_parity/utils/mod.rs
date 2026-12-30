@@ -2,3 +2,4 @@
 // To regenerate: `cargo lintgen`
 
 pub mod estree;
+pub mod scope_manager;
