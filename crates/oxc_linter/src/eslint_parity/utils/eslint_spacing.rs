@@ -135,7 +135,9 @@ pub fn can_tokens_be_adjacent(source_code: &SourceCode, left: &Token, right: &To
         (false, false) => {
             is_text(left)
                 || is_text(right)
-                || (!is_number(left) && is_number(right) && source_code.value(right).starts_with('.'))
+                || (!is_number(left)
+                    && is_number(right)
+                    && source_code.value(right).starts_with('.'))
                 || right.kind() == Kind::PrivateIdentifier
         }
     }
