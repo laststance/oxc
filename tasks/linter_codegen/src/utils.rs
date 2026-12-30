@@ -1,3 +1,4 @@
+use proc_macro2::TokenTree;
 use syn::{Expr, File, Item, Stmt};
 
 /// Return top-level statements which can affect rule execution.
@@ -65,4 +66,22 @@ pub fn find_impl_function<'a>(
         }
     }
     None
+}
+
+/// Reads the second name of a rule from `alias = "..."` in its `declare_oxc_lint!`.
+///
+/// `generate_rules_enum_file` calls it, and lists the rule once more under that name.
+pub fn find_rule_alias(file: &File) -> Option<String> {
+    let declaration = file.items.iter().find_map(|item| match item {
+        Item::Macro(item) if item.mac.path.is_ident("declare_oxc_lint") => Some(&item.mac.tokens),
+        _ => None,
+    })?;
+    let mut tokens = declaration.clone().into_iter();
+    // The macro checks the syntax, so finding the key is enough here
+    tokens.find(|token| matches!(token, TokenTree::Ident(key) if key == "alias"))?;
+    match tokens.nth(1)? {
+        TokenTree::Literal(name) => syn::parse_str::<syn::LitStr>(&name.to_string()).ok(),
+        _ => None,
+    }
+    .map(|name| name.value())
 }
