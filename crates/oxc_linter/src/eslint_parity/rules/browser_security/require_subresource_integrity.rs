@@ -1,3 +1,5 @@
+use std::borrow::Cow;
+
 use cow_utils::CowUtils;
 use rustc_hash::FxHashMap;
 
@@ -16,9 +18,14 @@ use oxc_syntax::operator::AssignmentOperator;
 
 use crate::{
     context::{ContextHost, LintContext},
-    eslint_parity::utils::browser_security_b::{
-        Member, find_variable, identifier_name, is_js_space, is_test_file, js_trim, jsx_text,
-        static_string,
+    eslint_parity::{
+        source_code::is_whitespace,
+        utils::{
+            browser_security_b::{
+                Member, find_variable, identifier_name, is_test_file, static_string,
+            },
+            js_text::{js_trim, jsx_attribute_text},
+        },
     },
     rule::Rule,
 };
@@ -79,7 +86,7 @@ fn is_cross_origin(url: &str) -> bool {
 
 /// Whether a `rel` value lists `stylesheet`.
 fn is_stylesheet(rel: &str) -> bool {
-    rel.cow_to_lowercase().split(is_js_space).any(|word| word == "stylesheet")
+    rel.cow_to_lowercase().split(is_whitespace).any(|word| word == "stylesheet")
 }
 
 fn report(span: Span, ctx: &LintContext<'_>) {
@@ -90,11 +97,14 @@ fn report(span: Span, ctx: &LintContext<'_>) {
 }
 
 /// The text of an attribute value that the code writes out.
-fn written_value(value: Option<&JSXAttributeValue<'_>>) -> Option<String> {
+fn written_value<'a>(
+    value: Option<&'a JSXAttributeValue<'a>>,
+    ctx: &LintContext<'_>,
+) -> Option<Cow<'a, str>> {
     match value? {
-        JSXAttributeValue::StringLiteral(literal) => Some(jsx_text(literal).into_owned()),
+        JSXAttributeValue::StringLiteral(literal) => Some(jsx_attribute_text(literal, ctx)),
         JSXAttributeValue::ExpressionContainer(container) => {
-            static_string(container.expression.as_expression()?).map(Into::into)
+            static_string(container.expression.as_expression()?)
         }
         _ => None,
     }
@@ -115,7 +125,7 @@ fn check_element(element: &JSXOpeningElement<'_>, ctx: &LintContext<'_>) {
             attributes.insert(name.name.as_str(), attribute.value.as_ref());
         }
     }
-    let value_of = |name| written_value(attributes.get(name).copied().flatten());
+    let value_of = |name| written_value(attributes.get(name).copied().flatten(), ctx);
     if attributes.contains_key("integrity") {
         return;
     }

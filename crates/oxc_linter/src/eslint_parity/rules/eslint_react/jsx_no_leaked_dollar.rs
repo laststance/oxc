@@ -8,7 +8,7 @@ use crate::{
     context::LintContext,
     eslint_parity::{
         source_code::is_whitespace,
-        utils::eslint_react_dom::{decode_jsx, is_meaningful_child},
+        utils::{eslint_react_dom::is_meaningful_child, js_text::jsx_child_text},
     },
     fixer::RuleFixer,
     rule::Rule,
@@ -56,7 +56,7 @@ impl Rule for JsxNoLeakedDollar {
             let [JSXChild::Text(text), next @ JSXChild::ExpressionContainer(_)] = pair else {
                 continue;
             };
-            let value = decode_jsx(text.value.as_str());
+            let value = jsx_child_text(text, ctx);
             // `$` in the source, not an entity for it
             if !value.ends_with('$') || !ctx.source_range(text.span).ends_with('$') {
                 continue;

@@ -8,6 +8,8 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:44-1:53 The 'key' prop must be unique to its sibling elements.
 1:752-1:755 The 'key' prop must be unique to its sibling elements.
 1:779-1:786 The 'key' prop must be unique to its sibling elements.
+1:6-1:22 The 'key' prop must be unique to its sibling elements.
+1:48-1:64 The 'key' prop must be unique to its sibling elements.
 1:15-1:22 The 'key' prop must be unique to its sibling elements.
 1:29-1:36 The 'key' prop must be unique to its sibling elements.
 1:43-1:50 The 'key' prop must be unique to its sibling elements.
@@ -31,6 +33,8 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 2:45-2:52 The 'key' prop must be unique to its sibling elements.
 2:18-2:25 The 'key' prop must be unique to its sibling elements.
 2:52-2:59 The 'key' prop must be unique to its sibling elements.
+1:6-1:22 The 'key' prop must be unique to its sibling elements.
+1:48-1:64 The 'key' prop must be unique to its sibling elements.
 2:50-2:57 The 'key' prop must be unique to its sibling elements.
 1:288-1:295 The 'key' prop must be unique to its sibling elements.
 1:300-1:307 The 'key' prop must be unique to its sibling elements.

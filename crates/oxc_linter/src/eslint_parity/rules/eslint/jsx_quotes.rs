@@ -5,11 +5,11 @@ use serde::Deserialize;
 use oxc_ast::{AstKind, ast::JSXAttributeValue};
 use oxc_diagnostics::OxcDiagnostic;
 use oxc_macros::declare_oxc_lint;
-use oxc_syntax::xml_entities::decode_entity;
 
 use crate::{
     AstNode,
     context::LintContext,
+    eslint_parity::utils::js_text::jsx_attribute_text,
     rule::{DefaultRuleConfig, Rule},
 };
 
@@ -73,11 +73,8 @@ impl Rule for JsxQuotes {
             Mode::PreferSingle => ('\'', "'", "\"", "doublequote"),
         };
         let raw = ctx.source_range(literal.span);
-        let inner = &raw[1..raw.len() - 1];
-        if raw.starts_with(quote)
-            || inner.contains(quote)
-            || has_entity_for(inner, quote, ctx.source_type().is_typescript())
-        {
+        // Also a quote that the text spells as `&quot;`
+        if raw.starts_with(quote) || jsx_attribute_text(literal, ctx).contains(quote) {
             return;
         }
         ctx.diagnostic_with_fix(
@@ -86,32 +83,6 @@ impl Rule for JsxQuotes {
             |fixer| fixer.replace(literal.span, raw.cow_replace(other, quote_text).into_owned()),
         );
     }
-}
-
-/// Whether `text` holds an entity such as `&quot;` that stands for `quote`.
-///
-/// ESLint looks for the quote in the decoded value, while Oxc keeps JSX strings as written.
-/// The two parsers that ESLint uses decode long entities in different ways.
-fn has_entity_for(text: &str, quote: char, is_typescript: bool) -> bool {
-    text.match_indices('&').any(|(start, _)| {
-        let rest = &text[start + 1..];
-        let Some(end) = rest.find(';') else { return false };
-        let word = &rest[..end];
-        if is_typescript {
-            return decode_entity(word).is_some_and(|char| char.to_u32() == quote as u32);
-        }
-        // acorn-jsx gives up after ten characters, and keeps the low 16 bits of a number
-        if word.encode_utf16().count() >= 10 {
-            return false;
-        }
-        let number = match word.strip_prefix('#').map(|number| (number, number.strip_prefix('x'))) {
-            Some((_, Some(hex))) => u32::from_str_radix(hex, 16),
-            Some((decimal, None)) => decimal.parse(),
-            None => return decode_entity(word).is_some_and(|char| char.to_u32() == quote as u32),
-        };
-        // `from_str_radix` accepts a leading `+`
-        !word.contains('+') && number.is_ok_and(|number| number & 0xFFFF == quote as u32)
-    })
 }
 
 #[test]
