@@ -3,6 +3,7 @@
 
 pub(crate) mod browser_security {
     pub mod no_document_cookie;
+    pub mod require_css_escape;
 }
 pub(crate) mod eslint {
     pub mod no_debugger;
