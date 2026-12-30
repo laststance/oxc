@@ -21,7 +21,11 @@ use crate::{
     disable_directives::DisableDirectives,
     eslint_parity::{
         SourceCode,
-        utils::{react_you_might_not_need_an_effect::EffectIndex, scope_manager::ScopeManager},
+        utils::{
+            react_compiler_lint::{CompilerOptions, CompilerReport},
+            react_you_might_not_need_an_effect::EffectIndex,
+            scope_manager::ScopeManager,
+        },
     },
     fixer::{Fix, FixKind, Message, PossibleFixes, RuleFix, RuleFixer},
     frameworks::FrameworkOptions,
@@ -179,6 +183,11 @@ impl<'a> LintContext<'a> {
     /// Get the effects of the file, for `EffectAnalysis`. All rules share one copy per file.
     pub fn effect_index(&self) -> &EffectIndex {
         self.parent.eslint_parity_cache().effects(self)
+    }
+
+    /// Get the errors of the React Compiler. All rules with the same options share one run per file.
+    pub fn compiler_reports(&self, options: &CompilerOptions) -> Rc<[CompilerReport]> {
+        self.parent.eslint_parity_cache().compiler_reports(self, options)
     }
 
     /// Get the TypeScript types of the file, the way typescript-eslint's `getParserServices` does.

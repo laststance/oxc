@@ -1,9 +1,15 @@
-use std::cell::{OnceCell, RefCell};
+use std::{
+    cell::{OnceCell, RefCell},
+    rc::Rc,
+};
 
 use oxc_semantic::SymbolId;
 
 use super::utils::{
-    esquery, react_you_might_not_need_an_effect::EffectIndex, scope_manager::ScopeManager,
+    esquery,
+    react_compiler_lint::{self, CompilerOptions, CompilerReport, CompilerRuns},
+    react_you_might_not_need_an_effect::EffectIndex,
+    scope_manager::ScopeManager,
 };
 use crate::context::LintContext;
 
@@ -17,6 +23,7 @@ pub struct FileCache<'a> {
     scopes: OnceCell<ScopeManager<'a>>,
     estree_json: OnceCell<String>,
     effects: OnceCell<EffectIndex>,
+    compiler_runs: RefCell<CompilerRuns>,
     used_variables: RefCell<Vec<SymbolId>>,
 }
 
@@ -48,5 +55,23 @@ impl<'a> FileCache<'a> {
     /// Effects of the file, for the `react-you-might-not-need-an-effect` rules.
     pub fn effects(&self, ctx: &LintContext<'a>) -> &EffectIndex {
         self.effects.get_or_init(|| EffectIndex::new(ctx))
+    }
+
+    /// Errors of the React Compiler, for the rules of `eslint-plugin-react-hooks` about it.
+    ///
+    /// The compiler is the slowest part of these rules, so they share a run if their options are equal.
+    pub fn compiler_reports(
+        &self,
+        ctx: &LintContext<'a>,
+        options: &CompilerOptions,
+    ) -> Rc<[CompilerReport]> {
+        if let Some((_, reports)) =
+            self.compiler_runs.borrow().iter().find(|(known, _)| known == options)
+        {
+            return Rc::clone(reports);
+        }
+        let reports = react_compiler_lint::run(ctx, options);
+        self.compiler_runs.borrow_mut().push((options.clone(), Rc::clone(&reports)));
+        reports
     }
 }
