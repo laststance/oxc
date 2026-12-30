@@ -13,7 +13,7 @@
  * git ignores.
  */
 import { execFileSync, spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, realpathSync, statSync, writeFileSync } from "node:fs";
 import { availableParallelism } from "node:os";
 import { join, relative } from "node:path";
 import { parseArgs } from "node:util";
@@ -202,7 +202,8 @@ async function main() {
   const totals = { files: 0, skipped: 0, reports: 0, onlyOneParses: 0, crashes: 0, differences: 0, clean: 0, "clean differ": 0, reported: 0, "reported differ": 0 };
   const byRule = {};
   for (const [position, { name: target, private: isPrivate }] of targets.entries()) {
-    const folder = join(ROOT, "out/targets", target);
+    // `process.cwd()` never has a link in it, and a worktree can link to the copies of another one
+    const folder = realpathSync(join(ROOT, "out/targets", target));
     const { files: all, skipped } = filesOf(folder);
     const files = all.filter((_, index) => index % shards === shard);
     const row = { ...Object.fromEntries(Object.keys(totals).map((key) => [key, 0])), files: files.length, skipped };
