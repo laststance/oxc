@@ -1,0 +1,9 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+2:41-2:57 Add missing 'displayName' for component.
+2:32-2:45 Add missing 'displayName' for component.
+1:27-1:34 Add missing 'displayName' for component.
+1:57-1:64 Add missing 'displayName' for component.
+1:16-1:23 Add missing 'displayName' for component.
+1:22-1:36 Add missing 'displayName' for component.
