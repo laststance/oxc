@@ -150,6 +150,7 @@ pub(crate) mod eslint {
     pub mod no_import_assign;
     pub mod no_invalid_this;
     pub mod no_iterator;
+    pub mod no_label_var;
     pub mod no_mixed_operators;
     pub mod no_mixed_requires;
     pub mod no_mixed_spaces_and_tabs;
