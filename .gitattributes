@@ -30,3 +30,9 @@ tasks/coverage/misc/pass/tagged-template-invalid-escape-cr.js -text whitespace=c
 tasks/coverage/misc/pass/tagged-template-invalid-escape-crlf.js -text whitespace=cr-at-eol
 tasks/coverage/misc/pass/regexp-constructor-line-endings.js -text whitespace=cr-at-eol
 tasks/coverage/misc/pass/comment-chunk-boundaries.js -text whitespace=cr-at-eol
+
+# Parallel branches only ever add lines to these
+tasks/eslint_parity/counterexamples/*.jsonl merge=union
+tasks/eslint_parity/not-supported.jsonl merge=union
+crates/oxc_linter/src/eslint_parity/cases/**/*.jsonl linguist-generated=true
+crates/oxc_linter/src/eslint_parity/snapshots/** linguist-generated=true
