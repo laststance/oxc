@@ -1,0 +1,28 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+1:69-2:13 Duplicate case label.
+2:14-4:12 Duplicate case label.
+1:43-1:59 Duplicate case label.
+1:69-2:13 Duplicate case label.
+1:39-1:53 Duplicate case label.
+1:44-1:58 Duplicate case label.
+1:74-1:88 Duplicate case label.
+1:103-1:126 Duplicate case label.
+1:87-1:111 Duplicate case label.
+1:87-1:109 Duplicate case label.
+1:97-1:131 Duplicate case label.
+1:50-1:66 Duplicate case label.
+1:69-1:88 Duplicate case label.
+3:13-3:32 Duplicate case label.
+3:13-4:13 Duplicate case label.
+1:83-1:103 Duplicate case label.
+3:14-4:12 Duplicate case label.
+1:70-1:101 Duplicate case label.
+1:22-1:31 Duplicate case label.
+1:72-1:91 Duplicate case label.
+1:113-1:120 Duplicate case label.
+1:136-1:150 Duplicate case label.
+1:163-1:174 Duplicate case label.
+1:205-1:225 Duplicate case label.
+1:22-1:29 Duplicate case label.
