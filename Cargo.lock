@@ -2349,6 +2349,7 @@ dependencies = [
  "markdown",
  "memchr",
  "nodejs-built-in-modules",
+ "num-bigint",
  "oxc-schemars",
  "oxc_allocator",
  "oxc_ast",

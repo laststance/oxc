@@ -1,0 +1,612 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+3:3-3:11 React Hook "useState" cannot be called in an async function.
+5:21-5:29 React Hook "useState" is called conditionally. React Hooks must be called in the exact same order in every component render.
+6:21-6:29 React Hook "useState" is called conditionally. React Hooks must be called in the exact same order in every component render.
+7:21-7:29 React Hook "useState" is called conditionally. React Hooks must be called in the exact same order in every component render.
+11:3-11:11 React Hook "useState" is called conditionally. React Hooks must be called in the exact same order in every component render. Did you accidentally call a React Hook after an early return?
+6:5-6:13 React Hook "useState" is called in function "handleClick" that is neither a React function component nor a custom React Hook function. React component names must start with an uppercase letter. React Hook names must start with the word "use".
+3:3-3:11 React Hook "useState" cannot be called in an async function.
+11:26-11:33 `onClick` is a function created with React Hook "useEffectEvent", and can only be called from Effects and Effect Events in the same component. It cannot be assigned to a variable or passed down.
+7:3-7:30 React Hook "useHookInsideNormalFunction" is called in function "normalFunctionWithHook" that is neither a React function component nor a custom React Hook function. React component names must start with an uppercase letter. React Hook names must start with the word "use".
+8:28-8:35 `onClick` is a function created with React Hook "useEffectEvent", and can only be called from Effects and Effect Events in the same component.
+10:38-10:45 `onClick` is a function created with React Hook "useEffectEvent", and can only be called from Effects and Effect Events in the same component.
+12:20-12:27 `onClick` is a function created with React Hook "useEffectEvent", and can only be called from Effects and Effect Events in the same component. It cannot be assigned to a variable or passed down.
+15:21-15:28 `onClick` is a function created with React Hook "useEffectEvent", and can only be called from Effects and Effect Events in the same component. It cannot be assigned to a variable or passed down.
+7:5-7:13 React Hook "useState" is called conditionally. React Hooks must be called in the exact same order in every component render.
+2:1-2:14 React Hook "Hook.useState" cannot be called at the top level. React Hooks must be called in a React function component or a custom React Hook function.
+4:1-4:11 React Hook "Hook.use42" cannot be called at the top level. React Hooks must be called in a React function component or a custom React Hook function.
+5:1-5:13 React Hook "Hook.useHook" cannot be called at the top level. React Hooks must be called in a React function component or a custom React Hook function.
+6:5-6:13 React Hook "useHook1" may be executed more than once. Possibly because it is called in a loop. React Hooks must be called in the exact same order in every component render.
+8:5-8:13 React Hook "useHook2" may be executed more than once. Possibly because it is called in a loop. React Hooks must be called in the exact same order in every component render.
+4:5-4:17 React Hook "This.useHook" cannot be called in a class component. React Hooks must be called in a React function component or a custom React Hook function.
+5:5-5:18 React Hook "Super.useHook" cannot be called in a class component. React Hooks must be called in a React function component or a custom React Hook function.
+8:5-8:12 `onClick` is a function created with React Hook "useEffectEvent", and can only be called from Effects and Effect Events in the same component.
+2:21-2:29 React Hook "useState" cannot be called in a class component. React Hooks must be called in a React function component or a custom React Hook function.
+7:7-7:28 React Hook "useHookInsideCallback" cannot be called inside a callback. React Hooks must be called in a React function component or a custom React Hook function.
+4:26-6:5 React Hook "useEffectEvent" can only be called at the top level of your component. It cannot be passed down.
+5:3-5:11 React Hook "useState" is called in function "renderItem" that is neither a React function component nor a custom React Hook function. React component names must start with an uppercase letter. React Hook names must start with the word "use".
+6:26-6:33 `onClick` is a function created with React Hook "useEffectEvent", and can only be called from Effects and Effect Events in the same component. It cannot be assigned to a variable or passed down.
+1:37-1:41 React Hook "useB" may be executed more than once. Possibly because it is called in a loop. React Hooks must be called in the exact same order in every component render.
+1:59-1:63 React Hook "useC" may be executed more than once. Possibly because it is called in a loop. React Hooks must be called in the exact same order in every component render.
+11:3-11:11 React Hook "useState" is called conditionally. React Hooks must be called in the exact same order in every component render. Did you accidentally call a React Hook after an early return?
+8:1-8:9 React Hook "useState" cannot be called at the top level. React Hooks must be called in a React function component or a custom React Hook function.
+10:15-10:32 React Hook "React.useCallback" cannot be called at the top level. React Hooks must be called in a React function component or a custom React Hook function.
+12:1-12:14 React Hook "useCustomHook" cannot be called at the top level. React Hooks must be called in a React function component or a custom React Hook function.
+2:1-2:9 React Hook "Hook.use" cannot be called at the top level. React Hooks must be called in a React function component or a custom React Hook function.
+4:1-4:14 React Hook "Hook.useState" cannot be called at the top level. React Hooks must be called in a React function component or a custom React Hook function.
+6:1-6:11 React Hook "Hook.use42" cannot be called at the top level. React Hooks must be called in a React function component or a custom React Hook function.
+7:1-7:13 React Hook "Hook.useHook" cannot be called at the top level. React Hooks must be called in a React function component or a custom React Hook function.
+2:15-2:23 React Hook "useState" cannot be called in a class component. React Hooks must be called in a React function component or a custom React Hook function.
+2:14-2:17 React Hook "use" cannot be called at the top level. React Hooks must be called in a React function component or a custom React Hook function.
+8:5-8:12 `onClick` is a function created with React Hook "useEffectEvent", and can only be called from Effects and Effect Events in the same component.
+5:21-5:29 React Hook "useState" is called conditionally. React Hooks must be called in the exact same order in every component render.
+6:21-6:29 React Hook "useState" is called conditionally. React Hooks must be called in the exact same order in every component render.
+7:21-7:29 React Hook "useState" is called conditionally. React Hooks must be called in the exact same order in every component render.
+2:14-2:17 React Hook "use" cannot be called at the top level. React Hooks must be called in a React function component or a custom React Hook function.
+6:3-6:11 React Hook "useState" is called conditionally. React Hooks must be called in the exact same order in every component render. Did you accidentally call a React Hook after an early return?
+6:5-6:22 React Hook "useHookInsideLoop" may be executed more than once. Possibly because it is called in a loop. React Hooks must be called in the exact same order in every component render.
+6:5-6:26 React Hook "useHookInsideCallback" cannot be called inside a callback. React Hooks must be called in a React function component or a custom React Hook function.
+3:3-3:11 React Hook "useState" cannot be called in an async function.
+2:21-2:29 React Hook "useState" cannot be called in a class component. React Hooks must be called in a React function component or a custom React Hook function.
+8:28-8:35 `onClick` is a function created with React Hook "useEffectEvent", and can only be called from Effects and Effect Events in the same component.
+10:38-10:45 `onClick` is a function created with React Hook "useEffectEvent", and can only be called from Effects and Effect Events in the same component.
+12:20-12:27 `onClick` is a function created with React Hook "useEffectEvent", and can only be called from Effects and Effect Events in the same component. It cannot be assigned to a variable or passed down.
+15:21-15:28 `onClick` is a function created with React Hook "useEffectEvent", and can only be called from Effects and Effect Events in the same component. It cannot be assigned to a variable or passed down.
+4:5-4:19 React Hook "React.useState" cannot be called in a class component. React Hooks must be called in a React function component or a custom React Hook function.
+7:7-7:25 React Hook "useConditionalHook" is called conditionally. React Hooks must be called in the exact same order in every component render.
+6:5-6:23 React Hook "useConditionalHook" is called conditionally. React Hooks must be called in the exact same order in every component render.
+6:5-6:26 React Hook "useHookInsideCallback" cannot be called inside a callback. React Hooks must be called in a React function component or a custom React Hook function.
+2:21-2:29 React Hook "useState" cannot be called in a class component. React Hooks must be called in a React function component or a custom React Hook function.
+7:5-7:13 React Hook "useState" is called conditionally. React Hooks must be called in the exact same order in every component render.
+4:5-4:19 React Hook "React.useState" cannot be called in a class component. React Hooks must be called in a React function component or a custom React Hook function.
+3:3-3:6 React Hook "use" is called in function "notAComponent" that is neither a React function component nor a custom React Hook function. React component names must start with an uppercase letter. React Hook names must start with the word "use".
+7:3-7:30 React Hook "useHookInsideNormalFunction" is called in function "normalFunctionWithHook" that is neither a React function component nor a custom React Hook function. React component names must start with an uppercase letter. React Hook names must start with the word "use".
+1:47-1:51 React Hook "useB" is called conditionally. React Hooks must be called in the exact same order in every component render.
+1:64-1:68 React Hook "useC" is called conditionally. React Hooks must be called in the exact same order in every component render.
+1:112-1:116 React Hook "useA" is called conditionally. React Hooks must be called in the exact same order in every component render.
+1:131-1:135 React Hook "useB" is called conditionally. React Hooks must be called in the exact same order in every component render. Did you accidentally call a React Hook after an early return?
+8:5-8:12 `onClick` is a function created with React Hook "useEffectEvent", and can only be called from Effects and Effect Events in the same component.
+1:26-1:30 React Hook "useB" cannot be called in a class component. React Hooks must be called in a React function component or a custom React Hook function.
+1:41-1:45 React Hook "useC" cannot be called in a class component. React Hooks must be called in a React function component or a custom React Hook function.
+1:60-1:64 React Hook "useD" cannot be called in a class component. React Hooks must be called in a React function component or a custom React Hook function.
+1:74-1:78 React Hook "useE" cannot be called in a class component. React Hooks must be called in a React function component or a custom React Hook function.
+1:120-1:124 React Hook "useG" cannot be called in a class component. React Hooks must be called in a React function component or a custom React Hook function.
+1:139-1:143 React Hook "useH" cannot be called in a class component. React Hooks must be called in a React function component or a custom React Hook function.
+1:159-1:163 React Hook "useI" cannot be called in a class component. React Hooks must be called in a React function component or a custom React Hook function.
+5:3-5:11 React Hook "useState" is called in function "renderItem" that is neither a React function component nor a custom React Hook function. React component names must start with an uppercase letter. React Hook names must start with the word "use".
+7:7-7:25 React Hook "useConditionalHook" is called conditionally. React Hooks must be called in the exact same order in every component render.
+7:12-7:29 React Hook "useHookInsideLoop" may be executed more than once. Possibly because it is called in a loop. React Hooks must be called in the exact same order in every component render.
+7:26-7:33 `onClick` is a function created with React Hook "useEffectEvent", and can only be called from Effects and Effect Events in the same component. It cannot be assigned to a variable or passed down.
+15:32-15:39 `onClick` is a function created with React Hook "useEffectEvent", and can only be called from Effects and Effect Events in the same component.
+2:27-2:35 React Hook "useState" cannot be called in a class component. React Hooks must be called in a React function component or a custom React Hook function.
+3:3-3:8 React Hook "useId" cannot be called in an async function.
+1:2-1:8 React Hook "useDec" cannot be called at the top level. React Hooks must be called in a React function component or a custom React Hook function.
+1:22-1:28 React Hook "useDec" cannot be called at the top level. React Hooks must be called in a React function component or a custom React Hook function.
+1:37-1:41 React Hook "useB" cannot be called in a class component. React Hooks must be called in a React function component or a custom React Hook function.
+1:47-1:51 React Hook "useB" cannot be called at the top level. React Hooks must be called in a React function component or a custom React Hook function.
+1:49-1:53 React Hook "useB" is called in function "foo.useX" that is neither a React function component nor a custom React Hook function. React component names must start with an uppercase letter. React Hook names must start with the word "use".
+1:83-1:87 React Hook "useC" is called in function "Foo.Bar" that is neither a React function component nor a custom React Hook function. React component names must start with an uppercase letter. React Hook names must start with the word "use".
+7:7-7:28 React Hook "useHookInsideCallback" cannot be called inside a callback. React Hooks must be called in a React function component or a custom React Hook function.
+7:13-7:20 `onClick` is a function created with React Hook "useEffectEvent", and can only be called from Effects and Effect Events in the same component. It cannot be assigned to a variable or passed down.
+4:5-4:17 React Hook "This.useHook" cannot be called in a class component. React Hooks must be called in a React function component or a custom React Hook function.
+5:5-5:18 React Hook "Super.useHook" cannot be called in a class component. React Hooks must be called in a React function component or a custom React Hook function.
+11:3-11:11 React Hook "useState" is called conditionally. React Hooks must be called in the exact same order in every component render. Did you accidentally call a React Hook after an early return?
+6:3-6:11 React Hook "useState" is called conditionally. React Hooks must be called in the exact same order in every component render. Did you accidentally call a React Hook after an early return?
+3:3-3:8 React Hook "useId" cannot be called in an async function.
+6:5-6:13 React Hook "useHook1" may be executed more than once. Possibly because it is called in a loop. React Hooks must be called in the exact same order in every component render.
+8:5-8:13 React Hook "useHook2" may be executed more than once. Possibly because it is called in a loop. React Hooks must be called in the exact same order in every component render.
+3:3-3:6 React Hook "use" cannot be called in an async function.
+1:123-1:127 React Hook "useB" is called in function "f" that is neither a React function component nor a custom React Hook function. React component names must start with an uppercase letter. React Hook names must start with the word "use".
+1:208-1:212 React Hook "useB" cannot be called inside a callback. React Hooks must be called in a React function component or a custom React Hook function.
+11:3-11:11 React Hook "useState" is called conditionally. React Hooks must be called in the exact same order in every component render. Did you accidentally call a React Hook after an early return?
+2:21-2:29 React Hook "useState" cannot be called in a class component. React Hooks must be called in a React function component or a custom React Hook function.
+3:3-3:8 React Hook "useId" is called in function "notAHook" that is neither a React function component nor a custom React Hook function. React component names must start with an uppercase letter. React Hook names must start with the word "use".
+7:13-7:20 `onClick` is a function created with React Hook "useEffectEvent", and can only be called from Effects and Effect Events in the same component. It cannot be assigned to a variable or passed down.
+3:3-3:6 React Hook "use" is called in function "notAComponent" that is neither a React function component nor a custom React Hook function. React component names must start with an uppercase letter. React Hook names must start with the word "use".
+1:62-1:66 React Hook "useB" may be executed more than once. Possibly because it is called in a loop. React Hooks must be called in the exact same order in every component render.
+4:5-4:8 React Hook "use" cannot be called in a class component. React Hooks must be called in a React function component or a custom React Hook function.
+2:15-2:23 React Hook "useState" cannot be called in a class component. React Hooks must be called in a React function component or a custom React Hook function.
+7:5-7:12 React Hook "useHook" is called conditionally. React Hooks must be called in the exact same order in every component render.
+1:1-1:7 React Hook "useTop" cannot be called at the top level. React Hooks must be called in a React function component or a custom React Hook function.
+1:18-1:24 React Hook "useTop" cannot be called at the top level. React Hooks must be called in a React function component or a custom React Hook function.
+1:52-1:56 React Hook "useC" cannot be called at the top level. React Hooks must be called in a React function component or a custom React Hook function.
+1:76-1:80 React Hook "useB" is called in function "g" that is neither a React function component nor a custom React Hook function. React component names must start with an uppercase letter. React Hook names must start with the word "use".
+1:102-1:106 React Hook "useC" is called in function "h" that is neither a React function component nor a custom React Hook function. React component names must start with an uppercase letter. React Hook names must start with the word "use".
+2:14-2:17 React Hook "use" cannot be called at the top level. React Hooks must be called in a React function component or a custom React Hook function.
+6:5-6:18 React Hook "useCustomHook" is called conditionally. React Hooks must be called in the exact same order in every component render.
+6:5-6:13 React Hook "useHook1" may be executed more than once. Possibly because it is called in a loop. React Hooks must be called in the exact same order in every component render.
+8:5-8:13 React Hook "useHook2" may be executed more than once. Possibly because it is called in a loop. React Hooks must be called in the exact same order in every component render.
+2:21-2:29 React Hook "useState" cannot be called in a class component. React Hooks must be called in a React function component or a custom React Hook function.
+11:3-11:11 React Hook "useState" is called conditionally. React Hooks must be called in the exact same order in every component render. Did you accidentally call a React Hook after an early return?
+8:5-8:12 `onClick` is a function created with React Hook "useEffectEvent", and can only be called from Effects and Effect Events in the same component.
+3:3-3:8 React Hook "useId" is called in function "notAHook" that is neither a React function component nor a custom React Hook function. React component names must start with an uppercase letter. React Hook names must start with the word "use".
+6:5-6:18 React Hook "useCustomHook" is called conditionally. React Hooks must be called in the exact same order in every component render.
+6:5-6:18 React Hook "useCustomHook" is called conditionally. React Hooks must be called in the exact same order in every component render.
+5:3-5:19 React Hook "useProbablyAHook" is called in function "notAComponent" that is neither a React function component nor a custom React Hook function. React component names must start with an uppercase letter. React Hook names must start with the word "use".
+7:7-7:15 React Hook "useState" is called in function "handleClick" that is neither a React function component nor a custom React Hook function. React component names must start with an uppercase letter. React Hook names must start with the word "use".
+5:10-5:24 React Hook "useTernaryHook" is called conditionally. React Hooks must be called in the exact same order in every component render.
+3:3-3:11 React Hook "useState" cannot be called in an async function.
+6:5-6:23 React Hook "useConditionalHook" is called conditionally. React Hooks must be called in the exact same order in every component render.
+8:1-8:9 React Hook "useState" cannot be called at the top level. React Hooks must be called in a React function component or a custom React Hook function.
+10:15-10:32 React Hook "React.useCallback" cannot be called at the top level. React Hooks must be called in a React function component or a custom React Hook function.
+12:1-12:14 React Hook "useCustomHook" cannot be called at the top level. React Hooks must be called in a React function component or a custom React Hook function.
+5:21-5:29 React Hook "useState" is called conditionally. React Hooks must be called in the exact same order in every component render.
+6:21-6:29 React Hook "useState" is called conditionally. React Hooks must be called in the exact same order in every component render.
+7:21-7:29 React Hook "useState" is called conditionally. React Hooks must be called in the exact same order in every component render.
+6:5-6:18 React Hook "useCustomHook" is called conditionally. React Hooks must be called in the exact same order in every component render.
+6:5-6:26 React Hook "useHookInsideCallback" cannot be called inside a callback. React Hooks must be called in a React function component or a custom React Hook function.
+6:5-6:32 React Hook "useHookInsideNormalFunction" is called in function "normalFunctionWithConditionalHook" that is neither a React function component nor a custom React Hook function. React component names must start with an uppercase letter. React Hook names must start with the word "use".
+6:5-6:22 React Hook "useHookInsideLoop" may be executed more than once. Possibly because it is called in a loop. React Hooks must be called in the exact same order in every component render.
+4:5-4:19 React Hook "React.useState" cannot be called in a class component. React Hooks must be called in a React function component or a custom React Hook function.
+1:126-1:130 React Hook "useB" cannot be called inside a callback. React Hooks must be called in a React function component or a custom React Hook function.
+6:5-6:26 React Hook "useHookInsideCallback" cannot be called inside a callback. React Hooks must be called in a React function component or a custom React Hook function.
+7:13-7:20 `onClick` is a function created with React Hook "useEffectEvent", and can only be called from Effects and Effect Events in the same component. It cannot be assigned to a variable or passed down.
+2:15-2:23 React Hook "useState" cannot be called in a class component. React Hooks must be called in a React function component or a custom React Hook function.
+11:24-11:35 React Hook "useBasename" cannot be called at the top level. React Hooks must be called in a React function component or a custom React Hook function.
+7:7-7:15 React Hook "useState" is called in function "handleClick" that is neither a React function component nor a custom React Hook function. React component names must start with an uppercase letter. React Hook names must start with the word "use".
+1:53-1:57 React Hook "useB" cannot be called at the top level. React Hooks must be called in a React function component or a custom React Hook function.
+1:104-1:108 React Hook "useD" cannot be called in a class component. React Hooks must be called in a React function component or a custom React Hook function.
+1:136-1:140 React Hook "useE" cannot be called in a class component. React Hooks must be called in a React function component or a custom React Hook function.
+1:146-1:150 React Hook "useF" cannot be called in a class component. React Hooks must be called in a React function component or a custom React Hook function.
+1:25-1:33 React Hook "useState" is called conditionally. React Hooks must be called in the exact same order in every component render. Did you accidentally call a React Hook after an early return?
+1:44-1:48 React Hook "useB" is called conditionally. React Hooks must be called in the exact same order in every component render. Did you accidentally call a React Hook after an early return?
+6:5-6:32 React Hook "useHookInsideNormalFunction" is called in function "normalFunctionWithConditionalHook" that is neither a React function component nor a custom React Hook function. React component names must start with an uppercase letter. React Hook names must start with the word "use".
+3:3-3:6 React Hook "use" is called in function "notAComponent" that is neither a React function component nor a custom React Hook function. React component names must start with an uppercase letter. React Hook names must start with the word "use".
+4:5-4:8 React Hook "use" cannot be called in a try/catch block.
+1:35-1:39 React Hook "useB" is called conditionally. React Hooks must be called in the exact same order in every component render.
+1:52-1:56 React Hook "useC" is called conditionally. React Hooks must be called in the exact same order in every component render. Did you accidentally call a React Hook after an early return?
+1:85-1:89 React Hook "useD" may be executed more than once. Possibly because it is called in a loop. React Hooks must be called in the exact same order in every component render.
+1:95-1:99 React Hook "useE" is called conditionally. React Hooks must be called in the exact same order in every component render.
+6:5-6:33 React Hook "Namespace.useConditionalHook" is called conditionally. React Hooks must be called in the exact same order in every component render.
+1:35-1:39 React Hook "useC" is called conditionally. React Hooks must be called in the exact same order in every component render.
+1:52-1:56 React Hook "useD" is called conditionally. React Hooks must be called in the exact same order in every component render.
+1:78-1:82 React Hook "useF" is called conditionally. React Hooks must be called in the exact same order in every component render.
+6:5-6:22 React Hook "useHookInsideLoop" may be executed more than once. Possibly because it is called in a loop. React Hooks must be called in the exact same order in every component render.
+6:5-6:13 React Hook "useHook1" may be executed more than once. Possibly because it is called in a loop. React Hooks must be called in the exact same order in every component render.
+8:5-8:13 React Hook "useHook2" may be executed more than once. Possibly because it is called in a loop. React Hooks must be called in the exact same order in every component render.
+12:5-12:13 React Hook "useHook3" may be executed more than once. Possibly because it is called in a loop. React Hooks must be called in the exact same order in every component render.
+14:5-14:13 React Hook "useHook4" may be executed more than once. Possibly because it is called in a loop. React Hooks must be called in the exact same order in every component render.
+3:3-3:6 React Hook "use" is called in function "notAComponent" that is neither a React function component nor a custom React Hook function. React component names must start with an uppercase letter. React Hook names must start with the word "use".
+5:8-5:16 React Hook "useHook1" is called conditionally. React Hooks must be called in the exact same order in every component render.
+6:8-6:16 React Hook "useHook2" is called conditionally. React Hooks must be called in the exact same order in every component render.
+5:8-5:16 React Hook "useHook1" is called conditionally. React Hooks must be called in the exact same order in every component render.
+6:8-6:16 React Hook "useHook2" is called conditionally. React Hooks must be called in the exact same order in every component render.
+6:5-6:13 React Hook "useState" is called in function "handleClick" that is neither a React function component nor a custom React Hook function. React component names must start with an uppercase letter. React Hook names must start with the word "use".
+6:5-6:13 React Hook "useHook1" may be executed more than once. Possibly because it is called in a loop. React Hooks must be called in the exact same order in every component render.
+8:5-8:13 React Hook "useHook2" may be executed more than once. Possibly because it is called in a loop. React Hooks must be called in the exact same order in every component render.
+3:3-3:11 React Hook "useState" cannot be called in an async function.
+5:10-5:24 React Hook "useTernaryHook" is called conditionally. React Hooks must be called in the exact same order in every component render.
+6:5-6:13 React Hook "useHook1" may be executed more than once. Possibly because it is called in a loop. React Hooks must be called in the exact same order in every component render.
+8:5-8:13 React Hook "useHook2" may be executed more than once. Possibly because it is called in a loop. React Hooks must be called in the exact same order in every component render.
+11:5-11:13 React Hook "useHook3" may be executed more than once. Possibly because it is called in a loop. React Hooks must be called in the exact same order in every component render.
+13:5-13:13 React Hook "useHook4" may be executed more than once. Possibly because it is called in a loop. React Hooks must be called in the exact same order in every component render.
+5:8-5:16 React Hook "useHook1" is called conditionally. React Hooks must be called in the exact same order in every component render.
+6:8-6:16 React Hook "useHook2" is called conditionally. React Hooks must be called in the exact same order in every component render.
+3:3-3:8 React Hook "useId" cannot be called in an async function.
+2:15-2:23 React Hook "useState" cannot be called in a class component. React Hooks must be called in a React function component or a custom React Hook function.
+2:27-2:35 React Hook "useState" cannot be called in a class component. React Hooks must be called in a React function component or a custom React Hook function.
+6:5-6:23 React Hook "useConditionalHook" is called conditionally. React Hooks must be called in the exact same order in every component render.
+11:3-11:11 React Hook "useState" is called conditionally. React Hooks must be called in the exact same order in every component render. Did you accidentally call a React Hook after an early return?
+6:5-6:23 React Hook "useConditionalHook" is called conditionally. React Hooks must be called in the exact same order in every component render.
+4:3-4:30 React Hook "useHookInsideNormalFunction" is called in function "_normalFunctionWithHook" that is neither a React function component nor a custom React Hook function. React component names must start with an uppercase letter. React Hook names must start with the word "use".
+7:3-7:30 React Hook "useHookInsideNormalFunction" is called in function "_useNotAHook" that is neither a React function component nor a custom React Hook function. React component names must start with an uppercase letter. React Hook names must start with the word "use".
+11:24-11:35 React Hook "useBasename" cannot be called at the top level. React Hooks must be called in a React function component or a custom React Hook function.
+7:7-7:25 React Hook "useConditionalHook" is called conditionally. React Hooks must be called in the exact same order in every component render.
+2:51-2:55 React Hook "useB" may be executed more than once. Possibly because it is called in a loop. React Hooks must be called in the exact same order in every component render.
+2:76-2:80 React Hook "useD" may be executed more than once. Possibly because it is called in a loop. React Hooks must be called in the exact same order in every component render.
+6:26-6:33 `onClick` is a function created with React Hook "useEffectEvent", and can only be called from Effects and Effect Events in the same component. It cannot be assigned to a variable or passed down.
+5:3-5:11 React Hook "useState" is called in function "renderItem" that is neither a React function component nor a custom React Hook function. React component names must start with an uppercase letter. React Hook names must start with the word "use".
+1:37-1:41 React Hook "useB" is called conditionally. React Hooks must be called in the exact same order in every component render.
+1:61-1:65 React Hook "useC" is called conditionally. React Hooks must be called in the exact same order in every component render. Did you accidentally call a React Hook after an early return?
+1:77-1:81 React Hook "useD" is called conditionally. React Hooks must be called in the exact same order in every component render. Did you accidentally call a React Hook after an early return?
+5:8-5:16 React Hook "useHook1" is called conditionally. React Hooks must be called in the exact same order in every component render.
+6:8-6:16 React Hook "useHook2" is called conditionally. React Hooks must be called in the exact same order in every component render.
+2:1-2:9 React Hook "Hook.use" cannot be called at the top level. React Hooks must be called in a React function component or a custom React Hook function.
+4:1-4:14 React Hook "Hook.useState" cannot be called at the top level. React Hooks must be called in a React function component or a custom React Hook function.
+6:1-6:11 React Hook "Hook.use42" cannot be called at the top level. React Hooks must be called in a React function component or a custom React Hook function.
+7:1-7:13 React Hook "Hook.useHook" cannot be called at the top level. React Hooks must be called in a React function component or a custom React Hook function.
+6:5-6:32 React Hook "useHookInsideNormalFunction" is called in function "normalFunctionWithConditionalHook" that is neither a React function component nor a custom React Hook function. React component names must start with an uppercase letter. React Hook names must start with the word "use".
+6:5-6:33 React Hook "Namespace.useConditionalHook" is called conditionally. React Hooks must be called in the exact same order in every component render.
+6:3-6:11 React Hook "useState" is called conditionally. React Hooks must be called in the exact same order in every component render. Did you accidentally call a React Hook after an early return?
+4:5-4:19 React Hook "React.useState" cannot be called in a class component. React Hooks must be called in a React function component or a custom React Hook function.
+1:1-1:15 React Hook "React.useState" cannot be called at the top level. React Hooks must be called in a React function component or a custom React Hook function.
+1:19-1:27 React Hook "Foo.useB" cannot be called at the top level. React Hooks must be called in a React function component or a custom React Hook function.
+1:69-1:72 React Hook "use" cannot be called at the top level. React Hooks must be called in a React function component or a custom React Hook function.
+1:76-1:80 React Hook "use2" cannot be called at the top level. React Hooks must be called in a React function component or a custom React Hook function.
+1:100-1:109 React Hook "Foo?.useB" cannot be called at the top level. React Hooks must be called in a React function component or a custom React Hook function.
+1:113-1:117 React Hook "useB" cannot be called at the top level. React Hooks must be called in a React function component or a custom React Hook function.
+1:124-1:128 React Hook "useB" cannot be called at the top level. React Hooks must be called in a React function component or a custom React Hook function.
+6:5-6:13 React Hook "useHook1" may be executed more than once. Possibly because it is called in a loop. React Hooks must be called in the exact same order in every component render.
+8:5-8:13 React Hook "useHook2" may be executed more than once. Possibly because it is called in a loop. React Hooks must be called in the exact same order in every component render.
+1:22-1:26 React Hook "useB" cannot be called in an async function.
+1:36-1:40 React Hook "useC" cannot be called in an async function.
+2:52-2:56 React Hook "useB" may be executed more than once. Possibly because it is called in a loop. React Hooks must be called in the exact same order in every component render.
+2:52-2:56 React Hook "useB" cannot be called in an async function.
+3:52-3:56 React Hook "useC" is called conditionally. React Hooks must be called in the exact same order in every component render.
+7:5-7:12 React Hook "useHook" is called conditionally. React Hooks must be called in the exact same order in every component render.
+7:26-7:33 `onClick` is a function created with React Hook "useEffectEvent", and can only be called from Effects and Effect Events in the same component. It cannot be assigned to a variable or passed down.
+15:32-15:39 `onClick` is a function created with React Hook "useEffectEvent", and can only be called from Effects and Effect Events in the same component.
+6:5-6:23 React Hook "useConditionalHook" is called conditionally. React Hooks must be called in the exact same order in every component render.
+2:15-2:23 React Hook "useState" cannot be called in a class component. React Hooks must be called in a React function component or a custom React Hook function.
+6:5-6:22 React Hook "useHookInsideLoop" may be executed more than once. Possibly because it is called in a loop. React Hooks must be called in the exact same order in every component render.
+6:5-6:13 React Hook "useState" is called in function "handleClick" that is neither a React function component nor a custom React Hook function. React component names must start with an uppercase letter. React Hook names must start with the word "use".
+6:5-6:13 React Hook "useHook1" may be executed more than once. Possibly because it is called in a loop. React Hooks must be called in the exact same order in every component render.
+8:5-8:13 React Hook "useHook2" may be executed more than once. Possibly because it is called in a loop. React Hooks must be called in the exact same order in every component render.
+11:5-11:13 React Hook "useHook3" may be executed more than once. Possibly because it is called in a loop. React Hooks must be called in the exact same order in every component render.
+13:5-13:13 React Hook "useHook4" may be executed more than once. Possibly because it is called in a loop. React Hooks must be called in the exact same order in every component render.
+6:5-6:32 React Hook "useHookInsideNormalFunction" is called in function "normalFunctionWithConditionalHook" that is neither a React function component nor a custom React Hook function. React component names must start with an uppercase letter. React Hook names must start with the word "use".
+6:5-6:26 React Hook "useHookInsideCallback" cannot be called inside a callback. React Hooks must be called in a React function component or a custom React Hook function.
+7:5-7:12 React Hook "useHook" is called conditionally. React Hooks must be called in the exact same order in every component render.
+7:3-7:30 React Hook "useHookInsideNormalFunction" is called in function "normalFunctionWithHook" that is neither a React function component nor a custom React Hook function. React component names must start with an uppercase letter. React Hook names must start with the word "use".
+6:5-6:13 React Hook "useHook1" may be executed more than once. Possibly because it is called in a loop. React Hooks must be called in the exact same order in every component render.
+8:5-8:13 React Hook "useHook2" may be executed more than once. Possibly because it is called in a loop. React Hooks must be called in the exact same order in every component render.
+12:5-12:13 React Hook "useHook3" may be executed more than once. Possibly because it is called in a loop. React Hooks must be called in the exact same order in every component render.
+14:5-14:13 React Hook "useHook4" may be executed more than once. Possibly because it is called in a loop. React Hooks must be called in the exact same order in every component render.
+7:5-7:13 React Hook "useState" is called conditionally. React Hooks must be called in the exact same order in every component render.
+6:5-6:18 React Hook "useCustomHook" is called conditionally. React Hooks must be called in the exact same order in every component render.
+2:14-2:17 React Hook "use" cannot be called at the top level. React Hooks must be called in a React function component or a custom React Hook function.
+2:14-2:17 React Hook "use" cannot be called at the top level. React Hooks must be called in a React function component or a custom React Hook function.
+7:7-7:30 React Hook "FooStore.useFeatureFlag" cannot be called in a class component. React Hooks must be called in a React function component or a custom React Hook function.
+1:56-1:60 React Hook "useD" is called conditionally. React Hooks must be called in the exact same order in every component render.
+7:12-7:29 React Hook "useHookInsideLoop" may be executed more than once. Possibly because it is called in a loop. React Hooks must be called in the exact same order in every component render.
+2:1-2:9 React Hook "Hook.use" cannot be called at the top level. React Hooks must be called in a React function component or a custom React Hook function.
+4:1-4:14 React Hook "Hook.useState" cannot be called at the top level. React Hooks must be called in a React function component or a custom React Hook function.
+6:1-6:11 React Hook "Hook.use42" cannot be called at the top level. React Hooks must be called in a React function component or a custom React Hook function.
+7:1-7:13 React Hook "Hook.useHook" cannot be called at the top level. React Hooks must be called in a React function component or a custom React Hook function.
+3:3-3:8 React Hook "useId" is called in function "notAHook" that is neither a React function component nor a custom React Hook function. React component names must start with an uppercase letter. React Hook names must start with the word "use".
+8:28-8:35 `onClick` is a function created with React Hook "useEffectEvent", and can only be called from Effects and Effect Events in the same component.
+10:38-10:45 `onClick` is a function created with React Hook "useEffectEvent", and can only be called from Effects and Effect Events in the same component.
+12:20-12:27 `onClick` is a function created with React Hook "useEffectEvent", and can only be called from Effects and Effect Events in the same component. It cannot be assigned to a variable or passed down.
+15:21-15:28 `onClick` is a function created with React Hook "useEffectEvent", and can only be called from Effects and Effect Events in the same component. It cannot be assigned to a variable or passed down.
+4:5-4:8 React Hook "use" cannot be called in a class component. React Hooks must be called in a React function component or a custom React Hook function.
+7:7-7:30 React Hook "FooStore.useFeatureFlag" cannot be called in a class component. React Hooks must be called in a React function component or a custom React Hook function.
+6:10-6:14 React Hook "useB" is called conditionally. React Hooks must be called in the exact same order in every component render.
+7:44-7:48 React Hook "useB" is called conditionally. React Hooks must be called in the exact same order in every component render.
+3:3-3:8 React Hook "useId" cannot be called in an async function.
+4:3-4:14 React Hook "React.useId" cannot be called in an async function.
+7:3-7:30 React Hook "useHookInsideNormalFunction" is called in function "normalFunctionWithHook" that is neither a React function component nor a custom React Hook function. React component names must start with an uppercase letter. React Hook names must start with the word "use".
+6:5-6:8 React Hook "use" cannot be called in a try/catch block.
+7:13-7:20 `onClick` is a function created with React Hook "useEffectEvent", and can only be called from Effects and Effect Events in the same component. It cannot be assigned to a variable or passed down.
+3:3-3:8 React Hook "useId" is called in function "notAHook" that is neither a React function component nor a custom React Hook function. React component names must start with an uppercase letter. React Hook names must start with the word "use".
+8:28-8:35 `onClick` is a function created with React Hook "useEffectEvent", and can only be called from Effects and Effect Events in the same component.
+10:38-10:45 `onClick` is a function created with React Hook "useEffectEvent", and can only be called from Effects and Effect Events in the same component.
+12:20-12:27 `onClick` is a function created with React Hook "useEffectEvent", and can only be called from Effects and Effect Events in the same component. It cannot be assigned to a variable or passed down.
+15:21-15:28 `onClick` is a function created with React Hook "useEffectEvent", and can only be called from Effects and Effect Events in the same component. It cannot be assigned to a variable or passed down.
+1:27-1:35 React Hook "useState" is called conditionally. React Hooks must be called in the exact same order in every component render.
+1:53-1:57 React Hook "useB" is called conditionally. React Hooks must be called in the exact same order in every component render.
+6:26-6:33 `onClick` is a function created with React Hook "useEffectEvent", and can only be called from Effects and Effect Events in the same component. It cannot be assigned to a variable or passed down.
+8:5-8:12 `onClick` is a function created with React Hook "useEffectEvent", and can only be called from Effects and Effect Events in the same component.
+3:3-3:8 React Hook "useId" cannot be called in an async function.
+4:3-4:14 React Hook "React.useId" cannot be called in an async function.
+1:48-1:52 React Hook "useC" is called in function "y" that is neither a React function component nor a custom React Hook function. React component names must start with an uppercase letter. React Hook names must start with the word "use".
+1:83-1:87 React Hook "useE" is called in function "w" that is neither a React function component nor a custom React Hook function. React component names must start with an uppercase letter. React Hook names must start with the word "use".
+1:132-1:136 React Hook "useG" is called in function "'useQ'" that is neither a React function component nor a custom React Hook function. React component names must start with an uppercase letter. React Hook names must start with the word "use".
+11:24-11:35 React Hook "useBasename" cannot be called at the top level. React Hooks must be called in a React function component or a custom React Hook function.
+4:26-6:5 React Hook "useEffectEvent" can only be called at the top level of your component. It cannot be passed down.
+6:5-6:23 React Hook "useConditionalHook" is called conditionally. React Hooks must be called in the exact same order in every component render.
+2:27-2:35 React Hook "useState" cannot be called in a class component. React Hooks must be called in a React function component or a custom React Hook function.
+6:5-6:13 React Hook "useHook1" may be executed more than once. Possibly because it is called in a loop. React Hooks must be called in the exact same order in every component render.
+8:5-8:13 React Hook "useHook2" may be executed more than once. Possibly because it is called in a loop. React Hooks must be called in the exact same order in every component render.
+11:5-11:13 React Hook "useHook3" may be executed more than once. Possibly because it is called in a loop. React Hooks must be called in the exact same order in every component render.
+13:5-13:13 React Hook "useHook4" may be executed more than once. Possibly because it is called in a loop. React Hooks must be called in the exact same order in every component render.
+7:7-7:15 React Hook "useState" is called in function "handleClick" that is neither a React function component nor a custom React Hook function. React component names must start with an uppercase letter. React Hook names must start with the word "use".
+8:1-8:9 React Hook "useState" cannot be called at the top level. React Hooks must be called in a React function component or a custom React Hook function.
+10:15-10:32 React Hook "React.useCallback" cannot be called at the top level. React Hooks must be called in a React function component or a custom React Hook function.
+12:1-12:14 React Hook "useCustomHook" cannot be called at the top level. React Hooks must be called in a React function component or a custom React Hook function.
+4:26-6:5 React Hook "useEffectEvent" can only be called at the top level of your component. It cannot be passed down.
+3:3-3:8 React Hook "useId" is called in function "notAHook" that is neither a React function component nor a custom React Hook function. React component names must start with an uppercase letter. React Hook names must start with the word "use".
+11:3-11:11 React Hook "useState" is called conditionally. React Hooks must be called in the exact same order in every component render. Did you accidentally call a React Hook after an early return?
+6:5-6:8 React Hook "use" cannot be called in a try/catch block.
+7:7-7:15 React Hook "useState" is called in function "handleClick" that is neither a React function component nor a custom React Hook function. React component names must start with an uppercase letter. React Hook names must start with the word "use".
+6:5-6:23 React Hook "useConditionalHook" is called conditionally. React Hooks must be called in the exact same order in every component render.
+7:16-7:24 React Hook "useState" is called in function "a" that is neither a React function component nor a custom React Hook function. React component names must start with an uppercase letter. React Hook names must start with the word "use".
+8:33-8:41 React Hook "useState" is called in function "b" that is neither a React function component nor a custom React Hook function. React component names must start with an uppercase letter. React Hook names must start with the word "use".
+9:19-9:27 React Hook "useState" is called in function "c" that is neither a React function component nor a custom React Hook function. React component names must start with an uppercase letter. React Hook names must start with the word "use".
+10:15-10:23 React Hook "useState" is called in function "d" that is neither a React function component nor a custom React Hook function. React component names must start with an uppercase letter. React Hook names must start with the word "use".
+11:13-11:21 React Hook "useState" is called in function "e" that is neither a React function component nor a custom React Hook function. React component names must start with an uppercase letter. React Hook names must start with the word "use".
+12:14-12:22 React Hook "useState" is called in function "f" that is neither a React function component nor a custom React Hook function. React component names must start with an uppercase letter. React Hook names must start with the word "use".
+13:9-13:17 React Hook "useState" is called in function "g" that is neither a React function component nor a custom React Hook function. React component names must start with an uppercase letter. React Hook names must start with the word "use".
+14:20-14:28 React Hook "useState" is called in function "j" that is neither a React function component nor a custom React Hook function. React component names must start with an uppercase letter. React Hook names must start with the word "use".
+15:15-15:23 React Hook "useState" is called in function "k" that is neither a React function component nor a custom React Hook function. React component names must start with an uppercase letter. React Hook names must start with the word "use".
+3:3-3:11 React Hook "useState" cannot be called in an async function.
+2:27-2:35 React Hook "useState" cannot be called in a class component. React Hooks must be called in a React function component or a custom React Hook function.
+7:3-7:30 React Hook "useHookInsideNormalFunction" is called in function "normalFunctionWithHook" that is neither a React function component nor a custom React Hook function. React component names must start with an uppercase letter. React Hook names must start with the word "use".
+6:5-6:23 React Hook "useConditionalHook" is called conditionally. React Hooks must be called in the exact same order in every component render.
+2:1-2:14 React Hook "Hook.useState" cannot be called at the top level. React Hooks must be called in a React function component or a custom React Hook function.
+4:1-4:11 React Hook "Hook.use42" cannot be called at the top level. React Hooks must be called in a React function component or a custom React Hook function.
+5:1-5:13 React Hook "Hook.useHook" cannot be called at the top level. React Hooks must be called in a React function component or a custom React Hook function.
+3:3-3:6 React Hook "use" cannot be called in an async function.
+2:21-2:29 React Hook "useState" cannot be called in a class component. React Hooks must be called in a React function component or a custom React Hook function.
+6:5-6:22 React Hook "useHookInsideLoop" may be executed more than once. Possibly because it is called in a loop. React Hooks must be called in the exact same order in every component render.
+11:26-11:33 `onClick` is a function created with React Hook "useEffectEvent", and can only be called from Effects and Effect Events in the same component. It cannot be assigned to a variable or passed down.
+7:16-7:24 React Hook "useState" is called in function "a" that is neither a React function component nor a custom React Hook function. React component names must start with an uppercase letter. React Hook names must start with the word "use".
+8:33-8:41 React Hook "useState" is called in function "b" that is neither a React function component nor a custom React Hook function. React component names must start with an uppercase letter. React Hook names must start with the word "use".
+9:19-9:27 React Hook "useState" is called in function "c" that is neither a React function component nor a custom React Hook function. React component names must start with an uppercase letter. React Hook names must start with the word "use".
+10:15-10:23 React Hook "useState" is called in function "d" that is neither a React function component nor a custom React Hook function. React component names must start with an uppercase letter. React Hook names must start with the word "use".
+11:13-11:21 React Hook "useState" is called in function "e" that is neither a React function component nor a custom React Hook function. React component names must start with an uppercase letter. React Hook names must start with the word "use".
+12:14-12:22 React Hook "useState" is called in function "f" that is neither a React function component nor a custom React Hook function. React component names must start with an uppercase letter. React Hook names must start with the word "use".
+13:9-13:17 React Hook "useState" is called in function "g" that is neither a React function component nor a custom React Hook function. React component names must start with an uppercase letter. React Hook names must start with the word "use".
+14:20-14:28 React Hook "useState" is called in function "j" that is neither a React function component nor a custom React Hook function. React component names must start with an uppercase letter. React Hook names must start with the word "use".
+15:15-15:23 React Hook "useState" is called in function "k" that is neither a React function component nor a custom React Hook function. React component names must start with an uppercase letter. React Hook names must start with the word "use".
+11:3-11:11 React Hook "useState" is called conditionally. React Hooks must be called in the exact same order in every component render. Did you accidentally call a React Hook after an early return?
+5:3-5:19 React Hook "useProbablyAHook" is called in function "notAComponent" that is neither a React function component nor a custom React Hook function. React component names must start with an uppercase letter. React Hook names must start with the word "use".
+8:5-8:12 `onClick` is a function created with React Hook "useEffectEvent", and can only be called from Effects and Effect Events in the same component.
+7:12-7:29 React Hook "useHookInsideLoop" may be executed more than once. Possibly because it is called in a loop. React Hooks must be called in the exact same order in every component render.
+8:5-8:12 `onClick` is a function created with React Hook "useEffectEvent", and can only be called from Effects and Effect Events in the same component.
+1:80-1:84 React Hook "useD" is called conditionally. React Hooks must be called in the exact same order in every component render. Did you accidentally call a React Hook after an early return?
+4:3-4:30 React Hook "useHookInsideNormalFunction" is called in function "_normalFunctionWithHook" that is neither a React function component nor a custom React Hook function. React component names must start with an uppercase letter. React Hook names must start with the word "use".
+7:3-7:30 React Hook "useHookInsideNormalFunction" is called in function "_useNotAHook" that is neither a React function component nor a custom React Hook function. React component names must start with an uppercase letter. React Hook names must start with the word "use".
+6:5-6:13 React Hook "useHook1" may be executed more than once. Possibly because it is called in a loop. React Hooks must be called in the exact same order in every component render.
+8:5-8:13 React Hook "useHook2" may be executed more than once. Possibly because it is called in a loop. React Hooks must be called in the exact same order in every component render.
+12:5-12:13 React Hook "useHook3" may be executed more than once. Possibly because it is called in a loop. React Hooks must be called in the exact same order in every component render.
+14:5-14:13 React Hook "useHook4" may be executed more than once. Possibly because it is called in a loop. React Hooks must be called in the exact same order in every component render.
+1:70-1:74 React Hook "useE" is called in function "e" that is neither a React function component nor a custom React Hook function. React component names must start with an uppercase letter. React Hook names must start with the word "use".
+7:7-7:25 React Hook "useConditionalHook" is called conditionally. React Hooks must be called in the exact same order in every component render.
+11:3-11:11 React Hook "useState" is called conditionally. React Hooks must be called in the exact same order in every component render. Did you accidentally call a React Hook after an early return?
+6:5-6:23 React Hook "useConditionalHook" is called conditionally. React Hooks must be called in the exact same order in every component render.
+8:1-8:9 React Hook "useState" cannot be called at the top level. React Hooks must be called in a React function component or a custom React Hook function.
+10:15-10:32 React Hook "React.useCallback" cannot be called at the top level. React Hooks must be called in a React function component or a custom React Hook function.
+12:1-12:14 React Hook "useCustomHook" cannot be called at the top level. React Hooks must be called in a React function component or a custom React Hook function.
+7:12-7:29 React Hook "useHookInsideLoop" may be executed more than once. Possibly because it is called in a loop. React Hooks must be called in the exact same order in every component render.
+8:28-8:35 `onClick` is a function created with React Hook "useEffectEvent", and can only be called from Effects and Effect Events in the same component.
+10:38-10:45 `onClick` is a function created with React Hook "useEffectEvent", and can only be called from Effects and Effect Events in the same component.
+12:20-12:27 `onClick` is a function created with React Hook "useEffectEvent", and can only be called from Effects and Effect Events in the same component. It cannot be assigned to a variable or passed down.
+15:21-15:28 `onClick` is a function created with React Hook "useEffectEvent", and can only be called from Effects and Effect Events in the same component. It cannot be assigned to a variable or passed down.
+6:26-6:33 `onClick` is a function created with React Hook "useEffectEvent", and can only be called from Effects and Effect Events in the same component. It cannot be assigned to a variable or passed down.
+6:5-6:13 React Hook "useState" is called in function "handleClick" that is neither a React function component nor a custom React Hook function. React component names must start with an uppercase letter. React Hook names must start with the word "use".
+4:26-6:5 React Hook "useEffectEvent" can only be called at the top level of your component. It cannot be passed down.
+3:3-3:6 React Hook "use" cannot be called in an async function.
+7:7-7:28 React Hook "useHookInsideCallback" cannot be called inside a callback. React Hooks must be called in a React function component or a custom React Hook function.
+5:21-5:29 React Hook "useState" is called conditionally. React Hooks must be called in the exact same order in every component render.
+6:21-6:29 React Hook "useState" is called conditionally. React Hooks must be called in the exact same order in every component render.
+7:21-7:29 React Hook "useState" is called conditionally. React Hooks must be called in the exact same order in every component render.
+7:16-7:24 React Hook "useState" is called in function "a" that is neither a React function component nor a custom React Hook function. React component names must start with an uppercase letter. React Hook names must start with the word "use".
+8:33-8:41 React Hook "useState" is called in function "b" that is neither a React function component nor a custom React Hook function. React component names must start with an uppercase letter. React Hook names must start with the word "use".
+9:19-9:27 React Hook "useState" is called in function "c" that is neither a React function component nor a custom React Hook function. React component names must start with an uppercase letter. React Hook names must start with the word "use".
+10:15-10:23 React Hook "useState" is called in function "d" that is neither a React function component nor a custom React Hook function. React component names must start with an uppercase letter. React Hook names must start with the word "use".
+11:13-11:21 React Hook "useState" is called in function "e" that is neither a React function component nor a custom React Hook function. React component names must start with an uppercase letter. React Hook names must start with the word "use".
+12:14-12:22 React Hook "useState" is called in function "f" that is neither a React function component nor a custom React Hook function. React component names must start with an uppercase letter. React Hook names must start with the word "use".
+13:9-13:17 React Hook "useState" is called in function "g" that is neither a React function component nor a custom React Hook function. React component names must start with an uppercase letter. React Hook names must start with the word "use".
+14:20-14:28 React Hook "useState" is called in function "j" that is neither a React function component nor a custom React Hook function. React component names must start with an uppercase letter. React Hook names must start with the word "use".
+15:15-15:23 React Hook "useState" is called in function "k" that is neither a React function component nor a custom React Hook function. React component names must start with an uppercase letter. React Hook names must start with the word "use".
+6:5-6:26 React Hook "useHookInsideCallback" cannot be called inside a callback. React Hooks must be called in a React function component or a custom React Hook function.
+7:7-7:28 React Hook "useHookInsideCallback" cannot be called inside a callback. React Hooks must be called in a React function component or a custom React Hook function.
+6:5-6:13 React Hook "useHook1" may be executed more than once. Possibly because it is called in a loop. React Hooks must be called in the exact same order in every component render.
+8:5-8:13 React Hook "useHook2" may be executed more than once. Possibly because it is called in a loop. React Hooks must be called in the exact same order in every component render.
+8:1-8:9 React Hook "useState" cannot be called at the top level. React Hooks must be called in a React function component or a custom React Hook function.
+10:15-10:32 React Hook "React.useCallback" cannot be called at the top level. React Hooks must be called in a React function component or a custom React Hook function.
+12:1-12:14 React Hook "useCustomHook" cannot be called at the top level. React Hooks must be called in a React function component or a custom React Hook function.
+7:12-7:29 React Hook "useHookInsideLoop" may be executed more than once. Possibly because it is called in a loop. React Hooks must be called in the exact same order in every component render.
+11:24-11:35 React Hook "useBasename" cannot be called at the top level. React Hooks must be called in a React function component or a custom React Hook function.
+6:5-6:22 React Hook "useHookInsideLoop" may be executed more than once. Possibly because it is called in a loop. React Hooks must be called in the exact same order in every component render.
+5:3-5:19 React Hook "useProbablyAHook" is called in function "notAComponent" that is neither a React function component nor a custom React Hook function. React component names must start with an uppercase letter. React Hook names must start with the word "use".
+6:5-6:22 React Hook "useHookInsideLoop" may be executed more than once. Possibly because it is called in a loop. React Hooks must be called in the exact same order in every component render.
+6:3-6:11 React Hook "useState" is called conditionally. React Hooks must be called in the exact same order in every component render. Did you accidentally call a React Hook after an early return?
+7:5-7:12 React Hook "useHook" is called conditionally. React Hooks must be called in the exact same order in every component render.
+6:5-6:26 React Hook "useHookInsideCallback" cannot be called inside a callback. React Hooks must be called in a React function component or a custom React Hook function.
+4:26-6:5 React Hook "useEffectEvent" can only be called at the top level of your component. It cannot be passed down.
+6:5-6:26 React Hook "useHookInsideCallback" cannot be called inside a callback. React Hooks must be called in a React function component or a custom React Hook function.
+5:3-5:19 React Hook "useProbablyAHook" is called in function "notAComponent" that is neither a React function component nor a custom React Hook function. React component names must start with an uppercase letter. React Hook names must start with the word "use".
+2:21-2:29 React Hook "useState" cannot be called in a class component. React Hooks must be called in a React function component or a custom React Hook function.
+7:7-7:30 React Hook "FooStore.useFeatureFlag" cannot be called in a class component. React Hooks must be called in a React function component or a custom React Hook function.
+7:26-7:33 `onClick` is a function created with React Hook "useEffectEvent", and can only be called from Effects and Effect Events in the same component. It cannot be assigned to a variable or passed down.
+15:32-15:39 `onClick` is a function created with React Hook "useEffectEvent", and can only be called from Effects and Effect Events in the same component.
+2:1-2:9 React Hook "Hook.use" cannot be called at the top level. React Hooks must be called in a React function component or a custom React Hook function.
+4:1-4:14 React Hook "Hook.useState" cannot be called at the top level. React Hooks must be called in a React function component or a custom React Hook function.
+6:1-6:11 React Hook "Hook.use42" cannot be called at the top level. React Hooks must be called in a React function component or a custom React Hook function.
+7:1-7:13 React Hook "Hook.useHook" cannot be called at the top level. React Hooks must be called in a React function component or a custom React Hook function.
+4:3-4:30 React Hook "useHookInsideNormalFunction" is called in function "_normalFunctionWithHook" that is neither a React function component nor a custom React Hook function. React component names must start with an uppercase letter. React Hook names must start with the word "use".
+7:3-7:30 React Hook "useHookInsideNormalFunction" is called in function "_useNotAHook" that is neither a React function component nor a custom React Hook function. React component names must start with an uppercase letter. React Hook names must start with the word "use".
+11:24-11:35 React Hook "useBasename" cannot be called at the top level. React Hooks must be called in a React function component or a custom React Hook function.
+7:16-7:24 React Hook "useState" is called in function "a" that is neither a React function component nor a custom React Hook function. React component names must start with an uppercase letter. React Hook names must start with the word "use".
+8:33-8:41 React Hook "useState" is called in function "b" that is neither a React function component nor a custom React Hook function. React component names must start with an uppercase letter. React Hook names must start with the word "use".
+9:19-9:27 React Hook "useState" is called in function "c" that is neither a React function component nor a custom React Hook function. React component names must start with an uppercase letter. React Hook names must start with the word "use".
+10:15-10:23 React Hook "useState" is called in function "d" that is neither a React function component nor a custom React Hook function. React component names must start with an uppercase letter. React Hook names must start with the word "use".
+11:13-11:21 React Hook "useState" is called in function "e" that is neither a React function component nor a custom React Hook function. React component names must start with an uppercase letter. React Hook names must start with the word "use".
+12:14-12:22 React Hook "useState" is called in function "f" that is neither a React function component nor a custom React Hook function. React component names must start with an uppercase letter. React Hook names must start with the word "use".
+13:9-13:17 React Hook "useState" is called in function "g" that is neither a React function component nor a custom React Hook function. React component names must start with an uppercase letter. React Hook names must start with the word "use".
+14:20-14:28 React Hook "useState" is called in function "j" that is neither a React function component nor a custom React Hook function. React component names must start with an uppercase letter. React Hook names must start with the word "use".
+15:15-15:23 React Hook "useState" is called in function "k" that is neither a React function component nor a custom React Hook function. React component names must start with an uppercase letter. React Hook names must start with the word "use".
+6:5-6:26 React Hook "useHookInsideCallback" cannot be called inside a callback. React Hooks must be called in a React function component or a custom React Hook function.
+6:5-6:13 React Hook "useHook1" may be executed more than once. Possibly because it is called in a loop. React Hooks must be called in the exact same order in every component render.
+8:5-8:13 React Hook "useHook2" may be executed more than once. Possibly because it is called in a loop. React Hooks must be called in the exact same order in every component render.
+11:5-11:13 React Hook "useHook3" may be executed more than once. Possibly because it is called in a loop. React Hooks must be called in the exact same order in every component render.
+13:5-13:13 React Hook "useHook4" may be executed more than once. Possibly because it is called in a loop. React Hooks must be called in the exact same order in every component render.
+6:5-6:8 React Hook "use" cannot be called in a try/catch block.
+6:5-6:18 React Hook "useCustomHook" is called conditionally. React Hooks must be called in the exact same order in every component render.
+6:5-6:26 React Hook "useHookInsideCallback" cannot be called inside a callback. React Hooks must be called in a React function component or a custom React Hook function.
+2:1-2:14 React Hook "Hook.useState" cannot be called at the top level. React Hooks must be called in a React function component or a custom React Hook function.
+4:1-4:11 React Hook "Hook.use42" cannot be called at the top level. React Hooks must be called in a React function component or a custom React Hook function.
+5:1-5:13 React Hook "Hook.useHook" cannot be called at the top level. React Hooks must be called in a React function component or a custom React Hook function.
+6:5-6:13 React Hook "useHook1" may be executed more than once. Possibly because it is called in a loop. React Hooks must be called in the exact same order in every component render.
+8:5-8:13 React Hook "useHook2" may be executed more than once. Possibly because it is called in a loop. React Hooks must be called in the exact same order in every component render.
+3:3-3:8 React Hook "useId" cannot be called in an async function.
+4:3-4:14 React Hook "React.useId" cannot be called in an async function.
+8:5-8:12 `onClick` is a function created with React Hook "useEffectEvent", and can only be called from Effects and Effect Events in the same component.
+6:5-6:18 React Hook "useCustomHook" is called conditionally. React Hooks must be called in the exact same order in every component render.
+6:5-6:13 React Hook "useHook1" may be executed more than once. Possibly because it is called in a loop. React Hooks must be called in the exact same order in every component render.
+8:5-8:13 React Hook "useHook2" may be executed more than once. Possibly because it is called in a loop. React Hooks must be called in the exact same order in every component render.
+12:5-12:13 React Hook "useHook3" may be executed more than once. Possibly because it is called in a loop. React Hooks must be called in the exact same order in every component render.
+14:5-14:13 React Hook "useHook4" may be executed more than once. Possibly because it is called in a loop. React Hooks must be called in the exact same order in every component render.
+7:7-7:25 React Hook "useConditionalHook" is called conditionally. React Hooks must be called in the exact same order in every component render.
+7:5-7:13 React Hook "useState" is called conditionally. React Hooks must be called in the exact same order in every component render.
+6:26-6:33 `onClick` is a function created with React Hook "useEffectEvent", and can only be called from Effects and Effect Events in the same component. It cannot be assigned to a variable or passed down.
+6:5-6:18 React Hook "useCustomHook" is called conditionally. React Hooks must be called in the exact same order in every component render.
+5:10-5:24 React Hook "useTernaryHook" is called conditionally. React Hooks must be called in the exact same order in every component render.
+2:1-2:9 React Hook "Hook.use" cannot be called at the top level. React Hooks must be called in a React function component or a custom React Hook function.
+4:1-4:14 React Hook "Hook.useState" cannot be called at the top level. React Hooks must be called in a React function component or a custom React Hook function.
+6:1-6:11 React Hook "Hook.use42" cannot be called at the top level. React Hooks must be called in a React function component or a custom React Hook function.
+7:1-7:13 React Hook "Hook.useHook" cannot be called at the top level. React Hooks must be called in a React function component or a custom React Hook function.
+3:3-3:11 React Hook "useState" cannot be called in an async function.
+6:3-6:11 React Hook "useState" is called conditionally. React Hooks must be called in the exact same order in every component render. Did you accidentally call a React Hook after an early return?
+11:26-11:33 `onClick` is a function created with React Hook "useEffectEvent", and can only be called from Effects and Effect Events in the same component. It cannot be assigned to a variable or passed down.
+6:5-6:13 React Hook "useHook1" may be executed more than once. Possibly because it is called in a loop. React Hooks must be called in the exact same order in every component render.
+8:5-8:13 React Hook "useHook2" may be executed more than once. Possibly because it is called in a loop. React Hooks must be called in the exact same order in every component render.
+5:10-5:24 React Hook "useTernaryHook" is called conditionally. React Hooks must be called in the exact same order in every component render.
+3:3-3:8 React Hook "useId" cannot be called in an async function.
+3:3-3:8 React Hook "useId" cannot be called in an async function.
+4:3-4:30 React Hook "useHookInsideNormalFunction" is called in function "_normalFunctionWithHook" that is neither a React function component nor a custom React Hook function. React component names must start with an uppercase letter. React Hook names must start with the word "use".
+7:3-7:30 React Hook "useHookInsideNormalFunction" is called in function "_useNotAHook" that is neither a React function component nor a custom React Hook function. React component names must start with an uppercase letter. React Hook names must start with the word "use".
+5:8-5:16 React Hook "useHook1" is called conditionally. React Hooks must be called in the exact same order in every component render.
+6:8-6:16 React Hook "useHook2" is called conditionally. React Hooks must be called in the exact same order in every component render.
+8:5-8:12 `onClick` is a function created with React Hook "useEffectEvent", and can only be called from Effects and Effect Events in the same component.
+4:5-4:8 React Hook "use" cannot be called in a class component. React Hooks must be called in a React function component or a custom React Hook function.
+2:21-2:29 React Hook "useState" cannot be called in a class component. React Hooks must be called in a React function component or a custom React Hook function.
+6:5-6:26 React Hook "useHookInsideCallback" cannot be called inside a callback. React Hooks must be called in a React function component or a custom React Hook function.
+6:26-6:33 `onClick` is a function created with React Hook "useEffectEvent", and can only be called from Effects and Effect Events in the same component. It cannot be assigned to a variable or passed down.
+7:5-7:12 React Hook "useHook" is called conditionally. React Hooks must be called in the exact same order in every component render.
+3:3-3:11 React Hook "useState" cannot be called in an async function.
+6:5-6:18 React Hook "useCustomHook" is called conditionally. React Hooks must be called in the exact same order in every component render.
+6:5-6:13 React Hook "useHook1" may be executed more than once. Possibly because it is called in a loop. React Hooks must be called in the exact same order in every component render.
+8:5-8:13 React Hook "useHook2" may be executed more than once. Possibly because it is called in a loop. React Hooks must be called in the exact same order in every component render.
+1:71-1:75 React Hook "useE" is called conditionally. React Hooks must be called in the exact same order in every component render. Did you accidentally call a React Hook after an early return?
+1:115-1:119 React Hook "useQ" is called conditionally. React Hooks must be called in the exact same order in every component render. Did you accidentally call a React Hook after an early return?
+1:124-1:128 React Hook "useF" is called conditionally. React Hooks must be called in the exact same order in every component render. Did you accidentally call a React Hook after an early return?
+11:26-11:33 `onClick` is a function created with React Hook "useEffectEvent", and can only be called from Effects and Effect Events in the same component. It cannot be assigned to a variable or passed down.
+4:5-4:17 React Hook "This.useHook" cannot be called in a class component. React Hooks must be called in a React function component or a custom React Hook function.
+5:5-5:18 React Hook "Super.useHook" cannot be called in a class component. React Hooks must be called in a React function component or a custom React Hook function.
+2:27-2:35 React Hook "useState" cannot be called in a class component. React Hooks must be called in a React function component or a custom React Hook function.
+5:3-5:11 React Hook "useState" is called in function "renderItem" that is neither a React function component nor a custom React Hook function. React component names must start with an uppercase letter. React Hook names must start with the word "use".
+6:5-6:32 React Hook "useHookInsideNormalFunction" is called in function "normalFunctionWithConditionalHook" that is neither a React function component nor a custom React Hook function. React component names must start with an uppercase letter. React Hook names must start with the word "use".
+3:3-3:8 React Hook "useId" cannot be called in an async function.
+4:3-4:14 React Hook "React.useId" cannot be called in an async function.
+1:21-1:25 React Hook "useB" may be executed more than once. Possibly because it is called in a loop. React Hooks must be called in the exact same order in every component render.
+1:75-1:79 React Hook "useE" is called conditionally. React Hooks must be called in the exact same order in every component render.
+6:5-6:33 React Hook "Namespace.useConditionalHook" is called conditionally. React Hooks must be called in the exact same order in every component render.
+4:5-4:8 React Hook "use" cannot be called in a try/catch block.
+8:5-8:12 `onClick` is a function created with React Hook "useEffectEvent", and can only be called from Effects and Effect Events in the same component.
+7:7-7:25 React Hook "useConditionalHook" is called conditionally. React Hooks must be called in the exact same order in every component render.
+7:7-7:28 React Hook "useHookInsideCallback" cannot be called inside a callback. React Hooks must be called in a React function component or a custom React Hook function.
+3:3-3:11 React Hook "useState" cannot be called in an async function.
+4:3-4:30 React Hook "useHookInsideNormalFunction" is called in function "_normalFunctionWithHook" that is neither a React function component nor a custom React Hook function. React component names must start with an uppercase letter. React Hook names must start with the word "use".
+7:3-7:30 React Hook "useHookInsideNormalFunction" is called in function "_useNotAHook" that is neither a React function component nor a custom React Hook function. React component names must start with an uppercase letter. React Hook names must start with the word "use".
+7:7-7:15 React Hook "useState" is called in function "handleClick" that is neither a React function component nor a custom React Hook function. React component names must start with an uppercase letter. React Hook names must start with the word "use".
+6:5-6:18 React Hook "useCustomHook" is called conditionally. React Hooks must be called in the exact same order in every component render.
+7:7-7:30 React Hook "FooStore.useFeatureFlag" cannot be called in a class component. React Hooks must be called in a React function component or a custom React Hook function.
+4:5-4:8 React Hook "use" cannot be called in a class component. React Hooks must be called in a React function component or a custom React Hook function.
+1:50-1:54 React Hook "useB" is called conditionally. React Hooks must be called in the exact same order in every component render.
+1:79-1:83 React Hook "useC" is called conditionally. React Hooks must be called in the exact same order in every component render.
+2:45-2:49 React Hook "useB" cannot be called at the top level. React Hooks must be called in a React function component or a custom React Hook function.
+2:68-2:72 React Hook "useC" cannot be called at the top level. React Hooks must be called in a React function component or a custom React Hook function.
+2:91-2:95 React Hook "useD" is called in function "f" that is neither a React function component nor a custom React Hook function. React component names must start with an uppercase letter. React Hook names must start with the word "use".
+3:3-3:6 React Hook "use" cannot be called in an async function.
+6:5-6:18 React Hook "useCustomHook" is called conditionally. React Hooks must be called in the exact same order in every component render.
+5:7-5:21 React Hook "useFeatureFlag" cannot be called in a class component. React Hooks must be called in a React function component or a custom React Hook function.
+3:3-3:11 React Hook "useState" cannot be called in an async function.
+7:7-7:30 React Hook "FooStore.useFeatureFlag" cannot be called in a class component. React Hooks must be called in a React function component or a custom React Hook function.
+1:22-1:25 React Hook "use" cannot be called in a try/catch block.
+1:55-1:58 React Hook "use" cannot be called in a try/catch block.
+6:5-6:18 React Hook "useCustomHook" is called conditionally. React Hooks must be called in the exact same order in every component render.
+6:5-6:22 React Hook "useHookInsideLoop" may be executed more than once. Possibly because it is called in a loop. React Hooks must be called in the exact same order in every component render.
+3:3-3:6 React Hook "use" is called in function "notAComponent" that is neither a React function component nor a custom React Hook function. React component names must start with an uppercase letter. React Hook names must start with the word "use".
+6:5-6:13 React Hook "useHook1" may be executed more than once. Possibly because it is called in a loop. React Hooks must be called in the exact same order in every component render.
+8:5-8:13 React Hook "useHook2" may be executed more than once. Possibly because it is called in a loop. React Hooks must be called in the exact same order in every component render.
+11:5-11:13 React Hook "useHook3" may be executed more than once. Possibly because it is called in a loop. React Hooks must be called in the exact same order in every component render.
+13:5-13:13 React Hook "useHook4" may be executed more than once. Possibly because it is called in a loop. React Hooks must be called in the exact same order in every component render.
+4:5-4:8 React Hook "use" cannot be called in a class component. React Hooks must be called in a React function component or a custom React Hook function.
+6:5-6:23 React Hook "useConditionalHook" is called conditionally. React Hooks must be called in the exact same order in every component render.
+4:5-4:8 React Hook "use" cannot be called in a try/catch block.
+7:13-7:20 `onClick` is a function created with React Hook "useEffectEvent", and can only be called from Effects and Effect Events in the same component. It cannot be assigned to a variable or passed down.
+4:5-4:17 React Hook "This.useHook" cannot be called in a class component. React Hooks must be called in a React function component or a custom React Hook function.
+5:5-5:18 React Hook "Super.useHook" cannot be called in a class component. React Hooks must be called in a React function component or a custom React Hook function.
+6:5-6:33 React Hook "Namespace.useConditionalHook" is called conditionally. React Hooks must be called in the exact same order in every component render.
+6:5-6:8 React Hook "use" cannot be called in a try/catch block.
+1:21-1:25 React Hook "useB" is called conditionally. React Hooks must be called in the exact same order in every component render.
+1:34-1:38 React Hook "useC" is called conditionally. React Hooks must be called in the exact same order in every component render.
+1:47-1:51 React Hook "useD" is called conditionally. React Hooks must be called in the exact same order in every component render.
+1:59-1:63 React Hook "useE" is called conditionally. React Hooks must be called in the exact same order in every component render.
+1:72-1:76 React Hook "useF" is called conditionally. React Hooks must be called in the exact same order in every component render.
+1:81-1:85 React Hook "useF" is called conditionally. React Hooks must be called in the exact same order in every component render.
+1:95-1:99 React Hook "useG" is called conditionally. React Hooks must be called in the exact same order in every component render.
+6:5-6:22 React Hook "useHookInsideLoop" may be executed more than once. Possibly because it is called in a loop. React Hooks must be called in the exact same order in every component render.
+4:5-4:17 React Hook "This.useHook" cannot be called in a class component. React Hooks must be called in a React function component or a custom React Hook function.
+5:5-5:18 React Hook "Super.useHook" cannot be called in a class component. React Hooks must be called in a React function component or a custom React Hook function.
+2:21-2:29 React Hook "useState" cannot be called in a class component. React Hooks must be called in a React function component or a custom React Hook function.
+5:7-5:21 React Hook "useFeatureFlag" cannot be called in a class component. React Hooks must be called in a React function component or a custom React Hook function.
+6:5-6:13 React Hook "useHook1" may be executed more than once. Possibly because it is called in a loop. React Hooks must be called in the exact same order in every component render.
+8:5-8:13 React Hook "useHook2" may be executed more than once. Possibly because it is called in a loop. React Hooks must be called in the exact same order in every component render.
+12:5-12:13 React Hook "useHook3" may be executed more than once. Possibly because it is called in a loop. React Hooks must be called in the exact same order in every component render.
+14:5-14:13 React Hook "useHook4" may be executed more than once. Possibly because it is called in a loop. React Hooks must be called in the exact same order in every component render.
+4:5-4:19 React Hook "React.useState" cannot be called in a class component. React Hooks must be called in a React function component or a custom React Hook function.
+6:5-6:13 React Hook "useState" is called in function "handleClick" that is neither a React function component nor a custom React Hook function. React component names must start with an uppercase letter. React Hook names must start with the word "use".
+1:46-1:50 React Hook "useC" is called in function "y" that is neither a React function component nor a custom React Hook function. React component names must start with an uppercase letter. React Hook names must start with the word "use".
+1:103-1:107 React Hook "useC" is called in function "y" that is neither a React function component nor a custom React Hook function. React component names must start with an uppercase letter. React Hook names must start with the word "use".
+1:134-1:138 React Hook "useD" is called in function "z" that is neither a React function component nor a custom React Hook function. React component names must start with an uppercase letter. React Hook names must start with the word "use".
+2:25-2:29 React Hook "useB" is called in function "cb" that is neither a React function component nor a custom React Hook function. React component names must start with an uppercase letter. React Hook names must start with the word "use".
+2:55-2:59 React Hook "useC" is called in function "d" that is neither a React function component nor a custom React Hook function. React component names must start with an uppercase letter. React Hook names must start with the word "use".
+6:26-6:33 `onClick` is a function created with React Hook "useEffectEvent", and can only be called from Effects and Effect Events in the same component. It cannot be assigned to a variable or passed down.
+2:21-2:29 React Hook "useState" cannot be called in a class component. React Hooks must be called in a React function component or a custom React Hook function.
+3:26-3:40 React Hook "useEffectEvent" cannot be called inside a callback. React Hooks must be called in a React function component or a custom React Hook function.
+3:52-3:53 `e` is a function created with React Hook "useEffectEvent", and can only be called from Effects and Effect Events in the same component.
+4:21-4:36 React Hook "useLayoutEffect" cannot be called inside a callback. React Hooks must be called in a React function component or a custom React Hook function.
+4:53-4:54 `e` is a function created with React Hook "useEffectEvent", and can only be called from Effects and Effect Events in the same component.
+5:69-5:70 `e` is a function created with React Hook "useEffectEvent", and can only be called from Effects and Effect Events in the same component.
+6:24-6:25 `e` is a function created with React Hook "useEffectEvent", and can only be called from Effects and Effect Events in the same component. It cannot be assigned to a variable or passed down.
+6:32-6:33 `e` is a function created with React Hook "useEffectEvent", and can only be called from Effects and Effect Events in the same component. It cannot be assigned to a variable or passed down.
+6:46-6:47 `e` is a function created with React Hook "useEffectEvent", and can only be called from Effects and Effect Events in the same component.
+6:64-6:65 `e` is a function created with React Hook "useEffectEvent", and can only be called from Effects and Effect Events in the same component.
+6:71-6:95 React Hook "useEffectEvent" can only be called at the top level of your component. It cannot be passed down.
+8:100-8:101 `e` is a function created with React Hook "useEffectEvent", and can only be called from Effects and Effect Events in the same component.
+10:1-10:15 React Hook "useEffectEvent" cannot be called at the top level. React Hooks must be called in a React function component or a custom React Hook function.
+10:23-10:40 React Hook "useEffectEvent" can only be called at the top level of your component. It cannot be passed down.
+10:23-10:37 React Hook "useEffectEvent" cannot be called at the top level. React Hooks must be called in a React function component or a custom React Hook function.
+11:26-11:33 `onClick` is a function created with React Hook "useEffectEvent", and can only be called from Effects and Effect Events in the same component. It cannot be assigned to a variable or passed down.
+5:3-5:19 React Hook "useProbablyAHook" is called in function "notAComponent" that is neither a React function component nor a custom React Hook function. React component names must start with an uppercase letter. React Hook names must start with the word "use".
+5:7-5:21 React Hook "useFeatureFlag" cannot be called in a class component. React Hooks must be called in a React function component or a custom React Hook function.
+6:5-6:26 React Hook "useHookInsideCallback" cannot be called inside a callback. React Hooks must be called in a React function component or a custom React Hook function.
+7:26-7:33 `onClick` is a function created with React Hook "useEffectEvent", and can only be called from Effects and Effect Events in the same component. It cannot be assigned to a variable or passed down.
+15:32-15:39 `onClick` is a function created with React Hook "useEffectEvent", and can only be called from Effects and Effect Events in the same component.
+6:26-6:33 `onClick` is a function created with React Hook "useEffectEvent", and can only be called from Effects and Effect Events in the same component. It cannot be assigned to a variable or passed down.
+6:26-6:33 `onClick` is a function created with React Hook "useEffectEvent", and can only be called from Effects and Effect Events in the same component. It cannot be assigned to a variable or passed down.
+3:3-3:8 React Hook "useId" cannot be called in an async function.
+4:3-4:14 React Hook "React.useId" cannot be called in an async function.
+7:16-7:24 React Hook "useState" is called in function "a" that is neither a React function component nor a custom React Hook function. React component names must start with an uppercase letter. React Hook names must start with the word "use".
+8:33-8:41 React Hook "useState" is called in function "b" that is neither a React function component nor a custom React Hook function. React component names must start with an uppercase letter. React Hook names must start with the word "use".
+9:19-9:27 React Hook "useState" is called in function "c" that is neither a React function component nor a custom React Hook function. React component names must start with an uppercase letter. React Hook names must start with the word "use".
+10:15-10:23 React Hook "useState" is called in function "d" that is neither a React function component nor a custom React Hook function. React component names must start with an uppercase letter. React Hook names must start with the word "use".
+11:13-11:21 React Hook "useState" is called in function "e" that is neither a React function component nor a custom React Hook function. React component names must start with an uppercase letter. React Hook names must start with the word "use".
+12:14-12:22 React Hook "useState" is called in function "f" that is neither a React function component nor a custom React Hook function. React component names must start with an uppercase letter. React Hook names must start with the word "use".
+13:9-13:17 React Hook "useState" is called in function "g" that is neither a React function component nor a custom React Hook function. React component names must start with an uppercase letter. React Hook names must start with the word "use".
+14:20-14:28 React Hook "useState" is called in function "j" that is neither a React function component nor a custom React Hook function. React component names must start with an uppercase letter. React Hook names must start with the word "use".
+15:15-15:23 React Hook "useState" is called in function "k" that is neither a React function component nor a custom React Hook function. React component names must start with an uppercase letter. React Hook names must start with the word "use".
+2:1-2:14 React Hook "Hook.useState" cannot be called at the top level. React Hooks must be called in a React function component or a custom React Hook function.
+4:1-4:11 React Hook "Hook.use42" cannot be called at the top level. React Hooks must be called in a React function component or a custom React Hook function.
+5:1-5:13 React Hook "Hook.useHook" cannot be called at the top level. React Hooks must be called in a React function component or a custom React Hook function.
+2:1-2:14 React Hook "Hook.useState" cannot be called at the top level. React Hooks must be called in a React function component or a custom React Hook function.
+4:1-4:11 React Hook "Hook.use42" cannot be called at the top level. React Hooks must be called in a React function component or a custom React Hook function.
+5:1-5:13 React Hook "Hook.useHook" cannot be called at the top level. React Hooks must be called in a React function component or a custom React Hook function.
+5:21-5:29 React Hook "useState" is called conditionally. React Hooks must be called in the exact same order in every component render.
+6:21-6:29 React Hook "useState" is called conditionally. React Hooks must be called in the exact same order in every component render.
+7:21-7:29 React Hook "useState" is called conditionally. React Hooks must be called in the exact same order in every component render.
+6:5-6:13 React Hook "useHook1" may be executed more than once. Possibly because it is called in a loop. React Hooks must be called in the exact same order in every component render.
+8:5-8:13 React Hook "useHook2" may be executed more than once. Possibly because it is called in a loop. React Hooks must be called in the exact same order in every component render.
+2:24-2:28 React Hook "useB" is called in function "b: Foo" that is neither a React function component nor a custom React Hook function. React component names must start with an uppercase letter. React Hook names must start with the word "use".
+4:22-4:26 React Hook "useB" is called in function "d as any" that is neither a React function component nor a custom React Hook function. React component names must start with an uppercase letter. React Hook names must start with the word "use".
+5:30-5:34 React Hook "useB" is called in function "cb: Foo" that is neither a React function component nor a custom React Hook function. React component names must start with an uppercase letter. React Hook names must start with the word "use".
+6:5-6:18 React Hook "useCustomHook" is called conditionally. React Hooks must be called in the exact same order in every component render.
+6:5-6:22 React Hook "useHookInsideLoop" may be executed more than once. Possibly because it is called in a loop. React Hooks must be called in the exact same order in every component render.
+6:5-6:26 React Hook "useHookInsideCallback" cannot be called inside a callback. React Hooks must be called in a React function component or a custom React Hook function.
+4:5-4:8 React Hook "use" cannot be called in a try/catch block.
+7:7-7:25 React Hook "useConditionalHook" is called conditionally. React Hooks must be called in the exact same order in every component render.
+11:3-11:11 React Hook "useState" is called conditionally. React Hooks must be called in the exact same order in every component render. Did you accidentally call a React Hook after an early return?
+6:5-6:18 React Hook "useCustomHook" is called conditionally. React Hooks must be called in the exact same order in every component render.
+6:5-6:33 React Hook "Namespace.useConditionalHook" is called conditionally. React Hooks must be called in the exact same order in every component render.
+7:7-7:25 React Hook "useConditionalHook" is called conditionally. React Hooks must be called in the exact same order in every component render.
+6:26-6:33 `onClick` is a function created with React Hook "useEffectEvent", and can only be called from Effects and Effect Events in the same component. It cannot be assigned to a variable or passed down.
+6:5-6:26 React Hook "useHookInsideCallback" cannot be called inside a callback. React Hooks must be called in a React function component or a custom React Hook function.
+5:10-5:24 React Hook "useTernaryHook" is called conditionally. React Hooks must be called in the exact same order in every component render.
+6:5-6:26 React Hook "useHookInsideCallback" cannot be called inside a callback. React Hooks must be called in a React function component or a custom React Hook function.
+6:5-6:8 React Hook "use" cannot be called in a try/catch block.
+5:7-5:21 React Hook "useFeatureFlag" cannot be called in a class component. React Hooks must be called in a React function component or a custom React Hook function.
+7:5-7:13 React Hook "useState" is called conditionally. React Hooks must be called in the exact same order in every component render.
+5:7-5:21 React Hook "useFeatureFlag" cannot be called in a class component. React Hooks must be called in a React function component or a custom React Hook function.
+7:7-7:25 React Hook "useConditionalHook" is called conditionally. React Hooks must be called in the exact same order in every component render.
+7:7-7:25 React Hook "useConditionalHook" is called conditionally. React Hooks must be called in the exact same order in every component render.
+3:3-3:6 React Hook "use" cannot be called in an async function.
+5:3-5:11 React Hook "useState" is called in function "renderItem" that is neither a React function component nor a custom React Hook function. React component names must start with an uppercase letter. React Hook names must start with the word "use".
+4:5-4:8 React Hook "use" cannot be called in a try/catch block.
+6:5-6:18 React Hook "useCustomHook" is called conditionally. React Hooks must be called in the exact same order in every component render.
+7:26-7:33 `onClick` is a function created with React Hook "useEffectEvent", and can only be called from Effects and Effect Events in the same component. It cannot be assigned to a variable or passed down.
+15:32-15:39 `onClick` is a function created with React Hook "useEffectEvent", and can only be called from Effects and Effect Events in the same component.

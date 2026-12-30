@@ -248,6 +248,9 @@ pub(crate) mod laststance_react_next {
 pub(crate) mod nextjs {
     pub mod no_location_assign_relative_destination;
 }
+pub(crate) mod react {
+    pub mod rules_of_hooks;
+}
 pub(crate) mod react_you_might_not_need_an_effect {
     pub mod no_adjust_state_on_prop_change;
     pub mod no_chain_state_updates;

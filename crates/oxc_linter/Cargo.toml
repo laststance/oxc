@@ -64,6 +64,7 @@ language-tags = { workspace = true }
 lazy-regex = { workspace = true }
 memchr = { workspace = true }
 nodejs-built-in-modules = { workspace = true }
+num-bigint = { workspace = true }
 papaya = { workspace = true }
 phf = { workspace = true, features = ["macros"] }
 rayon = { workspace = true }

@@ -25,6 +25,7 @@ pub mod jsx_a11y;
 pub mod laststance_react_next;
 pub mod node_ignore;
 pub mod react_you_might_not_need_an_effect;
+pub mod rules_of_hooks;
 pub mod scope_manager;
 pub mod sort_keys_custom_order;
 pub mod storybook;
