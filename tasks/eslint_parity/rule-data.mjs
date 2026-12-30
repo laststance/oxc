@@ -12,6 +12,7 @@ import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { loadRules } from "./original-rules.mjs";
+import { NEVER_REPORT } from "./runner-case.mjs";
 
 const ROOT = import.meta.dirname;
 const REPOSITORY = join(ROOT, "../..");
@@ -102,7 +103,7 @@ const rules = [...merged.values()].map(({ upstream, parity }) => {
   // Without a single report in the recorded cases, equal results prove nothing
   const isEqual = (original) => {
     const row = results[original.name]?.[name];
-    return row?.state === "pass" && row.reported > 0;
+    return row?.state === "pass" && (row.reported > 0 || NEVER_REPORT.has(name));
   };
   const original = candidates.find(isEqual) ?? candidates[0];
   const result = original && results[original.name]?.[name];

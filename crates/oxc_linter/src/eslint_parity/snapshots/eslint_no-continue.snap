@@ -1,0 +1,7 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+1:55-1:64 Unexpected use of continue statement.
+1:55-1:64 Unexpected use of continue statement.
+1:64-1:81 Unexpected use of continue statement.
+1:64-1:81 Unexpected use of continue statement.

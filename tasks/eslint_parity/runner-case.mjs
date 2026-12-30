@@ -159,3 +159,10 @@ export function readNotSupported(name) {
   );
   return ({ rule, code, options }) => known.has(programKey(rule, code, options));
 }
+
+/**
+ * Rules that never report. They mark variables as used, so `no-unused-vars` leaves them alone, and
+ * `eslint_parity/tests.rs` checks that. For every other rule, equal results without a single report
+ * would prove nothing.
+ */
+export const NEVER_REPORT = new Set(["jsx-uses-react", "jsx-uses-vars"]);

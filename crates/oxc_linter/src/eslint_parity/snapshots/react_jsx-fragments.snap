@@ -1,0 +1,45 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+1:1-1:13 Fragments are only supported starting from React v16.2. Please disable the `react/jsx-fragments` rule in `eslint` settings or upgrade your version of React.
+3:9-3:23 Prefer fragment shorthand over Act.Frag
+1:1-1:29 Fragments are only supported starting from React v16.2. Please disable the `react/jsx-fragments` rule in `eslint` settings or upgrade your version of React.
+3:9-3:23 Prefer fragment shorthand over Act.Frag
+3:9-3:29 Prefer fragment shorthand over Act.Frag
+1:1-1:29 Prefer fragment shorthand over Act.Frag
+3:9-3:14 Prefer fragment shorthand over Act.Frag
+1:1-1:13 Prefer Act.Frag over fragment shorthand
+1:1-1:13 Fragments are only supported starting from React v16.2. Please disable the `react/jsx-fragments` rule in `eslint` settings or upgrade your version of React.
+3:9-3:29 Prefer fragment shorthand over Act.Frag
+1:1-1:29 Fragments are only supported starting from React v16.2. Please disable the `react/jsx-fragments` rule in `eslint` settings or upgrade your version of React.
+1:1-1:29 Prefer fragment shorthand over Act.Frag
+3:9-3:23 Prefer fragment shorthand over Act.Frag
+3:9-3:29 Prefer fragment shorthand over Act.Frag
+3:9-3:29 Prefer fragment shorthand over Act.Frag
+3:9-3:14 Prefer fragment shorthand over Act.Frag
+1:98-1:102 Prefer fragment shorthand over React.Fragment
+1:108-1:115 Prefer fragment shorthand over React.Fragment
+3:9-3:29 Prefer fragment shorthand over Act.Frag
+1:1-1:13 Fragments are only supported starting from React v16.2. Please disable the `react/jsx-fragments` rule in `eslint` settings or upgrade your version of React.
+3:9-3:29 Prefer fragment shorthand over Act.Frag
+1:1-1:13 Prefer fragment shorthand over Act.Frag
+3:9-3:23 Prefer fragment shorthand over Act.Frag
+1:1-1:29 Prefer fragment shorthand over Act.Frag
+1:1-1:7 Prefer React.Fragment over fragment shorthand
+1:1-1:13 Prefer Act.Frag over fragment shorthand
+3:9-3:23 Prefer fragment shorthand over Act.Frag
+1:1-1:13 Prefer fragment shorthand over Act.Frag
+3:9-3:29 Prefer fragment shorthand over Act.Frag
+1:104-1:111 Prefer fragment shorthand over React.Fragment
+1:113-1:117 Prefer fragment shorthand over React.Fragment
+1:119-1:141 Prefer fragment shorthand over React.Fragment
+1:170-1:203 Prefer fragment shorthand over React.Fragment
+1:1-1:13 Prefer Act.Frag over fragment shorthand
+3:9-3:14 Prefer fragment shorthand over Act.Frag
+3:9-3:29 Prefer fragment shorthand over Act.Frag
+1:1-1:29 Fragments are only supported starting from React v16.2. Please disable the `react/jsx-fragments` rule in `eslint` settings or upgrade your version of React.
+3:9-3:29 Prefer fragment shorthand over Act.Frag
+1:1-1:13 Fragments are only supported starting from React v16.2. Please disable the `react/jsx-fragments` rule in `eslint` settings or upgrade your version of React.
+1:1-1:13 Prefer fragment shorthand over Act.Frag
+1:1-1:13 Fragments are only supported starting from React v16.2. Please disable the `react/jsx-fragments` rule in `eslint` settings or upgrade your version of React.
+3:9-3:23 Prefer fragment shorthand over Act.Frag
