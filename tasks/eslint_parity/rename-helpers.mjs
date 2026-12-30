@@ -18,6 +18,8 @@ const SOURCE = join(checkout, "crates/oxc_linter/src/eslint_parity");
 const MODULES = {
   eslint_a: "ast_utils",
   eslint_b: "ast_utils",
+  typescript_a: "typescript",
+  typescript_b: "typescript",
   eslint_blocks: "eslint_tokens",
   eslint_spacing: "eslint_tokens",
   estree: "estree_nodes",
@@ -57,6 +59,26 @@ const NAMES = {
   "eslint_blocks::push_estree_nodes": "estree_nodes::push_estree_nodes",
   "eslint_spacing::ecma_version": "scope_manager::ecma_version",
   "eslint_spacing::pattern_end": "estree_nodes::estree_span",
+  "typescript_a::MemberNameType": "member_names::MemberNameType",
+  "typescript_a::ancestor_has_return_type": "typescript_return_types::ancestor_has_return_type",
+  "typescript_a::collect_returns": "typescript_return_types::collect_returns",
+  "typescript_a::compare_base_numeric": "collation::compare_base_numeric",
+  "typescript_a::compare_code_units": "collation::compare_code_units",
+  "typescript_a::immediately_returns_function": "typescript_return_types::immediately_returns_function",
+  "typescript_a::is_const_assertion": "typescript_return_types::is_const_assertion",
+  "typescript_a::is_function_expression": "typescript_return_types::is_function_expression",
+  "typescript_a::is_optional_accessor": "estree_nodes::is_optional_accessor",
+  "typescript_a::is_typed_function_expression": "typescript_return_types::is_typed_function_expression",
+  "typescript_a::is_valid_function_return_type": "typescript_return_types::is_valid_function_return_type",
+  "typescript_a::literal_value": "member_names::literal_value",
+  "typescript_a::member_name": "member_names::member_name",
+  "typescript_a::name_from_member": "member_names::name_from_member",
+  "typescript_a::requires_quoting": "member_names::requires_quoting",
+  "typescript_a::returns_const_assertion": "typescript_return_types::returns_const_assertion",
+  "typescript_a::static_member_value": "member_names::static_member_value",
+  "typescript_b::deserialize_patterns": "rule_options::deserialize_patterns",
+  "typescript_b::estree_parent": "estree_nodes::self",
+  "typescript_b::is_global_type_name": "typescript::is_reference_to_global_function",
 };
 
 /** @returns The new `module::name`, or `undefined` if the old one stays. */
@@ -84,6 +106,8 @@ const CALLS = {
   "eslint_spacing::is_keyword": ([token, ...rest]) => `is_keyword(${[`${withoutBorrow(token)}.kind()`, ...rest].join(", ")})`,
   "eslint_spacing::is_punctuator": ([token]) => `is_punctuator(${withoutBorrow(token)}.kind())`,
   "eslint_spacing::pattern_end": ([node, context]) => `estree_span(${context}, ${node}).end`,
+  "typescript_b::estree_parent": ([node, context]) => `estree_nodes::parent(${node}, ${context})`,
+  "typescript_b::is_global_type_name": ([span, node, context]) => span.endsWith(".span") ? `is_reference_to_global_function(&${span.slice(0, -".span".length)}.name, ${node}, ${span}, ${context})` : undefined,
 };
 
 const OLD_PATH = new RegExp(`(?<!\\w)(${Object.keys(MODULES).join("|")})::(\\w+)`, "g");
