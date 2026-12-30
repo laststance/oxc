@@ -34,6 +34,7 @@ pub use crate::eslint_parity::rules::eslint_react::jsx_no_leaked_semicolon::JsxN
 pub use crate::eslint_parity::rules::eslint_react::jsx_no_namespace::JsxNoNamespace as EslintParityEslintReactJsxNoNamespace;
 pub use crate::eslint_parity::rules::eslint_react::jsx_no_useless_fragment::JsxNoUselessFragment as EslintParityEslintReactJsxNoUselessFragment;
 pub use crate::eslint_parity::rules::eslint_react::naming_convention_context_name::NamingConventionContextName as EslintParityEslintReactNamingConventionContextName;
+pub use crate::eslint_parity::rules::eslint_react::naming_convention_id_name::NamingConventionIdName as EslintParityEslintReactNamingConventionIdName;
 #[cfg(feature = "ruledocs")]
 use crate::rule::RuleInfo;
 pub use crate::rules::eslint::accessor_pairs::AccessorPairs as EslintAccessorPairs;
@@ -1875,6 +1876,7 @@ pub enum RuleEnum {
     EslintParityEslintReactNamingConventionContextName(
         EslintParityEslintReactNamingConventionContextName,
     ),
+    EslintParityEslintReactNamingConventionIdName(EslintParityEslintReactNamingConventionIdName),
 }
 const IMPORT_CONSISTENT_TYPE_SPECIFIER_STYLE_ID: usize = 0usize;
 const IMPORT_DEFAULT_ID: usize = 1usize;
@@ -2793,7 +2795,8 @@ const ESLINT_PARITY_ESLINT_REACT_JSX_NO_LEAKED_SEMICOLON_ID: usize = 912usize;
 const ESLINT_PARITY_ESLINT_REACT_JSX_NO_NAMESPACE_ID: usize = 913usize;
 const ESLINT_PARITY_ESLINT_REACT_JSX_NO_USELESS_FRAGMENT_ID: usize = 914usize;
 const ESLINT_PARITY_ESLINT_REACT_NAMING_CONVENTION_CONTEXT_NAME_ID: usize = 915usize;
-static RULE_NAMES: [&str; 916usize] = [
+const ESLINT_PARITY_ESLINT_REACT_NAMING_CONVENTION_ID_NAME_ID: usize = 916usize;
+static RULE_NAMES: [&str; 917usize] = [
     ImportConsistentTypeSpecifierStyle::NAME,
     ImportDefault::NAME,
     ImportExport::NAME,
@@ -3710,6 +3713,7 @@ static RULE_NAMES: [&str; 916usize] = [
     EslintParityEslintReactJsxNoNamespace::NAME,
     EslintParityEslintReactJsxNoUselessFragment::NAME,
     EslintParityEslintReactNamingConventionContextName::NAME,
+    EslintParityEslintReactNamingConventionIdName::NAME,
 ];
 impl RuleEnum {
     pub fn id(&self) -> usize {
@@ -4823,6 +4827,9 @@ impl RuleEnum {
             }
             Self::EslintParityEslintReactNamingConventionContextName(_) => {
                 ESLINT_PARITY_ESLINT_REACT_NAMING_CONVENTION_CONTEXT_NAME_ID
+            }
+            Self::EslintParityEslintReactNamingConventionIdName(_) => {
+                ESLINT_PARITY_ESLINT_REACT_NAMING_CONVENTION_ID_NAME_ID
             }
         }
     }
@@ -5989,6 +5996,9 @@ impl RuleEnum {
             Self::EslintParityEslintReactNamingConventionContextName(_) => {
                 EslintParityEslintReactNamingConventionContextName::CATEGORY
             }
+            Self::EslintParityEslintReactNamingConventionIdName(_) => {
+                EslintParityEslintReactNamingConventionIdName::CATEGORY
+            }
         }
     }
     #[doc = r" This [`Rule`]'s auto-fix capabilities."]
@@ -7081,6 +7091,9 @@ impl RuleEnum {
             }
             Self::EslintParityEslintReactNamingConventionContextName(_) => {
                 EslintParityEslintReactNamingConventionContextName::FIX
+            }
+            Self::EslintParityEslintReactNamingConventionIdName(_) => {
+                EslintParityEslintReactNamingConventionIdName::FIX
             }
         }
     }
@@ -8472,6 +8485,9 @@ impl RuleEnum {
             }
             Self::EslintParityEslintReactNamingConventionContextName(_) => {
                 EslintParityEslintReactNamingConventionContextName::documentation()
+            }
+            Self::EslintParityEslintReactNamingConventionIdName(_) => {
+                EslintParityEslintReactNamingConventionIdName::documentation()
             }
         }
     }
@@ -11164,6 +11180,10 @@ impl RuleEnum {
                         EslintParityEslintReactNamingConventionContextName::schema(generator)
                     })
             }
+            Self::EslintParityEslintReactNamingConventionIdName(_) => {
+                EslintParityEslintReactNamingConventionIdName::config_schema(generator)
+                    .or_else(|| EslintParityEslintReactNamingConventionIdName::schema(generator))
+            }
         }
     }
     pub fn plugin_name(&self) -> &'static str {
@@ -12135,6 +12155,9 @@ impl RuleEnum {
             }
             Self::EslintParityEslintReactNamingConventionContextName(_) => {
                 EslintParityEslintReactNamingConventionContextName::PLUGIN
+            }
+            Self::EslintParityEslintReactNamingConventionIdName(_) => {
+                EslintParityEslintReactNamingConventionIdName::PLUGIN
             }
         }
     }
@@ -14233,6 +14256,7 @@ impl RuleEnum {
             Self::EslintParityEslintReactJsxNoNamespace(rule) => rule.run(node, ctx),
             Self::EslintParityEslintReactJsxNoUselessFragment(rule) => rule.run(node, ctx),
             Self::EslintParityEslintReactNamingConventionContextName(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintReactNamingConventionIdName(rule) => rule.run(node, ctx),
         }
     }
     pub(crate) fn run<'a, const TIMINGS: bool>(
@@ -15168,6 +15192,7 @@ impl RuleEnum {
             Self::EslintParityEslintReactJsxNoNamespace(rule) => rule.run_once(ctx),
             Self::EslintParityEslintReactJsxNoUselessFragment(rule) => rule.run_once(ctx),
             Self::EslintParityEslintReactNamingConventionContextName(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintReactNamingConventionIdName(rule) => rule.run_once(ctx),
         }
     }
     pub(crate) fn run_once<const TIMINGS: bool>(
@@ -16105,6 +16130,7 @@ impl RuleEnum {
             Self::EslintParityEslintReactJsxNoNamespace(rule) => rule.should_run(ctx),
             Self::EslintParityEslintReactJsxNoUselessFragment(rule) => rule.should_run(ctx),
             Self::EslintParityEslintReactNamingConventionContextName(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintReactNamingConventionIdName(rule) => rule.should_run(ctx),
         }
     }
     #[doc = r" Flags describing this rule's capabilities."]
@@ -17223,6 +17249,9 @@ impl RuleEnum {
             }
             Self::EslintParityEslintReactNamingConventionContextName(_) => {
                 EslintParityEslintReactNamingConventionContextName::FLAGS
+            }
+            Self::EslintParityEslintReactNamingConventionIdName(_) => {
+                EslintParityEslintReactNamingConventionIdName::FLAGS
             }
         }
     }
@@ -18395,6 +18424,9 @@ impl RuleEnum {
             Self::EslintParityEslintReactNamingConventionContextName(_) => {
                 EslintParityEslintReactNamingConventionContextName::VERSION
             }
+            Self::EslintParityEslintReactNamingConventionIdName(_) => {
+                EslintParityEslintReactNamingConventionIdName::VERSION
+            }
         }
     }
     #[doc = r" Whether this rule declares a configuration type."]
@@ -19493,6 +19525,9 @@ impl RuleEnum {
             Self::EslintParityEslintReactNamingConventionContextName(_) => {
                 EslintParityEslintReactNamingConventionContextName::INFO
             }
+            Self::EslintParityEslintReactNamingConventionIdName(_) => {
+                EslintParityEslintReactNamingConventionIdName::INFO
+            }
         }
     }
     #[doc = r" A short, one-line summary of what this rule does."]
@@ -20420,6 +20455,7 @@ impl RuleEnum {
             Self::EslintParityEslintReactJsxNoNamespace(rule) => rule.types_info(),
             Self::EslintParityEslintReactJsxNoUselessFragment(rule) => rule.types_info(),
             Self::EslintParityEslintReactNamingConventionContextName(rule) => rule.types_info(),
+            Self::EslintParityEslintReactNamingConventionIdName(rule) => rule.types_info(),
         }
     }
     pub fn run_info(&self) -> RuleRunFunctionsImplemented {
@@ -21342,6 +21378,7 @@ impl RuleEnum {
             Self::EslintParityEslintReactJsxNoNamespace(rule) => rule.run_info(),
             Self::EslintParityEslintReactJsxNoUselessFragment(rule) => rule.run_info(),
             Self::EslintParityEslintReactNamingConventionContextName(rule) => rule.run_info(),
+            Self::EslintParityEslintReactNamingConventionIdName(rule) => rule.run_info(),
         }
     }
 }
@@ -22463,6 +22500,9 @@ pub static ESLINT_PARITY_RULES: std::sync::LazyLock<Vec<RuleEnum>> =
             ),
             RuleEnum::EslintParityEslintReactNamingConventionContextName(
                 EslintParityEslintReactNamingConventionContextName::default(),
+            ),
+            RuleEnum::EslintParityEslintReactNamingConventionIdName(
+                EslintParityEslintReactNamingConventionIdName::default(),
             ),
         ]
     });
