@@ -105,6 +105,20 @@ impl<'a> Member<'a> {
         }
     }
 
+    /// Reads any node that ESTree calls a `MemberExpression`.
+    pub fn of_kind(kind: AstKind<'a>) -> Option<Self> {
+        match kind {
+            AstKind::StaticMemberExpression(member) => Some(Self::of_static(member)),
+            AstKind::ComputedMemberExpression(member) => Some(Self::of_computed(member)),
+            AstKind::PrivateFieldExpression(member) => Some(Self::of_private(member)),
+            _ => None,
+        }
+    }
+
+    pub fn is_computed(&self) -> bool {
+        matches!(self.key, MemberKey::Computed(_))
+    }
+
     /// `propertyName` of `@interlace/eslint-devkit`: the name, or a key that is a written string.
     pub fn property_name(&self) -> Option<Cow<'a, str>> {
         match self.key {
@@ -243,12 +257,14 @@ pub fn scope_of(ctx: &LintContext<'_>, node_id: NodeId) -> ScopeId {
     ctx.nodes().get_node(node_id).scope_id()
 }
 
-/// Looks `name` up from `scope` outwards.
-pub fn find_variable<'n>(
+/// Looks `name` up from `scope` outwards, and tells which scope has it.
+///
+/// A global has no scope of its own.
+fn find_declaring_scope<'n>(
     ctx: &LintContext<'_>,
     scope: ScopeId,
     name: &'n str,
-) -> Option<Variable<'n>> {
+) -> Option<(Variable<'n>, Option<ScopeId>)> {
     let scoping = ctx.scoping();
     let mut passed: SmallVec<ScopeId, 8> = SmallVec::new();
     let mut current = Some(scope);
@@ -258,15 +274,24 @@ pub fn find_variable<'n>(
             // Oxc also binds a sloppy-mode function of a block outside of it, ESLint does not
             && hoisted_from(ctx, symbol, id).is_none_or(|block| passed.contains(&block))
         {
-            return Some(Variable { symbol: Some(symbol), name });
+            return Some((Variable { symbol: Some(symbol), name }, Some(id)));
         }
         let flags = scoping.scope_flags(id);
         if name == "arguments" && flags.is_function() && !flags.is_arrow() {
-            return Some(Variable { symbol: None, name });
+            return Some((Variable { symbol: None, name }, Some(id)));
         }
         current = scoping.scope_parent_id(id);
     }
-    ctx.is_global_defined(name).then_some(Variable { symbol: None, name })
+    ctx.is_global_defined(name).then_some((Variable { symbol: None, name }, None))
+}
+
+/// Looks `name` up from `scope` outwards.
+pub fn find_variable<'n>(
+    ctx: &LintContext<'_>,
+    scope: ScopeId,
+    name: &'n str,
+) -> Option<Variable<'n>> {
+    find_declaring_scope(ctx, scope, name).map(|(variable, _)| variable)
 }
 
 /// The block that holds a function declaration, if Oxc bound its name further out than that.
@@ -297,6 +322,19 @@ impl Variable<'_> {
             return vec![ctx.scoping().symbol_declaration(symbol)];
         }
         redeclarations.iter().map(|redeclaration| redeclaration.declaration).collect()
+    }
+
+    /// The nodes of `variable.references`, without the writes of declarations.
+    pub fn reference_nodes(&self, ctx: &LintContext<'_>) -> Vec<NodeId> {
+        let scoping = ctx.scoping();
+        let references = match self.symbol {
+            Some(symbol) => scoping.get_resolved_reference_ids(symbol),
+            None => scoping
+                .root_unresolved_references()
+                .get(&Ident::from(self.name))
+                .map_or(&[][..], |ids| ids.as_slice()),
+        };
+        references.iter().map(|id| scoping.get_reference(*id).node_id()).collect()
     }
 
     pub fn definitions<'a>(&self, ctx: &LintContext<'a>) -> Vec<Definition<'a>> {
@@ -1131,4 +1169,272 @@ fn follows_directive_name(ctx: &LintContext<'_>, node_id: NodeId) -> bool {
         current = parent.id();
     }
     false
+}
+
+// ----- `ast/module-binding.js` and `ast/static-expression.js` of the devkit -----
+
+/// Where a name was imported or required from.
+pub struct ModuleBinding<'a> {
+    /// The specifier without a `node:` prefix.
+    pub module: Cow<'a, str>,
+    /// The members read from the module, outermost first.
+    pub path: Vec<Cow<'a, str>>,
+}
+
+/// `resolveModuleBinding` of the devkit.
+///
+/// @param `scope` - Every name in the chain is looked up from here, as the original does.
+pub fn resolve_module_binding<'a>(
+    ctx: &LintContext<'a>,
+    expression: &'a Expression<'a>,
+    scope: ScopeId,
+) -> Option<ModuleBinding<'a>> {
+    module_binding(ctx, expression, scope, &mut SmallVec::new())
+}
+
+fn bare_module(specifier: Cow<'_, str>) -> Cow<'_, str> {
+    match specifier {
+        Cow::Borrowed(name) => Cow::Borrowed(name.strip_prefix("node:").unwrap_or(name)),
+        Cow::Owned(name) => {
+            Cow::Owned(name.strip_prefix("node:").map(str::to_string).unwrap_or(name))
+        }
+    }
+}
+
+fn module_binding<'a>(
+    ctx: &LintContext<'a>,
+    expression: &'a Expression<'a>,
+    scope: ScopeId,
+    seen: &mut SmallVec<NodeId, 8>,
+) -> Option<ModuleBinding<'a>> {
+    let expression = expression.without_parentheses();
+    if seen.contains(&expression.node_id()) {
+        return None;
+    }
+    seen.push(expression.node_id());
+    if let Expression::CallExpression(call) = expression
+        && identifier(&call.callee).is_some_and(|callee| callee.name == "require")
+        && let Some(Expression::StringLiteral(specifier)) = call
+            .arguments
+            .first()
+            .and_then(Argument::as_expression)
+            .map(Expression::without_parentheses)
+    {
+        let declared = find_variable(ctx, scope, "require")
+            .is_some_and(|require| !require.definitions(ctx).is_empty());
+        return (!declared).then(|| ModuleBinding {
+            module: bare_module(js_text(specifier.value)),
+            path: Vec::new(),
+        });
+    }
+    if let Some(member) = Member::of(expression) {
+        let property = member.property_name()?;
+        let mut base = module_binding(ctx, member.object, scope, seen)?;
+        base.path.push(property);
+        return Some(base);
+    }
+    let name = identifier(expression)?.name.as_str();
+    let variable = find_variable(ctx, scope, name)?;
+    let definitions = variable.definitions(ctx);
+    match definitions.first()? {
+        Definition::Import(node_id) => import_binding(ctx, *node_id),
+        Definition::Variable(declarator) => {
+            let init = declarator.init.as_ref()?;
+            if definitions.len() != 1
+                || variable.writes(ctx).iter().any(|write| !write.is_initializer)
+            {
+                return None;
+            }
+            let mut base = module_binding(ctx, init, scope, seen)?;
+            base.path.extend(destructured_path(&declarator.id, name)?);
+            Some(base)
+        }
+        _ => None,
+    }
+}
+
+/// What an `import` binds, from its specifier or `import x = require(…)`.
+fn import_binding<'a>(ctx: &LintContext<'a>, node_id: NodeId) -> Option<ModuleBinding<'a>> {
+    let kind = ctx.nodes().kind(node_id);
+    if let AstKind::TSImportEqualsDeclaration(declaration) = kind {
+        let TSModuleReference::ExternalModuleReference(reference) = &declaration.module_reference
+        else {
+            return None;
+        };
+        return Some(ModuleBinding {
+            module: bare_module(js_text(reference.expression.value)),
+            path: Vec::new(),
+        });
+    }
+    let AstKind::ImportDeclaration(declaration) = ctx.nodes().parent_kind(node_id) else {
+        return None;
+    };
+    let path = match kind {
+        AstKind::ImportSpecifier(specifier) => vec![match &specifier.imported {
+            ModuleExportName::IdentifierName(name) => Cow::Borrowed(name.name.as_str()),
+            ModuleExportName::IdentifierReference(name) => Cow::Borrowed(name.name.as_str()),
+            ModuleExportName::StringLiteral(name) => js_text(name.value),
+        }],
+        _ => Vec::new(),
+    };
+    Some(ModuleBinding { module: bare_module(js_text(declaration.source.value)), path })
+}
+
+/// The keys that a destructuring pattern reads before it binds `name`.
+fn destructured_path<'a>(pattern: &'a BindingPattern<'a>, name: &str) -> Option<Vec<Cow<'a, str>>> {
+    match pattern {
+        BindingPattern::BindingIdentifier(identifier) => (identifier.name == name).then(Vec::new),
+        BindingPattern::AssignmentPattern(assignment) => destructured_path(&assignment.left, name),
+        BindingPattern::ArrayPattern(_) => None,
+        BindingPattern::ObjectPattern(object) => {
+            for property in &object.properties {
+                if let Some(mut inner) = destructured_path(&property.value, name) {
+                    inner.insert(0, object_key_name(&property.key)?);
+                    return Some(inner);
+                }
+            }
+            // A rest element keeps the path of the object it takes the rest of
+            destructured_path(&object.rest.as_ref()?.argument, name)
+        }
+    }
+}
+
+/// `isStaticExpression` of the devkit: whether no runtime data can reach the value.
+///
+/// @param `scope` - Where names are looked up, the scope of the node in the original.
+pub fn is_static_expression<'a>(
+    ctx: &LintContext<'a>,
+    expression: &'a Expression<'a>,
+    scope: ScopeId,
+) -> bool {
+    evaluate_static(ctx, expression, scope, &mut SmallVec::new())
+}
+
+fn evaluate_static<'a>(
+    ctx: &LintContext<'a>,
+    expression: &'a Expression<'a>,
+    scope: ScopeId,
+    seen: &mut SmallVec<NodeId, 8>,
+) -> bool {
+    let expression = expression.without_parentheses();
+    let node_id = expression.node_id();
+    if seen.contains(&node_id) {
+        return false;
+    }
+    seen.push(node_id);
+    let result = match expression {
+        Expression::BooleanLiteral(_)
+        | Expression::NullLiteral(_)
+        | Expression::NumericLiteral(_)
+        | Expression::BigIntLiteral(_)
+        | Expression::RegExpLiteral(_)
+        | Expression::StringLiteral(_) => true,
+        Expression::TemplateLiteral(template) => template
+            .expressions
+            .iter()
+            .all(|expression| evaluate_static(ctx, expression, scope, seen)),
+        Expression::BinaryExpression(binary) => {
+            !matches!(binary.operator, BinaryOperator::In | BinaryOperator::Instanceof)
+                && evaluate_static(ctx, &binary.left, scope, seen)
+                && evaluate_static(ctx, &binary.right, scope, seen)
+        }
+        Expression::UnaryExpression(unary) => evaluate_static(ctx, &unary.argument, scope, seen),
+        Expression::ConditionalExpression(conditional) => {
+            evaluate_static(ctx, &conditional.consequent, scope, seen)
+                && evaluate_static(ctx, &conditional.alternate, scope, seen)
+        }
+        Expression::TSAsExpression(wrapper) => {
+            evaluate_static(ctx, &wrapper.expression, scope, seen)
+        }
+        Expression::TSSatisfiesExpression(wrapper) => {
+            evaluate_static(ctx, &wrapper.expression, scope, seen)
+        }
+        Expression::TSNonNullExpression(wrapper) => {
+            evaluate_static(ctx, &wrapper.expression, scope, seen)
+        }
+        Expression::Identifier(identifier) => {
+            is_static_name(ctx, identifier.name.as_str(), scope, seen)
+        }
+        Expression::StaticMemberExpression(_)
+        | Expression::ComputedMemberExpression(_)
+        | Expression::PrivateFieldExpression(_) => Member::of(expression).is_some_and(|member| {
+            if matches!(member.object, Expression::ImportMeta(_)) {
+                return member.is_named_one_of(&["url", "dirname", "filename"]);
+            }
+            is_path_member(ctx, expression, scope, &["sep", "delimiter"])
+        }),
+        Expression::CallExpression(call) => {
+            let is_require_resolve = Member::of(&call.callee).is_some_and(|callee| {
+                identifier(callee.object).is_some_and(|object| object.name == "require")
+                    && callee.is_named_one_of(&["resolve"])
+            }) && is_undeclared(ctx, scope, "require");
+            (is_require_resolve
+                || is_path_member(
+                    ctx,
+                    &call.callee,
+                    scope,
+                    &[
+                        "basename",
+                        "dirname",
+                        "extname",
+                        "join",
+                        "normalize",
+                        "relative",
+                        "resolve",
+                        "format",
+                        "toNamespacedPath",
+                    ],
+                ))
+                && call.arguments.iter().all(|argument| {
+                    argument
+                        .as_expression()
+                        .is_some_and(|argument| evaluate_static(ctx, argument, scope, seen))
+                })
+        }
+        _ => false,
+    };
+    seen.pop();
+    result
+}
+
+fn is_undeclared(ctx: &LintContext<'_>, scope: ScopeId, name: &str) -> bool {
+    find_variable(ctx, scope, name).is_none_or(|variable| variable.definitions(ctx).is_empty())
+}
+
+/// A name is static if it is `__dirname`, or written once with a static value.
+fn is_static_name(
+    ctx: &LintContext<'_>,
+    name: &str,
+    scope: ScopeId,
+    seen: &mut SmallVec<NodeId, 8>,
+) -> bool {
+    if matches!(name, "__dirname" | "__filename") && is_undeclared(ctx, scope, name) {
+        return true;
+    }
+    let Some((variable, Some(declaring))) = find_declaring_scope(ctx, scope, name) else {
+        return false;
+    };
+    if variable.writes(ctx).len() != 1 {
+        return false;
+    }
+    let definitions = variable.definitions(ctx);
+    let Some(Definition::Variable(declarator)) = definitions.first() else { return false };
+    declarator.init.as_ref().is_some_and(|init| evaluate_static(ctx, init, declaring, seen))
+}
+
+fn is_path_member<'a>(
+    ctx: &LintContext<'a>,
+    expression: &'a Expression<'a>,
+    scope: ScopeId,
+    members: &[&str],
+) -> bool {
+    let Some(binding) = resolve_module_binding(ctx, expression, scope) else { return false };
+    if !matches!(binding.module.as_ref(), "path" | "path/posix" | "path/win32") {
+        return false;
+    }
+    let mut path = binding.path.as_slice();
+    if path.first().is_some_and(|first| matches!(first.as_ref(), "posix" | "win32")) {
+        path = &path[1..];
+    }
+    matches!(path, [member] if members.contains(&member.as_ref()))
 }
