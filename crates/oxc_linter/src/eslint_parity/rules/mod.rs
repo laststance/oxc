@@ -536,6 +536,7 @@ pub(crate) mod typescript {
     pub mod restrict_plus_operands;
     pub mod restrict_template_expressions;
     pub mod strict_boolean_expressions;
+    pub mod switch_exhaustiveness_check;
     pub mod triple_slash_reference;
     pub mod typedef;
     pub mod unbound_method;

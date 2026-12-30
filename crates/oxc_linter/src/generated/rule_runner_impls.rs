@@ -9049,6 +9049,11 @@ impl RuleRunner for crate::eslint_parity::rules::typescript::strict_boolean_expr
     const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::RunOnce;
 }
 
+impl RuleRunner for crate::eslint_parity::rules::typescript::switch_exhaustiveness_check::SwitchExhaustivenessCheck {
+    const NODE_TYPES: Option<&AstTypesBitset> = Some(&AstTypesBitset::from_types(&[AstType::SwitchStatement]));
+    const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::Run;
+}
+
 impl RuleRunner
     for crate::eslint_parity::rules::typescript::triple_slash_reference::TripleSlashReference
 {
