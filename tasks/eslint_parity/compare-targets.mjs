@@ -2,7 +2,7 @@
  * Runs every ported rule and its original over real repositories, and compares each report with its
  * position, message, fix and suggestions.
  *
- * Usage: node compare-targets.mjs [--target <name>] [--package <npm name>] [--rule <name>]
+ * Usage: node compare-targets.mjs [--target <name>] [--package <npm name>] [--rule <name>] [--shard <k>/<n>]
  *
  * It reads the copies that `clone-targets.mjs` made in `out/targets/`. Some of them are private code,
  * so it prints counts and rule names only. Every difference is in `out/target-differences/`, which
@@ -179,7 +179,8 @@ function compareFile(file, folder, want, got) {
 }
 
 async function main() {
-  const { values: only } = parseArgs({ options: { target: { type: "string" }, package: { type: "string" }, rule: { type: "string" } } });
+  const { values: only } = parseArgs({ options: { target: { type: "string" }, package: { type: "string" }, rule: { type: "string" }, shard: { type: "string", default: "0/1" } } });
+  const [shard, shards] = only.shard.split("/").map(Number);
   const originals = JSON.parse(readFileSync(join(ROOT, "originals.json"), "utf8"));
   const targets = JSON.parse(readFileSync(join(ROOT, "out/targets.json"), "utf8")).filter(({ name }) => !only.target || name === only.target);
   mkdirSync(join(ROOT, "out/target-differences"), { recursive: true });
@@ -195,7 +196,8 @@ async function main() {
   const byRule = {};
   for (const [position, { name: target, private: isPrivate }] of targets.entries()) {
     const folder = join(ROOT, "out/targets", target);
-    const { files, skipped } = filesOf(folder);
+    const { files: all, skipped } = filesOf(folder);
+    const files = all.filter((_, index) => index % shards === shard);
     const row = { files: files.length, skipped, reports: 0, onlyOneParses: 0, crashes: 0, differences: 0 };
     const found = [];
     const runs = packages.flatMap((entry) => Array.from({ length: Math.ceil(files.length / BATCH) }, (_, batch) => ({ ...entry, batch: files.slice(batch * BATCH, (batch + 1) * BATCH) })));

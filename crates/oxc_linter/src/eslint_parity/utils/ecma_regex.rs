@@ -3,7 +3,7 @@
 //! The `regex` crate has no lookahead and no back references, and its `\w` and `\d` match more than
 //! ASCII. A config that ESLint accepts could fail or match other names there.
 
-use std::{cell::Cell, fmt};
+use std::{cell::Cell, fmt, ops::Range};
 
 use oxc_allocator::Allocator;
 use oxc_regular_expression::{
@@ -69,11 +69,28 @@ impl EcmaRegex {
 
     /// `regex.test(text)` of a regular expression that nothing used before.
     pub fn is_match(&self, text: &str) -> bool {
+        self.find(text).is_some()
+    }
+
+    /// Byte range of the first match, for originals that cut it out with `text.replace(regex, "")`.
+    pub fn find(&self, text: &str) -> Option<Range<usize>> {
         let has_astral = || text.bytes().any(|byte| byte >= 0xF0);
-        if self.ignores_case || self.is_sticky || (!self.is_unicode && has_astral()) {
-            return self.end_of_match(text.encode_utf16().collect(), 0).is_some();
+        if !self.ignores_case && !self.is_sticky && (self.is_unicode || !has_astral()) {
+            return self.regex.find(text).map(|found| found.range());
         }
-        self.regex.find(text).is_some()
+        let found = self.find_units(text.encode_utf16().collect(), 0)?;
+        // A match can start or end in the middle of an emoji, which no byte range can name
+        let to_byte = |units: usize| {
+            let mut left = units;
+            text.char_indices()
+                .find(|(_, char)| {
+                    let is_here = left < char.len_utf16();
+                    left = left.saturating_sub(char.len_utf16());
+                    is_here
+                })
+                .map_or(text.len(), |(at, _)| at)
+        };
+        Some(to_byte(found.start)..to_byte(found.end))
     }
 
     /// `regex.test(text)` of one `RegExp` object that tests several texts.
@@ -91,13 +108,13 @@ impl EcmaRegex {
     /// Same as [`Self::test`] for text that can hold half an emoji.
     pub fn test_units(&self, units: Vec<u16>, last_index: &Cell<usize>) -> bool {
         let start = if self.is_stateful { last_index.get() } else { 0 };
-        let end = self.end_of_match(units, start);
-        last_index.set(end.unwrap_or(0));
-        end.is_some()
+        let found = self.find_units(units, start);
+        last_index.set(found.as_ref().map_or(0, |found| found.end));
+        found.is_some()
     }
 
-    /// Where the first match from `start` on ends, both as UTF-16 indexes.
-    fn end_of_match(&self, mut units: Vec<u16>, mut start: usize) -> Option<usize> {
+    /// The first match from `start` on. All indexes count UTF-16 units.
+    fn find_units(&self, mut units: Vec<u16>, mut start: usize) -> Option<Range<usize>> {
         if start > units.len() {
             return None;
         }
@@ -120,7 +137,7 @@ impl EcmaRegex {
         } else {
             self.regex.find_from_ucs2(&units, start).next()
         }?;
-        (!self.is_sticky || found.start() == start).then(|| found.end())
+        (!self.is_sticky || found.start() == start).then(|| found.range())
     }
 }
 

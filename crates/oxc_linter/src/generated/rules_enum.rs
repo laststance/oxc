@@ -2152,6 +2152,8 @@ pub enum RuleEnum {
     EslintParityExpoNoEnvVarDestructuring(EslintParityExpoNoEnvVarDestructuring),
     EslintParityExpoPreferBoxShadow(EslintParityExpoPreferBoxShadow),
     EslintParityExpoUseDomExports(EslintParityExpoUseDomExports),
+    EslintParityImportDynamicImportChunkname(EslintParityImportDynamicImportChunkname),
+    EslintParityImportXDynamicImportChunkname(EslintParityImportXDynamicImportChunkname),
     EslintParityJsxA11YAccessibleEmoji(EslintParityJsxA11YAccessibleEmoji),
     EslintParityJsxA11YAltText(EslintParityJsxA11YAltText),
     EslintParityJsxA11YAnchorAmbiguousText(EslintParityJsxA11YAnchorAmbiguousText),
@@ -2275,7 +2277,36 @@ pub enum RuleEnum {
     EslintParityNextjsNoTitleInDocumentHead(EslintParityNextjsNoTitleInDocumentHead),
     EslintParityNextjsNoTypos(EslintParityNextjsNoTypos),
     EslintParityNextjsNoUnwantedPolyfillio(EslintParityNextjsNoUnwantedPolyfillio),
+    EslintParityReactExhaustiveDeps(EslintParityReactExhaustiveDeps),
     EslintParityReactOnlyExportComponents(EslintParityReactOnlyExportComponents),
+    EslintParityReactRulesOfHooks(EslintParityReactRulesOfHooks),
+    EslintParityReactYouMightNotNeedAnEffectNoAdjustStateOnPropChange(
+        EslintParityReactYouMightNotNeedAnEffectNoAdjustStateOnPropChange,
+    ),
+    EslintParityReactYouMightNotNeedAnEffectNoChainStateUpdates(
+        EslintParityReactYouMightNotNeedAnEffectNoChainStateUpdates,
+    ),
+    EslintParityReactYouMightNotNeedAnEffectNoDerivedState(
+        EslintParityReactYouMightNotNeedAnEffectNoDerivedState,
+    ),
+    EslintParityReactYouMightNotNeedAnEffectNoEventHandler(
+        EslintParityReactYouMightNotNeedAnEffectNoEventHandler,
+    ),
+    EslintParityReactYouMightNotNeedAnEffectNoExternalStoreSubscription(
+        EslintParityReactYouMightNotNeedAnEffectNoExternalStoreSubscription,
+    ),
+    EslintParityReactYouMightNotNeedAnEffectNoInitializeState(
+        EslintParityReactYouMightNotNeedAnEffectNoInitializeState,
+    ),
+    EslintParityReactYouMightNotNeedAnEffectNoPassDataToParent(
+        EslintParityReactYouMightNotNeedAnEffectNoPassDataToParent,
+    ),
+    EslintParityReactYouMightNotNeedAnEffectNoPassLiveStateToParent(
+        EslintParityReactYouMightNotNeedAnEffectNoPassLiveStateToParent,
+    ),
+    EslintParityReactYouMightNotNeedAnEffectNoResetAllStateOnPropChange(
+        EslintParityReactYouMightNotNeedAnEffectNoResetAllStateOnPropChange,
+    ),
     EslintParitySortKeysCustomOrderExportObjectKeys(
         EslintParitySortKeysCustomOrderExportObjectKeys,
     ),
@@ -3490,150 +3521,167 @@ const ESLINT_PARITY_EXPO_NO_DYNAMIC_ENV_VAR_ID: usize = 1118usize;
 const ESLINT_PARITY_EXPO_NO_ENV_VAR_DESTRUCTURING_ID: usize = 1119usize;
 const ESLINT_PARITY_EXPO_PREFER_BOX_SHADOW_ID: usize = 1120usize;
 const ESLINT_PARITY_EXPO_USE_DOM_EXPORTS_ID: usize = 1121usize;
-const ESLINT_PARITY_JSX_A_11_Y_ACCESSIBLE_EMOJI_ID: usize = 1122usize;
-const ESLINT_PARITY_JSX_A_11_Y_ALT_TEXT_ID: usize = 1123usize;
-const ESLINT_PARITY_JSX_A_11_Y_ANCHOR_AMBIGUOUS_TEXT_ID: usize = 1124usize;
-const ESLINT_PARITY_JSX_A_11_Y_ANCHOR_HAS_CONTENT_ID: usize = 1125usize;
-const ESLINT_PARITY_JSX_A_11_Y_ANCHOR_IS_VALID_ID: usize = 1126usize;
-const ESLINT_PARITY_JSX_A_11_Y_ARIA_ACTIVEDESCENDANT_HAS_TABINDEX_ID: usize = 1127usize;
-const ESLINT_PARITY_JSX_A_11_Y_ARIA_PROPS_ID: usize = 1128usize;
-const ESLINT_PARITY_JSX_A_11_Y_ARIA_PROPTYPES_ID: usize = 1129usize;
-const ESLINT_PARITY_JSX_A_11_Y_ARIA_ROLE_ID: usize = 1130usize;
-const ESLINT_PARITY_JSX_A_11_Y_ARIA_UNSUPPORTED_ELEMENTS_ID: usize = 1131usize;
-const ESLINT_PARITY_JSX_A_11_Y_AUTOCOMPLETE_VALID_ID: usize = 1132usize;
-const ESLINT_PARITY_JSX_A_11_Y_CLICK_EVENTS_HAVE_KEY_EVENTS_ID: usize = 1133usize;
-const ESLINT_PARITY_JSX_A_11_Y_CONTROL_HAS_ASSOCIATED_LABEL_ID: usize = 1134usize;
-const ESLINT_PARITY_JSX_A_11_Y_HEADING_HAS_CONTENT_ID: usize = 1135usize;
-const ESLINT_PARITY_JSX_A_11_Y_HTML_HAS_LANG_ID: usize = 1136usize;
-const ESLINT_PARITY_JSX_A_11_Y_IFRAME_HAS_TITLE_ID: usize = 1137usize;
-const ESLINT_PARITY_JSX_A_11_Y_IMG_REDUNDANT_ALT_ID: usize = 1138usize;
-const ESLINT_PARITY_JSX_A_11_Y_INTERACTIVE_SUPPORTS_FOCUS_ID: usize = 1139usize;
-const ESLINT_PARITY_JSX_A_11_Y_LABEL_HAS_ASSOCIATED_CONTROL_ID: usize = 1140usize;
-const ESLINT_PARITY_JSX_A_11_Y_LABEL_HAS_FOR_ID: usize = 1141usize;
-const ESLINT_PARITY_JSX_A_11_Y_LANG_ID: usize = 1142usize;
-const ESLINT_PARITY_JSX_A_11_Y_MEDIA_HAS_CAPTION_ID: usize = 1143usize;
-const ESLINT_PARITY_JSX_A_11_Y_MOUSE_EVENTS_HAVE_KEY_EVENTS_ID: usize = 1144usize;
-const ESLINT_PARITY_JSX_A_11_Y_NO_ACCESS_KEY_ID: usize = 1145usize;
-const ESLINT_PARITY_JSX_A_11_Y_NO_ARIA_HIDDEN_ON_FOCUSABLE_ID: usize = 1146usize;
-const ESLINT_PARITY_JSX_A_11_Y_NO_AUTOFOCUS_ID: usize = 1147usize;
-const ESLINT_PARITY_JSX_A_11_Y_NO_DISTRACTING_ELEMENTS_ID: usize = 1148usize;
-const ESLINT_PARITY_JSX_A_11_Y_NO_INTERACTIVE_ELEMENT_TO_NONINTERACTIVE_ROLE_ID: usize = 1149usize;
-const ESLINT_PARITY_JSX_A_11_Y_NO_NONINTERACTIVE_ELEMENT_INTERACTIONS_ID: usize = 1150usize;
-const ESLINT_PARITY_JSX_A_11_Y_NO_NONINTERACTIVE_ELEMENT_TO_INTERACTIVE_ROLE_ID: usize = 1151usize;
-const ESLINT_PARITY_JSX_A_11_Y_NO_NONINTERACTIVE_TABINDEX_ID: usize = 1152usize;
-const ESLINT_PARITY_JSX_A_11_Y_NO_ONCHANGE_ID: usize = 1153usize;
-const ESLINT_PARITY_JSX_A_11_Y_NO_REDUNDANT_ROLES_ID: usize = 1154usize;
-const ESLINT_PARITY_JSX_A_11_Y_NO_STATIC_ELEMENT_INTERACTIONS_ID: usize = 1155usize;
-const ESLINT_PARITY_JSX_A_11_Y_PREFER_TAG_OVER_ROLE_ID: usize = 1156usize;
-const ESLINT_PARITY_JSX_A_11_Y_ROLE_HAS_REQUIRED_ARIA_PROPS_ID: usize = 1157usize;
-const ESLINT_PARITY_JSX_A_11_Y_ROLE_SUPPORTS_ARIA_PROPS_ID: usize = 1158usize;
-const ESLINT_PARITY_JSX_A_11_Y_SCOPE_ID: usize = 1159usize;
-const ESLINT_PARITY_JSX_A_11_Y_TABINDEX_NO_POSITIVE_ID: usize = 1160usize;
-const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_ALL_MEMO_ID: usize = 1161usize;
-const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_JSX_NO_USELESS_FRAGMENT_ID: usize = 1162usize;
-const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_CONTEXT_PROVIDER_ID: usize = 1163usize;
-const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_DEOPT_USE_CALLBACK_ID: usize = 1164usize;
-const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_DEOPT_USE_MEMO_ID: usize = 1165usize;
-const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_DIRECT_USE_EFFECT_ID: usize = 1166usize;
-const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_DUPLICATE_KEY_ID: usize = 1167usize;
-const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_FORWARD_REF_ID: usize = 1168usize;
-const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_JSX_IIFE_ID: usize = 1169usize;
-const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_JSX_WITHOUT_RETURN_ID: usize = 1170usize;
-const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_MISSING_BUTTON_TYPE_ID: usize = 1171usize;
-const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_MISSING_COMPONENT_DISPLAY_NAME_ID: usize = 1172usize;
-const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_MISSING_KEY_ID: usize = 1173usize;
-const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_NESTED_COMPONENT_DEFINITIONS_ID: usize = 1174usize;
-const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_PROP_DRILLING_ID: usize = 1175usize;
-const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_REACT_CONTEXT_ID: usize = 1176usize;
-const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_SET_STATE_PROP_DRILLING_ID: usize = 1177usize;
-const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_USE_REDUCER_ID: usize = 1178usize;
-const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_PREFER_STABLE_CONTEXT_VALUE_ID: usize = 1179usize;
+const ESLINT_PARITY_IMPORT_DYNAMIC_IMPORT_CHUNKNAME_ID: usize = 1122usize;
+const ESLINT_PARITY_IMPORT_X_DYNAMIC_IMPORT_CHUNKNAME_ID: usize = 1123usize;
+const ESLINT_PARITY_JSX_A_11_Y_ACCESSIBLE_EMOJI_ID: usize = 1124usize;
+const ESLINT_PARITY_JSX_A_11_Y_ALT_TEXT_ID: usize = 1125usize;
+const ESLINT_PARITY_JSX_A_11_Y_ANCHOR_AMBIGUOUS_TEXT_ID: usize = 1126usize;
+const ESLINT_PARITY_JSX_A_11_Y_ANCHOR_HAS_CONTENT_ID: usize = 1127usize;
+const ESLINT_PARITY_JSX_A_11_Y_ANCHOR_IS_VALID_ID: usize = 1128usize;
+const ESLINT_PARITY_JSX_A_11_Y_ARIA_ACTIVEDESCENDANT_HAS_TABINDEX_ID: usize = 1129usize;
+const ESLINT_PARITY_JSX_A_11_Y_ARIA_PROPS_ID: usize = 1130usize;
+const ESLINT_PARITY_JSX_A_11_Y_ARIA_PROPTYPES_ID: usize = 1131usize;
+const ESLINT_PARITY_JSX_A_11_Y_ARIA_ROLE_ID: usize = 1132usize;
+const ESLINT_PARITY_JSX_A_11_Y_ARIA_UNSUPPORTED_ELEMENTS_ID: usize = 1133usize;
+const ESLINT_PARITY_JSX_A_11_Y_AUTOCOMPLETE_VALID_ID: usize = 1134usize;
+const ESLINT_PARITY_JSX_A_11_Y_CLICK_EVENTS_HAVE_KEY_EVENTS_ID: usize = 1135usize;
+const ESLINT_PARITY_JSX_A_11_Y_CONTROL_HAS_ASSOCIATED_LABEL_ID: usize = 1136usize;
+const ESLINT_PARITY_JSX_A_11_Y_HEADING_HAS_CONTENT_ID: usize = 1137usize;
+const ESLINT_PARITY_JSX_A_11_Y_HTML_HAS_LANG_ID: usize = 1138usize;
+const ESLINT_PARITY_JSX_A_11_Y_IFRAME_HAS_TITLE_ID: usize = 1139usize;
+const ESLINT_PARITY_JSX_A_11_Y_IMG_REDUNDANT_ALT_ID: usize = 1140usize;
+const ESLINT_PARITY_JSX_A_11_Y_INTERACTIVE_SUPPORTS_FOCUS_ID: usize = 1141usize;
+const ESLINT_PARITY_JSX_A_11_Y_LABEL_HAS_ASSOCIATED_CONTROL_ID: usize = 1142usize;
+const ESLINT_PARITY_JSX_A_11_Y_LABEL_HAS_FOR_ID: usize = 1143usize;
+const ESLINT_PARITY_JSX_A_11_Y_LANG_ID: usize = 1144usize;
+const ESLINT_PARITY_JSX_A_11_Y_MEDIA_HAS_CAPTION_ID: usize = 1145usize;
+const ESLINT_PARITY_JSX_A_11_Y_MOUSE_EVENTS_HAVE_KEY_EVENTS_ID: usize = 1146usize;
+const ESLINT_PARITY_JSX_A_11_Y_NO_ACCESS_KEY_ID: usize = 1147usize;
+const ESLINT_PARITY_JSX_A_11_Y_NO_ARIA_HIDDEN_ON_FOCUSABLE_ID: usize = 1148usize;
+const ESLINT_PARITY_JSX_A_11_Y_NO_AUTOFOCUS_ID: usize = 1149usize;
+const ESLINT_PARITY_JSX_A_11_Y_NO_DISTRACTING_ELEMENTS_ID: usize = 1150usize;
+const ESLINT_PARITY_JSX_A_11_Y_NO_INTERACTIVE_ELEMENT_TO_NONINTERACTIVE_ROLE_ID: usize = 1151usize;
+const ESLINT_PARITY_JSX_A_11_Y_NO_NONINTERACTIVE_ELEMENT_INTERACTIONS_ID: usize = 1152usize;
+const ESLINT_PARITY_JSX_A_11_Y_NO_NONINTERACTIVE_ELEMENT_TO_INTERACTIVE_ROLE_ID: usize = 1153usize;
+const ESLINT_PARITY_JSX_A_11_Y_NO_NONINTERACTIVE_TABINDEX_ID: usize = 1154usize;
+const ESLINT_PARITY_JSX_A_11_Y_NO_ONCHANGE_ID: usize = 1155usize;
+const ESLINT_PARITY_JSX_A_11_Y_NO_REDUNDANT_ROLES_ID: usize = 1156usize;
+const ESLINT_PARITY_JSX_A_11_Y_NO_STATIC_ELEMENT_INTERACTIONS_ID: usize = 1157usize;
+const ESLINT_PARITY_JSX_A_11_Y_PREFER_TAG_OVER_ROLE_ID: usize = 1158usize;
+const ESLINT_PARITY_JSX_A_11_Y_ROLE_HAS_REQUIRED_ARIA_PROPS_ID: usize = 1159usize;
+const ESLINT_PARITY_JSX_A_11_Y_ROLE_SUPPORTS_ARIA_PROPS_ID: usize = 1160usize;
+const ESLINT_PARITY_JSX_A_11_Y_SCOPE_ID: usize = 1161usize;
+const ESLINT_PARITY_JSX_A_11_Y_TABINDEX_NO_POSITIVE_ID: usize = 1162usize;
+const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_ALL_MEMO_ID: usize = 1163usize;
+const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_JSX_NO_USELESS_FRAGMENT_ID: usize = 1164usize;
+const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_CONTEXT_PROVIDER_ID: usize = 1165usize;
+const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_DEOPT_USE_CALLBACK_ID: usize = 1166usize;
+const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_DEOPT_USE_MEMO_ID: usize = 1167usize;
+const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_DIRECT_USE_EFFECT_ID: usize = 1168usize;
+const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_DUPLICATE_KEY_ID: usize = 1169usize;
+const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_FORWARD_REF_ID: usize = 1170usize;
+const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_JSX_IIFE_ID: usize = 1171usize;
+const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_JSX_WITHOUT_RETURN_ID: usize = 1172usize;
+const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_MISSING_BUTTON_TYPE_ID: usize = 1173usize;
+const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_MISSING_COMPONENT_DISPLAY_NAME_ID: usize = 1174usize;
+const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_MISSING_KEY_ID: usize = 1175usize;
+const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_NESTED_COMPONENT_DEFINITIONS_ID: usize = 1176usize;
+const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_PROP_DRILLING_ID: usize = 1177usize;
+const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_REACT_CONTEXT_ID: usize = 1178usize;
+const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_SET_STATE_PROP_DRILLING_ID: usize = 1179usize;
+const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_USE_REDUCER_ID: usize = 1180usize;
+const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_PREFER_STABLE_CONTEXT_VALUE_ID: usize = 1181usize;
 const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_PREFER_USECALLBACK_FOR_MEMOIZED_COMPONENT_ID: usize =
-    1180usize;
-const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_PREFER_USECALLBACK_MIGHT_WORK_ID: usize = 1181usize;
-const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_PREFER_USEMEMO_FOR_MEMOIZED_COMPONENT_ID: usize =
     1182usize;
-const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_PREFER_USEMEMO_MIGHT_WORK_ID: usize = 1183usize;
-const ESLINT_PARITY_NEXTJS_GOOGLE_FONT_DISPLAY_ID: usize = 1184usize;
-const ESLINT_PARITY_NEXTJS_GOOGLE_FONT_PRECONNECT_ID: usize = 1185usize;
-const ESLINT_PARITY_NEXTJS_INLINE_SCRIPT_ID_ID: usize = 1186usize;
-const ESLINT_PARITY_NEXTJS_NEXT_SCRIPT_FOR_GA_ID: usize = 1187usize;
-const ESLINT_PARITY_NEXTJS_NO_ASSIGN_MODULE_VARIABLE_ID: usize = 1188usize;
-const ESLINT_PARITY_NEXTJS_NO_ASYNC_CLIENT_COMPONENT_ID: usize = 1189usize;
-const ESLINT_PARITY_NEXTJS_NO_BEFORE_INTERACTIVE_SCRIPT_OUTSIDE_DOCUMENT_ID: usize = 1190usize;
-const ESLINT_PARITY_NEXTJS_NO_CSS_TAGS_ID: usize = 1191usize;
-const ESLINT_PARITY_NEXTJS_NO_DUPLICATE_HEAD_ID: usize = 1192usize;
-const ESLINT_PARITY_NEXTJS_NO_HEAD_ELEMENT_ID: usize = 1193usize;
-const ESLINT_PARITY_NEXTJS_NO_HEAD_IMPORT_IN_DOCUMENT_ID: usize = 1194usize;
-const ESLINT_PARITY_NEXTJS_NO_HTML_LINK_FOR_PAGES_ID: usize = 1195usize;
-const ESLINT_PARITY_NEXTJS_NO_IMG_ELEMENT_ID: usize = 1196usize;
-const ESLINT_PARITY_NEXTJS_NO_LOCATION_ASSIGN_RELATIVE_DESTINATION_ID: usize = 1197usize;
-const ESLINT_PARITY_NEXTJS_NO_PAGE_CUSTOM_FONT_ID: usize = 1198usize;
-const ESLINT_PARITY_NEXTJS_NO_SCRIPT_COMPONENT_IN_HEAD_ID: usize = 1199usize;
-const ESLINT_PARITY_NEXTJS_NO_STYLED_JSX_IN_DOCUMENT_ID: usize = 1200usize;
-const ESLINT_PARITY_NEXTJS_NO_SYNC_SCRIPTS_ID: usize = 1201usize;
-const ESLINT_PARITY_NEXTJS_NO_TITLE_IN_DOCUMENT_HEAD_ID: usize = 1202usize;
-const ESLINT_PARITY_NEXTJS_NO_TYPOS_ID: usize = 1203usize;
-const ESLINT_PARITY_NEXTJS_NO_UNWANTED_POLYFILLIO_ID: usize = 1204usize;
-const ESLINT_PARITY_REACT_ONLY_EXPORT_COMPONENTS_ID: usize = 1205usize;
-const ESLINT_PARITY_SORT_KEYS_CUSTOM_ORDER_EXPORT_OBJECT_KEYS_ID: usize = 1206usize;
-const ESLINT_PARITY_SORT_KEYS_CUSTOM_ORDER_IMPORT_OBJECT_KEYS_ID: usize = 1207usize;
-const ESLINT_PARITY_SORT_KEYS_CUSTOM_ORDER_OBJECT_KEYS_ID: usize = 1208usize;
-const ESLINT_PARITY_SORT_KEYS_CUSTOM_ORDER_TYPE_KEYS_ID: usize = 1209usize;
-const ESLINT_PARITY_SORT_KEYS_FIX_SORT_KEYS_FIX_ID: usize = 1210usize;
-const ESLINT_PARITY_STORYBOOK_AWAIT_INTERACTIONS_ID: usize = 1211usize;
-const ESLINT_PARITY_STORYBOOK_CONTEXT_IN_PLAY_FUNCTION_ID: usize = 1212usize;
-const ESLINT_PARITY_STORYBOOK_CSF_COMPONENT_ID: usize = 1213usize;
-const ESLINT_PARITY_STORYBOOK_DEFAULT_EXPORTS_ID: usize = 1214usize;
-const ESLINT_PARITY_STORYBOOK_HIERARCHY_SEPARATOR_ID: usize = 1215usize;
-const ESLINT_PARITY_STORYBOOK_META_SATISFIES_TYPE_ID: usize = 1216usize;
-const ESLINT_PARITY_STORYBOOK_NO_REDUNDANT_STORY_NAME_ID: usize = 1217usize;
-const ESLINT_PARITY_STORYBOOK_NO_RENDERER_PACKAGES_ID: usize = 1218usize;
-const ESLINT_PARITY_STORYBOOK_NO_STORIES_OF_ID: usize = 1219usize;
-const ESLINT_PARITY_STORYBOOK_NO_TITLE_PROPERTY_IN_META_ID: usize = 1220usize;
-const ESLINT_PARITY_STORYBOOK_NO_UNINSTALLED_ADDONS_ID: usize = 1221usize;
-const ESLINT_PARITY_STORYBOOK_PREFER_PASCAL_CASE_ID: usize = 1222usize;
-const ESLINT_PARITY_STORYBOOK_STATIC_CSF_PROPERTIES_ID: usize = 1223usize;
-const ESLINT_PARITY_STORYBOOK_STORY_EXPORTS_ID: usize = 1224usize;
-const ESLINT_PARITY_STORYBOOK_USE_STORYBOOK_EXPECT_ID: usize = 1225usize;
-const ESLINT_PARITY_STORYBOOK_USE_STORYBOOK_TESTING_LIBRARY_ID: usize = 1226usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_ACCESS_STATE_IN_SETSTATE_ID: usize = 1227usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_ARRAY_INDEX_KEY_ID: usize = 1228usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_COUNT_ID: usize = 1229usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_FOR_EACH_ID: usize = 1230usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_MAP_ID: usize = 1231usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_ONLY_ID: usize = 1232usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_TO_ARRAY_ID: usize = 1233usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_CLASS_COMPONENT_ID: usize = 1234usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_CLONE_ELEMENT_ID: usize = 1235usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_COMPONENT_WILL_MOUNT_ID: usize = 1236usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_COMPONENT_WILL_RECEIVE_PROPS_ID: usize = 1237usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_COMPONENT_WILL_UPDATE_ID: usize = 1238usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_CONTEXT_PROVIDER_ID: usize = 1239usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_CREATE_REF_ID: usize = 1240usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_DIRECT_MUTATION_STATE_ID: usize = 1241usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_DUPLICATE_KEY_ID: usize = 1242usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_FORWARD_REF_ID: usize = 1243usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_MISSING_COMPONENT_DISPLAY_NAME_ID: usize = 1244usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_MISSING_CONTEXT_DISPLAY_NAME_ID: usize = 1245usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_MISSING_KEY_ID: usize = 1246usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_MISUSED_CAPTURE_OWNER_STACK_ID: usize = 1247usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_NESTED_COMPONENT_DEFINITIONS_ID: usize = 1248usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_NESTED_LAZY_COMPONENT_DECLARATIONS_ID: usize = 1249usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_SET_STATE_IN_COMPONENT_DID_MOUNT_ID: usize = 1250usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_SET_STATE_IN_COMPONENT_DID_UPDATE_ID: usize = 1251usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_SET_STATE_IN_COMPONENT_WILL_UPDATE_ID: usize = 1252usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_UNNECESSARY_USE_PREFIX_ID: usize = 1253usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_UNSAFE_COMPONENT_WILL_MOUNT_ID: usize = 1254usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_UNSAFE_COMPONENT_WILL_RECEIVE_PROPS_ID: usize = 1255usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_UNSAFE_COMPONENT_WILL_UPDATE_ID: usize = 1256usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_UNSTABLE_CONTEXT_VALUE_ID: usize = 1257usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_UNSTABLE_DEFAULT_PROPS_ID: usize = 1258usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_UNUSED_CLASS_COMPONENT_MEMBERS_ID: usize = 1259usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_UNUSED_STATE_ID: usize = 1260usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_USE_CONTEXT_ID: usize = 1261usize;
+const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_PREFER_USECALLBACK_MIGHT_WORK_ID: usize = 1183usize;
+const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_PREFER_USEMEMO_FOR_MEMOIZED_COMPONENT_ID: usize =
+    1184usize;
+const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_PREFER_USEMEMO_MIGHT_WORK_ID: usize = 1185usize;
+const ESLINT_PARITY_NEXTJS_GOOGLE_FONT_DISPLAY_ID: usize = 1186usize;
+const ESLINT_PARITY_NEXTJS_GOOGLE_FONT_PRECONNECT_ID: usize = 1187usize;
+const ESLINT_PARITY_NEXTJS_INLINE_SCRIPT_ID_ID: usize = 1188usize;
+const ESLINT_PARITY_NEXTJS_NEXT_SCRIPT_FOR_GA_ID: usize = 1189usize;
+const ESLINT_PARITY_NEXTJS_NO_ASSIGN_MODULE_VARIABLE_ID: usize = 1190usize;
+const ESLINT_PARITY_NEXTJS_NO_ASYNC_CLIENT_COMPONENT_ID: usize = 1191usize;
+const ESLINT_PARITY_NEXTJS_NO_BEFORE_INTERACTIVE_SCRIPT_OUTSIDE_DOCUMENT_ID: usize = 1192usize;
+const ESLINT_PARITY_NEXTJS_NO_CSS_TAGS_ID: usize = 1193usize;
+const ESLINT_PARITY_NEXTJS_NO_DUPLICATE_HEAD_ID: usize = 1194usize;
+const ESLINT_PARITY_NEXTJS_NO_HEAD_ELEMENT_ID: usize = 1195usize;
+const ESLINT_PARITY_NEXTJS_NO_HEAD_IMPORT_IN_DOCUMENT_ID: usize = 1196usize;
+const ESLINT_PARITY_NEXTJS_NO_HTML_LINK_FOR_PAGES_ID: usize = 1197usize;
+const ESLINT_PARITY_NEXTJS_NO_IMG_ELEMENT_ID: usize = 1198usize;
+const ESLINT_PARITY_NEXTJS_NO_LOCATION_ASSIGN_RELATIVE_DESTINATION_ID: usize = 1199usize;
+const ESLINT_PARITY_NEXTJS_NO_PAGE_CUSTOM_FONT_ID: usize = 1200usize;
+const ESLINT_PARITY_NEXTJS_NO_SCRIPT_COMPONENT_IN_HEAD_ID: usize = 1201usize;
+const ESLINT_PARITY_NEXTJS_NO_STYLED_JSX_IN_DOCUMENT_ID: usize = 1202usize;
+const ESLINT_PARITY_NEXTJS_NO_SYNC_SCRIPTS_ID: usize = 1203usize;
+const ESLINT_PARITY_NEXTJS_NO_TITLE_IN_DOCUMENT_HEAD_ID: usize = 1204usize;
+const ESLINT_PARITY_NEXTJS_NO_TYPOS_ID: usize = 1205usize;
+const ESLINT_PARITY_NEXTJS_NO_UNWANTED_POLYFILLIO_ID: usize = 1206usize;
+const ESLINT_PARITY_REACT_EXHAUSTIVE_DEPS_ID: usize = 1207usize;
+const ESLINT_PARITY_REACT_ONLY_EXPORT_COMPONENTS_ID: usize = 1208usize;
+const ESLINT_PARITY_REACT_RULES_OF_HOOKS_ID: usize = 1209usize;
+const ESLINT_PARITY_REACT_YOU_MIGHT_NOT_NEED_AN_EFFECT_NO_ADJUST_STATE_ON_PROP_CHANGE_ID: usize =
+    1210usize;
+const ESLINT_PARITY_REACT_YOU_MIGHT_NOT_NEED_AN_EFFECT_NO_CHAIN_STATE_UPDATES_ID: usize = 1211usize;
+const ESLINT_PARITY_REACT_YOU_MIGHT_NOT_NEED_AN_EFFECT_NO_DERIVED_STATE_ID: usize = 1212usize;
+const ESLINT_PARITY_REACT_YOU_MIGHT_NOT_NEED_AN_EFFECT_NO_EVENT_HANDLER_ID: usize = 1213usize;
+const ESLINT_PARITY_REACT_YOU_MIGHT_NOT_NEED_AN_EFFECT_NO_EXTERNAL_STORE_SUBSCRIPTION_ID: usize =
+    1214usize;
+const ESLINT_PARITY_REACT_YOU_MIGHT_NOT_NEED_AN_EFFECT_NO_INITIALIZE_STATE_ID: usize = 1215usize;
+const ESLINT_PARITY_REACT_YOU_MIGHT_NOT_NEED_AN_EFFECT_NO_PASS_DATA_TO_PARENT_ID: usize = 1216usize;
+const ESLINT_PARITY_REACT_YOU_MIGHT_NOT_NEED_AN_EFFECT_NO_PASS_LIVE_STATE_TO_PARENT_ID: usize =
+    1217usize;
+const ESLINT_PARITY_REACT_YOU_MIGHT_NOT_NEED_AN_EFFECT_NO_RESET_ALL_STATE_ON_PROP_CHANGE_ID: usize =
+    1218usize;
+const ESLINT_PARITY_SORT_KEYS_CUSTOM_ORDER_EXPORT_OBJECT_KEYS_ID: usize = 1219usize;
+const ESLINT_PARITY_SORT_KEYS_CUSTOM_ORDER_IMPORT_OBJECT_KEYS_ID: usize = 1220usize;
+const ESLINT_PARITY_SORT_KEYS_CUSTOM_ORDER_OBJECT_KEYS_ID: usize = 1221usize;
+const ESLINT_PARITY_SORT_KEYS_CUSTOM_ORDER_TYPE_KEYS_ID: usize = 1222usize;
+const ESLINT_PARITY_SORT_KEYS_FIX_SORT_KEYS_FIX_ID: usize = 1223usize;
+const ESLINT_PARITY_STORYBOOK_AWAIT_INTERACTIONS_ID: usize = 1224usize;
+const ESLINT_PARITY_STORYBOOK_CONTEXT_IN_PLAY_FUNCTION_ID: usize = 1225usize;
+const ESLINT_PARITY_STORYBOOK_CSF_COMPONENT_ID: usize = 1226usize;
+const ESLINT_PARITY_STORYBOOK_DEFAULT_EXPORTS_ID: usize = 1227usize;
+const ESLINT_PARITY_STORYBOOK_HIERARCHY_SEPARATOR_ID: usize = 1228usize;
+const ESLINT_PARITY_STORYBOOK_META_SATISFIES_TYPE_ID: usize = 1229usize;
+const ESLINT_PARITY_STORYBOOK_NO_REDUNDANT_STORY_NAME_ID: usize = 1230usize;
+const ESLINT_PARITY_STORYBOOK_NO_RENDERER_PACKAGES_ID: usize = 1231usize;
+const ESLINT_PARITY_STORYBOOK_NO_STORIES_OF_ID: usize = 1232usize;
+const ESLINT_PARITY_STORYBOOK_NO_TITLE_PROPERTY_IN_META_ID: usize = 1233usize;
+const ESLINT_PARITY_STORYBOOK_NO_UNINSTALLED_ADDONS_ID: usize = 1234usize;
+const ESLINT_PARITY_STORYBOOK_PREFER_PASCAL_CASE_ID: usize = 1235usize;
+const ESLINT_PARITY_STORYBOOK_STATIC_CSF_PROPERTIES_ID: usize = 1236usize;
+const ESLINT_PARITY_STORYBOOK_STORY_EXPORTS_ID: usize = 1237usize;
+const ESLINT_PARITY_STORYBOOK_USE_STORYBOOK_EXPECT_ID: usize = 1238usize;
+const ESLINT_PARITY_STORYBOOK_USE_STORYBOOK_TESTING_LIBRARY_ID: usize = 1239usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_ACCESS_STATE_IN_SETSTATE_ID: usize = 1240usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_ARRAY_INDEX_KEY_ID: usize = 1241usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_COUNT_ID: usize = 1242usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_FOR_EACH_ID: usize = 1243usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_MAP_ID: usize = 1244usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_ONLY_ID: usize = 1245usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_TO_ARRAY_ID: usize = 1246usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_CLASS_COMPONENT_ID: usize = 1247usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_CLONE_ELEMENT_ID: usize = 1248usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_COMPONENT_WILL_MOUNT_ID: usize = 1249usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_COMPONENT_WILL_RECEIVE_PROPS_ID: usize = 1250usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_COMPONENT_WILL_UPDATE_ID: usize = 1251usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_CONTEXT_PROVIDER_ID: usize = 1252usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_CREATE_REF_ID: usize = 1253usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_DIRECT_MUTATION_STATE_ID: usize = 1254usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_DUPLICATE_KEY_ID: usize = 1255usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_FORWARD_REF_ID: usize = 1256usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_MISSING_COMPONENT_DISPLAY_NAME_ID: usize = 1257usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_MISSING_CONTEXT_DISPLAY_NAME_ID: usize = 1258usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_MISSING_KEY_ID: usize = 1259usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_MISUSED_CAPTURE_OWNER_STACK_ID: usize = 1260usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_NESTED_COMPONENT_DEFINITIONS_ID: usize = 1261usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_NESTED_LAZY_COMPONENT_DECLARATIONS_ID: usize = 1262usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_SET_STATE_IN_COMPONENT_DID_MOUNT_ID: usize = 1263usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_SET_STATE_IN_COMPONENT_DID_UPDATE_ID: usize = 1264usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_SET_STATE_IN_COMPONENT_WILL_UPDATE_ID: usize = 1265usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_UNNECESSARY_USE_PREFIX_ID: usize = 1266usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_UNSAFE_COMPONENT_WILL_MOUNT_ID: usize = 1267usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_UNSAFE_COMPONENT_WILL_RECEIVE_PROPS_ID: usize = 1268usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_UNSAFE_COMPONENT_WILL_UPDATE_ID: usize = 1269usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_UNSTABLE_CONTEXT_VALUE_ID: usize = 1270usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_UNSTABLE_DEFAULT_PROPS_ID: usize = 1271usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_UNUSED_CLASS_COMPONENT_MEMBERS_ID: usize = 1272usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_UNUSED_STATE_ID: usize = 1273usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_USE_CONTEXT_ID: usize = 1274usize;
 const UPSTREAM_RULE_COUNT: usize = 889usize;
-static RULE_NAMES: [&str; 1262usize] = [
+static RULE_NAMES: [&str; 1275usize] = [
     ImportConsistentTypeSpecifierStyle::NAME,
     ImportDefault::NAME,
     ImportExport::NAME,
@@ -4756,6 +4804,8 @@ static RULE_NAMES: [&str; 1262usize] = [
     EslintParityExpoNoEnvVarDestructuring::NAME,
     EslintParityExpoPreferBoxShadow::NAME,
     EslintParityExpoUseDomExports::NAME,
+    EslintParityImportDynamicImportChunkname::NAME,
+    EslintParityImportXDynamicImportChunkname::NAME,
     EslintParityJsxA11YAccessibleEmoji::NAME,
     EslintParityJsxA11YAltText::NAME,
     EslintParityJsxA11YAnchorAmbiguousText::NAME,
@@ -4839,7 +4889,18 @@ static RULE_NAMES: [&str; 1262usize] = [
     EslintParityNextjsNoTitleInDocumentHead::NAME,
     EslintParityNextjsNoTypos::NAME,
     EslintParityNextjsNoUnwantedPolyfillio::NAME,
+    EslintParityReactExhaustiveDeps::NAME,
     EslintParityReactOnlyExportComponents::NAME,
+    EslintParityReactRulesOfHooks::NAME,
+    EslintParityReactYouMightNotNeedAnEffectNoAdjustStateOnPropChange::NAME,
+    EslintParityReactYouMightNotNeedAnEffectNoChainStateUpdates::NAME,
+    EslintParityReactYouMightNotNeedAnEffectNoDerivedState::NAME,
+    EslintParityReactYouMightNotNeedAnEffectNoEventHandler::NAME,
+    EslintParityReactYouMightNotNeedAnEffectNoExternalStoreSubscription::NAME,
+    EslintParityReactYouMightNotNeedAnEffectNoInitializeState::NAME,
+    EslintParityReactYouMightNotNeedAnEffectNoPassDataToParent::NAME,
+    EslintParityReactYouMightNotNeedAnEffectNoPassLiveStateToParent::NAME,
+    EslintParityReactYouMightNotNeedAnEffectNoResetAllStateOnPropChange::NAME,
     EslintParitySortKeysCustomOrderExportObjectKeys::NAME,
     EslintParitySortKeysCustomOrderImportObjectKeys::NAME,
     EslintParitySortKeysCustomOrderObjectKeys::NAME,
@@ -4899,1986 +4960,7 @@ static RULE_NAMES: [&str; 1262usize] = [
 ];
 impl RuleEnum {
     pub fn id(&self) -> usize {
-        match self {
-            Self::ImportConsistentTypeSpecifierStyle(_) => {
-                IMPORT_CONSISTENT_TYPE_SPECIFIER_STYLE_ID
-            }
-            Self::ImportDefault(_) => IMPORT_DEFAULT_ID,
-            Self::ImportExport(_) => IMPORT_EXPORT_ID,
-            Self::ImportExportsLast(_) => IMPORT_EXPORTS_LAST_ID,
-            Self::ImportExtensions(_) => IMPORT_EXTENSIONS_ID,
-            Self::ImportFirst(_) => IMPORT_FIRST_ID,
-            Self::ImportGroupExports(_) => IMPORT_GROUP_EXPORTS_ID,
-            Self::ImportMaxDependencies(_) => IMPORT_MAX_DEPENDENCIES_ID,
-            Self::ImportNamed(_) => IMPORT_NAMED_ID,
-            Self::ImportNamespace(_) => IMPORT_NAMESPACE_ID,
-            Self::ImportNewlineAfterImport(_) => IMPORT_NEWLINE_AFTER_IMPORT_ID,
-            Self::ImportNoAbsolutePath(_) => IMPORT_NO_ABSOLUTE_PATH_ID,
-            Self::ImportNoAmd(_) => IMPORT_NO_AMD_ID,
-            Self::ImportNoAnonymousDefaultExport(_) => IMPORT_NO_ANONYMOUS_DEFAULT_EXPORT_ID,
-            Self::ImportNoCommonjs(_) => IMPORT_NO_COMMONJS_ID,
-            Self::ImportNoCycle(_) => IMPORT_NO_CYCLE_ID,
-            Self::ImportNoDefaultExport(_) => IMPORT_NO_DEFAULT_EXPORT_ID,
-            Self::ImportNoDuplicates(_) => IMPORT_NO_DUPLICATES_ID,
-            Self::ImportNoDynamicRequire(_) => IMPORT_NO_DYNAMIC_REQUIRE_ID,
-            Self::ImportNoEmptyNamedBlocks(_) => IMPORT_NO_EMPTY_NAMED_BLOCKS_ID,
-            Self::ImportNoMutableExports(_) => IMPORT_NO_MUTABLE_EXPORTS_ID,
-            Self::ImportNoNamedAsDefault(_) => IMPORT_NO_NAMED_AS_DEFAULT_ID,
-            Self::ImportNoNamedAsDefaultMember(_) => IMPORT_NO_NAMED_AS_DEFAULT_MEMBER_ID,
-            Self::ImportNoNamedDefault(_) => IMPORT_NO_NAMED_DEFAULT_ID,
-            Self::ImportNoNamedExport(_) => IMPORT_NO_NAMED_EXPORT_ID,
-            Self::ImportNoNamespace(_) => IMPORT_NO_NAMESPACE_ID,
-            Self::ImportNoNodejsModules(_) => IMPORT_NO_NODEJS_MODULES_ID,
-            Self::ImportNoRelativeParentImports(_) => IMPORT_NO_RELATIVE_PARENT_IMPORTS_ID,
-            Self::ImportNoSelfImport(_) => IMPORT_NO_SELF_IMPORT_ID,
-            Self::ImportNoUnassignedImport(_) => IMPORT_NO_UNASSIGNED_IMPORT_ID,
-            Self::ImportNoWebpackLoaderSyntax(_) => IMPORT_NO_WEBPACK_LOADER_SYNTAX_ID,
-            Self::ImportPreferDefaultExport(_) => IMPORT_PREFER_DEFAULT_EXPORT_ID,
-            Self::ImportUnambiguous(_) => IMPORT_UNAMBIGUOUS_ID,
-            Self::EslintAccessorPairs(_) => ESLINT_ACCESSOR_PAIRS_ID,
-            Self::EslintArrayCallbackReturn(_) => ESLINT_ARRAY_CALLBACK_RETURN_ID,
-            Self::EslintArrowBodyStyle(_) => ESLINT_ARROW_BODY_STYLE_ID,
-            Self::EslintBlockScopedVar(_) => ESLINT_BLOCK_SCOPED_VAR_ID,
-            Self::EslintCapitalizedComments(_) => ESLINT_CAPITALIZED_COMMENTS_ID,
-            Self::EslintClassMethodsUseThis(_) => ESLINT_CLASS_METHODS_USE_THIS_ID,
-            Self::EslintComplexity(_) => ESLINT_COMPLEXITY_ID,
-            Self::EslintConstructorSuper(_) => ESLINT_CONSTRUCTOR_SUPER_ID,
-            Self::EslintCurly(_) => ESLINT_CURLY_ID,
-            Self::EslintDefaultCase(_) => ESLINT_DEFAULT_CASE_ID,
-            Self::EslintDefaultCaseLast(_) => ESLINT_DEFAULT_CASE_LAST_ID,
-            Self::EslintDefaultParamLast(_) => ESLINT_DEFAULT_PARAM_LAST_ID,
-            Self::EslintEqeqeq(_) => ESLINT_EQEQEQ_ID,
-            Self::EslintForDirection(_) => ESLINT_FOR_DIRECTION_ID,
-            Self::EslintFuncNameMatching(_) => ESLINT_FUNC_NAME_MATCHING_ID,
-            Self::EslintFuncNames(_) => ESLINT_FUNC_NAMES_ID,
-            Self::EslintFuncStyle(_) => ESLINT_FUNC_STYLE_ID,
-            Self::EslintGetterReturn(_) => ESLINT_GETTER_RETURN_ID,
-            Self::EslintGroupedAccessorPairs(_) => ESLINT_GROUPED_ACCESSOR_PAIRS_ID,
-            Self::EslintGuardForIn(_) => ESLINT_GUARD_FOR_IN_ID,
-            Self::EslintIdDenylist(_) => ESLINT_ID_DENYLIST_ID,
-            Self::EslintIdLength(_) => ESLINT_ID_LENGTH_ID,
-            Self::EslintIdMatch(_) => ESLINT_ID_MATCH_ID,
-            Self::EslintInitDeclarations(_) => ESLINT_INIT_DECLARATIONS_ID,
-            Self::EslintLogicalAssignmentOperators(_) => ESLINT_LOGICAL_ASSIGNMENT_OPERATORS_ID,
-            Self::EslintMaxClassesPerFile(_) => ESLINT_MAX_CLASSES_PER_FILE_ID,
-            Self::EslintMaxDepth(_) => ESLINT_MAX_DEPTH_ID,
-            Self::EslintMaxLines(_) => ESLINT_MAX_LINES_ID,
-            Self::EslintMaxLinesPerFunction(_) => ESLINT_MAX_LINES_PER_FUNCTION_ID,
-            Self::EslintMaxNestedCallbacks(_) => ESLINT_MAX_NESTED_CALLBACKS_ID,
-            Self::EslintMaxParams(_) => ESLINT_MAX_PARAMS_ID,
-            Self::EslintMaxStatements(_) => ESLINT_MAX_STATEMENTS_ID,
-            Self::EslintNewCap(_) => ESLINT_NEW_CAP_ID,
-            Self::EslintNoAlert(_) => ESLINT_NO_ALERT_ID,
-            Self::EslintNoArrayConstructor(_) => ESLINT_NO_ARRAY_CONSTRUCTOR_ID,
-            Self::EslintNoAsyncPromiseExecutor(_) => ESLINT_NO_ASYNC_PROMISE_EXECUTOR_ID,
-            Self::EslintNoAwaitInLoop(_) => ESLINT_NO_AWAIT_IN_LOOP_ID,
-            Self::EslintNoBitwise(_) => ESLINT_NO_BITWISE_ID,
-            Self::EslintNoCaller(_) => ESLINT_NO_CALLER_ID,
-            Self::EslintNoCaseDeclarations(_) => ESLINT_NO_CASE_DECLARATIONS_ID,
-            Self::EslintNoClassAssign(_) => ESLINT_NO_CLASS_ASSIGN_ID,
-            Self::EslintNoCompareNegZero(_) => ESLINT_NO_COMPARE_NEG_ZERO_ID,
-            Self::EslintNoCondAssign(_) => ESLINT_NO_COND_ASSIGN_ID,
-            Self::EslintNoConsole(_) => ESLINT_NO_CONSOLE_ID,
-            Self::EslintNoConstAssign(_) => ESLINT_NO_CONST_ASSIGN_ID,
-            Self::EslintNoConstantBinaryExpression(_) => ESLINT_NO_CONSTANT_BINARY_EXPRESSION_ID,
-            Self::EslintNoConstantCondition(_) => ESLINT_NO_CONSTANT_CONDITION_ID,
-            Self::EslintNoConstructorReturn(_) => ESLINT_NO_CONSTRUCTOR_RETURN_ID,
-            Self::EslintNoContinue(_) => ESLINT_NO_CONTINUE_ID,
-            Self::EslintNoControlRegex(_) => ESLINT_NO_CONTROL_REGEX_ID,
-            Self::EslintNoDebugger(_) => ESLINT_NO_DEBUGGER_ID,
-            Self::EslintNoDeleteVar(_) => ESLINT_NO_DELETE_VAR_ID,
-            Self::EslintNoDivRegex(_) => ESLINT_NO_DIV_REGEX_ID,
-            Self::EslintNoDupeClassMembers(_) => ESLINT_NO_DUPE_CLASS_MEMBERS_ID,
-            Self::EslintNoDupeElseIf(_) => ESLINT_NO_DUPE_ELSE_IF_ID,
-            Self::EslintNoDupeKeys(_) => ESLINT_NO_DUPE_KEYS_ID,
-            Self::EslintNoDuplicateCase(_) => ESLINT_NO_DUPLICATE_CASE_ID,
-            Self::EslintNoDuplicateImports(_) => ESLINT_NO_DUPLICATE_IMPORTS_ID,
-            Self::EslintNoElseReturn(_) => ESLINT_NO_ELSE_RETURN_ID,
-            Self::EslintNoEmpty(_) => ESLINT_NO_EMPTY_ID,
-            Self::EslintNoEmptyCharacterClass(_) => ESLINT_NO_EMPTY_CHARACTER_CLASS_ID,
-            Self::EslintNoEmptyFunction(_) => ESLINT_NO_EMPTY_FUNCTION_ID,
-            Self::EslintNoEmptyPattern(_) => ESLINT_NO_EMPTY_PATTERN_ID,
-            Self::EslintNoEmptyStaticBlock(_) => ESLINT_NO_EMPTY_STATIC_BLOCK_ID,
-            Self::EslintNoEqNull(_) => ESLINT_NO_EQ_NULL_ID,
-            Self::EslintNoEval(_) => ESLINT_NO_EVAL_ID,
-            Self::EslintNoExAssign(_) => ESLINT_NO_EX_ASSIGN_ID,
-            Self::EslintNoExtendNative(_) => ESLINT_NO_EXTEND_NATIVE_ID,
-            Self::EslintNoExtraBind(_) => ESLINT_NO_EXTRA_BIND_ID,
-            Self::EslintNoExtraBooleanCast(_) => ESLINT_NO_EXTRA_BOOLEAN_CAST_ID,
-            Self::EslintNoExtraLabel(_) => ESLINT_NO_EXTRA_LABEL_ID,
-            Self::EslintNoFallthrough(_) => ESLINT_NO_FALLTHROUGH_ID,
-            Self::EslintNoFuncAssign(_) => ESLINT_NO_FUNC_ASSIGN_ID,
-            Self::EslintNoGlobalAssign(_) => ESLINT_NO_GLOBAL_ASSIGN_ID,
-            Self::EslintNoImplicitCoercion(_) => ESLINT_NO_IMPLICIT_COERCION_ID,
-            Self::EslintNoImplicitGlobals(_) => ESLINT_NO_IMPLICIT_GLOBALS_ID,
-            Self::EslintNoImpliedEval(_) => ESLINT_NO_IMPLIED_EVAL_ID,
-            Self::EslintNoImportAssign(_) => ESLINT_NO_IMPORT_ASSIGN_ID,
-            Self::EslintNoInlineComments(_) => ESLINT_NO_INLINE_COMMENTS_ID,
-            Self::EslintNoInnerDeclarations(_) => ESLINT_NO_INNER_DECLARATIONS_ID,
-            Self::EslintNoInvalidRegexp(_) => ESLINT_NO_INVALID_REGEXP_ID,
-            Self::EslintNoIrregularWhitespace(_) => ESLINT_NO_IRREGULAR_WHITESPACE_ID,
-            Self::EslintNoIterator(_) => ESLINT_NO_ITERATOR_ID,
-            Self::EslintNoLabelVar(_) => ESLINT_NO_LABEL_VAR_ID,
-            Self::EslintNoLabels(_) => ESLINT_NO_LABELS_ID,
-            Self::EslintNoLoneBlocks(_) => ESLINT_NO_LONE_BLOCKS_ID,
-            Self::EslintNoLonelyIf(_) => ESLINT_NO_LONELY_IF_ID,
-            Self::EslintNoLoopFunc(_) => ESLINT_NO_LOOP_FUNC_ID,
-            Self::EslintNoLossOfPrecision(_) => ESLINT_NO_LOSS_OF_PRECISION_ID,
-            Self::EslintNoMagicNumbers(_) => ESLINT_NO_MAGIC_NUMBERS_ID,
-            Self::EslintNoMisleadingCharacterClass(_) => ESLINT_NO_MISLEADING_CHARACTER_CLASS_ID,
-            Self::EslintNoMultiAssign(_) => ESLINT_NO_MULTI_ASSIGN_ID,
-            Self::EslintNoMultiStr(_) => ESLINT_NO_MULTI_STR_ID,
-            Self::EslintNoNegatedCondition(_) => ESLINT_NO_NEGATED_CONDITION_ID,
-            Self::EslintNoNestedTernary(_) => ESLINT_NO_NESTED_TERNARY_ID,
-            Self::EslintNoNew(_) => ESLINT_NO_NEW_ID,
-            Self::EslintNoNewFunc(_) => ESLINT_NO_NEW_FUNC_ID,
-            Self::EslintNoNewNativeNonconstructor(_) => ESLINT_NO_NEW_NATIVE_NONCONSTRUCTOR_ID,
-            Self::EslintNoNewWrappers(_) => ESLINT_NO_NEW_WRAPPERS_ID,
-            Self::EslintNoNonoctalDecimalEscape(_) => ESLINT_NO_NONOCTAL_DECIMAL_ESCAPE_ID,
-            Self::EslintNoObjCalls(_) => ESLINT_NO_OBJ_CALLS_ID,
-            Self::EslintNoObjectConstructor(_) => ESLINT_NO_OBJECT_CONSTRUCTOR_ID,
-            Self::EslintNoParamReassign(_) => ESLINT_NO_PARAM_REASSIGN_ID,
-            Self::EslintNoPlusplus(_) => ESLINT_NO_PLUSPLUS_ID,
-            Self::EslintNoPromiseExecutorReturn(_) => ESLINT_NO_PROMISE_EXECUTOR_RETURN_ID,
-            Self::EslintNoProto(_) => ESLINT_NO_PROTO_ID,
-            Self::EslintNoPrototypeBuiltins(_) => ESLINT_NO_PROTOTYPE_BUILTINS_ID,
-            Self::EslintNoRedeclare(_) => ESLINT_NO_REDECLARE_ID,
-            Self::EslintNoRegexSpaces(_) => ESLINT_NO_REGEX_SPACES_ID,
-            Self::EslintNoRestrictedExports(_) => ESLINT_NO_RESTRICTED_EXPORTS_ID,
-            Self::EslintNoRestrictedGlobals(_) => ESLINT_NO_RESTRICTED_GLOBALS_ID,
-            Self::EslintNoRestrictedImports(_) => ESLINT_NO_RESTRICTED_IMPORTS_ID,
-            Self::EslintNoRestrictedProperties(_) => ESLINT_NO_RESTRICTED_PROPERTIES_ID,
-            Self::EslintNoReturnAssign(_) => ESLINT_NO_RETURN_ASSIGN_ID,
-            Self::EslintNoScriptUrl(_) => ESLINT_NO_SCRIPT_URL_ID,
-            Self::EslintNoSelfAssign(_) => ESLINT_NO_SELF_ASSIGN_ID,
-            Self::EslintNoSelfCompare(_) => ESLINT_NO_SELF_COMPARE_ID,
-            Self::EslintNoSequences(_) => ESLINT_NO_SEQUENCES_ID,
-            Self::EslintNoSetterReturn(_) => ESLINT_NO_SETTER_RETURN_ID,
-            Self::EslintNoShadow(_) => ESLINT_NO_SHADOW_ID,
-            Self::EslintNoShadowRestrictedNames(_) => ESLINT_NO_SHADOW_RESTRICTED_NAMES_ID,
-            Self::EslintNoSparseArrays(_) => ESLINT_NO_SPARSE_ARRAYS_ID,
-            Self::EslintNoTemplateCurlyInString(_) => ESLINT_NO_TEMPLATE_CURLY_IN_STRING_ID,
-            Self::EslintNoTernary(_) => ESLINT_NO_TERNARY_ID,
-            Self::EslintNoThisBeforeSuper(_) => ESLINT_NO_THIS_BEFORE_SUPER_ID,
-            Self::EslintNoThrowLiteral(_) => ESLINT_NO_THROW_LITERAL_ID,
-            Self::EslintNoUnassignedVars(_) => ESLINT_NO_UNASSIGNED_VARS_ID,
-            Self::EslintNoUndef(_) => ESLINT_NO_UNDEF_ID,
-            Self::EslintNoUndefined(_) => ESLINT_NO_UNDEFINED_ID,
-            Self::EslintNoUnderscoreDangle(_) => ESLINT_NO_UNDERSCORE_DANGLE_ID,
-            Self::EslintNoUnexpectedMultiline(_) => ESLINT_NO_UNEXPECTED_MULTILINE_ID,
-            Self::EslintNoUnmodifiedLoopCondition(_) => ESLINT_NO_UNMODIFIED_LOOP_CONDITION_ID,
-            Self::EslintNoUnneededTernary(_) => ESLINT_NO_UNNEEDED_TERNARY_ID,
-            Self::EslintNoUnreachable(_) => ESLINT_NO_UNREACHABLE_ID,
-            Self::EslintNoUnreachableLoop(_) => ESLINT_NO_UNREACHABLE_LOOP_ID,
-            Self::EslintNoUnsafeFinally(_) => ESLINT_NO_UNSAFE_FINALLY_ID,
-            Self::EslintNoUnsafeNegation(_) => ESLINT_NO_UNSAFE_NEGATION_ID,
-            Self::EslintNoUnsafeOptionalChaining(_) => ESLINT_NO_UNSAFE_OPTIONAL_CHAINING_ID,
-            Self::EslintNoUnusedExpressions(_) => ESLINT_NO_UNUSED_EXPRESSIONS_ID,
-            Self::EslintNoUnusedLabels(_) => ESLINT_NO_UNUSED_LABELS_ID,
-            Self::EslintNoUnusedPrivateClassMembers(_) => ESLINT_NO_UNUSED_PRIVATE_CLASS_MEMBERS_ID,
-            Self::EslintNoUnusedVars(_) => ESLINT_NO_UNUSED_VARS_ID,
-            Self::EslintNoUseBeforeDefine(_) => ESLINT_NO_USE_BEFORE_DEFINE_ID,
-            Self::EslintNoUselessAssignment(_) => ESLINT_NO_USELESS_ASSIGNMENT_ID,
-            Self::EslintNoUselessBackreference(_) => ESLINT_NO_USELESS_BACKREFERENCE_ID,
-            Self::EslintNoUselessCall(_) => ESLINT_NO_USELESS_CALL_ID,
-            Self::EslintNoUselessCatch(_) => ESLINT_NO_USELESS_CATCH_ID,
-            Self::EslintNoUselessComputedKey(_) => ESLINT_NO_USELESS_COMPUTED_KEY_ID,
-            Self::EslintNoUselessConcat(_) => ESLINT_NO_USELESS_CONCAT_ID,
-            Self::EslintNoUselessConstructor(_) => ESLINT_NO_USELESS_CONSTRUCTOR_ID,
-            Self::EslintNoUselessEscape(_) => ESLINT_NO_USELESS_ESCAPE_ID,
-            Self::EslintNoUselessRename(_) => ESLINT_NO_USELESS_RENAME_ID,
-            Self::EslintNoUselessReturn(_) => ESLINT_NO_USELESS_RETURN_ID,
-            Self::EslintNoVar(_) => ESLINT_NO_VAR_ID,
-            Self::EslintNoVoid(_) => ESLINT_NO_VOID_ID,
-            Self::EslintNoWarningComments(_) => ESLINT_NO_WARNING_COMMENTS_ID,
-            Self::EslintNoWith(_) => ESLINT_NO_WITH_ID,
-            Self::EslintObjectShorthand(_) => ESLINT_OBJECT_SHORTHAND_ID,
-            Self::EslintOneVar(_) => ESLINT_ONE_VAR_ID,
-            Self::EslintOperatorAssignment(_) => ESLINT_OPERATOR_ASSIGNMENT_ID,
-            Self::EslintPreferArrowCallback(_) => ESLINT_PREFER_ARROW_CALLBACK_ID,
-            Self::EslintPreferConst(_) => ESLINT_PREFER_CONST_ID,
-            Self::EslintPreferDestructuring(_) => ESLINT_PREFER_DESTRUCTURING_ID,
-            Self::EslintPreferExponentiationOperator(_) => ESLINT_PREFER_EXPONENTIATION_OPERATOR_ID,
-            Self::EslintPreferNamedCaptureGroup(_) => ESLINT_PREFER_NAMED_CAPTURE_GROUP_ID,
-            Self::EslintPreferNumericLiterals(_) => ESLINT_PREFER_NUMERIC_LITERALS_ID,
-            Self::EslintPreferObjectHasOwn(_) => ESLINT_PREFER_OBJECT_HAS_OWN_ID,
-            Self::EslintPreferObjectSpread(_) => ESLINT_PREFER_OBJECT_SPREAD_ID,
-            Self::EslintPreferPromiseRejectErrors(_) => ESLINT_PREFER_PROMISE_REJECT_ERRORS_ID,
-            Self::EslintPreferRegexLiterals(_) => ESLINT_PREFER_REGEX_LITERALS_ID,
-            Self::EslintPreferRestParams(_) => ESLINT_PREFER_REST_PARAMS_ID,
-            Self::EslintPreferSpread(_) => ESLINT_PREFER_SPREAD_ID,
-            Self::EslintPreferTemplate(_) => ESLINT_PREFER_TEMPLATE_ID,
-            Self::EslintPreserveCaughtError(_) => ESLINT_PRESERVE_CAUGHT_ERROR_ID,
-            Self::EslintRadix(_) => ESLINT_RADIX_ID,
-            Self::EslintRequireAwait(_) => ESLINT_REQUIRE_AWAIT_ID,
-            Self::EslintRequireUnicodeRegexp(_) => ESLINT_REQUIRE_UNICODE_REGEXP_ID,
-            Self::EslintRequireYield(_) => ESLINT_REQUIRE_YIELD_ID,
-            Self::EslintSortImports(_) => ESLINT_SORT_IMPORTS_ID,
-            Self::EslintSortKeys(_) => ESLINT_SORT_KEYS_ID,
-            Self::EslintSortVars(_) => ESLINT_SORT_VARS_ID,
-            Self::EslintSymbolDescription(_) => ESLINT_SYMBOL_DESCRIPTION_ID,
-            Self::EslintUnicodeBom(_) => ESLINT_UNICODE_BOM_ID,
-            Self::EslintUseIsnan(_) => ESLINT_USE_ISNAN_ID,
-            Self::EslintValidTypeof(_) => ESLINT_VALID_TYPEOF_ID,
-            Self::EslintVarsOnTop(_) => ESLINT_VARS_ON_TOP_ID,
-            Self::EslintYoda(_) => ESLINT_YODA_ID,
-            Self::TypescriptAdjacentOverloadSignatures(_) => {
-                TYPESCRIPT_ADJACENT_OVERLOAD_SIGNATURES_ID
-            }
-            Self::TypescriptArrayType(_) => TYPESCRIPT_ARRAY_TYPE_ID,
-            Self::TypescriptAwaitThenable(_) => TYPESCRIPT_AWAIT_THENABLE_ID,
-            Self::TypescriptBanTsComment(_) => TYPESCRIPT_BAN_TS_COMMENT_ID,
-            Self::TypescriptBanTslintComment(_) => TYPESCRIPT_BAN_TSLINT_COMMENT_ID,
-            Self::TypescriptBanTypes(_) => TYPESCRIPT_BAN_TYPES_ID,
-            Self::TypescriptClassLiteralPropertyStyle(_) => {
-                TYPESCRIPT_CLASS_LITERAL_PROPERTY_STYLE_ID
-            }
-            Self::TypescriptConsistentGenericConstructors(_) => {
-                TYPESCRIPT_CONSISTENT_GENERIC_CONSTRUCTORS_ID
-            }
-            Self::TypescriptConsistentIndexedObjectStyle(_) => {
-                TYPESCRIPT_CONSISTENT_INDEXED_OBJECT_STYLE_ID
-            }
-            Self::TypescriptConsistentReturn(_) => TYPESCRIPT_CONSISTENT_RETURN_ID,
-            Self::TypescriptConsistentTypeAssertions(_) => TYPESCRIPT_CONSISTENT_TYPE_ASSERTIONS_ID,
-            Self::TypescriptConsistentTypeDefinitions(_) => {
-                TYPESCRIPT_CONSISTENT_TYPE_DEFINITIONS_ID
-            }
-            Self::TypescriptConsistentTypeExports(_) => TYPESCRIPT_CONSISTENT_TYPE_EXPORTS_ID,
-            Self::TypescriptConsistentTypeImports(_) => TYPESCRIPT_CONSISTENT_TYPE_IMPORTS_ID,
-            Self::TypescriptDotNotation(_) => TYPESCRIPT_DOT_NOTATION_ID,
-            Self::TypescriptExplicitFunctionReturnType(_) => {
-                TYPESCRIPT_EXPLICIT_FUNCTION_RETURN_TYPE_ID
-            }
-            Self::TypescriptExplicitMemberAccessibility(_) => {
-                TYPESCRIPT_EXPLICIT_MEMBER_ACCESSIBILITY_ID
-            }
-            Self::TypescriptExplicitModuleBoundaryTypes(_) => {
-                TYPESCRIPT_EXPLICIT_MODULE_BOUNDARY_TYPES_ID
-            }
-            Self::TypescriptMethodSignatureStyle(_) => TYPESCRIPT_METHOD_SIGNATURE_STYLE_ID,
-            Self::TypescriptNoArrayDelete(_) => TYPESCRIPT_NO_ARRAY_DELETE_ID,
-            Self::TypescriptNoBaseToString(_) => TYPESCRIPT_NO_BASE_TO_STRING_ID,
-            Self::TypescriptNoConfusingNonNullAssertion(_) => {
-                TYPESCRIPT_NO_CONFUSING_NON_NULL_ASSERTION_ID
-            }
-            Self::TypescriptNoConfusingVoidExpression(_) => {
-                TYPESCRIPT_NO_CONFUSING_VOID_EXPRESSION_ID
-            }
-            Self::TypescriptNoDeprecated(_) => TYPESCRIPT_NO_DEPRECATED_ID,
-            Self::TypescriptNoDuplicateEnumValues(_) => TYPESCRIPT_NO_DUPLICATE_ENUM_VALUES_ID,
-            Self::TypescriptNoDuplicateTypeConstituents(_) => {
-                TYPESCRIPT_NO_DUPLICATE_TYPE_CONSTITUENTS_ID
-            }
-            Self::TypescriptNoDynamicDelete(_) => TYPESCRIPT_NO_DYNAMIC_DELETE_ID,
-            Self::TypescriptNoEmptyInterface(_) => TYPESCRIPT_NO_EMPTY_INTERFACE_ID,
-            Self::TypescriptNoEmptyObjectType(_) => TYPESCRIPT_NO_EMPTY_OBJECT_TYPE_ID,
-            Self::TypescriptNoExplicitAny(_) => TYPESCRIPT_NO_EXPLICIT_ANY_ID,
-            Self::TypescriptNoExtraNonNullAssertion(_) => TYPESCRIPT_NO_EXTRA_NON_NULL_ASSERTION_ID,
-            Self::TypescriptNoExtraneousClass(_) => TYPESCRIPT_NO_EXTRANEOUS_CLASS_ID,
-            Self::TypescriptNoFloatingPromises(_) => TYPESCRIPT_NO_FLOATING_PROMISES_ID,
-            Self::TypescriptNoForInArray(_) => TYPESCRIPT_NO_FOR_IN_ARRAY_ID,
-            Self::TypescriptNoGeneratedEmptyObjectType(_) => {
-                TYPESCRIPT_NO_GENERATED_EMPTY_OBJECT_TYPE_ID
-            }
-            Self::TypescriptNoImpliedEval(_) => TYPESCRIPT_NO_IMPLIED_EVAL_ID,
-            Self::TypescriptNoImportTypeSideEffects(_) => TYPESCRIPT_NO_IMPORT_TYPE_SIDE_EFFECTS_ID,
-            Self::TypescriptNoInferrableTypes(_) => TYPESCRIPT_NO_INFERRABLE_TYPES_ID,
-            Self::TypescriptNoInvalidVoidType(_) => TYPESCRIPT_NO_INVALID_VOID_TYPE_ID,
-            Self::TypescriptNoMeaninglessVoidOperator(_) => {
-                TYPESCRIPT_NO_MEANINGLESS_VOID_OPERATOR_ID
-            }
-            Self::TypescriptNoMisusedNew(_) => TYPESCRIPT_NO_MISUSED_NEW_ID,
-            Self::TypescriptNoMisusedPromises(_) => TYPESCRIPT_NO_MISUSED_PROMISES_ID,
-            Self::TypescriptNoMisusedSpread(_) => TYPESCRIPT_NO_MISUSED_SPREAD_ID,
-            Self::TypescriptNoMixedEnums(_) => TYPESCRIPT_NO_MIXED_ENUMS_ID,
-            Self::TypescriptNoNamespace(_) => TYPESCRIPT_NO_NAMESPACE_ID,
-            Self::TypescriptNoNonNullAssertedNullishCoalescing(_) => {
-                TYPESCRIPT_NO_NON_NULL_ASSERTED_NULLISH_COALESCING_ID
-            }
-            Self::TypescriptNoNonNullAssertedOptionalChain(_) => {
-                TYPESCRIPT_NO_NON_NULL_ASSERTED_OPTIONAL_CHAIN_ID
-            }
-            Self::TypescriptNoNonNullAssertion(_) => TYPESCRIPT_NO_NON_NULL_ASSERTION_ID,
-            Self::TypescriptNoRedundantTypeConstituents(_) => {
-                TYPESCRIPT_NO_REDUNDANT_TYPE_CONSTITUENTS_ID
-            }
-            Self::TypescriptNoRequireImports(_) => TYPESCRIPT_NO_REQUIRE_IMPORTS_ID,
-            Self::TypescriptNoRestrictedTypes(_) => TYPESCRIPT_NO_RESTRICTED_TYPES_ID,
-            Self::TypescriptNoThisAlias(_) => TYPESCRIPT_NO_THIS_ALIAS_ID,
-            Self::TypescriptNoUnnecessaryBooleanLiteralCompare(_) => {
-                TYPESCRIPT_NO_UNNECESSARY_BOOLEAN_LITERAL_COMPARE_ID
-            }
-            Self::TypescriptNoUnnecessaryCondition(_) => TYPESCRIPT_NO_UNNECESSARY_CONDITION_ID,
-            Self::TypescriptNoUnnecessaryParameterPropertyAssignment(_) => {
-                TYPESCRIPT_NO_UNNECESSARY_PARAMETER_PROPERTY_ASSIGNMENT_ID
-            }
-            Self::TypescriptNoUnnecessaryQualifier(_) => TYPESCRIPT_NO_UNNECESSARY_QUALIFIER_ID,
-            Self::TypescriptNoUnnecessaryTemplateExpression(_) => {
-                TYPESCRIPT_NO_UNNECESSARY_TEMPLATE_EXPRESSION_ID
-            }
-            Self::TypescriptNoUnnecessaryTypeArguments(_) => {
-                TYPESCRIPT_NO_UNNECESSARY_TYPE_ARGUMENTS_ID
-            }
-            Self::TypescriptNoUnnecessaryTypeAssertion(_) => {
-                TYPESCRIPT_NO_UNNECESSARY_TYPE_ASSERTION_ID
-            }
-            Self::TypescriptNoUnnecessaryTypeConstraint(_) => {
-                TYPESCRIPT_NO_UNNECESSARY_TYPE_CONSTRAINT_ID
-            }
-            Self::TypescriptNoUnnecessaryTypeConversion(_) => {
-                TYPESCRIPT_NO_UNNECESSARY_TYPE_CONVERSION_ID
-            }
-            Self::TypescriptNoUnnecessaryTypeParameters(_) => {
-                TYPESCRIPT_NO_UNNECESSARY_TYPE_PARAMETERS_ID
-            }
-            Self::TypescriptNoUnsafeArgument(_) => TYPESCRIPT_NO_UNSAFE_ARGUMENT_ID,
-            Self::TypescriptNoUnsafeAssignment(_) => TYPESCRIPT_NO_UNSAFE_ASSIGNMENT_ID,
-            Self::TypescriptNoUnsafeCall(_) => TYPESCRIPT_NO_UNSAFE_CALL_ID,
-            Self::TypescriptNoUnsafeClassInstanceAssignment(_) => {
-                TYPESCRIPT_NO_UNSAFE_CLASS_INSTANCE_ASSIGNMENT_ID
-            }
-            Self::TypescriptNoUnsafeDeclarationMerging(_) => {
-                TYPESCRIPT_NO_UNSAFE_DECLARATION_MERGING_ID
-            }
-            Self::TypescriptNoUnsafeEnumAssignment(_) => TYPESCRIPT_NO_UNSAFE_ENUM_ASSIGNMENT_ID,
-            Self::TypescriptNoUnsafeEnumComparison(_) => TYPESCRIPT_NO_UNSAFE_ENUM_COMPARISON_ID,
-            Self::TypescriptNoUnsafeFunctionType(_) => TYPESCRIPT_NO_UNSAFE_FUNCTION_TYPE_ID,
-            Self::TypescriptNoUnsafeMemberAccess(_) => TYPESCRIPT_NO_UNSAFE_MEMBER_ACCESS_ID,
-            Self::TypescriptNoUnsafeReturn(_) => TYPESCRIPT_NO_UNSAFE_RETURN_ID,
-            Self::TypescriptNoUnsafeTypeAssertion(_) => TYPESCRIPT_NO_UNSAFE_TYPE_ASSERTION_ID,
-            Self::TypescriptNoUnsafeUnaryMinus(_) => TYPESCRIPT_NO_UNSAFE_UNARY_MINUS_ID,
-            Self::TypescriptNoUselessDefaultAssignment(_) => {
-                TYPESCRIPT_NO_USELESS_DEFAULT_ASSIGNMENT_ID
-            }
-            Self::TypescriptNoUselessEmptyExport(_) => TYPESCRIPT_NO_USELESS_EMPTY_EXPORT_ID,
-            Self::TypescriptNoVarRequires(_) => TYPESCRIPT_NO_VAR_REQUIRES_ID,
-            Self::TypescriptNoWrapperObjectTypes(_) => TYPESCRIPT_NO_WRAPPER_OBJECT_TYPES_ID,
-            Self::TypescriptNonNullableTypeAssertionStyle(_) => {
-                TYPESCRIPT_NON_NULLABLE_TYPE_ASSERTION_STYLE_ID
-            }
-            Self::TypescriptOnlyThrowError(_) => TYPESCRIPT_ONLY_THROW_ERROR_ID,
-            Self::TypescriptParameterProperties(_) => TYPESCRIPT_PARAMETER_PROPERTIES_ID,
-            Self::TypescriptPreferAsConst(_) => TYPESCRIPT_PREFER_AS_CONST_ID,
-            Self::TypescriptPreferEnumInitializers(_) => TYPESCRIPT_PREFER_ENUM_INITIALIZERS_ID,
-            Self::TypescriptPreferFind(_) => TYPESCRIPT_PREFER_FIND_ID,
-            Self::TypescriptPreferForOf(_) => TYPESCRIPT_PREFER_FOR_OF_ID,
-            Self::TypescriptPreferFunctionType(_) => TYPESCRIPT_PREFER_FUNCTION_TYPE_ID,
-            Self::TypescriptPreferIncludes(_) => TYPESCRIPT_PREFER_INCLUDES_ID,
-            Self::TypescriptPreferLiteralEnumMember(_) => TYPESCRIPT_PREFER_LITERAL_ENUM_MEMBER_ID,
-            Self::TypescriptPreferNamespaceKeyword(_) => TYPESCRIPT_PREFER_NAMESPACE_KEYWORD_ID,
-            Self::TypescriptPreferNullishCoalescing(_) => TYPESCRIPT_PREFER_NULLISH_COALESCING_ID,
-            Self::TypescriptPreferOptionalChain(_) => TYPESCRIPT_PREFER_OPTIONAL_CHAIN_ID,
-            Self::TypescriptPreferPromiseRejectErrors(_) => {
-                TYPESCRIPT_PREFER_PROMISE_REJECT_ERRORS_ID
-            }
-            Self::TypescriptPreferReadonly(_) => TYPESCRIPT_PREFER_READONLY_ID,
-            Self::TypescriptPreferReadonlyParameterTypes(_) => {
-                TYPESCRIPT_PREFER_READONLY_PARAMETER_TYPES_ID
-            }
-            Self::TypescriptPreferReduceTypeParameter(_) => {
-                TYPESCRIPT_PREFER_REDUCE_TYPE_PARAMETER_ID
-            }
-            Self::TypescriptPreferRegexpExec(_) => TYPESCRIPT_PREFER_REGEXP_EXEC_ID,
-            Self::TypescriptPreferReturnThisType(_) => TYPESCRIPT_PREFER_RETURN_THIS_TYPE_ID,
-            Self::TypescriptPreferStringStartsEndsWith(_) => {
-                TYPESCRIPT_PREFER_STRING_STARTS_ENDS_WITH_ID
-            }
-            Self::TypescriptPreferTsExpectError(_) => TYPESCRIPT_PREFER_TS_EXPECT_ERROR_ID,
-            Self::TypescriptPromiseFunctionAsync(_) => TYPESCRIPT_PROMISE_FUNCTION_ASYNC_ID,
-            Self::TypescriptRelatedGetterSetterPairs(_) => {
-                TYPESCRIPT_RELATED_GETTER_SETTER_PAIRS_ID
-            }
-            Self::TypescriptRequireArraySortCompare(_) => TYPESCRIPT_REQUIRE_ARRAY_SORT_COMPARE_ID,
-            Self::TypescriptRequireAwait(_) => TYPESCRIPT_REQUIRE_AWAIT_ID,
-            Self::TypescriptRestrictPlusOperands(_) => TYPESCRIPT_RESTRICT_PLUS_OPERANDS_ID,
-            Self::TypescriptRestrictTemplateExpressions(_) => {
-                TYPESCRIPT_RESTRICT_TEMPLATE_EXPRESSIONS_ID
-            }
-            Self::TypescriptReturnAwait(_) => TYPESCRIPT_RETURN_AWAIT_ID,
-            Self::TypescriptStrictBooleanExpressions(_) => TYPESCRIPT_STRICT_BOOLEAN_EXPRESSIONS_ID,
-            Self::TypescriptStrictVoidReturn(_) => TYPESCRIPT_STRICT_VOID_RETURN_ID,
-            Self::TypescriptSwitchExhaustivenessCheck(_) => {
-                TYPESCRIPT_SWITCH_EXHAUSTIVENESS_CHECK_ID
-            }
-            Self::TypescriptTripleSlashReference(_) => TYPESCRIPT_TRIPLE_SLASH_REFERENCE_ID,
-            Self::TypescriptUnboundMethod(_) => TYPESCRIPT_UNBOUND_METHOD_ID,
-            Self::TypescriptUnifiedSignatures(_) => TYPESCRIPT_UNIFIED_SIGNATURES_ID,
-            Self::TypescriptUseUnknownInCatchCallbackVariable(_) => {
-                TYPESCRIPT_USE_UNKNOWN_IN_CATCH_CALLBACK_VARIABLE_ID
-            }
-            Self::JestConsistentTestIt(_) => JEST_CONSISTENT_TEST_IT_ID,
-            Self::JestExpectExpect(_) => JEST_EXPECT_EXPECT_ID,
-            Self::JestMaxExpects(_) => JEST_MAX_EXPECTS_ID,
-            Self::JestMaxNestedDescribe(_) => JEST_MAX_NESTED_DESCRIBE_ID,
-            Self::JestNoAliasMethods(_) => JEST_NO_ALIAS_METHODS_ID,
-            Self::JestNoCommentedOutTests(_) => JEST_NO_COMMENTED_OUT_TESTS_ID,
-            Self::JestNoConditionalExpect(_) => JEST_NO_CONDITIONAL_EXPECT_ID,
-            Self::JestNoConditionalInTest(_) => JEST_NO_CONDITIONAL_IN_TEST_ID,
-            Self::JestNoConfusingSetTimeout(_) => JEST_NO_CONFUSING_SET_TIMEOUT_ID,
-            Self::JestNoDeprecatedFunctions(_) => JEST_NO_DEPRECATED_FUNCTIONS_ID,
-            Self::JestNoDisabledTests(_) => JEST_NO_DISABLED_TESTS_ID,
-            Self::JestNoDoneCallback(_) => JEST_NO_DONE_CALLBACK_ID,
-            Self::JestNoDuplicateHooks(_) => JEST_NO_DUPLICATE_HOOKS_ID,
-            Self::JestNoExport(_) => JEST_NO_EXPORT_ID,
-            Self::JestNoFocusedTests(_) => JEST_NO_FOCUSED_TESTS_ID,
-            Self::JestNoHooks(_) => JEST_NO_HOOKS_ID,
-            Self::JestNoIdenticalTitle(_) => JEST_NO_IDENTICAL_TITLE_ID,
-            Self::JestNoInterpolationInSnapshots(_) => JEST_NO_INTERPOLATION_IN_SNAPSHOTS_ID,
-            Self::JestNoJasmineGlobals(_) => JEST_NO_JASMINE_GLOBALS_ID,
-            Self::JestNoLargeSnapshots(_) => JEST_NO_LARGE_SNAPSHOTS_ID,
-            Self::JestNoMocksImport(_) => JEST_NO_MOCKS_IMPORT_ID,
-            Self::JestNoRestrictedJestMethods(_) => JEST_NO_RESTRICTED_JEST_METHODS_ID,
-            Self::JestNoRestrictedMatchers(_) => JEST_NO_RESTRICTED_MATCHERS_ID,
-            Self::JestNoStandaloneExpect(_) => JEST_NO_STANDALONE_EXPECT_ID,
-            Self::JestNoTestPrefixes(_) => JEST_NO_TEST_PREFIXES_ID,
-            Self::JestNoTestReturnStatement(_) => JEST_NO_TEST_RETURN_STATEMENT_ID,
-            Self::JestNoUnneededAsyncExpectFunction(_) => JEST_NO_UNNEEDED_ASYNC_EXPECT_FUNCTION_ID,
-            Self::JestNoUntypedMockFactory(_) => JEST_NO_UNTYPED_MOCK_FACTORY_ID,
-            Self::JestPaddingAroundAfterAllBlocks(_) => JEST_PADDING_AROUND_AFTER_ALL_BLOCKS_ID,
-            Self::JestPaddingAroundAfterEachBlocks(_) => JEST_PADDING_AROUND_AFTER_EACH_BLOCKS_ID,
-            Self::JestPaddingAroundAll(_) => JEST_PADDING_AROUND_ALL_ID,
-            Self::JestPaddingAroundBeforeAllBlocks(_) => JEST_PADDING_AROUND_BEFORE_ALL_BLOCKS_ID,
-            Self::JestPaddingAroundBeforeEachBlocks(_) => JEST_PADDING_AROUND_BEFORE_EACH_BLOCKS_ID,
-            Self::JestPaddingAroundDescribeBlocks(_) => JEST_PADDING_AROUND_DESCRIBE_BLOCKS_ID,
-            Self::JestPaddingAroundExpectGroups(_) => JEST_PADDING_AROUND_EXPECT_GROUPS_ID,
-            Self::JestPaddingAroundTestBlocks(_) => JEST_PADDING_AROUND_TEST_BLOCKS_ID,
-            Self::JestPreferCalledWith(_) => JEST_PREFER_CALLED_WITH_ID,
-            Self::JestPreferComparisonMatcher(_) => JEST_PREFER_COMPARISON_MATCHER_ID,
-            Self::JestPreferEach(_) => JEST_PREFER_EACH_ID,
-            Self::JestPreferEndingWithAnExpect(_) => JEST_PREFER_ENDING_WITH_AN_EXPECT_ID,
-            Self::JestPreferEqualityMatcher(_) => JEST_PREFER_EQUALITY_MATCHER_ID,
-            Self::JestPreferExpectAssertions(_) => JEST_PREFER_EXPECT_ASSERTIONS_ID,
-            Self::JestPreferExpectResolves(_) => JEST_PREFER_EXPECT_RESOLVES_ID,
-            Self::JestPreferHooksInOrder(_) => JEST_PREFER_HOOKS_IN_ORDER_ID,
-            Self::JestPreferHooksOnTop(_) => JEST_PREFER_HOOKS_ON_TOP_ID,
-            Self::JestPreferImportingJestGlobals(_) => JEST_PREFER_IMPORTING_JEST_GLOBALS_ID,
-            Self::JestPreferJestMocked(_) => JEST_PREFER_JEST_MOCKED_ID,
-            Self::JestPreferLowercaseTitle(_) => JEST_PREFER_LOWERCASE_TITLE_ID,
-            Self::JestPreferMockPromiseShorthand(_) => JEST_PREFER_MOCK_PROMISE_SHORTHAND_ID,
-            Self::JestPreferMockReturnShorthand(_) => JEST_PREFER_MOCK_RETURN_SHORTHAND_ID,
-            Self::JestPreferSnapshotHint(_) => JEST_PREFER_SNAPSHOT_HINT_ID,
-            Self::JestPreferSpyOn(_) => JEST_PREFER_SPY_ON_ID,
-            Self::JestPreferStrictEqual(_) => JEST_PREFER_STRICT_EQUAL_ID,
-            Self::JestPreferToBe(_) => JEST_PREFER_TO_BE_ID,
-            Self::JestPreferToContain(_) => JEST_PREFER_TO_CONTAIN_ID,
-            Self::JestPreferToHaveBeenCalled(_) => JEST_PREFER_TO_HAVE_BEEN_CALLED_ID,
-            Self::JestPreferToHaveBeenCalledTimes(_) => JEST_PREFER_TO_HAVE_BEEN_CALLED_TIMES_ID,
-            Self::JestPreferToHaveLength(_) => JEST_PREFER_TO_HAVE_LENGTH_ID,
-            Self::JestPreferTodo(_) => JEST_PREFER_TODO_ID,
-            Self::JestRequireHook(_) => JEST_REQUIRE_HOOK_ID,
-            Self::JestRequireToThrowMessage(_) => JEST_REQUIRE_TO_THROW_MESSAGE_ID,
-            Self::JestRequireTopLevelDescribe(_) => JEST_REQUIRE_TOP_LEVEL_DESCRIBE_ID,
-            Self::JestValidDescribeCallback(_) => JEST_VALID_DESCRIBE_CALLBACK_ID,
-            Self::JestValidExpect(_) => JEST_VALID_EXPECT_ID,
-            Self::JestValidExpectInPromise(_) => JEST_VALID_EXPECT_IN_PROMISE_ID,
-            Self::JestValidTitle(_) => JEST_VALID_TITLE_ID,
-            Self::ReactButtonHasType(_) => REACT_BUTTON_HAS_TYPE_ID,
-            Self::ReactCapitalizedCalls(_) => REACT_CAPITALIZED_CALLS_ID,
-            Self::ReactCheckedRequiresOnchangeOrReadonly(_) => {
-                REACT_CHECKED_REQUIRES_ONCHANGE_OR_READONLY_ID
-            }
-            Self::ReactDisplayName(_) => REACT_DISPLAY_NAME_ID,
-            Self::ReactErrorBoundaries(_) => REACT_ERROR_BOUNDARIES_ID,
-            Self::ReactExhaustiveDeps(_) => REACT_EXHAUSTIVE_DEPS_ID,
-            Self::ReactExhaustiveEffectDependencies(_) => REACT_EXHAUSTIVE_EFFECT_DEPENDENCIES_ID,
-            Self::ReactForbidComponentProps(_) => REACT_FORBID_COMPONENT_PROPS_ID,
-            Self::ReactForbidDomProps(_) => REACT_FORBID_DOM_PROPS_ID,
-            Self::ReactForbidElements(_) => REACT_FORBID_ELEMENTS_ID,
-            Self::ReactForwardRefUsesRef(_) => REACT_FORWARD_REF_USES_REF_ID,
-            Self::ReactFunctionComponentDefinition(_) => REACT_FUNCTION_COMPONENT_DEFINITION_ID,
-            Self::ReactGlobals(_) => REACT_GLOBALS_ID,
-            Self::ReactHookUseState(_) => REACT_HOOK_USE_STATE_ID,
-            Self::ReactHooks(_) => REACT_HOOKS_ID,
-            Self::ReactIframeMissingSandbox(_) => REACT_IFRAME_MISSING_SANDBOX_ID,
-            Self::ReactImmutability(_) => REACT_IMMUTABILITY_ID,
-            Self::ReactIncompatibleLibrary(_) => REACT_INCOMPATIBLE_LIBRARY_ID,
-            Self::ReactInvariant(_) => REACT_INVARIANT_ID,
-            Self::ReactJsxBooleanValue(_) => REACT_JSX_BOOLEAN_VALUE_ID,
-            Self::ReactJsxCurlyBracePresence(_) => REACT_JSX_CURLY_BRACE_PRESENCE_ID,
-            Self::ReactJsxFilenameExtension(_) => REACT_JSX_FILENAME_EXTENSION_ID,
-            Self::ReactJsxFragments(_) => REACT_JSX_FRAGMENTS_ID,
-            Self::ReactJsxHandlerNames(_) => REACT_JSX_HANDLER_NAMES_ID,
-            Self::ReactJsxKey(_) => REACT_JSX_KEY_ID,
-            Self::ReactJsxMaxDepth(_) => REACT_JSX_MAX_DEPTH_ID,
-            Self::ReactJsxNoCommentTextnodes(_) => REACT_JSX_NO_COMMENT_TEXTNODES_ID,
-            Self::ReactJsxNoConstructedContextValues(_) => {
-                REACT_JSX_NO_CONSTRUCTED_CONTEXT_VALUES_ID
-            }
-            Self::ReactJsxNoDuplicateProps(_) => REACT_JSX_NO_DUPLICATE_PROPS_ID,
-            Self::ReactJsxNoLiterals(_) => REACT_JSX_NO_LITERALS_ID,
-            Self::ReactJsxNoScriptUrl(_) => REACT_JSX_NO_SCRIPT_URL_ID,
-            Self::ReactJsxNoTargetBlank(_) => REACT_JSX_NO_TARGET_BLANK_ID,
-            Self::ReactJsxNoUndef(_) => REACT_JSX_NO_UNDEF_ID,
-            Self::ReactJsxNoUselessFragment(_) => REACT_JSX_NO_USELESS_FRAGMENT_ID,
-            Self::ReactJsxPascalCase(_) => REACT_JSX_PASCAL_CASE_ID,
-            Self::ReactJsxPropsNoSpreadMulti(_) => REACT_JSX_PROPS_NO_SPREAD_MULTI_ID,
-            Self::ReactJsxPropsNoSpreading(_) => REACT_JSX_PROPS_NO_SPREADING_ID,
-            Self::ReactMemoDependencies(_) => REACT_MEMO_DEPENDENCIES_ID,
-            Self::ReactNoArrayIndexKey(_) => REACT_NO_ARRAY_INDEX_KEY_ID,
-            Self::ReactNoChildrenProp(_) => REACT_NO_CHILDREN_PROP_ID,
-            Self::ReactNoCloneElement(_) => REACT_NO_CLONE_ELEMENT_ID,
-            Self::ReactNoDanger(_) => REACT_NO_DANGER_ID,
-            Self::ReactNoDangerWithChildren(_) => REACT_NO_DANGER_WITH_CHILDREN_ID,
-            Self::ReactNoDerivingStateInEffects(_) => REACT_NO_DERIVING_STATE_IN_EFFECTS_ID,
-            Self::ReactNoDidMountSetState(_) => REACT_NO_DID_MOUNT_SET_STATE_ID,
-            Self::ReactNoDidUpdateSetState(_) => REACT_NO_DID_UPDATE_SET_STATE_ID,
-            Self::ReactNoDirectMutationState(_) => REACT_NO_DIRECT_MUTATION_STATE_ID,
-            Self::ReactNoFindDomNode(_) => REACT_NO_FIND_DOM_NODE_ID,
-            Self::ReactNoIsMounted(_) => REACT_NO_IS_MOUNTED_ID,
-            Self::ReactNoMultiComp(_) => REACT_NO_MULTI_COMP_ID,
-            Self::ReactNoNamespace(_) => REACT_NO_NAMESPACE_ID,
-            Self::ReactNoObjectTypeAsDefaultProp(_) => REACT_NO_OBJECT_TYPE_AS_DEFAULT_PROP_ID,
-            Self::ReactNoReactChildren(_) => REACT_NO_REACT_CHILDREN_ID,
-            Self::ReactNoRedundantShouldComponentUpdate(_) => {
-                REACT_NO_REDUNDANT_SHOULD_COMPONENT_UPDATE_ID
-            }
-            Self::ReactNoRenderReturnValue(_) => REACT_NO_RENDER_RETURN_VALUE_ID,
-            Self::ReactNoSetState(_) => REACT_NO_SET_STATE_ID,
-            Self::ReactNoStringRefs(_) => REACT_NO_STRING_REFS_ID,
-            Self::ReactNoThisInSfc(_) => REACT_NO_THIS_IN_SFC_ID,
-            Self::ReactNoUnescapedEntities(_) => REACT_NO_UNESCAPED_ENTITIES_ID,
-            Self::ReactNoUnknownProperty(_) => REACT_NO_UNKNOWN_PROPERTY_ID,
-            Self::ReactNoUnsafe(_) => REACT_NO_UNSAFE_ID,
-            Self::ReactNoUnstableNestedComponents(_) => REACT_NO_UNSTABLE_NESTED_COMPONENTS_ID,
-            Self::ReactNoWillUpdateSetState(_) => REACT_NO_WILL_UPDATE_SET_STATE_ID,
-            Self::ReactOnlyExportComponents(_) => REACT_ONLY_EXPORT_COMPONENTS_ID,
-            Self::ReactPreferEs6Class(_) => REACT_PREFER_ES_6_CLASS_ID,
-            Self::ReactPreferFunctionComponent(_) => REACT_PREFER_FUNCTION_COMPONENT_ID,
-            Self::ReactPreserveManualMemoization(_) => REACT_PRESERVE_MANUAL_MEMOIZATION_ID,
-            Self::ReactPurity(_) => REACT_PURITY_ID,
-            Self::ReactReactInJsxScope(_) => REACT_REACT_IN_JSX_SCOPE_ID,
-            Self::ReactRefs(_) => REACT_REFS_ID,
-            Self::ReactRequireRenderReturn(_) => REACT_REQUIRE_RENDER_RETURN_ID,
-            Self::ReactRuleSuppression(_) => REACT_RULE_SUPPRESSION_ID,
-            Self::ReactRulesOfHooks(_) => REACT_RULES_OF_HOOKS_ID,
-            Self::ReactSelfClosingComp(_) => REACT_SELF_CLOSING_COMP_ID,
-            Self::ReactSetStateInEffect(_) => REACT_SET_STATE_IN_EFFECT_ID,
-            Self::ReactSetStateInRender(_) => REACT_SET_STATE_IN_RENDER_ID,
-            Self::ReactStateInConstructor(_) => REACT_STATE_IN_CONSTRUCTOR_ID,
-            Self::ReactStaticComponents(_) => REACT_STATIC_COMPONENTS_ID,
-            Self::ReactStylePropObject(_) => REACT_STYLE_PROP_OBJECT_ID,
-            Self::ReactSyntax(_) => REACT_SYNTAX_ID,
-            Self::ReactTodo(_) => REACT_TODO_ID,
-            Self::ReactUnsupportedSyntax(_) => REACT_UNSUPPORTED_SYNTAX_ID,
-            Self::ReactUseMemo(_) => REACT_USE_MEMO_ID,
-            Self::ReactVoidDomElementsNoChildren(_) => REACT_VOID_DOM_ELEMENTS_NO_CHILDREN_ID,
-            Self::ReactVoidUseMemo(_) => REACT_VOID_USE_MEMO_ID,
-            Self::ReactPerfJsxNoJsxAsProp(_) => REACT_PERF_JSX_NO_JSX_AS_PROP_ID,
-            Self::ReactPerfJsxNoNewArrayAsProp(_) => REACT_PERF_JSX_NO_NEW_ARRAY_AS_PROP_ID,
-            Self::ReactPerfJsxNoNewFunctionAsProp(_) => REACT_PERF_JSX_NO_NEW_FUNCTION_AS_PROP_ID,
-            Self::ReactPerfJsxNoNewObjectAsProp(_) => REACT_PERF_JSX_NO_NEW_OBJECT_AS_PROP_ID,
-            Self::UnicornCatchErrorName(_) => UNICORN_CATCH_ERROR_NAME_ID,
-            Self::UnicornConsistentAssert(_) => UNICORN_CONSISTENT_ASSERT_ID,
-            Self::UnicornConsistentDateClone(_) => UNICORN_CONSISTENT_DATE_CLONE_ID,
-            Self::UnicornConsistentEmptyArraySpread(_) => UNICORN_CONSISTENT_EMPTY_ARRAY_SPREAD_ID,
-            Self::UnicornConsistentExistenceIndexCheck(_) => {
-                UNICORN_CONSISTENT_EXISTENCE_INDEX_CHECK_ID
-            }
-            Self::UnicornConsistentFunctionScoping(_) => UNICORN_CONSISTENT_FUNCTION_SCOPING_ID,
-            Self::UnicornConsistentTemplateLiteralEscape(_) => {
-                UNICORN_CONSISTENT_TEMPLATE_LITERAL_ESCAPE_ID
-            }
-            Self::UnicornCustomErrorDefinition(_) => UNICORN_CUSTOM_ERROR_DEFINITION_ID,
-            Self::UnicornEmptyBraceSpaces(_) => UNICORN_EMPTY_BRACE_SPACES_ID,
-            Self::UnicornErrorMessage(_) => UNICORN_ERROR_MESSAGE_ID,
-            Self::UnicornEscapeCase(_) => UNICORN_ESCAPE_CASE_ID,
-            Self::UnicornExplicitLengthCheck(_) => UNICORN_EXPLICIT_LENGTH_CHECK_ID,
-            Self::UnicornExplicitTimerDelay(_) => UNICORN_EXPLICIT_TIMER_DELAY_ID,
-            Self::UnicornFilenameCase(_) => UNICORN_FILENAME_CASE_ID,
-            Self::UnicornImportStyle(_) => UNICORN_IMPORT_STYLE_ID,
-            Self::UnicornMaxNestedCalls(_) => UNICORN_MAX_NESTED_CALLS_ID,
-            Self::UnicornNewForBuiltins(_) => UNICORN_NEW_FOR_BUILTINS_ID,
-            Self::UnicornNoAbusiveEslintDisable(_) => UNICORN_NO_ABUSIVE_ESLINT_DISABLE_ID,
-            Self::UnicornNoAccessorRecursion(_) => UNICORN_NO_ACCESSOR_RECURSION_ID,
-            Self::UnicornNoAnonymousDefaultExport(_) => UNICORN_NO_ANONYMOUS_DEFAULT_EXPORT_ID,
-            Self::UnicornNoArrayCallbackReference(_) => UNICORN_NO_ARRAY_CALLBACK_REFERENCE_ID,
-            Self::UnicornNoArrayFillWithReferenceType(_) => {
-                UNICORN_NO_ARRAY_FILL_WITH_REFERENCE_TYPE_ID
-            }
-            Self::UnicornNoArrayForEach(_) => UNICORN_NO_ARRAY_FOR_EACH_ID,
-            Self::UnicornNoArrayMethodThisArgument(_) => UNICORN_NO_ARRAY_METHOD_THIS_ARGUMENT_ID,
-            Self::UnicornNoArrayReduce(_) => UNICORN_NO_ARRAY_REDUCE_ID,
-            Self::UnicornNoArrayReverse(_) => UNICORN_NO_ARRAY_REVERSE_ID,
-            Self::UnicornNoArraySort(_) => UNICORN_NO_ARRAY_SORT_ID,
-            Self::UnicornNoAwaitExpressionMember(_) => UNICORN_NO_AWAIT_EXPRESSION_MEMBER_ID,
-            Self::UnicornNoAwaitInPromiseMethods(_) => UNICORN_NO_AWAIT_IN_PROMISE_METHODS_ID,
-            Self::UnicornNoConfusingArrayWith(_) => UNICORN_NO_CONFUSING_ARRAY_WITH_ID,
-            Self::UnicornNoConsoleSpaces(_) => UNICORN_NO_CONSOLE_SPACES_ID,
-            Self::UnicornNoDocumentCookie(_) => UNICORN_NO_DOCUMENT_COOKIE_ID,
-            Self::UnicornNoEmptyFile(_) => UNICORN_NO_EMPTY_FILE_ID,
-            Self::UnicornNoHexEscape(_) => UNICORN_NO_HEX_ESCAPE_ID,
-            Self::UnicornNoImmediateMutation(_) => UNICORN_NO_IMMEDIATE_MUTATION_ID,
-            Self::UnicornNoInstanceofArray(_) => UNICORN_NO_INSTANCEOF_ARRAY_ID,
-            Self::UnicornNoInstanceofBuiltins(_) => UNICORN_NO_INSTANCEOF_BUILTINS_ID,
-            Self::UnicornNoInvalidFetchOptions(_) => UNICORN_NO_INVALID_FETCH_OPTIONS_ID,
-            Self::UnicornNoInvalidRemoveEventListener(_) => {
-                UNICORN_NO_INVALID_REMOVE_EVENT_LISTENER_ID
-            }
-            Self::UnicornNoLengthAsSliceEnd(_) => UNICORN_NO_LENGTH_AS_SLICE_END_ID,
-            Self::UnicornNoLonelyIf(_) => UNICORN_NO_LONELY_IF_ID,
-            Self::UnicornNoMagicArrayFlatDepth(_) => UNICORN_NO_MAGIC_ARRAY_FLAT_DEPTH_ID,
-            Self::UnicornNoNegatedCondition(_) => UNICORN_NO_NEGATED_CONDITION_ID,
-            Self::UnicornNoNegationInEqualityCheck(_) => UNICORN_NO_NEGATION_IN_EQUALITY_CHECK_ID,
-            Self::UnicornNoNestedTernary(_) => UNICORN_NO_NESTED_TERNARY_ID,
-            Self::UnicornNoNewArray(_) => UNICORN_NO_NEW_ARRAY_ID,
-            Self::UnicornNoNewBuffer(_) => UNICORN_NO_NEW_BUFFER_ID,
-            Self::UnicornNoNull(_) => UNICORN_NO_NULL_ID,
-            Self::UnicornNoObjectAsDefaultParameter(_) => UNICORN_NO_OBJECT_AS_DEFAULT_PARAMETER_ID,
-            Self::UnicornNoProcessExit(_) => UNICORN_NO_PROCESS_EXIT_ID,
-            Self::UnicornNoSinglePromiseInPromiseMethods(_) => {
-                UNICORN_NO_SINGLE_PROMISE_IN_PROMISE_METHODS_ID
-            }
-            Self::UnicornNoStaticOnlyClass(_) => UNICORN_NO_STATIC_ONLY_CLASS_ID,
-            Self::UnicornNoThenable(_) => UNICORN_NO_THENABLE_ID,
-            Self::UnicornNoThisAssignment(_) => UNICORN_NO_THIS_ASSIGNMENT_ID,
-            Self::UnicornNoTypeofUndefined(_) => UNICORN_NO_TYPEOF_UNDEFINED_ID,
-            Self::UnicornNoUnnecessaryArrayFlatDepth(_) => {
-                UNICORN_NO_UNNECESSARY_ARRAY_FLAT_DEPTH_ID
-            }
-            Self::UnicornNoUnnecessaryArraySpliceCount(_) => {
-                UNICORN_NO_UNNECESSARY_ARRAY_SPLICE_COUNT_ID
-            }
-            Self::UnicornNoUnnecessaryAwait(_) => UNICORN_NO_UNNECESSARY_AWAIT_ID,
-            Self::UnicornNoUnnecessarySliceEnd(_) => UNICORN_NO_UNNECESSARY_SLICE_END_ID,
-            Self::UnicornNoUnreadableArrayDestructuring(_) => {
-                UNICORN_NO_UNREADABLE_ARRAY_DESTRUCTURING_ID
-            }
-            Self::UnicornNoUnreadableIife(_) => UNICORN_NO_UNREADABLE_IIFE_ID,
-            Self::UnicornNoUselessCollectionArgument(_) => {
-                UNICORN_NO_USELESS_COLLECTION_ARGUMENT_ID
-            }
-            Self::UnicornNoUselessErrorCaptureStackTrace(_) => {
-                UNICORN_NO_USELESS_ERROR_CAPTURE_STACK_TRACE_ID
-            }
-            Self::UnicornNoUselessFallbackInSpread(_) => UNICORN_NO_USELESS_FALLBACK_IN_SPREAD_ID,
-            Self::UnicornNoUselessIteratorToArray(_) => UNICORN_NO_USELESS_ITERATOR_TO_ARRAY_ID,
-            Self::UnicornNoUselessLengthCheck(_) => UNICORN_NO_USELESS_LENGTH_CHECK_ID,
-            Self::UnicornNoUselessPromiseResolveReject(_) => {
-                UNICORN_NO_USELESS_PROMISE_RESOLVE_REJECT_ID
-            }
-            Self::UnicornNoUselessSpread(_) => UNICORN_NO_USELESS_SPREAD_ID,
-            Self::UnicornNoUselessSwitchCase(_) => UNICORN_NO_USELESS_SWITCH_CASE_ID,
-            Self::UnicornNoUselessUndefined(_) => UNICORN_NO_USELESS_UNDEFINED_ID,
-            Self::UnicornNoZeroFractions(_) => UNICORN_NO_ZERO_FRACTIONS_ID,
-            Self::UnicornNumberLiteralCase(_) => UNICORN_NUMBER_LITERAL_CASE_ID,
-            Self::UnicornNumericSeparatorsStyle(_) => UNICORN_NUMERIC_SEPARATORS_STYLE_ID,
-            Self::UnicornPreferAddEventListener(_) => UNICORN_PREFER_ADD_EVENT_LISTENER_ID,
-            Self::UnicornPreferArrayFind(_) => UNICORN_PREFER_ARRAY_FIND_ID,
-            Self::UnicornPreferArrayFlat(_) => UNICORN_PREFER_ARRAY_FLAT_ID,
-            Self::UnicornPreferArrayFlatMap(_) => UNICORN_PREFER_ARRAY_FLAT_MAP_ID,
-            Self::UnicornPreferArrayIndexOf(_) => UNICORN_PREFER_ARRAY_INDEX_OF_ID,
-            Self::UnicornPreferArraySome(_) => UNICORN_PREFER_ARRAY_SOME_ID,
-            Self::UnicornPreferAt(_) => UNICORN_PREFER_AT_ID,
-            Self::UnicornPreferBigintLiterals(_) => UNICORN_PREFER_BIGINT_LITERALS_ID,
-            Self::UnicornPreferBlobReadingMethods(_) => UNICORN_PREFER_BLOB_READING_METHODS_ID,
-            Self::UnicornPreferClassFields(_) => UNICORN_PREFER_CLASS_FIELDS_ID,
-            Self::UnicornPreferClasslistToggle(_) => UNICORN_PREFER_CLASSLIST_TOGGLE_ID,
-            Self::UnicornPreferCodePoint(_) => UNICORN_PREFER_CODE_POINT_ID,
-            Self::UnicornPreferDateNow(_) => UNICORN_PREFER_DATE_NOW_ID,
-            Self::UnicornPreferDefaultParameters(_) => UNICORN_PREFER_DEFAULT_PARAMETERS_ID,
-            Self::UnicornPreferDomNodeAppend(_) => UNICORN_PREFER_DOM_NODE_APPEND_ID,
-            Self::UnicornPreferDomNodeDataset(_) => UNICORN_PREFER_DOM_NODE_DATASET_ID,
-            Self::UnicornPreferDomNodeRemove(_) => UNICORN_PREFER_DOM_NODE_REMOVE_ID,
-            Self::UnicornPreferDomNodeTextContent(_) => UNICORN_PREFER_DOM_NODE_TEXT_CONTENT_ID,
-            Self::UnicornPreferEventTarget(_) => UNICORN_PREFER_EVENT_TARGET_ID,
-            Self::UnicornPreferExportFrom(_) => UNICORN_PREFER_EXPORT_FROM_ID,
-            Self::UnicornPreferGlobalThis(_) => UNICORN_PREFER_GLOBAL_THIS_ID,
-            Self::UnicornPreferImportMetaProperties(_) => UNICORN_PREFER_IMPORT_META_PROPERTIES_ID,
-            Self::UnicornPreferIncludes(_) => UNICORN_PREFER_INCLUDES_ID,
-            Self::UnicornPreferKeyboardEventKey(_) => UNICORN_PREFER_KEYBOARD_EVENT_KEY_ID,
-            Self::UnicornPreferLogicalOperatorOverTernary(_) => {
-                UNICORN_PREFER_LOGICAL_OPERATOR_OVER_TERNARY_ID
-            }
-            Self::UnicornPreferMathMinMax(_) => UNICORN_PREFER_MATH_MIN_MAX_ID,
-            Self::UnicornPreferMathTrunc(_) => UNICORN_PREFER_MATH_TRUNC_ID,
-            Self::UnicornPreferModernDomApis(_) => UNICORN_PREFER_MODERN_DOM_APIS_ID,
-            Self::UnicornPreferModernMathApis(_) => UNICORN_PREFER_MODERN_MATH_APIS_ID,
-            Self::UnicornPreferModule(_) => UNICORN_PREFER_MODULE_ID,
-            Self::UnicornPreferNativeCoercionFunctions(_) => {
-                UNICORN_PREFER_NATIVE_COERCION_FUNCTIONS_ID
-            }
-            Self::UnicornPreferNegativeIndex(_) => UNICORN_PREFER_NEGATIVE_INDEX_ID,
-            Self::UnicornPreferNodeProtocol(_) => UNICORN_PREFER_NODE_PROTOCOL_ID,
-            Self::UnicornPreferNumberCoercion(_) => UNICORN_PREFER_NUMBER_COERCION_ID,
-            Self::UnicornPreferNumberProperties(_) => UNICORN_PREFER_NUMBER_PROPERTIES_ID,
-            Self::UnicornPreferObjectFromEntries(_) => UNICORN_PREFER_OBJECT_FROM_ENTRIES_ID,
-            Self::UnicornPreferOptionalCatchBinding(_) => UNICORN_PREFER_OPTIONAL_CATCH_BINDING_ID,
-            Self::UnicornPreferPrototypeMethods(_) => UNICORN_PREFER_PROTOTYPE_METHODS_ID,
-            Self::UnicornPreferQuerySelector(_) => UNICORN_PREFER_QUERY_SELECTOR_ID,
-            Self::UnicornPreferReflectApply(_) => UNICORN_PREFER_REFLECT_APPLY_ID,
-            Self::UnicornPreferRegexpTest(_) => UNICORN_PREFER_REGEXP_TEST_ID,
-            Self::UnicornPreferResponseStaticJson(_) => UNICORN_PREFER_RESPONSE_STATIC_JSON_ID,
-            Self::UnicornPreferSetHas(_) => UNICORN_PREFER_SET_HAS_ID,
-            Self::UnicornPreferSetSize(_) => UNICORN_PREFER_SET_SIZE_ID,
-            Self::UnicornPreferSingleCall(_) => UNICORN_PREFER_SINGLE_CALL_ID,
-            Self::UnicornPreferSpread(_) => UNICORN_PREFER_SPREAD_ID,
-            Self::UnicornPreferStringRaw(_) => UNICORN_PREFER_STRING_RAW_ID,
-            Self::UnicornPreferStringReplaceAll(_) => UNICORN_PREFER_STRING_REPLACE_ALL_ID,
-            Self::UnicornPreferStringSlice(_) => UNICORN_PREFER_STRING_SLICE_ID,
-            Self::UnicornPreferStringStartsEndsWith(_) => UNICORN_PREFER_STRING_STARTS_ENDS_WITH_ID,
-            Self::UnicornPreferStringTrimStartEnd(_) => UNICORN_PREFER_STRING_TRIM_START_END_ID,
-            Self::UnicornPreferStructuredClone(_) => UNICORN_PREFER_STRUCTURED_CLONE_ID,
-            Self::UnicornPreferTernary(_) => UNICORN_PREFER_TERNARY_ID,
-            Self::UnicornPreferTopLevelAwait(_) => UNICORN_PREFER_TOP_LEVEL_AWAIT_ID,
-            Self::UnicornPreferTypeError(_) => UNICORN_PREFER_TYPE_ERROR_ID,
-            Self::UnicornRelativeUrlStyle(_) => UNICORN_RELATIVE_URL_STYLE_ID,
-            Self::UnicornRequireArrayJoinSeparator(_) => UNICORN_REQUIRE_ARRAY_JOIN_SEPARATOR_ID,
-            Self::UnicornRequireModuleAttributes(_) => UNICORN_REQUIRE_MODULE_ATTRIBUTES_ID,
-            Self::UnicornRequireModuleSpecifiers(_) => UNICORN_REQUIRE_MODULE_SPECIFIERS_ID,
-            Self::UnicornRequireNumberToFixedDigitsArgument(_) => {
-                UNICORN_REQUIRE_NUMBER_TO_FIXED_DIGITS_ARGUMENT_ID
-            }
-            Self::UnicornRequirePostMessageTargetOrigin(_) => {
-                UNICORN_REQUIRE_POST_MESSAGE_TARGET_ORIGIN_ID
-            }
-            Self::UnicornSwitchCaseBraces(_) => UNICORN_SWITCH_CASE_BRACES_ID,
-            Self::UnicornSwitchCaseBreakPosition(_) => UNICORN_SWITCH_CASE_BREAK_POSITION_ID,
-            Self::UnicornTextEncodingIdentifierCase(_) => UNICORN_TEXT_ENCODING_IDENTIFIER_CASE_ID,
-            Self::UnicornThrowNewError(_) => UNICORN_THROW_NEW_ERROR_ID,
-            Self::JsxA11YAltText(_) => JSX_A_11_Y_ALT_TEXT_ID,
-            Self::JsxA11YAnchorAmbiguousText(_) => JSX_A_11_Y_ANCHOR_AMBIGUOUS_TEXT_ID,
-            Self::JsxA11YAnchorHasContent(_) => JSX_A_11_Y_ANCHOR_HAS_CONTENT_ID,
-            Self::JsxA11YAnchorIsValid(_) => JSX_A_11_Y_ANCHOR_IS_VALID_ID,
-            Self::JsxA11YAriaActivedescendantHasTabindex(_) => {
-                JSX_A_11_Y_ARIA_ACTIVEDESCENDANT_HAS_TABINDEX_ID
-            }
-            Self::JsxA11YAriaProps(_) => JSX_A_11_Y_ARIA_PROPS_ID,
-            Self::JsxA11YAriaProptypes(_) => JSX_A_11_Y_ARIA_PROPTYPES_ID,
-            Self::JsxA11YAriaRole(_) => JSX_A_11_Y_ARIA_ROLE_ID,
-            Self::JsxA11YAriaUnsupportedElements(_) => JSX_A_11_Y_ARIA_UNSUPPORTED_ELEMENTS_ID,
-            Self::JsxA11YAutocompleteValid(_) => JSX_A_11_Y_AUTOCOMPLETE_VALID_ID,
-            Self::JsxA11YClickEventsHaveKeyEvents(_) => JSX_A_11_Y_CLICK_EVENTS_HAVE_KEY_EVENTS_ID,
-            Self::JsxA11YControlHasAssociatedLabel(_) => JSX_A_11_Y_CONTROL_HAS_ASSOCIATED_LABEL_ID,
-            Self::JsxA11YHeadingHasContent(_) => JSX_A_11_Y_HEADING_HAS_CONTENT_ID,
-            Self::JsxA11YHtmlHasLang(_) => JSX_A_11_Y_HTML_HAS_LANG_ID,
-            Self::JsxA11YIframeHasTitle(_) => JSX_A_11_Y_IFRAME_HAS_TITLE_ID,
-            Self::JsxA11YImgRedundantAlt(_) => JSX_A_11_Y_IMG_REDUNDANT_ALT_ID,
-            Self::JsxA11YInteractiveSupportsFocus(_) => JSX_A_11_Y_INTERACTIVE_SUPPORTS_FOCUS_ID,
-            Self::JsxA11YLabelHasAssociatedControl(_) => JSX_A_11_Y_LABEL_HAS_ASSOCIATED_CONTROL_ID,
-            Self::JsxA11YLang(_) => JSX_A_11_Y_LANG_ID,
-            Self::JsxA11YMediaHasCaption(_) => JSX_A_11_Y_MEDIA_HAS_CAPTION_ID,
-            Self::JsxA11YMouseEventsHaveKeyEvents(_) => JSX_A_11_Y_MOUSE_EVENTS_HAVE_KEY_EVENTS_ID,
-            Self::JsxA11YNoAccessKey(_) => JSX_A_11_Y_NO_ACCESS_KEY_ID,
-            Self::JsxA11YNoAriaHiddenOnFocusable(_) => JSX_A_11_Y_NO_ARIA_HIDDEN_ON_FOCUSABLE_ID,
-            Self::JsxA11YNoAutofocus(_) => JSX_A_11_Y_NO_AUTOFOCUS_ID,
-            Self::JsxA11YNoDistractingElements(_) => JSX_A_11_Y_NO_DISTRACTING_ELEMENTS_ID,
-            Self::JsxA11YNoInteractiveElementToNoninteractiveRole(_) => {
-                JSX_A_11_Y_NO_INTERACTIVE_ELEMENT_TO_NONINTERACTIVE_ROLE_ID
-            }
-            Self::JsxA11YNoNoninteractiveElementInteractions(_) => {
-                JSX_A_11_Y_NO_NONINTERACTIVE_ELEMENT_INTERACTIONS_ID
-            }
-            Self::JsxA11YNoNoninteractiveElementToInteractiveRole(_) => {
-                JSX_A_11_Y_NO_NONINTERACTIVE_ELEMENT_TO_INTERACTIVE_ROLE_ID
-            }
-            Self::JsxA11YNoNoninteractiveTabindex(_) => JSX_A_11_Y_NO_NONINTERACTIVE_TABINDEX_ID,
-            Self::JsxA11YNoRedundantRoles(_) => JSX_A_11_Y_NO_REDUNDANT_ROLES_ID,
-            Self::JsxA11YNoStaticElementInteractions(_) => {
-                JSX_A_11_Y_NO_STATIC_ELEMENT_INTERACTIONS_ID
-            }
-            Self::JsxA11YPreferTagOverRole(_) => JSX_A_11_Y_PREFER_TAG_OVER_ROLE_ID,
-            Self::JsxA11YRoleHasRequiredAriaProps(_) => JSX_A_11_Y_ROLE_HAS_REQUIRED_ARIA_PROPS_ID,
-            Self::JsxA11YRoleSupportsAriaProps(_) => JSX_A_11_Y_ROLE_SUPPORTS_ARIA_PROPS_ID,
-            Self::JsxA11YScope(_) => JSX_A_11_Y_SCOPE_ID,
-            Self::JsxA11YTabindexNoPositive(_) => JSX_A_11_Y_TABINDEX_NO_POSITIVE_ID,
-            Self::OxcApproxConstant(_) => OXC_APPROX_CONSTANT_ID,
-            Self::OxcBadArrayMethodOnArguments(_) => OXC_BAD_ARRAY_METHOD_ON_ARGUMENTS_ID,
-            Self::OxcBadBitwiseOperator(_) => OXC_BAD_BITWISE_OPERATOR_ID,
-            Self::OxcBadCharAtComparison(_) => OXC_BAD_CHAR_AT_COMPARISON_ID,
-            Self::OxcBadComparisonSequence(_) => OXC_BAD_COMPARISON_SEQUENCE_ID,
-            Self::OxcBadMatchAllArg(_) => OXC_BAD_MATCH_ALL_ARG_ID,
-            Self::OxcBadMinMaxFunc(_) => OXC_BAD_MIN_MAX_FUNC_ID,
-            Self::OxcBadObjectLiteralComparison(_) => OXC_BAD_OBJECT_LITERAL_COMPARISON_ID,
-            Self::OxcBadReplaceAllArg(_) => OXC_BAD_REPLACE_ALL_ARG_ID,
-            Self::OxcBranchesSharingCode(_) => OXC_BRANCHES_SHARING_CODE_ID,
-            Self::OxcConstComparisons(_) => OXC_CONST_COMPARISONS_ID,
-            Self::OxcDoubleComparisons(_) => OXC_DOUBLE_COMPARISONS_ID,
-            Self::OxcErasingOp(_) => OXC_ERASING_OP_ID,
-            Self::OxcMisrefactoredAssignOp(_) => OXC_MISREFACTORED_ASSIGN_OP_ID,
-            Self::OxcMissingThrow(_) => OXC_MISSING_THROW_ID,
-            Self::OxcNoAccumulatingSpread(_) => OXC_NO_ACCUMULATING_SPREAD_ID,
-            Self::OxcNoAsyncAwait(_) => OXC_NO_ASYNC_AWAIT_ID,
-            Self::OxcNoAsyncEndpointHandlers(_) => OXC_NO_ASYNC_ENDPOINT_HANDLERS_ID,
-            Self::OxcNoBarrelFile(_) => OXC_NO_BARREL_FILE_ID,
-            Self::OxcNoConstEnum(_) => OXC_NO_CONST_ENUM_ID,
-            Self::OxcNoMapSpread(_) => OXC_NO_MAP_SPREAD_ID,
-            Self::OxcNoOptionalChaining(_) => OXC_NO_OPTIONAL_CHAINING_ID,
-            Self::OxcNoRestSpreadProperties(_) => OXC_NO_REST_SPREAD_PROPERTIES_ID,
-            Self::OxcNoThisInExportedFunction(_) => OXC_NO_THIS_IN_EXPORTED_FUNCTION_ID,
-            Self::OxcNumberArgOutOfRange(_) => OXC_NUMBER_ARG_OUT_OF_RANGE_ID,
-            Self::OxcOnlyUsedInRecursion(_) => OXC_ONLY_USED_IN_RECURSION_ID,
-            Self::OxcUninvokedArrayCallback(_) => OXC_UNINVOKED_ARRAY_CALLBACK_ID,
-            Self::NextjsGoogleFontDisplay(_) => NEXTJS_GOOGLE_FONT_DISPLAY_ID,
-            Self::NextjsGoogleFontPreconnect(_) => NEXTJS_GOOGLE_FONT_PRECONNECT_ID,
-            Self::NextjsInlineScriptId(_) => NEXTJS_INLINE_SCRIPT_ID_ID,
-            Self::NextjsNextScriptForGa(_) => NEXTJS_NEXT_SCRIPT_FOR_GA_ID,
-            Self::NextjsNoAssignModuleVariable(_) => NEXTJS_NO_ASSIGN_MODULE_VARIABLE_ID,
-            Self::NextjsNoAsyncClientComponent(_) => NEXTJS_NO_ASYNC_CLIENT_COMPONENT_ID,
-            Self::NextjsNoBeforeInteractiveScriptOutsideDocument(_) => {
-                NEXTJS_NO_BEFORE_INTERACTIVE_SCRIPT_OUTSIDE_DOCUMENT_ID
-            }
-            Self::NextjsNoCssTags(_) => NEXTJS_NO_CSS_TAGS_ID,
-            Self::NextjsNoDocumentImportInPage(_) => NEXTJS_NO_DOCUMENT_IMPORT_IN_PAGE_ID,
-            Self::NextjsNoDuplicateHead(_) => NEXTJS_NO_DUPLICATE_HEAD_ID,
-            Self::NextjsNoHeadElement(_) => NEXTJS_NO_HEAD_ELEMENT_ID,
-            Self::NextjsNoHeadImportInDocument(_) => NEXTJS_NO_HEAD_IMPORT_IN_DOCUMENT_ID,
-            Self::NextjsNoHtmlLinkForPages(_) => NEXTJS_NO_HTML_LINK_FOR_PAGES_ID,
-            Self::NextjsNoImgElement(_) => NEXTJS_NO_IMG_ELEMENT_ID,
-            Self::NextjsNoPageCustomFont(_) => NEXTJS_NO_PAGE_CUSTOM_FONT_ID,
-            Self::NextjsNoScriptComponentInHead(_) => NEXTJS_NO_SCRIPT_COMPONENT_IN_HEAD_ID,
-            Self::NextjsNoStyledJsxInDocument(_) => NEXTJS_NO_STYLED_JSX_IN_DOCUMENT_ID,
-            Self::NextjsNoSyncScripts(_) => NEXTJS_NO_SYNC_SCRIPTS_ID,
-            Self::NextjsNoTitleInDocumentHead(_) => NEXTJS_NO_TITLE_IN_DOCUMENT_HEAD_ID,
-            Self::NextjsNoTypos(_) => NEXTJS_NO_TYPOS_ID,
-            Self::NextjsNoUnwantedPolyfillio(_) => NEXTJS_NO_UNWANTED_POLYFILLIO_ID,
-            Self::JsdocCheckAccess(_) => JSDOC_CHECK_ACCESS_ID,
-            Self::JsdocCheckPropertyNames(_) => JSDOC_CHECK_PROPERTY_NAMES_ID,
-            Self::JsdocCheckTagNames(_) => JSDOC_CHECK_TAG_NAMES_ID,
-            Self::JsdocEmptyTags(_) => JSDOC_EMPTY_TAGS_ID,
-            Self::JsdocImplementsOnClasses(_) => JSDOC_IMPLEMENTS_ON_CLASSES_ID,
-            Self::JsdocNoBadBlocks(_) => JSDOC_NO_BAD_BLOCKS_ID,
-            Self::JsdocNoBlankBlocks(_) => JSDOC_NO_BLANK_BLOCKS_ID,
-            Self::JsdocNoDefaults(_) => JSDOC_NO_DEFAULTS_ID,
-            Self::JsdocRequireAsteriskPrefix(_) => JSDOC_REQUIRE_ASTERISK_PREFIX_ID,
-            Self::JsdocRequireHyphenBeforeParamDescription(_) => {
-                JSDOC_REQUIRE_HYPHEN_BEFORE_PARAM_DESCRIPTION_ID
-            }
-            Self::JsdocRequireParam(_) => JSDOC_REQUIRE_PARAM_ID,
-            Self::JsdocRequireParamDescription(_) => JSDOC_REQUIRE_PARAM_DESCRIPTION_ID,
-            Self::JsdocRequireParamName(_) => JSDOC_REQUIRE_PARAM_NAME_ID,
-            Self::JsdocRequireParamType(_) => JSDOC_REQUIRE_PARAM_TYPE_ID,
-            Self::JsdocRequireProperty(_) => JSDOC_REQUIRE_PROPERTY_ID,
-            Self::JsdocRequirePropertyDescription(_) => JSDOC_REQUIRE_PROPERTY_DESCRIPTION_ID,
-            Self::JsdocRequirePropertyName(_) => JSDOC_REQUIRE_PROPERTY_NAME_ID,
-            Self::JsdocRequirePropertyType(_) => JSDOC_REQUIRE_PROPERTY_TYPE_ID,
-            Self::JsdocRequireReturns(_) => JSDOC_REQUIRE_RETURNS_ID,
-            Self::JsdocRequireReturnsDescription(_) => JSDOC_REQUIRE_RETURNS_DESCRIPTION_ID,
-            Self::JsdocRequireReturnsType(_) => JSDOC_REQUIRE_RETURNS_TYPE_ID,
-            Self::JsdocRequireTemplateDescription(_) => JSDOC_REQUIRE_TEMPLATE_DESCRIPTION_ID,
-            Self::JsdocRequireThrowsDescription(_) => JSDOC_REQUIRE_THROWS_DESCRIPTION_ID,
-            Self::JsdocRequireThrowsType(_) => JSDOC_REQUIRE_THROWS_TYPE_ID,
-            Self::JsdocRequireYields(_) => JSDOC_REQUIRE_YIELDS_ID,
-            Self::JsdocRequireYieldsDescription(_) => JSDOC_REQUIRE_YIELDS_DESCRIPTION_ID,
-            Self::JsdocRequireYieldsType(_) => JSDOC_REQUIRE_YIELDS_TYPE_ID,
-            Self::PromiseAlwaysReturn(_) => PROMISE_ALWAYS_RETURN_ID,
-            Self::PromiseAvoidNew(_) => PROMISE_AVOID_NEW_ID,
-            Self::PromiseCatchOrReturn(_) => PROMISE_CATCH_OR_RETURN_ID,
-            Self::PromiseNoCallbackInPromise(_) => PROMISE_NO_CALLBACK_IN_PROMISE_ID,
-            Self::PromiseNoMultipleResolved(_) => PROMISE_NO_MULTIPLE_RESOLVED_ID,
-            Self::PromiseNoNesting(_) => PROMISE_NO_NESTING_ID,
-            Self::PromiseNoNewStatics(_) => PROMISE_NO_NEW_STATICS_ID,
-            Self::PromiseNoPromiseInCallback(_) => PROMISE_NO_PROMISE_IN_CALLBACK_ID,
-            Self::PromiseNoReturnInFinally(_) => PROMISE_NO_RETURN_IN_FINALLY_ID,
-            Self::PromiseNoReturnWrap(_) => PROMISE_NO_RETURN_WRAP_ID,
-            Self::PromiseParamNames(_) => PROMISE_PARAM_NAMES_ID,
-            Self::PromisePreferAwaitToCallbacks(_) => PROMISE_PREFER_AWAIT_TO_CALLBACKS_ID,
-            Self::PromisePreferAwaitToThen(_) => PROMISE_PREFER_AWAIT_TO_THEN_ID,
-            Self::PromisePreferCatch(_) => PROMISE_PREFER_CATCH_ID,
-            Self::PromiseSpecOnly(_) => PROMISE_SPEC_ONLY_ID,
-            Self::PromiseValidParams(_) => PROMISE_VALID_PARAMS_ID,
-            Self::VitestConsistentEachFor(_) => VITEST_CONSISTENT_EACH_FOR_ID,
-            Self::VitestConsistentTestFilename(_) => VITEST_CONSISTENT_TEST_FILENAME_ID,
-            Self::VitestConsistentTestIt(_) => VITEST_CONSISTENT_TEST_IT_ID,
-            Self::VitestConsistentVitestVi(_) => VITEST_CONSISTENT_VITEST_VI_ID,
-            Self::VitestExpectExpect(_) => VITEST_EXPECT_EXPECT_ID,
-            Self::VitestHoistedApisOnTop(_) => VITEST_HOISTED_APIS_ON_TOP_ID,
-            Self::VitestMaxExpects(_) => VITEST_MAX_EXPECTS_ID,
-            Self::VitestMaxNestedDescribe(_) => VITEST_MAX_NESTED_DESCRIBE_ID,
-            Self::VitestNoAliasMethods(_) => VITEST_NO_ALIAS_METHODS_ID,
-            Self::VitestNoCommentedOutTests(_) => VITEST_NO_COMMENTED_OUT_TESTS_ID,
-            Self::VitestNoConditionalExpect(_) => VITEST_NO_CONDITIONAL_EXPECT_ID,
-            Self::VitestNoConditionalInTest(_) => VITEST_NO_CONDITIONAL_IN_TEST_ID,
-            Self::VitestNoConditionalTests(_) => VITEST_NO_CONDITIONAL_TESTS_ID,
-            Self::VitestNoDisabledTests(_) => VITEST_NO_DISABLED_TESTS_ID,
-            Self::VitestNoDuplicateHooks(_) => VITEST_NO_DUPLICATE_HOOKS_ID,
-            Self::VitestNoFocusedTests(_) => VITEST_NO_FOCUSED_TESTS_ID,
-            Self::VitestNoHooks(_) => VITEST_NO_HOOKS_ID,
-            Self::VitestNoIdenticalTitle(_) => VITEST_NO_IDENTICAL_TITLE_ID,
-            Self::VitestNoImportNodeTest(_) => VITEST_NO_IMPORT_NODE_TEST_ID,
-            Self::VitestNoImportingVitestGlobals(_) => VITEST_NO_IMPORTING_VITEST_GLOBALS_ID,
-            Self::VitestNoInterpolationInSnapshots(_) => VITEST_NO_INTERPOLATION_IN_SNAPSHOTS_ID,
-            Self::VitestNoLargeSnapshots(_) => VITEST_NO_LARGE_SNAPSHOTS_ID,
-            Self::VitestNoMocksImport(_) => VITEST_NO_MOCKS_IMPORT_ID,
-            Self::VitestNoRestrictedMatchers(_) => VITEST_NO_RESTRICTED_MATCHERS_ID,
-            Self::VitestNoRestrictedViMethods(_) => VITEST_NO_RESTRICTED_VI_METHODS_ID,
-            Self::VitestNoStandaloneExpect(_) => VITEST_NO_STANDALONE_EXPECT_ID,
-            Self::VitestNoTestPrefixes(_) => VITEST_NO_TEST_PREFIXES_ID,
-            Self::VitestNoTestReturnStatement(_) => VITEST_NO_TEST_RETURN_STATEMENT_ID,
-            Self::VitestNoUnneededAsyncExpectFunction(_) => {
-                VITEST_NO_UNNEEDED_ASYNC_EXPECT_FUNCTION_ID
-            }
-            Self::VitestPaddingAroundAfterAllBlocks(_) => VITEST_PADDING_AROUND_AFTER_ALL_BLOCKS_ID,
-            Self::VitestPaddingAroundAfterEachBlocks(_) => {
-                VITEST_PADDING_AROUND_AFTER_EACH_BLOCKS_ID
-            }
-            Self::VitestPaddingAroundAll(_) => VITEST_PADDING_AROUND_ALL_ID,
-            Self::VitestPaddingAroundBeforeAllBlocks(_) => {
-                VITEST_PADDING_AROUND_BEFORE_ALL_BLOCKS_ID
-            }
-            Self::VitestPaddingAroundBeforeEachBlocks(_) => {
-                VITEST_PADDING_AROUND_BEFORE_EACH_BLOCKS_ID
-            }
-            Self::VitestPaddingAroundDescribeBlocks(_) => VITEST_PADDING_AROUND_DESCRIBE_BLOCKS_ID,
-            Self::VitestPaddingAroundExpectGroups(_) => VITEST_PADDING_AROUND_EXPECT_GROUPS_ID,
-            Self::VitestPaddingAroundTestBlocks(_) => VITEST_PADDING_AROUND_TEST_BLOCKS_ID,
-            Self::VitestPreferCalledExactlyOnceWith(_) => VITEST_PREFER_CALLED_EXACTLY_ONCE_WITH_ID,
-            Self::VitestPreferCalledOnce(_) => VITEST_PREFER_CALLED_ONCE_ID,
-            Self::VitestPreferCalledTimes(_) => VITEST_PREFER_CALLED_TIMES_ID,
-            Self::VitestPreferCalledWith(_) => VITEST_PREFER_CALLED_WITH_ID,
-            Self::VitestPreferComparisonMatcher(_) => VITEST_PREFER_COMPARISON_MATCHER_ID,
-            Self::VitestPreferDescribeFunctionTitle(_) => VITEST_PREFER_DESCRIBE_FUNCTION_TITLE_ID,
-            Self::VitestPreferEach(_) => VITEST_PREFER_EACH_ID,
-            Self::VitestPreferEqualityMatcher(_) => VITEST_PREFER_EQUALITY_MATCHER_ID,
-            Self::VitestPreferExpectAssertions(_) => VITEST_PREFER_EXPECT_ASSERTIONS_ID,
-            Self::VitestPreferExpectResolves(_) => VITEST_PREFER_EXPECT_RESOLVES_ID,
-            Self::VitestPreferExpectTypeOf(_) => VITEST_PREFER_EXPECT_TYPE_OF_ID,
-            Self::VitestPreferHooksInOrder(_) => VITEST_PREFER_HOOKS_IN_ORDER_ID,
-            Self::VitestPreferHooksOnTop(_) => VITEST_PREFER_HOOKS_ON_TOP_ID,
-            Self::VitestPreferImportInMock(_) => VITEST_PREFER_IMPORT_IN_MOCK_ID,
-            Self::VitestPreferImportingVitestGlobals(_) => {
-                VITEST_PREFER_IMPORTING_VITEST_GLOBALS_ID
-            }
-            Self::VitestPreferLowercaseTitle(_) => VITEST_PREFER_LOWERCASE_TITLE_ID,
-            Self::VitestPreferMockPromiseShorthand(_) => VITEST_PREFER_MOCK_PROMISE_SHORTHAND_ID,
-            Self::VitestPreferMockReturnShorthand(_) => VITEST_PREFER_MOCK_RETURN_SHORTHAND_ID,
-            Self::VitestPreferSnapshotHint(_) => VITEST_PREFER_SNAPSHOT_HINT_ID,
-            Self::VitestPreferSpyOn(_) => VITEST_PREFER_SPY_ON_ID,
-            Self::VitestPreferStrictBooleanMatchers(_) => VITEST_PREFER_STRICT_BOOLEAN_MATCHERS_ID,
-            Self::VitestPreferStrictEqual(_) => VITEST_PREFER_STRICT_EQUAL_ID,
-            Self::VitestPreferToBe(_) => VITEST_PREFER_TO_BE_ID,
-            Self::VitestPreferToBeFalsy(_) => VITEST_PREFER_TO_BE_FALSY_ID,
-            Self::VitestPreferToBeObject(_) => VITEST_PREFER_TO_BE_OBJECT_ID,
-            Self::VitestPreferToBeTruthy(_) => VITEST_PREFER_TO_BE_TRUTHY_ID,
-            Self::VitestPreferToContain(_) => VITEST_PREFER_TO_CONTAIN_ID,
-            Self::VitestPreferToHaveBeenCalledTimes(_) => {
-                VITEST_PREFER_TO_HAVE_BEEN_CALLED_TIMES_ID
-            }
-            Self::VitestPreferToHaveLength(_) => VITEST_PREFER_TO_HAVE_LENGTH_ID,
-            Self::VitestPreferTodo(_) => VITEST_PREFER_TODO_ID,
-            Self::VitestRequireAwaitedExpectPoll(_) => VITEST_REQUIRE_AWAITED_EXPECT_POLL_ID,
-            Self::VitestRequireHook(_) => VITEST_REQUIRE_HOOK_ID,
-            Self::VitestRequireLocalTestContextForConcurrentSnapshots(_) => {
-                VITEST_REQUIRE_LOCAL_TEST_CONTEXT_FOR_CONCURRENT_SNAPSHOTS_ID
-            }
-            Self::VitestRequireMockTypeParameters(_) => VITEST_REQUIRE_MOCK_TYPE_PARAMETERS_ID,
-            Self::VitestRequireTestTimeout(_) => VITEST_REQUIRE_TEST_TIMEOUT_ID,
-            Self::VitestRequireToThrowMessage(_) => VITEST_REQUIRE_TO_THROW_MESSAGE_ID,
-            Self::VitestRequireTopLevelDescribe(_) => VITEST_REQUIRE_TOP_LEVEL_DESCRIBE_ID,
-            Self::VitestValidDescribeCallback(_) => VITEST_VALID_DESCRIBE_CALLBACK_ID,
-            Self::VitestValidExpect(_) => VITEST_VALID_EXPECT_ID,
-            Self::VitestValidExpectInPromise(_) => VITEST_VALID_EXPECT_IN_PROMISE_ID,
-            Self::VitestValidTitle(_) => VITEST_VALID_TITLE_ID,
-            Self::VitestWarnTodo(_) => VITEST_WARN_TODO_ID,
-            Self::NodeCallbackReturn(_) => NODE_CALLBACK_RETURN_ID,
-            Self::NodeExportsStyle(_) => NODE_EXPORTS_STYLE_ID,
-            Self::NodeGlobalRequire(_) => NODE_GLOBAL_REQUIRE_ID,
-            Self::NodeHandleCallbackErr(_) => NODE_HANDLE_CALLBACK_ERR_ID,
-            Self::NodeNoExportsAssign(_) => NODE_NO_EXPORTS_ASSIGN_ID,
-            Self::NodeNoMixedRequires(_) => NODE_NO_MIXED_REQUIRES_ID,
-            Self::NodeNoNewRequire(_) => NODE_NO_NEW_REQUIRE_ID,
-            Self::NodeNoPathConcat(_) => NODE_NO_PATH_CONCAT_ID,
-            Self::NodeNoProcessEnv(_) => NODE_NO_PROCESS_ENV_ID,
-            Self::NodeNoSync(_) => NODE_NO_SYNC_ID,
-            Self::NodeNoTopLevelAwait(_) => NODE_NO_TOP_LEVEL_AWAIT_ID,
-            Self::VueComponentDefinitionNameCasing(_) => VUE_COMPONENT_DEFINITION_NAME_CASING_ID,
-            Self::VueDefineEmitsDeclaration(_) => VUE_DEFINE_EMITS_DECLARATION_ID,
-            Self::VueDefinePropsDeclaration(_) => VUE_DEFINE_PROPS_DECLARATION_ID,
-            Self::VueDefinePropsDestructuring(_) => VUE_DEFINE_PROPS_DESTRUCTURING_ID,
-            Self::VueMaxProps(_) => VUE_MAX_PROPS_ID,
-            Self::VueNextTickStyle(_) => VUE_NEXT_TICK_STYLE_ID,
-            Self::VueNoArrowFunctionsInWatch(_) => VUE_NO_ARROW_FUNCTIONS_IN_WATCH_ID,
-            Self::VueNoAsyncInComputedProperties(_) => VUE_NO_ASYNC_IN_COMPUTED_PROPERTIES_ID,
-            Self::VueNoComputedPropertiesInData(_) => VUE_NO_COMPUTED_PROPERTIES_IN_DATA_ID,
-            Self::VueNoDeprecatedDataObjectDeclaration(_) => {
-                VUE_NO_DEPRECATED_DATA_OBJECT_DECLARATION_ID
-            }
-            Self::VueNoDeprecatedDeleteSet(_) => VUE_NO_DEPRECATED_DELETE_SET_ID,
-            Self::VueNoDeprecatedDestroyedLifecycle(_) => VUE_NO_DEPRECATED_DESTROYED_LIFECYCLE_ID,
-            Self::VueNoDeprecatedEventsApi(_) => VUE_NO_DEPRECATED_EVENTS_API_ID,
-            Self::VueNoDeprecatedModelDefinition(_) => VUE_NO_DEPRECATED_MODEL_DEFINITION_ID,
-            Self::VueNoDeprecatedPropsDefaultThis(_) => VUE_NO_DEPRECATED_PROPS_DEFAULT_THIS_ID,
-            Self::VueNoDeprecatedVueConfigKeycodes(_) => VUE_NO_DEPRECATED_VUE_CONFIG_KEYCODES_ID,
-            Self::VueNoDupeKeys(_) => VUE_NO_DUPE_KEYS_ID,
-            Self::VueNoExportInScriptSetup(_) => VUE_NO_EXPORT_IN_SCRIPT_SETUP_ID,
-            Self::VueNoExposeAfterAwait(_) => VUE_NO_EXPOSE_AFTER_AWAIT_ID,
-            Self::VueNoImportCompilerMacros(_) => VUE_NO_IMPORT_COMPILER_MACROS_ID,
-            Self::VueNoLifecycleAfterAwait(_) => VUE_NO_LIFECYCLE_AFTER_AWAIT_ID,
-            Self::VueNoMultipleSlotArgs(_) => VUE_NO_MULTIPLE_SLOT_ARGS_ID,
-            Self::VueNoRequiredPropWithDefault(_) => VUE_NO_REQUIRED_PROP_WITH_DEFAULT_ID,
-            Self::VueNoReservedComponentNames(_) => VUE_NO_RESERVED_COMPONENT_NAMES_ID,
-            Self::VueNoReservedKeys(_) => VUE_NO_RESERVED_KEYS_ID,
-            Self::VueNoReservedProps(_) => VUE_NO_RESERVED_PROPS_ID,
-            Self::VueNoSharedComponentData(_) => VUE_NO_SHARED_COMPONENT_DATA_ID,
-            Self::VueNoSideEffectsInComputedProperties(_) => {
-                VUE_NO_SIDE_EFFECTS_IN_COMPUTED_PROPERTIES_ID
-            }
-            Self::VueNoThisInBeforeRouteEnter(_) => VUE_NO_THIS_IN_BEFORE_ROUTE_ENTER_ID,
-            Self::VueNoWatchAfterAwait(_) => VUE_NO_WATCH_AFTER_AWAIT_ID,
-            Self::VuePreferImportFromVue(_) => VUE_PREFER_IMPORT_FROM_VUE_ID,
-            Self::VuePropNameCasing(_) => VUE_PROP_NAME_CASING_ID,
-            Self::VueRequireDefaultExport(_) => VUE_REQUIRE_DEFAULT_EXPORT_ID,
-            Self::VueRequireDefaultProp(_) => VUE_REQUIRE_DEFAULT_PROP_ID,
-            Self::VueRequireDirectExport(_) => VUE_REQUIRE_DIRECT_EXPORT_ID,
-            Self::VueRequirePropTypeConstructor(_) => VUE_REQUIRE_PROP_TYPE_CONSTRUCTOR_ID,
-            Self::VueRequirePropTypes(_) => VUE_REQUIRE_PROP_TYPES_ID,
-            Self::VueRequireRenderReturn(_) => VUE_REQUIRE_RENDER_RETURN_ID,
-            Self::VueRequireSlotsAsFunctions(_) => VUE_REQUIRE_SLOTS_AS_FUNCTIONS_ID,
-            Self::VueRequireTypedRef(_) => VUE_REQUIRE_TYPED_REF_ID,
-            Self::VueReturnInComputedProperty(_) => VUE_RETURN_IN_COMPUTED_PROPERTY_ID,
-            Self::VueReturnInEmitsValidator(_) => VUE_RETURN_IN_EMITS_VALIDATOR_ID,
-            Self::VueValidDefineEmits(_) => VUE_VALID_DEFINE_EMITS_ID,
-            Self::VueValidDefineOptions(_) => VUE_VALID_DEFINE_OPTIONS_ID,
-            Self::VueValidDefineProps(_) => VUE_VALID_DEFINE_PROPS_ID,
-            Self::VueValidNextTick(_) => VUE_VALID_NEXT_TICK_ID,
-            Self::EslintParityBrowserSecurityDetectMixedContent(_) => {
-                ESLINT_PARITY_BROWSER_SECURITY_DETECT_MIXED_CONTENT_ID
-            }
-            Self::EslintParityBrowserSecurityNoAllowArbitraryLoads(_) => {
-                ESLINT_PARITY_BROWSER_SECURITY_NO_ALLOW_ARBITRARY_LOADS_ID
-            }
-            Self::EslintParityBrowserSecurityNoAngularBypassSanitization(_) => {
-                ESLINT_PARITY_BROWSER_SECURITY_NO_ANGULAR_BYPASS_SANITIZATION_ID
-            }
-            Self::EslintParityBrowserSecurityNoClickjacking(_) => {
-                ESLINT_PARITY_BROWSER_SECURITY_NO_CLICKJACKING_ID
-            }
-            Self::EslintParityBrowserSecurityNoClientSideAuthLogic(_) => {
-                ESLINT_PARITY_BROWSER_SECURITY_NO_CLIENT_SIDE_AUTH_LOGIC_ID
-            }
-            Self::EslintParityBrowserSecurityNoCookieAuthTokens(_) => {
-                ESLINT_PARITY_BROWSER_SECURITY_NO_COOKIE_AUTH_TOKENS_ID
-            }
-            Self::EslintParityBrowserSecurityNoCredentialsInQueryParams(_) => {
-                ESLINT_PARITY_BROWSER_SECURITY_NO_CREDENTIALS_IN_QUERY_PARAMS_ID
-            }
-            Self::EslintParityBrowserSecurityNoDisabledCertificateValidation(_) => {
-                ESLINT_PARITY_BROWSER_SECURITY_NO_DISABLED_CERTIFICATE_VALIDATION_ID
-            }
-            Self::EslintParityBrowserSecurityNoDocumentCookie(_) => {
-                ESLINT_PARITY_BROWSER_SECURITY_NO_DOCUMENT_COOKIE_ID
-            }
-            Self::EslintParityBrowserSecurityNoDynamicServiceWorkerUrl(_) => {
-                ESLINT_PARITY_BROWSER_SECURITY_NO_DYNAMIC_SERVICE_WORKER_URL_ID
-            }
-            Self::EslintParityBrowserSecurityNoEval(_) => ESLINT_PARITY_BROWSER_SECURITY_NO_EVAL_ID,
-            Self::EslintParityBrowserSecurityNoFilereaderInnerhtml(_) => {
-                ESLINT_PARITY_BROWSER_SECURITY_NO_FILEREADER_INNERHTML_ID
-            }
-            Self::EslintParityBrowserSecurityNoHttpUrls(_) => {
-                ESLINT_PARITY_BROWSER_SECURITY_NO_HTTP_URLS_ID
-            }
-            Self::EslintParityBrowserSecurityNoIncompleteUrlSanitization(_) => {
-                ESLINT_PARITY_BROWSER_SECURITY_NO_INCOMPLETE_URL_SANITIZATION_ID
-            }
-            Self::EslintParityBrowserSecurityNoIneffectiveCspDirective(_) => {
-                ESLINT_PARITY_BROWSER_SECURITY_NO_INEFFECTIVE_CSP_DIRECTIVE_ID
-            }
-            Self::EslintParityBrowserSecurityNoInnerhtml(_) => {
-                ESLINT_PARITY_BROWSER_SECURITY_NO_INNERHTML_ID
-            }
-            Self::EslintParityBrowserSecurityNoInsecureRedirects(_) => {
-                ESLINT_PARITY_BROWSER_SECURITY_NO_INSECURE_REDIRECTS_ID
-            }
-            Self::EslintParityBrowserSecurityNoInsecureWebsocket(_) => {
-                ESLINT_PARITY_BROWSER_SECURITY_NO_INSECURE_WEBSOCKET_ID
-            }
-            Self::EslintParityBrowserSecurityNoInvalidSriIntegrity(_) => {
-                ESLINT_PARITY_BROWSER_SECURITY_NO_INVALID_SRI_INTEGRITY_ID
-            }
-            Self::EslintParityBrowserSecurityNoJavascriptUrl(_) => {
-                ESLINT_PARITY_BROWSER_SECURITY_NO_JAVASCRIPT_URL_ID
-            }
-            Self::EslintParityBrowserSecurityNoJwtInStorage(_) => {
-                ESLINT_PARITY_BROWSER_SECURITY_NO_JWT_IN_STORAGE_ID
-            }
-            Self::EslintParityBrowserSecurityNoMissingCorsCheck(_) => {
-                ESLINT_PARITY_BROWSER_SECURITY_NO_MISSING_CORS_CHECK_ID
-            }
-            Self::EslintParityBrowserSecurityNoMissingCsrfProtection(_) => {
-                ESLINT_PARITY_BROWSER_SECURITY_NO_MISSING_CSRF_PROTECTION_ID
-            }
-            Self::EslintParityBrowserSecurityNoMissingSecurityHeaders(_) => {
-                ESLINT_PARITY_BROWSER_SECURITY_NO_MISSING_SECURITY_HEADERS_ID
-            }
-            Self::EslintParityBrowserSecurityNoPasswordInUrl(_) => {
-                ESLINT_PARITY_BROWSER_SECURITY_NO_PASSWORD_IN_URL_ID
-            }
-            Self::EslintParityBrowserSecurityNoPermissiveCors(_) => {
-                ESLINT_PARITY_BROWSER_SECURITY_NO_PERMISSIVE_CORS_ID
-            }
-            Self::EslintParityBrowserSecurityNoPostmessageInnerhtml(_) => {
-                ESLINT_PARITY_BROWSER_SECURITY_NO_POSTMESSAGE_INNERHTML_ID
-            }
-            Self::EslintParityBrowserSecurityNoPostmessageWildcardOrigin(_) => {
-                ESLINT_PARITY_BROWSER_SECURITY_NO_POSTMESSAGE_WILDCARD_ORIGIN_ID
-            }
-            Self::EslintParityBrowserSecurityNoSensitiveCookieJs(_) => {
-                ESLINT_PARITY_BROWSER_SECURITY_NO_SENSITIVE_COOKIE_JS_ID
-            }
-            Self::EslintParityBrowserSecurityNoSensitiveDataInAnalytics(_) => {
-                ESLINT_PARITY_BROWSER_SECURITY_NO_SENSITIVE_DATA_IN_ANALYTICS_ID
-            }
-            Self::EslintParityBrowserSecurityNoSensitiveDataInCache(_) => {
-                ESLINT_PARITY_BROWSER_SECURITY_NO_SENSITIVE_DATA_IN_CACHE_ID
-            }
-            Self::EslintParityBrowserSecurityNoSensitiveIndexeddb(_) => {
-                ESLINT_PARITY_BROWSER_SECURITY_NO_SENSITIVE_INDEXEDDB_ID
-            }
-            Self::EslintParityBrowserSecurityNoSensitiveLocalstorage(_) => {
-                ESLINT_PARITY_BROWSER_SECURITY_NO_SENSITIVE_LOCALSTORAGE_ID
-            }
-            Self::EslintParityBrowserSecurityNoSensitiveSessionstorage(_) => {
-                ESLINT_PARITY_BROWSER_SECURITY_NO_SENSITIVE_SESSIONSTORAGE_ID
-            }
-            Self::EslintParityBrowserSecurityNoTrackingWithoutConsent(_) => {
-                ESLINT_PARITY_BROWSER_SECURITY_NO_TRACKING_WITHOUT_CONSENT_ID
-            }
-            Self::EslintParityBrowserSecurityNoUnencryptedTransmission(_) => {
-                ESLINT_PARITY_BROWSER_SECURITY_NO_UNENCRYPTED_TRANSMISSION_ID
-            }
-            Self::EslintParityBrowserSecurityNoUnescapedUrlParameter(_) => {
-                ESLINT_PARITY_BROWSER_SECURITY_NO_UNESCAPED_URL_PARAMETER_ID
-            }
-            Self::EslintParityBrowserSecurityNoUnsafeDompurifyConfig(_) => {
-                ESLINT_PARITY_BROWSER_SECURITY_NO_UNSAFE_DOMPURIFY_CONFIG_ID
-            }
-            Self::EslintParityBrowserSecurityNoUnsafeEvalCsp(_) => {
-                ESLINT_PARITY_BROWSER_SECURITY_NO_UNSAFE_EVAL_CSP_ID
-            }
-            Self::EslintParityBrowserSecurityNoUnsafeInlineCsp(_) => {
-                ESLINT_PARITY_BROWSER_SECURITY_NO_UNSAFE_INLINE_CSP_ID
-            }
-            Self::EslintParityBrowserSecurityNoUnvalidatedDeeplinks(_) => {
-                ESLINT_PARITY_BROWSER_SECURITY_NO_UNVALIDATED_DEEPLINKS_ID
-            }
-            Self::EslintParityBrowserSecurityNoWebsocketEval(_) => {
-                ESLINT_PARITY_BROWSER_SECURITY_NO_WEBSOCKET_EVAL_ID
-            }
-            Self::EslintParityBrowserSecurityNoWebsocketInnerhtml(_) => {
-                ESLINT_PARITY_BROWSER_SECURITY_NO_WEBSOCKET_INNERHTML_ID
-            }
-            Self::EslintParityBrowserSecurityNoWorkerMessageInnerhtml(_) => {
-                ESLINT_PARITY_BROWSER_SECURITY_NO_WORKER_MESSAGE_INNERHTML_ID
-            }
-            Self::EslintParityBrowserSecurityRequireBlobUrlRevocation(_) => {
-                ESLINT_PARITY_BROWSER_SECURITY_REQUIRE_BLOB_URL_REVOCATION_ID
-            }
-            Self::EslintParityBrowserSecurityRequireCookieSecureAttrs(_) => {
-                ESLINT_PARITY_BROWSER_SECURITY_REQUIRE_COOKIE_SECURE_ATTRS_ID
-            }
-            Self::EslintParityBrowserSecurityRequireCspHeaders(_) => {
-                ESLINT_PARITY_BROWSER_SECURITY_REQUIRE_CSP_HEADERS_ID
-            }
-            Self::EslintParityBrowserSecurityRequireCssEscape(_) => {
-                ESLINT_PARITY_BROWSER_SECURITY_REQUIRE_CSS_ESCAPE_ID
-            }
-            Self::EslintParityBrowserSecurityRequireHttpsOnly(_) => {
-                ESLINT_PARITY_BROWSER_SECURITY_REQUIRE_HTTPS_ONLY_ID
-            }
-            Self::EslintParityBrowserSecurityRequireMimeTypeValidation(_) => {
-                ESLINT_PARITY_BROWSER_SECURITY_REQUIRE_MIME_TYPE_VALIDATION_ID
-            }
-            Self::EslintParityBrowserSecurityRequirePostmessageOriginCheck(_) => {
-                ESLINT_PARITY_BROWSER_SECURITY_REQUIRE_POSTMESSAGE_ORIGIN_CHECK_ID
-            }
-            Self::EslintParityBrowserSecurityRequireSubresourceIntegrity(_) => {
-                ESLINT_PARITY_BROWSER_SECURITY_REQUIRE_SUBRESOURCE_INTEGRITY_ID
-            }
-            Self::EslintParityBrowserSecurityRequireUrlValidation(_) => {
-                ESLINT_PARITY_BROWSER_SECURITY_REQUIRE_URL_VALIDATION_ID
-            }
-            Self::EslintParityBrowserSecurityRequireWebsocketWss(_) => {
-                ESLINT_PARITY_BROWSER_SECURITY_REQUIRE_WEBSOCKET_WSS_ID
-            }
-            Self::EslintParityEslintArrayBracketNewline(_) => {
-                ESLINT_PARITY_ESLINT_ARRAY_BRACKET_NEWLINE_ID
-            }
-            Self::EslintParityEslintArrayBracketSpacing(_) => {
-                ESLINT_PARITY_ESLINT_ARRAY_BRACKET_SPACING_ID
-            }
-            Self::EslintParityEslintArrayElementNewline(_) => {
-                ESLINT_PARITY_ESLINT_ARRAY_ELEMENT_NEWLINE_ID
-            }
-            Self::EslintParityEslintArrowParens(_) => ESLINT_PARITY_ESLINT_ARROW_PARENS_ID,
-            Self::EslintParityEslintArrowSpacing(_) => ESLINT_PARITY_ESLINT_ARROW_SPACING_ID,
-            Self::EslintParityEslintBlockSpacing(_) => ESLINT_PARITY_ESLINT_BLOCK_SPACING_ID,
-            Self::EslintParityEslintBraceStyle(_) => ESLINT_PARITY_ESLINT_BRACE_STYLE_ID,
-            Self::EslintParityEslintCallbackReturn(_) => ESLINT_PARITY_ESLINT_CALLBACK_RETURN_ID,
-            Self::EslintParityEslintCamelcase(_) => ESLINT_PARITY_ESLINT_CAMELCASE_ID,
-            Self::EslintParityEslintCommaDangle(_) => ESLINT_PARITY_ESLINT_COMMA_DANGLE_ID,
-            Self::EslintParityEslintCommaSpacing(_) => ESLINT_PARITY_ESLINT_COMMA_SPACING_ID,
-            Self::EslintParityEslintCommaStyle(_) => ESLINT_PARITY_ESLINT_COMMA_STYLE_ID,
-            Self::EslintParityEslintComputedPropertySpacing(_) => {
-                ESLINT_PARITY_ESLINT_COMPUTED_PROPERTY_SPACING_ID
-            }
-            Self::EslintParityEslintConsistentReturn(_) => {
-                ESLINT_PARITY_ESLINT_CONSISTENT_RETURN_ID
-            }
-            Self::EslintParityEslintConsistentThis(_) => ESLINT_PARITY_ESLINT_CONSISTENT_THIS_ID,
-            Self::EslintParityEslintDotLocation(_) => ESLINT_PARITY_ESLINT_DOT_LOCATION_ID,
-            Self::EslintParityEslintDotNotation(_) => ESLINT_PARITY_ESLINT_DOT_NOTATION_ID,
-            Self::EslintParityEslintEolLast(_) => ESLINT_PARITY_ESLINT_EOL_LAST_ID,
-            Self::EslintParityEslintFuncCallSpacing(_) => ESLINT_PARITY_ESLINT_FUNC_CALL_SPACING_ID,
-            Self::EslintParityEslintFunctionCallArgumentNewline(_) => {
-                ESLINT_PARITY_ESLINT_FUNCTION_CALL_ARGUMENT_NEWLINE_ID
-            }
-            Self::EslintParityEslintFunctionParenNewline(_) => {
-                ESLINT_PARITY_ESLINT_FUNCTION_PAREN_NEWLINE_ID
-            }
-            Self::EslintParityEslintGeneratorStarSpacing(_) => {
-                ESLINT_PARITY_ESLINT_GENERATOR_STAR_SPACING_ID
-            }
-            Self::EslintParityEslintGlobalRequire(_) => ESLINT_PARITY_ESLINT_GLOBAL_REQUIRE_ID,
-            Self::EslintParityEslintHandleCallbackErr(_) => {
-                ESLINT_PARITY_ESLINT_HANDLE_CALLBACK_ERR_ID
-            }
-            Self::EslintParityEslintIdBlacklist(_) => ESLINT_PARITY_ESLINT_ID_BLACKLIST_ID,
-            Self::EslintParityEslintImplicitArrowLinebreak(_) => {
-                ESLINT_PARITY_ESLINT_IMPLICIT_ARROW_LINEBREAK_ID
-            }
-            Self::EslintParityEslintIndent(_) => ESLINT_PARITY_ESLINT_INDENT_ID,
-            Self::EslintParityEslintIndentLegacy(_) => ESLINT_PARITY_ESLINT_INDENT_LEGACY_ID,
-            Self::EslintParityEslintJsxQuotes(_) => ESLINT_PARITY_ESLINT_JSX_QUOTES_ID,
-            Self::EslintParityEslintKeySpacing(_) => ESLINT_PARITY_ESLINT_KEY_SPACING_ID,
-            Self::EslintParityEslintKeywordSpacing(_) => ESLINT_PARITY_ESLINT_KEYWORD_SPACING_ID,
-            Self::EslintParityEslintLineCommentPosition(_) => {
-                ESLINT_PARITY_ESLINT_LINE_COMMENT_POSITION_ID
-            }
-            Self::EslintParityEslintLinebreakStyle(_) => ESLINT_PARITY_ESLINT_LINEBREAK_STYLE_ID,
-            Self::EslintParityEslintLinesAroundComment(_) => {
-                ESLINT_PARITY_ESLINT_LINES_AROUND_COMMENT_ID
-            }
-            Self::EslintParityEslintLinesAroundDirective(_) => {
-                ESLINT_PARITY_ESLINT_LINES_AROUND_DIRECTIVE_ID
-            }
-            Self::EslintParityEslintLinesBetweenClassMembers(_) => {
-                ESLINT_PARITY_ESLINT_LINES_BETWEEN_CLASS_MEMBERS_ID
-            }
-            Self::EslintParityEslintMaxLen(_) => ESLINT_PARITY_ESLINT_MAX_LEN_ID,
-            Self::EslintParityEslintMaxStatementsPerLine(_) => {
-                ESLINT_PARITY_ESLINT_MAX_STATEMENTS_PER_LINE_ID
-            }
-            Self::EslintParityEslintMultilineCommentStyle(_) => {
-                ESLINT_PARITY_ESLINT_MULTILINE_COMMENT_STYLE_ID
-            }
-            Self::EslintParityEslintMultilineTernary(_) => {
-                ESLINT_PARITY_ESLINT_MULTILINE_TERNARY_ID
-            }
-            Self::EslintParityEslintNewParens(_) => ESLINT_PARITY_ESLINT_NEW_PARENS_ID,
-            Self::EslintParityEslintNewlineAfterVar(_) => ESLINT_PARITY_ESLINT_NEWLINE_AFTER_VAR_ID,
-            Self::EslintParityEslintNewlineBeforeReturn(_) => {
-                ESLINT_PARITY_ESLINT_NEWLINE_BEFORE_RETURN_ID
-            }
-            Self::EslintParityEslintNewlinePerChainedCall(_) => {
-                ESLINT_PARITY_ESLINT_NEWLINE_PER_CHAINED_CALL_ID
-            }
-            Self::EslintParityEslintNoBufferConstructor(_) => {
-                ESLINT_PARITY_ESLINT_NO_BUFFER_CONSTRUCTOR_ID
-            }
-            Self::EslintParityEslintNoCatchShadow(_) => ESLINT_PARITY_ESLINT_NO_CATCH_SHADOW_ID,
-            Self::EslintParityEslintNoConfusingArrow(_) => {
-                ESLINT_PARITY_ESLINT_NO_CONFUSING_ARROW_ID
-            }
-            Self::EslintParityEslintNoDebugger(_) => ESLINT_PARITY_ESLINT_NO_DEBUGGER_ID,
-            Self::EslintParityEslintNoDupeArgs(_) => ESLINT_PARITY_ESLINT_NO_DUPE_ARGS_ID,
-            Self::EslintParityEslintNoExtraParens(_) => ESLINT_PARITY_ESLINT_NO_EXTRA_PARENS_ID,
-            Self::EslintParityEslintNoExtraSemi(_) => ESLINT_PARITY_ESLINT_NO_EXTRA_SEMI_ID,
-            Self::EslintParityEslintNoFloatingDecimal(_) => {
-                ESLINT_PARITY_ESLINT_NO_FLOATING_DECIMAL_ID
-            }
-            Self::EslintParityEslintNoInvalidThis(_) => ESLINT_PARITY_ESLINT_NO_INVALID_THIS_ID,
-            Self::EslintParityEslintNoMixedOperators(_) => {
-                ESLINT_PARITY_ESLINT_NO_MIXED_OPERATORS_ID
-            }
-            Self::EslintParityEslintNoMixedRequires(_) => ESLINT_PARITY_ESLINT_NO_MIXED_REQUIRES_ID,
-            Self::EslintParityEslintNoMixedSpacesAndTabs(_) => {
-                ESLINT_PARITY_ESLINT_NO_MIXED_SPACES_AND_TABS_ID
-            }
-            Self::EslintParityEslintNoMultiSpaces(_) => ESLINT_PARITY_ESLINT_NO_MULTI_SPACES_ID,
-            Self::EslintParityEslintNoMultipleEmptyLines(_) => {
-                ESLINT_PARITY_ESLINT_NO_MULTIPLE_EMPTY_LINES_ID
-            }
-            Self::EslintParityEslintNoNativeReassign(_) => {
-                ESLINT_PARITY_ESLINT_NO_NATIVE_REASSIGN_ID
-            }
-            Self::EslintParityEslintNoNegatedInLhs(_) => ESLINT_PARITY_ESLINT_NO_NEGATED_IN_LHS_ID,
-            Self::EslintParityEslintNoNewObject(_) => ESLINT_PARITY_ESLINT_NO_NEW_OBJECT_ID,
-            Self::EslintParityEslintNoNewRequire(_) => ESLINT_PARITY_ESLINT_NO_NEW_REQUIRE_ID,
-            Self::EslintParityEslintNoNewSymbol(_) => ESLINT_PARITY_ESLINT_NO_NEW_SYMBOL_ID,
-            Self::EslintParityEslintNoOctal(_) => ESLINT_PARITY_ESLINT_NO_OCTAL_ID,
-            Self::EslintParityEslintNoOctalEscape(_) => ESLINT_PARITY_ESLINT_NO_OCTAL_ESCAPE_ID,
-            Self::EslintParityEslintNoPathConcat(_) => ESLINT_PARITY_ESLINT_NO_PATH_CONCAT_ID,
-            Self::EslintParityEslintNoProcessEnv(_) => ESLINT_PARITY_ESLINT_NO_PROCESS_ENV_ID,
-            Self::EslintParityEslintNoProcessExit(_) => ESLINT_PARITY_ESLINT_NO_PROCESS_EXIT_ID,
-            Self::EslintParityEslintNoRestrictedModules(_) => {
-                ESLINT_PARITY_ESLINT_NO_RESTRICTED_MODULES_ID
-            }
-            Self::EslintParityEslintNoRestrictedSyntax(_) => {
-                ESLINT_PARITY_ESLINT_NO_RESTRICTED_SYNTAX_ID
-            }
-            Self::EslintParityEslintNoReturnAwait(_) => ESLINT_PARITY_ESLINT_NO_RETURN_AWAIT_ID,
-            Self::EslintParityEslintNoSpacedFunc(_) => ESLINT_PARITY_ESLINT_NO_SPACED_FUNC_ID,
-            Self::EslintParityEslintNoSync(_) => ESLINT_PARITY_ESLINT_NO_SYNC_ID,
-            Self::EslintParityEslintNoTabs(_) => ESLINT_PARITY_ESLINT_NO_TABS_ID,
-            Self::EslintParityEslintNoTrailingSpaces(_) => {
-                ESLINT_PARITY_ESLINT_NO_TRAILING_SPACES_ID
-            }
-            Self::EslintParityEslintNoUndefInit(_) => ESLINT_PARITY_ESLINT_NO_UNDEF_INIT_ID,
-            Self::EslintParityEslintNoWhitespaceBeforeProperty(_) => {
-                ESLINT_PARITY_ESLINT_NO_WHITESPACE_BEFORE_PROPERTY_ID
-            }
-            Self::EslintParityEslintNonblockStatementBodyPosition(_) => {
-                ESLINT_PARITY_ESLINT_NONBLOCK_STATEMENT_BODY_POSITION_ID
-            }
-            Self::EslintParityEslintObjectCurlyNewline(_) => {
-                ESLINT_PARITY_ESLINT_OBJECT_CURLY_NEWLINE_ID
-            }
-            Self::EslintParityEslintObjectCurlySpacing(_) => {
-                ESLINT_PARITY_ESLINT_OBJECT_CURLY_SPACING_ID
-            }
-            Self::EslintParityEslintObjectPropertyNewline(_) => {
-                ESLINT_PARITY_ESLINT_OBJECT_PROPERTY_NEWLINE_ID
-            }
-            Self::EslintParityEslintOneVarDeclarationPerLine(_) => {
-                ESLINT_PARITY_ESLINT_ONE_VAR_DECLARATION_PER_LINE_ID
-            }
-            Self::EslintParityEslintOperatorLinebreak(_) => {
-                ESLINT_PARITY_ESLINT_OPERATOR_LINEBREAK_ID
-            }
-            Self::EslintParityEslintPaddedBlocks(_) => ESLINT_PARITY_ESLINT_PADDED_BLOCKS_ID,
-            Self::EslintParityEslintPaddingLineBetweenStatements(_) => {
-                ESLINT_PARITY_ESLINT_PADDING_LINE_BETWEEN_STATEMENTS_ID
-            }
-            Self::EslintParityEslintPreferReflect(_) => ESLINT_PARITY_ESLINT_PREFER_REFLECT_ID,
-            Self::EslintParityEslintQuoteProps(_) => ESLINT_PARITY_ESLINT_QUOTE_PROPS_ID,
-            Self::EslintParityEslintQuotes(_) => ESLINT_PARITY_ESLINT_QUOTES_ID,
-            Self::EslintParityEslintRequireAtomicUpdates(_) => {
-                ESLINT_PARITY_ESLINT_REQUIRE_ATOMIC_UPDATES_ID
-            }
-            Self::EslintParityEslintRestSpreadSpacing(_) => {
-                ESLINT_PARITY_ESLINT_REST_SPREAD_SPACING_ID
-            }
-            Self::EslintParityEslintSemi(_) => ESLINT_PARITY_ESLINT_SEMI_ID,
-            Self::EslintParityEslintSemiSpacing(_) => ESLINT_PARITY_ESLINT_SEMI_SPACING_ID,
-            Self::EslintParityEslintSemiStyle(_) => ESLINT_PARITY_ESLINT_SEMI_STYLE_ID,
-            Self::EslintParityEslintSpaceBeforeBlocks(_) => {
-                ESLINT_PARITY_ESLINT_SPACE_BEFORE_BLOCKS_ID
-            }
-            Self::EslintParityEslintSpaceBeforeFunctionParen(_) => {
-                ESLINT_PARITY_ESLINT_SPACE_BEFORE_FUNCTION_PAREN_ID
-            }
-            Self::EslintParityEslintSpaceInParens(_) => ESLINT_PARITY_ESLINT_SPACE_IN_PARENS_ID,
-            Self::EslintParityEslintSpaceInfixOps(_) => ESLINT_PARITY_ESLINT_SPACE_INFIX_OPS_ID,
-            Self::EslintParityEslintSpaceUnaryOps(_) => ESLINT_PARITY_ESLINT_SPACE_UNARY_OPS_ID,
-            Self::EslintParityEslintSpacedComment(_) => ESLINT_PARITY_ESLINT_SPACED_COMMENT_ID,
-            Self::EslintParityEslintStrict(_) => ESLINT_PARITY_ESLINT_STRICT_ID,
-            Self::EslintParityEslintSwitchColonSpacing(_) => {
-                ESLINT_PARITY_ESLINT_SWITCH_COLON_SPACING_ID
-            }
-            Self::EslintParityEslintTemplateCurlySpacing(_) => {
-                ESLINT_PARITY_ESLINT_TEMPLATE_CURLY_SPACING_ID
-            }
-            Self::EslintParityEslintTemplateTagSpacing(_) => {
-                ESLINT_PARITY_ESLINT_TEMPLATE_TAG_SPACING_ID
-            }
-            Self::EslintParityEslintWrapIife(_) => ESLINT_PARITY_ESLINT_WRAP_IIFE_ID,
-            Self::EslintParityEslintWrapRegex(_) => ESLINT_PARITY_ESLINT_WRAP_REGEX_ID,
-            Self::EslintParityEslintYieldStarSpacing(_) => {
-                ESLINT_PARITY_ESLINT_YIELD_STAR_SPACING_ID
-            }
-            Self::EslintParityEslintReactDomNoDangerouslySetInnerhtml(_) => {
-                ESLINT_PARITY_ESLINT_REACT_DOM_NO_DANGEROUSLY_SET_INNERHTML_ID
-            }
-            Self::EslintParityEslintReactDomNoDangerouslySetInnerhtmlWithChildren(_) => {
-                ESLINT_PARITY_ESLINT_REACT_DOM_NO_DANGEROUSLY_SET_INNERHTML_WITH_CHILDREN_ID
-            }
-            Self::EslintParityEslintReactDomNoFindDomNode(_) => {
-                ESLINT_PARITY_ESLINT_REACT_DOM_NO_FIND_DOM_NODE_ID
-            }
-            Self::EslintParityEslintReactDomNoFlushSync(_) => {
-                ESLINT_PARITY_ESLINT_REACT_DOM_NO_FLUSH_SYNC_ID
-            }
-            Self::EslintParityEslintReactDomNoHydrate(_) => {
-                ESLINT_PARITY_ESLINT_REACT_DOM_NO_HYDRATE_ID
-            }
-            Self::EslintParityEslintReactDomNoMissingButtonType(_) => {
-                ESLINT_PARITY_ESLINT_REACT_DOM_NO_MISSING_BUTTON_TYPE_ID
-            }
-            Self::EslintParityEslintReactDomNoMissingIframeSandbox(_) => {
-                ESLINT_PARITY_ESLINT_REACT_DOM_NO_MISSING_IFRAME_SANDBOX_ID
-            }
-            Self::EslintParityEslintReactDomNoRender(_) => {
-                ESLINT_PARITY_ESLINT_REACT_DOM_NO_RENDER_ID
-            }
-            Self::EslintParityEslintReactDomNoRenderReturnValue(_) => {
-                ESLINT_PARITY_ESLINT_REACT_DOM_NO_RENDER_RETURN_VALUE_ID
-            }
-            Self::EslintParityEslintReactDomNoScriptUrl(_) => {
-                ESLINT_PARITY_ESLINT_REACT_DOM_NO_SCRIPT_URL_ID
-            }
-            Self::EslintParityEslintReactDomNoStringStyleProp(_) => {
-                ESLINT_PARITY_ESLINT_REACT_DOM_NO_STRING_STYLE_PROP_ID
-            }
-            Self::EslintParityEslintReactDomNoUnknownProperty(_) => {
-                ESLINT_PARITY_ESLINT_REACT_DOM_NO_UNKNOWN_PROPERTY_ID
-            }
-            Self::EslintParityEslintReactDomNoUnsafeIframeSandbox(_) => {
-                ESLINT_PARITY_ESLINT_REACT_DOM_NO_UNSAFE_IFRAME_SANDBOX_ID
-            }
-            Self::EslintParityEslintReactDomNoUnsafeTargetBlank(_) => {
-                ESLINT_PARITY_ESLINT_REACT_DOM_NO_UNSAFE_TARGET_BLANK_ID
-            }
-            Self::EslintParityEslintReactDomNoUseFormState(_) => {
-                ESLINT_PARITY_ESLINT_REACT_DOM_NO_USE_FORM_STATE_ID
-            }
-            Self::EslintParityEslintReactDomNoVoidElementsWithChildren(_) => {
-                ESLINT_PARITY_ESLINT_REACT_DOM_NO_VOID_ELEMENTS_WITH_CHILDREN_ID
-            }
-            Self::EslintParityEslintReactJsxNoChildrenProp(_) => {
-                ESLINT_PARITY_ESLINT_REACT_JSX_NO_CHILDREN_PROP_ID
-            }
-            Self::EslintParityEslintReactJsxNoChildrenPropWithChildren(_) => {
-                ESLINT_PARITY_ESLINT_REACT_JSX_NO_CHILDREN_PROP_WITH_CHILDREN_ID
-            }
-            Self::EslintParityEslintReactJsxNoCommentTextnodes(_) => {
-                ESLINT_PARITY_ESLINT_REACT_JSX_NO_COMMENT_TEXTNODES_ID
-            }
-            Self::EslintParityEslintReactJsxNoKeyAfterSpread(_) => {
-                ESLINT_PARITY_ESLINT_REACT_JSX_NO_KEY_AFTER_SPREAD_ID
-            }
-            Self::EslintParityEslintReactJsxNoLeakedDollar(_) => {
-                ESLINT_PARITY_ESLINT_REACT_JSX_NO_LEAKED_DOLLAR_ID
-            }
-            Self::EslintParityEslintReactJsxNoLeakedSemicolon(_) => {
-                ESLINT_PARITY_ESLINT_REACT_JSX_NO_LEAKED_SEMICOLON_ID
-            }
-            Self::EslintParityEslintReactJsxNoNamespace(_) => {
-                ESLINT_PARITY_ESLINT_REACT_JSX_NO_NAMESPACE_ID
-            }
-            Self::EslintParityEslintReactJsxNoUselessFragment(_) => {
-                ESLINT_PARITY_ESLINT_REACT_JSX_NO_USELESS_FRAGMENT_ID
-            }
-            Self::EslintParityEslintReactNamingConventionContextName(_) => {
-                ESLINT_PARITY_ESLINT_REACT_NAMING_CONVENTION_CONTEXT_NAME_ID
-            }
-            Self::EslintParityEslintReactNamingConventionIdName(_) => {
-                ESLINT_PARITY_ESLINT_REACT_NAMING_CONVENTION_ID_NAME_ID
-            }
-            Self::EslintParityEslintReactNamingConventionRefName(_) => {
-                ESLINT_PARITY_ESLINT_REACT_NAMING_CONVENTION_REF_NAME_ID
-            }
-            Self::EslintParityEslintReactNoAccessStateInSetstate(_) => {
-                ESLINT_PARITY_ESLINT_REACT_NO_ACCESS_STATE_IN_SETSTATE_ID
-            }
-            Self::EslintParityEslintReactNoArrayIndexKey(_) => {
-                ESLINT_PARITY_ESLINT_REACT_NO_ARRAY_INDEX_KEY_ID
-            }
-            Self::EslintParityEslintReactNoChildrenCount(_) => {
-                ESLINT_PARITY_ESLINT_REACT_NO_CHILDREN_COUNT_ID
-            }
-            Self::EslintParityEslintReactNoChildrenForEach(_) => {
-                ESLINT_PARITY_ESLINT_REACT_NO_CHILDREN_FOR_EACH_ID
-            }
-            Self::EslintParityEslintReactNoChildrenMap(_) => {
-                ESLINT_PARITY_ESLINT_REACT_NO_CHILDREN_MAP_ID
-            }
-            Self::EslintParityEslintReactNoChildrenOnly(_) => {
-                ESLINT_PARITY_ESLINT_REACT_NO_CHILDREN_ONLY_ID
-            }
-            Self::EslintParityEslintReactNoChildrenToArray(_) => {
-                ESLINT_PARITY_ESLINT_REACT_NO_CHILDREN_TO_ARRAY_ID
-            }
-            Self::EslintParityEslintReactNoClassComponent(_) => {
-                ESLINT_PARITY_ESLINT_REACT_NO_CLASS_COMPONENT_ID
-            }
-            Self::EslintParityEslintReactNoCloneElement(_) => {
-                ESLINT_PARITY_ESLINT_REACT_NO_CLONE_ELEMENT_ID
-            }
-            Self::EslintParityEslintReactNoComponentWillMount(_) => {
-                ESLINT_PARITY_ESLINT_REACT_NO_COMPONENT_WILL_MOUNT_ID
-            }
-            Self::EslintParityEslintReactNoComponentWillReceiveProps(_) => {
-                ESLINT_PARITY_ESLINT_REACT_NO_COMPONENT_WILL_RECEIVE_PROPS_ID
-            }
-            Self::EslintParityEslintReactNoComponentWillUpdate(_) => {
-                ESLINT_PARITY_ESLINT_REACT_NO_COMPONENT_WILL_UPDATE_ID
-            }
-            Self::EslintParityEslintReactNoContextProvider(_) => {
-                ESLINT_PARITY_ESLINT_REACT_NO_CONTEXT_PROVIDER_ID
-            }
-            Self::EslintParityEslintReactNoCreateRef(_) => {
-                ESLINT_PARITY_ESLINT_REACT_NO_CREATE_REF_ID
-            }
-            Self::EslintParityEslintReactNoDirectMutationState(_) => {
-                ESLINT_PARITY_ESLINT_REACT_NO_DIRECT_MUTATION_STATE_ID
-            }
-            Self::EslintParityEslintReactNoDuplicateKey(_) => {
-                ESLINT_PARITY_ESLINT_REACT_NO_DUPLICATE_KEY_ID
-            }
-            Self::EslintParityEslintReactNoForwardRef(_) => {
-                ESLINT_PARITY_ESLINT_REACT_NO_FORWARD_REF_ID
-            }
-            Self::EslintParityEslintReactNoMissingComponentDisplayName(_) => {
-                ESLINT_PARITY_ESLINT_REACT_NO_MISSING_COMPONENT_DISPLAY_NAME_ID
-            }
-            Self::EslintParityEslintReactNoMissingContextDisplayName(_) => {
-                ESLINT_PARITY_ESLINT_REACT_NO_MISSING_CONTEXT_DISPLAY_NAME_ID
-            }
-            Self::EslintParityEslintReactNoMissingKey(_) => {
-                ESLINT_PARITY_ESLINT_REACT_NO_MISSING_KEY_ID
-            }
-            Self::EslintParityEslintReactNoMisusedCaptureOwnerStack(_) => {
-                ESLINT_PARITY_ESLINT_REACT_NO_MISUSED_CAPTURE_OWNER_STACK_ID
-            }
-            Self::EslintParityEslintReactNoNestedComponentDefinitions(_) => {
-                ESLINT_PARITY_ESLINT_REACT_NO_NESTED_COMPONENT_DEFINITIONS_ID
-            }
-            Self::EslintParityEslintReactNoNestedLazyComponentDeclarations(_) => {
-                ESLINT_PARITY_ESLINT_REACT_NO_NESTED_LAZY_COMPONENT_DECLARATIONS_ID
-            }
-            Self::EslintParityEslintReactNoSetStateInComponentDidMount(_) => {
-                ESLINT_PARITY_ESLINT_REACT_NO_SET_STATE_IN_COMPONENT_DID_MOUNT_ID
-            }
-            Self::EslintParityEslintReactNoSetStateInComponentDidUpdate(_) => {
-                ESLINT_PARITY_ESLINT_REACT_NO_SET_STATE_IN_COMPONENT_DID_UPDATE_ID
-            }
-            Self::EslintParityEslintReactNoSetStateInComponentWillUpdate(_) => {
-                ESLINT_PARITY_ESLINT_REACT_NO_SET_STATE_IN_COMPONENT_WILL_UPDATE_ID
-            }
-            Self::EslintParityEslintReactNoUnnecessaryUsePrefix(_) => {
-                ESLINT_PARITY_ESLINT_REACT_NO_UNNECESSARY_USE_PREFIX_ID
-            }
-            Self::EslintParityEslintReactNoUnsafeComponentWillMount(_) => {
-                ESLINT_PARITY_ESLINT_REACT_NO_UNSAFE_COMPONENT_WILL_MOUNT_ID
-            }
-            Self::EslintParityEslintReactNoUnsafeComponentWillReceiveProps(_) => {
-                ESLINT_PARITY_ESLINT_REACT_NO_UNSAFE_COMPONENT_WILL_RECEIVE_PROPS_ID
-            }
-            Self::EslintParityEslintReactNoUnsafeComponentWillUpdate(_) => {
-                ESLINT_PARITY_ESLINT_REACT_NO_UNSAFE_COMPONENT_WILL_UPDATE_ID
-            }
-            Self::EslintParityEslintReactNoUnstableContextValue(_) => {
-                ESLINT_PARITY_ESLINT_REACT_NO_UNSTABLE_CONTEXT_VALUE_ID
-            }
-            Self::EslintParityEslintReactNoUnstableDefaultProps(_) => {
-                ESLINT_PARITY_ESLINT_REACT_NO_UNSTABLE_DEFAULT_PROPS_ID
-            }
-            Self::EslintParityEslintReactNoUnusedClassComponentMembers(_) => {
-                ESLINT_PARITY_ESLINT_REACT_NO_UNUSED_CLASS_COMPONENT_MEMBERS_ID
-            }
-            Self::EslintParityEslintReactNoUnusedState(_) => {
-                ESLINT_PARITY_ESLINT_REACT_NO_UNUSED_STATE_ID
-            }
-            Self::EslintParityEslintReactNoUseContext(_) => {
-                ESLINT_PARITY_ESLINT_REACT_NO_USE_CONTEXT_ID
-            }
-            Self::EslintParityEslintReactRscFunctionDefinition(_) => {
-                ESLINT_PARITY_ESLINT_REACT_RSC_FUNCTION_DEFINITION_ID
-            }
-            Self::EslintParityEslintReactWebApiNoLeakedEventListener(_) => {
-                ESLINT_PARITY_ESLINT_REACT_WEB_API_NO_LEAKED_EVENT_LISTENER_ID
-            }
-            Self::EslintParityEslintReactWebApiNoLeakedFetch(_) => {
-                ESLINT_PARITY_ESLINT_REACT_WEB_API_NO_LEAKED_FETCH_ID
-            }
-            Self::EslintParityEslintReactWebApiNoLeakedIntersectionObserver(_) => {
-                ESLINT_PARITY_ESLINT_REACT_WEB_API_NO_LEAKED_INTERSECTION_OBSERVER_ID
-            }
-            Self::EslintParityEslintReactWebApiNoLeakedInterval(_) => {
-                ESLINT_PARITY_ESLINT_REACT_WEB_API_NO_LEAKED_INTERVAL_ID
-            }
-            Self::EslintParityEslintReactWebApiNoLeakedResizeObserver(_) => {
-                ESLINT_PARITY_ESLINT_REACT_WEB_API_NO_LEAKED_RESIZE_OBSERVER_ID
-            }
-            Self::EslintParityEslintReactWebApiNoLeakedTimeout(_) => {
-                ESLINT_PARITY_ESLINT_REACT_WEB_API_NO_LEAKED_TIMEOUT_ID
-            }
-            Self::EslintParityExpoNoDynamicEnvVar(_) => ESLINT_PARITY_EXPO_NO_DYNAMIC_ENV_VAR_ID,
-            Self::EslintParityExpoNoEnvVarDestructuring(_) => {
-                ESLINT_PARITY_EXPO_NO_ENV_VAR_DESTRUCTURING_ID
-            }
-            Self::EslintParityExpoPreferBoxShadow(_) => ESLINT_PARITY_EXPO_PREFER_BOX_SHADOW_ID,
-            Self::EslintParityExpoUseDomExports(_) => ESLINT_PARITY_EXPO_USE_DOM_EXPORTS_ID,
-            Self::EslintParityJsxA11YAccessibleEmoji(_) => {
-                ESLINT_PARITY_JSX_A_11_Y_ACCESSIBLE_EMOJI_ID
-            }
-            Self::EslintParityJsxA11YAltText(_) => ESLINT_PARITY_JSX_A_11_Y_ALT_TEXT_ID,
-            Self::EslintParityJsxA11YAnchorAmbiguousText(_) => {
-                ESLINT_PARITY_JSX_A_11_Y_ANCHOR_AMBIGUOUS_TEXT_ID
-            }
-            Self::EslintParityJsxA11YAnchorHasContent(_) => {
-                ESLINT_PARITY_JSX_A_11_Y_ANCHOR_HAS_CONTENT_ID
-            }
-            Self::EslintParityJsxA11YAnchorIsValid(_) => {
-                ESLINT_PARITY_JSX_A_11_Y_ANCHOR_IS_VALID_ID
-            }
-            Self::EslintParityJsxA11YAriaActivedescendantHasTabindex(_) => {
-                ESLINT_PARITY_JSX_A_11_Y_ARIA_ACTIVEDESCENDANT_HAS_TABINDEX_ID
-            }
-            Self::EslintParityJsxA11YAriaProps(_) => ESLINT_PARITY_JSX_A_11_Y_ARIA_PROPS_ID,
-            Self::EslintParityJsxA11YAriaProptypes(_) => ESLINT_PARITY_JSX_A_11_Y_ARIA_PROPTYPES_ID,
-            Self::EslintParityJsxA11YAriaRole(_) => ESLINT_PARITY_JSX_A_11_Y_ARIA_ROLE_ID,
-            Self::EslintParityJsxA11YAriaUnsupportedElements(_) => {
-                ESLINT_PARITY_JSX_A_11_Y_ARIA_UNSUPPORTED_ELEMENTS_ID
-            }
-            Self::EslintParityJsxA11YAutocompleteValid(_) => {
-                ESLINT_PARITY_JSX_A_11_Y_AUTOCOMPLETE_VALID_ID
-            }
-            Self::EslintParityJsxA11YClickEventsHaveKeyEvents(_) => {
-                ESLINT_PARITY_JSX_A_11_Y_CLICK_EVENTS_HAVE_KEY_EVENTS_ID
-            }
-            Self::EslintParityJsxA11YControlHasAssociatedLabel(_) => {
-                ESLINT_PARITY_JSX_A_11_Y_CONTROL_HAS_ASSOCIATED_LABEL_ID
-            }
-            Self::EslintParityJsxA11YHeadingHasContent(_) => {
-                ESLINT_PARITY_JSX_A_11_Y_HEADING_HAS_CONTENT_ID
-            }
-            Self::EslintParityJsxA11YHtmlHasLang(_) => ESLINT_PARITY_JSX_A_11_Y_HTML_HAS_LANG_ID,
-            Self::EslintParityJsxA11YIframeHasTitle(_) => {
-                ESLINT_PARITY_JSX_A_11_Y_IFRAME_HAS_TITLE_ID
-            }
-            Self::EslintParityJsxA11YImgRedundantAlt(_) => {
-                ESLINT_PARITY_JSX_A_11_Y_IMG_REDUNDANT_ALT_ID
-            }
-            Self::EslintParityJsxA11YInteractiveSupportsFocus(_) => {
-                ESLINT_PARITY_JSX_A_11_Y_INTERACTIVE_SUPPORTS_FOCUS_ID
-            }
-            Self::EslintParityJsxA11YLabelHasAssociatedControl(_) => {
-                ESLINT_PARITY_JSX_A_11_Y_LABEL_HAS_ASSOCIATED_CONTROL_ID
-            }
-            Self::EslintParityJsxA11YLabelHasFor(_) => ESLINT_PARITY_JSX_A_11_Y_LABEL_HAS_FOR_ID,
-            Self::EslintParityJsxA11YLang(_) => ESLINT_PARITY_JSX_A_11_Y_LANG_ID,
-            Self::EslintParityJsxA11YMediaHasCaption(_) => {
-                ESLINT_PARITY_JSX_A_11_Y_MEDIA_HAS_CAPTION_ID
-            }
-            Self::EslintParityJsxA11YMouseEventsHaveKeyEvents(_) => {
-                ESLINT_PARITY_JSX_A_11_Y_MOUSE_EVENTS_HAVE_KEY_EVENTS_ID
-            }
-            Self::EslintParityJsxA11YNoAccessKey(_) => ESLINT_PARITY_JSX_A_11_Y_NO_ACCESS_KEY_ID,
-            Self::EslintParityJsxA11YNoAriaHiddenOnFocusable(_) => {
-                ESLINT_PARITY_JSX_A_11_Y_NO_ARIA_HIDDEN_ON_FOCUSABLE_ID
-            }
-            Self::EslintParityJsxA11YNoAutofocus(_) => ESLINT_PARITY_JSX_A_11_Y_NO_AUTOFOCUS_ID,
-            Self::EslintParityJsxA11YNoDistractingElements(_) => {
-                ESLINT_PARITY_JSX_A_11_Y_NO_DISTRACTING_ELEMENTS_ID
-            }
-            Self::EslintParityJsxA11YNoInteractiveElementToNoninteractiveRole(_) => {
-                ESLINT_PARITY_JSX_A_11_Y_NO_INTERACTIVE_ELEMENT_TO_NONINTERACTIVE_ROLE_ID
-            }
-            Self::EslintParityJsxA11YNoNoninteractiveElementInteractions(_) => {
-                ESLINT_PARITY_JSX_A_11_Y_NO_NONINTERACTIVE_ELEMENT_INTERACTIONS_ID
-            }
-            Self::EslintParityJsxA11YNoNoninteractiveElementToInteractiveRole(_) => {
-                ESLINT_PARITY_JSX_A_11_Y_NO_NONINTERACTIVE_ELEMENT_TO_INTERACTIVE_ROLE_ID
-            }
-            Self::EslintParityJsxA11YNoNoninteractiveTabindex(_) => {
-                ESLINT_PARITY_JSX_A_11_Y_NO_NONINTERACTIVE_TABINDEX_ID
-            }
-            Self::EslintParityJsxA11YNoOnchange(_) => ESLINT_PARITY_JSX_A_11_Y_NO_ONCHANGE_ID,
-            Self::EslintParityJsxA11YNoRedundantRoles(_) => {
-                ESLINT_PARITY_JSX_A_11_Y_NO_REDUNDANT_ROLES_ID
-            }
-            Self::EslintParityJsxA11YNoStaticElementInteractions(_) => {
-                ESLINT_PARITY_JSX_A_11_Y_NO_STATIC_ELEMENT_INTERACTIONS_ID
-            }
-            Self::EslintParityJsxA11YPreferTagOverRole(_) => {
-                ESLINT_PARITY_JSX_A_11_Y_PREFER_TAG_OVER_ROLE_ID
-            }
-            Self::EslintParityJsxA11YRoleHasRequiredAriaProps(_) => {
-                ESLINT_PARITY_JSX_A_11_Y_ROLE_HAS_REQUIRED_ARIA_PROPS_ID
-            }
-            Self::EslintParityJsxA11YRoleSupportsAriaProps(_) => {
-                ESLINT_PARITY_JSX_A_11_Y_ROLE_SUPPORTS_ARIA_PROPS_ID
-            }
-            Self::EslintParityJsxA11YScope(_) => ESLINT_PARITY_JSX_A_11_Y_SCOPE_ID,
-            Self::EslintParityJsxA11YTabindexNoPositive(_) => {
-                ESLINT_PARITY_JSX_A_11_Y_TABINDEX_NO_POSITIVE_ID
-            }
-            Self::EslintParityLaststanceReactNextAllMemo(_) => {
-                ESLINT_PARITY_LASTSTANCE_REACT_NEXT_ALL_MEMO_ID
-            }
-            Self::EslintParityLaststanceReactNextJsxNoUselessFragment(_) => {
-                ESLINT_PARITY_LASTSTANCE_REACT_NEXT_JSX_NO_USELESS_FRAGMENT_ID
-            }
-            Self::EslintParityLaststanceReactNextNoContextProvider(_) => {
-                ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_CONTEXT_PROVIDER_ID
-            }
-            Self::EslintParityLaststanceReactNextNoDeoptUseCallback(_) => {
-                ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_DEOPT_USE_CALLBACK_ID
-            }
-            Self::EslintParityLaststanceReactNextNoDeoptUseMemo(_) => {
-                ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_DEOPT_USE_MEMO_ID
-            }
-            Self::EslintParityLaststanceReactNextNoDirectUseEffect(_) => {
-                ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_DIRECT_USE_EFFECT_ID
-            }
-            Self::EslintParityLaststanceReactNextNoDuplicateKey(_) => {
-                ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_DUPLICATE_KEY_ID
-            }
-            Self::EslintParityLaststanceReactNextNoForwardRef(_) => {
-                ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_FORWARD_REF_ID
-            }
-            Self::EslintParityLaststanceReactNextNoJsxIife(_) => {
-                ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_JSX_IIFE_ID
-            }
-            Self::EslintParityLaststanceReactNextNoJsxWithoutReturn(_) => {
-                ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_JSX_WITHOUT_RETURN_ID
-            }
-            Self::EslintParityLaststanceReactNextNoMissingButtonType(_) => {
-                ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_MISSING_BUTTON_TYPE_ID
-            }
-            Self::EslintParityLaststanceReactNextNoMissingComponentDisplayName(_) => {
-                ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_MISSING_COMPONENT_DISPLAY_NAME_ID
-            }
-            Self::EslintParityLaststanceReactNextNoMissingKey(_) => {
-                ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_MISSING_KEY_ID
-            }
-            Self::EslintParityLaststanceReactNextNoNestedComponentDefinitions(_) => {
-                ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_NESTED_COMPONENT_DEFINITIONS_ID
-            }
-            Self::EslintParityLaststanceReactNextNoPropDrilling(_) => {
-                ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_PROP_DRILLING_ID
-            }
-            Self::EslintParityLaststanceReactNextNoReactContext(_) => {
-                ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_REACT_CONTEXT_ID
-            }
-            Self::EslintParityLaststanceReactNextNoSetStatePropDrilling(_) => {
-                ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_SET_STATE_PROP_DRILLING_ID
-            }
-            Self::EslintParityLaststanceReactNextNoUseReducer(_) => {
-                ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_USE_REDUCER_ID
-            }
-            Self::EslintParityLaststanceReactNextPreferStableContextValue(_) => {
-                ESLINT_PARITY_LASTSTANCE_REACT_NEXT_PREFER_STABLE_CONTEXT_VALUE_ID
-            }
-            Self::EslintParityLaststanceReactNextPreferUsecallbackForMemoizedComponent(_) => {
-                ESLINT_PARITY_LASTSTANCE_REACT_NEXT_PREFER_USECALLBACK_FOR_MEMOIZED_COMPONENT_ID
-            }
-            Self::EslintParityLaststanceReactNextPreferUsecallbackMightWork(_) => {
-                ESLINT_PARITY_LASTSTANCE_REACT_NEXT_PREFER_USECALLBACK_MIGHT_WORK_ID
-            }
-            Self::EslintParityLaststanceReactNextPreferUsememoForMemoizedComponent(_) => {
-                ESLINT_PARITY_LASTSTANCE_REACT_NEXT_PREFER_USEMEMO_FOR_MEMOIZED_COMPONENT_ID
-            }
-            Self::EslintParityLaststanceReactNextPreferUsememoMightWork(_) => {
-                ESLINT_PARITY_LASTSTANCE_REACT_NEXT_PREFER_USEMEMO_MIGHT_WORK_ID
-            }
-            Self::EslintParityNextjsGoogleFontDisplay(_) => {
-                ESLINT_PARITY_NEXTJS_GOOGLE_FONT_DISPLAY_ID
-            }
-            Self::EslintParityNextjsGoogleFontPreconnect(_) => {
-                ESLINT_PARITY_NEXTJS_GOOGLE_FONT_PRECONNECT_ID
-            }
-            Self::EslintParityNextjsInlineScriptId(_) => ESLINT_PARITY_NEXTJS_INLINE_SCRIPT_ID_ID,
-            Self::EslintParityNextjsNextScriptForGa(_) => {
-                ESLINT_PARITY_NEXTJS_NEXT_SCRIPT_FOR_GA_ID
-            }
-            Self::EslintParityNextjsNoAssignModuleVariable(_) => {
-                ESLINT_PARITY_NEXTJS_NO_ASSIGN_MODULE_VARIABLE_ID
-            }
-            Self::EslintParityNextjsNoAsyncClientComponent(_) => {
-                ESLINT_PARITY_NEXTJS_NO_ASYNC_CLIENT_COMPONENT_ID
-            }
-            Self::EslintParityNextjsNoBeforeInteractiveScriptOutsideDocument(_) => {
-                ESLINT_PARITY_NEXTJS_NO_BEFORE_INTERACTIVE_SCRIPT_OUTSIDE_DOCUMENT_ID
-            }
-            Self::EslintParityNextjsNoCssTags(_) => ESLINT_PARITY_NEXTJS_NO_CSS_TAGS_ID,
-            Self::EslintParityNextjsNoDuplicateHead(_) => ESLINT_PARITY_NEXTJS_NO_DUPLICATE_HEAD_ID,
-            Self::EslintParityNextjsNoHeadElement(_) => ESLINT_PARITY_NEXTJS_NO_HEAD_ELEMENT_ID,
-            Self::EslintParityNextjsNoHeadImportInDocument(_) => {
-                ESLINT_PARITY_NEXTJS_NO_HEAD_IMPORT_IN_DOCUMENT_ID
-            }
-            Self::EslintParityNextjsNoHtmlLinkForPages(_) => {
-                ESLINT_PARITY_NEXTJS_NO_HTML_LINK_FOR_PAGES_ID
-            }
-            Self::EslintParityNextjsNoImgElement(_) => ESLINT_PARITY_NEXTJS_NO_IMG_ELEMENT_ID,
-            Self::EslintParityNextjsNoLocationAssignRelativeDestination(_) => {
-                ESLINT_PARITY_NEXTJS_NO_LOCATION_ASSIGN_RELATIVE_DESTINATION_ID
-            }
-            Self::EslintParityNextjsNoPageCustomFont(_) => {
-                ESLINT_PARITY_NEXTJS_NO_PAGE_CUSTOM_FONT_ID
-            }
-            Self::EslintParityNextjsNoScriptComponentInHead(_) => {
-                ESLINT_PARITY_NEXTJS_NO_SCRIPT_COMPONENT_IN_HEAD_ID
-            }
-            Self::EslintParityNextjsNoStyledJsxInDocument(_) => {
-                ESLINT_PARITY_NEXTJS_NO_STYLED_JSX_IN_DOCUMENT_ID
-            }
-            Self::EslintParityNextjsNoSyncScripts(_) => ESLINT_PARITY_NEXTJS_NO_SYNC_SCRIPTS_ID,
-            Self::EslintParityNextjsNoTitleInDocumentHead(_) => {
-                ESLINT_PARITY_NEXTJS_NO_TITLE_IN_DOCUMENT_HEAD_ID
-            }
-            Self::EslintParityNextjsNoTypos(_) => ESLINT_PARITY_NEXTJS_NO_TYPOS_ID,
-            Self::EslintParityNextjsNoUnwantedPolyfillio(_) => {
-                ESLINT_PARITY_NEXTJS_NO_UNWANTED_POLYFILLIO_ID
-            }
-            Self::EslintParityReactOnlyExportComponents(_) => {
-                ESLINT_PARITY_REACT_ONLY_EXPORT_COMPONENTS_ID
-            }
-            Self::EslintParitySortKeysCustomOrderExportObjectKeys(_) => {
-                ESLINT_PARITY_SORT_KEYS_CUSTOM_ORDER_EXPORT_OBJECT_KEYS_ID
-            }
-            Self::EslintParitySortKeysCustomOrderImportObjectKeys(_) => {
-                ESLINT_PARITY_SORT_KEYS_CUSTOM_ORDER_IMPORT_OBJECT_KEYS_ID
-            }
-            Self::EslintParitySortKeysCustomOrderObjectKeys(_) => {
-                ESLINT_PARITY_SORT_KEYS_CUSTOM_ORDER_OBJECT_KEYS_ID
-            }
-            Self::EslintParitySortKeysCustomOrderTypeKeys(_) => {
-                ESLINT_PARITY_SORT_KEYS_CUSTOM_ORDER_TYPE_KEYS_ID
-            }
-            Self::EslintParitySortKeysFixSortKeysFix(_) => {
-                ESLINT_PARITY_SORT_KEYS_FIX_SORT_KEYS_FIX_ID
-            }
-            Self::EslintParityStorybookAwaitInteractions(_) => {
-                ESLINT_PARITY_STORYBOOK_AWAIT_INTERACTIONS_ID
-            }
-            Self::EslintParityStorybookContextInPlayFunction(_) => {
-                ESLINT_PARITY_STORYBOOK_CONTEXT_IN_PLAY_FUNCTION_ID
-            }
-            Self::EslintParityStorybookCsfComponent(_) => ESLINT_PARITY_STORYBOOK_CSF_COMPONENT_ID,
-            Self::EslintParityStorybookDefaultExports(_) => {
-                ESLINT_PARITY_STORYBOOK_DEFAULT_EXPORTS_ID
-            }
-            Self::EslintParityStorybookHierarchySeparator(_) => {
-                ESLINT_PARITY_STORYBOOK_HIERARCHY_SEPARATOR_ID
-            }
-            Self::EslintParityStorybookMetaSatisfiesType(_) => {
-                ESLINT_PARITY_STORYBOOK_META_SATISFIES_TYPE_ID
-            }
-            Self::EslintParityStorybookNoRedundantStoryName(_) => {
-                ESLINT_PARITY_STORYBOOK_NO_REDUNDANT_STORY_NAME_ID
-            }
-            Self::EslintParityStorybookNoRendererPackages(_) => {
-                ESLINT_PARITY_STORYBOOK_NO_RENDERER_PACKAGES_ID
-            }
-            Self::EslintParityStorybookNoStoriesOf(_) => ESLINT_PARITY_STORYBOOK_NO_STORIES_OF_ID,
-            Self::EslintParityStorybookNoTitlePropertyInMeta(_) => {
-                ESLINT_PARITY_STORYBOOK_NO_TITLE_PROPERTY_IN_META_ID
-            }
-            Self::EslintParityStorybookNoUninstalledAddons(_) => {
-                ESLINT_PARITY_STORYBOOK_NO_UNINSTALLED_ADDONS_ID
-            }
-            Self::EslintParityStorybookPreferPascalCase(_) => {
-                ESLINT_PARITY_STORYBOOK_PREFER_PASCAL_CASE_ID
-            }
-            Self::EslintParityStorybookStaticCsfProperties(_) => {
-                ESLINT_PARITY_STORYBOOK_STATIC_CSF_PROPERTIES_ID
-            }
-            Self::EslintParityStorybookStoryExports(_) => ESLINT_PARITY_STORYBOOK_STORY_EXPORTS_ID,
-            Self::EslintParityStorybookUseStorybookExpect(_) => {
-                ESLINT_PARITY_STORYBOOK_USE_STORYBOOK_EXPECT_ID
-            }
-            Self::EslintParityStorybookUseStorybookTestingLibrary(_) => {
-                ESLINT_PARITY_STORYBOOK_USE_STORYBOOK_TESTING_LIBRARY_ID
-            }
-            Self::EslintParityEslintReactXNoAccessStateInSetstate(_) => {
-                ESLINT_PARITY_ESLINT_REACT_X_NO_ACCESS_STATE_IN_SETSTATE_ID
-            }
-            Self::EslintParityEslintReactXNoArrayIndexKey(_) => {
-                ESLINT_PARITY_ESLINT_REACT_X_NO_ARRAY_INDEX_KEY_ID
-            }
-            Self::EslintParityEslintReactXNoChildrenCount(_) => {
-                ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_COUNT_ID
-            }
-            Self::EslintParityEslintReactXNoChildrenForEach(_) => {
-                ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_FOR_EACH_ID
-            }
-            Self::EslintParityEslintReactXNoChildrenMap(_) => {
-                ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_MAP_ID
-            }
-            Self::EslintParityEslintReactXNoChildrenOnly(_) => {
-                ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_ONLY_ID
-            }
-            Self::EslintParityEslintReactXNoChildrenToArray(_) => {
-                ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_TO_ARRAY_ID
-            }
-            Self::EslintParityEslintReactXNoClassComponent(_) => {
-                ESLINT_PARITY_ESLINT_REACT_X_NO_CLASS_COMPONENT_ID
-            }
-            Self::EslintParityEslintReactXNoCloneElement(_) => {
-                ESLINT_PARITY_ESLINT_REACT_X_NO_CLONE_ELEMENT_ID
-            }
-            Self::EslintParityEslintReactXNoComponentWillMount(_) => {
-                ESLINT_PARITY_ESLINT_REACT_X_NO_COMPONENT_WILL_MOUNT_ID
-            }
-            Self::EslintParityEslintReactXNoComponentWillReceiveProps(_) => {
-                ESLINT_PARITY_ESLINT_REACT_X_NO_COMPONENT_WILL_RECEIVE_PROPS_ID
-            }
-            Self::EslintParityEslintReactXNoComponentWillUpdate(_) => {
-                ESLINT_PARITY_ESLINT_REACT_X_NO_COMPONENT_WILL_UPDATE_ID
-            }
-            Self::EslintParityEslintReactXNoContextProvider(_) => {
-                ESLINT_PARITY_ESLINT_REACT_X_NO_CONTEXT_PROVIDER_ID
-            }
-            Self::EslintParityEslintReactXNoCreateRef(_) => {
-                ESLINT_PARITY_ESLINT_REACT_X_NO_CREATE_REF_ID
-            }
-            Self::EslintParityEslintReactXNoDirectMutationState(_) => {
-                ESLINT_PARITY_ESLINT_REACT_X_NO_DIRECT_MUTATION_STATE_ID
-            }
-            Self::EslintParityEslintReactXNoDuplicateKey(_) => {
-                ESLINT_PARITY_ESLINT_REACT_X_NO_DUPLICATE_KEY_ID
-            }
-            Self::EslintParityEslintReactXNoForwardRef(_) => {
-                ESLINT_PARITY_ESLINT_REACT_X_NO_FORWARD_REF_ID
-            }
-            Self::EslintParityEslintReactXNoMissingComponentDisplayName(_) => {
-                ESLINT_PARITY_ESLINT_REACT_X_NO_MISSING_COMPONENT_DISPLAY_NAME_ID
-            }
-            Self::EslintParityEslintReactXNoMissingContextDisplayName(_) => {
-                ESLINT_PARITY_ESLINT_REACT_X_NO_MISSING_CONTEXT_DISPLAY_NAME_ID
-            }
-            Self::EslintParityEslintReactXNoMissingKey(_) => {
-                ESLINT_PARITY_ESLINT_REACT_X_NO_MISSING_KEY_ID
-            }
-            Self::EslintParityEslintReactXNoMisusedCaptureOwnerStack(_) => {
-                ESLINT_PARITY_ESLINT_REACT_X_NO_MISUSED_CAPTURE_OWNER_STACK_ID
-            }
-            Self::EslintParityEslintReactXNoNestedComponentDefinitions(_) => {
-                ESLINT_PARITY_ESLINT_REACT_X_NO_NESTED_COMPONENT_DEFINITIONS_ID
-            }
-            Self::EslintParityEslintReactXNoNestedLazyComponentDeclarations(_) => {
-                ESLINT_PARITY_ESLINT_REACT_X_NO_NESTED_LAZY_COMPONENT_DECLARATIONS_ID
-            }
-            Self::EslintParityEslintReactXNoSetStateInComponentDidMount(_) => {
-                ESLINT_PARITY_ESLINT_REACT_X_NO_SET_STATE_IN_COMPONENT_DID_MOUNT_ID
-            }
-            Self::EslintParityEslintReactXNoSetStateInComponentDidUpdate(_) => {
-                ESLINT_PARITY_ESLINT_REACT_X_NO_SET_STATE_IN_COMPONENT_DID_UPDATE_ID
-            }
-            Self::EslintParityEslintReactXNoSetStateInComponentWillUpdate(_) => {
-                ESLINT_PARITY_ESLINT_REACT_X_NO_SET_STATE_IN_COMPONENT_WILL_UPDATE_ID
-            }
-            Self::EslintParityEslintReactXNoUnnecessaryUsePrefix(_) => {
-                ESLINT_PARITY_ESLINT_REACT_X_NO_UNNECESSARY_USE_PREFIX_ID
-            }
-            Self::EslintParityEslintReactXNoUnsafeComponentWillMount(_) => {
-                ESLINT_PARITY_ESLINT_REACT_X_NO_UNSAFE_COMPONENT_WILL_MOUNT_ID
-            }
-            Self::EslintParityEslintReactXNoUnsafeComponentWillReceiveProps(_) => {
-                ESLINT_PARITY_ESLINT_REACT_X_NO_UNSAFE_COMPONENT_WILL_RECEIVE_PROPS_ID
-            }
-            Self::EslintParityEslintReactXNoUnsafeComponentWillUpdate(_) => {
-                ESLINT_PARITY_ESLINT_REACT_X_NO_UNSAFE_COMPONENT_WILL_UPDATE_ID
-            }
-            Self::EslintParityEslintReactXNoUnstableContextValue(_) => {
-                ESLINT_PARITY_ESLINT_REACT_X_NO_UNSTABLE_CONTEXT_VALUE_ID
-            }
-            Self::EslintParityEslintReactXNoUnstableDefaultProps(_) => {
-                ESLINT_PARITY_ESLINT_REACT_X_NO_UNSTABLE_DEFAULT_PROPS_ID
-            }
-            Self::EslintParityEslintReactXNoUnusedClassComponentMembers(_) => {
-                ESLINT_PARITY_ESLINT_REACT_X_NO_UNUSED_CLASS_COMPONENT_MEMBERS_ID
-            }
-            Self::EslintParityEslintReactXNoUnusedState(_) => {
-                ESLINT_PARITY_ESLINT_REACT_X_NO_UNUSED_STATE_ID
-            }
-            Self::EslintParityEslintReactXNoUseContext(_) => {
-                ESLINT_PARITY_ESLINT_REACT_X_NO_USE_CONTEXT_ID
-            }
-        }
+        match self { Self :: ImportConsistentTypeSpecifierStyle (_) => IMPORT_CONSISTENT_TYPE_SPECIFIER_STYLE_ID , Self :: ImportDefault (_) => IMPORT_DEFAULT_ID , Self :: ImportExport (_) => IMPORT_EXPORT_ID , Self :: ImportExportsLast (_) => IMPORT_EXPORTS_LAST_ID , Self :: ImportExtensions (_) => IMPORT_EXTENSIONS_ID , Self :: ImportFirst (_) => IMPORT_FIRST_ID , Self :: ImportGroupExports (_) => IMPORT_GROUP_EXPORTS_ID , Self :: ImportMaxDependencies (_) => IMPORT_MAX_DEPENDENCIES_ID , Self :: ImportNamed (_) => IMPORT_NAMED_ID , Self :: ImportNamespace (_) => IMPORT_NAMESPACE_ID , Self :: ImportNewlineAfterImport (_) => IMPORT_NEWLINE_AFTER_IMPORT_ID , Self :: ImportNoAbsolutePath (_) => IMPORT_NO_ABSOLUTE_PATH_ID , Self :: ImportNoAmd (_) => IMPORT_NO_AMD_ID , Self :: ImportNoAnonymousDefaultExport (_) => IMPORT_NO_ANONYMOUS_DEFAULT_EXPORT_ID , Self :: ImportNoCommonjs (_) => IMPORT_NO_COMMONJS_ID , Self :: ImportNoCycle (_) => IMPORT_NO_CYCLE_ID , Self :: ImportNoDefaultExport (_) => IMPORT_NO_DEFAULT_EXPORT_ID , Self :: ImportNoDuplicates (_) => IMPORT_NO_DUPLICATES_ID , Self :: ImportNoDynamicRequire (_) => IMPORT_NO_DYNAMIC_REQUIRE_ID , Self :: ImportNoEmptyNamedBlocks (_) => IMPORT_NO_EMPTY_NAMED_BLOCKS_ID , Self :: ImportNoMutableExports (_) => IMPORT_NO_MUTABLE_EXPORTS_ID , Self :: ImportNoNamedAsDefault (_) => IMPORT_NO_NAMED_AS_DEFAULT_ID , Self :: ImportNoNamedAsDefaultMember (_) => IMPORT_NO_NAMED_AS_DEFAULT_MEMBER_ID , Self :: ImportNoNamedDefault (_) => IMPORT_NO_NAMED_DEFAULT_ID , Self :: ImportNoNamedExport (_) => IMPORT_NO_NAMED_EXPORT_ID , Self :: ImportNoNamespace (_) => IMPORT_NO_NAMESPACE_ID , Self :: ImportNoNodejsModules (_) => IMPORT_NO_NODEJS_MODULES_ID , Self :: ImportNoRelativeParentImports (_) => IMPORT_NO_RELATIVE_PARENT_IMPORTS_ID , Self :: ImportNoSelfImport (_) => IMPORT_NO_SELF_IMPORT_ID , Self :: ImportNoUnassignedImport (_) => IMPORT_NO_UNASSIGNED_IMPORT_ID , Self :: ImportNoWebpackLoaderSyntax (_) => IMPORT_NO_WEBPACK_LOADER_SYNTAX_ID , Self :: ImportPreferDefaultExport (_) => IMPORT_PREFER_DEFAULT_EXPORT_ID , Self :: ImportUnambiguous (_) => IMPORT_UNAMBIGUOUS_ID , Self :: EslintAccessorPairs (_) => ESLINT_ACCESSOR_PAIRS_ID , Self :: EslintArrayCallbackReturn (_) => ESLINT_ARRAY_CALLBACK_RETURN_ID , Self :: EslintArrowBodyStyle (_) => ESLINT_ARROW_BODY_STYLE_ID , Self :: EslintBlockScopedVar (_) => ESLINT_BLOCK_SCOPED_VAR_ID , Self :: EslintCapitalizedComments (_) => ESLINT_CAPITALIZED_COMMENTS_ID , Self :: EslintClassMethodsUseThis (_) => ESLINT_CLASS_METHODS_USE_THIS_ID , Self :: EslintComplexity (_) => ESLINT_COMPLEXITY_ID , Self :: EslintConstructorSuper (_) => ESLINT_CONSTRUCTOR_SUPER_ID , Self :: EslintCurly (_) => ESLINT_CURLY_ID , Self :: EslintDefaultCase (_) => ESLINT_DEFAULT_CASE_ID , Self :: EslintDefaultCaseLast (_) => ESLINT_DEFAULT_CASE_LAST_ID , Self :: EslintDefaultParamLast (_) => ESLINT_DEFAULT_PARAM_LAST_ID , Self :: EslintEqeqeq (_) => ESLINT_EQEQEQ_ID , Self :: EslintForDirection (_) => ESLINT_FOR_DIRECTION_ID , Self :: EslintFuncNameMatching (_) => ESLINT_FUNC_NAME_MATCHING_ID , Self :: EslintFuncNames (_) => ESLINT_FUNC_NAMES_ID , Self :: EslintFuncStyle (_) => ESLINT_FUNC_STYLE_ID , Self :: EslintGetterReturn (_) => ESLINT_GETTER_RETURN_ID , Self :: EslintGroupedAccessorPairs (_) => ESLINT_GROUPED_ACCESSOR_PAIRS_ID , Self :: EslintGuardForIn (_) => ESLINT_GUARD_FOR_IN_ID , Self :: EslintIdDenylist (_) => ESLINT_ID_DENYLIST_ID , Self :: EslintIdLength (_) => ESLINT_ID_LENGTH_ID , Self :: EslintIdMatch (_) => ESLINT_ID_MATCH_ID , Self :: EslintInitDeclarations (_) => ESLINT_INIT_DECLARATIONS_ID , Self :: EslintLogicalAssignmentOperators (_) => ESLINT_LOGICAL_ASSIGNMENT_OPERATORS_ID , Self :: EslintMaxClassesPerFile (_) => ESLINT_MAX_CLASSES_PER_FILE_ID , Self :: EslintMaxDepth (_) => ESLINT_MAX_DEPTH_ID , Self :: EslintMaxLines (_) => ESLINT_MAX_LINES_ID , Self :: EslintMaxLinesPerFunction (_) => ESLINT_MAX_LINES_PER_FUNCTION_ID , Self :: EslintMaxNestedCallbacks (_) => ESLINT_MAX_NESTED_CALLBACKS_ID , Self :: EslintMaxParams (_) => ESLINT_MAX_PARAMS_ID , Self :: EslintMaxStatements (_) => ESLINT_MAX_STATEMENTS_ID , Self :: EslintNewCap (_) => ESLINT_NEW_CAP_ID , Self :: EslintNoAlert (_) => ESLINT_NO_ALERT_ID , Self :: EslintNoArrayConstructor (_) => ESLINT_NO_ARRAY_CONSTRUCTOR_ID , Self :: EslintNoAsyncPromiseExecutor (_) => ESLINT_NO_ASYNC_PROMISE_EXECUTOR_ID , Self :: EslintNoAwaitInLoop (_) => ESLINT_NO_AWAIT_IN_LOOP_ID , Self :: EslintNoBitwise (_) => ESLINT_NO_BITWISE_ID , Self :: EslintNoCaller (_) => ESLINT_NO_CALLER_ID , Self :: EslintNoCaseDeclarations (_) => ESLINT_NO_CASE_DECLARATIONS_ID , Self :: EslintNoClassAssign (_) => ESLINT_NO_CLASS_ASSIGN_ID , Self :: EslintNoCompareNegZero (_) => ESLINT_NO_COMPARE_NEG_ZERO_ID , Self :: EslintNoCondAssign (_) => ESLINT_NO_COND_ASSIGN_ID , Self :: EslintNoConsole (_) => ESLINT_NO_CONSOLE_ID , Self :: EslintNoConstAssign (_) => ESLINT_NO_CONST_ASSIGN_ID , Self :: EslintNoConstantBinaryExpression (_) => ESLINT_NO_CONSTANT_BINARY_EXPRESSION_ID , Self :: EslintNoConstantCondition (_) => ESLINT_NO_CONSTANT_CONDITION_ID , Self :: EslintNoConstructorReturn (_) => ESLINT_NO_CONSTRUCTOR_RETURN_ID , Self :: EslintNoContinue (_) => ESLINT_NO_CONTINUE_ID , Self :: EslintNoControlRegex (_) => ESLINT_NO_CONTROL_REGEX_ID , Self :: EslintNoDebugger (_) => ESLINT_NO_DEBUGGER_ID , Self :: EslintNoDeleteVar (_) => ESLINT_NO_DELETE_VAR_ID , Self :: EslintNoDivRegex (_) => ESLINT_NO_DIV_REGEX_ID , Self :: EslintNoDupeClassMembers (_) => ESLINT_NO_DUPE_CLASS_MEMBERS_ID , Self :: EslintNoDupeElseIf (_) => ESLINT_NO_DUPE_ELSE_IF_ID , Self :: EslintNoDupeKeys (_) => ESLINT_NO_DUPE_KEYS_ID , Self :: EslintNoDuplicateCase (_) => ESLINT_NO_DUPLICATE_CASE_ID , Self :: EslintNoDuplicateImports (_) => ESLINT_NO_DUPLICATE_IMPORTS_ID , Self :: EslintNoElseReturn (_) => ESLINT_NO_ELSE_RETURN_ID , Self :: EslintNoEmpty (_) => ESLINT_NO_EMPTY_ID , Self :: EslintNoEmptyCharacterClass (_) => ESLINT_NO_EMPTY_CHARACTER_CLASS_ID , Self :: EslintNoEmptyFunction (_) => ESLINT_NO_EMPTY_FUNCTION_ID , Self :: EslintNoEmptyPattern (_) => ESLINT_NO_EMPTY_PATTERN_ID , Self :: EslintNoEmptyStaticBlock (_) => ESLINT_NO_EMPTY_STATIC_BLOCK_ID , Self :: EslintNoEqNull (_) => ESLINT_NO_EQ_NULL_ID , Self :: EslintNoEval (_) => ESLINT_NO_EVAL_ID , Self :: EslintNoExAssign (_) => ESLINT_NO_EX_ASSIGN_ID , Self :: EslintNoExtendNative (_) => ESLINT_NO_EXTEND_NATIVE_ID , Self :: EslintNoExtraBind (_) => ESLINT_NO_EXTRA_BIND_ID , Self :: EslintNoExtraBooleanCast (_) => ESLINT_NO_EXTRA_BOOLEAN_CAST_ID , Self :: EslintNoExtraLabel (_) => ESLINT_NO_EXTRA_LABEL_ID , Self :: EslintNoFallthrough (_) => ESLINT_NO_FALLTHROUGH_ID , Self :: EslintNoFuncAssign (_) => ESLINT_NO_FUNC_ASSIGN_ID , Self :: EslintNoGlobalAssign (_) => ESLINT_NO_GLOBAL_ASSIGN_ID , Self :: EslintNoImplicitCoercion (_) => ESLINT_NO_IMPLICIT_COERCION_ID , Self :: EslintNoImplicitGlobals (_) => ESLINT_NO_IMPLICIT_GLOBALS_ID , Self :: EslintNoImpliedEval (_) => ESLINT_NO_IMPLIED_EVAL_ID , Self :: EslintNoImportAssign (_) => ESLINT_NO_IMPORT_ASSIGN_ID , Self :: EslintNoInlineComments (_) => ESLINT_NO_INLINE_COMMENTS_ID , Self :: EslintNoInnerDeclarations (_) => ESLINT_NO_INNER_DECLARATIONS_ID , Self :: EslintNoInvalidRegexp (_) => ESLINT_NO_INVALID_REGEXP_ID , Self :: EslintNoIrregularWhitespace (_) => ESLINT_NO_IRREGULAR_WHITESPACE_ID , Self :: EslintNoIterator (_) => ESLINT_NO_ITERATOR_ID , Self :: EslintNoLabelVar (_) => ESLINT_NO_LABEL_VAR_ID , Self :: EslintNoLabels (_) => ESLINT_NO_LABELS_ID , Self :: EslintNoLoneBlocks (_) => ESLINT_NO_LONE_BLOCKS_ID , Self :: EslintNoLonelyIf (_) => ESLINT_NO_LONELY_IF_ID , Self :: EslintNoLoopFunc (_) => ESLINT_NO_LOOP_FUNC_ID , Self :: EslintNoLossOfPrecision (_) => ESLINT_NO_LOSS_OF_PRECISION_ID , Self :: EslintNoMagicNumbers (_) => ESLINT_NO_MAGIC_NUMBERS_ID , Self :: EslintNoMisleadingCharacterClass (_) => ESLINT_NO_MISLEADING_CHARACTER_CLASS_ID , Self :: EslintNoMultiAssign (_) => ESLINT_NO_MULTI_ASSIGN_ID , Self :: EslintNoMultiStr (_) => ESLINT_NO_MULTI_STR_ID , Self :: EslintNoNegatedCondition (_) => ESLINT_NO_NEGATED_CONDITION_ID , Self :: EslintNoNestedTernary (_) => ESLINT_NO_NESTED_TERNARY_ID , Self :: EslintNoNew (_) => ESLINT_NO_NEW_ID , Self :: EslintNoNewFunc (_) => ESLINT_NO_NEW_FUNC_ID , Self :: EslintNoNewNativeNonconstructor (_) => ESLINT_NO_NEW_NATIVE_NONCONSTRUCTOR_ID , Self :: EslintNoNewWrappers (_) => ESLINT_NO_NEW_WRAPPERS_ID , Self :: EslintNoNonoctalDecimalEscape (_) => ESLINT_NO_NONOCTAL_DECIMAL_ESCAPE_ID , Self :: EslintNoObjCalls (_) => ESLINT_NO_OBJ_CALLS_ID , Self :: EslintNoObjectConstructor (_) => ESLINT_NO_OBJECT_CONSTRUCTOR_ID , Self :: EslintNoParamReassign (_) => ESLINT_NO_PARAM_REASSIGN_ID , Self :: EslintNoPlusplus (_) => ESLINT_NO_PLUSPLUS_ID , Self :: EslintNoPromiseExecutorReturn (_) => ESLINT_NO_PROMISE_EXECUTOR_RETURN_ID , Self :: EslintNoProto (_) => ESLINT_NO_PROTO_ID , Self :: EslintNoPrototypeBuiltins (_) => ESLINT_NO_PROTOTYPE_BUILTINS_ID , Self :: EslintNoRedeclare (_) => ESLINT_NO_REDECLARE_ID , Self :: EslintNoRegexSpaces (_) => ESLINT_NO_REGEX_SPACES_ID , Self :: EslintNoRestrictedExports (_) => ESLINT_NO_RESTRICTED_EXPORTS_ID , Self :: EslintNoRestrictedGlobals (_) => ESLINT_NO_RESTRICTED_GLOBALS_ID , Self :: EslintNoRestrictedImports (_) => ESLINT_NO_RESTRICTED_IMPORTS_ID , Self :: EslintNoRestrictedProperties (_) => ESLINT_NO_RESTRICTED_PROPERTIES_ID , Self :: EslintNoReturnAssign (_) => ESLINT_NO_RETURN_ASSIGN_ID , Self :: EslintNoScriptUrl (_) => ESLINT_NO_SCRIPT_URL_ID , Self :: EslintNoSelfAssign (_) => ESLINT_NO_SELF_ASSIGN_ID , Self :: EslintNoSelfCompare (_) => ESLINT_NO_SELF_COMPARE_ID , Self :: EslintNoSequences (_) => ESLINT_NO_SEQUENCES_ID , Self :: EslintNoSetterReturn (_) => ESLINT_NO_SETTER_RETURN_ID , Self :: EslintNoShadow (_) => ESLINT_NO_SHADOW_ID , Self :: EslintNoShadowRestrictedNames (_) => ESLINT_NO_SHADOW_RESTRICTED_NAMES_ID , Self :: EslintNoSparseArrays (_) => ESLINT_NO_SPARSE_ARRAYS_ID , Self :: EslintNoTemplateCurlyInString (_) => ESLINT_NO_TEMPLATE_CURLY_IN_STRING_ID , Self :: EslintNoTernary (_) => ESLINT_NO_TERNARY_ID , Self :: EslintNoThisBeforeSuper (_) => ESLINT_NO_THIS_BEFORE_SUPER_ID , Self :: EslintNoThrowLiteral (_) => ESLINT_NO_THROW_LITERAL_ID , Self :: EslintNoUnassignedVars (_) => ESLINT_NO_UNASSIGNED_VARS_ID , Self :: EslintNoUndef (_) => ESLINT_NO_UNDEF_ID , Self :: EslintNoUndefined (_) => ESLINT_NO_UNDEFINED_ID , Self :: EslintNoUnderscoreDangle (_) => ESLINT_NO_UNDERSCORE_DANGLE_ID , Self :: EslintNoUnexpectedMultiline (_) => ESLINT_NO_UNEXPECTED_MULTILINE_ID , Self :: EslintNoUnmodifiedLoopCondition (_) => ESLINT_NO_UNMODIFIED_LOOP_CONDITION_ID , Self :: EslintNoUnneededTernary (_) => ESLINT_NO_UNNEEDED_TERNARY_ID , Self :: EslintNoUnreachable (_) => ESLINT_NO_UNREACHABLE_ID , Self :: EslintNoUnreachableLoop (_) => ESLINT_NO_UNREACHABLE_LOOP_ID , Self :: EslintNoUnsafeFinally (_) => ESLINT_NO_UNSAFE_FINALLY_ID , Self :: EslintNoUnsafeNegation (_) => ESLINT_NO_UNSAFE_NEGATION_ID , Self :: EslintNoUnsafeOptionalChaining (_) => ESLINT_NO_UNSAFE_OPTIONAL_CHAINING_ID , Self :: EslintNoUnusedExpressions (_) => ESLINT_NO_UNUSED_EXPRESSIONS_ID , Self :: EslintNoUnusedLabels (_) => ESLINT_NO_UNUSED_LABELS_ID , Self :: EslintNoUnusedPrivateClassMembers (_) => ESLINT_NO_UNUSED_PRIVATE_CLASS_MEMBERS_ID , Self :: EslintNoUnusedVars (_) => ESLINT_NO_UNUSED_VARS_ID , Self :: EslintNoUseBeforeDefine (_) => ESLINT_NO_USE_BEFORE_DEFINE_ID , Self :: EslintNoUselessAssignment (_) => ESLINT_NO_USELESS_ASSIGNMENT_ID , Self :: EslintNoUselessBackreference (_) => ESLINT_NO_USELESS_BACKREFERENCE_ID , Self :: EslintNoUselessCall (_) => ESLINT_NO_USELESS_CALL_ID , Self :: EslintNoUselessCatch (_) => ESLINT_NO_USELESS_CATCH_ID , Self :: EslintNoUselessComputedKey (_) => ESLINT_NO_USELESS_COMPUTED_KEY_ID , Self :: EslintNoUselessConcat (_) => ESLINT_NO_USELESS_CONCAT_ID , Self :: EslintNoUselessConstructor (_) => ESLINT_NO_USELESS_CONSTRUCTOR_ID , Self :: EslintNoUselessEscape (_) => ESLINT_NO_USELESS_ESCAPE_ID , Self :: EslintNoUselessRename (_) => ESLINT_NO_USELESS_RENAME_ID , Self :: EslintNoUselessReturn (_) => ESLINT_NO_USELESS_RETURN_ID , Self :: EslintNoVar (_) => ESLINT_NO_VAR_ID , Self :: EslintNoVoid (_) => ESLINT_NO_VOID_ID , Self :: EslintNoWarningComments (_) => ESLINT_NO_WARNING_COMMENTS_ID , Self :: EslintNoWith (_) => ESLINT_NO_WITH_ID , Self :: EslintObjectShorthand (_) => ESLINT_OBJECT_SHORTHAND_ID , Self :: EslintOneVar (_) => ESLINT_ONE_VAR_ID , Self :: EslintOperatorAssignment (_) => ESLINT_OPERATOR_ASSIGNMENT_ID , Self :: EslintPreferArrowCallback (_) => ESLINT_PREFER_ARROW_CALLBACK_ID , Self :: EslintPreferConst (_) => ESLINT_PREFER_CONST_ID , Self :: EslintPreferDestructuring (_) => ESLINT_PREFER_DESTRUCTURING_ID , Self :: EslintPreferExponentiationOperator (_) => ESLINT_PREFER_EXPONENTIATION_OPERATOR_ID , Self :: EslintPreferNamedCaptureGroup (_) => ESLINT_PREFER_NAMED_CAPTURE_GROUP_ID , Self :: EslintPreferNumericLiterals (_) => ESLINT_PREFER_NUMERIC_LITERALS_ID , Self :: EslintPreferObjectHasOwn (_) => ESLINT_PREFER_OBJECT_HAS_OWN_ID , Self :: EslintPreferObjectSpread (_) => ESLINT_PREFER_OBJECT_SPREAD_ID , Self :: EslintPreferPromiseRejectErrors (_) => ESLINT_PREFER_PROMISE_REJECT_ERRORS_ID , Self :: EslintPreferRegexLiterals (_) => ESLINT_PREFER_REGEX_LITERALS_ID , Self :: EslintPreferRestParams (_) => ESLINT_PREFER_REST_PARAMS_ID , Self :: EslintPreferSpread (_) => ESLINT_PREFER_SPREAD_ID , Self :: EslintPreferTemplate (_) => ESLINT_PREFER_TEMPLATE_ID , Self :: EslintPreserveCaughtError (_) => ESLINT_PRESERVE_CAUGHT_ERROR_ID , Self :: EslintRadix (_) => ESLINT_RADIX_ID , Self :: EslintRequireAwait (_) => ESLINT_REQUIRE_AWAIT_ID , Self :: EslintRequireUnicodeRegexp (_) => ESLINT_REQUIRE_UNICODE_REGEXP_ID , Self :: EslintRequireYield (_) => ESLINT_REQUIRE_YIELD_ID , Self :: EslintSortImports (_) => ESLINT_SORT_IMPORTS_ID , Self :: EslintSortKeys (_) => ESLINT_SORT_KEYS_ID , Self :: EslintSortVars (_) => ESLINT_SORT_VARS_ID , Self :: EslintSymbolDescription (_) => ESLINT_SYMBOL_DESCRIPTION_ID , Self :: EslintUnicodeBom (_) => ESLINT_UNICODE_BOM_ID , Self :: EslintUseIsnan (_) => ESLINT_USE_ISNAN_ID , Self :: EslintValidTypeof (_) => ESLINT_VALID_TYPEOF_ID , Self :: EslintVarsOnTop (_) => ESLINT_VARS_ON_TOP_ID , Self :: EslintYoda (_) => ESLINT_YODA_ID , Self :: TypescriptAdjacentOverloadSignatures (_) => TYPESCRIPT_ADJACENT_OVERLOAD_SIGNATURES_ID , Self :: TypescriptArrayType (_) => TYPESCRIPT_ARRAY_TYPE_ID , Self :: TypescriptAwaitThenable (_) => TYPESCRIPT_AWAIT_THENABLE_ID , Self :: TypescriptBanTsComment (_) => TYPESCRIPT_BAN_TS_COMMENT_ID , Self :: TypescriptBanTslintComment (_) => TYPESCRIPT_BAN_TSLINT_COMMENT_ID , Self :: TypescriptBanTypes (_) => TYPESCRIPT_BAN_TYPES_ID , Self :: TypescriptClassLiteralPropertyStyle (_) => TYPESCRIPT_CLASS_LITERAL_PROPERTY_STYLE_ID , Self :: TypescriptConsistentGenericConstructors (_) => TYPESCRIPT_CONSISTENT_GENERIC_CONSTRUCTORS_ID , Self :: TypescriptConsistentIndexedObjectStyle (_) => TYPESCRIPT_CONSISTENT_INDEXED_OBJECT_STYLE_ID , Self :: TypescriptConsistentReturn (_) => TYPESCRIPT_CONSISTENT_RETURN_ID , Self :: TypescriptConsistentTypeAssertions (_) => TYPESCRIPT_CONSISTENT_TYPE_ASSERTIONS_ID , Self :: TypescriptConsistentTypeDefinitions (_) => TYPESCRIPT_CONSISTENT_TYPE_DEFINITIONS_ID , Self :: TypescriptConsistentTypeExports (_) => TYPESCRIPT_CONSISTENT_TYPE_EXPORTS_ID , Self :: TypescriptConsistentTypeImports (_) => TYPESCRIPT_CONSISTENT_TYPE_IMPORTS_ID , Self :: TypescriptDotNotation (_) => TYPESCRIPT_DOT_NOTATION_ID , Self :: TypescriptExplicitFunctionReturnType (_) => TYPESCRIPT_EXPLICIT_FUNCTION_RETURN_TYPE_ID , Self :: TypescriptExplicitMemberAccessibility (_) => TYPESCRIPT_EXPLICIT_MEMBER_ACCESSIBILITY_ID , Self :: TypescriptExplicitModuleBoundaryTypes (_) => TYPESCRIPT_EXPLICIT_MODULE_BOUNDARY_TYPES_ID , Self :: TypescriptMethodSignatureStyle (_) => TYPESCRIPT_METHOD_SIGNATURE_STYLE_ID , Self :: TypescriptNoArrayDelete (_) => TYPESCRIPT_NO_ARRAY_DELETE_ID , Self :: TypescriptNoBaseToString (_) => TYPESCRIPT_NO_BASE_TO_STRING_ID , Self :: TypescriptNoConfusingNonNullAssertion (_) => TYPESCRIPT_NO_CONFUSING_NON_NULL_ASSERTION_ID , Self :: TypescriptNoConfusingVoidExpression (_) => TYPESCRIPT_NO_CONFUSING_VOID_EXPRESSION_ID , Self :: TypescriptNoDeprecated (_) => TYPESCRIPT_NO_DEPRECATED_ID , Self :: TypescriptNoDuplicateEnumValues (_) => TYPESCRIPT_NO_DUPLICATE_ENUM_VALUES_ID , Self :: TypescriptNoDuplicateTypeConstituents (_) => TYPESCRIPT_NO_DUPLICATE_TYPE_CONSTITUENTS_ID , Self :: TypescriptNoDynamicDelete (_) => TYPESCRIPT_NO_DYNAMIC_DELETE_ID , Self :: TypescriptNoEmptyInterface (_) => TYPESCRIPT_NO_EMPTY_INTERFACE_ID , Self :: TypescriptNoEmptyObjectType (_) => TYPESCRIPT_NO_EMPTY_OBJECT_TYPE_ID , Self :: TypescriptNoExplicitAny (_) => TYPESCRIPT_NO_EXPLICIT_ANY_ID , Self :: TypescriptNoExtraNonNullAssertion (_) => TYPESCRIPT_NO_EXTRA_NON_NULL_ASSERTION_ID , Self :: TypescriptNoExtraneousClass (_) => TYPESCRIPT_NO_EXTRANEOUS_CLASS_ID , Self :: TypescriptNoFloatingPromises (_) => TYPESCRIPT_NO_FLOATING_PROMISES_ID , Self :: TypescriptNoForInArray (_) => TYPESCRIPT_NO_FOR_IN_ARRAY_ID , Self :: TypescriptNoGeneratedEmptyObjectType (_) => TYPESCRIPT_NO_GENERATED_EMPTY_OBJECT_TYPE_ID , Self :: TypescriptNoImpliedEval (_) => TYPESCRIPT_NO_IMPLIED_EVAL_ID , Self :: TypescriptNoImportTypeSideEffects (_) => TYPESCRIPT_NO_IMPORT_TYPE_SIDE_EFFECTS_ID , Self :: TypescriptNoInferrableTypes (_) => TYPESCRIPT_NO_INFERRABLE_TYPES_ID , Self :: TypescriptNoInvalidVoidType (_) => TYPESCRIPT_NO_INVALID_VOID_TYPE_ID , Self :: TypescriptNoMeaninglessVoidOperator (_) => TYPESCRIPT_NO_MEANINGLESS_VOID_OPERATOR_ID , Self :: TypescriptNoMisusedNew (_) => TYPESCRIPT_NO_MISUSED_NEW_ID , Self :: TypescriptNoMisusedPromises (_) => TYPESCRIPT_NO_MISUSED_PROMISES_ID , Self :: TypescriptNoMisusedSpread (_) => TYPESCRIPT_NO_MISUSED_SPREAD_ID , Self :: TypescriptNoMixedEnums (_) => TYPESCRIPT_NO_MIXED_ENUMS_ID , Self :: TypescriptNoNamespace (_) => TYPESCRIPT_NO_NAMESPACE_ID , Self :: TypescriptNoNonNullAssertedNullishCoalescing (_) => TYPESCRIPT_NO_NON_NULL_ASSERTED_NULLISH_COALESCING_ID , Self :: TypescriptNoNonNullAssertedOptionalChain (_) => TYPESCRIPT_NO_NON_NULL_ASSERTED_OPTIONAL_CHAIN_ID , Self :: TypescriptNoNonNullAssertion (_) => TYPESCRIPT_NO_NON_NULL_ASSERTION_ID , Self :: TypescriptNoRedundantTypeConstituents (_) => TYPESCRIPT_NO_REDUNDANT_TYPE_CONSTITUENTS_ID , Self :: TypescriptNoRequireImports (_) => TYPESCRIPT_NO_REQUIRE_IMPORTS_ID , Self :: TypescriptNoRestrictedTypes (_) => TYPESCRIPT_NO_RESTRICTED_TYPES_ID , Self :: TypescriptNoThisAlias (_) => TYPESCRIPT_NO_THIS_ALIAS_ID , Self :: TypescriptNoUnnecessaryBooleanLiteralCompare (_) => TYPESCRIPT_NO_UNNECESSARY_BOOLEAN_LITERAL_COMPARE_ID , Self :: TypescriptNoUnnecessaryCondition (_) => TYPESCRIPT_NO_UNNECESSARY_CONDITION_ID , Self :: TypescriptNoUnnecessaryParameterPropertyAssignment (_) => TYPESCRIPT_NO_UNNECESSARY_PARAMETER_PROPERTY_ASSIGNMENT_ID , Self :: TypescriptNoUnnecessaryQualifier (_) => TYPESCRIPT_NO_UNNECESSARY_QUALIFIER_ID , Self :: TypescriptNoUnnecessaryTemplateExpression (_) => TYPESCRIPT_NO_UNNECESSARY_TEMPLATE_EXPRESSION_ID , Self :: TypescriptNoUnnecessaryTypeArguments (_) => TYPESCRIPT_NO_UNNECESSARY_TYPE_ARGUMENTS_ID , Self :: TypescriptNoUnnecessaryTypeAssertion (_) => TYPESCRIPT_NO_UNNECESSARY_TYPE_ASSERTION_ID , Self :: TypescriptNoUnnecessaryTypeConstraint (_) => TYPESCRIPT_NO_UNNECESSARY_TYPE_CONSTRAINT_ID , Self :: TypescriptNoUnnecessaryTypeConversion (_) => TYPESCRIPT_NO_UNNECESSARY_TYPE_CONVERSION_ID , Self :: TypescriptNoUnnecessaryTypeParameters (_) => TYPESCRIPT_NO_UNNECESSARY_TYPE_PARAMETERS_ID , Self :: TypescriptNoUnsafeArgument (_) => TYPESCRIPT_NO_UNSAFE_ARGUMENT_ID , Self :: TypescriptNoUnsafeAssignment (_) => TYPESCRIPT_NO_UNSAFE_ASSIGNMENT_ID , Self :: TypescriptNoUnsafeCall (_) => TYPESCRIPT_NO_UNSAFE_CALL_ID , Self :: TypescriptNoUnsafeClassInstanceAssignment (_) => TYPESCRIPT_NO_UNSAFE_CLASS_INSTANCE_ASSIGNMENT_ID , Self :: TypescriptNoUnsafeDeclarationMerging (_) => TYPESCRIPT_NO_UNSAFE_DECLARATION_MERGING_ID , Self :: TypescriptNoUnsafeEnumAssignment (_) => TYPESCRIPT_NO_UNSAFE_ENUM_ASSIGNMENT_ID , Self :: TypescriptNoUnsafeEnumComparison (_) => TYPESCRIPT_NO_UNSAFE_ENUM_COMPARISON_ID , Self :: TypescriptNoUnsafeFunctionType (_) => TYPESCRIPT_NO_UNSAFE_FUNCTION_TYPE_ID , Self :: TypescriptNoUnsafeMemberAccess (_) => TYPESCRIPT_NO_UNSAFE_MEMBER_ACCESS_ID , Self :: TypescriptNoUnsafeReturn (_) => TYPESCRIPT_NO_UNSAFE_RETURN_ID , Self :: TypescriptNoUnsafeTypeAssertion (_) => TYPESCRIPT_NO_UNSAFE_TYPE_ASSERTION_ID , Self :: TypescriptNoUnsafeUnaryMinus (_) => TYPESCRIPT_NO_UNSAFE_UNARY_MINUS_ID , Self :: TypescriptNoUselessDefaultAssignment (_) => TYPESCRIPT_NO_USELESS_DEFAULT_ASSIGNMENT_ID , Self :: TypescriptNoUselessEmptyExport (_) => TYPESCRIPT_NO_USELESS_EMPTY_EXPORT_ID , Self :: TypescriptNoVarRequires (_) => TYPESCRIPT_NO_VAR_REQUIRES_ID , Self :: TypescriptNoWrapperObjectTypes (_) => TYPESCRIPT_NO_WRAPPER_OBJECT_TYPES_ID , Self :: TypescriptNonNullableTypeAssertionStyle (_) => TYPESCRIPT_NON_NULLABLE_TYPE_ASSERTION_STYLE_ID , Self :: TypescriptOnlyThrowError (_) => TYPESCRIPT_ONLY_THROW_ERROR_ID , Self :: TypescriptParameterProperties (_) => TYPESCRIPT_PARAMETER_PROPERTIES_ID , Self :: TypescriptPreferAsConst (_) => TYPESCRIPT_PREFER_AS_CONST_ID , Self :: TypescriptPreferEnumInitializers (_) => TYPESCRIPT_PREFER_ENUM_INITIALIZERS_ID , Self :: TypescriptPreferFind (_) => TYPESCRIPT_PREFER_FIND_ID , Self :: TypescriptPreferForOf (_) => TYPESCRIPT_PREFER_FOR_OF_ID , Self :: TypescriptPreferFunctionType (_) => TYPESCRIPT_PREFER_FUNCTION_TYPE_ID , Self :: TypescriptPreferIncludes (_) => TYPESCRIPT_PREFER_INCLUDES_ID , Self :: TypescriptPreferLiteralEnumMember (_) => TYPESCRIPT_PREFER_LITERAL_ENUM_MEMBER_ID , Self :: TypescriptPreferNamespaceKeyword (_) => TYPESCRIPT_PREFER_NAMESPACE_KEYWORD_ID , Self :: TypescriptPreferNullishCoalescing (_) => TYPESCRIPT_PREFER_NULLISH_COALESCING_ID , Self :: TypescriptPreferOptionalChain (_) => TYPESCRIPT_PREFER_OPTIONAL_CHAIN_ID , Self :: TypescriptPreferPromiseRejectErrors (_) => TYPESCRIPT_PREFER_PROMISE_REJECT_ERRORS_ID , Self :: TypescriptPreferReadonly (_) => TYPESCRIPT_PREFER_READONLY_ID , Self :: TypescriptPreferReadonlyParameterTypes (_) => TYPESCRIPT_PREFER_READONLY_PARAMETER_TYPES_ID , Self :: TypescriptPreferReduceTypeParameter (_) => TYPESCRIPT_PREFER_REDUCE_TYPE_PARAMETER_ID , Self :: TypescriptPreferRegexpExec (_) => TYPESCRIPT_PREFER_REGEXP_EXEC_ID , Self :: TypescriptPreferReturnThisType (_) => TYPESCRIPT_PREFER_RETURN_THIS_TYPE_ID , Self :: TypescriptPreferStringStartsEndsWith (_) => TYPESCRIPT_PREFER_STRING_STARTS_ENDS_WITH_ID , Self :: TypescriptPreferTsExpectError (_) => TYPESCRIPT_PREFER_TS_EXPECT_ERROR_ID , Self :: TypescriptPromiseFunctionAsync (_) => TYPESCRIPT_PROMISE_FUNCTION_ASYNC_ID , Self :: TypescriptRelatedGetterSetterPairs (_) => TYPESCRIPT_RELATED_GETTER_SETTER_PAIRS_ID , Self :: TypescriptRequireArraySortCompare (_) => TYPESCRIPT_REQUIRE_ARRAY_SORT_COMPARE_ID , Self :: TypescriptRequireAwait (_) => TYPESCRIPT_REQUIRE_AWAIT_ID , Self :: TypescriptRestrictPlusOperands (_) => TYPESCRIPT_RESTRICT_PLUS_OPERANDS_ID , Self :: TypescriptRestrictTemplateExpressions (_) => TYPESCRIPT_RESTRICT_TEMPLATE_EXPRESSIONS_ID , Self :: TypescriptReturnAwait (_) => TYPESCRIPT_RETURN_AWAIT_ID , Self :: TypescriptStrictBooleanExpressions (_) => TYPESCRIPT_STRICT_BOOLEAN_EXPRESSIONS_ID , Self :: TypescriptStrictVoidReturn (_) => TYPESCRIPT_STRICT_VOID_RETURN_ID , Self :: TypescriptSwitchExhaustivenessCheck (_) => TYPESCRIPT_SWITCH_EXHAUSTIVENESS_CHECK_ID , Self :: TypescriptTripleSlashReference (_) => TYPESCRIPT_TRIPLE_SLASH_REFERENCE_ID , Self :: TypescriptUnboundMethod (_) => TYPESCRIPT_UNBOUND_METHOD_ID , Self :: TypescriptUnifiedSignatures (_) => TYPESCRIPT_UNIFIED_SIGNATURES_ID , Self :: TypescriptUseUnknownInCatchCallbackVariable (_) => TYPESCRIPT_USE_UNKNOWN_IN_CATCH_CALLBACK_VARIABLE_ID , Self :: JestConsistentTestIt (_) => JEST_CONSISTENT_TEST_IT_ID , Self :: JestExpectExpect (_) => JEST_EXPECT_EXPECT_ID , Self :: JestMaxExpects (_) => JEST_MAX_EXPECTS_ID , Self :: JestMaxNestedDescribe (_) => JEST_MAX_NESTED_DESCRIBE_ID , Self :: JestNoAliasMethods (_) => JEST_NO_ALIAS_METHODS_ID , Self :: JestNoCommentedOutTests (_) => JEST_NO_COMMENTED_OUT_TESTS_ID , Self :: JestNoConditionalExpect (_) => JEST_NO_CONDITIONAL_EXPECT_ID , Self :: JestNoConditionalInTest (_) => JEST_NO_CONDITIONAL_IN_TEST_ID , Self :: JestNoConfusingSetTimeout (_) => JEST_NO_CONFUSING_SET_TIMEOUT_ID , Self :: JestNoDeprecatedFunctions (_) => JEST_NO_DEPRECATED_FUNCTIONS_ID , Self :: JestNoDisabledTests (_) => JEST_NO_DISABLED_TESTS_ID , Self :: JestNoDoneCallback (_) => JEST_NO_DONE_CALLBACK_ID , Self :: JestNoDuplicateHooks (_) => JEST_NO_DUPLICATE_HOOKS_ID , Self :: JestNoExport (_) => JEST_NO_EXPORT_ID , Self :: JestNoFocusedTests (_) => JEST_NO_FOCUSED_TESTS_ID , Self :: JestNoHooks (_) => JEST_NO_HOOKS_ID , Self :: JestNoIdenticalTitle (_) => JEST_NO_IDENTICAL_TITLE_ID , Self :: JestNoInterpolationInSnapshots (_) => JEST_NO_INTERPOLATION_IN_SNAPSHOTS_ID , Self :: JestNoJasmineGlobals (_) => JEST_NO_JASMINE_GLOBALS_ID , Self :: JestNoLargeSnapshots (_) => JEST_NO_LARGE_SNAPSHOTS_ID , Self :: JestNoMocksImport (_) => JEST_NO_MOCKS_IMPORT_ID , Self :: JestNoRestrictedJestMethods (_) => JEST_NO_RESTRICTED_JEST_METHODS_ID , Self :: JestNoRestrictedMatchers (_) => JEST_NO_RESTRICTED_MATCHERS_ID , Self :: JestNoStandaloneExpect (_) => JEST_NO_STANDALONE_EXPECT_ID , Self :: JestNoTestPrefixes (_) => JEST_NO_TEST_PREFIXES_ID , Self :: JestNoTestReturnStatement (_) => JEST_NO_TEST_RETURN_STATEMENT_ID , Self :: JestNoUnneededAsyncExpectFunction (_) => JEST_NO_UNNEEDED_ASYNC_EXPECT_FUNCTION_ID , Self :: JestNoUntypedMockFactory (_) => JEST_NO_UNTYPED_MOCK_FACTORY_ID , Self :: JestPaddingAroundAfterAllBlocks (_) => JEST_PADDING_AROUND_AFTER_ALL_BLOCKS_ID , Self :: JestPaddingAroundAfterEachBlocks (_) => JEST_PADDING_AROUND_AFTER_EACH_BLOCKS_ID , Self :: JestPaddingAroundAll (_) => JEST_PADDING_AROUND_ALL_ID , Self :: JestPaddingAroundBeforeAllBlocks (_) => JEST_PADDING_AROUND_BEFORE_ALL_BLOCKS_ID , Self :: JestPaddingAroundBeforeEachBlocks (_) => JEST_PADDING_AROUND_BEFORE_EACH_BLOCKS_ID , Self :: JestPaddingAroundDescribeBlocks (_) => JEST_PADDING_AROUND_DESCRIBE_BLOCKS_ID , Self :: JestPaddingAroundExpectGroups (_) => JEST_PADDING_AROUND_EXPECT_GROUPS_ID , Self :: JestPaddingAroundTestBlocks (_) => JEST_PADDING_AROUND_TEST_BLOCKS_ID , Self :: JestPreferCalledWith (_) => JEST_PREFER_CALLED_WITH_ID , Self :: JestPreferComparisonMatcher (_) => JEST_PREFER_COMPARISON_MATCHER_ID , Self :: JestPreferEach (_) => JEST_PREFER_EACH_ID , Self :: JestPreferEndingWithAnExpect (_) => JEST_PREFER_ENDING_WITH_AN_EXPECT_ID , Self :: JestPreferEqualityMatcher (_) => JEST_PREFER_EQUALITY_MATCHER_ID , Self :: JestPreferExpectAssertions (_) => JEST_PREFER_EXPECT_ASSERTIONS_ID , Self :: JestPreferExpectResolves (_) => JEST_PREFER_EXPECT_RESOLVES_ID , Self :: JestPreferHooksInOrder (_) => JEST_PREFER_HOOKS_IN_ORDER_ID , Self :: JestPreferHooksOnTop (_) => JEST_PREFER_HOOKS_ON_TOP_ID , Self :: JestPreferImportingJestGlobals (_) => JEST_PREFER_IMPORTING_JEST_GLOBALS_ID , Self :: JestPreferJestMocked (_) => JEST_PREFER_JEST_MOCKED_ID , Self :: JestPreferLowercaseTitle (_) => JEST_PREFER_LOWERCASE_TITLE_ID , Self :: JestPreferMockPromiseShorthand (_) => JEST_PREFER_MOCK_PROMISE_SHORTHAND_ID , Self :: JestPreferMockReturnShorthand (_) => JEST_PREFER_MOCK_RETURN_SHORTHAND_ID , Self :: JestPreferSnapshotHint (_) => JEST_PREFER_SNAPSHOT_HINT_ID , Self :: JestPreferSpyOn (_) => JEST_PREFER_SPY_ON_ID , Self :: JestPreferStrictEqual (_) => JEST_PREFER_STRICT_EQUAL_ID , Self :: JestPreferToBe (_) => JEST_PREFER_TO_BE_ID , Self :: JestPreferToContain (_) => JEST_PREFER_TO_CONTAIN_ID , Self :: JestPreferToHaveBeenCalled (_) => JEST_PREFER_TO_HAVE_BEEN_CALLED_ID , Self :: JestPreferToHaveBeenCalledTimes (_) => JEST_PREFER_TO_HAVE_BEEN_CALLED_TIMES_ID , Self :: JestPreferToHaveLength (_) => JEST_PREFER_TO_HAVE_LENGTH_ID , Self :: JestPreferTodo (_) => JEST_PREFER_TODO_ID , Self :: JestRequireHook (_) => JEST_REQUIRE_HOOK_ID , Self :: JestRequireToThrowMessage (_) => JEST_REQUIRE_TO_THROW_MESSAGE_ID , Self :: JestRequireTopLevelDescribe (_) => JEST_REQUIRE_TOP_LEVEL_DESCRIBE_ID , Self :: JestValidDescribeCallback (_) => JEST_VALID_DESCRIBE_CALLBACK_ID , Self :: JestValidExpect (_) => JEST_VALID_EXPECT_ID , Self :: JestValidExpectInPromise (_) => JEST_VALID_EXPECT_IN_PROMISE_ID , Self :: JestValidTitle (_) => JEST_VALID_TITLE_ID , Self :: ReactButtonHasType (_) => REACT_BUTTON_HAS_TYPE_ID , Self :: ReactCapitalizedCalls (_) => REACT_CAPITALIZED_CALLS_ID , Self :: ReactCheckedRequiresOnchangeOrReadonly (_) => REACT_CHECKED_REQUIRES_ONCHANGE_OR_READONLY_ID , Self :: ReactDisplayName (_) => REACT_DISPLAY_NAME_ID , Self :: ReactErrorBoundaries (_) => REACT_ERROR_BOUNDARIES_ID , Self :: ReactExhaustiveDeps (_) => REACT_EXHAUSTIVE_DEPS_ID , Self :: ReactExhaustiveEffectDependencies (_) => REACT_EXHAUSTIVE_EFFECT_DEPENDENCIES_ID , Self :: ReactForbidComponentProps (_) => REACT_FORBID_COMPONENT_PROPS_ID , Self :: ReactForbidDomProps (_) => REACT_FORBID_DOM_PROPS_ID , Self :: ReactForbidElements (_) => REACT_FORBID_ELEMENTS_ID , Self :: ReactForwardRefUsesRef (_) => REACT_FORWARD_REF_USES_REF_ID , Self :: ReactFunctionComponentDefinition (_) => REACT_FUNCTION_COMPONENT_DEFINITION_ID , Self :: ReactGlobals (_) => REACT_GLOBALS_ID , Self :: ReactHookUseState (_) => REACT_HOOK_USE_STATE_ID , Self :: ReactHooks (_) => REACT_HOOKS_ID , Self :: ReactIframeMissingSandbox (_) => REACT_IFRAME_MISSING_SANDBOX_ID , Self :: ReactImmutability (_) => REACT_IMMUTABILITY_ID , Self :: ReactIncompatibleLibrary (_) => REACT_INCOMPATIBLE_LIBRARY_ID , Self :: ReactInvariant (_) => REACT_INVARIANT_ID , Self :: ReactJsxBooleanValue (_) => REACT_JSX_BOOLEAN_VALUE_ID , Self :: ReactJsxCurlyBracePresence (_) => REACT_JSX_CURLY_BRACE_PRESENCE_ID , Self :: ReactJsxFilenameExtension (_) => REACT_JSX_FILENAME_EXTENSION_ID , Self :: ReactJsxFragments (_) => REACT_JSX_FRAGMENTS_ID , Self :: ReactJsxHandlerNames (_) => REACT_JSX_HANDLER_NAMES_ID , Self :: ReactJsxKey (_) => REACT_JSX_KEY_ID , Self :: ReactJsxMaxDepth (_) => REACT_JSX_MAX_DEPTH_ID , Self :: ReactJsxNoCommentTextnodes (_) => REACT_JSX_NO_COMMENT_TEXTNODES_ID , Self :: ReactJsxNoConstructedContextValues (_) => REACT_JSX_NO_CONSTRUCTED_CONTEXT_VALUES_ID , Self :: ReactJsxNoDuplicateProps (_) => REACT_JSX_NO_DUPLICATE_PROPS_ID , Self :: ReactJsxNoLiterals (_) => REACT_JSX_NO_LITERALS_ID , Self :: ReactJsxNoScriptUrl (_) => REACT_JSX_NO_SCRIPT_URL_ID , Self :: ReactJsxNoTargetBlank (_) => REACT_JSX_NO_TARGET_BLANK_ID , Self :: ReactJsxNoUndef (_) => REACT_JSX_NO_UNDEF_ID , Self :: ReactJsxNoUselessFragment (_) => REACT_JSX_NO_USELESS_FRAGMENT_ID , Self :: ReactJsxPascalCase (_) => REACT_JSX_PASCAL_CASE_ID , Self :: ReactJsxPropsNoSpreadMulti (_) => REACT_JSX_PROPS_NO_SPREAD_MULTI_ID , Self :: ReactJsxPropsNoSpreading (_) => REACT_JSX_PROPS_NO_SPREADING_ID , Self :: ReactMemoDependencies (_) => REACT_MEMO_DEPENDENCIES_ID , Self :: ReactNoArrayIndexKey (_) => REACT_NO_ARRAY_INDEX_KEY_ID , Self :: ReactNoChildrenProp (_) => REACT_NO_CHILDREN_PROP_ID , Self :: ReactNoCloneElement (_) => REACT_NO_CLONE_ELEMENT_ID , Self :: ReactNoDanger (_) => REACT_NO_DANGER_ID , Self :: ReactNoDangerWithChildren (_) => REACT_NO_DANGER_WITH_CHILDREN_ID , Self :: ReactNoDerivingStateInEffects (_) => REACT_NO_DERIVING_STATE_IN_EFFECTS_ID , Self :: ReactNoDidMountSetState (_) => REACT_NO_DID_MOUNT_SET_STATE_ID , Self :: ReactNoDidUpdateSetState (_) => REACT_NO_DID_UPDATE_SET_STATE_ID , Self :: ReactNoDirectMutationState (_) => REACT_NO_DIRECT_MUTATION_STATE_ID , Self :: ReactNoFindDomNode (_) => REACT_NO_FIND_DOM_NODE_ID , Self :: ReactNoIsMounted (_) => REACT_NO_IS_MOUNTED_ID , Self :: ReactNoMultiComp (_) => REACT_NO_MULTI_COMP_ID , Self :: ReactNoNamespace (_) => REACT_NO_NAMESPACE_ID , Self :: ReactNoObjectTypeAsDefaultProp (_) => REACT_NO_OBJECT_TYPE_AS_DEFAULT_PROP_ID , Self :: ReactNoReactChildren (_) => REACT_NO_REACT_CHILDREN_ID , Self :: ReactNoRedundantShouldComponentUpdate (_) => REACT_NO_REDUNDANT_SHOULD_COMPONENT_UPDATE_ID , Self :: ReactNoRenderReturnValue (_) => REACT_NO_RENDER_RETURN_VALUE_ID , Self :: ReactNoSetState (_) => REACT_NO_SET_STATE_ID , Self :: ReactNoStringRefs (_) => REACT_NO_STRING_REFS_ID , Self :: ReactNoThisInSfc (_) => REACT_NO_THIS_IN_SFC_ID , Self :: ReactNoUnescapedEntities (_) => REACT_NO_UNESCAPED_ENTITIES_ID , Self :: ReactNoUnknownProperty (_) => REACT_NO_UNKNOWN_PROPERTY_ID , Self :: ReactNoUnsafe (_) => REACT_NO_UNSAFE_ID , Self :: ReactNoUnstableNestedComponents (_) => REACT_NO_UNSTABLE_NESTED_COMPONENTS_ID , Self :: ReactNoWillUpdateSetState (_) => REACT_NO_WILL_UPDATE_SET_STATE_ID , Self :: ReactOnlyExportComponents (_) => REACT_ONLY_EXPORT_COMPONENTS_ID , Self :: ReactPreferEs6Class (_) => REACT_PREFER_ES_6_CLASS_ID , Self :: ReactPreferFunctionComponent (_) => REACT_PREFER_FUNCTION_COMPONENT_ID , Self :: ReactPreserveManualMemoization (_) => REACT_PRESERVE_MANUAL_MEMOIZATION_ID , Self :: ReactPurity (_) => REACT_PURITY_ID , Self :: ReactReactInJsxScope (_) => REACT_REACT_IN_JSX_SCOPE_ID , Self :: ReactRefs (_) => REACT_REFS_ID , Self :: ReactRequireRenderReturn (_) => REACT_REQUIRE_RENDER_RETURN_ID , Self :: ReactRuleSuppression (_) => REACT_RULE_SUPPRESSION_ID , Self :: ReactRulesOfHooks (_) => REACT_RULES_OF_HOOKS_ID , Self :: ReactSelfClosingComp (_) => REACT_SELF_CLOSING_COMP_ID , Self :: ReactSetStateInEffect (_) => REACT_SET_STATE_IN_EFFECT_ID , Self :: ReactSetStateInRender (_) => REACT_SET_STATE_IN_RENDER_ID , Self :: ReactStateInConstructor (_) => REACT_STATE_IN_CONSTRUCTOR_ID , Self :: ReactStaticComponents (_) => REACT_STATIC_COMPONENTS_ID , Self :: ReactStylePropObject (_) => REACT_STYLE_PROP_OBJECT_ID , Self :: ReactSyntax (_) => REACT_SYNTAX_ID , Self :: ReactTodo (_) => REACT_TODO_ID , Self :: ReactUnsupportedSyntax (_) => REACT_UNSUPPORTED_SYNTAX_ID , Self :: ReactUseMemo (_) => REACT_USE_MEMO_ID , Self :: ReactVoidDomElementsNoChildren (_) => REACT_VOID_DOM_ELEMENTS_NO_CHILDREN_ID , Self :: ReactVoidUseMemo (_) => REACT_VOID_USE_MEMO_ID , Self :: ReactPerfJsxNoJsxAsProp (_) => REACT_PERF_JSX_NO_JSX_AS_PROP_ID , Self :: ReactPerfJsxNoNewArrayAsProp (_) => REACT_PERF_JSX_NO_NEW_ARRAY_AS_PROP_ID , Self :: ReactPerfJsxNoNewFunctionAsProp (_) => REACT_PERF_JSX_NO_NEW_FUNCTION_AS_PROP_ID , Self :: ReactPerfJsxNoNewObjectAsProp (_) => REACT_PERF_JSX_NO_NEW_OBJECT_AS_PROP_ID , Self :: UnicornCatchErrorName (_) => UNICORN_CATCH_ERROR_NAME_ID , Self :: UnicornConsistentAssert (_) => UNICORN_CONSISTENT_ASSERT_ID , Self :: UnicornConsistentDateClone (_) => UNICORN_CONSISTENT_DATE_CLONE_ID , Self :: UnicornConsistentEmptyArraySpread (_) => UNICORN_CONSISTENT_EMPTY_ARRAY_SPREAD_ID , Self :: UnicornConsistentExistenceIndexCheck (_) => UNICORN_CONSISTENT_EXISTENCE_INDEX_CHECK_ID , Self :: UnicornConsistentFunctionScoping (_) => UNICORN_CONSISTENT_FUNCTION_SCOPING_ID , Self :: UnicornConsistentTemplateLiteralEscape (_) => UNICORN_CONSISTENT_TEMPLATE_LITERAL_ESCAPE_ID , Self :: UnicornCustomErrorDefinition (_) => UNICORN_CUSTOM_ERROR_DEFINITION_ID , Self :: UnicornEmptyBraceSpaces (_) => UNICORN_EMPTY_BRACE_SPACES_ID , Self :: UnicornErrorMessage (_) => UNICORN_ERROR_MESSAGE_ID , Self :: UnicornEscapeCase (_) => UNICORN_ESCAPE_CASE_ID , Self :: UnicornExplicitLengthCheck (_) => UNICORN_EXPLICIT_LENGTH_CHECK_ID , Self :: UnicornExplicitTimerDelay (_) => UNICORN_EXPLICIT_TIMER_DELAY_ID , Self :: UnicornFilenameCase (_) => UNICORN_FILENAME_CASE_ID , Self :: UnicornImportStyle (_) => UNICORN_IMPORT_STYLE_ID , Self :: UnicornMaxNestedCalls (_) => UNICORN_MAX_NESTED_CALLS_ID , Self :: UnicornNewForBuiltins (_) => UNICORN_NEW_FOR_BUILTINS_ID , Self :: UnicornNoAbusiveEslintDisable (_) => UNICORN_NO_ABUSIVE_ESLINT_DISABLE_ID , Self :: UnicornNoAccessorRecursion (_) => UNICORN_NO_ACCESSOR_RECURSION_ID , Self :: UnicornNoAnonymousDefaultExport (_) => UNICORN_NO_ANONYMOUS_DEFAULT_EXPORT_ID , Self :: UnicornNoArrayCallbackReference (_) => UNICORN_NO_ARRAY_CALLBACK_REFERENCE_ID , Self :: UnicornNoArrayFillWithReferenceType (_) => UNICORN_NO_ARRAY_FILL_WITH_REFERENCE_TYPE_ID , Self :: UnicornNoArrayForEach (_) => UNICORN_NO_ARRAY_FOR_EACH_ID , Self :: UnicornNoArrayMethodThisArgument (_) => UNICORN_NO_ARRAY_METHOD_THIS_ARGUMENT_ID , Self :: UnicornNoArrayReduce (_) => UNICORN_NO_ARRAY_REDUCE_ID , Self :: UnicornNoArrayReverse (_) => UNICORN_NO_ARRAY_REVERSE_ID , Self :: UnicornNoArraySort (_) => UNICORN_NO_ARRAY_SORT_ID , Self :: UnicornNoAwaitExpressionMember (_) => UNICORN_NO_AWAIT_EXPRESSION_MEMBER_ID , Self :: UnicornNoAwaitInPromiseMethods (_) => UNICORN_NO_AWAIT_IN_PROMISE_METHODS_ID , Self :: UnicornNoConfusingArrayWith (_) => UNICORN_NO_CONFUSING_ARRAY_WITH_ID , Self :: UnicornNoConsoleSpaces (_) => UNICORN_NO_CONSOLE_SPACES_ID , Self :: UnicornNoDocumentCookie (_) => UNICORN_NO_DOCUMENT_COOKIE_ID , Self :: UnicornNoEmptyFile (_) => UNICORN_NO_EMPTY_FILE_ID , Self :: UnicornNoHexEscape (_) => UNICORN_NO_HEX_ESCAPE_ID , Self :: UnicornNoImmediateMutation (_) => UNICORN_NO_IMMEDIATE_MUTATION_ID , Self :: UnicornNoInstanceofArray (_) => UNICORN_NO_INSTANCEOF_ARRAY_ID , Self :: UnicornNoInstanceofBuiltins (_) => UNICORN_NO_INSTANCEOF_BUILTINS_ID , Self :: UnicornNoInvalidFetchOptions (_) => UNICORN_NO_INVALID_FETCH_OPTIONS_ID , Self :: UnicornNoInvalidRemoveEventListener (_) => UNICORN_NO_INVALID_REMOVE_EVENT_LISTENER_ID , Self :: UnicornNoLengthAsSliceEnd (_) => UNICORN_NO_LENGTH_AS_SLICE_END_ID , Self :: UnicornNoLonelyIf (_) => UNICORN_NO_LONELY_IF_ID , Self :: UnicornNoMagicArrayFlatDepth (_) => UNICORN_NO_MAGIC_ARRAY_FLAT_DEPTH_ID , Self :: UnicornNoNegatedCondition (_) => UNICORN_NO_NEGATED_CONDITION_ID , Self :: UnicornNoNegationInEqualityCheck (_) => UNICORN_NO_NEGATION_IN_EQUALITY_CHECK_ID , Self :: UnicornNoNestedTernary (_) => UNICORN_NO_NESTED_TERNARY_ID , Self :: UnicornNoNewArray (_) => UNICORN_NO_NEW_ARRAY_ID , Self :: UnicornNoNewBuffer (_) => UNICORN_NO_NEW_BUFFER_ID , Self :: UnicornNoNull (_) => UNICORN_NO_NULL_ID , Self :: UnicornNoObjectAsDefaultParameter (_) => UNICORN_NO_OBJECT_AS_DEFAULT_PARAMETER_ID , Self :: UnicornNoProcessExit (_) => UNICORN_NO_PROCESS_EXIT_ID , Self :: UnicornNoSinglePromiseInPromiseMethods (_) => UNICORN_NO_SINGLE_PROMISE_IN_PROMISE_METHODS_ID , Self :: UnicornNoStaticOnlyClass (_) => UNICORN_NO_STATIC_ONLY_CLASS_ID , Self :: UnicornNoThenable (_) => UNICORN_NO_THENABLE_ID , Self :: UnicornNoThisAssignment (_) => UNICORN_NO_THIS_ASSIGNMENT_ID , Self :: UnicornNoTypeofUndefined (_) => UNICORN_NO_TYPEOF_UNDEFINED_ID , Self :: UnicornNoUnnecessaryArrayFlatDepth (_) => UNICORN_NO_UNNECESSARY_ARRAY_FLAT_DEPTH_ID , Self :: UnicornNoUnnecessaryArraySpliceCount (_) => UNICORN_NO_UNNECESSARY_ARRAY_SPLICE_COUNT_ID , Self :: UnicornNoUnnecessaryAwait (_) => UNICORN_NO_UNNECESSARY_AWAIT_ID , Self :: UnicornNoUnnecessarySliceEnd (_) => UNICORN_NO_UNNECESSARY_SLICE_END_ID , Self :: UnicornNoUnreadableArrayDestructuring (_) => UNICORN_NO_UNREADABLE_ARRAY_DESTRUCTURING_ID , Self :: UnicornNoUnreadableIife (_) => UNICORN_NO_UNREADABLE_IIFE_ID , Self :: UnicornNoUselessCollectionArgument (_) => UNICORN_NO_USELESS_COLLECTION_ARGUMENT_ID , Self :: UnicornNoUselessErrorCaptureStackTrace (_) => UNICORN_NO_USELESS_ERROR_CAPTURE_STACK_TRACE_ID , Self :: UnicornNoUselessFallbackInSpread (_) => UNICORN_NO_USELESS_FALLBACK_IN_SPREAD_ID , Self :: UnicornNoUselessIteratorToArray (_) => UNICORN_NO_USELESS_ITERATOR_TO_ARRAY_ID , Self :: UnicornNoUselessLengthCheck (_) => UNICORN_NO_USELESS_LENGTH_CHECK_ID , Self :: UnicornNoUselessPromiseResolveReject (_) => UNICORN_NO_USELESS_PROMISE_RESOLVE_REJECT_ID , Self :: UnicornNoUselessSpread (_) => UNICORN_NO_USELESS_SPREAD_ID , Self :: UnicornNoUselessSwitchCase (_) => UNICORN_NO_USELESS_SWITCH_CASE_ID , Self :: UnicornNoUselessUndefined (_) => UNICORN_NO_USELESS_UNDEFINED_ID , Self :: UnicornNoZeroFractions (_) => UNICORN_NO_ZERO_FRACTIONS_ID , Self :: UnicornNumberLiteralCase (_) => UNICORN_NUMBER_LITERAL_CASE_ID , Self :: UnicornNumericSeparatorsStyle (_) => UNICORN_NUMERIC_SEPARATORS_STYLE_ID , Self :: UnicornPreferAddEventListener (_) => UNICORN_PREFER_ADD_EVENT_LISTENER_ID , Self :: UnicornPreferArrayFind (_) => UNICORN_PREFER_ARRAY_FIND_ID , Self :: UnicornPreferArrayFlat (_) => UNICORN_PREFER_ARRAY_FLAT_ID , Self :: UnicornPreferArrayFlatMap (_) => UNICORN_PREFER_ARRAY_FLAT_MAP_ID , Self :: UnicornPreferArrayIndexOf (_) => UNICORN_PREFER_ARRAY_INDEX_OF_ID , Self :: UnicornPreferArraySome (_) => UNICORN_PREFER_ARRAY_SOME_ID , Self :: UnicornPreferAt (_) => UNICORN_PREFER_AT_ID , Self :: UnicornPreferBigintLiterals (_) => UNICORN_PREFER_BIGINT_LITERALS_ID , Self :: UnicornPreferBlobReadingMethods (_) => UNICORN_PREFER_BLOB_READING_METHODS_ID , Self :: UnicornPreferClassFields (_) => UNICORN_PREFER_CLASS_FIELDS_ID , Self :: UnicornPreferClasslistToggle (_) => UNICORN_PREFER_CLASSLIST_TOGGLE_ID , Self :: UnicornPreferCodePoint (_) => UNICORN_PREFER_CODE_POINT_ID , Self :: UnicornPreferDateNow (_) => UNICORN_PREFER_DATE_NOW_ID , Self :: UnicornPreferDefaultParameters (_) => UNICORN_PREFER_DEFAULT_PARAMETERS_ID , Self :: UnicornPreferDomNodeAppend (_) => UNICORN_PREFER_DOM_NODE_APPEND_ID , Self :: UnicornPreferDomNodeDataset (_) => UNICORN_PREFER_DOM_NODE_DATASET_ID , Self :: UnicornPreferDomNodeRemove (_) => UNICORN_PREFER_DOM_NODE_REMOVE_ID , Self :: UnicornPreferDomNodeTextContent (_) => UNICORN_PREFER_DOM_NODE_TEXT_CONTENT_ID , Self :: UnicornPreferEventTarget (_) => UNICORN_PREFER_EVENT_TARGET_ID , Self :: UnicornPreferExportFrom (_) => UNICORN_PREFER_EXPORT_FROM_ID , Self :: UnicornPreferGlobalThis (_) => UNICORN_PREFER_GLOBAL_THIS_ID , Self :: UnicornPreferImportMetaProperties (_) => UNICORN_PREFER_IMPORT_META_PROPERTIES_ID , Self :: UnicornPreferIncludes (_) => UNICORN_PREFER_INCLUDES_ID , Self :: UnicornPreferKeyboardEventKey (_) => UNICORN_PREFER_KEYBOARD_EVENT_KEY_ID , Self :: UnicornPreferLogicalOperatorOverTernary (_) => UNICORN_PREFER_LOGICAL_OPERATOR_OVER_TERNARY_ID , Self :: UnicornPreferMathMinMax (_) => UNICORN_PREFER_MATH_MIN_MAX_ID , Self :: UnicornPreferMathTrunc (_) => UNICORN_PREFER_MATH_TRUNC_ID , Self :: UnicornPreferModernDomApis (_) => UNICORN_PREFER_MODERN_DOM_APIS_ID , Self :: UnicornPreferModernMathApis (_) => UNICORN_PREFER_MODERN_MATH_APIS_ID , Self :: UnicornPreferModule (_) => UNICORN_PREFER_MODULE_ID , Self :: UnicornPreferNativeCoercionFunctions (_) => UNICORN_PREFER_NATIVE_COERCION_FUNCTIONS_ID , Self :: UnicornPreferNegativeIndex (_) => UNICORN_PREFER_NEGATIVE_INDEX_ID , Self :: UnicornPreferNodeProtocol (_) => UNICORN_PREFER_NODE_PROTOCOL_ID , Self :: UnicornPreferNumberCoercion (_) => UNICORN_PREFER_NUMBER_COERCION_ID , Self :: UnicornPreferNumberProperties (_) => UNICORN_PREFER_NUMBER_PROPERTIES_ID , Self :: UnicornPreferObjectFromEntries (_) => UNICORN_PREFER_OBJECT_FROM_ENTRIES_ID , Self :: UnicornPreferOptionalCatchBinding (_) => UNICORN_PREFER_OPTIONAL_CATCH_BINDING_ID , Self :: UnicornPreferPrototypeMethods (_) => UNICORN_PREFER_PROTOTYPE_METHODS_ID , Self :: UnicornPreferQuerySelector (_) => UNICORN_PREFER_QUERY_SELECTOR_ID , Self :: UnicornPreferReflectApply (_) => UNICORN_PREFER_REFLECT_APPLY_ID , Self :: UnicornPreferRegexpTest (_) => UNICORN_PREFER_REGEXP_TEST_ID , Self :: UnicornPreferResponseStaticJson (_) => UNICORN_PREFER_RESPONSE_STATIC_JSON_ID , Self :: UnicornPreferSetHas (_) => UNICORN_PREFER_SET_HAS_ID , Self :: UnicornPreferSetSize (_) => UNICORN_PREFER_SET_SIZE_ID , Self :: UnicornPreferSingleCall (_) => UNICORN_PREFER_SINGLE_CALL_ID , Self :: UnicornPreferSpread (_) => UNICORN_PREFER_SPREAD_ID , Self :: UnicornPreferStringRaw (_) => UNICORN_PREFER_STRING_RAW_ID , Self :: UnicornPreferStringReplaceAll (_) => UNICORN_PREFER_STRING_REPLACE_ALL_ID , Self :: UnicornPreferStringSlice (_) => UNICORN_PREFER_STRING_SLICE_ID , Self :: UnicornPreferStringStartsEndsWith (_) => UNICORN_PREFER_STRING_STARTS_ENDS_WITH_ID , Self :: UnicornPreferStringTrimStartEnd (_) => UNICORN_PREFER_STRING_TRIM_START_END_ID , Self :: UnicornPreferStructuredClone (_) => UNICORN_PREFER_STRUCTURED_CLONE_ID , Self :: UnicornPreferTernary (_) => UNICORN_PREFER_TERNARY_ID , Self :: UnicornPreferTopLevelAwait (_) => UNICORN_PREFER_TOP_LEVEL_AWAIT_ID , Self :: UnicornPreferTypeError (_) => UNICORN_PREFER_TYPE_ERROR_ID , Self :: UnicornRelativeUrlStyle (_) => UNICORN_RELATIVE_URL_STYLE_ID , Self :: UnicornRequireArrayJoinSeparator (_) => UNICORN_REQUIRE_ARRAY_JOIN_SEPARATOR_ID , Self :: UnicornRequireModuleAttributes (_) => UNICORN_REQUIRE_MODULE_ATTRIBUTES_ID , Self :: UnicornRequireModuleSpecifiers (_) => UNICORN_REQUIRE_MODULE_SPECIFIERS_ID , Self :: UnicornRequireNumberToFixedDigitsArgument (_) => UNICORN_REQUIRE_NUMBER_TO_FIXED_DIGITS_ARGUMENT_ID , Self :: UnicornRequirePostMessageTargetOrigin (_) => UNICORN_REQUIRE_POST_MESSAGE_TARGET_ORIGIN_ID , Self :: UnicornSwitchCaseBraces (_) => UNICORN_SWITCH_CASE_BRACES_ID , Self :: UnicornSwitchCaseBreakPosition (_) => UNICORN_SWITCH_CASE_BREAK_POSITION_ID , Self :: UnicornTextEncodingIdentifierCase (_) => UNICORN_TEXT_ENCODING_IDENTIFIER_CASE_ID , Self :: UnicornThrowNewError (_) => UNICORN_THROW_NEW_ERROR_ID , Self :: JsxA11YAltText (_) => JSX_A_11_Y_ALT_TEXT_ID , Self :: JsxA11YAnchorAmbiguousText (_) => JSX_A_11_Y_ANCHOR_AMBIGUOUS_TEXT_ID , Self :: JsxA11YAnchorHasContent (_) => JSX_A_11_Y_ANCHOR_HAS_CONTENT_ID , Self :: JsxA11YAnchorIsValid (_) => JSX_A_11_Y_ANCHOR_IS_VALID_ID , Self :: JsxA11YAriaActivedescendantHasTabindex (_) => JSX_A_11_Y_ARIA_ACTIVEDESCENDANT_HAS_TABINDEX_ID , Self :: JsxA11YAriaProps (_) => JSX_A_11_Y_ARIA_PROPS_ID , Self :: JsxA11YAriaProptypes (_) => JSX_A_11_Y_ARIA_PROPTYPES_ID , Self :: JsxA11YAriaRole (_) => JSX_A_11_Y_ARIA_ROLE_ID , Self :: JsxA11YAriaUnsupportedElements (_) => JSX_A_11_Y_ARIA_UNSUPPORTED_ELEMENTS_ID , Self :: JsxA11YAutocompleteValid (_) => JSX_A_11_Y_AUTOCOMPLETE_VALID_ID , Self :: JsxA11YClickEventsHaveKeyEvents (_) => JSX_A_11_Y_CLICK_EVENTS_HAVE_KEY_EVENTS_ID , Self :: JsxA11YControlHasAssociatedLabel (_) => JSX_A_11_Y_CONTROL_HAS_ASSOCIATED_LABEL_ID , Self :: JsxA11YHeadingHasContent (_) => JSX_A_11_Y_HEADING_HAS_CONTENT_ID , Self :: JsxA11YHtmlHasLang (_) => JSX_A_11_Y_HTML_HAS_LANG_ID , Self :: JsxA11YIframeHasTitle (_) => JSX_A_11_Y_IFRAME_HAS_TITLE_ID , Self :: JsxA11YImgRedundantAlt (_) => JSX_A_11_Y_IMG_REDUNDANT_ALT_ID , Self :: JsxA11YInteractiveSupportsFocus (_) => JSX_A_11_Y_INTERACTIVE_SUPPORTS_FOCUS_ID , Self :: JsxA11YLabelHasAssociatedControl (_) => JSX_A_11_Y_LABEL_HAS_ASSOCIATED_CONTROL_ID , Self :: JsxA11YLang (_) => JSX_A_11_Y_LANG_ID , Self :: JsxA11YMediaHasCaption (_) => JSX_A_11_Y_MEDIA_HAS_CAPTION_ID , Self :: JsxA11YMouseEventsHaveKeyEvents (_) => JSX_A_11_Y_MOUSE_EVENTS_HAVE_KEY_EVENTS_ID , Self :: JsxA11YNoAccessKey (_) => JSX_A_11_Y_NO_ACCESS_KEY_ID , Self :: JsxA11YNoAriaHiddenOnFocusable (_) => JSX_A_11_Y_NO_ARIA_HIDDEN_ON_FOCUSABLE_ID , Self :: JsxA11YNoAutofocus (_) => JSX_A_11_Y_NO_AUTOFOCUS_ID , Self :: JsxA11YNoDistractingElements (_) => JSX_A_11_Y_NO_DISTRACTING_ELEMENTS_ID , Self :: JsxA11YNoInteractiveElementToNoninteractiveRole (_) => JSX_A_11_Y_NO_INTERACTIVE_ELEMENT_TO_NONINTERACTIVE_ROLE_ID , Self :: JsxA11YNoNoninteractiveElementInteractions (_) => JSX_A_11_Y_NO_NONINTERACTIVE_ELEMENT_INTERACTIONS_ID , Self :: JsxA11YNoNoninteractiveElementToInteractiveRole (_) => JSX_A_11_Y_NO_NONINTERACTIVE_ELEMENT_TO_INTERACTIVE_ROLE_ID , Self :: JsxA11YNoNoninteractiveTabindex (_) => JSX_A_11_Y_NO_NONINTERACTIVE_TABINDEX_ID , Self :: JsxA11YNoRedundantRoles (_) => JSX_A_11_Y_NO_REDUNDANT_ROLES_ID , Self :: JsxA11YNoStaticElementInteractions (_) => JSX_A_11_Y_NO_STATIC_ELEMENT_INTERACTIONS_ID , Self :: JsxA11YPreferTagOverRole (_) => JSX_A_11_Y_PREFER_TAG_OVER_ROLE_ID , Self :: JsxA11YRoleHasRequiredAriaProps (_) => JSX_A_11_Y_ROLE_HAS_REQUIRED_ARIA_PROPS_ID , Self :: JsxA11YRoleSupportsAriaProps (_) => JSX_A_11_Y_ROLE_SUPPORTS_ARIA_PROPS_ID , Self :: JsxA11YScope (_) => JSX_A_11_Y_SCOPE_ID , Self :: JsxA11YTabindexNoPositive (_) => JSX_A_11_Y_TABINDEX_NO_POSITIVE_ID , Self :: OxcApproxConstant (_) => OXC_APPROX_CONSTANT_ID , Self :: OxcBadArrayMethodOnArguments (_) => OXC_BAD_ARRAY_METHOD_ON_ARGUMENTS_ID , Self :: OxcBadBitwiseOperator (_) => OXC_BAD_BITWISE_OPERATOR_ID , Self :: OxcBadCharAtComparison (_) => OXC_BAD_CHAR_AT_COMPARISON_ID , Self :: OxcBadComparisonSequence (_) => OXC_BAD_COMPARISON_SEQUENCE_ID , Self :: OxcBadMatchAllArg (_) => OXC_BAD_MATCH_ALL_ARG_ID , Self :: OxcBadMinMaxFunc (_) => OXC_BAD_MIN_MAX_FUNC_ID , Self :: OxcBadObjectLiteralComparison (_) => OXC_BAD_OBJECT_LITERAL_COMPARISON_ID , Self :: OxcBadReplaceAllArg (_) => OXC_BAD_REPLACE_ALL_ARG_ID , Self :: OxcBranchesSharingCode (_) => OXC_BRANCHES_SHARING_CODE_ID , Self :: OxcConstComparisons (_) => OXC_CONST_COMPARISONS_ID , Self :: OxcDoubleComparisons (_) => OXC_DOUBLE_COMPARISONS_ID , Self :: OxcErasingOp (_) => OXC_ERASING_OP_ID , Self :: OxcMisrefactoredAssignOp (_) => OXC_MISREFACTORED_ASSIGN_OP_ID , Self :: OxcMissingThrow (_) => OXC_MISSING_THROW_ID , Self :: OxcNoAccumulatingSpread (_) => OXC_NO_ACCUMULATING_SPREAD_ID , Self :: OxcNoAsyncAwait (_) => OXC_NO_ASYNC_AWAIT_ID , Self :: OxcNoAsyncEndpointHandlers (_) => OXC_NO_ASYNC_ENDPOINT_HANDLERS_ID , Self :: OxcNoBarrelFile (_) => OXC_NO_BARREL_FILE_ID , Self :: OxcNoConstEnum (_) => OXC_NO_CONST_ENUM_ID , Self :: OxcNoMapSpread (_) => OXC_NO_MAP_SPREAD_ID , Self :: OxcNoOptionalChaining (_) => OXC_NO_OPTIONAL_CHAINING_ID , Self :: OxcNoRestSpreadProperties (_) => OXC_NO_REST_SPREAD_PROPERTIES_ID , Self :: OxcNoThisInExportedFunction (_) => OXC_NO_THIS_IN_EXPORTED_FUNCTION_ID , Self :: OxcNumberArgOutOfRange (_) => OXC_NUMBER_ARG_OUT_OF_RANGE_ID , Self :: OxcOnlyUsedInRecursion (_) => OXC_ONLY_USED_IN_RECURSION_ID , Self :: OxcUninvokedArrayCallback (_) => OXC_UNINVOKED_ARRAY_CALLBACK_ID , Self :: NextjsGoogleFontDisplay (_) => NEXTJS_GOOGLE_FONT_DISPLAY_ID , Self :: NextjsGoogleFontPreconnect (_) => NEXTJS_GOOGLE_FONT_PRECONNECT_ID , Self :: NextjsInlineScriptId (_) => NEXTJS_INLINE_SCRIPT_ID_ID , Self :: NextjsNextScriptForGa (_) => NEXTJS_NEXT_SCRIPT_FOR_GA_ID , Self :: NextjsNoAssignModuleVariable (_) => NEXTJS_NO_ASSIGN_MODULE_VARIABLE_ID , Self :: NextjsNoAsyncClientComponent (_) => NEXTJS_NO_ASYNC_CLIENT_COMPONENT_ID , Self :: NextjsNoBeforeInteractiveScriptOutsideDocument (_) => NEXTJS_NO_BEFORE_INTERACTIVE_SCRIPT_OUTSIDE_DOCUMENT_ID , Self :: NextjsNoCssTags (_) => NEXTJS_NO_CSS_TAGS_ID , Self :: NextjsNoDocumentImportInPage (_) => NEXTJS_NO_DOCUMENT_IMPORT_IN_PAGE_ID , Self :: NextjsNoDuplicateHead (_) => NEXTJS_NO_DUPLICATE_HEAD_ID , Self :: NextjsNoHeadElement (_) => NEXTJS_NO_HEAD_ELEMENT_ID , Self :: NextjsNoHeadImportInDocument (_) => NEXTJS_NO_HEAD_IMPORT_IN_DOCUMENT_ID , Self :: NextjsNoHtmlLinkForPages (_) => NEXTJS_NO_HTML_LINK_FOR_PAGES_ID , Self :: NextjsNoImgElement (_) => NEXTJS_NO_IMG_ELEMENT_ID , Self :: NextjsNoPageCustomFont (_) => NEXTJS_NO_PAGE_CUSTOM_FONT_ID , Self :: NextjsNoScriptComponentInHead (_) => NEXTJS_NO_SCRIPT_COMPONENT_IN_HEAD_ID , Self :: NextjsNoStyledJsxInDocument (_) => NEXTJS_NO_STYLED_JSX_IN_DOCUMENT_ID , Self :: NextjsNoSyncScripts (_) => NEXTJS_NO_SYNC_SCRIPTS_ID , Self :: NextjsNoTitleInDocumentHead (_) => NEXTJS_NO_TITLE_IN_DOCUMENT_HEAD_ID , Self :: NextjsNoTypos (_) => NEXTJS_NO_TYPOS_ID , Self :: NextjsNoUnwantedPolyfillio (_) => NEXTJS_NO_UNWANTED_POLYFILLIO_ID , Self :: JsdocCheckAccess (_) => JSDOC_CHECK_ACCESS_ID , Self :: JsdocCheckPropertyNames (_) => JSDOC_CHECK_PROPERTY_NAMES_ID , Self :: JsdocCheckTagNames (_) => JSDOC_CHECK_TAG_NAMES_ID , Self :: JsdocEmptyTags (_) => JSDOC_EMPTY_TAGS_ID , Self :: JsdocImplementsOnClasses (_) => JSDOC_IMPLEMENTS_ON_CLASSES_ID , Self :: JsdocNoBadBlocks (_) => JSDOC_NO_BAD_BLOCKS_ID , Self :: JsdocNoBlankBlocks (_) => JSDOC_NO_BLANK_BLOCKS_ID , Self :: JsdocNoDefaults (_) => JSDOC_NO_DEFAULTS_ID , Self :: JsdocRequireAsteriskPrefix (_) => JSDOC_REQUIRE_ASTERISK_PREFIX_ID , Self :: JsdocRequireHyphenBeforeParamDescription (_) => JSDOC_REQUIRE_HYPHEN_BEFORE_PARAM_DESCRIPTION_ID , Self :: JsdocRequireParam (_) => JSDOC_REQUIRE_PARAM_ID , Self :: JsdocRequireParamDescription (_) => JSDOC_REQUIRE_PARAM_DESCRIPTION_ID , Self :: JsdocRequireParamName (_) => JSDOC_REQUIRE_PARAM_NAME_ID , Self :: JsdocRequireParamType (_) => JSDOC_REQUIRE_PARAM_TYPE_ID , Self :: JsdocRequireProperty (_) => JSDOC_REQUIRE_PROPERTY_ID , Self :: JsdocRequirePropertyDescription (_) => JSDOC_REQUIRE_PROPERTY_DESCRIPTION_ID , Self :: JsdocRequirePropertyName (_) => JSDOC_REQUIRE_PROPERTY_NAME_ID , Self :: JsdocRequirePropertyType (_) => JSDOC_REQUIRE_PROPERTY_TYPE_ID , Self :: JsdocRequireReturns (_) => JSDOC_REQUIRE_RETURNS_ID , Self :: JsdocRequireReturnsDescription (_) => JSDOC_REQUIRE_RETURNS_DESCRIPTION_ID , Self :: JsdocRequireReturnsType (_) => JSDOC_REQUIRE_RETURNS_TYPE_ID , Self :: JsdocRequireTemplateDescription (_) => JSDOC_REQUIRE_TEMPLATE_DESCRIPTION_ID , Self :: JsdocRequireThrowsDescription (_) => JSDOC_REQUIRE_THROWS_DESCRIPTION_ID , Self :: JsdocRequireThrowsType (_) => JSDOC_REQUIRE_THROWS_TYPE_ID , Self :: JsdocRequireYields (_) => JSDOC_REQUIRE_YIELDS_ID , Self :: JsdocRequireYieldsDescription (_) => JSDOC_REQUIRE_YIELDS_DESCRIPTION_ID , Self :: JsdocRequireYieldsType (_) => JSDOC_REQUIRE_YIELDS_TYPE_ID , Self :: PromiseAlwaysReturn (_) => PROMISE_ALWAYS_RETURN_ID , Self :: PromiseAvoidNew (_) => PROMISE_AVOID_NEW_ID , Self :: PromiseCatchOrReturn (_) => PROMISE_CATCH_OR_RETURN_ID , Self :: PromiseNoCallbackInPromise (_) => PROMISE_NO_CALLBACK_IN_PROMISE_ID , Self :: PromiseNoMultipleResolved (_) => PROMISE_NO_MULTIPLE_RESOLVED_ID , Self :: PromiseNoNesting (_) => PROMISE_NO_NESTING_ID , Self :: PromiseNoNewStatics (_) => PROMISE_NO_NEW_STATICS_ID , Self :: PromiseNoPromiseInCallback (_) => PROMISE_NO_PROMISE_IN_CALLBACK_ID , Self :: PromiseNoReturnInFinally (_) => PROMISE_NO_RETURN_IN_FINALLY_ID , Self :: PromiseNoReturnWrap (_) => PROMISE_NO_RETURN_WRAP_ID , Self :: PromiseParamNames (_) => PROMISE_PARAM_NAMES_ID , Self :: PromisePreferAwaitToCallbacks (_) => PROMISE_PREFER_AWAIT_TO_CALLBACKS_ID , Self :: PromisePreferAwaitToThen (_) => PROMISE_PREFER_AWAIT_TO_THEN_ID , Self :: PromisePreferCatch (_) => PROMISE_PREFER_CATCH_ID , Self :: PromiseSpecOnly (_) => PROMISE_SPEC_ONLY_ID , Self :: PromiseValidParams (_) => PROMISE_VALID_PARAMS_ID , Self :: VitestConsistentEachFor (_) => VITEST_CONSISTENT_EACH_FOR_ID , Self :: VitestConsistentTestFilename (_) => VITEST_CONSISTENT_TEST_FILENAME_ID , Self :: VitestConsistentTestIt (_) => VITEST_CONSISTENT_TEST_IT_ID , Self :: VitestConsistentVitestVi (_) => VITEST_CONSISTENT_VITEST_VI_ID , Self :: VitestExpectExpect (_) => VITEST_EXPECT_EXPECT_ID , Self :: VitestHoistedApisOnTop (_) => VITEST_HOISTED_APIS_ON_TOP_ID , Self :: VitestMaxExpects (_) => VITEST_MAX_EXPECTS_ID , Self :: VitestMaxNestedDescribe (_) => VITEST_MAX_NESTED_DESCRIBE_ID , Self :: VitestNoAliasMethods (_) => VITEST_NO_ALIAS_METHODS_ID , Self :: VitestNoCommentedOutTests (_) => VITEST_NO_COMMENTED_OUT_TESTS_ID , Self :: VitestNoConditionalExpect (_) => VITEST_NO_CONDITIONAL_EXPECT_ID , Self :: VitestNoConditionalInTest (_) => VITEST_NO_CONDITIONAL_IN_TEST_ID , Self :: VitestNoConditionalTests (_) => VITEST_NO_CONDITIONAL_TESTS_ID , Self :: VitestNoDisabledTests (_) => VITEST_NO_DISABLED_TESTS_ID , Self :: VitestNoDuplicateHooks (_) => VITEST_NO_DUPLICATE_HOOKS_ID , Self :: VitestNoFocusedTests (_) => VITEST_NO_FOCUSED_TESTS_ID , Self :: VitestNoHooks (_) => VITEST_NO_HOOKS_ID , Self :: VitestNoIdenticalTitle (_) => VITEST_NO_IDENTICAL_TITLE_ID , Self :: VitestNoImportNodeTest (_) => VITEST_NO_IMPORT_NODE_TEST_ID , Self :: VitestNoImportingVitestGlobals (_) => VITEST_NO_IMPORTING_VITEST_GLOBALS_ID , Self :: VitestNoInterpolationInSnapshots (_) => VITEST_NO_INTERPOLATION_IN_SNAPSHOTS_ID , Self :: VitestNoLargeSnapshots (_) => VITEST_NO_LARGE_SNAPSHOTS_ID , Self :: VitestNoMocksImport (_) => VITEST_NO_MOCKS_IMPORT_ID , Self :: VitestNoRestrictedMatchers (_) => VITEST_NO_RESTRICTED_MATCHERS_ID , Self :: VitestNoRestrictedViMethods (_) => VITEST_NO_RESTRICTED_VI_METHODS_ID , Self :: VitestNoStandaloneExpect (_) => VITEST_NO_STANDALONE_EXPECT_ID , Self :: VitestNoTestPrefixes (_) => VITEST_NO_TEST_PREFIXES_ID , Self :: VitestNoTestReturnStatement (_) => VITEST_NO_TEST_RETURN_STATEMENT_ID , Self :: VitestNoUnneededAsyncExpectFunction (_) => VITEST_NO_UNNEEDED_ASYNC_EXPECT_FUNCTION_ID , Self :: VitestPaddingAroundAfterAllBlocks (_) => VITEST_PADDING_AROUND_AFTER_ALL_BLOCKS_ID , Self :: VitestPaddingAroundAfterEachBlocks (_) => VITEST_PADDING_AROUND_AFTER_EACH_BLOCKS_ID , Self :: VitestPaddingAroundAll (_) => VITEST_PADDING_AROUND_ALL_ID , Self :: VitestPaddingAroundBeforeAllBlocks (_) => VITEST_PADDING_AROUND_BEFORE_ALL_BLOCKS_ID , Self :: VitestPaddingAroundBeforeEachBlocks (_) => VITEST_PADDING_AROUND_BEFORE_EACH_BLOCKS_ID , Self :: VitestPaddingAroundDescribeBlocks (_) => VITEST_PADDING_AROUND_DESCRIBE_BLOCKS_ID , Self :: VitestPaddingAroundExpectGroups (_) => VITEST_PADDING_AROUND_EXPECT_GROUPS_ID , Self :: VitestPaddingAroundTestBlocks (_) => VITEST_PADDING_AROUND_TEST_BLOCKS_ID , Self :: VitestPreferCalledExactlyOnceWith (_) => VITEST_PREFER_CALLED_EXACTLY_ONCE_WITH_ID , Self :: VitestPreferCalledOnce (_) => VITEST_PREFER_CALLED_ONCE_ID , Self :: VitestPreferCalledTimes (_) => VITEST_PREFER_CALLED_TIMES_ID , Self :: VitestPreferCalledWith (_) => VITEST_PREFER_CALLED_WITH_ID , Self :: VitestPreferComparisonMatcher (_) => VITEST_PREFER_COMPARISON_MATCHER_ID , Self :: VitestPreferDescribeFunctionTitle (_) => VITEST_PREFER_DESCRIBE_FUNCTION_TITLE_ID , Self :: VitestPreferEach (_) => VITEST_PREFER_EACH_ID , Self :: VitestPreferEqualityMatcher (_) => VITEST_PREFER_EQUALITY_MATCHER_ID , Self :: VitestPreferExpectAssertions (_) => VITEST_PREFER_EXPECT_ASSERTIONS_ID , Self :: VitestPreferExpectResolves (_) => VITEST_PREFER_EXPECT_RESOLVES_ID , Self :: VitestPreferExpectTypeOf (_) => VITEST_PREFER_EXPECT_TYPE_OF_ID , Self :: VitestPreferHooksInOrder (_) => VITEST_PREFER_HOOKS_IN_ORDER_ID , Self :: VitestPreferHooksOnTop (_) => VITEST_PREFER_HOOKS_ON_TOP_ID , Self :: VitestPreferImportInMock (_) => VITEST_PREFER_IMPORT_IN_MOCK_ID , Self :: VitestPreferImportingVitestGlobals (_) => VITEST_PREFER_IMPORTING_VITEST_GLOBALS_ID , Self :: VitestPreferLowercaseTitle (_) => VITEST_PREFER_LOWERCASE_TITLE_ID , Self :: VitestPreferMockPromiseShorthand (_) => VITEST_PREFER_MOCK_PROMISE_SHORTHAND_ID , Self :: VitestPreferMockReturnShorthand (_) => VITEST_PREFER_MOCK_RETURN_SHORTHAND_ID , Self :: VitestPreferSnapshotHint (_) => VITEST_PREFER_SNAPSHOT_HINT_ID , Self :: VitestPreferSpyOn (_) => VITEST_PREFER_SPY_ON_ID , Self :: VitestPreferStrictBooleanMatchers (_) => VITEST_PREFER_STRICT_BOOLEAN_MATCHERS_ID , Self :: VitestPreferStrictEqual (_) => VITEST_PREFER_STRICT_EQUAL_ID , Self :: VitestPreferToBe (_) => VITEST_PREFER_TO_BE_ID , Self :: VitestPreferToBeFalsy (_) => VITEST_PREFER_TO_BE_FALSY_ID , Self :: VitestPreferToBeObject (_) => VITEST_PREFER_TO_BE_OBJECT_ID , Self :: VitestPreferToBeTruthy (_) => VITEST_PREFER_TO_BE_TRUTHY_ID , Self :: VitestPreferToContain (_) => VITEST_PREFER_TO_CONTAIN_ID , Self :: VitestPreferToHaveBeenCalledTimes (_) => VITEST_PREFER_TO_HAVE_BEEN_CALLED_TIMES_ID , Self :: VitestPreferToHaveLength (_) => VITEST_PREFER_TO_HAVE_LENGTH_ID , Self :: VitestPreferTodo (_) => VITEST_PREFER_TODO_ID , Self :: VitestRequireAwaitedExpectPoll (_) => VITEST_REQUIRE_AWAITED_EXPECT_POLL_ID , Self :: VitestRequireHook (_) => VITEST_REQUIRE_HOOK_ID , Self :: VitestRequireLocalTestContextForConcurrentSnapshots (_) => VITEST_REQUIRE_LOCAL_TEST_CONTEXT_FOR_CONCURRENT_SNAPSHOTS_ID , Self :: VitestRequireMockTypeParameters (_) => VITEST_REQUIRE_MOCK_TYPE_PARAMETERS_ID , Self :: VitestRequireTestTimeout (_) => VITEST_REQUIRE_TEST_TIMEOUT_ID , Self :: VitestRequireToThrowMessage (_) => VITEST_REQUIRE_TO_THROW_MESSAGE_ID , Self :: VitestRequireTopLevelDescribe (_) => VITEST_REQUIRE_TOP_LEVEL_DESCRIBE_ID , Self :: VitestValidDescribeCallback (_) => VITEST_VALID_DESCRIBE_CALLBACK_ID , Self :: VitestValidExpect (_) => VITEST_VALID_EXPECT_ID , Self :: VitestValidExpectInPromise (_) => VITEST_VALID_EXPECT_IN_PROMISE_ID , Self :: VitestValidTitle (_) => VITEST_VALID_TITLE_ID , Self :: VitestWarnTodo (_) => VITEST_WARN_TODO_ID , Self :: NodeCallbackReturn (_) => NODE_CALLBACK_RETURN_ID , Self :: NodeExportsStyle (_) => NODE_EXPORTS_STYLE_ID , Self :: NodeGlobalRequire (_) => NODE_GLOBAL_REQUIRE_ID , Self :: NodeHandleCallbackErr (_) => NODE_HANDLE_CALLBACK_ERR_ID , Self :: NodeNoExportsAssign (_) => NODE_NO_EXPORTS_ASSIGN_ID , Self :: NodeNoMixedRequires (_) => NODE_NO_MIXED_REQUIRES_ID , Self :: NodeNoNewRequire (_) => NODE_NO_NEW_REQUIRE_ID , Self :: NodeNoPathConcat (_) => NODE_NO_PATH_CONCAT_ID , Self :: NodeNoProcessEnv (_) => NODE_NO_PROCESS_ENV_ID , Self :: NodeNoSync (_) => NODE_NO_SYNC_ID , Self :: NodeNoTopLevelAwait (_) => NODE_NO_TOP_LEVEL_AWAIT_ID , Self :: VueComponentDefinitionNameCasing (_) => VUE_COMPONENT_DEFINITION_NAME_CASING_ID , Self :: VueDefineEmitsDeclaration (_) => VUE_DEFINE_EMITS_DECLARATION_ID , Self :: VueDefinePropsDeclaration (_) => VUE_DEFINE_PROPS_DECLARATION_ID , Self :: VueDefinePropsDestructuring (_) => VUE_DEFINE_PROPS_DESTRUCTURING_ID , Self :: VueMaxProps (_) => VUE_MAX_PROPS_ID , Self :: VueNextTickStyle (_) => VUE_NEXT_TICK_STYLE_ID , Self :: VueNoArrowFunctionsInWatch (_) => VUE_NO_ARROW_FUNCTIONS_IN_WATCH_ID , Self :: VueNoAsyncInComputedProperties (_) => VUE_NO_ASYNC_IN_COMPUTED_PROPERTIES_ID , Self :: VueNoComputedPropertiesInData (_) => VUE_NO_COMPUTED_PROPERTIES_IN_DATA_ID , Self :: VueNoDeprecatedDataObjectDeclaration (_) => VUE_NO_DEPRECATED_DATA_OBJECT_DECLARATION_ID , Self :: VueNoDeprecatedDeleteSet (_) => VUE_NO_DEPRECATED_DELETE_SET_ID , Self :: VueNoDeprecatedDestroyedLifecycle (_) => VUE_NO_DEPRECATED_DESTROYED_LIFECYCLE_ID , Self :: VueNoDeprecatedEventsApi (_) => VUE_NO_DEPRECATED_EVENTS_API_ID , Self :: VueNoDeprecatedModelDefinition (_) => VUE_NO_DEPRECATED_MODEL_DEFINITION_ID , Self :: VueNoDeprecatedPropsDefaultThis (_) => VUE_NO_DEPRECATED_PROPS_DEFAULT_THIS_ID , Self :: VueNoDeprecatedVueConfigKeycodes (_) => VUE_NO_DEPRECATED_VUE_CONFIG_KEYCODES_ID , Self :: VueNoDupeKeys (_) => VUE_NO_DUPE_KEYS_ID , Self :: VueNoExportInScriptSetup (_) => VUE_NO_EXPORT_IN_SCRIPT_SETUP_ID , Self :: VueNoExposeAfterAwait (_) => VUE_NO_EXPOSE_AFTER_AWAIT_ID , Self :: VueNoImportCompilerMacros (_) => VUE_NO_IMPORT_COMPILER_MACROS_ID , Self :: VueNoLifecycleAfterAwait (_) => VUE_NO_LIFECYCLE_AFTER_AWAIT_ID , Self :: VueNoMultipleSlotArgs (_) => VUE_NO_MULTIPLE_SLOT_ARGS_ID , Self :: VueNoRequiredPropWithDefault (_) => VUE_NO_REQUIRED_PROP_WITH_DEFAULT_ID , Self :: VueNoReservedComponentNames (_) => VUE_NO_RESERVED_COMPONENT_NAMES_ID , Self :: VueNoReservedKeys (_) => VUE_NO_RESERVED_KEYS_ID , Self :: VueNoReservedProps (_) => VUE_NO_RESERVED_PROPS_ID , Self :: VueNoSharedComponentData (_) => VUE_NO_SHARED_COMPONENT_DATA_ID , Self :: VueNoSideEffectsInComputedProperties (_) => VUE_NO_SIDE_EFFECTS_IN_COMPUTED_PROPERTIES_ID , Self :: VueNoThisInBeforeRouteEnter (_) => VUE_NO_THIS_IN_BEFORE_ROUTE_ENTER_ID , Self :: VueNoWatchAfterAwait (_) => VUE_NO_WATCH_AFTER_AWAIT_ID , Self :: VuePreferImportFromVue (_) => VUE_PREFER_IMPORT_FROM_VUE_ID , Self :: VuePropNameCasing (_) => VUE_PROP_NAME_CASING_ID , Self :: VueRequireDefaultExport (_) => VUE_REQUIRE_DEFAULT_EXPORT_ID , Self :: VueRequireDefaultProp (_) => VUE_REQUIRE_DEFAULT_PROP_ID , Self :: VueRequireDirectExport (_) => VUE_REQUIRE_DIRECT_EXPORT_ID , Self :: VueRequirePropTypeConstructor (_) => VUE_REQUIRE_PROP_TYPE_CONSTRUCTOR_ID , Self :: VueRequirePropTypes (_) => VUE_REQUIRE_PROP_TYPES_ID , Self :: VueRequireRenderReturn (_) => VUE_REQUIRE_RENDER_RETURN_ID , Self :: VueRequireSlotsAsFunctions (_) => VUE_REQUIRE_SLOTS_AS_FUNCTIONS_ID , Self :: VueRequireTypedRef (_) => VUE_REQUIRE_TYPED_REF_ID , Self :: VueReturnInComputedProperty (_) => VUE_RETURN_IN_COMPUTED_PROPERTY_ID , Self :: VueReturnInEmitsValidator (_) => VUE_RETURN_IN_EMITS_VALIDATOR_ID , Self :: VueValidDefineEmits (_) => VUE_VALID_DEFINE_EMITS_ID , Self :: VueValidDefineOptions (_) => VUE_VALID_DEFINE_OPTIONS_ID , Self :: VueValidDefineProps (_) => VUE_VALID_DEFINE_PROPS_ID , Self :: VueValidNextTick (_) => VUE_VALID_NEXT_TICK_ID , Self :: EslintParityBrowserSecurityDetectMixedContent (_) => ESLINT_PARITY_BROWSER_SECURITY_DETECT_MIXED_CONTENT_ID , Self :: EslintParityBrowserSecurityNoAllowArbitraryLoads (_) => ESLINT_PARITY_BROWSER_SECURITY_NO_ALLOW_ARBITRARY_LOADS_ID , Self :: EslintParityBrowserSecurityNoAngularBypassSanitization (_) => ESLINT_PARITY_BROWSER_SECURITY_NO_ANGULAR_BYPASS_SANITIZATION_ID , Self :: EslintParityBrowserSecurityNoClickjacking (_) => ESLINT_PARITY_BROWSER_SECURITY_NO_CLICKJACKING_ID , Self :: EslintParityBrowserSecurityNoClientSideAuthLogic (_) => ESLINT_PARITY_BROWSER_SECURITY_NO_CLIENT_SIDE_AUTH_LOGIC_ID , Self :: EslintParityBrowserSecurityNoCookieAuthTokens (_) => ESLINT_PARITY_BROWSER_SECURITY_NO_COOKIE_AUTH_TOKENS_ID , Self :: EslintParityBrowserSecurityNoCredentialsInQueryParams (_) => ESLINT_PARITY_BROWSER_SECURITY_NO_CREDENTIALS_IN_QUERY_PARAMS_ID , Self :: EslintParityBrowserSecurityNoDisabledCertificateValidation (_) => ESLINT_PARITY_BROWSER_SECURITY_NO_DISABLED_CERTIFICATE_VALIDATION_ID , Self :: EslintParityBrowserSecurityNoDocumentCookie (_) => ESLINT_PARITY_BROWSER_SECURITY_NO_DOCUMENT_COOKIE_ID , Self :: EslintParityBrowserSecurityNoDynamicServiceWorkerUrl (_) => ESLINT_PARITY_BROWSER_SECURITY_NO_DYNAMIC_SERVICE_WORKER_URL_ID , Self :: EslintParityBrowserSecurityNoEval (_) => ESLINT_PARITY_BROWSER_SECURITY_NO_EVAL_ID , Self :: EslintParityBrowserSecurityNoFilereaderInnerhtml (_) => ESLINT_PARITY_BROWSER_SECURITY_NO_FILEREADER_INNERHTML_ID , Self :: EslintParityBrowserSecurityNoHttpUrls (_) => ESLINT_PARITY_BROWSER_SECURITY_NO_HTTP_URLS_ID , Self :: EslintParityBrowserSecurityNoIncompleteUrlSanitization (_) => ESLINT_PARITY_BROWSER_SECURITY_NO_INCOMPLETE_URL_SANITIZATION_ID , Self :: EslintParityBrowserSecurityNoIneffectiveCspDirective (_) => ESLINT_PARITY_BROWSER_SECURITY_NO_INEFFECTIVE_CSP_DIRECTIVE_ID , Self :: EslintParityBrowserSecurityNoInnerhtml (_) => ESLINT_PARITY_BROWSER_SECURITY_NO_INNERHTML_ID , Self :: EslintParityBrowserSecurityNoInsecureRedirects (_) => ESLINT_PARITY_BROWSER_SECURITY_NO_INSECURE_REDIRECTS_ID , Self :: EslintParityBrowserSecurityNoInsecureWebsocket (_) => ESLINT_PARITY_BROWSER_SECURITY_NO_INSECURE_WEBSOCKET_ID , Self :: EslintParityBrowserSecurityNoInvalidSriIntegrity (_) => ESLINT_PARITY_BROWSER_SECURITY_NO_INVALID_SRI_INTEGRITY_ID , Self :: EslintParityBrowserSecurityNoJavascriptUrl (_) => ESLINT_PARITY_BROWSER_SECURITY_NO_JAVASCRIPT_URL_ID , Self :: EslintParityBrowserSecurityNoJwtInStorage (_) => ESLINT_PARITY_BROWSER_SECURITY_NO_JWT_IN_STORAGE_ID , Self :: EslintParityBrowserSecurityNoMissingCorsCheck (_) => ESLINT_PARITY_BROWSER_SECURITY_NO_MISSING_CORS_CHECK_ID , Self :: EslintParityBrowserSecurityNoMissingCsrfProtection (_) => ESLINT_PARITY_BROWSER_SECURITY_NO_MISSING_CSRF_PROTECTION_ID , Self :: EslintParityBrowserSecurityNoMissingSecurityHeaders (_) => ESLINT_PARITY_BROWSER_SECURITY_NO_MISSING_SECURITY_HEADERS_ID , Self :: EslintParityBrowserSecurityNoPasswordInUrl (_) => ESLINT_PARITY_BROWSER_SECURITY_NO_PASSWORD_IN_URL_ID , Self :: EslintParityBrowserSecurityNoPermissiveCors (_) => ESLINT_PARITY_BROWSER_SECURITY_NO_PERMISSIVE_CORS_ID , Self :: EslintParityBrowserSecurityNoPostmessageInnerhtml (_) => ESLINT_PARITY_BROWSER_SECURITY_NO_POSTMESSAGE_INNERHTML_ID , Self :: EslintParityBrowserSecurityNoPostmessageWildcardOrigin (_) => ESLINT_PARITY_BROWSER_SECURITY_NO_POSTMESSAGE_WILDCARD_ORIGIN_ID , Self :: EslintParityBrowserSecurityNoSensitiveCookieJs (_) => ESLINT_PARITY_BROWSER_SECURITY_NO_SENSITIVE_COOKIE_JS_ID , Self :: EslintParityBrowserSecurityNoSensitiveDataInAnalytics (_) => ESLINT_PARITY_BROWSER_SECURITY_NO_SENSITIVE_DATA_IN_ANALYTICS_ID , Self :: EslintParityBrowserSecurityNoSensitiveDataInCache (_) => ESLINT_PARITY_BROWSER_SECURITY_NO_SENSITIVE_DATA_IN_CACHE_ID , Self :: EslintParityBrowserSecurityNoSensitiveIndexeddb (_) => ESLINT_PARITY_BROWSER_SECURITY_NO_SENSITIVE_INDEXEDDB_ID , Self :: EslintParityBrowserSecurityNoSensitiveLocalstorage (_) => ESLINT_PARITY_BROWSER_SECURITY_NO_SENSITIVE_LOCALSTORAGE_ID , Self :: EslintParityBrowserSecurityNoSensitiveSessionstorage (_) => ESLINT_PARITY_BROWSER_SECURITY_NO_SENSITIVE_SESSIONSTORAGE_ID , Self :: EslintParityBrowserSecurityNoTrackingWithoutConsent (_) => ESLINT_PARITY_BROWSER_SECURITY_NO_TRACKING_WITHOUT_CONSENT_ID , Self :: EslintParityBrowserSecurityNoUnencryptedTransmission (_) => ESLINT_PARITY_BROWSER_SECURITY_NO_UNENCRYPTED_TRANSMISSION_ID , Self :: EslintParityBrowserSecurityNoUnescapedUrlParameter (_) => ESLINT_PARITY_BROWSER_SECURITY_NO_UNESCAPED_URL_PARAMETER_ID , Self :: EslintParityBrowserSecurityNoUnsafeDompurifyConfig (_) => ESLINT_PARITY_BROWSER_SECURITY_NO_UNSAFE_DOMPURIFY_CONFIG_ID , Self :: EslintParityBrowserSecurityNoUnsafeEvalCsp (_) => ESLINT_PARITY_BROWSER_SECURITY_NO_UNSAFE_EVAL_CSP_ID , Self :: EslintParityBrowserSecurityNoUnsafeInlineCsp (_) => ESLINT_PARITY_BROWSER_SECURITY_NO_UNSAFE_INLINE_CSP_ID , Self :: EslintParityBrowserSecurityNoUnvalidatedDeeplinks (_) => ESLINT_PARITY_BROWSER_SECURITY_NO_UNVALIDATED_DEEPLINKS_ID , Self :: EslintParityBrowserSecurityNoWebsocketEval (_) => ESLINT_PARITY_BROWSER_SECURITY_NO_WEBSOCKET_EVAL_ID , Self :: EslintParityBrowserSecurityNoWebsocketInnerhtml (_) => ESLINT_PARITY_BROWSER_SECURITY_NO_WEBSOCKET_INNERHTML_ID , Self :: EslintParityBrowserSecurityNoWorkerMessageInnerhtml (_) => ESLINT_PARITY_BROWSER_SECURITY_NO_WORKER_MESSAGE_INNERHTML_ID , Self :: EslintParityBrowserSecurityRequireBlobUrlRevocation (_) => ESLINT_PARITY_BROWSER_SECURITY_REQUIRE_BLOB_URL_REVOCATION_ID , Self :: EslintParityBrowserSecurityRequireCookieSecureAttrs (_) => ESLINT_PARITY_BROWSER_SECURITY_REQUIRE_COOKIE_SECURE_ATTRS_ID , Self :: EslintParityBrowserSecurityRequireCspHeaders (_) => ESLINT_PARITY_BROWSER_SECURITY_REQUIRE_CSP_HEADERS_ID , Self :: EslintParityBrowserSecurityRequireCssEscape (_) => ESLINT_PARITY_BROWSER_SECURITY_REQUIRE_CSS_ESCAPE_ID , Self :: EslintParityBrowserSecurityRequireHttpsOnly (_) => ESLINT_PARITY_BROWSER_SECURITY_REQUIRE_HTTPS_ONLY_ID , Self :: EslintParityBrowserSecurityRequireMimeTypeValidation (_) => ESLINT_PARITY_BROWSER_SECURITY_REQUIRE_MIME_TYPE_VALIDATION_ID , Self :: EslintParityBrowserSecurityRequirePostmessageOriginCheck (_) => ESLINT_PARITY_BROWSER_SECURITY_REQUIRE_POSTMESSAGE_ORIGIN_CHECK_ID , Self :: EslintParityBrowserSecurityRequireSubresourceIntegrity (_) => ESLINT_PARITY_BROWSER_SECURITY_REQUIRE_SUBRESOURCE_INTEGRITY_ID , Self :: EslintParityBrowserSecurityRequireUrlValidation (_) => ESLINT_PARITY_BROWSER_SECURITY_REQUIRE_URL_VALIDATION_ID , Self :: EslintParityBrowserSecurityRequireWebsocketWss (_) => ESLINT_PARITY_BROWSER_SECURITY_REQUIRE_WEBSOCKET_WSS_ID , Self :: EslintParityEslintArrayBracketNewline (_) => ESLINT_PARITY_ESLINT_ARRAY_BRACKET_NEWLINE_ID , Self :: EslintParityEslintArrayBracketSpacing (_) => ESLINT_PARITY_ESLINT_ARRAY_BRACKET_SPACING_ID , Self :: EslintParityEslintArrayElementNewline (_) => ESLINT_PARITY_ESLINT_ARRAY_ELEMENT_NEWLINE_ID , Self :: EslintParityEslintArrowParens (_) => ESLINT_PARITY_ESLINT_ARROW_PARENS_ID , Self :: EslintParityEslintArrowSpacing (_) => ESLINT_PARITY_ESLINT_ARROW_SPACING_ID , Self :: EslintParityEslintBlockSpacing (_) => ESLINT_PARITY_ESLINT_BLOCK_SPACING_ID , Self :: EslintParityEslintBraceStyle (_) => ESLINT_PARITY_ESLINT_BRACE_STYLE_ID , Self :: EslintParityEslintCallbackReturn (_) => ESLINT_PARITY_ESLINT_CALLBACK_RETURN_ID , Self :: EslintParityEslintCamelcase (_) => ESLINT_PARITY_ESLINT_CAMELCASE_ID , Self :: EslintParityEslintCommaDangle (_) => ESLINT_PARITY_ESLINT_COMMA_DANGLE_ID , Self :: EslintParityEslintCommaSpacing (_) => ESLINT_PARITY_ESLINT_COMMA_SPACING_ID , Self :: EslintParityEslintCommaStyle (_) => ESLINT_PARITY_ESLINT_COMMA_STYLE_ID , Self :: EslintParityEslintComputedPropertySpacing (_) => ESLINT_PARITY_ESLINT_COMPUTED_PROPERTY_SPACING_ID , Self :: EslintParityEslintConsistentReturn (_) => ESLINT_PARITY_ESLINT_CONSISTENT_RETURN_ID , Self :: EslintParityEslintConsistentThis (_) => ESLINT_PARITY_ESLINT_CONSISTENT_THIS_ID , Self :: EslintParityEslintDotLocation (_) => ESLINT_PARITY_ESLINT_DOT_LOCATION_ID , Self :: EslintParityEslintDotNotation (_) => ESLINT_PARITY_ESLINT_DOT_NOTATION_ID , Self :: EslintParityEslintEolLast (_) => ESLINT_PARITY_ESLINT_EOL_LAST_ID , Self :: EslintParityEslintFuncCallSpacing (_) => ESLINT_PARITY_ESLINT_FUNC_CALL_SPACING_ID , Self :: EslintParityEslintFunctionCallArgumentNewline (_) => ESLINT_PARITY_ESLINT_FUNCTION_CALL_ARGUMENT_NEWLINE_ID , Self :: EslintParityEslintFunctionParenNewline (_) => ESLINT_PARITY_ESLINT_FUNCTION_PAREN_NEWLINE_ID , Self :: EslintParityEslintGeneratorStarSpacing (_) => ESLINT_PARITY_ESLINT_GENERATOR_STAR_SPACING_ID , Self :: EslintParityEslintGlobalRequire (_) => ESLINT_PARITY_ESLINT_GLOBAL_REQUIRE_ID , Self :: EslintParityEslintHandleCallbackErr (_) => ESLINT_PARITY_ESLINT_HANDLE_CALLBACK_ERR_ID , Self :: EslintParityEslintIdBlacklist (_) => ESLINT_PARITY_ESLINT_ID_BLACKLIST_ID , Self :: EslintParityEslintImplicitArrowLinebreak (_) => ESLINT_PARITY_ESLINT_IMPLICIT_ARROW_LINEBREAK_ID , Self :: EslintParityEslintIndent (_) => ESLINT_PARITY_ESLINT_INDENT_ID , Self :: EslintParityEslintIndentLegacy (_) => ESLINT_PARITY_ESLINT_INDENT_LEGACY_ID , Self :: EslintParityEslintJsxQuotes (_) => ESLINT_PARITY_ESLINT_JSX_QUOTES_ID , Self :: EslintParityEslintKeySpacing (_) => ESLINT_PARITY_ESLINT_KEY_SPACING_ID , Self :: EslintParityEslintKeywordSpacing (_) => ESLINT_PARITY_ESLINT_KEYWORD_SPACING_ID , Self :: EslintParityEslintLineCommentPosition (_) => ESLINT_PARITY_ESLINT_LINE_COMMENT_POSITION_ID , Self :: EslintParityEslintLinebreakStyle (_) => ESLINT_PARITY_ESLINT_LINEBREAK_STYLE_ID , Self :: EslintParityEslintLinesAroundComment (_) => ESLINT_PARITY_ESLINT_LINES_AROUND_COMMENT_ID , Self :: EslintParityEslintLinesAroundDirective (_) => ESLINT_PARITY_ESLINT_LINES_AROUND_DIRECTIVE_ID , Self :: EslintParityEslintLinesBetweenClassMembers (_) => ESLINT_PARITY_ESLINT_LINES_BETWEEN_CLASS_MEMBERS_ID , Self :: EslintParityEslintMaxLen (_) => ESLINT_PARITY_ESLINT_MAX_LEN_ID , Self :: EslintParityEslintMaxStatementsPerLine (_) => ESLINT_PARITY_ESLINT_MAX_STATEMENTS_PER_LINE_ID , Self :: EslintParityEslintMultilineCommentStyle (_) => ESLINT_PARITY_ESLINT_MULTILINE_COMMENT_STYLE_ID , Self :: EslintParityEslintMultilineTernary (_) => ESLINT_PARITY_ESLINT_MULTILINE_TERNARY_ID , Self :: EslintParityEslintNewParens (_) => ESLINT_PARITY_ESLINT_NEW_PARENS_ID , Self :: EslintParityEslintNewlineAfterVar (_) => ESLINT_PARITY_ESLINT_NEWLINE_AFTER_VAR_ID , Self :: EslintParityEslintNewlineBeforeReturn (_) => ESLINT_PARITY_ESLINT_NEWLINE_BEFORE_RETURN_ID , Self :: EslintParityEslintNewlinePerChainedCall (_) => ESLINT_PARITY_ESLINT_NEWLINE_PER_CHAINED_CALL_ID , Self :: EslintParityEslintNoBufferConstructor (_) => ESLINT_PARITY_ESLINT_NO_BUFFER_CONSTRUCTOR_ID , Self :: EslintParityEslintNoCatchShadow (_) => ESLINT_PARITY_ESLINT_NO_CATCH_SHADOW_ID , Self :: EslintParityEslintNoConfusingArrow (_) => ESLINT_PARITY_ESLINT_NO_CONFUSING_ARROW_ID , Self :: EslintParityEslintNoDebugger (_) => ESLINT_PARITY_ESLINT_NO_DEBUGGER_ID , Self :: EslintParityEslintNoDupeArgs (_) => ESLINT_PARITY_ESLINT_NO_DUPE_ARGS_ID , Self :: EslintParityEslintNoExtraParens (_) => ESLINT_PARITY_ESLINT_NO_EXTRA_PARENS_ID , Self :: EslintParityEslintNoExtraSemi (_) => ESLINT_PARITY_ESLINT_NO_EXTRA_SEMI_ID , Self :: EslintParityEslintNoFloatingDecimal (_) => ESLINT_PARITY_ESLINT_NO_FLOATING_DECIMAL_ID , Self :: EslintParityEslintNoInvalidThis (_) => ESLINT_PARITY_ESLINT_NO_INVALID_THIS_ID , Self :: EslintParityEslintNoMixedOperators (_) => ESLINT_PARITY_ESLINT_NO_MIXED_OPERATORS_ID , Self :: EslintParityEslintNoMixedRequires (_) => ESLINT_PARITY_ESLINT_NO_MIXED_REQUIRES_ID , Self :: EslintParityEslintNoMixedSpacesAndTabs (_) => ESLINT_PARITY_ESLINT_NO_MIXED_SPACES_AND_TABS_ID , Self :: EslintParityEslintNoMultiSpaces (_) => ESLINT_PARITY_ESLINT_NO_MULTI_SPACES_ID , Self :: EslintParityEslintNoMultipleEmptyLines (_) => ESLINT_PARITY_ESLINT_NO_MULTIPLE_EMPTY_LINES_ID , Self :: EslintParityEslintNoNativeReassign (_) => ESLINT_PARITY_ESLINT_NO_NATIVE_REASSIGN_ID , Self :: EslintParityEslintNoNegatedInLhs (_) => ESLINT_PARITY_ESLINT_NO_NEGATED_IN_LHS_ID , Self :: EslintParityEslintNoNewObject (_) => ESLINT_PARITY_ESLINT_NO_NEW_OBJECT_ID , Self :: EslintParityEslintNoNewRequire (_) => ESLINT_PARITY_ESLINT_NO_NEW_REQUIRE_ID , Self :: EslintParityEslintNoNewSymbol (_) => ESLINT_PARITY_ESLINT_NO_NEW_SYMBOL_ID , Self :: EslintParityEslintNoOctal (_) => ESLINT_PARITY_ESLINT_NO_OCTAL_ID , Self :: EslintParityEslintNoOctalEscape (_) => ESLINT_PARITY_ESLINT_NO_OCTAL_ESCAPE_ID , Self :: EslintParityEslintNoPathConcat (_) => ESLINT_PARITY_ESLINT_NO_PATH_CONCAT_ID , Self :: EslintParityEslintNoProcessEnv (_) => ESLINT_PARITY_ESLINT_NO_PROCESS_ENV_ID , Self :: EslintParityEslintNoProcessExit (_) => ESLINT_PARITY_ESLINT_NO_PROCESS_EXIT_ID , Self :: EslintParityEslintNoRestrictedModules (_) => ESLINT_PARITY_ESLINT_NO_RESTRICTED_MODULES_ID , Self :: EslintParityEslintNoRestrictedSyntax (_) => ESLINT_PARITY_ESLINT_NO_RESTRICTED_SYNTAX_ID , Self :: EslintParityEslintNoReturnAwait (_) => ESLINT_PARITY_ESLINT_NO_RETURN_AWAIT_ID , Self :: EslintParityEslintNoSpacedFunc (_) => ESLINT_PARITY_ESLINT_NO_SPACED_FUNC_ID , Self :: EslintParityEslintNoSync (_) => ESLINT_PARITY_ESLINT_NO_SYNC_ID , Self :: EslintParityEslintNoTabs (_) => ESLINT_PARITY_ESLINT_NO_TABS_ID , Self :: EslintParityEslintNoTrailingSpaces (_) => ESLINT_PARITY_ESLINT_NO_TRAILING_SPACES_ID , Self :: EslintParityEslintNoUndefInit (_) => ESLINT_PARITY_ESLINT_NO_UNDEF_INIT_ID , Self :: EslintParityEslintNoWhitespaceBeforeProperty (_) => ESLINT_PARITY_ESLINT_NO_WHITESPACE_BEFORE_PROPERTY_ID , Self :: EslintParityEslintNonblockStatementBodyPosition (_) => ESLINT_PARITY_ESLINT_NONBLOCK_STATEMENT_BODY_POSITION_ID , Self :: EslintParityEslintObjectCurlyNewline (_) => ESLINT_PARITY_ESLINT_OBJECT_CURLY_NEWLINE_ID , Self :: EslintParityEslintObjectCurlySpacing (_) => ESLINT_PARITY_ESLINT_OBJECT_CURLY_SPACING_ID , Self :: EslintParityEslintObjectPropertyNewline (_) => ESLINT_PARITY_ESLINT_OBJECT_PROPERTY_NEWLINE_ID , Self :: EslintParityEslintOneVarDeclarationPerLine (_) => ESLINT_PARITY_ESLINT_ONE_VAR_DECLARATION_PER_LINE_ID , Self :: EslintParityEslintOperatorLinebreak (_) => ESLINT_PARITY_ESLINT_OPERATOR_LINEBREAK_ID , Self :: EslintParityEslintPaddedBlocks (_) => ESLINT_PARITY_ESLINT_PADDED_BLOCKS_ID , Self :: EslintParityEslintPaddingLineBetweenStatements (_) => ESLINT_PARITY_ESLINT_PADDING_LINE_BETWEEN_STATEMENTS_ID , Self :: EslintParityEslintPreferReflect (_) => ESLINT_PARITY_ESLINT_PREFER_REFLECT_ID , Self :: EslintParityEslintQuoteProps (_) => ESLINT_PARITY_ESLINT_QUOTE_PROPS_ID , Self :: EslintParityEslintQuotes (_) => ESLINT_PARITY_ESLINT_QUOTES_ID , Self :: EslintParityEslintRequireAtomicUpdates (_) => ESLINT_PARITY_ESLINT_REQUIRE_ATOMIC_UPDATES_ID , Self :: EslintParityEslintRestSpreadSpacing (_) => ESLINT_PARITY_ESLINT_REST_SPREAD_SPACING_ID , Self :: EslintParityEslintSemi (_) => ESLINT_PARITY_ESLINT_SEMI_ID , Self :: EslintParityEslintSemiSpacing (_) => ESLINT_PARITY_ESLINT_SEMI_SPACING_ID , Self :: EslintParityEslintSemiStyle (_) => ESLINT_PARITY_ESLINT_SEMI_STYLE_ID , Self :: EslintParityEslintSpaceBeforeBlocks (_) => ESLINT_PARITY_ESLINT_SPACE_BEFORE_BLOCKS_ID , Self :: EslintParityEslintSpaceBeforeFunctionParen (_) => ESLINT_PARITY_ESLINT_SPACE_BEFORE_FUNCTION_PAREN_ID , Self :: EslintParityEslintSpaceInParens (_) => ESLINT_PARITY_ESLINT_SPACE_IN_PARENS_ID , Self :: EslintParityEslintSpaceInfixOps (_) => ESLINT_PARITY_ESLINT_SPACE_INFIX_OPS_ID , Self :: EslintParityEslintSpaceUnaryOps (_) => ESLINT_PARITY_ESLINT_SPACE_UNARY_OPS_ID , Self :: EslintParityEslintSpacedComment (_) => ESLINT_PARITY_ESLINT_SPACED_COMMENT_ID , Self :: EslintParityEslintStrict (_) => ESLINT_PARITY_ESLINT_STRICT_ID , Self :: EslintParityEslintSwitchColonSpacing (_) => ESLINT_PARITY_ESLINT_SWITCH_COLON_SPACING_ID , Self :: EslintParityEslintTemplateCurlySpacing (_) => ESLINT_PARITY_ESLINT_TEMPLATE_CURLY_SPACING_ID , Self :: EslintParityEslintTemplateTagSpacing (_) => ESLINT_PARITY_ESLINT_TEMPLATE_TAG_SPACING_ID , Self :: EslintParityEslintWrapIife (_) => ESLINT_PARITY_ESLINT_WRAP_IIFE_ID , Self :: EslintParityEslintWrapRegex (_) => ESLINT_PARITY_ESLINT_WRAP_REGEX_ID , Self :: EslintParityEslintYieldStarSpacing (_) => ESLINT_PARITY_ESLINT_YIELD_STAR_SPACING_ID , Self :: EslintParityEslintReactDomNoDangerouslySetInnerhtml (_) => ESLINT_PARITY_ESLINT_REACT_DOM_NO_DANGEROUSLY_SET_INNERHTML_ID , Self :: EslintParityEslintReactDomNoDangerouslySetInnerhtmlWithChildren (_) => ESLINT_PARITY_ESLINT_REACT_DOM_NO_DANGEROUSLY_SET_INNERHTML_WITH_CHILDREN_ID , Self :: EslintParityEslintReactDomNoFindDomNode (_) => ESLINT_PARITY_ESLINT_REACT_DOM_NO_FIND_DOM_NODE_ID , Self :: EslintParityEslintReactDomNoFlushSync (_) => ESLINT_PARITY_ESLINT_REACT_DOM_NO_FLUSH_SYNC_ID , Self :: EslintParityEslintReactDomNoHydrate (_) => ESLINT_PARITY_ESLINT_REACT_DOM_NO_HYDRATE_ID , Self :: EslintParityEslintReactDomNoMissingButtonType (_) => ESLINT_PARITY_ESLINT_REACT_DOM_NO_MISSING_BUTTON_TYPE_ID , Self :: EslintParityEslintReactDomNoMissingIframeSandbox (_) => ESLINT_PARITY_ESLINT_REACT_DOM_NO_MISSING_IFRAME_SANDBOX_ID , Self :: EslintParityEslintReactDomNoRender (_) => ESLINT_PARITY_ESLINT_REACT_DOM_NO_RENDER_ID , Self :: EslintParityEslintReactDomNoRenderReturnValue (_) => ESLINT_PARITY_ESLINT_REACT_DOM_NO_RENDER_RETURN_VALUE_ID , Self :: EslintParityEslintReactDomNoScriptUrl (_) => ESLINT_PARITY_ESLINT_REACT_DOM_NO_SCRIPT_URL_ID , Self :: EslintParityEslintReactDomNoStringStyleProp (_) => ESLINT_PARITY_ESLINT_REACT_DOM_NO_STRING_STYLE_PROP_ID , Self :: EslintParityEslintReactDomNoUnknownProperty (_) => ESLINT_PARITY_ESLINT_REACT_DOM_NO_UNKNOWN_PROPERTY_ID , Self :: EslintParityEslintReactDomNoUnsafeIframeSandbox (_) => ESLINT_PARITY_ESLINT_REACT_DOM_NO_UNSAFE_IFRAME_SANDBOX_ID , Self :: EslintParityEslintReactDomNoUnsafeTargetBlank (_) => ESLINT_PARITY_ESLINT_REACT_DOM_NO_UNSAFE_TARGET_BLANK_ID , Self :: EslintParityEslintReactDomNoUseFormState (_) => ESLINT_PARITY_ESLINT_REACT_DOM_NO_USE_FORM_STATE_ID , Self :: EslintParityEslintReactDomNoVoidElementsWithChildren (_) => ESLINT_PARITY_ESLINT_REACT_DOM_NO_VOID_ELEMENTS_WITH_CHILDREN_ID , Self :: EslintParityEslintReactJsxNoChildrenProp (_) => ESLINT_PARITY_ESLINT_REACT_JSX_NO_CHILDREN_PROP_ID , Self :: EslintParityEslintReactJsxNoChildrenPropWithChildren (_) => ESLINT_PARITY_ESLINT_REACT_JSX_NO_CHILDREN_PROP_WITH_CHILDREN_ID , Self :: EslintParityEslintReactJsxNoCommentTextnodes (_) => ESLINT_PARITY_ESLINT_REACT_JSX_NO_COMMENT_TEXTNODES_ID , Self :: EslintParityEslintReactJsxNoKeyAfterSpread (_) => ESLINT_PARITY_ESLINT_REACT_JSX_NO_KEY_AFTER_SPREAD_ID , Self :: EslintParityEslintReactJsxNoLeakedDollar (_) => ESLINT_PARITY_ESLINT_REACT_JSX_NO_LEAKED_DOLLAR_ID , Self :: EslintParityEslintReactJsxNoLeakedSemicolon (_) => ESLINT_PARITY_ESLINT_REACT_JSX_NO_LEAKED_SEMICOLON_ID , Self :: EslintParityEslintReactJsxNoNamespace (_) => ESLINT_PARITY_ESLINT_REACT_JSX_NO_NAMESPACE_ID , Self :: EslintParityEslintReactJsxNoUselessFragment (_) => ESLINT_PARITY_ESLINT_REACT_JSX_NO_USELESS_FRAGMENT_ID , Self :: EslintParityEslintReactNamingConventionContextName (_) => ESLINT_PARITY_ESLINT_REACT_NAMING_CONVENTION_CONTEXT_NAME_ID , Self :: EslintParityEslintReactNamingConventionIdName (_) => ESLINT_PARITY_ESLINT_REACT_NAMING_CONVENTION_ID_NAME_ID , Self :: EslintParityEslintReactNamingConventionRefName (_) => ESLINT_PARITY_ESLINT_REACT_NAMING_CONVENTION_REF_NAME_ID , Self :: EslintParityEslintReactNoAccessStateInSetstate (_) => ESLINT_PARITY_ESLINT_REACT_NO_ACCESS_STATE_IN_SETSTATE_ID , Self :: EslintParityEslintReactNoArrayIndexKey (_) => ESLINT_PARITY_ESLINT_REACT_NO_ARRAY_INDEX_KEY_ID , Self :: EslintParityEslintReactNoChildrenCount (_) => ESLINT_PARITY_ESLINT_REACT_NO_CHILDREN_COUNT_ID , Self :: EslintParityEslintReactNoChildrenForEach (_) => ESLINT_PARITY_ESLINT_REACT_NO_CHILDREN_FOR_EACH_ID , Self :: EslintParityEslintReactNoChildrenMap (_) => ESLINT_PARITY_ESLINT_REACT_NO_CHILDREN_MAP_ID , Self :: EslintParityEslintReactNoChildrenOnly (_) => ESLINT_PARITY_ESLINT_REACT_NO_CHILDREN_ONLY_ID , Self :: EslintParityEslintReactNoChildrenToArray (_) => ESLINT_PARITY_ESLINT_REACT_NO_CHILDREN_TO_ARRAY_ID , Self :: EslintParityEslintReactNoClassComponent (_) => ESLINT_PARITY_ESLINT_REACT_NO_CLASS_COMPONENT_ID , Self :: EslintParityEslintReactNoCloneElement (_) => ESLINT_PARITY_ESLINT_REACT_NO_CLONE_ELEMENT_ID , Self :: EslintParityEslintReactNoComponentWillMount (_) => ESLINT_PARITY_ESLINT_REACT_NO_COMPONENT_WILL_MOUNT_ID , Self :: EslintParityEslintReactNoComponentWillReceiveProps (_) => ESLINT_PARITY_ESLINT_REACT_NO_COMPONENT_WILL_RECEIVE_PROPS_ID , Self :: EslintParityEslintReactNoComponentWillUpdate (_) => ESLINT_PARITY_ESLINT_REACT_NO_COMPONENT_WILL_UPDATE_ID , Self :: EslintParityEslintReactNoContextProvider (_) => ESLINT_PARITY_ESLINT_REACT_NO_CONTEXT_PROVIDER_ID , Self :: EslintParityEslintReactNoCreateRef (_) => ESLINT_PARITY_ESLINT_REACT_NO_CREATE_REF_ID , Self :: EslintParityEslintReactNoDirectMutationState (_) => ESLINT_PARITY_ESLINT_REACT_NO_DIRECT_MUTATION_STATE_ID , Self :: EslintParityEslintReactNoDuplicateKey (_) => ESLINT_PARITY_ESLINT_REACT_NO_DUPLICATE_KEY_ID , Self :: EslintParityEslintReactNoForwardRef (_) => ESLINT_PARITY_ESLINT_REACT_NO_FORWARD_REF_ID , Self :: EslintParityEslintReactNoMissingComponentDisplayName (_) => ESLINT_PARITY_ESLINT_REACT_NO_MISSING_COMPONENT_DISPLAY_NAME_ID , Self :: EslintParityEslintReactNoMissingContextDisplayName (_) => ESLINT_PARITY_ESLINT_REACT_NO_MISSING_CONTEXT_DISPLAY_NAME_ID , Self :: EslintParityEslintReactNoMissingKey (_) => ESLINT_PARITY_ESLINT_REACT_NO_MISSING_KEY_ID , Self :: EslintParityEslintReactNoMisusedCaptureOwnerStack (_) => ESLINT_PARITY_ESLINT_REACT_NO_MISUSED_CAPTURE_OWNER_STACK_ID , Self :: EslintParityEslintReactNoNestedComponentDefinitions (_) => ESLINT_PARITY_ESLINT_REACT_NO_NESTED_COMPONENT_DEFINITIONS_ID , Self :: EslintParityEslintReactNoNestedLazyComponentDeclarations (_) => ESLINT_PARITY_ESLINT_REACT_NO_NESTED_LAZY_COMPONENT_DECLARATIONS_ID , Self :: EslintParityEslintReactNoSetStateInComponentDidMount (_) => ESLINT_PARITY_ESLINT_REACT_NO_SET_STATE_IN_COMPONENT_DID_MOUNT_ID , Self :: EslintParityEslintReactNoSetStateInComponentDidUpdate (_) => ESLINT_PARITY_ESLINT_REACT_NO_SET_STATE_IN_COMPONENT_DID_UPDATE_ID , Self :: EslintParityEslintReactNoSetStateInComponentWillUpdate (_) => ESLINT_PARITY_ESLINT_REACT_NO_SET_STATE_IN_COMPONENT_WILL_UPDATE_ID , Self :: EslintParityEslintReactNoUnnecessaryUsePrefix (_) => ESLINT_PARITY_ESLINT_REACT_NO_UNNECESSARY_USE_PREFIX_ID , Self :: EslintParityEslintReactNoUnsafeComponentWillMount (_) => ESLINT_PARITY_ESLINT_REACT_NO_UNSAFE_COMPONENT_WILL_MOUNT_ID , Self :: EslintParityEslintReactNoUnsafeComponentWillReceiveProps (_) => ESLINT_PARITY_ESLINT_REACT_NO_UNSAFE_COMPONENT_WILL_RECEIVE_PROPS_ID , Self :: EslintParityEslintReactNoUnsafeComponentWillUpdate (_) => ESLINT_PARITY_ESLINT_REACT_NO_UNSAFE_COMPONENT_WILL_UPDATE_ID , Self :: EslintParityEslintReactNoUnstableContextValue (_) => ESLINT_PARITY_ESLINT_REACT_NO_UNSTABLE_CONTEXT_VALUE_ID , Self :: EslintParityEslintReactNoUnstableDefaultProps (_) => ESLINT_PARITY_ESLINT_REACT_NO_UNSTABLE_DEFAULT_PROPS_ID , Self :: EslintParityEslintReactNoUnusedClassComponentMembers (_) => ESLINT_PARITY_ESLINT_REACT_NO_UNUSED_CLASS_COMPONENT_MEMBERS_ID , Self :: EslintParityEslintReactNoUnusedState (_) => ESLINT_PARITY_ESLINT_REACT_NO_UNUSED_STATE_ID , Self :: EslintParityEslintReactNoUseContext (_) => ESLINT_PARITY_ESLINT_REACT_NO_USE_CONTEXT_ID , Self :: EslintParityEslintReactRscFunctionDefinition (_) => ESLINT_PARITY_ESLINT_REACT_RSC_FUNCTION_DEFINITION_ID , Self :: EslintParityEslintReactWebApiNoLeakedEventListener (_) => ESLINT_PARITY_ESLINT_REACT_WEB_API_NO_LEAKED_EVENT_LISTENER_ID , Self :: EslintParityEslintReactWebApiNoLeakedFetch (_) => ESLINT_PARITY_ESLINT_REACT_WEB_API_NO_LEAKED_FETCH_ID , Self :: EslintParityEslintReactWebApiNoLeakedIntersectionObserver (_) => ESLINT_PARITY_ESLINT_REACT_WEB_API_NO_LEAKED_INTERSECTION_OBSERVER_ID , Self :: EslintParityEslintReactWebApiNoLeakedInterval (_) => ESLINT_PARITY_ESLINT_REACT_WEB_API_NO_LEAKED_INTERVAL_ID , Self :: EslintParityEslintReactWebApiNoLeakedResizeObserver (_) => ESLINT_PARITY_ESLINT_REACT_WEB_API_NO_LEAKED_RESIZE_OBSERVER_ID , Self :: EslintParityEslintReactWebApiNoLeakedTimeout (_) => ESLINT_PARITY_ESLINT_REACT_WEB_API_NO_LEAKED_TIMEOUT_ID , Self :: EslintParityExpoNoDynamicEnvVar (_) => ESLINT_PARITY_EXPO_NO_DYNAMIC_ENV_VAR_ID , Self :: EslintParityExpoNoEnvVarDestructuring (_) => ESLINT_PARITY_EXPO_NO_ENV_VAR_DESTRUCTURING_ID , Self :: EslintParityExpoPreferBoxShadow (_) => ESLINT_PARITY_EXPO_PREFER_BOX_SHADOW_ID , Self :: EslintParityExpoUseDomExports (_) => ESLINT_PARITY_EXPO_USE_DOM_EXPORTS_ID , Self :: EslintParityImportDynamicImportChunkname (_) => ESLINT_PARITY_IMPORT_DYNAMIC_IMPORT_CHUNKNAME_ID , Self :: EslintParityImportXDynamicImportChunkname (_) => ESLINT_PARITY_IMPORT_X_DYNAMIC_IMPORT_CHUNKNAME_ID , Self :: EslintParityJsxA11YAccessibleEmoji (_) => ESLINT_PARITY_JSX_A_11_Y_ACCESSIBLE_EMOJI_ID , Self :: EslintParityJsxA11YAltText (_) => ESLINT_PARITY_JSX_A_11_Y_ALT_TEXT_ID , Self :: EslintParityJsxA11YAnchorAmbiguousText (_) => ESLINT_PARITY_JSX_A_11_Y_ANCHOR_AMBIGUOUS_TEXT_ID , Self :: EslintParityJsxA11YAnchorHasContent (_) => ESLINT_PARITY_JSX_A_11_Y_ANCHOR_HAS_CONTENT_ID , Self :: EslintParityJsxA11YAnchorIsValid (_) => ESLINT_PARITY_JSX_A_11_Y_ANCHOR_IS_VALID_ID , Self :: EslintParityJsxA11YAriaActivedescendantHasTabindex (_) => ESLINT_PARITY_JSX_A_11_Y_ARIA_ACTIVEDESCENDANT_HAS_TABINDEX_ID , Self :: EslintParityJsxA11YAriaProps (_) => ESLINT_PARITY_JSX_A_11_Y_ARIA_PROPS_ID , Self :: EslintParityJsxA11YAriaProptypes (_) => ESLINT_PARITY_JSX_A_11_Y_ARIA_PROPTYPES_ID , Self :: EslintParityJsxA11YAriaRole (_) => ESLINT_PARITY_JSX_A_11_Y_ARIA_ROLE_ID , Self :: EslintParityJsxA11YAriaUnsupportedElements (_) => ESLINT_PARITY_JSX_A_11_Y_ARIA_UNSUPPORTED_ELEMENTS_ID , Self :: EslintParityJsxA11YAutocompleteValid (_) => ESLINT_PARITY_JSX_A_11_Y_AUTOCOMPLETE_VALID_ID , Self :: EslintParityJsxA11YClickEventsHaveKeyEvents (_) => ESLINT_PARITY_JSX_A_11_Y_CLICK_EVENTS_HAVE_KEY_EVENTS_ID , Self :: EslintParityJsxA11YControlHasAssociatedLabel (_) => ESLINT_PARITY_JSX_A_11_Y_CONTROL_HAS_ASSOCIATED_LABEL_ID , Self :: EslintParityJsxA11YHeadingHasContent (_) => ESLINT_PARITY_JSX_A_11_Y_HEADING_HAS_CONTENT_ID , Self :: EslintParityJsxA11YHtmlHasLang (_) => ESLINT_PARITY_JSX_A_11_Y_HTML_HAS_LANG_ID , Self :: EslintParityJsxA11YIframeHasTitle (_) => ESLINT_PARITY_JSX_A_11_Y_IFRAME_HAS_TITLE_ID , Self :: EslintParityJsxA11YImgRedundantAlt (_) => ESLINT_PARITY_JSX_A_11_Y_IMG_REDUNDANT_ALT_ID , Self :: EslintParityJsxA11YInteractiveSupportsFocus (_) => ESLINT_PARITY_JSX_A_11_Y_INTERACTIVE_SUPPORTS_FOCUS_ID , Self :: EslintParityJsxA11YLabelHasAssociatedControl (_) => ESLINT_PARITY_JSX_A_11_Y_LABEL_HAS_ASSOCIATED_CONTROL_ID , Self :: EslintParityJsxA11YLabelHasFor (_) => ESLINT_PARITY_JSX_A_11_Y_LABEL_HAS_FOR_ID , Self :: EslintParityJsxA11YLang (_) => ESLINT_PARITY_JSX_A_11_Y_LANG_ID , Self :: EslintParityJsxA11YMediaHasCaption (_) => ESLINT_PARITY_JSX_A_11_Y_MEDIA_HAS_CAPTION_ID , Self :: EslintParityJsxA11YMouseEventsHaveKeyEvents (_) => ESLINT_PARITY_JSX_A_11_Y_MOUSE_EVENTS_HAVE_KEY_EVENTS_ID , Self :: EslintParityJsxA11YNoAccessKey (_) => ESLINT_PARITY_JSX_A_11_Y_NO_ACCESS_KEY_ID , Self :: EslintParityJsxA11YNoAriaHiddenOnFocusable (_) => ESLINT_PARITY_JSX_A_11_Y_NO_ARIA_HIDDEN_ON_FOCUSABLE_ID , Self :: EslintParityJsxA11YNoAutofocus (_) => ESLINT_PARITY_JSX_A_11_Y_NO_AUTOFOCUS_ID , Self :: EslintParityJsxA11YNoDistractingElements (_) => ESLINT_PARITY_JSX_A_11_Y_NO_DISTRACTING_ELEMENTS_ID , Self :: EslintParityJsxA11YNoInteractiveElementToNoninteractiveRole (_) => ESLINT_PARITY_JSX_A_11_Y_NO_INTERACTIVE_ELEMENT_TO_NONINTERACTIVE_ROLE_ID , Self :: EslintParityJsxA11YNoNoninteractiveElementInteractions (_) => ESLINT_PARITY_JSX_A_11_Y_NO_NONINTERACTIVE_ELEMENT_INTERACTIONS_ID , Self :: EslintParityJsxA11YNoNoninteractiveElementToInteractiveRole (_) => ESLINT_PARITY_JSX_A_11_Y_NO_NONINTERACTIVE_ELEMENT_TO_INTERACTIVE_ROLE_ID , Self :: EslintParityJsxA11YNoNoninteractiveTabindex (_) => ESLINT_PARITY_JSX_A_11_Y_NO_NONINTERACTIVE_TABINDEX_ID , Self :: EslintParityJsxA11YNoOnchange (_) => ESLINT_PARITY_JSX_A_11_Y_NO_ONCHANGE_ID , Self :: EslintParityJsxA11YNoRedundantRoles (_) => ESLINT_PARITY_JSX_A_11_Y_NO_REDUNDANT_ROLES_ID , Self :: EslintParityJsxA11YNoStaticElementInteractions (_) => ESLINT_PARITY_JSX_A_11_Y_NO_STATIC_ELEMENT_INTERACTIONS_ID , Self :: EslintParityJsxA11YPreferTagOverRole (_) => ESLINT_PARITY_JSX_A_11_Y_PREFER_TAG_OVER_ROLE_ID , Self :: EslintParityJsxA11YRoleHasRequiredAriaProps (_) => ESLINT_PARITY_JSX_A_11_Y_ROLE_HAS_REQUIRED_ARIA_PROPS_ID , Self :: EslintParityJsxA11YRoleSupportsAriaProps (_) => ESLINT_PARITY_JSX_A_11_Y_ROLE_SUPPORTS_ARIA_PROPS_ID , Self :: EslintParityJsxA11YScope (_) => ESLINT_PARITY_JSX_A_11_Y_SCOPE_ID , Self :: EslintParityJsxA11YTabindexNoPositive (_) => ESLINT_PARITY_JSX_A_11_Y_TABINDEX_NO_POSITIVE_ID , Self :: EslintParityLaststanceReactNextAllMemo (_) => ESLINT_PARITY_LASTSTANCE_REACT_NEXT_ALL_MEMO_ID , Self :: EslintParityLaststanceReactNextJsxNoUselessFragment (_) => ESLINT_PARITY_LASTSTANCE_REACT_NEXT_JSX_NO_USELESS_FRAGMENT_ID , Self :: EslintParityLaststanceReactNextNoContextProvider (_) => ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_CONTEXT_PROVIDER_ID , Self :: EslintParityLaststanceReactNextNoDeoptUseCallback (_) => ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_DEOPT_USE_CALLBACK_ID , Self :: EslintParityLaststanceReactNextNoDeoptUseMemo (_) => ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_DEOPT_USE_MEMO_ID , Self :: EslintParityLaststanceReactNextNoDirectUseEffect (_) => ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_DIRECT_USE_EFFECT_ID , Self :: EslintParityLaststanceReactNextNoDuplicateKey (_) => ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_DUPLICATE_KEY_ID , Self :: EslintParityLaststanceReactNextNoForwardRef (_) => ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_FORWARD_REF_ID , Self :: EslintParityLaststanceReactNextNoJsxIife (_) => ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_JSX_IIFE_ID , Self :: EslintParityLaststanceReactNextNoJsxWithoutReturn (_) => ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_JSX_WITHOUT_RETURN_ID , Self :: EslintParityLaststanceReactNextNoMissingButtonType (_) => ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_MISSING_BUTTON_TYPE_ID , Self :: EslintParityLaststanceReactNextNoMissingComponentDisplayName (_) => ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_MISSING_COMPONENT_DISPLAY_NAME_ID , Self :: EslintParityLaststanceReactNextNoMissingKey (_) => ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_MISSING_KEY_ID , Self :: EslintParityLaststanceReactNextNoNestedComponentDefinitions (_) => ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_NESTED_COMPONENT_DEFINITIONS_ID , Self :: EslintParityLaststanceReactNextNoPropDrilling (_) => ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_PROP_DRILLING_ID , Self :: EslintParityLaststanceReactNextNoReactContext (_) => ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_REACT_CONTEXT_ID , Self :: EslintParityLaststanceReactNextNoSetStatePropDrilling (_) => ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_SET_STATE_PROP_DRILLING_ID , Self :: EslintParityLaststanceReactNextNoUseReducer (_) => ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_USE_REDUCER_ID , Self :: EslintParityLaststanceReactNextPreferStableContextValue (_) => ESLINT_PARITY_LASTSTANCE_REACT_NEXT_PREFER_STABLE_CONTEXT_VALUE_ID , Self :: EslintParityLaststanceReactNextPreferUsecallbackForMemoizedComponent (_) => ESLINT_PARITY_LASTSTANCE_REACT_NEXT_PREFER_USECALLBACK_FOR_MEMOIZED_COMPONENT_ID , Self :: EslintParityLaststanceReactNextPreferUsecallbackMightWork (_) => ESLINT_PARITY_LASTSTANCE_REACT_NEXT_PREFER_USECALLBACK_MIGHT_WORK_ID , Self :: EslintParityLaststanceReactNextPreferUsememoForMemoizedComponent (_) => ESLINT_PARITY_LASTSTANCE_REACT_NEXT_PREFER_USEMEMO_FOR_MEMOIZED_COMPONENT_ID , Self :: EslintParityLaststanceReactNextPreferUsememoMightWork (_) => ESLINT_PARITY_LASTSTANCE_REACT_NEXT_PREFER_USEMEMO_MIGHT_WORK_ID , Self :: EslintParityNextjsGoogleFontDisplay (_) => ESLINT_PARITY_NEXTJS_GOOGLE_FONT_DISPLAY_ID , Self :: EslintParityNextjsGoogleFontPreconnect (_) => ESLINT_PARITY_NEXTJS_GOOGLE_FONT_PRECONNECT_ID , Self :: EslintParityNextjsInlineScriptId (_) => ESLINT_PARITY_NEXTJS_INLINE_SCRIPT_ID_ID , Self :: EslintParityNextjsNextScriptForGa (_) => ESLINT_PARITY_NEXTJS_NEXT_SCRIPT_FOR_GA_ID , Self :: EslintParityNextjsNoAssignModuleVariable (_) => ESLINT_PARITY_NEXTJS_NO_ASSIGN_MODULE_VARIABLE_ID , Self :: EslintParityNextjsNoAsyncClientComponent (_) => ESLINT_PARITY_NEXTJS_NO_ASYNC_CLIENT_COMPONENT_ID , Self :: EslintParityNextjsNoBeforeInteractiveScriptOutsideDocument (_) => ESLINT_PARITY_NEXTJS_NO_BEFORE_INTERACTIVE_SCRIPT_OUTSIDE_DOCUMENT_ID , Self :: EslintParityNextjsNoCssTags (_) => ESLINT_PARITY_NEXTJS_NO_CSS_TAGS_ID , Self :: EslintParityNextjsNoDuplicateHead (_) => ESLINT_PARITY_NEXTJS_NO_DUPLICATE_HEAD_ID , Self :: EslintParityNextjsNoHeadElement (_) => ESLINT_PARITY_NEXTJS_NO_HEAD_ELEMENT_ID , Self :: EslintParityNextjsNoHeadImportInDocument (_) => ESLINT_PARITY_NEXTJS_NO_HEAD_IMPORT_IN_DOCUMENT_ID , Self :: EslintParityNextjsNoHtmlLinkForPages (_) => ESLINT_PARITY_NEXTJS_NO_HTML_LINK_FOR_PAGES_ID , Self :: EslintParityNextjsNoImgElement (_) => ESLINT_PARITY_NEXTJS_NO_IMG_ELEMENT_ID , Self :: EslintParityNextjsNoLocationAssignRelativeDestination (_) => ESLINT_PARITY_NEXTJS_NO_LOCATION_ASSIGN_RELATIVE_DESTINATION_ID , Self :: EslintParityNextjsNoPageCustomFont (_) => ESLINT_PARITY_NEXTJS_NO_PAGE_CUSTOM_FONT_ID , Self :: EslintParityNextjsNoScriptComponentInHead (_) => ESLINT_PARITY_NEXTJS_NO_SCRIPT_COMPONENT_IN_HEAD_ID , Self :: EslintParityNextjsNoStyledJsxInDocument (_) => ESLINT_PARITY_NEXTJS_NO_STYLED_JSX_IN_DOCUMENT_ID , Self :: EslintParityNextjsNoSyncScripts (_) => ESLINT_PARITY_NEXTJS_NO_SYNC_SCRIPTS_ID , Self :: EslintParityNextjsNoTitleInDocumentHead (_) => ESLINT_PARITY_NEXTJS_NO_TITLE_IN_DOCUMENT_HEAD_ID , Self :: EslintParityNextjsNoTypos (_) => ESLINT_PARITY_NEXTJS_NO_TYPOS_ID , Self :: EslintParityNextjsNoUnwantedPolyfillio (_) => ESLINT_PARITY_NEXTJS_NO_UNWANTED_POLYFILLIO_ID , Self :: EslintParityReactExhaustiveDeps (_) => ESLINT_PARITY_REACT_EXHAUSTIVE_DEPS_ID , Self :: EslintParityReactOnlyExportComponents (_) => ESLINT_PARITY_REACT_ONLY_EXPORT_COMPONENTS_ID , Self :: EslintParityReactRulesOfHooks (_) => ESLINT_PARITY_REACT_RULES_OF_HOOKS_ID , Self :: EslintParityReactYouMightNotNeedAnEffectNoAdjustStateOnPropChange (_) => ESLINT_PARITY_REACT_YOU_MIGHT_NOT_NEED_AN_EFFECT_NO_ADJUST_STATE_ON_PROP_CHANGE_ID , Self :: EslintParityReactYouMightNotNeedAnEffectNoChainStateUpdates (_) => ESLINT_PARITY_REACT_YOU_MIGHT_NOT_NEED_AN_EFFECT_NO_CHAIN_STATE_UPDATES_ID , Self :: EslintParityReactYouMightNotNeedAnEffectNoDerivedState (_) => ESLINT_PARITY_REACT_YOU_MIGHT_NOT_NEED_AN_EFFECT_NO_DERIVED_STATE_ID , Self :: EslintParityReactYouMightNotNeedAnEffectNoEventHandler (_) => ESLINT_PARITY_REACT_YOU_MIGHT_NOT_NEED_AN_EFFECT_NO_EVENT_HANDLER_ID , Self :: EslintParityReactYouMightNotNeedAnEffectNoExternalStoreSubscription (_) => ESLINT_PARITY_REACT_YOU_MIGHT_NOT_NEED_AN_EFFECT_NO_EXTERNAL_STORE_SUBSCRIPTION_ID , Self :: EslintParityReactYouMightNotNeedAnEffectNoInitializeState (_) => ESLINT_PARITY_REACT_YOU_MIGHT_NOT_NEED_AN_EFFECT_NO_INITIALIZE_STATE_ID , Self :: EslintParityReactYouMightNotNeedAnEffectNoPassDataToParent (_) => ESLINT_PARITY_REACT_YOU_MIGHT_NOT_NEED_AN_EFFECT_NO_PASS_DATA_TO_PARENT_ID , Self :: EslintParityReactYouMightNotNeedAnEffectNoPassLiveStateToParent (_) => ESLINT_PARITY_REACT_YOU_MIGHT_NOT_NEED_AN_EFFECT_NO_PASS_LIVE_STATE_TO_PARENT_ID , Self :: EslintParityReactYouMightNotNeedAnEffectNoResetAllStateOnPropChange (_) => ESLINT_PARITY_REACT_YOU_MIGHT_NOT_NEED_AN_EFFECT_NO_RESET_ALL_STATE_ON_PROP_CHANGE_ID , Self :: EslintParitySortKeysCustomOrderExportObjectKeys (_) => ESLINT_PARITY_SORT_KEYS_CUSTOM_ORDER_EXPORT_OBJECT_KEYS_ID , Self :: EslintParitySortKeysCustomOrderImportObjectKeys (_) => ESLINT_PARITY_SORT_KEYS_CUSTOM_ORDER_IMPORT_OBJECT_KEYS_ID , Self :: EslintParitySortKeysCustomOrderObjectKeys (_) => ESLINT_PARITY_SORT_KEYS_CUSTOM_ORDER_OBJECT_KEYS_ID , Self :: EslintParitySortKeysCustomOrderTypeKeys (_) => ESLINT_PARITY_SORT_KEYS_CUSTOM_ORDER_TYPE_KEYS_ID , Self :: EslintParitySortKeysFixSortKeysFix (_) => ESLINT_PARITY_SORT_KEYS_FIX_SORT_KEYS_FIX_ID , Self :: EslintParityStorybookAwaitInteractions (_) => ESLINT_PARITY_STORYBOOK_AWAIT_INTERACTIONS_ID , Self :: EslintParityStorybookContextInPlayFunction (_) => ESLINT_PARITY_STORYBOOK_CONTEXT_IN_PLAY_FUNCTION_ID , Self :: EslintParityStorybookCsfComponent (_) => ESLINT_PARITY_STORYBOOK_CSF_COMPONENT_ID , Self :: EslintParityStorybookDefaultExports (_) => ESLINT_PARITY_STORYBOOK_DEFAULT_EXPORTS_ID , Self :: EslintParityStorybookHierarchySeparator (_) => ESLINT_PARITY_STORYBOOK_HIERARCHY_SEPARATOR_ID , Self :: EslintParityStorybookMetaSatisfiesType (_) => ESLINT_PARITY_STORYBOOK_META_SATISFIES_TYPE_ID , Self :: EslintParityStorybookNoRedundantStoryName (_) => ESLINT_PARITY_STORYBOOK_NO_REDUNDANT_STORY_NAME_ID , Self :: EslintParityStorybookNoRendererPackages (_) => ESLINT_PARITY_STORYBOOK_NO_RENDERER_PACKAGES_ID , Self :: EslintParityStorybookNoStoriesOf (_) => ESLINT_PARITY_STORYBOOK_NO_STORIES_OF_ID , Self :: EslintParityStorybookNoTitlePropertyInMeta (_) => ESLINT_PARITY_STORYBOOK_NO_TITLE_PROPERTY_IN_META_ID , Self :: EslintParityStorybookNoUninstalledAddons (_) => ESLINT_PARITY_STORYBOOK_NO_UNINSTALLED_ADDONS_ID , Self :: EslintParityStorybookPreferPascalCase (_) => ESLINT_PARITY_STORYBOOK_PREFER_PASCAL_CASE_ID , Self :: EslintParityStorybookStaticCsfProperties (_) => ESLINT_PARITY_STORYBOOK_STATIC_CSF_PROPERTIES_ID , Self :: EslintParityStorybookStoryExports (_) => ESLINT_PARITY_STORYBOOK_STORY_EXPORTS_ID , Self :: EslintParityStorybookUseStorybookExpect (_) => ESLINT_PARITY_STORYBOOK_USE_STORYBOOK_EXPECT_ID , Self :: EslintParityStorybookUseStorybookTestingLibrary (_) => ESLINT_PARITY_STORYBOOK_USE_STORYBOOK_TESTING_LIBRARY_ID , Self :: EslintParityEslintReactXNoAccessStateInSetstate (_) => ESLINT_PARITY_ESLINT_REACT_X_NO_ACCESS_STATE_IN_SETSTATE_ID , Self :: EslintParityEslintReactXNoArrayIndexKey (_) => ESLINT_PARITY_ESLINT_REACT_X_NO_ARRAY_INDEX_KEY_ID , Self :: EslintParityEslintReactXNoChildrenCount (_) => ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_COUNT_ID , Self :: EslintParityEslintReactXNoChildrenForEach (_) => ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_FOR_EACH_ID , Self :: EslintParityEslintReactXNoChildrenMap (_) => ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_MAP_ID , Self :: EslintParityEslintReactXNoChildrenOnly (_) => ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_ONLY_ID , Self :: EslintParityEslintReactXNoChildrenToArray (_) => ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_TO_ARRAY_ID , Self :: EslintParityEslintReactXNoClassComponent (_) => ESLINT_PARITY_ESLINT_REACT_X_NO_CLASS_COMPONENT_ID , Self :: EslintParityEslintReactXNoCloneElement (_) => ESLINT_PARITY_ESLINT_REACT_X_NO_CLONE_ELEMENT_ID , Self :: EslintParityEslintReactXNoComponentWillMount (_) => ESLINT_PARITY_ESLINT_REACT_X_NO_COMPONENT_WILL_MOUNT_ID , Self :: EslintParityEslintReactXNoComponentWillReceiveProps (_) => ESLINT_PARITY_ESLINT_REACT_X_NO_COMPONENT_WILL_RECEIVE_PROPS_ID , Self :: EslintParityEslintReactXNoComponentWillUpdate (_) => ESLINT_PARITY_ESLINT_REACT_X_NO_COMPONENT_WILL_UPDATE_ID , Self :: EslintParityEslintReactXNoContextProvider (_) => ESLINT_PARITY_ESLINT_REACT_X_NO_CONTEXT_PROVIDER_ID , Self :: EslintParityEslintReactXNoCreateRef (_) => ESLINT_PARITY_ESLINT_REACT_X_NO_CREATE_REF_ID , Self :: EslintParityEslintReactXNoDirectMutationState (_) => ESLINT_PARITY_ESLINT_REACT_X_NO_DIRECT_MUTATION_STATE_ID , Self :: EslintParityEslintReactXNoDuplicateKey (_) => ESLINT_PARITY_ESLINT_REACT_X_NO_DUPLICATE_KEY_ID , Self :: EslintParityEslintReactXNoForwardRef (_) => ESLINT_PARITY_ESLINT_REACT_X_NO_FORWARD_REF_ID , Self :: EslintParityEslintReactXNoMissingComponentDisplayName (_) => ESLINT_PARITY_ESLINT_REACT_X_NO_MISSING_COMPONENT_DISPLAY_NAME_ID , Self :: EslintParityEslintReactXNoMissingContextDisplayName (_) => ESLINT_PARITY_ESLINT_REACT_X_NO_MISSING_CONTEXT_DISPLAY_NAME_ID , Self :: EslintParityEslintReactXNoMissingKey (_) => ESLINT_PARITY_ESLINT_REACT_X_NO_MISSING_KEY_ID , Self :: EslintParityEslintReactXNoMisusedCaptureOwnerStack (_) => ESLINT_PARITY_ESLINT_REACT_X_NO_MISUSED_CAPTURE_OWNER_STACK_ID , Self :: EslintParityEslintReactXNoNestedComponentDefinitions (_) => ESLINT_PARITY_ESLINT_REACT_X_NO_NESTED_COMPONENT_DEFINITIONS_ID , Self :: EslintParityEslintReactXNoNestedLazyComponentDeclarations (_) => ESLINT_PARITY_ESLINT_REACT_X_NO_NESTED_LAZY_COMPONENT_DECLARATIONS_ID , Self :: EslintParityEslintReactXNoSetStateInComponentDidMount (_) => ESLINT_PARITY_ESLINT_REACT_X_NO_SET_STATE_IN_COMPONENT_DID_MOUNT_ID , Self :: EslintParityEslintReactXNoSetStateInComponentDidUpdate (_) => ESLINT_PARITY_ESLINT_REACT_X_NO_SET_STATE_IN_COMPONENT_DID_UPDATE_ID , Self :: EslintParityEslintReactXNoSetStateInComponentWillUpdate (_) => ESLINT_PARITY_ESLINT_REACT_X_NO_SET_STATE_IN_COMPONENT_WILL_UPDATE_ID , Self :: EslintParityEslintReactXNoUnnecessaryUsePrefix (_) => ESLINT_PARITY_ESLINT_REACT_X_NO_UNNECESSARY_USE_PREFIX_ID , Self :: EslintParityEslintReactXNoUnsafeComponentWillMount (_) => ESLINT_PARITY_ESLINT_REACT_X_NO_UNSAFE_COMPONENT_WILL_MOUNT_ID , Self :: EslintParityEslintReactXNoUnsafeComponentWillReceiveProps (_) => ESLINT_PARITY_ESLINT_REACT_X_NO_UNSAFE_COMPONENT_WILL_RECEIVE_PROPS_ID , Self :: EslintParityEslintReactXNoUnsafeComponentWillUpdate (_) => ESLINT_PARITY_ESLINT_REACT_X_NO_UNSAFE_COMPONENT_WILL_UPDATE_ID , Self :: EslintParityEslintReactXNoUnstableContextValue (_) => ESLINT_PARITY_ESLINT_REACT_X_NO_UNSTABLE_CONTEXT_VALUE_ID , Self :: EslintParityEslintReactXNoUnstableDefaultProps (_) => ESLINT_PARITY_ESLINT_REACT_X_NO_UNSTABLE_DEFAULT_PROPS_ID , Self :: EslintParityEslintReactXNoUnusedClassComponentMembers (_) => ESLINT_PARITY_ESLINT_REACT_X_NO_UNUSED_CLASS_COMPONENT_MEMBERS_ID , Self :: EslintParityEslintReactXNoUnusedState (_) => ESLINT_PARITY_ESLINT_REACT_X_NO_UNUSED_STATE_ID , Self :: EslintParityEslintReactXNoUseContext (_) => ESLINT_PARITY_ESLINT_REACT_X_NO_USE_CONTEXT_ID }
     }
     pub fn name(&self) -> &'static str {
         RULE_NAMES[self.id()]
@@ -8541,6 +6623,12 @@ impl RuleEnum {
             }
             Self::EslintParityExpoPreferBoxShadow(_) => EslintParityExpoPreferBoxShadow::CATEGORY,
             Self::EslintParityExpoUseDomExports(_) => EslintParityExpoUseDomExports::CATEGORY,
+            Self::EslintParityImportDynamicImportChunkname(_) => {
+                EslintParityImportDynamicImportChunkname::CATEGORY
+            }
+            Self::EslintParityImportXDynamicImportChunkname(_) => {
+                EslintParityImportXDynamicImportChunkname::CATEGORY
+            }
             Self::EslintParityJsxA11YAccessibleEmoji(_) => {
                 EslintParityJsxA11YAccessibleEmoji::CATEGORY
             }
@@ -8754,8 +6842,37 @@ impl RuleEnum {
             Self::EslintParityNextjsNoUnwantedPolyfillio(_) => {
                 EslintParityNextjsNoUnwantedPolyfillio::CATEGORY
             }
+            Self::EslintParityReactExhaustiveDeps(_) => EslintParityReactExhaustiveDeps::CATEGORY,
             Self::EslintParityReactOnlyExportComponents(_) => {
                 EslintParityReactOnlyExportComponents::CATEGORY
+            }
+            Self::EslintParityReactRulesOfHooks(_) => EslintParityReactRulesOfHooks::CATEGORY,
+            Self::EslintParityReactYouMightNotNeedAnEffectNoAdjustStateOnPropChange(_) => {
+                EslintParityReactYouMightNotNeedAnEffectNoAdjustStateOnPropChange::CATEGORY
+            }
+            Self::EslintParityReactYouMightNotNeedAnEffectNoChainStateUpdates(_) => {
+                EslintParityReactYouMightNotNeedAnEffectNoChainStateUpdates::CATEGORY
+            }
+            Self::EslintParityReactYouMightNotNeedAnEffectNoDerivedState(_) => {
+                EslintParityReactYouMightNotNeedAnEffectNoDerivedState::CATEGORY
+            }
+            Self::EslintParityReactYouMightNotNeedAnEffectNoEventHandler(_) => {
+                EslintParityReactYouMightNotNeedAnEffectNoEventHandler::CATEGORY
+            }
+            Self::EslintParityReactYouMightNotNeedAnEffectNoExternalStoreSubscription(_) => {
+                EslintParityReactYouMightNotNeedAnEffectNoExternalStoreSubscription::CATEGORY
+            }
+            Self::EslintParityReactYouMightNotNeedAnEffectNoInitializeState(_) => {
+                EslintParityReactYouMightNotNeedAnEffectNoInitializeState::CATEGORY
+            }
+            Self::EslintParityReactYouMightNotNeedAnEffectNoPassDataToParent(_) => {
+                EslintParityReactYouMightNotNeedAnEffectNoPassDataToParent::CATEGORY
+            }
+            Self::EslintParityReactYouMightNotNeedAnEffectNoPassLiveStateToParent(_) => {
+                EslintParityReactYouMightNotNeedAnEffectNoPassLiveStateToParent::CATEGORY
+            }
+            Self::EslintParityReactYouMightNotNeedAnEffectNoResetAllStateOnPropChange(_) => {
+                EslintParityReactYouMightNotNeedAnEffectNoResetAllStateOnPropChange::CATEGORY
             }
             Self::EslintParitySortKeysCustomOrderExportObjectKeys(_) => {
                 EslintParitySortKeysCustomOrderExportObjectKeys::CATEGORY
@@ -10490,6 +8607,12 @@ impl RuleEnum {
             }
             Self::EslintParityExpoPreferBoxShadow(_) => EslintParityExpoPreferBoxShadow::FIX,
             Self::EslintParityExpoUseDomExports(_) => EslintParityExpoUseDomExports::FIX,
+            Self::EslintParityImportDynamicImportChunkname(_) => {
+                EslintParityImportDynamicImportChunkname::FIX
+            }
+            Self::EslintParityImportXDynamicImportChunkname(_) => {
+                EslintParityImportXDynamicImportChunkname::FIX
+            }
             Self::EslintParityJsxA11YAccessibleEmoji(_) => EslintParityJsxA11YAccessibleEmoji::FIX,
             Self::EslintParityJsxA11YAltText(_) => EslintParityJsxA11YAltText::FIX,
             Self::EslintParityJsxA11YAnchorAmbiguousText(_) => {
@@ -10689,8 +8812,37 @@ impl RuleEnum {
             Self::EslintParityNextjsNoUnwantedPolyfillio(_) => {
                 EslintParityNextjsNoUnwantedPolyfillio::FIX
             }
+            Self::EslintParityReactExhaustiveDeps(_) => EslintParityReactExhaustiveDeps::FIX,
             Self::EslintParityReactOnlyExportComponents(_) => {
                 EslintParityReactOnlyExportComponents::FIX
+            }
+            Self::EslintParityReactRulesOfHooks(_) => EslintParityReactRulesOfHooks::FIX,
+            Self::EslintParityReactYouMightNotNeedAnEffectNoAdjustStateOnPropChange(_) => {
+                EslintParityReactYouMightNotNeedAnEffectNoAdjustStateOnPropChange::FIX
+            }
+            Self::EslintParityReactYouMightNotNeedAnEffectNoChainStateUpdates(_) => {
+                EslintParityReactYouMightNotNeedAnEffectNoChainStateUpdates::FIX
+            }
+            Self::EslintParityReactYouMightNotNeedAnEffectNoDerivedState(_) => {
+                EslintParityReactYouMightNotNeedAnEffectNoDerivedState::FIX
+            }
+            Self::EslintParityReactYouMightNotNeedAnEffectNoEventHandler(_) => {
+                EslintParityReactYouMightNotNeedAnEffectNoEventHandler::FIX
+            }
+            Self::EslintParityReactYouMightNotNeedAnEffectNoExternalStoreSubscription(_) => {
+                EslintParityReactYouMightNotNeedAnEffectNoExternalStoreSubscription::FIX
+            }
+            Self::EslintParityReactYouMightNotNeedAnEffectNoInitializeState(_) => {
+                EslintParityReactYouMightNotNeedAnEffectNoInitializeState::FIX
+            }
+            Self::EslintParityReactYouMightNotNeedAnEffectNoPassDataToParent(_) => {
+                EslintParityReactYouMightNotNeedAnEffectNoPassDataToParent::FIX
+            }
+            Self::EslintParityReactYouMightNotNeedAnEffectNoPassLiveStateToParent(_) => {
+                EslintParityReactYouMightNotNeedAnEffectNoPassLiveStateToParent::FIX
+            }
+            Self::EslintParityReactYouMightNotNeedAnEffectNoResetAllStateOnPropChange(_) => {
+                EslintParityReactYouMightNotNeedAnEffectNoResetAllStateOnPropChange::FIX
             }
             Self::EslintParitySortKeysCustomOrderExportObjectKeys(_) => {
                 EslintParitySortKeysCustomOrderExportObjectKeys::FIX
@@ -12821,6 +10973,12 @@ impl RuleEnum {
             Self::EslintParityExpoUseDomExports(_) => {
                 EslintParityExpoUseDomExports::documentation()
             }
+            Self::EslintParityImportDynamicImportChunkname(_) => {
+                EslintParityImportDynamicImportChunkname::documentation()
+            }
+            Self::EslintParityImportXDynamicImportChunkname(_) => {
+                EslintParityImportXDynamicImportChunkname::documentation()
+            }
             Self::EslintParityJsxA11YAccessibleEmoji(_) => {
                 EslintParityJsxA11YAccessibleEmoji::documentation()
             }
@@ -13057,8 +11215,41 @@ impl RuleEnum {
             Self::EslintParityNextjsNoUnwantedPolyfillio(_) => {
                 EslintParityNextjsNoUnwantedPolyfillio::documentation()
             }
+            Self::EslintParityReactExhaustiveDeps(_) => {
+                EslintParityReactExhaustiveDeps::documentation()
+            }
             Self::EslintParityReactOnlyExportComponents(_) => {
                 EslintParityReactOnlyExportComponents::documentation()
+            }
+            Self::EslintParityReactRulesOfHooks(_) => {
+                EslintParityReactRulesOfHooks::documentation()
+            }
+            Self::EslintParityReactYouMightNotNeedAnEffectNoAdjustStateOnPropChange(_) => {
+                EslintParityReactYouMightNotNeedAnEffectNoAdjustStateOnPropChange::documentation()
+            }
+            Self::EslintParityReactYouMightNotNeedAnEffectNoChainStateUpdates(_) => {
+                EslintParityReactYouMightNotNeedAnEffectNoChainStateUpdates::documentation()
+            }
+            Self::EslintParityReactYouMightNotNeedAnEffectNoDerivedState(_) => {
+                EslintParityReactYouMightNotNeedAnEffectNoDerivedState::documentation()
+            }
+            Self::EslintParityReactYouMightNotNeedAnEffectNoEventHandler(_) => {
+                EslintParityReactYouMightNotNeedAnEffectNoEventHandler::documentation()
+            }
+            Self::EslintParityReactYouMightNotNeedAnEffectNoExternalStoreSubscription(_) => {
+                EslintParityReactYouMightNotNeedAnEffectNoExternalStoreSubscription::documentation()
+            }
+            Self::EslintParityReactYouMightNotNeedAnEffectNoInitializeState(_) => {
+                EslintParityReactYouMightNotNeedAnEffectNoInitializeState::documentation()
+            }
+            Self::EslintParityReactYouMightNotNeedAnEffectNoPassDataToParent(_) => {
+                EslintParityReactYouMightNotNeedAnEffectNoPassDataToParent::documentation()
+            }
+            Self::EslintParityReactYouMightNotNeedAnEffectNoPassLiveStateToParent(_) => {
+                EslintParityReactYouMightNotNeedAnEffectNoPassLiveStateToParent::documentation()
+            }
+            Self::EslintParityReactYouMightNotNeedAnEffectNoResetAllStateOnPropChange(_) => {
+                EslintParityReactYouMightNotNeedAnEffectNoResetAllStateOnPropChange::documentation()
             }
             Self::EslintParitySortKeysCustomOrderExportObjectKeys(_) => {
                 EslintParitySortKeysCustomOrderExportObjectKeys::documentation()
@@ -16808,6 +14999,14 @@ impl RuleEnum {
                 EslintParityExpoUseDomExports::config_schema(generator)
                     .or_else(|| EslintParityExpoUseDomExports::schema(generator))
             }
+            Self::EslintParityImportDynamicImportChunkname(_) => {
+                EslintParityImportDynamicImportChunkname::config_schema(generator)
+                    .or_else(|| EslintParityImportDynamicImportChunkname::schema(generator))
+            }
+            Self::EslintParityImportXDynamicImportChunkname(_) => {
+                EslintParityImportXDynamicImportChunkname::config_schema(generator)
+                    .or_else(|| EslintParityImportXDynamicImportChunkname::schema(generator))
+            }
             Self::EslintParityJsxA11YAccessibleEmoji(_) => {
                 EslintParityJsxA11YAccessibleEmoji::config_schema(generator)
                     .or_else(|| EslintParityJsxA11YAccessibleEmoji::schema(generator))
@@ -17188,9 +15387,91 @@ impl RuleEnum {
                 EslintParityNextjsNoUnwantedPolyfillio::config_schema(generator)
                     .or_else(|| EslintParityNextjsNoUnwantedPolyfillio::schema(generator))
             }
+            Self::EslintParityReactExhaustiveDeps(_) => {
+                EslintParityReactExhaustiveDeps::config_schema(generator)
+                    .or_else(|| EslintParityReactExhaustiveDeps::schema(generator))
+            }
             Self::EslintParityReactOnlyExportComponents(_) => {
                 EslintParityReactOnlyExportComponents::config_schema(generator)
                     .or_else(|| EslintParityReactOnlyExportComponents::schema(generator))
+            }
+            Self::EslintParityReactRulesOfHooks(_) => {
+                EslintParityReactRulesOfHooks::config_schema(generator)
+                    .or_else(|| EslintParityReactRulesOfHooks::schema(generator))
+            }
+            Self::EslintParityReactYouMightNotNeedAnEffectNoAdjustStateOnPropChange(_) => {
+                EslintParityReactYouMightNotNeedAnEffectNoAdjustStateOnPropChange::config_schema(
+                    generator,
+                )
+                .or_else(|| {
+                    EslintParityReactYouMightNotNeedAnEffectNoAdjustStateOnPropChange::schema(
+                        generator,
+                    )
+                })
+            }
+            Self::EslintParityReactYouMightNotNeedAnEffectNoChainStateUpdates(_) => {
+                EslintParityReactYouMightNotNeedAnEffectNoChainStateUpdates::config_schema(
+                    generator,
+                )
+                .or_else(|| {
+                    EslintParityReactYouMightNotNeedAnEffectNoChainStateUpdates::schema(generator)
+                })
+            }
+            Self::EslintParityReactYouMightNotNeedAnEffectNoDerivedState(_) => {
+                EslintParityReactYouMightNotNeedAnEffectNoDerivedState::config_schema(generator)
+                    .or_else(|| {
+                        EslintParityReactYouMightNotNeedAnEffectNoDerivedState::schema(generator)
+                    })
+            }
+            Self::EslintParityReactYouMightNotNeedAnEffectNoEventHandler(_) => {
+                EslintParityReactYouMightNotNeedAnEffectNoEventHandler::config_schema(generator)
+                    .or_else(|| {
+                        EslintParityReactYouMightNotNeedAnEffectNoEventHandler::schema(generator)
+                    })
+            }
+            Self::EslintParityReactYouMightNotNeedAnEffectNoExternalStoreSubscription(_) => {
+                EslintParityReactYouMightNotNeedAnEffectNoExternalStoreSubscription::config_schema(
+                    generator,
+                )
+                .or_else(|| {
+                    EslintParityReactYouMightNotNeedAnEffectNoExternalStoreSubscription::schema(
+                        generator,
+                    )
+                })
+            }
+            Self::EslintParityReactYouMightNotNeedAnEffectNoInitializeState(_) => {
+                EslintParityReactYouMightNotNeedAnEffectNoInitializeState::config_schema(generator)
+                    .or_else(|| {
+                        EslintParityReactYouMightNotNeedAnEffectNoInitializeState::schema(generator)
+                    })
+            }
+            Self::EslintParityReactYouMightNotNeedAnEffectNoPassDataToParent(_) => {
+                EslintParityReactYouMightNotNeedAnEffectNoPassDataToParent::config_schema(generator)
+                    .or_else(|| {
+                        EslintParityReactYouMightNotNeedAnEffectNoPassDataToParent::schema(
+                            generator,
+                        )
+                    })
+            }
+            Self::EslintParityReactYouMightNotNeedAnEffectNoPassLiveStateToParent(_) => {
+                EslintParityReactYouMightNotNeedAnEffectNoPassLiveStateToParent::config_schema(
+                    generator,
+                )
+                .or_else(|| {
+                    EslintParityReactYouMightNotNeedAnEffectNoPassLiveStateToParent::schema(
+                        generator,
+                    )
+                })
+            }
+            Self::EslintParityReactYouMightNotNeedAnEffectNoResetAllStateOnPropChange(_) => {
+                EslintParityReactYouMightNotNeedAnEffectNoResetAllStateOnPropChange::config_schema(
+                    generator,
+                )
+                .or_else(|| {
+                    EslintParityReactYouMightNotNeedAnEffectNoResetAllStateOnPropChange::schema(
+                        generator,
+                    )
+                })
             }
             Self::EslintParitySortKeysCustomOrderExportObjectKeys(_) => {
                 EslintParitySortKeysCustomOrderExportObjectKeys::config_schema(generator)
@@ -18904,6 +17185,12 @@ impl RuleEnum {
             }
             Self::EslintParityExpoPreferBoxShadow(_) => EslintParityExpoPreferBoxShadow::PLUGIN,
             Self::EslintParityExpoUseDomExports(_) => EslintParityExpoUseDomExports::PLUGIN,
+            Self::EslintParityImportDynamicImportChunkname(_) => {
+                EslintParityImportDynamicImportChunkname::PLUGIN
+            }
+            Self::EslintParityImportXDynamicImportChunkname(_) => {
+                EslintParityImportXDynamicImportChunkname::PLUGIN
+            }
             Self::EslintParityJsxA11YAccessibleEmoji(_) => {
                 EslintParityJsxA11YAccessibleEmoji::PLUGIN
             }
@@ -19111,8 +17398,37 @@ impl RuleEnum {
             Self::EslintParityNextjsNoUnwantedPolyfillio(_) => {
                 EslintParityNextjsNoUnwantedPolyfillio::PLUGIN
             }
+            Self::EslintParityReactExhaustiveDeps(_) => EslintParityReactExhaustiveDeps::PLUGIN,
             Self::EslintParityReactOnlyExportComponents(_) => {
                 EslintParityReactOnlyExportComponents::PLUGIN
+            }
+            Self::EslintParityReactRulesOfHooks(_) => EslintParityReactRulesOfHooks::PLUGIN,
+            Self::EslintParityReactYouMightNotNeedAnEffectNoAdjustStateOnPropChange(_) => {
+                EslintParityReactYouMightNotNeedAnEffectNoAdjustStateOnPropChange::PLUGIN
+            }
+            Self::EslintParityReactYouMightNotNeedAnEffectNoChainStateUpdates(_) => {
+                EslintParityReactYouMightNotNeedAnEffectNoChainStateUpdates::PLUGIN
+            }
+            Self::EslintParityReactYouMightNotNeedAnEffectNoDerivedState(_) => {
+                EslintParityReactYouMightNotNeedAnEffectNoDerivedState::PLUGIN
+            }
+            Self::EslintParityReactYouMightNotNeedAnEffectNoEventHandler(_) => {
+                EslintParityReactYouMightNotNeedAnEffectNoEventHandler::PLUGIN
+            }
+            Self::EslintParityReactYouMightNotNeedAnEffectNoExternalStoreSubscription(_) => {
+                EslintParityReactYouMightNotNeedAnEffectNoExternalStoreSubscription::PLUGIN
+            }
+            Self::EslintParityReactYouMightNotNeedAnEffectNoInitializeState(_) => {
+                EslintParityReactYouMightNotNeedAnEffectNoInitializeState::PLUGIN
+            }
+            Self::EslintParityReactYouMightNotNeedAnEffectNoPassDataToParent(_) => {
+                EslintParityReactYouMightNotNeedAnEffectNoPassDataToParent::PLUGIN
+            }
+            Self::EslintParityReactYouMightNotNeedAnEffectNoPassLiveStateToParent(_) => {
+                EslintParityReactYouMightNotNeedAnEffectNoPassLiveStateToParent::PLUGIN
+            }
+            Self::EslintParityReactYouMightNotNeedAnEffectNoResetAllStateOnPropChange(_) => {
+                EslintParityReactYouMightNotNeedAnEffectNoResetAllStateOnPropChange::PLUGIN
             }
             Self::EslintParitySortKeysCustomOrderExportObjectKeys(_) => {
                 EslintParitySortKeysCustomOrderExportObjectKeys::PLUGIN
@@ -19282,7 +17598,7 @@ impl RuleEnum {
         &self,
         value: serde_json::Value,
     ) -> Result<Self, serde_json::error::Error> {
-        match self { Self :: ImportConsistentTypeSpecifierStyle (_) => Ok (Self :: ImportConsistentTypeSpecifierStyle (ImportConsistentTypeSpecifierStyle :: from_configuration (value) ?)) , Self :: ImportExtensions (_) => Ok (Self :: ImportExtensions (ImportExtensions :: from_configuration (value) ?)) , Self :: ImportFirst (_) => Ok (Self :: ImportFirst (ImportFirst :: from_configuration (value) ?)) , Self :: ImportMaxDependencies (_) => Ok (Self :: ImportMaxDependencies (ImportMaxDependencies :: from_configuration (value) ?)) , Self :: ImportNamespace (_) => Ok (Self :: ImportNamespace (ImportNamespace :: from_configuration (value) ?)) , Self :: ImportNewlineAfterImport (_) => Ok (Self :: ImportNewlineAfterImport (ImportNewlineAfterImport :: from_configuration (value) ?)) , Self :: ImportNoAbsolutePath (_) => Ok (Self :: ImportNoAbsolutePath (ImportNoAbsolutePath :: from_configuration (value) ?)) , Self :: ImportNoAnonymousDefaultExport (_) => Ok (Self :: ImportNoAnonymousDefaultExport (ImportNoAnonymousDefaultExport :: from_configuration (value) ?)) , Self :: ImportNoCommonjs (_) => Ok (Self :: ImportNoCommonjs (ImportNoCommonjs :: from_configuration (value) ?)) , Self :: ImportNoCycle (_) => Ok (Self :: ImportNoCycle (ImportNoCycle :: from_configuration (value) ?)) , Self :: ImportNoDuplicates (_) => Ok (Self :: ImportNoDuplicates (ImportNoDuplicates :: from_configuration (value) ?)) , Self :: ImportNoDynamicRequire (_) => Ok (Self :: ImportNoDynamicRequire (ImportNoDynamicRequire :: from_configuration (value) ?)) , Self :: ImportNoNamespace (_) => Ok (Self :: ImportNoNamespace (ImportNoNamespace :: from_configuration (value) ?)) , Self :: ImportNoNodejsModules (_) => Ok (Self :: ImportNoNodejsModules (ImportNoNodejsModules :: from_configuration (value) ?)) , Self :: ImportNoUnassignedImport (_) => Ok (Self :: ImportNoUnassignedImport (ImportNoUnassignedImport :: from_configuration (value) ?)) , Self :: ImportPreferDefaultExport (_) => Ok (Self :: ImportPreferDefaultExport (ImportPreferDefaultExport :: from_configuration (value) ?)) , Self :: EslintAccessorPairs (_) => Ok (Self :: EslintAccessorPairs (EslintAccessorPairs :: from_configuration (value) ?)) , Self :: EslintArrayCallbackReturn (_) => Ok (Self :: EslintArrayCallbackReturn (EslintArrayCallbackReturn :: from_configuration (value) ?)) , Self :: EslintArrowBodyStyle (_) => Ok (Self :: EslintArrowBodyStyle (EslintArrowBodyStyle :: from_configuration (value) ?)) , Self :: EslintCapitalizedComments (_) => Ok (Self :: EslintCapitalizedComments (EslintCapitalizedComments :: from_configuration (value) ?)) , Self :: EslintClassMethodsUseThis (_) => Ok (Self :: EslintClassMethodsUseThis (EslintClassMethodsUseThis :: from_configuration (value) ?)) , Self :: EslintComplexity (_) => Ok (Self :: EslintComplexity (EslintComplexity :: from_configuration (value) ?)) , Self :: EslintCurly (_) => Ok (Self :: EslintCurly (EslintCurly :: from_configuration (value) ?)) , Self :: EslintDefaultCase (_) => Ok (Self :: EslintDefaultCase (EslintDefaultCase :: from_configuration (value) ?)) , Self :: EslintEqeqeq (_) => Ok (Self :: EslintEqeqeq (EslintEqeqeq :: from_configuration (value) ?)) , Self :: EslintFuncNameMatching (_) => Ok (Self :: EslintFuncNameMatching (EslintFuncNameMatching :: from_configuration (value) ?)) , Self :: EslintFuncNames (_) => Ok (Self :: EslintFuncNames (EslintFuncNames :: from_configuration (value) ?)) , Self :: EslintFuncStyle (_) => Ok (Self :: EslintFuncStyle (EslintFuncStyle :: from_configuration (value) ?)) , Self :: EslintGetterReturn (_) => Ok (Self :: EslintGetterReturn (EslintGetterReturn :: from_configuration (value) ?)) , Self :: EslintGroupedAccessorPairs (_) => Ok (Self :: EslintGroupedAccessorPairs (EslintGroupedAccessorPairs :: from_configuration (value) ?)) , Self :: EslintIdDenylist (_) => Ok (Self :: EslintIdDenylist (EslintIdDenylist :: from_configuration (value) ?)) , Self :: EslintIdLength (_) => Ok (Self :: EslintIdLength (EslintIdLength :: from_configuration (value) ?)) , Self :: EslintIdMatch (_) => Ok (Self :: EslintIdMatch (EslintIdMatch :: from_configuration (value) ?)) , Self :: EslintInitDeclarations (_) => Ok (Self :: EslintInitDeclarations (EslintInitDeclarations :: from_configuration (value) ?)) , Self :: EslintLogicalAssignmentOperators (_) => Ok (Self :: EslintLogicalAssignmentOperators (EslintLogicalAssignmentOperators :: from_configuration (value) ?)) , Self :: EslintMaxClassesPerFile (_) => Ok (Self :: EslintMaxClassesPerFile (EslintMaxClassesPerFile :: from_configuration (value) ?)) , Self :: EslintMaxDepth (_) => Ok (Self :: EslintMaxDepth (EslintMaxDepth :: from_configuration (value) ?)) , Self :: EslintMaxLines (_) => Ok (Self :: EslintMaxLines (EslintMaxLines :: from_configuration (value) ?)) , Self :: EslintMaxLinesPerFunction (_) => Ok (Self :: EslintMaxLinesPerFunction (EslintMaxLinesPerFunction :: from_configuration (value) ?)) , Self :: EslintMaxNestedCallbacks (_) => Ok (Self :: EslintMaxNestedCallbacks (EslintMaxNestedCallbacks :: from_configuration (value) ?)) , Self :: EslintMaxParams (_) => Ok (Self :: EslintMaxParams (EslintMaxParams :: from_configuration (value) ?)) , Self :: EslintMaxStatements (_) => Ok (Self :: EslintMaxStatements (EslintMaxStatements :: from_configuration (value) ?)) , Self :: EslintNewCap (_) => Ok (Self :: EslintNewCap (EslintNewCap :: from_configuration (value) ?)) , Self :: EslintNoBitwise (_) => Ok (Self :: EslintNoBitwise (EslintNoBitwise :: from_configuration (value) ?)) , Self :: EslintNoCondAssign (_) => Ok (Self :: EslintNoCondAssign (EslintNoCondAssign :: from_configuration (value) ?)) , Self :: EslintNoConsole (_) => Ok (Self :: EslintNoConsole (EslintNoConsole :: from_configuration (value) ?)) , Self :: EslintNoConstantBinaryExpression (_) => Ok (Self :: EslintNoConstantBinaryExpression (EslintNoConstantBinaryExpression :: from_configuration (value) ?)) , Self :: EslintNoConstantCondition (_) => Ok (Self :: EslintNoConstantCondition (EslintNoConstantCondition :: from_configuration (value) ?)) , Self :: EslintNoDuplicateImports (_) => Ok (Self :: EslintNoDuplicateImports (EslintNoDuplicateImports :: from_configuration (value) ?)) , Self :: EslintNoElseReturn (_) => Ok (Self :: EslintNoElseReturn (EslintNoElseReturn :: from_configuration (value) ?)) , Self :: EslintNoEmpty (_) => Ok (Self :: EslintNoEmpty (EslintNoEmpty :: from_configuration (value) ?)) , Self :: EslintNoEmptyFunction (_) => Ok (Self :: EslintNoEmptyFunction (EslintNoEmptyFunction :: from_configuration (value) ?)) , Self :: EslintNoEmptyPattern (_) => Ok (Self :: EslintNoEmptyPattern (EslintNoEmptyPattern :: from_configuration (value) ?)) , Self :: EslintNoEval (_) => Ok (Self :: EslintNoEval (EslintNoEval :: from_configuration (value) ?)) , Self :: EslintNoExtendNative (_) => Ok (Self :: EslintNoExtendNative (EslintNoExtendNative :: from_configuration (value) ?)) , Self :: EslintNoExtraBooleanCast (_) => Ok (Self :: EslintNoExtraBooleanCast (EslintNoExtraBooleanCast :: from_configuration (value) ?)) , Self :: EslintNoFallthrough (_) => Ok (Self :: EslintNoFallthrough (EslintNoFallthrough :: from_configuration (value) ?)) , Self :: EslintNoGlobalAssign (_) => Ok (Self :: EslintNoGlobalAssign (EslintNoGlobalAssign :: from_configuration (value) ?)) , Self :: EslintNoImplicitCoercion (_) => Ok (Self :: EslintNoImplicitCoercion (EslintNoImplicitCoercion :: from_configuration (value) ?)) , Self :: EslintNoImplicitGlobals (_) => Ok (Self :: EslintNoImplicitGlobals (EslintNoImplicitGlobals :: from_configuration (value) ?)) , Self :: EslintNoInlineComments (_) => Ok (Self :: EslintNoInlineComments (EslintNoInlineComments :: from_configuration (value) ?)) , Self :: EslintNoInnerDeclarations (_) => Ok (Self :: EslintNoInnerDeclarations (EslintNoInnerDeclarations :: from_configuration (value) ?)) , Self :: EslintNoInvalidRegexp (_) => Ok (Self :: EslintNoInvalidRegexp (EslintNoInvalidRegexp :: from_configuration (value) ?)) , Self :: EslintNoIrregularWhitespace (_) => Ok (Self :: EslintNoIrregularWhitespace (EslintNoIrregularWhitespace :: from_configuration (value) ?)) , Self :: EslintNoLabels (_) => Ok (Self :: EslintNoLabels (EslintNoLabels :: from_configuration (value) ?)) , Self :: EslintNoMagicNumbers (_) => Ok (Self :: EslintNoMagicNumbers (EslintNoMagicNumbers :: from_configuration (value) ?)) , Self :: EslintNoMisleadingCharacterClass (_) => Ok (Self :: EslintNoMisleadingCharacterClass (EslintNoMisleadingCharacterClass :: from_configuration (value) ?)) , Self :: EslintNoMultiAssign (_) => Ok (Self :: EslintNoMultiAssign (EslintNoMultiAssign :: from_configuration (value) ?)) , Self :: EslintNoParamReassign (_) => Ok (Self :: EslintNoParamReassign (EslintNoParamReassign :: from_configuration (value) ?)) , Self :: EslintNoPlusplus (_) => Ok (Self :: EslintNoPlusplus (EslintNoPlusplus :: from_configuration (value) ?)) , Self :: EslintNoPromiseExecutorReturn (_) => Ok (Self :: EslintNoPromiseExecutorReturn (EslintNoPromiseExecutorReturn :: from_configuration (value) ?)) , Self :: EslintNoRedeclare (_) => Ok (Self :: EslintNoRedeclare (EslintNoRedeclare :: from_configuration (value) ?)) , Self :: EslintNoRestrictedExports (_) => Ok (Self :: EslintNoRestrictedExports (EslintNoRestrictedExports :: from_configuration (value) ?)) , Self :: EslintNoRestrictedGlobals (_) => Ok (Self :: EslintNoRestrictedGlobals (EslintNoRestrictedGlobals :: from_configuration (value) ?)) , Self :: EslintNoRestrictedImports (_) => Ok (Self :: EslintNoRestrictedImports (EslintNoRestrictedImports :: from_configuration (value) ?)) , Self :: EslintNoRestrictedProperties (_) => Ok (Self :: EslintNoRestrictedProperties (EslintNoRestrictedProperties :: from_configuration (value) ?)) , Self :: EslintNoReturnAssign (_) => Ok (Self :: EslintNoReturnAssign (EslintNoReturnAssign :: from_configuration (value) ?)) , Self :: EslintNoSelfAssign (_) => Ok (Self :: EslintNoSelfAssign (EslintNoSelfAssign :: from_configuration (value) ?)) , Self :: EslintNoSequences (_) => Ok (Self :: EslintNoSequences (EslintNoSequences :: from_configuration (value) ?)) , Self :: EslintNoShadow (_) => Ok (Self :: EslintNoShadow (EslintNoShadow :: from_configuration (value) ?)) , Self :: EslintNoShadowRestrictedNames (_) => Ok (Self :: EslintNoShadowRestrictedNames (EslintNoShadowRestrictedNames :: from_configuration (value) ?)) , Self :: EslintNoUndef (_) => Ok (Self :: EslintNoUndef (EslintNoUndef :: from_configuration (value) ?)) , Self :: EslintNoUnderscoreDangle (_) => Ok (Self :: EslintNoUnderscoreDangle (EslintNoUnderscoreDangle :: from_configuration (value) ?)) , Self :: EslintNoUnmodifiedLoopCondition (_) => Ok (Self :: EslintNoUnmodifiedLoopCondition (EslintNoUnmodifiedLoopCondition :: from_configuration (value) ?)) , Self :: EslintNoUnneededTernary (_) => Ok (Self :: EslintNoUnneededTernary (EslintNoUnneededTernary :: from_configuration (value) ?)) , Self :: EslintNoUnreachableLoop (_) => Ok (Self :: EslintNoUnreachableLoop (EslintNoUnreachableLoop :: from_configuration (value) ?)) , Self :: EslintNoUnsafeNegation (_) => Ok (Self :: EslintNoUnsafeNegation (EslintNoUnsafeNegation :: from_configuration (value) ?)) , Self :: EslintNoUnsafeOptionalChaining (_) => Ok (Self :: EslintNoUnsafeOptionalChaining (EslintNoUnsafeOptionalChaining :: from_configuration (value) ?)) , Self :: EslintNoUnusedExpressions (_) => Ok (Self :: EslintNoUnusedExpressions (EslintNoUnusedExpressions :: from_configuration (value) ?)) , Self :: EslintNoUnusedVars (_) => Ok (Self :: EslintNoUnusedVars (EslintNoUnusedVars :: from_configuration (value) ?)) , Self :: EslintNoUseBeforeDefine (_) => Ok (Self :: EslintNoUseBeforeDefine (EslintNoUseBeforeDefine :: from_configuration (value) ?)) , Self :: EslintNoUselessComputedKey (_) => Ok (Self :: EslintNoUselessComputedKey (EslintNoUselessComputedKey :: from_configuration (value) ?)) , Self :: EslintNoUselessEscape (_) => Ok (Self :: EslintNoUselessEscape (EslintNoUselessEscape :: from_configuration (value) ?)) , Self :: EslintNoUselessRename (_) => Ok (Self :: EslintNoUselessRename (EslintNoUselessRename :: from_configuration (value) ?)) , Self :: EslintNoVoid (_) => Ok (Self :: EslintNoVoid (EslintNoVoid :: from_configuration (value) ?)) , Self :: EslintNoWarningComments (_) => Ok (Self :: EslintNoWarningComments (EslintNoWarningComments :: from_configuration (value) ?)) , Self :: EslintObjectShorthand (_) => Ok (Self :: EslintObjectShorthand (EslintObjectShorthand :: from_configuration (value) ?)) , Self :: EslintOneVar (_) => Ok (Self :: EslintOneVar (EslintOneVar :: from_configuration (value) ?)) , Self :: EslintOperatorAssignment (_) => Ok (Self :: EslintOperatorAssignment (EslintOperatorAssignment :: from_configuration (value) ?)) , Self :: EslintPreferArrowCallback (_) => Ok (Self :: EslintPreferArrowCallback (EslintPreferArrowCallback :: from_configuration (value) ?)) , Self :: EslintPreferConst (_) => Ok (Self :: EslintPreferConst (EslintPreferConst :: from_configuration (value) ?)) , Self :: EslintPreferDestructuring (_) => Ok (Self :: EslintPreferDestructuring (EslintPreferDestructuring :: from_configuration (value) ?)) , Self :: EslintPreferPromiseRejectErrors (_) => Ok (Self :: EslintPreferPromiseRejectErrors (EslintPreferPromiseRejectErrors :: from_configuration (value) ?)) , Self :: EslintPreferRegexLiterals (_) => Ok (Self :: EslintPreferRegexLiterals (EslintPreferRegexLiterals :: from_configuration (value) ?)) , Self :: EslintPreserveCaughtError (_) => Ok (Self :: EslintPreserveCaughtError (EslintPreserveCaughtError :: from_configuration (value) ?)) , Self :: EslintRequireUnicodeRegexp (_) => Ok (Self :: EslintRequireUnicodeRegexp (EslintRequireUnicodeRegexp :: from_configuration (value) ?)) , Self :: EslintSortImports (_) => Ok (Self :: EslintSortImports (EslintSortImports :: from_configuration (value) ?)) , Self :: EslintSortKeys (_) => Ok (Self :: EslintSortKeys (EslintSortKeys :: from_configuration (value) ?)) , Self :: EslintSortVars (_) => Ok (Self :: EslintSortVars (EslintSortVars :: from_configuration (value) ?)) , Self :: EslintUnicodeBom (_) => Ok (Self :: EslintUnicodeBom (EslintUnicodeBom :: from_configuration (value) ?)) , Self :: EslintUseIsnan (_) => Ok (Self :: EslintUseIsnan (EslintUseIsnan :: from_configuration (value) ?)) , Self :: EslintValidTypeof (_) => Ok (Self :: EslintValidTypeof (EslintValidTypeof :: from_configuration (value) ?)) , Self :: EslintYoda (_) => Ok (Self :: EslintYoda (EslintYoda :: from_configuration (value) ?)) , Self :: TypescriptArrayType (_) => Ok (Self :: TypescriptArrayType (TypescriptArrayType :: from_configuration (value) ?)) , Self :: TypescriptAwaitThenable (_) => Ok (Self :: TypescriptAwaitThenable (TypescriptAwaitThenable :: from_configuration (value) ?)) , Self :: TypescriptBanTsComment (_) => Ok (Self :: TypescriptBanTsComment (TypescriptBanTsComment :: from_configuration (value) ?)) , Self :: TypescriptClassLiteralPropertyStyle (_) => Ok (Self :: TypescriptClassLiteralPropertyStyle (TypescriptClassLiteralPropertyStyle :: from_configuration (value) ?)) , Self :: TypescriptConsistentGenericConstructors (_) => Ok (Self :: TypescriptConsistentGenericConstructors (TypescriptConsistentGenericConstructors :: from_configuration (value) ?)) , Self :: TypescriptConsistentIndexedObjectStyle (_) => Ok (Self :: TypescriptConsistentIndexedObjectStyle (TypescriptConsistentIndexedObjectStyle :: from_configuration (value) ?)) , Self :: TypescriptConsistentReturn (_) => Ok (Self :: TypescriptConsistentReturn (TypescriptConsistentReturn :: from_configuration (value) ?)) , Self :: TypescriptConsistentTypeAssertions (_) => Ok (Self :: TypescriptConsistentTypeAssertions (TypescriptConsistentTypeAssertions :: from_configuration (value) ?)) , Self :: TypescriptConsistentTypeDefinitions (_) => Ok (Self :: TypescriptConsistentTypeDefinitions (TypescriptConsistentTypeDefinitions :: from_configuration (value) ?)) , Self :: TypescriptConsistentTypeExports (_) => Ok (Self :: TypescriptConsistentTypeExports (TypescriptConsistentTypeExports :: from_configuration (value) ?)) , Self :: TypescriptConsistentTypeImports (_) => Ok (Self :: TypescriptConsistentTypeImports (TypescriptConsistentTypeImports :: from_configuration (value) ?)) , Self :: TypescriptDotNotation (_) => Ok (Self :: TypescriptDotNotation (TypescriptDotNotation :: from_configuration (value) ?)) , Self :: TypescriptExplicitFunctionReturnType (_) => Ok (Self :: TypescriptExplicitFunctionReturnType (TypescriptExplicitFunctionReturnType :: from_configuration (value) ?)) , Self :: TypescriptExplicitMemberAccessibility (_) => Ok (Self :: TypescriptExplicitMemberAccessibility (TypescriptExplicitMemberAccessibility :: from_configuration (value) ?)) , Self :: TypescriptExplicitModuleBoundaryTypes (_) => Ok (Self :: TypescriptExplicitModuleBoundaryTypes (TypescriptExplicitModuleBoundaryTypes :: from_configuration (value) ?)) , Self :: TypescriptMethodSignatureStyle (_) => Ok (Self :: TypescriptMethodSignatureStyle (TypescriptMethodSignatureStyle :: from_configuration (value) ?)) , Self :: TypescriptNoBaseToString (_) => Ok (Self :: TypescriptNoBaseToString (TypescriptNoBaseToString :: from_configuration (value) ?)) , Self :: TypescriptNoConfusingVoidExpression (_) => Ok (Self :: TypescriptNoConfusingVoidExpression (TypescriptNoConfusingVoidExpression :: from_configuration (value) ?)) , Self :: TypescriptNoDeprecated (_) => Ok (Self :: TypescriptNoDeprecated (TypescriptNoDeprecated :: from_configuration (value) ?)) , Self :: TypescriptNoDuplicateTypeConstituents (_) => Ok (Self :: TypescriptNoDuplicateTypeConstituents (TypescriptNoDuplicateTypeConstituents :: from_configuration (value) ?)) , Self :: TypescriptNoEmptyInterface (_) => Ok (Self :: TypescriptNoEmptyInterface (TypescriptNoEmptyInterface :: from_configuration (value) ?)) , Self :: TypescriptNoEmptyObjectType (_) => Ok (Self :: TypescriptNoEmptyObjectType (TypescriptNoEmptyObjectType :: from_configuration (value) ?)) , Self :: TypescriptNoExplicitAny (_) => Ok (Self :: TypescriptNoExplicitAny (TypescriptNoExplicitAny :: from_configuration (value) ?)) , Self :: TypescriptNoExtraneousClass (_) => Ok (Self :: TypescriptNoExtraneousClass (TypescriptNoExtraneousClass :: from_configuration (value) ?)) , Self :: TypescriptNoFloatingPromises (_) => Ok (Self :: TypescriptNoFloatingPromises (TypescriptNoFloatingPromises :: from_configuration (value) ?)) , Self :: TypescriptNoInferrableTypes (_) => Ok (Self :: TypescriptNoInferrableTypes (TypescriptNoInferrableTypes :: from_configuration (value) ?)) , Self :: TypescriptNoInvalidVoidType (_) => Ok (Self :: TypescriptNoInvalidVoidType (TypescriptNoInvalidVoidType :: from_configuration (value) ?)) , Self :: TypescriptNoMeaninglessVoidOperator (_) => Ok (Self :: TypescriptNoMeaninglessVoidOperator (TypescriptNoMeaninglessVoidOperator :: from_configuration (value) ?)) , Self :: TypescriptNoMisusedPromises (_) => Ok (Self :: TypescriptNoMisusedPromises (TypescriptNoMisusedPromises :: from_configuration (value) ?)) , Self :: TypescriptNoMisusedSpread (_) => Ok (Self :: TypescriptNoMisusedSpread (TypescriptNoMisusedSpread :: from_configuration (value) ?)) , Self :: TypescriptNoNamespace (_) => Ok (Self :: TypescriptNoNamespace (TypescriptNoNamespace :: from_configuration (value) ?)) , Self :: TypescriptNoRequireImports (_) => Ok (Self :: TypescriptNoRequireImports (TypescriptNoRequireImports :: from_configuration (value) ?)) , Self :: TypescriptNoRestrictedTypes (_) => Ok (Self :: TypescriptNoRestrictedTypes (TypescriptNoRestrictedTypes :: from_configuration (value) ?)) , Self :: TypescriptNoThisAlias (_) => Ok (Self :: TypescriptNoThisAlias (TypescriptNoThisAlias :: from_configuration (value) ?)) , Self :: TypescriptNoUnnecessaryBooleanLiteralCompare (_) => Ok (Self :: TypescriptNoUnnecessaryBooleanLiteralCompare (TypescriptNoUnnecessaryBooleanLiteralCompare :: from_configuration (value) ?)) , Self :: TypescriptNoUnnecessaryCondition (_) => Ok (Self :: TypescriptNoUnnecessaryCondition (TypescriptNoUnnecessaryCondition :: from_configuration (value) ?)) , Self :: TypescriptNoUnnecessaryTypeAssertion (_) => Ok (Self :: TypescriptNoUnnecessaryTypeAssertion (TypescriptNoUnnecessaryTypeAssertion :: from_configuration (value) ?)) , Self :: TypescriptNoUnsafeMemberAccess (_) => Ok (Self :: TypescriptNoUnsafeMemberAccess (TypescriptNoUnsafeMemberAccess :: from_configuration (value) ?)) , Self :: TypescriptOnlyThrowError (_) => Ok (Self :: TypescriptOnlyThrowError (TypescriptOnlyThrowError :: from_configuration (value) ?)) , Self :: TypescriptParameterProperties (_) => Ok (Self :: TypescriptParameterProperties (TypescriptParameterProperties :: from_configuration (value) ?)) , Self :: TypescriptPreferLiteralEnumMember (_) => Ok (Self :: TypescriptPreferLiteralEnumMember (TypescriptPreferLiteralEnumMember :: from_configuration (value) ?)) , Self :: TypescriptPreferNullishCoalescing (_) => Ok (Self :: TypescriptPreferNullishCoalescing (TypescriptPreferNullishCoalescing :: from_configuration (value) ?)) , Self :: TypescriptPreferOptionalChain (_) => Ok (Self :: TypescriptPreferOptionalChain (TypescriptPreferOptionalChain :: from_configuration (value) ?)) , Self :: TypescriptPreferPromiseRejectErrors (_) => Ok (Self :: TypescriptPreferPromiseRejectErrors (TypescriptPreferPromiseRejectErrors :: from_configuration (value) ?)) , Self :: TypescriptPreferReadonly (_) => Ok (Self :: TypescriptPreferReadonly (TypescriptPreferReadonly :: from_configuration (value) ?)) , Self :: TypescriptPreferReadonlyParameterTypes (_) => Ok (Self :: TypescriptPreferReadonlyParameterTypes (TypescriptPreferReadonlyParameterTypes :: from_configuration (value) ?)) , Self :: TypescriptPreferStringStartsEndsWith (_) => Ok (Self :: TypescriptPreferStringStartsEndsWith (TypescriptPreferStringStartsEndsWith :: from_configuration (value) ?)) , Self :: TypescriptPromiseFunctionAsync (_) => Ok (Self :: TypescriptPromiseFunctionAsync (TypescriptPromiseFunctionAsync :: from_configuration (value) ?)) , Self :: TypescriptRequireArraySortCompare (_) => Ok (Self :: TypescriptRequireArraySortCompare (TypescriptRequireArraySortCompare :: from_configuration (value) ?)) , Self :: TypescriptRestrictPlusOperands (_) => Ok (Self :: TypescriptRestrictPlusOperands (TypescriptRestrictPlusOperands :: from_configuration (value) ?)) , Self :: TypescriptRestrictTemplateExpressions (_) => Ok (Self :: TypescriptRestrictTemplateExpressions (TypescriptRestrictTemplateExpressions :: from_configuration (value) ?)) , Self :: TypescriptReturnAwait (_) => Ok (Self :: TypescriptReturnAwait (TypescriptReturnAwait :: from_configuration (value) ?)) , Self :: TypescriptStrictBooleanExpressions (_) => Ok (Self :: TypescriptStrictBooleanExpressions (TypescriptStrictBooleanExpressions :: from_configuration (value) ?)) , Self :: TypescriptStrictVoidReturn (_) => Ok (Self :: TypescriptStrictVoidReturn (TypescriptStrictVoidReturn :: from_configuration (value) ?)) , Self :: TypescriptSwitchExhaustivenessCheck (_) => Ok (Self :: TypescriptSwitchExhaustivenessCheck (TypescriptSwitchExhaustivenessCheck :: from_configuration (value) ?)) , Self :: TypescriptTripleSlashReference (_) => Ok (Self :: TypescriptTripleSlashReference (TypescriptTripleSlashReference :: from_configuration (value) ?)) , Self :: TypescriptUnboundMethod (_) => Ok (Self :: TypescriptUnboundMethod (TypescriptUnboundMethod :: from_configuration (value) ?)) , Self :: TypescriptUnifiedSignatures (_) => Ok (Self :: TypescriptUnifiedSignatures (TypescriptUnifiedSignatures :: from_configuration (value) ?)) , Self :: JestConsistentTestIt (_) => Ok (Self :: JestConsistentTestIt (JestConsistentTestIt :: from_configuration (value) ?)) , Self :: JestExpectExpect (_) => Ok (Self :: JestExpectExpect (JestExpectExpect :: from_configuration (value) ?)) , Self :: JestMaxExpects (_) => Ok (Self :: JestMaxExpects (JestMaxExpects :: from_configuration (value) ?)) , Self :: JestMaxNestedDescribe (_) => Ok (Self :: JestMaxNestedDescribe (JestMaxNestedDescribe :: from_configuration (value) ?)) , Self :: JestNoDeprecatedFunctions (_) => Ok (Self :: JestNoDeprecatedFunctions (JestNoDeprecatedFunctions :: from_configuration (value) ?)) , Self :: JestNoHooks (_) => Ok (Self :: JestNoHooks (JestNoHooks :: from_configuration (value) ?)) , Self :: JestNoLargeSnapshots (_) => Ok (Self :: JestNoLargeSnapshots (JestNoLargeSnapshots :: from_configuration (value) ?)) , Self :: JestNoRestrictedJestMethods (_) => Ok (Self :: JestNoRestrictedJestMethods (JestNoRestrictedJestMethods :: from_configuration (value) ?)) , Self :: JestNoRestrictedMatchers (_) => Ok (Self :: JestNoRestrictedMatchers (JestNoRestrictedMatchers :: from_configuration (value) ?)) , Self :: JestNoStandaloneExpect (_) => Ok (Self :: JestNoStandaloneExpect (JestNoStandaloneExpect :: from_configuration (value) ?)) , Self :: JestPreferEndingWithAnExpect (_) => Ok (Self :: JestPreferEndingWithAnExpect (JestPreferEndingWithAnExpect :: from_configuration (value) ?)) , Self :: JestPreferExpectAssertions (_) => Ok (Self :: JestPreferExpectAssertions (JestPreferExpectAssertions :: from_configuration (value) ?)) , Self :: JestPreferImportingJestGlobals (_) => Ok (Self :: JestPreferImportingJestGlobals (JestPreferImportingJestGlobals :: from_configuration (value) ?)) , Self :: JestPreferLowercaseTitle (_) => Ok (Self :: JestPreferLowercaseTitle (JestPreferLowercaseTitle :: from_configuration (value) ?)) , Self :: JestPreferSnapshotHint (_) => Ok (Self :: JestPreferSnapshotHint (JestPreferSnapshotHint :: from_configuration (value) ?)) , Self :: JestRequireHook (_) => Ok (Self :: JestRequireHook (JestRequireHook :: from_configuration (value) ?)) , Self :: JestRequireTopLevelDescribe (_) => Ok (Self :: JestRequireTopLevelDescribe (JestRequireTopLevelDescribe :: from_configuration (value) ?)) , Self :: JestValidExpect (_) => Ok (Self :: JestValidExpect (JestValidExpect :: from_configuration (value) ?)) , Self :: JestValidTitle (_) => Ok (Self :: JestValidTitle (JestValidTitle :: from_configuration (value) ?)) , Self :: ReactButtonHasType (_) => Ok (Self :: ReactButtonHasType (ReactButtonHasType :: from_configuration (value) ?)) , Self :: ReactCapitalizedCalls (_) => Ok (Self :: ReactCapitalizedCalls (ReactCapitalizedCalls :: from_configuration (value) ?)) , Self :: ReactCheckedRequiresOnchangeOrReadonly (_) => Ok (Self :: ReactCheckedRequiresOnchangeOrReadonly (ReactCheckedRequiresOnchangeOrReadonly :: from_configuration (value) ?)) , Self :: ReactDisplayName (_) => Ok (Self :: ReactDisplayName (ReactDisplayName :: from_configuration (value) ?)) , Self :: ReactExhaustiveDeps (_) => Ok (Self :: ReactExhaustiveDeps (ReactExhaustiveDeps :: from_configuration (value) ?)) , Self :: ReactForbidComponentProps (_) => Ok (Self :: ReactForbidComponentProps (ReactForbidComponentProps :: from_configuration (value) ?)) , Self :: ReactForbidDomProps (_) => Ok (Self :: ReactForbidDomProps (ReactForbidDomProps :: from_configuration (value) ?)) , Self :: ReactForbidElements (_) => Ok (Self :: ReactForbidElements (ReactForbidElements :: from_configuration (value) ?)) , Self :: ReactFunctionComponentDefinition (_) => Ok (Self :: ReactFunctionComponentDefinition (ReactFunctionComponentDefinition :: from_configuration (value) ?)) , Self :: ReactHookUseState (_) => Ok (Self :: ReactHookUseState (ReactHookUseState :: from_configuration (value) ?)) , Self :: ReactJsxBooleanValue (_) => Ok (Self :: ReactJsxBooleanValue (ReactJsxBooleanValue :: from_configuration (value) ?)) , Self :: ReactJsxCurlyBracePresence (_) => Ok (Self :: ReactJsxCurlyBracePresence (ReactJsxCurlyBracePresence :: from_configuration (value) ?)) , Self :: ReactJsxFilenameExtension (_) => Ok (Self :: ReactJsxFilenameExtension (ReactJsxFilenameExtension :: from_configuration (value) ?)) , Self :: ReactJsxFragments (_) => Ok (Self :: ReactJsxFragments (ReactJsxFragments :: from_configuration (value) ?)) , Self :: ReactJsxHandlerNames (_) => Ok (Self :: ReactJsxHandlerNames (ReactJsxHandlerNames :: from_configuration (value) ?)) , Self :: ReactJsxKey (_) => Ok (Self :: ReactJsxKey (ReactJsxKey :: from_configuration (value) ?)) , Self :: ReactJsxMaxDepth (_) => Ok (Self :: ReactJsxMaxDepth (ReactJsxMaxDepth :: from_configuration (value) ?)) , Self :: ReactJsxNoLiterals (_) => Ok (Self :: ReactJsxNoLiterals (ReactJsxNoLiterals :: from_configuration (value) ?)) , Self :: ReactJsxNoScriptUrl (_) => Ok (Self :: ReactJsxNoScriptUrl (ReactJsxNoScriptUrl :: from_configuration (value) ?)) , Self :: ReactJsxNoTargetBlank (_) => Ok (Self :: ReactJsxNoTargetBlank (ReactJsxNoTargetBlank :: from_configuration (value) ?)) , Self :: ReactJsxNoUselessFragment (_) => Ok (Self :: ReactJsxNoUselessFragment (ReactJsxNoUselessFragment :: from_configuration (value) ?)) , Self :: ReactJsxPascalCase (_) => Ok (Self :: ReactJsxPascalCase (ReactJsxPascalCase :: from_configuration (value) ?)) , Self :: ReactJsxPropsNoSpreading (_) => Ok (Self :: ReactJsxPropsNoSpreading (ReactJsxPropsNoSpreading :: from_configuration (value) ?)) , Self :: ReactNoDidMountSetState (_) => Ok (Self :: ReactNoDidMountSetState (ReactNoDidMountSetState :: from_configuration (value) ?)) , Self :: ReactNoDidUpdateSetState (_) => Ok (Self :: ReactNoDidUpdateSetState (ReactNoDidUpdateSetState :: from_configuration (value) ?)) , Self :: ReactNoMultiComp (_) => Ok (Self :: ReactNoMultiComp (ReactNoMultiComp :: from_configuration (value) ?)) , Self :: ReactNoStringRefs (_) => Ok (Self :: ReactNoStringRefs (ReactNoStringRefs :: from_configuration (value) ?)) , Self :: ReactNoUnknownProperty (_) => Ok (Self :: ReactNoUnknownProperty (ReactNoUnknownProperty :: from_configuration (value) ?)) , Self :: ReactNoUnsafe (_) => Ok (Self :: ReactNoUnsafe (ReactNoUnsafe :: from_configuration (value) ?)) , Self :: ReactNoUnstableNestedComponents (_) => Ok (Self :: ReactNoUnstableNestedComponents (ReactNoUnstableNestedComponents :: from_configuration (value) ?)) , Self :: ReactNoWillUpdateSetState (_) => Ok (Self :: ReactNoWillUpdateSetState (ReactNoWillUpdateSetState :: from_configuration (value) ?)) , Self :: ReactOnlyExportComponents (_) => Ok (Self :: ReactOnlyExportComponents (ReactOnlyExportComponents :: from_configuration (value) ?)) , Self :: ReactPreferEs6Class (_) => Ok (Self :: ReactPreferEs6Class (ReactPreferEs6Class :: from_configuration (value) ?)) , Self :: ReactPreferFunctionComponent (_) => Ok (Self :: ReactPreferFunctionComponent (ReactPreferFunctionComponent :: from_configuration (value) ?)) , Self :: ReactSelfClosingComp (_) => Ok (Self :: ReactSelfClosingComp (ReactSelfClosingComp :: from_configuration (value) ?)) , Self :: ReactStateInConstructor (_) => Ok (Self :: ReactStateInConstructor (ReactStateInConstructor :: from_configuration (value) ?)) , Self :: ReactStylePropObject (_) => Ok (Self :: ReactStylePropObject (ReactStylePropObject :: from_configuration (value) ?)) , Self :: ReactPerfJsxNoJsxAsProp (_) => Ok (Self :: ReactPerfJsxNoJsxAsProp (ReactPerfJsxNoJsxAsProp :: from_configuration (value) ?)) , Self :: ReactPerfJsxNoNewArrayAsProp (_) => Ok (Self :: ReactPerfJsxNoNewArrayAsProp (ReactPerfJsxNoNewArrayAsProp :: from_configuration (value) ?)) , Self :: ReactPerfJsxNoNewFunctionAsProp (_) => Ok (Self :: ReactPerfJsxNoNewFunctionAsProp (ReactPerfJsxNoNewFunctionAsProp :: from_configuration (value) ?)) , Self :: ReactPerfJsxNoNewObjectAsProp (_) => Ok (Self :: ReactPerfJsxNoNewObjectAsProp (ReactPerfJsxNoNewObjectAsProp :: from_configuration (value) ?)) , Self :: UnicornCatchErrorName (_) => Ok (Self :: UnicornCatchErrorName (UnicornCatchErrorName :: from_configuration (value) ?)) , Self :: UnicornConsistentFunctionScoping (_) => Ok (Self :: UnicornConsistentFunctionScoping (UnicornConsistentFunctionScoping :: from_configuration (value) ?)) , Self :: UnicornExplicitLengthCheck (_) => Ok (Self :: UnicornExplicitLengthCheck (UnicornExplicitLengthCheck :: from_configuration (value) ?)) , Self :: UnicornExplicitTimerDelay (_) => Ok (Self :: UnicornExplicitTimerDelay (UnicornExplicitTimerDelay :: from_configuration (value) ?)) , Self :: UnicornFilenameCase (_) => Ok (Self :: UnicornFilenameCase (UnicornFilenameCase :: from_configuration (value) ?)) , Self :: UnicornImportStyle (_) => Ok (Self :: UnicornImportStyle (UnicornImportStyle :: from_configuration (value) ?)) , Self :: UnicornMaxNestedCalls (_) => Ok (Self :: UnicornMaxNestedCalls (UnicornMaxNestedCalls :: from_configuration (value) ?)) , Self :: UnicornNoArrayReduce (_) => Ok (Self :: UnicornNoArrayReduce (UnicornNoArrayReduce :: from_configuration (value) ?)) , Self :: UnicornNoArrayReverse (_) => Ok (Self :: UnicornNoArrayReverse (UnicornNoArrayReverse :: from_configuration (value) ?)) , Self :: UnicornNoArraySort (_) => Ok (Self :: UnicornNoArraySort (UnicornNoArraySort :: from_configuration (value) ?)) , Self :: UnicornNoInstanceofBuiltins (_) => Ok (Self :: UnicornNoInstanceofBuiltins (UnicornNoInstanceofBuiltins :: from_configuration (value) ?)) , Self :: UnicornNoNull (_) => Ok (Self :: UnicornNoNull (UnicornNoNull :: from_configuration (value) ?)) , Self :: UnicornNoTypeofUndefined (_) => Ok (Self :: UnicornNoTypeofUndefined (UnicornNoTypeofUndefined :: from_configuration (value) ?)) , Self :: UnicornNoUselessPromiseResolveReject (_) => Ok (Self :: UnicornNoUselessPromiseResolveReject (UnicornNoUselessPromiseResolveReject :: from_configuration (value) ?)) , Self :: UnicornNoUselessUndefined (_) => Ok (Self :: UnicornNoUselessUndefined (UnicornNoUselessUndefined :: from_configuration (value) ?)) , Self :: UnicornNumericSeparatorsStyle (_) => Ok (Self :: UnicornNumericSeparatorsStyle (UnicornNumericSeparatorsStyle :: from_configuration (value) ?)) , Self :: UnicornPreferAt (_) => Ok (Self :: UnicornPreferAt (UnicornPreferAt :: from_configuration (value) ?)) , Self :: UnicornPreferExportFrom (_) => Ok (Self :: UnicornPreferExportFrom (UnicornPreferExportFrom :: from_configuration (value) ?)) , Self :: UnicornPreferNumberProperties (_) => Ok (Self :: UnicornPreferNumberProperties (UnicornPreferNumberProperties :: from_configuration (value) ?)) , Self :: UnicornPreferObjectFromEntries (_) => Ok (Self :: UnicornPreferObjectFromEntries (UnicornPreferObjectFromEntries :: from_configuration (value) ?)) , Self :: UnicornPreferQuerySelector (_) => Ok (Self :: UnicornPreferQuerySelector (UnicornPreferQuerySelector :: from_configuration (value) ?)) , Self :: UnicornPreferSingleCall (_) => Ok (Self :: UnicornPreferSingleCall (UnicornPreferSingleCall :: from_configuration (value) ?)) , Self :: UnicornPreferStructuredClone (_) => Ok (Self :: UnicornPreferStructuredClone (UnicornPreferStructuredClone :: from_configuration (value) ?)) , Self :: UnicornPreferTernary (_) => Ok (Self :: UnicornPreferTernary (UnicornPreferTernary :: from_configuration (value) ?)) , Self :: UnicornRelativeUrlStyle (_) => Ok (Self :: UnicornRelativeUrlStyle (UnicornRelativeUrlStyle :: from_configuration (value) ?)) , Self :: UnicornSwitchCaseBraces (_) => Ok (Self :: UnicornSwitchCaseBraces (UnicornSwitchCaseBraces :: from_configuration (value) ?)) , Self :: UnicornTextEncodingIdentifierCase (_) => Ok (Self :: UnicornTextEncodingIdentifierCase (UnicornTextEncodingIdentifierCase :: from_configuration (value) ?)) , Self :: JsxA11YAltText (_) => Ok (Self :: JsxA11YAltText (JsxA11YAltText :: from_configuration (value) ?)) , Self :: JsxA11YAnchorAmbiguousText (_) => Ok (Self :: JsxA11YAnchorAmbiguousText (JsxA11YAnchorAmbiguousText :: from_configuration (value) ?)) , Self :: JsxA11YAnchorHasContent (_) => Ok (Self :: JsxA11YAnchorHasContent (JsxA11YAnchorHasContent :: from_configuration (value) ?)) , Self :: JsxA11YAnchorIsValid (_) => Ok (Self :: JsxA11YAnchorIsValid (JsxA11YAnchorIsValid :: from_configuration (value) ?)) , Self :: JsxA11YAriaRole (_) => Ok (Self :: JsxA11YAriaRole (JsxA11YAriaRole :: from_configuration (value) ?)) , Self :: JsxA11YAutocompleteValid (_) => Ok (Self :: JsxA11YAutocompleteValid (JsxA11YAutocompleteValid :: from_configuration (value) ?)) , Self :: JsxA11YControlHasAssociatedLabel (_) => Ok (Self :: JsxA11YControlHasAssociatedLabel (JsxA11YControlHasAssociatedLabel :: from_configuration (value) ?)) , Self :: JsxA11YHeadingHasContent (_) => Ok (Self :: JsxA11YHeadingHasContent (JsxA11YHeadingHasContent :: from_configuration (value) ?)) , Self :: JsxA11YImgRedundantAlt (_) => Ok (Self :: JsxA11YImgRedundantAlt (JsxA11YImgRedundantAlt :: from_configuration (value) ?)) , Self :: JsxA11YInteractiveSupportsFocus (_) => Ok (Self :: JsxA11YInteractiveSupportsFocus (JsxA11YInteractiveSupportsFocus :: from_configuration (value) ?)) , Self :: JsxA11YLabelHasAssociatedControl (_) => Ok (Self :: JsxA11YLabelHasAssociatedControl (JsxA11YLabelHasAssociatedControl :: from_configuration (value) ?)) , Self :: JsxA11YMediaHasCaption (_) => Ok (Self :: JsxA11YMediaHasCaption (JsxA11YMediaHasCaption :: from_configuration (value) ?)) , Self :: JsxA11YMouseEventsHaveKeyEvents (_) => Ok (Self :: JsxA11YMouseEventsHaveKeyEvents (JsxA11YMouseEventsHaveKeyEvents :: from_configuration (value) ?)) , Self :: JsxA11YNoAutofocus (_) => Ok (Self :: JsxA11YNoAutofocus (JsxA11YNoAutofocus :: from_configuration (value) ?)) , Self :: JsxA11YNoDistractingElements (_) => Ok (Self :: JsxA11YNoDistractingElements (JsxA11YNoDistractingElements :: from_configuration (value) ?)) , Self :: JsxA11YNoInteractiveElementToNoninteractiveRole (_) => Ok (Self :: JsxA11YNoInteractiveElementToNoninteractiveRole (JsxA11YNoInteractiveElementToNoninteractiveRole :: from_configuration (value) ?)) , Self :: JsxA11YNoNoninteractiveElementInteractions (_) => Ok (Self :: JsxA11YNoNoninteractiveElementInteractions (JsxA11YNoNoninteractiveElementInteractions :: from_configuration (value) ?)) , Self :: JsxA11YNoNoninteractiveElementToInteractiveRole (_) => Ok (Self :: JsxA11YNoNoninteractiveElementToInteractiveRole (JsxA11YNoNoninteractiveElementToInteractiveRole :: from_configuration (value) ?)) , Self :: JsxA11YNoNoninteractiveTabindex (_) => Ok (Self :: JsxA11YNoNoninteractiveTabindex (JsxA11YNoNoninteractiveTabindex :: from_configuration (value) ?)) , Self :: JsxA11YNoRedundantRoles (_) => Ok (Self :: JsxA11YNoRedundantRoles (JsxA11YNoRedundantRoles :: from_configuration (value) ?)) , Self :: JsxA11YNoStaticElementInteractions (_) => Ok (Self :: JsxA11YNoStaticElementInteractions (JsxA11YNoStaticElementInteractions :: from_configuration (value) ?)) , Self :: OxcNoAsyncEndpointHandlers (_) => Ok (Self :: OxcNoAsyncEndpointHandlers (OxcNoAsyncEndpointHandlers :: from_configuration (value) ?)) , Self :: OxcNoBarrelFile (_) => Ok (Self :: OxcNoBarrelFile (OxcNoBarrelFile :: from_configuration (value) ?)) , Self :: OxcNoMapSpread (_) => Ok (Self :: OxcNoMapSpread (OxcNoMapSpread :: from_configuration (value) ?)) , Self :: OxcNoOptionalChaining (_) => Ok (Self :: OxcNoOptionalChaining (OxcNoOptionalChaining :: from_configuration (value) ?)) , Self :: OxcNoRestSpreadProperties (_) => Ok (Self :: OxcNoRestSpreadProperties (OxcNoRestSpreadProperties :: from_configuration (value) ?)) , Self :: JsdocCheckTagNames (_) => Ok (Self :: JsdocCheckTagNames (JsdocCheckTagNames :: from_configuration (value) ?)) , Self :: JsdocEmptyTags (_) => Ok (Self :: JsdocEmptyTags (JsdocEmptyTags :: from_configuration (value) ?)) , Self :: JsdocNoBadBlocks (_) => Ok (Self :: JsdocNoBadBlocks (JsdocNoBadBlocks :: from_configuration (value) ?)) , Self :: JsdocNoBlankBlocks (_) => Ok (Self :: JsdocNoBlankBlocks (JsdocNoBlankBlocks :: from_configuration (value) ?)) , Self :: JsdocNoDefaults (_) => Ok (Self :: JsdocNoDefaults (JsdocNoDefaults :: from_configuration (value) ?)) , Self :: JsdocRequireAsteriskPrefix (_) => Ok (Self :: JsdocRequireAsteriskPrefix (JsdocRequireAsteriskPrefix :: from_configuration (value) ?)) , Self :: JsdocRequireHyphenBeforeParamDescription (_) => Ok (Self :: JsdocRequireHyphenBeforeParamDescription (JsdocRequireHyphenBeforeParamDescription :: from_configuration (value) ?)) , Self :: JsdocRequireParam (_) => Ok (Self :: JsdocRequireParam (JsdocRequireParam :: from_configuration (value) ?)) , Self :: JsdocRequireParamDescription (_) => Ok (Self :: JsdocRequireParamDescription (JsdocRequireParamDescription :: from_configuration (value) ?)) , Self :: JsdocRequireParamType (_) => Ok (Self :: JsdocRequireParamType (JsdocRequireParamType :: from_configuration (value) ?)) , Self :: JsdocRequireReturns (_) => Ok (Self :: JsdocRequireReturns (JsdocRequireReturns :: from_configuration (value) ?)) , Self :: JsdocRequireYields (_) => Ok (Self :: JsdocRequireYields (JsdocRequireYields :: from_configuration (value) ?)) , Self :: PromiseAlwaysReturn (_) => Ok (Self :: PromiseAlwaysReturn (PromiseAlwaysReturn :: from_configuration (value) ?)) , Self :: PromiseCatchOrReturn (_) => Ok (Self :: PromiseCatchOrReturn (PromiseCatchOrReturn :: from_configuration (value) ?)) , Self :: PromiseNoCallbackInPromise (_) => Ok (Self :: PromiseNoCallbackInPromise (PromiseNoCallbackInPromise :: from_configuration (value) ?)) , Self :: PromiseNoPromiseInCallback (_) => Ok (Self :: PromiseNoPromiseInCallback (PromiseNoPromiseInCallback :: from_configuration (value) ?)) , Self :: PromiseNoReturnWrap (_) => Ok (Self :: PromiseNoReturnWrap (PromiseNoReturnWrap :: from_configuration (value) ?)) , Self :: PromiseParamNames (_) => Ok (Self :: PromiseParamNames (PromiseParamNames :: from_configuration (value) ?)) , Self :: PromisePreferAwaitToThen (_) => Ok (Self :: PromisePreferAwaitToThen (PromisePreferAwaitToThen :: from_configuration (value) ?)) , Self :: PromiseSpecOnly (_) => Ok (Self :: PromiseSpecOnly (PromiseSpecOnly :: from_configuration (value) ?)) , Self :: VitestConsistentEachFor (_) => Ok (Self :: VitestConsistentEachFor (VitestConsistentEachFor :: from_configuration (value) ?)) , Self :: VitestConsistentTestFilename (_) => Ok (Self :: VitestConsistentTestFilename (VitestConsistentTestFilename :: from_configuration (value) ?)) , Self :: VitestConsistentTestIt (_) => Ok (Self :: VitestConsistentTestIt (VitestConsistentTestIt :: from_configuration (value) ?)) , Self :: VitestConsistentVitestVi (_) => Ok (Self :: VitestConsistentVitestVi (VitestConsistentVitestVi :: from_configuration (value) ?)) , Self :: VitestExpectExpect (_) => Ok (Self :: VitestExpectExpect (VitestExpectExpect :: from_configuration (value) ?)) , Self :: VitestMaxExpects (_) => Ok (Self :: VitestMaxExpects (VitestMaxExpects :: from_configuration (value) ?)) , Self :: VitestMaxNestedDescribe (_) => Ok (Self :: VitestMaxNestedDescribe (VitestMaxNestedDescribe :: from_configuration (value) ?)) , Self :: VitestNoHooks (_) => Ok (Self :: VitestNoHooks (VitestNoHooks :: from_configuration (value) ?)) , Self :: VitestNoLargeSnapshots (_) => Ok (Self :: VitestNoLargeSnapshots (VitestNoLargeSnapshots :: from_configuration (value) ?)) , Self :: VitestNoRestrictedMatchers (_) => Ok (Self :: VitestNoRestrictedMatchers (VitestNoRestrictedMatchers :: from_configuration (value) ?)) , Self :: VitestNoRestrictedViMethods (_) => Ok (Self :: VitestNoRestrictedViMethods (VitestNoRestrictedViMethods :: from_configuration (value) ?)) , Self :: VitestNoStandaloneExpect (_) => Ok (Self :: VitestNoStandaloneExpect (VitestNoStandaloneExpect :: from_configuration (value) ?)) , Self :: VitestPreferExpectAssertions (_) => Ok (Self :: VitestPreferExpectAssertions (VitestPreferExpectAssertions :: from_configuration (value) ?)) , Self :: VitestPreferImportInMock (_) => Ok (Self :: VitestPreferImportInMock (VitestPreferImportInMock :: from_configuration (value) ?)) , Self :: VitestPreferLowercaseTitle (_) => Ok (Self :: VitestPreferLowercaseTitle (VitestPreferLowercaseTitle :: from_configuration (value) ?)) , Self :: VitestPreferSnapshotHint (_) => Ok (Self :: VitestPreferSnapshotHint (VitestPreferSnapshotHint :: from_configuration (value) ?)) , Self :: VitestRequireHook (_) => Ok (Self :: VitestRequireHook (VitestRequireHook :: from_configuration (value) ?)) , Self :: VitestRequireMockTypeParameters (_) => Ok (Self :: VitestRequireMockTypeParameters (VitestRequireMockTypeParameters :: from_configuration (value) ?)) , Self :: VitestRequireTopLevelDescribe (_) => Ok (Self :: VitestRequireTopLevelDescribe (VitestRequireTopLevelDescribe :: from_configuration (value) ?)) , Self :: VitestValidExpect (_) => Ok (Self :: VitestValidExpect (VitestValidExpect :: from_configuration (value) ?)) , Self :: VitestValidTitle (_) => Ok (Self :: VitestValidTitle (VitestValidTitle :: from_configuration (value) ?)) , Self :: NodeCallbackReturn (_) => Ok (Self :: NodeCallbackReturn (NodeCallbackReturn :: from_configuration (value) ?)) , Self :: NodeExportsStyle (_) => Ok (Self :: NodeExportsStyle (NodeExportsStyle :: from_configuration (value) ?)) , Self :: NodeHandleCallbackErr (_) => Ok (Self :: NodeHandleCallbackErr (NodeHandleCallbackErr :: from_configuration (value) ?)) , Self :: NodeNoMixedRequires (_) => Ok (Self :: NodeNoMixedRequires (NodeNoMixedRequires :: from_configuration (value) ?)) , Self :: NodeNoProcessEnv (_) => Ok (Self :: NodeNoProcessEnv (NodeNoProcessEnv :: from_configuration (value) ?)) , Self :: NodeNoSync (_) => Ok (Self :: NodeNoSync (NodeNoSync :: from_configuration (value) ?)) , Self :: NodeNoTopLevelAwait (_) => Ok (Self :: NodeNoTopLevelAwait (NodeNoTopLevelAwait :: from_configuration (value) ?)) , Self :: VueComponentDefinitionNameCasing (_) => Ok (Self :: VueComponentDefinitionNameCasing (VueComponentDefinitionNameCasing :: from_configuration (value) ?)) , Self :: VueDefineEmitsDeclaration (_) => Ok (Self :: VueDefineEmitsDeclaration (VueDefineEmitsDeclaration :: from_configuration (value) ?)) , Self :: VueDefinePropsDeclaration (_) => Ok (Self :: VueDefinePropsDeclaration (VueDefinePropsDeclaration :: from_configuration (value) ?)) , Self :: VueDefinePropsDestructuring (_) => Ok (Self :: VueDefinePropsDestructuring (VueDefinePropsDestructuring :: from_configuration (value) ?)) , Self :: VueMaxProps (_) => Ok (Self :: VueMaxProps (VueMaxProps :: from_configuration (value) ?)) , Self :: VueNextTickStyle (_) => Ok (Self :: VueNextTickStyle (VueNextTickStyle :: from_configuration (value) ?)) , Self :: VueNoAsyncInComputedProperties (_) => Ok (Self :: VueNoAsyncInComputedProperties (VueNoAsyncInComputedProperties :: from_configuration (value) ?)) , Self :: VueNoDeprecatedModelDefinition (_) => Ok (Self :: VueNoDeprecatedModelDefinition (VueNoDeprecatedModelDefinition :: from_configuration (value) ?)) , Self :: VueNoDupeKeys (_) => Ok (Self :: VueNoDupeKeys (VueNoDupeKeys :: from_configuration (value) ?)) , Self :: VueNoReservedComponentNames (_) => Ok (Self :: VueNoReservedComponentNames (VueNoReservedComponentNames :: from_configuration (value) ?)) , Self :: VueNoReservedKeys (_) => Ok (Self :: VueNoReservedKeys (VueNoReservedKeys :: from_configuration (value) ?)) , Self :: VueNoReservedProps (_) => Ok (Self :: VueNoReservedProps (VueNoReservedProps :: from_configuration (value) ?)) , Self :: VuePropNameCasing (_) => Ok (Self :: VuePropNameCasing (VuePropNameCasing :: from_configuration (value) ?)) , Self :: VueRequireDirectExport (_) => Ok (Self :: VueRequireDirectExport (VueRequireDirectExport :: from_configuration (value) ?)) , Self :: VueReturnInComputedProperty (_) => Ok (Self :: VueReturnInComputedProperty (VueReturnInComputedProperty :: from_configuration (value) ?)) , Self :: EslintParityBrowserSecurityNoAllowArbitraryLoads (_) => Ok (Self :: EslintParityBrowserSecurityNoAllowArbitraryLoads (EslintParityBrowserSecurityNoAllowArbitraryLoads :: from_configuration (value) ?)) , Self :: EslintParityBrowserSecurityNoClickjacking (_) => Ok (Self :: EslintParityBrowserSecurityNoClickjacking (EslintParityBrowserSecurityNoClickjacking :: from_configuration (value) ?)) , Self :: EslintParityBrowserSecurityNoClientSideAuthLogic (_) => Ok (Self :: EslintParityBrowserSecurityNoClientSideAuthLogic (EslintParityBrowserSecurityNoClientSideAuthLogic :: from_configuration (value) ?)) , Self :: EslintParityBrowserSecurityNoCookieAuthTokens (_) => Ok (Self :: EslintParityBrowserSecurityNoCookieAuthTokens (EslintParityBrowserSecurityNoCookieAuthTokens :: from_configuration (value) ?)) , Self :: EslintParityBrowserSecurityNoCredentialsInQueryParams (_) => Ok (Self :: EslintParityBrowserSecurityNoCredentialsInQueryParams (EslintParityBrowserSecurityNoCredentialsInQueryParams :: from_configuration (value) ?)) , Self :: EslintParityBrowserSecurityNoDynamicServiceWorkerUrl (_) => Ok (Self :: EslintParityBrowserSecurityNoDynamicServiceWorkerUrl (EslintParityBrowserSecurityNoDynamicServiceWorkerUrl :: from_configuration (value) ?)) , Self :: EslintParityBrowserSecurityNoEval (_) => Ok (Self :: EslintParityBrowserSecurityNoEval (EslintParityBrowserSecurityNoEval :: from_configuration (value) ?)) , Self :: EslintParityBrowserSecurityNoFilereaderInnerhtml (_) => Ok (Self :: EslintParityBrowserSecurityNoFilereaderInnerhtml (EslintParityBrowserSecurityNoFilereaderInnerhtml :: from_configuration (value) ?)) , Self :: EslintParityBrowserSecurityNoHttpUrls (_) => Ok (Self :: EslintParityBrowserSecurityNoHttpUrls (EslintParityBrowserSecurityNoHttpUrls :: from_configuration (value) ?)) , Self :: EslintParityBrowserSecurityNoIncompleteUrlSanitization (_) => Ok (Self :: EslintParityBrowserSecurityNoIncompleteUrlSanitization (EslintParityBrowserSecurityNoIncompleteUrlSanitization :: from_configuration (value) ?)) , Self :: EslintParityBrowserSecurityNoInnerhtml (_) => Ok (Self :: EslintParityBrowserSecurityNoInnerhtml (EslintParityBrowserSecurityNoInnerhtml :: from_configuration (value) ?)) , Self :: EslintParityBrowserSecurityNoInsecureRedirects (_) => Ok (Self :: EslintParityBrowserSecurityNoInsecureRedirects (EslintParityBrowserSecurityNoInsecureRedirects :: from_configuration (value) ?)) , Self :: EslintParityBrowserSecurityNoJwtInStorage (_) => Ok (Self :: EslintParityBrowserSecurityNoJwtInStorage (EslintParityBrowserSecurityNoJwtInStorage :: from_configuration (value) ?)) , Self :: EslintParityBrowserSecurityNoMissingCorsCheck (_) => Ok (Self :: EslintParityBrowserSecurityNoMissingCorsCheck (EslintParityBrowserSecurityNoMissingCorsCheck :: from_configuration (value) ?)) , Self :: EslintParityBrowserSecurityNoMissingCsrfProtection (_) => Ok (Self :: EslintParityBrowserSecurityNoMissingCsrfProtection (EslintParityBrowserSecurityNoMissingCsrfProtection :: from_configuration (value) ?)) , Self :: EslintParityBrowserSecurityNoMissingSecurityHeaders (_) => Ok (Self :: EslintParityBrowserSecurityNoMissingSecurityHeaders (EslintParityBrowserSecurityNoMissingSecurityHeaders :: from_configuration (value) ?)) , Self :: EslintParityBrowserSecurityNoPostmessageInnerhtml (_) => Ok (Self :: EslintParityBrowserSecurityNoPostmessageInnerhtml (EslintParityBrowserSecurityNoPostmessageInnerhtml :: from_configuration (value) ?)) , Self :: EslintParityBrowserSecurityNoPostmessageWildcardOrigin (_) => Ok (Self :: EslintParityBrowserSecurityNoPostmessageWildcardOrigin (EslintParityBrowserSecurityNoPostmessageWildcardOrigin :: from_configuration (value) ?)) , Self :: EslintParityBrowserSecurityNoSensitiveCookieJs (_) => Ok (Self :: EslintParityBrowserSecurityNoSensitiveCookieJs (EslintParityBrowserSecurityNoSensitiveCookieJs :: from_configuration (value) ?)) , Self :: EslintParityBrowserSecurityNoSensitiveDataInAnalytics (_) => Ok (Self :: EslintParityBrowserSecurityNoSensitiveDataInAnalytics (EslintParityBrowserSecurityNoSensitiveDataInAnalytics :: from_configuration (value) ?)) , Self :: EslintParityBrowserSecurityNoSensitiveDataInCache (_) => Ok (Self :: EslintParityBrowserSecurityNoSensitiveDataInCache (EslintParityBrowserSecurityNoSensitiveDataInCache :: from_configuration (value) ?)) , Self :: EslintParityBrowserSecurityNoSensitiveIndexeddb (_) => Ok (Self :: EslintParityBrowserSecurityNoSensitiveIndexeddb (EslintParityBrowserSecurityNoSensitiveIndexeddb :: from_configuration (value) ?)) , Self :: EslintParityBrowserSecurityNoSensitiveLocalstorage (_) => Ok (Self :: EslintParityBrowserSecurityNoSensitiveLocalstorage (EslintParityBrowserSecurityNoSensitiveLocalstorage :: from_configuration (value) ?)) , Self :: EslintParityBrowserSecurityNoSensitiveSessionstorage (_) => Ok (Self :: EslintParityBrowserSecurityNoSensitiveSessionstorage (EslintParityBrowserSecurityNoSensitiveSessionstorage :: from_configuration (value) ?)) , Self :: EslintParityBrowserSecurityNoTrackingWithoutConsent (_) => Ok (Self :: EslintParityBrowserSecurityNoTrackingWithoutConsent (EslintParityBrowserSecurityNoTrackingWithoutConsent :: from_configuration (value) ?)) , Self :: EslintParityBrowserSecurityNoUnencryptedTransmission (_) => Ok (Self :: EslintParityBrowserSecurityNoUnencryptedTransmission (EslintParityBrowserSecurityNoUnencryptedTransmission :: from_configuration (value) ?)) , Self :: EslintParityBrowserSecurityNoUnescapedUrlParameter (_) => Ok (Self :: EslintParityBrowserSecurityNoUnescapedUrlParameter (EslintParityBrowserSecurityNoUnescapedUrlParameter :: from_configuration (value) ?)) , Self :: EslintParityBrowserSecurityNoUnsafeDompurifyConfig (_) => Ok (Self :: EslintParityBrowserSecurityNoUnsafeDompurifyConfig (EslintParityBrowserSecurityNoUnsafeDompurifyConfig :: from_configuration (value) ?)) , Self :: EslintParityBrowserSecurityNoUnsafeEvalCsp (_) => Ok (Self :: EslintParityBrowserSecurityNoUnsafeEvalCsp (EslintParityBrowserSecurityNoUnsafeEvalCsp :: from_configuration (value) ?)) , Self :: EslintParityBrowserSecurityNoUnsafeInlineCsp (_) => Ok (Self :: EslintParityBrowserSecurityNoUnsafeInlineCsp (EslintParityBrowserSecurityNoUnsafeInlineCsp :: from_configuration (value) ?)) , Self :: EslintParityBrowserSecurityNoWebsocketEval (_) => Ok (Self :: EslintParityBrowserSecurityNoWebsocketEval (EslintParityBrowserSecurityNoWebsocketEval :: from_configuration (value) ?)) , Self :: EslintParityBrowserSecurityNoWebsocketInnerhtml (_) => Ok (Self :: EslintParityBrowserSecurityNoWebsocketInnerhtml (EslintParityBrowserSecurityNoWebsocketInnerhtml :: from_configuration (value) ?)) , Self :: EslintParityBrowserSecurityNoWorkerMessageInnerhtml (_) => Ok (Self :: EslintParityBrowserSecurityNoWorkerMessageInnerhtml (EslintParityBrowserSecurityNoWorkerMessageInnerhtml :: from_configuration (value) ?)) , Self :: EslintParityBrowserSecurityRequireBlobUrlRevocation (_) => Ok (Self :: EslintParityBrowserSecurityRequireBlobUrlRevocation (EslintParityBrowserSecurityRequireBlobUrlRevocation :: from_configuration (value) ?)) , Self :: EslintParityBrowserSecurityRequireCookieSecureAttrs (_) => Ok (Self :: EslintParityBrowserSecurityRequireCookieSecureAttrs (EslintParityBrowserSecurityRequireCookieSecureAttrs :: from_configuration (value) ?)) , Self :: EslintParityBrowserSecurityRequireCspHeaders (_) => Ok (Self :: EslintParityBrowserSecurityRequireCspHeaders (EslintParityBrowserSecurityRequireCspHeaders :: from_configuration (value) ?)) , Self :: EslintParityBrowserSecurityRequirePostmessageOriginCheck (_) => Ok (Self :: EslintParityBrowserSecurityRequirePostmessageOriginCheck (EslintParityBrowserSecurityRequirePostmessageOriginCheck :: from_configuration (value) ?)) , Self :: EslintParityBrowserSecurityRequireWebsocketWss (_) => Ok (Self :: EslintParityBrowserSecurityRequireWebsocketWss (EslintParityBrowserSecurityRequireWebsocketWss :: from_configuration (value) ?)) , Self :: EslintParityEslintArrayBracketNewline (_) => Ok (Self :: EslintParityEslintArrayBracketNewline (EslintParityEslintArrayBracketNewline :: from_configuration (value) ?)) , Self :: EslintParityEslintArrayBracketSpacing (_) => Ok (Self :: EslintParityEslintArrayBracketSpacing (EslintParityEslintArrayBracketSpacing :: from_configuration (value) ?)) , Self :: EslintParityEslintArrayElementNewline (_) => Ok (Self :: EslintParityEslintArrayElementNewline (EslintParityEslintArrayElementNewline :: from_configuration (value) ?)) , Self :: EslintParityEslintArrowParens (_) => Ok (Self :: EslintParityEslintArrowParens (EslintParityEslintArrowParens :: from_configuration (value) ?)) , Self :: EslintParityEslintArrowSpacing (_) => Ok (Self :: EslintParityEslintArrowSpacing (EslintParityEslintArrowSpacing :: from_configuration (value) ?)) , Self :: EslintParityEslintBlockSpacing (_) => Ok (Self :: EslintParityEslintBlockSpacing (EslintParityEslintBlockSpacing :: from_configuration (value) ?)) , Self :: EslintParityEslintBraceStyle (_) => Ok (Self :: EslintParityEslintBraceStyle (EslintParityEslintBraceStyle :: from_configuration (value) ?)) , Self :: EslintParityEslintCallbackReturn (_) => Ok (Self :: EslintParityEslintCallbackReturn (EslintParityEslintCallbackReturn :: from_configuration (value) ?)) , Self :: EslintParityEslintCamelcase (_) => Ok (Self :: EslintParityEslintCamelcase (EslintParityEslintCamelcase :: from_configuration (value) ?)) , Self :: EslintParityEslintCommaDangle (_) => Ok (Self :: EslintParityEslintCommaDangle (EslintParityEslintCommaDangle :: from_configuration (value) ?)) , Self :: EslintParityEslintCommaSpacing (_) => Ok (Self :: EslintParityEslintCommaSpacing (EslintParityEslintCommaSpacing :: from_configuration (value) ?)) , Self :: EslintParityEslintCommaStyle (_) => Ok (Self :: EslintParityEslintCommaStyle (EslintParityEslintCommaStyle :: from_configuration (value) ?)) , Self :: EslintParityEslintComputedPropertySpacing (_) => Ok (Self :: EslintParityEslintComputedPropertySpacing (EslintParityEslintComputedPropertySpacing :: from_configuration (value) ?)) , Self :: EslintParityEslintConsistentReturn (_) => Ok (Self :: EslintParityEslintConsistentReturn (EslintParityEslintConsistentReturn :: from_configuration (value) ?)) , Self :: EslintParityEslintConsistentThis (_) => Ok (Self :: EslintParityEslintConsistentThis (EslintParityEslintConsistentThis :: from_configuration (value) ?)) , Self :: EslintParityEslintDotLocation (_) => Ok (Self :: EslintParityEslintDotLocation (EslintParityEslintDotLocation :: from_configuration (value) ?)) , Self :: EslintParityEslintDotNotation (_) => Ok (Self :: EslintParityEslintDotNotation (EslintParityEslintDotNotation :: from_configuration (value) ?)) , Self :: EslintParityEslintEolLast (_) => Ok (Self :: EslintParityEslintEolLast (EslintParityEslintEolLast :: from_configuration (value) ?)) , Self :: EslintParityEslintFuncCallSpacing (_) => Ok (Self :: EslintParityEslintFuncCallSpacing (EslintParityEslintFuncCallSpacing :: from_configuration (value) ?)) , Self :: EslintParityEslintFunctionCallArgumentNewline (_) => Ok (Self :: EslintParityEslintFunctionCallArgumentNewline (EslintParityEslintFunctionCallArgumentNewline :: from_configuration (value) ?)) , Self :: EslintParityEslintFunctionParenNewline (_) => Ok (Self :: EslintParityEslintFunctionParenNewline (EslintParityEslintFunctionParenNewline :: from_configuration (value) ?)) , Self :: EslintParityEslintGeneratorStarSpacing (_) => Ok (Self :: EslintParityEslintGeneratorStarSpacing (EslintParityEslintGeneratorStarSpacing :: from_configuration (value) ?)) , Self :: EslintParityEslintHandleCallbackErr (_) => Ok (Self :: EslintParityEslintHandleCallbackErr (EslintParityEslintHandleCallbackErr :: from_configuration (value) ?)) , Self :: EslintParityEslintIdBlacklist (_) => Ok (Self :: EslintParityEslintIdBlacklist (EslintParityEslintIdBlacklist :: from_configuration (value) ?)) , Self :: EslintParityEslintImplicitArrowLinebreak (_) => Ok (Self :: EslintParityEslintImplicitArrowLinebreak (EslintParityEslintImplicitArrowLinebreak :: from_configuration (value) ?)) , Self :: EslintParityEslintIndent (_) => Ok (Self :: EslintParityEslintIndent (EslintParityEslintIndent :: from_configuration (value) ?)) , Self :: EslintParityEslintIndentLegacy (_) => Ok (Self :: EslintParityEslintIndentLegacy (EslintParityEslintIndentLegacy :: from_configuration (value) ?)) , Self :: EslintParityEslintJsxQuotes (_) => Ok (Self :: EslintParityEslintJsxQuotes (EslintParityEslintJsxQuotes :: from_configuration (value) ?)) , Self :: EslintParityEslintKeySpacing (_) => Ok (Self :: EslintParityEslintKeySpacing (EslintParityEslintKeySpacing :: from_configuration (value) ?)) , Self :: EslintParityEslintKeywordSpacing (_) => Ok (Self :: EslintParityEslintKeywordSpacing (EslintParityEslintKeywordSpacing :: from_configuration (value) ?)) , Self :: EslintParityEslintLineCommentPosition (_) => Ok (Self :: EslintParityEslintLineCommentPosition (EslintParityEslintLineCommentPosition :: from_configuration (value) ?)) , Self :: EslintParityEslintLinebreakStyle (_) => Ok (Self :: EslintParityEslintLinebreakStyle (EslintParityEslintLinebreakStyle :: from_configuration (value) ?)) , Self :: EslintParityEslintLinesAroundComment (_) => Ok (Self :: EslintParityEslintLinesAroundComment (EslintParityEslintLinesAroundComment :: from_configuration (value) ?)) , Self :: EslintParityEslintLinesAroundDirective (_) => Ok (Self :: EslintParityEslintLinesAroundDirective (EslintParityEslintLinesAroundDirective :: from_configuration (value) ?)) , Self :: EslintParityEslintLinesBetweenClassMembers (_) => Ok (Self :: EslintParityEslintLinesBetweenClassMembers (EslintParityEslintLinesBetweenClassMembers :: from_configuration (value) ?)) , Self :: EslintParityEslintMaxLen (_) => Ok (Self :: EslintParityEslintMaxLen (EslintParityEslintMaxLen :: from_configuration (value) ?)) , Self :: EslintParityEslintMaxStatementsPerLine (_) => Ok (Self :: EslintParityEslintMaxStatementsPerLine (EslintParityEslintMaxStatementsPerLine :: from_configuration (value) ?)) , Self :: EslintParityEslintMultilineCommentStyle (_) => Ok (Self :: EslintParityEslintMultilineCommentStyle (EslintParityEslintMultilineCommentStyle :: from_configuration (value) ?)) , Self :: EslintParityEslintMultilineTernary (_) => Ok (Self :: EslintParityEslintMultilineTernary (EslintParityEslintMultilineTernary :: from_configuration (value) ?)) , Self :: EslintParityEslintNewParens (_) => Ok (Self :: EslintParityEslintNewParens (EslintParityEslintNewParens :: from_configuration (value) ?)) , Self :: EslintParityEslintNewlineAfterVar (_) => Ok (Self :: EslintParityEslintNewlineAfterVar (EslintParityEslintNewlineAfterVar :: from_configuration (value) ?)) , Self :: EslintParityEslintNewlinePerChainedCall (_) => Ok (Self :: EslintParityEslintNewlinePerChainedCall (EslintParityEslintNewlinePerChainedCall :: from_configuration (value) ?)) , Self :: EslintParityEslintNoConfusingArrow (_) => Ok (Self :: EslintParityEslintNoConfusingArrow (EslintParityEslintNoConfusingArrow :: from_configuration (value) ?)) , Self :: EslintParityEslintNoExtraParens (_) => Ok (Self :: EslintParityEslintNoExtraParens (EslintParityEslintNoExtraParens :: from_configuration (value) ?)) , Self :: EslintParityEslintNoInvalidThis (_) => Ok (Self :: EslintParityEslintNoInvalidThis (EslintParityEslintNoInvalidThis :: from_configuration (value) ?)) , Self :: EslintParityEslintNoMixedOperators (_) => Ok (Self :: EslintParityEslintNoMixedOperators (EslintParityEslintNoMixedOperators :: from_configuration (value) ?)) , Self :: EslintParityEslintNoMixedRequires (_) => Ok (Self :: EslintParityEslintNoMixedRequires (EslintParityEslintNoMixedRequires :: from_configuration (value) ?)) , Self :: EslintParityEslintNoMixedSpacesAndTabs (_) => Ok (Self :: EslintParityEslintNoMixedSpacesAndTabs (EslintParityEslintNoMixedSpacesAndTabs :: from_configuration (value) ?)) , Self :: EslintParityEslintNoMultiSpaces (_) => Ok (Self :: EslintParityEslintNoMultiSpaces (EslintParityEslintNoMultiSpaces :: from_configuration (value) ?)) , Self :: EslintParityEslintNoMultipleEmptyLines (_) => Ok (Self :: EslintParityEslintNoMultipleEmptyLines (EslintParityEslintNoMultipleEmptyLines :: from_configuration (value) ?)) , Self :: EslintParityEslintNoNativeReassign (_) => Ok (Self :: EslintParityEslintNoNativeReassign (EslintParityEslintNoNativeReassign :: from_configuration (value) ?)) , Self :: EslintParityEslintNoRestrictedModules (_) => Ok (Self :: EslintParityEslintNoRestrictedModules (EslintParityEslintNoRestrictedModules :: from_configuration (value) ?)) , Self :: EslintParityEslintNoRestrictedSyntax (_) => Ok (Self :: EslintParityEslintNoRestrictedSyntax (EslintParityEslintNoRestrictedSyntax :: from_configuration (value) ?)) , Self :: EslintParityEslintNoSync (_) => Ok (Self :: EslintParityEslintNoSync (EslintParityEslintNoSync :: from_configuration (value) ?)) , Self :: EslintParityEslintNoTabs (_) => Ok (Self :: EslintParityEslintNoTabs (EslintParityEslintNoTabs :: from_configuration (value) ?)) , Self :: EslintParityEslintNoTrailingSpaces (_) => Ok (Self :: EslintParityEslintNoTrailingSpaces (EslintParityEslintNoTrailingSpaces :: from_configuration (value) ?)) , Self :: EslintParityEslintNonblockStatementBodyPosition (_) => Ok (Self :: EslintParityEslintNonblockStatementBodyPosition (EslintParityEslintNonblockStatementBodyPosition :: from_configuration (value) ?)) , Self :: EslintParityEslintObjectCurlyNewline (_) => Ok (Self :: EslintParityEslintObjectCurlyNewline (EslintParityEslintObjectCurlyNewline :: from_configuration (value) ?)) , Self :: EslintParityEslintObjectCurlySpacing (_) => Ok (Self :: EslintParityEslintObjectCurlySpacing (EslintParityEslintObjectCurlySpacing :: from_configuration (value) ?)) , Self :: EslintParityEslintObjectPropertyNewline (_) => Ok (Self :: EslintParityEslintObjectPropertyNewline (EslintParityEslintObjectPropertyNewline :: from_configuration (value) ?)) , Self :: EslintParityEslintOneVarDeclarationPerLine (_) => Ok (Self :: EslintParityEslintOneVarDeclarationPerLine (EslintParityEslintOneVarDeclarationPerLine :: from_configuration (value) ?)) , Self :: EslintParityEslintOperatorLinebreak (_) => Ok (Self :: EslintParityEslintOperatorLinebreak (EslintParityEslintOperatorLinebreak :: from_configuration (value) ?)) , Self :: EslintParityEslintPaddedBlocks (_) => Ok (Self :: EslintParityEslintPaddedBlocks (EslintParityEslintPaddedBlocks :: from_configuration (value) ?)) , Self :: EslintParityEslintPaddingLineBetweenStatements (_) => Ok (Self :: EslintParityEslintPaddingLineBetweenStatements (EslintParityEslintPaddingLineBetweenStatements :: from_configuration (value) ?)) , Self :: EslintParityEslintPreferReflect (_) => Ok (Self :: EslintParityEslintPreferReflect (EslintParityEslintPreferReflect :: from_configuration (value) ?)) , Self :: EslintParityEslintQuoteProps (_) => Ok (Self :: EslintParityEslintQuoteProps (EslintParityEslintQuoteProps :: from_configuration (value) ?)) , Self :: EslintParityEslintQuotes (_) => Ok (Self :: EslintParityEslintQuotes (EslintParityEslintQuotes :: from_configuration (value) ?)) , Self :: EslintParityEslintRequireAtomicUpdates (_) => Ok (Self :: EslintParityEslintRequireAtomicUpdates (EslintParityEslintRequireAtomicUpdates :: from_configuration (value) ?)) , Self :: EslintParityEslintRestSpreadSpacing (_) => Ok (Self :: EslintParityEslintRestSpreadSpacing (EslintParityEslintRestSpreadSpacing :: from_configuration (value) ?)) , Self :: EslintParityEslintSemi (_) => Ok (Self :: EslintParityEslintSemi (EslintParityEslintSemi :: from_configuration (value) ?)) , Self :: EslintParityEslintSemiSpacing (_) => Ok (Self :: EslintParityEslintSemiSpacing (EslintParityEslintSemiSpacing :: from_configuration (value) ?)) , Self :: EslintParityEslintSemiStyle (_) => Ok (Self :: EslintParityEslintSemiStyle (EslintParityEslintSemiStyle :: from_configuration (value) ?)) , Self :: EslintParityEslintSpaceBeforeBlocks (_) => Ok (Self :: EslintParityEslintSpaceBeforeBlocks (EslintParityEslintSpaceBeforeBlocks :: from_configuration (value) ?)) , Self :: EslintParityEslintSpaceBeforeFunctionParen (_) => Ok (Self :: EslintParityEslintSpaceBeforeFunctionParen (EslintParityEslintSpaceBeforeFunctionParen :: from_configuration (value) ?)) , Self :: EslintParityEslintSpaceInParens (_) => Ok (Self :: EslintParityEslintSpaceInParens (EslintParityEslintSpaceInParens :: from_configuration (value) ?)) , Self :: EslintParityEslintSpaceInfixOps (_) => Ok (Self :: EslintParityEslintSpaceInfixOps (EslintParityEslintSpaceInfixOps :: from_configuration (value) ?)) , Self :: EslintParityEslintSpaceUnaryOps (_) => Ok (Self :: EslintParityEslintSpaceUnaryOps (EslintParityEslintSpaceUnaryOps :: from_configuration (value) ?)) , Self :: EslintParityEslintSpacedComment (_) => Ok (Self :: EslintParityEslintSpacedComment (EslintParityEslintSpacedComment :: from_configuration (value) ?)) , Self :: EslintParityEslintStrict (_) => Ok (Self :: EslintParityEslintStrict (EslintParityEslintStrict :: from_configuration (value) ?)) , Self :: EslintParityEslintSwitchColonSpacing (_) => Ok (Self :: EslintParityEslintSwitchColonSpacing (EslintParityEslintSwitchColonSpacing :: from_configuration (value) ?)) , Self :: EslintParityEslintTemplateCurlySpacing (_) => Ok (Self :: EslintParityEslintTemplateCurlySpacing (EslintParityEslintTemplateCurlySpacing :: from_configuration (value) ?)) , Self :: EslintParityEslintTemplateTagSpacing (_) => Ok (Self :: EslintParityEslintTemplateTagSpacing (EslintParityEslintTemplateTagSpacing :: from_configuration (value) ?)) , Self :: EslintParityEslintWrapIife (_) => Ok (Self :: EslintParityEslintWrapIife (EslintParityEslintWrapIife :: from_configuration (value) ?)) , Self :: EslintParityEslintYieldStarSpacing (_) => Ok (Self :: EslintParityEslintYieldStarSpacing (EslintParityEslintYieldStarSpacing :: from_configuration (value) ?)) , Self :: EslintParityEslintReactDomNoUnknownProperty (_) => Ok (Self :: EslintParityEslintReactDomNoUnknownProperty (EslintParityEslintReactDomNoUnknownProperty :: from_configuration (value) ?)) , Self :: EslintParityEslintReactDomNoUnsafeTargetBlank (_) => Ok (Self :: EslintParityEslintReactDomNoUnsafeTargetBlank (EslintParityEslintReactDomNoUnsafeTargetBlank :: from_configuration (value) ?)) , Self :: EslintParityEslintReactJsxNoUselessFragment (_) => Ok (Self :: EslintParityEslintReactJsxNoUselessFragment (EslintParityEslintReactJsxNoUselessFragment :: from_configuration (value) ?)) , Self :: EslintParityEslintReactNoUnstableDefaultProps (_) => Ok (Self :: EslintParityEslintReactNoUnstableDefaultProps (EslintParityEslintReactNoUnstableDefaultProps :: from_configuration (value) ?)) , Self :: EslintParityJsxA11YAltText (_) => Ok (Self :: EslintParityJsxA11YAltText (EslintParityJsxA11YAltText :: from_configuration (value) ?)) , Self :: EslintParityJsxA11YAnchorAmbiguousText (_) => Ok (Self :: EslintParityJsxA11YAnchorAmbiguousText (EslintParityJsxA11YAnchorAmbiguousText :: from_configuration (value) ?)) , Self :: EslintParityJsxA11YAnchorHasContent (_) => Ok (Self :: EslintParityJsxA11YAnchorHasContent (EslintParityJsxA11YAnchorHasContent :: from_configuration (value) ?)) , Self :: EslintParityJsxA11YAnchorIsValid (_) => Ok (Self :: EslintParityJsxA11YAnchorIsValid (EslintParityJsxA11YAnchorIsValid :: from_configuration (value) ?)) , Self :: EslintParityJsxA11YAriaRole (_) => Ok (Self :: EslintParityJsxA11YAriaRole (EslintParityJsxA11YAriaRole :: from_configuration (value) ?)) , Self :: EslintParityJsxA11YAutocompleteValid (_) => Ok (Self :: EslintParityJsxA11YAutocompleteValid (EslintParityJsxA11YAutocompleteValid :: from_configuration (value) ?)) , Self :: EslintParityJsxA11YControlHasAssociatedLabel (_) => Ok (Self :: EslintParityJsxA11YControlHasAssociatedLabel (EslintParityJsxA11YControlHasAssociatedLabel :: from_configuration (value) ?)) , Self :: EslintParityJsxA11YHeadingHasContent (_) => Ok (Self :: EslintParityJsxA11YHeadingHasContent (EslintParityJsxA11YHeadingHasContent :: from_configuration (value) ?)) , Self :: EslintParityJsxA11YImgRedundantAlt (_) => Ok (Self :: EslintParityJsxA11YImgRedundantAlt (EslintParityJsxA11YImgRedundantAlt :: from_configuration (value) ?)) , Self :: EslintParityJsxA11YInteractiveSupportsFocus (_) => Ok (Self :: EslintParityJsxA11YInteractiveSupportsFocus (EslintParityJsxA11YInteractiveSupportsFocus :: from_configuration (value) ?)) , Self :: EslintParityJsxA11YLabelHasAssociatedControl (_) => Ok (Self :: EslintParityJsxA11YLabelHasAssociatedControl (EslintParityJsxA11YLabelHasAssociatedControl :: from_configuration (value) ?)) , Self :: EslintParityJsxA11YLabelHasFor (_) => Ok (Self :: EslintParityJsxA11YLabelHasFor (EslintParityJsxA11YLabelHasFor :: from_configuration (value) ?)) , Self :: EslintParityJsxA11YMediaHasCaption (_) => Ok (Self :: EslintParityJsxA11YMediaHasCaption (EslintParityJsxA11YMediaHasCaption :: from_configuration (value) ?)) , Self :: EslintParityJsxA11YMouseEventsHaveKeyEvents (_) => Ok (Self :: EslintParityJsxA11YMouseEventsHaveKeyEvents (EslintParityJsxA11YMouseEventsHaveKeyEvents :: from_configuration (value) ?)) , Self :: EslintParityJsxA11YNoAutofocus (_) => Ok (Self :: EslintParityJsxA11YNoAutofocus (EslintParityJsxA11YNoAutofocus :: from_configuration (value) ?)) , Self :: EslintParityJsxA11YNoDistractingElements (_) => Ok (Self :: EslintParityJsxA11YNoDistractingElements (EslintParityJsxA11YNoDistractingElements :: from_configuration (value) ?)) , Self :: EslintParityJsxA11YNoInteractiveElementToNoninteractiveRole (_) => Ok (Self :: EslintParityJsxA11YNoInteractiveElementToNoninteractiveRole (EslintParityJsxA11YNoInteractiveElementToNoninteractiveRole :: from_configuration (value) ?)) , Self :: EslintParityJsxA11YNoNoninteractiveElementInteractions (_) => Ok (Self :: EslintParityJsxA11YNoNoninteractiveElementInteractions (EslintParityJsxA11YNoNoninteractiveElementInteractions :: from_configuration (value) ?)) , Self :: EslintParityJsxA11YNoNoninteractiveElementToInteractiveRole (_) => Ok (Self :: EslintParityJsxA11YNoNoninteractiveElementToInteractiveRole (EslintParityJsxA11YNoNoninteractiveElementToInteractiveRole :: from_configuration (value) ?)) , Self :: EslintParityJsxA11YNoNoninteractiveTabindex (_) => Ok (Self :: EslintParityJsxA11YNoNoninteractiveTabindex (EslintParityJsxA11YNoNoninteractiveTabindex :: from_configuration (value) ?)) , Self :: EslintParityJsxA11YNoRedundantRoles (_) => Ok (Self :: EslintParityJsxA11YNoRedundantRoles (EslintParityJsxA11YNoRedundantRoles :: from_configuration (value) ?)) , Self :: EslintParityJsxA11YNoStaticElementInteractions (_) => Ok (Self :: EslintParityJsxA11YNoStaticElementInteractions (EslintParityJsxA11YNoStaticElementInteractions :: from_configuration (value) ?)) , Self :: EslintParityLaststanceReactNextJsxNoUselessFragment (_) => Ok (Self :: EslintParityLaststanceReactNextJsxNoUselessFragment (EslintParityLaststanceReactNextJsxNoUselessFragment :: from_configuration (value) ?)) , Self :: EslintParityLaststanceReactNextNoSetStatePropDrilling (_) => Ok (Self :: EslintParityLaststanceReactNextNoSetStatePropDrilling (EslintParityLaststanceReactNextNoSetStatePropDrilling :: from_configuration (value) ?)) , Self :: EslintParityNextjsNoHtmlLinkForPages (_) => Ok (Self :: EslintParityNextjsNoHtmlLinkForPages (EslintParityNextjsNoHtmlLinkForPages :: from_configuration (value) ?)) , Self :: EslintParityReactOnlyExportComponents (_) => Ok (Self :: EslintParityReactOnlyExportComponents (EslintParityReactOnlyExportComponents :: from_configuration (value) ?)) , Self :: EslintParitySortKeysCustomOrderExportObjectKeys (_) => Ok (Self :: EslintParitySortKeysCustomOrderExportObjectKeys (EslintParitySortKeysCustomOrderExportObjectKeys :: from_configuration (value) ?)) , Self :: EslintParitySortKeysCustomOrderImportObjectKeys (_) => Ok (Self :: EslintParitySortKeysCustomOrderImportObjectKeys (EslintParitySortKeysCustomOrderImportObjectKeys :: from_configuration (value) ?)) , Self :: EslintParitySortKeysCustomOrderObjectKeys (_) => Ok (Self :: EslintParitySortKeysCustomOrderObjectKeys (EslintParitySortKeysCustomOrderObjectKeys :: from_configuration (value) ?)) , Self :: EslintParitySortKeysCustomOrderTypeKeys (_) => Ok (Self :: EslintParitySortKeysCustomOrderTypeKeys (EslintParitySortKeysCustomOrderTypeKeys :: from_configuration (value) ?)) , Self :: EslintParitySortKeysFixSortKeysFix (_) => Ok (Self :: EslintParitySortKeysFixSortKeysFix (EslintParitySortKeysFixSortKeysFix :: from_configuration (value) ?)) , Self :: EslintParityStorybookNoUninstalledAddons (_) => Ok (Self :: EslintParityStorybookNoUninstalledAddons (EslintParityStorybookNoUninstalledAddons :: from_configuration (value) ?)) , Self :: EslintParityEslintReactXNoUnstableDefaultProps (_) => Ok (Self :: EslintParityEslintReactXNoUnstableDefaultProps (EslintParityEslintReactXNoUnstableDefaultProps :: from_configuration (value) ?)) , _ => Ok (default_rule (self . id ()) . clone ()) , }
+        match self { Self :: ImportConsistentTypeSpecifierStyle (_) => Ok (Self :: ImportConsistentTypeSpecifierStyle (ImportConsistentTypeSpecifierStyle :: from_configuration (value) ?)) , Self :: ImportExtensions (_) => Ok (Self :: ImportExtensions (ImportExtensions :: from_configuration (value) ?)) , Self :: ImportFirst (_) => Ok (Self :: ImportFirst (ImportFirst :: from_configuration (value) ?)) , Self :: ImportMaxDependencies (_) => Ok (Self :: ImportMaxDependencies (ImportMaxDependencies :: from_configuration (value) ?)) , Self :: ImportNamespace (_) => Ok (Self :: ImportNamespace (ImportNamespace :: from_configuration (value) ?)) , Self :: ImportNewlineAfterImport (_) => Ok (Self :: ImportNewlineAfterImport (ImportNewlineAfterImport :: from_configuration (value) ?)) , Self :: ImportNoAbsolutePath (_) => Ok (Self :: ImportNoAbsolutePath (ImportNoAbsolutePath :: from_configuration (value) ?)) , Self :: ImportNoAnonymousDefaultExport (_) => Ok (Self :: ImportNoAnonymousDefaultExport (ImportNoAnonymousDefaultExport :: from_configuration (value) ?)) , Self :: ImportNoCommonjs (_) => Ok (Self :: ImportNoCommonjs (ImportNoCommonjs :: from_configuration (value) ?)) , Self :: ImportNoCycle (_) => Ok (Self :: ImportNoCycle (ImportNoCycle :: from_configuration (value) ?)) , Self :: ImportNoDuplicates (_) => Ok (Self :: ImportNoDuplicates (ImportNoDuplicates :: from_configuration (value) ?)) , Self :: ImportNoDynamicRequire (_) => Ok (Self :: ImportNoDynamicRequire (ImportNoDynamicRequire :: from_configuration (value) ?)) , Self :: ImportNoNamespace (_) => Ok (Self :: ImportNoNamespace (ImportNoNamespace :: from_configuration (value) ?)) , Self :: ImportNoNodejsModules (_) => Ok (Self :: ImportNoNodejsModules (ImportNoNodejsModules :: from_configuration (value) ?)) , Self :: ImportNoUnassignedImport (_) => Ok (Self :: ImportNoUnassignedImport (ImportNoUnassignedImport :: from_configuration (value) ?)) , Self :: ImportPreferDefaultExport (_) => Ok (Self :: ImportPreferDefaultExport (ImportPreferDefaultExport :: from_configuration (value) ?)) , Self :: EslintAccessorPairs (_) => Ok (Self :: EslintAccessorPairs (EslintAccessorPairs :: from_configuration (value) ?)) , Self :: EslintArrayCallbackReturn (_) => Ok (Self :: EslintArrayCallbackReturn (EslintArrayCallbackReturn :: from_configuration (value) ?)) , Self :: EslintArrowBodyStyle (_) => Ok (Self :: EslintArrowBodyStyle (EslintArrowBodyStyle :: from_configuration (value) ?)) , Self :: EslintCapitalizedComments (_) => Ok (Self :: EslintCapitalizedComments (EslintCapitalizedComments :: from_configuration (value) ?)) , Self :: EslintClassMethodsUseThis (_) => Ok (Self :: EslintClassMethodsUseThis (EslintClassMethodsUseThis :: from_configuration (value) ?)) , Self :: EslintComplexity (_) => Ok (Self :: EslintComplexity (EslintComplexity :: from_configuration (value) ?)) , Self :: EslintCurly (_) => Ok (Self :: EslintCurly (EslintCurly :: from_configuration (value) ?)) , Self :: EslintDefaultCase (_) => Ok (Self :: EslintDefaultCase (EslintDefaultCase :: from_configuration (value) ?)) , Self :: EslintEqeqeq (_) => Ok (Self :: EslintEqeqeq (EslintEqeqeq :: from_configuration (value) ?)) , Self :: EslintFuncNameMatching (_) => Ok (Self :: EslintFuncNameMatching (EslintFuncNameMatching :: from_configuration (value) ?)) , Self :: EslintFuncNames (_) => Ok (Self :: EslintFuncNames (EslintFuncNames :: from_configuration (value) ?)) , Self :: EslintFuncStyle (_) => Ok (Self :: EslintFuncStyle (EslintFuncStyle :: from_configuration (value) ?)) , Self :: EslintGetterReturn (_) => Ok (Self :: EslintGetterReturn (EslintGetterReturn :: from_configuration (value) ?)) , Self :: EslintGroupedAccessorPairs (_) => Ok (Self :: EslintGroupedAccessorPairs (EslintGroupedAccessorPairs :: from_configuration (value) ?)) , Self :: EslintIdDenylist (_) => Ok (Self :: EslintIdDenylist (EslintIdDenylist :: from_configuration (value) ?)) , Self :: EslintIdLength (_) => Ok (Self :: EslintIdLength (EslintIdLength :: from_configuration (value) ?)) , Self :: EslintIdMatch (_) => Ok (Self :: EslintIdMatch (EslintIdMatch :: from_configuration (value) ?)) , Self :: EslintInitDeclarations (_) => Ok (Self :: EslintInitDeclarations (EslintInitDeclarations :: from_configuration (value) ?)) , Self :: EslintLogicalAssignmentOperators (_) => Ok (Self :: EslintLogicalAssignmentOperators (EslintLogicalAssignmentOperators :: from_configuration (value) ?)) , Self :: EslintMaxClassesPerFile (_) => Ok (Self :: EslintMaxClassesPerFile (EslintMaxClassesPerFile :: from_configuration (value) ?)) , Self :: EslintMaxDepth (_) => Ok (Self :: EslintMaxDepth (EslintMaxDepth :: from_configuration (value) ?)) , Self :: EslintMaxLines (_) => Ok (Self :: EslintMaxLines (EslintMaxLines :: from_configuration (value) ?)) , Self :: EslintMaxLinesPerFunction (_) => Ok (Self :: EslintMaxLinesPerFunction (EslintMaxLinesPerFunction :: from_configuration (value) ?)) , Self :: EslintMaxNestedCallbacks (_) => Ok (Self :: EslintMaxNestedCallbacks (EslintMaxNestedCallbacks :: from_configuration (value) ?)) , Self :: EslintMaxParams (_) => Ok (Self :: EslintMaxParams (EslintMaxParams :: from_configuration (value) ?)) , Self :: EslintMaxStatements (_) => Ok (Self :: EslintMaxStatements (EslintMaxStatements :: from_configuration (value) ?)) , Self :: EslintNewCap (_) => Ok (Self :: EslintNewCap (EslintNewCap :: from_configuration (value) ?)) , Self :: EslintNoBitwise (_) => Ok (Self :: EslintNoBitwise (EslintNoBitwise :: from_configuration (value) ?)) , Self :: EslintNoCondAssign (_) => Ok (Self :: EslintNoCondAssign (EslintNoCondAssign :: from_configuration (value) ?)) , Self :: EslintNoConsole (_) => Ok (Self :: EslintNoConsole (EslintNoConsole :: from_configuration (value) ?)) , Self :: EslintNoConstantBinaryExpression (_) => Ok (Self :: EslintNoConstantBinaryExpression (EslintNoConstantBinaryExpression :: from_configuration (value) ?)) , Self :: EslintNoConstantCondition (_) => Ok (Self :: EslintNoConstantCondition (EslintNoConstantCondition :: from_configuration (value) ?)) , Self :: EslintNoDuplicateImports (_) => Ok (Self :: EslintNoDuplicateImports (EslintNoDuplicateImports :: from_configuration (value) ?)) , Self :: EslintNoElseReturn (_) => Ok (Self :: EslintNoElseReturn (EslintNoElseReturn :: from_configuration (value) ?)) , Self :: EslintNoEmpty (_) => Ok (Self :: EslintNoEmpty (EslintNoEmpty :: from_configuration (value) ?)) , Self :: EslintNoEmptyFunction (_) => Ok (Self :: EslintNoEmptyFunction (EslintNoEmptyFunction :: from_configuration (value) ?)) , Self :: EslintNoEmptyPattern (_) => Ok (Self :: EslintNoEmptyPattern (EslintNoEmptyPattern :: from_configuration (value) ?)) , Self :: EslintNoEval (_) => Ok (Self :: EslintNoEval (EslintNoEval :: from_configuration (value) ?)) , Self :: EslintNoExtendNative (_) => Ok (Self :: EslintNoExtendNative (EslintNoExtendNative :: from_configuration (value) ?)) , Self :: EslintNoExtraBooleanCast (_) => Ok (Self :: EslintNoExtraBooleanCast (EslintNoExtraBooleanCast :: from_configuration (value) ?)) , Self :: EslintNoFallthrough (_) => Ok (Self :: EslintNoFallthrough (EslintNoFallthrough :: from_configuration (value) ?)) , Self :: EslintNoGlobalAssign (_) => Ok (Self :: EslintNoGlobalAssign (EslintNoGlobalAssign :: from_configuration (value) ?)) , Self :: EslintNoImplicitCoercion (_) => Ok (Self :: EslintNoImplicitCoercion (EslintNoImplicitCoercion :: from_configuration (value) ?)) , Self :: EslintNoImplicitGlobals (_) => Ok (Self :: EslintNoImplicitGlobals (EslintNoImplicitGlobals :: from_configuration (value) ?)) , Self :: EslintNoInlineComments (_) => Ok (Self :: EslintNoInlineComments (EslintNoInlineComments :: from_configuration (value) ?)) , Self :: EslintNoInnerDeclarations (_) => Ok (Self :: EslintNoInnerDeclarations (EslintNoInnerDeclarations :: from_configuration (value) ?)) , Self :: EslintNoInvalidRegexp (_) => Ok (Self :: EslintNoInvalidRegexp (EslintNoInvalidRegexp :: from_configuration (value) ?)) , Self :: EslintNoIrregularWhitespace (_) => Ok (Self :: EslintNoIrregularWhitespace (EslintNoIrregularWhitespace :: from_configuration (value) ?)) , Self :: EslintNoLabels (_) => Ok (Self :: EslintNoLabels (EslintNoLabels :: from_configuration (value) ?)) , Self :: EslintNoMagicNumbers (_) => Ok (Self :: EslintNoMagicNumbers (EslintNoMagicNumbers :: from_configuration (value) ?)) , Self :: EslintNoMisleadingCharacterClass (_) => Ok (Self :: EslintNoMisleadingCharacterClass (EslintNoMisleadingCharacterClass :: from_configuration (value) ?)) , Self :: EslintNoMultiAssign (_) => Ok (Self :: EslintNoMultiAssign (EslintNoMultiAssign :: from_configuration (value) ?)) , Self :: EslintNoParamReassign (_) => Ok (Self :: EslintNoParamReassign (EslintNoParamReassign :: from_configuration (value) ?)) , Self :: EslintNoPlusplus (_) => Ok (Self :: EslintNoPlusplus (EslintNoPlusplus :: from_configuration (value) ?)) , Self :: EslintNoPromiseExecutorReturn (_) => Ok (Self :: EslintNoPromiseExecutorReturn (EslintNoPromiseExecutorReturn :: from_configuration (value) ?)) , Self :: EslintNoRedeclare (_) => Ok (Self :: EslintNoRedeclare (EslintNoRedeclare :: from_configuration (value) ?)) , Self :: EslintNoRestrictedExports (_) => Ok (Self :: EslintNoRestrictedExports (EslintNoRestrictedExports :: from_configuration (value) ?)) , Self :: EslintNoRestrictedGlobals (_) => Ok (Self :: EslintNoRestrictedGlobals (EslintNoRestrictedGlobals :: from_configuration (value) ?)) , Self :: EslintNoRestrictedImports (_) => Ok (Self :: EslintNoRestrictedImports (EslintNoRestrictedImports :: from_configuration (value) ?)) , Self :: EslintNoRestrictedProperties (_) => Ok (Self :: EslintNoRestrictedProperties (EslintNoRestrictedProperties :: from_configuration (value) ?)) , Self :: EslintNoReturnAssign (_) => Ok (Self :: EslintNoReturnAssign (EslintNoReturnAssign :: from_configuration (value) ?)) , Self :: EslintNoSelfAssign (_) => Ok (Self :: EslintNoSelfAssign (EslintNoSelfAssign :: from_configuration (value) ?)) , Self :: EslintNoSequences (_) => Ok (Self :: EslintNoSequences (EslintNoSequences :: from_configuration (value) ?)) , Self :: EslintNoShadow (_) => Ok (Self :: EslintNoShadow (EslintNoShadow :: from_configuration (value) ?)) , Self :: EslintNoShadowRestrictedNames (_) => Ok (Self :: EslintNoShadowRestrictedNames (EslintNoShadowRestrictedNames :: from_configuration (value) ?)) , Self :: EslintNoUndef (_) => Ok (Self :: EslintNoUndef (EslintNoUndef :: from_configuration (value) ?)) , Self :: EslintNoUnderscoreDangle (_) => Ok (Self :: EslintNoUnderscoreDangle (EslintNoUnderscoreDangle :: from_configuration (value) ?)) , Self :: EslintNoUnmodifiedLoopCondition (_) => Ok (Self :: EslintNoUnmodifiedLoopCondition (EslintNoUnmodifiedLoopCondition :: from_configuration (value) ?)) , Self :: EslintNoUnneededTernary (_) => Ok (Self :: EslintNoUnneededTernary (EslintNoUnneededTernary :: from_configuration (value) ?)) , Self :: EslintNoUnreachableLoop (_) => Ok (Self :: EslintNoUnreachableLoop (EslintNoUnreachableLoop :: from_configuration (value) ?)) , Self :: EslintNoUnsafeNegation (_) => Ok (Self :: EslintNoUnsafeNegation (EslintNoUnsafeNegation :: from_configuration (value) ?)) , Self :: EslintNoUnsafeOptionalChaining (_) => Ok (Self :: EslintNoUnsafeOptionalChaining (EslintNoUnsafeOptionalChaining :: from_configuration (value) ?)) , Self :: EslintNoUnusedExpressions (_) => Ok (Self :: EslintNoUnusedExpressions (EslintNoUnusedExpressions :: from_configuration (value) ?)) , Self :: EslintNoUnusedVars (_) => Ok (Self :: EslintNoUnusedVars (EslintNoUnusedVars :: from_configuration (value) ?)) , Self :: EslintNoUseBeforeDefine (_) => Ok (Self :: EslintNoUseBeforeDefine (EslintNoUseBeforeDefine :: from_configuration (value) ?)) , Self :: EslintNoUselessComputedKey (_) => Ok (Self :: EslintNoUselessComputedKey (EslintNoUselessComputedKey :: from_configuration (value) ?)) , Self :: EslintNoUselessEscape (_) => Ok (Self :: EslintNoUselessEscape (EslintNoUselessEscape :: from_configuration (value) ?)) , Self :: EslintNoUselessRename (_) => Ok (Self :: EslintNoUselessRename (EslintNoUselessRename :: from_configuration (value) ?)) , Self :: EslintNoVoid (_) => Ok (Self :: EslintNoVoid (EslintNoVoid :: from_configuration (value) ?)) , Self :: EslintNoWarningComments (_) => Ok (Self :: EslintNoWarningComments (EslintNoWarningComments :: from_configuration (value) ?)) , Self :: EslintObjectShorthand (_) => Ok (Self :: EslintObjectShorthand (EslintObjectShorthand :: from_configuration (value) ?)) , Self :: EslintOneVar (_) => Ok (Self :: EslintOneVar (EslintOneVar :: from_configuration (value) ?)) , Self :: EslintOperatorAssignment (_) => Ok (Self :: EslintOperatorAssignment (EslintOperatorAssignment :: from_configuration (value) ?)) , Self :: EslintPreferArrowCallback (_) => Ok (Self :: EslintPreferArrowCallback (EslintPreferArrowCallback :: from_configuration (value) ?)) , Self :: EslintPreferConst (_) => Ok (Self :: EslintPreferConst (EslintPreferConst :: from_configuration (value) ?)) , Self :: EslintPreferDestructuring (_) => Ok (Self :: EslintPreferDestructuring (EslintPreferDestructuring :: from_configuration (value) ?)) , Self :: EslintPreferPromiseRejectErrors (_) => Ok (Self :: EslintPreferPromiseRejectErrors (EslintPreferPromiseRejectErrors :: from_configuration (value) ?)) , Self :: EslintPreferRegexLiterals (_) => Ok (Self :: EslintPreferRegexLiterals (EslintPreferRegexLiterals :: from_configuration (value) ?)) , Self :: EslintPreserveCaughtError (_) => Ok (Self :: EslintPreserveCaughtError (EslintPreserveCaughtError :: from_configuration (value) ?)) , Self :: EslintRequireUnicodeRegexp (_) => Ok (Self :: EslintRequireUnicodeRegexp (EslintRequireUnicodeRegexp :: from_configuration (value) ?)) , Self :: EslintSortImports (_) => Ok (Self :: EslintSortImports (EslintSortImports :: from_configuration (value) ?)) , Self :: EslintSortKeys (_) => Ok (Self :: EslintSortKeys (EslintSortKeys :: from_configuration (value) ?)) , Self :: EslintSortVars (_) => Ok (Self :: EslintSortVars (EslintSortVars :: from_configuration (value) ?)) , Self :: EslintUnicodeBom (_) => Ok (Self :: EslintUnicodeBom (EslintUnicodeBom :: from_configuration (value) ?)) , Self :: EslintUseIsnan (_) => Ok (Self :: EslintUseIsnan (EslintUseIsnan :: from_configuration (value) ?)) , Self :: EslintValidTypeof (_) => Ok (Self :: EslintValidTypeof (EslintValidTypeof :: from_configuration (value) ?)) , Self :: EslintYoda (_) => Ok (Self :: EslintYoda (EslintYoda :: from_configuration (value) ?)) , Self :: TypescriptArrayType (_) => Ok (Self :: TypescriptArrayType (TypescriptArrayType :: from_configuration (value) ?)) , Self :: TypescriptAwaitThenable (_) => Ok (Self :: TypescriptAwaitThenable (TypescriptAwaitThenable :: from_configuration (value) ?)) , Self :: TypescriptBanTsComment (_) => Ok (Self :: TypescriptBanTsComment (TypescriptBanTsComment :: from_configuration (value) ?)) , Self :: TypescriptClassLiteralPropertyStyle (_) => Ok (Self :: TypescriptClassLiteralPropertyStyle (TypescriptClassLiteralPropertyStyle :: from_configuration (value) ?)) , Self :: TypescriptConsistentGenericConstructors (_) => Ok (Self :: TypescriptConsistentGenericConstructors (TypescriptConsistentGenericConstructors :: from_configuration (value) ?)) , Self :: TypescriptConsistentIndexedObjectStyle (_) => Ok (Self :: TypescriptConsistentIndexedObjectStyle (TypescriptConsistentIndexedObjectStyle :: from_configuration (value) ?)) , Self :: TypescriptConsistentReturn (_) => Ok (Self :: TypescriptConsistentReturn (TypescriptConsistentReturn :: from_configuration (value) ?)) , Self :: TypescriptConsistentTypeAssertions (_) => Ok (Self :: TypescriptConsistentTypeAssertions (TypescriptConsistentTypeAssertions :: from_configuration (value) ?)) , Self :: TypescriptConsistentTypeDefinitions (_) => Ok (Self :: TypescriptConsistentTypeDefinitions (TypescriptConsistentTypeDefinitions :: from_configuration (value) ?)) , Self :: TypescriptConsistentTypeExports (_) => Ok (Self :: TypescriptConsistentTypeExports (TypescriptConsistentTypeExports :: from_configuration (value) ?)) , Self :: TypescriptConsistentTypeImports (_) => Ok (Self :: TypescriptConsistentTypeImports (TypescriptConsistentTypeImports :: from_configuration (value) ?)) , Self :: TypescriptDotNotation (_) => Ok (Self :: TypescriptDotNotation (TypescriptDotNotation :: from_configuration (value) ?)) , Self :: TypescriptExplicitFunctionReturnType (_) => Ok (Self :: TypescriptExplicitFunctionReturnType (TypescriptExplicitFunctionReturnType :: from_configuration (value) ?)) , Self :: TypescriptExplicitMemberAccessibility (_) => Ok (Self :: TypescriptExplicitMemberAccessibility (TypescriptExplicitMemberAccessibility :: from_configuration (value) ?)) , Self :: TypescriptExplicitModuleBoundaryTypes (_) => Ok (Self :: TypescriptExplicitModuleBoundaryTypes (TypescriptExplicitModuleBoundaryTypes :: from_configuration (value) ?)) , Self :: TypescriptMethodSignatureStyle (_) => Ok (Self :: TypescriptMethodSignatureStyle (TypescriptMethodSignatureStyle :: from_configuration (value) ?)) , Self :: TypescriptNoBaseToString (_) => Ok (Self :: TypescriptNoBaseToString (TypescriptNoBaseToString :: from_configuration (value) ?)) , Self :: TypescriptNoConfusingVoidExpression (_) => Ok (Self :: TypescriptNoConfusingVoidExpression (TypescriptNoConfusingVoidExpression :: from_configuration (value) ?)) , Self :: TypescriptNoDeprecated (_) => Ok (Self :: TypescriptNoDeprecated (TypescriptNoDeprecated :: from_configuration (value) ?)) , Self :: TypescriptNoDuplicateTypeConstituents (_) => Ok (Self :: TypescriptNoDuplicateTypeConstituents (TypescriptNoDuplicateTypeConstituents :: from_configuration (value) ?)) , Self :: TypescriptNoEmptyInterface (_) => Ok (Self :: TypescriptNoEmptyInterface (TypescriptNoEmptyInterface :: from_configuration (value) ?)) , Self :: TypescriptNoEmptyObjectType (_) => Ok (Self :: TypescriptNoEmptyObjectType (TypescriptNoEmptyObjectType :: from_configuration (value) ?)) , Self :: TypescriptNoExplicitAny (_) => Ok (Self :: TypescriptNoExplicitAny (TypescriptNoExplicitAny :: from_configuration (value) ?)) , Self :: TypescriptNoExtraneousClass (_) => Ok (Self :: TypescriptNoExtraneousClass (TypescriptNoExtraneousClass :: from_configuration (value) ?)) , Self :: TypescriptNoFloatingPromises (_) => Ok (Self :: TypescriptNoFloatingPromises (TypescriptNoFloatingPromises :: from_configuration (value) ?)) , Self :: TypescriptNoInferrableTypes (_) => Ok (Self :: TypescriptNoInferrableTypes (TypescriptNoInferrableTypes :: from_configuration (value) ?)) , Self :: TypescriptNoInvalidVoidType (_) => Ok (Self :: TypescriptNoInvalidVoidType (TypescriptNoInvalidVoidType :: from_configuration (value) ?)) , Self :: TypescriptNoMeaninglessVoidOperator (_) => Ok (Self :: TypescriptNoMeaninglessVoidOperator (TypescriptNoMeaninglessVoidOperator :: from_configuration (value) ?)) , Self :: TypescriptNoMisusedPromises (_) => Ok (Self :: TypescriptNoMisusedPromises (TypescriptNoMisusedPromises :: from_configuration (value) ?)) , Self :: TypescriptNoMisusedSpread (_) => Ok (Self :: TypescriptNoMisusedSpread (TypescriptNoMisusedSpread :: from_configuration (value) ?)) , Self :: TypescriptNoNamespace (_) => Ok (Self :: TypescriptNoNamespace (TypescriptNoNamespace :: from_configuration (value) ?)) , Self :: TypescriptNoRequireImports (_) => Ok (Self :: TypescriptNoRequireImports (TypescriptNoRequireImports :: from_configuration (value) ?)) , Self :: TypescriptNoRestrictedTypes (_) => Ok (Self :: TypescriptNoRestrictedTypes (TypescriptNoRestrictedTypes :: from_configuration (value) ?)) , Self :: TypescriptNoThisAlias (_) => Ok (Self :: TypescriptNoThisAlias (TypescriptNoThisAlias :: from_configuration (value) ?)) , Self :: TypescriptNoUnnecessaryBooleanLiteralCompare (_) => Ok (Self :: TypescriptNoUnnecessaryBooleanLiteralCompare (TypescriptNoUnnecessaryBooleanLiteralCompare :: from_configuration (value) ?)) , Self :: TypescriptNoUnnecessaryCondition (_) => Ok (Self :: TypescriptNoUnnecessaryCondition (TypescriptNoUnnecessaryCondition :: from_configuration (value) ?)) , Self :: TypescriptNoUnnecessaryTypeAssertion (_) => Ok (Self :: TypescriptNoUnnecessaryTypeAssertion (TypescriptNoUnnecessaryTypeAssertion :: from_configuration (value) ?)) , Self :: TypescriptNoUnsafeMemberAccess (_) => Ok (Self :: TypescriptNoUnsafeMemberAccess (TypescriptNoUnsafeMemberAccess :: from_configuration (value) ?)) , Self :: TypescriptOnlyThrowError (_) => Ok (Self :: TypescriptOnlyThrowError (TypescriptOnlyThrowError :: from_configuration (value) ?)) , Self :: TypescriptParameterProperties (_) => Ok (Self :: TypescriptParameterProperties (TypescriptParameterProperties :: from_configuration (value) ?)) , Self :: TypescriptPreferLiteralEnumMember (_) => Ok (Self :: TypescriptPreferLiteralEnumMember (TypescriptPreferLiteralEnumMember :: from_configuration (value) ?)) , Self :: TypescriptPreferNullishCoalescing (_) => Ok (Self :: TypescriptPreferNullishCoalescing (TypescriptPreferNullishCoalescing :: from_configuration (value) ?)) , Self :: TypescriptPreferOptionalChain (_) => Ok (Self :: TypescriptPreferOptionalChain (TypescriptPreferOptionalChain :: from_configuration (value) ?)) , Self :: TypescriptPreferPromiseRejectErrors (_) => Ok (Self :: TypescriptPreferPromiseRejectErrors (TypescriptPreferPromiseRejectErrors :: from_configuration (value) ?)) , Self :: TypescriptPreferReadonly (_) => Ok (Self :: TypescriptPreferReadonly (TypescriptPreferReadonly :: from_configuration (value) ?)) , Self :: TypescriptPreferReadonlyParameterTypes (_) => Ok (Self :: TypescriptPreferReadonlyParameterTypes (TypescriptPreferReadonlyParameterTypes :: from_configuration (value) ?)) , Self :: TypescriptPreferStringStartsEndsWith (_) => Ok (Self :: TypescriptPreferStringStartsEndsWith (TypescriptPreferStringStartsEndsWith :: from_configuration (value) ?)) , Self :: TypescriptPromiseFunctionAsync (_) => Ok (Self :: TypescriptPromiseFunctionAsync (TypescriptPromiseFunctionAsync :: from_configuration (value) ?)) , Self :: TypescriptRequireArraySortCompare (_) => Ok (Self :: TypescriptRequireArraySortCompare (TypescriptRequireArraySortCompare :: from_configuration (value) ?)) , Self :: TypescriptRestrictPlusOperands (_) => Ok (Self :: TypescriptRestrictPlusOperands (TypescriptRestrictPlusOperands :: from_configuration (value) ?)) , Self :: TypescriptRestrictTemplateExpressions (_) => Ok (Self :: TypescriptRestrictTemplateExpressions (TypescriptRestrictTemplateExpressions :: from_configuration (value) ?)) , Self :: TypescriptReturnAwait (_) => Ok (Self :: TypescriptReturnAwait (TypescriptReturnAwait :: from_configuration (value) ?)) , Self :: TypescriptStrictBooleanExpressions (_) => Ok (Self :: TypescriptStrictBooleanExpressions (TypescriptStrictBooleanExpressions :: from_configuration (value) ?)) , Self :: TypescriptStrictVoidReturn (_) => Ok (Self :: TypescriptStrictVoidReturn (TypescriptStrictVoidReturn :: from_configuration (value) ?)) , Self :: TypescriptSwitchExhaustivenessCheck (_) => Ok (Self :: TypescriptSwitchExhaustivenessCheck (TypescriptSwitchExhaustivenessCheck :: from_configuration (value) ?)) , Self :: TypescriptTripleSlashReference (_) => Ok (Self :: TypescriptTripleSlashReference (TypescriptTripleSlashReference :: from_configuration (value) ?)) , Self :: TypescriptUnboundMethod (_) => Ok (Self :: TypescriptUnboundMethod (TypescriptUnboundMethod :: from_configuration (value) ?)) , Self :: TypescriptUnifiedSignatures (_) => Ok (Self :: TypescriptUnifiedSignatures (TypescriptUnifiedSignatures :: from_configuration (value) ?)) , Self :: JestConsistentTestIt (_) => Ok (Self :: JestConsistentTestIt (JestConsistentTestIt :: from_configuration (value) ?)) , Self :: JestExpectExpect (_) => Ok (Self :: JestExpectExpect (JestExpectExpect :: from_configuration (value) ?)) , Self :: JestMaxExpects (_) => Ok (Self :: JestMaxExpects (JestMaxExpects :: from_configuration (value) ?)) , Self :: JestMaxNestedDescribe (_) => Ok (Self :: JestMaxNestedDescribe (JestMaxNestedDescribe :: from_configuration (value) ?)) , Self :: JestNoDeprecatedFunctions (_) => Ok (Self :: JestNoDeprecatedFunctions (JestNoDeprecatedFunctions :: from_configuration (value) ?)) , Self :: JestNoHooks (_) => Ok (Self :: JestNoHooks (JestNoHooks :: from_configuration (value) ?)) , Self :: JestNoLargeSnapshots (_) => Ok (Self :: JestNoLargeSnapshots (JestNoLargeSnapshots :: from_configuration (value) ?)) , Self :: JestNoRestrictedJestMethods (_) => Ok (Self :: JestNoRestrictedJestMethods (JestNoRestrictedJestMethods :: from_configuration (value) ?)) , Self :: JestNoRestrictedMatchers (_) => Ok (Self :: JestNoRestrictedMatchers (JestNoRestrictedMatchers :: from_configuration (value) ?)) , Self :: JestNoStandaloneExpect (_) => Ok (Self :: JestNoStandaloneExpect (JestNoStandaloneExpect :: from_configuration (value) ?)) , Self :: JestPreferEndingWithAnExpect (_) => Ok (Self :: JestPreferEndingWithAnExpect (JestPreferEndingWithAnExpect :: from_configuration (value) ?)) , Self :: JestPreferExpectAssertions (_) => Ok (Self :: JestPreferExpectAssertions (JestPreferExpectAssertions :: from_configuration (value) ?)) , Self :: JestPreferImportingJestGlobals (_) => Ok (Self :: JestPreferImportingJestGlobals (JestPreferImportingJestGlobals :: from_configuration (value) ?)) , Self :: JestPreferLowercaseTitle (_) => Ok (Self :: JestPreferLowercaseTitle (JestPreferLowercaseTitle :: from_configuration (value) ?)) , Self :: JestPreferSnapshotHint (_) => Ok (Self :: JestPreferSnapshotHint (JestPreferSnapshotHint :: from_configuration (value) ?)) , Self :: JestRequireHook (_) => Ok (Self :: JestRequireHook (JestRequireHook :: from_configuration (value) ?)) , Self :: JestRequireTopLevelDescribe (_) => Ok (Self :: JestRequireTopLevelDescribe (JestRequireTopLevelDescribe :: from_configuration (value) ?)) , Self :: JestValidExpect (_) => Ok (Self :: JestValidExpect (JestValidExpect :: from_configuration (value) ?)) , Self :: JestValidTitle (_) => Ok (Self :: JestValidTitle (JestValidTitle :: from_configuration (value) ?)) , Self :: ReactButtonHasType (_) => Ok (Self :: ReactButtonHasType (ReactButtonHasType :: from_configuration (value) ?)) , Self :: ReactCapitalizedCalls (_) => Ok (Self :: ReactCapitalizedCalls (ReactCapitalizedCalls :: from_configuration (value) ?)) , Self :: ReactCheckedRequiresOnchangeOrReadonly (_) => Ok (Self :: ReactCheckedRequiresOnchangeOrReadonly (ReactCheckedRequiresOnchangeOrReadonly :: from_configuration (value) ?)) , Self :: ReactDisplayName (_) => Ok (Self :: ReactDisplayName (ReactDisplayName :: from_configuration (value) ?)) , Self :: ReactExhaustiveDeps (_) => Ok (Self :: ReactExhaustiveDeps (ReactExhaustiveDeps :: from_configuration (value) ?)) , Self :: ReactForbidComponentProps (_) => Ok (Self :: ReactForbidComponentProps (ReactForbidComponentProps :: from_configuration (value) ?)) , Self :: ReactForbidDomProps (_) => Ok (Self :: ReactForbidDomProps (ReactForbidDomProps :: from_configuration (value) ?)) , Self :: ReactForbidElements (_) => Ok (Self :: ReactForbidElements (ReactForbidElements :: from_configuration (value) ?)) , Self :: ReactFunctionComponentDefinition (_) => Ok (Self :: ReactFunctionComponentDefinition (ReactFunctionComponentDefinition :: from_configuration (value) ?)) , Self :: ReactHookUseState (_) => Ok (Self :: ReactHookUseState (ReactHookUseState :: from_configuration (value) ?)) , Self :: ReactJsxBooleanValue (_) => Ok (Self :: ReactJsxBooleanValue (ReactJsxBooleanValue :: from_configuration (value) ?)) , Self :: ReactJsxCurlyBracePresence (_) => Ok (Self :: ReactJsxCurlyBracePresence (ReactJsxCurlyBracePresence :: from_configuration (value) ?)) , Self :: ReactJsxFilenameExtension (_) => Ok (Self :: ReactJsxFilenameExtension (ReactJsxFilenameExtension :: from_configuration (value) ?)) , Self :: ReactJsxFragments (_) => Ok (Self :: ReactJsxFragments (ReactJsxFragments :: from_configuration (value) ?)) , Self :: ReactJsxHandlerNames (_) => Ok (Self :: ReactJsxHandlerNames (ReactJsxHandlerNames :: from_configuration (value) ?)) , Self :: ReactJsxKey (_) => Ok (Self :: ReactJsxKey (ReactJsxKey :: from_configuration (value) ?)) , Self :: ReactJsxMaxDepth (_) => Ok (Self :: ReactJsxMaxDepth (ReactJsxMaxDepth :: from_configuration (value) ?)) , Self :: ReactJsxNoLiterals (_) => Ok (Self :: ReactJsxNoLiterals (ReactJsxNoLiterals :: from_configuration (value) ?)) , Self :: ReactJsxNoScriptUrl (_) => Ok (Self :: ReactJsxNoScriptUrl (ReactJsxNoScriptUrl :: from_configuration (value) ?)) , Self :: ReactJsxNoTargetBlank (_) => Ok (Self :: ReactJsxNoTargetBlank (ReactJsxNoTargetBlank :: from_configuration (value) ?)) , Self :: ReactJsxNoUselessFragment (_) => Ok (Self :: ReactJsxNoUselessFragment (ReactJsxNoUselessFragment :: from_configuration (value) ?)) , Self :: ReactJsxPascalCase (_) => Ok (Self :: ReactJsxPascalCase (ReactJsxPascalCase :: from_configuration (value) ?)) , Self :: ReactJsxPropsNoSpreading (_) => Ok (Self :: ReactJsxPropsNoSpreading (ReactJsxPropsNoSpreading :: from_configuration (value) ?)) , Self :: ReactNoDidMountSetState (_) => Ok (Self :: ReactNoDidMountSetState (ReactNoDidMountSetState :: from_configuration (value) ?)) , Self :: ReactNoDidUpdateSetState (_) => Ok (Self :: ReactNoDidUpdateSetState (ReactNoDidUpdateSetState :: from_configuration (value) ?)) , Self :: ReactNoMultiComp (_) => Ok (Self :: ReactNoMultiComp (ReactNoMultiComp :: from_configuration (value) ?)) , Self :: ReactNoStringRefs (_) => Ok (Self :: ReactNoStringRefs (ReactNoStringRefs :: from_configuration (value) ?)) , Self :: ReactNoUnknownProperty (_) => Ok (Self :: ReactNoUnknownProperty (ReactNoUnknownProperty :: from_configuration (value) ?)) , Self :: ReactNoUnsafe (_) => Ok (Self :: ReactNoUnsafe (ReactNoUnsafe :: from_configuration (value) ?)) , Self :: ReactNoUnstableNestedComponents (_) => Ok (Self :: ReactNoUnstableNestedComponents (ReactNoUnstableNestedComponents :: from_configuration (value) ?)) , Self :: ReactNoWillUpdateSetState (_) => Ok (Self :: ReactNoWillUpdateSetState (ReactNoWillUpdateSetState :: from_configuration (value) ?)) , Self :: ReactOnlyExportComponents (_) => Ok (Self :: ReactOnlyExportComponents (ReactOnlyExportComponents :: from_configuration (value) ?)) , Self :: ReactPreferEs6Class (_) => Ok (Self :: ReactPreferEs6Class (ReactPreferEs6Class :: from_configuration (value) ?)) , Self :: ReactPreferFunctionComponent (_) => Ok (Self :: ReactPreferFunctionComponent (ReactPreferFunctionComponent :: from_configuration (value) ?)) , Self :: ReactSelfClosingComp (_) => Ok (Self :: ReactSelfClosingComp (ReactSelfClosingComp :: from_configuration (value) ?)) , Self :: ReactStateInConstructor (_) => Ok (Self :: ReactStateInConstructor (ReactStateInConstructor :: from_configuration (value) ?)) , Self :: ReactStylePropObject (_) => Ok (Self :: ReactStylePropObject (ReactStylePropObject :: from_configuration (value) ?)) , Self :: ReactPerfJsxNoJsxAsProp (_) => Ok (Self :: ReactPerfJsxNoJsxAsProp (ReactPerfJsxNoJsxAsProp :: from_configuration (value) ?)) , Self :: ReactPerfJsxNoNewArrayAsProp (_) => Ok (Self :: ReactPerfJsxNoNewArrayAsProp (ReactPerfJsxNoNewArrayAsProp :: from_configuration (value) ?)) , Self :: ReactPerfJsxNoNewFunctionAsProp (_) => Ok (Self :: ReactPerfJsxNoNewFunctionAsProp (ReactPerfJsxNoNewFunctionAsProp :: from_configuration (value) ?)) , Self :: ReactPerfJsxNoNewObjectAsProp (_) => Ok (Self :: ReactPerfJsxNoNewObjectAsProp (ReactPerfJsxNoNewObjectAsProp :: from_configuration (value) ?)) , Self :: UnicornCatchErrorName (_) => Ok (Self :: UnicornCatchErrorName (UnicornCatchErrorName :: from_configuration (value) ?)) , Self :: UnicornConsistentFunctionScoping (_) => Ok (Self :: UnicornConsistentFunctionScoping (UnicornConsistentFunctionScoping :: from_configuration (value) ?)) , Self :: UnicornExplicitLengthCheck (_) => Ok (Self :: UnicornExplicitLengthCheck (UnicornExplicitLengthCheck :: from_configuration (value) ?)) , Self :: UnicornExplicitTimerDelay (_) => Ok (Self :: UnicornExplicitTimerDelay (UnicornExplicitTimerDelay :: from_configuration (value) ?)) , Self :: UnicornFilenameCase (_) => Ok (Self :: UnicornFilenameCase (UnicornFilenameCase :: from_configuration (value) ?)) , Self :: UnicornImportStyle (_) => Ok (Self :: UnicornImportStyle (UnicornImportStyle :: from_configuration (value) ?)) , Self :: UnicornMaxNestedCalls (_) => Ok (Self :: UnicornMaxNestedCalls (UnicornMaxNestedCalls :: from_configuration (value) ?)) , Self :: UnicornNoArrayReduce (_) => Ok (Self :: UnicornNoArrayReduce (UnicornNoArrayReduce :: from_configuration (value) ?)) , Self :: UnicornNoArrayReverse (_) => Ok (Self :: UnicornNoArrayReverse (UnicornNoArrayReverse :: from_configuration (value) ?)) , Self :: UnicornNoArraySort (_) => Ok (Self :: UnicornNoArraySort (UnicornNoArraySort :: from_configuration (value) ?)) , Self :: UnicornNoInstanceofBuiltins (_) => Ok (Self :: UnicornNoInstanceofBuiltins (UnicornNoInstanceofBuiltins :: from_configuration (value) ?)) , Self :: UnicornNoNull (_) => Ok (Self :: UnicornNoNull (UnicornNoNull :: from_configuration (value) ?)) , Self :: UnicornNoTypeofUndefined (_) => Ok (Self :: UnicornNoTypeofUndefined (UnicornNoTypeofUndefined :: from_configuration (value) ?)) , Self :: UnicornNoUselessPromiseResolveReject (_) => Ok (Self :: UnicornNoUselessPromiseResolveReject (UnicornNoUselessPromiseResolveReject :: from_configuration (value) ?)) , Self :: UnicornNoUselessUndefined (_) => Ok (Self :: UnicornNoUselessUndefined (UnicornNoUselessUndefined :: from_configuration (value) ?)) , Self :: UnicornNumericSeparatorsStyle (_) => Ok (Self :: UnicornNumericSeparatorsStyle (UnicornNumericSeparatorsStyle :: from_configuration (value) ?)) , Self :: UnicornPreferAt (_) => Ok (Self :: UnicornPreferAt (UnicornPreferAt :: from_configuration (value) ?)) , Self :: UnicornPreferExportFrom (_) => Ok (Self :: UnicornPreferExportFrom (UnicornPreferExportFrom :: from_configuration (value) ?)) , Self :: UnicornPreferNumberProperties (_) => Ok (Self :: UnicornPreferNumberProperties (UnicornPreferNumberProperties :: from_configuration (value) ?)) , Self :: UnicornPreferObjectFromEntries (_) => Ok (Self :: UnicornPreferObjectFromEntries (UnicornPreferObjectFromEntries :: from_configuration (value) ?)) , Self :: UnicornPreferQuerySelector (_) => Ok (Self :: UnicornPreferQuerySelector (UnicornPreferQuerySelector :: from_configuration (value) ?)) , Self :: UnicornPreferSingleCall (_) => Ok (Self :: UnicornPreferSingleCall (UnicornPreferSingleCall :: from_configuration (value) ?)) , Self :: UnicornPreferStructuredClone (_) => Ok (Self :: UnicornPreferStructuredClone (UnicornPreferStructuredClone :: from_configuration (value) ?)) , Self :: UnicornPreferTernary (_) => Ok (Self :: UnicornPreferTernary (UnicornPreferTernary :: from_configuration (value) ?)) , Self :: UnicornRelativeUrlStyle (_) => Ok (Self :: UnicornRelativeUrlStyle (UnicornRelativeUrlStyle :: from_configuration (value) ?)) , Self :: UnicornSwitchCaseBraces (_) => Ok (Self :: UnicornSwitchCaseBraces (UnicornSwitchCaseBraces :: from_configuration (value) ?)) , Self :: UnicornTextEncodingIdentifierCase (_) => Ok (Self :: UnicornTextEncodingIdentifierCase (UnicornTextEncodingIdentifierCase :: from_configuration (value) ?)) , Self :: JsxA11YAltText (_) => Ok (Self :: JsxA11YAltText (JsxA11YAltText :: from_configuration (value) ?)) , Self :: JsxA11YAnchorAmbiguousText (_) => Ok (Self :: JsxA11YAnchorAmbiguousText (JsxA11YAnchorAmbiguousText :: from_configuration (value) ?)) , Self :: JsxA11YAnchorHasContent (_) => Ok (Self :: JsxA11YAnchorHasContent (JsxA11YAnchorHasContent :: from_configuration (value) ?)) , Self :: JsxA11YAnchorIsValid (_) => Ok (Self :: JsxA11YAnchorIsValid (JsxA11YAnchorIsValid :: from_configuration (value) ?)) , Self :: JsxA11YAriaRole (_) => Ok (Self :: JsxA11YAriaRole (JsxA11YAriaRole :: from_configuration (value) ?)) , Self :: JsxA11YAutocompleteValid (_) => Ok (Self :: JsxA11YAutocompleteValid (JsxA11YAutocompleteValid :: from_configuration (value) ?)) , Self :: JsxA11YControlHasAssociatedLabel (_) => Ok (Self :: JsxA11YControlHasAssociatedLabel (JsxA11YControlHasAssociatedLabel :: from_configuration (value) ?)) , Self :: JsxA11YHeadingHasContent (_) => Ok (Self :: JsxA11YHeadingHasContent (JsxA11YHeadingHasContent :: from_configuration (value) ?)) , Self :: JsxA11YImgRedundantAlt (_) => Ok (Self :: JsxA11YImgRedundantAlt (JsxA11YImgRedundantAlt :: from_configuration (value) ?)) , Self :: JsxA11YInteractiveSupportsFocus (_) => Ok (Self :: JsxA11YInteractiveSupportsFocus (JsxA11YInteractiveSupportsFocus :: from_configuration (value) ?)) , Self :: JsxA11YLabelHasAssociatedControl (_) => Ok (Self :: JsxA11YLabelHasAssociatedControl (JsxA11YLabelHasAssociatedControl :: from_configuration (value) ?)) , Self :: JsxA11YMediaHasCaption (_) => Ok (Self :: JsxA11YMediaHasCaption (JsxA11YMediaHasCaption :: from_configuration (value) ?)) , Self :: JsxA11YMouseEventsHaveKeyEvents (_) => Ok (Self :: JsxA11YMouseEventsHaveKeyEvents (JsxA11YMouseEventsHaveKeyEvents :: from_configuration (value) ?)) , Self :: JsxA11YNoAutofocus (_) => Ok (Self :: JsxA11YNoAutofocus (JsxA11YNoAutofocus :: from_configuration (value) ?)) , Self :: JsxA11YNoDistractingElements (_) => Ok (Self :: JsxA11YNoDistractingElements (JsxA11YNoDistractingElements :: from_configuration (value) ?)) , Self :: JsxA11YNoInteractiveElementToNoninteractiveRole (_) => Ok (Self :: JsxA11YNoInteractiveElementToNoninteractiveRole (JsxA11YNoInteractiveElementToNoninteractiveRole :: from_configuration (value) ?)) , Self :: JsxA11YNoNoninteractiveElementInteractions (_) => Ok (Self :: JsxA11YNoNoninteractiveElementInteractions (JsxA11YNoNoninteractiveElementInteractions :: from_configuration (value) ?)) , Self :: JsxA11YNoNoninteractiveElementToInteractiveRole (_) => Ok (Self :: JsxA11YNoNoninteractiveElementToInteractiveRole (JsxA11YNoNoninteractiveElementToInteractiveRole :: from_configuration (value) ?)) , Self :: JsxA11YNoNoninteractiveTabindex (_) => Ok (Self :: JsxA11YNoNoninteractiveTabindex (JsxA11YNoNoninteractiveTabindex :: from_configuration (value) ?)) , Self :: JsxA11YNoRedundantRoles (_) => Ok (Self :: JsxA11YNoRedundantRoles (JsxA11YNoRedundantRoles :: from_configuration (value) ?)) , Self :: JsxA11YNoStaticElementInteractions (_) => Ok (Self :: JsxA11YNoStaticElementInteractions (JsxA11YNoStaticElementInteractions :: from_configuration (value) ?)) , Self :: OxcNoAsyncEndpointHandlers (_) => Ok (Self :: OxcNoAsyncEndpointHandlers (OxcNoAsyncEndpointHandlers :: from_configuration (value) ?)) , Self :: OxcNoBarrelFile (_) => Ok (Self :: OxcNoBarrelFile (OxcNoBarrelFile :: from_configuration (value) ?)) , Self :: OxcNoMapSpread (_) => Ok (Self :: OxcNoMapSpread (OxcNoMapSpread :: from_configuration (value) ?)) , Self :: OxcNoOptionalChaining (_) => Ok (Self :: OxcNoOptionalChaining (OxcNoOptionalChaining :: from_configuration (value) ?)) , Self :: OxcNoRestSpreadProperties (_) => Ok (Self :: OxcNoRestSpreadProperties (OxcNoRestSpreadProperties :: from_configuration (value) ?)) , Self :: JsdocCheckTagNames (_) => Ok (Self :: JsdocCheckTagNames (JsdocCheckTagNames :: from_configuration (value) ?)) , Self :: JsdocEmptyTags (_) => Ok (Self :: JsdocEmptyTags (JsdocEmptyTags :: from_configuration (value) ?)) , Self :: JsdocNoBadBlocks (_) => Ok (Self :: JsdocNoBadBlocks (JsdocNoBadBlocks :: from_configuration (value) ?)) , Self :: JsdocNoBlankBlocks (_) => Ok (Self :: JsdocNoBlankBlocks (JsdocNoBlankBlocks :: from_configuration (value) ?)) , Self :: JsdocNoDefaults (_) => Ok (Self :: JsdocNoDefaults (JsdocNoDefaults :: from_configuration (value) ?)) , Self :: JsdocRequireAsteriskPrefix (_) => Ok (Self :: JsdocRequireAsteriskPrefix (JsdocRequireAsteriskPrefix :: from_configuration (value) ?)) , Self :: JsdocRequireHyphenBeforeParamDescription (_) => Ok (Self :: JsdocRequireHyphenBeforeParamDescription (JsdocRequireHyphenBeforeParamDescription :: from_configuration (value) ?)) , Self :: JsdocRequireParam (_) => Ok (Self :: JsdocRequireParam (JsdocRequireParam :: from_configuration (value) ?)) , Self :: JsdocRequireParamDescription (_) => Ok (Self :: JsdocRequireParamDescription (JsdocRequireParamDescription :: from_configuration (value) ?)) , Self :: JsdocRequireParamType (_) => Ok (Self :: JsdocRequireParamType (JsdocRequireParamType :: from_configuration (value) ?)) , Self :: JsdocRequireReturns (_) => Ok (Self :: JsdocRequireReturns (JsdocRequireReturns :: from_configuration (value) ?)) , Self :: JsdocRequireYields (_) => Ok (Self :: JsdocRequireYields (JsdocRequireYields :: from_configuration (value) ?)) , Self :: PromiseAlwaysReturn (_) => Ok (Self :: PromiseAlwaysReturn (PromiseAlwaysReturn :: from_configuration (value) ?)) , Self :: PromiseCatchOrReturn (_) => Ok (Self :: PromiseCatchOrReturn (PromiseCatchOrReturn :: from_configuration (value) ?)) , Self :: PromiseNoCallbackInPromise (_) => Ok (Self :: PromiseNoCallbackInPromise (PromiseNoCallbackInPromise :: from_configuration (value) ?)) , Self :: PromiseNoPromiseInCallback (_) => Ok (Self :: PromiseNoPromiseInCallback (PromiseNoPromiseInCallback :: from_configuration (value) ?)) , Self :: PromiseNoReturnWrap (_) => Ok (Self :: PromiseNoReturnWrap (PromiseNoReturnWrap :: from_configuration (value) ?)) , Self :: PromiseParamNames (_) => Ok (Self :: PromiseParamNames (PromiseParamNames :: from_configuration (value) ?)) , Self :: PromisePreferAwaitToThen (_) => Ok (Self :: PromisePreferAwaitToThen (PromisePreferAwaitToThen :: from_configuration (value) ?)) , Self :: PromiseSpecOnly (_) => Ok (Self :: PromiseSpecOnly (PromiseSpecOnly :: from_configuration (value) ?)) , Self :: VitestConsistentEachFor (_) => Ok (Self :: VitestConsistentEachFor (VitestConsistentEachFor :: from_configuration (value) ?)) , Self :: VitestConsistentTestFilename (_) => Ok (Self :: VitestConsistentTestFilename (VitestConsistentTestFilename :: from_configuration (value) ?)) , Self :: VitestConsistentTestIt (_) => Ok (Self :: VitestConsistentTestIt (VitestConsistentTestIt :: from_configuration (value) ?)) , Self :: VitestConsistentVitestVi (_) => Ok (Self :: VitestConsistentVitestVi (VitestConsistentVitestVi :: from_configuration (value) ?)) , Self :: VitestExpectExpect (_) => Ok (Self :: VitestExpectExpect (VitestExpectExpect :: from_configuration (value) ?)) , Self :: VitestMaxExpects (_) => Ok (Self :: VitestMaxExpects (VitestMaxExpects :: from_configuration (value) ?)) , Self :: VitestMaxNestedDescribe (_) => Ok (Self :: VitestMaxNestedDescribe (VitestMaxNestedDescribe :: from_configuration (value) ?)) , Self :: VitestNoHooks (_) => Ok (Self :: VitestNoHooks (VitestNoHooks :: from_configuration (value) ?)) , Self :: VitestNoLargeSnapshots (_) => Ok (Self :: VitestNoLargeSnapshots (VitestNoLargeSnapshots :: from_configuration (value) ?)) , Self :: VitestNoRestrictedMatchers (_) => Ok (Self :: VitestNoRestrictedMatchers (VitestNoRestrictedMatchers :: from_configuration (value) ?)) , Self :: VitestNoRestrictedViMethods (_) => Ok (Self :: VitestNoRestrictedViMethods (VitestNoRestrictedViMethods :: from_configuration (value) ?)) , Self :: VitestNoStandaloneExpect (_) => Ok (Self :: VitestNoStandaloneExpect (VitestNoStandaloneExpect :: from_configuration (value) ?)) , Self :: VitestPreferExpectAssertions (_) => Ok (Self :: VitestPreferExpectAssertions (VitestPreferExpectAssertions :: from_configuration (value) ?)) , Self :: VitestPreferImportInMock (_) => Ok (Self :: VitestPreferImportInMock (VitestPreferImportInMock :: from_configuration (value) ?)) , Self :: VitestPreferLowercaseTitle (_) => Ok (Self :: VitestPreferLowercaseTitle (VitestPreferLowercaseTitle :: from_configuration (value) ?)) , Self :: VitestPreferSnapshotHint (_) => Ok (Self :: VitestPreferSnapshotHint (VitestPreferSnapshotHint :: from_configuration (value) ?)) , Self :: VitestRequireHook (_) => Ok (Self :: VitestRequireHook (VitestRequireHook :: from_configuration (value) ?)) , Self :: VitestRequireMockTypeParameters (_) => Ok (Self :: VitestRequireMockTypeParameters (VitestRequireMockTypeParameters :: from_configuration (value) ?)) , Self :: VitestRequireTopLevelDescribe (_) => Ok (Self :: VitestRequireTopLevelDescribe (VitestRequireTopLevelDescribe :: from_configuration (value) ?)) , Self :: VitestValidExpect (_) => Ok (Self :: VitestValidExpect (VitestValidExpect :: from_configuration (value) ?)) , Self :: VitestValidTitle (_) => Ok (Self :: VitestValidTitle (VitestValidTitle :: from_configuration (value) ?)) , Self :: NodeCallbackReturn (_) => Ok (Self :: NodeCallbackReturn (NodeCallbackReturn :: from_configuration (value) ?)) , Self :: NodeExportsStyle (_) => Ok (Self :: NodeExportsStyle (NodeExportsStyle :: from_configuration (value) ?)) , Self :: NodeHandleCallbackErr (_) => Ok (Self :: NodeHandleCallbackErr (NodeHandleCallbackErr :: from_configuration (value) ?)) , Self :: NodeNoMixedRequires (_) => Ok (Self :: NodeNoMixedRequires (NodeNoMixedRequires :: from_configuration (value) ?)) , Self :: NodeNoProcessEnv (_) => Ok (Self :: NodeNoProcessEnv (NodeNoProcessEnv :: from_configuration (value) ?)) , Self :: NodeNoSync (_) => Ok (Self :: NodeNoSync (NodeNoSync :: from_configuration (value) ?)) , Self :: NodeNoTopLevelAwait (_) => Ok (Self :: NodeNoTopLevelAwait (NodeNoTopLevelAwait :: from_configuration (value) ?)) , Self :: VueComponentDefinitionNameCasing (_) => Ok (Self :: VueComponentDefinitionNameCasing (VueComponentDefinitionNameCasing :: from_configuration (value) ?)) , Self :: VueDefineEmitsDeclaration (_) => Ok (Self :: VueDefineEmitsDeclaration (VueDefineEmitsDeclaration :: from_configuration (value) ?)) , Self :: VueDefinePropsDeclaration (_) => Ok (Self :: VueDefinePropsDeclaration (VueDefinePropsDeclaration :: from_configuration (value) ?)) , Self :: VueDefinePropsDestructuring (_) => Ok (Self :: VueDefinePropsDestructuring (VueDefinePropsDestructuring :: from_configuration (value) ?)) , Self :: VueMaxProps (_) => Ok (Self :: VueMaxProps (VueMaxProps :: from_configuration (value) ?)) , Self :: VueNextTickStyle (_) => Ok (Self :: VueNextTickStyle (VueNextTickStyle :: from_configuration (value) ?)) , Self :: VueNoAsyncInComputedProperties (_) => Ok (Self :: VueNoAsyncInComputedProperties (VueNoAsyncInComputedProperties :: from_configuration (value) ?)) , Self :: VueNoDeprecatedModelDefinition (_) => Ok (Self :: VueNoDeprecatedModelDefinition (VueNoDeprecatedModelDefinition :: from_configuration (value) ?)) , Self :: VueNoDupeKeys (_) => Ok (Self :: VueNoDupeKeys (VueNoDupeKeys :: from_configuration (value) ?)) , Self :: VueNoReservedComponentNames (_) => Ok (Self :: VueNoReservedComponentNames (VueNoReservedComponentNames :: from_configuration (value) ?)) , Self :: VueNoReservedKeys (_) => Ok (Self :: VueNoReservedKeys (VueNoReservedKeys :: from_configuration (value) ?)) , Self :: VueNoReservedProps (_) => Ok (Self :: VueNoReservedProps (VueNoReservedProps :: from_configuration (value) ?)) , Self :: VuePropNameCasing (_) => Ok (Self :: VuePropNameCasing (VuePropNameCasing :: from_configuration (value) ?)) , Self :: VueRequireDirectExport (_) => Ok (Self :: VueRequireDirectExport (VueRequireDirectExport :: from_configuration (value) ?)) , Self :: VueReturnInComputedProperty (_) => Ok (Self :: VueReturnInComputedProperty (VueReturnInComputedProperty :: from_configuration (value) ?)) , Self :: EslintParityBrowserSecurityNoAllowArbitraryLoads (_) => Ok (Self :: EslintParityBrowserSecurityNoAllowArbitraryLoads (EslintParityBrowserSecurityNoAllowArbitraryLoads :: from_configuration (value) ?)) , Self :: EslintParityBrowserSecurityNoClickjacking (_) => Ok (Self :: EslintParityBrowserSecurityNoClickjacking (EslintParityBrowserSecurityNoClickjacking :: from_configuration (value) ?)) , Self :: EslintParityBrowserSecurityNoClientSideAuthLogic (_) => Ok (Self :: EslintParityBrowserSecurityNoClientSideAuthLogic (EslintParityBrowserSecurityNoClientSideAuthLogic :: from_configuration (value) ?)) , Self :: EslintParityBrowserSecurityNoCookieAuthTokens (_) => Ok (Self :: EslintParityBrowserSecurityNoCookieAuthTokens (EslintParityBrowserSecurityNoCookieAuthTokens :: from_configuration (value) ?)) , Self :: EslintParityBrowserSecurityNoCredentialsInQueryParams (_) => Ok (Self :: EslintParityBrowserSecurityNoCredentialsInQueryParams (EslintParityBrowserSecurityNoCredentialsInQueryParams :: from_configuration (value) ?)) , Self :: EslintParityBrowserSecurityNoDynamicServiceWorkerUrl (_) => Ok (Self :: EslintParityBrowserSecurityNoDynamicServiceWorkerUrl (EslintParityBrowserSecurityNoDynamicServiceWorkerUrl :: from_configuration (value) ?)) , Self :: EslintParityBrowserSecurityNoEval (_) => Ok (Self :: EslintParityBrowserSecurityNoEval (EslintParityBrowserSecurityNoEval :: from_configuration (value) ?)) , Self :: EslintParityBrowserSecurityNoFilereaderInnerhtml (_) => Ok (Self :: EslintParityBrowserSecurityNoFilereaderInnerhtml (EslintParityBrowserSecurityNoFilereaderInnerhtml :: from_configuration (value) ?)) , Self :: EslintParityBrowserSecurityNoHttpUrls (_) => Ok (Self :: EslintParityBrowserSecurityNoHttpUrls (EslintParityBrowserSecurityNoHttpUrls :: from_configuration (value) ?)) , Self :: EslintParityBrowserSecurityNoIncompleteUrlSanitization (_) => Ok (Self :: EslintParityBrowserSecurityNoIncompleteUrlSanitization (EslintParityBrowserSecurityNoIncompleteUrlSanitization :: from_configuration (value) ?)) , Self :: EslintParityBrowserSecurityNoInnerhtml (_) => Ok (Self :: EslintParityBrowserSecurityNoInnerhtml (EslintParityBrowserSecurityNoInnerhtml :: from_configuration (value) ?)) , Self :: EslintParityBrowserSecurityNoInsecureRedirects (_) => Ok (Self :: EslintParityBrowserSecurityNoInsecureRedirects (EslintParityBrowserSecurityNoInsecureRedirects :: from_configuration (value) ?)) , Self :: EslintParityBrowserSecurityNoJwtInStorage (_) => Ok (Self :: EslintParityBrowserSecurityNoJwtInStorage (EslintParityBrowserSecurityNoJwtInStorage :: from_configuration (value) ?)) , Self :: EslintParityBrowserSecurityNoMissingCorsCheck (_) => Ok (Self :: EslintParityBrowserSecurityNoMissingCorsCheck (EslintParityBrowserSecurityNoMissingCorsCheck :: from_configuration (value) ?)) , Self :: EslintParityBrowserSecurityNoMissingCsrfProtection (_) => Ok (Self :: EslintParityBrowserSecurityNoMissingCsrfProtection (EslintParityBrowserSecurityNoMissingCsrfProtection :: from_configuration (value) ?)) , Self :: EslintParityBrowserSecurityNoMissingSecurityHeaders (_) => Ok (Self :: EslintParityBrowserSecurityNoMissingSecurityHeaders (EslintParityBrowserSecurityNoMissingSecurityHeaders :: from_configuration (value) ?)) , Self :: EslintParityBrowserSecurityNoPostmessageInnerhtml (_) => Ok (Self :: EslintParityBrowserSecurityNoPostmessageInnerhtml (EslintParityBrowserSecurityNoPostmessageInnerhtml :: from_configuration (value) ?)) , Self :: EslintParityBrowserSecurityNoPostmessageWildcardOrigin (_) => Ok (Self :: EslintParityBrowserSecurityNoPostmessageWildcardOrigin (EslintParityBrowserSecurityNoPostmessageWildcardOrigin :: from_configuration (value) ?)) , Self :: EslintParityBrowserSecurityNoSensitiveCookieJs (_) => Ok (Self :: EslintParityBrowserSecurityNoSensitiveCookieJs (EslintParityBrowserSecurityNoSensitiveCookieJs :: from_configuration (value) ?)) , Self :: EslintParityBrowserSecurityNoSensitiveDataInAnalytics (_) => Ok (Self :: EslintParityBrowserSecurityNoSensitiveDataInAnalytics (EslintParityBrowserSecurityNoSensitiveDataInAnalytics :: from_configuration (value) ?)) , Self :: EslintParityBrowserSecurityNoSensitiveDataInCache (_) => Ok (Self :: EslintParityBrowserSecurityNoSensitiveDataInCache (EslintParityBrowserSecurityNoSensitiveDataInCache :: from_configuration (value) ?)) , Self :: EslintParityBrowserSecurityNoSensitiveIndexeddb (_) => Ok (Self :: EslintParityBrowserSecurityNoSensitiveIndexeddb (EslintParityBrowserSecurityNoSensitiveIndexeddb :: from_configuration (value) ?)) , Self :: EslintParityBrowserSecurityNoSensitiveLocalstorage (_) => Ok (Self :: EslintParityBrowserSecurityNoSensitiveLocalstorage (EslintParityBrowserSecurityNoSensitiveLocalstorage :: from_configuration (value) ?)) , Self :: EslintParityBrowserSecurityNoSensitiveSessionstorage (_) => Ok (Self :: EslintParityBrowserSecurityNoSensitiveSessionstorage (EslintParityBrowserSecurityNoSensitiveSessionstorage :: from_configuration (value) ?)) , Self :: EslintParityBrowserSecurityNoTrackingWithoutConsent (_) => Ok (Self :: EslintParityBrowserSecurityNoTrackingWithoutConsent (EslintParityBrowserSecurityNoTrackingWithoutConsent :: from_configuration (value) ?)) , Self :: EslintParityBrowserSecurityNoUnencryptedTransmission (_) => Ok (Self :: EslintParityBrowserSecurityNoUnencryptedTransmission (EslintParityBrowserSecurityNoUnencryptedTransmission :: from_configuration (value) ?)) , Self :: EslintParityBrowserSecurityNoUnescapedUrlParameter (_) => Ok (Self :: EslintParityBrowserSecurityNoUnescapedUrlParameter (EslintParityBrowserSecurityNoUnescapedUrlParameter :: from_configuration (value) ?)) , Self :: EslintParityBrowserSecurityNoUnsafeDompurifyConfig (_) => Ok (Self :: EslintParityBrowserSecurityNoUnsafeDompurifyConfig (EslintParityBrowserSecurityNoUnsafeDompurifyConfig :: from_configuration (value) ?)) , Self :: EslintParityBrowserSecurityNoUnsafeEvalCsp (_) => Ok (Self :: EslintParityBrowserSecurityNoUnsafeEvalCsp (EslintParityBrowserSecurityNoUnsafeEvalCsp :: from_configuration (value) ?)) , Self :: EslintParityBrowserSecurityNoUnsafeInlineCsp (_) => Ok (Self :: EslintParityBrowserSecurityNoUnsafeInlineCsp (EslintParityBrowserSecurityNoUnsafeInlineCsp :: from_configuration (value) ?)) , Self :: EslintParityBrowserSecurityNoWebsocketEval (_) => Ok (Self :: EslintParityBrowserSecurityNoWebsocketEval (EslintParityBrowserSecurityNoWebsocketEval :: from_configuration (value) ?)) , Self :: EslintParityBrowserSecurityNoWebsocketInnerhtml (_) => Ok (Self :: EslintParityBrowserSecurityNoWebsocketInnerhtml (EslintParityBrowserSecurityNoWebsocketInnerhtml :: from_configuration (value) ?)) , Self :: EslintParityBrowserSecurityNoWorkerMessageInnerhtml (_) => Ok (Self :: EslintParityBrowserSecurityNoWorkerMessageInnerhtml (EslintParityBrowserSecurityNoWorkerMessageInnerhtml :: from_configuration (value) ?)) , Self :: EslintParityBrowserSecurityRequireBlobUrlRevocation (_) => Ok (Self :: EslintParityBrowserSecurityRequireBlobUrlRevocation (EslintParityBrowserSecurityRequireBlobUrlRevocation :: from_configuration (value) ?)) , Self :: EslintParityBrowserSecurityRequireCookieSecureAttrs (_) => Ok (Self :: EslintParityBrowserSecurityRequireCookieSecureAttrs (EslintParityBrowserSecurityRequireCookieSecureAttrs :: from_configuration (value) ?)) , Self :: EslintParityBrowserSecurityRequireCspHeaders (_) => Ok (Self :: EslintParityBrowserSecurityRequireCspHeaders (EslintParityBrowserSecurityRequireCspHeaders :: from_configuration (value) ?)) , Self :: EslintParityBrowserSecurityRequirePostmessageOriginCheck (_) => Ok (Self :: EslintParityBrowserSecurityRequirePostmessageOriginCheck (EslintParityBrowserSecurityRequirePostmessageOriginCheck :: from_configuration (value) ?)) , Self :: EslintParityBrowserSecurityRequireWebsocketWss (_) => Ok (Self :: EslintParityBrowserSecurityRequireWebsocketWss (EslintParityBrowserSecurityRequireWebsocketWss :: from_configuration (value) ?)) , Self :: EslintParityEslintArrayBracketNewline (_) => Ok (Self :: EslintParityEslintArrayBracketNewline (EslintParityEslintArrayBracketNewline :: from_configuration (value) ?)) , Self :: EslintParityEslintArrayBracketSpacing (_) => Ok (Self :: EslintParityEslintArrayBracketSpacing (EslintParityEslintArrayBracketSpacing :: from_configuration (value) ?)) , Self :: EslintParityEslintArrayElementNewline (_) => Ok (Self :: EslintParityEslintArrayElementNewline (EslintParityEslintArrayElementNewline :: from_configuration (value) ?)) , Self :: EslintParityEslintArrowParens (_) => Ok (Self :: EslintParityEslintArrowParens (EslintParityEslintArrowParens :: from_configuration (value) ?)) , Self :: EslintParityEslintArrowSpacing (_) => Ok (Self :: EslintParityEslintArrowSpacing (EslintParityEslintArrowSpacing :: from_configuration (value) ?)) , Self :: EslintParityEslintBlockSpacing (_) => Ok (Self :: EslintParityEslintBlockSpacing (EslintParityEslintBlockSpacing :: from_configuration (value) ?)) , Self :: EslintParityEslintBraceStyle (_) => Ok (Self :: EslintParityEslintBraceStyle (EslintParityEslintBraceStyle :: from_configuration (value) ?)) , Self :: EslintParityEslintCallbackReturn (_) => Ok (Self :: EslintParityEslintCallbackReturn (EslintParityEslintCallbackReturn :: from_configuration (value) ?)) , Self :: EslintParityEslintCamelcase (_) => Ok (Self :: EslintParityEslintCamelcase (EslintParityEslintCamelcase :: from_configuration (value) ?)) , Self :: EslintParityEslintCommaDangle (_) => Ok (Self :: EslintParityEslintCommaDangle (EslintParityEslintCommaDangle :: from_configuration (value) ?)) , Self :: EslintParityEslintCommaSpacing (_) => Ok (Self :: EslintParityEslintCommaSpacing (EslintParityEslintCommaSpacing :: from_configuration (value) ?)) , Self :: EslintParityEslintCommaStyle (_) => Ok (Self :: EslintParityEslintCommaStyle (EslintParityEslintCommaStyle :: from_configuration (value) ?)) , Self :: EslintParityEslintComputedPropertySpacing (_) => Ok (Self :: EslintParityEslintComputedPropertySpacing (EslintParityEslintComputedPropertySpacing :: from_configuration (value) ?)) , Self :: EslintParityEslintConsistentReturn (_) => Ok (Self :: EslintParityEslintConsistentReturn (EslintParityEslintConsistentReturn :: from_configuration (value) ?)) , Self :: EslintParityEslintConsistentThis (_) => Ok (Self :: EslintParityEslintConsistentThis (EslintParityEslintConsistentThis :: from_configuration (value) ?)) , Self :: EslintParityEslintDotLocation (_) => Ok (Self :: EslintParityEslintDotLocation (EslintParityEslintDotLocation :: from_configuration (value) ?)) , Self :: EslintParityEslintDotNotation (_) => Ok (Self :: EslintParityEslintDotNotation (EslintParityEslintDotNotation :: from_configuration (value) ?)) , Self :: EslintParityEslintEolLast (_) => Ok (Self :: EslintParityEslintEolLast (EslintParityEslintEolLast :: from_configuration (value) ?)) , Self :: EslintParityEslintFuncCallSpacing (_) => Ok (Self :: EslintParityEslintFuncCallSpacing (EslintParityEslintFuncCallSpacing :: from_configuration (value) ?)) , Self :: EslintParityEslintFunctionCallArgumentNewline (_) => Ok (Self :: EslintParityEslintFunctionCallArgumentNewline (EslintParityEslintFunctionCallArgumentNewline :: from_configuration (value) ?)) , Self :: EslintParityEslintFunctionParenNewline (_) => Ok (Self :: EslintParityEslintFunctionParenNewline (EslintParityEslintFunctionParenNewline :: from_configuration (value) ?)) , Self :: EslintParityEslintGeneratorStarSpacing (_) => Ok (Self :: EslintParityEslintGeneratorStarSpacing (EslintParityEslintGeneratorStarSpacing :: from_configuration (value) ?)) , Self :: EslintParityEslintHandleCallbackErr (_) => Ok (Self :: EslintParityEslintHandleCallbackErr (EslintParityEslintHandleCallbackErr :: from_configuration (value) ?)) , Self :: EslintParityEslintIdBlacklist (_) => Ok (Self :: EslintParityEslintIdBlacklist (EslintParityEslintIdBlacklist :: from_configuration (value) ?)) , Self :: EslintParityEslintImplicitArrowLinebreak (_) => Ok (Self :: EslintParityEslintImplicitArrowLinebreak (EslintParityEslintImplicitArrowLinebreak :: from_configuration (value) ?)) , Self :: EslintParityEslintIndent (_) => Ok (Self :: EslintParityEslintIndent (EslintParityEslintIndent :: from_configuration (value) ?)) , Self :: EslintParityEslintIndentLegacy (_) => Ok (Self :: EslintParityEslintIndentLegacy (EslintParityEslintIndentLegacy :: from_configuration (value) ?)) , Self :: EslintParityEslintJsxQuotes (_) => Ok (Self :: EslintParityEslintJsxQuotes (EslintParityEslintJsxQuotes :: from_configuration (value) ?)) , Self :: EslintParityEslintKeySpacing (_) => Ok (Self :: EslintParityEslintKeySpacing (EslintParityEslintKeySpacing :: from_configuration (value) ?)) , Self :: EslintParityEslintKeywordSpacing (_) => Ok (Self :: EslintParityEslintKeywordSpacing (EslintParityEslintKeywordSpacing :: from_configuration (value) ?)) , Self :: EslintParityEslintLineCommentPosition (_) => Ok (Self :: EslintParityEslintLineCommentPosition (EslintParityEslintLineCommentPosition :: from_configuration (value) ?)) , Self :: EslintParityEslintLinebreakStyle (_) => Ok (Self :: EslintParityEslintLinebreakStyle (EslintParityEslintLinebreakStyle :: from_configuration (value) ?)) , Self :: EslintParityEslintLinesAroundComment (_) => Ok (Self :: EslintParityEslintLinesAroundComment (EslintParityEslintLinesAroundComment :: from_configuration (value) ?)) , Self :: EslintParityEslintLinesAroundDirective (_) => Ok (Self :: EslintParityEslintLinesAroundDirective (EslintParityEslintLinesAroundDirective :: from_configuration (value) ?)) , Self :: EslintParityEslintLinesBetweenClassMembers (_) => Ok (Self :: EslintParityEslintLinesBetweenClassMembers (EslintParityEslintLinesBetweenClassMembers :: from_configuration (value) ?)) , Self :: EslintParityEslintMaxLen (_) => Ok (Self :: EslintParityEslintMaxLen (EslintParityEslintMaxLen :: from_configuration (value) ?)) , Self :: EslintParityEslintMaxStatementsPerLine (_) => Ok (Self :: EslintParityEslintMaxStatementsPerLine (EslintParityEslintMaxStatementsPerLine :: from_configuration (value) ?)) , Self :: EslintParityEslintMultilineCommentStyle (_) => Ok (Self :: EslintParityEslintMultilineCommentStyle (EslintParityEslintMultilineCommentStyle :: from_configuration (value) ?)) , Self :: EslintParityEslintMultilineTernary (_) => Ok (Self :: EslintParityEslintMultilineTernary (EslintParityEslintMultilineTernary :: from_configuration (value) ?)) , Self :: EslintParityEslintNewParens (_) => Ok (Self :: EslintParityEslintNewParens (EslintParityEslintNewParens :: from_configuration (value) ?)) , Self :: EslintParityEslintNewlineAfterVar (_) => Ok (Self :: EslintParityEslintNewlineAfterVar (EslintParityEslintNewlineAfterVar :: from_configuration (value) ?)) , Self :: EslintParityEslintNewlinePerChainedCall (_) => Ok (Self :: EslintParityEslintNewlinePerChainedCall (EslintParityEslintNewlinePerChainedCall :: from_configuration (value) ?)) , Self :: EslintParityEslintNoConfusingArrow (_) => Ok (Self :: EslintParityEslintNoConfusingArrow (EslintParityEslintNoConfusingArrow :: from_configuration (value) ?)) , Self :: EslintParityEslintNoExtraParens (_) => Ok (Self :: EslintParityEslintNoExtraParens (EslintParityEslintNoExtraParens :: from_configuration (value) ?)) , Self :: EslintParityEslintNoInvalidThis (_) => Ok (Self :: EslintParityEslintNoInvalidThis (EslintParityEslintNoInvalidThis :: from_configuration (value) ?)) , Self :: EslintParityEslintNoMixedOperators (_) => Ok (Self :: EslintParityEslintNoMixedOperators (EslintParityEslintNoMixedOperators :: from_configuration (value) ?)) , Self :: EslintParityEslintNoMixedRequires (_) => Ok (Self :: EslintParityEslintNoMixedRequires (EslintParityEslintNoMixedRequires :: from_configuration (value) ?)) , Self :: EslintParityEslintNoMixedSpacesAndTabs (_) => Ok (Self :: EslintParityEslintNoMixedSpacesAndTabs (EslintParityEslintNoMixedSpacesAndTabs :: from_configuration (value) ?)) , Self :: EslintParityEslintNoMultiSpaces (_) => Ok (Self :: EslintParityEslintNoMultiSpaces (EslintParityEslintNoMultiSpaces :: from_configuration (value) ?)) , Self :: EslintParityEslintNoMultipleEmptyLines (_) => Ok (Self :: EslintParityEslintNoMultipleEmptyLines (EslintParityEslintNoMultipleEmptyLines :: from_configuration (value) ?)) , Self :: EslintParityEslintNoNativeReassign (_) => Ok (Self :: EslintParityEslintNoNativeReassign (EslintParityEslintNoNativeReassign :: from_configuration (value) ?)) , Self :: EslintParityEslintNoRestrictedModules (_) => Ok (Self :: EslintParityEslintNoRestrictedModules (EslintParityEslintNoRestrictedModules :: from_configuration (value) ?)) , Self :: EslintParityEslintNoRestrictedSyntax (_) => Ok (Self :: EslintParityEslintNoRestrictedSyntax (EslintParityEslintNoRestrictedSyntax :: from_configuration (value) ?)) , Self :: EslintParityEslintNoSync (_) => Ok (Self :: EslintParityEslintNoSync (EslintParityEslintNoSync :: from_configuration (value) ?)) , Self :: EslintParityEslintNoTabs (_) => Ok (Self :: EslintParityEslintNoTabs (EslintParityEslintNoTabs :: from_configuration (value) ?)) , Self :: EslintParityEslintNoTrailingSpaces (_) => Ok (Self :: EslintParityEslintNoTrailingSpaces (EslintParityEslintNoTrailingSpaces :: from_configuration (value) ?)) , Self :: EslintParityEslintNonblockStatementBodyPosition (_) => Ok (Self :: EslintParityEslintNonblockStatementBodyPosition (EslintParityEslintNonblockStatementBodyPosition :: from_configuration (value) ?)) , Self :: EslintParityEslintObjectCurlyNewline (_) => Ok (Self :: EslintParityEslintObjectCurlyNewline (EslintParityEslintObjectCurlyNewline :: from_configuration (value) ?)) , Self :: EslintParityEslintObjectCurlySpacing (_) => Ok (Self :: EslintParityEslintObjectCurlySpacing (EslintParityEslintObjectCurlySpacing :: from_configuration (value) ?)) , Self :: EslintParityEslintObjectPropertyNewline (_) => Ok (Self :: EslintParityEslintObjectPropertyNewline (EslintParityEslintObjectPropertyNewline :: from_configuration (value) ?)) , Self :: EslintParityEslintOneVarDeclarationPerLine (_) => Ok (Self :: EslintParityEslintOneVarDeclarationPerLine (EslintParityEslintOneVarDeclarationPerLine :: from_configuration (value) ?)) , Self :: EslintParityEslintOperatorLinebreak (_) => Ok (Self :: EslintParityEslintOperatorLinebreak (EslintParityEslintOperatorLinebreak :: from_configuration (value) ?)) , Self :: EslintParityEslintPaddedBlocks (_) => Ok (Self :: EslintParityEslintPaddedBlocks (EslintParityEslintPaddedBlocks :: from_configuration (value) ?)) , Self :: EslintParityEslintPaddingLineBetweenStatements (_) => Ok (Self :: EslintParityEslintPaddingLineBetweenStatements (EslintParityEslintPaddingLineBetweenStatements :: from_configuration (value) ?)) , Self :: EslintParityEslintPreferReflect (_) => Ok (Self :: EslintParityEslintPreferReflect (EslintParityEslintPreferReflect :: from_configuration (value) ?)) , Self :: EslintParityEslintQuoteProps (_) => Ok (Self :: EslintParityEslintQuoteProps (EslintParityEslintQuoteProps :: from_configuration (value) ?)) , Self :: EslintParityEslintQuotes (_) => Ok (Self :: EslintParityEslintQuotes (EslintParityEslintQuotes :: from_configuration (value) ?)) , Self :: EslintParityEslintRequireAtomicUpdates (_) => Ok (Self :: EslintParityEslintRequireAtomicUpdates (EslintParityEslintRequireAtomicUpdates :: from_configuration (value) ?)) , Self :: EslintParityEslintRestSpreadSpacing (_) => Ok (Self :: EslintParityEslintRestSpreadSpacing (EslintParityEslintRestSpreadSpacing :: from_configuration (value) ?)) , Self :: EslintParityEslintSemi (_) => Ok (Self :: EslintParityEslintSemi (EslintParityEslintSemi :: from_configuration (value) ?)) , Self :: EslintParityEslintSemiSpacing (_) => Ok (Self :: EslintParityEslintSemiSpacing (EslintParityEslintSemiSpacing :: from_configuration (value) ?)) , Self :: EslintParityEslintSemiStyle (_) => Ok (Self :: EslintParityEslintSemiStyle (EslintParityEslintSemiStyle :: from_configuration (value) ?)) , Self :: EslintParityEslintSpaceBeforeBlocks (_) => Ok (Self :: EslintParityEslintSpaceBeforeBlocks (EslintParityEslintSpaceBeforeBlocks :: from_configuration (value) ?)) , Self :: EslintParityEslintSpaceBeforeFunctionParen (_) => Ok (Self :: EslintParityEslintSpaceBeforeFunctionParen (EslintParityEslintSpaceBeforeFunctionParen :: from_configuration (value) ?)) , Self :: EslintParityEslintSpaceInParens (_) => Ok (Self :: EslintParityEslintSpaceInParens (EslintParityEslintSpaceInParens :: from_configuration (value) ?)) , Self :: EslintParityEslintSpaceInfixOps (_) => Ok (Self :: EslintParityEslintSpaceInfixOps (EslintParityEslintSpaceInfixOps :: from_configuration (value) ?)) , Self :: EslintParityEslintSpaceUnaryOps (_) => Ok (Self :: EslintParityEslintSpaceUnaryOps (EslintParityEslintSpaceUnaryOps :: from_configuration (value) ?)) , Self :: EslintParityEslintSpacedComment (_) => Ok (Self :: EslintParityEslintSpacedComment (EslintParityEslintSpacedComment :: from_configuration (value) ?)) , Self :: EslintParityEslintStrict (_) => Ok (Self :: EslintParityEslintStrict (EslintParityEslintStrict :: from_configuration (value) ?)) , Self :: EslintParityEslintSwitchColonSpacing (_) => Ok (Self :: EslintParityEslintSwitchColonSpacing (EslintParityEslintSwitchColonSpacing :: from_configuration (value) ?)) , Self :: EslintParityEslintTemplateCurlySpacing (_) => Ok (Self :: EslintParityEslintTemplateCurlySpacing (EslintParityEslintTemplateCurlySpacing :: from_configuration (value) ?)) , Self :: EslintParityEslintTemplateTagSpacing (_) => Ok (Self :: EslintParityEslintTemplateTagSpacing (EslintParityEslintTemplateTagSpacing :: from_configuration (value) ?)) , Self :: EslintParityEslintWrapIife (_) => Ok (Self :: EslintParityEslintWrapIife (EslintParityEslintWrapIife :: from_configuration (value) ?)) , Self :: EslintParityEslintYieldStarSpacing (_) => Ok (Self :: EslintParityEslintYieldStarSpacing (EslintParityEslintYieldStarSpacing :: from_configuration (value) ?)) , Self :: EslintParityEslintReactDomNoUnknownProperty (_) => Ok (Self :: EslintParityEslintReactDomNoUnknownProperty (EslintParityEslintReactDomNoUnknownProperty :: from_configuration (value) ?)) , Self :: EslintParityEslintReactDomNoUnsafeTargetBlank (_) => Ok (Self :: EslintParityEslintReactDomNoUnsafeTargetBlank (EslintParityEslintReactDomNoUnsafeTargetBlank :: from_configuration (value) ?)) , Self :: EslintParityEslintReactJsxNoUselessFragment (_) => Ok (Self :: EslintParityEslintReactJsxNoUselessFragment (EslintParityEslintReactJsxNoUselessFragment :: from_configuration (value) ?)) , Self :: EslintParityEslintReactNoUnstableDefaultProps (_) => Ok (Self :: EslintParityEslintReactNoUnstableDefaultProps (EslintParityEslintReactNoUnstableDefaultProps :: from_configuration (value) ?)) , Self :: EslintParityImportDynamicImportChunkname (_) => Ok (Self :: EslintParityImportDynamicImportChunkname (EslintParityImportDynamicImportChunkname :: from_configuration (value) ?)) , Self :: EslintParityImportXDynamicImportChunkname (_) => Ok (Self :: EslintParityImportXDynamicImportChunkname (EslintParityImportXDynamicImportChunkname :: from_configuration (value) ?)) , Self :: EslintParityJsxA11YAltText (_) => Ok (Self :: EslintParityJsxA11YAltText (EslintParityJsxA11YAltText :: from_configuration (value) ?)) , Self :: EslintParityJsxA11YAnchorAmbiguousText (_) => Ok (Self :: EslintParityJsxA11YAnchorAmbiguousText (EslintParityJsxA11YAnchorAmbiguousText :: from_configuration (value) ?)) , Self :: EslintParityJsxA11YAnchorHasContent (_) => Ok (Self :: EslintParityJsxA11YAnchorHasContent (EslintParityJsxA11YAnchorHasContent :: from_configuration (value) ?)) , Self :: EslintParityJsxA11YAnchorIsValid (_) => Ok (Self :: EslintParityJsxA11YAnchorIsValid (EslintParityJsxA11YAnchorIsValid :: from_configuration (value) ?)) , Self :: EslintParityJsxA11YAriaRole (_) => Ok (Self :: EslintParityJsxA11YAriaRole (EslintParityJsxA11YAriaRole :: from_configuration (value) ?)) , Self :: EslintParityJsxA11YAutocompleteValid (_) => Ok (Self :: EslintParityJsxA11YAutocompleteValid (EslintParityJsxA11YAutocompleteValid :: from_configuration (value) ?)) , Self :: EslintParityJsxA11YControlHasAssociatedLabel (_) => Ok (Self :: EslintParityJsxA11YControlHasAssociatedLabel (EslintParityJsxA11YControlHasAssociatedLabel :: from_configuration (value) ?)) , Self :: EslintParityJsxA11YHeadingHasContent (_) => Ok (Self :: EslintParityJsxA11YHeadingHasContent (EslintParityJsxA11YHeadingHasContent :: from_configuration (value) ?)) , Self :: EslintParityJsxA11YImgRedundantAlt (_) => Ok (Self :: EslintParityJsxA11YImgRedundantAlt (EslintParityJsxA11YImgRedundantAlt :: from_configuration (value) ?)) , Self :: EslintParityJsxA11YInteractiveSupportsFocus (_) => Ok (Self :: EslintParityJsxA11YInteractiveSupportsFocus (EslintParityJsxA11YInteractiveSupportsFocus :: from_configuration (value) ?)) , Self :: EslintParityJsxA11YLabelHasAssociatedControl (_) => Ok (Self :: EslintParityJsxA11YLabelHasAssociatedControl (EslintParityJsxA11YLabelHasAssociatedControl :: from_configuration (value) ?)) , Self :: EslintParityJsxA11YLabelHasFor (_) => Ok (Self :: EslintParityJsxA11YLabelHasFor (EslintParityJsxA11YLabelHasFor :: from_configuration (value) ?)) , Self :: EslintParityJsxA11YMediaHasCaption (_) => Ok (Self :: EslintParityJsxA11YMediaHasCaption (EslintParityJsxA11YMediaHasCaption :: from_configuration (value) ?)) , Self :: EslintParityJsxA11YMouseEventsHaveKeyEvents (_) => Ok (Self :: EslintParityJsxA11YMouseEventsHaveKeyEvents (EslintParityJsxA11YMouseEventsHaveKeyEvents :: from_configuration (value) ?)) , Self :: EslintParityJsxA11YNoAutofocus (_) => Ok (Self :: EslintParityJsxA11YNoAutofocus (EslintParityJsxA11YNoAutofocus :: from_configuration (value) ?)) , Self :: EslintParityJsxA11YNoDistractingElements (_) => Ok (Self :: EslintParityJsxA11YNoDistractingElements (EslintParityJsxA11YNoDistractingElements :: from_configuration (value) ?)) , Self :: EslintParityJsxA11YNoInteractiveElementToNoninteractiveRole (_) => Ok (Self :: EslintParityJsxA11YNoInteractiveElementToNoninteractiveRole (EslintParityJsxA11YNoInteractiveElementToNoninteractiveRole :: from_configuration (value) ?)) , Self :: EslintParityJsxA11YNoNoninteractiveElementInteractions (_) => Ok (Self :: EslintParityJsxA11YNoNoninteractiveElementInteractions (EslintParityJsxA11YNoNoninteractiveElementInteractions :: from_configuration (value) ?)) , Self :: EslintParityJsxA11YNoNoninteractiveElementToInteractiveRole (_) => Ok (Self :: EslintParityJsxA11YNoNoninteractiveElementToInteractiveRole (EslintParityJsxA11YNoNoninteractiveElementToInteractiveRole :: from_configuration (value) ?)) , Self :: EslintParityJsxA11YNoNoninteractiveTabindex (_) => Ok (Self :: EslintParityJsxA11YNoNoninteractiveTabindex (EslintParityJsxA11YNoNoninteractiveTabindex :: from_configuration (value) ?)) , Self :: EslintParityJsxA11YNoRedundantRoles (_) => Ok (Self :: EslintParityJsxA11YNoRedundantRoles (EslintParityJsxA11YNoRedundantRoles :: from_configuration (value) ?)) , Self :: EslintParityJsxA11YNoStaticElementInteractions (_) => Ok (Self :: EslintParityJsxA11YNoStaticElementInteractions (EslintParityJsxA11YNoStaticElementInteractions :: from_configuration (value) ?)) , Self :: EslintParityLaststanceReactNextJsxNoUselessFragment (_) => Ok (Self :: EslintParityLaststanceReactNextJsxNoUselessFragment (EslintParityLaststanceReactNextJsxNoUselessFragment :: from_configuration (value) ?)) , Self :: EslintParityLaststanceReactNextNoSetStatePropDrilling (_) => Ok (Self :: EslintParityLaststanceReactNextNoSetStatePropDrilling (EslintParityLaststanceReactNextNoSetStatePropDrilling :: from_configuration (value) ?)) , Self :: EslintParityNextjsNoHtmlLinkForPages (_) => Ok (Self :: EslintParityNextjsNoHtmlLinkForPages (EslintParityNextjsNoHtmlLinkForPages :: from_configuration (value) ?)) , Self :: EslintParityReactExhaustiveDeps (_) => Ok (Self :: EslintParityReactExhaustiveDeps (EslintParityReactExhaustiveDeps :: from_configuration (value) ?)) , Self :: EslintParityReactOnlyExportComponents (_) => Ok (Self :: EslintParityReactOnlyExportComponents (EslintParityReactOnlyExportComponents :: from_configuration (value) ?)) , Self :: EslintParityReactRulesOfHooks (_) => Ok (Self :: EslintParityReactRulesOfHooks (EslintParityReactRulesOfHooks :: from_configuration (value) ?)) , Self :: EslintParitySortKeysCustomOrderExportObjectKeys (_) => Ok (Self :: EslintParitySortKeysCustomOrderExportObjectKeys (EslintParitySortKeysCustomOrderExportObjectKeys :: from_configuration (value) ?)) , Self :: EslintParitySortKeysCustomOrderImportObjectKeys (_) => Ok (Self :: EslintParitySortKeysCustomOrderImportObjectKeys (EslintParitySortKeysCustomOrderImportObjectKeys :: from_configuration (value) ?)) , Self :: EslintParitySortKeysCustomOrderObjectKeys (_) => Ok (Self :: EslintParitySortKeysCustomOrderObjectKeys (EslintParitySortKeysCustomOrderObjectKeys :: from_configuration (value) ?)) , Self :: EslintParitySortKeysCustomOrderTypeKeys (_) => Ok (Self :: EslintParitySortKeysCustomOrderTypeKeys (EslintParitySortKeysCustomOrderTypeKeys :: from_configuration (value) ?)) , Self :: EslintParitySortKeysFixSortKeysFix (_) => Ok (Self :: EslintParitySortKeysFixSortKeysFix (EslintParitySortKeysFixSortKeysFix :: from_configuration (value) ?)) , Self :: EslintParityStorybookNoUninstalledAddons (_) => Ok (Self :: EslintParityStorybookNoUninstalledAddons (EslintParityStorybookNoUninstalledAddons :: from_configuration (value) ?)) , Self :: EslintParityEslintReactXNoUnstableDefaultProps (_) => Ok (Self :: EslintParityEslintReactXNoUnstableDefaultProps (EslintParityEslintReactXNoUnstableDefaultProps :: from_configuration (value) ?)) , _ => Ok (default_rule (self . id ()) . clone ()) , }
     }
     pub fn to_configuration(&self) -> Option<Result<serde_json::Value, serde_json::Error>> {
         match self {
@@ -20476,6 +18792,8 @@ impl RuleEnum {
             Self::EslintParityExpoNoEnvVarDestructuring(rule) => rule.run(node, ctx),
             Self::EslintParityExpoPreferBoxShadow(rule) => rule.run(node, ctx),
             Self::EslintParityExpoUseDomExports(rule) => rule.run(node, ctx),
+            Self::EslintParityImportDynamicImportChunkname(rule) => rule.run(node, ctx),
+            Self::EslintParityImportXDynamicImportChunkname(rule) => rule.run(node, ctx),
             Self::EslintParityJsxA11YAccessibleEmoji(rule) => rule.run(node, ctx),
             Self::EslintParityJsxA11YAltText(rule) => rule.run(node, ctx),
             Self::EslintParityJsxA11YAnchorAmbiguousText(rule) => rule.run(node, ctx),
@@ -20585,7 +18903,36 @@ impl RuleEnum {
             Self::EslintParityNextjsNoTitleInDocumentHead(rule) => rule.run(node, ctx),
             Self::EslintParityNextjsNoTypos(rule) => rule.run(node, ctx),
             Self::EslintParityNextjsNoUnwantedPolyfillio(rule) => rule.run(node, ctx),
+            Self::EslintParityReactExhaustiveDeps(rule) => rule.run(node, ctx),
             Self::EslintParityReactOnlyExportComponents(rule) => rule.run(node, ctx),
+            Self::EslintParityReactRulesOfHooks(rule) => rule.run(node, ctx),
+            Self::EslintParityReactYouMightNotNeedAnEffectNoAdjustStateOnPropChange(rule) => {
+                rule.run(node, ctx)
+            }
+            Self::EslintParityReactYouMightNotNeedAnEffectNoChainStateUpdates(rule) => {
+                rule.run(node, ctx)
+            }
+            Self::EslintParityReactYouMightNotNeedAnEffectNoDerivedState(rule) => {
+                rule.run(node, ctx)
+            }
+            Self::EslintParityReactYouMightNotNeedAnEffectNoEventHandler(rule) => {
+                rule.run(node, ctx)
+            }
+            Self::EslintParityReactYouMightNotNeedAnEffectNoExternalStoreSubscription(rule) => {
+                rule.run(node, ctx)
+            }
+            Self::EslintParityReactYouMightNotNeedAnEffectNoInitializeState(rule) => {
+                rule.run(node, ctx)
+            }
+            Self::EslintParityReactYouMightNotNeedAnEffectNoPassDataToParent(rule) => {
+                rule.run(node, ctx)
+            }
+            Self::EslintParityReactYouMightNotNeedAnEffectNoPassLiveStateToParent(rule) => {
+                rule.run(node, ctx)
+            }
+            Self::EslintParityReactYouMightNotNeedAnEffectNoResetAllStateOnPropChange(rule) => {
+                rule.run(node, ctx)
+            }
             Self::EslintParitySortKeysCustomOrderExportObjectKeys(rule) => rule.run(node, ctx),
             Self::EslintParitySortKeysCustomOrderImportObjectKeys(rule) => rule.run(node, ctx),
             Self::EslintParitySortKeysCustomOrderObjectKeys(rule) => rule.run(node, ctx),
@@ -21817,6 +20164,8 @@ impl RuleEnum {
             Self::EslintParityExpoNoEnvVarDestructuring(rule) => rule.run_once(ctx),
             Self::EslintParityExpoPreferBoxShadow(rule) => rule.run_once(ctx),
             Self::EslintParityExpoUseDomExports(rule) => rule.run_once(ctx),
+            Self::EslintParityImportDynamicImportChunkname(rule) => rule.run_once(ctx),
+            Self::EslintParityImportXDynamicImportChunkname(rule) => rule.run_once(ctx),
             Self::EslintParityJsxA11YAccessibleEmoji(rule) => rule.run_once(ctx),
             Self::EslintParityJsxA11YAltText(rule) => rule.run_once(ctx),
             Self::EslintParityJsxA11YAnchorAmbiguousText(rule) => rule.run_once(ctx),
@@ -21920,7 +20269,36 @@ impl RuleEnum {
             Self::EslintParityNextjsNoTitleInDocumentHead(rule) => rule.run_once(ctx),
             Self::EslintParityNextjsNoTypos(rule) => rule.run_once(ctx),
             Self::EslintParityNextjsNoUnwantedPolyfillio(rule) => rule.run_once(ctx),
+            Self::EslintParityReactExhaustiveDeps(rule) => rule.run_once(ctx),
             Self::EslintParityReactOnlyExportComponents(rule) => rule.run_once(ctx),
+            Self::EslintParityReactRulesOfHooks(rule) => rule.run_once(ctx),
+            Self::EslintParityReactYouMightNotNeedAnEffectNoAdjustStateOnPropChange(rule) => {
+                rule.run_once(ctx)
+            }
+            Self::EslintParityReactYouMightNotNeedAnEffectNoChainStateUpdates(rule) => {
+                rule.run_once(ctx)
+            }
+            Self::EslintParityReactYouMightNotNeedAnEffectNoDerivedState(rule) => {
+                rule.run_once(ctx)
+            }
+            Self::EslintParityReactYouMightNotNeedAnEffectNoEventHandler(rule) => {
+                rule.run_once(ctx)
+            }
+            Self::EslintParityReactYouMightNotNeedAnEffectNoExternalStoreSubscription(rule) => {
+                rule.run_once(ctx)
+            }
+            Self::EslintParityReactYouMightNotNeedAnEffectNoInitializeState(rule) => {
+                rule.run_once(ctx)
+            }
+            Self::EslintParityReactYouMightNotNeedAnEffectNoPassDataToParent(rule) => {
+                rule.run_once(ctx)
+            }
+            Self::EslintParityReactYouMightNotNeedAnEffectNoPassLiveStateToParent(rule) => {
+                rule.run_once(ctx)
+            }
+            Self::EslintParityReactYouMightNotNeedAnEffectNoResetAllStateOnPropChange(rule) => {
+                rule.run_once(ctx)
+            }
             Self::EslintParitySortKeysCustomOrderExportObjectKeys(rule) => rule.run_once(ctx),
             Self::EslintParitySortKeysCustomOrderImportObjectKeys(rule) => rule.run_once(ctx),
             Self::EslintParitySortKeysCustomOrderObjectKeys(rule) => rule.run_once(ctx),
@@ -23170,6 +21548,8 @@ impl RuleEnum {
             Self::EslintParityExpoNoEnvVarDestructuring(rule) => rule.should_run(ctx),
             Self::EslintParityExpoPreferBoxShadow(rule) => rule.should_run(ctx),
             Self::EslintParityExpoUseDomExports(rule) => rule.should_run(ctx),
+            Self::EslintParityImportDynamicImportChunkname(rule) => rule.should_run(ctx),
+            Self::EslintParityImportXDynamicImportChunkname(rule) => rule.should_run(ctx),
             Self::EslintParityJsxA11YAccessibleEmoji(rule) => rule.should_run(ctx),
             Self::EslintParityJsxA11YAltText(rule) => rule.should_run(ctx),
             Self::EslintParityJsxA11YAnchorAmbiguousText(rule) => rule.should_run(ctx),
@@ -23279,7 +21659,36 @@ impl RuleEnum {
             Self::EslintParityNextjsNoTitleInDocumentHead(rule) => rule.should_run(ctx),
             Self::EslintParityNextjsNoTypos(rule) => rule.should_run(ctx),
             Self::EslintParityNextjsNoUnwantedPolyfillio(rule) => rule.should_run(ctx),
+            Self::EslintParityReactExhaustiveDeps(rule) => rule.should_run(ctx),
             Self::EslintParityReactOnlyExportComponents(rule) => rule.should_run(ctx),
+            Self::EslintParityReactRulesOfHooks(rule) => rule.should_run(ctx),
+            Self::EslintParityReactYouMightNotNeedAnEffectNoAdjustStateOnPropChange(rule) => {
+                rule.should_run(ctx)
+            }
+            Self::EslintParityReactYouMightNotNeedAnEffectNoChainStateUpdates(rule) => {
+                rule.should_run(ctx)
+            }
+            Self::EslintParityReactYouMightNotNeedAnEffectNoDerivedState(rule) => {
+                rule.should_run(ctx)
+            }
+            Self::EslintParityReactYouMightNotNeedAnEffectNoEventHandler(rule) => {
+                rule.should_run(ctx)
+            }
+            Self::EslintParityReactYouMightNotNeedAnEffectNoExternalStoreSubscription(rule) => {
+                rule.should_run(ctx)
+            }
+            Self::EslintParityReactYouMightNotNeedAnEffectNoInitializeState(rule) => {
+                rule.should_run(ctx)
+            }
+            Self::EslintParityReactYouMightNotNeedAnEffectNoPassDataToParent(rule) => {
+                rule.should_run(ctx)
+            }
+            Self::EslintParityReactYouMightNotNeedAnEffectNoPassLiveStateToParent(rule) => {
+                rule.should_run(ctx)
+            }
+            Self::EslintParityReactYouMightNotNeedAnEffectNoResetAllStateOnPropChange(rule) => {
+                rule.should_run(ctx)
+            }
             Self::EslintParitySortKeysCustomOrderExportObjectKeys(rule) => rule.should_run(ctx),
             Self::EslintParitySortKeysCustomOrderImportObjectKeys(rule) => rule.should_run(ctx),
             Self::EslintParitySortKeysCustomOrderObjectKeys(rule) => rule.should_run(ctx),
@@ -24965,6 +23374,12 @@ impl RuleEnum {
             }
             Self::EslintParityExpoPreferBoxShadow(_) => EslintParityExpoPreferBoxShadow::FLAGS,
             Self::EslintParityExpoUseDomExports(_) => EslintParityExpoUseDomExports::FLAGS,
+            Self::EslintParityImportDynamicImportChunkname(_) => {
+                EslintParityImportDynamicImportChunkname::FLAGS
+            }
+            Self::EslintParityImportXDynamicImportChunkname(_) => {
+                EslintParityImportXDynamicImportChunkname::FLAGS
+            }
             Self::EslintParityJsxA11YAccessibleEmoji(_) => {
                 EslintParityJsxA11YAccessibleEmoji::FLAGS
             }
@@ -25172,8 +23587,37 @@ impl RuleEnum {
             Self::EslintParityNextjsNoUnwantedPolyfillio(_) => {
                 EslintParityNextjsNoUnwantedPolyfillio::FLAGS
             }
+            Self::EslintParityReactExhaustiveDeps(_) => EslintParityReactExhaustiveDeps::FLAGS,
             Self::EslintParityReactOnlyExportComponents(_) => {
                 EslintParityReactOnlyExportComponents::FLAGS
+            }
+            Self::EslintParityReactRulesOfHooks(_) => EslintParityReactRulesOfHooks::FLAGS,
+            Self::EslintParityReactYouMightNotNeedAnEffectNoAdjustStateOnPropChange(_) => {
+                EslintParityReactYouMightNotNeedAnEffectNoAdjustStateOnPropChange::FLAGS
+            }
+            Self::EslintParityReactYouMightNotNeedAnEffectNoChainStateUpdates(_) => {
+                EslintParityReactYouMightNotNeedAnEffectNoChainStateUpdates::FLAGS
+            }
+            Self::EslintParityReactYouMightNotNeedAnEffectNoDerivedState(_) => {
+                EslintParityReactYouMightNotNeedAnEffectNoDerivedState::FLAGS
+            }
+            Self::EslintParityReactYouMightNotNeedAnEffectNoEventHandler(_) => {
+                EslintParityReactYouMightNotNeedAnEffectNoEventHandler::FLAGS
+            }
+            Self::EslintParityReactYouMightNotNeedAnEffectNoExternalStoreSubscription(_) => {
+                EslintParityReactYouMightNotNeedAnEffectNoExternalStoreSubscription::FLAGS
+            }
+            Self::EslintParityReactYouMightNotNeedAnEffectNoInitializeState(_) => {
+                EslintParityReactYouMightNotNeedAnEffectNoInitializeState::FLAGS
+            }
+            Self::EslintParityReactYouMightNotNeedAnEffectNoPassDataToParent(_) => {
+                EslintParityReactYouMightNotNeedAnEffectNoPassDataToParent::FLAGS
+            }
+            Self::EslintParityReactYouMightNotNeedAnEffectNoPassLiveStateToParent(_) => {
+                EslintParityReactYouMightNotNeedAnEffectNoPassLiveStateToParent::FLAGS
+            }
+            Self::EslintParityReactYouMightNotNeedAnEffectNoResetAllStateOnPropChange(_) => {
+                EslintParityReactYouMightNotNeedAnEffectNoResetAllStateOnPropChange::FLAGS
             }
             Self::EslintParitySortKeysCustomOrderExportObjectKeys(_) => {
                 EslintParitySortKeysCustomOrderExportObjectKeys::FLAGS
@@ -27006,6 +25450,12 @@ impl RuleEnum {
             }
             Self::EslintParityExpoPreferBoxShadow(_) => EslintParityExpoPreferBoxShadow::VERSION,
             Self::EslintParityExpoUseDomExports(_) => EslintParityExpoUseDomExports::VERSION,
+            Self::EslintParityImportDynamicImportChunkname(_) => {
+                EslintParityImportDynamicImportChunkname::VERSION
+            }
+            Self::EslintParityImportXDynamicImportChunkname(_) => {
+                EslintParityImportXDynamicImportChunkname::VERSION
+            }
             Self::EslintParityJsxA11YAccessibleEmoji(_) => {
                 EslintParityJsxA11YAccessibleEmoji::VERSION
             }
@@ -27219,8 +25669,37 @@ impl RuleEnum {
             Self::EslintParityNextjsNoUnwantedPolyfillio(_) => {
                 EslintParityNextjsNoUnwantedPolyfillio::VERSION
             }
+            Self::EslintParityReactExhaustiveDeps(_) => EslintParityReactExhaustiveDeps::VERSION,
             Self::EslintParityReactOnlyExportComponents(_) => {
                 EslintParityReactOnlyExportComponents::VERSION
+            }
+            Self::EslintParityReactRulesOfHooks(_) => EslintParityReactRulesOfHooks::VERSION,
+            Self::EslintParityReactYouMightNotNeedAnEffectNoAdjustStateOnPropChange(_) => {
+                EslintParityReactYouMightNotNeedAnEffectNoAdjustStateOnPropChange::VERSION
+            }
+            Self::EslintParityReactYouMightNotNeedAnEffectNoChainStateUpdates(_) => {
+                EslintParityReactYouMightNotNeedAnEffectNoChainStateUpdates::VERSION
+            }
+            Self::EslintParityReactYouMightNotNeedAnEffectNoDerivedState(_) => {
+                EslintParityReactYouMightNotNeedAnEffectNoDerivedState::VERSION
+            }
+            Self::EslintParityReactYouMightNotNeedAnEffectNoEventHandler(_) => {
+                EslintParityReactYouMightNotNeedAnEffectNoEventHandler::VERSION
+            }
+            Self::EslintParityReactYouMightNotNeedAnEffectNoExternalStoreSubscription(_) => {
+                EslintParityReactYouMightNotNeedAnEffectNoExternalStoreSubscription::VERSION
+            }
+            Self::EslintParityReactYouMightNotNeedAnEffectNoInitializeState(_) => {
+                EslintParityReactYouMightNotNeedAnEffectNoInitializeState::VERSION
+            }
+            Self::EslintParityReactYouMightNotNeedAnEffectNoPassDataToParent(_) => {
+                EslintParityReactYouMightNotNeedAnEffectNoPassDataToParent::VERSION
+            }
+            Self::EslintParityReactYouMightNotNeedAnEffectNoPassLiveStateToParent(_) => {
+                EslintParityReactYouMightNotNeedAnEffectNoPassLiveStateToParent::VERSION
+            }
+            Self::EslintParityReactYouMightNotNeedAnEffectNoResetAllStateOnPropChange(_) => {
+                EslintParityReactYouMightNotNeedAnEffectNoResetAllStateOnPropChange::VERSION
             }
             Self::EslintParitySortKeysCustomOrderExportObjectKeys(_) => {
                 EslintParitySortKeysCustomOrderExportObjectKeys::VERSION
@@ -28960,6 +27439,12 @@ impl RuleEnum {
             }
             Self::EslintParityExpoPreferBoxShadow(_) => EslintParityExpoPreferBoxShadow::INFO,
             Self::EslintParityExpoUseDomExports(_) => EslintParityExpoUseDomExports::INFO,
+            Self::EslintParityImportDynamicImportChunkname(_) => {
+                EslintParityImportDynamicImportChunkname::INFO
+            }
+            Self::EslintParityImportXDynamicImportChunkname(_) => {
+                EslintParityImportXDynamicImportChunkname::INFO
+            }
             Self::EslintParityJsxA11YAccessibleEmoji(_) => EslintParityJsxA11YAccessibleEmoji::INFO,
             Self::EslintParityJsxA11YAltText(_) => EslintParityJsxA11YAltText::INFO,
             Self::EslintParityJsxA11YAnchorAmbiguousText(_) => {
@@ -29159,8 +27644,37 @@ impl RuleEnum {
             Self::EslintParityNextjsNoUnwantedPolyfillio(_) => {
                 EslintParityNextjsNoUnwantedPolyfillio::INFO
             }
+            Self::EslintParityReactExhaustiveDeps(_) => EslintParityReactExhaustiveDeps::INFO,
             Self::EslintParityReactOnlyExportComponents(_) => {
                 EslintParityReactOnlyExportComponents::INFO
+            }
+            Self::EslintParityReactRulesOfHooks(_) => EslintParityReactRulesOfHooks::INFO,
+            Self::EslintParityReactYouMightNotNeedAnEffectNoAdjustStateOnPropChange(_) => {
+                EslintParityReactYouMightNotNeedAnEffectNoAdjustStateOnPropChange::INFO
+            }
+            Self::EslintParityReactYouMightNotNeedAnEffectNoChainStateUpdates(_) => {
+                EslintParityReactYouMightNotNeedAnEffectNoChainStateUpdates::INFO
+            }
+            Self::EslintParityReactYouMightNotNeedAnEffectNoDerivedState(_) => {
+                EslintParityReactYouMightNotNeedAnEffectNoDerivedState::INFO
+            }
+            Self::EslintParityReactYouMightNotNeedAnEffectNoEventHandler(_) => {
+                EslintParityReactYouMightNotNeedAnEffectNoEventHandler::INFO
+            }
+            Self::EslintParityReactYouMightNotNeedAnEffectNoExternalStoreSubscription(_) => {
+                EslintParityReactYouMightNotNeedAnEffectNoExternalStoreSubscription::INFO
+            }
+            Self::EslintParityReactYouMightNotNeedAnEffectNoInitializeState(_) => {
+                EslintParityReactYouMightNotNeedAnEffectNoInitializeState::INFO
+            }
+            Self::EslintParityReactYouMightNotNeedAnEffectNoPassDataToParent(_) => {
+                EslintParityReactYouMightNotNeedAnEffectNoPassDataToParent::INFO
+            }
+            Self::EslintParityReactYouMightNotNeedAnEffectNoPassLiveStateToParent(_) => {
+                EslintParityReactYouMightNotNeedAnEffectNoPassLiveStateToParent::INFO
+            }
+            Self::EslintParityReactYouMightNotNeedAnEffectNoResetAllStateOnPropChange(_) => {
+                EslintParityReactYouMightNotNeedAnEffectNoResetAllStateOnPropChange::INFO
             }
             Self::EslintParitySortKeysCustomOrderExportObjectKeys(_) => {
                 EslintParitySortKeysCustomOrderExportObjectKeys::INFO
@@ -30465,6 +28979,8 @@ impl RuleEnum {
             Self::EslintParityExpoNoEnvVarDestructuring(rule) => rule.types_info(),
             Self::EslintParityExpoPreferBoxShadow(rule) => rule.types_info(),
             Self::EslintParityExpoUseDomExports(rule) => rule.types_info(),
+            Self::EslintParityImportDynamicImportChunkname(rule) => rule.types_info(),
+            Self::EslintParityImportXDynamicImportChunkname(rule) => rule.types_info(),
             Self::EslintParityJsxA11YAccessibleEmoji(rule) => rule.types_info(),
             Self::EslintParityJsxA11YAltText(rule) => rule.types_info(),
             Self::EslintParityJsxA11YAnchorAmbiguousText(rule) => rule.types_info(),
@@ -30566,7 +29082,32 @@ impl RuleEnum {
             Self::EslintParityNextjsNoTitleInDocumentHead(rule) => rule.types_info(),
             Self::EslintParityNextjsNoTypos(rule) => rule.types_info(),
             Self::EslintParityNextjsNoUnwantedPolyfillio(rule) => rule.types_info(),
+            Self::EslintParityReactExhaustiveDeps(rule) => rule.types_info(),
             Self::EslintParityReactOnlyExportComponents(rule) => rule.types_info(),
+            Self::EslintParityReactRulesOfHooks(rule) => rule.types_info(),
+            Self::EslintParityReactYouMightNotNeedAnEffectNoAdjustStateOnPropChange(rule) => {
+                rule.types_info()
+            }
+            Self::EslintParityReactYouMightNotNeedAnEffectNoChainStateUpdates(rule) => {
+                rule.types_info()
+            }
+            Self::EslintParityReactYouMightNotNeedAnEffectNoDerivedState(rule) => rule.types_info(),
+            Self::EslintParityReactYouMightNotNeedAnEffectNoEventHandler(rule) => rule.types_info(),
+            Self::EslintParityReactYouMightNotNeedAnEffectNoExternalStoreSubscription(rule) => {
+                rule.types_info()
+            }
+            Self::EslintParityReactYouMightNotNeedAnEffectNoInitializeState(rule) => {
+                rule.types_info()
+            }
+            Self::EslintParityReactYouMightNotNeedAnEffectNoPassDataToParent(rule) => {
+                rule.types_info()
+            }
+            Self::EslintParityReactYouMightNotNeedAnEffectNoPassLiveStateToParent(rule) => {
+                rule.types_info()
+            }
+            Self::EslintParityReactYouMightNotNeedAnEffectNoResetAllStateOnPropChange(rule) => {
+                rule.types_info()
+            }
             Self::EslintParitySortKeysCustomOrderExportObjectKeys(rule) => rule.types_info(),
             Self::EslintParitySortKeysCustomOrderImportObjectKeys(rule) => rule.types_info(),
             Self::EslintParitySortKeysCustomOrderObjectKeys(rule) => rule.types_info(),
@@ -31761,6 +30302,8 @@ impl RuleEnum {
             Self::EslintParityExpoNoEnvVarDestructuring(rule) => rule.run_info(),
             Self::EslintParityExpoPreferBoxShadow(rule) => rule.run_info(),
             Self::EslintParityExpoUseDomExports(rule) => rule.run_info(),
+            Self::EslintParityImportDynamicImportChunkname(rule) => rule.run_info(),
+            Self::EslintParityImportXDynamicImportChunkname(rule) => rule.run_info(),
             Self::EslintParityJsxA11YAccessibleEmoji(rule) => rule.run_info(),
             Self::EslintParityJsxA11YAltText(rule) => rule.run_info(),
             Self::EslintParityJsxA11YAnchorAmbiguousText(rule) => rule.run_info(),
@@ -31860,7 +30403,32 @@ impl RuleEnum {
             Self::EslintParityNextjsNoTitleInDocumentHead(rule) => rule.run_info(),
             Self::EslintParityNextjsNoTypos(rule) => rule.run_info(),
             Self::EslintParityNextjsNoUnwantedPolyfillio(rule) => rule.run_info(),
+            Self::EslintParityReactExhaustiveDeps(rule) => rule.run_info(),
             Self::EslintParityReactOnlyExportComponents(rule) => rule.run_info(),
+            Self::EslintParityReactRulesOfHooks(rule) => rule.run_info(),
+            Self::EslintParityReactYouMightNotNeedAnEffectNoAdjustStateOnPropChange(rule) => {
+                rule.run_info()
+            }
+            Self::EslintParityReactYouMightNotNeedAnEffectNoChainStateUpdates(rule) => {
+                rule.run_info()
+            }
+            Self::EslintParityReactYouMightNotNeedAnEffectNoDerivedState(rule) => rule.run_info(),
+            Self::EslintParityReactYouMightNotNeedAnEffectNoEventHandler(rule) => rule.run_info(),
+            Self::EslintParityReactYouMightNotNeedAnEffectNoExternalStoreSubscription(rule) => {
+                rule.run_info()
+            }
+            Self::EslintParityReactYouMightNotNeedAnEffectNoInitializeState(rule) => {
+                rule.run_info()
+            }
+            Self::EslintParityReactYouMightNotNeedAnEffectNoPassDataToParent(rule) => {
+                rule.run_info()
+            }
+            Self::EslintParityReactYouMightNotNeedAnEffectNoPassLiveStateToParent(rule) => {
+                rule.run_info()
+            }
+            Self::EslintParityReactYouMightNotNeedAnEffectNoResetAllStateOnPropChange(rule) => {
+                rule.run_info()
+            }
             Self::EslintParitySortKeysCustomOrderExportObjectKeys(rule) => rule.run_info(),
             Self::EslintParitySortKeysCustomOrderImportObjectKeys(rule) => rule.run_info(),
             Self::EslintParitySortKeysCustomOrderObjectKeys(rule) => rule.run_info(),
@@ -33541,6 +32109,12 @@ pub static ESLINT_PARITY_RULES: std::sync::LazyLock<Vec<RuleEnum>> =
             ),
             RuleEnum::EslintParityExpoPreferBoxShadow(EslintParityExpoPreferBoxShadow::default()),
             RuleEnum::EslintParityExpoUseDomExports(EslintParityExpoUseDomExports::default()),
+            RuleEnum::EslintParityImportDynamicImportChunkname(
+                EslintParityImportDynamicImportChunkname::default(),
+            ),
+            RuleEnum::EslintParityImportXDynamicImportChunkname(
+                EslintParityImportXDynamicImportChunkname::default(),
+            ),
             RuleEnum::EslintParityJsxA11YAccessibleEmoji(
                 EslintParityJsxA11YAccessibleEmoji::default(),
             ),
@@ -33754,8 +32328,37 @@ pub static ESLINT_PARITY_RULES: std::sync::LazyLock<Vec<RuleEnum>> =
             RuleEnum::EslintParityNextjsNoUnwantedPolyfillio(
                 EslintParityNextjsNoUnwantedPolyfillio::default(),
             ),
+            RuleEnum::EslintParityReactExhaustiveDeps(EslintParityReactExhaustiveDeps::default()),
             RuleEnum::EslintParityReactOnlyExportComponents(
                 EslintParityReactOnlyExportComponents::default(),
+            ),
+            RuleEnum::EslintParityReactRulesOfHooks(EslintParityReactRulesOfHooks::default()),
+            RuleEnum::EslintParityReactYouMightNotNeedAnEffectNoAdjustStateOnPropChange(
+                EslintParityReactYouMightNotNeedAnEffectNoAdjustStateOnPropChange::default(),
+            ),
+            RuleEnum::EslintParityReactYouMightNotNeedAnEffectNoChainStateUpdates(
+                EslintParityReactYouMightNotNeedAnEffectNoChainStateUpdates::default(),
+            ),
+            RuleEnum::EslintParityReactYouMightNotNeedAnEffectNoDerivedState(
+                EslintParityReactYouMightNotNeedAnEffectNoDerivedState::default(),
+            ),
+            RuleEnum::EslintParityReactYouMightNotNeedAnEffectNoEventHandler(
+                EslintParityReactYouMightNotNeedAnEffectNoEventHandler::default(),
+            ),
+            RuleEnum::EslintParityReactYouMightNotNeedAnEffectNoExternalStoreSubscription(
+                EslintParityReactYouMightNotNeedAnEffectNoExternalStoreSubscription::default(),
+            ),
+            RuleEnum::EslintParityReactYouMightNotNeedAnEffectNoInitializeState(
+                EslintParityReactYouMightNotNeedAnEffectNoInitializeState::default(),
+            ),
+            RuleEnum::EslintParityReactYouMightNotNeedAnEffectNoPassDataToParent(
+                EslintParityReactYouMightNotNeedAnEffectNoPassDataToParent::default(),
+            ),
+            RuleEnum::EslintParityReactYouMightNotNeedAnEffectNoPassLiveStateToParent(
+                EslintParityReactYouMightNotNeedAnEffectNoPassLiveStateToParent::default(),
+            ),
+            RuleEnum::EslintParityReactYouMightNotNeedAnEffectNoResetAllStateOnPropChange(
+                EslintParityReactYouMightNotNeedAnEffectNoResetAllStateOnPropChange::default(),
             ),
             RuleEnum::EslintParitySortKeysCustomOrderExportObjectKeys(
                 EslintParitySortKeysCustomOrderExportObjectKeys::default(),
@@ -34397,6 +33000,10 @@ pub use crate::eslint_parity::rules::expo::prefer_box_shadow::PreferBoxShadow as
 #[rustfmt::skip]
 pub use crate::eslint_parity::rules::expo::use_dom_exports::UseDomExports as EslintParityExpoUseDomExports;
 #[rustfmt::skip]
+pub use crate::eslint_parity::rules::import::dynamic_import_chunkname::DynamicImportChunkname as EslintParityImportDynamicImportChunkname;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::import_x::dynamic_import_chunkname::DynamicImportChunkname as EslintParityImportXDynamicImportChunkname;
+#[rustfmt::skip]
 pub use crate::eslint_parity::rules::jsx_a11y::accessible_emoji::AccessibleEmoji as EslintParityJsxA11YAccessibleEmoji;
 #[rustfmt::skip]
 pub use crate::eslint_parity::rules::jsx_a11y::alt_text::AltText as EslintParityJsxA11YAltText;
@@ -34563,7 +33170,29 @@ pub use crate::eslint_parity::rules::nextjs::no_typos::NoTypos as EslintParityNe
 #[rustfmt::skip]
 pub use crate::eslint_parity::rules::nextjs::no_unwanted_polyfillio::NoUnwantedPolyfillio as EslintParityNextjsNoUnwantedPolyfillio;
 #[rustfmt::skip]
+pub use crate::eslint_parity::rules::react::exhaustive_deps::ExhaustiveDeps as EslintParityReactExhaustiveDeps;
+#[rustfmt::skip]
 pub use crate::eslint_parity::rules::react::only_export_components::OnlyExportComponents as EslintParityReactOnlyExportComponents;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::react::rules_of_hooks::RulesOfHooks as EslintParityReactRulesOfHooks;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::react_you_might_not_need_an_effect::no_adjust_state_on_prop_change::NoAdjustStateOnPropChange as EslintParityReactYouMightNotNeedAnEffectNoAdjustStateOnPropChange;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::react_you_might_not_need_an_effect::no_chain_state_updates::NoChainStateUpdates as EslintParityReactYouMightNotNeedAnEffectNoChainStateUpdates;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::react_you_might_not_need_an_effect::no_derived_state::NoDerivedState as EslintParityReactYouMightNotNeedAnEffectNoDerivedState;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::react_you_might_not_need_an_effect::no_event_handler::NoEventHandler as EslintParityReactYouMightNotNeedAnEffectNoEventHandler;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::react_you_might_not_need_an_effect::no_external_store_subscription::NoExternalStoreSubscription as EslintParityReactYouMightNotNeedAnEffectNoExternalStoreSubscription;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::react_you_might_not_need_an_effect::no_initialize_state::NoInitializeState as EslintParityReactYouMightNotNeedAnEffectNoInitializeState;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::react_you_might_not_need_an_effect::no_pass_data_to_parent::NoPassDataToParent as EslintParityReactYouMightNotNeedAnEffectNoPassDataToParent;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::react_you_might_not_need_an_effect::no_pass_live_state_to_parent::NoPassLiveStateToParent as EslintParityReactYouMightNotNeedAnEffectNoPassLiveStateToParent;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::react_you_might_not_need_an_effect::no_reset_all_state_on_prop_change::NoResetAllStateOnPropChange as EslintParityReactYouMightNotNeedAnEffectNoResetAllStateOnPropChange;
 #[rustfmt::skip]
 pub use crate::eslint_parity::rules::sort_keys_custom_order::export_object_keys::ExportObjectKeys as EslintParitySortKeysCustomOrderExportObjectKeys;
 #[rustfmt::skip]

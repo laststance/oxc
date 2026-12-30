@@ -242,6 +242,12 @@ pub(crate) mod expo {
     pub mod prefer_box_shadow;
     pub mod use_dom_exports;
 }
+pub(crate) mod import {
+    pub mod dynamic_import_chunkname;
+}
+pub(crate) mod import_x {
+    pub mod dynamic_import_chunkname;
+}
 pub(crate) mod jsx_a11y {
     pub mod accessible_emoji;
     pub mod alt_text;
@@ -332,7 +338,20 @@ pub(crate) mod nextjs {
     pub mod no_unwanted_polyfillio;
 }
 pub(crate) mod react {
+    pub mod exhaustive_deps;
     pub mod only_export_components;
+    pub mod rules_of_hooks;
+}
+pub(crate) mod react_you_might_not_need_an_effect {
+    pub mod no_adjust_state_on_prop_change;
+    pub mod no_chain_state_updates;
+    pub mod no_derived_state;
+    pub mod no_event_handler;
+    pub mod no_external_store_subscription;
+    pub mod no_initialize_state;
+    pub mod no_pass_data_to_parent;
+    pub mod no_pass_live_state_to_parent;
+    pub mod no_reset_all_state_on_prop_change;
 }
 pub(crate) mod sort_keys_custom_order {
     pub mod export_object_keys;

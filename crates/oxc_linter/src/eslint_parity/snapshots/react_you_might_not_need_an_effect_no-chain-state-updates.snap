@@ -1,0 +1,17 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+9:15-9:34 Avoid chaining state changes. The effect sets `isGameOver` when the state `round` changes. Instead, compute `isGameOver` during render, or set it in the same event handler that changes `round`.
+8:30-8:37 Avoid chaining state changes. The effect sets `t` when the state `s` changes. Instead, compute `t` during render, or set it in the same event handler that changes `s`.
+8:48-8:65 Avoid chaining state changes. The effect sets `t` when the state `s` changes. Instead, compute `t` during render, or set it in the same event handler that changes `s`.
+8:67-8:76 Avoid chaining state changes. The effect sets `t` when the state `s` changes. Instead, compute `t` during render, or set it in the same event handler that changes `s`.
+8:98-8:113 Avoid chaining state changes. The effect sets `t` when the state `s` changes. Instead, compute `t` during render, or set it in the same event handler that changes `s`.
+10:21-10:28 Avoid chaining state changes. The effect sets `t` when the state `s` and `r` changes. Instead, compute `t` during render, or set it in the same event handler that changes `s` and `r`.
+13:21-13:28 Avoid chaining state changes. The effect sets `t` when the state `r` changes. Instead, compute `t` during render, or set it in the same event handler that changes `r`.
+13:13-13:21 Avoid chaining state changes. The effect sets `selection` when the state `count` changes. Instead, compute `selection` during render, or set it in the same event handler that changes `count`.
+7:13-7:33 Avoid chaining state changes. The effect sets `scrollPosition` when the state `posts` changes. Instead, compute `scrollPosition` during render, or set it in the same event handler that changes `posts`.
+8:15-8:34 Avoid chaining state changes. The effect sets `isGameOver` when the state `round` changes. Instead, compute `isGameOver` during render, or set it in the same event handler that changes `round`.
+8:13-8:28 Avoid chaining state changes. The effect sets `isEven` when the state `count` changes. Instead, compute `isEven` during render, or set it in the same event handler that changes `count`.
+9:13-9:32 Avoid chaining state changes. The effect sets `isPositive` when the state `count` changes. Instead, compute `isPositive` during render, or set it in the same event handler that changes `count`.
+7:13-7:32 Avoid chaining state changes. The effect sets `isGameOver` when the state `round` changes. Instead, compute `isGameOver` during render, or set it in the same event handler that changes `round`.
+8:13-8:36 Avoid chaining state changes. The effect sets `state` when the state `otherState` changes. Instead, compute `state` during render, or set it in the same event handler that changes `otherState`.
