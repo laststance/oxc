@@ -34,7 +34,7 @@ Run everything from the repository root. Run cargo as `~/.cargo/bin/cargo` with 
 
 A rule is done when steps 4, 5 and 6 pass. Never delete a case, change an expected value, add a skip, or special-case a test's exact text. If a rule cannot match, write the smallest program that shows it, and the cause, as one line to `tasks/eslint_parity/not-supported.jsonl`: `{"package","rule","code","options","cause"}`. "Hard" is not a cause. A parser difference that no rule code can reach is one.
 
-A difference can also come from the harness, for example a case that needs a file on disk. Fix the harness in its own commit and say so in the report.
+A difference can also come from the harness, for example a case that needs a file on disk. Fix the harness in its own commit, and send the main conversation the commit and its cause right away, so nobody fixes it twice. `tasks/eslint_parity/take-harness.sh` brings your checkout up to the shared harness.
 
 ## Writing the rule
 
