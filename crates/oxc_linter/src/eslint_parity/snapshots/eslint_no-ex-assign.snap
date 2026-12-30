@@ -1,0 +1,19 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+1:22-1:24 Do not assign to the exception parameter.
+1:27-1:29 Do not assign to the exception parameter.
+1:29-1:30 Do not assign to the exception parameter.
+1:36-1:37 Do not assign to the exception parameter.
+1:82-1:83 Do not assign to the exception parameter.
+1:89-1:93 Do not assign to the exception parameter.
+1:102-1:103 Do not assign to the exception parameter.
+1:115-1:116 Do not assign to the exception parameter.
+1:132-1:133 Do not assign to the exception parameter.
+1:151-1:155 Do not assign to the exception parameter.
+1:212-1:213 Do not assign to the exception parameter.
+1:26-1:27 Do not assign to the exception parameter.
+1:41-1:42 Do not assign to the exception parameter.
+1:23-1:25 Do not assign to the exception parameter.
+1:21-1:22 Do not assign to the exception parameter.
+1:29-1:36 Do not assign to the exception parameter.
