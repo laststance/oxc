@@ -1,0 +1,49 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+3:3-3:22 🔒 CWE-434 OWASP:A04-Cryptographic CVSS:8.8 | Selected files are uploaded without any media-type check in this handler - unrestricted upload vulnerability. | HIGH
+   Fix: Compare file.type for exact equality against an allowlist before uploading. The accept attribute is a UI hint and is not enforced. | https://cwe.mitre.org/data/definitions/434.html
+1:58-1:106 🔒 CWE-434 OWASP:A04-Cryptographic CVSS:8.8 | Selected files are uploaded without any media-type check in this handler - unrestricted upload vulnerability. | HIGH
+   Fix: Compare file.type for exact equality against an allowlist before uploading. The accept attribute is a UI hint and is not enforced. | https://cwe.mitre.org/data/definitions/434.html
+1:57-1:105 🔒 CWE-434 OWASP:A04-Cryptographic CVSS:8.8 | Selected files are uploaded without any media-type check in this handler - unrestricted upload vulnerability. | HIGH
+   Fix: Compare file.type for exact equality against an allowlist before uploading. The accept attribute is a UI hint and is not enforced. | https://cwe.mitre.org/data/definitions/434.html
+1:5-1:33 🔒 CWE-434 OWASP:A04-Cryptographic CVSS:8.8 | A media type tested with includes rather than compared for equality. "image/svg+xml" satisfies a prefix test for "image/" and then executes script when the file is served back. | HIGH
+   Fix: Compare the type for exact equality against an allowlist: ALLOWED.has(file.type). | https://cwe.mitre.org/data/definitions/434.html
+1:5-1:38 🔒 CWE-434 OWASP:A04-Cryptographic CVSS:8.8 | A media type tested with startsWith rather than compared for equality. "image/svg+xml" satisfies a prefix test for "image/" and then executes script when the file is served back. | HIGH
+   Fix: Compare the type for exact equality against an allowlist: ALLOWED.has(file.type). | https://cwe.mitre.org/data/definitions/434.html
+1:53-1:88 🔒 CWE-434 OWASP:A04-Cryptographic CVSS:8.8 | Selected files are uploaded without any media-type check in this handler - unrestricted upload vulnerability. | HIGH
+   Fix: Compare file.type for exact equality against an allowlist before uploading. The accept attribute is a UI hint and is not enforced. | https://cwe.mitre.org/data/definitions/434.html
+3:1-3:28 🔒 CWE-434 OWASP:A04-Cryptographic CVSS:8.8 | File upload without MIME type validation - unrestricted upload vulnerability | HIGH
+   Fix: Add a fileFilter option that compares file.mimetype against an exact allowlist. A limits option caps file SIZE and validates no type. | https://cwe.mitre.org/data/definitions/434.html
+4:3-4:27 🔒 CWE-434 OWASP:A04-Cryptographic CVSS:8.8 | Selected files are uploaded without any media-type check in this handler - unrestricted upload vulnerability. | HIGH
+   Fix: Compare file.type for exact equality against an allowlist before uploading. The accept attribute is a UI hint and is not enforced. | https://cwe.mitre.org/data/definitions/434.html
+1:57-1:107 🔒 CWE-434 OWASP:A04-Cryptographic CVSS:8.8 | Selected files are uploaded without any media-type check in this handler - unrestricted upload vulnerability. | HIGH
+   Fix: Compare file.type for exact equality against an allowlist before uploading. The accept attribute is a UI hint and is not enforced. | https://cwe.mitre.org/data/definitions/434.html
+2:1-2:38 🔒 CWE-434 OWASP:A04-Cryptographic CVSS:8.8 | File upload without MIME type validation - unrestricted upload vulnerability | HIGH
+   Fix: Add a fileFilter option that compares file.mimetype against an exact allowlist. A limits option caps file SIZE and validates no type. | https://cwe.mitre.org/data/definitions/434.html
+4:3-4:25 🔒 CWE-434 OWASP:A04-Cryptographic CVSS:8.8 | Selected files are uploaded without any media-type check in this handler - unrestricted upload vulnerability. | HIGH
+   Fix: Compare file.type for exact equality against an allowlist before uploading. The accept attribute is a UI hint and is not enforced. | https://cwe.mitre.org/data/definitions/434.html
+1:5-1:42 🔒 CWE-434 OWASP:A04-Cryptographic CVSS:8.8 | A media type tested with startsWith rather than compared for equality. "image/svg+xml" satisfies a prefix test for "image/" and then executes script when the file is served back. | HIGH
+   Fix: Compare the type for exact equality against an allowlist: ALLOWED.has(file.type). | https://cwe.mitre.org/data/definitions/434.html
+1:5-1:38 🔒 CWE-434 OWASP:A04-Cryptographic CVSS:8.8 | A media type tested with indexOf rather than compared for equality. "image/svg+xml" satisfies a prefix test for "image/" and then executes script when the file is served back. | HIGH
+   Fix: Compare the type for exact equality against an allowlist: ALLOWED.has(file.type). | https://cwe.mitre.org/data/definitions/434.html
+1:5-1:35 🔒 CWE-434 OWASP:A04-Cryptographic CVSS:8.8 | A media type tested with startsWith rather than compared for equality. "image/svg+xml" satisfies a prefix test for "image/" and then executes script when the file is served back. | HIGH
+   Fix: Compare the type for exact equality against an allowlist: ALLOWED.has(file.type). | https://cwe.mitre.org/data/definitions/434.html
+2:1-2:30 🔒 CWE-434 OWASP:A04-Cryptographic CVSS:8.8 | File upload without MIME type validation - unrestricted upload vulnerability | HIGH
+   Fix: Add a fileFilter option that compares file.mimetype against an exact allowlist. A limits option caps file SIZE and validates no type. | https://cwe.mitre.org/data/definitions/434.html
+3:16-3:37 🔒 CWE-434 OWASP:A04-Cryptographic CVSS:8.8 | File upload without MIME type validation - unrestricted upload vulnerability | HIGH
+   Fix: Add a fileFilter option that compares file.mimetype against an exact allowlist. A limits option caps file SIZE and validates no type. | https://cwe.mitre.org/data/definitions/434.html
+2:1-2:37 🔒 CWE-434 OWASP:A04-Cryptographic CVSS:8.8 | File upload without MIME type validation - unrestricted upload vulnerability | HIGH
+   Fix: Add a fileFilter option that compares file.mimetype against an exact allowlist. A limits option caps file SIZE and validates no type. | https://cwe.mitre.org/data/definitions/434.html
+2:1-2:26 🔒 CWE-434 OWASP:A04-Cryptographic CVSS:8.8 | File upload without MIME type validation - unrestricted upload vulnerability | HIGH
+   Fix: Add a fileFilter option that compares file.mimetype against an exact allowlist. A limits option caps file SIZE and validates no type. | https://cwe.mitre.org/data/definitions/434.html
+1:5-1:35 🔒 CWE-434 OWASP:A04-Cryptographic CVSS:8.8 | A media type tested with startsWith rather than compared for equality. "image/svg+xml" satisfies a prefix test for "image/" and then executes script when the file is served back. | HIGH
+   Fix: Compare the type for exact equality against an allowlist: ALLOWED.has(file.type). | https://cwe.mitre.org/data/definitions/434.html
+3:1-3:23 🔒 CWE-434 OWASP:A04-Cryptographic CVSS:8.8 | Selected files are uploaded without any media-type check in this handler - unrestricted upload vulnerability. | HIGH
+   Fix: Compare file.type for exact equality against an allowlist before uploading. The accept attribute is a UI hint and is not enforced. | https://cwe.mitre.org/data/definitions/434.html
+2:1-2:24 🔒 CWE-434 OWASP:A04-Cryptographic CVSS:8.8 | File upload without MIME type validation - unrestricted upload vulnerability | HIGH
+   Fix: Add a fileFilter option that compares file.mimetype against an exact allowlist. A limits option caps file SIZE and validates no type. | https://cwe.mitre.org/data/definitions/434.html
+2:1-2:25 🔒 CWE-434 OWASP:A04-Cryptographic CVSS:8.8 | File upload without MIME type validation - unrestricted upload vulnerability | HIGH
+   Fix: Add a fileFilter option that compares file.mimetype against an exact allowlist. A limits option caps file SIZE and validates no type. | https://cwe.mitre.org/data/definitions/434.html
+2:1-2:54 🔒 CWE-434 OWASP:A04-Cryptographic CVSS:8.8 | File upload without MIME type validation - unrestricted upload vulnerability | HIGH
+   Fix: Add a fileFilter option that compares file.mimetype against an exact allowlist. A limits option caps file SIZE and validates no type. | https://cwe.mitre.org/data/definitions/434.html

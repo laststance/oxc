@@ -1,0 +1,75 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+1:9-1:30 🔒 CWE-942 OWASP:A01-Broken CVSS:7.5 | Prevent overly permissive CORS configuration detected - this is a security risk | HIGH
+   Fix: Review and apply secure practices | https://cwe.mitre.org/data/definitions/942.html
+1:1-1:44 🔒 CWE-942 OWASP:A01-Broken CVSS:7.5 | Prevent overly permissive CORS configuration detected - this is a security risk | HIGH
+   Fix: Review and apply secure practices | https://cwe.mitre.org/data/definitions/942.html
+1:9-1:30 🔒 CWE-942 OWASP:A01-Broken CVSS:7.5 | Prevent overly permissive CORS configuration detected - this is a security risk | HIGH
+   Fix: Review and apply secure practices | https://cwe.mitre.org/data/definitions/942.html
+1:79-1:129 🔒 CWE-942 OWASP:A01-Broken CVSS:7.5 | Prevent overly permissive CORS configuration detected - this is a security risk | HIGH
+   Fix: Review and apply secure practices | https://cwe.mitre.org/data/definitions/942.html
+1:29-1:76 🔒 CWE-942 OWASP:A01-Broken CVSS:7.5 | Prevent overly permissive CORS configuration detected - this is a security risk | HIGH
+   Fix: Review and apply secure practices | https://cwe.mitre.org/data/definitions/942.html
+1:1-1:26 🔒 CWE-942 OWASP:A01-Broken CVSS:7.5 | Prevent overly permissive CORS configuration detected - this is a security risk | HIGH
+   Fix: Review and apply secure practices | https://cwe.mitre.org/data/definitions/942.html
+1:33-1:67 🔒 CWE-942 OWASP:A01-Broken CVSS:7.5 | Prevent overly permissive CORS configuration detected - this is a security risk | HIGH
+   Fix: Review and apply secure practices | https://cwe.mitre.org/data/definitions/942.html
+1:1-1:68 🔒 CWE-942 OWASP:A01-Broken CVSS:7.5 | Prevent overly permissive CORS configuration detected - this is a security risk | HIGH
+   Fix: Review and apply secure practices | https://cwe.mitre.org/data/definitions/942.html
+1:1-1:22 🔒 CWE-942 OWASP:A01-Broken CVSS:7.5 | Prevent overly permissive CORS configuration detected - this is a security risk | HIGH
+   Fix: Review and apply secure practices | https://cwe.mitre.org/data/definitions/942.html
+1:29-1:76 🔒 CWE-942 OWASP:A01-Broken CVSS:7.5 | Prevent overly permissive CORS configuration detected - this is a security risk | HIGH
+   Fix: Review and apply secure practices | https://cwe.mitre.org/data/definitions/942.html
+1:1-1:47 🔒 CWE-942 OWASP:A01-Broken CVSS:7.5 | Prevent overly permissive CORS configuration detected - this is a security risk | HIGH
+   Fix: Review and apply secure practices | https://cwe.mitre.org/data/definitions/942.html
+1:30-1:79 🔒 CWE-942 OWASP:A01-Broken CVSS:7.5 | Prevent overly permissive CORS configuration detected - this is a security risk | HIGH
+   Fix: Review and apply secure practices | https://cwe.mitre.org/data/definitions/942.html
+1:1-1:42 🔒 CWE-942 OWASP:A01-Broken CVSS:7.5 | Prevent overly permissive CORS configuration detected - this is a security risk | HIGH
+   Fix: Review and apply secure practices | https://cwe.mitre.org/data/definitions/942.html
+1:12-1:52 🔒 CWE-942 OWASP:A01-Broken CVSS:7.5 | Prevent overly permissive CORS configuration detected - this is a security risk | HIGH
+   Fix: Review and apply secure practices | https://cwe.mitre.org/data/definitions/942.html
+1:9-1:31 🔒 CWE-942 OWASP:A01-Broken CVSS:7.5 | Prevent overly permissive CORS configuration detected - this is a security risk | HIGH
+   Fix: Review and apply secure practices | https://cwe.mitre.org/data/definitions/942.html
+1:1-1:72 🔒 CWE-942 OWASP:A01-Broken CVSS:7.5 | Prevent overly permissive CORS configuration detected - this is a security risk | HIGH
+   Fix: Review and apply secure practices | https://cwe.mitre.org/data/definitions/942.html
+1:44-1:75 🔒 CWE-942 OWASP:A01-Broken CVSS:7.5 | Prevent overly permissive CORS configuration detected - this is a security risk | HIGH
+   Fix: Review and apply secure practices | https://cwe.mitre.org/data/definitions/942.html
+1:16-1:63 🔒 CWE-942 OWASP:A01-Broken CVSS:7.5 | Prevent overly permissive CORS configuration detected - this is a security risk | HIGH
+   Fix: Review and apply secure practices | https://cwe.mitre.org/data/definitions/942.html
+1:55-1:102 🔒 CWE-942 OWASP:A01-Broken CVSS:7.5 | Prevent overly permissive CORS configuration detected - this is a security risk | HIGH
+   Fix: Review and apply secure practices | https://cwe.mitre.org/data/definitions/942.html
+1:42-1:63 🔒 CWE-942 OWASP:A01-Broken CVSS:7.5 | Prevent overly permissive CORS configuration detected - this is a security risk | HIGH
+   Fix: Review and apply secure practices | https://cwe.mitre.org/data/definitions/942.html
+1:9-1:39 🔒 CWE-942 OWASP:A01-Broken CVSS:7.5 | Prevent overly permissive CORS configuration detected - this is a security risk | HIGH
+   Fix: Review and apply secure practices | https://cwe.mitre.org/data/definitions/942.html
+1:1-1:50 🔒 CWE-942 OWASP:A01-Broken CVSS:7.5 | Prevent overly permissive CORS configuration detected - this is a security risk | HIGH
+   Fix: Review and apply secure practices | https://cwe.mitre.org/data/definitions/942.html
+1:1-1:50 🔒 CWE-942 OWASP:A01-Broken CVSS:7.5 | Prevent overly permissive CORS configuration detected - this is a security risk | HIGH
+   Fix: Review and apply secure practices | https://cwe.mitre.org/data/definitions/942.html
+1:1-1:49 🔒 CWE-942 OWASP:A01-Broken CVSS:7.5 | Prevent overly permissive CORS configuration detected - this is a security risk | HIGH
+   Fix: Review and apply secure practices | https://cwe.mitre.org/data/definitions/942.html
+1:11-1:70 🔒 CWE-942 OWASP:A01-Broken CVSS:7.5 | Prevent overly permissive CORS configuration detected - this is a security risk | HIGH
+   Fix: Review and apply secure practices | https://cwe.mitre.org/data/definitions/942.html
+1:26-1:47 🔒 CWE-942 OWASP:A01-Broken CVSS:7.5 | Prevent overly permissive CORS configuration detected - this is a security risk | HIGH
+   Fix: Review and apply secure practices | https://cwe.mitre.org/data/definitions/942.html
+1:36-1:43 🔒 CWE-942 OWASP:A01-Broken CVSS:7.5 | Prevent overly permissive CORS configuration detected - this is a security risk | HIGH
+   Fix: Review and apply secure practices | https://cwe.mitre.org/data/definitions/942.html
+1:1-1:23 🔒 CWE-942 OWASP:A01-Broken CVSS:7.5 | Prevent overly permissive CORS configuration detected - this is a security risk | HIGH
+   Fix: Review and apply secure practices | https://cwe.mitre.org/data/definitions/942.html
+1:126-1:133 🔒 CWE-942 OWASP:A01-Broken CVSS:7.5 | Prevent overly permissive CORS configuration detected - this is a security risk | HIGH
+   Fix: Review and apply secure practices | https://cwe.mitre.org/data/definitions/942.html
+1:1-1:50 🔒 CWE-942 OWASP:A01-Broken CVSS:7.5 | Prevent overly permissive CORS configuration detected - this is a security risk | HIGH
+   Fix: Review and apply secure practices | https://cwe.mitre.org/data/definitions/942.html
+1:49-1:56 🔒 CWE-942 OWASP:A01-Broken CVSS:7.5 | Prevent overly permissive CORS configuration detected - this is a security risk | HIGH
+   Fix: Review and apply secure practices | https://cwe.mitre.org/data/definitions/942.html
+1:1-1:24 🔒 CWE-942 OWASP:A01-Broken CVSS:7.5 | Prevent overly permissive CORS configuration detected - this is a security risk | HIGH
+   Fix: Review and apply secure practices | https://cwe.mitre.org/data/definitions/942.html
+1:81-1:128 🔒 CWE-942 OWASP:A01-Broken CVSS:7.5 | Prevent overly permissive CORS configuration detected - this is a security risk | HIGH
+   Fix: Review and apply secure practices | https://cwe.mitre.org/data/definitions/942.html
+1:1-1:65 🔒 CWE-942 OWASP:A01-Broken CVSS:7.5 | Prevent overly permissive CORS configuration detected - this is a security risk | HIGH
+   Fix: Review and apply secure practices | https://cwe.mitre.org/data/definitions/942.html
+1:1-1:68 🔒 CWE-942 OWASP:A01-Broken CVSS:7.5 | Prevent overly permissive CORS configuration detected - this is a security risk | HIGH
+   Fix: Review and apply secure practices | https://cwe.mitre.org/data/definitions/942.html
+1:19-1:53 🔒 CWE-942 OWASP:A01-Broken CVSS:7.5 | Prevent overly permissive CORS configuration detected - this is a security risk | HIGH
+   Fix: Review and apply secure practices | https://cwe.mitre.org/data/definitions/942.html

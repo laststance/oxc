@@ -1,0 +1,21 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+1:46-1:76 🔒 CWE-295 OWASP:A02-Security CVSS:7.4 | App Transport Security is disabled: "NSAllowsArbitraryLoads: true" lets the app load cleartext HTTP, so any network attacker can read and rewrite its traffic. | HIGH
+   Fix: Remove the opt-out and serve over HTTPS, or scope it to one host with NSExceptionDomains. | https://cwe.mitre.org/data/definitions/295.html
+1:61-1:101 🔒 CWE-295 OWASP:A02-Security CVSS:7.4 | App Transport Security is disabled: "NSExceptionAllowsInsecureHTTPLoads: true" lets the app load cleartext HTTP, so any network attacker can read and rewrite its traffic. | HIGH
+   Fix: Remove the opt-out and serve over HTTPS, or scope it to one host with NSExceptionDomains. | https://cwe.mitre.org/data/definitions/295.html
+1:64-1:104 🔒 CWE-295 OWASP:A02-Security CVSS:7.4 | App Transport Security is disabled: "NSAllowsArbitraryLoadsInWebContent: true" lets the app load cleartext HTTP, so any network attacker can read and rewrite its traffic. | HIGH
+   Fix: Remove the opt-out and serve over HTTPS, or scope it to one host with NSExceptionDomains. | https://cwe.mitre.org/data/definitions/295.html
+1:28-1:43 🔒 CWE-295 OWASP:A02-Security CVSS:7.4 | App Transport Security is disabled: "cleartext: true" lets the app load cleartext HTTP, so any network attacker can read and rewrite its traffic. | HIGH
+   Fix: Remove the opt-out and serve over HTTPS, or scope it to one host with NSExceptionDomains. | https://cwe.mitre.org/data/definitions/295.html
+1:74-1:102 🔒 CWE-295 OWASP:A02-Security CVSS:7.4 | App Transport Security is disabled: "NSAllowsArbitraryLoads: true" lets the app load cleartext HTTP, so any network attacker can read and rewrite its traffic. | HIGH
+   Fix: Remove the opt-out and serve over HTTPS, or scope it to one host with NSExceptionDomains. | https://cwe.mitre.org/data/definitions/295.html
+1:64-1:93 🔒 CWE-295 OWASP:A02-Security CVSS:7.4 | App Transport Security is disabled: "NSAllowsLocalNetworking: true" lets the app load cleartext HTTP, so any network attacker can read and rewrite its traffic. | HIGH
+   Fix: Remove the opt-out and serve over HTTPS, or scope it to one host with NSExceptionDomains. | https://cwe.mitre.org/data/definitions/295.html
+1:58-1:108 🔒 CWE-295 OWASP:A02-Security CVSS:7.4 | App Transport Security is disabled: "NSThirdPartyExceptionAllowsInsecureHTTPLoads: true" lets the app load cleartext HTTP, so any network attacker can read and rewrite its traffic. | HIGH
+   Fix: Remove the opt-out and serve over HTTPS, or scope it to one host with NSExceptionDomains. | https://cwe.mitre.org/data/definitions/295.html
+1:64-1:100 🔒 CWE-295 OWASP:A02-Security CVSS:7.4 | App Transport Security is disabled: "NSAllowsArbitraryLoadsForMedia: true" lets the app load cleartext HTTP, so any network attacker can read and rewrite its traffic. | HIGH
+   Fix: Remove the opt-out and serve over HTTPS, or scope it to one host with NSExceptionDomains. | https://cwe.mitre.org/data/definitions/295.html
+1:64-1:92 🔒 CWE-295 OWASP:A02-Security CVSS:7.4 | App Transport Security is disabled: "NSAllowsArbitraryLoads: true" lets the app load cleartext HTTP, so any network attacker can read and rewrite its traffic. | HIGH
+   Fix: Remove the opt-out and serve over HTTPS, or scope it to one host with NSExceptionDomains. | https://cwe.mitre.org/data/definitions/295.html
