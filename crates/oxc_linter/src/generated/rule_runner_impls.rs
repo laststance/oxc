@@ -7324,6 +7324,13 @@ impl RuleRunner
 }
 
 impl RuleRunner
+    for crate::eslint_parity::rules::import::enforce_node_protocol_usage::EnforceNodeProtocolUsage
+{
+    const NODE_TYPES: Option<&AstTypesBitset> = None;
+    const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::RunOnce;
+}
+
+impl RuleRunner
     for crate::eslint_parity::rules::import::no_import_module_exports::NoImportModuleExports
 {
     const NODE_TYPES: Option<&AstTypesBitset> = None;
