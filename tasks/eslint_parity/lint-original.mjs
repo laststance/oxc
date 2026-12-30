@@ -23,8 +23,10 @@ const isTypeScript = (testCase) => /typescript/.test(testCase.language.parser ??
 
 /** Applies fixes that do not overlap, the way ESLint does in one pass. */
 function applyFix(code, { range, text }) {
-  // A negative start means the fix removes the byte order mark
-  return code.slice(0, Math.max(0, range[0])) + text + code.slice(range[1]);
+  // ESLint counts ranges from after the byte order mark, and a negative start takes it out
+  const bom = code.startsWith("\uFEFF") ? "\uFEFF" : "";
+  const body = code.slice(bom.length);
+  return (range[0] < 0 ? "" : bom) + body.slice(0, Math.max(0, range[0])) + text + body.slice(range[1]);
 }
 
 /**
