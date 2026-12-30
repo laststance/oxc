@@ -1,0 +1,88 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+2:7-2:11 `Base` is used in exports, so it should also be exported.
+6:6-6:9 `Arg` is used in exports, so it should also be exported.
+1:29-1:37 This inline object type is used in the signature of an export, so it should be an exported interface or type alias.
+1:23-1:31 This inline object type is used in the signature of an export, so it should be an exported interface or type alias.
+1:48-1:56 This inline object type is used in the signature of an export, so it should be an exported interface or type alias.
+2:6-2:9 `Arg` is used in exports, so it should also be exported.
+2:6-2:11 `Value` is used in exports, so it should also be exported.
+5:19-5:32 This inline object type is used in the signature of an export, so it should be an exported interface or type alias.
+4:11-4:14 `Arg` is used in exports, so it should also be exported.
+1:30-1:45 This inline object type is used in the signature of an export, so it should be an exported interface or type alias.
+1:56-1:64 This inline object type is used in the signature of an export, so it should be an exported interface or type alias.
+3:13-3:14 `A` is used in exports, so it should also be exported.
+2:11-2:14 `Arg` is used in exports, so it should also be exported.
+2:11-2:15 `Base` is used in exports, so it should also be exported.
+2:6-2:10 `Prop` is used in exports, so it should also be exported.
+3:13-3:20 `Options` is used in exports, so it should also be exported.
+1:26-1:27 `A` is used in exports, so it should also be exported.
+2:6-2:9 `Key` is used in exports, so it should also be exported.
+2:6-2:9 `Arg` is used in exports, so it should also be exported.
+3:26-3:39 This inline object type is used in the signature of an export, so it should be an exported interface or type alias.
+1:22-1:30 This inline object type is used in the signature of an export, so it should be an exported interface or type alias.
+1:52-1:60 This inline object type is used in the signature of an export, so it should be an exported interface or type alias.
+2:6-2:11 `Value` is used in exports, so it should also be exported.
+2:11-2:16 `Props` is used in exports, so it should also be exported.
+2:11-2:14 `Box` is used in exports, so it should also be exported.
+2:6-2:12 `Second` is used in exports, so it should also be exported.
+2:11-2:16 `State` is used in exports, so it should also be exported.
+4:6-4:9 `Arg` is used in exports, so it should also be exported.
+2:6-2:9 `Arg` is used in exports, so it should also be exported.
+4:11-4:16 `Local` is used in exports, so it should also be exported.
+2:6-2:9 `Arg` is used in exports, so it should also be exported.
+1:11-1:12 `A` is used in exports, so it should also be exported.
+2:6-2:7 `A` is used in exports, so it should also be exported.
+2:6-2:11 `Value` is used in exports, so it should also be exported.
+2:6-2:11 `Local` is used in exports, so it should also be exported.
+2:6-2:11 `Value` is used in exports, so it should also be exported.
+5:19-5:32 This inline object type is used in the signature of an export, so it should be an exported interface or type alias.
+2:6-2:9 `Arg` is used in exports, so it should also be exported.
+2:7-2:12 `typeof apple` is used in exports, so either export `apple` or use an exported type alias of `typeof apple` instead.
+2:6-2:12 `Public` is used in exports, so it should also be exported.
+3:6-3:7 `B` is used in exports, so it should also be exported.
+5:19-5:32 This inline object type is used in the signature of an export, so it should be an exported interface or type alias.
+2:6-2:10 `Prop` is used in exports, so it should also be exported.
+1:11-1:12 `O` is used in exports, so it should also be exported.
+2:11-2:18 `Options` is used in exports, so it should also be exported.
+4:11-4:17 `Second` is used in exports, so it should also be exported.
+2:6-2:9 `Arg` is used in exports, so it should also be exported.
+2:6-2:11 `Fruit` is used in exports, so it should also be exported.
+2:6-2:9 `Arg` is used in exports, so it should also be exported.
+2:6-2:11 `Local` is used in exports, so it should also be exported.
+3:7-3:8 `typeof A` is used in exports, so either export `A` or use an exported type alias of `typeof A` instead.
+2:11-2:12 `A` is used in exports, so it should also be exported.
+2:6-2:11 `Value` is used in exports, so it should also be exported.
+1:30-1:38 This inline object type is used in the signature of an export, so it should be an exported interface or type alias.
+1:56-1:64 This inline object type is used in the signature of an export, so it should be an exported interface or type alias.
+1:67-1:75 This inline object type is used in the signature of an export, so it should be an exported interface or type alias.
+2:6-2:10 `Prop` is used in exports, so it should also be exported.
+5:13-5:19 `Hidden` is used in exports, so it should also be exported.
+2:16-2:22 `typeof banana` is used in exports, so either export `banana` or use an exported type alias of `typeof banana` instead.
+2:6-2:11 `Value` is used in exports, so it should also be exported.
+2:6-2:9 `Arg` is used in exports, so it should also be exported.
+1:11-1:12 `P` is used in exports, so it should also be exported.
+1:55-1:63 This inline object type is used in the signature of an export, so it should be an exported interface or type alias.
+2:11-2:16 `Bases` is used in exports, so it should also be exported.
+2:6-2:9 `Arg` is used in exports, so it should also be exported.
+2:6-2:13 `Default` is used in exports, so it should also be exported.
+2:11-2:16 `Props` is used in exports, so it should also be exported.
+2:6-2:12 `Second` is used in exports, so it should also be exported.
+2:6-2:9 `Arg` is used in exports, so it should also be exported.
+2:6-2:11 `Value` is used in exports, so it should also be exported.
+2:6-2:9 `Arg` is used in exports, so it should also be exported.
+2:11-2:16 `State` is used in exports, so it should also be exported.
+3:8-3:13 `Fruit` is used in exports, so it should also be exported.
+1:26-1:34 This inline object type is used in the signature of an export, so it should be an exported interface or type alias.
+1:39-1:47 This inline object type is used in the signature of an export, so it should be an exported interface or type alias.
+1:22-1:51 This inline object type is used in the signature of an export, so it should be an exported interface or type alias.
+1:29-1:42 This inline object type is used in the signature of an export, so it should be an exported interface or type alias.
+2:11-2:18 `Options` is used in exports, so it should also be exported.
+2:6-2:10 `Prop` is used in exports, so it should also be exported.
+2:6-2:9 `Arg` is used in exports, so it should also be exported.
+2:6-2:7 `A` is used in exports, so it should also be exported.
+2:6-2:9 `Arg` is used in exports, so it should also be exported.
+2:6-2:9 `Arg` is used in exports, so it should also be exported.
+2:6-2:9 `Arg` is used in exports, so it should also be exported.
+2:6-2:9 `Arg` is used in exports, so it should also be exported.

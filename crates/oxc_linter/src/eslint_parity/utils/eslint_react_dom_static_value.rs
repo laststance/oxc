@@ -764,7 +764,9 @@ fn type_of(value: &Value) -> &'static str {
 }
 
 /// `String(value)`. Returns `None` for built-ins, whose text depends on the engine.
-fn to_string(value: &Value) -> Option<String> {
+///
+/// The operators call it, and `typescript/require-types-exports` for the name of a computed method.
+pub fn to_string(value: &Value) -> Option<String> {
     Some(match value {
         Value::Undefined => "undefined".to_string(),
         Value::Null => "null".to_string(),

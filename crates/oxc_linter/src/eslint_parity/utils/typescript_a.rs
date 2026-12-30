@@ -9,6 +9,8 @@ use oxc_syntax::number::ToJsString;
 
 use crate::context::LintContext;
 
+use super::eslint_react_dom_static_value::{static_value, to_string};
+
 /// Whitespace, punctuation and symbols in the order of `Intl.Collator('en')`. The characters of one
 /// entry compare as equal. Symbols that are not listed come after these and before the currencies.
 const COLLATOR_MARKS: [&str; 108] = [
@@ -418,4 +420,19 @@ pub fn literal_value<'a>(expression: &Expression<'a>) -> Option<Cow<'a, str>> {
         Expression::TemplateLiteral(template) => js_string(template.single_quasi()?),
         _ => return None,
     })
+}
+
+/// Name of a member the way typescript-eslint's `getStaticMemberAccessValue` reads a key.
+///
+/// Unlike [`member_name`], `[a]` is the value of the constant `a`, and `None` if that is unknown.
+pub fn static_member_value<'a>(key: &'a PropertyKey<'a>, ctx: &LintContext<'a>) -> Option<String> {
+    match key {
+        PropertyKey::StaticIdentifier(name) => Some(name.name.to_string()),
+        PropertyKey::PrivateIdentifier(name) => Some(name.name.to_string()),
+        key => {
+            let value = static_value(key.to_expression(), ctx)?;
+            // A symbol has no text of its own here, so its path stands for it
+            Some(to_string(&value).unwrap_or_else(|| format!("\0{value:?}")))
+        }
+    }
 }

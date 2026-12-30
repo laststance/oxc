@@ -7489,6 +7489,13 @@ impl RuleRunner for crate::eslint_parity::rules::typescript::no_type_alias::NoTy
 }
 
 impl RuleRunner
+    for crate::eslint_parity::rules::typescript::require_types_exports::RequireTypesExports
+{
+    const NODE_TYPES: Option<&AstTypesBitset> = None;
+    const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::RunOnce;
+}
+
+impl RuleRunner
     for crate::eslint_parity::rules::typescript::sort_type_constituents::SortTypeConstituents
 {
     const NODE_TYPES: Option<&AstTypesBitset> =

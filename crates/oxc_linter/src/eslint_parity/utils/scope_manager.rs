@@ -169,6 +169,18 @@ pub struct Reference<'a> {
     space: Space,
 }
 
+impl Reference<'_> {
+    /// Whether the name can mean a type, which typescript-eslint calls `isTypeReference`.
+    pub fn is_type_reference(&self) -> bool {
+        self.space != Space::Value
+    }
+
+    /// Whether the name can mean a value, which typescript-eslint calls `isValueReference`.
+    pub fn is_value_reference(&self) -> bool {
+        matches!(self.space, Space::Value | Space::Both)
+    }
+}
+
 /// TypeScript keeps names of types and names of values apart.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum Space {
