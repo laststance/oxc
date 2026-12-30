@@ -45,6 +45,23 @@ impl<'c> SourceCode<'c> {
         self.comments
     }
 
+    /// Span of the `#!` line, which ESLint counts as a comment and Oxc does not.
+    pub fn hashbang(&self) -> Option<Span> {
+        let text = self.text.strip_prefix('\u{feff}').unwrap_or(self.text);
+        if !text.starts_with("#!") {
+            return None;
+        }
+        let start = self.text.len() - text.len();
+        let length = text.find(['\n', '\r', '\u{2028}', '\u{2029}']).unwrap_or(text.len());
+        #[expect(clippy::cast_possible_truncation, reason = "files are under 4 GiB")]
+        Some(Span::new(start as u32, (start + length) as u32))
+    }
+
+    /// Spans of all comments, and of the `#!` line. ESLint's `getAllComments` returns both.
+    pub fn comment_spans(&self) -> impl Iterator<Item = Span> + '_ {
+        self.hashbang().into_iter().chain(self.comments.iter().map(|comment| comment.span))
+    }
+
     /// Tokens that lie fully inside `span`.
     pub fn tokens_in(&self, span: Span) -> &'c [Token] {
         let from = self.tokens.partition_point(|token| token.start() < span.start);
@@ -90,11 +107,43 @@ impl<'c> SourceCode<'c> {
         &self.comments[from..to.max(from)]
     }
 
+    /// Comments between `offset` and the token before it. Mirrors `getCommentsBefore`.
+    pub fn comments_before(&self, offset: u32) -> &'c [Comment] {
+        let from = self.token_before(offset).map_or(0, Token::end);
+        self.comments_in(Span::new(from, offset))
+    }
+
+    /// Comments between `offset` and the token after it. Mirrors `getCommentsAfter`.
+    pub fn comments_after(&self, offset: u32) -> &'c [Comment] {
+        let to = self.token_after(offset).map_or_else(|| self.end(), Token::start);
+        self.comments_in(Span::new(offset, to))
+    }
+
+    /// Last token that ends at or before `offset` and passes `filter`.
+    pub fn find_token_before(
+        &self,
+        offset: u32,
+        filter: impl Fn(&Token) -> bool,
+    ) -> Option<&'c Token> {
+        let to = self.tokens.partition_point(|token| token.end() <= offset);
+        self.tokens[..to].iter().rfind(|token| filter(token))
+    }
+
+    /// First token that starts at or after `offset` and passes `filter`.
+    pub fn find_token_after(
+        &self,
+        offset: u32,
+        filter: impl Fn(&Token) -> bool,
+    ) -> Option<&'c Token> {
+        let from = self.tokens.partition_point(|token| token.start() < offset);
+        self.tokens[from..].iter().find(|token| filter(token))
+    }
+
     pub fn comments_exist_between(&self, start: u32, end: u32) -> bool {
         start < end && !self.comments_in(Span::new(start, end)).is_empty()
     }
 
-    /// Span of the token or comment that ends at or before `offset`.
+    /// Span of the token or comment that ends at or before `offset`. The `#!` line counts.
     pub fn token_or_comment_before(&self, offset: u32) -> Option<Span> {
         let token = self.token_before(offset).map(Token::span);
         let index = self.comments.partition_point(|comment| comment.span.end <= offset);
@@ -103,7 +152,9 @@ impl<'c> SourceCode<'c> {
             (Some(token), Some(comment)) => {
                 Some(if comment.end > token.end { comment } else { token })
             }
-            (token, comment) => token.or(comment),
+            (token, comment) => {
+                token.or(comment).or_else(|| self.hashbang().filter(|line| line.end <= offset))
+            }
         }
     }
 
@@ -135,10 +186,12 @@ impl<'c> SourceCode<'c> {
     }
 
     /// Offsets where each line starts. ESLint also breaks lines at U+2028 and U+2029.
+    ///
+    /// The first line starts after a byte order mark, because ESLint removes it before linting.
     pub fn line_starts(&self) -> &[u32] {
         self.line_starts.get_or_init(|| {
             let bytes = self.text.as_bytes();
-            let mut starts = vec![0];
+            let mut starts = vec![if self.text.starts_with('\u{feff}') { 3 } else { 0 }];
             for (index, byte) in bytes.iter().enumerate() {
                 let length = match byte {
                     b'\n' => 1,
@@ -162,12 +215,12 @@ impl<'c> SourceCode<'c> {
 
     /// Zero-based line that holds `offset`.
     pub fn line_of(&self, offset: u32) -> usize {
-        self.line_starts().partition_point(|start| *start <= offset) - 1
+        self.line_starts().partition_point(|start| *start <= offset).saturating_sub(1)
     }
 
     /// Zero-based column in UTF-16 units, the way ESLint counts.
     pub fn column_of(&self, offset: u32) -> usize {
-        let start = self.line_starts()[self.line_of(offset)];
+        let start = self.line_starts()[self.line_of(offset)].min(offset);
         self.text[start as usize..offset as usize].encode_utf16().count()
     }
 

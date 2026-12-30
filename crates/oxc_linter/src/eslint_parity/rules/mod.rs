@@ -2,6 +2,7 @@
 // To regenerate: `cargo lintgen`
 
 pub(crate) mod eslint {
+    pub mod comma_dangle;
     pub mod no_debugger;
     pub mod rest_spread_spacing;
     pub mod semi;
