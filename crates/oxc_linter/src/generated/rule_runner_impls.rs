@@ -7515,6 +7515,11 @@ impl RuleRunner for crate::eslint_parity::rules::import::no_self_import::NoSelfI
     const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::RunOnce;
 }
 
+impl RuleRunner for crate::eslint_parity::rules::import::no_unassigned_import::NoUnassignedImport {
+    const NODE_TYPES: Option<&AstTypesBitset> = None;
+    const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::RunOnce;
+}
+
 impl RuleRunner for crate::eslint_parity::rules::import::no_unresolved::NoUnresolved {
     const NODE_TYPES: Option<&AstTypesBitset> = None;
     const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::RunOnce;
@@ -7761,6 +7766,13 @@ impl RuleRunner for crate::eslint_parity::rules::import_x::no_self_import::NoSel
 
 impl RuleRunner
     for crate::eslint_parity::rules::import_x::no_self_package_import::NoSelfPackageImport
+{
+    const NODE_TYPES: Option<&AstTypesBitset> = None;
+    const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::RunOnce;
+}
+
+impl RuleRunner
+    for crate::eslint_parity::rules::import_x::no_unassigned_import::NoUnassignedImport
 {
     const NODE_TYPES: Option<&AstTypesBitset> = None;
     const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::RunOnce;

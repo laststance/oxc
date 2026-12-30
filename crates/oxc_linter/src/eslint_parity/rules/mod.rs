@@ -280,6 +280,7 @@ pub(crate) mod import {
     pub mod no_relative_parent_imports;
     pub mod no_restricted_paths;
     pub mod no_self_import;
+    pub mod no_unassigned_import;
     pub mod no_unresolved;
     pub mod no_useless_path_segments;
     pub mod order;
@@ -327,6 +328,7 @@ pub(crate) mod import_x {
     pub mod no_restricted_paths;
     pub mod no_self_import;
     pub mod no_self_package_import;
+    pub mod no_unassigned_import;
     pub mod no_unresolved;
     pub mod no_useless_path_segments;
     pub mod order;
