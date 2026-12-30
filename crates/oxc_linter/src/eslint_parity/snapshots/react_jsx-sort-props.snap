@@ -1,0 +1,379 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+1:24-1:25 Props should be sorted alphabetically
+1:26-1:27 Props should be sorted alphabetically
+1:8-1:31 Reserved props must be listed before all other props
+1:12-1:13 Props should be sorted alphabetically
+1:18-1:19 Props should be sorted alphabetically
+1:9-1:11 Props should be sorted alphabetically
+1:8-1:9 Props should be sorted alphabetically
+1:14-1:16 Props should be sorted alphabetically
+1:17-1:18 Props should be sorted alphabetically
+1:8-1:9 Props should be sorted alphabetically
+4:11-4:12 Multiline props must be listed before all other props
+7:11-7:12 Shorthand props must be listed before all other props
+5:11-5:12 Props should be sorted alphabetically
+7:11-7:13 Props should be sorted alphabetically
+8:11-8:12 Props should be sorted alphabetically
+10:11-10:12 Props should be sorted alphabetically
+11:11-11:13 Props should be sorted alphabetically
+12:11-12:12 Props should be sorted alphabetically
+5:11-5:12 Props should be sorted alphabetically
+7:11-7:13 Props should be sorted alphabetically
+8:11-8:12 Props should be sorted alphabetically
+10:11-10:12 Props should be sorted alphabetically
+11:11-11:13 Props should be sorted alphabetically
+12:11-12:12 Props should be sorted alphabetically
+1:9-1:10 Props should be sorted alphabetically
+1:8-1:11 Callbacks must be listed after all other props
+1:14-1:17 Props should be sorted alphabetically
+1:14-1:19 Callbacks must be listed after all other props
+1:8-1:9 Props should be sorted alphabetically
+1:6-1:11 Callbacks must be listed after all other props
+8:11-8:12 Props should be sorted alphabetically
+10:11-10:12 Props should be sorted alphabetically
+11:11-11:12 Props should be sorted alphabetically
+12:11-12:13 Props should be sorted alphabetically
+6:11-6:12 Props should be sorted alphabetically
+8:11-8:12 Props should be sorted alphabetically
+9:11-9:12 Props should be sorted alphabetically
+10:11-10:12 Props should be sorted alphabetically
+11:11-11:12 Props should be sorted alphabetically
+1:50-1:53 Reserved props must be listed before all other props
+1:58-1:59 Props should be sorted alphabetically
+1:6-1:7 A customized reserved first list must only contain a subset of React reserved props. Remove: a,1,,b
+1:8-1:11 A customized reserved first list must only contain a subset of React reserved props. Remove: a,1,,b
+1:28-1:29 Props should be sorted alphabetically
+1:34-1:35 Props should be sorted alphabetically
+1:26-1:27 Props should be sorted alphabetically
+1:12-1:13 Shorthand props must be listed before all other props
+8:11-8:12 Props should be sorted alphabetically
+10:11-10:12 Props should be sorted alphabetically
+11:11-11:12 Props should be sorted alphabetically
+12:11-12:13 Props should be sorted alphabetically
+1:8-1:9 Props should be sorted alphabetically
+1:12-1:13 Props should be sorted alphabetically
+1:40-1:41 Props should be sorted alphabetically
+1:10-1:12 Props should be sorted alphabetically
+1:12-1:13 Props should be sorted alphabetically
+1:40-1:41 Props should be sorted alphabetically
+6:11-6:12 Props should be sorted alphabetically
+7:11-7:12 Props should be sorted alphabetically
+8:11-8:12 Props should be sorted alphabetically
+9:11-9:12 Props should be sorted alphabetically
+10:11-10:12 Props should be sorted alphabetically
+11:11-11:12 Props should be sorted alphabetically
+1:68-1:69 Props should be sorted alphabetically
+1:16-1:21 Props should be sorted alphabetically
+1:12-1:13 Shorthand props must be listed before all other props
+1:10-1:12 Props should be sorted alphabetically
+7:11-7:19 Props should be sorted alphabetically
+8:11-8:24 Props should be sorted alphabetically
+9:11-9:25 Props should be sorted alphabetically
+10:11-10:20 Props should be sorted alphabetically
+11:11-11:29 Props should be sorted alphabetically
+19:11-19:22 Props should be sorted alphabetically
+21:11-21:22 Props should be sorted alphabetically
+22:11-22:23 Props should be sorted alphabetically
+23:11-23:15 Props should be sorted alphabetically
+24:11-24:30 Props should be sorted alphabetically
+25:11-25:27 Props should be sorted alphabetically
+26:11-26:21 Props should be sorted alphabetically
+27:11-27:19 Props should be sorted alphabetically
+1:36-1:40 Props should be sorted alphabetically
+1:54-1:62 Props should be sorted alphabetically
+1:71-1:77 Props should be sorted alphabetically
+1:8-1:9 Props should be sorted alphabetically
+1:9-1:10 Props should be sorted alphabetically
+1:16-1:17 Props should be sorted alphabetically
+1:8-1:9 Props should be sorted alphabetically
+1:12-1:13 Props should be sorted alphabetically
+1:14-1:15 Props should be sorted alphabetically
+1:9-1:10 Props should be sorted alphabetically
+1:13-1:15 Props should be sorted alphabetically
+1:16-1:17 Props should be sorted alphabetically
+1:18-1:20 Props should be sorted alphabetically
+1:8-1:31 Reserved props must be listed before all other props
+1:9-1:11 Props should be sorted alphabetically
+1:68-1:69 Props should be sorted alphabetically
+1:36-1:40 Props should be sorted alphabetically
+1:54-1:62 Props should be sorted alphabetically
+1:71-1:77 Props should be sorted alphabetically
+1:9-1:11 Props should be sorted alphabetically
+1:14-1:19 Callbacks must be listed after all other props
+1:6-1:7 Shorthand props must be listed after all other props
+1:36-1:40 Props should be sorted alphabetically
+1:54-1:62 Props should be sorted alphabetically
+1:71-1:77 Props should be sorted alphabetically
+2:53-2:55 Props should be sorted alphabetically
+2:60-2:62 Props should be sorted alphabetically
+1:16-1:21 Props should be sorted alphabetically
+4:11-4:20 Multiline props must be listed after all other props
+12:11-12:14 Reserved props must be listed before all other props
+13:11-13:21 Shorthand props must be listed before all other props
+19:11-19:21 Callbacks must be listed after all other props
+5:11-5:25 Props should be sorted alphabetically
+6:11-6:20 Props should be sorted alphabetically
+7:11-7:20 Props should be sorted alphabetically
+8:11-8:33 Props should be sorted alphabetically
+9:11-9:34 Props should be sorted alphabetically
+10:11-10:26 Props should be sorted alphabetically
+11:11-11:26 Props should be sorted alphabetically
+12:11-12:19 Props should be sorted alphabetically
+14:11-14:34 Props should be sorted alphabetically
+15:11-15:31 Props should be sorted alphabetically
+1:14-1:22 Props should be sorted alphabetically
+1:12-1:13 Props should be sorted alphabetically
+1:40-1:41 Props should be sorted alphabetically
+1:8-1:9 Props should be sorted alphabetically
+1:9-1:11 Props should be sorted alphabetically
+1:12-1:14 Props should be sorted alphabetically
+1:15-1:18 Props should be sorted alphabetically
+1:19-1:22 Props should be sorted alphabetically
+1:23-1:25 Props should be sorted alphabetically
+1:26-1:28 Props should be sorted alphabetically
+1:29-1:30 Props should be sorted alphabetically
+1:31-1:33 Props should be sorted alphabetically
+1:34-1:36 Props should be sorted alphabetically
+7:11-7:19 Props should be sorted alphabetically
+8:11-8:24 Props should be sorted alphabetically
+9:11-9:25 Props should be sorted alphabetically
+10:11-10:20 Props should be sorted alphabetically
+11:11-11:29 Props should be sorted alphabetically
+19:11-19:22 Props should be sorted alphabetically
+21:11-21:22 Props should be sorted alphabetically
+22:11-22:23 Props should be sorted alphabetically
+23:11-23:15 Props should be sorted alphabetically
+24:11-24:30 Props should be sorted alphabetically
+25:11-25:27 Props should be sorted alphabetically
+26:11-26:21 Props should be sorted alphabetically
+27:11-27:19 Props should be sorted alphabetically
+1:16-1:19 Props should be sorted alphabetically
+1:26-1:37 Shorthand props must be listed after all other props
+2:36-2:40 Props should be sorted alphabetically
+2:48-2:57 Props should be sorted alphabetically
+2:62-2:88 Props should be sorted alphabetically
+2:94-2:100 Props should be sorted alphabetically
+1:14-1:16 Props should be sorted alphabetically
+1:17-1:18 Props should be sorted alphabetically
+4:11-4:20 Multiline props must be listed after all other props
+12:11-12:14 Reserved props must be listed before all other props
+13:11-13:21 Shorthand props must be listed before all other props
+19:11-19:21 Callbacks must be listed after all other props
+1:16-1:19 Props should be sorted alphabetically
+1:26-1:37 Shorthand props must be listed after all other props
+1:28-1:29 Props should be sorted alphabetically
+1:34-1:35 Props should be sorted alphabetically
+1:8-1:11 Reserved props must be listed before all other props
+1:14-1:17 Props should be sorted alphabetically
+1:8-1:9 Props should be sorted alphabetically
+4:11-4:12 Multiline props must be listed before all other props
+7:11-7:12 Shorthand props must be listed before all other props
+1:6-1:13 A customized reserved first list must only contain a subset of React reserved props. Remove: notReserved
+1:36-1:40 Props should be sorted alphabetically
+1:54-1:62 Props should be sorted alphabetically
+1:71-1:77 Props should be sorted alphabetically
+1:6-1:13 A customized reserved first list must only contain a subset of React reserved props. Remove: notReserved
+1:36-1:40 Props should be sorted alphabetically
+1:54-1:62 Props should be sorted alphabetically
+1:71-1:77 Props should be sorted alphabetically
+1:12-1:13 Props should be sorted alphabetically
+1:18-1:19 Props should be sorted alphabetically
+4:2-4:3 Props should be sorted alphabetically
+1:28-1:29 Props should be sorted alphabetically
+1:34-1:35 Props should be sorted alphabetically
+1:8-1:9 Props should be sorted alphabetically
+2:2-2:3 Props should be sorted alphabetically
+5:2-5:3 Props should be sorted alphabetically
+1:12-1:14 Props should be sorted alphabetically
+1:15-1:17 Props should be sorted alphabetically
+1:18-1:21 Props should be sorted alphabetically
+1:22-1:24 Props should be sorted alphabetically
+1:25-1:27 Props should be sorted alphabetically
+1:28-1:29 Props should be sorted alphabetically
+1:30-1:32 Props should be sorted alphabetically
+1:33-1:35 Props should be sorted alphabetically
+1:8-1:9 Props should be sorted alphabetically
+6:11-6:12 Props should be sorted alphabetically
+7:11-7:12 Props should be sorted alphabetically
+8:11-8:12 Props should be sorted alphabetically
+9:11-9:12 Props should be sorted alphabetically
+10:11-10:12 Props should be sorted alphabetically
+11:11-11:12 Props should be sorted alphabetically
+11:11-11:24 Props should be sorted alphabetically
+1:16-1:21 Props should be sorted alphabetically
+1:9-1:11 Props should be sorted alphabetically
+1:6-1:13 A customized reserved first list must not be empty
+6:11-6:12 Props should be sorted alphabetically
+8:11-8:12 Props should be sorted alphabetically
+9:11-9:12 Props should be sorted alphabetically
+10:11-10:12 Props should be sorted alphabetically
+11:11-11:12 Props should be sorted alphabetically
+1:8-1:9 Props should be sorted alphabetically
+5:11-5:12 Props should be sorted alphabetically
+6:11-6:19 Props should be sorted alphabetically
+7:11-7:19 Props should be sorted alphabetically
+4:11-4:12 Multiline props must be listed before all other props
+1:6-1:7 Shorthand props must be listed after all other props
+1:24-1:25 Props should be sorted alphabetically
+4:11-4:12 Multiline props must be listed before all other props
+1:14-1:22 Props should be sorted alphabetically
+4:2-4:3 Props should be sorted alphabetically
+1:50-1:53 Reserved props must be listed before all other props
+1:58-1:59 Props should be sorted alphabetically
+1:26-1:27 Props should be sorted alphabetically
+1:16-1:17 Shorthand props must be listed after all other props
+1:50-1:53 Reserved props must be listed before all other props
+1:58-1:59 Props should be sorted alphabetically
+1:14-1:16 Props should be sorted alphabetically
+1:17-1:18 Props should be sorted alphabetically
+1:8-1:31 Reserved props must be listed before all other props
+1:8-1:11 Reserved props must be listed before all other props
+1:12-1:15 Props should be sorted alphabetically
+1:8-1:9 Props should be sorted alphabetically
+1:10-1:13 Reserved props must be listed before all other props
+1:14-1:37 Reserved props must be listed before all other props
+1:38-1:41 Reserved props must be listed before all other props
+1:42-1:50 Reserved props must be listed before all other props
+2:8-2:31 Props should be sorted alphabetically
+2:32-2:35 Reserved props must be listed before all other props
+1:8-1:11 Reserved props must be listed before all other props
+1:16-1:17 Props should be sorted alphabetically
+1:8-1:9 Props should be sorted alphabetically
+1:16-1:19 Props should be sorted alphabetically
+1:26-1:37 Shorthand props must be listed after all other props
+1:6-1:11 Callbacks must be listed after all other props
+1:16-1:17 Props should be sorted alphabetically
+1:8-1:11 Reserved props must be listed before all other props
+11:11-11:24 Props should be sorted alphabetically
+5:11-5:25 Props should be sorted alphabetically
+6:11-6:20 Props should be sorted alphabetically
+7:11-7:20 Props should be sorted alphabetically
+8:11-8:33 Props should be sorted alphabetically
+9:11-9:34 Props should be sorted alphabetically
+10:11-10:26 Props should be sorted alphabetically
+11:11-11:26 Props should be sorted alphabetically
+12:11-12:19 Props should be sorted alphabetically
+14:11-14:34 Props should be sorted alphabetically
+15:11-15:31 Props should be sorted alphabetically
+1:14-1:22 Props should be sorted alphabetically
+3:11-3:12 Multiline props must be listed after all other props
+5:11-5:12 Props should be sorted alphabetically
+6:11-6:19 Props should be sorted alphabetically
+7:11-7:19 Props should be sorted alphabetically
+1:9-1:10 Props should be sorted alphabetically
+6:11-6:12 Shorthand props must be listed after all other props
+8:11-8:18 Callbacks must be listed after all other props
+1:8-1:9 Props should be sorted alphabetically
+8:11-8:12 Props should be sorted alphabetically
+10:11-10:12 Props should be sorted alphabetically
+11:11-11:12 Props should be sorted alphabetically
+12:11-12:13 Props should be sorted alphabetically
+1:26-1:27 Props should be sorted alphabetically
+1:12-1:13 Shorthand props must be listed before all other props
+1:9-1:11 Props should be sorted alphabetically
+1:8-1:9 Props should be sorted alphabetically
+1:8-1:9 Props should be sorted alphabetically
+1:14-1:17 Props should be sorted alphabetically
+1:16-1:17 Shorthand props must be listed after all other props
+1:6-1:13 A customized reserved first list must not be empty
+2:36-2:40 Props should be sorted alphabetically
+2:48-2:57 Props should be sorted alphabetically
+2:62-2:88 Props should be sorted alphabetically
+2:94-2:100 Props should be sorted alphabetically
+1:8-1:9 Props should be sorted alphabetically
+4:11-4:20 Multiline props must be listed after all other props
+12:11-12:14 Reserved props must be listed before all other props
+13:11-13:21 Shorthand props must be listed before all other props
+19:11-19:21 Callbacks must be listed after all other props
+1:10-1:12 Props should be sorted alphabetically
+1:8-1:11 Reserved props must be listed before all other props
+2:53-2:55 Props should be sorted alphabetically
+2:60-2:62 Props should be sorted alphabetically
+1:8-1:11 Reserved props must be listed before all other props
+1:16-1:17 Props should be sorted alphabetically
+1:26-1:27 Props should be sorted alphabetically
+3:11-3:12 Multiline props must be listed after all other props
+2:36-2:40 Props should be sorted alphabetically
+2:48-2:57 Props should be sorted alphabetically
+2:62-2:88 Props should be sorted alphabetically
+2:94-2:100 Props should be sorted alphabetically
+1:6-1:7 Shorthand props must be listed after all other props
+1:16-1:17 Shorthand props must be listed after all other props
+1:12-1:13 Props should be sorted alphabetically
+1:18-1:19 Props should be sorted alphabetically
+2:53-2:55 Props should be sorted alphabetically
+2:60-2:62 Props should be sorted alphabetically
+4:11-4:12 Multiline props must be listed before all other props
+3:11-3:12 Multiline props must be listed after all other props
+6:11-6:12 Props should be sorted alphabetically
+7:11-7:12 Props should be sorted alphabetically
+8:11-8:12 Props should be sorted alphabetically
+9:11-9:12 Props should be sorted alphabetically
+10:11-10:12 Props should be sorted alphabetically
+11:11-11:12 Props should be sorted alphabetically
+1:14-1:17 Props should be sorted alphabetically
+1:14-1:19 Callbacks must be listed after all other props
+1:8-1:9 Props should be sorted alphabetically
+1:24-1:25 Props should be sorted alphabetically
+5:11-5:12 Props should be sorted alphabetically
+7:11-7:13 Props should be sorted alphabetically
+8:11-8:12 Props should be sorted alphabetically
+10:11-10:12 Props should be sorted alphabetically
+11:11-11:13 Props should be sorted alphabetically
+12:11-12:12 Props should be sorted alphabetically
+1:8-1:11 Reserved props must be listed before all other props
+1:8-1:9 Props should be sorted alphabetically
+5:11-5:12 Props should be sorted alphabetically
+6:11-6:19 Props should be sorted alphabetically
+7:11-7:19 Props should be sorted alphabetically
+1:6-1:7 A customized reserved first list must not be empty
+1:8-1:11 A customized reserved first list must not be empty
+2:6-2:7 A customized reserved first list must not be empty
+1:68-1:69 Props should be sorted alphabetically
+1:6-1:13 A customized reserved first list must not be empty
+6:11-6:12 Shorthand props must be listed after all other props
+8:11-8:18 Callbacks must be listed after all other props
+6:11-6:12 Shorthand props must be listed after all other props
+8:11-8:18 Callbacks must be listed after all other props
+1:6-1:13 A customized reserved first list must only contain a subset of React reserved props. Remove: notReserved
+1:26-1:27 Props should be sorted alphabetically
+1:9-1:11 Props should be sorted alphabetically
+7:11-7:19 Props should be sorted alphabetically
+8:11-8:24 Props should be sorted alphabetically
+9:11-9:25 Props should be sorted alphabetically
+10:11-10:20 Props should be sorted alphabetically
+11:11-11:29 Props should be sorted alphabetically
+19:11-19:22 Props should be sorted alphabetically
+21:11-21:22 Props should be sorted alphabetically
+22:11-22:23 Props should be sorted alphabetically
+23:11-23:15 Props should be sorted alphabetically
+24:11-24:30 Props should be sorted alphabetically
+25:11-25:27 Props should be sorted alphabetically
+26:11-26:21 Props should be sorted alphabetically
+27:11-27:19 Props should be sorted alphabetically
+1:36-1:40 Props should be sorted alphabetically
+1:54-1:62 Props should be sorted alphabetically
+1:71-1:77 Props should be sorted alphabetically
+1:8-1:9 Props should be sorted alphabetically
+1:6-1:11 Callbacks must be listed after all other props
+6:11-6:12 Props should be sorted alphabetically
+8:11-8:12 Props should be sorted alphabetically
+9:11-9:12 Props should be sorted alphabetically
+10:11-10:12 Props should be sorted alphabetically
+11:11-11:12 Props should be sorted alphabetically
+5:11-5:25 Props should be sorted alphabetically
+6:11-6:20 Props should be sorted alphabetically
+7:11-7:20 Props should be sorted alphabetically
+8:11-8:33 Props should be sorted alphabetically
+9:11-9:34 Props should be sorted alphabetically
+10:11-10:26 Props should be sorted alphabetically
+11:11-11:26 Props should be sorted alphabetically
+12:11-12:19 Props should be sorted alphabetically
+14:11-14:34 Props should be sorted alphabetically
+15:11-15:31 Props should be sorted alphabetically
+4:11-4:12 Multiline props must be listed before all other props
+7:11-7:12 Shorthand props must be listed before all other props
+1:12-1:13 Shorthand props must be listed before all other props
+1:9-1:11 Props should be sorted alphabetically

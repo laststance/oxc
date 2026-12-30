@@ -262,6 +262,7 @@ pub(crate) mod react {
     pub mod jsx_newline;
     pub mod jsx_one_expression_per_line;
     pub mod jsx_props_no_multi_spaces;
+    pub mod jsx_sort_props;
     pub mod jsx_space_before_closing;
     pub mod jsx_tag_spacing;
     pub mod jsx_wrap_multilines;
