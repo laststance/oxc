@@ -7,6 +7,7 @@ pub(crate) mod browser_security {
     pub mod no_invalid_sri_integrity;
     pub mod no_sensitive_cookie_js;
     pub mod require_cookie_secure_attrs;
+    pub mod require_subresource_integrity;
 }
 pub(crate) mod eslint {
     pub mod no_debugger;

@@ -1,0 +1,33 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+2:1-2:39 🔒 CWE-353 OWASP:A08-Software CVSS:5.3 | This script or stylesheet comes from another origin with no integrity attribute, so a compromised host changes what your page runs without anyone noticing. | MEDIUM
+   Fix: Add integrity="sha384-…" and crossorigin="anonymous" (openssl dgst -sha384 -binary FILE | openssl base64 -A), or host the file yourself. | https://developer.mozilla.org/en-US/docs/Web/Security/Subresource_Integrity
+2:1-2:39 🔒 CWE-353 OWASP:A08-Software CVSS:5.3 | This script or stylesheet comes from another origin with no integrity attribute, so a compromised host changes what your page runs without anyone noticing. | MEDIUM
+   Fix: Add integrity="sha384-…" and crossorigin="anonymous" (openssl dgst -sha384 -binary FILE | openssl base64 -A), or host the file yourself. | https://developer.mozilla.org/en-US/docs/Web/Security/Subresource_Integrity
+1:1-1:48 🔒 CWE-353 OWASP:A08-Software CVSS:5.3 | This script or stylesheet comes from another origin with no integrity attribute, so a compromised host changes what your page runs without anyone noticing. | MEDIUM
+   Fix: Add integrity="sha384-…" and crossorigin="anonymous" (openssl dgst -sha384 -binary FILE | openssl base64 -A), or host the file yourself. | https://developer.mozilla.org/en-US/docs/Web/Security/Subresource_Integrity
+2:1-2:54 🔒 CWE-353 OWASP:A08-Software CVSS:5.3 | This script or stylesheet comes from another origin with no integrity attribute, so a compromised host changes what your page runs without anyone noticing. | MEDIUM
+   Fix: Add integrity="sha384-…" and crossorigin="anonymous" (openssl dgst -sha384 -binary FILE | openssl base64 -A), or host the file yourself. | https://developer.mozilla.org/en-US/docs/Web/Security/Subresource_Integrity
+1:1-1:57 🔒 CWE-353 OWASP:A08-Software CVSS:5.3 | This script or stylesheet comes from another origin with no integrity attribute, so a compromised host changes what your page runs without anyone noticing. | MEDIUM
+   Fix: Add integrity="sha384-…" and crossorigin="anonymous" (openssl dgst -sha384 -binary FILE | openssl base64 -A), or host the file yourself. | https://developer.mozilla.org/en-US/docs/Web/Security/Subresource_Integrity
+1:1-1:46 🔒 CWE-353 OWASP:A08-Software CVSS:5.3 | This script or stylesheet comes from another origin with no integrity attribute, so a compromised host changes what your page runs without anyone noticing. | MEDIUM
+   Fix: Add integrity="sha384-…" and crossorigin="anonymous" (openssl dgst -sha384 -binary FILE | openssl base64 -A), or host the file yourself. | https://developer.mozilla.org/en-US/docs/Web/Security/Subresource_Integrity
+1:45-1:83 🔒 CWE-353 OWASP:A08-Software CVSS:5.3 | This script or stylesheet comes from another origin with no integrity attribute, so a compromised host changes what your page runs without anyone noticing. | MEDIUM
+   Fix: Add integrity="sha384-…" and crossorigin="anonymous" (openssl dgst -sha384 -binary FILE | openssl base64 -A), or host the file yourself. | https://developer.mozilla.org/en-US/docs/Web/Security/Subresource_Integrity
+3:1-3:41 🔒 CWE-353 OWASP:A08-Software CVSS:5.3 | This script or stylesheet comes from another origin with no integrity attribute, so a compromised host changes what your page runs without anyone noticing. | MEDIUM
+   Fix: Add integrity="sha384-…" and crossorigin="anonymous" (openssl dgst -sha384 -binary FILE | openssl base64 -A), or host the file yourself. | https://developer.mozilla.org/en-US/docs/Web/Security/Subresource_Integrity
+1:1-1:73 🔒 CWE-353 OWASP:A08-Software CVSS:5.3 | This script or stylesheet comes from another origin with no integrity attribute, so a compromised host changes what your page runs without anyone noticing. | MEDIUM
+   Fix: Add integrity="sha384-…" and crossorigin="anonymous" (openssl dgst -sha384 -binary FILE | openssl base64 -A), or host the file yourself. | https://developer.mozilla.org/en-US/docs/Web/Security/Subresource_Integrity
+1:11-1:56 🔒 CWE-353 OWASP:A08-Software CVSS:5.3 | This script or stylesheet comes from another origin with no integrity attribute, so a compromised host changes what your page runs without anyone noticing. | MEDIUM
+   Fix: Add integrity="sha384-…" and crossorigin="anonymous" (openssl dgst -sha384 -binary FILE | openssl base64 -A), or host the file yourself. | https://developer.mozilla.org/en-US/docs/Web/Security/Subresource_Integrity
+1:1-1:40 🔒 CWE-353 OWASP:A08-Software CVSS:5.3 | This script or stylesheet comes from another origin with no integrity attribute, so a compromised host changes what your page runs without anyone noticing. | MEDIUM
+   Fix: Add integrity="sha384-…" and crossorigin="anonymous" (openssl dgst -sha384 -binary FILE | openssl base64 -A), or host the file yourself. | https://developer.mozilla.org/en-US/docs/Web/Security/Subresource_Integrity
+1:1-1:46 🔒 CWE-353 OWASP:A08-Software CVSS:5.3 | This script or stylesheet comes from another origin with no integrity attribute, so a compromised host changes what your page runs without anyone noticing. | MEDIUM
+   Fix: Add integrity="sha384-…" and crossorigin="anonymous" (openssl dgst -sha384 -binary FILE | openssl base64 -A), or host the file yourself. | https://developer.mozilla.org/en-US/docs/Web/Security/Subresource_Integrity
+1:1-1:63 🔒 CWE-353 OWASP:A08-Software CVSS:5.3 | This script or stylesheet comes from another origin with no integrity attribute, so a compromised host changes what your page runs without anyone noticing. | MEDIUM
+   Fix: Add integrity="sha384-…" and crossorigin="anonymous" (openssl dgst -sha384 -binary FILE | openssl base64 -A), or host the file yourself. | https://developer.mozilla.org/en-US/docs/Web/Security/Subresource_Integrity
+1:1-1:57 🔒 CWE-353 OWASP:A08-Software CVSS:5.3 | This script or stylesheet comes from another origin with no integrity attribute, so a compromised host changes what your page runs without anyone noticing. | MEDIUM
+   Fix: Add integrity="sha384-…" and crossorigin="anonymous" (openssl dgst -sha384 -binary FILE | openssl base64 -A), or host the file yourself. | https://developer.mozilla.org/en-US/docs/Web/Security/Subresource_Integrity
+3:1-3:50 🔒 CWE-353 OWASP:A08-Software CVSS:5.3 | This script or stylesheet comes from another origin with no integrity attribute, so a compromised host changes what your page runs without anyone noticing. | MEDIUM
+   Fix: Add integrity="sha384-…" and crossorigin="anonymous" (openssl dgst -sha384 -binary FILE | openssl base64 -A), or host the file yourself. | https://developer.mozilla.org/en-US/docs/Web/Security/Subresource_Integrity
