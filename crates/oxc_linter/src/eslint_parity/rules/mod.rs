@@ -7,6 +7,7 @@ pub(crate) mod eslint {
 }
 pub(crate) mod laststance_react_next {
     pub mod no_context_provider;
+    pub mod no_deopt_use_callback;
     pub mod no_deopt_use_memo;
     pub mod no_direct_use_effect;
     pub mod no_duplicate_key;
