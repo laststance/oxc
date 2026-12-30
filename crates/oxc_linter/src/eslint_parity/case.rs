@@ -8,6 +8,7 @@ use std::{
     fmt::Write as _,
     io,
     path::{Path, PathBuf},
+    rc::Rc,
     sync::{Arc, Mutex},
 };
 
@@ -16,15 +17,18 @@ use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 
 use oxc_allocator::Allocator;
+use oxc_ast::AstKind;
 use oxc_diagnostics::OxcDiagnostic;
 use oxc_parser::Source;
+use oxc_semantic::SemanticBuilder;
 use oxc_span::SourceType;
 
-use super::find_rule;
+use super::{find_rule, utils::static_value::static_value};
 use crate::{
-    Config, ConfigStore, ConfigStoreBuilder, DisableDirectives, ExternalPluginStore, Fix, FixKind,
-    LintOptions, LintService, LintServiceOptions, Linter, Message, Oxlintrc, PossibleFixes,
-    RuntimeFileSystem, TsGoLintState,
+    AllowWarnDeny, Config, ConfigStore, ConfigStoreBuilder, ContextHost, DisableDirectives,
+    ExternalPluginStore, Fix, FixKind, LintOptions, LintService, LintServiceOptions, Linter,
+    Message, ModuleRecord, Oxlintrc, PossibleFixes, RuntimeFileSystem, TsGoLintState,
+    context::{ContextSubHost, ContextSubHostOptions},
     rule::RuleFlags,
     type_aware::{PANIC, TypeAwareLinter, UNPARSED, without_disabled},
 };
@@ -638,4 +642,31 @@ fn is_same(expected: &[Report], actual: &[Report]) -> bool {
             }
             *want == got
         })
+}
+
+/// Evaluates what a program passes to `use(…)`, for `static-value.mjs` and the test of its cases.
+///
+/// @returns The text that `describe` gives, or `none` without a static value.
+///
+/// # Panics
+/// Panics if the program does not parse or has no such call.
+pub fn describe_static_value(code: &str) -> String {
+    let allocator = Allocator::default();
+    let parsed = Source::from_str(code, SourceType::ts().with_module(true), &allocator).parse();
+    let program = allocator.alloc(parsed.program);
+    let semantic = SemanticBuilder::new_linter().build(program).semantic;
+    let record = Arc::new(ModuleRecord::default());
+    let host = ContextSubHost::new(semantic, record, 0, ContextSubHostOptions::default());
+    let host =
+        ContextHost::new("file.ts", vec![host], &allocator, LintOptions::default(), Arc::default());
+    let rule = find_rule("eslint", "no-debugger", true).expect("the rule exists");
+    let ctx = Rc::new(host).spawn(rule, AllowWarnDeny::Warn);
+    let argument = ctx.nodes().iter().find_map(|node| match node.kind() {
+        AstKind::CallExpression(call) if call.callee.is_specific_id("use") => {
+            call.arguments.first()?.as_expression()
+        }
+        _ => None,
+    });
+    static_value(argument.expect("the program calls `use`"), &ctx)
+        .map_or_else(|| "none".to_string(), |value| value.describe())
 }

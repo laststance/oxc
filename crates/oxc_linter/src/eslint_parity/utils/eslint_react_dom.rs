@@ -22,7 +22,7 @@ use oxc_span::{GetSpan, Span};
 use oxc_str::{Ident, JSStrBuilder};
 use oxc_syntax::xml_entities::decode_entities;
 
-use super::eslint_react_dom_static_value::{Value, static_value};
+use super::static_value::{Value, static_value};
 use crate::{context::LintContext, eslint_parity::source_code::is_whitespace};
 
 /// Strips parentheses, type assertions and optional chain wrappers.

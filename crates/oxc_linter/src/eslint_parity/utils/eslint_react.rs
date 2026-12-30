@@ -28,9 +28,7 @@ use oxc_syntax::{operator::AssignmentOperator, xml_entities::decode_entities};
 
 use crate::{
     context::LintContext,
-    eslint_parity::utils::{
-        ecma_regex::EcmaRegex, eslint_react_dom_static_value::static_node_value,
-    },
+    eslint_parity::utils::{ecma_regex::EcmaRegex, static_value::static_node_value},
 };
 
 // #region ESTree view (package `ast`)

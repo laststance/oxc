@@ -21,6 +21,12 @@ path = "src/property.rs"
 doctest = false
 test = false
 
+[[bin]]
+name = "eslint_parity_static_value"
+path = "src/static_value.rs"
+doctest = false
+test = false
+
 [dependencies]
 oxc_allocator = { workspace = true }
 oxc_ast = { workspace = true }
