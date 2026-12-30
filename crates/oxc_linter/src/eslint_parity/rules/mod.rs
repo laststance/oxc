@@ -111,6 +111,7 @@ pub(crate) mod eslint {
     pub mod no_extra_label;
     pub mod no_extra_parens;
     pub mod no_extra_semi;
+    pub mod no_fallthrough;
     pub mod no_floating_decimal;
     pub mod no_func_assign;
     pub mod no_invalid_this;
