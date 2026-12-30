@@ -245,6 +245,7 @@ pub(crate) mod expo {
 pub(crate) mod jsx_a11y {
     pub mod accessible_emoji;
     pub mod alt_text;
+    pub mod anchor_has_content;
     pub mod aria_activedescendant_has_tabindex;
     pub mod aria_props;
     pub mod aria_proptypes;
