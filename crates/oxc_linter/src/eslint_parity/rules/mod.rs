@@ -11,6 +11,9 @@ pub(crate) mod expo {
     pub mod prefer_box_shadow;
     pub mod use_dom_exports;
 }
+pub(crate) mod jsx_a11y {
+    pub mod no_onchange;
+}
 pub(crate) mod nextjs {
     pub mod no_location_assign_relative_destination;
 }
