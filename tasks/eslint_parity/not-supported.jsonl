@@ -1,1 +1,2 @@
 {"package":"eslint","rule":"max-len","code":"var foo = 12345; // bar","options":[10,{"ignorePattern":"foo(?= =)"}],"cause":"Rust's regex crate has no lookaround or backreferences, so a config with such an ignorePattern is refused instead of applied."}
+{"package":"eslint","rule":"indent-legacy","code":"{ let\n a; }","options":[4],"cause":"With `ecmaVersion: 5`, espree reads `let` as a name, so this is two statements. Oxc has no ecmaVersion and always reads a `let` declaration. From `ecmaVersion: 6` on both agree."}

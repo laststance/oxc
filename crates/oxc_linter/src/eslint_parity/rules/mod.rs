@@ -3,6 +3,7 @@
 
 pub(crate) mod eslint {
     pub mod indent;
+    pub mod indent_legacy;
     pub mod jsx_quotes;
     pub mod key_spacing;
     pub mod lines_around_comment;
