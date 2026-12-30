@@ -1,0 +1,38 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+4:17-4:29 Avoid using props and effects as an event handler. Instead, move this code into the parent's event handler that changes `dataToSubmit`.
+6:17-6:29 Avoid using state and effects as an event handler. Instead, move this code into the event handler that changes `dataToSubmit`.
+6:17-6:29 Avoid using state and effects as an event handler. Instead, move this code into the event handler that changes `dataToSubmit`.
+7:17-7:22 Avoid using state and effects as an event handler. Instead, move this code into the event handler that changes `dataToSubmit`.
+5:15-5:20 Avoid using props and effects as an event handler. Instead, move this code into the parent's event handler that changes `refCode`.
+6:38-6:45 Avoid using props and effects as an event handler. Instead, move this code into the parent's event handler that changes `refCode`.
+8:17-8:24 Avoid using props and effects as an event handler. Instead, move this code into the parent's event handler that changes `value`.
+9:17-9:24 Avoid using props and effects as an event handler. Instead, move this code into the parent's event handler that changes `value`.
+6:17-6:29 Avoid using props and effects as an event handler. Instead, move this code into the parent's event handler that changes `dataToSubmit`.
+7:17-7:29 Avoid using state and effects as an event handler. Instead, move this code into the event handler that changes `dataToSubmit`.
+6:13-6:20 Avoid using props and effects as an event handler. Instead, move this code into the parent's event handler that changes `isValid`.
+6:24-6:36 Avoid using state and effects as an event handler. Instead, move this code into the event handler that changes `dataToSubmit`.
+4:17-4:29 Avoid using props and effects as an event handler. Instead, move this code into the parent's event handler that changes `dataToSubmit`.
+6:17-6:29 Avoid using state and effects as an event handler. Instead, move this code into the event handler that changes `dataToSubmit`.
+6:17-6:29 Avoid using state and effects as an event handler. Instead, move this code into the event handler that changes `dataToSubmit`.
+6:27-6:28 Avoid using state and effects as an event handler. Instead, move this code into the event handler that changes `s`.
+6:39-6:40 Avoid using props and effects as an event handler. Instead, move this code into the parent's event handler that changes `p`.
+6:50-6:51 Avoid using props and effects as an event handler. Instead, move this code into the parent's event handler that changes `q`.
+6:62-6:63 Avoid using state and effects as an event handler. Instead, move this code into the event handler that changes `s`.
+8:9-8:10 Avoid using state and effects as an event handler. Instead, move this code into the event handler that changes `s`.
+10:9-10:16 Avoid using state and effects as an event handler. Instead, move this code into the event handler that changes `s`.
+11:9-11:14 Avoid using props and effects as an event handler. Instead, move this code into the parent's event handler that changes `p`.
+11:29-11:30 Avoid using props and effects as an event handler. Instead, move this code into the parent's event handler that changes `q`.
+13:5-13:6 Avoid using state and effects as an event handler. Instead, move this code into the event handler that changes `s`.
+17:16-17:17 Avoid using state and effects as an event handler. Instead, move this code into the event handler that changes `s`.
+19:19-19:20 Avoid using state and effects as an event handler. Instead, move this code into the event handler that changes `s`.
+21:20-21:21 Avoid using state and effects as an event handler. Instead, move this code into the event handler that changes `s`.
+6:17-6:29 Avoid using state and effects as an event handler. Instead, move this code into the event handler that changes `dataToSubmit`.
+6:18-6:30 Avoid using state and effects as an event handler. Instead, move this code into the event handler that changes `dataToSubmit`.
+3:27-3:39 Avoid using props and effects as an event handler. Instead, move this code into the parent's event handler that changes `dataToSubmit`.
+4:13-4:21 Avoid using props and effects as an event handler. Instead, move this code into the parent's event handler that changes `username`.
+7:17-7:22 Avoid using props and effects as an event handler. Instead, move this code into the parent's event handler that changes `refCode`.
+6:13-6:25 Avoid using state and effects as an event handler. Instead, move this code into the event handler that changes `dataToSubmit`.
+4:13-4:25 Avoid using props and effects as an event handler. Instead, move this code into the parent's event handler that changes `dataToSubmit`.
+7:17-7:30 Avoid using state and effects as an event handler. Instead, move this code into the event handler that changes `countryCode`.

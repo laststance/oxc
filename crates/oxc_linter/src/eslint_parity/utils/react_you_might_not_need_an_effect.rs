@@ -2,7 +2,6 @@
 //!
 //! The original walks from a reference to the values it comes from, and from a call to the calls
 //! that it makes. Functions here have the names of the ones in its `src/util/` folder.
-#![allow(dead_code, reason = "each rule of the plugin comes in its own commit")]
 
 use std::{borrow::Cow, cell::RefCell, rc::Rc};
 
