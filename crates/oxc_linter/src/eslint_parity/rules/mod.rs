@@ -258,6 +258,10 @@ pub(crate) mod eslint_react {
     pub mod dom_no_unsafe_target_blank;
     pub mod dom_no_use_form_state;
     pub mod dom_no_void_elements_with_children;
+    pub mod error_boundaries;
+    pub mod exhaustive_deps;
+    pub mod globals;
+    pub mod immutability;
     pub mod jsx_no_children_prop;
     pub mod jsx_no_children_prop_with_children;
     pub mod jsx_no_comment_textnodes;
@@ -304,7 +308,17 @@ pub(crate) mod eslint_react {
     pub mod no_unused_class_component_members;
     pub mod no_unused_state;
     pub mod no_use_context;
+    pub mod purity;
+    pub mod refs;
     pub mod rsc_function_definition;
+    pub mod rules_of_hooks;
+    pub mod set_state_in_effect;
+    pub mod set_state_in_render;
+    pub mod static_components;
+    pub mod unstable_exhaustive_deps;
+    pub mod unsupported_syntax;
+    pub mod use_memo;
+    pub mod use_state;
     pub mod web_api_no_leaked_event_listener;
     pub mod web_api_no_leaked_fetch;
     pub mod web_api_no_leaked_intersection_observer;
