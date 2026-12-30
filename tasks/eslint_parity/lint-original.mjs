@@ -44,9 +44,32 @@ function realEnd(code, { endLine, endColumn }) {
   const text = code.replace(/^\uFEFF/u, "");
   const starts = [0, ...Array.from(text.matchAll(/\r\n|[\r\n\u2028\u2029]/gu), (found) => found.index + found[0].length)];
   if (endLine > starts.length) return { endLine: starts.length, endColumn: text.length - starts.at(-1) + 1 };
+  if (endLine === 0) return { endLine: 1, endColumn: 1 };
   // ESLint counts columns from 1 in a report, so 0 is one left of the line
   if (endColumn === 0) return { endLine: endLine - 1, endColumn: starts[endLine - 1] - starts[endLine - 2] };
   return { endLine, endColumn };
+}
+
+/** The file of a typed project that the last typed case replaced. */
+let replaced;
+
+/**
+ * Gives the last typed case's file its text from the disk back.
+ *
+ * `lintWithOriginal` calls it before a typed case. typescript-eslint keeps every file open with the
+ * text it last saw. A file without imports shares its names with the whole project, so the old text
+ * would change the types of a case in another file.
+ */
+function restoreTypedFile(filename, parserOptions) {
+  if (replaced && replaced.filename !== filename) {
+    const text = fs.existsSync(replaced.filename) ? fs.readFileSync(replaced.filename, "utf8") : "";
+    try {
+      typescriptParser.parseForESLint(text, { ...replaced.parserOptions, filePath: replaced.filename });
+    } catch {
+      // A project that refused the file never opened it
+    }
+  }
+  replaced = { filename, parserOptions };
 }
 
 /**
@@ -167,6 +190,7 @@ export async function lintWithOriginal(name, testCase) {
   };
   // The Babel parser has no scope manager for ESLint 10 yet
   const Linter = NEEDS_ESLINT_9.has(name) || (babel && !typescript) ? Linter9 : Linter10;
+  if (typedRoot && typescript) restoreTypedFile(filename, parserOptions);
   let messages;
   try {
     // ESLint lints nothing outside its folder, and a test may name a file like `/app/layout.tsx`
@@ -193,7 +217,8 @@ export async function lintWithOriginal(name, testCase) {
       .filter((message) => message.ruleId === ruleId)
       .map((message) => ({
         message: message.message,
-        line: message.line,
+        // A report on line 0 is about the whole file. A span can only name the first line.
+        line: Math.max(message.line, 1),
         column: message.column,
         ...(message.endLine !== undefined && realEnd(testCase.code, message)),
         ...(message.fix && { fixed: applyFix(testCase.code, message.fix) }),
