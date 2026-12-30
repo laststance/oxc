@@ -115,3 +115,23 @@ where
         .map(|pattern| EcmaRegex::new(pattern, "u").map_err(serde::de::Error::custom))
         .collect()
 }
+
+/// Whether the name stands after `typeof` in a type, also as `typeof name.member`.
+///
+/// `no-use-before-define` and `no-unused-vars` call it for a reference.
+pub fn is_in_type_query(node: NodeId, ctx: &LintContext) -> bool {
+    is_in(node, ctx, |kind| matches!(kind, AstKind::TSTypeQuery(_)))
+}
+
+/// Whether the name is what a type predicate is about, as in `name is string`.
+pub fn is_in_type_predicate(node: NodeId, ctx: &LintContext) -> bool {
+    is_in(node, ctx, |kind| matches!(kind, AstKind::TSTypePredicate(_)))
+}
+
+/// Looks at the first node around that is no part of a dotted name.
+fn is_in(node: NodeId, ctx: &LintContext, is_wanted: impl Fn(AstKind) -> bool) -> bool {
+    ctx.nodes()
+        .ancestor_kinds(node)
+        .find(|kind| !matches!(kind, AstKind::TSQualifiedName(_)))
+        .is_some_and(is_wanted)
+}

@@ -297,7 +297,7 @@ impl<'a> ScopeManager<'a> {
     }
 
     /// Setting of a global from `globals` and environments, without `/* global */` comments.
-    pub fn config_global(&self, name: &str, ctx: &LintContext<'a>) -> Option<GlobalValue> {
+    pub fn config_global(name: &str, ctx: &LintContext<'a>) -> Option<GlobalValue> {
         let value = ctx.globals().get(name).copied().or_else(|| environment_global(name, ctx))?;
         (value != GlobalValue::Off).then_some(value)
     }
@@ -465,9 +465,8 @@ fn jsx_pragmas(program: &Program, ctx: &LintContext) -> (Option<String>, Option<
     if !is_classic && (runtime == Some("automatic") || import_source.is_some()) {
         return (None, None);
     }
-    let option = |path| {
-        language_option(ctx, path).map(|value| value.as_str().map(ToString::to_string))
-    };
+    let option =
+        |path| language_option(ctx, path).map(|value| value.as_str().map(ToString::to_string));
     // `None` inside stands for the automatic runtime
     let factory_option =
         option("/parserOptions/jsxPragma").unwrap_or_else(|| Some("React".to_string()));

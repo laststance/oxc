@@ -23,13 +23,18 @@ use rustc_hash::{FxHashMap, FxHashSet};
 
 use crate::{
     AstNode,
+    config::GlobalValue,
     context::LintContext,
+    eslint_parity::source_code::is_whitespace,
     eslint_parity::utils::{
         ast_utils::get_static_property_name,
         ecma_regex::EcmaRegex,
         estree::nodes_at,
         node_ignore::NodeIgnore,
-        scope_manager::{DefinitionKind, ReferenceIndex, ScopeManager},
+        scope_manager::{
+            DefinitionKind, Identifier, Reference, ReferenceIndex, ScopeIndex, ScopeKind,
+            ScopeManager, Variable, global_directive,
+        },
         typescript_b::estree_parent,
     },
     fixer::{FixKind, RuleFixer},
@@ -868,7 +873,7 @@ impl NamePattern {
 }
 
 /// `String(new RegExp(pattern, "u"))`, which escapes a slash outside of a class.
-fn regex_text(pattern: &str) -> String {
+pub fn regex_text(pattern: &str) -> String {
     let mut text = String::from("/");
     let (mut escaped, mut in_class) = (false, false);
     for char in pattern.chars() {
@@ -1159,5 +1164,560 @@ fn check_pattern(
                 report_import(ctx, message, custom, place.span);
             }
         }
+    }
+}
+
+/// Span of the identifier of a binding in ESTree, where it reaches to the end of its type
+/// annotation or its `?`.
+///
+/// @param `node` - The `BindingIdentifier`.
+pub fn binding_span(node: NodeId, ctx: &LintContext) -> Span {
+    let identifier = ctx.nodes().get_node(node);
+    let span = identifier.span();
+    let end = match ctx.nodes().parent_kind(node) {
+        AstKind::VariableDeclarator(declarator) if declarator.id.span() == span => {
+            declarator.type_annotation.as_ref().map(|it| it.span.end)
+        }
+        AstKind::CatchParameter(parameter) => {
+            parameter.type_annotation.as_ref().map(|it| it.span.end)
+        }
+        AstKind::FormalParameter(parameter) if parameter.pattern.span() == span => {
+            if parameter.initializer.is_some() {
+                parameter.type_annotation.as_ref().map(|it| it.span.end)
+            } else {
+                Some(parameter.span.end)
+            }
+        }
+        _ => None,
+    };
+    Span::new(span.start, end.unwrap_or(span.end))
+}
+
+/// One declaration of a name, as `no-redeclare` counts them.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Declared {
+    Builtin,
+    Comment,
+    Syntax,
+}
+
+/// `no-redeclare`: reports every declaration of a name after the first one in a scope.
+///
+/// Both versions of the rule call it once per file.
+///
+/// @param `syntax` - Which of the declarations in the code count. The TypeScript rule drops the
+/// ones that TypeScript merges.
+pub fn check_redeclarations<'a>(
+    builtin_globals: bool,
+    ctx: &LintContext<'a>,
+    syntax: impl Fn(&[Identifier<'a>]) -> Vec<Identifier<'a>>,
+) {
+    let manager = ctx.scope_manager();
+    let comments = global_comments(ctx);
+    for (index, scope) in manager.scopes.iter_enumerated() {
+        let is_checked = match ctx.nodes().kind(scope.block) {
+            AstKind::Program(_)
+            | AstKind::ArrowFunctionExpression(_)
+            | AstKind::BlockStatement(_)
+            | AstKind::ForInStatement(_)
+            | AstKind::ForOfStatement(_)
+            | AstKind::ForStatement(_)
+            | AstKind::SwitchStatement(_) => true,
+            AstKind::Function(function) => function.body.is_some(),
+            _ => false,
+        };
+        if !is_checked || scope.kind == ScopeKind::FunctionExpressionName {
+            continue;
+        }
+        let is_global = index == ScopeManager::GLOBAL;
+        let mut names: Vec<&str> =
+            scope.variables.iter().map(|variable| manager.variables[*variable].name).collect();
+        if is_global {
+            // A name that only comments declare has no variable
+            names.extend(comments.keys().filter(|name| manager.variable_in(index, name).is_none()));
+        }
+        for name in names {
+            let identifiers = manager
+                .variable_in(index, name)
+                .map_or(&[][..], |variable| &manager.variables[variable].identifiers);
+            let mut declarations: Vec<(Declared, Span)> = vec![];
+            if is_global {
+                let comment = comments.get(name);
+                if builtin_globals && is_builtin(name, comment.map(|(value, _)| *value), ctx) {
+                    declarations.push((Declared::Builtin, Span::default()));
+                }
+                if let Some((value, spans)) = comment
+                    && *value != GlobalValue::Off
+                {
+                    declarations.extend(
+                        spans
+                            .iter()
+                            .map(|span| (Declared::Comment, name_in_comment(*span, name, ctx))),
+                    );
+                }
+            }
+            declarations.extend(
+                syntax(identifiers)
+                    .into_iter()
+                    .map(|identifier| (Declared::Syntax, binding_span(identifier.node, ctx))),
+            );
+            let Some(((first, _), extra)) = declarations.split_first() else { continue };
+            for (kind, span) in extra {
+                let what = if kind == first {
+                    ""
+                } else if *first == Declared::Builtin {
+                    " as a built-in global variable"
+                } else {
+                    " by a variable declaration"
+                };
+                ctx.diagnostic(
+                    OxcDiagnostic::warn(format!("'{name}' is already defined{what}."))
+                        .with_label(*span),
+                );
+            }
+        }
+    }
+}
+
+/// Per name of a `/* global */` comment: its last value and the comments that list it.
+fn global_comments<'a>(ctx: &LintContext<'a>) -> FxHashMap<&'a str, (GlobalValue, Vec<Span>)> {
+    let mut globals: FxHashMap<&str, (GlobalValue, Vec<Span>)> = FxHashMap::default();
+    for comment in ctx.comments().iter().filter(|comment| comment.is_block()) {
+        for (name, value) in global_directive(ctx.source_range(comment.content_span())) {
+            let entry = globals.entry(name).or_insert((value, vec![]));
+            entry.0 = value;
+            if entry.1.last() != Some(&comment.span) {
+                entry.1.push(comment.span);
+            }
+        }
+    }
+    globals
+}
+
+/// Whether ESLint knows the global without any code, so it sets `eslintImplicitGlobalSetting`.
+fn is_builtin<'a>(name: &str, comment: Option<GlobalValue>, ctx: &LintContext<'a>) -> bool {
+    let is_configured = ScopeManager::config_global(name, ctx).is_some();
+    let is_listed = comment.map_or(is_configured, |value| value != GlobalValue::Off);
+    if is_listed {
+        is_configured
+    } else {
+        // A variable from `lib.d.ts` keeps its own setting
+        ctx.source_type().is_typescript() && ScopeManager::lib_global(name).is_some()
+    }
+}
+
+/// Where a `/* global */` comment has the name.
+pub fn name_in_comment(comment: Span, name: &str, ctx: &LintContext) -> Span {
+    let text = &ctx.source_range(comment)[2..];
+    let text = text.strip_suffix("*/").unwrap_or(text);
+    let from = text.find("global").map_or(0, |at| at + "global".len());
+    let is_before = |char: char| is_whitespace(char) || char == ',';
+    let found = text[from..].match_indices(name).map(|(at, _)| from + at).find(|&at| {
+        text[..at].chars().next_back().is_some_and(is_before)
+            && text[at + name.len()..]
+                .chars()
+                .next()
+                .is_none_or(|char| is_before(char) || char == ':')
+    });
+    #[expect(clippy::cast_possible_truncation, reason = "a comment is under 4 GiB")]
+    match found {
+        Some(at) => Span::sized(comment.start + 2 + at as u32, name.len() as u32),
+        None => Span::sized(comment.start + 2, 1),
+    }
+}
+
+/// Whether a read stands in what gives the variable its first value, so it comes too early.
+///
+/// `no-use-before-define` calls it, in both versions.
+pub fn is_in_initializer(variable: &Variable, reference: &Reference, ctx: &LintContext) -> bool {
+    if variable.scope != reference.from {
+        return false;
+    }
+    let Some(first) = variable.identifiers.first() else { return false };
+    let end = reference.identifier.span.end;
+    let holds = |span: Span| span.start <= end && end <= span.end;
+    for node in ctx.nodes().ancestors(first.node) {
+        match node.kind() {
+            AstKind::VariableDeclarator(declarator) => {
+                if declarator.init.as_ref().is_some_and(|init| holds(init.span())) {
+                    return true;
+                }
+                let declaration = ctx.nodes().parent_id(node.id());
+                return match ctx.nodes().parent_kind(declaration) {
+                    AstKind::ForInStatement(it) => holds(it.right.span()),
+                    AstKind::ForOfStatement(it) => holds(it.right.span()),
+                    _ => false,
+                };
+            }
+            AstKind::FormalParameter(parameter) => {
+                if parameter.initializer.as_ref().is_some_and(|init| holds(init.span())) {
+                    return true;
+                }
+            }
+            AstKind::AssignmentPattern(pattern) => {
+                if holds(pattern.right.span()) {
+                    return true;
+                }
+            }
+            kind if ends_search(kind) => return false,
+            _ => {}
+        }
+    }
+    false
+}
+
+/// The node types in the `SENTINEL_TYPE` pattern of the originals.
+fn ends_search(kind: AstKind) -> bool {
+    match kind {
+        // ESTree names a function without a body otherwise
+        AstKind::Function(function) => function.body.is_some() && !function.declare,
+        AstKind::Class(_)
+        | AstKind::ArrowFunctionExpression(_)
+        | AstKind::CatchClause(_)
+        | AstKind::ImportDeclaration(_)
+        | AstKind::ExportDeclaration(_)
+        | AstKind::ExportNamedDeclaration(_)
+        | AstKind::ExportFromDeclaration(_) => true,
+        _ => false,
+    }
+}
+
+/// Whether the inner name is the own name of a function or class expression that gives the outer
+/// variable its value, as in `const a = function a() {}`.
+///
+/// `no-shadow` calls it, in both versions.
+pub fn is_on_initializer(variable: &Variable, outer: &Variable, ctx: &LintContext) -> bool {
+    let Some(inner) = variable.defs.first() else { return false };
+    let is_own_name = match ctx.nodes().kind(inner.node) {
+        AstKind::Function(function) => {
+            inner.kind == DefinitionKind::FunctionName && function.is_expression()
+        }
+        AstKind::Class(class) => inner.kind == DefinitionKind::ClassName && class.is_expression(),
+        _ => false,
+    };
+    if !is_own_name {
+        return false;
+    }
+    let Some(identifier) = outer.identifiers.first() else { return false };
+    let Some(initializer) = first_value_of(identifier.node, ctx) else { return false };
+    // The function or class stands there alone, or as one of the operands of `||` and `?:`
+    let mut current = inner.node;
+    loop {
+        let span = ctx.nodes().get_node(current).span();
+        if span == initializer {
+            return true;
+        }
+        let parent = estree_parent(current, ctx);
+        match parent.kind() {
+            AstKind::LogicalExpression(_) => current = parent.id(),
+            AstKind::ConditionalExpression(it) if it.test.without_parentheses().span() != span => {
+                current = parent.id();
+            }
+            _ => return false,
+        }
+    }
+}
+
+/// `init` of the declarator, or the default value, around a binding identifier.
+fn first_value_of(identifier: NodeId, ctx: &LintContext) -> Option<Span> {
+    let name = ctx.nodes().get_node(identifier).span();
+    let value = match ctx.nodes().parent_kind(identifier) {
+        AstKind::VariableDeclarator(declarator) if declarator.id.span() == name => {
+            declarator.init.as_ref()
+        }
+        AstKind::FormalParameter(parameter) => parameter.initializer.as_deref(),
+        AstKind::AssignmentPattern(pattern) if pattern.left.span() == name => Some(&pattern.right),
+        _ => None,
+    };
+    value.map(|value| value.without_parentheses().span())
+}
+
+/// Whether the inner variable belongs to a callback that runs while the outer variable gets its
+/// first value, as in `const a = find((a) => a)`.
+///
+/// `no-shadow` calls it for `ignoreOnInitialization`, in both versions.
+pub fn is_init_pattern_node(
+    variable: &Variable,
+    outer: &Variable,
+    manager: &ScopeManager,
+    ctx: &LintContext,
+) -> bool {
+    if outer.defs.is_empty() {
+        return false;
+    }
+    let scope = &manager.scopes[manager.scopes[variable.scope].variable_scope];
+    let is_callback = match ctx.nodes().kind(scope.block) {
+        AstKind::ArrowFunctionExpression(_) => true,
+        AstKind::Function(function) => function.is_expression(),
+        _ => false,
+    };
+    // A function expression with a name has one more scope around it
+    let mut upper = scope.upper;
+    if let Some(index) = upper
+        && manager.scopes[index].kind == ScopeKind::FunctionExpressionName
+    {
+        upper = manager.scopes[index].upper;
+    }
+    if !is_callback || upper != Some(outer.scope) {
+        return false;
+    }
+    let call = ctx.nodes().ancestors(scope.block).find_map(|node| match node.kind() {
+        AstKind::CallExpression(call) => Some(call.span),
+        _ => None,
+    });
+    let Some(call) = call else { return false };
+    let holds = |span: Span| (span.start..=span.end).contains(&call.end);
+    let Some(name) = outer.identifiers.first() else { return false };
+    for node in ctx.nodes().ancestors(name.node) {
+        match node.kind() {
+            AstKind::VariableDeclarator(declarator) => {
+                if declarator.init.as_ref().is_some_and(|init| holds(init.span())) {
+                    return true;
+                }
+                let declaration = ctx.nodes().parent_id(node.id());
+                return match ctx.nodes().parent_kind(declaration) {
+                    AstKind::ForInStatement(it) => holds(it.right.span()),
+                    AstKind::ForOfStatement(it) => holds(it.right.span()),
+                    _ => false,
+                };
+            }
+            AstKind::FormalParameter(parameter) => {
+                if parameter.initializer.as_ref().is_some_and(|init| holds(init.span())) {
+                    return true;
+                }
+            }
+            AstKind::AssignmentPattern(pattern) => {
+                if holds(pattern.right.span()) {
+                    return true;
+                }
+            }
+            kind if ends_search(kind) => return false,
+            _ => {}
+        }
+    }
+    false
+}
+
+/// Whether any reference uses the variable for something else than giving it its next value, as
+/// `no-unused-vars` decides it.
+///
+/// Both versions of the rule call it. The TypeScript rule also skips uses from types.
+///
+/// @param `skips` - References that the caller does not count.
+pub fn is_used_variable<'a>(
+    variable: &Variable<'a>,
+    manager: &ScopeManager<'a>,
+    ctx: &LintContext<'a>,
+    skips: impl Fn(&Reference<'a>) -> bool,
+) -> bool {
+    // Functions that can call themselves by this name
+    let functions: Vec<NodeId> = variable
+        .defs
+        .iter()
+        .filter_map(|def| match def.kind {
+            DefinitionKind::FunctionName => Some(def.node),
+            DefinitionKind::Variable => match ctx.nodes().kind(def.node) {
+                AstKind::VariableDeclarator(declarator) => {
+                    match declarator.init.as_ref()?.without_parentheses() {
+                        Expression::FunctionExpression(function) => Some(function.node_id.get()),
+                        Expression::ArrowFunctionExpression(arrow) => Some(arrow.node_id.get()),
+                        _ => None,
+                    }
+                }
+                _ => None,
+            },
+            _ => None,
+        })
+        .collect();
+    let mut right_side: Option<Span> = None;
+    variable.references.iter().any(|reference| {
+        let reference = &manager.references[*reference];
+        let for_itself = is_read_for_itself(reference, right_side, ctx);
+        right_side = next_right_side(reference, right_side, manager, ctx);
+        reference.is_read
+            && !for_itself
+            && !skips(reference)
+            && !is_inside_blocks(reference.from, &functions, manager)
+    })
+}
+
+/// Whether the reference comes from the inside of one of these nodes.
+pub fn is_inside_blocks(scope: ScopeIndex, blocks: &[NodeId], manager: &ScopeManager) -> bool {
+    !blocks.is_empty()
+        && std::iter::successors(Some(scope), |scope| manager.scopes[*scope].upper)
+            .any(|scope| blocks.contains(&manager.scopes[scope].block))
+}
+
+/// Whether nothing takes the value of the expression.
+fn is_unused_value(node: NodeId, ctx: &LintContext) -> bool {
+    let span = ctx.nodes().get_node(node).span();
+    let parent = estree_parent(node, ctx);
+    match parent.kind() {
+        AstKind::ExpressionStatement(_) => true,
+        AstKind::SequenceExpression(sequence) => {
+            let is_last = sequence
+                .expressions
+                .last()
+                .is_some_and(|last| last.without_parentheses().span() == span);
+            !is_last || is_unused_value(parent.id(), ctx)
+        }
+        _ => false,
+    }
+}
+
+/// The assignment or update that writes the identifier of a reference.
+///
+/// The reference of `a` in `a = 1`, `a += 1` and `a++` sits right below the expression.
+fn writer(node: NodeId, ctx: &LintContext) -> (NodeId, Option<Span>) {
+    let parent = estree_parent(node, ctx);
+    let target = ctx.nodes().get_node(node).span();
+    let right = match parent.kind() {
+        AstKind::AssignmentExpression(assignment) if assignment.left.span() == target => {
+            Some(assignment.right.span())
+        }
+        _ => None,
+    };
+    (parent.id(), right)
+}
+
+fn is_in_loop(node: NodeId, ctx: &LintContext) -> bool {
+    for kind in ctx.nodes().ancestor_kinds(node) {
+        match kind {
+            AstKind::Function(_) | AstKind::ArrowFunctionExpression(_) => return false,
+            AstKind::ForStatement(_)
+            | AstKind::ForInStatement(_)
+            | AstKind::ForOfStatement(_)
+            | AstKind::WhileStatement(_)
+            | AstKind::DoWhileStatement(_) => return true,
+            _ => {}
+        }
+    }
+    false
+}
+
+/// The right side of `a = ...`, if its value can only be read by `a` itself.
+fn next_right_side(
+    reference: &Reference,
+    previous: Option<Span>,
+    manager: &ScopeManager,
+    ctx: &LintContext,
+) -> Option<Span> {
+    let node = reference.identifier.node;
+    if let Some(previous) = previous
+        && previous.contains_inclusive(reference.identifier.span)
+    {
+        return Some(previous);
+    }
+    let (assignment, right) = writer(node, ctx);
+    let variable = &manager.variables[reference.resolved?];
+    let can_be_used_later = manager.scopes[reference.from].variable_scope
+        != manager.scopes[variable.scope].variable_scope
+        || is_in_loop(node, ctx);
+    right.filter(|_| !can_be_used_later && is_unused_value(assignment, ctx))
+}
+
+/// Whether the read only feeds the next value of the same variable, as in `a = a + 1`.
+fn is_read_for_itself(reference: &Reference, right_side: Option<Span>, ctx: &LintContext) -> bool {
+    if !reference.is_read {
+        return false;
+    }
+    let node = reference.identifier.node;
+    let span = reference.identifier.span;
+    let parent = estree_parent(node, ctx);
+    let is_own_update = match parent.kind() {
+        AstKind::AssignmentExpression(assignment) => {
+            !assignment.operator.is_logical()
+                && assignment.left.span() == span
+                && is_unused_value(parent.id(), ctx)
+        }
+        AstKind::UpdateExpression(_) => is_unused_value(parent.id(), ctx),
+        _ => false,
+    };
+    is_own_update
+        || right_side.is_some_and(|right| {
+            right.contains_inclusive(span) && !is_in_stored_function(node, right, ctx)
+        })
+}
+
+/// Whether the read sits in a function that the right side keeps or passes on.
+fn is_in_stored_function(node: NodeId, right: Span, ctx: &LintContext) -> bool {
+    let function = ctx.nodes().ancestors(node).find(|ancestor| {
+        matches!(ancestor.kind(), AstKind::Function(_) | AstKind::ArrowFunctionExpression(_))
+    });
+    let Some(function) = function else { return false };
+    if !right.contains_inclusive(function.span()) {
+        return false;
+    }
+    let mut current = function.id();
+    loop {
+        let span = ctx.nodes().get_node(current).span();
+        let parent = estree_parent(current, ctx);
+        if !right.contains_inclusive(parent.span()) {
+            return false;
+        }
+        match parent.kind() {
+            AstKind::SequenceExpression(sequence) => {
+                if sequence
+                    .expressions
+                    .last()
+                    .is_some_and(|last| last.without_parentheses().span() != span)
+                {
+                    return false;
+                }
+            }
+            AstKind::CallExpression(call) => {
+                return call.callee.without_parentheses().span() != span;
+            }
+            AstKind::NewExpression(new) => return new.callee.without_parentheses().span() != span,
+            AstKind::AssignmentExpression(_)
+            | AstKind::TaggedTemplateExpression(_)
+            | AstKind::YieldExpression(_)
+            // ESTree types whose name ends in `Statement` or `Declaration`
+            | AstKind::FunctionBody(_)
+            | AstKind::BlockStatement(_)
+            | AstKind::ExpressionStatement(_)
+            | AstKind::ReturnStatement(_)
+            | AstKind::VariableDeclaration(_)
+            | AstKind::IfStatement(_)
+            | AstKind::ForStatement(_)
+            | AstKind::ForInStatement(_)
+            | AstKind::ForOfStatement(_)
+            | AstKind::WhileStatement(_)
+            | AstKind::DoWhileStatement(_)
+            | AstKind::SwitchStatement(_)
+            | AstKind::ThrowStatement(_)
+            | AstKind::TryStatement(_)
+            | AstKind::LabeledStatement(_)
+            | AstKind::WithStatement(_) => return true,
+            AstKind::Function(function) if function.is_declaration() => return true,
+            AstKind::Class(class) if class.is_declaration() => return true,
+            _ => {}
+        }
+        current = parent.id();
+    }
+}
+
+/// Whether ESTree has a `RestElement` as the last property of the pattern around this property.
+///
+/// `no-unused-vars` calls it for `ignoreRestSiblings`, in both versions.
+pub fn has_rest_sibling(node: NodeId, ctx: &LintContext) -> bool {
+    let span = ctx.nodes().get_node(node).span();
+    let parent = ctx.nodes().parent_node(node);
+    let pattern = match parent.kind() {
+        AstKind::BindingProperty(property) if property.value.span() == span => {
+            ctx.nodes().parent_node(parent.id())
+        }
+        AstKind::AssignmentTargetPropertyIdentifier(property) if property.init.is_none() => {
+            ctx.nodes().parent_node(parent.id())
+        }
+        AstKind::AssignmentTargetPropertyProperty(property) if property.binding.span() == span => {
+            ctx.nodes().parent_node(parent.id())
+        }
+        _ => return false,
+    };
+    match pattern.kind() {
+        AstKind::ObjectPattern(pattern) => pattern.rest.is_some(),
+        AstKind::ObjectAssignmentTarget(target) => target.rest.is_some(),
+        _ => false,
     }
 }

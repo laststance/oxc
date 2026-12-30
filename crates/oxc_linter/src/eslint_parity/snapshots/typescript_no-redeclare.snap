@@ -1,0 +1,46 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+3:7-3:8 'a' is already defined.
+3:17-3:23 'Object' is already defined as a built-in global variable.
+3:7-3:8 'a' is already defined.
+3:5-3:6 'a' is already defined.
+3:10-3:11 'a' is already defined.
+3:5-3:6 'a' is already defined.
+3:7-3:8 'a' is already defined.
+1:14-1:20 'Object' is already defined as a built-in global variable.
+1:35-1:36 'a' is already defined.
+3:7-3:8 'a' is already defined.
+3:5-3:6 'a' is already defined.
+1:5-1:11 'Object' is already defined as a built-in global variable.
+3:7-3:8 'A' is already defined.
+4:11-4:12 'A' is already defined.
+3:7-3:8 'A' is already defined.
+4:11-4:12 'A' is already defined.
+1:28-1:31 'top' is already defined.
+1:55-1:56 'x' is already defined.
+3:7-3:8 'A' is already defined.
+3:5-3:6 'a' is already defined.
+4:5-4:6 'a' is already defined.
+3:11-3:12 'A' is already defined.
+3:11-3:12 'A' is already defined.
+1:24-1:25 'b' is already defined by a variable declaration.
+3:5-3:6 'a' is already defined.
+1:5-1:8 'top' is already defined as a built-in global variable.
+3:10-3:11 'A' is already defined.
+6:9-6:10 'b' is already defined.
+3:7-3:8 'A' is already defined.
+3:11-3:12 'A' is already defined.
+4:6-4:7 'A' is already defined.
+3:7-3:16 'something' is already defined.
+3:5-3:6 'a' is already defined.
+3:11-3:12 'A' is already defined.
+1:12-1:13 'a' is already defined.
+1:40-1:41 'f' is already defined.
+1:222-1:223 'y' is already defined.
+1:246-1:247 'i' is already defined.
+1:282-1:283 'w' is already defined.
+1:315-1:316 'q' is already defined.
+1:22-1:23 'C' is already defined.
+1:53-1:54 'f' is already defined.
+3:5-3:6 'a' is already defined.
