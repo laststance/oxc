@@ -213,7 +213,10 @@ fn apply(code: &str, places: &Places, change: &Change, others: &[Seed]) -> Optio
 /// Builds the program that a list of changes describes. A change that breaks it is left out.
 fn build(seeds: &[Seed], seed: &Index, options: &Index, changes: &[Change]) -> (Case, Value) {
     let seed = seed.get(seeds);
-    let source_type = SourceType::from_path(&seed.runner.path).unwrap_or_default();
+    let mut source_type = SourceType::from_path(&seed.runner.path).unwrap_or_default();
+    if seed.runner.typescript {
+        source_type = source_type.with_typescript(true).with_jsx(true);
+    }
     let mut code = seed.runner.code.clone();
     let mut places = find_places(&code, source_type);
     for change in changes {

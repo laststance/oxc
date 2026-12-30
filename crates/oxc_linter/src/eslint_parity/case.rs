@@ -41,6 +41,9 @@ pub struct Case {
     #[serde(default)]
     pub cwd: PathBuf,
     pub path: PathBuf,
+    /// The original read this file with its TypeScript parser, whatever the extension says.
+    #[serde(default)]
+    pub typescript: bool,
     /// Rules that read other files need the module graph.
     #[serde(default)]
     pub cross_module: bool,
@@ -95,6 +98,7 @@ pub enum Outcome {
 struct CaseFileSystem<'c> {
     pub path: &'c Path,
     pub code: &'c str,
+    pub typescript: bool,
 }
 
 impl RuntimeFileSystem for CaseFileSystem<'_> {
@@ -105,6 +109,7 @@ impl RuntimeFileSystem for CaseFileSystem<'_> {
         allocator: &'a Allocator,
     ) -> io::Result<Source<'a>> {
         if path == self.path {
+            let source_type = source_type.with_typescript(self.typescript);
             return Ok(Source::from_str(self.code, source_type, allocator));
         }
         Source::read_from_file_with_source_type(path, source_type, allocator)
@@ -222,7 +227,8 @@ pub fn lint(case: &Case) -> Outcome {
 
     let path = case.cwd.join(&case.path);
     let options = LintServiceOptions::new(case.cwd.clone()).with_cross_module(case.cross_module);
-    let file_system = CaseFileSystem { path: &path, code: &case.code };
+    let file_system =
+        CaseFileSystem { path: &path, code: &case.code, typescript: case.typescript };
     let service = LintService::new(linter, options);
     let mut messages = service.run_source(&file_system, vec![Arc::<OsStr>::from(path.as_os_str())]);
 
