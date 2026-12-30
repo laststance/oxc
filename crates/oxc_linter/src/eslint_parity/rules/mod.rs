@@ -286,6 +286,7 @@ pub(crate) mod import {
     pub mod no_useless_path_segments;
     pub mod no_webpack_loader_syntax;
     pub mod order;
+    pub mod prefer_default_export;
 }
 pub(crate) mod import_x {
     pub mod avoid_barrel_files;
@@ -336,6 +337,7 @@ pub(crate) mod import_x {
     pub mod no_useless_path_segments;
     pub mod no_webpack_loader_syntax;
     pub mod order;
+    pub mod prefer_default_export;
     pub mod prefer_namespace_import;
 }
 pub(crate) mod jsx_a11y {
