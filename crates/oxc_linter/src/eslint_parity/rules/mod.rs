@@ -474,6 +474,7 @@ pub(crate) mod storybook {
 pub(crate) mod typescript {
     pub mod await_thenable;
     pub mod consistent_return;
+    pub mod dot_notation;
     pub mod no_array_delete;
     pub mod no_base_to_string;
     pub mod no_confusing_void_expression;
