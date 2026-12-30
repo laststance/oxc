@@ -7325,6 +7325,11 @@ impl RuleRunner for crate::eslint_parity::rules::nextjs::no_location_assign_rela
     const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::Run;
 }
 
+impl RuleRunner for crate::eslint_parity::rules::react_you_might_not_need_an_effect::no_chain_state_updates::NoChainStateUpdates {
+    const NODE_TYPES: Option<&AstTypesBitset> = None;
+    const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::RunOnce;
+}
+
 impl RuleRunner for crate::eslint_parity::rules::react_you_might_not_need_an_effect::no_derived_state::NoDerivedState {
     const NODE_TYPES: Option<&AstTypesBitset> = None;
     const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::RunOnce;
