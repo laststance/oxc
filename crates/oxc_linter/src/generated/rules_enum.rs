@@ -14,6 +14,7 @@ pub use crate::eslint_parity::rules::eslint_react::dom_no_flush_sync::DomNoFlush
 pub use crate::eslint_parity::rules::eslint_react::dom_no_hydrate::DomNoHydrate as EslintParityEslintReactDomNoHydrate;
 pub use crate::eslint_parity::rules::eslint_react::dom_no_render::DomNoRender as EslintParityEslintReactDomNoRender;
 pub use crate::eslint_parity::rules::eslint_react::dom_no_render_return_value::DomNoRenderReturnValue as EslintParityEslintReactDomNoRenderReturnValue;
+pub use crate::eslint_parity::rules::eslint_react::dom_no_use_form_state::DomNoUseFormState as EslintParityEslintReactDomNoUseFormState;
 #[cfg(feature = "ruledocs")]
 use crate::rule::RuleInfo;
 pub use crate::rules::eslint::accessor_pairs::AccessorPairs as EslintAccessorPairs;
@@ -1821,6 +1822,7 @@ pub enum RuleEnum {
     EslintParityEslintReactDomNoHydrate(EslintParityEslintReactDomNoHydrate),
     EslintParityEslintReactDomNoRender(EslintParityEslintReactDomNoRender),
     EslintParityEslintReactDomNoRenderReturnValue(EslintParityEslintReactDomNoRenderReturnValue),
+    EslintParityEslintReactDomNoUseFormState(EslintParityEslintReactDomNoUseFormState),
 }
 const IMPORT_CONSISTENT_TYPE_SPECIFIER_STYLE_ID: usize = 0usize;
 const IMPORT_DEFAULT_ID: usize = 1usize;
@@ -2718,7 +2720,8 @@ const ESLINT_PARITY_ESLINT_REACT_DOM_NO_FLUSH_SYNC_ID: usize = 892usize;
 const ESLINT_PARITY_ESLINT_REACT_DOM_NO_HYDRATE_ID: usize = 893usize;
 const ESLINT_PARITY_ESLINT_REACT_DOM_NO_RENDER_ID: usize = 894usize;
 const ESLINT_PARITY_ESLINT_REACT_DOM_NO_RENDER_RETURN_VALUE_ID: usize = 895usize;
-static RULE_NAMES: [&str; 896usize] = [
+const ESLINT_PARITY_ESLINT_REACT_DOM_NO_USE_FORM_STATE_ID: usize = 896usize;
+static RULE_NAMES: [&str; 897usize] = [
     ImportConsistentTypeSpecifierStyle::NAME,
     ImportDefault::NAME,
     ImportExport::NAME,
@@ -3615,6 +3618,7 @@ static RULE_NAMES: [&str; 896usize] = [
     EslintParityEslintReactDomNoHydrate::NAME,
     EslintParityEslintReactDomNoRender::NAME,
     EslintParityEslintReactDomNoRenderReturnValue::NAME,
+    EslintParityEslintReactDomNoUseFormState::NAME,
 ];
 impl RuleEnum {
     pub fn id(&self) -> usize {
@@ -4668,6 +4672,9 @@ impl RuleEnum {
             }
             Self::EslintParityEslintReactDomNoRenderReturnValue(_) => {
                 ESLINT_PARITY_ESLINT_REACT_DOM_NO_RENDER_RETURN_VALUE_ID
+            }
+            Self::EslintParityEslintReactDomNoUseFormState(_) => {
+                ESLINT_PARITY_ESLINT_REACT_DOM_NO_USE_FORM_STATE_ID
             }
         }
     }
@@ -5774,6 +5781,9 @@ impl RuleEnum {
             Self::EslintParityEslintReactDomNoRenderReturnValue(_) => {
                 EslintParityEslintReactDomNoRenderReturnValue::CATEGORY
             }
+            Self::EslintParityEslintReactDomNoUseFormState(_) => {
+                EslintParityEslintReactDomNoUseFormState::CATEGORY
+            }
         }
     }
     #[doc = r" This [`Rule`]'s auto-fix capabilities."]
@@ -6806,6 +6816,9 @@ impl RuleEnum {
             Self::EslintParityEslintReactDomNoRender(_) => EslintParityEslintReactDomNoRender::FIX,
             Self::EslintParityEslintReactDomNoRenderReturnValue(_) => {
                 EslintParityEslintReactDomNoRenderReturnValue::FIX
+            }
+            Self::EslintParityEslintReactDomNoUseFormState(_) => {
+                EslintParityEslintReactDomNoUseFormState::FIX
             }
         }
     }
@@ -8137,6 +8150,9 @@ impl RuleEnum {
             }
             Self::EslintParityEslintReactDomNoRenderReturnValue(_) => {
                 EslintParityEslintReactDomNoRenderReturnValue::documentation()
+            }
+            Self::EslintParityEslintReactDomNoUseFormState(_) => {
+                EslintParityEslintReactDomNoUseFormState::documentation()
             }
         }
     }
@@ -10735,6 +10751,10 @@ impl RuleEnum {
                 EslintParityEslintReactDomNoRenderReturnValue::config_schema(generator)
                     .or_else(|| EslintParityEslintReactDomNoRenderReturnValue::schema(generator))
             }
+            Self::EslintParityEslintReactDomNoUseFormState(_) => {
+                EslintParityEslintReactDomNoUseFormState::config_schema(generator)
+                    .or_else(|| EslintParityEslintReactDomNoUseFormState::schema(generator))
+            }
         }
     }
     pub fn plugin_name(&self) -> &'static str {
@@ -11646,6 +11666,9 @@ impl RuleEnum {
             }
             Self::EslintParityEslintReactDomNoRenderReturnValue(_) => {
                 EslintParityEslintReactDomNoRenderReturnValue::PLUGIN
+            }
+            Self::EslintParityEslintReactDomNoUseFormState(_) => {
+                EslintParityEslintReactDomNoUseFormState::PLUGIN
             }
         }
     }
@@ -13707,6 +13730,7 @@ impl RuleEnum {
             Self::EslintParityEslintReactDomNoHydrate(rule) => rule.run(node, ctx),
             Self::EslintParityEslintReactDomNoRender(rule) => rule.run(node, ctx),
             Self::EslintParityEslintReactDomNoRenderReturnValue(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintReactDomNoUseFormState(rule) => rule.run(node, ctx),
         }
     }
     pub(crate) fn run<'a, const TIMINGS: bool>(
@@ -14620,6 +14644,7 @@ impl RuleEnum {
             Self::EslintParityEslintReactDomNoHydrate(rule) => rule.run_once(ctx),
             Self::EslintParityEslintReactDomNoRender(rule) => rule.run_once(ctx),
             Self::EslintParityEslintReactDomNoRenderReturnValue(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintReactDomNoUseFormState(rule) => rule.run_once(ctx),
         }
     }
     pub(crate) fn run_once<const TIMINGS: bool>(
@@ -15531,6 +15556,7 @@ impl RuleEnum {
             Self::EslintParityEslintReactDomNoHydrate(rule) => rule.should_run(ctx),
             Self::EslintParityEslintReactDomNoRender(rule) => rule.should_run(ctx),
             Self::EslintParityEslintReactDomNoRenderReturnValue(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintReactDomNoUseFormState(rule) => rule.should_run(ctx),
         }
     }
     #[doc = r" Flags describing this rule's capabilities."]
@@ -16589,6 +16615,9 @@ impl RuleEnum {
             }
             Self::EslintParityEslintReactDomNoRenderReturnValue(_) => {
                 EslintParityEslintReactDomNoRenderReturnValue::FLAGS
+            }
+            Self::EslintParityEslintReactDomNoUseFormState(_) => {
+                EslintParityEslintReactDomNoUseFormState::FLAGS
             }
         }
     }
@@ -17701,6 +17730,9 @@ impl RuleEnum {
             Self::EslintParityEslintReactDomNoRenderReturnValue(_) => {
                 EslintParityEslintReactDomNoRenderReturnValue::VERSION
             }
+            Self::EslintParityEslintReactDomNoUseFormState(_) => {
+                EslintParityEslintReactDomNoUseFormState::VERSION
+            }
         }
     }
     #[doc = r" Whether this rule declares a configuration type."]
@@ -18739,6 +18771,9 @@ impl RuleEnum {
             Self::EslintParityEslintReactDomNoRenderReturnValue(_) => {
                 EslintParityEslintReactDomNoRenderReturnValue::INFO
             }
+            Self::EslintParityEslintReactDomNoUseFormState(_) => {
+                EslintParityEslintReactDomNoUseFormState::INFO
+            }
         }
     }
     #[doc = r" A short, one-line summary of what this rule does."]
@@ -19644,6 +19679,7 @@ impl RuleEnum {
             Self::EslintParityEslintReactDomNoHydrate(rule) => rule.types_info(),
             Self::EslintParityEslintReactDomNoRender(rule) => rule.types_info(),
             Self::EslintParityEslintReactDomNoRenderReturnValue(rule) => rule.types_info(),
+            Self::EslintParityEslintReactDomNoUseFormState(rule) => rule.types_info(),
         }
     }
     pub fn run_info(&self) -> RuleRunFunctionsImplemented {
@@ -20544,6 +20580,7 @@ impl RuleEnum {
             Self::EslintParityEslintReactDomNoHydrate(rule) => rule.run_info(),
             Self::EslintParityEslintReactDomNoRender(rule) => rule.run_info(),
             Self::EslintParityEslintReactDomNoRenderReturnValue(rule) => rule.run_info(),
+            Self::EslintParityEslintReactDomNoUseFormState(rule) => rule.run_info(),
         }
     }
 }
@@ -21605,6 +21642,9 @@ pub static ESLINT_PARITY_RULES: std::sync::LazyLock<Vec<RuleEnum>> =
             ),
             RuleEnum::EslintParityEslintReactDomNoRenderReturnValue(
                 EslintParityEslintReactDomNoRenderReturnValue::default(),
+            ),
+            RuleEnum::EslintParityEslintReactDomNoUseFormState(
+                EslintParityEslintReactDomNoUseFormState::default(),
             ),
         ]
     });

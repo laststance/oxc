@@ -1,0 +1,11 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+4:29-4:52 [Deprecated] Use 'useActionState' from 'react' package instead.
+4:29-4:52 [Deprecated] Use 'useActionState' from 'react' package instead.
+2:1-2:30 [Deprecated] Use 'useActionState' from 'react' package instead.
+8:31-8:66 [Deprecated] Use 'useActionState' from 'react' package instead.
+4:29-4:52 [Deprecated] Use 'useActionState' from 'react' package instead.
+8:31-8:66 [Deprecated] Use 'useActionState' from 'react' package instead.
+8:31-8:57 [Deprecated] Use 'useActionState' from 'react' package instead.
+3:10-3:33 [Deprecated] Use 'useActionState' from 'react' package instead.
