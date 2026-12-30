@@ -46,6 +46,21 @@ The tests of a package with `files` in `originals.json` read other files. `node 
 
 A rule must not ask the process for its folder in such a case. `settings.eslintParityCase` has `cwd`, and `resolved` with the answers of import resolvers that are JavaScript code.
 
+## Rules that read types
+
+Some originals of `@typescript-eslint` and `@eslint-react` call the TypeScript checker. `tasks/eslint_parity/TYPE-AWARE.md` says why the checker runs inside `oxlint`, and what it costs. The steps above stay the same. What is new:
+
+- Declare `types` after `tokens`. The rule then runs in the pass with types, and `ctx.types()` gives the services. `rules/typescript/no_for_in_array.rs` is the smallest example, `rules/typescript/no_misused_spread.rs` one with options, suggestions and several type questions.
+- `ctx.types().ts_node(kind)` is `esTreeNodeToTSNodeMap.get(node)`, and `type_of(expression)` or `type_at(kind)` is `services.getTypeAtLocation(node)`. They skip parentheses, as ESTree does. `name()`, `parent()`, `parameters()` and the like are methods of the TypeScript node.
+- `ctx.types().checker()` is the checker. It is a `RefCell`: a second call panics while the first one is still in use. Get the types first, then borrow the checker, and end the borrow before you call a helper that takes `TypeServices`.
+- Look at the helpers first. They have the names of the originals: `utils/ts_api_utils.rs` (`tsutils.*`), `utils/type_utils.rs` (`@typescript-eslint/type-utils`), `utils/typescript.rs` (`src/util/`), `utils/typescript_wrapping_fixer.rs` (`getWrappingFixer`).
+- Two functions have the name `is_type_flag_set`. The one in `ts_api_utils` only looks at the type itself, the one in `type_utils` at every part of a union. Check which one the original imports.
+- Compare types with `==`. It asks for the same type object, like `===` in the original. A set of types that decides about the order of reports or names has to keep the order of the original.
+- Put a type into a message with `checker.type_text(ty)`. It writes quotes like TypeScript 6, which the original runs on. The checker follows version 7.
+- To ask the original about one program with types: `node tasks/eslint_parity/add-case.mjs <package> <rule> '<code>' '<options>' --typed`.
+- `cargo test` has no npm packages. The declarations that recorded cases need from `node`, `react` and others are in `case_projects/types/`. If a case only fails there, copy the missing declaration in, and list a new package in `lint_committed_typed` of `case.rs`.
+- A program where TypeScript 6 and 7 give a node another type can never match. Write it to `not-supported.jsonl`, and name both types in the cause.
+
 ## Writing the rule
 
 - Follow the control flow of the original. Rebuild its quirks and bugs too, and mark a surprising one with a one-line comment.

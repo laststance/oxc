@@ -529,12 +529,19 @@ pub(crate) mod storybook {
     pub mod use_storybook_testing_library;
 }
 pub(crate) mod typescript {
+    pub mod await_thenable;
+    pub mod consistent_return;
+    pub mod no_array_delete;
+    pub mod no_confusing_void_expression;
     pub mod no_dupe_class_members;
+    pub mod no_floating_promises;
     pub mod no_inferrable_types;
     pub mod no_invalid_void_type;
     pub mod no_loop_func;
     pub mod no_magic_numbers;
+    pub mod no_misleading_return_type;
     pub mod no_misused_new;
+    pub mod no_misused_promises;
     pub mod no_namespace;
     pub mod no_non_null_asserted_nullish_coalescing;
     pub mod no_non_null_asserted_optional_chain;
@@ -545,9 +552,19 @@ pub(crate) mod typescript {
     pub mod no_restricted_types;
     pub mod no_shadow;
     pub mod no_this_alias;
+    pub mod no_unnecessary_condition;
     pub mod no_unnecessary_parameter_property_assignment;
+    pub mod no_unnecessary_type_assertion;
     pub mod no_unnecessary_type_constraint;
+    pub mod no_unsafe_argument;
+    pub mod no_unsafe_assignment;
+    pub mod no_unsafe_call;
     pub mod no_unsafe_function_type;
+    pub mod no_unsafe_member_access;
+    pub mod no_unsafe_never;
+    pub mod no_unsafe_operand;
+    pub mod no_unsafe_return;
+    pub mod no_unused_destructure_type_properties;
     pub mod no_unused_expressions;
     pub mod no_unused_private_class_members;
     pub mod no_unused_vars;
@@ -557,12 +574,21 @@ pub(crate) mod typescript {
     pub mod no_var_requires;
     pub mod no_wrapper_object_types;
     pub mod prefer_as_const;
+    pub mod prefer_at;
+    pub mod prefer_destructuring;
     pub mod prefer_enum_initializers;
     pub mod prefer_for_of;
     pub mod prefer_function_type;
     pub mod prefer_literal_enum_member;
     pub mod prefer_namespace_keyword;
     pub mod prefer_ts_expect_error;
+    pub mod require_await;
+    pub mod restrict_comparison_operands;
+    pub mod restrict_plus_operands;
+    pub mod restrict_template_expressions;
+    pub mod strict_boolean_expressions;
     pub mod triple_slash_reference;
+    pub mod typedef;
+    pub mod unbound_method;
     pub mod unified_signatures;
 }
