@@ -14,6 +14,7 @@ pub use crate::eslint_parity::rules::laststance_react_next::no_forward_ref::NoFo
 pub use crate::eslint_parity::rules::laststance_react_next::no_jsx_iife::NoJsxIife as EslintParityLaststanceReactNextNoJsxIife;
 pub use crate::eslint_parity::rules::laststance_react_next::no_jsx_without_return::NoJsxWithoutReturn as EslintParityLaststanceReactNextNoJsxWithoutReturn;
 pub use crate::eslint_parity::rules::laststance_react_next::no_missing_button_type::NoMissingButtonType as EslintParityLaststanceReactNextNoMissingButtonType;
+pub use crate::eslint_parity::rules::laststance_react_next::no_use_reducer::NoUseReducer as EslintParityLaststanceReactNextNoUseReducer;
 pub use crate::eslint_parity::rules::laststance_react_next::prefer_stable_context_value::PreferStableContextValue as EslintParityLaststanceReactNextPreferStableContextValue;
 #[cfg(feature = "ruledocs")]
 use crate::rule::RuleInfo;
@@ -1828,6 +1829,7 @@ pub enum RuleEnum {
     EslintParityLaststanceReactNextNoMissingButtonType(
         EslintParityLaststanceReactNextNoMissingButtonType,
     ),
+    EslintParityLaststanceReactNextNoUseReducer(EslintParityLaststanceReactNextNoUseReducer),
     EslintParityLaststanceReactNextPreferStableContextValue(
         EslintParityLaststanceReactNextPreferStableContextValue,
     ),
@@ -2728,8 +2730,9 @@ const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_FORWARD_REF_ID: usize = 892usize;
 const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_JSX_IIFE_ID: usize = 893usize;
 const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_JSX_WITHOUT_RETURN_ID: usize = 894usize;
 const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_MISSING_BUTTON_TYPE_ID: usize = 895usize;
-const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_PREFER_STABLE_CONTEXT_VALUE_ID: usize = 896usize;
-static RULE_NAMES: [&str; 897usize] = [
+const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_USE_REDUCER_ID: usize = 896usize;
+const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_PREFER_STABLE_CONTEXT_VALUE_ID: usize = 897usize;
+static RULE_NAMES: [&str; 898usize] = [
     ImportConsistentTypeSpecifierStyle::NAME,
     ImportDefault::NAME,
     ImportExport::NAME,
@@ -3626,6 +3629,7 @@ static RULE_NAMES: [&str; 897usize] = [
     EslintParityLaststanceReactNextNoJsxIife::NAME,
     EslintParityLaststanceReactNextNoJsxWithoutReturn::NAME,
     EslintParityLaststanceReactNextNoMissingButtonType::NAME,
+    EslintParityLaststanceReactNextNoUseReducer::NAME,
     EslintParityLaststanceReactNextPreferStableContextValue::NAME,
 ];
 impl RuleEnum {
@@ -4680,6 +4684,9 @@ impl RuleEnum {
             }
             Self::EslintParityLaststanceReactNextNoMissingButtonType(_) => {
                 ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_MISSING_BUTTON_TYPE_ID
+            }
+            Self::EslintParityLaststanceReactNextNoUseReducer(_) => {
+                ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_USE_REDUCER_ID
             }
             Self::EslintParityLaststanceReactNextPreferStableContextValue(_) => {
                 ESLINT_PARITY_LASTSTANCE_REACT_NEXT_PREFER_STABLE_CONTEXT_VALUE_ID
@@ -5789,6 +5796,9 @@ impl RuleEnum {
             Self::EslintParityLaststanceReactNextNoMissingButtonType(_) => {
                 EslintParityLaststanceReactNextNoMissingButtonType::CATEGORY
             }
+            Self::EslintParityLaststanceReactNextNoUseReducer(_) => {
+                EslintParityLaststanceReactNextNoUseReducer::CATEGORY
+            }
             Self::EslintParityLaststanceReactNextPreferStableContextValue(_) => {
                 EslintParityLaststanceReactNextPreferStableContextValue::CATEGORY
             }
@@ -6826,6 +6836,9 @@ impl RuleEnum {
             }
             Self::EslintParityLaststanceReactNextNoMissingButtonType(_) => {
                 EslintParityLaststanceReactNextNoMissingButtonType::FIX
+            }
+            Self::EslintParityLaststanceReactNextNoUseReducer(_) => {
+                EslintParityLaststanceReactNextNoUseReducer::FIX
             }
             Self::EslintParityLaststanceReactNextPreferStableContextValue(_) => {
                 EslintParityLaststanceReactNextPreferStableContextValue::FIX
@@ -8160,6 +8173,9 @@ impl RuleEnum {
             }
             Self::EslintParityLaststanceReactNextNoMissingButtonType(_) => {
                 EslintParityLaststanceReactNextNoMissingButtonType::documentation()
+            }
+            Self::EslintParityLaststanceReactNextNoUseReducer(_) => {
+                EslintParityLaststanceReactNextNoUseReducer::documentation()
             }
             Self::EslintParityLaststanceReactNextPreferStableContextValue(_) => {
                 EslintParityLaststanceReactNextPreferStableContextValue::documentation()
@@ -10764,6 +10780,10 @@ impl RuleEnum {
                         EslintParityLaststanceReactNextNoMissingButtonType::schema(generator)
                     })
             }
+            Self::EslintParityLaststanceReactNextNoUseReducer(_) => {
+                EslintParityLaststanceReactNextNoUseReducer::config_schema(generator)
+                    .or_else(|| EslintParityLaststanceReactNextNoUseReducer::schema(generator))
+            }
             Self::EslintParityLaststanceReactNextPreferStableContextValue(_) => {
                 EslintParityLaststanceReactNextPreferStableContextValue::config_schema(generator)
                     .or_else(|| {
@@ -11681,6 +11701,9 @@ impl RuleEnum {
             }
             Self::EslintParityLaststanceReactNextNoMissingButtonType(_) => {
                 EslintParityLaststanceReactNextNoMissingButtonType::PLUGIN
+            }
+            Self::EslintParityLaststanceReactNextNoUseReducer(_) => {
+                EslintParityLaststanceReactNextNoUseReducer::PLUGIN
             }
             Self::EslintParityLaststanceReactNextPreferStableContextValue(_) => {
                 EslintParityLaststanceReactNextPreferStableContextValue::PLUGIN
@@ -13745,6 +13768,7 @@ impl RuleEnum {
             Self::EslintParityLaststanceReactNextNoJsxIife(rule) => rule.run(node, ctx),
             Self::EslintParityLaststanceReactNextNoJsxWithoutReturn(rule) => rule.run(node, ctx),
             Self::EslintParityLaststanceReactNextNoMissingButtonType(rule) => rule.run(node, ctx),
+            Self::EslintParityLaststanceReactNextNoUseReducer(rule) => rule.run(node, ctx),
             Self::EslintParityLaststanceReactNextPreferStableContextValue(rule) => {
                 rule.run(node, ctx)
             }
@@ -14661,6 +14685,7 @@ impl RuleEnum {
             Self::EslintParityLaststanceReactNextNoJsxIife(rule) => rule.run_once(ctx),
             Self::EslintParityLaststanceReactNextNoJsxWithoutReturn(rule) => rule.run_once(ctx),
             Self::EslintParityLaststanceReactNextNoMissingButtonType(rule) => rule.run_once(ctx),
+            Self::EslintParityLaststanceReactNextNoUseReducer(rule) => rule.run_once(ctx),
             Self::EslintParityLaststanceReactNextPreferStableContextValue(rule) => {
                 rule.run_once(ctx)
             }
@@ -15575,6 +15600,7 @@ impl RuleEnum {
             Self::EslintParityLaststanceReactNextNoJsxIife(rule) => rule.should_run(ctx),
             Self::EslintParityLaststanceReactNextNoJsxWithoutReturn(rule) => rule.should_run(ctx),
             Self::EslintParityLaststanceReactNextNoMissingButtonType(rule) => rule.should_run(ctx),
+            Self::EslintParityLaststanceReactNextNoUseReducer(rule) => rule.should_run(ctx),
             Self::EslintParityLaststanceReactNextPreferStableContextValue(rule) => {
                 rule.should_run(ctx)
             }
@@ -16636,6 +16662,9 @@ impl RuleEnum {
             }
             Self::EslintParityLaststanceReactNextNoMissingButtonType(_) => {
                 EslintParityLaststanceReactNextNoMissingButtonType::FLAGS
+            }
+            Self::EslintParityLaststanceReactNextNoUseReducer(_) => {
+                EslintParityLaststanceReactNextNoUseReducer::FLAGS
             }
             Self::EslintParityLaststanceReactNextPreferStableContextValue(_) => {
                 EslintParityLaststanceReactNextPreferStableContextValue::FLAGS
@@ -17751,6 +17780,9 @@ impl RuleEnum {
             Self::EslintParityLaststanceReactNextNoMissingButtonType(_) => {
                 EslintParityLaststanceReactNextNoMissingButtonType::VERSION
             }
+            Self::EslintParityLaststanceReactNextNoUseReducer(_) => {
+                EslintParityLaststanceReactNextNoUseReducer::VERSION
+            }
             Self::EslintParityLaststanceReactNextPreferStableContextValue(_) => {
                 EslintParityLaststanceReactNextPreferStableContextValue::VERSION
             }
@@ -18794,6 +18826,9 @@ impl RuleEnum {
             Self::EslintParityLaststanceReactNextNoMissingButtonType(_) => {
                 EslintParityLaststanceReactNextNoMissingButtonType::INFO
             }
+            Self::EslintParityLaststanceReactNextNoUseReducer(_) => {
+                EslintParityLaststanceReactNextNoUseReducer::INFO
+            }
             Self::EslintParityLaststanceReactNextPreferStableContextValue(_) => {
                 EslintParityLaststanceReactNextPreferStableContextValue::INFO
             }
@@ -19702,6 +19737,7 @@ impl RuleEnum {
             Self::EslintParityLaststanceReactNextNoJsxIife(rule) => rule.types_info(),
             Self::EslintParityLaststanceReactNextNoJsxWithoutReturn(rule) => rule.types_info(),
             Self::EslintParityLaststanceReactNextNoMissingButtonType(rule) => rule.types_info(),
+            Self::EslintParityLaststanceReactNextNoUseReducer(rule) => rule.types_info(),
             Self::EslintParityLaststanceReactNextPreferStableContextValue(rule) => {
                 rule.types_info()
             }
@@ -20605,6 +20641,7 @@ impl RuleEnum {
             Self::EslintParityLaststanceReactNextNoJsxIife(rule) => rule.run_info(),
             Self::EslintParityLaststanceReactNextNoJsxWithoutReturn(rule) => rule.run_info(),
             Self::EslintParityLaststanceReactNextNoMissingButtonType(rule) => rule.run_info(),
+            Self::EslintParityLaststanceReactNextNoUseReducer(rule) => rule.run_info(),
             Self::EslintParityLaststanceReactNextPreferStableContextValue(rule) => rule.run_info(),
         }
     }
@@ -21667,6 +21704,9 @@ pub static ESLINT_PARITY_RULES: std::sync::LazyLock<Vec<RuleEnum>> =
             ),
             RuleEnum::EslintParityLaststanceReactNextNoMissingButtonType(
                 EslintParityLaststanceReactNextNoMissingButtonType::default(),
+            ),
+            RuleEnum::EslintParityLaststanceReactNextNoUseReducer(
+                EslintParityLaststanceReactNextNoUseReducer::default(),
             ),
             RuleEnum::EslintParityLaststanceReactNextPreferStableContextValue(
                 EslintParityLaststanceReactNextPreferStableContextValue::default(),
