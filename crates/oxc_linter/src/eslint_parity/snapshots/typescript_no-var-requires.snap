@@ -1,0 +1,22 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+1:11-1:25 Require statement not part of import statement.
+1:17-1:33 Require statement not part of import statement.
+1:13-1:27 Require statement not part of import statement.
+1:11-1:27 Require statement not part of import statement.
+1:13-1:38 Require statement not part of import statement.
+1:16-1:28 Require statement not part of import statement.
+1:18-1:39 Require statement not part of import statement.
+1:11-1:27 Require statement not part of import statement.
+1:19-1:33 Require statement not part of import statement.
+1:18-1:39 Require statement not part of import statement.
+2:39-2:58 Require statement not part of import statement.
+1:13-1:34 Require statement not part of import statement.
+1:17-1:31 Require statement not part of import statement.
+1:13-1:38 Require statement not part of import statement.
+1:11-1:25 Require statement not part of import statement.
+1:13-1:29 Require statement not part of import statement.
+3:27-3:46 Require statement not part of import statement.
+1:13-1:38 Require statement not part of import statement.
+1:13-1:39 Require statement not part of import statement.
