@@ -2268,6 +2268,7 @@ pub enum RuleEnum {
         EslintParityTypescriptExplicitModuleBoundaryTypes,
     ),
     EslintParityTypescriptInitDeclarations(EslintParityTypescriptInitDeclarations),
+    EslintParityTypescriptMaxParams(EslintParityTypescriptMaxParams),
     EslintParityTypescriptMemberOrdering(EslintParityTypescriptMemberOrdering),
     EslintParityTypescriptNoInvalidThis(EslintParityTypescriptNoInvalidThis),
     EslintParityTypescriptNoTypeAlias(EslintParityTypescriptNoTypeAlias),
@@ -3526,48 +3527,49 @@ const ESLINT_PARITY_TYPESCRIPT_EXPLICIT_FUNCTION_RETURN_TYPE_ID: usize = 1182usi
 const ESLINT_PARITY_TYPESCRIPT_EXPLICIT_MEMBER_ACCESSIBILITY_ID: usize = 1183usize;
 const ESLINT_PARITY_TYPESCRIPT_EXPLICIT_MODULE_BOUNDARY_TYPES_ID: usize = 1184usize;
 const ESLINT_PARITY_TYPESCRIPT_INIT_DECLARATIONS_ID: usize = 1185usize;
-const ESLINT_PARITY_TYPESCRIPT_MEMBER_ORDERING_ID: usize = 1186usize;
-const ESLINT_PARITY_TYPESCRIPT_NO_INVALID_THIS_ID: usize = 1187usize;
-const ESLINT_PARITY_TYPESCRIPT_NO_TYPE_ALIAS_ID: usize = 1188usize;
-const ESLINT_PARITY_TYPESCRIPT_REQUIRE_TYPES_EXPORTS_ID: usize = 1189usize;
-const ESLINT_PARITY_TYPESCRIPT_SORT_TYPE_CONSTITUENTS_ID: usize = 1190usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_ACCESS_STATE_IN_SETSTATE_ID: usize = 1191usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_ARRAY_INDEX_KEY_ID: usize = 1192usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_COUNT_ID: usize = 1193usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_FOR_EACH_ID: usize = 1194usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_MAP_ID: usize = 1195usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_ONLY_ID: usize = 1196usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_TO_ARRAY_ID: usize = 1197usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_CLASS_COMPONENT_ID: usize = 1198usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_CLONE_ELEMENT_ID: usize = 1199usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_COMPONENT_WILL_MOUNT_ID: usize = 1200usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_COMPONENT_WILL_RECEIVE_PROPS_ID: usize = 1201usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_COMPONENT_WILL_UPDATE_ID: usize = 1202usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_CONTEXT_PROVIDER_ID: usize = 1203usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_CREATE_REF_ID: usize = 1204usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_DIRECT_MUTATION_STATE_ID: usize = 1205usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_DUPLICATE_KEY_ID: usize = 1206usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_FORWARD_REF_ID: usize = 1207usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_MISSING_COMPONENT_DISPLAY_NAME_ID: usize = 1208usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_MISSING_CONTEXT_DISPLAY_NAME_ID: usize = 1209usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_MISSING_KEY_ID: usize = 1210usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_MISUSED_CAPTURE_OWNER_STACK_ID: usize = 1211usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_NESTED_COMPONENT_DEFINITIONS_ID: usize = 1212usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_NESTED_LAZY_COMPONENT_DECLARATIONS_ID: usize = 1213usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_SET_STATE_IN_COMPONENT_DID_MOUNT_ID: usize = 1214usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_SET_STATE_IN_COMPONENT_DID_UPDATE_ID: usize = 1215usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_SET_STATE_IN_COMPONENT_WILL_UPDATE_ID: usize = 1216usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_UNNECESSARY_USE_PREFIX_ID: usize = 1217usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_UNSAFE_COMPONENT_WILL_MOUNT_ID: usize = 1218usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_UNSAFE_COMPONENT_WILL_RECEIVE_PROPS_ID: usize = 1219usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_UNSAFE_COMPONENT_WILL_UPDATE_ID: usize = 1220usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_UNSTABLE_CONTEXT_VALUE_ID: usize = 1221usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_UNSTABLE_DEFAULT_PROPS_ID: usize = 1222usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_UNUSED_CLASS_COMPONENT_MEMBERS_ID: usize = 1223usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_UNUSED_STATE_ID: usize = 1224usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_USE_CONTEXT_ID: usize = 1225usize;
+const ESLINT_PARITY_TYPESCRIPT_MAX_PARAMS_ID: usize = 1186usize;
+const ESLINT_PARITY_TYPESCRIPT_MEMBER_ORDERING_ID: usize = 1187usize;
+const ESLINT_PARITY_TYPESCRIPT_NO_INVALID_THIS_ID: usize = 1188usize;
+const ESLINT_PARITY_TYPESCRIPT_NO_TYPE_ALIAS_ID: usize = 1189usize;
+const ESLINT_PARITY_TYPESCRIPT_REQUIRE_TYPES_EXPORTS_ID: usize = 1190usize;
+const ESLINT_PARITY_TYPESCRIPT_SORT_TYPE_CONSTITUENTS_ID: usize = 1191usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_ACCESS_STATE_IN_SETSTATE_ID: usize = 1192usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_ARRAY_INDEX_KEY_ID: usize = 1193usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_COUNT_ID: usize = 1194usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_FOR_EACH_ID: usize = 1195usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_MAP_ID: usize = 1196usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_ONLY_ID: usize = 1197usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_TO_ARRAY_ID: usize = 1198usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_CLASS_COMPONENT_ID: usize = 1199usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_CLONE_ELEMENT_ID: usize = 1200usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_COMPONENT_WILL_MOUNT_ID: usize = 1201usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_COMPONENT_WILL_RECEIVE_PROPS_ID: usize = 1202usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_COMPONENT_WILL_UPDATE_ID: usize = 1203usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_CONTEXT_PROVIDER_ID: usize = 1204usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_CREATE_REF_ID: usize = 1205usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_DIRECT_MUTATION_STATE_ID: usize = 1206usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_DUPLICATE_KEY_ID: usize = 1207usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_FORWARD_REF_ID: usize = 1208usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_MISSING_COMPONENT_DISPLAY_NAME_ID: usize = 1209usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_MISSING_CONTEXT_DISPLAY_NAME_ID: usize = 1210usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_MISSING_KEY_ID: usize = 1211usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_MISUSED_CAPTURE_OWNER_STACK_ID: usize = 1212usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_NESTED_COMPONENT_DEFINITIONS_ID: usize = 1213usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_NESTED_LAZY_COMPONENT_DECLARATIONS_ID: usize = 1214usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_SET_STATE_IN_COMPONENT_DID_MOUNT_ID: usize = 1215usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_SET_STATE_IN_COMPONENT_DID_UPDATE_ID: usize = 1216usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_SET_STATE_IN_COMPONENT_WILL_UPDATE_ID: usize = 1217usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_UNNECESSARY_USE_PREFIX_ID: usize = 1218usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_UNSAFE_COMPONENT_WILL_MOUNT_ID: usize = 1219usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_UNSAFE_COMPONENT_WILL_RECEIVE_PROPS_ID: usize = 1220usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_UNSAFE_COMPONENT_WILL_UPDATE_ID: usize = 1221usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_UNSTABLE_CONTEXT_VALUE_ID: usize = 1222usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_UNSTABLE_DEFAULT_PROPS_ID: usize = 1223usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_UNUSED_CLASS_COMPONENT_MEMBERS_ID: usize = 1224usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_UNUSED_STATE_ID: usize = 1225usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_USE_CONTEXT_ID: usize = 1226usize;
 const UPSTREAM_RULE_COUNT: usize = 889usize;
-static RULE_NAMES: [&str; 1226usize] = [
+static RULE_NAMES: [&str; 1227usize] = [
     ImportConsistentTypeSpecifierStyle::NAME,
     ImportDefault::NAME,
     ImportExport::NAME,
@@ -4754,6 +4756,7 @@ static RULE_NAMES: [&str; 1226usize] = [
     EslintParityTypescriptExplicitMemberAccessibility::NAME,
     EslintParityTypescriptExplicitModuleBoundaryTypes::NAME,
     EslintParityTypescriptInitDeclarations::NAME,
+    EslintParityTypescriptMaxParams::NAME,
     EslintParityTypescriptMemberOrdering::NAME,
     EslintParityTypescriptNoInvalidThis::NAME,
     EslintParityTypescriptNoTypeAlias::NAME,
@@ -6578,6 +6581,7 @@ impl RuleEnum {
             Self::EslintParityTypescriptInitDeclarations(_) => {
                 ESLINT_PARITY_TYPESCRIPT_INIT_DECLARATIONS_ID
             }
+            Self::EslintParityTypescriptMaxParams(_) => ESLINT_PARITY_TYPESCRIPT_MAX_PARAMS_ID,
             Self::EslintParityTypescriptMemberOrdering(_) => {
                 ESLINT_PARITY_TYPESCRIPT_MEMBER_ORDERING_ID
             }
@@ -8543,6 +8547,7 @@ impl RuleEnum {
             Self::EslintParityTypescriptInitDeclarations(_) => {
                 EslintParityTypescriptInitDeclarations::CATEGORY
             }
+            Self::EslintParityTypescriptMaxParams(_) => EslintParityTypescriptMaxParams::CATEGORY,
             Self::EslintParityTypescriptMemberOrdering(_) => {
                 EslintParityTypescriptMemberOrdering::CATEGORY
             }
@@ -10404,6 +10409,7 @@ impl RuleEnum {
             Self::EslintParityTypescriptInitDeclarations(_) => {
                 EslintParityTypescriptInitDeclarations::FIX
             }
+            Self::EslintParityTypescriptMaxParams(_) => EslintParityTypescriptMaxParams::FIX,
             Self::EslintParityTypescriptMemberOrdering(_) => {
                 EslintParityTypescriptMemberOrdering::FIX
             }
@@ -12683,6 +12689,9 @@ impl RuleEnum {
             }
             Self::EslintParityTypescriptInitDeclarations(_) => {
                 EslintParityTypescriptInitDeclarations::documentation()
+            }
+            Self::EslintParityTypescriptMaxParams(_) => {
+                EslintParityTypescriptMaxParams::documentation()
             }
             Self::EslintParityTypescriptMemberOrdering(_) => {
                 EslintParityTypescriptMemberOrdering::documentation()
@@ -16682,6 +16691,10 @@ impl RuleEnum {
                 EslintParityTypescriptInitDeclarations::config_schema(generator)
                     .or_else(|| EslintParityTypescriptInitDeclarations::schema(generator))
             }
+            Self::EslintParityTypescriptMaxParams(_) => {
+                EslintParityTypescriptMaxParams::config_schema(generator)
+                    .or_else(|| EslintParityTypescriptMaxParams::schema(generator))
+            }
             Self::EslintParityTypescriptMemberOrdering(_) => {
                 EslintParityTypescriptMemberOrdering::config_schema(generator)
                     .or_else(|| EslintParityTypescriptMemberOrdering::schema(generator))
@@ -18510,6 +18523,7 @@ impl RuleEnum {
             Self::EslintParityTypescriptInitDeclarations(_) => {
                 EslintParityTypescriptInitDeclarations::PLUGIN
             }
+            Self::EslintParityTypescriptMaxParams(_) => EslintParityTypescriptMaxParams::PLUGIN,
             Self::EslintParityTypescriptMemberOrdering(_) => {
                 EslintParityTypescriptMemberOrdering::PLUGIN
             }
@@ -20429,6 +20443,9 @@ impl RuleEnum {
                     EslintParityTypescriptInitDeclarations::from_configuration(value)?,
                 ))
             }
+            Self::EslintParityTypescriptMaxParams(_) => Ok(Self::EslintParityTypescriptMaxParams(
+                EslintParityTypescriptMaxParams::from_configuration(value)?,
+            )),
             Self::EslintParityTypescriptMemberOrdering(_) => {
                 Ok(Self::EslintParityTypescriptMemberOrdering(
                     EslintParityTypescriptMemberOrdering::from_configuration(value)?,
@@ -21731,6 +21748,7 @@ impl RuleEnum {
             Self::EslintParityTypescriptExplicitMemberAccessibility(rule) => rule.run(node, ctx),
             Self::EslintParityTypescriptExplicitModuleBoundaryTypes(rule) => rule.run(node, ctx),
             Self::EslintParityTypescriptInitDeclarations(rule) => rule.run(node, ctx),
+            Self::EslintParityTypescriptMaxParams(rule) => rule.run(node, ctx),
             Self::EslintParityTypescriptMemberOrdering(rule) => rule.run(node, ctx),
             Self::EslintParityTypescriptNoInvalidThis(rule) => rule.run(node, ctx),
             Self::EslintParityTypescriptNoTypeAlias(rule) => rule.run(node, ctx),
@@ -23022,6 +23040,7 @@ impl RuleEnum {
             Self::EslintParityTypescriptExplicitMemberAccessibility(rule) => rule.run_once(ctx),
             Self::EslintParityTypescriptExplicitModuleBoundaryTypes(rule) => rule.run_once(ctx),
             Self::EslintParityTypescriptInitDeclarations(rule) => rule.run_once(ctx),
+            Self::EslintParityTypescriptMaxParams(rule) => rule.run_once(ctx),
             Self::EslintParityTypescriptMemberOrdering(rule) => rule.run_once(ctx),
             Self::EslintParityTypescriptNoInvalidThis(rule) => rule.run_once(ctx),
             Self::EslintParityTypescriptNoTypeAlias(rule) => rule.run_once(ctx),
@@ -24337,6 +24356,7 @@ impl RuleEnum {
             Self::EslintParityTypescriptExplicitMemberAccessibility(rule) => rule.should_run(ctx),
             Self::EslintParityTypescriptExplicitModuleBoundaryTypes(rule) => rule.should_run(ctx),
             Self::EslintParityTypescriptInitDeclarations(rule) => rule.should_run(ctx),
+            Self::EslintParityTypescriptMaxParams(rule) => rule.should_run(ctx),
             Self::EslintParityTypescriptMemberOrdering(rule) => rule.should_run(ctx),
             Self::EslintParityTypescriptNoInvalidThis(rule) => rule.should_run(ctx),
             Self::EslintParityTypescriptNoTypeAlias(rule) => rule.should_run(ctx),
@@ -26186,6 +26206,7 @@ impl RuleEnum {
             Self::EslintParityTypescriptInitDeclarations(_) => {
                 EslintParityTypescriptInitDeclarations::FLAGS
             }
+            Self::EslintParityTypescriptMaxParams(_) => EslintParityTypescriptMaxParams::FLAGS,
             Self::EslintParityTypescriptMemberOrdering(_) => {
                 EslintParityTypescriptMemberOrdering::FLAGS
             }
@@ -28157,6 +28178,7 @@ impl RuleEnum {
             Self::EslintParityTypescriptInitDeclarations(_) => {
                 EslintParityTypescriptInitDeclarations::VERSION
             }
+            Self::EslintParityTypescriptMaxParams(_) => EslintParityTypescriptMaxParams::VERSION,
             Self::EslintParityTypescriptMemberOrdering(_) => {
                 EslintParityTypescriptMemberOrdering::VERSION
             }
@@ -30023,6 +30045,7 @@ impl RuleEnum {
             Self::EslintParityTypescriptInitDeclarations(_) => {
                 EslintParityTypescriptInitDeclarations::INFO
             }
+            Self::EslintParityTypescriptMaxParams(_) => EslintParityTypescriptMaxParams::INFO,
             Self::EslintParityTypescriptMemberOrdering(_) => {
                 EslintParityTypescriptMemberOrdering::INFO
             }
@@ -31360,6 +31383,7 @@ impl RuleEnum {
             Self::EslintParityTypescriptExplicitMemberAccessibility(rule) => rule.types_info(),
             Self::EslintParityTypescriptExplicitModuleBoundaryTypes(rule) => rule.types_info(),
             Self::EslintParityTypescriptInitDeclarations(rule) => rule.types_info(),
+            Self::EslintParityTypescriptMaxParams(rule) => rule.types_info(),
             Self::EslintParityTypescriptMemberOrdering(rule) => rule.types_info(),
             Self::EslintParityTypescriptNoInvalidThis(rule) => rule.types_info(),
             Self::EslintParityTypescriptNoTypeAlias(rule) => rule.types_info(),
@@ -32612,6 +32636,7 @@ impl RuleEnum {
             Self::EslintParityTypescriptExplicitMemberAccessibility(rule) => rule.run_info(),
             Self::EslintParityTypescriptExplicitModuleBoundaryTypes(rule) => rule.run_info(),
             Self::EslintParityTypescriptInitDeclarations(rule) => rule.run_info(),
+            Self::EslintParityTypescriptMaxParams(rule) => rule.run_info(),
             Self::EslintParityTypescriptMemberOrdering(rule) => rule.run_info(),
             Self::EslintParityTypescriptNoInvalidThis(rule) => rule.run_info(),
             Self::EslintParityTypescriptNoTypeAlias(rule) => rule.run_info(),
@@ -34460,6 +34485,7 @@ pub static ESLINT_PARITY_RULES: std::sync::LazyLock<Vec<RuleEnum>> =
             RuleEnum::EslintParityTypescriptInitDeclarations(
                 EslintParityTypescriptInitDeclarations::default(),
             ),
+            RuleEnum::EslintParityTypescriptMaxParams(EslintParityTypescriptMaxParams::default()),
             RuleEnum::EslintParityTypescriptMemberOrdering(
                 EslintParityTypescriptMemberOrdering::default(),
             ),
@@ -35181,6 +35207,8 @@ pub use crate::eslint_parity::rules::typescript::explicit_member_accessibility::
 pub use crate::eslint_parity::rules::typescript::explicit_module_boundary_types::ExplicitModuleBoundaryTypes as EslintParityTypescriptExplicitModuleBoundaryTypes;
 #[rustfmt::skip]
 pub use crate::eslint_parity::rules::typescript::init_declarations::InitDeclarations as EslintParityTypescriptInitDeclarations;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::typescript::max_params::MaxParams as EslintParityTypescriptMaxParams;
 #[rustfmt::skip]
 pub use crate::eslint_parity::rules::typescript::member_ordering::MemberOrdering as EslintParityTypescriptMemberOrdering;
 #[rustfmt::skip]

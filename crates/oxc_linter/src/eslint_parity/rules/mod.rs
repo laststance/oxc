@@ -319,6 +319,7 @@ pub(crate) mod typescript {
     pub mod explicit_member_accessibility;
     pub mod explicit_module_boundary_types;
     pub mod init_declarations;
+    pub mod max_params;
     pub mod member_ordering;
     pub mod no_invalid_this;
     pub mod no_type_alias;
