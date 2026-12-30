@@ -5819,6 +5819,19 @@ impl RuleRunner for crate::eslint_parity::rules::eslint::block_spacing::BlockSpa
     const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::Run;
 }
 
+impl RuleRunner for crate::eslint_parity::rules::eslint::brace_style::BraceStyle {
+    const NODE_TYPES: Option<&AstTypesBitset> = Some(&AstTypesBitset::from_types(&[
+        AstType::BlockStatement,
+        AstType::ClassBody,
+        AstType::FunctionBody,
+        AstType::IfStatement,
+        AstType::StaticBlock,
+        AstType::SwitchStatement,
+        AstType::TryStatement,
+    ]));
+    const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::Run;
+}
+
 impl RuleRunner for crate::eslint_parity::rules::eslint::comma_spacing::CommaSpacing {
     const NODE_TYPES: Option<&AstTypesBitset> = None;
     const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::RunOnce;
