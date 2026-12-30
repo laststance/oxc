@@ -7,7 +7,7 @@ use serde::Deserialize;
 
 use oxc_ast::{
     AstKind,
-    ast::{BindingPattern, Expression, FunctionType, SwitchCase},
+    ast::{BindingPattern, Expression, FunctionType, Statement, SwitchCase},
 };
 use oxc_parser::{Kind, Token};
 use oxc_span::{GetSpan, Span};
@@ -407,4 +407,22 @@ pub fn member_expression<'a>(node: &AstNode<'a>, ctx: &LintContext<'a>) -> Optio
 pub fn is_parenthesised(source_code: &SourceCode<'_>, span: Span) -> bool {
     source_code.token_before(span.start).is_some_and(|token| token.kind() == Kind::LParen)
         && source_code.token_after(span.end).is_some_and(|token| token.kind() == Kind::RParen)
+}
+
+/// Whether an `else` behind the statement would belong to an `if` inside of it.
+///
+/// `curly` and `no-lonely-if` call it before they ask to remove the braces of a block.
+pub fn has_unsafe_if(statement: &Statement) -> bool {
+    match statement {
+        Statement::IfStatement(statement) => {
+            statement.alternate.as_ref().is_none_or(|alternate| has_unsafe_if(alternate))
+        }
+        Statement::ForStatement(statement) => has_unsafe_if(&statement.body),
+        Statement::ForInStatement(statement) => has_unsafe_if(&statement.body),
+        Statement::ForOfStatement(statement) => has_unsafe_if(&statement.body),
+        Statement::LabeledStatement(statement) => has_unsafe_if(&statement.body),
+        Statement::WithStatement(statement) => has_unsafe_if(&statement.body),
+        Statement::WhileStatement(statement) => has_unsafe_if(&statement.body),
+        _ => false,
+    }
 }

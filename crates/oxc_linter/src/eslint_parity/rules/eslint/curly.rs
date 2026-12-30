@@ -15,7 +15,9 @@ use crate::{
     context::LintContext,
     eslint_parity::{
         SourceCode,
-        utils::{eslint_spacing::can_tokens_be_adjacent, estree::nodes_at},
+        utils::{
+            eslint_blocks::has_unsafe_if, eslint_spacing::can_tokens_be_adjacent, estree::nodes_at,
+        },
     },
     rule::{Rule, TupleRuleConfig},
 };
@@ -106,22 +108,6 @@ fn is_one_liner(statement: &Statement, source_code: &SourceCode) -> bool {
         || source_code.first_token(statement.span()).is_some_and(|first| {
             last_line(statement.span(), source_code) == Some(source_code.line_of(first.start()))
         })
-}
-
-/// Whether an `else` behind the statement would belong to an `if` inside of it.
-fn has_unsafe_if(statement: &Statement) -> bool {
-    match statement {
-        Statement::IfStatement(statement) => {
-            statement.alternate.as_ref().is_none_or(|alternate| has_unsafe_if(alternate))
-        }
-        Statement::ForStatement(statement) => has_unsafe_if(&statement.body),
-        Statement::ForInStatement(statement) => has_unsafe_if(&statement.body),
-        Statement::ForOfStatement(statement) => has_unsafe_if(&statement.body),
-        Statement::LabeledStatement(statement) => has_unsafe_if(&statement.body),
-        Statement::WithStatement(statement) => has_unsafe_if(&statement.body),
-        Statement::WhileStatement(statement) => has_unsafe_if(&statement.body),
-        _ => false,
-    }
 }
 
 /// Whether the braces around the only statement of a block cannot go.
