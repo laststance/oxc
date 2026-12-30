@@ -248,6 +248,9 @@ pub(crate) mod laststance_react_next {
 pub(crate) mod nextjs {
     pub mod no_location_assign_relative_destination;
 }
+pub(crate) mod react_you_might_not_need_an_effect {
+    pub mod no_external_store_subscription;
+}
 pub(crate) mod sort_keys_custom_order {
     pub mod export_object_keys;
     pub mod import_object_keys;
