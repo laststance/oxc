@@ -7248,6 +7248,11 @@ impl RuleRunner for crate::eslint_parity::rules::eslint::no_unused_labels::NoUnu
     const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::Run;
 }
 
+impl RuleRunner for crate::eslint_parity::rules::eslint::no_unused_private_class_members::NoUnusedPrivateClassMembers {
+    const NODE_TYPES: Option<&AstTypesBitset> = None;
+    const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::RunOnce;
+}
+
 impl RuleRunner
     for crate::eslint_parity::rules::eslint::no_useless_assignment::NoUselessAssignment
 {
