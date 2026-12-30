@@ -20,6 +20,9 @@ if [ "${2:-}" != "--continue" ]; then
     crates/oxc_linter/src/eslint_parity/{rules,utils}/mod.rs \
     crates/oxc_linter/src/{rule,lib}.rs crates/oxc_linter/src/{config,context,service} |
     grep -vE 'counterexamples/|not-supported' | xargs git checkout HEAD --
+  # Recorded cases and snapshots are written again below, so either side will do
+  git diff --name-only --diff-filter=U |
+    grep -E 'eslint_parity/(cases|snapshots)/' | xargs -I{} sh -c 'git checkout --theirs -- "{}" && git add -- "{}"' || true
 fi
 if git diff --name-only --diff-filter=U | grep -q .; then
   echo "resolve by hand, then run this again with --continue:"
