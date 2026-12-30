@@ -30,7 +30,7 @@ pub const LINT_THREAD_STACK_SIZE: usize = 64 << 20;
 
 pub use accepted_errors::is_accepted_by_typescript_eslint;
 pub use disable_comments::DisableComments;
-pub use file_cache::{FileCache, MarkEffect};
+pub use file_cache::FileCache;
 pub use source_code::SourceCode;
 
 /// Finds the rule that a config entry means.
@@ -64,6 +64,16 @@ pub fn find_import_x_rule(rule_name: &str, eslint_parity: bool) -> Option<&'stat
     let upstream =
         || RULES.iter().find(|rule| rule.name() == rule_name && rule.plugin_name() == "import");
     if eslint_parity { own().or_else(upstream) } else { upstream().or_else(own) }
+}
+
+/// Whether the rule calls `LintContext::mark_variable_as_used`.
+///
+/// The linter runs these before all others, because `no-unused-vars` reads the marks. ESLint gets the
+/// same order by reporting unused variables at the end of the file.
+pub fn marks_variables(rule: &RuleEnum) -> bool {
+    rule.is_eslint_parity()
+        && rule.plugin_name() == "react"
+        && matches!(rule.name(), "jsx-uses-react" | "jsx-uses-vars")
 }
 
 /// Finds the ESLint parity version of an upstream rule, if there is one.

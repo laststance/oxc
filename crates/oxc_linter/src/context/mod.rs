@@ -9,7 +9,7 @@ use oxc_ast::ast::IdentifierReference;
 use oxc_cfg::ControlFlowGraph;
 use oxc_diagnostics::{OxcDiagnostic, Severity};
 use oxc_semantic::{IsGlobalReference, Semantic};
-use oxc_span::Span;
+use oxc_span::{GetSpan, Span};
 use oxc_type_aware::TypeServices;
 
 #[cfg(debug_assertions)]
@@ -19,11 +19,11 @@ use crate::{
     config::{GlobalValue, plugins::plugin_display_name},
     disable_directives::DisableDirectives,
     eslint_parity::{
-        MarkEffect, SourceCode,
+        SourceCode,
         utils::{
             react::React,
             react_you_might_not_need_an_effect::EffectIndex,
-            scope_manager::{ScopeKind, ScopeManager},
+            scope_manager::{ScopeKind, ScopeManager, Variable},
         },
     },
     fixer::{Fix, FixKind, Message, PossibleFixes, RuleFix, RuleFixer},
@@ -160,7 +160,8 @@ impl<'a> LintContext<'a> {
     /// `sourceCode.markVariableAsUsed(name, node)`: marks the nearest variable of that name.
     ///
     /// Rules that see a use which scope analysis does not, such as `react/jsx-uses-react`, call
-    /// it. `no-unused-vars` then does not report the variable.
+    /// it, and `eslint_parity::marks_variables` lists them. `no-unused-vars` then does not report
+    /// the variable.
     pub fn mark_variable_as_used(&self, name: &str, node: &crate::AstNode<'a>) {
         let scopes = self.scope_manager();
         let scope = scopes.scope_of(node.id(), self);
@@ -172,30 +173,22 @@ impl<'a> LintContext<'a> {
             return;
         }
         if let Some(identifier) = variable.identifiers.first() {
-            self.parent.eslint_parity_cache().mark_variable_as_used(identifier.span.start);
+            let marked_at = node.span().start;
+            self.parent
+                .eslint_parity_cache()
+                .mark_variable_as_used(identifier.span.start, marked_at);
         }
     }
 
-    /// Says which variables a report of `no-unused-vars` depends on.
+    /// Whether a rule marked the variable because of code before `end`. ESLint calls this
+    /// `variable.eslintUsed`.
     ///
-    /// The rule calls it for each report, because the report can point at the last assignment and
-    /// not at the declaration. Another rule can mark one of the variables with
-    /// [`Self::mark_variable_as_used`], before or after that.
-    ///
-    /// @param `report_start` - Where the report starts.
-    /// @param `declared_at` - Where the first declaration of each variable starts.
-    /// @param `effect` - What a mark does to the report.
-    pub fn tie_report_to_variables(
-        &self,
-        report_start: u32,
-        declared_at: impl IntoIterator<Item = u32>,
-        effect: MarkEffect,
-    ) {
-        self.parent.eslint_parity_cache().tie_report_to_variables(
-            report_start,
-            declared_at,
-            effect,
-        );
+    /// Rules that mark variables run first. A rule that ESLint runs while it walks the file passes
+    /// where it is, `no-unused-vars` passes `u32::MAX`.
+    pub fn is_marked_as_used(&self, variable: &Variable<'_>, end: u32) -> bool {
+        variable.identifiers.first().is_some_and(|identifier| {
+            self.parent.eslint_parity_cache().is_marked_as_used(identifier.span.start, end)
+        })
     }
 
     /// Get the file as ESTree JSON, for `esquery::EsTree`. All rules share one copy per file.

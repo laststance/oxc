@@ -528,16 +528,14 @@ impl<'a> ContextHost<'a> {
         ));
     }
 
-    /// Drops the `no-unused-vars` reports that are wrong because a rule marked a variable as used.
+    /// Drops the reports of upstream's `no-unused-vars` for variables that a rule marked as used.
     ///
-    /// The linter calls it after all rules ran on a script block, so the order of the rules does
-    /// not matter. `LintContext::tie_report_to_variables` says which variables a report is about.
+    /// Upstream's rule cannot read the marks. The parity versions do, so the linter only calls this
+    /// for the other one, after all rules ran on a script block.
     pub(crate) fn drop_reports_of_used_variables(&self) {
         let sub_host = self.current_sub_host();
         let cache = &sub_host.eslint_parity;
-        if !cache.has_marks_to_apply() {
-            return;
-        }
+        // Its reports are labeled where the variable is declared
         let offset = sub_host.source_text_offset;
         self.diagnostics.borrow_mut().retain(|message| {
             message.error.code.number.as_deref() != Some("no-unused-vars")
@@ -546,8 +544,13 @@ impl<'a> ContextHost<'a> {
                     .span
                     .start
                     .checked_sub(offset)
-                    .is_some_and(|start| cache.is_dropped_by_marks(start))
+                    .is_some_and(|start| cache.is_marked_as_used(start, u32::MAX))
         });
+    }
+
+    /// Whether a rule marked a variable of the current script block as used.
+    pub(crate) fn has_used_variables(&self) -> bool {
+        self.current_sub_host().eslint_parity.has_used_variables()
     }
 
     /// Take ownership of all diagnostics collected during linting.

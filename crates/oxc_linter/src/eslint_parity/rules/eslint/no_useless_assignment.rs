@@ -197,7 +197,9 @@ impl<'a> Checker<'_, 'a> {
     }
 
     /// Whether the rule can follow every use of the variable.
-    fn is_tracked(&self, index: VariableIndex, path: &Path) -> bool {
+    ///
+    /// @param `end` - Where the assignment ends. Uses that another rule marks count from there on.
+    fn is_tracked(&self, index: VariableIndex, end: u32, path: &Path) -> bool {
         let variable = &self.scopes.variables[index];
         let kind = self.scopes.scopes[variable.scope].kind;
         if kind == ScopeKind::Global
@@ -206,10 +208,11 @@ impl<'a> Checker<'_, 'a> {
             return false;
         }
         self.path_scope(variable.scope) == Some(path.scope)
+            && !self.ctx.is_marked_as_used(variable, end)
             && !(kind == ScopeKind::Module && is_exported(variable, self.scopes, self.ctx))
     }
 
-    fn add_assignments(&mut self, names: &Names<'a>, expression: Option<Span>) {
+    fn add_assignments(&mut self, names: &Names<'a>, expression: Option<Span>, end: u32) {
         let Some(path) = self.paths.last() else { return };
         // Nothing reaches this code
         if path.current.is_empty() {
@@ -219,7 +222,7 @@ impl<'a> Checker<'_, 'a> {
             let scope = self.scopes.scope_of(*node, self.ctx);
             let Some(index) = self.scopes.variable_by_name(scope, name) else { continue };
             let Some(path) = self.paths.last() else { return };
-            if !self.is_tracked(index, path) {
+            if !self.is_tracked(index, end, path) {
                 continue;
             }
             let segments = path.current.clone();
@@ -431,7 +434,7 @@ impl<'a> CodePathRule<'a> for Checker<'_, 'a> {
             }
             _ => return,
         };
-        self.add_assignments(&names, expression);
+        self.add_assignments(&names, expression, node.span().end);
     }
 }
 
