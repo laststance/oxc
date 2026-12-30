@@ -1,0 +1,83 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+1:29-1:43 Expected to return a value in method 'get'.
+1:11-1:16 Expected to return a value in getter 'a'.
+1:33-1:39 Expected to return a value in getter 'b'.
+1:43-1:48 Expected getter 'c' to always return a value.
+1:227-1:232 Expected getter 'h' to always return a value.
+1:268-1:273 Expected to return a value in getter 'i'.
+1:310-1:317 Expected to return a value in getter 'j'.
+2:11-2:23 Expected to return a value in static getter 'k'.
+2:37-2:44 Expected to return a value in getter.
+3:33-3:47 Expected to return a value in method 'get'.
+3:101-3:104 Expected method 'get' to always return a value.
+3:160-3:167 Expected to return a value in method 'get'.
+3:216-3:239 Expected to return a value in method 'get'.
+1:38-1:52 Expected to return a value in method 'get'.
+1:13-1:20 Expected to return a value in getter 'bar'.
+1:13-1:20 Expected getter 'bar' to always return a value.
+1:40-1:54 Expected to return a value in method 'get'.
+1:37-1:42 Expected to return a value in method 'get'.
+1:32-1:46 Expected to return a value in method 'get'.
+1:39-1:53 Expected method 'get' to always return a value.
+1:13-1:20 Expected getter 'bar' to always return a value.
+1:37-1:58 Expected to return a value in method 'get'.
+1:13-1:20 Expected to return a value in getter 'bar'.
+1:25-1:32 Expected to return a value in getter 'bar'.
+1:37-1:51 Expected to return a value in method 'get'.
+1:29-1:42 Expected to return a value in method 'get'.
+1:13-1:20 Expected to return a value in getter 'bar'.
+1:37-1:40 Expected to return a value in method 'get'.
+1:38-1:52 Expected to return a value in method 'get'.
+1:38-1:52 Expected to return a value in method 'get'.
+1:39-1:53 Expected to return a value in method 'get'.
+1:11-1:16 Expected to return a value in getter 'a'.
+1:43-1:48 Expected getter 'c' to always return a value.
+1:227-1:232 Expected getter 'h' to always return a value.
+1:268-1:273 Expected to return a value in getter 'i'.
+2:11-2:23 Expected to return a value in static getter 'k'.
+2:37-2:44 Expected to return a value in getter.
+3:33-3:47 Expected to return a value in method 'get'.
+3:101-3:104 Expected method 'get' to always return a value.
+3:160-3:167 Expected to return a value in method 'get'.
+3:216-3:239 Expected to return a value in method 'get'.
+1:37-1:51 Expected to return a value in method 'get'.
+2:3-3:4 Expected to return a value in static getter 'bar'.
+1:13-1:20 Expected to return a value in getter 'bar'.
+1:29-1:34 Expected to return a value in method 'get'.
+1:11-1:16 Expected to return a value in getter 'a'.
+1:33-1:39 Expected to return a value in getter 'b'.
+1:43-1:48 Expected getter 'c' to always return a value.
+1:227-1:232 Expected getter 'h' to always return a value.
+1:268-1:273 Expected to return a value in getter 'i'.
+1:310-1:317 Expected to return a value in getter 'j'.
+2:11-2:23 Expected to return a value in static getter 'k'.
+2:37-2:44 Expected to return a value in getter.
+3:33-3:47 Expected to return a value in method 'get'.
+3:101-3:104 Expected method 'get' to always return a value.
+3:160-3:167 Expected to return a value in method 'get'.
+3:216-3:239 Expected to return a value in method 'get'.
+1:37-1:51 Expected method 'get' to always return a value.
+1:37-1:51 Expected to return a value in method 'get'.
+1:13-1:20 Expected to return a value in getter 'bar'.
+1:13-1:20 Expected getter 'bar' to always return a value.
+1:13-1:20 Expected getter 'bar' to always return a value.
+1:39-1:53 Expected to return a value in method 'get'.
+1:11-1:16 Expected to return a value in getter 'a'.
+1:33-1:39 Expected to return a value in getter 'b'.
+1:43-1:48 Expected getter 'c' to always return a value.
+1:227-1:232 Expected getter 'h' to always return a value.
+1:268-1:273 Expected to return a value in getter 'i'.
+1:310-1:317 Expected to return a value in getter 'j'.
+2:11-2:23 Expected to return a value in static getter 'k'.
+2:37-2:44 Expected to return a value in getter.
+3:33-3:47 Expected to return a value in method 'get'.
+3:101-3:104 Expected method 'get' to always return a value.
+3:160-3:167 Expected to return a value in method 'get'.
+3:216-3:239 Expected to return a value in method 'get'.
+1:29-1:32 Expected to return a value in method 'get'.
+1:38-1:52 Expected to return a value in method 'get'.
+1:40-1:54 Expected to return a value in method 'get'.
+1:13-2:6 Expected to return a value in getter 'bar'.
+1:13-1:20 Expected to return a value in getter 'bar'.
