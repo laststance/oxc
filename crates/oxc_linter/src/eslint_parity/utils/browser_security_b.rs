@@ -771,3 +771,14 @@ pub fn jsx_text<'a>(literal: &'a StringLiteral<'a>) -> Cow<'a, str> {
     decoded.push_str(rest);
     Cow::Owned(decoded)
 }
+
+/// What `node.value` is for a string literal in an ESTree tree.
+///
+/// Rules that listen to `Literal` call it, because only a JSX attribute decodes entities.
+pub fn literal_value<'a>(literal: &'a StringLiteral<'a>, semantic: &Semantic<'a>) -> Cow<'a, str> {
+    if matches!(semantic.nodes().parent_kind(literal.node_id.get()), AstKind::JSXAttribute(_)) {
+        jsx_text(literal)
+    } else {
+        js_text(literal.value)
+    }
+}

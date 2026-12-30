@@ -5833,6 +5833,17 @@ impl RuleRunner for crate::eslint_parity::rules::browser_security::no_invalid_sr
 }
 
 impl RuleRunner
+    for crate::eslint_parity::rules::browser_security::no_password_in_url::NoPasswordInUrl
+{
+    const NODE_TYPES: Option<&AstTypesBitset> = Some(&AstTypesBitset::from_types(&[
+        AstType::BinaryExpression,
+        AstType::StringLiteral,
+        AstType::TemplateLiteral,
+    ]));
+    const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::Run;
+}
+
+impl RuleRunner
     for crate::eslint_parity::rules::browser_security::no_sensitive_cookie_js::NoSensitiveCookieJs
 {
     const NODE_TYPES: Option<&AstTypesBitset> =

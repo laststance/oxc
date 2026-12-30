@@ -5,6 +5,7 @@ pub(crate) mod browser_security {
     pub mod no_allow_arbitrary_loads;
     pub mod no_cookie_auth_tokens;
     pub mod no_invalid_sri_integrity;
+    pub mod no_password_in_url;
     pub mod no_sensitive_cookie_js;
     pub mod require_cookie_secure_attrs;
     pub mod require_subresource_integrity;
