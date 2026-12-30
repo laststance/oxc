@@ -259,6 +259,7 @@ pub(crate) mod react {
     pub mod jsx_equals_spacing;
     pub mod jsx_filename_extension;
     pub mod jsx_first_prop_new_line;
+    pub mod jsx_fragments;
     pub mod jsx_indent;
     pub mod jsx_indent_props;
     pub mod jsx_max_props_per_line;
