@@ -7,6 +7,7 @@ use serde::Deserialize;
 
 use oxc_ast::{
     AstKind,
+    Comment,
     ast::{
         Argument, AssignmentTarget, ChainElement, Class, Expression,
         ForStatementInit, ForStatementLeft, MemberExpression, MethodDefinitionType, PropertyKey,
@@ -521,7 +522,7 @@ impl<'a, 'c> Checker<'a, 'c> {
             _ => false,
         };
         let tokens = self.source_code.tokens_in(parent.span());
-        tokens.get(1).filter(|_| is_second_token).map(|token| token.start())
+        tokens.get(1).filter(|_| is_second_token).map(Token::start)
     }
 
     /// Whether at least `times` pairs of parentheses surround the node.
@@ -740,7 +741,7 @@ impl<'a, 'c> Checker<'a, 'c> {
                 // `(new A)()` calls the result of `new A`
                 || (matches!(callee.kind(), AstKind::NewExpression(_))
                     && !self.is_new_with_parens(callee)
-                    && !(is_new && !self.is_new_with_parens(node)))
+                    && (!is_new || self.is_new_with_parens(node)))
                 // `new (a().b)()` creates an `a().b`
                 || (is_new && is_member(callee.kind()) && contains_call(callee.kind()))
                 // `(a?.b)()` throws if `a` is missing
@@ -980,7 +981,7 @@ impl<'a, 'c> Checker<'a, 'c> {
         let Some(pattern) = &self.options.allow_parens_after_comment_pattern else { return false };
         let Some(paren) = self.source_code.token_before(node.span().start) else { return false };
         let last = self.source_code.comments_before(paren.start()).last();
-        let value = last.map(|comment| comment.content_span()).or_else(|| {
+        let value = last.map(Comment::content_span).or_else(|| {
             // The original counts the `#!` line as a comment
             let hashbang = self.source_code.hashbang()?;
             let is_first = self.source_code.token_before(paren.start()).is_none();
@@ -1052,15 +1053,22 @@ impl<'a, 'c> Checker<'a, 'c> {
             (TokenType::Punctuator, right) if text(left) == "/" => {
                 !matches!(right, TokenType::Block | TokenType::Line | TokenType::RegularExpression)
             }
-            (TokenType::Punctuator, _) | (_, TokenType::Punctuator) => true,
-            (TokenType::StringOrTemplate, _) | (_, TokenType::StringOrTemplate) => true,
-            (left, TokenType::Numeric)
-                if left != TokenType::Numeric && text(right).starts_with('.') =>
-            {
-                true
+            (
+                TokenType::Punctuator | TokenType::StringOrTemplate | TokenType::Block,
+                _,
+            )
+            | (
+                _,
+                TokenType::Punctuator
+                | TokenType::StringOrTemplate
+                | TokenType::Block
+                | TokenType::Line
+                | TokenType::PrivateIdentifier,
+            ) => true,
+            // `a.5` stays a name and a number, `1.5` does not stay two numbers
+            (left, TokenType::Numeric) => {
+                left != TokenType::Numeric && text(right).starts_with('.')
             }
-            (TokenType::Block, _) | (_, TokenType::Block | TokenType::Line) => true,
-            (_, TokenType::PrivateIdentifier) => true,
             _ => false,
         }
     }
@@ -1253,7 +1261,7 @@ fn is_member(kind: AstKind) -> bool {
     member_object(kind).is_some()
 }
 
-fn member_object<'a, 'b>(kind: AstKind<'a>) -> Option<&'a Expression<'a>> {
+fn member_object<'a>(kind: AstKind<'a>) -> Option<&'a Expression<'a>> {
     match kind {
         AstKind::ComputedMemberExpression(member) => Some(&member.object),
         AstKind::StaticMemberExpression(member) => Some(&member.object),

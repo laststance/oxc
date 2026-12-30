@@ -324,13 +324,18 @@ impl Checker<'_, '_> {
         self.source_code.column_of(self.tree.span(node).start) as f64
     }
 
+    /// Width of a number of levels.
+    fn width_of(&self, levels: u32) -> f64 {
+        self.indent_size * f64::from(levels)
+    }
+
     fn is_single_line(&self, node: EstreeId) -> Option<bool> {
         let last = self.source_code.last_token(self.tree.span(node))?;
         Some(self.first_line(node) == self.line_of(last.end()))
     }
 
-    /// Levels of a declarator, or `NaN` for kinds such as `using` that the options do not know.
-    fn variable_levels(&self, declaration: EstreeId) -> f64 {
+    /// Indentation of a declarator, or `NaN` for kinds such as `using` that no option names.
+    fn variable_width(&self, declaration: EstreeId) -> f64 {
         let levels = match self.options.variable_declarator {
             Some(VariableIndent::All(levels)) => {
                 VariableKinds { var: Some(levels), r#let: Some(levels), r#const: Some(levels) }
@@ -344,7 +349,7 @@ impl Checker<'_, '_> {
             "const" => levels.r#const,
             _ => return f64::NAN,
         };
-        f64::from(levels.unwrap_or(1))
+        self.width_of(levels.unwrap_or(1))
     }
 
     /// Closest ancestor of one type. The search ends at `Program` and at the types in `stop_at`.
@@ -412,11 +417,10 @@ impl Checker<'_, '_> {
         let text = self.source_code.text_of(Span::new(start, token.end()));
         // Without any other character, the original leaves out the last one
         let end = text.find(|char| char != ' ' && char != '\t').unwrap_or(text.len() - 1);
-        let count = |wanted: u8| {
-            let count = text.as_bytes()[..end].iter().filter(|byte| **byte == wanted).count();
-            u32::try_from(count).unwrap_or(u32::MAX)
+        let count = |wanted| {
+            u32::try_from(text[..end].matches(wanted).count()).unwrap_or(u32::MAX)
         };
-        let (spaces, tabs) = (count(b' '), count(b'\t'));
+        let (spaces, tabs) = (count(' '), count('\t'));
         let (good, bad) = if self.is_tab { (tabs, spaces) } else { (spaces, tabs) };
         Some(LineIndent { spaces, tabs, good: f64::from(good), bad })
     }
@@ -563,7 +567,7 @@ impl Checker<'_, '_> {
             }
             LevelsOrFirst::Levels(levels) => {
                 let indent = self.indent_of(self.node(node), false)?.good;
-                self.check_list(node, name, 0, indent + self.indent_size * f64::from(levels))
+                self.check_list(node, name, 0, indent + self.width_of(levels))
             }
         }
     }
@@ -591,11 +595,11 @@ impl Checker<'_, '_> {
             (_, "FunctionDeclaration") => self.options.function_declaration.body.unwrap_or(1),
             _ => 1,
         };
-        let offset = f64::from(levels) * self.indent_size;
+        let offset = self.width_of(levels);
         indent += offset;
         let declarator = self.ancestor(node, "VariableDeclarator", &[]);
         if let Some(declaration) = self.is_in_var_on_top(node, declarator) {
-            indent += self.indent_size * self.variable_levels(declaration);
+            indent += self.variable_width(declaration);
         }
         self.check_list(node, "body", 0, indent)?;
         self.check_last_line(node, indent - offset)
@@ -674,12 +678,12 @@ impl Checker<'_, '_> {
 
         let of_declaration = self
             .is_in_var_on_top(node, declarator)
-            .map_or(0.0, |declaration| self.indent_size * self.variable_levels(declaration));
+            .map_or(0.0, |declaration| self.variable_width(declaration));
         let elements_indent = match indent.unwrap_or(LevelsOrFirst::Levels(1)) {
             LevelsOrFirst::First(_) => {
                 self.tree.nodes(node, name).next().map_or(0.0, |first| self.column_of(first))
             }
-            LevelsOrFirst::Levels(levels) => node_indent + self.indent_size * f64::from(levels),
+            LevelsOrFirst::Levels(levels) => node_indent + self.width_of(levels),
         };
         self.check_list(node, name, 0, elements_indent + of_declaration)?;
 
@@ -705,7 +709,7 @@ impl Checker<'_, '_> {
                 // Only the first declarator gets the levels, the others have them already
                 let declaration = self.tree.parent(parent)?;
                 if declarator == self.tree.nodes(declaration, "declarations").next() {
-                    indent += self.indent_size * self.variable_levels(declaration);
+                    indent += self.variable_width(declaration);
                 }
             }
             "ObjectExpression" | "ArrayExpression" => {
@@ -723,7 +727,7 @@ impl Checker<'_, '_> {
                 if !is_level_set {
                     match levels.unwrap_or(LevelsOrFirst::Levels(1)) {
                         LevelsOrFirst::Levels(levels) => {
-                            indent += self.indent_size * f64::from(levels);
+                            indent += self.width_of(levels);
                         }
                         LevelsOrFirst::First(_) => indent = self.column_of(first?),
                     }
@@ -731,7 +735,7 @@ impl Checker<'_, '_> {
             }
             "CallExpression" | "NewExpression" => match self.options.call_expression.arguments {
                 Some(LevelsOrFirst::Levels(levels)) => {
-                    indent += self.indent_size * f64::from(levels);
+                    indent += self.width_of(levels);
                 }
                 Some(LevelsOrFirst::First(_)) => {
                     let mut arguments = self.tree.nodes(parent, "arguments");
@@ -759,7 +763,7 @@ impl Checker<'_, '_> {
         }
         let last = *elements.last()?;
         let indent = self.indent_of(self.node(node), false)?.good;
-        let elements_indent = indent + self.indent_size * self.variable_levels(node);
+        let elements_indent = indent + self.variable_width(node);
         for element in elements {
             self.check_target(self.node(element), elements_indent)?;
         }
@@ -789,7 +793,7 @@ impl Checker<'_, '_> {
             return None;
         }
         let indent =
-            self.indent_of(self.node(node), false)?.good + self.indent_size * f64::from(levels);
+            self.indent_of(self.node(node), false)?.good + self.width_of(levels);
         let property = self.child(node, "property")?;
         self.check_target(self.node(property), indent)?;
         let dot = self.source_code.token_before(self.tree.span(property).start)?;
@@ -807,7 +811,7 @@ impl Checker<'_, '_> {
         {
             return *indent;
         }
-        let indent = switch_indent + self.indent_size * f64::from(self.options.switch_case);
+        let indent = switch_indent + self.width_of(self.options.switch_case);
         self.case_indents.borrow_mut().insert(line, indent);
         indent
     }
@@ -817,7 +821,12 @@ impl Checker<'_, '_> {
         let Some(argument) = self.child(node, "argument") else { return false };
         let text = self.source_code.text_of(self.tree.span(node));
         // The original removes the first place with this text, even one inside `return`
-        let text = text.replacen(self.source_code.text_of(self.tree.span(argument)), "", 1);
+        let Some((before, after)) =
+            text.split_once(self.source_code.text_of(self.tree.span(argument)))
+        else {
+            return false;
+        };
+        let text = format!("{before}{after}");
         text.strip_prefix("return")
             .map(|rest| rest.trim_start_matches(is_whitespace))
             .and_then(|rest| rest.strip_prefix('('))

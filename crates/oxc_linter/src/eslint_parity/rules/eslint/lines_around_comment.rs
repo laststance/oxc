@@ -9,7 +9,7 @@ use oxc_ast::{
 };
 use oxc_diagnostics::OxcDiagnostic;
 use oxc_macros::declare_oxc_lint;
-use oxc_parser::Kind;
+use oxc_parser::{Kind, Token};
 use oxc_span::{GetSpan, Span};
 
 use crate::{
@@ -245,8 +245,9 @@ impl LinesAroundComment {
             .chain(comments)
             .filter(|comment| comment.before || comment.after)
             .filter(|FoundComment { value, .. }| {
-                !(config.apply_default_ignore_patterns && is_tool_comment(value))
-                    && !config.ignore_pattern.as_ref().is_some_and(|regex| regex.is_match(value))
+                let is_ignored = (config.apply_default_ignore_patterns && is_tool_comment(value))
+                    || config.ignore_pattern.as_ref().is_some_and(|regex| regex.is_match(value));
+                !is_ignored
             })
             .collect()
     }
@@ -307,7 +308,7 @@ impl Place {
         let mut container = container_of(node.kind());
         match node.kind() {
             AstKind::StaticBlock(_) => {
-                start = source_code.token_after_of(start, Kind::LCurly).map_or(start, |t| t.start());
+                start = source_code.token_after_of(start, Kind::LCurly).map_or(start, Token::start);
                 // A comment between `static` and `{` is not inside the block
                 if comment.start < start {
                     container = None;
@@ -315,7 +316,7 @@ impl Place {
             }
             AstKind::SwitchStatement(statement) => {
                 let end = statement.discriminant.without_parentheses().span().end;
-                start = source_code.token_after_of(end, Kind::LCurly).map_or(start, |t| t.start());
+                start = source_code.token_after_of(end, Kind::LCurly).map_or(start, Token::start);
             }
             _ => {}
         }

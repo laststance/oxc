@@ -1,3 +1,4 @@
+use cow_utils::CowUtils;
 use schemars::JsonSchema;
 use serde::Deserialize;
 
@@ -66,9 +67,9 @@ impl Rule for JsxQuotes {
     fn run<'a>(&self, node: &AstNode<'a>, ctx: &LintContext<'a>) {
         let AstKind::JSXAttribute(attribute) = node.kind() else { return };
         let Some(JSXAttributeValue::StringLiteral(literal)) = &attribute.value else { return };
-        let (quote, other, description) = match self.0 {
-            Mode::PreferDouble => ('"', '\'', "singlequote"),
-            Mode::PreferSingle => ('\'', '"', "doublequote"),
+        let (quote, quote_text, other, description) = match self.0 {
+            Mode::PreferDouble => ('"', "\"", "'", "singlequote"),
+            Mode::PreferSingle => ('\'', "'", "\"", "doublequote"),
         };
         let raw = ctx.source_range(literal.span);
         let inner = &raw[1..raw.len() - 1];
@@ -81,7 +82,7 @@ impl Rule for JsxQuotes {
         ctx.diagnostic_with_fix(
             OxcDiagnostic::warn(format!("Unexpected usage of {description}."))
                 .with_label(literal.span),
-            |fixer| fixer.replace(literal.span, raw.replace(other, quote.encode_utf8(&mut [0; 4]))),
+            |fixer| fixer.replace(literal.span, raw.cow_replace(other, quote_text).into_owned()),
         );
     }
 }

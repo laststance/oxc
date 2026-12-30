@@ -321,10 +321,9 @@ impl StructSerializer for NodeBuilder<'_> {
         }
         node.fields = (fields.len(), fields.len() + own.len());
         fields.extend(open_fields.drain(self.first_field..));
-        for index in node.fields.0..node.fields.1 {
-            let value = fields[index].1;
-            let children = match &value {
-                Value::Node(_) => std::slice::from_ref(&value),
+        for (_, value) in &fields[node.fields.0..node.fields.1] {
+            let children = match value {
+                Value::Node(_) => std::slice::from_ref(value),
                 Value::List(start, end) => &items[*start..*end],
                 Value::Primitive(..) => &[],
             };

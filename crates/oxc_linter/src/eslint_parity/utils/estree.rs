@@ -1,4 +1,4 @@
-use oxc_ast::AstKind;
+use oxc_ast::{AstKind, ast::BindingPattern};
 use oxc_span::{GetSpan, Span};
 
 use crate::{AstNode, context::LintContext};
@@ -39,48 +39,30 @@ fn to_estree_node<'a, 'c>(
     offset: u32,
 ) -> &'c AstNode<'a> {
     let mut node = node;
-    loop {
-        match node.kind() {
-            AstKind::ParenthesizedExpression(_)
-            | AstKind::FormalParameters(_)
-            | AstKind::WithClause(_) => node = ctx.nodes().parent_node(node.id()),
-            // The offset lies between a pattern and its type annotation, which ESTree puts
-            // inside the pattern
-            AstKind::FormalParameter(_)
-            | AstKind::CatchParameter(_)
-            | AstKind::VariableDeclarator(_) => {
-                let pattern = match node.kind() {
-                    AstKind::FormalParameter(parameter) => &parameter.pattern,
-                    AstKind::CatchParameter(parameter) => &parameter.pattern,
-                    AstKind::VariableDeclarator(declarator) => &declarator.id,
-                    _ => unreachable!(),
-                };
-                let start = pattern.span().start;
-                let is_inside = annotation_of(node.kind())
-                    .is_some_and(|annotation| (start..annotation.end).contains(&offset));
-                return if is_inside {
-                    ctx.nodes()
-                        .iter()
-                        .skip(node.id().index() + 1)
-                        .find(|child| child.span() == pattern.span())
-                        .unwrap_or(node)
-                } else {
-                    node
-                };
-            }
-            _ => return node,
-        }
+    while matches!(
+        node.kind(),
+        AstKind::ParenthesizedExpression(_) | AstKind::FormalParameters(_) | AstKind::WithClause(_)
+    ) {
+        node = ctx.nodes().parent_node(node.id());
     }
+    // Between a pattern and its type annotation, ESTree is still inside the pattern
+    if let Some((pattern, annotation)) = annotated_pattern(node.kind())
+        && (pattern.span().start..annotation.end).contains(&offset)
+    {
+        return ctx.nodes().get_node(pattern.node_id());
+    }
+    node
 }
 
-fn annotation_of(kind: AstKind) -> Option<Span> {
-    match kind {
-        AstKind::VariableDeclarator(declarator) => declarator.type_annotation.as_ref(),
-        AstKind::FormalParameter(parameter) => parameter.type_annotation.as_ref(),
-        AstKind::CatchParameter(parameter) => parameter.type_annotation.as_ref(),
-        _ => None,
-    }
-    .map(|annotation| annotation.span)
+/// Pattern and type annotation, which Oxc keeps side by side and ESTree keeps in one node.
+fn annotated_pattern<'a>(kind: AstKind<'a>) -> Option<(&'a BindingPattern<'a>, Span)> {
+    let (pattern, annotation) = match kind {
+        AstKind::VariableDeclarator(declarator) => (&declarator.id, &declarator.type_annotation),
+        AstKind::FormalParameter(parameter) => (&parameter.pattern, &parameter.type_annotation),
+        AstKind::CatchParameter(parameter) => (&parameter.pattern, &parameter.type_annotation),
+        _ => return None,
+    };
+    annotation.as_ref().map(|annotation| (pattern, annotation.span))
 }
 
 /// Span of a node in ESTree, where a pattern reaches to the end of its type annotation.
@@ -89,6 +71,6 @@ pub fn estree_span<'a>(ctx: &LintContext<'a>, node: &AstNode<'a>) -> Span {
     if !matches!(node.kind(), AstKind::ObjectPattern(_) | AstKind::ArrayPattern(_)) {
         return span;
     }
-    annotation_of(ctx.nodes().parent_kind(node.id()))
-        .map_or(span, |annotation| Span::new(span.start, annotation.end))
+    annotated_pattern(ctx.nodes().parent_kind(node.id()))
+        .map_or(span, |(_, annotation)| Span::new(span.start, annotation.end))
 }
