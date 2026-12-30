@@ -13,6 +13,7 @@ pub use crate::eslint_parity::rules::eslint::array_element_newline::ArrayElement
 pub use crate::eslint_parity::rules::eslint::comma_dangle::CommaDangle as EslintParityEslintCommaDangle;
 pub use crate::eslint_parity::rules::eslint::comma_style::CommaStyle as EslintParityEslintCommaStyle;
 pub use crate::eslint_parity::rules::eslint::computed_property_spacing::ComputedPropertySpacing as EslintParityEslintComputedPropertySpacing;
+pub use crate::eslint_parity::rules::eslint::function_paren_newline::FunctionParenNewline as EslintParityEslintFunctionParenNewline;
 pub use crate::eslint_parity::rules::eslint::keyword_spacing::KeywordSpacing as EslintParityEslintKeywordSpacing;
 pub use crate::eslint_parity::rules::eslint::no_debugger::NoDebugger as EslintParityEslintNoDebugger;
 pub use crate::eslint_parity::rules::eslint::object_curly_newline::ObjectCurlyNewline as EslintParityEslintObjectCurlyNewline;
@@ -1830,6 +1831,7 @@ pub enum RuleEnum {
     EslintParityEslintCommaDangle(EslintParityEslintCommaDangle),
     EslintParityEslintCommaStyle(EslintParityEslintCommaStyle),
     EslintParityEslintComputedPropertySpacing(EslintParityEslintComputedPropertySpacing),
+    EslintParityEslintFunctionParenNewline(EslintParityEslintFunctionParenNewline),
     EslintParityEslintKeywordSpacing(EslintParityEslintKeywordSpacing),
     EslintParityEslintNoDebugger(EslintParityEslintNoDebugger),
     EslintParityEslintObjectCurlyNewline(EslintParityEslintObjectCurlyNewline),
@@ -2737,18 +2739,19 @@ const ESLINT_PARITY_ESLINT_ARRAY_ELEMENT_NEWLINE_ID: usize = 891usize;
 const ESLINT_PARITY_ESLINT_COMMA_DANGLE_ID: usize = 892usize;
 const ESLINT_PARITY_ESLINT_COMMA_STYLE_ID: usize = 893usize;
 const ESLINT_PARITY_ESLINT_COMPUTED_PROPERTY_SPACING_ID: usize = 894usize;
-const ESLINT_PARITY_ESLINT_KEYWORD_SPACING_ID: usize = 895usize;
-const ESLINT_PARITY_ESLINT_NO_DEBUGGER_ID: usize = 896usize;
-const ESLINT_PARITY_ESLINT_OBJECT_CURLY_NEWLINE_ID: usize = 897usize;
-const ESLINT_PARITY_ESLINT_OBJECT_CURLY_SPACING_ID: usize = 898usize;
-const ESLINT_PARITY_ESLINT_QUOTE_PROPS_ID: usize = 899usize;
-const ESLINT_PARITY_ESLINT_QUOTES_ID: usize = 900usize;
-const ESLINT_PARITY_ESLINT_REST_SPREAD_SPACING_ID: usize = 901usize;
-const ESLINT_PARITY_ESLINT_SEMI_ID: usize = 902usize;
-const ESLINT_PARITY_ESLINT_SPACE_IN_PARENS_ID: usize = 903usize;
-const ESLINT_PARITY_ESLINT_SPACE_UNARY_OPS_ID: usize = 904usize;
-const ESLINT_PARITY_ESLINT_SPACED_COMMENT_ID: usize = 905usize;
-static RULE_NAMES: [&str; 906usize] = [
+const ESLINT_PARITY_ESLINT_FUNCTION_PAREN_NEWLINE_ID: usize = 895usize;
+const ESLINT_PARITY_ESLINT_KEYWORD_SPACING_ID: usize = 896usize;
+const ESLINT_PARITY_ESLINT_NO_DEBUGGER_ID: usize = 897usize;
+const ESLINT_PARITY_ESLINT_OBJECT_CURLY_NEWLINE_ID: usize = 898usize;
+const ESLINT_PARITY_ESLINT_OBJECT_CURLY_SPACING_ID: usize = 899usize;
+const ESLINT_PARITY_ESLINT_QUOTE_PROPS_ID: usize = 900usize;
+const ESLINT_PARITY_ESLINT_QUOTES_ID: usize = 901usize;
+const ESLINT_PARITY_ESLINT_REST_SPREAD_SPACING_ID: usize = 902usize;
+const ESLINT_PARITY_ESLINT_SEMI_ID: usize = 903usize;
+const ESLINT_PARITY_ESLINT_SPACE_IN_PARENS_ID: usize = 904usize;
+const ESLINT_PARITY_ESLINT_SPACE_UNARY_OPS_ID: usize = 905usize;
+const ESLINT_PARITY_ESLINT_SPACED_COMMENT_ID: usize = 906usize;
+static RULE_NAMES: [&str; 907usize] = [
     ImportConsistentTypeSpecifierStyle::NAME,
     ImportDefault::NAME,
     ImportExport::NAME,
@@ -3644,6 +3647,7 @@ static RULE_NAMES: [&str; 906usize] = [
     EslintParityEslintCommaDangle::NAME,
     EslintParityEslintCommaStyle::NAME,
     EslintParityEslintComputedPropertySpacing::NAME,
+    EslintParityEslintFunctionParenNewline::NAME,
     EslintParityEslintKeywordSpacing::NAME,
     EslintParityEslintNoDebugger::NAME,
     EslintParityEslintObjectCurlyNewline::NAME,
@@ -4703,6 +4707,9 @@ impl RuleEnum {
             Self::EslintParityEslintCommaStyle(_) => ESLINT_PARITY_ESLINT_COMMA_STYLE_ID,
             Self::EslintParityEslintComputedPropertySpacing(_) => {
                 ESLINT_PARITY_ESLINT_COMPUTED_PROPERTY_SPACING_ID
+            }
+            Self::EslintParityEslintFunctionParenNewline(_) => {
+                ESLINT_PARITY_ESLINT_FUNCTION_PAREN_NEWLINE_ID
             }
             Self::EslintParityEslintKeywordSpacing(_) => ESLINT_PARITY_ESLINT_KEYWORD_SPACING_ID,
             Self::EslintParityEslintNoDebugger(_) => ESLINT_PARITY_ESLINT_NO_DEBUGGER_ID,
@@ -5821,6 +5828,9 @@ impl RuleEnum {
             Self::EslintParityEslintComputedPropertySpacing(_) => {
                 EslintParityEslintComputedPropertySpacing::CATEGORY
             }
+            Self::EslintParityEslintFunctionParenNewline(_) => {
+                EslintParityEslintFunctionParenNewline::CATEGORY
+            }
             Self::EslintParityEslintKeywordSpacing(_) => EslintParityEslintKeywordSpacing::CATEGORY,
             Self::EslintParityEslintNoDebugger(_) => EslintParityEslintNoDebugger::CATEGORY,
             Self::EslintParityEslintObjectCurlyNewline(_) => {
@@ -6867,6 +6877,9 @@ impl RuleEnum {
             Self::EslintParityEslintCommaStyle(_) => EslintParityEslintCommaStyle::FIX,
             Self::EslintParityEslintComputedPropertySpacing(_) => {
                 EslintParityEslintComputedPropertySpacing::FIX
+            }
+            Self::EslintParityEslintFunctionParenNewline(_) => {
+                EslintParityEslintFunctionParenNewline::FIX
             }
             Self::EslintParityEslintKeywordSpacing(_) => EslintParityEslintKeywordSpacing::FIX,
             Self::EslintParityEslintNoDebugger(_) => EslintParityEslintNoDebugger::FIX,
@@ -8212,6 +8225,9 @@ impl RuleEnum {
             Self::EslintParityEslintCommaStyle(_) => EslintParityEslintCommaStyle::documentation(),
             Self::EslintParityEslintComputedPropertySpacing(_) => {
                 EslintParityEslintComputedPropertySpacing::documentation()
+            }
+            Self::EslintParityEslintFunctionParenNewline(_) => {
+                EslintParityEslintFunctionParenNewline::documentation()
             }
             Self::EslintParityEslintKeywordSpacing(_) => {
                 EslintParityEslintKeywordSpacing::documentation()
@@ -10831,6 +10847,10 @@ impl RuleEnum {
                 EslintParityEslintComputedPropertySpacing::config_schema(generator)
                     .or_else(|| EslintParityEslintComputedPropertySpacing::schema(generator))
             }
+            Self::EslintParityEslintFunctionParenNewline(_) => {
+                EslintParityEslintFunctionParenNewline::config_schema(generator)
+                    .or_else(|| EslintParityEslintFunctionParenNewline::schema(generator))
+            }
             Self::EslintParityEslintKeywordSpacing(_) => {
                 EslintParityEslintKeywordSpacing::config_schema(generator)
                     .or_else(|| EslintParityEslintKeywordSpacing::schema(generator))
@@ -11777,6 +11797,9 @@ impl RuleEnum {
             Self::EslintParityEslintCommaStyle(_) => EslintParityEslintCommaStyle::PLUGIN,
             Self::EslintParityEslintComputedPropertySpacing(_) => {
                 EslintParityEslintComputedPropertySpacing::PLUGIN
+            }
+            Self::EslintParityEslintFunctionParenNewline(_) => {
+                EslintParityEslintFunctionParenNewline::PLUGIN
             }
             Self::EslintParityEslintKeywordSpacing(_) => EslintParityEslintKeywordSpacing::PLUGIN,
             Self::EslintParityEslintNoDebugger(_) => EslintParityEslintNoDebugger::PLUGIN,
@@ -12935,6 +12958,11 @@ impl RuleEnum {
                     EslintParityEslintComputedPropertySpacing::from_configuration(value)?,
                 ))
             }
+            Self::EslintParityEslintFunctionParenNewline(_) => {
+                Ok(Self::EslintParityEslintFunctionParenNewline(
+                    EslintParityEslintFunctionParenNewline::from_configuration(value)?,
+                ))
+            }
             Self::EslintParityEslintKeywordSpacing(_) => {
                 Ok(Self::EslintParityEslintKeywordSpacing(
                     EslintParityEslintKeywordSpacing::from_configuration(value)?,
@@ -13913,6 +13941,7 @@ impl RuleEnum {
             Self::EslintParityEslintCommaDangle(rule) => rule.run(node, ctx),
             Self::EslintParityEslintCommaStyle(rule) => rule.run(node, ctx),
             Self::EslintParityEslintComputedPropertySpacing(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintFunctionParenNewline(rule) => rule.run(node, ctx),
             Self::EslintParityEslintKeywordSpacing(rule) => rule.run(node, ctx),
             Self::EslintParityEslintNoDebugger(rule) => rule.run(node, ctx),
             Self::EslintParityEslintObjectCurlyNewline(rule) => rule.run(node, ctx),
@@ -14836,6 +14865,7 @@ impl RuleEnum {
             Self::EslintParityEslintCommaDangle(rule) => rule.run_once(ctx),
             Self::EslintParityEslintCommaStyle(rule) => rule.run_once(ctx),
             Self::EslintParityEslintComputedPropertySpacing(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintFunctionParenNewline(rule) => rule.run_once(ctx),
             Self::EslintParityEslintKeywordSpacing(rule) => rule.run_once(ctx),
             Self::EslintParityEslintNoDebugger(rule) => rule.run_once(ctx),
             Self::EslintParityEslintObjectCurlyNewline(rule) => rule.run_once(ctx),
@@ -15757,6 +15787,7 @@ impl RuleEnum {
             Self::EslintParityEslintCommaDangle(rule) => rule.should_run(ctx),
             Self::EslintParityEslintCommaStyle(rule) => rule.should_run(ctx),
             Self::EslintParityEslintComputedPropertySpacing(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintFunctionParenNewline(rule) => rule.should_run(ctx),
             Self::EslintParityEslintKeywordSpacing(rule) => rule.should_run(ctx),
             Self::EslintParityEslintNoDebugger(rule) => rule.should_run(ctx),
             Self::EslintParityEslintObjectCurlyNewline(rule) => rule.should_run(ctx),
@@ -16821,6 +16852,9 @@ impl RuleEnum {
             Self::EslintParityEslintCommaStyle(_) => EslintParityEslintCommaStyle::FLAGS,
             Self::EslintParityEslintComputedPropertySpacing(_) => {
                 EslintParityEslintComputedPropertySpacing::FLAGS
+            }
+            Self::EslintParityEslintFunctionParenNewline(_) => {
+                EslintParityEslintFunctionParenNewline::FLAGS
             }
             Self::EslintParityEslintKeywordSpacing(_) => EslintParityEslintKeywordSpacing::FLAGS,
             Self::EslintParityEslintNoDebugger(_) => EslintParityEslintNoDebugger::FLAGS,
@@ -17945,6 +17979,9 @@ impl RuleEnum {
             Self::EslintParityEslintComputedPropertySpacing(_) => {
                 EslintParityEslintComputedPropertySpacing::VERSION
             }
+            Self::EslintParityEslintFunctionParenNewline(_) => {
+                EslintParityEslintFunctionParenNewline::VERSION
+            }
             Self::EslintParityEslintKeywordSpacing(_) => EslintParityEslintKeywordSpacing::VERSION,
             Self::EslintParityEslintNoDebugger(_) => EslintParityEslintNoDebugger::VERSION,
             Self::EslintParityEslintObjectCurlyNewline(_) => {
@@ -18997,6 +19034,9 @@ impl RuleEnum {
             Self::EslintParityEslintComputedPropertySpacing(_) => {
                 EslintParityEslintComputedPropertySpacing::INFO
             }
+            Self::EslintParityEslintFunctionParenNewline(_) => {
+                EslintParityEslintFunctionParenNewline::INFO
+            }
             Self::EslintParityEslintKeywordSpacing(_) => EslintParityEslintKeywordSpacing::INFO,
             Self::EslintParityEslintNoDebugger(_) => EslintParityEslintNoDebugger::INFO,
             Self::EslintParityEslintObjectCurlyNewline(_) => {
@@ -19918,6 +19958,7 @@ impl RuleEnum {
             Self::EslintParityEslintCommaDangle(rule) => rule.types_info(),
             Self::EslintParityEslintCommaStyle(rule) => rule.types_info(),
             Self::EslintParityEslintComputedPropertySpacing(rule) => rule.types_info(),
+            Self::EslintParityEslintFunctionParenNewline(rule) => rule.types_info(),
             Self::EslintParityEslintKeywordSpacing(rule) => rule.types_info(),
             Self::EslintParityEslintNoDebugger(rule) => rule.types_info(),
             Self::EslintParityEslintObjectCurlyNewline(rule) => rule.types_info(),
@@ -20828,6 +20869,7 @@ impl RuleEnum {
             Self::EslintParityEslintCommaDangle(rule) => rule.run_info(),
             Self::EslintParityEslintCommaStyle(rule) => rule.run_info(),
             Self::EslintParityEslintComputedPropertySpacing(rule) => rule.run_info(),
+            Self::EslintParityEslintFunctionParenNewline(rule) => rule.run_info(),
             Self::EslintParityEslintKeywordSpacing(rule) => rule.run_info(),
             Self::EslintParityEslintNoDebugger(rule) => rule.run_info(),
             Self::EslintParityEslintObjectCurlyNewline(rule) => rule.run_info(),
@@ -21895,6 +21937,9 @@ pub static ESLINT_PARITY_RULES: std::sync::LazyLock<Vec<RuleEnum>> =
             RuleEnum::EslintParityEslintCommaStyle(EslintParityEslintCommaStyle::default()),
             RuleEnum::EslintParityEslintComputedPropertySpacing(
                 EslintParityEslintComputedPropertySpacing::default(),
+            ),
+            RuleEnum::EslintParityEslintFunctionParenNewline(
+                EslintParityEslintFunctionParenNewline::default(),
             ),
             RuleEnum::EslintParityEslintKeywordSpacing(EslintParityEslintKeywordSpacing::default()),
             RuleEnum::EslintParityEslintNoDebugger(EslintParityEslintNoDebugger::default()),

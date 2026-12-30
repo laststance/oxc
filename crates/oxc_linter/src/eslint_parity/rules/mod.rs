@@ -8,6 +8,7 @@ pub(crate) mod eslint {
     pub mod comma_dangle;
     pub mod comma_style;
     pub mod computed_property_spacing;
+    pub mod function_paren_newline;
     pub mod keyword_spacing;
     pub mod no_debugger;
     pub mod object_curly_newline;
