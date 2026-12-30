@@ -191,6 +191,7 @@ pub(crate) mod eslint {
     pub mod no_useless_computed_key;
     pub mod no_useless_concat;
     pub mod no_useless_rename;
+    pub mod no_var;
     pub mod no_whitespace_before_property;
     pub mod nonblock_statement_body_position;
     pub mod object_curly_newline;
