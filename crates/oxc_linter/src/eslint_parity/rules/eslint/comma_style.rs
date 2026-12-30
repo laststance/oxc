@@ -17,7 +17,7 @@ use oxc_span::{GetSpan, Span};
 use crate::{
     AstNode,
     context::LintContext,
-    eslint_parity::{SourceCode, utils::eslint_spacing::pattern_end},
+    eslint_parity::{SourceCode, utils::estree::estree_span},
     rule::{Rule, TupleRuleConfig},
 };
 
@@ -120,7 +120,7 @@ impl Rule for CommaStyle {
         let mut span = node.kind().span();
         // ESTree counts a type annotation as part of a pattern
         if list.node_type == "ArrayPattern" {
-            span.end = pattern_end(node, ctx);
+            span.end = estree_span(ctx, node).end;
         }
         self.check(&list, span, ctx);
     }

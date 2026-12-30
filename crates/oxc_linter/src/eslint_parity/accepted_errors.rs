@@ -32,7 +32,7 @@ const CODES: [&str; 24] = [
 
 /// Parts of messages that name such an error, for the ones without a code or with one that this list
 /// cannot take as a whole.
-const MESSAGES: [&str; 25] = [
+const MESSAGES: [&str; 26] = [
     "' modifier cannot be used with '",
     "' modifier cannot be used with a private identifier",
     "'!' at the end of a type is not valid TypeScript syntax",
@@ -53,6 +53,7 @@ const MESSAGES: [&str; 25] = [
     "Multiple constructor implementations are not allowed",
     "Static and instance elements cannot share the same private name",
     "The operand of a 'delete' operator cannot be a private identifier",
+    "This syntax is reserved in files with the .mts or .cts extension",
     "Type annotation cannot appear on a constructor declaration",
     "expression is only allowed in a generator body",
     "is not allowed in property names",
