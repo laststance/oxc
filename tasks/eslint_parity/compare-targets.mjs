@@ -14,7 +14,7 @@ import { availableParallelism } from "node:os";
 import { join, relative } from "node:path";
 import { parseArgs } from "node:util";
 import { Worker, isMainThread, parentPort, workerData } from "node:worker_threads";
-import { NEEDS_ESLINT_9 } from "./lint-original.mjs";
+import { NEEDS_ESLINT_9, realEnd } from "./lint-original.mjs";
 import { loadRules } from "./original-rules.mjs";
 import { PLUGIN_NAMES } from "./runner-case.mjs";
 
@@ -39,12 +39,15 @@ async function portedRules(name, plugin) {
   });
 }
 
-/** Source files that git tracks, without the ones that are too large. */
+/** Source files that git tracks, without the ones that are too large or that ESLint ignores. */
 function filesOf(folder) {
   const all = execFileSync("git", ["-C", folder, "ls-files", "-z", "--cached", "--others", "--exclude-standard"], { encoding: "utf8", maxBuffer: 1 << 28 })
-    .split("\0").filter((file) => /\.[cm]?[jt]sx?$/.test(file)).map((file) => join(folder, file)).filter((file) => existsSync(file) && statSync(file).isFile());
+    .split("\0").filter((file) => /\.[cm]?[jt]sx?$/.test(file) && !/(^|\/)node_modules\//.test(file)).map((file) => join(folder, file)).filter((file) => existsSync(file) && statSync(file).isFile());
   return { files: all.filter((file) => statSync(file).size <= LARGEST_FILE), skipped: all.filter((file) => statSync(file).size > LARGEST_FILE).length };
 }
+
+/** ESLint does not know `oxlint-` comments. The runner changes them the same way, so both read one text. */
+const readTarget = (file) => readFileSync(file, "utf8").replace(/oxlint-(?=disable|enable)/g, "oxlint_");
 
 /** Lints a share of the files with the original. Runs in a worker thread. */
 async function runOriginalShare({ name, rules, files, folder, share, shares }) {
@@ -71,7 +74,7 @@ async function runOriginalShare({ name, rules, files, folder, share, shares }) {
   const all = configFor(rules);
   const linter = new Linter({ cwd: folder });
   for (let index = share; index < files.length; index += shares) {
-    const text = readFileSync(files[index], "utf8");
+    const text = readTarget(files[index]);
     const lint = (config) => linter.verify(text, config, { filename: files[index] });
     const crashed = [];
     let messages;
@@ -98,7 +101,9 @@ async function runOriginalShare({ name, rules, files, folder, share, shares }) {
         .filter(({ ruleId, message }) => ruleId && !message.startsWith("Definition for rule"))
         .map(({ ruleId, message, line, column, endLine, endColumn, fix, suggestions }) => ({
           rule: plugin ? ruleId.slice(prefix.length + 1) : ruleId,
-          message, line: Math.max(line, 1), column, endLine, endColumn,
+          // A Rust string cannot hold half an emoji, so the port writes its number
+          message: message.replace(/\p{Surrogate}/gu, (half) => `\\u${half.charCodeAt(0).toString(16)}`),
+          line: Math.max(line, 1), column, ...(endLine !== undefined && realEnd(text, { endLine, endColumn })),
           fix: fix ? edit(fix) : null,
           suggestions: (suggestions ?? []).map((suggestion) => edit(suggestion.fix, suggestion.desc)),
         })),
@@ -164,7 +169,7 @@ function subtract(from, other) {
 }
 
 function compareFile(file, folder, want, got) {
-  const source = readFileSync(file, "utf8");
+  const source = readTarget(file);
   const bytes = Buffer.from(source);
   const isAscii = bytes.length === source.length;
   // The Rust side counts bytes, ESLint counts UTF-16 units

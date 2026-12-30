@@ -154,6 +154,7 @@ impl ExtendedConfigCache for Shared {
     }
 }
 
+#[expect(clippy::struct_field_names, reason = "the file it comes from has this name")]
 struct Host {
     host: Arc<dyn CompilerHost>,
     shared: Arc<Shared>,
@@ -394,7 +395,7 @@ fn run_on_large_stack(request: Request, visit: &Visitor<'_>) -> Result<Vec<Confi
     let indexes: FxHashMap<String, usize> = files
         .iter()
         .enumerate()
-        .map(|(index, path)| (tspath::normalize_slashes(path).into(), index))
+        .map(|(index, path)| (tspath::normalize_slashes(path), index))
         .collect();
     let mut names: Vec<&String> = indexes.keys().collect();
     names.sort_unstable();
@@ -505,7 +506,7 @@ fn run_on_large_stack(request: Request, visit: &Visitor<'_>) -> Result<Vec<Confi
             },
         );
         let concurrency = ProgramConcurrency {
-            checkers: rayon_num_threads().map(|n| n as i64),
+            checkers: rayon_num_threads().and_then(|n| i64::try_from(n).ok()),
             multi_program: false,
             min_parallel_round_files: 2,
         };
@@ -578,7 +579,7 @@ fn schedule_programs(
     let explicit = rayon_num_threads();
     if programs.len() <= 1 {
         let concurrency = ProgramConcurrency {
-            checkers: explicit.map(|n| n as i64),
+            checkers: explicit.and_then(|n| i64::try_from(n).ok()),
             multi_program: false,
             min_parallel_round_files: 2,
         };
@@ -611,7 +612,7 @@ fn schedule_programs(
                 base_checkers.min(file_count)
             };
             ProgramConcurrency {
-                checkers: Some(checkers as i64),
+                checkers: i64::try_from(checkers).ok(),
                 multi_program: true,
                 min_parallel_round_files: if shared_pool_contended {
                     SHARED_POOL_MIN_PARALLEL_ROUND
@@ -671,7 +672,7 @@ fn visit_project(
     }
     let config = config.ok_or_else(|| format!("couldn't read tsconfig at {config_path}"))?;
     if !config.errors.is_empty() {
-        return Ok(refuse(config.errors.clone()));
+        return Ok(refuse(config.errors));
     }
     let program = create_program(
         config,
@@ -695,11 +696,8 @@ fn visit_project(
     if program_files.is_empty() {
         return Ok(VisitedProject { errors: Vec::new(), unmatched });
     }
-    let diagnostics = program.0.get_program_diagnostics();
-    if !diagnostics.is_empty() {
-        let errors = diagnostics.into_iter().map(|it| describe_error(it, config_path)).collect();
-        return Ok(VisitedProject { errors, unmatched });
-    }
+    // Options that do not fit together only matter to a compiler, for example `allowJs` without a place
+    // to write to. typescript-eslint does not look at them either.
     visit_files(program.0, &program_files, visit)?;
     Ok(VisitedProject { errors: Vec::new(), unmatched })
 }

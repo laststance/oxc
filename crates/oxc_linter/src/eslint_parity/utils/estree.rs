@@ -2,6 +2,7 @@ use oxc_ast::{
     AstKind,
     ast::{BindingPattern, TSTypeAnnotation},
 };
+use oxc_parser::Kind;
 use oxc_span::{GetSpan, Span};
 
 use crate::{AstNode, context::LintContext};
@@ -28,10 +29,17 @@ pub fn nodes_at<'a, 'c>(ctx: &'c LintContext<'a>, offsets: &[u32]) -> Vec<Option
             *found = Some(node);
         }
     }
+    let decorators = decorators_before_export(ctx);
     offsets
         .iter()
         .zip(found)
-        .map(|(offset, node)| node.map(|node| to_estree_node(ctx, node, *offset)))
+        .map(|(offset, node)| {
+            let outside = decorators
+                .iter()
+                .find(|(span, _)| span.start <= *offset && *offset < span.end)
+                .map(|(_, around)| *around);
+            outside.or_else(|| node.map(|node| to_estree_node(ctx, node, *offset)))
+        })
         .collect()
 }
 
@@ -55,6 +63,37 @@ fn to_estree_node<'a, 'c>(
         return ctx.nodes().get_node(pattern.node_id());
     }
     node
+}
+
+/// Decorators in front of an export, as in `@decorator() export class A {}`, with the node around the
+/// export.
+///
+/// In ESTree both the export and the class start behind such a decorator, so nothing inside of it is
+/// found by its place in the text. The rule has to be declared with `tokens`.
+pub fn decorators_before_export<'a, 'c>(ctx: &'c LintContext<'a>) -> Vec<(Span, &'c AstNode<'a>)> {
+    let nodes = ctx.nodes();
+    let mut found = vec![];
+    for node in nodes {
+        let AstKind::Decorator(decorator) = node.kind() else { continue };
+        let export = nodes.parent_node(nodes.parent_id(node.id()));
+        if !matches!(
+            export.kind(),
+            AstKind::ExportDeclaration(_) | AstKind::ExportDefaultDeclaration(_)
+        ) {
+            continue;
+        }
+        // `export @decorator() class A {}` has the keyword in front
+        let is_before = ctx
+            .source_code()
+            .tokens_in(export.span())
+            .iter()
+            .find(|token| token.kind() == Kind::Export)
+            .is_some_and(|keyword| decorator.span.end <= keyword.start());
+        if is_before {
+            found.push((decorator.span, nodes.parent_node(export.id())));
+        }
+    }
+    found
 }
 
 /// Pattern and type annotation, which Oxc keeps side by side and ESTree keeps in one node.

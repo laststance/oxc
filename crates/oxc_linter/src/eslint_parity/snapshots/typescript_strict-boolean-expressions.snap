@@ -1,0 +1,206 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+1:18-1:19 Unexpected nullable number value in conditional. Please handle the nullish/zero/NaN cases explicitly.
+7:6-7:13 Unexpected nullable enum value in conditional. Please handle the nullish/zero/NaN cases explicitly.
+1:8-1:10 Unexpected string value in conditional. An explicit empty string check is required.
+1:33-1:34 Unexpected nullish value in conditional. The condition is always false.
+6:5-6:6 Unexpected value in conditional. A boolean expression is required.
+3:23-5:2 Unexpected object value in array predicate return type. The condition is always true.
+10:5-10:6 Unexpected any value in conditional. An explicit comparison or type conversion is required.
+10:10-10:11 Unexpected value in conditional. A boolean expression is required.
+10:15-10:16 Unexpected nullable enum value in conditional. Please handle the nullish/zero/NaN cases explicitly.
+10:20-10:21 Unexpected nullable boolean value in conditional. Please handle the nullish case explicitly.
+10:25-10:26 Unexpected nullable number value in conditional. Please handle the nullish/zero/NaN cases explicitly.
+10:30-10:31 Unexpected nullable string value in conditional. Please handle the nullish/empty cases explicitly.
+10:35-10:36 Unexpected nullable object value in conditional. An explicit null check is required.
+11:6-11:7 Unexpected any value in conditional. An explicit comparison or type conversion is required.
+11:12-11:13 Unexpected value in conditional. A boolean expression is required.
+11:18-11:19 Unexpected nullable enum value in conditional. Please handle the nullish/zero/NaN cases explicitly.
+11:24-11:25 Unexpected nullable boolean value in conditional. Please handle the nullish case explicitly.
+11:30-11:31 Unexpected nullable number value in conditional. Please handle the nullish/zero/NaN cases explicitly.
+11:36-11:37 Unexpected nullable string value in conditional. Please handle the nullish/empty cases explicitly.
+11:42-11:43 Unexpected nullable object value in conditional. An explicit null check is required.
+12:5-12:13 Unexpected number value in conditional. An explicit zero/NaN check is required.
+12:18-12:26 Unexpected number value in conditional. An explicit zero/NaN check is required.
+12:30-12:31 Unexpected number value in conditional. An explicit zero/NaN check is required.
+12:35-12:38 Unexpected string value in conditional. An explicit empty string check is required.
+12:43-12:46 Unexpected string value in conditional. An explicit empty string check is required.
+13:10-13:16 Unexpected string value in array predicate return type. An explicit empty string check is required.
+14:10-14:25 Predicate function should not be 'async'; expected a boolean return type.
+15:8-15:34 Unexpected string value in array predicate return type. An explicit empty string check is required.
+2:24-2:51 Unexpected nullish value in conditional. The condition is always false.
+3:28-3:40 Unexpected nullable string value in conditional. Please handle the nullish/empty cases explicitly.
+10:15-10:16 Unexpected nullable enum value in conditional. Please handle the nullish/zero/NaN cases explicitly.
+10:20-10:21 Unexpected nullable boolean value in conditional. Please handle the nullish case explicitly.
+10:25-10:26 Unexpected nullable number value in conditional. Please handle the nullish/zero/NaN cases explicitly.
+10:30-10:31 Unexpected nullable string value in conditional. Please handle the nullish/empty cases explicitly.
+11:18-11:19 Unexpected nullable enum value in conditional. Please handle the nullish/zero/NaN cases explicitly.
+11:24-11:25 Unexpected nullable boolean value in conditional. Please handle the nullish case explicitly.
+11:30-11:31 Unexpected nullable number value in conditional. Please handle the nullish/zero/NaN cases explicitly.
+11:36-11:37 Unexpected nullable string value in conditional. Please handle the nullish/empty cases explicitly.
+14:10-14:25 Predicate function should not be 'async'; expected a boolean return type.
+1:41-1:42 Unexpected object value in conditional. The condition is always true.
+3:15-3:31 Unexpected number value in array predicate return type. An explicit zero/NaN check is required.
+3:23-3:39 Unexpected object value in array predicate return type. The condition is always true.
+2:25-4:2 Unexpected nullish value in conditional. The condition is always false.
+3:2-3:5 Unexpected nullable object value in conditional. An explicit null check is required.
+4:2-4:5 Unexpected nullable object value in conditional. An explicit null check is required.
+5:1-5:4 Unexpected nullable object value in conditional. An explicit null check is required.
+6:1-6:4 Unexpected nullable object value in conditional. An explicit null check is required.
+7:5-7:12 Unexpected value in conditional. A boolean expression is required.
+2:17-4:2 Predicate function should not be 'async'; expected a boolean return type.
+3:5-3:6 Unexpected nullable number value in conditional. Please handle the nullish/zero/NaN cases explicitly.
+1:17-1:18 Unexpected string value in conditional. An explicit empty string check is required.
+7:6-7:13 Unexpected nullable enum value in conditional. Please handle the nullish/zero/NaN cases explicitly.
+1:49-1:50 Unexpected nullable string value in conditional. Please handle the nullish/empty cases explicitly.
+2:13-2:18 Unexpected number value in conditional. An explicit zero/NaN check is required.
+3:22-3:39 Unexpected nullable string value in array predicate return type. Please handle the nullish/empty cases explicitly.
+3:5-3:6 Unexpected value in conditional. A boolean expression is required.
+1:1-1:6 Unexpected string value in conditional. An explicit empty string check is required.
+1:10-1:13 Unexpected number value in conditional. An explicit zero/NaN check is required.
+1:17-1:19 Unexpected object value in conditional. The condition is always true.
+3:5-3:6 Unexpected nullable boolean value in conditional. Please handle the nullish case explicitly.
+1:28-1:29 Unexpected nullish value in conditional. The condition is always false.
+1:9-1:13 Unexpected nullish value in conditional. The condition is always false.
+1:17-1:18 Unexpected number value in conditional. An explicit zero/NaN check is required.
+1:22-1:25 Unexpected string value in conditional. An explicit empty string check is required.
+1:29-1:31 Unexpected object value in conditional. The condition is always true.
+1:1-1:3 Unexpected object value in conditional. The condition is always true.
+1:50-1:51 Unexpected nullable boolean value in conditional. Please handle the nullish case explicitly.
+4:13-4:27 Unexpected nullable string value in conditional. Please handle the nullish/empty cases explicitly.
+1:27-1:28 Unexpected any value in conditional. An explicit comparison or type conversion is required.
+6:28-6:33 Unexpected nullable enum value in conditional. Please handle the nullish/zero/NaN cases explicitly.
+2:18-2:26 Unexpected number value in conditional. An explicit zero/NaN check is required.
+6:27-6:32 Unexpected nullable enum value in conditional. Please handle the nullish/zero/NaN cases explicitly.
+3:5-3:6 Unexpected number value in conditional. An explicit zero/NaN check is required.
+1:49-1:50 Unexpected nullable number value in conditional. Please handle the nullish/zero/NaN cases explicitly.
+8:25-8:34 Unexpected nullable boolean value in array predicate return type. Please handle the nullish case explicitly.
+3:5-3:6 Unexpected nullable string value in conditional. Please handle the nullish/empty cases explicitly.
+3:5-3:6 Unexpected nullable object value in conditional. An explicit null check is required.
+7:5-7:12 Unexpected nullable enum value in conditional. Please handle the nullish/zero/NaN cases explicitly.
+1:1-1:1 This rule requires the `strictNullChecks` compiler option to be turned on to function correctly.
+3:5-3:6 Unexpected object value in conditional. The condition is always true.
+3:5-3:6 Unexpected string value in conditional. An explicit empty string check is required.
+7:6-7:13 Unexpected nullable enum value in conditional. Please handle the nullish/zero/NaN cases explicitly.
+3:8-3:9 Unexpected nullable number value in conditional. Please handle the nullish/zero/NaN cases explicitly.
+2:6-2:15 Unexpected number value in conditional. An explicit zero/NaN check is required.
+2:29-4:2 Unexpected nullish value in conditional. The condition is always false.
+1:9-1:10 Unexpected number value in conditional. An explicit zero/NaN check is required.
+1:14-1:17 Unexpected string value in conditional. An explicit empty string check is required.
+1:21-1:25 Unexpected nullish value in conditional. The condition is always false.
+1:30-1:31 Unexpected number value in conditional. An explicit zero/NaN check is required.
+1:35-1:37 Unexpected string value in conditional. An explicit empty string check is required.
+1:48-1:49 Unexpected value in conditional. A boolean expression is required.
+2:24-2:32 Unexpected nullish value in conditional. The condition is always false.
+10:5-10:6 Unexpected any value in conditional. An explicit comparison or type conversion is required.
+10:10-10:11 Unexpected value in conditional. A boolean expression is required.
+11:6-11:7 Unexpected any value in conditional. An explicit comparison or type conversion is required.
+11:12-11:13 Unexpected value in conditional. A boolean expression is required.
+14:10-14:25 Predicate function should not be 'async'; expected a boolean return type.
+3:17-3:20 Unexpected any value in array predicate return type. An explicit comparison or type conversion is required.
+3:6-3:8 Unexpected string value in conditional. An explicit empty string check is required.
+3:21-3:22 Unexpected number value in conditional. An explicit zero/NaN check is required.
+3:26-3:32 Unexpected nullish value in conditional. The condition is always false.
+1:8-1:11 Unexpected number value in conditional. An explicit zero/NaN check is required.
+18:18-18:32 Unexpected nullable string value in conditional. Please handle the nullish/empty cases explicitly.
+1:19-1:20 Unexpected nullable boolean value in conditional. Please handle the nullish case explicitly.
+1:7-1:8 Unexpected any value in conditional. An explicit comparison or type conversion is required.
+6:28-6:33 Unexpected nullable enum value in conditional. Please handle the nullish/zero/NaN cases explicitly.
+3:18-3:35 Unexpected nullable number value in array predicate return type. Please handle the nullish/zero/NaN cases explicitly.
+3:8-3:9 Unexpected nullable string value in conditional. Please handle the nullish/empty cases explicitly.
+2:17-2:29 Unexpected nullish value in conditional. The condition is always false.
+1:17-1:26 Unexpected string value in conditional. An explicit empty string check is required.
+3:15-3:34 Unexpected number value in array predicate return type. An explicit zero/NaN check is required.
+1:1-1:5 Unexpected nullish value in conditional. The condition is always false.
+2:24-2:45 Unexpected nullish value in conditional. The condition is always false.
+1:6-1:7 Unexpected number value in conditional. An explicit zero/NaN check is required.
+1:11-1:13 Unexpected object value in conditional. The condition is always true.
+1:19-1:22 Unexpected string value in conditional. An explicit empty string check is required.
+1:26-1:28 Unexpected object value in conditional. The condition is always true.
+6:13-6:14 Unexpected value in conditional. A boolean expression is required.
+1:1-1:6 Unexpected string value in conditional. An explicit empty string check is required.
+1:10-1:13 Unexpected number value in conditional. An explicit zero/NaN check is required.
+1:17-1:19 Unexpected object value in conditional. The condition is always true.
+19:18-19:32 Unexpected nullable string value in conditional. Please handle the nullish/empty cases explicitly.
+7:15-7:27 Unexpected nullable enum value in array predicate return type. Please handle the nullish/zero/NaN cases explicitly.
+1:18-1:19 Unexpected nullable string value in conditional. Please handle the nullish/empty cases explicitly.
+1:37-1:38 Unexpected object value in conditional. The condition is always true.
+3:5-3:6 Unexpected object value in conditional. The condition is always true.
+2:25-6:2 Unexpected nullable boolean value in array predicate return type. Please handle the nullish case explicitly.
+1:2-1:14 Unexpected number value in conditional. An explicit zero/NaN check is required.
+3:12-3:18 Unexpected string value in array predicate return type. An explicit empty string check is required.
+1:40-1:41 Unexpected nullish value in conditional. The condition is always false.
+7:6-7:13 Unexpected nullable enum value in conditional. Please handle the nullish/zero/NaN cases explicitly.
+1:10-1:11 Unexpected number value in conditional. An explicit zero/NaN check is required.
+1:15-1:18 Unexpected string value in conditional. An explicit empty string check is required.
+1:22-1:26 Unexpected nullish value in conditional. The condition is always false.
+1:31-1:32 Unexpected number value in conditional. An explicit zero/NaN check is required.
+1:36-1:38 Unexpected string value in conditional. An explicit empty string check is required.
+1:21-1:22 Unexpected object value in conditional. The condition is always true.
+1:26-1:27 Unexpected value in conditional. A boolean expression is required.
+3:22-3:35 Unexpected any value in array predicate return type. An explicit comparison or type conversion is required.
+2:35-2:43 Unexpected number value in conditional. An explicit zero/NaN check is required.
+1:30-1:31 Unexpected string value in conditional. An explicit empty string check is required.
+3:21-3:39 Unexpected nullable boolean value in array predicate return type. Please handle the nullish case explicitly.
+6:13-6:27 Unexpected nullable string value in conditional. Please handle the nullish/empty cases explicitly.
+1:2-1:4 Unexpected object value in conditional. The condition is always true.
+8:8-8:22 Unexpected nullable string value in conditional. Please handle the nullish/empty cases explicitly.
+1:45-1:46 Unexpected nullable object value in conditional. An explicit null check is required.
+1:25-1:26 Unexpected nullable object value in conditional. An explicit null check is required.
+6:28-6:33 Unexpected nullable enum value in conditional. Please handle the nullish/zero/NaN cases explicitly.
+2:17-4:2 Unexpected nullable boolean value in array predicate return type. Please handle the nullish case explicitly.
+7:6-7:13 Unexpected nullable enum value in conditional. Please handle the nullish/zero/NaN cases explicitly.
+3:17-3:20 Unexpected number value in array predicate return type. An explicit zero/NaN check is required.
+1:1-1:10 Unexpected nullish value in conditional. The condition is always false.
+2:17-4:2 Unexpected value in conditional. A boolean expression is required.
+10:5-10:6 Unexpected any value in conditional. An explicit comparison or type conversion is required.
+10:10-10:11 Unexpected value in conditional. A boolean expression is required.
+10:15-10:16 Unexpected nullable enum value in conditional. Please handle the nullish/zero/NaN cases explicitly.
+10:20-10:21 Unexpected nullable boolean value in conditional. Please handle the nullish case explicitly.
+10:25-10:26 Unexpected nullable number value in conditional. Please handle the nullish/zero/NaN cases explicitly.
+10:30-10:31 Unexpected nullable string value in conditional. Please handle the nullish/empty cases explicitly.
+11:6-11:7 Unexpected any value in conditional. An explicit comparison or type conversion is required.
+11:12-11:13 Unexpected value in conditional. A boolean expression is required.
+11:18-11:19 Unexpected nullable enum value in conditional. Please handle the nullish/zero/NaN cases explicitly.
+11:24-11:25 Unexpected nullable boolean value in conditional. Please handle the nullish case explicitly.
+11:30-11:31 Unexpected nullable number value in conditional. Please handle the nullish/zero/NaN cases explicitly.
+11:36-11:37 Unexpected nullable string value in conditional. Please handle the nullish/empty cases explicitly.
+14:10-14:25 Predicate function should not be 'async'; expected a boolean return type.
+1:30-1:31 Unexpected object value in conditional. The condition is always true.
+6:5-6:6 Unexpected value in conditional. A boolean expression is required.
+1:34-1:35 Unexpected object value in conditional. The condition is always true.
+1:14-1:15 Unexpected number value in conditional. An explicit zero/NaN check is required.
+1:19-1:21 Unexpected object value in conditional. The condition is always true.
+1:27-1:30 Unexpected string value in conditional. An explicit empty string check is required.
+2:5-2:6 Unexpected any value in conditional. An explicit comparison or type conversion is required.
+1:17-1:18 Unexpected number value in conditional. An explicit zero/NaN check is required.
+1:34-1:35 Unexpected object value in conditional. The condition is always true.
+1:16-1:17 Unexpected any value in conditional. An explicit comparison or type conversion is required.
+3:5-3:16 Unexpected number value in conditional. An explicit zero/NaN check is required.
+2:25-4:2 Unexpected string value in array predicate return type. An explicit empty string check is required.
+7:6-7:13 Unexpected nullable enum value in conditional. Please handle the nullish/zero/NaN cases explicitly.
+4:13-4:27 Unexpected nullable string value in conditional. Please handle the nullish/empty cases explicitly.
+5:13-5:14 Unexpected value in conditional. A boolean expression is required.
+6:17-6:26 Unexpected object value in array predicate return type. The condition is always true.
+3:6-3:8 Unexpected string value in conditional. An explicit empty string check is required.
+3:12-3:14 Unexpected object value in conditional. The condition is always true.
+3:27-3:33 Unexpected nullish value in conditional. The condition is always false.
+1:8-1:10 Unexpected number value in conditional. An explicit zero/NaN check is required.
+1:6-1:8 Unexpected string value in conditional. An explicit empty string check is required.
+1:12-1:14 Unexpected object value in conditional. The condition is always true.
+1:20-1:21 Unexpected number value in conditional. An explicit zero/NaN check is required.
+1:25-1:31 Unexpected nullish value in conditional. The condition is always false.
+4:8-4:22 Unexpected nullable string value in conditional. Please handle the nullish/empty cases explicitly.
+5:13-5:27 Unexpected nullable string value in conditional. Please handle the nullish/empty cases explicitly.
+1:30-1:31 Unexpected number value in conditional. An explicit zero/NaN check is required.
+3:25-3:42 Unexpected nullable object value in array predicate return type. An explicit null check is required.
+1:20-1:21 Unexpected nullish value in conditional. The condition is always false.
+3:5-3:6 Unexpected nullish value in conditional. The condition is always false.
+6:5-6:6 Unexpected value in conditional. A boolean expression is required.
+1:10-1:14 Unexpected nullish value in conditional. The condition is always false.
+1:18-1:19 Unexpected number value in conditional. An explicit zero/NaN check is required.
+1:23-1:26 Unexpected string value in conditional. An explicit empty string check is required.
+1:30-1:32 Unexpected object value in conditional. The condition is always true.
+1:8-1:13 Unexpected string value in conditional. An explicit empty string check is required.
+3:24-3:40 Unexpected string value in array predicate return type. An explicit empty string check is required.

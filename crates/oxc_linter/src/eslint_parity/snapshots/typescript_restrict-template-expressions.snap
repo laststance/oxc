@@ -1,0 +1,62 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+3:19-3:22 Invalid type "unknown" of template literal expression.
+3:22-3:25 Invalid type "RegExp" of template literal expression.
+3:19-3:22 Invalid type "any" of template literal expression.
+9:4-9:7 Invalid type "Derived" of template literal expression.
+12:4-12:7 Invalid type "Derived" of template literal expression.
+3:19-3:22 Invalid type "{}" of template literal expression.
+3:20-3:25 Invalid type "never" of template literal expression.
+3:22-3:25 Invalid type "[number | undefined, string]" of template literal expression.
+1:22-1:39 Invalid type "Promise<void>" of template literal expression.
+3:22-3:25 Invalid type "object[][]" of template literal expression.
+2:22-2:27 Invalid type "(number | undefined)[]" of template literal expression.
+3:22-3:25 Invalid type "number" of template literal expression.
+3:22-3:25 Invalid type "{ a: string; } & { b: string; }" of template literal expression.
+2:22-2:25 Invalid type "123" of template literal expression.
+2:33-2:36 Invalid type "RegExp" of template literal expression.
+1:22-1:33 Invalid type "Error" of template literal expression.
+3:19-3:22 Invalid type "T" of template literal expression.
+5:4-5:7 Invalid type "Derived" of template literal expression.
+7:40-7:41 Invalid type "never" of template literal expression.
+7:101-7:115 Invalid type "Error" of template literal expression.
+7:125-7:127 Invalid type "{}" of template literal expression.
+7:131-7:139 Invalid type "symbol" of template literal expression.
+2:22-2:26 Invalid type "null" of template literal expression.
+3:22-3:25 Invalid type "(string | object)[]" of template literal expression.
+3:22-3:25 Invalid type "boolean" of template literal expression.
+2:22-2:27 Invalid type "false" of template literal expression.
+3:22-3:25 Invalid type "object[]" of template literal expression.
+7:14-7:23 Invalid type "Foo" of template literal expression.
+7:27-7:36 Invalid type "Bar" of template literal expression.
+7:40-7:41 Invalid type "never" of template literal expression.
+7:45-7:46 Invalid type "any" of template literal expression.
+7:50-7:51 Invalid type "(string | null)[]" of template literal expression.
+7:55-7:56 Invalid type "[number, Foo]" of template literal expression.
+7:60-7:61 Invalid type "1" of template literal expression.
+7:65-7:69 Invalid type "true" of template literal expression.
+7:73-7:77 Invalid type "null" of template literal expression.
+7:81-7:90 Invalid type "undefined" of template literal expression.
+7:94-7:97 Invalid type "RegExp" of template literal expression.
+7:119-7:121 Invalid type "1n" of template literal expression.
+7:125-7:127 Invalid type "{}" of template literal expression.
+7:131-7:139 Invalid type "symbol" of template literal expression.
+7:40-7:41 Invalid type "never" of template literal expression.
+7:50-7:51 Invalid type "(string | null)[]" of template literal expression.
+7:55-7:56 Invalid type "[number, Foo]" of template literal expression.
+7:60-7:61 Invalid type "1" of template literal expression.
+7:101-7:115 Invalid type "Error" of template literal expression.
+7:119-7:121 Invalid type "1n" of template literal expression.
+7:125-7:127 Invalid type "{}" of template literal expression.
+7:131-7:139 Invalid type "symbol" of template literal expression.
+3:22-3:25 Invalid type "{}" of template literal expression.
+3:22-3:25 Invalid type "RegExp" of template literal expression.
+3:4-3:5 Invalid type "string | object" of template literal expression.
+7:14-7:23 Invalid type "Foo" of template literal expression.
+7:27-7:36 Invalid type "Bar" of template literal expression.
+7:55-7:56 Invalid type "[number, Foo]" of template literal expression.
+7:125-7:127 Invalid type "{}" of template literal expression.
+7:131-7:139 Invalid type "symbol" of template literal expression.
+3:22-3:25 Invalid type "number[]" of template literal expression.
+3:22-3:25 Invalid type "(string | object)[][]" of template literal expression.

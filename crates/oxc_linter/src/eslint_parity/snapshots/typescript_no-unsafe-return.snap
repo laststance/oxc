@@ -1,0 +1,43 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+3:3-3:69 Unsafe return of a value of type `Promise<any>`.
+3:3-3:22 Unsafe return of a value of type `any[]`.
+5:3-5:16 Unsafe return of a value of type error.
+3:3-3:35 Unsafe return of type `Set<Set<Set<any>>>` from function with return type `Set<Set<Set<string>>>`.
+3:3-3:20 Unsafe return of a value of type `any`.
+3:3-3:56 Unsafe return of a value of type `Promise<any>`.
+3:3-3:32 Unsafe return of a value of type `any[]`.
+3:3-3:31 Unsafe return of a value of type `any[]`.
+4:3-4:12 Unsafe return of a value of type `Promise<any>`.
+3:3-3:50 Unsafe return of a value of type `Promise<any>`.
+3:3-3:30 Unsafe return of a value of type `any`.
+1:19-1:30 Unsafe return of a value of type `any[]`.
+4:3-4:16 Unsafe return of a value of type `Promise<any>`.
+3:3-3:33 Unsafe return of type `Map<string, any>` from function with return type `Map<string, string>`.
+3:16-3:20 Unsafe return of a value of type ``any``. `this` is typed as `any`.
+You can try to fix this by turning on the `noImplicitThis` compiler option, or adding a `this` parameter to the function.
+3:24-3:38 Unsafe return of type `Set<any>` from function with return type `Set<string>`.
+1:19-1:38 Unsafe return of a value of type `any`.
+3:3-3:15 Unsafe return of a value of type ``any``. `this` is typed as `any`.
+You can try to fix this by turning on the `noImplicitThis` compiler option, or adding a `this` parameter to the function.
+8:3-8:16 Unsafe return of a value of type `Promise<any>`.
+4:3-4:25 Unsafe return of type `Set<any>` from function with return type `Set<string>`.
+3:3-3:56 Unsafe return of a value of type `Promise<any>`.
+3:3-3:27 Unsafe return of type `Set<any[]>` from function with return type `Set<string[]>`.
+3:3-3:27 Unsafe return of a value of type `any[]`.
+4:3-4:16 Unsafe return of a value of type `any`.
+4:16-4:30 Unsafe return of type `Set<any>` from function with return type `Set<string>`.
+5:3-5:16 Unsafe return of a value of type `Promise<any>`.
+3:3-3:22 Unsafe return of a value of type `any[]`.
+3:3-3:38 Unsafe return of a value of type `Promise<any>`.
+3:3-3:30 Unsafe return of a value of type `Promise<any>`.
+3:3-3:19 Unsafe return of a value of type `any`.
+3:3-3:35 Unsafe return of a value of type `Promise<any>`.
+3:11-3:23 Unsafe return of a value of type `any`.
+12:3-12:16 Unsafe return of a value of type `any`.
+3:3-3:47 Unsafe return of a value of type `Promise<any>`.
+3:3-3:20 Unsafe return of a value of type `any`.
+5:3-5:25 Unsafe return of type `Set<any>` from function with return type `Set<string>`.
+3:3-3:25 Unsafe return of type `Set<any>` from function with return type `Set<string>`.
+3:3-3:19 Unsafe return of a value of type `any`.

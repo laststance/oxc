@@ -282,6 +282,10 @@ pub(crate) mod eslint_react {
     pub mod dom_no_unsafe_target_blank;
     pub mod dom_no_use_form_state;
     pub mod dom_no_void_elements_with_children;
+    pub mod error_boundaries;
+    pub mod exhaustive_deps;
+    pub mod globals;
+    pub mod immutability;
     pub mod jsx_no_children_prop;
     pub mod jsx_no_children_prop_with_children;
     pub mod jsx_no_comment_textnodes;
@@ -328,7 +332,17 @@ pub(crate) mod eslint_react {
     pub mod no_unused_class_component_members;
     pub mod no_unused_state;
     pub mod no_use_context;
+    pub mod purity;
+    pub mod refs;
     pub mod rsc_function_definition;
+    pub mod rules_of_hooks;
+    pub mod set_state_in_effect;
+    pub mod set_state_in_render;
+    pub mod static_components;
+    pub mod unstable_exhaustive_deps;
+    pub mod unsupported_syntax;
+    pub mod use_memo;
+    pub mod use_state;
     pub mod web_api_no_leaked_event_listener;
     pub mod web_api_no_leaked_fetch;
     pub mod web_api_no_leaked_intersection_observer;
@@ -350,8 +364,44 @@ pub(crate) mod import_x {
 }
 pub(crate) mod jsx_a11y {
     pub mod accessible_emoji;
+    pub mod alt_text;
+    pub mod anchor_ambiguous_text;
+    pub mod anchor_has_content;
+    pub mod anchor_is_valid;
+    pub mod aria_activedescendant_has_tabindex;
+    pub mod aria_props;
+    pub mod aria_proptypes;
+    pub mod aria_role;
+    pub mod aria_unsupported_elements;
+    pub mod autocomplete_valid;
+    pub mod click_events_have_key_events;
+    pub mod control_has_associated_label;
+    pub mod heading_has_content;
+    pub mod html_has_lang;
+    pub mod iframe_has_title;
+    pub mod img_redundant_alt;
+    pub mod interactive_supports_focus;
+    pub mod label_has_associated_control;
     pub mod label_has_for;
+    pub mod lang;
+    pub mod media_has_caption;
+    pub mod mouse_events_have_key_events;
+    pub mod no_access_key;
+    pub mod no_aria_hidden_on_focusable;
+    pub mod no_autofocus;
+    pub mod no_distracting_elements;
+    pub mod no_interactive_element_to_noninteractive_role;
+    pub mod no_noninteractive_element_interactions;
+    pub mod no_noninteractive_element_to_interactive_role;
+    pub mod no_noninteractive_tabindex;
     pub mod no_onchange;
+    pub mod no_redundant_roles;
+    pub mod no_static_element_interactions;
+    pub mod prefer_tag_over_role;
+    pub mod role_has_required_aria_props;
+    pub mod role_supports_aria_props;
+    pub mod scope;
+    pub mod tabindex_no_positive;
 }
 pub(crate) mod laststance_react_next {
     pub mod all_memo;
@@ -379,7 +429,27 @@ pub(crate) mod laststance_react_next {
     pub mod prefer_usememo_might_work;
 }
 pub(crate) mod nextjs {
+    pub mod google_font_display;
+    pub mod google_font_preconnect;
+    pub mod inline_script_id;
+    pub mod next_script_for_ga;
+    pub mod no_assign_module_variable;
+    pub mod no_async_client_component;
+    pub mod no_before_interactive_script_outside_document;
+    pub mod no_css_tags;
+    pub mod no_duplicate_head;
+    pub mod no_head_element;
+    pub mod no_head_import_in_document;
+    pub mod no_html_link_for_pages;
+    pub mod no_img_element;
     pub mod no_location_assign_relative_destination;
+    pub mod no_page_custom_font;
+    pub mod no_script_component_in_head;
+    pub mod no_styled_jsx_in_document;
+    pub mod no_sync_scripts;
+    pub mod no_title_in_document_head;
+    pub mod no_typos;
+    pub mod no_unwanted_polyfillio;
 }
 pub(crate) mod react {
     pub mod boolean_prop_naming;
@@ -409,6 +479,7 @@ pub(crate) mod react {
     pub mod jsx_max_props_per_line;
     pub mod jsx_newline;
     pub mod jsx_no_bind;
+    pub mod jsx_no_constructed_context_values;
     pub mod jsx_no_duplicate_props;
     pub mod jsx_no_leaked_render;
     pub mod jsx_no_literals;
@@ -443,6 +514,7 @@ pub(crate) mod react {
     pub mod no_unused_prop_types;
     pub mod no_unused_state;
     pub mod no_will_update_set_state;
+    pub mod only_export_components;
     pub mod prefer_es6_class;
     pub mod prefer_exact_props;
     pub mod prefer_read_only_props;
@@ -496,12 +568,19 @@ pub(crate) mod storybook {
     pub mod use_storybook_testing_library;
 }
 pub(crate) mod typescript {
+    pub mod await_thenable;
+    pub mod consistent_return;
+    pub mod no_array_delete;
+    pub mod no_confusing_void_expression;
     pub mod no_dupe_class_members;
+    pub mod no_floating_promises;
     pub mod no_inferrable_types;
     pub mod no_invalid_void_type;
     pub mod no_loop_func;
     pub mod no_magic_numbers;
+    pub mod no_misleading_return_type;
     pub mod no_misused_new;
+    pub mod no_misused_promises;
     pub mod no_namespace;
     pub mod no_non_null_asserted_nullish_coalescing;
     pub mod no_non_null_asserted_optional_chain;
@@ -512,9 +591,19 @@ pub(crate) mod typescript {
     pub mod no_restricted_types;
     pub mod no_shadow;
     pub mod no_this_alias;
+    pub mod no_unnecessary_condition;
     pub mod no_unnecessary_parameter_property_assignment;
+    pub mod no_unnecessary_type_assertion;
     pub mod no_unnecessary_type_constraint;
+    pub mod no_unsafe_argument;
+    pub mod no_unsafe_assignment;
+    pub mod no_unsafe_call;
     pub mod no_unsafe_function_type;
+    pub mod no_unsafe_member_access;
+    pub mod no_unsafe_never;
+    pub mod no_unsafe_operand;
+    pub mod no_unsafe_return;
+    pub mod no_unused_destructure_type_properties;
     pub mod no_unused_expressions;
     pub mod no_unused_private_class_members;
     pub mod no_unused_vars;
@@ -524,12 +613,21 @@ pub(crate) mod typescript {
     pub mod no_var_requires;
     pub mod no_wrapper_object_types;
     pub mod prefer_as_const;
+    pub mod prefer_at;
+    pub mod prefer_destructuring;
     pub mod prefer_enum_initializers;
     pub mod prefer_for_of;
     pub mod prefer_function_type;
     pub mod prefer_literal_enum_member;
     pub mod prefer_namespace_keyword;
     pub mod prefer_ts_expect_error;
+    pub mod require_await;
+    pub mod restrict_comparison_operands;
+    pub mod restrict_plus_operands;
+    pub mod restrict_template_expressions;
+    pub mod strict_boolean_expressions;
     pub mod triple_slash_reference;
+    pub mod typedef;
+    pub mod unbound_method;
     pub mod unified_signatures;
 }

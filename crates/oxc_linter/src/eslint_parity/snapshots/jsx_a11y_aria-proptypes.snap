@@ -1,0 +1,123 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+1:6-1:28 The value for aria-relevant must be a list of one or more tokens from the following: additions,all,removals,text.
+1:6-1:24 The value for aria-level must be a integer.
+1:6-1:21 The value for aria-level must be a integer.
+1:6-1:22 The value for aria-relevant must be a list of one or more tokens from the following: additions,all,removals,text.
+1:6-1:26 The value for aria-level must be a integer.
+1:6-1:22 The value for aria-hidden must be a boolean.
+1:6-1:24 The value for aria-hidden must be a boolean.
+1:6-1:16 The value for aria-label must be a string.
+1:6-1:41 The value for aria-relevant must be a list of one or more tokens from the following: additions,all,removals,text.
+1:6-1:22 The value for aria-hidden must be a boolean.
+1:6-1:30 The value for aria-valuemax must be a number.
+1:6-1:25 The value for aria-checked must be a boolean or the string "mixed".
+1:6-1:26 The value for aria-relevant must be a list of one or more tokens from the following: additions,all,removals,text.
+1:6-1:24 The value for aria-level must be a integer.
+1:6-1:41 The value for aria-relevant must be a list of one or more tokens from the following: additions,all,removals,text.
+1:6-1:27 The value for aria-sort must be a single token from the following: ascending,descending,none,other.
+1:6-1:23 The value for aria-hidden must be a boolean.
+1:6-1:24 The value for aria-valuemax must be a number.
+1:6-1:23 The value for aria-checked must be a boolean or the string "mixed".
+1:6-1:27 The value for aria-level must be a integer.
+1:6-1:15 The value for aria-sort must be a single token from the following: ascending,descending,none,other.
+1:6-1:28 The value for aria-hidden must be a boolean.
+1:6-1:26 The value for aria-valuemax must be a number.
+1:6-1:29 The value for aria-checked must be a boolean or the string "mixed".
+1:6-1:23 The value for aria-level must be a integer.
+1:6-1:23 The value for aria-label must be a string.
+1:6-1:29 The value for aria-relevant must be a list of one or more tokens from the following: additions,all,removals,text.
+1:6-1:23 The value for aria-label must be a string.
+1:6-1:30 The value for aria-valuemax must be a number.
+1:6-1:24 The value for aria-label must be a string.
+1:6-1:38 The value for aria-sort must be a single token from the following: ascending,descending,none,other.
+1:6-1:23 The value for aria-hidden must be a boolean.
+1:6-1:16 The value for aria-label must be a string.
+1:6-1:19 The value for aria-relevant must be a list of one or more tokens from the following: additions,all,removals,text.
+1:6-1:29 The value for aria-checked must be a boolean or the string "mixed".
+1:6-1:23 The value for aria-label must be a string.
+1:6-1:25 The value for aria-valuemax must be a number.
+1:6-1:29 The value for aria-relevant must be a list of one or more tokens from the following: additions,all,removals,text.
+1:6-1:22 The value for aria-hidden must be a boolean.
+1:6-1:22 The value for aria-sort must be a single token from the following: ascending,descending,none,other.
+1:6-1:25 The value for aria-checked must be a boolean or the string "mixed".
+1:6-1:23 The value for aria-checked must be a boolean or the string "mixed".
+1:6-1:24 The value for aria-level must be a integer.
+1:6-1:16 The value for aria-level must be a integer.
+1:6-1:19 The value for aria-valuemax must be a number.
+1:6-1:19 The value for aria-relevant must be a list of one or more tokens from the following: additions,all,removals,text.
+1:6-1:23 The value for aria-checked must be a boolean or the string "mixed".
+1:6-1:19 The value for aria-valuemax must be a number.
+1:6-1:22 The value for aria-level must be a integer.
+1:6-1:24 The value for aria-label must be a string.
+1:6-1:26 The value for aria-relevant must be a list of one or more tokens from the following: additions,all,removals,text.
+1:6-1:42 The value for aria-relevant must be a list of one or more tokens from the following: additions,all,removals,text.
+1:6-1:24 The value for aria-valuemax must be a number.
+1:6-1:30 The value for aria-valuemax must be a number.
+1:6-1:23 The value for aria-label must be a string.
+1:6-1:19 The value for aria-valuemax must be a number.
+1:6-1:26 The value for aria-level must be a integer.
+1:6-1:22 The value for aria-sort must be a single token from the following: ascending,descending,none,other.
+1:6-1:29 The value for aria-valuemax must be a number.
+1:6-1:15 The value for aria-sort must be a single token from the following: ascending,descending,none,other.
+1:6-1:18 The value for aria-sort must be a single token from the following: ascending,descending,none,other.
+1:6-1:26 The value for aria-level must be a integer.
+1:6-1:28 The value for aria-hidden must be a boolean.
+1:6-1:27 The value for aria-valuemax must be a number.
+1:6-1:25 The value for aria-checked must be a boolean or the string "mixed".
+1:6-1:27 The value for aria-level must be a integer.
+1:6-1:29 The value for aria-checked must be a boolean or the string "mixed".
+1:6-1:23 The value for aria-label must be a string.
+1:6-1:25 The value for aria-sort must be a single token from the following: ascending,descending,none,other.
+1:6-1:29 The value for aria-valuemax must be a number.
+1:6-1:16 The value for aria-level must be a integer.
+1:6-1:27 The value for aria-sort must be a single token from the following: ascending,descending,none,other.
+1:6-1:21 The value for aria-level must be a integer.
+1:6-1:41 The value for aria-relevant must be a list of one or more tokens from the following: additions,all,removals,text.
+1:6-1:18 The value for aria-sort must be a single token from the following: ascending,descending,none,other.
+1:6-1:25 The value for aria-valuemax must be a number.
+1:6-1:24 The value for aria-checked must be a boolean or the string "mixed".
+1:6-1:25 The value for aria-sort must be a single token from the following: ascending,descending,none,other.
+1:6-1:29 The value for aria-relevant must be a list of one or more tokens from the following: additions,all,removals,text.
+1:6-1:21 The value for aria-level must be a integer.
+1:6-1:18 The value for aria-sort must be a single token from the following: ascending,descending,none,other.
+1:6-1:23 The value for aria-hidden must be a boolean.
+1:6-1:26 The value for aria-valuemax must be a number.
+1:6-1:24 The value for aria-checked must be a boolean or the string "mixed".
+1:6-1:26 The value for aria-relevant must be a list of one or more tokens from the following: additions,all,removals,text.
+1:6-1:23 The value for aria-label must be a string.
+1:6-1:22 The value for aria-relevant must be a list of one or more tokens from the following: additions,all,removals,text.
+1:6-1:22 The value for aria-sort must be a single token from the following: ascending,descending,none,other.
+1:6-1:42 The value for aria-relevant must be a list of one or more tokens from the following: additions,all,removals,text.
+1:6-1:16 The value for aria-label must be a string.
+1:6-1:26 The value for aria-valuemax must be a number.
+1:6-1:27 The value for aria-sort must be a single token from the following: ascending,descending,none,other.
+1:6-1:23 The value for aria-level must be a integer.
+1:6-1:27 The value for aria-valuemax must be a number.
+1:6-1:24 The value for aria-label must be a string.
+1:6-1:28 The value for aria-hidden must be a boolean.
+1:6-1:27 The value for aria-valuemax must be a number.
+1:6-1:24 The value for aria-valuemax must be a number.
+1:6-1:29 The value for aria-valuemax must be a number.
+1:6-1:28 The value for aria-relevant must be a list of one or more tokens from the following: additions,all,removals,text.
+1:6-1:16 The value for aria-level must be a integer.
+1:6-1:22 The value for aria-level must be a integer.
+1:6-1:42 The value for aria-relevant must be a list of one or more tokens from the following: additions,all,removals,text.
+1:6-1:28 The value for aria-relevant must be a list of one or more tokens from the following: additions,all,removals,text.
+1:6-1:24 The value for aria-hidden must be a boolean.
+1:6-1:24 The value for aria-label must be a string.
+1:6-1:24 The value for aria-checked must be a boolean or the string "mixed".
+1:6-1:22 The value for aria-level must be a integer.
+1:6-1:24 The value for aria-label must be a string.
+1:6-1:19 The value for aria-relevant must be a list of one or more tokens from the following: additions,all,removals,text.
+1:6-1:38 The value for aria-sort must be a single token from the following: ascending,descending,none,other.
+1:6-1:27 The value for aria-level must be a integer.
+1:6-1:15 The value for aria-sort must be a single token from the following: ascending,descending,none,other.
+1:6-1:25 The value for aria-sort must be a single token from the following: ascending,descending,none,other.
+1:6-1:23 The value for aria-level must be a integer.
+1:6-1:22 The value for aria-relevant must be a list of one or more tokens from the following: additions,all,removals,text.
+1:6-1:38 The value for aria-sort must be a single token from the following: ascending,descending,none,other.
+1:6-1:24 The value for aria-hidden must be a boolean.
+1:6-1:24 The value for aria-label must be a string.
+1:6-1:25 The value for aria-valuemax must be a number.

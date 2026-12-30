@@ -1,0 +1,8 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+5:7-7:8 Prevent Client Components from being async functions. See: https://nextjs.org/docs/messages/no-async-client-component
+5:7-7:8 Prevent Client Components from being async functions. See: https://nextjs.org/docs/messages/no-async-client-component
+5:7-7:8 Prevent Client Components from being async functions. See: https://nextjs.org/docs/messages/no-async-client-component
+5:7-7:8 Prevent Client Components from being async functions. See: https://nextjs.org/docs/messages/no-async-client-component
+5:7-7:8 Prevent Client Components from being async functions. See: https://nextjs.org/docs/messages/no-async-client-component

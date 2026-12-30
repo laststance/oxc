@@ -35,8 +35,20 @@ struct FunctionInfo<'a> {
     has_return_value: Option<bool>,
 }
 
+/// What a rule that extends this one makes of a `return`.
+pub enum Reading {
+    AsWritten,
+    WithoutValue,
+    /// The rule does not look at it.
+    Skip,
+}
+
+/// Decides about a `return` in the given function.
+type Reader<'c, 'a> = &'c dyn Fn(&'a ReturnStatement<'a>, AstKind<'a>) -> Reading;
+
 struct Checker<'c, 'a> {
     treat_undefined_as_unspecified: bool,
+    read: Reader<'c, 'a>,
     functions: Vec<FunctionInfo<'a>>,
     ctx: &'c LintContext<'a>,
 }
@@ -64,8 +76,11 @@ impl<'a> CodePathRule<'a> for Checker<'_, 'a> {
 }
 
 impl<'a> Checker<'_, 'a> {
-    fn check_return(&mut self, statement: &ReturnStatement<'a>) {
+    fn check_return(&mut self, statement: &'a ReturnStatement<'a>) {
+        let reading = (self.read)(statement, self.functions.last().unwrap().node);
         let has_value = match &statement.argument {
+            _ if matches!(reading, Reading::Skip) => return,
+            _ if matches!(reading, Reading::WithoutValue) => false,
             Some(argument) if self.treat_undefined_as_unspecified => {
                 identifier_name(argument) != Some("undefined")
                     && !matches!(
@@ -205,18 +220,23 @@ impl Rule for ConsistentReturn {
     }
 
     fn run_once(&self, ctx: &LintContext) {
-        let has_value = |node: &AstNode| matches!(node.kind(), AstKind::ReturnStatement(statement) if statement.argument.is_some());
-        // Without a value in any `return`, all of them agree
-        if !ctx.nodes().iter().any(has_value) {
-            return;
-        }
-        let mut checker = Checker {
-            treat_undefined_as_unspecified: self.treat_undefined_as_unspecified,
-            functions: vec![],
-            ctx,
-        };
-        analyze_code_paths(ctx.nodes().program(), &mut checker);
+        check_returns(self.treat_undefined_as_unspecified, &|_, _| Reading::AsWritten, ctx);
     }
+}
+
+/// Checks all functions of the file. The rule of `typescript` calls it with its own `read`.
+pub fn check_returns<'a>(
+    treat_undefined_as_unspecified: bool,
+    read: Reader<'_, 'a>,
+    ctx: &LintContext<'a>,
+) {
+    let has_value = |node: &AstNode| matches!(node.kind(), AstKind::ReturnStatement(statement) if statement.argument.is_some());
+    // Without a value in any `return`, all of them agree
+    if !ctx.nodes().iter().any(has_value) {
+        return;
+    }
+    let mut checker = Checker { treat_undefined_as_unspecified, read, functions: vec![], ctx };
+    analyze_code_paths(ctx.nodes().program(), &mut checker);
 }
 
 #[test]

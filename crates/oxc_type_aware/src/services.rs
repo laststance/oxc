@@ -4,8 +4,8 @@ use std::{
 };
 
 use oxc_ast::{AstKind, ast::Expression};
-use oxc_span::GetSpan;
-use tsrs_ast::{Node, SourceFile, Symbol};
+use oxc_span::{GetSpan, Span};
+use tsrs_ast::{Kind, Node, SourceFile, Symbol};
 use tsrs_checker::{Checker, Type};
 use tsrs_compiler::Program;
 use tsrs_core::P;
@@ -47,6 +47,11 @@ impl TypeServices {
     /// The TypeScript node, or `None` where TypeScript reads the code in another way.
     pub fn find_ts_node(&self, node: AstKind<'_>) -> Option<P<Node>> {
         self.nodes.get_or_init(|| NodeMap::new(self.file)).get(node)
+    }
+
+    /// The TypeScript node of this kind at a place, for a visitor that has no `AstKind`.
+    pub fn ts_node_of_span(&self, span: Span, kind: Kind) -> Option<P<Node>> {
+        self.nodes.get_or_init(|| NodeMap::new(self.file)).get_of_kind(span, kind)
     }
 
     /// `services.esTreeNodeToTSNodeMap.get(node)`.

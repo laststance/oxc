@@ -1,0 +1,18 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+1:7-1:17 lang attribute must have a valid value.
+1:6-1:22 lang attribute must have a valid value.
+1:16-1:26 lang attribute must have a valid value.
+1:7-1:23 lang attribute must have a valid value.
+1:7-1:17 lang attribute must have a valid value.
+1:7-1:19 lang attribute must have a valid value.
+1:6-1:22 lang attribute must have a valid value.
+1:7-1:19 lang attribute must have a valid value.
+1:7-1:23 lang attribute must have a valid value.
+1:7-1:19 lang attribute must have a valid value.
+1:6-1:22 lang attribute must have a valid value.
+1:16-1:26 lang attribute must have a valid value.
+1:16-1:26 lang attribute must have a valid value.
+1:7-1:17 lang attribute must have a valid value.
+1:7-1:23 lang attribute must have a valid value.
