@@ -10,6 +10,7 @@ pub(crate) mod browser_security {
     pub mod no_postmessage_innerhtml;
     pub mod no_unsafe_eval_csp;
     pub mod no_unsafe_inline_csp;
+    pub mod no_websocket_innerhtml;
     pub mod require_css_escape;
 }
 pub(crate) mod eslint {

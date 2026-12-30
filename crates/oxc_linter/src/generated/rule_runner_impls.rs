@@ -5864,6 +5864,13 @@ impl RuleRunner
 }
 
 impl RuleRunner
+    for crate::eslint_parity::rules::browser_security::no_websocket_innerhtml::NoWebsocketInnerhtml
+{
+    const NODE_TYPES: Option<&AstTypesBitset> = None;
+    const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::RunOnce;
+}
+
+impl RuleRunner
     for crate::eslint_parity::rules::browser_security::require_css_escape::RequireCssEscape
 {
     const NODE_TYPES: Option<&AstTypesBitset> =

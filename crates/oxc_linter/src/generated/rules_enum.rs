@@ -15,6 +15,7 @@ pub use crate::eslint_parity::rules::browser_security::no_javascript_url::NoJava
 pub use crate::eslint_parity::rules::browser_security::no_postmessage_innerhtml::NoPostmessageInnerhtml as EslintParityBrowserSecurityNoPostmessageInnerhtml;
 pub use crate::eslint_parity::rules::browser_security::no_unsafe_eval_csp::NoUnsafeEvalCsp as EslintParityBrowserSecurityNoUnsafeEvalCsp;
 pub use crate::eslint_parity::rules::browser_security::no_unsafe_inline_csp::NoUnsafeInlineCsp as EslintParityBrowserSecurityNoUnsafeInlineCsp;
+pub use crate::eslint_parity::rules::browser_security::no_websocket_innerhtml::NoWebsocketInnerhtml as EslintParityBrowserSecurityNoWebsocketInnerhtml;
 pub use crate::eslint_parity::rules::browser_security::require_css_escape::RequireCssEscape as EslintParityBrowserSecurityRequireCssEscape;
 pub use crate::eslint_parity::rules::eslint::no_debugger::NoDebugger as EslintParityEslintNoDebugger;
 pub use crate::eslint_parity::rules::eslint::rest_spread_spacing::RestSpreadSpacing as EslintParityEslintRestSpreadSpacing;
@@ -1830,6 +1831,9 @@ pub enum RuleEnum {
     ),
     EslintParityBrowserSecurityNoUnsafeEvalCsp(EslintParityBrowserSecurityNoUnsafeEvalCsp),
     EslintParityBrowserSecurityNoUnsafeInlineCsp(EslintParityBrowserSecurityNoUnsafeInlineCsp),
+    EslintParityBrowserSecurityNoWebsocketInnerhtml(
+        EslintParityBrowserSecurityNoWebsocketInnerhtml,
+    ),
     EslintParityBrowserSecurityRequireCssEscape(EslintParityBrowserSecurityRequireCssEscape),
     EslintParityEslintNoDebugger(EslintParityEslintNoDebugger),
     EslintParityEslintRestSpreadSpacing(EslintParityEslintRestSpreadSpacing),
@@ -2731,10 +2735,11 @@ const ESLINT_PARITY_BROWSER_SECURITY_NO_JAVASCRIPT_URL_ID: usize = 893usize;
 const ESLINT_PARITY_BROWSER_SECURITY_NO_POSTMESSAGE_INNERHTML_ID: usize = 894usize;
 const ESLINT_PARITY_BROWSER_SECURITY_NO_UNSAFE_EVAL_CSP_ID: usize = 895usize;
 const ESLINT_PARITY_BROWSER_SECURITY_NO_UNSAFE_INLINE_CSP_ID: usize = 896usize;
-const ESLINT_PARITY_BROWSER_SECURITY_REQUIRE_CSS_ESCAPE_ID: usize = 897usize;
-const ESLINT_PARITY_ESLINT_NO_DEBUGGER_ID: usize = 898usize;
-const ESLINT_PARITY_ESLINT_REST_SPREAD_SPACING_ID: usize = 899usize;
-static RULE_NAMES: [&str; 900usize] = [
+const ESLINT_PARITY_BROWSER_SECURITY_NO_WEBSOCKET_INNERHTML_ID: usize = 897usize;
+const ESLINT_PARITY_BROWSER_SECURITY_REQUIRE_CSS_ESCAPE_ID: usize = 898usize;
+const ESLINT_PARITY_ESLINT_NO_DEBUGGER_ID: usize = 899usize;
+const ESLINT_PARITY_ESLINT_REST_SPREAD_SPACING_ID: usize = 900usize;
+static RULE_NAMES: [&str; 901usize] = [
     ImportConsistentTypeSpecifierStyle::NAME,
     ImportDefault::NAME,
     ImportExport::NAME,
@@ -3632,6 +3637,7 @@ static RULE_NAMES: [&str; 900usize] = [
     EslintParityBrowserSecurityNoPostmessageInnerhtml::NAME,
     EslintParityBrowserSecurityNoUnsafeEvalCsp::NAME,
     EslintParityBrowserSecurityNoUnsafeInlineCsp::NAME,
+    EslintParityBrowserSecurityNoWebsocketInnerhtml::NAME,
     EslintParityBrowserSecurityRequireCssEscape::NAME,
     EslintParityEslintNoDebugger::NAME,
     EslintParityEslintRestSpreadSpacing::NAME,
@@ -4691,6 +4697,9 @@ impl RuleEnum {
             }
             Self::EslintParityBrowserSecurityNoUnsafeInlineCsp(_) => {
                 ESLINT_PARITY_BROWSER_SECURITY_NO_UNSAFE_INLINE_CSP_ID
+            }
+            Self::EslintParityBrowserSecurityNoWebsocketInnerhtml(_) => {
+                ESLINT_PARITY_BROWSER_SECURITY_NO_WEBSOCKET_INNERHTML_ID
             }
             Self::EslintParityBrowserSecurityRequireCssEscape(_) => {
                 ESLINT_PARITY_BROWSER_SECURITY_REQUIRE_CSS_ESCAPE_ID
@@ -5809,6 +5818,9 @@ impl RuleEnum {
             Self::EslintParityBrowserSecurityNoUnsafeInlineCsp(_) => {
                 EslintParityBrowserSecurityNoUnsafeInlineCsp::CATEGORY
             }
+            Self::EslintParityBrowserSecurityNoWebsocketInnerhtml(_) => {
+                EslintParityBrowserSecurityNoWebsocketInnerhtml::CATEGORY
+            }
             Self::EslintParityBrowserSecurityRequireCssEscape(_) => {
                 EslintParityBrowserSecurityRequireCssEscape::CATEGORY
             }
@@ -6853,6 +6865,9 @@ impl RuleEnum {
             }
             Self::EslintParityBrowserSecurityNoUnsafeInlineCsp(_) => {
                 EslintParityBrowserSecurityNoUnsafeInlineCsp::FIX
+            }
+            Self::EslintParityBrowserSecurityNoWebsocketInnerhtml(_) => {
+                EslintParityBrowserSecurityNoWebsocketInnerhtml::FIX
             }
             Self::EslintParityBrowserSecurityRequireCssEscape(_) => {
                 EslintParityBrowserSecurityRequireCssEscape::FIX
@@ -8196,6 +8211,9 @@ impl RuleEnum {
             }
             Self::EslintParityBrowserSecurityNoUnsafeInlineCsp(_) => {
                 EslintParityBrowserSecurityNoUnsafeInlineCsp::documentation()
+            }
+            Self::EslintParityBrowserSecurityNoWebsocketInnerhtml(_) => {
+                EslintParityBrowserSecurityNoWebsocketInnerhtml::documentation()
             }
             Self::EslintParityBrowserSecurityRequireCssEscape(_) => {
                 EslintParityBrowserSecurityRequireCssEscape::documentation()
@@ -10806,6 +10824,10 @@ impl RuleEnum {
                 EslintParityBrowserSecurityNoUnsafeInlineCsp::config_schema(generator)
                     .or_else(|| EslintParityBrowserSecurityNoUnsafeInlineCsp::schema(generator))
             }
+            Self::EslintParityBrowserSecurityNoWebsocketInnerhtml(_) => {
+                EslintParityBrowserSecurityNoWebsocketInnerhtml::config_schema(generator)
+                    .or_else(|| EslintParityBrowserSecurityNoWebsocketInnerhtml::schema(generator))
+            }
             Self::EslintParityBrowserSecurityRequireCssEscape(_) => {
                 EslintParityBrowserSecurityRequireCssEscape::config_schema(generator)
                     .or_else(|| EslintParityBrowserSecurityRequireCssEscape::schema(generator))
@@ -11732,6 +11754,9 @@ impl RuleEnum {
             }
             Self::EslintParityBrowserSecurityNoUnsafeInlineCsp(_) => {
                 EslintParityBrowserSecurityNoUnsafeInlineCsp::PLUGIN
+            }
+            Self::EslintParityBrowserSecurityNoWebsocketInnerhtml(_) => {
+                EslintParityBrowserSecurityNoWebsocketInnerhtml::PLUGIN
             }
             Self::EslintParityBrowserSecurityRequireCssEscape(_) => {
                 EslintParityBrowserSecurityRequireCssEscape::PLUGIN
@@ -12884,6 +12909,11 @@ impl RuleEnum {
                     EslintParityBrowserSecurityNoUnsafeInlineCsp::from_configuration(value)?,
                 ))
             }
+            Self::EslintParityBrowserSecurityNoWebsocketInnerhtml(_) => {
+                Ok(Self::EslintParityBrowserSecurityNoWebsocketInnerhtml(
+                    EslintParityBrowserSecurityNoWebsocketInnerhtml::from_configuration(value)?,
+                ))
+            }
             Self::EslintParityEslintRestSpreadSpacing(_) => {
                 Ok(Self::EslintParityEslintRestSpreadSpacing(
                     EslintParityEslintRestSpreadSpacing::from_configuration(value)?,
@@ -13831,6 +13861,7 @@ impl RuleEnum {
             Self::EslintParityBrowserSecurityNoPostmessageInnerhtml(rule) => rule.run(node, ctx),
             Self::EslintParityBrowserSecurityNoUnsafeEvalCsp(rule) => rule.run(node, ctx),
             Self::EslintParityBrowserSecurityNoUnsafeInlineCsp(rule) => rule.run(node, ctx),
+            Self::EslintParityBrowserSecurityNoWebsocketInnerhtml(rule) => rule.run(node, ctx),
             Self::EslintParityBrowserSecurityRequireCssEscape(rule) => rule.run(node, ctx),
             Self::EslintParityEslintNoDebugger(rule) => rule.run(node, ctx),
             Self::EslintParityEslintRestSpreadSpacing(rule) => rule.run(node, ctx),
@@ -14748,6 +14779,7 @@ impl RuleEnum {
             Self::EslintParityBrowserSecurityNoPostmessageInnerhtml(rule) => rule.run_once(ctx),
             Self::EslintParityBrowserSecurityNoUnsafeEvalCsp(rule) => rule.run_once(ctx),
             Self::EslintParityBrowserSecurityNoUnsafeInlineCsp(rule) => rule.run_once(ctx),
+            Self::EslintParityBrowserSecurityNoWebsocketInnerhtml(rule) => rule.run_once(ctx),
             Self::EslintParityBrowserSecurityRequireCssEscape(rule) => rule.run_once(ctx),
             Self::EslintParityEslintNoDebugger(rule) => rule.run_once(ctx),
             Self::EslintParityEslintRestSpreadSpacing(rule) => rule.run_once(ctx),
@@ -15663,6 +15695,7 @@ impl RuleEnum {
             Self::EslintParityBrowserSecurityNoPostmessageInnerhtml(rule) => rule.should_run(ctx),
             Self::EslintParityBrowserSecurityNoUnsafeEvalCsp(rule) => rule.should_run(ctx),
             Self::EslintParityBrowserSecurityNoUnsafeInlineCsp(rule) => rule.should_run(ctx),
+            Self::EslintParityBrowserSecurityNoWebsocketInnerhtml(rule) => rule.should_run(ctx),
             Self::EslintParityBrowserSecurityRequireCssEscape(rule) => rule.should_run(ctx),
             Self::EslintParityEslintNoDebugger(rule) => rule.should_run(ctx),
             Self::EslintParityEslintRestSpreadSpacing(rule) => rule.should_run(ctx),
@@ -16727,6 +16760,9 @@ impl RuleEnum {
             }
             Self::EslintParityBrowserSecurityNoUnsafeInlineCsp(_) => {
                 EslintParityBrowserSecurityNoUnsafeInlineCsp::FLAGS
+            }
+            Self::EslintParityBrowserSecurityNoWebsocketInnerhtml(_) => {
+                EslintParityBrowserSecurityNoWebsocketInnerhtml::FLAGS
             }
             Self::EslintParityBrowserSecurityRequireCssEscape(_) => {
                 EslintParityBrowserSecurityRequireCssEscape::FLAGS
@@ -17851,6 +17887,9 @@ impl RuleEnum {
             Self::EslintParityBrowserSecurityNoUnsafeInlineCsp(_) => {
                 EslintParityBrowserSecurityNoUnsafeInlineCsp::VERSION
             }
+            Self::EslintParityBrowserSecurityNoWebsocketInnerhtml(_) => {
+                EslintParityBrowserSecurityNoWebsocketInnerhtml::VERSION
+            }
             Self::EslintParityBrowserSecurityRequireCssEscape(_) => {
                 EslintParityBrowserSecurityRequireCssEscape::VERSION
             }
@@ -18901,6 +18940,9 @@ impl RuleEnum {
             Self::EslintParityBrowserSecurityNoUnsafeInlineCsp(_) => {
                 EslintParityBrowserSecurityNoUnsafeInlineCsp::INFO
             }
+            Self::EslintParityBrowserSecurityNoWebsocketInnerhtml(_) => {
+                EslintParityBrowserSecurityNoWebsocketInnerhtml::INFO
+            }
             Self::EslintParityBrowserSecurityRequireCssEscape(_) => {
                 EslintParityBrowserSecurityRequireCssEscape::INFO
             }
@@ -19814,6 +19856,7 @@ impl RuleEnum {
             Self::EslintParityBrowserSecurityNoPostmessageInnerhtml(rule) => rule.types_info(),
             Self::EslintParityBrowserSecurityNoUnsafeEvalCsp(rule) => rule.types_info(),
             Self::EslintParityBrowserSecurityNoUnsafeInlineCsp(rule) => rule.types_info(),
+            Self::EslintParityBrowserSecurityNoWebsocketInnerhtml(rule) => rule.types_info(),
             Self::EslintParityBrowserSecurityRequireCssEscape(rule) => rule.types_info(),
             Self::EslintParityEslintNoDebugger(rule) => rule.types_info(),
             Self::EslintParityEslintRestSpreadSpacing(rule) => rule.types_info(),
@@ -20718,6 +20761,7 @@ impl RuleEnum {
             Self::EslintParityBrowserSecurityNoPostmessageInnerhtml(rule) => rule.run_info(),
             Self::EslintParityBrowserSecurityNoUnsafeEvalCsp(rule) => rule.run_info(),
             Self::EslintParityBrowserSecurityNoUnsafeInlineCsp(rule) => rule.run_info(),
+            Self::EslintParityBrowserSecurityNoWebsocketInnerhtml(rule) => rule.run_info(),
             Self::EslintParityBrowserSecurityRequireCssEscape(rule) => rule.run_info(),
             Self::EslintParityEslintNoDebugger(rule) => rule.run_info(),
             Self::EslintParityEslintRestSpreadSpacing(rule) => rule.run_info(),
@@ -21787,6 +21831,9 @@ pub static ESLINT_PARITY_RULES: std::sync::LazyLock<Vec<RuleEnum>> =
             ),
             RuleEnum::EslintParityBrowserSecurityNoUnsafeInlineCsp(
                 EslintParityBrowserSecurityNoUnsafeInlineCsp::default(),
+            ),
+            RuleEnum::EslintParityBrowserSecurityNoWebsocketInnerhtml(
+                EslintParityBrowserSecurityNoWebsocketInnerhtml::default(),
             ),
             RuleEnum::EslintParityBrowserSecurityRequireCssEscape(
                 EslintParityBrowserSecurityRequireCssEscape::default(),
