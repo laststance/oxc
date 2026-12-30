@@ -253,6 +253,7 @@ pub(crate) mod react {
     pub mod no_did_mount_set_state;
     pub mod no_did_update_set_state;
     pub mod no_direct_mutation_state;
+    pub mod no_redundant_should_component_update;
     pub mod no_set_state;
     pub mod no_will_update_set_state;
 }
