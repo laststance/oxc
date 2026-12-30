@@ -290,6 +290,7 @@ pub(crate) mod nextjs {
     pub mod no_location_assign_relative_destination;
 }
 pub(crate) mod react {
+    pub mod capitalized_calls;
     pub mod exhaustive_deps;
     pub mod hooks;
     pub mod rules_of_hooks;
