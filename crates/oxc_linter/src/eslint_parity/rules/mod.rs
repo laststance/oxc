@@ -10,6 +10,7 @@ pub(crate) mod eslint {
     pub mod computed_property_spacing;
     pub mod function_paren_newline;
     pub mod keyword_spacing;
+    pub mod lines_between_class_members;
     pub mod no_debugger;
     pub mod object_curly_newline;
     pub mod object_curly_spacing;
