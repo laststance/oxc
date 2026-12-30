@@ -7340,6 +7340,11 @@ impl RuleRunner for crate::eslint_parity::rules::react_you_might_not_need_an_eff
     const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::RunOnce;
 }
 
+impl RuleRunner for crate::eslint_parity::rules::react_you_might_not_need_an_effect::no_initialize_state::NoInitializeState {
+    const NODE_TYPES: Option<&AstTypesBitset> = None;
+    const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::RunOnce;
+}
+
 impl RuleRunner for crate::eslint_parity::rules::react_you_might_not_need_an_effect::no_pass_live_state_to_parent::NoPassLiveStateToParent {
     const NODE_TYPES: Option<&AstTypesBitset> = None;
     const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::RunOnce;

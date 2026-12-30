@@ -1,0 +1,26 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+8:28-8:45 Avoid initializing state in an effect. Instead, initialize `state` with `useState('Hello')` and remove this setter call. For SSR hydration, prefer `useSyncExternalStore`.
+8:13-8:31 Avoid initializing state in an effect. Instead, initialize `status` with `useState('ready')` and remove this setter call. For SSR hydration, prefer `useSyncExternalStore`.
+12:11-12:26 Avoid initializing state in an effect. Instead, initialize `value` with `useState(undefined)` and remove this setter call. For SSR hydration, prefer `useSyncExternalStore`.
+8:13-8:34 Avoid initializing state in an effect. Instead, initialize `state` with `useState(upstreamTwo)` and remove this setter call. For SSR hydration, prefer `useSyncExternalStore`.
+8:22-8:39 Avoid initializing state in an effect. Instead, initialize `state` with `useState('Hello')` and remove this setter call. For SSR hydration, prefer `useSyncExternalStore`.
+6:11-6:34 Avoid initializing state in an effect. Instead, initialize `state` with `useState("Hello World")` and remove this setter call. For SSR hydration, prefer `useSyncExternalStore`.
+7:13-7:33 Avoid initializing state in an effect. Instead, initialize `state` with `useState(otherState)` and remove this setter call. For SSR hydration, prefer `useSyncExternalStore`.
+8:35-8:48 Avoid initializing state in an effect. Instead, initialize `state` with `useState('x')` and remove this setter call. For SSR hydration, prefer `useSyncExternalStore`.
+6:13-6:30 Avoid initializing state in an effect. Instead, initialize `state` with `useState("Hello")` and remove this setter call. For SSR hydration, prefer `useSyncExternalStore`.
+8:22-8:39 Avoid initializing state in an effect. Instead, initialize `state` with `useState('Hello')` and remove this setter call. For SSR hydration, prefer `useSyncExternalStore`.
+8:28-8:45 Avoid initializing state in an effect. Instead, initialize `state` with `useState('Hello')` and remove this setter call. For SSR hydration, prefer `useSyncExternalStore`.
+12:11-12:26 Avoid initializing state in an effect. Instead, initialize `value` with `useState(undefined)` and remove this setter call. For SSR hydration, prefer `useSyncExternalStore`.
+6:13-6:30 Avoid initializing state in an effect. Instead, initialize `state` with `useState("Hello")` and remove this setter call. For SSR hydration, prefer `useSyncExternalStore`.
+8:27-8:44 Avoid initializing state in an effect. Instead, initialize `state` with `useState('Hello')` and remove this setter call. For SSR hydration, prefer `useSyncExternalStore`.
+8:23-8:36 Avoid initializing state in an effect. Instead, initialize `state` with `useState('x')` and remove this setter call. For SSR hydration, prefer `useSyncExternalStore`.
+6:13-6:30 Avoid initializing state in an effect. Instead, initialize `state` with `useState("Hello")` and remove this setter call. For SSR hydration, prefer `useSyncExternalStore`.
+16:21-16:31 Avoid initializing state in an effect. Instead, initialize `t` with `useState(a)` and remove this setter call. For SSR hydration, prefer `useSyncExternalStore`.
+16:33-16:39 Avoid initializing state in an effect. Instead, initialize `t` with `useState(undefined)` and remove this setter call. For SSR hydration, prefer `useSyncExternalStore`.
+6:13-6:23 Avoid initializing state in an effect. Instead, initialize `state` with `useState(undefined)` and remove this setter call. For SSR hydration, prefer `useSyncExternalStore`.
+7:13-7:36 Avoid initializing state in an effect. Instead, initialize `state` with `useState('Hello World')` and remove this setter call. For SSR hydration, prefer `useSyncExternalStore`.
+6:11-9:13 Avoid initializing state in an effect. Instead, initialize `state` with `useState({ a: 1, b: 2, })` and remove this setter call. For SSR hydration, prefer `useSyncExternalStore`.
+7:13-7:24 Avoid initializing state in an effect. Instead, initialize `first` with `useState(1)` and remove this setter call. For SSR hydration, prefer `useSyncExternalStore`.
+8:13-8:25 Avoid initializing state in an effect. Instead, initialize `second` with `useState(2)` and remove this setter call. For SSR hydration, prefer `useSyncExternalStore`.
