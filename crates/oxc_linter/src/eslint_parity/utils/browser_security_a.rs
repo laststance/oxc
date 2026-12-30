@@ -116,6 +116,16 @@ impl<'a> Member<'a> {
         }
     }
 
+    /// Reads the outermost part of a `ChainExpression`.
+    pub fn of_chain_element(element: &'a ChainElement<'a>) -> Option<Self> {
+        match element {
+            ChainElement::StaticMemberExpression(member) => Some(Self::of_static(member)),
+            ChainElement::ComputedMemberExpression(member) => Some(Self::of_computed(member)),
+            ChainElement::PrivateFieldExpression(member) => Some(Self::of_private(member)),
+            _ => None,
+        }
+    }
+
     pub fn is_computed(&self) -> bool {
         matches!(self.key, MemberKey::Computed(_))
     }
@@ -261,7 +271,7 @@ pub fn scope_of(ctx: &LintContext<'_>, node_id: NodeId) -> ScopeId {
 /// Looks `name` up from `scope` outwards, and tells which scope has it.
 ///
 /// A global has no scope of its own.
-fn find_declaring_scope<'n>(
+pub fn find_declaring_scope<'n>(
     ctx: &LintContext<'_>,
     scope: ScopeId,
     name: &'n str,
@@ -1219,19 +1229,9 @@ fn module_binding<'a>(
     }
     seen.push(expression.node_id());
     if let Expression::CallExpression(call) = expression
-        && identifier(&call.callee).is_some_and(|callee| callee.name == "require")
-        && let Some(Expression::StringLiteral(specifier)) = call
-            .arguments
-            .first()
-            .and_then(Argument::as_expression)
-            .map(Expression::without_parentheses)
+        && let Some(required) = require_binding(ctx, call, scope)
     {
-        let declared = find_variable(ctx, scope, "require")
-            .is_some_and(|require| !require.definitions(ctx).is_empty());
-        return (!declared).then(|| ModuleBinding {
-            module: bare_module(js_text(specifier.value)),
-            path: Vec::new(),
-        });
+        return required;
     }
     if let Some(member) = Member::of(expression) {
         let property = member.property_name()?;
@@ -1240,6 +1240,49 @@ fn module_binding<'a>(
         return Some(base);
     }
     let name = identifier(expression)?.name.as_str();
+    name_binding(ctx, name, scope, seen)
+}
+
+/// [`resolve_module_binding`] for a name that stands in a type, not in an expression.
+pub fn module_binding_of_name<'a>(
+    ctx: &LintContext<'a>,
+    name: &str,
+    scope: ScopeId,
+) -> Option<ModuleBinding<'a>> {
+    name_binding(ctx, name, scope, &mut SmallVec::new())
+}
+
+/// What `require("x")` gives. `None` if the call is something else, `Some(None)` if the code
+/// declares its own `require`.
+pub fn require_binding<'a>(
+    ctx: &LintContext<'a>,
+    call: &'a CallExpression<'a>,
+    scope: ScopeId,
+) -> Option<Option<ModuleBinding<'a>>> {
+    if identifier(&call.callee).is_none_or(|callee| callee.name != "require") {
+        return None;
+    }
+    let Expression::StringLiteral(specifier) =
+        call.arguments.first()?.as_expression()?.without_parentheses()
+    else {
+        return None;
+    };
+    let declared = find_variable(ctx, scope, "require")
+        .is_some_and(|require| !require.definitions(ctx).is_empty());
+    Some(
+        (!declared).then(|| ModuleBinding {
+            module: bare_module(js_text(specifier.value)),
+            path: Vec::new(),
+        }),
+    )
+}
+
+fn name_binding<'a>(
+    ctx: &LintContext<'a>,
+    name: &str,
+    scope: ScopeId,
+    seen: &mut SmallVec<NodeId, 8>,
+) -> Option<ModuleBinding<'a>> {
     let variable = find_variable(ctx, scope, name)?;
     let definitions = variable.definitions(ctx);
     match definitions.first()? {
