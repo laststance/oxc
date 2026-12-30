@@ -1,0 +1,34 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+1:1-1:31 Using 'FunctionDeclaration[params.length>2]' is not allowed.
+1:7-1:9 Using 'ArrowFunctionExpression > BlockStatement' is not allowed.
+1:22-1:44 Using 'VariableDeclaration[kind='await using']' is not allowed.
+1:1-1:2 Using 'EmptyStatement' is not allowed.
+1:1-1:39 Using 'TryStatement' is not allowed.
+1:7-1:14 Using 'CallExpression' is not allowed.
+1:18-1:39 Using 'CatchClause' is not allowed.
+1:30-1:36 Using 'CallExpression' is not allowed.
+1:1-1:31 Using 'FunctionDeclaration[params.length>2]' is not allowed.
+1:1-1:4 Using ':is(Identifier[name='foo'], Identifier[name='bar'], Identifier[name='baz'])' is not allowed.
+1:7-1:10 Using ':is(Identifier[name='foo'], Identifier[name='bar'], Identifier[name='baz'])' is not allowed.
+1:13-1:16 Using ':is(Identifier[name='foo'], Identifier[name='bar'], Identifier[name='baz'])' is not allowed.
+1:1-1:31 custom message with {{selector}}
+1:1-1:4 Using 'Identifier' is not allowed.
+1:1-1:4 Using 'Identifier[name="bar"]' is not allowed.
+1:1-1:4 Using 'Identifier[name="bar"]' is not allowed.
+1:12-1:17 Using 'Property > Literal.key' is not allowed.
+1:22-1:28 Using '* ~ *' is not allowed.
+1:13-1:17 Using 'Literal[regex.flags=/./]' is not allowed.
+1:1-1:5 Using ':nth-child(1)' is not allowed.
+1:1-1:34 Using 'ifstatement' is not allowed.
+1:5-1:14 Using 'ifstatement > .test' is not allowed.
+1:11-1:23 Using '[optional=true]' is not allowed.
+1:11-1:19 Using '[optional=true]' is not allowed.
+1:3-1:19 Using 'VariableDeclaration[kind='using']' is not allowed.
+1:1-1:14 Using 'VariableDeclaration' is not allowed.
+1:13-1:21 Using 'BreakStatement[label]' is not allowed.
+1:1-1:31 custom error message.
+1:11-1:23 Using 'ChainExpression' is not allowed.
+1:1-1:32 Using 'ImportDeclaration[source.value=/^some\/path$/]' is not allowed.
+1:1-1:14 Using 'VariableDeclaration' is not allowed.
