@@ -502,8 +502,8 @@ impl Runtime {
             allocator_pool,
             #[cfg(all(target_pointer_width = "64", target_endian = "little"))]
             js_allocator_pool,
+            linter: linter.with_cwd(&options.cwd),
             cwd: options.cwd,
-            linter,
             resolver,
             modules_by_path: papaya::HashMap::builder()
                 .hasher(BuildHasherDefault::default())

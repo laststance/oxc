@@ -49,6 +49,7 @@ fn case(plugin: &str, rule: &str, path: &str, code: &str) -> Case {
         typescript: false,
         script: false,
         typed: None,
+        files: None,
         cross_module: false,
         eslint_parity: true,
     }

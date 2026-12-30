@@ -1,0 +1,2 @@
+# The fixtures hold packages, which a global ignore file may leave out
+!node_modules/
