@@ -2,7 +2,9 @@
  * Prints which rules the property tests run, split into shards, as JSON for a workflow matrix.
  *
  * `node pick-rules.mjs --shards 20 [--base <commit>]`. With a base commit it picks only the rules
- * that changed since then. A change to shared code picks every rule.
+ * that changed since then. A change to shared code picks every rule. Rules in `neverEqual` of
+ * `originals.json` stay out: they format code with `oxc_formatter`, which differs from Prettier on
+ * purpose, so every run would find a program that differs.
  */
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
@@ -21,8 +23,9 @@ const all = !values.base || sharedChanged;
 
 const table = JSON.parse(readFileSync(join(ROOT, "out/result.json"), "utf8"));
 const rules = [];
-for (const [name, { plugin }] of Object.entries(ORIGINALS)) {
+for (const [name, { plugin, neverEqual = [] }] of Object.entries(ORIGINALS)) {
   for (const rule of Object.keys(table[name] ?? {})) {
+    if (neverEqual.includes(rule)) continue;
     const module = rule.replaceAll(/[-/]/g, "_");
     const file = [`${FOLDER}/rules/${plugin}/${module}.rs`, `${FOLDER}/rules/${plugin}/${module}/mod.rs`].find((path) => existsSync(join(REPOSITORY, path)));
     if (file && (all || changed.includes(file))) rules.push([name, rule]);

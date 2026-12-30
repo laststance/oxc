@@ -288,9 +288,9 @@ export async function lintWithOriginal(name, testCase) {
   if (testCase.project) return lintInProject(name, testCase);
   const folder = filesFolderOf(name);
   if (folder && !testCase.inFiles) return lintWithFiles(name, folder, testCase);
-  // `prettier/prettier` formats by the name of the file. Its tests read these with parsers for other
-  // languages, and Oxlint lints none of them.
-  if (testCase.rule === "prettier" && /\.(json|mdx|vue)$/.test(testCase.filename ?? "")) {
+  // `prettier/prettier` formats by the name of the file. Its tests read these with parsers or processors
+  // for other languages, and Oxlint lints none of them.
+  if (testCase.rule === "prettier" && /\.(graphql|json|mdx|vue)$/.test(testCase.filename ?? "")) {
     return { fatal: "a file of a language that Oxlint does not lint" };
   }
   const { rules, plugin } = await load(name);

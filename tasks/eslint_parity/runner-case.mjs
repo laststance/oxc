@@ -100,7 +100,8 @@ function settingsFor({ settings, mockedFile, resolved, hidesPackageJson, languag
 export function toRunnerCase(name, plugin, testCase) {
   const readsFiles = filesFolderOf(name) !== undefined;
   // Oxlint lints no file without an extension, and one test names such a file
-  const path = readsFiles && testCase.filename && !extname(testCase.filename) ? `${testCase.filename}.ts` : pathFor(testCase);
+  // The same for the names in the tests of `eslint-plugin-prettier`. A longer one finds the same config
+  const path = readsFiles && testCase.filename && !extname(testCase.filename) ? `${testCase.filename}.ts` : /\.(md|qqq|txt)$/.test(testCase.filename) ? `${testCase.filename}.js` : pathFor(testCase);
   const root = typedRootOf(testCase);
   const { project } = testCase.language.parserOptions ?? {};
   // Babel reads Flow types in imports, and TypeScript writes most of them the same way

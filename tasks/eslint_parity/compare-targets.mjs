@@ -2,7 +2,11 @@
  * Runs every ported rule and its original over real repositories, and compares each report with its
  * position, message, fix and suggestions.
  *
- * Usage: node compare-targets.mjs [--target <name>] [--package <npm name>] [--rule <name>] [--shard <k>/<n>]
+ * Usage: node compare-targets.mjs [--target <name>] [--package <npm name>] [--rule <name>] [--shard <k>/<n>] [--options <JSON list>]
+ *
+ * `clean` counts the files in which the original reports nothing, and `clean differ` the ones of them
+ * that differ. `reported` and `reported differ` do the same for the other files. `--options` holds
+ * the options of each rule, so use it with `--rule`.
  *
  * It reads the copies that `clone-targets.mjs` made in `out/targets/`. Some of them are private code,
  * so it prints counts and rule names only. Every difference is in `out/target-differences/`, which
@@ -47,7 +51,7 @@ function filesOf(folder) {
 }
 
 /** Lints a share of the files with the original. Runs in a worker thread. */
-async function runOriginalShare({ name, rules, files, folder, share, shares }) {
+async function runOriginalShare({ name, rules, options, files, folder, share, shares }) {
   const { Linter } = await import(NEEDS_ESLINT_9.has(name) ? "eslint-9" : "eslint");
   const typescriptParser = await import("@typescript-eslint/parser");
   const { plugin } = await loadRules(name);
@@ -57,7 +61,7 @@ async function runOriginalShare({ name, rules, files, folder, share, shares }) {
     ...(plugin && { plugins: { [prefix]: { rules: plugin.rules } } }),
     linterOptions: { reportUnusedDisableDirectives: "off" },
     languageOptions: { parserOptions: { ecmaFeatures: { jsx: true } } },
-    rules: Object.fromEntries(enabled.map((rule) => [plugin ? `${prefix}/${rule}` : rule, "error"])),
+    rules: Object.fromEntries(enabled.map((rule) => [plugin ? `${prefix}/${rule}` : rule, ["error", ...options]])),
   }, {
     files: ["**/*.{ts,mts,cts}"],
     languageOptions: { parser: typescriptParser, parserOptions: { ecmaFeatures: { jsx: false } } },
@@ -106,11 +110,13 @@ async function runOriginalShare({ name, rules, files, folder, share, shares }) {
   }
 }
 
-async function runOriginal(name, rules, files, folder) {
+async function runOriginal(name, rules, options, files, folder) {
   const results = [];
+  // Some originals look for files from the folder that ESLint was started in. Workers take it over
+  process.chdir(folder);
   const shares = Math.max(1, Math.min(Number(process.env.ESLINT_PARITY_THREADS ?? availableParallelism() / 2), Math.ceil(files.length / 40)));
   await Promise.all(Array.from({ length: shares }, (_, share) => new Promise((done, fail) => {
-    const worker = new Worker(import.meta.filename, { workerData: { name, rules, files, folder, share, shares }, resourceLimits: { maxOldGenerationSizeMb: 8192 } });
+    const worker = new Worker(import.meta.filename, { workerData: { name, rules, options, files, folder, share, shares }, resourceLimits: { maxOldGenerationSizeMb: 8192 } });
     worker.on("message", (result) => (results[result.index] = result));
     worker.on("error", fail);
     worker.on("exit", done);
@@ -118,12 +124,12 @@ async function runOriginal(name, rules, files, folder) {
   return results;
 }
 
-function runPort(plugin, rules, files, folder) {
+function runPort(plugin, rules, options, files, folder) {
   const config = join(ROOT, "out", `target-config-${process.pid}.json`);
   const configName = PLUGIN_NAMES[plugin] ?? plugin;
   writeFileSync(config, JSON.stringify({
     plugins: [configName], categories: {}, options: { eslintParity: true },
-    rules: Object.fromEntries(rules.map((rule) => [`${configName}/${rule}`, "error"])),
+    rules: Object.fromEntries(rules.map((rule) => [`${configName}/${rule}`, ["error", ...options]])),
   }));
   const run = spawnSync(join(ROOT, "../../target/debug/eslint_parity_files"), [config, folder], { input: files.join("\n"), encoding: "utf8", maxBuffer: 1 << 30 });
   if (run.status !== 0) throw new Error(`eslint_parity_files failed: ${run.stderr}`);
@@ -179,7 +185,8 @@ function compareFile(file, folder, want, got) {
 }
 
 async function main() {
-  const { values: only } = parseArgs({ options: { target: { type: "string" }, package: { type: "string" }, rule: { type: "string" }, shard: { type: "string", default: "0/1" } } });
+  const { values: only } = parseArgs({ options: { target: { type: "string" }, package: { type: "string" }, rule: { type: "string" }, shard: { type: "string", default: "0/1" }, options: { type: "string", default: "[]" } } });
+  const options = JSON.parse(only.options);
   const [shard, shards] = only.shard.split("/").map(Number);
   const originals = JSON.parse(readFileSync(join(ROOT, "originals.json"), "utf8"));
   const targets = JSON.parse(readFileSync(join(ROOT, "out/targets.json"), "utf8")).filter(({ name }) => !only.target || name === only.target);
@@ -192,17 +199,17 @@ async function main() {
   }
   console.log(`${packages.reduce((sum, { rules }) => sum + rules.length, 0)} rules, ${targets.length} targets`);
 
-  const totals = { files: 0, skipped: 0, reports: 0, onlyOneParses: 0, crashes: 0, differences: 0 };
+  const totals = { files: 0, skipped: 0, reports: 0, onlyOneParses: 0, crashes: 0, differences: 0, clean: 0, "clean differ": 0, reported: 0, "reported differ": 0 };
   const byRule = {};
   for (const [position, { name: target, private: isPrivate }] of targets.entries()) {
     const folder = join(ROOT, "out/targets", target);
     const { files: all, skipped } = filesOf(folder);
     const files = all.filter((_, index) => index % shards === shard);
-    const row = { files: files.length, skipped, reports: 0, onlyOneParses: 0, crashes: 0, differences: 0 };
+    const row = { ...Object.fromEntries(Object.keys(totals).map((key) => [key, 0])), files: files.length, skipped };
     const found = [];
     const runs = packages.flatMap((entry) => Array.from({ length: Math.ceil(files.length / BATCH) }, (_, batch) => ({ ...entry, batch: files.slice(batch * BATCH, (batch + 1) * BATCH) })));
     for (const { name, plugin, rules, batch } of runs) {
-      const [want, got] = [await runOriginal(name, rules, batch, folder), runPort(plugin, rules, batch, folder)];
+      const [want, got] = [await runOriginal(name, rules, options, batch, folder), runPort(plugin, rules, options, batch, folder)];
       batch.forEach((file, index) => {
         if (got[index].panic !== undefined) {
           row.differences++;
@@ -221,6 +228,11 @@ async function main() {
         row.crashes += want[index].crashed.length;
         const { missing, extra } = compareFile(file, folder, want[index], got[index]);
         row.differences += missing.length + extra.length;
+        if (want[index].crashed.length === 0) {
+          const kind = want[index].reports.length === 0 ? "clean" : "reported";
+          row[kind]++;
+          if (missing.length + extra.length > 0) row[`${kind} differ`]++;
+        }
         for (const key of [...missing, ...extra]) {
           const rule = `${name}/${key.slice(0, key.indexOf(" "))}`;
           byRule[rule] = (byRule[rule] ?? 0) + 1;
@@ -234,7 +246,10 @@ async function main() {
   }
   console.log(`total ${Object.entries(totals).map(([key, value]) => `${key} ${value}`).join("  ")}`);
   for (const [rule, count] of Object.entries(byRule).sort(([, a], [, b]) => b - a)) console.log(`  ${rule}: ${count}`);
-  process.exitCode = totals.differences === 0 ? 0 : 1;
+  // A rule that is known to differ only shows its counts
+  const isKnown = (rule) => Object.entries(originals).some(([name, { neverEqual = [] }]) => neverEqual.some((other) => rule === `${name}/${other}`));
+  const known = Object.entries(byRule).filter(([rule]) => isKnown(rule)).reduce((sum, [, count]) => sum + count, 0);
+  process.exitCode = totals.differences === known ? 0 : 1;
 }
 
 await (isMainThread ? main() : runOriginalShare(workerData));
