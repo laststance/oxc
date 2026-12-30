@@ -28,6 +28,7 @@ pub use crate::eslint_parity::rules::eslint_react::dom_no_void_elements_with_chi
 pub use crate::eslint_parity::rules::eslint_react::jsx_no_children_prop::JsxNoChildrenProp as EslintParityEslintReactJsxNoChildrenProp;
 pub use crate::eslint_parity::rules::eslint_react::jsx_no_children_prop_with_children::JsxNoChildrenPropWithChildren as EslintParityEslintReactJsxNoChildrenPropWithChildren;
 pub use crate::eslint_parity::rules::eslint_react::jsx_no_comment_textnodes::JsxNoCommentTextnodes as EslintParityEslintReactJsxNoCommentTextnodes;
+pub use crate::eslint_parity::rules::eslint_react::jsx_no_key_after_spread::JsxNoKeyAfterSpread as EslintParityEslintReactJsxNoKeyAfterSpread;
 #[cfg(feature = "ruledocs")]
 use crate::rule::RuleInfo;
 pub use crate::rules::eslint::accessor_pairs::AccessorPairs as EslintAccessorPairs;
@@ -1861,6 +1862,7 @@ pub enum RuleEnum {
         EslintParityEslintReactJsxNoChildrenPropWithChildren,
     ),
     EslintParityEslintReactJsxNoCommentTextnodes(EslintParityEslintReactJsxNoCommentTextnodes),
+    EslintParityEslintReactJsxNoKeyAfterSpread(EslintParityEslintReactJsxNoKeyAfterSpread),
 }
 const IMPORT_CONSISTENT_TYPE_SPECIFIER_STYLE_ID: usize = 0usize;
 const IMPORT_DEFAULT_ID: usize = 1usize;
@@ -2773,7 +2775,8 @@ const ESLINT_PARITY_ESLINT_REACT_DOM_NO_VOID_ELEMENTS_WITH_CHILDREN_ID: usize = 
 const ESLINT_PARITY_ESLINT_REACT_JSX_NO_CHILDREN_PROP_ID: usize = 907usize;
 const ESLINT_PARITY_ESLINT_REACT_JSX_NO_CHILDREN_PROP_WITH_CHILDREN_ID: usize = 908usize;
 const ESLINT_PARITY_ESLINT_REACT_JSX_NO_COMMENT_TEXTNODES_ID: usize = 909usize;
-static RULE_NAMES: [&str; 910usize] = [
+const ESLINT_PARITY_ESLINT_REACT_JSX_NO_KEY_AFTER_SPREAD_ID: usize = 910usize;
+static RULE_NAMES: [&str; 911usize] = [
     ImportConsistentTypeSpecifierStyle::NAME,
     ImportDefault::NAME,
     ImportExport::NAME,
@@ -3684,6 +3687,7 @@ static RULE_NAMES: [&str; 910usize] = [
     EslintParityEslintReactJsxNoChildrenProp::NAME,
     EslintParityEslintReactJsxNoChildrenPropWithChildren::NAME,
     EslintParityEslintReactJsxNoCommentTextnodes::NAME,
+    EslintParityEslintReactJsxNoKeyAfterSpread::NAME,
 ];
 impl RuleEnum {
     pub fn id(&self) -> usize {
@@ -4779,6 +4783,9 @@ impl RuleEnum {
             }
             Self::EslintParityEslintReactJsxNoCommentTextnodes(_) => {
                 ESLINT_PARITY_ESLINT_REACT_JSX_NO_COMMENT_TEXTNODES_ID
+            }
+            Self::EslintParityEslintReactJsxNoKeyAfterSpread(_) => {
+                ESLINT_PARITY_ESLINT_REACT_JSX_NO_KEY_AFTER_SPREAD_ID
             }
         }
     }
@@ -5927,6 +5934,9 @@ impl RuleEnum {
             Self::EslintParityEslintReactJsxNoCommentTextnodes(_) => {
                 EslintParityEslintReactJsxNoCommentTextnodes::CATEGORY
             }
+            Self::EslintParityEslintReactJsxNoKeyAfterSpread(_) => {
+                EslintParityEslintReactJsxNoKeyAfterSpread::CATEGORY
+            }
         }
     }
     #[doc = r" This [`Rule`]'s auto-fix capabilities."]
@@ -7001,6 +7011,9 @@ impl RuleEnum {
             }
             Self::EslintParityEslintReactJsxNoCommentTextnodes(_) => {
                 EslintParityEslintReactJsxNoCommentTextnodes::FIX
+            }
+            Self::EslintParityEslintReactJsxNoKeyAfterSpread(_) => {
+                EslintParityEslintReactJsxNoKeyAfterSpread::FIX
             }
         }
     }
@@ -8374,6 +8387,9 @@ impl RuleEnum {
             }
             Self::EslintParityEslintReactJsxNoCommentTextnodes(_) => {
                 EslintParityEslintReactJsxNoCommentTextnodes::documentation()
+            }
+            Self::EslintParityEslintReactJsxNoKeyAfterSpread(_) => {
+                EslintParityEslintReactJsxNoKeyAfterSpread::documentation()
             }
         }
     }
@@ -11040,6 +11056,10 @@ impl RuleEnum {
                 EslintParityEslintReactJsxNoCommentTextnodes::config_schema(generator)
                     .or_else(|| EslintParityEslintReactJsxNoCommentTextnodes::schema(generator))
             }
+            Self::EslintParityEslintReactJsxNoKeyAfterSpread(_) => {
+                EslintParityEslintReactJsxNoKeyAfterSpread::config_schema(generator)
+                    .or_else(|| EslintParityEslintReactJsxNoKeyAfterSpread::schema(generator))
+            }
         }
     }
     pub fn plugin_name(&self) -> &'static str {
@@ -11993,6 +12013,9 @@ impl RuleEnum {
             }
             Self::EslintParityEslintReactJsxNoCommentTextnodes(_) => {
                 EslintParityEslintReactJsxNoCommentTextnodes::PLUGIN
+            }
+            Self::EslintParityEslintReactJsxNoKeyAfterSpread(_) => {
+                EslintParityEslintReactJsxNoKeyAfterSpread::PLUGIN
             }
         }
     }
@@ -14080,6 +14103,7 @@ impl RuleEnum {
             Self::EslintParityEslintReactJsxNoChildrenProp(rule) => rule.run(node, ctx),
             Self::EslintParityEslintReactJsxNoChildrenPropWithChildren(rule) => rule.run(node, ctx),
             Self::EslintParityEslintReactJsxNoCommentTextnodes(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintReactJsxNoKeyAfterSpread(rule) => rule.run(node, ctx),
         }
     }
     pub(crate) fn run<'a, const TIMINGS: bool>(
@@ -15009,6 +15033,7 @@ impl RuleEnum {
             Self::EslintParityEslintReactJsxNoChildrenProp(rule) => rule.run_once(ctx),
             Self::EslintParityEslintReactJsxNoChildrenPropWithChildren(rule) => rule.run_once(ctx),
             Self::EslintParityEslintReactJsxNoCommentTextnodes(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintReactJsxNoKeyAfterSpread(rule) => rule.run_once(ctx),
         }
     }
     pub(crate) fn run_once<const TIMINGS: bool>(
@@ -15940,6 +15965,7 @@ impl RuleEnum {
                 rule.should_run(ctx)
             }
             Self::EslintParityEslintReactJsxNoCommentTextnodes(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintReactJsxNoKeyAfterSpread(rule) => rule.should_run(ctx),
         }
     }
     #[doc = r" Flags describing this rule's capabilities."]
@@ -17040,6 +17066,9 @@ impl RuleEnum {
             }
             Self::EslintParityEslintReactJsxNoCommentTextnodes(_) => {
                 EslintParityEslintReactJsxNoCommentTextnodes::FLAGS
+            }
+            Self::EslintParityEslintReactJsxNoKeyAfterSpread(_) => {
+                EslintParityEslintReactJsxNoKeyAfterSpread::FLAGS
             }
         }
     }
@@ -18194,6 +18223,9 @@ impl RuleEnum {
             Self::EslintParityEslintReactJsxNoCommentTextnodes(_) => {
                 EslintParityEslintReactJsxNoCommentTextnodes::VERSION
             }
+            Self::EslintParityEslintReactJsxNoKeyAfterSpread(_) => {
+                EslintParityEslintReactJsxNoKeyAfterSpread::VERSION
+            }
         }
     }
     #[doc = r" Whether this rule declares a configuration type."]
@@ -19274,6 +19306,9 @@ impl RuleEnum {
             Self::EslintParityEslintReactJsxNoCommentTextnodes(_) => {
                 EslintParityEslintReactJsxNoCommentTextnodes::INFO
             }
+            Self::EslintParityEslintReactJsxNoKeyAfterSpread(_) => {
+                EslintParityEslintReactJsxNoKeyAfterSpread::INFO
+            }
         }
     }
     #[doc = r" A short, one-line summary of what this rule does."]
@@ -20195,6 +20230,7 @@ impl RuleEnum {
             Self::EslintParityEslintReactJsxNoChildrenProp(rule) => rule.types_info(),
             Self::EslintParityEslintReactJsxNoChildrenPropWithChildren(rule) => rule.types_info(),
             Self::EslintParityEslintReactJsxNoCommentTextnodes(rule) => rule.types_info(),
+            Self::EslintParityEslintReactJsxNoKeyAfterSpread(rule) => rule.types_info(),
         }
     }
     pub fn run_info(&self) -> RuleRunFunctionsImplemented {
@@ -21111,6 +21147,7 @@ impl RuleEnum {
             Self::EslintParityEslintReactJsxNoChildrenProp(rule) => rule.run_info(),
             Self::EslintParityEslintReactJsxNoChildrenPropWithChildren(rule) => rule.run_info(),
             Self::EslintParityEslintReactJsxNoCommentTextnodes(rule) => rule.run_info(),
+            Self::EslintParityEslintReactJsxNoKeyAfterSpread(rule) => rule.run_info(),
         }
     }
 }
@@ -22214,6 +22251,9 @@ pub static ESLINT_PARITY_RULES: std::sync::LazyLock<Vec<RuleEnum>> =
             ),
             RuleEnum::EslintParityEslintReactJsxNoCommentTextnodes(
                 EslintParityEslintReactJsxNoCommentTextnodes::default(),
+            ),
+            RuleEnum::EslintParityEslintReactJsxNoKeyAfterSpread(
+                EslintParityEslintReactJsxNoKeyAfterSpread::default(),
             ),
         ]
     });
