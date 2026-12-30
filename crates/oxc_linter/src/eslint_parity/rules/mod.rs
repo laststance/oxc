@@ -303,6 +303,7 @@ pub(crate) mod react {
     pub mod incompatible_library;
     pub mod invariant;
     pub mod memo_dependencies;
+    pub mod memoized_effect_dependencies;
     pub mod no_deriving_state_in_effects;
     pub mod preserve_manual_memoization;
     pub mod purity;

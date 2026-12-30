@@ -7630,6 +7630,13 @@ impl RuleRunner for crate::eslint_parity::rules::react::memo_dependencies::MemoD
 }
 
 impl RuleRunner
+    for crate::eslint_parity::rules::react::memoized_effect_dependencies::MemoizedEffectDependencies
+{
+    const NODE_TYPES: Option<&AstTypesBitset> = None;
+    const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::Unknown;
+}
+
+impl RuleRunner
     for crate::eslint_parity::rules::react::no_deriving_state_in_effects::NoDerivingStateInEffects
 {
     const NODE_TYPES: Option<&AstTypesBitset> = None;
