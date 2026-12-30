@@ -215,6 +215,7 @@ pub(crate) mod eslint {
     pub mod wrap_iife;
     pub mod wrap_regex;
     pub mod yield_star_spacing;
+    pub mod yoda;
 }
 pub(crate) mod eslint_react {
     pub mod dom_no_dangerously_set_innerhtml;
