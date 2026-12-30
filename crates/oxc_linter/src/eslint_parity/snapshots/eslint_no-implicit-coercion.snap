@@ -1,0 +1,204 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+1:1-1:14 Unexpected implicit coercion encountered. Use `Boolean(foo + bar)` instead.
+1:8-1:15 Unexpected implicit coercion encountered. Use `String(1n)` instead.
+1:9-1:17 Unexpected implicit coercion encountered. Use `String(foo)` instead.
+1:1-1:11 Unexpected implicit coercion encountered. Use `String(foo.bar)` instead.
+1:1-1:11 Unexpected implicit coercion encountered. Use `Number((a, b))` instead.
+1:1-1:9 Unexpected implicit coercion encountered. Use `Boolean((a, b))` instead.
+1:1-1:8 Unexpected implicit coercion encountered. Use `Number(foo)` instead.
+1:1-1:17 Unexpected implicit coercion encountered. Use `foo?.indexOf(1) >= 0` instead.
+1:1-1:7 Unexpected implicit coercion encountered. Use `String(foo)` instead.
+1:117-1:121 Unexpected implicit coercion encountered. Use `Number(foo)` instead.
+1:139-1:153 Unexpected implicit coercion encountered. Use `Number(a.parseInt(y))` instead.
+1:170-1:175 Unexpected implicit coercion encountered. Use `Number(foo)` instead.
+1:177-1:182 Unexpected implicit coercion encountered. Use `Number(foo)` instead.
+1:196-1:201 Unexpected implicit coercion encountered. Use `Number(foo)` instead.
+1:208-1:213 Unexpected implicit coercion encountered. Use `Number(foo)` instead.
+1:253-1:258 Unexpected implicit coercion encountered. Use `Number(foo)` instead.
+1:264-1:269 Unexpected implicit coercion encountered. Use `Number(foo)` instead.
+1:271-1:278 Unexpected implicit coercion encountered. Use `Number(a.b)` instead.
+1:280-1:286 Unexpected implicit coercion encountered. Use `Number(1n)` instead.
+1:288-1:296 Unexpected implicit coercion encountered. Use `String(foo)` instead.
+1:298-1:306 Unexpected implicit coercion encountered. Use `String(foo)` instead.
+1:334-1:340 Unexpected implicit coercion encountered. Use `String(1)` instead.
+1:342-1:351 Unexpected implicit coercion encountered. Use `foo = String(foo)` instead.
+1:353-1:363 Unexpected implicit coercion encountered. Use `x[0] = String(x[0])` instead.
+1:365-1:373 Unexpected implicit coercion encountered. Use `String(foo)` instead.
+1:443-1:447 Unexpected implicit coercion encountered. Use `Number(foo)` instead.
+1:449-1:453 Unexpected implicit coercion encountered. Use `Number(foo)` instead.
+1:455-1:459 Unexpected implicit coercion encountered. Use `Number(bar)` instead.
+1:469-1:484 Unexpected implicit coercion encountered. Use `(a?b:c).d = String((a?b:c).d)` instead.
+1:486-1:493 Unexpected implicit coercion encountered. Use `Number((a, b))` instead.
+1:495-1:506 Unexpected implicit coercion encountered. Use `String((a, b))` instead.
+1:543-1:547 Unexpected implicit coercion encountered. Use `Number(!!b)` instead.
+1:555-1:560 Unexpected implicit coercion encountered. Use `Number(+e)` instead.
+1:557-1:559 Unexpected implicit coercion encountered. Use `Number(e)` instead.
+1:7-1:11 Unexpected implicit coercion encountered. Use `Number(foo)` instead.
+1:9-1:13 Unexpected implicit coercion encountered. Use `Number(foo)` instead.
+1:10-1:15 Unexpected implicit coercion encountered. Use `Number(b)` instead.
+1:1-1:11 Unexpected implicit coercion encountered. Use `String(foo.bar)` instead.
+1:2-1:7 Unexpected implicit coercion encountered. Use `Number(a)` instead.
+1:9-1:16 Unexpected implicit coercion encountered. Use `Number(foo)` instead.
+1:9-1:24 Unexpected implicit coercion encountered. Use `foo.indexOf(1) !== -1` instead.
+1:1-1:19 Unexpected implicit coercion encountered. Use `(foo?.indexOf)(1) !== -1` instead.
+1:8-1:12 Unexpected implicit coercion encountered. Use `Number(foo)` instead.
+1:1-1:6 Unexpected implicit coercion encountered. Use `Number(foo)` instead.
+1:1-1:6 Unexpected implicit coercion encountered. Use `Number(a)` instead.
+1:1-1:10 Unexpected implicit coercion encountered. Use `Number(foo.bar)` instead.
+1:1-1:20 Unexpected implicit coercion encountered. Use `foo.bar.indexOf(2) !== -1` instead.
+1:1-1:12 Unexpected implicit coercion encountered. Use `String((a, b))` instead.
+1:9-2:7 Unexpected implicit coercion encountered. Use `String(foo
+(a, b))` instead.
+1:9-2:12 Unexpected implicit coercion encountered. Use `String("" + foo
+(a, b))` instead.
+1:14-1:17 Unexpected implicit coercion encountered. Use `Boolean(x)` instead.
+1:40-1:42 Unexpected implicit coercion encountered. Use `Number(y)` instead.
+1:1-1:7 Unexpected implicit coercion encountered. Use `String(foo)` instead.
+1:1-2:8 Unexpected implicit coercion encountered. Use `String(foo)` instead.
+1:1-1:6 Unexpected implicit coercion encountered. Use `Number(a)` instead.
+1:1-1:6 Unexpected implicit coercion encountered. Use `Boolean(foo)` instead.
+1:8-1:16 Unexpected implicit coercion encountered. Use `Boolean((a, b))` instead.
+1:18-1:33 Unexpected implicit coercion encountered. Use `foo.indexOf(1) !== -1` instead.
+1:35-1:55 Unexpected implicit coercion encountered. Use `foo?.lastIndexOf(2) >= 0` instead.
+1:57-1:75 Unexpected implicit coercion encountered. Use `foo?.indexOf(3) >= 0` instead.
+1:77-1:95 Unexpected implicit coercion encountered. Use `foo["indexOf"](4) !== -1` instead.
+1:97-1:115 Unexpected implicit coercion encountered. Use `foo[`indexOf`](4) !== -1` instead.
+1:117-1:121 Unexpected implicit coercion encountered. Use `Number(foo)` instead.
+1:139-1:153 Unexpected implicit coercion encountered. Use `Number(a.parseInt(y))` instead.
+1:155-1:162 Unexpected implicit coercion encountered. Use `Number(foo)` instead.
+1:170-1:175 Unexpected implicit coercion encountered. Use `Number(foo)` instead.
+1:177-1:182 Unexpected implicit coercion encountered. Use `Number(foo)` instead.
+1:196-1:201 Unexpected implicit coercion encountered. Use `Number(foo)` instead.
+1:208-1:213 Unexpected implicit coercion encountered. Use `Number(foo)` instead.
+1:253-1:258 Unexpected implicit coercion encountered. Use `Number(foo)` instead.
+1:264-1:269 Unexpected implicit coercion encountered. Use `Number(foo)` instead.
+1:271-1:278 Unexpected implicit coercion encountered. Use `Number(a.b)` instead.
+1:280-1:286 Unexpected implicit coercion encountered. Use `Number(1n)` instead.
+1:288-1:296 Unexpected implicit coercion encountered. Use `String(foo)` instead.
+1:298-1:306 Unexpected implicit coercion encountered. Use `String(foo)` instead.
+1:334-1:340 Unexpected implicit coercion encountered. Use `String(1)` instead.
+1:342-1:351 Unexpected implicit coercion encountered. Use `foo = String(foo)` instead.
+1:353-1:363 Unexpected implicit coercion encountered. Use `x[0] = String(x[0])` instead.
+1:443-1:447 Unexpected implicit coercion encountered. Use `Number(foo)` instead.
+1:449-1:453 Unexpected implicit coercion encountered. Use `Number(foo)` instead.
+1:455-1:459 Unexpected implicit coercion encountered. Use `Number(bar)` instead.
+1:463-1:467 Unexpected implicit coercion encountered. Use `Boolean(-x)` instead.
+1:469-1:484 Unexpected implicit coercion encountered. Use `(a?b:c).d = String((a?b:c).d)` instead.
+1:486-1:493 Unexpected implicit coercion encountered. Use `Number((a, b))` instead.
+1:495-1:506 Unexpected implicit coercion encountered. Use `String((a, b))` instead.
+1:516-1:521 Unexpected implicit coercion encountered. Use `Number(b)` instead.
+1:527-1:530 Unexpected implicit coercion encountered. Use `Boolean(c)` instead.
+1:536-1:539 Unexpected implicit coercion encountered. Use `Boolean(b)` instead.
+1:543-1:547 Unexpected implicit coercion encountered. Use `Number(!!b)` instead.
+1:544-1:547 Unexpected implicit coercion encountered. Use `Boolean(b)` instead.
+1:549-1:553 Unexpected implicit coercion encountered. Use `Boolean(!d)` instead.
+1:550-1:553 Unexpected implicit coercion encountered. Use `Boolean(d)` instead.
+1:555-1:560 Unexpected implicit coercion encountered. Use `Number(+e)` instead.
+1:557-1:559 Unexpected implicit coercion encountered. Use `Number(e)` instead.
+1:562-1:570 Unexpected implicit coercion encountered. Use `Number(-f)` instead.
+1:564-1:569 Unexpected implicit coercion encountered. Use `Number(f)` instead.
+1:1-1:5 Unexpected implicit coercion encountered. Use `Number(foo)` instead.
+1:1-1:6 Unexpected implicit coercion encountered. Use `Boolean(foo)` instead.
+1:8-1:16 Unexpected implicit coercion encountered. Use `Boolean((a, b))` instead.
+1:18-1:33 Unexpected implicit coercion encountered. Use `foo.indexOf(1) !== -1` instead.
+1:35-1:55 Unexpected implicit coercion encountered. Use `foo?.lastIndexOf(2) >= 0` instead.
+1:57-1:75 Unexpected implicit coercion encountered. Use `foo?.indexOf(3) >= 0` instead.
+1:77-1:95 Unexpected implicit coercion encountered. Use `foo["indexOf"](4) !== -1` instead.
+1:97-1:115 Unexpected implicit coercion encountered. Use `foo[`indexOf`](4) !== -1` instead.
+1:117-1:121 Unexpected implicit coercion encountered. Use `Number(foo)` instead.
+1:139-1:153 Unexpected implicit coercion encountered. Use `Number(a.parseInt(y))` instead.
+1:155-1:162 Unexpected implicit coercion encountered. Use `Number(foo)` instead.
+1:443-1:447 Unexpected implicit coercion encountered. Use `Number(foo)` instead.
+1:449-1:453 Unexpected implicit coercion encountered. Use `Number(foo)` instead.
+1:455-1:459 Unexpected implicit coercion encountered. Use `Number(bar)` instead.
+1:463-1:467 Unexpected implicit coercion encountered. Use `Boolean(-x)` instead.
+1:486-1:493 Unexpected implicit coercion encountered. Use `Number((a, b))` instead.
+1:516-1:521 Unexpected implicit coercion encountered. Use `Number(b)` instead.
+1:527-1:530 Unexpected implicit coercion encountered. Use `Boolean(c)` instead.
+1:536-1:539 Unexpected implicit coercion encountered. Use `Boolean(b)` instead.
+1:543-1:547 Unexpected implicit coercion encountered. Use `Number(!!b)` instead.
+1:544-1:547 Unexpected implicit coercion encountered. Use `Boolean(b)` instead.
+1:549-1:553 Unexpected implicit coercion encountered. Use `Boolean(!d)` instead.
+1:550-1:553 Unexpected implicit coercion encountered. Use `Boolean(d)` instead.
+1:555-1:560 Unexpected implicit coercion encountered. Use `Number(+e)` instead.
+1:557-1:559 Unexpected implicit coercion encountered. Use `Number(e)` instead.
+1:562-1:570 Unexpected implicit coercion encountered. Use `Number(-f)` instead.
+1:564-1:569 Unexpected implicit coercion encountered. Use `Number(f)` instead.
+1:1-1:9 Unexpected implicit coercion encountered. Use `String(foo)` instead.
+1:27-1:30 Unexpected implicit coercion encountered. Use `Boolean(x)` instead.
+1:1-1:12 Unexpected implicit coercion encountered. Use `String((a, b))` instead.
+1:1-1:16 Unexpected implicit coercion encountered. Use `foo.indexOf(1) !== -1` instead.
+1:1-2:2 Unexpected implicit coercion encountered. Use `String(foo)` instead.
+1:1-1:14 Unexpected implicit coercion encountered. Use `Boolean(foo + bar)` instead.
+1:1-1:11 Unexpected implicit coercion encountered. Use `String(foo.bar)` instead.
+1:9-1:14 Unexpected implicit coercion encountered. Use `Boolean(foo)` instead.
+1:1-1:14 Unexpected implicit coercion encountered. Use `Boolean(foo + bar)` instead.
+1:1-1:8 Unexpected implicit coercion encountered. Use `Number((a, b))` instead.
+1:9-1:17 Unexpected implicit coercion encountered. Use `String(foo)` instead.
+1:1-1:6 Unexpected implicit coercion encountered. Use `Boolean(foo)` instead.
+1:8-1:16 Unexpected implicit coercion encountered. Use `Boolean((a, b))` instead.
+1:18-1:33 Unexpected implicit coercion encountered. Use `foo.indexOf(1) !== -1` instead.
+1:35-1:55 Unexpected implicit coercion encountered. Use `foo?.lastIndexOf(2) >= 0` instead.
+1:57-1:75 Unexpected implicit coercion encountered. Use `foo?.indexOf(3) >= 0` instead.
+1:77-1:95 Unexpected implicit coercion encountered. Use `foo["indexOf"](4) !== -1` instead.
+1:97-1:115 Unexpected implicit coercion encountered. Use `foo[`indexOf`](4) !== -1` instead.
+1:117-1:121 Unexpected implicit coercion encountered. Use `Number(foo)` instead.
+1:139-1:153 Unexpected implicit coercion encountered. Use `Number(a.parseInt(y))` instead.
+1:155-1:162 Unexpected implicit coercion encountered. Use `Number(foo)` instead.
+1:170-1:175 Unexpected implicit coercion encountered. Use `Number(foo)` instead.
+1:177-1:182 Unexpected implicit coercion encountered. Use `Number(foo)` instead.
+1:196-1:201 Unexpected implicit coercion encountered. Use `Number(foo)` instead.
+1:208-1:213 Unexpected implicit coercion encountered. Use `Number(foo)` instead.
+1:253-1:258 Unexpected implicit coercion encountered. Use `Number(foo)` instead.
+1:264-1:269 Unexpected implicit coercion encountered. Use `Number(foo)` instead.
+1:271-1:278 Unexpected implicit coercion encountered. Use `Number(a.b)` instead.
+1:280-1:286 Unexpected implicit coercion encountered. Use `Number(1n)` instead.
+1:288-1:296 Unexpected implicit coercion encountered. Use `String(foo)` instead.
+1:298-1:306 Unexpected implicit coercion encountered. Use `String(foo)` instead.
+1:334-1:340 Unexpected implicit coercion encountered. Use `String(1)` instead.
+1:342-1:351 Unexpected implicit coercion encountered. Use `foo = String(foo)` instead.
+1:353-1:363 Unexpected implicit coercion encountered. Use `x[0] = String(x[0])` instead.
+1:365-1:373 Unexpected implicit coercion encountered. Use `String(foo)` instead.
+1:443-1:447 Unexpected implicit coercion encountered. Use `Number(foo)` instead.
+1:449-1:453 Unexpected implicit coercion encountered. Use `Number(foo)` instead.
+1:455-1:459 Unexpected implicit coercion encountered. Use `Number(bar)` instead.
+1:463-1:467 Unexpected implicit coercion encountered. Use `Boolean(-x)` instead.
+1:469-1:484 Unexpected implicit coercion encountered. Use `(a?b:c).d = String((a?b:c).d)` instead.
+1:486-1:493 Unexpected implicit coercion encountered. Use `Number((a, b))` instead.
+1:495-1:506 Unexpected implicit coercion encountered. Use `String((a, b))` instead.
+1:516-1:521 Unexpected implicit coercion encountered. Use `Number(b)` instead.
+1:527-1:530 Unexpected implicit coercion encountered. Use `Boolean(c)` instead.
+1:536-1:539 Unexpected implicit coercion encountered. Use `Boolean(b)` instead.
+1:543-1:547 Unexpected implicit coercion encountered. Use `Number(!!b)` instead.
+1:544-1:547 Unexpected implicit coercion encountered. Use `Boolean(b)` instead.
+1:549-1:553 Unexpected implicit coercion encountered. Use `Boolean(!d)` instead.
+1:550-1:553 Unexpected implicit coercion encountered. Use `Boolean(d)` instead.
+1:555-1:560 Unexpected implicit coercion encountered. Use `Number(+e)` instead.
+1:557-1:559 Unexpected implicit coercion encountered. Use `Number(e)` instead.
+1:562-1:570 Unexpected implicit coercion encountered. Use `Number(-f)` instead.
+1:564-1:569 Unexpected implicit coercion encountered. Use `Number(f)` instead.
+1:1-1:6 Unexpected implicit coercion encountered. Use `Number(foo)` instead.
+1:1-1:7 Unexpected implicit coercion encountered. Use `String(foo)` instead.
+1:1-2:7 Unexpected implicit coercion encountered. Use `String('foo'
+(a, b))` instead.
+1:1-2:12 Unexpected implicit coercion encountered. Use `String(`` + 'foo'
+(a, b))` instead.
+1:1-1:11 Unexpected implicit coercion encountered. Use `Number((a, b))` instead.
+1:1-1:11 Unexpected implicit coercion encountered. Use `String(foo.bar)` instead.
+1:1-1:9 Unexpected implicit coercion encountered. Use `Number(foo.bar)` instead.
+1:1-1:6 Unexpected implicit coercion encountered. Use `Boolean(foo)` instead.
+1:1-1:11 Unexpected implicit coercion encountered. Use `Number((a, b))` instead.
+1:1-1:7 Unexpected implicit coercion encountered. Use `String(foo)` instead.
+1:1-1:10 Unexpected implicit coercion encountered. Use `foo = String(foo)` instead.
+1:30-1:44 Unexpected implicit coercion encountered. Use `Number(e as number)` instead.
+1:46-1:64 Unexpected implicit coercion encountered. Use `String(f as string)` instead.
+1:66-1:70 Unexpected implicit coercion encountered. Use `Boolean(g!)` instead.
+1:72-1:90 Unexpected implicit coercion encountered. Use `String(h satisfies i)` instead.
+1:1-2:7 Unexpected implicit coercion encountered. Use `Number(foo
+(a, b))` instead.
+1:1-2:12 Unexpected implicit coercion encountered. Use `String(1*foo
+(a, b))` instead.
+1:1-1:10 Unexpected implicit coercion encountered. Use `Number(foo.bar)` instead.
+1:1-1:10 Unexpected implicit coercion encountered. Use `foo = String(foo)` instead.
