@@ -18,3 +18,4 @@ These come from the parser or the CLI, so no rule can remove them. Differences o
 | `languageOptions.ecmaVersion` | Some rules follow it | Rules read `settings.languageOptions.ecmaVersion` |
 | Top-level `await (` before other statements in a TypeScript file without imports | The TypeScript parser can list a statement twice, so a rule reports it twice | Reports it once |
 | `await` as a name in a TypeScript file that also has a top-level `await` | Reads both | Reads the whole file as a script, so `await (x)` is a call |
+| A line break between `await` and `using` in a TypeScript file | Reads one `await using` declaration, although the specification forbids the line break | Reads `await` and `using` apart |
