@@ -11,6 +11,7 @@ pub(crate) mod eslint {
     pub mod eol_last;
     pub mod func_call_spacing;
     pub mod generator_star_spacing;
+    pub mod implicit_arrow_linebreak;
     pub mod linebreak_style;
     pub mod max_statements_per_line;
     pub mod multiline_ternary;
