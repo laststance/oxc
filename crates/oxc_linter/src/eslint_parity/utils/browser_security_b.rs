@@ -9,10 +9,10 @@ use std::{borrow::Cow, path::Path, path::PathBuf, sync::LazyLock};
 use lazy_regex::Regex;
 
 use oxc_ast::{AstKind, ast::*};
-use oxc_semantic::{Semantic, SymbolId};
+use oxc_semantic::{NodeId, ScopeId, Semantic, SymbolId};
 use oxc_span::Span;
 use oxc_str::JSStr;
-use oxc_syntax::{number::ToJsString, operator::BinaryOperator};
+use oxc_syntax::{number::ToJsString, operator::BinaryOperator, xml_entities::decode_entity};
 
 /// The text of a JavaScript string. A lone surrogate, which UTF-8 cannot hold, is replaced.
 ///
@@ -226,6 +226,14 @@ pub fn resolve_initializer<'a>(
     identifier: &IdentifierReference<'a>,
     semantic: &Semantic<'a>,
 ) -> Option<&'a Expression<'a>> {
+    resolve_declarator(identifier, semantic).map(|(_, init)| init)
+}
+
+/// [`resolve_initializer`] with the declarator, for callers that look at its pattern.
+pub fn resolve_declarator<'a>(
+    identifier: &IdentifierReference<'a>,
+    semantic: &Semantic<'a>,
+) -> Option<(&'a VariableDeclarator<'a>, &'a Expression<'a>)> {
     let symbol_id = find_variable(identifier, semantic)?;
     let scoping = semantic.scoping();
     if !scoping.symbol_redeclarations(symbol_id).is_empty() {
@@ -240,7 +248,212 @@ pub fn resolve_initializer<'a>(
     {
         return None;
     }
-    Some(init.without_parentheses())
+    Some((declarator, init.without_parentheses()))
+}
+
+/// A function that can be called, as `FunctionExpression` or an arrow.
+#[derive(Clone, Copy)]
+pub enum FunctionNode<'a> {
+    Function(&'a Function<'a>),
+    Arrow(&'a ArrowFunctionExpression<'a>),
+}
+
+/// The function a name stands for: a function declaration, or a variable holding a function.
+pub fn resolve_function_node<'a>(
+    identifier: &IdentifierReference<'a>,
+    semantic: &Semantic<'a>,
+) -> Option<FunctionNode<'a>> {
+    let symbol_id = find_variable(identifier, semantic)?;
+    let scoping = semantic.scoping();
+    if !scoping.symbol_redeclarations(symbol_id).is_empty() {
+        return None;
+    }
+    let declaration = semantic.nodes().kind(scoping.symbol_declaration(symbol_id));
+    if let AstKind::Function(function) = declaration {
+        return (function.r#type == FunctionType::FunctionDeclaration)
+            .then_some(FunctionNode::Function(function));
+    }
+    match resolve_initializer(identifier, semantic)? {
+        Expression::FunctionExpression(function) => Some(FunctionNode::Function(function)),
+        Expression::ArrowFunctionExpression(arrow) => Some(FunctionNode::Arrow(arrow)),
+        _ => None,
+    }
+}
+
+/// Whether the expression is the global `name`, not a local of the same name.
+pub fn is_unshadowed_global(
+    expression: &Expression<'_>,
+    name: &str,
+    semantic: &Semantic<'_>,
+) -> bool {
+    matches!(expression.without_parentheses(), Expression::Identifier(identifier)
+        if identifier.name == name && find_variable(identifier, semantic).is_none())
+}
+
+/// Where a value comes from: a module, and the names taken from it on the way.
+pub struct ModuleBinding<'a> {
+    pub module: Cow<'a, str>,
+    pub path: Vec<Cow<'a, str>>,
+}
+
+/// `resolveModuleBinding` of `@interlace/eslint-devkit`.
+///
+/// Follows imports, `require`, member accesses and variables that are written once.
+pub fn module_binding<'a>(
+    expression: &'a Expression<'a>,
+    semantic: &Semantic<'a>,
+) -> Option<ModuleBinding<'a>> {
+    let scope_id = scope_of(expression, semantic)?;
+    resolve_module(expression, scope_id, semantic, &mut Vec::new())
+}
+
+/// The scope of the identifier that a chain of member accesses or a call starts from.
+fn scope_of(expression: &Expression<'_>, semantic: &Semantic<'_>) -> Option<ScopeId> {
+    match expression.without_parentheses() {
+        Expression::Identifier(identifier) => {
+            Some(semantic.nodes().get_node(identifier.node_id.get()).scope_id())
+        }
+        Expression::CallExpression(call) => scope_of(&call.callee, semantic),
+        other => Member::of(other).and_then(|member| scope_of(member.object, semantic)),
+    }
+}
+
+fn module_name(specifier: Cow<'_, str>) -> Cow<'_, str> {
+    match specifier.strip_prefix("node:") {
+        Some(bare) => Cow::Owned(bare.to_string()),
+        None => specifier,
+    }
+}
+
+/// The names that a pattern takes on the way to `symbol_id`, outermost first.
+fn destructured_path<'a>(
+    pattern: &'a BindingPattern<'a>,
+    symbol_id: SymbolId,
+) -> Option<Vec<Cow<'a, str>>> {
+    match pattern {
+        BindingPattern::BindingIdentifier(identifier) => {
+            (identifier.symbol_id.get() == Some(symbol_id)).then(Vec::new)
+        }
+        BindingPattern::AssignmentPattern(assignment) => {
+            destructured_path(&assignment.left, symbol_id)
+        }
+        BindingPattern::ObjectPattern(object) => {
+            for property in &object.properties {
+                if let Some(mut path) = destructured_path(&property.value, symbol_id) {
+                    path.insert(0, key_name(&property.key)?);
+                    return Some(path);
+                }
+            }
+            object.rest.as_ref().and_then(|rest| destructured_path(&rest.argument, symbol_id))
+        }
+        BindingPattern::ArrayPattern(_) => None,
+    }
+}
+
+fn resolve_module<'a>(
+    expression: &'a Expression<'a>,
+    scope_id: ScopeId,
+    semantic: &Semantic<'a>,
+    seen: &mut Vec<SymbolId>,
+) -> Option<ModuleBinding<'a>> {
+    let expression = expression.without_parentheses();
+    let scoping = semantic.scoping();
+    if let Expression::CallExpression(call) = expression
+        && identifier_name(&call.callee) == Some("require")
+        && let Some(Expression::StringLiteral(specifier)) = call
+            .arguments
+            .first()
+            .and_then(Argument::as_expression)
+            .map(Expression::without_parentheses)
+    {
+        // A local `require` is not Node's
+        return scoping.find_binding(scope_id, "require".into()).is_none().then(|| ModuleBinding {
+            module: module_name(js_text(specifier.value)),
+            path: vec![],
+        });
+    }
+    if let Some(member) = Member::of(expression) {
+        let property = member.property_name()?;
+        let mut base = resolve_module(member.object, scope_id, semantic, seen)?;
+        base.path.push(property);
+        return Some(base);
+    }
+    let Expression::Identifier(identifier) = expression else { return None };
+    let symbol_id = scoping.find_binding(scope_id, identifier.name)?;
+    if seen.contains(&symbol_id) {
+        return None;
+    }
+    seen.push(symbol_id);
+    let declaration_id = scoping.symbol_declaration(symbol_id);
+    let declaration = semantic.nodes().kind(declaration_id);
+    let import_of = |path| {
+        let AstKind::ImportDeclaration(import) = semantic.nodes().parent_kind(declaration_id)
+        else {
+            return None;
+        };
+        Some(ModuleBinding { module: module_name(js_text(import.source.value)), path })
+    };
+    match declaration {
+        AstKind::ImportSpecifier(specifier) => {
+            let imported = match &specifier.imported {
+                ModuleExportName::IdentifierName(name) => Cow::Borrowed(name.name.as_str()),
+                ModuleExportName::IdentifierReference(name) => Cow::Borrowed(name.name.as_str()),
+                ModuleExportName::StringLiteral(name) => js_text(name.value),
+            };
+            import_of(vec![imported])
+        }
+        AstKind::ImportDefaultSpecifier(_) | AstKind::ImportNamespaceSpecifier(_) => {
+            import_of(vec![])
+        }
+        AstKind::TSImportEqualsDeclaration(import) => match &import.module_reference {
+            TSModuleReference::ExternalModuleReference(reference) => Some(ModuleBinding {
+                module: module_name(js_text(reference.expression.value)),
+                path: vec![],
+            }),
+            _ => None,
+        },
+        AstKind::VariableDeclarator(declarator) => {
+            let init = declarator.init.as_ref()?;
+            if !scoping.symbol_redeclarations(symbol_id).is_empty()
+                || scoping.get_resolved_references(symbol_id).any(|reference| reference.is_write())
+            {
+                return None;
+            }
+            // The original looks names in `init` up from where the value is used
+            let mut base = resolve_module(init, scope_id, semantic, seen)?;
+            base.path.extend(destructured_path(&declarator.id, symbol_id)?);
+            Some(base)
+        }
+        _ => None,
+    }
+}
+
+/// `isModuleBinding`: whether the value is exactly `path` taken from `module`.
+pub fn is_module_binding<'a>(
+    expression: &'a Expression<'a>,
+    semantic: &Semantic<'a>,
+    module: &str,
+    path: &[&str],
+) -> bool {
+    module_binding(expression, semantic)
+        .is_some_and(|binding| binding.module == module && binding.path == path)
+}
+
+/// The parents of a node as an ESTree tree has them, nearest first.
+///
+/// Rules that walk `node.parent` use it, so a depth limit counts the same steps.
+pub fn estree_ancestors<'a, 's>(
+    node_id: NodeId,
+    semantic: &'s Semantic<'a>,
+) -> impl Iterator<Item = AstKind<'a>> + use<'a, 's> {
+    semantic.nodes().ancestors(node_id).map(|node| node.kind()).filter(|kind| match kind {
+        AstKind::ParenthesizedExpression(_)
+        | AstKind::FormalParameters(_)
+        | AstKind::CatchParameter(_) => false,
+        // A parameter with a default is an `AssignmentPattern` there
+        AstKind::FormalParameter(parameter) => parameter.initializer.is_some(),
+        _ => true,
+    })
 }
 
 /// `resolveStringKey` of the plugin: a string, what a variable holds, or the variable's name.
@@ -532,4 +745,29 @@ pub fn is_test_file(path: &Path) -> bool {
             || TEST_DIRECTORY_SUFFIX.is_match(segment)
             || TEST_SUPPORT_DIRECTORY.is_match(&segment.to_ascii_lowercase())
     })
+}
+
+/// The value of a JSX attribute string. ESTree parsers decode `&amp;` and friends, Oxc does not.
+pub fn jsx_text<'a>(literal: &'a StringLiteral<'a>) -> Cow<'a, str> {
+    let text = js_text(literal.value);
+    if !text.contains('&') {
+        return text;
+    }
+    let mut decoded = String::with_capacity(text.len());
+    let mut rest = text.as_ref();
+    while let Some(start) = rest.find('&') {
+        decoded.push_str(&rest[..start]);
+        rest = &rest[start..];
+        let entity =
+            rest.find(';').and_then(|end| Some((end, decode_entity(&rest[1..end])?.to_char()?)));
+        if let Some((end, character)) = entity {
+            decoded.push(character);
+            rest = &rest[end + 1..];
+        } else {
+            decoded.push('&');
+            rest = &rest[1..];
+        }
+    }
+    decoded.push_str(rest);
+    Cow::Owned(decoded)
 }
