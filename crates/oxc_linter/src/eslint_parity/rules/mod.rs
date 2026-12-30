@@ -329,6 +329,7 @@ pub(crate) mod typescript {
     pub mod no_empty_interface;
     pub mod no_empty_object_type;
     pub mod no_explicit_any;
+    pub mod no_extra_non_null_assertion;
     pub mod no_invalid_this;
     pub mod no_type_alias;
     pub mod require_types_exports;
