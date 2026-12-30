@@ -764,7 +764,7 @@ fn type_of(value: &Value) -> &'static str {
 }
 
 /// `String(value)`. Returns `None` for built-ins, whose text depends on the engine.
-fn to_string(value: &Value) -> Option<String> {
+pub fn to_string(value: &Value) -> Option<String> {
     Some(match value {
         Value::Undefined => "undefined".to_string(),
         Value::Null => "null".to_string(),
@@ -849,7 +849,7 @@ fn is_less(left: &Value, right: &Value) -> Option<Option<bool>> {
 }
 
 /// Applies a binary operator. The `BinaryExpression` arm calls it.
-fn binary(operator: BinaryOperator, left: &Value, right: &Value) -> Option<Value> {
+pub fn binary(operator: BinaryOperator, left: &Value, right: &Value) -> Option<Value> {
     use BinaryOperator as Op;
     let numbers = || Some((to_number(left)?, to_number(right)?));
     let int32 = || numbers().map(|(a, b)| (to_int32(a), to_int32(b)));

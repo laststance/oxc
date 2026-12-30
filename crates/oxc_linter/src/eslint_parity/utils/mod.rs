@@ -28,3 +28,7 @@ pub mod node_ignore;
 pub mod scope_manager;
 pub mod sort_keys_custom_order;
 pub mod storybook;
+pub mod ts_api_utils;
+pub mod type_utils;
+pub mod typescript;
+pub mod typescript_wrapping_fixer;
