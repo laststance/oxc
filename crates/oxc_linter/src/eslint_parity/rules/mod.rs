@@ -104,6 +104,7 @@ pub(crate) mod eslint {
     pub mod no_empty_static_block;
     pub mod no_eq_null;
     pub mod no_ex_assign;
+    pub mod no_extend_native;
     pub mod no_extra_parens;
     pub mod no_extra_semi;
     pub mod no_floating_decimal;

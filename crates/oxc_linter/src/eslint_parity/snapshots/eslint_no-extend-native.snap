@@ -1,0 +1,41 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+1:1-1:24 Array prototype is read only, properties should not be added.
+1:1-1:58 Array prototype is read only, properties should not be added.
+1:1-1:31 AggregateError prototype is read only, properties should not be added.
+1:1-1:23 Object prototype is read only, properties should not be added.
+1:25-1:47 Object prototype is read only, properties should not be added.
+1:1-1:23 Object prototype is read only, properties should not be added.
+1:1-1:24 WeakRef prototype is read only, properties should not be added.
+1:1-1:28 Function prototype is read only, properties should not be added.
+1:1-1:26 Object prototype is read only, properties should not be added.
+1:50-1:74 Temporal prototype is read only, properties should not be added.
+1:76-1:104 Float16Array prototype is read only, properties should not be added.
+1:1-1:56 Array prototype is read only, properties should not be added.
+1:1-1:23 BigInt prototype is read only, properties should not be added.
+1:1-1:29 Number prototype is read only, properties should not be added.
+1:1-1:24 Array prototype is read only, properties should not be added.
+1:1-1:26 String prototype is read only, properties should not be added.
+1:1-1:23 Object prototype is read only, properties should not be added.
+1:25-1:50 Object prototype is read only, properties should not be added.
+1:52-1:77 Object prototype is read only, properties should not be added.
+1:79-1:103 Object prototype is read only, properties should not be added.
+1:126-1:151 Object prototype is read only, properties should not be added.
+1:153-1:201 Object prototype is read only, properties should not be added.
+1:203-1:247 Array prototype is read only, properties should not be added.
+1:249-1:288 Array prototype is read only, properties should not be added.
+1:290-1:331 Array prototype is read only, properties should not be added.
+1:333-1:375 Number prototype is read only, properties should not be added.
+1:377-1:418 Number prototype is read only, properties should not be added.
+1:420-1:443 Object prototype is read only, properties should not be added.
+1:1-1:24 Array prototype is read only, properties should not be added.
+1:1-1:37 FinalizationRegistry prototype is read only, properties should not be added.
+1:117-1:147 Array prototype is read only, properties should not be added.
+1:1-1:73 Array prototype is read only, properties should not be added.
+1:1-1:62 Object prototype is read only, properties should not be added.
+1:18-1:40 Object prototype is read only, properties should not be added.
+1:1-1:29 Number prototype is read only, properties should not be added.
+1:1-1:60 Object prototype is read only, properties should not be added.
+1:1-1:60 Object prototype is read only, properties should not be added.
+1:60-1:82 String prototype is read only, properties should not be added.
