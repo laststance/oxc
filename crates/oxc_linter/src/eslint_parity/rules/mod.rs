@@ -249,6 +249,7 @@ pub(crate) mod nextjs {
     pub mod no_location_assign_relative_destination;
 }
 pub(crate) mod react {
+    pub mod boolean_prop_naming;
     pub mod destructuring_assignment;
     pub mod display_name;
     pub mod forbid_foreign_prop_types;

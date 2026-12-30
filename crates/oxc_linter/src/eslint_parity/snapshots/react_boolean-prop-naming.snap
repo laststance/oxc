@@ -1,0 +1,110 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+13:13-13:40 Prop name `failingItIs` doesn’t match rule `^is[A-Z]([A-Za-z0-9]?)+`
+5:28-5:53 Prop name `something` doesn’t match rule `^is[A-Z]([A-Za-z0-9]?)+`
+11:11-11:47 Prop name `something` doesn’t match rule `^is[A-Z]([A-Za-z0-9]?)+`
+3:28-3:53 Prop name `something` doesn’t match rule `^is[A-Z]([A-Za-z0-9]?)+`
+3:23-3:54 Prop name `something` doesn’t match rule `^is[A-Z]([A-Za-z0-9]?)+`
+4:13-4:49 Prop name `something` doesn’t match rule `^is[A-Z]([A-Za-z0-9]?)+`
+3:23-3:59 Prop name `something` doesn’t match rule `^is[A-Z]([A-Za-z0-9]?)+`
+4:31-4:56 Prop name `something` doesn’t match rule `^is[A-Z]([A-Za-z0-9]?)+`
+3:31-3:56 Prop name `something` doesn’t match rule `^is[A-Z]([A-Za-z0-9]?)+`
+5:28-5:53 It is better if your prop (something) matches this pattern: (^is[A-Z]([A-Za-z0-9]?)+)
+3:23-3:48 Prop name `something` doesn’t match rule `^is[A-Z]([A-Za-z0-9]?)+`
+5:28-5:53 Boolean prop names must begin with either 'is' or 'has'
+3:23-3:48 Prop name `something` doesn’t match rule `^is[A-Z]([A-Za-z0-9]?)+`
+4:11-4:36 Prop name `showScore` doesn’t match rule `^(is|has)[A-Z]([A-Za-z0-9]?)+`
+4:13-4:50 Prop name `something` doesn’t match rule `^is[A-Z]([A-Za-z0-9]?)+`
+5:13-5:32 Prop name `somethingElse` doesn’t match rule `^is[A-Z]([A-Za-z0-9]?)+`
+4:13-4:50 Prop name `something` doesn’t match rule `^is[A-Z]([A-Za-z0-9]?)+`
+5:13-5:32 Prop name `somethingElse` doesn’t match rule `^is[A-Z]([A-Za-z0-9]?)+`
+6:11-6:36 Prop name `showScore` doesn’t match rule `^(is|has)[A-Z]([A-Za-z0-9]?)+`
+3:11-3:27 Prop name `enabled` doesn’t match rule `^is[A-Z]([A-Za-z0-9]?)+`
+4:13-4:50 Prop name `something` doesn’t match rule `^is[A-Z]([A-Za-z0-9]?)+`
+5:13-5:32 Prop name `somethingElse` doesn’t match rule `^is[A-Z]([A-Za-z0-9]?)+`
+1:24-1:39 Prop name `enabled` doesn’t match rule `^(is|has)[A-Z]([A-Za-z0-9]?)+`
+4:13-4:60 Prop name `something` doesn’t match rule `^is[A-Z]([A-Za-z0-9]?)+`
+5:13-5:42 Prop name `somethingElse` doesn’t match rule `^is[A-Z]([A-Za-z0-9]?)+`
+6:28-6:53 Prop name `something` doesn’t match rule `^is[A-Z]([A-Za-z0-9]?)+`
+4:23-4:38 Prop name `something` doesn’t match rule `^is[A-Z]([A-Za-z0-9]?)+`
+3:11-3:30 Prop name `something` doesn’t match rule `^is[A-Z]([A-Za-z0-9]?)+`
+6:11-6:36 Prop name `showScore` doesn’t match rule `^(is|has)[A-Z]([A-Za-z0-9]?)+`
+3:23-3:54 Prop name `something` doesn’t match rule `^is[A-Z]([A-Za-z0-9]?)+`
+8:11-8:36 Prop name `showScore` doesn’t match rule `^(is|has)[A-Z]([A-Za-z0-9]?)+`
+1:15-1:26 Prop name `a` doesn’t match rule `^is`
+1:53-1:63 Prop name `c` doesn’t match rule `^is`
+1:53-1:63 Prop name `c` doesn’t match rule `^is`
+1:74-1:85 Prop name `d` doesn’t match rule `^is`
+1:74-1:85 Prop name `d` doesn’t match rule `^is`
+3:23-3:59 Prop name `something` doesn’t match rule `^is[A-Z]([A-Za-z0-9]?)+`
+6:11-6:36 Prop name `showScore` doesn’t match rule `^(is|has)[A-Z]([A-Za-z0-9]?)+`
+3:11-3:27 Prop name `enabled` doesn’t match rule `^is[A-Z]([A-Za-z0-9]?)+`
+3:23-3:48 Prop name `something` doesn’t match rule `^is[A-Z]([A-Za-z0-9]?)+`
+1:17-1:40 Prop name `enabled` doesn’t match rule `^(is|has)[A-Z]([A-Za-z0-9]?)+`
+3:23-3:59 Prop name `something` doesn’t match rule `^is[A-Z]([A-Za-z0-9]?)+`
+4:13-4:49 Prop name `something` doesn’t match rule `^is[A-Z]([A-Za-z0-9]?)+`
+3:23-3:54 Prop name `something` doesn’t match rule `^is[A-Z]([A-Za-z0-9]?)+`
+3:11-3:27 Prop name `enabled` doesn’t match rule `^(is|has)[A-Z]([A-Za-z0-9]?)+`
+6:11-6:24 Prop name `semi` doesn’t match rule `^(is|has)[A-Z]([A-Za-z0-9]?)+`
+5:28-5:53 Prop name `something` doesn’t match rule `^is[A-Z]([A-Za-z0-9]?)+`
+4:31-4:56 Prop name `something` doesn’t match rule `^is[A-Z]([A-Za-z0-9]?)+`
+4:31-4:56 Prop name `something` doesn’t match rule `^is[A-Z]([A-Za-z0-9]?)+`
+6:11-6:36 Prop name `showScore` doesn’t match rule `^(is|has)[A-Z]([A-Za-z0-9]?)+`
+3:11-3:27 Prop name `enabled` doesn’t match rule `^(is|has)[A-Z]([A-Za-z0-9]?)+`
+11:11-11:47 Prop name `something` doesn’t match rule `^is[A-Z]([A-Za-z0-9]?)+`
+3:31-3:56 Prop name `something` doesn’t match rule `^is[A-Z]([A-Za-z0-9]?)+`
+4:13-4:49 Prop name `something` doesn’t match rule `^is[A-Z]([A-Za-z0-9]?)+`
+5:28-5:53 Prop name `something` doesn’t match rule `^is[A-Z]([A-Za-z0-9]?)+`
+3:11-3:27 Prop name `enabled` doesn’t match rule `^is[A-Z]([A-Za-z0-9]?)+`
+14:15-14:42 Prop name `failingItIs` doesn’t match rule `^is[A-Z]([A-Za-z0-9]?)+`
+14:15-14:42 Prop name `failingItIs` doesn’t match rule `^is[A-Z]([A-Za-z0-9]?)+`
+4:23-4:38 Prop name `something` doesn’t match rule `^is[A-Z]([A-Za-z0-9]?)+`
+8:11-8:36 Prop name `showScore` doesn’t match rule `^(is|has)[A-Z]([A-Za-z0-9]?)+`
+4:13-4:60 Prop name `something` doesn’t match rule `^is[A-Z]([A-Za-z0-9]?)+`
+5:13-5:42 Prop name `somethingElse` doesn’t match rule `^is[A-Z]([A-Za-z0-9]?)+`
+5:28-5:53 Boolean prop names must begin with either 'is' or 'has'
+3:23-3:48 Prop name `something` doesn’t match rule `^is[A-Z]([A-Za-z0-9]?)+`
+6:28-6:53 Prop name `something` doesn’t match rule `^is[A-Z]([A-Za-z0-9]?)+`
+5:28-5:53 It is better if your prop (something) matches this pattern: (^is[A-Z]([A-Za-z0-9]?)+)
+6:11-6:36 Prop name `showScore` doesn’t match rule `^(is|has)[A-Z]([A-Za-z0-9]?)+`
+8:11-8:36 Prop name `showScore` doesn’t match rule `^(is|has)[A-Z]([A-Za-z0-9]?)+`
+11:11-11:47 Prop name `something` doesn’t match rule `^is[A-Z]([A-Za-z0-9]?)+`
+13:13-13:40 Prop name `failingItIs` doesn’t match rule `^is[A-Z]([A-Za-z0-9]?)+`
+3:11-3:27 Prop name `enabled` doesn’t match rule `^(is|has)[A-Z]([A-Za-z0-9]?)+`
+7:11-7:23 Prop name `lol` doesn’t match rule `^(is|has)[A-Z]([A-Za-z0-9]?)+`
+5:28-5:53 Prop name `something` doesn’t match rule `^is[A-Z]([A-Za-z0-9]?)+`
+1:17-1:62 enabled {{x}} {enabled} ^is(?=[A-Z]) {{
+1:97-1:106 z {{x}} {z} ^is(?=[A-Z]) {{
+6:11-6:36 Prop name `showScore` doesn’t match rule `^(is|has)[A-Z]([A-Za-z0-9]?)+`
+3:11-3:27 Prop name `enabled` doesn’t match rule `^is[A-Z]([A-Za-z0-9]?)+`
+6:11-6:36 Prop name `showScore` doesn’t match rule `^(is|has)[A-Z]([A-Za-z0-9]?)+`
+3:11-3:27 Prop name `enabled` doesn’t match rule `^(is|has)[A-Z]([A-Za-z0-9]?)+`
+3:23-3:48 Prop name `something` doesn’t match rule `^is[A-Z]([A-Za-z0-9]?)+`
+6:28-6:53 Prop name `something` doesn’t match rule `^is[A-Z]([A-Za-z0-9]?)+`
+3:11-3:27 Prop name `enabled` doesn’t match rule `^is[A-Z]([A-Za-z0-9]?)+`
+3:11-3:27 Prop name `enabled` doesn’t match rule `^is[A-Z]([A-Za-z0-9]?)+`
+6:11-6:36 Prop name `showScore` doesn’t match rule `^(is|has)[A-Z]([A-Za-z0-9]?)+`
+4:23-4:38 Prop name `something` doesn’t match rule `^is[A-Z]([A-Za-z0-9]?)+`
+1:24-1:39 Prop name `enabled` doesn’t match rule `^(is|has)[A-Z]([A-Za-z0-9]?)+`
+13:13-13:40 Prop name `failingItIs` doesn’t match rule `^is[A-Z]([A-Za-z0-9]?)+`
+3:31-3:56 Prop name `something` doesn’t match rule `^is[A-Z]([A-Za-z0-9]?)+`
+3:11-3:27 Prop name `enabled` doesn’t match rule `^(is|has)[A-Z]([A-Za-z0-9]?)+`
+6:11-6:36 Prop name `showScore` doesn’t match rule `^(is|has)[A-Z]([A-Za-z0-9]?)+`
+3:28-3:53 Prop name `something` doesn’t match rule `^is[A-Z]([A-Za-z0-9]?)+`
+4:11-4:36 Prop name `showScore` doesn’t match rule `^(is|has)[A-Z]([A-Za-z0-9]?)+`
+5:28-5:53 Prop name `something` doesn’t match rule `^is[A-Z]([A-Za-z0-9]?)+`
+6:11-6:36 Prop name `showScore` doesn’t match rule `^(is|has)[A-Z]([A-Za-z0-9]?)+`
+3:28-3:53 Prop name `something` doesn’t match rule `^is[A-Z]([A-Za-z0-9]?)+`
+5:28-5:53 Boolean prop names must begin with either 'is' or 'has'
+3:23-3:48 Prop name `something` doesn’t match rule `^is[A-Z]([A-Za-z0-9]?)+`
+4:13-4:60 Prop name `something` doesn’t match rule `^is[A-Z]([A-Za-z0-9]?)+`
+5:13-5:42 Prop name `somethingElse` doesn’t match rule `^is[A-Z]([A-Za-z0-9]?)+`
+5:28-5:53 It is better if your prop (something) matches this pattern: (^is[A-Z]([A-Za-z0-9]?)+)
+4:11-4:36 Prop name `showScore` doesn’t match rule `^(is|has)[A-Z]([A-Za-z0-9]?)+`
+14:15-14:42 Prop name `failingItIs` doesn’t match rule `^is[A-Z]([A-Za-z0-9]?)+`
+3:11-3:27 Prop name `enabled` doesn’t match rule `^(is|has)[A-Z]([A-Za-z0-9]?)+`
+7:11-7:24 Prop name `semi` doesn’t match rule `^(is|has)[A-Z]([A-Za-z0-9]?)+`
+5:28-5:53 Prop name `something` doesn’t match rule `^is[A-Z]([A-Za-z0-9]?)+`
+6:11-6:36 Prop name `showScore` doesn’t match rule `^(is|has)[A-Z]([A-Za-z0-9]?)+`
+6:11-6:36 Prop name `showScore` doesn’t match rule `^(is|has)[A-Z]([A-Za-z0-9]?)+`
