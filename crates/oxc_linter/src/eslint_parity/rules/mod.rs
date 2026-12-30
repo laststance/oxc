@@ -43,6 +43,7 @@ pub(crate) mod eslint {
     pub mod brace_style;
     pub mod callback_return;
     pub mod camelcase;
+    pub mod class_methods_use_this;
     pub mod comma_dangle;
     pub mod comma_spacing;
     pub mod comma_style;

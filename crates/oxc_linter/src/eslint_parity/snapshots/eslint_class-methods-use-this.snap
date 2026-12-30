@@ -1,0 +1,184 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+3:5-3:26 Expected 'this' to be used by class method 'property'.
+1:24-1:25 Expected 'this' to be used by class method 'a'.
+1:31-1:33 Expected 'this' to be used by class private method #b.
+1:90-1:95 Expected 'this' to be used by class getter 'f'.
+1:111-1:116 Expected 'this' to be used by class setter 'g'.
+1:123-1:128 Expected 'this' to be used by class method 'h'.
+1:134-1:137 Expected 'this' to be used by class method.
+1:143-1:148 Expected 'this' to be used by class method 'j k'.
+1:154-1:155 Expected 'this' to be used by class method '1'.
+1:247-1:248 Expected 'this' to be used by class method 'p'.
+1:284-1:292 Expected 'this' to be used by class method.
+1:310-1:311 Expected 'this' to be used by class method 'u'.
+1:317-1:325 Expected 'this' to be used by class method.
+1:368-1:376 Expected 'this' to be used by class method.
+1:386-1:394 Expected 'this' to be used by class method 'override'.
+1:11-1:16 Expected 'this' to be used by class method.
+3:5-3:20 Expected 'this' to be used by class method 'method'.
+3:5-3:33 Expected 'this' to be used by class method 'method'.
+1:11-1:17 Expected 'this' to be used by class method 'foo'.
+3:5-3:25 Expected 'this' to be used by class setter 'setter'.
+6:7-6:13 Expected 'this' to be used by class method 'method'.
+3:5-3:19 Expected 'this' to be used by class method 'method'.
+3:3-3:6 Expected 'this' to be used by class method 'foo'.
+3:5-3:24 Expected 'this' to be used by class setter 'setter'.
+3:5-3:25 Expected 'this' to be used by class setter 'setter'.
+3:5-3:23 Expected 'this' to be used by class setter 'setter'.
+3:5-3:25 Expected 'this' to be used by class method 'property'.
+3:5-3:24 Expected 'this' to be used by class setter 'setter'.
+1:36-1:50 Expected 'this' to be used by class method 'method'.
+3:5-3:15 Expected 'this' to be used by class getter 'getter'.
+3:5-3:20 Expected 'this' to be used by class method 'method'.
+3:5-3:15 Expected 'this' to be used by class setter 'setter'.
+1:11-1:14 Expected 'this' to be used by class method 'foo'.
+3:5-3:16 Expected 'this' to be used by class method 'property'.
+1:11-1:14 Expected 'this' to be used by class method 'foo'.
+3:5-3:24 Expected 'this' to be used by class getter 'getter'.
+3:5-3:17 Expected 'this' to be used by class private method #property.
+1:11-1:14 Expected 'this' to be used by class method 'foo'.
+3:5-3:16 Expected 'this' to be used by class private getter #getter.
+3:5-3:12 Expected 'this' to be used by class private method #method.
+3:5-3:25 Expected 'this' to be used by class getter 'getter'.
+1:11-1:18 Expected 'this' to be used by class private method #foo.
+3:5-3:16 Expected 'this' to be used by class private setter #setter.
+1:50-1:59 Expected 'this' to be used by class method 'b'.
+1:65-1:76 Expected 'this' to be used by class method 'c'.
+1:96-1:98 Expected 'this' to be used by class private method #e.
+1:143-1:164 Expected 'this' to be used by class method 'h'.
+1:295-1:316 Expected 'this' to be used by class method 'o'.
+3:5-3:17 Expected 'this' to be used by class private method #property.
+1:11-1:15 Expected 'this' to be used by class method 'foo'.
+1:36-1:42 Expected 'this' to be used by class method 'method'.
+3:5-3:23 Expected 'this' to be used by class method 'property'.
+1:11-1:14 Expected 'this' to be used by class method 'foo'.
+1:22-1:25 Expected 'this' to be used by class method 'foo'.
+1:31-1:35 Expected 'this' to be used by class private method #bar.
+3:5-3:12 Expected 'this' to be used by class private method #method.
+3:5-3:25 Expected 'this' to be used by class method 'property'.
+3:5-3:16 Expected 'this' to be used by class private getter #getter.
+3:5-3:23 Expected 'this' to be used by class setter 'setter'.
+1:43-1:44 Expected 'this' to be used by class method 'a'.
+1:50-1:59 Expected 'this' to be used by class method 'b'.
+1:65-1:76 Expected 'this' to be used by class method 'c'.
+1:82-1:90 Expected 'this' to be used by class method 'd'.
+1:96-1:98 Expected 'this' to be used by class private method #e.
+1:104-1:114 Expected 'this' to be used by class method 'f'.
+1:120-1:133 Expected 'this' to be used by class method 'g'.
+1:143-1:164 Expected 'this' to be used by class method 'h'.
+1:210-1:229 Expected 'this' to be used by class method 'k'.
+1:239-1:251 Expected 'this' to be used by class method 'l'.
+1:257-1:258 Expected 'this' to be used by class method 'm'.
+1:264-1:266 Expected 'this' to be used by class method 'm2'.
+1:295-1:316 Expected 'this' to be used by class method 'o'.
+1:326-1:327 Expected 'this' to be used by class method 'p'.
+1:340-1:341 Expected 'this' to be used by class method 'q'.
+3:5-3:16 Expected 'this' to be used by class method 'property'.
+3:5-3:21 Expected 'this' to be used by class method 'method'.
+3:5-3:24 Expected 'this' to be used by class private method #method.
+1:11-1:26 Expected 'this' to be used by class private method #foo.
+3:5-3:25 Expected 'this' to be used by class method 'property'.
+1:11-1:25 Expected 'this' to be used by class method 'foo'.
+3:5-3:24 Expected 'this' to be used by class getter 'getter'.
+3:5-3:23 Expected 'this' to be used by class getter 'getter'.
+1:24-1:25 Expected 'this' to be used by class method 'a'.
+1:31-1:33 Expected 'this' to be used by class private method #b.
+1:39-1:43 Expected 'this' to be used by class method 'c'.
+1:53-1:66 Expected 'this' to be used by class method 'd'.
+1:90-1:95 Expected 'this' to be used by class getter 'f'.
+1:111-1:116 Expected 'this' to be used by class setter 'g'.
+1:123-1:128 Expected 'this' to be used by class method 'h'.
+1:134-1:137 Expected 'this' to be used by class method.
+1:143-1:148 Expected 'this' to be used by class method 'j k'.
+1:154-1:155 Expected 'this' to be used by class method '1'.
+1:161-1:174 Expected 'this' to be used by class method 'k'.
+1:247-1:248 Expected 'this' to be used by class method 'p'.
+1:284-1:292 Expected 'this' to be used by class method.
+1:310-1:311 Expected 'this' to be used by class method 'u'.
+1:317-1:325 Expected 'this' to be used by class method.
+1:368-1:376 Expected 'this' to be used by class method.
+1:386-1:394 Expected 'this' to be used by class method 'override'.
+1:11-1:14 Expected 'this' to be used by class method 'foo'.
+1:11-1:17 Expected 'this' to be used by class method 'render'.
+1:45-1:48 Expected 'this' to be used by class method 'jsx'.
+1:77-1:80 Expected 'this' to be used by class method 'key'.
+1:111-1:112 Expected 'this' to be used by class method 'y'.
+3:5-3:11 Expected 'this' to be used by class method 'method'.
+3:5-3:23 Expected 'this' to be used by class method 'method'.
+3:5-3:24 Expected 'this' to be used by class method 'property'.
+1:11-1:15 Expected 'this' to be used by class private method #foo.
+1:11-1:14 Expected 'this' to be used by class method 'foo'.
+3:5-3:20 Expected 'this' to be used by class method 'method'.
+3:5-3:21 Expected 'this' to be used by class method 'method'.
+1:11-1:19 Expected 'this' to be used by class private getter #foo.
+1:39-1:43 Expected 'this' to be used by class method 'c'.
+1:53-1:66 Expected 'this' to be used by class method 'd'.
+1:90-1:95 Expected 'this' to be used by class getter 'f'.
+1:111-1:116 Expected 'this' to be used by class setter 'g'.
+1:123-1:128 Expected 'this' to be used by class method 'h'.
+1:134-1:137 Expected 'this' to be used by class method.
+1:161-1:174 Expected 'this' to be used by class method 'k'.
+1:247-1:248 Expected 'this' to be used by class method 'p'.
+1:284-1:292 Expected 'this' to be used by class method.
+1:310-1:311 Expected 'this' to be used by class method 'u'.
+1:317-1:325 Expected 'this' to be used by class method.
+1:368-1:376 Expected 'this' to be used by class method.
+1:386-1:394 Expected 'this' to be used by class method 'override'.
+1:11-1:14 Expected 'this' to be used by class method 'foo'.
+1:11-1:19 Expected 'this' to be used by class private setter #foo.
+3:5-3:16 Expected 'this' to be used by class private setter #setter.
+3:5-3:16 Expected 'this' to be used by class private getter #getter.
+3:5-3:11 Expected 'this' to be used by class method 'method'.
+3:5-3:25 Expected 'this' to be used by class getter 'getter'.
+3:2-3:29 Expected 'this' to be used by class method 'method'.
+1:11-1:14 Expected 'this' to be used by class method 'foo'.
+1:19-1:24 Expected 'this' to be used by class method 'bar'.
+1:29-1:32 Expected 'this' to be used by class method '123'.
+1:37-1:44 Expected 'this' to be used by class method 'baz'.
+1:49-1:52 Expected 'this' to be used by class method.
+1:57-1:63 Expected 'this' to be used by class method.
+1:68-1:76 Expected 'this' to be used by class getter 'quux'.
+1:81-1:87 Expected 'this' to be used by class setter.
+1:93-1:99 Expected 'this' to be used by class generator method 'quuux'.
+1:24-1:25 Expected 'this' to be used by class method 'a'.
+1:31-1:33 Expected 'this' to be used by class private method #b.
+1:39-1:43 Expected 'this' to be used by class method 'c'.
+1:53-1:66 Expected 'this' to be used by class method 'd'.
+1:90-1:95 Expected 'this' to be used by class getter 'f'.
+1:111-1:116 Expected 'this' to be used by class setter 'g'.
+1:123-1:128 Expected 'this' to be used by class method 'h'.
+1:134-1:137 Expected 'this' to be used by class method.
+1:143-1:148 Expected 'this' to be used by class method 'j k'.
+1:154-1:155 Expected 'this' to be used by class method '1'.
+1:161-1:174 Expected 'this' to be used by class method 'k'.
+1:247-1:248 Expected 'this' to be used by class method 'p'.
+1:284-1:292 Expected 'this' to be used by class method.
+1:310-1:311 Expected 'this' to be used by class method 'u'.
+1:317-1:325 Expected 'this' to be used by class method.
+1:368-1:376 Expected 'this' to be used by class method.
+1:386-1:394 Expected 'this' to be used by class method 'override'.
+3:5-3:15 Expected 'this' to be used by class getter 'getter'.
+1:11-1:15 Expected 'this' to be used by class method 'foo'.
+1:20-1:34 Expected 'this' to be used by class method 'hasOwnProperty'.
+1:43-1:44 Expected 'this' to be used by class method 'a'.
+1:50-1:59 Expected 'this' to be used by class method 'b'.
+1:65-1:76 Expected 'this' to be used by class method 'c'.
+1:82-1:90 Expected 'this' to be used by class method 'd'.
+1:96-1:98 Expected 'this' to be used by class private method #e.
+1:143-1:164 Expected 'this' to be used by class method 'h'.
+1:210-1:229 Expected 'this' to be used by class method 'k'.
+1:239-1:251 Expected 'this' to be used by class method 'l'.
+1:257-1:258 Expected 'this' to be used by class method 'm'.
+1:264-1:266 Expected 'this' to be used by class method 'm2'.
+1:295-1:316 Expected 'this' to be used by class method 'o'.
+1:326-1:327 Expected 'this' to be used by class method 'p'.
+1:340-1:341 Expected 'this' to be used by class method 'q'.
+1:11-1:15 Expected 'this' to be used by class method 'foo'.
+3:5-3:19 Expected 'this' to be used by class method 'method'.
+3:5-3:31 Expected 'this' to be used by class method 'method'.
+3:5-3:23 Expected 'this' to be used by class getter 'getter'.
+3:5-3:16 Expected 'this' to be used by class private setter #setter.
+3:5-3:12 Expected 'this' to be used by class private method #method.
+1:11-1:14 Expected 'this' to be used by class method 'foo'.
