@@ -7334,6 +7334,14 @@ impl RuleRunner
 }
 
 impl RuleRunner
+    for crate::eslint_parity::rules::react::jsx_closing_bracket_location::JsxClosingBracketLocation
+{
+    const NODE_TYPES: Option<&AstTypesBitset> =
+        Some(&AstTypesBitset::from_types(&[AstType::JSXOpeningElement]));
+    const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::Run;
+}
+
+impl RuleRunner
     for crate::eslint_parity::rules::react::jsx_closing_tag_location::JsxClosingTagLocation
 {
     const NODE_TYPES: Option<&AstTypesBitset> = Some(&AstTypesBitset::from_types(&[
