@@ -86,7 +86,7 @@ for (const name of ranked) {
     const typed = active.filter(([, rule]) => rule?.meta?.docs?.requiresTypeChecking);
     rows.push({ name, version, license, downloads: downloads[name], rules: Object.keys(rules).length, missing: active.length, typed: typed.length });
   } catch (error) {
-    failed.push({ name, reason: String(error.message).split("\n")[0].replaceAll(place, "") });
+    failed.push({ name, reason: String(error.message).split("\n")[0].replaceAll(place, "").replaceAll(ROOT, "") });
   }
 }
 rows.sort((a, b) => b.downloads - a.downloads || b.missing - a.missing);

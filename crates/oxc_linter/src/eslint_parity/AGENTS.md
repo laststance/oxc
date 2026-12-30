@@ -28,6 +28,8 @@ Run everything from the repository root. Run cargo as `~/.cargo/bin/cargo` with 
    ```
 7. `cargo fmt`, then commit that one rule: `feat(linter): add <plugin>/<rule> ESLint parity rule`.
 
+`cargo mutants --in-place` leaves a changed binary in `target/debug`. Run `touch` on the rule file and build again before you trust `compare.mjs`.
+
 ## What counts as done
 
 A rule is done when steps 4, 5 and 6 pass. Never delete a case, change an expected value, add a skip, or special-case a test's exact text. If a rule cannot match, write the smallest program that shows it, and the cause, as one line to `tasks/eslint_parity/not-supported.jsonl`: `{"package","rule","code","options","cause"}`. "Hard" is not a cause. A parser difference that no rule code can reach is one.

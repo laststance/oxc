@@ -12,6 +12,8 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { isFlow, toRunnerCase } from "./runner-case.mjs";
 
+const RULES = join(import.meta.dirname, "../../crates/oxc_linter/src/eslint_parity/rules");
+
 const ROOT = import.meta.dirname;
 const args = process.argv.slice(2);
 const flag = (name) => {
@@ -24,6 +26,9 @@ const outName = flag("--out") ?? "result";
 const upstreamAt = args.indexOf("--upstream");
 const parity = upstreamAt < 0;
 if (!parity) args.splice(upstreamAt, 1);
+// `--check` is for CI: a ported rule that no longer matches its original fails the run
+const checkAt = args.indexOf("--check");
+if (checkAt >= 0) args.splice(checkAt, 1);
 const [onlyPackage, onlyRule] = args;
 
 const ORIGINALS = JSON.parse(readFileSync(join(ROOT, "originals.json"), "utf8"));
@@ -91,3 +96,18 @@ for (const [name, { plugin }] of Object.entries(ORIGINALS)) {
 console.log(`total: rules ${totals.rules}, pass ${totals.passing}, missing ${totals.missing}, equal cases ${totals.equal}/${totals.cases}`);
 mkdirSync(join(ROOT, "out"), { recursive: true });
 if (!onlyPackage) writeFileSync(join(ROOT, `out/${outName}.json`), JSON.stringify(table, null, 2));
+
+if (checkAt >= 0) {
+  // Cases that cannot match are listed with their cause
+  const notSupported = new Set(readFileSync(join(ROOT, "not-supported.jsonl"), "utf8").split("\n").filter(Boolean).map((line) => JSON.parse(line)).map((entry) => `${entry.package}/${entry.rule}`));
+  const broken = Object.entries(table).flatMap(([name, rules]) =>
+    Object.entries(rules)
+      .filter(([rule, row]) => {
+        const file = join(RULES, ORIGINALS[name].plugin, rule.replaceAll(/[-/]/g, "_"));
+        return row.state !== "pass" && !notSupported.has(`${name}/${rule}`) && (existsSync(`${file}.rs`) || existsSync(join(file, "mod.rs")));
+      })
+      .map(([rule, row]) => `${name}/${rule}: ${row.equal} of ${row.cases} cases equal`),
+  );
+  if (broken.length > 0) console.log(`ported rules that differ:\n${broken.join("\n")}`);
+  process.exit(broken.length === 0 ? 0 : 1);
+}

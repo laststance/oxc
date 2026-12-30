@@ -74,4 +74,4 @@ These packages did not load, so their rules are unknown.
 - `eslint-plugin-astro`: No "exports" main defined in /node_modules/eslint-plugin-astro/package.json
 - `eslint-plugin-mocha`: No "exports" main defined in /node_modules/eslint-plugin-mocha/package.json
 - `@graphql-eslint/eslint-plugin`: Cannot find module 'graphql'
-- `eslint-plugin-local-rules`: eslint-plugin-local-rules: Cannot find "eslint-local-rules{.js,.cjs} or eslint-local-rules/index.js (checked all ancestors of "/Users/ryotamurakami/laststance/oxc/tasks/eslint_parity" and "/node_modules/eslint-plugin-local-rules").
+- `eslint-plugin-local-rules`: eslint-plugin-local-rules: Cannot find "eslint-local-rules{.js,.cjs} or eslint-local-rules/index.js (checked all ancestors of "" and "/node_modules/eslint-plugin-local-rules").
