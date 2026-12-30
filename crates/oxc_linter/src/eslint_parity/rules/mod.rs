@@ -279,4 +279,5 @@ pub(crate) mod typescript {
     pub mod no_inferrable_types;
     pub mod no_misused_new;
     pub mod no_namespace;
+    pub mod no_non_null_asserted_nullish_coalescing;
 }
