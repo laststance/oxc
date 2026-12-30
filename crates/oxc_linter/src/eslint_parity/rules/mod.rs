@@ -304,4 +304,5 @@ pub(crate) mod storybook {
 }
 pub(crate) mod typescript {
     pub mod await_thenable;
+    pub mod no_floating_promises;
 }
