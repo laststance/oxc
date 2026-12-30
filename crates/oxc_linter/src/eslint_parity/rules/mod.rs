@@ -250,6 +250,7 @@ pub(crate) mod nextjs {
 }
 pub(crate) mod react {
     pub mod no_did_mount_set_state;
+    pub mod no_did_update_set_state;
     pub mod no_set_state;
 }
 pub(crate) mod sort_keys_custom_order {
