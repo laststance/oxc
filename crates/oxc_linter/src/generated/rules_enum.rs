@@ -26,6 +26,7 @@ pub use crate::eslint_parity::rules::laststance_react_next::no_nested_component_
 pub use crate::eslint_parity::rules::laststance_react_next::no_react_context::NoReactContext as EslintParityLaststanceReactNextNoReactContext;
 pub use crate::eslint_parity::rules::laststance_react_next::no_use_reducer::NoUseReducer as EslintParityLaststanceReactNextNoUseReducer;
 pub use crate::eslint_parity::rules::laststance_react_next::prefer_stable_context_value::PreferStableContextValue as EslintParityLaststanceReactNextPreferStableContextValue;
+pub use crate::eslint_parity::rules::laststance_react_next::prefer_usecallback_might_work::PreferUsecallbackMightWork as EslintParityLaststanceReactNextPreferUsecallbackMightWork;
 pub use crate::eslint_parity::rules::laststance_react_next::prefer_usememo_might_work::PreferUsememoMightWork as EslintParityLaststanceReactNextPreferUsememoMightWork;
 #[cfg(feature = "ruledocs")]
 use crate::rule::RuleInfo;
@@ -1864,6 +1865,9 @@ pub enum RuleEnum {
     EslintParityLaststanceReactNextPreferStableContextValue(
         EslintParityLaststanceReactNextPreferStableContextValue,
     ),
+    EslintParityLaststanceReactNextPreferUsecallbackMightWork(
+        EslintParityLaststanceReactNextPreferUsecallbackMightWork,
+    ),
     EslintParityLaststanceReactNextPreferUsememoMightWork(
         EslintParityLaststanceReactNextPreferUsememoMightWork,
     ),
@@ -2776,8 +2780,9 @@ const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_NESTED_COMPONENT_DEFINITIONS_ID: us
 const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_REACT_CONTEXT_ID: usize = 905usize;
 const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_USE_REDUCER_ID: usize = 906usize;
 const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_PREFER_STABLE_CONTEXT_VALUE_ID: usize = 907usize;
-const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_PREFER_USEMEMO_MIGHT_WORK_ID: usize = 908usize;
-static RULE_NAMES: [&str; 909usize] = [
+const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_PREFER_USECALLBACK_MIGHT_WORK_ID: usize = 908usize;
+const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_PREFER_USEMEMO_MIGHT_WORK_ID: usize = 909usize;
+static RULE_NAMES: [&str; 910usize] = [
     ImportConsistentTypeSpecifierStyle::NAME,
     ImportDefault::NAME,
     ImportExport::NAME,
@@ -3686,6 +3691,7 @@ static RULE_NAMES: [&str; 909usize] = [
     EslintParityLaststanceReactNextNoReactContext::NAME,
     EslintParityLaststanceReactNextNoUseReducer::NAME,
     EslintParityLaststanceReactNextPreferStableContextValue::NAME,
+    EslintParityLaststanceReactNextPreferUsecallbackMightWork::NAME,
     EslintParityLaststanceReactNextPreferUsememoMightWork::NAME,
 ];
 impl RuleEnum {
@@ -4776,6 +4782,9 @@ impl RuleEnum {
             }
             Self::EslintParityLaststanceReactNextPreferStableContextValue(_) => {
                 ESLINT_PARITY_LASTSTANCE_REACT_NEXT_PREFER_STABLE_CONTEXT_VALUE_ID
+            }
+            Self::EslintParityLaststanceReactNextPreferUsecallbackMightWork(_) => {
+                ESLINT_PARITY_LASTSTANCE_REACT_NEXT_PREFER_USECALLBACK_MIGHT_WORK_ID
             }
             Self::EslintParityLaststanceReactNextPreferUsememoMightWork(_) => {
                 ESLINT_PARITY_LASTSTANCE_REACT_NEXT_PREFER_USEMEMO_MIGHT_WORK_ID
@@ -5921,6 +5930,9 @@ impl RuleEnum {
             Self::EslintParityLaststanceReactNextPreferStableContextValue(_) => {
                 EslintParityLaststanceReactNextPreferStableContextValue::CATEGORY
             }
+            Self::EslintParityLaststanceReactNextPreferUsecallbackMightWork(_) => {
+                EslintParityLaststanceReactNextPreferUsecallbackMightWork::CATEGORY
+            }
             Self::EslintParityLaststanceReactNextPreferUsememoMightWork(_) => {
                 EslintParityLaststanceReactNextPreferUsememoMightWork::CATEGORY
             }
@@ -6994,6 +7006,9 @@ impl RuleEnum {
             }
             Self::EslintParityLaststanceReactNextPreferStableContextValue(_) => {
                 EslintParityLaststanceReactNextPreferStableContextValue::FIX
+            }
+            Self::EslintParityLaststanceReactNextPreferUsecallbackMightWork(_) => {
+                EslintParityLaststanceReactNextPreferUsecallbackMightWork::FIX
             }
             Self::EslintParityLaststanceReactNextPreferUsememoMightWork(_) => {
                 EslintParityLaststanceReactNextPreferUsememoMightWork::FIX
@@ -8364,6 +8379,9 @@ impl RuleEnum {
             }
             Self::EslintParityLaststanceReactNextPreferStableContextValue(_) => {
                 EslintParityLaststanceReactNextPreferStableContextValue::documentation()
+            }
+            Self::EslintParityLaststanceReactNextPreferUsecallbackMightWork(_) => {
+                EslintParityLaststanceReactNextPreferUsecallbackMightWork::documentation()
             }
             Self::EslintParityLaststanceReactNextPreferUsememoMightWork(_) => {
                 EslintParityLaststanceReactNextPreferUsememoMightWork::documentation()
@@ -11029,6 +11047,12 @@ impl RuleEnum {
                         EslintParityLaststanceReactNextPreferStableContextValue::schema(generator)
                     })
             }
+            Self::EslintParityLaststanceReactNextPreferUsecallbackMightWork(_) => {
+                EslintParityLaststanceReactNextPreferUsecallbackMightWork::config_schema(generator)
+                    .or_else(|| {
+                        EslintParityLaststanceReactNextPreferUsecallbackMightWork::schema(generator)
+                    })
+            }
             Self::EslintParityLaststanceReactNextPreferUsememoMightWork(_) => {
                 EslintParityLaststanceReactNextPreferUsememoMightWork::config_schema(generator)
                     .or_else(|| {
@@ -11982,6 +12006,9 @@ impl RuleEnum {
             }
             Self::EslintParityLaststanceReactNextPreferStableContextValue(_) => {
                 EslintParityLaststanceReactNextPreferStableContextValue::PLUGIN
+            }
+            Self::EslintParityLaststanceReactNextPreferUsecallbackMightWork(_) => {
+                EslintParityLaststanceReactNextPreferUsecallbackMightWork::PLUGIN
             }
             Self::EslintParityLaststanceReactNextPreferUsememoMightWork(_) => {
                 EslintParityLaststanceReactNextPreferUsememoMightWork::PLUGIN
@@ -14069,6 +14096,9 @@ impl RuleEnum {
             Self::EslintParityLaststanceReactNextPreferStableContextValue(rule) => {
                 rule.run(node, ctx)
             }
+            Self::EslintParityLaststanceReactNextPreferUsecallbackMightWork(rule) => {
+                rule.run(node, ctx)
+            }
             Self::EslintParityLaststanceReactNextPreferUsememoMightWork(rule) => {
                 rule.run(node, ctx)
             }
@@ -15003,6 +15033,9 @@ impl RuleEnum {
             Self::EslintParityLaststanceReactNextPreferStableContextValue(rule) => {
                 rule.run_once(ctx)
             }
+            Self::EslintParityLaststanceReactNextPreferUsecallbackMightWork(rule) => {
+                rule.run_once(ctx)
+            }
             Self::EslintParityLaststanceReactNextPreferUsememoMightWork(rule) => rule.run_once(ctx),
         }
     }
@@ -15931,6 +15964,9 @@ impl RuleEnum {
             Self::EslintParityLaststanceReactNextNoReactContext(rule) => rule.should_run(ctx),
             Self::EslintParityLaststanceReactNextNoUseReducer(rule) => rule.should_run(ctx),
             Self::EslintParityLaststanceReactNextPreferStableContextValue(rule) => {
+                rule.should_run(ctx)
+            }
+            Self::EslintParityLaststanceReactNextPreferUsecallbackMightWork(rule) => {
                 rule.should_run(ctx)
             }
             Self::EslintParityLaststanceReactNextPreferUsememoMightWork(rule) => {
@@ -17030,6 +17066,9 @@ impl RuleEnum {
             }
             Self::EslintParityLaststanceReactNextPreferStableContextValue(_) => {
                 EslintParityLaststanceReactNextPreferStableContextValue::FLAGS
+            }
+            Self::EslintParityLaststanceReactNextPreferUsecallbackMightWork(_) => {
+                EslintParityLaststanceReactNextPreferUsecallbackMightWork::FLAGS
             }
             Self::EslintParityLaststanceReactNextPreferUsememoMightWork(_) => {
                 EslintParityLaststanceReactNextPreferUsememoMightWork::FLAGS
@@ -18181,6 +18220,9 @@ impl RuleEnum {
             Self::EslintParityLaststanceReactNextPreferStableContextValue(_) => {
                 EslintParityLaststanceReactNextPreferStableContextValue::VERSION
             }
+            Self::EslintParityLaststanceReactNextPreferUsecallbackMightWork(_) => {
+                EslintParityLaststanceReactNextPreferUsecallbackMightWork::VERSION
+            }
             Self::EslintParityLaststanceReactNextPreferUsememoMightWork(_) => {
                 EslintParityLaststanceReactNextPreferUsememoMightWork::VERSION
             }
@@ -19260,6 +19302,9 @@ impl RuleEnum {
             Self::EslintParityLaststanceReactNextPreferStableContextValue(_) => {
                 EslintParityLaststanceReactNextPreferStableContextValue::INFO
             }
+            Self::EslintParityLaststanceReactNextPreferUsecallbackMightWork(_) => {
+                EslintParityLaststanceReactNextPreferUsecallbackMightWork::INFO
+            }
             Self::EslintParityLaststanceReactNextPreferUsememoMightWork(_) => {
                 EslintParityLaststanceReactNextPreferUsememoMightWork::INFO
             }
@@ -20186,6 +20231,9 @@ impl RuleEnum {
             Self::EslintParityLaststanceReactNextPreferStableContextValue(rule) => {
                 rule.types_info()
             }
+            Self::EslintParityLaststanceReactNextPreferUsecallbackMightWork(rule) => {
+                rule.types_info()
+            }
             Self::EslintParityLaststanceReactNextPreferUsememoMightWork(rule) => rule.types_info(),
         }
     }
@@ -21103,6 +21151,9 @@ impl RuleEnum {
             Self::EslintParityLaststanceReactNextNoReactContext(rule) => rule.run_info(),
             Self::EslintParityLaststanceReactNextNoUseReducer(rule) => rule.run_info(),
             Self::EslintParityLaststanceReactNextPreferStableContextValue(rule) => rule.run_info(),
+            Self::EslintParityLaststanceReactNextPreferUsecallbackMightWork(rule) => {
+                rule.run_info()
+            }
             Self::EslintParityLaststanceReactNextPreferUsememoMightWork(rule) => rule.run_info(),
         }
     }
@@ -22201,6 +22252,9 @@ pub static ESLINT_PARITY_RULES: std::sync::LazyLock<Vec<RuleEnum>> =
             ),
             RuleEnum::EslintParityLaststanceReactNextPreferStableContextValue(
                 EslintParityLaststanceReactNextPreferStableContextValue::default(),
+            ),
+            RuleEnum::EslintParityLaststanceReactNextPreferUsecallbackMightWork(
+                EslintParityLaststanceReactNextPreferUsecallbackMightWork::default(),
             ),
             RuleEnum::EslintParityLaststanceReactNextPreferUsememoMightWork(
                 EslintParityLaststanceReactNextPreferUsememoMightWork::default(),

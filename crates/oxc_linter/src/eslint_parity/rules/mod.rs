@@ -23,5 +23,6 @@ pub(crate) mod laststance_react_next {
     pub mod no_react_context;
     pub mod no_use_reducer;
     pub mod prefer_stable_context_value;
+    pub mod prefer_usecallback_might_work;
     pub mod prefer_usememo_might_work;
 }
