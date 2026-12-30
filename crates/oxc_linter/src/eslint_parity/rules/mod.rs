@@ -185,6 +185,7 @@ pub(crate) mod eslint_react {
     pub mod error_boundaries;
     pub mod exhaustive_deps;
     pub mod globals;
+    pub mod immutability;
     pub mod jsx_no_children_prop;
     pub mod jsx_no_children_prop_with_children;
     pub mod jsx_no_comment_textnodes;
