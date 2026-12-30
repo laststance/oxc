@@ -1,4 +1,4 @@
-use lazy_regex::{Lazy, Regex};
+use lazy_regex::Regex;
 use rustc_hash::FxHashSet;
 use schemars::JsonSchema;
 use serde::Deserialize;
@@ -19,17 +19,13 @@ use crate::{
         SourceCode,
         source_code::is_whitespace,
         utils::{
+            comments::is_tool_comment,
             estree::{estree_span, nodes_at},
-            js_regex::{deserialize_js_regex, js_regex},
+            js_regex::deserialize_js_regex,
         },
     },
     rule::{DefaultRuleConfig, Rule},
 };
-
-/// Comments that tools read, which the rule leaves alone.
-static DEFAULT_IGNORE_PATTERN: Lazy<Regex> = Lazy::new(|| {
-    js_regex(r"^\s*(?:eslint|jshint\s+|jslint\s+|istanbul\s+|globals?\s+|exported\s+|jscs)").unwrap()
-});
 
 #[derive(Debug, Default, Clone)]
 pub struct LinesAroundComment(Box<Config>);
@@ -249,7 +245,7 @@ impl LinesAroundComment {
             .chain(comments)
             .filter(|comment| comment.before || comment.after)
             .filter(|FoundComment { value, .. }| {
-                !(config.apply_default_ignore_patterns && DEFAULT_IGNORE_PATTERN.is_match(value))
+                !(config.apply_default_ignore_patterns && is_tool_comment(value))
                     && !config.ignore_pattern.as_ref().is_some_and(|regex| regex.is_match(value))
             })
             .collect()
