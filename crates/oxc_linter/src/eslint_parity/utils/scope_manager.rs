@@ -171,6 +171,13 @@ pub struct Reference<'a> {
     space: Space,
 }
 
+impl Reference<'_> {
+    /// `reference.isTypeReference`, whether the name can mean a type here.
+    pub fn is_type(&self) -> bool {
+        self.space != Space::Value
+    }
+}
+
 /// TypeScript keeps names of types and names of values apart.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum Space {
