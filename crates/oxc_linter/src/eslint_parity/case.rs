@@ -250,6 +250,11 @@ fn build_config(case: &Case) -> Result<(Config, ExternalPluginStore), Outcome> {
     if case.eslint_parity {
         config["options"] = json!({ "eslintParity": true });
     }
+    // A rule that reads `process.cwd()` gets the folder of the case, see `utils/process_cwd.rs`.
+    // A case with a mocked file names its own.
+    if case.settings["eslintParityCase"].is_null() {
+        config["settings"]["eslintParityCase"]["cwd"] = json!(case.cwd);
+    }
     let refused = |config: String| Outcome::Config { config };
     let oxlintrc = Oxlintrc::deserialize(config).map_err(|error| refused(error.to_string()))?;
     let mut plugins = ExternalPluginStore::default();
