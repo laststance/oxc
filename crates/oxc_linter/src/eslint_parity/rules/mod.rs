@@ -290,6 +290,7 @@ pub(crate) mod typescript {
     pub mod no_require_imports;
     pub mod no_restricted_imports;
     pub mod no_restricted_types;
+    pub mod no_shadow;
     pub mod no_this_alias;
     pub mod no_unnecessary_parameter_property_assignment;
     pub mod no_unnecessary_type_constraint;
