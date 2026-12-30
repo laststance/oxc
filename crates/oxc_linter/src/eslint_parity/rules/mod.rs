@@ -183,6 +183,7 @@ pub(crate) mod eslint {
     pub mod no_underscore_dangle;
     pub mod no_unexpected_multiline;
     pub mod no_unneeded_ternary;
+    pub mod no_unreachable;
     pub mod no_unsafe_finally;
     pub mod no_unsafe_negation;
     pub mod no_unsafe_optional_chaining;
