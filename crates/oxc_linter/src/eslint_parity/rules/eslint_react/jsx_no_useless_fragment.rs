@@ -12,10 +12,13 @@ use oxc_span::{GetSpan, Span};
 use crate::{
     AstNode,
     context::LintContext,
-    eslint_parity::utils::eslint_react_dom::{
-        collapse_multiline_text, decode_jsx, element_name, es_parent, find_attribute,
-        is_empty_expression_container, is_host_element, is_padding_whitespace, is_whitespace_text,
-        jsx_config,
+    eslint_parity::utils::{
+        eslint_react_dom::{
+            collapse_multiline_text, element_name, es_parent, find_attribute,
+            is_empty_expression_container, is_host_element, is_padding_whitespace,
+            is_whitespace_text, jsx_config,
+        },
+        js_text::jsx_child_text,
     },
     rule::{DefaultRuleConfig, Rule},
 };
@@ -81,18 +84,23 @@ fn has_identity(element: &JSXElement) -> bool {
 }
 
 /// Whether a child stays when the whitespace between tags is gone.
-fn is_content(child: &JSXChild) -> bool {
+fn is_content(child: &JSXChild, ctx: &LintContext) -> bool {
     let is_empty_string = matches!(child, JSXChild::ExpressionContainer(container)
         if matches!(&container.expression, JSXExpression::StringLiteral(literal) if literal.value == "")
             || matches!(&container.expression, JSXExpression::ParenthesizedExpression(it)
                 if matches!(it.expression.without_parentheses(),
                     Expression::StringLiteral(literal) if literal.value == "")));
-    !is_padding_whitespace(child) && !is_empty_expression_container(child) && !is_empty_string
+    !is_padding_whitespace(child, ctx) && !is_empty_expression_container(child) && !is_empty_string
 }
 
 impl JsxNoUselessFragment {
     /// Whether the fragment groups nothing that needs it. `check` asks for each fragment.
-    fn is_content_useless(&self, children: &[JSXChild], inside_jsx: bool) -> bool {
+    fn is_content_useless(
+        &self,
+        children: &[JSXChild],
+        inside_jsx: bool,
+        ctx: &LintContext,
+    ) -> bool {
         if children.is_empty() {
             return !self.allow_empty_fragment;
         }
@@ -100,7 +108,7 @@ impl JsxNoUselessFragment {
         if self.allow_expressions && !inside_jsx && matches!(children, [JSXChild::Text(_)]) {
             return false;
         }
-        let mut content = children.iter().filter(|child| is_content(child));
+        let mut content = children.iter().filter(|child| is_content(child, ctx));
         match (content.next(), content.next()) {
             (None, _) => true,
             (Some(JSXChild::ExpressionContainer(_)), None) => !self.allow_expressions,
@@ -117,7 +125,7 @@ impl JsxNoUselessFragment {
             matches!(parent, Some(AstKind::JSXElement(element)) if is_host_element(element));
         let reasons = [
             (in_host, "placed inside a host component"),
-            (self.is_content_useless(children, inside_jsx), "contains less than two children"),
+            (self.is_content_useless(children, inside_jsx, ctx), "contains less than two children"),
         ];
         let span = node.kind().span();
         for (_, reason) in reasons.into_iter().filter(|(applies, _)| *applies) {
@@ -154,7 +162,7 @@ fn replacement(ctx: &LintContext, span: Span, children: &[JSXChild]) -> (Span, S
     for child in children {
         match child {
             JSXChild::Text(child) => {
-                if let Some(value) = collapse_multiline_text(&decode_jsx(child.value.as_str())) {
+                if let Some(value) = collapse_multiline_text(&jsx_child_text(child, ctx)) {
                     text.push_str(&value);
                 }
             }

@@ -1,6 +1,8 @@
 //! Helpers that the `storybook` rules share. They rebuild `src/utils` of the original plugin,
 //! which sees an ESTree tree. There parentheses do not exist and a method is a property.
 
+use std::cell::Cell;
+
 use oxc_ast::{
     AstKind,
     ast::{
@@ -14,7 +16,7 @@ use oxc_span::{GetSpan, Span};
 use oxc_str::Ident;
 use oxc_syntax::number::ToJsString;
 
-use crate::context::LintContext;
+use crate::{context::LintContext, eslint_parity::utils::ecma_regex::EcmaRegex};
 
 /// An ESTree `Property`: a key-value pair, a shorthand or a method. Rules that search an object
 /// by key walk these, since Oxc keeps methods apart.
@@ -279,7 +281,12 @@ enum StoryFilter {
     Names(Vec<String>),
     /// A string or a regular expression, which `String.prototype.match` searches with. `None`
     /// is a pattern that JavaScript would throw on.
-    Pattern { regex: Option<regress::Regex>, sticky: bool },
+    Pattern {
+        regex: Option<EcmaRegex>,
+        /// The flag `g` makes `match` start over each time.
+        is_global: bool,
+        last_index: Cell<usize>,
+    },
 }
 
 impl StoryFilter {
@@ -288,8 +295,9 @@ impl StoryFilter {
         let Some(property) = find_property(meta, name) else { return Ok(None) };
         let pattern = |source: &str, flags: &str| {
             Some(Self::Pattern {
-                regex: regress::Regex::with_flags(source, flags).ok(),
-                sticky: flags.contains('y'),
+                regex: EcmaRegex::new(source, flags).ok(),
+                is_global: flags.contains('g'),
+                last_index: Cell::new(0),
             })
         };
         Ok(match property.value.ok_or(())? {
@@ -342,11 +350,12 @@ impl StoryFilter {
     fn matches(&self, name: &str) -> bool {
         match self {
             Self::Names(names) => names.iter().any(|other| other == name),
-            Self::Pattern { regex, sticky } => regex
-                .as_ref()
-                .and_then(|regex| regex.find(name))
-                // A sticky expression only matches at the start
-                .is_some_and(|found| !sticky || found.start() == 0),
+            Self::Pattern { regex, is_global, last_index } => {
+                if *is_global {
+                    last_index.set(0);
+                }
+                regex.as_ref().is_some_and(|regex| regex.test(name, last_index))
+            }
         }
     }
 }

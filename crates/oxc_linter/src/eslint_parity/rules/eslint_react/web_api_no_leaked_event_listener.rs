@@ -19,11 +19,11 @@ use crate::{
             Definition, Projection, Variable, argument, callee_name, definition, es_parent,
             find_parent, find_variable, is_function, resolve_definition, unwrap, unwrap_expression,
         },
-        eslint_react_dom_static_value::{Value, static_value},
         eslint_react_dom_web_api::{
             Member, Property, as_member, is_effect_callback, is_effect_setup, is_equal,
             is_provenance_equal, skip_parentheses, spread_node, unwrap_id,
         },
+        static_value::{Value, static_value},
     },
     rule::Rule,
 };

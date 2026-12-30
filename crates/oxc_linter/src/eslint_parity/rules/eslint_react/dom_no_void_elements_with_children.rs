@@ -52,7 +52,7 @@ impl Rule for DomNoVoidElementsWithChildren {
         if !VOID_ELEMENTS.contains(&element_type.as_str()) {
             return;
         }
-        if element.children.iter().any(is_child_content)
+        if element.children.iter().any(|child| is_child_content(child, ctx))
             || find_attribute(element, "children").is_some()
             || find_attribute(element, "dangerouslySetInnerHTML").is_some()
         {

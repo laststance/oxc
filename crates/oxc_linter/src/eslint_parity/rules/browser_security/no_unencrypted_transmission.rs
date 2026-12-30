@@ -17,9 +17,10 @@ use crate::{
         utils::{
             browser_security_a::{
                 is_in_scheme_prefix_table, is_loopback_host, is_non_transmitting_url,
-                is_protocol_inspection, is_test_file, literal_value, template_element_span,
+                is_protocol_inspection, is_test_file, template_element_span,
             },
             ecma_regex::EcmaRegex,
+            js_text::literal_value,
         },
     },
     rule::{DefaultRuleConfig, Rule},
@@ -98,7 +99,7 @@ impl Rule for NoUnencryptedTransmission {
         for node in ctx.nodes().iter() {
             match node.kind() {
                 AstKind::StringLiteral(literal) => {
-                    let value = literal_value(ctx, node.id(), literal);
+                    let value = literal_value(literal, ctx);
                     if is_protocol_inspection(ctx, node.id(), false)
                         || is_in_scheme_prefix_table(ctx, node.id())
                         || is_namespace_uri(&value)

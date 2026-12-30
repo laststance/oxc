@@ -13,7 +13,10 @@ use oxc_syntax::operator::AssignmentOperator;
 use crate::{
     AstNode,
     context::LintContext,
-    eslint_parity::utils::browser_security_b::{Member, jsx_text, static_string},
+    eslint_parity::utils::{
+        browser_security_b::{Member, static_string},
+        js_text::jsx_attribute_text,
+    },
     rule::Rule,
 };
 
@@ -59,7 +62,7 @@ fn is_valid_token(token: &str) -> bool {
         Some((digest, options)) => (digest, options),
         None => (token, ""),
     };
-    if options.contains(crate::eslint_parity::utils::browser_security_b::is_js_space) {
+    if options.contains(crate::eslint_parity::source_code::is_whitespace) {
         return false;
     }
     let Some((algorithm, rest)) = digest.split_once('-') else { return false };
@@ -116,7 +119,7 @@ impl Rule for NoInvalidSriIntegrity {
                     }
                     match &attribute.value {
                         Some(JSXAttributeValue::StringLiteral(literal)) => {
-                            check(&jsx_text(literal), literal.span, ctx);
+                            check(&jsx_attribute_text(literal, ctx), literal.span, ctx);
                         }
                         Some(JSXAttributeValue::ExpressionContainer(container)) => {
                             if let Some(expression) = container.expression.as_expression() {
