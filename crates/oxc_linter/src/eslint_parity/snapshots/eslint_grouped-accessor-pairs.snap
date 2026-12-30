@@ -11,6 +11,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:38-1:43 Accessor pair getter 'a' and setter 'a' should be grouped.
 1:74-1:79 Accessor pair getter 'b' and setter 'b' should be grouped.
 1:40-1:52 Accessor pair static getter 'a' and static setter 'a' should be grouped.
+1:26-1:31 Expected setter 'a' to be before getter 'a'.
 1:36-1:48 Accessor pair static setter 'a' and static getter 'a' should be grouped.
 1:29-1:34 Accessor pair getter 'a' and setter 'a' should be grouped.
 1:43-1:48 Accessor pair setter 'b' and getter 'b' should be grouped.
@@ -32,6 +33,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:88-1:93 Accessor pair getter 'null' and setter 'null' should be grouped.
 1:143-1:148 Accessor pair setter 'e' and getter 'e' should be grouped.
 1:29-1:36 Accessor pair getter 'abc' and setter 'abc' should be grouped.
+1:29-1:34 Expected setter 'a' to be before getter 'a'.
 1:21-1:26 Accessor pair getter 'a' and setter 'a' should be grouped.
 1:26-1:33 Expected getter 'abc' to be before setter 'abc'.
 1:21-1:26 Accessor pair getter 'a' and setter 'a' should be grouped.
@@ -68,17 +70,21 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:57-1:62 Accessor pair getter 'b' and setter 'b' should be grouped.
 1:27-1:32 Accessor pair getter 'a' and setter 'a' should be grouped.
 1:17-1:24 Expected setter to be before getter.
+1:41-1:46 Accessor pair getter 'a' and setter 'a' should be grouped.
 1:26-1:35 Accessor pair getter 'abc' and setter 'abc' should be grouped.
+1:38-1:43 Accessor pair getter 'a' and setter 'a' should be grouped.
 1:23-1:33 Expected getter to be before setter.
 1:31-1:36 Accessor pair setter 'b' and getter 'b' should be grouped.
 1:56-1:61 Expected getter 'c' to be before setter 'c'.
 1:50-1:55 Accessor pair getter 'a' and setter 'a' should be grouped.
 1:79-1:89 Accessor pair getter 'c' and setter 'c' should be grouped.
+1:40-1:45 Expected getter 'a' to be before setter 'a'.
 1:31-1:36 Accessor pair setter 'a' and getter 'a' should be grouped.
 1:24-1:35 Expected getter 'abc' to be before setter 'abc'.
 1:41-1:50 Accessor pair setter and getter should be grouped.
 1:55-1:64 Accessor pair getter and setter should be grouped.
 1:35-1:49 Expected static getter '123' to be before static setter '123'.
+1:44-1:49 Accessor pair getter 'a' and setter 'a' should be grouped.
 1:34-1:41 Accessor pair setter and getter should be grouped.
 1:25-1:30 Accessor pair getter 'a' and setter 'a' should be grouped.
 1:83-1:90 Accessor pair getter and setter should be grouped.

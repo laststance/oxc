@@ -38,6 +38,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 3:17-3:24 The array literal notation [] is preferable.
 2:20-2:27 The array literal notation [] is preferable.
 3:17-3:24 The array literal notation [] is preferable.
+2:1-2:8 The array literal notation [] is preferable.
 1:1-1:13 The array literal notation [] is preferable.
 3:17-3:24 The array literal notation [] is preferable.
 2:1-2:8 The array literal notation [] is preferable.
@@ -79,6 +80,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:1-1:18 The array literal notation [] is preferable.
 3:17-3:32 The array literal notation [] is preferable.
 1:15-1:36 The array literal notation [] is preferable.
+2:1-2:12 The array literal notation [] is preferable.
 2:1-2:12 The array literal notation [] is preferable.
 1:6-1:13 The array literal notation [] is preferable.
 1:15-1:35 The array literal notation [] is preferable.

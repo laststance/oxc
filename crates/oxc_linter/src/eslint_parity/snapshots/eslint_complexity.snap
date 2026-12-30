@@ -8,6 +8,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:1-1:11 Function 'a' has a complexity of 2. Maximum allowed is 1.
 1:1-1:11 Function 'a' has a complexity of 3. Maximum allowed is 2.
 1:1-1:11 Function 'a' has a complexity of 1. Maximum allowed is 0.
+1:26-1:36 Function 'g' has a complexity of 1. Maximum allowed is 0.
 1:1-1:11 Function 'a' has a complexity of 2. Maximum allowed is 1.
 1:1-1:14 Function 'foo' has a complexity of 3. Maximum allowed is 2.
 1:14-1:15 Method 'y' has a complexity of 3. Maximum allowed is 2.
