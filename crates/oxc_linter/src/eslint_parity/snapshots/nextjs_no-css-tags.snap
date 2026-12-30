@@ -1,0 +1,5 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+3:9-3:70 Do not include stylesheets manually. See: https://nextjs.org/docs/messages/no-css-tags
+9:17-9:78 Do not include stylesheets manually. See: https://nextjs.org/docs/messages/no-css-tags

@@ -246,6 +246,7 @@ pub(crate) mod laststance_react_next {
     pub mod prefer_usememo_might_work;
 }
 pub(crate) mod nextjs {
+    pub mod no_css_tags;
     pub mod no_location_assign_relative_destination;
 }
 pub(crate) mod sort_keys_custom_order {
