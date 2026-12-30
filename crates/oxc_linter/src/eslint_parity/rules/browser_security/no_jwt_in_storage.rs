@@ -15,10 +15,9 @@ use crate::{
     AstNode,
     context::{ContextHost, LintContext},
     eslint_parity::utils::{
-        browser_security_b::{
-            BEARER_CREDENTIAL_TERMS, Member, MemberKey, is_test_file, names_secret, static_string,
-        },
-        browser_security_b_storage::{is_provable_jwt, key_text, storage_area},
+        browser_security::{Member, MemberKey, is_test_file, static_string},
+        browser_security_sensitive::{BEARER_CREDENTIAL_TERMS, names_secret},
+        browser_security_storage::{is_provable_jwt, key_text, storage_area},
     },
     rule::{DefaultRuleConfig, Rule},
 };
@@ -99,7 +98,7 @@ impl NoJwtInStorage {
         ctx: &LintContext<'a>,
     ) {
         // A token is a token whatever the key says. Otherwise the key has to name one.
-        if !value.is_some_and(|value| is_provable_jwt(value, ctx.semantic(), true))
+        if !value.is_some_and(|value| is_provable_jwt(value, ctx, true))
             && (value.is_some_and(is_not_a_credential)
                 || !key.is_some_and(|key| names_secret(key, &self.0.bearer_patterns)))
         {
@@ -122,35 +121,34 @@ impl Rule for NoJwtInStorage {
     }
 
     fn should_run(&self, ctx: &ContextHost) -> bool {
-        !(self.0.allow_in_tests && is_test_file(ctx.file_path()))
+        !(self.0.allow_in_tests && is_test_file(ctx.file_path(), ctx.cwd()))
     }
 
     fn run<'a>(&self, node: &AstNode<'a>, ctx: &LintContext<'a>) {
-        let semantic = ctx.semantic();
         match node.kind() {
             AstKind::CallExpression(call) => {
                 let Some(callee) = Member::of(&call.callee) else { return };
-                if callee.member_name(Some(semantic)).is_none_or(|name| name != "setItem") {
+                if callee.member_name(Some(ctx)).is_none_or(|name| name != "setItem") {
                     return;
                 }
-                let Some(storage) = storage_area(callee.object, semantic, &WEB_STORAGE) else {
+                let Some(storage) = storage_area(callee.object, ctx, &WEB_STORAGE) else {
                     return;
                 };
                 let key = call
                     .arguments
                     .first()
                     .and_then(Argument::as_expression)
-                    .and_then(|key| key_text(key, semantic, true));
+                    .and_then(|key| key_text(key, ctx, true));
                 let value = call.arguments.get(1).and_then(Argument::as_expression);
                 self.check(key.as_deref(), value, &storage, call.span, ctx);
             }
             AstKind::AssignmentExpression(assignment) => {
                 let Some(target) = Member::of_target(&assignment.left) else { return };
-                let Some(storage) = storage_area(target.object, semantic, &WEB_STORAGE) else {
+                let Some(storage) = storage_area(target.object, ctx, &WEB_STORAGE) else {
                     return;
                 };
                 let key = match target.key {
-                    MemberKey::Computed(property) => key_text(property, semantic, true),
+                    MemberKey::Computed(property) => key_text(property, ctx, true),
                     _ => target.member_name(None),
                 };
                 let value = Some(&assignment.right);

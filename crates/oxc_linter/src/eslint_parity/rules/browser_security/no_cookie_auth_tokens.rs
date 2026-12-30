@@ -9,9 +9,12 @@ use oxc_str::CompactStr;
 use crate::{
     AstNode,
     context::{ContextHost, LintContext},
-    eslint_parity::utils::browser_security_b::{
-        BEARER_CREDENTIAL_TERMS, Member, cookie_name_from, is_cookie_deletion, is_document_cookie,
-        is_test_file, names_secret, static_cookie_text,
+    eslint_parity::utils::{
+        browser_security::{Member, is_test_file},
+        browser_security_sensitive::{BEARER_CREDENTIAL_TERMS, names_secret},
+        browser_security_storage::{
+            cookie_name_from, is_cookie_deletion, is_document_cookie, static_cookie_text,
+        },
     },
     rule::{DefaultRuleConfig, Rule},
 };
@@ -72,7 +75,7 @@ impl Rule for NoCookieAuthTokens {
     }
 
     fn should_run(&self, ctx: &ContextHost) -> bool {
-        !(self.0.allow_in_tests && is_test_file(ctx.file_path()))
+        !(self.0.allow_in_tests && is_test_file(ctx.file_path(), ctx.cwd()))
     }
 
     fn run<'a>(&self, node: &AstNode<'a>, ctx: &LintContext<'a>) {
@@ -81,7 +84,7 @@ impl Rule for NoCookieAuthTokens {
         if !is_document_cookie(&target) {
             return;
         }
-        let Some(text) = static_cookie_text(&assignment.right, ctx.semantic(), true) else {
+        let Some(text) = static_cookie_text(&assignment.right, ctx, true) else {
             return;
         };
         if is_cookie_deletion(&text) {

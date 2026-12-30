@@ -363,10 +363,104 @@ pub(crate) mod expo {
     pub mod use_dom_exports;
 }
 pub(crate) mod import {
+    pub mod consistent_type_specifier_style;
+    pub mod default;
     pub mod dynamic_import_chunkname;
+    pub mod enforce_node_protocol_usage;
+    pub mod export;
+    pub mod exports_last;
+    pub mod extensions;
+    pub mod first;
+    pub mod group_exports;
+    pub mod max_dependencies;
+    pub mod named;
+    pub mod namespace;
+    pub mod newline_after_import;
+    pub mod no_absolute_path;
+    pub mod no_amd;
+    pub mod no_anonymous_default_export;
+    pub mod no_commonjs;
+    pub mod no_cycle;
+    pub mod no_default_export;
+    pub mod no_deprecated;
+    pub mod no_duplicates;
+    pub mod no_dynamic_require;
+    pub mod no_empty_named_blocks;
+    pub mod no_extraneous_dependencies;
+    pub mod no_import_module_exports;
+    pub mod no_internal_modules;
+    pub mod no_mutable_exports;
+    pub mod no_named_as_default;
+    pub mod no_named_as_default_member;
+    pub mod no_named_default;
+    pub mod no_named_export;
+    pub mod no_namespace;
+    pub mod no_nodejs_modules;
+    pub mod no_relative_packages;
+    pub mod no_relative_parent_imports;
+    pub mod no_restricted_paths;
+    pub mod no_self_import;
+    pub mod no_unassigned_import;
+    pub mod no_unresolved;
+    pub mod no_unused_modules;
+    pub mod no_useless_path_segments;
+    pub mod no_webpack_loader_syntax;
+    pub mod order;
+    pub mod prefer_default_export;
+    pub mod unambiguous;
 }
 pub(crate) mod import_x {
+    pub mod avoid_barrel_files;
+    pub mod avoid_importing_barrel_files;
+    pub mod avoid_namespace_import;
+    pub mod avoid_re_export_all;
+    pub mod consistent_type_specifier_style;
+    pub mod default;
     pub mod dynamic_import_chunkname;
+    pub mod export;
+    pub mod exports_last;
+    pub mod extensions;
+    pub mod first;
+    pub mod group_exports;
+    pub mod max_dependencies;
+    pub mod named;
+    pub mod namespace;
+    pub mod newline_after_import;
+    pub mod no_absolute_path;
+    pub mod no_amd;
+    pub mod no_anonymous_default_export;
+    pub mod no_commonjs;
+    pub mod no_cycle;
+    pub mod no_default_export;
+    pub mod no_deprecated;
+    pub mod no_duplicates;
+    pub mod no_dynamic_require;
+    pub mod no_empty_named_blocks;
+    pub mod no_extraneous_dependencies;
+    pub mod no_import_module_exports;
+    pub mod no_internal_modules;
+    pub mod no_mutable_exports;
+    pub mod no_named_as_default;
+    pub mod no_named_as_default_member;
+    pub mod no_named_default;
+    pub mod no_named_export;
+    pub mod no_namespace;
+    pub mod no_nodejs_modules;
+    pub mod no_relative_packages;
+    pub mod no_relative_parent_imports;
+    pub mod no_rename_default;
+    pub mod no_restricted_paths;
+    pub mod no_self_import;
+    pub mod no_self_package_import;
+    pub mod no_unassigned_import;
+    pub mod no_unresolved;
+    pub mod no_unused_modules;
+    pub mod no_useless_path_segments;
+    pub mod no_webpack_loader_syntax;
+    pub mod order;
+    pub mod prefer_default_export;
+    pub mod prefer_namespace_import;
+    pub mod unambiguous;
 }
 pub(crate) mod jsx_a11y {
     pub mod accessible_emoji;
@@ -553,6 +647,7 @@ pub(crate) mod sort_keys_custom_order {
     pub mod type_keys;
 }
 pub(crate) mod sort_keys_fix {
+    #[expect(clippy::module_inception, reason = "the plugin has a rule of its own name")]
     pub mod sort_keys_fix;
 }
 pub(crate) mod storybook {
@@ -574,13 +669,43 @@ pub(crate) mod storybook {
     pub mod use_storybook_testing_library;
 }
 pub(crate) mod typescript {
+    pub mod adjacent_overload_signatures;
+    pub mod array_type;
     pub mod await_thenable;
+    pub mod ban_ts_comment;
+    pub mod ban_tslint_comment;
+    pub mod class_literal_property_style;
+    pub mod class_methods_use_this;
+    pub mod consistent_generic_constructors;
+    pub mod consistent_indexed_object_style;
     pub mod consistent_return;
+    pub mod consistent_type_assertions;
+    pub mod consistent_type_definitions;
+    pub mod consistent_type_imports;
+    pub mod default_param_last;
+    pub mod explicit_function_return_type;
+    pub mod explicit_member_accessibility;
+    pub mod explicit_module_boundary_types;
+    pub mod init_declarations;
+    pub mod max_params;
+    pub mod member_ordering;
+    pub mod method_signature_style;
+    pub mod no_array_constructor;
     pub mod no_array_delete;
+    pub mod no_confusing_non_null_assertion;
     pub mod no_confusing_void_expression;
     pub mod no_dupe_class_members;
+    pub mod no_duplicate_enum_values;
+    pub mod no_empty_function;
+    pub mod no_empty_interface;
+    pub mod no_empty_object_type;
+    pub mod no_explicit_any;
+    pub mod no_extra_non_null_assertion;
+    pub mod no_extraneous_class;
     pub mod no_floating_promises;
+    pub mod no_import_type_side_effects;
     pub mod no_inferrable_types;
+    pub mod no_invalid_this;
     pub mod no_invalid_void_type;
     pub mod no_loop_func;
     pub mod no_magic_numbers;
@@ -597,6 +722,7 @@ pub(crate) mod typescript {
     pub mod no_restricted_types;
     pub mod no_shadow;
     pub mod no_this_alias;
+    pub mod no_type_alias;
     pub mod no_unnecessary_condition;
     pub mod no_unnecessary_parameter_property_assignment;
     pub mod no_unnecessary_type_assertion;
@@ -628,9 +754,11 @@ pub(crate) mod typescript {
     pub mod prefer_namespace_keyword;
     pub mod prefer_ts_expect_error;
     pub mod require_await;
+    pub mod require_types_exports;
     pub mod restrict_comparison_operands;
     pub mod restrict_plus_operands;
     pub mod restrict_template_expressions;
+    pub mod sort_type_constituents;
     pub mod strict_boolean_expressions;
     pub mod triple_slash_reference;
     pub mod typedef;

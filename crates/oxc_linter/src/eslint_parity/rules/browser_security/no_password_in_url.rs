@@ -16,7 +16,8 @@ use crate::{
     AstNode,
     context::LintContext,
     eslint_parity::utils::{
-        browser_security_b::{estree_ancestors, identifier_words, js_regex},
+        browser_security::{estree_ancestors, js_regex},
+        browser_security_sensitive::identifier_words,
         js_text::{js_text, literal_value},
     },
     rule::Rule,
@@ -117,7 +118,7 @@ impl Rule for NoPasswordInUrl {
             _ => return,
         };
         // The whole string is checked once, at its outermost node
-        let is_part = match estree_ancestors(node.id(), ctx.semantic()).next() {
+        let is_part = match estree_ancestors(node.id(), ctx).next() {
             Some(AstKind::BinaryExpression(parent)) => parent.operator == BinaryOperator::Addition,
             Some(AstKind::TemplateLiteral(_)) => true,
             _ => false,

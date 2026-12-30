@@ -4,31 +4,39 @@
 //! The original walks an ESTree. The helpers here take an Oxc [`AstKind`] and answer as if it were
 //! the ESTree node of the same code, so a rule can follow the original line by line.
 
-use std::{borrow::Cow, cell::Cell, path::Path, sync::LazyLock};
+use std::{
+    borrow::Cow,
+    cell::Cell,
+    cmp::Ordering,
+    path::{Path, PathBuf},
+    sync::{Arc, LazyLock, Mutex, PoisonError},
+};
 
 use bitflags::bitflags;
-use lazy_regex::regex_captures;
 use rustc_hash::{FxHashMap, FxHashSet};
 
 use oxc_ast::{
     AstKind,
     ast::{
         Argument, ArrayExpressionElement, AssignmentTarget, BindingPattern, CallExpression,
-        ChainElement, Class, ClassElement, Expression, ForStatementInit, FormalParameter,
-        FormalParameterRest, FunctionBody, FunctionType, JSXAttribute, JSXAttributeItem,
-        JSXAttributeName, JSXElementName, JSXExpression, JSXMemberExpression,
-        JSXMemberExpressionObject, JSXOpeningElement, MethodDefinitionType, PropertyDefinitionType,
-        PropertyKey, TSEnumMember, TSThisParameter, VariableDeclarator,
+        ChainElement, Class, ClassElement, Expression, FormalParameter, FormalParameterRest,
+        FunctionBody, FunctionType, JSXAttribute, JSXAttributeItem, JSXAttributeName,
+        JSXElementName, JSXExpression, JSXMemberExpression, JSXMemberExpressionObject,
+        JSXOpeningElement, MethodDefinitionType, PropertyDefinitionType, PropertyKey, TSEnumMember,
+        TSThisParameter, VariableDeclarator,
     },
 };
-use oxc_semantic::{ScopeId, SymbolId};
 use oxc_span::{GetSpan, Span};
-use oxc_str::Ident;
 use oxc_syntax::operator::AssignmentOperator;
 
 use crate::{
     context::LintContext,
-    eslint_parity::utils::{ecma_regex::EcmaRegex, static_value::static_node_value},
+    eslint_parity::utils::{
+        ecma_regex::EcmaRegex,
+        estree_nodes::{annotated_span, is_expression},
+        scope_manager::{self, DefinitionKind, VariableIndex},
+        static_value::static_node_value,
+    },
 };
 
 // #region ESTree view (package `ast`)
@@ -54,7 +62,7 @@ pub fn argument_kind<'a>(argument: &'a Argument<'a>) -> AstKind<'a> {
     }
 }
 
-fn chain_element_kind<'a>(element: &'a ChainElement<'a>) -> AstKind<'a> {
+pub fn chain_element_kind<'a>(element: &'a ChainElement<'a>) -> AstKind<'a> {
     match element {
         ChainElement::CallExpression(it) => AstKind::CallExpression(it),
         ChainElement::TSNonNullExpression(it) => AstKind::TSNonNullExpression(it),
@@ -64,7 +72,7 @@ fn chain_element_kind<'a>(element: &'a ChainElement<'a>) -> AstKind<'a> {
     }
 }
 
-fn binding_pattern_kind<'a>(pattern: &'a BindingPattern<'a>) -> AstKind<'a> {
+pub fn binding_pattern_kind<'a>(pattern: &'a BindingPattern<'a>) -> AstKind<'a> {
     match pattern {
         BindingPattern::BindingIdentifier(it) => AstKind::BindingIdentifier(it),
         BindingPattern::ObjectPattern(it) => AstKind::ObjectPattern(it),
@@ -73,11 +81,14 @@ fn binding_pattern_kind<'a>(pattern: &'a BindingPattern<'a>) -> AstKind<'a> {
     }
 }
 
-fn assignment_target_kind<'a>(target: &AssignmentTarget<'a>, ctx: &LintContext<'a>) -> AstKind<'a> {
+pub fn assignment_target_kind<'a>(
+    target: &AssignmentTarget<'a>,
+    ctx: &LintContext<'a>,
+) -> AstKind<'a> {
     strip_parentheses(ctx.nodes().kind(target.node_id()))
 }
 
-fn property_key_kind<'a>(key: &PropertyKey<'a>, ctx: &LintContext<'a>) -> AstKind<'a> {
+pub fn property_key_kind<'a>(key: &PropertyKey<'a>, ctx: &LintContext<'a>) -> AstKind<'a> {
     strip_parentheses(ctx.nodes().kind(key.node_id()))
 }
 
@@ -199,10 +210,6 @@ pub fn is_function(node: AstKind<'_>) -> bool {
     }
 }
 
-fn is_function_expression(node: AstKind<'_>) -> bool {
-    matches!(node, AstKind::Function(it) if it.r#type == FunctionType::FunctionExpression)
-}
-
 /// Same as `Check.isFunctionOrClass`.
 pub fn is_function_or_class(node: AstKind<'_>) -> bool {
     matches!(node, AstKind::Class(_)) || is_function(node)
@@ -259,6 +266,11 @@ pub fn callee_name<'a>(callee: &'a Expression<'a>) -> Option<&'a str> {
         AstKind::StaticMemberExpression(it) => Some(it.property.name.as_str()),
         _ => None,
     }
+}
+
+/// An argument of a call. A spread or a missing one gives `None`.
+pub fn argument<'a>(call: &'a CallExpression<'a>, index: usize) -> Option<&'a Expression<'a>> {
+    call.arguments.get(index).and_then(Argument::as_expression)
 }
 
 /// Dotted name of an expression, such as `React.useState`. Other code gives its text.
@@ -475,9 +487,39 @@ impl NameMatcher<'_> {
     }
 }
 
+/// The `react-x` settings. One value of a wrong type makes the original drop all of them.
+fn settings_object<'c>(
+    ctx: &'c LintContext<'_>,
+) -> Option<&'c serde_json::Map<String, serde_json::Value>> {
+    const NAMES: [&str; 7] = [
+        "importSource",
+        "compilationMode",
+        "polymorphicPropName",
+        "version",
+        "additionalRefHooks",
+        "additionalStateHooks",
+        "additionalEffectHooks",
+    ];
+    let settings = ctx.settings().json.as_ref()?.get("react-x")?.as_object()?;
+    let has_strings =
+        NAMES.iter().all(|name| settings.get(*name).is_none_or(serde_json::Value::is_string));
+    let mode = settings.get("compilationMode").and_then(serde_json::Value::as_str);
+    (has_strings
+        && mode.is_none_or(|mode| matches!(mode, "infer" | "annotation" | "syntax" | "all")))
+    .then_some(settings)
+}
+
+/// One of the `react-x` settings.
+///
+/// Rules that need no more than that call it. [`Settings`] prepares the ones with patterns.
+pub fn setting<'c>(name: &str, ctx: &'c LintContext<'_>) -> Option<&'c str> {
+    settings_object(ctx)?.get(name)?.as_str()
+}
+
 /// Settings under the key `react-x`, with the defaults of the original filled in.
 pub struct Settings<'c> {
-    version: Cow<'c, str>,
+    version: Option<&'c str>,
+    folder: &'c Path,
     pub import_source: &'c str,
     pub compilation_mode: CompilationMode,
     pub additional_ref_hooks: NamePattern,
@@ -488,39 +530,15 @@ pub struct Settings<'c> {
 impl<'c> Settings<'c> {
     /// Same as `getSettingsFromContext`. One value of a wrong type resets all settings.
     pub fn from_context(ctx: &'c LintContext<'_>) -> Self {
-        const NAMES: [&str; 7] = [
-            "importSource",
-            "compilationMode",
-            "polymorphicPropName",
-            "version",
-            "additionalRefHooks",
-            "additionalStateHooks",
-            "additionalEffectHooks",
-        ];
-        const MODES: [&str; 4] = ["infer", "annotation", "syntax", "all"];
-
-        let settings =
-            ctx.settings().json.as_ref().and_then(|json| json.get("react-x")?.as_object()).filter(
-                |settings| {
-                    NAMES
-                        .iter()
-                        .all(|name| settings.get(*name).is_none_or(serde_json::Value::is_string))
-                        && settings
-                            .get("compilationMode")
-                            .and_then(serde_json::Value::as_str)
-                            .is_none_or(|mode| MODES.contains(&mode))
-                },
-            );
+        let settings = settings_object(ctx);
         let get = |name: &str| settings.and_then(|settings| settings.get(name)?.as_str());
         // The original crashes on a pattern that is not valid
         let hooks = |name: &str| {
             get(name).and_then(|text| NamePattern::new(text).ok()).unwrap_or(NamePattern::Never)
         };
         Self {
-            version: match get("version") {
-                None | Some("" | "detect") => Cow::Borrowed(INSTALLED_REACT_VERSION.as_str()),
-                Some(version) => Cow::Borrowed(version),
-            },
+            version: get("version"),
+            folder: ctx.cwd(),
             import_source: get("importSource").unwrap_or("react"),
             compilation_mode: match get("compilationMode") {
                 Some("infer") => CompilationMode::Infer,
@@ -537,95 +555,107 @@ impl<'c> Settings<'c> {
 
     /// Whether the React version comes before `<major>.0.0`.
     ///
-    /// Same as `compare(version, "19.0.0", "<")`. The original crashes if the version is not
-    /// valid. Here it counts as old, which turns off the rules about new versions.
+    /// The original crashes if the version is not valid. Here it counts as old, which turns off
+    /// the rules about new versions.
     pub fn is_react_below(&self, major: u32) -> bool {
-        let Some((_, first, second, third, fourth, prerelease)) = regex_captures!(
-            r"(?i)^[v^~<>=]*?([0-9]+)(?:\.([x*]|[0-9]+)(?:\.([x*]|[0-9]+)(?:\.([x*]|[0-9]+))?(?:-([0-9a-z\-]+(?:\.[0-9a-z\-]+)*))?(?:\+[0-9a-z\-]+(?:\.[0-9a-z\-]+)*)?)?)?$",
-            &self.version
-        ) else {
-            return true;
-        };
-        match first.parse::<u32>().unwrap_or(u32::MAX).cmp(&major) {
-            std::cmp::Ordering::Less => true,
-            std::cmp::Ordering::Greater => false,
-            // Every other part is at least zero, and a prerelease comes before its release
-            std::cmp::Ordering::Equal => {
-                [second, third, fourth].iter().all(|part| {
-                    part.parse().is_ok_and(|part: u32| part == 0)
-                        || matches!(*part, "" | "x" | "X" | "*")
-                }) && !prerelease.is_empty()
-            }
-        }
+        compare_installed(self.version, self.folder, &format!("{major}.0.0"))
+            .is_none_or(Ordering::is_lt)
     }
 }
 
-/// Version of the `react` package that a file in the working directory would import.
+/// How the React version of the project stands to another one: `compare` of `compare-versions`.
 ///
-/// Same as `getReactVersion`, which the original also calls once per process.
-static INSTALLED_REACT_VERSION: LazyLock<String> = LazyLock::new(|| {
+/// Rules about one version call it. The version is the one from the settings, or the installed one.
+///
+/// @returns `None` for a setting that is not a version. The original crashes on it.
+pub fn compare_react(version: &str, ctx: &LintContext<'_>) -> Option<Ordering> {
+    compare_installed(setting("version", ctx), ctx.cwd(), version)
+}
+
+fn compare_installed(setting: Option<&str>, folder: &Path, version: &str) -> Option<Ordering> {
+    match setting {
+        None | Some("" | "detect") => compare_versions(&installed_react_version(folder), version),
+        Some(own) => compare_versions(own, version),
+    }
+}
+
+/// Version of the `react` package that a file in the folder of the linter would import.
+///
+/// Same as `getReactVersion`, which the original also calls once per process. An editor has one
+/// process for several projects, so this keeps one version per folder.
+fn installed_react_version(folder: &Path) -> Arc<str> {
+    static VERSIONS: LazyLock<Mutex<FxHashMap<PathBuf, Arc<str>>>> = LazyLock::new(Mutex::default);
+    let mut versions = VERSIONS.lock().unwrap_or_else(PoisonError::into_inner);
+    if let Some(version) = versions.get(folder) {
+        return Arc::clone(version);
+    }
     let read_version = |folder: &Path| {
         let manifest =
             std::fs::read_to_string(folder.join("node_modules/react/package.json")).ok()?;
         let manifest: serde_json::Value = serde_json::from_str(&manifest).ok()?;
-        manifest.get("version")?.as_str().map(ToString::to_string)
+        manifest.get("version")?.as_str().map(Arc::from)
     };
-    std::env::current_dir()
-        .ok()
-        .and_then(|folder| folder.ancestors().find_map(read_version))
-        .unwrap_or_else(|| "19.3.0".to_string())
-});
+    let version = folder.ancestors().find_map(read_version).unwrap_or_else(|| Arc::from("19.3.0"));
+    versions.insert(folder.to_path_buf(), Arc::clone(&version));
+    version
+}
+
+/// `compare(a, b)` of the `compare-versions` package.
+///
+/// @returns `None` where the package throws because a text is not a version.
+fn compare_versions(a: &str, b: &str) -> Option<Ordering> {
+    let pattern = lazy_regex::regex!(
+        r"(?i-u)^[v^~<>=]*?([0-9]+)(?:\.([x*]|[0-9]+)(?:\.([x*]|[0-9]+)(?:\.([x*]|[0-9]+))?(?:-([0-9a-z\-]+(?:\.[0-9a-z\-]+)*))?(?:\+[0-9a-z\-]+(?:\.[0-9a-z\-]+)*)?)?)?$"
+    );
+    let a = pattern.captures(a)?;
+    let b = pattern.captures(b)?;
+    let part = |captures: &lazy_regex::Captures, index: usize| {
+        captures.get(index).map_or_else(|| "0".to_string(), |found| found.as_str().to_string())
+    };
+    let compare = |a: &str, b: &str| {
+        let is_wildcard = |text: &str| matches!(text, "*" | "x" | "X");
+        if is_wildcard(a) || is_wildcard(b) {
+            return Ordering::Equal;
+        }
+        match (a.parse::<u64>(), b.parse::<u64>()) {
+            (Ok(a), Ok(b)) => a.cmp(&b),
+            _ => a.cmp(b),
+        }
+    };
+    for index in 1..=4 {
+        let order = compare(&part(&a, index), &part(&b, index));
+        if order.is_ne() {
+            return Some(order);
+        }
+    }
+    // A pre-release comes before its release
+    Some(match (a.get(5), b.get(5)) {
+        (Some(a), Some(b)) => {
+            let a: Vec<&str> = a.as_str().split('.').collect();
+            let b: Vec<&str> = b.as_str().split('.').collect();
+            (0..a.len().max(b.len()))
+                .map(|i| compare(a.get(i).unwrap_or(&"0"), b.get(i).unwrap_or(&"0")))
+                .find(|order| order.is_ne())
+                .unwrap_or(Ordering::Equal)
+        }
+        (Some(_), None) => Ordering::Less,
+        (None, Some(_)) => Ordering::Greater,
+        (None, None) => Ordering::Equal,
+    })
+}
 
 // #endregion
 
 // #region Variables (package `var`)
 
 /// Finds a variable by name from the scope of a node, like `findVariable`.
-pub fn find_variable<'a>(name: &str, node: AstKind<'a>, ctx: &LintContext<'a>) -> Option<SymbolId> {
-    let scope_id = ctx.nodes().get_node(node.node_id()).scope_id();
-    ctx.scoping().find_binding(scope_id, Ident::from(name))
-}
-
-/// Innermost scope that ESLint makes around a node.
-///
-/// Oxc has a scope for every loop, ESLint only for loops that declare with `let` or `const`.
-/// Returns `None` in the value of a class field, whose own scope holds no variables.
-fn enclosing_scope<'a>(node: AstKind<'a>, ctx: &LintContext<'a>) -> Option<ScopeId> {
-    let mut child = node;
-    for kind in std::iter::once(node).chain(ancestors(node, ctx)) {
-        let scope_id = match kind {
-            AstKind::Program(it) => &it.scope_id,
-            AstKind::Function(it) => &it.scope_id,
-            AstKind::ArrowFunctionExpression(it) => &it.scope_id,
-            AstKind::Class(it) => &it.scope_id,
-            AstKind::BlockStatement(it) => &it.scope_id,
-            AstKind::StaticBlock(it) => &it.scope_id,
-            AstKind::CatchClause(it) => &it.scope_id,
-            AstKind::SwitchStatement(it) => &it.scope_id,
-            AstKind::ForStatement(it)
-                if it.init.as_ref().is_some_and(ForStatementInit::is_lexical_declaration) =>
-            {
-                &it.scope_id
-            }
-            AstKind::ForInStatement(it) if it.left.is_lexical_declaration() => &it.scope_id,
-            AstKind::ForOfStatement(it) if it.left.is_lexical_declaration() => &it.scope_id,
-            AstKind::TSNamespaceDeclaration(it) => &it.scope_id,
-            AstKind::PropertyDefinition(it)
-                if it
-                    .value
-                    .as_ref()
-                    .is_some_and(|value| value.span().contains_inclusive(child.span())) =>
-            {
-                return None;
-            }
-            _ => {
-                child = kind;
-                continue;
-            }
-        };
-        return scope_id.get();
-    }
-    None
+pub fn find_variable<'a>(
+    name: &str,
+    node: AstKind<'a>,
+    ctx: &LintContext<'a>,
+) -> Option<VariableIndex> {
+    let scopes = ctx.scope_manager();
+    scopes.variable_by_name(scopes.scope_of(node.node_id(), ctx), name)
 }
 
 /// Where a variable gets its value from. The variants follow the definition types of ESLint.
@@ -644,25 +674,19 @@ pub enum Definition<'a> {
 }
 
 impl<'a> Definition<'a> {
-    fn new(node: AstKind<'a>, ctx: &LintContext<'a>) -> Self {
-        match node {
-            AstKind::VariableDeclarator(it) => Self::Variable(it),
-            AstKind::Function(_) | AstKind::Class(_) | AstKind::TSEnumDeclaration(_) => {
-                Self::Declaration(node)
-            }
-            AstKind::TSEnumMember(it) => Self::EnumMember(it),
-            AstKind::FormalParameter(_)
-            | AstKind::FormalParameterRest(_)
-            | AstKind::BindingRestElement(_) => ctx
-                .nodes()
-                .ancestor_kinds(node.node_id())
-                .find(|kind| {
-                    !matches!(kind, AstKind::FormalParameters(_) | AstKind::FormalParameterRest(_))
-                })
-                .map_or(Self::Other, Self::Parameter),
-            AstKind::ImportSpecifier(_)
-            | AstKind::ImportDefaultSpecifier(_)
-            | AstKind::ImportNamespaceSpecifier(_) => Self::Import(node),
+    fn new(definition: &scope_manager::Definition, ctx: &LintContext<'a>) -> Self {
+        let node = ctx.nodes().kind(definition.node);
+        match (definition.kind, node) {
+            (_, AstKind::VariableDeclarator(it)) => Self::Variable(it),
+            (_, AstKind::TSEnumMember(it)) => Self::EnumMember(it),
+            (
+                DefinitionKind::FunctionName
+                | DefinitionKind::ClassName
+                | DefinitionKind::TsEnumName,
+                _,
+            ) => Self::Declaration(node),
+            (DefinitionKind::Parameter, _) => Self::Parameter(node),
+            (DefinitionKind::ImportBinding, _) => Self::Import(node),
             _ => Self::Other,
         }
     }
@@ -694,27 +718,29 @@ impl<'a> Definition<'a> {
     }
 }
 
-/// All definitions of a variable, in source order.
-pub fn definitions<'a>(symbol_id: SymbolId, ctx: &LintContext<'a>) -> Vec<Definition<'a>> {
-    let mut nodes: Vec<_> =
-        ctx.scoping().symbol_declarations(symbol_id).map(|id| ctx.nodes().kind(id)).collect();
-    // ESLint keeps the name of a function expression in a scope of its own, where a variable of
-    // the same name hides it
-    if nodes.len() > 1 {
-        nodes.retain(|node| !is_function_expression(*node));
-    }
-    nodes.into_iter().map(|node| Definition::new(node, ctx)).collect()
+/// All definitions of a variable, in source order. A global has none.
+pub fn definitions<'a>(
+    variable: VariableIndex,
+    ctx: &LintContext<'a>,
+) -> impl DoubleEndedIterator<Item = Definition<'a>> {
+    let definitions = &ctx.scope_manager().variables[variable].defs;
+    definitions.iter().map(|definition| Definition::new(definition, ctx))
 }
 
 /// First definition of the variable that an identifier names, like `resolve` with `at: 0`.
 pub fn first_definition<'a>(node: AstKind<'a>, ctx: &LintContext<'a>) -> Option<Definition<'a>> {
-    let symbol_id = find_variable(identifier_name(node)?, node, ctx)?;
-    definitions(symbol_id, ctx).first().copied()
+    definitions(find_variable(identifier_name(node)?, node, ctx)?, ctx).next()
+}
+
+/// Last definition of the variable that an identifier names, like `resolve` with `at: -1`.
+pub fn last_definition<'a>(node: AstKind<'a>, ctx: &LintContext<'a>) -> Option<Definition<'a>> {
+    definitions(find_variable(identifier_name(node)?, node, ctx)?, ctx).next_back()
 }
 
 /// Whether a name is not declared anywhere, so it means the global.
 fn is_unshadowed_global<'a>(node: AstKind<'a>, name: &str, ctx: &LintContext<'a>) -> bool {
-    find_variable(name, node, ctx).is_none()
+    find_variable(name, node, ctx)
+        .is_none_or(|variable| ctx.scope_manager().variables[variable].defs.is_empty())
 }
 
 /// Module that a name was imported or required from.
@@ -733,7 +759,7 @@ pub fn import_source<'a>(
             return None;
         }
         seen.push(name);
-        let definition = *definitions(find_variable(name, scope_node, ctx)?, ctx).last()?;
+        let definition = definitions(find_variable(name, scope_node, ctx)?, ctx).next_back()?;
         let init = match definition {
             Definition::Variable(it) => unwrap_expression(it.init.as_ref()?),
             Definition::Import(node) => {
@@ -746,13 +772,8 @@ pub fn import_source<'a>(
         };
         name = match init {
             // `const x = Source.x`
-            AstKind::StaticMemberExpression(it)
-                if let AstKind::IdentifierReference(object) = expression_kind(&it.object) =>
-            {
-                object.name.as_str()
-            }
-            AstKind::ComputedMemberExpression(it)
-                if let AstKind::IdentifierReference(object) = expression_kind(&it.object) =>
+            _ if let Some(AstKind::IdentifierReference(object)) =
+                member_object(init).map(expression_kind) =>
             {
                 object.name.as_str()
             }
@@ -791,6 +812,19 @@ pub fn is_from_react<'a>(
     name.eq_ignore_ascii_case("react")
         || import_source(name, scope_node, ctx)
             .is_some_and(|source| source.starts_with(react_source))
+}
+
+/// Whether a name comes from React Native, by its module or by its spelling.
+///
+/// Same as `isInitializedFromReactNative`.
+pub fn is_from_react_native<'a>(
+    name: &'a str,
+    scope_node: AstKind<'a>,
+    ctx: &LintContext<'a>,
+) -> bool {
+    ["react_native", "reactnative", "rn"].iter().any(|own| name.eq_ignore_ascii_case(own))
+        || import_source(name, scope_node, ctx)
+            .is_some_and(|source| source.starts_with("react-native"))
 }
 
 /// What an expression makes, for rules about values that change on every render.
@@ -888,16 +922,11 @@ fn object_type_inner<'a>(
                 return None;
             }
             seen.push(node);
-            let scope_id = enclosing_scope(node, ctx)?;
-            let symbol_id = ctx.scoping().get_binding(scope_id, it.name)?;
-            let definitions = definitions(symbol_id, ctx);
-            // The name of a function expression lives in a scope of its own
-            if let [Definition::Declaration(function)] = definitions[..]
-                && is_function_expression(function)
-            {
-                return None;
-            }
-            object_type_inner(definitions.last()?.value()?, seen, ctx)
+            // Only the innermost scope counts
+            let scopes = ctx.scope_manager();
+            let scope = scopes.scope_of(it.node_id(), ctx);
+            let variable = scopes.variable_in(scope, &it.name)?;
+            object_type_inner(definitions(variable, ctx).next_back()?.value()?, seen, ctx)
         }
         AstKind::StaticMemberExpression(_)
         | AstKind::ComputedMemberExpression(_)
@@ -975,7 +1004,7 @@ pub fn is_same_assignment_target<'a>(
 /// Whether two expressions give the same value because their variables come from the same place.
 ///
 /// Same as `isProvenanceEqual`.
-fn has_same_provenance<'a>(a: AstKind<'a>, b: AstKind<'a>, ctx: &LintContext<'a>) -> bool {
+pub fn has_same_provenance<'a>(a: AstKind<'a>, b: AstKind<'a>, ctx: &LintContext<'a>) -> bool {
     let unwrap_node = |node| {
         let node = strip_parentheses(node);
         let node = if is_type_expression(node) { unwrap(node) } else { node };
@@ -1022,7 +1051,8 @@ fn has_same_provenance<'a>(a: AstKind<'a>, b: AstKind<'a>, ctx: &LintContext<'a>
                     )
                 })
             };
-            enclosing_scope(a, ctx) == enclosing_scope(b, ctx)
+            let scope_of = |node: AstKind<'a>| ctx.scope_manager().scope_of(node.node_id(), ctx);
+            scope_of(a) == scope_of(b)
                 || this_owner(a).map(|it| it.node_id()) == this_owner(b).map(|it| it.node_id())
         }
         _ => static_node_value(a, ctx)
@@ -1039,10 +1069,10 @@ fn have_same_variable<'a>(
     (b, b_name): (AstKind<'a>, &str),
     ctx: &LintContext<'a>,
 ) -> bool {
-    let (a_symbol, b_symbol) = (find_variable(a_name, a, ctx), find_variable(b_name, b, ctx));
-    let is_same_variable = a_symbol.is_some() && a_symbol == b_symbol;
-    let definition = |symbol: Option<SymbolId>| definitions(symbol?, ctx).first().copied();
-    let (Some(a_definition), Some(b_definition)) = (definition(a_symbol), definition(b_symbol))
+    let (a_variable, b_variable) = (find_variable(a_name, a, ctx), find_variable(b_name, b, ctx));
+    let is_same_variable = a_variable.is_some() && a_variable == b_variable;
+    let (Some(a_definition), Some(b_definition)) =
+        (first_definition(a, ctx), first_definition(b, ctx))
     else {
         return is_same_variable;
     };
@@ -1240,6 +1270,100 @@ pub fn member_api_property(node: AstKind<'_>, api: &str, ctx: &LintContext<'_>) 
 // #endregion
 
 // #region Names of functions and classes (package `core`)
+
+/// A property key that reads as a name: `a`, `"a"` or `["a"]`, but not `[a]`.
+fn literal_key_name(key: &PropertyKey) -> Option<(Span, String)> {
+    match key {
+        PropertyKey::StaticIdentifier(name) => Some((name.span, name.name.to_string())),
+        PropertyKey::StaticStringLiteral(literal) => {
+            Some((literal.span, literal.value.display().to_string()))
+        }
+        _ => match key.as_expression()?.without_parentheses() {
+            Expression::StringLiteral(literal) => {
+                Some((literal.span, literal.value.display().to_string()))
+            }
+            _ => None,
+        },
+    }
+}
+
+/// The name of the left side of an assignment, and the node that stands for it.
+fn assignment_name(left: &AssignmentTarget) -> Option<(Span, String)> {
+    match left {
+        AssignmentTarget::AssignmentTargetIdentifier(name) => {
+            Some((name.span, name.name.to_string()))
+        }
+        AssignmentTarget::StaticMemberExpression(member) => {
+            Some((member.span, member.property.name.to_string()))
+        }
+        AssignmentTarget::ComputedMemberExpression(member) => {
+            match member.expression.without_parentheses() {
+                Expression::StringLiteral(literal) => {
+                    Some((member.span, literal.value.display().to_string()))
+                }
+                _ => None,
+            }
+        }
+        _ => None,
+    }
+}
+
+/// The name that the value of a call ends up with, and where it is written.
+///
+/// The naming rules call it. It walks out through conditions, objects and arguments, and takes
+/// the name of the outermost property of an object literal that it passes.
+pub fn naming_target<'a>(call: AstKind<'a>, ctx: &LintContext<'a>) -> Option<(Span, String)> {
+    let mut node = call;
+    let mut property_target = None;
+    loop {
+        let is_node = |expression: &Expression| is_expression(expression, node.node_id());
+        let above = parent(node, ctx);
+        match above {
+            AstKind::ObjectProperty(property) => {
+                if !is_node(&property.value) {
+                    return None;
+                }
+                let target = literal_key_name(&property.key)?;
+                property_target.get_or_insert(target);
+            }
+            AstKind::VariableDeclarator(declarator) => {
+                let BindingPattern::BindingIdentifier(id) = &declarator.id else { return None };
+                let span = annotated_span(&declarator.id, declarator.type_annotation.as_deref());
+                return property_target.or_else(|| Some((span, id.name.to_string())));
+            }
+            AstKind::AssignmentExpression(assignment) => {
+                let target = assignment_name(&assignment.left)?;
+                return property_target.or(Some(target));
+            }
+            AstKind::PropertyDefinition(property) => {
+                let target = literal_key_name(&property.key)?;
+                return property_target.or(Some(target));
+            }
+            AstKind::ConditionalExpression(_)
+            | AstKind::LogicalExpression(_)
+            | AstKind::AwaitExpression(_)
+            | AstKind::ObjectExpression(_) => {}
+            _ if is_type_or_chain_expression(above) => {}
+            AstKind::SequenceExpression(sequence) => {
+                if !sequence.expressions.last().is_some_and(is_node) {
+                    return None;
+                }
+            }
+            AstKind::CallExpression(outer) => {
+                if !outer.arguments.iter().filter_map(Argument::as_expression).any(is_node) {
+                    return None;
+                }
+            }
+            AstKind::NewExpression(outer) => {
+                if !outer.arguments.iter().filter_map(Argument::as_expression).any(is_node) {
+                    return None;
+                }
+            }
+            _ => return None,
+        }
+        node = above;
+    }
+}
 
 /// What a function or class is bound to: a variable, an assignment target or a property key.
 #[derive(Clone, Copy)]
@@ -1837,7 +1961,7 @@ pub fn is_function_component_definition<'a>(
                     | AstKind::ClassBody(_)
                     | AstKind::JSXExpressionContainer(_)
             ) || is_property(*kind)
-                || is_function_expression(*kind)
+                || matches!(kind, AstKind::Function(it) if it.is_expression())
         })
         .is_some_and(|kind| matches!(kind, AstKind::JSXExpressionContainer(_)))
 }

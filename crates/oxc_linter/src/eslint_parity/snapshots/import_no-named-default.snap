@@ -1,0 +1,12 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+1:44-1:45 Use default import syntax to import 'b'.
+1:26-1:27 Use default import syntax to import 'a'.
+1:21-1:24 Use default import syntax to import 'bar'.
+1:23-1:26 Use default import syntax to import 'bar'.
+1:21-1:22 Use default import syntax to import 'a'.
+1:37-1:38 Use default import syntax to import 'b'.
+1:26-1:29 Use default import syntax to import 'bar'.
+1:21-1:22 Use default import syntax to import 'a'.
+1:58-1:59 Use default import syntax to import 'c'.

@@ -7,7 +7,7 @@ use crate::{
     context::LintContext,
     eslint_parity::{
         source_code::is_whitespace,
-        utils::eslint_react_dom::{
+        utils::eslint_react_jsx::{
             attribute_string, attribute_value_span, dom_element_type, find_attribute,
         },
     },
@@ -47,11 +47,11 @@ declare_oxc_lint!(
 impl Rule for DomNoUnsafeIframeSandbox {
     fn run<'a>(&self, node: &AstNode<'a>, ctx: &LintContext<'a>) {
         let AstKind::JSXElement(element) = node.kind() else { return };
-        if dom_element_type(ctx, element) != "iframe" {
+        if dom_element_type(element, ctx) != "iframe" {
             return;
         }
         let Some(sandbox) = find_attribute(element, "sandbox") else { return };
-        let Some(value) = attribute_string(ctx, sandbox) else { return };
+        let Some(value) = attribute_string(sandbox, ctx) else { return };
         let allows = |token: &str| value.split(is_whitespace).any(|found| found == token);
         if allows("allow-scripts") && allows("allow-same-origin") {
             ctx.diagnostic(

@@ -15,7 +15,7 @@ use oxc_span::{GetSpan, Span};
 use crate::{
     context::LintContext,
     eslint_parity::utils::{
-        ast_utils::static_string_value, estree::estree_span, scope_manager::DefinitionKind,
+        ast_utils::static_string_value, estree_nodes::estree_span, scope_manager::DefinitionKind,
         typescript_b::estree_parent,
     },
     rule::Rule,

@@ -1,0 +1,334 @@
+//! What the import rules know about the linted file and the files around it.
+
+use std::{
+    cell::{Cell, OnceCell, RefCell},
+    fs,
+    sync::{Arc, LazyLock},
+    time::{Instant, SystemTime},
+};
+
+use papaya::HashMap;
+use rustc_hash::{FxBuildHasher, FxHashMap};
+use serde_json::Value;
+
+use oxc_diagnostics::OxcDiagnostic;
+use oxc_span::Span;
+
+use crate::context::LintContext;
+
+use super::{
+    import::Original, import_export_map::ExportMap, import_module_info::ModuleInfo,
+    import_requests::Request, import_resolve::Resolved, import_settings::ImportSettings, node_path,
+};
+
+/// Facts about a file that all import rules share. `FileCache` keeps one per file.
+#[derive(Default)]
+pub struct ImportFile<'a> {
+    requests: OnceCell<Vec<Request<'a>>>,
+    import: OnceCell<PerOriginal>,
+    import_x: OnceCell<PerOriginal>,
+}
+
+struct PerOriginal {
+    settings: Arc<ImportSettings>,
+    /// Absolute path of the linted file.
+    path: String,
+    /// Folder of the closest `package.json`.
+    package_path: OnceCell<Option<String>>,
+    /// The same folder without symbolic links.
+    real_package_path: OnceCell<String>,
+    /// What each specifier in the linted file leads to.
+    resolved: RefCell<FxHashMap<String, Result<Resolved, String>>>,
+    /// Modules that rules have looked at for this file, so that each is checked on disk once.
+    export_maps: Modules<ExportMap>,
+    module_infos: Modules<ModuleInfo>,
+}
+
+/// Modules by path, with `None` for files that are none.
+type Modules<T> = RefCell<FxHashMap<String, Option<Arc<T>>>>;
+
+/// One rule at work on one file. A rule creates it at the start of `run_once`.
+pub struct ImportContext<'c, 'a> {
+    pub ctx: &'c LintContext<'a>,
+    pub original: Original,
+    pub settings: &'c ImportSettings,
+    file: &'c ImportFile<'a>,
+    shared: &'c PerOriginal,
+    has_reported_resolver: Cell<bool>,
+}
+
+impl<'c, 'a> ImportContext<'c, 'a> {
+    pub fn new(ctx: &'c LintContext<'a>, original: Original) -> Self {
+        let file = ctx.import_file();
+        let cell = match original {
+            Original::Import => &file.import,
+            Original::ImportX => &file.import_x,
+        };
+        let shared = cell.get_or_init(|| {
+            let settings = ImportSettings::of(ctx, original);
+            let path = node_path::resolve(&settings.cwd, &ctx.file_path().to_string_lossy());
+            PerOriginal {
+                settings,
+                path,
+                package_path: OnceCell::new(),
+                real_package_path: OnceCell::new(),
+                resolved: RefCell::default(),
+                export_maps: RefCell::default(),
+                module_infos: RefCell::default(),
+            }
+        });
+        Self {
+            ctx,
+            original,
+            settings: &shared.settings,
+            file,
+            shared,
+            has_reported_resolver: Cell::new(false),
+        }
+    }
+
+    /// Absolute path of the linted file, which ESLint calls `physicalFilename`.
+    pub fn path(&self) -> &'c str {
+        &self.shared.path
+    }
+
+    pub fn export_maps(&self) -> &'c Modules<ExportMap> {
+        &self.shared.export_maps
+    }
+
+    pub fn module_infos(&self) -> &'c Modules<ModuleInfo> {
+        &self.shared.module_infos
+    }
+
+    /// Every place in the file that names another module, in source order.
+    pub fn requests(&self) -> &'c [Request<'a>] {
+        self.file.requests.get_or_init(|| super::import_requests::find(self.ctx))
+    }
+
+    /// Resolves a specifier from the linted file.
+    ///
+    /// A resolver that does not exist is reported once per rule and file, on the first character.
+    pub fn resolve(&self, specifier: &str) -> Resolved {
+        if let Some(known) = self.shared.resolved.borrow().get(specifier) {
+            return self.report_resolver_error(known.clone());
+        }
+        let resolved = self.settings.resolve(specifier, self.path(), self.path());
+        self.shared.resolved.borrow_mut().insert(specifier.to_string(), resolved.clone());
+        self.report_resolver_error(resolved)
+    }
+
+    fn report_resolver_error(&self, resolved: Result<Resolved, String>) -> Resolved {
+        resolved.unwrap_or_else(|error| {
+            if !self.has_reported_resolver.replace(true) {
+                self.ctx.diagnostic(
+                    OxcDiagnostic::warn(format!("Resolve error: {error}"))
+                        .with_label(Span::empty(0)),
+                );
+            }
+            Resolved::NotFound
+        })
+    }
+
+    /// Folder of the closest `package.json`, or the folder that ESLint runs in.
+    pub fn package_path(&self) -> &'c str {
+        let found = self.shared.package_path.get_or_init(|| {
+            let manifest = self.settings.find_package_json(self.path())?;
+            Some(node_path::dirname(&manifest).to_string())
+        });
+        found.as_deref().unwrap_or(&self.shared.settings.cwd)
+    }
+
+    /// The package folder to compare a resolved path with.
+    ///
+    /// `eslint-plugin-import-x` follows symbolic links if the path is outside of the package.
+    pub fn package_path_for(&self, path: &str) -> &'c str {
+        let package = self.package_path();
+        if self.original == Original::Import || !is_outside(package, path) {
+            return package;
+        }
+        let real = self.shared.real_package_path.get_or_init(|| {
+            let manifest = node_path::join(package, "package.json");
+            let real = if self.settings.exists(&manifest) {
+                real_path(&manifest).map(|manifest| node_path::dirname(&manifest).to_string())
+            } else {
+                real_path(package)
+            };
+            real.unwrap_or_else(|| package.to_string())
+        });
+        if is_outside(real, path) { package } else { real }
+    }
+}
+
+impl ImportContext<'_, '_> {
+    /// Whether Node.js runs a file as CommonJS, unless it holds an `import` statement.
+    pub fn may_be_common_js(&self, path: &str) -> bool {
+        match node_path::extname(path) {
+            ".cjs" | ".cts" => return true,
+            ".mjs" | ".mts" => return false,
+            _ => {}
+        }
+        let package = self.settings.read_package_up(path);
+        let kind =
+            package.as_ref().and_then(|(package, _)| package.as_ref().as_ref().ok()?.get("type"));
+        kind.and_then(Value::as_str) != Some("module")
+    }
+}
+
+/// Whether `path.relative(folder, path)` starts with `..`.
+pub fn is_outside(folder: &str, path: &str) -> bool {
+    node_path::relative(folder, path).starts_with("..")
+}
+
+pub fn real_path(path: &str) -> Option<String> {
+    fs::canonicalize(path).ok().map(|real| real.to_string_lossy().into_owned())
+}
+
+/// A `package.json`, or the reason why it is not one.
+pub type Package = Result<Value, String>;
+
+type Packages = HashMap<String, (Option<SystemTime>, Arc<Package>), FxBuildHasher>;
+
+/// Files by path. An entry holds as long as the file does not change.
+static PACKAGES: LazyLock<Packages> = LazyLock::new(Packages::default);
+
+/// Reads a `package.json`.
+///
+/// @returns `None` if there is no such file, and an error if it holds no JSON.
+pub fn read_json(path: &str) -> Option<Arc<Package>> {
+    let modified = fs::metadata(path).ok()?.modified().ok();
+    let packages = PACKAGES.pin();
+    if let Some((known, package)) = packages.get(path)
+        && *known == modified
+    {
+        return Some(Arc::clone(package));
+    }
+    let text = fs::read_to_string(path).ok()?;
+    let text = text.strip_prefix('\u{feff}').unwrap_or(&text);
+    let package = Arc::new(serde_json::from_str(text).map_err(|_| text.to_string()));
+    packages.insert(path.to_string(), (modified, Arc::clone(&package)));
+    Some(package)
+}
+
+impl ImportSettings {
+    /// Resolves a specifier from any file. Rules call it for what an imported file imports.
+    ///
+    /// # Errors
+    /// Returns the text of the error for a resolver that does not exist.
+    pub fn resolve(
+        &self,
+        specifier: &str,
+        file: &str,
+        linted_file: &str,
+    ) -> Result<Resolved, String> {
+        if self.core_modules.iter().any(|name| name == specifier) {
+            return Ok(Resolved::Core);
+        }
+        let key = (node_path::dirname(file).to_string(), specifier.to_string());
+        let resolved = self.resolved.pin();
+        if let Some((since, known)) = resolved.get(&key)
+            && since.elapsed() < self.cache_lifetime
+        {
+            return Ok(known.clone());
+        }
+        let base_folder = || {
+            let manifest = self.find_package_json(file);
+            manifest.map_or_else(|| self.cwd.clone(), |it| node_path::dirname(&it).to_string())
+        };
+        let found = self.resolvers.resolve(specifier, file, linted_file, &base_folder)?;
+        resolved.insert(key, (Instant::now(), found.clone()));
+        Ok(found)
+    }
+
+    /// `fs.existsSync`, which one test replaces.
+    pub fn exists(&self, path: &str) -> bool {
+        let is_hidden = self.hides_package_json && node_path::basename(path) == "package.json";
+        !is_hidden && fs::exists(path).unwrap_or(false)
+    }
+
+    /// Finds the closest `package.json` above a file or folder.
+    pub fn find_package_json(&self, start: &str) -> Option<String> {
+        let mut folder = start;
+        loop {
+            let path = node_path::join(folder, "package.json");
+            if self.exists(&path) {
+                return Some(path);
+            }
+            if folder == "/" {
+                return None;
+            }
+            folder = node_path::dirname(folder);
+        }
+    }
+
+    /// Reads the closest `package.json` above a file, and gives its path as well.
+    ///
+    /// @returns `None` if there is none, or if it holds no JSON.
+    pub fn read_package_up(&self, start: &str) -> Option<(Arc<Package>, String)> {
+        let path = self.find_package_json(start)?;
+        let package = read_json(&path)?;
+        package.is_ok().then_some((package, path))
+    }
+
+    /// Finds the closest `package.json` with a name, and gives that name and its path.
+    pub fn named_package_of(&self, file: &str) -> Option<(String, String)> {
+        let mut start = file.to_string();
+        loop {
+            let (package, path) = self.read_package_up(&start)?;
+            let name = package.as_ref().as_ref().ok()?.get("name").and_then(Value::as_str);
+            if let Some(name) = name.filter(|name| !name.is_empty()) {
+                return Some((name.to_string(), path));
+            }
+            let folder = node_path::dirname(&path);
+            if folder == "/" {
+                return None;
+            }
+            start = node_path::dirname(folder).to_string();
+        }
+    }
+}
+
+impl ImportSettings {
+    /// Whether each part of the path is written as on disk, which the originals call
+    /// `fileExistsWithCaseSync`.
+    ///
+    /// @param `is_strict` - Also check the folder that ESLint runs in and those above it.
+    pub fn has_right_casing(&self, path: &str, is_strict: bool, original: Original) -> bool {
+        *node_path::HAS_CASE_SENSITIVE_FILES || self.check_casing(path, is_strict, original, true)
+    }
+
+    fn check_casing(&self, path: &str, is_strict: bool, original: Original, is_file: bool) -> bool {
+        if path == "/" || path.is_empty() || (!is_strict && path.eq_ignore_ascii_case(&self.cwd)) {
+            return true;
+        }
+        let key = (path.to_string(), is_strict);
+        let known = self.casing.pin();
+        if let Some((since, result)) = known.get(&key)
+            && since.elapsed() < self.cache_lifetime
+        {
+            return *result;
+        }
+        let (folder, name) = (node_path::dirname(path), node_path::basename(path));
+        let names: Vec<String> = fs::read_dir(folder)
+            .into_iter()
+            .flatten()
+            .flatten()
+            .map(|entry| entry.file_name().to_string_lossy().into_owned())
+            .collect();
+        let result = if names.iter().any(|other| other == name) {
+            self.check_casing(folder, is_strict, original, false)
+        } else if original == Original::Import
+            || names.iter().any(|other| other.eq_ignore_ascii_case(name))
+        {
+            false
+        } else if is_file {
+            // A bundler reads what follows `?` or `#`
+            let end = path.rfind(['?', '#']).unwrap_or(0);
+            end > 0 && self.check_casing(&path[..end], is_strict, original, true)
+        } else {
+            // A folder that is not there at all belongs to a virtual file system
+            true
+        };
+        known.insert(key, (Instant::now(), result));
+        result
+    }
+}

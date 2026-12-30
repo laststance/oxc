@@ -9,7 +9,7 @@ use oxc_str::CompactStr;
 use crate::{
     AstNode,
     context::LintContext,
-    eslint_parity::utils::browser_security_b::key_name,
+    eslint_parity::utils::browser_security::key_name,
     rule::{DefaultRuleConfig, Rule},
 };
 

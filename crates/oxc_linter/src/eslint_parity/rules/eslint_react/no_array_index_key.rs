@@ -9,10 +9,13 @@ use oxc_span::Span;
 use crate::{
     AstNode,
     context::LintContext,
-    eslint_parity::utils::eslint_react::{
-        Definition, argument_kind, callee_name, climb_type_expressions, expression_kind,
-        find_variable, first_definition, is_api, is_api_call, is_plain_attribute, is_same_node,
-        jsx_expression_kind, params, unwrap, unwrap_expression,
+    eslint_parity::utils::{
+        eslint_react::{
+            argument_kind, callee_name, climb_type_expressions, expression_kind, find_variable,
+            identifier_name, is_api, is_api_call, is_plain_attribute, is_same_node,
+            jsx_expression_kind, params, unwrap, unwrap_expression,
+        },
+        scope_manager::DefinitionKind,
     },
     rule::Rule,
 };
@@ -183,8 +186,13 @@ fn index_position(method: &str) -> Option<usize> {
 ///
 /// Same as `isArrayIndexReference`.
 fn is_array_index<'a>(node: AstKind<'a>, ctx: &LintContext<'a>) -> bool {
-    let AstKind::IdentifierReference(identifier) = node else { return false };
-    let Some(Definition::Parameter(callback)) = first_definition(node, ctx) else { return false };
+    let scopes = ctx.scope_manager();
+    let definition = identifier_name(node)
+        .and_then(|name| scopes.variables[find_variable(name, node, ctx)?].defs.first());
+    let Some(definition) = definition.filter(|it| it.kind == DefinitionKind::Parameter) else {
+        return false;
+    };
+    let callback = ctx.nodes().kind(definition.node);
     let is_callback = match callback {
         AstKind::Function(it) => it.is_expression(),
         AstKind::ArrowFunctionExpression(_) => true,
@@ -217,11 +225,10 @@ fn is_array_index<'a>(node: AstKind<'a>, ctx: &LintContext<'a>) -> bool {
     {
         return false;
     }
-    let symbol_id = find_variable(identifier.name.as_str(), node, ctx);
     params(callback)
         .nth(index_position)
         .and_then(|param| param.pattern()?.get_binding_identifier())
-        .is_some_and(|name| Some(name.symbol_id()) == symbol_id)
+        .is_some_and(|name| name.span.start == definition.name.start)
 }
 
 #[test]

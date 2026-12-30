@@ -8,6 +8,7 @@ use oxc_ast::{AstKind, ast::ImportDeclarationSpecifier};
 use oxc_diagnostics::OxcDiagnostic;
 use oxc_macros::declare_oxc_lint;
 use oxc_parser::{Kind, Token};
+use oxc_semantic::AstNode;
 use oxc_span::{GetSpan, Span};
 
 use crate::{
@@ -270,7 +271,7 @@ impl<'c> Checker<'c, '_> {
         self.ctx
             .nodes()
             .iter()
-            .map(|node| node.kind())
+            .map(AstNode::kind)
             .filter(|kind| filter(*kind))
             .map(|kind| kind.span().end)
             .collect()

@@ -11,7 +11,7 @@ use crate::{
     AstNode,
     context::LintContext,
     eslint_parity::utils::{
-        eslint_a::static_member_name, eslint_blocks::can_tokens_be_adjacent,
+        eslint_a::static_member_name, eslint_tokens::can_tokens_be_adjacent,
         estree_nodes::identifier_name, scope_manager::ScopeManager,
     },
     rule::Rule,
@@ -103,12 +103,7 @@ impl Rule for PreferObjectHasOwn {
             // `return{}.hasOwnProperty…` would become one word
             let needs_space = source_code.token_before(callee.start).is_some_and(|before| {
                 before.end() == callee.start
-                    && !can_tokens_be_adjacent(
-                        before.kind(),
-                        source_code.value(before),
-                        Some(Kind::Ident),
-                        "Object",
-                    )
+                    && !can_tokens_be_adjacent(before.kind(), Some(Kind::Ident), "Object")
             });
             let text = if needs_space { " Object.hasOwn" } else { "Object.hasOwn" };
             fixer.replace(callee, text)

@@ -59,7 +59,7 @@ function pathFor({ filename, language, code, expected }) {
 }
 
 /** Options of the original's parser that change what a rule reports. */
-const PARSER_OPTIONS = ["emitDecoratorMetadata", "experimentalDecorators", "isolatedDeclarations", "jsxFragmentName", "jsxPragma"];
+const PARSER_OPTIONS = ["emitDecoratorMetadata", "experimentalDecorators", "isolatedDeclarations", "jsxFragmentName", "jsxPragma", "tsconfigRootDir"];
 
 /** ESLint has many spellings for a writable global, the config file format has one. */
 const globalsFor = (globals = {}) =>
@@ -89,7 +89,7 @@ function settingsFor({ settings, mockedFile, resolved, hidesPackageJson, languag
   // Relative paths in options start at the folder that ESLint runs in. The runner stays in one folder
   if (readsFiles) return { ...known, eslintParityCase: { cwd: FILES_ROOT, resolved, hidesPackageJson } };
   // A Rust rule that reads a file takes this instead, in the builds that run cases
-  return mockedFile === undefined ? known : { ...known, eslintParityCase: { cwd: MOCK_CWD, mockedFile } };
+  return mockedFile === undefined ? known : { ...known, eslintParityCase: { mockedFile } };
 }
 
 /**
@@ -113,7 +113,7 @@ export function toRunnerCase(name, plugin, testCase) {
     settings: settingsFor(testCase, readsFiles),
     env: testCase.language.env,
     globals: globalsFor(testCase.language.globals),
-    cwd: testCase.cwd ?? join(import.meta.dirname, "originals", name.replace("/", "__")),
+    cwd: testCase.cwd ?? (testCase.mockedFile === undefined ? join(import.meta.dirname, "originals", name.replace("/", "__")) : MOCK_CWD),
     path,
     // The TypeScript parser reads TypeScript in a `.js` file, Oxc has to be told
     ...((/typescript/.test(testCase.language.parser ?? "") || testCase.expected?.typescript || holdsTypes) && /\.[cm]?jsx?$/.test(path) && { typescript: true }),

@@ -13,7 +13,7 @@ use crate::{
     context::LintContext,
     eslint_parity::utils::{
         eslint_a::{binary_precedence, precedence_of},
-        eslint_blocks::{can_tokens_be_adjacent, is_parenthesised},
+        eslint_tokens::{can_tokens_be_adjacent, is_parenthesised},
         same_reference::{Keys, Side, is_same_reference},
     },
     rule::{DefaultRuleConfig, Rule},
@@ -101,6 +101,16 @@ fn can_be_fixed(side: Side) -> bool {
                 }
         }
         Side::Expression(_) | Side::Other => false,
+    }
+}
+
+/// The token that the operator is, as far as `canTokensBeAdjacent` tells punctuators apart.
+fn punctuator(operator: BinaryOperator) -> Kind {
+    match operator {
+        BinaryOperator::Addition => Kind::Plus,
+        BinaryOperator::Subtraction => Kind::Minus,
+        BinaryOperator::Division => Kind::Slash,
+        _ => Kind::Star,
     }
 }
 
@@ -212,8 +222,7 @@ fn prohibit<'a>(assignment: &AssignmentExpression<'a>, ctx: &LintContext<'a>) {
                     let next_token =
                         source_code.token_after(token.end()).filter(|t| t.start() == next.start);
                     !can_tokens_be_adjacent(
-                        Kind::Plus,
-                        new_operator,
+                        punctuator(binary_operator),
                         next_token.map(Token::kind),
                         source_code.text_of(next),
                     )

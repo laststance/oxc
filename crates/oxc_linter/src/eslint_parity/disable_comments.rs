@@ -6,8 +6,6 @@
 use oxc_ast::ast::Comment;
 use oxc_syntax::line_terminator::is_line_terminator;
 
-use super::find_import_x_rule;
-
 /// What `eslint-disable`, `eslint-enable`, `eslint-disable-line` and `eslint-disable-next-line`
 /// comments of a file say. The same words with `oxlint` count as well.
 ///
@@ -109,7 +107,6 @@ impl RuleName {
                     && (prefix == "rule-to-test"
                         || known_plugin(prefix).map_or(plugin != "eslint", |known| {
                             known == known_plugin(plugin).unwrap_or(plugin)
-                                || (known == "import-x" && is_import_x_fallback(plugin, rule))
                         }))
             }
         }
@@ -138,13 +135,6 @@ fn known_plugin(name: &str) -> Option<&'static str> {
         "storybook" => "storybook",
         _ => return None,
     })
-}
-
-/// Whether the config loader runs this rule for `import-x/<rule>`, because that has no version of its
-/// own.
-fn is_import_x_fallback(plugin: &str, rule: &str) -> bool {
-    plugin == "import"
-        && find_import_x_rule(rule, true).is_some_and(|found| found.plugin_name() == "import")
 }
 
 /// Splits a comment into who it talks to, what it wants, and the list of rules.

@@ -1,0 +1,117 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+2:1-2:18 Import in body of module; reorder to top.
+3:1-3:18 Import in body of module; reorder to top.
+3:1-3:11 Import in body of module; reorder to top.
+2:1-2:18 Import in body of module; reorder to top.
+1:25-1:35 Import in body of module; reorder to top.
+1:34-1:44 Import in body of module; reorder to top.
+2:1-2:11 Import in body of module; reorder to top.
+2:4-2:14 Import in body of module; reorder to top.
+4:1-4:12 Import in body of module; reorder to top.
+6:1-6:12 Import in body of module; reorder to top.
+1:32-1:47 Import in body of module; reorder to top.
+1:48-1:58 Import in body of module; reorder to top.
+1:29-1:55 Import in body of module; reorder to top.
+1:56-1:79 Import in body of module; reorder to top.
+1:29-1:46 Import in body of module; reorder to top.
+1:3-1:13 Import in body of module; reorder to top.
+1:30-1:40 Import in body of module; reorder to top.
+1:68-1:94 Import in body of module; reorder to top.
+1:108-1:134 Import in body of module; reorder to top.
+1:4-1:14 Import in body of module; reorder to top.
+1:7-1:25 Import in body of module; reorder to top.
+1:26-1:43 Import in body of module; reorder to top.
+1:69-1:93 Import in body of module; reorder to top.
+1:30-1:40 Import in body of module; reorder to top.
+1:13-1:23 Import in body of module; reorder to top.
+1:7-1:25 Import in body of module; reorder to top.
+1:26-1:43 Import in body of module; reorder to top.
+1:36-1:40 Absolute imports should come before relative imports.
+1:75-1:78 Absolute imports should come before relative imports.
+1:94-1:96 Absolute imports should come before relative imports.
+1:32-1:47 Import in body of module; reorder to top.
+1:48-1:58 Import in body of module; reorder to top.
+1:4-1:15 Import in body of module; reorder to top.
+1:16-1:26 Import in body of module; reorder to top.
+2:1-2:11 Import in body of module; reorder to top.
+1:25-1:35 Import in body of module; reorder to top.
+1:29-1:55 Import in body of module; reorder to top.
+1:56-1:79 Import in body of module; reorder to top.
+1:67-1:79 Absolute imports should come before relative imports.
+1:18-1:28 Import in body of module; reorder to top.
+3:1-3:11 Import in body of module; reorder to top.
+1:25-1:51 Import in body of module; reorder to top.
+1:97-1:123 Import in body of module; reorder to top.
+1:137-1:163 Import in body of module; reorder to top.
+1:4-1:15 Import in body of module; reorder to top.
+1:16-1:26 Import in body of module; reorder to top.
+1:4-1:14 Import in body of module; reorder to top.
+1:20-1:30 Import in body of module; reorder to top.
+1:4-1:15 Import in body of module; reorder to top.
+1:16-1:26 Import in body of module; reorder to top.
+3:1-3:11 Import in body of module; reorder to top.
+1:36-1:46 Import in body of module; reorder to top.
+2:1-2:18 Import in body of module; reorder to top.
+2:4-2:14 Import in body of module; reorder to top.
+3:2-3:12 Import in body of module; reorder to top.
+3:2-3:12 Import in body of module; reorder to top.
+2:1-2:18 Import in body of module; reorder to top.
+3:1-3:18 Import in body of module; reorder to top.
+1:3-1:13 Import in body of module; reorder to top.
+2:1-2:18 Import in body of module; reorder to top.
+1:3-1:13 Import in body of module; reorder to top.
+1:13-1:39 Import in body of module; reorder to top.
+1:20-1:30 Import in body of module; reorder to top.
+2:4-2:14 Import in body of module; reorder to top.
+1:13-1:39 Import in body of module; reorder to top.
+1:30-1:40 Import in body of module; reorder to top.
+2:1-2:11 Import in body of module; reorder to top.
+1:18-1:28 Import in body of module; reorder to top.
+1:29-1:55 Import in body of module; reorder to top.
+1:56-1:79 Import in body of module; reorder to top.
+1:13-1:23 Import in body of module; reorder to top.
+1:4-1:22 Import in body of module; reorder to top.
+1:29-1:47 Import in body of module; reorder to top.
+1:48-1:65 Import in body of module; reorder to top.
+1:34-1:44 Import in body of module; reorder to top.
+1:4-1:22 Import in body of module; reorder to top.
+1:29-1:47 Import in body of module; reorder to top.
+1:48-1:65 Import in body of module; reorder to top.
+1:7-1:25 Import in body of module; reorder to top.
+1:26-1:43 Import in body of module; reorder to top.
+1:36-1:46 Import in body of module; reorder to top.
+4:1-4:12 Import in body of module; reorder to top.
+6:1-6:12 Import in body of module; reorder to top.
+3:26-3:40 Absolute imports should come before relative imports.
+1:22-1:25 Absolute imports should come before relative imports.
+1:30-1:40 Import in body of module; reorder to top.
+1:37-1:40 Absolute imports should come before relative imports.
+1:30-1:40 Import in body of module; reorder to top.
+1:18-1:28 Import in body of module; reorder to top.
+1:3-1:13 Import in body of module; reorder to top.
+1:34-1:44 Import in body of module; reorder to top.
+1:3-1:13 Import in body of module; reorder to top.
+1:13-1:39 Import in body of module; reorder to top.
+1:4-1:14 Import in body of module; reorder to top.
+1:25-1:35 Import in body of module; reorder to top.
+1:38-1:41 Absolute imports should come before relative imports.
+2:1-2:11 Import in body of module; reorder to top.
+1:46-1:51 Absolute imports should come before relative imports.
+1:68-1:94 Import in body of module; reorder to top.
+3:2-3:12 Import in body of module; reorder to top.
+1:13-1:23 Import in body of module; reorder to top.
+4:1-4:12 Import in body of module; reorder to top.
+6:1-6:12 Import in body of module; reorder to top.
+1:20-1:30 Import in body of module; reorder to top.
+1:3-1:13 Import in body of module; reorder to top.
+1:36-1:46 Import in body of module; reorder to top.
+2:1-2:18 Import in body of module; reorder to top.
+3:1-3:18 Import in body of module; reorder to top.
+1:30-1:40 Import in body of module; reorder to top.
+2:1-2:11 Import in body of module; reorder to top.
+2:1-2:11 Import in body of module; reorder to top.
+1:4-1:22 Import in body of module; reorder to top.
+1:29-1:47 Import in body of module; reorder to top.
+1:48-1:65 Import in body of module; reorder to top.

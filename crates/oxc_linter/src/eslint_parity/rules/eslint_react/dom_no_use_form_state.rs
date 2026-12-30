@@ -1,13 +1,16 @@
+use std::cmp::Ordering;
+
 use oxc_ast::AstKind;
 use oxc_diagnostics::OxcDiagnostic;
 use oxc_macros::declare_oxc_lint;
-use oxc_span::{GetSpan, Span};
+use oxc_span::GetSpan;
 
 use crate::{
     AstNode,
     context::LintContext,
-    eslint_parity::utils::eslint_react_dom::{
-        ImportFix, import_fix, import_source, is_react_at_least, is_react_dom_call,
+    eslint_parity::utils::{
+        eslint_react::{compare_react, setting},
+        eslint_react_dom::{is_react_dom_call, report_replaced},
     },
     rule::Rule,
 };
@@ -51,32 +54,17 @@ impl Rule for DomNoUseFormState {
         // The original skips the file without the word, and React before 19
         if !is_react_dom_call(&call.callee, ctx.nodes().program(), "useFormState", &[], false)
             || !ctx.source_text().contains("useFormState")
-            || is_react_at_least(ctx, "19.0.0") != Some(true)
+            || compare_react("19.0.0", ctx).is_none_or(Ordering::is_lt)
         {
             return;
         }
         let diagnostic =
             OxcDiagnostic::warn("[Deprecated] Use 'useActionState' from 'react' package instead.")
                 .with_label(call.span);
-        let import = import_fix(ctx, "useActionState", import_source(ctx));
-        if matches!(import, ImportFix::Conflict) {
-            return ctx.diagnostic(diagnostic);
-        }
-        ctx.diagnostic_with_fix(diagnostic, |fixer| {
-            let fixer = fixer.for_multifix();
-            let callee = call.callee.without_parentheses().span();
-            let replace = fixer.replace(callee, "useActionState");
-            let fix = match import {
-                ImportFix::Add { at, text } => {
-                    let mut fix = fixer.new_fix_with_capacity(2);
-                    fix.push(fixer.insert_text_before_range(Span::empty(at), text));
-                    fix.push(replace);
-                    fix
-                }
-                ImportFix::Exists | ImportFix::Conflict => replace,
-            };
-            fix.with_message("Use `useActionState` instead.")
-        });
+        let source = setting("importSource", ctx).unwrap_or("react");
+        let callee = call.callee.without_parentheses().span();
+        let name = "useActionState";
+        report_replaced(diagnostic, (name, source), (callee, name.to_string()), ctx);
     }
 }
 

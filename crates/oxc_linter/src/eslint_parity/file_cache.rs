@@ -1,8 +1,8 @@
 use std::cell::{OnceCell, RefCell};
 
 use super::utils::{
-    esquery, react::ReactFile, react_you_might_not_need_an_effect::EffectIndex,
-    scope_manager::ScopeManager,
+    esquery, import_file::ImportFile, react::ReactFile,
+    react_you_might_not_need_an_effect::EffectIndex, scope_manager::ScopeManager,
 };
 use crate::context::LintContext;
 
@@ -19,6 +19,7 @@ pub struct FileCache<'a> {
     /// Where each variable that a rule marked as used is declared.
     used_variables: RefCell<Vec<u32>>,
     react: OnceCell<ReactFile<'a>>,
+    import: OnceCell<Box<ImportFile<'a>>>,
 }
 
 impl<'a> FileCache<'a> {
@@ -39,6 +40,11 @@ impl<'a> FileCache<'a> {
     /// The variables that rules marked as used.
     pub fn used_variables(&self) -> std::cell::Ref<'_, Vec<u32>> {
         self.used_variables.borrow()
+    }
+
+    /// What the rules of the import plugins know about the file.
+    pub fn import(&self) -> &ImportFile<'a> {
+        self.import.get_or_init(Box::default)
     }
 
     /// The program as ESTree JSON, which `esquery::EsTree` reads.

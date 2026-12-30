@@ -17,7 +17,7 @@ use crate::{
     context::LintContext,
     eslint_parity::utils::{
         eslint_a::{is_global_reference, skip_chain_to_member, static_member_name},
-        eslint_blocks::can_tokens_be_adjacent,
+        eslint_tokens::can_tokens_be_adjacent,
         js_text::{js_text, units},
         reference_tracker::{TraceMap, global_references},
         regexpp::{LATEST_ECMA_VERSION, Mode, parse_pattern},
@@ -269,18 +269,12 @@ impl<'a> Call<'_, 'a> {
         let span = self.span;
         let needs_before = source_code.token_before(span.start).is_some_and(|before| {
             before.end() == span.start
-                && !can_tokens_be_adjacent(
-                    before.kind(),
-                    source_code.value(before),
-                    Some(Kind::RegExp),
-                    literal,
-                )
+                && !can_tokens_be_adjacent(before.kind(), Some(Kind::RegExp), literal)
         });
         let needs_after = source_code.token_after(span.end).is_some_and(|after| {
             after.start() == span.end
                 && !can_tokens_be_adjacent(
                     Kind::RegExp,
-                    literal,
                     Some(after.kind()),
                     source_code.value(after),
                 )

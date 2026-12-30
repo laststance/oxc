@@ -50,7 +50,7 @@ impl Rule for ImportObjectKeys {
             .map(|options| Self(Box::new(options.into_inner())))
     }
 
-    fn run_once<'a>(&self, ctx: &LintContext<'a>) {
+    fn run_once(&self, ctx: &LintContext<'_>) {
         if is_ignored(&self.0.ignore, ctx) {
             return;
         }

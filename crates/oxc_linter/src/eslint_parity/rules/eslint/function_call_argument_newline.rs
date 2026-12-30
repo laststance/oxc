@@ -1,14 +1,15 @@
 use schemars::JsonSchema;
 use serde::Deserialize;
 
-use oxc_ast::{AstKind, ast::Argument};
+use oxc_ast::{AstKind, Comment};
 use oxc_diagnostics::OxcDiagnostic;
 use oxc_macros::declare_oxc_lint;
-use oxc_span::{GetSpan, Span};
+use oxc_span::Span;
 
 use crate::{
     AstNode,
     context::LintContext,
+    eslint_parity::utils::estree_nodes::argument_span,
     rule::{DefaultRuleConfig, Rule},
 };
 
@@ -62,13 +63,6 @@ declare_oxc_lint!(
     short_description = "Enforce line breaks between arguments of a function call.",
 );
 
-/// The span of an argument without the parentheses around it, which ESTree does not count.
-fn inner_span(argument: &Argument<'_>) -> Span {
-    argument
-        .as_expression()
-        .map_or_else(|| argument.span(), |expression| expression.without_parentheses().span())
-}
-
 impl Rule for FunctionCallArgumentNewline {
     fn from_configuration(value: serde_json::Value) -> Result<Self, serde_json::Error> {
         serde_json::from_value::<DefaultRuleConfig<Mode>>(value).map(|mode| Self(mode.into_inner()))
@@ -87,8 +81,8 @@ impl Rule for FunctionCallArgumentNewline {
         // The last token of one argument and the first of the next
         let edges = |index: usize| {
             Some((
-                source_code.last_token(inner_span(&arguments[index - 1]))?,
-                source_code.first_token(inner_span(&arguments[index]))?,
+                source_code.last_token(argument_span(&arguments[index - 1]))?,
+                source_code.first_token(argument_span(&arguments[index]))?,
             ))
         };
         // Whether a line break between arguments is wanted
@@ -113,7 +107,7 @@ impl Rule for FunctionCallArgumentNewline {
             };
             let diagnostic = OxcDiagnostic::warn(message).with_label(gap);
             // Joining a line comment would swallow the argument
-            if source_code.comments_in(before).iter().any(|comment| comment.is_line()) {
+            if source_code.comments_in(before).iter().any(Comment::is_line) {
                 ctx.diagnostic(diagnostic);
             } else {
                 ctx.diagnostic_with_fix(diagnostic, |fixer| fixer.replace(gap, text));

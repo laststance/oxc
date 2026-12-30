@@ -1,0 +1,18 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+2:9-2:33 Export statements should appear at the end of the file
+1:1-1:11 Export statements should appear at the end of the file
+1:1-1:19 Export statements should appear at the end of the file
+1:20-1:41 Export statements should appear at the end of the file
+1:43-1:59 Export statements should appear at the end of the file
+2:9-2:30 Export statements should appear at the end of the file
+1:1-1:23 Export statements should appear at the end of the file
+1:24-1:41 Export statements should appear at the end of the file
+1:45-1:64 Export statements should appear at the end of the file
+1:1-1:19 Export statements should appear at the end of the file
+2:9-2:29 Export statements should appear at the end of the file
+1:15-1:25 Export statements should appear at the end of the file
+1:1-1:20 Export statements should appear at the end of the file
+2:9-2:43 Export statements should appear at the end of the file
+3:9-3:33 Export statements should appear at the end of the file

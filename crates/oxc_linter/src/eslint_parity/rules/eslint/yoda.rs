@@ -16,8 +16,7 @@ use crate::{
     context::LintContext,
     eslint_parity::utils::{
         eslint_a::{is_start_of_expression_statement, needs_preceding_semicolon},
-        eslint_blocks::{is_parenthesised, is_template},
-        eslint_spacing::can_tokens_be_adjacent,
+        eslint_tokens::{can_tokens_be_adjacent, is_parenthesised, is_template},
         estree_nodes::parent,
         same_reference::{Keys, Side, is_same_reference},
         static_value::{binary, static_value},
@@ -182,17 +181,16 @@ fn flipped_text<'a>(
     let first_right = source_code.token_after(operator.end())?;
     let text = |start, end| ctx.source_range(Span::new(start, end));
 
+    let is_adjacent = |left: &Token, right: &Token| {
+        can_tokens_be_adjacent(left.kind(), Some(right.kind()), source_code.value(right))
+    };
     let before = source_code.token_before(span.start);
     let mut prefix = before
-        .filter(|before| {
-            before.end() == span.start && !can_tokens_be_adjacent(&source_code, before, first_right)
-        })
+        .filter(|before| before.end() == span.start && !is_adjacent(before, first_right))
         .map_or("", |_| " ");
     let suffix = source_code
         .token_after(span.end)
-        .filter(|after| {
-            after.start() == span.end && !can_tokens_be_adjacent(&source_code, last_left, after)
-        })
+        .filter(|after| after.start() == span.end && !is_adjacent(last_left, after))
         .map_or("", |_| " ");
 
     let mut swapped = format!(

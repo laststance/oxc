@@ -20,7 +20,7 @@ use crate::{
     context::LintContext,
     eslint_parity::utils::{
         eslint_a::{is_start_of_expression_statement, needs_preceding_semicolon, precedence_of},
-        eslint_blocks::is_parenthesised,
+        eslint_tokens::is_parenthesised,
         estree_nodes::parent,
         same_reference::{Keys, Side, is_same_reference},
         scope_manager::ScopeManager,

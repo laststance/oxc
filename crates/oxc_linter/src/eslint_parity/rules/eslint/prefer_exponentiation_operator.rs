@@ -15,8 +15,7 @@ use crate::{
             binary_precedence, is_start_of_expression_statement, needs_preceding_semicolon,
             precedence_of,
         },
-        eslint_blocks::is_parenthesised,
-        eslint_spacing::can_tokens_be_adjacent,
+        eslint_tokens::{can_tokens_be_adjacent, is_parenthesised},
         estree_nodes::{is_argument, is_expression, parent},
         reference_tracker::{TraceMap, global_references},
     },
@@ -162,18 +161,20 @@ fn replacement<'a>(
         if !parenthesize_base
             && let Some(before) = source_code.token_before(call.span.start)
             && before.end() == call.span.start
-            && source_code
-                .first_token(base.span())
-                .is_some_and(|first| !can_tokens_be_adjacent(&source_code, before, first))
+            && source_code.first_token(base.span()).is_some_and(|first| {
+                let text = source_code.value(first);
+                !can_tokens_be_adjacent(before.kind(), Some(first.kind()), text)
+            })
         {
             prefix = " ";
         }
         if !parenthesize_exponent
             && let Some(next) = source_code.token_after(call.span.end)
             && next.start() == call.span.end
-            && source_code
-                .last_token(exponent.span())
-                .is_some_and(|last| !can_tokens_be_adjacent(&source_code, last, next))
+            && source_code.last_token(exponent.span()).is_some_and(|last| {
+                let text = source_code.value(next);
+                !can_tokens_be_adjacent(last.kind(), Some(next.kind()), text)
+            })
         {
             suffix = " ";
         }

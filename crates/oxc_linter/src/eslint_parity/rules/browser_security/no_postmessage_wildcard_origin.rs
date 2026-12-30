@@ -7,8 +7,8 @@ use oxc_span::GetSpan;
 
 use crate::{
     context::LintContext,
-    eslint_parity::utils::browser_security_a::{
-        Member, SkipTests, is_test_file, object_key_name, static_string,
+    eslint_parity::utils::browser_security::{
+        Member, SkipTests, is_test_file, key_name, static_string,
     },
     rule::{DefaultRuleConfig, Rule},
 };
@@ -55,7 +55,7 @@ impl Rule for NoPostmessageWildcardOrigin {
     }
 
     fn run_once(&self, ctx: &LintContext<'_>) {
-        if self.0.allow_in_tests && is_test_file(ctx) {
+        if self.0.allow_in_tests && is_test_file(ctx.file_path(), ctx.cwd()) {
             return;
         }
         for node in ctx.nodes().iter() {
@@ -76,7 +76,7 @@ impl Rule for NoPostmessageWildcardOrigin {
             let Expression::ObjectExpression(options) = target else { continue };
             for property in &options.properties {
                 let ObjectPropertyKind::ObjectProperty(property) = property else { continue };
-                if object_key_name(&property.key).is_some_and(|name| name == "targetOrigin")
+                if key_name(&property.key).is_some_and(|name| name == "targetOrigin")
                     && static_string(&property.value).is_some_and(|origin| origin == "*")
                 {
                     report(ctx, property.value.without_parentheses());

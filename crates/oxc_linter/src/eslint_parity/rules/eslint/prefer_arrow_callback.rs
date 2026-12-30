@@ -12,7 +12,7 @@ use oxc_syntax::scope::ScopeFlags;
 use crate::{
     AstNode,
     context::LintContext,
-    eslint_parity::utils::{eslint_blocks::is_parenthesised, estree_nodes::parent},
+    eslint_parity::utils::{eslint_tokens::is_parenthesised, estree_nodes::parent},
     fixer::{RuleFix, RuleFixer},
     rule::{DefaultRuleConfig, Rule},
 };

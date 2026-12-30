@@ -10,7 +10,7 @@ use crate::{
     context::LintContext,
     eslint_parity::utils::{
         eslint_a::{is_global_reference, skip_chain_to_member, static_member_name},
-        eslint_blocks::can_tokens_be_adjacent,
+        eslint_tokens::can_tokens_be_adjacent,
         js_text::js_trim,
     },
     rule::Rule,
@@ -76,21 +76,11 @@ fn spaced(replacement: &str, span: Span, ctx: &LintContext) -> String {
     let number = Kind::Decimal;
     let needs_before = source_code.token_before(span.start).is_some_and(|before| {
         before.end() == span.start
-            && !can_tokens_be_adjacent(
-                before.kind(),
-                source_code.value(before),
-                Some(number),
-                replacement,
-            )
+            && !can_tokens_be_adjacent(before.kind(), Some(number), replacement)
     });
     let needs_after = source_code.token_after(span.end).is_some_and(|after| {
         after.start() == span.end
-            && !can_tokens_be_adjacent(
-                number,
-                replacement,
-                Some(after.kind()),
-                source_code.value(after),
-            )
+            && !can_tokens_be_adjacent(number, Some(after.kind()), source_code.value(after))
     });
     let prefix = if needs_before { " " } else { "" };
     let suffix = if needs_after { " " } else { "" };

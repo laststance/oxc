@@ -15,7 +15,7 @@ use crate::{
         utils::{
             ast_utils::get_static_property_name,
             eslint_a::{is_start_of_expression_statement, needs_preceding_semicolon},
-            eslint_blocks::is_parenthesised,
+            eslint_tokens::is_parenthesised,
             estree_nodes::parent,
             reference_tracker::{TraceMap, global_references},
         },
