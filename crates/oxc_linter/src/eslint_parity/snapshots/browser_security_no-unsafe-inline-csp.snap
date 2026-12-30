@@ -1,0 +1,75 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+1:13-1:48 🔒 CWE-79 OWASP:A03-Injection CVSS:7.5 | 'unsafe-inline' in a script-governing CSP directive allows inline scripts to execute, defeating XSS protection. | HIGH [SOC2,PCI-DSS,GDPR,ISO27001]
+   Fix: Use nonces or hashes instead: script-src 'nonce-abc123' or script-src 'sha256-...' | https://developer.mozilla.org/en-US/docs/Web/HTTP/CSP
+1:46-1:63 🔒 CWE-79 OWASP:A03-Injection CVSS:7.5 | 'unsafe-inline' in a script-governing CSP directive allows inline scripts to execute, defeating XSS protection. | HIGH [SOC2,PCI-DSS,GDPR,ISO27001]
+   Fix: Use nonces or hashes instead: script-src 'nonce-abc123' or script-src 'sha256-...' | https://developer.mozilla.org/en-US/docs/Web/HTTP/CSP
+1:14-1:74 🔒 CWE-79 OWASP:A03-Injection CVSS:7.5 | 'unsafe-inline' in a script-governing CSP directive allows inline scripts to execute, defeating XSS protection. | HIGH [SOC2,PCI-DSS,GDPR,ISO27001]
+   Fix: Use nonces or hashes instead: script-src 'nonce-abc123' or script-src 'sha256-...' | https://developer.mozilla.org/en-US/docs/Web/HTTP/CSP
+1:61-1:78 🔒 CWE-79 OWASP:A03-Injection CVSS:7.5 | 'unsafe-inline' in a script-governing CSP directive allows inline scripts to execute, defeating XSS protection. | HIGH [SOC2,PCI-DSS,GDPR,ISO27001]
+   Fix: Use nonces or hashes instead: script-src 'nonce-abc123' or script-src 'sha256-...' | https://developer.mozilla.org/en-US/docs/Web/HTTP/CSP
+1:71-1:88 🔒 CWE-79 OWASP:A03-Injection CVSS:7.5 | 'unsafe-inline' in a script-governing CSP directive allows inline scripts to execute, defeating XSS protection. | HIGH [SOC2,PCI-DSS,GDPR,ISO27001]
+   Fix: Use nonces or hashes instead: script-src 'nonce-abc123' or script-src 'sha256-...' | https://developer.mozilla.org/en-US/docs/Web/HTTP/CSP
+1:11-1:39 🔒 CWE-79 OWASP:A03-Injection CVSS:7.5 | 'unsafe-inline' in a script-governing CSP directive allows inline scripts to execute, defeating XSS protection. | HIGH [SOC2,PCI-DSS,GDPR,ISO27001]
+   Fix: Use nonces or hashes instead: script-src 'nonce-abc123' or script-src 'sha256-...' | https://developer.mozilla.org/en-US/docs/Web/HTTP/CSP
+2:11-2:40 🔒 CWE-79 OWASP:A03-Injection CVSS:7.5 | 'unsafe-inline' in a script-governing CSP directive allows inline scripts to execute, defeating XSS protection. | HIGH [SOC2,PCI-DSS,GDPR,ISO27001]
+   Fix: Use nonces or hashes instead: script-src 'nonce-abc123' or script-src 'sha256-...' | https://developer.mozilla.org/en-US/docs/Web/HTTP/CSP
+1:23-1:40 🔒 CWE-79 OWASP:A03-Injection CVSS:7.5 | 'unsafe-inline' in a script-governing CSP directive allows inline scripts to execute, defeating XSS protection. | HIGH [SOC2,PCI-DSS,GDPR,ISO27001]
+   Fix: Use nonces or hashes instead: script-src 'nonce-abc123' or script-src 'sha256-...' | https://developer.mozilla.org/en-US/docs/Web/HTTP/CSP
+1:13-1:46 🔒 CWE-79 OWASP:A03-Injection CVSS:7.5 | 'unsafe-inline' in a script-governing CSP directive allows inline scripts to execute, defeating XSS protection. | HIGH [SOC2,PCI-DSS,GDPR,ISO27001]
+   Fix: Use nonces or hashes instead: script-src 'nonce-abc123' or script-src 'sha256-...' | https://developer.mozilla.org/en-US/docs/Web/HTTP/CSP
+1:42-1:74 🔒 CWE-79 OWASP:A03-Injection CVSS:7.5 | 'unsafe-inline' in a script-governing CSP directive allows inline scripts to execute, defeating XSS protection. | HIGH [SOC2,PCI-DSS,GDPR,ISO27001]
+   Fix: Use nonces or hashes instead: script-src 'nonce-abc123' or script-src 'sha256-...' | https://developer.mozilla.org/en-US/docs/Web/HTTP/CSP
+1:13-1:40 🔒 CWE-79 OWASP:A03-Injection CVSS:4.3 | 'unsafe-inline' in style-src allows inline styles, which an injected <style> or style attribute can use for CSS injection (data exfiltration through selectors, UI redressing). | MEDIUM [SOC2,PCI-DSS,GDPR,ISO27001]
+   Fix: Move styles to stylesheets, or allow them by nonce or hash: style-src 'nonce-abc123' | https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Content-Security-Policy/style-src
+3:3-3:71 🔒 CWE-79 OWASP:A03-Injection CVSS:7.5 | 'unsafe-inline' in a script-governing CSP directive allows inline scripts to execute, defeating XSS protection. | HIGH [SOC2,PCI-DSS,GDPR,ISO27001]
+   Fix: Use nonces or hashes instead: script-src 'nonce-abc123' or script-src 'sha256-...' | https://developer.mozilla.org/en-US/docs/Web/HTTP/CSP
+1:42-1:113 🔒 CWE-79 OWASP:A03-Injection CVSS:7.5 | 'unsafe-inline' in a script-governing CSP directive allows inline scripts to execute, defeating XSS protection. | HIGH [SOC2,PCI-DSS,GDPR,ISO27001]
+   Fix: Use nonces or hashes instead: script-src 'nonce-abc123' or script-src 'sha256-...' | https://developer.mozilla.org/en-US/docs/Web/HTTP/CSP
+1:61-1:78 🔒 CWE-79 OWASP:A03-Injection CVSS:7.5 | 'unsafe-inline' in a script-governing CSP directive allows inline scripts to execute, defeating XSS protection. | HIGH [SOC2,PCI-DSS,GDPR,ISO27001]
+   Fix: Use nonces or hashes instead: script-src 'nonce-abc123' or script-src 'sha256-...' | https://developer.mozilla.org/en-US/docs/Web/HTTP/CSP
+1:39-1:69 🔒 CWE-79 OWASP:A03-Injection CVSS:7.5 | 'unsafe-inline' in a script-governing CSP directive allows inline scripts to execute, defeating XSS protection. | HIGH [SOC2,PCI-DSS,GDPR,ISO27001]
+   Fix: Use nonces or hashes instead: script-src 'nonce-abc123' or script-src 'sha256-...' | https://developer.mozilla.org/en-US/docs/Web/HTTP/CSP
+1:13-1:41 🔒 CWE-79 OWASP:A03-Injection CVSS:7.5 | 'unsafe-inline' in a script-governing CSP directive allows inline scripts to execute, defeating XSS protection. | HIGH [SOC2,PCI-DSS,GDPR,ISO27001]
+   Fix: Use nonces or hashes instead: script-src 'nonce-abc123' or script-src 'sha256-...' | https://developer.mozilla.org/en-US/docs/Web/HTTP/CSP
+1:13-1:68 🔒 CWE-79 OWASP:A03-Injection CVSS:4.3 | 'unsafe-inline' in style-src allows inline styles, which an injected <style> or style attribute can use for CSS injection (data exfiltration through selectors, UI redressing). | MEDIUM [SOC2,PCI-DSS,GDPR,ISO27001]
+   Fix: Move styles to stylesheets, or allow them by nonce or hash: style-src 'nonce-abc123' | https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Content-Security-Policy/style-src
+1:13-1:41 🔒 CWE-79 OWASP:A03-Injection CVSS:7.5 | 'unsafe-inline' in a script-governing CSP directive allows inline scripts to execute, defeating XSS protection. | HIGH [SOC2,PCI-DSS,GDPR,ISO27001]
+   Fix: Use nonces or hashes instead: script-src 'nonce-abc123' or script-src 'sha256-...' | https://developer.mozilla.org/en-US/docs/Web/HTTP/CSP
+1:13-1:68 🔒 CWE-79 OWASP:A03-Injection CVSS:7.5 | 'unsafe-inline' in a script-governing CSP directive allows inline scripts to execute, defeating XSS protection. | HIGH [SOC2,PCI-DSS,GDPR,ISO27001]
+   Fix: Use nonces or hashes instead: script-src 'nonce-abc123' or script-src 'sha256-...' | https://developer.mozilla.org/en-US/docs/Web/HTTP/CSP
+1:13-1:48 🔒 CWE-79 OWASP:A03-Injection CVSS:7.5 | 'unsafe-inline' in a script-governing CSP directive allows inline scripts to execute, defeating XSS protection. | HIGH [SOC2,PCI-DSS,GDPR,ISO27001]
+   Fix: Use nonces or hashes instead: script-src 'nonce-abc123' or script-src 'sha256-...' | https://developer.mozilla.org/en-US/docs/Web/HTTP/CSP
+1:13-1:67 🔒 CWE-79 OWASP:A03-Injection CVSS:7.5 | 'unsafe-inline' in a script-governing CSP directive allows inline scripts to execute, defeating XSS protection. | HIGH [SOC2,PCI-DSS,GDPR,ISO27001]
+   Fix: Use nonces or hashes instead: script-src 'nonce-abc123' or script-src 'sha256-...' | https://developer.mozilla.org/en-US/docs/Web/HTTP/CSP
+1:22-1:50 🔒 CWE-79 OWASP:A03-Injection CVSS:7.5 | 'unsafe-inline' in a script-governing CSP directive allows inline scripts to execute, defeating XSS protection. | HIGH [SOC2,PCI-DSS,GDPR,ISO27001]
+   Fix: Use nonces or hashes instead: script-src 'nonce-abc123' or script-src 'sha256-...' | https://developer.mozilla.org/en-US/docs/Web/HTTP/CSP
+1:54-1:71 🔒 CWE-79 OWASP:A03-Injection CVSS:7.5 | 'unsafe-inline' in a script-governing CSP directive allows inline scripts to execute, defeating XSS protection. | HIGH [SOC2,PCI-DSS,GDPR,ISO27001]
+   Fix: Use nonces or hashes instead: script-src 'nonce-abc123' or script-src 'sha256-...' | https://developer.mozilla.org/en-US/docs/Web/HTTP/CSP
+1:42-1:70 🔒 CWE-79 OWASP:A03-Injection CVSS:7.5 | 'unsafe-inline' in a script-governing CSP directive allows inline scripts to execute, defeating XSS protection. | HIGH [SOC2,PCI-DSS,GDPR,ISO27001]
+   Fix: Use nonces or hashes instead: script-src 'nonce-abc123' or script-src 'sha256-...' | https://developer.mozilla.org/en-US/docs/Web/HTTP/CSP
+1:13-1:41 🔒 CWE-79 OWASP:A03-Injection CVSS:7.5 | 'unsafe-inline' in a script-governing CSP directive allows inline scripts to execute, defeating XSS protection. | HIGH [SOC2,PCI-DSS,GDPR,ISO27001]
+   Fix: Use nonces or hashes instead: script-src 'nonce-abc123' or script-src 'sha256-...' | https://developer.mozilla.org/en-US/docs/Web/HTTP/CSP
+1:11-1:39 🔒 CWE-79 OWASP:A03-Injection CVSS:7.5 | 'unsafe-inline' in a script-governing CSP directive allows inline scripts to execute, defeating XSS protection. | HIGH [SOC2,PCI-DSS,GDPR,ISO27001]
+   Fix: Use nonces or hashes instead: script-src 'nonce-abc123' or script-src 'sha256-...' | https://developer.mozilla.org/en-US/docs/Web/HTTP/CSP
+2:11-2:40 🔒 CWE-79 OWASP:A03-Injection CVSS:7.5 | 'unsafe-inline' in a script-governing CSP directive allows inline scripts to execute, defeating XSS protection. | HIGH [SOC2,PCI-DSS,GDPR,ISO27001]
+   Fix: Use nonces or hashes instead: script-src 'nonce-abc123' or script-src 'sha256-...' | https://developer.mozilla.org/en-US/docs/Web/HTTP/CSP
+3:11-3:44 🔒 CWE-79 OWASP:A03-Injection CVSS:7.5 | 'unsafe-inline' in a script-governing CSP directive allows inline scripts to execute, defeating XSS protection. | HIGH [SOC2,PCI-DSS,GDPR,ISO27001]
+   Fix: Use nonces or hashes instead: script-src 'nonce-abc123' or script-src 'sha256-...' | https://developer.mozilla.org/en-US/docs/Web/HTTP/CSP
+1:13-1:48 🔒 CWE-79 OWASP:A03-Injection CVSS:7.5 | 'unsafe-inline' in a script-governing CSP directive allows inline scripts to execute, defeating XSS protection. | HIGH [SOC2,PCI-DSS,GDPR,ISO27001]
+   Fix: Use nonces or hashes instead: script-src 'nonce-abc123' or script-src 'sha256-...' | https://developer.mozilla.org/en-US/docs/Web/HTTP/CSP
+1:25-1:53 🔒 CWE-79 OWASP:A03-Injection CVSS:7.5 | 'unsafe-inline' in a script-governing CSP directive allows inline scripts to execute, defeating XSS protection. | HIGH [SOC2,PCI-DSS,GDPR,ISO27001]
+   Fix: Use nonces or hashes instead: script-src 'nonce-abc123' or script-src 'sha256-...' | https://developer.mozilla.org/en-US/docs/Web/HTTP/CSP
+1:41-1:58 🔒 CWE-79 OWASP:A03-Injection CVSS:7.5 | 'unsafe-inline' in a script-governing CSP directive allows inline scripts to execute, defeating XSS protection. | HIGH [SOC2,PCI-DSS,GDPR,ISO27001]
+   Fix: Use nonces or hashes instead: script-src 'nonce-abc123' or script-src 'sha256-...' | https://developer.mozilla.org/en-US/docs/Web/HTTP/CSP
+1:17-1:99 🔒 CWE-79 OWASP:A03-Injection CVSS:7.5 | 'unsafe-inline' in a script-governing CSP directive allows inline scripts to execute, defeating XSS protection. | HIGH [SOC2,PCI-DSS,GDPR,ISO27001]
+   Fix: Use nonces or hashes instead: script-src 'nonce-abc123' or script-src 'sha256-...' | https://developer.mozilla.org/en-US/docs/Web/HTTP/CSP
+1:42-1:71 🔒 CWE-79 OWASP:A03-Injection CVSS:7.5 | 'unsafe-inline' in a script-governing CSP directive allows inline scripts to execute, defeating XSS protection. | HIGH [SOC2,PCI-DSS,GDPR,ISO27001]
+   Fix: Use nonces or hashes instead: script-src 'nonce-abc123' or script-src 'sha256-...' | https://developer.mozilla.org/en-US/docs/Web/HTTP/CSP
+1:62-1:79 🔒 CWE-79 OWASP:A03-Injection CVSS:7.5 | 'unsafe-inline' in a script-governing CSP directive allows inline scripts to execute, defeating XSS protection. | HIGH [SOC2,PCI-DSS,GDPR,ISO27001]
+   Fix: Use nonces or hashes instead: script-src 'nonce-abc123' or script-src 'sha256-...' | https://developer.mozilla.org/en-US/docs/Web/HTTP/CSP
+1:13-1:68 🔒 CWE-79 OWASP:A03-Injection CVSS:7.5 | 'unsafe-inline' in a script-governing CSP directive allows inline scripts to execute, defeating XSS protection. | HIGH [SOC2,PCI-DSS,GDPR,ISO27001]
+   Fix: Use nonces or hashes instead: script-src 'nonce-abc123' or script-src 'sha256-...' | https://developer.mozilla.org/en-US/docs/Web/HTTP/CSP
+1:42-1:86 🔒 CWE-79 OWASP:A03-Injection CVSS:7.5 | 'unsafe-inline' in a script-governing CSP directive allows inline scripts to execute, defeating XSS protection. | HIGH [SOC2,PCI-DSS,GDPR,ISO27001]
+   Fix: Use nonces or hashes instead: script-src 'nonce-abc123' or script-src 'sha256-...' | https://developer.mozilla.org/en-US/docs/Web/HTTP/CSP

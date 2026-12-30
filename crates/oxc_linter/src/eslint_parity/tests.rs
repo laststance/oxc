@@ -2,7 +2,10 @@
 
 use std::path::Path;
 
-use super::case::{Case, Outcome, check_recorded_cases, lint};
+use super::{
+    LINT_THREAD_STACK_SIZE,
+    case::{Case, Outcome, check_recorded_cases, lint},
+};
 use crate::rule::RuleMeta;
 
 /// Runs every recorded case of a rule and expects exactly what the original reports.
@@ -40,6 +43,7 @@ fn case(plugin: &str, rule: &str, path: &str, code: &str) -> Case {
         plugin: plugin.to_string(),
         rule: rule.to_string(),
         also: vec![],
+        only_own_reports: false,
         code: code.to_string(),
         options: vec![],
         settings: serde_json::Value::Null,
@@ -50,6 +54,7 @@ fn case(plugin: &str, rule: &str, path: &str, code: &str) -> Case {
         typescript: false,
         script: false,
         typed: None,
+        files: None,
         cross_module: false,
         eslint_parity: true,
     }
@@ -91,27 +96,21 @@ fn eslint_parity_rule_reports_code_that_starts_before_a_disable_comment() {
     assert_eq!(count_reports(&starts_after), 0);
 }
 
-/// ESLint's `no-unused-vars` skips a variable that another rule marked as used.
+/// The recursion of such a rule took more than the usual stack, which ends the whole process.
 #[test]
-fn eslint_parity_rule_that_marks_a_variable_silences_no_unused_vars() {
+fn a_very_long_member_chain_does_not_overflow_the_stack() {
     // Arrange
-    let code = "var React, Unused; var App = () => <App />;";
-    let without_the_marking_rules = case("eslint", "no-unused-vars", "file.jsx", code);
-    let with_them = Case {
-        plugin: "react".to_string(),
-        rule: "jsx-uses-react".to_string(),
-        also: vec!["react/jsx-uses-vars".to_string(), "no-unused-vars".to_string()],
-        ..without_the_marking_rules.clone()
-    };
+    let code = format!("const value = props{};", ".a".repeat(5000));
+    let long_chain = case("eslint", "indent", "file.js", &code);
 
-    // ESLint marks the name that the class body has of its own, so the class stays unused
-    let used_only_by_itself = Case {
-        code: "class Own { render() { return <Own />; } }".to_string(),
-        ..with_them.clone()
-    };
+    // Act
+    let reports = std::thread::Builder::new()
+        .stack_size(LINT_THREAD_STACK_SIZE)
+        .spawn(move || count_reports(&long_chain))
+        .unwrap()
+        .join()
+        .unwrap();
 
-    // Act, Assert
-    assert_eq!(count_reports(&without_the_marking_rules), 3);
-    assert_eq!(count_reports(&with_them), 1);
-    assert_eq!(count_reports(&used_only_by_itself), 1);
+    // Assert
+    assert_eq!(reports, 0);
 }

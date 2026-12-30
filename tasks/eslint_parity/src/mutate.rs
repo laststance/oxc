@@ -1,0 +1,492 @@
+//! Puts every mutant of `cargo mutants` into one build, each behind a switch.
+//!
+//! `cargo mutants` builds the linter once per mutant, which takes half a minute. The parity rules have
+//! tens of thousands of mutants. `mutants.mjs` lists them with `cargo mutants --list`, calls this to
+//! rewrite the sources, builds once, and then starts the tests once per mutant with
+//! `ESLINT_PARITY_MUTANT=<number>`.
+//!
+//! Usage: `eslint_parity_mutate <mutants.json> <skip.json> <repository> <pieces.json>`. The numbers of
+//! mutants start at 1. `skip.json` lists the ones that do not compile. `pieces.json` gets the place of
+//! each mutant in the new sources, so `mutants.mjs` can tell which one a compile error belongs to.
+
+use std::{
+    collections::{BTreeMap, HashMap, HashSet},
+    env, fs,
+    ops::Range,
+    path::Path,
+};
+
+use serde::Deserialize;
+use serde_json::json;
+use syn::{
+    Arm, BinOp, Block, Expr, ExprBinary, ExprMatch, ExprUnary, Pat, Signature, spanned::Spanned,
+    visit::Visit,
+};
+
+#[derive(Deserialize)]
+struct Mutant {
+    file: String,
+    genre: String,
+    replacement: String,
+    span: TextSpan,
+}
+
+#[derive(Deserialize)]
+struct TextSpan {
+    start: Position,
+    end: Position,
+}
+
+/// Both count from 1, in characters.
+#[derive(Deserialize)]
+struct Position {
+    line: usize,
+    column: usize,
+}
+
+/// A part of the text that replaces a node.
+enum Piece {
+    Text(String),
+    /// A range of the source, with the edits inside of it.
+    Source(Range<usize>),
+    /// Code that only runs when this mutant is on.
+    Mutant(usize, Vec<Piece>),
+}
+
+struct Edit {
+    range: Range<usize>,
+    pieces: Vec<Piece>,
+    /// Every mutant behind this edit.
+    mutants: Vec<usize>,
+}
+
+/// Finds the node of each mutant.
+struct Finder<'m> {
+    /// Mutants that start at an offset, with their genre and replacement.
+    mutants: &'m HashMap<Range<usize>, Vec<(usize, &'m Mutant)>>,
+    /// Outer nodes come before inner ones, also when both have the same range.
+    edits: Vec<Edit>,
+    /// Arms that a `match` cannot do without. A switch in their guard would not compile.
+    needed_arms: HashSet<usize>,
+    /// Mutants that no compiler accepts, so there is nothing to test.
+    unviable: Vec<usize>,
+}
+
+fn text(text: &str) -> Piece {
+    Piece::Text(text.to_string())
+}
+
+fn is_on(mutant: usize) -> String {
+    format!("crate::eslint_parity::mutant::is_on({mutant})")
+}
+
+/// `a && let Some(b) = c` only stands in a condition, so no other operator can replace this one.
+fn has_let(expression: &Expr) -> bool {
+    match expression {
+        Expr::Let(_) => true,
+        Expr::Binary(it) => {
+            matches!(it.op, BinOp::And(_)) && (has_let(&it.left) || has_let(&it.right))
+        }
+        _ => false,
+    }
+}
+
+impl<'m> Finder<'m> {
+    fn at(&self, range: &Range<usize>, genre: &str) -> Vec<(usize, &'m Mutant)> {
+        self.mutants
+            .get(range)
+            .into_iter()
+            .flatten()
+            .filter(|(_, it)| it.genre == genre)
+            .copied()
+            .collect()
+    }
+
+    /// `left OP right` for each mutant, then for the original operator.
+    fn choose(found: &[(usize, &Mutant)], original: &str, left: &str, right: &str) -> Vec<Piece> {
+        let mut pieces = vec![];
+        for (id, mutant) in found {
+            pieces.push(Piece::Text(format!("if {} {{ ", is_on(*id))));
+            pieces.push(Piece::Mutant(
+                *id,
+                vec![Piece::Text(format!("{left} {} {right}", mutant.replacement))],
+            ));
+            pieces.push(text(" } else "));
+        }
+        pieces.push(Piece::Text(format!("{{ {left} {original} {right} }}")));
+        pieces
+    }
+
+    fn body(&mut self, signature: &Signature, block: &Block) {
+        let (Some(first), Some(last)) = (block.stmts.first(), block.stmts.last()) else { return };
+        let range = first.span().byte_range().start..last.span().byte_range().end;
+        let found = self.at(&range, "FnValue");
+        if found.is_empty() || signature.constness.is_some() {
+            return;
+        }
+        let mut pieces = vec![];
+        for (id, mutant) in &found {
+            pieces.push(Piece::Text(format!("if {} {{ return ", is_on(*id))));
+            pieces.push(Piece::Mutant(*id, vec![Piece::Text(mutant.replacement.clone())]));
+            pieces.push(text("; } "));
+        }
+        pieces.push(Piece::Source(range.clone()));
+        self.edits.push(Edit { range, pieces, mutants: found.iter().map(|(id, _)| *id).collect() });
+    }
+}
+
+impl<'ast> Visit<'ast> for Finder<'_> {
+    fn visit_item_fn(&mut self, node: &'ast syn::ItemFn) {
+        self.body(&node.sig, &node.block);
+        syn::visit::visit_item_fn(self, node);
+    }
+
+    fn visit_impl_item_fn(&mut self, node: &'ast syn::ImplItemFn) {
+        self.body(&node.sig, &node.block);
+        syn::visit::visit_impl_item_fn(self, node);
+    }
+
+    fn visit_trait_item_fn(&mut self, node: &'ast syn::TraitItemFn) {
+        if let Some(block) = &node.default {
+            self.body(&node.sig, block);
+        }
+        syn::visit::visit_trait_item_fn(self, node);
+    }
+
+    fn visit_expr_binary(&mut self, node: &'ast ExprBinary) {
+        let found = self.at(&node.op.span().byte_range(), "BinaryOperator");
+        if !found.is_empty() {
+            let [left, right] = [&node.left, &node.right].map(|side| side.span().byte_range());
+            let id = found[0].0;
+            let pieces = match &node.op {
+                BinOp::And(_) | BinOp::Or(_) if has_let(&node.left) || has_let(&node.right) => {
+                    self.unviable.extend(found.iter().map(|(id, _)| *id));
+                    None
+                }
+                // `a && b` is `if a { b } else { a }`. A mutant turns the test around.
+                BinOp::And(_) | BinOp::Or(_) => {
+                    let test = if matches!(node.op, BinOp::And(_)) { "!=" } else { "==" };
+                    Some(vec![
+                        text("({ let mutant_left = "),
+                        Piece::Source(left),
+                        Piece::Text(format!("; if mutant_left {test} {} {{ ", is_on(id))),
+                        Piece::Source(right),
+                        text(" } else { mutant_left } })"),
+                    ])
+                }
+                BinOp::Eq(_) | BinOp::Ne(_) => Some(vec![
+                    text("(("),
+                    Piece::Source(left.start..right.end),
+                    Piece::Text(format!(") != {})", is_on(id))),
+                ]),
+                BinOp::Lt(_) | BinOp::Le(_) | BinOp::Gt(_) | BinOp::Ge(_) => {
+                    let operator = operator_text(&node.op);
+                    let mut pieces = vec![
+                        text("(match (&("),
+                        Piece::Source(left),
+                        text("), &("),
+                        Piece::Source(right),
+                        text(")) { (mutant_left, mutant_right) => "),
+                    ];
+                    pieces.extend(Self::choose(&found, operator, "mutant_left", "mutant_right"));
+                    pieces.push(text(" })"));
+                    Some(pieces)
+                }
+                BinOp::AddAssign(_)
+                | BinOp::SubAssign(_)
+                | BinOp::MulAssign(_)
+                | BinOp::DivAssign(_)
+                | BinOp::RemAssign(_)
+                | BinOp::BitXorAssign(_)
+                | BinOp::BitAndAssign(_)
+                | BinOp::BitOrAssign(_)
+                | BinOp::ShlAssign(_)
+                | BinOp::ShrAssign(_) => {
+                    let mut pieces = vec![text("{ ")];
+                    for (id, mutant) in &found {
+                        pieces.push(Piece::Text(format!("if {} {{ ", is_on(*id))));
+                        pieces.push(Piece::Mutant(
+                            *id,
+                            vec![
+                                Piece::Source(left.clone()),
+                                Piece::Text(format!(" {} ", mutant.replacement)),
+                                Piece::Source(right.clone()),
+                            ],
+                        ));
+                        pieces.push(text(" } else "));
+                    }
+                    pieces.extend([text("{ "), Piece::Source(left.start..right.end), text(" } }")]);
+                    Some(pieces)
+                }
+                _ => {
+                    let operator = operator_text(&node.op);
+                    let mut pieces = vec![
+                        text("(match ("),
+                        Piece::Source(left),
+                        text(", "),
+                        Piece::Source(right),
+                        text(") { (mutant_left, mutant_right) => "),
+                    ];
+                    pieces.extend(Self::choose(&found, operator, "mutant_left", "mutant_right"));
+                    pieces.push(text(" })"));
+                    Some(pieces)
+                }
+            };
+            if let Some(pieces) = pieces {
+                let mutants = found.iter().map(|(id, _)| *id).collect();
+                self.edits.push(Edit { range: node.span().byte_range(), pieces, mutants });
+            }
+        }
+        syn::visit::visit_expr_binary(self, node);
+    }
+
+    fn visit_expr_unary(&mut self, node: &'ast ExprUnary) {
+        let operator = node.op.span().byte_range();
+        if let Some((id, _)) = self.at(&operator, "UnaryOperator").first() {
+            let sign = if matches!(node.op, syn::UnOp::Neg(_)) { "-" } else { "!" };
+            self.edits.push(Edit {
+                range: node.span().byte_range(),
+                pieces: vec![
+                    text("(match ("),
+                    Piece::Source(node.expr.span().byte_range()),
+                    Piece::Text(format!(") {{ mutant_value => if {} {{ ", is_on(*id))),
+                    Piece::Mutant(*id, vec![text("mutant_value")]),
+                    Piece::Text(format!(" }} else {{ {sign}mutant_value }} }})")),
+                ],
+                mutants: vec![*id],
+            });
+        }
+        syn::visit::visit_expr_unary(self, node);
+    }
+
+    fn visit_expr_match(&mut self, node: &'ast ExprMatch) {
+        // `cargo mutants` also counts `_ if x` as an arm that takes the rest
+        let takes_the_rest = |arm: &Arm| match &arm.pat {
+            Pat::Wild(_) => true,
+            // A name binds the value. `None` and other constants start with a capital letter
+            Pat::Ident(it) => it.ident.to_string().starts_with(|char: char| char.is_lowercase()),
+            _ => false,
+        };
+        if !node.arms.iter().any(takes_the_rest) {
+            self.needed_arms.extend(node.arms.iter().map(|arm| arm.span().byte_range().start));
+        }
+        syn::visit::visit_expr_match(self, node);
+    }
+
+    fn visit_arm(&mut self, node: &'ast Arm) {
+        let range = node.span().byte_range();
+        // The span of the mutant can hold the comma behind the arm
+        let removed = self
+            .mutants
+            .iter()
+            .filter(|(at, _)| {
+                at.start == range.start && at.end >= range.end && at.end <= range.end + 1
+            })
+            .flat_map(|(_, found)| found)
+            .find(|(_, it)| it.genre == "MatchArm")
+            .map(|(id, _)| *id);
+        let is_needed = self.needed_arms.contains(&range.start);
+        self.unviable.extend(removed.filter(|_| is_needed));
+        let removed = removed.filter(|_| !is_needed);
+        let (pattern, guard) = match &node.pat {
+            Pat::Guard(it) => (&*it.pat, Some(&*it.guard)),
+            pattern => (pattern, None),
+        };
+        let guard_range = guard.map(|guard| guard.span().byte_range());
+        let replaced =
+            guard_range.as_ref().map(|range| self.at(range, "MatchArmGuard")).unwrap_or_default();
+        let may_change_guard = !guard.is_some_and(has_let);
+        let mut pieces = vec![];
+        let mut mutants = vec![];
+        if let Some(id) = removed {
+            pieces.push(Piece::Text(format!("!{}", is_on(id))));
+            mutants.push(id);
+        }
+        if let Some(guard_range) = &guard_range {
+            if !pieces.is_empty() {
+                pieces.push(text(" && "));
+            }
+            if may_change_guard {
+                let mut inner = vec![text("(")];
+                for (id, mutant) in &replaced {
+                    let test = if mutant.replacement == "true" { "" } else { "!" };
+                    let joint = if mutant.replacement == "true" { "||" } else { "&&" };
+                    inner.push(Piece::Text(format!("{test}{} {joint} (", is_on(*id))));
+                    mutants.push(*id);
+                }
+                inner.push(Piece::Source(guard_range.clone()));
+                inner.extend(replaced.iter().map(|_| text(")")));
+                inner.push(text(")"));
+                pieces.extend(inner);
+            } else {
+                pieces.push(Piece::Source(guard_range.clone()));
+            }
+        }
+        if !mutants.is_empty() {
+            let after_pattern = pattern.span().byte_range().end;
+            pieces.insert(0, text(" if "));
+            let end = guard_range.map_or(after_pattern, |range| range.end);
+            self.edits.push(Edit { range: after_pattern..end, pieces, mutants });
+        }
+        syn::visit::visit_arm(self, node);
+    }
+}
+
+fn operator_text(operator: &BinOp) -> &'static str {
+    match operator {
+        BinOp::Add(_) => "+",
+        BinOp::Sub(_) => "-",
+        BinOp::Mul(_) => "*",
+        BinOp::Div(_) => "/",
+        BinOp::Rem(_) => "%",
+        BinOp::BitXor(_) => "^",
+        BinOp::BitAnd(_) => "&",
+        BinOp::BitOr(_) => "|",
+        BinOp::Shl(_) => "<<",
+        BinOp::Shr(_) => ">>",
+        BinOp::Lt(_) => "<",
+        BinOp::Le(_) => "<=",
+        BinOp::Gt(_) => ">",
+        BinOp::Ge(_) => ">=",
+        _ => unreachable!("the caller handles the other operators"),
+    }
+}
+
+/// Writes the new source and notes where the code of each mutant ended up.
+struct Writer<'s> {
+    source: &'s str,
+    edits: &'s [Edit],
+    out: String,
+    /// Range in `out`, the mutants behind it, and whether it is code that only one mutant runs.
+    places: Vec<(Range<usize>, Vec<usize>, bool)>,
+}
+
+impl Writer<'_> {
+    /// @param `after` - Index of the edit whose pieces this range belongs to. Only later ones are
+    /// inside of it.
+    fn source(&mut self, range: Range<usize>, after: Option<usize>) {
+        // An insertion has an empty range, so the place alone does not tell whether it is done
+        let mut first = after.map_or(0, |index| index + 1);
+        let mut at = range.start;
+        while at < range.end {
+            // The outermost edit that comes next. Outer edits have the lower index.
+            let next = self.edits[first..]
+                .iter()
+                .enumerate()
+                .filter(|(_, edit)| edit.range.start >= at && edit.range.end <= range.end)
+                .min_by_key(|(index, edit)| (edit.range.start, usize::MAX - edit.range.end, *index))
+                .map(|(index, _)| index + first);
+            let Some(index) = next else { break };
+            let edit = &self.edits[index];
+            self.out.push_str(&self.source[at..edit.range.start]);
+            let start = self.out.len();
+            for piece in &edit.pieces {
+                self.piece(piece, index);
+            }
+            self.places.push((start..self.out.len(), edit.mutants.clone(), false));
+            at = edit.range.end;
+            first = index + 1;
+        }
+        self.out.push_str(&self.source[at..range.end]);
+    }
+
+    fn piece(&mut self, piece: &Piece, edit: usize) {
+        match piece {
+            Piece::Text(text) => self.out.push_str(text),
+            Piece::Source(range) => self.source(range.clone(), Some(edit)),
+            Piece::Mutant(id, pieces) => {
+                let start = self.out.len();
+                for piece in pieces {
+                    self.piece(piece, edit);
+                }
+                self.places.push((start..self.out.len(), vec![*id], true));
+            }
+        }
+    }
+}
+
+const SWITCH: &str = "//! Written by `eslint_parity_mutate`. Never commit it.
+
+use std::sync::LazyLock;
+
+/// Whether this run tests that mutant.
+pub fn is_on(mutant: u32) -> bool {
+    static ACTIVE: LazyLock<u32> = LazyLock::new(|| {
+        std::env::var(\"ESLINT_PARITY_MUTANT\").ok().and_then(|it| it.parse().ok()).unwrap_or(0)
+    });
+    *ACTIVE == mutant
+}
+";
+
+fn main() {
+    let args: Vec<String> = env::args().collect();
+    let read =
+        |path: &str| fs::read_to_string(path).unwrap_or_else(|error| panic!("{path}: {error}"));
+    let mutants: Vec<Mutant> = serde_json::from_str(&read(&args[1])).unwrap();
+    let skipped: HashSet<usize> = serde_json::from_str(&read(&args[2])).unwrap();
+    let root = Path::new(&args[3]);
+
+    let mut by_file: BTreeMap<&str, Vec<(usize, &Mutant)>> = BTreeMap::new();
+    for (index, mutant) in mutants.iter().enumerate() {
+        by_file.entry(&mutant.file).or_default().push((index + 1, mutant));
+    }
+    let mut placed = HashSet::new();
+    let mut unviable = HashSet::new();
+    let mut files = serde_json::Map::new();
+    for (file, found) in by_file {
+        let source = read(&root.join(file).to_string_lossy());
+        let line_starts: Vec<usize> =
+            std::iter::once(0).chain(source.match_indices('\n').map(|(at, _)| at + 1)).collect();
+        let offset = |position: &Position| {
+            let start = line_starts[position.line - 1];
+            source[start..]
+                .char_indices()
+                .nth(position.column - 1)
+                .map_or(source.len(), |(at, _)| start + at)
+        };
+        let mut by_range: HashMap<Range<usize>, Vec<(usize, &Mutant)>> = HashMap::new();
+        for (id, mutant) in found {
+            if !skipped.contains(&id) {
+                let range = offset(&mutant.span.start)..offset(&mutant.span.end);
+                by_range.entry(range).or_default().push((id, mutant));
+            }
+        }
+        let syntax = syn::parse_file(&source).unwrap_or_else(|error| panic!("{file}: {error}"));
+        let mut finder = Finder {
+            mutants: &by_range,
+            edits: vec![],
+            needed_arms: HashSet::new(),
+            unviable: vec![],
+        };
+        finder.visit_file(&syntax);
+        unviable.extend(finder.unviable.iter().copied());
+        placed.extend(finder.edits.iter().flat_map(|edit| edit.mutants.iter().copied()));
+        let mut writer =
+            Writer { source: &source, edits: &finder.edits, out: String::new(), places: vec![] };
+        writer.source(0..source.len(), None);
+        fs::write(root.join(file), &writer.out).unwrap();
+        let places: Vec<_> = writer
+            .places
+            .iter()
+            .map(|(range, mutants, is_own)| json!([range.start, range.end, mutants, is_own]))
+            .collect();
+        files.insert(file.to_string(), places.into());
+    }
+    let module = root.join("crates/oxc_linter/src/eslint_parity");
+    fs::write(module.join("mutant.rs"), SWITCH).unwrap();
+    let list = module.join("mod.rs");
+    let text = read(&list.to_string_lossy());
+    if !text.contains("mod mutant;") {
+        fs::write(&list, format!("{text}\npub mod mutant;\n")).unwrap();
+    }
+    // The ones without a place are left for `cargo mutants` itself
+    let left: Vec<usize> = (1..=mutants.len())
+        .filter(|id| ![&placed, &skipped, &unviable].iter().any(|set| set.contains(id)))
+        .collect();
+    fs::write(
+        &args[4],
+        json!({ "files": files, "unplaced": left, "unviable": unviable }).to_string(),
+    )
+    .unwrap();
+    println!("{} mutants in the build, {} without a switch", placed.len(), left.len());
+}

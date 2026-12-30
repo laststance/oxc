@@ -1,0 +1,47 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+4:11-4:46 🔒 CWE-79 OWASP:A03-Injection CVSS:8.1 | Using innerHTML with FileReader result enables XSS attacks. Malicious files can contain scripts that execute when rendered. | HIGH [SOC2,PCI-DSS,GDPR,ISO27001]
+   Fix: Sanitize file content with DOMPurify before rendering, or use textContent for plain text. | https://developer.mozilla.org/en-US/docs/Web/API/FileReader
+4:11-4:45 🔒 CWE-79 OWASP:A03-Injection CVSS:8.1 | Using outerHTML with FileReader result enables XSS attacks. Malicious files can contain scripts that execute when rendered. | HIGH [SOC2,PCI-DSS,GDPR,ISO27001]
+   Fix: Sanitize file content with DOMPurify before rendering, or use textContent for plain text. | https://developer.mozilla.org/en-US/docs/Web/API/FileReader
+1:59-1:110 🔒 CWE-79 OWASP:A03-Injection CVSS:8.1 | Using insertAdjacentHTML with FileReader result enables XSS attacks. Malicious files can contain scripts that execute when rendered. | HIGH [SOC2,PCI-DSS,GDPR,ISO27001]
+   Fix: Sanitize file content with DOMPurify before rendering, or use textContent for plain text. | https://developer.mozilla.org/en-US/docs/Web/API/FileReader
+3:34-3:62 🔒 CWE-79 OWASP:A03-Injection CVSS:8.1 | Using innerHTML with FileReader result enables XSS attacks. Malicious files can contain scripts that execute when rendered. | HIGH [SOC2,PCI-DSS,GDPR,ISO27001]
+   Fix: Sanitize file content with DOMPurify before rendering, or use textContent for plain text. | https://developer.mozilla.org/en-US/docs/Web/API/FileReader
+4:11-4:52 🔒 CWE-79 OWASP:A03-Injection CVSS:8.1 | Using innerHTML with FileReader result enables XSS attacks. Malicious files can contain scripts that execute when rendered. | HIGH [SOC2,PCI-DSS,GDPR,ISO27001]
+   Fix: Sanitize file content with DOMPurify before rendering, or use textContent for plain text. | https://developer.mozilla.org/en-US/docs/Web/API/FileReader
+4:11-4:64 🔒 CWE-79 OWASP:A03-Injection CVSS:8.1 | Using insertAdjacentHTML with FileReader result enables XSS attacks. Malicious files can contain scripts that execute when rendered. | HIGH [SOC2,PCI-DSS,GDPR,ISO27001]
+   Fix: Sanitize file content with DOMPurify before rendering, or use textContent for plain text. | https://developer.mozilla.org/en-US/docs/Web/API/FileReader
+1:59-1:89 🔒 CWE-79 OWASP:A03-Injection CVSS:8.1 | Using innerHTML with FileReader result enables XSS attacks. Malicious files can contain scripts that execute when rendered. | HIGH [SOC2,PCI-DSS,GDPR,ISO27001]
+   Fix: Sanitize file content with DOMPurify before rendering, or use textContent for plain text. | https://developer.mozilla.org/en-US/docs/Web/API/FileReader
+3:49-3:78 🔒 CWE-79 OWASP:A03-Injection CVSS:8.1 | Using write with FileReader result enables XSS attacks. Malicious files can contain scripts that execute when rendered. | HIGH [SOC2,PCI-DSS,GDPR,ISO27001]
+   Fix: Sanitize file content with DOMPurify before rendering, or use textContent for plain text. | https://developer.mozilla.org/en-US/docs/Web/API/FileReader
+4:11-4:52 🔒 CWE-79 OWASP:A03-Injection CVSS:8.1 | Using innerHTML with FileReader result enables XSS attacks. Malicious files can contain scripts that execute when rendered. | HIGH [SOC2,PCI-DSS,GDPR,ISO27001]
+   Fix: Sanitize file content with DOMPurify before rendering, or use textContent for plain text. | https://developer.mozilla.org/en-US/docs/Web/API/FileReader
+4:11-4:46 🔒 CWE-79 OWASP:A03-Injection CVSS:8.1 | Using innerHTML with FileReader result enables XSS attacks. Malicious files can contain scripts that execute when rendered. | HIGH [SOC2,PCI-DSS,GDPR,ISO27001]
+   Fix: Sanitize file content with DOMPurify before rendering, or use textContent for plain text. | https://developer.mozilla.org/en-US/docs/Web/API/FileReader
+4:11-4:46 🔒 CWE-79 OWASP:A03-Injection CVSS:8.1 | Using innerHTML with FileReader result enables XSS attacks. Malicious files can contain scripts that execute when rendered. | HIGH [SOC2,PCI-DSS,GDPR,ISO27001]
+   Fix: Sanitize file content with DOMPurify before rendering, or use textContent for plain text. | https://developer.mozilla.org/en-US/docs/Web/API/FileReader
+4:11-4:46 🔒 CWE-79 OWASP:A03-Injection CVSS:8.1 | Using innerHTML with FileReader result enables XSS attacks. Malicious files can contain scripts that execute when rendered. | HIGH [SOC2,PCI-DSS,GDPR,ISO27001]
+   Fix: Sanitize file content with DOMPurify before rendering, or use textContent for plain text. | https://developer.mozilla.org/en-US/docs/Web/API/FileReader
+1:59-1:94 🔒 CWE-79 OWASP:A03-Injection CVSS:8.1 | Using innerHTML with FileReader result enables XSS attacks. Malicious files can contain scripts that execute when rendered. | HIGH [SOC2,PCI-DSS,GDPR,ISO27001]
+   Fix: Sanitize file content with DOMPurify before rendering, or use textContent for plain text. | https://developer.mozilla.org/en-US/docs/Web/API/FileReader
+1:59-1:89 🔒 CWE-79 OWASP:A03-Injection CVSS:8.1 | Using innerHTML with FileReader result enables XSS attacks. Malicious files can contain scripts that execute when rendered. | HIGH [SOC2,PCI-DSS,GDPR,ISO27001]
+   Fix: Sanitize file content with DOMPurify before rendering, or use textContent for plain text. | https://developer.mozilla.org/en-US/docs/Web/API/FileReader
+4:11-4:44 🔒 CWE-79 OWASP:A03-Injection CVSS:8.1 | Using innerHTML with FileReader result enables XSS attacks. Malicious files can contain scripts that execute when rendered. | HIGH [SOC2,PCI-DSS,GDPR,ISO27001]
+   Fix: Sanitize file content with DOMPurify before rendering, or use textContent for plain text. | https://developer.mozilla.org/en-US/docs/Web/API/FileReader
+1:59-1:89 🔒 CWE-79 OWASP:A03-Injection CVSS:8.1 | Using innerHTML with FileReader result enables XSS attacks. Malicious files can contain scripts that execute when rendered. | HIGH [SOC2,PCI-DSS,GDPR,ISO27001]
+   Fix: Sanitize file content with DOMPurify before rendering, or use textContent for plain text. | https://developer.mozilla.org/en-US/docs/Web/API/FileReader
+1:78-1:108 🔒 CWE-79 OWASP:A03-Injection CVSS:8.1 | Using innerHTML with FileReader result enables XSS attacks. Malicious files can contain scripts that execute when rendered. | HIGH [SOC2,PCI-DSS,GDPR,ISO27001]
+   Fix: Sanitize file content with DOMPurify before rendering, or use textContent for plain text. | https://developer.mozilla.org/en-US/docs/Web/API/FileReader
+4:11-4:42 🔒 CWE-79 OWASP:A03-Injection CVSS:8.1 | Using write with FileReader result enables XSS attacks. Malicious files can contain scripts that execute when rendered. | HIGH [SOC2,PCI-DSS,GDPR,ISO27001]
+   Fix: Sanitize file content with DOMPurify before rendering, or use textContent for plain text. | https://developer.mozilla.org/en-US/docs/Web/API/FileReader
+4:11-4:46 🔒 CWE-79 OWASP:A03-Injection CVSS:8.1 | Using innerHTML with FileReader result enables XSS attacks. Malicious files can contain scripts that execute when rendered. | HIGH [SOC2,PCI-DSS,GDPR,ISO27001]
+   Fix: Sanitize file content with DOMPurify before rendering, or use textContent for plain text. | https://developer.mozilla.org/en-US/docs/Web/API/FileReader
+3:34-3:62 🔒 CWE-79 OWASP:A03-Injection CVSS:8.1 | Using innerHTML with FileReader result enables XSS attacks. Malicious files can contain scripts that execute when rendered. | HIGH [SOC2,PCI-DSS,GDPR,ISO27001]
+   Fix: Sanitize file content with DOMPurify before rendering, or use textContent for plain text. | https://developer.mozilla.org/en-US/docs/Web/API/FileReader
+4:11-4:46 🔒 CWE-79 OWASP:A03-Injection CVSS:8.1 | Using innerHTML with FileReader result enables XSS attacks. Malicious files can contain scripts that execute when rendered. | HIGH [SOC2,PCI-DSS,GDPR,ISO27001]
+   Fix: Sanitize file content with DOMPurify before rendering, or use textContent for plain text. | https://developer.mozilla.org/en-US/docs/Web/API/FileReader
+4:11-4:44 🔒 CWE-79 OWASP:A03-Injection CVSS:8.1 | Using writeln with FileReader result enables XSS attacks. Malicious files can contain scripts that execute when rendered. | HIGH [SOC2,PCI-DSS,GDPR,ISO27001]
+   Fix: Sanitize file content with DOMPurify before rendering, or use textContent for plain text. | https://developer.mozilla.org/en-US/docs/Web/API/FileReader

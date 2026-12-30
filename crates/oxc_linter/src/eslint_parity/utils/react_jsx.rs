@@ -15,10 +15,7 @@ use crate::{
     eslint_parity::{
         SourceCode,
         source_code::{is_line_break, is_whitespace},
-        utils::{
-            scope_manager::{ScopeIndex, ScopeManager, VariableIndex},
-            sort_keys_custom_order::{expand_braces, glob_to_regex},
-        },
+        utils::scope_manager::{ScopeIndex, ScopeManager, VariableIndex},
     },
 };
 
@@ -235,25 +232,6 @@ fn components(
         }
     }
     components
-}
-
-/// `minimatch(name, pattern)` for a name without slashes, such as a component name.
-///
-/// Rules with a list of name patterns call it.
-pub fn minimatch(name: &str, pattern: &str) -> bool {
-    if pattern.starts_with('#') {
-        return false;
-    }
-    let negations = pattern.chars().take_while(|char| *char == '!').count();
-    // `!(…)` is a group, not a negation
-    let negations =
-        if pattern[negations..].starts_with('(') { negations.saturating_sub(1) } else { negations };
-    let matches = expand_braces(&pattern[negations..]).iter().any(|pattern| {
-        let chars: Vec<char> = pattern.chars().collect();
-        let (regex, _) = glob_to_regex(&chars);
-        regress::Regex::new(&format!("^(?:{regex})$")).is_ok_and(|regex| regex.find(name).is_some())
-    });
-    matches != (negations % 2 == 1)
 }
 
 /// The value of a string as text. Oxc keeps a lone surrogate, which a Rust string cannot hold, so

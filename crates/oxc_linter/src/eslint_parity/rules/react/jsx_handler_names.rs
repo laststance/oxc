@@ -16,7 +16,8 @@ use crate::{
         source_code::is_whitespace,
         utils::{
             ecma_regex::EcmaRegex,
-            react_jsx::{expression_span, minimatch},
+            minimatch::{GlobOptions, Minimatch},
+            react_jsx::expression_span,
         },
     },
     rule::{DefaultRuleConfig, Rule},
@@ -193,7 +194,10 @@ impl Rule for JsxHandlerNames {
                 // The original crashes on `a.b` and `a:b` with a list of names
                 _ => return,
             };
-            if settings.ignore_component_names.iter().any(|name| minimatch(component, name)) {
+            let is_ignored = |pattern: &String| {
+                Minimatch::version_3(pattern, GlobOptions::default()).matches(component)
+            };
+            if settings.ignore_component_names.iter().any(is_ignored) {
                 return;
             }
         }

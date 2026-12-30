@@ -6,11 +6,12 @@
  */
 import { execFile } from "node:child_process";
 import { createHash } from "node:crypto";
-import { globSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { globSync, mkdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { availableParallelism } from "node:os";
 import { basename, dirname, join, relative } from "node:path";
 import { transformSync } from "@babel/core";
 import { build } from "esbuild";
+import { FILES_ROOT, filesFolderOf } from "./case-files.mjs";
 import { loadRules } from "./original-rules.mjs";
 
 const ROOT = import.meta.dirname;
@@ -19,8 +20,12 @@ const only = process.argv.slice(2);
 const BUNDLES = join(ROOT, "out/bundles");
 mkdirSync(join(ROOT, "out/cases"), { recursive: true });
 
-/** Bundles a test file to CommonJS, so one hook can swap every package it loads. */
-async function bundleTest(file, outfile, workspacePackages) {
+/**
+ * Bundles a test file to CommonJS, so one hook can swap every package it loads.
+ *
+ * @param placeOf - Gives the path that a source file sees as its own.
+ */
+async function bundleTest(file, outfile, workspacePackages, placeOf) {
   await build({
     entryPoints: [file],
     outfile,
@@ -62,8 +67,8 @@ async function bundleTest(file, outfile, workspacePackages) {
           b.onLoad({ filter: /originals\/.*\.[cm]?[jt]sx?$/ }, (args) => {
             let contents = readFileSync(args.path, "utf8");
             // Fixture paths are built from the test file's own location
-            const own = JSON.stringify(args.path);
-            const dir = JSON.stringify(dirname(args.path));
+            const own = JSON.stringify(placeOf(args.path));
+            const dir = JSON.stringify(dirname(placeOf(args.path)));
             contents = contents.replaceAll("import.meta.url", `("file://" + ${own})`).replaceAll("import.meta.dirname", dir).replaceAll("import.meta.filename", own);
             const declares = (name) => new RegExp(`(const|let|var)\\s+${name}\\b`).test(contents);
             const tail = [["__dirname", dir], ["__filename", own]].filter(([name]) => contents.includes(name) && !declares(name)).map(([name, value]) => `var ${name} = ${value};`).join("");
@@ -82,6 +87,16 @@ async function bundleTest(file, outfile, workspacePackages) {
 
 const run = (args) =>
   new Promise((done) => execFile(process.execPath, args, { timeout: 180_000, maxBuffer: 1 << 28 }, (error, _out, stderr) => done(error ? String(stderr || error.message) : null)));
+
+/**
+ * Takes the paths of this machine out of what a test file recorded.
+ *
+ * Only packages with `files` need it. Their tests put absolute paths in code, options and settings.
+ */
+function withoutLocalPaths(text, folder) {
+  const parsers = new RegExp(`${realpathSync(join(ROOT, "node_modules"))}/((?:@[^/"]+/)?[^/"]+)/[^"*\\s]*`, "g");
+  return text.replaceAll(folder, FILES_ROOT).replace(parsers, "$1");
+}
 
 /** Test files whose name and test names do not hold the rule name. */
 const RULE_BY_FILE = {
@@ -167,7 +182,8 @@ function readPrograms({ programs }, clone, rules) {
 const report = {};
 for (const [name, original] of Object.entries(ORIGINALS)) {
   if (only.length > 0 && !only.includes(name)) continue;
-  const clone = join(ROOT, "originals", name.replace("/", "__"));
+  // A worktree links `originals`, and the bundler sees the real paths
+  const clone = realpathSync(join(ROOT, "originals", name.replace("/", "__")));
   const files = [...new Set(original.tests.flatMap((pattern) => globSync(pattern, { cwd: clone })))].sort();
   const workspacePackages = new Map();
   for (const file of globSync(["*/package.json", "*/*/package.json", ".pkgs/*/package.json", "code/*/*/package.json"], { cwd: clone, exclude: (path) => /node_modules/.test(path) })) {
@@ -178,6 +194,10 @@ for (const [name, original] of Object.entries(ORIGINALS)) {
     }
   }
   const { rules } = await loadRules(name);
+  const folder = filesFolderOf(name);
+  // Tests that read files run where the cases will run, so both see the same ones
+  const tests = folder && join(clone, original.files.split("/")[0], "/");
+  const placeOf = (path) => (folder && path.startsWith(tests) ? path.replace(clone, folder) : path);
   const cases = new Map();
   const quiet = [];
   const lostCases = {};
@@ -194,23 +214,29 @@ for (const [name, original] of Object.entries(ORIGINALS)) {
         const outFile = join(bundleDir, `${job.index}.json`);
         let problem;
         try {
-          await bundleTest(join(clone, job.file), bundle, workspacePackages);
-          problem = await run([join(ROOT, "run-bundle.cjs"), bundle, clone, outFile]);
+          await bundleTest(join(clone, job.file), bundle, workspacePackages, placeOf);
+          problem = await run([join(ROOT, "run-bundle.cjs"), bundle, folder ?? clone, outFile, ...(folder ? ["files"] : [])]);
         } catch (error) {
           problem = error.message;
         }
-        const result = problem ? { cases: [], crash: problem.split("\n").slice(0, 3).join(" ") } : JSON.parse(readFileSync(outFile, "utf8"));
+        const result = problem ? { cases: [], crash: problem.split("\n").slice(0, 3).join(" ") } : JSON.parse(folder ? withoutLocalPaths(readFileSync(outFile, "utf8"), folder) : readFileSync(outFile, "utf8"));
         const lost = result.problems?.filter((problem) => problem.endsWith("without a string as code")).length ?? 0;
         if (lost > 0) lostCases[job.file] = { lost, missing: result.missing };
         if (result.crash || result.cases.length === 0) quiet.push({ file: job.file, cases: result.cases.length, crash: result.crash, problems: result.problems?.slice(0, 2) });
         for (const { ruleHint, testName, ...testCase } of result.cases) {
           recorded++;
-          const rule = findRule(rules, { ruleHint, testName }, job.file);
+          const named = basename(job.file).split(".")[0];
+          // Some of these tests run one rule under the name of another, but the file name is right
+          const rule = folder && rules[named] ? named : findRule(rules, { ruleHint, testName }, job.file);
           if (!rule) {
             unmatched[testName] = (unmatched[testName] ?? 0) + 1;
             continue;
           }
-          const entry = { rule, ...testCase, filename: testCase.filename && relative(clone, join(clone, "").startsWith("/") && testCase.filename.startsWith("/") ? testCase.filename : join(clone, testCase.filename)) };
+          // A path outside of the folder would become a row of `../` that fits one machine
+          const filename = folder && testCase.filename?.startsWith("/") ? relative(FILES_ROOT, testCase.filename).startsWith("..") ? testCase.filename : relative(FILES_ROOT, testCase.filename) : testCase.filename;
+          // Only `no-cycle` also resolves what an imported file imports
+          if (testCase.resolved && rule !== "no-cycle") testCase.resolved = Object.fromEntries(Object.entries(testCase.resolved).slice(0, 1));
+          const entry = { rule, ...testCase, filename: folder ? filename : testCase.filename && relative(clone, join(clone, "").startsWith("/") && testCase.filename.startsWith("/") ? testCase.filename : join(clone, testCase.filename)) };
           const { kind, ...identity } = entry;
           const id = createHash("sha256").update(JSON.stringify(identity)).digest("hex").slice(0, 16);
           // The same case often runs under several parsers, so identity includes the language

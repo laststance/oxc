@@ -42,6 +42,8 @@ for (const file of natives) {
   mkdirSync(folder, { recursive: true });
   cpSync(join(ROOT, "apps/oxlint/src-js", file), join(folder, file));
   cpSync(join(ROOT, "LICENSE"), join(folder, "LICENSE"));
+  // The binary contains this Apache-2.0 code
+  cpSync(join(ROOT, "TSRS-LICENSE"), join(folder, "TSRS-LICENSE"));
   writeFileSync(join(folder, "README.md"), `# \`${BINDING}${platform}\`\n\nThe ${platform} binary for [\`${NAME}\`](https://www.npmjs.com/package/${NAME}).\n`);
   writeFileSync(join(folder, "package.json"), `${JSON.stringify({
     name: `${BINDING}${platform}`,
@@ -56,7 +58,7 @@ for (const file of natives) {
     cpu: [cpu],
     // Only Linux has two C libraries to choose from
     ...(os === "linux" && { libc: [abi.startsWith("musl") ? "musl" : "glibc"] }),
-    files: [file],
+    files: [file, "TSRS-LICENSE"],
     main: file,
     engines: source.engines,
     publishConfig: { access: "public" },
@@ -82,7 +84,7 @@ for (const file of readdirSync(join(main, "dist"), { recursive: true })) {
 if (renamed === 0) throw new Error(`no ${UPSTREAM_BINDING} in dist, the binding loader changed`);
 cpSync(join(HERE, "README.md"), join(main, "README.md"));
 cpSync(join(ROOT, "LICENSE"), join(main, "LICENSE"));
-for (const notice of ["THIRD-PARTY-LICENSE", "ESLINT-RULES-LICENSE"]) {
+for (const notice of ["THIRD-PARTY-LICENSE", "ESLINT-RULES-LICENSE", "TSRS-LICENSE"]) {
   if (existsSync(join(ROOT, notice))) cpSync(join(ROOT, notice), join(main, notice));
 }
 const { napi: _napi, funding: _funding, ...manifest } = source;
@@ -94,7 +96,7 @@ writeFileSync(join(main, "package.json"), `${JSON.stringify({
   homepage,
   bugs,
   repository,
-  files: [...source.files, "THIRD-PARTY-LICENSE", "ESLINT-RULES-LICENSE"],
+  files: [...source.files, "THIRD-PARTY-LICENSE", "ESLINT-RULES-LICENSE", "TSRS-LICENSE"],
   optionalDependencies,
   publishConfig: { access: "public" },
 }, null, 2)}\n`);

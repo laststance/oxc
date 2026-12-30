@@ -12,7 +12,7 @@ use oxc_parser::Kind;
 use oxc_span::Span;
 use oxc_syntax::number::ToJsString;
 
-use crate::context::LintContext;
+use crate::{context::LintContext, eslint_parity::utils::ecma_regex::EcmaRegex};
 
 /// Order of the keys that `orderedKeys` does not list.
 #[derive(Debug, Default, Clone, Copy, PartialEq, Eq, Deserialize, JsonSchema)]
@@ -247,7 +247,7 @@ fn matches_glob(path: &str, pattern: &str) -> bool {
 }
 
 /// `{a,b}` and `{1..3}` into one pattern each. Other braces stay as they are.
-pub fn expand_braces(pattern: &str) -> Vec<String> {
+fn expand_braces(pattern: &str) -> Vec<String> {
     for (open, _) in pattern.match_indices('{') {
         let mut depth = 0;
         let mut commas = Vec::new();
@@ -325,12 +325,12 @@ fn matches_segment(pattern: &str, name: &str) -> bool {
     }
     // Only a segment with a wildcard ignores case, on the systems whose file names do
     let ignore_case = is_pattern && cfg!(any(target_os = "macos", target_os = "windows"));
-    regress::Regex::with_flags(&format!("^(?:{regex})$"), if ignore_case { "i" } else { "" })
-        .is_ok_and(|regex| regex.find(name).is_some())
+    EcmaRegex::new(&format!("^(?:{regex})$"), if ignore_case { "i" } else { "" })
+        .is_ok_and(|regex| regex.is_match(name))
 }
 
 /// The regular expression of one path segment, and whether it has any wildcard.
-pub fn glob_to_regex(glob: &[char]) -> (String, bool) {
+fn glob_to_regex(glob: &[char]) -> (String, bool) {
     let mut regex = String::new();
     let mut is_pattern = false;
     let mut at = 0;

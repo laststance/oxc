@@ -9,4 +9,6 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:1-1:17 Expected comment to be beside code.
 2:8-2:26 Expected comment to be above code.
 1:8-1:34 Expected comment to be above code.
+1:4-1:13 Expected comment to be above code.
+1:4-1:9 Expected comment to be above code.
 1:1-1:17 Expected comment to be beside code.
