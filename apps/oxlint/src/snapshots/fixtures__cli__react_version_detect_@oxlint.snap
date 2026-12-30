@@ -1,0 +1,14 @@
+---
+source: apps/oxlint/src/tester.rs
+---
+########## 
+arguments: 
+working directory: fixtures/cli/react_version_detect
+----------
+Failed to parse oxlint configuration file.
+
+  x Failed to parse config with error Error("invalid major version in settings.react.version", line: 0, column: 0)
+
+----------
+CLI result: InvalidOptionConfig
+----------

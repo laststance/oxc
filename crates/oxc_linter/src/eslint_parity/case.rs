@@ -251,7 +251,8 @@ fn build_config(case: &Case) -> Result<(Config, ExternalPluginStore), Outcome> {
         config["options"] = json!({ "eslintParity": true });
     }
     let refused = |config: String| Outcome::Config { config };
-    let oxlintrc = Oxlintrc::deserialize(config).map_err(|error| refused(error.to_string()))?;
+    let oxlintrc =
+        Oxlintrc::from_json_value(&config).map_err(|error| refused(error.to_string()))?;
     let mut plugins = ExternalPluginStore::default();
     let config = ConfigStoreBuilder::from_oxlintrc(true, oxlintrc, None, &mut plugins, None)
         .and_then(|builder| builder.build(&mut plugins))

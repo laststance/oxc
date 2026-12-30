@@ -2616,6 +2616,18 @@ export { redundant };
     }
 
     #[test]
+    fn config_without_eslint_parity_refuses_react_version_detect() {
+        Tester::new().with_cwd("fixtures/cli/react_version_detect".into()).test_and_snapshot(&[]);
+    }
+
+    #[test]
+    fn eslint_parity_lints_with_react_version_detect() {
+        Tester::new()
+            .with_cwd("fixtures/cli/react_version_detect_eslint_parity".into())
+            .test_and_snapshot(&[]);
+    }
+
+    #[test]
     fn test_invalid_config_invalid_config_extra_options() {
         Tester::new()
             .with_cwd("fixtures/cli/invalid_config_extra_options".into())
