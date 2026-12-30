@@ -75,6 +75,23 @@ impl<'c> SourceCode<'c> {
         self.comments
     }
 
+    /// Span of the `#!` line, which ESLint counts as a comment and Oxc does not.
+    pub fn hashbang(&self) -> Option<Span> {
+        let text = self.text.strip_prefix('\u{feff}').unwrap_or(self.text);
+        if !text.starts_with("#!") {
+            return None;
+        }
+        let start = self.text.len() - text.len();
+        let length = text.find(is_line_break).unwrap_or(text.len());
+        #[expect(clippy::cast_possible_truncation, reason = "files are under 4 GiB")]
+        Some(Span::new(start as u32, (start + length) as u32))
+    }
+
+    /// Spans of all comments, and of the `#!` line. ESLint's `getAllComments` returns both.
+    pub fn comment_spans(&self) -> impl Iterator<Item = Span> + '_ {
+        self.hashbang().into_iter().chain(self.comments.iter().map(|comment| comment.span))
+    }
+
     /// Tokens and comments in source order, which ESLint calls `tokensAndComments`.
     pub fn tokens_and_comments(
         &self,
@@ -139,6 +156,12 @@ impl<'c> SourceCode<'c> {
         &self.comments[from..to.max(from)]
     }
 
+    /// Comments between the token before `offset` and `offset`, like ESLint's `getCommentsBefore`.
+    pub fn comments_before(&self, offset: u32) -> &'c [Comment] {
+        let start = self.token_before(offset).map_or(0, Token::end);
+        self.comments_in(Span::new(start, offset))
+    }
+
     pub fn comments_exist_between(&self, start: u32, end: u32) -> bool {
         start < end && !self.comments_in(Span::new(start, end)).is_empty()
     }
@@ -184,10 +207,12 @@ impl<'c> SourceCode<'c> {
     }
 
     /// Offsets where each line starts. ESLint also breaks lines at U+2028 and U+2029.
+    ///
+    /// The first line starts after a byte order mark, because ESLint removes it before linting.
     pub fn line_starts(&self) -> &[u32] {
         self.line_starts.get_or_init(|| {
             let bytes = self.text.as_bytes();
-            let mut starts = vec![0];
+            let mut starts = vec![if self.text.starts_with('\u{feff}') { 3 } else { 0 }];
             for (index, byte) in bytes.iter().enumerate() {
                 let length = match byte {
                     b'\n' => 1,
@@ -211,13 +236,31 @@ impl<'c> SourceCode<'c> {
 
     /// Zero-based line that holds `offset`.
     pub fn line_of(&self, offset: u32) -> usize {
-        self.line_starts().partition_point(|start| *start <= offset) - 1
+        self.line_starts().partition_point(|start| *start <= offset).saturating_sub(1)
     }
 
     /// Zero-based column in UTF-16 units, the way ESLint counts.
     pub fn column_of(&self, offset: u32) -> usize {
-        let start = self.line_starts()[self.line_of(offset)];
+        let start = self.line_starts()[self.line_of(offset)].min(offset);
         self.text[start as usize..offset as usize].encode_utf16().count()
+    }
+
+    /// Offset in UTF-16 units, which ESLint calls `range[0]`. A byte order mark does not count.
+    pub fn utf16_offset(&self, offset: u32) -> usize {
+        let start = self.line_starts()[0].min(offset);
+        self.text[start as usize..offset as usize].encode_utf16().count()
+    }
+
+    /// Offset that lies `units` UTF-16 units after `offset`, or the end of the file.
+    pub fn offset_after(&self, offset: u32, units: usize) -> u32 {
+        let chars = self.text[offset as usize..].chars();
+        offset + bytes_of_units(chars, units)
+    }
+
+    /// Offset that lies `units` UTF-16 units before `offset`, or the start of the file.
+    pub fn offset_before(&self, offset: u32, units: usize) -> u32 {
+        let chars = self.text[..offset as usize].chars().rev();
+        offset - bytes_of_units(chars, units)
     }
 
     /// Whether no line break lies between two offsets.
@@ -260,6 +303,23 @@ impl<'c> SourceCode<'c> {
     #[expect(clippy::cast_possible_truncation, reason = "files are under 4 GiB")]
     fn end(&self) -> u32 {
         self.text.len() as u32
+    }
+}
+
+/// Counts the UTF-8 bytes that the next `units` UTF-16 units take.
+fn bytes_of_units(chars: impl Iterator<Item = char>, units: usize) -> u32 {
+    let mut left = units;
+    let mut bytes = 0;
+    for char in chars {
+        if left == 0 {
+            break;
+        }
+        left = left.saturating_sub(char.len_utf16());
+        bytes += if char.is_ascii() { 1 } else { char.len_utf8() };
+    }
+    #[expect(clippy::cast_possible_truncation, reason = "files are under 4 GiB")]
+    {
+        bytes as u32
     }
 }
 

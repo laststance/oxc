@@ -5,6 +5,8 @@
 
 use std::fmt;
 
+use serde::Deserialize;
+
 /// A compiled pattern. It works like `new RegExp(pattern, flags).test(text)` without the `g` flag.
 #[derive(Clone)]
 pub struct EcmaRegex {
@@ -37,4 +39,19 @@ impl fmt::Debug for EcmaRegex {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         f.write_str(&self.source)
     }
+}
+
+/// Reads an optional pattern with the `u` flag, for `#[serde(deserialize_with)]`.
+///
+/// An empty pattern counts as missing, because the originals test options such as `ignorePattern`
+/// for a truthy value.
+pub fn deserialize_pattern<'de, D>(deserializer: D) -> Result<Option<EcmaRegex>, D::Error>
+where
+    D: serde::Deserializer<'de>,
+{
+    let pattern = String::deserialize(deserializer)?;
+    if pattern.is_empty() {
+        return Ok(None);
+    }
+    EcmaRegex::new(&pattern, "u").map(Some).map_err(serde::de::Error::custom)
 }

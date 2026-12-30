@@ -2359,6 +2359,7 @@ dependencies = [
  "oxc_data_structures",
  "oxc_diagnostics",
  "oxc_ecmascript",
+ "oxc_estree",
  "oxc_estree_tokens",
  "oxc_index",
  "oxc_macros",

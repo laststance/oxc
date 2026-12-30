@@ -21,9 +21,16 @@ pub(crate) mod eslint {
     pub mod handle_callback_err;
     pub mod id_blacklist;
     pub mod implicit_arrow_linebreak;
+    pub mod indent;
+    pub mod indent_legacy;
+    pub mod jsx_quotes;
+    pub mod key_spacing;
     pub mod line_comment_position;
     pub mod linebreak_style;
+    pub mod lines_around_comment;
+    pub mod max_len;
     pub mod max_statements_per_line;
+    pub mod multiline_comment_style;
     pub mod multiline_ternary;
     pub mod new_parens;
     pub mod newline_per_chained_call;
@@ -32,6 +39,7 @@ pub(crate) mod eslint {
     pub mod no_confusing_arrow;
     pub mod no_debugger;
     pub mod no_dupe_args;
+    pub mod no_extra_parens;
     pub mod no_extra_semi;
     pub mod no_floating_decimal;
     pub mod no_invalid_this;
@@ -62,6 +70,7 @@ pub(crate) mod eslint {
     pub mod nonblock_statement_body_position;
     pub mod object_property_newline;
     pub mod one_var_declaration_per_line;
+    pub mod padding_line_between_statements;
     pub mod prefer_reflect;
     pub mod require_atomic_updates;
     pub mod rest_spread_spacing;

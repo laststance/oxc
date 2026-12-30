@@ -3,6 +3,7 @@
 
 pub mod ast_utils;
 pub mod code_path;
+pub mod comments;
 pub mod ecma_regex;
 pub mod eslint_blocks;
 pub mod eslint_react;
@@ -10,7 +11,9 @@ pub mod eslint_react_dom;
 pub mod eslint_react_dom_static_value;
 pub mod eslint_react_dom_web_api;
 pub mod esquery;
+pub mod estree;
 pub mod estree_nodes;
+pub mod estree_tree;
 pub mod laststance_react_next;
 pub mod node_ignore;
 pub mod scope_manager;
