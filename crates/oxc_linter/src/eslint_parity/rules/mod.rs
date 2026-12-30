@@ -232,6 +232,7 @@ pub(crate) mod eslint_react {
     pub mod no_unused_state;
     pub mod no_use_context;
     pub mod purity;
+    pub mod refs;
     pub mod rsc_function_definition;
     pub mod rules_of_hooks;
     pub mod set_state_in_render;
