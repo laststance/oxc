@@ -19,6 +19,7 @@ pub(crate) mod storybook {
     pub mod default_exports;
     pub mod hierarchy_separator;
     pub mod meta_satisfies_type;
+    pub mod no_redundant_story_name;
     pub mod no_renderer_packages;
     pub mod no_stories_of;
     pub mod no_title_property_in_meta;

@@ -5891,6 +5891,16 @@ impl RuleRunner for crate::eslint_parity::rules::storybook::meta_satisfies_type:
 }
 
 impl RuleRunner
+    for crate::eslint_parity::rules::storybook::no_redundant_story_name::NoRedundantStoryName
+{
+    const NODE_TYPES: Option<&AstTypesBitset> = Some(&AstTypesBitset::from_types(&[
+        AstType::AssignmentExpression,
+        AstType::ExportDeclaration,
+    ]));
+    const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::Run;
+}
+
+impl RuleRunner
     for crate::eslint_parity::rules::storybook::no_renderer_packages::NoRendererPackages
 {
     const NODE_TYPES: Option<&AstTypesBitset> =
