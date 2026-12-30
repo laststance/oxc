@@ -2219,6 +2219,7 @@ pub enum RuleEnum {
     EslintParityNextjsNoDuplicateHead(EslintParityNextjsNoDuplicateHead),
     EslintParityNextjsNoHeadElement(EslintParityNextjsNoHeadElement),
     EslintParityNextjsNoHeadImportInDocument(EslintParityNextjsNoHeadImportInDocument),
+    EslintParityNextjsNoHtmlLinkForPages(EslintParityNextjsNoHtmlLinkForPages),
     EslintParityNextjsNoImgElement(EslintParityNextjsNoImgElement),
     EslintParityNextjsNoLocationAssignRelativeDestination(
         EslintParityNextjsNoLocationAssignRelativeDestination,
@@ -3483,73 +3484,74 @@ const ESLINT_PARITY_NEXTJS_NO_CSS_TAGS_ID: usize = 1155usize;
 const ESLINT_PARITY_NEXTJS_NO_DUPLICATE_HEAD_ID: usize = 1156usize;
 const ESLINT_PARITY_NEXTJS_NO_HEAD_ELEMENT_ID: usize = 1157usize;
 const ESLINT_PARITY_NEXTJS_NO_HEAD_IMPORT_IN_DOCUMENT_ID: usize = 1158usize;
-const ESLINT_PARITY_NEXTJS_NO_IMG_ELEMENT_ID: usize = 1159usize;
-const ESLINT_PARITY_NEXTJS_NO_LOCATION_ASSIGN_RELATIVE_DESTINATION_ID: usize = 1160usize;
-const ESLINT_PARITY_NEXTJS_NO_PAGE_CUSTOM_FONT_ID: usize = 1161usize;
-const ESLINT_PARITY_NEXTJS_NO_SCRIPT_COMPONENT_IN_HEAD_ID: usize = 1162usize;
-const ESLINT_PARITY_NEXTJS_NO_STYLED_JSX_IN_DOCUMENT_ID: usize = 1163usize;
-const ESLINT_PARITY_NEXTJS_NO_SYNC_SCRIPTS_ID: usize = 1164usize;
-const ESLINT_PARITY_NEXTJS_NO_TITLE_IN_DOCUMENT_HEAD_ID: usize = 1165usize;
-const ESLINT_PARITY_NEXTJS_NO_TYPOS_ID: usize = 1166usize;
-const ESLINT_PARITY_NEXTJS_NO_UNWANTED_POLYFILLIO_ID: usize = 1167usize;
-const ESLINT_PARITY_SORT_KEYS_CUSTOM_ORDER_EXPORT_OBJECT_KEYS_ID: usize = 1168usize;
-const ESLINT_PARITY_SORT_KEYS_CUSTOM_ORDER_IMPORT_OBJECT_KEYS_ID: usize = 1169usize;
-const ESLINT_PARITY_SORT_KEYS_CUSTOM_ORDER_OBJECT_KEYS_ID: usize = 1170usize;
-const ESLINT_PARITY_SORT_KEYS_CUSTOM_ORDER_TYPE_KEYS_ID: usize = 1171usize;
-const ESLINT_PARITY_SORT_KEYS_FIX_SORT_KEYS_FIX_ID: usize = 1172usize;
-const ESLINT_PARITY_STORYBOOK_AWAIT_INTERACTIONS_ID: usize = 1173usize;
-const ESLINT_PARITY_STORYBOOK_CONTEXT_IN_PLAY_FUNCTION_ID: usize = 1174usize;
-const ESLINT_PARITY_STORYBOOK_CSF_COMPONENT_ID: usize = 1175usize;
-const ESLINT_PARITY_STORYBOOK_DEFAULT_EXPORTS_ID: usize = 1176usize;
-const ESLINT_PARITY_STORYBOOK_HIERARCHY_SEPARATOR_ID: usize = 1177usize;
-const ESLINT_PARITY_STORYBOOK_META_SATISFIES_TYPE_ID: usize = 1178usize;
-const ESLINT_PARITY_STORYBOOK_NO_REDUNDANT_STORY_NAME_ID: usize = 1179usize;
-const ESLINT_PARITY_STORYBOOK_NO_RENDERER_PACKAGES_ID: usize = 1180usize;
-const ESLINT_PARITY_STORYBOOK_NO_STORIES_OF_ID: usize = 1181usize;
-const ESLINT_PARITY_STORYBOOK_NO_TITLE_PROPERTY_IN_META_ID: usize = 1182usize;
-const ESLINT_PARITY_STORYBOOK_NO_UNINSTALLED_ADDONS_ID: usize = 1183usize;
-const ESLINT_PARITY_STORYBOOK_PREFER_PASCAL_CASE_ID: usize = 1184usize;
-const ESLINT_PARITY_STORYBOOK_STATIC_CSF_PROPERTIES_ID: usize = 1185usize;
-const ESLINT_PARITY_STORYBOOK_STORY_EXPORTS_ID: usize = 1186usize;
-const ESLINT_PARITY_STORYBOOK_USE_STORYBOOK_EXPECT_ID: usize = 1187usize;
-const ESLINT_PARITY_STORYBOOK_USE_STORYBOOK_TESTING_LIBRARY_ID: usize = 1188usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_ACCESS_STATE_IN_SETSTATE_ID: usize = 1189usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_ARRAY_INDEX_KEY_ID: usize = 1190usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_COUNT_ID: usize = 1191usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_FOR_EACH_ID: usize = 1192usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_MAP_ID: usize = 1193usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_ONLY_ID: usize = 1194usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_TO_ARRAY_ID: usize = 1195usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_CLASS_COMPONENT_ID: usize = 1196usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_CLONE_ELEMENT_ID: usize = 1197usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_COMPONENT_WILL_MOUNT_ID: usize = 1198usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_COMPONENT_WILL_RECEIVE_PROPS_ID: usize = 1199usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_COMPONENT_WILL_UPDATE_ID: usize = 1200usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_CONTEXT_PROVIDER_ID: usize = 1201usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_CREATE_REF_ID: usize = 1202usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_DIRECT_MUTATION_STATE_ID: usize = 1203usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_DUPLICATE_KEY_ID: usize = 1204usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_FORWARD_REF_ID: usize = 1205usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_MISSING_COMPONENT_DISPLAY_NAME_ID: usize = 1206usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_MISSING_CONTEXT_DISPLAY_NAME_ID: usize = 1207usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_MISSING_KEY_ID: usize = 1208usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_MISUSED_CAPTURE_OWNER_STACK_ID: usize = 1209usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_NESTED_COMPONENT_DEFINITIONS_ID: usize = 1210usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_NESTED_LAZY_COMPONENT_DECLARATIONS_ID: usize = 1211usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_SET_STATE_IN_COMPONENT_DID_MOUNT_ID: usize = 1212usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_SET_STATE_IN_COMPONENT_DID_UPDATE_ID: usize = 1213usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_SET_STATE_IN_COMPONENT_WILL_UPDATE_ID: usize = 1214usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_UNNECESSARY_USE_PREFIX_ID: usize = 1215usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_UNSAFE_COMPONENT_WILL_MOUNT_ID: usize = 1216usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_UNSAFE_COMPONENT_WILL_RECEIVE_PROPS_ID: usize = 1217usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_UNSAFE_COMPONENT_WILL_UPDATE_ID: usize = 1218usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_UNSTABLE_CONTEXT_VALUE_ID: usize = 1219usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_UNSTABLE_DEFAULT_PROPS_ID: usize = 1220usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_UNUSED_CLASS_COMPONENT_MEMBERS_ID: usize = 1221usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_UNUSED_STATE_ID: usize = 1222usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_USE_CONTEXT_ID: usize = 1223usize;
+const ESLINT_PARITY_NEXTJS_NO_HTML_LINK_FOR_PAGES_ID: usize = 1159usize;
+const ESLINT_PARITY_NEXTJS_NO_IMG_ELEMENT_ID: usize = 1160usize;
+const ESLINT_PARITY_NEXTJS_NO_LOCATION_ASSIGN_RELATIVE_DESTINATION_ID: usize = 1161usize;
+const ESLINT_PARITY_NEXTJS_NO_PAGE_CUSTOM_FONT_ID: usize = 1162usize;
+const ESLINT_PARITY_NEXTJS_NO_SCRIPT_COMPONENT_IN_HEAD_ID: usize = 1163usize;
+const ESLINT_PARITY_NEXTJS_NO_STYLED_JSX_IN_DOCUMENT_ID: usize = 1164usize;
+const ESLINT_PARITY_NEXTJS_NO_SYNC_SCRIPTS_ID: usize = 1165usize;
+const ESLINT_PARITY_NEXTJS_NO_TITLE_IN_DOCUMENT_HEAD_ID: usize = 1166usize;
+const ESLINT_PARITY_NEXTJS_NO_TYPOS_ID: usize = 1167usize;
+const ESLINT_PARITY_NEXTJS_NO_UNWANTED_POLYFILLIO_ID: usize = 1168usize;
+const ESLINT_PARITY_SORT_KEYS_CUSTOM_ORDER_EXPORT_OBJECT_KEYS_ID: usize = 1169usize;
+const ESLINT_PARITY_SORT_KEYS_CUSTOM_ORDER_IMPORT_OBJECT_KEYS_ID: usize = 1170usize;
+const ESLINT_PARITY_SORT_KEYS_CUSTOM_ORDER_OBJECT_KEYS_ID: usize = 1171usize;
+const ESLINT_PARITY_SORT_KEYS_CUSTOM_ORDER_TYPE_KEYS_ID: usize = 1172usize;
+const ESLINT_PARITY_SORT_KEYS_FIX_SORT_KEYS_FIX_ID: usize = 1173usize;
+const ESLINT_PARITY_STORYBOOK_AWAIT_INTERACTIONS_ID: usize = 1174usize;
+const ESLINT_PARITY_STORYBOOK_CONTEXT_IN_PLAY_FUNCTION_ID: usize = 1175usize;
+const ESLINT_PARITY_STORYBOOK_CSF_COMPONENT_ID: usize = 1176usize;
+const ESLINT_PARITY_STORYBOOK_DEFAULT_EXPORTS_ID: usize = 1177usize;
+const ESLINT_PARITY_STORYBOOK_HIERARCHY_SEPARATOR_ID: usize = 1178usize;
+const ESLINT_PARITY_STORYBOOK_META_SATISFIES_TYPE_ID: usize = 1179usize;
+const ESLINT_PARITY_STORYBOOK_NO_REDUNDANT_STORY_NAME_ID: usize = 1180usize;
+const ESLINT_PARITY_STORYBOOK_NO_RENDERER_PACKAGES_ID: usize = 1181usize;
+const ESLINT_PARITY_STORYBOOK_NO_STORIES_OF_ID: usize = 1182usize;
+const ESLINT_PARITY_STORYBOOK_NO_TITLE_PROPERTY_IN_META_ID: usize = 1183usize;
+const ESLINT_PARITY_STORYBOOK_NO_UNINSTALLED_ADDONS_ID: usize = 1184usize;
+const ESLINT_PARITY_STORYBOOK_PREFER_PASCAL_CASE_ID: usize = 1185usize;
+const ESLINT_PARITY_STORYBOOK_STATIC_CSF_PROPERTIES_ID: usize = 1186usize;
+const ESLINT_PARITY_STORYBOOK_STORY_EXPORTS_ID: usize = 1187usize;
+const ESLINT_PARITY_STORYBOOK_USE_STORYBOOK_EXPECT_ID: usize = 1188usize;
+const ESLINT_PARITY_STORYBOOK_USE_STORYBOOK_TESTING_LIBRARY_ID: usize = 1189usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_ACCESS_STATE_IN_SETSTATE_ID: usize = 1190usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_ARRAY_INDEX_KEY_ID: usize = 1191usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_COUNT_ID: usize = 1192usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_FOR_EACH_ID: usize = 1193usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_MAP_ID: usize = 1194usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_ONLY_ID: usize = 1195usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_TO_ARRAY_ID: usize = 1196usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_CLASS_COMPONENT_ID: usize = 1197usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_CLONE_ELEMENT_ID: usize = 1198usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_COMPONENT_WILL_MOUNT_ID: usize = 1199usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_COMPONENT_WILL_RECEIVE_PROPS_ID: usize = 1200usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_COMPONENT_WILL_UPDATE_ID: usize = 1201usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_CONTEXT_PROVIDER_ID: usize = 1202usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_CREATE_REF_ID: usize = 1203usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_DIRECT_MUTATION_STATE_ID: usize = 1204usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_DUPLICATE_KEY_ID: usize = 1205usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_FORWARD_REF_ID: usize = 1206usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_MISSING_COMPONENT_DISPLAY_NAME_ID: usize = 1207usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_MISSING_CONTEXT_DISPLAY_NAME_ID: usize = 1208usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_MISSING_KEY_ID: usize = 1209usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_MISUSED_CAPTURE_OWNER_STACK_ID: usize = 1210usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_NESTED_COMPONENT_DEFINITIONS_ID: usize = 1211usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_NESTED_LAZY_COMPONENT_DECLARATIONS_ID: usize = 1212usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_SET_STATE_IN_COMPONENT_DID_MOUNT_ID: usize = 1213usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_SET_STATE_IN_COMPONENT_DID_UPDATE_ID: usize = 1214usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_SET_STATE_IN_COMPONENT_WILL_UPDATE_ID: usize = 1215usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_UNNECESSARY_USE_PREFIX_ID: usize = 1216usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_UNSAFE_COMPONENT_WILL_MOUNT_ID: usize = 1217usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_UNSAFE_COMPONENT_WILL_RECEIVE_PROPS_ID: usize = 1218usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_UNSAFE_COMPONENT_WILL_UPDATE_ID: usize = 1219usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_UNSTABLE_CONTEXT_VALUE_ID: usize = 1220usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_UNSTABLE_DEFAULT_PROPS_ID: usize = 1221usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_UNUSED_CLASS_COMPONENT_MEMBERS_ID: usize = 1222usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_UNUSED_STATE_ID: usize = 1223usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_USE_CONTEXT_ID: usize = 1224usize;
 const UPSTREAM_RULE_COUNT: usize = 889usize;
-static RULE_NAMES: [&str; 1224usize] = [
+static RULE_NAMES: [&str; 1225usize] = [
     ImportConsistentTypeSpecifierStyle::NAME,
     ImportDefault::NAME,
     ImportExport::NAME,
@@ -4709,6 +4711,7 @@ static RULE_NAMES: [&str; 1224usize] = [
     EslintParityNextjsNoDuplicateHead::NAME,
     EslintParityNextjsNoHeadElement::NAME,
     EslintParityNextjsNoHeadImportInDocument::NAME,
+    EslintParityNextjsNoHtmlLinkForPages::NAME,
     EslintParityNextjsNoImgElement::NAME,
     EslintParityNextjsNoLocationAssignRelativeDestination::NAME,
     EslintParityNextjsNoPageCustomFont::NAME,
@@ -6476,6 +6479,9 @@ impl RuleEnum {
             Self::EslintParityNextjsNoHeadElement(_) => ESLINT_PARITY_NEXTJS_NO_HEAD_ELEMENT_ID,
             Self::EslintParityNextjsNoHeadImportInDocument(_) => {
                 ESLINT_PARITY_NEXTJS_NO_HEAD_IMPORT_IN_DOCUMENT_ID
+            }
+            Self::EslintParityNextjsNoHtmlLinkForPages(_) => {
+                ESLINT_PARITY_NEXTJS_NO_HTML_LINK_FOR_PAGES_ID
             }
             Self::EslintParityNextjsNoImgElement(_) => ESLINT_PARITY_NEXTJS_NO_IMG_ELEMENT_ID,
             Self::EslintParityNextjsNoLocationAssignRelativeDestination(_) => {
@@ -8424,6 +8430,9 @@ impl RuleEnum {
             Self::EslintParityNextjsNoHeadImportInDocument(_) => {
                 EslintParityNextjsNoHeadImportInDocument::CATEGORY
             }
+            Self::EslintParityNextjsNoHtmlLinkForPages(_) => {
+                EslintParityNextjsNoHtmlLinkForPages::CATEGORY
+            }
             Self::EslintParityNextjsNoImgElement(_) => EslintParityNextjsNoImgElement::CATEGORY,
             Self::EslintParityNextjsNoLocationAssignRelativeDestination(_) => {
                 EslintParityNextjsNoLocationAssignRelativeDestination::CATEGORY
@@ -10272,6 +10281,9 @@ impl RuleEnum {
             Self::EslintParityNextjsNoHeadElement(_) => EslintParityNextjsNoHeadElement::FIX,
             Self::EslintParityNextjsNoHeadImportInDocument(_) => {
                 EslintParityNextjsNoHeadImportInDocument::FIX
+            }
+            Self::EslintParityNextjsNoHtmlLinkForPages(_) => {
+                EslintParityNextjsNoHtmlLinkForPages::FIX
             }
             Self::EslintParityNextjsNoImgElement(_) => EslintParityNextjsNoImgElement::FIX,
             Self::EslintParityNextjsNoLocationAssignRelativeDestination(_) => {
@@ -12530,6 +12542,9 @@ impl RuleEnum {
             }
             Self::EslintParityNextjsNoHeadImportInDocument(_) => {
                 EslintParityNextjsNoHeadImportInDocument::documentation()
+            }
+            Self::EslintParityNextjsNoHtmlLinkForPages(_) => {
+                EslintParityNextjsNoHtmlLinkForPages::documentation()
             }
             Self::EslintParityNextjsNoImgElement(_) => {
                 EslintParityNextjsNoImgElement::documentation()
@@ -16490,6 +16505,10 @@ impl RuleEnum {
                 EslintParityNextjsNoHeadImportInDocument::config_schema(generator)
                     .or_else(|| EslintParityNextjsNoHeadImportInDocument::schema(generator))
             }
+            Self::EslintParityNextjsNoHtmlLinkForPages(_) => {
+                EslintParityNextjsNoHtmlLinkForPages::config_schema(generator)
+                    .or_else(|| EslintParityNextjsNoHtmlLinkForPages::schema(generator))
+            }
             Self::EslintParityNextjsNoImgElement(_) => {
                 EslintParityNextjsNoImgElement::config_schema(generator)
                     .or_else(|| EslintParityNextjsNoImgElement::schema(generator))
@@ -18336,6 +18355,9 @@ impl RuleEnum {
             Self::EslintParityNextjsNoHeadElement(_) => EslintParityNextjsNoHeadElement::PLUGIN,
             Self::EslintParityNextjsNoHeadImportInDocument(_) => {
                 EslintParityNextjsNoHeadImportInDocument::PLUGIN
+            }
+            Self::EslintParityNextjsNoHtmlLinkForPages(_) => {
+                EslintParityNextjsNoHtmlLinkForPages::PLUGIN
             }
             Self::EslintParityNextjsNoImgElement(_) => EslintParityNextjsNoImgElement::PLUGIN,
             Self::EslintParityNextjsNoLocationAssignRelativeDestination(_) => {
@@ -20223,6 +20245,11 @@ impl RuleEnum {
                     )?,
                 ))
             }
+            Self::EslintParityNextjsNoHtmlLinkForPages(_) => {
+                Ok(Self::EslintParityNextjsNoHtmlLinkForPages(
+                    EslintParityNextjsNoHtmlLinkForPages::from_configuration(value)?,
+                ))
+            }
             Self::EslintParitySortKeysCustomOrderExportObjectKeys(_) => {
                 Ok(Self::EslintParitySortKeysCustomOrderExportObjectKeys(
                     EslintParitySortKeysCustomOrderExportObjectKeys::from_configuration(value)?,
@@ -21508,6 +21535,7 @@ impl RuleEnum {
             Self::EslintParityNextjsNoDuplicateHead(rule) => rule.run(node, ctx),
             Self::EslintParityNextjsNoHeadElement(rule) => rule.run(node, ctx),
             Self::EslintParityNextjsNoHeadImportInDocument(rule) => rule.run(node, ctx),
+            Self::EslintParityNextjsNoHtmlLinkForPages(rule) => rule.run(node, ctx),
             Self::EslintParityNextjsNoImgElement(rule) => rule.run(node, ctx),
             Self::EslintParityNextjsNoLocationAssignRelativeDestination(rule) => {
                 rule.run(node, ctx)
@@ -22801,6 +22829,7 @@ impl RuleEnum {
             Self::EslintParityNextjsNoDuplicateHead(rule) => rule.run_once(ctx),
             Self::EslintParityNextjsNoHeadElement(rule) => rule.run_once(ctx),
             Self::EslintParityNextjsNoHeadImportInDocument(rule) => rule.run_once(ctx),
+            Self::EslintParityNextjsNoHtmlLinkForPages(rule) => rule.run_once(ctx),
             Self::EslintParityNextjsNoImgElement(rule) => rule.run_once(ctx),
             Self::EslintParityNextjsNoLocationAssignRelativeDestination(rule) => rule.run_once(ctx),
             Self::EslintParityNextjsNoPageCustomFont(rule) => rule.run_once(ctx),
@@ -24114,6 +24143,7 @@ impl RuleEnum {
             Self::EslintParityNextjsNoDuplicateHead(rule) => rule.should_run(ctx),
             Self::EslintParityNextjsNoHeadElement(rule) => rule.should_run(ctx),
             Self::EslintParityNextjsNoHeadImportInDocument(rule) => rule.should_run(ctx),
+            Self::EslintParityNextjsNoHtmlLinkForPages(rule) => rule.should_run(ctx),
             Self::EslintParityNextjsNoImgElement(rule) => rule.should_run(ctx),
             Self::EslintParityNextjsNoLocationAssignRelativeDestination(rule) => {
                 rule.should_run(ctx)
@@ -25906,6 +25936,9 @@ impl RuleEnum {
             Self::EslintParityNextjsNoHeadElement(_) => EslintParityNextjsNoHeadElement::FLAGS,
             Self::EslintParityNextjsNoHeadImportInDocument(_) => {
                 EslintParityNextjsNoHeadImportInDocument::FLAGS
+            }
+            Self::EslintParityNextjsNoHtmlLinkForPages(_) => {
+                EslintParityNextjsNoHtmlLinkForPages::FLAGS
             }
             Self::EslintParityNextjsNoImgElement(_) => EslintParityNextjsNoImgElement::FLAGS,
             Self::EslintParityNextjsNoLocationAssignRelativeDestination(_) => {
@@ -27860,6 +27893,9 @@ impl RuleEnum {
             Self::EslintParityNextjsNoHeadImportInDocument(_) => {
                 EslintParityNextjsNoHeadImportInDocument::VERSION
             }
+            Self::EslintParityNextjsNoHtmlLinkForPages(_) => {
+                EslintParityNextjsNoHtmlLinkForPages::VERSION
+            }
             Self::EslintParityNextjsNoImgElement(_) => EslintParityNextjsNoImgElement::VERSION,
             Self::EslintParityNextjsNoLocationAssignRelativeDestination(_) => {
                 EslintParityNextjsNoLocationAssignRelativeDestination::VERSION
@@ -29714,6 +29750,9 @@ impl RuleEnum {
             Self::EslintParityNextjsNoHeadImportInDocument(_) => {
                 EslintParityNextjsNoHeadImportInDocument::INFO
             }
+            Self::EslintParityNextjsNoHtmlLinkForPages(_) => {
+                EslintParityNextjsNoHtmlLinkForPages::INFO
+            }
             Self::EslintParityNextjsNoImgElement(_) => EslintParityNextjsNoImgElement::INFO,
             Self::EslintParityNextjsNoLocationAssignRelativeDestination(_) => {
                 EslintParityNextjsNoLocationAssignRelativeDestination::INFO
@@ -31087,6 +31126,7 @@ impl RuleEnum {
             Self::EslintParityNextjsNoDuplicateHead(rule) => rule.types_info(),
             Self::EslintParityNextjsNoHeadElement(rule) => rule.types_info(),
             Self::EslintParityNextjsNoHeadImportInDocument(rule) => rule.types_info(),
+            Self::EslintParityNextjsNoHtmlLinkForPages(rule) => rule.types_info(),
             Self::EslintParityNextjsNoImgElement(rule) => rule.types_info(),
             Self::EslintParityNextjsNoLocationAssignRelativeDestination(rule) => rule.types_info(),
             Self::EslintParityNextjsNoPageCustomFont(rule) => rule.types_info(),
@@ -32339,6 +32379,7 @@ impl RuleEnum {
             Self::EslintParityNextjsNoDuplicateHead(rule) => rule.run_info(),
             Self::EslintParityNextjsNoHeadElement(rule) => rule.run_info(),
             Self::EslintParityNextjsNoHeadImportInDocument(rule) => rule.run_info(),
+            Self::EslintParityNextjsNoHtmlLinkForPages(rule) => rule.run_info(),
             Self::EslintParityNextjsNoImgElement(rule) => rule.run_info(),
             Self::EslintParityNextjsNoLocationAssignRelativeDestination(rule) => rule.run_info(),
             Self::EslintParityNextjsNoPageCustomFont(rule) => rule.run_info(),
@@ -34129,6 +34170,9 @@ pub static ESLINT_PARITY_RULES: std::sync::LazyLock<Vec<RuleEnum>> =
             RuleEnum::EslintParityNextjsNoHeadImportInDocument(
                 EslintParityNextjsNoHeadImportInDocument::default(),
             ),
+            RuleEnum::EslintParityNextjsNoHtmlLinkForPages(
+                EslintParityNextjsNoHtmlLinkForPages::default(),
+            ),
             RuleEnum::EslintParityNextjsNoImgElement(EslintParityNextjsNoImgElement::default()),
             RuleEnum::EslintParityNextjsNoLocationAssignRelativeDestination(
                 EslintParityNextjsNoLocationAssignRelativeDestination::default(),
@@ -34863,6 +34907,8 @@ pub use crate::eslint_parity::rules::nextjs::no_duplicate_head::NoDuplicateHead 
 pub use crate::eslint_parity::rules::nextjs::no_head_element::NoHeadElement as EslintParityNextjsNoHeadElement;
 #[rustfmt::skip]
 pub use crate::eslint_parity::rules::nextjs::no_head_import_in_document::NoHeadImportInDocument as EslintParityNextjsNoHeadImportInDocument;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::nextjs::no_html_link_for_pages::NoHtmlLinkForPages as EslintParityNextjsNoHtmlLinkForPages;
 #[rustfmt::skip]
 pub use crate::eslint_parity::rules::nextjs::no_img_element::NoImgElement as EslintParityNextjsNoImgElement;
 #[rustfmt::skip]
