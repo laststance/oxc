@@ -95,6 +95,7 @@ pub(crate) mod eslint {
     pub mod no_dupe_else_if;
     pub mod no_dupe_keys;
     pub mod no_duplicate_case;
+    pub mod no_duplicate_imports;
     pub mod no_empty_pattern;
     pub mod no_empty_static_block;
     pub mod no_eq_null;
