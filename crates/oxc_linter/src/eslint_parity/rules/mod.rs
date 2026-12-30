@@ -250,6 +250,7 @@ pub(crate) mod nextjs {
 }
 pub(crate) mod react_you_might_not_need_an_effect {
     pub mod no_external_store_subscription;
+    pub mod no_reset_all_state_on_prop_change;
 }
 pub(crate) mod sort_keys_custom_order {
     pub mod export_object_keys;

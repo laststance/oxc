@@ -1,0 +1,20 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+5:11-9:23 Avoid resetting all state when the prop `userId` changes. Instead, add `key={userId}` where the parent renders `ProfilePage`.
+7:11-10:23 Avoid resetting all state when the prop `userId` changes. Instead, add `key={userId}` where the parent renders `ProfilePage`.
+6:3-6:40 Avoid resetting all state when the prop `user` changes. Instead, add `key={user}` where the parent renders `A`.
+5:11-7:32 Avoid resetting all state when the prop `userId` changes. Instead, add `key={userId}` where the parent renders `ProfilePage`.
+5:11-7:23 Avoid resetting all state when the prop `userId` changes. Instead, add `key={userId}` where the parent renders `ProfilePage`.
+7:11-10:23 Avoid resetting all state when the prop `userId` changes. Instead, add `key={userId}` where the parent renders `ProfilePage`.
+4:3-4:54 Avoid resetting all state when the prop `user.id` changes. Instead, add `key={user.id}` where the parent renders `A`.
+5:3-5:66 Avoid resetting all state when the prop `user?.id` changes. Instead, add `key={user?.id}` where the parent renders `A`.
+6:3-6:62 Avoid resetting all state when the prop `user!.id` changes. Instead, add `key={user!.id}` where the parent renders `A`.
+5:11-8:23 Avoid resetting all state when the prop `userId` changes. Instead, add `key={userId}` where the parent renders `ProfilePage`.
+5:11-7:24 Avoid resetting all state when the prop `user.id` changes. Instead, add `key={user.id}` where the parent renders `ProfilePage`.
+7:11-9:23 Avoid resetting all state when the prop `userId` changes. Instead, add `key={userId}` where the parent renders `ProfilePage`.
+12:3-12:43 Avoid resetting all state when the prop `user` changes. Instead, add `key={user}` where the parent renders `C`.
+6:11-8:23 Avoid resetting all state when the prop `userId` changes. Instead, add `key={userId}` where the parent renders `ProfilePage`.
+5:11-7:22 Avoid resetting all state when the prop `items` changes. Instead, add `key={items}` where the parent renders `List`.
+6:11-9:23 Avoid resetting all state when the prop `userId` changes. Instead, add `key={userId}` where the parent renders `ProfilePage`.
+5:9-7:22 Avoid resetting all state when the prop `user.id` changes. Instead, add `key={user.id}` where the parent renders `ProfilePage`.

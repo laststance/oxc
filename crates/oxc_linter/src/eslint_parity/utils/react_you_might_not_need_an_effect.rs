@@ -16,7 +16,7 @@ use oxc_ast::{
 };
 use oxc_semantic::{AstNodes, NodeId};
 use oxc_span::{GetSpan, Span};
-use oxc_syntax::operator::UnaryOperator;
+use oxc_syntax::operator::{LogicalOperator, UnaryOperator};
 
 use crate::{
     context::LintContext,
@@ -294,6 +294,11 @@ impl<'c, 'a> EffectAnalysis<'c, 'a> {
         &self.scopes().references[reference]
     }
 
+    /// Identifier of a reference.
+    pub fn node(&self, reference: ReferenceIndex) -> NodeId {
+        self.reference(reference).identifier.node
+    }
+
     /// Name of the identifier of a reference.
     pub fn name(&self, reference: ReferenceIndex) -> &'a str {
         self.reference(reference).identifier.name
@@ -320,7 +325,7 @@ impl<'c, 'a> EffectAnalysis<'c, 'a> {
     }
 
     /// `getDownstreamRefs`: the references in a node, in the order of the tree.
-    fn get_downstream_refs(&self, node: NodeId) -> impl Iterator<Item = ReferenceIndex> + 'c {
+    pub fn get_downstream_refs(&self, node: NodeId) -> impl Iterator<Item = ReferenceIndex> + 'c {
         let identifiers = &self.index.identifiers;
         let references = &self.scopes().references;
         let span = self.nodes.kind(node).span();
@@ -427,7 +432,7 @@ impl<'c, 'a> EffectAnalysis<'c, 'a> {
 
     /// `getCallExpr`: the call that a reference is the callee of, as in `fn()` or `obj.fn()`.
     pub fn get_call_expr(&self, reference: ReferenceIndex) -> Option<&'a CallExpression<'a>> {
-        let mut node = self.reference(reference).identifier.node;
+        let mut node = self.node(reference);
         loop {
             let parent = self.parent(node);
             match self.nodes.kind(parent) {
@@ -444,7 +449,7 @@ impl<'c, 'a> EffectAnalysis<'c, 'a> {
 
     /// `getReadExpression`: the longest member access or call that starts with a reference.
     fn get_read_expression(&self, reference: ReferenceIndex) -> NodeId {
-        let mut node = self.reference(reference).identifier.node;
+        let mut node = self.node(reference);
         loop {
             let parent = self.parent(node);
             let kind = self.nodes.kind(parent);
@@ -533,7 +538,7 @@ impl<'c, 'a> EffectAnalysis<'c, 'a> {
 
     /// Whether a reference in an effect belongs to code that runs together with the effect.
     pub fn is_synchronous_in(&self, reference: ReferenceIndex, effect: &Effect) -> bool {
-        self.is_synchronous(self.reference(reference).identifier.node, effect.function)
+        self.is_synchronous(self.node(reference), effect.function)
     }
 
     /// `isCallResult`: whether a variable holds what a call returned.
@@ -555,7 +560,7 @@ impl<'c, 'a> EffectAnalysis<'c, 'a> {
     /// Whether a reference is the value of a `const`, such as `props.onChange` in
     /// `const { a } = props.onChange`.
     fn is_alias_ref(&self, reference: ReferenceIndex) -> bool {
-        let mut node = self.reference(reference).identifier.node;
+        let mut node = self.node(reference);
         loop {
             let parent = self.parent(node);
             let kind = self.nodes.kind(parent);
@@ -605,8 +610,7 @@ impl<'c, 'a> EffectAnalysis<'c, 'a> {
                     .is_some_and(|call| runs_with_its_function(call.node_id()) == Some(true));
                 let is_link = is_called
                     || (self.is_alias_ref(link)
-                        && runs_with_its_function(self.reference(link).identifier.node)
-                            != Some(false));
+                        && runs_with_its_function(self.node(link)) != Some(false));
                 if is_link {
                     chain.push(link);
                 }
@@ -775,7 +779,7 @@ impl<'c, 'a> EffectAnalysis<'c, 'a> {
             self.get_ref(declarator.id.node_id()).and_then(|reference| self.resolved(reference));
         variable.is_some_and(|variable| {
             self.scopes().variables[variable].references.iter().any(|reference| {
-                let node = self.reference(*reference).identifier.node;
+                let node = self.node(*reference);
                 let argument = self.get_outermost_wrapper(node);
                 let AstKind::CallExpression(call) = self.nodes.kind(self.parent(argument)) else {
                     return false;
@@ -925,7 +929,7 @@ impl<'c, 'a> EffectAnalysis<'c, 'a> {
 
     /// `isRefCurrent`: whether the code reads `current` of a reference, or of a member of it.
     fn is_ref_current(&self, reference: ReferenceIndex) -> bool {
-        let mut node = self.reference(reference).identifier.node;
+        let mut node = self.node(reference);
         loop {
             let wrapper = self.get_outermost_wrapper(node);
             let parent = self.parent(wrapper);
@@ -1134,5 +1138,147 @@ impl<'c, 'a> EffectAnalysis<'c, 'a> {
             })
         });
         setters
+    }
+
+    /// Everything that the dependencies of an effect come from.
+    pub fn dependency_refs(&self, effect: &Effect) -> Vec<ReferenceIndex> {
+        let upstream = |reference: &ReferenceIndex| self.get_upstream_refs(*reference);
+        effect.deps_refs.iter().flat_map(upstream).collect()
+    }
+
+    /// References in an effect that call a prop while it runs.
+    pub fn synchronous_prop_calls(&self, effect: &Effect) -> impl Iterator<Item = ReferenceIndex> {
+        effect.fn_refs.iter().copied().filter(|reference| {
+            self.is_synchronous_in(*reference, effect) && self.is_prop_call(*reference)
+        })
+    }
+
+    /// `getSynchronousFunctions`: the function of an effect, and those that it calls.
+    pub fn get_synchronous_functions(&self, effect: &Effect) -> Vec<NodeId> {
+        let mut functions = vec![effect.function];
+        for reference in &effect.fn_refs {
+            if !self.is_synchronous_in(*reference, effect) {
+                continue;
+            }
+            for link in self.get_synchronous_call_chain(*reference).iter() {
+                for function in
+                    self.defs(*link).iter().filter_map(|def| self.get_function_node(def))
+                {
+                    if !functions.contains(&function) {
+                        functions.push(function);
+                    }
+                }
+            }
+        }
+        functions
+    }
+
+    /// `getGuardTests`: conditions that decide whether an effect does something.
+    ///
+    /// These are the tests of `if` without `else`, and `a` in the statement `a && b()`.
+    pub fn get_guard_tests(&self, function: NodeId) -> Vec<NodeId> {
+        let mut tests = Vec::new();
+        for (node, kind) in self.descendants(function) {
+            match kind {
+                AstKind::IfStatement(statement) if statement.alternate.is_none() => {
+                    tests.push(statement.test.node_id());
+                }
+                AstKind::LogicalExpression(logical)
+                    if matches!(logical.operator, LogicalOperator::And | LogicalOperator::Or) =>
+                {
+                    let parent = self.parent(node);
+                    // The value of the expression goes nowhere
+                    if parent == function
+                        || matches!(self.nodes.kind(parent), AstKind::ExpressionStatement(_))
+                    {
+                        tests.push(logical.left.node_id());
+                    }
+                }
+                _ => {}
+            }
+        }
+        tests
+    }
+
+    /// Nodes in a node, itself included, in the order of the tree.
+    fn descendants(&self, node: NodeId) -> impl Iterator<Item = (NodeId, AstKind<'a>)> + 'c {
+        let nodes = self.nodes;
+        let span = nodes.kind(node).span();
+        (node.index()..nodes.len())
+            .map(NodeId::from_usize)
+            .map(move |node| (node, nodes.kind(node)))
+            // Ids count up in the order of the tree, so what follows is outside
+            .take_while(move |(_, kind)| span.contains_inclusive(kind.span()))
+    }
+
+    /// `findPropUsedToResetAllState`: the prop in the dependencies of an effect that sets every
+    /// state of its component to the first value.
+    pub fn find_prop_used_to_reset_all_state(&self, effect: &Effect) -> Option<Cow<'a, str>> {
+        let setters: Vec<_> = self.synchronous_state_setters(effect).collect();
+        if setters.is_empty()
+            || !setters.iter().all(|setter| self.is_set_state_to_initial_value(*setter))
+        {
+            return None;
+        }
+        let states: FxHashSet<_> =
+            setters.iter().filter_map(|setter| self.get_use_state_declarator(*setter)).collect();
+        let component = self.find_enclosing_component_or_hook(effect.node)?;
+        let state_calls = self
+            .descendants(component)
+            .filter(|(node, _)| self.is_use_state(*node) || self.is_use_reducer(*node))
+            .count();
+        if states.len() != state_calls {
+            return None;
+        }
+        effect.deps_refs.iter().find_map(|dependency| {
+            let upstream = self.get_upstream_refs(*dependency);
+            let trigger = upstream.into_iter().find(|reference| self.is_prop(*reference))?;
+            Some(if trigger == *dependency {
+                Cow::Owned(self.format_reference(*dependency))
+            } else {
+                Cow::Borrowed(self.name(trigger))
+            })
+        })
+    }
+
+    /// `isParameterIdentifier`: whether a function passes on what it got.
+    fn is_parameter_identifier(&self, node: NodeId) -> bool {
+        self.get_ref(unwrap_expression(self.nodes, node)).is_some_and(|reference| {
+            self.defs(reference).iter().any(|def| def.kind == DefinitionKind::Parameter)
+        })
+    }
+
+    /// `isSetStateToInitialValue`: whether a setter writes the same code that `useState` got.
+    fn is_set_state_to_initial_value(&self, setter: ReferenceIndex) -> bool {
+        // The innermost call has the value, unless it only passes on what its function got
+        let chain = self.get_synchronous_call_chain(setter);
+        let mut calls = chain
+            .iter()
+            .rev()
+            .filter(|link| self.is_state_setter_call(**link))
+            .filter_map(|link| self.get_call_expr(*link));
+        let Some(mut call) = calls.next().or_else(|| self.get_call_expr(setter)) else {
+            return false;
+        };
+        while let Some(argument) = call.arguments.first()
+            && self.is_parameter_identifier(argument.node_id())
+            && let Some(outer) = calls.next()
+        {
+            call = outer;
+        }
+        let Some(declarator) = self.get_use_state_declarator(setter) else { return false };
+        let AstKind::VariableDeclarator(declarator) = self.nodes.kind(declarator) else {
+            return false;
+        };
+        let Some(init) = &declarator.init else { return false };
+        let init = unwrap_expression(self.nodes, init.node_id());
+        let AstKind::CallExpression(use_state) = self.nodes.kind(init) else { return false };
+        // No argument is the same as `undefined`
+        let value = |call: &CallExpression<'a>| {
+            call.arguments.first().map_or("undefined", |argument| {
+                self.text(unwrap_expression(self.nodes, argument.node_id()))
+            })
+        };
+        value(call) == value(use_state)
     }
 }

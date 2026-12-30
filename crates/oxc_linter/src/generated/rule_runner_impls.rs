@@ -7330,6 +7330,11 @@ impl RuleRunner for crate::eslint_parity::rules::react_you_might_not_need_an_eff
     const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::RunOnce;
 }
 
+impl RuleRunner for crate::eslint_parity::rules::react_you_might_not_need_an_effect::no_reset_all_state_on_prop_change::NoResetAllStateOnPropChange {
+    const NODE_TYPES: Option<&AstTypesBitset> = None;
+    const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::RunOnce;
+}
+
 impl RuleRunner
     for crate::eslint_parity::rules::sort_keys_custom_order::export_object_keys::ExportObjectKeys
 {
