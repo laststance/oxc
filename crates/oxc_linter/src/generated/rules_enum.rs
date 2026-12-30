@@ -47,6 +47,8 @@ pub use crate::eslint_parity::rules::eslint_react::no_unsafe_component_will_rece
 pub use crate::eslint_parity::rules::eslint_react::no_unsafe_component_will_receive_props::NoUnsafeComponentWillReceiveProps as EslintParityEslintReactXNoUnsafeComponentWillReceiveProps;
 pub use crate::eslint_parity::rules::eslint_react::no_unsafe_component_will_update::NoUnsafeComponentWillUpdate as EslintParityEslintReactNoUnsafeComponentWillUpdate;
 pub use crate::eslint_parity::rules::eslint_react::no_unsafe_component_will_update::NoUnsafeComponentWillUpdate as EslintParityEslintReactXNoUnsafeComponentWillUpdate;
+pub use crate::eslint_parity::rules::eslint_react::no_unused_state::NoUnusedState as EslintParityEslintReactNoUnusedState;
+pub use crate::eslint_parity::rules::eslint_react::no_unused_state::NoUnusedState as EslintParityEslintReactXNoUnusedState;
 pub use crate::eslint_parity::rules::eslint_react::no_use_context::NoUseContext as EslintParityEslintReactNoUseContext;
 pub use crate::eslint_parity::rules::eslint_react::no_use_context::NoUseContext as EslintParityEslintReactXNoUseContext;
 #[cfg(feature = "ruledocs")]
@@ -1884,6 +1886,7 @@ pub enum RuleEnum {
     EslintParityEslintReactNoUnsafeComponentWillUpdate(
         EslintParityEslintReactNoUnsafeComponentWillUpdate,
     ),
+    EslintParityEslintReactNoUnusedState(EslintParityEslintReactNoUnusedState),
     EslintParityEslintReactNoUseContext(EslintParityEslintReactNoUseContext),
     EslintParityEslintReactXNoAccessStateInSetstate(
         EslintParityEslintReactXNoAccessStateInSetstate,
@@ -1920,6 +1923,7 @@ pub enum RuleEnum {
     EslintParityEslintReactXNoUnsafeComponentWillUpdate(
         EslintParityEslintReactXNoUnsafeComponentWillUpdate,
     ),
+    EslintParityEslintReactXNoUnusedState(EslintParityEslintReactXNoUnusedState),
     EslintParityEslintReactXNoUseContext(EslintParityEslintReactXNoUseContext),
 }
 const IMPORT_CONSISTENT_TYPE_SPECIFIER_STYLE_ID: usize = 0usize;
@@ -2832,28 +2836,30 @@ const ESLINT_PARITY_ESLINT_REACT_NO_SET_STATE_IN_COMPONENT_WILL_UPDATE_ID: usize
 const ESLINT_PARITY_ESLINT_REACT_NO_UNSAFE_COMPONENT_WILL_MOUNT_ID: usize = 907usize;
 const ESLINT_PARITY_ESLINT_REACT_NO_UNSAFE_COMPONENT_WILL_RECEIVE_PROPS_ID: usize = 908usize;
 const ESLINT_PARITY_ESLINT_REACT_NO_UNSAFE_COMPONENT_WILL_UPDATE_ID: usize = 909usize;
-const ESLINT_PARITY_ESLINT_REACT_NO_USE_CONTEXT_ID: usize = 910usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_ACCESS_STATE_IN_SETSTATE_ID: usize = 911usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_COUNT_ID: usize = 912usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_FOR_EACH_ID: usize = 913usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_MAP_ID: usize = 914usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_ONLY_ID: usize = 915usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_TO_ARRAY_ID: usize = 916usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_CLASS_COMPONENT_ID: usize = 917usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_CLONE_ELEMENT_ID: usize = 918usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_COMPONENT_WILL_MOUNT_ID: usize = 919usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_COMPONENT_WILL_RECEIVE_PROPS_ID: usize = 920usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_COMPONENT_WILL_UPDATE_ID: usize = 921usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_CREATE_REF_ID: usize = 922usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_DIRECT_MUTATION_STATE_ID: usize = 923usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_SET_STATE_IN_COMPONENT_DID_MOUNT_ID: usize = 924usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_SET_STATE_IN_COMPONENT_DID_UPDATE_ID: usize = 925usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_SET_STATE_IN_COMPONENT_WILL_UPDATE_ID: usize = 926usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_UNSAFE_COMPONENT_WILL_MOUNT_ID: usize = 927usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_UNSAFE_COMPONENT_WILL_RECEIVE_PROPS_ID: usize = 928usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_UNSAFE_COMPONENT_WILL_UPDATE_ID: usize = 929usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_USE_CONTEXT_ID: usize = 930usize;
-static RULE_NAMES: [&str; 931usize] = [
+const ESLINT_PARITY_ESLINT_REACT_NO_UNUSED_STATE_ID: usize = 910usize;
+const ESLINT_PARITY_ESLINT_REACT_NO_USE_CONTEXT_ID: usize = 911usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_ACCESS_STATE_IN_SETSTATE_ID: usize = 912usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_COUNT_ID: usize = 913usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_FOR_EACH_ID: usize = 914usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_MAP_ID: usize = 915usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_ONLY_ID: usize = 916usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_TO_ARRAY_ID: usize = 917usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_CLASS_COMPONENT_ID: usize = 918usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_CLONE_ELEMENT_ID: usize = 919usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_COMPONENT_WILL_MOUNT_ID: usize = 920usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_COMPONENT_WILL_RECEIVE_PROPS_ID: usize = 921usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_COMPONENT_WILL_UPDATE_ID: usize = 922usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_CREATE_REF_ID: usize = 923usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_DIRECT_MUTATION_STATE_ID: usize = 924usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_SET_STATE_IN_COMPONENT_DID_MOUNT_ID: usize = 925usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_SET_STATE_IN_COMPONENT_DID_UPDATE_ID: usize = 926usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_SET_STATE_IN_COMPONENT_WILL_UPDATE_ID: usize = 927usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_UNSAFE_COMPONENT_WILL_MOUNT_ID: usize = 928usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_UNSAFE_COMPONENT_WILL_RECEIVE_PROPS_ID: usize = 929usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_UNSAFE_COMPONENT_WILL_UPDATE_ID: usize = 930usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_UNUSED_STATE_ID: usize = 931usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_USE_CONTEXT_ID: usize = 932usize;
+static RULE_NAMES: [&str; 933usize] = [
     ImportConsistentTypeSpecifierStyle::NAME,
     ImportDefault::NAME,
     ImportExport::NAME,
@@ -3764,6 +3770,7 @@ static RULE_NAMES: [&str; 931usize] = [
     EslintParityEslintReactNoUnsafeComponentWillMount::NAME,
     EslintParityEslintReactNoUnsafeComponentWillReceiveProps::NAME,
     EslintParityEslintReactNoUnsafeComponentWillUpdate::NAME,
+    EslintParityEslintReactNoUnusedState::NAME,
     EslintParityEslintReactNoUseContext::NAME,
     "x-no-access-state-in-setstate",
     "x-no-children-count",
@@ -3784,6 +3791,7 @@ static RULE_NAMES: [&str; 931usize] = [
     "x-no-unsafe-component-will-mount",
     "x-no-unsafe-component-will-receive-props",
     "x-no-unsafe-component-will-update",
+    "x-no-unused-state",
     "x-no-use-context",
 ];
 impl RuleEnum {
@@ -4881,6 +4889,9 @@ impl RuleEnum {
             Self::EslintParityEslintReactNoUnsafeComponentWillUpdate(_) => {
                 ESLINT_PARITY_ESLINT_REACT_NO_UNSAFE_COMPONENT_WILL_UPDATE_ID
             }
+            Self::EslintParityEslintReactNoUnusedState(_) => {
+                ESLINT_PARITY_ESLINT_REACT_NO_UNUSED_STATE_ID
+            }
             Self::EslintParityEslintReactNoUseContext(_) => {
                 ESLINT_PARITY_ESLINT_REACT_NO_USE_CONTEXT_ID
             }
@@ -4940,6 +4951,9 @@ impl RuleEnum {
             }
             Self::EslintParityEslintReactXNoUnsafeComponentWillUpdate(_) => {
                 ESLINT_PARITY_ESLINT_REACT_X_NO_UNSAFE_COMPONENT_WILL_UPDATE_ID
+            }
+            Self::EslintParityEslintReactXNoUnusedState(_) => {
+                ESLINT_PARITY_ESLINT_REACT_X_NO_UNUSED_STATE_ID
             }
             Self::EslintParityEslintReactXNoUseContext(_) => {
                 ESLINT_PARITY_ESLINT_REACT_X_NO_USE_CONTEXT_ID
@@ -6091,6 +6105,9 @@ impl RuleEnum {
             Self::EslintParityEslintReactNoUnsafeComponentWillUpdate(_) => {
                 EslintParityEslintReactNoUnsafeComponentWillUpdate::CATEGORY
             }
+            Self::EslintParityEslintReactNoUnusedState(_) => {
+                EslintParityEslintReactNoUnusedState::CATEGORY
+            }
             Self::EslintParityEslintReactNoUseContext(_) => {
                 EslintParityEslintReactNoUseContext::CATEGORY
             }
@@ -6150,6 +6167,9 @@ impl RuleEnum {
             }
             Self::EslintParityEslintReactXNoUnsafeComponentWillUpdate(_) => {
                 EslintParityEslintReactXNoUnsafeComponentWillUpdate::CATEGORY
+            }
+            Self::EslintParityEslintReactXNoUnusedState(_) => {
+                EslintParityEslintReactXNoUnusedState::CATEGORY
             }
             Self::EslintParityEslintReactXNoUseContext(_) => {
                 EslintParityEslintReactXNoUseContext::CATEGORY
@@ -7229,6 +7249,9 @@ impl RuleEnum {
             Self::EslintParityEslintReactNoUnsafeComponentWillUpdate(_) => {
                 EslintParityEslintReactNoUnsafeComponentWillUpdate::FIX
             }
+            Self::EslintParityEslintReactNoUnusedState(_) => {
+                EslintParityEslintReactNoUnusedState::FIX
+            }
             Self::EslintParityEslintReactNoUseContext(_) => {
                 EslintParityEslintReactNoUseContext::FIX
             }
@@ -7288,6 +7311,9 @@ impl RuleEnum {
             }
             Self::EslintParityEslintReactXNoUnsafeComponentWillUpdate(_) => {
                 EslintParityEslintReactXNoUnsafeComponentWillUpdate::FIX
+            }
+            Self::EslintParityEslintReactXNoUnusedState(_) => {
+                EslintParityEslintReactXNoUnusedState::FIX
             }
             Self::EslintParityEslintReactXNoUseContext(_) => {
                 EslintParityEslintReactXNoUseContext::FIX
@@ -8665,6 +8691,9 @@ impl RuleEnum {
             Self::EslintParityEslintReactNoUnsafeComponentWillUpdate(_) => {
                 EslintParityEslintReactNoUnsafeComponentWillUpdate::documentation()
             }
+            Self::EslintParityEslintReactNoUnusedState(_) => {
+                EslintParityEslintReactNoUnusedState::documentation()
+            }
             Self::EslintParityEslintReactNoUseContext(_) => {
                 EslintParityEslintReactNoUseContext::documentation()
             }
@@ -8724,6 +8753,9 @@ impl RuleEnum {
             }
             Self::EslintParityEslintReactXNoUnsafeComponentWillUpdate(_) => {
                 EslintParityEslintReactXNoUnsafeComponentWillUpdate::documentation()
+            }
+            Self::EslintParityEslintReactXNoUnusedState(_) => {
+                EslintParityEslintReactXNoUnusedState::documentation()
             }
             Self::EslintParityEslintReactXNoUseContext(_) => {
                 EslintParityEslintReactXNoUseContext::documentation()
@@ -11394,6 +11426,10 @@ impl RuleEnum {
                         EslintParityEslintReactNoUnsafeComponentWillUpdate::schema(generator)
                     })
             }
+            Self::EslintParityEslintReactNoUnusedState(_) => {
+                EslintParityEslintReactNoUnusedState::config_schema(generator)
+                    .or_else(|| EslintParityEslintReactNoUnusedState::schema(generator))
+            }
             Self::EslintParityEslintReactNoUseContext(_) => {
                 EslintParityEslintReactNoUseContext::config_schema(generator)
                     .or_else(|| EslintParityEslintReactNoUseContext::schema(generator))
@@ -11487,6 +11523,10 @@ impl RuleEnum {
                     .or_else(|| {
                         EslintParityEslintReactXNoUnsafeComponentWillUpdate::schema(generator)
                     })
+            }
+            Self::EslintParityEslintReactXNoUnusedState(_) => {
+                EslintParityEslintReactXNoUnusedState::config_schema(generator)
+                    .or_else(|| EslintParityEslintReactXNoUnusedState::schema(generator))
             }
             Self::EslintParityEslintReactXNoUseContext(_) => {
                 EslintParityEslintReactXNoUseContext::config_schema(generator)
@@ -12446,6 +12486,9 @@ impl RuleEnum {
             Self::EslintParityEslintReactNoUnsafeComponentWillUpdate(_) => {
                 EslintParityEslintReactNoUnsafeComponentWillUpdate::PLUGIN
             }
+            Self::EslintParityEslintReactNoUnusedState(_) => {
+                EslintParityEslintReactNoUnusedState::PLUGIN
+            }
             Self::EslintParityEslintReactNoUseContext(_) => {
                 EslintParityEslintReactNoUseContext::PLUGIN
             }
@@ -12505,6 +12548,9 @@ impl RuleEnum {
             }
             Self::EslintParityEslintReactXNoUnsafeComponentWillUpdate(_) => {
                 EslintParityEslintReactXNoUnsafeComponentWillUpdate::PLUGIN
+            }
+            Self::EslintParityEslintReactXNoUnusedState(_) => {
+                EslintParityEslintReactXNoUnusedState::PLUGIN
             }
             Self::EslintParityEslintReactXNoUseContext(_) => {
                 EslintParityEslintReactXNoUseContext::PLUGIN
@@ -14589,6 +14635,7 @@ impl RuleEnum {
                 rule.run(node, ctx)
             }
             Self::EslintParityEslintReactNoUnsafeComponentWillUpdate(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintReactNoUnusedState(rule) => rule.run(node, ctx),
             Self::EslintParityEslintReactNoUseContext(rule) => rule.run(node, ctx),
             Self::EslintParityEslintReactXNoAccessStateInSetstate(rule) => rule.run(node, ctx),
             Self::EslintParityEslintReactXNoChildrenCount(rule) => rule.run(node, ctx),
@@ -14617,6 +14664,7 @@ impl RuleEnum {
                 rule.run(node, ctx)
             }
             Self::EslintParityEslintReactXNoUnsafeComponentWillUpdate(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintReactXNoUnusedState(rule) => rule.run(node, ctx),
             Self::EslintParityEslintReactXNoUseContext(rule) => rule.run(node, ctx),
         }
     }
@@ -15549,6 +15597,7 @@ impl RuleEnum {
                 rule.run_once(ctx)
             }
             Self::EslintParityEslintReactNoUnsafeComponentWillUpdate(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintReactNoUnusedState(rule) => rule.run_once(ctx),
             Self::EslintParityEslintReactNoUseContext(rule) => rule.run_once(ctx),
             Self::EslintParityEslintReactXNoAccessStateInSetstate(rule) => rule.run_once(ctx),
             Self::EslintParityEslintReactXNoChildrenCount(rule) => rule.run_once(ctx),
@@ -15575,6 +15624,7 @@ impl RuleEnum {
                 rule.run_once(ctx)
             }
             Self::EslintParityEslintReactXNoUnsafeComponentWillUpdate(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintReactXNoUnusedState(rule) => rule.run_once(ctx),
             Self::EslintParityEslintReactXNoUseContext(rule) => rule.run_once(ctx),
         }
     }
@@ -16509,6 +16559,7 @@ impl RuleEnum {
                 rule.should_run(ctx)
             }
             Self::EslintParityEslintReactNoUnsafeComponentWillUpdate(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintReactNoUnusedState(rule) => rule.should_run(ctx),
             Self::EslintParityEslintReactNoUseContext(rule) => rule.should_run(ctx),
             Self::EslintParityEslintReactXNoAccessStateInSetstate(rule) => rule.should_run(ctx),
             Self::EslintParityEslintReactXNoChildrenCount(rule) => rule.should_run(ctx),
@@ -16537,6 +16588,7 @@ impl RuleEnum {
                 rule.should_run(ctx)
             }
             Self::EslintParityEslintReactXNoUnsafeComponentWillUpdate(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintReactXNoUnusedState(rule) => rule.should_run(ctx),
             Self::EslintParityEslintReactXNoUseContext(rule) => rule.should_run(ctx),
         }
     }
@@ -17639,6 +17691,9 @@ impl RuleEnum {
             Self::EslintParityEslintReactNoUnsafeComponentWillUpdate(_) => {
                 EslintParityEslintReactNoUnsafeComponentWillUpdate::FLAGS
             }
+            Self::EslintParityEslintReactNoUnusedState(_) => {
+                EslintParityEslintReactNoUnusedState::FLAGS
+            }
             Self::EslintParityEslintReactNoUseContext(_) => {
                 EslintParityEslintReactNoUseContext::FLAGS
             }
@@ -17698,6 +17753,9 @@ impl RuleEnum {
             }
             Self::EslintParityEslintReactXNoUnsafeComponentWillUpdate(_) => {
                 EslintParityEslintReactXNoUnsafeComponentWillUpdate::FLAGS
+            }
+            Self::EslintParityEslintReactXNoUnusedState(_) => {
+                EslintParityEslintReactXNoUnusedState::FLAGS
             }
             Self::EslintParityEslintReactXNoUseContext(_) => {
                 EslintParityEslintReactXNoUseContext::FLAGS
@@ -18855,6 +18913,9 @@ impl RuleEnum {
             Self::EslintParityEslintReactNoUnsafeComponentWillUpdate(_) => {
                 EslintParityEslintReactNoUnsafeComponentWillUpdate::VERSION
             }
+            Self::EslintParityEslintReactNoUnusedState(_) => {
+                EslintParityEslintReactNoUnusedState::VERSION
+            }
             Self::EslintParityEslintReactNoUseContext(_) => {
                 EslintParityEslintReactNoUseContext::VERSION
             }
@@ -18914,6 +18975,9 @@ impl RuleEnum {
             }
             Self::EslintParityEslintReactXNoUnsafeComponentWillUpdate(_) => {
                 EslintParityEslintReactXNoUnsafeComponentWillUpdate::VERSION
+            }
+            Self::EslintParityEslintReactXNoUnusedState(_) => {
+                EslintParityEslintReactXNoUnusedState::VERSION
             }
             Self::EslintParityEslintReactXNoUseContext(_) => {
                 EslintParityEslintReactXNoUseContext::VERSION
@@ -19998,6 +20062,9 @@ impl RuleEnum {
             Self::EslintParityEslintReactNoUnsafeComponentWillUpdate(_) => {
                 EslintParityEslintReactNoUnsafeComponentWillUpdate::INFO
             }
+            Self::EslintParityEslintReactNoUnusedState(_) => {
+                EslintParityEslintReactNoUnusedState::INFO
+            }
             Self::EslintParityEslintReactNoUseContext(_) => {
                 EslintParityEslintReactNoUseContext::INFO
             }
@@ -20057,6 +20124,9 @@ impl RuleEnum {
             }
             Self::EslintParityEslintReactXNoUnsafeComponentWillUpdate(_) => {
                 EslintParityEslintReactXNoUnsafeComponentWillUpdate::INFO
+            }
+            Self::EslintParityEslintReactXNoUnusedState(_) => {
+                EslintParityEslintReactXNoUnusedState::INFO
             }
             Self::EslintParityEslintReactXNoUseContext(_) => {
                 EslintParityEslintReactXNoUseContext::INFO
@@ -20982,6 +21052,7 @@ impl RuleEnum {
                 rule.types_info()
             }
             Self::EslintParityEslintReactNoUnsafeComponentWillUpdate(rule) => rule.types_info(),
+            Self::EslintParityEslintReactNoUnusedState(rule) => rule.types_info(),
             Self::EslintParityEslintReactNoUseContext(rule) => rule.types_info(),
             Self::EslintParityEslintReactXNoAccessStateInSetstate(rule) => rule.types_info(),
             Self::EslintParityEslintReactXNoChildrenCount(rule) => rule.types_info(),
@@ -21006,6 +21077,7 @@ impl RuleEnum {
                 rule.types_info()
             }
             Self::EslintParityEslintReactXNoUnsafeComponentWillUpdate(rule) => rule.types_info(),
+            Self::EslintParityEslintReactXNoUnusedState(rule) => rule.types_info(),
             Self::EslintParityEslintReactXNoUseContext(rule) => rule.types_info(),
         }
     }
@@ -21921,6 +21993,7 @@ impl RuleEnum {
             Self::EslintParityEslintReactNoUnsafeComponentWillMount(rule) => rule.run_info(),
             Self::EslintParityEslintReactNoUnsafeComponentWillReceiveProps(rule) => rule.run_info(),
             Self::EslintParityEslintReactNoUnsafeComponentWillUpdate(rule) => rule.run_info(),
+            Self::EslintParityEslintReactNoUnusedState(rule) => rule.run_info(),
             Self::EslintParityEslintReactNoUseContext(rule) => rule.run_info(),
             Self::EslintParityEslintReactXNoAccessStateInSetstate(rule) => rule.run_info(),
             Self::EslintParityEslintReactXNoChildrenCount(rule) => rule.run_info(),
@@ -21943,6 +22016,7 @@ impl RuleEnum {
                 rule.run_info()
             }
             Self::EslintParityEslintReactXNoUnsafeComponentWillUpdate(rule) => rule.run_info(),
+            Self::EslintParityEslintReactXNoUnusedState(rule) => rule.run_info(),
             Self::EslintParityEslintReactXNoUseContext(rule) => rule.run_info(),
         }
     }
@@ -23048,6 +23122,9 @@ pub static ESLINT_PARITY_RULES: std::sync::LazyLock<Vec<RuleEnum>> =
             RuleEnum::EslintParityEslintReactNoUnsafeComponentWillUpdate(
                 EslintParityEslintReactNoUnsafeComponentWillUpdate::default(),
             ),
+            RuleEnum::EslintParityEslintReactNoUnusedState(
+                EslintParityEslintReactNoUnusedState::default(),
+            ),
             RuleEnum::EslintParityEslintReactNoUseContext(
                 EslintParityEslintReactNoUseContext::default(),
             ),
@@ -23107,6 +23184,9 @@ pub static ESLINT_PARITY_RULES: std::sync::LazyLock<Vec<RuleEnum>> =
             ),
             RuleEnum::EslintParityEslintReactXNoUnsafeComponentWillUpdate(
                 EslintParityEslintReactXNoUnsafeComponentWillUpdate::default(),
+            ),
+            RuleEnum::EslintParityEslintReactXNoUnusedState(
+                EslintParityEslintReactXNoUnusedState::default(),
             ),
             RuleEnum::EslintParityEslintReactXNoUseContext(
                 EslintParityEslintReactXNoUseContext::default(),
