@@ -8,6 +8,7 @@ pub(crate) mod browser_security {
     pub mod no_innerhtml;
     pub mod no_javascript_url;
     pub mod no_postmessage_innerhtml;
+    pub mod no_postmessage_wildcard_origin;
     pub mod no_unsafe_eval_csp;
     pub mod no_unsafe_inline_csp;
     pub mod no_websocket_eval;

@@ -13,6 +13,7 @@ pub use crate::eslint_parity::rules::browser_security::no_filereader_innerhtml::
 pub use crate::eslint_parity::rules::browser_security::no_innerhtml::NoInnerhtml as EslintParityBrowserSecurityNoInnerhtml;
 pub use crate::eslint_parity::rules::browser_security::no_javascript_url::NoJavascriptUrl as EslintParityBrowserSecurityNoJavascriptUrl;
 pub use crate::eslint_parity::rules::browser_security::no_postmessage_innerhtml::NoPostmessageInnerhtml as EslintParityBrowserSecurityNoPostmessageInnerhtml;
+pub use crate::eslint_parity::rules::browser_security::no_postmessage_wildcard_origin::NoPostmessageWildcardOrigin as EslintParityBrowserSecurityNoPostmessageWildcardOrigin;
 pub use crate::eslint_parity::rules::browser_security::no_unsafe_eval_csp::NoUnsafeEvalCsp as EslintParityBrowserSecurityNoUnsafeEvalCsp;
 pub use crate::eslint_parity::rules::browser_security::no_unsafe_inline_csp::NoUnsafeInlineCsp as EslintParityBrowserSecurityNoUnsafeInlineCsp;
 pub use crate::eslint_parity::rules::browser_security::no_websocket_eval::NoWebsocketEval as EslintParityBrowserSecurityNoWebsocketEval;
@@ -1831,6 +1832,9 @@ pub enum RuleEnum {
     EslintParityBrowserSecurityNoPostmessageInnerhtml(
         EslintParityBrowserSecurityNoPostmessageInnerhtml,
     ),
+    EslintParityBrowserSecurityNoPostmessageWildcardOrigin(
+        EslintParityBrowserSecurityNoPostmessageWildcardOrigin,
+    ),
     EslintParityBrowserSecurityNoUnsafeEvalCsp(EslintParityBrowserSecurityNoUnsafeEvalCsp),
     EslintParityBrowserSecurityNoUnsafeInlineCsp(EslintParityBrowserSecurityNoUnsafeInlineCsp),
     EslintParityBrowserSecurityNoWebsocketEval(EslintParityBrowserSecurityNoWebsocketEval),
@@ -2739,15 +2743,16 @@ const ESLINT_PARITY_BROWSER_SECURITY_NO_FILEREADER_INNERHTML_ID: usize = 891usiz
 const ESLINT_PARITY_BROWSER_SECURITY_NO_INNERHTML_ID: usize = 892usize;
 const ESLINT_PARITY_BROWSER_SECURITY_NO_JAVASCRIPT_URL_ID: usize = 893usize;
 const ESLINT_PARITY_BROWSER_SECURITY_NO_POSTMESSAGE_INNERHTML_ID: usize = 894usize;
-const ESLINT_PARITY_BROWSER_SECURITY_NO_UNSAFE_EVAL_CSP_ID: usize = 895usize;
-const ESLINT_PARITY_BROWSER_SECURITY_NO_UNSAFE_INLINE_CSP_ID: usize = 896usize;
-const ESLINT_PARITY_BROWSER_SECURITY_NO_WEBSOCKET_EVAL_ID: usize = 897usize;
-const ESLINT_PARITY_BROWSER_SECURITY_NO_WEBSOCKET_INNERHTML_ID: usize = 898usize;
-const ESLINT_PARITY_BROWSER_SECURITY_NO_WORKER_MESSAGE_INNERHTML_ID: usize = 899usize;
-const ESLINT_PARITY_BROWSER_SECURITY_REQUIRE_CSS_ESCAPE_ID: usize = 900usize;
-const ESLINT_PARITY_ESLINT_NO_DEBUGGER_ID: usize = 901usize;
-const ESLINT_PARITY_ESLINT_REST_SPREAD_SPACING_ID: usize = 902usize;
-static RULE_NAMES: [&str; 903usize] = [
+const ESLINT_PARITY_BROWSER_SECURITY_NO_POSTMESSAGE_WILDCARD_ORIGIN_ID: usize = 895usize;
+const ESLINT_PARITY_BROWSER_SECURITY_NO_UNSAFE_EVAL_CSP_ID: usize = 896usize;
+const ESLINT_PARITY_BROWSER_SECURITY_NO_UNSAFE_INLINE_CSP_ID: usize = 897usize;
+const ESLINT_PARITY_BROWSER_SECURITY_NO_WEBSOCKET_EVAL_ID: usize = 898usize;
+const ESLINT_PARITY_BROWSER_SECURITY_NO_WEBSOCKET_INNERHTML_ID: usize = 899usize;
+const ESLINT_PARITY_BROWSER_SECURITY_NO_WORKER_MESSAGE_INNERHTML_ID: usize = 900usize;
+const ESLINT_PARITY_BROWSER_SECURITY_REQUIRE_CSS_ESCAPE_ID: usize = 901usize;
+const ESLINT_PARITY_ESLINT_NO_DEBUGGER_ID: usize = 902usize;
+const ESLINT_PARITY_ESLINT_REST_SPREAD_SPACING_ID: usize = 903usize;
+static RULE_NAMES: [&str; 904usize] = [
     ImportConsistentTypeSpecifierStyle::NAME,
     ImportDefault::NAME,
     ImportExport::NAME,
@@ -3643,6 +3648,7 @@ static RULE_NAMES: [&str; 903usize] = [
     EslintParityBrowserSecurityNoInnerhtml::NAME,
     EslintParityBrowserSecurityNoJavascriptUrl::NAME,
     EslintParityBrowserSecurityNoPostmessageInnerhtml::NAME,
+    EslintParityBrowserSecurityNoPostmessageWildcardOrigin::NAME,
     EslintParityBrowserSecurityNoUnsafeEvalCsp::NAME,
     EslintParityBrowserSecurityNoUnsafeInlineCsp::NAME,
     EslintParityBrowserSecurityNoWebsocketEval::NAME,
@@ -4701,6 +4707,9 @@ impl RuleEnum {
             }
             Self::EslintParityBrowserSecurityNoPostmessageInnerhtml(_) => {
                 ESLINT_PARITY_BROWSER_SECURITY_NO_POSTMESSAGE_INNERHTML_ID
+            }
+            Self::EslintParityBrowserSecurityNoPostmessageWildcardOrigin(_) => {
+                ESLINT_PARITY_BROWSER_SECURITY_NO_POSTMESSAGE_WILDCARD_ORIGIN_ID
             }
             Self::EslintParityBrowserSecurityNoUnsafeEvalCsp(_) => {
                 ESLINT_PARITY_BROWSER_SECURITY_NO_UNSAFE_EVAL_CSP_ID
@@ -5828,6 +5837,9 @@ impl RuleEnum {
             Self::EslintParityBrowserSecurityNoPostmessageInnerhtml(_) => {
                 EslintParityBrowserSecurityNoPostmessageInnerhtml::CATEGORY
             }
+            Self::EslintParityBrowserSecurityNoPostmessageWildcardOrigin(_) => {
+                EslintParityBrowserSecurityNoPostmessageWildcardOrigin::CATEGORY
+            }
             Self::EslintParityBrowserSecurityNoUnsafeEvalCsp(_) => {
                 EslintParityBrowserSecurityNoUnsafeEvalCsp::CATEGORY
             }
@@ -6881,6 +6893,9 @@ impl RuleEnum {
             }
             Self::EslintParityBrowserSecurityNoPostmessageInnerhtml(_) => {
                 EslintParityBrowserSecurityNoPostmessageInnerhtml::FIX
+            }
+            Self::EslintParityBrowserSecurityNoPostmessageWildcardOrigin(_) => {
+                EslintParityBrowserSecurityNoPostmessageWildcardOrigin::FIX
             }
             Self::EslintParityBrowserSecurityNoUnsafeEvalCsp(_) => {
                 EslintParityBrowserSecurityNoUnsafeEvalCsp::FIX
@@ -8233,6 +8248,9 @@ impl RuleEnum {
             }
             Self::EslintParityBrowserSecurityNoPostmessageInnerhtml(_) => {
                 EslintParityBrowserSecurityNoPostmessageInnerhtml::documentation()
+            }
+            Self::EslintParityBrowserSecurityNoPostmessageWildcardOrigin(_) => {
+                EslintParityBrowserSecurityNoPostmessageWildcardOrigin::documentation()
             }
             Self::EslintParityBrowserSecurityNoUnsafeEvalCsp(_) => {
                 EslintParityBrowserSecurityNoUnsafeEvalCsp::documentation()
@@ -10850,6 +10868,12 @@ impl RuleEnum {
                     || EslintParityBrowserSecurityNoPostmessageInnerhtml::schema(generator),
                 )
             }
+            Self::EslintParityBrowserSecurityNoPostmessageWildcardOrigin(_) => {
+                EslintParityBrowserSecurityNoPostmessageWildcardOrigin::config_schema(generator)
+                    .or_else(|| {
+                        EslintParityBrowserSecurityNoPostmessageWildcardOrigin::schema(generator)
+                    })
+            }
             Self::EslintParityBrowserSecurityNoUnsafeEvalCsp(_) => {
                 EslintParityBrowserSecurityNoUnsafeEvalCsp::config_schema(generator)
                     .or_else(|| EslintParityBrowserSecurityNoUnsafeEvalCsp::schema(generator))
@@ -11792,6 +11816,9 @@ impl RuleEnum {
             }
             Self::EslintParityBrowserSecurityNoPostmessageInnerhtml(_) => {
                 EslintParityBrowserSecurityNoPostmessageInnerhtml::PLUGIN
+            }
+            Self::EslintParityBrowserSecurityNoPostmessageWildcardOrigin(_) => {
+                EslintParityBrowserSecurityNoPostmessageWildcardOrigin::PLUGIN
             }
             Self::EslintParityBrowserSecurityNoUnsafeEvalCsp(_) => {
                 EslintParityBrowserSecurityNoUnsafeEvalCsp::PLUGIN
@@ -12949,6 +12976,13 @@ impl RuleEnum {
                     EslintParityBrowserSecurityNoPostmessageInnerhtml::from_configuration(value)?,
                 ))
             }
+            Self::EslintParityBrowserSecurityNoPostmessageWildcardOrigin(_) => {
+                Ok(Self::EslintParityBrowserSecurityNoPostmessageWildcardOrigin(
+                    EslintParityBrowserSecurityNoPostmessageWildcardOrigin::from_configuration(
+                        value,
+                    )?,
+                ))
+            }
             Self::EslintParityBrowserSecurityNoUnsafeEvalCsp(_) => {
                 Ok(Self::EslintParityBrowserSecurityNoUnsafeEvalCsp(
                     EslintParityBrowserSecurityNoUnsafeEvalCsp::from_configuration(value)?,
@@ -13919,6 +13953,9 @@ impl RuleEnum {
             Self::EslintParityBrowserSecurityNoInnerhtml(rule) => rule.run(node, ctx),
             Self::EslintParityBrowserSecurityNoJavascriptUrl(rule) => rule.run(node, ctx),
             Self::EslintParityBrowserSecurityNoPostmessageInnerhtml(rule) => rule.run(node, ctx),
+            Self::EslintParityBrowserSecurityNoPostmessageWildcardOrigin(rule) => {
+                rule.run(node, ctx)
+            }
             Self::EslintParityBrowserSecurityNoUnsafeEvalCsp(rule) => rule.run(node, ctx),
             Self::EslintParityBrowserSecurityNoUnsafeInlineCsp(rule) => rule.run(node, ctx),
             Self::EslintParityBrowserSecurityNoWebsocketEval(rule) => rule.run(node, ctx),
@@ -14839,6 +14876,9 @@ impl RuleEnum {
             Self::EslintParityBrowserSecurityNoInnerhtml(rule) => rule.run_once(ctx),
             Self::EslintParityBrowserSecurityNoJavascriptUrl(rule) => rule.run_once(ctx),
             Self::EslintParityBrowserSecurityNoPostmessageInnerhtml(rule) => rule.run_once(ctx),
+            Self::EslintParityBrowserSecurityNoPostmessageWildcardOrigin(rule) => {
+                rule.run_once(ctx)
+            }
             Self::EslintParityBrowserSecurityNoUnsafeEvalCsp(rule) => rule.run_once(ctx),
             Self::EslintParityBrowserSecurityNoUnsafeInlineCsp(rule) => rule.run_once(ctx),
             Self::EslintParityBrowserSecurityNoWebsocketEval(rule) => rule.run_once(ctx),
@@ -15757,6 +15797,9 @@ impl RuleEnum {
             Self::EslintParityBrowserSecurityNoInnerhtml(rule) => rule.should_run(ctx),
             Self::EslintParityBrowserSecurityNoJavascriptUrl(rule) => rule.should_run(ctx),
             Self::EslintParityBrowserSecurityNoPostmessageInnerhtml(rule) => rule.should_run(ctx),
+            Self::EslintParityBrowserSecurityNoPostmessageWildcardOrigin(rule) => {
+                rule.should_run(ctx)
+            }
             Self::EslintParityBrowserSecurityNoUnsafeEvalCsp(rule) => rule.should_run(ctx),
             Self::EslintParityBrowserSecurityNoUnsafeInlineCsp(rule) => rule.should_run(ctx),
             Self::EslintParityBrowserSecurityNoWebsocketEval(rule) => rule.should_run(ctx),
@@ -16820,6 +16863,9 @@ impl RuleEnum {
             }
             Self::EslintParityBrowserSecurityNoPostmessageInnerhtml(_) => {
                 EslintParityBrowserSecurityNoPostmessageInnerhtml::FLAGS
+            }
+            Self::EslintParityBrowserSecurityNoPostmessageWildcardOrigin(_) => {
+                EslintParityBrowserSecurityNoPostmessageWildcardOrigin::FLAGS
             }
             Self::EslintParityBrowserSecurityNoUnsafeEvalCsp(_) => {
                 EslintParityBrowserSecurityNoUnsafeEvalCsp::FLAGS
@@ -17953,6 +17999,9 @@ impl RuleEnum {
             Self::EslintParityBrowserSecurityNoPostmessageInnerhtml(_) => {
                 EslintParityBrowserSecurityNoPostmessageInnerhtml::VERSION
             }
+            Self::EslintParityBrowserSecurityNoPostmessageWildcardOrigin(_) => {
+                EslintParityBrowserSecurityNoPostmessageWildcardOrigin::VERSION
+            }
             Self::EslintParityBrowserSecurityNoUnsafeEvalCsp(_) => {
                 EslintParityBrowserSecurityNoUnsafeEvalCsp::VERSION
             }
@@ -19012,6 +19061,9 @@ impl RuleEnum {
             Self::EslintParityBrowserSecurityNoPostmessageInnerhtml(_) => {
                 EslintParityBrowserSecurityNoPostmessageInnerhtml::INFO
             }
+            Self::EslintParityBrowserSecurityNoPostmessageWildcardOrigin(_) => {
+                EslintParityBrowserSecurityNoPostmessageWildcardOrigin::INFO
+            }
             Self::EslintParityBrowserSecurityNoUnsafeEvalCsp(_) => {
                 EslintParityBrowserSecurityNoUnsafeEvalCsp::INFO
             }
@@ -19938,6 +19990,7 @@ impl RuleEnum {
             Self::EslintParityBrowserSecurityNoInnerhtml(rule) => rule.types_info(),
             Self::EslintParityBrowserSecurityNoJavascriptUrl(rule) => rule.types_info(),
             Self::EslintParityBrowserSecurityNoPostmessageInnerhtml(rule) => rule.types_info(),
+            Self::EslintParityBrowserSecurityNoPostmessageWildcardOrigin(rule) => rule.types_info(),
             Self::EslintParityBrowserSecurityNoUnsafeEvalCsp(rule) => rule.types_info(),
             Self::EslintParityBrowserSecurityNoUnsafeInlineCsp(rule) => rule.types_info(),
             Self::EslintParityBrowserSecurityNoWebsocketEval(rule) => rule.types_info(),
@@ -20845,6 +20898,7 @@ impl RuleEnum {
             Self::EslintParityBrowserSecurityNoInnerhtml(rule) => rule.run_info(),
             Self::EslintParityBrowserSecurityNoJavascriptUrl(rule) => rule.run_info(),
             Self::EslintParityBrowserSecurityNoPostmessageInnerhtml(rule) => rule.run_info(),
+            Self::EslintParityBrowserSecurityNoPostmessageWildcardOrigin(rule) => rule.run_info(),
             Self::EslintParityBrowserSecurityNoUnsafeEvalCsp(rule) => rule.run_info(),
             Self::EslintParityBrowserSecurityNoUnsafeInlineCsp(rule) => rule.run_info(),
             Self::EslintParityBrowserSecurityNoWebsocketEval(rule) => rule.run_info(),
@@ -21913,6 +21967,9 @@ pub static ESLINT_PARITY_RULES: std::sync::LazyLock<Vec<RuleEnum>> =
             ),
             RuleEnum::EslintParityBrowserSecurityNoPostmessageInnerhtml(
                 EslintParityBrowserSecurityNoPostmessageInnerhtml::default(),
+            ),
+            RuleEnum::EslintParityBrowserSecurityNoPostmessageWildcardOrigin(
+                EslintParityBrowserSecurityNoPostmessageWildcardOrigin::default(),
             ),
             RuleEnum::EslintParityBrowserSecurityNoUnsafeEvalCsp(
                 EslintParityBrowserSecurityNoUnsafeEvalCsp::default(),
