@@ -5886,3 +5886,20 @@ impl RuleRunner
     const NODE_TYPES: Option<&AstTypesBitset> = None;
     const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::Run;
 }
+
+impl RuleRunner for crate::eslint_parity::rules::eslint::space_infix_ops::SpaceInfixOps {
+    const NODE_TYPES: Option<&AstTypesBitset> = Some(&AstTypesBitset::from_types(&[
+        AstType::AssignmentExpression,
+        AstType::AssignmentPattern,
+        AstType::AssignmentTargetPropertyIdentifier,
+        AstType::AssignmentTargetWithDefault,
+        AstType::BinaryExpression,
+        AstType::ConditionalExpression,
+        AstType::FormalParameter,
+        AstType::LogicalExpression,
+        AstType::PrivateInExpression,
+        AstType::PropertyDefinition,
+        AstType::VariableDeclarator,
+    ]));
+    const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::Run;
+}

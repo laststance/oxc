@@ -10,4 +10,5 @@ pub(crate) mod eslint {
     pub mod semi_spacing;
     pub mod space_before_blocks;
     pub mod space_before_function_paren;
+    pub mod space_infix_ops;
 }
