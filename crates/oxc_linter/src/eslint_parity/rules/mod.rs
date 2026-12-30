@@ -252,6 +252,7 @@ pub(crate) mod react {
     pub mod jsx_closing_tag_location;
     pub mod jsx_equals_spacing;
     pub mod jsx_first_prop_new_line;
+    pub mod jsx_max_props_per_line;
     pub mod jsx_props_no_multi_spaces;
     pub mod jsx_space_before_closing;
 }
