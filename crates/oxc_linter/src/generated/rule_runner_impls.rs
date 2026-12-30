@@ -9003,6 +9003,19 @@ impl RuleRunner
 }
 
 impl RuleRunner
+    for crate::eslint_parity::rules::typescript::prefer_nullish_coalescing::PreferNullishCoalescing
+{
+    const NODE_TYPES: Option<&AstTypesBitset> = Some(&AstTypesBitset::from_types(&[
+        AstType::AssignmentExpression,
+        AstType::ConditionalExpression,
+        AstType::IfStatement,
+        AstType::LogicalExpression,
+        AstType::Program,
+    ]));
+    const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::Run;
+}
+
+impl RuleRunner
     for crate::eslint_parity::rules::typescript::prefer_ts_expect_error::PreferTsExpectError
 {
     const NODE_TYPES: Option<&AstTypesBitset> = None;
