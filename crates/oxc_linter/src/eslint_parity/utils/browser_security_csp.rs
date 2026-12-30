@@ -4,7 +4,6 @@ use cow_utils::CowUtils;
 
 use oxc_ast::{AstKind, ast::*};
 use oxc_semantic::NodeId;
-use oxc_span::GetSpan;
 
 use super::{
     browser_security::es_parent,

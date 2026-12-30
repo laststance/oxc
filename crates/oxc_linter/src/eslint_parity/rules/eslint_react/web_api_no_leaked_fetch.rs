@@ -10,19 +10,17 @@ use oxc_ast::{
 };
 use oxc_diagnostics::OxcDiagnostic;
 use oxc_macros::declare_oxc_lint;
-use oxc_semantic::NodeId;
-use oxc_span::GetSpan;
+use oxc_span::Span;
 
 use crate::{
     context::LintContext,
     eslint_parity::utils::{
-        eslint_react_dom::{
-            Definition, Projection, Variable, argument, callee_name, find_parent, find_variable,
-            is_function, resolve_definition, resolve_value, unwrap, unwrap_expression,
+        eslint_react::{
+            ancestors, argument, callee_name, enclosing_function, expression_kind,
+            first_definition, is_function, is_same_assignment_target, unwrap, unwrap_expression,
         },
-        eslint_react_dom_web_api::{
-            as_member, is_assignment_target_equal, is_effect_callback, is_effect_cleanup,
-            is_effect_setup, skip_parentheses,
+        eslint_react_web_api::{
+            as_member, enclosing_effect_callback, is_effect_cleanup, is_effect_setup,
         },
     },
     rule::Rule,
@@ -163,11 +161,11 @@ enum Call {
 }
 
 /// Sorts a call into `fetch`, `abort` or neither. `run_once` calls it for every call.
-fn call_kind<'a>(ctx: &LintContext<'a>, call: &'a CallExpression<'a>, id: NodeId) -> Call {
+fn call_kind<'a>(call: &'a CallExpression<'a>, ctx: &LintContext<'a>) -> Call {
     match unwrap_expression(&call.callee) {
         AstKind::IdentifierReference(name)
             if name.name == "fetch"
-                && find_parent(ctx, id, |parent| binds(parent.kind(), "fetch")).is_none() =>
+                && !ancestors(AstKind::CallExpression(call), ctx).any(|it| binds(it, "fetch")) =>
         {
             Call::Fetch
         }
@@ -179,16 +177,16 @@ fn call_kind<'a>(ctx: &LintContext<'a>, call: &'a CallExpression<'a>, id: NodeId
         {
             Call::Fetch
         }
-        _ if callee_name(call) == Some("abort") => Call::Abort,
+        _ if callee_name(&call.callee) == Some("abort") => Call::Abort,
         _ => Call::Other,
     }
 }
 
 /// An object written in place, or the value of the variable that names it.
-fn object_of<'a>(ctx: &LintContext<'a>, node: AstKind<'a>) -> Option<AstKind<'a>> {
+fn object_of<'a>(node: AstKind<'a>, ctx: &LintContext<'a>) -> Option<AstKind<'a>> {
     let mut node = unwrap(node);
-    if let AstKind::IdentifierReference(name) = node {
-        node = unwrap(resolve_value(ctx, &name.name, name.node_id.get())?);
+    if matches!(node, AstKind::IdentifierReference(_)) {
+        node = unwrap(first_definition(node, ctx)?.value()?);
     }
     matches!(node, AstKind::ObjectExpression(_)).then_some(node)
 }
@@ -220,7 +218,7 @@ fn find_signal<'a>(object: AstKind<'a>) -> Option<AstKind<'a>> {
             is_signal_key(&property.key).then(|| AstKind::Function(&property.value))
         }
         ObjectPropertyKind::SpreadProperty(spread) => {
-            find_signal(skip_parentheses(AstKind::from_expression(&spread.argument)))
+            find_signal(expression_kind(&spread.argument))
         }
     })
 }
@@ -228,7 +226,7 @@ fn find_signal<'a>(object: AstKind<'a>) -> Option<AstKind<'a>> {
 /// The controller that a signal belongs to, and whether it is a parameter.
 ///
 /// A signal that a caller passes in is that caller's business to abort.
-fn controller_of<'a>(ctx: &LintContext<'a>, signal: AstKind<'a>) -> Option<(AstKind<'a>, bool)> {
+fn controller_of<'a>(signal: AstKind<'a>, ctx: &LintContext<'a>) -> Option<(AstKind<'a>, bool)> {
     let mut seen = FxHashSet::default();
     let mut node = unwrap(signal);
     loop {
@@ -239,10 +237,7 @@ fn controller_of<'a>(ctx: &LintContext<'a>, signal: AstKind<'a>) -> Option<(AstK
         if !seen.insert(name.node_id.get()) {
             return None;
         }
-        let Variable::Declared(symbol) = find_variable(ctx, &name.name, name.node_id.get())? else {
-            return None;
-        };
-        let origin = resolve_definition(ctx, symbol, Definition::First, Projection::Origin)?;
+        let origin = first_definition(node, ctx)?.origin()?;
         let value = unwrap(origin);
         if let Some(member) = as_member(value) {
             return Some((member.object, false));
@@ -255,7 +250,7 @@ fn controller_of<'a>(ctx: &LintContext<'a>, signal: AstKind<'a>) -> Option<(AstK
 }
 
 struct Request<'a> {
-    node: NodeId,
+    span: Span,
     controller: Option<(AstKind<'a>, bool)>,
 }
 
@@ -269,22 +264,22 @@ impl Rule for WebApiNoLeakedFetch {
         let mut aborted = Vec::new();
         for node in ctx.nodes() {
             let AstKind::CallExpression(call) = node.kind() else { continue };
-            match call_kind(ctx, call, node.id()) {
+            match call_kind(call, ctx) {
                 Call::Fetch => {
-                    if !find_parent(ctx, node.id(), |parent| is_function(parent.kind()))
-                        .is_some_and(|function| is_effect_setup(ctx, function.id()))
+                    if !enclosing_function(node.kind(), ctx)
+                        .is_some_and(|function| is_effect_setup(function, ctx))
                     {
                         continue;
                     }
                     let controller = argument(call, 1)
-                        .and_then(|options| object_of(ctx, AstKind::from_expression(options)))
+                        .and_then(|options| object_of(AstKind::from_expression(options), ctx))
                         .and_then(find_signal)
-                        .and_then(|signal| controller_of(ctx, signal));
-                    requests.push(Request { node: node.id(), controller });
+                        .and_then(|signal| controller_of(signal, ctx));
+                    requests.push(Request { span: call.span, controller });
                 }
                 Call::Abort => {
-                    if find_parent(ctx, node.id(), |parent| is_effect_callback(ctx, parent.id()))
-                        .is_some_and(|callback| is_effect_cleanup(ctx, callback.id()))
+                    if enclosing_effect_callback(node.kind(), ctx)
+                        .is_some_and(|callback| is_effect_cleanup(callback, ctx))
                         && let Some(member) = as_member(unwrap_expression(&call.callee))
                     {
                         aborted.push(member.object);
@@ -294,14 +289,11 @@ impl Rule for WebApiNoLeakedFetch {
             }
         }
         for request in requests {
-            let span = ctx.nodes().kind(request.node).span();
             let message = match request.controller {
                 None => "A 'fetch' must be provided with an 'AbortController' for proper cleanup.",
                 Some((_, true)) => continue,
                 Some((controller, false))
-                    if aborted
-                        .iter()
-                        .any(|&it| is_assignment_target_equal(ctx, it, controller)) =>
+                    if aborted.iter().any(|&it| is_same_assignment_target(it, controller, ctx)) =>
                 {
                     continue;
                 }
@@ -309,7 +301,7 @@ impl Rule for WebApiNoLeakedFetch {
                     "A 'fetch' started in effect must be aborted with 'AbortController.abort' in the cleanup function."
                 }
             };
-            ctx.diagnostic(OxcDiagnostic::warn(message).with_label(span));
+            ctx.diagnostic(OxcDiagnostic::warn(message).with_label(request.span));
         }
     }
 }

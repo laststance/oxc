@@ -12,7 +12,7 @@ use crate::{
     eslint_parity::{
         source_code::is_whitespace,
         utils::{
-            eslint_react_dom::{create_element_prop, find_attribute, is_meaningful_child},
+            eslint_react_jsx::{create_element_prop, find_attribute, is_meaningful_child},
             js_text::jsx_attribute_text,
         },
     },
@@ -120,7 +120,7 @@ impl Rule for JsxNoChildrenProp {
         match node.kind() {
             AstKind::CallExpression(call) => {
                 // Extra arguments are the business of `no-children-prop-with-children`
-                if let Some(span) = create_element_prop(ctx, call, "children")
+                if let Some(span) = create_element_prop(call, "children", ctx)
                     && call.arguments.len() <= 2
                 {
                     ctx.diagnostic(message().with_label(span));

@@ -13,10 +13,10 @@ use crate::{
     AstNode,
     context::LintContext,
     eslint_parity::utils::{
-        eslint_react_dom::{
-            collapse_multiline_text, element_name, es_parent, find_attribute,
-            is_empty_expression_container, is_host_element, is_padding_whitespace,
-            is_whitespace_text, jsx_config,
+        eslint_react::{element_name, parent},
+        eslint_react_jsx::{
+            collapse_multiline_text, find_attribute, is_empty_expression_container,
+            is_host_element, is_padding_whitespace, is_whitespace_text, jsx_config,
         },
         js_text::jsx_child_text,
     },
@@ -119,10 +119,9 @@ impl JsxNoUselessFragment {
 
     /// Reports one fragment once per reason. `run` calls it for `<></>` and `<Fragment>`.
     fn check<'a>(&self, node: &AstNode<'a>, children: &[JSXChild<'a>], ctx: &LintContext<'a>) {
-        let parent = es_parent(ctx, node.id()).map(AstNode::kind);
-        let inside_jsx = matches!(parent, Some(AstKind::JSXElement(_) | AstKind::JSXFragment(_)));
-        let in_host =
-            matches!(parent, Some(AstKind::JSXElement(element)) if is_host_element(element));
+        let parent = parent(node.kind(), ctx);
+        let inside_jsx = matches!(parent, AstKind::JSXElement(_) | AstKind::JSXFragment(_));
+        let in_host = matches!(parent, AstKind::JSXElement(element) if is_host_element(element));
         let reasons = [
             (in_host, "placed inside a host component"),
             (self.is_content_useless(children, inside_jsx, ctx), "contains less than two children"),
@@ -190,7 +189,7 @@ impl Rule for JsxNoUselessFragment {
     fn run<'a>(&self, node: &AstNode<'a>, ctx: &LintContext<'a>) {
         match node.kind() {
             AstKind::JSXElement(element) => {
-                let name = element_name(&element.opening_element.name);
+                let name = element_name(&element.opening_element);
                 if self_name(&name) == self_name(jsx_config(ctx).fragment_factory)
                     && !has_identity(element)
                 {

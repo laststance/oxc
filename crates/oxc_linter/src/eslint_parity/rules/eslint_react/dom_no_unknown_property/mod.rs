@@ -17,8 +17,9 @@ use oxc_span::GetSpan;
 use crate::{
     AstNode,
     context::LintContext,
-    eslint_parity::utils::eslint_react_dom::{
-        attribute_name, is_react_at_least, is_react_at_most, jsx_identifier,
+    eslint_parity::utils::{
+        eslint_react::compare_react,
+        eslint_react_jsx::{attribute_name, jsx_identifier},
     },
     rule::{DefaultRuleConfig, Rule},
 };
@@ -125,10 +126,10 @@ impl Tables {
     fn get(ctx: &LintContext) -> Option<&'static Self> {
         static TABLES: [OnceLock<Tables>; 16] = [const { OnceLock::new() }; 16];
         let flags = [
-            is_react_at_most(ctx, "16.1.0")?,
-            is_react_at_least(ctx, "16.4.0")?,
-            is_react_at_least(ctx, "19.0.0-rc.0")?,
-            is_react_at_least(ctx, "19.3.0")?,
+            compare_react("16.1.0", ctx)?.is_le(),
+            compare_react("16.4.0", ctx)?.is_ge(),
+            compare_react("19.0.0-rc.0", ctx)?.is_ge(),
+            compare_react("19.3.0", ctx)?.is_ge(),
         ];
         let index = flags.iter().fold(0, |index, &flag| index * 2 + usize::from(flag));
         let [is_old, is_16_4, is_19, is_19_3] = flags;

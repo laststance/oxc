@@ -6,7 +6,7 @@ use oxc_span::GetSpan;
 use crate::{
     AstNode,
     context::LintContext,
-    eslint_parity::utils::eslint_react_dom::{
+    eslint_parity::utils::eslint_react_jsx::{
         attribute_string, attribute_value_span, dom_element_type, find_attribute,
     },
     fixer::RuleFixer,
@@ -47,7 +47,7 @@ declare_oxc_lint!(
 impl Rule for DomNoMissingIframeSandbox {
     fn run<'a>(&self, node: &AstNode<'a>, ctx: &LintContext<'a>) {
         let AstKind::JSXElement(element) = node.kind() else { return };
-        if dom_element_type(ctx, element) != "iframe" {
+        if dom_element_type(element, ctx) != "iframe" {
             return;
         }
         let opening = &element.opening_element;
@@ -56,7 +56,7 @@ impl Rule for DomNoMissingIframeSandbox {
             None => {
                 (opening.span, fixer.insert_text_after_range(opening.name.span(), " sandbox=\"\""))
             }
-            Some(sandbox) if attribute_string(ctx, sandbox).is_none() => {
+            Some(sandbox) if attribute_string(sandbox, ctx).is_none() => {
                 (attribute_value_span(sandbox), fixer.replace(sandbox.span, "sandbox=\"\""))
             }
             Some(_) => return,
