@@ -1,0 +1,8 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+2:1-2:58 The file should have a default export.
+2:1-2:52 The file should have a default export.
+2:1-2:52 The file should have a default export.
+2:1-2:52 The file should have a default export.
+1:1-1:52 The file should have a default export.

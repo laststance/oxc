@@ -5869,6 +5869,11 @@ impl RuleRunner for crate::eslint_parity::rules::storybook::csf_component::CsfCo
     const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::Run;
 }
 
+impl RuleRunner for crate::eslint_parity::rules::storybook::default_exports::DefaultExports {
+    const NODE_TYPES: Option<&AstTypesBitset> = None;
+    const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::RunOnce;
+}
+
 impl RuleRunner
     for crate::eslint_parity::rules::storybook::hierarchy_separator::HierarchySeparator
 {

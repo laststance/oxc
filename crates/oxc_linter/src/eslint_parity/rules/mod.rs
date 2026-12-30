@@ -16,6 +16,7 @@ pub(crate) mod sort_keys_fix {
 }
 pub(crate) mod storybook {
     pub mod csf_component;
+    pub mod default_exports;
     pub mod hierarchy_separator;
     pub mod meta_satisfies_type;
     pub mod no_renderer_packages;
