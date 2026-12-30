@@ -1,3 +1,4 @@
+use cow_utils::CowUtils;
 use schemars::JsonSchema;
 use serde::Deserialize;
 
@@ -120,7 +121,7 @@ impl JsxNoUselessFragment {
         let in_jsx = matches!(parent, AstKind::JSXElement(_) | AstKind::JSXFragment(_));
         let in_host = matches!(parent, AstKind::JSXElement(element) if {
             let name = element.opening_element.name.to_string();
-            name == name.to_lowercase()
+            name == name.cow_to_lowercase()
         });
         let Config { allow_empty_fragment, allow_expressions } = self.0;
         let reason = if in_host {

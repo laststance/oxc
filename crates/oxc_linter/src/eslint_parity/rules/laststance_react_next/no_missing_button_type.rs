@@ -1,5 +1,7 @@
 use std::borrow::Cow;
 
+use cow_utils::CowUtils;
+
 use oxc_ast::AstKind;
 use oxc_diagnostics::OxcDiagnostic;
 use oxc_macros::declare_oxc_lint;
@@ -51,7 +53,7 @@ impl Rule for NoMissingButtonType {
         let AstKind::JSXOpeningElement(element) = node.kind() else { return };
         let mut dom_type: Cow<str> = Cow::Owned(element.name.to_string());
         // A component can render a button through its `as` prop
-        if *dom_type != dom_type.to_lowercase() {
+        if *dom_type != *dom_type.cow_to_lowercase() {
             let prop = react_setting(ctx, "polymorphicPropName").unwrap_or("as");
             if let Some(value) = find_jsx_attribute(element, prop, node.scope_id(), ctx)
                 .and_then(static_attribute_string)

@@ -1,3 +1,4 @@
+use cow_utils::CowUtils;
 use rustc_hash::{FxHashMap, FxHashSet};
 
 use oxc_ast::{
@@ -200,7 +201,8 @@ fn report<'a>(
 
 /// `layout.tsx` and `*.stories.*`
 fn is_ignored(ctx: &LintContext<'_>) -> bool {
-    let path = ctx.file_path().to_string_lossy().replace('\\', "/");
+    let path = ctx.file_path().to_string_lossy();
+    let path = path.cow_replace('\\', "/");
     path.rsplit('/').next() == Some("layout.tsx") || path.contains(".stories.")
 }
 
