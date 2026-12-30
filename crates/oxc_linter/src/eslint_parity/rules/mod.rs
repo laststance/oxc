@@ -314,4 +314,5 @@ pub(crate) mod typescript {
     pub mod no_unsafe_return;
     pub mod require_await;
     pub mod restrict_template_expressions;
+    pub mod unbound_method;
 }
