@@ -1,0 +1,56 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+11:15-11:34 Avoid passing data to parents in an effect. Instead, load or compute `g1.title` in the parent and pass it down to `Child` as a prop.
+10:15-10:42 Avoid passing data to parents in an effect. Instead, load or compute `navigator.onLine` in the parent and pass it down to `Child` as a prop.
+10:15-10:53 Avoid passing data to parents in an effect. Instead, load or compute `localStorage.getItem('key')` in the parent and pass it down to `Child` as a prop.
+11:15-11:39 Avoid passing data to parents in an effect. Instead, load or compute `g1.innerWidth` in the parent and pass it down to `Child` as a prop.
+12:15-12:39 Avoid passing data to parents in an effect. Instead, load or compute `g2.innerWidth` in the parent and pass it down to `Child` as a prop.
+7:13-7:35 Avoid passing data to parents in an effect. Instead, load or compute `data` in the parent and pass it down to `Child` as a prop.
+7:13-7:28 Avoid passing data to parents in an effect. Instead, load or compute `data` in the parent and pass it down to `Child` as a prop.
+12:15-12:43 Avoid passing data to parents in an effect. Instead, load or compute `g2.getItem('key')` in the parent and pass it down to `Child` as a prop.
+6:13-6:34 Avoid passing data to parents in an effect. Instead, load or compute `w.location` in the parent and pass it down to `Child` as a prop.
+11:15-11:43 Avoid passing data to parents in an effect. Instead, load or compute `g1.getItem('key')` in the parent and pass it down to `Child` as a prop.
+11:15-11:35 Avoid passing data to parents in an effect. Instead, load or compute `g1.onLine` in the parent and pass it down to `Child` as a prop.
+10:15-10:35 Avoid passing data to parents in an effect. Instead, load or compute `g0.onLine` in the parent and pass it down to `Child` as a prop.
+6:13-6:28 Avoid passing data to parents in an effect. Instead, return `data` from `useCustomHook`.
+10:15-10:43 Avoid passing data to parents in an effect. Instead, load or compute `window.innerWidth` in the parent and pass it down to `Child` as a prop.
+6:13-6:28 Avoid passing data to parents in an effect. Instead, load or compute `data` in the parent and pass it down to `Child` as a prop.
+10:15-10:34 Avoid passing data to parents in an effect. Instead, load or compute `g0.title` in the parent and pass it down to `Child` as a prop.
+12:15-12:35 Avoid passing data to parents in an effect. Instead, load or compute `g2.onLine` in the parent and pass it down to `Child` as a prop.
+11:21-11:114 Avoid passing data to parents in an effect. Instead, load or compute `q`, `w.location`, `w2`, `fetchData()`, and `data()` in the parent and pass it down to `A` as a prop.
+12:106-12:116 Avoid passing data to parents in an effect. Instead, load or compute `q` in the parent and pass it down to `A` as a prop.
+12:118-12:123 Avoid passing data to parents in an effect. Instead, load or compute `q` in the parent and pass it down to `A` as a prop.
+12:132-12:137 Avoid passing data to parents in an effect. Instead, load or compute `q` in the parent and pass it down to `A` as a prop.
+13:21-13:68 Avoid passing data to parents in an effect. Instead, load or compute `v` and `window` in the parent and pass it down to `A` as a prop.
+13:70-14:11 Avoid passing data to parents in an effect. Instead, load or compute `q` in the parent and pass it down to `A` as a prop.
+14:13-15:16 Avoid passing data to parents in an effect. Instead, load or compute `foo .bar()` in the parent and pass it down to `A` as a prop.
+10:15-10:43 Avoid passing data to parents in an effect. Instead, load or compute `g0.getItem('key')` in the parent and pass it down to `Child` as a prop.
+12:15-12:43 Avoid passing data to parents in an effect. Instead, load or compute `g2.getItem('key')` in the parent and pass it down to `Child` as a prop.
+11:15-11:34 Avoid passing data to parents in an effect. Instead, load or compute `g1.title` in the parent and pass it down to `Child` as a prop.
+10:15-10:53 Avoid passing data to parents in an effect. Instead, load or compute `localStorage.getItem('key')` in the parent and pass it down to `Child` as a prop.
+10:15-10:43 Avoid passing data to parents in an effect. Instead, load or compute `window.innerWidth` in the parent and pass it down to `Child` as a prop.
+11:15-11:43 Avoid passing data to parents in an effect. Instead, load or compute `g1.getItem('key')` in the parent and pass it down to `Child` as a prop.
+10:15-10:43 Avoid passing data to parents in an effect. Instead, load or compute `g0.getItem('key')` in the parent and pass it down to `Child` as a prop.
+10:15-10:35 Avoid passing data to parents in an effect. Instead, load or compute `g0.onLine` in the parent and pass it down to `Child` as a prop.
+10:15-10:39 Avoid passing data to parents in an effect. Instead, load or compute `g0.innerWidth` in the parent and pass it down to `Child` as a prop.
+6:13-6:35 Avoid passing data to parents in an effect. Instead, load or compute `fetchData()` in the parent and pass it down to `Child` as a prop.
+7:13-7:33 Avoid passing data to parents in an effect. Instead, load or compute `data` and `meta` in the parent and pass it down to `Child` as a prop.
+11:15-11:35 Avoid passing data to parents in an effect. Instead, load or compute `g1.onLine` in the parent and pass it down to `Child` as a prop.
+12:15-12:39 Avoid passing data to parents in an effect. Instead, load or compute `g2.innerWidth` in the parent and pass it down to `Child` as a prop.
+10:15-10:40 Avoid passing data to parents in an effect. Instead, load or compute `document.title` in the parent and pass it down to `Child` as a prop.
+4:34-4:45 Avoid passing data to parents in an effect. Instead, return `x` from `useA`.
+4:47-4:64 Avoid passing data to parents in an effect. Instead, return `x` from `useA`.
+6:13-6:33 Avoid passing data to parents in an effect. Instead, load or compute `data` in the parent and pass it down to `Child` as a prop.
+4:13-4:35 Avoid passing data to parents in an effect. Instead, load or compute `globalStore` in the parent and pass it down to `Child` as a prop.
+12:15-12:35 Avoid passing data to parents in an effect. Instead, load or compute `g2.onLine` in the parent and pass it down to `Child` as a prop.
+10:15-10:42 Avoid passing data to parents in an effect. Instead, load or compute `navigator.onLine` in the parent and pass it down to `Child` as a prop.
+12:15-12:34 Avoid passing data to parents in an effect. Instead, load or compute `g2.title` in the parent and pass it down to `Child` as a prop.
+11:15-11:39 Avoid passing data to parents in an effect. Instead, load or compute `g1.innerWidth` in the parent and pass it down to `Child` as a prop.
+10:15-10:34 Avoid passing data to parents in an effect. Instead, load or compute `g0.title` in the parent and pass it down to `Child` as a prop.
+10:15-10:40 Avoid passing data to parents in an effect. Instead, load or compute `document.title` in the parent and pass it down to `Child` as a prop.
+7:13-7:36 Avoid passing data to parents in an effect. Instead, load or compute `data` in the parent and pass it down to `Child` as a prop.
+6:13-6:28 Avoid passing data to parents in an effect. Instead, load or compute `data` in the parent and pass it down to `Child` as a prop.
+12:15-12:34 Avoid passing data to parents in an effect. Instead, load or compute `g2.title` in the parent and pass it down to `Child` as a prop.
+4:13-4:33 Avoid passing data to parents in an effect. Instead, load or compute `getData()` in the parent and pass it down to `Child` as a prop.
+10:15-10:39 Avoid passing data to parents in an effect. Instead, load or compute `g0.innerWidth` in the parent and pass it down to `Child` as a prop.
