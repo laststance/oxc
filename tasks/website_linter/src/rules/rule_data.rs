@@ -24,7 +24,7 @@ pub fn print_rule_data() {
         .chain(ESLINT_PARITY_RULES.iter().map(|rule| (rule, true)))
         .map(|(rule, eslint_parity)| (rule, eslint_parity, rule.schema(&mut generator)))
         .collect::<Vec<_>>();
-    let mut context = Context::new::<Oxlintrc>(generator);
+    let context = Context::new::<Oxlintrc>(generator);
 
     for (rule, eslint_parity, schema) in rules {
         let options_docs = schema.as_ref().map(|schema| context.render_options(schema));

@@ -130,7 +130,7 @@ const source = `{}`;{}
     }
 
     /// Render the options of one rule as Markdown, without the heading a full page adds.
-    pub(super) fn render_options(&mut self, schema: &Schema) -> String {
+    pub(super) fn render_options(&self, schema: &Schema) -> String {
         match self.schemas.dereference(schema).unwrap_or(schema) {
             Schema::Object(schema) => self.rule_config(schema),
             Schema::Bool(_) => String::new(),
