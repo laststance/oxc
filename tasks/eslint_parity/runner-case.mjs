@@ -58,6 +58,9 @@ function pathFor({ filename, language, code, expected }) {
   return language.sourceType === "script" ? "test.js" : "test.mjs";
 }
 
+/** Options of the original's parser that change what a rule reports. */
+const PARSER_OPTIONS = ["emitDecoratorMetadata", "experimentalDecorators", "isolatedDeclarations", "jsxFragmentName", "jsxPragma"];
+
 /** ESLint has many spellings for a writable global, the config file format has one. */
 const globalsFor = (globals = {}) =>
   Object.fromEntries(
@@ -71,11 +74,16 @@ const globalsFor = (globals = {}) =>
  * Some originals change behavior with `languageOptions`, which Oxc does not have.
  * Without this the Rust rule would be compared with a setup that it was never told about.
  */
-function settingsFor({ settings, mockedFile, resolved, hidesPackageJson, language: { ecmaVersion, globalReturn } }, readsFiles) {
+function settingsFor({ settings, mockedFile, resolved, hidesPackageJson, language: { ecmaVersion, globalReturn, parserOptions = {} } }, readsFiles) {
+  const parser = {
+    // Both this and `sourceType: "commonjs"` run as `.cjs`, but no-invalid-this tells them apart
+    ...(globalReturn && { ecmaFeatures: { globalReturn } }),
+    // Rules read these from the options of the TypeScript parser
+    ...Object.fromEntries(PARSER_OPTIONS.filter((key) => key in parserOptions).map((key) => [key, parserOptions[key]])),
+  };
   const languageOptions = {
     ...(typeof ecmaVersion === "number" && { ecmaVersion }),
-    // Both this and `sourceType: "commonjs"` run as `.cjs`, but no-invalid-this tells them apart
-    ...(globalReturn && { parserOptions: { ecmaFeatures: { globalReturn } } }),
+    ...(Object.keys(parser).length > 0 && { parserOptions: parser }),
   };
   const known = Object.keys(languageOptions).length > 0 ? { ...settings, languageOptions } : settings;
   // Relative paths in options start at the folder that ESLint runs in. The runner stays in one folder
