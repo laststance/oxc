@@ -7,7 +7,7 @@ use crate::{
     match_detector::MatchDetector,
     member_expression_kinds::get_member_expression_kinds,
     node_type_set::NodeTypeSet,
-    rules::{RuleEntry, find_rule_source_file, get_all_rules},
+    rules::{RuleEntry, find_eslint_parity_rules, find_rule_source_file, get_all_rules},
     utils::{executable_stmts, find_impl_function, find_rule_impl_block},
 };
 use rustc_hash::FxHashSet;
@@ -31,8 +31,62 @@ mod rules_enum;
 mod utils;
 
 fn main() -> io::Result<()> {
+    generate_eslint_parity_modules()?;
     generate_rule_runner_impls()?;
     generate_rules_enum_file()
+}
+
+/// Write the `mod` list for `src/eslint_parity/rules/` from what the folder holds.
+///
+/// # Errors
+/// Returns `io::Error` if file operations fail.
+fn generate_eslint_parity_modules() -> io::Result<()> {
+    let root = project_root::get_project_root()
+        .map_err(|e| std::io::Error::other(format!("could not find project root: {e}")))?;
+
+    let mut out = String::from("// Auto-generated code, DO NOT EDIT DIRECTLY!\n");
+    out.push_str("// To regenerate: `cargo lintgen`\n\n");
+    let rules = find_eslint_parity_rules(&root)?;
+    for plugin_rules in rules.chunk_by(|(a, _), (b, _)| a == b) {
+        writeln!(out, "pub(crate) mod {} {{", plugin_rules[0].0).unwrap();
+        for (_, rule) in plugin_rules {
+            writeln!(out, "    pub mod {rule};").unwrap();
+        }
+        out.push_str("}\n");
+    }
+
+    let target_path = root.join("crates/oxc_linter/src/eslint_parity/rules/mod.rs");
+    if !fs::read(&target_path).is_ok_and(|existing| existing == out.as_bytes()) {
+        fs::write(&target_path, out)?;
+    }
+    println!("Listed {} ESLint parity rules in {}", rules.len(), target_path.display());
+
+    // Shared helpers are listed the same way, one file per topic
+    let utils_path = root.join("crates/oxc_linter/src/eslint_parity/utils");
+    let mut utils: Vec<String> = fs::read_dir(&utils_path)?
+        .filter_map(|entry| Some(entry.ok()?.path().file_stem()?.to_string_lossy().into_owned()))
+        .filter(|name| name != "mod")
+        .collect();
+    utils.sort_unstable();
+    let mut out = String::from("// Auto-generated code, DO NOT EDIT DIRECTLY!\n");
+    out.push_str("// To regenerate: `cargo lintgen`\n\n");
+    for name in utils {
+        writeln!(out, "pub mod {name};").unwrap();
+    }
+    fs::write(utils_path.join("mod.rs"), out)?;
+
+    Ok(())
+}
+
+/// Turns the found parity rules into entries that come after every upstream rule.
+fn eslint_parity_entries(rules: &[(String, String)]) -> impl Iterator<Item = RuleEntry<'_>> {
+    rules.iter().map(|(plugin, rule)| RuleEntry {
+        plugin_module_name: plugin,
+        rule_module_name: rule,
+        has_custom_from_configuration: true,
+        has_custom_to_configuration: true,
+        is_eslint_parity: true,
+    })
 }
 
 /// # Errors
@@ -44,7 +98,9 @@ pub fn generate_rule_runner_impls() -> io::Result<()> {
         .map_err(|e| std::io::Error::other(format!("could not find project root: {e}")))?;
 
     let rules_file_contents = fs::read_to_string(root.join("crates/oxc_linter/src/rules.rs"))?;
-    let rule_entries = get_all_rules(&rules_file_contents);
+    let eslint_parity_rules = find_eslint_parity_rules(&root)?;
+    let mut rule_entries = get_all_rules(&rules_file_contents);
+    rule_entries.extend(eslint_parity_entries(&eslint_parity_rules));
 
     let member_expression_kinds =
         get_member_expression_kinds().expect("Failed to get member expression kinds");
@@ -95,11 +151,12 @@ pub fn generate_rule_runner_impls() -> io::Result<()> {
         write!(
             out,
             r"
-impl RuleRunner for crate::rules::{plugin_module}::{rule_module}::{rule_struct} {{
+impl RuleRunner for crate::{root_module}::{plugin_module}::{rule_module}::{rule_struct} {{
     const NODE_TYPES: Option<&AstTypesBitset> = {node_types_init};
     const RUN_FUNCTIONS: RuleRunFunctionsImplemented = {rule_run_info_init};
 }}
             ",
+            root_module = rule.root_module(),
             plugin_module = rule.plugin_module_name,
             rule_module = rule.rule_module_name,
             rule_struct = rule.rule_struct_name(),
@@ -127,7 +184,9 @@ pub fn generate_rules_enum_file() -> io::Result<()> {
         .map_err(|e| std::io::Error::other(format!("could not find project root: {e}")))?;
 
     let rules_file_contents = fs::read_to_string(root.join("crates/oxc_linter/src/rules.rs"))?;
+    let eslint_parity_rules = find_eslint_parity_rules(&root)?;
     let mut rule_entries = get_all_rules(&rules_file_contents);
+    rule_entries.extend(eslint_parity_entries(&eslint_parity_rules));
 
     for rule in &mut rule_entries {
         let Some(path) = find_rule_source_file(&root, rule) else { continue };

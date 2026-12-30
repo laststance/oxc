@@ -1,0 +1,1 @@
+{"id":"a505296cedfb7c3e","rule":"rest-spread-spacing","code":"let { x, y, .../* c */z } = { x: 1, y: 2, a: 3, b: 4 };","options":["always"],"settings":{},"language":{"ecmaVersion":2018,"globals":{},"env":{},"typed":false,"parserOptions":{}},"kind":"linter","from":"property.mjs"}

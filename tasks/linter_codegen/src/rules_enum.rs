@@ -51,7 +51,8 @@ pub fn generate_rules_enum(rule_entries: &[RuleEntry<'_>]) -> String {
 /// e.g., `eslint::no_debugger` -> `EslintNoDebugger`
 fn make_enum_ident(rule: &RuleEntry<'_>) -> Ident {
     let name = format!(
-        "{}{}",
+        "{}{}{}",
+        if rule.is_eslint_parity { "EslintParity" } else { "" },
         rule.plugin_module_name.to_case(Case::Pascal),
         rule.rule_module_name.to_case(Case::Pascal)
     );
@@ -62,7 +63,8 @@ fn make_enum_ident(rule: &RuleEntry<'_>) -> Ident {
 /// e.g., `eslint::no_debugger` -> `ESLINT_NO_DEBUGGER_ID`
 fn make_const_ident(rule: &RuleEntry<'_>) -> Ident {
     let name = format!(
-        "{}_{}_ID",
+        "{}{}_{}_ID",
+        if rule.is_eslint_parity { "ESLINT_PARITY_" } else { "" },
         rule.plugin_module_name.to_case(Case::UpperSnake),
         rule.rule_module_name.to_case(Case::UpperSnake)
     );
@@ -91,6 +93,12 @@ fn generate_use_statements(rule_entries: &[RuleEntry<'_>]) -> TokenStream {
             let rule_module = Ident::new(rule.rule_module_name, Span::call_site());
             let rule_struct = Ident::new(&rule.rule_struct_name(), Span::call_site());
             let enum_name = make_enum_ident(rule);
+
+            if rule.is_eslint_parity {
+                return quote! {
+                    pub use crate::eslint_parity::rules::#plugin_module::#rule_module::#rule_struct as #enum_name;
+                };
+            }
 
             quote! {
                 pub use crate::rules::#plugin_module::#rule_module::#rule_struct as #enum_name;
@@ -324,7 +332,7 @@ fn generate_rule_enum_impl(rule_entries: &[RuleEntry<'_>]) -> TokenStream {
             pub fn from_configuration(&self, value: serde_json::Value) -> Result<Self, serde_json::error::Error> {
                 match self {
                     #(#from_configuration_arms,)*
-                    _ => Ok(RULES[self.id()].clone()),
+                    _ => Ok(default_rule(self.id()).clone()),
                 }
             }
 
@@ -476,17 +484,32 @@ fn generate_trait_impls() -> TokenStream {
 }
 
 fn generate_rules_static(rule_entries: &[RuleEntry<'_>]) -> TokenStream {
-    let entries: Vec<TokenStream> = rule_entries
-        .iter()
-        .map(|rule| {
-            let enum_name = make_enum_ident(rule);
-            quote! { RuleEnum::#enum_name(#enum_name::default()) }
-        })
-        .collect();
+    let entries = |is_eslint_parity: bool| {
+        rule_entries
+            .iter()
+            .filter(|rule| rule.is_eslint_parity == is_eslint_parity)
+            .map(|rule| {
+                let enum_name = make_enum_ident(rule);
+                quote! { RuleEnum::#enum_name(#enum_name::default()) }
+            })
+            .collect::<Vec<TokenStream>>()
+    };
+    let upstream = entries(false);
+    let eslint_parity = entries(true);
 
     quote! {
         pub static RULES: std::sync::LazyLock<Vec<RuleEnum>> = std::sync::LazyLock::new(|| vec![
-            #(#entries),*
+            #(#upstream),*
         ]);
+
+        /// Rules that report exactly what their ESLint original reports.
+        pub static ESLINT_PARITY_RULES: std::sync::LazyLock<Vec<RuleEnum>> = std::sync::LazyLock::new(|| vec![
+            #(#eslint_parity),*
+        ]);
+
+        /// IDs run through `RULES` first, then through `ESLINT_PARITY_RULES`.
+        fn default_rule(id: usize) -> &'static RuleEnum {
+            RULES.get(id).unwrap_or_else(|| &ESLINT_PARITY_RULES[id - RULES.len()])
+        }
     }
 }

@@ -13,6 +13,8 @@ pub struct RuleEntry<'e> {
     pub has_custom_from_configuration: bool,
     /// Whether the rule overrides `Rule::to_configuration`.
     pub has_custom_to_configuration: bool,
+    /// Whether the rule lives in `src/eslint_parity/rules/` instead of `src/rules/`.
+    pub is_eslint_parity: bool,
 }
 
 impl RuleEntry<'_> {
@@ -20,6 +22,42 @@ impl RuleEntry<'_> {
     pub fn rule_struct_name(&self) -> String {
         self.rule_module_name.to_case(Case::Pascal)
     }
+
+    /// Path segments of the module that holds every plugin module of this kind.
+    pub fn root_module(&self) -> &'static str {
+        if self.is_eslint_parity { "eslint_parity::rules" } else { "rules" }
+    }
+}
+
+/// Lists `(plugin module, rule module)` for every file in `src/eslint_parity/rules/<plugin>/`.
+///
+/// Reading the folder keeps two branches that each add a rule free of merge conflicts.
+///
+/// # Errors
+/// Returns `io::Error` if a folder cannot be read.
+pub fn find_eslint_parity_rules(root: &Path) -> std::io::Result<Vec<(String, String)>> {
+    let rules_path = root.join("crates/oxc_linter/src/eslint_parity/rules");
+    let mut found = Vec::new();
+    for plugin in std::fs::read_dir(&rules_path)? {
+        let plugin = plugin?;
+        if !plugin.file_type()?.is_dir() {
+            continue;
+        }
+        for rule in std::fs::read_dir(plugin.path())? {
+            let rule = rule?.path();
+            // A rule is `<rule>.rs`, or a folder with its own `mod.rs`
+            let is_rule = rule.extension().is_some_and(|extension| extension == "rs")
+                || rule.join("mod.rs").exists();
+            if is_rule && let Some(stem) = rule.file_stem() {
+                found.push((
+                    plugin.file_name().to_string_lossy().into_owned(),
+                    stem.to_string_lossy().into_owned(),
+                ));
+            }
+        }
+    }
+    found.sort_unstable();
+    Ok(found)
 }
 
 /// Parses `crates/oxc_linter/src/rules.rs` to extract all lint rule declarations into a list
@@ -55,6 +93,7 @@ pub fn get_all_rules(contents: &str) -> Vec<RuleEntry<'_>> {
                 // uses the default implementation.
                 has_custom_from_configuration: true,
                 has_custom_to_configuration: true,
+                is_eslint_parity: false,
             });
         }
     }
@@ -68,7 +107,10 @@ pub fn find_rule_source_file(root: &Path, rule: &RuleEntry) -> Option<std::path:
     // A rule path corresponds to:
     // 1) `crates/oxc_linter/src/rules/<plugin>/<rule>.rs`
     // 2) `crates/oxc_linter/src/rules/<plugin>/<rule>/mod.rs`
-    let rules_path = root.join("crates/oxc_linter/src/rules").join(rule.plugin_module_name);
+    let rules_path = root
+        .join("crates/oxc_linter/src")
+        .join(rule.root_module().replace("::", "/"))
+        .join(rule.plugin_module_name);
 
     let direct_path = rules_path.join(format!("{}.rs", rule.rule_module_name));
     if direct_path.exists() {

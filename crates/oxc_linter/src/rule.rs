@@ -442,6 +442,8 @@ bitflags! {
         const HAS_CONFIG = 1 << 1;
         /// Whether this rule is recommended.
         const IS_RECOMMENDED = 1 << 2;
+        /// Whether this rule reads tokens. The parser only collects them if such a rule is on.
+        const NEEDS_TOKENS = 1 << 3;
     }
 }
 

@@ -1,0 +1,7 @@
+# Own workspace root, so the upstream lockfile stays untouched.
+packages:
+  - "."
+# Test files in `originals/` resolve helper packages from this folder.
+nodeLinker: hoisted
+autoInstallPeers: false
+strictPeerDependencies: false

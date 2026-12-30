@@ -7,7 +7,9 @@ use rustc_hash::{FxHashMap, FxHashSet};
 
 use crate::{
     AllowWarnDeny,
+    eslint_parity::parity_version,
     external_plugin_store::{ExternalOptionsId, ExternalPluginStore, ExternalRuleId},
+    rule::RuleFlags,
     rules::{RULES, RuleEnum},
     utils::ReactCompilerEnvOptions,
 };
@@ -241,11 +243,12 @@ impl Config {
         }
 
         let builtin_rule_plugins = Self::builtin_rule_plugins(plugins);
+        let eslint_parity = self.base.config.options.eslint_parity.unwrap_or(false);
         let mut rules = self
             .base_rules
             .iter()
             .filter(|(rule, _)| {
-                LintPlugins::try_from(rule.plugin_name())
+                LintPlugins::from_config_name(rule.plugin_name())
                     .is_ok_and(|plugin| builtin_rule_plugins.contains(plugin))
             })
             .cloned()
@@ -279,14 +282,21 @@ impl Config {
                         RULES
                             .iter()
                             .filter(|rule| {
-                                LintPlugins::try_from(rule.plugin_name())
+                                LintPlugins::from_config_name(rule.plugin_name())
                                     .is_ok_and(|plugin| builtin_rule_plugins.contains(plugin))
                             })
-                            .cloned()
+                            .map(|rule| {
+                                // Categories pick upstream rules, `eslintParity` swaps them
+                                eslint_parity
+                                    .then(|| parity_version(rule))
+                                    .flatten()
+                                    .unwrap_or(rule)
+                                    .clone()
+                            })
                             .collect::<Vec<_>>()
                     });
                     for (rule, severity) in all_rules.iter().filter_map(|rule| {
-                        let rule_plugin = LintPlugins::try_from(rule.plugin_name())
+                        let rule_plugin = LintPlugins::from_config_name(rule.plugin_name())
                             .unwrap_or(LintPlugins::empty());
                         // Only apply categories to rules from unconfigured plugins
                         if !rule_plugin.is_empty() && unconfigured_plugins.contains(rule_plugin) {
@@ -393,6 +403,17 @@ impl ConfigStore {
     /// Panics if the configuration cannot be serialized as JSON.
     pub fn to_config_file(&self) -> String {
         self.base.to_config_file(&self.external_plugin_store)
+    }
+
+    /// Whether any rule in any config reads tokens, so the parser has to collect them.
+    pub(crate) fn needs_tokens(&self) -> bool {
+        let needs = |rules: &[(RuleEnum, RuleConfig)]| {
+            rules.iter().any(|(rule, _)| rule.flags().contains(RuleFlags::NEEDS_TOKENS))
+        };
+        std::iter::once(&self.base).chain(self.nested_configs.values()).any(|config| {
+            needs(&config.base.rules)
+                || config.overrides.iter().any(|entry| needs(&entry.rules.builtin_rules))
+        })
     }
 
     /// Returns the total number of rules, inclusive of JS Plugin rules and overrides, optionally filtering out tsgolint rules if type_aware_enabled is false.

@@ -64,6 +64,15 @@ pub struct OxlintOptions {
     /// Only supported in the root configuration file.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub respect_eslint_disable_directives: Option<bool>,
+    /// Report exactly what the original ESLint rules report.
+    ///
+    /// Oxlint words some messages and marks some code differently from ESLint. With this option,
+    /// rules that have an ESLint parity version use its message, position and fix.
+    ///
+    /// Defaults to `false`, which keeps the behavior of `oxlint`.
+    /// Only supported in the root configuration file.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub eslint_parity: Option<bool>,
 }
 
 impl OxlintOptions {
@@ -75,6 +84,7 @@ impl OxlintOptions {
             && self.max_warnings.is_none()
             && self.report_unused_disable_directives.is_none()
             && self.respect_eslint_disable_directives.is_none()
+            && self.eslint_parity.is_none()
     }
 
     #[must_use]
@@ -90,6 +100,7 @@ impl OxlintOptions {
             respect_eslint_disable_directives: self
                 .respect_eslint_disable_directives
                 .or(other.respect_eslint_disable_directives),
+            eslint_parity: self.eslint_parity.or(other.eslint_parity),
         }
     }
 }
@@ -757,7 +768,7 @@ mod test {
             serde_json::from_str(r#"{ "plugins": ["typescript", "unicorn"] }"#).unwrap();
         assert_eq!(config.plugins, Some(LintPlugins::TYPESCRIPT | LintPlugins::UNICORN));
         let config: Oxlintrc =
-            serde_json::from_str(r#"{ "plugins": ["typescript", "unicorn", "react", "oxc", "import", "jsdoc", "jest", "vitest", "jsx-a11y", "nextjs", "react-perf", "promise", "node", "vue"] }"#).unwrap();
+            serde_json::from_str(r#"{ "plugins": ["typescript", "unicorn", "react", "oxc", "import", "jsdoc", "jest", "vitest", "jsx-a11y", "nextjs", "react-perf", "promise", "node", "vue", "@eslint-react", "@laststance/react-next", "browser-security", "expo", "prettier", "react-you-might-not-need-an-effect", "sort-keys-custom-order", "sort-keys-fix", "storybook"] }"#).unwrap();
         assert_eq!(config.plugins, Some(LintPlugins::all()));
 
         let config: Oxlintrc =

@@ -1,0 +1,179 @@
+/**
+ * Turns every original test file into plain cases: rule, code, options, settings, language.
+ *
+ * `pnpm run record` calls it. It writes `out/cases/<package>.jsonl` and a report of files that
+ * gave no case, so a silent gap cannot look like a pass.
+ */
+import { execFile } from "node:child_process";
+import { createHash } from "node:crypto";
+import { globSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { availableParallelism } from "node:os";
+import { basename, dirname, join, relative } from "node:path";
+import { transformSync } from "@babel/core";
+import { build } from "esbuild";
+import { loadRules } from "./original-rules.mjs";
+
+const ROOT = import.meta.dirname;
+const ORIGINALS = JSON.parse(readFileSync(join(ROOT, "originals.json"), "utf8"));
+const only = process.argv.slice(2);
+const BUNDLES = join(ROOT, "out/bundles");
+mkdirSync(join(ROOT, "out/cases"), { recursive: true });
+
+/** Bundles a test file to CommonJS, so one hook can swap every package it loads. */
+async function bundleTest(file, outfile, workspacePackages) {
+  await build({
+    entryPoints: [file],
+    outfile,
+    bundle: true,
+    platform: "node",
+    format: "cjs",
+    target: "node24",
+    logLevel: "silent",
+    jsx: "preserve",
+    loader: { ".js": "jsx", ".node": "empty" },
+    tsconfigRaw: { compilerOptions: { experimentalDecorators: true } },
+    plugins: [
+      {
+        name: "originals",
+        setup(b) {
+          // Each original's own RuleTester gives way to the recorder
+          b.onResolve({ filter: /rule-tester\/rule-tester$/ }, () => ({ path: join(ROOT, "recorder-class.cjs"), external: true }));
+          b.onResolve({ filter: /^@\// }, (args) => {
+            const src = args.importer.slice(0, args.importer.lastIndexOf("/src/") + 5);
+            return b.resolve(`./${args.path.slice(2)}`, { resolveDir: src, kind: args.kind, importer: args.importer });
+          });
+          b.onResolve({ filter: /^[^./]/ }, (args) => {
+            if (args.kind === "entry-point") return;
+            const name = args.path.split("/").slice(0, args.path.startsWith("@") ? 2 : 1).join("/");
+            // A package that lives in the same monorepo is bundled from source
+            const dir = workspacePackages.get(name);
+            if (dir && !/rule-tester/.test(name)) {
+              const rest = args.path.slice(name.length + 1);
+              const found = globSync([`src/${rest || "index"}.{ts,tsx,js}`, `src/${rest}/index.ts`, `${rest || "index"}.{js,mjs,ts}`], { cwd: dir })[0];
+              if (found) return { path: join(dir, found) };
+            }
+            return { path: args.path, external: true };
+          });
+          b.onResolve({ filter: /^\./ }, async (args) => {
+            if (args.pluginData === "checked") return;
+            const result = await b.resolve(args.path, { resolveDir: args.resolveDir, kind: args.kind, importer: args.importer, pluginData: "checked" });
+            return result.errors.length > 0 ? { path: `missing:${args.path}`, external: true } : result;
+          });
+          b.onLoad({ filter: /originals\/.*\.[cm]?[jt]sx?$/ }, (args) => {
+            let contents = readFileSync(args.path, "utf8");
+            // Fixture paths are built from the test file's own location
+            const own = JSON.stringify(args.path);
+            const dir = JSON.stringify(dirname(args.path));
+            contents = contents.replaceAll("import.meta.url", `("file://" + ${own})`).replaceAll("import.meta.dirname", dir).replaceAll("import.meta.filename", own);
+            const declares = (name) => new RegExp(`(const|let|var)\\s+${name}\\b`).test(contents);
+            const tail = [["__dirname", dir], ["__filename", own]].filter(([name]) => contents.includes(name) && !declares(name)).map(([name, value]) => `var ${name} = ${value};`).join("");
+            // esbuild cannot read Flow types, so Babel removes them first
+            if (/\.js$/.test(args.path) && /@flow|import type |import \{ type /.test(contents)) {
+              contents = transformSync(contents, { filename: args.path, babelrc: false, configFile: false, presets: ["@babel/preset-flow"], parserOpts: { plugins: ["jsx", ["flow", { all: true }]] } }).code;
+            }
+            const extension = args.path.match(/\.[cm]?([jt]sx?)$/)[1];
+            return { contents: tail + contents, loader: extension === "js" ? "jsx" : extension, resolveDir: dirname(args.path) };
+          });
+        },
+      },
+    ],
+  });
+}
+
+const run = (args) =>
+  new Promise((done) => execFile(process.execPath, args, { timeout: 180_000, maxBuffer: 1 << 28 }, (error, _out, stderr) => done(error ? String(stderr || error.message) : null)));
+
+/** Test files whose name and test names do not hold the rule name. */
+const RULE_BY_FILE = {
+  "ESLintRuleExhaustiveDeps-test.js": "exhaustive-deps",
+  "ESLintRulesOfHooks-test.js": "rules-of-hooks",
+  "ReactCompilerRuleFlow-test.ts": "immutability",
+  "ReactCompilerRuleTypescript-test.ts": "immutability",
+  "no-html-link-for-pages.test.ts": "no-html-link-for-pages",
+  // Its tests run under the name `html-has-lang`
+  "iframe-has-title-test.js": "iframe-has-title",
+};
+
+/** Finds which rule a case tests. Test names do not always match rule names. */
+function findRule(rules, testCase, file) {
+  const names = Object.keys(rules);
+  const { ruleHint, testName = "" } = testCase;
+  const known = (name) => (name && names.includes(name) ? name : undefined);
+  const base = basename(file).replace(/\.(test|spec)?\.?[cm]?[jt]sx?$/, "").replace(/\.(test|spec)$/, "");
+  const kebab = (text) => text?.replace(/([a-z0-9])([A-Z])/g, "$1-$2").toLowerCase();
+  const sameMessages = names.filter((name) => ruleHint?.messages && JSON.stringify(rules[name]?.meta?.messages) === ruleHint.messages);
+  return (
+    RULE_BY_FILE[basename(file)] ?? known(testName) ?? known(testName.split("/").at(-1)) ??
+    known(ruleHint?.url?.split(/[/#]/).at(-1)?.replace(/\.mdx?$/, "")) ??
+    (sameMessages.length === 1 ? sameMessages[0] : undefined) ??
+    known(base) ?? known(ruleHint?.name) ?? known(kebab(testName)) ?? known(kebab(base)) ??
+    known(basename(dirname(file))) ??
+    names.filter((name) => testName.startsWith(name) || base.startsWith(name)).sort((a, b) => b.length - a.length)[0]
+  );
+}
+
+const report = {};
+for (const [name, original] of Object.entries(ORIGINALS)) {
+  if (only.length > 0 && !only.includes(name)) continue;
+  const clone = join(ROOT, "originals", name.replace("/", "__"));
+  const files = [...new Set(original.tests.flatMap((pattern) => globSync(pattern, { cwd: clone })))].sort();
+  const workspacePackages = new Map();
+  for (const file of globSync(["*/package.json", "*/*/package.json", ".pkgs/*/package.json", "code/*/*/package.json"], { cwd: clone, exclude: (path) => /node_modules/.test(path) })) {
+    try {
+      workspacePackages.set(JSON.parse(readFileSync(join(clone, file), "utf8")).name, join(clone, dirname(file)));
+    } catch {
+      // Fixture folders hold broken package.json files on purpose
+    }
+  }
+  const { rules } = await loadRules(name);
+  const cases = new Map();
+  const quiet = [];
+  const unmatched = {};
+  let recorded = 0;
+  const queue = files.map((file, index) => ({ file, index }));
+  const bundleDir = join(BUNDLES, name.replace("/", "__"));
+  rmSync(bundleDir, { recursive: true, force: true });
+  mkdirSync(bundleDir, { recursive: true });
+  await Promise.all(
+    Array.from({ length: Math.max(2, availableParallelism() - 6) }, async () => {
+      for (let job = queue.shift(); job; job = queue.shift()) {
+        const bundle = join(bundleDir, `${job.index}.cjs`);
+        const outFile = join(bundleDir, `${job.index}.json`);
+        let problem;
+        try {
+          await bundleTest(join(clone, job.file), bundle, workspacePackages);
+          problem = await run([join(ROOT, "run-bundle.cjs"), bundle, clone, outFile]);
+        } catch (error) {
+          problem = error.message;
+        }
+        const result = problem ? { cases: [], crash: problem.split("\n").slice(0, 3).join(" ") } : JSON.parse(readFileSync(outFile, "utf8"));
+        if (result.crash || result.cases.length === 0) quiet.push({ file: job.file, cases: result.cases.length, crash: result.crash, problems: result.problems?.slice(0, 2) });
+        for (const { ruleHint, testName, ...testCase } of result.cases) {
+          recorded++;
+          const rule = findRule(rules, { ruleHint, testName }, job.file);
+          if (!rule) {
+            unmatched[testName] = (unmatched[testName] ?? 0) + 1;
+            continue;
+          }
+          const entry = { rule, ...testCase, filename: testCase.filename && relative(clone, join(clone, "").startsWith("/") && testCase.filename.startsWith("/") ? testCase.filename : join(clone, testCase.filename)) };
+          const { kind, ...identity } = entry;
+          const id = createHash("sha256").update(JSON.stringify(identity)).digest("hex").slice(0, 16);
+          // The same case often runs under several parsers, so identity includes the language
+          if (!cases.has(id)) cases.set(id, { id, ...entry, from: job.file });
+        }
+      }
+    }),
+  );
+  const sorted = [...cases.values()].sort((a, b) => a.rule.localeCompare(b.rule) || a.id.localeCompare(b.id));
+  writeFileSync(join(ROOT, "out/cases", `${name.replace("/", "__")}.jsonl`), sorted.map((entry) => `${JSON.stringify(entry)}\n`).join(""));
+  // Some names share one `create`. Every alias has to pass the same cases.
+  const aliases = {};
+  for (const [rule, { create }] of Object.entries(rules)) {
+    const first = Object.keys(rules).find((other) => create && rules[other].create === create && sorted.some((entry) => entry.rule === other));
+    if (first && first !== rule) aliases[rule] = first;
+  }
+  const covered = new Set(sorted.map((entry) => entry.rule));
+  report[name] = { files: files.length, recorded, unique: sorted.length, rules: Object.keys(rules).length, rulesWithCases: covered.size, rulesWithoutCases: Object.keys(rules).filter((rule) => !covered.has(rule) && !aliases[rule]), aliases, unmatched, quiet };
+  console.log(`${name.padEnd(50)} files ${String(files.length).padStart(4)}  recorded ${String(recorded).padStart(6)}  unique ${String(sorted.length).padStart(6)}  rules ${covered.size}+${Object.keys(aliases).length} alias/${Object.keys(rules).length}  quiet files ${quiet.length}`);
+}
+writeFileSync(join(ROOT, "out/record-report.json"), JSON.stringify(report, null, 2));

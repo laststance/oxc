@@ -1,0 +1,101 @@
+/**
+ * Runs one case through the published original, and describes what it reported.
+ *
+ * `run-original.mjs` calls it for recorded tests. The property tests call it for generated code.
+ */
+import { isAbsolute, join } from "node:path";
+import * as babelParser from "@babel/eslint-parser";
+import * as typescriptParser from "@typescript-eslint/parser";
+import { Linter as Linter10 } from "eslint";
+import { Linter as Linter9 } from "eslint-9";
+import { loadRules } from "./original-rules.mjs";
+
+/** These plugins call APIs that ESLint 10 removed, so their peer range stops at ESLint 9. */
+const NEEDS_ESLINT_9 = new Set(["eslint-plugin-import", "eslint-plugin-jsx-a11y", "eslint-plugin-react", "eslint-plugin-sort-keys-fix"]);
+
+const loaded = new Map();
+async function load(name) {
+  if (!loaded.has(name)) loaded.set(name, loadRules(name));
+  return loaded.get(name);
+}
+
+const isTypeScript = (testCase) => /typescript/.test(testCase.language.parser ?? "") || /\.[cm]?tsx?$/.test(testCase.filename ?? "");
+
+/** Applies fixes that do not overlap, the way ESLint does in one pass. */
+function applyFix(code, { range, text }) {
+  // A negative start means the fix removes the byte order mark
+  return code.slice(0, Math.max(0, range[0])) + text + code.slice(range[1]);
+}
+
+/**
+ * @param name - npm name of the original plugin.
+ * @param testCase - A recorded case, or one made by a property test.
+ * @returns Every report in source order, or `fatal` when the original cannot parse the code.
+ */
+export async function lintWithOriginal(name, testCase) {
+  const { rules, plugin } = await load(name);
+  const { language } = testCase;
+  const typescript = isTypeScript(testCase);
+  const babel = /babel|hermes/.test(language.parser ?? "");
+  const cwd = testCase.cwd ?? join(import.meta.dirname, "originals", name.replace("/", "__"));
+  const jsx = language.jsx ?? (typescript ? /\.tsx$/.test(testCase.filename ?? "") : true);
+  const ruleId = plugin ? `p/${testCase.rule}` : testCase.rule;
+  const parserOptions = { ...language.parserOptions, ecmaFeatures: { jsx, globalReturn: language.globalReturn } };
+  // A typed test names its project. Its file has to be one that project includes.
+  const typedRoot = language.typed ? (language.parserOptions.tsconfigRootDir ?? cwd) : undefined;
+  const fileName = testCase.filename ?? (typescript ? (jsx ? "react.tsx" : "file.ts") : "test.js");
+  const filename = isAbsolute(fileName) ? fileName : testCase.filename ? join(cwd, fileName) : join(typedRoot ?? cwd, fileName);
+  const config = {
+    // ESLint skips non-JavaScript files when the only pattern is `**/*`
+    files: ["**/*.*", "**/{*,.*}"],
+    ...(plugin && { plugins: { p: { rules } } }),
+    rules: { [ruleId]: ["error", ...testCase.options] },
+    settings: testCase.settings ?? {},
+    linterOptions: { reportUnusedDisableDirectives: "off" },
+    languageOptions: {
+      ...(language.ecmaVersion && { ecmaVersion: language.ecmaVersion }),
+      ...(language.sourceType && { sourceType: language.sourceType }),
+      globals: language.globals ?? {},
+      parserOptions,
+      ...(typescript && { parser: typescriptParser }),
+      ...(babel && !typescript && {
+        parser: babelParser.default ?? babelParser,
+        parserOptions: { ...parserOptions, requireConfigFile: false, babelOptions: { babelrc: false, configFile: false, presets: ["@babel/preset-react", "@babel/preset-flow"] } },
+      }),
+    },
+  };
+  // The Babel parser has no scope manager for ESLint 10 yet
+  const Linter = NEEDS_ESLINT_9.has(name) || (babel && !typescript) ? Linter9 : Linter10;
+  let messages;
+  try {
+    messages = new Linter({ cwd }).verify(testCase.code, config, { filename });
+  } catch (error) {
+    return { crash: error.message.split("\n")[0] };
+  }
+  const fatal = messages.find((message) => message.fatal);
+  // Some tests hold TypeScript but name no parser. Oxc reads both, so the original should too.
+  if (fatal && !typescript) {
+    const retry = await lintWithOriginal(name, { ...testCase, language: { ...language, parser: "@typescript-eslint/parser", jsx: true } });
+    return retry.reports ? retry : { fatal: fatal.message };
+  }
+  if (fatal) return { fatal: fatal.message };
+  // Without this check, a file ESLint never linted would count as clean
+  const unlinted = messages.find((message) => message.ruleId === null && /No matching configuration|ignored/.test(message.message));
+  if (unlinted) return { crash: unlinted.message.replace(/\/\S+/g, "<path>") };
+  return {
+    reports: messages
+      // Problems with the config or a directive comment carry no rule
+      .filter((message) => message.ruleId === ruleId)
+      .map((message) => ({
+        message: message.message,
+        line: message.line,
+        column: message.column,
+        endLine: message.endLine,
+        endColumn: message.endColumn,
+        ...(message.fix && { fixed: applyFix(testCase.code, message.fix) }),
+        ...(message.suggestions?.length && {
+          suggestions: message.suggestions.map(({ desc, fix }) => ({ message: desc, fixed: applyFix(testCase.code, fix) })),
+        }),
+      })),
+  };
+}

@@ -17,6 +17,7 @@ description.workspace = true
 default = []
 ruledocs = ["oxc_macros/ruledocs"] # Enables the `ruledocs` feature for conditional compilation
 force_test_reporter = []
+eslint_parity_cases = [] # Runs recorded ESLint cases outside of tests, see `tasks/eslint_parity`
 track_allocations = []
 
 [lints]

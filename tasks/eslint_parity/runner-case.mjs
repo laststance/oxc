@@ -1,0 +1,58 @@
+/**
+ * Turns a recorded case into what the Rust runner reads.
+ *
+ * `compare.mjs` and `write-cases.mjs` share it, so the table and `cargo test` see the same cases.
+ */
+import { join } from "node:path";
+
+/** Oxc does not parse Flow. These cases are counted apart, never as a pass. */
+export const isFlow = ({ code, language }) => /@flow/.test(code) || /hermes/.test(language.parser ?? "");
+
+/** Names each plugin the way a config lists it in `plugins`. */
+const PLUGIN_NAMES = {
+  browser_security: "browser-security",
+  eslint_react: "@eslint-react",
+  jsx_a11y: "jsx-a11y",
+  laststance_react_next: "@laststance/react-next",
+  react_you_might_not_need_an_effect: "react-you-might-not-need-an-effect",
+  sort_keys_custom_order: "sort-keys-custom-order",
+  sort_keys_fix: "sort-keys-fix",
+};
+
+/** Picks a file name that makes Oxc parse the code the way the original's parser did. */
+function pathFor({ filename, language, code }) {
+  if (filename) return filename;
+  if (/typescript/.test(language.parser ?? "")) {
+    return language.jsx || /<\/|\/>/.test(code) ? "react.tsx" : "file.ts";
+  }
+  return language.sourceType === "script" || language.sourceType === "commonjs" ? "test.cjs" : "test.jsx";
+}
+
+/** ESLint has many spellings for a writable global, the config file format has one. */
+const globalsFor = (globals = {}) =>
+  Object.fromEntries(
+    Object.entries(globals).map(([name, value]) => {
+      const writable = [true, "true", "writable", "writeable"].includes(value);
+      return [name, writable ? "writable" : value === "off" ? "off" : "readonly"];
+    }),
+  );
+
+/**
+ * @param name - npm name of the original plugin.
+ * @param plugin - Folder name of its rules in `oxc_linter`.
+ * @param testCase - A line from `out/expected/`.
+ */
+export function toRunnerCase(name, plugin, testCase) {
+  return {
+    plugin: PLUGIN_NAMES[plugin] ?? plugin,
+    rule: testCase.rule,
+    code: testCase.code,
+    options: testCase.options,
+    settings: testCase.settings,
+    env: testCase.language.env,
+    globals: globalsFor(testCase.language.globals),
+    cwd: testCase.cwd ?? join(import.meta.dirname, "originals", name.replace("/", "__")),
+    path: pathFor(testCase),
+    cross_module: plugin === "import",
+  };
+}

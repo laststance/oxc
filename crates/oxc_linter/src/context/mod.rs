@@ -17,6 +17,7 @@ use crate::{
     FrameworkFlags, ModuleRecord, OxlintEnv, OxlintGlobals, OxlintSettings, WEBSITE_BASE_RULES_URL,
     config::{GlobalValue, plugins::plugin_display_name},
     disable_directives::DisableDirectives,
+    eslint_parity::SourceCode,
     fixer::{Fix, FixKind, Message, PossibleFixes, RuleFix, RuleFixer},
     frameworks::FrameworkOptions,
     utils::{ReactCompilerResults, build_react_compiler_results},
@@ -119,6 +120,18 @@ impl<'a> LintContext<'a> {
                         && !self.disable_directives().matches_rule(rule.name(), span, false)
                 })
             })
+    }
+
+    /// Get the file as tokens and comments, with the lookups that ESLint rules use.
+    ///
+    /// Only rules declared with `tokens` get a token list. It is empty for all others.
+    pub fn source_code(&self) -> SourceCode<'_> {
+        debug_assert!(
+            crate::eslint_parity::find_rule(self.current_plugin_name, self.current_rule_name, true)
+                .is_some_and(|rule| rule.flags().contains(crate::RuleFlags::NEEDS_TOKENS)),
+            "declare the rule with `tokens` to read tokens"
+        );
+        SourceCode::new(self.source_text(), self.parent.parser_tokens(), self.comments())
     }
 
     /// List of all disable directives in the file being linted.

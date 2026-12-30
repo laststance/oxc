@@ -31,6 +31,7 @@ pub struct LintRuleMeta {
     // Whether this rule should be exposed to tsgolint integration
     is_tsgolint_rule: bool,
     is_recommended: bool,
+    needs_tokens: bool,
     plugin: Ident,
     category: Ident,
     /// Describes what auto-fixing capabilities the rule has
@@ -125,6 +126,7 @@ impl Parse for LintRuleMeta {
         let mut config: Option<Path> = None;
         let mut version: Option<LitStr> = None;
         let mut is_recommended = false;
+        let mut needs_tokens = false;
         #[cfg(feature = "ruledocs")]
         let mut short_description: Option<ShortDescriptionSource> = None;
         #[cfg(not(feature = "ruledocs"))]
@@ -140,6 +142,9 @@ impl Parse for LintRuleMeta {
             match key.to_string().as_str() {
                 "recommended" => {
                     is_recommended = true;
+                }
+                "tokens" => {
+                    needs_tokens = true;
                 }
                 "fix" => {
                     if fix.is_some() {
@@ -256,6 +261,7 @@ impl Parse for LintRuleMeta {
             name: struct_name,
             is_tsgolint_rule,
             is_recommended,
+            needs_tokens,
             plugin,
             category,
             fix,
@@ -281,6 +287,7 @@ pub fn declare_oxc_lint(metadata: LintRuleMeta) -> TokenStream {
         name,
         is_tsgolint_rule,
         is_recommended,
+        needs_tokens,
         plugin,
         category,
         fix,
@@ -297,6 +304,16 @@ pub fn declare_oxc_lint(metadata: LintRuleMeta) -> TokenStream {
 
     let canonical_name = rule_name_converter().convert(name.to_string());
     let plugin = plugin.to_string(); // ToDo: validate plugin name
+    // Plugins without an upstream version keep the name an ESLint config uses for them
+    let plugin = match plugin.as_str() {
+        "browser_security" => "browser-security",
+        "eslint_react" => "@eslint-react",
+        "laststance_react_next" => "@laststance/react-next",
+        "react_you_might_not_need_an_effect" => "react-you-might-not-need-an-effect",
+        "sort_keys_custom_order" => "sort-keys-custom-order",
+        "sort_keys_fix" => "sort-keys-fix",
+        plugin => plugin,
+    };
 
     let category = match category.to_string().as_str() {
         "correctness" => quote! { RuleCategory::Correctness },
@@ -350,6 +367,9 @@ pub fn declare_oxc_lint(metadata: LintRuleMeta) -> TokenStream {
     }
     if is_recommended {
         flags = quote! { #flags.union(RuleFlags::IS_RECOMMENDED) };
+    }
+    if needs_tokens {
+        flags = quote! { #flags.union(RuleFlags::NEEDS_TOKENS) };
     }
 
     // Without rule docs, no schema or documentation code is generated. Still mention the

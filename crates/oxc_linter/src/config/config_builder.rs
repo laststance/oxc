@@ -17,6 +17,7 @@ use crate::{
         plugins::{LintPlugins, is_normal_plugin_name, normalize_plugin_name},
         rules::{OverrideRulesError, RuleConfig, RuleSet},
     },
+    eslint_parity::parity_version,
     external_linter::ExternalLinter,
     external_plugin_store::{ExternalOptionsId, ExternalRuleId},
     rules::RULES,
@@ -310,14 +311,45 @@ impl ConfigStoreBuilder {
             builder = builder.with_filter(&filter);
         }
 
-        configured_rules.override_rules(
+        let eslint_parity = builder.eslint_parity();
+        if eslint_parity {
+            builder.prefer_eslint_parity_rules();
+        }
+
+        configured_rules.override_rules_with(
             &mut builder.rules,
             &mut builder.external_rules,
             builder.config.plugins,
             external_plugin_store,
+            eslint_parity,
         )?;
 
         Ok(builder)
+    }
+
+    /// Whether the config asks for the behavior of the ESLint originals.
+    fn eslint_parity(&self) -> bool {
+        self.config.options.eslint_parity.unwrap_or(false)
+    }
+
+    /// Swap every upstream rule for its ESLint parity version, where one exists.
+    ///
+    /// Categories and CLI filters only pick upstream rules, so this runs after each of them.
+    fn prefer_eslint_parity_rules(&mut self) {
+        for (rule, config) in std::mem::take(&mut self.rules) {
+            match parity_version(&rule) {
+                // Options from the config file belong to the parity version, so keep that one
+                Some(parity) => {
+                    self.rules
+                        .entry(parity.clone())
+                        .and_modify(|existing| existing.severity = config.severity)
+                        .or_insert(config);
+                }
+                None => {
+                    self.rules.insert(rule, config);
+                }
+            }
+        }
     }
 
     /// Configure what linter plugins are enabled.
@@ -444,6 +476,10 @@ impl ConfigStoreBuilder {
         // to be taken out.
         let plugins = self.plugins();
 
+        if self.eslint_parity() {
+            self.prefer_eslint_parity_rules();
+        }
+
         let overrides = std::mem::take(&mut self.overrides);
         let resolved_overrides = self.resolve_overrides(overrides, external_plugin_store)?;
 
@@ -451,7 +487,7 @@ impl ConfigStoreBuilder {
             .rules
             .into_iter()
             .filter(|(r, _)| {
-                LintPlugins::try_from(r.plugin_name())
+                LintPlugins::from_config_name(r.plugin_name())
                     .is_ok_and(|plugin_name| plugins.contains(plugin_name))
             })
             .collect();
@@ -486,11 +522,12 @@ impl ConfigStoreBuilder {
                     | override_config.plugins.unwrap_or_else(LintPlugins::empty);
 
                 // Resolve rules for this override
-                override_config.rules.override_rules(
+                override_config.rules.override_rules_with(
                     &mut rules_map,
                     &mut external_rules_map,
                     plugins,
                     external_plugin_store,
+                    self.eslint_parity(),
                 )?;
 
                 // Convert to vectors

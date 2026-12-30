@@ -1,0 +1,4 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+1:10-1:18 Unexpected 'debugger' statement.

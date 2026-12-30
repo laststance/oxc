@@ -25,6 +25,7 @@ use oxc_diagnostics::{Error, OxcDiagnostic};
 use crate::utils::should_skip_config_schema;
 use crate::{
     AllowWarnDeny, ExternalPluginStore, LintPlugins,
+    eslint_parity::find_rule,
     external_plugin_store::{ExternalOptionsId, ExternalRuleId, ExternalRuleLookupError},
     rules::{RULES, RuleEnum},
     utils::is_eslint_rule_adapted_to_typescript,
@@ -161,6 +162,7 @@ pub struct ESLintRule {
 }
 
 impl OxlintRules {
+    #[cfg(test)]
     pub(crate) fn override_rules(
         &self,
         rules_for_override: &mut RuleSet,
@@ -170,6 +172,27 @@ impl OxlintRules {
         >,
         plugins: LintPlugins,
         external_plugin_store: &mut ExternalPluginStore,
+    ) -> Result<(), Vec<OverrideRulesError>> {
+        self.override_rules_with(
+            rules_for_override,
+            external_rules_for_override,
+            plugins,
+            external_plugin_store,
+            false,
+        )
+    }
+
+    /// @param `eslint_parity` - Whether to prefer rules that match their ESLint original.
+    pub(crate) fn override_rules_with(
+        &self,
+        rules_for_override: &mut RuleSet,
+        external_rules_for_override: &mut FxHashMap<
+            ExternalRuleId,
+            (ExternalOptionsId, AllowWarnDeny),
+        >,
+        plugins: LintPlugins,
+        external_plugin_store: &mut ExternalPluginStore,
+        eslint_parity: bool,
     ) -> Result<(), Vec<OverrideRulesError>> {
         let mut rules_to_replace = vec![];
         let mut errors = vec![];
@@ -184,19 +207,28 @@ impl OxlintRules {
                 .collect::<FxHashMap<_, _>>();
 
             for rule_config in rule_configs {
-                let (rule_name, plugin_name) = transform_rule_and_plugin_name(
-                    &rule_config.rule_name,
-                    &rule_config.plugin_name,
-                );
+                let (rule_name, plugin_name) = if eslint_parity
+                    && rule_config.plugin_name == "typescript"
+                    && find_rule("typescript", &rule_config.rule_name, true).is_some()
+                {
+                    // Unlike Oxlint, typescript-eslint has its own version of some core rules
+                    (rule_config.rule_name.as_str(), rule_config.plugin_name.as_str())
+                } else {
+                    transform_rule_and_plugin_name(&rule_config.rule_name, &rule_config.plugin_name)
+                };
                 let severity = rule_config.severity;
 
-                if let Ok(plugin) = LintPlugins::try_from(plugin_name) {
+                // Upstream knows some plugins only as JS plugins. Their names mean the built-in
+                // version once `plugins` lists them, and the JS plugin otherwise.
+                let built_in = LintPlugins::try_from(plugin_name).or_else(|()| {
+                    LintPlugins::from_config_name(plugin_name).and_then(|plugin| {
+                        if plugins.contains(plugin) { Ok(plugin) } else { Err(()) }
+                    })
+                });
+                if let Ok(plugin) = built_in {
                     let rule = if let Some(&rule) = rules_map.get(&plugin_name) {
                         rule
-                    } else if let Some(rule) = RULES
-                        .iter()
-                        .find(|rule| rule.name() == rule_name && rule.plugin_name() == plugin_name)
-                    {
+                    } else if let Some(rule) = find_rule(plugin_name, rule_name, eslint_parity) {
                         // Ignore known rules from disabled plugins, but still reject unknown rules.
                         if !plugins.contains(plugin) {
                             continue;

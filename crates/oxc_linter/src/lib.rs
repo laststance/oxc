@@ -51,6 +51,7 @@ mod ast_util;
 mod config;
 mod context;
 mod disable_directives;
+pub mod eslint_parity;
 mod external_linter;
 mod external_plugin_store;
 mod fixer;
@@ -281,6 +282,8 @@ pub struct Linter {
     config: ConfigStore,
     external_linter: Option<ExternalLinter>,
     workspace_uri: Option<Box<str>>,
+    /// Cached because every file asks for it.
+    needs_tokens: bool,
 }
 
 impl Linter {
@@ -289,7 +292,8 @@ impl Linter {
         config: ConfigStore,
         external_linter: Option<ExternalLinter>,
     ) -> Self {
-        Self { options, config, external_linter, workspace_uri: None }
+        let needs_tokens = external_linter.is_some() || config.needs_tokens();
+        Self { options, config, external_linter, workspace_uri: None, needs_tokens }
     }
 
     #[must_use]
@@ -329,6 +333,11 @@ impl Linter {
     /// Return `true` if `Linter` has an external linter (JS plugins).
     pub fn has_external_linter(&self) -> bool {
         self.external_linter.is_some()
+    }
+
+    /// Whether the parser has to collect tokens, for JS plugins or for a rule that reads them.
+    pub(crate) fn needs_tokens(&self) -> bool {
+        self.needs_tokens
     }
 
     /// # Panics

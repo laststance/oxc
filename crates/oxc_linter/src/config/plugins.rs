@@ -85,9 +85,8 @@ pub fn is_normal_plugin_name(plugin_name: &str) -> bool {
 }
 
 bitflags! {
-    // NOTE: may be increased to a u32 if needed
     #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
-    pub struct LintPlugins: u16 {
+    pub struct LintPlugins: u32 {
         /// Not really a plugin. Included for completeness.
         const ESLINT = 0;
         /// `eslint-plugin-react`, plus `eslint-plugin-react-hooks`
@@ -118,6 +117,24 @@ bitflags! {
         const NODE = 1 << 12;
         /// `eslint-plugin-vue`
         const VUE = 1 << 13;
+        /// `@eslint-react/eslint-plugin`
+        const ESLINT_REACT = 1 << 14;
+        /// `@laststance/react-next-eslint-plugin`
+        const LASTSTANCE_REACT_NEXT = 1 << 15;
+        /// `eslint-plugin-browser-security`
+        const BROWSER_SECURITY = 1 << 16;
+        /// `eslint-plugin-expo`
+        const EXPO = 1 << 17;
+        /// `eslint-plugin-prettier`
+        const PRETTIER = 1 << 18;
+        /// `eslint-plugin-react-you-might-not-need-an-effect`
+        const REACT_YOU_MIGHT_NOT_NEED_AN_EFFECT = 1 << 19;
+        /// `eslint-plugin-sort-keys-custom-order`
+        const SORT_KEYS_CUSTOM_ORDER = 1 << 20;
+        /// `eslint-plugin-sort-keys-fix`
+        const SORT_KEYS_FIX = 1 << 21;
+        /// `eslint-plugin-storybook`
+        const STORYBOOK = 1 << 22;
     }
 }
 
@@ -146,6 +163,35 @@ impl LintPlugins {
     #[inline]
     pub fn has_test(self) -> bool {
         self.intersects(LintPlugins::JEST | LintPlugins::VITEST)
+    }
+
+    /// Parse a name from the `plugins` list of a config file.
+    ///
+    /// This accepts more names than [`LintPlugins::try_from`]. Upstream has no built-in version of
+    /// the extra ones, so configs load them through `jsPlugins`. Those configs must keep working,
+    /// which is why `try_from` still treats the names as free.
+    ///
+    /// # Errors
+    /// Returns `Err(())` if no built-in plugin has this name.
+    pub fn from_config_name(name: &str) -> Result<Self, ()> {
+        if let Ok(plugin) = Self::try_from(name) {
+            return Ok(plugin);
+        }
+        match normalize_plugin_name(name).as_ref() {
+            "@eslint-react" => Ok(Self::ESLINT_REACT),
+            // The npm name ends in `-eslint-plugin`, which the normalizer does not strip
+            "@laststance/react-next" | "@laststance/react-next-eslint-plugin" => {
+                Ok(Self::LASTSTANCE_REACT_NEXT)
+            }
+            "browser-security" => Ok(Self::BROWSER_SECURITY),
+            "expo" => Ok(Self::EXPO),
+            "prettier" => Ok(Self::PRETTIER),
+            "react-you-might-not-need-an-effect" => Ok(Self::REACT_YOU_MIGHT_NOT_NEED_AN_EFFECT),
+            "sort-keys-custom-order" => Ok(Self::SORT_KEYS_CUSTOM_ORDER),
+            "sort-keys-fix" => Ok(Self::SORT_KEYS_FIX),
+            "storybook" => Ok(Self::STORYBOOK),
+            _ => Err(()),
+        }
     }
 
     /// Returns `true` if the import plugin is enabled.
@@ -208,6 +254,15 @@ impl From<LintPlugins> for &'static str {
             LintPlugins::PROMISE => "promise",
             LintPlugins::NODE => "node",
             LintPlugins::VUE => "vue",
+            LintPlugins::ESLINT_REACT => "@eslint-react",
+            LintPlugins::LASTSTANCE_REACT_NEXT => "@laststance/react-next",
+            LintPlugins::BROWSER_SECURITY => "browser-security",
+            LintPlugins::EXPO => "expo",
+            LintPlugins::PRETTIER => "prettier",
+            LintPlugins::REACT_YOU_MIGHT_NOT_NEED_AN_EFFECT => "react-you-might-not-need-an-effect",
+            LintPlugins::SORT_KEYS_CUSTOM_ORDER => "sort-keys-custom-order",
+            LintPlugins::SORT_KEYS_FIX => "sort-keys-fix",
+            LintPlugins::STORYBOOK => "storybook",
             _ => "",
         }
     }
@@ -220,7 +275,7 @@ impl<'de> Deserialize<'de> for LintPlugins {
         let mut lint_plugins = LintPlugins::empty();
 
         for plugin in &plugin_names {
-            if let Ok(plugin_flag) = LintPlugins::try_from(plugin.as_str()) {
+            if let Ok(plugin_flag) = LintPlugins::from_config_name(plugin.as_str()) {
                 lint_plugins |= plugin_flag;
             } else {
                 return Err(serde::de::Error::custom(format!("Unknown plugin: '{plugin}'.")));
@@ -279,6 +334,17 @@ impl JsonSchema for LintPlugins {
             Promise,
             Node,
             Vue,
+            #[serde(rename = "@eslint-react")]
+            EslintReact,
+            #[serde(rename = "@laststance/react-next")]
+            LaststanceReactNext,
+            BrowserSecurity,
+            Expo,
+            Prettier,
+            ReactYouMightNotNeedAnEffect,
+            SortKeysCustomOrder,
+            SortKeysFix,
+            Storybook,
         }
 
         let enum_schema = r#gen.subschema_for::<LintPluginOptionsSchema>();

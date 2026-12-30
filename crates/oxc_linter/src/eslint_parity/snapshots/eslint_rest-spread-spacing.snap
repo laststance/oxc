@@ -1,0 +1,55 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+1:5-1:6 Unexpected whitespace after spread operator.
+1:4-1:7 Expected whitespace after spread operator.
+1:15-1:16 Unexpected whitespace after rest operator.
+1:13-1:16 Expected whitespace after rest property operator.
+1:16-2:1 Unexpected whitespace after rest property operator.
+1:7-1:8 Unexpected whitespace after spread operator.
+1:15-2:1 Unexpected whitespace after rest operator.
+1:16-1:17 Unexpected whitespace after rest property operator.
+1:2-1:5 Expected whitespace after spread operator.
+1:5-2:1 Unexpected whitespace after spread operator.
+1:20-2:1 Unexpected whitespace after spread property operator.
+1:7-2:2 Unexpected whitespace after spread operator.
+1:20-1:21 Unexpected whitespace after spread property operator.
+1:4-1:7 Expected whitespace after spread operator.
+1:7-1:8 Unexpected whitespace after spread operator.
+1:16-1:17 Unexpected whitespace after rest property operator.
+1:2-1:5 Expected whitespace after spread operator.
+1:7-1:9 Unexpected whitespace after spread operator.
+1:5-1:6 Unexpected whitespace after spread operator.
+1:20-1:21 Unexpected whitespace after spread property operator.
+1:17-1:20 Expected whitespace after spread property operator.
+1:20-1:21 Unexpected whitespace after spread property operator.
+1:15-1:16 Unexpected whitespace after rest operator.
+1:5-1:6 Unexpected whitespace after spread operator.
+1:4-1:7 Expected whitespace after spread operator.
+1:7-1:10 Unexpected whitespace after spread operator.
+1:20-1:21 Unexpected whitespace after spread property operator.
+1:16-1:17 Unexpected whitespace after rest property operator.
+1:16-1:17 Unexpected whitespace after rest property operator.
+1:7-1:8 Unexpected whitespace after spread operator.
+1:12-1:15 Expected whitespace after rest operator.
+1:5-1:6 Unexpected whitespace after spread operator.
+1:7-2:5 Unexpected whitespace after spread operator.
+1:7-1:8 Unexpected whitespace after spread operator.
+1:5-1:6 Unexpected whitespace after spread operator.
+1:17-1:20 Expected whitespace after spread property operator.
+1:7-2:1 Unexpected whitespace after spread operator.
+1:17-1:20 Expected whitespace after spread property operator.
+1:16-2:1 Unexpected whitespace after rest property operator.
+1:20-1:21 Unexpected whitespace after spread property operator.
+1:20-1:21 Unexpected whitespace after spread property operator.
+1:5-2:1 Unexpected whitespace after spread operator.
+1:7-2:1 Unexpected whitespace after spread operator.
+1:20-2:1 Unexpected whitespace after spread property operator.
+1:15-1:16 Unexpected whitespace after rest operator.
+1:5-1:6 Unexpected whitespace after spread operator.
+1:7-1:8 Unexpected whitespace after spread operator.
+1:15-2:1 Unexpected whitespace after rest operator.
+1:15-1:16 Unexpected whitespace after rest operator.
+1:7-1:8 Unexpected whitespace after spread operator.
+1:2-1:5 Expected whitespace after spread operator.
+1:13-1:16 Expected whitespace after rest property operator.
