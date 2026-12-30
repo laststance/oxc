@@ -271,8 +271,9 @@ pub fn check_recorded_cases(file: &Path) -> Result<String, String> {
     for line in content.lines() {
         let RecordedCase { mut case, expected } = serde_json::from_str(line).unwrap();
         case.eslint_parity = true;
+        // Some originals skip test files, so this path must not look like one, as `fixtures/` does
         case.cwd = Path::new(env!("CARGO_MANIFEST_DIR"))
-            .join("src/eslint_parity/fixtures")
+            .join("src/eslint_parity/case_files")
             .join(&case.cwd);
         count += 1;
         let actual = lint(&case);
