@@ -261,6 +261,7 @@ pub(crate) mod jsx_a11y {
     pub mod no_redundant_roles;
     pub mod prefer_tag_over_role;
     pub mod role_has_required_aria_props;
+    pub mod role_supports_aria_props;
     pub mod scope;
     pub mod tabindex_no_positive;
 }
