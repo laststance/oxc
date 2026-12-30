@@ -7339,6 +7339,14 @@ impl RuleRunner for crate::eslint_parity::rules::jsx_a11y::aria_role::AriaRole {
     const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::Run;
 }
 
+impl RuleRunner
+    for crate::eslint_parity::rules::jsx_a11y::aria_unsupported_elements::AriaUnsupportedElements
+{
+    const NODE_TYPES: Option<&AstTypesBitset> =
+        Some(&AstTypesBitset::from_types(&[AstType::JSXOpeningElement]));
+    const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::Run;
+}
+
 impl RuleRunner for crate::eslint_parity::rules::jsx_a11y::html_has_lang::HtmlHasLang {
     const NODE_TYPES: Option<&AstTypesBitset> =
         Some(&AstTypesBitset::from_types(&[AstType::JSXOpeningElement]));
