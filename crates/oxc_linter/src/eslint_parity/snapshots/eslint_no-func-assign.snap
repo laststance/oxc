@@ -1,0 +1,22 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+1:87-1:88 'b' is a function.
+1:95-1:96 'b' is a function.
+1:6-1:9 'foo' is a function.
+1:2-1:5 'foo' is a function.
+1:26-1:29 'foo' is a function.
+1:19-1:22 'foo' is a function.
+1:20-1:23 'foo' is a function.
+1:19-1:22 'foo' is a function.
+1:31-1:34 'foo' is a function.
+1:43-1:46 'foo' is a function.
+1:54-1:57 'foo' is a function.
+1:76-1:77 'a' is a function.
+1:107-1:108 'c' is a function.
+1:218-1:219 'g' is a function.
+1:256-1:257 'h' is a function.
+1:271-1:272 'i' is a function.
+1:20-1:23 'foo' is a function.
+1:18-1:21 'foo' is a function.
+1:1-1:4 'foo' is a function.
