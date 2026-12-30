@@ -257,6 +257,7 @@ pub(crate) mod react {
     pub mod no_set_state;
     pub mod no_will_update_set_state;
     pub mod prefer_es6_class;
+    pub mod require_render_return;
 }
 pub(crate) mod sort_keys_custom_order {
     pub mod export_object_keys;
