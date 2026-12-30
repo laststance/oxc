@@ -19,11 +19,27 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 4:11-4:15 Expected indentation of 8 spaces but found 10.
 2:3-2:6 Expected indentation of 1 tab but found 2.
 3:3-3:6 Expected indentation of 1 tab but found 2.
+3:4-3:5 Expected indentation of 0 spaces but found 3.
+4:2-4:7 Expected indentation of 0 spaces but found 1.
+5:1-5:2 Expected indentation of 2 spaces but found 0.
+6:3-6:4 Expected indentation of 0 spaces but found 2.
+7:1-7:2 Expected indentation of 2 spaces but found 0.
+10:4-10:9 Expected indentation of 0 spaces but found 3.
+12:2-12:4 Expected indentation of 2 spaces but found 1.
+13:3-13:7 Expected indentation of 0 spaces but found 2.
 2:3-2:6 Expected indentation of 19 spaces but found 2.
 3:25-3:28 Expected indentation of 19 spaces but found 24.
 4:9-4:15 Expected indentation of 4 spaces but found 8.
+2:2-4:2 Expected indentation of NaN spaces but found 1.
+3:1-3:5 Expected indentation of 3 spaces but found 0.
+4:1-4:2 Expected indentation of 1 space but found 0.
 3:3-3:9 Expected indentation of 1 tab but found 2 spaces.
 4:15-4:21 Expected indentation of 1 tab but found 14 spaces.
+3:4-3:5 Expected indentation of 2 spaces but found 3.
+4:5-4:6 Expected indentation of 0 spaces but found 4.
+6:1-6:5 Expected indentation of 2 spaces but found 0.
+7:2-9:4 Expected indentation of 4 spaces but found 1.
+9:3-9:4 Expected indentation of 4 spaces but found 2.
 3:5-3:8 Expected indentation of 10 spaces but found 4.
 2:3-2:9 Expected indentation of 0 spaces but found 2.
 3:3-3:9 Expected indentation of 0 spaces but found 2.
@@ -56,6 +72,9 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 3:5-3:18 Expected indentation of 2 tabs but found 4.
 2:1-2:2 Expected indentation of 4 spaces but found 0.
 9:5-9:11 Expected indentation of 8 spaces but found 4.
+2:1-3:4 Expected indentation of 1 tab but found 0.
+3:2-3:4 Expected indentation of 2 tabs but found 1 space.
+6:4-6:11 Expected indentation of 1 tab but found 3 spaces.
 3:5-3:6 Expected indentation of 0 spaces but found 4.
 2:1-2:6 Expected indentation of 4 spaces but found 0.
 3:1-3:6 Expected indentation of 4 spaces but found 0.
@@ -84,12 +103,16 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 2:3-2:6 Expected indentation of 16 spaces but found 2.
 3:3-3:6 Expected indentation of 16 spaces but found 2.
 3:14-3:15 Expected indentation of 12 spaces but found 13.
+3:3-3:4 Expected indentation of 3 spaces but found 2.
+4:2-4:3 Expected indentation of 3 spaces but found 1 tab.
 2:10-2:13 Expected indentation of 4 spaces but found 9.
 3:10-3:13 Expected indentation of 4 spaces but found 9.
 4:5-4:6 Expected indentation of 2 spaces but found 4.
 2:1-2:5 Expected indentation of 4 spaces but found 0.
 2:5-4:6 Expected indentation of 2 spaces but found 4.
 3:3-3:7 Expected indentation of 0 spaces but found 2.
+2:3-4:7 Expected indentation of 4 spaces but found 2.
+4:5-4:6 Expected indentation of 2 spaces but found 4.
 2:3-4:4 Expected indentation of 0 spaces but found 2.
 3:9-3:15 Expected indentation of 4 spaces but found 8.
 3:5-3:20 Expected indentation of 6 spaces but found 4.
@@ -242,6 +265,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 500:9-500:13 Expected indentation of 10 spaces but found 8.
 501:7-501:8 Expected indentation of 8 spaces but found 6.
 506:9-506:10 Expected indentation of 6 spaces but found 8.
+4:5-4:6 Expected indentation of 2 spaces but found 4.
 3:1-3:5 Expected indentation of 2 spaces but found 0.
 2:5-2:9 Expected indentation of 2 spaces but found 4.
 3:5-3:9 Expected indentation of 2 spaces but found 4.
@@ -275,6 +299,11 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 3:3-3:4 Expected indentation of 4 spaces but found 2.
 2:4-2:18 Expected indentation of 0 spaces but found 3 tabs.
 2:1-2:7 Expected indentation of 4 spaces but found 0.
+2:1-3:7 Expected indentation of 4 spaces but found 0.
+3:4-3:5 Expected indentation of 4 spaces but found 3.
+4:3-5:4 Expected indentation of 4 spaces but found 2.
+10:1-10:10 Expected indentation of 8 spaces but found 0.
+11:4-11:5 Expected indentation of 8 spaces but found 3.
 2:3-2:18 Expected indentation of 4 spaces but found 2.
 4:3-4:12 Expected indentation of 4 spaces but found 2.
 2:1-4:7 Expected indentation of 8 spaces but found 0.
@@ -288,39 +317,11 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 3:8-3:12 Expected indentation of 8 spaces but found 7.
 4:11-4:15 Expected indentation of 8 spaces but found 10.
 4:5-4:29 Expected indentation of 6 spaces but found 4.
+3:5-3:6 Expected indentation of 2 spaces but found 4.
+4:1-4:2 Expected indentation of 2 spaces but found 0.
 2:5-2:6 Expected indentation of 2 spaces but found 4.
 3:5-3:6 Expected indentation of 2 spaces but found 4.
 2:3-2:9 Expected indentation of 4 spaces but found 2.
 3:13-3:19 Expected indentation of 10 spaces but found 12.
 5:13-5:19 Expected indentation of 10 spaces but found 12.
 2:1-2:5 Expected indentation of 4 spaces but found 0.
-2:2-4:2 Expected indentation of NaN spaces but found 1.
-3:1-3:5 Expected indentation of 3 spaces but found 0.
-4:1-4:2 Expected indentation of 1 space but found 0.
-3:4-3:5 Expected indentation of 2 spaces but found 3.
-4:5-4:6 Expected indentation of 0 spaces but found 4.
-6:1-6:5 Expected indentation of 2 spaces but found 0.
-7:2-9:4 Expected indentation of 4 spaces but found 1.
-9:3-9:4 Expected indentation of 4 spaces but found 2.
-2:3-4:7 Expected indentation of 4 spaces but found 2.
-4:5-4:6 Expected indentation of 2 spaces but found 4.
-2:1-3:4 Expected indentation of 1 tab but found 0.
-3:2-3:4 Expected indentation of 2 tabs but found 1 space.
-6:4-6:11 Expected indentation of 1 tab but found 3 spaces.
-3:4-3:5 Expected indentation of 0 spaces but found 3.
-4:2-4:7 Expected indentation of 0 spaces but found 1.
-5:1-5:2 Expected indentation of 2 spaces but found 0.
-6:3-6:4 Expected indentation of 0 spaces but found 2.
-7:1-7:2 Expected indentation of 2 spaces but found 0.
-10:4-10:9 Expected indentation of 0 spaces but found 3.
-12:2-12:4 Expected indentation of 2 spaces but found 1.
-13:3-13:7 Expected indentation of 0 spaces but found 2.
-3:3-3:4 Expected indentation of 3 spaces but found 2.
-4:2-4:3 Expected indentation of 3 spaces but found 1 tab.
-3:5-3:6 Expected indentation of 2 spaces but found 4.
-4:1-4:2 Expected indentation of 2 spaces but found 0.
-2:1-3:7 Expected indentation of 4 spaces but found 0.
-3:4-3:5 Expected indentation of 4 spaces but found 3.
-4:3-5:4 Expected indentation of 4 spaces but found 2.
-10:1-10:10 Expected indentation of 8 spaces but found 0.
-11:4-11:5 Expected indentation of 8 spaces but found 3.

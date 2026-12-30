@@ -532,7 +532,10 @@ impl Checker<'_, '_> {
             plural(needed)
         );
         let start = self.source_code.line_span(self.line_of(fixed)).start;
-        let replaced = Span::sized(start, actual.spaces + actual.tabs);
+        // A `;` below `return (\n)` ends the node on another line than the measured one, so the
+        // original can replace more than whitespace, up to the end of the file
+        let length = (actual.spaces + actual.tabs) as usize;
+        let replaced = Span::new(start, self.source_code.offset_after(start, length));
         // `NaN` and other odd numbers become 0, as in `String.prototype.repeat`
         #[expect(clippy::cast_possible_truncation, clippy::cast_sign_loss, reason = "checked")]
         let count = needed.max(0.0) as usize;
