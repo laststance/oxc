@@ -1,6 +1,7 @@
 use oxc_ast::{AstKind, ast::FormalParameter};
 use oxc_diagnostics::OxcDiagnostic;
 use oxc_macros::declare_oxc_lint;
+use oxc_span::{GetSpan, Span};
 
 use crate::{
     AstNode, context::LintContext, eslint_parity::utils::estree_nodes::is_function, rule::Rule,
@@ -42,6 +43,17 @@ fn is_required(parameter: &FormalParameter) -> bool {
     parameter.initializer.is_none() && !parameter.optional
 }
 
+/// Span of the parameter in ESTree. Only a parameter property starts at its decorators.
+fn reported_span(parameter: &FormalParameter) -> Span {
+    let is_property =
+        parameter.accessibility.is_some() || parameter.readonly || parameter.r#override;
+    if is_property {
+        parameter.span
+    } else {
+        Span::new(parameter.pattern.span().start, parameter.span.end)
+    }
+}
+
 impl Rule for DefaultParamLast {
     fn run<'a>(&self, node: &AstNode<'a>, ctx: &LintContext<'a>) {
         if !is_function(node.kind()) {
@@ -60,7 +72,7 @@ impl Rule for DefaultParamLast {
             } else if has_seen_required {
                 ctx.diagnostic(
                     OxcDiagnostic::warn("Default parameters should be last.")
-                        .with_label(parameter.span),
+                        .with_label(reported_span(parameter)),
                 );
             }
         }
