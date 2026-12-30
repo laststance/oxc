@@ -16,7 +16,10 @@ use oxc_span::{GetSpan, Span};
 use crate::{
     AstNode,
     context::LintContext,
-    eslint_parity::{SourceCode, utils::react::compare_utf16},
+    eslint_parity::{
+        SourceCode,
+        utils::{react::compare_utf16, react_collation::locale_compare},
+    },
     rule::{DefaultRuleConfig, Rule},
 };
 
@@ -118,109 +121,6 @@ fn prop_name(attribute: &JSXAttribute) -> String {
 fn is_callback(name: &str) -> bool {
     name.strip_prefix("on")
         .is_some_and(|rest| rest.starts_with(|char: char| char.is_ascii_uppercase()))
-}
-
-/// Accented Latin letters by their base letter, in the order that Unicode collation gives them.
-const ACCENTED: [(char, &str); 16] = [
-    ('a', "áàăâǎåäãȧąā"),
-    ('c', "ćĉčċç"),
-    ('d', "ďđð"),
-    ('e', "éèĕêěëėęē"),
-    ('g', "ğĝǧġģ"),
-    ('h', "ħ"),
-    ('i', "íìĭîǐïĩįī"),
-    ('l', "ĺľļł"),
-    ('n', "ńǹňñņ"),
-    ('o', "óòŏôǒöőõǫōø"),
-    ('r', "ŕřŗ"),
-    ('s', "śŝšş"),
-    ('t', "ťţ"),
-    ('u', "úùŭûǔůüűũųū"),
-    ('y', "ýŷÿ"),
-    ('z', "źžż"),
-];
-
-/// The weights of one collation element: letter, accent and case.
-type Weight = (u32, u32, u32);
-
-/// Latin letters that sort as a letter of their own, right behind another one.
-const AFTER: [(char, char); 4] = [('ı', 'i'), ('ŋ', 'n'), ('ŧ', 't'), ('þ', 'z')];
-
-/// Letters that sort like two, and behind those two only if nothing else differs.
-const EXPANDED: [(char, char, char); 3] = [('ß', 's', 's'), ('æ', 'a', 'e'), ('œ', 'o', 'e')];
-
-/// The weights of the next collation element of a name and how many bytes it takes.
-///
-/// This is the root collation of Unicode for the characters of names: `_`, `-`, `:` and `$`
-/// before digits, digits before letters, and accents and case only as tie breaks. Other scripts
-/// follow Latin by code point.
-fn collation_element(text: &str, czech: bool) -> (Weight, usize) {
-    let mut chars = text.chars();
-    let Some(char) = chars.next() else { return ((0, 0, 0), 0) };
-    let length = char.len_utf8();
-    let is_upper = char.is_uppercase();
-    let lower = char.to_lowercase().next().unwrap_or(char);
-    // Czech and Slovak sort `ch` as one letter between `h` and `i`
-    if czech && lower == 'c' && matches!(chars.next(), Some('h' | 'H')) {
-        return (((u32::from('h') << 8) + 1, 0, u32::from(is_upper)), 2);
-    }
-    let (base, accent) = ACCENTED
-        .iter()
-        .find_map(|(base, accented)| {
-            let rank = accented.chars().position(|accented| accented == lower)?;
-            Some((*base, u32::try_from(rank).unwrap_or_default() + 1))
-        })
-        .unwrap_or((lower, 0));
-    let primary = match base {
-        '_' => 1,
-        '-' => 2,
-        ':' => 3,
-        '.' => 4,
-        '$' => 5,
-        '0'..='9' => 16 + u32::from(base),
-        'a'..='z' => u32::from(base) << 8,
-        _ => AFTER.iter().find(|(letter, _)| *letter == base).map_or_else(
-            || 0x0100_0000 + u32::from(base),
-            |(_, before)| (u32::from(*before) << 8) + 2,
-        ),
-    };
-    ((primary, accent, u32::from(is_upper)), length)
-}
-
-/// `a.localeCompare(b, locale)`, as far as names of props need it.
-fn locale_compare(a: &str, b: &str, locale: &str) -> Ordering {
-    let language = locale.split(['-', '_']).next().unwrap_or_default();
-    let czech = language.eq_ignore_ascii_case("cs") || language.eq_ignore_ascii_case("sk");
-    let weights = |text: &str| {
-        let mut weights = vec![];
-        let mut rest = text;
-        while !rest.is_empty() {
-            let mut chars = rest.chars();
-            let char = chars.next().unwrap_or_default();
-            if let Some((_, first, second)) =
-                EXPANDED.iter().find(|(letter, ..)| char.to_lowercase().eq([*letter]))
-            {
-                let case = u32::from(char.is_uppercase());
-                weights.extend([
-                    (u32::from(*first) << 8, 1, case),
-                    (u32::from(*second) << 8, 0, case),
-                ]);
-                rest = chars.as_str();
-                continue;
-            }
-            let (weight, length) = collation_element(rest, czech);
-            weights.push(weight);
-            rest = &rest[length..];
-        }
-        weights
-    };
-    let (a, b) = (weights(a), weights(b));
-    let level =
-        |weights: &[Weight], pick: fn(&Weight) -> u32| weights.iter().map(pick).collect::<Vec<_>>();
-    level(&a, |weight| weight.0)
-        .cmp(&level(&b, |weight| weight.0))
-        .then_with(|| level(&a, |weight| weight.1).cmp(&level(&b, |weight| weight.1)))
-        .then_with(|| level(&a, |weight| weight.2).cmp(&level(&b, |weight| weight.2)))
 }
 
 /// The names of the listed values that are not reserved, as JavaScript writes them.
