@@ -1179,6 +1179,35 @@ mod test {
     }
 
     #[test]
+    fn js_plugin_keeps_its_name_until_plugins_lists_the_built_in_one() {
+        let external_rules_with = |plugins: LintPlugins| {
+            let mut store = ExternalPluginStore::new(true);
+            store.register_plugin(
+                PathBuf::from("path/to/eslint-plugin-storybook"),
+                "storybook".to_string(),
+                0,
+                vec!["default-exports".to_string()],
+            );
+            let rules =
+                OxlintRules::deserialize(&json!({ "storybook/default-exports": "error" })).unwrap();
+            let mut external_rules = FxHashMap::default();
+            // Without a built-in version of this rule, the lookup fails instead of falling back
+            let _ = rules.override_rules(
+                &mut RuleSet::default(),
+                &mut external_rules,
+                plugins,
+                &mut store,
+            );
+            external_rules.len()
+        };
+
+        // `jsPlugins: ["eslint-plugin-storybook"]` alone, as in a config written for upstream
+        assert_eq!(external_rules_with(LintPlugins::default()), 1);
+        // `plugins: ["storybook"]` as well
+        assert_eq!(external_rules_with(LintPlugins::default() | LintPlugins::STORYBOOK), 0);
+    }
+
+    #[test]
     fn test_override_rules_errors_single() {
         let rules_config = OxlintRules::deserialize(&json!({
             "jest/no-hooks": ["error", { "foo": "bar" }],
