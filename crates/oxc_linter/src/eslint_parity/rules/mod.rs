@@ -259,6 +259,7 @@ pub(crate) mod import {
 }
 pub(crate) mod import_x {
     pub mod avoid_barrel_files;
+    pub mod avoid_importing_barrel_files;
     pub mod avoid_namespace_import;
     pub mod avoid_re_export_all;
     pub mod consistent_type_specifier_style;
