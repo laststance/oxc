@@ -1,0 +1,71 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+1:4-1:27 Handler function for onChange prop key must be a camelCase name beginning with 'handle' only
+1:28-1:49 Handler function for onB prop key must be a camelCase name beginning with 'handle' only
+1:50-1:60 Handler function for onE prop key must be a camelCase name beginning with 'handle' only
+1:61-1:73 Prop key for handleX must begin with 'on'
+1:16-1:44 Handler function for onChange prop key must be a camelCase name beginning with 'handle' only
+1:16-1:45 Handler function for onChange prop key must be a camelCase name beginning with 'handle' only
+1:16-1:44 Handler function for onChange prop key must be a camelCase name beginning with 'handle' only
+5:27-5:58 Prop key for handleInput must begin with 'on'
+6:30-6:64 Prop key for handleCheckbox must begin with 'on'
+7:28-7:60 Prop key for handleButton must begin with 'on'
+1:16-1:45 Handler function for onChange prop key must be a camelCase name beginning with 'handle' only
+1:16-1:38 Handler function for onChange prop key must be a camelCase name beginning with 'handle' only
+1:16-1:40 Handler function for onChange prop key must be a camelCase name beginning with 'handle' only
+1:16-1:45 Handler function for onChange prop key must be a camelCase name beginning with 'handle' only
+1:17-1:41 Prop key for handleChange must begin with 'on'
+1:16-1:48 Prop key for handleChange must begin with 'on'
+1:17-1:41 Prop key for handleChange must begin with 'on'
+1:16-1:45 Handler function for onChange prop key must be a camelCase name beginning with 'handle' only
+1:16-1:39 Handler function for onChange prop key must be a camelCase name beginning with 'handle' only
+1:16-1:39 Handler function for onChange prop key must be a camelCase name beginning with 'handle' only
+5:27-5:58 Prop key for handleInput must begin with 'on'
+6:30-6:64 Prop key for handleCheckbox must begin with 'on'
+7:28-7:60 Prop key for handleButton must begin with 'on'
+1:16-1:47 Prop key for handleChange must begin with 'when'
+1:16-1:47 Prop key for handleChange must begin with 'when'
+1:16-1:43 Handler function for onChange prop key must be a camelCase name beginning with 'handle' only
+1:16-1:51 Handler function for onChange prop key must be a camelCase name beginning with 'handle' only
+1:16-1:56 Handler function for onChange prop key must be a camelCase name beginning with 'handle' only
+1:16-1:49 Prop key for handleChange must begin with 'on'
+1:16-1:47 Prop key for handleChange must begin with 'when'
+1:16-1:43 Handler function for onChange prop key must be a camelCase name beginning with 'handle' only
+1:16-1:41 Prop key for handleChange must begin with 'on'
+1:16-1:49 Prop key for handleChange must begin with 'on'
+1:16-1:49 Prop key for handleChange must begin with 'on'
+1:16-1:56 Handler function for onChange prop key must be a camelCase name beginning with 'handle' only
+1:16-1:38 Handler function for onChange prop key must be a camelCase name beginning with 'handle' only
+1:16-1:39 Prop key for handleChange must begin with 'when'
+1:16-1:39 Handler function for onChange prop key must be a camelCase name beginning with 'handle' only
+1:16-1:51 Handler function for onChange prop key must be a camelCase name beginning with 'handle' only
+1:16-1:40 Prop key for handleChange must begin with 'on'
+1:16-1:45 Handler function for onChange prop key must be a camelCase name beginning with 'handle' only
+1:16-1:48 Prop key for handleChange must begin with 'on'
+1:16-1:40 Handler function for onChange prop key must be a camelCase name beginning with 'handle' only
+1:16-1:40 Prop key for handleChange must begin with 'on'
+1:16-1:40 Handler function for onChange prop key must be a camelCase name beginning with 'handle' only
+1:16-1:45 Handler function for onChange prop key must be a camelCase name beginning with 'handle' only
+1:4-1:24 Handler function for onChange prop key must be a camelCase name beginning with 'handle' only
+1:62-1:76 Prop key for a.handleY must begin with 'on'
+1:77-1:93 Prop key for handleX must begin with 'on'
+1:112-1:127 Prop key for c.handleD must begin with 'on'
+1:16-1:44 Handler function for onChange prop key must be a camelCase name beginning with 'handle' only
+1:16-1:43 Handler function for onChange prop key must be a camelCase name beginning with 'handle' only
+1:16-1:56 Handler function for onChange prop key must be a camelCase name beginning with 'handle' only
+1:16-1:41 Prop key for handleChange must begin with 'on'
+1:17-1:41 Prop key for handleChange must begin with 'on'
+1:16-1:39 Prop key for handleChange must begin with 'when'
+1:16-1:39 Prop key for handleChange must begin with 'when'
+1:16-1:38 Handler function for onChange prop key must be a camelCase name beginning with 'handle' only
+5:27-5:58 Prop key for handleInput must begin with 'on'
+6:30-6:64 Prop key for handleCheckbox must begin with 'on'
+7:28-7:60 Prop key for handleButton must begin with 'on'
+1:4-1:32 Handler function for onChange prop key must be a camelCase name beginning with 'handle' only
+1:55-1:76 Handler function for onC prop key must be a camelCase name beginning with 'handle' only
+1:16-1:40 Prop key for handleChange must begin with 'on'
+1:16-1:48 Prop key for handleChange must begin with 'on'
+1:16-1:41 Prop key for handleChange must begin with 'on'
+1:16-1:51 Handler function for onChange prop key must be a camelCase name beginning with 'handle' only
+1:6-1:26 Handler function for onChange prop key must be a camelCase name beginning with 'handle' only
