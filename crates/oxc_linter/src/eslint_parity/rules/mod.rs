@@ -233,6 +233,7 @@ pub(crate) mod eslint_react {
     pub mod no_use_context;
     pub mod rsc_function_definition;
     pub mod rules_of_hooks;
+    pub mod static_components;
     pub mod unstable_exhaustive_deps;
     pub mod unsupported_syntax;
     pub mod use_memo;
