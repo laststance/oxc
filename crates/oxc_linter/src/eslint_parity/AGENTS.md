@@ -28,6 +28,7 @@ Run everything from the repository root. Run cargo as `~/.cargo/bin/cargo` with 
    INSTA_UPDATE=always cargo test -p oxc_linter --lib eslint_parity::rules::<plugin>::<rule>
    INSTA_UPDATE=no cargo test -p oxc_linter --lib eslint_parity
    ```
+   `<rule>` in the test filter is the module name with underscores. With dashes it runs 0 tests and still says `ok`.
 7. `cargo fmt`, and `cargo clippy -p oxc_linter` without a warning in your files. Then commit that one rule. `cargo lintgen` lists every rule file in the folder, so move unfinished ones aside first: `feat(linter): add <plugin>/<rule> ESLint parity rule`.
 
 `cargo mutants --in-place` leaves a changed binary in `target/debug`. Run `touch` on the rule file and build again before you trust `compare.mjs`.
@@ -50,6 +51,8 @@ A difference can also come from the harness, for example a case that needs a fil
 - ESLint counts columns in UTF-16 units. Use `source_code.column_of` when a rule compares columns.
 - Speed counts. The goal is 100 times ESLint. Match on the node type first and leave early. Never build something for the whole file per node. These views are built once per file and shared by all rules: `ctx.source_code()` (tokens, comments, lines), `ctx.scope_manager()` (scopes like `eslint-scope`), `ctx.estree_json()` (ESTree, for `utils/esquery.rs`).
 - ESTree and Oxc trees differ. Oxc has `ParenthesizedExpression` nodes, splits `Property` and `MethodDefinition`, and names assignment targets apart from patterns. Unwrap parentheses where the original would not see them.
+- Oxc keeps entities such as `&amp;` in JSX attribute strings, ESLint decodes them. Oxc can put a block's function and a `var` of the same name in one binding, ESLint does not. `ctx.scope_manager()` follows ESLint there.
+- A fix with several edits needs `with_message`, or debug builds panic. Run `cargo lintgen` again when a rule moves between `run` and `run_once`.
 - Look for a helper before writing one: `crate::ast_util`, `crate::utils`, and `utils/` here. It has ports of ESLint's own parts: `scope_manager` (eslint-scope), `code_path` (code path analysis), `esquery` (selectors), `ast_utils` (`astUtils`), `estree_nodes` and `estree` (ESTree view of a node), `comments`, `eslint_react_dom_static_value` (`getStaticValue`).
 - A pattern from a rule option is a JavaScript regular expression. Use `utils/ecma_regex.rs`, never the `regex` crate, which has no lookaround and other meanings for `\w`. Put helpers that several rules of a plugin share in `utils/<plugin>.rs`. `cargo lintgen` lists that file too.
 - Upstream may have the same rule already. Leave it alone and add the parity version here under the same name. `options.eslintParity` then prefers yours. Read the upstream rule for how it walks the tree, and call its helpers where they fit, but match the original instead of it.
