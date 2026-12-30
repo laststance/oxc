@@ -2,6 +2,7 @@
 // To regenerate: `cargo lintgen`
 
 pub(crate) mod eslint {
+    pub mod callback_return;
     pub mod dot_notation;
     pub mod global_require;
     pub mod handle_callback_err;
