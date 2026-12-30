@@ -5,6 +5,7 @@ use oxc_ast::{
 use oxc_diagnostics::OxcDiagnostic;
 use oxc_macros::declare_oxc_lint;
 use oxc_span::{GetSpan, Span};
+use oxc_syntax::number::ToJsString;
 
 use crate::{
     context::LintContext,
@@ -114,7 +115,7 @@ fn check_pattern(
         // Past the quote or `/` and past the `(`
         let start = ctx.source_code().offset_after(source_span.start, group.start + 2);
         let at = Span::empty(start);
-        let name = format!("?<temp{}>", next_temporary(pattern));
+        let name = format!("?<temp{}>", next_temporary(pattern).to_js_string());
         let fixer = RuleFixer::new(FixKind::Suggestion, ctx);
         ctx.diagnostic_with_suggestions(
             diagnostic,

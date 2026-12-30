@@ -3,6 +3,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 ---
 1:1-1:21 Capture group '(bc)' should be converted to a named or non-capturing group.
 1:1-1:39 Capture group '(a)' should be converted to a named or non-capturing group.
+1:1-1:31 Capture group '(a)' should be converted to a named or non-capturing group.
 1:1-1:21 Capture group '(b)' should be converted to a named or non-capturing group.
 3:17-3:52 Capture group '([0-9]{4})' should be converted to a named or non-capturing group.
 1:1-1:17 Capture group '(a)' should be converted to a named or non-capturing group.
