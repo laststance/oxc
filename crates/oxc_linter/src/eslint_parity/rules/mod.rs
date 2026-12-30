@@ -38,4 +38,5 @@ pub(crate) mod eslint_react {
     pub mod web_api_no_leaked_fetch;
     pub mod web_api_no_leaked_intersection_observer;
     pub mod web_api_no_leaked_interval;
+    pub mod web_api_no_leaked_resize_observer;
 }

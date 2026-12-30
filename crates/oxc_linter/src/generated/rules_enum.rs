@@ -41,6 +41,7 @@ pub use crate::eslint_parity::rules::eslint_react::web_api_no_leaked_event_liste
 pub use crate::eslint_parity::rules::eslint_react::web_api_no_leaked_fetch::WebApiNoLeakedFetch as EslintParityEslintReactWebApiNoLeakedFetch;
 pub use crate::eslint_parity::rules::eslint_react::web_api_no_leaked_intersection_observer::WebApiNoLeakedIntersectionObserver as EslintParityEslintReactWebApiNoLeakedIntersectionObserver;
 pub use crate::eslint_parity::rules::eslint_react::web_api_no_leaked_interval::WebApiNoLeakedInterval as EslintParityEslintReactWebApiNoLeakedInterval;
+pub use crate::eslint_parity::rules::eslint_react::web_api_no_leaked_resize_observer::WebApiNoLeakedResizeObserver as EslintParityEslintReactWebApiNoLeakedResizeObserver;
 #[cfg(feature = "ruledocs")]
 use crate::rule::RuleInfo;
 pub use crate::rules::eslint::accessor_pairs::AccessorPairs as EslintAccessorPairs;
@@ -1893,6 +1894,9 @@ pub enum RuleEnum {
         EslintParityEslintReactWebApiNoLeakedIntersectionObserver,
     ),
     EslintParityEslintReactWebApiNoLeakedInterval(EslintParityEslintReactWebApiNoLeakedInterval),
+    EslintParityEslintReactWebApiNoLeakedResizeObserver(
+        EslintParityEslintReactWebApiNoLeakedResizeObserver,
+    ),
 }
 const IMPORT_CONSISTENT_TYPE_SPECIFIER_STYLE_ID: usize = 0usize;
 const IMPORT_DEFAULT_ID: usize = 1usize;
@@ -2818,7 +2822,8 @@ const ESLINT_PARITY_ESLINT_REACT_WEB_API_NO_LEAKED_EVENT_LISTENER_ID: usize = 91
 const ESLINT_PARITY_ESLINT_REACT_WEB_API_NO_LEAKED_FETCH_ID: usize = 920usize;
 const ESLINT_PARITY_ESLINT_REACT_WEB_API_NO_LEAKED_INTERSECTION_OBSERVER_ID: usize = 921usize;
 const ESLINT_PARITY_ESLINT_REACT_WEB_API_NO_LEAKED_INTERVAL_ID: usize = 922usize;
-static RULE_NAMES: [&str; 923usize] = [
+const ESLINT_PARITY_ESLINT_REACT_WEB_API_NO_LEAKED_RESIZE_OBSERVER_ID: usize = 923usize;
+static RULE_NAMES: [&str; 924usize] = [
     ImportConsistentTypeSpecifierStyle::NAME,
     ImportDefault::NAME,
     ImportExport::NAME,
@@ -3742,6 +3747,7 @@ static RULE_NAMES: [&str; 923usize] = [
     EslintParityEslintReactWebApiNoLeakedFetch::NAME,
     EslintParityEslintReactWebApiNoLeakedIntersectionObserver::NAME,
     EslintParityEslintReactWebApiNoLeakedInterval::NAME,
+    EslintParityEslintReactWebApiNoLeakedResizeObserver::NAME,
 ];
 impl RuleEnum {
     pub fn id(&self) -> usize {
@@ -4876,6 +4882,9 @@ impl RuleEnum {
             }
             Self::EslintParityEslintReactWebApiNoLeakedInterval(_) => {
                 ESLINT_PARITY_ESLINT_REACT_WEB_API_NO_LEAKED_INTERVAL_ID
+            }
+            Self::EslintParityEslintReactWebApiNoLeakedResizeObserver(_) => {
+                ESLINT_PARITY_ESLINT_REACT_WEB_API_NO_LEAKED_RESIZE_OBSERVER_ID
             }
         }
     }
@@ -6063,6 +6072,9 @@ impl RuleEnum {
             Self::EslintParityEslintReactWebApiNoLeakedInterval(_) => {
                 EslintParityEslintReactWebApiNoLeakedInterval::CATEGORY
             }
+            Self::EslintParityEslintReactWebApiNoLeakedResizeObserver(_) => {
+                EslintParityEslintReactWebApiNoLeakedResizeObserver::CATEGORY
+            }
         }
     }
     #[doc = r" This [`Rule`]'s auto-fix capabilities."]
@@ -7176,6 +7188,9 @@ impl RuleEnum {
             }
             Self::EslintParityEslintReactWebApiNoLeakedInterval(_) => {
                 EslintParityEslintReactWebApiNoLeakedInterval::FIX
+            }
+            Self::EslintParityEslintReactWebApiNoLeakedResizeObserver(_) => {
+                EslintParityEslintReactWebApiNoLeakedResizeObserver::FIX
             }
         }
     }
@@ -8588,6 +8603,9 @@ impl RuleEnum {
             }
             Self::EslintParityEslintReactWebApiNoLeakedInterval(_) => {
                 EslintParityEslintReactWebApiNoLeakedInterval::documentation()
+            }
+            Self::EslintParityEslintReactWebApiNoLeakedResizeObserver(_) => {
+                EslintParityEslintReactWebApiNoLeakedResizeObserver::documentation()
             }
         }
     }
@@ -11312,6 +11330,12 @@ impl RuleEnum {
                 EslintParityEslintReactWebApiNoLeakedInterval::config_schema(generator)
                     .or_else(|| EslintParityEslintReactWebApiNoLeakedInterval::schema(generator))
             }
+            Self::EslintParityEslintReactWebApiNoLeakedResizeObserver(_) => {
+                EslintParityEslintReactWebApiNoLeakedResizeObserver::config_schema(generator)
+                    .or_else(|| {
+                        EslintParityEslintReactWebApiNoLeakedResizeObserver::schema(generator)
+                    })
+            }
         }
     }
     pub fn plugin_name(&self) -> &'static str {
@@ -12304,6 +12328,9 @@ impl RuleEnum {
             }
             Self::EslintParityEslintReactWebApiNoLeakedInterval(_) => {
                 EslintParityEslintReactWebApiNoLeakedInterval::PLUGIN
+            }
+            Self::EslintParityEslintReactWebApiNoLeakedResizeObserver(_) => {
+                EslintParityEslintReactWebApiNoLeakedResizeObserver::PLUGIN
             }
         }
     }
@@ -14411,6 +14438,7 @@ impl RuleEnum {
                 rule.run(node, ctx)
             }
             Self::EslintParityEslintReactWebApiNoLeakedInterval(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintReactWebApiNoLeakedResizeObserver(rule) => rule.run(node, ctx),
         }
     }
     pub(crate) fn run<'a, const TIMINGS: bool>(
@@ -15355,6 +15383,7 @@ impl RuleEnum {
                 rule.run_once(ctx)
             }
             Self::EslintParityEslintReactWebApiNoLeakedInterval(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintReactWebApiNoLeakedResizeObserver(rule) => rule.run_once(ctx),
         }
     }
     pub(crate) fn run_once<const TIMINGS: bool>(
@@ -16301,6 +16330,7 @@ impl RuleEnum {
                 rule.should_run(ctx)
             }
             Self::EslintParityEslintReactWebApiNoLeakedInterval(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintReactWebApiNoLeakedResizeObserver(rule) => rule.should_run(ctx),
         }
     }
     #[doc = r" Flags describing this rule's capabilities."]
@@ -17440,6 +17470,9 @@ impl RuleEnum {
             }
             Self::EslintParityEslintReactWebApiNoLeakedInterval(_) => {
                 EslintParityEslintReactWebApiNoLeakedInterval::FLAGS
+            }
+            Self::EslintParityEslintReactWebApiNoLeakedResizeObserver(_) => {
+                EslintParityEslintReactWebApiNoLeakedResizeObserver::FLAGS
             }
         }
     }
@@ -18633,6 +18666,9 @@ impl RuleEnum {
             Self::EslintParityEslintReactWebApiNoLeakedInterval(_) => {
                 EslintParityEslintReactWebApiNoLeakedInterval::VERSION
             }
+            Self::EslintParityEslintReactWebApiNoLeakedResizeObserver(_) => {
+                EslintParityEslintReactWebApiNoLeakedResizeObserver::VERSION
+            }
         }
     }
     #[doc = r" Whether this rule declares a configuration type."]
@@ -19752,6 +19788,9 @@ impl RuleEnum {
             Self::EslintParityEslintReactWebApiNoLeakedInterval(_) => {
                 EslintParityEslintReactWebApiNoLeakedInterval::INFO
             }
+            Self::EslintParityEslintReactWebApiNoLeakedResizeObserver(_) => {
+                EslintParityEslintReactWebApiNoLeakedResizeObserver::INFO
+            }
         }
     }
     #[doc = r" A short, one-line summary of what this rule does."]
@@ -20688,6 +20727,7 @@ impl RuleEnum {
                 rule.types_info()
             }
             Self::EslintParityEslintReactWebApiNoLeakedInterval(rule) => rule.types_info(),
+            Self::EslintParityEslintReactWebApiNoLeakedResizeObserver(rule) => rule.types_info(),
         }
     }
     pub fn run_info(&self) -> RuleRunFunctionsImplemented {
@@ -21619,6 +21659,7 @@ impl RuleEnum {
                 rule.run_info()
             }
             Self::EslintParityEslintReactWebApiNoLeakedInterval(rule) => rule.run_info(),
+            Self::EslintParityEslintReactWebApiNoLeakedResizeObserver(rule) => rule.run_info(),
         }
     }
 }
@@ -22761,6 +22802,9 @@ pub static ESLINT_PARITY_RULES: std::sync::LazyLock<Vec<RuleEnum>> =
             ),
             RuleEnum::EslintParityEslintReactWebApiNoLeakedInterval(
                 EslintParityEslintReactWebApiNoLeakedInterval::default(),
+            ),
+            RuleEnum::EslintParityEslintReactWebApiNoLeakedResizeObserver(
+                EslintParityEslintReactWebApiNoLeakedResizeObserver::default(),
             ),
         ]
     });
