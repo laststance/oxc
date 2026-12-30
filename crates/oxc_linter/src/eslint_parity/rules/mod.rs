@@ -17,6 +17,7 @@ pub(crate) mod browser_security {
     pub mod no_websocket_innerhtml;
     pub mod no_worker_message_innerhtml;
     pub mod require_css_escape;
+    pub mod require_https_only;
     pub mod require_postmessage_origin_check;
     pub mod require_websocket_wss;
 }
