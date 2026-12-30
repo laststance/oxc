@@ -1,0 +1,8 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+5:3-5:33 Do not use 'UNSAFE_componentWillMount'.
+5:3-5:33 Do not use 'UNSAFE_componentWillMount'.
+5:3-5:33 Do not use 'UNSAFE_componentWillMount'.
+5:3-5:33 Do not use 'UNSAFE_componentWillMount'.
+1:29-2:32 Do not use 'UNSAFE_componentWillMount'.
