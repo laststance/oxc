@@ -541,6 +541,7 @@ pub(crate) mod typescript {
     pub mod prefer_reduce_type_parameter;
     pub mod prefer_ts_expect_error;
     pub mod related_getter_setter_pairs;
+    pub mod require_array_sort_compare;
     pub mod require_await;
     pub mod restrict_comparison_operands;
     pub mod restrict_plus_operands;
