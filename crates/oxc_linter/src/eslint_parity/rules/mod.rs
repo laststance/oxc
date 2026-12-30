@@ -12,6 +12,7 @@ pub(crate) mod expo {
     pub mod use_dom_exports;
 }
 pub(crate) mod jsx_a11y {
+    pub mod accessible_emoji;
     pub mod no_onchange;
 }
 pub(crate) mod nextjs {
