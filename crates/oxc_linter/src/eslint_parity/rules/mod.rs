@@ -275,6 +275,21 @@ pub(crate) mod laststance_react_next {
 pub(crate) mod nextjs {
     pub mod no_location_assign_relative_destination;
 }
+pub(crate) mod react {
+    pub mod exhaustive_deps;
+    pub mod rules_of_hooks;
+}
+pub(crate) mod react_you_might_not_need_an_effect {
+    pub mod no_adjust_state_on_prop_change;
+    pub mod no_chain_state_updates;
+    pub mod no_derived_state;
+    pub mod no_event_handler;
+    pub mod no_external_store_subscription;
+    pub mod no_initialize_state;
+    pub mod no_pass_data_to_parent;
+    pub mod no_pass_live_state_to_parent;
+    pub mod no_reset_all_state_on_prop_change;
+}
 pub(crate) mod sort_keys_custom_order {
     pub mod export_object_keys;
     pub mod import_object_keys;

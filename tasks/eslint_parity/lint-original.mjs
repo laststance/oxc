@@ -336,7 +336,8 @@ export async function lintWithOriginal(name, testCase) {
       // Problems with the config or a directive comment carry no rule
       .filter((message) => message.ruleId === ruleId)
       .map((message) => ({
-        message: message.message,
+        // The full path would name the folder of this checkout. `case.rs` cuts it the same way.
+        message: message.message.replaceAll(filename, fileName),
         // A report on line 0 is about the whole file. A span can only name the first line.
         line: Math.max(message.line, 1),
         column: message.column,

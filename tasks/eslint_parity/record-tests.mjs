@@ -107,6 +107,8 @@ const RULE_BY_FILE = {
   "no-html-link-for-pages.test.ts": "no-html-link-for-pages",
   // Its tests run under the name `html-has-lang`
   "iframe-has-title-test.js": "iframe-has-title",
+  // Two folders of `@eslint-react/eslint-plugin` test an `exhaustive-deps`. This one ships as `unstable-exhaustive-deps`
+  "plugins/eslint-plugin/src/rules/exhaustive-deps/exhaustive-deps.spec.ts": "unstable-exhaustive-deps",
 };
 
 /** Finds which rule a case tests. Test names do not always match rule names. */
@@ -118,7 +120,7 @@ function findRule(rules, testCase, file) {
   const kebab = (text) => text?.replace(/([a-z0-9])([A-Z])/g, "$1-$2").toLowerCase();
   const sameMessages = names.filter((name) => ruleHint?.messages && JSON.stringify(rules[name]?.meta?.messages) === ruleHint.messages);
   return (
-    RULE_BY_FILE[basename(file)] ?? known(testName) ?? known(testName.split("/").at(-1)) ??
+    RULE_BY_FILE[file] ?? RULE_BY_FILE[basename(file)] ?? known(testName) ?? known(testName.split("/").at(-1)) ??
     known(ruleHint?.url?.split(/[/#]/).at(-1)?.replace(/\.mdx?$/, "")) ??
     (sameMessages.length === 1 ? sameMessages[0] : undefined) ??
     known(base) ?? known(ruleHint?.name) ?? known(kebab(testName)) ?? known(kebab(base)) ??
