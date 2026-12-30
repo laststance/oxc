@@ -26,7 +26,9 @@ use oxc_span::{GetSpan, Span};
 use oxc_str::{Ident, JSStr, JSStrBuilder};
 use oxc_syntax::{operator::AssignmentOperator, xml_entities::decode_entities};
 
-use crate::context::LintContext;
+use crate::{
+    context::LintContext, eslint_parity::utils::eslint_react_dom_static_value::static_node_value,
+};
 
 // #region ESTree view (package `ast`)
 
@@ -1030,19 +1032,8 @@ fn has_same_provenance<'a>(a: AstKind<'a>, b: AstKind<'a>, ctx: &LintContext<'a>
             enclosing_scope(a, ctx) == enclosing_scope(b, ctx)
                 || this_owner(a).map(|it| it.node_id()) == this_owner(b).map(|it| it.node_id())
         }
-        _ => match (static_string(a), static_string(b)) {
-            (Some(a), Some(b)) => a == b,
-            _ => false,
-        },
-    }
-}
-
-/// Value of a string or of a template without `${}`.
-fn static_string(node: AstKind<'_>) -> Option<&str> {
-    match node {
-        AstKind::StringLiteral(it) => it.value.as_str(),
-        AstKind::TemplateLiteral(it) => it.single_quasi()?.as_str(),
-        _ => None,
+        _ => static_node_value(a, ctx)
+            .is_some_and(|a| static_node_value(b, ctx).is_some_and(|b| a.is_strictly_equal(&b))),
     }
 }
 
