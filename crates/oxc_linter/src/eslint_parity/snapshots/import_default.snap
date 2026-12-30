@@ -1,0 +1,7 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+1:65-1:66 No default export found in imported module "./named-exports".
+1:8-1:11 No default export found in imported module "./Named-Exports".
+1:8-1:18 No default export found in imported module "./re-export".
+1:8-1:11 No default export found in imported module "./named-exports".

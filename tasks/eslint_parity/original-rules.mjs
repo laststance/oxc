@@ -17,18 +17,20 @@ export async function loadRules(name) {
 /**
  * Finds rules that a plugin ships under a second name, like `x-no-children-map`.
  *
- * Both names point at the same object, and the original tests only use one of them.
+ * Both names have the same `create` function, and the original tests only use one of them. The object
+ * around it can differ, as `imports-first` of `eslint-plugin-import` is `first` marked as deprecated.
  * `compare.mjs` runs each second name on the cases of the first.
  *
  * @param name - npm name of the plugin.
  * @param tested - Rule names that have recorded cases.
+ * @param declared - `secondNames` of `originals.json`, for a package that wraps each rule once more.
  * @returns The second names of each tested rule. Rules without one are left out.
  */
-export async function findAliases(name, tested) {
+export async function findAliases(name, tested, declared = {}) {
   const { rules } = await loadRules(name);
   const aliases = new Map();
   for (const rule of tested) {
-    const others = Object.keys(rules).filter((other) => rules[other] === rules[rule] && !tested.has(other));
+    const others = Object.keys(rules).filter((other) => (rules[other].create === rules[rule].create || declared[rule]?.includes(other)) && !tested.has(other));
     if (others.length > 0) aliases.set(rule, others);
   }
   return aliases;
