@@ -511,6 +511,7 @@ pub fn check_magic_number(node: &AstNode, options: &MagicNumberOptions, ctx: &Li
         && match parent.kind() {
             AstKind::ObjectExpression(_)
             | AstKind::ObjectProperty(_)
+            | AstKind::ObjectMethodProperty(_)
             | AstKind::BindingProperty(_)
             | AstKind::AssignmentTargetPropertyProperty(_) => true,
             AstKind::AssignmentExpression(assignment) => !matches!(
