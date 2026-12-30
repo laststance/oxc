@@ -1,7 +1,6 @@
 use cow_utils::CowUtils;
 use std::cell::OnceCell;
 
-use lazy_regex::{Regex, RegexBuilder};
 use rustc_hash::FxHashSet;
 use schemars::JsonSchema;
 use serde::Deserialize;
@@ -20,7 +19,7 @@ use crate::{
     context::{ContextHost, LintContext},
     eslint_parity::utils::{
         browser_security_b::{
-            Member, is_module_binding_from, is_test_file, resolve_initializer,
+            Member, is_module_binding_from, is_test_file, resolve_initializer, UserRegex,
         },
         browser_security_b_server::{chained_route_registration, route_registration},
     },
@@ -47,7 +46,7 @@ struct Config {
 /// A pattern, or the text to look for when it is not a valid pattern.
 #[derive(Debug, Clone)]
 enum Pattern {
-    Regex(Regex),
+    Regex(UserRegex),
     Text(String),
 }
 
@@ -242,10 +241,10 @@ impl Options {
             .ignore_patterns
             .iter()
             .map(|pattern| {
-                RegexBuilder::new(pattern)
-                    .case_insensitive(true)
-                    .build()
-                    .map_or_else(|_| Pattern::Text(pattern.cow_to_lowercase().into_owned()), Pattern::Regex)
+                UserRegex::new(pattern).map_or_else(
+                    || Pattern::Text(pattern.cow_to_lowercase().into_owned()),
+                    Pattern::Regex,
+                )
             })
             .collect();
         Self { allow_in_tests: config.allow_in_tests, names, methods, ignore }

@@ -3,6 +3,8 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 ---
 1:24-1:27 🔒 CWE-346 OWASP:A01-Broken CVSS:7.5 | Missing CORS validation detected: Wildcard CORS origin (*) allows all origins | HIGH
    Fix: Use origin validation: app.use(cors({ origin: (origin, callback) => { if (allowedOrigins.includes(origin)) callback(null, true); else callback(new Error("Not allowed")); } } })); | https://cwe.mitre.org/data/definitions/346.html
+1:40-1:43 🔒 CWE-346 OWASP:A01-Broken CVSS:7.5 | Missing CORS validation detected: Wildcard CORS origin (*) allows all origins | HIGH
+   Fix: Use origin validation: app.use(cors({ origin: (origin, callback) => { if (allowedOrigins.includes(origin)) callback(null, true); else callback(new Error("Not allowed")); } } })); | https://cwe.mitre.org/data/definitions/346.html
 1:24-1:27 🔒 CWE-346 OWASP:A01-Broken CVSS:7.5 | Missing CORS validation detected: Wildcard CORS origin (*) allows all origins | HIGH
    Fix: Use origin validation: app.use(cors({ origin: (origin, callback) => { if (allowedOrigins.includes(origin)) callback(null, true); else callback(new Error("Not allowed")); } } })); | https://cwe.mitre.org/data/definitions/346.html
 1:32-1:35 🔒 CWE-346 OWASP:A01-Broken CVSS:7.5 | Missing CORS validation detected: Wildcard CORS origin (*) allows all origins | HIGH

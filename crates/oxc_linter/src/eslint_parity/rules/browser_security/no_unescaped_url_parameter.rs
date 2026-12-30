@@ -1,5 +1,4 @@
 use cow_utils::CowUtils;
-use lazy_regex::{Regex, RegexBuilder};
 use schemars::JsonSchema;
 use serde::Deserialize;
 
@@ -23,7 +22,7 @@ use crate::{
     eslint_parity::utils::{
         browser_security_b::{
             Member, estree_ancestors, is_test_file, is_unshadowed_global, js_regex, js_text,
-            module_binding, resolve_initializer, static_string,
+            module_binding, resolve_initializer, static_string, UserRegex,
         },
         browser_security_b_navigation::Seen,
         browser_security_b_untrusted::{carries_untrusted_text, is_arithmetic},
@@ -58,7 +57,7 @@ impl Default for Config {
 /// A pattern, or the text to look for when it is not a safe or valid pattern.
 #[derive(Debug, Clone)]
 enum Pattern {
-    Regex(Regex),
+    Regex(UserRegex),
     Text(String),
 }
 
@@ -82,10 +81,7 @@ fn compile(pattern: &str) -> Pattern {
     if backtracks {
         return text();
     }
-    RegexBuilder::new(pattern)
-        .case_insensitive(true)
-        .build()
-        .map_or_else(|_| text(), Pattern::Regex)
+    UserRegex::new(pattern).map_or_else(text, Pattern::Regex)
 }
 
 impl Options {

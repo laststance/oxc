@@ -99,6 +99,8 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
    Fix: Wrap it: encodeURIComponent(location.hash) — or build the query with URLSearchParams. | https://cwe.mitre.org/data/definitions/79.html
 1:41-1:59 🔒 CWE-79 OWASP:A05-Injection CVSS:6.1 | Unescaped URL parameter detected: req.query.a || 'x' | HIGH [SOC2,PCI-DSS,GDPR,ISO27001]
    Fix: Wrap it: encodeURIComponent(req.query.a || 'x') — or build the query with URLSearchParams. | https://cwe.mitre.org/data/definitions/79.html
+1:40-1:41 🔒 CWE-79 OWASP:A05-Injection CVSS:6.1 | Unescaped URL parameter detected: é | HIGH [SOC2,PCI-DSS,GDPR,ISO27001]
+   Fix: Wrap it: encodeURIComponent(é) — or build the query with URLSearchParams. | https://cwe.mitre.org/data/definitions/79.html
 1:75-1:87 🔒 CWE-79 OWASP:A05-Injection CVSS:6.1 | Unescaped URL parameter detected: p.toString() | HIGH [SOC2,PCI-DSS,GDPR,ISO27001]
    Fix: Wrap it: encodeURIComponent(p.toString()) — or build the query with URLSearchParams. | https://cwe.mitre.org/data/definitions/79.html
 1:89-1:102 🔒 CWE-79 OWASP:A05-Injection CVSS:6.1 | Unescaped URL parameter detected: f[0]["value"] | HIGH [SOC2,PCI-DSS,GDPR,ISO27001]

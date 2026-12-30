@@ -51,6 +51,8 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
    Fix: Add CSRF middleware: app.post("/path", csrf(), handler) or use app.use(csrf()) globally | https://cwe.mitre.org/data/definitions/352.html
 1:143-1:160 🔒 CWE-352 OWASP:A01-Broken CVSS:8.8 | Missing CSRF protection detected: POST route handler missing CSRF protection | HIGH
    Fix: Add CSRF middleware: app.post("/path", csrf(), handler) or use app.use(csrf()) globally | https://cwe.mitre.org/data/definitions/352.html
+1:1-1:35 🔒 CWE-352 OWASP:A01-Broken CVSS:8.8 | Missing CSRF protection detected: POST route handler missing CSRF protection | HIGH
+   Fix: Add CSRF middleware: app.post("/path", csrf(), handler) or use app.use(csrf()) globally | https://cwe.mitre.org/data/definitions/352.html
 1:65-1:108 🔒 CWE-352 OWASP:A01-Broken CVSS:8.8 | Missing CSRF protection detected: POST route handler missing CSRF protection | HIGH
    Fix: Add CSRF middleware: app.post("/path", csrf(), handler) or use app.use(csrf()) globally | https://cwe.mitre.org/data/definitions/352.html
 1:120-1:150 🔒 CWE-352 OWASP:A01-Broken CVSS:8.8 | Missing CSRF protection detected: POST route handler missing CSRF protection | HIGH

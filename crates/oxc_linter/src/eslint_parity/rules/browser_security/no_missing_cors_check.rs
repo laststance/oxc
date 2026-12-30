@@ -1,5 +1,4 @@
 use cow_utils::CowUtils;
-use lazy_regex::{Regex, RegexBuilder};
 use schemars::JsonSchema;
 use serde::Deserialize;
 
@@ -19,6 +18,7 @@ use crate::{
     eslint_parity::utils::{
         browser_security_b::{
             Member, estree_ancestors, is_test_file, key_name, resolve_initializer, static_string,
+            UserRegex,
         },
         browser_security_b_server::{holds_request_origin, is_cors_call},
     },
@@ -26,7 +26,7 @@ use crate::{
 };
 
 #[derive(Debug, Default, Clone)]
-pub struct NoMissingCorsCheck(Box<(Config, Vec<Regex>)>);
+pub struct NoMissingCorsCheck(Box<(Config, Vec<UserRegex>)>);
 
 #[derive(Debug, Default, Clone, Deserialize, JsonSchema)]
 #[serde(rename_all = "camelCase", default, deny_unknown_fields)]
@@ -240,7 +240,7 @@ impl Rule for NoMissingCorsCheck {
         let patterns = config
             .ignore_patterns
             .iter()
-            .filter_map(|pattern| RegexBuilder::new(pattern).case_insensitive(true).build().ok())
+            .filter_map(|pattern| UserRegex::new(pattern))
             .collect();
         Ok(Self(Box::new((config, patterns))))
     }

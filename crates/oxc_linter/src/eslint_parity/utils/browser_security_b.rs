@@ -7,7 +7,7 @@
 use cow_utils::CowUtils;
 use std::{borrow::Cow, path::Path, path::PathBuf, sync::LazyLock};
 
-use lazy_regex::Regex;
+use lazy_regex::{Regex, RegexBuilder};
 
 use oxc_ast::{AstKind, ast::*};
 use oxc_semantic::{NodeId, ScopeId, Semantic, SymbolId};
@@ -637,8 +637,76 @@ pub fn is_document_cookie(member: &Member<'_>) -> bool {
 /// # Panics
 /// Panics if the pattern is not valid, which only a typo in a rule can cause.
 pub fn js_regex(pattern: &str) -> Regex {
-    let space = r"[\t\n\x0B\x0C\r\x20\xA0\x{1680}\x{2000}-\x{200A}\x{2028}\x{2029}\x{202F}\x{205F}\x{3000}\x{FEFF}]";
-    Regex::new(&pattern.cow_replace(r"\s", space)).unwrap()
+    Regex::new(&pattern.cow_replace(r"\s", JS_SPACE)).unwrap()
+}
+
+/// `\s` of a JavaScript regular expression.
+const JS_SPACE: &str = r"[\t\n\x0B\x0C\r\x20\xA0\x{1680}\x{2000}-\x{200A}\x{2028}\x{2029}\x{202F}\x{205F}\x{3000}\x{FEFF}]";
+
+/// A user's pattern that matches as `new RegExp(pattern, "i")` does, as far as Rust can.
+///
+/// The rules with `ignorePatterns` hold these.
+#[derive(Debug, Clone)]
+pub struct UserRegex(Regex);
+
+impl UserRegex {
+    /// Returns `None` for a pattern that Rust cannot compile, such as one with lookaround.
+    pub fn new(pattern: &str) -> Option<Self> {
+        compile_user_pattern(&without_unicode_folds(pattern)).map(Self)
+    }
+
+    pub fn is_match(&self, text: &str) -> bool {
+        self.0.is_match(&without_unicode_folds(text))
+    }
+}
+
+/// Swaps `ſ` and the Kelvin sign for private characters. Unicode case folding pairs them with `s`
+/// and `k`, which JavaScript without the `u` flag does not.
+fn without_unicode_folds(text: &str) -> Cow<'_, str> {
+    if !text.contains(['\u{17F}', '\u{212A}']) {
+        return Cow::Borrowed(text);
+    }
+    let swapped = text.cow_replace('\u{17F}', "\u{E17F}");
+    Cow::Owned(swapped.cow_replace('\u{212A}', "\u{E12A}").into_owned())
+}
+
+/// `\d`, `\w`, `\s` and `\b` become ASCII or JavaScript's spaces, not Unicode's.
+fn compile_user_pattern(pattern: &str) -> Option<Regex> {
+    let mut translated = String::with_capacity(pattern.len());
+    let mut chars = pattern.chars();
+    let mut in_class = false;
+    while let Some(char) = chars.next() {
+        if char != '\\' {
+            // Rust reads these as set operations inside a class, JavaScript as themselves
+            if in_class && matches!(char, '[' | '&' | '~') {
+                translated.push('\\');
+            }
+            in_class = char != ']' && (in_class || char == '[');
+            translated.push(char);
+            continue;
+        }
+        let Some(escaped) = chars.next() else {
+            translated.push(char);
+            break;
+        };
+        let class = match escaped {
+            'd' => Cow::Borrowed("[0-9]"),
+            'D' => Cow::Borrowed("[^0-9]"),
+            'w' => Cow::Borrowed("[0-9A-Za-z_]"),
+            'W' => Cow::Borrowed("[^0-9A-Za-z_]"),
+            's' => Cow::Borrowed(JS_SPACE),
+            'S' => Cow::Owned(JS_SPACE.cow_replace('[', "[^").into_owned()),
+            'b' if in_class => Cow::Borrowed(r"\x08"),
+            'b' => Cow::Borrowed(r"(?-u:\b)"),
+            other => {
+                translated.push('\\');
+                translated.push(other);
+                continue;
+            }
+        };
+        translated.push_str(&class);
+    }
+    RegexBuilder::new(&translated).case_insensitive(true).build().ok()
 }
 
 /// Whether JavaScript counts the character as white space.
