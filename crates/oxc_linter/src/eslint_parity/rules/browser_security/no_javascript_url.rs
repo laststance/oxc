@@ -9,7 +9,7 @@ use oxc_syntax::operator::AssignmentOperator;
 use crate::{
     context::LintContext,
     eslint_parity::utils::{
-        browser_security_a::{Member, identifier, static_string},
+        browser_security::{Member, identifier, static_string},
         js_text::literal_value,
     },
     rule::Rule,

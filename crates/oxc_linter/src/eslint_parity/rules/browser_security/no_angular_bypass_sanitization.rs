@@ -3,14 +3,14 @@ use rustc_hash::FxHashSet;
 use oxc_ast::{AstKind, ast::*};
 use oxc_diagnostics::OxcDiagnostic;
 use oxc_macros::declare_oxc_lint;
-use oxc_semantic::ScopeId;
 use oxc_span::Span;
 
 use crate::{
     context::LintContext,
-    eslint_parity::utils::browser_security_a::{
-        Member, identifier, is_test_file, module_binding_of_name, object_key_name,
-        resolve_module_binding, scope_of, static_string,
+    eslint_parity::utils::{
+        browser_security::{Member, identifier, is_test_file, key_name, static_string},
+        browser_security_scope::{module_binding_from, module_binding_of_name, scope_of},
+        scope_manager::ScopeIndex,
     },
     rule::Rule,
 };
@@ -51,25 +51,25 @@ declare_oxc_lint!(
 
 impl Rule for NoAngularBypassSanitization {
     fn run_once(&self, ctx: &LintContext<'_>) {
-        if is_test_file(ctx) {
+        if is_test_file(ctx.file_path(), ctx.cwd()) {
             return;
         }
         // Names that are known to hold a `DomSanitizer`, and calls that may be on one
         let mut sanitizers = FxHashSet::default();
         let mut calls: Vec<(Span, &str, String)> = Vec::new();
         for node in ctx.nodes().iter() {
-            let scope = || scope_of(ctx, node.id());
+            let scope = || scope_of(node.id(), ctx);
             match node.kind() {
                 AstKind::Function(function) if function.body.is_some() => {
-                    note_parameters(ctx, &function.params, function.scope_id(), &mut sanitizers);
+                    note_parameters(ctx, &function.params, scope(), &mut sanitizers);
                 }
                 AstKind::ArrowFunctionExpression(arrow) => {
-                    note_parameters(ctx, &arrow.params, arrow.scope_id(), &mut sanitizers);
+                    note_parameters(ctx, &arrow.params, scope(), &mut sanitizers);
                 }
                 AstKind::PropertyDefinition(property)
                     if property.r#type == PropertyDefinitionType::PropertyDefinition =>
                 {
-                    let Some(name) = object_key_name(&property.key) else { continue };
+                    let Some(name) = key_name(&property.key) else { continue };
                     if is_annotated(ctx, property.type_annotation.as_deref(), scope())
                         || is_injected(ctx, property.value.as_ref(), scope())
                     {
@@ -137,7 +137,7 @@ fn bypass_call<'a>(call: &'a CallExpression<'a>) -> Option<(String, &'static str
 fn note_parameters<'a>(
     ctx: &LintContext<'a>,
     parameters: &FormalParameters<'a>,
-    scope: ScopeId,
+    scope: ScopeIndex,
     sanitizers: &mut FxHashSet<String>,
 ) {
     for parameter in &parameters.items {
@@ -157,13 +157,13 @@ fn is_dom_sanitizer(module: &str, path: &[std::borrow::Cow<'_, str>]) -> bool {
 fn is_annotated<'a>(
     ctx: &LintContext<'a>,
     annotation: Option<&TSTypeAnnotation<'a>>,
-    scope: ScopeId,
+    scope: ScopeIndex,
 ) -> bool {
     let Some(TSType::TSTypeReference(reference)) = annotation.map(|it| &it.type_annotation) else {
         return false;
     };
     let TSTypeName::IdentifierReference(name) = &reference.type_name else { return false };
-    module_binding_of_name(ctx, name.name.as_str(), scope)
+    module_binding_of_name(name.name.as_str(), scope, ctx)
         .is_some_and(|binding| is_dom_sanitizer(&binding.module, &binding.path))
 }
 
@@ -171,7 +171,7 @@ fn is_annotated<'a>(
 fn is_injected<'a>(
     ctx: &LintContext<'a>,
     value: Option<&'a Expression<'a>>,
-    scope: ScopeId,
+    scope: ScopeIndex,
 ) -> bool {
     let Some(Expression::CallExpression(call)) = value.map(Expression::without_parentheses) else {
         return false;
@@ -186,7 +186,7 @@ fn is_injected<'a>(
             .arguments
             .first()
             .and_then(Argument::as_expression)
-            .and_then(|argument| resolve_module_binding(ctx, argument, scope))
+            .and_then(|argument| module_binding_from(argument, scope, ctx))
             .is_some_and(|binding| is_dom_sanitizer(&binding.module, &binding.path))
 }
 

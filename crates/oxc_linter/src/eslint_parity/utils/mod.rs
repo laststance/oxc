@@ -2,12 +2,16 @@
 // To regenerate: `cargo lintgen`
 
 pub mod ast_utils;
-pub mod browser_security_a;
-pub mod browser_security_b;
-pub mod browser_security_b_navigation;
-pub mod browser_security_b_server;
-pub mod browser_security_b_storage;
-pub mod browser_security_b_untrusted;
+pub mod browser_security;
+pub mod browser_security_csp;
+pub mod browser_security_navigation;
+pub mod browser_security_scope;
+pub mod browser_security_sensitive;
+pub mod browser_security_server;
+pub mod browser_security_sinks;
+pub mod browser_security_storage;
+pub mod browser_security_untrusted;
+pub mod browser_security_urls;
 pub mod code_path;
 pub mod comments;
 pub mod ecma_regex;

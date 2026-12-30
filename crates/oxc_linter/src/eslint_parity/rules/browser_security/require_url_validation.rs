@@ -6,8 +6,8 @@ use crate::{
     AstNode,
     context::LintContext,
     eslint_parity::utils::{
-        browser_security_b::{Member, identifier_name},
-        browser_security_b_navigation::{
+        browser_security::{Member, identifier_name},
+        browser_security_navigation::{
             Seen, is_guarded_destination, is_router_object, is_steerable_url_value,
             proves_safe_destination,
         },
@@ -51,22 +51,19 @@ impl Rule for RequireUrlValidation {
         let AstKind::CallExpression(call) = node.kind() else { return };
         let Some(callee) = Member::of(&call.callee) else { return };
         let Some(url) = call.arguments.first().and_then(Argument::as_expression) else { return };
-        let semantic = ctx.semantic();
         let is_open = callee.property_name().is_some_and(|method| method == "open")
             && matches!(
                 identifier_name(callee.object),
                 Some("window" | "self" | "globalThis" | "top" | "parent")
             );
-        let is_router_navigation = callee.is_named_one_of(&["push", "replace"])
-            && is_router_object(callee.object, semantic);
+        let is_router_navigation =
+            callee.is_named_one_of(&["push", "replace"]) && is_router_object(callee.object, ctx);
         if !(is_open || is_router_navigation)
-            || !is_steerable_url_value(url, semantic, &mut Seen::default())
+            || !is_steerable_url_value(url, ctx, &mut Seen::default())
         {
             return;
         }
-        if is_guarded_destination(node.id(), url, semantic, |test| {
-            proves_safe_destination(test, semantic)
-        }) {
+        if is_guarded_destination(node.id(), url, ctx, |test| proves_safe_destination(test, ctx)) {
             return;
         }
         ctx.diagnostic(

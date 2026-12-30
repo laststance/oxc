@@ -15,11 +15,10 @@ use crate::{
     eslint_parity::{
         source_code::is_whitespace,
         utils::{
-            browser_security_a::{
-                Member, MemberKey, declared_variable, es_parent, identifier,
-                is_fetch_directive_name, is_input_safe, object_key_name, parse_policy,
-                resolve_initializer, table_element,
-            },
+            browser_security::{Member, MemberKey, es_parent, identifier, key_name},
+            browser_security_csp::{is_fetch_directive_name, parse_policy},
+            browser_security_scope::{references, resolve_initializer, table_element},
+            browser_security_sinks::is_input_safe,
             js_text::{js_text, js_trim, literal_value},
         },
     },
@@ -134,7 +133,7 @@ impl Rule for NoClickjacking {
             ctx.diagnostic(OxcDiagnostic::warn(message).with_label(span));
         };
         let is_safe = |node_id: NodeId| {
-            !config.strict_mode && is_input_safe(ctx, node_id, &config.trusted_annotations)
+            !config.strict_mode && is_input_safe(node_id, &config.trusted_annotations, ctx)
         };
         let mut frame_busting = false;
         let mut builds_document = false;
@@ -272,8 +271,8 @@ fn fold_to_string<'a>(
     let expression = expression.without_parentheses();
     let next = match expression {
         Expression::StringLiteral(literal) => return Some(js_text(literal.value).into_owned()),
-        Expression::Identifier(name) => resolve_initializer(ctx, name)?,
-        _ => return fold_to_string(ctx, table_element(ctx, expression, seen)?, seen),
+        Expression::Identifier(name) => resolve_initializer(name, ctx)?,
+        _ => return fold_to_string(ctx, table_element(expression, seen, ctx)?, seen),
     };
     if seen.contains(&next.node_id()) {
         return None;
@@ -348,7 +347,7 @@ fn is_frame_busting<'a>(test: &'a Expression<'a>) -> bool {
 
 /// Whether the node is the left side of an assignment.
 fn is_assigned(ctx: &LintContext<'_>, node_id: NodeId) -> bool {
-    matches!(es_parent(ctx, node_id).kind(), AstKind::AssignmentExpression(assignment)
+    matches!(es_parent(node_id, ctx).kind(), AstKind::AssignmentExpression(assignment)
         if assignment.left.span() == ctx.nodes().kind(node_id).span())
 }
 
@@ -357,7 +356,7 @@ fn is_in_frame_busting_guard(ctx: &LintContext<'_>, node_id: NodeId) -> bool {
     let mut crossed: SmallVec<NodeId, 4> = SmallVec::new();
     let mut current = node_id;
     while !matches!(ctx.nodes().kind(current), AstKind::Program(_)) {
-        let parent = es_parent(ctx, current);
+        let parent = es_parent(current, ctx);
         match parent.kind() {
             AstKind::Function(_) | AstKind::ArrowFunctionExpression(_) => crossed.push(parent.id()),
             AstKind::IfStatement(guard) if is_frame_busting(&guard.test) => {
@@ -372,46 +371,36 @@ fn is_in_frame_busting_guard(ctx: &LintContext<'_>, node_id: NodeId) -> bool {
 
 /// Whether nothing outside the guard can call the function.
 fn runs_only_inside(ctx: &LintContext<'_>, function: NodeId, guard: Span) -> bool {
-    let parent = es_parent(ctx, function);
+    let parent = es_parent(function, ctx);
     if matches!(parent.kind(), AstKind::CallExpression(_)) {
         return true;
     }
-    let declared: SmallVec<_, 2> = match ctx.nodes().kind(function) {
-        AstKind::Function(declaration) if declaration.is_declaration() => {
-            declaration.id.iter().map(|id| declared_variable(ctx, function, id)).collect()
-        }
-        _ => {
-            let AstKind::VariableDeclarator(declarator) = parent.kind() else { return false };
-            declarator
-                .id
-                .get_binding_identifiers()
-                .into_iter()
-                .map(|id| declared_variable(ctx, parent.id(), id))
-                .collect()
-        }
+    let declaration = match (ctx.nodes().kind(function), parent.kind()) {
+        (AstKind::Function(it), _) if it.is_declaration() => function,
+        (_, AstKind::VariableDeclarator(_)) => parent.id(),
+        _ => return false,
     };
-    declared.iter().all(|variable| {
-        variable
-            .reference_nodes(ctx)
-            .into_iter()
-            .all(|node_id| guard.contains_inclusive(ctx.nodes().kind(node_id).span()))
+    let scopes = ctx.scope_manager();
+    scopes.declared_variables(declaration).iter().all(|variable| {
+        references(&scopes.variables[*variable], ctx)
+            .all(|reference| guard.contains_inclusive(reference.identifier.span))
     })
 }
 
 /// Whether a string sits where the value of `X-Frame-Options` goes.
 fn is_frame_options_value(ctx: &LintContext<'_>, node_id: NodeId) -> bool {
-    let parent = es_parent(ctx, node_id);
+    let parent = es_parent(node_id, ctx);
     match parent.kind() {
         AstKind::ObjectProperty(property)
             if property.value.without_parentheses().node_id() == node_id =>
         {
-            let key = object_key_name(&property.key).unwrap_or_default();
+            let key = key_name(&property.key).unwrap_or_default();
             let key = key.cow_to_lowercase();
             if key == "x-frame-options" {
                 return true;
             }
             // `{ key: "X-Frame-Options", value: "…" }`
-            let AstKind::ObjectExpression(object) = es_parent(ctx, parent.id()).kind() else {
+            let AstKind::ObjectExpression(object) = es_parent(parent.id(), ctx).kind() else {
                 return false;
             };
             key == "value"
@@ -419,8 +408,7 @@ fn is_frame_options_value(ctx: &LintContext<'_>, node_id: NodeId) -> bool {
                     let ObjectPropertyKind::ObjectProperty(sibling) = sibling else {
                         return false;
                     };
-                    object_key_name(&sibling.key)
-                        .is_some_and(|name| name.cow_to_lowercase() == "key")
+                    key_name(&sibling.key).is_some_and(|name| name.cow_to_lowercase() == "key")
                         && is_frame_options_name(sibling.value.without_parentheses())
                 })
         }

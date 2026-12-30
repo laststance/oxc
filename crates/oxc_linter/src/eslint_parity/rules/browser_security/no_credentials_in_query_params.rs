@@ -15,9 +15,8 @@ use crate::{
     AstNode,
     context::LintContext,
     eslint_parity::utils::{
-        browser_security_b::{
-            estree_ancestors, identifier_name, identifier_words, join_quasis, js_regex, key_name,
-        },
+        browser_security::{estree_ancestors, identifier_name, join_quasis, js_regex, key_name},
+        browser_security_sensitive::identifier_words,
         js_text::literal_value,
     },
     rule::{DefaultRuleConfig, Rule},
@@ -128,7 +127,7 @@ impl NoCredentialsInQueryParams {
 
     /// Whether the string is a request body, which does not end up in a URL.
     fn is_request_body(&self, node: &AstNode<'_>, ctx: &LintContext<'_>) -> bool {
-        match estree_ancestors(node.id(), ctx.semantic()).next() {
+        match estree_ancestors(node.id(), ctx).next() {
             Some(AstKind::ObjectProperty(property)) => {
                 let is_written = matches!(
                     property.key,

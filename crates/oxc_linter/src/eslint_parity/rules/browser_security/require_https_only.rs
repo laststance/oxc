@@ -7,7 +7,9 @@ use oxc_syntax::operator::BinaryOperator;
 use crate::{
     context::LintContext,
     eslint_parity::utils::{
-        browser_security_a::{is_non_transmitting_url, is_request_call, is_test_file, scope_of},
+        browser_security::is_test_file,
+        browser_security_scope::scope_of,
+        browser_security_urls::{is_non_transmitting_url, is_request_call},
         js_text::js_text,
     },
     rule::Rule,
@@ -47,12 +49,12 @@ declare_oxc_lint!(
 
 impl Rule for RequireHttpsOnly {
     fn run_once(&self, ctx: &LintContext<'_>) {
-        if is_test_file(ctx) {
+        if is_test_file(ctx.file_path(), ctx.cwd()) {
             return;
         }
         for node in ctx.nodes().iter() {
             let AstKind::CallExpression(call) = node.kind() else { continue };
-            if !is_request_call(ctx, call, scope_of(ctx, node.id())) {
+            if !is_request_call(call, scope_of(node.id(), ctx), ctx) {
                 continue;
             }
             let Some(url) = call.arguments.first().and_then(Argument::as_expression) else {

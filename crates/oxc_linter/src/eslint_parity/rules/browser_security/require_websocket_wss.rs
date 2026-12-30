@@ -9,8 +9,9 @@ use oxc_span::{GetSpan, Span};
 use crate::{
     context::LintContext,
     eslint_parity::utils::{
-        browser_security_a::{
-            is_loopback_url, is_reserved_example_url, is_test_file, is_websocket_constructor,
+        browser_security::is_test_file,
+        browser_security_urls::{
+            is_loopback_url, is_reserved_example_url, is_websocket_constructor,
         },
         js_text::js_text,
     },
@@ -74,7 +75,7 @@ impl Rule for RequireWebsocketWss {
     }
 
     fn run_once(&self, ctx: &LintContext<'_>) {
-        if self.0.allow_in_tests && is_test_file(ctx) {
+        if self.0.allow_in_tests && is_test_file(ctx.file_path(), ctx.cwd()) {
             return;
         }
         for node in ctx.nodes().iter() {

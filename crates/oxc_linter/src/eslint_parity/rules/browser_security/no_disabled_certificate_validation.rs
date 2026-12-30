@@ -12,7 +12,7 @@ use oxc_syntax::operator::{AssignmentOperator, UnaryOperator};
 
 use crate::{
     context::{ContextHost, LintContext},
-    eslint_parity::utils::browser_security_b::{
+    eslint_parity::utils::browser_security::{
         Member, identifier_name, is_test_file, key_name, static_string,
     },
     rule::Rule,
@@ -140,7 +140,7 @@ fn check_property_key<'a>(key: &'a PropertyKey<'a>, name: &str) -> bool {
 
 impl Rule for NoDisabledCertificateValidation {
     fn should_run(&self, ctx: &ContextHost) -> bool {
-        !is_test_file(ctx.file_path())
+        !is_test_file(ctx.file_path(), ctx.cwd())
     }
 
     // One pass, because the body of a check decides about the node above it

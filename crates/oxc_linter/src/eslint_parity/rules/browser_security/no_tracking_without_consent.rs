@@ -9,7 +9,7 @@ use oxc_ast::{
 };
 use oxc_diagnostics::OxcDiagnostic;
 use oxc_macros::declare_oxc_lint;
-use oxc_semantic::{NodeId, ScopeId};
+use oxc_semantic::NodeId;
 use oxc_span::{GetSpan, Span};
 use oxc_str::CompactStr;
 use oxc_syntax::operator::{BinaryOperator, LogicalOperator, UnaryOperator};
@@ -17,8 +17,10 @@ use oxc_syntax::operator::{BinaryOperator, LogicalOperator, UnaryOperator};
 use crate::{
     AstNode,
     context::LintContext,
-    eslint_parity::utils::browser_security_b::{
-        Member, MemberKey, declarator_of, estree_ancestors, is_analytics_call,
+    eslint_parity::utils::{
+        browser_security::{Member, MemberKey, estree_ancestors},
+        browser_security_scope::{find_variable, initializer_of, scope_of},
+        browser_security_sensitive::is_analytics_call,
     },
     rule::{DefaultRuleConfig, Rule},
 };
@@ -94,62 +96,57 @@ struct ConsentSearch<'a, 'c> {
 
 impl<'a> ConsentSearch<'a, '_> {
     /// Whether a variable of this name holds something that mentions consent, or is named so.
-    fn name_mentions(&mut self, name: &str, scope_id: ScopeId) -> bool {
+    ///
+    /// @param node - Where the name stands.
+    fn name_mentions(&mut self, name: &str, node: NodeId) -> bool {
         let normalized = normalize(name);
         if self.words.iter().any(|word| normalized.contains(word.as_str())) {
             return true;
         }
-        let semantic = self.ctx.semantic();
-        semantic
-            .scoping()
-            .find_binding(scope_id, name.into())
-            .and_then(|symbol_id| declarator_of(symbol_id, semantic))
-            .is_some_and(|(declarator, init)| {
-                let scope_id = semantic.nodes().get_node(declarator.node_id.get()).scope_id();
-                self.mentions(init, scope_id)
-            })
+        let ctx = self.ctx;
+        find_variable(name, scope_of(node, ctx), ctx)
+            .and_then(|variable| initializer_of(variable, ctx))
+            .is_some_and(|(_, init)| self.mentions(init))
     }
 
-    /// `mentionsConsent`. `scope_id` is the scope that the expression is written in.
-    fn mentions(&mut self, expression: &'a Expression<'a>, scope_id: ScopeId) -> bool {
+    /// `mentionsConsent`.
+    fn mentions(&mut self, expression: &'a Expression<'a>) -> bool {
         let expression = expression.without_parentheses();
         if let Some(known) = self.seen.get(&expression.span()) {
             return *known == Some(true);
         }
         self.seen.insert(expression.span(), None);
-        let result = self.read(expression, scope_id);
+        let result = self.read(expression);
         self.seen.insert(expression.span(), Some(result));
         result
     }
 
-    fn read(&mut self, expression: &'a Expression<'a>, scope_id: ScopeId) -> bool {
+    fn read(&mut self, expression: &'a Expression<'a>) -> bool {
         if let Some(member) = Member::of(expression) {
-            return self.mentions(member.object, scope_id)
+            return self.mentions(member.object)
                 // The original looks the property name up as a variable too
                 || match member.key {
-                    MemberKey::Identifier(name) => self.name_mentions(name, scope_id),
+                    MemberKey::Identifier(name) => self.name_mentions(name, expression.node_id()),
                     MemberKey::Private(_) | MemberKey::Computed(_) => false,
                 };
         }
         match expression {
             Expression::Identifier(identifier) => {
-                let scope_id =
-                    self.ctx.semantic().nodes().get_node(identifier.node_id.get()).scope_id();
-                self.name_mentions(&identifier.name, scope_id)
+                self.name_mentions(&identifier.name, identifier.node_id.get())
             }
-            Expression::CallExpression(call) => self.mentions(&call.callee, scope_id),
-            Expression::UnaryExpression(unary) => self.mentions(&unary.argument, scope_id),
-            Expression::AwaitExpression(awaited) => self.mentions(&awaited.argument, scope_id),
+            Expression::CallExpression(call) => self.mentions(&call.callee),
+            Expression::UnaryExpression(unary) => self.mentions(&unary.argument),
+            Expression::AwaitExpression(awaited) => self.mentions(&awaited.argument),
             Expression::LogicalExpression(logical) => {
-                let left = self.mentions(&logical.left, scope_id);
-                let right = self.mentions(&logical.right, scope_id);
+                let left = self.mentions(&logical.left);
+                let right = self.mentions(&logical.right);
                 // With `||` either side alone lets the call through, so both have to ask
                 if logical.operator == LogicalOperator::Or { left && right } else { left || right }
             }
             Expression::BinaryExpression(binary) => {
-                self.mentions(&binary.left, scope_id) || self.mentions(&binary.right, scope_id)
+                self.mentions(&binary.left) || self.mentions(&binary.right)
             }
-            Expression::PrivateInExpression(private) => self.mentions(&private.right, scope_id),
+            Expression::PrivateInExpression(private) => self.mentions(&private.right),
             _ => false,
         }
     }
@@ -159,7 +156,6 @@ impl<'a> ConsentSearch<'a, '_> {
 fn analyze_test<'a>(
     test: &'a Expression<'a>,
     words: &[String],
-    scope_id: ScopeId,
     ctx: &LintContext<'a>,
 ) -> (bool, bool) {
     let mut negated = false;
@@ -191,7 +187,7 @@ fn analyze_test<'a>(
         }
     }
     let mut search = ConsentSearch { words, ctx, seen: FxHashMap::default() };
-    (search.mentions(current, scope_id), negated)
+    (search.mentions(current), negated)
 }
 
 /// Whether the branch always leaves the function or throws.
@@ -207,38 +203,33 @@ fn exits(statement: &Statement<'_>) -> bool {
 
 /// Whether something around the call only lets it run with consent.
 fn is_consent_granted<'a>(node_id: NodeId, words: &[String], ctx: &LintContext<'a>) -> bool {
-    let semantic = ctx.semantic();
-    let mut child = semantic.nodes().kind(node_id).span();
-    for parent in estree_ancestors(node_id, semantic) {
-        // A test reads its names from the scope of the statement or expression that owns it
-        let analyze = |test: &'a Expression<'a>, owner: NodeId| {
-            let scope_id = semantic.nodes().get_node(owner).scope_id();
-            analyze_test(test, words, scope_id, ctx)
-        };
+    let mut child = ctx.nodes().kind(node_id).span();
+    for parent in estree_ancestors(node_id, ctx) {
+        let analyze = |test: &'a Expression<'a>| analyze_test(test, words, ctx);
         // `if (!consent) return;` above the call, in the same block
         let guarded_by_early_exit = |statements: &'a [Statement<'a>]| {
             statements.iter().take_while(|statement| statement.span().start < child.start).any(
                 |statement| {
                     let Statement::IfStatement(statement) = statement else { return false };
-                    let (consent, negated) = analyze(&statement.test, statement.node_id.get());
+                    let (consent, negated) = analyze(&statement.test);
                     consent && negated && exits(&statement.consequent)
                 },
             )
         };
         let granted = match parent {
             AstKind::IfStatement(statement) => {
-                let (consent, negated) = analyze(&statement.test, statement.node_id.get());
+                let (consent, negated) = analyze(&statement.test);
                 // The consequent needs the plain test, anything else the negated one
                 consent && (child == statement.consequent.span()) != negated
             }
             AstKind::ConditionalExpression(conditional) => {
-                let (consent, negated) = analyze(&conditional.test, conditional.node_id.get());
+                let (consent, negated) = analyze(&conditional.test);
                 consent && (child == conditional.consequent.without_parentheses().span()) != negated
             }
             AstKind::LogicalExpression(logical) => {
                 logical.operator == LogicalOperator::And
                     && child == logical.right.without_parentheses().span()
-                    && analyze(&logical.left, logical.node_id.get()) == (true, false)
+                    && analyze(&logical.left) == (true, false)
             }
             AstKind::BlockStatement(block) => guarded_by_early_exit(&block.body),
             AstKind::FunctionBody(body) => guarded_by_early_exit(&body.statements),

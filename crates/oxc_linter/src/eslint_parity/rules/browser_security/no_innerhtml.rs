@@ -13,12 +13,14 @@ use oxc_syntax::{node::NodeId, operator::BinaryOperator};
 use crate::{
     context::LintContext,
     eslint_parity::utils::{
-        browser_security_a::{
-            Definition, Member, MemberKey, PayloadResolver, es_parent, identifier,
-            is_static_expression, is_test_file, resolve_initializer, scope_of, static_string,
-            variable_of,
+        browser_security::{Member, MemberKey, es_parent, identifier, is_test_file, static_string},
+        browser_security_scope::{
+            declarator_of, is_static_expression, references, resolve_initializer, scope_of,
+            variable_of, writes, written_expression,
         },
+        browser_security_sinks::PayloadResolver,
         js_text::js_text,
+        scope_manager::DefinitionKind,
     },
     rule::{DefaultRuleConfig, Rule},
 };
@@ -97,7 +99,7 @@ impl Rule for NoInnerhtml {
     }
 
     fn run_once(&self, ctx: &LintContext<'_>) {
-        if self.0.allow_in_tests && is_test_file(ctx) {
+        if self.0.allow_in_tests && is_test_file(ctx.file_path(), ctx.cwd()) {
             return;
         }
         let mut check = Check {
@@ -148,7 +150,7 @@ impl<'a> Check<'a, '_> {
             return Some(name);
         }
         let MemberKey::Computed(key) = member.key else { return None };
-        static_string(resolve_initializer(self.ctx, identifier(key)?)?)
+        static_string(resolve_initializer(identifier(key)?, self.ctx)?)
     }
 
     fn assignment(&mut self, assignment: &'a AssignmentExpression<'a>) {
@@ -284,10 +286,10 @@ impl<'a> Check<'a, '_> {
 
     /// Whether nothing at run time can change the text of the value.
     fn is_written_in_code(&self, expression: &'a Expression<'a>) -> bool {
-        let scope = scope_of(self.ctx, expression.node_id());
+        let scope = scope_of(expression.node_id(), self.ctx);
         static_string(expression).is_some()
             || self.is_constant_template_call(expression)
-            || is_static_expression(self.ctx, expression, scope)
+            || is_static_expression(expression, scope, self.ctx)
             || self.every_write_is_static(expression)
     }
 
@@ -308,22 +310,23 @@ impl<'a> Check<'a, '_> {
             return constant(&factory.arguments);
         }
         identifier(callee)
-            .and_then(|callee| resolve_initializer(self.ctx, callee))
+            .and_then(|callee| resolve_initializer(callee, self.ctx))
             .is_some_and(|init| {
                 matches!(init, Expression::CallExpression(factory) if constant(&factory.arguments))
             })
     }
 
     fn every_write_is_static(&self, expression: &'a Expression<'a>) -> bool {
-        let Some(variable) = identifier(expression).and_then(|name| variable_of(self.ctx, name))
+        let Some(variable) = identifier(expression).and_then(|name| variable_of(name, self.ctx))
         else {
             return false;
         };
-        let mut writes =
-            variable.writes(self.ctx).into_iter().filter_map(|write| write.expression).peekable();
+        let mut writes = writes(variable, self.ctx)
+            .filter_map(|write| written_expression(write, self.ctx))
+            .peekable();
         writes.peek().is_some()
             && writes.all(|write| {
-                is_static_expression(self.ctx, write, scope_of(self.ctx, write.node_id()))
+                is_static_expression(write, scope_of(write.node_id(), self.ctx), self.ctx)
             })
     }
 
@@ -339,8 +342,8 @@ impl<'a> Check<'a, '_> {
                     && template.expressions.iter().all(|part| self.is_safe_part(part))
             }
             Expression::Identifier(name) => {
-                let Some(init) = resolve_initializer(self.ctx, name) else { return false };
-                let declarator = es_parent(self.ctx, init.node_id());
+                let Some(init) = resolve_initializer(name, self.ctx) else { return false };
+                let declarator = es_parent(init.node_id(), self.ctx);
                 let is_plain = matches!(
                     declarator.kind(),
                     AstKind::VariableDeclarator(declarator)
@@ -394,7 +397,7 @@ impl<'a> Check<'a, '_> {
             return true;
         }
         identifier(&call.callee)
-            .and_then(|callee| resolve_initializer(self.ctx, callee))
+            .and_then(|callee| resolve_initializer(callee, self.ctx))
             .is_some_and(|init| self.is_trusted(init))
     }
 
@@ -516,12 +519,16 @@ fn local_function<'a>(
     ctx: &LintContext<'a>,
     callee: &IdentifierReference<'a>,
 ) -> Option<LocalFunction<'a>> {
-    let variable = variable_of(ctx, callee)?;
-    let declared = variable.definitions(ctx).into_iter().find_map(|definition| match definition {
-        Definition::Function(function) => Some(LocalFunction::Function(function)),
-        _ => None,
-    });
-    declared.or_else(|| match resolve_initializer(ctx, callee)? {
+    let variable = variable_of(callee, ctx)?;
+    let declared = variable
+        .defs
+        .iter()
+        .find(|definition| definition.kind == DefinitionKind::FunctionName)
+        .and_then(|definition| match ctx.nodes().kind(definition.node) {
+            AstKind::Function(function) => Some(LocalFunction::Function(function)),
+            _ => None,
+        });
+    declared.or_else(|| match resolve_initializer(callee, ctx)? {
         Expression::ArrowFunctionExpression(arrow) => Some(LocalFunction::Arrow(arrow)),
         Expression::FunctionExpression(function) => Some(LocalFunction::Function(function)),
         _ => None,
@@ -621,8 +628,10 @@ fn is_inert_holder<'a>(ctx: &LintContext<'a>, receiver: &'a Expression<'a>) -> b
         None => false,
         // A `<style>` element never runs markup
         Some(Holder::Style) => true,
-        Some(Holder::Element) => variable_of(ctx, name).is_some_and(|variable| {
-            variable.reference_nodes(ctx).into_iter().all(|node| only_reads_strings(ctx, node))
+        Some(Holder::Element) => variable_of(name, ctx).is_some_and(|variable| {
+            references(variable, ctx).all(|reference| {
+                reference.is_init || only_reads_strings(ctx, reference.identifier.node)
+            })
         }),
     }
 }
@@ -632,9 +641,7 @@ fn bound_value<'a>(
     ctx: &LintContext<'a>,
     identifier: &IdentifierReference<'a>,
 ) -> Option<&'a Expression<'a>> {
-    let variable = variable_of(ctx, identifier)?;
-    let definitions = variable.definitions(ctx);
-    let [Definition::Variable(declarator)] = definitions.as_slice() else { return None };
+    let declarator = declarator_of(variable_of(identifier, ctx)?, ctx)?;
     if !matches!(declarator.id, BindingPattern::BindingIdentifier(_)) {
         return None;
     }
@@ -692,7 +699,7 @@ fn holder_kind<'a>(ctx: &LintContext<'a>, expression: &'a Expression<'a>) -> Opt
 
 /// Whether this use of the holder only reads or writes text inside it.
 fn only_reads_strings(ctx: &LintContext<'_>, node_id: NodeId) -> bool {
-    let parent = es_parent(ctx, node_id);
+    let parent = es_parent(node_id, ctx);
     let Some(member) = Member::of_kind(parent.kind()) else { return false };
     let Some(name) = member.property_name() else { return false };
     let name = name.as_ref();
@@ -716,7 +723,7 @@ fn only_reads_strings(ctx: &LintContext<'_>, node_id: NodeId) -> bool {
     if name != "querySelector" {
         return false;
     }
-    let call = es_parent(ctx, parent.id());
+    let call = es_parent(parent.id(), ctx);
     matches!(call.kind(), AstKind::CallExpression(found)
         if found.callee.without_parentheses().node_id() == parent.id())
         && only_reads_strings(ctx, call.id())

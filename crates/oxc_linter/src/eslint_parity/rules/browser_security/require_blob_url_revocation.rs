@@ -6,19 +6,26 @@ use oxc_ast::{
     AstKind,
     ast::{
         Argument, AssignmentExpression, AssignmentTarget, BindingPattern, CallExpression,
-        Expression, IdentifierReference, ModuleExportName,
+        Expression, ModuleExportName,
     },
 };
 use oxc_diagnostics::OxcDiagnostic;
 use oxc_macros::declare_oxc_lint;
-use oxc_semantic::{NodeId, SymbolId};
+use oxc_semantic::NodeId;
 use oxc_span::{GetSpan, Span};
 
 use crate::{
     context::{ContextHost, LintContext},
-    eslint_parity::utils::browser_security_b::{
-        Member, MemberKey, declarator_of, estree_ancestors, find_variable, global_object,
-        identifier_name, is_test_file, parameter_function,
+    eslint_parity::utils::{
+        browser_security::{
+            Member, MemberKey, estree_ancestors, global_object, identifier, identifier_name,
+            is_test_file,
+        },
+        browser_security_scope::{
+            declarator_of, initializer_of, parameter_function, parameter_position, scope_of,
+            variable_of,
+        },
+        scope_manager::{DefinitionKind, Variable, VariableIndex},
     },
     rule::{DefaultRuleConfig, Rule},
 };
@@ -73,7 +80,7 @@ declare_oxc_lint!(
 /// What holds a URL, or the collection it was put in.
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 enum Key {
-    Variable(SymbolId),
+    Variable(VariableIndex),
     /// An undeclared name, a member path, or a collection.
     Text(String),
 }
@@ -101,23 +108,29 @@ fn collection_key(expression: &Expression<'_>) -> Option<Key> {
 }
 
 /// The variable a name stands for, or the name when nothing declares it.
-fn owner_of(identifier: &IdentifierReference<'_>, ctx: &LintContext<'_>) -> Key {
-    find_variable(identifier, ctx.semantic())
-        .map_or_else(|| Key::Text(identifier.name.to_string()), Key::Variable)
+///
+/// @param node - Where the name stands.
+fn owner_of(name: &str, node: NodeId, ctx: &LintContext<'_>) -> Key {
+    ctx.scope_manager()
+        .variable_by_name(scope_of(node, ctx), name)
+        .map_or_else(|| Key::Text(name.to_string()), Key::Variable)
 }
 
 fn key_of(expression: &Expression<'_>, ctx: &LintContext<'_>) -> Option<Key> {
     match expression.without_parentheses() {
-        Expression::Identifier(identifier) => Some(owner_of(identifier, ctx)),
+        Expression::Identifier(identifier) => {
+            Some(owner_of(&identifier.name, identifier.node_id.get(), ctx))
+        }
         expression => path_key(expression).map(Key::Text),
     }
 }
 
 /// `variableOf`: the variable of a name that is declared exactly once.
-fn variable_of(expression: &Expression<'_>, ctx: &LintContext<'_>) -> Option<SymbolId> {
-    let Expression::Identifier(identifier) = expression.without_parentheses() else { return None };
-    let symbol_id = find_variable(identifier, ctx.semantic())?;
-    ctx.scoping().symbol_redeclarations(symbol_id).is_empty().then_some(symbol_id)
+fn single_variable<'c, 'a>(
+    expression: &Expression<'_>,
+    ctx: &'c LintContext<'a>,
+) -> Option<&'c Variable<'a>> {
+    variable_of(identifier(expression)?, ctx).filter(|variable| variable.defs.len() == 1)
 }
 
 /// The methods that add what they are given to a collection.
@@ -153,10 +166,9 @@ fn enumerated_collection<'a>(expression: &'a Expression<'a>) -> &'a Expression<'
 }
 
 /// What the variable walks, if it is a `for…of` binding or a parameter of `forEach` and friends.
-fn ranges_over<'a>(symbol_id: SymbolId, ctx: &LintContext<'a>) -> Option<&'a Expression<'a>> {
-    if let Some(function) = parameter_function(symbol_id, ctx.semantic()) {
-        let AstKind::CallExpression(call) = estree_ancestors(function, ctx.semantic()).next()?
-        else {
+fn ranges_over<'a>(variable: &Variable<'a>, ctx: &LintContext<'a>) -> Option<&'a Expression<'a>> {
+    if let Some(function) = parameter_function(variable) {
+        let AstKind::CallExpression(call) = estree_ancestors(function, ctx).next()? else {
             return None;
         };
         let callee = Member::of(&call.callee)?;
@@ -164,59 +176,31 @@ fn ranges_over<'a>(symbol_id: SymbolId, ctx: &LintContext<'a>) -> Option<&'a Exp
             .is_named_one_of(&["forEach", "map", "filter", "some"])
             .then_some(callee.object);
     }
-    let declaration = ctx.scoping().symbol_declaration(symbol_id);
-    if !matches!(ctx.nodes().kind(declaration), AstKind::VariableDeclarator(_)) {
-        return None;
-    }
-    let variable_declaration = ctx.nodes().parent_id(declaration);
-    match ctx.nodes().parent_kind(variable_declaration) {
+    let declarator = declarator_of(variable, ctx)?;
+    match estree_ancestors(declarator.node_id.get(), ctx).nth(1)? {
         AstKind::ForOfStatement(statement) => Some(&statement.right),
         _ => None,
     }
 }
 
-/// Where the parameter stands in its function, if it is a plain or defaulted name.
-fn parameter_index(symbol_id: SymbolId, ctx: &LintContext<'_>) -> Option<(NodeId, usize)> {
-    let function = parameter_function(symbol_id, ctx.semantic())?;
-    let (parameters, has_this) = match ctx.nodes().kind(function) {
-        AstKind::Function(function) => (&function.params, function.this_param.is_some()),
-        AstKind::ArrowFunctionExpression(arrow) => (&arrow.params, false),
-        _ => return None,
-    };
-    let index = parameters.items.iter().position(|parameter| {
-        !parameter.has_modifier()
-            && matches!(&parameter.pattern, BindingPattern::BindingIdentifier(name)
-                if name.symbol_id() == symbol_id)
-    })?;
-    Some((function, index + usize::from(has_this)))
-}
-
 /// The function that the call reaches, when it calls a local one by name.
 fn called_function<'a>(call: &CallExpression<'a>, ctx: &LintContext<'a>) -> Option<NodeId> {
-    let symbol_id = variable_of(&call.callee, ctx)?;
-    match ctx.nodes().kind(ctx.scoping().symbol_declaration(symbol_id)) {
-        AstKind::Function(function) => Some(function.node_id.get()),
-        AstKind::VariableDeclarator(declarator) => {
-            match declarator.init.as_ref()?.without_parentheses() {
-                Expression::FunctionExpression(function) => Some(function.node_id.get()),
-                Expression::ArrowFunctionExpression(arrow) => Some(arrow.node_id.get()),
-                _ => None,
-            }
-        }
-        _ => None,
+    let variable = single_variable(&call.callee, ctx)?;
+    if variable.defs[0].kind == DefinitionKind::FunctionName {
+        return Some(variable.defs[0].node);
     }
+    Some(declarator_of(variable, ctx)?.init.as_ref()?.without_parentheses().node_id())
 }
 
 /// The state variable behind a setter from React's `const [value, setValue] = useState()`.
-fn state_of_setter(setter: SymbolId, ctx: &LintContext<'_>) -> Option<SymbolId> {
-    let declaration = ctx.nodes().kind(ctx.scoping().symbol_declaration(setter));
-    let AstKind::VariableDeclarator(declarator) = declaration else { return None };
+fn state_of_setter<'a>(setter: &Variable<'a>, ctx: &LintContext<'a>) -> Option<Key> {
+    let declarator = declarator_of(setter, ctx)?;
     let BindingPattern::ArrayPattern(pattern) = &declarator.id else { return None };
     let binding_at = |index: usize| match pattern.elements.get(index)?.as_binding_pattern()? {
-        BindingPattern::BindingIdentifier(identifier) => Some(identifier.symbol_id()),
+        BindingPattern::BindingIdentifier(identifier) => Some(identifier),
         _ => None,
     };
-    if binding_at(1) != Some(setter) {
+    if binding_at(1)?.span.start != setter.defs[0].name.start {
         return None;
     }
     let state = binding_at(0)?;
@@ -228,9 +212,8 @@ fn state_of_setter(setter: SymbolId, ctx: &LintContext<'_>) -> Option<SymbolId> 
         .filter(|member| member.is_named_one_of(&["useState"]))
         .map(|member| member.object);
     let root = if matches!(hook, Expression::Identifier(_)) { hook } else { namespace? };
-    let imported = variable_of(root, ctx)?;
-    let declaration = ctx.scoping().symbol_declaration(imported);
-    let is_use_state = match ctx.nodes().kind(declaration) {
+    let imported = single_variable(root, ctx)?.defs[0];
+    let is_use_state = match ctx.nodes().kind(imported.node) {
         AstKind::ImportSpecifier(specifier) => match &specifier.imported {
             ModuleExportName::IdentifierName(name) => name.name == "useState",
             ModuleExportName::IdentifierReference(name) => name.name == "useState",
@@ -242,7 +225,11 @@ fn state_of_setter(setter: SymbolId, ctx: &LintContext<'_>) -> Option<SymbolId> 
         | AstKind::TSImportEqualsDeclaration(_) => false,
         _ => return None,
     };
-    (namespace.is_some() || is_use_state).then_some(state)
+    // Only a state that is declared once counts
+    let owner = owner_of(&state.name, state.node_id.get(), ctx);
+    let is_single = matches!(owner, Key::Variable(index)
+        if ctx.scope_manager().variables[index].defs.len() == 1);
+    ((namespace.is_some() || is_use_state) && is_single).then_some(owner)
 }
 
 /// Everything the file does with blob URLs, judged once all of it is read.
@@ -271,17 +258,21 @@ impl Tracked {
 
     /// Notes what holds the new URL.
     fn creation(&mut self, node_id: NodeId, span: Span, ctx: &LintContext<'_>) {
-        let Some(parent) = estree_ancestors(node_id, ctx.semantic()).next() else { return };
+        let Some(parent) = estree_ancestors(node_id, ctx).next() else { return };
         match parent {
             AstKind::VariableDeclarator(declarator) => {
                 if let BindingPattern::BindingIdentifier(id) = &declarator.id {
-                    self.by_owner.insert(Key::Variable(id.symbol_id()), declarator.span);
+                    self.by_owner
+                        .insert(owner_of(&id.name, id.node_id.get(), ctx), declarator.span);
                     return;
                 }
             }
             AstKind::AssignmentExpression(assignment) => {
                 if let AssignmentTarget::AssignmentTargetIdentifier(identifier) = &assignment.left {
-                    self.by_owner.insert(owner_of(identifier, ctx), assignment.span);
+                    self.by_owner.insert(
+                        owner_of(&identifier.name, identifier.node_id.get(), ctx),
+                        assignment.span,
+                    );
                 } else if let Some(path) =
                     Member::of_target(&assignment.left).and_then(|member| member_path_key(&member))
                 {
@@ -314,14 +305,14 @@ impl Tracked {
             return;
         };
         self.mark(key_of(argument, ctx));
-        let Some(variable) = variable_of(argument, ctx) else { return };
-        if let Some((_, alias)) = declarator_of(variable, ctx.semantic()) {
+        let Some(variable) = single_variable(argument, ctx) else { return };
+        if let Some((_, alias)) = initializer_of(variable, ctx) {
             self.mark(key_of(alias, ctx));
         }
         if let Some(range) = ranges_over(variable, ctx) {
             self.mark(collection_key(enumerated_collection(range)));
         }
-        if let Some((function, index)) = parameter_index(variable, ctx) {
+        if let Some((function, index)) = parameter_position(variable, true, ctx) {
             self.helper_revokes.entry(function).or_default().insert(index);
         }
     }
@@ -335,7 +326,10 @@ impl Tracked {
         let collection = collection_key(callee.object);
         for argument in call.arguments.iter().filter_map(Argument::as_expression) {
             if let Expression::Identifier(identifier) = argument.without_parentheses() {
-                self.release_with(owner_of(identifier, ctx), collection.clone());
+                self.release_with(
+                    owner_of(&identifier.name, identifier.node_id.get(), ctx),
+                    collection.clone(),
+                );
             }
         }
     }
@@ -345,14 +339,14 @@ impl Tracked {
         let Expression::Identifier(value) = assignment.right.without_parentheses() else { return };
         let key = if let AssignmentTarget::AssignmentTargetIdentifier(identifier) = &assignment.left
         {
-            Some(owner_of(identifier, ctx))
+            Some(owner_of(&identifier.name, identifier.node_id.get(), ctx))
         } else {
             Member::of_target(&assignment.left).and_then(|member| match member.key {
                 MemberKey::Computed(_) => collection_key(member.object),
                 _ => member_path_key(&member).map(Key::Text),
             })
         };
-        self.release_with(owner_of(value, ctx), key);
+        self.release_with(owner_of(&value.name, value.node_id.get(), ctx), key);
     }
 
     /// Follows calls of helpers that revoke, and of React state setters.
@@ -368,12 +362,14 @@ impl Tracked {
                     .collect();
                 self.released.extend(keys);
             }
-            let state = variable_of(&call.callee, ctx)
-                .and_then(|setter| state_of_setter(setter, ctx))
-                .map(Key::Variable);
+            let state =
+                single_variable(&call.callee, ctx).and_then(|setter| state_of_setter(setter, ctx));
             for argument in call.arguments.iter().filter_map(Argument::as_expression) {
                 if let Expression::Identifier(identifier) = argument.without_parentheses() {
-                    self.release_with(owner_of(identifier, ctx), state.clone());
+                    self.release_with(
+                        owner_of(&identifier.name, identifier.node_id.get(), ctx),
+                        state.clone(),
+                    );
                 }
             }
         }
@@ -422,7 +418,7 @@ impl Rule for RequireBlobUrlRevocation {
     }
 
     fn should_run(&self, ctx: &ContextHost) -> bool {
-        !(self.0.allow_in_tests && is_test_file(ctx.file_path()))
+        !(self.0.allow_in_tests && is_test_file(ctx.file_path(), ctx.cwd()))
     }
 
     // One pass, because a revoke anywhere in the file counts

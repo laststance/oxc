@@ -7,8 +7,9 @@ use oxc_macros::declare_oxc_lint;
 
 use crate::{
     context::LintContext,
-    eslint_parity::utils::browser_security_a::{
-        PayloadResolver, PayloadSource, SinkKind, dynamic_code_sink, is_test_file, static_string,
+    eslint_parity::utils::{
+        browser_security::{is_test_file, static_string},
+        browser_security_sinks::{PayloadResolver, PayloadSource, SinkKind, dynamic_code_sink},
     },
     rule::{DefaultRuleConfig, Rule},
 };
@@ -65,7 +66,7 @@ impl Rule for NoEval {
     }
 
     fn run_once(&self, ctx: &LintContext<'_>) {
-        if self.0.allow_in_tests && is_test_file(ctx) {
+        if self.0.allow_in_tests && is_test_file(ctx.file_path(), ctx.cwd()) {
             return;
         }
         let payloads = PayloadResolver::new(ctx);
@@ -75,7 +76,7 @@ impl Rule for NoEval {
                 AstKind::NewExpression(new) => (new.span, &new.callee, &new.arguments, false),
                 _ => continue,
             };
-            let Some(sink) = dynamic_code_sink(ctx, callee, arguments, is_call) else { continue };
+            let Some(sink) = dynamic_code_sink(callee, arguments, is_call, ctx) else { continue };
             let sources = || {
                 sink.code_arguments
                     .iter()

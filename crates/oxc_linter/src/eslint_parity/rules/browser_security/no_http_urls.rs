@@ -13,10 +13,13 @@ use oxc_syntax::node::NodeId;
 use crate::{
     context::LintContext,
     eslint_parity::utils::{
-        browser_security_a::{
-            Member, argument_is, es_parent, is_in_scheme_prefix_table, is_protocol_inspection,
-            is_request_call_site_url, is_reserved_example_url, is_subresource_position,
-            is_test_file, is_trustworthy_local_url, object_key_name, template_element_span,
+        browser_security::{
+            Member, argument_is, es_parent, is_test_file, key_name, template_element_span,
+        },
+        browser_security_scope::references,
+        browser_security_urls::{
+            is_in_scheme_prefix_table, is_protocol_inspection, is_request_call_site_url,
+            is_reserved_example_url, is_subresource_position, is_trustworthy_local_url,
             url_hostname,
         },
         js_text::{js_text, literal_value},
@@ -82,7 +85,7 @@ impl Rule for NoHttpUrls {
     }
 
     fn run_once(&self, ctx: &LintContext<'_>) {
-        if is_test_file(ctx) {
+        if is_test_file(ctx.file_path(), ctx.cwd()) {
             return;
         }
         for node in ctx.nodes().iter() {
@@ -120,12 +123,12 @@ impl NoHttpUrls {
         }) || url_hostname(value).is_some_and(|host| is_namespace_authority(&host))
             || is_namespace_argument(ctx, node_id)
             || is_trustworthy_local_url(value)
-            || is_protocol_inspection(ctx, node_id, true)
-            || is_in_scheme_prefix_table(ctx, node_id)
+            || is_protocol_inspection(node_id, true, ctx)
+            || is_in_scheme_prefix_table(node_id, ctx)
             || is_reserved_example_url(value)
             || is_discarded_url_base(ctx, node_id)
-            || is_request_call_site_url(ctx, node_id)
-            || is_subresource_position(ctx, node_id)
+            || is_request_call_site_url(node_id, ctx)
+            || is_subresource_position(node_id, ctx)
             || self.is_allowed(value)
         {
             return;
@@ -158,10 +161,10 @@ impl NoHttpUrls {
 /// The name of the attribute or property that the string is the value of.
 fn declaration_name<'a>(ctx: &LintContext<'a>, node_id: NodeId) -> Option<Cow<'a, str>> {
     let mut value = node_id;
-    let mut parent = es_parent(ctx, value);
+    let mut parent = es_parent(value, ctx);
     while matches!(parent.kind(), AstKind::TemplateLiteral(_)) {
         value = parent.id();
-        parent = es_parent(ctx, value);
+        parent = es_parent(value, ctx);
     }
     let is_value =
         |expression: &Expression<'a>| expression.without_parentheses().node_id() == value;
@@ -172,14 +175,12 @@ fn declaration_name<'a>(ctx: &LintContext<'a>, node_id: NodeId) -> Option<Cow<'a
                 Cow::Owned(format!("{}:{}", name.namespace.name, name.name.name))
             }
         }),
-        AstKind::ObjectProperty(property) if is_value(&property.value) => {
-            object_key_name(&property.key)
-        }
+        AstKind::ObjectProperty(property) if is_value(&property.value) => key_name(&property.key),
         AstKind::PropertyDefinition(property)
             if property.r#type == PropertyDefinitionType::PropertyDefinition
                 && property.value.as_ref().is_some_and(is_value) =>
         {
-            object_key_name(&property.key)
+            key_name(&property.key)
         }
         _ => None,
     }
@@ -209,7 +210,7 @@ fn is_namespace_authority(host: &str) -> bool {
 
 /// Whether the node is the first argument of a namespace-aware DOM method.
 fn is_argument_of_namespace_method(ctx: &LintContext<'_>, node_id: NodeId) -> bool {
-    let AstKind::CallExpression(call) = es_parent(ctx, node_id).kind() else { return false };
+    let AstKind::CallExpression(call) = es_parent(node_id, ctx).kind() else { return false };
     argument_is(&call.arguments, 0, node_id)
         && Member::of(&call.callee).is_some_and(|callee| {
             callee.is_named_one_of(&[
@@ -232,38 +233,44 @@ fn is_argument_of_namespace_method(ctx: &LintContext<'_>, node_id: NodeId) -> bo
 /// constant is read.
 fn is_namespace_argument(ctx: &LintContext<'_>, node_id: NodeId) -> bool {
     let mut value = node_id;
-    while matches!(es_parent(ctx, value).kind(), AstKind::TemplateLiteral(_)) {
-        value = es_parent(ctx, value).id();
+    while matches!(es_parent(value, ctx).kind(), AstKind::TemplateLiteral(_)) {
+        value = es_parent(value, ctx).id();
     }
     if is_argument_of_namespace_method(ctx, value) {
         return true;
     }
-    let AstKind::VariableDeclarator(declarator) = es_parent(ctx, value).kind() else {
+    let AstKind::VariableDeclarator(declarator) = es_parent(value, ctx).kind() else {
         return false;
     };
-    let BindingPattern::BindingIdentifier(id) = &declarator.id else { return false };
+    if !matches!(declarator.id, BindingPattern::BindingIdentifier(_)) {
+        return false;
+    }
     if declarator.init.as_ref().is_none_or(|init| init.without_parentheses().node_id() != value) {
         return false;
     }
-    let scoping = ctx.scoping();
-    let mut reads = scoping.get_resolved_reference_ids(id.symbol_id()).iter().peekable();
+    let scopes = ctx.scope_manager();
+    let mut reads = scopes
+        .declared_variables(declarator.node_id())
+        .iter()
+        .flat_map(|variable| references(&scopes.variables[*variable], ctx))
+        .filter(|reference| !reference.is_init)
+        .peekable();
     reads.peek().is_some()
         && reads.all(|reference| {
-            let reference = scoping.get_reference(*reference);
-            reference.is_read() && is_argument_of_namespace_method(ctx, reference.node_id())
+            reference.is_read && is_argument_of_namespace_method(ctx, reference.identifier.node)
         })
 }
 
 /// `const { pathname } = new URL(path, "http://…")` throws the base away.
 fn is_discarded_url_base(ctx: &LintContext<'_>, node_id: NodeId) -> bool {
-    let parent = es_parent(ctx, node_id);
+    let parent = es_parent(node_id, ctx);
     let AstKind::NewExpression(new) = parent.kind() else { return false };
     let is_url = matches!(new.callee.without_parentheses(), Expression::Identifier(callee)
         if callee.name == "URL");
     if !is_url || !argument_is(&new.arguments, 1, node_id) {
         return false;
     }
-    let AstKind::VariableDeclarator(declarator) = es_parent(ctx, parent.id()).kind() else {
+    let AstKind::VariableDeclarator(declarator) = es_parent(parent.id(), ctx).kind() else {
         return false;
     };
     let BindingPattern::ObjectPattern(pattern) = &declarator.id else { return false };

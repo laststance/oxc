@@ -13,9 +13,10 @@ use oxc_str::CompactStr;
 use crate::{
     AstNode,
     context::LintContext,
-    eslint_parity::utils::browser_security_b::{
-        Member, global_object, identifier_name, name_has_any_word, resolve_initializer,
-        resolve_string_key,
+    eslint_parity::utils::{
+        browser_security::{Member, global_object, identifier_name},
+        browser_security_scope::{resolve_initializer, resolve_string_key},
+        browser_security_sensitive::name_has_any_word,
     },
     rule::{DefaultRuleConfig, Rule},
 };
@@ -111,7 +112,7 @@ impl NoClientSideAuthLogic {
                 .arguments
                 .first()
                 .and_then(Argument::as_expression)
-                .and_then(|key| resolve_string_key(key, ctx.semantic()))
+                .and_then(|key| resolve_string_key(key, ctx))
                 .is_some_and(|key| name_has_any_word(&key, &self.0.auth_keywords))
     }
 
@@ -136,7 +137,7 @@ impl NoClientSideAuthLogic {
             Expression::LogicalExpression(logical) => reads(&logical.left) || reads(&logical.right),
             Expression::PrivateInExpression(private) => reads(&private.right),
             Expression::Identifier(identifier) => {
-                resolve_initializer(identifier, ctx.semantic()).is_some_and(reads)
+                resolve_initializer(identifier, ctx).is_some_and(reads)
             }
             _ => false,
         }

@@ -12,9 +12,8 @@ use oxc_span::{GetSpan, Span};
 use crate::{
     context::LintContext,
     eslint_parity::utils::{
-        browser_security_b::{
-            Member, identifier_name, key_name, module_binding, resolve_initializer,
-        },
+        browser_security::{Member, identifier_name, key_name},
+        browser_security_scope::{module_binding, resolve_initializer},
         js_text::{js_text, literal_value},
     },
     rule::Rule,
@@ -109,11 +108,11 @@ fn multer_call<'a>(
         return None;
     }
     match expression {
-        Expression::CallExpression(call) => module_binding(&call.callee, ctx.semantic())
+        Expression::CallExpression(call) => module_binding(&call.callee, ctx)
             .is_some_and(|binding| binding.module == "multer")
             .then_some(call),
         Expression::Identifier(identifier) => {
-            multer_call(resolve_initializer(identifier, ctx.semantic())?, seen, ctx)
+            multer_call(resolve_initializer(identifier, ctx)?, seen, ctx)
         }
         _ => None,
     }
@@ -195,11 +194,9 @@ impl Evidence {
                     evidence.member(member.property.name.as_str(), member.span);
                 }
                 AstKind::ComputedMemberExpression(member) => {
-                    if let Some(name) =
-                        crate::eslint_parity::utils::browser_security_b::static_string(
-                            &member.expression,
-                        )
-                    {
+                    if let Some(name) = crate::eslint_parity::utils::browser_security::static_string(
+                        &member.expression,
+                    ) {
                         evidence.member(&name, member.span);
                     }
                 }
@@ -272,7 +269,7 @@ impl Rule for RequireMimeTypeValidation {
                         factory.arguments.first().and_then(Argument::as_expression).and_then(
                             |argument| match argument.without_parentheses() {
                                 Expression::Identifier(identifier) => {
-                                    resolve_initializer(identifier, ctx.semantic())
+                                    resolve_initializer(identifier, ctx)
                                 }
                                 argument => Some(argument),
                             },

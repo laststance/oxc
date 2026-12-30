@@ -6,7 +6,7 @@ use oxc_span::Span;
 use crate::{
     context::LintContext,
     eslint_parity::utils::{
-        browser_security_a::{
+        browser_security_urls::{
             is_non_transmitting_url, is_protocol_inspection, is_websocket_constructor_url,
         },
         js_text::literal_value,
@@ -54,10 +54,10 @@ impl Rule for NoInsecureWebsocket {
                 AstKind::StringLiteral(literal) => {
                     let value = literal_value(literal, ctx);
                     if is_cleartext(&value)
-                        && !is_protocol_inspection(ctx, node.id(), true)
+                        && !is_protocol_inspection(node.id(), true, ctx)
                         && !is_non_transmitting_url(&value)
                         // `require-websocket-wss` owns the constructor's URL
-                        && !is_websocket_constructor_url(ctx, node.id())
+                        && !is_websocket_constructor_url(node.id(), ctx)
                     {
                         report(literal.span);
                     }
@@ -71,8 +71,8 @@ impl Rule for NoInsecureWebsocket {
                     let authority = first[5..].split(['/', '?', '#']).next().unwrap_or_default();
                     let authority = authority.strip_suffix(':').unwrap_or(authority);
                     if !is_non_transmitting_url(&format!("ws://{authority}"))
-                        && !is_protocol_inspection(ctx, node.id(), true)
-                        && !is_websocket_constructor_url(ctx, node.id())
+                        && !is_protocol_inspection(node.id(), true, ctx)
+                        && !is_websocket_constructor_url(node.id(), ctx)
                     {
                         report(template.span);
                     }

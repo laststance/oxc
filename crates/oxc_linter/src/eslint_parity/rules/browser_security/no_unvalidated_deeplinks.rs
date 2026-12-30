@@ -11,21 +11,23 @@ use oxc_ast::{
 };
 use oxc_diagnostics::OxcDiagnostic;
 use oxc_macros::declare_oxc_lint;
-use oxc_semantic::{NodeId, SymbolId};
+use oxc_semantic::NodeId;
 use oxc_span::{GetSpan, Span};
 
 use crate::{
     AstNode,
     context::LintContext,
     eslint_parity::utils::{
-        browser_security_b::{
-            Member, estree_ancestors, find_variable, identifier_name, is_module_binding, key_name,
-            parameter_function, resolve_initializer,
-        },
-        browser_security_b_navigation::{
+        browser_security::{Member, estree_ancestors, identifier_name, key_name},
+        browser_security_navigation::{
             Seen, identity_argument_index, is_guarded_destination, is_steerable_call_value,
             is_steerable_member_value, is_steerable_url_value, proves_safe_destination,
         },
+        browser_security_scope::{
+            declarator_of, is_module_binding, parameter_function, resolve_initializer, scope_of,
+            variable_of,
+        },
+        scope_manager::Variable,
     },
     rule::Rule,
 };
@@ -88,7 +90,7 @@ fn member_path<'a>(
     }
     let Expression::Identifier(identifier) = current else { return None };
     parts.reverse();
-    let base = resolve_initializer(identifier, ctx.semantic())
+    let base = resolve_initializer(identifier, ctx)
         .and_then(|init| member_path(init, depth + 1, ctx))
         .unwrap_or_else(|| vec![Cow::Borrowed(identifier.name.as_str())]);
     Some(base.into_iter().chain(parts).collect())
@@ -107,10 +109,10 @@ fn has_route_params(path: &[Cow<'_, str>]) -> bool {
 /// Whether the call is `Linking.method(…)` from React Native or Expo.
 fn is_linking_call<'a>(call: &'a CallExpression<'a>, method: &str, ctx: &LintContext<'a>) -> bool {
     let Some(callee) = Member::of(&call.callee) else { return false };
-    let semantic = ctx.semantic();
+    let scope = scope_of(call.node_id.get(), ctx);
     callee.property_name().is_some_and(|name| name == method)
-        && (is_module_binding(&call.callee, semantic, "react-native", &["Linking", method])
-            || is_module_binding(&call.callee, semantic, "expo-linking", &[method])
+        && (is_module_binding(&call.callee, scope, ctx, "react-native", &["Linking", method])
+            || is_module_binding(&call.callee, scope, ctx, "expo-linking", &[method])
             || identifier_name(callee.object) == Some("Linking"))
 }
 
@@ -125,7 +127,7 @@ fn is_linking_expression<'a>(
 
 /// What the function receives, if it is passed to a deep link API.
 fn kind_of_function(function: NodeId, ctx: &LintContext<'_>) -> Option<ParameterKind> {
-    let AstKind::CallExpression(call) = estree_ancestors(function, ctx.semantic()).next()? else {
+    let AstKind::CallExpression(call) = estree_ancestors(function, ctx).next()? else {
         return None;
     };
     let first = call.arguments.first().and_then(Argument::as_expression);
@@ -142,38 +144,36 @@ fn kind_of_function(function: NodeId, ctx: &LintContext<'_>) -> Option<Parameter
 }
 
 /// The variable of this name, if it is declared once.
-fn single_variable(
+fn single_variable<'c, 'a>(
     identifier: &IdentifierReference<'_>,
-    ctx: &LintContext<'_>,
-) -> Option<SymbolId> {
-    let symbol_id = find_variable(identifier, ctx.semantic())?;
-    ctx.scoping().symbol_redeclarations(symbol_id).is_empty().then_some(symbol_id)
+    ctx: &'c LintContext<'a>,
+) -> Option<&'c Variable<'a>> {
+    variable_of(identifier, ctx).filter(|variable| variable.defs.len() == 1)
 }
 
 fn parameter_kind(
     identifier: &IdentifierReference<'_>,
     ctx: &LintContext<'_>,
 ) -> Option<ParameterKind> {
-    let symbol_id = single_variable(identifier, ctx)?;
-    kind_of_function(parameter_function(symbol_id, ctx.semantic())?, ctx)
+    kind_of_function(parameter_function(single_variable(identifier, ctx)?)?, ctx)
 }
 
-/// Whether the pattern takes `symbol_id` from a property named `url`.
-fn takes_url(pattern: &ObjectPattern<'_>, symbol_id: SymbolId) -> bool {
+/// Whether the pattern takes the variable from a property named `url`.
+fn takes_url(pattern: &ObjectPattern<'_>, variable: &Variable<'_>) -> bool {
     pattern.properties.iter().any(|property| {
         let value = match &property.value {
             BindingPattern::AssignmentPattern(assignment) => &assignment.left,
             value => value,
         };
-        matches!(value, BindingPattern::BindingIdentifier(name) if name.symbol_id() == symbol_id)
+        matches!(value, BindingPattern::BindingIdentifier(name) if name.span.start == variable.defs[0].name.start)
             && key_name(&property.key).is_some_and(|key| key == "url")
     })
 }
 
 /// `({ url }) => …` as a listener, or `const { url } = event` inside one.
 fn is_destructured_event_url(identifier: &IdentifierReference<'_>, ctx: &LintContext<'_>) -> bool {
-    let Some(symbol_id) = single_variable(identifier, ctx) else { return false };
-    if let Some(function) = parameter_function(symbol_id, ctx.semantic()) {
+    let Some(variable) = single_variable(identifier, ctx) else { return false };
+    if let Some(function) = parameter_function(variable) {
         let (parameters, has_this) = match ctx.nodes().kind(function) {
             AstKind::Function(function) => (&function.params, function.this_param.is_some()),
             AstKind::ArrowFunctionExpression(arrow) => (&arrow.params, false),
@@ -183,14 +183,13 @@ fn is_destructured_event_url(identifier: &IdentifierReference<'_>, ctx: &LintCon
             && parameters.items.first().is_some_and(|first| {
                 first.initializer.is_none()
                     && matches!(&first.pattern, BindingPattern::ObjectPattern(pattern)
-                        if takes_url(pattern, symbol_id))
+                        if takes_url(pattern, variable))
             });
         return is_first && kind_of_function(function, ctx) == Some(ParameterKind::Event);
     }
-    let declaration = ctx.nodes().kind(ctx.scoping().symbol_declaration(symbol_id));
-    let AstKind::VariableDeclarator(declarator) = declaration else { return false };
+    let Some(declarator) = declarator_of(variable, ctx) else { return false };
     let BindingPattern::ObjectPattern(pattern) = &declarator.id else { return false };
-    takes_url(pattern, symbol_id)
+    takes_url(pattern, variable)
         && matches!(
             declarator.init.as_ref().map(Expression::without_parentheses),
             Some(Expression::Identifier(event))
@@ -215,25 +214,24 @@ fn is_deep_link<'a>(
     if !seen.insert(expression.span()) {
         return false;
     }
-    let semantic = ctx.semantic();
     if let Expression::ChainExpression(chain) = expression {
         // The original reads what the chain holds as it reads any other node
         return match &chain.expression {
             ChainElement::CallExpression(call) => {
-                is_steerable_call_value(call, semantic, &mut Seen::default())
+                is_steerable_call_value(call, ctx, &mut Seen::default())
                     || is_deep_link_call(call, seen, ctx)
             }
             ChainElement::TSNonNullExpression(inner) => {
-                is_steerable_url_value(&inner.expression, semantic, &mut Seen::default())
+                is_steerable_url_value(&inner.expression, ctx, &mut Seen::default())
             }
             element => Member::of_chain(element).is_some_and(|member| {
-                is_steerable_member_value(&member, semantic, &mut Seen::default())
+                is_steerable_member_value(&member, ctx, &mut Seen::default())
                     || is_route_member(&member, ctx)
                     || (member.is_named_one_of(&["url"]) && is_event_url(&member, ctx))
             }),
         };
     }
-    if is_steerable_url_value(expression, semantic, &mut Seen::default())
+    if is_steerable_url_value(expression, ctx, &mut Seen::default())
         || is_route_parameter(expression, ctx)
     {
         return true;
@@ -246,7 +244,7 @@ fn is_deep_link<'a>(
         Expression::Identifier(identifier) => {
             parameter_kind(identifier, ctx) == Some(ParameterKind::Url)
                 || is_destructured_event_url(identifier, ctx)
-                || resolve_initializer(identifier, semantic)
+                || resolve_initializer(identifier, ctx)
                     .is_some_and(|init| is_deep_link(init, seen, ctx))
         }
         expression => Member::of(expression)
@@ -260,7 +258,7 @@ fn is_deep_link_call<'a>(
     seen: &mut FxHashSet<Span>,
     ctx: &LintContext<'a>,
 ) -> bool {
-    identity_argument_index(call, ctx.semantic())
+    identity_argument_index(call, ctx)
         .and_then(|index| call.arguments.get(index))
         .and_then(Argument::as_expression)
         .is_some_and(|argument| is_deep_link(argument, seen, ctx))
@@ -276,7 +274,7 @@ fn is_route_member<'a>(member: &Member<'a>, ctx: &LintContext<'a>) -> bool {
 /// Whether a deep link chooses where `navigate` goes.
 fn is_navigate_target<'a>(expression: &'a Expression<'a>, ctx: &LintContext<'a>) -> bool {
     let expression = expression.without_parentheses();
-    if is_steerable_url_value(expression, ctx.semantic(), &mut Seen::default()) {
+    if is_steerable_url_value(expression, ctx, &mut Seen::default()) {
         return true;
     }
     if let Some(member) = Member::of(expression) {
@@ -296,10 +294,9 @@ impl Rule for NoUnvalidatedDeeplinks {
         let navigates = Member::of(&call.callee)
             .is_some_and(|callee| callee.is_named_one_of(&["navigate"]))
             && is_navigate_target(url, ctx);
-        let semantic = ctx.semantic();
         if !(opens || navigates)
-            || is_guarded_destination(node.id(), url, semantic, |test| {
-                proves_safe_destination(test, semantic)
+            || is_guarded_destination(node.id(), url, ctx, |test| {
+                proves_safe_destination(test, ctx)
             })
         {
             return;

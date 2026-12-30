@@ -17,11 +17,12 @@ use crate::{
     eslint_parity::{
         source_code::is_whitespace,
         utils::{
-            browser_security_b::{Member, is_test_file},
-            browser_security_b_navigation::{
+            browser_security::{Member, is_test_file},
+            browser_security_navigation::{
                 Seen, is_guarded_destination, is_location_member, is_location_target,
                 is_steerable_url_value, proves_safe_destination, static_key,
             },
+            browser_security_scope::{is_undeclared, scope_of},
         },
     },
     rule::{DefaultRuleConfig, Rule},
@@ -88,11 +89,8 @@ fn is_self_reload(target: &Expression<'_>, location: Span, ctx: &LintContext<'_>
 
 /// Reports the navigation at `span` if its target is open to a stranger and unchecked.
 fn check<'a>(node_id: NodeId, span: Span, target: &'a Expression<'a>, ctx: &LintContext<'a>) {
-    let semantic = ctx.semantic();
-    if !is_steerable_url_value(target, semantic, &mut Seen::default())
-        || is_guarded_destination(node_id, target, semantic, |test| {
-            proves_safe_destination(test, semantic)
-        })
+    if !is_steerable_url_value(target, ctx, &mut Seen::default())
+        || is_guarded_destination(node_id, target, ctx, |test| proves_safe_destination(test, ctx))
     {
         return;
     }
@@ -109,7 +107,7 @@ impl Rule for NoInsecureRedirects {
     }
 
     fn should_run(&self, ctx: &ContextHost) -> bool {
-        !(self.0.ignore_in_tests && is_test_file(ctx.file_path()))
+        !(self.0.ignore_in_tests && is_test_file(ctx.file_path(), ctx.cwd()))
     }
 
     fn run<'a>(&self, node: &AstNode<'a>, ctx: &LintContext<'a>) {
@@ -133,7 +131,7 @@ impl Rule for NoInsecureRedirects {
                 if let AssignmentTarget::AssignmentTargetIdentifier(identifier) = &assignment.left {
                     // A local `location` is just a variable
                     let is_global = identifier.name == "location"
-                        && ctx.scoping().find_binding(node.scope_id(), identifier.name).is_none();
+                        && is_undeclared("location", scope_of(node.id(), ctx), ctx);
                     if !is_global {
                         return;
                     }
