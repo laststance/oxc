@@ -44,6 +44,7 @@
     "@babel/preset-env": "^7.28.0",
     "@babel/preset-flow": "^7.27.0",
     "@babel/preset-react": "^7.27.0",
+    "@tsconfig/strictest": "^2.0.0",
     "@types/node": "^24.0.0",
     "@types/react": "^19.0.0",
     "@typescript-eslint/rule-tester": "8.79.0",

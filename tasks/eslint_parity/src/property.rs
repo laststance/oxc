@@ -217,6 +217,10 @@ fn build(seeds: &[Seed], seed: &Index, options: &Index, changes: &[Change]) -> (
     if seed.runner.typescript {
         source_type = source_type.with_typescript(true);
     }
+    // `eslintParity` reads such a file as a module. A guess here would offer `await` as a name to shadow.
+    if !seed.runner.script && source_type.is_unambiguous() {
+        source_type = source_type.with_module(true);
+    }
     // The linter reads JSX in every JavaScript file, whatever the extension
     if seed.runner.typescript || source_type.is_javascript() {
         source_type = source_type.with_jsx(true);
@@ -321,7 +325,9 @@ fn main() {
         serde_json::from_str(&fs::read_to_string(&args[1]).unwrap()).unwrap();
     let cases: u32 = args[2].parse().unwrap();
     let rng_seed: u64 = args[3].parse().unwrap();
-    let threads = thread::available_parallelism().map_or(4, |count| (count.get() / 2).max(1));
+    // Each thread keeps a Node process busy too. Several workers share a machine while they port.
+    let threads =
+        env::var("ESLINT_PARITY_THREADS").ok().and_then(|count| count.parse().ok()).unwrap_or(3);
     let script = Path::new(env!("CARGO_MANIFEST_DIR")).join("oracle-server.mjs");
     let (compared, reported) = (AtomicUsize::new(0), AtomicUsize::new(0));
     let differences = Mutex::new(Vec::new());
@@ -336,7 +342,8 @@ fn main() {
                     cases: cases.div_ceil(u32::try_from(threads).unwrap()),
                     failure_persistence: None,
                     max_shrink_iters: 3000,
-                    rng_seed: RngSeed::Fixed(rng_seed + thread as u64),
+                    // Seeds that follow each other must not share a thread's stream
+                    rng_seed: RngSeed::Fixed(rng_seed * 1000 + thread as u64),
                     ..Config::default()
                 });
                 let input = (any::<Index>(), any::<Index>(), vec(change(), 0..6));

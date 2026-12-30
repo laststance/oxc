@@ -3,7 +3,25 @@
  *
  * `compare.mjs` and `write-cases.mjs` share it, so the table and `cargo test` see the same cases.
  */
-import { join } from "node:path";
+import { basename, join } from "node:path";
+
+/** Folder that a case with a mocked file runs in. Originals name it in their messages. */
+export const MOCK_CWD = "/project";
+
+/**
+ * Finds the folder of the TypeScript project that a typed case belongs to.
+ *
+ * `lint-original.mjs` and `toRunnerCase` call it. The recorder writes the folder of the checkout it
+ * ran in, and ESLint refuses to lint a file outside of the folder it works in.
+ *
+ * @returns The folder in this checkout, or `undefined` for a case without types.
+ */
+export function typedRootOf({ language: { typed, parserOptions } }) {
+  if (!typed) return undefined;
+  const root = parserOptions.tsconfigRootDir;
+  const [, inOriginals] = root?.split(/\/tasks\/eslint_parity\/originals\//) ?? [];
+  return inOriginals === undefined ? root : join(import.meta.dirname, "originals", inOriginals);
+}
 
 /** Oxc does not parse Flow. These cases are counted apart, never as a pass. */
 export const isFlow = ({ code, language }) => /@flow/.test(code) || /hermes/.test(language.parser ?? "");
@@ -22,6 +40,8 @@ const PLUGIN_NAMES = {
 /** Picks a file name that makes Oxc parse the code the way the original's parser did. */
 function pathFor({ filename, language, code, expected }) {
   if (filename) return filename;
+  // A project lists these two files. `lint-original.mjs` picks between them the same way.
+  if (language.typed) return language.jsx ? "react.tsx" : "file.ts";
   // `expected.typescript` marks a test that names another parser but holds TypeScript
   const typescript = /typescript/.test(language.parser ?? "") || expected?.typescript;
   // A `.ts` file is a module by default in ESLint. `toRunnerCase` makes Oxc read these as TypeScript.
@@ -48,13 +68,15 @@ const globalsFor = (globals = {}) =>
  * Some originals change behavior with `languageOptions`, which Oxc does not have.
  * Without this the Rust rule would be compared with a setup that it was never told about.
  */
-function settingsFor({ settings, language: { ecmaVersion, globalReturn } }) {
+function settingsFor({ settings, mockedFile, language: { ecmaVersion, globalReturn } }) {
   const languageOptions = {
     ...(typeof ecmaVersion === "number" && { ecmaVersion }),
     // Both this and `sourceType: "commonjs"` run as `.cjs`, but no-invalid-this tells them apart
     ...(globalReturn && { parserOptions: { ecmaFeatures: { globalReturn } } }),
   };
-  return Object.keys(languageOptions).length > 0 ? { ...settings, languageOptions } : settings;
+  const known = Object.keys(languageOptions).length > 0 ? { ...settings, languageOptions } : settings;
+  // A Rust rule that reads a file takes this instead, in the builds that run cases
+  return mockedFile === undefined ? known : { ...known, eslintParityCase: { cwd: MOCK_CWD, mockedFile } };
 }
 
 /**
@@ -64,6 +86,8 @@ function settingsFor({ settings, language: { ecmaVersion, globalReturn } }) {
  */
 export function toRunnerCase(name, plugin, testCase) {
   const path = pathFor(testCase);
+  const root = typedRootOf(testCase);
+  const { project } = testCase.language.parserOptions ?? {};
   return {
     plugin: PLUGIN_NAMES[plugin] ?? plugin,
     rule: testCase.rule,
@@ -76,6 +100,8 @@ export function toRunnerCase(name, plugin, testCase) {
     path,
     // The TypeScript parser reads TypeScript in a `.js` file, Oxc has to be told
     ...((/typescript/.test(testCase.language.parser ?? "") || testCase.expected?.typescript) && /\.[cm]?jsx?$/.test(path) && { typescript: true }),
+    ...(testCase.language.sourceType === "script" && { script: true }),
     cross_module: plugin === "import",
+    ...(root && { typed: { root, tsconfig: typeof project === "string" ? basename(project) : "tsconfig.json" } }),
   };
 }

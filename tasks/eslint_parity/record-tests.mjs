@@ -112,6 +112,58 @@ function findRule(rules, testCase, file) {
   );
 }
 
+/** Rules of `eslint-plugin-react-hooks` that do not run the React Compiler. */
+const WITHOUT_COMPILER = new Set(["exhaustive-deps", "rules-of-hooks"]);
+
+/** Compiler options that do not belong to `environment`. */
+const COMPILER_KEYS = new Set(["compilationMode", "panicThreshold", "target", "gating", "dynamicGating", "eslintSuppressionRules", "customOptOutDirectives", "outputMode", "sources"]);
+
+/**
+ * Turns the `// @key:value` line of a compiler fixture into the option object that the ESLint rules
+ * take. The fixtures assume that every function is compiled, which is not the plugin's default.
+ */
+function compilerOptions(code) {
+  const options = { compilationMode: "all", environment: {} };
+  for (const [, key, raw] of code.split("\n", 1)[0].matchAll(/@([a-zA-Z]+)(?::("[^"]*"|\{.*?\}|\[.*?\]|[^\s]+))?/g)) {
+    let value = true;
+    try {
+      value = raw === undefined ? true : JSON.parse(raw);
+    } catch {
+      value = raw;
+    }
+    if (key === "flow" || key === "skip") continue;
+    // A bare flag stands for the compiler's test default, which is an empty list here
+    if (key === "validateNoCapitalizedCalls" && value === true) value = [];
+    if (COMPILER_KEYS.has(key)) options[key] = value;
+    else options.environment[key] = value;
+  }
+  return [options];
+}
+
+/**
+ * Makes cases from plain programs, for rules that have no ESLint tests.
+ *
+ * The React Compiler rules are tested through the compiler's own fixtures. Every compiler rule
+ * runs on every fixture that holds an error, and on one in ten of the others.
+ */
+function readPrograms({ programs }, clone, rules) {
+  if (!programs) return [];
+  const names = Object.keys(rules).filter((rule) => !WITHOUT_COMPILER.has(rule));
+  return globSync(programs, { cwd: clone }).sort().flatMap((file, index) => {
+    if (!basename(file).startsWith("error.") && index % 10 !== 0) return [];
+    const code = readFileSync(join(clone, file), "utf8");
+    const typescript = /\.tsx?$/.test(file);
+    return names.map((rule) => {
+      const identity = {
+        rule, code, options: rules[rule].meta.schema?.length > 0 ? compilerOptions(code) : [], filename: basename(file), settings: {},
+        language: { ...(typescript && { parser: "@typescript-eslint/parser" }), jsx: !file.endsWith(".ts"), sourceType: "module", globals: {}, env: {}, typed: false, parserOptions: {} },
+      };
+      const id = createHash("sha256").update(JSON.stringify(identity)).digest("hex").slice(0, 16);
+      return { id, ...identity, kind: "linter", from: file };
+    });
+  });
+}
+
 const report = {};
 for (const [name, original] of Object.entries(ORIGINALS)) {
   if (only.length > 0 && !only.includes(name)) continue;
@@ -167,6 +219,9 @@ for (const [name, original] of Object.entries(ORIGINALS)) {
       }
     }),
   );
+  for (const testCase of readPrograms(original, clone, rules)) {
+    if (!cases.has(testCase.id)) cases.set(testCase.id, testCase);
+  }
   const sorted = [...cases.values()].sort((a, b) => a.rule.localeCompare(b.rule) || a.id.localeCompare(b.id));
   writeFileSync(join(ROOT, "out/cases", `${name.replace("/", "__")}.jsonl`), sorted.map((entry) => `${JSON.stringify(entry)}\n`).join(""));
   // Some names share one `create`. Every alias has to pass the same cases.

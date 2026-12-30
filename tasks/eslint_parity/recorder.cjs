@@ -5,6 +5,9 @@
  * at this file when it bundles a test file. Each case the test file would have run is pushed
  * to `globalThis.__recorded`.
  */
+const fs = require("node:fs");
+const os = require("node:os");
+const path = require("node:path");
 const realEslint = require("eslint");
 
 const recorded = (globalThis.__recorded ??= []);
@@ -52,6 +55,38 @@ function mergeConfig(base = {}, extra = {}) {
   };
 }
 
+/** Where every carried project pretends to live, so that a case does not change between runs. */
+const PROJECT_ROOT = "/recorded-project";
+
+/**
+ * Adds the files of a project that a test built in a temp folder to its case.
+ *
+ * `RecordingLinter.verify` calls it while the folder is still there, the test deletes it later.
+ * `lint-original.mjs` writes the files out again.
+ */
+function carryProject(testCase) {
+  const rootDir = testCase.language.parserOptions.tsconfigRootDir;
+  if (!rootDir) return testCase;
+  const temporary = [fs.realpathSync(os.tmpdir()), os.tmpdir()].find((dir) => rootDir.startsWith(path.join(dir, path.sep)));
+  if (!temporary) return testCase;
+  // The folder right below the temp folder also holds what lies beside the application
+  const workspace = path.join(temporary, path.relative(temporary, rootDir).split(path.sep)[0]);
+  const rename = (text) => text?.replaceAll(workspace, PROJECT_ROOT);
+  const project = {};
+  const walk = (folder) => {
+    for (const entry of fs.readdirSync(folder, { withFileTypes: true })) {
+      const full = path.join(folder, entry.name);
+      const name = path.relative(workspace, full);
+      if (entry.isSymbolicLink()) project[name] = { link: rename(fs.readlinkSync(full)) };
+      else if (entry.isDirectory()) walk(full);
+      else project[name] = rename(fs.readFileSync(full, "utf8"));
+    }
+  };
+  walk(workspace);
+  const parserOptions = { ...testCase.language.parserOptions, tsconfigRootDir: rename(rootDir) };
+  return { ...testCase, cwd: rename(testCase.cwd), filename: rename(testCase.filename), language: { ...testCase.language, parserOptions }, project };
+}
+
 let defaultConfig = {};
 
 class RecordingRuleTester {
@@ -91,6 +126,7 @@ class RecordingRuleTester {
         language: describeLanguage(config),
         // Some originals mark cases that need another TypeScript or ESLint version
         skip: test.skip === true || undefined,
+        ...(mockedFile !== undefined && { mockedFile }),
       });
     };
     const list = (cases) => (Array.isArray(cases) ? cases : [...(cases ?? [])]).flat(Infinity);
@@ -119,7 +155,7 @@ class RecordingLinter extends realEslint.Linter {
         const [severity, ...ruleOptions] = [setting].flat();
         if (severity === 0 || severity === "off" || typeof code !== "string") continue;
         const [prefix, ruleName] = [ruleId.slice(0, ruleId.lastIndexOf("/")), ruleId.split("/").at(-1)];
-        recorded.push({
+        recorded.push(carryProject({
           testName: ruleId,
           ruleHint: globalThis.__ruleHint?.(entry.plugins?.[prefix]?.rules?.[ruleName]),
           cwd: this.recordedCwd,
@@ -129,7 +165,7 @@ class RecordingLinter extends realEslint.Linter {
           filename: typeof options === "string" ? options : options?.filename,
           settings: entry.settings,
           language: describeLanguage(entry),
-        });
+        }));
       }
     }
     try {
@@ -168,10 +204,21 @@ const anything = new Proxy(function () {}, {
   get: (_, key) => (key === "then" ? undefined : anything),
   apply: () => anything,
 });
+/** What `fs.readFileSync` returns in a test file that mocks `fs`. Its cases carry it. */
+let mockedFile;
+const mockModule = (id, factory) => {
+  if (!/^(node:)?fs$/.test(id)) return;
+  const content = factory?.().readFileSync?.();
+  if (typeof content === "string") mockedFile = content;
+};
+const vi = new Proxy(function () {}, {
+  get: (_, key) => (key === "mock" ? mockModule : key === "then" ? undefined : anything),
+  apply: () => anything,
+});
 const testTools = {
   describe: block, it: block, test: block, suite: block, context: block, specify: block,
   before: hook, beforeAll: hook, beforeEach: hook, after: () => {}, afterAll: () => {}, afterEach: () => {},
-  expect: anything, vi: anything, jest: anything, mock: anything,
+  expect: anything, vi, jest: anything, mock: anything,
 };
 Object.assign(globalThis, testTools);
 

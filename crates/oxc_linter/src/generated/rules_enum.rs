@@ -2799,6 +2799,7 @@ const ESLINT_PARITY_ESLINT_PREFER_REFLECT_ID: usize = 919usize;
 const ESLINT_PARITY_ESLINT_REQUIRE_ATOMIC_UPDATES_ID: usize = 920usize;
 const ESLINT_PARITY_ESLINT_REST_SPREAD_SPACING_ID: usize = 921usize;
 const ESLINT_PARITY_ESLINT_STRICT_ID: usize = 922usize;
+const UPSTREAM_RULE_COUNT: usize = 889usize;
 static RULE_NAMES: [&str; 923usize] = [
     ImportConsistentTypeSpecifierStyle::NAME,
     ImportDefault::NAME,
@@ -16097,6 +16098,10 @@ impl RuleEnum {
             Self::EslintParityEslintRestSpreadSpacing(rule) => rule.should_run(ctx),
             Self::EslintParityEslintStrict(rule) => rule.should_run(ctx),
         }
+    }
+    #[doc = r" Whether this rule comes from `ESLINT_PARITY_RULES`. Their IDs follow the upstream ones."]
+    pub fn is_eslint_parity(&self) -> bool {
+        self.id() >= UPSTREAM_RULE_COUNT
     }
     #[doc = r" Flags describing this rule's capabilities."]
     pub fn flags(&self) -> RuleFlags {
