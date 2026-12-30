@@ -723,7 +723,7 @@ impl<'a> State<'a> {
 
     fn make_do_while_body(&mut self, segments: &mut Segments) {
         let body = self.fork().make_next(Follow::Last, segments);
-        self.loops.last_mut().unwrap().entry = body.clone();
+        self.loops.last_mut().unwrap().entry.clone_from(&body);
         self.replace_head(body, segments);
     }
 
@@ -811,7 +811,7 @@ impl<'a> State<'a> {
         let left = self.fork().make(Follow::Last, Connection::Disconnected, segments);
         let context = self.loops.last_mut().unwrap();
         context.prev = head;
-        context.left = left.clone();
+        context.left.clone_from(&left);
         context.continue_dest = Some(left.clone());
         self.replace_head(left, segments);
     }

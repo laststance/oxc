@@ -62,6 +62,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 2:1-2:14 'use strict' is unnecessary inside of classes.
 3:1-3:14 Multiple 'use strict' directives.
 1:1-1:14 Strict mode is not permitted.
+1:1-5:2 Use the global form of 'use strict'.
 1:1-1:14 'use strict' is unnecessary inside of modules.
 1:32-1:45 'use strict' is unnecessary inside of modules.
 1:1-1:27 Use the function form of 'use strict'.
@@ -76,6 +77,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:32-1:45 Strict mode is not permitted.
 2:1-2:14 'use strict' is unnecessary inside of classes.
 1:18-1:31 Strict mode is not permitted.
+1:1-5:2 Use the global form of 'use strict'.
 1:1-2:5 Use the global form of 'use strict'.
 1:15-1:28 Multiple 'use strict' directives.
 1:38-1:51 Use the global form of 'use strict'.
@@ -95,4 +97,5 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:44-1:57 Unnecessary 'use strict' directive.
 1:1-1:50 Use the global form of 'use strict'.
 1:19-1:32 Use the global form of 'use strict'.
+1:1-4:2 Use the global form of 'use strict'.
 1:2-1:29 Use the function form of 'use strict'.

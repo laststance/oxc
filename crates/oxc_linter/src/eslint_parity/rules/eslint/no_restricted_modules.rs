@@ -8,6 +8,7 @@ use oxc_ast::{
 };
 use oxc_diagnostics::OxcDiagnostic;
 use oxc_macros::declare_oxc_lint;
+use oxc_str::JSStr;
 
 use crate::{
     AstNode,
@@ -130,9 +131,7 @@ impl Rule for NoRestrictedModules {
         };
         let name = match argument.without_parentheses() {
             Expression::StringLiteral(literal) => literal.value.as_str(),
-            Expression::TemplateLiteral(literal) => {
-                literal.single_quasi().and_then(|value| value.as_str())
-            }
+            Expression::TemplateLiteral(literal) => literal.single_quasi().and_then(JSStr::as_str),
             _ => None,
         };
         let Some(name) = name.map(|name| name.trim_matches(is_whitespace)) else { return };

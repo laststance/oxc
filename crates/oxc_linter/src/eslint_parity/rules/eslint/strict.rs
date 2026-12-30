@@ -80,7 +80,7 @@ struct Checker<'c, 'a> {
     class_depth: usize,
 }
 
-impl<'a> Checker<'_, 'a> {
+impl Checker<'_, '_> {
     fn report(&self, span: Span, message: &'static str, fix: bool) {
         let diagnostic = OxcDiagnostic::warn(message).with_label(span);
         if fix {

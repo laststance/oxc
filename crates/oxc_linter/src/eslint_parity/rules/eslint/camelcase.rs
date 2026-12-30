@@ -1,3 +1,4 @@
+use cow_utils::CowUtils;
 use rustc_hash::FxHashSet;
 use schemars::JsonSchema;
 use serde::Deserialize;
@@ -56,7 +57,7 @@ enum Properties {
 fn is_underscored(name: &str) -> bool {
     let body = name.trim_matches('_');
     // `A_CONSTANT` is fine
-    body.contains('_') && body != body.to_uppercase()
+    body.contains('_') && body != body.cow_to_uppercase()
 }
 
 struct Checker<'c, 'a> {
@@ -144,7 +145,9 @@ impl<'a> Checker<'_, 'a> {
             }
             for reference in references {
                 let reference = &self.scopes.references[reference];
-                if !reference.is_init {
+                // The original skips the first value of a variable, but forgets that for an import
+                // that TypeScript code declares again
+                if is_import || !reference.is_init {
                     self.report_reference(reference.identifier);
                 }
             }

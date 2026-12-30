@@ -95,6 +95,7 @@ impl ScopeKind {
 }
 
 #[derive(Debug)]
+#[expect(clippy::struct_field_names, reason = "ESLint has these names")]
 pub struct Scope<'a> {
     pub kind: ScopeKind,
     pub upper: Option<ScopeIndex>,

@@ -17,6 +17,7 @@ use crate::{
 };
 
 #[derive(Debug, Clone)]
+#[expect(clippy::box_collection, reason = "a rule must fit in 16 bytes")]
 pub struct ConsistentThis(Box<Vec<String>>);
 
 impl Default for ConsistentThis {

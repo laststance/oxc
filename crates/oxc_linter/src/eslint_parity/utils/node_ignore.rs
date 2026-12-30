@@ -5,6 +5,7 @@
 
 use std::fmt::Write as _;
 
+use cow_utils::CowUtils;
 use regress::{Match, Regex};
 
 use crate::eslint_parity::utils::ecma_regex::EcmaRegex;
@@ -120,7 +121,7 @@ fn regex_source(pattern: &str) -> String {
     });
     replace(r"(^|[^\\]+)(\\\*)+(?=.+)", true, &|text, found| {
         // JavaScript keeps only the last round of a repeated group
-        group(text, found, 1) + &group(text, found, 2).replace(r"\*", r"[^\/]*")
+        group(text, found, 1) + &group(text, found, 2).cow_replace(r"\*", r"[^\/]*")
     });
     replace(r"\\\\\\(?=[$.|*+(){^])", true, &|_, _| "\\".to_string());
     replace(r"\\\\", true, &|_, _| "\\".to_string());

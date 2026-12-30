@@ -66,7 +66,7 @@ pub fn is_argument(argument: &Argument, node: NodeId) -> bool {
 }
 
 /// `b` in every node that ESTree shapes as the `AssignmentPattern` `a = b`.
-pub fn default_value<'a>(node: AstKind<'a>) -> Option<&'a Expression<'a>> {
+pub fn default_value(node: AstKind<'_>) -> Option<&Expression<'_>> {
     match node {
         AstKind::AssignmentPattern(pattern) => Some(&pattern.right),
         AstKind::AssignmentTargetWithDefault(target) => Some(&target.init),

@@ -6,6 +6,8 @@
 
 use std::{borrow::Cow, cell::OnceCell, cmp::Ordering};
 
+use cow_utils::CowUtils;
+
 use oxc_ast::ast::Program;
 use oxc_span::Span;
 use oxc_syntax::{number::ToJsString, xml_entities::XML_ENTITIES};
@@ -66,7 +68,6 @@ fn visitor_keys(kind: &str) -> &'static [&'static str] {
             &["id", "typeParameters", "params", "returnType", "body"]
         }
         "Identifier" => &["decorators", "typeAnnotation"],
-        "ImportAttribute" => &["key", "value"],
         "ImportDeclaration" => &["specifiers", "source", "attributes"],
         "ImportDefaultSpecifier" | "ImportNamespaceSpecifier" => &["local"],
         "ImportExpression" => &["source", "options"],
@@ -75,16 +76,15 @@ fn visitor_keys(kind: &str) -> &'static [&'static str] {
         "JSXClosingElement" => &["name"],
         "JSXElement" => &["openingElement", "children", "closingElement"],
         "JSXFragment" => &["openingFragment", "children", "closingFragment"],
-        "JSXMemberExpression" => &["object", "property"],
         "JSXNamespacedName" => &["namespace", "name"],
         "JSXOpeningElement" => &["name", "typeArguments", "attributes"],
         "LabeledStatement" => &["label", "body"],
-        "MemberExpression" => &["object", "property"],
+        "JSXMemberExpression" | "MemberExpression" => &["object", "property"],
         "MetaProperty" => &["meta", "property"],
         "MethodDefinition" => &["decorators", "key", "value"],
         "ObjectExpression" => &["properties"],
         "ObjectPattern" => &["decorators", "properties", "typeAnnotation"],
-        "Property" | "TSAbstractMethodDefinition" => &["key", "value"],
+        "ImportAttribute" | "Property" | "TSAbstractMethodDefinition" => &["key", "value"],
         "RestElement" => &["decorators", "argument", "typeAnnotation"],
         "SequenceExpression" => &["expressions"],
         "SwitchCase" => &["test", "consequent"],
@@ -305,7 +305,7 @@ impl<'j> EsTree<'j> {
                 }
             }
             "TSImportType" => {
-                self.wrap(index, "TSLiteralType", &[("source", "literal")], "argument")
+                self.wrap(index, "TSLiteralType", &[("source", "literal")], "argument");
             }
             "TSMappedType" => {
                 let fields = [("key", "name"), ("constraint", "constraint")];
@@ -1223,13 +1223,11 @@ impl<'s> Parser<'s> {
         let mut path = vec![self.name()?.to_string()];
         loop {
             let start = self.rest;
-            match self.eat(".").then(|| self.name()).flatten() {
-                Some(name) => path.push(name.to_string()),
-                None => {
-                    self.rest = start;
-                    return Some(path);
-                }
-            }
+            let Some(name) = self.eat(".").then(|| self.name()).flatten() else {
+                self.rest = start;
+                return Some(path);
+            };
+            path.push(name.to_string());
         }
     }
 
@@ -1318,7 +1316,7 @@ impl<'s> Parser<'s> {
         }
         let identifier = self.attempt(|parser| {
             parser.eat("#");
-            Ok(parser.name().map(|name| Matcher::Identifier(name.to_lowercase())))
+            Ok(parser.name().map(|name| Matcher::Identifier(name.cow_to_lowercase().into_owned())))
         })?;
         if identifier.is_some() {
             return Ok(identifier);
@@ -1386,7 +1384,7 @@ impl<'s> Parser<'s> {
             Ok(is_class.then(|| parser.name()).flatten())
         })?;
         let Some(name) = name else { return Ok(None) };
-        let class = match name.to_lowercase().as_str() {
+        let class = match name.cow_to_lowercase().as_ref() {
             "statement" => Class::Statement,
             "declaration" => Class::Declaration,
             "pattern" => Class::Pattern,
