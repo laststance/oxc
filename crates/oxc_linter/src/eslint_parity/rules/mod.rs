@@ -209,6 +209,7 @@ pub(crate) mod eslint {
     pub mod no_restricted_modules;
     pub mod no_restricted_syntax;
     pub mod no_return_await;
+    pub mod no_shadow;
     pub mod no_shadow_restricted_names;
     pub mod no_spaced_func;
     pub mod no_sparse_arrays;
