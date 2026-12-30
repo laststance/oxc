@@ -1,0 +1,77 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+1:36-1:40 void is only valid as a return type or generic type argument.
+1:26-1:30 void is only valid as a return type.
+1:46-1:50 void is only valid as a return type.
+1:28-1:32 void is only valid as a return type.
+1:56-1:60 void is not valid as a constituent in a union type
+1:33-1:37 void is only valid as a return type or generic type argument.
+1:41-1:45 void is only valid as a return type or generic type argument.
+1:59-1:63 void is only valid as a return type or generic type argument.
+1:121-1:125 void is only valid as a return type or generic type argument.
+1:153-1:157 void is only valid as a return type or generic type argument.
+1:207-1:211 void is only valid as a return type or generic type argument.
+1:28-1:32 Ex.Mx.Tx may not have void as a type argument.
+3:19-3:23 void is only valid as a return type or generic type argument.
+1:26-1:30 void is only valid as a return type.
+1:26-1:30 void is only valid as a return type or generic type argument.
+1:43-1:47 void is only valid as a return type or generic type argument.
+1:48-1:52 void is only valid as a return type or generic type argument.
+1:14-1:18 void is only valid as a return type or generic type argument.
+1:24-1:28 void is only valid as a return type or generic type argument.
+1:64-1:68 void is not valid as a constituent in a union type
+1:145-1:149 void is not valid as a constituent in a union type
+1:16-1:20 void is only valid as return type or type of `this` parameter.
+1:27-1:31 void is only valid as return type or type of `this` parameter.
+1:80-1:84 void is only valid as return type or type of `this` parameter.
+1:97-1:101 void is only valid as return type or type of `this` parameter.
+1:129-1:133 void is only valid as return type or type of `this` parameter.
+1:26-1:30 void is only valid as a return type or generic type argument.
+3:22-3:26 void is only valid as a return type or generic type argument.
+1:34-1:38 void is only valid as a return type or generic type argument.
+1:26-1:30 void is only valid as a return type or generic type argument.
+1:25-1:29 void is not valid as a constituent in a union type
+3:27-3:31 void is not valid as a constituent in a union type
+1:35-1:39 void is not valid as a constituent in a union type
+1:17-1:21 void is only valid as a return type or generic type argument.
+4:13-4:17 void is only valid as a return type or generic type argument.
+3:41-3:45 void is only valid as a return type or generic type argument.
+1:20-1:24 void is only valid as return type or type of `this` parameter.
+1:49-1:53 void is only valid as a return type or generic type argument.
+1:14-1:18 void is only valid as a return type or generic type argument or the type of a `this` parameter.
+1:37-1:41 void is only valid as a return type or generic type argument.
+1:26-1:30 void is only valid as a return type or generic type argument.
+3:33-3:37 void is not valid as a constituent in a union type
+1:41-1:45 void is not valid as a constituent in a union type
+1:28-1:32 void is only valid as a return type or generic type argument.
+1:33-1:37 void is only valid as a return type or generic type argument.
+1:25-1:29 void is only valid as a return type.
+4:26-4:30 void is not valid as a constituent in a union type
+1:48-1:52 void is not valid as a constituent in a union type
+1:14-1:18 void is only valid as return type or type of `this` parameter.
+2:17-2:21 void is only valid as a return type or generic type argument.
+1:37-1:41 void is not valid as a constituent in a union type
+1:34-1:38 void is only valid as a return type or generic type argument.
+1:43-1:47 void is only valid as a return type or generic type argument.
+1:14-1:18 void is only valid as a return type or generic type argument.
+1:26-1:30 void is only valid as a return type.
+1:50-1:54 void is only valid as a return type.
+1:73-1:77 void is not valid as a constituent in a union type
+1:129-1:133 void is only valid as a return type or generic type argument.
+1:171-1:175 void is only valid as a return type or generic type argument.
+1:205-1:209 void is only valid as a return type or generic type argument.
+1:220-1:224 void is only valid as a return type or generic type argument.
+3:30-3:34 void is only valid as a return type or generic type argument.
+1:26-1:30 Banned may not have void as a type argument.
+1:25-1:29 void is not valid as a constituent in a union type
+1:55-1:59 Map may not have void as a type argument.
+1:61-1:65 Map may not have void as a type argument.
+1:72-1:76 void is only valid as a return type or generic type argument or the type of a `this` parameter.
+1:89-1:93 void is only valid as a return type or generic type argument or the type of a `this` parameter.
+1:108-1:112 void is only valid as a return type or generic type argument or the type of a `this` parameter.
+1:150-1:154 void is only valid as a return type or generic type argument or the type of a `this` parameter.
+1:162-1:166 void is only valid as a return type or generic type argument or the type of a `this` parameter.
+1:190-1:194 void is only valid as a return type or generic type argument or the type of a `this` parameter.
+1:203-1:207 void is only valid as a return type or generic type argument or the type of a `this` parameter.
+1:42-1:46 void is not valid as a constituent in a union type
