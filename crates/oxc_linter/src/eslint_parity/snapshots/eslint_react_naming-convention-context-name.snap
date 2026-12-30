@@ -1,0 +1,30 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+2:41-2:46 A context name must be a valid component name with the suffix 'Context'.
+2:7-2:12 A context name must be a valid component name with the suffix 'Context'.
+2:7-2:12 A context name must be a valid component name with the suffix 'Context'.
+2:7-2:12 A context name must be a valid component name with the suffix 'Context'.
+1:7-1:19 A context name must be a valid component name with the suffix 'Context'.
+2:7-2:12 A context name must be a valid component name with the suffix 'Context'.
+2:1-2:14 A context name must be a valid component name with the suffix 'Context'.
+2:1-2:17 A context name must be a valid component name with the suffix 'Context'.
+2:7-2:12 A context name must be a valid component name with the suffix 'Context'.
+1:7-1:19 A context name must be a valid component name with the suffix 'Context'.
+2:7-2:14 A context name must be a valid component name with the suffix 'Context'.
+3:4-3:11 A context name must be a valid component name with the suffix 'Context'.
+2:7-2:20 A context name must be a valid component name with the suffix 'Context'.
+2:7-2:12 A context name must be a valid component name with the suffix 'Context'.
+2:5-2:6 A context name must be a valid component name with the suffix 'Context'.
+1:7-1:12 A context name must be a valid component name with the suffix 'Context'.
+2:7-2:15 A context name must be a valid component name with the suffix 'Context'.
+1:1-1:18 A context name must be a valid component name with the suffix 'Context'.
+2:7-2:21 A context name must be a valid component name with the suffix 'Context'.
+2:7-2:19 A context name must be a valid component name with the suffix 'Context'.
+3:1-3:6 A context name must be a valid component name with the suffix 'Context'.
+2:29-2:34 A context name must be a valid component name with the suffix 'Context'.
+2:20-2:25 A context name must be a valid component name with the suffix 'Context'.
+1:7-1:19 A context name must be a valid component name with the suffix 'Context'.
+2:7-2:8 A context name must be a valid component name with the suffix 'Context'.
+2:13-2:18 A context name must be a valid component name with the suffix 'Context'.
+2:7-2:12 A context name must be a valid component name with the suffix 'Context'.

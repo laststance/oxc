@@ -4,22 +4,22 @@
 //! The originals read ESTree. Oxc keeps parentheses and some wrappers as nodes of their own, so
 //! the helpers here hide them.
 
-use std::{borrow::Cow, cmp::Ordering, sync::OnceLock};
+use std::{borrow::Cow, cell::RefCell, cmp::Ordering, sync::OnceLock};
 
 use oxc_allocator::Allocator;
 use oxc_ast::{
     AstKind,
     ast::{
-        Argument, CallExpression, ChainElement, Expression, FunctionType,
-        ImportDeclarationSpecifier, JSXAttribute, JSXAttributeItem, JSXAttributeName,
+        Argument, AssignmentTarget, BindingPattern, CallExpression, ChainElement, Expression,
+        FunctionType, ImportDeclarationSpecifier, JSXAttribute, JSXAttributeItem, JSXAttributeName,
         JSXAttributeValue, JSXChild, JSXElement, JSXElementName, JSXExpression,
         JSXMemberExpression, JSXMemberExpressionObject, JSXText, ModuleExportName,
         ObjectPropertyKind, Program, PropertyKey, Statement,
     },
 };
-use oxc_semantic::{AstNode, NodeId};
+use oxc_semantic::{AstNode, NodeId, SymbolId};
 use oxc_span::{GetSpan, Span};
-use oxc_str::JSStrBuilder;
+use oxc_str::{Ident, JSStrBuilder};
 use oxc_syntax::xml_entities::decode_entities;
 
 use super::eslint_react_dom_static_value::{Value, static_value};
@@ -719,5 +719,229 @@ pub fn jsx_config<'a>(ctx: &LintContext<'a>) -> JsxConfig<'a> {
     JsxConfig {
         is_classic: runtime == Some("classic"),
         fragment_factory: fragment_factory.unwrap_or("React.Fragment"),
+    }
+}
+
+/// A variable as ESLint's scope analysis tells them apart.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum Variable<'a> {
+    Declared(SymbolId),
+    /// A built-in or configured global, which has no definition.
+    Global(&'a str),
+}
+
+/// The variable that `name` means at a node, like `findVariable`.
+pub fn find_variable<'a>(ctx: &LintContext, name: &'a str, at: NodeId) -> Option<Variable<'a>> {
+    let scope = ctx.nodes().get_node(at).scope_id();
+    if let Some(symbol) = ctx.scoping().find_binding(scope, Ident::from(name)) {
+        return Some(Variable::Declared(symbol));
+    }
+    ctx.is_global_defined(name).then_some(Variable::Global(name))
+}
+
+/// What a definition stands for.
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub enum Projection {
+    /// The value that the name holds.
+    Value,
+    /// Where the name comes from, which also covers parameters, imports and patterns.
+    Origin,
+}
+
+/// Which definition of a variable to read, for names that are declared more than once.
+#[derive(Clone, Copy)]
+pub enum Definition {
+    First,
+    Last,
+}
+
+/// The node of one definition of a variable.
+pub fn definition(ctx: &LintContext, symbol: SymbolId, which: Definition) -> Option<NodeId> {
+    let mut declarations = ctx.scoping().symbol_declarations(symbol);
+    match which {
+        Definition::First => declarations.next(),
+        Definition::Last => declarations.last(),
+    }
+}
+
+/// The function that has the parameter declared by `declaration`, if it is one.
+fn parameter_owner<'a>(ctx: &LintContext<'a>, declaration: NodeId) -> Option<AstKind<'a>> {
+    let nodes = ctx.nodes();
+    for ancestor in nodes.ancestor_ids(declaration) {
+        match nodes.kind(ancestor) {
+            AstKind::FormalParameters(_) => {
+                let owner = nodes.parent_kind(ancestor);
+                return is_function(owner).then_some(owner);
+            }
+            AstKind::VariableDeclarator(_) | AstKind::CatchClause(_) => return None,
+            _ => {}
+        }
+    }
+    None
+}
+
+/// What a variable stands for, like `resolve` and `resolveOrigin` of `@eslint-react/var`.
+pub fn resolve_definition<'a>(
+    ctx: &LintContext<'a>,
+    symbol: SymbolId,
+    which: Definition,
+    projection: Projection,
+) -> Option<AstKind<'a>> {
+    let declaration = definition(ctx, symbol, which)?;
+    let is_origin = projection == Projection::Origin;
+    match ctx.nodes().kind(declaration) {
+        node @ (AstKind::Function(_) | AstKind::Class(_) | AstKind::TSEnumDeclaration(_)) => {
+            Some(node)
+        }
+        AstKind::VariableDeclarator(declarator) => {
+            // A destructured name holds a part of the value, not the value
+            if !is_origin && !matches!(declarator.id, BindingPattern::BindingIdentifier(_)) {
+                return None;
+            }
+            declarator.init.as_ref().map(AstKind::from_expression)
+        }
+        node @ (AstKind::ImportSpecifier(_)
+        | AstKind::ImportDefaultSpecifier(_)
+        | AstKind::ImportNamespaceSpecifier(_)
+        | AstKind::TSImportEqualsDeclaration(_)) => is_origin.then_some(node),
+        AstKind::TSEnumMember(member) => member.initializer.as_ref().map(AstKind::from_expression),
+        _ => parameter_owner(ctx, declaration).filter(|_| is_origin),
+    }
+}
+
+/// The value of the first definition of `name`, like `resolve(context, node)`.
+pub fn resolve_value<'a>(ctx: &LintContext<'a>, name: &str, at: NodeId) -> Option<AstKind<'a>> {
+    let Variable::Declared(symbol) = find_variable(ctx, name, at)? else { return None };
+    resolve_definition(ctx, symbol, Definition::First, Projection::Value)
+}
+
+/// Whether a call creates a ref, by the `useRef` name or the `additionalRefHooks` setting.
+pub fn is_ref_hook_call<'a>(ctx: &LintContext<'a>, call: &'a CallExpression<'a>) -> bool {
+    let Some(name) = callee_name(call) else { return false };
+    name == "useRef"
+        || additional_ref_hooks(ctx).is_some_and(|pattern| matches_hook_setting(pattern, name))
+}
+
+/// Matches a setting that is either a `/pattern/flags` or an exact name.
+fn matches_hook_setting(setting: &str, name: &str) -> bool {
+    thread_local! {
+        // Every call asks, and a setting rarely changes between files
+        static COMPILED: RefCell<Option<(String, Option<lazy_regex::Regex>)>> =
+            const { RefCell::new(None) };
+    }
+    let form = lazy_regex::regex!(r"^/(.+)/([A-Za-z]*)$");
+    let Some(parts) = form.captures(setting) else { return setting == name };
+    COMPILED.with_borrow_mut(|compiled| {
+        if compiled.as_ref().is_none_or(|(known, _)| known != setting) {
+            let flags: String = parts[2].chars().filter(|flag| "ims".contains(*flag)).collect();
+            let pattern = if flags.is_empty() {
+                parts[1].to_string()
+            } else {
+                format!("(?{flags}){}", &parts[1])
+            };
+            *compiled = Some((setting.to_string(), lazy_regex::Regex::new(&pattern).ok()));
+        }
+        compiled
+            .as_ref()
+            .and_then(|(_, regex)| regex.as_ref())
+            .is_some_and(|regex| regex.is_match(name))
+    })
+}
+
+/// A property key that reads as a name: `a`, `"a"` or `["a"]`, but not `[a]`.
+fn literal_key_name(key: &PropertyKey) -> Option<(Span, String)> {
+    match key {
+        PropertyKey::StaticIdentifier(name) => Some((name.span, name.name.to_string())),
+        PropertyKey::StaticStringLiteral(literal) => {
+            Some((literal.span, literal.value.display().to_string()))
+        }
+        _ => match key.as_expression()?.without_parentheses() {
+            Expression::StringLiteral(literal) => {
+                Some((literal.span, literal.value.display().to_string()))
+            }
+            _ => None,
+        },
+    }
+}
+
+/// The name of the left side of an assignment, and the node that stands for it.
+fn assignment_name(left: &AssignmentTarget) -> Option<(Span, String)> {
+    match left {
+        AssignmentTarget::AssignmentTargetIdentifier(name) => {
+            Some((name.span, name.name.to_string()))
+        }
+        AssignmentTarget::StaticMemberExpression(member) => {
+            Some((member.span, member.property.name.to_string()))
+        }
+        AssignmentTarget::ComputedMemberExpression(member) => {
+            match member.expression.without_parentheses() {
+                Expression::StringLiteral(literal) => {
+                    Some((member.span, literal.value.display().to_string()))
+                }
+                _ => None,
+            }
+        }
+        _ => None,
+    }
+}
+
+/// The name that the value of a call ends up with, and where it is written.
+///
+/// The naming rules call it. It walks out through conditions, objects and arguments, and takes
+/// the name of the outermost property of an object literal that it passes.
+pub fn naming_target(ctx: &LintContext, call: NodeId) -> Option<(Span, String)> {
+    let mut node = call;
+    let mut property_target = None;
+    loop {
+        let span = ctx.nodes().kind(node).span();
+        let is_node = |expression: &Expression| expression.without_parentheses().span() == span;
+        let parent = es_parent(ctx, node)?;
+        match parent.kind() {
+            AstKind::ObjectProperty(property) => {
+                if !is_node(&property.value) {
+                    return None;
+                }
+                let target = literal_key_name(&property.key)?;
+                property_target.get_or_insert(target);
+            }
+            AstKind::VariableDeclarator(declarator) => {
+                let BindingPattern::BindingIdentifier(id) = &declarator.id else { return None };
+                // ESTree's identifier takes in its type annotation
+                let end = declarator.type_annotation.as_ref().map_or(id.span.end, |it| it.span.end);
+                return property_target
+                    .or_else(|| Some((Span::new(id.span.start, end), id.name.to_string())));
+            }
+            AstKind::AssignmentExpression(assignment) => {
+                let target = assignment_name(&assignment.left)?;
+                return property_target.or(Some(target));
+            }
+            AstKind::PropertyDefinition(property) => {
+                let target = literal_key_name(&property.key)?;
+                return property_target.or(Some(target));
+            }
+            AstKind::ConditionalExpression(_)
+            | AstKind::LogicalExpression(_)
+            | AstKind::AwaitExpression(_)
+            | AstKind::ChainExpression(_)
+            | AstKind::ObjectExpression(_) => {}
+            kind if is_type_expression(kind) => {}
+            AstKind::SequenceExpression(sequence) => {
+                if !sequence.expressions.last().is_some_and(is_node) {
+                    return None;
+                }
+            }
+            AstKind::CallExpression(outer) => {
+                if !outer.arguments.iter().filter_map(Argument::as_expression).any(is_node) {
+                    return None;
+                }
+            }
+            AstKind::NewExpression(outer) => {
+                if !outer.arguments.iter().filter_map(Argument::as_expression).any(is_node) {
+                    return None;
+                }
+            }
+            _ => return None,
+        }
+        node = parent.id();
     }
 }
