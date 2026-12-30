@@ -478,6 +478,7 @@ pub(crate) mod typescript {
     pub mod no_confusing_void_expression;
     pub mod no_dupe_class_members;
     pub mod no_floating_promises;
+    pub mod no_for_in_array;
     pub mod no_inferrable_types;
     pub mod no_invalid_void_type;
     pub mod no_loop_func;
