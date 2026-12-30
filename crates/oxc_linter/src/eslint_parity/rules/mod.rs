@@ -188,6 +188,7 @@ pub(crate) mod eslint {
     pub mod no_unsafe_negation;
     pub mod no_unsafe_optional_chaining;
     pub mod no_unused_labels;
+    pub mod no_useless_assignment;
     pub mod no_useless_call;
     pub mod no_useless_catch;
     pub mod no_useless_computed_key;
