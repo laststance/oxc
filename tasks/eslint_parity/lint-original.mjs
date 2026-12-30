@@ -76,7 +76,8 @@ export async function lintWithOriginal(name, testCase) {
   // Some tests hold TypeScript but name no parser. Oxc reads both, so the original should too.
   if (fatal && !typescript) {
     const retry = await lintWithOriginal(name, { ...testCase, language: { ...language, parser: "@typescript-eslint/parser", jsx: true } });
-    return retry.reports ? retry : { fatal: fatal.message };
+    // Says so, because the Rust runner has to read this code as TypeScript too
+    return retry.reports ? { ...retry, typescript: true } : { fatal: fatal.message };
   }
   if (fatal) return { fatal: fatal.message };
   // Without this check, a file ESLint never linted would count as clean
