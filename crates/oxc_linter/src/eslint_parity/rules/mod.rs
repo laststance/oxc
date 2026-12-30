@@ -75,6 +75,7 @@ pub(crate) mod eslint {
     pub mod id_blacklist;
     pub mod id_denylist;
     pub mod id_length;
+    pub mod id_match;
     pub mod implicit_arrow_linebreak;
     pub mod indent;
     pub mod indent_legacy;
