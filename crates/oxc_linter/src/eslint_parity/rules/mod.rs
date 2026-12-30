@@ -7,6 +7,7 @@ pub(crate) mod browser_security {
     pub mod no_cookie_auth_tokens;
     pub mod no_credentials_in_query_params;
     pub mod no_disabled_certificate_validation;
+    pub mod no_incomplete_url_sanitization;
     pub mod no_insecure_redirects;
     pub mod no_invalid_sri_integrity;
     pub mod no_jwt_in_storage;

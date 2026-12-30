@@ -5842,6 +5842,11 @@ impl RuleRunner for crate::eslint_parity::rules::browser_security::no_disabled_c
     const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::RunOnce;
 }
 
+impl RuleRunner for crate::eslint_parity::rules::browser_security::no_incomplete_url_sanitization::NoIncompleteUrlSanitization {
+    const NODE_TYPES: Option<&AstTypesBitset> = None;
+    const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::RunOnce;
+}
+
 impl RuleRunner
     for crate::eslint_parity::rules::browser_security::no_insecure_redirects::NoInsecureRedirects
 {
