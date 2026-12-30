@@ -3,6 +3,7 @@
 
 pub(crate) mod eslint {
     pub mod global_require;
+    pub mod handle_callback_err;
     pub mod no_buffer_constructor;
     pub mod no_catch_shadow;
     pub mod no_debugger;
