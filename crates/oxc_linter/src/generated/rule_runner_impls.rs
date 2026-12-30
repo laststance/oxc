@@ -5838,6 +5838,13 @@ impl RuleRunner
 }
 
 impl RuleRunner
+    for crate::eslint_parity::rules::laststance_react_next::no_deopt_use_memo::NoDeoptUseMemo
+{
+    const NODE_TYPES: Option<&AstTypesBitset> = None;
+    const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::RunOnce;
+}
+
+impl RuleRunner
     for crate::eslint_parity::rules::laststance_react_next::no_direct_use_effect::NoDirectUseEffect
 {
     const NODE_TYPES: Option<&AstTypesBitset> =

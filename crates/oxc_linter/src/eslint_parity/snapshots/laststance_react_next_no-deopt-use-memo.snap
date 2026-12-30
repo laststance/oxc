@@ -1,0 +1,19 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+5:51-5:58 Avoid passing a useMemo result "payload" to an intrinsic element. useMemo is intended to stabilize values for memoized components or expensive computations, so inline them here instead.
+6:22-8:14 Avoid touching a useMemo result "payload" from a newly created inline handler; this defeats its referential stability. Pass the memoized value directly to a memoized component or inline the logic.
+5:28-5:35 Avoid passing a useMemo result "value" to an intrinsic element. useMemo is intended to stabilize values for memoized components or expensive computations, so inline them here instead.
+5:29-5:42 Avoid touching a useMemo result "style" from a newly created inline handler; this defeats its referential stability. Pass the memoized value directly to a memoized component or inline the logic.
+5:52-5:59 Avoid passing a useMemo result "payload" to an intrinsic element. useMemo is intended to stabilize values for memoized components or expensive computations, so inline them here instead.
+6:23-8:14 Avoid touching a useMemo result "payload" from a newly created inline handler; this defeats its referential stability. Pass the memoized value directly to a memoized component or inline the logic.
+6:23-8:14 Avoid touching a useMemo result "payload" from a newly created inline handler; this defeats its referential stability. Pass the memoized value directly to a memoized component or inline the logic.
+1:54-1:57 Avoid passing a useMemo result "v" to an intrinsic element. useMemo is intended to stabilize values for memoized components or expensive computations, so inline them here instead.
+1:46-1:60 Avoid touching a useMemo result "v" from a newly created inline handler; this defeats its referential stability. Pass the memoized value directly to a memoized component or inline the logic.
+1:46-1:58 Avoid touching a useMemo result "v" from a newly created inline handler; this defeats its referential stability. Pass the memoized value directly to a memoized component or inline the logic.
+1:46-1:72 Avoid touching a useMemo result "v" from a newly created inline handler; this defeats its referential stability. Pass the memoized value directly to a memoized component or inline the logic.
+1:60-1:61 Avoid passing a useMemo result "v" to an intrinsic element. useMemo is intended to stabilize values for memoized components or expensive computations, so inline them here instead.
+1:65-1:80 Avoid touching a useMemo result "v" from a newly created inline handler; this defeats its referential stability. Pass the memoized value directly to a memoized component or inline the logic.
+1:82-1:86 Avoid passing a useMemo result "v" to an intrinsic element. useMemo is intended to stabilize values for memoized components or expensive computations, so inline them here instead.
+1:67-1:70 Avoid passing a useMemo result "v" to an intrinsic element. useMemo is intended to stabilize values for memoized components or expensive computations, so inline them here instead.
+1:41-1:47 Avoid passing a useMemo result "v" to an intrinsic element. useMemo is intended to stabilize values for memoized components or expensive computations, so inline them here instead.
