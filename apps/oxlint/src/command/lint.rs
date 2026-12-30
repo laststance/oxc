@@ -151,7 +151,11 @@ impl LintCommand {
         };
 
         RAYON_INIT.get_or_init(|| {
-            rayon::ThreadPoolBuilder::new().num_threads(thread_count).build_global().unwrap();
+            rayon::ThreadPoolBuilder::new()
+                .num_threads(thread_count)
+                .stack_size(oxc_linter::eslint_parity::LINT_THREAD_STACK_SIZE)
+                .build_global()
+                .unwrap();
         });
     }
 }

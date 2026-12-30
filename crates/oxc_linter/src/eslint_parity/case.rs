@@ -16,6 +16,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 
 use oxc_allocator::Allocator;
+use oxc_diagnostics::OxcDiagnostic;
 use oxc_parser::Source;
 use oxc_span::SourceType;
 
@@ -23,7 +24,9 @@ use super::find_rule;
 use crate::{
     Config, ConfigStore, ConfigStoreBuilder, DisableDirectives, ExternalPluginStore, Fix, FixKind,
     LintOptions, LintService, LintServiceOptions, Linter, Message, Oxlintrc, PossibleFixes,
-    RuntimeFileSystem, TsGoLintState, rules::RuleEnum,
+    RuntimeFileSystem, TsGoLintState,
+    rule::RuleFlags,
+    type_aware::{PANIC, TypeAwareLinter, UNPARSED, without_disabled},
 };
 
 /// One recorded case. `compare.mjs` adds `plugin` and `path` to what the recorder wrote.
@@ -31,6 +34,9 @@ use crate::{
 pub struct Case {
     pub plugin: String,
     pub rule: String,
+    /// More rules to turn on, as `plugin/rule`, for a rule that only changes what another reports.
+    #[serde(default)]
+    pub also: Vec<String>,
     pub code: String,
     pub options: Vec<Value>,
     #[serde(default)]
@@ -50,6 +56,10 @@ pub struct Case {
     /// setting, and `eslintParity` reads every file as a module first.
     #[serde(default)]
     pub script: bool,
+    /// npm name of the original, if its tests read files. They are in `eslint_parity_files/`, and
+    /// the case names that folder `/recorded-files`.
+    #[serde(default)]
+    pub files: Option<String>,
     /// Rules that read other files need the module graph.
     #[serde(default)]
     pub cross_module: bool,
@@ -59,6 +69,69 @@ pub struct Case {
     /// The rule reads types of this TypeScript project.
     #[serde(default)]
     pub typed: Option<TypedProject>,
+}
+
+/// What a case calls the folder of the files that it reads.
+const FILES_ROOT: &str = "/recorded-files";
+
+/// Where those files are on this machine.
+fn files_folder(package: &str) -> PathBuf {
+    Path::new(env!("CARGO_MANIFEST_DIR")).join("eslint_parity_files").join(package)
+}
+
+impl Case {
+    /// Gives a case with files the real paths of this machine.
+    ///
+    /// `lint` calls it, and `Self::with_recorded_paths` turns the reports back.
+    fn with_real_paths(&self) -> Self {
+        let Some(package) = &self.files else { return self.clone() };
+        let files = files_folder(package);
+        // A test can run in a folder of its own inside the files
+        let cwd = match self.cwd.strip_prefix(FILES_ROOT) {
+            Ok(inside) => files.join(inside),
+            Err(_) => files.clone(),
+        };
+        let folder = files.to_string_lossy();
+        let expand = |value: &Value| {
+            serde_json::from_str(&value.to_string().replace(FILES_ROOT, &folder)).unwrap()
+        };
+        Self {
+            code: self.code.replace(FILES_ROOT, &folder),
+            options: self.options.iter().map(expand).collect(),
+            settings: expand(&self.settings),
+            cwd,
+            ..self.clone()
+        }
+    }
+
+    /// Names the folder in the reports of a case as the case itself does.
+    fn with_recorded_paths(&self, mut outcome: Outcome) -> Outcome {
+        let Some(package) = &self.files else { return outcome };
+        let Outcome::Reports { reports } = &mut outcome else { return outcome };
+        let files = files_folder(package);
+        let folder = files.to_string_lossy();
+        let lines: Vec<&str> = self.code.split('\n').collect();
+        // Each path in front of a column moves it by the same distance
+        let distance = u32::try_from(folder.len() - FILES_ROOT.len()).unwrap();
+        let shorten = |line: u32, column: u32| {
+            let line = lines.get(line as usize - 1).copied().unwrap_or_default();
+            let before =
+                line.char_indices().nth(column as usize - 1).map_or(line.len(), |(at, _)| at);
+            let paths = line[..before].matches(folder.as_ref()).count();
+            column - distance * u32::try_from(paths).unwrap()
+        };
+        for report in reports {
+            report.column = shorten(report.line, report.column);
+            report.end_column = shorten(report.end_line, report.end_column);
+            let texts = std::iter::once(&mut report.message).chain(&mut report.fixed).chain(
+                report.suggestions.iter_mut().flat_map(|it| [&mut it.message, &mut it.fixed]),
+            );
+            for text in texts {
+                *text = text.replace(folder.as_ref(), FILES_ROOT);
+            }
+        }
+        outcome
+    }
 }
 
 /// The project that a typed case adds its code to.
@@ -191,8 +264,12 @@ impl<'c> Positions<'c> {
         let offset = (offset as usize).min(self.code.len());
         let line = self.line_starts.partition_point(|start| *start <= offset) - 1;
         let line_text = &self.code[self.line_starts[line]..offset];
-        // ESLint counts from behind the byte order mark
-        let line_text = line_text.strip_prefix('\u{feff}').unwrap_or(line_text);
+        // ESLint counts from behind the byte order mark, which only the file can start with
+        let line_text = if line == 0 {
+            line_text.strip_prefix('\u{feff}').unwrap_or(line_text)
+        } else {
+            line_text
+        };
         let column = line_text.encode_utf16().count();
         (u32::try_from(line).unwrap() + 1, u32::try_from(column).unwrap() + 1)
     }
@@ -203,16 +280,20 @@ fn apply(code: &str, fix: &Fix) -> String {
     format!("{}{}{}", &code[..start], fix.content, &code[end..])
 }
 
-fn describe(code: &str, positions: &Positions<'_>, message: &Message) -> Report {
-    let (line, column) = positions.at(message.span.start);
-    let (end_line, end_column) = positions.at(message.span.end);
+/// Suggestions, then what `--fix` applies.
+fn split_fixes(message: &Message) -> (Vec<&Fix>, Vec<&Fix>) {
     let fixes: &[Fix] = match &message.fixes {
         PossibleFixes::None => &[],
         PossibleFixes::Single(fix) => std::slice::from_ref(fix),
         PossibleFixes::Multiple(fixes) => fixes,
     };
-    let (suggestions, automatic): (Vec<&Fix>, Vec<&Fix>) =
-        fixes.iter().partition(|fix| fix.kind.contains(FixKind::Suggestion));
+    fixes.iter().partition(|fix| fix.kind.contains(FixKind::Suggestion))
+}
+
+fn describe(code: &str, positions: &Positions<'_>, message: &Message) -> Report {
+    let (line, column) = positions.at(message.span.start);
+    let (end_line, end_column) = positions.at(message.span.end);
+    let (suggestions, automatic) = split_fixes(message);
     Report {
         message: message.error.message.to_string(),
         line,
@@ -239,6 +320,9 @@ fn build_config(case: &Case) -> Result<(Config, ExternalPluginStore), Outcome> {
         "categories": {},
         "rules": { format!("{}/{}", case.plugin, case.rule): rule },
     });
+    for name in &case.also {
+        config["rules"][name] = json!("error");
+    }
     for (key, value) in
         [("settings", &case.settings), ("globals", &case.globals), ("env", &case.env)]
     {
@@ -250,6 +334,10 @@ fn build_config(case: &Case) -> Result<(Config, ExternalPluginStore), Outcome> {
     if case.eslint_parity {
         config["options"] = json!({ "eslintParity": true });
     }
+    read_config(config)
+}
+
+fn read_config(config: serde_json::Value) -> Result<(Config, ExternalPluginStore), Outcome> {
     let refused = |config: String| Outcome::Config { config };
     let oxlintrc = Oxlintrc::deserialize(config).map_err(|error| refused(error.to_string()))?;
     let mut plugins = ExternalPluginStore::default();
@@ -298,17 +386,119 @@ fn describe_all(case: &Case, mut messages: Vec<Message>) -> Outcome {
 /// `tasks/eslint_parity` calls it for the comparison tables, and every parity rule's test calls
 /// it for that rule's recorded cases.
 pub fn lint(case: &Case) -> Outcome {
+    let case = &case.with_real_paths();
     let path = case.cwd.join(&case.path);
-    build_config(case)
+    let outcome = build_config(case)
         .and_then(|(config, plugins)| lint_syntax(case, &path, config, plugins))
-        .map_or_else(|outcome| outcome, |(messages, _)| describe_all(case, messages))
+        .map_or_else(|outcome| outcome, |(messages, _)| describe_all(case, messages));
+    case.with_recorded_paths(outcome)
 }
 
-/// Whether the rule of a typed case runs in the separate type-aware process.
+/// A change to a file. Offsets count bytes.
+#[derive(Debug, Serialize)]
+pub struct Edit {
+    message: Option<String>,
+    start: u32,
+    end: u32,
+    text: String,
+}
+
+/// A report of one of many rules.
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct FileReport {
+    rule: String,
+    message: String,
+    line: u32,
+    column: u32,
+    end_line: u32,
+    end_column: u32,
+    fix: Option<Edit>,
+    suggestions: Vec<Edit>,
+}
+
+/// Lints a real file with every rule of a config, given as the content of an `.oxlintrc.json`.
 ///
-/// Some originals are tested with types but never read them. Their Rust rule runs like any other.
-pub fn runs_in_type_aware_linter(case: &Case) -> bool {
-    find_rule(&case.plugin, &case.rule, case.eslint_parity).is_some_and(RuleEnum::is_tsgolint_rule)
+/// `compare-targets.mjs` uses it through the `eslint_parity_files` binary. A fix stays an edit here,
+/// because the fixed text of a large file for each of its reports would be too much to print.
+///
+/// # Errors
+/// Returns the outcome if the config is refused or Oxc cannot parse the file.
+pub fn lint_file(
+    config: Value,
+    cwd: &Path,
+    path: &Path,
+    code: &str,
+) -> Result<Vec<FileReport>, Outcome> {
+    let (config, plugins) = read_config(config)?;
+    let case = Case {
+        plugin: String::new(),
+        rule: String::new(),
+        code: code.to_string(),
+        options: vec![],
+        settings: Value::Null,
+        globals: Value::Null,
+        env: Value::Null,
+        cwd: cwd.to_path_buf(),
+        path: path.to_path_buf(),
+        typescript: false,
+        script: false,
+        cross_module: false,
+        eslint_parity: true,
+        typed: None,
+        files: None,
+        also: vec![],
+    };
+    let (mut messages, _) = lint_syntax(&case, path, config, plugins)?;
+    messages.sort_by_key(|message| message.span.start);
+    let positions = Positions::new(code);
+    Ok(messages
+        .iter()
+        .map(|message| {
+            let (line, column) = positions.at(message.span.start);
+            let (end_line, end_column) = positions.at(message.span.end);
+            let (suggestions, automatic) = split_fixes(message);
+            let edit = |fix: &Fix| Edit {
+                message: fix.message.as_deref().map(ToString::to_string),
+                start: fix.span.start,
+                end: fix.span.end,
+                text: fix.content.to_string(),
+            };
+            FileReport {
+                rule: message.error.code.number.as_deref().unwrap_or_default().to_string(),
+                message: message.error.message.to_string(),
+                line,
+                column,
+                end_line,
+                end_column,
+                fix: automatic.first().map(|fix| edit(fix)),
+                suggestions: suggestions.into_iter().map(edit).collect(),
+            }
+        })
+        .collect())
+}
+
+/// Which part of Oxlint runs the rule of a case.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum RunsIn {
+    /// The regular pass. Some originals are tested with types but never read them.
+    RegularPass,
+    /// The type checker inside this process.
+    TypedPass,
+    /// The separate type-aware process.
+    TypeAwareProcess,
+}
+
+/// `lint` takes the cases of the regular pass, `lint_typed` a batch of one of the other two.
+pub fn runs_in(case: &Case) -> RunsIn {
+    if case.typed.is_none() {
+        return RunsIn::RegularPass;
+    }
+    match find_rule(&case.plugin, &case.rule, case.eslint_parity) {
+        Some(rule) if rule.flags().contains(RuleFlags::NEEDS_TYPES) => RunsIn::TypedPass,
+        Some(rule) if rule.is_tsgolint_rule() => RunsIn::TypeAwareProcess,
+        _ => RunsIn::RegularPass,
+    }
 }
 
 /// Text files of a project by their path in it, without projects in its subfolders.
@@ -330,12 +520,55 @@ fn read_project(folder: &Path, inside: &Path, files: &mut Vec<(PathBuf, String)>
 /// `../tsconfig.json` and `node_modules` are found the same way.
 ///
 /// `tasks/eslint_parity` calls it in batches.
+///
+/// # Panics
+/// Panics if the npm packages in `tasks/eslint_parity` are missing.
 pub fn lint_typed(cases: &[Case]) -> Vec<Outcome> {
+    // The original read the library files of its own TypeScript version
+    let default_lib = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../tasks/eslint_parity/node_modules/typescript/lib")
+        .canonicalize()
+        .expect("`pnpm install --ignore-scripts` ran in tasks/eslint_parity");
+    let files = ["array", "collection", "error", "typedarrays"].map(|name| {
+        // Version 7 looks for these under a new name
+        let text = std::fs::read_to_string(default_lib.join(format!("lib.esnext.{name}.d.ts")));
+        let path = default_lib.join(format!("lib.es2026.{name}.d.ts"));
+        (path.to_string_lossy().to_string(), text.unwrap_or_default())
+    });
+    let default_lib = default_lib.to_string_lossy().to_string();
+    lint_typed_with(cases, &files, Some(default_lib))
+}
+
+/// [`lint_typed`] with files from the repository alone, for `cargo test`.
+///
+/// `case_projects/types` stands in for the npm packages that the projects read, and the library
+/// files come from `tsrs`.
+fn lint_committed_typed(cases: &[Case]) -> Vec<Outcome> {
+    let projects = committed_projects();
+    let files = ["node", "react"].map(|name| {
+        let text = std::fs::read_to_string(projects.join("types").join(name).join("index.d.ts"));
+        let path = projects.join("node_modules/@types").join(name).join("index.d.ts");
+        (path.to_string_lossy().to_string(), text.unwrap())
+    });
+    lint_typed_with(cases, &files, None)
+}
+
+fn committed_projects() -> PathBuf {
+    Path::new(env!("CARGO_MANIFEST_DIR")).join("src/eslint_parity/case_projects")
+}
+
+/// @param `extra` - More files in memory, by absolute path.
+/// @param `default_lib` - Folder of the `lib.*.d.ts` files, in place of the ones of `tsrs`.
+fn lint_typed_with(
+    cases: &[Case],
+    extra: &[(String, String)],
+    default_lib: Option<String>,
+) -> Vec<Outcome> {
     let mut projects: FxHashMap<&TypedProject, Vec<(PathBuf, String)>> = FxHashMap::default();
     let mut outcomes: Vec<Option<Outcome>> = vec![None; cases.len()];
     let mut configs = FxHashMap::default();
     let mut directives = FxHashMap::default();
-    let mut memory = FxHashMap::default();
+    let mut memory: FxHashMap<String, String> = extra.iter().cloned().collect();
     let mut paths: Vec<(usize, PathBuf)> = vec![];
     let mut sources = FxHashMap::default();
 
@@ -381,15 +614,42 @@ pub fn lint_typed(cases: &[Case]) -> Vec<Outcome> {
     }
 
     let cwd = cases.first().map(|case| case.cwd.clone()).unwrap_or_default();
-    let mut plugins = ExternalPluginStore::default();
-    let base = ConfigStoreBuilder::empty().build(&mut plugins).expect("an empty config is valid");
+    // Each case has its own config for its rule, but this option only counts in the root config
+    let is_parity = cases.first().is_some_and(|case| case.eslint_parity);
+    let base = json!({ "categories": {}, "options": { "eslintParity": is_parity } });
+    let Ok((base, plugins)) = read_config(base) else { unreachable!("the config is valid") };
     let mut messages: FxHashMap<PathBuf, Result<Vec<Message>, String>> = FxHashMap::default();
-    let os_paths: Vec<Arc<OsStr>> = paths.iter().map(|(_, path)| path.as_os_str().into()).collect();
-    let run = TsGoLintState::try_new(&cwd, ConfigStore::new(base, configs, plugins), FixKind::All)
-        .and_then(|state| {
+    let config = ConfigStore::new(base, configs, plugins);
+    let options = LintOptions { fix: FixKind::All, ..LintOptions::default() };
+    let run = if let Some(linter) = TypeAwareLinter::new(options, &config, &cwd) {
+        // Rules declared with `types` run inside this process
+        memory.extend(
+            sources
+                .iter()
+                .map(|(path, code)| (path.to_string_lossy().to_string(), code.to_string())),
+        );
+        let files = paths.iter().map(|(_, path)| path.to_string_lossy().to_string()).collect();
+        linter.lint(files, memory, &cwd, default_lib.clone()).map(|output| {
+            let found = output.messages.into_iter().flat_map(|(path, messages)| {
+                without_disabled(messages, directives.get(&path))
+                    .into_iter()
+                    .map(|message| (Some(path.clone()), message))
+                    .collect::<Vec<_>>()
+            });
+            let errors = output.config_errors.into_iter().map(|error| {
+                let diagnostic = OxcDiagnostic::error("Invalid tsconfig").with_help(error.message);
+                (Some(PathBuf::from(error.path)), Message::new(diagnostic, PossibleFixes::None))
+            });
+            found.chain(errors).collect()
+        })
+    } else {
+        let os_paths: Vec<Arc<OsStr>> =
+            paths.iter().map(|(_, path)| path.as_os_str().into()).collect();
+        TsGoLintState::try_new(&cwd, config, FixKind::All).and_then(|state| {
             let directives = Arc::new(Mutex::new(directives));
             state.lint_sources(&os_paths, &MemoryFileSystem(sources), &directives, memory)
-        });
+        })
+    };
     match run {
         Ok(found) => {
             for (path, message) in found {
@@ -409,7 +669,18 @@ pub fn lint_typed(cases: &[Case]) -> Vec<Outcome> {
             for (index, path) in paths {
                 outcomes[index] = Some(match messages.remove(&path) {
                     Some(Err(config)) => Outcome::Config { config },
-                    Some(Ok(messages)) => describe_all(&cases[index], messages),
+                    Some(Ok(messages)) => {
+                        let marked = |mark: &str| {
+                            messages.iter().find_map(|it| it.error.message.strip_prefix(mark))
+                        };
+                        if let Some(panic) = marked(PANIC) {
+                            Outcome::Panic { panic: panic.to_string() }
+                        } else if let Some(fatal) = marked(UNPARSED) {
+                            Outcome::Fatal { fatal: fatal.to_string() }
+                        } else {
+                            describe_all(&cases[index], messages)
+                        }
+                    }
                     None => Outcome::Reports { reports: vec![] },
                 });
             }
@@ -419,7 +690,8 @@ pub fn lint_typed(cases: &[Case]) -> Vec<Outcome> {
             let indexes: Vec<usize> = paths.into_iter().map(|(index, _)| index).collect();
             for half in indexes.chunks(indexes.len().div_ceil(2)) {
                 let part: Vec<Case> = half.iter().map(|index| cases[*index].clone()).collect();
-                for (index, outcome) in half.iter().zip(lint_typed(&part)) {
+                let outcomes_of_half = lint_typed_with(&part, extra, default_lib.clone());
+                for (index, outcome) in half.iter().zip(outcomes_of_half) {
                     outcomes[*index] = Some(outcome);
                 }
             }
@@ -461,7 +733,9 @@ pub fn check_recorded_cases(file: &Path, alias: Option<&str>) -> Result<String, 
         .unwrap_or_else(|error| panic!("no recorded cases at {}: {error}", file.display()));
     let mut differences = String::new();
     let mut reports = String::new();
-    let (mut count, mut different) = (0, 0);
+    let mut different = 0;
+    let mut cases = vec![];
+    let mut all_expected = vec![];
     for line in content.lines() {
         let RecordedCase { mut case, expected } = serde_json::from_str(line).unwrap();
         case.eslint_parity = true;
@@ -472,8 +746,26 @@ pub fn check_recorded_cases(file: &Path, alias: Option<&str>) -> Result<String, 
         case.cwd = Path::new(env!("CARGO_MANIFEST_DIR"))
             .join("src/eslint_parity/case_files")
             .join(&case.cwd);
-        count += 1;
-        let actual = lint(&case);
+        if let Some(project) = &mut case.typed {
+            project.root = committed_projects().join(&project.root);
+        }
+        cases.push(case);
+        all_expected.push(expected);
+    }
+    // All cases of a file run the same rule, but not all of them have a project
+    let (typed, regular): (Vec<usize>, Vec<usize>) =
+        (0..cases.len()).partition(|index| runs_in(&cases[*index]) != RunsIn::RegularPass);
+    let mut outcomes: Vec<(usize, Outcome)> =
+        regular.into_iter().map(|index| (index, lint(&cases[index]))).collect();
+    for batch in typed.chunks(256) {
+        let part: Vec<Case> = batch.iter().map(|index| cases[*index].clone()).collect();
+        outcomes.extend(batch.iter().copied().zip(lint_committed_typed(&part)));
+    }
+    outcomes.sort_unstable_by_key(|(index, _)| *index);
+
+    let count = cases.len();
+    for (index, actual) in outcomes {
+        let (case, expected) = (&cases[index], &all_expected[index]);
         // Oxc cannot parse it, so no rule runs. `compare.mjs` counts these apart too
         if matches!(actual, Outcome::Fatal { .. }) {
             continue;
@@ -482,7 +774,7 @@ pub fn check_recorded_cases(file: &Path, alias: Option<&str>) -> Result<String, 
             for Report { message, line, column, end_line, end_column, .. } in actual {
                 let _ = writeln!(reports, "{line}:{column}-{end_line}:{end_column} {message}");
             }
-            if is_same(&expected, actual) {
+            if is_same(expected, actual) {
                 continue;
             }
         }

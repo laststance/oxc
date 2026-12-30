@@ -13,6 +13,7 @@ use crate::{
     context::LintContext,
     eslint_parity::utils::{
         code_path::{CodePathRule, CurrentPath, SegmentId, Segments, analyze_code_paths},
+        estree::annotated_span,
         estree_nodes::{default_value, is_expression, parent},
         scope_manager::{
             DefinitionKind, ReferenceIndex, ScopeIndex, ScopeKind, ScopeManager, VariableIndex,
@@ -239,10 +240,12 @@ impl Checker<'_, '_> {
             AstKind::AssignmentPattern(pattern) => default(pattern.left.span()),
             AstKind::AssignmentTargetWithDefault(target) => default(target.binding.span()),
             AstKind::AssignmentTargetPropertyIdentifier(property) => default(property.binding.span),
-            AstKind::FormalParameter(parameter) => default(parameter.pattern.span()),
+            AstKind::FormalParameter(parameter) => {
+                default(annotated_span(&parameter.pattern, parameter.type_annotation.as_deref()))
+            }
             AstKind::VariableDeclarator(declarator) => Assignment {
                 span: declarator.span,
-                left: declarator.id.span(),
+                left: annotated_span(&declarator.id, declarator.type_annotation.as_deref()),
                 is_plain: false,
                 is_right: false,
             },

@@ -1,10 +1,12 @@
 /**
- * Writes `ESLINT-RULES-LICENSE`: the copyright notice of every ESLint package we ported rules from.
+ * Writes `ESLINT-RULES-LICENSE`: the copyright notice of every ESLint package we ported rules from,
+ * and `TSRS-LICENSE`: the license and notices of the type checker inside the binary.
  *
- * Run it after a change to `tasks/eslint_parity/originals.json`. The npm package ships the file,
- * because MIT and ISC ask to keep the notice in copies.
+ * Run it after a change to `tasks/eslint_parity/originals.json` or to the version of `tsrs`. The npm
+ * packages ship the files, because MIT, ISC and Apache-2.0 ask to keep the notice in copies.
  */
 import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { homedir } from "node:os";
 import { join } from "node:path";
 
 const ROOT = join(import.meta.dirname, "../..");
@@ -40,3 +42,14 @@ const notices = Object.entries(originals).map(([name, { version, license, repo }
 });
 writeFileSync(join(ROOT, "ESLINT-RULES-LICENSE"), `Rules in crates/oxc_linter/src/eslint_parity are Rust ports of rules from these packages.\nTheir tests are recorded in crates/oxc_linter/src/eslint_parity/cases.\n\n${notices.join("\n")}`);
 console.log(`${notices.length} notices`);
+
+// Every `tsrs` crate carries the same two files
+const version = readFileSync(join(ROOT, "Cargo.toml"), "utf8").match(/^tsrs_checker = "=(.+)"$/m)[1];
+const registry = join(process.env.CARGO_HOME ?? join(homedir(), ".cargo"), "registry/src");
+const crate = readdirSync(registry).map((index) => join(registry, index, `tsrs_checker-${version}`)).find(existsSync);
+if (!crate) throw new Error(`tsrs_checker ${version} is not in ${registry}, run cargo fetch first`);
+const [notice, license] = ["NOTICE", "LICENSE"].map((file) => readFileSync(join(crate, file), "utf8").trim());
+writeFileSync(
+  join(ROOT, "TSRS-LICENSE"),
+  `The oxlint binary contains the \`tsrs\` crates ${version} (https://github.com/oxc-project/tsrs).\ncrates/oxc_type_aware/src/engine.rs is a changed copy of one of their files.\n\n${"=".repeat(80)}\nNOTICE\n${"=".repeat(80)}\n\n${notice}\n\n${"=".repeat(80)}\nLICENSE\n${"=".repeat(80)}\n\n${license}\n`,
+);

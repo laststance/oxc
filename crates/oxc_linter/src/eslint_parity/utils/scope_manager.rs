@@ -17,7 +17,7 @@ use javascript_globals::GLOBALS;
 use rustc_hash::FxHashMap;
 use smallvec::SmallVec;
 
-use oxc_ast::ast::*;
+use oxc_ast::{AstKind, ast::*};
 use oxc_ast_visit::{Visit, walk};
 use oxc_index::{IndexVec, define_index_type};
 use oxc_semantic::NodeId;
@@ -25,7 +25,9 @@ use oxc_span::{GetSpan, Span};
 use oxc_syntax::scope::ScopeFlags;
 
 use crate::{
-    config::GlobalValue, context::LintContext, eslint_parity::utils::estree_nodes::is_module,
+    config::GlobalValue,
+    context::LintContext,
+    eslint_parity::utils::{estree::estree_span, estree_nodes::is_module},
 };
 
 define_index_type! {
@@ -216,8 +218,33 @@ impl<'a> ScopeManager<'a> {
         };
         builder.build(program);
         let mut manager = builder.manager;
+        // Only TypeScript code has names with a type annotation
+        if ctx.source_type().is_typescript() {
+            manager.widen_annotated_names(ctx);
+        }
         manager.add_configured_globals(ctx);
         manager
+    }
+
+    /// Makes the span of each declared name reach to the end of its type annotation, as in ESTree.
+    fn widen_annotated_names(&mut self, ctx: &LintContext<'a>) {
+        let widen = |identifier: &mut Identifier<'a>| {
+            let node = ctx.nodes().get_node(identifier.node);
+            if matches!(node.kind(), AstKind::BindingIdentifier(_)) {
+                identifier.span = estree_span(ctx, node);
+            }
+        };
+        for variable in &mut self.variables {
+            for (identifier, definition) in variable.identifiers.iter_mut().zip(&mut variable.defs)
+            {
+                widen(identifier);
+                definition.name = identifier.span;
+            }
+        }
+        // `let a: string = b` also writes to `a`, and that reference is the same node
+        for reference in &mut self.references {
+            widen(&mut reference.identifier);
+        }
     }
 
     pub fn global_scope(&self) -> &Scope<'a> {
@@ -950,8 +977,7 @@ impl<'a> Builder<'a> {
         function: NodeId,
     ) {
         if let Some(this) = this_param {
-            let identifier =
-                Identifier { name: "this", span: this.this_span, node: this.node_id() };
+            let identifier = Identifier { name: "this", span: this.span, node: this.node_id() };
             self.define(identifier, DefinitionKind::Parameter, function);
             self.visit_type_annotation(this.type_annotation.as_deref());
         }
@@ -1578,12 +1604,18 @@ impl<'a> Visit<'a> for Builder<'a> {
     }
 
     fn visit_ts_namespace_declaration(&mut self, module: &TSNamespaceDeclaration<'a>) {
-        self.define(binding(&module.id), DefinitionKind::TsModuleName, module.node_id());
-        self.visit_module(module.node_id(), |this| match &module.body {
-            TSNamespaceDeclarationBody::TSNamespaceDeclaration(module) => {
-                this.visit_ts_namespace_declaration(module);
-            }
-            TSNamespaceDeclarationBody::TSModuleBlock(body) => {
+        // `namespace A.B {}` is one node in ESTree, with one scope and no variable for a name
+        let is_qualified =
+            matches!(module.body, TSNamespaceDeclarationBody::TSNamespaceDeclaration(_));
+        if !is_qualified {
+            self.define(binding(&module.id), DefinitionKind::TsModuleName, module.node_id());
+        }
+        let mut body = &module.body;
+        while let TSNamespaceDeclarationBody::TSNamespaceDeclaration(inner) = body {
+            body = &inner.body;
+        }
+        self.visit_module(module.node_id(), |this| {
+            if let TSNamespaceDeclarationBody::TSModuleBlock(body) = body {
                 this.visit_statements(&body.body);
             }
         });

@@ -10,6 +10,7 @@ use rustc_hash::{FxBuildHasher, FxHashMap};
 
 use crate::{
     FixKind,
+    eslint_parity::DisableComments,
     fixer::{Fix, Message, PossibleFixes},
 };
 
@@ -342,6 +343,8 @@ pub struct DisableDirectives {
     used_disable_comments: RefCell<Vec<DisabledRule>>,
     /// Hash of the source text these directives were built from, if recorded
     source_hash: Option<u64>,
+    /// The same comments the way ESLint reads them. Only set if the config has an ESLint parity rule
+    like_eslint: Option<DisableComments>,
 }
 
 impl DisableDirectives {
@@ -369,6 +372,21 @@ impl DisableDirectives {
 
     pub fn contains(&self, rule_name: &str, span: Span) -> bool {
         self.matches_rule(rule_name, span, true)
+    }
+
+    /// Whether ESLint would hide a report that starts at `start`. ESLint parity rules use this.
+    ///
+    /// @param `plugin` - Name of the plugin in a config or in a diagnostic.
+    pub fn contains_like_eslint(&self, plugin: &str, rule_name: &str, start: u32) -> bool {
+        let Some(comments) = &self.like_eslint else {
+            return self.contains(rule_name, Span::empty(start));
+        };
+        let is_disabled = comments.contains(plugin, rule_name, start);
+        if is_disabled {
+            // Only for the report of unused comments
+            self.matches_rule(rule_name, Span::empty(start), true);
+        }
+        is_disabled
     }
 
     pub(crate) fn matches_rule(&self, rule_name: &str, span: Span, mark_used: bool) -> bool {
@@ -524,6 +542,8 @@ impl DisableDirectives {
 pub struct DisableDirectivesBuilder {
     /// Which directive prefixes should be recognized.
     respect_eslint_disable_directives: bool,
+    /// Whether an ESLint parity rule will ask.
+    has_eslint_parity_rules: bool,
     /// All the disabled rules with their corresponding covering spans
     intervals: Vec<Interval<u32, DisabledRule>>,
     /// Start of `eslint-disable` or `oxlint-disable`
@@ -540,6 +560,7 @@ impl DisableDirectivesBuilder {
     pub fn new() -> Self {
         Self {
             respect_eslint_disable_directives: true,
+            has_eslint_parity_rules: false,
             intervals: Vec::new(),
             disable_all_start: None,
             disable_start_map: FxHashMap::default(),
@@ -557,6 +578,12 @@ impl DisableDirectivesBuilder {
         self
     }
 
+    #[must_use]
+    pub fn with_eslint_parity_rules(mut self, has_eslint_parity_rules: bool) -> Self {
+        self.has_eslint_parity_rules = has_eslint_parity_rules;
+        self
+    }
+
     pub fn build(mut self, source_text: &str, comments: &[Comment]) -> DisableDirectives {
         self.build_impl(source_text, comments);
 
@@ -569,6 +596,9 @@ impl DisableDirectivesBuilder {
             unused_enable_comments: self.unused_enable_comments.into_boxed_slice(),
             used_disable_comments: RefCell::new(Vec::new()),
             source_hash: None,
+            like_eslint: self.has_eslint_parity_rules.then(|| {
+                DisableComments::new(source_text, comments, self.respect_eslint_disable_directives)
+            }),
         }
     }
 

@@ -10,12 +10,14 @@
     reason = "Replacing TryFrom<&str> would break existing callers of the linter API"
 )]
 
-use std::{path::Path, rc::Rc};
+use std::{path::Path, rc::Rc, sync::Arc};
 
 use oxc_allocator::{Allocator, AllocatorPool};
 use oxc_ast::ast_kind::AST_TYPE_MAX;
 use oxc_data_structures::box_macros::boxed_array;
+use oxc_diagnostics::OxcDiagnostic;
 use oxc_semantic::{AstNode, Semantic};
+use oxc_span::SourceType;
 
 // JS plugins are only supported on 64-bit little-endian platforms
 #[cfg(all(target_pointer_width = "64", target_endian = "little"))]
@@ -36,13 +38,11 @@ use oxc_ast::ast::{Comment, CommentContent, CommentKind, Program};
 #[cfg(all(target_pointer_width = "64", target_endian = "little"))]
 use oxc_ast_visit::utf8_to_utf16::Utf8ToUtf16;
 #[cfg(all(target_pointer_width = "64", target_endian = "little"))]
-use oxc_diagnostics::OxcDiagnostic;
-#[cfg(all(target_pointer_width = "64", target_endian = "little"))]
 use oxc_estree_tokens::update_tokens_as_js;
 #[cfg(all(target_pointer_width = "64", target_endian = "little"))]
 use oxc_parser::{Source, Token};
 #[cfg(all(target_pointer_width = "64", target_endian = "little"))]
-use oxc_span::{SourceType, Span};
+use oxc_span::Span;
 
 #[cfg(all(target_pointer_width = "64", target_endian = "little"))]
 use crate::external_linter::GlobalsAndEnvs;
@@ -66,6 +66,7 @@ mod service;
 mod suppression;
 pub(crate) mod timing;
 mod tsgolint;
+mod type_aware;
 mod utils;
 
 pub mod loader;
@@ -282,8 +283,12 @@ pub struct Linter {
     config: ConfigStore,
     external_linter: Option<ExternalLinter>,
     workspace_uri: Option<Box<str>>,
+    /// Folder that relative paths in rules start from.
+    cwd: Option<Arc<Path>>,
     /// Cached because every file asks for it.
     needs_tokens: bool,
+    /// Cached for the same reason.
+    has_eslint_parity_rules: bool,
 }
 
 impl Linter {
@@ -293,12 +298,28 @@ impl Linter {
         external_linter: Option<ExternalLinter>,
     ) -> Self {
         let needs_tokens = external_linter.is_some() || config.needs_tokens();
-        Self { options, config, external_linter, workspace_uri: None, needs_tokens }
+        let has_eslint_parity_rules = config.has_rule(RuleEnum::is_eslint_parity);
+        Self {
+            options,
+            config,
+            external_linter,
+            workspace_uri: None,
+            cwd: None,
+            needs_tokens,
+            has_eslint_parity_rules,
+        }
     }
 
     #[must_use]
     pub fn with_workspace_uri(mut self, workspace_uri: Option<&str>) -> Self {
         self.workspace_uri = workspace_uri.map(Box::from);
+        self
+    }
+
+    /// Sets the folder that rules get from `ctx.cwd()`. `Runtime::new` calls it for each run.
+    #[must_use]
+    pub(crate) fn with_cwd(mut self, cwd: &Path) -> Self {
+        self.cwd = Some(Arc::from(cwd));
         self
     }
 
@@ -340,6 +361,19 @@ impl Linter {
         self.config.eslint_parity()
     }
 
+    /// Whether rules run on a file in spite of these errors. Only `eslintParity` allows that, and
+    /// only where ESLint would lint the file too.
+    pub(crate) fn accepts_errors(&self, source_type: SourceType, errors: &[OxcDiagnostic]) -> bool {
+        self.eslint_parity()
+            && source_type.is_typescript()
+            && errors.iter().all(eslint_parity::is_accepted_by_typescript_eslint)
+    }
+
+    /// Whether a rule of the config reports what its ESLint original reports.
+    pub(crate) fn has_eslint_parity_rules(&self) -> bool {
+        self.has_eslint_parity_rules
+    }
+
     /// Whether the parser has to collect tokens, for JS plugins or for a rule that reads them.
     pub(crate) fn needs_tokens(&self) -> bool {
         self.needs_tokens
@@ -378,9 +412,10 @@ impl Linter {
         let mut timing_recorder = TIMINGS.then(|| RuleTimingRecorder::with_capacity(rules.len()));
 
         let mut host = ContextHost::new(path, context_sub_hosts, allocator, self.options, config)
-            .with_react_compiler_env_options(react_compiler_env_options);
+            .with_react_compiler_env_options(react_compiler_env_options)
+            .with_cwd(self.cwd.clone());
         if self.options.fix.is_some() && !self.options.with_ignore_fixes {
-            host.automatic_fix_rules = Some(std::sync::Arc::clone(&rules));
+            host.automatic_fix_rules = Some(Arc::clone(&rules));
         }
         let mut ctx_host = Rc::new(host);
 
@@ -414,7 +449,8 @@ impl Linter {
             let rules = rules
                 .iter()
                 .filter(|(rule, _)| {
-                    if rule.is_tsgolint_rule() {
+                    // The type-aware pass runs these
+                    if rule.is_tsgolint_rule() || rule.flags().contains(RuleFlags::NEEDS_TYPES) {
                         return false;
                     }
 
@@ -480,6 +516,8 @@ impl Linter {
                     diagnostics.truncate(current_diagnostic_index + optimized_diagnostics.len());
                 });
             }
+
+            ctx_host.drop_reports_of_used_variables();
 
             // If no next `<script>` block found, the complete file is finished linting
             if !ctx_host.next_sub_host() {
@@ -547,6 +585,35 @@ impl Linter {
             );
         }
         result
+    }
+
+    /// Runs the rules that read TypeScript types on one file.
+    ///
+    /// `TypeAwareLinter` calls it for each file once the types are known. Disable comments are not
+    /// applied here, because the regular pass collects them.
+    pub(crate) fn run_with_types<'a>(
+        &self,
+        path: &Path,
+        sub_host: ContextSubHost<'a>,
+        allocator: &'a Allocator,
+        types: &'a oxc_type_aware::TypeServices,
+    ) -> Vec<Message> {
+        let ResolvedLinterState { rules, config, .. } = self.config.resolve(path);
+        let host = ContextHost::new(path, vec![sub_host], allocator, self.options, config)
+            .with_types(types)
+            .with_cwd(self.cwd.clone());
+        let host = Rc::new(host);
+        let rules = rules
+            .iter()
+            .filter(|(rule, config)| {
+                rule.flags().contains(RuleFlags::NEEDS_TYPES)
+                    && config.severity.is_warn_deny()
+                    && rule.should_run(&host)
+            })
+            .map(|(rule, config)| (rule, Rc::clone(&host).spawn(rule, config.severity)))
+            .collect::<Vec<_>>();
+        execute_rules::<false>(&rules, host.semantic(), true, None);
+        host.take_diagnostics()
     }
 
     #[cfg(all(target_pointer_width = "64", target_endian = "little"))]
