@@ -402,6 +402,11 @@ pub trait RuleMeta {
 
     const PLUGIN: &'static str;
 
+    /// Second name that the ESLint original ships for the same rule, like `x-no-debugger`.
+    ///
+    /// Set via `alias = "..."` in `declare_oxc_lint!`. Codegen lists the rule under both names.
+    const ALIAS: Option<&'static str> = None;
+
     const CATEGORY: RuleCategory;
 
     /// Flags describing this rule's capabilities.

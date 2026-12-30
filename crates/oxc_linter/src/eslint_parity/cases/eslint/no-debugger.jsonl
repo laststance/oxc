@@ -1,2 +1,2 @@
-{"plugin":"eslint","rule":"no-debugger","code":"if (foo) debugger","options":[],"settings":{},"env":{},"globals":{},"path":"test.jsx","cross_module":false,"expected":[{"message":"Unexpected 'debugger' statement.","line":1,"column":10,"endLine":1,"endColumn":18}]}
-{"plugin":"eslint","rule":"no-debugger","code":"var test = { debugger: 1 }; test.debugger;","options":[],"settings":{},"env":{},"globals":{},"path":"test.jsx","cross_module":false,"expected":[]}
+{"plugin":"eslint","rule":"no-debugger","code":"if (foo) debugger","options":[],"settings":{},"env":{},"globals":{},"path":"test.mjs","cross_module":false,"expected":[{"message":"Unexpected 'debugger' statement.","line":1,"column":10,"endLine":1,"endColumn":18}]}
+{"plugin":"eslint","rule":"no-debugger","code":"var test = { debugger: 1 }; test.debugger;","options":[],"settings":{},"env":{},"globals":{},"path":"test.mjs","cross_module":false,"expected":[]}

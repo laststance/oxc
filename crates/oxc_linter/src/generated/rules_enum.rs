@@ -11790,26 +11790,34 @@ impl RuleEnum {
             Self::VueValidDefineOptions(_) => "vue",
             Self::VueValidDefineProps(_) => "vue",
             Self::VueValidNextTick(_) => "vue",
-            Self::EslintParityEslintGlobalRequire(_) => "eslint",
-            Self::EslintParityEslintHandleCallbackErr(_) => "eslint",
-            Self::EslintParityEslintNoBufferConstructor(_) => "eslint",
-            Self::EslintParityEslintNoCatchShadow(_) => "eslint",
-            Self::EslintParityEslintNoDebugger(_) => "eslint",
-            Self::EslintParityEslintNoDupeArgs(_) => "eslint",
-            Self::EslintParityEslintNoNativeReassign(_) => "eslint",
-            Self::EslintParityEslintNoNegatedInLhs(_) => "eslint",
-            Self::EslintParityEslintNoNewObject(_) => "eslint",
-            Self::EslintParityEslintNoNewRequire(_) => "eslint",
-            Self::EslintParityEslintNoNewSymbol(_) => "eslint",
-            Self::EslintParityEslintNoOctal(_) => "eslint",
-            Self::EslintParityEslintNoOctalEscape(_) => "eslint",
-            Self::EslintParityEslintNoPathConcat(_) => "eslint",
-            Self::EslintParityEslintNoProcessEnv(_) => "eslint",
-            Self::EslintParityEslintNoProcessExit(_) => "eslint",
-            Self::EslintParityEslintNoReturnAwait(_) => "eslint",
-            Self::EslintParityEslintNoSync(_) => "eslint",
-            Self::EslintParityEslintNoUndefInit(_) => "eslint",
-            Self::EslintParityEslintRestSpreadSpacing(_) => "eslint",
+            Self::EslintParityEslintGlobalRequire(_) => EslintParityEslintGlobalRequire::PLUGIN,
+            Self::EslintParityEslintHandleCallbackErr(_) => {
+                EslintParityEslintHandleCallbackErr::PLUGIN
+            }
+            Self::EslintParityEslintNoBufferConstructor(_) => {
+                EslintParityEslintNoBufferConstructor::PLUGIN
+            }
+            Self::EslintParityEslintNoCatchShadow(_) => EslintParityEslintNoCatchShadow::PLUGIN,
+            Self::EslintParityEslintNoDebugger(_) => EslintParityEslintNoDebugger::PLUGIN,
+            Self::EslintParityEslintNoDupeArgs(_) => EslintParityEslintNoDupeArgs::PLUGIN,
+            Self::EslintParityEslintNoNativeReassign(_) => {
+                EslintParityEslintNoNativeReassign::PLUGIN
+            }
+            Self::EslintParityEslintNoNegatedInLhs(_) => EslintParityEslintNoNegatedInLhs::PLUGIN,
+            Self::EslintParityEslintNoNewObject(_) => EslintParityEslintNoNewObject::PLUGIN,
+            Self::EslintParityEslintNoNewRequire(_) => EslintParityEslintNoNewRequire::PLUGIN,
+            Self::EslintParityEslintNoNewSymbol(_) => EslintParityEslintNoNewSymbol::PLUGIN,
+            Self::EslintParityEslintNoOctal(_) => EslintParityEslintNoOctal::PLUGIN,
+            Self::EslintParityEslintNoOctalEscape(_) => EslintParityEslintNoOctalEscape::PLUGIN,
+            Self::EslintParityEslintNoPathConcat(_) => EslintParityEslintNoPathConcat::PLUGIN,
+            Self::EslintParityEslintNoProcessEnv(_) => EslintParityEslintNoProcessEnv::PLUGIN,
+            Self::EslintParityEslintNoProcessExit(_) => EslintParityEslintNoProcessExit::PLUGIN,
+            Self::EslintParityEslintNoReturnAwait(_) => EslintParityEslintNoReturnAwait::PLUGIN,
+            Self::EslintParityEslintNoSync(_) => EslintParityEslintNoSync::PLUGIN,
+            Self::EslintParityEslintNoUndefInit(_) => EslintParityEslintNoUndefInit::PLUGIN,
+            Self::EslintParityEslintRestSpreadSpacing(_) => {
+                EslintParityEslintRestSpreadSpacing::PLUGIN
+            }
         }
     }
     pub fn from_configuration(

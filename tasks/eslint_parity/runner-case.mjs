@@ -20,9 +20,10 @@ const PLUGIN_NAMES = {
 };
 
 /** Picks a file name that makes Oxc parse the code the way the original's parser did. */
-function pathFor({ filename, language, code }) {
+function pathFor({ filename, language, code, expected }) {
   if (filename) return filename;
-  if (/typescript/.test(language.parser ?? "")) {
+  // `expected.typescript` marks a test that names another parser but holds TypeScript
+  if (/typescript/.test(language.parser ?? "") || expected?.typescript) {
     return language.jsx || /<\/|\/>/.test(code) ? "react.tsx" : "file.ts";
   }
   // ESLint puts a function scope around CommonJS files, and none around scripts
@@ -42,21 +43,32 @@ const globalsFor = (globals = {}) =>
   );
 
 /**
+ * Some originals change behavior with `languageOptions.ecmaVersion`, which Oxc does not have.
+ * Without this the Rust rule would be compared with a version that it was never told about.
+ */
+function settingsFor({ settings, language: { ecmaVersion } }) {
+  return typeof ecmaVersion === "number" ? { ...settings, languageOptions: { ecmaVersion } } : settings;
+}
+
+/**
  * @param name - npm name of the original plugin.
  * @param plugin - Folder name of its rules in `oxc_linter`.
  * @param testCase - A line from `out/expected/`.
  */
 export function toRunnerCase(name, plugin, testCase) {
+  const path = pathFor(testCase);
   return {
     plugin: PLUGIN_NAMES[plugin] ?? plugin,
     rule: testCase.rule,
     code: testCase.code,
     options: testCase.options,
-    settings: testCase.settings,
+    settings: settingsFor(testCase),
     env: testCase.language.env,
     globals: globalsFor(testCase.language.globals),
     cwd: testCase.cwd ?? join(import.meta.dirname, "originals", name.replace("/", "__")),
-    path: pathFor(testCase),
+    path,
+    // The TypeScript parser reads TypeScript in a `.js` file, Oxc has to be told
+    ...((/typescript/.test(testCase.language.parser ?? "") || testCase.expected?.typescript) && /\.[cm]?jsx?$/.test(path) && { typescript: true }),
     cross_module: plugin === "import",
   };
 }

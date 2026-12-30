@@ -1,5 +1,5 @@
 {
-  "eslint": {"plugin": "eslint", "version": "10.17.0", "license": "MIT", "repo": "eslint/eslint", "ref": "v10.17.0", "sparse": ["lib", "tests/lib/rules", "tests/fixtures", "conf"], "tests": ["tests/lib/rules/*.js"]},
+  "eslint": {"plugin": "eslint", "version": "10.17.0", "license": "MIT", "repo": "eslint/eslint", "ref": "v10.17.0", "sparse": ["lib", "tests/lib/rules", "tests/_utils", "tests/fixtures", "conf"], "tests": ["tests/lib/rules/*.js"]},
   "@typescript-eslint/eslint-plugin": {"plugin": "typescript", "version": "8.79.0", "license": "MIT", "repo": "typescript-eslint/typescript-eslint", "ref": "v8.79.0", "sparse": ["packages/eslint-plugin", "packages/rule-tester"], "tests": ["packages/eslint-plugin/tests/rules/**/*.test.ts"]},
   "@next/eslint-plugin-next": {"plugin": "nextjs", "version": "16.5.3", "license": "MIT", "repo": "vercel/next.js", "ref": "v16.5.3", "sparse": ["packages/eslint-plugin-next", "test/unit/eslint-plugin-next"], "tests": ["test/unit/eslint-plugin-next/*.test.ts"]},
   "eslint-plugin-react-hooks": {"plugin": "react", "version": "7.1.1", "license": "MIT", "repo": "facebook/react", "ref": "eslint-plugin-react-hooks@7.1.1", "sparse": ["packages/eslint-plugin-react-hooks"], "tests": ["packages/eslint-plugin-react-hooks/__tests__/*.{js,ts}"]},

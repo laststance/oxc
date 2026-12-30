@@ -128,6 +128,7 @@ for (const [name, original] of Object.entries(ORIGINALS)) {
   const { rules } = await loadRules(name);
   const cases = new Map();
   const quiet = [];
+  const lostCases = {};
   const unmatched = {};
   let recorded = 0;
   const queue = files.map((file, index) => ({ file, index }));
@@ -147,6 +148,8 @@ for (const [name, original] of Object.entries(ORIGINALS)) {
           problem = error.message;
         }
         const result = problem ? { cases: [], crash: problem.split("\n").slice(0, 3).join(" ") } : JSON.parse(readFileSync(outFile, "utf8"));
+        const lost = result.problems?.filter((problem) => problem.endsWith("without a string as code")).length ?? 0;
+        if (lost > 0) lostCases[job.file] = { lost, missing: result.missing };
         if (result.crash || result.cases.length === 0) quiet.push({ file: job.file, cases: result.cases.length, crash: result.crash, problems: result.problems?.slice(0, 2) });
         for (const { ruleHint, testName, ...testCase } of result.cases) {
           recorded++;
@@ -173,7 +176,7 @@ for (const [name, original] of Object.entries(ORIGINALS)) {
     if (first && first !== rule) aliases[rule] = first;
   }
   const covered = new Set(sorted.map((entry) => entry.rule));
-  report[name] = { files: files.length, recorded, unique: sorted.length, rules: Object.keys(rules).length, rulesWithCases: covered.size, rulesWithoutCases: Object.keys(rules).filter((rule) => !covered.has(rule) && !aliases[rule]), aliases, unmatched, quiet };
-  console.log(`${name.padEnd(50)} files ${String(files.length).padStart(4)}  recorded ${String(recorded).padStart(6)}  unique ${String(sorted.length).padStart(6)}  rules ${covered.size}+${Object.keys(aliases).length} alias/${Object.keys(rules).length}  quiet files ${quiet.length}`);
+  report[name] = { files: files.length, recorded, unique: sorted.length, rules: Object.keys(rules).length, rulesWithCases: covered.size, rulesWithoutCases: Object.keys(rules).filter((rule) => !covered.has(rule) && !aliases[rule]), aliases, unmatched, lostCases, quiet };
+  console.log(`${name.padEnd(50)} files ${String(files.length).padStart(4)}  recorded ${String(recorded).padStart(6)}  unique ${String(sorted.length).padStart(6)}  rules ${covered.size}+${Object.keys(aliases).length} alias/${Object.keys(rules).length}  quiet files ${quiet.length}  lost cases ${Object.values(lostCases).reduce((total, { lost }) => total + lost, 0)}`);
 }
 writeFileSync(join(ROOT, "out/record-report.json"), JSON.stringify(report, null, 2));
