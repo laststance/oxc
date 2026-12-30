@@ -251,6 +251,7 @@ pub(crate) mod nextjs {
 pub(crate) mod react_you_might_not_need_an_effect {
     pub mod no_derived_state;
     pub mod no_external_store_subscription;
+    pub mod no_pass_live_state_to_parent;
     pub mod no_reset_all_state_on_prop_change;
 }
 pub(crate) mod sort_keys_custom_order {

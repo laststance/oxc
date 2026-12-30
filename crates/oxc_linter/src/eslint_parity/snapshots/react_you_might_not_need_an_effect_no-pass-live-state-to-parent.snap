@@ -1,0 +1,20 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+9:11-9:26 Avoid passing live state to parents in an effect. Instead, lift `data` to the parent and pass it down to this component as a prop.
+8:13-8:35 Avoid passing live state to parents in an effect. Instead, lift `dataToSubmit` to the parent and pass it down to `Form` as a prop.
+7:13-7:37 Avoid passing live state to parents in an effect. Instead, lift `text` to the parent and pass it down to `Child` as a prop.
+4:21-4:32 Avoid passing live state to parents in an effect. Instead, return `s` from `useA`.
+4:47-4:64 Avoid passing live state to parents in an effect. Instead, return `s` from `useA`.
+5:37-5:52 Avoid passing live state to parents in an effect. Instead, return `s` from `useA`.
+5:54-5:74 Avoid passing live state to parents in an effect. Instead, return `s` from `useA`.
+6:11-6:33 Avoid passing live state to parents in an effect. Instead, lift `data` to the parent and pass it down to `Child` as a prop.
+7:13-7:38 Avoid passing live state to parents in an effect. Instead, lift `text` to the parent and pass it down to `Child` as a prop.
+6:13-6:32 Avoid passing live state to parents in an effect. Instead, lift `text` to the parent and pass it down to `Child` as a prop.
+7:13-7:32 Avoid passing live state to parents in an effect. Instead, lift `text` to the parent and pass it down to `Child` as a prop.
+11:21-11:114 Avoid passing live state to parents in an effect. Instead, lift `s` to the parent and pass it down to `A` as a prop.
+12:21-12:42 Avoid passing live state to parents in an effect. Instead, lift `s` to the parent and pass it down to `A` as a prop.
+6:13-6:32 Avoid passing live state to parents in an effect. Instead, lift `text` to the parent and pass it down to `Child` as a prop.
+6:13-6:32 Avoid passing live state to parents in an effect. Instead, lift `text` to the parent and pass it down to `Child` as a prop.
+7:13-7:35 Avoid passing live state to parents in an effect. Instead, lift `text` and `count` to the parent and pass it down to `Child` as a prop.
+6:13-6:32 Avoid passing live state to parents in an effect. Instead, return `text` from `useCustomHook`.
