@@ -7,5 +7,6 @@ pub mod ecma_regex;
 pub mod eslint_blocks;
 pub mod esquery;
 pub mod estree_nodes;
+pub mod laststance_react_next;
 pub mod node_ignore;
 pub mod scope_manager;

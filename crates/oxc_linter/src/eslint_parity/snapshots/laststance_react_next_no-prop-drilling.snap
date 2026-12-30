@@ -1,0 +1,41 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+9:30-9:43 Avoid forwarding the received prop "value" through two or more component levels. Read the value closer to its owner or use composition or state management.
+1:58-1:63 Avoid forwarding the received prop "v" through two or more component levels. Read the value closer to its owner or use composition or state management.
+1:58-1:63 Avoid forwarding the received prop "v" through two or more component levels. Read the value closer to its owner or use composition or state management.
+6:55-6:68 Avoid forwarding the received prop "value" through two or more component levels. Read the value closer to its owner or use composition or state management.
+6:30-6:40 Avoid forwarding the received prop "props" through two or more component levels. Read the value closer to its owner or use composition or state management.
+1:58-1:63 Avoid forwarding the received prop "v" through two or more component levels. Read the value closer to its owner or use composition or state management.
+1:58-1:63 Avoid forwarding the received prop "v" through two or more component levels. Read the value closer to its owner or use composition or state management.
+9:30-9:47 Avoid forwarding the received prop "user" through two or more component levels. Read the value closer to its owner or use composition or state management.
+6:30-6:47 Avoid forwarding the received prop "user" through two or more component levels. Read the value closer to its owner or use composition or state management.
+1:61-1:66 Avoid forwarding the received prop "x" through two or more component levels. Read the value closer to its owner or use composition or state management.
+1:58-1:63 Avoid forwarding the received prop "v" through two or more component levels. Read the value closer to its owner or use composition or state management.
+1:58-1:63 Avoid forwarding the received prop "v" through two or more component levels. Read the value closer to its owner or use composition or state management.
+1:58-1:63 Avoid forwarding the received prop "v" through two or more component levels. Read the value closer to its owner or use composition or state management.
+1:58-1:63 Avoid forwarding the received prop "v" through two or more component levels. Read the value closer to its owner or use composition or state management.
+1:68-1:74 Avoid forwarding the received prop "props" through two or more component levels. Read the value closer to its owner or use composition or state management.
+1:110-1:115 Avoid forwarding the received prop "x" through two or more component levels. Read the value closer to its owner or use composition or state management.
+1:58-1:63 Avoid forwarding the received prop "v" through two or more component levels. Read the value closer to its owner or use composition or state management.
+1:58-1:63 Avoid forwarding the received prop "v" through two or more component levels. Read the value closer to its owner or use composition or state management.
+6:31-6:44 Avoid forwarding the received prop "value" through two or more component levels. Read the value closer to its owner or use composition or state management.
+7:32-7:45 Avoid forwarding the received prop "value" through two or more component levels. Read the value closer to its owner or use composition or state management.
+1:58-1:63 Avoid forwarding the received prop "v" through two or more component levels. Read the value closer to its owner or use composition or state management.
+7:32-7:45 Avoid forwarding the received prop "value" through two or more component levels. Read the value closer to its owner or use composition or state management.
+7:30-7:43 Avoid forwarding the received prop "value" through two or more component levels. Read the value closer to its owner or use composition or state management.
+6:30-6:43 Avoid forwarding the received prop "value" through two or more component levels. Read the value closer to its owner or use composition or state management.
+9:35-9:48 Avoid forwarding the received prop "value" through two or more component levels. Read the value closer to its owner or use composition or state management.
+7:30-7:44 Avoid forwarding the received prop "props" through two or more component levels. Read the value closer to its owner or use composition or state management.
+6:30-6:43 Avoid forwarding the received prop "value" through two or more component levels. Read the value closer to its owner or use composition or state management.
+1:58-1:63 Avoid forwarding the received prop "v" through two or more component levels. Read the value closer to its owner or use composition or state management.
+1:58-1:63 Avoid forwarding the received prop "v" through two or more component levels. Read the value closer to its owner or use composition or state management.
+6:30-6:44 Avoid forwarding the received prop "props" through two or more component levels. Read the value closer to its owner or use composition or state management.
+1:58-1:63 Avoid forwarding the received prop "v" through two or more component levels. Read the value closer to its owner or use composition or state management.
+7:52-7:57 Avoid forwarding the received prop "value" through two or more component levels. Read the value closer to its owner or use composition or state management.
+7:30-7:52 Avoid forwarding the received prop "value" through two or more component levels. Read the value closer to its owner or use composition or state management.
+1:58-1:63 Avoid forwarding the received prop "v" through two or more component levels. Read the value closer to its owner or use composition or state management.
+1:58-1:63 Avoid forwarding the received prop "v" through two or more component levels. Read the value closer to its owner or use composition or state management.
+1:58-1:63 Avoid forwarding the received prop "v" through two or more component levels. Read the value closer to its owner or use composition or state management.
+6:30-6:63 Avoid forwarding the received prop "currentValue" through two or more component levels. Read the value closer to its owner or use composition or state management.
+1:37-1:45 Avoid forwarding the received prop "Comp" through two or more component levels. Read the value closer to its owner or use composition or state management.

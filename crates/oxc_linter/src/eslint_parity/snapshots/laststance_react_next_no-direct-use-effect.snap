@@ -1,0 +1,13 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+1:21-1:32 Component "App" should not call useEffect directly. Extract this effect into a well-named custom hook (e.g., useDataLoader or useSyncProfile).
+1:57-1:68 Component "Bar" should not call useEffect directly. Extract this effect into a well-named custom hook (e.g., useDataLoader or useSyncProfile).
+1:30-1:47 Component "This component" should not call useEffect directly. Extract this effect into a well-named custom hook (e.g., useDataLoader or useSyncProfile).
+5:11-5:40 Component "Page" should not call useEffect directly. Extract this effect into a well-named custom hook (e.g., useDataLoader or useSyncProfile).
+5:11-5:34 Component "This component" should not call useEffect directly. Extract this effect into a well-named custom hook (e.g., useDataLoader or useSyncProfile).
+1:36-1:50 Component "App" should not call useEffect directly. Extract this effect into a well-named custom hook (e.g., useDataLoader or useSyncProfile).
+1:52-1:65 Component "App" should not call useEffect directly. Extract this effect into a well-named custom hook (e.g., useDataLoader or useSyncProfile).
+1:42-1:53 Component "App" should not call useEffect directly. Extract this effect into a well-named custom hook (e.g., useDataLoader or useSyncProfile).
+1:19-1:30 Component "App" should not call useEffect directly. Extract this effect into a well-named custom hook (e.g., useDataLoader or useSyncProfile).
+5:11-7:17 Component "Component" should not call useEffect directly. Extract this effect into a well-named custom hook (e.g., useDataLoader or useSyncProfile).

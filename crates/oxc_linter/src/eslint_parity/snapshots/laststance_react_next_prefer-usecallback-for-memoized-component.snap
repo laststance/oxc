@@ -1,0 +1,14 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+5:36-5:64 Memoized component "MemoItem" receives a new inline function for prop "onClick". Wrap it with useCallback to keep the reference stable.
+7:36-7:44 Function "handle" passed to memoized component "MemoItem" via prop "onClick" is not wrapped in useCallback. Wrap it with useCallback to avoid breaking memoization.
+6:36-6:44 Function "handle" passed to memoized component "MemoItem" via prop "onClick" is not wrapped in useCallback. Wrap it with useCallback to avoid breaking memoization.
+5:36-5:46 Memoized component "MemoItem" receives a new inline function for prop "onHover". Wrap it with useCallback to keep the reference stable.
+6:59-6:65 Function "handle" passed to memoized component "MemoItem" via prop "onClick" is not wrapped in useCallback. Wrap it with useCallback to avoid breaking memoization.
+6:36-6:44 Function "handle" passed to memoized component "MemoItem" via prop "onClick" is not wrapped in useCallback. Wrap it with useCallback to avoid breaking memoization.
+1:100-1:103 Function "g" passed to memoized component "L" via prop "a" is not wrapped in useCallback. Wrap it with useCallback to avoid breaking memoization.
+1:53-1:58 Memoized component "L" receives a new inline function for prop "a". Wrap it with useCallback to keep the reference stable.
+1:63-1:77 Memoized component "L" receives a new inline function for prop "b". Wrap it with useCallback to keep the reference stable.
+7:36-7:44 Function "handle" passed to memoized component "MemoItem" via prop "onClick" is not wrapped in useCallback. Wrap it with useCallback to avoid breaking memoization.
+5:59-5:86 Memoized component "MemoItem" receives a new inline function for prop "onClick". Wrap it with useCallback to keep the reference stable.
