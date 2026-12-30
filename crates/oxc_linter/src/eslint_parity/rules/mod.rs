@@ -24,6 +24,7 @@ pub(crate) mod storybook {
     pub mod no_renderer_packages;
     pub mod no_stories_of;
     pub mod no_title_property_in_meta;
+    pub mod no_uninstalled_addons;
     pub mod prefer_pascal_case;
     pub mod static_csf_properties;
     pub mod story_exports;
