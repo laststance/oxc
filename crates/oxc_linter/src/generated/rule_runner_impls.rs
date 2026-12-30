@@ -6013,6 +6013,13 @@ impl RuleRunner for crate::eslint_parity::rules::eslint::switch_colon_spacing::S
     const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::Run;
 }
 
+impl RuleRunner
+    for crate::eslint_parity::rules::eslint::template_curly_spacing::TemplateCurlySpacing
+{
+    const NODE_TYPES: Option<&AstTypesBitset> = None;
+    const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::RunOnce;
+}
+
 impl RuleRunner for crate::eslint_parity::rules::eslint::yield_star_spacing::YieldStarSpacing {
     const NODE_TYPES: Option<&AstTypesBitset> =
         Some(&AstTypesBitset::from_types(&[AstType::YieldExpression]));

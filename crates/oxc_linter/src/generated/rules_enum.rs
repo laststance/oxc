@@ -30,6 +30,7 @@ pub use crate::eslint_parity::rules::eslint::space_before_blocks::SpaceBeforeBlo
 pub use crate::eslint_parity::rules::eslint::space_before_function_paren::SpaceBeforeFunctionParen as EslintParityEslintSpaceBeforeFunctionParen;
 pub use crate::eslint_parity::rules::eslint::space_infix_ops::SpaceInfixOps as EslintParityEslintSpaceInfixOps;
 pub use crate::eslint_parity::rules::eslint::switch_colon_spacing::SwitchColonSpacing as EslintParityEslintSwitchColonSpacing;
+pub use crate::eslint_parity::rules::eslint::template_curly_spacing::TemplateCurlySpacing as EslintParityEslintTemplateCurlySpacing;
 pub use crate::eslint_parity::rules::eslint::yield_star_spacing::YieldStarSpacing as EslintParityEslintYieldStarSpacing;
 #[cfg(feature = "ruledocs")]
 use crate::rule::RuleInfo;
@@ -1854,6 +1855,7 @@ pub enum RuleEnum {
     EslintParityEslintSpaceBeforeFunctionParen(EslintParityEslintSpaceBeforeFunctionParen),
     EslintParityEslintSpaceInfixOps(EslintParityEslintSpaceInfixOps),
     EslintParityEslintSwitchColonSpacing(EslintParityEslintSwitchColonSpacing),
+    EslintParityEslintTemplateCurlySpacing(EslintParityEslintTemplateCurlySpacing),
     EslintParityEslintYieldStarSpacing(EslintParityEslintYieldStarSpacing),
 }
 const IMPORT_CONSISTENT_TYPE_SPECIFIER_STYLE_ID: usize = 0usize;
@@ -2768,8 +2770,9 @@ const ESLINT_PARITY_ESLINT_SPACE_BEFORE_BLOCKS_ID: usize = 908usize;
 const ESLINT_PARITY_ESLINT_SPACE_BEFORE_FUNCTION_PAREN_ID: usize = 909usize;
 const ESLINT_PARITY_ESLINT_SPACE_INFIX_OPS_ID: usize = 910usize;
 const ESLINT_PARITY_ESLINT_SWITCH_COLON_SPACING_ID: usize = 911usize;
-const ESLINT_PARITY_ESLINT_YIELD_STAR_SPACING_ID: usize = 912usize;
-static RULE_NAMES: [&str; 913usize] = [
+const ESLINT_PARITY_ESLINT_TEMPLATE_CURLY_SPACING_ID: usize = 912usize;
+const ESLINT_PARITY_ESLINT_YIELD_STAR_SPACING_ID: usize = 913usize;
+static RULE_NAMES: [&str; 914usize] = [
     ImportConsistentTypeSpecifierStyle::NAME,
     ImportDefault::NAME,
     ImportExport::NAME,
@@ -3682,6 +3685,7 @@ static RULE_NAMES: [&str; 913usize] = [
     EslintParityEslintSpaceBeforeFunctionParen::NAME,
     EslintParityEslintSpaceInfixOps::NAME,
     EslintParityEslintSwitchColonSpacing::NAME,
+    EslintParityEslintTemplateCurlySpacing::NAME,
     EslintParityEslintYieldStarSpacing::NAME,
 ];
 impl RuleEnum {
@@ -4758,6 +4762,9 @@ impl RuleEnum {
             Self::EslintParityEslintSpaceInfixOps(_) => ESLINT_PARITY_ESLINT_SPACE_INFIX_OPS_ID,
             Self::EslintParityEslintSwitchColonSpacing(_) => {
                 ESLINT_PARITY_ESLINT_SWITCH_COLON_SPACING_ID
+            }
+            Self::EslintParityEslintTemplateCurlySpacing(_) => {
+                ESLINT_PARITY_ESLINT_TEMPLATE_CURLY_SPACING_ID
             }
             Self::EslintParityEslintYieldStarSpacing(_) => {
                 ESLINT_PARITY_ESLINT_YIELD_STAR_SPACING_ID
@@ -5891,6 +5898,9 @@ impl RuleEnum {
             Self::EslintParityEslintSwitchColonSpacing(_) => {
                 EslintParityEslintSwitchColonSpacing::CATEGORY
             }
+            Self::EslintParityEslintTemplateCurlySpacing(_) => {
+                EslintParityEslintTemplateCurlySpacing::CATEGORY
+            }
             Self::EslintParityEslintYieldStarSpacing(_) => {
                 EslintParityEslintYieldStarSpacing::CATEGORY
             }
@@ -6948,6 +6958,9 @@ impl RuleEnum {
             Self::EslintParityEslintSpaceInfixOps(_) => EslintParityEslintSpaceInfixOps::FIX,
             Self::EslintParityEslintSwitchColonSpacing(_) => {
                 EslintParityEslintSwitchColonSpacing::FIX
+            }
+            Self::EslintParityEslintTemplateCurlySpacing(_) => {
+                EslintParityEslintTemplateCurlySpacing::FIX
             }
             Self::EslintParityEslintYieldStarSpacing(_) => EslintParityEslintYieldStarSpacing::FIX,
         }
@@ -8322,6 +8335,9 @@ impl RuleEnum {
             }
             Self::EslintParityEslintSwitchColonSpacing(_) => {
                 EslintParityEslintSwitchColonSpacing::documentation()
+            }
+            Self::EslintParityEslintTemplateCurlySpacing(_) => {
+                EslintParityEslintTemplateCurlySpacing::documentation()
             }
             Self::EslintParityEslintYieldStarSpacing(_) => {
                 EslintParityEslintYieldStarSpacing::documentation()
@@ -10985,6 +11001,10 @@ impl RuleEnum {
                 EslintParityEslintSwitchColonSpacing::config_schema(generator)
                     .or_else(|| EslintParityEslintSwitchColonSpacing::schema(generator))
             }
+            Self::EslintParityEslintTemplateCurlySpacing(_) => {
+                EslintParityEslintTemplateCurlySpacing::config_schema(generator)
+                    .or_else(|| EslintParityEslintTemplateCurlySpacing::schema(generator))
+            }
             Self::EslintParityEslintYieldStarSpacing(_) => {
                 EslintParityEslintYieldStarSpacing::config_schema(generator)
                     .or_else(|| EslintParityEslintYieldStarSpacing::schema(generator))
@@ -11922,6 +11942,9 @@ impl RuleEnum {
             Self::EslintParityEslintSpaceInfixOps(_) => EslintParityEslintSpaceInfixOps::PLUGIN,
             Self::EslintParityEslintSwitchColonSpacing(_) => {
                 EslintParityEslintSwitchColonSpacing::PLUGIN
+            }
+            Self::EslintParityEslintTemplateCurlySpacing(_) => {
+                EslintParityEslintTemplateCurlySpacing::PLUGIN
             }
             Self::EslintParityEslintYieldStarSpacing(_) => {
                 EslintParityEslintYieldStarSpacing::PLUGIN
@@ -13115,6 +13138,11 @@ impl RuleEnum {
                     EslintParityEslintSwitchColonSpacing::from_configuration(value)?,
                 ))
             }
+            Self::EslintParityEslintTemplateCurlySpacing(_) => {
+                Ok(Self::EslintParityEslintTemplateCurlySpacing(
+                    EslintParityEslintTemplateCurlySpacing::from_configuration(value)?,
+                ))
+            }
             Self::EslintParityEslintYieldStarSpacing(_) => {
                 Ok(Self::EslintParityEslintYieldStarSpacing(
                     EslintParityEslintYieldStarSpacing::from_configuration(value)?,
@@ -14077,6 +14105,7 @@ impl RuleEnum {
             Self::EslintParityEslintSpaceBeforeFunctionParen(rule) => rule.run(node, ctx),
             Self::EslintParityEslintSpaceInfixOps(rule) => rule.run(node, ctx),
             Self::EslintParityEslintSwitchColonSpacing(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintTemplateCurlySpacing(rule) => rule.run(node, ctx),
             Self::EslintParityEslintYieldStarSpacing(rule) => rule.run(node, ctx),
         }
     }
@@ -15007,6 +15036,7 @@ impl RuleEnum {
             Self::EslintParityEslintSpaceBeforeFunctionParen(rule) => rule.run_once(ctx),
             Self::EslintParityEslintSpaceInfixOps(rule) => rule.run_once(ctx),
             Self::EslintParityEslintSwitchColonSpacing(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintTemplateCurlySpacing(rule) => rule.run_once(ctx),
             Self::EslintParityEslintYieldStarSpacing(rule) => rule.run_once(ctx),
         }
     }
@@ -15935,6 +15965,7 @@ impl RuleEnum {
             Self::EslintParityEslintSpaceBeforeFunctionParen(rule) => rule.should_run(ctx),
             Self::EslintParityEslintSpaceInfixOps(rule) => rule.should_run(ctx),
             Self::EslintParityEslintSwitchColonSpacing(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintTemplateCurlySpacing(rule) => rule.should_run(ctx),
             Self::EslintParityEslintYieldStarSpacing(rule) => rule.should_run(ctx),
         }
     }
@@ -17016,6 +17047,9 @@ impl RuleEnum {
             Self::EslintParityEslintSpaceInfixOps(_) => EslintParityEslintSpaceInfixOps::FLAGS,
             Self::EslintParityEslintSwitchColonSpacing(_) => {
                 EslintParityEslintSwitchColonSpacing::FLAGS
+            }
+            Self::EslintParityEslintTemplateCurlySpacing(_) => {
+                EslintParityEslintTemplateCurlySpacing::FLAGS
             }
             Self::EslintParityEslintYieldStarSpacing(_) => {
                 EslintParityEslintYieldStarSpacing::FLAGS
@@ -18155,6 +18189,9 @@ impl RuleEnum {
             Self::EslintParityEslintSwitchColonSpacing(_) => {
                 EslintParityEslintSwitchColonSpacing::VERSION
             }
+            Self::EslintParityEslintTemplateCurlySpacing(_) => {
+                EslintParityEslintTemplateCurlySpacing::VERSION
+            }
             Self::EslintParityEslintYieldStarSpacing(_) => {
                 EslintParityEslintYieldStarSpacing::VERSION
             }
@@ -19218,6 +19255,9 @@ impl RuleEnum {
             Self::EslintParityEslintSwitchColonSpacing(_) => {
                 EslintParityEslintSwitchColonSpacing::INFO
             }
+            Self::EslintParityEslintTemplateCurlySpacing(_) => {
+                EslintParityEslintTemplateCurlySpacing::INFO
+            }
             Self::EslintParityEslintYieldStarSpacing(_) => EslintParityEslintYieldStarSpacing::INFO,
         }
     }
@@ -20140,6 +20180,7 @@ impl RuleEnum {
             Self::EslintParityEslintSpaceBeforeFunctionParen(rule) => rule.types_info(),
             Self::EslintParityEslintSpaceInfixOps(rule) => rule.types_info(),
             Self::EslintParityEslintSwitchColonSpacing(rule) => rule.types_info(),
+            Self::EslintParityEslintTemplateCurlySpacing(rule) => rule.types_info(),
             Self::EslintParityEslintYieldStarSpacing(rule) => rule.types_info(),
         }
     }
@@ -21057,6 +21098,7 @@ impl RuleEnum {
             Self::EslintParityEslintSpaceBeforeFunctionParen(rule) => rule.run_info(),
             Self::EslintParityEslintSpaceInfixOps(rule) => rule.run_info(),
             Self::EslintParityEslintSwitchColonSpacing(rule) => rule.run_info(),
+            Self::EslintParityEslintTemplateCurlySpacing(rule) => rule.run_info(),
             Self::EslintParityEslintYieldStarSpacing(rule) => rule.run_info(),
         }
     }
@@ -22143,6 +22185,9 @@ pub static ESLINT_PARITY_RULES: std::sync::LazyLock<Vec<RuleEnum>> =
             RuleEnum::EslintParityEslintSpaceInfixOps(EslintParityEslintSpaceInfixOps::default()),
             RuleEnum::EslintParityEslintSwitchColonSpacing(
                 EslintParityEslintSwitchColonSpacing::default(),
+            ),
+            RuleEnum::EslintParityEslintTemplateCurlySpacing(
+                EslintParityEslintTemplateCurlySpacing::default(),
             ),
             RuleEnum::EslintParityEslintYieldStarSpacing(
                 EslintParityEslintYieldStarSpacing::default(),
