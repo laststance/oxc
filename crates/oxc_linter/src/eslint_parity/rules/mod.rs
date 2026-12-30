@@ -21,6 +21,7 @@ pub(crate) mod eslint_react {
     pub mod no_context_provider;
     pub mod no_create_ref;
     pub mod no_direct_mutation_state;
+    pub mod no_duplicate_key;
     pub mod no_forward_ref;
     pub mod no_missing_component_display_name;
     pub mod no_missing_context_display_name;
