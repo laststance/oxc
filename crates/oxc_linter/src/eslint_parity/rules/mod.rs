@@ -7,4 +7,5 @@ pub(crate) mod eslint {
 }
 pub(crate) mod eslint_react {
     pub mod no_children_count;
+    pub mod no_children_for_each;
 }
