@@ -3,6 +3,7 @@
 
 pub(crate) mod eslint {
     pub mod no_buffer_constructor;
+    pub mod no_catch_shadow;
     pub mod no_debugger;
     pub mod no_negated_in_lhs;
     pub mod no_new_object;
