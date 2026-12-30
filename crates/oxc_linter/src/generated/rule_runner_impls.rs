@@ -5861,6 +5861,18 @@ impl RuleRunner
 }
 
 impl RuleRunner
+    for crate::eslint_parity::rules::browser_security::no_permissive_cors::NoPermissiveCors
+{
+    const NODE_TYPES: Option<&AstTypesBitset> = Some(&AstTypesBitset::from_types(&[
+        AstType::BindingProperty,
+        AstType::CallExpression,
+        AstType::ObjectMethodProperty,
+        AstType::ObjectProperty,
+    ]));
+    const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::Run;
+}
+
+impl RuleRunner
     for crate::eslint_parity::rules::browser_security::no_sensitive_cookie_js::NoSensitiveCookieJs
 {
     const NODE_TYPES: Option<&AstTypesBitset> =
