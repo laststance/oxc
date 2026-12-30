@@ -1,0 +1,2 @@
+{"plugin":"sort-keys-custom-order","rule":"export-object-keys","code":"export {b,a,c}","options":[],"settings":{},"env":{},"globals":{},"path":"file.ts","cross_module":false,"expected":[{"message":"Expected export object keys to be in correct order. 'a' should be before 'b'.","line":1,"column":11,"endLine":1,"endColumn":12,"fixed":"export {a,b,c}"}]}
+{"plugin":"sort-keys-custom-order","rule":"export-object-keys","code":"export {a,b,c}","options":[],"settings":{},"env":{},"globals":{},"path":"file.ts","cross_module":false,"expected":[]}

@@ -13,6 +13,7 @@ pub use crate::eslint_parity::rules::expo::no_dynamic_env_var::NoDynamicEnvVar a
 pub use crate::eslint_parity::rules::expo::no_env_var_destructuring::NoEnvVarDestructuring as EslintParityExpoNoEnvVarDestructuring;
 pub use crate::eslint_parity::rules::expo::prefer_box_shadow::PreferBoxShadow as EslintParityExpoPreferBoxShadow;
 pub use crate::eslint_parity::rules::expo::use_dom_exports::UseDomExports as EslintParityExpoUseDomExports;
+pub use crate::eslint_parity::rules::sort_keys_custom_order::export_object_keys::ExportObjectKeys as EslintParitySortKeysCustomOrderExportObjectKeys;
 pub use crate::eslint_parity::rules::sort_keys_custom_order::import_object_keys::ImportObjectKeys as EslintParitySortKeysCustomOrderImportObjectKeys;
 pub use crate::eslint_parity::rules::sort_keys_custom_order::object_keys::ObjectKeys as EslintParitySortKeysCustomOrderObjectKeys;
 pub use crate::eslint_parity::rules::sort_keys_custom_order::type_keys::TypeKeys as EslintParitySortKeysCustomOrderTypeKeys;
@@ -1838,6 +1839,9 @@ pub enum RuleEnum {
     EslintParityExpoNoEnvVarDestructuring(EslintParityExpoNoEnvVarDestructuring),
     EslintParityExpoPreferBoxShadow(EslintParityExpoPreferBoxShadow),
     EslintParityExpoUseDomExports(EslintParityExpoUseDomExports),
+    EslintParitySortKeysCustomOrderExportObjectKeys(
+        EslintParitySortKeysCustomOrderExportObjectKeys,
+    ),
     EslintParitySortKeysCustomOrderImportObjectKeys(
         EslintParitySortKeysCustomOrderImportObjectKeys,
     ),
@@ -2757,26 +2761,27 @@ const ESLINT_PARITY_EXPO_NO_DYNAMIC_ENV_VAR_ID: usize = 891usize;
 const ESLINT_PARITY_EXPO_NO_ENV_VAR_DESTRUCTURING_ID: usize = 892usize;
 const ESLINT_PARITY_EXPO_PREFER_BOX_SHADOW_ID: usize = 893usize;
 const ESLINT_PARITY_EXPO_USE_DOM_EXPORTS_ID: usize = 894usize;
-const ESLINT_PARITY_SORT_KEYS_CUSTOM_ORDER_IMPORT_OBJECT_KEYS_ID: usize = 895usize;
-const ESLINT_PARITY_SORT_KEYS_CUSTOM_ORDER_OBJECT_KEYS_ID: usize = 896usize;
-const ESLINT_PARITY_SORT_KEYS_CUSTOM_ORDER_TYPE_KEYS_ID: usize = 897usize;
-const ESLINT_PARITY_SORT_KEYS_FIX_SORT_KEYS_FIX_ID: usize = 898usize;
-const ESLINT_PARITY_STORYBOOK_CONTEXT_IN_PLAY_FUNCTION_ID: usize = 899usize;
-const ESLINT_PARITY_STORYBOOK_CSF_COMPONENT_ID: usize = 900usize;
-const ESLINT_PARITY_STORYBOOK_DEFAULT_EXPORTS_ID: usize = 901usize;
-const ESLINT_PARITY_STORYBOOK_HIERARCHY_SEPARATOR_ID: usize = 902usize;
-const ESLINT_PARITY_STORYBOOK_META_SATISFIES_TYPE_ID: usize = 903usize;
-const ESLINT_PARITY_STORYBOOK_NO_REDUNDANT_STORY_NAME_ID: usize = 904usize;
-const ESLINT_PARITY_STORYBOOK_NO_RENDERER_PACKAGES_ID: usize = 905usize;
-const ESLINT_PARITY_STORYBOOK_NO_STORIES_OF_ID: usize = 906usize;
-const ESLINT_PARITY_STORYBOOK_NO_TITLE_PROPERTY_IN_META_ID: usize = 907usize;
-const ESLINT_PARITY_STORYBOOK_NO_UNINSTALLED_ADDONS_ID: usize = 908usize;
-const ESLINT_PARITY_STORYBOOK_PREFER_PASCAL_CASE_ID: usize = 909usize;
-const ESLINT_PARITY_STORYBOOK_STATIC_CSF_PROPERTIES_ID: usize = 910usize;
-const ESLINT_PARITY_STORYBOOK_STORY_EXPORTS_ID: usize = 911usize;
-const ESLINT_PARITY_STORYBOOK_USE_STORYBOOK_EXPECT_ID: usize = 912usize;
-const ESLINT_PARITY_STORYBOOK_USE_STORYBOOK_TESTING_LIBRARY_ID: usize = 913usize;
-static RULE_NAMES: [&str; 914usize] = [
+const ESLINT_PARITY_SORT_KEYS_CUSTOM_ORDER_EXPORT_OBJECT_KEYS_ID: usize = 895usize;
+const ESLINT_PARITY_SORT_KEYS_CUSTOM_ORDER_IMPORT_OBJECT_KEYS_ID: usize = 896usize;
+const ESLINT_PARITY_SORT_KEYS_CUSTOM_ORDER_OBJECT_KEYS_ID: usize = 897usize;
+const ESLINT_PARITY_SORT_KEYS_CUSTOM_ORDER_TYPE_KEYS_ID: usize = 898usize;
+const ESLINT_PARITY_SORT_KEYS_FIX_SORT_KEYS_FIX_ID: usize = 899usize;
+const ESLINT_PARITY_STORYBOOK_CONTEXT_IN_PLAY_FUNCTION_ID: usize = 900usize;
+const ESLINT_PARITY_STORYBOOK_CSF_COMPONENT_ID: usize = 901usize;
+const ESLINT_PARITY_STORYBOOK_DEFAULT_EXPORTS_ID: usize = 902usize;
+const ESLINT_PARITY_STORYBOOK_HIERARCHY_SEPARATOR_ID: usize = 903usize;
+const ESLINT_PARITY_STORYBOOK_META_SATISFIES_TYPE_ID: usize = 904usize;
+const ESLINT_PARITY_STORYBOOK_NO_REDUNDANT_STORY_NAME_ID: usize = 905usize;
+const ESLINT_PARITY_STORYBOOK_NO_RENDERER_PACKAGES_ID: usize = 906usize;
+const ESLINT_PARITY_STORYBOOK_NO_STORIES_OF_ID: usize = 907usize;
+const ESLINT_PARITY_STORYBOOK_NO_TITLE_PROPERTY_IN_META_ID: usize = 908usize;
+const ESLINT_PARITY_STORYBOOK_NO_UNINSTALLED_ADDONS_ID: usize = 909usize;
+const ESLINT_PARITY_STORYBOOK_PREFER_PASCAL_CASE_ID: usize = 910usize;
+const ESLINT_PARITY_STORYBOOK_STATIC_CSF_PROPERTIES_ID: usize = 911usize;
+const ESLINT_PARITY_STORYBOOK_STORY_EXPORTS_ID: usize = 912usize;
+const ESLINT_PARITY_STORYBOOK_USE_STORYBOOK_EXPECT_ID: usize = 913usize;
+const ESLINT_PARITY_STORYBOOK_USE_STORYBOOK_TESTING_LIBRARY_ID: usize = 914usize;
+static RULE_NAMES: [&str; 915usize] = [
     ImportConsistentTypeSpecifierStyle::NAME,
     ImportDefault::NAME,
     ImportExport::NAME,
@@ -3672,6 +3677,7 @@ static RULE_NAMES: [&str; 914usize] = [
     EslintParityExpoNoEnvVarDestructuring::NAME,
     EslintParityExpoPreferBoxShadow::NAME,
     EslintParityExpoUseDomExports::NAME,
+    EslintParitySortKeysCustomOrderExportObjectKeys::NAME,
     EslintParitySortKeysCustomOrderImportObjectKeys::NAME,
     EslintParitySortKeysCustomOrderObjectKeys::NAME,
     EslintParitySortKeysCustomOrderTypeKeys::NAME,
@@ -4736,6 +4742,9 @@ impl RuleEnum {
             }
             Self::EslintParityExpoPreferBoxShadow(_) => ESLINT_PARITY_EXPO_PREFER_BOX_SHADOW_ID,
             Self::EslintParityExpoUseDomExports(_) => ESLINT_PARITY_EXPO_USE_DOM_EXPORTS_ID,
+            Self::EslintParitySortKeysCustomOrderExportObjectKeys(_) => {
+                ESLINT_PARITY_SORT_KEYS_CUSTOM_ORDER_EXPORT_OBJECT_KEYS_ID
+            }
             Self::EslintParitySortKeysCustomOrderImportObjectKeys(_) => {
                 ESLINT_PARITY_SORT_KEYS_CUSTOM_ORDER_IMPORT_OBJECT_KEYS_ID
             }
@@ -5883,6 +5892,9 @@ impl RuleEnum {
             }
             Self::EslintParityExpoPreferBoxShadow(_) => EslintParityExpoPreferBoxShadow::CATEGORY,
             Self::EslintParityExpoUseDomExports(_) => EslintParityExpoUseDomExports::CATEGORY,
+            Self::EslintParitySortKeysCustomOrderExportObjectKeys(_) => {
+                EslintParitySortKeysCustomOrderExportObjectKeys::CATEGORY
+            }
             Self::EslintParitySortKeysCustomOrderImportObjectKeys(_) => {
                 EslintParitySortKeysCustomOrderImportObjectKeys::CATEGORY
             }
@@ -6964,6 +6976,9 @@ impl RuleEnum {
             }
             Self::EslintParityExpoPreferBoxShadow(_) => EslintParityExpoPreferBoxShadow::FIX,
             Self::EslintParityExpoUseDomExports(_) => EslintParityExpoUseDomExports::FIX,
+            Self::EslintParitySortKeysCustomOrderExportObjectKeys(_) => {
+                EslintParitySortKeysCustomOrderExportObjectKeys::FIX
+            }
             Self::EslintParitySortKeysCustomOrderImportObjectKeys(_) => {
                 EslintParitySortKeysCustomOrderImportObjectKeys::FIX
             }
@@ -8340,6 +8355,9 @@ impl RuleEnum {
             }
             Self::EslintParityExpoUseDomExports(_) => {
                 EslintParityExpoUseDomExports::documentation()
+            }
+            Self::EslintParitySortKeysCustomOrderExportObjectKeys(_) => {
+                EslintParitySortKeysCustomOrderExportObjectKeys::documentation()
             }
             Self::EslintParitySortKeysCustomOrderImportObjectKeys(_) => {
                 EslintParitySortKeysCustomOrderImportObjectKeys::documentation()
@@ -10991,6 +11009,10 @@ impl RuleEnum {
                 EslintParityExpoUseDomExports::config_schema(generator)
                     .or_else(|| EslintParityExpoUseDomExports::schema(generator))
             }
+            Self::EslintParitySortKeysCustomOrderExportObjectKeys(_) => {
+                EslintParitySortKeysCustomOrderExportObjectKeys::config_schema(generator)
+                    .or_else(|| EslintParitySortKeysCustomOrderExportObjectKeys::schema(generator))
+            }
             Self::EslintParitySortKeysCustomOrderImportObjectKeys(_) => {
                 EslintParitySortKeysCustomOrderImportObjectKeys::config_schema(generator)
                     .or_else(|| EslintParitySortKeysCustomOrderImportObjectKeys::schema(generator))
@@ -11970,6 +11992,9 @@ impl RuleEnum {
             }
             Self::EslintParityExpoPreferBoxShadow(_) => EslintParityExpoPreferBoxShadow::PLUGIN,
             Self::EslintParityExpoUseDomExports(_) => EslintParityExpoUseDomExports::PLUGIN,
+            Self::EslintParitySortKeysCustomOrderExportObjectKeys(_) => {
+                EslintParitySortKeysCustomOrderExportObjectKeys::PLUGIN
+            }
             Self::EslintParitySortKeysCustomOrderImportObjectKeys(_) => {
                 EslintParitySortKeysCustomOrderImportObjectKeys::PLUGIN
             }
@@ -13140,6 +13165,11 @@ impl RuleEnum {
                     EslintParityEslintRestSpreadSpacing::from_configuration(value)?,
                 ))
             }
+            Self::EslintParitySortKeysCustomOrderExportObjectKeys(_) => {
+                Ok(Self::EslintParitySortKeysCustomOrderExportObjectKeys(
+                    EslintParitySortKeysCustomOrderExportObjectKeys::from_configuration(value)?,
+                ))
+            }
             Self::EslintParitySortKeysCustomOrderImportObjectKeys(_) => {
                 Ok(Self::EslintParitySortKeysCustomOrderImportObjectKeys(
                     EslintParitySortKeysCustomOrderImportObjectKeys::from_configuration(value)?,
@@ -14105,6 +14135,7 @@ impl RuleEnum {
             Self::EslintParityExpoNoEnvVarDestructuring(rule) => rule.run(node, ctx),
             Self::EslintParityExpoPreferBoxShadow(rule) => rule.run(node, ctx),
             Self::EslintParityExpoUseDomExports(rule) => rule.run(node, ctx),
+            Self::EslintParitySortKeysCustomOrderExportObjectKeys(rule) => rule.run(node, ctx),
             Self::EslintParitySortKeysCustomOrderImportObjectKeys(rule) => rule.run(node, ctx),
             Self::EslintParitySortKeysCustomOrderObjectKeys(rule) => rule.run(node, ctx),
             Self::EslintParitySortKeysCustomOrderTypeKeys(rule) => rule.run(node, ctx),
@@ -15036,6 +15067,7 @@ impl RuleEnum {
             Self::EslintParityExpoNoEnvVarDestructuring(rule) => rule.run_once(ctx),
             Self::EslintParityExpoPreferBoxShadow(rule) => rule.run_once(ctx),
             Self::EslintParityExpoUseDomExports(rule) => rule.run_once(ctx),
+            Self::EslintParitySortKeysCustomOrderExportObjectKeys(rule) => rule.run_once(ctx),
             Self::EslintParitySortKeysCustomOrderImportObjectKeys(rule) => rule.run_once(ctx),
             Self::EslintParitySortKeysCustomOrderObjectKeys(rule) => rule.run_once(ctx),
             Self::EslintParitySortKeysCustomOrderTypeKeys(rule) => rule.run_once(ctx),
@@ -15965,6 +15997,7 @@ impl RuleEnum {
             Self::EslintParityExpoNoEnvVarDestructuring(rule) => rule.should_run(ctx),
             Self::EslintParityExpoPreferBoxShadow(rule) => rule.should_run(ctx),
             Self::EslintParityExpoUseDomExports(rule) => rule.should_run(ctx),
+            Self::EslintParitySortKeysCustomOrderExportObjectKeys(rule) => rule.should_run(ctx),
             Self::EslintParitySortKeysCustomOrderImportObjectKeys(rule) => rule.should_run(ctx),
             Self::EslintParitySortKeysCustomOrderObjectKeys(rule) => rule.should_run(ctx),
             Self::EslintParitySortKeysCustomOrderTypeKeys(rule) => rule.should_run(ctx),
@@ -17034,6 +17067,9 @@ impl RuleEnum {
             }
             Self::EslintParityExpoPreferBoxShadow(_) => EslintParityExpoPreferBoxShadow::FLAGS,
             Self::EslintParityExpoUseDomExports(_) => EslintParityExpoUseDomExports::FLAGS,
+            Self::EslintParitySortKeysCustomOrderExportObjectKeys(_) => {
+                EslintParitySortKeysCustomOrderExportObjectKeys::FLAGS
+            }
             Self::EslintParitySortKeysCustomOrderImportObjectKeys(_) => {
                 EslintParitySortKeysCustomOrderImportObjectKeys::FLAGS
             }
@@ -18187,6 +18223,9 @@ impl RuleEnum {
             }
             Self::EslintParityExpoPreferBoxShadow(_) => EslintParityExpoPreferBoxShadow::VERSION,
             Self::EslintParityExpoUseDomExports(_) => EslintParityExpoUseDomExports::VERSION,
+            Self::EslintParitySortKeysCustomOrderExportObjectKeys(_) => {
+                EslintParitySortKeysCustomOrderExportObjectKeys::VERSION
+            }
             Self::EslintParitySortKeysCustomOrderImportObjectKeys(_) => {
                 EslintParitySortKeysCustomOrderImportObjectKeys::VERSION
             }
@@ -19273,6 +19312,9 @@ impl RuleEnum {
             }
             Self::EslintParityExpoPreferBoxShadow(_) => EslintParityExpoPreferBoxShadow::INFO,
             Self::EslintParityExpoUseDomExports(_) => EslintParityExpoUseDomExports::INFO,
+            Self::EslintParitySortKeysCustomOrderExportObjectKeys(_) => {
+                EslintParitySortKeysCustomOrderExportObjectKeys::INFO
+            }
             Self::EslintParitySortKeysCustomOrderImportObjectKeys(_) => {
                 EslintParitySortKeysCustomOrderImportObjectKeys::INFO
             }
@@ -20226,6 +20268,7 @@ impl RuleEnum {
             Self::EslintParityExpoNoEnvVarDestructuring(rule) => rule.types_info(),
             Self::EslintParityExpoPreferBoxShadow(rule) => rule.types_info(),
             Self::EslintParityExpoUseDomExports(rule) => rule.types_info(),
+            Self::EslintParitySortKeysCustomOrderExportObjectKeys(rule) => rule.types_info(),
             Self::EslintParitySortKeysCustomOrderImportObjectKeys(rule) => rule.types_info(),
             Self::EslintParitySortKeysCustomOrderObjectKeys(rule) => rule.types_info(),
             Self::EslintParitySortKeysCustomOrderTypeKeys(rule) => rule.types_info(),
@@ -21144,6 +21187,7 @@ impl RuleEnum {
             Self::EslintParityExpoNoEnvVarDestructuring(rule) => rule.run_info(),
             Self::EslintParityExpoPreferBoxShadow(rule) => rule.run_info(),
             Self::EslintParityExpoUseDomExports(rule) => rule.run_info(),
+            Self::EslintParitySortKeysCustomOrderExportObjectKeys(rule) => rule.run_info(),
             Self::EslintParitySortKeysCustomOrderImportObjectKeys(rule) => rule.run_info(),
             Self::EslintParitySortKeysCustomOrderObjectKeys(rule) => rule.run_info(),
             Self::EslintParitySortKeysCustomOrderTypeKeys(rule) => rule.run_info(),
@@ -22216,6 +22260,9 @@ pub static ESLINT_PARITY_RULES: std::sync::LazyLock<Vec<RuleEnum>> =
             ),
             RuleEnum::EslintParityExpoPreferBoxShadow(EslintParityExpoPreferBoxShadow::default()),
             RuleEnum::EslintParityExpoUseDomExports(EslintParityExpoUseDomExports::default()),
+            RuleEnum::EslintParitySortKeysCustomOrderExportObjectKeys(
+                EslintParitySortKeysCustomOrderExportObjectKeys::default(),
+            ),
             RuleEnum::EslintParitySortKeysCustomOrderImportObjectKeys(
                 EslintParitySortKeysCustomOrderImportObjectKeys::default(),
             ),
