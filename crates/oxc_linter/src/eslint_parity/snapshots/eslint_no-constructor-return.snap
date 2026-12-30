@@ -1,0 +1,5 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+1:27-1:36 Unexpected return statement in constructor.
+1:38-1:47 Unexpected return statement in constructor.
