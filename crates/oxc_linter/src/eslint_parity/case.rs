@@ -147,7 +147,10 @@ impl<'c> Positions<'c> {
     fn at(&self, offset: u32) -> (u32, u32) {
         let offset = (offset as usize).min(self.code.len());
         let line = self.line_starts.partition_point(|start| *start <= offset) - 1;
-        let column = self.code[self.line_starts[line]..offset].encode_utf16().count();
+        let line_text = &self.code[self.line_starts[line]..offset];
+        // ESLint counts from behind the byte order mark
+        let line_text = line_text.strip_prefix('\u{feff}').unwrap_or(line_text);
+        let column = line_text.encode_utf16().count();
         (u32::try_from(line).unwrap() + 1, u32::try_from(column).unwrap() + 1)
     }
 }
