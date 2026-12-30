@@ -1,0 +1,30 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+1:6-1:7 Use an `interface` instead of a `type`.
+1:6-1:7 Use an `interface` instead of a `type`.
+3:13-3:18 Use a `type` instead of an `interface`.
+2:13-2:14 Use an `interface` instead of a `type`.
+1:11-1:12 Use a `type` instead of an `interface`.
+3:13-3:18 Use a `type` instead of an `interface`.
+3:13-3:18 Use a `type` instead of an `interface`.
+2:26-2:30 Use a `type` instead of an `interface`.
+1:11-1:12 Use a `type` instead of an `interface`.
+2:6-2:9 Use an `interface` instead of a `type`.
+4:15-4:18 Use a `type` instead of an `interface`.
+2:18-2:19 Use a `type` instead of an `interface`.
+2:6-2:9 Use an `interface` instead of a `type`.
+2:6-2:9 Use an `interface` instead of a `type`.
+2:6-2:9 Use an `interface` instead of a `type`.
+1:6-1:7 Use an `interface` instead of a `type`.
+1:6-1:9 Use an `interface` instead of a `type`.
+2:6-2:9 Use an `interface` instead of a `type`.
+2:6-2:9 Use an `interface` instead of a `type`.
+1:6-1:9 Use an `interface` instead of a `type`.
+1:11-1:12 Use a `type` instead of an `interface`.
+2:6-2:9 Use an `interface` instead of a `type`.
+1:11-1:12 Use a `type` instead of an `interface`.
+1:11-1:12 Use a `type` instead of an `interface`.
+2:21-2:25 Use an `interface` instead of a `type`.
+2:26-2:30 Use a `type` instead of an `interface`.
+1:6-1:7 Use an `interface` instead of a `type`.

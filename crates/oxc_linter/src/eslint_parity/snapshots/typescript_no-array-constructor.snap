@@ -1,0 +1,16 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+1:1-1:17 The array literal notation [] is preferable.
+1:1-1:8 The array literal notation [] is preferable.
+1:1-1:15 The array literal notation [] is preferable.
+1:1-1:19 The array literal notation [] is preferable.
+1:1-1:12 The array literal notation [] is preferable.
+1:1-1:14 The array literal notation [] is preferable.
+1:17-1:62 The array literal notation [] is preferable.
+1:1-1:16 The array literal notation [] is preferable.
+2:17-6:2 The array literal notation [] is preferable.
+1:1-1:10 The array literal notation [] is preferable.
+1:1-1:12 The array literal notation [] is preferable.
+2:1-2:19 The array literal notation [] is preferable.
+1:17-1:58 The array literal notation [] is preferable.

@@ -1,0 +1,34 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+1:23-1:26 Variable 'foo' should be initialized on declaration.
+1:5-1:15 Variable 'foo' should not be initialized on declaration.
+4:7-4:10 Variable 'bar' should be initialized on declaration.
+1:5-1:20 Variable 'foo' should not be initialized on declaration.
+2:5-2:8 Variable 'foo' should be initialized on declaration.
+1:5-1:8 Variable 'arr' should be initialized on declaration.
+5:7-5:12 Variable 'c' should not be initialized on declaration.
+3:9-3:12 Variable 'foo' should be initialized on declaration.
+4:3-4:6 Variable 'baz' should be initialized on declaration.
+5:9-5:12 Variable 'bar' should be initialized on declaration.
+1:5-1:8 Variable 'foo' should be initialized on declaration.
+3:3-3:10 Variable 'bar' should not be initialized on declaration.
+1:5-1:6 Variable 'a' should be initialized on declaration.
+5:7-5:8 Variable 'c' should be initialized on declaration.
+3:7-3:8 Variable 'a' should be initialized on declaration.
+3:7-3:10 Variable 'foo' should be initialized on declaration.
+4:3-4:10 Variable 'baz' should not be initialized on declaration.
+2:10-2:13 Variable 'foo' should not be initialized on declaration.
+1:5-1:33 Variable 'arr' should not be initialized on declaration.
+4:5-4:6 Variable 'b' should be initialized on declaration.
+4:9-4:32 Variable 'name1' should not be initialized on declaration.
+3:7-3:36 Variable 'numberOfGreetings' should not be initialized on declaration.
+1:10-1:15 Variable 'i' should not be initialized on declaration.
+7:11-7:14 Variable 'baz' should be initialized on declaration.
+3:7-3:16 Variable 'a' should not be initialized on declaration.
+2:10-2:13 Variable 'foo' should not be initialized on declaration.
+4:7-4:16 Variable 'bar' should not be initialized on declaration.
+1:5-1:34 Variable 'arr' should not be initialized on declaration.
+3:7-3:10 Variable 'bar' should be initialized on declaration.
+1:5-1:10 Variable 'a' should not be initialized on declaration.
+3:7-3:24 Variable 'numberOfGreetings' should be initialized on declaration.
