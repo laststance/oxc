@@ -284,6 +284,7 @@ pub(crate) mod import {
     pub mod no_unresolved;
     pub mod no_unused_modules;
     pub mod no_useless_path_segments;
+    pub mod no_webpack_loader_syntax;
     pub mod order;
 }
 pub(crate) mod import_x {
@@ -333,6 +334,7 @@ pub(crate) mod import_x {
     pub mod no_unresolved;
     pub mod no_unused_modules;
     pub mod no_useless_path_segments;
+    pub mod no_webpack_loader_syntax;
     pub mod order;
     pub mod prefer_namespace_import;
 }
