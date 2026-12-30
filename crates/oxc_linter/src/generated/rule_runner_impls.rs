@@ -8656,6 +8656,11 @@ impl RuleRunner for crate::eslint_parity::rules::typescript::no_confusing_void_e
     const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::Run;
 }
 
+impl RuleRunner for crate::eslint_parity::rules::typescript::no_deprecated::NoDeprecated {
+    const NODE_TYPES: Option<&AstTypesBitset> = None;
+    const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::RunOnce;
+}
+
 impl RuleRunner
     for crate::eslint_parity::rules::typescript::no_dupe_class_members::NoDupeClassMembers
 {

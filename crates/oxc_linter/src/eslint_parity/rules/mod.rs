@@ -479,6 +479,7 @@ pub(crate) mod typescript {
     pub mod no_array_delete;
     pub mod no_base_to_string;
     pub mod no_confusing_void_expression;
+    pub mod no_deprecated;
     pub mod no_dupe_class_members;
     pub mod no_duplicate_type_constituents;
     pub mod no_dynamic_delete;
