@@ -287,6 +287,7 @@ pub(crate) mod import {
     pub mod no_webpack_loader_syntax;
     pub mod order;
     pub mod prefer_default_export;
+    pub mod unambiguous;
 }
 pub(crate) mod import_x {
     pub mod avoid_barrel_files;
@@ -339,6 +340,7 @@ pub(crate) mod import_x {
     pub mod order;
     pub mod prefer_default_export;
     pub mod prefer_namespace_import;
+    pub mod unambiguous;
 }
 pub(crate) mod jsx_a11y {
     pub mod accessible_emoji;
