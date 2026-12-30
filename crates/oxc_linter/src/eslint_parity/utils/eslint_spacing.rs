@@ -1,10 +1,9 @@
 //! Helpers that mirror ESLint's `astUtils`, for the token rules of the `eslint` plugin.
 
-use oxc_ast::AstKind;
 use oxc_parser::{Kind, Token};
-use oxc_span::{GetSpan, Span};
+use oxc_span::Span;
 
-use crate::{AstNode, context::LintContext, eslint_parity::SourceCode};
+use crate::{context::LintContext, eslint_parity::SourceCode};
 
 /// What ESLint calls `ecmaVersion: "latest"`, which is all that Oxc parses.
 const LATEST_ECMA_VERSION: u64 = 2026;
@@ -141,27 +140,6 @@ pub fn can_tokens_be_adjacent(source_code: &SourceCode, left: &Token, right: &To
                 || right.kind() == Kind::PrivateIdentifier
         }
     }
-}
-
-/// Where a destructuring pattern ends in ESTree, which counts the type annotation as part of it.
-///
-/// Oxc keeps the annotation on the declarator or parameter around the pattern. Rules that read the
-/// last token of a pattern need the ESTree end.
-pub fn pattern_end(node: &AstNode, ctx: &LintContext) -> u32 {
-    let span = node.kind().span();
-    let annotation = match ctx.nodes().parent_kind(node.id()) {
-        AstKind::VariableDeclarator(declarator) if declarator.id.span() == span => {
-            declarator.type_annotation.as_ref()
-        }
-        AstKind::FormalParameter(param) if param.pattern.span() == span => {
-            param.type_annotation.as_ref()
-        }
-        AstKind::CatchParameter(param) if param.pattern.span() == span => {
-            param.type_annotation.as_ref()
-        }
-        _ => None,
-    };
-    annotation.map_or(span.end, |annotation| annotation.span.end)
 }
 
 /// Mirrors `token.value` for a neighbor that may be a comment. A comment's value has no marks.

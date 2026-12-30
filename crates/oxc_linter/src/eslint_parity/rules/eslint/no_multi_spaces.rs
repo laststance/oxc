@@ -7,14 +7,17 @@ use serde::Deserialize;
 use oxc_diagnostics::OxcDiagnostic;
 use oxc_macros::declare_oxc_lint;
 use oxc_parser::Kind;
-use oxc_span::Span;
+use oxc_span::{GetSpan, Span};
 
 use crate::{
     context::LintContext,
     eslint_parity::{
         SourceCode,
         source_code::{TokenOrComment, is_line_break},
-        utils::eslint_blocks::{EstreeNode, push_estree_nodes},
+        utils::{
+            eslint_blocks::{EstreeNode, push_estree_nodes},
+            estree::decorators_before_export,
+        },
     },
     rule::{DefaultRuleConfig, Rule},
 };
@@ -145,8 +148,12 @@ impl NoMultiSpaces {
             return excepted;
         }
         let mut nodes: Vec<EstreeNode> = vec![];
+        let decorators = decorators_before_export(ctx);
         for node in ctx.nodes() {
-            push_estree_nodes(node, ctx, &mut nodes);
+            let span = node.span();
+            if !decorators.iter().any(|(around, _)| around.contains_inclusive(span)) {
+                push_estree_nodes(node, ctx, &mut nodes);
+            }
         }
         // Outer nodes first, so the last one that is still open is the innermost
         nodes.sort_by_key(|(_, span)| (span.start, std::cmp::Reverse(span.end)));

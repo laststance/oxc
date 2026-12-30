@@ -596,7 +596,9 @@ impl<'c> OffsetStorage<'c> {
             }
             let (from, width) = if let Some(base) = self.locked_first_tokens.get(&current) {
                 let first = self.tokens.first_token_of_line(*base);
-                let width = self.tokens.column_of(*base) - self.tokens.column_of(first);
+                // The original throws if a token over several lines ends in front of its start
+                let width =
+                    self.tokens.column_of(*base).saturating_sub(self.tokens.column_of(first));
                 (Some(first), width)
             } else {
                 let offset = self.offset_at(self.tokens.span(current).start);
