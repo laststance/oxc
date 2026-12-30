@@ -15,7 +15,7 @@
  * It exits with 1 if a mutant was missed that `equivalent-mutants.jsonl` does not explain.
  */
 import { execFileSync, spawn, spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { availableParallelism, homedir } from "node:os";
 import { basename, join, resolve } from "node:path";
 import { parseArgs } from "node:util";
@@ -109,7 +109,12 @@ function build(mutants) {
     console.log(`round ${round}: ${unviable.size + left.size - before} more mutants do not compile`);
     if (unviable.size + left.size === before) throw new Error(compiled.stderr.slice(-4000));
   }
-  JSON.parse(readFileSync(pieces, "utf8")).unplaced.forEach((id) => left.add(id));
+  const placed = JSON.parse(readFileSync(pieces, "utf8"));
+  placed.unplaced.forEach((id) => left.add(id));
+  placed.unviable.forEach((id) => unviable.add(id));
+  // `cargo mutants` builds in the same folder later
+  mkdirSync(join(OUT, "bin"), { recursive: true });
+  for (const name of ["eslint_parity_mutant_cases", "eslint_parity_property"]) copyFileSync(join(checkout, "target/debug", name), join(OUT, "bin", name));
   return { unviable, left };
 }
 
@@ -146,7 +151,7 @@ function findCaseFiles() {
 }
 
 const testMutant = (id, files, timeout) => new Promise((done) => {
-  const child = spawn(join(checkout, "target/debug/eslint_parity_mutant_cases"), files, { env: { ...process.env, ESLINT_PARITY_MUTANT: String(id), RAYON_NUM_THREADS: "1" }, stdio: "ignore" });
+  const child = spawn(join(OUT, "bin/eslint_parity_mutant_cases"), files, { env: { ...process.env, ESLINT_PARITY_MUTANT: String(id), RAYON_NUM_THREADS: "1" }, stdio: "ignore" });
   const timer = setTimeout(() => child.kill("SIGKILL"), timeout);
   child.on("exit", (code, signal) => {
     clearTimeout(timer);
@@ -216,7 +221,7 @@ if (left.size > 0) {
 }
 
 const equivalent = new Map(readFileSync(join(import.meta.dirname, "equivalent-mutants.jsonl"), "utf8").split("\n").filter(Boolean).map((line) => JSON.parse(line)).map(({ mutant, why }) => [mutant, why]));
-const results = mutants.map(({ file, name }, index) => ({ mutant: names[index], at: name.match(/:(\d+:\d+): /)[1], file, id: index + 1, state: states.get(index + 1), why: equivalent.get(names[index]) }));
+const results = mutants.map(({ file, name }, index) => ({ mutant: names[index], at: name.match(/:(\d+:\d+): /)[1], file, id: index + 1, state: states.get(index + 1), why: equivalent.get(names[index]), rules: casesByFile.get(file).map((path) => path.split("/cases/")[1].replace(/\.jsonl$/, "")) }));
 writeFileSync(join(import.meta.dirname, "out/mutants.json"), JSON.stringify(results, null, 1));
 const count = (state) => results.filter((result) => result.state === state).length;
 const missed = results.filter(({ state, why }) => (state === "missed" || state === "not run") && !why);

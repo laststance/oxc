@@ -13,11 +13,13 @@ use std::{
 use rayon::prelude::*;
 use serde_json::{Value, json};
 
-use oxc_linter::eslint_parity::case::lint_file;
+use oxc_linter::eslint_parity::{LINT_THREAD_STACK_SIZE, case::lint_file};
 
 fn main() {
     // A panic is a result to report, not noise to print once per file
     std::panic::set_hook(Box::new(|_| {}));
+    // The linter gives its threads this size too, but here the pool exists before the linter
+    rayon::ThreadPoolBuilder::new().stack_size(LINT_THREAD_STACK_SIZE).build_global().unwrap();
     let args: Vec<String> = env::args().collect();
     let config: Value = serde_json::from_str(&fs::read_to_string(&args[1]).unwrap()).unwrap();
     let cwd = Path::new(&args[2]);

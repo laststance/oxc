@@ -2,7 +2,10 @@
 
 use std::path::Path;
 
-use super::case::{Case, Outcome, check_recorded_cases, lint};
+use super::{
+    LINT_THREAD_STACK_SIZE,
+    case::{Case, Outcome, check_recorded_cases, lint},
+};
 use crate::rule::RuleMeta;
 
 /// Runs every recorded case of a rule and expects exactly what the original reports.
@@ -90,4 +93,23 @@ fn eslint_parity_rule_reports_code_that_starts_before_a_disable_comment() {
     // Act, Assert
     assert_eq!(count_reports(&starts_before), 1);
     assert_eq!(count_reports(&starts_after), 0);
+}
+
+/// The recursion of such a rule took more than the usual stack, which ends the whole process.
+#[test]
+fn a_very_long_member_chain_does_not_overflow_the_stack() {
+    // Arrange
+    let code = format!("const value = props{};", ".a".repeat(5000));
+    let long_chain = case("eslint", "indent", "file.js", &code);
+
+    // Act
+    let reports = std::thread::Builder::new()
+        .stack_size(LINT_THREAD_STACK_SIZE)
+        .spawn(move || count_reports(&long_chain))
+        .unwrap()
+        .join()
+        .unwrap();
+
+    // Assert
+    assert_eq!(reports, 0);
 }

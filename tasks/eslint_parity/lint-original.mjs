@@ -276,8 +276,9 @@ export async function lintWithOriginal(name, testCase) {
   if (typescript && namesAwaitInModule(testCase.code, jsx, language.sourceType)) {
     return { fatal: "the TypeScript parser of the original reads await as a name in a module" };
   }
-  // Before ES2015 `let` is a name like any other. Oxc has no such setting and reads a declaration.
-  if (language.ecmaVersion < 6 && /\blet\b/.test(testCase.code)) {
+  // Before ES2015 `let` is a name, and a line break ends the statement behind it. Oxc has no such
+  // setting and reads a declaration.
+  if (language.ecmaVersion < 6 && /\blet\b(?:[^\S\n]|\/\*[^]*?\*\/|\/\/.*)*\n/u.test(testCase.code)) {
     return { fatal: "the parser of the original reads let as a name" };
   }
   // A typed test names its project. Its file has to be one that project includes.
