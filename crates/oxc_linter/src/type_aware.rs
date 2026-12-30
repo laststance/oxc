@@ -8,6 +8,7 @@ use std::{
 use rustc_hash::FxHashMap;
 
 use oxc_allocator::Allocator;
+use oxc_ast::ast::Program;
 use oxc_diagnostics::{DiagnosticSender, DiagnosticService, OxcDiagnostic};
 use oxc_parser::{ParseOptions, Parser, config::RuntimeParserConfig};
 use oxc_semantic::SemanticBuilder;
@@ -240,18 +241,23 @@ impl TypeAwareLinter {
                 parse_regular_expression: true,
                 allow_return_outside_function: true,
                 build_module_record: true,
+                recover_from_regular_expression_flags: self.linter.eslint_parity()
+                    && source_type.is_typescript(),
                 ..ParseOptions::default()
             })
             .with_config(RuntimeParserConfig::new(self.linter.needs_tokens()))
             .parse();
-        let accepts = |errors: &[OxcDiagnostic]| self.linter.accepts_errors(source_type, errors);
-        if !parsed.diagnostics.is_empty() && (parsed.fatal_error || !accepts(&parsed.diagnostics)) {
+        let accepts = |errors: &[OxcDiagnostic], program: &Program| {
+            self.linter.accepts_errors(source_type, errors, program)
+        };
+        if !parsed.diagnostics.is_empty()
+            && (parsed.fatal_error || !accepts(&parsed.diagnostics, &parsed.program))
+        {
             return None;
         }
-        let built = SemanticBuilder::new_linter()
-            .with_check_syntax_error(true)
-            .build(allocator.alloc(parsed.program));
-        if !built.diagnostics.is_empty() && !accepts(&built.diagnostics) {
+        let program: &Program = allocator.alloc(parsed.program);
+        let built = SemanticBuilder::new_linter().with_check_syntax_error(true).build(program);
+        if !built.diagnostics.is_empty() && !accepts(&built.diagnostics, program) {
             return None;
         }
         let module_record =

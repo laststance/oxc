@@ -363,10 +363,15 @@ impl Linter {
 
     /// Whether rules run on a file in spite of these errors. Only `eslintParity` allows that, and
     /// only where ESLint would lint the file too.
-    pub(crate) fn accepts_errors(&self, source_type: SourceType, errors: &[OxcDiagnostic]) -> bool {
+    pub(crate) fn accepts_errors(
+        &self,
+        source_type: SourceType,
+        errors: &[OxcDiagnostic],
+        program: &Program,
+    ) -> bool {
         self.eslint_parity()
             && source_type.is_typescript()
-            && errors.iter().all(eslint_parity::is_accepted_by_typescript_eslint)
+            && eslint_parity::is_accepted_by_typescript_eslint(errors, program)
     }
 
     /// Whether a rule of the config reports what its ESLint original reports.

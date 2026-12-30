@@ -30,6 +30,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:8-1:10 Multiple spaces found before '/* comment */'.
 1:16-1:18 Multiple spaces found before 'b'.
 1:8-1:10 Multiple spaces found before 'b'.
+2:5-2:9 Multiple spaces found before '2'.
 1:11-1:13 Multiple spaces found before '/* multiline...*/'.
 1:19-1:21 Multiple spaces found before ''b''.
 1:6-1:8 Multiple spaces found before 'b'.
