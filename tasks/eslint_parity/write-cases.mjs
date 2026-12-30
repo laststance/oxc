@@ -6,7 +6,7 @@
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
-import { isFlow, toRunnerCase } from "./runner-case.mjs";
+import { isFlow, readNotSupported, toRunnerCase } from "./runner-case.mjs";
 
 const ROOT = import.meta.dirname;
 const SOURCE = join(ROOT, "../../crates/oxc_linter/src/eslint_parity");
@@ -17,10 +17,11 @@ const written = new Map();
 for (const [name, { plugin }] of Object.entries(ORIGINALS)) {
   if (onlyPackage && name !== onlyPackage) continue;
   const lines = readFileSync(join(ROOT, "out/expected", `${name.replace("/", "__")}.jsonl`), "utf8").split("\n").filter(Boolean);
+  const isNotSupported = readNotSupported(name);
   for (const line of lines) {
     const testCase = JSON.parse(line);
     if (onlyRule && testCase.rule !== onlyRule) continue;
-    if (isFlow(testCase) || !testCase.expected?.reports) continue;
+    if (isFlow(testCase) || !testCase.expected?.reports || isNotSupported(testCase)) continue;
     const runnerCase = toRunnerCase(name, plugin, testCase);
     const module = testCase.rule.replaceAll(/[-/]/g, "_");
     const rules = join(SOURCE, "rules", plugin);

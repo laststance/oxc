@@ -11,7 +11,7 @@ use std::{
 
 use rayon::prelude::*;
 
-use oxc_linter::eslint_parity::case::{Case, Outcome, lint, lint_typed};
+use oxc_linter::eslint_parity::case::{Case, Outcome, lint, lint_typed, runs_in_type_aware_linter};
 
 /// Typed cases per process. Each case is a TypeScript program of its own, so memory sets the limit.
 const TYPED_BATCH: usize = 256;
@@ -31,7 +31,7 @@ fn main() {
                 }
             };
             // The type-aware linter uses every core on its own, so these run after the others
-            if case.typed.is_some() {
+            if case.typed.is_some() && runs_in_type_aware_linter(&case) {
                 return String::new();
             }
             let outcome = catch_unwind(AssertUnwindSafe(|| lint(&case))).unwrap_or_else(|panic| {

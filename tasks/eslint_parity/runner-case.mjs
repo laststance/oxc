@@ -3,6 +3,7 @@
  *
  * `compare.mjs` and `write-cases.mjs` share it, so the table and `cargo test` see the same cases.
  */
+import { readFileSync } from "node:fs";
 import { basename, join } from "node:path";
 
 /** Folder that a case with a mocked file runs in. Originals name it in their messages. */
@@ -104,4 +105,24 @@ export function toRunnerCase(name, plugin, testCase) {
     cross_module: plugin === "import",
     ...(root && { typed: { root, tsconfig: typeof project === "string" ? basename(project) : "tsconfig.json" } }),
   };
+}
+
+const programKey = (rule, code, options) => JSON.stringify([rule, code, options ?? []]);
+
+/**
+ * Reads the programs that cannot match their original, with the cause written down.
+ *
+ * Only these exact programs are excused. Every other case of the same rule still has to be equal.
+ *
+ * @param name - npm name of the original plugin.
+ * @returns A function that tells whether a recorded case is one of them.
+ */
+export function readNotSupported(name) {
+  const file = join(import.meta.dirname, "not-supported.jsonl");
+  const known = new Set(
+    readFileSync(file, "utf8").split("\n").filter(Boolean).map((line) => JSON.parse(line))
+      .filter((entry) => entry.package === name)
+      .map((entry) => programKey(entry.rule, entry.code, entry.options)),
+  );
+  return ({ rule, code, options }) => known.has(programKey(rule, code, options));
 }

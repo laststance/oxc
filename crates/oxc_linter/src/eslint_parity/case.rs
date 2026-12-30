@@ -19,10 +19,11 @@ use oxc_allocator::Allocator;
 use oxc_parser::Source;
 use oxc_span::SourceType;
 
+use super::find_rule;
 use crate::{
     Config, ConfigStore, ConfigStoreBuilder, DisableDirectives, ExternalPluginStore, Fix, FixKind,
     LintOptions, LintService, LintServiceOptions, Linter, Message, Oxlintrc, PossibleFixes,
-    RuntimeFileSystem, TsGoLintState,
+    RuntimeFileSystem, TsGoLintState, rules::RuleEnum,
 };
 
 /// One recorded case. `compare.mjs` adds `plugin` and `path` to what the recorder wrote.
@@ -301,6 +302,13 @@ pub fn lint(case: &Case) -> Outcome {
     build_config(case)
         .and_then(|(config, plugins)| lint_syntax(case, &path, config, plugins))
         .map_or_else(|outcome| outcome, |(messages, _)| describe_all(case, messages))
+}
+
+/// Whether the rule of a typed case runs in the separate type-aware process.
+///
+/// Some originals are tested with types but never read them. Their Rust rule runs like any other.
+pub fn runs_in_type_aware_linter(case: &Case) -> bool {
+    find_rule(&case.plugin, &case.rule, case.eslint_parity).is_some_and(RuleEnum::is_tsgolint_rule)
 }
 
 /// Text files of a project by their path in it, without projects in its subfolders.

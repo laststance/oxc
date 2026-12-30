@@ -1,0 +1,16 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+3:23-3:49 A 'setTimeout' created in 'useLayoutEffect' must be cleared with 'clearTimeout' in the cleanup function.
+3:23-3:60 A 'setTimeout' created in 'useEffect' must be cleared with 'clearTimeout' in the cleanup function.
+3:5-3:31 A 'setTimeout' must be assigned to a variable for proper cleanup.
+3:5-3:40 A 'setTimeout' must be assigned to a variable for proper cleanup.
+4:25-4:51 A 'setTimeout' created in 'useEffect' must be cleared with 'clearTimeout' in the cleanup function.
+3:23-3:49 A 'setTimeout' created in 'useEffect' must be cleared with 'clearTimeout' in the cleanup function.
+3:5-3:38 A 'setTimeout' must be assigned to a variable for proper cleanup.
+3:23-3:49 A 'setTimeout' created in 'useEffect' must be cleared with 'clearTimeout' in the cleanup function.
+3:23-3:49 A 'setTimeout' created in 'useEffect' must be cleared with 'clearTimeout' in the cleanup function.
+3:5-3:31 A 'setTimeout' must be assigned to a variable for proper cleanup.
+6:21-6:47 A 'setTimeout' created in 'useEffect' must be cleared with 'clearTimeout' in the cleanup function.
+3:23-3:56 A 'setTimeout' created in 'useEffect' must be cleared with 'clearTimeout' in the cleanup function.
+3:23-3:49 A 'setTimeout' created in 'useLayoutEffect' must be cleared with 'clearTimeout' in the cleanup function.
