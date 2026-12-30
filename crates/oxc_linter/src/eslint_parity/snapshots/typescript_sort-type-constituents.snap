@@ -30,6 +30,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:10-2:2 Union type T constituents must be sorted.
 1:10-1:112 Union type T constituents must be sorted.
 1:26-1:31 Union type U constituents must be sorted.
+1:11-1:26 Union type T constituents must be sorted.
 1:10-1:39 Intersection type T constituents must be sorted.
 1:10-1:39 Intersection type T constituents must be sorted.
 1:10-1:23 Union type T constituents must be sorted.
@@ -55,6 +56,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:8-1:27 Union type constituents must be sorted.
 1:10-1:15 Union type constituents must be sorted.
 1:21-1:26 Intersection type constituents must be sorted.
+1:11-1:20 Union type T constituents must be sorted.
 1:10-1:21 Union type T constituents must be sorted.
 1:11-1:16 Union type constituents must be sorted.
 1:10-1:84 Union type T constituents must be sorted.

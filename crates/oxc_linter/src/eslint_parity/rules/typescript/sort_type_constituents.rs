@@ -11,10 +11,7 @@ use oxc_span::{GetSpan, Span};
 use crate::{
     AstNode,
     context::LintContext,
-    eslint_parity::utils::{
-        estree_nodes,
-        typescript_a::{compare_base_numeric, compare_code_units},
-    },
+    eslint_parity::utils::typescript_a::{compare_base_numeric, compare_code_units},
     fixer::{RuleFix, RuleFixer},
     rule::{DefaultRuleConfig, Rule},
 };
@@ -185,8 +182,13 @@ impl Rule for SortTypeConstituents {
         }
 
         let kind = if is_intersection { "Intersection" } else { "Union" };
-        let message = match estree_nodes::parent(node.id(), ctx).kind() {
-            AstKind::TSTypeAliasDeclaration(alias) => {
+        // ESTree has no node for the parentheses around a type
+        let parent = ctx
+            .nodes()
+            .ancestor_kinds(node.id())
+            .find(|kind| !matches!(kind, AstKind::TSParenthesizedType(_)));
+        let message = match parent {
+            Some(AstKind::TSTypeAliasDeclaration(alias)) => {
                 format!("{kind} type {} constituents must be sorted.", alias.id.name)
             }
             _ => format!("{kind} type constituents must be sorted."),
