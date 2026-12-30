@@ -1,6 +1,5 @@
 /**
- * Changes old helper names in `src/eslint_parity` to the ones of `eslint_tokens`, `estree_nodes` and
- * `static_value`.
+ * Changes old helper names in `src/eslint_parity` to the ones that the helpers have now.
  *
  * `node rename-helpers.mjs [<checkout>]`. Run it in the merge of a branch that still writes rules with
  * the old names. It changes imports, paths and calls, and moves what the branch added to a helper file
@@ -8,7 +7,8 @@
  * exits with 1 if there are any.
  */
 import { execFileSync, spawnSync } from "node:child_process";
-import { existsSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { basename, join, relative, resolve } from "node:path";
 
 const checkout = resolve(process.argv[2] ?? join(import.meta.dirname, "../.."));
@@ -16,6 +16,8 @@ const SOURCE = join(checkout, "crates/oxc_linter/src/eslint_parity");
 
 /** Old module, and the module that took what it has. */
 const MODULES = {
+  eslint_a: "ast_utils",
+  eslint_b: "ast_utils",
   eslint_blocks: "eslint_tokens",
   eslint_spacing: "eslint_tokens",
   estree: "estree_nodes",
@@ -27,6 +29,26 @@ const REWRITTEN = new Set(["eslint_react_dom_static_value"]);
 
 /** Names that went to another module than the rest, or have another name now. */
 const NAMES = {
+  "eslint_a::EstreeIdentifier": "identifier_names::EstreeIdentifier",
+  "eslint_a::NameParent": "identifier_names::NameParent",
+  "eslint_a::NamePlace": "identifier_names::NamePlace",
+  "eslint_a::NumberOr": "rule_options::NumberOr",
+  "eslint_a::PatternProperty": "identifier_names::PatternProperty",
+  "eslint_a::accessor_name": "accessors::accessor_name",
+  "eslint_a::identifiers_of": "identifier_names::identifiers_of",
+  "eslint_a::is_global_reference": "ast_utils::is_global_name",
+  "eslint_a::is_import_attribute_key": "identifier_names::is_import_attribute_key",
+  "eslint_a::is_start_of_expression_statement": "automatic_semicolons::is_start_of_expression_statement",
+  "eslint_a::key_span": "identifier_names::key_span",
+  "eslint_a::limit_of": "rule_options::limit_of",
+  "eslint_a::name_places": "identifier_names::name_places",
+  "eslint_a::needs_preceding_semicolon": "automatic_semicolons::needs_preceding_semicolon",
+  "eslint_b::is_constant": "constant_expressions::is_constant",
+  "eslint_b::is_constant_boolean_call": "constant_expressions::is_constant_boolean_call",
+  "eslint_b::is_start_of_expression_statement": "automatic_semicolons::is_start_of_expression_statement",
+  "eslint_b::is_undeclared_variable": "variables::is_known_global",
+  "eslint_b::member_property": "global_object::member_property",
+  "eslint_b::needs_preceding_semicolon": "automatic_semicolons::needs_preceding_semicolon",
   "eslint_blocks::EstreeNode": "estree_nodes::EstreeNode",
   "eslint_blocks::Member": "estree_nodes::Member",
   "eslint_blocks::is_heritage_member": "estree_nodes::is_heritage_member",
@@ -50,6 +72,9 @@ const withoutBorrow = (text) => text.replace(/^&/, "");
  * Each function gets the arguments and returns the new call, or `undefined` if a person has to look.
  */
 const CALLS = {
+  "eslint_a::is_global_reference": ([, name, node]) => `is_global_name(${name}, ${node}, ctx)`,
+  "eslint_b::is_undeclared_variable": ([context, , scope, name]) => `is_known_global(${name}, ${scope}, ${context})`,
+  "eslint_b::needs_preceding_semicolon": ([context, start]) => start.endsWith(".start") ? `needs_preceding_semicolon(${start.slice(0, -".start".length)}, ${context})` : undefined,
   "eslint_blocks::can_tokens_be_adjacent": ([left, , right, text]) => text && `can_tokens_be_adjacent(${left}, ${right}, ${text})`,
   "eslint_blocks::is_keyword_token": ([kind]) => `is_keyword(${kind}, ctx.source_type().is_typescript(), ecma_version(ctx))`,
   "eslint_spacing::can_tokens_be_adjacent": ([source, left, right]) => {
@@ -235,6 +260,28 @@ function readItems(text) {
 
 const git = (...args) => execFileSync("git", ["-C", checkout, ...args], { encoding: "utf8" }).trim();
 
+/** Brings a change that a branch made to a helper into the new place of that helper. */
+function carryOver(name, module, item, before, after) {
+  const [nextModule, nextItem] = (renamed(module, item.replace("impl ", "")) ?? "").split("::");
+  const file = join(SOURCE, "utils", `${nextModule}.rs`);
+  const text = existsSync(file) ? readFileSync(file, "utf8") : "";
+  const own = readItems(text).get(item.startsWith("impl ") ? `impl ${nextItem}` : nextItem);
+  const folder = mkdtempSync(join(tmpdir(), "rename-helpers-"));
+  const files = [own ?? "", before, after].map((code, at) => {
+    writeFileSync(join(folder, `${at}`), `${code}\n`);
+    return join(folder, `${at}`);
+  });
+  const merged = spawnSync("git", ["merge-file", "-p", ...files], { encoding: "utf8" });
+  rmSync(folder, { recursive: true });
+  if (own === undefined || merged.status !== 0) {
+    byHand.push(`${name} \`${item}\` changed on this branch, carry that over from \`git show MERGE_HEAD:${name}\``);
+    return;
+  }
+  if (merged.stdout.trim() === own) return;
+  writeFileSync(file, text.replace(own, () => merged.stdout.trim()));
+  changed.add(file);
+}
+
 /** Moves what a branch added to an old helper file, then deletes the file. */
 function moveAdditions(module) {
   const file = join(SOURCE, "utils", `${module}.rs`);
@@ -248,9 +295,12 @@ function moveAdditions(module) {
   const text = readFileSync(file, "utf8");
   const added = [];
   for (const [item, code] of readItems(text)) {
-    if (!known.has(item) && REWRITTEN.has(module)) byHand.push(`${name} \`${item}\` is new on this branch, look whether ${MODULES[module]} has it`);
-    else if (!known.has(item)) added.push(code);
-    else if (known.get(item) !== code) byHand.push(`${name} \`${item}\` changed on this branch, carry that over from \`git show MERGE_HEAD:${name}\``);
+    if (known.get(item) === code) continue;
+    const isNew = !known.has(item);
+    if (REWRITTEN.has(module)) byHand.push(`${name} \`${item}\` is ${isNew ? "new" : "changed"} on this branch, look whether ${MODULES[module]} has that`);
+    else if (!isNew) carryOver(name, module, item, known.get(item), code);
+    else if (!readItems(readFileSync(target, "utf8")).has(item)) added.push(code);
+    else if (readItems(readFileSync(target, "utf8")).get(item) !== code) byHand.push(`${name} \`${item}\` is new on this branch, but ${MODULES[module]} has another one`);
   }
   if (added.length > 0) {
     let next = readFileSync(target, "utf8");
