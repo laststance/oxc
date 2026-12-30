@@ -200,15 +200,22 @@ pub fn modifying_references<'m, 'a>(
 }
 
 /// `astUtils.equalTokens`: whether two ranges hold the same tokens. Spaces and comments can differ.
-pub fn equal_tokens(source_code: &SourceCode, left: Span, right: Span) -> bool {
+///
+/// @param is_typescript - typescript-estree gives a name as written, espree reads `\\u0061` as `a`.
+pub fn equal_tokens(
+    source_code: &SourceCode,
+    left: Span,
+    right: Span,
+    is_typescript: bool,
+) -> bool {
     let left = source_code.tokens_in(left);
     let right = source_code.tokens_in(right);
     left.len() == right.len()
         && left.iter().zip(right).all(|(left, right)| {
             left.kind() == right.kind() && {
                 let (left, right) = (source_code.value(left), source_code.value(right));
-                // A string keeps its quotes and escapes, a name does not
-                left == right || unescape_name(left) == unescape_name(right)
+                // A string keeps its quotes and escapes, a name in espree does not
+                left == right || (!is_typescript && unescape_name(left) == unescape_name(right))
             }
         })
 }

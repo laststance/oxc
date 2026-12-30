@@ -72,18 +72,17 @@ fn or_of_ands<'b, 'a>(expression: &'b Expression<'a>) -> Vec<Vec<&'b Expression<
 }
 
 /// Whether two conditions are the same, also with `||` or `&&` turned around.
-fn equal(a: &Expression, b: &Expression, source_code: &SourceCode) -> bool {
+fn equal(a: &Expression, b: &Expression, source_code: &SourceCode, is_typescript: bool) -> bool {
     let (a, b) = (a.without_parentheses(), b.without_parentheses());
     if let (Expression::LogicalExpression(left), Expression::LogicalExpression(right)) = (a, b)
         && left.operator == right.operator
         && left.operator != LogicalOperator::Coalesce
     {
-        return (equal(&left.left, &right.left, source_code)
-            && equal(&left.right, &right.right, source_code))
-            || (equal(&left.left, &right.right, source_code)
-                && equal(&left.right, &right.left, source_code));
+        let equal = |a, b| equal(a, b, source_code, is_typescript);
+        return (equal(&left.left, &right.left) && equal(&left.right, &right.right))
+            || (equal(&left.left, &right.right) && equal(&left.right, &right.left));
     }
-    equal_tokens(source_code, a.span(), b.span())
+    equal_tokens(source_code, a.span(), b.span(), is_typescript)
 }
 
 impl Rule for NoDupeElseIf {
@@ -104,6 +103,7 @@ impl Rule for NoDupeElseIf {
         }
 
         let source_code = ctx.source_code();
+        let is_typescript = ctx.source_type().is_typescript();
         let test = statement.test.without_parentheses();
         let mut conditions = vec![test];
         if matches!(test, Expression::LogicalExpression(and) if and.operator == LogicalOperator::And)
@@ -120,9 +120,9 @@ impl Rule for NoDupeElseIf {
             for or_operands in &mut to_check {
                 or_operands.retain(|or_operand| {
                     !earlier.iter().any(|covering| {
-                        covering
-                            .iter()
-                            .all(|a| or_operand.iter().any(|b| equal(a, b, &source_code)))
+                        covering.iter().all(|a| {
+                            or_operand.iter().any(|b| equal(a, b, &source_code, is_typescript))
+                        })
                     })
                 });
             }

@@ -51,11 +51,13 @@ impl Rule for NoDuplicateCase {
             return;
         }
         let source_code = ctx.source_code();
+        let is_typescript = ctx.source_type().is_typescript();
         let mut previous = vec![];
         for case in &statement.cases {
             let Some(test) = &case.test else { continue };
             let test = test.without_parentheses().span();
-            if previous.iter().any(|other| equal_tokens(&source_code, *other, test)) {
+            if previous.iter().any(|other| equal_tokens(&source_code, *other, test, is_typescript))
+            {
                 ctx.diagnostic(OxcDiagnostic::warn("Duplicate case label.").with_label(case.span));
             } else {
                 previous.push(test);
