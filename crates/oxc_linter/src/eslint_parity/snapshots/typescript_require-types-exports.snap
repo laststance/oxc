@@ -35,6 +35,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:11-1:12 `A` is used in exports, so it should also be exported.
 2:6-2:7 `A` is used in exports, so it should also be exported.
 2:6-2:11 `Value` is used in exports, so it should also be exported.
+2:6-2:7 `A` is used in exports, so it should also be exported.
 2:6-2:11 `Local` is used in exports, so it should also be exported.
 2:6-2:11 `Value` is used in exports, so it should also be exported.
 5:19-5:32 This inline object type is used in the signature of an export, so it should be an exported interface or type alias.
