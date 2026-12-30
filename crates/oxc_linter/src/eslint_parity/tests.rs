@@ -2,7 +2,7 @@
 
 use std::path::Path;
 
-use super::case::check_recorded_cases;
+use super::case::{Case, Outcome, check_recorded_cases, lint};
 use crate::rule::RuleMeta;
 
 /// Runs every recorded case of a rule and expects exactly what the original reports.
@@ -32,4 +32,41 @@ pub fn test_recorded_cases<R: RuleMeta>() {
     settings.set_omit_expression(true);
     settings.set_snapshot_path("snapshots");
     settings.bind(|| insta::assert_snapshot!(format!("{folder}_{}", R::NAME), reports));
+}
+
+/// Without the option, `await (x)` at the top of a file without imports is a call of `await`.
+#[test]
+fn eslint_parity_reads_a_file_without_imports_as_a_module() {
+    // Arrange
+    let mut case = Case {
+        plugin: "eslint".to_string(),
+        rule: "no-undef".to_string(),
+        code: "await (0);".to_string(),
+        options: vec![],
+        settings: serde_json::Value::Null,
+        globals: serde_json::Value::Null,
+        env: serde_json::Value::Null,
+        cwd: "/".into(),
+        path: "file.ts".into(),
+        typescript: false,
+        script: false,
+        cross_module: false,
+        eslint_parity: false,
+    };
+    let count = |case: &Case| match lint(case) {
+        Outcome::Reports { reports } => reports.len(),
+        other => panic!("{other:?}"),
+    };
+
+    // Act
+    let without_the_option = count(&case);
+    case.eslint_parity = true;
+    let with_the_option = count(&case);
+    case.code = "with (0) {}".to_string();
+    let code_that_only_a_script_allows = lint(&case);
+
+    // Assert
+    assert_eq!(without_the_option, 1);
+    assert_eq!(with_the_option, 0);
+    assert!(matches!(code_that_only_a_script_allows, Outcome::Reports { .. }));
 }

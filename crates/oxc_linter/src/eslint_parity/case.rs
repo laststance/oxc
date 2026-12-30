@@ -44,6 +44,10 @@ pub struct Case {
     /// The original read this file with its TypeScript parser, whatever the extension says.
     #[serde(default)]
     pub typescript: bool,
+    /// The original read this file as a script because its config said so. Oxlint has no such
+    /// setting, and `eslintParity` reads every file as a module first.
+    #[serde(default)]
+    pub script: bool,
     /// Rules that read other files need the module graph.
     #[serde(default)]
     pub cross_module: bool,
@@ -99,6 +103,7 @@ struct CaseFileSystem<'c> {
     pub path: &'c Path,
     pub code: &'c str,
     pub typescript: bool,
+    pub script: bool,
 }
 
 impl RuntimeFileSystem for CaseFileSystem<'_> {
@@ -109,7 +114,10 @@ impl RuntimeFileSystem for CaseFileSystem<'_> {
         allocator: &'a Allocator,
     ) -> io::Result<Source<'a>> {
         if path == self.path {
-            let source_type = source_type.with_typescript(self.typescript);
+            let mut source_type = source_type.with_typescript(self.typescript);
+            if self.script && source_type.is_unambiguous() {
+                source_type = source_type.with_script(true);
+            }
             return Ok(Source::from_str(self.code, source_type, allocator));
         }
         Source::read_from_file_with_source_type(path, source_type, allocator)
@@ -231,7 +239,12 @@ pub fn lint(case: &Case) -> Outcome {
     let path = case.cwd.join(&case.path);
     let options = LintServiceOptions::new(case.cwd.clone()).with_cross_module(case.cross_module);
     let file_system =
-        CaseFileSystem { path: &path, code: &case.code, typescript: case.typescript };
+        CaseFileSystem {
+        path: &path,
+        code: &case.code,
+        typescript: case.typescript,
+        script: case.script,
+    };
     let service = LintService::new(linter, options);
     let mut messages = service.run_source(&file_system, vec![Arc::<OsStr>::from(path.as_os_str())]);
 

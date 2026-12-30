@@ -74,6 +74,7 @@ export function toRunnerCase(name, plugin, testCase) {
     path,
     // The TypeScript parser reads TypeScript in a `.js` file, Oxc has to be told
     ...((/typescript/.test(testCase.language.parser ?? "") || testCase.expected?.typescript) && /\.[cm]?jsx?$/.test(path) && { typescript: true }),
+    ...(testCase.language.sourceType === "script" && { script: true }),
     cross_module: plugin === "import",
   };
 }
