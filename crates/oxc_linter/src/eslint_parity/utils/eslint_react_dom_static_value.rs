@@ -157,13 +157,26 @@ pub fn static_value<'a>(expression: &'a Expression<'a>, ctx: &LintContext<'a>) -
 
 /// [`static_value`] for a node. The web API rules call it for the parts they compare.
 pub fn static_node_value<'a>(node: AstKind<'a>, ctx: &LintContext<'a>) -> Option<Value> {
-    Evaluator { ctx, steps: 0, depth: 0 }.evaluate_node(node).map(|result| result.value)
+    Evaluator { ctx, steps: 0, depth: 0, knows_names: true }
+        .evaluate_node(node)
+        .map(|result| result.value)
+}
+
+/// `getStaticValue(node)` without a scope, which does not know the value of any name.
+pub fn static_value_without_names<'a>(
+    expression: &'a Expression<'a>,
+    ctx: &LintContext<'a>,
+) -> Option<Value> {
+    Evaluator { ctx, steps: 0, depth: 0, knows_names: false }
+        .evaluate(expression)
+        .map(|result| result.value)
 }
 
 struct Evaluator<'a, 'c> {
     ctx: &'c LintContext<'a>,
     steps: u32,
     depth: u32,
+    knows_names: bool,
 }
 
 impl<'a> Evaluator<'a, '_> {
@@ -384,6 +397,9 @@ impl<'a> Evaluator<'a, '_> {
 
     /// Looks a name up from its own scope. `evaluate_inner` calls it.
     fn identifier(&mut self, identifier: &'a IdentifierReference<'a>) -> Option<Value> {
+        if !self.knows_names {
+            return None;
+        }
         let scope = self.ctx.nodes().get_node(identifier.node_id.get()).scope_id();
         self.variable(&identifier.name, scope)
     }
@@ -789,7 +805,7 @@ fn join(values: &[Value], separator: &str) -> Option<String> {
 }
 
 /// `Number(value)` as operators see it, which throws for a `BigInt`.
-fn to_number(value: &Value) -> Option<f64> {
+pub fn to_number(value: &Value) -> Option<f64> {
     Some(match value {
         Value::Undefined => f64::NAN,
         Value::Null => 0.0,

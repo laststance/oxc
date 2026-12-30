@@ -11,8 +11,10 @@ use serde::{Deserialize, Serialize};
 use oxc_ast::ast::Expression;
 use oxc_type_aware::{
     TypeServices,
-    ast::{self, CheckFlags, Kind, Node, SourceFile, Symbol, SymbolFlags},
-    checker::{Checker, ContextFlags, Type, TypeFlags},
+    ast::{
+        self, CheckFlags, INTERNAL_SYMBOL_NAME_PREFIX, Kind, Node, SourceFile, Symbol, SymbolFlags,
+    },
+    checker::{Checker, ContextFlags, ObjectFlags, Type, TypeFlags, TypeFormatFlags},
     compiler::Program,
     core::P,
 };
@@ -20,9 +22,10 @@ use oxc_type_aware::{
 use super::{
     ecma_regex::EcmaRegex,
     ts_api_utils::{
-        self, intersection_constituents, intrinsic_name, is_falsy_type, is_intrinsic_error_type,
-        is_symbol_flag_set, is_thenable_type, is_true_literal_type, is_type_parameter,
-        is_type_reference, type_constituents, union_constituents,
+        self, call_signatures, construct_signatures, intersection_constituents, intrinsic_name,
+        is_falsy_type, is_intrinsic_error_type, is_object_type, is_symbol_flag_set,
+        is_thenable_type, is_true_literal_type, is_type_parameter, is_type_reference,
+        type_constituents, union_constituents,
     },
     typescript::unparenthesized,
 };
@@ -745,32 +748,107 @@ pub fn is_possibly_truthy(checker: &Checker, ty: P<Type>) -> bool {
 
 /// Whether every part of the type is a number.
 pub fn is_number_like(ty: P<Type>) -> bool {
+    is_like(ty, TypeFlags::NumberLike)
+}
+
+/// Whether every part of the type is text.
+pub fn is_string_like(ty: P<Type>) -> bool {
+    is_like(ty, TypeFlags::StringLike)
+}
+
+fn is_like(ty: P<Type>, flags: TypeFlags) -> bool {
     union_constituents(&ty).iter().all(|part| {
-        intersection_constituents(part)
-            .iter()
-            .any(|part| part.flags().intersects(TypeFlags::NumberLike))
+        intersection_constituents(part).iter().any(|part| part.flags().intersects(flags))
     })
 }
 
-/// `checker.typeToString(type)` with the quotes of TypeScript 6.
+/// `checker.typeToString(type)` as TypeScript 6 writes it.
 pub trait TypeText {
     fn type_text(&mut self, ty: P<Type>) -> String;
+
+    /// [`Self::type_text`] with the namespace in front of each name, as in `Shapes.Circle`.
+    fn qualified_type_text(&mut self, ty: P<Type>) -> String;
 }
 
 impl TypeText for Checker {
     fn type_text(&mut self, ty: P<Type>) -> String {
-        let text = self.type_to_string_exported(ty);
-        if text.contains('\'') { with_double_quotes(&text) } else { text }
+        as_version_6(self.type_to_string_exported(ty))
     }
+
+    fn qualified_type_text(&mut self, ty: P<Type>) -> String {
+        let flags = TypeFormatFlags::AllowUniqueESSymbolType
+            | TypeFormatFlags::UseAliasDefinedOutsideCurrentScope
+            | TypeFormatFlags::UseFullyQualifiedType;
+        as_version_6(self.type_to_string_ex_exported(ty, None, flags, None))
+    }
+}
+
+/// `symbol.escapedName`. TypeScript puts one more `_` in front of a name that starts with `__`.
+pub fn escaped_name(symbol: P<Symbol>) -> String {
+    let name = symbol.name();
+    if let Some(internal) = name.strip_prefix(INTERNAL_SYMBOL_NAME_PREFIX) {
+        return format!("__{internal}");
+    }
+    if name.starts_with("__") { format!("_{name}") } else { name.to_string() }
+}
+
+/// Changes the text of a type from version 7 of TypeScript to the one of version 6.
+fn as_version_6(text: String) -> String {
+    with_parentheses_around_generics(with_double_quotes(text))
+}
+
+/// Changes `Promise<<T>(a: T) => T>` to `Promise<(<T>(a: T) => T)>`.
+///
+/// Version 6 has the parentheses around a generic function that is the first type argument.
+fn with_parentheses_around_generics(mut text: String) -> String {
+    let starts = ["<<", "<new <", "<abstract new <"];
+    let mut from = 0;
+    while let Some(start) = starts.iter().filter_map(|it| text[from..].find(it)).min() {
+        let start = from + start + 1;
+        text.insert(start, '(');
+        let end = end_of_type_argument(&text, start + 1);
+        text.insert(end, ')');
+        from = start + 1;
+    }
+    text
+}
+
+/// Where the type argument ends that starts at `start`.
+fn end_of_type_argument(text: &str, start: usize) -> usize {
+    let mut depth = 0;
+    let mut quote = None;
+    let mut previous = ' ';
+    for (index, char) in text[start..].char_indices() {
+        let is_escaped = previous == '\\';
+        match (quote, char) {
+            (Some(open), _) => {
+                if char == open && !is_escaped {
+                    quote = None;
+                }
+            }
+            (None, '"' | '\'' | '`') => quote = Some(char),
+            (None, '<' | '(' | '[' | '{') => depth += 1,
+            // The `>` of an arrow closes nothing
+            (None, '>') if previous == '=' => {}
+            (None, '>' | ',') if depth == 0 => return start + index,
+            (None, '>' | ')' | ']' | '}') => depth -= 1,
+            _ => {}
+        }
+        previous = char;
+    }
+    text.len()
 }
 
 /// Changes `'a'` to `"a"` in the text of a type.
 ///
 /// TypeScript 7 copies the constraint of a type parameter from the code, quotes included. Version 6
 /// writes the literal again. Both leave the names of properties, as in `{ 'x-y': 1 }`.
-fn with_double_quotes(text: &str) -> String {
+fn with_double_quotes(text: String) -> String {
+    if !text.contains('\'') {
+        return text;
+    }
     let mut result = String::with_capacity(text.len());
-    let mut rest = text;
+    let mut rest = text.as_str();
     while let Some(start) = rest.find(['\'', '"', '`']) {
         let quote = rest[start..].chars().next().unwrap_or_default();
         let mut end = start + 1;
@@ -797,4 +875,113 @@ fn with_double_quotes(text: &str) -> String {
     }
     result.push_str(rest);
     result
+}
+
+/// Whether the type is `Readonly<Error>`.
+pub fn is_readonly_error_like(program: &Program, checker: &mut Checker, ty: P<Type>) -> bool {
+    is_builtin_symbol_like_recurser(checker, ty, &mut |checker, part| {
+        let Some(alias) = part.alias() else { return Some(false) };
+        let [argument, ..] = alias.type_arguments() else { return Some(false) };
+        let is_readonly = alias.symbol().is_some_and(|symbol| symbol.name() == "Readonly");
+        (is_symbol_from_default_library(program, alias.symbol())
+            && is_readonly
+            && (is_error_like(program, checker, *argument)
+                || is_readonly_error_like(program, checker, *argument)))
+        .then_some(true)
+    })
+}
+
+pub fn is_error_like(program: &Program, checker: &mut Checker, ty: P<Type>) -> bool {
+    is_builtin_symbol_like(program, checker, ty, &["Error"])
+}
+
+/// Whether the type is, extends or is made of the named types.
+///
+/// @param `allow_any` - Whether `any` and `unknown` count as another type.
+/// @param `match_any_instead` - Whether one matching part is enough.
+pub fn contains_all_types_by_name(
+    checker: &mut Checker,
+    ty: P<Type>,
+    allow_any: bool,
+    names: &[&str],
+    match_any_instead: bool,
+) -> bool {
+    if is_type_flag_set(ty, TypeFlags::Any | TypeFlags::Unknown) {
+        return !allow_any;
+    }
+    let ty = if is_type_reference(ty) { ty.target().unwrap_or(ty) } else { ty };
+    if ty.symbol().is_some_and(|symbol| names.contains(&symbol.name())) {
+        return true;
+    }
+    let is_composed = ty.is_union() || ty.is_intersection();
+    let parts = if is_composed {
+        ty.types()
+    } else if ty.object_flags().intersects(ObjectFlags::ClassOrInterface) {
+        checker.get_base_types(ty)
+    } else {
+        return false;
+    };
+    let mut matches = |part: &P<Type>| {
+        contains_all_types_by_name(checker, *part, allow_any, names, match_any_instead)
+    };
+    if match_any_instead {
+        parts.iter().any(matches)
+    } else {
+        // A type that extends nothing does not match
+        (is_composed || !parts.is_empty()) && parts.iter().all(&mut matches)
+    }
+}
+
+/// Whether the type is a branded literal, such as `'a' & { __brand: 'id' }`, or a union of those.
+pub fn is_type_branded_literal_like(checker: &mut Checker, ty: P<Type>) -> bool {
+    union_constituents(&ty).iter().all(|part| {
+        if !part.is_intersection() {
+            return false;
+        }
+        let (mut had_object, mut had_primitive) = (false, false);
+        for constituent in part.types() {
+            if is_object_type(*constituent)
+                && call_signatures(checker, *constituent).is_empty()
+                && construct_signatures(checker, *constituent).is_empty()
+            {
+                had_object = true;
+            } else if constituent.flags().intersects(
+                TypeFlags::StringLiteral
+                    | TypeFlags::NumberLiteral
+                    | TypeFlags::BigIntLiteral
+                    | TypeFlags::BigInt
+                    | TypeFlags::Number
+                    | TypeFlags::String
+                    | TypeFlags::TemplateLiteral,
+            ) {
+                had_primitive = true;
+            } else {
+                return false;
+            }
+        }
+        had_object && had_primitive
+    })
+}
+
+/// Whether a specifier names the alias that the type was written with.
+///
+/// [`super::type_readonly::is_type_readonly`] asks this before it looks at the type itself.
+pub fn alias_matches_some_specifier(
+    types: &TypeServices,
+    ty: P<Type>,
+    specifiers: &[TypeOrValueSpecifier],
+) -> bool {
+    let Some(alias) = ty.alias().and_then(|alias| alias.symbol()) else { return false };
+    specifiers.iter().any(|specifier| match specifier {
+        TypeOrValueSpecifier::Name(name) => name.matches(alias.name()),
+        TypeOrValueSpecifier::From(from) => {
+            from.name().matches(alias.name())
+                && from.matches_source(
+                    types.program,
+                    &mut types.checker(),
+                    Some(alias),
+                    Some(alias),
+                )
+        }
+    })
 }

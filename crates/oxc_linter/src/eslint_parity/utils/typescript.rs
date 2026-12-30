@@ -2,17 +2,24 @@
 //!
 //! Function names follow the original, so a rule reads the same in both languages.
 
+use std::cmp::Ordering;
+
+use oxc_allocator::Allocator;
 use oxc_ast::{AstKind, ast::*};
 use oxc_ast_visit::{Visit, walk};
 use oxc_diagnostics::OxcDiagnostic;
 use oxc_parser::{Kind, Token};
+use oxc_regular_expression::{LiteralParser, Options, ast::Term};
 use oxc_semantic::{NodeId, ScopeFlags};
 use oxc_span::{GetSpan, Span};
-use oxc_syntax::number::ToJsString;
+use oxc_syntax::{
+    identifier::{is_identifier_part, is_identifier_start},
+    number::ToJsString,
+};
 use oxc_type_aware::{
     TypeServices,
     ast::Node,
-    checker::{Checker, ObjectFlags, Type, TypeFlags, TypePredicateKind},
+    checker::{Checker, ContextFlags, ObjectFlags, Type, TypeFlags, TypePredicateKind},
     core::P,
 };
 
@@ -97,10 +104,18 @@ pub fn get_static_member_access_value<'a>(
     member: &'a Expression<'a>,
     ctx: &LintContext<'a>,
 ) -> Option<String> {
-    match unparenthesized(member) {
-        Expression::StaticMemberExpression(it) => Some(it.property.name.to_string()),
-        Expression::PrivateFieldExpression(it) => Some(it.field.name.to_string()),
-        Expression::ComputedMemberExpression(it) => {
+    get_static_member_access_value_of(AstKind::from_expression(unparenthesized(member)), ctx)
+}
+
+/// [`get_static_member_access_value`] for a member expression inside a `ChainExpression`.
+pub fn get_static_member_access_value_of<'a>(
+    member: AstKind<'a>,
+    ctx: &LintContext<'a>,
+) -> Option<String> {
+    match member {
+        AstKind::StaticMemberExpression(it) => Some(it.property.name.to_string()),
+        AstKind::PrivateFieldExpression(it) => Some(it.field.name.to_string()),
+        AstKind::ComputedMemberExpression(it) => {
             static_value(&it.expression, ctx).as_ref().and_then(value_to_string)
         }
         _ => None,
@@ -1077,4 +1092,375 @@ pub fn has_overload_signatures<'a>(node: AstKind<'a>, ctx: &LintContext<'a>) -> 
             .iter()
             .any(|statement| matches!(statement, Statement::FunctionDeclaration(it) if is_same(it))),
     }
+}
+
+/// `services.getContextualType(node)`, the type that the code around an expression expects.
+///
+/// A method is no expression for TypeScript and has none.
+pub fn contextual_type_at(types: &TypeServices, node: P<Node>) -> Option<P<Type>> {
+    if !oxc_type_aware::ast::is_expression(node) {
+        return None;
+    }
+    types.checker().get_contextual_type_exported(node, ContextFlags::None)
+}
+
+/// Whether a name inside of `span` is not declared in the file.
+///
+/// A rule calls it for names such as `setTimeout`, which only mean the global function then.
+pub fn is_reference_to_global_function(
+    name: &str,
+    node: NodeId,
+    span: Span,
+    ctx: &LintContext<'_>,
+) -> bool {
+    let scopes = ctx.scope_manager();
+    let mut scope = Some(scopes.scope_of(node, ctx));
+    while let Some(index) = scope {
+        let found = scopes.scopes[index]
+            .references
+            .iter()
+            .map(|reference| &scopes.references[*reference])
+            .find(|it| it.identifier.name == name && span.contains_inclusive(it.identifier.span));
+        if let Some(reference) = found {
+            return reference
+                .resolved
+                .is_none_or(|variable| scopes.variables[variable].defs.is_empty());
+        }
+        scope = scopes.scopes[index].upper;
+    }
+    true
+}
+
+/// Whether a property name only works in quotes, as in `{ 'a-b': 1 }`.
+pub fn requires_quoting(name: &str) -> bool {
+    // The original looks at UTF-16 units, so no character beyond them is part of a name
+    let is_in_units = |char: char| char <= '\u{ffff}';
+    let mut chars = name.chars();
+    !chars.next().is_some_and(|first| is_identifier_start(first) && is_in_units(first))
+        || !chars.all(|char| is_identifier_part(char) && is_in_units(char))
+}
+
+/// `a.localeCompare(b)` for text of a type, which is nearly always ASCII.
+///
+/// Letters come in the order of the alphabet and only then lower case before upper case. Other
+/// characters come after the letters, in the order of their code points.
+pub fn locale_compare(a: &str, b: &str) -> Ordering {
+    const ORDER: &str =
+        "\t\n\u{b}\u{c}\r _-,;:!?.'\"()[]{}@*/\\&#%`^+<=>|~$0123456789abcdefghijklmnopqrstuvwxyz";
+    let weights = |text: &str| -> Vec<usize> {
+        text.chars()
+            // Control characters do not count
+            .filter(|char| !char.is_control() || char.is_ascii_whitespace() || *char == '\u{b}')
+            .map(|char| {
+                let lower = char.to_ascii_lowercase();
+                ORDER.find(lower).unwrap_or(ORDER.len() + char as usize)
+            })
+            .collect()
+    };
+    let cases =
+        |text: &str| -> Vec<bool> { text.chars().map(|char| char.is_ascii_uppercase()).collect() };
+    weights(a).cmp(&weights(b)).then_with(|| cases(a).cmp(&cases(b)))
+}
+
+/// Whether the member expression reads one of these properties, as in `a.sort` or `a['sort']`.
+pub fn is_static_member_access_of_value<'a>(
+    member: &'a Expression<'a>,
+    names: &[&str],
+    ctx: &LintContext<'a>,
+) -> bool {
+    get_static_member_access_value(member, ctx).is_some_and(|name| names.contains(&name.as_str()))
+}
+
+/// `property` of a member expression, without parentheses.
+pub fn member_property<'a>(member: &'a Expression<'a>) -> Option<AstKind<'a>> {
+    match unparenthesized(member) {
+        Expression::StaticMemberExpression(it) => Some(AstKind::IdentifierName(&it.property)),
+        Expression::PrivateFieldExpression(it) => Some(AstKind::PrivateIdentifier(&it.field)),
+        Expression::ComputedMemberExpression(it) => {
+            Some(AstKind::from_expression(unparenthesized(&it.expression)))
+        }
+        _ => None,
+    }
+}
+
+/// An argument without parentheses. `...a` stays as it is.
+pub fn argument_node<'a>(argument: &'a Argument<'a>) -> AstKind<'a> {
+    match argument {
+        Argument::SpreadElement(it) => AstKind::SpreadElement(it),
+        argument => AstKind::from_expression(unparenthesized(argument.to_expression())),
+    }
+}
+
+/// `String(new RegExp(pattern))`.
+pub fn regex_text(pattern: &str) -> String {
+    if pattern.is_empty() {
+        return "/(?:)/".to_string();
+    }
+    let mut text = String::from("/");
+    let (mut is_escaped, mut is_in_class) = (false, false);
+    for char in pattern.chars() {
+        let line_break = match char {
+            '\n' => Some("n"),
+            '\r' => Some("r"),
+            '\u{2028}' => Some("u2028"),
+            '\u{2029}' => Some("u2029"),
+            _ => None,
+        };
+        if let Some(name) = line_break {
+            if !is_escaped {
+                text.push('\\');
+            }
+            text.push_str(name);
+        } else {
+            if char == '/' && !is_escaped && !is_in_class {
+                text.push('\\');
+            }
+            text.push(char);
+        }
+        if !is_escaped && char == '[' {
+            is_in_class = true;
+        } else if !is_escaped && char == ']' {
+            is_in_class = false;
+        }
+        is_escaped = !is_escaped && char == '\\';
+    }
+    text.push('/');
+    text
+}
+
+/// `getNameFromMember(member).name`: the text that tells whether two members have the same name.
+pub fn name_from_member(key: &PropertyKey<'_>, ctx: &LintContext<'_>) -> String {
+    let quoted = |name: String| if requires_quoting(&name) { format!("\"{name}\"") } else { name };
+    match key {
+        PropertyKey::StaticIdentifier(it) => it.name.to_string(),
+        PropertyKey::PrivateIdentifier(it) => format!("#{}", it.name),
+        key => match unparenthesized(key.to_expression()) {
+            Expression::Identifier(it) => it.name.to_string(),
+            Expression::StringLiteral(it) => quoted(it.value.display().to_string()),
+            Expression::NumericLiteral(it) => quoted(it.value.to_js_string()),
+            Expression::BigIntLiteral(it) => quoted(it.value.to_string()),
+            expression => {
+                let text = ctx.source_range(expression.span()).to_string();
+                if expression.is_literal() && !matches!(expression, Expression::TemplateLiteral(_))
+                {
+                    quoted(text)
+                } else {
+                    text
+                }
+            }
+        },
+    }
+}
+
+/// Values after `return`, without those of functions inside, and whether a `return` has none.
+pub fn returned_expressions<'a>(
+    function: &oxc_semantic::AstNode<'a>,
+    ctx: &LintContext<'a>,
+) -> (Vec<&'a Expression<'a>>, bool) {
+    let mut found = vec![];
+    let mut has_empty = false;
+    let end = function.kind().span().end;
+    // Nodes are in the order of the code, so all parts of the function come right after it
+    let parts = ctx.nodes().iter().skip(function.id().index() + 1);
+    for node in parts.take_while(|node| node.kind().span().start < end) {
+        let AstKind::ReturnStatement(it) = node.kind() else { continue };
+        let owner = get_parent_function_node(node.id(), ctx);
+        if owner.is_none_or(|owner| owner.kind().node_id() != function.id()) {
+            continue;
+        }
+        match &it.argument {
+            Some(argument) => found.push(unparenthesized(argument)),
+            None => has_empty = true,
+        }
+    }
+    (found, has_empty)
+}
+
+/// The part of a regular expression that fixes the place of the text.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Anchor {
+    None,
+    /// `^` at the start.
+    Start,
+    /// `$` at the end.
+    End,
+}
+
+/// The only text that the regular expression matches, without the anchor.
+pub fn plain_regex_text(pattern: &str, flags: &str, anchor: Anchor) -> Option<String> {
+    let allocator = Allocator::default();
+    let parser = LiteralParser::new(&allocator, pattern, Some(flags), Options::default());
+    let parsed = parser.parse().ok()?;
+    let [alternative] = parsed.body.body.as_slice() else { return None };
+    let terms = match (anchor, alternative.body.as_slice()) {
+        (Anchor::Start, [_, terms @ ..]) | (Anchor::End, [terms @ .., _]) => terms,
+        (_, terms) => terms,
+    };
+    let mut units: Vec<u16> = vec![];
+    for term in terms {
+        let Term::Character(character) = term else { return None };
+        // Without the `u` flag, each half of a surrogate pair is a character
+        match char::from_u32(character.value) {
+            Some(char) => units.extend_from_slice(char.encode_utf16(&mut [0; 2])),
+            None => units.push(u16::try_from(character.value).ok()?),
+        }
+    }
+    Some(String::from_utf16_lossy(&units))
+}
+
+/// Whether two pieces of code are the same apart from spaces and comments.
+pub fn is_same_tokens(a: Span, b: Span, ctx: &LintContext<'_>) -> bool {
+    let source = ctx.source_code();
+    let (a, b) = (source.tokens_in(a), source.tokens_in(b));
+    a.len() == b.len() && a.iter().zip(b).all(|(a, b)| source.value(a) == source.value(b))
+}
+
+/// Whether an expression can stand before `.` without parentheses, as rules of the original decide.
+pub fn is_simple_receiver(node: AstKind<'_>) -> bool {
+    matches!(
+        node,
+        AstKind::StringLiteral(_)
+            | AstKind::NumericLiteral(_)
+            | AstKind::BigIntLiteral(_)
+            | AstKind::BooleanLiteral(_)
+            | AstKind::NullLiteral(_)
+            | AstKind::RegExpLiteral(_)
+            | AstKind::TemplateLiteral(_)
+            | AstKind::IdentifierReference(_)
+            | AstKind::StaticMemberExpression(_)
+            | AstKind::ComputedMemberExpression(_)
+            | AstKind::PrivateFieldExpression(_)
+            | AstKind::CallExpression(_)
+    )
+}
+
+/// The parent, if the node passes its value on to it: a side of `&&`, `||` or `??`, a branch of a
+/// ternary, or the end of a sequence.
+pub fn passes_value_to_parent(node: NodeId, parent: AstKind<'_>) -> bool {
+    match parent {
+        AstKind::LogicalExpression(_) => true,
+        AstKind::ConditionalExpression(it) => !is_same_expression(&it.test, node),
+        AstKind::SequenceExpression(it) => {
+            it.expressions.last().is_some_and(|last| is_same_expression(last, node))
+        }
+        _ => false,
+    }
+}
+
+pub fn is_conditional_test(node: NodeId, ctx: &LintContext<'_>) -> bool {
+    let parent = estree_parent_node(node, ctx);
+    if passes_value_to_parent(node, parent.kind()) {
+        return is_conditional_test(parent.id(), ctx);
+    }
+    match parent.kind() {
+        AstKind::UnaryExpression(it) => {
+            it.operator == UnaryOperator::LogicalNot && is_conditional_test(parent.id(), ctx)
+        }
+        AstKind::ConditionalExpression(_) => true,
+        AstKind::DoWhileStatement(it) => is_same_expression(&it.test, node),
+        AstKind::IfStatement(it) => is_same_expression(&it.test, node),
+        AstKind::WhileStatement(it) => is_same_expression(&it.test, node),
+        AstKind::ForStatement(it) => {
+            it.test.as_ref().is_some_and(|test| is_same_expression(test, node))
+        }
+        _ => false,
+    }
+}
+
+/// What has to go together with one part of a union or intersection type.
+pub struct TypeConstituentTokens<'c> {
+    pub operator_before: Option<&'c Token>,
+    /// Only set if there is no operator before the part.
+    pub operator_after: Option<&'c Token>,
+    /// Parentheses around the part, from the outer to the inner one.
+    pub brackets_before: Vec<&'c Token>,
+    pub brackets_after: Vec<&'c Token>,
+    /// Where the outer parentheses start and end, or the part itself.
+    pub start: u32,
+    pub end: u32,
+}
+
+impl TypeConstituentTokens<'_> {
+    pub fn outer_start(&self) -> u32 {
+        self.operator_before.map_or(self.start, |token| token.start())
+    }
+
+    pub fn outer_end(&self) -> u32 {
+        self.operator_after.map_or(self.end, |token| token.end())
+    }
+}
+
+/// `getTypeConstituentTokens(sourceCode, constituent)`.
+///
+/// @param `parent` - The whole union or intersection.
+/// @returns `None` if the part has no operator next to it.
+pub fn type_constituent_tokens<'c>(
+    source: &SourceCode<'c>,
+    constituent: Span,
+    parent: Span,
+) -> Option<TypeConstituentTokens<'c>> {
+    let is_operator = |token: &&Token| matches!(source.value(token), "|" | "&");
+    let before = source.tokens_in(Span::new(parent.start, constituent.start));
+    let (operator_before, operator_after, brackets_before, brackets_after);
+    if let Some(index) = before.iter().rposition(|token| is_operator(&token)) {
+        operator_before = before.get(index);
+        operator_after = None;
+        brackets_before = before[index + 1..].iter().collect::<Vec<_>>();
+        let mut brackets = vec![];
+        let mut end = constituent.end;
+        for _ in 0..brackets_before.len() {
+            let token = source.token_after(end)?;
+            end = token.end();
+            brackets.push(token);
+        }
+        brackets_after = brackets;
+    } else {
+        let after = source.tokens_in(Span::new(constituent.end, parent.end));
+        let index = after.iter().position(|token| is_operator(&token))?;
+        operator_before = None;
+        operator_after = after.get(index);
+        brackets_after = after[..index].iter().collect::<Vec<_>>();
+        let mut brackets = vec![];
+        let mut start = constituent.start;
+        for _ in 0..brackets_after.len() {
+            let token = source.token_before(start)?;
+            start = token.start();
+            brackets.insert(0, token);
+        }
+        brackets_before = brackets;
+    }
+    Some(TypeConstituentTokens {
+        start: brackets_before.first().map_or(constituent.start, |token| token.start()),
+        end: brackets_after.last().map_or(constituent.end, |token| token.end()),
+        operator_before,
+        operator_after,
+        brackets_before,
+        brackets_after,
+    })
+}
+
+/// `a, b and c`.
+pub fn format_word_list(words: &[String]) -> String {
+    match words {
+        [] => String::new(),
+        [word] => word.clone(),
+        [words @ .., last] => format!("{} and {last}", words.join(", ")),
+    }
+}
+
+/// A type of TypeScript without the parentheses that ESTree does not have.
+pub fn without_type_parentheses(mut node: P<Node>) -> P<Node> {
+    while node.kind() == oxc_type_aware::ast::Kind::ParenthesizedType {
+        let Some(inner) = node.type_node() else { break };
+        node = inner;
+    }
+    node
+}
+
+/// [`contextual_type_at`] for an expression.
+pub fn contextual_type<'a>(
+    types: &TypeServices,
+    expression: &'a Expression<'a>,
+) -> Option<P<Type>> {
+    contextual_type_at(types, types.ts_expression(expression))
 }
