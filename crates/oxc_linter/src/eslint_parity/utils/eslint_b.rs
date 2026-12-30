@@ -2,7 +2,10 @@
 
 use std::borrow::Cow;
 
-use oxc_ast::{AstKind, ast::FunctionType};
+use oxc_ast::{
+    AstKind,
+    ast::{FunctionType, IdentifierReference, MemberExpression},
+};
 use oxc_parser::Kind;
 use oxc_semantic::NodeId;
 use oxc_span::{GetSpan, Span};
@@ -12,6 +15,7 @@ use crate::{
     context::LintContext,
     eslint_parity::SourceCode,
     eslint_parity::utils::{
+        ast_utils::static_string_value,
         eslint_blocks::is_keyword_token,
         estree::nodes_at,
         estree_nodes::parent,
@@ -238,5 +242,30 @@ pub fn is_in_statement_list(statement: NodeId, ctx: &LintContext) -> bool {
         | AstKind::SwitchCase(_) => true,
         AstKind::FunctionBody(_) => !is_arrow_body_statement(statement, ctx),
         _ => false,
+    }
+}
+
+/// ESLint's `sourceCode.isGlobalReference`: the name means a global that the code never declares,
+/// and the config knows it.
+pub fn is_global_reference(identifier: &IdentifierReference, ctx: &LintContext) -> bool {
+    let scopes = ctx.scope_manager();
+    scopes.variable_in(ScopeManager::GLOBAL, &identifier.name).is_some_and(|variable| {
+        let variable = &scopes.variables[variable];
+        variable.defs.is_empty()
+            && variable
+                .references
+                .iter()
+                .any(|reference| scopes.references[*reference].identifier.span == identifier.span)
+    })
+}
+
+/// `astUtils.getStaticPropertyName` for a member expression, also for `a[("b")]`.
+pub fn static_member_name(member: &MemberExpression) -> Option<String> {
+    match member {
+        MemberExpression::StaticMemberExpression(member) => Some(member.property.name.to_string()),
+        MemberExpression::ComputedMemberExpression(member) => {
+            static_string_value(&member.expression)
+        }
+        MemberExpression::PrivateFieldExpression(_) => None,
     }
 }
