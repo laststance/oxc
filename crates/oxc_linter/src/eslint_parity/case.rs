@@ -411,7 +411,7 @@ pub fn lint_typed(cases: &[Case]) -> Vec<Outcome> {
     let mut messages: FxHashMap<PathBuf, Result<Vec<Message>, String>> = FxHashMap::default();
     let config = ConfigStore::new(base, configs, plugins);
     let options = LintOptions { fix: FixKind::All, ..LintOptions::default() };
-    let run = if let Some(linter) = TypeAwareLinter::new(options, &config) {
+    let run = if let Some(linter) = TypeAwareLinter::new(options, &config, &cwd) {
         let lengths: FxHashMap<PathBuf, usize> =
             sources.iter().map(|(path, code)| (path.clone(), code.len())).collect();
         // Rules declared with `types` run inside this process

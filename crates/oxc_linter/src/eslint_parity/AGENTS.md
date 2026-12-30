@@ -49,6 +49,7 @@ A difference can also come from the harness, for example a case that needs a fil
 - Suggestions need `with_message` with the original's text. Declare `suggestion`, or `fix_suggestion` for rules that do both.
 - Declare `tokens` to call `ctx.source_code()`. It mirrors ESLint's `SourceCode`. Without that keyword the parser collects no tokens and no other rule pays for them.
 - ESLint counts columns in UTF-16 units. Use `source_code.column_of` when a rule compares columns.
+- `context.cwd` and `process.cwd()` are `ctx.cwd()`, never `std::env::current_dir()`. An editor starts one process for several projects.
 - Speed counts. The goal is 100 times ESLint. Match on the node type first and leave early. Never build something for the whole file per node. These views are built once per file and shared by all rules: `ctx.source_code()` (tokens, comments, lines), `ctx.scope_manager()` (scopes like `eslint-scope`), `ctx.estree_json()` (ESTree, for `utils/esquery.rs`).
 - ESTree and Oxc trees differ. Oxc has `ParenthesizedExpression` nodes, splits `Property` and `MethodDefinition`, and names assignment targets apart from patterns. Unwrap parentheses where the original would not see them.
 - Oxc keeps entities such as `&amp;` in JSX attribute strings, ESLint decodes them. Oxc can put a block's function and a `var` of the same name in one binding, ESLint does not. `ctx.scope_manager()` follows ESLint there.
