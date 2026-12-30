@@ -447,6 +447,7 @@ pub fn lint_file(
         eslint_parity: true,
         typed: None,
         files: None,
+        also: vec![],
     };
     let (mut messages, _) = lint_syntax(&case, path, config, plugins)?;
     messages.sort_by_key(|message| message.span.start);
