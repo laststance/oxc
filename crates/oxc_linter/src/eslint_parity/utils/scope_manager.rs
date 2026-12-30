@@ -422,9 +422,9 @@ impl<'a> ScopeManager<'a> {
     }
 }
 
-/// The names that JSX stands for in this file, as `@typescript-eslint/parser` picks them: `React`
-/// unless a `@jsx` comment or the automatic runtime says otherwise.
-fn jsx_pragmas<'a>(program: &Program<'a>, ctx: &LintContext<'a>) -> (Option<&'a str>, Option<&'a str>) {
+/// The names that JSX stands for in this file, as `@typescript-eslint/parser` picks them: `React`,
+/// unless `parserOptions`, a `@jsx` comment or the automatic runtime says otherwise.
+fn jsx_pragmas(program: &Program, ctx: &LintContext) -> (Option<String>, Option<String>) {
     // Only block comments before the first token count
     let code_start = program
         .directives
@@ -461,15 +461,28 @@ fn jsx_pragmas<'a>(program: &Program<'a>, ctx: &LintContext<'a>) -> (Option<&'a 
             }
         }
     }
-    if runtime != Some("classic") && (runtime == Some("automatic") || import_source.is_some()) {
+    let is_classic = runtime == Some("classic");
+    if !is_classic && (runtime == Some("automatic") || import_source.is_some()) {
         return (None, None);
     }
-    // The first part of a name such as `preact.h`
-    let root = |name: Option<&'a str>| {
-        let name = name?;
-        name.split('.').all(is_identifier_name).then(|| name.split('.').next()).flatten()
+    let option = |path| {
+        language_option(ctx, path).map(|value| value.as_str().map(ToString::to_string))
     };
-    (root(factory).or(Some("React")), root(fragment))
+    // `None` inside stands for the automatic runtime
+    let factory_option =
+        option("/parserOptions/jsxPragma").unwrap_or_else(|| Some("React".to_string()));
+    let fragment_option = option("/parserOptions/jsxFragmentName").flatten();
+    if factory_option.is_none() && !is_classic {
+        return (None, fragment_option);
+    }
+    // The first part of a name such as `preact.h`
+    let root = |name: Option<&str>| {
+        let name = name?;
+        let is_name = name.split('.').all(is_identifier_name);
+        is_name.then(|| name.split('.').next()).flatten().map(ToString::to_string)
+    };
+    let factory = root(factory).or(factory_option).unwrap_or_else(|| "React".to_string());
+    (Some(factory), root(fragment).or(fragment_option))
 }
 
 /// Globals from the `lib.d.ts` files of TypeScript that are both a value and a type.
@@ -882,8 +895,8 @@ struct Builder<'a> {
     /// There is no strict mode before ES5.
     has_strict_mode: bool,
     /// Names that JSX compiles to, which typescript-eslint counts as used once.
-    jsx_factory: Option<&'a str>,
-    jsx_fragment: Option<&'a str>,
+    jsx_factory: Option<String>,
+    jsx_fragment: Option<String>,
 }
 
 /// What a write reference assigns.
@@ -1034,10 +1047,11 @@ impl<'a> Builder<'a> {
     }
 
     fn refer_jsx_pragma(&mut self) {
-        if let Some(name) = self.jsx_factory
-            && self.refer_jsx_factory(name)
+        if let Some(name) = self.jsx_factory.take()
+            && !self.refer_jsx_factory(&name)
         {
-            self.jsx_factory = None;
+            // A later element may stand where the name is visible
+            self.jsx_factory = Some(name);
         }
     }
 
@@ -1517,10 +1531,10 @@ impl<'a> Visit<'a> for Builder<'a> {
 
     fn visit_jsx_fragment(&mut self, fragment: &JSXFragment<'a>) {
         self.refer_jsx_pragma();
-        if let Some(name) = self.jsx_fragment
-            && self.refer_jsx_factory(name)
+        if let Some(name) = self.jsx_fragment.take()
+            && !self.refer_jsx_factory(&name)
         {
-            self.jsx_fragment = None;
+            self.jsx_fragment = Some(name);
         }
         walk::walk_jsx_fragment(self, fragment);
     }
