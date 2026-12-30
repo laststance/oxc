@@ -9,6 +9,7 @@
 )]
 pub use crate::eslint_parity::rules::eslint::no_debugger::NoDebugger as EslintParityEslintNoDebugger;
 pub use crate::eslint_parity::rules::eslint::rest_spread_spacing::RestSpreadSpacing as EslintParityEslintRestSpreadSpacing;
+pub use crate::eslint_parity::rules::laststance_react_next::all_memo::AllMemo as EslintParityLaststanceReactNextAllMemo;
 pub use crate::eslint_parity::rules::laststance_react_next::jsx_no_useless_fragment::JsxNoUselessFragment as EslintParityLaststanceReactNextJsxNoUselessFragment;
 pub use crate::eslint_parity::rules::laststance_react_next::no_context_provider::NoContextProvider as EslintParityLaststanceReactNextNoContextProvider;
 pub use crate::eslint_parity::rules::laststance_react_next::no_deopt_use_callback::NoDeoptUseCallback as EslintParityLaststanceReactNextNoDeoptUseCallback;
@@ -1827,6 +1828,7 @@ pub enum RuleEnum {
     VueValidNextTick(VueValidNextTick),
     EslintParityEslintNoDebugger(EslintParityEslintNoDebugger),
     EslintParityEslintRestSpreadSpacing(EslintParityEslintRestSpreadSpacing),
+    EslintParityLaststanceReactNextAllMemo(EslintParityLaststanceReactNextAllMemo),
     EslintParityLaststanceReactNextJsxNoUselessFragment(
         EslintParityLaststanceReactNextJsxNoUselessFragment,
     ),
@@ -2753,23 +2755,24 @@ const VUE_VALID_DEFINE_PROPS_ID: usize = 887usize;
 const VUE_VALID_NEXT_TICK_ID: usize = 888usize;
 const ESLINT_PARITY_ESLINT_NO_DEBUGGER_ID: usize = 889usize;
 const ESLINT_PARITY_ESLINT_REST_SPREAD_SPACING_ID: usize = 890usize;
-const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_JSX_NO_USELESS_FRAGMENT_ID: usize = 891usize;
-const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_CONTEXT_PROVIDER_ID: usize = 892usize;
-const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_DEOPT_USE_CALLBACK_ID: usize = 893usize;
-const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_DEOPT_USE_MEMO_ID: usize = 894usize;
-const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_DIRECT_USE_EFFECT_ID: usize = 895usize;
-const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_DUPLICATE_KEY_ID: usize = 896usize;
-const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_FORWARD_REF_ID: usize = 897usize;
-const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_JSX_IIFE_ID: usize = 898usize;
-const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_JSX_WITHOUT_RETURN_ID: usize = 899usize;
-const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_MISSING_BUTTON_TYPE_ID: usize = 900usize;
-const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_MISSING_COMPONENT_DISPLAY_NAME_ID: usize = 901usize;
-const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_MISSING_KEY_ID: usize = 902usize;
-const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_NESTED_COMPONENT_DEFINITIONS_ID: usize = 903usize;
-const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_REACT_CONTEXT_ID: usize = 904usize;
-const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_USE_REDUCER_ID: usize = 905usize;
-const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_PREFER_STABLE_CONTEXT_VALUE_ID: usize = 906usize;
-static RULE_NAMES: [&str; 907usize] = [
+const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_ALL_MEMO_ID: usize = 891usize;
+const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_JSX_NO_USELESS_FRAGMENT_ID: usize = 892usize;
+const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_CONTEXT_PROVIDER_ID: usize = 893usize;
+const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_DEOPT_USE_CALLBACK_ID: usize = 894usize;
+const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_DEOPT_USE_MEMO_ID: usize = 895usize;
+const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_DIRECT_USE_EFFECT_ID: usize = 896usize;
+const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_DUPLICATE_KEY_ID: usize = 897usize;
+const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_FORWARD_REF_ID: usize = 898usize;
+const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_JSX_IIFE_ID: usize = 899usize;
+const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_JSX_WITHOUT_RETURN_ID: usize = 900usize;
+const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_MISSING_BUTTON_TYPE_ID: usize = 901usize;
+const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_MISSING_COMPONENT_DISPLAY_NAME_ID: usize = 902usize;
+const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_MISSING_KEY_ID: usize = 903usize;
+const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_NESTED_COMPONENT_DEFINITIONS_ID: usize = 904usize;
+const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_REACT_CONTEXT_ID: usize = 905usize;
+const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_USE_REDUCER_ID: usize = 906usize;
+const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_PREFER_STABLE_CONTEXT_VALUE_ID: usize = 907usize;
+static RULE_NAMES: [&str; 908usize] = [
     ImportConsistentTypeSpecifierStyle::NAME,
     ImportDefault::NAME,
     ImportExport::NAME,
@@ -3661,6 +3664,7 @@ static RULE_NAMES: [&str; 907usize] = [
     VueValidNextTick::NAME,
     EslintParityEslintNoDebugger::NAME,
     EslintParityEslintRestSpreadSpacing::NAME,
+    EslintParityLaststanceReactNextAllMemo::NAME,
     EslintParityLaststanceReactNextJsxNoUselessFragment::NAME,
     EslintParityLaststanceReactNextNoContextProvider::NAME,
     EslintParityLaststanceReactNextNoDeoptUseCallback::NAME,
@@ -4715,6 +4719,9 @@ impl RuleEnum {
             Self::EslintParityEslintNoDebugger(_) => ESLINT_PARITY_ESLINT_NO_DEBUGGER_ID,
             Self::EslintParityEslintRestSpreadSpacing(_) => {
                 ESLINT_PARITY_ESLINT_REST_SPREAD_SPACING_ID
+            }
+            Self::EslintParityLaststanceReactNextAllMemo(_) => {
+                ESLINT_PARITY_LASTSTANCE_REACT_NEXT_ALL_MEMO_ID
             }
             Self::EslintParityLaststanceReactNextJsxNoUselessFragment(_) => {
                 ESLINT_PARITY_LASTSTANCE_REACT_NEXT_JSX_NO_USELESS_FRAGMENT_ID
@@ -5854,6 +5861,9 @@ impl RuleEnum {
             Self::EslintParityEslintRestSpreadSpacing(_) => {
                 EslintParityEslintRestSpreadSpacing::CATEGORY
             }
+            Self::EslintParityLaststanceReactNextAllMemo(_) => {
+                EslintParityLaststanceReactNextAllMemo::CATEGORY
+            }
             Self::EslintParityLaststanceReactNextJsxNoUselessFragment(_) => {
                 EslintParityLaststanceReactNextJsxNoUselessFragment::CATEGORY
             }
@@ -6921,6 +6931,9 @@ impl RuleEnum {
             Self::EslintParityEslintNoDebugger(_) => EslintParityEslintNoDebugger::FIX,
             Self::EslintParityEslintRestSpreadSpacing(_) => {
                 EslintParityEslintRestSpreadSpacing::FIX
+            }
+            Self::EslintParityLaststanceReactNextAllMemo(_) => {
+                EslintParityLaststanceReactNextAllMemo::FIX
             }
             Self::EslintParityLaststanceReactNextJsxNoUselessFragment(_) => {
                 EslintParityLaststanceReactNextJsxNoUselessFragment::FIX
@@ -8285,6 +8298,9 @@ impl RuleEnum {
             Self::EslintParityEslintNoDebugger(_) => EslintParityEslintNoDebugger::documentation(),
             Self::EslintParityEslintRestSpreadSpacing(_) => {
                 EslintParityEslintRestSpreadSpacing::documentation()
+            }
+            Self::EslintParityLaststanceReactNextAllMemo(_) => {
+                EslintParityLaststanceReactNextAllMemo::documentation()
             }
             Self::EslintParityLaststanceReactNextJsxNoUselessFragment(_) => {
                 EslintParityLaststanceReactNextJsxNoUselessFragment::documentation()
@@ -10911,6 +10927,10 @@ impl RuleEnum {
                 EslintParityEslintRestSpreadSpacing::config_schema(generator)
                     .or_else(|| EslintParityEslintRestSpreadSpacing::schema(generator))
             }
+            Self::EslintParityLaststanceReactNextAllMemo(_) => {
+                EslintParityLaststanceReactNextAllMemo::config_schema(generator)
+                    .or_else(|| EslintParityLaststanceReactNextAllMemo::schema(generator))
+            }
             Self::EslintParityLaststanceReactNextJsxNoUselessFragment(_) => {
                 EslintParityLaststanceReactNextJsxNoUselessFragment::config_schema(generator)
                     .or_else(|| {
@@ -11887,6 +11907,9 @@ impl RuleEnum {
             Self::EslintParityEslintNoDebugger(_) => EslintParityEslintNoDebugger::PLUGIN,
             Self::EslintParityEslintRestSpreadSpacing(_) => {
                 EslintParityEslintRestSpreadSpacing::PLUGIN
+            }
+            Self::EslintParityLaststanceReactNextAllMemo(_) => {
+                EslintParityLaststanceReactNextAllMemo::PLUGIN
             }
             Self::EslintParityLaststanceReactNextJsxNoUselessFragment(_) => {
                 EslintParityLaststanceReactNextJsxNoUselessFragment::PLUGIN
@@ -13996,6 +14019,7 @@ impl RuleEnum {
             Self::VueValidNextTick(rule) => rule.run(node, ctx),
             Self::EslintParityEslintNoDebugger(rule) => rule.run(node, ctx),
             Self::EslintParityEslintRestSpreadSpacing(rule) => rule.run(node, ctx),
+            Self::EslintParityLaststanceReactNextAllMemo(rule) => rule.run(node, ctx),
             Self::EslintParityLaststanceReactNextJsxNoUselessFragment(rule) => rule.run(node, ctx),
             Self::EslintParityLaststanceReactNextNoContextProvider(rule) => rule.run(node, ctx),
             Self::EslintParityLaststanceReactNextNoDeoptUseCallback(rule) => rule.run(node, ctx),
@@ -14926,6 +14950,7 @@ impl RuleEnum {
             Self::VueValidNextTick(rule) => rule.run_once(ctx),
             Self::EslintParityEslintNoDebugger(rule) => rule.run_once(ctx),
             Self::EslintParityEslintRestSpreadSpacing(rule) => rule.run_once(ctx),
+            Self::EslintParityLaststanceReactNextAllMemo(rule) => rule.run_once(ctx),
             Self::EslintParityLaststanceReactNextJsxNoUselessFragment(rule) => rule.run_once(ctx),
             Self::EslintParityLaststanceReactNextNoContextProvider(rule) => rule.run_once(ctx),
             Self::EslintParityLaststanceReactNextNoDeoptUseCallback(rule) => rule.run_once(ctx),
@@ -15854,6 +15879,7 @@ impl RuleEnum {
             Self::VueValidNextTick(rule) => rule.should_run(ctx),
             Self::EslintParityEslintNoDebugger(rule) => rule.should_run(ctx),
             Self::EslintParityEslintRestSpreadSpacing(rule) => rule.should_run(ctx),
+            Self::EslintParityLaststanceReactNextAllMemo(rule) => rule.should_run(ctx),
             Self::EslintParityLaststanceReactNextJsxNoUselessFragment(rule) => rule.should_run(ctx),
             Self::EslintParityLaststanceReactNextNoContextProvider(rule) => rule.should_run(ctx),
             Self::EslintParityLaststanceReactNextNoDeoptUseCallback(rule) => rule.should_run(ctx),
@@ -16919,6 +16945,9 @@ impl RuleEnum {
             Self::EslintParityEslintNoDebugger(_) => EslintParityEslintNoDebugger::FLAGS,
             Self::EslintParityEslintRestSpreadSpacing(_) => {
                 EslintParityEslintRestSpreadSpacing::FLAGS
+            }
+            Self::EslintParityLaststanceReactNextAllMemo(_) => {
+                EslintParityLaststanceReactNextAllMemo::FLAGS
             }
             Self::EslintParityLaststanceReactNextJsxNoUselessFragment(_) => {
                 EslintParityLaststanceReactNextJsxNoUselessFragment::FLAGS
@@ -18064,6 +18093,9 @@ impl RuleEnum {
             Self::EslintParityEslintRestSpreadSpacing(_) => {
                 EslintParityEslintRestSpreadSpacing::VERSION
             }
+            Self::EslintParityLaststanceReactNextAllMemo(_) => {
+                EslintParityLaststanceReactNextAllMemo::VERSION
+            }
             Self::EslintParityLaststanceReactNextJsxNoUselessFragment(_) => {
                 EslintParityLaststanceReactNextJsxNoUselessFragment::VERSION
             }
@@ -19137,6 +19169,9 @@ impl RuleEnum {
             Self::EslintParityEslintRestSpreadSpacing(_) => {
                 EslintParityEslintRestSpreadSpacing::INFO
             }
+            Self::EslintParityLaststanceReactNextAllMemo(_) => {
+                EslintParityLaststanceReactNextAllMemo::INFO
+            }
             Self::EslintParityLaststanceReactNextJsxNoUselessFragment(_) => {
                 EslintParityLaststanceReactNextJsxNoUselessFragment::INFO
             }
@@ -20085,6 +20120,7 @@ impl RuleEnum {
             Self::VueValidNextTick(rule) => rule.types_info(),
             Self::EslintParityEslintNoDebugger(rule) => rule.types_info(),
             Self::EslintParityEslintRestSpreadSpacing(rule) => rule.types_info(),
+            Self::EslintParityLaststanceReactNextAllMemo(rule) => rule.types_info(),
             Self::EslintParityLaststanceReactNextJsxNoUselessFragment(rule) => rule.types_info(),
             Self::EslintParityLaststanceReactNextNoContextProvider(rule) => rule.types_info(),
             Self::EslintParityLaststanceReactNextNoDeoptUseCallback(rule) => rule.types_info(),
@@ -21002,6 +21038,7 @@ impl RuleEnum {
             Self::VueValidNextTick(rule) => rule.run_info(),
             Self::EslintParityEslintNoDebugger(rule) => rule.run_info(),
             Self::EslintParityEslintRestSpreadSpacing(rule) => rule.run_info(),
+            Self::EslintParityLaststanceReactNextAllMemo(rule) => rule.run_info(),
             Self::EslintParityLaststanceReactNextJsxNoUselessFragment(rule) => rule.run_info(),
             Self::EslintParityLaststanceReactNextNoContextProvider(rule) => rule.run_info(),
             Self::EslintParityLaststanceReactNextNoDeoptUseCallback(rule) => rule.run_info(),
@@ -22068,6 +22105,9 @@ pub static ESLINT_PARITY_RULES: std::sync::LazyLock<Vec<RuleEnum>> =
             RuleEnum::EslintParityEslintNoDebugger(EslintParityEslintNoDebugger::default()),
             RuleEnum::EslintParityEslintRestSpreadSpacing(
                 EslintParityEslintRestSpreadSpacing::default(),
+            ),
+            RuleEnum::EslintParityLaststanceReactNextAllMemo(
+                EslintParityLaststanceReactNextAllMemo::default(),
             ),
             RuleEnum::EslintParityLaststanceReactNextJsxNoUselessFragment(
                 EslintParityLaststanceReactNextJsxNoUselessFragment::default(),

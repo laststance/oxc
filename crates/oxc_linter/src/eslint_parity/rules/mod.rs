@@ -6,6 +6,7 @@ pub(crate) mod eslint {
     pub mod rest_spread_spacing;
 }
 pub(crate) mod laststance_react_next {
+    pub mod all_memo;
     pub mod jsx_no_useless_fragment;
     pub mod no_context_provider;
     pub mod no_deopt_use_callback;
