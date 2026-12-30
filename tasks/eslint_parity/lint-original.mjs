@@ -78,7 +78,9 @@ export async function lintWithOriginal(name, testCase) {
   const babel = /babel|hermes/.test(language.parser ?? "");
   const cwd = testCase.cwd ?? join(import.meta.dirname, "originals", name.replace("/", "__"));
   const jsx = language.jsx ?? (typescript ? /\.tsx$/.test(testCase.filename ?? "") : true);
-  const ruleId = plugin ? `p/${testCase.rule}` : testCase.rule;
+  // RuleTester runs every rule under this plugin name, and some tests disable their rule by it
+  const pluginName = testCase.code.includes("rule-to-test/") ? "rule-to-test" : plugin ? "p" : undefined;
+  const ruleId = pluginName ? `${pluginName}/${testCase.rule}` : testCase.rule;
   const parserOptions = { ...language.parserOptions, ecmaFeatures: { jsx, globalReturn: language.globalReturn } };
   // A typed test names its project. Its file has to be one that project includes.
   const typedRoot = language.typed ? (language.parserOptions.tsconfigRootDir ?? cwd) : undefined;
@@ -87,7 +89,7 @@ export async function lintWithOriginal(name, testCase) {
   const config = {
     // ESLint skips non-JavaScript files when the only pattern is `**/*`
     files: ["**/*.*", "**/{*,.*}"],
-    ...(plugin && { plugins: { p: { rules } } }),
+    ...(pluginName && { plugins: { [pluginName]: { rules } } }),
     rules: { [ruleId]: ["error", ...testCase.options] },
     settings: testCase.settings ?? {},
     linterOptions: { reportUnusedDisableDirectives: "off" },
