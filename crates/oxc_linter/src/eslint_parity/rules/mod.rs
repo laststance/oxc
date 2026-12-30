@@ -312,6 +312,7 @@ pub(crate) mod typescript {
     pub mod consistent_generic_constructors;
     pub mod consistent_indexed_object_style;
     pub mod consistent_type_assertions;
+    pub mod consistent_type_definitions;
     pub mod member_ordering;
     pub mod no_invalid_this;
     pub mod no_type_alias;
