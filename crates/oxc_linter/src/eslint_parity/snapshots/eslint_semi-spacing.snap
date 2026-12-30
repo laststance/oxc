@@ -1,0 +1,46 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+1:21-1:22 Unexpected whitespace before semicolon.
+2:2-2:3 Unexpected whitespace before semicolon.
+1:12-1:13 Missing whitespace before semicolon.
+1:12-1:14 Unexpected whitespace before semicolon.
+1:9-1:10 Unexpected whitespace before semicolon.
+1:15-1:16 Missing whitespace before semicolon.
+1:23-1:24 Missing whitespace before semicolon.
+1:22-1:23 Unexpected whitespace before semicolon.
+1:14-1:15 Unexpected whitespace before semicolon.
+1:15-1:16 Missing whitespace after semicolon.
+1:20-1:21 Unexpected whitespace before semicolon.
+1:19-1:20 Missing whitespace after semicolon.
+1:16-1:17 Unexpected whitespace after semicolon.
+1:24-1:25 Unexpected whitespace after semicolon.
+1:13-1:14 Unexpected whitespace after semicolon.
+1:6-1:7 Unexpected whitespace before semicolon.
+1:8-1:9 Unexpected whitespace after semicolon.
+1:24-1:25 Unexpected whitespace before semicolon.
+2:8-2:9 Unexpected whitespace before semicolon.
+1:12-1:13 Unexpected whitespace before semicolon.
+1:15-1:16 Unexpected whitespace before semicolon.
+1:24-1:25 Unexpected whitespace before semicolon.
+1:27-1:30 Unexpected whitespace before semicolon.
+1:15-1:16 Missing whitespace after semicolon.
+1:22-1:23 Missing whitespace after semicolon.
+1:13-1:16 Unexpected whitespace after semicolon.
+1:24-1:25 Unexpected whitespace before semicolon.
+1:26-1:27 Unexpected whitespace before semicolon.
+1:19-1:20 Unexpected whitespace before semicolon.
+1:16-1:17 Unexpected whitespace before semicolon.
+1:14-1:15 Missing whitespace after semicolon.
+1:14-1:15 Missing whitespace before semicolon.
+1:15-1:16 Unexpected whitespace after semicolon.
+1:27-1:28 Unexpected whitespace before semicolon.
+1:6-1:7 Unexpected whitespace before semicolon.
+1:21-1:24 Unexpected whitespace before semicolon.
+1:23-1:24 Unexpected whitespace before semicolon.
+1:22-1:23 Unexpected whitespace before semicolon.
+1:18-1:19 Unexpected whitespace before semicolon.
+1:19-1:20 Unexpected whitespace before semicolon.
+1:19-1:20 Missing whitespace before semicolon.
+1:20-1:22 Unexpected whitespace after semicolon.
+1:12-1:13 Missing whitespace after semicolon.

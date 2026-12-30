@@ -171,8 +171,12 @@ impl<'c> SourceCode<'c> {
         self.text[start as usize..offset as usize].encode_utf16().count()
     }
 
+    /// Whether no line break lies between two offsets.
+    ///
+    /// Scans only the text between them, because a rule that runs per node creates a new
+    /// `SourceCode` each time and must not index every line of the file again.
     pub fn is_same_line(&self, a: u32, b: u32) -> bool {
-        self.line_of(a) == self.line_of(b)
+        !self.text[a.min(b) as usize..a.max(b) as usize].contains(is_line_break)
     }
 
     /// Span of a zero-based line without its line break.
@@ -194,6 +198,11 @@ impl<'c> SourceCode<'c> {
     fn end(&self) -> u32 {
         self.text.len() as u32
     }
+}
+
+/// Whether ESLint ends a line at this character.
+pub fn is_line_break(char: char) -> bool {
+    matches!(char, '\n' | '\r' | '\u{2028}' | '\u{2029}')
 }
 
 /// Matches `\s` in a JavaScript regular expression.

@@ -4,4 +4,5 @@
 pub(crate) mod eslint {
     pub mod no_debugger;
     pub mod rest_spread_spacing;
+    pub mod semi_spacing;
 }
