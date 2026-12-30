@@ -25,6 +25,7 @@ pub use crate::eslint_parity::rules::eslint_react::dom_no_unsafe_iframe_sandbox:
 pub use crate::eslint_parity::rules::eslint_react::dom_no_unsafe_target_blank::DomNoUnsafeTargetBlank as EslintParityEslintReactDomNoUnsafeTargetBlank;
 pub use crate::eslint_parity::rules::eslint_react::dom_no_use_form_state::DomNoUseFormState as EslintParityEslintReactDomNoUseFormState;
 pub use crate::eslint_parity::rules::eslint_react::dom_no_void_elements_with_children::DomNoVoidElementsWithChildren as EslintParityEslintReactDomNoVoidElementsWithChildren;
+pub use crate::eslint_parity::rules::eslint_react::jsx_no_children_prop::JsxNoChildrenProp as EslintParityEslintReactJsxNoChildrenProp;
 #[cfg(feature = "ruledocs")]
 use crate::rule::RuleInfo;
 pub use crate::rules::eslint::accessor_pairs::AccessorPairs as EslintAccessorPairs;
@@ -1853,6 +1854,7 @@ pub enum RuleEnum {
     EslintParityEslintReactDomNoVoidElementsWithChildren(
         EslintParityEslintReactDomNoVoidElementsWithChildren,
     ),
+    EslintParityEslintReactJsxNoChildrenProp(EslintParityEslintReactJsxNoChildrenProp),
 }
 const IMPORT_CONSISTENT_TYPE_SPECIFIER_STYLE_ID: usize = 0usize;
 const IMPORT_DEFAULT_ID: usize = 1usize;
@@ -2762,7 +2764,8 @@ const ESLINT_PARITY_ESLINT_REACT_DOM_NO_UNSAFE_IFRAME_SANDBOX_ID: usize = 903usi
 const ESLINT_PARITY_ESLINT_REACT_DOM_NO_UNSAFE_TARGET_BLANK_ID: usize = 904usize;
 const ESLINT_PARITY_ESLINT_REACT_DOM_NO_USE_FORM_STATE_ID: usize = 905usize;
 const ESLINT_PARITY_ESLINT_REACT_DOM_NO_VOID_ELEMENTS_WITH_CHILDREN_ID: usize = 906usize;
-static RULE_NAMES: [&str; 907usize] = [
+const ESLINT_PARITY_ESLINT_REACT_JSX_NO_CHILDREN_PROP_ID: usize = 907usize;
+static RULE_NAMES: [&str; 908usize] = [
     ImportConsistentTypeSpecifierStyle::NAME,
     ImportDefault::NAME,
     ImportExport::NAME,
@@ -3670,6 +3673,7 @@ static RULE_NAMES: [&str; 907usize] = [
     EslintParityEslintReactDomNoUnsafeTargetBlank::NAME,
     EslintParityEslintReactDomNoUseFormState::NAME,
     EslintParityEslintReactDomNoVoidElementsWithChildren::NAME,
+    EslintParityEslintReactJsxNoChildrenProp::NAME,
 ];
 impl RuleEnum {
     pub fn id(&self) -> usize {
@@ -4756,6 +4760,9 @@ impl RuleEnum {
             }
             Self::EslintParityEslintReactDomNoVoidElementsWithChildren(_) => {
                 ESLINT_PARITY_ESLINT_REACT_DOM_NO_VOID_ELEMENTS_WITH_CHILDREN_ID
+            }
+            Self::EslintParityEslintReactJsxNoChildrenProp(_) => {
+                ESLINT_PARITY_ESLINT_REACT_JSX_NO_CHILDREN_PROP_ID
             }
         }
     }
@@ -5895,6 +5902,9 @@ impl RuleEnum {
             Self::EslintParityEslintReactDomNoVoidElementsWithChildren(_) => {
                 EslintParityEslintReactDomNoVoidElementsWithChildren::CATEGORY
             }
+            Self::EslintParityEslintReactJsxNoChildrenProp(_) => {
+                EslintParityEslintReactJsxNoChildrenProp::CATEGORY
+            }
         }
     }
     #[doc = r" This [`Rule`]'s auto-fix capabilities."]
@@ -6960,6 +6970,9 @@ impl RuleEnum {
             }
             Self::EslintParityEslintReactDomNoVoidElementsWithChildren(_) => {
                 EslintParityEslintReactDomNoVoidElementsWithChildren::FIX
+            }
+            Self::EslintParityEslintReactJsxNoChildrenProp(_) => {
+                EslintParityEslintReactJsxNoChildrenProp::FIX
             }
         }
     }
@@ -8324,6 +8337,9 @@ impl RuleEnum {
             }
             Self::EslintParityEslintReactDomNoVoidElementsWithChildren(_) => {
                 EslintParityEslintReactDomNoVoidElementsWithChildren::documentation()
+            }
+            Self::EslintParityEslintReactJsxNoChildrenProp(_) => {
+                EslintParityEslintReactJsxNoChildrenProp::documentation()
             }
         }
     }
@@ -10976,6 +10992,10 @@ impl RuleEnum {
                         EslintParityEslintReactDomNoVoidElementsWithChildren::schema(generator)
                     })
             }
+            Self::EslintParityEslintReactJsxNoChildrenProp(_) => {
+                EslintParityEslintReactJsxNoChildrenProp::config_schema(generator)
+                    .or_else(|| EslintParityEslintReactJsxNoChildrenProp::schema(generator))
+            }
         }
     }
     pub fn plugin_name(&self) -> &'static str {
@@ -11920,6 +11940,9 @@ impl RuleEnum {
             }
             Self::EslintParityEslintReactDomNoVoidElementsWithChildren(_) => {
                 EslintParityEslintReactDomNoVoidElementsWithChildren::PLUGIN
+            }
+            Self::EslintParityEslintReactJsxNoChildrenProp(_) => {
+                EslintParityEslintReactJsxNoChildrenProp::PLUGIN
             }
         }
     }
@@ -14004,6 +14027,7 @@ impl RuleEnum {
             Self::EslintParityEslintReactDomNoUnsafeTargetBlank(rule) => rule.run(node, ctx),
             Self::EslintParityEslintReactDomNoUseFormState(rule) => rule.run(node, ctx),
             Self::EslintParityEslintReactDomNoVoidElementsWithChildren(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintReactJsxNoChildrenProp(rule) => rule.run(node, ctx),
         }
     }
     pub(crate) fn run<'a, const TIMINGS: bool>(
@@ -14930,6 +14954,7 @@ impl RuleEnum {
             Self::EslintParityEslintReactDomNoUnsafeTargetBlank(rule) => rule.run_once(ctx),
             Self::EslintParityEslintReactDomNoUseFormState(rule) => rule.run_once(ctx),
             Self::EslintParityEslintReactDomNoVoidElementsWithChildren(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintReactJsxNoChildrenProp(rule) => rule.run_once(ctx),
         }
     }
     pub(crate) fn run_once<const TIMINGS: bool>(
@@ -15856,6 +15881,7 @@ impl RuleEnum {
             Self::EslintParityEslintReactDomNoVoidElementsWithChildren(rule) => {
                 rule.should_run(ctx)
             }
+            Self::EslintParityEslintReactJsxNoChildrenProp(rule) => rule.should_run(ctx),
         }
     }
     #[doc = r" Flags describing this rule's capabilities."]
@@ -16947,6 +16973,9 @@ impl RuleEnum {
             }
             Self::EslintParityEslintReactDomNoVoidElementsWithChildren(_) => {
                 EslintParityEslintReactDomNoVoidElementsWithChildren::FLAGS
+            }
+            Self::EslintParityEslintReactJsxNoChildrenProp(_) => {
+                EslintParityEslintReactJsxNoChildrenProp::FLAGS
             }
         }
     }
@@ -18092,6 +18121,9 @@ impl RuleEnum {
             Self::EslintParityEslintReactDomNoVoidElementsWithChildren(_) => {
                 EslintParityEslintReactDomNoVoidElementsWithChildren::VERSION
             }
+            Self::EslintParityEslintReactJsxNoChildrenProp(_) => {
+                EslintParityEslintReactJsxNoChildrenProp::VERSION
+            }
         }
     }
     #[doc = r" Whether this rule declares a configuration type."]
@@ -19163,6 +19195,9 @@ impl RuleEnum {
             Self::EslintParityEslintReactDomNoVoidElementsWithChildren(_) => {
                 EslintParityEslintReactDomNoVoidElementsWithChildren::INFO
             }
+            Self::EslintParityEslintReactJsxNoChildrenProp(_) => {
+                EslintParityEslintReactJsxNoChildrenProp::INFO
+            }
         }
     }
     #[doc = r" A short, one-line summary of what this rule does."]
@@ -20081,6 +20116,7 @@ impl RuleEnum {
             Self::EslintParityEslintReactDomNoUnsafeTargetBlank(rule) => rule.types_info(),
             Self::EslintParityEslintReactDomNoUseFormState(rule) => rule.types_info(),
             Self::EslintParityEslintReactDomNoVoidElementsWithChildren(rule) => rule.types_info(),
+            Self::EslintParityEslintReactJsxNoChildrenProp(rule) => rule.types_info(),
         }
     }
     pub fn run_info(&self) -> RuleRunFunctionsImplemented {
@@ -20994,6 +21030,7 @@ impl RuleEnum {
             Self::EslintParityEslintReactDomNoUnsafeTargetBlank(rule) => rule.run_info(),
             Self::EslintParityEslintReactDomNoUseFormState(rule) => rule.run_info(),
             Self::EslintParityEslintReactDomNoVoidElementsWithChildren(rule) => rule.run_info(),
+            Self::EslintParityEslintReactJsxNoChildrenProp(rule) => rule.run_info(),
         }
     }
 }
@@ -22088,6 +22125,9 @@ pub static ESLINT_PARITY_RULES: std::sync::LazyLock<Vec<RuleEnum>> =
             ),
             RuleEnum::EslintParityEslintReactDomNoVoidElementsWithChildren(
                 EslintParityEslintReactDomNoVoidElementsWithChildren::default(),
+            ),
+            RuleEnum::EslintParityEslintReactJsxNoChildrenProp(
+                EslintParityEslintReactJsxNoChildrenProp::default(),
             ),
         ]
     });
