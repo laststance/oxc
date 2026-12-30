@@ -20,7 +20,10 @@ use crate::{
     disable_directives::DisableDirectives,
     eslint_parity::{
         SourceCode,
-        utils::scope_manager::{ScopeKind, ScopeManager},
+        utils::{
+            react_you_might_not_need_an_effect::EffectIndex,
+            scope_manager::{ScopeKind, ScopeManager},
+        },
     },
     fixer::{Fix, FixKind, Message, PossibleFixes, RuleFix, RuleFixer},
     frameworks::FrameworkOptions,
@@ -175,6 +178,11 @@ impl<'a> LintContext<'a> {
     /// Get the file as ESTree JSON, for `esquery::EsTree`. All rules share one copy per file.
     pub fn estree_json(&self) -> &str {
         self.parent.eslint_parity_cache().estree_json(self)
+    }
+
+    /// Get the effects of the file, for `EffectAnalysis`. All rules share one copy per file.
+    pub fn effect_index(&self) -> &EffectIndex {
+        self.parent.eslint_parity_cache().effects(self)
     }
 
     /// Get the TypeScript types of the file, the way typescript-eslint's `getParserServices` does.

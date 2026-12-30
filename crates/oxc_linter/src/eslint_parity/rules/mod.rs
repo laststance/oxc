@@ -58,34 +58,58 @@ pub(crate) mod browser_security {
     pub mod require_websocket_wss;
 }
 pub(crate) mod eslint {
+    pub mod accessor_pairs;
     pub mod array_bracket_newline;
     pub mod array_bracket_spacing;
+    pub mod array_callback_return;
     pub mod array_element_newline;
+    pub mod arrow_body_style;
     pub mod arrow_parens;
     pub mod arrow_spacing;
+    pub mod block_scoped_var;
     pub mod block_spacing;
     pub mod brace_style;
     pub mod callback_return;
     pub mod camelcase;
+    pub mod capitalized_comments;
+    pub mod class_methods_use_this;
     pub mod comma_dangle;
     pub mod comma_spacing;
     pub mod comma_style;
+    pub mod complexity;
     pub mod computed_property_spacing;
     pub mod consistent_return;
     pub mod consistent_this;
+    pub mod constructor_super;
+    pub mod curly;
+    pub mod default_case;
+    pub mod default_case_last;
+    pub mod default_param_last;
     pub mod dot_location;
     pub mod dot_notation;
     pub mod eol_last;
+    pub mod eqeqeq;
+    pub mod for_direction;
     pub mod func_call_spacing;
+    pub mod func_name_matching;
+    pub mod func_names;
+    pub mod func_style;
     pub mod function_call_argument_newline;
     pub mod function_paren_newline;
     pub mod generator_star_spacing;
+    pub mod getter_return;
     pub mod global_require;
+    pub mod grouped_accessor_pairs;
+    pub mod guard_for_in;
     pub mod handle_callback_err;
     pub mod id_blacklist;
+    pub mod id_denylist;
+    pub mod id_length;
+    pub mod id_match;
     pub mod implicit_arrow_linebreak;
     pub mod indent;
     pub mod indent_legacy;
+    pub mod init_declarations;
     pub mod jsx_quotes;
     pub mod key_spacing;
     pub mod keyword_spacing;
@@ -94,14 +118,27 @@ pub(crate) mod eslint {
     pub mod lines_around_comment;
     pub mod lines_around_directive;
     pub mod lines_between_class_members;
+    pub mod logical_assignment_operators;
+    pub mod max_classes_per_file;
+    pub mod max_depth;
     pub mod max_len;
+    pub mod max_lines;
+    pub mod max_lines_per_function;
+    pub mod max_nested_callbacks;
+    pub mod max_params;
+    pub mod max_statements;
     pub mod max_statements_per_line;
     pub mod multiline_comment_style;
     pub mod multiline_ternary;
+    pub mod new_cap;
     pub mod new_parens;
     pub mod newline_after_var;
     pub mod newline_before_return;
     pub mod newline_per_chained_call;
+    pub mod no_alert;
+    pub mod no_array_constructor;
+    pub mod no_async_promise_executor;
+    pub mod no_await_in_loop;
     pub mod no_buffer_constructor;
     pub mod no_catch_shadow;
     pub mod no_confusing_arrow;
@@ -242,6 +279,12 @@ pub(crate) mod expo {
     pub mod prefer_box_shadow;
     pub mod use_dom_exports;
 }
+pub(crate) mod import {
+    pub mod dynamic_import_chunkname;
+}
+pub(crate) mod import_x {
+    pub mod dynamic_import_chunkname;
+}
 pub(crate) mod jsx_a11y {
     pub mod accessible_emoji;
     pub mod label_has_for;
@@ -276,6 +319,7 @@ pub(crate) mod nextjs {
     pub mod no_location_assign_relative_destination;
 }
 pub(crate) mod react {
+    pub mod exhaustive_deps;
     pub mod jsx_boolean_value;
     pub mod jsx_child_element_spacing;
     pub mod jsx_closing_bracket_location;
@@ -313,6 +357,18 @@ pub(crate) mod react {
     pub mod jsx_uses_react;
     pub mod jsx_uses_vars;
     pub mod jsx_wrap_multilines;
+    pub mod rules_of_hooks;
+}
+pub(crate) mod react_you_might_not_need_an_effect {
+    pub mod no_adjust_state_on_prop_change;
+    pub mod no_chain_state_updates;
+    pub mod no_derived_state;
+    pub mod no_event_handler;
+    pub mod no_external_store_subscription;
+    pub mod no_initialize_state;
+    pub mod no_pass_data_to_parent;
+    pub mod no_pass_live_state_to_parent;
+    pub mod no_reset_all_state_on_prop_change;
 }
 pub(crate) mod sort_keys_custom_order {
     pub mod export_object_keys;

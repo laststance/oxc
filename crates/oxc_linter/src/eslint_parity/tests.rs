@@ -16,6 +16,8 @@ use crate::rule::RuleMeta;
 /// `cases/<plugin>/<rule>.jsonl` holds the cases. `tasks/eslint_parity/write-cases.mjs` writes it
 /// from the output of the original, so never edit an expected value by hand.
 pub fn test_recorded_cases<R: RuleMeta>() {
+    // Every rule is a variant of `RuleEnum`, so one large rule would make all of them larger
+    assert!(size_of::<R>() <= 8, "put the options of `{}` in a `Box`", R::NAME);
     let folder = R::PLUGIN.trim_start_matches('@').replace(['/', '-'], "_");
     let file = Path::new(env!("CARGO_MANIFEST_DIR"))
         .join("src/eslint_parity/cases")
@@ -55,6 +57,7 @@ fn case(plugin: &str, rule: &str, path: &str, code: &str) -> Case {
         script: false,
         typed: None,
         files: None,
+        ignores_casing: false,
         cross_module: false,
         eslint_parity: true,
     }
@@ -94,6 +97,31 @@ fn eslint_parity_rule_reports_code_that_starts_before_a_disable_comment() {
     // Act, Assert
     assert_eq!(count_reports(&starts_before), 1);
     assert_eq!(count_reports(&starts_after), 0);
+}
+
+/// The two plugins have rules of the same name, and a comment names one of them.
+#[test]
+fn disable_comment_for_import_leaves_the_report_of_import_x_alone() {
+    // Arrange
+    let code = "// eslint-disable-next-line import/dynamic-import-chunkname\nimport('a');";
+    let import = case("import", "dynamic-import-chunkname", "file.js", code);
+    let import_x = case("import-x", "dynamic-import-chunkname", "file.js", code);
+
+    // Act, Assert
+    assert_eq!(count_reports(&import), 0);
+    assert_eq!(count_reports(&import_x), 1);
+}
+
+#[test]
+fn disable_comment_for_import_x_leaves_the_report_of_import_alone() {
+    // Arrange
+    let code = "import('a'); // eslint-disable-line import-x/dynamic-import-chunkname";
+    let import = case("import", "dynamic-import-chunkname", "file.js", code);
+    let import_x = case("import-x", "dynamic-import-chunkname", "file.js", code);
+
+    // Act, Assert
+    assert_eq!(count_reports(&import), 1);
+    assert_eq!(count_reports(&import_x), 0);
 }
 
 /// The recursion of such a rule took more than the usual stack, which ends the whole process.

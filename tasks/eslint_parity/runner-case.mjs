@@ -4,8 +4,8 @@
  * `compare.mjs` and `write-cases.mjs` share it, so the table and `cargo test` see the same cases.
  */
 import { readFileSync, realpathSync } from "node:fs";
-import { basename, join } from "node:path";
-import { FILES_ROOT, filesFolderOf } from "./case-files.mjs";
+import { basename, extname, join } from "node:path";
+import { FILES_ROOT, filesFolderOf, ignoresCasing } from "./case-files.mjs";
 
 /** Folder that a case with a mocked file runs in. Originals name it in their messages. */
 export const MOCK_CWD = "/project";
@@ -98,10 +98,11 @@ function settingsFor({ settings, mockedFile, resolved, hidesPackageJson, languag
  * @param testCase - A line from `out/expected/`.
  */
 export function toRunnerCase(name, plugin, testCase) {
-  const path = pathFor(testCase);
+  const readsFiles = filesFolderOf(name) !== undefined;
+  // Oxlint lints no file without an extension, and one test names such a file
+  const path = readsFiles && testCase.filename && !extname(testCase.filename) ? `${testCase.filename}.ts` : pathFor(testCase);
   const root = typedRootOf(testCase);
   const { project } = testCase.language.parserOptions ?? {};
-  const readsFiles = filesFolderOf(name) !== undefined;
   // Babel reads Flow types in imports, and TypeScript writes most of them the same way
   const holdsTypes = readsFiles && /babel/.test(testCase.language.parser ?? "") && /\b(type|interface)\b/.test(testCase.code);
   return {
@@ -118,6 +119,7 @@ export function toRunnerCase(name, plugin, testCase) {
     ...((/typescript/.test(testCase.language.parser ?? "") || testCase.expected?.typescript || holdsTypes) && /\.[cm]?jsx?$/.test(path) && { typescript: true }),
     ...(testCase.language.sourceType === "script" && { script: true }),
     ...(readsFiles && { files: name }),
+    ...(readsFiles && ignoresCasing(testCase, filesFolderOf(name)) && { ignores_casing: true }),
     cross_module: plugin.startsWith("import"),
     ...(root && { typed: { root, tsconfig: typeof project === "string" ? basename(project) : "tsconfig.json" } }),
   };
@@ -157,3 +159,10 @@ export function readNotSupported(name) {
   );
   return ({ rule, code, options }) => known.has(programKey(rule, code, options));
 }
+
+/**
+ * Rules that never report. They mark variables as used, so `no-unused-vars` leaves them alone, and
+ * `eslint_parity/tests.rs` checks that. For every other rule, equal results without a single report
+ * would prove nothing.
+ */
+export const NEVER_REPORT = new Set(["jsx-uses-react", "jsx-uses-vars"]);

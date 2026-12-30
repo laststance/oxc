@@ -14,15 +14,18 @@ use crate::{
 };
 
 /// The most props on a line, for a tag on one line and for a tag over several.
+#[derive(Debug, Clone)]
+pub struct JsxMaxPropsPerLine(Box<Limits>);
+
 #[derive(Debug, Clone, Copy)]
-pub struct JsxMaxPropsPerLine {
+struct Limits {
     single: f64,
     multi: f64,
 }
 
 impl Default for JsxMaxPropsPerLine {
     fn default() -> Self {
-        Self::from(Config::default())
+        Self(Box::new(Limits::from(Config::default())))
     }
 }
 
@@ -58,7 +61,7 @@ struct PerKind {
     multi: Option<f64>,
 }
 
-impl From<Config> for JsxMaxPropsPerLine {
+impl From<Config> for Limits {
     fn from(config: Config) -> Self {
         // As in JavaScript, zero counts as not set
         let limit = |value: Option<f64>| value.filter(|value| *value != 0.0);
@@ -124,7 +127,7 @@ fn prop_name<'a>(item: &JSXAttributeItem<'a>, ctx: &LintContext<'a>) -> &'a str 
 impl Rule for JsxMaxPropsPerLine {
     fn from_configuration(value: serde_json::Value) -> Result<Self, serde_json::Error> {
         serde_json::from_value::<DefaultRuleConfig<Config>>(value)
-            .map(|config| Self::from(config.into_inner()))
+            .map(|config| Self(Box::new(config.into_inner().into())))
     }
 
     fn run<'a>(&self, node: &AstNode<'a>, ctx: &LintContext<'a>) {
@@ -134,9 +137,9 @@ impl Rule for JsxMaxPropsPerLine {
             return;
         }
         let limit = if is_same_line(ctx, element.span.start, element.span.end) {
-            self.single
+            self.0.single
         } else {
-            self.multi
+            self.0.multi
         };
         #[expect(clippy::cast_precision_loss, reason = "a tag has far fewer than 2^52 props")]
         let is_over = |count: usize| count as f64 > limit;

@@ -37,7 +37,7 @@ enum Multiline {
 #[serde(untagged)]
 enum ReservedFirst {
     Enabled(bool),
-    Names(Vec<Value>),
+    Names(#[schemars(with = "Vec<String>")] Vec<Value>),
 }
 
 #[derive(Debug, Default, Clone, Deserialize, JsonSchema)]
