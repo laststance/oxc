@@ -267,9 +267,9 @@ pub fn check_recorded_cases(file: &Path) -> Result<String, String> {
     for line in content.lines() {
         let RecordedCase { mut case, expected } = serde_json::from_str(line).unwrap();
         case.eslint_parity = true;
-        case.cwd = Path::new(env!("CARGO_MANIFEST_DIR"))
-            .join("src/eslint_parity/fixtures")
-            .join(&case.cwd);
+        // Rules that skip test files must not see a test folder, such as `fixtures`, in this path
+        case.cwd =
+            Path::new(env!("CARGO_MANIFEST_DIR")).join("src/eslint_parity/project").join(&case.cwd);
         count += 1;
         let actual = lint(&case);
         if let Outcome::Reports { reports: actual } = &actual {
