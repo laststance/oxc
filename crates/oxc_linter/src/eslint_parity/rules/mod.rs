@@ -250,6 +250,7 @@ pub(crate) mod nextjs {
 }
 pub(crate) mod react {
     pub mod display_name;
+    pub mod function_component_definition;
     pub mod no_access_state_in_setstate;
     pub mod no_did_mount_set_state;
     pub mod no_did_update_set_state;
