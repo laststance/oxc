@@ -9,6 +9,7 @@ pub(crate) mod browser_security {
     pub mod no_eval;
     pub mod no_filereader_innerhtml;
     pub mod no_http_urls;
+    pub mod no_ineffective_csp_directive;
     pub mod no_innerhtml;
     pub mod no_insecure_websocket;
     pub mod no_javascript_url;
