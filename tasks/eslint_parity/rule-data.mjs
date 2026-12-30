@@ -21,7 +21,7 @@ const flag = (name, fallback) => {
   return at < 0 ? fallback : resolve(args[at + 1]);
 };
 const binary = flag("--bin", join(REPOSITORY, "target/debug/website_linter"));
-const output = flag("--out", join(REPOSITORY, "website/laststance/data/rules.json"));
+const output = flag("--out", join(REPOSITORY, "website/laststance/generated/rules.json"));
 
 const readJson = (path) => JSON.parse(readFileSync(path, "utf8"));
 const readLines = (text) => text.split("\n").filter(Boolean).map((line) => JSON.parse(line));
@@ -134,7 +134,9 @@ if (unproven.length > 0) {
   throw new Error(`${unproven.length} ESLint parity rules are not equal in out/result.json and have no line in not-supported.jsonl: ${unproven.join(", ")}. Build \`eslint_parity\` and run \`node tasks/eslint_parity/compare.mjs\` again.`);
 }
 
-rules.sort((a, b) => a.plugin.localeCompare(b.plugin, "en") || a.name.localeCompare(b.name, "en"));
+// ESLint core comes first, then the plugins by name, where `@` does not count
+const order = ({ plugin }) => (plugin === "eslint" ? "" : folder(plugin));
+rules.sort((a, b) => order(a).localeCompare(order(b), "en") || a.name.localeCompare(b.name, "en"));
 const { version } = readJson(join(REPOSITORY, "npm/oxlint/package.json"));
 // One rule per line keeps the Git diff of a new rule at one line
 writeFileSync(output, `{"oxlintVersion":${JSON.stringify(version)},"rules":[\n${rules.map((rule) => JSON.stringify(rule)).join(",\n")}\n]}\n`);
