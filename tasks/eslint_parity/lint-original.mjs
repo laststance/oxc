@@ -90,6 +90,26 @@ function restoreTypedFile(filename, parserOptions) {
   replaced = { filename, parserOptions };
 }
 
+/** TypeScript errors about something that is "referenced directly or indirectly" in itself. */
+const CIRCULAR = new Set([2310, 2313, 2456, 2502, 2506, 2615, 7022, 7023, 7024]);
+
+/**
+ * Whether a typed program uses a variable, function or class to find its own type.
+ *
+ * The property test calls it for a program that differs. TypeScript gives such a type up at the
+ * place where it notices the circle, and version 6 and 7 notice it at other places. So the program
+ * says nothing about the rule.
+ */
+export function isCircular({ code, filename, language }) {
+  const tsconfigRootDir = typedRootOf({ language });
+  const filePath = join(tsconfigRootDir, filename ?? (language.jsx ? "react.tsx" : "file.ts"));
+  const parserOptions = { ...language.parserOptions, tsconfigRootDir, ecmaFeatures: { jsx: language.jsx } };
+  restoreTypedFile(filePath, parserOptions);
+  const { services } = typescriptParser.parseForESLint(code, { ...parserOptions, filePath });
+  const file = services.program.getSourceFile(filePath);
+  return services.program.getSemanticDiagnostics(file).some((error) => CIRCULAR.has(error.code));
+}
+
 /**
  * Lints in a fixed folder where every JSON file holds `content`, as a test that mocks `fs` does.
  *

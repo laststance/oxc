@@ -3,7 +3,7 @@
  *
  * `compare.mjs` and `write-cases.mjs` share it, so the table and `cargo test` see the same cases.
  */
-import { readFileSync } from "node:fs";
+import { readFileSync, realpathSync } from "node:fs";
 import { basename, join } from "node:path";
 import { FILES_ROOT, filesFolderOf } from "./case-files.mjs";
 
@@ -113,6 +113,21 @@ export function toRunnerCase(name, plugin, testCase) {
     cross_module: plugin.startsWith("import"),
     ...(root && { typed: { root, tsconfig: typeof project === "string" ? basename(project) : "tsconfig.json" } }),
   };
+}
+
+/**
+ * Environment for the runner, with the type-aware process that a typed rule without a parity version
+ * needs.
+ *
+ * It has to be `tsrs-lint`. `tsgolint`, which Oxlint finds by itself, does not see the projects that
+ * the runner keeps in memory. It puts the files of all cases into one project, where a name of one
+ * case changes the types of another, in another way on every run. Without `pnpm install` in
+ * `type-aware-process`, each case of such a rule fails with a text that names the missing file.
+ */
+export function runnerEnvironment() {
+  // A worker's `node_modules` is a link into the main checkout, where this folder is installed too
+  const tools = join(realpathSync(join(import.meta.dirname, "node_modules")), "..");
+  return { OXLINT_TSGOLINT_PATH: join(tools, "type-aware-process/node_modules/.bin/tsrs-lint"), ...process.env };
 }
 
 const programKey = (rule, code, options) => JSON.stringify([rule, code, options ?? []]);

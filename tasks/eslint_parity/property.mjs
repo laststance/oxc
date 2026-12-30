@@ -8,7 +8,7 @@ import { spawnSync } from "node:child_process";
 import { appendFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { join } from "node:path";
-import { isFlow, toRunnerCase } from "./runner-case.mjs";
+import { isFlow, runnerEnvironment, toRunnerCase } from "./runner-case.mjs";
 
 const ROOT = import.meta.dirname;
 const args = process.argv.slice(2);
@@ -33,7 +33,7 @@ if (seeds.length === 0) throw new Error(`no recorded cases for ${rule}`);
 mkdirSync(join(ROOT, "out/property"), { recursive: true });
 const seedFile = join(ROOT, "out/property", `${fileName}__${rule.replaceAll("/", "_")}.json`);
 writeFileSync(seedFile, JSON.stringify({ package: name, seeds }));
-const run = spawnSync(join(ROOT, "../../target/debug/eslint_parity_property"), [seedFile, cases, seed], { encoding: "utf8", maxBuffer: 1 << 28 });
+const run = spawnSync(join(ROOT, "../../target/debug/eslint_parity_property"), [seedFile, cases, seed], { env: runnerEnvironment(), encoding: "utf8", maxBuffer: 1 << 28 });
 if (run.status !== 0) throw new Error(run.stderr || `exit ${run.status}`);
 const { compared, reported, differences } = JSON.parse(run.stdout);
 
