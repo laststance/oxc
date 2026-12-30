@@ -33,6 +33,8 @@ pub mod node_ignore;
 pub mod node_path;
 pub mod react_you_might_not_need_an_effect;
 pub mod reference_tracker;
+pub mod regexpp;
+pub mod regexpp_unicode;
 pub mod rules_of_hooks;
 pub mod scope_manager;
 pub mod sort_keys_custom_order;
