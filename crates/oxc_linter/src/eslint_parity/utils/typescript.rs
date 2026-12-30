@@ -26,6 +26,8 @@ use oxc_type_aware::{
 /// `node.parent` of a rule of this plugin. Helpers here call other nodes `parent` too.
 pub use super::estree_nodes::parent as estree_parent_node;
 use super::{
+    automatic_semicolons::{can_go_on_after, ends_statement, is_start_of_expression_statement},
+    estree_nodes::{nodes_at, statements_of},
     static_value::{Value, static_value},
     ts_api_utils::{
         intersection_constituents, is_object_flag_set, is_object_type, is_thenable_type,
@@ -270,16 +272,7 @@ pub fn is_start_of_expression_statement_needing_parentheses(
     ctx: &LintContext<'_>,
 ) -> bool {
     matches!(first_token.kind(), Kind::LCurly | Kind::Class | Kind::Function)
-        && is_start_of_expression_statement(node, ctx)
-}
-
-/// Whether nothing stands between the start of a statement and the node.
-pub fn is_start_of_expression_statement(node: NodeId, ctx: &LintContext<'_>) -> bool {
-    let start = ctx.nodes().kind(node).span().start;
-    ctx.nodes()
-        .ancestors(node)
-        .take_while(|ancestor| ancestor.kind().span().start == start)
-        .any(|ancestor| matches!(ancestor.kind(), AstKind::ExpressionStatement(_)))
+        && is_start_of_expression_statement(ctx.nodes().get_node(node), ctx)
 }
 
 /// Location of `for (... of ...)` up to the closing parenthesis.
@@ -646,86 +639,16 @@ pub fn matches_type_or_base_type(
 }
 
 /// Whether an opening parenthesis or bracket at the start of this node would join the line before.
+///
+/// The original has a copy of an older `astUtils.needsPrecedingSemicolon`, which knows neither class
+/// fields nor types.
 pub fn needs_preceding_semicolon(node: Span, ctx: &LintContext<'_>) -> bool {
-    let source = ctx.source_code();
-    let Some(token) = source.token_before(node.start) else { return false };
-    if matches!(
-        token.kind(),
-        Kind::Minus2 | Kind::Semicolon | Kind::Colon | Kind::LCurly | Kind::Plus2 | Kind::Arrow
-    ) {
+    let Some(token) = ctx.source_code().token_before(node.start) else { return false };
+    if ends_statement(token.kind()) {
         return false;
     }
-    // `getNodeByRangeIndex`: nodes come in the order of the code, so the last match is the deepest
-    let Some(before) = ctx
-        .nodes()
-        .iter()
-        .filter(|node| {
-            let span = node.kind().span();
-            span.start <= token.start() && token.start() < span.end
-        })
-        .last()
-    else {
-        return false;
-    };
-    let parent = ctx.nodes().parent_node(before.id());
-    match token.kind() {
-        // `if (a)` and the like need no semicolon, a call does
-        Kind::RParen => !matches!(
-            before.kind(),
-            AstKind::DoWhileStatement(_)
-                | AstKind::ForInStatement(_)
-                | AstKind::ForOfStatement(_)
-                | AstKind::ForStatement(_)
-                | AstKind::IfStatement(_)
-                | AstKind::WhileStatement(_)
-                | AstKind::WithStatement(_)
-        ),
-        Kind::RCurly => match before.kind() {
-            AstKind::FunctionBody(_) => match parent.kind() {
-                AstKind::Function(it) => {
-                    it.is_expression()
-                        && !matches!(
-                            ctx.nodes().parent_kind(parent.id()),
-                            AstKind::MethodDefinition(_)
-                        )
-                }
-                _ => false,
-            },
-            AstKind::ClassBody(_) => {
-                matches!(parent.kind(), AstKind::Class(it) if it.is_expression())
-            }
-            AstKind::ObjectExpression(_) => true,
-            _ => false,
-        },
-        Kind::Str => !matches!(
-            parent.kind(),
-            AstKind::ExportAllDeclaration(_)
-                | AstKind::ExportFromDeclaration(_)
-                | AstKind::ExportNamedDeclaration(_)
-                | AstKind::ImportDeclaration(_)
-        ),
-        kind if kind.is_identifier_name() => {
-            if matches!(parent.kind(), AstKind::BreakStatement(_) | AstKind::ContinueStatement(_)) {
-                return false;
-            }
-            !match kind {
-                Kind::Break => matches!(before.kind(), AstKind::BreakStatement(_)),
-                Kind::Continue => matches!(before.kind(), AstKind::ContinueStatement(_)),
-                Kind::Debugger => matches!(before.kind(), AstKind::DebuggerStatement(_)),
-                Kind::Do => matches!(before.kind(), AstKind::DoWhileStatement(_)),
-                Kind::Else => matches!(before.kind(), AstKind::IfStatement(_)),
-                Kind::Return => matches!(before.kind(), AstKind::ReturnStatement(_)),
-                Kind::Yield => matches!(before.kind(), AstKind::YieldExpression(_)),
-                _ => false,
-            }
-        }
-        _ => !matches!(before.kind(), AstKind::Program(_)),
-    }
-}
-
-pub fn upper_case_first(text: &str) -> String {
-    let mut chars = text.chars();
-    chars.next().map_or_else(String::new, |first| first.to_uppercase().chain(chars).collect())
+    let Some(before) = nodes_at(ctx, &[token.start()])[0] else { return false };
+    !matches!(before.kind(), AstKind::Program(_)) && can_go_on_after(token, before, ctx)
 }
 
 /// Describes a function for a message, for example `async arrow function 'foo'`.
@@ -1042,16 +965,6 @@ pub fn is_assignee(node: NodeId, ctx: &LintContext<'_>) -> bool {
 
 /// Whether other declarations without a body belong to this function or method.
 pub fn has_overload_signatures<'a>(node: AstKind<'a>, ctx: &LintContext<'a>) -> bool {
-    fn statements_of(node: AstKind<'_>) -> &[Statement<'_>] {
-        match node {
-            AstKind::Program(it) => &it.body,
-            AstKind::BlockStatement(it) => &it.body,
-            AstKind::FunctionBody(it) => &it.statements,
-            AstKind::StaticBlock(it) => &it.body,
-            AstKind::TSModuleBlock(it) => &it.body,
-            _ => &[],
-        }
-    }
     let is_signature = |it: &Function<'a>| it.r#type == FunctionType::TSDeclareFunction;
     let parent = ctx.nodes().parent_node(node.node_id());
     let function = match node {
@@ -1072,18 +985,19 @@ pub fn has_overload_signatures<'a>(node: AstKind<'a>, ctx: &LintContext<'a>) -> 
         is_signature(it)
             && it.id.as_ref().map(|id| id.name) == function.id.as_ref().map(|id| id.name)
     };
-    let around = || statements_of(ctx.nodes().parent_kind(parent.id()));
+    let around = || statements_of(ctx.nodes().parent_kind(parent.id())).into_iter().flatten();
     match parent.kind() {
-        AstKind::ExportDefaultDeclaration(_) => around().iter().any(|statement| {
+        AstKind::ExportDefaultDeclaration(_) => around().any(|statement| {
             matches!(statement, Statement::ExportDefaultDeclaration(it)
                 if matches!(&it.declaration, ExportDefaultDeclarationKind::FunctionDeclaration(it) if is_signature(it)))
         }),
-        AstKind::ExportDeclaration(_) => around().iter().any(|statement| {
+        AstKind::ExportDeclaration(_) => around().any(|statement| {
             matches!(statement, Statement::ExportDeclaration(it)
                 if matches!(&it.declaration, Declaration::FunctionDeclaration(it) if is_same(it)))
         }),
         _ => statements_of(parent.kind())
-            .iter()
+            .into_iter()
+            .flatten()
             .any(|statement| matches!(statement, Statement::FunctionDeclaration(it) if is_same(it))),
     }
 }
@@ -1457,4 +1371,23 @@ pub fn contextual_type<'a>(
     expression: &'a Expression<'a>,
 ) -> Option<P<Type>> {
     contextual_type_at(types, types.ts_expression(expression))
+}
+
+pub fn is_type_import(definition: NodeId, ctx: &LintContext) -> bool {
+    let is_type_declaration = || {
+        matches!(ctx.nodes().parent_kind(definition), AstKind::ImportDeclaration(import)
+            if import.import_kind == ImportOrExportKind::Type)
+    };
+    match ctx.nodes().kind(definition) {
+        AstKind::ImportSpecifier(specifier) => {
+            specifier.import_kind == ImportOrExportKind::Type || is_type_declaration()
+        }
+        AstKind::ImportDefaultSpecifier(_) | AstKind::ImportNamespaceSpecifier(_) => {
+            is_type_declaration()
+        }
+        AstKind::TSImportEqualsDeclaration(import) => {
+            import.import_kind == ImportOrExportKind::Type
+        }
+        _ => false,
+    }
 }

@@ -2,7 +2,7 @@ use rustc_hash::FxHashSet;
 use schemars::JsonSchema;
 use serde::Deserialize;
 
-use oxc_ast::{AstKind, ast::ImportOrExportKind};
+use oxc_ast::AstKind;
 use oxc_diagnostics::OxcDiagnostic;
 use oxc_macros::declare_oxc_lint;
 use oxc_semantic::NodeId;
@@ -14,6 +14,7 @@ use crate::{
         scope_manager::{
             DefinitionKind, ScopeIndex, ScopeKind, ScopeManager, Variable, VariableIndex,
         },
+        typescript::is_type_import,
         typescript_b::is_definition_file,
         typescript_extends_b::{is_init_pattern_node, is_on_initializer},
     },
@@ -294,26 +295,6 @@ fn is_declared(variable: &Variable, ctx: &LintContext) -> bool {
         AstKind::TSNamespaceDeclaration(declaration) => declaration.declare,
         _ => false,
     })
-}
-
-fn is_type_import(definition: NodeId, ctx: &LintContext) -> bool {
-    let is_type_declaration = |id| {
-        matches!(ctx.nodes().kind(id), AstKind::ImportDeclaration(import)
-            if import.import_kind == ImportOrExportKind::Type)
-    };
-    match ctx.nodes().kind(definition) {
-        AstKind::ImportSpecifier(specifier) => {
-            specifier.import_kind == ImportOrExportKind::Type
-                || is_type_declaration(ctx.nodes().parent_id(definition))
-        }
-        AstKind::ImportDefaultSpecifier(_) | AstKind::ImportNamespaceSpecifier(_) => {
-            is_type_declaration(ctx.nodes().parent_id(definition))
-        }
-        AstKind::TSImportEqualsDeclaration(import) => {
-            import.import_kind == ImportOrExportKind::Type
-        }
-        _ => false,
-    }
 }
 
 /// Whether the function of a parameter is only a type.

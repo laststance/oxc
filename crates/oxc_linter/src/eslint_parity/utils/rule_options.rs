@@ -1,0 +1,42 @@
+//! Options that several rules read the same way.
+
+use schemars::JsonSchema;
+use serde::Deserialize;
+
+use super::ecma_regex::EcmaRegex;
+
+/// An option that is either a number or an object, as the `max-*` rules and `complexity` take.
+#[derive(Debug, Clone, Deserialize, JsonSchema)]
+#[serde(untagged)]
+pub enum NumberOr<T> {
+    Number(u64),
+    Object(T),
+}
+
+impl<T: Default> Default for NumberOr<T> {
+    fn default() -> Self {
+        Self::Object(T::default())
+    }
+}
+
+/// The limit that `max` or the older `maximum` of an options object mean.
+///
+/// The originals read `option.maximum || option.max`, so `{ "maximum": 0 }` alone gives no limit
+/// and nothing is reported.
+pub fn limit_of(maximum: Option<u64>, max: Option<u64>, default: u64) -> Option<u64> {
+    if maximum.is_none() && max.is_none() {
+        return Some(default);
+    }
+    maximum.filter(|maximum| *maximum > 0).or(max)
+}
+
+/// Reads a list of patterns with the `u` flag, for `#[serde(deserialize_with)]`.
+pub fn deserialize_patterns<'de, D>(deserializer: D) -> Result<Vec<EcmaRegex>, D::Error>
+where
+    D: serde::Deserializer<'de>,
+{
+    Vec::<String>::deserialize(deserializer)?
+        .iter()
+        .map(|pattern| EcmaRegex::new(pattern, "u").map_err(serde::de::Error::custom))
+        .collect()
+}

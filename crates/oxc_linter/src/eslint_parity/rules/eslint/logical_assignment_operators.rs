@@ -19,10 +19,8 @@ use crate::{
     AstNode,
     context::LintContext,
     eslint_parity::utils::{
-        eslint_a::{
-            is_start_of_expression_statement, needs_preceding_semicolon, precedence_of,
-            static_member_name,
-        },
+        ast_utils::{precedence_of, static_member_name},
+        automatic_semicolons::{is_start_of_expression_statement, needs_preceding_semicolon},
         eslint_tokens::is_parenthesised,
         estree_nodes::parent,
         scope_manager::ScopeManager,

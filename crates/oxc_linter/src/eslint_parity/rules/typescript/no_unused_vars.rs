@@ -6,7 +6,7 @@ use oxc_ast::{
     AstKind,
     ast::{
         BindingPattern, Expression, ForStatementLeft, FormalParameters, ImportDeclaration,
-        ImportOrExportKind, MethodDefinitionKind, ObjectMethodKind, Statement, TSThisParameter,
+        MethodDefinitionKind, ObjectMethodKind, Statement, TSThisParameter,
         VariableDeclarationKind,
     },
 };
@@ -26,6 +26,7 @@ use crate::{
                 DefinitionKind, Reference, ScopeKind, ScopeManager, Variable, VariableIndex,
                 global_directive,
             },
+            typescript::is_type_import,
             typescript_b::{
                 estree_parent, is_definition_file, is_in_type_predicate, is_in_type_query,
             },
@@ -693,25 +694,6 @@ fn is_type_only<'a>(
         || is_in_type_predicate(node, ctx)
         || (variable.defs.iter().any(|def| def.kind == DefinitionKind::Variable)
             && !reference.is_value_reference())
-}
-
-fn is_type_import(definition: NodeId, ctx: &LintContext) -> bool {
-    let is_type_declaration = || {
-        matches!(ctx.nodes().parent_kind(definition), AstKind::ImportDeclaration(import)
-            if import.import_kind == ImportOrExportKind::Type)
-    };
-    match ctx.nodes().kind(definition) {
-        AstKind::ImportSpecifier(specifier) => {
-            specifier.import_kind == ImportOrExportKind::Type || is_type_declaration()
-        }
-        AstKind::ImportDefaultSpecifier(_) | AstKind::ImportNamespaceSpecifier(_) => {
-            is_type_declaration()
-        }
-        AstKind::TSImportEqualsDeclaration(import) => {
-            import.import_kind == ImportOrExportKind::Type
-        }
-        _ => false,
-    }
 }
 
 /// An interface or type alias whose name is also a value elsewhere.

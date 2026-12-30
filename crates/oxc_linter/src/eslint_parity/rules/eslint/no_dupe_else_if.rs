@@ -7,7 +7,7 @@ use oxc_syntax::operator::LogicalOperator;
 use crate::{
     AstNode,
     context::LintContext,
-    eslint_parity::{SourceCode, utils::eslint_b::equal_tokens},
+    eslint_parity::{SourceCode, utils::ast_utils::equal_tokens},
     rule::Rule,
 };
 

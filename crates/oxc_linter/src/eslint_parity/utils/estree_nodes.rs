@@ -9,7 +9,7 @@ use oxc_ast::{
     AstKind,
     ast::{
         Argument, BindingPattern, Expression, FormalParameters, FunctionType, JSXAttributeName,
-        MemberExpression, TSTypeAnnotation,
+        MemberExpression, PropertyKey, Statement, TSTypeAnnotation,
     },
 };
 use oxc_parser::Kind;
@@ -474,4 +474,40 @@ pub fn decorators_before_export<'a, 'c>(ctx: &'c LintContext<'a>) -> Vec<(Span, 
         }
     }
     found
+}
+
+/// Whether the key is in brackets, which ESTree marks with `computed`.
+pub fn is_computed_key(key: &PropertyKey) -> bool {
+    !matches!(
+        key,
+        PropertyKey::StaticIdentifier(_)
+            | PropertyKey::StaticStringLiteral(_)
+            | PropertyKey::StaticNumericLiteral(_)
+            | PropertyKey::StaticBigIntLiteral(_)
+            | PropertyKey::PrivateIdentifier(_)
+    )
+}
+
+/// Statements of a node that ESTree gives a `body` list.
+pub fn statements_of<'a>(kind: AstKind<'a>) -> Option<&'a [Statement<'a>]> {
+    Some(match kind {
+        AstKind::Program(program) => &program.body,
+        AstKind::BlockStatement(block) => &block.body,
+        AstKind::FunctionBody(body) => &body.statements,
+        AstKind::TSModuleBlock(block) => &block.body,
+        AstKind::StaticBlock(block) => &block.body,
+        _ => return None,
+    })
+}
+
+/// The test of a statement or a `?:`, which converts its value to a boolean.
+pub fn test_of<'a>(kind: AstKind<'a>) -> Option<&'a Expression<'a>> {
+    match kind {
+        AstKind::IfStatement(statement) => Some(&statement.test),
+        AstKind::WhileStatement(statement) => Some(&statement.test),
+        AstKind::DoWhileStatement(statement) => Some(&statement.test),
+        AstKind::ForStatement(statement) => statement.test.as_ref(),
+        AstKind::ConditionalExpression(expression) => Some(&expression.test),
+        _ => None,
+    }
 }

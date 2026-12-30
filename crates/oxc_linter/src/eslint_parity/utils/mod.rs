@@ -1,7 +1,9 @@
 // Auto-generated code, DO NOT EDIT DIRECTLY!
 // To regenerate: `cargo lintgen`
 
+pub mod accessors;
 pub mod ast_utils;
+pub mod automatic_semicolons;
 pub mod browser_security;
 pub mod browser_security_csp;
 pub mod browser_security_navigation;
@@ -14,9 +16,8 @@ pub mod browser_security_untrusted;
 pub mod browser_security_urls;
 pub mod code_path;
 pub mod comments;
+pub mod constant_expressions;
 pub mod ecma_regex;
-pub mod eslint_a;
-pub mod eslint_b;
 pub mod eslint_react;
 pub mod eslint_react_dom;
 pub mod eslint_react_jsx;
@@ -29,6 +30,8 @@ pub mod estree_nodes;
 pub mod estree_tree;
 pub mod exhaustive_deps;
 pub mod expo;
+pub mod global_object;
+pub mod identifier_names;
 pub mod import;
 pub mod js_date;
 pub mod js_number;
@@ -48,6 +51,7 @@ pub mod react_jsx;
 pub mod react_minimatch;
 pub mod react_prop_types;
 pub mod react_you_might_not_need_an_effect;
+pub mod rule_options;
 pub mod rules_of_hooks;
 pub mod scope_manager;
 pub mod sort_keys_custom_order;

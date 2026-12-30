@@ -10,7 +10,9 @@ use oxc_span::{GetSpan, Span};
 use crate::{
     AstNode,
     context::LintContext,
-    eslint_parity::utils::eslint_a::{is_start_of_expression_statement, needs_preceding_semicolon},
+    eslint_parity::utils::automatic_semicolons::{
+        is_start_of_expression_statement, needs_preceding_semicolon,
+    },
     fixer::RuleFixer,
     rule::Rule,
 };

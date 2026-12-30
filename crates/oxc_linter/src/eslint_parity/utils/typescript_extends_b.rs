@@ -29,8 +29,8 @@ use crate::{
         source_code::is_whitespace,
         utils::{
             ast_utils::get_static_property_name,
+            automatic_semicolons::needs_preceding_semicolon,
             ecma_regex::EcmaRegex,
-            estree_nodes::nodes_at,
             node_ignore::NodeIgnore,
             scope_manager::{
                 DefinitionKind, Identifier, Reference, ReferenceIndex, ScopeIndex, ScopeKind,
@@ -134,7 +134,7 @@ pub fn check_useless_constructor<'a>(
     let needs_semicolon = source_code.token_after(span.end).is_some_and(|next| {
         matches!(next.kind(), Kind::LBrack | Kind::Star)
             || matches!(source_code.value(next), "in" | "instanceof")
-    }) && needs_semicolon_in_class_body(span.start, ctx);
+    }) && needs_preceding_semicolon(span, ctx);
     let fixer = RuleFixer::new(FixKind::Suggestion, ctx);
     ctx.diagnostic_with_suggestions(
         OxcDiagnostic::warn("Useless constructor.").with_label(Span::new(span.start, end.end())),
@@ -192,68 +192,6 @@ fn is_redundant_super_call(method: &MethodDefinition, body: &[Statement]) -> boo
             };
             name.is_some() && argument.and_then(identifier).as_deref() == *name
         })
-}
-
-/// `astUtils.needsPrecedingSemicolon` for a member that gives way to the next one.
-fn needs_semicolon_in_class_body(start: u32, ctx: &LintContext) -> bool {
-    let source_code = ctx.source_code();
-    let Some(previous) = source_code.token_before(start) else { return false };
-    if matches!(
-        previous.kind(),
-        Kind::Colon | Kind::Semicolon | Kind::LCurly | Kind::Arrow | Kind::Plus2 | Kind::Minus2
-    ) {
-        return false;
-    }
-    let offset = previous.start();
-    let Some(node) = nodes_at(ctx, &[offset]).pop().flatten() else { return true };
-    let kinds = || std::iter::once(node.kind()).chain(ctx.nodes().ancestor_kinds(node.id()));
-    // A type ends here, or a member without a body
-    if kinds().any(|kind| {
-        matches!(
-            kind,
-            AstKind::TSTypeAnnotation(_)
-                | AstKind::TSAsExpression(_)
-                | AstKind::TSSatisfiesExpression(_)
-        )
-    }) {
-        return false;
-    }
-    // The name of a field without a value, also as `[name]`
-    let is_bare_key = kinds().find_map(|kind| match kind {
-        AstKind::PropertyDefinition(property) => Some(
-            property.value.is_none()
-                && (property.key.span().contains_inclusive(previous.span())
-                    || previous.kind() == Kind::RBrack),
-        ),
-        AstKind::AccessorProperty(property) => Some(
-            property.value.is_none()
-                && (property.key.span().contains_inclusive(previous.span())
-                    || previous.kind() == Kind::RBrack),
-        ),
-        _ => None,
-    });
-    if is_bare_key == Some(true) {
-        return false;
-    }
-    match previous.kind() {
-        Kind::RCurly => match node.kind() {
-            AstKind::ObjectExpression(_) => true,
-            AstKind::ClassBody(_) => matches!(
-                ctx.nodes().parent_kind(node.id()),
-                AstKind::Class(class) if class.is_expression()
-            ),
-            AstKind::FunctionBody(_) => {
-                let function = ctx.nodes().parent_node(node.id());
-                matches!(function.kind(), AstKind::Function(it) if it.is_expression())
-                    && !matches!(
-                        ctx.nodes().parent_kind(function.id()),
-                        AstKind::MethodDefinition(_)
-                    )
-            }
-            _ => false,
-        },
-        _ => true,
-    }
 }
 
 /// Options of the core `no-unused-expressions`.

@@ -11,8 +11,9 @@ use oxc_macros::declare_oxc_lint;
 use crate::{
     AstNode,
     context::LintContext,
-    eslint_parity::utils::eslint_a::{
-        NumberOr, function_head_span, limit_of, upper_case_function_name,
+    eslint_parity::utils::{
+        ast_utils::{function_head_span, upper_case_function_name},
+        rule_options::{NumberOr, limit_of},
     },
     rule::{DefaultRuleConfig, Rule},
 };

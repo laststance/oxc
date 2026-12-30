@@ -10,7 +10,8 @@ use crate::{
     context::LintContext,
     eslint_parity::utils::{
         ecma_regex::EcmaRegex,
-        typescript_b::{deserialize_patterns, estree_parent, is_allowed_module},
+        rule_options::deserialize_patterns,
+        typescript_b::{estree_parent, is_allowed_module},
     },
     rule::{DefaultRuleConfig, Rule},
 };

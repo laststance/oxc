@@ -14,7 +14,7 @@ use oxc_span::GetSpan;
 use crate::{
     AstNode,
     context::LintContext,
-    eslint_parity::utils::estree_nodes::{is_expression, is_function, parent},
+    eslint_parity::utils::estree_nodes::{is_expression, is_function, parent, statements_of},
     rule::{Rule, TupleRuleConfig},
 };
 
@@ -102,18 +102,6 @@ fn declares_overload(statements: &[Statement], name: &str, is_exported: bool) ->
         };
         function.r#type == FunctionType::TSDeclareFunction
             && function.id.as_ref().is_some_and(|id| id.name == name)
-    })
-}
-
-/// Statements of a node that ESTree gives a `body` array.
-fn statements_of(kind: AstKind<'_>) -> Option<&[Statement<'_>]> {
-    Some(match kind {
-        AstKind::Program(program) => &program.body,
-        AstKind::BlockStatement(block) => &block.body,
-        AstKind::FunctionBody(body) => &body.statements,
-        AstKind::TSModuleBlock(block) => &block.body,
-        AstKind::StaticBlock(block) => &block.body,
-        _ => return None,
     })
 }
 

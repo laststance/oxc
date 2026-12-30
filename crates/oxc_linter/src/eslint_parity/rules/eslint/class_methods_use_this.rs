@@ -18,8 +18,7 @@ use crate::{
     AstNode,
     context::LintContext,
     eslint_parity::utils::{
-        ast_utils::{get_function_name_with_kind, get_static_property_name},
-        eslint_a::function_head_span,
+        ast_utils::{function_head_span, get_function_name_with_kind, get_static_property_name},
         estree_nodes::{is_expression, is_function, parent},
     },
     rule::{DefaultRuleConfig, Rule},

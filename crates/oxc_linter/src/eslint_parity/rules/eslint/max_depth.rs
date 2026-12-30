@@ -11,8 +11,8 @@ use crate::{
     AstNode,
     context::LintContext,
     eslint_parity::utils::{
-        eslint_a::{NumberOr, limit_of},
         estree_nodes::is_function,
+        rule_options::{NumberOr, limit_of},
     },
     rule::{DefaultRuleConfig, Rule},
 };

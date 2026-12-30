@@ -1,7 +1,6 @@
 //! Helpers that the ports in this half of `@typescript-eslint/eslint-plugin` share.
 
 use cow_utils::CowUtils;
-use serde::Deserialize;
 
 use oxc_ast::{AstKind, ast::Expression};
 use oxc_semantic::NodeId;
@@ -96,17 +95,6 @@ pub fn is_allowed_module(path: &Expression, allow: &[EcmaRegex]) -> bool {
         && matches!(path, Expression::StringLiteral(_) | Expression::TemplateLiteral(_))
         && static_string_value(path)
             .is_some_and(|text| allow.iter().any(|pattern| pattern.is_match(&text)))
-}
-
-/// Reads a list of patterns with the `u` flag, for `#[serde(deserialize_with)]`.
-pub fn deserialize_patterns<'de, D>(deserializer: D) -> Result<Vec<EcmaRegex>, D::Error>
-where
-    D: serde::Deserializer<'de>,
-{
-    Vec::<String>::deserialize(deserializer)?
-        .iter()
-        .map(|pattern| EcmaRegex::new(pattern, "u").map_err(serde::de::Error::custom))
-        .collect()
 }
 
 /// Whether the name stands after `typeof` in a type, also as `typeof name.member`.
