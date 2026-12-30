@@ -107,6 +107,12 @@ impl<'c> SourceCode<'c> {
         &self.comments[from..to.max(from)]
     }
 
+    /// Comments between the token before `offset` and `offset`, like ESLint's `getCommentsBefore`.
+    pub fn comments_before(&self, offset: u32) -> &'c [Comment] {
+        let start = self.token_before(offset).map_or(0, Token::end);
+        self.comments_in(Span::new(start, offset))
+    }
+
     pub fn comments_exist_between(&self, start: u32, end: u32) -> bool {
         start < end && !self.comments_in(Span::new(start, end)).is_empty()
     }
@@ -190,6 +196,18 @@ impl<'c> SourceCode<'c> {
         self.text[start as usize..offset as usize].encode_utf16().count()
     }
 
+    /// Offset that lies `units` UTF-16 units after `offset`, or the end of the file.
+    pub fn offset_after(&self, offset: u32, units: usize) -> u32 {
+        let chars = self.text[offset as usize..].chars();
+        offset + bytes_of_units(chars, units)
+    }
+
+    /// Offset that lies `units` UTF-16 units before `offset`, or the start of the file.
+    pub fn offset_before(&self, offset: u32, units: usize) -> u32 {
+        let chars = self.text[..offset as usize].chars().rev();
+        offset - bytes_of_units(chars, units)
+    }
+
     pub fn is_same_line(&self, a: u32, b: u32) -> bool {
         self.line_of(a) == self.line_of(b)
     }
@@ -212,6 +230,23 @@ impl<'c> SourceCode<'c> {
     #[expect(clippy::cast_possible_truncation, reason = "files are under 4 GiB")]
     fn end(&self) -> u32 {
         self.text.len() as u32
+    }
+}
+
+/// Counts the UTF-8 bytes that the next `units` UTF-16 units take.
+fn bytes_of_units(chars: impl Iterator<Item = char>, units: usize) -> u32 {
+    let mut left = units;
+    let mut bytes = 0;
+    for char in chars {
+        if left == 0 {
+            break;
+        }
+        left = left.saturating_sub(char.len_utf16());
+        bytes += if char.is_ascii() { 1 } else { char.len_utf8() };
+    }
+    #[expect(clippy::cast_possible_truncation, reason = "files are under 4 GiB")]
+    {
+        bytes as u32
     }
 }
 
