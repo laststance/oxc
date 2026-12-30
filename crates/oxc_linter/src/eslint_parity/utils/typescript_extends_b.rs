@@ -1269,7 +1269,7 @@ fn global_comments<'a>(ctx: &LintContext<'a>) -> FxHashMap<&'a str, (GlobalValue
 }
 
 /// Whether ESLint knows the global without any code, so it sets `eslintImplicitGlobalSetting`.
-fn is_builtin<'a>(name: &str, comment: Option<GlobalValue>, ctx: &LintContext<'a>) -> bool {
+fn is_builtin(name: &str, comment: Option<GlobalValue>, ctx: &LintContext) -> bool {
     let is_configured = ScopeManager::config_global(name, ctx).is_some();
     let is_listed = comment.map_or(is_configured, |value| value != GlobalValue::Off);
     if is_listed {
