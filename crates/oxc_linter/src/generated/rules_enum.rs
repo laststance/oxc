@@ -13,6 +13,7 @@ pub use crate::eslint_parity::rules::eslint::consistent_this::ConsistentThis as 
 pub use crate::eslint_parity::rules::eslint::dot_notation::DotNotation as EslintParityEslintDotNotation;
 pub use crate::eslint_parity::rules::eslint::global_require::GlobalRequire as EslintParityEslintGlobalRequire;
 pub use crate::eslint_parity::rules::eslint::handle_callback_err::HandleCallbackErr as EslintParityEslintHandleCallbackErr;
+pub use crate::eslint_parity::rules::eslint::id_blacklist::IdBlacklist as EslintParityEslintIdBlacklist;
 pub use crate::eslint_parity::rules::eslint::no_buffer_constructor::NoBufferConstructor as EslintParityEslintNoBufferConstructor;
 pub use crate::eslint_parity::rules::eslint::no_catch_shadow::NoCatchShadow as EslintParityEslintNoCatchShadow;
 pub use crate::eslint_parity::rules::eslint::no_debugger::NoDebugger as EslintParityEslintNoDebugger;
@@ -1840,6 +1841,7 @@ pub enum RuleEnum {
     EslintParityEslintDotNotation(EslintParityEslintDotNotation),
     EslintParityEslintGlobalRequire(EslintParityEslintGlobalRequire),
     EslintParityEslintHandleCallbackErr(EslintParityEslintHandleCallbackErr),
+    EslintParityEslintIdBlacklist(EslintParityEslintIdBlacklist),
     EslintParityEslintNoBufferConstructor(EslintParityEslintNoBufferConstructor),
     EslintParityEslintNoCatchShadow(EslintParityEslintNoCatchShadow),
     EslintParityEslintNoDebugger(EslintParityEslintNoDebugger),
@@ -2757,28 +2759,29 @@ const ESLINT_PARITY_ESLINT_CONSISTENT_THIS_ID: usize = 891usize;
 const ESLINT_PARITY_ESLINT_DOT_NOTATION_ID: usize = 892usize;
 const ESLINT_PARITY_ESLINT_GLOBAL_REQUIRE_ID: usize = 893usize;
 const ESLINT_PARITY_ESLINT_HANDLE_CALLBACK_ERR_ID: usize = 894usize;
-const ESLINT_PARITY_ESLINT_NO_BUFFER_CONSTRUCTOR_ID: usize = 895usize;
-const ESLINT_PARITY_ESLINT_NO_CATCH_SHADOW_ID: usize = 896usize;
-const ESLINT_PARITY_ESLINT_NO_DEBUGGER_ID: usize = 897usize;
-const ESLINT_PARITY_ESLINT_NO_DUPE_ARGS_ID: usize = 898usize;
-const ESLINT_PARITY_ESLINT_NO_MIXED_OPERATORS_ID: usize = 899usize;
-const ESLINT_PARITY_ESLINT_NO_MIXED_REQUIRES_ID: usize = 900usize;
-const ESLINT_PARITY_ESLINT_NO_NATIVE_REASSIGN_ID: usize = 901usize;
-const ESLINT_PARITY_ESLINT_NO_NEGATED_IN_LHS_ID: usize = 902usize;
-const ESLINT_PARITY_ESLINT_NO_NEW_OBJECT_ID: usize = 903usize;
-const ESLINT_PARITY_ESLINT_NO_NEW_REQUIRE_ID: usize = 904usize;
-const ESLINT_PARITY_ESLINT_NO_NEW_SYMBOL_ID: usize = 905usize;
-const ESLINT_PARITY_ESLINT_NO_OCTAL_ID: usize = 906usize;
-const ESLINT_PARITY_ESLINT_NO_OCTAL_ESCAPE_ID: usize = 907usize;
-const ESLINT_PARITY_ESLINT_NO_PATH_CONCAT_ID: usize = 908usize;
-const ESLINT_PARITY_ESLINT_NO_PROCESS_ENV_ID: usize = 909usize;
-const ESLINT_PARITY_ESLINT_NO_PROCESS_EXIT_ID: usize = 910usize;
-const ESLINT_PARITY_ESLINT_NO_RETURN_AWAIT_ID: usize = 911usize;
-const ESLINT_PARITY_ESLINT_NO_SYNC_ID: usize = 912usize;
-const ESLINT_PARITY_ESLINT_NO_UNDEF_INIT_ID: usize = 913usize;
-const ESLINT_PARITY_ESLINT_PREFER_REFLECT_ID: usize = 914usize;
-const ESLINT_PARITY_ESLINT_REST_SPREAD_SPACING_ID: usize = 915usize;
-static RULE_NAMES: [&str; 916usize] = [
+const ESLINT_PARITY_ESLINT_ID_BLACKLIST_ID: usize = 895usize;
+const ESLINT_PARITY_ESLINT_NO_BUFFER_CONSTRUCTOR_ID: usize = 896usize;
+const ESLINT_PARITY_ESLINT_NO_CATCH_SHADOW_ID: usize = 897usize;
+const ESLINT_PARITY_ESLINT_NO_DEBUGGER_ID: usize = 898usize;
+const ESLINT_PARITY_ESLINT_NO_DUPE_ARGS_ID: usize = 899usize;
+const ESLINT_PARITY_ESLINT_NO_MIXED_OPERATORS_ID: usize = 900usize;
+const ESLINT_PARITY_ESLINT_NO_MIXED_REQUIRES_ID: usize = 901usize;
+const ESLINT_PARITY_ESLINT_NO_NATIVE_REASSIGN_ID: usize = 902usize;
+const ESLINT_PARITY_ESLINT_NO_NEGATED_IN_LHS_ID: usize = 903usize;
+const ESLINT_PARITY_ESLINT_NO_NEW_OBJECT_ID: usize = 904usize;
+const ESLINT_PARITY_ESLINT_NO_NEW_REQUIRE_ID: usize = 905usize;
+const ESLINT_PARITY_ESLINT_NO_NEW_SYMBOL_ID: usize = 906usize;
+const ESLINT_PARITY_ESLINT_NO_OCTAL_ID: usize = 907usize;
+const ESLINT_PARITY_ESLINT_NO_OCTAL_ESCAPE_ID: usize = 908usize;
+const ESLINT_PARITY_ESLINT_NO_PATH_CONCAT_ID: usize = 909usize;
+const ESLINT_PARITY_ESLINT_NO_PROCESS_ENV_ID: usize = 910usize;
+const ESLINT_PARITY_ESLINT_NO_PROCESS_EXIT_ID: usize = 911usize;
+const ESLINT_PARITY_ESLINT_NO_RETURN_AWAIT_ID: usize = 912usize;
+const ESLINT_PARITY_ESLINT_NO_SYNC_ID: usize = 913usize;
+const ESLINT_PARITY_ESLINT_NO_UNDEF_INIT_ID: usize = 914usize;
+const ESLINT_PARITY_ESLINT_PREFER_REFLECT_ID: usize = 915usize;
+const ESLINT_PARITY_ESLINT_REST_SPREAD_SPACING_ID: usize = 916usize;
+static RULE_NAMES: [&str; 917usize] = [
     ImportConsistentTypeSpecifierStyle::NAME,
     ImportDefault::NAME,
     ImportExport::NAME,
@@ -3674,6 +3677,7 @@ static RULE_NAMES: [&str; 916usize] = [
     EslintParityEslintDotNotation::NAME,
     EslintParityEslintGlobalRequire::NAME,
     EslintParityEslintHandleCallbackErr::NAME,
+    EslintParityEslintIdBlacklist::NAME,
     EslintParityEslintNoBufferConstructor::NAME,
     EslintParityEslintNoCatchShadow::NAME,
     EslintParityEslintNoDebugger::NAME,
@@ -4740,6 +4744,7 @@ impl RuleEnum {
             Self::EslintParityEslintHandleCallbackErr(_) => {
                 ESLINT_PARITY_ESLINT_HANDLE_CALLBACK_ERR_ID
             }
+            Self::EslintParityEslintIdBlacklist(_) => ESLINT_PARITY_ESLINT_ID_BLACKLIST_ID,
             Self::EslintParityEslintNoBufferConstructor(_) => {
                 ESLINT_PARITY_ESLINT_NO_BUFFER_CONSTRUCTOR_ID
             }
@@ -5865,6 +5870,7 @@ impl RuleEnum {
             Self::EslintParityEslintHandleCallbackErr(_) => {
                 EslintParityEslintHandleCallbackErr::CATEGORY
             }
+            Self::EslintParityEslintIdBlacklist(_) => EslintParityEslintIdBlacklist::CATEGORY,
             Self::EslintParityEslintNoBufferConstructor(_) => {
                 EslintParityEslintNoBufferConstructor::CATEGORY
             }
@@ -6920,6 +6926,7 @@ impl RuleEnum {
             Self::EslintParityEslintHandleCallbackErr(_) => {
                 EslintParityEslintHandleCallbackErr::FIX
             }
+            Self::EslintParityEslintIdBlacklist(_) => EslintParityEslintIdBlacklist::FIX,
             Self::EslintParityEslintNoBufferConstructor(_) => {
                 EslintParityEslintNoBufferConstructor::FIX
             }
@@ -8274,6 +8281,9 @@ impl RuleEnum {
             }
             Self::EslintParityEslintHandleCallbackErr(_) => {
                 EslintParityEslintHandleCallbackErr::documentation()
+            }
+            Self::EslintParityEslintIdBlacklist(_) => {
+                EslintParityEslintIdBlacklist::documentation()
             }
             Self::EslintParityEslintNoBufferConstructor(_) => {
                 EslintParityEslintNoBufferConstructor::documentation()
@@ -10923,6 +10933,10 @@ impl RuleEnum {
                 EslintParityEslintHandleCallbackErr::config_schema(generator)
                     .or_else(|| EslintParityEslintHandleCallbackErr::schema(generator))
             }
+            Self::EslintParityEslintIdBlacklist(_) => {
+                EslintParityEslintIdBlacklist::config_schema(generator)
+                    .or_else(|| EslintParityEslintIdBlacklist::schema(generator))
+            }
             Self::EslintParityEslintNoBufferConstructor(_) => {
                 EslintParityEslintNoBufferConstructor::config_schema(generator)
                     .or_else(|| EslintParityEslintNoBufferConstructor::schema(generator))
@@ -11908,6 +11922,7 @@ impl RuleEnum {
             Self::EslintParityEslintHandleCallbackErr(_) => {
                 EslintParityEslintHandleCallbackErr::PLUGIN
             }
+            Self::EslintParityEslintIdBlacklist(_) => EslintParityEslintIdBlacklist::PLUGIN,
             Self::EslintParityEslintNoBufferConstructor(_) => {
                 EslintParityEslintNoBufferConstructor::PLUGIN
             }
@@ -13074,6 +13089,9 @@ impl RuleEnum {
                     EslintParityEslintHandleCallbackErr::from_configuration(value)?,
                 ))
             }
+            Self::EslintParityEslintIdBlacklist(_) => Ok(Self::EslintParityEslintIdBlacklist(
+                EslintParityEslintIdBlacklist::from_configuration(value)?,
+            )),
             Self::EslintParityEslintNoMixedOperators(_) => {
                 Ok(Self::EslintParityEslintNoMixedOperators(
                     EslintParityEslintNoMixedOperators::from_configuration(value)?,
@@ -14040,6 +14058,7 @@ impl RuleEnum {
             Self::EslintParityEslintDotNotation(rule) => rule.run(node, ctx),
             Self::EslintParityEslintGlobalRequire(rule) => rule.run(node, ctx),
             Self::EslintParityEslintHandleCallbackErr(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintIdBlacklist(rule) => rule.run(node, ctx),
             Self::EslintParityEslintNoBufferConstructor(rule) => rule.run(node, ctx),
             Self::EslintParityEslintNoCatchShadow(rule) => rule.run(node, ctx),
             Self::EslintParityEslintNoDebugger(rule) => rule.run(node, ctx),
@@ -14973,6 +14992,7 @@ impl RuleEnum {
             Self::EslintParityEslintDotNotation(rule) => rule.run_once(ctx),
             Self::EslintParityEslintGlobalRequire(rule) => rule.run_once(ctx),
             Self::EslintParityEslintHandleCallbackErr(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintIdBlacklist(rule) => rule.run_once(ctx),
             Self::EslintParityEslintNoBufferConstructor(rule) => rule.run_once(ctx),
             Self::EslintParityEslintNoCatchShadow(rule) => rule.run_once(ctx),
             Self::EslintParityEslintNoDebugger(rule) => rule.run_once(ctx),
@@ -15904,6 +15924,7 @@ impl RuleEnum {
             Self::EslintParityEslintDotNotation(rule) => rule.should_run(ctx),
             Self::EslintParityEslintGlobalRequire(rule) => rule.should_run(ctx),
             Self::EslintParityEslintHandleCallbackErr(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintIdBlacklist(rule) => rule.should_run(ctx),
             Self::EslintParityEslintNoBufferConstructor(rule) => rule.should_run(ctx),
             Self::EslintParityEslintNoCatchShadow(rule) => rule.should_run(ctx),
             Self::EslintParityEslintNoDebugger(rule) => rule.should_run(ctx),
@@ -16975,6 +16996,7 @@ impl RuleEnum {
             Self::EslintParityEslintHandleCallbackErr(_) => {
                 EslintParityEslintHandleCallbackErr::FLAGS
             }
+            Self::EslintParityEslintIdBlacklist(_) => EslintParityEslintIdBlacklist::FLAGS,
             Self::EslintParityEslintNoBufferConstructor(_) => {
                 EslintParityEslintNoBufferConstructor::FLAGS
             }
@@ -18106,6 +18128,7 @@ impl RuleEnum {
             Self::EslintParityEslintHandleCallbackErr(_) => {
                 EslintParityEslintHandleCallbackErr::VERSION
             }
+            Self::EslintParityEslintIdBlacklist(_) => EslintParityEslintIdBlacklist::VERSION,
             Self::EslintParityEslintNoBufferConstructor(_) => {
                 EslintParityEslintNoBufferConstructor::VERSION
             }
@@ -19166,6 +19189,7 @@ impl RuleEnum {
             Self::EslintParityEslintHandleCallbackErr(_) => {
                 EslintParityEslintHandleCallbackErr::INFO
             }
+            Self::EslintParityEslintIdBlacklist(_) => EslintParityEslintIdBlacklist::INFO,
             Self::EslintParityEslintNoBufferConstructor(_) => {
                 EslintParityEslintNoBufferConstructor::INFO
             }
@@ -20095,6 +20119,7 @@ impl RuleEnum {
             Self::EslintParityEslintDotNotation(rule) => rule.types_info(),
             Self::EslintParityEslintGlobalRequire(rule) => rule.types_info(),
             Self::EslintParityEslintHandleCallbackErr(rule) => rule.types_info(),
+            Self::EslintParityEslintIdBlacklist(rule) => rule.types_info(),
             Self::EslintParityEslintNoBufferConstructor(rule) => rule.types_info(),
             Self::EslintParityEslintNoCatchShadow(rule) => rule.types_info(),
             Self::EslintParityEslintNoDebugger(rule) => rule.types_info(),
@@ -21015,6 +21040,7 @@ impl RuleEnum {
             Self::EslintParityEslintDotNotation(rule) => rule.run_info(),
             Self::EslintParityEslintGlobalRequire(rule) => rule.run_info(),
             Self::EslintParityEslintHandleCallbackErr(rule) => rule.run_info(),
+            Self::EslintParityEslintIdBlacklist(rule) => rule.run_info(),
             Self::EslintParityEslintNoBufferConstructor(rule) => rule.run_info(),
             Self::EslintParityEslintNoCatchShadow(rule) => rule.run_info(),
             Self::EslintParityEslintNoDebugger(rule) => rule.run_info(),
@@ -22089,6 +22115,7 @@ pub static ESLINT_PARITY_RULES: std::sync::LazyLock<Vec<RuleEnum>> =
             RuleEnum::EslintParityEslintHandleCallbackErr(
                 EslintParityEslintHandleCallbackErr::default(),
             ),
+            RuleEnum::EslintParityEslintIdBlacklist(EslintParityEslintIdBlacklist::default()),
             RuleEnum::EslintParityEslintNoBufferConstructor(
                 EslintParityEslintNoBufferConstructor::default(),
             ),
