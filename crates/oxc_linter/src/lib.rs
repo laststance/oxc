@@ -481,6 +481,8 @@ impl Linter {
                 });
             }
 
+            ctx_host.drop_reports_of_used_variables();
+
             // If no next `<script>` block found, the complete file is finished linting
             if !ctx_host.next_sub_host() {
                 break;

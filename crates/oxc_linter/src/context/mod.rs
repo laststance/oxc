@@ -5,11 +5,12 @@ use std::{ffi::OsStr, ops::Deref, path::Path, rc::Rc};
 use javascript_globals::{GLOBALS, GLOBALS_BUILTIN, GLOBALS_ES2026};
 
 use oxc_allocator::Allocator;
-use oxc_ast::ast::IdentifierReference;
+use oxc_ast::{AstKind, ast::IdentifierReference};
 use oxc_cfg::ControlFlowGraph;
 use oxc_diagnostics::{OxcDiagnostic, Severity};
 use oxc_semantic::{IsGlobalReference, Semantic};
 use oxc_span::Span;
+use oxc_str::Ident;
 
 #[cfg(debug_assertions)]
 use crate::rule::RuleFixMeta;
@@ -147,6 +148,23 @@ impl<'a> LintContext<'a> {
     /// rules read [`Semantic::scoping`] instead, which differs in what it calls a scope.
     pub fn scope_manager(&self) -> &ScopeManager<'a> {
         self.parent.eslint_parity_cache().scopes(self)
+    }
+
+    /// `sourceCode.markVariableAsUsed(name, node)`: marks the nearest variable of that name.
+    ///
+    /// Rules that see a use which scope analysis does not, such as `react/jsx-uses-react`, call
+    /// it. `no-unused-vars` then does not report the variable.
+    pub fn mark_variable_as_used(&self, name: &str, node: &crate::AstNode<'a>) {
+        let scoping = self.scoping();
+        let Some(symbol) = scoping.find_binding(node.scope_id(), Ident::from(name)) else { return };
+        // ESLint gives the body of a class declaration a variable of its own for the class name,
+        // and marks that one, so the class can still be unused
+        let declaration = scoping.symbol_declaration(symbol);
+        let is_own_class = matches!(self.nodes().kind(declaration), AstKind::Class(class) if class.is_declaration())
+            && self.nodes().ancestor_ids(node.id()).any(|id| id == declaration);
+        if !is_own_class {
+            self.parent.eslint_parity_cache().mark_variable_as_used(symbol);
+        }
     }
 
     /// Get the file as ESTree JSON, for `esquery::EsTree`. All rules share one copy per file.
