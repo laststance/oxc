@@ -38,6 +38,14 @@ const globalsFor = (globals = {}) =>
   );
 
 /**
+ * Some originals change behavior with `languageOptions.ecmaVersion`, which Oxc does not have.
+ * Without this the Rust rule would be compared with a version that it was never told about.
+ */
+function settingsFor({ settings, language: { ecmaVersion } }) {
+  return typeof ecmaVersion === "number" ? { ...settings, languageOptions: { ecmaVersion } } : settings;
+}
+
+/**
  * @param name - npm name of the original plugin.
  * @param plugin - Folder name of its rules in `oxc_linter`.
  * @param testCase - A line from `out/expected/`.
@@ -48,7 +56,7 @@ export function toRunnerCase(name, plugin, testCase) {
     rule: testCase.rule,
     code: testCase.code,
     options: testCase.options,
-    settings: testCase.settings,
+    settings: settingsFor(testCase),
     env: testCase.language.env,
     globals: globalsFor(testCase.language.globals),
     cwd: testCase.cwd ?? join(import.meta.dirname, "originals", name.replace("/", "__")),
