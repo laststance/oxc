@@ -1,0 +1,6 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+1:1-1:45 Do not import renderer package "@storybook/vue3" directly. Use a framework package instead (e.g. @storybook/vue3-vite, @storybook/vue3-webpack5).
+1:1-1:55 Do not import renderer package "@storybook/web-components" directly. Use a framework package instead (e.g. @storybook/web-components-vite, @storybook/web-components-webpack5).
+1:1-1:46 Do not import renderer package "@storybook/react" directly. Use a framework package instead (e.g. @storybook/nextjs, @storybook/react-vite, @storybook/nextjs-vite, @storybook/react-webpack5, @storybook/react-native-web-vite).

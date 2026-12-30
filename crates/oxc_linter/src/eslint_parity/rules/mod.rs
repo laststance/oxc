@@ -16,6 +16,7 @@ pub(crate) mod sort_keys_fix {
 }
 pub(crate) mod storybook {
     pub mod hierarchy_separator;
+    pub mod no_renderer_packages;
     pub mod no_stories_of;
     pub mod no_title_property_in_meta;
 }
