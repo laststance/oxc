@@ -6,6 +6,7 @@ pub(crate) mod browser_security {
     pub mod no_eval;
     pub mod no_filereader_innerhtml;
     pub mod no_innerhtml;
+    pub mod no_insecure_websocket;
     pub mod no_javascript_url;
     pub mod no_postmessage_innerhtml;
     pub mod no_postmessage_wildcard_origin;

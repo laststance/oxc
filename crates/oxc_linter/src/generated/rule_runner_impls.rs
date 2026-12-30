@@ -5838,6 +5838,13 @@ impl RuleRunner for crate::eslint_parity::rules::browser_security::no_innerhtml:
 }
 
 impl RuleRunner
+    for crate::eslint_parity::rules::browser_security::no_insecure_websocket::NoInsecureWebsocket
+{
+    const NODE_TYPES: Option<&AstTypesBitset> = None;
+    const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::RunOnce;
+}
+
+impl RuleRunner
     for crate::eslint_parity::rules::browser_security::no_javascript_url::NoJavascriptUrl
 {
     const NODE_TYPES: Option<&AstTypesBitset> = None;
