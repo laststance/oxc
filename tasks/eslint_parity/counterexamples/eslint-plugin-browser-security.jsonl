@@ -1,0 +1,1 @@
+{"id":"2cd91a7f1a7ec4a1","rule":"no-eval","code":"{ function eval() {} } eval(x)","options":[],"filename":"test.cjs","settings":{},"language":{"jsx":true,"sourceType":"module","globals":{},"parserOptions":{}},"kind":"linter","from":"add-case.mjs"}

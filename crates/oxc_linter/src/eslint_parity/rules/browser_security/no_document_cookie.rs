@@ -52,7 +52,7 @@ impl Rule for NoDocumentCookie {
             MemberKey::Computed(oxc_ast::ast::Expression::StringLiteral(key)) => {
                 key.value == "cookie"
             }
-            MemberKey::Computed(_) | MemberKey::Private => false,
+            MemberKey::Computed(_) | MemberKey::Private(_) => false,
         };
         if is_cookie && is_global_object(member.object, &["document"]) {
             ctx.diagnostic(OxcDiagnostic::warn(MESSAGE).with_label(assignment.span));

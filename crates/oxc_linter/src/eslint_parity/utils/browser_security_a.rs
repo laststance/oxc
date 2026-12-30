@@ -5,8 +5,16 @@
 
 use std::borrow::Cow;
 
-use oxc_ast::ast::*;
-use oxc_str::JSStr;
+use lazy_regex::{Lazy, Regex, lazy_regex};
+use oxc_ast::{AstKind, ast::*};
+use oxc_semantic::AstNode;
+use oxc_span::{GetSpan, Span};
+use oxc_str::{Ident, JSStr};
+use smallvec::SmallVec;
+
+use oxc_syntax::{node::NodeId, operator::BinaryOperator, scope::ScopeId, symbol::SymbolId};
+
+use crate::context::LintContext;
 
 /// The text of a JavaScript string. A lone surrogate, which UTF-8 cannot hold, is replaced.
 pub fn js_text(value: JSStr<'_>) -> Cow<'_, str> {
@@ -19,7 +27,7 @@ pub enum MemberKey<'a> {
     /// `object.name`
     Identifier(&'a str),
     /// `object.#name`
-    Private,
+    Private(&'a str),
     /// `object[expression]`, without parentheses.
     Computed(&'a Expression<'a>),
 }
@@ -48,7 +56,10 @@ impl<'a> Member<'a> {
     }
 
     fn of_private(member: &'a PrivateFieldExpression<'a>) -> Self {
-        Self { object: member.object.without_parentheses(), key: MemberKey::Private }
+        Self {
+            object: member.object.without_parentheses(),
+            key: MemberKey::Private(member.field.name.as_str()),
+        }
     }
 
     /// Reads a member access out of an expression. A `ChainExpression` around it is not one.
@@ -75,7 +86,7 @@ impl<'a> Member<'a> {
     pub fn property_name(&self) -> Option<Cow<'a, str>> {
         match self.key {
             MemberKey::Identifier(name) => Some(Cow::Borrowed(name)),
-            MemberKey::Private => None,
+            MemberKey::Private(_) => None,
             MemberKey::Computed(key) => static_string(key),
         }
     }
@@ -122,4 +133,779 @@ pub fn is_global_object<'a>(expression: &'a Expression<'a>, names: &[&str]) -> b
             && identifier_name(member.object)
                 .is_some_and(|name| matches!(name, "window" | "self" | "globalThis"))
     })
+}
+
+/// The node around `node_id`, the way ESTree counts: parentheses are no node.
+pub fn es_parent<'a, 'c>(ctx: &'c LintContext<'a>, node_id: NodeId) -> &'c AstNode<'a> {
+    let mut parent = ctx.nodes().parent_node(node_id);
+    while matches!(parent.kind(), AstKind::ParenthesizedExpression(_)) {
+        parent = ctx.nodes().parent_node(parent.id());
+    }
+    parent
+}
+
+// ----- Scope analysis, as `scope.variables.find(name)` sees it in ESLint -----
+
+/// A name that ESLint's scope analysis knows.
+#[derive(Clone, Copy)]
+pub struct Variable<'n> {
+    /// `None` for a global that no code declares, and for a function's `arguments`.
+    symbol: Option<SymbolId>,
+    name: &'n str,
+}
+
+/// What ESLint calls `variable.defs[n]`.
+#[derive(Clone, Copy)]
+pub enum Definition<'a> {
+    /// `def.type === "Variable"`
+    Variable(&'a VariableDeclarator<'a>),
+    /// `def.type === "Parameter"`, with the function that declares it.
+    Parameter(NodeId),
+    /// `def.type === "FunctionName"`
+    Function(&'a Function<'a>),
+    /// `def.type === "ImportBinding"`, with the specifier or `import x =`.
+    Import(NodeId),
+    /// A class, a `catch` parameter or a TypeScript declaration.
+    Other,
+}
+
+/// What ESLint calls a write reference.
+#[derive(Clone, Copy)]
+pub struct Write<'a> {
+    /// `reference.writeExpr`, which `x++` does not have.
+    pub expression: Option<&'a Expression<'a>>,
+    /// `reference.init`
+    pub is_initializer: bool,
+}
+
+/// The scope that `sourceCode.getScope(node)` returns.
+pub fn scope_of(ctx: &LintContext<'_>, node_id: NodeId) -> ScopeId {
+    ctx.nodes().get_node(node_id).scope_id()
+}
+
+/// Looks `name` up from `scope` outwards.
+pub fn find_variable<'n>(
+    ctx: &LintContext<'_>,
+    scope: ScopeId,
+    name: &'n str,
+) -> Option<Variable<'n>> {
+    let scoping = ctx.scoping();
+    let mut passed: SmallVec<ScopeId, 8> = SmallVec::new();
+    let mut current = Some(scope);
+    while let Some(id) = current {
+        passed.push(id);
+        if let Some(symbol) = scoping.get_binding(id, Ident::from(name))
+            // Oxc also binds a sloppy-mode function of a block outside of it, ESLint does not
+            && hoisted_from(ctx, symbol, id).is_none_or(|block| passed.contains(&block))
+        {
+            return Some(Variable { symbol: Some(symbol), name });
+        }
+        let flags = scoping.scope_flags(id);
+        if name == "arguments" && flags.is_function() && !flags.is_arrow() {
+            return Some(Variable { symbol: None, name });
+        }
+        current = scoping.scope_parent_id(id);
+    }
+    ctx.is_global_defined(name).then_some(Variable { symbol: None, name })
+}
+
+/// The block that holds a function declaration, if Oxc bound its name further out than that.
+fn hoisted_from(ctx: &LintContext<'_>, symbol: SymbolId, found_in: ScopeId) -> Option<ScopeId> {
+    let declaration = ctx.scoping().symbol_declaration(symbol);
+    let AstKind::Function(function) = ctx.nodes().kind(declaration) else { return None };
+    if !function.is_declaration() {
+        return None;
+    }
+    let block = ctx.scoping().scope_parent_id(function.scope_id())?;
+    (block != found_in).then_some(block)
+}
+
+/// The variable that an identifier names, looked up from where it stands.
+pub fn variable_of<'n>(
+    ctx: &LintContext<'_>,
+    identifier: &'n IdentifierReference<'_>,
+) -> Option<Variable<'n>> {
+    find_variable(ctx, scope_of(ctx, identifier.node_id()), identifier.name.as_str())
+}
+
+impl Variable<'_> {
+    /// The nodes that declare this variable.
+    fn declarations(&self, ctx: &LintContext<'_>) -> Vec<NodeId> {
+        let Some(symbol) = self.symbol else { return Vec::new() };
+        let redeclarations = ctx.scoping().symbol_redeclarations(symbol);
+        if redeclarations.is_empty() {
+            return vec![ctx.scoping().symbol_declaration(symbol)];
+        }
+        redeclarations.iter().map(|redeclaration| redeclaration.declaration).collect()
+    }
+
+    pub fn definitions<'a>(&self, ctx: &LintContext<'a>) -> Vec<Definition<'a>> {
+        self.declarations(ctx).into_iter().map(|node_id| definition_of(ctx, node_id)).collect()
+    }
+
+    /// Every write reference, with the ones that declarations and defaults make.
+    pub fn writes<'a>(&self, ctx: &LintContext<'a>) -> Vec<Write<'a>> {
+        let mut writes = Vec::new();
+        for node_id in self.declarations(ctx) {
+            declaration_writes(ctx, node_id, self.name, &mut writes);
+        }
+        let scoping = ctx.scoping();
+        let references = match self.symbol {
+            Some(symbol) => scoping.get_resolved_reference_ids(symbol),
+            None => scoping
+                .root_unresolved_references()
+                .get(&Ident::from(self.name))
+                .map_or(&[][..], |ids| ids.as_slice()),
+        };
+        for reference_id in references {
+            let reference = scoping.get_reference(*reference_id);
+            if reference.is_write() {
+                reference_writes(ctx, reference.node_id(), &mut writes);
+            }
+        }
+        writes
+    }
+}
+
+fn definition_of<'a>(ctx: &LintContext<'a>, declaration: NodeId) -> Definition<'a> {
+    let nodes = ctx.nodes();
+    let mut node = nodes.get_node(declaration);
+    let mut in_parameters = false;
+    loop {
+        match node.kind() {
+            AstKind::VariableDeclarator(declarator) => return Definition::Variable(declarator),
+            AstKind::FormalParameters(_) => in_parameters = true,
+            AstKind::Function(_) | AstKind::ArrowFunctionExpression(_) if in_parameters => {
+                return Definition::Parameter(node.id());
+            }
+            AstKind::Function(function) => return Definition::Function(function),
+            AstKind::ImportSpecifier(_)
+            | AstKind::ImportDefaultSpecifier(_)
+            | AstKind::ImportNamespaceSpecifier(_)
+            | AstKind::TSImportEqualsDeclaration(_) => return Definition::Import(node.id()),
+            AstKind::CatchParameter(_)
+            | AstKind::Class(_)
+            | AstKind::TSTypeAliasDeclaration(_)
+            | AstKind::TSInterfaceDeclaration(_)
+            | AstKind::TSEnumDeclaration(_)
+            | AstKind::TSEnumMember(_)
+            | AstKind::TSNamespaceDeclaration(_)
+            | AstKind::TSTypeParameter(_)
+            | AstKind::Program(_) => return Definition::Other,
+            _ => {}
+        }
+        node = nodes.parent_node(node.id());
+    }
+}
+
+/// Collects the defaults that stand between a pattern and the name it binds.
+fn pattern_defaults<'a>(
+    pattern: &'a BindingPattern<'a>,
+    name: &str,
+    defaults: &mut Vec<&'a Expression<'a>>,
+) -> bool {
+    match pattern {
+        BindingPattern::BindingIdentifier(identifier) => identifier.name == name,
+        BindingPattern::AssignmentPattern(assignment) => {
+            let found = pattern_defaults(&assignment.left, name, defaults);
+            if found {
+                defaults.push(&assignment.right);
+            }
+            found
+        }
+        BindingPattern::ObjectPattern(object) => {
+            object
+                .properties
+                .iter()
+                .any(|property| pattern_defaults(&property.value, name, defaults))
+                || object
+                    .rest
+                    .as_ref()
+                    .is_some_and(|rest| pattern_defaults(&rest.argument, name, defaults))
+        }
+        BindingPattern::ArrayPattern(array) => {
+            array.elements.iter().any(|element| {
+                element
+                    .as_binding_pattern()
+                    .is_some_and(|element| pattern_defaults(element, name, defaults))
+            }) || array
+                .rest
+                .as_ref()
+                .is_some_and(|rest| pattern_defaults(&rest.argument, name, defaults))
+        }
+    }
+}
+
+fn declaration_writes<'a>(
+    ctx: &LintContext<'a>,
+    declaration: NodeId,
+    name: &str,
+    writes: &mut Vec<Write<'a>>,
+) {
+    let nodes = ctx.nodes();
+    let mut node = nodes.get_node(declaration);
+    let mut defaults = Vec::new();
+    let mut initializer = None;
+    loop {
+        match node.kind() {
+            AstKind::VariableDeclarator(declarator) => {
+                pattern_defaults(&declarator.id, name, &mut defaults);
+                initializer = declarator.init.as_ref();
+                // `for (const x of y)` writes `y` into `x`
+                let declaration = nodes.parent_node(node.id());
+                if initializer.is_none() {
+                    initializer = match nodes.parent_kind(declaration.id()) {
+                        AstKind::ForOfStatement(statement) => Some(&statement.right),
+                        AstKind::ForInStatement(statement) => Some(&statement.right),
+                        _ => None,
+                    };
+                }
+                break;
+            }
+            AstKind::FormalParameter(parameter) => {
+                pattern_defaults(&parameter.pattern, name, &mut defaults);
+                defaults.extend(parameter.initializer.as_deref());
+                break;
+            }
+            AstKind::FormalParameterRest(rest) => {
+                pattern_defaults(&rest.rest.argument, name, &mut defaults);
+                break;
+            }
+            AstKind::CatchParameter(parameter) => {
+                pattern_defaults(&parameter.pattern, name, &mut defaults);
+                break;
+            }
+            AstKind::Function(_)
+            | AstKind::Class(_)
+            | AstKind::FormalParameters(_)
+            | AstKind::Program(_) => break,
+            _ => node = nodes.parent_node(node.id()),
+        }
+    }
+    writes.extend(
+        defaults
+            .into_iter()
+            .chain(initializer)
+            .map(|expression| Write { expression: Some(expression), is_initializer: true }),
+    );
+}
+
+/// The writes that one reference on the left of an assignment or a loop makes.
+fn reference_writes<'a>(ctx: &LintContext<'a>, reference: NodeId, writes: &mut Vec<Write<'a>>) {
+    let nodes = ctx.nodes();
+    let mut current = nodes.get_node(reference);
+    let mut push = |expression| writes.push(Write { expression, is_initializer: false });
+    loop {
+        let parent = nodes.parent_node(current.id());
+        let from = current.kind().span();
+        match parent.kind() {
+            // A default in a destructuring assignment is a write of its own
+            AstKind::AssignmentTargetWithDefault(target) => {
+                if target.binding.span().contains_inclusive(from) {
+                    push(Some(&target.init));
+                }
+            }
+            AstKind::AssignmentTargetPropertyIdentifier(property) => {
+                if property.binding.span == from
+                    && let Some(init) = &property.init
+                {
+                    push(Some(init));
+                }
+            }
+            AstKind::AssignmentExpression(assignment) => {
+                push(Some(&assignment.right));
+                return;
+            }
+            AstKind::ForOfStatement(statement) => {
+                push(Some(&statement.right));
+                return;
+            }
+            AstKind::ForInStatement(statement) => {
+                push(Some(&statement.right));
+                return;
+            }
+            AstKind::ArrayAssignmentTarget(_)
+            | AstKind::ObjectAssignmentTarget(_)
+            | AstKind::AssignmentTargetPropertyProperty(_)
+            | AstKind::AssignmentTargetRest(_)
+            | AstKind::TSAsExpression(_)
+            | AstKind::TSSatisfiesExpression(_)
+            | AstKind::TSNonNullExpression(_)
+            | AstKind::TSTypeAssertion(_)
+            | AstKind::ParenthesizedExpression(_) => {}
+            _ => {
+                push(None);
+                return;
+            }
+        }
+        current = parent;
+    }
+}
+
+/// `resolveInitializer` of the plugin: what a variable with one declaration and at most one
+/// write was declared with.
+pub fn resolve_initializer<'a>(
+    ctx: &LintContext<'a>,
+    identifier: &IdentifierReference<'a>,
+) -> Option<&'a Expression<'a>> {
+    let variable = variable_of(ctx, identifier)?;
+    let definitions = variable.definitions(ctx);
+    let [Definition::Variable(declarator)] = definitions.as_slice() else { return None };
+    if variable.writes(ctx).len() > 1 {
+        return None;
+    }
+    declarator.init.as_ref().map(Expression::without_parentheses)
+}
+
+/// The identifier that the expression is.
+pub fn identifier<'a>(expression: &'a Expression<'a>) -> Option<&'a IdentifierReference<'a>> {
+    match expression.without_parentheses() {
+        Expression::Identifier(identifier) => Some(identifier),
+        _ => None,
+    }
+}
+
+// ----- Test files -----
+
+static TEST_BASENAME: Lazy<Regex> =
+    lazy_regex!(r"\.(?:(?:[a-z0-9]+[-_])?(?:test|spec)|fixture|mock|stories|story)\.[cm]?[jt]sx?$");
+static TEST_DIRECTORY: Lazy<Regex> = lazy_regex!(
+    r"^(?:__tests__|__test__|test|tests|spec|specs|e2e|__mocks__|mocks|fixtures|__fixtures__)$|[-_](?:tests?|specs?)$|^(?i:test(?:[-_]?(?:utils?|helpers?|support|data|doubles?|factories|fixtures?|setup))|testing)$"
+);
+
+/// `isTestFilePath` of `@interlace/eslint-devkit`, for the file that is being linted.
+pub fn is_test_file(ctx: &LintContext<'_>) -> bool {
+    let filename = ctx.file_path().to_string_lossy();
+    let slash = filename.rfind(['/', '\\']);
+    if TEST_BASENAME.is_match(&filename[slash.map_or(0, |slash| slash + 1)..]) {
+        return true;
+    }
+    let Some(slash) = slash else { return false };
+    let directory = &filename[..slash];
+    // Folders above the working directory say nothing about the file
+    let cwd = std::env::current_dir().unwrap_or_default();
+    let cwd = cwd.to_string_lossy();
+    let own = directory
+        .strip_prefix(cwd.as_ref())
+        .filter(|rest| !cwd.is_empty() && (rest.is_empty() || rest.starts_with(['/', '\\'])))
+        .unwrap_or(directory);
+    own.split(['/', '\\']).any(|segment| TEST_DIRECTORY.is_match(segment))
+}
+
+// ----- `utils/dynamic-code-sinks.js` of the plugin -----
+
+/// A call that runs a string as code.
+pub struct DynamicCodeSink<'a> {
+    pub kind: SinkKind,
+    /// `eval`, `Function` or `execScript`. A timer has none.
+    pub name: Option<&'static str>,
+    pub label: Cow<'static, str>,
+    pub code_arguments: &'a [Argument<'a>],
+}
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub enum SinkKind {
+    Direct,
+    Indirect,
+    Timer,
+}
+
+const GLOBAL_RECEIVERS: [&str; 4] = ["window", "self", "globalThis", "global"];
+const TIMER_NAMES: [&str; 3] = ["setTimeout", "setInterval", "setImmediate"];
+
+fn dynamic_code_name(name: &str) -> Option<&'static str> {
+    ["eval", "Function", "execScript"].into_iter().find(|known| *known == name)
+}
+
+/// Whether no code declares this name.
+fn is_unshadowed_global(ctx: &LintContext<'_>, identifier: &IdentifierReference<'_>) -> bool {
+    variable_of(ctx, identifier).is_none_or(|variable| variable.definitions(ctx).is_empty())
+}
+
+fn bare_global<'a>(ctx: &LintContext<'a>, expression: &'a Expression<'a>) -> Option<&'static str> {
+    let identifier = identifier(expression)?;
+    let name = dynamic_code_name(&identifier.name)?;
+    is_unshadowed_global(ctx, identifier).then_some(name)
+}
+
+/// Whether the expression is `window`, `self`, `globalThis` or `global`, and nothing shadows it.
+fn is_global_receiver<'a>(ctx: &LintContext<'a>, expression: &'a Expression<'a>) -> bool {
+    identifier(expression).is_some_and(|identifier| {
+        GLOBAL_RECEIVERS.contains(&identifier.name.as_str())
+            && is_unshadowed_global(ctx, identifier)
+    })
+}
+
+fn qualified_global<'a>(
+    ctx: &LintContext<'a>,
+    expression: &'a Expression<'a>,
+) -> Option<&'static str> {
+    let member = Member::of(expression)?;
+    if !is_global_receiver(ctx, member.object) {
+        return None;
+    }
+    match member.key {
+        // A computed key counts only as a quoted string, and `window.#eval` counts as `eval`
+        MemberKey::Identifier(name) | MemberKey::Private(name) => dynamic_code_name(name),
+        MemberKey::Computed(Expression::StringLiteral(key)) => {
+            dynamic_code_name(&js_text(key.value))
+        }
+        MemberKey::Computed(_) => None,
+    }
+}
+
+/// `x.constructor.constructor` is `Function`.
+fn constructor_chain<'a>(expression: &'a Expression<'a>) -> Option<&'static str> {
+    let constructor_access = |expression: &'a Expression<'a>| {
+        Member::of(expression).filter(|member| member.is_named_one_of(&["constructor"]))
+    };
+    let outer = constructor_access(expression)?;
+    constructor_access(outer.object).map(|_| "Function")
+}
+
+fn aliased_global<'a>(
+    ctx: &LintContext<'a>,
+    expression: &'a Expression<'a>,
+) -> Option<&'static str> {
+    let init = resolve_initializer(ctx, identifier(expression)?)?;
+    bare_global(ctx, init)
+        .or_else(|| qualified_global(ctx, init))
+        .or_else(|| constructor_chain(init))
+}
+
+fn is_provable_string(expression: &Expression<'_>) -> bool {
+    match expression.without_parentheses() {
+        Expression::StringLiteral(_) | Expression::TemplateLiteral(_) => true,
+        Expression::BinaryExpression(binary) => {
+            binary.operator == BinaryOperator::Addition
+                && (is_provable_string(&binary.left) || is_provable_string(&binary.right))
+        }
+        _ => false,
+    }
+}
+
+fn timer_name<'a>(ctx: &LintContext<'a>, callee: &'a Expression<'a>) -> Option<&'static str> {
+    let known = |name: &str| TIMER_NAMES.into_iter().find(|known| *known == name);
+    if let Some(identifier) = identifier(callee) {
+        let name = known(&identifier.name)?;
+        return is_unshadowed_global(ctx, identifier).then_some(name);
+    }
+    let member = Member::of(callee)?;
+    if !is_global_receiver(ctx, member.object) {
+        return None;
+    }
+    known(&member.property_name()?)
+}
+
+/// Reads a `CallExpression` or `NewExpression` as a sink.
+///
+/// @param `is_call` - A timer only counts as a call, never with `new`.
+pub fn dynamic_code_sink<'a>(
+    ctx: &LintContext<'a>,
+    callee: &'a Expression<'a>,
+    arguments: &'a [Argument<'a>],
+    is_call: bool,
+) -> Option<DynamicCodeSink<'a>> {
+    let sink = |kind, name: &'static str| DynamicCodeSink {
+        kind,
+        name: Some(name),
+        label: Cow::Borrowed(if name == "Function" { "Function constructor" } else { name }),
+        code_arguments: arguments,
+    };
+    if let Some(name) = bare_global(ctx, callee) {
+        return Some(sink(SinkKind::Direct, name));
+    }
+    let sequence = || match callee.without_parentheses() {
+        Expression::SequenceExpression(sequence) => bare_global(ctx, sequence.expressions.last()?),
+        _ => None,
+    };
+    if let Some(name) = qualified_global(ctx, callee)
+        .or_else(|| constructor_chain(callee))
+        .or_else(sequence)
+        .or_else(|| aliased_global(ctx, callee))
+    {
+        return Some(sink(SinkKind::Indirect, name));
+    }
+    if !is_call {
+        return None;
+    }
+    let timer = timer_name(ctx, callee)?;
+    if !arguments.first()?.as_expression().is_some_and(is_provable_string) {
+        return None;
+    }
+    Some(DynamicCodeSink {
+        kind: SinkKind::Timer,
+        name: None,
+        label: Cow::Owned(format!("{timer} with string")),
+        code_arguments: &arguments[..1],
+    })
+}
+
+// ----- Where a value comes from: `utils/payload-source.js` and the devkit's message source -----
+
+/// The kind of object whose messages an event handler reads.
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub enum PayloadSource {
+    WebSocket,
+    Worker,
+    FileReader,
+    PostMessage,
+}
+
+/// What a name was constructed as.
+enum Receiver {
+    Constructed(PayloadSource),
+    /// Declared, but not as one known object.
+    Shadowed,
+}
+
+/// `createReceiverResolver` of the devkit. `None` means that no code declares the name.
+fn resolve_receiver(
+    ctx: &LintContext<'_>,
+    identifier: &IdentifierReference<'_>,
+) -> Option<Receiver> {
+    let variable = variable_of(ctx, identifier)?;
+    let definitions = variable.definitions(ctx);
+    if definitions.is_empty() {
+        return None;
+    }
+    if definitions.len() != 1 || variable.writes(ctx).len() > 1 {
+        return Some(Receiver::Shadowed);
+    }
+    let Definition::Variable(declarator) = definitions[0] else { return Some(Receiver::Shadowed) };
+    Some(
+        declarator
+            .init
+            .as_ref()
+            .and_then(constructed_source)
+            .map_or(Receiver::Shadowed, Receiver::Constructed),
+    )
+}
+
+/// `new WebSocket(…)` and its like.
+fn constructed_source(expression: &Expression<'_>) -> Option<PayloadSource> {
+    let Expression::NewExpression(new) = expression.without_parentheses() else { return None };
+    let Expression::Identifier(callee) = new.callee.without_parentheses() else { return None };
+    match callee.name.as_str() {
+        "WebSocket" => Some(PayloadSource::WebSocket),
+        "Worker" | "SharedWorker" => Some(PayloadSource::Worker),
+        "FileReader" => Some(PayloadSource::FileReader),
+        _ => None,
+    }
+}
+
+fn receiver_source<'a>(
+    ctx: &LintContext<'a>,
+    receiver: &'a Expression<'a>,
+) -> Option<PayloadSource> {
+    let Some(identifier) = identifier(receiver) else { return constructed_source(receiver) };
+    match resolve_receiver(ctx, identifier) {
+        None => {
+            matches!(identifier.name.as_str(), "window" | "self" | "globalThis" | "parent" | "top")
+                .then_some(PayloadSource::PostMessage)
+        }
+        Some(Receiver::Shadowed) => None,
+        Some(Receiver::Constructed(source)) => Some(source),
+    }
+}
+
+/// The source of the event handler that a `node` registers, with the handler itself.
+fn registered_handler<'a>(
+    ctx: &LintContext<'a>,
+    kind: AstKind<'a>,
+) -> Option<(PayloadSource, &'a Expression<'a>)> {
+    let (source, handler) = match kind {
+        AstKind::AssignmentExpression(assignment) => {
+            let target = Member::of_target(&assignment.left)?;
+            let property = target.property_name()?;
+            let source = receiver_source(ctx, target.object)?;
+            let is_handler = match source {
+                PayloadSource::FileReader => matches!(property.as_ref(), "onload" | "onloadend"),
+                _ => property == "onmessage",
+            };
+            if !is_handler {
+                return None;
+            }
+            (source, &assignment.right)
+        }
+        AstKind::CallExpression(call) => {
+            let callee = Member::of(&call.callee)?;
+            if !callee.is_named_one_of(&["addEventListener"]) {
+                return None;
+            }
+            let Some(Expression::StringLiteral(event)) = call
+                .arguments
+                .first()
+                .and_then(Argument::as_expression)
+                .map(Expression::without_parentheses)
+            else {
+                return None;
+            };
+            let source = receiver_source(ctx, callee.object)?;
+            let event = js_text(event.value);
+            let is_handled = match source {
+                PayloadSource::FileReader => matches!(event.as_ref(), "load" | "loadend"),
+                _ => event == "message",
+            };
+            if !is_handled {
+                return None;
+            }
+            (source, call.arguments.get(1)?.as_expression()?)
+        }
+        _ => return None,
+    };
+    let handler = handler.without_parentheses();
+    has_plain_first_parameter(handler).then_some((source, handler))
+}
+
+/// Whether this is a function whose first ESTree parameter is an `Identifier`.
+fn has_plain_first_parameter(handler: &Expression<'_>) -> bool {
+    let parameters = match handler {
+        Expression::ArrowFunctionExpression(arrow) => &arrow.params,
+        Expression::FunctionExpression(function) => {
+            // TypeScript's `this` is the first parameter in ESTree
+            if function.this_param.is_some() {
+                return true;
+            }
+            &function.params
+        }
+        _ => return false,
+    };
+    parameters.items.first().is_some_and(|parameter| {
+        matches!(parameter.pattern, BindingPattern::BindingIdentifier(_))
+            && parameter.initializer.is_none()
+            && parameter.accessibility.is_none()
+            && !parameter.readonly
+            && !parameter.r#override
+    })
+}
+
+/// `payloadRoot` of the devkit: the identifier that a member chain starts from.
+pub fn payload_root<'a>(expression: &'a Expression<'a>) -> Option<&'a IdentifierReference<'a>> {
+    let mut current = expression;
+    while let Some(member) = Member::of(current) {
+        current = member.object;
+    }
+    identifier(current)
+}
+
+/// Tells which handler's message a value reads.
+///
+/// The rules build it once per file, because it has to know every handler up front.
+pub struct PayloadResolver<'a, 'c> {
+    ctx: &'c LintContext<'a>,
+    /// Handlers, the smallest first, so the innermost one wins.
+    handlers: Vec<(PayloadSource, NodeId, Span)>,
+}
+
+impl<'a, 'c> PayloadResolver<'a, 'c> {
+    pub fn new(ctx: &'c LintContext<'a>) -> Self {
+        let mut handlers: Vec<_> = ctx
+            .nodes()
+            .iter()
+            .filter_map(|node| registered_handler(ctx, node.kind()))
+            .map(|(source, handler)| (source, handler.node_id(), handler.span()))
+            .collect();
+        handlers.sort_by_key(|(_, _, span)| span.size());
+        Self { ctx, handlers }
+    }
+
+    /// The source of the value, or `None` if it is no handler's message.
+    pub fn source_of(&self, expression: &'a Expression<'a>) -> Option<PayloadSource> {
+        let expression = expression.without_parentheses();
+        self.handler_payload(expression)
+            .or_else(|| self.reader_result(expression))
+            .or_else(|| self.port_payload(expression))
+    }
+
+    /// The variable's definitions, if the value starts from a plain name.
+    fn root_definitions(&self, expression: &'a Expression<'a>) -> Vec<Definition<'a>> {
+        payload_root(expression)
+            .and_then(|root| variable_of(self.ctx, root))
+            .map_or_else(Vec::new, |variable| variable.definitions(self.ctx))
+    }
+
+    fn handler_payload(&self, expression: &'a Expression<'a>) -> Option<PayloadSource> {
+        let span = expression.span();
+        let mut around =
+            self.handlers.iter().filter(|(_, _, handler)| handler.contains_inclusive(span));
+        let first = around.next()?;
+        let definitions = self.root_definitions(expression);
+        std::iter::once(first)
+            .chain(around)
+            .find(|(_, handler, _)| {
+                definitions.iter().any(
+                    |definition| matches!(definition, Definition::Parameter(id) if id == handler),
+                )
+            })
+            .map(|(source, _, _)| *source)
+    }
+
+    /// `reader.result`, with anything read from it.
+    fn reader_result(&self, expression: &'a Expression<'a>) -> Option<PayloadSource> {
+        let mut current = Member::of(expression)?;
+        while let Some(object) = Member::of(current.object) {
+            current = object;
+        }
+        if !current.is_named_one_of(&["result"]) {
+            return None;
+        }
+        matches!(
+            resolve_receiver(self.ctx, identifier(current.object)?),
+            Some(Receiver::Constructed(PayloadSource::FileReader))
+        )
+        .then_some(PayloadSource::FileReader)
+    }
+
+    /// The message of a `SharedWorker`'s port.
+    fn port_payload(&self, expression: &'a Expression<'a>) -> Option<PayloadSource> {
+        self.root_definitions(expression)
+            .iter()
+            .any(|definition| {
+                matches!(definition, Definition::Parameter(function) if self.is_port_handler(*function))
+            })
+            .then_some(PayloadSource::Worker)
+    }
+
+    /// `port.onmessage = fn` or `port.addEventListener("message", fn)` of a worker.
+    fn is_port_handler(&self, function: NodeId) -> bool {
+        match es_parent(self.ctx, function).kind() {
+            AstKind::AssignmentExpression(assignment) => {
+                assignment.right.without_parentheses().node_id() == function
+                    && Member::of_target(&assignment.left).is_some_and(|target| {
+                        target.is_named_one_of(&["onmessage"]) && self.is_worker_port(target.object)
+                    })
+            }
+            AstKind::CallExpression(call) => {
+                let argument = |index: usize| {
+                    call.arguments
+                        .get(index)
+                        .and_then(Argument::as_expression)
+                        .map(Expression::without_parentheses)
+                };
+                argument(1).is_some_and(|handler| handler.node_id() == function)
+                    && Member::of(&call.callee).is_some_and(|callee| {
+                        callee.is_named_one_of(&["addEventListener"])
+                            && argument(0)
+                                .and_then(static_string)
+                                .is_some_and(|name| name == "message")
+                            && self.is_worker_port(callee.object)
+                    })
+            }
+            _ => false,
+        }
+    }
+
+    fn is_worker_port(&self, expression: &'a Expression<'a>) -> bool {
+        Member::of(expression).is_some_and(|port| {
+            port.is_named_one_of(&["port"])
+                && match identifier(port.object) {
+                    Some(owner) => matches!(
+                        resolve_receiver(self.ctx, owner),
+                        Some(Receiver::Constructed(PayloadSource::Worker))
+                    ),
+                    None => constructed_source(port.object) == Some(PayloadSource::Worker),
+                }
+        })
+    }
 }
