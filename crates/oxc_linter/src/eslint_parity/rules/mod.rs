@@ -315,6 +315,7 @@ pub(crate) mod typescript {
     pub mod consistent_type_definitions;
     pub mod consistent_type_imports;
     pub mod default_param_last;
+    pub mod explicit_function_return_type;
     pub mod member_ordering;
     pub mod no_invalid_this;
     pub mod no_type_alias;
