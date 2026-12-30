@@ -1,0 +1,20 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+7:9-7:34 Do not call `this.setState` in `componentDidMount` outside functions such as callbacks.
+3:5-3:67 Do not call `this.setState` in `componentDidMount` outside functions such as callbacks.
+3:5-3:34 Do not call `this.setState` in `componentDidMount` outside functions such as callbacks.
+4:5-4:34 Do not call `this.setState` in `componentDidMount` outside functions such as callbacks.
+3:5-3:34 Do not call `this.setState` in `componentDidMount` outside functions such as callbacks.
+4:5-4:34 Do not call `this.setState` in `componentDidMount` outside functions such as callbacks.
+3:5-3:34 Do not call `this.setState` in `componentDidMount` outside functions such as callbacks.
+3:5-3:34 Do not call `this.setState` in `componentDidMount` outside functions such as callbacks.
+5:9-5:38 Do not call `this.setState` in `componentDidMount` outside functions such as callbacks.
+3:5-3:34 Do not call `this.setState` in `componentDidMount` outside functions such as callbacks.
+1:51-1:67 Do not call `this.setState` in `componentDidMount` outside functions such as callbacks.
+1:69-1:94 Do not call `this.setState` in `componentDidMount` outside functions such as callbacks.
+1:96-1:113 Do not call `this.setState` in `componentDidMount` outside functions such as callbacks.
+1:115-1:132 Do not call `this.setState` in `componentDidMount` outside functions such as callbacks.
+1:308-1:324 Do not call `this.setState` in `componentDidMount` outside functions such as callbacks.
+1:58-1:74 Do not call `this.setState` in `componentDidMount` outside functions such as callbacks.
+3:62-3:78 Do not call `this.setState` in `componentDidMount` outside functions such as callbacks.
