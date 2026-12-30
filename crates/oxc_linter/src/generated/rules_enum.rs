@@ -2179,6 +2179,7 @@ pub enum RuleEnum {
     EslintParityReactJsxNoBind(EslintParityReactJsxNoBind),
     EslintParityReactJsxNoDuplicateProps(EslintParityReactJsxNoDuplicateProps),
     EslintParityReactJsxNoLeakedRender(EslintParityReactJsxNoLeakedRender),
+    EslintParityReactJsxNoLiterals(EslintParityReactJsxNoLiterals),
     EslintParityReactJsxOneExpressionPerLine(EslintParityReactJsxOneExpressionPerLine),
     EslintParityReactJsxPropsNoMultiSpaces(EslintParityReactJsxPropsNoMultiSpaces),
     EslintParityReactJsxSortDefaultProps(EslintParityReactJsxSortDefaultProps),
@@ -3425,73 +3426,74 @@ const ESLINT_PARITY_REACT_JSX_NEWLINE_ID: usize = 1139usize;
 const ESLINT_PARITY_REACT_JSX_NO_BIND_ID: usize = 1140usize;
 const ESLINT_PARITY_REACT_JSX_NO_DUPLICATE_PROPS_ID: usize = 1141usize;
 const ESLINT_PARITY_REACT_JSX_NO_LEAKED_RENDER_ID: usize = 1142usize;
-const ESLINT_PARITY_REACT_JSX_ONE_EXPRESSION_PER_LINE_ID: usize = 1143usize;
-const ESLINT_PARITY_REACT_JSX_PROPS_NO_MULTI_SPACES_ID: usize = 1144usize;
-const ESLINT_PARITY_REACT_JSX_SORT_DEFAULT_PROPS_ID: usize = 1145usize;
-const ESLINT_PARITY_REACT_JSX_SORT_PROPS_ID: usize = 1146usize;
-const ESLINT_PARITY_REACT_JSX_SPACE_BEFORE_CLOSING_ID: usize = 1147usize;
-const ESLINT_PARITY_REACT_JSX_TAG_SPACING_ID: usize = 1148usize;
-const ESLINT_PARITY_REACT_JSX_USES_REACT_ID: usize = 1149usize;
-const ESLINT_PARITY_REACT_JSX_USES_VARS_ID: usize = 1150usize;
-const ESLINT_PARITY_REACT_JSX_WRAP_MULTILINES_ID: usize = 1151usize;
-const ESLINT_PARITY_SORT_KEYS_CUSTOM_ORDER_EXPORT_OBJECT_KEYS_ID: usize = 1152usize;
-const ESLINT_PARITY_SORT_KEYS_CUSTOM_ORDER_IMPORT_OBJECT_KEYS_ID: usize = 1153usize;
-const ESLINT_PARITY_SORT_KEYS_CUSTOM_ORDER_OBJECT_KEYS_ID: usize = 1154usize;
-const ESLINT_PARITY_SORT_KEYS_CUSTOM_ORDER_TYPE_KEYS_ID: usize = 1155usize;
-const ESLINT_PARITY_SORT_KEYS_FIX_SORT_KEYS_FIX_ID: usize = 1156usize;
-const ESLINT_PARITY_STORYBOOK_AWAIT_INTERACTIONS_ID: usize = 1157usize;
-const ESLINT_PARITY_STORYBOOK_CONTEXT_IN_PLAY_FUNCTION_ID: usize = 1158usize;
-const ESLINT_PARITY_STORYBOOK_CSF_COMPONENT_ID: usize = 1159usize;
-const ESLINT_PARITY_STORYBOOK_DEFAULT_EXPORTS_ID: usize = 1160usize;
-const ESLINT_PARITY_STORYBOOK_HIERARCHY_SEPARATOR_ID: usize = 1161usize;
-const ESLINT_PARITY_STORYBOOK_META_SATISFIES_TYPE_ID: usize = 1162usize;
-const ESLINT_PARITY_STORYBOOK_NO_REDUNDANT_STORY_NAME_ID: usize = 1163usize;
-const ESLINT_PARITY_STORYBOOK_NO_RENDERER_PACKAGES_ID: usize = 1164usize;
-const ESLINT_PARITY_STORYBOOK_NO_STORIES_OF_ID: usize = 1165usize;
-const ESLINT_PARITY_STORYBOOK_NO_TITLE_PROPERTY_IN_META_ID: usize = 1166usize;
-const ESLINT_PARITY_STORYBOOK_NO_UNINSTALLED_ADDONS_ID: usize = 1167usize;
-const ESLINT_PARITY_STORYBOOK_PREFER_PASCAL_CASE_ID: usize = 1168usize;
-const ESLINT_PARITY_STORYBOOK_STATIC_CSF_PROPERTIES_ID: usize = 1169usize;
-const ESLINT_PARITY_STORYBOOK_STORY_EXPORTS_ID: usize = 1170usize;
-const ESLINT_PARITY_STORYBOOK_USE_STORYBOOK_EXPECT_ID: usize = 1171usize;
-const ESLINT_PARITY_STORYBOOK_USE_STORYBOOK_TESTING_LIBRARY_ID: usize = 1172usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_ACCESS_STATE_IN_SETSTATE_ID: usize = 1173usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_ARRAY_INDEX_KEY_ID: usize = 1174usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_COUNT_ID: usize = 1175usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_FOR_EACH_ID: usize = 1176usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_MAP_ID: usize = 1177usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_ONLY_ID: usize = 1178usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_TO_ARRAY_ID: usize = 1179usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_CLASS_COMPONENT_ID: usize = 1180usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_CLONE_ELEMENT_ID: usize = 1181usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_COMPONENT_WILL_MOUNT_ID: usize = 1182usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_COMPONENT_WILL_RECEIVE_PROPS_ID: usize = 1183usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_COMPONENT_WILL_UPDATE_ID: usize = 1184usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_CONTEXT_PROVIDER_ID: usize = 1185usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_CREATE_REF_ID: usize = 1186usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_DIRECT_MUTATION_STATE_ID: usize = 1187usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_DUPLICATE_KEY_ID: usize = 1188usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_FORWARD_REF_ID: usize = 1189usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_MISSING_COMPONENT_DISPLAY_NAME_ID: usize = 1190usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_MISSING_CONTEXT_DISPLAY_NAME_ID: usize = 1191usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_MISSING_KEY_ID: usize = 1192usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_MISUSED_CAPTURE_OWNER_STACK_ID: usize = 1193usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_NESTED_COMPONENT_DEFINITIONS_ID: usize = 1194usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_NESTED_LAZY_COMPONENT_DECLARATIONS_ID: usize = 1195usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_SET_STATE_IN_COMPONENT_DID_MOUNT_ID: usize = 1196usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_SET_STATE_IN_COMPONENT_DID_UPDATE_ID: usize = 1197usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_SET_STATE_IN_COMPONENT_WILL_UPDATE_ID: usize = 1198usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_UNNECESSARY_USE_PREFIX_ID: usize = 1199usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_UNSAFE_COMPONENT_WILL_MOUNT_ID: usize = 1200usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_UNSAFE_COMPONENT_WILL_RECEIVE_PROPS_ID: usize = 1201usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_UNSAFE_COMPONENT_WILL_UPDATE_ID: usize = 1202usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_UNSTABLE_CONTEXT_VALUE_ID: usize = 1203usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_UNSTABLE_DEFAULT_PROPS_ID: usize = 1204usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_UNUSED_CLASS_COMPONENT_MEMBERS_ID: usize = 1205usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_UNUSED_STATE_ID: usize = 1206usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_USE_CONTEXT_ID: usize = 1207usize;
+const ESLINT_PARITY_REACT_JSX_NO_LITERALS_ID: usize = 1143usize;
+const ESLINT_PARITY_REACT_JSX_ONE_EXPRESSION_PER_LINE_ID: usize = 1144usize;
+const ESLINT_PARITY_REACT_JSX_PROPS_NO_MULTI_SPACES_ID: usize = 1145usize;
+const ESLINT_PARITY_REACT_JSX_SORT_DEFAULT_PROPS_ID: usize = 1146usize;
+const ESLINT_PARITY_REACT_JSX_SORT_PROPS_ID: usize = 1147usize;
+const ESLINT_PARITY_REACT_JSX_SPACE_BEFORE_CLOSING_ID: usize = 1148usize;
+const ESLINT_PARITY_REACT_JSX_TAG_SPACING_ID: usize = 1149usize;
+const ESLINT_PARITY_REACT_JSX_USES_REACT_ID: usize = 1150usize;
+const ESLINT_PARITY_REACT_JSX_USES_VARS_ID: usize = 1151usize;
+const ESLINT_PARITY_REACT_JSX_WRAP_MULTILINES_ID: usize = 1152usize;
+const ESLINT_PARITY_SORT_KEYS_CUSTOM_ORDER_EXPORT_OBJECT_KEYS_ID: usize = 1153usize;
+const ESLINT_PARITY_SORT_KEYS_CUSTOM_ORDER_IMPORT_OBJECT_KEYS_ID: usize = 1154usize;
+const ESLINT_PARITY_SORT_KEYS_CUSTOM_ORDER_OBJECT_KEYS_ID: usize = 1155usize;
+const ESLINT_PARITY_SORT_KEYS_CUSTOM_ORDER_TYPE_KEYS_ID: usize = 1156usize;
+const ESLINT_PARITY_SORT_KEYS_FIX_SORT_KEYS_FIX_ID: usize = 1157usize;
+const ESLINT_PARITY_STORYBOOK_AWAIT_INTERACTIONS_ID: usize = 1158usize;
+const ESLINT_PARITY_STORYBOOK_CONTEXT_IN_PLAY_FUNCTION_ID: usize = 1159usize;
+const ESLINT_PARITY_STORYBOOK_CSF_COMPONENT_ID: usize = 1160usize;
+const ESLINT_PARITY_STORYBOOK_DEFAULT_EXPORTS_ID: usize = 1161usize;
+const ESLINT_PARITY_STORYBOOK_HIERARCHY_SEPARATOR_ID: usize = 1162usize;
+const ESLINT_PARITY_STORYBOOK_META_SATISFIES_TYPE_ID: usize = 1163usize;
+const ESLINT_PARITY_STORYBOOK_NO_REDUNDANT_STORY_NAME_ID: usize = 1164usize;
+const ESLINT_PARITY_STORYBOOK_NO_RENDERER_PACKAGES_ID: usize = 1165usize;
+const ESLINT_PARITY_STORYBOOK_NO_STORIES_OF_ID: usize = 1166usize;
+const ESLINT_PARITY_STORYBOOK_NO_TITLE_PROPERTY_IN_META_ID: usize = 1167usize;
+const ESLINT_PARITY_STORYBOOK_NO_UNINSTALLED_ADDONS_ID: usize = 1168usize;
+const ESLINT_PARITY_STORYBOOK_PREFER_PASCAL_CASE_ID: usize = 1169usize;
+const ESLINT_PARITY_STORYBOOK_STATIC_CSF_PROPERTIES_ID: usize = 1170usize;
+const ESLINT_PARITY_STORYBOOK_STORY_EXPORTS_ID: usize = 1171usize;
+const ESLINT_PARITY_STORYBOOK_USE_STORYBOOK_EXPECT_ID: usize = 1172usize;
+const ESLINT_PARITY_STORYBOOK_USE_STORYBOOK_TESTING_LIBRARY_ID: usize = 1173usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_ACCESS_STATE_IN_SETSTATE_ID: usize = 1174usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_ARRAY_INDEX_KEY_ID: usize = 1175usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_COUNT_ID: usize = 1176usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_FOR_EACH_ID: usize = 1177usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_MAP_ID: usize = 1178usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_ONLY_ID: usize = 1179usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_TO_ARRAY_ID: usize = 1180usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_CLASS_COMPONENT_ID: usize = 1181usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_CLONE_ELEMENT_ID: usize = 1182usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_COMPONENT_WILL_MOUNT_ID: usize = 1183usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_COMPONENT_WILL_RECEIVE_PROPS_ID: usize = 1184usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_COMPONENT_WILL_UPDATE_ID: usize = 1185usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_CONTEXT_PROVIDER_ID: usize = 1186usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_CREATE_REF_ID: usize = 1187usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_DIRECT_MUTATION_STATE_ID: usize = 1188usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_DUPLICATE_KEY_ID: usize = 1189usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_FORWARD_REF_ID: usize = 1190usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_MISSING_COMPONENT_DISPLAY_NAME_ID: usize = 1191usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_MISSING_CONTEXT_DISPLAY_NAME_ID: usize = 1192usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_MISSING_KEY_ID: usize = 1193usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_MISUSED_CAPTURE_OWNER_STACK_ID: usize = 1194usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_NESTED_COMPONENT_DEFINITIONS_ID: usize = 1195usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_NESTED_LAZY_COMPONENT_DECLARATIONS_ID: usize = 1196usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_SET_STATE_IN_COMPONENT_DID_MOUNT_ID: usize = 1197usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_SET_STATE_IN_COMPONENT_DID_UPDATE_ID: usize = 1198usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_SET_STATE_IN_COMPONENT_WILL_UPDATE_ID: usize = 1199usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_UNNECESSARY_USE_PREFIX_ID: usize = 1200usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_UNSAFE_COMPONENT_WILL_MOUNT_ID: usize = 1201usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_UNSAFE_COMPONENT_WILL_RECEIVE_PROPS_ID: usize = 1202usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_UNSAFE_COMPONENT_WILL_UPDATE_ID: usize = 1203usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_UNSTABLE_CONTEXT_VALUE_ID: usize = 1204usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_UNSTABLE_DEFAULT_PROPS_ID: usize = 1205usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_UNUSED_CLASS_COMPONENT_MEMBERS_ID: usize = 1206usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_UNUSED_STATE_ID: usize = 1207usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_USE_CONTEXT_ID: usize = 1208usize;
 const UPSTREAM_RULE_COUNT: usize = 889usize;
-static RULE_NAMES: [&str; 1208usize] = [
+static RULE_NAMES: [&str; 1209usize] = [
     ImportConsistentTypeSpecifierStyle::NAME,
     ImportDefault::NAME,
     ImportExport::NAME,
@@ -4635,6 +4637,7 @@ static RULE_NAMES: [&str; 1208usize] = [
     EslintParityReactJsxNoBind::NAME,
     EslintParityReactJsxNoDuplicateProps::NAME,
     EslintParityReactJsxNoLeakedRender::NAME,
+    EslintParityReactJsxNoLiterals::NAME,
     EslintParityReactJsxOneExpressionPerLine::NAME,
     EslintParityReactJsxPropsNoMultiSpaces::NAME,
     EslintParityReactJsxSortDefaultProps::NAME,
@@ -6341,6 +6344,7 @@ impl RuleEnum {
             Self::EslintParityReactJsxNoLeakedRender(_) => {
                 ESLINT_PARITY_REACT_JSX_NO_LEAKED_RENDER_ID
             }
+            Self::EslintParityReactJsxNoLiterals(_) => ESLINT_PARITY_REACT_JSX_NO_LITERALS_ID,
             Self::EslintParityReactJsxOneExpressionPerLine(_) => {
                 ESLINT_PARITY_REACT_JSX_ONE_EXPRESSION_PER_LINE_ID
             }
@@ -8222,6 +8226,7 @@ impl RuleEnum {
             Self::EslintParityReactJsxNoLeakedRender(_) => {
                 EslintParityReactJsxNoLeakedRender::CATEGORY
             }
+            Self::EslintParityReactJsxNoLiterals(_) => EslintParityReactJsxNoLiterals::CATEGORY,
             Self::EslintParityReactJsxOneExpressionPerLine(_) => {
                 EslintParityReactJsxOneExpressionPerLine::CATEGORY
             }
@@ -10007,6 +10012,7 @@ impl RuleEnum {
                 EslintParityReactJsxNoDuplicateProps::FIX
             }
             Self::EslintParityReactJsxNoLeakedRender(_) => EslintParityReactJsxNoLeakedRender::FIX,
+            Self::EslintParityReactJsxNoLiterals(_) => EslintParityReactJsxNoLiterals::FIX,
             Self::EslintParityReactJsxOneExpressionPerLine(_) => {
                 EslintParityReactJsxOneExpressionPerLine::FIX
             }
@@ -12206,6 +12212,9 @@ impl RuleEnum {
             }
             Self::EslintParityReactJsxNoLeakedRender(_) => {
                 EslintParityReactJsxNoLeakedRender::documentation()
+            }
+            Self::EslintParityReactJsxNoLiterals(_) => {
+                EslintParityReactJsxNoLiterals::documentation()
             }
             Self::EslintParityReactJsxOneExpressionPerLine(_) => {
                 EslintParityReactJsxOneExpressionPerLine::documentation()
@@ -16079,6 +16088,10 @@ impl RuleEnum {
                 EslintParityReactJsxNoLeakedRender::config_schema(generator)
                     .or_else(|| EslintParityReactJsxNoLeakedRender::schema(generator))
             }
+            Self::EslintParityReactJsxNoLiterals(_) => {
+                EslintParityReactJsxNoLiterals::config_schema(generator)
+                    .or_else(|| EslintParityReactJsxNoLiterals::schema(generator))
+            }
             Self::EslintParityReactJsxOneExpressionPerLine(_) => {
                 EslintParityReactJsxOneExpressionPerLine::config_schema(generator)
                     .or_else(|| EslintParityReactJsxOneExpressionPerLine::schema(generator))
@@ -17864,6 +17877,7 @@ impl RuleEnum {
             Self::EslintParityReactJsxNoLeakedRender(_) => {
                 EslintParityReactJsxNoLeakedRender::PLUGIN
             }
+            Self::EslintParityReactJsxNoLiterals(_) => EslintParityReactJsxNoLiterals::PLUGIN,
             Self::EslintParityReactJsxOneExpressionPerLine(_) => {
                 EslintParityReactJsxOneExpressionPerLine::PLUGIN
             }
@@ -19731,6 +19745,9 @@ impl RuleEnum {
                     EslintParityReactJsxNoLeakedRender::from_configuration(value)?,
                 ))
             }
+            Self::EslintParityReactJsxNoLiterals(_) => Ok(Self::EslintParityReactJsxNoLiterals(
+                EslintParityReactJsxNoLiterals::from_configuration(value)?,
+            )),
             Self::EslintParityReactJsxOneExpressionPerLine(_) => {
                 Ok(Self::EslintParityReactJsxOneExpressionPerLine(
                     EslintParityReactJsxOneExpressionPerLine::from_configuration(value)?,
@@ -21020,6 +21037,7 @@ impl RuleEnum {
             Self::EslintParityReactJsxNoBind(rule) => rule.run(node, ctx),
             Self::EslintParityReactJsxNoDuplicateProps(rule) => rule.run(node, ctx),
             Self::EslintParityReactJsxNoLeakedRender(rule) => rule.run(node, ctx),
+            Self::EslintParityReactJsxNoLiterals(rule) => rule.run(node, ctx),
             Self::EslintParityReactJsxOneExpressionPerLine(rule) => rule.run(node, ctx),
             Self::EslintParityReactJsxPropsNoMultiSpaces(rule) => rule.run(node, ctx),
             Self::EslintParityReactJsxSortDefaultProps(rule) => rule.run(node, ctx),
@@ -22287,6 +22305,7 @@ impl RuleEnum {
             Self::EslintParityReactJsxNoBind(rule) => rule.run_once(ctx),
             Self::EslintParityReactJsxNoDuplicateProps(rule) => rule.run_once(ctx),
             Self::EslintParityReactJsxNoLeakedRender(rule) => rule.run_once(ctx),
+            Self::EslintParityReactJsxNoLiterals(rule) => rule.run_once(ctx),
             Self::EslintParityReactJsxOneExpressionPerLine(rule) => rule.run_once(ctx),
             Self::EslintParityReactJsxPropsNoMultiSpaces(rule) => rule.run_once(ctx),
             Self::EslintParityReactJsxSortDefaultProps(rule) => rule.run_once(ctx),
@@ -23572,6 +23591,7 @@ impl RuleEnum {
             Self::EslintParityReactJsxNoBind(rule) => rule.should_run(ctx),
             Self::EslintParityReactJsxNoDuplicateProps(rule) => rule.should_run(ctx),
             Self::EslintParityReactJsxNoLeakedRender(rule) => rule.should_run(ctx),
+            Self::EslintParityReactJsxNoLiterals(rule) => rule.should_run(ctx),
             Self::EslintParityReactJsxOneExpressionPerLine(rule) => rule.should_run(ctx),
             Self::EslintParityReactJsxPropsNoMultiSpaces(rule) => rule.should_run(ctx),
             Self::EslintParityReactJsxSortDefaultProps(rule) => rule.should_run(ctx),
@@ -25303,6 +25323,7 @@ impl RuleEnum {
             Self::EslintParityReactJsxNoLeakedRender(_) => {
                 EslintParityReactJsxNoLeakedRender::FLAGS
             }
+            Self::EslintParityReactJsxNoLiterals(_) => EslintParityReactJsxNoLiterals::FLAGS,
             Self::EslintParityReactJsxOneExpressionPerLine(_) => {
                 EslintParityReactJsxOneExpressionPerLine::FLAGS
             }
@@ -27190,6 +27211,7 @@ impl RuleEnum {
             Self::EslintParityReactJsxNoLeakedRender(_) => {
                 EslintParityReactJsxNoLeakedRender::VERSION
             }
+            Self::EslintParityReactJsxNoLiterals(_) => EslintParityReactJsxNoLiterals::VERSION,
             Self::EslintParityReactJsxOneExpressionPerLine(_) => {
                 EslintParityReactJsxOneExpressionPerLine::VERSION
             }
@@ -28980,6 +29002,7 @@ impl RuleEnum {
                 EslintParityReactJsxNoDuplicateProps::INFO
             }
             Self::EslintParityReactJsxNoLeakedRender(_) => EslintParityReactJsxNoLeakedRender::INFO,
+            Self::EslintParityReactJsxNoLiterals(_) => EslintParityReactJsxNoLiterals::INFO,
             Self::EslintParityReactJsxOneExpressionPerLine(_) => {
                 EslintParityReactJsxOneExpressionPerLine::INFO
             }
@@ -30331,6 +30354,7 @@ impl RuleEnum {
             Self::EslintParityReactJsxNoBind(rule) => rule.types_info(),
             Self::EslintParityReactJsxNoDuplicateProps(rule) => rule.types_info(),
             Self::EslintParityReactJsxNoLeakedRender(rule) => rule.types_info(),
+            Self::EslintParityReactJsxNoLiterals(rule) => rule.types_info(),
             Self::EslintParityReactJsxOneExpressionPerLine(rule) => rule.types_info(),
             Self::EslintParityReactJsxPropsNoMultiSpaces(rule) => rule.types_info(),
             Self::EslintParityReactJsxSortDefaultProps(rule) => rule.types_info(),
@@ -31565,6 +31589,7 @@ impl RuleEnum {
             Self::EslintParityReactJsxNoBind(rule) => rule.run_info(),
             Self::EslintParityReactJsxNoDuplicateProps(rule) => rule.run_info(),
             Self::EslintParityReactJsxNoLeakedRender(rule) => rule.run_info(),
+            Self::EslintParityReactJsxNoLiterals(rule) => rule.run_info(),
             Self::EslintParityReactJsxOneExpressionPerLine(rule) => rule.run_info(),
             Self::EslintParityReactJsxPropsNoMultiSpaces(rule) => rule.run_info(),
             Self::EslintParityReactJsxSortDefaultProps(rule) => rule.run_info(),
@@ -33291,6 +33316,7 @@ pub static ESLINT_PARITY_RULES: std::sync::LazyLock<Vec<RuleEnum>> =
             RuleEnum::EslintParityReactJsxNoLeakedRender(
                 EslintParityReactJsxNoLeakedRender::default(),
             ),
+            RuleEnum::EslintParityReactJsxNoLiterals(EslintParityReactJsxNoLiterals::default()),
             RuleEnum::EslintParityReactJsxOneExpressionPerLine(
                 EslintParityReactJsxOneExpressionPerLine::default(),
             ),
@@ -33991,6 +34017,8 @@ pub use crate::eslint_parity::rules::react::jsx_no_bind::JsxNoBind as EslintPari
 pub use crate::eslint_parity::rules::react::jsx_no_duplicate_props::JsxNoDuplicateProps as EslintParityReactJsxNoDuplicateProps;
 #[rustfmt::skip]
 pub use crate::eslint_parity::rules::react::jsx_no_leaked_render::JsxNoLeakedRender as EslintParityReactJsxNoLeakedRender;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::react::jsx_no_literals::JsxNoLiterals as EslintParityReactJsxNoLiterals;
 #[rustfmt::skip]
 pub use crate::eslint_parity::rules::react::jsx_one_expression_per_line::JsxOneExpressionPerLine as EslintParityReactJsxOneExpressionPerLine;
 #[rustfmt::skip]
