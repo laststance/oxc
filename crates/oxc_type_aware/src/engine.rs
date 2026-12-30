@@ -37,6 +37,8 @@ pub struct Request {
     pub source_overrides: FxHashMap<String, String>,
     /// Absolute path of the folder that the run started in.
     pub cwd: String,
+    /// Folder of the `lib.*.d.ts` files, in place of the ones in the binary.
+    pub default_lib: Option<String>,
 }
 
 /// A `tsconfig.json` that TypeScript refuses. Its files are not visited.
@@ -61,6 +63,8 @@ struct RequestRegions {
 /// region of its own kept until the request ends, so what it fills lazily goes there too (`arena::enter_owner`).
 #[derive(Default)]
 struct Shared {
+    /// [`Request::default_lib`].
+    default_lib: Option<String>,
     // By the name asked for, which is absolute: a command line keeps the spelling it was parsed from.
     references: tsrs_core::collections::SyncMap<String, Option<P<ParsedCommandLine>>>,
     files: tsrs_core::collections::SyncMap<SourceFileParseOptions, Option<P<SourceFile>>>,
@@ -294,8 +298,9 @@ const STACK_SIZE: usize = if cfg!(target_pointer_width = "64") { 512 << 20 } els
 fn run_on_large_stack(request: Request, visit: &Visitor<'_>) -> Result<Vec<ConfigError>, String> {
     // The presets that `tsrs-lint` runs with
     tsrs_core::fast::set_enabled(true);
-    let Request { files, source_overrides, cwd } = request;
-    let request = Request { files: Vec::new(), source_overrides, cwd: String::new() };
+    let Request { files, source_overrides, cwd, default_lib } = request;
+    let request =
+        Request { files: Vec::new(), source_overrides, cwd: String::new(), default_lib: None };
     let overrides = Arc::new(request.source_overrides);
     let read_overrides = Arc::clone(&overrides);
     let directory_overrides = Arc::clone(&overrides);
@@ -377,7 +382,11 @@ fn run_on_large_stack(request: Request, visit: &Visitor<'_>) -> Result<Vec<Confi
         },
     );
     let fs: Arc<dyn FS> = Arc::new(bundled::wrap_fs(cachedvfs::from(Arc::new(fs))));
-    let host = ConfigHost { fs: Arc::clone(&fs), cwd: cwd.clone(), shared: Arc::default() };
+    let host = ConfigHost {
+        fs: Arc::clone(&fs),
+        cwd: cwd.clone(),
+        shared: Arc::new(Shared { default_lib, ..Shared::default() }),
+    };
     let request_region = tsrs_core::arena::Region::new_scratch(1 << 20);
     // The inferred program's loader regions: each tsconfig program has its own.
     let regions = RequestRegions::default();
@@ -712,11 +721,9 @@ fn visit_files(
         })
         .collect::<Result<Vec<P<SourceFile>>, String>>()?;
     let context = Context::default();
-    // Every file is type-checked before any rule runs: a rule's type query could otherwise hit an
-    // error before the checking `tsrs --noEmit` does, and see another type than ESLint does.
-    let pooled = program.for_each_checker_group(&context, &files, |checker, _, file| {
-        program.get_semantic_diagnostics_with_checker(&context, checker, file);
-    }) && program.for_each_checker_group(&context, &files, |checker, index, file| {
+    // No file is type-checked first, because typescript-eslint does not do it either. The type of a
+    // variable that uses itself depends on which question the checker gets first.
+    let pooled = program.for_each_checker_group(&context, &files, |checker, index, file| {
         // SAFETY: the visitor only gets a reference, so the value ends with this call
         let types = unsafe { TypeServices::new(program, checker, file) };
         (visit.visit)(&types, visit.indexes[&names[index]]);
@@ -762,10 +769,11 @@ fn create_program(
     let config = P::new(config);
     let package_json_cache = shared.package_json_cache(request_cwd, &*fs);
     // As in the CLI, `TSRS_LIB_PATH` overrides where the default libraries are read from.
+    let default_lib = shared.default_lib.clone().unwrap_or_else(bundled::default_lib_path);
     let host = tsrs_compiler::new_compiler_host(
         cwd,
         fs,
-        &bundled::default_lib_path(),
+        &default_lib,
         Some(Arc::clone(shared) as Arc<dyn ExtendedConfigCache + Send>),
         None,
         None,

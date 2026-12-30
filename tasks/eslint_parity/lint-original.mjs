@@ -4,18 +4,36 @@
  * `run-original.mjs` calls it for recorded tests. The property tests call it for generated code.
  */
 import fs from "node:fs";
-import { syncBuiltinESMExports } from "node:module";
+import Module, { createRequire, syncBuiltinESMExports } from "node:module";
 import { tmpdir } from "node:os";
 import { dirname, isAbsolute, join, parse, relative, resolve } from "node:path";
 import * as babelParser from "@babel/eslint-parser";
 import * as typescriptParser from "@typescript-eslint/parser";
 import { Linter as Linter10 } from "eslint";
 import { Linter as Linter9 } from "eslint-9";
+import { filesFolderOf, fixturesOf, withRealPaths, withRecordedPaths } from "./case-files.mjs";
 import { loadRules } from "./original-rules.mjs";
 import { MOCK_CWD, typedRootOf } from "./runner-case.mjs";
 
+// With `CI=true`, typescript-eslint keeps the types of the first text it saw for a file. Many cases
+// share a file name, so later ones would get the types of another case.
+process.env.TSESTREE_SINGLE_RUN = "false";
+
 /** These plugins call APIs that ESLint 10 removed, so their peer range stops at ESLint 9. */
 export const NEEDS_ESLINT_9 = new Set(["eslint-plugin-import", "eslint-plugin-jsx-a11y", "eslint-plugin-react", "eslint-plugin-sort-keys-fix"]);
+
+const TABLE_RESOLVER = join(import.meta.dirname, "table-resolver.cjs");
+
+// `no-unused-modules` of `eslint-plugin-import` lists files with a part of ESLint that 10 removed
+const resolveFilename = Module._resolveFilename;
+Module._resolveFilename = function (request, parent, ...rest) {
+  const isForEslint9 = /^eslint($|\/)/.test(request) && /node_modules\/eslint-plugin-import\//.test(parent?.filename ?? "");
+  return resolveFilename.call(this, isForEslint9 ? request.replace("eslint", "eslint-9") : request, parent, ...rest);
+};
+
+/** Syntax that `babel-eslint` reads without being asked. Its successor wants a list. */
+const BABEL_SYNTAX = ["exportDefaultFrom"];
+const BABEL_PRESETS = ["@babel/preset-react", "@babel/preset-flow"].map((name) => createRequire(import.meta.url).resolve(name));
 
 const loaded = new Map();
 async function load(name) {
@@ -70,6 +88,26 @@ function restoreTypedFile(filename, parserOptions) {
     }
   }
   replaced = { filename, parserOptions };
+}
+
+/** TypeScript errors about something that is "referenced directly or indirectly" in itself. */
+const CIRCULAR = new Set([2310, 2313, 2456, 2502, 2506, 2615, 7022, 7023, 7024]);
+
+/**
+ * Whether a typed program uses a variable, function or class to find its own type.
+ *
+ * The property test calls it for a program that differs. TypeScript gives such a type up at the
+ * place where it notices the circle, and version 6 and 7 notice it at other places. So the program
+ * says nothing about the rule.
+ */
+export function isCircular({ code, filename, language }) {
+  const tsconfigRootDir = typedRootOf({ language });
+  const filePath = join(tsconfigRootDir, filename ?? (language.jsx ? "react.tsx" : "file.ts"));
+  const parserOptions = { ...language.parserOptions, tsconfigRootDir, ecmaFeatures: { jsx: language.jsx } };
+  restoreTypedFile(filePath, parserOptions);
+  const { services } = typescriptParser.parseForESLint(code, { ...parserOptions, filePath });
+  const file = services.program.getSourceFile(filePath);
+  return services.program.getSemanticDiagnostics(file).some((error) => CIRCULAR.has(error.code));
 }
 
 /**
@@ -129,6 +167,48 @@ async function lintInProject(name, { project, ...testCase }) {
   }
 }
 
+/** Puts recorded answers in place of the resolvers of a test that are JavaScript code. */
+function withRecordedAnswers(settings, answers) {
+  if (settings["import-x/resolver-next"]) {
+    const { resolve: answer } = createRequire(import.meta.url)(TABLE_RESOLVER);
+    const { name } = [settings["import-x/resolver-next"]].flat()[0];
+    return { ...settings, "import-x/resolver-next": [{ name, interfaceVersion: 3, resolve: (specifier, file) => answer(specifier, file, { answers }) }] };
+  }
+  const key = "import-x/resolver" in settings ? "import-x/resolver" : "import/resolver";
+  const resolvers = typeof settings[key] === "string" ? { [settings[key]]: null } : settings[key];
+  return { ...settings, [key]: Object.fromEntries(Object.entries(resolvers).map(([name, options]) => (name === "webpack" ? [TABLE_RESOLVER, { answers }] : [name, options]))) };
+}
+
+/**
+ * Lints a case of a package whose rules read other files, in the folder of those files.
+ *
+ * `lintWithOriginal` calls it. The rules take paths in options from the folder that ESLint was
+ * started in, and some keep what they learned from one case for the next one.
+ */
+async function lintWithFiles(name, folder, testCase) {
+  const { resolved, hidesPackageJson, ...real } = withRealPaths(testCase, folder);
+  if (resolved) real.settings = withRecordedAnswers(real.settings, resolved);
+  // `run-original.mjs` does this for its worker threads, which are not allowed to
+  if (process.cwd() !== folder) process.chdir(folder);
+  const { existsSync } = fs;
+  const patched = async (run) => {
+    if (hidesPackageJson) fs.existsSync = (path) => !String(path).endsWith("package.json") && existsSync(path);
+    syncBuiltinESMExports();
+    try {
+      return await run();
+    } finally {
+      fs.existsSync = existsSync;
+      syncBuiltinESMExports();
+    }
+  };
+  const lint = (options) => patched(() => lintWithOriginal(name, { ...real, options, cwd: folder }));
+  // The rule keeps its list of exports as long as `src` stays the same, with changes that linted
+  // code made to it. Another `src` makes it forget them.
+  if (testCase.rule === "no-unused-modules") await lint([{ unusedExports: true, src: [join(fixturesOf(name), "bar.js")] }]);
+  const result = await lint(real.options);
+  return result.reports ? { ...result, reports: withRecordedPaths(result.reports, real.code, folder) } : JSON.parse(JSON.stringify(result).replaceAll(folder, "/recorded-files"));
+}
+
 /**
  * Whether TypeScript's parser lists a top-level statement twice. It reads a file without `import`
  * or `export` once as a script and then reparses each `await`, which can repeat what follows, as
@@ -178,6 +258,8 @@ function namesAwaitInModule(code, jsx, sourceType = "module") {
  */
 export async function lintWithOriginal(name, testCase) {
   if (testCase.project) return lintInProject(name, testCase);
+  const folder = filesFolderOf(name);
+  if (folder && testCase.cwd !== folder) return lintWithFiles(name, folder, testCase);
   const { rules, plugin } = await load(name);
   const { language } = testCase;
   const typescript = isTypeScript(testCase);
@@ -195,7 +277,10 @@ export async function lintWithOriginal(name, testCase) {
   }
   // A typed test names its project. Its file has to be one that project includes.
   const typedRoot = typedRootOf(testCase);
-  const parserOptions = { ...language.parserOptions, ...(typedRoot && { tsconfigRootDir: typedRoot }), ecmaFeatures: { jsx, globalReturn: language.globalReturn } };
+  const babelOptions = { requireConfigFile: false, babelOptions: { babelrc: false, configFile: false, presets: BABEL_PRESETS, parserOpts: { plugins: BABEL_SYNTAX } } };
+  // Imported files can have another parser than the linted one
+  const importsWithBabel = !babel && JSON.stringify(testCase.settings ?? {}).includes("@babel/eslint-parser");
+  const parserOptions = { ...language.parserOptions, ...(importsWithBabel && babelOptions), ...(typedRoot && { tsconfigRootDir: typedRoot }), ecmaFeatures: { jsx, globalReturn: language.globalReturn } };
   const fileName = testCase.filename ?? (typescript ? (jsx ? "react.tsx" : "file.ts") : "test.js");
   const filename = isAbsolute(fileName) ? fileName : join(typedRoot ?? cwd, fileName);
   const config = {
@@ -213,7 +298,7 @@ export async function lintWithOriginal(name, testCase) {
       ...(typescript && { parser: typescriptParser }),
       ...(babel && !typescript && {
         parser: babelParser.default ?? babelParser,
-        parserOptions: { ...parserOptions, requireConfigFile: false, babelOptions: { babelrc: false, configFile: false, presets: ["@babel/preset-react", "@babel/preset-flow"] } },
+        parserOptions: { ...parserOptions, ...babelOptions },
       }),
     },
   };

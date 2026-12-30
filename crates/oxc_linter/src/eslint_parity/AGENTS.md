@@ -39,6 +39,12 @@ A rule is done when steps 4, 5 and 6 pass. Never delete a case, change an expect
 
 A difference can also come from the harness, for example a case that needs a file on disk. Fix the harness in its own commit, and send the main conversation the commit and its cause right away, so nobody fixes it twice. `tasks/eslint_parity/take-harness.sh` brings your checkout up to the shared harness.
 
+## Rules that read files
+
+The tests of a package with `files` in `originals.json` read other files. `node tasks/eslint_parity/copy-case-files.mjs` puts them in `crates/oxc_linter/eslint_parity_files/<package>/`, with small stand-ins for the npm packages they import. The original, `compare.mjs` and `cargo test` all run there. A case names that folder `/recorded-files`.
+
+A rule must not ask the process for its folder in such a case. `settings.eslintParityCase` has `cwd`, and `resolved` with the answers of import resolvers that are JavaScript code.
+
 ## Writing the rule
 
 - Follow the control flow of the original. Rebuild its quirks and bugs too, and mark a surprising one with a one-line comment.
@@ -49,6 +55,7 @@ A difference can also come from the harness, for example a case that needs a fil
 - Suggestions need `with_message` with the original's text. Declare `suggestion`, or `fix_suggestion` for rules that do both.
 - Declare `tokens` to call `ctx.source_code()`. It mirrors ESLint's `SourceCode`. Without that keyword the parser collects no tokens and no other rule pays for them.
 - ESLint counts columns in UTF-16 units. Use `source_code.column_of` when a rule compares columns.
+- `context.cwd` and `process.cwd()` are `ctx.cwd()`, never `std::env::current_dir()`. An editor starts one process for several projects.
 - Speed counts. The goal is 100 times ESLint. Match on the node type first and leave early. Never build something for the whole file per node. These views are built once per file and shared by all rules: `ctx.source_code()` (tokens, comments, lines), `ctx.scope_manager()` (scopes like `eslint-scope`), `ctx.estree_json()` (ESTree, for `utils/esquery.rs`).
 - ESTree and Oxc trees differ. Oxc has `ParenthesizedExpression` nodes, splits `Property` and `MethodDefinition`, and names assignment targets apart from patterns. Unwrap parentheses where the original would not see them.
 - Oxc keeps entities such as `&amp;` in JSX attribute strings, ESLint decodes them. Oxc can put a block's function and a `var` of the same name in one binding, ESLint does not. `ctx.scope_manager()` follows ESLint there.

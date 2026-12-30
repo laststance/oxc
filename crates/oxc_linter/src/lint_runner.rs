@@ -226,7 +226,13 @@ impl LintRunnerBuilder {
     pub fn build(self) -> Result<LintRunner, String> {
         let config = &self.regular_linter.config;
         let typed_rules = (self.type_aware_enabled && !self.type_check_only)
-            .then(|| TypeAwareLinter::new(*self.regular_linter.options(), config))
+            .then(|| {
+                TypeAwareLinter::new(
+                    *self.regular_linter.options(),
+                    config,
+                    self.lint_service_options.cwd(),
+                )
+            })
             .flatten();
         // The separate linter is only needed for what `typed_rules` cannot do
         let needs_tsgolint = typed_rules.is_none()

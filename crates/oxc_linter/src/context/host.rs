@@ -252,6 +252,8 @@ pub struct ContextHost<'a> {
     pub(crate) fix: FixKind,
     /// Path to the file being linted.
     pub(super) file_path: Box<Path>,
+    /// Folder that the linter runs in, see [`ContextHost::cwd`].
+    cwd: Option<Arc<Path>>,
     /// Extension of the file being linted.
     file_extension: Option<Box<OsStr>>,
     /// Global linter configuration, such as globals to include and the target
@@ -308,6 +310,7 @@ impl<'a> ContextHost<'a> {
             diagnostics: RefCell::default(),
             fix: options.fix,
             file_path,
+            cwd: None,
             file_extension,
             config,
             automatic_fix_rules: None,
@@ -329,6 +332,12 @@ impl<'a> ContextHost<'a> {
         env_options: Arc<ReactCompilerEnvOptions>,
     ) -> Self {
         self.react_compiler_env_options = Some(env_options);
+        self
+    }
+
+    /// Sets the folder that rules get from [`ContextHost::cwd`].
+    pub(crate) fn with_cwd(mut self, cwd: Option<Arc<Path>>) -> Self {
+        self.cwd = cwd;
         self
     }
 
@@ -411,6 +420,14 @@ impl<'a> ContextHost<'a> {
     #[inline]
     pub fn file_path(&self) -> &Path {
         &self.file_path
+    }
+
+    /// Folder that the linter runs in, like `context.cwd` and `process.cwd()` in ESLint.
+    ///
+    /// An editor starts one process for several projects, so the folder of the process can be
+    /// another one.
+    pub fn cwd(&self) -> &Path {
+        self.cwd.as_deref().unwrap_or_else(|| Path::new(""))
     }
 
     /// Extension of the file currently being linted, without the leading dot.

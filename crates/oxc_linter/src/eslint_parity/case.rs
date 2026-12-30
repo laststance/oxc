@@ -53,6 +53,10 @@ pub struct Case {
     /// setting, and `eslintParity` reads every file as a module first.
     #[serde(default)]
     pub script: bool,
+    /// npm name of the original, if its tests read files. They are in `eslint_parity_files/`, and
+    /// the case names that folder `/recorded-files`.
+    #[serde(default)]
+    pub files: Option<String>,
     /// Rules that read other files need the module graph.
     #[serde(default)]
     pub cross_module: bool,
@@ -62,6 +66,60 @@ pub struct Case {
     /// The rule reads types of this TypeScript project.
     #[serde(default)]
     pub typed: Option<TypedProject>,
+}
+
+/// What a case calls the folder of the files that it reads.
+const FILES_ROOT: &str = "/recorded-files";
+
+impl Case {
+    /// Gives a case with files the real paths of this machine.
+    ///
+    /// `lint` calls it, and `Self::with_recorded_paths` turns the reports back.
+    fn with_real_paths(&self) -> Self {
+        let Some(package) = &self.files else { return self.clone() };
+        let cwd = Path::new(env!("CARGO_MANIFEST_DIR")).join("eslint_parity_files").join(package);
+        let folder = cwd.to_string_lossy();
+        let expand = |value: &Value| {
+            serde_json::from_str(&value.to_string().replace(FILES_ROOT, &folder)).unwrap()
+        };
+        Self {
+            code: self.code.replace(FILES_ROOT, &folder),
+            options: self.options.iter().map(expand).collect(),
+            settings: expand(&self.settings),
+            cwd: cwd.clone(),
+            ..self.clone()
+        }
+    }
+
+    /// Names the folder in the reports of a case as the case itself does.
+    fn with_recorded_paths(&self, mut outcome: Outcome) -> Outcome {
+        if self.files.is_none() {
+            return outcome;
+        }
+        let Outcome::Reports { reports } = &mut outcome else { return outcome };
+        let folder = self.cwd.to_string_lossy();
+        let lines: Vec<&str> = self.code.split('\n').collect();
+        // Each path in front of a column moves it by the same distance
+        let distance = u32::try_from(folder.len() - FILES_ROOT.len()).unwrap();
+        let shorten = |line: u32, column: u32| {
+            let line = lines.get(line as usize - 1).copied().unwrap_or_default();
+            let before =
+                line.char_indices().nth(column as usize - 1).map_or(line.len(), |(at, _)| at);
+            let paths = line[..before].matches(folder.as_ref()).count();
+            column - distance * u32::try_from(paths).unwrap()
+        };
+        for report in reports {
+            report.column = shorten(report.line, report.column);
+            report.end_column = shorten(report.end_line, report.end_column);
+            let texts = std::iter::once(&mut report.message).chain(&mut report.fixed).chain(
+                report.suggestions.iter_mut().flat_map(|it| [&mut it.message, &mut it.fixed]),
+            );
+            for text in texts {
+                *text = text.replace(folder.as_ref(), FILES_ROOT);
+            }
+        }
+        outcome
+    }
 }
 
 /// The project that a typed case adds its code to.
@@ -309,10 +367,12 @@ fn describe_all(case: &Case, mut messages: Vec<Message>) -> Outcome {
 /// `tasks/eslint_parity` calls it for the comparison tables, and every parity rule's test calls
 /// it for that rule's recorded cases.
 pub fn lint(case: &Case) -> Outcome {
+    let case = &case.with_real_paths();
     let path = case.cwd.join(&case.path);
-    build_config(case)
+    let outcome = build_config(case)
         .and_then(|(config, plugins)| lint_syntax(case, &path, config, plugins))
-        .map_or_else(|outcome| outcome, |(messages, _)| describe_all(case, messages))
+        .map_or_else(|outcome| outcome, |(messages, _)| describe_all(case, messages));
+    case.with_recorded_paths(outcome)
 }
 
 /// A change to a file. Offsets count bytes.
@@ -439,12 +499,55 @@ fn read_project(folder: &Path, inside: &Path, files: &mut Vec<(PathBuf, String)>
 /// `../tsconfig.json` and `node_modules` are found the same way.
 ///
 /// `tasks/eslint_parity` calls it in batches.
+///
+/// # Panics
+/// Panics if the npm packages in `tasks/eslint_parity` are missing.
 pub fn lint_typed(cases: &[Case]) -> Vec<Outcome> {
+    // The original read the library files of its own TypeScript version
+    let default_lib = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../tasks/eslint_parity/node_modules/typescript/lib")
+        .canonicalize()
+        .expect("`pnpm install --ignore-scripts` ran in tasks/eslint_parity");
+    let files = ["array", "collection", "error", "typedarrays"].map(|name| {
+        // Version 7 looks for these under a new name
+        let text = std::fs::read_to_string(default_lib.join(format!("lib.esnext.{name}.d.ts")));
+        let path = default_lib.join(format!("lib.es2026.{name}.d.ts"));
+        (path.to_string_lossy().to_string(), text.unwrap_or_default())
+    });
+    let default_lib = default_lib.to_string_lossy().to_string();
+    lint_typed_with(cases, &files, Some(default_lib))
+}
+
+/// [`lint_typed`] with files from the repository alone, for `cargo test`.
+///
+/// `case_projects/types` stands in for the npm packages that the projects read, and the library
+/// files come from `tsrs`.
+fn lint_committed_typed(cases: &[Case]) -> Vec<Outcome> {
+    let projects = committed_projects();
+    let files = ["node", "react"].map(|name| {
+        let text = std::fs::read_to_string(projects.join("types").join(name).join("index.d.ts"));
+        let path = projects.join("node_modules/@types").join(name).join("index.d.ts");
+        (path.to_string_lossy().to_string(), text.unwrap())
+    });
+    lint_typed_with(cases, &files, None)
+}
+
+fn committed_projects() -> PathBuf {
+    Path::new(env!("CARGO_MANIFEST_DIR")).join("src/eslint_parity/case_projects")
+}
+
+/// @param `extra` - More files in memory, by absolute path.
+/// @param `default_lib` - Folder of the `lib.*.d.ts` files, in place of the ones of `tsrs`.
+fn lint_typed_with(
+    cases: &[Case],
+    extra: &[(String, String)],
+    default_lib: Option<String>,
+) -> Vec<Outcome> {
     let mut projects: FxHashMap<&TypedProject, Vec<(PathBuf, String)>> = FxHashMap::default();
     let mut outcomes: Vec<Option<Outcome>> = vec![None; cases.len()];
     let mut configs = FxHashMap::default();
     let mut directives = FxHashMap::default();
-    let mut memory = FxHashMap::default();
+    let mut memory: FxHashMap<String, String> = extra.iter().cloned().collect();
     let mut paths: Vec<(usize, PathBuf)> = vec![];
     let mut sources = FxHashMap::default();
 
@@ -497,7 +600,7 @@ pub fn lint_typed(cases: &[Case]) -> Vec<Outcome> {
     let mut messages: FxHashMap<PathBuf, Result<Vec<Message>, String>> = FxHashMap::default();
     let config = ConfigStore::new(base, configs, plugins);
     let options = LintOptions { fix: FixKind::All, ..LintOptions::default() };
-    let run = if let Some(linter) = TypeAwareLinter::new(options, &config) {
+    let run = if let Some(linter) = TypeAwareLinter::new(options, &config, &cwd) {
         let lengths: FxHashMap<PathBuf, usize> =
             sources.iter().map(|(path, code)| (path.clone(), code.len())).collect();
         // Rules declared with `types` run inside this process
@@ -507,7 +610,7 @@ pub fn lint_typed(cases: &[Case]) -> Vec<Outcome> {
                 .map(|(path, code)| (path.to_string_lossy().to_string(), code.to_string())),
         );
         let files = paths.iter().map(|(_, path)| path.to_string_lossy().to_string()).collect();
-        linter.lint(files, memory, &cwd).map(|output| {
+        linter.lint(files, memory, &cwd, default_lib.clone()).map(|output| {
             let found = output.messages.into_iter().flat_map(|(path, messages)| {
                 without_disabled(messages, directives.get(&path), lengths[&path])
                     .into_iter()
@@ -568,7 +671,8 @@ pub fn lint_typed(cases: &[Case]) -> Vec<Outcome> {
             let indexes: Vec<usize> = paths.into_iter().map(|(index, _)| index).collect();
             for half in indexes.chunks(indexes.len().div_ceil(2)) {
                 let part: Vec<Case> = half.iter().map(|index| cases[*index].clone()).collect();
-                for (index, outcome) in half.iter().zip(lint_typed(&part)) {
+                let outcomes_of_half = lint_typed_with(&part, extra, default_lib.clone());
+                for (index, outcome) in half.iter().zip(outcomes_of_half) {
                     outcomes[*index] = Some(outcome);
                 }
             }
@@ -610,7 +714,9 @@ pub fn check_recorded_cases(file: &Path, alias: Option<&str>) -> Result<String, 
         .unwrap_or_else(|error| panic!("no recorded cases at {}: {error}", file.display()));
     let mut differences = String::new();
     let mut reports = String::new();
-    let (mut count, mut different) = (0, 0);
+    let mut different = 0;
+    let mut cases = vec![];
+    let mut all_expected = vec![];
     for line in content.lines() {
         let RecordedCase { mut case, expected } = serde_json::from_str(line).unwrap();
         case.eslint_parity = true;
@@ -621,8 +727,26 @@ pub fn check_recorded_cases(file: &Path, alias: Option<&str>) -> Result<String, 
         case.cwd = Path::new(env!("CARGO_MANIFEST_DIR"))
             .join("src/eslint_parity/case_files")
             .join(&case.cwd);
-        count += 1;
-        let actual = lint(&case);
+        if let Some(project) = &mut case.typed {
+            project.root = committed_projects().join(&project.root);
+        }
+        cases.push(case);
+        all_expected.push(expected);
+    }
+    // All cases of a file run the same rule, but not all of them have a project
+    let (typed, regular): (Vec<usize>, Vec<usize>) =
+        (0..cases.len()).partition(|index| runs_in(&cases[*index]) != RunsIn::RegularPass);
+    let mut outcomes: Vec<(usize, Outcome)> =
+        regular.into_iter().map(|index| (index, lint(&cases[index]))).collect();
+    for batch in typed.chunks(256) {
+        let part: Vec<Case> = batch.iter().map(|index| cases[*index].clone()).collect();
+        outcomes.extend(batch.iter().copied().zip(lint_committed_typed(&part)));
+    }
+    outcomes.sort_unstable_by_key(|(index, _)| *index);
+
+    let count = cases.len();
+    for (index, actual) in outcomes {
+        let (case, expected) = (&cases[index], &all_expected[index]);
         // Oxc cannot parse it, so no rule runs. `compare.mjs` counts these apart too
         if matches!(actual, Outcome::Fatal { .. }) {
             continue;
@@ -631,7 +755,7 @@ pub fn check_recorded_cases(file: &Path, alias: Option<&str>) -> Result<String, 
             for Report { message, line, column, end_line, end_column, .. } in actual {
                 let _ = writeln!(reports, "{line}:{column}-{end_line}:{end_column} {message}");
             }
-            if is_same(&expected, actual) {
+            if is_same(expected, actual) {
                 continue;
             }
         }
