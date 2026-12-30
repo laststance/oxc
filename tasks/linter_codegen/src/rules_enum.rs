@@ -195,6 +195,10 @@ fn generate_rule_enum_impl(rule_entries: &[RuleEntry<'_>]) -> TokenStream {
         .iter()
         .map(|rule| {
             let enum_name = make_enum_ident(rule);
+            // A parity plugin can be named unlike its folder, as `@laststance/react-next` is
+            if rule.is_eslint_parity {
+                return quote! { Self::#enum_name(_) => #enum_name::PLUGIN };
+            }
             let plugin_name = rule.plugin_module_name;
             quote! { Self::#enum_name(_) => #plugin_name }
         })
