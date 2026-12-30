@@ -32,6 +32,7 @@ pub(crate) mod eslint_react {
     pub mod no_unsafe_component_will_receive_props;
     pub mod no_unsafe_component_will_update;
     pub mod no_unstable_context_value;
+    pub mod no_unstable_default_props;
     pub mod no_unused_class_component_members;
     pub mod no_unused_state;
     pub mod no_use_context;
