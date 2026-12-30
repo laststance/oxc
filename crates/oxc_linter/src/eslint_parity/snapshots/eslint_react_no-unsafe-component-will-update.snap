@@ -1,0 +1,8 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+5:3-5:34 Do not use 'UNSAFE_componentWillUpdate'.
+5:3-5:34 Do not use 'UNSAFE_componentWillUpdate'.
+5:3-5:34 Do not use 'UNSAFE_componentWillUpdate'.
+5:3-5:34 Do not use 'UNSAFE_componentWillUpdate'.
+3:1-4:46 Do not use 'UNSAFE_componentWillUpdate'.
