@@ -270,6 +270,7 @@ pub(crate) mod import_x {
     pub mod no_import_module_exports;
     pub mod no_internal_modules;
     pub mod no_relative_packages;
+    pub mod no_rename_default;
     pub mod no_restricted_paths;
     pub mod no_self_package_import;
     pub mod no_unresolved;
