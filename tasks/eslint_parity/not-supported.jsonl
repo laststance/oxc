@@ -1,0 +1,1 @@
+{"package":"eslint","rule":"no-multi-spaces","code":"a  //aaaaaaaaaaa😀","options":[],"cause":"The original cuts the comment in its message after 12 UTF-16 units, which splits the emoji. A Rust string cannot hold half a surrogate pair, so the message has U+FFFD there."}
