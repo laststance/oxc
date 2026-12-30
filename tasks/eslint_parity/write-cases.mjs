@@ -6,6 +6,7 @@
  */
 import { cpSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { basename, dirname, join, relative } from "node:path";
+import { FILES_ROOT } from "./case-files.mjs";
 import { isFlow, readNotSupported, toRunnerCase } from "./runner-case.mjs";
 
 const ROOT = import.meta.dirname;
@@ -56,7 +57,9 @@ for (const [name, { plugin }] of Object.entries(ORIGINALS)) {
     const rules = join(SOURCE, "rules", plugin);
     if (!existsSync(join(rules, `${module}.rs`)) && !existsSync(join(rules, module, "mod.rs"))) continue;
     const file = join(SOURCE, "cases", plugin, `${testCase.rule}.jsonl`);
-    const { cwd: _cwd, ...rest } = runnerCase;
+    const { cwd, ...rest } = runnerCase;
+    // Only a folder inside the recorded files is the same on every machine
+    if (cwd.startsWith(`${FILES_ROOT}/`)) rest.cwd = cwd;
     if (rest.typed) rest.typed.root = copyProject(name, rest.typed.root);
     if (!written.has(file)) written.set(file, []);
     written.get(file).push({ id: testCase.id, line: JSON.stringify({ ...rest, expected: testCase.expected.reports }) });
