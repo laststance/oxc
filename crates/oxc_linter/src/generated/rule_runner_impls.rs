@@ -7608,3 +7608,10 @@ impl RuleRunner
         Some(&AstTypesBitset::from_types(&[AstType::TSNamespaceDeclaration]));
     const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::Run;
 }
+
+impl RuleRunner
+    for crate::eslint_parity::rules::typescript::prefer_ts_expect_error::PreferTsExpectError
+{
+    const NODE_TYPES: Option<&AstTypesBitset> = None;
+    const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::RunOnce;
+}

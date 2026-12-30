@@ -1,0 +1,21 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+1:1-1:35 Use "@ts-expect-error" to ensure an error is actually being suppressed.
+1:1-1:34 Use "@ts-expect-error" to ensure an error is actually being suppressed.
+1:1-1:14 Use "@ts-expect-error" to ensure an error is actually being suppressed.
+1:1-2:17 Use "@ts-expect-error" to ensure an error is actually being suppressed.
+1:1-2:17 Use "@ts-expect-error" to ensure an error is actually being suppressed.
+1:1-1:17 Use "@ts-expect-error" to ensure an error is actually being suppressed.
+1:1-2:17 Use "@ts-expect-error" to ensure an error is actually being suppressed.
+1:1-2:17 Use "@ts-expect-error" to ensure an error is actually being suppressed.
+2:1-3:54 Use "@ts-expect-error" to ensure an error is actually being suppressed.
+1:1-1:34 Use "@ts-expect-error" to ensure an error is actually being suppressed.
+2:1-5:17 Use "@ts-expect-error" to ensure an error is actually being suppressed.
+3:3-3:40 Use "@ts-expect-error" to ensure an error is actually being suppressed.
+1:1-2:17 Use "@ts-expect-error" to ensure an error is actually being suppressed.
+1:1-1:13 Use "@ts-expect-error" to ensure an error is actually being suppressed.
+2:1-2:15 Use "@ts-expect-error" to ensure an error is actually being suppressed.
+3:1-3:17 Use "@ts-expect-error" to ensure an error is actually being suppressed.
+4:1-5:17 Use "@ts-expect-error" to ensure an error is actually being suppressed.
+9:14-9:43 Use "@ts-expect-error" to ensure an error is actually being suppressed.
