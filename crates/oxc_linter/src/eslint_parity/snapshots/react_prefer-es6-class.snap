@@ -1,0 +1,15 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+2:9-6:10 Component should use createClass instead of es6 class
+2:38-7:10 Component should use es6 class instead of createClass
+2:9-6:10 Component should use createClass instead of es6 class
+2:38-6:10 Component should use es6 class instead of createClass
+1:55-1:75 Component should use createClass instead of es6 class
+2:38-7:10 Component should use es6 class instead of createClass
+2:38-6:10 Component should use es6 class instead of createClass
+5:1-5:11 Component should use createClass instead of es6 class
+7:8-7:18 Component should use createClass instead of es6 class
+2:38-6:10 Component should use es6 class instead of createClass
+2:9-6:10 Component should use createClass instead of es6 class
+2:38-7:10 Component should use es6 class instead of createClass
