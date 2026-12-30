@@ -16,7 +16,8 @@ use oxc_syntax::number::ToJsString;
 
 use crate::context::LintContext;
 
-/// An ESTree `Property`: a key-value pair, a shorthand or a method.
+/// An ESTree `Property`: a key-value pair, a shorthand or a method. Rules that search an object
+/// by key walk these, since Oxc keeps methods apart.
 pub struct Property<'a, 'b> {
     pub span: Span,
     pub key: &'b PropertyKey<'a>,
@@ -42,6 +43,7 @@ impl<'a, 'b> Property<'a, 'b> {
 }
 
 /// What `'name' in property.key` reads: a key written as an identifier, computed or not.
+/// [`find_property`] and the story rules call it.
 pub fn identifier_key_name<'a>(key: &PropertyKey<'a>) -> Option<&'a str> {
     match key {
         PropertyKey::StaticIdentifier(identifier) => Some(identifier.name.as_str()),
@@ -52,7 +54,8 @@ pub fn identifier_key_name<'a>(key: &PropertyKey<'a>) -> Option<&'a str> {
     }
 }
 
-/// The first property of `object` whose identifier key is `name`.
+/// The first property of `object` whose identifier key is `name`. Rules call it for `title`,
+/// `component` and `addons`.
 pub fn find_property<'a, 'b>(
     object: &'b ObjectExpression<'a>,
     name: &str,
@@ -64,7 +67,8 @@ pub fn find_property<'a, 'b>(
         .find(|property| identifier_key_name(property.key) == Some(name))
 }
 
-/// Whether ESTree calls this expression a `Literal`.
+/// Whether ESTree calls this expression a `Literal`. `hierarchy-separator`,
+/// `no-uninstalled-addons` and the story filters call it.
 pub fn is_literal(expression: &Expression<'_>) -> bool {
     matches!(
         expression.without_parentheses(),
@@ -77,7 +81,8 @@ pub fn is_literal(expression: &Expression<'_>) -> bool {
     )
 }
 
-/// `unwrapCsfTSWrappers`: removes `as`, `satisfies`, or `satisfies T as U`, once.
+/// `unwrapCsfTSWrappers`: removes `as`, `satisfies`, or `satisfies T as U`, once. Called on a
+/// meta or story value before its shape is checked.
 pub fn unwrap_csf_wrappers<'a, 'b>(expression: &'b Expression<'a>) -> &'b Expression<'a> {
     match expression.without_parentheses() {
         Expression::TSAsExpression(outer) => match outer.expression.without_parentheses() {
@@ -89,7 +94,8 @@ pub fn unwrap_csf_wrappers<'a, 'b>(expression: &'b Expression<'a>) -> &'b Expres
     }
 }
 
-/// `unwrapExpression`: removes every TypeScript wrapper around a value.
+/// `unwrapExpression`: removes every TypeScript wrapper around a value. Called where the
+/// original looks for a factory story or a `.meta()` argument.
 pub fn unwrap_expression<'a, 'b>(mut expression: &'b Expression<'a>) -> &'b Expression<'a> {
     loop {
         expression = match expression.without_parentheses() {
@@ -102,7 +108,8 @@ pub fn unwrap_expression<'a, 'b>(mut expression: &'b Expression<'a>) -> &'b Expr
     }
 }
 
-/// Every declaration of a symbol, which ESLint calls `variable.defs`.
+/// Every declaration of a symbol, which ESLint calls `variable.defs`. [`meta_object`] and
+/// [`factory_meta`] call it to follow a name to its value or its `import`.
 pub fn declarations<'c>(
     symbol: SymbolId,
     ctx: &'c LintContext<'_>,
@@ -205,6 +212,7 @@ fn is_preview_path(path: &str) -> bool {
 }
 
 /// `resolveConstantInit`: the value of a variable that is declared once and never written.
+/// [`factory_meta`] calls it for `preview.meta(name)`.
 fn constant_init<'a>(
     name: Ident<'a>,
     scope: ScopeId,
@@ -220,7 +228,8 @@ fn constant_init<'a>(
     declarator.init.as_ref()
 }
 
-/// The call of a CSF factory story, such as `meta.story({})`. `isCsfFactoryStoryCall`.
+/// The call of a CSF factory story, such as `meta.story({})`. `isCsfFactoryStoryCall`. Rules
+/// about story exports call it, since only these count in a factory file.
 pub fn factory_story_call<'a, 'b>(
     expression: &'b Expression<'a>,
 ) -> Option<&'b CallExpression<'a>> {
@@ -243,6 +252,7 @@ pub fn factory_story_call<'a, 'b>(
 }
 
 /// The initial value of a top-level variable, found by name. `findVarInitialization`.
+/// `static-csf-properties` calls it for a name in a checked property or an export list.
 pub fn top_level_init<'a>(name: &str, program: &'a Program<'a>) -> Option<&'a Expression<'a>> {
     program
         .body
@@ -372,6 +382,7 @@ impl NonStoryExports {
 
 /// The statement that ESLint would name with
 /// `program.body.find((n) => !isImportDeclaration(n)) || program.body[0] || program`.
+/// `default-exports` and `story-exports` report on it.
 pub fn first_statement_after_imports(program: &Program<'_>, source_length: u32) -> Span {
     // ESTree keeps directives in `body`
     program
@@ -390,7 +401,8 @@ pub fn first_statement_after_imports(program: &Program<'_>, source_length: u32) 
         .unwrap_or_else(|| Span::new(0, source_length))
 }
 
-/// Whether `import` has a specifier `name`, as in `import { name as local }`.
+/// Whether `import` has a specifier `name`, as in `import { name as local }`. The interaction
+/// rules call it to see whether `expect` comes from Storybook.
 pub fn imports_name(import: &ImportDeclaration<'_>, name: &str) -> bool {
     import.specifiers.iter().flatten().any(|specifier| {
         matches!(specifier, ImportDeclarationSpecifier::ImportSpecifier(specifier)

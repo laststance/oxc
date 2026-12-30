@@ -46,7 +46,8 @@ pub struct Member {
     pub span: Span,
 }
 
-/// The name of a property or type member, the way the original reads its key.
+/// The name of a property or type member, the way the original reads its key. `object-keys` and
+/// `type-keys` call it for every member.
 pub fn key_name(key: &PropertyKey<'_>) -> Option<String> {
     let Some(expression) = key.as_expression() else {
         return match key {
@@ -215,6 +216,7 @@ fn sorted_text(spans: &[Span], sorted: &[usize], ctx: &LintContext<'_>) -> (Span
 }
 
 /// Whether an `ignore` glob matches the file, relative to the folder that the linter runs in.
+/// All four rules call it before they look at the file.
 pub fn is_ignored(ignore: &[String], ctx: &LintContext<'_>) -> bool {
     if ignore.is_empty() {
         return false;
