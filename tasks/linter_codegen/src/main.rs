@@ -73,7 +73,8 @@ fn generate_eslint_parity_modules() -> io::Result<()> {
     for name in utils {
         writeln!(out, "pub mod {name};").unwrap();
     }
-    fs::write(utils_path.join("mod.rs"), out)?;
+    // The same text that `cargo fmt` leaves, so a run changes nothing by itself
+    fs::write(utils_path.join("mod.rs"), rust_fmt(&out))?;
 
     Ok(())
 }

@@ -35,7 +35,10 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:5-1:6 Unexpected whitespace after spread operator.
 1:7-2:5 Unexpected whitespace after spread operator.
 1:7-1:8 Unexpected whitespace after spread operator.
+1:12-1:13 Unexpected whitespace after rest operator.
+1:26-1:27 Unexpected whitespace after rest property operator.
 1:5-1:6 Unexpected whitespace after spread operator.
+1:13-1:16 Expected whitespace after rest property operator.
 1:17-1:20 Expected whitespace after spread property operator.
 1:7-2:1 Unexpected whitespace after spread operator.
 1:17-1:20 Expected whitespace after spread property operator.
@@ -48,8 +51,8 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:15-1:16 Unexpected whitespace after rest operator.
 1:5-1:6 Unexpected whitespace after spread operator.
 1:7-1:8 Unexpected whitespace after spread operator.
+1:6-1:28 Unexpected whitespace after spread operator.
 1:15-2:1 Unexpected whitespace after rest operator.
 1:15-1:16 Unexpected whitespace after rest operator.
 1:7-1:8 Unexpected whitespace after spread operator.
 1:2-1:5 Expected whitespace after spread operator.
-1:13-1:16 Expected whitespace after rest property operator.

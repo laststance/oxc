@@ -2824,6 +2824,7 @@ const ESLINT_PARITY_BROWSER_SECURITY_REQUIRE_SUBRESOURCE_INTEGRITY_ID: usize = 9
 const ESLINT_PARITY_BROWSER_SECURITY_REQUIRE_URL_VALIDATION_ID: usize = 915usize;
 const ESLINT_PARITY_ESLINT_NO_DEBUGGER_ID: usize = 916usize;
 const ESLINT_PARITY_ESLINT_REST_SPREAD_SPACING_ID: usize = 917usize;
+const UPSTREAM_RULE_COUNT: usize = 889usize;
 static RULE_NAMES: [&str; 918usize] = [
     ImportConsistentTypeSpecifierStyle::NAME,
     ImportDefault::NAME,
@@ -16309,6 +16310,10 @@ impl RuleEnum {
             Self::EslintParityEslintNoDebugger(rule) => rule.should_run(ctx),
             Self::EslintParityEslintRestSpreadSpacing(rule) => rule.should_run(ctx),
         }
+    }
+    #[doc = r" Whether this rule comes from `ESLINT_PARITY_RULES`. Their IDs follow the upstream ones."]
+    pub fn is_eslint_parity(&self) -> bool {
+        self.id() >= UPSTREAM_RULE_COUNT
     }
     #[doc = r" Flags describing this rule's capabilities."]
     pub fn flags(&self) -> RuleFlags {
