@@ -259,6 +259,7 @@ pub(crate) mod jsx_a11y {
     pub mod img_redundant_alt;
     pub mod label_has_for;
     pub mod lang;
+    pub mod media_has_caption;
     pub mod no_access_key;
     pub mod no_aria_hidden_on_focusable;
     pub mod no_autofocus;
