@@ -1,0 +1,67 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+1:31-1:86 🔒 CWE-602 OWASP:A06-Insecure CVSS:6.5 | Authentication logic in client code - easily bypassed | CRITICAL
+   Fix: Move authentication checks to the server | https://cwe.mitre.org/data/definitions/602.html
+1:1-1:56 🔒 CWE-602 OWASP:A06-Insecure CVSS:6.5 | Authentication logic in client code - easily bypassed | CRITICAL
+   Fix: Move authentication checks to the server | https://cwe.mitre.org/data/definitions/602.html
+1:1-1:46 🔒 CWE-602 OWASP:A06-Insecure CVSS:6.5 | Authentication logic in client code - easily bypassed | CRITICAL
+   Fix: Move authentication checks to the server | https://cwe.mitre.org/data/definitions/602.html
+1:1-1:68 🔒 CWE-602 OWASP:A06-Insecure CVSS:6.5 | Authentication logic in client code - easily bypassed | CRITICAL
+   Fix: Move authentication checks to the server | https://cwe.mitre.org/data/definitions/602.html
+1:1-1:41 🔒 CWE-602 OWASP:A06-Insecure CVSS:6.5 | Authentication logic in client code - easily bypassed | CRITICAL
+   Fix: Move authentication checks to the server | https://cwe.mitre.org/data/definitions/602.html
+1:1-1:45 🔒 CWE-602 OWASP:A06-Insecure CVSS:6.5 | Authentication logic in client code - easily bypassed | CRITICAL
+   Fix: Move authentication checks to the server | https://cwe.mitre.org/data/definitions/602.html
+1:1-1:83 🔒 CWE-602 OWASP:A06-Insecure CVSS:6.5 | Authentication logic in client code - easily bypassed | CRITICAL
+   Fix: Move authentication checks to the server | https://cwe.mitre.org/data/definitions/602.html
+1:1-1:54 🔒 CWE-602 OWASP:A06-Insecure CVSS:6.5 | Authentication logic in client code - easily bypassed | CRITICAL
+   Fix: Move authentication checks to the server | https://cwe.mitre.org/data/definitions/602.html
+1:1-1:56 🔒 CWE-602 OWASP:A06-Insecure CVSS:6.5 | Authentication logic in client code - easily bypassed | CRITICAL
+   Fix: Move authentication checks to the server | https://cwe.mitre.org/data/definitions/602.html
+1:1-1:50 🔒 CWE-602 OWASP:A06-Insecure CVSS:6.5 | Authentication logic in client code - easily bypassed | CRITICAL
+   Fix: Move authentication checks to the server | https://cwe.mitre.org/data/definitions/602.html
+1:1-1:49 🔒 CWE-602 OWASP:A06-Insecure CVSS:6.5 | Authentication logic in client code - easily bypassed | CRITICAL
+   Fix: Move authentication checks to the server | https://cwe.mitre.org/data/definitions/602.html
+1:1-1:56 🔒 CWE-602 OWASP:A06-Insecure CVSS:6.5 | Authentication logic in client code - easily bypassed | CRITICAL
+   Fix: Move authentication checks to the server | https://cwe.mitre.org/data/definitions/602.html
+1:14-1:69 🔒 CWE-602 OWASP:A06-Insecure CVSS:6.5 | Authentication logic in client code - easily bypassed | CRITICAL
+   Fix: Move authentication checks to the server | https://cwe.mitre.org/data/definitions/602.html
+1:1-1:57 🔒 CWE-602 OWASP:A06-Insecure CVSS:6.5 | Authentication logic in client code - easily bypassed | CRITICAL
+   Fix: Move authentication checks to the server | https://cwe.mitre.org/data/definitions/602.html
+1:1-1:50 🔒 CWE-602 OWASP:A06-Insecure CVSS:6.5 | Authentication logic in client code - easily bypassed | CRITICAL
+   Fix: Move authentication checks to the server | https://cwe.mitre.org/data/definitions/602.html
+1:23-1:59 🔒 CWE-602 OWASP:A06-Insecure CVSS:6.5 | Authentication logic in client code - easily bypassed | CRITICAL
+   Fix: Move authentication checks to the server | https://cwe.mitre.org/data/definitions/602.html
+1:1-1:64 🔒 CWE-602 OWASP:A06-Insecure CVSS:6.5 | Authentication logic in client code - easily bypassed | CRITICAL
+   Fix: Move authentication checks to the server | https://cwe.mitre.org/data/definitions/602.html
+1:1-1:41 🔒 CWE-602 OWASP:A06-Insecure CVSS:6.5 | Authentication logic in client code - easily bypassed | CRITICAL
+   Fix: Move authentication checks to the server | https://cwe.mitre.org/data/definitions/602.html
+1:1-1:36 🔒 CWE-602 OWASP:A06-Insecure CVSS:6.5 | Authentication logic in client code - easily bypassed | CRITICAL
+   Fix: Move authentication checks to the server | https://cwe.mitre.org/data/definitions/602.html
+1:1-1:65 🔒 CWE-602 OWASP:A06-Insecure CVSS:6.5 | Authentication logic in client code - easily bypassed | CRITICAL
+   Fix: Move authentication checks to the server | https://cwe.mitre.org/data/definitions/602.html
+1:1-1:57 🔒 CWE-602 OWASP:A06-Insecure CVSS:6.5 | Authentication logic in client code - easily bypassed | CRITICAL
+   Fix: Move authentication checks to the server | https://cwe.mitre.org/data/definitions/602.html
+1:1-1:57 🔒 CWE-602 OWASP:A06-Insecure CVSS:6.5 | Authentication logic in client code - easily bypassed | CRITICAL
+   Fix: Move authentication checks to the server | https://cwe.mitre.org/data/definitions/602.html
+1:1-1:47 🔒 CWE-602 OWASP:A06-Insecure CVSS:6.5 | Authentication logic in client code - easily bypassed | CRITICAL
+   Fix: Move authentication checks to the server | https://cwe.mitre.org/data/definitions/602.html
+1:70-1:96 🔒 CWE-602 OWASP:A06-Insecure CVSS:6.5 | Authentication logic in client code - easily bypassed | CRITICAL
+   Fix: Move authentication checks to the server | https://cwe.mitre.org/data/definitions/602.html
+1:1-1:42 🔒 CWE-602 OWASP:A06-Insecure CVSS:6.5 | Authentication logic in client code - easily bypassed | CRITICAL
+   Fix: Move authentication checks to the server | https://cwe.mitre.org/data/definitions/602.html
+1:1-1:46 🔒 CWE-602 OWASP:A06-Insecure CVSS:6.5 | Authentication logic in client code - easily bypassed | CRITICAL
+   Fix: Move authentication checks to the server | https://cwe.mitre.org/data/definitions/602.html
+1:1-1:53 🔒 CWE-602 OWASP:A06-Insecure CVSS:6.5 | Authentication logic in client code - easily bypassed | CRITICAL
+   Fix: Move authentication checks to the server | https://cwe.mitre.org/data/definitions/602.html
+1:1-1:73 🔒 CWE-602 OWASP:A06-Insecure CVSS:6.5 | Authentication logic in client code - easily bypassed | CRITICAL
+   Fix: Move authentication checks to the server | https://cwe.mitre.org/data/definitions/602.html
+1:1-1:41 🔒 CWE-602 OWASP:A06-Insecure CVSS:6.5 | Authentication logic in client code - easily bypassed | CRITICAL
+   Fix: Move authentication checks to the server | https://cwe.mitre.org/data/definitions/602.html
+1:1-1:50 🔒 CWE-602 OWASP:A06-Insecure CVSS:6.5 | Authentication logic in client code - easily bypassed | CRITICAL
+   Fix: Move authentication checks to the server | https://cwe.mitre.org/data/definitions/602.html
+1:1-1:58 🔒 CWE-602 OWASP:A06-Insecure CVSS:6.5 | Authentication logic in client code - easily bypassed | CRITICAL
+   Fix: Move authentication checks to the server | https://cwe.mitre.org/data/definitions/602.html
+1:1-1:46 🔒 CWE-602 OWASP:A06-Insecure CVSS:6.5 | Authentication logic in client code - easily bypassed | CRITICAL
+   Fix: Move authentication checks to the server | https://cwe.mitre.org/data/definitions/602.html

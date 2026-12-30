@@ -8,6 +8,7 @@
     clippy::match_same_arms
 )]
 pub use crate::eslint_parity::rules::browser_security::no_allow_arbitrary_loads::NoAllowArbitraryLoads as EslintParityBrowserSecurityNoAllowArbitraryLoads;
+pub use crate::eslint_parity::rules::browser_security::no_client_side_auth_logic::NoClientSideAuthLogic as EslintParityBrowserSecurityNoClientSideAuthLogic;
 pub use crate::eslint_parity::rules::browser_security::no_cookie_auth_tokens::NoCookieAuthTokens as EslintParityBrowserSecurityNoCookieAuthTokens;
 pub use crate::eslint_parity::rules::browser_security::no_credentials_in_query_params::NoCredentialsInQueryParams as EslintParityBrowserSecurityNoCredentialsInQueryParams;
 pub use crate::eslint_parity::rules::browser_security::no_disabled_certificate_validation::NoDisabledCertificateValidation as EslintParityBrowserSecurityNoDisabledCertificateValidation;
@@ -1832,6 +1833,9 @@ pub enum RuleEnum {
     EslintParityBrowserSecurityNoAllowArbitraryLoads(
         EslintParityBrowserSecurityNoAllowArbitraryLoads,
     ),
+    EslintParityBrowserSecurityNoClientSideAuthLogic(
+        EslintParityBrowserSecurityNoClientSideAuthLogic,
+    ),
     EslintParityBrowserSecurityNoCookieAuthTokens(EslintParityBrowserSecurityNoCookieAuthTokens),
     EslintParityBrowserSecurityNoCredentialsInQueryParams(
         EslintParityBrowserSecurityNoCredentialsInQueryParams,
@@ -2770,28 +2774,29 @@ const VUE_VALID_DEFINE_OPTIONS_ID: usize = 886usize;
 const VUE_VALID_DEFINE_PROPS_ID: usize = 887usize;
 const VUE_VALID_NEXT_TICK_ID: usize = 888usize;
 const ESLINT_PARITY_BROWSER_SECURITY_NO_ALLOW_ARBITRARY_LOADS_ID: usize = 889usize;
-const ESLINT_PARITY_BROWSER_SECURITY_NO_COOKIE_AUTH_TOKENS_ID: usize = 890usize;
-const ESLINT_PARITY_BROWSER_SECURITY_NO_CREDENTIALS_IN_QUERY_PARAMS_ID: usize = 891usize;
-const ESLINT_PARITY_BROWSER_SECURITY_NO_DISABLED_CERTIFICATE_VALIDATION_ID: usize = 892usize;
-const ESLINT_PARITY_BROWSER_SECURITY_NO_INVALID_SRI_INTEGRITY_ID: usize = 893usize;
-const ESLINT_PARITY_BROWSER_SECURITY_NO_JWT_IN_STORAGE_ID: usize = 894usize;
-const ESLINT_PARITY_BROWSER_SECURITY_NO_MISSING_CORS_CHECK_ID: usize = 895usize;
-const ESLINT_PARITY_BROWSER_SECURITY_NO_MISSING_CSRF_PROTECTION_ID: usize = 896usize;
-const ESLINT_PARITY_BROWSER_SECURITY_NO_PASSWORD_IN_URL_ID: usize = 897usize;
-const ESLINT_PARITY_BROWSER_SECURITY_NO_PERMISSIVE_CORS_ID: usize = 898usize;
-const ESLINT_PARITY_BROWSER_SECURITY_NO_SENSITIVE_COOKIE_JS_ID: usize = 899usize;
-const ESLINT_PARITY_BROWSER_SECURITY_NO_SENSITIVE_DATA_IN_ANALYTICS_ID: usize = 900usize;
-const ESLINT_PARITY_BROWSER_SECURITY_NO_SENSITIVE_DATA_IN_CACHE_ID: usize = 901usize;
-const ESLINT_PARITY_BROWSER_SECURITY_NO_SENSITIVE_INDEXEDDB_ID: usize = 902usize;
-const ESLINT_PARITY_BROWSER_SECURITY_NO_SENSITIVE_LOCALSTORAGE_ID: usize = 903usize;
-const ESLINT_PARITY_BROWSER_SECURITY_NO_SENSITIVE_SESSIONSTORAGE_ID: usize = 904usize;
-const ESLINT_PARITY_BROWSER_SECURITY_NO_TRACKING_WITHOUT_CONSENT_ID: usize = 905usize;
-const ESLINT_PARITY_BROWSER_SECURITY_REQUIRE_COOKIE_SECURE_ATTRS_ID: usize = 906usize;
-const ESLINT_PARITY_BROWSER_SECURITY_REQUIRE_SUBRESOURCE_INTEGRITY_ID: usize = 907usize;
-const ESLINT_PARITY_BROWSER_SECURITY_REQUIRE_URL_VALIDATION_ID: usize = 908usize;
-const ESLINT_PARITY_ESLINT_NO_DEBUGGER_ID: usize = 909usize;
-const ESLINT_PARITY_ESLINT_REST_SPREAD_SPACING_ID: usize = 910usize;
-static RULE_NAMES: [&str; 911usize] = [
+const ESLINT_PARITY_BROWSER_SECURITY_NO_CLIENT_SIDE_AUTH_LOGIC_ID: usize = 890usize;
+const ESLINT_PARITY_BROWSER_SECURITY_NO_COOKIE_AUTH_TOKENS_ID: usize = 891usize;
+const ESLINT_PARITY_BROWSER_SECURITY_NO_CREDENTIALS_IN_QUERY_PARAMS_ID: usize = 892usize;
+const ESLINT_PARITY_BROWSER_SECURITY_NO_DISABLED_CERTIFICATE_VALIDATION_ID: usize = 893usize;
+const ESLINT_PARITY_BROWSER_SECURITY_NO_INVALID_SRI_INTEGRITY_ID: usize = 894usize;
+const ESLINT_PARITY_BROWSER_SECURITY_NO_JWT_IN_STORAGE_ID: usize = 895usize;
+const ESLINT_PARITY_BROWSER_SECURITY_NO_MISSING_CORS_CHECK_ID: usize = 896usize;
+const ESLINT_PARITY_BROWSER_SECURITY_NO_MISSING_CSRF_PROTECTION_ID: usize = 897usize;
+const ESLINT_PARITY_BROWSER_SECURITY_NO_PASSWORD_IN_URL_ID: usize = 898usize;
+const ESLINT_PARITY_BROWSER_SECURITY_NO_PERMISSIVE_CORS_ID: usize = 899usize;
+const ESLINT_PARITY_BROWSER_SECURITY_NO_SENSITIVE_COOKIE_JS_ID: usize = 900usize;
+const ESLINT_PARITY_BROWSER_SECURITY_NO_SENSITIVE_DATA_IN_ANALYTICS_ID: usize = 901usize;
+const ESLINT_PARITY_BROWSER_SECURITY_NO_SENSITIVE_DATA_IN_CACHE_ID: usize = 902usize;
+const ESLINT_PARITY_BROWSER_SECURITY_NO_SENSITIVE_INDEXEDDB_ID: usize = 903usize;
+const ESLINT_PARITY_BROWSER_SECURITY_NO_SENSITIVE_LOCALSTORAGE_ID: usize = 904usize;
+const ESLINT_PARITY_BROWSER_SECURITY_NO_SENSITIVE_SESSIONSTORAGE_ID: usize = 905usize;
+const ESLINT_PARITY_BROWSER_SECURITY_NO_TRACKING_WITHOUT_CONSENT_ID: usize = 906usize;
+const ESLINT_PARITY_BROWSER_SECURITY_REQUIRE_COOKIE_SECURE_ATTRS_ID: usize = 907usize;
+const ESLINT_PARITY_BROWSER_SECURITY_REQUIRE_SUBRESOURCE_INTEGRITY_ID: usize = 908usize;
+const ESLINT_PARITY_BROWSER_SECURITY_REQUIRE_URL_VALIDATION_ID: usize = 909usize;
+const ESLINT_PARITY_ESLINT_NO_DEBUGGER_ID: usize = 910usize;
+const ESLINT_PARITY_ESLINT_REST_SPREAD_SPACING_ID: usize = 911usize;
+static RULE_NAMES: [&str; 912usize] = [
     ImportConsistentTypeSpecifierStyle::NAME,
     ImportDefault::NAME,
     ImportExport::NAME,
@@ -3682,6 +3687,7 @@ static RULE_NAMES: [&str; 911usize] = [
     VueValidDefineProps::NAME,
     VueValidNextTick::NAME,
     EslintParityBrowserSecurityNoAllowArbitraryLoads::NAME,
+    EslintParityBrowserSecurityNoClientSideAuthLogic::NAME,
     EslintParityBrowserSecurityNoCookieAuthTokens::NAME,
     EslintParityBrowserSecurityNoCredentialsInQueryParams::NAME,
     EslintParityBrowserSecurityNoDisabledCertificateValidation::NAME,
@@ -4740,6 +4746,9 @@ impl RuleEnum {
             Self::VueValidNextTick(_) => VUE_VALID_NEXT_TICK_ID,
             Self::EslintParityBrowserSecurityNoAllowArbitraryLoads(_) => {
                 ESLINT_PARITY_BROWSER_SECURITY_NO_ALLOW_ARBITRARY_LOADS_ID
+            }
+            Self::EslintParityBrowserSecurityNoClientSideAuthLogic(_) => {
+                ESLINT_PARITY_BROWSER_SECURITY_NO_CLIENT_SIDE_AUTH_LOGIC_ID
             }
             Self::EslintParityBrowserSecurityNoCookieAuthTokens(_) => {
                 ESLINT_PARITY_BROWSER_SECURITY_NO_COOKIE_AUTH_TOKENS_ID
@@ -5891,6 +5900,9 @@ impl RuleEnum {
             Self::EslintParityBrowserSecurityNoAllowArbitraryLoads(_) => {
                 EslintParityBrowserSecurityNoAllowArbitraryLoads::CATEGORY
             }
+            Self::EslintParityBrowserSecurityNoClientSideAuthLogic(_) => {
+                EslintParityBrowserSecurityNoClientSideAuthLogic::CATEGORY
+            }
             Self::EslintParityBrowserSecurityNoCookieAuthTokens(_) => {
                 EslintParityBrowserSecurityNoCookieAuthTokens::CATEGORY
             }
@@ -6970,6 +6982,9 @@ impl RuleEnum {
             Self::VueValidNextTick(_) => VueValidNextTick::FIX,
             Self::EslintParityBrowserSecurityNoAllowArbitraryLoads(_) => {
                 EslintParityBrowserSecurityNoAllowArbitraryLoads::FIX
+            }
+            Self::EslintParityBrowserSecurityNoClientSideAuthLogic(_) => {
+                EslintParityBrowserSecurityNoClientSideAuthLogic::FIX
             }
             Self::EslintParityBrowserSecurityNoCookieAuthTokens(_) => {
                 EslintParityBrowserSecurityNoCookieAuthTokens::FIX
@@ -8346,6 +8361,9 @@ impl RuleEnum {
             Self::VueValidNextTick(_) => VueValidNextTick::documentation(),
             Self::EslintParityBrowserSecurityNoAllowArbitraryLoads(_) => {
                 EslintParityBrowserSecurityNoAllowArbitraryLoads::documentation()
+            }
+            Self::EslintParityBrowserSecurityNoClientSideAuthLogic(_) => {
+                EslintParityBrowserSecurityNoClientSideAuthLogic::documentation()
             }
             Self::EslintParityBrowserSecurityNoCookieAuthTokens(_) => {
                 EslintParityBrowserSecurityNoCookieAuthTokens::documentation()
@@ -10981,6 +10999,10 @@ impl RuleEnum {
                 EslintParityBrowserSecurityNoAllowArbitraryLoads::config_schema(generator)
                     .or_else(|| EslintParityBrowserSecurityNoAllowArbitraryLoads::schema(generator))
             }
+            Self::EslintParityBrowserSecurityNoClientSideAuthLogic(_) => {
+                EslintParityBrowserSecurityNoClientSideAuthLogic::config_schema(generator)
+                    .or_else(|| EslintParityBrowserSecurityNoClientSideAuthLogic::schema(generator))
+            }
             Self::EslintParityBrowserSecurityNoCookieAuthTokens(_) => {
                 EslintParityBrowserSecurityNoCookieAuthTokens::config_schema(generator)
                     .or_else(|| EslintParityBrowserSecurityNoCookieAuthTokens::schema(generator))
@@ -11981,6 +12003,9 @@ impl RuleEnum {
             Self::VueValidNextTick(_) => "vue",
             Self::EslintParityBrowserSecurityNoAllowArbitraryLoads(_) => {
                 EslintParityBrowserSecurityNoAllowArbitraryLoads::PLUGIN
+            }
+            Self::EslintParityBrowserSecurityNoClientSideAuthLogic(_) => {
+                EslintParityBrowserSecurityNoClientSideAuthLogic::PLUGIN
             }
             Self::EslintParityBrowserSecurityNoCookieAuthTokens(_) => {
                 EslintParityBrowserSecurityNoCookieAuthTokens::PLUGIN
@@ -13162,6 +13187,11 @@ impl RuleEnum {
                     EslintParityBrowserSecurityNoAllowArbitraryLoads::from_configuration(value)?,
                 ))
             }
+            Self::EslintParityBrowserSecurityNoClientSideAuthLogic(_) => {
+                Ok(Self::EslintParityBrowserSecurityNoClientSideAuthLogic(
+                    EslintParityBrowserSecurityNoClientSideAuthLogic::from_configuration(value)?,
+                ))
+            }
             Self::EslintParityBrowserSecurityNoCookieAuthTokens(_) => {
                 Ok(Self::EslintParityBrowserSecurityNoCookieAuthTokens(
                     EslintParityBrowserSecurityNoCookieAuthTokens::from_configuration(value)?,
@@ -14173,6 +14203,7 @@ impl RuleEnum {
             Self::VueValidDefineProps(rule) => rule.run(node, ctx),
             Self::VueValidNextTick(rule) => rule.run(node, ctx),
             Self::EslintParityBrowserSecurityNoAllowArbitraryLoads(rule) => rule.run(node, ctx),
+            Self::EslintParityBrowserSecurityNoClientSideAuthLogic(rule) => rule.run(node, ctx),
             Self::EslintParityBrowserSecurityNoCookieAuthTokens(rule) => rule.run(node, ctx),
             Self::EslintParityBrowserSecurityNoCredentialsInQueryParams(rule) => {
                 rule.run(node, ctx)
@@ -15109,6 +15140,7 @@ impl RuleEnum {
             Self::VueValidDefineProps(rule) => rule.run_once(ctx),
             Self::VueValidNextTick(rule) => rule.run_once(ctx),
             Self::EslintParityBrowserSecurityNoAllowArbitraryLoads(rule) => rule.run_once(ctx),
+            Self::EslintParityBrowserSecurityNoClientSideAuthLogic(rule) => rule.run_once(ctx),
             Self::EslintParityBrowserSecurityNoCookieAuthTokens(rule) => rule.run_once(ctx),
             Self::EslintParityBrowserSecurityNoCredentialsInQueryParams(rule) => rule.run_once(ctx),
             Self::EslintParityBrowserSecurityNoDisabledCertificateValidation(rule) => {
@@ -16039,6 +16071,7 @@ impl RuleEnum {
             Self::VueValidDefineProps(rule) => rule.should_run(ctx),
             Self::VueValidNextTick(rule) => rule.should_run(ctx),
             Self::EslintParityBrowserSecurityNoAllowArbitraryLoads(rule) => rule.should_run(ctx),
+            Self::EslintParityBrowserSecurityNoClientSideAuthLogic(rule) => rule.should_run(ctx),
             Self::EslintParityBrowserSecurityNoCookieAuthTokens(rule) => rule.should_run(ctx),
             Self::EslintParityBrowserSecurityNoCredentialsInQueryParams(rule) => {
                 rule.should_run(ctx)
@@ -17112,6 +17145,9 @@ impl RuleEnum {
             Self::VueValidNextTick(_) => VueValidNextTick::FLAGS,
             Self::EslintParityBrowserSecurityNoAllowArbitraryLoads(_) => {
                 EslintParityBrowserSecurityNoAllowArbitraryLoads::FLAGS
+            }
+            Self::EslintParityBrowserSecurityNoClientSideAuthLogic(_) => {
+                EslintParityBrowserSecurityNoClientSideAuthLogic::FLAGS
             }
             Self::EslintParityBrowserSecurityNoCookieAuthTokens(_) => {
                 EslintParityBrowserSecurityNoCookieAuthTokens::FLAGS
@@ -18269,6 +18305,9 @@ impl RuleEnum {
             Self::EslintParityBrowserSecurityNoAllowArbitraryLoads(_) => {
                 EslintParityBrowserSecurityNoAllowArbitraryLoads::VERSION
             }
+            Self::EslintParityBrowserSecurityNoClientSideAuthLogic(_) => {
+                EslintParityBrowserSecurityNoClientSideAuthLogic::VERSION
+            }
             Self::EslintParityBrowserSecurityNoCookieAuthTokens(_) => {
                 EslintParityBrowserSecurityNoCookieAuthTokens::VERSION
             }
@@ -19354,6 +19393,9 @@ impl RuleEnum {
             Self::EslintParityBrowserSecurityNoAllowArbitraryLoads(_) => {
                 EslintParityBrowserSecurityNoAllowArbitraryLoads::INFO
             }
+            Self::EslintParityBrowserSecurityNoClientSideAuthLogic(_) => {
+                EslintParityBrowserSecurityNoClientSideAuthLogic::INFO
+            }
             Self::EslintParityBrowserSecurityNoCookieAuthTokens(_) => {
                 EslintParityBrowserSecurityNoCookieAuthTokens::INFO
             }
@@ -20314,6 +20356,7 @@ impl RuleEnum {
             Self::VueValidDefineProps(rule) => rule.types_info(),
             Self::VueValidNextTick(rule) => rule.types_info(),
             Self::EslintParityBrowserSecurityNoAllowArbitraryLoads(rule) => rule.types_info(),
+            Self::EslintParityBrowserSecurityNoClientSideAuthLogic(rule) => rule.types_info(),
             Self::EslintParityBrowserSecurityNoCookieAuthTokens(rule) => rule.types_info(),
             Self::EslintParityBrowserSecurityNoCredentialsInQueryParams(rule) => rule.types_info(),
             Self::EslintParityBrowserSecurityNoDisabledCertificateValidation(rule) => {
@@ -21231,6 +21274,7 @@ impl RuleEnum {
             Self::VueValidDefineProps(rule) => rule.run_info(),
             Self::VueValidNextTick(rule) => rule.run_info(),
             Self::EslintParityBrowserSecurityNoAllowArbitraryLoads(rule) => rule.run_info(),
+            Self::EslintParityBrowserSecurityNoClientSideAuthLogic(rule) => rule.run_info(),
             Self::EslintParityBrowserSecurityNoCookieAuthTokens(rule) => rule.run_info(),
             Self::EslintParityBrowserSecurityNoCredentialsInQueryParams(rule) => rule.run_info(),
             Self::EslintParityBrowserSecurityNoDisabledCertificateValidation(rule) => {
@@ -22299,6 +22343,9 @@ pub static ESLINT_PARITY_RULES: std::sync::LazyLock<Vec<RuleEnum>> =
         vec![
             RuleEnum::EslintParityBrowserSecurityNoAllowArbitraryLoads(
                 EslintParityBrowserSecurityNoAllowArbitraryLoads::default(),
+            ),
+            RuleEnum::EslintParityBrowserSecurityNoClientSideAuthLogic(
+                EslintParityBrowserSecurityNoClientSideAuthLogic::default(),
             ),
             RuleEnum::EslintParityBrowserSecurityNoCookieAuthTokens(
                 EslintParityBrowserSecurityNoCookieAuthTokens::default(),

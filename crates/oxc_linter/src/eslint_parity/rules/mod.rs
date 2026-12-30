@@ -3,6 +3,7 @@
 
 pub(crate) mod browser_security {
     pub mod no_allow_arbitrary_loads;
+    pub mod no_client_side_auth_logic;
     pub mod no_cookie_auth_tokens;
     pub mod no_credentials_in_query_params;
     pub mod no_disabled_certificate_validation;

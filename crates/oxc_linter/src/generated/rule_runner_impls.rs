@@ -5819,6 +5819,11 @@ impl RuleRunner for crate::eslint_parity::rules::browser_security::no_allow_arbi
     const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::Run;
 }
 
+impl RuleRunner for crate::eslint_parity::rules::browser_security::no_client_side_auth_logic::NoClientSideAuthLogic {
+    const NODE_TYPES: Option<&AstTypesBitset> = Some(&AstTypesBitset::from_types(&[AstType::ConditionalExpression, AstType::IfStatement]));
+    const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::Run;
+}
+
 impl RuleRunner
     for crate::eslint_parity::rules::browser_security::no_cookie_auth_tokens::NoCookieAuthTokens
 {
