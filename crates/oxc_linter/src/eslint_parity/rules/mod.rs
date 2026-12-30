@@ -12,6 +12,7 @@ pub(crate) mod eslint_react {
     pub mod dom_no_flush_sync;
     pub mod dom_no_hydrate;
     pub mod dom_no_missing_button_type;
+    pub mod dom_no_missing_iframe_sandbox;
     pub mod dom_no_render;
     pub mod dom_no_render_return_value;
     pub mod dom_no_use_form_state;
