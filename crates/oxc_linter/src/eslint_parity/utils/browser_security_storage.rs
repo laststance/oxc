@@ -5,8 +5,6 @@ use std::{borrow::Cow, sync::LazyLock};
 
 use cow_utils::CowUtils;
 use lazy_regex::Regex;
-use rustc_hash::FxHashMap;
-use serde::de::IgnoredAny;
 
 use oxc_ast::{AstKind, ast::*};
 use oxc_syntax::operator::BinaryOperator;
@@ -15,7 +13,7 @@ use super::{
     browser_security::{Member, estree_ancestors, global_object, join_quasis},
     browser_security_scope::{module_binding, resolve_initializer, resolve_string_key},
     estree_nodes::identifier_name,
-    variables::{declarator_of, parameter_function, variable_of},
+    variables::{parameter_function, variable_of},
 };
 
 use crate::{
@@ -45,7 +43,11 @@ pub fn storage_area<'a>(
         let name = identifier.name.as_str();
         return names.contains(&name).then_some(Cow::Borrowed(name));
     };
-    let declarator = declarator_of(variable, ctx)?;
+    // Only the first declaration counts, also for a name with more than one
+    let AstKind::VariableDeclarator(declarator) = ctx.nodes().kind(variable.defs.first()?.node)
+    else {
+        return None;
+    };
     let BindingPattern::ObjectPattern(pattern) = &declarator.id else { return None };
     let init = identifier_name(declarator.init.as_ref()?)?;
     if !matches!(init, "window" | "self" | "globalThis") {
@@ -130,9 +132,8 @@ fn is_jwt_text(value: &str) -> bool {
             decoded.push(char::from((accumulator >> bits).to_le_bytes()[0]));
         }
     }
-    // Only an object passes, as `"alg" in header` asks. A set cannot be read from one.
-    #[expect(clippy::zero_sized_map_values)]
-    let header = serde_json::from_str::<FxHashMap<String, IgnoredAny>>(&decoded);
+    // Only an object passes, as `"alg" in header` asks
+    let header = serde_json::from_str::<serde_json::Map<String, serde_json::Value>>(&decoded);
     header.is_ok_and(|header| header.contains_key("alg"))
 }
 
