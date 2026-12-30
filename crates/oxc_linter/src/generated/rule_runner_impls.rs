@@ -7526,3 +7526,8 @@ impl RuleRunner for crate::eslint_parity::rules::typescript::no_unnecessary_para
     const NODE_TYPES: Option<&AstTypesBitset> = None;
     const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::RunOnce;
 }
+
+impl RuleRunner for crate::eslint_parity::rules::typescript::no_unnecessary_type_constraint::NoUnnecessaryTypeConstraint {
+    const NODE_TYPES: Option<&AstTypesBitset> = Some(&AstTypesBitset::from_types(&[AstType::TSTypeParameter]));
+    const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::Run;
+}

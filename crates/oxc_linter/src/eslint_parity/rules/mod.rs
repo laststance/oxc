@@ -284,4 +284,5 @@ pub(crate) mod typescript {
     pub mod no_non_null_assertion;
     pub mod no_this_alias;
     pub mod no_unnecessary_parameter_property_assignment;
+    pub mod no_unnecessary_type_constraint;
 }

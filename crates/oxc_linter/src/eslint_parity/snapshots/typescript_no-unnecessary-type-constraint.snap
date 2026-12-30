@@ -1,0 +1,35 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+1:15-1:28 Constraining the generic type `T` to `any` does nothing and is unnecessary.
+1:12-1:25 Constraining the generic type `T` to `any` does nothing and is unnecessary.
+1:46-1:65 Constraining the generic type `T` to `unknown` does nothing and is unnecessary.
+1:83-1:111 Constraining the generic type `T` to `any` does nothing and is unnecessary.
+1:127-1:140 Constraining the generic type `T` to `any` does nothing and is unnecessary.
+1:164-1:177 Constraining the generic type `T` to `any` does nothing and is unnecessary.
+1:195-1:208 Constraining the generic type `T` to `any` does nothing and is unnecessary.
+1:226-1:250 Constraining the generic type `T` to `unknown` does nothing and is unnecessary.
+1:18-1:31 Constraining the generic type `U` to `any` does nothing and is unnecessary.
+1:12-1:29 Constraining the generic type `T` to `unknown` does nothing and is unnecessary.
+1:20-1:37 Constraining the generic type `T` to `unknown` does nothing and is unnecessary.
+1:15-1:28 Constraining the generic type `T` to `any` does nothing and is unnecessary.
+1:15-1:28 Constraining the generic type `T` to `any` does nothing and is unnecessary.
+1:30-1:43 Constraining the generic type `U` to `any` does nothing and is unnecessary.
+1:12-1:25 Constraining the generic type `T` to `any` does nothing and is unnecessary.
+1:46-1:67 Constraining the generic type `T` to `unknown` does nothing and is unnecessary.
+1:15-1:32 Constraining the generic type `T` to `unknown` does nothing and is unnecessary.
+3:10-3:27 Constraining the generic type `T` to `unknown` does nothing and is unnecessary.
+1:15-1:28 Constraining the generic type `T` to `any` does nothing and is unnecessary.
+3:10-3:27 Constraining the generic type `T` to `unknown` does nothing and is unnecessary.
+1:15-1:28 Constraining the generic type `T` to `any` does nothing and is unnecessary.
+1:15-1:28 Constraining the generic type `T` to `any` does nothing and is unnecessary.
+1:15-1:28 Constraining the generic type `T` to `any` does nothing and is unnecessary.
+1:11-1:28 Constraining the generic type `T` to `unknown` does nothing and is unnecessary.
+1:15-1:32 Constraining the generic type `T` to `unknown` does nothing and is unnecessary.
+1:15-1:28 Constraining the generic type `T` to `any` does nothing and is unnecessary.
+1:15-1:38 Constraining the generic type `T` to `any` does nothing and is unnecessary.
+1:16-1:33 Constraining the generic type `T` to `unknown` does nothing and is unnecessary.
+1:15-1:28 Constraining the generic type `T` to `any` does nothing and is unnecessary.
+1:15-1:28 Constraining the generic type `T` to `any` does nothing and is unnecessary.
+1:15-1:28 Constraining the generic type `T` to `any` does nothing and is unnecessary.
+1:15-1:28 Constraining the generic type `T` to `any` does nothing and is unnecessary.
