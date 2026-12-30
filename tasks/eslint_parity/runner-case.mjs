@@ -26,7 +26,9 @@ const PLUGIN_NAMES = {
 function pathFor({ filename, language, code, expected }) {
   if (filename) return filename;
   // `expected.typescript` marks a test that names another parser but holds TypeScript
-  if (/typescript/.test(language.parser ?? "") || expected?.typescript) {
+  const typescript = /typescript/.test(language.parser ?? "") || expected?.typescript;
+  // A `.ts` file is a module by default in ESLint. `toRunnerCase` makes Oxc read these as TypeScript.
+  if (typescript && !["script", "commonjs"].includes(language.sourceType)) {
     return language.jsx || /<\/|\/>/.test(code) ? "react.tsx" : "file.ts";
   }
   // ESLint puts a function scope around CommonJS files, and none around scripts
