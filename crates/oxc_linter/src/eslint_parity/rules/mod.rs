@@ -289,6 +289,7 @@ pub(crate) mod eslint_react {
     pub mod no_implicit_children;
     pub mod no_implicit_key;
     pub mod no_implicit_ref;
+    pub mod no_leaked_conditional_rendering;
     pub mod no_missing_component_display_name;
     pub mod no_missing_context_display_name;
     pub mod no_missing_key;
