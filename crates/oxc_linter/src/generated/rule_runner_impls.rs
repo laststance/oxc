@@ -7394,6 +7394,14 @@ impl RuleRunner for crate::eslint_parity::rules::import_x::avoid_barrel_files::A
     const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::RunOnce;
 }
 
+impl RuleRunner
+    for crate::eslint_parity::rules::import_x::avoid_namespace_import::AvoidNamespaceImport
+{
+    const NODE_TYPES: Option<&AstTypesBitset> =
+        Some(&AstTypesBitset::from_types(&[AstType::ImportNamespaceSpecifier]));
+    const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::Run;
+}
+
 impl RuleRunner for crate::eslint_parity::rules::import_x::avoid_re_export_all::AvoidReExportAll {
     const NODE_TYPES: Option<&AstTypesBitset> =
         Some(&AstTypesBitset::from_types(&[AstType::ExportAllDeclaration]));
