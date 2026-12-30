@@ -5,3 +5,6 @@ pub(crate) mod eslint {
     pub mod no_debugger;
     pub mod rest_spread_spacing;
 }
+pub(crate) mod eslint_react {
+    pub mod dom_no_find_dom_node;
+}
