@@ -1,3 +1,4 @@
+use cow_utils::CowUtils;
 use schemars::JsonSchema;
 use serde::Deserialize;
 
@@ -41,6 +42,7 @@ enum Expanded {
 
 #[derive(Debug, Default, Clone, Deserialize, JsonSchema)]
 #[serde(rename_all = "camelCase", default, deny_unknown_fields)]
+#[expect(clippy::struct_field_names, reason = "the original names every option `allow…`")]
 pub struct Config {
     /// Whether to allow direct one-to-one type aliases.
     allow_aliases: Expanded,
@@ -233,7 +235,7 @@ impl NoTypeAlias {
                 };
                 format!("{label} in {composition} types are not allowed.")
             }
-            None => format!("Type {} are not allowed.", label.to_lowercase()),
+            None => format!("Type {} are not allowed.", label.cow_to_lowercase()),
         };
         ctx.diagnostic(OxcDiagnostic::warn(message).with_label(node.span()));
     }
