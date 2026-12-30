@@ -1,0 +1,9 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+1:1-1:14 Use 'namespace' instead of 'module' to declare custom TypeScript modules.
+1:1-1:20 Use 'namespace' instead of 'module' to declare custom TypeScript modules.
+1:28-1:51 Use 'namespace' instead of 'module' to declare custom TypeScript modules.
+1:70-1:86 Use 'namespace' instead of 'module' to declare custom TypeScript modules.
+1:109-1:120 Use 'namespace' instead of 'module' to declare custom TypeScript modules.
+1:1-1:22 Use 'namespace' instead of 'module' to declare custom TypeScript modules.
