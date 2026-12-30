@@ -1,6 +1,6 @@
 use std::cell::OnceCell;
 
-use super::utils::{esquery, scope_manager::ScopeManager};
+use super::utils::{esquery, react::ReactFile, scope_manager::ScopeManager};
 use crate::context::LintContext;
 
 /// Views of one file that ESLint parity rules share. Each is built when a rule first asks for it.
@@ -12,6 +12,7 @@ pub struct FileCache<'a> {
     pub(super) line_starts: OnceCell<Vec<u32>>,
     scopes: OnceCell<ScopeManager<'a>>,
     estree_json: OnceCell<String>,
+    react: OnceCell<ReactFile<'a>>,
 }
 
 impl<'a> FileCache<'a> {
@@ -23,5 +24,10 @@ impl<'a> FileCache<'a> {
     /// The program as ESTree JSON, which `esquery::EsTree` reads.
     pub fn estree_json(&self, ctx: &LintContext<'a>) -> &str {
         self.estree_json.get_or_init(|| esquery::serialize(ctx.nodes().program()))
+    }
+
+    /// The components of the file the way `eslint-plugin-react` detects them.
+    pub fn react(&self, ctx: &LintContext<'a>) -> &ReactFile<'a> {
+        self.react.get_or_init(|| ReactFile::new(ctx, &[]))
     }
 }

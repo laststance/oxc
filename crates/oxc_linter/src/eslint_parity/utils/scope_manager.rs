@@ -237,6 +237,11 @@ impl<'a> ScopeManager<'a> {
             .unwrap_or(Self::GLOBAL)
     }
 
+    /// Every node that opens scopes, with those scopes from the outside in.
+    pub fn nodes_with_scopes(&self) -> impl Iterator<Item = (NodeId, &[ScopeIndex])> {
+        self.scopes_of_node.iter().map(|(node, scopes)| (*node, scopes.as_slice()))
+    }
+
     /// Variables that a node declares, in source order.
     pub fn declared_variables(&self, node: NodeId) -> &[VariableIndex] {
         self.variables_of_node.get(&node).map_or(&[], Vec::as_slice)

@@ -17,7 +17,10 @@ use crate::{
     FrameworkFlags, ModuleRecord, OxlintEnv, OxlintGlobals, OxlintSettings, WEBSITE_BASE_RULES_URL,
     config::{GlobalValue, plugins::plugin_display_name},
     disable_directives::DisableDirectives,
-    eslint_parity::{SourceCode, utils::scope_manager::ScopeManager},
+    eslint_parity::{
+        SourceCode,
+        utils::{react::React, scope_manager::ScopeManager},
+    },
     fixer::{Fix, FixKind, Message, PossibleFixes, RuleFix, RuleFixer},
     frameworks::FrameworkOptions,
     utils::{ReactCompilerResults, build_react_compiler_results},
@@ -152,6 +155,12 @@ impl<'a> LintContext<'a> {
     /// Get the file as ESTree JSON, for `esquery::EsTree`. All rules share one copy per file.
     pub fn estree_json(&self) -> &str {
         self.parent.eslint_parity_cache().estree_json(self)
+    }
+
+    /// Get the React components of the file the way `eslint-plugin-react` detects them, with the
+    /// file as ESTree. All rules share one copy per file.
+    pub fn react(&self) -> React<'_, 'a> {
+        React::new(self.parent.eslint_parity_cache().react(self), self)
     }
 
     /// List of all disable directives in the file being linted.
