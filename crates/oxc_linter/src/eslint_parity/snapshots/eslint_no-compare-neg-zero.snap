@@ -1,0 +1,35 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+1:1-1:9 Do not use the '!==' operator to compare against -0.
+1:1-1:9 Do not use the '===' operator to compare against -0.
+1:11-1:24 Do not use the '!==' operator to compare against -0.
+1:26-1:35 Do not use the '==' operator to compare against -0.
+1:37-1:48 Do not use the '===' operator to compare against -0.
+1:81-1:89 Do not use the '===' operator to compare against -0.
+1:91-1:107 Do not use the '===' operator to compare against -0.
+1:109-1:117 Do not use the '<' operator to compare against -0.
+1:29-1:37 Do not use the '===' operator to compare against -0.
+1:29-1:37 Do not use the '!==' operator to compare against -0.
+1:18-1:26 Do not use the '!==' operator to compare against -0.
+1:1-1:9 Do not use the '==' operator to compare against -0.
+1:1-1:7 Do not use the '>' operator to compare against -0.
+1:1-1:8 Do not use the '<=' operator to compare against -0.
+1:1-1:9 Do not use the '===' operator to compare against -0.
+1:1-1:20 Do not use the '===' operator to compare against -0.
+1:13-1:21 Do not use the '===' operator to compare against -0.
+1:1-1:8 Do not use the '==' operator to compare against -0.
+1:1-1:9 Do not use the '!==' operator to compare against -0.
+1:1-1:8 Do not use the '<=' operator to compare against -0.
+1:1-1:8 Do not use the '>=' operator to compare against -0.
+1:1-1:8 Do not use the '!=' operator to compare against -0.
+1:1-1:9 Do not use the '===' operator to compare against -0.
+1:1-1:14 Do not use the '===' operator to compare against -0.
+1:1-1:8 Do not use the '==' operator to compare against -0.
+1:1-1:7 Do not use the '>' operator to compare against -0.
+1:1-1:8 Do not use the '>=' operator to compare against -0.
+1:1-1:15 Do not use the '===' operator to compare against -0.
+1:1-1:7 Do not use the '<' operator to compare against -0.
+1:5-1:13 Do not use the '!==' operator to compare against -0.
+1:1-1:8 Do not use the '!=' operator to compare against -0.
+1:1-1:7 Do not use the '<' operator to compare against -0.
