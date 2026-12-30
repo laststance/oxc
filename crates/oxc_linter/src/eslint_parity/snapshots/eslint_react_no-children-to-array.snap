@@ -2,9 +2,6 @@
 source: crates/oxc_linter/src/eslint_parity/tests.rs
 ---
 4:25-4:32 Using 'Children.toArray' is uncommon and can lead to fragile code. Use alternatives instead.
-4:25-4:32 Using 'Children.toArray' is uncommon and can lead to fragile code. Use alternatives instead.
-4:31-4:38 Using 'Children.toArray' is uncommon and can lead to fragile code. Use alternatives instead.
-4:31-4:38 Using 'Children.toArray' is uncommon and can lead to fragile code. Use alternatives instead.
 1:10-1:17 Using 'Children.toArray' is uncommon and can lead to fragile code. Use alternatives instead.
 1:107-1:114 Using 'Children.toArray' is uncommon and can lead to fragile code. Use alternatives instead.
 1:164-1:171 Using 'Children.toArray' is uncommon and can lead to fragile code. Use alternatives instead.
@@ -25,3 +22,6 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:394-1:401 Using 'Children.toArray' is uncommon and can lead to fragile code. Use alternatives instead.
 1:437-1:444 Using 'Children.toArray' is uncommon and can lead to fragile code. Use alternatives instead.
 1:477-1:484 Using 'Children.toArray' is uncommon and can lead to fragile code. Use alternatives instead.
+4:25-4:32 Using 'Children.toArray' is uncommon and can lead to fragile code. Use alternatives instead.
+4:31-4:38 Using 'Children.toArray' is uncommon and can lead to fragile code. Use alternatives instead.
+4:31-4:38 Using 'Children.toArray' is uncommon and can lead to fragile code. Use alternatives instead.

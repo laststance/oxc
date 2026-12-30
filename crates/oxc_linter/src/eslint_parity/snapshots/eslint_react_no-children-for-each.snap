@@ -2,8 +2,8 @@
 source: crates/oxc_linter/src/eslint_parity/tests.rs
 ---
 5:12-5:19 Using 'Children.forEach' is uncommon and can lead to fragile code. Use alternatives instead.
+1:585-1:592 Using 'Children.forEach' is uncommon and can lead to fragile code. Use alternatives instead.
 5:12-5:19 Using 'Children.forEach' is uncommon and can lead to fragile code. Use alternatives instead.
 5:18-5:25 Using 'Children.forEach' is uncommon and can lead to fragile code. Use alternatives instead.
 5:18-5:25 Using 'Children.forEach' is uncommon and can lead to fragile code. Use alternatives instead.
-1:585-1:592 Using 'Children.forEach' is uncommon and can lead to fragile code. Use alternatives instead.
 1:380-1:387 Using 'Children.forEach' is uncommon and can lead to fragile code. Use alternatives instead.

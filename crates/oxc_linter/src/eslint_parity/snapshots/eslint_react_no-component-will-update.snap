@@ -3,7 +3,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 ---
 5:3-5:27 [Deprecated] Use 'UNSAFE_componentWillUpdate' instead.
 5:3-5:27 [Deprecated] Use 'UNSAFE_componentWillUpdate' instead.
-5:3-5:27 [Deprecated] Use 'UNSAFE_componentWillUpdate' instead.
-5:3-5:27 [Deprecated] Use 'UNSAFE_componentWillUpdate' instead.
 1:121-1:147 [Deprecated] Use 'UNSAFE_componentWillUpdate' instead.
 3:29-3:57 [Deprecated] Use 'UNSAFE_componentWillUpdate' instead.
+5:3-5:27 [Deprecated] Use 'UNSAFE_componentWillUpdate' instead.
+5:3-5:27 [Deprecated] Use 'UNSAFE_componentWillUpdate' instead.

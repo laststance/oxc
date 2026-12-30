@@ -3,23 +3,6 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 ---
 2:10-2:27 Don't use named imports of 'captureOwnerStack' in files that are bundled for development and production. Use a namespace import instead.
 4:20-4:53 Don't call 'captureOwnerStack' directly. Use 'if (process.env.NODE_ENV !== "production") {...}' to conditionally access it.
-4:20-4:52 Don't call 'captureOwnerStack' directly. Use 'if (process.env.NODE_ENV !== "production") {...}' to conditionally access it.
-2:10-2:27 Don't use named imports of 'captureOwnerStack' in files that are bundled for development and production. Use a namespace import instead.
-2:10-2:27 Don't use named imports of 'captureOwnerStack' in files that are bundled for development and production. Use a namespace import instead.
-4:20-4:40 Don't call 'captureOwnerStack' directly. Use 'if (process.env.NODE_ENV !== "production") {...}' to conditionally access it.
-2:10-2:27 Don't use named imports of 'captureOwnerStack' in files that are bundled for development and production. Use a namespace import instead.
-4:20-4:48 Don't call 'captureOwnerStack' directly. Use 'if (process.env.NODE_ENV !== "production") {...}' to conditionally access it.
-1:10-1:27 Don't use named imports of 'captureOwnerStack' in files that are bundled for development and production. Use a namespace import instead.
-4:20-4:47 Don't call 'captureOwnerStack' directly. Use 'if (process.env.NODE_ENV !== "production") {...}' to conditionally access it.
-2:10-2:27 Don't use named imports of 'captureOwnerStack' in files that are bundled for development and production. Use a namespace import instead.
-4:20-4:39 Don't call 'captureOwnerStack' directly. Use 'if (process.env.NODE_ENV !== "production") {...}' to conditionally access it.
-4:20-4:54 Don't call 'captureOwnerStack' directly. Use 'if (process.env.NODE_ENV !== "production") {...}' to conditionally access it.
-4:20-4:46 Don't call 'captureOwnerStack' directly. Use 'if (process.env.NODE_ENV !== "production") {...}' to conditionally access it.
-4:20-4:45 Don't call 'captureOwnerStack' directly. Use 'if (process.env.NODE_ENV !== "production") {...}' to conditionally access it.
-4:20-4:46 Don't call 'captureOwnerStack' directly. Use 'if (process.env.NODE_ENV !== "production") {...}' to conditionally access it.
-1:10-1:27 Don't use named imports of 'captureOwnerStack' in files that are bundled for development and production. Use a namespace import instead.
-2:10-2:27 Don't use named imports of 'captureOwnerStack' in files that are bundled for development and production. Use a namespace import instead.
-4:20-4:48 Don't call 'captureOwnerStack' directly. Use 'if (process.env.NODE_ENV !== "production") {...}' to conditionally access it.
 1:10-1:27 Don't use named imports of 'captureOwnerStack' in files that are bundled for development and production. Use a namespace import instead.
 1:29-1:51 Don't use named imports of 'captureOwnerStack' in files that are bundled for development and production. Use a namespace import instead.
 1:79-1:106 Don't use named imports of 'captureOwnerStack' in files that are bundled for development and production. Use a namespace import instead.
@@ -39,4 +22,21 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:1545-1:1564 Don't call 'captureOwnerStack' directly. Use 'if (process.env.NODE_ENV !== "production") {...}' to conditionally access it.
 1:1601-1:1620 Don't call 'captureOwnerStack' directly. Use 'if (process.env.NODE_ENV !== "production") {...}' to conditionally access it.
 1:1673-1:1692 Don't call 'captureOwnerStack' directly. Use 'if (process.env.NODE_ENV !== "production") {...}' to conditionally access it.
+4:20-4:52 Don't call 'captureOwnerStack' directly. Use 'if (process.env.NODE_ENV !== "production") {...}' to conditionally access it.
+2:10-2:27 Don't use named imports of 'captureOwnerStack' in files that are bundled for development and production. Use a namespace import instead.
 1:10-1:27 Don't use named imports of 'captureOwnerStack' in files that are bundled for development and production. Use a namespace import instead.
+2:10-2:27 Don't use named imports of 'captureOwnerStack' in files that are bundled for development and production. Use a namespace import instead.
+4:20-4:40 Don't call 'captureOwnerStack' directly. Use 'if (process.env.NODE_ENV !== "production") {...}' to conditionally access it.
+2:10-2:27 Don't use named imports of 'captureOwnerStack' in files that are bundled for development and production. Use a namespace import instead.
+4:20-4:48 Don't call 'captureOwnerStack' directly. Use 'if (process.env.NODE_ENV !== "production") {...}' to conditionally access it.
+1:10-1:27 Don't use named imports of 'captureOwnerStack' in files that are bundled for development and production. Use a namespace import instead.
+4:20-4:47 Don't call 'captureOwnerStack' directly. Use 'if (process.env.NODE_ENV !== "production") {...}' to conditionally access it.
+2:10-2:27 Don't use named imports of 'captureOwnerStack' in files that are bundled for development and production. Use a namespace import instead.
+4:20-4:39 Don't call 'captureOwnerStack' directly. Use 'if (process.env.NODE_ENV !== "production") {...}' to conditionally access it.
+4:20-4:54 Don't call 'captureOwnerStack' directly. Use 'if (process.env.NODE_ENV !== "production") {...}' to conditionally access it.
+4:20-4:46 Don't call 'captureOwnerStack' directly. Use 'if (process.env.NODE_ENV !== "production") {...}' to conditionally access it.
+4:20-4:45 Don't call 'captureOwnerStack' directly. Use 'if (process.env.NODE_ENV !== "production") {...}' to conditionally access it.
+4:20-4:46 Don't call 'captureOwnerStack' directly. Use 'if (process.env.NODE_ENV !== "production") {...}' to conditionally access it.
+1:10-1:27 Don't use named imports of 'captureOwnerStack' in files that are bundled for development and production. Use a namespace import instead.
+2:10-2:27 Don't use named imports of 'captureOwnerStack' in files that are bundled for development and production. Use a namespace import instead.
+4:20-4:48 Don't call 'captureOwnerStack' directly. Use 'if (process.env.NODE_ENV !== "production") {...}' to conditionally access it.

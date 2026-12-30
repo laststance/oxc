@@ -2,22 +2,22 @@
 source: crates/oxc_linter/src/eslint_parity/tests.rs
 ---
 1:1-1:48 In React 19, you can render '<Context>' as a provider instead of '<Context.Provider>'.
-1:1-1:21 In React 19, you can render '<Context>' as a provider instead of '<Context.Provider>'.
-1:1-1:55 In React 19, you can render '<Context>' as a provider instead of '<Context.Provider>'.
+1:48-1:70 In React 19, you can render '<Context>' as a provider instead of '<Context.Provider>'.
+1:48-1:70 In React 19, you can render '<Context>' as a provider instead of '<Context.Provider>'.
+1:48-1:70 In React 19, you can render '<Context>' as a provider instead of '<Context.Provider>'.
 1:11-1:74 In React 19, you can render '<Context>' as a provider instead of '<Context.Provider>'.
 1:80-1:101 In React 19, you can render '<Context>' as a provider instead of '<Context.Provider>'.
 1:107-1:148 In React 19, you can render '<Context>' as a provider instead of '<Context.Provider>'.
 1:154-1:199 In React 19, you can render '<Context>' as a provider instead of '<Context.Provider>'.
+1:48-1:70 In React 19, you can render '<Context>' as a provider instead of '<Context.Provider>'.
 1:11-1:37 In React 19, you can render '<Context>' as a provider instead of '<Context.Provider>'.
 1:43-1:86 In React 19, you can render '<Context>' as a provider instead of '<Context.Provider>'.
 1:92-1:156 In React 19, you can render '<Context>' as a provider instead of '<Context.Provider>'.
 1:110-1:137 In React 19, you can render '<Context>' as a provider instead of '<Context.Provider>'.
 1:200-1:242 In React 19, you can render '<Context>' as a provider instead of '<Context.Provider>'.
+1:1-1:21 In React 19, you can render '<Context>' as a provider instead of '<Context.Provider>'.
 1:48-1:70 In React 19, you can render '<Context>' as a provider instead of '<Context.Provider>'.
 1:48-1:70 In React 19, you can render '<Context>' as a provider instead of '<Context.Provider>'.
 1:48-1:70 In React 19, you can render '<Context>' as a provider instead of '<Context.Provider>'.
-1:48-1:70 In React 19, you can render '<Context>' as a provider instead of '<Context.Provider>'.
-1:48-1:70 In React 19, you can render '<Context>' as a provider instead of '<Context.Provider>'.
-1:48-1:70 In React 19, you can render '<Context>' as a provider instead of '<Context.Provider>'.
-1:48-1:70 In React 19, you can render '<Context>' as a provider instead of '<Context.Provider>'.
+1:1-1:55 In React 19, you can render '<Context>' as a provider instead of '<Context.Provider>'.
 1:48-1:70 In React 19, you can render '<Context>' as a provider instead of '<Context.Provider>'.

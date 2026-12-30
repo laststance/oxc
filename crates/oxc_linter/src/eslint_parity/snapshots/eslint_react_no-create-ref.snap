@@ -12,10 +12,10 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 4:15-4:32 Use 'useRef' instead of 'createRef' in function components and Hooks.
 4:15-4:26 Use 'useRef' instead of 'createRef' in function components and Hooks.
 4:15-4:26 Use 'useRef' instead of 'createRef' in function components and Hooks.
-5:15-5:26 Use 'useRef' instead of 'createRef' in function components and Hooks.
-4:15-4:26 Use 'useRef' instead of 'createRef' in function components and Hooks.
-5:12-5:23 Use 'useRef' instead of 'createRef' in function components and Hooks.
 3:16-3:35 Use 'useRef' instead of 'createRef' in function components and Hooks.
 3:37-3:55 Use 'useRef' instead of 'createRef' in function components and Hooks.
 3:57-3:75 Use 'useRef' instead of 'createRef' in function components and Hooks.
 3:77-3:98 Use 'useRef' instead of 'createRef' in function components and Hooks.
+5:15-5:26 Use 'useRef' instead of 'createRef' in function components and Hooks.
+4:15-4:26 Use 'useRef' instead of 'createRef' in function components and Hooks.
+5:12-5:23 Use 'useRef' instead of 'createRef' in function components and Hooks.

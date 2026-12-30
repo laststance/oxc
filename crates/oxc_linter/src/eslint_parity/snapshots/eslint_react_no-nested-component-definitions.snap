@@ -1,22 +1,45 @@
 ---
 source: crates/oxc_linter/src/eslint_parity/tests.rs
 ---
+1:258-1:328 Do not nest component definitions inside other components or props. Move it to the top level.
 2:59-2:77 Do not nest component definitions inside other components or props. Move it to the top level.
 2:13-2:31 Do not nest component definitions inside other components or props. Move it to the top level.
 3:18-3:36 Do not nest component definitions inside other components or props. Move it to the top level.
 4:25-4:43 Do not nest component definitions inside other components or props. Move it to the top level.
 3:42-3:55 Do not nest component definitions inside other components or props. Move it to the top level or pass it as a prop.
 2:3-6:4 Do not nest component definitions inside other components or props. Move it to the top level.
+2:75-2:101 Do not nest component definitions inside other components or props. Move it to the top level.
+2:102-2:132 Do not nest component definitions inside other components or props. Move it to the top level.
+2:133-2:166 Do not nest component definitions inside other components or props. Move it to the top level.
+2:201-2:237 Do not nest component definitions inside other components or props. Move it to the top level.
+2:278-2:311 Do not nest component definitions inside other components or props. Move it to the top level.
+2:312-2:354 Do not nest component definitions inside other components or props. Move it to the top level.
+2:355-2:386 Do not nest component definitions inside other components or props. Move it to the top level.
 3:5-5:6 Do not nest component definitions inside other components or props. Move it to the top level.
 3:5-5:6 Do not nest component definitions inside other components or props. Move it to the top level.
 3:18-12:6 Do not nest component definitions inside other components or props. Move it to the top level.
+1:54-1:64 Do not nest component definitions inside other components or props. Move it to the top level.
+1:108-1:118 Do not nest component definitions inside other components or props. Move it to the top level.
+1:139-1:149 Do not nest component definitions inside other components or props. Move it to the top level.
+1:151-1:179 Do not nest component definitions inside other components or props. Move it to the top level.
+1:197-1:225 Do not nest component definitions inside other components or props. Move it to the top level.
+1:247-1:275 Do not nest component definitions inside other components or props. Move it to the top level.
+1:291-1:319 Do not nest component definitions inside other components or props. Move it to the top level.
+1:338-1:366 Do not nest component definitions inside other components or props. Move it to the top level.
+3:104-3:114 Do not nest component definitions inside other components or props. Move it to the top level.
 3:5-7:6 Do not nest component definitions inside other components or props. Move it to the top level.
 2:3-4:4 Do not nest component definitions inside other components or props. Move it to the top level.
 2:43-4:4 Do not nest component definitions inside other components or props. Move it to the top level.
 2:46-4:4 Do not nest component definitions inside other components or props. Move it to the top level.
 2:3-4:4 Do not nest component definitions inside other components or props. Move it to the top level.
+1:86-1:96 Do not nest component definitions inside other components or props. Move it to the top level or pass it as a prop.
+1:109-1:119 Do not nest component definitions inside other components or props. Move it to the top level or pass it as a prop.
+1:173-1:183 Do not nest component definitions inside other components or props. Move it to the top level.
+1:233-1:253 Do not nest component definitions inside other components or props. Move it to the top level.
 2:76-2:94 Do not nest component definitions inside other components or props. Move it to the top level.
 2:3-4:4 Do not nest component definitions inside other components or props. Move it to the top level.
+1:49-1:74 Do not nest component definitions inside other components or props. Move it to the top level.
+1:411-1:436 Do not nest component definitions inside other components or props. Move it to the top level.
 3:42-5:6 Do not nest component definitions inside other components or props. Move it to the top level.
 2:26-6:4 Do not nest component definitions inside other components or props. Move it to the top level.
 2:43-4:4 Do not nest component definitions inside other components or props. Move it to the top level.
@@ -37,21 +60,11 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 2:3-4:4 Do not nest component definitions inside other components or props. Move it to the top level.
 3:18-5:6 Do not nest component definitions inside other components or props. Move it to the top level.
 3:45-5:6 Do not nest component definitions inside other components or props. Move it to the top level.
+1:49-1:100 Do not nest component definitions inside other components or props. Move it to the top level.
 2:3-4:4 Do not nest component definitions inside other components or props. Move it to the top level.
 7:13-9:6 Do not nest component definitions inside other components or props. Move it to the top level or pass it as a prop.
 2:53-2:66 Do not nest component definitions inside other components or props. Move it to the top level.
 2:3-6:4 Do not nest component definitions inside other components or props. Move it to the top level.
-2:67-2:85 Do not nest component definitions inside other components or props. Move it to the top level.
-2:36-2:49 Do not nest component definitions inside other components or props. Move it to the top level.
-3:26-6:4 Do not nest component definitions inside other components or props. Move it to the top level.
-3:49-3:62 Do not nest component definitions inside other components or props. Move it to the top level.
-2:44-2:62 Do not nest component definitions inside other components or props. Move it to the top level.
-2:65-2:83 Do not nest component definitions inside other components or props. Move it to the top level.
-10:7-12:8 Do not nest component definitions inside other components or props. Move it to the top level.
-3:5-3:43 Do not nest component definitions inside other components or props. Move it to the top level.
-3:5-5:6 Do not nest component definitions inside other components or props. Move it to the top level.
-1:258-1:328 Do not nest component definitions inside other components or props. Move it to the top level.
-1:49-1:100 Do not nest component definitions inside other components or props. Move it to the top level.
 1:30-1:40 Do not nest component definitions inside other components or props. Move it to the top level.
 1:79-1:89 Do not nest component definitions inside other components or props. Move it to the top level.
 1:114-1:124 Do not nest component definitions inside other components or props. Move it to the top level.
@@ -61,30 +74,17 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:297-1:315 Do not nest component definitions inside other components or props. Move it to the top level or pass it as a prop.
 1:319-1:373 Do not nest component definitions inside other components or props. Move it to the top level.
 1:384-1:410 Do not nest component definitions inside other components or props. Move it to the top level.
-1:86-1:96 Do not nest component definitions inside other components or props. Move it to the top level or pass it as a prop.
-1:109-1:119 Do not nest component definitions inside other components or props. Move it to the top level or pass it as a prop.
-1:173-1:183 Do not nest component definitions inside other components or props. Move it to the top level.
-1:25-1:35 Do not nest component definitions inside other components or props. Move it to the top level or pass it as a prop.
-3:26-3:36 Do not nest component definitions inside other components or props. Move it to the top level or pass it as a prop.
-2:75-2:101 Do not nest component definitions inside other components or props. Move it to the top level.
-2:102-2:132 Do not nest component definitions inside other components or props. Move it to the top level.
-2:133-2:166 Do not nest component definitions inside other components or props. Move it to the top level.
-2:201-2:237 Do not nest component definitions inside other components or props. Move it to the top level.
-2:278-2:311 Do not nest component definitions inside other components or props. Move it to the top level.
-2:312-2:354 Do not nest component definitions inside other components or props. Move it to the top level.
-2:355-2:386 Do not nest component definitions inside other components or props. Move it to the top level.
-1:49-1:74 Do not nest component definitions inside other components or props. Move it to the top level.
-1:411-1:436 Do not nest component definitions inside other components or props. Move it to the top level.
+2:67-2:85 Do not nest component definitions inside other components or props. Move it to the top level.
+2:36-2:49 Do not nest component definitions inside other components or props. Move it to the top level.
+3:26-6:4 Do not nest component definitions inside other components or props. Move it to the top level.
+3:49-3:62 Do not nest component definitions inside other components or props. Move it to the top level.
 1:44-1:77 Do not nest component definitions inside other components or props. Move it to the top level.
 1:78-1:123 Do not nest component definitions inside other components or props. Move it to the top level.
 1:147-1:175 Do not nest component definitions inside other components or props. Move it to the top level.
-1:233-1:253 Do not nest component definitions inside other components or props. Move it to the top level.
-1:54-1:64 Do not nest component definitions inside other components or props. Move it to the top level.
-1:108-1:118 Do not nest component definitions inside other components or props. Move it to the top level.
-1:139-1:149 Do not nest component definitions inside other components or props. Move it to the top level.
-1:151-1:179 Do not nest component definitions inside other components or props. Move it to the top level.
-1:197-1:225 Do not nest component definitions inside other components or props. Move it to the top level.
-1:247-1:275 Do not nest component definitions inside other components or props. Move it to the top level.
-1:291-1:319 Do not nest component definitions inside other components or props. Move it to the top level.
-1:338-1:366 Do not nest component definitions inside other components or props. Move it to the top level.
-3:104-3:114 Do not nest component definitions inside other components or props. Move it to the top level.
+1:25-1:35 Do not nest component definitions inside other components or props. Move it to the top level or pass it as a prop.
+3:26-3:36 Do not nest component definitions inside other components or props. Move it to the top level or pass it as a prop.
+2:44-2:62 Do not nest component definitions inside other components or props. Move it to the top level.
+2:65-2:83 Do not nest component definitions inside other components or props. Move it to the top level.
+10:7-12:8 Do not nest component definitions inside other components or props. Move it to the top level.
+3:5-3:43 Do not nest component definitions inside other components or props. Move it to the top level.
+3:5-5:6 Do not nest component definitions inside other components or props. Move it to the top level.
