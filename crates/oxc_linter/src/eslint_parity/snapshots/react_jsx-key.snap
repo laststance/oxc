@@ -1,0 +1,121 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+1:18-1:25 Missing "key" prop for element in array
+4:19-4:34 `key` prop must be unique
+5:19-5:34 `key` prop must be unique
+1:36-1:43 Missing "key" prop for element in iterator
+1:2-1:18 Missing "key" prop for element in array
+9:26-9:43 Missing "key" prop for element in iterator
+11:26-11:37 Missing "key" prop for element in iterator
+13:26-13:37 Missing "key" prop for element in iterator
+16:24-16:31 Missing "key" prop for element in iterator
+1:36-1:43 Missing "key" prop for element in iterator
+8:38-8:55 Missing "key" prop for element in iterator
+9:43-9:50 Missing "key" prop for element in iterator
+10:29-10:36 Missing "key" prop for element in iterator
+9:26-9:43 Missing "key" prop for element in iterator
+12:24-12:31 Missing "key" prop for element in iterator
+1:25-1:38 Missing "key" prop for element in iterator
+7:30-7:57 `key` prop must be placed before any `{...spread}, to avoid conflicting with React’s new JSX transform: https://reactjs.org/blog/2020/09/22/introducing-the-new-jsx-transform.html`
+1:1-1:89 `key` prop must be placed before any `{...spread}, to avoid conflicting with React’s new JSX transform: https://reactjs.org/blog/2020/09/22/introducing-the-new-jsx-transform.html`
+1:5-1:12 `key` prop must be unique
+1:19-1:26 `key` prop must be unique
+1:33-1:36 `key` prop must be unique
+1:43-1:46 `key` prop must be unique
+1:50-1:54 Missing "key" prop for element in array
+1:83-1:88 Missing "key" prop for element in array. Shorthand fragment syntax does not support providing keys. Use React.Fragment instead
+9:26-9:43 Missing "key" prop for element in iterator
+12:24-12:31 Missing "key" prop for element in iterator
+1:2-1:7 Missing "key" prop for element in array. Shorthand fragment syntax does not support providing keys. Use Act.Frag instead
+1:18-1:25 Missing "key" prop for element in array
+1:29-1:36 Missing "key" prop for element in iterator
+3:17-3:32 `key` prop must be unique
+4:17-4:32 `key` prop must be unique
+1:21-1:39 Missing "key" prop for element in iterator
+1:2-1:18 Missing "key" prop for element in array
+1:1-1:56 `key` prop must be placed before any `{...spread}, to avoid conflicting with React’s new JSX transform: https://reactjs.org/blog/2020/09/22/introducing-the-new-jsx-transform.html`
+1:1-1:56 `key` prop must be placed before any `{...spread}, to avoid conflicting with React’s new JSX transform: https://reactjs.org/blog/2020/09/22/introducing-the-new-jsx-transform.html`
+1:1-1:56 `key` prop must be placed before any `{...spread}, to avoid conflicting with React’s new JSX transform: https://reactjs.org/blog/2020/09/22/introducing-the-new-jsx-transform.html`
+1:7-1:14 `key` prop must be unique
+1:19-1:26 `key` prop must be unique
+8:38-8:55 Missing "key" prop for element in iterator
+9:43-9:50 Missing "key" prop for element in iterator
+10:29-10:36 Missing "key" prop for element in iterator
+7:30-7:57 `key` prop must be placed before any `{...spread}, to avoid conflicting with React’s new JSX transform: https://reactjs.org/blog/2020/09/22/introducing-the-new-jsx-transform.html`
+1:24-1:37 Missing "key" prop for element in iterator
+1:2-1:7 Missing "key" prop for element in array. Shorthand fragment syntax does not support providing keys. Use Act.Frag instead
+4:19-4:34 `key` prop must be unique
+5:19-5:34 `key` prop must be unique
+1:29-1:36 Missing "key" prop for element in iterator
+1:25-1:38 Missing "key" prop for element in iterator
+1:48-1:66 Missing "key" prop for element in iterator
+1:20-1:28 Missing "key" prop for element in iterator. Shorthand fragment syntax does not support providing keys. Use Act.Frag instead
+1:38-1:45 Missing "key" prop for element in iterator
+9:26-9:43 Missing "key" prop for element in iterator
+12:24-12:31 Missing "key" prop for element in iterator
+1:38-1:45 Missing "key" prop for element in iterator
+1:20-1:28 Missing "key" prop for element in iterator. Shorthand fragment syntax does not support providing keys. Use Act.Frag instead
+1:12-1:16 Missing "key" prop for element in iterator
+1:35-1:39 Missing "key" prop for element in iterator
+1:57-1:61 Missing "key" prop for element in iterator
+1:64-1:69 Missing "key" prop for element in iterator. Shorthand fragment syntax does not support providing keys. Use React.Fragment instead
+1:108-1:112 Missing "key" prop for element in iterator
+1:134-1:138 Missing "key" prop for element in iterator
+1:208-1:212 Missing "key" prop for element in iterator
+1:227-1:231 Missing "key" prop for element in iterator
+1:246-1:250 Missing "key" prop for element in iterator
+1:265-1:284 `key` prop must be placed before any `{...spread}, to avoid conflicting with React’s new JSX transform: https://reactjs.org/blog/2020/09/22/introducing-the-new-jsx-transform.html`
+1:44-1:51 Missing "key" prop for element in iterator
+1:48-1:66 Missing "key" prop for element in iterator
+1:44-1:51 Missing "key" prop for element in iterator
+1:25-1:38 Missing "key" prop for element in iterator
+1:44-1:51 Missing "key" prop for element in iterator
+1:1-1:40 `key` prop must be placed before any `{...spread}, to avoid conflicting with React’s new JSX transform: https://reactjs.org/blog/2020/09/22/introducing-the-new-jsx-transform.html`
+1:2-1:9 Missing "key" prop for element in array
+1:1-1:40 `key` prop must be placed before any `{...spread}, to avoid conflicting with React’s new JSX transform: https://reactjs.org/blog/2020/09/22/introducing-the-new-jsx-transform.html`
+1:48-1:66 Missing "key" prop for element in iterator
+1:24-1:37 Missing "key" prop for element in iterator
+1:1-1:40 `key` prop must be placed before any `{...spread}, to avoid conflicting with React’s new JSX transform: https://reactjs.org/blog/2020/09/22/introducing-the-new-jsx-transform.html`
+1:20-1:27 Missing "key" prop for element in iterator
+3:17-3:32 `key` prop must be unique
+4:17-4:32 `key` prop must be unique
+1:2-1:7 Missing "key" prop for element in array. Shorthand fragment syntax does not support providing keys. Use Act.Frag instead
+1:29-1:36 Missing "key" prop for element in iterator
+9:26-9:43 Missing "key" prop for element in iterator
+11:26-11:37 Missing "key" prop for element in iterator
+13:26-13:37 Missing "key" prop for element in iterator
+16:24-16:31 Missing "key" prop for element in iterator
+1:1-1:40 `key` prop must be placed before any `{...spread}, to avoid conflicting with React’s new JSX transform: https://reactjs.org/blog/2020/09/22/introducing-the-new-jsx-transform.html`
+1:18-1:25 Missing "key" prop for element in array
+1:20-1:27 Missing "key" prop for element in iterator
+1:2-1:9 Missing "key" prop for element in array
+1:29-1:36 Missing "key" prop for element in iterator
+1:29-1:36 Missing "key" prop for element in iterator
+1:20-1:27 Missing "key" prop for element in iterator
+1:2-1:18 Missing "key" prop for element in array
+1:2-1:9 Missing "key" prop for element in array
+1:61-1:65 Missing "key" prop for element in array
+1:121-1:125 Missing "key" prop for element in iterator
+1:1-1:40 `key` prop must be placed before any `{...spread}, to avoid conflicting with React’s new JSX transform: https://reactjs.org/blog/2020/09/22/introducing-the-new-jsx-transform.html`
+1:20-1:28 Missing "key" prop for element in iterator. Shorthand fragment syntax does not support providing keys. Use Act.Frag instead
+1:29-1:36 Missing "key" prop for element in iterator
+7:30-7:57 `key` prop must be placed before any `{...spread}, to avoid conflicting with React’s new JSX transform: https://reactjs.org/blog/2020/09/22/introducing-the-new-jsx-transform.html`
+3:17-3:32 `key` prop must be unique
+4:17-4:32 `key` prop must be unique
+1:21-1:39 Missing "key" prop for element in iterator
+1:38-1:45 Missing "key" prop for element in iterator
+1:1-1:40 `key` prop must be placed before any `{...spread}, to avoid conflicting with React’s new JSX transform: https://reactjs.org/blog/2020/09/22/introducing-the-new-jsx-transform.html`
+9:26-9:43 Missing "key" prop for element in iterator
+11:26-11:37 Missing "key" prop for element in iterator
+13:26-13:37 Missing "key" prop for element in iterator
+16:24-16:31 Missing "key" prop for element in iterator
+1:24-1:37 Missing "key" prop for element in iterator
+8:38-8:55 Missing "key" prop for element in iterator
+9:43-9:50 Missing "key" prop for element in iterator
+10:29-10:36 Missing "key" prop for element in iterator
+4:19-4:34 `key` prop must be unique
+5:19-5:34 `key` prop must be unique
+1:36-1:43 Missing "key" prop for element in iterator
+1:21-1:44 Missing "key" prop for element in iterator
+1:21-1:44 Missing "key" prop for element in iterator

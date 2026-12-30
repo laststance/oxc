@@ -212,7 +212,11 @@ fn apply(code: &str, places: &Places, change: &Change, others: &[Seed]) -> Optio
             let span = *pick(&places.expressions, place)?;
             let text = span.source_text(code);
             // TypeScript 6 and 7 give `let x = ([])` another type, see KNOWN-DIFFERENCES.md
-            if text == "[]" && others[0].runner.typed.is_some() {
+            let is_empty_array = text.starts_with('[')
+                && Parser::new(&Allocator::default(), text, SourceType::ts())
+                    .parse_expression()
+                    .is_ok_and(|it| matches!(it, Expression::ArrayExpression(it) if it.elements.is_empty()));
+            if is_empty_array && others[0].runner.typed.is_some() {
                 return None;
             }
             replace(code, span, &format!("({text})"))
@@ -307,7 +311,10 @@ fn apply(code: &str, places: &Places, change: &Change, others: &[Seed]) -> Optio
 fn build(seeds: &[Seed], seed: &Index, options: &Index, changes: &[Change]) -> (Case, Value) {
     let seed = seed.get(seeds);
     let mut source_type = SourceType::from_path(&seed.runner.path).unwrap_or_default();
-    if seed.runner.typescript {
+    // The pass with types reads a `.js` file as JavaScript, so a type in it stops the lint run there.
+    // Such a program never gets one.
+    let is_typed_javascript = seed.runner.typed.is_some() && source_type.is_javascript();
+    if seed.runner.typescript && !is_typed_javascript {
         source_type = source_type.with_typescript(true);
     }
     // `eslintParity` reads such a file as a module. A guess here would offer `await` as a name to shadow.

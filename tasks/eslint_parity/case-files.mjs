@@ -41,7 +41,8 @@ export const withRealPaths = (value, folder) => JSON.parse(JSON.stringify(value)
 export function ignoresCasing({ code, filename }, folder) {
   const start = dirname(resolve(folder, filename ?? "file.js"));
   return Array.from(withRealPaths(code, folder).matchAll(/["'`]([./][^"'`\n]*)["'`]/g), ([, specifier]) => resolve(start, specifier)).some((path) => {
-    for (let current = path; current !== dirname(current); current = dirname(current)) {
+    // Outside of the folder, `/users/1` in a URL would look like `/Users` of a Mac
+    for (let current = path; current.startsWith(`${folder}/`); current = dirname(current)) {
       const names = existsSync(dirname(current)) ? readdirSync(dirname(current)) : [];
       const spellings = names.flatMap((name) => [name, name.replace(/\.[^.]+$/, "")]);
       const isSame = (name) => name.toLowerCase() === basename(current).toLowerCase();

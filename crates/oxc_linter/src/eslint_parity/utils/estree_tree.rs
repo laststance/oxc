@@ -73,6 +73,44 @@ impl EstreeTree {
         }
     }
 
+    /// Number of nodes. A parent has a lower index than its children.
+    pub fn len(&self) -> EstreeId {
+        EstreeId::try_from(self.nodes.len()).unwrap_or(EstreeId::MAX)
+    }
+
+    pub fn root(&self) -> EstreeId {
+        self.root
+    }
+
+    /// Adds the child nodes in the order of the fields. Plain objects do not count.
+    ///
+    /// It needs no list of its own, for a walk through the whole file.
+    ///
+    /// @param `last` - Field that comes behind all others.
+    pub fn push_children(&self, node: EstreeId, last: Option<&str>, children: &mut Vec<EstreeId>) {
+        let mut push = |value: &Value| {
+            let values = match value {
+                Value::Node(_) => std::slice::from_ref(value),
+                _ => self.items(*value),
+            };
+            for value in values {
+                if let Value::Node(child) = value
+                    && !self.r#type(*child).is_empty()
+                {
+                    children.push(*child);
+                }
+            }
+        };
+        for (key, value) in self.fields(node) {
+            if last != Some(*key) {
+                push(value);
+            }
+        }
+        if let Some(value) = last.and_then(|last| self.field(node, last)) {
+            push(&value);
+        }
+    }
+
     /// ESTree name of the node type, for example `Property`.
     pub fn r#type(&self, node: EstreeId) -> &str {
         let (start, end) = self.nodes[node as usize].r#type;

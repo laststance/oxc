@@ -4,8 +4,6 @@
 //! `exhaustive-deps` without a change, and as `unstable-exhaustive-deps` with more options and a few
 //! fixes. All of them call [`check`].
 
-#![allow(dead_code, reason = "`unstable-exhaustive-deps` comes in its own commit")]
-
 use std::{borrow::Cow, cmp::Ordering};
 
 use indexmap::IndexMap;
@@ -26,7 +24,6 @@ use crate::{
     eslint_parity::{
         source_code::count_line_breaks,
         utils::{
-            ecma_regex::EcmaRegex,
             eslint_react::{
                 argument_kind, callee_name, expression_kind, identifier_name, is_function,
                 member_object, parent, text_of, unwrap_expression,
@@ -47,7 +44,6 @@ type NameSet = indexmap::IndexSet<String, FxBuildHasher>;
 /// Options of all three rules.
 #[derive(Debug, Default, Clone)]
 pub struct Options {
-    pub additional_hooks: Option<EcmaRegex>,
     pub enable_dangerous_autofix: bool,
     pub auto_dependencies_hooks: Vec<String>,
     pub require_explicit_effect_deps: bool,
@@ -75,11 +71,15 @@ pub enum StableResult {
 ///
 /// `react/exhaustive-deps`, `eslint_react/exhaustive-deps` and
 /// `eslint_react/unstable-exhaustive-deps` call it once per file.
-pub fn check(ctx: &LintContext<'_>, options: &Options) {
+///
+/// @param `is_additional_hook` - Tests a name against the pattern for more Hooks. The packages read
+/// it from different settings.
+pub fn check(ctx: &LintContext<'_>, options: &Options, is_additional_hook: &dyn Fn(&str) -> bool) {
     let mut checker = Checker {
         ctx,
         nodes: ctx.nodes(),
         options,
+        is_additional_hook,
         setters: FxHashMap::default(),
         state_values: FxHashSet::default(),
         effect_events: FxHashSet::default(),
@@ -150,6 +150,7 @@ struct Checker<'c, 'a> {
     ctx: &'c LintContext<'a>,
     nodes: &'c AstNodes<'a>,
     options: &'c Options,
+    is_additional_hook: &'c dyn Fn(&str) -> bool,
     /// Identifiers of setters, with the state that they set.
     setters: FxHashMap<NodeId, StateName<'a>>,
     /// Identifiers that read a state.
@@ -530,8 +531,7 @@ impl<'c, 'a> Checker<'c, 'a> {
             "useImperativeHandle" => Some(1),
             name => {
                 let is_plain = matches!(callee, AstKind::IdentifierReference(_));
-                let hooks = self.options.additional_hooks.as_ref()?;
-                (allows_additional && is_plain && hooks.is_match(name)).then_some(0)
+                (allows_additional && is_plain && (self.is_additional_hook)(name)).then_some(0)
             }
         }
     }

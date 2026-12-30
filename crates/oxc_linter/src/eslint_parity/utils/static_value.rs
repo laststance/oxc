@@ -485,8 +485,21 @@ pub fn static_value<'a>(expression: &'a Expression<'a>, ctx: &LintContext<'a>) -
 
 /// [`static_value`] for a node. The web API rules call it for the parts they compare.
 pub fn static_node_value<'a>(node: AstKind<'a>, ctx: &LintContext<'a>) -> Option<Value> {
+    evaluate(node, true, ctx)
+}
+
+/// `getStaticValue(node)` without a scope, which does not know the value of any name.
+pub fn static_value_without_names<'a>(
+    expression: &'a Expression<'a>,
+    ctx: &LintContext<'a>,
+) -> Option<Value> {
+    evaluate(AstKind::from_expression(expression), false, ctx)
+}
+
+fn evaluate<'a>(node: AstKind<'a>, knows_names: bool, ctx: &LintContext<'a>) -> Option<Value> {
     let start = node.node_id();
-    let mut evaluator = Evaluator { ctx, start, variables: SmallVec::new(), steps: 0, depth: 0 };
+    let mut evaluator =
+        Evaluator { ctx, start, knows_names, variables: SmallVec::new(), steps: 0, depth: 0 };
     evaluator.evaluate_node(node).ok().map(|result| result.value)
 }
 
@@ -509,6 +522,8 @@ struct Evaluator<'a, 'c> {
     /// The original looks up names from the scope of this node. For a name outside of that scope
     /// this differs from where the name is written.
     start: NodeId,
+    /// Whether the original gets a scope to look names up in.
+    knows_names: bool,
     /// Variables whose value is being read.
     variables: SmallVec<VariableIndex, 4>,
     steps: u32,
@@ -683,6 +698,9 @@ impl<'a> Evaluator<'a, '_> {
 
     /// The value of the variable that a name means.
     fn identifier(&mut self, name: &str, node: NodeId) -> Evaluation {
+        if !self.knows_names {
+            return Err(Unknown);
+        }
         let scopes = self.ctx.scope_manager();
         let own = scopes.scope_of(node, self.ctx);
         let start = scopes.scope_of(self.start, self.ctx);
@@ -954,6 +972,11 @@ fn object_to_primitive(value: &Value, hint: &str) -> Evaluation {
         }
     }
     Err(Throws)
+}
+
+/// `Number(value)`, or `None` if it throws or nobody knows the number.
+pub fn to_number(value: &Value) -> Option<f64> {
+    number_of(value).ok()
 }
 
 /// The number that an operator makes of a value.

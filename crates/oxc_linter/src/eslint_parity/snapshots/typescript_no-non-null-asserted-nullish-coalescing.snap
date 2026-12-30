@@ -1,0 +1,24 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+1:32-1:34 The nullish coalescing operator is designed to handle undefined and null - using a non-null assertion is not needed.
+1:88-1:96 The nullish coalescing operator is designed to handle undefined and null - using a non-null assertion is not needed.
+1:116-1:120 The nullish coalescing operator is designed to handle undefined and null - using a non-null assertion is not needed.
+1:127-1:129 The nullish coalescing operator is designed to handle undefined and null - using a non-null assertion is not needed.
+3:1-3:3 The nullish coalescing operator is designed to handle undefined and null - using a non-null assertion is not needed.
+1:1-1:11 The nullish coalescing operator is designed to handle undefined and null - using a non-null assertion is not needed.
+4:10-4:12 The nullish coalescing operator is designed to handle undefined and null - using a non-null assertion is not needed.
+1:1-1:10 The nullish coalescing operator is designed to handle undefined and null - using a non-null assertion is not needed.
+3:1-3:5 The nullish coalescing operator is designed to handle undefined and null - using a non-null assertion is not needed.
+4:10-4:12 The nullish coalescing operator is designed to handle undefined and null - using a non-null assertion is not needed.
+1:1-1:7 The nullish coalescing operator is designed to handle undefined and null - using a non-null assertion is not needed.
+4:1-4:3 The nullish coalescing operator is designed to handle undefined and null - using a non-null assertion is not needed.
+1:40-1:42 The nullish coalescing operator is designed to handle undefined and null - using a non-null assertion is not needed.
+1:71-1:73 The nullish coalescing operator is designed to handle undefined and null - using a non-null assertion is not needed.
+4:1-4:3 The nullish coalescing operator is designed to handle undefined and null - using a non-null assertion is not needed.
+1:1-1:10 The nullish coalescing operator is designed to handle undefined and null - using a non-null assertion is not needed.
+1:1-1:11 The nullish coalescing operator is designed to handle undefined and null - using a non-null assertion is not needed.
+1:1-1:7 The nullish coalescing operator is designed to handle undefined and null - using a non-null assertion is not needed.
+3:1-3:3 The nullish coalescing operator is designed to handle undefined and null - using a non-null assertion is not needed.
+1:1-1:5 The nullish coalescing operator is designed to handle undefined and null - using a non-null assertion is not needed.
+1:1-1:5 The nullish coalescing operator is designed to handle undefined and null - using a non-null assertion is not needed.

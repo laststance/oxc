@@ -140,6 +140,12 @@ export function runnerEnvironment() {
   return { OXLINT_TSGOLINT_PATH: join(tools, "type-aware-process/node_modules/.bin/tsrs-lint"), ...process.env };
 }
 
+/** Folders of the clones with the TypeScript projects that typed tests lint their code in. */
+export const PROJECTS = {
+  "@typescript-eslint/eslint-plugin": "packages/eslint-plugin/tests/fixtures",
+  "@eslint-react/eslint-plugin": "testing/samples",
+};
+
 const programKey = (rule, code, options) => JSON.stringify([rule, code, options ?? []]);
 
 /**
@@ -159,3 +165,10 @@ export function readNotSupported(name) {
   );
   return ({ rule, code, options }) => known.has(programKey(rule, code, options));
 }
+
+/**
+ * Rules that never report. They mark variables as used, so `no-unused-vars` leaves them alone, and
+ * `eslint_parity/tests.rs` checks that. For every other rule, equal results without a single report
+ * would prove nothing.
+ */
+export const NEVER_REPORT = new Set(["jsx-uses-react", "jsx-uses-vars"]);

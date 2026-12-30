@@ -1,0 +1,21 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+1:1-1:46 the autocomplete attribute is incorrectly formatted
+1:1-1:41 the autocomplete attribute is incorrectly formatted
+1:1-1:41 the autocomplete attribute is incorrectly formatted
+1:1-1:41 the autocomplete attribute is incorrectly formatted
+1:1-1:41 the autocomplete attribute is incorrectly formatted
+1:1-1:25 the autocomplete attribute is incorrectly formatted
+1:1-1:46 the autocomplete attribute is incorrectly formatted
+1:1-1:41 the autocomplete attribute is incorrectly formatted
+1:1-1:50 the autocomplete attribute is incorrectly formatted
+1:1-1:50 the autocomplete attribute is incorrectly formatted
+1:1-1:41 the autocomplete attribute is incorrectly formatted
+1:1-1:50 the autocomplete attribute is incorrectly formatted
+1:1-1:25 the autocomplete attribute is incorrectly formatted
+1:1-1:46 the autocomplete attribute is incorrectly formatted
+1:1-1:25 the autocomplete attribute is incorrectly formatted
+1:1-1:50 the autocomplete attribute is incorrectly formatted
+1:1-1:50 the autocomplete attribute is incorrectly formatted
+1:1-1:50 the autocomplete attribute is incorrectly formatted

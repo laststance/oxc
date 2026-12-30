@@ -1,0 +1,46 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+2:1-2:16 Unsafe `any` typed operand of the `*` operator.
+3:1-3:2 Unsafe `any` typed operand of the `&` operator.
+3:2-3:3 Unsafe `any` typed operand of the `~` operator.
+3:33-3:34 Unsafe `any` typed operand of the `*` operator.
+3:1-3:2 Unsafe `any` typed operand of the `|` operator.
+4:10-4:11 Unsafe `any` typed operand of the `-=` operator.
+3:8-3:9 Unsafe `any` typed operand of the `>=` operator.
+3:1-3:2 Unsafe `any` typed operand of the `*=` operator.
+3:2-3:3 Unsafe `any` typed operand of the `-` operator.
+3:1-3:2 Unsafe `any` typed operand of the `<<=` operator.
+4:1-4:2 Unsafe `any` typed operand of the `*` operator.
+4:5-4:6 Unsafe `any` typed operand of the `*` operator.
+3:1-3:2 Unsafe `any` typed operand of the `|=` operator.
+3:1-3:2 Unsafe `any` typed operand of the `<=` operator.
+3:10-3:21 Unsafe `any` typed operand of the `*` operator.
+3:1-3:2 Unsafe `any` typed operand of the `/` operator.
+3:1-3:2 Unsafe `any` typed operand of the `>>` operator.
+3:1-3:2 Unsafe `any` typed operand of the `>>>` operator.
+3:1-3:2 Unsafe `any` typed operand of the `++` operator.
+3:1-3:2 Unsafe `any` typed operand of the `<` operator.
+3:1-3:2 Unsafe `any` typed operand of the `>>=` operator.
+3:1-3:8 Unsafe `any` typed operand of the `*` operator.
+3:5-3:6 Unsafe `any` typed operand of the `-` operator.
+3:1-3:2 Unsafe `any` typed operand of the `**=` operator.
+3:1-3:2 Unsafe `any` typed operand of the `>>>=` operator.
+3:3-3:4 Unsafe `any` typed operand of the `--` operator.
+3:1-3:2 Unsafe `any` typed operand of the `*` operator.
+4:36-4:40 Unsafe `any` typed operand of the `*` operator.
+3:1-3:2 Unsafe operand of the `*` operator. Its type could not be resolved.
+3:1-3:9 Unsafe `any` typed operand of the `*` operator.
+4:10-4:15 Unsafe `any` typed operand of the `*` operator.
+3:1-3:2 Unsafe `any` typed operand of the `^=` operator.
+3:1-3:2 Unsafe `any` typed operand of the `%` operator.
+3:1-3:2 Unsafe `any` typed operand of the `^` operator.
+3:2-3:10 Unsafe `any` typed operand of the `*` operator.
+3:1-3:2 Unsafe `any` typed operand of the `&=` operator.
+3:25-3:26 Unsafe `any` typed operand of the `*` operator.
+3:1-3:2 Unsafe `any` typed operand of the `**` operator.
+3:1-3:2 Unsafe `any` typed operand of the `>` operator.
+8:10-8:15 Unsafe `any` typed operand of the `*` operator.
+3:1-3:2 Unsafe `any` typed operand of the `/=` operator.
+3:1-3:2 Unsafe `any` typed operand of the `<<` operator.
+3:1-3:2 Unsafe `any` typed operand of the `%=` operator.

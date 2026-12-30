@@ -22,7 +22,7 @@ use oxc_ast_visit::{Visit, walk};
 use oxc_index::{IndexVec, define_index_type};
 use oxc_semantic::NodeId;
 use oxc_span::{GetSpan, Span};
-use oxc_syntax::scope::ScopeFlags;
+use oxc_syntax::{identifier::is_identifier_name, scope::ScopeFlags};
 
 use crate::{
     config::GlobalValue,
@@ -100,7 +100,7 @@ impl ScopeKind {
 #[expect(clippy::struct_field_names, reason = "ESLint has these names")]
 pub struct Scope<'a> {
     pub kind: ScopeKind,
-    /// The node that opens the scope.
+    /// Node that opens the scope, which ESLint calls `scope.block`.
     pub block: NodeId,
     pub upper: Option<ScopeIndex>,
     pub child_scopes: Vec<ScopeIndex>,
@@ -173,6 +173,18 @@ pub struct Reference<'a> {
     space: Space,
 }
 
+impl Reference<'_> {
+    /// `isTypeReference` of the TypeScript scope manager. `export { x }` is one too.
+    pub fn is_type_reference(&self) -> bool {
+        self.space != Space::Value
+    }
+
+    /// `isValueReference` of the TypeScript scope manager.
+    pub fn is_value_reference(&self) -> bool {
+        matches!(self.space, Space::Value | Space::Both)
+    }
+}
+
 /// TypeScript keeps names of types and names of values apart.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum Space {
@@ -200,6 +212,12 @@ impl<'a> ScopeManager<'a> {
 
     pub fn new(ctx: &LintContext<'a>) -> Self {
         let program = ctx.nodes().program();
+        let (jsx_factory, jsx_fragment) =
+            if ctx.source_type().is_typescript() && ctx.source_type().is_jsx() {
+                jsx_pragmas(program, ctx)
+            } else {
+                (None, None)
+            };
         let mut builder = Builder {
             manager: Self {
                 scopes: IndexVec::new(),
@@ -213,8 +231,13 @@ impl<'a> ScopeManager<'a> {
             infer_scope: None,
             is_typescript: ctx.source_type().is_typescript(),
             is_module: is_module(ctx),
+            // typescript-eslint knows no CommonJS and reads such a file as a script
+            has_program_function: ctx.source_type().is_commonjs()
+                && (!ctx.source_type().is_typescript() || has_global_return(ctx)),
             has_block_scopes: ctx.source_type().is_typescript() || ecma_version(ctx) >= 2015,
             has_strict_mode: has_strict_mode(ctx),
+            jsx_factory,
+            jsx_fragment,
         };
         builder.build(program);
         let mut manager = builder.manager;
@@ -273,6 +296,11 @@ impl<'a> ScopeManager<'a> {
         self.scopes_of_node.get(&node)?.first().copied()
     }
 
+    /// Every node that opens scopes, with those scopes from the outside in.
+    pub fn nodes_with_scopes(&self) -> impl Iterator<Item = (NodeId, &[ScopeIndex])> {
+        self.scopes_of_node.iter().map(|(node, scopes)| (*node, scopes.as_slice()))
+    }
+
     /// Variables that a node declares, in source order.
     pub fn declared_variables(&self, node: NodeId) -> &[VariableIndex] {
         self.variables_of_node.get(&node).map_or(&[], Vec::as_slice)
@@ -310,6 +338,21 @@ impl<'a> ScopeManager<'a> {
         (value != GlobalValue::Off).then_some(value)
     }
 
+    /// Setting of a global from `globals` and environments, without `/* global */` comments.
+    pub fn config_global(name: &str, ctx: &LintContext<'a>) -> Option<GlobalValue> {
+        let value = ctx.globals().get(name).copied().or_else(|| environment_global(name, ctx))?;
+        (value != GlobalValue::Off).then_some(value)
+    }
+
+    /// Whether `lib.d.ts` of TypeScript declares the name, as a value and as a type.
+    pub fn lib_global(name: &str) -> Option<(bool, bool)> {
+        if TS_LIB_VALUES.binary_search(&name).is_ok() {
+            Some((true, true))
+        } else {
+            TS_LIB_TYPES.binary_search(&name).is_ok().then_some((false, true))
+        }
+    }
+
     /// Whether the global scope has a variable that is not declared in the code.
     pub fn has_undeclared_global(&self, name: &str, ctx: &LintContext<'a>) -> bool {
         self.configured_global(name, ctx).is_some()
@@ -321,10 +364,17 @@ impl<'a> ScopeManager<'a> {
     /// Resolves references to globals that the code does not declare.
     fn add_configured_globals(&mut self, ctx: &LintContext<'a>) {
         let is_typescript = ctx.source_type().is_typescript();
+        // typescript-eslint declares each value of its `lib` as a read-only global, whatever
+        // `ecmaVersion` says. The config can still make it writable.
+        let lib_global = |name: &str| {
+            (is_typescript && TS_LIB_VALUES.binary_search(&name).is_ok())
+                .then_some(GlobalValue::Readonly)
+        };
         // `var Object` at the top of a script is still the built-in global
         for variable in self.scopes[Self::GLOBAL].variables.clone() {
             let name = self.variables[variable].name;
-            self.variables[variable].global = self.configured_global(name, ctx);
+            self.variables[variable].global =
+                self.configured_global(name, ctx).or_else(|| lib_global(name));
         }
         for reference in std::mem::take(&mut self.scopes[Self::GLOBAL].through) {
             let name = self.references[reference].identifier.name;
@@ -342,7 +392,7 @@ impl<'a> ScopeManager<'a> {
                 continue;
             }
             let variable = self.variable(Self::GLOBAL, name);
-            self.variables[variable].global = global;
+            self.variables[variable].global = global.or_else(|| lib_global(name));
             self.references[reference].resolved = Some(variable);
             self.variables[variable].references.push(reference);
         }
@@ -425,6 +475,68 @@ impl<'a> ScopeManager<'a> {
     }
 }
 
+/// The names that JSX stands for in this file, as `@typescript-eslint/parser` picks them: `React`,
+/// unless `parserOptions`, a `@jsx` comment or the automatic runtime says otherwise.
+fn jsx_pragmas(program: &Program, ctx: &LintContext) -> (Option<String>, Option<String>) {
+    // Only block comments before the first token count
+    let code_start = program
+        .directives
+        .first()
+        .map(|directive| directive.span.start)
+        .into_iter()
+        .chain(program.body.first().map(|statement| statement.span().start))
+        .min()
+        .unwrap_or(u32::MAX);
+    let (mut factory, mut fragment, mut import_source, mut runtime) = (None, None, None, None);
+    for comment in ctx.comments() {
+        if !comment.is_block() || comment.span.end > code_start {
+            continue;
+        }
+        let mut rest = ctx.source_range(comment.span);
+        while let Some(at) = rest.find('@') {
+            rest = &rest[at + 1..];
+            let end = rest.find(char::is_whitespace).unwrap_or(rest.len());
+            let (tag, after) = rest.split_at(end);
+            if tag.is_empty() {
+                continue;
+            }
+            // The value can stand on the next line, the rest of its line goes with it
+            let after = after.trim_start();
+            let line_end = after.find(['\n', '\r']).unwrap_or(after.len());
+            let value = after[..line_end].split_whitespace().next();
+            rest = &after[line_end..];
+            match tag {
+                _ if tag.eq_ignore_ascii_case("jsx") => factory = factory.or(value),
+                _ if tag.eq_ignore_ascii_case("jsxfrag") => fragment = fragment.or(value),
+                _ if tag.eq_ignore_ascii_case("jsximportsource") => import_source = value,
+                _ if tag.eq_ignore_ascii_case("jsxruntime") => runtime = value,
+                _ => {}
+            }
+        }
+    }
+    let is_classic = runtime == Some("classic");
+    if !is_classic && (runtime == Some("automatic") || import_source.is_some()) {
+        return (None, None);
+    }
+    let option =
+        |path| language_option(ctx, path).map(|value| value.as_str().map(ToString::to_string));
+    // `None` inside stands for the automatic runtime
+    let factory_option =
+        option("/parserOptions/jsxPragma").unwrap_or_else(|| Some("React".to_string()));
+    let fragment_option = option("/parserOptions/jsxFragmentName").flatten();
+    if factory_option.is_none() && !is_classic {
+        return (None, fragment_option);
+    }
+    // The first part of a name such as `preact.h`
+    let root = |name: Option<&str>| {
+        let name = name?;
+        let is_name = name.split('.').all(is_identifier_name);
+        is_name.then(|| name.split('.').next()).flatten().map(ToString::to_string)
+    };
+    let factory = root(factory).or(factory_option).unwrap_or_else(|| "React".to_string());
+    (Some(factory), root(fragment).or(fragment_option))
+}
+
 /// Globals from the `lib.d.ts` files of TypeScript that are both a value and a type.
 ///
 /// `@typescript-eslint/scope-manager` declares them in every file, whatever the config says. The
@@ -494,6 +606,12 @@ const TS_LIB_TYPES: [&str; 148] = [
 /// @param `path` - Path below `languageOptions`, such as `/ecmaVersion`.
 pub fn language_option<'c>(ctx: &'c LintContext, path: &str) -> Option<&'c serde_json::Value> {
     ctx.settings().json.as_ref()?.get("languageOptions")?.pointer(path)
+}
+
+/// Whether the config lets a script use `return`, which puts it in a function scope.
+fn has_global_return(ctx: &LintContext) -> bool {
+    language_option(ctx, "/parserOptions/ecmaFeatures/globalReturn")
+        .is_some_and(|value| value == true)
 }
 
 /// Year of the ECMAScript version that a config asks for with `languageOptions.ecmaVersion`.
@@ -575,7 +693,8 @@ fn environment_global(name: &str, ctx: &LintContext) -> Option<GlobalValue> {
     if let Some(since) = builtin_since(name) {
         return (since <= ecma_version(ctx)).then_some(GlobalValue::Readonly);
     }
-    if ctx.source_type().is_commonjs() {
+    // A script with `globalReturn` runs as CommonJS too, but it does not get these names
+    if ctx.source_type().is_commonjs() && !has_global_return(ctx) {
         match name {
             "exports" => return Some(GlobalValue::Writable),
             "global" | "module" | "require" => return Some(GlobalValue::Readonly),
@@ -594,42 +713,53 @@ fn environment_global(name: &str, ctx: &LintContext) -> Option<GlobalValue> {
 fn inline_globals<'a>(ctx: &LintContext<'a>) -> FxHashMap<&'a str, GlobalValue> {
     let mut globals = FxHashMap::default();
     for comment in ctx.comments().iter().filter(|comment| comment.is_block()) {
-        let text = ctx.source_range(comment.content_span()).trim_start();
-        let Some(list) = text.strip_prefix("globals").or_else(|| text.strip_prefix("global"))
-        else {
-            continue;
-        };
-        if !list.starts_with(char::is_whitespace) {
-            continue;
-        }
-        // Text after ` -- ` explains the comment
-        let list = list.split_once(" --").map_or(list, |(list, _)| list);
-        let mut words = Vec::new();
-        for word in list.split(|char: char| char.is_whitespace() || char == ',') {
-            // Spaces can surround the colon, so `a : true` arrives as three words
-            match words.last_mut() {
-                Some((_, value @ None)) if word.starts_with(':') => {
-                    *value = Some(&word[1..]);
-                }
-                Some((_, Some(value))) if value.is_empty() && !word.is_empty() => *value = word,
-                _ if word.is_empty() => {}
-                _ => words.push(match word.split_once(':') {
-                    Some((name, value)) => (name, Some(value)),
-                    None => (word, None),
-                }),
+        globals.extend(global_directive(ctx.source_range(comment.content_span())));
+    }
+    globals
+}
+
+/// Names and values that one `/* global */` comment declares, in the order it lists them.
+///
+/// Other comments give nothing. `no-redeclare` also calls it, to point at the comment.
+///
+/// @param `text` - The comment without `/*` and `*/`.
+pub fn global_directive(text: &str) -> Vec<(&str, GlobalValue)> {
+    let text = text.trim_start();
+    let Some(list) = text.strip_prefix("globals").or_else(|| text.strip_prefix("global")) else {
+        return vec![];
+    };
+    if !list.starts_with(char::is_whitespace) {
+        return vec![];
+    }
+    // Text after ` -- ` explains the comment
+    let list = list.split_once(" --").map_or(list, |(list, _)| list);
+    let mut words = Vec::new();
+    for word in list.split(|char: char| char.is_whitespace() || char == ',') {
+        // Spaces can surround the colon, so `a : true` arrives as three words
+        match words.last_mut() {
+            Some((_, value @ None)) if word.starts_with(':') => {
+                *value = Some(&word[1..]);
             }
+            Some((_, Some(value))) if value.is_empty() && !word.is_empty() => *value = word,
+            _ if word.is_empty() => {}
+            _ => words.push(match word.split_once(':') {
+                Some((name, value)) => (name, Some(value)),
+                None => (word, None),
+            }),
         }
-        for (name, value) in words {
+    }
+    words
+        .into_iter()
+        .filter_map(|(name, value)| {
             let value = match value.unwrap_or_default() {
                 "" | "false" | "readable" | "readonly" => GlobalValue::Readonly,
                 "true" | "writable" | "writeable" => GlobalValue::Writable,
                 "off" => GlobalValue::Off,
-                _ => continue,
+                _ => return None,
             };
-            globals.insert(name, value);
-        }
-    }
-    globals
+            Some((name, value))
+        })
+        .collect()
 }
 
 /// An identifier in a pattern, with the defaults that can also set it.
@@ -819,10 +949,15 @@ struct Builder<'a> {
     infer_scope: Option<ScopeIndex>,
     is_typescript: bool,
     is_module: bool,
+    /// Whether the file runs like the body of a function.
+    has_program_function: bool,
     /// Blocks have no scope before ES2015.
     has_block_scopes: bool,
     /// There is no strict mode before ES5.
     has_strict_mode: bool,
+    /// Names that JSX compiles to, which typescript-eslint counts as used once.
+    jsx_factory: Option<String>,
+    jsx_fragment: Option<String>,
 }
 
 /// What a write reference assigns.
@@ -837,7 +972,7 @@ impl<'a> Builder<'a> {
         let has_directive = program.has_use_strict_directive();
         let block = program.node_id();
         self.enter_first(block);
-        if program.source_type.is_commonjs() {
+        if self.has_program_function {
             self.enter(ScopeKind::Function, block, has_directive);
             self.define_arguments();
         } else {
@@ -950,6 +1085,37 @@ impl<'a> Builder<'a> {
         self.manager.scopes[self.current].left.push(reference);
     }
 
+    /// The pseudo reference that typescript-eslint adds for a JSX factory: a read of the closest
+    /// variable of this name, by its own declaration.
+    ///
+    /// @returns Whether there is such a variable, so the name needs no second reference.
+    fn refer_jsx_factory(&mut self, name: &str) -> bool {
+        let mut scope = Some(self.current);
+        while let Some(current) = scope {
+            if let Some(&identifier) = self
+                .manager
+                .variable_in(current, name)
+                .and_then(|variable| self.manager.variables[variable].identifiers.first())
+            {
+                let below = std::mem::replace(&mut self.current, current);
+                self.read(identifier, Space::Value);
+                self.current = below;
+                return true;
+            }
+            scope = self.manager.scopes[current].upper;
+        }
+        false
+    }
+
+    fn refer_jsx_pragma(&mut self) {
+        if let Some(name) = self.jsx_factory.take()
+            && !self.refer_jsx_factory(&name)
+        {
+            // A later element may stand where the name is visible
+            self.jsx_factory = Some(name);
+        }
+    }
+
     fn read(&mut self, identifier: Identifier<'a>, space: Space) {
         self.refer(identifier, true, None, space);
     }
@@ -993,7 +1159,6 @@ impl<'a> Builder<'a> {
             }
             self.visit_pattern_expressions(&pattern.expressions);
             self.visit_type_annotation(parameter.type_annotation.as_deref());
-            self.visit_decorators(&parameter.decorators);
         }
         if let Some(rest) = &params.rest {
             let pattern = Pattern::of_binding(&rest.rest.argument);
@@ -1003,7 +1168,6 @@ impl<'a> Builder<'a> {
             }
             self.visit_pattern_expressions(&pattern.expressions);
             self.visit_type_annotation(rest.type_annotation.as_deref());
-            self.visit_decorators(&rest.decorators);
         }
     }
 
@@ -1184,6 +1348,14 @@ impl<'a> Visit<'a> for Builder<'a> {
     }
 
     fn visit_method_definition(&mut self, method: &MethodDefinition<'a>) {
+        // typescript-eslint reads the decorators of parameters outside of the method
+        let params = &method.value.params;
+        for parameter in &params.items {
+            self.visit_decorators(&parameter.decorators);
+        }
+        if let Some(rest) = &params.rest {
+            self.visit_decorators(&rest.decorators);
+        }
         self.visit_property_key(&method.key);
         self.visit_function(&method.value, ScopeFlags::empty());
         self.visit_decorators(&method.decorators);
@@ -1417,7 +1589,18 @@ impl<'a> Visit<'a> for Builder<'a> {
         walk::walk_export_default_declaration(self, declaration);
     }
 
+    fn visit_jsx_fragment(&mut self, fragment: &JSXFragment<'a>) {
+        self.refer_jsx_pragma();
+        if let Some(name) = self.jsx_fragment.take()
+            && !self.refer_jsx_factory(&name)
+        {
+            self.jsx_fragment = Some(name);
+        }
+        walk::walk_jsx_fragment(self, fragment);
+    }
+
     fn visit_jsx_element(&mut self, element: &JSXElement<'a>) {
+        self.refer_jsx_pragma();
         self.visit_jsx_name(&element.opening_element.name);
         if let Some(type_arguments) = &element.opening_element.type_arguments {
             self.visit_ts_type_parameter_instantiation(type_arguments);

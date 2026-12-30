@@ -1,0 +1,31 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+4:5-4:12 Unsafe spread of a tuple type. The argument is of type `Set<any>` and is assigned to a parameter of type `Set<string>`.
+5:5-5:9 Unsafe spread of a tuple type. The argument is of type `any` and is assigned to a parameter of type `number`.
+3:5-3:13 Unsafe argument of type `any` assigned to a parameter of type `number`.
+3:15-3:25 Unsafe argument of type `any` assigned to a parameter of type `string`.
+5:16-5:24 Unsafe argument of type `any` assigned to a parameter of type `string`.
+5:16-5:24 Unsafe argument of type `any` assigned to a parameter of type `string`.
+3:5-3:48 Unsafe spread of a tuple type. The argument is of type `any` and is assigned to a parameter of type `number`.
+5:7-5:10 Unsafe argument of type `any` assigned to a parameter of type `T`.
+6:5-6:14 Unsafe spread of an error array type.
+4:5-4:18 Unsafe spread of an `any` type.
+3:8-3:16 Unsafe argument of type `any` assigned to a parameter of type `string`.
+3:10-3:18 Unsafe argument of type `any` assigned to a parameter of type `number`.
+3:20-3:30 Unsafe argument of type `any` assigned to a parameter of type `string`.
+3:5-3:10 Unsafe argument of type error typed assigned to a parameter of type `number`.
+3:5-3:13 Unsafe argument of type `any` assigned to a parameter of type `string`.
+3:15-3:23 Unsafe argument of type `any` assigned to a parameter of type `number`.
+4:7-4:10 Unsafe argument of type `any` assigned to a parameter of type `number`.
+5:5-5:19 Unsafe argument of type `Set<any>` assigned to a parameter of type `Set<string>`.
+5:21-5:25 Unsafe spread of a tuple type. The argument is of type `Map<any, string>` and is assigned to a parameter of type `Map<string, string>`.
+4:15-4:23 Unsafe argument of type `any` assigned to a parameter of type `string`.
+5:5-5:9 Unsafe spread of a tuple type. The argument is error typed and is assigned to a parameter of type `number`.
+9:15-9:18 Unsafe argument of type `any` assigned to a parameter of type `number`.
+9:27-9:30 Unsafe argument of type `any` assigned to a parameter of type `string`.
+5:5-5:13 Unsafe argument of type `any` assigned to a parameter of type `T`.
+5:16-5:24 Unsafe argument of type `any` assigned to a parameter of type `string`.
+3:5-3:13 Unsafe argument of type `any` assigned to a parameter of type `number`.
+3:14-3:22 Unsafe argument of type `any` assigned to a parameter of type `number`.
+4:5-4:20 Unsafe spread of an `any[]` array type.

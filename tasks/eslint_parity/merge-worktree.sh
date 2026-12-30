@@ -36,6 +36,10 @@ if git diff --name-only --diff-filter=U | grep -q .; then
   exit 1
 fi
 
+# Helpers that got another name while branches still used the old one
+{ grep -rl eslint_react_dom_static_value crates/oxc_linter/src/eslint_parity || true; } | xargs -I{} sed -i.bak 's/eslint_react_dom_static_value/static_value/g' {}
+find crates/oxc_linter/src/eslint_parity -name '*.rs.bak' -delete
+
 "$cargo" run -q -p oxc_linter_codegen >/dev/null
 "$cargo" fmt --all
 nice -n 2 "$cargo" build -q -p eslint_parity -p website_linter
