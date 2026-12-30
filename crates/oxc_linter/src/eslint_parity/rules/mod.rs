@@ -24,6 +24,7 @@ pub(crate) mod browser_security {
     pub mod no_tracking_without_consent;
     pub mod no_unescaped_url_parameter;
     pub mod no_unvalidated_deeplinks;
+    pub mod require_blob_url_revocation;
     pub mod require_cookie_secure_attrs;
     pub mod require_mime_type_validation;
     pub mod require_subresource_integrity;

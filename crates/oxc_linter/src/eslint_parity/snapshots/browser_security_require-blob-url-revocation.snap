@@ -1,0 +1,147 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+3:39-3:67 🔒 CWE-401 OWASP:A06-Vulnerable CVSS:5.3 | URL.createObjectURL() creates a reference that persists until explicitly revoked. Without revokeObjectURL(), memory leaks occur. | MEDIUM
+   Fix: Call URL.revokeObjectURL(blobUrl) when the URL is no longer needed. | https://developer.mozilla.org/en-US/docs/Web/API/URL/revokeObjectURL
+3:24-3:61 🔒 CWE-401 OWASP:A06-Vulnerable CVSS:5.3 | URL.createObjectURL() creates a reference that persists until explicitly revoked. Without revokeObjectURL(), memory leaks occur. | MEDIUM
+   Fix: Call URL.revokeObjectURL(blobUrl) when the URL is no longer needed. | https://developer.mozilla.org/en-US/docs/Web/API/URL/revokeObjectURL
+5:39-5:67 🔒 CWE-401 OWASP:A06-Vulnerable CVSS:5.3 | URL.createObjectURL() creates a reference that persists until explicitly revoked. Without revokeObjectURL(), memory leaks occur. | MEDIUM
+   Fix: Call URL.revokeObjectURL(blobUrl) when the URL is no longer needed. | https://developer.mozilla.org/en-US/docs/Web/API/URL/revokeObjectURL
+4:39-4:67 🔒 CWE-401 OWASP:A06-Vulnerable CVSS:5.3 | URL.createObjectURL() creates a reference that persists until explicitly revoked. Without revokeObjectURL(), memory leaks occur. | MEDIUM
+   Fix: Call URL.revokeObjectURL(blobUrl) when the URL is no longer needed. | https://developer.mozilla.org/en-US/docs/Web/API/URL/revokeObjectURL
+2:37-2:68 🔒 CWE-401 OWASP:A06-Vulnerable CVSS:5.3 | URL.createObjectURL() creates a reference that persists until explicitly revoked. Without revokeObjectURL(), memory leaks occur. | MEDIUM
+   Fix: Call URL.revokeObjectURL(blobUrl) when the URL is no longer needed. | https://developer.mozilla.org/en-US/docs/Web/API/URL/revokeObjectURL
+1:28-1:59 🔒 CWE-401 OWASP:A06-Vulnerable CVSS:5.3 | URL.createObjectURL() creates a reference that persists until explicitly revoked. Without revokeObjectURL(), memory leaks occur. | MEDIUM
+   Fix: Call URL.revokeObjectURL(blobUrl) when the URL is no longer needed. | https://developer.mozilla.org/en-US/docs/Web/API/URL/revokeObjectURL
+2:17-2:48 🔒 CWE-401 OWASP:A06-Vulnerable CVSS:5.3 | URL.createObjectURL() creates a reference that persists until explicitly revoked. Without revokeObjectURL(), memory leaks occur. | MEDIUM
+   Fix: Call URL.revokeObjectURL(blobUrl) when the URL is no longer needed. | https://developer.mozilla.org/en-US/docs/Web/API/URL/revokeObjectURL
+2:37-2:68 🔒 CWE-401 OWASP:A06-Vulnerable CVSS:5.3 | URL.createObjectURL() creates a reference that persists until explicitly revoked. Without revokeObjectURL(), memory leaks occur. | MEDIUM
+   Fix: Call URL.revokeObjectURL(blobUrl) when the URL is no longer needed. | https://developer.mozilla.org/en-US/docs/Web/API/URL/revokeObjectURL
+1:38-1:69 🔒 CWE-401 OWASP:A06-Vulnerable CVSS:5.3 | URL.createObjectURL() creates a reference that persists until explicitly revoked. Without revokeObjectURL(), memory leaks occur. | MEDIUM
+   Fix: Call URL.revokeObjectURL(blobUrl) when the URL is no longer needed. | https://developer.mozilla.org/en-US/docs/Web/API/URL/revokeObjectURL
+2:17-2:48 🔒 CWE-401 OWASP:A06-Vulnerable CVSS:5.3 | URL.createObjectURL() creates a reference that persists until explicitly revoked. Without revokeObjectURL(), memory leaks occur. | MEDIUM
+   Fix: Call URL.revokeObjectURL(blobUrl) when the URL is no longer needed. | https://developer.mozilla.org/en-US/docs/Web/API/URL/revokeObjectURL
+1:7-1:38 🔒 CWE-401 OWASP:A06-Vulnerable CVSS:5.3 | URL.createObjectURL() creates a reference that persists until explicitly revoked. Without revokeObjectURL(), memory leaks occur. | MEDIUM
+   Fix: Call URL.revokeObjectURL(blobUrl) when the URL is no longer needed. | https://developer.mozilla.org/en-US/docs/Web/API/URL/revokeObjectURL
+3:41-3:69 🔒 CWE-401 OWASP:A06-Vulnerable CVSS:5.3 | URL.createObjectURL() creates a reference that persists until explicitly revoked. Without revokeObjectURL(), memory leaks occur. | MEDIUM
+   Fix: Call URL.revokeObjectURL(blobUrl) when the URL is no longer needed. | https://developer.mozilla.org/en-US/docs/Web/API/URL/revokeObjectURL
+2:36-2:67 🔒 CWE-401 OWASP:A06-Vulnerable CVSS:5.3 | URL.createObjectURL() creates a reference that persists until explicitly revoked. Without revokeObjectURL(), memory leaks occur. | MEDIUM
+   Fix: Call URL.revokeObjectURL(blobUrl) when the URL is no longer needed. | https://developer.mozilla.org/en-US/docs/Web/API/URL/revokeObjectURL
+2:17-2:48 🔒 CWE-401 OWASP:A06-Vulnerable CVSS:5.3 | URL.createObjectURL() creates a reference that persists until explicitly revoked. Without revokeObjectURL(), memory leaks occur. | MEDIUM
+   Fix: Call URL.revokeObjectURL(blobUrl) when the URL is no longer needed. | https://developer.mozilla.org/en-US/docs/Web/API/URL/revokeObjectURL
+1:32-1:63 🔒 CWE-401 OWASP:A06-Vulnerable CVSS:5.3 | URL.createObjectURL() creates a reference that persists until explicitly revoked. Without revokeObjectURL(), memory leaks occur. | MEDIUM
+   Fix: Call URL.revokeObjectURL(blobUrl) when the URL is no longer needed. | https://developer.mozilla.org/en-US/docs/Web/API/URL/revokeObjectURL
+4:39-4:67 🔒 CWE-401 OWASP:A06-Vulnerable CVSS:5.3 | URL.createObjectURL() creates a reference that persists until explicitly revoked. Without revokeObjectURL(), memory leaks occur. | MEDIUM
+   Fix: Call URL.revokeObjectURL(blobUrl) when the URL is no longer needed. | https://developer.mozilla.org/en-US/docs/Web/API/URL/revokeObjectURL
+1:55-1:81 🔒 CWE-401 OWASP:A06-Vulnerable CVSS:5.3 | URL.createObjectURL() creates a reference that persists until explicitly revoked. Without revokeObjectURL(), memory leaks occur. | MEDIUM
+   Fix: Call URL.revokeObjectURL(blobUrl) when the URL is no longer needed. | https://developer.mozilla.org/en-US/docs/Web/API/URL/revokeObjectURL
+3:40-3:71 🔒 CWE-401 OWASP:A06-Vulnerable CVSS:5.3 | URL.createObjectURL() creates a reference that persists until explicitly revoked. Without revokeObjectURL(), memory leaks occur. | MEDIUM
+   Fix: Call URL.revokeObjectURL(blobUrl) when the URL is no longer needed. | https://developer.mozilla.org/en-US/docs/Web/API/URL/revokeObjectURL
+3:39-3:67 🔒 CWE-401 OWASP:A06-Vulnerable CVSS:5.3 | URL.createObjectURL() creates a reference that persists until explicitly revoked. Without revokeObjectURL(), memory leaks occur. | MEDIUM
+   Fix: Call URL.revokeObjectURL(blobUrl) when the URL is no longer needed. | https://developer.mozilla.org/en-US/docs/Web/API/URL/revokeObjectURL
+4:39-4:67 🔒 CWE-401 OWASP:A06-Vulnerable CVSS:5.3 | URL.createObjectURL() creates a reference that persists until explicitly revoked. Without revokeObjectURL(), memory leaks occur. | MEDIUM
+   Fix: Call URL.revokeObjectURL(blobUrl) when the URL is no longer needed. | https://developer.mozilla.org/en-US/docs/Web/API/URL/revokeObjectURL
+4:24-4:61 🔒 CWE-401 OWASP:A06-Vulnerable CVSS:5.3 | URL.createObjectURL() creates a reference that persists until explicitly revoked. Without revokeObjectURL(), memory leaks occur. | MEDIUM
+   Fix: Call URL.revokeObjectURL(blobUrl) when the URL is no longer needed. | https://developer.mozilla.org/en-US/docs/Web/API/URL/revokeObjectURL
+3:39-3:67 🔒 CWE-401 OWASP:A06-Vulnerable CVSS:5.3 | URL.createObjectURL() creates a reference that persists until explicitly revoked. Without revokeObjectURL(), memory leaks occur. | MEDIUM
+   Fix: Call URL.revokeObjectURL(blobUrl) when the URL is no longer needed. | https://developer.mozilla.org/en-US/docs/Web/API/URL/revokeObjectURL
+1:1-1:40 🔒 CWE-401 OWASP:A06-Vulnerable CVSS:5.3 | URL.createObjectURL() creates a reference that persists until explicitly revoked. Without revokeObjectURL(), memory leaks occur. | MEDIUM
+   Fix: Call URL.revokeObjectURL(blobUrl) when the URL is no longer needed. | https://developer.mozilla.org/en-US/docs/Web/API/URL/revokeObjectURL
+1:7-1:38 🔒 CWE-401 OWASP:A06-Vulnerable CVSS:5.3 | URL.createObjectURL() creates a reference that persists until explicitly revoked. Without revokeObjectURL(), memory leaks occur. | MEDIUM
+   Fix: Call URL.revokeObjectURL(blobUrl) when the URL is no longer needed. | https://developer.mozilla.org/en-US/docs/Web/API/URL/revokeObjectURL
+2:40-2:71 🔒 CWE-401 OWASP:A06-Vulnerable CVSS:5.3 | URL.createObjectURL() creates a reference that persists until explicitly revoked. Without revokeObjectURL(), memory leaks occur. | MEDIUM
+   Fix: Call URL.revokeObjectURL(blobUrl) when the URL is no longer needed. | https://developer.mozilla.org/en-US/docs/Web/API/URL/revokeObjectURL
+2:37-2:68 🔒 CWE-401 OWASP:A06-Vulnerable CVSS:5.3 | URL.createObjectURL() creates a reference that persists until explicitly revoked. Without revokeObjectURL(), memory leaks occur. | MEDIUM
+   Fix: Call URL.revokeObjectURL(blobUrl) when the URL is no longer needed. | https://developer.mozilla.org/en-US/docs/Web/API/URL/revokeObjectURL
+2:37-2:68 🔒 CWE-401 OWASP:A06-Vulnerable CVSS:5.3 | URL.createObjectURL() creates a reference that persists until explicitly revoked. Without revokeObjectURL(), memory leaks occur. | MEDIUM
+   Fix: Call URL.revokeObjectURL(blobUrl) when the URL is no longer needed. | https://developer.mozilla.org/en-US/docs/Web/API/URL/revokeObjectURL
+1:7-1:38 🔒 CWE-401 OWASP:A06-Vulnerable CVSS:5.3 | URL.createObjectURL() creates a reference that persists until explicitly revoked. Without revokeObjectURL(), memory leaks occur. | MEDIUM
+   Fix: Call URL.revokeObjectURL(blobUrl) when the URL is no longer needed. | https://developer.mozilla.org/en-US/docs/Web/API/URL/revokeObjectURL
+2:40-2:71 🔒 CWE-401 OWASP:A06-Vulnerable CVSS:5.3 | URL.createObjectURL() creates a reference that persists until explicitly revoked. Without revokeObjectURL(), memory leaks occur. | MEDIUM
+   Fix: Call URL.revokeObjectURL(blobUrl) when the URL is no longer needed. | https://developer.mozilla.org/en-US/docs/Web/API/URL/revokeObjectURL
+2:36-2:67 🔒 CWE-401 OWASP:A06-Vulnerable CVSS:5.3 | URL.createObjectURL() creates a reference that persists until explicitly revoked. Without revokeObjectURL(), memory leaks occur. | MEDIUM
+   Fix: Call URL.revokeObjectURL(blobUrl) when the URL is no longer needed. | https://developer.mozilla.org/en-US/docs/Web/API/URL/revokeObjectURL
+4:39-4:67 🔒 CWE-401 OWASP:A06-Vulnerable CVSS:5.3 | URL.createObjectURL() creates a reference that persists until explicitly revoked. Without revokeObjectURL(), memory leaks occur. | MEDIUM
+   Fix: Call URL.revokeObjectURL(blobUrl) when the URL is no longer needed. | https://developer.mozilla.org/en-US/docs/Web/API/URL/revokeObjectURL
+2:40-2:71 🔒 CWE-401 OWASP:A06-Vulnerable CVSS:5.3 | URL.createObjectURL() creates a reference that persists until explicitly revoked. Without revokeObjectURL(), memory leaks occur. | MEDIUM
+   Fix: Call URL.revokeObjectURL(blobUrl) when the URL is no longer needed. | https://developer.mozilla.org/en-US/docs/Web/API/URL/revokeObjectURL
+2:36-2:67 🔒 CWE-401 OWASP:A06-Vulnerable CVSS:5.3 | URL.createObjectURL() creates a reference that persists until explicitly revoked. Without revokeObjectURL(), memory leaks occur. | MEDIUM
+   Fix: Call URL.revokeObjectURL(blobUrl) when the URL is no longer needed. | https://developer.mozilla.org/en-US/docs/Web/API/URL/revokeObjectURL
+1:1-1:26 🔒 CWE-401 OWASP:A06-Vulnerable CVSS:5.3 | URL.createObjectURL() creates a reference that persists until explicitly revoked. Without revokeObjectURL(), memory leaks occur. | MEDIUM
+   Fix: Call URL.revokeObjectURL(blobUrl) when the URL is no longer needed. | https://developer.mozilla.org/en-US/docs/Web/API/URL/revokeObjectURL
+1:7-1:51 🔒 CWE-401 OWASP:A06-Vulnerable CVSS:5.3 | URL.createObjectURL() creates a reference that persists until explicitly revoked. Without revokeObjectURL(), memory leaks occur. | MEDIUM
+   Fix: Call URL.revokeObjectURL(blobUrl) when the URL is no longer needed. | https://developer.mozilla.org/en-US/docs/Web/API/URL/revokeObjectURL
+2:40-2:71 🔒 CWE-401 OWASP:A06-Vulnerable CVSS:5.3 | URL.createObjectURL() creates a reference that persists until explicitly revoked. Without revokeObjectURL(), memory leaks occur. | MEDIUM
+   Fix: Call URL.revokeObjectURL(blobUrl) when the URL is no longer needed. | https://developer.mozilla.org/en-US/docs/Web/API/URL/revokeObjectURL
+4:39-4:67 🔒 CWE-401 OWASP:A06-Vulnerable CVSS:5.3 | URL.createObjectURL() creates a reference that persists until explicitly revoked. Without revokeObjectURL(), memory leaks occur. | MEDIUM
+   Fix: Call URL.revokeObjectURL(blobUrl) when the URL is no longer needed. | https://developer.mozilla.org/en-US/docs/Web/API/URL/revokeObjectURL
+4:39-4:67 🔒 CWE-401 OWASP:A06-Vulnerable CVSS:5.3 | URL.createObjectURL() creates a reference that persists until explicitly revoked. Without revokeObjectURL(), memory leaks occur. | MEDIUM
+   Fix: Call URL.revokeObjectURL(blobUrl) when the URL is no longer needed. | https://developer.mozilla.org/en-US/docs/Web/API/URL/revokeObjectURL
+1:20-1:45 🔒 CWE-401 OWASP:A06-Vulnerable CVSS:5.3 | URL.createObjectURL() creates a reference that persists until explicitly revoked. Without revokeObjectURL(), memory leaks occur. | MEDIUM
+   Fix: Call URL.revokeObjectURL(blobUrl) when the URL is no longer needed. | https://developer.mozilla.org/en-US/docs/Web/API/URL/revokeObjectURL
+1:32-1:63 🔒 CWE-401 OWASP:A06-Vulnerable CVSS:5.3 | URL.createObjectURL() creates a reference that persists until explicitly revoked. Without revokeObjectURL(), memory leaks occur. | MEDIUM
+   Fix: Call URL.revokeObjectURL(blobUrl) when the URL is no longer needed. | https://developer.mozilla.org/en-US/docs/Web/API/URL/revokeObjectURL
+1:7-1:46 🔒 CWE-401 OWASP:A06-Vulnerable CVSS:5.3 | URL.createObjectURL() creates a reference that persists until explicitly revoked. Without revokeObjectURL(), memory leaks occur. | MEDIUM
+   Fix: Call URL.revokeObjectURL(blobUrl) when the URL is no longer needed. | https://developer.mozilla.org/en-US/docs/Web/API/URL/revokeObjectURL
+5:39-5:67 🔒 CWE-401 OWASP:A06-Vulnerable CVSS:5.3 | URL.createObjectURL() creates a reference that persists until explicitly revoked. Without revokeObjectURL(), memory leaks occur. | MEDIUM
+   Fix: Call URL.revokeObjectURL(blobUrl) when the URL is no longer needed. | https://developer.mozilla.org/en-US/docs/Web/API/URL/revokeObjectURL
+4:39-4:67 🔒 CWE-401 OWASP:A06-Vulnerable CVSS:5.3 | URL.createObjectURL() creates a reference that persists until explicitly revoked. Without revokeObjectURL(), memory leaks occur. | MEDIUM
+   Fix: Call URL.revokeObjectURL(blobUrl) when the URL is no longer needed. | https://developer.mozilla.org/en-US/docs/Web/API/URL/revokeObjectURL
+1:7-1:38 🔒 CWE-401 OWASP:A06-Vulnerable CVSS:5.3 | URL.createObjectURL() creates a reference that persists until explicitly revoked. Without revokeObjectURL(), memory leaks occur. | MEDIUM
+   Fix: Call URL.revokeObjectURL(blobUrl) when the URL is no longer needed. | https://developer.mozilla.org/en-US/docs/Web/API/URL/revokeObjectURL
+4:39-4:67 🔒 CWE-401 OWASP:A06-Vulnerable CVSS:5.3 | URL.createObjectURL() creates a reference that persists until explicitly revoked. Without revokeObjectURL(), memory leaks occur. | MEDIUM
+   Fix: Call URL.revokeObjectURL(blobUrl) when the URL is no longer needed. | https://developer.mozilla.org/en-US/docs/Web/API/URL/revokeObjectURL
+1:18-1:43 🔒 CWE-401 OWASP:A06-Vulnerable CVSS:5.3 | URL.createObjectURL() creates a reference that persists until explicitly revoked. Without revokeObjectURL(), memory leaks occur. | MEDIUM
+   Fix: Call URL.revokeObjectURL(blobUrl) when the URL is no longer needed. | https://developer.mozilla.org/en-US/docs/Web/API/URL/revokeObjectURL
+3:39-3:67 🔒 CWE-401 OWASP:A06-Vulnerable CVSS:5.3 | URL.createObjectURL() creates a reference that persists until explicitly revoked. Without revokeObjectURL(), memory leaks occur. | MEDIUM
+   Fix: Call URL.revokeObjectURL(blobUrl) when the URL is no longer needed. | https://developer.mozilla.org/en-US/docs/Web/API/URL/revokeObjectURL
+3:9-3:44 🔒 CWE-401 OWASP:A06-Vulnerable CVSS:5.3 | URL.createObjectURL() creates a reference that persists until explicitly revoked. Without revokeObjectURL(), memory leaks occur. | MEDIUM
+   Fix: Call URL.revokeObjectURL(blobUrl) when the URL is no longer needed. | https://developer.mozilla.org/en-US/docs/Web/API/URL/revokeObjectURL
+1:7-1:36 🔒 CWE-401 OWASP:A06-Vulnerable CVSS:5.3 | URL.createObjectURL() creates a reference that persists until explicitly revoked. Without revokeObjectURL(), memory leaks occur. | MEDIUM
+   Fix: Call URL.revokeObjectURL(blobUrl) when the URL is no longer needed. | https://developer.mozilla.org/en-US/docs/Web/API/URL/revokeObjectURL
+1:32-1:63 🔒 CWE-401 OWASP:A06-Vulnerable CVSS:5.3 | URL.createObjectURL() creates a reference that persists until explicitly revoked. Without revokeObjectURL(), memory leaks occur. | MEDIUM
+   Fix: Call URL.revokeObjectURL(blobUrl) when the URL is no longer needed. | https://developer.mozilla.org/en-US/docs/Web/API/URL/revokeObjectURL
+1:1-1:57 🔒 CWE-401 OWASP:A06-Vulnerable CVSS:5.3 | URL.createObjectURL() creates a reference that persists until explicitly revoked. Without revokeObjectURL(), memory leaks occur. | MEDIUM
+   Fix: Call URL.revokeObjectURL(blobUrl) when the URL is no longer needed. | https://developer.mozilla.org/en-US/docs/Web/API/URL/revokeObjectURL
+3:39-3:67 🔒 CWE-401 OWASP:A06-Vulnerable CVSS:5.3 | URL.createObjectURL() creates a reference that persists until explicitly revoked. Without revokeObjectURL(), memory leaks occur. | MEDIUM
+   Fix: Call URL.revokeObjectURL(blobUrl) when the URL is no longer needed. | https://developer.mozilla.org/en-US/docs/Web/API/URL/revokeObjectURL
+2:37-2:68 🔒 CWE-401 OWASP:A06-Vulnerable CVSS:5.3 | URL.createObjectURL() creates a reference that persists until explicitly revoked. Without revokeObjectURL(), memory leaks occur. | MEDIUM
+   Fix: Call URL.revokeObjectURL(blobUrl) when the URL is no longer needed. | https://developer.mozilla.org/en-US/docs/Web/API/URL/revokeObjectURL
+2:42-2:73 🔒 CWE-401 OWASP:A06-Vulnerable CVSS:5.3 | URL.createObjectURL() creates a reference that persists until explicitly revoked. Without revokeObjectURL(), memory leaks occur. | MEDIUM
+   Fix: Call URL.revokeObjectURL(blobUrl) when the URL is no longer needed. | https://developer.mozilla.org/en-US/docs/Web/API/URL/revokeObjectURL
+2:39-2:67 🔒 CWE-401 OWASP:A06-Vulnerable CVSS:5.3 | URL.createObjectURL() creates a reference that persists until explicitly revoked. Without revokeObjectURL(), memory leaks occur. | MEDIUM
+   Fix: Call URL.revokeObjectURL(blobUrl) when the URL is no longer needed. | https://developer.mozilla.org/en-US/docs/Web/API/URL/revokeObjectURL
+1:7-1:38 🔒 CWE-401 OWASP:A06-Vulnerable CVSS:5.3 | URL.createObjectURL() creates a reference that persists until explicitly revoked. Without revokeObjectURL(), memory leaks occur. | MEDIUM
+   Fix: Call URL.revokeObjectURL(blobUrl) when the URL is no longer needed. | https://developer.mozilla.org/en-US/docs/Web/API/URL/revokeObjectURL
+1:7-1:36 🔒 CWE-401 OWASP:A06-Vulnerable CVSS:5.3 | URL.createObjectURL() creates a reference that persists until explicitly revoked. Without revokeObjectURL(), memory leaks occur. | MEDIUM
+   Fix: Call URL.revokeObjectURL(blobUrl) when the URL is no longer needed. | https://developer.mozilla.org/en-US/docs/Web/API/URL/revokeObjectURL
+2:1-2:32 🔒 CWE-401 OWASP:A06-Vulnerable CVSS:5.3 | URL.createObjectURL() creates a reference that persists until explicitly revoked. Without revokeObjectURL(), memory leaks occur. | MEDIUM
+   Fix: Call URL.revokeObjectURL(blobUrl) when the URL is no longer needed. | https://developer.mozilla.org/en-US/docs/Web/API/URL/revokeObjectURL
+1:7-1:38 🔒 CWE-401 OWASP:A06-Vulnerable CVSS:5.3 | URL.createObjectURL() creates a reference that persists until explicitly revoked. Without revokeObjectURL(), memory leaks occur. | MEDIUM
+   Fix: Call URL.revokeObjectURL(blobUrl) when the URL is no longer needed. | https://developer.mozilla.org/en-US/docs/Web/API/URL/revokeObjectURL
+2:40-2:71 🔒 CWE-401 OWASP:A06-Vulnerable CVSS:5.3 | URL.createObjectURL() creates a reference that persists until explicitly revoked. Without revokeObjectURL(), memory leaks occur. | MEDIUM
+   Fix: Call URL.revokeObjectURL(blobUrl) when the URL is no longer needed. | https://developer.mozilla.org/en-US/docs/Web/API/URL/revokeObjectURL
+6:9-6:59 🔒 CWE-401 OWASP:A06-Vulnerable CVSS:5.3 | URL.createObjectURL() creates a reference that persists until explicitly revoked. Without revokeObjectURL(), memory leaks occur. | MEDIUM
+   Fix: Call URL.revokeObjectURL(blobUrl) when the URL is no longer needed. | https://developer.mozilla.org/en-US/docs/Web/API/URL/revokeObjectURL
+2:17-2:48 🔒 CWE-401 OWASP:A06-Vulnerable CVSS:5.3 | URL.createObjectURL() creates a reference that persists until explicitly revoked. Without revokeObjectURL(), memory leaks occur. | MEDIUM
+   Fix: Call URL.revokeObjectURL(blobUrl) when the URL is no longer needed. | https://developer.mozilla.org/en-US/docs/Web/API/URL/revokeObjectURL
+1:21-1:61 🔒 CWE-401 OWASP:A06-Vulnerable CVSS:5.3 | URL.createObjectURL() creates a reference that persists until explicitly revoked. Without revokeObjectURL(), memory leaks occur. | MEDIUM
+   Fix: Call URL.revokeObjectURL(blobUrl) when the URL is no longer needed. | https://developer.mozilla.org/en-US/docs/Web/API/URL/revokeObjectURL
+2:40-2:71 🔒 CWE-401 OWASP:A06-Vulnerable CVSS:5.3 | URL.createObjectURL() creates a reference that persists until explicitly revoked. Without revokeObjectURL(), memory leaks occur. | MEDIUM
+   Fix: Call URL.revokeObjectURL(blobUrl) when the URL is no longer needed. | https://developer.mozilla.org/en-US/docs/Web/API/URL/revokeObjectURL
+2:37-2:68 🔒 CWE-401 OWASP:A06-Vulnerable CVSS:5.3 | URL.createObjectURL() creates a reference that persists until explicitly revoked. Without revokeObjectURL(), memory leaks occur. | MEDIUM
+   Fix: Call URL.revokeObjectURL(blobUrl) when the URL is no longer needed. | https://developer.mozilla.org/en-US/docs/Web/API/URL/revokeObjectURL
+2:15-2:50 🔒 CWE-401 OWASP:A06-Vulnerable CVSS:5.3 | URL.createObjectURL() creates a reference that persists until explicitly revoked. Without revokeObjectURL(), memory leaks occur. | MEDIUM
+   Fix: Call URL.revokeObjectURL(blobUrl) when the URL is no longer needed. | https://developer.mozilla.org/en-US/docs/Web/API/URL/revokeObjectURL
+3:37-3:68 🔒 CWE-401 OWASP:A06-Vulnerable CVSS:5.3 | URL.createObjectURL() creates a reference that persists until explicitly revoked. Without revokeObjectURL(), memory leaks occur. | MEDIUM
+   Fix: Call URL.revokeObjectURL(blobUrl) when the URL is no longer needed. | https://developer.mozilla.org/en-US/docs/Web/API/URL/revokeObjectURL
+2:37-2:68 🔒 CWE-401 OWASP:A06-Vulnerable CVSS:5.3 | URL.createObjectURL() creates a reference that persists until explicitly revoked. Without revokeObjectURL(), memory leaks occur. | MEDIUM
+   Fix: Call URL.revokeObjectURL(blobUrl) when the URL is no longer needed. | https://developer.mozilla.org/en-US/docs/Web/API/URL/revokeObjectURL
+2:17-2:48 🔒 CWE-401 OWASP:A06-Vulnerable CVSS:5.3 | URL.createObjectURL() creates a reference that persists until explicitly revoked. Without revokeObjectURL(), memory leaks occur. | MEDIUM
+   Fix: Call URL.revokeObjectURL(blobUrl) when the URL is no longer needed. | https://developer.mozilla.org/en-US/docs/Web/API/URL/revokeObjectURL
+2:37-2:68 🔒 CWE-401 OWASP:A06-Vulnerable CVSS:5.3 | URL.createObjectURL() creates a reference that persists until explicitly revoked. Without revokeObjectURL(), memory leaks occur. | MEDIUM
+   Fix: Call URL.revokeObjectURL(blobUrl) when the URL is no longer needed. | https://developer.mozilla.org/en-US/docs/Web/API/URL/revokeObjectURL
+4:39-4:67 🔒 CWE-401 OWASP:A06-Vulnerable CVSS:5.3 | URL.createObjectURL() creates a reference that persists until explicitly revoked. Without revokeObjectURL(), memory leaks occur. | MEDIUM
+   Fix: Call URL.revokeObjectURL(blobUrl) when the URL is no longer needed. | https://developer.mozilla.org/en-US/docs/Web/API/URL/revokeObjectURL
+2:40-2:71 🔒 CWE-401 OWASP:A06-Vulnerable CVSS:5.3 | URL.createObjectURL() creates a reference that persists until explicitly revoked. Without revokeObjectURL(), memory leaks occur. | MEDIUM
+   Fix: Call URL.revokeObjectURL(blobUrl) when the URL is no longer needed. | https://developer.mozilla.org/en-US/docs/Web/API/URL/revokeObjectURL
