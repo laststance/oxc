@@ -1,0 +1,27 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+4:25-4:32 Using 'Children.toArray' is uncommon and can lead to fragile code. Use alternatives instead.
+4:25-4:32 Using 'Children.toArray' is uncommon and can lead to fragile code. Use alternatives instead.
+4:31-4:38 Using 'Children.toArray' is uncommon and can lead to fragile code. Use alternatives instead.
+4:31-4:38 Using 'Children.toArray' is uncommon and can lead to fragile code. Use alternatives instead.
+1:10-1:17 Using 'Children.toArray' is uncommon and can lead to fragile code. Use alternatives instead.
+1:107-1:114 Using 'Children.toArray' is uncommon and can lead to fragile code. Use alternatives instead.
+1:164-1:171 Using 'Children.toArray' is uncommon and can lead to fragile code. Use alternatives instead.
+1:221-1:228 Using 'Children.toArray' is uncommon and can lead to fragile code. Use alternatives instead.
+1:274-1:281 Using 'Children.toArray' is uncommon and can lead to fragile code. Use alternatives instead.
+1:325-1:332 Using 'Children.toArray' is uncommon and can lead to fragile code. Use alternatives instead.
+1:428-1:435 Using 'Children.toArray' is uncommon and can lead to fragile code. Use alternatives instead.
+1:506-1:513 Using 'Children.toArray' is uncommon and can lead to fragile code. Use alternatives instead.
+1:10-1:17 Using 'Children.toArray' is uncommon and can lead to fragile code. Use alternatives instead.
+1:47-1:54 Using 'Children.toArray' is uncommon and can lead to fragile code. Use alternatives instead.
+1:79-1:86 Using 'Children.toArray' is uncommon and can lead to fragile code. Use alternatives instead.
+1:135-1:142 Using 'Children.toArray' is uncommon and can lead to fragile code. Use alternatives instead.
+1:182-1:189 Using 'Children.toArray' is uncommon and can lead to fragile code. Use alternatives instead.
+1:216-1:223 Using 'Children.toArray' is uncommon and can lead to fragile code. Use alternatives instead.
+1:244-1:251 Using 'Children.toArray' is uncommon and can lead to fragile code. Use alternatives instead.
+1:293-1:300 Using 'Children.toArray' is uncommon and can lead to fragile code. Use alternatives instead.
+1:320-1:327 Using 'Children.toArray' is uncommon and can lead to fragile code. Use alternatives instead.
+1:394-1:401 Using 'Children.toArray' is uncommon and can lead to fragile code. Use alternatives instead.
+1:437-1:444 Using 'Children.toArray' is uncommon and can lead to fragile code. Use alternatives instead.
+1:477-1:484 Using 'Children.toArray' is uncommon and can lead to fragile code. Use alternatives instead.

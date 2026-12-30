@@ -10,4 +10,5 @@ pub(crate) mod eslint_react {
     pub mod no_children_for_each;
     pub mod no_children_map;
     pub mod no_children_only;
+    pub mod no_children_to_array;
 }

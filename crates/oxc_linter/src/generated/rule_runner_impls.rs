@@ -5862,3 +5862,13 @@ impl RuleRunner for crate::eslint_parity::rules::eslint_react::no_children_only:
     ]));
     const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::Run;
 }
+
+impl RuleRunner
+    for crate::eslint_parity::rules::eslint_react::no_children_to_array::NoChildrenToArray
+{
+    const NODE_TYPES: Option<&AstTypesBitset> = Some(&AstTypesBitset::from_types(&[
+        AstType::StaticMemberExpression,
+        AstType::TSQualifiedName,
+    ]));
+    const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::Run;
+}
