@@ -2213,6 +2213,9 @@ pub enum RuleEnum {
     ),
     EslintParityTypescriptNoUnsafeFunctionType(EslintParityTypescriptNoUnsafeFunctionType),
     EslintParityTypescriptNoUnusedExpressions(EslintParityTypescriptNoUnusedExpressions),
+    EslintParityTypescriptNoUnusedPrivateClassMembers(
+        EslintParityTypescriptNoUnusedPrivateClassMembers,
+    ),
     EslintParityTypescriptNoUnusedVars(EslintParityTypescriptNoUnusedVars),
     EslintParityTypescriptNoUseBeforeDefine(EslintParityTypescriptNoUseBeforeDefine),
     EslintParityTypescriptNoUselessConstructor(EslintParityTypescriptNoUselessConstructor),
@@ -3458,58 +3461,59 @@ const ESLINT_PARITY_TYPESCRIPT_NO_UNNECESSARY_PARAMETER_PROPERTY_ASSIGNMENT_ID: 
 const ESLINT_PARITY_TYPESCRIPT_NO_UNNECESSARY_TYPE_CONSTRAINT_ID: usize = 1160usize;
 const ESLINT_PARITY_TYPESCRIPT_NO_UNSAFE_FUNCTION_TYPE_ID: usize = 1161usize;
 const ESLINT_PARITY_TYPESCRIPT_NO_UNUSED_EXPRESSIONS_ID: usize = 1162usize;
-const ESLINT_PARITY_TYPESCRIPT_NO_UNUSED_VARS_ID: usize = 1163usize;
-const ESLINT_PARITY_TYPESCRIPT_NO_USE_BEFORE_DEFINE_ID: usize = 1164usize;
-const ESLINT_PARITY_TYPESCRIPT_NO_USELESS_CONSTRUCTOR_ID: usize = 1165usize;
-const ESLINT_PARITY_TYPESCRIPT_NO_USELESS_EMPTY_EXPORT_ID: usize = 1166usize;
-const ESLINT_PARITY_TYPESCRIPT_NO_VAR_REQUIRES_ID: usize = 1167usize;
-const ESLINT_PARITY_TYPESCRIPT_NO_WRAPPER_OBJECT_TYPES_ID: usize = 1168usize;
-const ESLINT_PARITY_TYPESCRIPT_PREFER_AS_CONST_ID: usize = 1169usize;
-const ESLINT_PARITY_TYPESCRIPT_PREFER_ENUM_INITIALIZERS_ID: usize = 1170usize;
-const ESLINT_PARITY_TYPESCRIPT_PREFER_FOR_OF_ID: usize = 1171usize;
-const ESLINT_PARITY_TYPESCRIPT_PREFER_FUNCTION_TYPE_ID: usize = 1172usize;
-const ESLINT_PARITY_TYPESCRIPT_PREFER_LITERAL_ENUM_MEMBER_ID: usize = 1173usize;
-const ESLINT_PARITY_TYPESCRIPT_PREFER_NAMESPACE_KEYWORD_ID: usize = 1174usize;
-const ESLINT_PARITY_TYPESCRIPT_PREFER_TS_EXPECT_ERROR_ID: usize = 1175usize;
-const ESLINT_PARITY_TYPESCRIPT_TRIPLE_SLASH_REFERENCE_ID: usize = 1176usize;
-const ESLINT_PARITY_TYPESCRIPT_UNIFIED_SIGNATURES_ID: usize = 1177usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_ACCESS_STATE_IN_SETSTATE_ID: usize = 1178usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_ARRAY_INDEX_KEY_ID: usize = 1179usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_COUNT_ID: usize = 1180usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_FOR_EACH_ID: usize = 1181usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_MAP_ID: usize = 1182usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_ONLY_ID: usize = 1183usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_TO_ARRAY_ID: usize = 1184usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_CLASS_COMPONENT_ID: usize = 1185usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_CLONE_ELEMENT_ID: usize = 1186usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_COMPONENT_WILL_MOUNT_ID: usize = 1187usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_COMPONENT_WILL_RECEIVE_PROPS_ID: usize = 1188usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_COMPONENT_WILL_UPDATE_ID: usize = 1189usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_CONTEXT_PROVIDER_ID: usize = 1190usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_CREATE_REF_ID: usize = 1191usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_DIRECT_MUTATION_STATE_ID: usize = 1192usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_DUPLICATE_KEY_ID: usize = 1193usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_FORWARD_REF_ID: usize = 1194usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_MISSING_COMPONENT_DISPLAY_NAME_ID: usize = 1195usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_MISSING_CONTEXT_DISPLAY_NAME_ID: usize = 1196usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_MISSING_KEY_ID: usize = 1197usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_MISUSED_CAPTURE_OWNER_STACK_ID: usize = 1198usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_NESTED_COMPONENT_DEFINITIONS_ID: usize = 1199usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_NESTED_LAZY_COMPONENT_DECLARATIONS_ID: usize = 1200usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_SET_STATE_IN_COMPONENT_DID_MOUNT_ID: usize = 1201usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_SET_STATE_IN_COMPONENT_DID_UPDATE_ID: usize = 1202usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_SET_STATE_IN_COMPONENT_WILL_UPDATE_ID: usize = 1203usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_UNNECESSARY_USE_PREFIX_ID: usize = 1204usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_UNSAFE_COMPONENT_WILL_MOUNT_ID: usize = 1205usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_UNSAFE_COMPONENT_WILL_RECEIVE_PROPS_ID: usize = 1206usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_UNSAFE_COMPONENT_WILL_UPDATE_ID: usize = 1207usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_UNSTABLE_CONTEXT_VALUE_ID: usize = 1208usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_UNSTABLE_DEFAULT_PROPS_ID: usize = 1209usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_UNUSED_CLASS_COMPONENT_MEMBERS_ID: usize = 1210usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_UNUSED_STATE_ID: usize = 1211usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_USE_CONTEXT_ID: usize = 1212usize;
+const ESLINT_PARITY_TYPESCRIPT_NO_UNUSED_PRIVATE_CLASS_MEMBERS_ID: usize = 1163usize;
+const ESLINT_PARITY_TYPESCRIPT_NO_UNUSED_VARS_ID: usize = 1164usize;
+const ESLINT_PARITY_TYPESCRIPT_NO_USE_BEFORE_DEFINE_ID: usize = 1165usize;
+const ESLINT_PARITY_TYPESCRIPT_NO_USELESS_CONSTRUCTOR_ID: usize = 1166usize;
+const ESLINT_PARITY_TYPESCRIPT_NO_USELESS_EMPTY_EXPORT_ID: usize = 1167usize;
+const ESLINT_PARITY_TYPESCRIPT_NO_VAR_REQUIRES_ID: usize = 1168usize;
+const ESLINT_PARITY_TYPESCRIPT_NO_WRAPPER_OBJECT_TYPES_ID: usize = 1169usize;
+const ESLINT_PARITY_TYPESCRIPT_PREFER_AS_CONST_ID: usize = 1170usize;
+const ESLINT_PARITY_TYPESCRIPT_PREFER_ENUM_INITIALIZERS_ID: usize = 1171usize;
+const ESLINT_PARITY_TYPESCRIPT_PREFER_FOR_OF_ID: usize = 1172usize;
+const ESLINT_PARITY_TYPESCRIPT_PREFER_FUNCTION_TYPE_ID: usize = 1173usize;
+const ESLINT_PARITY_TYPESCRIPT_PREFER_LITERAL_ENUM_MEMBER_ID: usize = 1174usize;
+const ESLINT_PARITY_TYPESCRIPT_PREFER_NAMESPACE_KEYWORD_ID: usize = 1175usize;
+const ESLINT_PARITY_TYPESCRIPT_PREFER_TS_EXPECT_ERROR_ID: usize = 1176usize;
+const ESLINT_PARITY_TYPESCRIPT_TRIPLE_SLASH_REFERENCE_ID: usize = 1177usize;
+const ESLINT_PARITY_TYPESCRIPT_UNIFIED_SIGNATURES_ID: usize = 1178usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_ACCESS_STATE_IN_SETSTATE_ID: usize = 1179usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_ARRAY_INDEX_KEY_ID: usize = 1180usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_COUNT_ID: usize = 1181usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_FOR_EACH_ID: usize = 1182usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_MAP_ID: usize = 1183usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_ONLY_ID: usize = 1184usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_TO_ARRAY_ID: usize = 1185usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_CLASS_COMPONENT_ID: usize = 1186usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_CLONE_ELEMENT_ID: usize = 1187usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_COMPONENT_WILL_MOUNT_ID: usize = 1188usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_COMPONENT_WILL_RECEIVE_PROPS_ID: usize = 1189usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_COMPONENT_WILL_UPDATE_ID: usize = 1190usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_CONTEXT_PROVIDER_ID: usize = 1191usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_CREATE_REF_ID: usize = 1192usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_DIRECT_MUTATION_STATE_ID: usize = 1193usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_DUPLICATE_KEY_ID: usize = 1194usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_FORWARD_REF_ID: usize = 1195usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_MISSING_COMPONENT_DISPLAY_NAME_ID: usize = 1196usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_MISSING_CONTEXT_DISPLAY_NAME_ID: usize = 1197usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_MISSING_KEY_ID: usize = 1198usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_MISUSED_CAPTURE_OWNER_STACK_ID: usize = 1199usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_NESTED_COMPONENT_DEFINITIONS_ID: usize = 1200usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_NESTED_LAZY_COMPONENT_DECLARATIONS_ID: usize = 1201usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_SET_STATE_IN_COMPONENT_DID_MOUNT_ID: usize = 1202usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_SET_STATE_IN_COMPONENT_DID_UPDATE_ID: usize = 1203usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_SET_STATE_IN_COMPONENT_WILL_UPDATE_ID: usize = 1204usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_UNNECESSARY_USE_PREFIX_ID: usize = 1205usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_UNSAFE_COMPONENT_WILL_MOUNT_ID: usize = 1206usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_UNSAFE_COMPONENT_WILL_RECEIVE_PROPS_ID: usize = 1207usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_UNSAFE_COMPONENT_WILL_UPDATE_ID: usize = 1208usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_UNSTABLE_CONTEXT_VALUE_ID: usize = 1209usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_UNSTABLE_DEFAULT_PROPS_ID: usize = 1210usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_UNUSED_CLASS_COMPONENT_MEMBERS_ID: usize = 1211usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_UNUSED_STATE_ID: usize = 1212usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_USE_CONTEXT_ID: usize = 1213usize;
 const UPSTREAM_RULE_COUNT: usize = 889usize;
-static RULE_NAMES: [&str; 1213usize] = [
+static RULE_NAMES: [&str; 1214usize] = [
     ImportConsistentTypeSpecifierStyle::NAME,
     ImportDefault::NAME,
     ImportExport::NAME,
@@ -4673,6 +4677,7 @@ static RULE_NAMES: [&str; 1213usize] = [
     EslintParityTypescriptNoUnnecessaryTypeConstraint::NAME,
     EslintParityTypescriptNoUnsafeFunctionType::NAME,
     EslintParityTypescriptNoUnusedExpressions::NAME,
+    EslintParityTypescriptNoUnusedPrivateClassMembers::NAME,
     EslintParityTypescriptNoUnusedVars::NAME,
     EslintParityTypescriptNoUseBeforeDefine::NAME,
     EslintParityTypescriptNoUselessConstructor::NAME,
@@ -6431,6 +6436,9 @@ impl RuleEnum {
             }
             Self::EslintParityTypescriptNoUnusedExpressions(_) => {
                 ESLINT_PARITY_TYPESCRIPT_NO_UNUSED_EXPRESSIONS_ID
+            }
+            Self::EslintParityTypescriptNoUnusedPrivateClassMembers(_) => {
+                ESLINT_PARITY_TYPESCRIPT_NO_UNUSED_PRIVATE_CLASS_MEMBERS_ID
             }
             Self::EslintParityTypescriptNoUnusedVars(_) => {
                 ESLINT_PARITY_TYPESCRIPT_NO_UNUSED_VARS_ID
@@ -8356,6 +8364,9 @@ impl RuleEnum {
             Self::EslintParityTypescriptNoUnusedExpressions(_) => {
                 EslintParityTypescriptNoUnusedExpressions::CATEGORY
             }
+            Self::EslintParityTypescriptNoUnusedPrivateClassMembers(_) => {
+                EslintParityTypescriptNoUnusedPrivateClassMembers::CATEGORY
+            }
             Self::EslintParityTypescriptNoUnusedVars(_) => {
                 EslintParityTypescriptNoUnusedVars::CATEGORY
             }
@@ -10171,6 +10182,9 @@ impl RuleEnum {
             }
             Self::EslintParityTypescriptNoUnusedExpressions(_) => {
                 EslintParityTypescriptNoUnusedExpressions::FIX
+            }
+            Self::EslintParityTypescriptNoUnusedPrivateClassMembers(_) => {
+                EslintParityTypescriptNoUnusedPrivateClassMembers::FIX
             }
             Self::EslintParityTypescriptNoUnusedVars(_) => EslintParityTypescriptNoUnusedVars::FIX,
             Self::EslintParityTypescriptNoUseBeforeDefine(_) => {
@@ -12410,6 +12424,9 @@ impl RuleEnum {
             }
             Self::EslintParityTypescriptNoUnusedExpressions(_) => {
                 EslintParityTypescriptNoUnusedExpressions::documentation()
+            }
+            Self::EslintParityTypescriptNoUnusedPrivateClassMembers(_) => {
+                EslintParityTypescriptNoUnusedPrivateClassMembers::documentation()
             }
             Self::EslintParityTypescriptNoUnusedVars(_) => {
                 EslintParityTypescriptNoUnusedVars::documentation()
@@ -16333,6 +16350,11 @@ impl RuleEnum {
                 EslintParityTypescriptNoUnusedExpressions::config_schema(generator)
                     .or_else(|| EslintParityTypescriptNoUnusedExpressions::schema(generator))
             }
+            Self::EslintParityTypescriptNoUnusedPrivateClassMembers(_) => {
+                EslintParityTypescriptNoUnusedPrivateClassMembers::config_schema(generator).or_else(
+                    || EslintParityTypescriptNoUnusedPrivateClassMembers::schema(generator),
+                )
+            }
             Self::EslintParityTypescriptNoUnusedVars(_) => {
                 EslintParityTypescriptNoUnusedVars::config_schema(generator)
                     .or_else(|| EslintParityTypescriptNoUnusedVars::schema(generator))
@@ -18125,6 +18147,9 @@ impl RuleEnum {
             }
             Self::EslintParityTypescriptNoUnusedExpressions(_) => {
                 EslintParityTypescriptNoUnusedExpressions::PLUGIN
+            }
+            Self::EslintParityTypescriptNoUnusedPrivateClassMembers(_) => {
+                EslintParityTypescriptNoUnusedPrivateClassMembers::PLUGIN
             }
             Self::EslintParityTypescriptNoUnusedVars(_) => {
                 EslintParityTypescriptNoUnusedVars::PLUGIN
@@ -21244,6 +21269,7 @@ impl RuleEnum {
             Self::EslintParityTypescriptNoUnnecessaryTypeConstraint(rule) => rule.run(node, ctx),
             Self::EslintParityTypescriptNoUnsafeFunctionType(rule) => rule.run(node, ctx),
             Self::EslintParityTypescriptNoUnusedExpressions(rule) => rule.run(node, ctx),
+            Self::EslintParityTypescriptNoUnusedPrivateClassMembers(rule) => rule.run(node, ctx),
             Self::EslintParityTypescriptNoUnusedVars(rule) => rule.run(node, ctx),
             Self::EslintParityTypescriptNoUseBeforeDefine(rule) => rule.run(node, ctx),
             Self::EslintParityTypescriptNoUselessConstructor(rule) => rule.run(node, ctx),
@@ -22520,6 +22546,7 @@ impl RuleEnum {
             Self::EslintParityTypescriptNoUnnecessaryTypeConstraint(rule) => rule.run_once(ctx),
             Self::EslintParityTypescriptNoUnsafeFunctionType(rule) => rule.run_once(ctx),
             Self::EslintParityTypescriptNoUnusedExpressions(rule) => rule.run_once(ctx),
+            Self::EslintParityTypescriptNoUnusedPrivateClassMembers(rule) => rule.run_once(ctx),
             Self::EslintParityTypescriptNoUnusedVars(rule) => rule.run_once(ctx),
             Self::EslintParityTypescriptNoUseBeforeDefine(rule) => rule.run_once(ctx),
             Self::EslintParityTypescriptNoUselessConstructor(rule) => rule.run_once(ctx),
@@ -23816,6 +23843,7 @@ impl RuleEnum {
             Self::EslintParityTypescriptNoUnnecessaryTypeConstraint(rule) => rule.should_run(ctx),
             Self::EslintParityTypescriptNoUnsafeFunctionType(rule) => rule.should_run(ctx),
             Self::EslintParityTypescriptNoUnusedExpressions(rule) => rule.should_run(ctx),
+            Self::EslintParityTypescriptNoUnusedPrivateClassMembers(rule) => rule.should_run(ctx),
             Self::EslintParityTypescriptNoUnusedVars(rule) => rule.should_run(ctx),
             Self::EslintParityTypescriptNoUseBeforeDefine(rule) => rule.should_run(ctx),
             Self::EslintParityTypescriptNoUselessConstructor(rule) => rule.should_run(ctx),
@@ -25599,6 +25627,9 @@ impl RuleEnum {
             }
             Self::EslintParityTypescriptNoUnusedExpressions(_) => {
                 EslintParityTypescriptNoUnusedExpressions::FLAGS
+            }
+            Self::EslintParityTypescriptNoUnusedPrivateClassMembers(_) => {
+                EslintParityTypescriptNoUnusedPrivateClassMembers::FLAGS
             }
             Self::EslintParityTypescriptNoUnusedVars(_) => {
                 EslintParityTypescriptNoUnusedVars::FLAGS
@@ -27530,6 +27561,9 @@ impl RuleEnum {
             Self::EslintParityTypescriptNoUnusedExpressions(_) => {
                 EslintParityTypescriptNoUnusedExpressions::VERSION
             }
+            Self::EslintParityTypescriptNoUnusedPrivateClassMembers(_) => {
+                EslintParityTypescriptNoUnusedPrivateClassMembers::VERSION
+            }
             Self::EslintParityTypescriptNoUnusedVars(_) => {
                 EslintParityTypescriptNoUnusedVars::VERSION
             }
@@ -29351,6 +29385,9 @@ impl RuleEnum {
             Self::EslintParityTypescriptNoUnusedExpressions(_) => {
                 EslintParityTypescriptNoUnusedExpressions::INFO
             }
+            Self::EslintParityTypescriptNoUnusedPrivateClassMembers(_) => {
+                EslintParityTypescriptNoUnusedPrivateClassMembers::INFO
+            }
             Self::EslintParityTypescriptNoUnusedVars(_) => EslintParityTypescriptNoUnusedVars::INFO,
             Self::EslintParityTypescriptNoUseBeforeDefine(_) => {
                 EslintParityTypescriptNoUseBeforeDefine::INFO
@@ -30695,6 +30732,7 @@ impl RuleEnum {
             Self::EslintParityTypescriptNoUnnecessaryTypeConstraint(rule) => rule.types_info(),
             Self::EslintParityTypescriptNoUnsafeFunctionType(rule) => rule.types_info(),
             Self::EslintParityTypescriptNoUnusedExpressions(rule) => rule.types_info(),
+            Self::EslintParityTypescriptNoUnusedPrivateClassMembers(rule) => rule.types_info(),
             Self::EslintParityTypescriptNoUnusedVars(rule) => rule.types_info(),
             Self::EslintParityTypescriptNoUseBeforeDefine(rule) => rule.types_info(),
             Self::EslintParityTypescriptNoUselessConstructor(rule) => rule.types_info(),
@@ -31936,6 +31974,7 @@ impl RuleEnum {
             Self::EslintParityTypescriptNoUnnecessaryTypeConstraint(rule) => rule.run_info(),
             Self::EslintParityTypescriptNoUnsafeFunctionType(rule) => rule.run_info(),
             Self::EslintParityTypescriptNoUnusedExpressions(rule) => rule.run_info(),
+            Self::EslintParityTypescriptNoUnusedPrivateClassMembers(rule) => rule.run_info(),
             Self::EslintParityTypescriptNoUnusedVars(rule) => rule.run_info(),
             Self::EslintParityTypescriptNoUseBeforeDefine(rule) => rule.run_info(),
             Self::EslintParityTypescriptNoUselessConstructor(rule) => rule.run_info(),
@@ -33723,6 +33762,9 @@ pub static ESLINT_PARITY_RULES: std::sync::LazyLock<Vec<RuleEnum>> =
             RuleEnum::EslintParityTypescriptNoUnusedExpressions(
                 EslintParityTypescriptNoUnusedExpressions::default(),
             ),
+            RuleEnum::EslintParityTypescriptNoUnusedPrivateClassMembers(
+                EslintParityTypescriptNoUnusedPrivateClassMembers::default(),
+            ),
             RuleEnum::EslintParityTypescriptNoUnusedVars(
                 EslintParityTypescriptNoUnusedVars::default(),
             ),
@@ -34428,6 +34470,8 @@ pub use crate::eslint_parity::rules::typescript::no_unnecessary_type_constraint:
 pub use crate::eslint_parity::rules::typescript::no_unsafe_function_type::NoUnsafeFunctionType as EslintParityTypescriptNoUnsafeFunctionType;
 #[rustfmt::skip]
 pub use crate::eslint_parity::rules::typescript::no_unused_expressions::NoUnusedExpressions as EslintParityTypescriptNoUnusedExpressions;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::typescript::no_unused_private_class_members::NoUnusedPrivateClassMembers as EslintParityTypescriptNoUnusedPrivateClassMembers;
 #[rustfmt::skip]
 pub use crate::eslint_parity::rules::typescript::no_unused_vars::NoUnusedVars as EslintParityTypescriptNoUnusedVars;
 #[rustfmt::skip]
