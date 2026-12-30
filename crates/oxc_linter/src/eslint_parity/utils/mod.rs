@@ -27,6 +27,7 @@ pub mod import;
 pub mod js_text;
 pub mod jsx_a11y;
 pub mod laststance_react_next;
+pub mod member_name;
 pub mod minimatch;
 pub mod node_ignore;
 pub mod node_path;
