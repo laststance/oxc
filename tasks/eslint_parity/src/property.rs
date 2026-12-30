@@ -325,7 +325,9 @@ fn main() {
         serde_json::from_str(&fs::read_to_string(&args[1]).unwrap()).unwrap();
     let cases: u32 = args[2].parse().unwrap();
     let rng_seed: u64 = args[3].parse().unwrap();
-    let threads = thread::available_parallelism().map_or(4, |count| (count.get() / 2).max(1));
+    // Each thread keeps a Node process busy too. Several workers share a machine while they port.
+    let threads =
+        env::var("ESLINT_PARITY_THREADS").ok().and_then(|count| count.parse().ok()).unwrap_or(3);
     let script = Path::new(env!("CARGO_MANIFEST_DIR")).join("oracle-server.mjs");
     let (compared, reported) = (AtomicUsize::new(0), AtomicUsize::new(0));
     let differences = Mutex::new(Vec::new());
