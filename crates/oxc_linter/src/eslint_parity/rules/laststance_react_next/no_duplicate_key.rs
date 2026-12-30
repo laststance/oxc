@@ -10,7 +10,7 @@ use oxc_semantic::NodeId;
 
 use crate::{
     context::LintContext,
-    eslint_parity::utils::laststance_react_next::{estree_parent, jsx_string, static_callee},
+    eslint_parity::utils::laststance_react_next::{estree_parent, jsx_string_bytes, static_callee},
     rule::Rule,
 };
 
@@ -47,7 +47,7 @@ declare_oxc_lint!(
 /// A `key` that JavaScript can compare, as the value of an ESTree `Literal`.
 #[derive(PartialEq, Eq, Hash)]
 enum Key {
-    Text(String),
+    Text(Vec<u8>),
     Number(u64),
     Boolean(bool),
     BigInt(String),
@@ -119,13 +119,11 @@ impl Rule for NoDuplicateKey {
 /// `getStaticKeyValue`: the literal that a `key` is written with. `null` counts as none.
 fn static_key(attribute: &JSXAttribute<'_>) -> Option<Key> {
     match attribute.value.as_ref()? {
-        JSXAttributeValue::StringLiteral(literal) => {
-            Some(Key::Text(jsx_string(literal).into_owned()))
-        }
+        JSXAttributeValue::StringLiteral(literal) => Some(Key::Text(jsx_string_bytes(literal))),
         JSXAttributeValue::ExpressionContainer(container) => {
             match container.expression.as_expression()?.without_parentheses() {
                 Expression::StringLiteral(literal) => {
-                    Some(Key::Text(literal.value.display().to_string()))
+                    Some(Key::Text(literal.value.as_bytes().to_vec()))
                 }
                 Expression::NumericLiteral(literal) => Some(Key::Number(literal.value.to_bits())),
                 Expression::BooleanLiteral(literal) => Some(Key::Boolean(literal.value)),

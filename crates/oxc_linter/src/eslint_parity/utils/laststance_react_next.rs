@@ -298,19 +298,25 @@ pub fn is_react_19_or_later(ctx: &LintContext<'_>) -> bool {
     end > 0 && digits[..end].parse::<u64>().map_or(true, |major| major >= 19)
 }
 
-/// Text of a JSX attribute string. ESTree decodes `&#98;` and friends, Oxc keeps them.
-pub fn jsx_string<'a>(literal: &StringLiteral<'a>) -> Cow<'a, str> {
-    let raw = literal.value.as_str().unwrap_or_default();
-    if !raw.contains('&') {
-        return Cow::Borrowed(raw);
-    }
+/// The string of a JSX attribute. ESTree decodes `&#98;` and friends, Oxc keeps them.
+///
+/// @returns the string in WTF-8, which keeps different lone surrogates apart.
+pub fn jsx_string_bytes(literal: &StringLiteral<'_>) -> Vec<u8> {
+    let raw = literal.value.as_str().filter(|raw| raw.contains('&'));
     let allocator = Allocator::default();
     let mut decoded = None;
-    decode_entities(raw, &mut decoded, raw.len(), &allocator);
-    match decoded {
-        Some(decoded) => Cow::Owned(decoded.into_js_str().display().to_string()),
-        None => Cow::Borrowed(raw),
+    if let Some(raw) = raw {
+        decode_entities(raw, &mut decoded, raw.len(), &allocator);
     }
+    decoded.map_or_else(
+        || literal.value.as_bytes().to_vec(),
+        |decoded| decoded.into_js_str().as_bytes().to_vec(),
+    )
+}
+
+/// `jsx_string_bytes` as text, for a check against a plain word such as `button`.
+pub fn jsx_string(literal: &StringLiteral<'_>) -> String {
+    String::from_utf8_lossy(&jsx_string_bytes(literal)).into_owned()
 }
 
 /// `findVariableByName`: the nearest binding of `name`, seen from a scope.
@@ -425,7 +431,7 @@ pub fn find_jsx_attribute<'a, 'b>(
 pub fn static_attribute_string<'a>(attribute: &JSXAttributeItem<'a>) -> Option<Cow<'a, str>> {
     let JSXAttributeItem::Attribute(attribute) = attribute else { return None };
     match attribute.value.as_ref()? {
-        JSXAttributeValue::StringLiteral(literal) => Some(jsx_string(literal)),
+        JSXAttributeValue::StringLiteral(literal) => Some(Cow::Owned(jsx_string(literal))),
         JSXAttributeValue::ExpressionContainer(container) => {
             match container.expression.as_expression()?.without_parentheses() {
                 Expression::StringLiteral(literal) => literal.value.as_str().map(Cow::Borrowed),

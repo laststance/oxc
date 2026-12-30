@@ -16,6 +16,7 @@ use oxc_semantic::{NodeId, ScopeId, SymbolId};
 use oxc_span::{GetSpan, Span};
 
 use crate::{
+    config::GlobalValue,
     context::LintContext,
     eslint_parity::utils::laststance_react_next::{
         declarations, estree_parent, find_variable, is_pascal_case, return_arguments,
@@ -400,12 +401,20 @@ impl<'a> Graph<'a, '_> {
                 let flags = scoping.scope_flags(scope_id);
                 flags.is_function() && !flags.is_arrow()
             }))
-            || self.ctx.is_global_defined(name)
+            || self.is_configured_global(name)
             || (self.ctx.source_type().is_typescript()
-                && TYPESCRIPT_LIB_NAMES.binary_search(&name).is_ok())
-            || (self.ctx.source_type().is_commonjs()
-                && matches!(name, "exports" | "global" | "module" | "require"));
+                && TYPESCRIPT_LIB_NAMES.binary_search(&name).is_ok());
         implicit.then_some(Variable::Implicit)
+    }
+
+    /// A built-in or configured global. `"off"` takes a built-in one away.
+    fn is_configured_global(&self, name: &str) -> bool {
+        if matches!(self.ctx.globals().get(name), Some(GlobalValue::Off)) {
+            return false;
+        }
+        self.ctx.is_global_defined(name)
+            || (self.ctx.source_type().is_commonjs()
+                && matches!(name, "exports" | "global" | "module" | "require"))
     }
 
     fn owning_function(&self, node_id: NodeId) -> Option<NodeId> {
