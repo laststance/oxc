@@ -5,12 +5,11 @@ use std::{ffi::OsStr, ops::Deref, path::Path, rc::Rc};
 use javascript_globals::{GLOBALS, GLOBALS_BUILTIN, GLOBALS_ES2026};
 
 use oxc_allocator::Allocator;
-use oxc_ast::{AstKind, ast::IdentifierReference};
+use oxc_ast::ast::IdentifierReference;
 use oxc_cfg::ControlFlowGraph;
 use oxc_diagnostics::{OxcDiagnostic, Severity};
 use oxc_semantic::{IsGlobalReference, Semantic};
 use oxc_span::Span;
-use oxc_str::Ident;
 use oxc_type_aware::TypeServices;
 
 #[cfg(debug_assertions)]
@@ -19,7 +18,10 @@ use crate::{
     FrameworkFlags, ModuleRecord, OxlintEnv, OxlintGlobals, OxlintSettings, WEBSITE_BASE_RULES_URL,
     config::{GlobalValue, plugins::plugin_display_name},
     disable_directives::DisableDirectives,
-    eslint_parity::{SourceCode, utils::scope_manager::ScopeManager},
+    eslint_parity::{
+        SourceCode,
+        utils::scope_manager::{ScopeKind, ScopeManager},
+    },
     fixer::{Fix, FixKind, Message, PossibleFixes, RuleFix, RuleFixer},
     frameworks::FrameworkOptions,
     utils::{ReactCompilerResults, build_react_compiler_results},
@@ -156,15 +158,17 @@ impl<'a> LintContext<'a> {
     /// Rules that see a use which scope analysis does not, such as `react/jsx-uses-react`, call
     /// it. `no-unused-vars` then does not report the variable.
     pub fn mark_variable_as_used(&self, name: &str, node: &crate::AstNode<'a>) {
-        let scoping = self.scoping();
-        let Some(symbol) = scoping.find_binding(node.scope_id(), Ident::from(name)) else { return };
-        // ESLint gives the body of a class declaration a variable of its own for the class name,
-        // and marks that one, so the class can still be unused
-        let declaration = scoping.symbol_declaration(symbol);
-        let is_own_class = matches!(self.nodes().kind(declaration), AstKind::Class(class) if class.is_declaration())
-            && self.nodes().ancestor_ids(node.id()).any(|id| id == declaration);
-        if !is_own_class {
-            self.parent.eslint_parity_cache().mark_variable_as_used(symbol);
+        let scopes = self.scope_manager();
+        let scope = scopes.scope_of(node.id(), self);
+        let Some(variable) = scopes.variable_by_name(scope, name) else { return };
+        let variable = &scopes.variables[variable];
+        // ESLint gives the body of a class a variable of its own for the class name, and
+        // `no-unused-vars` skips that one, so the class can still be unused
+        if scopes.scopes[variable.scope].kind == ScopeKind::Class {
+            return;
+        }
+        if let Some(identifier) = variable.identifiers.first() {
+            self.parent.eslint_parity_cache().mark_variable_as_used(identifier.span.start);
         }
     }
 
