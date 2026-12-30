@@ -1,0 +1,30 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+4:7-4:35 Do not mutate state directly. Use 'setState()' instead.
+3:5-3:32 Do not mutate state directly. Use 'setState()' instead.
+3:5-3:35 Do not mutate state directly. Use 'setState()' instead.
+5:5-5:21 Do not mutate state directly. Use 'setState()' instead.
+8:5-8:23 Do not mutate state directly. Use 'setState()' instead.
+11:5-11:25 Do not mutate state directly. Use 'setState()' instead.
+14:5-14:27 Do not mutate state directly. Use 'setState()' instead.
+17:5-17:35 Do not mutate state directly. Use 'setState()' instead.
+5:9-5:39 Do not mutate state directly. Use 'setState()' instead.
+3:5-3:32 Do not mutate state directly. Use 'setState()' instead.
+7:7-7:25 Do not mutate state directly. Use 'setState()' instead.
+6:7-6:29 Do not mutate state directly. Use 'setState()' instead.
+3:5-3:64 Do not mutate state directly. Use 'setState()' instead.
+5:9-5:31 Do not mutate state directly. Use 'setState()' instead.
+3:5-3:31 Do not mutate state directly. Use 'setState()' instead.
+1:49-1:65 Do not mutate state directly. Use 'setState()' instead.
+2:51-2:67 Do not mutate state directly. Use 'setState()' instead.
+2:74-2:90 Do not mutate state directly. Use 'setState()' instead.
+1:252-1:268 Do not mutate state directly. Use 'setState()' instead.
+1:303-1:318 Do not mutate state directly. Use 'setState()' instead.
+1:339-1:364 Do not mutate state directly. Use 'setState()' instead.
+1:366-1:385 Do not mutate state directly. Use 'setState()' instead.
+1:408-1:426 Do not mutate state directly. Use 'setState()' instead.
+1:428-1:444 Do not mutate state directly. Use 'setState()' instead.
+1:463-1:480 Do not mutate state directly. Use 'setState()' instead.
+1:513-1:529 Do not mutate state directly. Use 'setState()' instead.
+1:537-1:553 Do not mutate state directly. Use 'setState()' instead.
