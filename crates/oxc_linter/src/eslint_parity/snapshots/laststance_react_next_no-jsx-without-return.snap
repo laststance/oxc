@@ -1,0 +1,19 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+3:11-3:22 JSX must be returned or assigned. Did you forget to write "return"?
+5:15-5:36 JSX must be returned or assigned. Did you forget to write "return"?
+3:11-3:28 JSX must be returned or assigned. Did you forget to write "return"?
+4:11-4:28 JSX must be returned or assigned. Did you forget to write "return"?
+4:13-4:30 JSX in if statement must be returned or wrapped in a block. Did you forget to write "return" or "{}"?
+3:11-3:28 JSX must be returned or assigned. Did you forget to write "return"?
+4:13-4:29 JSX must be returned or assigned. Did you forget to write "return"?
+5:13-5:29 JSX must be returned or assigned. Did you forget to write "return"?
+6:13-6:27 JSX in if statement must be returned or wrapped in a block. Did you forget to write "return" or "{}"?
+4:13-4:30 JSX in if statement must be returned or wrapped in a block. Did you forget to write "return" or "{}"?
+6:13-6:32 JSX in else statement must be returned or wrapped in a block. Did you forget to write "return" or "{}"?
+6:13-6:32 JSX in else statement must be returned or wrapped in a block. Did you forget to write "return" or "{}"?
+4:13-4:27 JSX must be returned or assigned. Did you forget to write "return"?
+1:1-1:10 JSX must be returned or assigned. Did you forget to write "return"?
+1:8-1:15 JSX in if statement must be returned or wrapped in a block. Did you forget to write "return" or "{}"?
+1:21-1:28 JSX in else statement must be returned or wrapped in a block. Did you forget to write "return" or "{}"?

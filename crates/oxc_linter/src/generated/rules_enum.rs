@@ -10,6 +10,7 @@
 pub use crate::eslint_parity::rules::eslint::no_debugger::NoDebugger as EslintParityEslintNoDebugger;
 pub use crate::eslint_parity::rules::eslint::rest_spread_spacing::RestSpreadSpacing as EslintParityEslintRestSpreadSpacing;
 pub use crate::eslint_parity::rules::laststance_react_next::no_jsx_iife::NoJsxIife as EslintParityLaststanceReactNextNoJsxIife;
+pub use crate::eslint_parity::rules::laststance_react_next::no_jsx_without_return::NoJsxWithoutReturn as EslintParityLaststanceReactNextNoJsxWithoutReturn;
 pub use crate::eslint_parity::rules::laststance_react_next::no_missing_button_type::NoMissingButtonType as EslintParityLaststanceReactNextNoMissingButtonType;
 pub use crate::eslint_parity::rules::laststance_react_next::prefer_stable_context_value::PreferStableContextValue as EslintParityLaststanceReactNextPreferStableContextValue;
 #[cfg(feature = "ruledocs")]
@@ -1815,6 +1816,9 @@ pub enum RuleEnum {
     EslintParityEslintNoDebugger(EslintParityEslintNoDebugger),
     EslintParityEslintRestSpreadSpacing(EslintParityEslintRestSpreadSpacing),
     EslintParityLaststanceReactNextNoJsxIife(EslintParityLaststanceReactNextNoJsxIife),
+    EslintParityLaststanceReactNextNoJsxWithoutReturn(
+        EslintParityLaststanceReactNextNoJsxWithoutReturn,
+    ),
     EslintParityLaststanceReactNextNoMissingButtonType(
         EslintParityLaststanceReactNextNoMissingButtonType,
     ),
@@ -2714,9 +2718,10 @@ const VUE_VALID_NEXT_TICK_ID: usize = 888usize;
 const ESLINT_PARITY_ESLINT_NO_DEBUGGER_ID: usize = 889usize;
 const ESLINT_PARITY_ESLINT_REST_SPREAD_SPACING_ID: usize = 890usize;
 const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_JSX_IIFE_ID: usize = 891usize;
-const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_MISSING_BUTTON_TYPE_ID: usize = 892usize;
-const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_PREFER_STABLE_CONTEXT_VALUE_ID: usize = 893usize;
-static RULE_NAMES: [&str; 894usize] = [
+const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_JSX_WITHOUT_RETURN_ID: usize = 892usize;
+const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_MISSING_BUTTON_TYPE_ID: usize = 893usize;
+const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_PREFER_STABLE_CONTEXT_VALUE_ID: usize = 894usize;
+static RULE_NAMES: [&str; 895usize] = [
     ImportConsistentTypeSpecifierStyle::NAME,
     ImportDefault::NAME,
     ImportExport::NAME,
@@ -3609,6 +3614,7 @@ static RULE_NAMES: [&str; 894usize] = [
     EslintParityEslintNoDebugger::NAME,
     EslintParityEslintRestSpreadSpacing::NAME,
     EslintParityLaststanceReactNextNoJsxIife::NAME,
+    EslintParityLaststanceReactNextNoJsxWithoutReturn::NAME,
     EslintParityLaststanceReactNextNoMissingButtonType::NAME,
     EslintParityLaststanceReactNextPreferStableContextValue::NAME,
 ];
@@ -4652,6 +4658,9 @@ impl RuleEnum {
             }
             Self::EslintParityLaststanceReactNextNoJsxIife(_) => {
                 ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_JSX_IIFE_ID
+            }
+            Self::EslintParityLaststanceReactNextNoJsxWithoutReturn(_) => {
+                ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_JSX_WITHOUT_RETURN_ID
             }
             Self::EslintParityLaststanceReactNextNoMissingButtonType(_) => {
                 ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_MISSING_BUTTON_TYPE_ID
@@ -5752,6 +5761,9 @@ impl RuleEnum {
             Self::EslintParityLaststanceReactNextNoJsxIife(_) => {
                 EslintParityLaststanceReactNextNoJsxIife::CATEGORY
             }
+            Self::EslintParityLaststanceReactNextNoJsxWithoutReturn(_) => {
+                EslintParityLaststanceReactNextNoJsxWithoutReturn::CATEGORY
+            }
             Self::EslintParityLaststanceReactNextNoMissingButtonType(_) => {
                 EslintParityLaststanceReactNextNoMissingButtonType::CATEGORY
             }
@@ -6780,6 +6792,9 @@ impl RuleEnum {
             }
             Self::EslintParityLaststanceReactNextNoJsxIife(_) => {
                 EslintParityLaststanceReactNextNoJsxIife::FIX
+            }
+            Self::EslintParityLaststanceReactNextNoJsxWithoutReturn(_) => {
+                EslintParityLaststanceReactNextNoJsxWithoutReturn::FIX
             }
             Self::EslintParityLaststanceReactNextNoMissingButtonType(_) => {
                 EslintParityLaststanceReactNextNoMissingButtonType::FIX
@@ -8105,6 +8120,9 @@ impl RuleEnum {
             }
             Self::EslintParityLaststanceReactNextNoJsxIife(_) => {
                 EslintParityLaststanceReactNextNoJsxIife::documentation()
+            }
+            Self::EslintParityLaststanceReactNextNoJsxWithoutReturn(_) => {
+                EslintParityLaststanceReactNextNoJsxWithoutReturn::documentation()
             }
             Self::EslintParityLaststanceReactNextNoMissingButtonType(_) => {
                 EslintParityLaststanceReactNextNoMissingButtonType::documentation()
@@ -10693,6 +10711,11 @@ impl RuleEnum {
                 EslintParityLaststanceReactNextNoJsxIife::config_schema(generator)
                     .or_else(|| EslintParityLaststanceReactNextNoJsxIife::schema(generator))
             }
+            Self::EslintParityLaststanceReactNextNoJsxWithoutReturn(_) => {
+                EslintParityLaststanceReactNextNoJsxWithoutReturn::config_schema(generator).or_else(
+                    || EslintParityLaststanceReactNextNoJsxWithoutReturn::schema(generator),
+                )
+            }
             Self::EslintParityLaststanceReactNextNoMissingButtonType(_) => {
                 EslintParityLaststanceReactNextNoMissingButtonType::config_schema(generator)
                     .or_else(|| {
@@ -11604,6 +11627,9 @@ impl RuleEnum {
             }
             Self::EslintParityLaststanceReactNextNoJsxIife(_) => {
                 EslintParityLaststanceReactNextNoJsxIife::PLUGIN
+            }
+            Self::EslintParityLaststanceReactNextNoJsxWithoutReturn(_) => {
+                EslintParityLaststanceReactNextNoJsxWithoutReturn::PLUGIN
             }
             Self::EslintParityLaststanceReactNextNoMissingButtonType(_) => {
                 EslintParityLaststanceReactNextNoMissingButtonType::PLUGIN
@@ -13667,6 +13693,7 @@ impl RuleEnum {
             Self::EslintParityEslintNoDebugger(rule) => rule.run(node, ctx),
             Self::EslintParityEslintRestSpreadSpacing(rule) => rule.run(node, ctx),
             Self::EslintParityLaststanceReactNextNoJsxIife(rule) => rule.run(node, ctx),
+            Self::EslintParityLaststanceReactNextNoJsxWithoutReturn(rule) => rule.run(node, ctx),
             Self::EslintParityLaststanceReactNextNoMissingButtonType(rule) => rule.run(node, ctx),
             Self::EslintParityLaststanceReactNextPreferStableContextValue(rule) => {
                 rule.run(node, ctx)
@@ -14580,6 +14607,7 @@ impl RuleEnum {
             Self::EslintParityEslintNoDebugger(rule) => rule.run_once(ctx),
             Self::EslintParityEslintRestSpreadSpacing(rule) => rule.run_once(ctx),
             Self::EslintParityLaststanceReactNextNoJsxIife(rule) => rule.run_once(ctx),
+            Self::EslintParityLaststanceReactNextNoJsxWithoutReturn(rule) => rule.run_once(ctx),
             Self::EslintParityLaststanceReactNextNoMissingButtonType(rule) => rule.run_once(ctx),
             Self::EslintParityLaststanceReactNextPreferStableContextValue(rule) => {
                 rule.run_once(ctx)
@@ -15491,6 +15519,7 @@ impl RuleEnum {
             Self::EslintParityEslintNoDebugger(rule) => rule.should_run(ctx),
             Self::EslintParityEslintRestSpreadSpacing(rule) => rule.should_run(ctx),
             Self::EslintParityLaststanceReactNextNoJsxIife(rule) => rule.should_run(ctx),
+            Self::EslintParityLaststanceReactNextNoJsxWithoutReturn(rule) => rule.should_run(ctx),
             Self::EslintParityLaststanceReactNextNoMissingButtonType(rule) => rule.should_run(ctx),
             Self::EslintParityLaststanceReactNextPreferStableContextValue(rule) => {
                 rule.should_run(ctx)
@@ -16541,6 +16570,9 @@ impl RuleEnum {
             }
             Self::EslintParityLaststanceReactNextNoJsxIife(_) => {
                 EslintParityLaststanceReactNextNoJsxIife::FLAGS
+            }
+            Self::EslintParityLaststanceReactNextNoJsxWithoutReturn(_) => {
+                EslintParityLaststanceReactNextNoJsxWithoutReturn::FLAGS
             }
             Self::EslintParityLaststanceReactNextNoMissingButtonType(_) => {
                 EslintParityLaststanceReactNextNoMissingButtonType::FLAGS
@@ -17647,6 +17679,9 @@ impl RuleEnum {
             Self::EslintParityLaststanceReactNextNoJsxIife(_) => {
                 EslintParityLaststanceReactNextNoJsxIife::VERSION
             }
+            Self::EslintParityLaststanceReactNextNoJsxWithoutReturn(_) => {
+                EslintParityLaststanceReactNextNoJsxWithoutReturn::VERSION
+            }
             Self::EslintParityLaststanceReactNextNoMissingButtonType(_) => {
                 EslintParityLaststanceReactNextNoMissingButtonType::VERSION
             }
@@ -18681,6 +18716,9 @@ impl RuleEnum {
             Self::EslintParityLaststanceReactNextNoJsxIife(_) => {
                 EslintParityLaststanceReactNextNoJsxIife::INFO
             }
+            Self::EslintParityLaststanceReactNextNoJsxWithoutReturn(_) => {
+                EslintParityLaststanceReactNextNoJsxWithoutReturn::INFO
+            }
             Self::EslintParityLaststanceReactNextNoMissingButtonType(_) => {
                 EslintParityLaststanceReactNextNoMissingButtonType::INFO
             }
@@ -19588,6 +19626,7 @@ impl RuleEnum {
             Self::EslintParityEslintNoDebugger(rule) => rule.types_info(),
             Self::EslintParityEslintRestSpreadSpacing(rule) => rule.types_info(),
             Self::EslintParityLaststanceReactNextNoJsxIife(rule) => rule.types_info(),
+            Self::EslintParityLaststanceReactNextNoJsxWithoutReturn(rule) => rule.types_info(),
             Self::EslintParityLaststanceReactNextNoMissingButtonType(rule) => rule.types_info(),
             Self::EslintParityLaststanceReactNextPreferStableContextValue(rule) => {
                 rule.types_info()
@@ -20488,6 +20527,7 @@ impl RuleEnum {
             Self::EslintParityEslintNoDebugger(rule) => rule.run_info(),
             Self::EslintParityEslintRestSpreadSpacing(rule) => rule.run_info(),
             Self::EslintParityLaststanceReactNextNoJsxIife(rule) => rule.run_info(),
+            Self::EslintParityLaststanceReactNextNoJsxWithoutReturn(rule) => rule.run_info(),
             Self::EslintParityLaststanceReactNextNoMissingButtonType(rule) => rule.run_info(),
             Self::EslintParityLaststanceReactNextPreferStableContextValue(rule) => rule.run_info(),
         }
@@ -21539,6 +21579,9 @@ pub static ESLINT_PARITY_RULES: std::sync::LazyLock<Vec<RuleEnum>> =
             ),
             RuleEnum::EslintParityLaststanceReactNextNoJsxIife(
                 EslintParityLaststanceReactNextNoJsxIife::default(),
+            ),
+            RuleEnum::EslintParityLaststanceReactNextNoJsxWithoutReturn(
+                EslintParityLaststanceReactNextNoJsxWithoutReturn::default(),
             ),
             RuleEnum::EslintParityLaststanceReactNextNoMissingButtonType(
                 EslintParityLaststanceReactNextNoMissingButtonType::default(),
