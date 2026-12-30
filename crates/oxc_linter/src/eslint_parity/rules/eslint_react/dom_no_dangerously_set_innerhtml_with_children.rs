@@ -49,7 +49,11 @@ impl Rule for DomNoDangerouslySetInnerhtmlWithChildren {
         // A `children` prop wins over nested content
         let Some(children) =
             find_attribute(element, "children").map(|attribute| attribute.span).or_else(|| {
-                element.children.iter().find(|child| is_child_content(child)).map(GetSpan::span)
+                element
+                    .children
+                    .iter()
+                    .find(|child| is_child_content(child, ctx))
+                    .map(GetSpan::span)
             })
         else {
             return;

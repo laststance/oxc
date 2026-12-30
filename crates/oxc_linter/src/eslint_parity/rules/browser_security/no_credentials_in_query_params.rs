@@ -14,9 +14,11 @@ use oxc_str::CompactStr;
 use crate::{
     AstNode,
     context::LintContext,
-    eslint_parity::utils::browser_security_b::{
-        estree_ancestors, identifier_name, identifier_words, join_quasis, js_regex, key_name,
-        literal_value,
+    eslint_parity::utils::{
+        browser_security_b::{
+            estree_ancestors, identifier_name, identifier_words, join_quasis, js_regex, key_name,
+        },
+        js_text::literal_value,
     },
     rule::{DefaultRuleConfig, Rule},
 };
@@ -156,9 +158,7 @@ impl Rule for NoCredentialsInQueryParams {
 
     fn run<'a>(&self, node: &AstNode<'a>, ctx: &LintContext<'a>) {
         let (text, span): (Cow<'a, str>, Span) = match node.kind() {
-            AstKind::StringLiteral(literal) => {
-                (literal_value(literal, ctx.semantic()), literal.span)
-            }
+            AstKind::StringLiteral(literal) => (literal_value(literal, ctx), literal.span),
             AstKind::TemplateLiteral(template) => {
                 (Cow::Owned(join_quasis(template, "\u{1}")), template.span)
             }

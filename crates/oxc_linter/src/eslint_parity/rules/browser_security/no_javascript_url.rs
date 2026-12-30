@@ -8,7 +8,10 @@ use oxc_syntax::operator::AssignmentOperator;
 
 use crate::{
     context::LintContext,
-    eslint_parity::utils::browser_security_a::{Member, identifier, literal_value, static_string},
+    eslint_parity::utils::{
+        browser_security_a::{Member, identifier, static_string},
+        js_text::literal_value,
+    },
     rule::Rule,
 };
 
@@ -107,7 +110,7 @@ fn check_attribute<'a>(ctx: &LintContext<'a>, attribute: &'a JSXAttribute<'a>) {
             }
         }
         Some(JSXAttributeValue::StringLiteral(literal)) => {
-            if is_javascript_url(&literal_value(ctx, literal.node_id(), literal)) {
+            if is_javascript_url(&literal_value(literal, ctx)) {
                 ctx.diagnostic(OxcDiagnostic::warn(MESSAGE).with_label(literal.span));
             }
         }

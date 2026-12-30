@@ -56,7 +56,7 @@ impl Rule for JsxNoKeyAfterSpread {
             .peekable();
         // The original skips a file without `key=`, and the classic runtime
         if keys.peek().is_none()
-            || !lazy_regex::regex!(r"key\s*=").is_match(ctx.source_text())
+            || !lazy_regex::regex!(r"key[\s\u{feff}]*=").is_match(ctx.source_text())
             || jsx_config(ctx).is_classic
         {
             return;
