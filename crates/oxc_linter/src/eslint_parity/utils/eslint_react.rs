@@ -1216,6 +1216,11 @@ pub fn is_api(node: AstKind<'_>, api: &str, ctx: &LintContext<'_>) -> bool {
             it.property.name == last
                 && rest.is_none_or(|rest| is_api(AstKind::from_expression(&it.object), rest, ctx))
         }
+        // ESTree has a member expression for `React.Children` after `implements`
+        AstKind::TSQualifiedName(it) => {
+            it.right.name == last
+                && rest.is_none_or(|rest| is_api(ctx.nodes().kind(it.left.node_id()), rest, ctx))
+        }
         // `#name` never equals an API name
         AstKind::PrivateFieldExpression(_) => false,
         node => {
@@ -1897,10 +1902,9 @@ pub fn function_components<'a>(
             {
                 enclosing_function(kind, ctx)
             }
-            AstKind::AssignmentExpression(it) => {
+            AstKind::AssignmentExpression(_) => {
                 // The original matches by name only, so the last component of that name gets it
                 if let Some(object) = display_name_target(kind)
-                    && it.operator == AssignmentOperator::Assign
                     && let Some(name) = identifier_name(object)
                     && let Some(component) = components
                         .iter_mut()

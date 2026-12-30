@@ -64,7 +64,7 @@ impl Rule for NoNestedComponentDefinitions {
         let components: FxHashSet<_> = functions
             .iter()
             .map(|component| component.node.node_id())
-            .chain(classes.iter().map(oxc_ast::AstKind::node_id))
+            .chain(classes.iter().map(AstKind::node_id))
             .collect();
         let is_in_component =
             |node| ancestors(node, ctx).any(|kind| components.contains(&kind.node_id()));
@@ -178,7 +178,7 @@ fn is_wrapper_call<'a>(node: AstKind<'a>, argument: AstKind<'a>, ctx: &LintConte
 fn is_in_jsx_attribute<'a>(node: AstKind<'a>, ctx: &LintContext<'a>) -> bool {
     ancestors(node, ctx).any(|kind| {
         matches!(kind, AstKind::JSXAttribute(it)
-            if it.value.as_ref().is_some_and(|value| matches!(value, JSXAttributeValue::ExpressionContainer(_))))
+            if matches!(it.value, Some(JSXAttributeValue::ExpressionContainer(_))))
     })
 }
 

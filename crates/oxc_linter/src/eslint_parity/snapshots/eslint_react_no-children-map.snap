@@ -1,17 +1,21 @@
 ---
 source: crates/oxc_linter/src/eslint_parity/tests.rs
 ---
-6:23-6:26 Using 'Children.map' is uncommon and can lead to fragile code. Use alternatives instead.
-6:23-6:26 Using 'Children.map' is uncommon and can lead to fragile code. Use alternatives instead.
-6:17-6:20 Using 'Children.map' is uncommon and can lead to fragile code. Use alternatives instead.
-6:17-6:20 Using 'Children.map' is uncommon and can lead to fragile code. Use alternatives instead.
-1:51-1:54 Using 'Children.map' is uncommon and can lead to fragile code. Use alternatives instead.
-1:500-1:503 Using 'Children.map' is uncommon and can lead to fragile code. Use alternatives instead.
-1:541-1:544 Using 'Children.map' is uncommon and can lead to fragile code. Use alternatives instead.
 1:59-1:62 Using 'Children.map' is uncommon and can lead to fragile code. Use alternatives instead.
-1:684-1:687 Using 'Children.map' is uncommon and can lead to fragile code. Use alternatives instead.
-1:713-1:716 Using 'Children.map' is uncommon and can lead to fragile code. Use alternatives instead.
-1:360-1:363 Using 'Children.map' is uncommon and can lead to fragile code. Use alternatives instead.
-1:54-1:57 Using 'Children.map' is uncommon and can lead to fragile code. Use alternatives instead.
 1:315-1:318 Using 'Children.map' is uncommon and can lead to fragile code. Use alternatives instead.
 1:358-1:361 Using 'Children.map' is uncommon and can lead to fragile code. Use alternatives instead.
+6:23-6:26 Using 'Children.map' is uncommon and can lead to fragile code. Use alternatives instead.
+6:23-6:26 Using 'Children.map' is uncommon and can lead to fragile code. Use alternatives instead.
+1:500-1:503 Using 'Children.map' is uncommon and can lead to fragile code. Use alternatives instead.
+1:541-1:544 Using 'Children.map' is uncommon and can lead to fragile code. Use alternatives instead.
+6:17-6:20 Using 'Children.map' is uncommon and can lead to fragile code. Use alternatives instead.
+2:52-2:55 Using 'Children.map' is uncommon and can lead to fragile code. Use alternatives instead.
+1:55-1:58 Using 'Children.map' is uncommon and can lead to fragile code. Use alternatives instead.
+1:54-1:57 Using 'Children.map' is uncommon and can lead to fragile code. Use alternatives instead.
+1:52-1:55 Using 'Children.map' is uncommon and can lead to fragile code. Use alternatives instead.
+1:83-1:86 Using 'Children.map' is uncommon and can lead to fragile code. Use alternatives instead.
+1:684-1:687 Using 'Children.map' is uncommon and can lead to fragile code. Use alternatives instead.
+1:713-1:716 Using 'Children.map' is uncommon and can lead to fragile code. Use alternatives instead.
+6:17-6:20 Using 'Children.map' is uncommon and can lead to fragile code. Use alternatives instead.
+1:51-1:54 Using 'Children.map' is uncommon and can lead to fragile code. Use alternatives instead.
+1:360-1:363 Using 'Children.map' is uncommon and can lead to fragile code. Use alternatives instead.
