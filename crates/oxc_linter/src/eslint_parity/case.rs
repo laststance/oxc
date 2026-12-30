@@ -227,8 +227,7 @@ pub fn lint(case: &Case) -> Outcome {
 
     let path = case.cwd.join(&case.path);
     let options = LintServiceOptions::new(case.cwd.clone()).with_cross_module(case.cross_module);
-    let file_system =
-        CaseFileSystem { path: &path, code: &case.code, typescript: case.typescript };
+    let file_system = CaseFileSystem { path: &path, code: &case.code, typescript: case.typescript };
     let service = LintService::new(linter, options);
     let mut messages = service.run_source(&file_system, vec![Arc::<OsStr>::from(path.as_os_str())]);
 

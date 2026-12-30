@@ -12,7 +12,7 @@ use oxc_semantic::AstNode;
 use oxc_span::{GetSpan, Span};
 use oxc_str::{Ident, JSStr};
 use oxc_syntax::{
-    node::NodeId, operator::BinaryOperator, scope::ScopeId, symbol::SymbolId,
+    node::NodeId, number::ToJsString, operator::BinaryOperator, scope::ScopeId, symbol::SymbolId,
     xml_entities::decode_entities,
 };
 use schemars::JsonSchema;
@@ -136,6 +136,23 @@ pub fn static_template<'a>(template: &'a TemplateLiteral<'a>) -> Option<Cow<'a, 
     }
     let value = &template.quasis.first()?.value;
     Some(value.cooked.map_or(Cow::Borrowed(value.raw.as_str()), js_text))
+}
+
+/// `objectKeyName` of `@interlace/eslint-devkit`: the name that a property key writes down.
+pub fn object_key_name<'a>(key: &'a PropertyKey<'a>) -> Option<Cow<'a, str>> {
+    match key {
+        PropertyKey::StaticIdentifier(identifier) => Some(Cow::Borrowed(identifier.name.as_str())),
+        PropertyKey::StaticStringLiteral(literal) => Some(js_text(literal.value)),
+        PropertyKey::StaticNumericLiteral(literal) => {
+            Some(Cow::Owned(literal.value.to_js_string()))
+        }
+        PropertyKey::StaticBigIntLiteral(_) | PropertyKey::PrivateIdentifier(_) => None,
+        // The rest are computed keys
+        _ => match key.as_expression()?.without_parentheses() {
+            Expression::NumericLiteral(literal) => Some(Cow::Owned(literal.value.to_js_string())),
+            expression => static_string(expression),
+        },
+    }
 }
 
 /// Whether the expression is this identifier.
