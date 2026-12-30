@@ -8837,6 +8837,14 @@ impl RuleRunner for crate::eslint_parity::rules::typescript::no_unsafe_call::NoU
 }
 
 impl RuleRunner
+    for crate::eslint_parity::rules::typescript::no_unsafe_enum_comparison::NoUnsafeEnumComparison
+{
+    const NODE_TYPES: Option<&AstTypesBitset> =
+        Some(&AstTypesBitset::from_types(&[AstType::BinaryExpression, AstType::SwitchStatement]));
+    const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::Run;
+}
+
+impl RuleRunner
     for crate::eslint_parity::rules::typescript::no_unsafe_function_type::NoUnsafeFunctionType
 {
     const NODE_TYPES: Option<&AstTypesBitset> = Some(&AstTypesBitset::from_types(&[
