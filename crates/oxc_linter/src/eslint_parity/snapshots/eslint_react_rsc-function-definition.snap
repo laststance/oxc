@@ -1,0 +1,44 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+3:3-3:16 The 'use server' directive must be written with single or double quotes, not backticks.
+2:1-4:2 Functions exported from files with `use server` directive are React Server Functions and therefore must be async.
+2:3-5:4 Functions with `use server` directive are React Server Functions and therefore must be async.
+3:3-3:16 The 'use server' directive must be at the very beginning of the function body.
+2:29-5:4 Functions with `use server` directive are React Server Functions and therefore must be async.
+1:24-4:2 Functions with `use server` directive are React Server Functions and therefore must be async.
+4:5-4:18 The 'use server' directive must be at the very beginning of the function body.
+2:1-4:2 Functions exported from files with `use server` directive are React Server Functions and therefore must be async.
+3:3-3:16 The 'use client' directive can only be used at the top of a file, not inside a function body.
+2:8-4:2 Functions exported from files with `use server` directive are React Server Functions and therefore must be async.
+3:8-5:2 Functions exported from files with `use server` directive are React Server Functions and therefore must be async.
+2:1-2:14 The 'use client' directive must be at the very beginning of the file, before any imports or other code.
+3:5-3:18 The 'use client' directive can only be used at the top of a file, not inside a function body.
+2:21-5:4 Functions with `use server` directive are React Server Functions and therefore must be async.
+1:1-5:2 Functions with `use server` directive are React Server Functions and therefore must be async.
+2:1-2:14 The 'use server' directive must be at the very beginning of the file, before any imports or other code.
+2:33-2:40 Functions exported from files with `use server` directive are React Server Functions and therefore must be async.
+2:51-4:2 Functions exported from files with `use server` directive are React Server Functions and therefore must be async.
+2:1-2:14 The 'use client' directive must be at the very beginning of the file, before any imports or other code.
+3:5-3:18 The 'use server' directive must be written with single or double quotes, not backticks.
+2:26-5:4 Functions with `use server` directive are React Server Functions and therefore must be async.
+2:17-4:2 Functions exported from files with `use server` directive are React Server Functions and therefore must be async.
+1:1-1:14 The 'use server' directive must be written with single or double quotes, not backticks.
+1:1-1:16 The 'use server' directive must be at the very beginning of the file, before any imports or other code.
+3:5-3:18 The 'use client' directive must be written with single or double quotes, not backticks.
+2:24-4:2 Functions exported from files with `use server` directive are React Server Functions and therefore must be async.
+2:3-5:4 Functions with `use server` directive are React Server Functions and therefore must be async.
+4:5-4:18 The 'use server' directive must be at the very beginning of the function body.
+2:24-4:2 Functions exported from files with `use server` directive are React Server Functions and therefore must be async.
+2:31-4:2 Functions exported from files with `use server` directive are React Server Functions and therefore must be async.
+2:1-2:14 The 'use server' directive must be at the very beginning of the file, before any imports or other code.
+1:1-4:2 Functions with `use server` directive are React Server Functions and therefore must be async.
+2:26-5:4 Functions with `use server` directive are React Server Functions and therefore must be async.
+2:24-4:2 Functions exported from files with `use server` directive are React Server Functions and therefore must be async.
+3:17-3:25 Functions exported from files with `use server` directive are React Server Functions and therefore must be async.
+1:1-1:14 The 'use client' directive must be written with single or double quotes, not backticks.
+2:25-4:2 Functions exported from files with `use server` directive are React Server Functions and therefore must be async.
+2:32-4:2 Functions exported from files with `use server` directive are React Server Functions and therefore must be async.
+1:24-4:2 Functions with `use server` directive are React Server Functions and therefore must be async.
+2:17-5:4 Functions with `use server` directive are React Server Functions and therefore must be async.
+2:16-4:2 Functions exported from files with `use server` directive are React Server Functions and therefore must be async.

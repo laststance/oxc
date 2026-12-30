@@ -33,4 +33,5 @@ pub(crate) mod eslint_react {
     pub mod naming_convention_context_name;
     pub mod naming_convention_id_name;
     pub mod naming_convention_ref_name;
+    pub mod rsc_function_definition;
 }
