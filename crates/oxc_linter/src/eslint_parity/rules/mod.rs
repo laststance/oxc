@@ -153,6 +153,7 @@ pub(crate) mod eslint {
     pub mod no_mixed_requires;
     pub mod no_mixed_spaces_and_tabs;
     pub mod no_multi_spaces;
+    pub mod no_multi_str;
     pub mod no_multiple_empty_lines;
     pub mod no_native_reassign;
     pub mod no_negated_in_lhs;

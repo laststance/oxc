@@ -6739,6 +6739,12 @@ impl RuleRunner for crate::eslint_parity::rules::eslint::no_multi_spaces::NoMult
     const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::RunOnce;
 }
 
+impl RuleRunner for crate::eslint_parity::rules::eslint::no_multi_str::NoMultiStr {
+    const NODE_TYPES: Option<&AstTypesBitset> =
+        Some(&AstTypesBitset::from_types(&[AstType::StringLiteral]));
+    const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::Run;
+}
+
 impl RuleRunner
     for crate::eslint_parity::rules::eslint::no_multiple_empty_lines::NoMultipleEmptyLines
 {
