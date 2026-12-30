@@ -19,6 +19,7 @@ pub(crate) mod eslint {
     pub mod multiline_ternary;
     pub mod new_parens;
     pub mod newline_per_chained_call;
+    pub mod no_confusing_arrow;
     pub mod no_debugger;
     pub mod no_extra_semi;
     pub mod no_mixed_spaces_and_tabs;

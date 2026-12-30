@@ -24,6 +24,7 @@ pub use crate::eslint_parity::rules::eslint::max_statements_per_line::MaxStateme
 pub use crate::eslint_parity::rules::eslint::multiline_ternary::MultilineTernary as EslintParityEslintMultilineTernary;
 pub use crate::eslint_parity::rules::eslint::new_parens::NewParens as EslintParityEslintNewParens;
 pub use crate::eslint_parity::rules::eslint::newline_per_chained_call::NewlinePerChainedCall as EslintParityEslintNewlinePerChainedCall;
+pub use crate::eslint_parity::rules::eslint::no_confusing_arrow::NoConfusingArrow as EslintParityEslintNoConfusingArrow;
 pub use crate::eslint_parity::rules::eslint::no_debugger::NoDebugger as EslintParityEslintNoDebugger;
 pub use crate::eslint_parity::rules::eslint::no_extra_semi::NoExtraSemi as EslintParityEslintNoExtraSemi;
 pub use crate::eslint_parity::rules::eslint::no_mixed_spaces_and_tabs::NoMixedSpacesAndTabs as EslintParityEslintNoMixedSpacesAndTabs;
@@ -1865,6 +1866,7 @@ pub enum RuleEnum {
     EslintParityEslintMultilineTernary(EslintParityEslintMultilineTernary),
     EslintParityEslintNewParens(EslintParityEslintNewParens),
     EslintParityEslintNewlinePerChainedCall(EslintParityEslintNewlinePerChainedCall),
+    EslintParityEslintNoConfusingArrow(EslintParityEslintNoConfusingArrow),
     EslintParityEslintNoDebugger(EslintParityEslintNoDebugger),
     EslintParityEslintNoExtraSemi(EslintParityEslintNoExtraSemi),
     EslintParityEslintNoMixedSpacesAndTabs(EslintParityEslintNoMixedSpacesAndTabs),
@@ -2798,31 +2800,32 @@ const ESLINT_PARITY_ESLINT_MAX_STATEMENTS_PER_LINE_ID: usize = 902usize;
 const ESLINT_PARITY_ESLINT_MULTILINE_TERNARY_ID: usize = 903usize;
 const ESLINT_PARITY_ESLINT_NEW_PARENS_ID: usize = 904usize;
 const ESLINT_PARITY_ESLINT_NEWLINE_PER_CHAINED_CALL_ID: usize = 905usize;
-const ESLINT_PARITY_ESLINT_NO_DEBUGGER_ID: usize = 906usize;
-const ESLINT_PARITY_ESLINT_NO_EXTRA_SEMI_ID: usize = 907usize;
-const ESLINT_PARITY_ESLINT_NO_MIXED_SPACES_AND_TABS_ID: usize = 908usize;
-const ESLINT_PARITY_ESLINT_NO_MULTI_SPACES_ID: usize = 909usize;
-const ESLINT_PARITY_ESLINT_NO_MULTIPLE_EMPTY_LINES_ID: usize = 910usize;
-const ESLINT_PARITY_ESLINT_NO_SPACED_FUNC_ID: usize = 911usize;
-const ESLINT_PARITY_ESLINT_NO_TABS_ID: usize = 912usize;
-const ESLINT_PARITY_ESLINT_NO_TRAILING_SPACES_ID: usize = 913usize;
-const ESLINT_PARITY_ESLINT_NO_WHITESPACE_BEFORE_PROPERTY_ID: usize = 914usize;
-const ESLINT_PARITY_ESLINT_NONBLOCK_STATEMENT_BODY_POSITION_ID: usize = 915usize;
-const ESLINT_PARITY_ESLINT_OBJECT_PROPERTY_NEWLINE_ID: usize = 916usize;
-const ESLINT_PARITY_ESLINT_ONE_VAR_DECLARATION_PER_LINE_ID: usize = 917usize;
-const ESLINT_PARITY_ESLINT_REST_SPREAD_SPACING_ID: usize = 918usize;
-const ESLINT_PARITY_ESLINT_SEMI_SPACING_ID: usize = 919usize;
-const ESLINT_PARITY_ESLINT_SEMI_STYLE_ID: usize = 920usize;
-const ESLINT_PARITY_ESLINT_SPACE_BEFORE_BLOCKS_ID: usize = 921usize;
-const ESLINT_PARITY_ESLINT_SPACE_BEFORE_FUNCTION_PAREN_ID: usize = 922usize;
-const ESLINT_PARITY_ESLINT_SPACE_INFIX_OPS_ID: usize = 923usize;
-const ESLINT_PARITY_ESLINT_SWITCH_COLON_SPACING_ID: usize = 924usize;
-const ESLINT_PARITY_ESLINT_TEMPLATE_CURLY_SPACING_ID: usize = 925usize;
-const ESLINT_PARITY_ESLINT_TEMPLATE_TAG_SPACING_ID: usize = 926usize;
-const ESLINT_PARITY_ESLINT_WRAP_IIFE_ID: usize = 927usize;
-const ESLINT_PARITY_ESLINT_WRAP_REGEX_ID: usize = 928usize;
-const ESLINT_PARITY_ESLINT_YIELD_STAR_SPACING_ID: usize = 929usize;
-static RULE_NAMES: [&str; 930usize] = [
+const ESLINT_PARITY_ESLINT_NO_CONFUSING_ARROW_ID: usize = 906usize;
+const ESLINT_PARITY_ESLINT_NO_DEBUGGER_ID: usize = 907usize;
+const ESLINT_PARITY_ESLINT_NO_EXTRA_SEMI_ID: usize = 908usize;
+const ESLINT_PARITY_ESLINT_NO_MIXED_SPACES_AND_TABS_ID: usize = 909usize;
+const ESLINT_PARITY_ESLINT_NO_MULTI_SPACES_ID: usize = 910usize;
+const ESLINT_PARITY_ESLINT_NO_MULTIPLE_EMPTY_LINES_ID: usize = 911usize;
+const ESLINT_PARITY_ESLINT_NO_SPACED_FUNC_ID: usize = 912usize;
+const ESLINT_PARITY_ESLINT_NO_TABS_ID: usize = 913usize;
+const ESLINT_PARITY_ESLINT_NO_TRAILING_SPACES_ID: usize = 914usize;
+const ESLINT_PARITY_ESLINT_NO_WHITESPACE_BEFORE_PROPERTY_ID: usize = 915usize;
+const ESLINT_PARITY_ESLINT_NONBLOCK_STATEMENT_BODY_POSITION_ID: usize = 916usize;
+const ESLINT_PARITY_ESLINT_OBJECT_PROPERTY_NEWLINE_ID: usize = 917usize;
+const ESLINT_PARITY_ESLINT_ONE_VAR_DECLARATION_PER_LINE_ID: usize = 918usize;
+const ESLINT_PARITY_ESLINT_REST_SPREAD_SPACING_ID: usize = 919usize;
+const ESLINT_PARITY_ESLINT_SEMI_SPACING_ID: usize = 920usize;
+const ESLINT_PARITY_ESLINT_SEMI_STYLE_ID: usize = 921usize;
+const ESLINT_PARITY_ESLINT_SPACE_BEFORE_BLOCKS_ID: usize = 922usize;
+const ESLINT_PARITY_ESLINT_SPACE_BEFORE_FUNCTION_PAREN_ID: usize = 923usize;
+const ESLINT_PARITY_ESLINT_SPACE_INFIX_OPS_ID: usize = 924usize;
+const ESLINT_PARITY_ESLINT_SWITCH_COLON_SPACING_ID: usize = 925usize;
+const ESLINT_PARITY_ESLINT_TEMPLATE_CURLY_SPACING_ID: usize = 926usize;
+const ESLINT_PARITY_ESLINT_TEMPLATE_TAG_SPACING_ID: usize = 927usize;
+const ESLINT_PARITY_ESLINT_WRAP_IIFE_ID: usize = 928usize;
+const ESLINT_PARITY_ESLINT_WRAP_REGEX_ID: usize = 929usize;
+const ESLINT_PARITY_ESLINT_YIELD_STAR_SPACING_ID: usize = 930usize;
+static RULE_NAMES: [&str; 931usize] = [
     ImportConsistentTypeSpecifierStyle::NAME,
     ImportDefault::NAME,
     ImportExport::NAME,
@@ -3729,6 +3732,7 @@ static RULE_NAMES: [&str; 930usize] = [
     EslintParityEslintMultilineTernary::NAME,
     EslintParityEslintNewParens::NAME,
     EslintParityEslintNewlinePerChainedCall::NAME,
+    EslintParityEslintNoConfusingArrow::NAME,
     EslintParityEslintNoDebugger::NAME,
     EslintParityEslintNoExtraSemi::NAME,
     EslintParityEslintNoMixedSpacesAndTabs::NAME,
@@ -4818,6 +4822,9 @@ impl RuleEnum {
             Self::EslintParityEslintNewParens(_) => ESLINT_PARITY_ESLINT_NEW_PARENS_ID,
             Self::EslintParityEslintNewlinePerChainedCall(_) => {
                 ESLINT_PARITY_ESLINT_NEWLINE_PER_CHAINED_CALL_ID
+            }
+            Self::EslintParityEslintNoConfusingArrow(_) => {
+                ESLINT_PARITY_ESLINT_NO_CONFUSING_ARROW_ID
             }
             Self::EslintParityEslintNoDebugger(_) => ESLINT_PARITY_ESLINT_NO_DEBUGGER_ID,
             Self::EslintParityEslintNoExtraSemi(_) => ESLINT_PARITY_ESLINT_NO_EXTRA_SEMI_ID,
@@ -5990,6 +5997,9 @@ impl RuleEnum {
             Self::EslintParityEslintNewlinePerChainedCall(_) => {
                 EslintParityEslintNewlinePerChainedCall::CATEGORY
             }
+            Self::EslintParityEslintNoConfusingArrow(_) => {
+                EslintParityEslintNoConfusingArrow::CATEGORY
+            }
             Self::EslintParityEslintNoDebugger(_) => EslintParityEslintNoDebugger::CATEGORY,
             Self::EslintParityEslintNoExtraSemi(_) => EslintParityEslintNoExtraSemi::CATEGORY,
             Self::EslintParityEslintNoMixedSpacesAndTabs(_) => {
@@ -7087,6 +7097,7 @@ impl RuleEnum {
             Self::EslintParityEslintNewlinePerChainedCall(_) => {
                 EslintParityEslintNewlinePerChainedCall::FIX
             }
+            Self::EslintParityEslintNoConfusingArrow(_) => EslintParityEslintNoConfusingArrow::FIX,
             Self::EslintParityEslintNoDebugger(_) => EslintParityEslintNoDebugger::FIX,
             Self::EslintParityEslintNoExtraSemi(_) => EslintParityEslintNoExtraSemi::FIX,
             Self::EslintParityEslintNoMixedSpacesAndTabs(_) => {
@@ -8491,6 +8502,9 @@ impl RuleEnum {
             Self::EslintParityEslintNewParens(_) => EslintParityEslintNewParens::documentation(),
             Self::EslintParityEslintNewlinePerChainedCall(_) => {
                 EslintParityEslintNewlinePerChainedCall::documentation()
+            }
+            Self::EslintParityEslintNoConfusingArrow(_) => {
+                EslintParityEslintNoConfusingArrow::documentation()
             }
             Self::EslintParityEslintNoDebugger(_) => EslintParityEslintNoDebugger::documentation(),
             Self::EslintParityEslintNoExtraSemi(_) => {
@@ -11191,6 +11205,10 @@ impl RuleEnum {
                 EslintParityEslintNewlinePerChainedCall::config_schema(generator)
                     .or_else(|| EslintParityEslintNewlinePerChainedCall::schema(generator))
             }
+            Self::EslintParityEslintNoConfusingArrow(_) => {
+                EslintParityEslintNoConfusingArrow::config_schema(generator)
+                    .or_else(|| EslintParityEslintNoConfusingArrow::schema(generator))
+            }
             Self::EslintParityEslintNoDebugger(_) => {
                 EslintParityEslintNoDebugger::config_schema(generator)
                     .or_else(|| EslintParityEslintNoDebugger::schema(generator))
@@ -12208,6 +12226,9 @@ impl RuleEnum {
             Self::EslintParityEslintNewParens(_) => EslintParityEslintNewParens::PLUGIN,
             Self::EslintParityEslintNewlinePerChainedCall(_) => {
                 EslintParityEslintNewlinePerChainedCall::PLUGIN
+            }
+            Self::EslintParityEslintNoConfusingArrow(_) => {
+                EslintParityEslintNoConfusingArrow::PLUGIN
             }
             Self::EslintParityEslintNoDebugger(_) => EslintParityEslintNoDebugger::PLUGIN,
             Self::EslintParityEslintNoExtraSemi(_) => EslintParityEslintNoExtraSemi::PLUGIN,
@@ -13444,6 +13465,11 @@ impl RuleEnum {
                     EslintParityEslintNewlinePerChainedCall::from_configuration(value)?,
                 ))
             }
+            Self::EslintParityEslintNoConfusingArrow(_) => {
+                Ok(Self::EslintParityEslintNoConfusingArrow(
+                    EslintParityEslintNoConfusingArrow::from_configuration(value)?,
+                ))
+            }
             Self::EslintParityEslintNoMixedSpacesAndTabs(_) => {
                 Ok(Self::EslintParityEslintNoMixedSpacesAndTabs(
                     EslintParityEslintNoMixedSpacesAndTabs::from_configuration(value)?,
@@ -14478,6 +14504,7 @@ impl RuleEnum {
             Self::EslintParityEslintMultilineTernary(rule) => rule.run(node, ctx),
             Self::EslintParityEslintNewParens(rule) => rule.run(node, ctx),
             Self::EslintParityEslintNewlinePerChainedCall(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintNoConfusingArrow(rule) => rule.run(node, ctx),
             Self::EslintParityEslintNoDebugger(rule) => rule.run(node, ctx),
             Self::EslintParityEslintNoExtraSemi(rule) => rule.run(node, ctx),
             Self::EslintParityEslintNoMixedSpacesAndTabs(rule) => rule.run(node, ctx),
@@ -15425,6 +15452,7 @@ impl RuleEnum {
             Self::EslintParityEslintMultilineTernary(rule) => rule.run_once(ctx),
             Self::EslintParityEslintNewParens(rule) => rule.run_once(ctx),
             Self::EslintParityEslintNewlinePerChainedCall(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintNoConfusingArrow(rule) => rule.run_once(ctx),
             Self::EslintParityEslintNoDebugger(rule) => rule.run_once(ctx),
             Self::EslintParityEslintNoExtraSemi(rule) => rule.run_once(ctx),
             Self::EslintParityEslintNoMixedSpacesAndTabs(rule) => rule.run_once(ctx),
@@ -16370,6 +16398,7 @@ impl RuleEnum {
             Self::EslintParityEslintMultilineTernary(rule) => rule.should_run(ctx),
             Self::EslintParityEslintNewParens(rule) => rule.should_run(ctx),
             Self::EslintParityEslintNewlinePerChainedCall(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintNoConfusingArrow(rule) => rule.should_run(ctx),
             Self::EslintParityEslintNoDebugger(rule) => rule.should_run(ctx),
             Self::EslintParityEslintNoExtraSemi(rule) => rule.should_run(ctx),
             Self::EslintParityEslintNoMixedSpacesAndTabs(rule) => rule.should_run(ctx),
@@ -17464,6 +17493,9 @@ impl RuleEnum {
             Self::EslintParityEslintNewParens(_) => EslintParityEslintNewParens::FLAGS,
             Self::EslintParityEslintNewlinePerChainedCall(_) => {
                 EslintParityEslintNewlinePerChainedCall::FLAGS
+            }
+            Self::EslintParityEslintNoConfusingArrow(_) => {
+                EslintParityEslintNoConfusingArrow::FLAGS
             }
             Self::EslintParityEslintNoDebugger(_) => EslintParityEslintNoDebugger::FLAGS,
             Self::EslintParityEslintNoExtraSemi(_) => EslintParityEslintNoExtraSemi::FLAGS,
@@ -18642,6 +18674,9 @@ impl RuleEnum {
             Self::EslintParityEslintNewlinePerChainedCall(_) => {
                 EslintParityEslintNewlinePerChainedCall::VERSION
             }
+            Self::EslintParityEslintNoConfusingArrow(_) => {
+                EslintParityEslintNoConfusingArrow::VERSION
+            }
             Self::EslintParityEslintNoDebugger(_) => EslintParityEslintNoDebugger::VERSION,
             Self::EslintParityEslintNoExtraSemi(_) => EslintParityEslintNoExtraSemi::VERSION,
             Self::EslintParityEslintNoMixedSpacesAndTabs(_) => {
@@ -19744,6 +19779,7 @@ impl RuleEnum {
             Self::EslintParityEslintNewlinePerChainedCall(_) => {
                 EslintParityEslintNewlinePerChainedCall::INFO
             }
+            Self::EslintParityEslintNoConfusingArrow(_) => EslintParityEslintNoConfusingArrow::INFO,
             Self::EslintParityEslintNoDebugger(_) => EslintParityEslintNoDebugger::INFO,
             Self::EslintParityEslintNoExtraSemi(_) => EslintParityEslintNoExtraSemi::INFO,
             Self::EslintParityEslintNoMixedSpacesAndTabs(_) => {
@@ -20707,6 +20743,7 @@ impl RuleEnum {
             Self::EslintParityEslintMultilineTernary(rule) => rule.types_info(),
             Self::EslintParityEslintNewParens(rule) => rule.types_info(),
             Self::EslintParityEslintNewlinePerChainedCall(rule) => rule.types_info(),
+            Self::EslintParityEslintNoConfusingArrow(rule) => rule.types_info(),
             Self::EslintParityEslintNoDebugger(rule) => rule.types_info(),
             Self::EslintParityEslintNoExtraSemi(rule) => rule.types_info(),
             Self::EslintParityEslintNoMixedSpacesAndTabs(rule) => rule.types_info(),
@@ -21641,6 +21678,7 @@ impl RuleEnum {
             Self::EslintParityEslintMultilineTernary(rule) => rule.run_info(),
             Self::EslintParityEslintNewParens(rule) => rule.run_info(),
             Self::EslintParityEslintNewlinePerChainedCall(rule) => rule.run_info(),
+            Self::EslintParityEslintNoConfusingArrow(rule) => rule.run_info(),
             Self::EslintParityEslintNoDebugger(rule) => rule.run_info(),
             Self::EslintParityEslintNoExtraSemi(rule) => rule.run_info(),
             Self::EslintParityEslintNoMixedSpacesAndTabs(rule) => rule.run_info(),
@@ -22740,6 +22778,9 @@ pub static ESLINT_PARITY_RULES: std::sync::LazyLock<Vec<RuleEnum>> =
             RuleEnum::EslintParityEslintNewParens(EslintParityEslintNewParens::default()),
             RuleEnum::EslintParityEslintNewlinePerChainedCall(
                 EslintParityEslintNewlinePerChainedCall::default(),
+            ),
+            RuleEnum::EslintParityEslintNoConfusingArrow(
+                EslintParityEslintNoConfusingArrow::default(),
             ),
             RuleEnum::EslintParityEslintNoDebugger(EslintParityEslintNoDebugger::default()),
             RuleEnum::EslintParityEslintNoExtraSemi(EslintParityEslintNoExtraSemi::default()),
