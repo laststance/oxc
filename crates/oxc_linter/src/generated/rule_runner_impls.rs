@@ -7581,6 +7581,14 @@ impl RuleRunner for crate::eslint_parity::rules::nextjs::no_typos::NoTypos {
 }
 
 impl RuleRunner
+    for crate::eslint_parity::rules::nextjs::no_unwanted_polyfillio::NoUnwantedPolyfillio
+{
+    const NODE_TYPES: Option<&AstTypesBitset> =
+        Some(&AstTypesBitset::from_types(&[AstType::JSXOpeningElement]));
+    const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::Run;
+}
+
+impl RuleRunner
     for crate::eslint_parity::rules::sort_keys_custom_order::export_object_keys::ExportObjectKeys
 {
     const NODE_TYPES: Option<&AstTypesBitset> = None;
