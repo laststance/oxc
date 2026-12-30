@@ -12,6 +12,7 @@ pub(crate) mod eslint {
     pub mod no_catch_shadow;
     pub mod no_debugger;
     pub mod no_dupe_args;
+    pub mod no_mixed_operators;
     pub mod no_native_reassign;
     pub mod no_negated_in_lhs;
     pub mod no_new_object;
