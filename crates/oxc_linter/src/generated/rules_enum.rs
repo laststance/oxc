@@ -43,6 +43,8 @@ pub use crate::eslint_parity::rules::eslint_react::no_missing_component_display_
 pub use crate::eslint_parity::rules::eslint_react::no_missing_component_display_name::NoMissingComponentDisplayName as EslintParityEslintReactXNoMissingComponentDisplayName;
 pub use crate::eslint_parity::rules::eslint_react::no_missing_context_display_name::NoMissingContextDisplayName as EslintParityEslintReactNoMissingContextDisplayName;
 pub use crate::eslint_parity::rules::eslint_react::no_missing_context_display_name::NoMissingContextDisplayName as EslintParityEslintReactXNoMissingContextDisplayName;
+pub use crate::eslint_parity::rules::eslint_react::no_nested_component_definitions::NoNestedComponentDefinitions as EslintParityEslintReactNoNestedComponentDefinitions;
+pub use crate::eslint_parity::rules::eslint_react::no_nested_component_definitions::NoNestedComponentDefinitions as EslintParityEslintReactXNoNestedComponentDefinitions;
 pub use crate::eslint_parity::rules::eslint_react::no_set_state_in_component_did_mount::NoSetStateInComponentDidMount as EslintParityEslintReactNoSetStateInComponentDidMount;
 pub use crate::eslint_parity::rules::eslint_react::no_set_state_in_component_did_mount::NoSetStateInComponentDidMount as EslintParityEslintReactXNoSetStateInComponentDidMount;
 pub use crate::eslint_parity::rules::eslint_react::no_set_state_in_component_did_update::NoSetStateInComponentDidUpdate as EslintParityEslintReactNoSetStateInComponentDidUpdate;
@@ -1886,6 +1888,9 @@ pub enum RuleEnum {
     EslintParityEslintReactNoMissingContextDisplayName(
         EslintParityEslintReactNoMissingContextDisplayName,
     ),
+    EslintParityEslintReactNoNestedComponentDefinitions(
+        EslintParityEslintReactNoNestedComponentDefinitions,
+    ),
     EslintParityEslintReactNoSetStateInComponentDidMount(
         EslintParityEslintReactNoSetStateInComponentDidMount,
     ),
@@ -1933,6 +1938,9 @@ pub enum RuleEnum {
     ),
     EslintParityEslintReactXNoMissingContextDisplayName(
         EslintParityEslintReactXNoMissingContextDisplayName,
+    ),
+    EslintParityEslintReactXNoNestedComponentDefinitions(
+        EslintParityEslintReactXNoNestedComponentDefinitions,
     ),
     EslintParityEslintReactXNoSetStateInComponentDidMount(
         EslintParityEslintReactXNoSetStateInComponentDidMount,
@@ -2866,42 +2874,44 @@ const ESLINT_PARITY_ESLINT_REACT_NO_DIRECT_MUTATION_STATE_ID: usize = 904usize;
 const ESLINT_PARITY_ESLINT_REACT_NO_FORWARD_REF_ID: usize = 905usize;
 const ESLINT_PARITY_ESLINT_REACT_NO_MISSING_COMPONENT_DISPLAY_NAME_ID: usize = 906usize;
 const ESLINT_PARITY_ESLINT_REACT_NO_MISSING_CONTEXT_DISPLAY_NAME_ID: usize = 907usize;
-const ESLINT_PARITY_ESLINT_REACT_NO_SET_STATE_IN_COMPONENT_DID_MOUNT_ID: usize = 908usize;
-const ESLINT_PARITY_ESLINT_REACT_NO_SET_STATE_IN_COMPONENT_DID_UPDATE_ID: usize = 909usize;
-const ESLINT_PARITY_ESLINT_REACT_NO_SET_STATE_IN_COMPONENT_WILL_UPDATE_ID: usize = 910usize;
-const ESLINT_PARITY_ESLINT_REACT_NO_UNSAFE_COMPONENT_WILL_MOUNT_ID: usize = 911usize;
-const ESLINT_PARITY_ESLINT_REACT_NO_UNSAFE_COMPONENT_WILL_RECEIVE_PROPS_ID: usize = 912usize;
-const ESLINT_PARITY_ESLINT_REACT_NO_UNSAFE_COMPONENT_WILL_UPDATE_ID: usize = 913usize;
-const ESLINT_PARITY_ESLINT_REACT_NO_UNUSED_CLASS_COMPONENT_MEMBERS_ID: usize = 914usize;
-const ESLINT_PARITY_ESLINT_REACT_NO_UNUSED_STATE_ID: usize = 915usize;
-const ESLINT_PARITY_ESLINT_REACT_NO_USE_CONTEXT_ID: usize = 916usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_ACCESS_STATE_IN_SETSTATE_ID: usize = 917usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_COUNT_ID: usize = 918usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_FOR_EACH_ID: usize = 919usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_MAP_ID: usize = 920usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_ONLY_ID: usize = 921usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_TO_ARRAY_ID: usize = 922usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_CLASS_COMPONENT_ID: usize = 923usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_CLONE_ELEMENT_ID: usize = 924usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_COMPONENT_WILL_MOUNT_ID: usize = 925usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_COMPONENT_WILL_RECEIVE_PROPS_ID: usize = 926usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_COMPONENT_WILL_UPDATE_ID: usize = 927usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_CONTEXT_PROVIDER_ID: usize = 928usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_CREATE_REF_ID: usize = 929usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_DIRECT_MUTATION_STATE_ID: usize = 930usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_FORWARD_REF_ID: usize = 931usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_MISSING_COMPONENT_DISPLAY_NAME_ID: usize = 932usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_MISSING_CONTEXT_DISPLAY_NAME_ID: usize = 933usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_SET_STATE_IN_COMPONENT_DID_MOUNT_ID: usize = 934usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_SET_STATE_IN_COMPONENT_DID_UPDATE_ID: usize = 935usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_SET_STATE_IN_COMPONENT_WILL_UPDATE_ID: usize = 936usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_UNSAFE_COMPONENT_WILL_MOUNT_ID: usize = 937usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_UNSAFE_COMPONENT_WILL_RECEIVE_PROPS_ID: usize = 938usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_UNSAFE_COMPONENT_WILL_UPDATE_ID: usize = 939usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_UNUSED_CLASS_COMPONENT_MEMBERS_ID: usize = 940usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_UNUSED_STATE_ID: usize = 941usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_USE_CONTEXT_ID: usize = 942usize;
-static RULE_NAMES: [&str; 943usize] = [
+const ESLINT_PARITY_ESLINT_REACT_NO_NESTED_COMPONENT_DEFINITIONS_ID: usize = 908usize;
+const ESLINT_PARITY_ESLINT_REACT_NO_SET_STATE_IN_COMPONENT_DID_MOUNT_ID: usize = 909usize;
+const ESLINT_PARITY_ESLINT_REACT_NO_SET_STATE_IN_COMPONENT_DID_UPDATE_ID: usize = 910usize;
+const ESLINT_PARITY_ESLINT_REACT_NO_SET_STATE_IN_COMPONENT_WILL_UPDATE_ID: usize = 911usize;
+const ESLINT_PARITY_ESLINT_REACT_NO_UNSAFE_COMPONENT_WILL_MOUNT_ID: usize = 912usize;
+const ESLINT_PARITY_ESLINT_REACT_NO_UNSAFE_COMPONENT_WILL_RECEIVE_PROPS_ID: usize = 913usize;
+const ESLINT_PARITY_ESLINT_REACT_NO_UNSAFE_COMPONENT_WILL_UPDATE_ID: usize = 914usize;
+const ESLINT_PARITY_ESLINT_REACT_NO_UNUSED_CLASS_COMPONENT_MEMBERS_ID: usize = 915usize;
+const ESLINT_PARITY_ESLINT_REACT_NO_UNUSED_STATE_ID: usize = 916usize;
+const ESLINT_PARITY_ESLINT_REACT_NO_USE_CONTEXT_ID: usize = 917usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_ACCESS_STATE_IN_SETSTATE_ID: usize = 918usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_COUNT_ID: usize = 919usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_FOR_EACH_ID: usize = 920usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_MAP_ID: usize = 921usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_ONLY_ID: usize = 922usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_TO_ARRAY_ID: usize = 923usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_CLASS_COMPONENT_ID: usize = 924usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_CLONE_ELEMENT_ID: usize = 925usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_COMPONENT_WILL_MOUNT_ID: usize = 926usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_COMPONENT_WILL_RECEIVE_PROPS_ID: usize = 927usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_COMPONENT_WILL_UPDATE_ID: usize = 928usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_CONTEXT_PROVIDER_ID: usize = 929usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_CREATE_REF_ID: usize = 930usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_DIRECT_MUTATION_STATE_ID: usize = 931usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_FORWARD_REF_ID: usize = 932usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_MISSING_COMPONENT_DISPLAY_NAME_ID: usize = 933usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_MISSING_CONTEXT_DISPLAY_NAME_ID: usize = 934usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_NESTED_COMPONENT_DEFINITIONS_ID: usize = 935usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_SET_STATE_IN_COMPONENT_DID_MOUNT_ID: usize = 936usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_SET_STATE_IN_COMPONENT_DID_UPDATE_ID: usize = 937usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_SET_STATE_IN_COMPONENT_WILL_UPDATE_ID: usize = 938usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_UNSAFE_COMPONENT_WILL_MOUNT_ID: usize = 939usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_UNSAFE_COMPONENT_WILL_RECEIVE_PROPS_ID: usize = 940usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_UNSAFE_COMPONENT_WILL_UPDATE_ID: usize = 941usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_UNUSED_CLASS_COMPONENT_MEMBERS_ID: usize = 942usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_UNUSED_STATE_ID: usize = 943usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_USE_CONTEXT_ID: usize = 944usize;
+static RULE_NAMES: [&str; 945usize] = [
     ImportConsistentTypeSpecifierStyle::NAME,
     ImportDefault::NAME,
     ImportExport::NAME,
@@ -3810,6 +3820,7 @@ static RULE_NAMES: [&str; 943usize] = [
     EslintParityEslintReactNoForwardRef::NAME,
     EslintParityEslintReactNoMissingComponentDisplayName::NAME,
     EslintParityEslintReactNoMissingContextDisplayName::NAME,
+    EslintParityEslintReactNoNestedComponentDefinitions::NAME,
     EslintParityEslintReactNoSetStateInComponentDidMount::NAME,
     EslintParityEslintReactNoSetStateInComponentDidUpdate::NAME,
     EslintParityEslintReactNoSetStateInComponentWillUpdate::NAME,
@@ -3836,6 +3847,7 @@ static RULE_NAMES: [&str; 943usize] = [
     "x-no-forward-ref",
     "x-no-missing-component-display-name",
     "x-no-missing-context-display-name",
+    "x-no-nested-component-definitions",
     "x-no-set-state-in-component-did-mount",
     "x-no-set-state-in-component-did-update",
     "x-no-set-state-in-component-will-update",
@@ -4935,6 +4947,9 @@ impl RuleEnum {
             Self::EslintParityEslintReactNoMissingContextDisplayName(_) => {
                 ESLINT_PARITY_ESLINT_REACT_NO_MISSING_CONTEXT_DISPLAY_NAME_ID
             }
+            Self::EslintParityEslintReactNoNestedComponentDefinitions(_) => {
+                ESLINT_PARITY_ESLINT_REACT_NO_NESTED_COMPONENT_DEFINITIONS_ID
+            }
             Self::EslintParityEslintReactNoSetStateInComponentDidMount(_) => {
                 ESLINT_PARITY_ESLINT_REACT_NO_SET_STATE_IN_COMPONENT_DID_MOUNT_ID
             }
@@ -5012,6 +5027,9 @@ impl RuleEnum {
             }
             Self::EslintParityEslintReactXNoMissingContextDisplayName(_) => {
                 ESLINT_PARITY_ESLINT_REACT_X_NO_MISSING_CONTEXT_DISPLAY_NAME_ID
+            }
+            Self::EslintParityEslintReactXNoNestedComponentDefinitions(_) => {
+                ESLINT_PARITY_ESLINT_REACT_X_NO_NESTED_COMPONENT_DEFINITIONS_ID
             }
             Self::EslintParityEslintReactXNoSetStateInComponentDidMount(_) => {
                 ESLINT_PARITY_ESLINT_REACT_X_NO_SET_STATE_IN_COMPONENT_DID_MOUNT_ID
@@ -6181,6 +6199,9 @@ impl RuleEnum {
             Self::EslintParityEslintReactNoMissingContextDisplayName(_) => {
                 EslintParityEslintReactNoMissingContextDisplayName::CATEGORY
             }
+            Self::EslintParityEslintReactNoNestedComponentDefinitions(_) => {
+                EslintParityEslintReactNoNestedComponentDefinitions::CATEGORY
+            }
             Self::EslintParityEslintReactNoSetStateInComponentDidMount(_) => {
                 EslintParityEslintReactNoSetStateInComponentDidMount::CATEGORY
             }
@@ -6258,6 +6279,9 @@ impl RuleEnum {
             }
             Self::EslintParityEslintReactXNoMissingContextDisplayName(_) => {
                 EslintParityEslintReactXNoMissingContextDisplayName::CATEGORY
+            }
+            Self::EslintParityEslintReactXNoNestedComponentDefinitions(_) => {
+                EslintParityEslintReactXNoNestedComponentDefinitions::CATEGORY
             }
             Self::EslintParityEslintReactXNoSetStateInComponentDidMount(_) => {
                 EslintParityEslintReactXNoSetStateInComponentDidMount::CATEGORY
@@ -7355,6 +7379,9 @@ impl RuleEnum {
             Self::EslintParityEslintReactNoMissingContextDisplayName(_) => {
                 EslintParityEslintReactNoMissingContextDisplayName::FIX
             }
+            Self::EslintParityEslintReactNoNestedComponentDefinitions(_) => {
+                EslintParityEslintReactNoNestedComponentDefinitions::FIX
+            }
             Self::EslintParityEslintReactNoSetStateInComponentDidMount(_) => {
                 EslintParityEslintReactNoSetStateInComponentDidMount::FIX
             }
@@ -7432,6 +7459,9 @@ impl RuleEnum {
             }
             Self::EslintParityEslintReactXNoMissingContextDisplayName(_) => {
                 EslintParityEslintReactXNoMissingContextDisplayName::FIX
+            }
+            Self::EslintParityEslintReactXNoNestedComponentDefinitions(_) => {
+                EslintParityEslintReactXNoNestedComponentDefinitions::FIX
             }
             Self::EslintParityEslintReactXNoSetStateInComponentDidMount(_) => {
                 EslintParityEslintReactXNoSetStateInComponentDidMount::FIX
@@ -8827,6 +8857,9 @@ impl RuleEnum {
             Self::EslintParityEslintReactNoMissingContextDisplayName(_) => {
                 EslintParityEslintReactNoMissingContextDisplayName::documentation()
             }
+            Self::EslintParityEslintReactNoNestedComponentDefinitions(_) => {
+                EslintParityEslintReactNoNestedComponentDefinitions::documentation()
+            }
             Self::EslintParityEslintReactNoSetStateInComponentDidMount(_) => {
                 EslintParityEslintReactNoSetStateInComponentDidMount::documentation()
             }
@@ -8904,6 +8937,9 @@ impl RuleEnum {
             }
             Self::EslintParityEslintReactXNoMissingContextDisplayName(_) => {
                 EslintParityEslintReactXNoMissingContextDisplayName::documentation()
+            }
+            Self::EslintParityEslintReactXNoNestedComponentDefinitions(_) => {
+                EslintParityEslintReactXNoNestedComponentDefinitions::documentation()
             }
             Self::EslintParityEslintReactXNoSetStateInComponentDidMount(_) => {
                 EslintParityEslintReactXNoSetStateInComponentDidMount::documentation()
@@ -11583,6 +11619,12 @@ impl RuleEnum {
                         EslintParityEslintReactNoMissingContextDisplayName::schema(generator)
                     })
             }
+            Self::EslintParityEslintReactNoNestedComponentDefinitions(_) => {
+                EslintParityEslintReactNoNestedComponentDefinitions::config_schema(generator)
+                    .or_else(|| {
+                        EslintParityEslintReactNoNestedComponentDefinitions::schema(generator)
+                    })
+            }
             Self::EslintParityEslintReactNoSetStateInComponentDidMount(_) => {
                 EslintParityEslintReactNoSetStateInComponentDidMount::config_schema(generator)
                     .or_else(|| {
@@ -11704,6 +11746,12 @@ impl RuleEnum {
                 EslintParityEslintReactXNoMissingContextDisplayName::config_schema(generator)
                     .or_else(|| {
                         EslintParityEslintReactXNoMissingContextDisplayName::schema(generator)
+                    })
+            }
+            Self::EslintParityEslintReactXNoNestedComponentDefinitions(_) => {
+                EslintParityEslintReactXNoNestedComponentDefinitions::config_schema(generator)
+                    .or_else(|| {
+                        EslintParityEslintReactXNoNestedComponentDefinitions::schema(generator)
                     })
             }
             Self::EslintParityEslintReactXNoSetStateInComponentDidMount(_) => {
@@ -12704,6 +12752,9 @@ impl RuleEnum {
             Self::EslintParityEslintReactNoMissingContextDisplayName(_) => {
                 EslintParityEslintReactNoMissingContextDisplayName::PLUGIN
             }
+            Self::EslintParityEslintReactNoNestedComponentDefinitions(_) => {
+                EslintParityEslintReactNoNestedComponentDefinitions::PLUGIN
+            }
             Self::EslintParityEslintReactNoSetStateInComponentDidMount(_) => {
                 EslintParityEslintReactNoSetStateInComponentDidMount::PLUGIN
             }
@@ -12781,6 +12832,9 @@ impl RuleEnum {
             }
             Self::EslintParityEslintReactXNoMissingContextDisplayName(_) => {
                 EslintParityEslintReactXNoMissingContextDisplayName::PLUGIN
+            }
+            Self::EslintParityEslintReactXNoNestedComponentDefinitions(_) => {
+                EslintParityEslintReactXNoNestedComponentDefinitions::PLUGIN
             }
             Self::EslintParityEslintReactXNoSetStateInComponentDidMount(_) => {
                 EslintParityEslintReactXNoSetStateInComponentDidMount::PLUGIN
@@ -14881,6 +14935,7 @@ impl RuleEnum {
             Self::EslintParityEslintReactNoForwardRef(rule) => rule.run(node, ctx),
             Self::EslintParityEslintReactNoMissingComponentDisplayName(rule) => rule.run(node, ctx),
             Self::EslintParityEslintReactNoMissingContextDisplayName(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintReactNoNestedComponentDefinitions(rule) => rule.run(node, ctx),
             Self::EslintParityEslintReactNoSetStateInComponentDidMount(rule) => rule.run(node, ctx),
             Self::EslintParityEslintReactNoSetStateInComponentDidUpdate(rule) => {
                 rule.run(node, ctx)
@@ -14915,6 +14970,7 @@ impl RuleEnum {
                 rule.run(node, ctx)
             }
             Self::EslintParityEslintReactXNoMissingContextDisplayName(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintReactXNoNestedComponentDefinitions(rule) => rule.run(node, ctx),
             Self::EslintParityEslintReactXNoSetStateInComponentDidMount(rule) => {
                 rule.run(node, ctx)
             }
@@ -15859,6 +15915,7 @@ impl RuleEnum {
             Self::EslintParityEslintReactNoForwardRef(rule) => rule.run_once(ctx),
             Self::EslintParityEslintReactNoMissingComponentDisplayName(rule) => rule.run_once(ctx),
             Self::EslintParityEslintReactNoMissingContextDisplayName(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintReactNoNestedComponentDefinitions(rule) => rule.run_once(ctx),
             Self::EslintParityEslintReactNoSetStateInComponentDidMount(rule) => rule.run_once(ctx),
             Self::EslintParityEslintReactNoSetStateInComponentDidUpdate(rule) => rule.run_once(ctx),
             Self::EslintParityEslintReactNoSetStateInComponentWillUpdate(rule) => {
@@ -15889,6 +15946,7 @@ impl RuleEnum {
             Self::EslintParityEslintReactXNoForwardRef(rule) => rule.run_once(ctx),
             Self::EslintParityEslintReactXNoMissingComponentDisplayName(rule) => rule.run_once(ctx),
             Self::EslintParityEslintReactXNoMissingContextDisplayName(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintReactXNoNestedComponentDefinitions(rule) => rule.run_once(ctx),
             Self::EslintParityEslintReactXNoSetStateInComponentDidMount(rule) => rule.run_once(ctx),
             Self::EslintParityEslintReactXNoSetStateInComponentDidUpdate(rule) => {
                 rule.run_once(ctx)
@@ -16829,6 +16887,7 @@ impl RuleEnum {
                 rule.should_run(ctx)
             }
             Self::EslintParityEslintReactNoMissingContextDisplayName(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintReactNoNestedComponentDefinitions(rule) => rule.should_run(ctx),
             Self::EslintParityEslintReactNoSetStateInComponentDidMount(rule) => {
                 rule.should_run(ctx)
             }
@@ -16867,6 +16926,9 @@ impl RuleEnum {
                 rule.should_run(ctx)
             }
             Self::EslintParityEslintReactXNoMissingContextDisplayName(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintReactXNoNestedComponentDefinitions(rule) => {
+                rule.should_run(ctx)
+            }
             Self::EslintParityEslintReactXNoSetStateInComponentDidMount(rule) => {
                 rule.should_run(ctx)
             }
@@ -17981,6 +18043,9 @@ impl RuleEnum {
             Self::EslintParityEslintReactNoMissingContextDisplayName(_) => {
                 EslintParityEslintReactNoMissingContextDisplayName::FLAGS
             }
+            Self::EslintParityEslintReactNoNestedComponentDefinitions(_) => {
+                EslintParityEslintReactNoNestedComponentDefinitions::FLAGS
+            }
             Self::EslintParityEslintReactNoSetStateInComponentDidMount(_) => {
                 EslintParityEslintReactNoSetStateInComponentDidMount::FLAGS
             }
@@ -18058,6 +18123,9 @@ impl RuleEnum {
             }
             Self::EslintParityEslintReactXNoMissingContextDisplayName(_) => {
                 EslintParityEslintReactXNoMissingContextDisplayName::FLAGS
+            }
+            Self::EslintParityEslintReactXNoNestedComponentDefinitions(_) => {
+                EslintParityEslintReactXNoNestedComponentDefinitions::FLAGS
             }
             Self::EslintParityEslintReactXNoSetStateInComponentDidMount(_) => {
                 EslintParityEslintReactXNoSetStateInComponentDidMount::FLAGS
@@ -19233,6 +19301,9 @@ impl RuleEnum {
             Self::EslintParityEslintReactNoMissingContextDisplayName(_) => {
                 EslintParityEslintReactNoMissingContextDisplayName::VERSION
             }
+            Self::EslintParityEslintReactNoNestedComponentDefinitions(_) => {
+                EslintParityEslintReactNoNestedComponentDefinitions::VERSION
+            }
             Self::EslintParityEslintReactNoSetStateInComponentDidMount(_) => {
                 EslintParityEslintReactNoSetStateInComponentDidMount::VERSION
             }
@@ -19310,6 +19381,9 @@ impl RuleEnum {
             }
             Self::EslintParityEslintReactXNoMissingContextDisplayName(_) => {
                 EslintParityEslintReactXNoMissingContextDisplayName::VERSION
+            }
+            Self::EslintParityEslintReactXNoNestedComponentDefinitions(_) => {
+                EslintParityEslintReactXNoNestedComponentDefinitions::VERSION
             }
             Self::EslintParityEslintReactXNoSetStateInComponentDidMount(_) => {
                 EslintParityEslintReactXNoSetStateInComponentDidMount::VERSION
@@ -20412,6 +20486,9 @@ impl RuleEnum {
             Self::EslintParityEslintReactNoMissingContextDisplayName(_) => {
                 EslintParityEslintReactNoMissingContextDisplayName::INFO
             }
+            Self::EslintParityEslintReactNoNestedComponentDefinitions(_) => {
+                EslintParityEslintReactNoNestedComponentDefinitions::INFO
+            }
             Self::EslintParityEslintReactNoSetStateInComponentDidMount(_) => {
                 EslintParityEslintReactNoSetStateInComponentDidMount::INFO
             }
@@ -20489,6 +20566,9 @@ impl RuleEnum {
             }
             Self::EslintParityEslintReactXNoMissingContextDisplayName(_) => {
                 EslintParityEslintReactXNoMissingContextDisplayName::INFO
+            }
+            Self::EslintParityEslintReactXNoNestedComponentDefinitions(_) => {
+                EslintParityEslintReactXNoNestedComponentDefinitions::INFO
             }
             Self::EslintParityEslintReactXNoSetStateInComponentDidMount(_) => {
                 EslintParityEslintReactXNoSetStateInComponentDidMount::INFO
@@ -21434,6 +21514,7 @@ impl RuleEnum {
             Self::EslintParityEslintReactNoForwardRef(rule) => rule.types_info(),
             Self::EslintParityEslintReactNoMissingComponentDisplayName(rule) => rule.types_info(),
             Self::EslintParityEslintReactNoMissingContextDisplayName(rule) => rule.types_info(),
+            Self::EslintParityEslintReactNoNestedComponentDefinitions(rule) => rule.types_info(),
             Self::EslintParityEslintReactNoSetStateInComponentDidMount(rule) => rule.types_info(),
             Self::EslintParityEslintReactNoSetStateInComponentDidUpdate(rule) => rule.types_info(),
             Self::EslintParityEslintReactNoSetStateInComponentWillUpdate(rule) => rule.types_info(),
@@ -21462,6 +21543,7 @@ impl RuleEnum {
             Self::EslintParityEslintReactXNoForwardRef(rule) => rule.types_info(),
             Self::EslintParityEslintReactXNoMissingComponentDisplayName(rule) => rule.types_info(),
             Self::EslintParityEslintReactXNoMissingContextDisplayName(rule) => rule.types_info(),
+            Self::EslintParityEslintReactXNoNestedComponentDefinitions(rule) => rule.types_info(),
             Self::EslintParityEslintReactXNoSetStateInComponentDidMount(rule) => rule.types_info(),
             Self::EslintParityEslintReactXNoSetStateInComponentDidUpdate(rule) => rule.types_info(),
             Self::EslintParityEslintReactXNoSetStateInComponentWillUpdate(rule) => {
@@ -22387,6 +22469,7 @@ impl RuleEnum {
             Self::EslintParityEslintReactNoForwardRef(rule) => rule.run_info(),
             Self::EslintParityEslintReactNoMissingComponentDisplayName(rule) => rule.run_info(),
             Self::EslintParityEslintReactNoMissingContextDisplayName(rule) => rule.run_info(),
+            Self::EslintParityEslintReactNoNestedComponentDefinitions(rule) => rule.run_info(),
             Self::EslintParityEslintReactNoSetStateInComponentDidMount(rule) => rule.run_info(),
             Self::EslintParityEslintReactNoSetStateInComponentDidUpdate(rule) => rule.run_info(),
             Self::EslintParityEslintReactNoSetStateInComponentWillUpdate(rule) => rule.run_info(),
@@ -22413,6 +22496,7 @@ impl RuleEnum {
             Self::EslintParityEslintReactXNoForwardRef(rule) => rule.run_info(),
             Self::EslintParityEslintReactXNoMissingComponentDisplayName(rule) => rule.run_info(),
             Self::EslintParityEslintReactXNoMissingContextDisplayName(rule) => rule.run_info(),
+            Self::EslintParityEslintReactXNoNestedComponentDefinitions(rule) => rule.run_info(),
             Self::EslintParityEslintReactXNoSetStateInComponentDidMount(rule) => rule.run_info(),
             Self::EslintParityEslintReactXNoSetStateInComponentDidUpdate(rule) => rule.run_info(),
             Self::EslintParityEslintReactXNoSetStateInComponentWillUpdate(rule) => rule.run_info(),
@@ -23522,6 +23606,9 @@ pub static ESLINT_PARITY_RULES: std::sync::LazyLock<Vec<RuleEnum>> =
             RuleEnum::EslintParityEslintReactNoMissingContextDisplayName(
                 EslintParityEslintReactNoMissingContextDisplayName::default(),
             ),
+            RuleEnum::EslintParityEslintReactNoNestedComponentDefinitions(
+                EslintParityEslintReactNoNestedComponentDefinitions::default(),
+            ),
             RuleEnum::EslintParityEslintReactNoSetStateInComponentDidMount(
                 EslintParityEslintReactNoSetStateInComponentDidMount::default(),
             ),
@@ -23599,6 +23686,9 @@ pub static ESLINT_PARITY_RULES: std::sync::LazyLock<Vec<RuleEnum>> =
             ),
             RuleEnum::EslintParityEslintReactXNoMissingContextDisplayName(
                 EslintParityEslintReactXNoMissingContextDisplayName::default(),
+            ),
+            RuleEnum::EslintParityEslintReactXNoNestedComponentDefinitions(
+                EslintParityEslintReactXNoNestedComponentDefinitions::default(),
             ),
             RuleEnum::EslintParityEslintReactXNoSetStateInComponentDidMount(
                 EslintParityEslintReactXNoSetStateInComponentDidMount::default(),
