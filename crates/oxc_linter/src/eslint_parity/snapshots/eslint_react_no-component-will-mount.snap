@@ -8,5 +8,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 5:3-5:26 [Deprecated] Use 'UNSAFE_componentWillMount' instead.
 2:71-2:106 [Deprecated] Use 'UNSAFE_componentWillMount' instead.
 3:58-3:86 [Deprecated] Use 'UNSAFE_componentWillMount' instead.
+1:154-1:189 [Deprecated] Use 'UNSAFE_componentWillMount' instead.
+1:246-1:274 [Deprecated] Use 'UNSAFE_componentWillMount' instead.
 5:3-5:33 [Deprecated] Use 'UNSAFE_componentWillMount' instead.
 5:3-5:26 [Deprecated] Use 'UNSAFE_componentWillMount' instead.

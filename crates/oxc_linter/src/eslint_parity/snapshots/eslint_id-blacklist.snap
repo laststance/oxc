@@ -115,6 +115,10 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:30-1:38 Identifier 'myGlobal' is restricted.
 1:13-1:22 Identifier 'undefined' is restricted.
 1:22-1:25 Identifier 'foo' is restricted.
+1:12-1:24 Identifier 'data' is restricted.
+1:26-1:31 Identifier 'x' is restricted.
+1:41-1:53 Identifier 'data' is restricted.
+1:66-1:70 Identifier 'data' is restricted.
 1:5-1:8 Identifier 'foo' is restricted.
 1:19-1:22 Identifier 'foo' is restricted.
 1:19-1:22 Identifier 'baz' is restricted.

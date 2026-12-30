@@ -2,6 +2,7 @@
 // To regenerate: `cargo lintgen`
 
 pub mod ast_utils;
+pub mod browser_security_a;
 pub mod browser_security_b;
 pub mod browser_security_b_navigation;
 pub mod browser_security_b_server;
@@ -24,6 +25,7 @@ pub mod estree_tree;
 pub mod expo;
 pub mod jsx_a11y;
 pub mod laststance_react_next;
+pub mod minimatch;
 pub mod node_ignore;
 pub mod scope_manager;
 pub mod sort_keys_custom_order;

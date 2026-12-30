@@ -1,0 +1,49 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+2:25-2:44 🔒 CWE-95 OWASP:A03-Injection CVSS:9.8 | Using eval with WebSocket data enables remote code execution. A compromised server or MITM attacker can execute arbitrary JavaScript. | CRITICAL [SOC2,PCI-DSS,ISO27001]
+   Fix: Parse WebSocket data as JSON and validate the structure instead of executing it. | https://cwe.mitre.org/data/definitions/95.html
+4:11-4:27 🔒 CWE-95 OWASP:A03-Injection CVSS:9.8 | Using eval with WebSocket data enables remote code execution. A compromised server or MITM attacker can execute arbitrary JavaScript. | CRITICAL [SOC2,PCI-DSS,ISO27001]
+   Fix: Parse WebSocket data as JSON and validate the structure instead of executing it. | https://cwe.mitre.org/data/definitions/95.html
+1:54-1:66 🔒 CWE-95 OWASP:A03-Injection CVSS:9.8 | Using eval with WebSocket data enables remote code execution. A compromised server or MITM attacker can execute arbitrary JavaScript. | CRITICAL [SOC2,PCI-DSS,ISO27001]
+   Fix: Parse WebSocket data as JSON and validate the structure instead of executing it. | https://cwe.mitre.org/data/definitions/95.html
+1:73-1:80 🔒 CWE-95 OWASP:A03-Injection CVSS:9.8 | Using eval with WebSocket data enables remote code execution. A compromised server or MITM attacker can execute arbitrary JavaScript. | CRITICAL [SOC2,PCI-DSS,ISO27001]
+   Fix: Parse WebSocket data as JSON and validate the structure instead of executing it. | https://cwe.mitre.org/data/definitions/95.html
+2:25-2:51 🔒 CWE-95 OWASP:A03-Injection CVSS:9.8 | Using eval with WebSocket data enables remote code execution. A compromised server or MITM attacker can execute arbitrary JavaScript. | CRITICAL [SOC2,PCI-DSS,ISO27001]
+   Fix: Parse WebSocket data as JSON and validate the structure instead of executing it. | https://cwe.mitre.org/data/definitions/95.html
+2:25-2:42 🔒 CWE-95 OWASP:A03-Injection CVSS:9.8 | Using eval with WebSocket data enables remote code execution. A compromised server or MITM attacker can execute arbitrary JavaScript. | CRITICAL [SOC2,PCI-DSS,ISO27001]
+   Fix: Parse WebSocket data as JSON and validate the structure instead of executing it. | https://cwe.mitre.org/data/definitions/95.html
+3:25-3:36 🔒 CWE-95 OWASP:A03-Injection CVSS:9.8 | Using eval with WebSocket data enables remote code execution. A compromised server or MITM attacker can execute arbitrary JavaScript. | CRITICAL [SOC2,PCI-DSS,ISO27001]
+   Fix: Parse WebSocket data as JSON and validate the structure instead of executing it. | https://cwe.mitre.org/data/definitions/95.html
+1:73-1:93 🔒 CWE-95 OWASP:A03-Injection CVSS:9.8 | Using eval with WebSocket data enables remote code execution. A compromised server or MITM attacker can execute arbitrary JavaScript. | CRITICAL [SOC2,PCI-DSS,ISO27001]
+   Fix: Parse WebSocket data as JSON and validate the structure instead of executing it. | https://cwe.mitre.org/data/definitions/95.html
+4:11-4:25 🔒 CWE-95 OWASP:A03-Injection CVSS:9.8 | Using eval with WebSocket data enables remote code execution. A compromised server or MITM attacker can execute arbitrary JavaScript. | CRITICAL [SOC2,PCI-DSS,ISO27001]
+   Fix: Parse WebSocket data as JSON and validate the structure instead of executing it. | https://cwe.mitre.org/data/definitions/95.html
+1:73-1:89 🔒 CWE-95 OWASP:A03-Injection CVSS:9.8 | Using Function with WebSocket data enables remote code execution. A compromised server or MITM attacker can execute arbitrary JavaScript. | CRITICAL [SOC2,PCI-DSS,ISO27001]
+   Fix: Parse WebSocket data as JSON and validate the structure instead of executing it. | https://cwe.mitre.org/data/definitions/95.html
+4:22-4:46 🔒 CWE-95 OWASP:A03-Injection CVSS:9.8 | Using new Function with WebSocket data enables remote code execution. A compromised server or MITM attacker can execute arbitrary JavaScript. | CRITICAL [SOC2,PCI-DSS,ISO27001]
+   Fix: Parse WebSocket data as JSON and validate the structure instead of executing it. | https://cwe.mitre.org/data/definitions/95.html
+1:73-1:100 🔒 CWE-95 OWASP:A03-Injection CVSS:9.8 | Using new Function with WebSocket data enables remote code execution. A compromised server or MITM attacker can execute arbitrary JavaScript. | CRITICAL [SOC2,PCI-DSS,ISO27001]
+   Fix: Parse WebSocket data as JSON and validate the structure instead of executing it. | https://cwe.mitre.org/data/definitions/95.html
+4:11-4:27 🔒 CWE-95 OWASP:A03-Injection CVSS:9.8 | Using eval with WebSocket data enables remote code execution. A compromised server or MITM attacker can execute arbitrary JavaScript. | CRITICAL [SOC2,PCI-DSS,ISO27001]
+   Fix: Parse WebSocket data as JSON and validate the structure instead of executing it. | https://cwe.mitre.org/data/definitions/95.html
+2:25-2:37 🔒 CWE-95 OWASP:A03-Injection CVSS:9.8 | Using eval with WebSocket data enables remote code execution. A compromised server or MITM attacker can execute arbitrary JavaScript. | CRITICAL [SOC2,PCI-DSS,ISO27001]
+   Fix: Parse WebSocket data as JSON and validate the structure instead of executing it. | https://cwe.mitre.org/data/definitions/95.html
+2:35-2:55 🔒 CWE-95 OWASP:A03-Injection CVSS:9.8 | Using new Function with WebSocket data enables remote code execution. A compromised server or MITM attacker can execute arbitrary JavaScript. | CRITICAL [SOC2,PCI-DSS,ISO27001]
+   Fix: Parse WebSocket data as JSON and validate the structure instead of executing it. | https://cwe.mitre.org/data/definitions/95.html
+1:54-1:66 🔒 CWE-95 OWASP:A03-Injection CVSS:9.8 | Using eval with WebSocket data enables remote code execution. A compromised server or MITM attacker can execute arbitrary JavaScript. | CRITICAL [SOC2,PCI-DSS,ISO27001]
+   Fix: Parse WebSocket data as JSON and validate the structure instead of executing it. | https://cwe.mitre.org/data/definitions/95.html
+4:11-4:32 🔒 CWE-95 OWASP:A03-Injection CVSS:9.8 | Using eval with WebSocket data enables remote code execution. A compromised server or MITM attacker can execute arbitrary JavaScript. | CRITICAL [SOC2,PCI-DSS,ISO27001]
+   Fix: Parse WebSocket data as JSON and validate the structure instead of executing it. | https://cwe.mitre.org/data/definitions/95.html
+4:22-4:42 🔒 CWE-95 OWASP:A03-Injection CVSS:9.8 | Using Function with WebSocket data enables remote code execution. A compromised server or MITM attacker can execute arbitrary JavaScript. | CRITICAL [SOC2,PCI-DSS,ISO27001]
+   Fix: Parse WebSocket data as JSON and validate the structure instead of executing it. | https://cwe.mitre.org/data/definitions/95.html
+2:25-2:43 🔒 CWE-95 OWASP:A03-Injection CVSS:9.8 | Using execScript with WebSocket data enables remote code execution. A compromised server or MITM attacker can execute arbitrary JavaScript. | CRITICAL [SOC2,PCI-DSS,ISO27001]
+   Fix: Parse WebSocket data as JSON and validate the structure instead of executing it. | https://cwe.mitre.org/data/definitions/95.html
+4:11-4:27 🔒 CWE-95 OWASP:A03-Injection CVSS:9.8 | Using eval with WebSocket data enables remote code execution. A compromised server or MITM attacker can execute arbitrary JavaScript. | CRITICAL [SOC2,PCI-DSS,ISO27001]
+   Fix: Parse WebSocket data as JSON and validate the structure instead of executing it. | https://cwe.mitre.org/data/definitions/95.html
+1:83-1:103 🔒 CWE-95 OWASP:A03-Injection CVSS:9.8 | Using new Function with WebSocket data enables remote code execution. A compromised server or MITM attacker can execute arbitrary JavaScript. | CRITICAL [SOC2,PCI-DSS,ISO27001]
+   Fix: Parse WebSocket data as JSON and validate the structure instead of executing it. | https://cwe.mitre.org/data/definitions/95.html
+2:41-2:57 🔒 CWE-95 OWASP:A03-Injection CVSS:9.8 | Using Function with WebSocket data enables remote code execution. A compromised server or MITM attacker can execute arbitrary JavaScript. | CRITICAL [SOC2,PCI-DSS,ISO27001]
+   Fix: Parse WebSocket data as JSON and validate the structure instead of executing it. | https://cwe.mitre.org/data/definitions/95.html
+1:54-1:66 🔒 CWE-95 OWASP:A03-Injection CVSS:9.8 | Using eval with WebSocket data enables remote code execution. A compromised server or MITM attacker can execute arbitrary JavaScript. | CRITICAL [SOC2,PCI-DSS,ISO27001]
+   Fix: Parse WebSocket data as JSON and validate the structure instead of executing it. | https://cwe.mitre.org/data/definitions/95.html
