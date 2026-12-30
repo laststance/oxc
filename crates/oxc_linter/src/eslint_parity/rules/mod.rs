@@ -263,6 +263,7 @@ pub(crate) mod react {
     pub mod jsx_props_no_multi_spaces;
     pub mod jsx_space_before_closing;
     pub mod jsx_tag_spacing;
+    pub mod jsx_wrap_multilines;
 }
 pub(crate) mod sort_keys_custom_order {
     pub mod export_object_keys;
