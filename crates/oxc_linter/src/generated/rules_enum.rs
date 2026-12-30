@@ -30,6 +30,7 @@ pub use crate::eslint_parity::rules::eslint_react::jsx_no_children_prop_with_chi
 pub use crate::eslint_parity::rules::eslint_react::jsx_no_comment_textnodes::JsxNoCommentTextnodes as EslintParityEslintReactJsxNoCommentTextnodes;
 pub use crate::eslint_parity::rules::eslint_react::jsx_no_key_after_spread::JsxNoKeyAfterSpread as EslintParityEslintReactJsxNoKeyAfterSpread;
 pub use crate::eslint_parity::rules::eslint_react::jsx_no_leaked_dollar::JsxNoLeakedDollar as EslintParityEslintReactJsxNoLeakedDollar;
+pub use crate::eslint_parity::rules::eslint_react::jsx_no_leaked_semicolon::JsxNoLeakedSemicolon as EslintParityEslintReactJsxNoLeakedSemicolon;
 #[cfg(feature = "ruledocs")]
 use crate::rule::RuleInfo;
 pub use crate::rules::eslint::accessor_pairs::AccessorPairs as EslintAccessorPairs;
@@ -1865,6 +1866,7 @@ pub enum RuleEnum {
     EslintParityEslintReactJsxNoCommentTextnodes(EslintParityEslintReactJsxNoCommentTextnodes),
     EslintParityEslintReactJsxNoKeyAfterSpread(EslintParityEslintReactJsxNoKeyAfterSpread),
     EslintParityEslintReactJsxNoLeakedDollar(EslintParityEslintReactJsxNoLeakedDollar),
+    EslintParityEslintReactJsxNoLeakedSemicolon(EslintParityEslintReactJsxNoLeakedSemicolon),
 }
 const IMPORT_CONSISTENT_TYPE_SPECIFIER_STYLE_ID: usize = 0usize;
 const IMPORT_DEFAULT_ID: usize = 1usize;
@@ -2779,7 +2781,8 @@ const ESLINT_PARITY_ESLINT_REACT_JSX_NO_CHILDREN_PROP_WITH_CHILDREN_ID: usize = 
 const ESLINT_PARITY_ESLINT_REACT_JSX_NO_COMMENT_TEXTNODES_ID: usize = 909usize;
 const ESLINT_PARITY_ESLINT_REACT_JSX_NO_KEY_AFTER_SPREAD_ID: usize = 910usize;
 const ESLINT_PARITY_ESLINT_REACT_JSX_NO_LEAKED_DOLLAR_ID: usize = 911usize;
-static RULE_NAMES: [&str; 912usize] = [
+const ESLINT_PARITY_ESLINT_REACT_JSX_NO_LEAKED_SEMICOLON_ID: usize = 912usize;
+static RULE_NAMES: [&str; 913usize] = [
     ImportConsistentTypeSpecifierStyle::NAME,
     ImportDefault::NAME,
     ImportExport::NAME,
@@ -3692,6 +3695,7 @@ static RULE_NAMES: [&str; 912usize] = [
     EslintParityEslintReactJsxNoCommentTextnodes::NAME,
     EslintParityEslintReactJsxNoKeyAfterSpread::NAME,
     EslintParityEslintReactJsxNoLeakedDollar::NAME,
+    EslintParityEslintReactJsxNoLeakedSemicolon::NAME,
 ];
 impl RuleEnum {
     pub fn id(&self) -> usize {
@@ -4793,6 +4797,9 @@ impl RuleEnum {
             }
             Self::EslintParityEslintReactJsxNoLeakedDollar(_) => {
                 ESLINT_PARITY_ESLINT_REACT_JSX_NO_LEAKED_DOLLAR_ID
+            }
+            Self::EslintParityEslintReactJsxNoLeakedSemicolon(_) => {
+                ESLINT_PARITY_ESLINT_REACT_JSX_NO_LEAKED_SEMICOLON_ID
             }
         }
     }
@@ -5947,6 +5954,9 @@ impl RuleEnum {
             Self::EslintParityEslintReactJsxNoLeakedDollar(_) => {
                 EslintParityEslintReactJsxNoLeakedDollar::CATEGORY
             }
+            Self::EslintParityEslintReactJsxNoLeakedSemicolon(_) => {
+                EslintParityEslintReactJsxNoLeakedSemicolon::CATEGORY
+            }
         }
     }
     #[doc = r" This [`Rule`]'s auto-fix capabilities."]
@@ -7027,6 +7037,9 @@ impl RuleEnum {
             }
             Self::EslintParityEslintReactJsxNoLeakedDollar(_) => {
                 EslintParityEslintReactJsxNoLeakedDollar::FIX
+            }
+            Self::EslintParityEslintReactJsxNoLeakedSemicolon(_) => {
+                EslintParityEslintReactJsxNoLeakedSemicolon::FIX
             }
         }
     }
@@ -8406,6 +8419,9 @@ impl RuleEnum {
             }
             Self::EslintParityEslintReactJsxNoLeakedDollar(_) => {
                 EslintParityEslintReactJsxNoLeakedDollar::documentation()
+            }
+            Self::EslintParityEslintReactJsxNoLeakedSemicolon(_) => {
+                EslintParityEslintReactJsxNoLeakedSemicolon::documentation()
             }
         }
     }
@@ -11080,6 +11096,10 @@ impl RuleEnum {
                 EslintParityEslintReactJsxNoLeakedDollar::config_schema(generator)
                     .or_else(|| EslintParityEslintReactJsxNoLeakedDollar::schema(generator))
             }
+            Self::EslintParityEslintReactJsxNoLeakedSemicolon(_) => {
+                EslintParityEslintReactJsxNoLeakedSemicolon::config_schema(generator)
+                    .or_else(|| EslintParityEslintReactJsxNoLeakedSemicolon::schema(generator))
+            }
         }
     }
     pub fn plugin_name(&self) -> &'static str {
@@ -12039,6 +12059,9 @@ impl RuleEnum {
             }
             Self::EslintParityEslintReactJsxNoLeakedDollar(_) => {
                 EslintParityEslintReactJsxNoLeakedDollar::PLUGIN
+            }
+            Self::EslintParityEslintReactJsxNoLeakedSemicolon(_) => {
+                EslintParityEslintReactJsxNoLeakedSemicolon::PLUGIN
             }
         }
     }
@@ -14128,6 +14151,7 @@ impl RuleEnum {
             Self::EslintParityEslintReactJsxNoCommentTextnodes(rule) => rule.run(node, ctx),
             Self::EslintParityEslintReactJsxNoKeyAfterSpread(rule) => rule.run(node, ctx),
             Self::EslintParityEslintReactJsxNoLeakedDollar(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintReactJsxNoLeakedSemicolon(rule) => rule.run(node, ctx),
         }
     }
     pub(crate) fn run<'a, const TIMINGS: bool>(
@@ -15059,6 +15083,7 @@ impl RuleEnum {
             Self::EslintParityEslintReactJsxNoCommentTextnodes(rule) => rule.run_once(ctx),
             Self::EslintParityEslintReactJsxNoKeyAfterSpread(rule) => rule.run_once(ctx),
             Self::EslintParityEslintReactJsxNoLeakedDollar(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintReactJsxNoLeakedSemicolon(rule) => rule.run_once(ctx),
         }
     }
     pub(crate) fn run_once<const TIMINGS: bool>(
@@ -15992,6 +16017,7 @@ impl RuleEnum {
             Self::EslintParityEslintReactJsxNoCommentTextnodes(rule) => rule.should_run(ctx),
             Self::EslintParityEslintReactJsxNoKeyAfterSpread(rule) => rule.should_run(ctx),
             Self::EslintParityEslintReactJsxNoLeakedDollar(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintReactJsxNoLeakedSemicolon(rule) => rule.should_run(ctx),
         }
     }
     #[doc = r" Flags describing this rule's capabilities."]
@@ -17098,6 +17124,9 @@ impl RuleEnum {
             }
             Self::EslintParityEslintReactJsxNoLeakedDollar(_) => {
                 EslintParityEslintReactJsxNoLeakedDollar::FLAGS
+            }
+            Self::EslintParityEslintReactJsxNoLeakedSemicolon(_) => {
+                EslintParityEslintReactJsxNoLeakedSemicolon::FLAGS
             }
         }
     }
@@ -18258,6 +18287,9 @@ impl RuleEnum {
             Self::EslintParityEslintReactJsxNoLeakedDollar(_) => {
                 EslintParityEslintReactJsxNoLeakedDollar::VERSION
             }
+            Self::EslintParityEslintReactJsxNoLeakedSemicolon(_) => {
+                EslintParityEslintReactJsxNoLeakedSemicolon::VERSION
+            }
         }
     }
     #[doc = r" Whether this rule declares a configuration type."]
@@ -19344,6 +19376,9 @@ impl RuleEnum {
             Self::EslintParityEslintReactJsxNoLeakedDollar(_) => {
                 EslintParityEslintReactJsxNoLeakedDollar::INFO
             }
+            Self::EslintParityEslintReactJsxNoLeakedSemicolon(_) => {
+                EslintParityEslintReactJsxNoLeakedSemicolon::INFO
+            }
         }
     }
     #[doc = r" A short, one-line summary of what this rule does."]
@@ -20267,6 +20302,7 @@ impl RuleEnum {
             Self::EslintParityEslintReactJsxNoCommentTextnodes(rule) => rule.types_info(),
             Self::EslintParityEslintReactJsxNoKeyAfterSpread(rule) => rule.types_info(),
             Self::EslintParityEslintReactJsxNoLeakedDollar(rule) => rule.types_info(),
+            Self::EslintParityEslintReactJsxNoLeakedSemicolon(rule) => rule.types_info(),
         }
     }
     pub fn run_info(&self) -> RuleRunFunctionsImplemented {
@@ -21185,6 +21221,7 @@ impl RuleEnum {
             Self::EslintParityEslintReactJsxNoCommentTextnodes(rule) => rule.run_info(),
             Self::EslintParityEslintReactJsxNoKeyAfterSpread(rule) => rule.run_info(),
             Self::EslintParityEslintReactJsxNoLeakedDollar(rule) => rule.run_info(),
+            Self::EslintParityEslintReactJsxNoLeakedSemicolon(rule) => rule.run_info(),
         }
     }
 }
@@ -22294,6 +22331,9 @@ pub static ESLINT_PARITY_RULES: std::sync::LazyLock<Vec<RuleEnum>> =
             ),
             RuleEnum::EslintParityEslintReactJsxNoLeakedDollar(
                 EslintParityEslintReactJsxNoLeakedDollar::default(),
+            ),
+            RuleEnum::EslintParityEslintReactJsxNoLeakedSemicolon(
+                EslintParityEslintReactJsxNoLeakedSemicolon::default(),
             ),
         ]
     });
