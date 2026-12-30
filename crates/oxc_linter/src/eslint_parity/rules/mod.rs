@@ -117,6 +117,7 @@ pub(crate) mod eslint {
     pub mod no_func_assign;
     pub mod no_global_assign;
     pub mod no_implicit_coercion;
+    pub mod no_implicit_globals;
     pub mod no_implied_eval;
     pub mod no_invalid_this;
     pub mod no_mixed_operators;
