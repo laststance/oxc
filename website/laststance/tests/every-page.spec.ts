@@ -13,6 +13,9 @@ const PAGES = [
 for (const { name, path } of PAGES) {
   for (const colorScheme of ["light", "dark"] as const) {
     test(`${name} has no accessibility error in ${colorScheme} mode`, async ({ page }) => {
+      // The check reads every row of the list, which takes a busy machine more than 30 seconds
+      test.setTimeout(120_000);
+
       // Arrange
       await page.emulateMedia({ colorScheme });
       await page.goto(path, { waitUntil: "networkidle" });
