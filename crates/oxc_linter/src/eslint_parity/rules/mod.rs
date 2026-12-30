@@ -273,6 +273,7 @@ pub(crate) mod laststance_react_next {
     pub mod prefer_usememo_might_work;
 }
 pub(crate) mod nextjs {
+    pub mod next_script_for_ga;
     pub mod no_assign_module_variable;
     pub mod no_async_client_component;
     pub mod no_before_interactive_script_outside_document;

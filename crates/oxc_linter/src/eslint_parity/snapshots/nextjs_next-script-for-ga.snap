@@ -1,0 +1,7 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+7:17-7:101 Prefer `GoogleTagManager` component from `@next/third-parties/google` when using the inline script for Google Tag Manager. See: https://nextjs.org/docs/messages/next-script-for-ga
+7:17-17:23 Prefer `GoogleAnalytics` component from `@next/third-parties/google` when using the inline script for Google Analytics. See: https://nextjs.org/docs/messages/next-script-for-ga
+14:17-14:83 Prefer `GoogleAnalytics` component from `@next/third-parties/google` when using the inline script for Google Analytics. See: https://nextjs.org/docs/messages/next-script-for-ga
+18:17-18:83 Prefer `GoogleAnalytics` component from `@next/third-parties/google` when using the inline script for Google Analytics. See: https://nextjs.org/docs/messages/next-script-for-ga
