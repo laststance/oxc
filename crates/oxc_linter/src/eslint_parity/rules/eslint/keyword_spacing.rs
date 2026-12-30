@@ -261,8 +261,7 @@ impl<'c> Checker<'c, '_> {
             AstKind::YieldExpression(expression) => self.before_first_token(expression.span),
             AstKind::ImportSpecifier(specifier) => {
                 if specifier.imported.span().start != specifier.local.span.start
-                    && let Some(keyword) =
-                        self.source_code.token_before(specifier.local.span.start)
+                    && let Some(keyword) = self.source_code.token_before(specifier.local.span.start)
                 {
                     self.before(keyword, previous_token_of_module);
                 }

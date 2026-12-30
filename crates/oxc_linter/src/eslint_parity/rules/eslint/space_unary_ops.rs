@@ -182,8 +182,7 @@ impl SpaceUnaryOps {
                     |fixer| fixer.replace(Span::empty(first.end()), " "),
                 );
             }
-        } else if second.start() > first.end()
-            && can_tokens_be_adjacent(source_code, first, second)
+        } else if second.start() > first.end() && can_tokens_be_adjacent(source_code, first, second)
         {
             let gap = Span::new(first.end(), second.start());
             ctx.diagnostic_with_fix(

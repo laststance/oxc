@@ -82,12 +82,63 @@ declare_oxc_lint!(
 
 /// The ES3 reserved words, which `keywords` refers to.
 const KEYWORDS: [&str; 57] = [
-    "abstract", "boolean", "break", "byte", "case", "catch", "char", "class", "const", "continue",
-    "debugger", "default", "delete", "do", "double", "else", "enum", "export", "extends", "false",
-    "final", "finally", "float", "for", "function", "goto", "if", "implements", "import", "in",
-    "instanceof", "int", "interface", "long", "native", "new", "null", "package", "private",
-    "protected", "public", "return", "short", "static", "super", "switch", "synchronized", "this",
-    "throw", "throws", "transient", "true", "try", "typeof", "var", "void", "volatile",
+    "abstract",
+    "boolean",
+    "break",
+    "byte",
+    "case",
+    "catch",
+    "char",
+    "class",
+    "const",
+    "continue",
+    "debugger",
+    "default",
+    "delete",
+    "do",
+    "double",
+    "else",
+    "enum",
+    "export",
+    "extends",
+    "false",
+    "final",
+    "finally",
+    "float",
+    "for",
+    "function",
+    "goto",
+    "if",
+    "implements",
+    "import",
+    "in",
+    "instanceof",
+    "int",
+    "interface",
+    "long",
+    "native",
+    "new",
+    "null",
+    "package",
+    "private",
+    "protected",
+    "public",
+    "return",
+    "short",
+    "static",
+    "super",
+    "switch",
+    "synchronized",
+    "this",
+    "throw",
+    "throws",
+    "transient",
+    "true",
+    "try",
+    "typeof",
+    "var",
+    "void",
+    "volatile",
 ];
 
 fn is_keyword(word: &str) -> bool {
@@ -122,18 +173,22 @@ impl Rule for QuoteProps {
             return;
         }
         let property = match node.kind() {
-            AstKind::ObjectProperty(property) => {
-                Property { span: property.span, key: &property.key, is_checked: !property.shorthand }
-            }
+            AstKind::ObjectProperty(property) => Property {
+                span: property.span,
+                key: &property.key,
+                is_checked: !property.shorthand,
+            },
             AstKind::ObjectMethodProperty(property) => Property {
                 span: property.span,
                 key: &property.key,
                 is_checked: property.kind != ObjectMethodKind::Method,
             },
             // Patterns hold `Property` nodes too
-            AstKind::BindingProperty(property) => {
-                Property { span: property.span, key: &property.key, is_checked: !property.shorthand }
-            }
+            AstKind::BindingProperty(property) => Property {
+                span: property.span,
+                key: &property.key,
+                is_checked: !property.shorthand,
+            },
             AstKind::AssignmentTargetPropertyProperty(property) => {
                 Property { span: property.span, key: &property.name, is_checked: true }
             }
@@ -346,8 +401,7 @@ fn single_token(text: &str) -> Option<SingleToken> {
     let first = text.chars().next()?;
     if first.is_ascii_digit() {
         // Only the form that JavaScript itself prints counts, so no other needs to be read
-        let is_canonical =
-            text.parse::<f64>().is_ok_and(|number| number.to_js_string() == text);
+        let is_canonical = text.parse::<f64>().is_ok_and(|number| number.to_js_string() == text);
         return is_canonical.then(|| SingleToken { value: text.to_string(), is_number: true });
     }
     let mut value = String::new();
@@ -367,11 +421,7 @@ fn single_token(text: &str) -> Option<SingleToken> {
         }
         // ES5 names hold no characters above U+FFFF
         let is_allowed = char <= '\u{ffff}'
-            && if value.is_empty() {
-                is_identifier_start(char)
-            } else {
-                is_identifier_part(char)
-            };
+            && if value.is_empty() { is_identifier_start(char) } else { is_identifier_part(char) };
         if !is_allowed {
             return None;
         }

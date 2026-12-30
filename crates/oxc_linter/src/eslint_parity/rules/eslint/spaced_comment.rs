@@ -156,8 +156,10 @@ impl Style {
             markers.push("*".to_string());
         }
         let exceptions = exceptions.map_or(&[][..], Vec::as_slice);
-        let escaped: Vec<String> =
-            markers.iter().map(|marker| format!("(?:{})", lazy_regex::regex::escape(marker))).collect();
+        let escaped: Vec<String> = markers
+            .iter()
+            .map(|marker| format!("(?:{})", lazy_regex::regex::escape(marker)))
+            .collect();
         let joined = escaped.join("|");
         let exceptions_pattern = exceptions_pattern(exceptions);
         let begin = if require_space {

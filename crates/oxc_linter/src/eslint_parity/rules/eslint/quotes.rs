@@ -131,8 +131,7 @@ impl Quotes {
         let Config(style, second) = &*self.0;
         let style = *style;
         let raw = ctx.source_range(span);
-        let is_surrounded_by =
-            |quote: char| raw.starts_with(quote) && raw.ends_with(quote);
+        let is_surrounded_by = |quote: char| raw.starts_with(quote) && raw.ends_with(quote);
         let avoid_escape = match second {
             Some(Second::Flag(AvoidEscape::AvoidEscape)) => true,
             Some(Second::Object(options)) => options.avoid_escape,
@@ -220,14 +219,8 @@ fn is_top_level_expression_statement<'a>(node: &AstNode<'a>, ctx: &LintContext<'
 }
 
 /// Places where a string cannot become a template literal.
-fn is_allowed_as_non_backtick<'a>(
-    node: &AstNode<'a>,
-    span: Span,
-    ctx: &LintContext<'a>,
-) -> bool {
-    let is_key = |key: &PropertyKey| {
-        matches!(key, PropertyKey::StaticStringLiteral(literal) if literal.span == span)
-    };
+fn is_allowed_as_non_backtick<'a>(node: &AstNode<'a>, span: Span, ctx: &LintContext<'a>) -> bool {
+    let is_key = |key: &PropertyKey| matches!(key, PropertyKey::StaticStringLiteral(literal) if literal.span == span);
     match estree_parent(node, ctx).kind() {
         // A directive. A string that comes right after them is one too, unless parenthesized
         AstKind::Directive(_) => true,
@@ -312,11 +305,8 @@ fn convert(raw: &str, new_quote: char) -> String {
                     continue;
                 }
                 let is_placeholder = rest.starts_with("${");
-                let length = if is_placeholder || rest.starts_with("\r\n") {
-                    2
-                } else {
-                    escaped.len_utf8()
-                };
+                let length =
+                    if is_placeholder || rest.starts_with("\r\n") { 2 } else { escaped.len_utf8() };
                 let sequence = &rest[..length];
                 rest = &rest[length..];
                 let unescape = (length == escaped.len_utf8() && escaped == old_quote)
