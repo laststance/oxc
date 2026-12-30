@@ -45,11 +45,16 @@ const globalsFor = (globals = {}) =>
   );
 
 /**
- * Some originals change behavior with `languageOptions.ecmaVersion`, which Oxc does not have.
- * Without this the Rust rule would be compared with a version that it was never told about.
+ * Some originals change behavior with `languageOptions`, which Oxc does not have.
+ * Without this the Rust rule would be compared with a setup that it was never told about.
  */
-function settingsFor({ settings, language: { ecmaVersion } }) {
-  return typeof ecmaVersion === "number" ? { ...settings, languageOptions: { ecmaVersion } } : settings;
+function settingsFor({ settings, language: { ecmaVersion, globalReturn } }) {
+  const languageOptions = {
+    ...(typeof ecmaVersion === "number" && { ecmaVersion }),
+    // Both this and `sourceType: "commonjs"` run as `.cjs`, but no-invalid-this tells them apart
+    ...(globalReturn && { parserOptions: { ecmaFeatures: { globalReturn } } }),
+  };
+  return Object.keys(languageOptions).length > 0 ? { ...settings, languageOptions } : settings;
 }
 
 /**
