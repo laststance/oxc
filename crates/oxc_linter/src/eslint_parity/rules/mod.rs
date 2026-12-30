@@ -279,6 +279,7 @@ pub(crate) mod typescript {
     pub mod adjacent_overload_signatures;
     pub mod ban_ts_comment;
     pub mod ban_tslint_comment;
+    pub mod class_literal_property_style;
     pub mod member_ordering;
     pub mod no_invalid_this;
     pub mod no_type_alias;

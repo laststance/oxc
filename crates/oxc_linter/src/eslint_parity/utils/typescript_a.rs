@@ -2,17 +2,25 @@
 
 use std::{borrow::Cow, cmp::Ordering};
 
-use oxc_ast::ast::{Expression, PropertyKey};
-use oxc_span::GetSpan;
+use oxc_ast::{
+    AstKind,
+    ast::{Expression, PropertyKey},
+};
+use oxc_semantic::NodeId;
+use oxc_span::{GetSpan, Span};
 use oxc_str::JSStr;
 use oxc_syntax::{
     identifier::{is_identifier_part, is_identifier_start},
     number::ToJsString,
+    operator::UnaryOperator,
 };
 
 use crate::context::LintContext;
 
-use super::eslint_react_dom_static_value::{static_value, to_string};
+use super::{
+    eslint_react_dom_static_value::{static_value, to_string},
+    estree_nodes,
+};
 
 /// Whitespace, punctuation and symbols in the order of `Intl.Collator('en')`. The characters of one
 /// entry compare as equal. Symbols that are not listed come after these and before the currencies.
@@ -450,4 +458,35 @@ pub fn requires_quoting(name: &str) -> bool {
     let mut chars = name.chars();
     !chars.next().is_some_and(|first| is_identifier_start(first) && is_in_units(first))
         || !chars.all(|char| is_identifier_part(char) && is_in_units(char))
+}
+
+/// Whether something writes to a node, as typescript-eslint's `isAssignee` decides.
+///
+/// @param `node` - An expression, such as a member expression.
+pub fn is_assignee(node: NodeId, ctx: &LintContext) -> bool {
+    let span = ctx.nodes().get_node(node).span();
+    let parent = estree_nodes::parent(node, ctx);
+    // A node right below one of these is the target, unless it is in the value
+    let is_outside = |value: Span| !value.contains_inclusive(span);
+    match parent.kind() {
+        AstKind::AssignmentExpression(assignment) => is_outside(assignment.right.span()),
+        AstKind::UnaryExpression(unary) => unary.operator == UnaryOperator::Delete,
+        AstKind::UpdateExpression(_)
+        | AstKind::ArrayAssignmentTarget(_)
+        | AstKind::AssignmentTargetRest(_) => true,
+        AstKind::AssignmentTargetWithDefault(target) => is_outside(target.init.span()),
+        AstKind::ForInStatement(statement) => is_outside(statement.right.span()),
+        AstKind::ForOfStatement(statement) => is_outside(statement.right.span()),
+        // The property of a pattern is written to if the pattern is
+        AstKind::AssignmentTargetPropertyProperty(property) => {
+            is_outside(property.name.span())
+                && is_assignee(estree_nodes::parent(parent.id(), ctx).id(), ctx)
+        }
+        AstKind::ChainExpression(_)
+        | AstKind::TSNonNullExpression(_)
+        | AstKind::TSAsExpression(_)
+        | AstKind::TSTypeAssertion(_)
+        | AstKind::TSSatisfiesExpression(_) => is_assignee(parent.id(), ctx),
+        _ => false,
+    }
 }
