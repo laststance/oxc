@@ -324,14 +324,27 @@ fn declarations_of<'c>(
     only.into_iter().chain(redeclarations.iter().map(|redeclaration| redeclaration.declaration))
 }
 
-/// The block that holds a function declaration, if Oxc bound its name further out than that.
-fn hoisted_from(ctx: &LintContext<'_>, declaration: NodeId, found_in: ScopeId) -> Option<ScopeId> {
-    let AstKind::Function(function) = ctx.nodes().kind(declaration) else { return None };
-    if !function.is_declaration() {
-        return None;
-    }
-    let block = ctx.scoping().scope_parent_id(function.scope_id())?;
-    (block != found_in).then_some(block)
+/// The scope that ESLint puts a declaration in, if Oxc bound its name in another one: a
+/// function of a block stays in the block, and a `var` belongs to its function or program.
+fn hoisted_from(ctx: &LintContext<'_>, declaration: NodeId, bound_in: ScopeId) -> Option<ScopeId> {
+    let scoping = ctx.scoping();
+    let home = match ctx.nodes().kind(declaration) {
+        AstKind::Function(function) if function.is_declaration() => {
+            scoping.scope_parent_id(function.scope_id())
+        }
+        AstKind::VariableDeclarator(_)
+            if matches!(
+                ctx.nodes().parent_kind(declaration),
+                AstKind::VariableDeclaration(list) if list.kind.is_var()
+            ) =>
+        {
+            scoping
+                .scope_ancestors(scope_of(ctx, declaration))
+                .find(|scope| scoping.scope_flags(*scope).is_var())
+        }
+        _ => None,
+    };
+    home.filter(|home| *home != bound_in)
 }
 
 /// The variable that a declaration declares, as `getDeclaredVariables` lists it.
@@ -388,6 +401,7 @@ impl Variable<'_> {
         let bound_in = scoping.symbol_scope_id(symbol);
         let blocks: SmallVec<ScopeId, 2> = declarations_of(ctx, symbol)
             .filter_map(|declaration| hoisted_from(ctx, declaration, bound_in))
+            .filter(|block| scoping.scope_is_descendant_of(*block, bound_in))
             .collect();
         scoping
             .get_resolved_reference_ids(symbol)

@@ -169,6 +169,12 @@ impl NoUnencryptedTransmission {
             "mysql://" => Some("mysqls://"),
             _ => None,
         });
+        // The original looks into a plain object, which also has these members
+        let alternative = alternative.or_else(|| match protocol.as_ref() {
+            "constructor" => Some("function Object() { [native code] }"),
+            "__proto__" => Some("[object Object]"),
+            _ => None,
+        });
         alternative.filter(|alternative| !alternative.is_empty()).unwrap_or("secure protocol")
     }
 
@@ -188,7 +194,14 @@ impl NoUnencryptedTransmission {
             ctx.diagnostic(diagnostic);
             return;
         }
-        let replaced = replace_all(value, protocol, secure);
+        // `constructor` hands `replace` the `Object` function, which gives back what matched
+        let is_inherited_function = protocol.eq_ignore_ascii_case("constructor")
+            && !self.0.secure_alternatives.contains_key("constructor");
+        let replaced = if is_inherited_function {
+            value.to_string()
+        } else {
+            replace_all(value, protocol, secure)
+        };
         // `JSON.stringify`, so the suggestion always has double quotes
         let Ok(quoted) = serde_json::to_string(&replaced) else { return };
         ctx.diagnostic_with_suggestion(diagnostic, |fixer| {

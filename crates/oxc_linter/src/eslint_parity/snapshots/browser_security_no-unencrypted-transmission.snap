@@ -19,6 +19,10 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
    Fix: Use https:// instead of http:// | https://cwe.mitre.org/data/definitions/319.html
 1:15-1:47 🔒 CWE-319 OWASP:A02-Security CVSS:7.5 | Unencrypted transmission detected: using insecure protocol redis:// | HIGH
    Fix: Use rediss:// instead of redis:// | https://cwe.mitre.org/data/definitions/319.html
+1:11-1:26 🔒 CWE-319 OWASP:A02-Security CVSS:7.5 | Unencrypted transmission detected: using insecure protocol constructor | HIGH
+   Fix: Use function Object() { [native code] } instead of constructor | https://cwe.mitre.org/data/definitions/319.html
+1:38-1:51 🔒 CWE-319 OWASP:A02-Security CVSS:7.5 | Unencrypted transmission detected: using insecure protocol __proto__ | HIGH
+   Fix: Use [object Object] instead of __proto__ | https://cwe.mitre.org/data/definitions/319.html
 1:11-1:26 🔒 CWE-319 OWASP:A02-Security CVSS:7.5 | Unencrypted transmission detected: using insecure protocol gopher:// | HIGH
    Fix: Use secure protocol instead of gopher:// | https://cwe.mitre.org/data/definitions/319.html
 1:7-1:36 🔒 CWE-319 OWASP:A02-Security CVSS:7.5 | Unencrypted transmission detected: using insecure protocol http:// | HIGH
