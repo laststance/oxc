@@ -1,0 +1,85 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+1:1-4:8 dynamic imports require a /* foo */ style comment, not a // foo comment
+1:1-4:12 dynamic imports require a "webpack" comment with valid syntax
+1:1-4:12 dynamic imports require a "webpack" comment with valid syntax
+1:1-4:12 dynamic imports require a "webpack" comment with valid syntax
+2:13-6:14 dynamic imports using eager mode do not need a webpackChunkName
+1:1-4:12 dynamic imports require a "webpack" comment with valid syntax
+1:1-4:8 dynamic imports require a "webpack" comment with valid syntax
+1:1-1:67 dynamic imports using eager mode do not need a webpackChunkName
+1:69-1:130 dynamic imports using eager mode do not need a webpackChunkName
+1:132-1:198 dynamic imports using eager mode do not need a webpackChunkName
+1:1-4:8 dynamic imports require a "webpack" comment with valid syntax
+1:1-4:12 dynamic imports require a "webpack" comment with valid syntax
+1:1-4:12 dynamic imports require a "webpack" comment with valid syntax
+1:1-4:12 dynamic imports require a leading comment in the form /*webpackChunkName: ["'][a-zA-Z-_/.]+["'],? */
+1:1-4:8 dynamic imports require a "webpack" comment with valid syntax
+1:1-4:8 dynamic imports require a "webpack" comment with valid syntax
+1:1-5:8 dynamic imports require a "webpack" comment with valid syntax
+1:1-4:8 dynamic imports require a leading comment in the form /*webpackChunkName: ["'][a-zA-Z-_/.]+["'],? */
+1:1-4:12 dynamic imports require a "webpack" comment with valid syntax
+1:1-4:8 dynamic imports require a "webpack" comment with valid syntax
+1:1-1:44 dynamic imports require a leading comment in the form /*webpackChunkName: ["']([0-9a-zA-Z-_/.]|\[(request|index)\])+["'],? */
+1:46-1:86 dynamic imports require a leading comment in the form /*webpackChunkName: ["']([0-9a-zA-Z-_/.]|\[(request|index)\])+["'],? */
+1:134-1:196 dynamic imports using eager mode do not need a webpackChunkName
+1:1-4:12 dynamic imports require a "webpack" comment with valid syntax
+1:1-4:8 dynamic imports require a block comment padded with spaces - /* foo */
+1:1-4:8 dynamic imports require a "webpack" comment with valid syntax
+1:1-4:8 dynamic imports require a leading comment in the form /*webpackChunkName: ["'][a-zA-Z-_/.]+["'],? */
+2:13-5:14 dynamic imports using eager mode do not need a webpackChunkName
+1:1-4:8 dynamic imports require a leading comment in the form /*webpackChunkName: ["']([0-9a-zA-Z-_/.]|\[(request|index)\])+["'],? */
+1:1-1:22 dynamic imports require a leading comment with the webpack chunkname
+1:1-4:8 dynamic imports require a "webpack" comment with valid syntax
+1:1-4:12 dynamic imports require a "webpack" comment with valid syntax
+1:1-4:12 dynamic imports require a "webpack" comment with valid syntax
+1:1-4:8 dynamic imports require a "webpack" comment with valid syntax
+1:1-4:8 dynamic imports require a "webpack" comment with valid syntax
+1:1-4:8 dynamic imports require a "webpack" comment with valid syntax
+1:1-5:8 dynamic imports using eager mode do not need a webpackChunkName
+1:1-4:8 dynamic imports require a "webpack" comment with valid syntax
+1:1-4:12 dynamic imports require a "webpack" comment with valid syntax
+1:1-4:12 dynamic imports require a /* foo */ style comment, not a // foo comment
+1:1-4:8 dynamic imports require a "webpack" comment with valid syntax
+1:1-4:12 dynamic imports require a block comment padded with spaces - /* foo */
+1:52-1:69 dynamic imports require a block comment padded with spaces - /* foo */
+1:1-1:15 dynamic imports require a leading comment with the webpack chunkname
+1:1-4:12 dynamic imports require a "webpack" comment with valid syntax
+1:1-1:11 dynamic imports require a leading comment with the webpack chunkname
+1:13-1:52 dynamic imports require a leading comment in the form /*webpackChunkName: ["']x y["'],? */
+1:54-1:65 dynamic imports require a leading comment with the webpack chunkname
+1:1-1:15 dynamic imports require a leading comment with the webpack chunkname
+1:1-4:12 dynamic imports require a "webpack" comment with valid syntax
+1:1-4:12 dynamic imports require a "webpack" comment with valid syntax
+1:1-4:12 dynamic imports require a "webpack" comment with valid syntax
+1:1-4:8 dynamic imports require a leading comment in the form /*webpackChunkName: ["']([0-9a-zA-Z-_/.]|\[(request|index)\])+["'],? */
+1:1-4:12 dynamic imports require a "webpack" comment with valid syntax
+1:1-4:12 dynamic imports using eager mode do not need a webpackChunkName
+1:1-4:8 dynamic imports require a "webpack" comment with valid syntax
+1:1-1:40 dynamic imports require a "webpack" comment with valid syntax
+1:1-4:8 dynamic imports require a "webpack" comment with valid syntax
+1:1-4:12 dynamic imports require a "webpack" comment with valid syntax
+1:1-4:8 dynamic imports require a "webpack" comment with valid syntax
+1:1-4:8 dynamic imports require a "webpack" comment with valid syntax
+1:1-4:8 dynamic imports require a "webpack" comment with valid syntax
+1:47-1:86 dynamic imports require a "webpack" comment with valid syntax
+1:88-1:125 dynamic imports require a "webpack" comment with valid syntax
+1:1-4:8 dynamic imports require a "webpack" comment with valid syntax
+1:1-4:8 dynamic imports require a "webpack" comment with valid syntax
+1:1-4:8 dynamic imports require a "webpack" comment with valid syntax
+1:1-4:12 dynamic imports require a "webpack" comment with valid syntax
+1:1-4:12 dynamic imports require a leading comment in the form /*webpackChunkName: ["']([0-9a-zA-Z-_/.]|\[(request|index)\])+["'],? */
+1:1-4:8 dynamic imports require a /* foo */ style comment, not a // foo comment
+1:1-4:8 dynamic imports require a "webpack" comment with valid syntax
+1:1-4:12 dynamic imports require a leading comment in the form /*webpackChunkName: ["']([0-9a-zA-Z-_/.]|\[(request|index)\])+["'],? */
+2:13-5:14 dynamic imports using eager mode do not need a webpackChunkName
+1:1-5:12 dynamic imports require a "webpack" comment with valid syntax
+1:1-4:8 dynamic imports require a leading comment in the form /*webpackChunkName: ["']([0-9a-zA-Z-_/.]|\[(request|index)\])+["'],? */
+1:1-4:8 dynamic imports require a "webpack" comment with valid syntax
+1:1-4:8 dynamic imports require a "webpack" comment with valid syntax
+1:1-4:12 dynamic imports require a leading comment in the form /*webpackChunkName: ["']([0-9a-zA-Z-_/.]|\[(request|index)\])+["'],? */
+1:1-4:12 dynamic imports require a "webpack" comment with valid syntax
+1:1-4:12 dynamic imports require a "webpack" comment with valid syntax
+1:1-4:8 dynamic imports require a "webpack" comment with valid syntax
+1:1-4:8 dynamic imports require a "webpack" comment with valid syntax

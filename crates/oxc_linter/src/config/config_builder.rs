@@ -1859,6 +1859,57 @@ mod test {
     }
 
     #[test]
+    fn eslint_parity_turns_off_an_import_rule_without_its_import_x_version() {
+        let config = json!({
+            "plugins": ["import"],
+            "categories": {},
+            "options": { "eslintParity": true },
+            "rules": {
+                "import/dynamic-import-chunkname": "off",
+                "import-x/dynamic-import-chunkname": "error",
+            },
+        });
+
+        assert_eq!(
+            rules_of(config, &[]),
+            Ok(vec!["import-x/dynamic-import-chunkname".to_string()])
+        );
+    }
+
+    #[test]
+    fn cli_filter_for_import_x_leaves_the_import_rule_alone_with_eslint_parity() {
+        let config = json!({
+            "plugins": ["import"],
+            "categories": {},
+            "options": { "eslintParity": true },
+            "rules": {
+                "import/dynamic-import-chunkname": "error",
+                "import-x/dynamic-import-chunkname": "error",
+            },
+        });
+        let allow = LintFilter::new(AllowWarnDeny::Allow, "import-x/dynamic-import-chunkname");
+
+        assert_eq!(
+            rules_of(config, &[allow.unwrap()]),
+            Ok(vec!["import/dynamic-import-chunkname".to_string()])
+        );
+    }
+
+    #[test]
+    fn import_x_rule_that_upstream_lacks_works_without_eslint_parity() {
+        let config = json!({
+            "plugins": ["import"],
+            "categories": {},
+            "rules": { "import-x/dynamic-import-chunkname": "error" },
+        });
+
+        assert_eq!(
+            rules_of(config, &[]),
+            Ok(vec!["import-x/dynamic-import-chunkname".to_string()])
+        );
+    }
+
+    #[test]
     fn unknown_import_x_rule_is_an_error_with_and_without_eslint_parity() {
         for eslint_parity in [false, true] {
             let config = json!({

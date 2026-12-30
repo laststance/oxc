@@ -215,6 +215,12 @@ pub(crate) mod expo {
     pub mod prefer_box_shadow;
     pub mod use_dom_exports;
 }
+pub(crate) mod import {
+    pub mod dynamic_import_chunkname;
+}
+pub(crate) mod import_x {
+    pub mod dynamic_import_chunkname;
+}
 pub(crate) mod jsx_a11y {
     pub mod accessible_emoji;
     pub mod label_has_for;

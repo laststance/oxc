@@ -3,7 +3,7 @@
 //! The `regex` crate has no lookahead and no back references, and its `\w` and `\d` match more than
 //! ASCII. A config that ESLint accepts could fail or match other names there.
 
-use std::fmt;
+use std::{fmt, ops::Range};
 
 use serde::Deserialize;
 
@@ -32,6 +32,11 @@ impl EcmaRegex {
             return self.regex.find_from_ucs2(&units, 0).next().is_some();
         }
         self.regex.find(text).is_some()
+    }
+
+    /// Byte range of the first match, for originals that cut it out with `text.replace(regex, "")`.
+    pub fn find(&self, text: &str) -> Option<Range<usize>> {
+        self.regex.find(text).map(|found| found.range())
     }
 }
 
