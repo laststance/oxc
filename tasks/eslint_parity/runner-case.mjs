@@ -59,7 +59,7 @@ function pathFor({ filename, language, code, expected }) {
 }
 
 /** Options of the original's parser that change what a rule reports. */
-const PARSER_OPTIONS = ["emitDecoratorMetadata", "experimentalDecorators", "isolatedDeclarations", "jsxFragmentName", "jsxPragma"];
+const PARSER_OPTIONS = ["emitDecoratorMetadata", "experimentalDecorators", "isolatedDeclarations", "jsxFragmentName", "jsxPragma", "tsconfigRootDir"];
 
 /** ESLint has many spellings for a writable global, the config file format has one. */
 const globalsFor = (globals = {}) =>

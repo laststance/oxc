@@ -11,13 +11,21 @@ import { isFlow, readNotSupported, toRunnerCase } from "./runner-case.mjs";
 const ROOT = import.meta.dirname;
 
 /**
- * Leaves out Babel, whose tree differs from the one of ESLint's own parser: another start of
- * `Program`, and `importKind` in plain JavaScript. The recorded cases still use it.
+ * Takes the newest version of ESLint's own parser for rules that read other files.
+ *
+ * Babel gives another tree: another start of `Program`, and `importKind` in plain JavaScript. With an
+ * old `ecmaVersion`, the original refuses to read some of the files, and Oxlint has no such option.
+ * The recorded cases still use both.
  */
-function withoutBabel(name, testCase) {
-  if (!filesFolderOf(name) || !/babel/.test(testCase.language.parser ?? "")) return testCase;
-  const { parser: _parser, ...language } = testCase.language;
-  return { ...testCase, language };
+function withNewestParser(name, testCase) {
+  if (!filesFolderOf(name)) return testCase;
+  const { ecmaVersion: _ecmaVersion, parser, ...language } = testCase.language;
+  // The settings can name a parser for the imported files
+  const settings = Object.fromEntries(Object.entries(testCase.settings ?? {}).map(([key, value]) => [
+    key,
+    /^import(?:-x)?\/parsers$/.test(key) ? Object.fromEntries(Object.entries(value).filter(([name]) => !/babel/.test(name))) : value,
+  ]));
+  return { ...testCase, settings, language: /babel/.test(parser ?? "") ? language : { ...language, parser } };
 }
 
 /**
@@ -41,7 +49,7 @@ export function writeSeeds(name, rule) {
       return [testCase, { ...testCase, language: { ...language, parser: "@typescript-eslint/parser" } }];
     })
     .map((testCase) => {
-      const { expected: _expected, ...original } = withoutBabel(name, testCase);
+      const { expected: _expected, ...original } = withNewestParser(name, testCase);
       // `plain` is the path for a program that the original's own parser can read
       return { original, runner: toRunnerCase(name, plugin, testCase), plain: toRunnerCase(name, plugin, original).path };
     });
