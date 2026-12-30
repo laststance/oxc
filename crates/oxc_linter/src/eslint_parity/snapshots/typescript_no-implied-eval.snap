@@ -1,0 +1,81 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+5:12-5:22 Implied eval. Consider passing a function.
+2:19-2:21 Implied eval. Consider passing a function.
+2:19-2:21 Implied eval. Consider passing a function.
+4:12-4:15 Implied eval. Consider passing a function.
+3:14-3:17 Implied eval. Consider passing a function.
+2:13-2:22 Implied eval. Consider passing a function.
+2:23-2:25 Implied eval. Consider passing a function.
+2:22-2:24 Implied eval. Consider passing a function.
+4:13-4:16 Implied eval. Consider passing a function.
+2:27-2:29 Implied eval. Consider passing a function.
+3:15-3:18 Implied eval. Consider passing a function.
+2:20-2:22 Implied eval. Consider passing a function.
+2:12-2:19 Implied eval. Consider passing a function.
+4:12-4:15 Implied eval. Consider passing a function.
+4:13-4:16 Implied eval. Consider passing a function.
+1:12-1:22 Implied eval. Do not use the Function constructor to create functions.
+4:13-4:16 Implied eval. Consider passing a function.
+2:21-2:23 Implied eval. Consider passing a function.
+2:24-2:26 Implied eval. Consider passing a function.
+2:19-2:21 Implied eval. Consider passing a function.
+2:12-2:31 Implied eval. Consider passing a function.
+2:24-2:26 Implied eval. Consider passing a function.
+2:19-2:21 Implied eval. Consider passing a function.
+6:12-6:19 Implied eval. Consider passing a function.
+4:14-4:17 Implied eval. Consider passing a function.
+2:14-2:33 Implied eval. Consider passing a function.
+2:13-2:20 Implied eval. Consider passing a function.
+6:12-6:17 Implied eval. Consider passing a function.
+2:21-2:23 Implied eval. Consider passing a function.
+1:12-1:32 Implied eval. Do not use the Function constructor to create functions.
+6:14-6:19 Implied eval. Consider passing a function.
+3:16-3:19 Implied eval. Consider passing a function.
+6:12-6:19 Implied eval. Consider passing a function.
+4:12-4:22 Implied eval. Consider passing a function.
+2:13-2:32 Implied eval. Consider passing a function.
+4:12-4:15 Implied eval. Consider passing a function.
+2:23-2:25 Implied eval. Consider passing a function.
+2:28-2:30 Implied eval. Consider passing a function.
+1:12-1:29 Implied eval. Do not use the Function constructor to create functions.
+4:14-4:24 Implied eval. Consider passing a function.
+2:12-2:31 Implied eval. Consider passing a function.
+3:14-3:17 Implied eval. Consider passing a function.
+7:21-7:28 Implied eval. Consider passing a function.
+2:20-2:22 Implied eval. Consider passing a function.
+4:13-4:20 Implied eval. Consider passing a function.
+1:12-1:50 Implied eval. Do not use the Function constructor to create functions.
+4:14-4:17 Implied eval. Consider passing a function.
+4:12-4:19 Implied eval. Consider passing a function.
+4:12-4:22 Implied eval. Consider passing a function.
+4:14-4:17 Implied eval. Consider passing a function.
+4:12-4:15 Implied eval. Consider passing a function.
+4:12-4:15 Implied eval. Consider passing a function.
+2:12-2:21 Implied eval. Consider passing a function.
+2:22-2:24 Implied eval. Consider passing a function.
+2:23-2:25 Implied eval. Consider passing a function.
+1:12-1:33 Implied eval. Do not use the Function constructor to create functions.
+2:12-2:21 Implied eval. Consider passing a function.
+6:13-6:18 Implied eval. Consider passing a function.
+2:12-2:19 Implied eval. Consider passing a function.
+2:22-2:24 Implied eval. Consider passing a function.
+2:26-2:28 Implied eval. Consider passing a function.
+2:22-2:24 Implied eval. Consider passing a function.
+2:25-2:27 Implied eval. Consider passing a function.
+2:26-2:28 Implied eval. Consider passing a function.
+4:13-4:23 Implied eval. Consider passing a function.
+6:13-6:20 Implied eval. Consider passing a function.
+2:14-2:21 Implied eval. Consider passing a function.
+4:14-4:21 Implied eval. Consider passing a function.
+2:23-2:25 Implied eval. Consider passing a function.
+6:12-6:17 Implied eval. Consider passing a function.
+4:12-4:15 Implied eval. Consider passing a function.
+2:14-2:23 Implied eval. Consider passing a function.
+2:24-2:26 Implied eval. Consider passing a function.
+2:20-2:27 Implied eval. Consider passing a function.
+4:12-4:19 Implied eval. Consider passing a function.
+6:14-6:21 Implied eval. Consider passing a function.
+1:12-1:36 Implied eval. Do not use the Function constructor to create functions.
+5:12-5:42 Implied eval. Consider passing a function.
