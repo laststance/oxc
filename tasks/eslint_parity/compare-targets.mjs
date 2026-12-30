@@ -46,6 +46,9 @@ function filesOf(folder) {
   return { files: all.filter((file) => statSync(file).size <= LARGEST_FILE), skipped: all.filter((file) => statSync(file).size > LARGEST_FILE).length };
 }
 
+/** ESLint does not know `oxlint-` comments. The runner changes them the same way, so both read one text. */
+const readTarget = (file) => readFileSync(file, "utf8").replace(/oxlint-(?=disable|enable)/g, "oxlint_");
+
 /** Lints a share of the files with the original. Runs in a worker thread. */
 async function runOriginalShare({ name, rules, files, folder, share, shares }) {
   const { Linter } = await import(NEEDS_ESLINT_9.has(name) ? "eslint-9" : "eslint");
@@ -71,7 +74,7 @@ async function runOriginalShare({ name, rules, files, folder, share, shares }) {
   const all = configFor(rules);
   const linter = new Linter({ cwd: folder });
   for (let index = share; index < files.length; index += shares) {
-    const text = readFileSync(files[index], "utf8");
+    const text = readTarget(files[index]);
     const lint = (config) => linter.verify(text, config, { filename: files[index] });
     const crashed = [];
     let messages;
@@ -166,7 +169,7 @@ function subtract(from, other) {
 }
 
 function compareFile(file, folder, want, got) {
-  const source = readFileSync(file, "utf8");
+  const source = readTarget(file);
   const bytes = Buffer.from(source);
   const isAscii = bytes.length === source.length;
   // The Rust side counts bytes, ESLint counts UTF-16 units
