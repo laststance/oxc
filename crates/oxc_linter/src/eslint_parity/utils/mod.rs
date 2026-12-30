@@ -2,6 +2,7 @@
 // To regenerate: `cargo lintgen`
 
 pub mod ast_utils;
+pub mod browser_security_a;
 pub mod browser_security_b;
 pub mod browser_security_b_navigation;
 pub mod browser_security_b_server;

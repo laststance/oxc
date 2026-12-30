@@ -1,0 +1,46 @@
+/**
+ * The files that the tests of a package read, and one name for the folder they are in.
+ *
+ * Rules of the import plugins resolve and parse other files. Their fixtures are in
+ * `crates/oxc_linter/eslint_parity_files/<package>/`, so the original, `compare.mjs` and
+ * `cargo test` all read the same ones. No parent folder is called `src` or `fixtures`, because
+ * patterns in options match those. Cases name that folder `/recorded-files`, because its real path differs
+ * between machines.
+ */
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+
+/** What a case calls the folder of its package. */
+export const FILES_ROOT = "/recorded-files";
+
+const ORIGINALS = JSON.parse(readFileSync(join(import.meta.dirname, "originals.json"), "utf8"));
+const FOLDERS = join(import.meta.dirname, "../../crates/oxc_linter/eslint_parity_files");
+
+/**
+ * @param name - npm name of the original plugin.
+ * @returns The folder, or `undefined` for a package whose tests read no files.
+ */
+export const filesFolderOf = (name) => (ORIGINALS[name]?.files ? join(FOLDERS, name) : undefined);
+
+/** Folder of the fixtures in it, where `filesFolderOf` also holds the packages they import. */
+export const fixturesOf = (name) => join(FOLDERS, name, ORIGINALS[name].files);
+
+/** Replaces the recorded name of the folder with its real path, anywhere in a JSON value. */
+export const withRealPaths = (value, folder) => JSON.parse(JSON.stringify(value).replaceAll(FILES_ROOT, folder));
+
+/**
+ * Names the folder in a report as the case does.
+ *
+ * `lint-original.mjs` calls it. A path in the code also moves every column behind it.
+ *
+ * @param code - The code with real paths, as the rule saw it.
+ */
+export function withRecordedPaths(reports, code, folder) {
+  const lines = code.split(/\r\n|[\r\n\u2028\u2029]/u);
+  const column = (line, at) => at - (folder.length - FILES_ROOT.length) * ((lines[line - 1] ?? "").slice(0, at - 1).split(folder).length - 1);
+  return JSON.parse(JSON.stringify(reports.map((report) => ({
+    ...report,
+    column: column(report.line, report.column),
+    ...(report.endLine !== undefined && { endColumn: column(report.endLine, report.endColumn) }),
+  }))).replaceAll(folder, FILES_ROOT));
+}

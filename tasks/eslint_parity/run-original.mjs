@@ -8,6 +8,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { availableParallelism } from "node:os";
 import { join } from "node:path";
 import { Worker, isMainThread, parentPort, workerData } from "node:worker_threads";
+import { filesFolderOf } from "./case-files.mjs";
 import { lintWithOriginal } from "./lint-original.mjs";
 
 const ROOT = import.meta.dirname;
@@ -25,6 +26,8 @@ if (isMainThread) {
   const only = process.argv.slice(2);
   const names = Object.keys(JSON.parse(readFileSync(join(ROOT, "originals.json"), "utf8"))).filter((name) => only.length === 0 || only.includes(name));
   for (const name of names) {
+    // Rules that read files take relative paths from here
+    process.chdir(filesFolderOf(name) ?? ROOT);
     const isWanted = (line) => !onlyRule || JSON.parse(line).rule === onlyRule;
     const kept = onlyRule ? read(file("expected", name)).filter((line) => !isWanted(line)) : [];
     const lines = readCases(name).filter(isWanted);
@@ -54,6 +57,8 @@ if (isMainThread) {
     console.log(name.padEnd(50), JSON.stringify(tally), Object.entries(crashes).sort((a, b) => b[1] - a[1]).slice(0, 2).map(([text, n]) => `${n}x ${text.slice(0, 110)}`).join(" | "));
   }
 } else {
+  // The import plugins warn about every fixture that is broken on purpose
+  console.warn = console.error = () => {};
   const { name, shard, count, onlyRule } = workerData;
   const lines = readCases(name).filter((line) => !onlyRule || JSON.parse(line).rule === onlyRule);
   for (let index = shard; index < lines.length; index += count) {

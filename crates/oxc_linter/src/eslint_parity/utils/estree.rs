@@ -1,4 +1,7 @@
-use oxc_ast::{AstKind, ast::BindingPattern};
+use oxc_ast::{
+    AstKind,
+    ast::{BindingPattern, TSTypeAnnotation},
+};
 use oxc_span::{GetSpan, Span};
 
 use crate::{AstNode, context::LintContext};
@@ -65,12 +68,33 @@ fn annotated_pattern(kind: AstKind<'_>) -> Option<(&BindingPattern<'_>, Span)> {
     annotation.as_ref().map(|annotation| (pattern, annotation.span))
 }
 
-/// Span of a node in ESTree, where a pattern reaches to the end of its type annotation.
+/// Span of a declared name or pattern together with its type annotation, for code that has the parent.
+pub fn annotated_span(
+    pattern: &BindingPattern<'_>,
+    annotation: Option<&TSTypeAnnotation<'_>>,
+) -> Span {
+    let span = pattern.span();
+    annotation.map_or(span, |annotation| span.merge(annotation.span))
+}
+
+/// Span of a node in ESTree, where a name or pattern reaches to the end of its type annotation.
+///
+/// `a?: string` is one `Identifier` in ESTree. Use this for every report on a declared name or a
+/// parameter. The spans that `ctx.scope_manager()` gives already count that way.
 pub fn estree_span<'a>(ctx: &LintContext<'a>, node: &AstNode<'a>) -> Span {
     let span = node.span();
-    if !matches!(node.kind(), AstKind::ObjectPattern(_) | AstKind::ArrayPattern(_)) {
+    if !matches!(
+        node.kind(),
+        AstKind::ObjectPattern(_) | AstKind::ArrayPattern(_) | AstKind::BindingIdentifier(_)
+    ) {
         return span;
     }
-    annotated_pattern(ctx.nodes().parent_kind(node.id()))
-        .map_or(span, |(_, annotation)| Span::new(span.start, annotation.end))
+    let parent = ctx.nodes().parent_kind(node.id());
+    let end = match (annotated_pattern(parent), parent) {
+        (Some((_, annotation)), _) => annotation.end,
+        // The `?` belongs to the name too
+        (None, AstKind::FormalParameter(parameter)) if parameter.optional => parameter.span.end,
+        _ => span.end,
+    };
+    Span::new(span.start, end)
 }

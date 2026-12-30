@@ -54,11 +54,12 @@ jobs:
         working-directory: tasks/eslint_parity
         run: |
           pnpm install --ignore-scripts --frozen-lockfile
+          pnpm --dir type-aware-process install --ignore-scripts --frozen-lockfile
           node clone-originals.mjs
           node record-tests.mjs
           node run-original.mjs
           node check-expected.mjs
-      - run: tar -czf parity-data.tgz --exclude=.git --exclude=bundles tasks/eslint_parity/out tasks/eslint_parity/originals tasks/eslint_parity/node_modules
+      - run: tar -czf parity-data.tgz --exclude=.git --exclude=bundles tasks/eslint_parity/out tasks/eslint_parity/originals tasks/eslint_parity/node_modules tasks/eslint_parity/type-aware-process/node_modules
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: parity-data
@@ -81,6 +82,9 @@ jobs:
         with:
           name: parity-data
       - run: tar -xzf parity-data.tgz
+      - name: Install the type-aware process
+        working-directory: tasks/eslint_parity/type-aware-process
+        run: pnpm install --ignore-scripts --frozen-lockfile
       - run: cargo build -p eslint_parity
       - run: node tasks/eslint_parity/compare.mjs --check
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

@@ -3,6 +3,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 ---
 1:6-1:25 Invalid property 'precedence' found on tag 'div', but it is only allowed on: link, style
 1:6-1:20 Invalid property 'closedby' found on tag 'div', but it is only allowed on: dialog
+1:6-1:14 Unknown property 'class' found, use 'className' instead
 1:6-1:24 Invalid property 'onLoad' found on tag 'div', but it is only allowed on: script, img, link, picture, iframe, object, source, body
 1:6-1:26 Invalid property 'onAbort' found on tag 'div', but it is only allowed on: audio, video
 1:27-1:65 Invalid property 'onDurationChange' found on tag 'div', but it is only allowed on: audio, video

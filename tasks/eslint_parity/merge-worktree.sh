@@ -32,7 +32,7 @@ fi
 
 "$cargo" run -q -p oxc_linter_codegen >/dev/null
 "$cargo" fmt --all
-nice -n 2 "$cargo" build -q -p eslint_parity
+nice -n 2 "$cargo" build -q -p eslint_parity -p website_linter
 cd tasks/eslint_parity
 # The branch brings counterexamples, and their expected results are not in `out/` yet
 for file in counterexamples/*.jsonl; do
@@ -41,8 +41,10 @@ for file in counterexamples/*.jsonl; do
 done
 node write-cases.mjs
 node compare.mjs --check | tail -12
+# The site does not deploy when a rule has no page
+node rule-data.mjs | tail -1
 cd ../..
 INSTA_UPDATE=always nice -n 2 "$cargo" test -q -p oxc_linter --lib 2>&1 | tail -4
-git add -A crates tasks Cargo.toml Cargo.lock
+git add -A crates tasks website/laststance/generated Cargo.toml Cargo.lock
 git commit -q -m "merge: ESLint parity rules from port/$name"
 git log --oneline -1

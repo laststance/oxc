@@ -1,0 +1,27 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+3:11-3:62 🔒 CWE-79 OWASP:A03-Injection CVSS:8.8 | Using insertAdjacentHTML with postMessage data allows XSS attacks. Any window can send malicious HTML that will be executed. | HIGH [SOC2,PCI-DSS,GDPR,ISO27001]
+   Fix: Use textContent for plain text, or sanitize with DOMPurify before using innerHTML. | https://developer.mozilla.org/en-US/docs/Web/API/Window/postMessage#security_concerns
+3:11-3:37 🔒 CWE-79 OWASP:A03-Injection CVSS:8.8 | Using write with postMessage data allows XSS attacks. Any window can send malicious HTML that will be executed. | HIGH [SOC2,PCI-DSS,GDPR,ISO27001]
+   Fix: Use textContent for plain text, or sanitize with DOMPurify before using innerHTML. | https://developer.mozilla.org/en-US/docs/Web/API/Window/postMessage#security_concerns
+1:45-1:66 🔒 CWE-79 OWASP:A03-Injection CVSS:8.8 | Using innerHTML with postMessage data allows XSS attacks. Any window can send malicious HTML that will be executed. | HIGH [SOC2,PCI-DSS,GDPR,ISO27001]
+   Fix: Use textContent for plain text, or sanitize with DOMPurify before using innerHTML. | https://developer.mozilla.org/en-US/docs/Web/API/Window/postMessage#security_concerns
+3:11-3:39 🔒 CWE-79 OWASP:A03-Injection CVSS:8.8 | Using innerHTML with postMessage data allows XSS attacks. Any window can send malicious HTML that will be executed. | HIGH [SOC2,PCI-DSS,GDPR,ISO27001]
+   Fix: Use textContent for plain text, or sanitize with DOMPurify before using innerHTML. | https://developer.mozilla.org/en-US/docs/Web/API/Window/postMessage#security_concerns
+3:11-3:49 🔒 CWE-79 OWASP:A03-Injection CVSS:8.8 | Using innerHTML with postMessage data allows XSS attacks. Any window can send malicious HTML that will be executed. | HIGH [SOC2,PCI-DSS,GDPR,ISO27001]
+   Fix: Use textContent for plain text, or sanitize with DOMPurify before using innerHTML. | https://developer.mozilla.org/en-US/docs/Web/API/Window/postMessage#security_concerns
+3:11-3:43 🔒 CWE-79 OWASP:A03-Injection CVSS:8.8 | Using outerHTML with postMessage data allows XSS attacks. Any window can send malicious HTML that will be executed. | HIGH [SOC2,PCI-DSS,GDPR,ISO27001]
+   Fix: Use textContent for plain text, or sanitize with DOMPurify before using innerHTML. | https://developer.mozilla.org/en-US/docs/Web/API/Window/postMessage#security_concerns
+3:11-3:41 🔒 CWE-79 OWASP:A03-Injection CVSS:8.8 | Using innerHTML with postMessage data allows XSS attacks. Any window can send malicious HTML that will be executed. | HIGH [SOC2,PCI-DSS,GDPR,ISO27001]
+   Fix: Use textContent for plain text, or sanitize with DOMPurify before using innerHTML. | https://developer.mozilla.org/en-US/docs/Web/API/Window/postMessage#security_concerns
+1:49-1:69 🔒 CWE-79 OWASP:A03-Injection CVSS:8.8 | Using innerHTML with postMessage data allows XSS attacks. Any window can send malicious HTML that will be executed. | HIGH [SOC2,PCI-DSS,GDPR,ISO27001]
+   Fix: Use textContent for plain text, or sanitize with DOMPurify before using innerHTML. | https://developer.mozilla.org/en-US/docs/Web/API/Window/postMessage#security_concerns
+3:11-3:41 🔒 CWE-79 OWASP:A03-Injection CVSS:8.8 | Using innerHTML with postMessage data allows XSS attacks. Any window can send malicious HTML that will be executed. | HIGH [SOC2,PCI-DSS,GDPR,ISO27001]
+   Fix: Use textContent for plain text, or sanitize with DOMPurify before using innerHTML. | https://developer.mozilla.org/en-US/docs/Web/API/Window/postMessage#security_concerns
+3:11-3:44 🔒 CWE-79 OWASP:A03-Injection CVSS:8.8 | Using innerHTML with postMessage data allows XSS attacks. Any window can send malicious HTML that will be executed. | HIGH [SOC2,PCI-DSS,GDPR,ISO27001]
+   Fix: Use textContent for plain text, or sanitize with DOMPurify before using innerHTML. | https://developer.mozilla.org/en-US/docs/Web/API/Window/postMessage#security_concerns
+1:45-1:66 🔒 CWE-79 OWASP:A03-Injection CVSS:8.8 | Using innerHTML with postMessage data allows XSS attacks. Any window can send malicious HTML that will be executed. | HIGH [SOC2,PCI-DSS,GDPR,ISO27001]
+   Fix: Use textContent for plain text, or sanitize with DOMPurify before using innerHTML. | https://developer.mozilla.org/en-US/docs/Web/API/Window/postMessage#security_concerns
+1:45-1:66 🔒 CWE-79 OWASP:A03-Injection CVSS:8.8 | Using innerHTML with postMessage data allows XSS attacks. Any window can send malicious HTML that will be executed. | HIGH [SOC2,PCI-DSS,GDPR,ISO27001]
+   Fix: Use textContent for plain text, or sanitize with DOMPurify before using innerHTML. | https://developer.mozilla.org/en-US/docs/Web/API/Window/postMessage#security_concerns

@@ -2,19 +2,34 @@
 // To regenerate: `cargo lintgen`
 
 pub(crate) mod browser_security {
+    pub mod detect_mixed_content;
     pub mod no_allow_arbitrary_loads;
+    pub mod no_angular_bypass_sanitization;
+    pub mod no_clickjacking;
     pub mod no_client_side_auth_logic;
     pub mod no_cookie_auth_tokens;
     pub mod no_credentials_in_query_params;
     pub mod no_disabled_certificate_validation;
+    pub mod no_document_cookie;
+    pub mod no_dynamic_service_worker_url;
+    pub mod no_eval;
+    pub mod no_filereader_innerhtml;
+    pub mod no_http_urls;
     pub mod no_incomplete_url_sanitization;
+    pub mod no_ineffective_csp_directive;
+    pub mod no_innerhtml;
     pub mod no_insecure_redirects;
+    pub mod no_insecure_websocket;
     pub mod no_invalid_sri_integrity;
+    pub mod no_javascript_url;
     pub mod no_jwt_in_storage;
     pub mod no_missing_cors_check;
     pub mod no_missing_csrf_protection;
+    pub mod no_missing_security_headers;
     pub mod no_password_in_url;
     pub mod no_permissive_cors;
+    pub mod no_postmessage_innerhtml;
+    pub mod no_postmessage_wildcard_origin;
     pub mod no_sensitive_cookie_js;
     pub mod no_sensitive_data_in_analytics;
     pub mod no_sensitive_data_in_cache;
@@ -22,13 +37,25 @@ pub(crate) mod browser_security {
     pub mod no_sensitive_localstorage;
     pub mod no_sensitive_sessionstorage;
     pub mod no_tracking_without_consent;
+    pub mod no_unencrypted_transmission;
     pub mod no_unescaped_url_parameter;
+    pub mod no_unsafe_dompurify_config;
+    pub mod no_unsafe_eval_csp;
+    pub mod no_unsafe_inline_csp;
     pub mod no_unvalidated_deeplinks;
+    pub mod no_websocket_eval;
+    pub mod no_websocket_innerhtml;
+    pub mod no_worker_message_innerhtml;
     pub mod require_blob_url_revocation;
     pub mod require_cookie_secure_attrs;
+    pub mod require_csp_headers;
+    pub mod require_css_escape;
+    pub mod require_https_only;
     pub mod require_mime_type_validation;
+    pub mod require_postmessage_origin_check;
     pub mod require_subresource_integrity;
     pub mod require_url_validation;
+    pub mod require_websocket_wss;
 }
 pub(crate) mod eslint {
     pub mod array_bracket_newline;
