@@ -2730,6 +2730,7 @@ const ESLINT_PARITY_ESLINT_NO_DEBUGGER_ID: usize = 896usize;
 const ESLINT_PARITY_ESLINT_NO_EXTRA_PARENS_ID: usize = 897usize;
 const ESLINT_PARITY_ESLINT_PADDING_LINE_BETWEEN_STATEMENTS_ID: usize = 898usize;
 const ESLINT_PARITY_ESLINT_REST_SPREAD_SPACING_ID: usize = 899usize;
+const UPSTREAM_RULE_COUNT: usize = 889usize;
 static RULE_NAMES: [&str; 900usize] = [
     ImportConsistentTypeSpecifierStyle::NAME,
     ImportDefault::NAME,
@@ -15611,6 +15612,10 @@ impl RuleEnum {
             Self::EslintParityEslintPaddingLineBetweenStatements(rule) => rule.should_run(ctx),
             Self::EslintParityEslintRestSpreadSpacing(rule) => rule.should_run(ctx),
         }
+    }
+    #[doc = r" Whether this rule comes from `ESLINT_PARITY_RULES`. Their IDs follow the upstream ones."]
+    pub fn is_eslint_parity(&self) -> bool {
+        self.id() >= UPSTREAM_RULE_COUNT
     }
     #[doc = r" Flags describing this rule's capabilities."]
     pub fn flags(&self) -> RuleFlags {
