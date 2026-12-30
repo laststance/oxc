@@ -1,0 +1,151 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+1:17-1:20 A constructor name should not start with a lowercase letter.
+1:40-1:41 A constructor name should not start with a lowercase letter.
+1:21-1:27 A function with a name starting with an uppercase letter should only be used as a constructor.
+1:12-1:15 A function with a name starting with an uppercase letter should only be used as a constructor.
+1:15-1:26 A constructor name should not start with a lowercase letter.
+1:18-1:23 A constructor name should not start with a lowercase letter.
+1:34-1:40 A function with a name starting with an uppercase letter should only be used as a constructor.
+1:25-1:28 A function with a name starting with an uppercase letter should only be used as a constructor.
+1:54-1:60 A function with a name starting with an uppercase letter should only be used as a constructor.
+1:27-1:33 A function with a name starting with an uppercase letter should only be used as a constructor.
+1:13-1:15 A constructor name should not start with a lowercase letter.
+1:34-1:40 A function with a name starting with an uppercase letter should only be used as a constructor.
+1:11-2:5 A function with a name starting with an uppercase letter should only be used as a constructor.
+1:15-1:28 A constructor name should not start with a lowercase letter.
+1:35-1:38 A function with a name starting with an uppercase letter should only be used as a constructor.
+1:31-1:37 A function with a name starting with an uppercase letter should only be used as a constructor.
+1:15-1:23 A constructor name should not start with a lowercase letter.
+1:17-1:20 A constructor name should not start with a lowercase letter.
+1:16-1:19 A function with a name starting with an uppercase letter should only be used as a constructor.
+1:15-1:17 A constructor name should not start with a lowercase letter.
+1:7-1:10 A function with a name starting with an uppercase letter should only be used as a constructor.
+1:11-1:13 A function with a name starting with an uppercase letter should only be used as a constructor.
+2:1-2:2 A constructor name should not start with a lowercase letter.
+1:31-1:37 A function with a name starting with an uppercase letter should only be used as a constructor.
+1:11-1:16 A function with a name starting with an uppercase letter should only be used as a constructor.
+1:6-1:12 A function with a name starting with an uppercase letter should only be used as a constructor.
+1:5-1:6 A constructor name should not start with a lowercase letter.
+1:19-1:20 A function with a name starting with an uppercase letter should only be used as a constructor.
+1:35-1:36 A constructor name should not start with a lowercase letter.
+1:53-1:54 A function with a name starting with an uppercase letter should only be used as a constructor.
+1:65-1:68 A constructor name should not start with a lowercase letter.
+1:76-1:79 A function with a name starting with an uppercase letter should only be used as a constructor.
+1:99-1:102 A function with a name starting with an uppercase letter should only be used as a constructor.
+1:118-1:121 A function with a name starting with an uppercase letter should only be used as a constructor.
+1:152-1:158 A function with a name starting with an uppercase letter should only be used as a constructor.
+1:166-1:171 A function with a name starting with an uppercase letter should only be used as a constructor.
+1:199-1:204 A constructor name should not start with a lowercase letter.
+1:212-1:213 A function with a name starting with an uppercase letter should only be used as a constructor.
+1:218-1:219 A function with a name starting with an uppercase letter should only be used as a constructor.
+1:287-1:288 A function with a name starting with an uppercase letter should only be used as a constructor.
+1:296-1:297 A constructor name should not start with a lowercase letter.
+1:305-1:306 A function with a name starting with an uppercase letter should only be used as a constructor.
+1:319-1:320 A constructor name should not start with a lowercase letter.
+1:329-1:330 A function with a name starting with an uppercase letter should only be used as a constructor.
+1:346-1:350 A constructor name should not start with a lowercase letter.
+1:15-1:35 A constructor name should not start with a lowercase letter.
+1:13-1:14 A constructor name should not start with a lowercase letter.
+1:11-1:14 A constructor name should not start with a lowercase letter.
+1:16-1:19 A function with a name starting with an uppercase letter should only be used as a constructor.
+1:17-1:20 A constructor name should not start with a lowercase letter.
+1:5-1:13 A function with a name starting with an uppercase letter should only be used as a constructor.
+1:15-1:20 A constructor name should not start with a lowercase letter.
+1:11-1:12 A function with a name starting with an uppercase letter should only be used as a constructor.
+1:13-1:14 A constructor name should not start with a lowercase letter.
+1:19-1:20 A function with a name starting with an uppercase letter should only be used as a constructor.
+1:53-1:54 A function with a name starting with an uppercase letter should only be used as a constructor.
+1:76-1:79 A function with a name starting with an uppercase letter should only be used as a constructor.
+1:99-1:102 A function with a name starting with an uppercase letter should only be used as a constructor.
+1:118-1:121 A function with a name starting with an uppercase letter should only be used as a constructor.
+1:152-1:158 A function with a name starting with an uppercase letter should only be used as a constructor.
+1:166-1:171 A function with a name starting with an uppercase letter should only be used as a constructor.
+1:212-1:213 A function with a name starting with an uppercase letter should only be used as a constructor.
+1:218-1:219 A function with a name starting with an uppercase letter should only be used as a constructor.
+1:287-1:288 A function with a name starting with an uppercase letter should only be used as a constructor.
+1:305-1:306 A function with a name starting with an uppercase letter should only be used as a constructor.
+1:329-1:330 A function with a name starting with an uppercase letter should only be used as a constructor.
+1:17-1:18 A constructor name should not start with a lowercase letter.
+1:15-1:16 A constructor name should not start with a lowercase letter.
+1:13-1:14 A constructor name should not start with a lowercase letter.
+1:6-1:9 A function with a name starting with an uppercase letter should only be used as a constructor.
+1:11-1:14 A function with a name starting with an uppercase letter should only be used as a constructor.
+1:9-1:11 A function with a name starting with an uppercase letter should only be used as a constructor.
+1:5-1:6 A constructor name should not start with a lowercase letter.
+1:35-1:36 A constructor name should not start with a lowercase letter.
+1:65-1:68 A constructor name should not start with a lowercase letter.
+1:199-1:204 A constructor name should not start with a lowercase letter.
+1:296-1:297 A constructor name should not start with a lowercase letter.
+1:319-1:320 A constructor name should not start with a lowercase letter.
+1:346-1:350 A constructor name should not start with a lowercase letter.
+1:15-1:29 A constructor name should not start with a lowercase letter.
+1:13-1:16 A function with a name starting with an uppercase letter should only be used as a constructor.
+1:16-1:22 A function with a name starting with an uppercase letter should only be used as a constructor.
+1:51-1:54 A function with a name starting with an uppercase letter should only be used as a constructor.
+1:99-1:102 A function with a name starting with an uppercase letter should only be used as a constructor.
+1:118-1:121 A function with a name starting with an uppercase letter should only be used as a constructor.
+1:152-1:158 A function with a name starting with an uppercase letter should only be used as a constructor.
+1:166-1:171 A function with a name starting with an uppercase letter should only be used as a constructor.
+1:199-1:204 A constructor name should not start with a lowercase letter.
+1:212-1:213 A function with a name starting with an uppercase letter should only be used as a constructor.
+1:218-1:219 A function with a name starting with an uppercase letter should only be used as a constructor.
+1:287-1:288 A function with a name starting with an uppercase letter should only be used as a constructor.
+1:296-1:297 A constructor name should not start with a lowercase letter.
+1:305-1:306 A function with a name starting with an uppercase letter should only be used as a constructor.
+1:319-1:320 A constructor name should not start with a lowercase letter.
+1:329-1:330 A function with a name starting with an uppercase letter should only be used as a constructor.
+1:346-1:350 A constructor name should not start with a lowercase letter.
+1:13-1:16 A function with a name starting with an uppercase letter should only be used as a constructor.
+1:23-1:28 A function with a name starting with an uppercase letter should only be used as a constructor.
+1:34-1:37 A function with a name starting with an uppercase letter should only be used as a constructor.
+1:15-1:29 A constructor name should not start with a lowercase letter.
+1:5-1:6 A constructor name should not start with a lowercase letter.
+1:19-1:20 A function with a name starting with an uppercase letter should only be used as a constructor.
+1:65-1:68 A constructor name should not start with a lowercase letter.
+1:76-1:79 A function with a name starting with an uppercase letter should only be used as a constructor.
+1:99-1:102 A function with a name starting with an uppercase letter should only be used as a constructor.
+1:118-1:121 A function with a name starting with an uppercase letter should only be used as a constructor.
+1:152-1:158 A function with a name starting with an uppercase letter should only be used as a constructor.
+1:166-1:171 A function with a name starting with an uppercase letter should only be used as a constructor.
+1:199-1:204 A constructor name should not start with a lowercase letter.
+1:212-1:213 A function with a name starting with an uppercase letter should only be used as a constructor.
+1:218-1:219 A function with a name starting with an uppercase letter should only be used as a constructor.
+1:287-1:288 A function with a name starting with an uppercase letter should only be used as a constructor.
+1:296-1:297 A constructor name should not start with a lowercase letter.
+1:319-1:320 A constructor name should not start with a lowercase letter.
+1:329-1:330 A function with a name starting with an uppercase letter should only be used as a constructor.
+1:346-1:350 A constructor name should not start with a lowercase letter.
+1:33-1:36 A function with a name starting with an uppercase letter should only be used as a constructor.
+1:1-1:7 A function with a name starting with an uppercase letter should only be used as a constructor.
+1:5-1:11 A function with a name starting with an uppercase letter should only be used as a constructor.
+1:5-1:6 A constructor name should not start with a lowercase letter.
+1:19-1:20 A function with a name starting with an uppercase letter should only be used as a constructor.
+1:218-1:219 A function with a name starting with an uppercase letter should only be used as a constructor.
+1:287-1:288 A function with a name starting with an uppercase letter should only be used as a constructor.
+1:296-1:297 A constructor name should not start with a lowercase letter.
+2:2-2:3 A function with a name starting with an uppercase letter should only be used as a constructor.
+1:9-1:12 A function with a name starting with an uppercase letter should only be used as a constructor.
+1:35-1:41 A function with a name starting with an uppercase letter should only be used as a constructor.
+1:9-1:12 A function with a name starting with an uppercase letter should only be used as a constructor.
+1:15-1:22 A constructor name should not start with a lowercase letter.
+1:5-1:6 A constructor name should not start with a lowercase letter.
+1:19-1:20 A function with a name starting with an uppercase letter should only be used as a constructor.
+1:35-1:36 A constructor name should not start with a lowercase letter.
+1:53-1:54 A function with a name starting with an uppercase letter should only be used as a constructor.
+1:65-1:68 A constructor name should not start with a lowercase letter.
+1:76-1:79 A function with a name starting with an uppercase letter should only be used as a constructor.
+1:99-1:102 A function with a name starting with an uppercase letter should only be used as a constructor.
+1:118-1:121 A function with a name starting with an uppercase letter should only be used as a constructor.
+1:152-1:158 A function with a name starting with an uppercase letter should only be used as a constructor.
+1:166-1:171 A function with a name starting with an uppercase letter should only be used as a constructor.
+1:199-1:204 A constructor name should not start with a lowercase letter.
+1:212-1:213 A function with a name starting with an uppercase letter should only be used as a constructor.
+1:218-1:219 A function with a name starting with an uppercase letter should only be used as a constructor.
+1:287-1:288 A function with a name starting with an uppercase letter should only be used as a constructor.
+1:296-1:297 A constructor name should not start with a lowercase letter.
+1:305-1:306 A function with a name starting with an uppercase letter should only be used as a constructor.
+1:319-1:320 A constructor name should not start with a lowercase letter.
+1:329-1:330 A function with a name starting with an uppercase letter should only be used as a constructor.
+1:346-1:350 A constructor name should not start with a lowercase letter.

@@ -99,6 +99,7 @@ pub(crate) mod eslint {
     pub mod max_statements_per_line;
     pub mod multiline_comment_style;
     pub mod multiline_ternary;
+    pub mod new_cap;
     pub mod new_parens;
     pub mod newline_after_var;
     pub mod newline_before_return;
