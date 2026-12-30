@@ -274,6 +274,7 @@ pub(crate) mod laststance_react_next {
 }
 pub(crate) mod nextjs {
     pub mod no_css_tags;
+    pub mod no_head_element;
     pub mod no_img_element;
     pub mod no_location_assign_relative_destination;
     pub mod no_sync_scripts;
