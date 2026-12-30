@@ -261,6 +261,7 @@ pub(crate) mod import {
     pub mod no_anonymous_default_export;
     pub mod no_commonjs;
     pub mod no_cycle;
+    pub mod no_default_export;
     pub mod no_deprecated;
     pub mod no_import_module_exports;
     pub mod no_internal_modules;
@@ -292,6 +293,7 @@ pub(crate) mod import_x {
     pub mod no_anonymous_default_export;
     pub mod no_commonjs;
     pub mod no_cycle;
+    pub mod no_default_export;
     pub mod no_deprecated;
     pub mod no_import_module_exports;
     pub mod no_internal_modules;
