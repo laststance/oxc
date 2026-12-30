@@ -20,7 +20,13 @@ use crate::{
 };
 
 #[derive(Debug, Default, Clone)]
-pub struct NoUnstableDefaultProps(Box<[NamePattern]>);
+pub struct NoUnstableDefaultProps(Box<Options>);
+
+/// The options in the form that the rule reads.
+#[derive(Debug, Default, Clone)]
+struct Options {
+    safe_default_props: Vec<NamePattern>,
+}
 
 #[derive(Debug, Default, Clone, Deserialize, JsonSchema)]
 #[serde(rename_all = "camelCase", default, deny_unknown_fields)]
@@ -70,7 +76,9 @@ declare_oxc_lint!(
 impl Rule for NoUnstableDefaultProps {
     fn from_configuration(value: serde_json::Value) -> Result<Self, serde_json::Error> {
         let config = serde_json::from_value::<DefaultRuleConfig<Config>>(value)?.into_inner();
-        Ok(Self(config.safe_default_props.iter().map(|name| NamePattern::new(name)).collect()))
+        let safe_default_props =
+            config.safe_default_props.iter().map(|name| NamePattern::new(name)).collect();
+        Ok(Self(Box::new(Options { safe_default_props })))
     }
 
     fn run_once(&self, ctx: &LintContext) {
@@ -87,7 +95,8 @@ impl Rule for NoUnstableDefaultProps {
         {
             return;
         }
-        let safe_default_props: Vec<_> = self.0.iter().map(NamePattern::matcher).collect();
+        let safe_default_props: Vec<_> =
+            self.0.safe_default_props.iter().map(NamePattern::matcher).collect();
         for component in function_components(DEFAULT_COMPONENT_DETECTION_HINT, ctx) {
             let Some(props) = params(component.node)
                 .next()
