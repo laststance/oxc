@@ -305,6 +305,7 @@ pub(crate) mod storybook {
 pub(crate) mod typescript {
     pub mod await_thenable;
     pub mod consistent_return;
+    pub mod no_array_delete;
     pub mod no_confusing_void_expression;
     pub mod no_floating_promises;
     pub mod no_misleading_return_type;
