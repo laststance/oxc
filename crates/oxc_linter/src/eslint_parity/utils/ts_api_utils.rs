@@ -236,11 +236,30 @@ pub fn is_property_readonly_in_type(checker: &mut Checker, ty: P<Type>, name: &s
 fn is_readonly_property_intersection(checker: &mut Checker, ty: P<Type>, name: &str) -> bool {
     intersection_constituents(&ty).iter().any(|part| {
         let Some(property) = checker.get_property_of_type(*part, name) else { return false };
+        // `Readonly<T>` has the properties of an array if `T` extends one, and those have no flag
+        if is_symbol_flag_set(property, SymbolFlags::Transient)
+            && let Some(is_readonly) = is_readonly_by_mapped_type(*part)
+        {
+            return is_readonly;
+        }
         // The checker knows modifiers from mapped types and tuples too
         checker.is_readonly_symbol_exported(property)
             || is_symbol_flag_set(property, SymbolFlags::ValueModule)
             || symbol_has_readonly_declaration(property)
     })
+}
+
+/// What `readonly` or `-readonly` in `{ readonly [K in keyof T]: T[K] }` says about every property.
+fn is_readonly_by_mapped_type(ty: P<Type>) -> Option<bool> {
+    if !is_object_type(ty) || !is_object_flag_set(ty, ObjectFlags::Mapped) {
+        return None;
+    }
+    let declaration = ty.symbol()?.declarations().first()?;
+    if declaration.kind() != Kind::MappedType {
+        return None;
+    }
+    let token = declaration.as_mapped_type_node().readonly_token?;
+    Some(token.kind() != Kind::MinusToken)
 }
 
 fn symbol_has_readonly_declaration(symbol: P<Symbol>) -> bool {

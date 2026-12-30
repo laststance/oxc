@@ -318,8 +318,8 @@ pub enum OperatorPrecedence {
     Spread,
     Yield,
     Assignment,
+    /// `a ? b : c` and `??`.
     Conditional,
-    /// `??` and `||`.
     LogicalOr,
     LogicalAnd,
     BitwiseOr,
@@ -350,7 +350,9 @@ pub fn get_operator_precedence_for_node(node: AstKind<'_>) -> OperatorPrecedence
         AstKind::AssignmentExpression(it) if it.operator.is_assign() => P::Invalid,
         AstKind::AssignmentExpression(_) => P::Assignment,
         AstKind::LogicalExpression(it) => match it.operator {
-            LogicalOperator::Or | LogicalOperator::Coalesce => P::LogicalOr,
+            // The original gives `??` the rank of a ternary, and calls that wrong itself
+            LogicalOperator::Coalesce => P::Conditional,
+            LogicalOperator::Or => P::LogicalOr,
             LogicalOperator::And => P::LogicalAnd,
         },
         AstKind::PrivateInExpression(_) => P::Relational,
