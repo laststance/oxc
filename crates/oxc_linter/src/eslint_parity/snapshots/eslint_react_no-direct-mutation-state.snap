@@ -2,6 +2,15 @@
 source: crates/oxc_linter/src/eslint_parity/tests.rs
 ---
 4:7-4:35 Do not mutate state directly. Use 'setState()' instead.
+1:240-1:256 Do not mutate state directly. Use 'setState()' instead.
+1:291-1:306 Do not mutate state directly. Use 'setState()' instead.
+1:327-1:352 Do not mutate state directly. Use 'setState()' instead.
+1:354-1:373 Do not mutate state directly. Use 'setState()' instead.
+1:396-1:414 Do not mutate state directly. Use 'setState()' instead.
+1:416-1:432 Do not mutate state directly. Use 'setState()' instead.
+1:451-1:468 Do not mutate state directly. Use 'setState()' instead.
+1:501-1:517 Do not mutate state directly. Use 'setState()' instead.
+1:525-1:541 Do not mutate state directly. Use 'setState()' instead.
 3:5-3:32 Do not mutate state directly. Use 'setState()' instead.
 3:5-3:35 Do not mutate state directly. Use 'setState()' instead.
 1:252-1:268 Do not mutate state directly. Use 'setState()' instead.

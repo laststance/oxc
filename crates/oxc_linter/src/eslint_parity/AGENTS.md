@@ -19,6 +19,7 @@ Run everything from the repository root. Run cargo as `~/.cargo/bin/cargo` with 
    ```sh
    node tasks/eslint_parity/property.mjs <package> <rule>
    ```
+   Half of the programs are read as TypeScript, also for rules whose tests are all JavaScript, because the rule runs there too. Changes add types and `eslint-disable` comments.
    Each difference is printed and saved to `tasks/eslint_parity/counterexamples/`. Fix the rule, then run it again with `--seed 2` and `--seed 3`. Repeat until three new seeds find nothing. If a saved program can never match, take its line out of `counterexamples/` and write it to `not-supported.jsonl` with the cause.
    The property test only reuses options of recorded cases. Try the other option shapes yourself with `node tasks/eslint_parity/add-case.mjs <package> <rule> '<code>' '<options>'`, which asks the original and keeps the case. Look at `meta.schema` and its `default` values, which ESLint fills in.
 6. Write the fixed cases and the snapshot:
@@ -58,6 +59,10 @@ A rule must not ask the process for its folder in such a case. `settings.eslintP
 - `context.cwd` and `process.cwd()` are `ctx.cwd()`, never `std::env::current_dir()`. An editor starts one process for several projects.
 - Speed counts. The goal is 100 times ESLint. Match on the node type first and leave early. Never build something for the whole file per node. These views are built once per file and shared by all rules: `ctx.source_code()` (tokens, comments, lines), `ctx.scope_manager()` (scopes like `eslint-scope`), `ctx.estree_json()` (ESTree, for `utils/esquery.rs`).
 - ESTree and Oxc trees differ. Oxc has `ParenthesizedExpression` nodes, splits `Property` and `MethodDefinition`, and names assignment targets apart from patterns. Unwrap parentheses where the original would not see them.
+- Look names up with `ctx.scope_manager()`, never with `ctx.scoping()`. Oxc puts a `var` and a function of a block with the same name in one symbol, and has other scopes for scripts and TypeScript names.
+- A name with a type is one `Identifier` in ESTree, up to the end of the type: `a?: string`. Report declared names and parameters with `utils/estree.rs` (`estree_span`), or with the spans of `ctx.scope_manager()`.
+- With `eslintParity`, rules also run on TypeScript that only `tsc` refuses, such as `class A { foo() {} foo() {} }`. `accepted_errors.rs` lists those errors.
+- `ctx.diagnostic` hides a report by a disable comment exactly like ESLint. A rule never looks at those comments itself.
 - Oxc keeps entities such as `&amp;` in JSX attribute strings, ESLint decodes them. Oxc can put a block's function and a `var` of the same name in one binding, ESLint does not. `ctx.scope_manager()` follows ESLint there.
 - A fix with several edits needs `with_message`, or debug builds panic. Run `cargo lintgen` again when a rule moves between `run` and `run_once`.
 - Look for a helper before writing one: `crate::ast_util`, `crate::utils`, and `utils/` here. It has ports of ESLint's own parts: `scope_manager` (eslint-scope), `code_path` (code path analysis), `esquery` (selectors), `ast_utils` (`astUtils`), `estree_nodes` and `estree` (ESTree view of a node), `comments`, `eslint_react_dom_static_value` (`getStaticValue`).

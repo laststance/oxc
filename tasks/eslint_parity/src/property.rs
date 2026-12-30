@@ -7,6 +7,7 @@
 use std::{
     collections::BTreeSet,
     env, fs,
+    hash::{DefaultHasher, Hash, Hasher},
     io::{BufRead, BufReader, Write},
     panic::{AssertUnwindSafe, catch_unwind},
     path::{Path, PathBuf},
@@ -30,8 +31,8 @@ use serde_json::{Value, json};
 
 use oxc_allocator::Allocator;
 use oxc_ast::ast::{
-    CallExpression, Expression, IdentifierReference, Program, Statement, StaticMemberExpression,
-    TSType, TSTypeName,
+    CallExpression, Expression, FormalParameter, IdentifierReference, Program, Statement,
+    StaticMemberExpression, TSType, TSTypeName, VariableDeclarator,
 };
 use oxc_ast_visit::{Visit, walk};
 use oxc_linter::eslint_parity::case::{Case, Outcome, RunsIn, lint, lint_typed, runs_in};
@@ -64,7 +65,7 @@ struct Change {
 }
 
 /// Kinds that every program gets, and how many more only make sense where types matter.
-const KINDS: u8 = 12;
+const KINDS: u8 = 13;
 const TYPED_KINDS: u8 = 4;
 
 fn change(kinds: u8) -> impl Strategy<Value = Change> {
@@ -88,6 +89,8 @@ struct Places {
     statements: Vec<Span>,
     names: BTreeSet<String>,
     types: Vec<Span>,
+    /// Behind a parameter or variable that has no type.
+    untyped: Vec<u32>,
 }
 
 impl<'a> Visit<'a> for Places {
@@ -108,6 +111,20 @@ impl<'a> Visit<'a> for Places {
             self.types.push(ty.span());
         }
         walk::walk_ts_type(self, ty);
+    }
+
+    fn visit_formal_parameter(&mut self, parameter: &FormalParameter<'a>) {
+        if parameter.type_annotation.is_none() && !parameter.optional {
+            self.untyped.push(parameter.pattern.span().end);
+        }
+        walk::walk_formal_parameter(self, parameter);
+    }
+
+    fn visit_variable_declarator(&mut self, declarator: &VariableDeclarator<'a>) {
+        if declarator.type_annotation.is_none() {
+            self.untyped.push(declarator.id.span().end);
+        }
+        walk::walk_variable_declarator(self, declarator);
     }
 
     fn visit_static_member_expression(&mut self, member: &StaticMemberExpression<'a>) {
@@ -153,7 +170,19 @@ fn find_places(code: &str, source_type: SourceType) -> Option<Places> {
     Some(places)
 }
 
-const FILLERS: [&str; 7] = [" ", "\n", "  ", "\t", "/* c */", " // c\n", "\n\n"];
+const FILLERS: [&str; 11] = [
+    " ",
+    "\n",
+    "  ",
+    "\t",
+    "/* c */",
+    " // c\n",
+    "\n\n",
+    "/* eslint-disable */",
+    "/* eslint-enable */",
+    "/* eslint-disable-line */",
+    "/* eslint-disable-next-line */",
+];
 
 fn replace(code: &str, span: Span, text: &str) -> String {
     format!("{}{text}{}", &code[..span.start as usize], &code[span.end as usize..])
@@ -231,8 +260,13 @@ fn apply(code: &str, places: &Places, change: &Change, others: &[Seed]) -> Optio
         // Removing and joining programs
         10 => replace(code, *pick(&places.statements, place)?, ""),
         11 => format!("{code}\n{}", pick(others, place)?.runner.code),
+        // A type where there was none. JavaScript files refuse it
+        12 => {
+            let text = [": any", ": string", "?: unknown", "?"];
+            replace(code, Span::empty(*pick(&places.untyped, place)?), choice.get(&text))
+        }
         // Another type. The places where a type is written and used stay the same
-        12 | 13 => {
+        13 | 14 => {
             let span = *pick(&places.types, place)?;
             let text = span.source_text(code);
             let changed = match choice.index(10) {
@@ -251,7 +285,7 @@ fn apply(code: &str, places: &Places, change: &Change, others: &[Seed]) -> Optio
             replace(code, span, &changed)
         }
         // Another value
-        14 => {
+        15 => {
             let span = *pick(&places.expressions, place)?;
             let text = span.source_text(code);
             let changed = match choice.index(8) {
@@ -496,6 +530,49 @@ fn run_typed(
     None
 }
 
+/// Prints what the port reports for each generated program, or shows one of them.
+///
+/// `kill-mutants.mjs` runs it with and without a mutant. A program with two different answers catches
+/// the mutant. It needs no original, because the port is known to be equal to it.
+fn print_reports(seeds: &[Seed], cases: u32, rng_seed: u64, wanted: Option<usize>) {
+    let mut runner = TestRunner::new(Config {
+        rng_seed: RngSeed::Fixed(rng_seed),
+        failure_persistence: None,
+        ..Config::default()
+    });
+    let is_typed = runs_in(&seeds[0].runner) != RunsIn::RegularPass;
+    let kinds = if is_typed { KINDS + TYPED_KINDS } else { KINDS };
+    let input = (any::<Index>(), any::<Index>(), vec(change(kinds), 0..6));
+    let mut programs = vec![];
+    for index in 0..cases as usize {
+        let (seed, options, changes) = input.new_tree(&mut runner).unwrap().current();
+        let (case, original) = build(seeds, &seed, &options, &changes);
+        if wanted == Some(index) {
+            println!("{original}");
+            return;
+        }
+        programs.push(case);
+    }
+    let print = |length: usize, outcome: &Outcome| {
+        let mut hasher = DefaultHasher::new();
+        serde_json::to_string(outcome).unwrap().hash(&mut hasher);
+        println!("{length} {:x}", hasher.finish());
+    };
+    if is_typed {
+        for batch in programs.chunks(TYPED_BATCH) {
+            for (case, outcome) in batch.iter().zip(lint_typed(batch)) {
+                print(case.code.len(), &outcome);
+            }
+        }
+        return;
+    }
+    for case in &programs {
+        let outcome = catch_unwind(AssertUnwindSafe(|| lint(case)))
+            .unwrap_or(Outcome::Panic { panic: String::new() });
+        print(case.code.len(), &outcome);
+    }
+}
+
 fn main() {
     // Proptest catches panics of the linter, so they need no output of their own
     std::panic::set_hook(Box::new(|_| {}));
@@ -504,6 +581,10 @@ fn main() {
         serde_json::from_str(&fs::read_to_string(&args[1]).unwrap()).unwrap();
     let cases: u32 = args[2].parse().unwrap();
     let rng_seed: u64 = args[3].parse().unwrap();
+    if args.get(4).is_some_and(|mode| mode == "--reports") {
+        print_reports(&seeds, cases, rng_seed, args.get(5).map(|index| index.parse().unwrap()));
+        return;
+    }
     // Each thread keeps a Node process busy too. Several workers share a machine while they port.
     let threads =
         env::var("ESLINT_PARITY_THREADS").ok().and_then(|count| count.parse().ok()).unwrap_or(3);

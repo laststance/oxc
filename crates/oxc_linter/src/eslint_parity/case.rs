@@ -34,6 +34,9 @@ use crate::{
 pub struct Case {
     pub plugin: String,
     pub rule: String,
+    /// More rules to turn on, as `plugin/rule`, for a rule that only changes what another reports.
+    #[serde(default)]
+    pub also: Vec<String>,
     pub code: String,
     pub options: Vec<Value>,
     #[serde(default)]
@@ -71,14 +74,24 @@ pub struct Case {
 /// What a case calls the folder of the files that it reads.
 const FILES_ROOT: &str = "/recorded-files";
 
+/// Where those files are on this machine.
+fn files_folder(package: &str) -> PathBuf {
+    Path::new(env!("CARGO_MANIFEST_DIR")).join("eslint_parity_files").join(package)
+}
+
 impl Case {
     /// Gives a case with files the real paths of this machine.
     ///
     /// `lint` calls it, and `Self::with_recorded_paths` turns the reports back.
     fn with_real_paths(&self) -> Self {
         let Some(package) = &self.files else { return self.clone() };
-        let cwd = Path::new(env!("CARGO_MANIFEST_DIR")).join("eslint_parity_files").join(package);
-        let folder = cwd.to_string_lossy();
+        let files = files_folder(package);
+        // A test can run in a folder of its own inside the files
+        let cwd = match self.cwd.strip_prefix(FILES_ROOT) {
+            Ok(inside) => files.join(inside),
+            Err(_) => files.clone(),
+        };
+        let folder = files.to_string_lossy();
         let expand = |value: &Value| {
             serde_json::from_str(&value.to_string().replace(FILES_ROOT, &folder)).unwrap()
         };
@@ -86,18 +99,17 @@ impl Case {
             code: self.code.replace(FILES_ROOT, &folder),
             options: self.options.iter().map(expand).collect(),
             settings: expand(&self.settings),
-            cwd: cwd.clone(),
+            cwd,
             ..self.clone()
         }
     }
 
     /// Names the folder in the reports of a case as the case itself does.
     fn with_recorded_paths(&self, mut outcome: Outcome) -> Outcome {
-        if self.files.is_none() {
-            return outcome;
-        }
+        let Some(package) = &self.files else { return outcome };
         let Outcome::Reports { reports } = &mut outcome else { return outcome };
-        let folder = self.cwd.to_string_lossy();
+        let files = files_folder(package);
+        let folder = files.to_string_lossy();
         let lines: Vec<&str> = self.code.split('\n').collect();
         // Each path in front of a column moves it by the same distance
         let distance = u32::try_from(folder.len() - FILES_ROOT.len()).unwrap();
@@ -252,8 +264,12 @@ impl<'c> Positions<'c> {
         let offset = (offset as usize).min(self.code.len());
         let line = self.line_starts.partition_point(|start| *start <= offset) - 1;
         let line_text = &self.code[self.line_starts[line]..offset];
-        // ESLint counts from behind the byte order mark
-        let line_text = line_text.strip_prefix('\u{feff}').unwrap_or(line_text);
+        // ESLint counts from behind the byte order mark, which only the file can start with
+        let line_text = if line == 0 {
+            line_text.strip_prefix('\u{feff}').unwrap_or(line_text)
+        } else {
+            line_text
+        };
         let column = line_text.encode_utf16().count();
         (u32::try_from(line).unwrap() + 1, u32::try_from(column).unwrap() + 1)
     }
@@ -264,16 +280,20 @@ fn apply(code: &str, fix: &Fix) -> String {
     format!("{}{}{}", &code[..start], fix.content, &code[end..])
 }
 
-fn describe(code: &str, positions: &Positions<'_>, message: &Message) -> Report {
-    let (line, column) = positions.at(message.span.start);
-    let (end_line, end_column) = positions.at(message.span.end);
+/// Suggestions, then what `--fix` applies.
+fn split_fixes(message: &Message) -> (Vec<&Fix>, Vec<&Fix>) {
     let fixes: &[Fix] = match &message.fixes {
         PossibleFixes::None => &[],
         PossibleFixes::Single(fix) => std::slice::from_ref(fix),
         PossibleFixes::Multiple(fixes) => fixes,
     };
-    let (suggestions, automatic): (Vec<&Fix>, Vec<&Fix>) =
-        fixes.iter().partition(|fix| fix.kind.contains(FixKind::Suggestion));
+    fixes.iter().partition(|fix| fix.kind.contains(FixKind::Suggestion))
+}
+
+fn describe(code: &str, positions: &Positions<'_>, message: &Message) -> Report {
+    let (line, column) = positions.at(message.span.start);
+    let (end_line, end_column) = positions.at(message.span.end);
+    let (suggestions, automatic) = split_fixes(message);
     Report {
         message: message.error.message.to_string(),
         line,
@@ -300,6 +320,9 @@ fn build_config(case: &Case) -> Result<(Config, ExternalPluginStore), Outcome> {
         "categories": {},
         "rules": { format!("{}/{}", case.plugin, case.rule): rule },
     });
+    for name in &case.also {
+        config["rules"][name] = json!("error");
+    }
     for (key, value) in
         [("settings", &case.settings), ("globals", &case.globals), ("env", &case.env)]
     {
@@ -369,6 +392,90 @@ pub fn lint(case: &Case) -> Outcome {
         .and_then(|(config, plugins)| lint_syntax(case, &path, config, plugins))
         .map_or_else(|outcome| outcome, |(messages, _)| describe_all(case, messages));
     case.with_recorded_paths(outcome)
+}
+
+/// A change to a file. Offsets count bytes.
+#[derive(Debug, Serialize)]
+pub struct Edit {
+    message: Option<String>,
+    start: u32,
+    end: u32,
+    text: String,
+}
+
+/// A report of one of many rules.
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct FileReport {
+    rule: String,
+    message: String,
+    line: u32,
+    column: u32,
+    end_line: u32,
+    end_column: u32,
+    fix: Option<Edit>,
+    suggestions: Vec<Edit>,
+}
+
+/// Lints a real file with every rule of a config, given as the content of an `.oxlintrc.json`.
+///
+/// `compare-targets.mjs` uses it through the `eslint_parity_files` binary. A fix stays an edit here,
+/// because the fixed text of a large file for each of its reports would be too much to print.
+///
+/// # Errors
+/// Returns the outcome if the config is refused or Oxc cannot parse the file.
+pub fn lint_file(
+    config: Value,
+    cwd: &Path,
+    path: &Path,
+    code: &str,
+) -> Result<Vec<FileReport>, Outcome> {
+    let (config, plugins) = read_config(config)?;
+    let case = Case {
+        plugin: String::new(),
+        rule: String::new(),
+        code: code.to_string(),
+        options: vec![],
+        settings: Value::Null,
+        globals: Value::Null,
+        env: Value::Null,
+        cwd: cwd.to_path_buf(),
+        path: path.to_path_buf(),
+        typescript: false,
+        script: false,
+        cross_module: false,
+        eslint_parity: true,
+        typed: None,
+        files: None,
+        also: vec![],
+    };
+    let (mut messages, _) = lint_syntax(&case, path, config, plugins)?;
+    messages.sort_by_key(|message| message.span.start);
+    let positions = Positions::new(code);
+    Ok(messages
+        .iter()
+        .map(|message| {
+            let (line, column) = positions.at(message.span.start);
+            let (end_line, end_column) = positions.at(message.span.end);
+            let (suggestions, automatic) = split_fixes(message);
+            let edit = |fix: &Fix| Edit {
+                message: fix.message.as_deref().map(ToString::to_string),
+                start: fix.span.start,
+                end: fix.span.end,
+                text: fix.content.to_string(),
+            };
+            FileReport {
+                rule: message.error.code.number.as_deref().unwrap_or_default().to_string(),
+                message: message.error.message.to_string(),
+                line,
+                column,
+                end_line,
+                end_column,
+                fix: automatic.first().map(|fix| edit(fix)),
+                suggestions: suggestions.into_iter().map(edit).collect(),
+            }
+        })
+        .collect())
 }
 
 /// Which part of Oxlint runs the rule of a case.
@@ -515,8 +622,6 @@ fn lint_typed_with(
     let config = ConfigStore::new(base, configs, plugins);
     let options = LintOptions { fix: FixKind::All, ..LintOptions::default() };
     let run = if let Some(linter) = TypeAwareLinter::new(options, &config, &cwd) {
-        let lengths: FxHashMap<PathBuf, usize> =
-            sources.iter().map(|(path, code)| (path.clone(), code.len())).collect();
         // Rules declared with `types` run inside this process
         memory.extend(
             sources
@@ -526,7 +631,7 @@ fn lint_typed_with(
         let files = paths.iter().map(|(_, path)| path.to_string_lossy().to_string()).collect();
         linter.lint(files, memory, &cwd, default_lib.clone()).map(|output| {
             let found = output.messages.into_iter().flat_map(|(path, messages)| {
-                without_disabled(messages, directives.get(&path), lengths[&path])
+                without_disabled(messages, directives.get(&path))
                     .into_iter()
                     .map(|message| (Some(path.clone()), message))
                     .collect::<Vec<_>>()
