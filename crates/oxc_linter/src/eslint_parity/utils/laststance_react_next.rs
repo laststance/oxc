@@ -23,8 +23,9 @@ use crate::{context::LintContext, eslint_parity::source_code::is_whitespace};
 
 /// `isCustomHookName`: the name matches `/^use[A-Z0-9]/`.
 pub fn is_custom_hook_name(name: &str) -> bool {
-    name.strip_prefix("use")
-        .is_some_and(|rest| rest.starts_with(|char: char| char.is_ascii_uppercase() || char.is_ascii_digit()))
+    name.strip_prefix("use").is_some_and(|rest| {
+        rest.starts_with(|char: char| char.is_ascii_uppercase() || char.is_ascii_digit())
+    })
 }
 
 /// `isPascalCase`: the name matches `/^[A-Z][A-Za-z0-9]*$/`.

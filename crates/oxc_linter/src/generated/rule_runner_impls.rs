@@ -5838,6 +5838,14 @@ impl RuleRunner
 }
 
 impl RuleRunner
+    for crate::eslint_parity::rules::laststance_react_next::no_direct_use_effect::NoDirectUseEffect
+{
+    const NODE_TYPES: Option<&AstTypesBitset> =
+        Some(&AstTypesBitset::from_types(&[AstType::CallExpression]));
+    const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::Run;
+}
+
+impl RuleRunner
     for crate::eslint_parity::rules::laststance_react_next::no_forward_ref::NoForwardRef
 {
     const NODE_TYPES: Option<&AstTypesBitset> =
