@@ -159,6 +159,7 @@ pub(crate) mod eslint {
     pub mod no_negated_in_lhs;
     pub mod no_new;
     pub mod no_new_func;
+    pub mod no_new_native_nonconstructor;
     pub mod no_new_object;
     pub mod no_new_require;
     pub mod no_new_symbol;
