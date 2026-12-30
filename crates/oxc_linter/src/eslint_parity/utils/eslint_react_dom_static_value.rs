@@ -11,7 +11,7 @@ use oxc_ast::{
     AstKind,
     ast::{
         Argument, ArrayExpressionElement, BinaryOperator, BindingPattern, CallExpression,
-        Expression, IdentifierReference, LogicalOperator, MemberExpression, ObjectPropertyKind,
+        ChainElement, Expression, IdentifierReference, LogicalOperator, ObjectPropertyKind,
         PropertyKey, UnaryOperator, VariableDeclarationKind,
     },
 };
@@ -148,8 +148,13 @@ const BUILTIN_NAMES: [&str; 46] = [
 /// Rules call it for attribute values, computed keys and listener options.
 ///
 /// @returns `None` if the value is not known.
-pub fn static_value<'a>(expression: &Expression<'a>, ctx: &LintContext<'a>) -> Option<Value> {
-    Evaluator { ctx, steps: 0, depth: 0 }.evaluate(expression).map(|result| result.value)
+pub fn static_value<'a>(expression: &'a Expression<'a>, ctx: &LintContext<'a>) -> Option<Value> {
+    static_node_value(AstKind::from_expression(expression), ctx)
+}
+
+/// [`static_value`] for a node. The web API rules call it for the parts they compare.
+pub fn static_node_value<'a>(node: AstKind<'a>, ctx: &LintContext<'a>) -> Option<Value> {
+    Evaluator { ctx, steps: 0, depth: 0 }.evaluate_node(node).map(|result| result.value)
 }
 
 struct Evaluator<'a, 'c> {
@@ -159,40 +164,44 @@ struct Evaluator<'a, 'c> {
 }
 
 impl<'a> Evaluator<'a, '_> {
-    fn evaluate(&mut self, expression: &Expression<'a>) -> Option<Evaluated> {
+    fn evaluate(&mut self, expression: &'a Expression<'a>) -> Option<Evaluated> {
+        self.evaluate_node(AstKind::from_expression(expression))
+    }
+
+    fn evaluate_node(&mut self, node: AstKind<'a>) -> Option<Evaluated> {
         // `const a = a;` recurses without end. The original catches the stack overflow.
         self.steps += 1;
         if self.steps > 10_000 || self.depth > 64 {
             return None;
         }
         self.depth += 1;
-        let result = self.evaluate_inner(expression);
+        let result = self.evaluate_inner(node);
         self.depth -= 1;
         result
     }
 
-    fn value(&mut self, expression: &Expression<'a>) -> Option<Value> {
+    fn value(&mut self, expression: &'a Expression<'a>) -> Option<Value> {
         self.evaluate(expression).map(|result| result.value)
     }
 
-    fn evaluate_inner(&mut self, expression: &Expression<'a>) -> Option<Evaluated> {
-        match expression {
-            Expression::ParenthesizedExpression(it) => self.evaluate(&it.expression),
-            Expression::TSAsExpression(it) => self.evaluate(&it.expression),
-            Expression::TSSatisfiesExpression(it) => self.evaluate(&it.expression),
-            Expression::TSTypeAssertion(it) => self.evaluate(&it.expression),
-            Expression::TSNonNullExpression(it) => self.evaluate(&it.expression),
-            Expression::TSInstantiationExpression(it) => self.evaluate(&it.expression),
-            Expression::StringLiteral(it) => known(Value::String(it.value.display().to_string())),
-            Expression::NumericLiteral(it) => known(Value::Number(it.value)),
-            Expression::BooleanLiteral(it) => known(Value::Boolean(it.value)),
-            Expression::NullLiteral(_) => known(Value::Null),
-            Expression::BigIntLiteral(it) => known(Value::BigInt(it.value.to_string())),
-            Expression::RegExpLiteral(it) => known(Value::RegExp(
+    fn evaluate_inner(&mut self, node: AstKind<'a>) -> Option<Evaluated> {
+        match node {
+            AstKind::ParenthesizedExpression(it) => self.evaluate(&it.expression),
+            AstKind::TSAsExpression(it) => self.evaluate(&it.expression),
+            AstKind::TSSatisfiesExpression(it) => self.evaluate(&it.expression),
+            AstKind::TSTypeAssertion(it) => self.evaluate(&it.expression),
+            AstKind::TSNonNullExpression(it) => self.evaluate(&it.expression),
+            AstKind::TSInstantiationExpression(it) => self.evaluate(&it.expression),
+            AstKind::StringLiteral(it) => known(Value::String(it.value.display().to_string())),
+            AstKind::NumericLiteral(it) => known(Value::Number(it.value)),
+            AstKind::BooleanLiteral(it) => known(Value::Boolean(it.value)),
+            AstKind::NullLiteral(_) => known(Value::Null),
+            AstKind::BigIntLiteral(it) => known(Value::BigInt(it.value.to_string())),
+            AstKind::RegExpLiteral(it) => known(Value::RegExp(
                 it.regex.pattern.text.to_string(),
                 it.regex.flags.to_inline_string().to_string(),
             )),
-            Expression::TemplateLiteral(it) => {
+            AstKind::TemplateLiteral(it) => {
                 let values =
                     it.expressions.iter().map(|e| self.value(e)).collect::<Option<Vec<_>>>()?;
                 let mut text = String::new();
@@ -204,7 +213,7 @@ impl<'a> Evaluator<'a, '_> {
                 }
                 known(Value::String(text))
             }
-            Expression::TaggedTemplateExpression(it) => {
+            AstKind::TaggedTemplateExpression(it) => {
                 let tag = self.value(&it.tag)?;
                 let values = it
                     .quasi
@@ -226,8 +235,8 @@ impl<'a> Evaluator<'a, '_> {
                 }
                 known(Value::String(text))
             }
-            Expression::Identifier(it) => self.identifier(it).and_then(known),
-            Expression::ArrayExpression(it) => {
+            AstKind::IdentifierReference(it) => self.identifier(it).and_then(known),
+            AstKind::ArrayExpression(it) => {
                 let mut values = Vec::new();
                 for element in &it.elements {
                     match element {
@@ -240,7 +249,7 @@ impl<'a> Evaluator<'a, '_> {
                 }
                 known(Value::Array(values))
             }
-            Expression::ObjectExpression(it) => {
+            AstKind::ObjectExpression(it) => {
                 let mut entries: Vec<(String, Value)> = Vec::new();
                 for property in &it.properties {
                     match property {
@@ -276,19 +285,19 @@ impl<'a> Evaluator<'a, '_> {
                 }
                 known(Value::Object(entries))
             }
-            Expression::AssignmentExpression(it) => {
+            AstKind::AssignmentExpression(it) => {
                 if it.operator.is_assign() {
                     self.evaluate(&it.right)
                 } else {
                     None
                 }
             }
-            Expression::SequenceExpression(it) => self.evaluate(it.expressions.last()?),
-            Expression::ConditionalExpression(it) => {
+            AstKind::SequenceExpression(it) => self.evaluate(it.expressions.last()?),
+            AstKind::ConditionalExpression(it) => {
                 let test = self.value(&it.test)?;
                 self.evaluate(if test.is_truthy() { &it.consequent } else { &it.alternate })
             }
-            Expression::LogicalExpression(it) => {
+            AstKind::LogicalExpression(it) => {
                 let left = self.evaluate(&it.left)?;
                 let stops = match it.operator {
                     LogicalOperator::Or => left.value.is_truthy(),
@@ -297,7 +306,7 @@ impl<'a> Evaluator<'a, '_> {
                 };
                 if stops { Some(left) } else { self.evaluate(&it.right) }
             }
-            Expression::UnaryExpression(it) => {
+            AstKind::UnaryExpression(it) => {
                 if it.operator == UnaryOperator::Delete {
                     return None;
                 }
@@ -323,7 +332,7 @@ impl<'a> Evaluator<'a, '_> {
                     UnaryOperator::Delete | UnaryOperator::Void => return None,
                 })
             }
-            Expression::BinaryExpression(it) => {
+            AstKind::BinaryExpression(it) => {
                 if matches!(it.operator, BinaryOperator::In | BinaryOperator::Instanceof) {
                     return None;
                 }
@@ -331,23 +340,24 @@ impl<'a> Evaluator<'a, '_> {
                 let right = self.value(&it.right)?;
                 binary(it.operator, &left, &right).and_then(known)
             }
-            Expression::ChainExpression(it) => {
-                let result = match &it.expression {
-                    oxc_ast::ast::ChainElement::CallExpression(call) => self.call(call),
-                    oxc_ast::ast::ChainElement::TSNonNullExpression(it) => {
-                        self.evaluate(&it.expression)
+            AstKind::ChainExpression(it) => {
+                let element = match &it.expression {
+                    ChainElement::CallExpression(it) => AstKind::CallExpression(it),
+                    ChainElement::TSNonNullExpression(it) => AstKind::TSNonNullExpression(it),
+                    ChainElement::ComputedMemberExpression(it) => {
+                        AstKind::ComputedMemberExpression(it)
                     }
-                    element => self.member(element.as_member_expression()?),
-                }?;
-                known(result.value)
+                    ChainElement::StaticMemberExpression(it) => AstKind::StaticMemberExpression(it),
+                    ChainElement::PrivateFieldExpression(it) => AstKind::PrivateFieldExpression(it),
+                };
+                // Past the chain, a stop is a plain `undefined`
+                known(self.evaluate_node(element)?.value)
             }
-            Expression::ComputedMemberExpression(_)
-            | Expression::StaticMemberExpression(_)
-            | Expression::PrivateFieldExpression(_) => {
-                self.member(expression.as_member_expression()?)
+            AstKind::ComputedMemberExpression(_) | AstKind::StaticMemberExpression(_) => {
+                self.member(node)
             }
-            Expression::CallExpression(it) => self.call(it),
-            Expression::NewExpression(it) => {
+            AstKind::CallExpression(it) => self.call(it),
+            AstKind::NewExpression(it) => {
                 let callee = self.value(&it.callee)?;
                 let arguments = self.arguments(&it.arguments)?;
                 let Value::Builtin(path) = callee else { return None };
@@ -365,7 +375,7 @@ impl<'a> Evaluator<'a, '_> {
         }
     }
 
-    fn identifier(&mut self, identifier: &IdentifierReference<'a>) -> Option<Value> {
+    fn identifier(&mut self, identifier: &'a IdentifierReference<'a>) -> Option<Value> {
         let scope = self.ctx.nodes().get_node(identifier.node_id.get()).scope_id();
         self.variable(&identifier.name, scope)
     }
@@ -443,8 +453,8 @@ impl<'a> Evaluator<'a, '_> {
                     if it.callee.without_parentheses().span() == span
                         && it.callee.without_parentheses().as_member_expression().is_some() =>
                 {
-                    let member = it.callee.without_parentheses().as_member_expression();
-                    let name = member.and_then(|member| self.member_name(member));
+                    let member = AstKind::from_expression(it.callee.without_parentheses());
+                    let name = self.member_name(member);
                     if name.is_some_and(|name| MUTATING.contains(&name.as_str())) {
                         return true;
                     }
@@ -455,7 +465,7 @@ impl<'a> Evaluator<'a, '_> {
         false
     }
 
-    fn property_key(&mut self, key: &PropertyKey<'a>) -> Option<String> {
+    fn property_key(&mut self, key: &'a PropertyKey<'a>) -> Option<String> {
         match key {
             PropertyKey::StaticIdentifier(it) => Some(it.name.to_string()),
             PropertyKey::StaticStringLiteral(it) => Some(it.value.display().to_string()),
@@ -466,29 +476,34 @@ impl<'a> Evaluator<'a, '_> {
         }
     }
 
-    fn member_name(&mut self, member: &MemberExpression<'a>) -> Option<String> {
+    fn member_name(&mut self, member: AstKind<'a>) -> Option<String> {
         match member {
-            MemberExpression::StaticMemberExpression(it) => Some(it.property.name.to_string()),
-            MemberExpression::ComputedMemberExpression(it) => {
-                to_string(&self.value(&it.expression)?)
-            }
-            MemberExpression::PrivateFieldExpression(_) => None,
+            AstKind::StaticMemberExpression(it) => Some(it.property.name.to_string()),
+            AstKind::ComputedMemberExpression(it) => to_string(&self.value(&it.expression)?),
+            _ => None,
         }
     }
 
-    fn member(&mut self, member: &MemberExpression<'a>) -> Option<Evaluated> {
-        if matches!(member, MemberExpression::PrivateFieldExpression(_)) {
-            return None;
+    /// The object of `a.b` or `a[b]`, and whether it is `a?.b`. Private fields have no value.
+    fn member_object(member: AstKind<'a>) -> Option<(&'a Expression<'a>, bool)> {
+        match member {
+            AstKind::StaticMemberExpression(it) => Some((&it.object, it.optional)),
+            AstKind::ComputedMemberExpression(it) => Some((&it.object, it.optional)),
+            _ => None,
         }
-        let object = self.evaluate(member.object())?;
-        if object.value.is_nullish() && (object.optional || member.optional()) {
+    }
+
+    fn member(&mut self, member: AstKind<'a>) -> Option<Evaluated> {
+        let (object, optional) = Self::member_object(member)?;
+        let object = self.evaluate(object)?;
+        if object.value.is_nullish() && (object.optional || optional) {
             return Some(STOPPED_CHAIN);
         }
         let name = self.member_name(member)?;
         property_of(&object.value, &name).and_then(known)
     }
 
-    fn arguments(&mut self, arguments: &[Argument<'a>]) -> Option<Vec<Value>> {
+    fn arguments(&mut self, arguments: &'a [Argument<'a>]) -> Option<Vec<Value>> {
         let mut values = Vec::new();
         for argument in arguments {
             match argument {
@@ -501,18 +516,17 @@ impl<'a> Evaluator<'a, '_> {
         Some(values)
     }
 
-    fn call(&mut self, call: &CallExpression<'a>) -> Option<Evaluated> {
+    fn call(&mut self, call: &'a CallExpression<'a>) -> Option<Evaluated> {
         let arguments = self.arguments(&call.arguments)?;
-        let callee = call.callee.without_parentheses();
-        let (function, this) = if let Some(member) = callee.as_member_expression() {
-            if matches!(member, MemberExpression::PrivateFieldExpression(_)) {
-                return None;
-            }
-            let object = self.evaluate(member.object())?;
-            if object.value.is_nullish() && (object.optional || call.optional) {
+        let callee = AstKind::from_expression(call.callee.without_parentheses());
+        let is_member = callee.as_member_expression_kind().is_some();
+        let (function, this) = if is_member {
+            let (object, optional) = Self::member_object(callee)?;
+            let object = self.evaluate(object)?;
+            if object.value.is_nullish() && (object.optional || call.optional || optional) {
                 return Some(STOPPED_CHAIN);
             }
-            let name = self.member_name(member)?;
+            let name = self.member_name(callee)?;
             (property_of(&object.value, &name)?, Some(object.value))
         } else {
             let function = self.value(&call.callee)?;

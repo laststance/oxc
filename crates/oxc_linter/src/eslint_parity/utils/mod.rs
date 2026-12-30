@@ -3,3 +3,4 @@
 
 pub mod eslint_react_dom;
 pub mod eslint_react_dom_static_value;
+pub mod eslint_react_dom_web_api;
