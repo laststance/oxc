@@ -21,6 +21,7 @@ pub use crate::eslint_parity::rules::eslint_react::dom_no_render_return_value::D
 pub use crate::eslint_parity::rules::eslint_react::dom_no_script_url::DomNoScriptUrl as EslintParityEslintReactDomNoScriptUrl;
 pub use crate::eslint_parity::rules::eslint_react::dom_no_string_style_prop::DomNoStringStyleProp as EslintParityEslintReactDomNoStringStyleProp;
 pub use crate::eslint_parity::rules::eslint_react::dom_no_unsafe_iframe_sandbox::DomNoUnsafeIframeSandbox as EslintParityEslintReactDomNoUnsafeIframeSandbox;
+pub use crate::eslint_parity::rules::eslint_react::dom_no_unsafe_target_blank::DomNoUnsafeTargetBlank as EslintParityEslintReactDomNoUnsafeTargetBlank;
 pub use crate::eslint_parity::rules::eslint_react::dom_no_use_form_state::DomNoUseFormState as EslintParityEslintReactDomNoUseFormState;
 #[cfg(feature = "ruledocs")]
 use crate::rule::RuleInfo;
@@ -1844,6 +1845,7 @@ pub enum RuleEnum {
     EslintParityEslintReactDomNoUnsafeIframeSandbox(
         EslintParityEslintReactDomNoUnsafeIframeSandbox,
     ),
+    EslintParityEslintReactDomNoUnsafeTargetBlank(EslintParityEslintReactDomNoUnsafeTargetBlank),
     EslintParityEslintReactDomNoUseFormState(EslintParityEslintReactDomNoUseFormState),
 }
 const IMPORT_CONSISTENT_TYPE_SPECIFIER_STYLE_ID: usize = 0usize;
@@ -2750,8 +2752,9 @@ const ESLINT_PARITY_ESLINT_REACT_DOM_NO_RENDER_RETURN_VALUE_ID: usize = 899usize
 const ESLINT_PARITY_ESLINT_REACT_DOM_NO_SCRIPT_URL_ID: usize = 900usize;
 const ESLINT_PARITY_ESLINT_REACT_DOM_NO_STRING_STYLE_PROP_ID: usize = 901usize;
 const ESLINT_PARITY_ESLINT_REACT_DOM_NO_UNSAFE_IFRAME_SANDBOX_ID: usize = 902usize;
-const ESLINT_PARITY_ESLINT_REACT_DOM_NO_USE_FORM_STATE_ID: usize = 903usize;
-static RULE_NAMES: [&str; 904usize] = [
+const ESLINT_PARITY_ESLINT_REACT_DOM_NO_UNSAFE_TARGET_BLANK_ID: usize = 903usize;
+const ESLINT_PARITY_ESLINT_REACT_DOM_NO_USE_FORM_STATE_ID: usize = 904usize;
+static RULE_NAMES: [&str; 905usize] = [
     ImportConsistentTypeSpecifierStyle::NAME,
     ImportDefault::NAME,
     ImportExport::NAME,
@@ -3655,6 +3658,7 @@ static RULE_NAMES: [&str; 904usize] = [
     EslintParityEslintReactDomNoScriptUrl::NAME,
     EslintParityEslintReactDomNoStringStyleProp::NAME,
     EslintParityEslintReactDomNoUnsafeIframeSandbox::NAME,
+    EslintParityEslintReactDomNoUnsafeTargetBlank::NAME,
     EslintParityEslintReactDomNoUseFormState::NAME,
 ];
 impl RuleEnum {
@@ -4730,6 +4734,9 @@ impl RuleEnum {
             }
             Self::EslintParityEslintReactDomNoUnsafeIframeSandbox(_) => {
                 ESLINT_PARITY_ESLINT_REACT_DOM_NO_UNSAFE_IFRAME_SANDBOX_ID
+            }
+            Self::EslintParityEslintReactDomNoUnsafeTargetBlank(_) => {
+                ESLINT_PARITY_ESLINT_REACT_DOM_NO_UNSAFE_TARGET_BLANK_ID
             }
             Self::EslintParityEslintReactDomNoUseFormState(_) => {
                 ESLINT_PARITY_ESLINT_REACT_DOM_NO_USE_FORM_STATE_ID
@@ -5860,6 +5867,9 @@ impl RuleEnum {
             Self::EslintParityEslintReactDomNoUnsafeIframeSandbox(_) => {
                 EslintParityEslintReactDomNoUnsafeIframeSandbox::CATEGORY
             }
+            Self::EslintParityEslintReactDomNoUnsafeTargetBlank(_) => {
+                EslintParityEslintReactDomNoUnsafeTargetBlank::CATEGORY
+            }
             Self::EslintParityEslintReactDomNoUseFormState(_) => {
                 EslintParityEslintReactDomNoUseFormState::CATEGORY
             }
@@ -6916,6 +6926,9 @@ impl RuleEnum {
             }
             Self::EslintParityEslintReactDomNoUnsafeIframeSandbox(_) => {
                 EslintParityEslintReactDomNoUnsafeIframeSandbox::FIX
+            }
+            Self::EslintParityEslintReactDomNoUnsafeTargetBlank(_) => {
+                EslintParityEslintReactDomNoUnsafeTargetBlank::FIX
             }
             Self::EslintParityEslintReactDomNoUseFormState(_) => {
                 EslintParityEslintReactDomNoUseFormState::FIX
@@ -8271,6 +8284,9 @@ impl RuleEnum {
             }
             Self::EslintParityEslintReactDomNoUnsafeIframeSandbox(_) => {
                 EslintParityEslintReactDomNoUnsafeIframeSandbox::documentation()
+            }
+            Self::EslintParityEslintReactDomNoUnsafeTargetBlank(_) => {
+                EslintParityEslintReactDomNoUnsafeTargetBlank::documentation()
             }
             Self::EslintParityEslintReactDomNoUseFormState(_) => {
                 EslintParityEslintReactDomNoUseFormState::documentation()
@@ -10908,6 +10924,10 @@ impl RuleEnum {
                 EslintParityEslintReactDomNoUnsafeIframeSandbox::config_schema(generator)
                     .or_else(|| EslintParityEslintReactDomNoUnsafeIframeSandbox::schema(generator))
             }
+            Self::EslintParityEslintReactDomNoUnsafeTargetBlank(_) => {
+                EslintParityEslintReactDomNoUnsafeTargetBlank::config_schema(generator)
+                    .or_else(|| EslintParityEslintReactDomNoUnsafeTargetBlank::schema(generator))
+            }
             Self::EslintParityEslintReactDomNoUseFormState(_) => {
                 EslintParityEslintReactDomNoUseFormState::config_schema(generator)
                     .or_else(|| EslintParityEslintReactDomNoUseFormState::schema(generator))
@@ -11844,6 +11864,9 @@ impl RuleEnum {
             }
             Self::EslintParityEslintReactDomNoUnsafeIframeSandbox(_) => {
                 EslintParityEslintReactDomNoUnsafeIframeSandbox::PLUGIN
+            }
+            Self::EslintParityEslintReactDomNoUnsafeTargetBlank(_) => {
+                EslintParityEslintReactDomNoUnsafeTargetBlank::PLUGIN
             }
             Self::EslintParityEslintReactDomNoUseFormState(_) => {
                 EslintParityEslintReactDomNoUseFormState::PLUGIN
@@ -12967,6 +12990,11 @@ impl RuleEnum {
                     EslintParityEslintRestSpreadSpacing::from_configuration(value)?,
                 ))
             }
+            Self::EslintParityEslintReactDomNoUnsafeTargetBlank(_) => {
+                Ok(Self::EslintParityEslintReactDomNoUnsafeTargetBlank(
+                    EslintParityEslintReactDomNoUnsafeTargetBlank::from_configuration(value)?,
+                ))
+            }
             _ => Ok(default_rule(self.id()).clone()),
         }
     }
@@ -13917,6 +13945,7 @@ impl RuleEnum {
             Self::EslintParityEslintReactDomNoScriptUrl(rule) => rule.run(node, ctx),
             Self::EslintParityEslintReactDomNoStringStyleProp(rule) => rule.run(node, ctx),
             Self::EslintParityEslintReactDomNoUnsafeIframeSandbox(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintReactDomNoUnsafeTargetBlank(rule) => rule.run(node, ctx),
             Self::EslintParityEslintReactDomNoUseFormState(rule) => rule.run(node, ctx),
         }
     }
@@ -14840,6 +14869,7 @@ impl RuleEnum {
             Self::EslintParityEslintReactDomNoScriptUrl(rule) => rule.run_once(ctx),
             Self::EslintParityEslintReactDomNoStringStyleProp(rule) => rule.run_once(ctx),
             Self::EslintParityEslintReactDomNoUnsafeIframeSandbox(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintReactDomNoUnsafeTargetBlank(rule) => rule.run_once(ctx),
             Self::EslintParityEslintReactDomNoUseFormState(rule) => rule.run_once(ctx),
         }
     }
@@ -15761,6 +15791,7 @@ impl RuleEnum {
             Self::EslintParityEslintReactDomNoScriptUrl(rule) => rule.should_run(ctx),
             Self::EslintParityEslintReactDomNoStringStyleProp(rule) => rule.should_run(ctx),
             Self::EslintParityEslintReactDomNoUnsafeIframeSandbox(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintReactDomNoUnsafeTargetBlank(rule) => rule.should_run(ctx),
             Self::EslintParityEslintReactDomNoUseFormState(rule) => rule.should_run(ctx),
         }
     }
@@ -16841,6 +16872,9 @@ impl RuleEnum {
             }
             Self::EslintParityEslintReactDomNoUnsafeIframeSandbox(_) => {
                 EslintParityEslintReactDomNoUnsafeIframeSandbox::FLAGS
+            }
+            Self::EslintParityEslintReactDomNoUnsafeTargetBlank(_) => {
+                EslintParityEslintReactDomNoUnsafeTargetBlank::FLAGS
             }
             Self::EslintParityEslintReactDomNoUseFormState(_) => {
                 EslintParityEslintReactDomNoUseFormState::FLAGS
@@ -17977,6 +18011,9 @@ impl RuleEnum {
             Self::EslintParityEslintReactDomNoUnsafeIframeSandbox(_) => {
                 EslintParityEslintReactDomNoUnsafeIframeSandbox::VERSION
             }
+            Self::EslintParityEslintReactDomNoUnsafeTargetBlank(_) => {
+                EslintParityEslintReactDomNoUnsafeTargetBlank::VERSION
+            }
             Self::EslintParityEslintReactDomNoUseFormState(_) => {
                 EslintParityEslintReactDomNoUseFormState::VERSION
             }
@@ -19039,6 +19076,9 @@ impl RuleEnum {
             Self::EslintParityEslintReactDomNoUnsafeIframeSandbox(_) => {
                 EslintParityEslintReactDomNoUnsafeIframeSandbox::INFO
             }
+            Self::EslintParityEslintReactDomNoUnsafeTargetBlank(_) => {
+                EslintParityEslintReactDomNoUnsafeTargetBlank::INFO
+            }
             Self::EslintParityEslintReactDomNoUseFormState(_) => {
                 EslintParityEslintReactDomNoUseFormState::INFO
             }
@@ -19956,6 +19996,7 @@ impl RuleEnum {
             Self::EslintParityEslintReactDomNoScriptUrl(rule) => rule.types_info(),
             Self::EslintParityEslintReactDomNoStringStyleProp(rule) => rule.types_info(),
             Self::EslintParityEslintReactDomNoUnsafeIframeSandbox(rule) => rule.types_info(),
+            Self::EslintParityEslintReactDomNoUnsafeTargetBlank(rule) => rule.types_info(),
             Self::EslintParityEslintReactDomNoUseFormState(rule) => rule.types_info(),
         }
     }
@@ -20866,6 +20907,7 @@ impl RuleEnum {
             Self::EslintParityEslintReactDomNoScriptUrl(rule) => rule.run_info(),
             Self::EslintParityEslintReactDomNoStringStyleProp(rule) => rule.run_info(),
             Self::EslintParityEslintReactDomNoUnsafeIframeSandbox(rule) => rule.run_info(),
+            Self::EslintParityEslintReactDomNoUnsafeTargetBlank(rule) => rule.run_info(),
             Self::EslintParityEslintReactDomNoUseFormState(rule) => rule.run_info(),
         }
     }
@@ -21949,6 +21991,9 @@ pub static ESLINT_PARITY_RULES: std::sync::LazyLock<Vec<RuleEnum>> =
             ),
             RuleEnum::EslintParityEslintReactDomNoUnsafeIframeSandbox(
                 EslintParityEslintReactDomNoUnsafeIframeSandbox::default(),
+            ),
+            RuleEnum::EslintParityEslintReactDomNoUnsafeTargetBlank(
+                EslintParityEslintReactDomNoUnsafeTargetBlank::default(),
             ),
             RuleEnum::EslintParityEslintReactDomNoUseFormState(
                 EslintParityEslintReactDomNoUseFormState::default(),

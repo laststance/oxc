@@ -1,0 +1,20 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+1:45-1:53 Using 'target="_blank"' on an external link without 'rel="noreferrer"' is a security risk.
+1:1-1:71 Using 'target="_blank"' on an external link without 'rel="noreferrer"' is a security risk.
+1:1-1:43 Using 'target="_blank"' on an external link without 'rel="noreferrer"' is a security risk.
+1:1-1:64 Using 'target="_blank"' on an external link without 'rel="noreferrer"' is a security risk.
+1:1-1:50 Using 'target="_blank"' on an external link without 'rel="noreferrer"' is a security risk.
+1:45-1:59 Using 'target="_blank"' on an external link without 'rel="noreferrer"' is a security risk.
+1:1-1:45 Using 'target="_blank"' on an external link without 'rel="noreferrer"' is a security risk.
+1:1-1:61 Using 'target="_blank"' on an external link without 'rel="noreferrer"' is a security risk.
+1:1-1:64 Using 'target="_blank"' on an external link without 'rel="noreferrer"' is a security risk.
+1:1-1:45 Using 'target="_blank"' on an external link without 'rel="noopener"' is a security risk.
+1:1-1:51 Using 'target="_blank"' on an external link without 'rel="noreferrer"' is a security risk.
+1:1-1:47 Using 'target="_blank"' on an external link without 'rel="noreferrer"' is a security risk.
+1:45-1:59 Using 'target="_blank"' on an external link without 'rel="noopener"' is a security risk.
+1:45-1:51 Using 'target="_blank"' on an external link without 'rel="noreferrer"' is a security risk.
+2:1-2:56 Using 'target="_blank"' on an external link without 'rel="noreferrer"' is a security risk.
+2:1-2:56 Using 'target="_blank"' on an external link without 'rel="noreferrer"' is a security risk.
+1:45-1:59 Using 'target="_blank"' on an external link without 'rel="noreferrer"' is a security risk.
