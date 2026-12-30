@@ -273,6 +273,11 @@ impl<'a> ScopeManager<'a> {
         self.scopes_of_node.get(&node)?.first().copied()
     }
 
+    /// Every node that opens scopes, with those scopes from the outside in.
+    pub fn nodes_with_scopes(&self) -> impl Iterator<Item = (NodeId, &[ScopeIndex])> {
+        self.scopes_of_node.iter().map(|(node, scopes)| (*node, scopes.as_slice()))
+    }
+
     /// Variables that a node declares, in source order.
     pub fn declared_variables(&self, node: NodeId) -> &[VariableIndex] {
         self.variables_of_node.get(&node).map_or(&[], Vec::as_slice)
@@ -321,10 +326,17 @@ impl<'a> ScopeManager<'a> {
     /// Resolves references to globals that the code does not declare.
     fn add_configured_globals(&mut self, ctx: &LintContext<'a>) {
         let is_typescript = ctx.source_type().is_typescript();
+        // typescript-eslint declares each value of its `lib` as a read-only global, whatever
+        // `ecmaVersion` says. The config can still make it writable.
+        let lib_global = |name: &str| {
+            (is_typescript && TS_LIB_VALUES.binary_search(&name).is_ok())
+                .then_some(GlobalValue::Readonly)
+        };
         // `var Object` at the top of a script is still the built-in global
         for variable in self.scopes[Self::GLOBAL].variables.clone() {
             let name = self.variables[variable].name;
-            self.variables[variable].global = self.configured_global(name, ctx);
+            self.variables[variable].global =
+                self.configured_global(name, ctx).or_else(|| lib_global(name));
         }
         for reference in std::mem::take(&mut self.scopes[Self::GLOBAL].through) {
             let name = self.references[reference].identifier.name;
@@ -338,7 +350,7 @@ impl<'a> ScopeManager<'a> {
                 continue;
             }
             let variable = self.variable(Self::GLOBAL, name);
-            self.variables[variable].global = global;
+            self.variables[variable].global = global.or_else(|| lib_global(name));
             self.references[reference].resolved = Some(variable);
             self.variables[variable].references.push(reference);
         }
@@ -571,7 +583,10 @@ fn environment_global(name: &str, ctx: &LintContext) -> Option<GlobalValue> {
     if let Some(since) = builtin_since(name) {
         return (since <= ecma_version(ctx)).then_some(GlobalValue::Readonly);
     }
-    if ctx.source_type().is_commonjs() {
+    // A script with `globalReturn` runs as CommonJS too, but it does not get these names
+    let has_global_return = language_option(ctx, "/parserOptions/ecmaFeatures/globalReturn")
+        .is_some_and(|value| value == true);
+    if ctx.source_type().is_commonjs() && !has_global_return {
         match name {
             "exports" => return Some(GlobalValue::Writable),
             "global" | "module" | "require" => return Some(GlobalValue::Readonly),
@@ -833,7 +848,8 @@ impl<'a> Builder<'a> {
         let has_directive = program.has_use_strict_directive();
         let block = program.node_id();
         self.enter_first(block);
-        if program.source_type.is_commonjs() {
+        // typescript-eslint knows no CommonJS and reads such a file as a script
+        if program.source_type.is_commonjs() && !program.source_type.is_typescript() {
             self.enter(ScopeKind::Function, block, has_directive);
             self.define_arguments();
         } else {

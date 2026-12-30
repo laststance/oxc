@@ -105,7 +105,7 @@ pub fn get_static_property_name(key: &PropertyKey) -> Option<String> {
     }
 }
 
-/// Text that a literal turns into when it names a property.
+/// Text that a literal turns into when it names a property, `astUtils.getStaticStringValue`.
 pub fn static_string_value(expression: &Expression) -> Option<String> {
     match expression.without_parentheses() {
         Expression::StringLiteral(literal) => Some(literal.value.display().to_string()),

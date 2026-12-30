@@ -1,0 +1,165 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+9:13-9:34 propType "foo" is not required, but has no corresponding defaultProps declaration.
+6:11-6:32 propType "foo" is not required, but has no corresponding defaultProps declaration.
+5:15-5:37 propType "name" is not required, but has no corresponding defaultProps declaration.
+6:11-6:32 propType "foo" is not required, but has no corresponding defaultProps declaration.
+10:11-10:32 propType "foo" is not required, but has no corresponding defaultProps declaration.
+9:11-9:32 propType "foo" is not required, but has no corresponding defaultProps declaration.
+7:11-7:32 propType "bar" is not required, but has no corresponding defaultProps declaration.
+5:39-5:44 Must destructure props in the function signature to initialize an optional prop.
+7:13-7:34 propType "foo" is not required, but has no corresponding defaultProps declaration.
+3:11-3:32 propType "foo" is not required, but has no corresponding defaultProps declaration.
+6:11-10:13 propType "match" is not required, but has no corresponding defaultProps declaration.
+9:13-9:34 propType "foo" is not required, but has no corresponding defaultProps declaration.
+6:11-6:43 propType "foo" is required and should not have a defaultProps declaration.
+5:15-5:45 propType "first-name" is not required, but has no corresponding defaultProps declaration.
+9:13-9:34 propType "foo" is not required, but has no corresponding defaultProps declaration.
+5:15-5:47 propType "foo" is required and should not have a defaultProps declaration.
+2:39-2:50 propType "foo" is required and should not have a defaultProps declaration.
+6:11-6:32 propType "foo" is not required, but has no corresponding defaultProps declaration.
+9:9-9:68 propType "baz" is not required, but has no corresponding defaultProps declaration.
+8:11-8:43 propType "foo" is required and should not have a defaultProps declaration.
+10:11-10:32 propType "foo" is not required, but has no corresponding defaultProps declaration.
+6:11-6:32 propType "foo" is not required, but has no corresponding defaultProps declaration.
+8:15-8:36 propType "foo" is not required, but has no corresponding defaultProps declaration.
+10:11-10:32 propType "bar" is not required, but has no corresponding defaultProps declaration.
+10:9-10:50 propType "foo" is not required, but has no corresponding defaultProps declaration.
+5:39-5:44 Must destructure props in the function signature to initialize an optional prop.
+4:11-4:32 propType "bar" is not required, but has no corresponding defaultProps declaration.
+7:11-7:32 propType "bar" is not required, but has no corresponding defaultProps declaration.
+6:11-6:43 propType "foo" is required and should not have a defaultProps declaration.
+10:11-10:32 propType "bar" is not required, but has no corresponding defaultProps declaration.
+6:41-6:44 propType "foo" is not required, but has no corresponding default argument value.
+8:15-8:36 propType "foo" is not required, but has no corresponding defaultProps declaration.
+8:15-8:36 propType "foo" is not required, but has no corresponding defaultProps declaration.
+6:11-6:32 propType "foo" is not required, but has no corresponding defaultProps declaration.
+11:11-11:32 propType "bar" is not required, but has no corresponding defaultProps declaration.
+3:11-3:32 propType "foo" is not required, but has no corresponding defaultProps declaration.
+4:11-4:32 propType "bar" is not required, but has no corresponding defaultProps declaration.
+5:15-5:37 propType "name" is not required, but has no corresponding defaultProps declaration.
+9:13-9:34 propType "foo" is not required, but has no corresponding defaultProps declaration.
+6:11-6:43 propType "foo" is required and should not have a defaultProps declaration.
+10:13-10:34 propType "bar" is not required, but has no corresponding defaultProps declaration.
+5:15-5:37 propType "name" is not required, but has no corresponding defaultProps declaration.
+3:11-3:32 propType "foo" is not required, but has no corresponding defaultProps declaration.
+9:13-9:34 propType "foo" is not required, but has no corresponding defaultProps declaration.
+6:11-6:32 propType "foo" is not required, but has no corresponding defaultProps declaration.
+6:11-6:32 propType "foo" is not required, but has no corresponding defaultProps declaration.
+11:11-11:32 propType "bar" is not required, but has no corresponding defaultProps declaration.
+10:13-10:34 propType "bar" is not required, but has no corresponding defaultProps declaration.
+8:11-8:43 propType "foo" is required and should not have a defaultProps declaration.
+10:11-10:32 propType "foo" is not required, but has no corresponding defaultProps declaration.
+2:41-2:44 propType "foo" is not required, but has no corresponding default argument value.
+3:11-3:30 propType "a" is not required, but has no corresponding defaultProps declaration.
+2:24-2:29 Must destructure props in the function signature to initialize an optional prop.
+2:9-4:10 Don’t use defaultProps with function components.
+7:11-7:32 propType "bar" is not required, but has no corresponding defaultProps declaration.
+2:39-2:50 propType "foo" is required and should not have a defaultProps declaration.
+2:52-2:55 propType "bar" is not required, but has no corresponding default argument value.
+6:11-6:43 propType "foo" is required and should not have a defaultProps declaration.
+12:9-12:50 propType "foo" is not required, but has no corresponding defaultProps declaration.
+2:39-2:50 propType "foo" is required and should not have a defaultProps declaration.
+2:52-2:55 propType "bar" is not required, but has no corresponding default argument value.
+11:11-11:32 propType "bar" is not required, but has no corresponding defaultProps declaration.
+10:9-10:50 propType "foo" is not required, but has no corresponding defaultProps declaration.
+5:15-5:37 propType "name" is not required, but has no corresponding defaultProps declaration.
+5:15-5:37 propType "name" is not required, but has no corresponding defaultProps declaration.
+8:11-8:43 propType "foo" is required and should not have a defaultProps declaration.
+12:9-12:50 propType "foo" is not required, but has no corresponding defaultProps declaration.
+11:11-11:32 propType "bar" is not required, but has no corresponding defaultProps declaration.
+10:11-10:32 propType "foo" is not required, but has no corresponding defaultProps declaration.
+3:11-3:32 propType "foo" is not required, but has no corresponding defaultProps declaration.
+6:11-6:43 propType "foo" is required and should not have a defaultProps declaration.
+2:41-2:44 propType "foo" is not required, but has no corresponding default argument value.
+15:11-15:37 propType "usedProp" is not required, but has no corresponding defaultProps declaration.
+3:11-3:32 propType "foo" is not required, but has no corresponding defaultProps declaration.
+2:24-2:29 Must destructure props in the function signature to initialize an optional prop.
+11:11-11:32 propType "bar" is not required, but has no corresponding defaultProps declaration.
+5:15-5:36 propType "foo" is not required, but has no corresponding defaultProps declaration.
+6:11-6:32 propType "foo" is not required, but has no corresponding defaultProps declaration.
+8:13-8:34 propType "bar" is not required, but has no corresponding defaultProps declaration.
+4:13-4:34 propType "foo" is not required, but has no corresponding defaultProps declaration.
+10:9-10:50 propType "foo" is not required, but has no corresponding defaultProps declaration.
+9:11-9:32 propType "foo" is not required, but has no corresponding defaultProps declaration.
+3:11-3:30 propType "a" is not required, but has no corresponding defaultProps declaration.
+10:11-10:32 propType "foo" is not required, but has no corresponding defaultProps declaration.
+6:11-6:32 propType "foo" is not required, but has no corresponding defaultProps declaration.
+2:39-2:50 propType "foo" is required and should not have a defaultProps declaration.
+2:52-2:55 propType "bar" is not required, but has no corresponding default argument value.
+9:11-9:32 propType "foo" is not required, but has no corresponding defaultProps declaration.
+7:13-7:34 propType "foo" is not required, but has no corresponding defaultProps declaration.
+4:13-4:45 propType "foo" is required and should not have a defaultProps declaration.
+3:11-3:32 propType "foo" is not required, but has no corresponding defaultProps declaration.
+6:41-6:44 propType "foo" is not required, but has no corresponding default argument value.
+5:15-5:37 propType "name" is not required, but has no corresponding defaultProps declaration.
+6:11-6:32 propType "foo" is not required, but has no corresponding defaultProps declaration.
+9:9-9:68 propType "baz" is not required, but has no corresponding defaultProps declaration.
+10:11-10:32 propType "foo" is not required, but has no corresponding defaultProps declaration.
+6:11-6:32 propType "foo" is not required, but has no corresponding defaultProps declaration.
+2:39-2:50 propType "foo" is required and should not have a defaultProps declaration.
+15:11-15:37 propType "usedProp" is not required, but has no corresponding defaultProps declaration.
+9:11-9:32 propType "foo" is not required, but has no corresponding defaultProps declaration.
+8:13-8:34 propType "bar" is not required, but has no corresponding defaultProps declaration.
+5:15-5:45 propType "first-name" is not required, but has no corresponding defaultProps declaration.
+6:11-6:32 propType "foo" is not required, but has no corresponding defaultProps declaration.
+9:9-9:68 propType "baz" is not required, but has no corresponding defaultProps declaration.
+7:13-7:34 propType "foo" is not required, but has no corresponding defaultProps declaration.
+5:15-5:37 propType "name" is not required, but has no corresponding defaultProps declaration.
+8:13-8:34 propType "bar" is not required, but has no corresponding defaultProps declaration.
+9:13-9:34 propType "foo" is not required, but has no corresponding defaultProps declaration.
+6:11-6:32 propType "foo" is not required, but has no corresponding defaultProps declaration.
+10:11-10:32 propType "bar" is not required, but has no corresponding defaultProps declaration.
+3:11-3:32 propType "foo" is not required, but has no corresponding defaultProps declaration.
+5:15-5:47 propType "foo" is required and should not have a defaultProps declaration.
+6:11-10:13 propType "match" is not required, but has no corresponding defaultProps declaration.
+10:11-10:32 propType "bar" is not required, but has no corresponding defaultProps declaration.
+4:13-4:34 propType "foo" is not required, but has no corresponding defaultProps declaration.
+7:13-7:34 propType "foo" is not required, but has no corresponding defaultProps declaration.
+5:39-5:44 Must destructure props in the function signature to initialize an optional prop.
+11:11-11:32 propType "bar" is not required, but has no corresponding defaultProps declaration.
+10:11-10:32 propType "foo" is not required, but has no corresponding defaultProps declaration.
+4:13-4:45 propType "foo" is required and should not have a defaultProps declaration.
+10:13-10:34 propType "bar" is not required, but has no corresponding defaultProps declaration.
+6:11-6:32 propType "foo" is not required, but has no corresponding defaultProps declaration.
+3:11-3:30 propType "a" is not required, but has no corresponding defaultProps declaration.
+7:13-7:34 propType "foo" is not required, but has no corresponding defaultProps declaration.
+2:9-4:10 Don’t use defaultProps with function components.
+1:1-1:60 Don’t use defaultProps with function components.
+1:14-1:15 propType "a" is not required, but has no corresponding default argument value.
+1:17-1:22 propType "b" is required and should not have a defaultProps declaration.
+1:27-1:35 propType "toString" is not required, but has no corresponding default argument value.
+2:12-2:17 Must destructure props in the function signature to initialize an optional prop.
+5:15-5:47 propType "foo" is required and should not have a defaultProps declaration.
+10:11-10:32 propType "foo" is not required, but has no corresponding defaultProps declaration.
+7:13-7:34 propType "foo" is not required, but has no corresponding defaultProps declaration.
+12:9-12:50 propType "foo" is not required, but has no corresponding defaultProps declaration.
+5:15-5:37 propType "name" is not required, but has no corresponding defaultProps declaration.
+10:11-10:32 propType "foo" is not required, but has no corresponding defaultProps declaration.
+10:11-10:32 propType "bar" is not required, but has no corresponding defaultProps declaration.
+3:11-3:32 propType "foo" is not required, but has no corresponding defaultProps declaration.
+6:11-6:43 propType "foo" is required and should not have a defaultProps declaration.
+9:11-9:32 propType "foo" is not required, but has no corresponding defaultProps declaration.
+5:15-5:36 propType "foo" is not required, but has no corresponding defaultProps declaration.
+2:9-4:10 Don’t use defaultProps with function components.
+6:11-6:32 propType "foo" is not required, but has no corresponding defaultProps declaration.
+5:15-5:45 propType "first-name" is not required, but has no corresponding defaultProps declaration.
+6:11-6:32 propType "foo" is not required, but has no corresponding defaultProps declaration.
+9:11-9:32 propType "foo" is not required, but has no corresponding defaultProps declaration.
+6:11-6:32 propType "foo" is not required, but has no corresponding defaultProps declaration.
+6:41-6:44 propType "foo" is not required, but has no corresponding default argument value.
+2:41-2:44 propType "foo" is not required, but has no corresponding default argument value.
+15:11-15:37 propType "usedProp" is not required, but has no corresponding defaultProps declaration.
+5:15-5:36 propType "foo" is not required, but has no corresponding defaultProps declaration.
+4:11-4:32 propType "bar" is not required, but has no corresponding defaultProps declaration.
+10:11-10:32 propType "bar" is not required, but has no corresponding defaultProps declaration.
+4:13-4:45 propType "foo" is required and should not have a defaultProps declaration.
+4:13-4:34 propType "foo" is not required, but has no corresponding defaultProps declaration.
+2:24-2:29 Must destructure props in the function signature to initialize an optional prop.
+1:56-1:64 propType "a" is not required, but has no corresponding defaultProps declaration.
+1:66-1:85 propType "b" is required and should not have a defaultProps declaration.
+5:15-5:37 propType "name" is not required, but has no corresponding defaultProps declaration.
+3:11-3:32 propType "foo" is not required, but has no corresponding defaultProps declaration.
+2:39-2:50 propType "foo" is required and should not have a defaultProps declaration.
+6:11-6:32 propType "foo" is not required, but has no corresponding defaultProps declaration.
