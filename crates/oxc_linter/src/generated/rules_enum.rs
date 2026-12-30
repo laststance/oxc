@@ -11,6 +11,8 @@ pub use crate::eslint_parity::rules::eslint::no_debugger::NoDebugger as EslintPa
 pub use crate::eslint_parity::rules::eslint::rest_spread_spacing::RestSpreadSpacing as EslintParityEslintRestSpreadSpacing;
 pub use crate::eslint_parity::rules::eslint_react::no_access_state_in_setstate::NoAccessStateInSetstate as EslintParityEslintReactNoAccessStateInSetstate;
 pub use crate::eslint_parity::rules::eslint_react::no_access_state_in_setstate::NoAccessStateInSetstate as EslintParityEslintReactXNoAccessStateInSetstate;
+pub use crate::eslint_parity::rules::eslint_react::no_array_index_key::NoArrayIndexKey as EslintParityEslintReactNoArrayIndexKey;
+pub use crate::eslint_parity::rules::eslint_react::no_array_index_key::NoArrayIndexKey as EslintParityEslintReactXNoArrayIndexKey;
 pub use crate::eslint_parity::rules::eslint_react::no_children_count::NoChildrenCount as EslintParityEslintReactNoChildrenCount;
 pub use crate::eslint_parity::rules::eslint_react::no_children_count::NoChildrenCount as EslintParityEslintReactXNoChildrenCount;
 pub use crate::eslint_parity::rules::eslint_react::no_children_for_each::NoChildrenForEach as EslintParityEslintReactNoChildrenForEach;
@@ -1872,6 +1874,7 @@ pub enum RuleEnum {
     EslintParityEslintNoDebugger(EslintParityEslintNoDebugger),
     EslintParityEslintRestSpreadSpacing(EslintParityEslintRestSpreadSpacing),
     EslintParityEslintReactNoAccessStateInSetstate(EslintParityEslintReactNoAccessStateInSetstate),
+    EslintParityEslintReactNoArrayIndexKey(EslintParityEslintReactNoArrayIndexKey),
     EslintParityEslintReactNoChildrenCount(EslintParityEslintReactNoChildrenCount),
     EslintParityEslintReactNoChildrenForEach(EslintParityEslintReactNoChildrenForEach),
     EslintParityEslintReactNoChildrenMap(EslintParityEslintReactNoChildrenMap),
@@ -1928,6 +1931,7 @@ pub enum RuleEnum {
     EslintParityEslintReactXNoAccessStateInSetstate(
         EslintParityEslintReactXNoAccessStateInSetstate,
     ),
+    EslintParityEslintReactXNoArrayIndexKey(EslintParityEslintReactXNoArrayIndexKey),
     EslintParityEslintReactXNoChildrenCount(EslintParityEslintReactXNoChildrenCount),
     EslintParityEslintReactXNoChildrenForEach(EslintParityEslintReactXNoChildrenForEach),
     EslintParityEslintReactXNoChildrenMap(EslintParityEslintReactXNoChildrenMap),
@@ -2874,66 +2878,68 @@ const VUE_VALID_NEXT_TICK_ID: usize = 888usize;
 const ESLINT_PARITY_ESLINT_NO_DEBUGGER_ID: usize = 889usize;
 const ESLINT_PARITY_ESLINT_REST_SPREAD_SPACING_ID: usize = 890usize;
 const ESLINT_PARITY_ESLINT_REACT_NO_ACCESS_STATE_IN_SETSTATE_ID: usize = 891usize;
-const ESLINT_PARITY_ESLINT_REACT_NO_CHILDREN_COUNT_ID: usize = 892usize;
-const ESLINT_PARITY_ESLINT_REACT_NO_CHILDREN_FOR_EACH_ID: usize = 893usize;
-const ESLINT_PARITY_ESLINT_REACT_NO_CHILDREN_MAP_ID: usize = 894usize;
-const ESLINT_PARITY_ESLINT_REACT_NO_CHILDREN_ONLY_ID: usize = 895usize;
-const ESLINT_PARITY_ESLINT_REACT_NO_CHILDREN_TO_ARRAY_ID: usize = 896usize;
-const ESLINT_PARITY_ESLINT_REACT_NO_CLASS_COMPONENT_ID: usize = 897usize;
-const ESLINT_PARITY_ESLINT_REACT_NO_CLONE_ELEMENT_ID: usize = 898usize;
-const ESLINT_PARITY_ESLINT_REACT_NO_COMPONENT_WILL_MOUNT_ID: usize = 899usize;
-const ESLINT_PARITY_ESLINT_REACT_NO_COMPONENT_WILL_RECEIVE_PROPS_ID: usize = 900usize;
-const ESLINT_PARITY_ESLINT_REACT_NO_COMPONENT_WILL_UPDATE_ID: usize = 901usize;
-const ESLINT_PARITY_ESLINT_REACT_NO_CONTEXT_PROVIDER_ID: usize = 902usize;
-const ESLINT_PARITY_ESLINT_REACT_NO_CREATE_REF_ID: usize = 903usize;
-const ESLINT_PARITY_ESLINT_REACT_NO_DIRECT_MUTATION_STATE_ID: usize = 904usize;
-const ESLINT_PARITY_ESLINT_REACT_NO_FORWARD_REF_ID: usize = 905usize;
-const ESLINT_PARITY_ESLINT_REACT_NO_MISSING_COMPONENT_DISPLAY_NAME_ID: usize = 906usize;
-const ESLINT_PARITY_ESLINT_REACT_NO_MISSING_CONTEXT_DISPLAY_NAME_ID: usize = 907usize;
-const ESLINT_PARITY_ESLINT_REACT_NO_NESTED_COMPONENT_DEFINITIONS_ID: usize = 908usize;
-const ESLINT_PARITY_ESLINT_REACT_NO_NESTED_LAZY_COMPONENT_DECLARATIONS_ID: usize = 909usize;
-const ESLINT_PARITY_ESLINT_REACT_NO_SET_STATE_IN_COMPONENT_DID_MOUNT_ID: usize = 910usize;
-const ESLINT_PARITY_ESLINT_REACT_NO_SET_STATE_IN_COMPONENT_DID_UPDATE_ID: usize = 911usize;
-const ESLINT_PARITY_ESLINT_REACT_NO_SET_STATE_IN_COMPONENT_WILL_UPDATE_ID: usize = 912usize;
-const ESLINT_PARITY_ESLINT_REACT_NO_UNSAFE_COMPONENT_WILL_MOUNT_ID: usize = 913usize;
-const ESLINT_PARITY_ESLINT_REACT_NO_UNSAFE_COMPONENT_WILL_RECEIVE_PROPS_ID: usize = 914usize;
-const ESLINT_PARITY_ESLINT_REACT_NO_UNSAFE_COMPONENT_WILL_UPDATE_ID: usize = 915usize;
-const ESLINT_PARITY_ESLINT_REACT_NO_UNSTABLE_CONTEXT_VALUE_ID: usize = 916usize;
-const ESLINT_PARITY_ESLINT_REACT_NO_UNSTABLE_DEFAULT_PROPS_ID: usize = 917usize;
-const ESLINT_PARITY_ESLINT_REACT_NO_UNUSED_CLASS_COMPONENT_MEMBERS_ID: usize = 918usize;
-const ESLINT_PARITY_ESLINT_REACT_NO_UNUSED_STATE_ID: usize = 919usize;
-const ESLINT_PARITY_ESLINT_REACT_NO_USE_CONTEXT_ID: usize = 920usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_ACCESS_STATE_IN_SETSTATE_ID: usize = 921usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_COUNT_ID: usize = 922usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_FOR_EACH_ID: usize = 923usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_MAP_ID: usize = 924usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_ONLY_ID: usize = 925usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_TO_ARRAY_ID: usize = 926usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_CLASS_COMPONENT_ID: usize = 927usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_CLONE_ELEMENT_ID: usize = 928usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_COMPONENT_WILL_MOUNT_ID: usize = 929usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_COMPONENT_WILL_RECEIVE_PROPS_ID: usize = 930usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_COMPONENT_WILL_UPDATE_ID: usize = 931usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_CONTEXT_PROVIDER_ID: usize = 932usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_CREATE_REF_ID: usize = 933usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_DIRECT_MUTATION_STATE_ID: usize = 934usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_FORWARD_REF_ID: usize = 935usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_MISSING_COMPONENT_DISPLAY_NAME_ID: usize = 936usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_MISSING_CONTEXT_DISPLAY_NAME_ID: usize = 937usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_NESTED_COMPONENT_DEFINITIONS_ID: usize = 938usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_NESTED_LAZY_COMPONENT_DECLARATIONS_ID: usize = 939usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_SET_STATE_IN_COMPONENT_DID_MOUNT_ID: usize = 940usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_SET_STATE_IN_COMPONENT_DID_UPDATE_ID: usize = 941usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_SET_STATE_IN_COMPONENT_WILL_UPDATE_ID: usize = 942usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_UNSAFE_COMPONENT_WILL_MOUNT_ID: usize = 943usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_UNSAFE_COMPONENT_WILL_RECEIVE_PROPS_ID: usize = 944usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_UNSAFE_COMPONENT_WILL_UPDATE_ID: usize = 945usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_UNSTABLE_CONTEXT_VALUE_ID: usize = 946usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_UNSTABLE_DEFAULT_PROPS_ID: usize = 947usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_UNUSED_CLASS_COMPONENT_MEMBERS_ID: usize = 948usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_UNUSED_STATE_ID: usize = 949usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_USE_CONTEXT_ID: usize = 950usize;
-static RULE_NAMES: [&str; 951usize] = [
+const ESLINT_PARITY_ESLINT_REACT_NO_ARRAY_INDEX_KEY_ID: usize = 892usize;
+const ESLINT_PARITY_ESLINT_REACT_NO_CHILDREN_COUNT_ID: usize = 893usize;
+const ESLINT_PARITY_ESLINT_REACT_NO_CHILDREN_FOR_EACH_ID: usize = 894usize;
+const ESLINT_PARITY_ESLINT_REACT_NO_CHILDREN_MAP_ID: usize = 895usize;
+const ESLINT_PARITY_ESLINT_REACT_NO_CHILDREN_ONLY_ID: usize = 896usize;
+const ESLINT_PARITY_ESLINT_REACT_NO_CHILDREN_TO_ARRAY_ID: usize = 897usize;
+const ESLINT_PARITY_ESLINT_REACT_NO_CLASS_COMPONENT_ID: usize = 898usize;
+const ESLINT_PARITY_ESLINT_REACT_NO_CLONE_ELEMENT_ID: usize = 899usize;
+const ESLINT_PARITY_ESLINT_REACT_NO_COMPONENT_WILL_MOUNT_ID: usize = 900usize;
+const ESLINT_PARITY_ESLINT_REACT_NO_COMPONENT_WILL_RECEIVE_PROPS_ID: usize = 901usize;
+const ESLINT_PARITY_ESLINT_REACT_NO_COMPONENT_WILL_UPDATE_ID: usize = 902usize;
+const ESLINT_PARITY_ESLINT_REACT_NO_CONTEXT_PROVIDER_ID: usize = 903usize;
+const ESLINT_PARITY_ESLINT_REACT_NO_CREATE_REF_ID: usize = 904usize;
+const ESLINT_PARITY_ESLINT_REACT_NO_DIRECT_MUTATION_STATE_ID: usize = 905usize;
+const ESLINT_PARITY_ESLINT_REACT_NO_FORWARD_REF_ID: usize = 906usize;
+const ESLINT_PARITY_ESLINT_REACT_NO_MISSING_COMPONENT_DISPLAY_NAME_ID: usize = 907usize;
+const ESLINT_PARITY_ESLINT_REACT_NO_MISSING_CONTEXT_DISPLAY_NAME_ID: usize = 908usize;
+const ESLINT_PARITY_ESLINT_REACT_NO_NESTED_COMPONENT_DEFINITIONS_ID: usize = 909usize;
+const ESLINT_PARITY_ESLINT_REACT_NO_NESTED_LAZY_COMPONENT_DECLARATIONS_ID: usize = 910usize;
+const ESLINT_PARITY_ESLINT_REACT_NO_SET_STATE_IN_COMPONENT_DID_MOUNT_ID: usize = 911usize;
+const ESLINT_PARITY_ESLINT_REACT_NO_SET_STATE_IN_COMPONENT_DID_UPDATE_ID: usize = 912usize;
+const ESLINT_PARITY_ESLINT_REACT_NO_SET_STATE_IN_COMPONENT_WILL_UPDATE_ID: usize = 913usize;
+const ESLINT_PARITY_ESLINT_REACT_NO_UNSAFE_COMPONENT_WILL_MOUNT_ID: usize = 914usize;
+const ESLINT_PARITY_ESLINT_REACT_NO_UNSAFE_COMPONENT_WILL_RECEIVE_PROPS_ID: usize = 915usize;
+const ESLINT_PARITY_ESLINT_REACT_NO_UNSAFE_COMPONENT_WILL_UPDATE_ID: usize = 916usize;
+const ESLINT_PARITY_ESLINT_REACT_NO_UNSTABLE_CONTEXT_VALUE_ID: usize = 917usize;
+const ESLINT_PARITY_ESLINT_REACT_NO_UNSTABLE_DEFAULT_PROPS_ID: usize = 918usize;
+const ESLINT_PARITY_ESLINT_REACT_NO_UNUSED_CLASS_COMPONENT_MEMBERS_ID: usize = 919usize;
+const ESLINT_PARITY_ESLINT_REACT_NO_UNUSED_STATE_ID: usize = 920usize;
+const ESLINT_PARITY_ESLINT_REACT_NO_USE_CONTEXT_ID: usize = 921usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_ACCESS_STATE_IN_SETSTATE_ID: usize = 922usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_ARRAY_INDEX_KEY_ID: usize = 923usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_COUNT_ID: usize = 924usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_FOR_EACH_ID: usize = 925usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_MAP_ID: usize = 926usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_ONLY_ID: usize = 927usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_TO_ARRAY_ID: usize = 928usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_CLASS_COMPONENT_ID: usize = 929usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_CLONE_ELEMENT_ID: usize = 930usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_COMPONENT_WILL_MOUNT_ID: usize = 931usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_COMPONENT_WILL_RECEIVE_PROPS_ID: usize = 932usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_COMPONENT_WILL_UPDATE_ID: usize = 933usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_CONTEXT_PROVIDER_ID: usize = 934usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_CREATE_REF_ID: usize = 935usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_DIRECT_MUTATION_STATE_ID: usize = 936usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_FORWARD_REF_ID: usize = 937usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_MISSING_COMPONENT_DISPLAY_NAME_ID: usize = 938usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_MISSING_CONTEXT_DISPLAY_NAME_ID: usize = 939usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_NESTED_COMPONENT_DEFINITIONS_ID: usize = 940usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_NESTED_LAZY_COMPONENT_DECLARATIONS_ID: usize = 941usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_SET_STATE_IN_COMPONENT_DID_MOUNT_ID: usize = 942usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_SET_STATE_IN_COMPONENT_DID_UPDATE_ID: usize = 943usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_SET_STATE_IN_COMPONENT_WILL_UPDATE_ID: usize = 944usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_UNSAFE_COMPONENT_WILL_MOUNT_ID: usize = 945usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_UNSAFE_COMPONENT_WILL_RECEIVE_PROPS_ID: usize = 946usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_UNSAFE_COMPONENT_WILL_UPDATE_ID: usize = 947usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_UNSTABLE_CONTEXT_VALUE_ID: usize = 948usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_UNSTABLE_DEFAULT_PROPS_ID: usize = 949usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_UNUSED_CLASS_COMPONENT_MEMBERS_ID: usize = 950usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_UNUSED_STATE_ID: usize = 951usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_USE_CONTEXT_ID: usize = 952usize;
+static RULE_NAMES: [&str; 953usize] = [
     ImportConsistentTypeSpecifierStyle::NAME,
     ImportDefault::NAME,
     ImportExport::NAME,
@@ -3826,6 +3832,7 @@ static RULE_NAMES: [&str; 951usize] = [
     EslintParityEslintNoDebugger::NAME,
     EslintParityEslintRestSpreadSpacing::NAME,
     EslintParityEslintReactNoAccessStateInSetstate::NAME,
+    EslintParityEslintReactNoArrayIndexKey::NAME,
     EslintParityEslintReactNoChildrenCount::NAME,
     EslintParityEslintReactNoChildrenForEach::NAME,
     EslintParityEslintReactNoChildrenMap::NAME,
@@ -3856,6 +3863,7 @@ static RULE_NAMES: [&str; 951usize] = [
     EslintParityEslintReactNoUnusedState::NAME,
     EslintParityEslintReactNoUseContext::NAME,
     "x-no-access-state-in-setstate",
+    "x-no-array-index-key",
     "x-no-children-count",
     "x-no-children-for-each",
     "x-no-children-map",
@@ -4927,6 +4935,9 @@ impl RuleEnum {
             Self::EslintParityEslintReactNoAccessStateInSetstate(_) => {
                 ESLINT_PARITY_ESLINT_REACT_NO_ACCESS_STATE_IN_SETSTATE_ID
             }
+            Self::EslintParityEslintReactNoArrayIndexKey(_) => {
+                ESLINT_PARITY_ESLINT_REACT_NO_ARRAY_INDEX_KEY_ID
+            }
             Self::EslintParityEslintReactNoChildrenCount(_) => {
                 ESLINT_PARITY_ESLINT_REACT_NO_CHILDREN_COUNT_ID
             }
@@ -5016,6 +5027,9 @@ impl RuleEnum {
             }
             Self::EslintParityEslintReactXNoAccessStateInSetstate(_) => {
                 ESLINT_PARITY_ESLINT_REACT_X_NO_ACCESS_STATE_IN_SETSTATE_ID
+            }
+            Self::EslintParityEslintReactXNoArrayIndexKey(_) => {
+                ESLINT_PARITY_ESLINT_REACT_X_NO_ARRAY_INDEX_KEY_ID
             }
             Self::EslintParityEslintReactXNoChildrenCount(_) => {
                 ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_COUNT_ID
@@ -6197,6 +6211,9 @@ impl RuleEnum {
             Self::EslintParityEslintReactNoAccessStateInSetstate(_) => {
                 EslintParityEslintReactNoAccessStateInSetstate::CATEGORY
             }
+            Self::EslintParityEslintReactNoArrayIndexKey(_) => {
+                EslintParityEslintReactNoArrayIndexKey::CATEGORY
+            }
             Self::EslintParityEslintReactNoChildrenCount(_) => {
                 EslintParityEslintReactNoChildrenCount::CATEGORY
             }
@@ -6286,6 +6303,9 @@ impl RuleEnum {
             }
             Self::EslintParityEslintReactXNoAccessStateInSetstate(_) => {
                 EslintParityEslintReactXNoAccessStateInSetstate::CATEGORY
+            }
+            Self::EslintParityEslintReactXNoArrayIndexKey(_) => {
+                EslintParityEslintReactXNoArrayIndexKey::CATEGORY
             }
             Self::EslintParityEslintReactXNoChildrenCount(_) => {
                 EslintParityEslintReactXNoChildrenCount::CATEGORY
@@ -7397,6 +7417,9 @@ impl RuleEnum {
             Self::EslintParityEslintReactNoAccessStateInSetstate(_) => {
                 EslintParityEslintReactNoAccessStateInSetstate::FIX
             }
+            Self::EslintParityEslintReactNoArrayIndexKey(_) => {
+                EslintParityEslintReactNoArrayIndexKey::FIX
+            }
             Self::EslintParityEslintReactNoChildrenCount(_) => {
                 EslintParityEslintReactNoChildrenCount::FIX
             }
@@ -7484,6 +7507,9 @@ impl RuleEnum {
             }
             Self::EslintParityEslintReactXNoAccessStateInSetstate(_) => {
                 EslintParityEslintReactXNoAccessStateInSetstate::FIX
+            }
+            Self::EslintParityEslintReactXNoArrayIndexKey(_) => {
+                EslintParityEslintReactXNoArrayIndexKey::FIX
             }
             Self::EslintParityEslintReactXNoChildrenCount(_) => {
                 EslintParityEslintReactXNoChildrenCount::FIX
@@ -8891,6 +8917,9 @@ impl RuleEnum {
             Self::EslintParityEslintReactNoAccessStateInSetstate(_) => {
                 EslintParityEslintReactNoAccessStateInSetstate::documentation()
             }
+            Self::EslintParityEslintReactNoArrayIndexKey(_) => {
+                EslintParityEslintReactNoArrayIndexKey::documentation()
+            }
             Self::EslintParityEslintReactNoChildrenCount(_) => {
                 EslintParityEslintReactNoChildrenCount::documentation()
             }
@@ -8980,6 +9009,9 @@ impl RuleEnum {
             }
             Self::EslintParityEslintReactXNoAccessStateInSetstate(_) => {
                 EslintParityEslintReactXNoAccessStateInSetstate::documentation()
+            }
+            Self::EslintParityEslintReactXNoArrayIndexKey(_) => {
+                EslintParityEslintReactXNoArrayIndexKey::documentation()
             }
             Self::EslintParityEslintReactXNoChildrenCount(_) => {
                 EslintParityEslintReactXNoChildrenCount::documentation()
@@ -11649,6 +11681,10 @@ impl RuleEnum {
                 EslintParityEslintReactNoAccessStateInSetstate::config_schema(generator)
                     .or_else(|| EslintParityEslintReactNoAccessStateInSetstate::schema(generator))
             }
+            Self::EslintParityEslintReactNoArrayIndexKey(_) => {
+                EslintParityEslintReactNoArrayIndexKey::config_schema(generator)
+                    .or_else(|| EslintParityEslintReactNoArrayIndexKey::schema(generator))
+            }
             Self::EslintParityEslintReactNoChildrenCount(_) => {
                 EslintParityEslintReactNoChildrenCount::config_schema(generator)
                     .or_else(|| EslintParityEslintReactNoChildrenCount::schema(generator))
@@ -11791,6 +11827,10 @@ impl RuleEnum {
             Self::EslintParityEslintReactXNoAccessStateInSetstate(_) => {
                 EslintParityEslintReactXNoAccessStateInSetstate::config_schema(generator)
                     .or_else(|| EslintParityEslintReactXNoAccessStateInSetstate::schema(generator))
+            }
+            Self::EslintParityEslintReactXNoArrayIndexKey(_) => {
+                EslintParityEslintReactXNoArrayIndexKey::config_schema(generator)
+                    .or_else(|| EslintParityEslintReactXNoArrayIndexKey::schema(generator))
             }
             Self::EslintParityEslintReactXNoChildrenCount(_) => {
                 EslintParityEslintReactXNoChildrenCount::config_schema(generator)
@@ -12832,6 +12872,9 @@ impl RuleEnum {
             Self::EslintParityEslintReactNoAccessStateInSetstate(_) => {
                 EslintParityEslintReactNoAccessStateInSetstate::PLUGIN
             }
+            Self::EslintParityEslintReactNoArrayIndexKey(_) => {
+                EslintParityEslintReactNoArrayIndexKey::PLUGIN
+            }
             Self::EslintParityEslintReactNoChildrenCount(_) => {
                 EslintParityEslintReactNoChildrenCount::PLUGIN
             }
@@ -12921,6 +12964,9 @@ impl RuleEnum {
             }
             Self::EslintParityEslintReactXNoAccessStateInSetstate(_) => {
                 EslintParityEslintReactXNoAccessStateInSetstate::PLUGIN
+            }
+            Self::EslintParityEslintReactXNoArrayIndexKey(_) => {
+                EslintParityEslintReactXNoArrayIndexKey::PLUGIN
             }
             Self::EslintParityEslintReactXNoChildrenCount(_) => {
                 EslintParityEslintReactXNoChildrenCount::PLUGIN
@@ -15075,6 +15121,7 @@ impl RuleEnum {
             Self::EslintParityEslintNoDebugger(rule) => rule.run(node, ctx),
             Self::EslintParityEslintRestSpreadSpacing(rule) => rule.run(node, ctx),
             Self::EslintParityEslintReactNoAccessStateInSetstate(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintReactNoArrayIndexKey(rule) => rule.run(node, ctx),
             Self::EslintParityEslintReactNoChildrenCount(rule) => rule.run(node, ctx),
             Self::EslintParityEslintReactNoChildrenForEach(rule) => rule.run(node, ctx),
             Self::EslintParityEslintReactNoChildrenMap(rule) => rule.run(node, ctx),
@@ -15113,6 +15160,7 @@ impl RuleEnum {
             Self::EslintParityEslintReactNoUnusedState(rule) => rule.run(node, ctx),
             Self::EslintParityEslintReactNoUseContext(rule) => rule.run(node, ctx),
             Self::EslintParityEslintReactXNoAccessStateInSetstate(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintReactXNoArrayIndexKey(rule) => rule.run(node, ctx),
             Self::EslintParityEslintReactXNoChildrenCount(rule) => rule.run(node, ctx),
             Self::EslintParityEslintReactXNoChildrenForEach(rule) => rule.run(node, ctx),
             Self::EslintParityEslintReactXNoChildrenMap(rule) => rule.run(node, ctx),
@@ -16065,6 +16113,7 @@ impl RuleEnum {
             Self::EslintParityEslintNoDebugger(rule) => rule.run_once(ctx),
             Self::EslintParityEslintRestSpreadSpacing(rule) => rule.run_once(ctx),
             Self::EslintParityEslintReactNoAccessStateInSetstate(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintReactNoArrayIndexKey(rule) => rule.run_once(ctx),
             Self::EslintParityEslintReactNoChildrenCount(rule) => rule.run_once(ctx),
             Self::EslintParityEslintReactNoChildrenForEach(rule) => rule.run_once(ctx),
             Self::EslintParityEslintReactNoChildrenMap(rule) => rule.run_once(ctx),
@@ -16101,6 +16150,7 @@ impl RuleEnum {
             Self::EslintParityEslintReactNoUnusedState(rule) => rule.run_once(ctx),
             Self::EslintParityEslintReactNoUseContext(rule) => rule.run_once(ctx),
             Self::EslintParityEslintReactXNoAccessStateInSetstate(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintReactXNoArrayIndexKey(rule) => rule.run_once(ctx),
             Self::EslintParityEslintReactXNoChildrenCount(rule) => rule.run_once(ctx),
             Self::EslintParityEslintReactXNoChildrenForEach(rule) => rule.run_once(ctx),
             Self::EslintParityEslintReactXNoChildrenMap(rule) => rule.run_once(ctx),
@@ -17045,6 +17095,7 @@ impl RuleEnum {
             Self::EslintParityEslintNoDebugger(rule) => rule.should_run(ctx),
             Self::EslintParityEslintRestSpreadSpacing(rule) => rule.should_run(ctx),
             Self::EslintParityEslintReactNoAccessStateInSetstate(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintReactNoArrayIndexKey(rule) => rule.should_run(ctx),
             Self::EslintParityEslintReactNoChildrenCount(rule) => rule.should_run(ctx),
             Self::EslintParityEslintReactNoChildrenForEach(rule) => rule.should_run(ctx),
             Self::EslintParityEslintReactNoChildrenMap(rule) => rule.should_run(ctx),
@@ -17089,6 +17140,7 @@ impl RuleEnum {
             Self::EslintParityEslintReactNoUnusedState(rule) => rule.should_run(ctx),
             Self::EslintParityEslintReactNoUseContext(rule) => rule.should_run(ctx),
             Self::EslintParityEslintReactXNoAccessStateInSetstate(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintReactXNoArrayIndexKey(rule) => rule.should_run(ctx),
             Self::EslintParityEslintReactXNoChildrenCount(rule) => rule.should_run(ctx),
             Self::EslintParityEslintReactXNoChildrenForEach(rule) => rule.should_run(ctx),
             Self::EslintParityEslintReactXNoChildrenMap(rule) => rule.should_run(ctx),
@@ -18181,6 +18233,9 @@ impl RuleEnum {
             Self::EslintParityEslintReactNoAccessStateInSetstate(_) => {
                 EslintParityEslintReactNoAccessStateInSetstate::FLAGS
             }
+            Self::EslintParityEslintReactNoArrayIndexKey(_) => {
+                EslintParityEslintReactNoArrayIndexKey::FLAGS
+            }
             Self::EslintParityEslintReactNoChildrenCount(_) => {
                 EslintParityEslintReactNoChildrenCount::FLAGS
             }
@@ -18270,6 +18325,9 @@ impl RuleEnum {
             }
             Self::EslintParityEslintReactXNoAccessStateInSetstate(_) => {
                 EslintParityEslintReactXNoAccessStateInSetstate::FLAGS
+            }
+            Self::EslintParityEslintReactXNoArrayIndexKey(_) => {
+                EslintParityEslintReactXNoArrayIndexKey::FLAGS
             }
             Self::EslintParityEslintReactXNoChildrenCount(_) => {
                 EslintParityEslintReactXNoChildrenCount::FLAGS
@@ -19457,6 +19515,9 @@ impl RuleEnum {
             Self::EslintParityEslintReactNoAccessStateInSetstate(_) => {
                 EslintParityEslintReactNoAccessStateInSetstate::VERSION
             }
+            Self::EslintParityEslintReactNoArrayIndexKey(_) => {
+                EslintParityEslintReactNoArrayIndexKey::VERSION
+            }
             Self::EslintParityEslintReactNoChildrenCount(_) => {
                 EslintParityEslintReactNoChildrenCount::VERSION
             }
@@ -19546,6 +19607,9 @@ impl RuleEnum {
             }
             Self::EslintParityEslintReactXNoAccessStateInSetstate(_) => {
                 EslintParityEslintReactXNoAccessStateInSetstate::VERSION
+            }
+            Self::EslintParityEslintReactXNoArrayIndexKey(_) => {
+                EslintParityEslintReactXNoArrayIndexKey::VERSION
             }
             Self::EslintParityEslintReactXNoChildrenCount(_) => {
                 EslintParityEslintReactXNoChildrenCount::VERSION
@@ -20662,6 +20726,9 @@ impl RuleEnum {
             Self::EslintParityEslintReactNoAccessStateInSetstate(_) => {
                 EslintParityEslintReactNoAccessStateInSetstate::INFO
             }
+            Self::EslintParityEslintReactNoArrayIndexKey(_) => {
+                EslintParityEslintReactNoArrayIndexKey::INFO
+            }
             Self::EslintParityEslintReactNoChildrenCount(_) => {
                 EslintParityEslintReactNoChildrenCount::INFO
             }
@@ -20749,6 +20816,9 @@ impl RuleEnum {
             }
             Self::EslintParityEslintReactXNoAccessStateInSetstate(_) => {
                 EslintParityEslintReactXNoAccessStateInSetstate::INFO
+            }
+            Self::EslintParityEslintReactXNoArrayIndexKey(_) => {
+                EslintParityEslintReactXNoArrayIndexKey::INFO
             }
             Self::EslintParityEslintReactXNoChildrenCount(_) => {
                 EslintParityEslintReactXNoChildrenCount::INFO
@@ -21738,6 +21808,7 @@ impl RuleEnum {
             Self::EslintParityEslintNoDebugger(rule) => rule.types_info(),
             Self::EslintParityEslintRestSpreadSpacing(rule) => rule.types_info(),
             Self::EslintParityEslintReactNoAccessStateInSetstate(rule) => rule.types_info(),
+            Self::EslintParityEslintReactNoArrayIndexKey(rule) => rule.types_info(),
             Self::EslintParityEslintReactNoChildrenCount(rule) => rule.types_info(),
             Self::EslintParityEslintReactNoChildrenForEach(rule) => rule.types_info(),
             Self::EslintParityEslintReactNoChildrenMap(rule) => rule.types_info(),
@@ -21772,6 +21843,7 @@ impl RuleEnum {
             Self::EslintParityEslintReactNoUnusedState(rule) => rule.types_info(),
             Self::EslintParityEslintReactNoUseContext(rule) => rule.types_info(),
             Self::EslintParityEslintReactXNoAccessStateInSetstate(rule) => rule.types_info(),
+            Self::EslintParityEslintReactXNoArrayIndexKey(rule) => rule.types_info(),
             Self::EslintParityEslintReactXNoChildrenCount(rule) => rule.types_info(),
             Self::EslintParityEslintReactXNoChildrenForEach(rule) => rule.types_info(),
             Self::EslintParityEslintReactXNoChildrenMap(rule) => rule.types_info(),
@@ -22703,6 +22775,7 @@ impl RuleEnum {
             Self::EslintParityEslintNoDebugger(rule) => rule.run_info(),
             Self::EslintParityEslintRestSpreadSpacing(rule) => rule.run_info(),
             Self::EslintParityEslintReactNoAccessStateInSetstate(rule) => rule.run_info(),
+            Self::EslintParityEslintReactNoArrayIndexKey(rule) => rule.run_info(),
             Self::EslintParityEslintReactNoChildrenCount(rule) => rule.run_info(),
             Self::EslintParityEslintReactNoChildrenForEach(rule) => rule.run_info(),
             Self::EslintParityEslintReactNoChildrenMap(rule) => rule.run_info(),
@@ -22733,6 +22806,7 @@ impl RuleEnum {
             Self::EslintParityEslintReactNoUnusedState(rule) => rule.run_info(),
             Self::EslintParityEslintReactNoUseContext(rule) => rule.run_info(),
             Self::EslintParityEslintReactXNoAccessStateInSetstate(rule) => rule.run_info(),
+            Self::EslintParityEslintReactXNoArrayIndexKey(rule) => rule.run_info(),
             Self::EslintParityEslintReactXNoChildrenCount(rule) => rule.run_info(),
             Self::EslintParityEslintReactXNoChildrenForEach(rule) => rule.run_info(),
             Self::EslintParityEslintReactXNoChildrenMap(rule) => rule.run_info(),
@@ -23816,6 +23890,9 @@ pub static ESLINT_PARITY_RULES: std::sync::LazyLock<Vec<RuleEnum>> =
             RuleEnum::EslintParityEslintReactNoAccessStateInSetstate(
                 EslintParityEslintReactNoAccessStateInSetstate::default(),
             ),
+            RuleEnum::EslintParityEslintReactNoArrayIndexKey(
+                EslintParityEslintReactNoArrayIndexKey::default(),
+            ),
             RuleEnum::EslintParityEslintReactNoChildrenCount(
                 EslintParityEslintReactNoChildrenCount::default(),
             ),
@@ -23905,6 +23982,9 @@ pub static ESLINT_PARITY_RULES: std::sync::LazyLock<Vec<RuleEnum>> =
             ),
             RuleEnum::EslintParityEslintReactXNoAccessStateInSetstate(
                 EslintParityEslintReactXNoAccessStateInSetstate::default(),
+            ),
+            RuleEnum::EslintParityEslintReactXNoArrayIndexKey(
+                EslintParityEslintReactXNoArrayIndexKey::default(),
             ),
             RuleEnum::EslintParityEslintReactXNoChildrenCount(
                 EslintParityEslintReactXNoChildrenCount::default(),
