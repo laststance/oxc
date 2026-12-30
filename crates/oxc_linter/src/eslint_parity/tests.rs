@@ -1,5 +1,7 @@
 //! Test entry point for ESLint parity rules.
 
+use cow_utils::CowUtils;
+
 use std::path::Path;
 
 use super::{
@@ -16,7 +18,7 @@ use crate::rule::RuleMeta;
 /// `cases/<plugin>/<rule>.jsonl` holds the cases. `tasks/eslint_parity/write-cases.mjs` writes it
 /// from the output of the original, so never edit an expected value by hand.
 pub fn test_recorded_cases<R: RuleMeta>() {
-    let folder = R::PLUGIN.trim_start_matches('@').replace(['/', '-'], "_");
+    let folder = R::PLUGIN.trim_start_matches('@').cow_replace(&['/', '-'][..], "_").into_owned();
     let file = Path::new(env!("CARGO_MANIFEST_DIR"))
         .join("src/eslint_parity/cases")
         .join(&folder)
