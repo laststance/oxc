@@ -9,7 +9,7 @@ use rustc_hash::FxHashMap;
 
 use oxc_allocator::Allocator;
 use oxc_diagnostics::{DiagnosticSender, DiagnosticService, OxcDiagnostic};
-use oxc_parser::{ParseOptions, Parser, config::RuntimeParserConfig};
+use oxc_parser::{ParseOptions, Source, config::RuntimeParserConfig};
 use oxc_semantic::SemanticBuilder;
 use oxc_span::{SourceType, Span};
 use oxc_type_aware::{ConfigError, Request, TypeServices};
@@ -239,15 +239,15 @@ impl TypeAwareLinter {
         source_type: SourceType,
         allocator: &'a Allocator,
     ) -> Option<ContextSubHost<'a>> {
-        let parsed = Parser::new(allocator, text, source_type)
-            .with_options(ParseOptions {
+        let parsed = Source::from_str(text, source_type, allocator).parse_with_config(
+            ParseOptions {
                 parse_regular_expression: true,
                 allow_return_outside_function: true,
                 build_module_record: true,
                 ..ParseOptions::default()
-            })
-            .with_config(RuntimeParserConfig::new(self.linter.needs_tokens()))
-            .parse();
+            },
+            RuntimeParserConfig::new(self.linter.needs_tokens()),
+        );
         if !parsed.diagnostics.is_empty() {
             return None;
         }
@@ -284,7 +284,10 @@ pub const UNPARSED: &str = "unparsed: ";
 fn has_call_of_await(sub_host: &ContextSubHost<'_>, types: &TypeServices) -> bool {
     sub_host.semantic().nodes().iter().any(|node| {
         matches!(node.kind(), oxc_ast::AstKind::AwaitExpression(_))
-            && types.find_ts_node(node.kind()).is_none()
+            // The call can end where an outer `await` ends, so the start has to be the same
+            && types
+                .find_ts_node(node.kind())
+                .is_none_or(|found| types.start_of(found) != oxc_span::GetSpan::span(&node.kind()).start)
     })
 }
 

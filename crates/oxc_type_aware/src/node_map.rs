@@ -29,6 +29,11 @@ impl NodeMap {
         Self { file, by_end }
     }
 
+    /// The node of this kind that ends where the span ends.
+    pub fn get_of_kind(&self, span: Span, kind: Kind) -> Option<P<Node>> {
+        self.find(span, |found| found == kind)
+    }
+
     pub fn get(&self, node: AstKind<'_>) -> Option<P<Node>> {
         // typescript-eslint has no node for parentheses, and maps a chain to its outermost link
         let node = match node {
@@ -84,6 +89,7 @@ pub fn start_of(file: P<SourceFile>, node: P<Node>) -> u32 {
 }
 
 /// Whether typescript-eslint's `convert.js` makes an ESTree node of type `ty` from this kind.
+#[expect(clippy::match_same_arms, reason = "each line of the table names one Oxc node")]
 fn is_made_from(ty: AstType, kind: Kind) -> bool {
     use Kind as K;
     match ty {
