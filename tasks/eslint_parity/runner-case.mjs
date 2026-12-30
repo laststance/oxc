@@ -43,6 +43,7 @@ const globalsFor = (globals = {}) =>
  * @param testCase - A line from `out/expected/`.
  */
 export function toRunnerCase(name, plugin, testCase) {
+  const path = pathFor(testCase);
   return {
     plugin: PLUGIN_NAMES[plugin] ?? plugin,
     rule: testCase.rule,
@@ -52,7 +53,9 @@ export function toRunnerCase(name, plugin, testCase) {
     env: testCase.language.env,
     globals: globalsFor(testCase.language.globals),
     cwd: testCase.cwd ?? join(import.meta.dirname, "originals", name.replace("/", "__")),
-    path: pathFor(testCase),
+    path,
+    // The TypeScript parser reads TypeScript in a `.js` file, Oxc has to be told
+    ...(/typescript/.test(testCase.language.parser ?? "") && /\.[cm]?jsx?$/.test(path) && { typescript: true }),
     cross_module: plugin === "import",
   };
 }
