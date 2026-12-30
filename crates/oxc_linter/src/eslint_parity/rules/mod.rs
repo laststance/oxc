@@ -274,6 +274,7 @@ pub(crate) mod import {
     pub mod no_named_as_default_member;
     pub mod no_named_default;
     pub mod no_named_export;
+    pub mod no_namespace;
     pub mod no_relative_packages;
     pub mod no_restricted_paths;
     pub mod no_unresolved;
@@ -315,6 +316,7 @@ pub(crate) mod import_x {
     pub mod no_named_as_default_member;
     pub mod no_named_default;
     pub mod no_named_export;
+    pub mod no_namespace;
     pub mod no_relative_packages;
     pub mod no_rename_default;
     pub mod no_restricted_paths;
