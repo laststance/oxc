@@ -1,0 +1,13 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+1:11-1:20 Duplicate param 'a'.
+1:17-1:26 Duplicate param 'a'.
+1:11-1:20 Duplicate param 'b'.
+1:17-1:26 Duplicate param 'b'.
+1:17-1:29 Duplicate param 'a'.
+1:17-1:29 Duplicate param 'b'.
+1:17-1:26 Duplicate param 'a'.
+1:11-1:23 Duplicate param 'a'.
+1:11-1:23 Duplicate param 'b'.
+1:11-1:20 Duplicate param 'a'.

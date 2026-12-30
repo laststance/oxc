@@ -10,6 +10,7 @@
 pub use crate::eslint_parity::rules::eslint::no_buffer_constructor::NoBufferConstructor as EslintParityEslintNoBufferConstructor;
 pub use crate::eslint_parity::rules::eslint::no_catch_shadow::NoCatchShadow as EslintParityEslintNoCatchShadow;
 pub use crate::eslint_parity::rules::eslint::no_debugger::NoDebugger as EslintParityEslintNoDebugger;
+pub use crate::eslint_parity::rules::eslint::no_dupe_args::NoDupeArgs as EslintParityEslintNoDupeArgs;
 pub use crate::eslint_parity::rules::eslint::no_negated_in_lhs::NoNegatedInLhs as EslintParityEslintNoNegatedInLhs;
 pub use crate::eslint_parity::rules::eslint::no_new_object::NoNewObject as EslintParityEslintNoNewObject;
 pub use crate::eslint_parity::rules::eslint::no_new_require::NoNewRequire as EslintParityEslintNoNewRequire;
@@ -1824,6 +1825,7 @@ pub enum RuleEnum {
     EslintParityEslintNoBufferConstructor(EslintParityEslintNoBufferConstructor),
     EslintParityEslintNoCatchShadow(EslintParityEslintNoCatchShadow),
     EslintParityEslintNoDebugger(EslintParityEslintNoDebugger),
+    EslintParityEslintNoDupeArgs(EslintParityEslintNoDupeArgs),
     EslintParityEslintNoNegatedInLhs(EslintParityEslintNoNegatedInLhs),
     EslintParityEslintNoNewObject(EslintParityEslintNoNewObject),
     EslintParityEslintNoNewRequire(EslintParityEslintNoNewRequire),
@@ -2728,18 +2730,19 @@ const VUE_VALID_NEXT_TICK_ID: usize = 888usize;
 const ESLINT_PARITY_ESLINT_NO_BUFFER_CONSTRUCTOR_ID: usize = 889usize;
 const ESLINT_PARITY_ESLINT_NO_CATCH_SHADOW_ID: usize = 890usize;
 const ESLINT_PARITY_ESLINT_NO_DEBUGGER_ID: usize = 891usize;
-const ESLINT_PARITY_ESLINT_NO_NEGATED_IN_LHS_ID: usize = 892usize;
-const ESLINT_PARITY_ESLINT_NO_NEW_OBJECT_ID: usize = 893usize;
-const ESLINT_PARITY_ESLINT_NO_NEW_REQUIRE_ID: usize = 894usize;
-const ESLINT_PARITY_ESLINT_NO_NEW_SYMBOL_ID: usize = 895usize;
-const ESLINT_PARITY_ESLINT_NO_OCTAL_ID: usize = 896usize;
-const ESLINT_PARITY_ESLINT_NO_OCTAL_ESCAPE_ID: usize = 897usize;
-const ESLINT_PARITY_ESLINT_NO_PATH_CONCAT_ID: usize = 898usize;
-const ESLINT_PARITY_ESLINT_NO_PROCESS_ENV_ID: usize = 899usize;
-const ESLINT_PARITY_ESLINT_NO_PROCESS_EXIT_ID: usize = 900usize;
-const ESLINT_PARITY_ESLINT_NO_SYNC_ID: usize = 901usize;
-const ESLINT_PARITY_ESLINT_REST_SPREAD_SPACING_ID: usize = 902usize;
-static RULE_NAMES: [&str; 903usize] = [
+const ESLINT_PARITY_ESLINT_NO_DUPE_ARGS_ID: usize = 892usize;
+const ESLINT_PARITY_ESLINT_NO_NEGATED_IN_LHS_ID: usize = 893usize;
+const ESLINT_PARITY_ESLINT_NO_NEW_OBJECT_ID: usize = 894usize;
+const ESLINT_PARITY_ESLINT_NO_NEW_REQUIRE_ID: usize = 895usize;
+const ESLINT_PARITY_ESLINT_NO_NEW_SYMBOL_ID: usize = 896usize;
+const ESLINT_PARITY_ESLINT_NO_OCTAL_ID: usize = 897usize;
+const ESLINT_PARITY_ESLINT_NO_OCTAL_ESCAPE_ID: usize = 898usize;
+const ESLINT_PARITY_ESLINT_NO_PATH_CONCAT_ID: usize = 899usize;
+const ESLINT_PARITY_ESLINT_NO_PROCESS_ENV_ID: usize = 900usize;
+const ESLINT_PARITY_ESLINT_NO_PROCESS_EXIT_ID: usize = 901usize;
+const ESLINT_PARITY_ESLINT_NO_SYNC_ID: usize = 902usize;
+const ESLINT_PARITY_ESLINT_REST_SPREAD_SPACING_ID: usize = 903usize;
+static RULE_NAMES: [&str; 904usize] = [
     ImportConsistentTypeSpecifierStyle::NAME,
     ImportDefault::NAME,
     ImportExport::NAME,
@@ -3632,6 +3635,7 @@ static RULE_NAMES: [&str; 903usize] = [
     EslintParityEslintNoBufferConstructor::NAME,
     EslintParityEslintNoCatchShadow::NAME,
     EslintParityEslintNoDebugger::NAME,
+    EslintParityEslintNoDupeArgs::NAME,
     EslintParityEslintNoNegatedInLhs::NAME,
     EslintParityEslintNoNewObject::NAME,
     EslintParityEslintNoNewRequire::NAME,
@@ -4683,6 +4687,7 @@ impl RuleEnum {
             }
             Self::EslintParityEslintNoCatchShadow(_) => ESLINT_PARITY_ESLINT_NO_CATCH_SHADOW_ID,
             Self::EslintParityEslintNoDebugger(_) => ESLINT_PARITY_ESLINT_NO_DEBUGGER_ID,
+            Self::EslintParityEslintNoDupeArgs(_) => ESLINT_PARITY_ESLINT_NO_DUPE_ARGS_ID,
             Self::EslintParityEslintNoNegatedInLhs(_) => ESLINT_PARITY_ESLINT_NO_NEGATED_IN_LHS_ID,
             Self::EslintParityEslintNoNewObject(_) => ESLINT_PARITY_ESLINT_NO_NEW_OBJECT_ID,
             Self::EslintParityEslintNoNewRequire(_) => ESLINT_PARITY_ESLINT_NO_NEW_REQUIRE_ID,
@@ -5787,6 +5792,7 @@ impl RuleEnum {
             }
             Self::EslintParityEslintNoCatchShadow(_) => EslintParityEslintNoCatchShadow::CATEGORY,
             Self::EslintParityEslintNoDebugger(_) => EslintParityEslintNoDebugger::CATEGORY,
+            Self::EslintParityEslintNoDupeArgs(_) => EslintParityEslintNoDupeArgs::CATEGORY,
             Self::EslintParityEslintNoNegatedInLhs(_) => EslintParityEslintNoNegatedInLhs::CATEGORY,
             Self::EslintParityEslintNoNewObject(_) => EslintParityEslintNoNewObject::CATEGORY,
             Self::EslintParityEslintNoNewRequire(_) => EslintParityEslintNoNewRequire::CATEGORY,
@@ -6821,6 +6827,7 @@ impl RuleEnum {
             }
             Self::EslintParityEslintNoCatchShadow(_) => EslintParityEslintNoCatchShadow::FIX,
             Self::EslintParityEslintNoDebugger(_) => EslintParityEslintNoDebugger::FIX,
+            Self::EslintParityEslintNoDupeArgs(_) => EslintParityEslintNoDupeArgs::FIX,
             Self::EslintParityEslintNoNegatedInLhs(_) => EslintParityEslintNoNegatedInLhs::FIX,
             Self::EslintParityEslintNoNewObject(_) => EslintParityEslintNoNewObject::FIX,
             Self::EslintParityEslintNoNewRequire(_) => EslintParityEslintNoNewRequire::FIX,
@@ -8153,6 +8160,7 @@ impl RuleEnum {
                 EslintParityEslintNoCatchShadow::documentation()
             }
             Self::EslintParityEslintNoDebugger(_) => EslintParityEslintNoDebugger::documentation(),
+            Self::EslintParityEslintNoDupeArgs(_) => EslintParityEslintNoDupeArgs::documentation(),
             Self::EslintParityEslintNoNegatedInLhs(_) => {
                 EslintParityEslintNoNegatedInLhs::documentation()
             }
@@ -10763,6 +10771,10 @@ impl RuleEnum {
                 EslintParityEslintNoDebugger::config_schema(generator)
                     .or_else(|| EslintParityEslintNoDebugger::schema(generator))
             }
+            Self::EslintParityEslintNoDupeArgs(_) => {
+                EslintParityEslintNoDupeArgs::config_schema(generator)
+                    .or_else(|| EslintParityEslintNoDupeArgs::schema(generator))
+            }
             Self::EslintParityEslintNoNegatedInLhs(_) => {
                 EslintParityEslintNoNegatedInLhs::config_schema(generator)
                     .or_else(|| EslintParityEslintNoNegatedInLhs::schema(generator))
@@ -11701,6 +11713,7 @@ impl RuleEnum {
             Self::EslintParityEslintNoBufferConstructor(_) => "eslint",
             Self::EslintParityEslintNoCatchShadow(_) => "eslint",
             Self::EslintParityEslintNoDebugger(_) => "eslint",
+            Self::EslintParityEslintNoDupeArgs(_) => "eslint",
             Self::EslintParityEslintNoNegatedInLhs(_) => "eslint",
             Self::EslintParityEslintNoNewObject(_) => "eslint",
             Self::EslintParityEslintNoNewRequire(_) => "eslint",
@@ -13771,6 +13784,7 @@ impl RuleEnum {
             Self::EslintParityEslintNoBufferConstructor(rule) => rule.run(node, ctx),
             Self::EslintParityEslintNoCatchShadow(rule) => rule.run(node, ctx),
             Self::EslintParityEslintNoDebugger(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintNoDupeArgs(rule) => rule.run(node, ctx),
             Self::EslintParityEslintNoNegatedInLhs(rule) => rule.run(node, ctx),
             Self::EslintParityEslintNoNewObject(rule) => rule.run(node, ctx),
             Self::EslintParityEslintNoNewRequire(rule) => rule.run(node, ctx),
@@ -14691,6 +14705,7 @@ impl RuleEnum {
             Self::EslintParityEslintNoBufferConstructor(rule) => rule.run_once(ctx),
             Self::EslintParityEslintNoCatchShadow(rule) => rule.run_once(ctx),
             Self::EslintParityEslintNoDebugger(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintNoDupeArgs(rule) => rule.run_once(ctx),
             Self::EslintParityEslintNoNegatedInLhs(rule) => rule.run_once(ctx),
             Self::EslintParityEslintNoNewObject(rule) => rule.run_once(ctx),
             Self::EslintParityEslintNoNewRequire(rule) => rule.run_once(ctx),
@@ -15609,6 +15624,7 @@ impl RuleEnum {
             Self::EslintParityEslintNoBufferConstructor(rule) => rule.should_run(ctx),
             Self::EslintParityEslintNoCatchShadow(rule) => rule.should_run(ctx),
             Self::EslintParityEslintNoDebugger(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintNoDupeArgs(rule) => rule.should_run(ctx),
             Self::EslintParityEslintNoNegatedInLhs(rule) => rule.should_run(ctx),
             Self::EslintParityEslintNoNewObject(rule) => rule.should_run(ctx),
             Self::EslintParityEslintNoNewRequire(rule) => rule.should_run(ctx),
@@ -16665,6 +16681,7 @@ impl RuleEnum {
             }
             Self::EslintParityEslintNoCatchShadow(_) => EslintParityEslintNoCatchShadow::FLAGS,
             Self::EslintParityEslintNoDebugger(_) => EslintParityEslintNoDebugger::FLAGS,
+            Self::EslintParityEslintNoDupeArgs(_) => EslintParityEslintNoDupeArgs::FLAGS,
             Self::EslintParityEslintNoNegatedInLhs(_) => EslintParityEslintNoNegatedInLhs::FLAGS,
             Self::EslintParityEslintNoNewObject(_) => EslintParityEslintNoNewObject::FLAGS,
             Self::EslintParityEslintNoNewRequire(_) => EslintParityEslintNoNewRequire::FLAGS,
@@ -17775,6 +17792,7 @@ impl RuleEnum {
             }
             Self::EslintParityEslintNoCatchShadow(_) => EslintParityEslintNoCatchShadow::VERSION,
             Self::EslintParityEslintNoDebugger(_) => EslintParityEslintNoDebugger::VERSION,
+            Self::EslintParityEslintNoDupeArgs(_) => EslintParityEslintNoDupeArgs::VERSION,
             Self::EslintParityEslintNoNegatedInLhs(_) => EslintParityEslintNoNegatedInLhs::VERSION,
             Self::EslintParityEslintNoNewObject(_) => EslintParityEslintNoNewObject::VERSION,
             Self::EslintParityEslintNoNewRequire(_) => EslintParityEslintNoNewRequire::VERSION,
@@ -18814,6 +18832,7 @@ impl RuleEnum {
             }
             Self::EslintParityEslintNoCatchShadow(_) => EslintParityEslintNoCatchShadow::INFO,
             Self::EslintParityEslintNoDebugger(_) => EslintParityEslintNoDebugger::INFO,
+            Self::EslintParityEslintNoDupeArgs(_) => EslintParityEslintNoDupeArgs::INFO,
             Self::EslintParityEslintNoNegatedInLhs(_) => EslintParityEslintNoNegatedInLhs::INFO,
             Self::EslintParityEslintNoNewObject(_) => EslintParityEslintNoNewObject::INFO,
             Self::EslintParityEslintNoNewRequire(_) => EslintParityEslintNoNewRequire::INFO,
@@ -19728,6 +19747,7 @@ impl RuleEnum {
             Self::EslintParityEslintNoBufferConstructor(rule) => rule.types_info(),
             Self::EslintParityEslintNoCatchShadow(rule) => rule.types_info(),
             Self::EslintParityEslintNoDebugger(rule) => rule.types_info(),
+            Self::EslintParityEslintNoDupeArgs(rule) => rule.types_info(),
             Self::EslintParityEslintNoNegatedInLhs(rule) => rule.types_info(),
             Self::EslintParityEslintNoNewObject(rule) => rule.types_info(),
             Self::EslintParityEslintNoNewRequire(rule) => rule.types_info(),
@@ -20635,6 +20655,7 @@ impl RuleEnum {
             Self::EslintParityEslintNoBufferConstructor(rule) => rule.run_info(),
             Self::EslintParityEslintNoCatchShadow(rule) => rule.run_info(),
             Self::EslintParityEslintNoDebugger(rule) => rule.run_info(),
+            Self::EslintParityEslintNoDupeArgs(rule) => rule.run_info(),
             Self::EslintParityEslintNoNegatedInLhs(rule) => rule.run_info(),
             Self::EslintParityEslintNoNewObject(rule) => rule.run_info(),
             Self::EslintParityEslintNoNewRequire(rule) => rule.run_info(),
@@ -21694,6 +21715,7 @@ pub static ESLINT_PARITY_RULES: std::sync::LazyLock<Vec<RuleEnum>> =
             ),
             RuleEnum::EslintParityEslintNoCatchShadow(EslintParityEslintNoCatchShadow::default()),
             RuleEnum::EslintParityEslintNoDebugger(EslintParityEslintNoDebugger::default()),
+            RuleEnum::EslintParityEslintNoDupeArgs(EslintParityEslintNoDupeArgs::default()),
             RuleEnum::EslintParityEslintNoNegatedInLhs(EslintParityEslintNoNegatedInLhs::default()),
             RuleEnum::EslintParityEslintNoNewObject(EslintParityEslintNoNewObject::default()),
             RuleEnum::EslintParityEslintNoNewRequire(EslintParityEslintNoNewRequire::default()),
