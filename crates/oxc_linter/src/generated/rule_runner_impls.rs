@@ -5826,6 +5826,11 @@ impl RuleRunner for crate::eslint_parity::rules::browser_security::no_angular_by
     const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::RunOnce;
 }
 
+impl RuleRunner for crate::eslint_parity::rules::browser_security::no_clickjacking::NoClickjacking {
+    const NODE_TYPES: Option<&AstTypesBitset> = None;
+    const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::RunOnce;
+}
+
 impl RuleRunner
     for crate::eslint_parity::rules::browser_security::no_document_cookie::NoDocumentCookie
 {

@@ -237,6 +237,9 @@ pub struct Variable<'n> {
     /// `None` for a global that no code declares, and for a function's `arguments`.
     symbol: Option<SymbolId>,
     name: &'n str,
+    /// Oxc keeps a block's function and a `var` of the same name in one symbol, ESLint does not.
+    /// This picks the declarations: those of this block, or the ones outside any such block.
+    block: Option<ScopeId>,
 }
 
 /// What ESLint calls `variable.defs[n]`.
@@ -281,19 +284,25 @@ pub fn find_declaring_scope<'n>(
     let mut current = Some(scope);
     while let Some(id) = current {
         passed.push(id);
-        if let Some(symbol) = scoping.get_binding(id, Ident::from(name))
-            // Oxc also binds a sloppy-mode function of a block outside of it, ESLint does not
-            && hoisted_from(ctx, symbol, id).is_none_or(|block| passed.contains(&block))
-        {
-            return Some((Variable { symbol: Some(symbol), name }, Some(id)));
+        if let Some(symbol) = scoping.get_binding(id, Ident::from(name)) {
+            let blocks: SmallVec<Option<ScopeId>, 2> = declarations_of(ctx, symbol)
+                .map(|declaration| hoisted_from(ctx, declaration, id))
+                .collect();
+            // A function of a block that the lookup passed, else what is declared here. Oxc
+            // also binds a sloppy-mode function of a block outside of it, ESLint does not.
+            let block = blocks.iter().flatten().find(|block| passed.contains(block)).copied();
+            if block.is_some() || blocks.contains(&None) {
+                let variable = Variable { symbol: Some(symbol), name, block };
+                return Some((variable, Some(id)));
+            }
         }
         let flags = scoping.scope_flags(id);
         if name == "arguments" && flags.is_function() && !flags.is_arrow() {
-            return Some((Variable { symbol: None, name }, Some(id)));
+            return Some((Variable { symbol: None, name, block: None }, Some(id)));
         }
         current = scoping.scope_parent_id(id);
     }
-    ctx.is_global_defined(name).then_some((Variable { symbol: None, name }, None))
+    ctx.is_global_defined(name).then_some((Variable { symbol: None, name, block: None }, None))
 }
 
 /// Looks `name` up from `scope` outwards.
@@ -305,9 +314,18 @@ pub fn find_variable<'n>(
     find_declaring_scope(ctx, scope, name).map(|(variable, _)| variable)
 }
 
+/// Every node that declares a symbol.
+fn declarations_of<'c>(
+    ctx: &'c LintContext<'_>,
+    symbol: SymbolId,
+) -> impl Iterator<Item = NodeId> + 'c {
+    let redeclarations = ctx.scoping().symbol_redeclarations(symbol);
+    let only = redeclarations.is_empty().then(|| ctx.scoping().symbol_declaration(symbol));
+    only.into_iter().chain(redeclarations.iter().map(|redeclaration| redeclaration.declaration))
+}
+
 /// The block that holds a function declaration, if Oxc bound its name further out than that.
-fn hoisted_from(ctx: &LintContext<'_>, symbol: SymbolId, found_in: ScopeId) -> Option<ScopeId> {
-    let declaration = ctx.scoping().symbol_declaration(symbol);
+fn hoisted_from(ctx: &LintContext<'_>, declaration: NodeId, found_in: ScopeId) -> Option<ScopeId> {
     let AstKind::Function(function) = ctx.nodes().kind(declaration) else { return None };
     if !function.is_declaration() {
         return None;
@@ -328,11 +346,10 @@ impl Variable<'_> {
     /// The nodes that declare this variable.
     fn declarations(&self, ctx: &LintContext<'_>) -> Vec<NodeId> {
         let Some(symbol) = self.symbol else { return Vec::new() };
-        let redeclarations = ctx.scoping().symbol_redeclarations(symbol);
-        if redeclarations.is_empty() {
-            return vec![ctx.scoping().symbol_declaration(symbol)];
-        }
-        redeclarations.iter().map(|redeclaration| redeclaration.declaration).collect()
+        let bound_in = ctx.scoping().symbol_scope_id(symbol);
+        declarations_of(ctx, symbol)
+            .filter(|declaration| hoisted_from(ctx, *declaration, bound_in) == self.block)
+            .collect()
     }
 
     /// The Oxc symbol, which tells two variables apart. A global has none.
@@ -1082,6 +1099,13 @@ fn is_kebab_or_camel(name: &str, kebab: &str) -> bool {
         rest = after;
     }
     rest.is_empty()
+}
+
+/// Whether a lowercase name is a directive that limits what the page may load.
+pub fn is_fetch_directive_name(name: &str) -> bool {
+    CSP_FETCH_DIRECTIVES
+        .iter()
+        .any(|kebab| name == *kebab || name == kebab.cow_replace('-', "").as_ref())
 }
 
 pub fn is_csp_directive_name(name: &str) -> bool {
@@ -1852,4 +1876,231 @@ pub fn is_in_scheme_prefix_table(ctx: &LintContext<'_>, node_id: NodeId) -> bool
 /// The range that ESTree gives a `TemplateElement`, with its backtick, `}` or `${`.
 pub fn template_element_span(element: &TemplateElement<'_>) -> Span {
     Span::new(element.span.start - 1, element.span.end + if element.tail { 1 } else { 2 })
+}
+
+// ----- Constant tables, which the header rules and `no-clickjacking` read -----
+
+/// `array.elements[String(index.value)]` for a literal index of an array literal.
+pub fn element_at<'a>(
+    array: &'a ArrayExpression<'a>,
+    index: &Expression<'a>,
+) -> Option<&'a Expression<'a>> {
+    let key = match index {
+        Expression::NumericLiteral(number) => number.value.to_js_string(),
+        Expression::StringLiteral(text) => js_text(text.value).into_owned(),
+        // `values[0n]` reads the first element
+        Expression::BigIntLiteral(number) => number.value.as_str().to_string(),
+        _ => return None,
+    };
+    let position: usize = key.parse().ok()?;
+    if position.to_string() != key {
+        return None;
+    }
+    array.elements.get(position)?.as_expression().map(Expression::without_parentheses)
+}
+
+/// The array literal that the expression stands for, through variables and other tables.
+///
+/// @param `seen` - Nodes already followed, which stops cycles.
+pub fn fold_to_array<'a>(
+    ctx: &LintContext<'a>,
+    expression: &'a Expression<'a>,
+    seen: &mut SmallVec<NodeId, 8>,
+) -> Option<&'a ArrayExpression<'a>> {
+    let expression = expression.without_parentheses();
+    if seen.contains(&expression.node_id()) {
+        return None;
+    }
+    seen.push(expression.node_id());
+    match expression {
+        Expression::ArrayExpression(array) => Some(array),
+        Expression::Identifier(name) => fold_to_array(ctx, resolve_initializer(ctx, name)?, seen),
+        _ => fold_to_array(ctx, table_element(ctx, expression, seen)?, seen),
+    }
+}
+
+/// The element that `table[0]` reads.
+pub fn table_element<'a>(
+    ctx: &LintContext<'a>,
+    expression: &'a Expression<'a>,
+    seen: &mut SmallVec<NodeId, 8>,
+) -> Option<&'a Expression<'a>> {
+    let member = Member::of(expression)?;
+    let MemberKey::Computed(index) = member.key else { return None };
+    element_at(fold_to_array(ctx, member.object, seen)?, index)
+}
+
+// ----- `security/security-utils.js` of the devkit, as far as `createSafetyChecker` needs it -----
+
+/// Whether the devkit's safety checker accepts a node: it has a comment such as `@safe`, or it
+/// sits in a call that looks like a database client.
+///
+/// @param `annotations` - Comment words from the config, besides the usual ones.
+pub fn is_input_safe(ctx: &LintContext<'_>, node_id: NodeId, annotations: &[String]) -> bool {
+    has_safe_annotation(ctx, node_id, annotations) || is_in_orm_call(ctx, node_id)
+}
+
+/// The comments that have no token between them and `start`.
+fn comments_before<'a>(ctx: &LintContext<'a>, start: u32) -> impl Iterator<Item = &'a str> {
+    let source = ctx.source_text();
+    let comments = ctx.semantic().comments();
+    let mut index = comments.partition_point(|comment| comment.span.end <= start);
+    let mut at = start as usize;
+    std::iter::from_fn(move || {
+        let comment = comments.get(index.checked_sub(1)?)?;
+        if !source[comment.span.end as usize..at].chars().all(is_whitespace) {
+            return None;
+        }
+        index -= 1;
+        at = comment.span.start as usize;
+        Some(comment.content_span().source_text(source))
+    })
+}
+
+fn has_safe_annotation(ctx: &LintContext<'_>, node_id: NodeId, annotations: &[String]) -> bool {
+    let has_annotation = |comment: &str| {
+        let comment = comment.cow_to_lowercase();
+        // `@safe` also matches the longer words of the devkit's list
+        [
+            "@safe",
+            "@validated",
+            "@sanitized",
+            "@trusted",
+            "@escaped",
+            "@clean",
+            "@verified",
+            "@timing-safe",
+        ]
+        .iter()
+        .any(|annotation| comment.contains(annotation))
+            || annotations
+                .iter()
+                .any(|annotation| comment.contains(annotation.cow_to_lowercase().as_ref()))
+    };
+    let mut current = node_id;
+    loop {
+        let node = ctx.nodes().get_node(current);
+        // ESLint's `Program` spans the whole file, so no comment stands before it
+        if matches!(node.kind(), AstKind::Program(_)) {
+            return false;
+        }
+        if comments_before(ctx, node.kind().span().start).any(has_annotation) {
+            return true;
+        }
+        if matches!(
+            node.kind(),
+            AstKind::Function(_)
+                | AstKind::ArrowFunctionExpression(_)
+                | AstKind::MethodDefinition(_)
+        ) {
+            return false;
+        }
+        current = es_parent(ctx, current).id();
+    }
+}
+
+/// Whether a call around the node is, by its text or name, a database query.
+fn is_in_orm_call(ctx: &LintContext<'_>, node_id: NodeId) -> bool {
+    let mut current = node_id;
+    loop {
+        let node = ctx.nodes().get_node(current);
+        if let AstKind::CallExpression(call) = node.kind()
+            && (has_orm_pattern(ctx.source_range(call.span)) || is_orm_receiver(&call.callee))
+        {
+            return true;
+        }
+        if matches!(node.kind(), AstKind::Program(_)) {
+            return false;
+        }
+        current = es_parent(ctx, current).id();
+    }
+}
+
+fn has_orm_pattern(text: &str) -> bool {
+    [
+        "prisma.",
+        ".findUnique(",
+        ".findFirst(",
+        ".findMany(",
+        ".create(",
+        ".createMany(",
+        ".update(",
+        ".updateMany(",
+        ".upsert(",
+        ".delete(",
+        ".deleteMany(",
+        ".aggregate(",
+        ".groupBy(",
+        ".count(",
+        ".createQueryBuilder(",
+        ".getRepository(",
+        ".find(",
+        ".findOne(",
+        ".findOneBy(",
+        ".save(",
+        ".remove(",
+        ".softDelete(",
+        "Model.findAll",
+        "Model.findOne",
+        "Model.findByPk",
+        "Model.create",
+        "Model.update",
+        "Model.destroy",
+        ".where(",
+        ".andWhere(",
+        ".orWhere(",
+        ".whereIn(",
+        ".whereNotIn(",
+        ".whereBetween(",
+        ".insert(",
+        ".returning(",
+        ".findById(",
+        ".findByIdAndUpdate(",
+        ".findByIdAndDelete(",
+        ".find({",
+        ".findOne({",
+        ".updateOne({",
+        ".updateMany({",
+        ".deleteOne({",
+        ".deleteMany({",
+    ]
+    .iter()
+    .any(|pattern| text.contains(pattern))
+}
+
+/// Whether the dotted path of the callee starts with `prisma`, `db` and their like.
+fn is_orm_receiver<'a>(callee: &'a Expression<'a>) -> bool {
+    let Some(member) = Member::of(callee) else { return false };
+    let mut parts = Vec::new();
+    let mut current = member;
+    let root = loop {
+        match current.key {
+            MemberKey::Identifier(name) => parts.push(name),
+            // A computed name counts too
+            MemberKey::Computed(key) => parts.extend(identifier(key).map(|key| key.name.as_str())),
+            MemberKey::Private(_) => {}
+        }
+        match Member::of(current.object) {
+            Some(object) => current = object,
+            None => break current.object,
+        }
+    };
+    parts.extend(identifier(root).map(|root| root.name.as_str()));
+    parts.reverse();
+    let path = parts.join(".");
+    let path = path.cow_to_lowercase();
+    ["prisma", "sequelize", "knex", "db", "repository", "model"]
+        .iter()
+        .any(|orm| path.starts_with(orm))
+}
+
+/// The directives of a policy text, each with its lowercase name and its sources.
+pub fn parse_policy(text: &str) -> Vec<(String, Vec<&str>)> {
+    text.split(';')
+        .filter_map(|segment| {
+            let mut tokens = split_whitespace(segment);
+            let name = tokens.next().filter(|name| is_csp_directive_name(name))?;
+            Some((name.cow_to_lowercase().into_owned(), tokens.collect()))
+        })
+        .collect()
 }
