@@ -7,7 +7,7 @@ use serde_json::Value;
 
 use oxc_ast::{
     AstKind,
-    ast::{JSXAttribute, JSXAttributeItem, JSXAttributeName},
+    ast::{JSXAttribute, JSXAttributeItem},
 };
 use oxc_diagnostics::OxcDiagnostic;
 use oxc_macros::declare_oxc_lint;
@@ -18,7 +18,7 @@ use crate::{
     context::LintContext,
     eslint_parity::{
         SourceCode,
-        utils::{react::compare_utf16, react_collation::locale_compare},
+        utils::{jsx_a11y::attribute_name, react::compare_utf16, react_collation::locale_compare},
     },
     rule::{DefaultRuleConfig, Rule},
 };
@@ -105,16 +105,6 @@ struct Prop {
     name: String,
     has_value: bool,
     is_multiline: bool,
-}
-
-/// `propName` of `jsx-ast-utils`.
-fn prop_name(attribute: &JSXAttribute) -> String {
-    match &attribute.name {
-        JSXAttributeName::Identifier(identifier) => identifier.name.to_string(),
-        JSXAttributeName::NamespacedName(name) => {
-            format!("{}:{}", name.namespace.name, name.name.name)
-        }
-    }
 }
 
 /// `isCallbackPropName`: `/^on[A-Z]/`.
@@ -317,7 +307,7 @@ fn prop(attribute: &JSXAttribute, index: usize, source_code: &SourceCode) -> Pro
         index,
         span,
         name_span: attribute.name.span(),
-        name: prop_name(attribute),
+        name: attribute_name(&attribute.name).into_owned(),
         has_value: attribute.value.is_some(),
         is_multiline: !source_code.is_same_line(span.start, span.end),
     }
