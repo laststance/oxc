@@ -211,6 +211,12 @@ impl<'a> LintContext<'a> {
         &self.parent.file_path
     }
 
+    /// Folder that the linter runs in, like `context.cwd` and `process.cwd()` in ESLint.
+    #[inline]
+    pub fn cwd(&self) -> &Path {
+        self.parent.cwd()
+    }
+
     /// Extension of the file currently being linted, without the leading dot.
     #[inline]
     pub fn file_extension(&self) -> Option<&OsStr> {

@@ -121,10 +121,10 @@ fn send(
 
 impl TypeAwareLinter {
     /// Returns `None` if no rule of the config reads types.
-    pub fn new(options: LintOptions, config: &ConfigStore) -> Option<Self> {
+    pub fn new(options: LintOptions, config: &ConfigStore, cwd: &Path) -> Option<Self> {
         config
             .has_rule_with(RuleFlags::NEEDS_TYPES)
-            .then(|| Self { linter: Linter::new(options, config.clone(), None) })
+            .then(|| Self { linter: Linter::new(options, config.clone(), None).with_cwd(cwd) })
     }
 
     /// Starts to lint `files` on another thread, so the regular pass can run at the same time.

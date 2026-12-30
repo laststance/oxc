@@ -5,6 +5,7 @@
  */
 import { readFileSync, realpathSync } from "node:fs";
 import { basename, join } from "node:path";
+import { FILES_ROOT, filesFolderOf } from "./case-files.mjs";
 
 /** Folder that a case with a mocked file runs in. Originals name it in their messages. */
 export const MOCK_CWD = "/project";
@@ -31,6 +32,7 @@ export const isFlow = ({ code, language }) => /@flow/.test(code) || /hermes/.tes
 const PLUGIN_NAMES = {
   browser_security: "browser-security",
   eslint_react: "@eslint-react",
+  import_x: "import-x",
   jsx_a11y: "jsx-a11y",
   laststance_react_next: "@laststance/react-next",
   react_you_might_not_need_an_effect: "react-you-might-not-need-an-effect",
@@ -69,13 +71,15 @@ const globalsFor = (globals = {}) =>
  * Some originals change behavior with `languageOptions`, which Oxc does not have.
  * Without this the Rust rule would be compared with a setup that it was never told about.
  */
-function settingsFor({ settings, mockedFile, language: { ecmaVersion, globalReturn } }) {
+function settingsFor({ settings, mockedFile, resolved, hidesPackageJson, language: { ecmaVersion, globalReturn } }, readsFiles) {
   const languageOptions = {
     ...(typeof ecmaVersion === "number" && { ecmaVersion }),
     // Both this and `sourceType: "commonjs"` run as `.cjs`, but no-invalid-this tells them apart
     ...(globalReturn && { parserOptions: { ecmaFeatures: { globalReturn } } }),
   };
   const known = Object.keys(languageOptions).length > 0 ? { ...settings, languageOptions } : settings;
+  // Relative paths in options start at the folder that ESLint runs in. The runner stays in one folder
+  if (readsFiles) return { ...known, eslintParityCase: { cwd: FILES_ROOT, resolved, hidesPackageJson } };
   // A Rust rule that reads a file takes this instead, in the builds that run cases
   return mockedFile === undefined ? known : { ...known, eslintParityCase: { cwd: MOCK_CWD, mockedFile } };
 }
@@ -89,20 +93,24 @@ export function toRunnerCase(name, plugin, testCase) {
   const path = pathFor(testCase);
   const root = typedRootOf(testCase);
   const { project } = testCase.language.parserOptions ?? {};
+  const readsFiles = filesFolderOf(name) !== undefined;
+  // Babel reads Flow types in imports, and TypeScript writes most of them the same way
+  const holdsTypes = readsFiles && /babel/.test(testCase.language.parser ?? "") && /\b(type|interface)\b/.test(testCase.code);
   return {
     plugin: PLUGIN_NAMES[plugin] ?? plugin,
     rule: testCase.rule,
     code: testCase.code,
     options: testCase.options,
-    settings: settingsFor(testCase),
+    settings: settingsFor(testCase, readsFiles),
     env: testCase.language.env,
     globals: globalsFor(testCase.language.globals),
     cwd: testCase.cwd ?? join(import.meta.dirname, "originals", name.replace("/", "__")),
     path,
     // The TypeScript parser reads TypeScript in a `.js` file, Oxc has to be told
-    ...((/typescript/.test(testCase.language.parser ?? "") || testCase.expected?.typescript) && /\.[cm]?jsx?$/.test(path) && { typescript: true }),
+    ...((/typescript/.test(testCase.language.parser ?? "") || testCase.expected?.typescript || holdsTypes) && /\.[cm]?jsx?$/.test(path) && { typescript: true }),
     ...(testCase.language.sourceType === "script" && { script: true }),
-    cross_module: plugin === "import",
+    ...(readsFiles && { files: name }),
+    cross_module: plugin.startsWith("import"),
     ...(root && { typed: { root, tsconfig: typeof project === "string" ? basename(project) : "tsconfig.json" } }),
   };
 }

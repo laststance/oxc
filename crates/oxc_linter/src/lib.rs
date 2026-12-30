@@ -10,7 +10,7 @@
     reason = "Replacing TryFrom<&str> would break existing callers of the linter API"
 )]
 
-use std::{path::Path, rc::Rc};
+use std::{path::Path, rc::Rc, sync::Arc};
 
 use oxc_allocator::{Allocator, AllocatorPool};
 use oxc_ast::ast_kind::AST_TYPE_MAX;
@@ -283,6 +283,8 @@ pub struct Linter {
     config: ConfigStore,
     external_linter: Option<ExternalLinter>,
     workspace_uri: Option<Box<str>>,
+    /// Folder that relative paths in rules start from.
+    cwd: Option<Arc<Path>>,
     /// Cached because every file asks for it.
     needs_tokens: bool,
 }
@@ -294,12 +296,19 @@ impl Linter {
         external_linter: Option<ExternalLinter>,
     ) -> Self {
         let needs_tokens = external_linter.is_some() || config.needs_tokens();
-        Self { options, config, external_linter, workspace_uri: None, needs_tokens }
+        Self { options, config, external_linter, workspace_uri: None, cwd: None, needs_tokens }
     }
 
     #[must_use]
     pub fn with_workspace_uri(mut self, workspace_uri: Option<&str>) -> Self {
         self.workspace_uri = workspace_uri.map(Box::from);
+        self
+    }
+
+    /// Sets the folder that rules get from `ctx.cwd()`. `Runtime::new` calls it for each run.
+    #[must_use]
+    pub(crate) fn with_cwd(mut self, cwd: &Path) -> Self {
+        self.cwd = Some(Arc::from(cwd));
         self
     }
 
@@ -379,9 +388,10 @@ impl Linter {
         let mut timing_recorder = TIMINGS.then(|| RuleTimingRecorder::with_capacity(rules.len()));
 
         let mut host = ContextHost::new(path, context_sub_hosts, allocator, self.options, config)
-            .with_react_compiler_env_options(react_compiler_env_options);
+            .with_react_compiler_env_options(react_compiler_env_options)
+            .with_cwd(self.cwd.clone());
         if self.options.fix.is_some() && !self.options.with_ignore_fixes {
-            host.automatic_fix_rules = Some(std::sync::Arc::clone(&rules));
+            host.automatic_fix_rules = Some(Arc::clone(&rules));
         }
         let mut ctx_host = Rc::new(host);
 
@@ -564,7 +574,8 @@ impl Linter {
     ) -> Vec<Message> {
         let ResolvedLinterState { rules, config, .. } = self.config.resolve(path);
         let host = ContextHost::new(path, vec![sub_host], allocator, self.options, config)
-            .with_types(types);
+            .with_types(types)
+            .with_cwd(self.cwd.clone());
         let host = Rc::new(host);
         let rules = rules
             .iter()
