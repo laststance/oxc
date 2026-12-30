@@ -20,8 +20,8 @@ use crate::{
     AstNode,
     context::LintContext,
     eslint_parity::utils::{
-        eslint_react_dom_static_value::{static_value, to_string},
         estree_nodes,
+        static_value::{static_value, to_string},
         typescript_a::{is_assignee, static_member_value},
     },
     rule::{DefaultRuleConfig, Rule},

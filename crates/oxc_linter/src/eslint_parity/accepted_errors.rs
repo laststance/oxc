@@ -30,18 +30,34 @@ const CODES: [&str; 24] = [
     "17000", // a JSX attribute with an empty expression
 ];
 
-/// How the messages without a code start and end.
-const MESSAGES: [(&str, &str); 10] = [
-    ("Identifier `", "has already been declared"),
-    ("Private field '", "must be declared in an enclosing class"),
-    ("Private identifier '", "is not allowed outside class bodies"),
-    ("Multiple constructor implementations", ""),
-    ("Enum member must have initializer", ""),
-    ("A 'get' accessor must not have any formal parameters", ""),
-    ("Getters and setters must have an implementation", ""),
-    ("Missing initializer in const declaration", ""),
-    ("Augmentations for the global scope should have", ""),
-    ("A rest parameter must be last in a parameter list", ""),
+/// Parts of messages that name such an error, for the ones without a code or with one that this list
+/// cannot take as a whole.
+const MESSAGES: [&str; 25] = [
+    "' modifier cannot be used with '",
+    "' modifier cannot be used with a private identifier",
+    "'!' at the end of a type is not valid TypeScript syntax",
+    "'export statement' declaration can only be used at the top level of a module",
+    "'infer' declarations are only permitted in the 'extends' clause",
+    "A 'get' accessor must not have any formal parameters",
+    "A rest parameter must be last in a parameter list",
+    "A type predicate is only allowed in return type position",
+    "An accessibility modifier cannot be used with a private identifier",
+    "Augmentations for the global scope should have",
+    "Cannot assign to this expression",
+    "Constructor can't have get/set modifier",
+    "Enum member must have initializer",
+    "Getters and setters must have an implementation",
+    "Global module exports may only appear at top level",
+    "Import declarations in a namespace cannot reference a module",
+    "Missing initializer in const declaration",
+    "Multiple constructor implementations are not allowed",
+    "Static and instance elements cannot share the same private name",
+    "The operand of a 'delete' operator cannot be a private identifier",
+    "Type annotation cannot appear on a constructor declaration",
+    "expression is only allowed in a generator body",
+    "is not allowed in property names",
+    "is not allowed outside class bodies",
+    "must be declared in an enclosing class",
 ];
 
 /// Whether ESLint lints a TypeScript file in spite of this error.
@@ -51,10 +67,14 @@ const MESSAGES: [(&str, &str); 10] = [
 /// `no-dupe-class-members` and `no-redeclare` could never report in a TypeScript file. The linter
 /// asks for each error of a file that the parser read to the end.
 pub fn is_accepted_by_typescript_eslint(error: &OxcDiagnostic) -> bool {
-    match (&error.code.scope, &error.code.number) {
-        (Some(scope), Some(number)) if scope == "TS" => CODES.contains(&&**number),
-        _ => MESSAGES
-            .iter()
-            .any(|(start, end)| error.message.starts_with(start) && error.message.ends_with(end)),
+    if let (Some(scope), Some(number)) = (&error.code.scope, &error.code.number)
+        && scope == "TS"
+        && CODES.contains(&&**number)
+    {
+        return true;
     }
+    let message = &error.message;
+    // A label can be declared twice as well, with nearly the same text
+    (message.starts_with("Identifier `") && message.ends_with("has already been declared"))
+        || MESSAGES.iter().any(|part| message.contains(part))
 }

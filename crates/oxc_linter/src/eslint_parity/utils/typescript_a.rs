@@ -18,8 +18,8 @@ use oxc_syntax::{
 use crate::context::LintContext;
 
 use super::{
-    eslint_react_dom_static_value::{static_value, to_string},
     estree_nodes,
+    static_value::{static_value, to_string},
 };
 
 /// Whitespace, punctuation and symbols in the order of `Intl.Collator('en')`. The characters of one

@@ -14,11 +14,14 @@ use oxc_str::CompactStr;
 use crate::{
     AstNode,
     context::{ContextHost, LintContext},
-    eslint_parity::utils::{
-        browser_security_b::{Member, is_js_space, is_test_file},
-        browser_security_b_navigation::{
-            Seen, is_guarded_destination, is_location_member, is_location_target,
-            is_steerable_url_value, proves_safe_destination, static_key,
+    eslint_parity::{
+        source_code::is_whitespace,
+        utils::{
+            browser_security_b::{Member, is_test_file},
+            browser_security_b_navigation::{
+                Seen, is_guarded_destination, is_location_member, is_location_target,
+                is_steerable_url_value, proves_safe_destination, static_key,
+            },
         },
     },
     rule::{DefaultRuleConfig, Rule},
@@ -72,7 +75,7 @@ declare_oxc_lint!(
 
 /// The code of an expression without white space, so two spellings of one object match.
 fn squashed(span: Span, ctx: &LintContext<'_>) -> String {
-    ctx.source_range(span).chars().filter(|char| !is_js_space(*char)).collect()
+    ctx.source_range(span).chars().filter(|char| !is_whitespace(*char)).collect()
 }
 
 /// Whether the target is the `href` of the object being navigated, which only reloads.

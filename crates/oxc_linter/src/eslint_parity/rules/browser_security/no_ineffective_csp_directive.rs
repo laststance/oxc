@@ -10,7 +10,10 @@ use crate::{
     context::LintContext,
     eslint_parity::{
         source_code::is_whitespace,
-        utils::browser_security_a::{Member, identifier, js_trim, literal_value, static_string},
+        utils::{
+            browser_security_a::{Member, identifier, static_string},
+            js_text::{js_trim, literal_value},
+        },
     },
     rule::Rule,
 };
@@ -128,7 +131,7 @@ fn check_meta<'a>(ctx: &LintContext<'a>, element: &'a JSXOpeningElement<'a>) {
         let JSXAttributeName::Identifier(name) = &attribute.name else { continue };
         let value = match &attribute.value {
             Some(JSXAttributeValue::StringLiteral(literal)) => {
-                Some((literal_value(ctx, literal.node_id(), literal), literal.span))
+                Some((literal_value(literal, ctx), literal.span))
             }
             Some(JSXAttributeValue::ExpressionContainer(container)) => {
                 container.expression.as_expression().and_then(|expression| {

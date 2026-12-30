@@ -4,9 +4,8 @@
 //! The originals read ESTree. Oxc keeps parentheses and some wrappers as nodes of their own, so
 //! the helpers here hide them.
 
-use std::{borrow::Cow, cell::RefCell, cmp::Ordering, sync::OnceLock};
+use std::{borrow::Cow, cmp::Ordering, sync::OnceLock};
 
-use oxc_allocator::Allocator;
 use oxc_ast::{
     AstKind,
     ast::{
@@ -19,11 +18,16 @@ use oxc_ast::{
 };
 use oxc_semantic::{AstNode, NodeId, SymbolId};
 use oxc_span::{GetSpan, Span};
-use oxc_str::{Ident, JSStrBuilder};
-use oxc_syntax::xml_entities::decode_entities;
+use oxc_str::Ident;
 
-use super::eslint_react_dom_static_value::{Value, static_value};
-use crate::{context::LintContext, eslint_parity::source_code::is_whitespace};
+use super::static_value::{Value, static_value};
+use crate::{
+    context::LintContext,
+    eslint_parity::{
+        source_code::is_whitespace,
+        utils::js_text::{jsx_attribute_text, jsx_child_text},
+    },
+};
 
 /// Strips parentheses, type assertions and optional chain wrappers.
 ///
@@ -238,11 +242,6 @@ pub fn import_source<'c>(ctx: &'c LintContext) -> &'c str {
     react_x_setting(ctx, "importSource").unwrap_or("react")
 }
 
-/// The setting that names more `useRef`-like hooks. `is_ref_hook_call` reads it.
-pub fn additional_ref_hooks<'c>(ctx: &'c LintContext) -> Option<&'c str> {
-    react_x_setting(ctx, "additionalRefHooks")
-}
-
 /// The version of the `react` package that the current folder resolves, like Node does.
 fn detected_react_version() -> &'static str {
     static VERSION: OnceLock<String> = OnceLock::new();
@@ -320,19 +319,6 @@ pub fn is_react_at_least(ctx: &LintContext, minimum: &str) -> Option<bool> {
 /// Whether the React version is `maximum` or earlier.
 pub fn is_react_at_most(ctx: &LintContext, maximum: &str) -> Option<bool> {
     compare_versions(react_version(ctx), maximum).map(Ordering::is_le)
-}
-
-/// Decodes HTML entities, which ESTree does for JSX text and attribute strings.
-pub fn decode_jsx(raw: &str) -> Cow<'_, str> {
-    if !raw.contains('&') {
-        return Cow::Borrowed(raw);
-    }
-    let allocator = Allocator::default();
-    let mut decoded = None;
-    decode_entities(raw, &mut decoded, raw.len(), &allocator);
-    decoded.map_or(Cow::Borrowed(raw), |builder| {
-        Cow::Owned(JSStrBuilder::into_js_str(builder).display().to_string())
-    })
 }
 
 /// The name of an element as ESTree's `JSXIdentifier`, or `None` for `a:b` and `a.b`.
@@ -424,7 +410,7 @@ pub fn attribute_static_value<'a>(
     match &attribute.value {
         None => Some(Value::Boolean(true)),
         Some(JSXAttributeValue::StringLiteral(literal)) => {
-            Some(Value::String(decode_jsx(&literal.value.display().to_string()).into_owned()))
+            Some(Value::String(jsx_attribute_text(literal, ctx).into_owned()))
         }
         Some(JSXAttributeValue::ExpressionContainer(container)) => {
             static_value(container.expression.as_expression()?, ctx)
@@ -492,9 +478,9 @@ pub fn collapse_multiline_text(text: &str) -> Option<String> {
 }
 
 /// Whether a child is only the line breaks and indentation between tags.
-pub fn is_padding_whitespace(child: &JSXChild) -> bool {
+pub fn is_padding_whitespace(child: &JSXChild, ctx: &LintContext) -> bool {
     let JSXChild::Text(text) = child else { return false };
-    let value = decode_jsx(text.value.as_str());
+    let value = jsx_child_text(text, ctx);
     value.contains(['\r', '\n']) && collapse_multiline_text(&value).is_none()
 }
 
@@ -513,8 +499,8 @@ pub fn is_empty_expression_container(child: &JSXChild) -> bool {
 }
 
 /// Whether a child counts as content that `dangerouslySetInnerHTML` would fight with.
-pub fn is_child_content(child: &JSXChild) -> bool {
-    !is_padding_whitespace(child) && !is_empty_expression_container(child)
+pub fn is_child_content(child: &JSXChild, ctx: &LintContext) -> bool {
+    !is_padding_whitespace(child, ctx) && !is_empty_expression_container(child)
 }
 
 /// Whether a child renders something. Unlike [`is_child_content`], spaces and `{""}` do not.
@@ -825,39 +811,6 @@ pub fn resolve_definition<'a>(
 pub fn resolve_value<'a>(ctx: &LintContext<'a>, name: &str, at: NodeId) -> Option<AstKind<'a>> {
     let Variable::Declared(symbol) = find_variable(ctx, name, at)? else { return None };
     resolve_definition(ctx, symbol, Definition::First, Projection::Value)
-}
-
-/// Whether a call creates a ref, by the `useRef` name or the `additionalRefHooks` setting.
-pub fn is_ref_hook_call<'a>(ctx: &LintContext<'a>, call: &'a CallExpression<'a>) -> bool {
-    let Some(name) = callee_name(call) else { return false };
-    name == "useRef"
-        || additional_ref_hooks(ctx).is_some_and(|pattern| matches_hook_setting(pattern, name))
-}
-
-/// Matches a setting that is either a `/pattern/flags` or an exact name.
-fn matches_hook_setting(setting: &str, name: &str) -> bool {
-    thread_local! {
-        // Every call asks, and a setting rarely changes between files
-        static COMPILED: RefCell<Option<(String, Option<lazy_regex::Regex>)>> =
-            const { RefCell::new(None) };
-    }
-    let form = lazy_regex::regex!(r"^/(.+)/([A-Za-z]*)$");
-    let Some(parts) = form.captures(setting) else { return setting == name };
-    COMPILED.with_borrow_mut(|compiled| {
-        if compiled.as_ref().is_none_or(|(known, _)| known != setting) {
-            let flags: String = parts[2].chars().filter(|flag| "ims".contains(*flag)).collect();
-            let pattern = if flags.is_empty() {
-                parts[1].to_string()
-            } else {
-                format!("(?{flags}){}", &parts[1])
-            };
-            *compiled = Some((setting.to_string(), lazy_regex::Regex::new(&pattern).ok()));
-        }
-        compiled
-            .as_ref()
-            .and_then(|(_, regex)| regex.as_ref())
-            .is_some_and(|regex| regex.is_match(name))
-    })
 }
 
 /// A property key that reads as a name: `a`, `"a"` or `["a"]`, but not `[a]`.

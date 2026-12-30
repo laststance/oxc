@@ -14,12 +14,17 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:7-1:12 A ref identifier must be named 'ref' or ending in 'Ref'.
 2:7-2:8 A ref identifier must be named 'ref' or ending in 'Ref'.
 2:7-2:12 A ref identifier must be named 'ref' or ending in 'Ref'.
+1:7-1:8 A ref identifier must be named 'ref' or ending in 'Ref'.
+1:47-1:48 A ref identifier must be named 'ref' or ending in 'Ref'.
 1:7-1:12 A ref identifier must be named 'ref' or ending in 'Ref'.
 2:7-2:12 A ref identifier must be named 'ref' or ending in 'Ref'.
 2:7-2:8 A ref identifier must be named 'ref' or ending in 'Ref'.
 1:7-1:10 A ref identifier must be named 'ref' or ending in 'Ref'.
 2:7-2:12 A ref identifier must be named 'ref' or ending in 'Ref'.
 2:7-2:12 A ref identifier must be named 'ref' or ending in 'Ref'.
+1:7-1:8 A ref identifier must be named 'ref' or ending in 'Ref'.
+1:47-1:48 A ref identifier must be named 'ref' or ending in 'Ref'.
+1:7-1:8 A ref identifier must be named 'ref' or ending in 'Ref'.
 2:1-2:17 A ref identifier must be named 'ref' or ending in 'Ref'.
 2:7-2:12 A ref identifier must be named 'ref' or ending in 'Ref'.
 2:27-2:32 A ref identifier must be named 'ref' or ending in 'Ref'.

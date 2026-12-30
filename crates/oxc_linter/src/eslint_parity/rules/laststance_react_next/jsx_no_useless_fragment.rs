@@ -2,19 +2,20 @@ use cow_utils::CowUtils;
 use schemars::JsonSchema;
 use serde::Deserialize;
 
-use oxc_allocator::Allocator;
 use oxc_ast::{AstKind, ast::JSXChild};
 use oxc_diagnostics::OxcDiagnostic;
 use oxc_macros::declare_oxc_lint;
 use oxc_span::Span;
-use oxc_syntax::xml_entities::decode_entities;
 
 use crate::{
     AstNode,
     context::LintContext,
     eslint_parity::{
         source_code::is_whitespace,
-        utils::laststance_react_next::{estree_parent, find_jsx_attribute},
+        utils::{
+            js_text::jsx_child_text,
+            laststance_react_next::{estree_parent, find_jsx_attribute},
+        },
     },
     rule::{DefaultRuleConfig, Rule},
 };
@@ -132,7 +133,7 @@ impl JsxNoUselessFragment {
             } else if !allow_expressions && (in_jsx || children.len() == 1) {
                 true
             } else {
-                let mut others = children.iter().filter(|child| !is_padding(child));
+                let mut others = children.iter().filter(|child| !is_padding(child, ctx));
                 match (others.next(), others.next()) {
                     (None, _) => true,
                     (Some(only), None) => !matches!(only, JSXChild::ExpressionContainer(_)),
@@ -154,7 +155,7 @@ impl JsxNoUselessFragment {
             !children.is_empty()
                 && !children.iter().any(|child| match child {
                     JSXChild::ExpressionContainer(_) => true,
-                    JSXChild::Text(text) => !is_blank(&decode(&text.value)),
+                    JSXChild::Text(text) => !is_blank(&jsx_child_text(text, ctx)),
                     _ => false,
                 })
         };
@@ -169,22 +170,14 @@ impl JsxNoUselessFragment {
     }
 }
 
-/// The value that ESTree gives a JSX text, with `&nbsp;` and friends decoded.
-fn decode(text: &str) -> String {
-    let allocator = Allocator::default();
-    let mut decoded = None;
-    decode_entities(text, &mut decoded, text.len(), &allocator);
-    decoded.map_or_else(|| text.to_string(), |it| it.into_js_str().display().to_string())
-}
-
 fn is_blank(text: &str) -> bool {
     text.chars().all(is_whitespace)
 }
 
 /// Blank text with a line break, which React drops.
-fn is_padding(child: &JSXChild<'_>) -> bool {
+fn is_padding(child: &JSXChild<'_>, ctx: &LintContext<'_>) -> bool {
     let JSXChild::Text(text) = child else { return false };
-    let value = decode(&text.value);
+    let value = jsx_child_text(text, ctx);
     is_blank(&value) && value.contains('\n')
 }
 

@@ -14,10 +14,13 @@ use oxc_syntax::node::NodeId;
 
 use crate::{
     context::LintContext,
-    eslint_parity::utils::browser_security_a::{
-        Definition, Member, MemberKey, argument_is, es_parent, find_variable, identifier,
-        is_test_file, js_text, literal_value, object_key_name, resolve_initializer,
-        resolve_module_binding, scope_of, table_element, variable_of,
+    eslint_parity::utils::{
+        browser_security_a::{
+            Definition, Member, MemberKey, argument_is, es_parent, find_variable, identifier,
+            is_test_file, object_key_name, resolve_initializer, resolve_module_binding, scope_of,
+            table_element, variable_of,
+        },
+        js_text::{js_text, literal_value},
     },
     rule::{DefaultRuleConfig, Rule},
 };
@@ -277,14 +280,14 @@ fn establishes_policy(ctx: &LintContext<'_>, node_id: NodeId) -> bool {
                     || (binding.path.is_empty() && !disables_policy(call)))
         }
         AstKind::StringLiteral(literal) => {
-            literal_value(ctx, node_id, literal).cow_to_lowercase() == CSP_HEADER
+            literal_value(literal, ctx).cow_to_lowercase() == CSP_HEADER
                 && is_header_name_position(ctx, node_id)
         }
         AstKind::JSXAttribute(attribute) => {
             matches!(&attribute.name, JSXAttributeName::Identifier(name)
                 if name.name == "httpEquiv" || name.name == "http-equiv")
                 && matches!(&attribute.value, Some(JSXAttributeValue::StringLiteral(value))
-                    if literal_value(ctx, value.node_id(), value).cow_to_lowercase() == CSP_HEADER)
+                    if literal_value(value, ctx).cow_to_lowercase() == CSP_HEADER)
         }
         _ => false,
     }

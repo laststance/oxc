@@ -19,7 +19,7 @@ use crate::{
     context::{ContextHost, LintContext},
     eslint_parity::utils::{
         browser_security_b::{
-            Member, UserRegex, is_module_binding_from, is_test_file, resolve_initializer,
+            IgnorePattern, Member, is_module_binding_from, is_test_file, resolve_initializer,
         },
         browser_security_b_server::{chained_route_registration, route_registration},
     },
@@ -43,20 +43,13 @@ struct Config {
     ignore_patterns: Vec<CompactStr>,
 }
 
-/// A pattern, or the text to look for when it is not a valid pattern.
-#[derive(Debug, Clone)]
-enum Pattern {
-    Regex(UserRegex),
-    Text(String),
-}
-
 #[derive(Debug, Clone)]
 struct Options {
     allow_in_tests: bool,
     names: Vec<CompactStr>,
     /// In lowercase.
     methods: Vec<String>,
-    ignore: Vec<Pattern>,
+    ignore: Vec<IgnorePattern>,
 }
 
 declare_oxc_lint!(
@@ -142,10 +135,7 @@ fn has_global_csrf(names: &[CompactStr], ctx: &LintContext<'_>) -> bool {
 
 impl NoMissingCsrfProtection {
     fn is_ignored(&self, text: &str) -> bool {
-        self.0.ignore.iter().any(|pattern| match pattern {
-            Pattern::Regex(regex) => regex.is_match(text),
-            Pattern::Text(needle) => text.cow_to_lowercase().contains(needle),
-        })
+        self.0.ignore.iter().any(|pattern| pattern.is_match(text))
     }
 
     fn check<'a>(
@@ -237,16 +227,8 @@ impl Options {
             .iter()
             .map(|method| method.cow_to_lowercase().into_owned())
             .collect();
-        let ignore = config
-            .ignore_patterns
-            .iter()
-            .map(|pattern| {
-                UserRegex::new(pattern).map_or_else(
-                    || Pattern::Text(pattern.cow_to_lowercase().into_owned()),
-                    Pattern::Regex,
-                )
-            })
-            .collect();
+        let ignore =
+            config.ignore_patterns.iter().map(|pattern| IgnorePattern::new(pattern)).collect();
         Self { allow_in_tests: config.allow_in_tests, names, methods, ignore }
     }
 }

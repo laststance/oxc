@@ -1,0 +1,191 @@
+//! Text as JavaScript holds it, and as the parser of an original reads it.
+//!
+//! A JavaScript string is a list of UTF-16 units, so it can hold half an emoji. In the text of
+//! this module, one of the 2048 characters from U+10F000 on stands for such a half.
+
+use std::borrow::Cow;
+
+use oxc_ast::{
+    AstKind,
+    ast::{JSXText, StringLiteral},
+};
+use oxc_semantic::Semantic;
+use oxc_str::JSStr;
+use oxc_syntax::xml_entities::XML_ENTITIES;
+
+use crate::eslint_parity::source_code::is_whitespace;
+
+/// The first character that stands for half an emoji. Unicode gives these no meaning.
+const HALVES: u32 = 0x0010_F000;
+
+/// Which half of an emoji the character stands for, as a UTF-16 unit.
+pub fn half_of(char: char) -> Option<u16> {
+    let half = u32::from(char).checked_sub(HALVES).filter(|half| *half < 0x800)?;
+    u16::try_from(0xD800 + half).ok()
+}
+
+/// The UTF-16 units of a text.
+pub fn units(text: &str) -> Vec<u16> {
+    let mut units = Vec::with_capacity(text.len());
+    for char in text.chars() {
+        match half_of(char) {
+            Some(half) => units.push(half),
+            None => units.extend_from_slice(char.encode_utf16(&mut [0; 2])),
+        }
+    }
+    units
+}
+
+/// The text of UTF-16 units.
+pub fn from_units(units: impl IntoIterator<Item = u16>) -> String {
+    char::decode_utf16(units)
+        .map(|char| {
+            char.unwrap_or_else(|half| {
+                let half = u32::from(half.unpaired_surrogate()) - 0xD800;
+                char::from_u32(HALVES + half).unwrap_or(char::REPLACEMENT_CHARACTER)
+            })
+        })
+        .collect()
+}
+
+/// The text of a string in the AST.
+pub fn js_text(value: JSStr<'_>) -> Cow<'_, str> {
+    value.as_str().map_or_else(|| Cow::Owned(from_units(value.encode_utf16())), Cow::Borrowed)
+}
+
+/// `text.trim()`.
+pub fn js_trim(text: &str) -> &str {
+    text.trim_matches(is_whitespace)
+}
+
+/// What `node.value` is for a string literal in ESTree. Only a JSX attribute has entities.
+pub fn literal_value<'a>(literal: &StringLiteral<'a>, semantic: &Semantic<'_>) -> Cow<'a, str> {
+    if matches!(semantic.nodes().parent_kind(literal.node_id.get()), AstKind::JSXAttribute(_)) {
+        jsx_attribute_text(literal, semantic)
+    } else {
+        js_text(literal.value)
+    }
+}
+
+/// The value of a JSX attribute string. Oxc keeps entities such as `&amp;` as written.
+pub fn jsx_attribute_text<'a>(
+    literal: &StringLiteral<'a>,
+    semantic: &Semantic<'_>,
+) -> Cow<'a, str> {
+    let is_typescript = semantic.source_type().is_typescript();
+    match js_text(literal.value) {
+        Cow::Borrowed(text) => decode_jsx(text, false, is_typescript),
+        Cow::Owned(text) => Cow::Owned(decode_jsx(&text, false, is_typescript).into_owned()),
+    }
+}
+
+/// The value of the text between JSX tags.
+pub fn jsx_child_text<'a>(text: &JSXText<'a>, semantic: &Semantic<'_>) -> Cow<'a, str> {
+    decode_jsx(text.value.as_str(), true, semantic.source_type().is_typescript())
+}
+
+/// Replaces entities the way the parser of the original does, which depends on the file type:
+/// `acorn-jsx` reads JavaScript, `typescript-estree` reads TypeScript.
+///
+/// @param `is_child` - Whether the text stands between tags. `acorn-jsx` changes line breaks there.
+pub fn decode_jsx(raw: &str, is_child: bool, is_typescript: bool) -> Cow<'_, str> {
+    let has_break = is_child && !is_typescript && raw.contains("\r\n");
+    if !has_break && !raw.contains('&') {
+        return Cow::Borrowed(raw);
+    }
+    let raw = if has_break { Cow::Owned(raw.replace("\r\n", "\n")) } else { Cow::Borrowed(raw) };
+    let mut decoded = Vec::with_capacity(raw.len());
+    let mut rest = raw.as_ref();
+    while let Some(at) = rest.find('&') {
+        decoded.extend(units(&rest[..at]));
+        rest = &rest[at + 1..];
+        let entity = rest
+            .split_once(';')
+            // `acorn-jsx` gives up after ten characters
+            .filter(|(name, _)| is_typescript || name.encode_utf16().count() < 10)
+            .and_then(|(name, after)| Some((entity(name, is_typescript)?, after)));
+        if let Some((entity, after)) = entity {
+            decoded.extend(entity);
+            rest = after;
+        } else {
+            decoded.push(u16::from(b'&'));
+        }
+    }
+    decoded.extend(units(rest));
+    Cow::Owned(from_units(decoded))
+}
+
+/// What stands for `&name;`.
+fn entity(name: &str, is_typescript: bool) -> Option<Vec<u16>> {
+    let Some(number) = name.strip_prefix('#') else {
+        let text = match name {
+            // Both parsers look the name up in a plain object, which inherits these
+            "constructor" => "function Object() { [native code] }".to_string(),
+            "hasOwnProperty"
+            | "isPrototypeOf"
+            | "propertyIsEnumerable"
+            | "toLocaleString"
+            | "toString"
+            | "valueOf" => format!("function {name}() {{ [native code] }}"),
+            "__proto__" if !is_typescript => "[object Object]".to_string(),
+            _ => XML_ENTITIES.get(name)?.to_string(),
+        };
+        return Some(units(&text));
+    };
+    let (digits, radix) = number.strip_prefix('x').map_or((number, 10), |digits| (digits, 16));
+    if !digits.chars().all(|digit| digit.is_digit(radix)) {
+        return None;
+    }
+    let code = u32::from_str_radix(digits, radix).ok()?;
+    match char::from_u32(code) {
+        // Half an emoji, or `String.fromCharCode`, which keeps the low 16 bits
+        #[expect(clippy::cast_possible_truncation, reason = "this is what JavaScript does")]
+        _ if !is_typescript || (0xD800..0xE000).contains(&code) => Some(vec![code as u16]),
+        char => Some(units(&char?.to_string())),
+    }
+}
+
+#[cfg(test)]
+mod test {
+    use super::{decode_jsx, from_units, units};
+
+    /// Expected values are what `espree` and `@typescript-eslint/parser` give for the same text.
+    #[test]
+    fn entities_mean_what_the_parser_of_the_file_type_makes_of_them() {
+        let cases = [
+            // Raw text, value in JavaScript, value in TypeScript
+            ("a &amp; b", "a & b", "a & b"),
+            ("&#65;&#x41;", "AA", "AA"),
+            ("&#1114112;", "\0", "&#1114112;"),
+            ("&#x110000;", "\0", "&#x110000;"),
+            ("&#x10FFFF;", "\u{FFFF}", "\u{10FFFF}"),
+            ("&#128512;", "\u{F600}", "😀"),
+            ("&#0000000065;", "&#0000000065;", "A"),
+            ("&#55357;&#56832;", "😀", "😀"),
+            (
+                "&toString;",
+                "function toString() { [native code] }",
+                "function toString() { [native code] }",
+            ),
+            ("&__proto__;", "[object Object]", "&__proto__;"),
+            ("&foo; &#; &#xG; &", "&foo; &#; &#xG; &", "&foo; &#; &#xG; &"),
+        ];
+        for (raw, javascript, typescript) in cases {
+            assert_eq!(decode_jsx(raw, false, false), javascript, "{raw} in JavaScript");
+            assert_eq!(decode_jsx(raw, false, true), typescript, "{raw} in TypeScript");
+        }
+    }
+
+    #[test]
+    fn only_text_between_tags_in_javascript_loses_the_carriage_return() {
+        assert_eq!(decode_jsx("a\r\nb", true, false), "a\nb");
+        assert_eq!(decode_jsx("a\r\nb", false, false), "a\r\nb");
+        assert_eq!(decode_jsx("a\r\nb", true, true), "a\r\nb");
+    }
+
+    #[test]
+    fn half_an_emoji_survives_the_way_through_a_text() {
+        let halves = vec![0xDE00, 0x61, 0xD83D, 0xD83D, 0xDE00];
+        assert_eq!(units(&from_units(halves.clone())), halves);
+    }
+}
