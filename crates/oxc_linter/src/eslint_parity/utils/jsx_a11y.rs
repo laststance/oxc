@@ -3,7 +3,6 @@
 
 use cow_utils::CowUtils;
 
-use oxc_allocator::Allocator;
 use oxc_ast::ast::{
     CallExpression, Expression, JSXAttribute, JSXAttributeItem, JSXAttributeName,
     JSXAttributeValue, JSXElementName, JSXMemberExpression, JSXMemberExpressionObject,
@@ -14,10 +13,9 @@ use oxc_span::GetSpan;
 use oxc_syntax::{
     number::ToJsString,
     operator::{BinaryOperator, LogicalOperator, UnaryOperator, UpdateOperator},
-    xml_entities::decode_entities,
 };
 
-use crate::context::LintContext;
+use crate::{context::LintContext, eslint_parity::utils::js_text};
 
 /// A JavaScript value, as far as `jsx-ast-utils` works one out.
 #[derive(Debug, Clone, PartialEq)]
@@ -91,13 +89,10 @@ impl Value {
     }
 }
 
-/// The text of JSX, or of a JSX attribute, with its entities replaced, since Oxc keeps both as
-/// written. The prop readers and `accessible-emoji` call it.
+/// The text of a JSX attribute with its entities replaced, for [`prop_value`], which does not know
+/// the file. It reads them as `typescript-estree` does. Rules use `js_text` instead.
 pub fn decode_jsx(raw: &str) -> String {
-    let allocator = Allocator::default();
-    let mut decoded = None;
-    decode_entities(raw, &mut decoded, raw.len(), &allocator);
-    decoded.map_or_else(|| raw.to_string(), |text| text.into_js_str().display().to_string())
+    js_text::decode_jsx(raw, false, true).into_owned()
 }
 
 /// The name of an element as written, such as `div`, `a.b` or `a:b`. `elementType`.
@@ -221,7 +216,7 @@ pub fn prop_value(prop: &Prop<'_, '_>) -> Value {
             // `<div aria-hidden />`
             None => Value::Bool(true),
             Some(JSXAttributeValue::StringLiteral(literal)) => {
-                string_value(decode_jsx(literal.value.display().to_string().as_str()))
+                string_value(decode_jsx(&js_text::js_text(literal.value)))
             }
             Some(JSXAttributeValue::ExpressionContainer(container)) => container
                 .expression
@@ -294,7 +289,9 @@ fn string_value(text: String) -> Value {
 /// The value of what ESTree calls a `Literal`.
 fn literal(expression: &Expression<'_>) -> Option<Value> {
     Some(match expression {
-        Expression::StringLiteral(literal) => string_value(literal.value.display().to_string()),
+        Expression::StringLiteral(literal) => {
+            string_value(js_text::js_text(literal.value).into_owned())
+        }
         Expression::NumericLiteral(literal) => Value::Number(literal.value),
         Expression::BooleanLiteral(literal) => Value::Bool(literal.value),
         Expression::NullLiteral(_) => Value::Null,

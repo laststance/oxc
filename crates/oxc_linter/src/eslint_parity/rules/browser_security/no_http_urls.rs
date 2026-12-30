@@ -12,11 +12,14 @@ use oxc_syntax::node::NodeId;
 
 use crate::{
     context::LintContext,
-    eslint_parity::utils::browser_security_a::{
-        Member, argument_is, es_parent, is_in_scheme_prefix_table, is_protocol_inspection,
-        is_request_call_site_url, is_reserved_example_url, is_subresource_position, is_test_file,
-        is_trustworthy_local_url, js_text, literal_value, object_key_name, template_element_span,
-        url_hostname,
+    eslint_parity::utils::{
+        browser_security_a::{
+            Member, argument_is, es_parent, is_in_scheme_prefix_table, is_protocol_inspection,
+            is_request_call_site_url, is_reserved_example_url, is_subresource_position,
+            is_test_file, is_trustworthy_local_url, object_key_name, template_element_span,
+            url_hostname,
+        },
+        js_text::{js_text, literal_value},
     },
     rule::{DefaultRuleConfig, Rule},
 };
@@ -85,7 +88,7 @@ impl Rule for NoHttpUrls {
         for node in ctx.nodes().iter() {
             match node.kind() {
                 AstKind::StringLiteral(literal) => {
-                    let value = literal_value(ctx, node.id(), literal);
+                    let value = literal_value(literal, ctx);
                     self.check(ctx, node.id(), literal.span, &value);
                 }
                 AstKind::TemplateElement(element) => {

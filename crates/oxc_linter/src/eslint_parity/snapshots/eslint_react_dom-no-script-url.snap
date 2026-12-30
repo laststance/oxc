@@ -2,6 +2,7 @@
 source: crates/oxc_linter/src/eslint_parity/tests.rs
 ---
 1:9-1:22 Using a `javascript:` URL is a security risk and should be avoided.
+1:9-1:29 Using a `javascript:` URL is a security risk and should be avoided.
 1:33-1:53 Using a `javascript:` URL is a security risk and should be avoided.
 1:11-1:24 Using a `javascript:` URL is a security risk and should be avoided.
 1:12-1:33 Using a `javascript:` URL is a security risk and should be avoided.

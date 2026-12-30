@@ -5,8 +5,9 @@ use oxc_span::Span;
 
 use crate::{
     context::LintContext,
-    eslint_parity::utils::browser_security_a::{
-        is_subresource_position, is_trustworthy_local_url, js_text, literal_value,
+    eslint_parity::utils::{
+        browser_security_a::{is_subresource_position, is_trustworthy_local_url},
+        js_text::{js_text, literal_value},
     },
     rule::Rule,
 };
@@ -62,7 +63,7 @@ impl Rule for DetectMixedContent {
                     }
                 }
                 AstKind::StringLiteral(literal) => {
-                    let value = literal_value(ctx, node.id(), literal);
+                    let value = literal_value(literal, ctx);
                     if is_cleartext(&value)
                         && is_subresource_position(ctx, node.id())
                         && !is_trustworthy_local_url(&value)

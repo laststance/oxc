@@ -10,9 +10,9 @@ use cow_utils::CowUtils;
 
 use oxc_ast::ast::Program;
 use oxc_span::Span;
-use oxc_syntax::{number::ToJsString, xml_entities::XML_ENTITIES};
+use oxc_syntax::number::ToJsString;
 
-use crate::eslint_parity::utils::ecma_regex::EcmaRegex;
+use crate::eslint_parity::utils::{ecma_regex::EcmaRegex, js_text::decode_jsx};
 
 /// Field names that hold child nodes, in the order that ESLint visits them.
 ///
@@ -215,8 +215,8 @@ impl<'j> EsTree<'j> {
         tree.set_field(root, "sourceType", Value::String(Cow::Borrowed(source_type)));
         for index in 0..tree.nodes.len() {
             match (tree.nodes[index].kind.as_ref(), tree.field(index, "value")) {
-                ("JSXText", _) => tree.decode_jsx_text(index),
-                ("JSXAttribute", Some(Value::Node(value))) => tree.decode_jsx_text(*value),
+                ("JSXText", _) => tree.decode_jsx_text(index, true),
+                ("JSXAttribute", Some(Value::Node(value))) => tree.decode_jsx_text(*value, false),
                 _ => {}
             }
             if tree.is_typescript {
@@ -333,23 +333,11 @@ impl<'j> EsTree<'j> {
     }
 
     /// Oxc keeps entities such as `&nbsp;` in the text and the attributes of JSX.
-    fn decode_jsx_text(&mut self, index: NodeIndex) {
+    fn decode_jsx_text(&mut self, index: NodeIndex, is_child: bool) {
         let Some(Value::String(text)) = self.field(index, "value") else { return };
-        if !text.contains('&') {
-            return;
+        if let Cow::Owned(text) = decode_jsx(text, is_child, self.is_typescript) {
+            self.set_field(index, "value", Value::String(Cow::Owned(text)));
         }
-        let mut decoded = String::with_capacity(text.len());
-        let mut rest = text.as_ref();
-        while let Some(start) = rest.find('&') {
-            decoded.push_str(&rest[..start]);
-            rest = &rest[start..];
-            let entity = rest.find(';').and_then(|end| Some((end, decode_entity(&rest[1..end])?)));
-            let (length, char) = entity.map_or((1, '&'), |(end, char)| (end + 1, char));
-            decoded.push(char);
-            rest = &rest[length..];
-        }
-        decoded.push_str(rest);
-        self.set_field(index, "value", Value::String(Cow::Owned(decoded)));
     }
 
     fn set_field(&mut self, node: NodeIndex, name: &'static str, value: Value<'j>) {
@@ -597,18 +585,6 @@ impl<'t, 'j> Field<'t, 'j> {
             _ => "object",
         }
     }
-}
-
-/// Character that `nbsp` or `#160` stands for in JSX.
-fn decode_entity(entity: &str) -> Option<char> {
-    let code = match entity.strip_prefix('#') {
-        Some(number) => match number.strip_prefix('x') {
-            Some(digits) => u32::from_str_radix(digits, 16).ok(),
-            None => number.parse().ok(),
-        },
-        None => return XML_ENTITIES.get(entity).copied(),
-    };
-    code.and_then(char::from_u32)
 }
 
 fn as_node(value: &Value) -> Option<NodeIndex> {

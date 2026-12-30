@@ -56,7 +56,7 @@ impl Rule for NoMissingButtonType {
         if *dom_type != *dom_type.cow_to_lowercase() {
             let prop = react_setting(ctx, "polymorphicPropName").unwrap_or("as");
             if let Some(value) = find_jsx_attribute(element, prop, node.scope_id(), ctx)
-                .and_then(static_attribute_string)
+                .and_then(|attribute| static_attribute_string(attribute, ctx))
             {
                 dom_type = value;
             }

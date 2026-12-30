@@ -11,9 +11,12 @@ use oxc_syntax::node::NodeId;
 
 use crate::{
     context::LintContext,
-    eslint_parity::source_code::is_whitespace,
-    eslint_parity::utils::browser_security_a::{
-        es_parent, is_test_file, js_text, js_trim, literal_value, object_key_name, split_whitespace,
+    eslint_parity::{
+        source_code::is_whitespace,
+        utils::{
+            browser_security_a::{es_parent, is_test_file, object_key_name, split_whitespace},
+            js_text::{js_text, js_trim, literal_value},
+        },
     },
     rule::{DefaultRuleConfig, Rule},
 };
@@ -92,7 +95,7 @@ impl Rule for NoUnsafeInlineCsp {
         for node in ctx.nodes().iter() {
             match node.kind() {
                 AstKind::StringLiteral(literal) => {
-                    let value = literal_value(ctx, node.id(), literal);
+                    let value = literal_value(literal, ctx);
                     self.check(ctx, node.id(), literal.span, &value);
                 }
                 AstKind::TemplateLiteral(template) => {
@@ -209,8 +212,7 @@ fn is_at_csp_sink(ctx: &LintContext<'_>, node_id: NodeId) -> bool {
         let JSXAttributeItem::Attribute(other) = item else { return false };
         let JSXAttributeName::Identifier(name) = &other.name else { return false };
         let Some(JSXAttributeValue::StringLiteral(value)) = &other.value else { return false };
-        HTTP_EQUIV.is_match(&name.name)
-            && CSP_NAME.is_match(&literal_value(ctx, value.node_id(), value))
+        HTTP_EQUIV.is_match(&name.name) && CSP_NAME.is_match(&literal_value(value, ctx))
     })
 }
 

@@ -15,8 +15,9 @@ use oxc_syntax::operator::BinaryOperator;
 use crate::{
     AstNode,
     context::LintContext,
-    eslint_parity::utils::browser_security_b::{
-        estree_ancestors, identifier_words, js_regex, js_text, literal_value,
+    eslint_parity::utils::{
+        browser_security_b::{estree_ancestors, identifier_words, js_regex},
+        js_text::{js_text, literal_value},
     },
     rule::Rule,
 };
@@ -107,7 +108,7 @@ fn fold<'a>(expression: &'a Expression<'a>, ctx: &LintContext<'a>) -> Option<Cow
 impl Rule for NoPasswordInUrl {
     fn run<'a>(&self, node: &AstNode<'a>, ctx: &LintContext<'a>) {
         let text = match node.kind() {
-            AstKind::StringLiteral(literal) => literal_value(literal, ctx.semantic()),
+            AstKind::StringLiteral(literal) => literal_value(literal, ctx),
             AstKind::TemplateLiteral(template) => Cow::Owned(fold_template(template, ctx)),
             AstKind::BinaryExpression(binary) if binary.operator == BinaryOperator::Addition => {
                 let part = |side| fold(side, ctx).unwrap_or(Cow::Borrowed(OPAQUE));

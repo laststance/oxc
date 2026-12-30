@@ -12,10 +12,13 @@ use oxc_syntax::{node::NodeId, operator::BinaryOperator};
 
 use crate::{
     context::LintContext,
-    eslint_parity::utils::browser_security_a::{
-        Definition, Member, MemberKey, PayloadResolver, es_parent, identifier,
-        is_static_expression, is_test_file, js_text, resolve_initializer, scope_of, static_string,
-        variable_of,
+    eslint_parity::utils::{
+        browser_security_a::{
+            Definition, Member, MemberKey, PayloadResolver, es_parent, identifier,
+            is_static_expression, is_test_file, resolve_initializer, scope_of, static_string,
+            variable_of,
+        },
+        js_text::js_text,
     },
     rule::{DefaultRuleConfig, Rule},
 };

@@ -20,10 +20,11 @@ use crate::{
     eslint_parity::utils::{
         browser_security_b::{
             IgnorePattern, Member, estree_ancestors, is_test_file, is_unshadowed_global, js_regex,
-            js_text, module_binding, resolve_initializer, static_string,
+            module_binding, resolve_initializer, static_string,
         },
         browser_security_b_navigation::Seen,
         browser_security_b_untrusted::{carries_untrusted_text, is_arithmetic},
+        js_text::js_text,
     },
     rule::{DefaultRuleConfig, Rule},
 };

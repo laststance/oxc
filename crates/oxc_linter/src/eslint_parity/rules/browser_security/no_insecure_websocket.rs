@@ -5,9 +5,11 @@ use oxc_span::Span;
 
 use crate::{
     context::LintContext,
-    eslint_parity::utils::browser_security_a::{
-        is_non_transmitting_url, is_protocol_inspection, is_websocket_constructor_url,
-        literal_value,
+    eslint_parity::utils::{
+        browser_security_a::{
+            is_non_transmitting_url, is_protocol_inspection, is_websocket_constructor_url,
+        },
+        js_text::literal_value,
     },
     rule::Rule,
 };
@@ -50,7 +52,7 @@ impl Rule for NoInsecureWebsocket {
         for node in ctx.nodes().iter() {
             match node.kind() {
                 AstKind::StringLiteral(literal) => {
-                    let value = literal_value(ctx, node.id(), literal);
+                    let value = literal_value(literal, ctx);
                     if is_cleartext(&value)
                         && !is_protocol_inspection(ctx, node.id(), true)
                         && !is_non_transmitting_url(&value)

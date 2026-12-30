@@ -6,7 +6,6 @@ use std::borrow::Cow;
 
 use rustc_hash::FxHashSet;
 
-use oxc_allocator::Allocator;
 use oxc_ast::{
     AstKind,
     ast::{
@@ -14,15 +13,19 @@ use oxc_ast::{
         ImportDeclaration, ImportDeclarationSpecifier, JSXAttributeItem, JSXAttributeName,
         JSXAttributeValue, JSXElementName, JSXOpeningElement, MemberExpression, ModuleExportName,
         ObjectExpression, ObjectMethodKind, ObjectPattern, ObjectPropertyKind, PropertyKey,
-        SimpleAssignmentTarget, Statement, StaticMemberExpression, StringLiteral,
-        VariableDeclarator,
+        SimpleAssignmentTarget, Statement, StaticMemberExpression, VariableDeclarator,
     },
 };
 use oxc_semantic::{NodeId, ScopeId, SymbolId};
 use oxc_span::{GetSpan, Span};
-use oxc_syntax::xml_entities::decode_entities;
 
-use crate::{context::LintContext, eslint_parity::source_code::is_whitespace};
+use crate::{
+    context::LintContext,
+    eslint_parity::{
+        source_code::is_whitespace,
+        utils::js_text::{js_text, jsx_attribute_text},
+    },
+};
 
 /// `isCustomHookName`: the name matches `/^use[A-Z0-9]/`.
 pub fn is_custom_hook_name(name: &str) -> bool {
@@ -298,27 +301,6 @@ pub fn is_react_19_or_later(ctx: &LintContext<'_>) -> bool {
     end > 0 && digits[..end].parse::<u64>().map_or(true, |major| major >= 19)
 }
 
-/// The string of a JSX attribute. ESTree decodes `&#98;` and friends, Oxc keeps them.
-///
-/// @returns the string in WTF-8, which keeps different lone surrogates apart.
-pub fn jsx_string_bytes(literal: &StringLiteral<'_>) -> Vec<u8> {
-    let raw = literal.value.as_str().filter(|raw| raw.contains('&'));
-    let allocator = Allocator::default();
-    let mut decoded = None;
-    if let Some(raw) = raw {
-        decode_entities(raw, &mut decoded, raw.len(), &allocator);
-    }
-    decoded.map_or_else(
-        || literal.value.as_bytes().to_vec(),
-        |decoded| decoded.into_js_str().as_bytes().to_vec(),
-    )
-}
-
-/// `jsx_string_bytes` as text, for a check against a plain word such as `button`.
-pub fn jsx_string(literal: &StringLiteral<'_>) -> String {
-    String::from_utf8_lossy(&jsx_string_bytes(literal)).into_owned()
-}
-
 /// `findVariableByName`: the nearest binding of `name`, seen from a scope.
 pub fn find_variable(name: &str, scope_id: ScopeId, ctx: &LintContext<'_>) -> Option<SymbolId> {
     let scoping = ctx.scoping();
@@ -428,13 +410,16 @@ pub fn find_jsx_attribute<'a, 'b>(
 }
 
 /// `getStaticJsxAttributeStringValue`: the string that an attribute is written with.
-pub fn static_attribute_string<'a>(attribute: &JSXAttributeItem<'a>) -> Option<Cow<'a, str>> {
+pub fn static_attribute_string<'a>(
+    attribute: &JSXAttributeItem<'a>,
+    ctx: &LintContext<'a>,
+) -> Option<Cow<'a, str>> {
     let JSXAttributeItem::Attribute(attribute) = attribute else { return None };
     match attribute.value.as_ref()? {
-        JSXAttributeValue::StringLiteral(literal) => Some(Cow::Owned(jsx_string(literal))),
+        JSXAttributeValue::StringLiteral(literal) => Some(jsx_attribute_text(literal, ctx)),
         JSXAttributeValue::ExpressionContainer(container) => {
             match container.expression.as_expression()?.without_parentheses() {
-                Expression::StringLiteral(literal) => literal.value.as_str().map(Cow::Borrowed),
+                Expression::StringLiteral(literal) => Some(js_text(literal.value)),
                 _ => None,
             }
         }

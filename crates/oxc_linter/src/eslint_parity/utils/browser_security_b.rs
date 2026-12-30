@@ -11,17 +11,15 @@ use lazy_regex::Regex;
 
 use oxc_ast::{AstKind, ast::*};
 use oxc_semantic::{NodeId, ScopeId, Semantic, SymbolId};
-use oxc_str::JSStr;
-use oxc_syntax::{number::ToJsString, operator::BinaryOperator, xml_entities::decode_entity};
+use oxc_syntax::{number::ToJsString, operator::BinaryOperator};
 
-use crate::eslint_parity::utils::ecma_regex::EcmaRegex;
-
-/// The text of a JavaScript string. A lone surrogate, which UTF-8 cannot hold, is replaced.
-///
-/// Every helper here that reads a string literal or a template goes through it.
-pub fn js_text(value: JSStr<'_>) -> Cow<'_, str> {
-    value.as_str().map_or_else(|| Cow::Owned(value.display().to_string()), Cow::Borrowed)
-}
+use crate::eslint_parity::{
+    source_code::is_whitespace,
+    utils::{
+        ecma_regex::EcmaRegex,
+        js_text::{js_text, js_trim},
+    },
+};
 
 /// `staticString` of `@interlace/eslint-devkit`: a string literal, or a template without `${}`.
 ///
@@ -669,33 +667,13 @@ impl IgnorePattern {
     }
 }
 
-/// Whether JavaScript counts the character as white space.
-pub fn is_js_space(char: char) -> bool {
-    matches!(
-        char,
-        '\t' | '\n' | '\u{B}' | '\u{C}' | '\r' | ' ' | '\u{A0}' | '\u{1680}' | '\u{2000}'
-            ..='\u{200A}'
-                | '\u{2028}'
-                | '\u{2029}'
-                | '\u{202F}'
-                | '\u{205F}'
-                | '\u{3000}'
-                | '\u{FEFF}'
-    )
-}
-
-/// `String.prototype.trim`.
-pub fn js_trim(text: &str) -> &str {
-    text.trim_matches(is_js_space)
-}
-
 /// `identifierWords` of `@interlace/eslint-devkit`: the lowercase words of a name in any casing.
 pub fn identifier_words(name: &str) -> Vec<String> {
     let mut words = Vec::new();
     let mut current = String::new();
     let mut chars = name.chars().peekable();
     while let Some(char) = chars.next() {
-        if matches!(char, '_' | '-' | '.' | '$') || is_js_space(char) {
+        if matches!(char, '_' | '-' | '.' | '$') || is_whitespace(char) {
             if !current.is_empty() {
                 words.push(current.cow_to_lowercase().into_owned());
                 current.clear();
@@ -873,42 +851,6 @@ pub fn is_test_file(path: &Path) -> bool {
             || TEST_DIRECTORY_SUFFIX.is_match(segment)
             || TEST_SUPPORT_DIRECTORY.is_match(&segment.cow_to_ascii_lowercase())
     })
-}
-
-/// The value of a JSX attribute string. ESTree parsers decode `&amp;` and friends, Oxc does not.
-pub fn jsx_text<'a>(literal: &'a StringLiteral<'a>) -> Cow<'a, str> {
-    let text = js_text(literal.value);
-    if !text.contains('&') {
-        return text;
-    }
-    let mut decoded = String::with_capacity(text.len());
-    let mut rest = text.as_ref();
-    while let Some(start) = rest.find('&') {
-        decoded.push_str(&rest[..start]);
-        rest = &rest[start..];
-        let entity =
-            rest.find(';').and_then(|end| Some((end, decode_entity(&rest[1..end])?.to_char()?)));
-        if let Some((end, character)) = entity {
-            decoded.push(character);
-            rest = &rest[end + 1..];
-        } else {
-            decoded.push('&');
-            rest = &rest[1..];
-        }
-    }
-    decoded.push_str(rest);
-    Cow::Owned(decoded)
-}
-
-/// What `node.value` is for a string literal in an ESTree tree.
-///
-/// Rules that listen to `Literal` call it, because only a JSX attribute decodes entities.
-pub fn literal_value<'a>(literal: &'a StringLiteral<'a>, semantic: &Semantic<'a>) -> Cow<'a, str> {
-    if matches!(semantic.nodes().parent_kind(literal.node_id.get()), AstKind::JSXAttribute(_)) {
-        jsx_text(literal)
-    } else {
-        js_text(literal.value)
-    }
 }
 
 /// `isAnalyticsTransmission` of the plugin: a call that sends data to an analytics service.

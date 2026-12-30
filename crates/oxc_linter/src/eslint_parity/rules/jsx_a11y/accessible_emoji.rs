@@ -1,6 +1,5 @@
 use std::{cell::Cell, sync::LazyLock};
 
-use cow_utils::CowUtils;
 use schemars::JsonSchema;
 use serde::Deserialize;
 
@@ -10,15 +9,14 @@ use oxc_ast::{
 };
 use oxc_diagnostics::OxcDiagnostic;
 use oxc_macros::declare_oxc_lint;
-use oxc_syntax::xml_entities::XML_ENTITIES;
 
 use crate::{
     context::LintContext,
     eslint_parity::utils::{
         ecma_regex::EcmaRegex,
+        js_text::{jsx_child_text, units},
         jsx_a11y::{
-            Value, decode_jsx, element_type, get_prop, is_hidden_from_screen_reader,
-            literal_prop_value,
+            Value, element_type, get_prop, is_hidden_from_screen_reader, literal_prop_value,
         },
     },
     rule::Rule,
@@ -95,12 +93,12 @@ impl Rule for AccessibleEmoji {
             let AstKind::JSXElement(parent) = ctx.nodes().parent_kind(node.id()) else { continue };
             // Only the first run of text among the children is looked at
             let Some(text) = parent.children.iter().find_map(|child| match child {
-                JSXChild::Text(text) => Some(text.value.as_str()),
+                JSXChild::Text(text) => Some(text),
                 _ => None,
             }) else {
                 continue;
             };
-            if EMOJI.test_units(parsed_text(text, ctx), &last_index) {
+            if EMOJI.test_units(units(&jsx_child_text(text, ctx)), &last_index) {
                 check(element, ctx);
             }
         }
@@ -126,46 +124,6 @@ fn check<'a>(element: &JSXOpeningElement<'a>, ctx: &LintContext<'a>) {
         OxcDiagnostic::warn("Emojis should be wrapped in <span>, have role=\"img\", and have an accessible description with aria-label or aria-labelledby.")
             .with_label(element.span),
     );
-}
-
-/// The UTF-16 text as ESLint's parser for this file reads it. Espree, which reads JavaScript,
-/// turns a numeric entity into one code unit, and `\r\n` into `\n`.
-fn parsed_text(raw: &str, ctx: &LintContext<'_>) -> Vec<u16> {
-    if ctx.source_type().is_typescript() {
-        return decode_jsx(raw).encode_utf16().collect();
-    }
-    // `jsx_readEntity` of `acorn-jsx`
-    let raw = raw.cow_replace("\r\n", "\n");
-    let mut units = Vec::new();
-    let mut rest = raw.as_ref();
-    while let Some(at) = rest.find('&') {
-        units.extend(rest[..at].encode_utf16());
-        rest = &rest[at + 1..];
-        // It reads ten characters at most, the `;` included
-        let end = rest.char_indices().take(10).find(|&(_, c)| c == ';').map(|(end, _)| end);
-        if let Some((end, unit)) = end.and_then(|end| Some((end, entity(&rest[..end])?))) {
-            units.push(unit);
-            rest = &rest[end + 1..];
-        } else {
-            units.push(u16::from(b'&'));
-        }
-    }
-    units.extend(rest.encode_utf16());
-    units
-}
-
-/// The code unit of `#65`, `#x41` or `amp`.
-fn entity(word: &str) -> Option<u16> {
-    let Some(number) = word.strip_prefix('#') else {
-        // Every named entity is in the Basic Multilingual Plane
-        return u16::try_from(u32::from(*XML_ENTITIES.get(word)?)).ok();
-    };
-    let (digits, radix) = number.strip_prefix('x').map_or((number, 10), |hex| (hex, 16));
-    if !digits.chars().all(|c| c.is_digit(radix)) {
-        return None;
-    }
-    // `String.fromCharCode` keeps the low 16 bits
-    u16::try_from(u64::from_str_radix(digits, radix).ok()? & 0xffff).ok()
 }
 
 #[test]

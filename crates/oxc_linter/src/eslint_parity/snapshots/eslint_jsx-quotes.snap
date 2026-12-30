@@ -12,4 +12,5 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:104-1:110 Unexpected usage of singlequote.
 1:10-1:15 Unexpected usage of doublequote.
 1:10-1:17 Unexpected usage of singlequote.
+1:6-1:16 Unexpected usage of singlequote.
 1:10-1:15 Unexpected usage of singlequote.

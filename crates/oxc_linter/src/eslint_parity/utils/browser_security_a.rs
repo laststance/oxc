@@ -11,39 +11,21 @@ use oxc_ast::{AstKind, ast::*};
 use oxc_diagnostics::OxcDiagnostic;
 use oxc_semantic::{AstNode, Reference};
 use oxc_span::{GetSpan, Span};
-use oxc_str::{Ident, JSStr};
+use oxc_str::Ident;
 use oxc_syntax::{
     node::NodeId, number::ToJsString, operator::BinaryOperator, scope::ScopeId, symbol::SymbolId,
-    xml_entities::decode_entities,
 };
 use schemars::JsonSchema;
 use serde::Deserialize;
 use smallvec::SmallVec;
 
-use crate::{context::LintContext, eslint_parity::source_code::is_whitespace};
-
-/// The text of a JavaScript string. A lone surrogate, which UTF-8 cannot hold, is replaced.
-pub fn js_text(value: JSStr<'_>) -> Cow<'_, str> {
-    value.as_str().map_or_else(|| Cow::Owned(value.display().to_string()), Cow::Borrowed)
-}
-
-/// The value of a string literal as ESTree has it.
-///
-/// ESLint's parsers decode `&amp;` and its like in a JSX attribute, Oxc keeps them.
-/// Rules that read every literal call this in place of [`js_text`].
-pub fn literal_value<'a>(
-    ctx: &LintContext<'a>,
-    node_id: NodeId,
-    literal: &'a StringLiteral<'a>,
-) -> Cow<'a, str> {
-    let value = js_text(literal.value);
-    if !matches!(ctx.nodes().parent_kind(node_id), AstKind::JSXAttribute(_)) {
-        return value;
-    }
-    let mut decoded = None;
-    decode_entities(&value, &mut decoded, value.len(), ctx.allocator());
-    decoded.map_or(value, |decoded| Cow::Owned(js_text(decoded.into_js_str()).into_owned()))
-}
+use crate::{
+    context::LintContext,
+    eslint_parity::{
+        source_code::is_whitespace,
+        utils::js_text::{js_text, js_trim, literal_value},
+    },
+};
 
 /// What stands after the object of a member access.
 #[derive(Clone, Copy)]
@@ -1165,11 +1147,6 @@ pub fn split_whitespace(text: &str) -> impl Iterator<Item = &str> {
     text.split(is_whitespace).filter(|token| !token.is_empty())
 }
 
-/// `String.prototype.trim` of JavaScript.
-pub fn js_trim(text: &str) -> &str {
-    text.trim_matches(is_whitespace)
-}
-
 /// The CSP keyword that a source stands for, quoted or not.
 pub fn csp_source_keyword(source: &str) -> Option<&'static str> {
     let trimmed = js_trim(source).cow_to_lowercase();
@@ -1861,7 +1838,7 @@ fn has_fetching_rel<'a>(ctx: &LintContext<'a>, element: &'a JSXOpeningElement<'a
         (name.name == "rel").then_some(&attribute.value)
     });
     let Some(Some(JSXAttributeValue::StringLiteral(value))) = rel else { return false };
-    let value = literal_value(ctx, value.node_id(), value);
+    let value = literal_value(value, ctx);
     split_whitespace(&value.cow_to_lowercase()).any(|token| {
         matches!(
             token,

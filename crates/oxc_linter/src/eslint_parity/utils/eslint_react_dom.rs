@@ -6,7 +6,6 @@
 
 use std::{borrow::Cow, cmp::Ordering, sync::OnceLock};
 
-use oxc_allocator::Allocator;
 use oxc_ast::{
     AstKind,
     ast::{
@@ -19,11 +18,16 @@ use oxc_ast::{
 };
 use oxc_semantic::{AstNode, NodeId, SymbolId};
 use oxc_span::{GetSpan, Span};
-use oxc_str::{Ident, JSStrBuilder};
-use oxc_syntax::xml_entities::decode_entities;
+use oxc_str::Ident;
 
 use super::static_value::{Value, static_value};
-use crate::{context::LintContext, eslint_parity::source_code::is_whitespace};
+use crate::{
+    context::LintContext,
+    eslint_parity::{
+        source_code::is_whitespace,
+        utils::js_text::{jsx_attribute_text, jsx_child_text},
+    },
+};
 
 /// Strips parentheses, type assertions and optional chain wrappers.
 ///
@@ -317,19 +321,6 @@ pub fn is_react_at_most(ctx: &LintContext, maximum: &str) -> Option<bool> {
     compare_versions(react_version(ctx), maximum).map(Ordering::is_le)
 }
 
-/// Decodes HTML entities, which ESTree does for JSX text and attribute strings.
-pub fn decode_jsx(raw: &str) -> Cow<'_, str> {
-    if !raw.contains('&') {
-        return Cow::Borrowed(raw);
-    }
-    let allocator = Allocator::default();
-    let mut decoded = None;
-    decode_entities(raw, &mut decoded, raw.len(), &allocator);
-    decoded.map_or(Cow::Borrowed(raw), |builder| {
-        Cow::Owned(JSStrBuilder::into_js_str(builder).display().to_string())
-    })
-}
-
 /// The name of an element as ESTree's `JSXIdentifier`, or `None` for `a:b` and `a.b`.
 pub fn jsx_identifier<'a>(name: &JSXElementName<'a>) -> Option<&'a str> {
     match name {
@@ -419,7 +410,7 @@ pub fn attribute_static_value<'a>(
     match &attribute.value {
         None => Some(Value::Boolean(true)),
         Some(JSXAttributeValue::StringLiteral(literal)) => {
-            Some(Value::String(decode_jsx(&literal.value.display().to_string()).into_owned()))
+            Some(Value::String(jsx_attribute_text(literal, ctx).into_owned()))
         }
         Some(JSXAttributeValue::ExpressionContainer(container)) => {
             static_value(container.expression.as_expression()?, ctx)
@@ -487,9 +478,9 @@ pub fn collapse_multiline_text(text: &str) -> Option<String> {
 }
 
 /// Whether a child is only the line breaks and indentation between tags.
-pub fn is_padding_whitespace(child: &JSXChild) -> bool {
+pub fn is_padding_whitespace(child: &JSXChild, ctx: &LintContext) -> bool {
     let JSXChild::Text(text) = child else { return false };
-    let value = decode_jsx(text.value.as_str());
+    let value = jsx_child_text(text, ctx);
     value.contains(['\r', '\n']) && collapse_multiline_text(&value).is_none()
 }
 
@@ -508,8 +499,8 @@ pub fn is_empty_expression_container(child: &JSXChild) -> bool {
 }
 
 /// Whether a child counts as content that `dangerouslySetInnerHTML` would fight with.
-pub fn is_child_content(child: &JSXChild) -> bool {
-    !is_padding_whitespace(child) && !is_empty_expression_container(child)
+pub fn is_child_content(child: &JSXChild, ctx: &LintContext) -> bool {
+    !is_padding_whitespace(child, ctx) && !is_empty_expression_container(child)
 }
 
 /// Whether a child renders something. Unlike [`is_child_content`], spaces and `{""}` do not.

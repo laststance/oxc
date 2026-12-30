@@ -11,8 +11,9 @@ use crate::{
     context::LintContext,
     eslint_parity::{
         source_code::is_whitespace,
-        utils::eslint_react_dom::{
-            create_element_prop, decode_jsx, find_attribute, is_meaningful_child,
+        utils::{
+            eslint_react_dom::{create_element_prop, find_attribute, is_meaningful_child},
+            js_text::jsx_attribute_text,
         },
     },
     fixer::{RuleFix, RuleFixer},
@@ -59,7 +60,7 @@ fn message() -> OxcDiagnostic {
 fn children_text(ctx: &LintContext, value: Option<&JSXAttributeValue>) -> Option<String> {
     match value? {
         JSXAttributeValue::StringLiteral(literal) => Some(
-            decode_jsx(&literal.value.display().to_string())
+            jsx_attribute_text(literal, ctx)
                 .replace('&', "&amp;")
                 .replace('<', "&lt;")
                 .replace('>', "&gt;")

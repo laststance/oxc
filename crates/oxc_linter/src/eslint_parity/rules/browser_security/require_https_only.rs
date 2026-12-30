@@ -6,8 +6,9 @@ use oxc_syntax::operator::BinaryOperator;
 
 use crate::{
     context::LintContext,
-    eslint_parity::utils::browser_security_a::{
-        is_non_transmitting_url, is_request_call, is_test_file, js_text, scope_of,
+    eslint_parity::utils::{
+        browser_security_a::{is_non_transmitting_url, is_request_call, is_test_file, scope_of},
+        js_text::js_text,
     },
     rule::Rule,
 };

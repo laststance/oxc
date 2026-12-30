@@ -18,13 +18,13 @@ use oxc_ast::{
         FormalParameterRest, FunctionBody, FunctionType, JSXAttribute, JSXAttributeItem,
         JSXAttributeName, JSXElementName, JSXExpression, JSXMemberExpression,
         JSXMemberExpressionObject, JSXOpeningElement, MethodDefinitionType, PropertyDefinitionType,
-        PropertyKey, StringLiteral, TSEnumMember, TSThisParameter, VariableDeclarator,
+        PropertyKey, TSEnumMember, TSThisParameter, VariableDeclarator,
     },
 };
 use oxc_semantic::{ScopeId, SymbolId};
 use oxc_span::{GetSpan, Span};
-use oxc_str::{Ident, JSStr, JSStrBuilder};
-use oxc_syntax::{operator::AssignmentOperator, xml_entities::decode_entities};
+use oxc_str::Ident;
+use oxc_syntax::operator::AssignmentOperator;
 
 use crate::{
     context::LintContext,
@@ -1130,16 +1130,6 @@ pub fn find_plain_attribute<'a>(
         .rev()
         .filter_map(JSXAttributeItem::as_attribute)
         .find(|attribute| is_plain_attribute(attribute, name))
-}
-
-/// Value of a string attribute, with entities such as `&amp;` decoded.
-///
-/// Oxc keeps the entities in the AST, while the parser of the original decodes them.
-pub fn attribute_text<'a>(value: &StringLiteral<'a>, ctx: &LintContext<'a>) -> JSStr<'a> {
-    let Some(text) = value.value.as_str() else { return value.value };
-    let mut decoded = None;
-    decode_entities(text, &mut decoded, text.len(), ctx.allocator());
-    decoded.map_or(value.value, JSStrBuilder::into_js_str)
 }
 
 /// The ESTree node inside `{}`, or `None` if the braces are empty.

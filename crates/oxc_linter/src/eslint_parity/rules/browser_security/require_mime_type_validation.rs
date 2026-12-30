@@ -11,9 +11,11 @@ use oxc_span::{GetSpan, Span};
 
 use crate::{
     context::LintContext,
-    eslint_parity::utils::browser_security_b::{
-        Member, identifier_name, js_text, key_name, literal_value, module_binding,
-        resolve_initializer,
+    eslint_parity::utils::{
+        browser_security_b::{
+            Member, identifier_name, key_name, module_binding, resolve_initializer,
+        },
+        js_text::{js_text, literal_value},
     },
     rule::Rule,
 };
@@ -202,7 +204,7 @@ impl Evidence {
                     }
                 }
                 AstKind::StringLiteral(literal) => {
-                    if is_media_type(&literal_value(literal, ctx.semantic())) {
+                    if is_media_type(&literal_value(literal, ctx)) {
                         evidence.types.push(literal.span);
                     }
                 }

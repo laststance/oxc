@@ -21,6 +21,7 @@ pub mod estree;
 pub mod estree_nodes;
 pub mod estree_tree;
 pub mod expo;
+pub mod js_text;
 pub mod jsx_a11y;
 pub mod laststance_react_next;
 pub mod node_ignore;

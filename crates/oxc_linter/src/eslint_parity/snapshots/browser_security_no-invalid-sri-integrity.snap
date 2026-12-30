@@ -5,11 +5,15 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
    Fix: Regenerate it: openssl dgst -sha384 -binary FILE | openssl base64 -A, then prefix sha384-. | https://developer.mozilla.org/en-US/docs/Web/Security/Subresource_Integrity
 1:16-1:51 🔒 CWE-353 OWASP:A08-Software CVSS:5.3 | This integrity value is not a valid sha256, sha384 or sha512 digest. Browsers ignore a token they cannot parse, so the resource loads with no integrity check at all. | MEDIUM
    Fix: Regenerate it: openssl dgst -sha384 -binary FILE | openssl base64 -A, then prefix sha384-. | https://developer.mozilla.org/en-US/docs/Web/Security/Subresource_Integrity
+1:19-1:41 🔒 CWE-353 OWASP:A08-Software CVSS:5.3 | This integrity value is not a valid sha256, sha384 or sha512 digest. Browsers ignore a token they cannot parse, so the resource loads with no integrity check at all. | MEDIUM
+   Fix: Regenerate it: openssl dgst -sha384 -binary FILE | openssl base64 -A, then prefix sha384-. | https://developer.mozilla.org/en-US/docs/Web/Security/Subresource_Integrity
 1:19-1:21 🔒 CWE-353 OWASP:A08-Software CVSS:5.3 | This integrity value is not a valid sha256, sha384 or sha512 digest. Browsers ignore a token they cannot parse, so the resource loads with no integrity check at all. | MEDIUM
    Fix: Regenerate it: openssl dgst -sha384 -binary FILE | openssl base64 -A, then prefix sha384-. | https://developer.mozilla.org/en-US/docs/Web/Security/Subresource_Integrity
 1:19-1:92 🔒 CWE-353 OWASP:A08-Software CVSS:5.3 | This integrity value is not a valid sha256, sha384 or sha512 digest. Browsers ignore a token they cannot parse, so the resource loads with no integrity check at all. | MEDIUM
    Fix: Regenerate it: openssl dgst -sha384 -binary FILE | openssl base64 -A, then prefix sha384-. | https://developer.mozilla.org/en-US/docs/Web/Security/Subresource_Integrity
 1:16-1:22 🔒 CWE-353 OWASP:A08-Software CVSS:5.3 | This integrity value is not a valid sha256, sha384 or sha512 digest. Browsers ignore a token they cannot parse, so the resource loads with no integrity check at all. | MEDIUM
+   Fix: Regenerate it: openssl dgst -sha384 -binary FILE | openssl base64 -A, then prefix sha384-. | https://developer.mozilla.org/en-US/docs/Web/Security/Subresource_Integrity
+1:19-1:41 🔒 CWE-353 OWASP:A08-Software CVSS:5.3 | This integrity value is not a valid sha256, sha384 or sha512 digest. Browsers ignore a token they cannot parse, so the resource loads with no integrity check at all. | MEDIUM
    Fix: Regenerate it: openssl dgst -sha384 -binary FILE | openssl base64 -A, then prefix sha384-. | https://developer.mozilla.org/en-US/docs/Web/Security/Subresource_Integrity
 1:40-1:49 🔒 CWE-353 OWASP:A08-Software CVSS:5.3 | This integrity value is not a valid sha256, sha384 or sha512 digest. Browsers ignore a token they cannot parse, so the resource loads with no integrity check at all. | MEDIUM
    Fix: Regenerate it: openssl dgst -sha384 -binary FILE | openssl base64 -A, then prefix sha384-. | https://developer.mozilla.org/en-US/docs/Web/Security/Subresource_Integrity

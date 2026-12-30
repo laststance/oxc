@@ -14,10 +14,13 @@ use crate::{
     context::LintContext,
     eslint_parity::{
         source_code::is_whitespace,
-        utils::browser_security_a::{
-            Member, MemberKey, declared_variable, es_parent, identifier, is_fetch_directive_name,
-            is_input_safe, js_text, js_trim, literal_value, object_key_name, parse_policy,
-            resolve_initializer, table_element,
+        utils::{
+            browser_security_a::{
+                Member, MemberKey, declared_variable, es_parent, identifier,
+                is_fetch_directive_name, is_input_safe, object_key_name, parse_policy,
+                resolve_initializer, table_element,
+            },
+            js_text::{js_text, js_trim, literal_value},
         },
     },
     rule::{DefaultRuleConfig, Rule},
@@ -173,7 +176,7 @@ impl Rule for NoClickjacking {
                     }
                 }
                 AstKind::StringLiteral(literal) => {
-                    let value = literal_value(ctx, node.id(), literal);
+                    let value = literal_value(literal, ctx);
                     let in_slot = is_frame_options_value(ctx, node.id());
                     if declares_frame_protection(&value, in_slot) {
                         declares_protection = true;
@@ -244,7 +247,7 @@ fn frame_source<'a>(ctx: &LintContext<'a>, element: &'a JSXOpeningElement<'a>) -
         }
         match &attribute.value {
             Some(JSXAttributeValue::StringLiteral(literal)) => {
-                source = literal_value(ctx, literal.node_id(), literal).into_owned();
+                source = literal_value(literal, ctx).into_owned();
             }
             Some(JSXAttributeValue::ExpressionContainer(container)) => {
                 source = container

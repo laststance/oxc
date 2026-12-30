@@ -25,11 +25,11 @@ use oxc_ast::{
 };
 use oxc_ecmascript::{StringToBigInt, StringToNumber, ToInt32};
 use oxc_semantic::NodeId;
-use oxc_str::JSStr;
 use oxc_syntax::number::ToJsString;
 
 use super::{
     ecma_regex::EcmaRegex,
+    js_text::{from_units, half_of, js_text, js_trim, units},
     scope_manager::{DefinitionKind, VariableIndex},
 };
 use crate::{context::LintContext, eslint_parity::source_code::is_whitespace};
@@ -43,7 +43,7 @@ pub enum Value {
     Number(f64),
     /// Digits in base 10, after a `-` for a negative number.
     BigInt(String),
-    /// Half an emoji, which UTF-8 cannot hold, is a character from [`HALVES`] on.
+    /// Half an emoji, which UTF-8 cannot hold, is one of the characters that [`half_of`] knows.
     String(String),
     Symbol(Symbol),
     /// `None` is a hole.
@@ -571,7 +571,7 @@ impl<'a> Evaluator<'a, '_> {
     /// The arms that never pass on whether an optional chain stopped.
     fn plain_value(&mut self, node: AstKind<'a>) -> Evaluation {
         Ok(match node {
-            AstKind::StringLiteral(it) => Value::String(js_text(it.value)),
+            AstKind::StringLiteral(it) => Value::String(js_text(it.value).into_owned()),
             AstKind::NumericLiteral(it) => Value::Number(it.value),
             AstKind::BooleanLiteral(it) => Value::Boolean(it.value),
             AstKind::NullLiteral(_) => Value::Null,
@@ -582,7 +582,8 @@ impl<'a> Evaluator<'a, '_> {
             AstKind::TemplateLiteral(it) => {
                 let mut text = Value::String(String::new());
                 for (index, quasi) in it.quasis.iter().enumerate() {
-                    let cooked = Value::String(js_text(quasi.value.cooked.ok_or(Unknown)?));
+                    let cooked =
+                        Value::String(js_text(quasi.value.cooked.ok_or(Unknown)?).into_owned());
                     text = add(&text, &cooked)?;
                     if let Some(expression) = it.expressions.get(index) {
                         text = add(&text, &self.value(expression)?)?;
@@ -768,7 +769,7 @@ impl<'a> Evaluator<'a, '_> {
     fn property_key(&mut self, key: &'a PropertyKey<'a>) -> Evaluation<Key> {
         Ok(match key {
             PropertyKey::StaticIdentifier(it) => name(&it.name),
-            PropertyKey::StaticStringLiteral(it) => Key::String(js_text(it.value)),
+            PropertyKey::StaticStringLiteral(it) => Key::String(js_text(it.value).into_owned()),
             PropertyKey::StaticNumericLiteral(it) => Key::String(it.value.to_js_string()),
             PropertyKey::StaticBigIntLiteral(it) => name(&it.value),
             _ => to_key(&self.value(key.as_expression().ok_or(Unknown)?)?)?,
@@ -863,37 +864,6 @@ impl<'a> Evaluator<'a, '_> {
 // #endregion
 
 // #region Conversions and operators
-
-/// The first of the 2048 characters that stand for half an emoji. Unicode leaves them unassigned.
-const HALVES: u32 = 0x0010_F800;
-
-/// The UTF-16 code units of a text.
-fn units(text: &str) -> Vec<u16> {
-    let mut units = Vec::with_capacity(text.len());
-    for char in text.chars() {
-        match u32::from(char).checked_sub(HALVES).and_then(|half| u16::try_from(half).ok()) {
-            Some(half) => units.push(0xD800 + half),
-            None => units.extend_from_slice(char.encode_utf16(&mut [0; 2])),
-        }
-    }
-    units
-}
-
-fn from_units(units: impl IntoIterator<Item = u16>) -> String {
-    char::decode_utf16(units)
-        .map(|char| {
-            char.unwrap_or_else(|half| {
-                let half = u32::from(half.unpaired_surrogate()) - 0xD800;
-                char::from_u32(HALVES + half).unwrap_or(char::REPLACEMENT_CHARACTER)
-            })
-        })
-        .collect()
-}
-
-/// The text of a string literal.
-fn js_text(value: JSStr<'_>) -> String {
-    value.as_str().map_or_else(|| from_units(value.encode_utf16()), str::to_string)
-}
 
 /// `String(value)`.
 ///
@@ -1068,7 +1038,7 @@ fn add(left: &Value, right: &Value) -> Evaluation {
         return arithmetic(BinaryOperator::Addition, &left, &right);
     }
     let (mut left, right) = (text_of(&left)?, text_of(&right)?);
-    let is_half = |char: Option<char>| char.is_some_and(|char| u32::from(char) >= HALVES);
+    let is_half = |char: Option<char>| char.and_then(half_of).is_some();
     if is_half(left.chars().next_back()) && is_half(right.chars().next()) {
         // Two halves can make an emoji
         return Ok(Value::String(from_units(units(&left).into_iter().chain(units(&right)))));
@@ -1701,7 +1671,7 @@ fn string_method(method: &str, this: &Value, arguments: &[Value]) -> Evaluation 
                 | '\u{4E00}'..='\u{9FFF}'
                 | '\u{AC00}'..='\u{D7A3}'
                 | '\u{1F000}'..='\u{1FAFF}' => form == "NFC",
-                _ => form == "NFC" && char < '\u{300}' || u32::from(char) >= HALVES,
+                _ => form == "NFC" && char < '\u{300}' || half_of(char).is_some(),
             };
             if !string.chars().all(is_stable) {
                 return Err(Unknown);
@@ -1710,7 +1680,7 @@ fn string_method(method: &str, this: &Value, arguments: &[Value]) -> Evaluation 
         }
         "toLowerCase" => Value::String(string.to_lowercase()),
         "toUpperCase" => Value::String(string.to_uppercase()),
-        "trim" => Value::text(string.trim_matches(is_whitespace)),
+        "trim" => Value::text(js_trim(&string)),
         "trimStart" | "trimLeft" => Value::text(string.trim_start_matches(is_whitespace)),
         "trimEnd" | "trimRight" => Value::text(string.trim_end_matches(is_whitespace)),
         _ => return Err(Unknown),
@@ -2019,7 +1989,7 @@ fn parse_float(string: &str) -> f64 {
 fn encode(string: &str, keep: &str) -> Evaluation<String> {
     let mut result = String::new();
     for char in string.chars() {
-        if u32::from(char) >= HALVES {
+        if half_of(char).is_some() {
             return Err(Throws);
         }
         if char.is_ascii_alphanumeric() || keep.contains(char) {
@@ -2736,8 +2706,7 @@ impl Value {
         // JSON writes half an emoji as an escape
         let quote = |text: &str| {
             let mut quoted = serde_json::to_string(text).unwrap_or_default();
-            for char in text.chars().filter(|char| u32::from(*char) >= HALVES) {
-                let half = 0xD800 + u32::from(char) - HALVES;
+            for (char, half) in text.chars().filter_map(|char| Some((char, half_of(char)?))) {
                 quoted = quoted.replace(char, &format!("\\u{half:x}"));
             }
             quoted

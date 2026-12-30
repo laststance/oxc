@@ -18,8 +18,9 @@ use oxc_syntax::operator::{BinaryOperator, UnaryOperator};
 use crate::{
     context::LintContext,
     eslint_parity::utils::{
-        browser_security_b::{Member, identifier_name, js_text, js_trim},
+        browser_security_b::{Member, identifier_name},
         browser_security_b_navigation::{Seen, is_attacker_steerable_url},
+        js_text::{js_text, js_trim},
     },
     rule::{DefaultRuleConfig, Rule},
 };
