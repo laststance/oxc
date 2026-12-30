@@ -24,6 +24,7 @@ pub(crate) mod eslint_react {
     pub mod no_missing_component_display_name;
     pub mod no_missing_context_display_name;
     pub mod no_nested_component_definitions;
+    pub mod no_nested_lazy_component_declarations;
     pub mod no_set_state_in_component_did_mount;
     pub mod no_set_state_in_component_did_update;
     pub mod no_set_state_in_component_will_update;

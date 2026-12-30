@@ -1,0 +1,22 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+4:27-4:75 Do not declare lazy components that wrap dynamic imports inside other components or hooks. Instead, always declare them at the top level of your module.
+5:22-5:57 Do not declare lazy components that wrap dynamic imports inside other components or hooks. Instead, always declare them at the top level of your module.
+5:27-5:69 Do not declare lazy components that wrap dynamic imports inside other components or hooks. Instead, always declare them at the top level of your module.
+5:29-5:71 Do not declare lazy components that wrap dynamic imports inside other components or hooks. Instead, always declare them at the top level of your module.
+6:29-6:71 Do not declare lazy components that wrap dynamic imports inside other components or hooks. Instead, always declare them at the top level of your module.
+4:27-4:69 Do not declare lazy components that wrap dynamic imports inside other components or hooks. Instead, always declare them at the top level of your module.
+7:31-7:71 Do not declare lazy components that wrap dynamic imports inside other components or hooks. Instead, always declare them at the top level of your module.
+6:26-6:59 Do not declare lazy components that wrap dynamic imports inside other components or hooks. Instead, always declare them at the top level of your module.
+5:27-5:69 Do not declare lazy components that wrap dynamic imports inside other components or hooks. Instead, always declare them at the top level of your module.
+4:27-4:69 Do not declare lazy components that wrap dynamic imports inside other components or hooks. Instead, always declare them at the top level of your module.
+5:21-5:57 Do not declare lazy components that wrap dynamic imports inside other components or hooks. Instead, always declare them at the top level of your module.
+1:26-1:49 Do not declare lazy components that wrap dynamic imports inside other components or hooks. Instead, always declare them at the top level of your module.
+1:61-1:106 Do not declare lazy components that wrap dynamic imports inside other components or hooks. Instead, always declare them at the top level of your module.
+1:161-1:226 Do not declare lazy components that wrap dynamic imports inside other components or hooks. Instead, always declare them at the top level of your module.
+1:187-1:210 Do not declare lazy components that wrap dynamic imports inside other components or hooks. Instead, always declare them at the top level of your module.
+1:274-1:297 Do not declare lazy components that wrap dynamic imports inside other components or hooks. Instead, always declare them at the top level of your module.
+1:362-1:385 Do not declare lazy components that wrap dynamic imports inside other components or hooks. Instead, always declare them at the top level of your module.
+1:522-1:554 Do not declare lazy components that wrap dynamic imports inside other components or hooks. Instead, always declare them at the top level of your module.
+1:556-1:575 Do not declare lazy components that wrap dynamic imports inside other components or hooks. Instead, always declare them at the top level of your module.
