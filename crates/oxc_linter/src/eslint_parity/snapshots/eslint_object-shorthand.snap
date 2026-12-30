@@ -79,6 +79,8 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:10-1:26 Expected method shorthand.
 1:10-1:27 Expected method shorthand.
 1:10-1:28 Expected method shorthand.
+1:11-1:15 Expected property shorthand.
+1:48-1:56 Expected longform method syntax for string literal keys.
 1:4-3:11 Expected property shorthand.
 1:13-1:40 Unexpected mix of shorthand and non-shorthand properties.
 1:10-1:18 Expected property shorthand.
@@ -104,6 +106,8 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:10-1:17 Expected longform method syntax for string literal keys.
 1:4-1:28 Expected longform method syntax.
 1:4-1:31 Expected method shorthand.
+1:11-1:15 Expected property shorthand.
+1:17-1:35 Expected method shorthand.
 1:10-1:30 Expected property shorthand.
 1:10-1:30 Expected property shorthand.
 1:4-1:41 Expected method shorthand.
@@ -136,6 +140,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:4-1:37 Expected longform method syntax.
 1:15-1:89 Expected longform method syntax.
 1:4-3:11 Expected property shorthand.
+1:17-1:35 Expected method shorthand.
 1:11-1:31 Expected method shorthand.
 1:10-1:43 Expected method shorthand.
 1:14-1:15 Expected longform property syntax.

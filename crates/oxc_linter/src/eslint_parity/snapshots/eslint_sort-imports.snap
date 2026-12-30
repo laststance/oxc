@@ -1,6 +1,8 @@
 ---
 source: crates/oxc_linter/src/eslint_parity/tests.rs
 ---
+2:1-2:24 Expected 'multiple' syntax before 'single' syntax.
+2:12-2:13 Member 'a' of the import declaration should be sorted alphabetically.
 3:13-3:14 Member 'a' of the import declaration should be sorted alphabetically.
 2:1-2:19 Imports should be sorted alphabetically.
 2:1-2:19 Imports should be sorted alphabetically.

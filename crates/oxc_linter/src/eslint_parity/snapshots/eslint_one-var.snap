@@ -118,6 +118,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:37-1:55 Combine this with the previous 'var' statement.
 1:8-2:9 Split 'const' declarations into multiple statements.
 1:4-1:25 Split 'var' declarations into multiple statements.
+1:1-1:14 Split 'var' declarations into multiple statements.
 1:1-1:18 Split initialized 'var' declarations into multiple statements.
 1:14-1:26 Combine this with the previous 'const' statement.
 1:27-1:36 Split 'let' declarations into multiple statements.

@@ -95,6 +95,8 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 3:13-3:16 'obj' is never reassigned. Use 'const' instead.
 1:27-1:28 'g' is never reassigned. Use 'const' instead.
 1:23-1:24 'x' is never reassigned. Use 'const' instead.
+1:5-1:6 'a' is never reassigned. Use 'const' instead.
+1:17-1:18 'b' is never reassigned. Use 'const' instead.
 1:36-1:45 'predicate' is never reassigned. Use 'const' instead.
 4:10-4:11 'a' is never reassigned. Use 'const' instead.
 1:29-1:30 'x' is never reassigned. Use 'const' instead.

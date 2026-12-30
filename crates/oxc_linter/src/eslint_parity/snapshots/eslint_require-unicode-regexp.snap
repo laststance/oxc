@@ -6,6 +6,9 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:1-1:7 Use the 'u' flag.
 1:1-1:6 Use the 'v' flag.
 1:1-1:9 Use the 'u' flag.
+1:1-1:4 Use the 'u' flag.
+1:6-1:21 Use the 'u' flag.
+1:23-1:39 Use the 'u' flag.
 1:1-1:22 Use the 'u' flag.
 1:1-1:6 Use the 'u' flag.
 1:28-1:65 Use the 'v' flag.

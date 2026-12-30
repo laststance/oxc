@@ -5,6 +5,8 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:5-1:22 Use object destructuring.
 1:1-1:15 Use array destructuring.
 1:5-1:35 Use object destructuring.
+1:22-1:30 Use array destructuring.
+1:41-1:49 Use array destructuring.
 1:5-1:34 Use object destructuring.
 1:5-1:22 Use object destructuring.
 1:5-1:37 Use object destructuring.
@@ -32,6 +34,8 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:5-1:21 Use object destructuring.
 1:1-1:15 Use array destructuring.
 1:5-1:19 Use array destructuring.
+1:32-1:39 Use object destructuring.
+1:41-1:49 Use array destructuring.
 1:5-1:25 Use object destructuring.
 1:1-1:17 Use object destructuring.
 1:5-1:35 Use object destructuring.
@@ -39,6 +43,8 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:5-1:21 Use object destructuring.
 1:5-1:23 Use object destructuring.
 1:1-1:20 Use object destructuring.
+1:7-1:14 Use object destructuring.
+1:32-1:39 Use object destructuring.
 1:5-1:35 Use object destructuring.
 1:5-1:20 Use object destructuring.
 1:5-1:33 Use object destructuring.
