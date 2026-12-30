@@ -5,6 +5,7 @@
 
 use std::{
     ffi::OsStr,
+    fmt::Write as _,
     io,
     path::{Path, PathBuf},
     sync::Arc,
@@ -54,7 +55,10 @@ pub struct Report {
     pub message: String,
     pub line: u32,
     pub column: u32,
+    /// Zero if the original gives no end.
+    #[serde(default)]
     pub end_line: u32,
+    #[serde(default)]
     pub end_column: u32,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub fixed: Option<String>,
@@ -231,4 +235,77 @@ pub fn lint(case: &Case) -> Outcome {
     Outcome::Reports {
         reports: messages.iter().map(|message| describe(&case.code, &positions, message)).collect(),
     }
+}
+
+/// A recorded case with what the published ESLint original reported for it.
+#[derive(Debug, Deserialize)]
+struct RecordedCase {
+    #[serde(flatten)]
+    case: Case,
+    expected: Vec<Report>,
+}
+
+/// Runs every case in a `cases/<plugin>/<rule>.jsonl` file and compares it with the original.
+///
+/// Each parity rule's own test calls it, and so does the faster test in `tasks/eslint_parity`
+/// that `cargo mutants` runs.
+///
+/// # Returns
+/// One line per report, for a snapshot.
+///
+/// # Errors
+/// Returns a text that shows the first differences.
+///
+/// # Panics
+/// Panics if the file is missing or not valid.
+pub fn check_recorded_cases(file: &Path) -> Result<String, String> {
+    let content = std::fs::read_to_string(file)
+        .unwrap_or_else(|error| panic!("no recorded cases at {}: {error}", file.display()));
+    let mut differences = String::new();
+    let mut reports = String::new();
+    let (mut count, mut different) = (0, 0);
+    for line in content.lines() {
+        let RecordedCase { mut case, expected } = serde_json::from_str(line).unwrap();
+        case.eslint_parity = true;
+        case.cwd = Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("src/eslint_parity/fixtures")
+            .join(&case.cwd);
+        count += 1;
+        let actual = lint(&case);
+        if let Outcome::Reports { reports: actual } = &actual {
+            for Report { message, line, column, end_line, end_column, .. } in actual {
+                let _ = writeln!(reports, "{line}:{column}-{end_line}:{end_column} {message}");
+            }
+            if is_same(&expected, actual) {
+                continue;
+            }
+        }
+        different += 1;
+        // The first few differences are enough to work on
+        if different <= 10 {
+            let options = serde_json::to_string(&case.options).unwrap();
+            let _ = writeln!(
+                differences,
+                "{}\n  options {options}\n  want {expected:#?}\n  got  {actual:#?}\n",
+                case.code
+            );
+        }
+    }
+    assert!(count > 0, "{} has no cases", file.display());
+    if different == 0 {
+        return Ok(reports);
+    }
+    Err(format!("{different} of {count} cases differ from the original:\n\n{differences}"))
+}
+
+/// Whether both lists hold the same reports. Some originals give a start without an end.
+fn is_same(expected: &[Report], actual: &[Report]) -> bool {
+    expected.len() == actual.len()
+        && expected.iter().zip(actual).all(|(want, got)| {
+            let mut got = got.clone();
+            if want.end_line == 0 {
+                (got.end_line, got.end_column) = (0, 0);
+            }
+            *want == got
+        })
 }
