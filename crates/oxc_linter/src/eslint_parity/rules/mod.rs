@@ -84,6 +84,7 @@ pub(crate) mod eslint {
     pub mod no_continue;
     pub mod no_debugger;
     pub mod no_delete_var;
+    pub mod no_div_regex;
     pub mod no_dupe_args;
     pub mod no_extra_parens;
     pub mod no_extra_semi;
