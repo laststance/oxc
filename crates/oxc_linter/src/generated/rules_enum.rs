@@ -14,6 +14,7 @@ pub use crate::eslint_parity::rules::expo::no_env_var_destructuring::NoEnvVarDes
 pub use crate::eslint_parity::rules::expo::prefer_box_shadow::PreferBoxShadow as EslintParityExpoPreferBoxShadow;
 pub use crate::eslint_parity::rules::expo::use_dom_exports::UseDomExports as EslintParityExpoUseDomExports;
 pub use crate::eslint_parity::rules::sort_keys_fix::sort_keys_fix::SortKeysFix as EslintParitySortKeysFixSortKeysFix;
+pub use crate::eslint_parity::rules::storybook::csf_component::CsfComponent as EslintParityStorybookCsfComponent;
 pub use crate::eslint_parity::rules::storybook::hierarchy_separator::HierarchySeparator as EslintParityStorybookHierarchySeparator;
 pub use crate::eslint_parity::rules::storybook::no_renderer_packages::NoRendererPackages as EslintParityStorybookNoRendererPackages;
 pub use crate::eslint_parity::rules::storybook::no_stories_of::NoStoriesOf as EslintParityStorybookNoStoriesOf;
@@ -1827,6 +1828,7 @@ pub enum RuleEnum {
     EslintParityExpoPreferBoxShadow(EslintParityExpoPreferBoxShadow),
     EslintParityExpoUseDomExports(EslintParityExpoUseDomExports),
     EslintParitySortKeysFixSortKeysFix(EslintParitySortKeysFixSortKeysFix),
+    EslintParityStorybookCsfComponent(EslintParityStorybookCsfComponent),
     EslintParityStorybookHierarchySeparator(EslintParityStorybookHierarchySeparator),
     EslintParityStorybookNoRendererPackages(EslintParityStorybookNoRendererPackages),
     EslintParityStorybookNoStoriesOf(EslintParityStorybookNoStoriesOf),
@@ -2732,13 +2734,14 @@ const ESLINT_PARITY_EXPO_NO_ENV_VAR_DESTRUCTURING_ID: usize = 892usize;
 const ESLINT_PARITY_EXPO_PREFER_BOX_SHADOW_ID: usize = 893usize;
 const ESLINT_PARITY_EXPO_USE_DOM_EXPORTS_ID: usize = 894usize;
 const ESLINT_PARITY_SORT_KEYS_FIX_SORT_KEYS_FIX_ID: usize = 895usize;
-const ESLINT_PARITY_STORYBOOK_HIERARCHY_SEPARATOR_ID: usize = 896usize;
-const ESLINT_PARITY_STORYBOOK_NO_RENDERER_PACKAGES_ID: usize = 897usize;
-const ESLINT_PARITY_STORYBOOK_NO_STORIES_OF_ID: usize = 898usize;
-const ESLINT_PARITY_STORYBOOK_NO_TITLE_PROPERTY_IN_META_ID: usize = 899usize;
-const ESLINT_PARITY_STORYBOOK_USE_STORYBOOK_EXPECT_ID: usize = 900usize;
-const ESLINT_PARITY_STORYBOOK_USE_STORYBOOK_TESTING_LIBRARY_ID: usize = 901usize;
-static RULE_NAMES: [&str; 902usize] = [
+const ESLINT_PARITY_STORYBOOK_CSF_COMPONENT_ID: usize = 896usize;
+const ESLINT_PARITY_STORYBOOK_HIERARCHY_SEPARATOR_ID: usize = 897usize;
+const ESLINT_PARITY_STORYBOOK_NO_RENDERER_PACKAGES_ID: usize = 898usize;
+const ESLINT_PARITY_STORYBOOK_NO_STORIES_OF_ID: usize = 899usize;
+const ESLINT_PARITY_STORYBOOK_NO_TITLE_PROPERTY_IN_META_ID: usize = 900usize;
+const ESLINT_PARITY_STORYBOOK_USE_STORYBOOK_EXPECT_ID: usize = 901usize;
+const ESLINT_PARITY_STORYBOOK_USE_STORYBOOK_TESTING_LIBRARY_ID: usize = 902usize;
+static RULE_NAMES: [&str; 903usize] = [
     ImportConsistentTypeSpecifierStyle::NAME,
     ImportDefault::NAME,
     ImportExport::NAME,
@@ -3635,6 +3638,7 @@ static RULE_NAMES: [&str; 902usize] = [
     EslintParityExpoPreferBoxShadow::NAME,
     EslintParityExpoUseDomExports::NAME,
     EslintParitySortKeysFixSortKeysFix::NAME,
+    EslintParityStorybookCsfComponent::NAME,
     EslintParityStorybookHierarchySeparator::NAME,
     EslintParityStorybookNoRendererPackages::NAME,
     EslintParityStorybookNoStoriesOf::NAME,
@@ -4689,6 +4693,7 @@ impl RuleEnum {
             Self::EslintParitySortKeysFixSortKeysFix(_) => {
                 ESLINT_PARITY_SORT_KEYS_FIX_SORT_KEYS_FIX_ID
             }
+            Self::EslintParityStorybookCsfComponent(_) => ESLINT_PARITY_STORYBOOK_CSF_COMPONENT_ID,
             Self::EslintParityStorybookHierarchySeparator(_) => {
                 ESLINT_PARITY_STORYBOOK_HIERARCHY_SEPARATOR_ID
             }
@@ -5804,6 +5809,9 @@ impl RuleEnum {
             Self::EslintParitySortKeysFixSortKeysFix(_) => {
                 EslintParitySortKeysFixSortKeysFix::CATEGORY
             }
+            Self::EslintParityStorybookCsfComponent(_) => {
+                EslintParityStorybookCsfComponent::CATEGORY
+            }
             Self::EslintParityStorybookHierarchySeparator(_) => {
                 EslintParityStorybookHierarchySeparator::CATEGORY
             }
@@ -6847,6 +6855,7 @@ impl RuleEnum {
             Self::EslintParityExpoPreferBoxShadow(_) => EslintParityExpoPreferBoxShadow::FIX,
             Self::EslintParityExpoUseDomExports(_) => EslintParityExpoUseDomExports::FIX,
             Self::EslintParitySortKeysFixSortKeysFix(_) => EslintParitySortKeysFixSortKeysFix::FIX,
+            Self::EslintParityStorybookCsfComponent(_) => EslintParityStorybookCsfComponent::FIX,
             Self::EslintParityStorybookHierarchySeparator(_) => {
                 EslintParityStorybookHierarchySeparator::FIX
             }
@@ -8193,6 +8202,9 @@ impl RuleEnum {
             }
             Self::EslintParitySortKeysFixSortKeysFix(_) => {
                 EslintParitySortKeysFixSortKeysFix::documentation()
+            }
+            Self::EslintParityStorybookCsfComponent(_) => {
+                EslintParityStorybookCsfComponent::documentation()
             }
             Self::EslintParityStorybookHierarchySeparator(_) => {
                 EslintParityStorybookHierarchySeparator::documentation()
@@ -10809,6 +10821,10 @@ impl RuleEnum {
                 EslintParitySortKeysFixSortKeysFix::config_schema(generator)
                     .or_else(|| EslintParitySortKeysFixSortKeysFix::schema(generator))
             }
+            Self::EslintParityStorybookCsfComponent(_) => {
+                EslintParityStorybookCsfComponent::config_schema(generator)
+                    .or_else(|| EslintParityStorybookCsfComponent::schema(generator))
+            }
             Self::EslintParityStorybookHierarchySeparator(_) => {
                 EslintParityStorybookHierarchySeparator::config_schema(generator)
                     .or_else(|| EslintParityStorybookHierarchySeparator::schema(generator))
@@ -11739,6 +11755,7 @@ impl RuleEnum {
             Self::EslintParitySortKeysFixSortKeysFix(_) => {
                 EslintParitySortKeysFixSortKeysFix::PLUGIN
             }
+            Self::EslintParityStorybookCsfComponent(_) => EslintParityStorybookCsfComponent::PLUGIN,
             Self::EslintParityStorybookHierarchySeparator(_) => {
                 EslintParityStorybookHierarchySeparator::PLUGIN
             }
@@ -13820,6 +13837,7 @@ impl RuleEnum {
             Self::EslintParityExpoPreferBoxShadow(rule) => rule.run(node, ctx),
             Self::EslintParityExpoUseDomExports(rule) => rule.run(node, ctx),
             Self::EslintParitySortKeysFixSortKeysFix(rule) => rule.run(node, ctx),
+            Self::EslintParityStorybookCsfComponent(rule) => rule.run(node, ctx),
             Self::EslintParityStorybookHierarchySeparator(rule) => rule.run(node, ctx),
             Self::EslintParityStorybookNoRendererPackages(rule) => rule.run(node, ctx),
             Self::EslintParityStorybookNoStoriesOf(rule) => rule.run(node, ctx),
@@ -14739,6 +14757,7 @@ impl RuleEnum {
             Self::EslintParityExpoPreferBoxShadow(rule) => rule.run_once(ctx),
             Self::EslintParityExpoUseDomExports(rule) => rule.run_once(ctx),
             Self::EslintParitySortKeysFixSortKeysFix(rule) => rule.run_once(ctx),
+            Self::EslintParityStorybookCsfComponent(rule) => rule.run_once(ctx),
             Self::EslintParityStorybookHierarchySeparator(rule) => rule.run_once(ctx),
             Self::EslintParityStorybookNoRendererPackages(rule) => rule.run_once(ctx),
             Self::EslintParityStorybookNoStoriesOf(rule) => rule.run_once(ctx),
@@ -15656,6 +15675,7 @@ impl RuleEnum {
             Self::EslintParityExpoPreferBoxShadow(rule) => rule.should_run(ctx),
             Self::EslintParityExpoUseDomExports(rule) => rule.should_run(ctx),
             Self::EslintParitySortKeysFixSortKeysFix(rule) => rule.should_run(ctx),
+            Self::EslintParityStorybookCsfComponent(rule) => rule.should_run(ctx),
             Self::EslintParityStorybookHierarchySeparator(rule) => rule.should_run(ctx),
             Self::EslintParityStorybookNoRendererPackages(rule) => rule.should_run(ctx),
             Self::EslintParityStorybookNoStoriesOf(rule) => rule.should_run(ctx),
@@ -16715,6 +16735,7 @@ impl RuleEnum {
             Self::EslintParitySortKeysFixSortKeysFix(_) => {
                 EslintParitySortKeysFixSortKeysFix::FLAGS
             }
+            Self::EslintParityStorybookCsfComponent(_) => EslintParityStorybookCsfComponent::FLAGS,
             Self::EslintParityStorybookHierarchySeparator(_) => {
                 EslintParityStorybookHierarchySeparator::FLAGS
             }
@@ -17836,6 +17857,9 @@ impl RuleEnum {
             Self::EslintParitySortKeysFixSortKeysFix(_) => {
                 EslintParitySortKeysFixSortKeysFix::VERSION
             }
+            Self::EslintParityStorybookCsfComponent(_) => {
+                EslintParityStorybookCsfComponent::VERSION
+            }
             Self::EslintParityStorybookHierarchySeparator(_) => {
                 EslintParityStorybookHierarchySeparator::VERSION
             }
@@ -18884,6 +18908,7 @@ impl RuleEnum {
             Self::EslintParityExpoPreferBoxShadow(_) => EslintParityExpoPreferBoxShadow::INFO,
             Self::EslintParityExpoUseDomExports(_) => EslintParityExpoUseDomExports::INFO,
             Self::EslintParitySortKeysFixSortKeysFix(_) => EslintParitySortKeysFixSortKeysFix::INFO,
+            Self::EslintParityStorybookCsfComponent(_) => EslintParityStorybookCsfComponent::INFO,
             Self::EslintParityStorybookHierarchySeparator(_) => {
                 EslintParityStorybookHierarchySeparator::INFO
             }
@@ -19805,6 +19830,7 @@ impl RuleEnum {
             Self::EslintParityExpoPreferBoxShadow(rule) => rule.types_info(),
             Self::EslintParityExpoUseDomExports(rule) => rule.types_info(),
             Self::EslintParitySortKeysFixSortKeysFix(rule) => rule.types_info(),
+            Self::EslintParityStorybookCsfComponent(rule) => rule.types_info(),
             Self::EslintParityStorybookHierarchySeparator(rule) => rule.types_info(),
             Self::EslintParityStorybookNoRendererPackages(rule) => rule.types_info(),
             Self::EslintParityStorybookNoStoriesOf(rule) => rule.types_info(),
@@ -20711,6 +20737,7 @@ impl RuleEnum {
             Self::EslintParityExpoPreferBoxShadow(rule) => rule.run_info(),
             Self::EslintParityExpoUseDomExports(rule) => rule.run_info(),
             Self::EslintParitySortKeysFixSortKeysFix(rule) => rule.run_info(),
+            Self::EslintParityStorybookCsfComponent(rule) => rule.run_info(),
             Self::EslintParityStorybookHierarchySeparator(rule) => rule.run_info(),
             Self::EslintParityStorybookNoRendererPackages(rule) => rule.run_info(),
             Self::EslintParityStorybookNoStoriesOf(rule) => rule.run_info(),
@@ -21772,6 +21799,9 @@ pub static ESLINT_PARITY_RULES: std::sync::LazyLock<Vec<RuleEnum>> =
             RuleEnum::EslintParityExpoUseDomExports(EslintParityExpoUseDomExports::default()),
             RuleEnum::EslintParitySortKeysFixSortKeysFix(
                 EslintParitySortKeysFixSortKeysFix::default(),
+            ),
+            RuleEnum::EslintParityStorybookCsfComponent(
+                EslintParityStorybookCsfComponent::default(),
             ),
             RuleEnum::EslintParityStorybookHierarchySeparator(
                 EslintParityStorybookHierarchySeparator::default(),
