@@ -1,0 +1,106 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+4:27-4:41 Must use destructuring props assignment
+4:19-4:39 Must never use destructuring state assignment
+4:19-4:39 Must never use destructuring state assignment
+4:27-4:41 Must use destructuring props assignment
+2:29-4:10 Must never use destructuring context assignment in SFC argument
+4:24-4:31 Must use destructuring props assignment
+8:17-8:24 Must use destructuring props assignment
+9:29-9:36 Must use destructuring props assignment
+11:27-11:34 Must use destructuring props assignment
+4:25-4:39 Must use destructuring props assignment
+3:22-3:29 Must use destructuring props assignment
+2:29-4:10 Must never use destructuring context assignment in SFC argument
+4:26-4:40 Must use destructuring state assignment
+4:24-4:31 Must use destructuring props assignment
+3:33-3:40 Must use destructuring props assignment
+3:25-3:34 Must use destructuring props assignment
+3:33-3:40 Must use destructuring props assignment
+2:29-4:10 Must never use destructuring props assignment in SFC argument
+3:28-3:36 Must use destructuring props assignment
+3:19-3:30 Must destructure props in the function signature.
+4:19-4:39 Must never use destructuring state assignment
+4:26-4:42 Must use destructuring context assignment
+3:21-3:37 Must use destructuring context assignment
+1:33-1:52 Must destructure props in the function signature.
+4:19-4:39 Must never use destructuring props assignment
+3:16-3:23 Must use destructuring props assignment
+4:18-4:25 Must use destructuring props assignment
+5:11-5:28 Must use destructuring props assignment
+10:21-10:38 Must use destructuring props assignment
+11:19-11:36 Must use destructuring props assignment
+3:25-3:34 Must use destructuring props assignment
+4:27-4:41 Must use destructuring props assignment
+3:21-3:37 Must use destructuring context assignment
+3:21-3:37 Must use destructuring context assignment
+5:19-5:28 Must use destructuring props assignment
+7:28-7:37 Must use destructuring props assignment
+8:22-8:32 Must use destructuring props assignment
+4:32-4:42 Must use destructuring props assignment
+5:24-5:34 Must use destructuring props assignment
+4:32-4:42 Must use destructuring props assignment
+5:24-5:34 Must use destructuring props assignment
+3:19-3:30 Must destructure props in the function signature.
+3:22-3:29 Must use destructuring props assignment
+2:29-4:10 Must never use destructuring context assignment in SFC argument
+3:28-3:36 Must use destructuring props assignment
+1:39-1:52 Must never use destructuring props assignment
+1:60-1:75 Must never use destructuring context assignment
+2:70-2:88 Must never use destructuring state assignment
+3:33-3:40 Must use destructuring props assignment
+3:28-3:36 Must use destructuring props assignment
+3:22-3:29 Must use destructuring props assignment
+4:26-4:40 Must use destructuring props assignment
+4:25-4:39 Must use destructuring props assignment
+5:19-5:28 Must use destructuring props assignment
+7:28-7:37 Must use destructuring props assignment
+8:22-8:32 Must use destructuring props assignment
+4:19-4:39 Must never use destructuring props assignment
+5:11-5:28 Must use destructuring props assignment
+10:21-10:38 Must use destructuring props assignment
+11:19-11:36 Must use destructuring props assignment
+5:20-5:39 Must use destructuring props assignment
+4:26-4:40 Must use destructuring state assignment
+3:17-3:42 Must never use destructuring props assignment
+5:32-5:42 Must use destructuring props assignment
+4:19-4:39 Must never use destructuring props assignment
+2:29-4:10 Must never use destructuring props assignment in SFC argument
+3:16-3:23 Must use destructuring props assignment
+4:18-4:25 Must use destructuring props assignment
+8:17-8:24 Must use destructuring props assignment
+9:29-9:36 Must use destructuring props assignment
+11:27-11:34 Must use destructuring props assignment
+3:17-3:42 Must never use destructuring props assignment
+5:32-5:42 Must use destructuring props assignment
+3:19-3:30 Must destructure props in the function signature.
+3:19-3:30 Must destructure props in the function signature.
+3:19-3:30 Must destructure props in the function signature.
+4:26-4:42 Must use destructuring context assignment
+4:22-4:34 Must use destructuring props assignment
+5:26-5:38 Must use destructuring props assignment
+4:26-4:40 Must use destructuring props assignment
+4:22-4:34 Must use destructuring props assignment
+5:26-5:38 Must use destructuring props assignment
+5:20-5:39 Must use destructuring props assignment
+4:22-4:34 Must use destructuring props assignment
+5:26-5:38 Must use destructuring props assignment
+8:17-8:24 Must use destructuring props assignment
+9:29-9:36 Must use destructuring props assignment
+11:27-11:34 Must use destructuring props assignment
+2:29-4:10 Must never use destructuring props assignment in SFC argument
+4:26-4:42 Must use destructuring context assignment
+4:26-4:40 Must use destructuring state assignment
+4:25-4:39 Must use destructuring props assignment
+5:19-5:28 Must use destructuring props assignment
+7:28-7:37 Must use destructuring props assignment
+8:22-8:32 Must use destructuring props assignment
+5:11-5:28 Must use destructuring props assignment
+10:21-10:38 Must use destructuring props assignment
+11:19-11:36 Must use destructuring props assignment
+4:24-4:31 Must use destructuring props assignment
+3:17-3:42 Must never use destructuring props assignment
+3:25-3:34 Must use destructuring props assignment
+4:26-4:40 Must use destructuring props assignment
+5:20-5:39 Must use destructuring props assignment
