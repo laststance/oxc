@@ -1,0 +1,40 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+1:9-1:22 Using a `javascript:` URL is a security risk and should be avoided.
+1:33-1:53 Using a `javascript:` URL is a security risk and should be avoided.
+1:11-1:24 Using a `javascript:` URL is a security risk and should be avoided.
+1:12-1:33 Using a `javascript:` URL is a security risk and should be avoided.
+1:9-1:34 Using a `javascript:` URL is a security risk and should be avoided.
+1:12-1:33 Using a `javascript:` URL is a security risk and should be avoided.
+1:46-1:67 Using a `javascript:` URL is a security risk and should be avoided.
+1:14-1:34 Using a `javascript:` URL is a security risk and should be avoided.
+1:9-1:46 Using a `javascript:` URL is a security risk and should be avoided.
+1:18-1:39 Using a `javascript:` URL is a security risk and should be avoided.
+1:12-1:33 Using a `javascript:` URL is a security risk and should be avoided.
+1:9-1:22 Using a `javascript:` URL is a security risk and should be avoided.
+1:27-1:40 Using a `javascript:` URL is a security risk and should be avoided.
+1:9-1:31 Using a `javascript:` URL is a security risk and should be avoided.
+1:9-5:12 Using a `javascript:` URL is a security risk and should be avoided.
+1:14-1:35 Using a `javascript:` URL is a security risk and should be avoided.
+1:9-1:24 Using a `javascript:` URL is a security risk and should be avoided.
+1:9-1:29 Using a `javascript:` URL is a security risk and should be avoided.
+1:9-1:22 Using a `javascript:` URL is a security risk and should be avoided.
+1:22-1:43 Using a `javascript:` URL is a security risk and should be avoided.
+1:12-1:33 Using a `javascript:` URL is a security risk and should be avoided.
+1:20-1:40 Using a `javascript:` URL is a security risk and should be avoided.
+1:9-10:4 Using a `javascript:` URL is a security risk and should be avoided.
+1:13-1:38 Using a `javascript:` URL is a security risk and should be avoided.
+1:22-1:45 Using a `javascript:` URL is a security risk and should be avoided.
+2:9-2:14 Using a `javascript:` URL is a security risk and should be avoided.
+1:11-1:31 Using a `javascript:` URL is a security risk and should be avoided.
+1:9-1:57 Using a `javascript:` URL is a security risk and should be avoided.
+1:9-1:25 Using a `javascript:` URL is a security risk and should be avoided.
+2:13-2:26 Using a `javascript:` URL is a security risk and should be avoided.
+3:13-3:26 Using a `javascript:` URL is a security risk and should be avoided.
+1:15-1:36 Using a `javascript:` URL is a security risk and should be avoided.
+1:9-1:50 Using a `javascript:` URL is a security risk and should be avoided.
+1:9-1:22 Using a `javascript:` URL is a security risk and should be avoided.
+1:9-1:22 Using a `javascript:` URL is a security risk and should be avoided.
+1:9-1:24 Using a `javascript:` URL is a security risk and should be avoided.
+1:9-2:13 Using a `javascript:` URL is a security risk and should be avoided.

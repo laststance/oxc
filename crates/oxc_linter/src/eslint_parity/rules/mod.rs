@@ -15,6 +15,7 @@ pub(crate) mod eslint_react {
     pub mod dom_no_missing_iframe_sandbox;
     pub mod dom_no_render;
     pub mod dom_no_render_return_value;
+    pub mod dom_no_script_url;
     pub mod dom_no_unsafe_iframe_sandbox;
     pub mod dom_no_use_form_state;
 }
