@@ -24,5 +24,6 @@ pub(crate) mod eslint {
     pub mod space_before_blocks;
     pub mod space_before_function_paren;
     pub mod space_infix_ops;
+    pub mod switch_colon_spacing;
     pub mod yield_star_spacing;
 }

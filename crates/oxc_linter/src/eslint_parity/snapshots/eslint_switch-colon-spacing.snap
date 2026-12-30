@@ -1,0 +1,29 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+1:20-1:21 Unexpected space(s) before this colon.
+1:20-1:21 Expected space(s) after this colon.
+1:19-1:20 Unexpected space(s) before this colon.
+1:19-1:20 Expected space(s) after this colon.
+1:17-1:18 Expected space(s) before this colon.
+1:17-1:18 Expected space(s) after this colon.
+1:18-1:19 Unexpected space(s) before this colon.
+1:18-1:19 Expected space(s) after this colon.
+1:23-1:24 Unexpected space(s) before this colon.
+1:23-1:24 Expected space(s) after this colon.
+1:18-1:19 Expected space(s) before this colon.
+1:18-1:19 Expected space(s) after this colon.
+1:17-1:18 Expected space(s) before this colon.
+1:17-1:18 Unexpected space(s) after this colon.
+1:19-1:20 Unexpected space(s) before this colon.
+1:19-1:20 Expected space(s) after this colon.
+1:18-1:19 Expected space(s) before this colon.
+1:18-1:19 Unexpected space(s) after this colon.
+1:18-1:19 Unexpected space(s) before this colon.
+1:18-1:19 Unexpected space(s) after this colon.
+1:19-1:20 Unexpected space(s) before this colon.
+1:19-1:20 Unexpected space(s) after this colon.
+1:18-1:19 Unexpected space(s) before this colon.
+1:18-1:19 Expected space(s) after this colon.
+1:18-1:19 Unexpected space(s) before this colon.
+1:18-1:19 Expected space(s) after this colon.
