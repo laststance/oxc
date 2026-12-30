@@ -4,10 +4,13 @@ use oxc_ast::{
 };
 use oxc_diagnostics::OxcDiagnostic;
 use oxc_macros::declare_oxc_lint;
-use oxc_span::{GetSpan, Span};
+use oxc_span::GetSpan;
 
 use crate::{
-    AstNode, context::LintContext, eslint_parity::utils::eslint_a::skip_chain_to_member, rule::Rule,
+    AstNode,
+    context::LintContext,
+    eslint_parity::utils::{eslint_a::skip_chain_to_member, eslint_b::equal_tokens},
+    rule::Rule,
 };
 
 #[derive(Debug, Default, Clone)]
@@ -73,16 +76,6 @@ fn is_null_or_undefined(argument: &Argument) -> bool {
     }
 }
 
-/// Whether two pieces of code are the same except for spaces and comments.
-fn has_equal_tokens(left: Span, right: Span, ctx: &LintContext) -> bool {
-    let source_code = ctx.source_code();
-    let (left, right) = (source_code.tokens_in(left), source_code.tokens_in(right));
-    left.len() == right.len()
-        && left.iter().zip(right).all(|(left, right)| {
-            left.kind() == right.kind() && source_code.value(left) == source_code.value(right)
-        })
-}
-
 impl Rule for NoUselessCall {
     fn run<'a>(&self, node: &AstNode<'a>, ctx: &LintContext<'a>) {
         let AstKind::CallExpression(call) = node.kind() else { return };
@@ -94,7 +87,7 @@ impl Rule for NoUselessCall {
                 let this = this
                     .as_expression()
                     .map_or_else(|| this.span(), |this| this.without_parentheses().span());
-                has_equal_tokens(object, this, ctx)
+                equal_tokens(&ctx.source_code(), object, this, ctx.source_type().is_typescript())
             }
             None => is_null_or_undefined(this),
         };

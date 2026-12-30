@@ -19,7 +19,7 @@ use crate::{
     config::{GlobalValue, plugins::plugin_display_name},
     disable_directives::DisableDirectives,
     eslint_parity::{
-        SourceCode,
+        MarkEffect, SourceCode,
         utils::{
             react::React,
             react_you_might_not_need_an_effect::EffectIndex,
@@ -174,6 +174,28 @@ impl<'a> LintContext<'a> {
         if let Some(identifier) = variable.identifiers.first() {
             self.parent.eslint_parity_cache().mark_variable_as_used(identifier.span.start);
         }
+    }
+
+    /// Says which variables a report of `no-unused-vars` depends on.
+    ///
+    /// The rule calls it for each report, because the report can point at the last assignment and
+    /// not at the declaration. Another rule can mark one of the variables with
+    /// [`Self::mark_variable_as_used`], before or after that.
+    ///
+    /// @param `report_start` - Where the report starts.
+    /// @param `declared_at` - Where the first declaration of each variable starts.
+    /// @param `effect` - What a mark does to the report.
+    pub fn tie_report_to_variables(
+        &self,
+        report_start: u32,
+        declared_at: impl IntoIterator<Item = u32>,
+        effect: MarkEffect,
+    ) {
+        self.parent.eslint_parity_cache().tie_report_to_variables(
+            report_start,
+            declared_at,
+            effect,
+        );
     }
 
     /// Get the file as ESTree JSON, for `esquery::EsTree`. All rules share one copy per file.

@@ -528,21 +528,25 @@ impl<'a> ContextHost<'a> {
         ));
     }
 
-    /// Drops the `no-unused-vars` reports of variables that a rule marked as used.
+    /// Drops the `no-unused-vars` reports that are wrong because a rule marked a variable as used.
     ///
     /// The linter calls it after all rules ran on a script block, so the order of the rules does
-    /// not matter. Upstream's `no-unused-vars` cannot be told about such variables itself.
+    /// not matter. `LintContext::tie_report_to_variables` says which variables a report is about.
     pub(crate) fn drop_reports_of_used_variables(&self) {
         let sub_host = self.current_sub_host();
-        let used = sub_host.eslint_parity.used_variables();
-        if used.is_empty() {
+        let cache = &sub_host.eslint_parity;
+        if !cache.has_marks_to_apply() {
             return;
         }
-        // Its reports are labeled where the variable is declared
         let offset = sub_host.source_text_offset;
         self.diagnostics.borrow_mut().retain(|message| {
             message.error.code.number.as_deref() != Some("no-unused-vars")
-                || !used.iter().any(|declared_at| declared_at + offset == message.span.start)
+                // Reports of an earlier script block lie before this one
+                || !message
+                    .span
+                    .start
+                    .checked_sub(offset)
+                    .is_some_and(|start| cache.is_dropped_by_marks(start))
         });
     }
 
