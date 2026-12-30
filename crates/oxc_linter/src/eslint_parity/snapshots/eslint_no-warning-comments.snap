@@ -1,0 +1,57 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+1:1-1:9 Unexpected 'fixme' comment: 'fixme'.
+1:1-3:24 Unexpected 'todo' comment: 'TODO: something really longer than 40...'.
+1:1-3:34 Unexpected 'todo' comment: '* *any block comment *with (TODO,...'.
+1:1-3:34 Unexpected 'fixme' comment: '* *any block comment *with (TODO,...'.
+1:1-3:34 Unexpected 'xxx' comment: '* *any block comment *with (TODO,...'.
+1:1-3:3 Unexpected 'todo' comment: 'TODO undecorated multi-line block...'.
+1:1-1:15 Unexpected 'todo' comment: 'TODO: small'.
+1:1-1:50 Unexpected '!xxx' comment: '!XXX comment starting with no spaces...'.
+1:1-1:13 Unexpected 'fixme' comment: 'any fixme'.
+1:1-1:64 Unexpected 'todo' comment: '/// TODO decorated single-line comment...'.
+1:1-1:21 Unexpected 'fixme' comment: 'any fixme or todo'.
+1:1-1:21 Unexpected 'todo' comment: 'any fixme or todo'.
+1:1-1:21 Unexpected 'todo' comment: 'fixme and todo'.
+1:1-1:21 Unexpected 'fixme' comment: 'fixme and todo'.
+1:1-1:24 Unexpected 'fixme' comment: 'any fixme or todo'.
+1:1-1:24 Unexpected 'todo' comment: 'any fixme or todo'.
+1:1-1:56 Unexpected 'todo!' comment: 'Comment ending with term including...'.
+1:1-1:58 Unexpected 'todo' comment: 'Comment ending with term followed by...'.
+1:1-1:13 Unexpected 'fixme' comment: 'any fIxMe'.
+1:1-1:16 Unexpected 'FIXME' comment: 'any FIXME'.
+1:1-1:47 Unexpected '!xxx' comment: '!XXX comment starting with no spaces...'.
+1:1-1:13 Unexpected 'fixme' comment: 'fixme!'.
+1:1-1:48 Unexpected 'todo' comment: 'any block comment with TODO, FIXME or...'.
+1:1-1:48 Unexpected 'fixme' comment: 'any block comment with TODO, FIXME or...'.
+1:1-1:48 Unexpected 'xxx' comment: 'any block comment with TODO, FIXME or...'.
+1:1-1:74 Unexpected 'todo' comment: '...'.
+1:1-1:60 Unexpected 'todo' comment: '!TODO comment starting with term...'.
+1:1-1:13 Unexpected 'fixme' comment: 'any fixme'.
+1:1-1:62 Unexpected '!FIX' comment: 'Term starting with punctuation preceded...'.
+1:1-1:21 Unexpected 'fixme' comment: 'fixme and todo'.
+1:1-1:16 Unexpected 'fixme' comment: 'any fixme'.
+1:1-1:16 Unexpected 'FIXME' comment: 'any fIxMe'.
+1:1-1:13 Unexpected 'fixme' comment: 'any FIXME'.
+1:1-1:60 Unexpected 'FIX!' comment: 'FIX!term ending with punctuation...'.
+1:1-1:53 Unexpected 'todo' comment: 'any block comment with (TODO, FIXME's or...'.
+1:1-1:53 Unexpected 'fixme' comment: 'any block comment with (TODO, FIXME's or...'.
+1:1-1:53 Unexpected 'xxx' comment: 'any block comment with (TODO, FIXME's or...'.
+1:1-1:52 Unexpected 'todo' comment: 'TODO: something really longer than 40...'.
+1:1-1:88 Unexpected 'todo' comment: '/*/*/ TODO decorated single-line comment...'.
+1:1-1:39 Unexpected 'todo' comment: 'any comment with TODO, FIXME or XXX'.
+1:1-1:39 Unexpected 'fixme' comment: 'any comment with TODO, FIXME or XXX'.
+1:1-1:39 Unexpected 'xxx' comment: 'any comment with TODO, FIXME or XXX'.
+1:1-1:58 Unexpected '!todo' comment: '!TODO comment starting with term...'.
+1:1-1:25 Unexpected 'todo' comment: 'TODO: something small'.
+1:1-1:77 Unexpected '!todo' comment: '!!!TODO comment starting with term...'.
+1:1-1:24 Unexpected 'one' comment: 'eslint one-var: 2'.
+1:1-1:20 Unexpected '[litera|$]' comment: 'regex [litera|$]'.
+2:1-2:8 Unexpected 'todo' comment: 'todo'.
+1:1-1:75 Unexpected 'todo!' comment: 'Comment ending with term including...'.
+1:1-1:24 Unexpected 'eslint' comment: 'eslint one-var: 2'.
+1:1-1:49 Unexpected '*todo' comment: '**TODO term starts with a decoration...'.
+1:1-1:24 Unexpected 'todo' comment: 'any fixme or todo'.
+1:1-1:24 Unexpected 'fixme' comment: 'any fixme or todo'.
+1:1-1:16 Unexpected 'FIXME' comment: 'any fixme'.
