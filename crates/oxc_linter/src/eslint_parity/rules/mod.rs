@@ -246,6 +246,7 @@ pub(crate) mod jsx_a11y {
     pub mod accessible_emoji;
     pub mod label_has_for;
     pub mod no_access_key;
+    pub mod no_autofocus;
     pub mod no_distracting_elements;
     pub mod no_onchange;
 }

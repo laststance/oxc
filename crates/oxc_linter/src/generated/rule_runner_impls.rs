@@ -7333,6 +7333,12 @@ impl RuleRunner for crate::eslint_parity::rules::jsx_a11y::no_access_key::NoAcce
     const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::Run;
 }
 
+impl RuleRunner for crate::eslint_parity::rules::jsx_a11y::no_autofocus::NoAutofocus {
+    const NODE_TYPES: Option<&AstTypesBitset> =
+        Some(&AstTypesBitset::from_types(&[AstType::JSXAttribute]));
+    const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::Run;
+}
+
 impl RuleRunner
     for crate::eslint_parity::rules::jsx_a11y::no_distracting_elements::NoDistractingElements
 {
