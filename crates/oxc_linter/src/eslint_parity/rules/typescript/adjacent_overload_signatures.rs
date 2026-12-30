@@ -17,7 +17,7 @@ use oxc_span::{GetSpan, Span};
 use crate::{
     AstNode,
     context::LintContext,
-    eslint_parity::utils::typescript_a::{MemberNameType, member_name, requires_quoting},
+    eslint_parity::utils::typescript_a::{MemberNameType, name_from_member},
     rule::{DefaultRuleConfig, Rule},
 };
 
@@ -50,16 +50,7 @@ impl<'a> Method<'a> {
 
     /// Method of a class or an interface, with the name that typescript-eslint gives its key.
     fn of_key(key: &PropertyKey<'a>, is_static: bool, ctx: &LintContext<'a>) -> Self {
-        let (mut name, mut name_type) = member_name(key, ctx);
-        match name_type {
-            MemberNameType::Private => name = Cow::Owned(format!("#{name}")),
-            // A literal that is an identifier counts the same as that identifier
-            MemberNameType::Literal if !requires_quoting(&name) => {
-                name_type = MemberNameType::Normal;
-            }
-            MemberNameType::Literal => name = Cow::Owned(format!("\"{name}\"")),
-            MemberNameType::Normal | MemberNameType::Expression => {}
-        }
+        let (name, name_type) = name_from_member(key, ctx);
         Self { name, name_type, is_static: Some(is_static), is_call_signature: false }
     }
 
