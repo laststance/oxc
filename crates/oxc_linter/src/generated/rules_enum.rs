@@ -9,6 +9,7 @@
 )]
 pub use crate::eslint_parity::rules::eslint::no_debugger::NoDebugger as EslintParityEslintNoDebugger;
 pub use crate::eslint_parity::rules::eslint::rest_spread_spacing::RestSpreadSpacing as EslintParityEslintRestSpreadSpacing;
+pub use crate::eslint_parity::rules::eslint_react::dom_no_dangerously_set_innerhtml::DomNoDangerouslySetInnerhtml as EslintParityEslintReactDomNoDangerouslySetInnerhtml;
 pub use crate::eslint_parity::rules::eslint_react::dom_no_find_dom_node::DomNoFindDomNode as EslintParityEslintReactDomNoFindDomNode;
 pub use crate::eslint_parity::rules::eslint_react::dom_no_flush_sync::DomNoFlushSync as EslintParityEslintReactDomNoFlushSync;
 pub use crate::eslint_parity::rules::eslint_react::dom_no_hydrate::DomNoHydrate as EslintParityEslintReactDomNoHydrate;
@@ -1817,6 +1818,9 @@ pub enum RuleEnum {
     VueValidNextTick(VueValidNextTick),
     EslintParityEslintNoDebugger(EslintParityEslintNoDebugger),
     EslintParityEslintRestSpreadSpacing(EslintParityEslintRestSpreadSpacing),
+    EslintParityEslintReactDomNoDangerouslySetInnerhtml(
+        EslintParityEslintReactDomNoDangerouslySetInnerhtml,
+    ),
     EslintParityEslintReactDomNoFindDomNode(EslintParityEslintReactDomNoFindDomNode),
     EslintParityEslintReactDomNoFlushSync(EslintParityEslintReactDomNoFlushSync),
     EslintParityEslintReactDomNoHydrate(EslintParityEslintReactDomNoHydrate),
@@ -2715,13 +2719,14 @@ const VUE_VALID_DEFINE_PROPS_ID: usize = 887usize;
 const VUE_VALID_NEXT_TICK_ID: usize = 888usize;
 const ESLINT_PARITY_ESLINT_NO_DEBUGGER_ID: usize = 889usize;
 const ESLINT_PARITY_ESLINT_REST_SPREAD_SPACING_ID: usize = 890usize;
-const ESLINT_PARITY_ESLINT_REACT_DOM_NO_FIND_DOM_NODE_ID: usize = 891usize;
-const ESLINT_PARITY_ESLINT_REACT_DOM_NO_FLUSH_SYNC_ID: usize = 892usize;
-const ESLINT_PARITY_ESLINT_REACT_DOM_NO_HYDRATE_ID: usize = 893usize;
-const ESLINT_PARITY_ESLINT_REACT_DOM_NO_RENDER_ID: usize = 894usize;
-const ESLINT_PARITY_ESLINT_REACT_DOM_NO_RENDER_RETURN_VALUE_ID: usize = 895usize;
-const ESLINT_PARITY_ESLINT_REACT_DOM_NO_USE_FORM_STATE_ID: usize = 896usize;
-static RULE_NAMES: [&str; 897usize] = [
+const ESLINT_PARITY_ESLINT_REACT_DOM_NO_DANGEROUSLY_SET_INNERHTML_ID: usize = 891usize;
+const ESLINT_PARITY_ESLINT_REACT_DOM_NO_FIND_DOM_NODE_ID: usize = 892usize;
+const ESLINT_PARITY_ESLINT_REACT_DOM_NO_FLUSH_SYNC_ID: usize = 893usize;
+const ESLINT_PARITY_ESLINT_REACT_DOM_NO_HYDRATE_ID: usize = 894usize;
+const ESLINT_PARITY_ESLINT_REACT_DOM_NO_RENDER_ID: usize = 895usize;
+const ESLINT_PARITY_ESLINT_REACT_DOM_NO_RENDER_RETURN_VALUE_ID: usize = 896usize;
+const ESLINT_PARITY_ESLINT_REACT_DOM_NO_USE_FORM_STATE_ID: usize = 897usize;
+static RULE_NAMES: [&str; 898usize] = [
     ImportConsistentTypeSpecifierStyle::NAME,
     ImportDefault::NAME,
     ImportExport::NAME,
@@ -3613,6 +3618,7 @@ static RULE_NAMES: [&str; 897usize] = [
     VueValidNextTick::NAME,
     EslintParityEslintNoDebugger::NAME,
     EslintParityEslintRestSpreadSpacing::NAME,
+    EslintParityEslintReactDomNoDangerouslySetInnerhtml::NAME,
     EslintParityEslintReactDomNoFindDomNode::NAME,
     EslintParityEslintReactDomNoFlushSync::NAME,
     EslintParityEslintReactDomNoHydrate::NAME,
@@ -4657,6 +4663,9 @@ impl RuleEnum {
             Self::EslintParityEslintNoDebugger(_) => ESLINT_PARITY_ESLINT_NO_DEBUGGER_ID,
             Self::EslintParityEslintRestSpreadSpacing(_) => {
                 ESLINT_PARITY_ESLINT_REST_SPREAD_SPACING_ID
+            }
+            Self::EslintParityEslintReactDomNoDangerouslySetInnerhtml(_) => {
+                ESLINT_PARITY_ESLINT_REACT_DOM_NO_DANGEROUSLY_SET_INNERHTML_ID
             }
             Self::EslintParityEslintReactDomNoFindDomNode(_) => {
                 ESLINT_PARITY_ESLINT_REACT_DOM_NO_FIND_DOM_NODE_ID
@@ -5766,6 +5775,9 @@ impl RuleEnum {
             Self::EslintParityEslintRestSpreadSpacing(_) => {
                 EslintParityEslintRestSpreadSpacing::CATEGORY
             }
+            Self::EslintParityEslintReactDomNoDangerouslySetInnerhtml(_) => {
+                EslintParityEslintReactDomNoDangerouslySetInnerhtml::CATEGORY
+            }
             Self::EslintParityEslintReactDomNoFindDomNode(_) => {
                 EslintParityEslintReactDomNoFindDomNode::CATEGORY
             }
@@ -6803,6 +6815,9 @@ impl RuleEnum {
             Self::EslintParityEslintNoDebugger(_) => EslintParityEslintNoDebugger::FIX,
             Self::EslintParityEslintRestSpreadSpacing(_) => {
                 EslintParityEslintRestSpreadSpacing::FIX
+            }
+            Self::EslintParityEslintReactDomNoDangerouslySetInnerhtml(_) => {
+                EslintParityEslintReactDomNoDangerouslySetInnerhtml::FIX
             }
             Self::EslintParityEslintReactDomNoFindDomNode(_) => {
                 EslintParityEslintReactDomNoFindDomNode::FIX
@@ -8135,6 +8150,9 @@ impl RuleEnum {
             Self::EslintParityEslintNoDebugger(_) => EslintParityEslintNoDebugger::documentation(),
             Self::EslintParityEslintRestSpreadSpacing(_) => {
                 EslintParityEslintRestSpreadSpacing::documentation()
+            }
+            Self::EslintParityEslintReactDomNoDangerouslySetInnerhtml(_) => {
+                EslintParityEslintReactDomNoDangerouslySetInnerhtml::documentation()
             }
             Self::EslintParityEslintReactDomNoFindDomNode(_) => {
                 EslintParityEslintReactDomNoFindDomNode::documentation()
@@ -10731,6 +10749,12 @@ impl RuleEnum {
                 EslintParityEslintRestSpreadSpacing::config_schema(generator)
                     .or_else(|| EslintParityEslintRestSpreadSpacing::schema(generator))
             }
+            Self::EslintParityEslintReactDomNoDangerouslySetInnerhtml(_) => {
+                EslintParityEslintReactDomNoDangerouslySetInnerhtml::config_schema(generator)
+                    .or_else(|| {
+                        EslintParityEslintReactDomNoDangerouslySetInnerhtml::schema(generator)
+                    })
+            }
             Self::EslintParityEslintReactDomNoFindDomNode(_) => {
                 EslintParityEslintReactDomNoFindDomNode::config_schema(generator)
                     .or_else(|| EslintParityEslintReactDomNoFindDomNode::schema(generator))
@@ -11651,6 +11675,9 @@ impl RuleEnum {
             Self::EslintParityEslintNoDebugger(_) => EslintParityEslintNoDebugger::PLUGIN,
             Self::EslintParityEslintRestSpreadSpacing(_) => {
                 EslintParityEslintRestSpreadSpacing::PLUGIN
+            }
+            Self::EslintParityEslintReactDomNoDangerouslySetInnerhtml(_) => {
+                EslintParityEslintReactDomNoDangerouslySetInnerhtml::PLUGIN
             }
             Self::EslintParityEslintReactDomNoFindDomNode(_) => {
                 EslintParityEslintReactDomNoFindDomNode::PLUGIN
@@ -13725,6 +13752,7 @@ impl RuleEnum {
             Self::VueValidNextTick(rule) => rule.run(node, ctx),
             Self::EslintParityEslintNoDebugger(rule) => rule.run(node, ctx),
             Self::EslintParityEslintRestSpreadSpacing(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintReactDomNoDangerouslySetInnerhtml(rule) => rule.run(node, ctx),
             Self::EslintParityEslintReactDomNoFindDomNode(rule) => rule.run(node, ctx),
             Self::EslintParityEslintReactDomNoFlushSync(rule) => rule.run(node, ctx),
             Self::EslintParityEslintReactDomNoHydrate(rule) => rule.run(node, ctx),
@@ -14639,6 +14667,7 @@ impl RuleEnum {
             Self::VueValidNextTick(rule) => rule.run_once(ctx),
             Self::EslintParityEslintNoDebugger(rule) => rule.run_once(ctx),
             Self::EslintParityEslintRestSpreadSpacing(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintReactDomNoDangerouslySetInnerhtml(rule) => rule.run_once(ctx),
             Self::EslintParityEslintReactDomNoFindDomNode(rule) => rule.run_once(ctx),
             Self::EslintParityEslintReactDomNoFlushSync(rule) => rule.run_once(ctx),
             Self::EslintParityEslintReactDomNoHydrate(rule) => rule.run_once(ctx),
@@ -15551,6 +15580,7 @@ impl RuleEnum {
             Self::VueValidNextTick(rule) => rule.should_run(ctx),
             Self::EslintParityEslintNoDebugger(rule) => rule.should_run(ctx),
             Self::EslintParityEslintRestSpreadSpacing(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintReactDomNoDangerouslySetInnerhtml(rule) => rule.should_run(ctx),
             Self::EslintParityEslintReactDomNoFindDomNode(rule) => rule.should_run(ctx),
             Self::EslintParityEslintReactDomNoFlushSync(rule) => rule.should_run(ctx),
             Self::EslintParityEslintReactDomNoHydrate(rule) => rule.should_run(ctx),
@@ -16600,6 +16630,9 @@ impl RuleEnum {
             Self::EslintParityEslintNoDebugger(_) => EslintParityEslintNoDebugger::FLAGS,
             Self::EslintParityEslintRestSpreadSpacing(_) => {
                 EslintParityEslintRestSpreadSpacing::FLAGS
+            }
+            Self::EslintParityEslintReactDomNoDangerouslySetInnerhtml(_) => {
+                EslintParityEslintReactDomNoDangerouslySetInnerhtml::FLAGS
             }
             Self::EslintParityEslintReactDomNoFindDomNode(_) => {
                 EslintParityEslintReactDomNoFindDomNode::FLAGS
@@ -17715,6 +17748,9 @@ impl RuleEnum {
             Self::EslintParityEslintRestSpreadSpacing(_) => {
                 EslintParityEslintRestSpreadSpacing::VERSION
             }
+            Self::EslintParityEslintReactDomNoDangerouslySetInnerhtml(_) => {
+                EslintParityEslintReactDomNoDangerouslySetInnerhtml::VERSION
+            }
             Self::EslintParityEslintReactDomNoFindDomNode(_) => {
                 EslintParityEslintReactDomNoFindDomNode::VERSION
             }
@@ -18758,6 +18794,9 @@ impl RuleEnum {
             Self::EslintParityEslintRestSpreadSpacing(_) => {
                 EslintParityEslintRestSpreadSpacing::INFO
             }
+            Self::EslintParityEslintReactDomNoDangerouslySetInnerhtml(_) => {
+                EslintParityEslintReactDomNoDangerouslySetInnerhtml::INFO
+            }
             Self::EslintParityEslintReactDomNoFindDomNode(_) => {
                 EslintParityEslintReactDomNoFindDomNode::INFO
             }
@@ -19674,6 +19713,7 @@ impl RuleEnum {
             Self::VueValidNextTick(rule) => rule.types_info(),
             Self::EslintParityEslintNoDebugger(rule) => rule.types_info(),
             Self::EslintParityEslintRestSpreadSpacing(rule) => rule.types_info(),
+            Self::EslintParityEslintReactDomNoDangerouslySetInnerhtml(rule) => rule.types_info(),
             Self::EslintParityEslintReactDomNoFindDomNode(rule) => rule.types_info(),
             Self::EslintParityEslintReactDomNoFlushSync(rule) => rule.types_info(),
             Self::EslintParityEslintReactDomNoHydrate(rule) => rule.types_info(),
@@ -20575,6 +20615,7 @@ impl RuleEnum {
             Self::VueValidNextTick(rule) => rule.run_info(),
             Self::EslintParityEslintNoDebugger(rule) => rule.run_info(),
             Self::EslintParityEslintRestSpreadSpacing(rule) => rule.run_info(),
+            Self::EslintParityEslintReactDomNoDangerouslySetInnerhtml(rule) => rule.run_info(),
             Self::EslintParityEslintReactDomNoFindDomNode(rule) => rule.run_info(),
             Self::EslintParityEslintReactDomNoFlushSync(rule) => rule.run_info(),
             Self::EslintParityEslintReactDomNoHydrate(rule) => rule.run_info(),
@@ -21627,6 +21668,9 @@ pub static ESLINT_PARITY_RULES: std::sync::LazyLock<Vec<RuleEnum>> =
             RuleEnum::EslintParityEslintNoDebugger(EslintParityEslintNoDebugger::default()),
             RuleEnum::EslintParityEslintRestSpreadSpacing(
                 EslintParityEslintRestSpreadSpacing::default(),
+            ),
+            RuleEnum::EslintParityEslintReactDomNoDangerouslySetInnerhtml(
+                EslintParityEslintReactDomNoDangerouslySetInnerhtml::default(),
             ),
             RuleEnum::EslintParityEslintReactDomNoFindDomNode(
                 EslintParityEslintReactDomNoFindDomNode::default(),
