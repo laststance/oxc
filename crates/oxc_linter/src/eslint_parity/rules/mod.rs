@@ -183,6 +183,7 @@ pub(crate) mod eslint {
     pub mod no_process_env;
     pub mod no_process_exit;
     pub mod no_proto;
+    pub mod no_prototype_builtins;
     pub mod no_restricted_modules;
     pub mod no_restricted_syntax;
     pub mod no_return_await;

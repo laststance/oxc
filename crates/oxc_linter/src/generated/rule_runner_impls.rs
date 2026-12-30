@@ -6927,6 +6927,14 @@ impl RuleRunner for crate::eslint_parity::rules::eslint::no_proto::NoProto {
 }
 
 impl RuleRunner
+    for crate::eslint_parity::rules::eslint::no_prototype_builtins::NoPrototypeBuiltins
+{
+    const NODE_TYPES: Option<&AstTypesBitset> =
+        Some(&AstTypesBitset::from_types(&[AstType::CallExpression]));
+    const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::Run;
+}
+
+impl RuleRunner
     for crate::eslint_parity::rules::eslint::no_restricted_modules::NoRestrictedModules
 {
     const NODE_TYPES: Option<&AstTypesBitset> =
