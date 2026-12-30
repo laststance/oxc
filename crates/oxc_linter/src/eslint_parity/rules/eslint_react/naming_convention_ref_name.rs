@@ -5,8 +5,9 @@ use oxc_macros::declare_oxc_lint;
 use crate::{
     AstNode,
     context::LintContext,
-    eslint_parity::utils::eslint_react_dom::{
-        es_parent, is_ref_hook_call, is_type_expression, naming_target,
+    eslint_parity::utils::{
+        eslint_react::Settings,
+        eslint_react_dom::{callee_name, es_parent, is_type_expression, naming_target},
     },
     rule::Rule,
 };
@@ -42,30 +43,39 @@ declare_oxc_lint!(
 );
 
 impl Rule for NamingConventionRefName {
-    fn run<'a>(&self, node: &AstNode<'a>, ctx: &LintContext<'a>) {
-        let AstKind::CallExpression(call) = node.kind() else { return };
-        if !is_ref_hook_call(ctx, call) {
-            return;
+    fn run_once(&self, ctx: &LintContext) {
+        let settings = Settings::from_context(ctx);
+        let additional_ref_hooks = settings.additional_ref_hooks.matcher();
+        for node in ctx.nodes() {
+            let AstKind::CallExpression(call) = node.kind() else { continue };
+            let is_ref_hook = callee_name(call)
+                .is_some_and(|name| name == "useRef" || additional_ref_hooks.is_match(name));
+            if is_ref_hook {
+                check(node, ctx);
+            }
         }
-        let mut parent = es_parent(ctx, node.id());
-        while let Some(found) = parent
-            && is_type_expression(found.kind())
-        {
-            parent = es_parent(ctx, found.id());
-        }
-        // `useRef(0).current` names no ref
-        if parent.is_some_and(|parent| parent.kind().as_member_expression_kind().is_some()) {
-            return;
-        }
-        let Some((span, name)) = naming_target(ctx, node.id()) else { return };
-        if name.ends_with("Ref") || name == "ref" {
-            return;
-        }
-        ctx.diagnostic(
-            OxcDiagnostic::warn("A ref identifier must be named 'ref' or ending in 'Ref'.")
-                .with_label(span),
-        );
     }
+}
+
+fn check<'a>(node: &AstNode<'a>, ctx: &LintContext<'a>) {
+    let mut parent = es_parent(ctx, node.id());
+    while let Some(found) = parent
+        && is_type_expression(found.kind())
+    {
+        parent = es_parent(ctx, found.id());
+    }
+    // `useRef(0).current` names no ref
+    if parent.is_some_and(|parent| parent.kind().as_member_expression_kind().is_some()) {
+        return;
+    }
+    let Some((span, name)) = naming_target(ctx, node.id()) else { return };
+    if name.ends_with("Ref") || name == "ref" {
+        return;
+    }
+    ctx.diagnostic(
+        OxcDiagnostic::warn("A ref identifier must be named 'ref' or ending in 'Ref'.")
+            .with_label(span),
+    );
 }
 
 #[test]

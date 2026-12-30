@@ -291,14 +291,8 @@ fn uri_regexp_problem(value: &Expression<'_>) -> Option<String> {
     let Expression::RegExpLiteral(literal) = value else { return None };
     let pattern = literal.regex.pattern.text.as_str();
     let flags = literal.regex.flags.to_inline_string();
-    // A sticky pattern has to match where the test starts, at the first character
-    let tested = if flags.contains('y') {
-        Cow::Owned(format!("^(?:{pattern})"))
-    } else {
-        Cow::Borrowed(pattern)
-    };
     let accepts_script =
-        EcmaRegex::new(&tested, &flags).is_ok_and(|regex| regex.is_match("javascript:alert(1)"));
+        EcmaRegex::new(pattern, &flags).is_ok_and(|regex| regex.is_match("javascript:alert(1)"));
     if accepts_script {
         return Some("ALLOWED_URI_REGEXP accepts javascript:".to_string());
     }

@@ -22,6 +22,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:76-1:77 State variable 'd' is defined but never used.
 1:108-1:109 State variable 'e' is defined but never used.
 1:154-1:155 State variable 'g' is defined but never used.
+1:8-1:9 State variable 'a' is defined but never used.
 2:10-2:14 State variable 'data' is defined but never used.
 1:8-1:9 State variable 'a' is defined but never used.
 1:52-1:53 State variable 'c' is defined but never used.

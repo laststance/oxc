@@ -7030,8 +7030,8 @@ impl RuleRunner
 }
 
 impl RuleRunner for crate::eslint_parity::rules::eslint_react::naming_convention_ref_name::NamingConventionRefName {
-    const NODE_TYPES: Option<&AstTypesBitset> = Some(&AstTypesBitset::from_types(&[AstType::CallExpression]));
-    const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::Run;
+    const NODE_TYPES: Option<&AstTypesBitset> = None;
+    const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::RunOnce;
 }
 
 impl RuleRunner for crate::eslint_parity::rules::eslint_react::no_access_state_in_setstate::NoAccessStateInSetstate {

@@ -1,8 +1,6 @@
-use std::sync::LazyLock;
+use std::{cell::Cell, sync::LazyLock};
 
 use cow_utils::CowUtils;
-use lazy_regex::regex;
-use regress::Regex;
 use schemars::JsonSchema;
 use serde::Deserialize;
 
@@ -16,8 +14,12 @@ use oxc_syntax::xml_entities::XML_ENTITIES;
 
 use crate::{
     context::LintContext,
-    eslint_parity::utils::jsx_a11y::{
-        Value, decode_jsx, element_type, get_prop, is_hidden_from_screen_reader, literal_prop_value,
+    eslint_parity::utils::{
+        ecma_regex::EcmaRegex,
+        jsx_a11y::{
+            Value, decode_jsx, element_type, get_prop, is_hidden_from_screen_reader,
+            literal_prop_value,
+        },
     },
     rule::Rule,
 };
@@ -79,19 +81,15 @@ declare_oxc_lint!(
 /// LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
 /// OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
 /// WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
-static EMOJI: LazyLock<Regex> = LazyLock::new(|| {
-    // `regress` reads two surrogate escapes in a row as one code point, which never matches
-    // UTF-16 code units. An empty group keeps them apart.
-    let pattern = regex!(r"(\\uD[89AB][0-9A-F]{2})(\\uD[C-F])")
-        .replace_all(include_str!("emoji_regex.txt").trim_end(), "${1}(?:)${2}");
-    Regex::new(&pattern).expect("the pattern is valid")
+static EMOJI: LazyLock<EcmaRegex> = LazyLock::new(|| {
+    EcmaRegex::new(include_str!("emoji_regex.txt").trim_end(), "g").expect("the pattern is valid")
 });
 
 impl Rule for AccessibleEmoji {
     fn run_once(&self, ctx: &LintContext<'_>) {
         // The original keeps one global regular expression per file, and never resets its
         // `lastIndex`. A search starts where the last match ended, so it can miss an emoji.
-        let mut last_index = 0;
+        let last_index = Cell::new(0);
         for node in ctx.nodes() {
             let AstKind::JSXOpeningElement(element) = node.kind() else { continue };
             let AstKind::JSXElement(parent) = ctx.nodes().parent_kind(node.id()) else { continue };
@@ -102,7 +100,7 @@ impl Rule for AccessibleEmoji {
             }) else {
                 continue;
             };
-            if has_emoji(&parsed_text(text, ctx), &mut last_index) {
+            if EMOJI.test_units(parsed_text(text, ctx), &last_index) {
                 check(element, ctx);
             }
         }
@@ -128,17 +126,6 @@ fn check<'a>(element: &JSXOpeningElement<'a>, ctx: &LintContext<'a>) {
         OxcDiagnostic::warn("Emojis should be wrapped in <span>, have role=\"img\", and have an accessible description with aria-label or aria-labelledby.")
             .with_label(element.span),
     );
-}
-
-/// `RegExp.prototype.exec` with the `g` flag, as far as whether it finds anything.
-fn has_emoji(text: &[u16], last_index: &mut usize) -> bool {
-    let found = if *last_index <= text.len() {
-        EMOJI.find_from_ucs2(text, *last_index).next()
-    } else {
-        None
-    };
-    *last_index = found.as_ref().map_or(0, regress::Match::end);
-    found.is_some()
 }
 
 /// The UTF-16 text as ESLint's parser for this file reads it. Espree, which reads JavaScript,

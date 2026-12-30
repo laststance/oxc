@@ -17,16 +17,16 @@ use crate::{
     context::{ContextHost, LintContext},
     eslint_parity::utils::{
         browser_security_b::{
-            Member, UserRegex, estree_ancestors, is_test_file, key_name, resolve_initializer,
-            static_string,
+            Member, estree_ancestors, is_test_file, key_name, resolve_initializer, static_string,
         },
         browser_security_b_server::{holds_request_origin, is_cors_call},
+        ecma_regex::EcmaRegex,
     },
     rule::{DefaultRuleConfig, Rule},
 };
 
 #[derive(Debug, Default, Clone)]
-pub struct NoMissingCorsCheck(Box<(Config, Vec<UserRegex>)>);
+pub struct NoMissingCorsCheck(Box<(Config, Vec<EcmaRegex>)>);
 
 #[derive(Debug, Default, Clone, Deserialize, JsonSchema)]
 #[serde(rename_all = "camelCase", default, deny_unknown_fields)]
@@ -240,8 +240,11 @@ impl Rule for NoMissingCorsCheck {
     fn from_configuration(value: serde_json::Value) -> Result<Self, serde_json::Error> {
         let config = serde_json::from_value::<DefaultRuleConfig<Config>>(value)?.into_inner();
         // A pattern that does not compile ignores nothing, as in the original
-        let patterns =
-            config.ignore_patterns.iter().filter_map(|pattern| UserRegex::new(pattern)).collect();
+        let patterns = config
+            .ignore_patterns
+            .iter()
+            .filter_map(|pattern| EcmaRegex::new(pattern, "i").ok())
+            .collect();
         Ok(Self(Box::new((config, patterns))))
     }
 

@@ -76,8 +76,12 @@ declare_oxc_lint!(
 impl Rule for NoUnstableDefaultProps {
     fn from_configuration(value: serde_json::Value) -> Result<Self, serde_json::Error> {
         let config = serde_json::from_value::<DefaultRuleConfig<Config>>(value)?.into_inner();
-        let safe_default_props =
-            config.safe_default_props.iter().map(|name| NamePattern::new(name)).collect();
+        let safe_default_props = config
+            .safe_default_props
+            .iter()
+            .map(|name| NamePattern::new(name))
+            .collect::<Result<_, _>>()
+            .map_err(serde::de::Error::custom)?;
         Ok(Self(Box::new(Options { safe_default_props })))
     }
 

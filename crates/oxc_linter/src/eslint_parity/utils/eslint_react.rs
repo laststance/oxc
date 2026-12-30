@@ -7,7 +7,7 @@
 use std::{borrow::Cow, cell::Cell, path::Path, sync::LazyLock};
 
 use bitflags::bitflags;
-use lazy_regex::{Regex, regex_captures};
+use lazy_regex::regex_captures;
 use rustc_hash::{FxHashMap, FxHashSet};
 
 use oxc_ast::{
@@ -27,7 +27,10 @@ use oxc_str::{Ident, JSStr, JSStrBuilder};
 use oxc_syntax::{operator::AssignmentOperator, xml_entities::decode_entities};
 
 use crate::{
-    context::LintContext, eslint_parity::utils::eslint_react_dom_static_value::static_node_value,
+    context::LintContext,
+    eslint_parity::utils::{
+        ecma_regex::EcmaRegex, eslint_react_dom_static_value::static_node_value,
+    },
 };
 
 // #region ESTree view (package `ast`)
@@ -431,31 +434,26 @@ pub enum CompilationMode {
 #[derive(Debug, Clone)]
 pub enum NamePattern {
     Name(String),
-    Regex {
-        regex: Box<Regex>,
-        /// JavaScript continues after the last match if a pattern has the flag `g` or `y`.
-        is_stateful: bool,
-        /// The flag `y` only matches right after the last match.
-        is_sticky: bool,
-    },
-    /// The pattern is not valid.
+    Regex(EcmaRegex),
+    /// The setting is missing.
     Never,
 }
 
 impl NamePattern {
-    pub fn new(text: &str) -> Self {
-        let Some((_, pattern, flags)) = regex_captures!(r"^/(.+)/([A-Za-z]*)$", text) else {
-            return Self::Name(text.to_string());
-        };
-        // `u`, `v` and `d` change nothing for names
-        let inline: String = flags.chars().filter(|flag| "ims".contains(*flag)).collect();
-        let source =
-            if inline.is_empty() { pattern.to_string() } else { format!("(?{inline}){pattern}") };
-        Regex::new(&source).map_or(Self::Never, |regex| Self::Regex {
-            regex: Box::new(regex),
-            is_stateful: flags.contains(['g', 'y']),
-            is_sticky: flags.contains('y'),
-        })
+    /// # Errors
+    /// Returns the reason if the pattern is not valid. The original throws then.
+    pub fn new(text: &str) -> Result<Self, String> {
+        let regex = text.strip_prefix('/').and_then(|rest| rest.rsplit_once('/')).filter(
+            |(pattern, flags)| {
+                !pattern.is_empty()
+                    && !pattern.contains(['\n', '\r', '\u{2028}', '\u{2029}'])
+                    && flags.bytes().all(|flag| flag.is_ascii_alphabetic())
+            },
+        );
+        match regex {
+            Some((pattern, flags)) => EcmaRegex::new(pattern, flags).map(Self::Regex),
+            None => Ok(Self::Name(text.to_string())),
+        }
     }
 
     pub fn matcher(&self) -> NameMatcher<'_> {
@@ -473,17 +471,7 @@ impl NameMatcher<'_> {
     pub fn is_match(&self, name: &str) -> bool {
         match self.pattern {
             NamePattern::Name(expected) => expected == name,
-            NamePattern::Regex { regex, is_stateful: false, .. } => regex.is_match(name),
-            NamePattern::Regex { regex, is_stateful: true, is_sticky } => {
-                let start = self.last_index.get();
-                let found = name
-                    .is_char_boundary(start)
-                    .then(|| regex.find_at(name, start))
-                    .flatten()
-                    .filter(|found| !is_sticky || found.start() == start);
-                self.last_index.set(found.map_or(0, |found| found.end()));
-                found.is_some()
-            }
+            NamePattern::Regex(regex) => regex.test(name, &self.last_index),
             NamePattern::Never => false,
         }
     }
@@ -494,6 +482,7 @@ pub struct Settings<'c> {
     version: Cow<'c, str>,
     pub import_source: &'c str,
     pub compilation_mode: CompilationMode,
+    pub additional_ref_hooks: NamePattern,
     pub additional_state_hooks: NamePattern,
 }
 
@@ -524,6 +513,10 @@ impl<'c> Settings<'c> {
                 },
             );
         let get = |name: &str| settings.and_then(|settings| settings.get(name)?.as_str());
+        // The original crashes on a pattern that is not valid
+        let hooks = |name: &str| {
+            get(name).and_then(|text| NamePattern::new(text).ok()).unwrap_or(NamePattern::Never)
+        };
         Self {
             version: match get("version") {
                 None | Some("" | "detect") => Cow::Borrowed(INSTALLED_REACT_VERSION.as_str()),
@@ -537,8 +530,8 @@ impl<'c> Settings<'c> {
                 Some("all") => CompilationMode::All,
                 _ => CompilationMode::Off,
             },
-            additional_state_hooks: get("additionalStateHooks")
-                .map_or(NamePattern::Never, NamePattern::new),
+            additional_ref_hooks: hooks("additionalRefHooks"),
+            additional_state_hooks: hooks("additionalStateHooks"),
         }
     }
 

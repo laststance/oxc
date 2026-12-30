@@ -1,4 +1,3 @@
-use cow_utils::CowUtils;
 use schemars::JsonSchema;
 use serde::Deserialize;
 
@@ -20,7 +19,7 @@ use crate::{
     context::{ContextHost, LintContext},
     eslint_parity::utils::{
         browser_security_b::{
-            Member, UserRegex, estree_ancestors, is_test_file, is_unshadowed_global, js_regex,
+            IgnorePattern, Member, estree_ancestors, is_test_file, is_unshadowed_global, js_regex,
             js_text, module_binding, resolve_initializer, static_string,
         },
         browser_security_b_navigation::Seen,
@@ -53,22 +52,15 @@ impl Default for Config {
     }
 }
 
-/// A pattern, or the text to look for when it is not a safe or valid pattern.
-#[derive(Debug, Clone)]
-enum Pattern {
-    Regex(UserRegex),
-    Text(String),
-}
-
 #[derive(Debug, Clone)]
 struct Options {
     allow_in_tests: bool,
     trusted: Vec<CompactStr>,
-    ignore: Vec<Pattern>,
+    ignore: Vec<IgnorePattern>,
 }
 
 /// `compileUserPatterns`: a pattern that could run for ever is searched for as text.
-fn compile(pattern: &str) -> Pattern {
+fn compile(pattern: &str) -> IgnorePattern {
     let backtracks = [
         r"\([^()+*}]*[+*}][^()]*\)\s*[+*]",
         r"\([^()|]*\|[^()]*\)\s*[+*]",
@@ -76,11 +68,7 @@ fn compile(pattern: &str) -> Pattern {
     ]
     .iter()
     .any(|shape| js_regex(shape).is_match(pattern));
-    let text = || Pattern::Text(pattern.cow_to_lowercase().into_owned());
-    if backtracks {
-        return text();
-    }
-    UserRegex::new(pattern).map_or_else(text, Pattern::Regex)
+    if backtracks { IgnorePattern::text(pattern) } else { IgnorePattern::new(pattern) }
 }
 
 impl Options {
@@ -269,10 +257,7 @@ fn reaches_url_sink(node_id: NodeId, ctx: &LintContext<'_>) -> bool {
 
 impl NoUnescapedUrlParameter {
     fn is_ignored(&self, text: &str) -> bool {
-        self.0.ignore.iter().any(|pattern| match pattern {
-            Pattern::Regex(regex) => regex.is_match(text),
-            Pattern::Text(needle) => text.cow_to_lowercase().contains(needle),
-        })
+        self.0.ignore.iter().any(|pattern| pattern.is_match(text))
     }
 
     fn check<'a>(&self, node: &AstNode<'a>, shape: &Shape<'a>, ctx: &LintContext<'a>) {
