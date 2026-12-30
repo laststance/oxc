@@ -10,9 +10,10 @@ use oxc_allocator::Allocator;
 use oxc_ast::{
     AstKind,
     ast::{
-        BindingPattern, ChainElement, Expression, FunctionBody, JSXAttributeItem, JSXAttributeName,
-        JSXAttributeValue, JSXOpeningElement, ObjectExpression, ObjectPropertyKind, PropertyKey,
-        SimpleAssignmentTarget, Statement, StaticMemberExpression, StringLiteral,
+        BindingPattern, CallExpression, ChainElement, Expression, FunctionBody, JSXAttributeItem,
+        JSXAttributeName, JSXAttributeValue, JSXElementName, JSXOpeningElement, ObjectExpression,
+        ObjectPropertyKind, PropertyKey, SimpleAssignmentTarget, Statement, StaticMemberExpression,
+        StringLiteral, VariableDeclarator,
     },
 };
 use oxc_semantic::{NodeId, ScopeId, SymbolId};
@@ -194,7 +195,11 @@ pub fn function_id<'a>(node_id: NodeId, ctx: &LintContext<'a>) -> Option<Functio
         // A name with a type annotation includes it in ESTree
         id(annotation.map_or(pattern.span(), |end| pattern.span().merge(end)), name)
     };
-    let key = |key: &PropertyKey<'a>| id(key.span(), identifier_key(key));
+    let key = |key: &PropertyKey<'a>| {
+        // ESTree starts a computed key inside its parentheses
+        let span = key.as_expression().map_or(key.span(), |it| it.without_parentheses().span());
+        id(span, identifier_key(key))
+    };
     match ctx.nodes().kind(parent_id) {
         AstKind::VariableDeclarator(parent) if parent.init.as_ref()?.span() == child => {
             pattern(&parent.id, parent.type_annotation.as_ref().map(|it| it.span))
@@ -425,6 +430,59 @@ pub fn static_attribute_string<'a>(attribute: &JSXAttributeItem<'a>) -> Option<C
                 _ => None,
             }
         }
+        _ => None,
+    }
+}
+
+/// The name in `const name = useMemo(...)`, for the given hook.
+///
+/// The `no-deopt-use-*` rules collect these names while they walk the file.
+pub fn hook_variable<'a>(declarator: &VariableDeclarator<'a>, hook: &str) -> Option<&'a str> {
+    let Some(Expression::CallExpression(call)) =
+        declarator.init.as_ref().map(Expression::without_parentheses)
+    else {
+        return None;
+    };
+    if callee_name(&call.callee) != Some(hook) {
+        return None;
+    }
+    declarator.id.get_identifier_name().map(|name| name.as_str())
+}
+
+/// Whether an element name is a plain name that starts with `a` to `z`, such as `div`.
+pub fn is_intrinsic_name(name: &JSXElementName<'_>) -> bool {
+    match name {
+        JSXElementName::Identifier(name) => name.name.starts_with(|c: char| c.is_ascii_lowercase()),
+        JSXElementName::IdentifierReference(name) => {
+            name.name.starts_with(|c: char| c.is_ascii_lowercase())
+        }
+        JSXElementName::ThisExpression(_) => true,
+        _ => false,
+    }
+}
+
+/// The props object of `createElement("div", {...})` or `anything.createElement(...)`.
+pub fn intrinsic_element_props<'a, 'b>(
+    call: &'b CallExpression<'a>,
+) -> Option<&'b ObjectExpression<'a>> {
+    let callee = call.callee.without_parentheses();
+    let name = match callee {
+        Expression::Identifier(identifier) => Some(identifier.name.as_str()),
+        _ => identifier_property(callee),
+    };
+    if name != Some("createElement") {
+        return None;
+    }
+    let Expression::StringLiteral(element) =
+        call.arguments.first()?.as_expression()?.without_parentheses()
+    else {
+        return None;
+    };
+    if !element.value.as_bytes().first().is_some_and(u8::is_ascii_lowercase) {
+        return None;
+    }
+    match call.arguments.get(1)?.as_expression()?.without_parentheses() {
+        Expression::ObjectExpression(props) => Some(props),
         _ => None,
     }
 }
