@@ -5835,6 +5835,14 @@ impl RuleRunner for crate::eslint_parity::rules::expo::no_dynamic_env_var::NoDyn
     const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::Run;
 }
 
+impl RuleRunner
+    for crate::eslint_parity::rules::expo::no_env_var_destructuring::NoEnvVarDestructuring
+{
+    const NODE_TYPES: Option<&AstTypesBitset> =
+        Some(&AstTypesBitset::from_types(&[AstType::VariableDeclarator]));
+    const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::Run;
+}
+
 impl RuleRunner for crate::eslint_parity::rules::sort_keys_fix::sort_keys_fix::SortKeysFix {
     const NODE_TYPES: Option<&AstTypesBitset> =
         Some(&AstTypesBitset::from_types(&[AstType::ObjectExpression]));

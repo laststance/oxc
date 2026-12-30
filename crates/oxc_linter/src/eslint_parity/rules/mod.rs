@@ -7,6 +7,7 @@ pub(crate) mod eslint {
 }
 pub(crate) mod expo {
     pub mod no_dynamic_env_var;
+    pub mod no_env_var_destructuring;
 }
 pub(crate) mod sort_keys_fix {
     pub mod sort_keys_fix;
