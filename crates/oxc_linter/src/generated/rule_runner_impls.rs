@@ -5885,6 +5885,11 @@ impl RuleRunner for crate::eslint_parity::rules::sort_keys_fix::sort_keys_fix::S
     const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::Run;
 }
 
+impl RuleRunner for crate::eslint_parity::rules::storybook::await_interactions::AwaitInteractions {
+    const NODE_TYPES: Option<&AstTypesBitset> = None;
+    const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::RunOnce;
+}
+
 impl RuleRunner
     for crate::eslint_parity::rules::storybook::context_in_play_function::ContextInPlayFunction
 {

@@ -1,0 +1,31 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+3:40-3:82 Interaction should be awaited: findByText
+4:5-4:59 Interaction should be awaited: userEvent
+5:5-7:7 Interaction should be awaited: userEvent
+5:21-5:63 Interaction should be awaited: findByText
+8:5-8:45 Interaction should be awaited: toHaveBeenCalled
+3:20-3:54 Interaction should be awaited: findByText
+4:3-4:28 Interaction should be awaited: userEvent
+5:23-5:73 Interaction should be awaited: findByLabelText
+6:3-6:31 Interaction should be awaited: userEvent
+3:3-3:42 Interaction should be awaited: toHaveBeenCalled
+4:19-4:52 Interaction should be awaited: findByText
+4:5-6:26 Interaction should be awaited: waitForElementToBeRemoved
+5:7-5:38 Interaction should be awaited: findByText
+7:20-7:48 Interaction should be awaited: findByText
+8:5-8:28 Interaction should be awaited: userEvent
+9:5-11:7 Interaction should be awaited: waitFor
+10:7-10:47 Interaction should be awaited: toHaveBeenCalled
+3:5-3:29 Interaction should be awaited: play
+4:5-4:31 Interaction should be awaited: play
+5:5-5:31 Interaction should be awaited: play
+2:38-2:80 Interaction should be awaited: findByText
+3:3-3:57 Interaction should be awaited: userEvent
+4:3-6:5 Interaction should be awaited: userEvent
+4:19-4:61 Interaction should be awaited: findByText
+4:20-4:54 Interaction should be awaited: findByText
+4:3-4:42 Interaction should be awaited: toHaveBeenCalled
+5:19-5:52 Interaction should be awaited: findByText
+4:3-4:42 Interaction should be awaited: toHaveBeenCalled

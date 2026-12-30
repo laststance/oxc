@@ -18,6 +18,7 @@ pub use crate::eslint_parity::rules::sort_keys_custom_order::import_object_keys:
 pub use crate::eslint_parity::rules::sort_keys_custom_order::object_keys::ObjectKeys as EslintParitySortKeysCustomOrderObjectKeys;
 pub use crate::eslint_parity::rules::sort_keys_custom_order::type_keys::TypeKeys as EslintParitySortKeysCustomOrderTypeKeys;
 pub use crate::eslint_parity::rules::sort_keys_fix::sort_keys_fix::SortKeysFix as EslintParitySortKeysFixSortKeysFix;
+pub use crate::eslint_parity::rules::storybook::await_interactions::AwaitInteractions as EslintParityStorybookAwaitInteractions;
 pub use crate::eslint_parity::rules::storybook::context_in_play_function::ContextInPlayFunction as EslintParityStorybookContextInPlayFunction;
 pub use crate::eslint_parity::rules::storybook::csf_component::CsfComponent as EslintParityStorybookCsfComponent;
 pub use crate::eslint_parity::rules::storybook::default_exports::DefaultExports as EslintParityStorybookDefaultExports;
@@ -1848,6 +1849,7 @@ pub enum RuleEnum {
     EslintParitySortKeysCustomOrderObjectKeys(EslintParitySortKeysCustomOrderObjectKeys),
     EslintParitySortKeysCustomOrderTypeKeys(EslintParitySortKeysCustomOrderTypeKeys),
     EslintParitySortKeysFixSortKeysFix(EslintParitySortKeysFixSortKeysFix),
+    EslintParityStorybookAwaitInteractions(EslintParityStorybookAwaitInteractions),
     EslintParityStorybookContextInPlayFunction(EslintParityStorybookContextInPlayFunction),
     EslintParityStorybookCsfComponent(EslintParityStorybookCsfComponent),
     EslintParityStorybookDefaultExports(EslintParityStorybookDefaultExports),
@@ -2766,23 +2768,24 @@ const ESLINT_PARITY_SORT_KEYS_CUSTOM_ORDER_IMPORT_OBJECT_KEYS_ID: usize = 896usi
 const ESLINT_PARITY_SORT_KEYS_CUSTOM_ORDER_OBJECT_KEYS_ID: usize = 897usize;
 const ESLINT_PARITY_SORT_KEYS_CUSTOM_ORDER_TYPE_KEYS_ID: usize = 898usize;
 const ESLINT_PARITY_SORT_KEYS_FIX_SORT_KEYS_FIX_ID: usize = 899usize;
-const ESLINT_PARITY_STORYBOOK_CONTEXT_IN_PLAY_FUNCTION_ID: usize = 900usize;
-const ESLINT_PARITY_STORYBOOK_CSF_COMPONENT_ID: usize = 901usize;
-const ESLINT_PARITY_STORYBOOK_DEFAULT_EXPORTS_ID: usize = 902usize;
-const ESLINT_PARITY_STORYBOOK_HIERARCHY_SEPARATOR_ID: usize = 903usize;
-const ESLINT_PARITY_STORYBOOK_META_SATISFIES_TYPE_ID: usize = 904usize;
-const ESLINT_PARITY_STORYBOOK_NO_REDUNDANT_STORY_NAME_ID: usize = 905usize;
-const ESLINT_PARITY_STORYBOOK_NO_RENDERER_PACKAGES_ID: usize = 906usize;
-const ESLINT_PARITY_STORYBOOK_NO_STORIES_OF_ID: usize = 907usize;
-const ESLINT_PARITY_STORYBOOK_NO_TITLE_PROPERTY_IN_META_ID: usize = 908usize;
-const ESLINT_PARITY_STORYBOOK_NO_UNINSTALLED_ADDONS_ID: usize = 909usize;
-const ESLINT_PARITY_STORYBOOK_PREFER_PASCAL_CASE_ID: usize = 910usize;
-const ESLINT_PARITY_STORYBOOK_STATIC_CSF_PROPERTIES_ID: usize = 911usize;
-const ESLINT_PARITY_STORYBOOK_STORY_EXPORTS_ID: usize = 912usize;
-const ESLINT_PARITY_STORYBOOK_USE_STORYBOOK_EXPECT_ID: usize = 913usize;
-const ESLINT_PARITY_STORYBOOK_USE_STORYBOOK_TESTING_LIBRARY_ID: usize = 914usize;
+const ESLINT_PARITY_STORYBOOK_AWAIT_INTERACTIONS_ID: usize = 900usize;
+const ESLINT_PARITY_STORYBOOK_CONTEXT_IN_PLAY_FUNCTION_ID: usize = 901usize;
+const ESLINT_PARITY_STORYBOOK_CSF_COMPONENT_ID: usize = 902usize;
+const ESLINT_PARITY_STORYBOOK_DEFAULT_EXPORTS_ID: usize = 903usize;
+const ESLINT_PARITY_STORYBOOK_HIERARCHY_SEPARATOR_ID: usize = 904usize;
+const ESLINT_PARITY_STORYBOOK_META_SATISFIES_TYPE_ID: usize = 905usize;
+const ESLINT_PARITY_STORYBOOK_NO_REDUNDANT_STORY_NAME_ID: usize = 906usize;
+const ESLINT_PARITY_STORYBOOK_NO_RENDERER_PACKAGES_ID: usize = 907usize;
+const ESLINT_PARITY_STORYBOOK_NO_STORIES_OF_ID: usize = 908usize;
+const ESLINT_PARITY_STORYBOOK_NO_TITLE_PROPERTY_IN_META_ID: usize = 909usize;
+const ESLINT_PARITY_STORYBOOK_NO_UNINSTALLED_ADDONS_ID: usize = 910usize;
+const ESLINT_PARITY_STORYBOOK_PREFER_PASCAL_CASE_ID: usize = 911usize;
+const ESLINT_PARITY_STORYBOOK_STATIC_CSF_PROPERTIES_ID: usize = 912usize;
+const ESLINT_PARITY_STORYBOOK_STORY_EXPORTS_ID: usize = 913usize;
+const ESLINT_PARITY_STORYBOOK_USE_STORYBOOK_EXPECT_ID: usize = 914usize;
+const ESLINT_PARITY_STORYBOOK_USE_STORYBOOK_TESTING_LIBRARY_ID: usize = 915usize;
 const UPSTREAM_RULE_COUNT: usize = 889usize;
-static RULE_NAMES: [&str; 915usize] = [
+static RULE_NAMES: [&str; 916usize] = [
     ImportConsistentTypeSpecifierStyle::NAME,
     ImportDefault::NAME,
     ImportExport::NAME,
@@ -3683,6 +3686,7 @@ static RULE_NAMES: [&str; 915usize] = [
     EslintParitySortKeysCustomOrderObjectKeys::NAME,
     EslintParitySortKeysCustomOrderTypeKeys::NAME,
     EslintParitySortKeysFixSortKeysFix::NAME,
+    EslintParityStorybookAwaitInteractions::NAME,
     EslintParityStorybookContextInPlayFunction::NAME,
     EslintParityStorybookCsfComponent::NAME,
     EslintParityStorybookDefaultExports::NAME,
@@ -4757,6 +4761,9 @@ impl RuleEnum {
             }
             Self::EslintParitySortKeysFixSortKeysFix(_) => {
                 ESLINT_PARITY_SORT_KEYS_FIX_SORT_KEYS_FIX_ID
+            }
+            Self::EslintParityStorybookAwaitInteractions(_) => {
+                ESLINT_PARITY_STORYBOOK_AWAIT_INTERACTIONS_ID
             }
             Self::EslintParityStorybookContextInPlayFunction(_) => {
                 ESLINT_PARITY_STORYBOOK_CONTEXT_IN_PLAY_FUNCTION_ID
@@ -5908,6 +5915,9 @@ impl RuleEnum {
             Self::EslintParitySortKeysFixSortKeysFix(_) => {
                 EslintParitySortKeysFixSortKeysFix::CATEGORY
             }
+            Self::EslintParityStorybookAwaitInteractions(_) => {
+                EslintParityStorybookAwaitInteractions::CATEGORY
+            }
             Self::EslintParityStorybookContextInPlayFunction(_) => {
                 EslintParityStorybookContextInPlayFunction::CATEGORY
             }
@@ -6990,6 +7000,9 @@ impl RuleEnum {
                 EslintParitySortKeysCustomOrderTypeKeys::FIX
             }
             Self::EslintParitySortKeysFixSortKeysFix(_) => EslintParitySortKeysFixSortKeysFix::FIX,
+            Self::EslintParityStorybookAwaitInteractions(_) => {
+                EslintParityStorybookAwaitInteractions::FIX
+            }
             Self::EslintParityStorybookContextInPlayFunction(_) => {
                 EslintParityStorybookContextInPlayFunction::FIX
             }
@@ -8371,6 +8384,9 @@ impl RuleEnum {
             }
             Self::EslintParitySortKeysFixSortKeysFix(_) => {
                 EslintParitySortKeysFixSortKeysFix::documentation()
+            }
+            Self::EslintParityStorybookAwaitInteractions(_) => {
+                EslintParityStorybookAwaitInteractions::documentation()
             }
             Self::EslintParityStorybookContextInPlayFunction(_) => {
                 EslintParityStorybookContextInPlayFunction::documentation()
@@ -11030,6 +11046,10 @@ impl RuleEnum {
                 EslintParitySortKeysFixSortKeysFix::config_schema(generator)
                     .or_else(|| EslintParitySortKeysFixSortKeysFix::schema(generator))
             }
+            Self::EslintParityStorybookAwaitInteractions(_) => {
+                EslintParityStorybookAwaitInteractions::config_schema(generator)
+                    .or_else(|| EslintParityStorybookAwaitInteractions::schema(generator))
+            }
             Self::EslintParityStorybookContextInPlayFunction(_) => {
                 EslintParityStorybookContextInPlayFunction::config_schema(generator)
                     .or_else(|| EslintParityStorybookContextInPlayFunction::schema(generator))
@@ -12007,6 +12027,9 @@ impl RuleEnum {
             }
             Self::EslintParitySortKeysFixSortKeysFix(_) => {
                 EslintParitySortKeysFixSortKeysFix::PLUGIN
+            }
+            Self::EslintParityStorybookAwaitInteractions(_) => {
+                EslintParityStorybookAwaitInteractions::PLUGIN
             }
             Self::EslintParityStorybookContextInPlayFunction(_) => {
                 EslintParityStorybookContextInPlayFunction::PLUGIN
@@ -14141,6 +14164,7 @@ impl RuleEnum {
             Self::EslintParitySortKeysCustomOrderObjectKeys(rule) => rule.run(node, ctx),
             Self::EslintParitySortKeysCustomOrderTypeKeys(rule) => rule.run(node, ctx),
             Self::EslintParitySortKeysFixSortKeysFix(rule) => rule.run(node, ctx),
+            Self::EslintParityStorybookAwaitInteractions(rule) => rule.run(node, ctx),
             Self::EslintParityStorybookContextInPlayFunction(rule) => rule.run(node, ctx),
             Self::EslintParityStorybookCsfComponent(rule) => rule.run(node, ctx),
             Self::EslintParityStorybookDefaultExports(rule) => rule.run(node, ctx),
@@ -15073,6 +15097,7 @@ impl RuleEnum {
             Self::EslintParitySortKeysCustomOrderObjectKeys(rule) => rule.run_once(ctx),
             Self::EslintParitySortKeysCustomOrderTypeKeys(rule) => rule.run_once(ctx),
             Self::EslintParitySortKeysFixSortKeysFix(rule) => rule.run_once(ctx),
+            Self::EslintParityStorybookAwaitInteractions(rule) => rule.run_once(ctx),
             Self::EslintParityStorybookContextInPlayFunction(rule) => rule.run_once(ctx),
             Self::EslintParityStorybookCsfComponent(rule) => rule.run_once(ctx),
             Self::EslintParityStorybookDefaultExports(rule) => rule.run_once(ctx),
@@ -16003,6 +16028,7 @@ impl RuleEnum {
             Self::EslintParitySortKeysCustomOrderObjectKeys(rule) => rule.should_run(ctx),
             Self::EslintParitySortKeysCustomOrderTypeKeys(rule) => rule.should_run(ctx),
             Self::EslintParitySortKeysFixSortKeysFix(rule) => rule.should_run(ctx),
+            Self::EslintParityStorybookAwaitInteractions(rule) => rule.should_run(ctx),
             Self::EslintParityStorybookContextInPlayFunction(rule) => rule.should_run(ctx),
             Self::EslintParityStorybookCsfComponent(rule) => rule.should_run(ctx),
             Self::EslintParityStorybookDefaultExports(rule) => rule.should_run(ctx),
@@ -17086,6 +17112,9 @@ impl RuleEnum {
             }
             Self::EslintParitySortKeysFixSortKeysFix(_) => {
                 EslintParitySortKeysFixSortKeysFix::FLAGS
+            }
+            Self::EslintParityStorybookAwaitInteractions(_) => {
+                EslintParityStorybookAwaitInteractions::FLAGS
             }
             Self::EslintParityStorybookContextInPlayFunction(_) => {
                 EslintParityStorybookContextInPlayFunction::FLAGS
@@ -18243,6 +18272,9 @@ impl RuleEnum {
             Self::EslintParitySortKeysFixSortKeysFix(_) => {
                 EslintParitySortKeysFixSortKeysFix::VERSION
             }
+            Self::EslintParityStorybookAwaitInteractions(_) => {
+                EslintParityStorybookAwaitInteractions::VERSION
+            }
             Self::EslintParityStorybookContextInPlayFunction(_) => {
                 EslintParityStorybookContextInPlayFunction::VERSION
             }
@@ -19330,6 +19362,9 @@ impl RuleEnum {
                 EslintParitySortKeysCustomOrderTypeKeys::INFO
             }
             Self::EslintParitySortKeysFixSortKeysFix(_) => EslintParitySortKeysFixSortKeysFix::INFO,
+            Self::EslintParityStorybookAwaitInteractions(_) => {
+                EslintParityStorybookAwaitInteractions::INFO
+            }
             Self::EslintParityStorybookContextInPlayFunction(_) => {
                 EslintParityStorybookContextInPlayFunction::INFO
             }
@@ -20278,6 +20313,7 @@ impl RuleEnum {
             Self::EslintParitySortKeysCustomOrderObjectKeys(rule) => rule.types_info(),
             Self::EslintParitySortKeysCustomOrderTypeKeys(rule) => rule.types_info(),
             Self::EslintParitySortKeysFixSortKeysFix(rule) => rule.types_info(),
+            Self::EslintParityStorybookAwaitInteractions(rule) => rule.types_info(),
             Self::EslintParityStorybookContextInPlayFunction(rule) => rule.types_info(),
             Self::EslintParityStorybookCsfComponent(rule) => rule.types_info(),
             Self::EslintParityStorybookDefaultExports(rule) => rule.types_info(),
@@ -21197,6 +21233,7 @@ impl RuleEnum {
             Self::EslintParitySortKeysCustomOrderObjectKeys(rule) => rule.run_info(),
             Self::EslintParitySortKeysCustomOrderTypeKeys(rule) => rule.run_info(),
             Self::EslintParitySortKeysFixSortKeysFix(rule) => rule.run_info(),
+            Self::EslintParityStorybookAwaitInteractions(rule) => rule.run_info(),
             Self::EslintParityStorybookContextInPlayFunction(rule) => rule.run_info(),
             Self::EslintParityStorybookCsfComponent(rule) => rule.run_info(),
             Self::EslintParityStorybookDefaultExports(rule) => rule.run_info(),
@@ -22279,6 +22316,9 @@ pub static ESLINT_PARITY_RULES: std::sync::LazyLock<Vec<RuleEnum>> =
             ),
             RuleEnum::EslintParitySortKeysFixSortKeysFix(
                 EslintParitySortKeysFixSortKeysFix::default(),
+            ),
+            RuleEnum::EslintParityStorybookAwaitInteractions(
+                EslintParityStorybookAwaitInteractions::default(),
             ),
             RuleEnum::EslintParityStorybookContextInPlayFunction(
                 EslintParityStorybookContextInPlayFunction::default(),

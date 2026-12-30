@@ -21,6 +21,7 @@ pub(crate) mod sort_keys_fix {
     pub mod sort_keys_fix;
 }
 pub(crate) mod storybook {
+    pub mod await_interactions;
     pub mod context_in_play_function;
     pub mod csf_component;
     pub mod default_exports;
