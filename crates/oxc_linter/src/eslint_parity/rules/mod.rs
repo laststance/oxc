@@ -532,6 +532,7 @@ pub(crate) mod typescript {
     pub mod prefer_find;
     pub mod prefer_for_of;
     pub mod prefer_function_type;
+    pub mod prefer_includes;
     pub mod prefer_literal_enum_member;
     pub mod prefer_namespace_keyword;
     pub mod prefer_nullish_coalescing;
