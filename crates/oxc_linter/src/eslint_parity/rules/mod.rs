@@ -26,6 +26,7 @@ pub(crate) mod eslint {
     pub mod no_whitespace_before_property;
     pub mod nonblock_statement_body_position;
     pub mod object_property_newline;
+    pub mod one_var_declaration_per_line;
     pub mod rest_spread_spacing;
     pub mod semi_spacing;
     pub mod semi_style;
