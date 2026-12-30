@@ -16,7 +16,7 @@ use crate::{
 };
 
 #[derive(Debug, Default, Clone)]
-pub struct MaxDependencies(DependenciesRule);
+pub struct MaxDependencies(Box<DependenciesRule>);
 
 /// The body of the rule. `rules/import_x/max_dependencies.rs` runs it too.
 #[derive(Debug, Default, Clone)]
@@ -62,7 +62,7 @@ declare_oxc_lint!(
 
 impl Rule for MaxDependencies {
     fn from_configuration(value: serde_json::Value) -> Result<Self, serde_json::Error> {
-        DependenciesRule::new(value).map(Self)
+        DependenciesRule::new(value).map(|rule| Self(Box::new(rule)))
     }
 
     fn run_once(&self, ctx: &LintContext) {

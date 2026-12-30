@@ -15,7 +15,11 @@ use crate::{
 };
 
 #[derive(Debug, Default, Clone)]
-pub struct PreferNamespaceImport(Box<[Pattern]>);
+pub struct PreferNamespaceImport(Box<Patterns>);
+
+/// The option `patterns`, ready to match.
+#[derive(Debug, Default, Clone)]
+struct Patterns(Vec<Pattern>);
 
 #[derive(Debug, Default, Clone, Deserialize, JsonSchema)]
 #[serde(default)]
@@ -87,7 +91,9 @@ impl Rule for PreferNamespaceImport {
     fn from_configuration(value: Value) -> Result<Self, serde_json::Error> {
         let config = serde_json::from_value::<DefaultRuleConfig<Config>>(value)?.into_inner();
         let patterns = config.patterns.into_iter().map(Pattern::new).collect::<Result<_, _>>();
-        patterns.map(Self).map_err(serde_json::Error::custom)
+        patterns
+            .map(|patterns| Self(Box::new(Patterns(patterns))))
+            .map_err(serde_json::Error::custom)
     }
 
     fn run<'a>(&self, node: &AstNode<'a>, ctx: &LintContext<'a>) {
@@ -98,7 +104,7 @@ impl Rule for PreferNamespaceImport {
             return;
         };
         let Some(source) = import.source.value.as_str() else { return };
-        if !self.0.iter().any(|pattern| pattern.matches(source)) {
+        if !self.0.0.iter().any(|pattern| pattern.matches(source)) {
             return;
         }
         let name = default.local.name.as_str();
