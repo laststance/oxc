@@ -7594,6 +7594,16 @@ impl RuleRunner
 }
 
 impl RuleRunner
+    for crate::eslint_parity::rules::typescript::prefer_function_type::PreferFunctionType
+{
+    const NODE_TYPES: Option<&AstTypesBitset> = Some(&AstTypesBitset::from_types(&[
+        AstType::TSInterfaceDeclaration,
+        AstType::TSTypeLiteral,
+    ]));
+    const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::Run;
+}
+
+impl RuleRunner
     for crate::eslint_parity::rules::typescript::prefer_literal_enum_member::PreferLiteralEnumMember
 {
     const NODE_TYPES: Option<&AstTypesBitset> =
