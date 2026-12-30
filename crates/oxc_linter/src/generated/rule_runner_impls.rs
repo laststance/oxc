@@ -6306,6 +6306,14 @@ impl RuleRunner for crate::eslint_parity::rules::eslint::no_alert::NoAlert {
 }
 
 impl RuleRunner
+    for crate::eslint_parity::rules::eslint::no_async_promise_executor::NoAsyncPromiseExecutor
+{
+    const NODE_TYPES: Option<&AstTypesBitset> =
+        Some(&AstTypesBitset::from_types(&[AstType::NewExpression]));
+    const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::Run;
+}
+
+impl RuleRunner
     for crate::eslint_parity::rules::eslint::no_buffer_constructor::NoBufferConstructor
 {
     const NODE_TYPES: Option<&AstTypesBitset> =

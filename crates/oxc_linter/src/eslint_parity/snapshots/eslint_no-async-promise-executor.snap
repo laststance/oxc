@@ -1,0 +1,11 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+1:17-1:22 Promise executor functions should not be async.
+1:13-1:18 Promise executor functions should not be async.
+1:13-1:18 Promise executor functions should not be async.
+1:13-1:18 Promise executor functions should not be async.
+1:51-1:56 Promise executor functions should not be async.
+1:82-1:87 Promise executor functions should not be async.
+1:19-1:24 Promise executor functions should not be async.
+1:48-1:53 Promise executor functions should not be async.
