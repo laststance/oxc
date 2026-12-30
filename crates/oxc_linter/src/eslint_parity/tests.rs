@@ -50,6 +50,7 @@ fn case(plugin: &str, rule: &str, path: &str, code: &str) -> Case {
         script: false,
         typed: None,
         files: None,
+        ignores_casing: false,
         cross_module: false,
         eslint_parity: true,
     }

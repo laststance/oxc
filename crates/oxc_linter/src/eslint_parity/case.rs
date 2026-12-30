@@ -19,7 +19,7 @@ use oxc_allocator::Allocator;
 use oxc_parser::Source;
 use oxc_span::SourceType;
 
-use super::find_rule;
+use super::{find_rule, utils::node_path::HAS_CASE_SENSITIVE_FILES};
 use crate::{
     Config, ConfigStore, ConfigStoreBuilder, DisableDirectives, ExternalPluginStore, Fix, FixKind,
     LintOptions, LintService, LintServiceOptions, Linter, Message, Oxlintrc, PossibleFixes,
@@ -54,6 +54,9 @@ pub struct Case {
     /// the case names that folder `/recorded-files`.
     #[serde(default)]
     pub files: Option<String>,
+    /// The original only reports this on a file system that ignores the casing of names.
+    #[serde(default)]
+    pub ignores_casing: bool,
     /// Rules that read other files need the module graph.
     #[serde(default)]
     pub cross_module: bool,
@@ -65,8 +68,9 @@ pub struct Case {
     pub typed: Option<TypedProject>,
 }
 
-/// What a case calls the folder of the files that it reads.
+/// What a case calls the folder of the files that it reads, and the same in capitals.
 const FILES_ROOT: &str = "/recorded-files";
+const FILES_ROOT_IN_CAPITALS: &str = "/RECORDED-FILES";
 
 impl Case {
     /// Gives a case with files the real paths of this machine.
@@ -76,11 +80,14 @@ impl Case {
         let Some(package) = &self.files else { return self.clone() };
         let cwd = Path::new(env!("CARGO_MANIFEST_DIR")).join("eslint_parity_files").join(package);
         let folder = cwd.to_string_lossy();
-        let expand = |value: &Value| {
-            serde_json::from_str(&value.to_string().replace(FILES_ROOT, &folder)).unwrap()
+        let in_capitals = folder.to_uppercase();
+        let expand_text = |text: &str| {
+            text.replace(FILES_ROOT, &folder).replace(FILES_ROOT_IN_CAPITALS, &in_capitals)
         };
+        let expand =
+            |value: &Value| serde_json::from_str(&expand_text(&value.to_string())).unwrap();
         Self {
-            code: self.code.replace(FILES_ROOT, &folder),
+            code: expand_text(&self.code),
             options: self.options.iter().map(expand).collect(),
             settings: expand(&self.settings),
             cwd: cwd.clone(),
@@ -95,6 +102,7 @@ impl Case {
         }
         let Outcome::Reports { reports } = &mut outcome else { return outcome };
         let folder = self.cwd.to_string_lossy();
+        let in_capitals = folder.to_uppercase();
         let lines: Vec<&str> = self.code.split('\n').collect();
         // Each path in front of a column moves it by the same distance
         let distance = u32::try_from(folder.len() - FILES_ROOT.len()).unwrap();
@@ -102,7 +110,8 @@ impl Case {
             let line = lines.get(line as usize - 1).copied().unwrap_or_default();
             let before =
                 line.char_indices().nth(column as usize - 1).map_or(line.len(), |(at, _)| at);
-            let paths = line[..before].matches(folder.as_ref()).count();
+            let paths = line[..before].matches(folder.as_ref()).count()
+                + line[..before].matches(&in_capitals).count();
             column - distance * u32::try_from(paths).unwrap()
         };
         for report in reports {
@@ -112,7 +121,9 @@ impl Case {
                 report.suggestions.iter_mut().flat_map(|it| [&mut it.message, &mut it.fixed]),
             );
             for text in texts {
-                *text = text.replace(folder.as_ref(), FILES_ROOT);
+                *text = text
+                    .replace(folder.as_ref(), FILES_ROOT)
+                    .replace(&in_capitals, FILES_ROOT_IN_CAPITALS);
             }
         }
         outcome
@@ -533,6 +544,10 @@ pub fn check_recorded_cases(file: &Path, alias: Option<&str>) -> Result<String, 
             .join("src/eslint_parity/case_files")
             .join(&case.cwd);
         count += 1;
+        // Linux gives another truth, and the tests of the original leave such a case out as well
+        if case.ignores_casing && *HAS_CASE_SENSITIVE_FILES {
+            continue;
+        }
         let actual = lint(&case);
         // Oxc cannot parse it, so no rule runs. `compare.mjs` counts these apart too
         if matches!(actual, Outcome::Fatal { .. }) {

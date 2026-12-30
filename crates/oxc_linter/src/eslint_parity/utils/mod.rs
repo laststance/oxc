@@ -26,6 +26,7 @@ pub mod jsx_a11y;
 pub mod laststance_react_next;
 pub mod minimatch;
 pub mod node_ignore;
+pub mod node_path;
 pub mod scope_manager;
 pub mod sort_keys_custom_order;
 pub mod storybook;

@@ -11,7 +11,7 @@ import { availableParallelism } from "node:os";
 import { basename, dirname, join, relative } from "node:path";
 import { transformSync } from "@babel/core";
 import { build } from "esbuild";
-import { FILES_ROOT, filesFolderOf } from "./case-files.mjs";
+import { FILES_ROOT, filesFolderOf, withoutRealPaths } from "./case-files.mjs";
 import { loadRules } from "./original-rules.mjs";
 
 const ROOT = import.meta.dirname;
@@ -95,7 +95,7 @@ const run = (args) =>
  */
 function withoutLocalPaths(text, folder) {
   const parsers = new RegExp(`${ROOT}/node_modules/((?:@[^/"]+/)?[^/"]+)/[^"*\\s]*`, "g");
-  return text.replaceAll(folder, FILES_ROOT).replace(parsers, "$1");
+  return withoutRealPaths(text, folder).replace(parsers, "$1").replaceAll("/__stub__/babel-eslint", "@babel/eslint-parser");
 }
 
 /** Test files whose name and test names do not hold the rule name. */

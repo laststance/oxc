@@ -8,6 +8,7 @@ import { spawnSync } from "node:child_process";
 import { appendFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { join } from "node:path";
+import { filesFolderOf } from "./case-files.mjs";
 import { isFlow, toRunnerCase } from "./runner-case.mjs";
 
 const ROOT = import.meta.dirname;
@@ -21,11 +22,20 @@ const seed = flag("--seed", "1");
 const [name, rule] = args;
 const { plugin } = JSON.parse(readFileSync(join(ROOT, "originals.json"), "utf8"))[name];
 const fileName = name.replace("/", "__");
+/**
+ * Leaves out Babel, whose tree differs from the one of ESLint's own parser: another start of
+ * `Program`, and `importKind` in plain JavaScript. The recorded cases still use it.
+ */
+const withoutBabel = (testCase) => {
+  if (!filesFolderOf(name) || !/babel/.test(testCase.language.parser ?? "")) return testCase;
+  const { parser: _parser, ...language } = testCase.language;
+  return { ...testCase, language };
+};
 const seeds = readFileSync(join(ROOT, "out/expected", `${fileName}.jsonl`), "utf8").split("\n").filter(Boolean).map((line) => JSON.parse(line))
   // Huge programs make the search slow and add little
   .filter((testCase) => testCase.rule === rule && testCase.expected?.reports && !isFlow(testCase) && testCase.code.length < 4000)
   .map((testCase) => {
-    const { expected: _expected, ...original } = testCase;
+    const { expected: _expected, ...original } = withoutBabel(testCase);
     // `plain` is the path for a program that the original's own parser can read
     return { original, runner: toRunnerCase(name, plugin, testCase), plain: toRunnerCase(name, plugin, original).path };
   });

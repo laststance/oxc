@@ -11,12 +11,15 @@ import * as babelParser from "@babel/eslint-parser";
 import * as typescriptParser from "@typescript-eslint/parser";
 import { Linter as Linter10 } from "eslint";
 import { Linter as Linter9 } from "eslint-9";
-import { filesFolderOf, fixturesOf, withRealPaths, withRecordedPaths } from "./case-files.mjs";
+import { filesFolderOf, fixturesOf, withRealPaths, withRecordedPaths, withoutRealPaths } from "./case-files.mjs";
 import { loadRules } from "./original-rules.mjs";
 import { MOCK_CWD, typedRootOf } from "./runner-case.mjs";
 
 /** These plugins call APIs that ESLint 10 removed, so their peer range stops at ESLint 9. */
 const NEEDS_ESLINT_9 = new Set(["eslint-plugin-import", "eslint-plugin-jsx-a11y", "eslint-plugin-react", "eslint-plugin-sort-keys-fix"]);
+
+// `no-extraneous-dependencies` of `eslint-plugin-import-x` names the tool that started this script
+delete process.env.npm_config_user_agent;
 
 const TABLE_RESOLVER = join(import.meta.dirname, "table-resolver.cjs");
 
@@ -132,6 +135,27 @@ function withRecordedAnswers(settings, answers) {
   return { ...settings, [key]: Object.fromEntries(Object.entries(resolvers).map(([name, options]) => (name === "webpack" ? [TABLE_RESOLVER, { answers }] : [name, options]))) };
 }
 
+/** Counts the cases with files, so that no case sees what the caches of the plugins kept for another. */
+let round = 0;
+const forgetful = new WeakSet();
+
+/**
+ * Makes a `ModuleCache` of the import plugins forget everything between two cases.
+ *
+ * Its entries hold for 30 seconds and ignore some options, so results would depend on the order.
+ */
+function forgetBetweenCases(ModuleCache) {
+  if (!ModuleCache || forgetful.has(ModuleCache)) return;
+  forgetful.add(ModuleCache);
+  const { get, set } = ModuleCache.prototype;
+  ModuleCache.prototype.set = function (key, value) {
+    return set.call(this, `${round}:${key}`, value);
+  };
+  ModuleCache.prototype.get = function (key, settings) {
+    return get.call(this, `${round}:${key}`, settings);
+  };
+}
+
 /**
  * Lints a case of a package whose rules read other files, in the folder of those files.
  *
@@ -140,6 +164,9 @@ function withRecordedAnswers(settings, answers) {
  */
 async function lintWithFiles(name, folder, testCase) {
   const { resolved, hidesPackageJson, ...real } = withRealPaths(testCase, folder);
+  round++;
+  forgetBetweenCases(createRequire(import.meta.url)("eslint-module-utils/ModuleCache").default);
+  forgetBetweenCases((await import("eslint-plugin-import-x/utils")).ModuleCache);
   if (resolved) real.settings = withRecordedAnswers(real.settings, resolved);
   // `run-original.mjs` does this for its worker threads, which are not allowed to
   if (process.cwd() !== folder) process.chdir(folder);
@@ -159,7 +186,7 @@ async function lintWithFiles(name, folder, testCase) {
   // code made to it. Another `src` makes it forget them.
   if (testCase.rule === "no-unused-modules") await lint([{ unusedExports: true, src: [join(fixturesOf(name), "bar.js")] }]);
   const result = await lint(real.options);
-  return result.reports ? { ...result, reports: withRecordedPaths(result.reports, real.code, folder) } : JSON.parse(JSON.stringify(result).replaceAll(folder, "/recorded-files"));
+  return result.reports ? { ...result, reports: withRecordedPaths(result.reports, real.code, folder) } : JSON.parse(withoutRealPaths(JSON.stringify(result), folder));
 }
 
 /**
@@ -283,7 +310,8 @@ export async function lintWithOriginal(name, testCase) {
       .filter((message) => message.ruleId === ruleId)
       .map((message) => ({
         message: message.message,
-        line: message.line,
+        // Some originals report on line 0, which is no line
+        line: Math.max(1, message.line),
         column: message.column,
         ...(message.endLine !== undefined && realEnd(testCase.code, message)),
         ...(message.fix && { fixed: applyFix(testCase.code, message.fix) }),
