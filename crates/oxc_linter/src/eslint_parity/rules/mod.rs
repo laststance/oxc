@@ -2,13 +2,19 @@
 // To regenerate: `cargo lintgen`
 
 pub(crate) mod eslint {
+    pub mod array_bracket_newline;
+    pub mod array_bracket_spacing;
+    pub mod array_element_newline;
     pub mod arrow_parens;
     pub mod arrow_spacing;
     pub mod block_spacing;
     pub mod brace_style;
     pub mod callback_return;
     pub mod camelcase;
+    pub mod comma_dangle;
     pub mod comma_spacing;
+    pub mod comma_style;
+    pub mod computed_property_spacing;
     pub mod consistent_return;
     pub mod consistent_this;
     pub mod dot_location;
@@ -16,6 +22,7 @@ pub(crate) mod eslint {
     pub mod eol_last;
     pub mod func_call_spacing;
     pub mod function_call_argument_newline;
+    pub mod function_paren_newline;
     pub mod generator_star_spacing;
     pub mod global_require;
     pub mod handle_callback_err;
@@ -25,14 +32,19 @@ pub(crate) mod eslint {
     pub mod indent_legacy;
     pub mod jsx_quotes;
     pub mod key_spacing;
+    pub mod keyword_spacing;
     pub mod line_comment_position;
     pub mod linebreak_style;
     pub mod lines_around_comment;
+    pub mod lines_around_directive;
+    pub mod lines_between_class_members;
     pub mod max_len;
     pub mod max_statements_per_line;
     pub mod multiline_comment_style;
     pub mod multiline_ternary;
     pub mod new_parens;
+    pub mod newline_after_var;
+    pub mod newline_before_return;
     pub mod newline_per_chained_call;
     pub mod no_buffer_constructor;
     pub mod no_catch_shadow;
@@ -68,17 +80,27 @@ pub(crate) mod eslint {
     pub mod no_undef_init;
     pub mod no_whitespace_before_property;
     pub mod nonblock_statement_body_position;
+    pub mod object_curly_newline;
+    pub mod object_curly_spacing;
     pub mod object_property_newline;
     pub mod one_var_declaration_per_line;
+    pub mod operator_linebreak;
+    pub mod padded_blocks;
     pub mod padding_line_between_statements;
     pub mod prefer_reflect;
+    pub mod quote_props;
+    pub mod quotes;
     pub mod require_atomic_updates;
     pub mod rest_spread_spacing;
+    pub mod semi;
     pub mod semi_spacing;
     pub mod semi_style;
     pub mod space_before_blocks;
     pub mod space_before_function_paren;
+    pub mod space_in_parens;
     pub mod space_infix_ops;
+    pub mod space_unary_ops;
+    pub mod spaced_comment;
     pub mod strict;
     pub mod switch_colon_spacing;
     pub mod template_curly_spacing;

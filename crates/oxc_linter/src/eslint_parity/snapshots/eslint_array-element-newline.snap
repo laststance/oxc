@@ -1,0 +1,74 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+1:8-2:1 There should be no linebreak here.
+1:8-1:9 There should be a linebreak after this element.
+1:11-1:12 There should be a linebreak after this element.
+4:3-4:4 There should be a linebreak after this element.
+1:14-1:15 There should be a linebreak after this element.
+3:2-3:3 There should be no linebreak here.
+2:3-3:1 There should be no linebreak here.
+3:3-4:1 There should be no linebreak here.
+4:3-4:3 There should be a linebreak after this element.
+1:14-2:1 There should be no linebreak here.
+1:14-1:15 There should be a linebreak after this element.
+1:14-1:15 There should be a linebreak after this element.
+1:14-1:14 There should be a linebreak after this element.
+1:16-1:17 There should be a linebreak after this element.
+1:14-2:1 There should be no linebreak here.
+4:3-4:4 There should be a linebreak after this element.
+1:14-1:15 There should be a linebreak after this element.
+1:25-1:26 There should be a linebreak after this element.
+4:3-5:1 There should be no linebreak here.
+4:3-4:4 There should be a linebreak after this element.
+4:4-4:5 There should be a linebreak after this element.
+1:17-1:18 There should be a linebreak after this element.
+4:3-4:4 There should be a linebreak after this element.
+1:14-2:1 There should be no linebreak here.
+1:14-1:14 There should be a linebreak after this element.
+1:20-1:21 There should be a linebreak after this element.
+1:14-1:15 There should be a linebreak after this element.
+1:17-1:18 There should be a linebreak after this element.
+1:14-1:15 There should be a linebreak after this element.
+1:17-1:18 There should be a linebreak after this element.
+2:3-3:1 There should be no linebreak here.
+2:3-3:1 There should be no linebreak here.
+1:14-1:15 There should be a linebreak after this element.
+1:17-1:18 There should be a linebreak after this element.
+1:8-2:1 There should be no linebreak here.
+2:9-2:10 There should be a linebreak after this element.
+4:3-4:3 There should be a linebreak after this element.
+4:3-5:1 There should be no linebreak here.
+1:32-1:32 There should be a linebreak after this element.
+1:31-1:31 There should be a linebreak after this element.
+1:35-1:36 There should be a linebreak after this element.
+2:3-2:3 There should be a linebreak after this element.
+2:6-2:6 There should be a linebreak after this element.
+4:3-5:1 There should be no linebreak here.
+1:14-1:29 There should be a linebreak after this element.
+1:15-2:1 There should be no linebreak here.
+3:2-3:3 There should be no linebreak here.
+1:14-1:14 There should be a linebreak after this element.
+3:3-3:4 There should be a linebreak after this element.
+1:14-1:15 There should be a linebreak after this element.
+1:19-1:20 There should be a linebreak after this element.
+2:18-3:1 There should be no linebreak here.
+2:3-2:3 There should be a linebreak after this element.
+1:14-1:15 There should be a linebreak after this element.
+1:19-1:20 There should be a linebreak after this element.
+2:3-2:4 There should be a linebreak after this element.
+3:4-3:5 There should be a linebreak after this element.
+1:14-2:1 There should be no linebreak here.
+2:3-3:1 There should be no linebreak here.
+1:8-2:1 There should be no linebreak here.
+4:21-4:22 There should be a linebreak after this element.
+1:14-1:29 There should be a linebreak after this element.
+1:14-1:15 There should be a linebreak after this element.
+1:17-1:18 There should be a linebreak after this element.
+1:8-1:9 There should be a linebreak after this element.
+4:21-5:1 There should be no linebreak here.
+1:8-1:9 There should be a linebreak after this element.
+1:11-1:12 There should be a linebreak after this element.
+1:14-2:1 There should be no linebreak here.
+2:3-2:3 There should be a linebreak after this element.
+2:5-2:5 There should be a linebreak after this element.

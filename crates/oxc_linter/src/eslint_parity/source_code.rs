@@ -162,11 +162,37 @@ impl<'c> SourceCode<'c> {
         self.comments_in(Span::new(start, offset))
     }
 
+    /// Comments between `offset` and the token after it. Mirrors `getCommentsAfter`.
+    pub fn comments_after(&self, offset: u32) -> &'c [Comment] {
+        let to = self.token_after(offset).map_or_else(|| self.end(), Token::start);
+        self.comments_in(Span::new(offset, to))
+    }
+
+    /// Last token that ends at or before `offset` and passes `filter`.
+    pub fn find_token_before(
+        &self,
+        offset: u32,
+        filter: impl Fn(&Token) -> bool,
+    ) -> Option<&'c Token> {
+        let to = self.tokens.partition_point(|token| token.end() <= offset);
+        self.tokens[..to].iter().rfind(|token| filter(token))
+    }
+
+    /// First token that starts at or after `offset` and passes `filter`.
+    pub fn find_token_after(
+        &self,
+        offset: u32,
+        filter: impl Fn(&Token) -> bool,
+    ) -> Option<&'c Token> {
+        let from = self.tokens.partition_point(|token| token.start() < offset);
+        self.tokens[from..].iter().find(|token| filter(token))
+    }
+
     pub fn comments_exist_between(&self, start: u32, end: u32) -> bool {
         start < end && !self.comments_in(Span::new(start, end)).is_empty()
     }
 
-    /// Span of the token or comment that ends at or before `offset`.
+    /// Span of the token or comment that ends at or before `offset`. The `#!` line counts.
     pub fn token_or_comment_before(&self, offset: u32) -> Option<Span> {
         let token = self.token_before(offset).map(Token::span);
         let index = self.comments.partition_point(|comment| comment.span.end <= offset);
@@ -175,7 +201,9 @@ impl<'c> SourceCode<'c> {
             (Some(token), Some(comment)) => {
                 Some(if comment.end > token.end { comment } else { token })
             }
-            (token, comment) => token.or(comment),
+            (token, comment) => {
+                token.or(comment).or_else(|| self.hashbang().filter(|line| line.end <= offset))
+            }
         }
     }
 
