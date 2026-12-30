@@ -279,6 +279,7 @@ pub(crate) mod typescript {
     pub mod no_dupe_class_members;
     pub mod no_inferrable_types;
     pub mod no_invalid_void_type;
+    pub mod no_loop_func;
     pub mod no_magic_numbers;
     pub mod no_misused_new;
     pub mod no_namespace;
