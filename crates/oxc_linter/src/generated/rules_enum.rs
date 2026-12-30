@@ -14,6 +14,7 @@ pub use crate::eslint_parity::rules::expo::no_env_var_destructuring::NoEnvVarDes
 pub use crate::eslint_parity::rules::expo::prefer_box_shadow::PreferBoxShadow as EslintParityExpoPreferBoxShadow;
 pub use crate::eslint_parity::rules::expo::use_dom_exports::UseDomExports as EslintParityExpoUseDomExports;
 pub use crate::eslint_parity::rules::sort_keys_custom_order::object_keys::ObjectKeys as EslintParitySortKeysCustomOrderObjectKeys;
+pub use crate::eslint_parity::rules::sort_keys_custom_order::type_keys::TypeKeys as EslintParitySortKeysCustomOrderTypeKeys;
 pub use crate::eslint_parity::rules::sort_keys_fix::sort_keys_fix::SortKeysFix as EslintParitySortKeysFixSortKeysFix;
 pub use crate::eslint_parity::rules::storybook::context_in_play_function::ContextInPlayFunction as EslintParityStorybookContextInPlayFunction;
 pub use crate::eslint_parity::rules::storybook::csf_component::CsfComponent as EslintParityStorybookCsfComponent;
@@ -1837,6 +1838,7 @@ pub enum RuleEnum {
     EslintParityExpoPreferBoxShadow(EslintParityExpoPreferBoxShadow),
     EslintParityExpoUseDomExports(EslintParityExpoUseDomExports),
     EslintParitySortKeysCustomOrderObjectKeys(EslintParitySortKeysCustomOrderObjectKeys),
+    EslintParitySortKeysCustomOrderTypeKeys(EslintParitySortKeysCustomOrderTypeKeys),
     EslintParitySortKeysFixSortKeysFix(EslintParitySortKeysFixSortKeysFix),
     EslintParityStorybookContextInPlayFunction(EslintParityStorybookContextInPlayFunction),
     EslintParityStorybookCsfComponent(EslintParityStorybookCsfComponent),
@@ -2752,23 +2754,24 @@ const ESLINT_PARITY_EXPO_NO_ENV_VAR_DESTRUCTURING_ID: usize = 892usize;
 const ESLINT_PARITY_EXPO_PREFER_BOX_SHADOW_ID: usize = 893usize;
 const ESLINT_PARITY_EXPO_USE_DOM_EXPORTS_ID: usize = 894usize;
 const ESLINT_PARITY_SORT_KEYS_CUSTOM_ORDER_OBJECT_KEYS_ID: usize = 895usize;
-const ESLINT_PARITY_SORT_KEYS_FIX_SORT_KEYS_FIX_ID: usize = 896usize;
-const ESLINT_PARITY_STORYBOOK_CONTEXT_IN_PLAY_FUNCTION_ID: usize = 897usize;
-const ESLINT_PARITY_STORYBOOK_CSF_COMPONENT_ID: usize = 898usize;
-const ESLINT_PARITY_STORYBOOK_DEFAULT_EXPORTS_ID: usize = 899usize;
-const ESLINT_PARITY_STORYBOOK_HIERARCHY_SEPARATOR_ID: usize = 900usize;
-const ESLINT_PARITY_STORYBOOK_META_SATISFIES_TYPE_ID: usize = 901usize;
-const ESLINT_PARITY_STORYBOOK_NO_REDUNDANT_STORY_NAME_ID: usize = 902usize;
-const ESLINT_PARITY_STORYBOOK_NO_RENDERER_PACKAGES_ID: usize = 903usize;
-const ESLINT_PARITY_STORYBOOK_NO_STORIES_OF_ID: usize = 904usize;
-const ESLINT_PARITY_STORYBOOK_NO_TITLE_PROPERTY_IN_META_ID: usize = 905usize;
-const ESLINT_PARITY_STORYBOOK_NO_UNINSTALLED_ADDONS_ID: usize = 906usize;
-const ESLINT_PARITY_STORYBOOK_PREFER_PASCAL_CASE_ID: usize = 907usize;
-const ESLINT_PARITY_STORYBOOK_STATIC_CSF_PROPERTIES_ID: usize = 908usize;
-const ESLINT_PARITY_STORYBOOK_STORY_EXPORTS_ID: usize = 909usize;
-const ESLINT_PARITY_STORYBOOK_USE_STORYBOOK_EXPECT_ID: usize = 910usize;
-const ESLINT_PARITY_STORYBOOK_USE_STORYBOOK_TESTING_LIBRARY_ID: usize = 911usize;
-static RULE_NAMES: [&str; 912usize] = [
+const ESLINT_PARITY_SORT_KEYS_CUSTOM_ORDER_TYPE_KEYS_ID: usize = 896usize;
+const ESLINT_PARITY_SORT_KEYS_FIX_SORT_KEYS_FIX_ID: usize = 897usize;
+const ESLINT_PARITY_STORYBOOK_CONTEXT_IN_PLAY_FUNCTION_ID: usize = 898usize;
+const ESLINT_PARITY_STORYBOOK_CSF_COMPONENT_ID: usize = 899usize;
+const ESLINT_PARITY_STORYBOOK_DEFAULT_EXPORTS_ID: usize = 900usize;
+const ESLINT_PARITY_STORYBOOK_HIERARCHY_SEPARATOR_ID: usize = 901usize;
+const ESLINT_PARITY_STORYBOOK_META_SATISFIES_TYPE_ID: usize = 902usize;
+const ESLINT_PARITY_STORYBOOK_NO_REDUNDANT_STORY_NAME_ID: usize = 903usize;
+const ESLINT_PARITY_STORYBOOK_NO_RENDERER_PACKAGES_ID: usize = 904usize;
+const ESLINT_PARITY_STORYBOOK_NO_STORIES_OF_ID: usize = 905usize;
+const ESLINT_PARITY_STORYBOOK_NO_TITLE_PROPERTY_IN_META_ID: usize = 906usize;
+const ESLINT_PARITY_STORYBOOK_NO_UNINSTALLED_ADDONS_ID: usize = 907usize;
+const ESLINT_PARITY_STORYBOOK_PREFER_PASCAL_CASE_ID: usize = 908usize;
+const ESLINT_PARITY_STORYBOOK_STATIC_CSF_PROPERTIES_ID: usize = 909usize;
+const ESLINT_PARITY_STORYBOOK_STORY_EXPORTS_ID: usize = 910usize;
+const ESLINT_PARITY_STORYBOOK_USE_STORYBOOK_EXPECT_ID: usize = 911usize;
+const ESLINT_PARITY_STORYBOOK_USE_STORYBOOK_TESTING_LIBRARY_ID: usize = 912usize;
+static RULE_NAMES: [&str; 913usize] = [
     ImportConsistentTypeSpecifierStyle::NAME,
     ImportDefault::NAME,
     ImportExport::NAME,
@@ -3665,6 +3668,7 @@ static RULE_NAMES: [&str; 912usize] = [
     EslintParityExpoPreferBoxShadow::NAME,
     EslintParityExpoUseDomExports::NAME,
     EslintParitySortKeysCustomOrderObjectKeys::NAME,
+    EslintParitySortKeysCustomOrderTypeKeys::NAME,
     EslintParitySortKeysFixSortKeysFix::NAME,
     EslintParityStorybookContextInPlayFunction::NAME,
     EslintParityStorybookCsfComponent::NAME,
@@ -4728,6 +4732,9 @@ impl RuleEnum {
             Self::EslintParityExpoUseDomExports(_) => ESLINT_PARITY_EXPO_USE_DOM_EXPORTS_ID,
             Self::EslintParitySortKeysCustomOrderObjectKeys(_) => {
                 ESLINT_PARITY_SORT_KEYS_CUSTOM_ORDER_OBJECT_KEYS_ID
+            }
+            Self::EslintParitySortKeysCustomOrderTypeKeys(_) => {
+                ESLINT_PARITY_SORT_KEYS_CUSTOM_ORDER_TYPE_KEYS_ID
             }
             Self::EslintParitySortKeysFixSortKeysFix(_) => {
                 ESLINT_PARITY_SORT_KEYS_FIX_SORT_KEYS_FIX_ID
@@ -5870,6 +5877,9 @@ impl RuleEnum {
             Self::EslintParitySortKeysCustomOrderObjectKeys(_) => {
                 EslintParitySortKeysCustomOrderObjectKeys::CATEGORY
             }
+            Self::EslintParitySortKeysCustomOrderTypeKeys(_) => {
+                EslintParitySortKeysCustomOrderTypeKeys::CATEGORY
+            }
             Self::EslintParitySortKeysFixSortKeysFix(_) => {
                 EslintParitySortKeysFixSortKeysFix::CATEGORY
             }
@@ -6944,6 +6954,9 @@ impl RuleEnum {
             Self::EslintParityExpoUseDomExports(_) => EslintParityExpoUseDomExports::FIX,
             Self::EslintParitySortKeysCustomOrderObjectKeys(_) => {
                 EslintParitySortKeysCustomOrderObjectKeys::FIX
+            }
+            Self::EslintParitySortKeysCustomOrderTypeKeys(_) => {
+                EslintParitySortKeysCustomOrderTypeKeys::FIX
             }
             Self::EslintParitySortKeysFixSortKeysFix(_) => EslintParitySortKeysFixSortKeysFix::FIX,
             Self::EslintParityStorybookContextInPlayFunction(_) => {
@@ -8315,6 +8328,9 @@ impl RuleEnum {
             }
             Self::EslintParitySortKeysCustomOrderObjectKeys(_) => {
                 EslintParitySortKeysCustomOrderObjectKeys::documentation()
+            }
+            Self::EslintParitySortKeysCustomOrderTypeKeys(_) => {
+                EslintParitySortKeysCustomOrderTypeKeys::documentation()
             }
             Self::EslintParitySortKeysFixSortKeysFix(_) => {
                 EslintParitySortKeysFixSortKeysFix::documentation()
@@ -10961,6 +10977,10 @@ impl RuleEnum {
                 EslintParitySortKeysCustomOrderObjectKeys::config_schema(generator)
                     .or_else(|| EslintParitySortKeysCustomOrderObjectKeys::schema(generator))
             }
+            Self::EslintParitySortKeysCustomOrderTypeKeys(_) => {
+                EslintParitySortKeysCustomOrderTypeKeys::config_schema(generator)
+                    .or_else(|| EslintParitySortKeysCustomOrderTypeKeys::schema(generator))
+            }
             Self::EslintParitySortKeysFixSortKeysFix(_) => {
                 EslintParitySortKeysFixSortKeysFix::config_schema(generator)
                     .or_else(|| EslintParitySortKeysFixSortKeysFix::schema(generator))
@@ -11930,6 +11950,9 @@ impl RuleEnum {
             Self::EslintParityExpoUseDomExports(_) => EslintParityExpoUseDomExports::PLUGIN,
             Self::EslintParitySortKeysCustomOrderObjectKeys(_) => {
                 EslintParitySortKeysCustomOrderObjectKeys::PLUGIN
+            }
+            Self::EslintParitySortKeysCustomOrderTypeKeys(_) => {
+                EslintParitySortKeysCustomOrderTypeKeys::PLUGIN
             }
             Self::EslintParitySortKeysFixSortKeysFix(_) => {
                 EslintParitySortKeysFixSortKeysFix::PLUGIN
@@ -13097,6 +13120,11 @@ impl RuleEnum {
                     EslintParitySortKeysCustomOrderObjectKeys::from_configuration(value)?,
                 ))
             }
+            Self::EslintParitySortKeysCustomOrderTypeKeys(_) => {
+                Ok(Self::EslintParitySortKeysCustomOrderTypeKeys(
+                    EslintParitySortKeysCustomOrderTypeKeys::from_configuration(value)?,
+                ))
+            }
             Self::EslintParitySortKeysFixSortKeysFix(_) => {
                 Ok(Self::EslintParitySortKeysFixSortKeysFix(
                     EslintParitySortKeysFixSortKeysFix::from_configuration(value)?,
@@ -14048,6 +14076,7 @@ impl RuleEnum {
             Self::EslintParityExpoPreferBoxShadow(rule) => rule.run(node, ctx),
             Self::EslintParityExpoUseDomExports(rule) => rule.run(node, ctx),
             Self::EslintParitySortKeysCustomOrderObjectKeys(rule) => rule.run(node, ctx),
+            Self::EslintParitySortKeysCustomOrderTypeKeys(rule) => rule.run(node, ctx),
             Self::EslintParitySortKeysFixSortKeysFix(rule) => rule.run(node, ctx),
             Self::EslintParityStorybookContextInPlayFunction(rule) => rule.run(node, ctx),
             Self::EslintParityStorybookCsfComponent(rule) => rule.run(node, ctx),
@@ -14977,6 +15006,7 @@ impl RuleEnum {
             Self::EslintParityExpoPreferBoxShadow(rule) => rule.run_once(ctx),
             Self::EslintParityExpoUseDomExports(rule) => rule.run_once(ctx),
             Self::EslintParitySortKeysCustomOrderObjectKeys(rule) => rule.run_once(ctx),
+            Self::EslintParitySortKeysCustomOrderTypeKeys(rule) => rule.run_once(ctx),
             Self::EslintParitySortKeysFixSortKeysFix(rule) => rule.run_once(ctx),
             Self::EslintParityStorybookContextInPlayFunction(rule) => rule.run_once(ctx),
             Self::EslintParityStorybookCsfComponent(rule) => rule.run_once(ctx),
@@ -15904,6 +15934,7 @@ impl RuleEnum {
             Self::EslintParityExpoPreferBoxShadow(rule) => rule.should_run(ctx),
             Self::EslintParityExpoUseDomExports(rule) => rule.should_run(ctx),
             Self::EslintParitySortKeysCustomOrderObjectKeys(rule) => rule.should_run(ctx),
+            Self::EslintParitySortKeysCustomOrderTypeKeys(rule) => rule.should_run(ctx),
             Self::EslintParitySortKeysFixSortKeysFix(rule) => rule.should_run(ctx),
             Self::EslintParityStorybookContextInPlayFunction(rule) => rule.should_run(ctx),
             Self::EslintParityStorybookCsfComponent(rule) => rule.should_run(ctx),
@@ -16972,6 +17003,9 @@ impl RuleEnum {
             Self::EslintParityExpoUseDomExports(_) => EslintParityExpoUseDomExports::FLAGS,
             Self::EslintParitySortKeysCustomOrderObjectKeys(_) => {
                 EslintParitySortKeysCustomOrderObjectKeys::FLAGS
+            }
+            Self::EslintParitySortKeysCustomOrderTypeKeys(_) => {
+                EslintParitySortKeysCustomOrderTypeKeys::FLAGS
             }
             Self::EslintParitySortKeysFixSortKeysFix(_) => {
                 EslintParitySortKeysFixSortKeysFix::FLAGS
@@ -18120,6 +18154,9 @@ impl RuleEnum {
             Self::EslintParitySortKeysCustomOrderObjectKeys(_) => {
                 EslintParitySortKeysCustomOrderObjectKeys::VERSION
             }
+            Self::EslintParitySortKeysCustomOrderTypeKeys(_) => {
+                EslintParitySortKeysCustomOrderTypeKeys::VERSION
+            }
             Self::EslintParitySortKeysFixSortKeysFix(_) => {
                 EslintParitySortKeysFixSortKeysFix::VERSION
             }
@@ -19200,6 +19237,9 @@ impl RuleEnum {
             Self::EslintParitySortKeysCustomOrderObjectKeys(_) => {
                 EslintParitySortKeysCustomOrderObjectKeys::INFO
             }
+            Self::EslintParitySortKeysCustomOrderTypeKeys(_) => {
+                EslintParitySortKeysCustomOrderTypeKeys::INFO
+            }
             Self::EslintParitySortKeysFixSortKeysFix(_) => EslintParitySortKeysFixSortKeysFix::INFO,
             Self::EslintParityStorybookContextInPlayFunction(_) => {
                 EslintParityStorybookContextInPlayFunction::INFO
@@ -20145,6 +20185,7 @@ impl RuleEnum {
             Self::EslintParityExpoPreferBoxShadow(rule) => rule.types_info(),
             Self::EslintParityExpoUseDomExports(rule) => rule.types_info(),
             Self::EslintParitySortKeysCustomOrderObjectKeys(rule) => rule.types_info(),
+            Self::EslintParitySortKeysCustomOrderTypeKeys(rule) => rule.types_info(),
             Self::EslintParitySortKeysFixSortKeysFix(rule) => rule.types_info(),
             Self::EslintParityStorybookContextInPlayFunction(rule) => rule.types_info(),
             Self::EslintParityStorybookCsfComponent(rule) => rule.types_info(),
@@ -21061,6 +21102,7 @@ impl RuleEnum {
             Self::EslintParityExpoPreferBoxShadow(rule) => rule.run_info(),
             Self::EslintParityExpoUseDomExports(rule) => rule.run_info(),
             Self::EslintParitySortKeysCustomOrderObjectKeys(rule) => rule.run_info(),
+            Self::EslintParitySortKeysCustomOrderTypeKeys(rule) => rule.run_info(),
             Self::EslintParitySortKeysFixSortKeysFix(rule) => rule.run_info(),
             Self::EslintParityStorybookContextInPlayFunction(rule) => rule.run_info(),
             Self::EslintParityStorybookCsfComponent(rule) => rule.run_info(),
@@ -22132,6 +22174,9 @@ pub static ESLINT_PARITY_RULES: std::sync::LazyLock<Vec<RuleEnum>> =
             RuleEnum::EslintParityExpoUseDomExports(EslintParityExpoUseDomExports::default()),
             RuleEnum::EslintParitySortKeysCustomOrderObjectKeys(
                 EslintParitySortKeysCustomOrderObjectKeys::default(),
+            ),
+            RuleEnum::EslintParitySortKeysCustomOrderTypeKeys(
+                EslintParitySortKeysCustomOrderTypeKeys::default(),
             ),
             RuleEnum::EslintParitySortKeysFixSortKeysFix(
                 EslintParitySortKeysFixSortKeysFix::default(),

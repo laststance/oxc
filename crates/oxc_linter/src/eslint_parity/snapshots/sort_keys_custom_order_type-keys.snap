@@ -1,0 +1,10 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+1:16-1:20 Expected type keys to be in correct order. 'b' should be before 'a'.
+3:5-3:9 Expected type keys to be in correct order. 'a' should be before 'b'.
+1:35-1:44 Expected type keys to be in correct order. 'a' should be before 'b'.
+1:22-1:31 Expected type keys to be in correct order. 'a' should be before 'b'.
+1:19-1:23 Expected type keys to be in correct order. 'a' should be before 'b'.
+1:16-1:20 Expected type keys to be in correct order. 'a' should be before 'b'.
+1:16-1:20 Expected type keys to be in correct order. 'b' should be before 'a'.

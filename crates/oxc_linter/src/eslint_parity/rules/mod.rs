@@ -13,6 +13,7 @@ pub(crate) mod expo {
 }
 pub(crate) mod sort_keys_custom_order {
     pub mod object_keys;
+    pub mod type_keys;
 }
 pub(crate) mod sort_keys_fix {
     pub mod sort_keys_fix;
