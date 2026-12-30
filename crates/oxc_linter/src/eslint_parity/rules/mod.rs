@@ -226,6 +226,7 @@ pub(crate) mod eslint {
     pub mod prefer_rest_params;
     pub mod prefer_spread;
     pub mod prefer_template;
+    pub mod preserve_caught_error;
     pub mod quote_props;
     pub mod quotes;
     pub mod radix;
