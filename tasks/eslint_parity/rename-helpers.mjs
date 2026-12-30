@@ -250,7 +250,7 @@ function moveAdditions(module) {
   for (const [item, code] of readItems(text)) {
     if (!known.has(item) && REWRITTEN.has(module)) byHand.push(`${name} \`${item}\` is new on this branch, look whether ${MODULES[module]} has it`);
     else if (!known.has(item)) added.push(code);
-    else if (known.get(item) !== code) byHand.push(`${name} \`${item}\` changed on this branch, carry that over to its new place`);
+    else if (known.get(item) !== code) byHand.push(`${name} \`${item}\` changed on this branch, carry that over from \`git show MERGE_HEAD:${name}\``);
   }
   if (added.length > 0) {
     let next = readFileSync(target, "utf8");
