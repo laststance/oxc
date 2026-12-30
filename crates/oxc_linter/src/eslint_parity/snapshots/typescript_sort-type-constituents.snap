@@ -1,0 +1,81 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+1:17-1:54 Intersection type Expected constituents must be sorted.
+1:10-1:55 Union type T constituents must be sorted.
+1:10-1:37 Intersection type T constituents must be sorted.
+1:17-1:54 Union type Expected constituents must be sorted.
+1:10-1:37 Union type T constituents must be sorted.
+1:10-1:48 Union type T constituents must be sorted.
+1:10-1:25 Union type T constituents must be sorted.
+1:10-3:6 Union type T constituents must be sorted.
+1:10-1:19 Intersection type T constituents must be sorted.
+3:3-24:8 Intersection type T constituents must be sorted.
+1:10-1:21 Intersection type T constituents must be sorted.
+1:10-1:23 Intersection type T constituents must be sorted.
+1:11-1:18 Union type constituents must be sorted.
+1:10-1:31 Union type T constituents must be sorted.
+1:13-1:18 Union type constituents must be sorted.
+1:10-1:19 Union type T constituents must be sorted.
+1:10-1:222 Union type T constituents must be sorted.
+1:10-1:15 Intersection type T constituents must be sorted.
+1:10-1:19 Union type T constituents must be sorted.
+1:16-1:32 Union type constituents must be sorted.
+1:10-1:48 Union type T constituents must be sorted.
+1:10-1:39 Union type T constituents must be sorted.
+1:16-1:32 Intersection type constituents must be sorted.
+1:10-1:29 Intersection type T constituents must be sorted.
+1:10-1:19 Intersection type T constituents must be sorted.
+1:10-1:19 Intersection type T constituents must be sorted.
+1:10-2:2 Union type T constituents must be sorted.
+1:10-1:112 Union type T constituents must be sorted.
+1:26-1:31 Union type U constituents must be sorted.
+1:10-1:39 Intersection type T constituents must be sorted.
+1:10-1:39 Intersection type T constituents must be sorted.
+1:10-1:23 Union type T constituents must be sorted.
+1:10-1:19 Intersection type T constituents must be sorted.
+1:10-1:15 Union type T constituents must be sorted.
+1:10-1:17 Intersection type T constituents must be sorted.
+1:10-1:15 Union type T constituents must be sorted.
+1:30-1:47 Union type constituents must be sorted.
+1:10-1:15 Union type T constituents must be sorted.
+1:10-1:49 Union type T constituents must be sorted.
+1:10-1:15 Intersection type T constituents must be sorted.
+1:10-1:48 Union type T constituents must be sorted.
+1:10-1:19 Union type T constituents must be sorted.
+1:16-1:21 Union type constituents must be sorted.
+1:46-1:51 Union type constituents must be sorted.
+1:54-1:59 Union type constituents must be sorted.
+1:66-1:71 Union type constituents must be sorted.
+1:10-1:23 Union type T constituents must be sorted.
+1:11-1:18 Intersection type constituents must be sorted.
+1:10-1:25 Union type T constituents must be sorted.
+1:10-1:31 Intersection type T constituents must be sorted.
+1:10-1:15 Union type T constituents must be sorted.
+1:8-1:27 Union type constituents must be sorted.
+1:10-1:15 Union type constituents must be sorted.
+1:21-1:26 Intersection type constituents must be sorted.
+1:10-1:21 Union type T constituents must be sorted.
+1:11-1:16 Union type constituents must be sorted.
+1:10-1:84 Union type T constituents must be sorted.
+1:10-1:63 Union type T constituents must be sorted.
+1:10-1:19 Union type T constituents must be sorted.
+1:10-1:17 Union type T constituents must be sorted.
+2:10-2:15 Union type T constituents must be sorted.
+1:10-1:39 Union type T constituents must be sorted.
+1:13-1:57 Union type A constituents must be sorted.
+1:10-1:72 Intersection type T constituents must be sorted.
+1:11-1:16 Union type constituents must be sorted.
+1:10-1:19 Union type T constituents must be sorted.
+1:10-1:29 Union type T constituents must be sorted.
+3:3-24:8 Union type T constituents must be sorted.
+1:16-1:29 Intersection type constituents must be sorted.
+1:15-1:20 Union type constituents must be sorted.
+1:23-1:28 Union type constituents must be sorted.
+1:38-1:43 Union type constituents must be sorted.
+1:57-1:62 Union type constituents must be sorted.
+1:18-1:23 Union type T constituents must be sorted.
+1:10-1:15 Intersection type T constituents must be sorted.
+1:16-1:29 Union type constituents must be sorted.
+1:10-1:39 Union type T constituents must be sorted.
+1:10-1:32 Union type T constituents must be sorted.
