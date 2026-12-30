@@ -12,6 +12,7 @@ pub mod code_path;
 pub mod comments;
 pub mod ecma_regex;
 pub mod eslint_a;
+pub mod eslint_b;
 pub mod eslint_blocks;
 pub mod eslint_react;
 pub mod eslint_react_dom;
