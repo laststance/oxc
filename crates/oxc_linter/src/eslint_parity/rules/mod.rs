@@ -253,6 +253,7 @@ pub(crate) mod react {
     pub mod jsx_closing_bracket_location;
     pub mod jsx_closing_tag_location;
     pub mod jsx_curly_newline;
+    pub mod jsx_curly_spacing;
     pub mod jsx_equals_spacing;
     pub mod jsx_first_prop_new_line;
     pub mod jsx_indent;

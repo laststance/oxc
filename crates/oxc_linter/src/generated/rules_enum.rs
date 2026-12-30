@@ -2162,6 +2162,7 @@ pub enum RuleEnum {
     EslintParityReactJsxClosingBracketLocation(EslintParityReactJsxClosingBracketLocation),
     EslintParityReactJsxClosingTagLocation(EslintParityReactJsxClosingTagLocation),
     EslintParityReactJsxCurlyNewline(EslintParityReactJsxCurlyNewline),
+    EslintParityReactJsxCurlySpacing(EslintParityReactJsxCurlySpacing),
     EslintParityReactJsxEqualsSpacing(EslintParityReactJsxEqualsSpacing),
     EslintParityReactJsxFirstPropNewLine(EslintParityReactJsxFirstPropNewLine),
     EslintParityReactJsxIndent(EslintParityReactJsxIndent),
@@ -3393,75 +3394,76 @@ const ESLINT_PARITY_REACT_JSX_CHILD_ELEMENT_SPACING_ID: usize = 1122usize;
 const ESLINT_PARITY_REACT_JSX_CLOSING_BRACKET_LOCATION_ID: usize = 1123usize;
 const ESLINT_PARITY_REACT_JSX_CLOSING_TAG_LOCATION_ID: usize = 1124usize;
 const ESLINT_PARITY_REACT_JSX_CURLY_NEWLINE_ID: usize = 1125usize;
-const ESLINT_PARITY_REACT_JSX_EQUALS_SPACING_ID: usize = 1126usize;
-const ESLINT_PARITY_REACT_JSX_FIRST_PROP_NEW_LINE_ID: usize = 1127usize;
-const ESLINT_PARITY_REACT_JSX_INDENT_ID: usize = 1128usize;
-const ESLINT_PARITY_REACT_JSX_INDENT_PROPS_ID: usize = 1129usize;
-const ESLINT_PARITY_REACT_JSX_MAX_PROPS_PER_LINE_ID: usize = 1130usize;
-const ESLINT_PARITY_REACT_JSX_NEWLINE_ID: usize = 1131usize;
-const ESLINT_PARITY_REACT_JSX_ONE_EXPRESSION_PER_LINE_ID: usize = 1132usize;
-const ESLINT_PARITY_REACT_JSX_PROPS_NO_MULTI_SPACES_ID: usize = 1133usize;
-const ESLINT_PARITY_REACT_JSX_SPACE_BEFORE_CLOSING_ID: usize = 1134usize;
-const ESLINT_PARITY_REACT_JSX_TAG_SPACING_ID: usize = 1135usize;
-const ESLINT_PARITY_REACT_JSX_WRAP_MULTILINES_ID: usize = 1136usize;
-const ESLINT_PARITY_SORT_KEYS_CUSTOM_ORDER_EXPORT_OBJECT_KEYS_ID: usize = 1137usize;
-const ESLINT_PARITY_SORT_KEYS_CUSTOM_ORDER_IMPORT_OBJECT_KEYS_ID: usize = 1138usize;
-const ESLINT_PARITY_SORT_KEYS_CUSTOM_ORDER_OBJECT_KEYS_ID: usize = 1139usize;
-const ESLINT_PARITY_SORT_KEYS_CUSTOM_ORDER_TYPE_KEYS_ID: usize = 1140usize;
-const ESLINT_PARITY_SORT_KEYS_FIX_SORT_KEYS_FIX_ID: usize = 1141usize;
-const ESLINT_PARITY_STORYBOOK_AWAIT_INTERACTIONS_ID: usize = 1142usize;
-const ESLINT_PARITY_STORYBOOK_CONTEXT_IN_PLAY_FUNCTION_ID: usize = 1143usize;
-const ESLINT_PARITY_STORYBOOK_CSF_COMPONENT_ID: usize = 1144usize;
-const ESLINT_PARITY_STORYBOOK_DEFAULT_EXPORTS_ID: usize = 1145usize;
-const ESLINT_PARITY_STORYBOOK_HIERARCHY_SEPARATOR_ID: usize = 1146usize;
-const ESLINT_PARITY_STORYBOOK_META_SATISFIES_TYPE_ID: usize = 1147usize;
-const ESLINT_PARITY_STORYBOOK_NO_REDUNDANT_STORY_NAME_ID: usize = 1148usize;
-const ESLINT_PARITY_STORYBOOK_NO_RENDERER_PACKAGES_ID: usize = 1149usize;
-const ESLINT_PARITY_STORYBOOK_NO_STORIES_OF_ID: usize = 1150usize;
-const ESLINT_PARITY_STORYBOOK_NO_TITLE_PROPERTY_IN_META_ID: usize = 1151usize;
-const ESLINT_PARITY_STORYBOOK_NO_UNINSTALLED_ADDONS_ID: usize = 1152usize;
-const ESLINT_PARITY_STORYBOOK_PREFER_PASCAL_CASE_ID: usize = 1153usize;
-const ESLINT_PARITY_STORYBOOK_STATIC_CSF_PROPERTIES_ID: usize = 1154usize;
-const ESLINT_PARITY_STORYBOOK_STORY_EXPORTS_ID: usize = 1155usize;
-const ESLINT_PARITY_STORYBOOK_USE_STORYBOOK_EXPECT_ID: usize = 1156usize;
-const ESLINT_PARITY_STORYBOOK_USE_STORYBOOK_TESTING_LIBRARY_ID: usize = 1157usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_ACCESS_STATE_IN_SETSTATE_ID: usize = 1158usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_ARRAY_INDEX_KEY_ID: usize = 1159usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_COUNT_ID: usize = 1160usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_FOR_EACH_ID: usize = 1161usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_MAP_ID: usize = 1162usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_ONLY_ID: usize = 1163usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_TO_ARRAY_ID: usize = 1164usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_CLASS_COMPONENT_ID: usize = 1165usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_CLONE_ELEMENT_ID: usize = 1166usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_COMPONENT_WILL_MOUNT_ID: usize = 1167usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_COMPONENT_WILL_RECEIVE_PROPS_ID: usize = 1168usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_COMPONENT_WILL_UPDATE_ID: usize = 1169usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_CONTEXT_PROVIDER_ID: usize = 1170usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_CREATE_REF_ID: usize = 1171usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_DIRECT_MUTATION_STATE_ID: usize = 1172usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_DUPLICATE_KEY_ID: usize = 1173usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_FORWARD_REF_ID: usize = 1174usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_MISSING_COMPONENT_DISPLAY_NAME_ID: usize = 1175usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_MISSING_CONTEXT_DISPLAY_NAME_ID: usize = 1176usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_MISSING_KEY_ID: usize = 1177usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_MISUSED_CAPTURE_OWNER_STACK_ID: usize = 1178usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_NESTED_COMPONENT_DEFINITIONS_ID: usize = 1179usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_NESTED_LAZY_COMPONENT_DECLARATIONS_ID: usize = 1180usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_SET_STATE_IN_COMPONENT_DID_MOUNT_ID: usize = 1181usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_SET_STATE_IN_COMPONENT_DID_UPDATE_ID: usize = 1182usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_SET_STATE_IN_COMPONENT_WILL_UPDATE_ID: usize = 1183usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_UNNECESSARY_USE_PREFIX_ID: usize = 1184usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_UNSAFE_COMPONENT_WILL_MOUNT_ID: usize = 1185usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_UNSAFE_COMPONENT_WILL_RECEIVE_PROPS_ID: usize = 1186usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_UNSAFE_COMPONENT_WILL_UPDATE_ID: usize = 1187usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_UNSTABLE_CONTEXT_VALUE_ID: usize = 1188usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_UNSTABLE_DEFAULT_PROPS_ID: usize = 1189usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_UNUSED_CLASS_COMPONENT_MEMBERS_ID: usize = 1190usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_UNUSED_STATE_ID: usize = 1191usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_USE_CONTEXT_ID: usize = 1192usize;
+const ESLINT_PARITY_REACT_JSX_CURLY_SPACING_ID: usize = 1126usize;
+const ESLINT_PARITY_REACT_JSX_EQUALS_SPACING_ID: usize = 1127usize;
+const ESLINT_PARITY_REACT_JSX_FIRST_PROP_NEW_LINE_ID: usize = 1128usize;
+const ESLINT_PARITY_REACT_JSX_INDENT_ID: usize = 1129usize;
+const ESLINT_PARITY_REACT_JSX_INDENT_PROPS_ID: usize = 1130usize;
+const ESLINT_PARITY_REACT_JSX_MAX_PROPS_PER_LINE_ID: usize = 1131usize;
+const ESLINT_PARITY_REACT_JSX_NEWLINE_ID: usize = 1132usize;
+const ESLINT_PARITY_REACT_JSX_ONE_EXPRESSION_PER_LINE_ID: usize = 1133usize;
+const ESLINT_PARITY_REACT_JSX_PROPS_NO_MULTI_SPACES_ID: usize = 1134usize;
+const ESLINT_PARITY_REACT_JSX_SPACE_BEFORE_CLOSING_ID: usize = 1135usize;
+const ESLINT_PARITY_REACT_JSX_TAG_SPACING_ID: usize = 1136usize;
+const ESLINT_PARITY_REACT_JSX_WRAP_MULTILINES_ID: usize = 1137usize;
+const ESLINT_PARITY_SORT_KEYS_CUSTOM_ORDER_EXPORT_OBJECT_KEYS_ID: usize = 1138usize;
+const ESLINT_PARITY_SORT_KEYS_CUSTOM_ORDER_IMPORT_OBJECT_KEYS_ID: usize = 1139usize;
+const ESLINT_PARITY_SORT_KEYS_CUSTOM_ORDER_OBJECT_KEYS_ID: usize = 1140usize;
+const ESLINT_PARITY_SORT_KEYS_CUSTOM_ORDER_TYPE_KEYS_ID: usize = 1141usize;
+const ESLINT_PARITY_SORT_KEYS_FIX_SORT_KEYS_FIX_ID: usize = 1142usize;
+const ESLINT_PARITY_STORYBOOK_AWAIT_INTERACTIONS_ID: usize = 1143usize;
+const ESLINT_PARITY_STORYBOOK_CONTEXT_IN_PLAY_FUNCTION_ID: usize = 1144usize;
+const ESLINT_PARITY_STORYBOOK_CSF_COMPONENT_ID: usize = 1145usize;
+const ESLINT_PARITY_STORYBOOK_DEFAULT_EXPORTS_ID: usize = 1146usize;
+const ESLINT_PARITY_STORYBOOK_HIERARCHY_SEPARATOR_ID: usize = 1147usize;
+const ESLINT_PARITY_STORYBOOK_META_SATISFIES_TYPE_ID: usize = 1148usize;
+const ESLINT_PARITY_STORYBOOK_NO_REDUNDANT_STORY_NAME_ID: usize = 1149usize;
+const ESLINT_PARITY_STORYBOOK_NO_RENDERER_PACKAGES_ID: usize = 1150usize;
+const ESLINT_PARITY_STORYBOOK_NO_STORIES_OF_ID: usize = 1151usize;
+const ESLINT_PARITY_STORYBOOK_NO_TITLE_PROPERTY_IN_META_ID: usize = 1152usize;
+const ESLINT_PARITY_STORYBOOK_NO_UNINSTALLED_ADDONS_ID: usize = 1153usize;
+const ESLINT_PARITY_STORYBOOK_PREFER_PASCAL_CASE_ID: usize = 1154usize;
+const ESLINT_PARITY_STORYBOOK_STATIC_CSF_PROPERTIES_ID: usize = 1155usize;
+const ESLINT_PARITY_STORYBOOK_STORY_EXPORTS_ID: usize = 1156usize;
+const ESLINT_PARITY_STORYBOOK_USE_STORYBOOK_EXPECT_ID: usize = 1157usize;
+const ESLINT_PARITY_STORYBOOK_USE_STORYBOOK_TESTING_LIBRARY_ID: usize = 1158usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_ACCESS_STATE_IN_SETSTATE_ID: usize = 1159usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_ARRAY_INDEX_KEY_ID: usize = 1160usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_COUNT_ID: usize = 1161usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_FOR_EACH_ID: usize = 1162usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_MAP_ID: usize = 1163usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_ONLY_ID: usize = 1164usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_TO_ARRAY_ID: usize = 1165usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_CLASS_COMPONENT_ID: usize = 1166usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_CLONE_ELEMENT_ID: usize = 1167usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_COMPONENT_WILL_MOUNT_ID: usize = 1168usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_COMPONENT_WILL_RECEIVE_PROPS_ID: usize = 1169usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_COMPONENT_WILL_UPDATE_ID: usize = 1170usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_CONTEXT_PROVIDER_ID: usize = 1171usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_CREATE_REF_ID: usize = 1172usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_DIRECT_MUTATION_STATE_ID: usize = 1173usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_DUPLICATE_KEY_ID: usize = 1174usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_FORWARD_REF_ID: usize = 1175usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_MISSING_COMPONENT_DISPLAY_NAME_ID: usize = 1176usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_MISSING_CONTEXT_DISPLAY_NAME_ID: usize = 1177usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_MISSING_KEY_ID: usize = 1178usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_MISUSED_CAPTURE_OWNER_STACK_ID: usize = 1179usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_NESTED_COMPONENT_DEFINITIONS_ID: usize = 1180usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_NESTED_LAZY_COMPONENT_DECLARATIONS_ID: usize = 1181usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_SET_STATE_IN_COMPONENT_DID_MOUNT_ID: usize = 1182usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_SET_STATE_IN_COMPONENT_DID_UPDATE_ID: usize = 1183usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_SET_STATE_IN_COMPONENT_WILL_UPDATE_ID: usize = 1184usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_UNNECESSARY_USE_PREFIX_ID: usize = 1185usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_UNSAFE_COMPONENT_WILL_MOUNT_ID: usize = 1186usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_UNSAFE_COMPONENT_WILL_RECEIVE_PROPS_ID: usize = 1187usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_UNSAFE_COMPONENT_WILL_UPDATE_ID: usize = 1188usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_UNSTABLE_CONTEXT_VALUE_ID: usize = 1189usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_UNSTABLE_DEFAULT_PROPS_ID: usize = 1190usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_UNUSED_CLASS_COMPONENT_MEMBERS_ID: usize = 1191usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_UNUSED_STATE_ID: usize = 1192usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_USE_CONTEXT_ID: usize = 1193usize;
 const UPSTREAM_RULE_COUNT: usize = 889usize;
-static RULE_NAMES: [&str; 1193usize] = [
+static RULE_NAMES: [&str; 1194usize] = [
     ImportConsistentTypeSpecifierStyle::NAME,
     ImportDefault::NAME,
     ImportExport::NAME,
@@ -4588,6 +4590,7 @@ static RULE_NAMES: [&str; 1193usize] = [
     EslintParityReactJsxClosingBracketLocation::NAME,
     EslintParityReactJsxClosingTagLocation::NAME,
     EslintParityReactJsxCurlyNewline::NAME,
+    EslintParityReactJsxCurlySpacing::NAME,
     EslintParityReactJsxEqualsSpacing::NAME,
     EslintParityReactJsxFirstPropNewLine::NAME,
     EslintParityReactJsxIndent::NAME,
@@ -6267,6 +6270,7 @@ impl RuleEnum {
                 ESLINT_PARITY_REACT_JSX_CLOSING_TAG_LOCATION_ID
             }
             Self::EslintParityReactJsxCurlyNewline(_) => ESLINT_PARITY_REACT_JSX_CURLY_NEWLINE_ID,
+            Self::EslintParityReactJsxCurlySpacing(_) => ESLINT_PARITY_REACT_JSX_CURLY_SPACING_ID,
             Self::EslintParityReactJsxEqualsSpacing(_) => ESLINT_PARITY_REACT_JSX_EQUALS_SPACING_ID,
             Self::EslintParityReactJsxFirstPropNewLine(_) => {
                 ESLINT_PARITY_REACT_JSX_FIRST_PROP_NEW_LINE_ID
@@ -8121,6 +8125,7 @@ impl RuleEnum {
                 EslintParityReactJsxClosingTagLocation::CATEGORY
             }
             Self::EslintParityReactJsxCurlyNewline(_) => EslintParityReactJsxCurlyNewline::CATEGORY,
+            Self::EslintParityReactJsxCurlySpacing(_) => EslintParityReactJsxCurlySpacing::CATEGORY,
             Self::EslintParityReactJsxEqualsSpacing(_) => {
                 EslintParityReactJsxEqualsSpacing::CATEGORY
             }
@@ -9885,6 +9890,7 @@ impl RuleEnum {
                 EslintParityReactJsxClosingTagLocation::FIX
             }
             Self::EslintParityReactJsxCurlyNewline(_) => EslintParityReactJsxCurlyNewline::FIX,
+            Self::EslintParityReactJsxCurlySpacing(_) => EslintParityReactJsxCurlySpacing::FIX,
             Self::EslintParityReactJsxEqualsSpacing(_) => EslintParityReactJsxEqualsSpacing::FIX,
             Self::EslintParityReactJsxFirstPropNewLine(_) => {
                 EslintParityReactJsxFirstPropNewLine::FIX
@@ -12047,6 +12053,9 @@ impl RuleEnum {
             }
             Self::EslintParityReactJsxCurlyNewline(_) => {
                 EslintParityReactJsxCurlyNewline::documentation()
+            }
+            Self::EslintParityReactJsxCurlySpacing(_) => {
+                EslintParityReactJsxCurlySpacing::documentation()
             }
             Self::EslintParityReactJsxEqualsSpacing(_) => {
                 EslintParityReactJsxEqualsSpacing::documentation()
@@ -15858,6 +15867,10 @@ impl RuleEnum {
                 EslintParityReactJsxCurlyNewline::config_schema(generator)
                     .or_else(|| EslintParityReactJsxCurlyNewline::schema(generator))
             }
+            Self::EslintParityReactJsxCurlySpacing(_) => {
+                EslintParityReactJsxCurlySpacing::config_schema(generator)
+                    .or_else(|| EslintParityReactJsxCurlySpacing::schema(generator))
+            }
             Self::EslintParityReactJsxEqualsSpacing(_) => {
                 EslintParityReactJsxEqualsSpacing::config_schema(generator)
                     .or_else(|| EslintParityReactJsxEqualsSpacing::schema(generator))
@@ -17622,6 +17635,7 @@ impl RuleEnum {
                 EslintParityReactJsxClosingTagLocation::PLUGIN
             }
             Self::EslintParityReactJsxCurlyNewline(_) => EslintParityReactJsxCurlyNewline::PLUGIN,
+            Self::EslintParityReactJsxCurlySpacing(_) => EslintParityReactJsxCurlySpacing::PLUGIN,
             Self::EslintParityReactJsxEqualsSpacing(_) => EslintParityReactJsxEqualsSpacing::PLUGIN,
             Self::EslintParityReactJsxFirstPropNewLine(_) => {
                 EslintParityReactJsxFirstPropNewLine::PLUGIN
@@ -19422,6 +19436,11 @@ impl RuleEnum {
                     EslintParityReactJsxCurlyNewline::from_configuration(value)?,
                 ))
             }
+            Self::EslintParityReactJsxCurlySpacing(_) => {
+                Ok(Self::EslintParityReactJsxCurlySpacing(
+                    EslintParityReactJsxCurlySpacing::from_configuration(value)?,
+                ))
+            }
             Self::EslintParityReactJsxEqualsSpacing(_) => {
                 Ok(Self::EslintParityReactJsxEqualsSpacing(
                     EslintParityReactJsxEqualsSpacing::from_configuration(value)?,
@@ -20710,6 +20729,7 @@ impl RuleEnum {
             Self::EslintParityReactJsxClosingBracketLocation(rule) => rule.run(node, ctx),
             Self::EslintParityReactJsxClosingTagLocation(rule) => rule.run(node, ctx),
             Self::EslintParityReactJsxCurlyNewline(rule) => rule.run(node, ctx),
+            Self::EslintParityReactJsxCurlySpacing(rule) => rule.run(node, ctx),
             Self::EslintParityReactJsxEqualsSpacing(rule) => rule.run(node, ctx),
             Self::EslintParityReactJsxFirstPropNewLine(rule) => rule.run(node, ctx),
             Self::EslintParityReactJsxIndent(rule) => rule.run(node, ctx),
@@ -21962,6 +21982,7 @@ impl RuleEnum {
             Self::EslintParityReactJsxClosingBracketLocation(rule) => rule.run_once(ctx),
             Self::EslintParityReactJsxClosingTagLocation(rule) => rule.run_once(ctx),
             Self::EslintParityReactJsxCurlyNewline(rule) => rule.run_once(ctx),
+            Self::EslintParityReactJsxCurlySpacing(rule) => rule.run_once(ctx),
             Self::EslintParityReactJsxEqualsSpacing(rule) => rule.run_once(ctx),
             Self::EslintParityReactJsxFirstPropNewLine(rule) => rule.run_once(ctx),
             Self::EslintParityReactJsxIndent(rule) => rule.run_once(ctx),
@@ -23232,6 +23253,7 @@ impl RuleEnum {
             Self::EslintParityReactJsxClosingBracketLocation(rule) => rule.should_run(ctx),
             Self::EslintParityReactJsxClosingTagLocation(rule) => rule.should_run(ctx),
             Self::EslintParityReactJsxCurlyNewline(rule) => rule.should_run(ctx),
+            Self::EslintParityReactJsxCurlySpacing(rule) => rule.should_run(ctx),
             Self::EslintParityReactJsxEqualsSpacing(rule) => rule.should_run(ctx),
             Self::EslintParityReactJsxFirstPropNewLine(rule) => rule.should_run(ctx),
             Self::EslintParityReactJsxIndent(rule) => rule.should_run(ctx),
@@ -24936,6 +24958,7 @@ impl RuleEnum {
                 EslintParityReactJsxClosingTagLocation::FLAGS
             }
             Self::EslintParityReactJsxCurlyNewline(_) => EslintParityReactJsxCurlyNewline::FLAGS,
+            Self::EslintParityReactJsxCurlySpacing(_) => EslintParityReactJsxCurlySpacing::FLAGS,
             Self::EslintParityReactJsxEqualsSpacing(_) => EslintParityReactJsxEqualsSpacing::FLAGS,
             Self::EslintParityReactJsxFirstPropNewLine(_) => {
                 EslintParityReactJsxFirstPropNewLine::FLAGS
@@ -26796,6 +26819,7 @@ impl RuleEnum {
                 EslintParityReactJsxClosingTagLocation::VERSION
             }
             Self::EslintParityReactJsxCurlyNewline(_) => EslintParityReactJsxCurlyNewline::VERSION,
+            Self::EslintParityReactJsxCurlySpacing(_) => EslintParityReactJsxCurlySpacing::VERSION,
             Self::EslintParityReactJsxEqualsSpacing(_) => {
                 EslintParityReactJsxEqualsSpacing::VERSION
             }
@@ -28565,6 +28589,7 @@ impl RuleEnum {
                 EslintParityReactJsxClosingTagLocation::INFO
             }
             Self::EslintParityReactJsxCurlyNewline(_) => EslintParityReactJsxCurlyNewline::INFO,
+            Self::EslintParityReactJsxCurlySpacing(_) => EslintParityReactJsxCurlySpacing::INFO,
             Self::EslintParityReactJsxEqualsSpacing(_) => EslintParityReactJsxEqualsSpacing::INFO,
             Self::EslintParityReactJsxFirstPropNewLine(_) => {
                 EslintParityReactJsxFirstPropNewLine::INFO
@@ -29903,6 +29928,7 @@ impl RuleEnum {
             Self::EslintParityReactJsxClosingBracketLocation(rule) => rule.types_info(),
             Self::EslintParityReactJsxClosingTagLocation(rule) => rule.types_info(),
             Self::EslintParityReactJsxCurlyNewline(rule) => rule.types_info(),
+            Self::EslintParityReactJsxCurlySpacing(rule) => rule.types_info(),
             Self::EslintParityReactJsxEqualsSpacing(rule) => rule.types_info(),
             Self::EslintParityReactJsxFirstPropNewLine(rule) => rule.types_info(),
             Self::EslintParityReactJsxIndent(rule) => rule.types_info(),
@@ -31122,6 +31148,7 @@ impl RuleEnum {
             Self::EslintParityReactJsxClosingBracketLocation(rule) => rule.run_info(),
             Self::EslintParityReactJsxClosingTagLocation(rule) => rule.run_info(),
             Self::EslintParityReactJsxCurlyNewline(rule) => rule.run_info(),
+            Self::EslintParityReactJsxCurlySpacing(rule) => rule.run_info(),
             Self::EslintParityReactJsxEqualsSpacing(rule) => rule.run_info(),
             Self::EslintParityReactJsxFirstPropNewLine(rule) => rule.run_info(),
             Self::EslintParityReactJsxIndent(rule) => rule.run_info(),
@@ -32819,6 +32846,7 @@ pub static ESLINT_PARITY_RULES: std::sync::LazyLock<Vec<RuleEnum>> =
                 EslintParityReactJsxClosingTagLocation::default(),
             ),
             RuleEnum::EslintParityReactJsxCurlyNewline(EslintParityReactJsxCurlyNewline::default()),
+            RuleEnum::EslintParityReactJsxCurlySpacing(EslintParityReactJsxCurlySpacing::default()),
             RuleEnum::EslintParityReactJsxEqualsSpacing(
                 EslintParityReactJsxEqualsSpacing::default(),
             ),
@@ -33491,6 +33519,8 @@ pub use crate::eslint_parity::rules::react::jsx_closing_bracket_location::JsxClo
 pub use crate::eslint_parity::rules::react::jsx_closing_tag_location::JsxClosingTagLocation as EslintParityReactJsxClosingTagLocation;
 #[rustfmt::skip]
 pub use crate::eslint_parity::rules::react::jsx_curly_newline::JsxCurlyNewline as EslintParityReactJsxCurlyNewline;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::react::jsx_curly_spacing::JsxCurlySpacing as EslintParityReactJsxCurlySpacing;
 #[rustfmt::skip]
 pub use crate::eslint_parity::rules::react::jsx_equals_spacing::JsxEqualsSpacing as EslintParityReactJsxEqualsSpacing;
 #[rustfmt::skip]
