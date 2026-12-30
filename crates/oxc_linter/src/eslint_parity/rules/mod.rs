@@ -4,6 +4,7 @@
 pub(crate) mod eslint {
     pub mod jsx_quotes;
     pub mod key_spacing;
+    pub mod lines_around_comment;
     pub mod max_len;
     pub mod no_debugger;
     pub mod rest_spread_spacing;

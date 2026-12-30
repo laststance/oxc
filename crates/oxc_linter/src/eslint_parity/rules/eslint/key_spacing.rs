@@ -14,7 +14,7 @@ use oxc_span::{GetSpan, Span};
 use crate::{
     AstNode,
     context::LintContext,
-    eslint_parity::{SourceCode, source_code::is_whitespace},
+    eslint_parity::{SourceCode, source_code::is_whitespace, utils::estree::estree_span},
     rule::{DefaultRuleConfig, Rule},
 };
 
@@ -212,21 +212,8 @@ impl Rule for KeySpacing {
             },
             _ => return,
         };
-        let parent = ctx.nodes().parent_node(node.id());
-        let mut parent_span = parent.span();
-        if matches!(parent.kind(), AstKind::ObjectPattern(_)) {
-            // ESTree counts the type annotation as a part of the pattern
-            let annotation = match ctx.nodes().parent_kind(parent.id()) {
-                AstKind::VariableDeclarator(declarator) => &declarator.type_annotation,
-                AstKind::FormalParameter(parameter) => &parameter.type_annotation,
-                AstKind::CatchParameter(parameter) => &parameter.type_annotation,
-                _ => &None,
-            };
-            if let Some(annotation) = annotation {
-                parent_span = parent_span.merge(annotation.span);
-            }
-        }
-        checker.check_property(&property, checker.spacing_for(parent_span));
+        let object = estree_span(ctx, ctx.nodes().parent_node(node.id()));
+        checker.check_property(&property, checker.spacing_for(object));
     }
 }
 

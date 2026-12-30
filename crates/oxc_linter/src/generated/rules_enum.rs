@@ -9,6 +9,7 @@
 )]
 pub use crate::eslint_parity::rules::eslint::jsx_quotes::JsxQuotes as EslintParityEslintJsxQuotes;
 pub use crate::eslint_parity::rules::eslint::key_spacing::KeySpacing as EslintParityEslintKeySpacing;
+pub use crate::eslint_parity::rules::eslint::lines_around_comment::LinesAroundComment as EslintParityEslintLinesAroundComment;
 pub use crate::eslint_parity::rules::eslint::max_len::MaxLen as EslintParityEslintMaxLen;
 pub use crate::eslint_parity::rules::eslint::no_debugger::NoDebugger as EslintParityEslintNoDebugger;
 pub use crate::eslint_parity::rules::eslint::rest_spread_spacing::RestSpreadSpacing as EslintParityEslintRestSpreadSpacing;
@@ -1814,6 +1815,7 @@ pub enum RuleEnum {
     VueValidNextTick(VueValidNextTick),
     EslintParityEslintJsxQuotes(EslintParityEslintJsxQuotes),
     EslintParityEslintKeySpacing(EslintParityEslintKeySpacing),
+    EslintParityEslintLinesAroundComment(EslintParityEslintLinesAroundComment),
     EslintParityEslintMaxLen(EslintParityEslintMaxLen),
     EslintParityEslintNoDebugger(EslintParityEslintNoDebugger),
     EslintParityEslintRestSpreadSpacing(EslintParityEslintRestSpreadSpacing),
@@ -2709,10 +2711,11 @@ const VUE_VALID_DEFINE_PROPS_ID: usize = 887usize;
 const VUE_VALID_NEXT_TICK_ID: usize = 888usize;
 const ESLINT_PARITY_ESLINT_JSX_QUOTES_ID: usize = 889usize;
 const ESLINT_PARITY_ESLINT_KEY_SPACING_ID: usize = 890usize;
-const ESLINT_PARITY_ESLINT_MAX_LEN_ID: usize = 891usize;
-const ESLINT_PARITY_ESLINT_NO_DEBUGGER_ID: usize = 892usize;
-const ESLINT_PARITY_ESLINT_REST_SPREAD_SPACING_ID: usize = 893usize;
-static RULE_NAMES: [&str; 894usize] = [
+const ESLINT_PARITY_ESLINT_LINES_AROUND_COMMENT_ID: usize = 891usize;
+const ESLINT_PARITY_ESLINT_MAX_LEN_ID: usize = 892usize;
+const ESLINT_PARITY_ESLINT_NO_DEBUGGER_ID: usize = 893usize;
+const ESLINT_PARITY_ESLINT_REST_SPREAD_SPACING_ID: usize = 894usize;
+static RULE_NAMES: [&str; 895usize] = [
     ImportConsistentTypeSpecifierStyle::NAME,
     ImportDefault::NAME,
     ImportExport::NAME,
@@ -3604,6 +3607,7 @@ static RULE_NAMES: [&str; 894usize] = [
     VueValidNextTick::NAME,
     EslintParityEslintJsxQuotes::NAME,
     EslintParityEslintKeySpacing::NAME,
+    EslintParityEslintLinesAroundComment::NAME,
     EslintParityEslintMaxLen::NAME,
     EslintParityEslintNoDebugger::NAME,
     EslintParityEslintRestSpreadSpacing::NAME,
@@ -4644,6 +4648,9 @@ impl RuleEnum {
             Self::VueValidNextTick(_) => VUE_VALID_NEXT_TICK_ID,
             Self::EslintParityEslintJsxQuotes(_) => ESLINT_PARITY_ESLINT_JSX_QUOTES_ID,
             Self::EslintParityEslintKeySpacing(_) => ESLINT_PARITY_ESLINT_KEY_SPACING_ID,
+            Self::EslintParityEslintLinesAroundComment(_) => {
+                ESLINT_PARITY_ESLINT_LINES_AROUND_COMMENT_ID
+            }
             Self::EslintParityEslintMaxLen(_) => ESLINT_PARITY_ESLINT_MAX_LEN_ID,
             Self::EslintParityEslintNoDebugger(_) => ESLINT_PARITY_ESLINT_NO_DEBUGGER_ID,
             Self::EslintParityEslintRestSpreadSpacing(_) => {
@@ -5737,6 +5744,9 @@ impl RuleEnum {
             Self::VueValidNextTick(_) => VueValidNextTick::CATEGORY,
             Self::EslintParityEslintJsxQuotes(_) => EslintParityEslintJsxQuotes::CATEGORY,
             Self::EslintParityEslintKeySpacing(_) => EslintParityEslintKeySpacing::CATEGORY,
+            Self::EslintParityEslintLinesAroundComment(_) => {
+                EslintParityEslintLinesAroundComment::CATEGORY
+            }
             Self::EslintParityEslintMaxLen(_) => EslintParityEslintMaxLen::CATEGORY,
             Self::EslintParityEslintNoDebugger(_) => EslintParityEslintNoDebugger::CATEGORY,
             Self::EslintParityEslintRestSpreadSpacing(_) => {
@@ -6760,6 +6770,9 @@ impl RuleEnum {
             Self::VueValidNextTick(_) => VueValidNextTick::FIX,
             Self::EslintParityEslintJsxQuotes(_) => EslintParityEslintJsxQuotes::FIX,
             Self::EslintParityEslintKeySpacing(_) => EslintParityEslintKeySpacing::FIX,
+            Self::EslintParityEslintLinesAroundComment(_) => {
+                EslintParityEslintLinesAroundComment::FIX
+            }
             Self::EslintParityEslintMaxLen(_) => EslintParityEslintMaxLen::FIX,
             Self::EslintParityEslintNoDebugger(_) => EslintParityEslintNoDebugger::FIX,
             Self::EslintParityEslintRestSpreadSpacing(_) => {
@@ -8079,6 +8092,9 @@ impl RuleEnum {
             Self::VueValidNextTick(_) => VueValidNextTick::documentation(),
             Self::EslintParityEslintJsxQuotes(_) => EslintParityEslintJsxQuotes::documentation(),
             Self::EslintParityEslintKeySpacing(_) => EslintParityEslintKeySpacing::documentation(),
+            Self::EslintParityEslintLinesAroundComment(_) => {
+                EslintParityEslintLinesAroundComment::documentation()
+            }
             Self::EslintParityEslintMaxLen(_) => EslintParityEslintMaxLen::documentation(),
             Self::EslintParityEslintNoDebugger(_) => EslintParityEslintNoDebugger::documentation(),
             Self::EslintParityEslintRestSpreadSpacing(_) => {
@@ -10661,6 +10677,10 @@ impl RuleEnum {
                 EslintParityEslintKeySpacing::config_schema(generator)
                     .or_else(|| EslintParityEslintKeySpacing::schema(generator))
             }
+            Self::EslintParityEslintLinesAroundComment(_) => {
+                EslintParityEslintLinesAroundComment::config_schema(generator)
+                    .or_else(|| EslintParityEslintLinesAroundComment::schema(generator))
+            }
             Self::EslintParityEslintMaxLen(_) => EslintParityEslintMaxLen::config_schema(generator)
                 .or_else(|| EslintParityEslintMaxLen::schema(generator)),
             Self::EslintParityEslintNoDebugger(_) => {
@@ -11566,6 +11586,7 @@ impl RuleEnum {
             Self::VueValidNextTick(_) => "vue",
             Self::EslintParityEslintJsxQuotes(_) => "eslint",
             Self::EslintParityEslintKeySpacing(_) => "eslint",
+            Self::EslintParityEslintLinesAroundComment(_) => "eslint",
             Self::EslintParityEslintMaxLen(_) => "eslint",
             Self::EslintParityEslintNoDebugger(_) => "eslint",
             Self::EslintParityEslintRestSpreadSpacing(_) => "eslint",
@@ -12689,6 +12710,11 @@ impl RuleEnum {
             Self::EslintParityEslintKeySpacing(_) => Ok(Self::EslintParityEslintKeySpacing(
                 EslintParityEslintKeySpacing::from_configuration(value)?,
             )),
+            Self::EslintParityEslintLinesAroundComment(_) => {
+                Ok(Self::EslintParityEslintLinesAroundComment(
+                    EslintParityEslintLinesAroundComment::from_configuration(value)?,
+                ))
+            }
             Self::EslintParityEslintMaxLen(_) => Ok(Self::EslintParityEslintMaxLen(
                 EslintParityEslintMaxLen::from_configuration(value)?,
             )),
@@ -13633,6 +13659,7 @@ impl RuleEnum {
             Self::VueValidNextTick(rule) => rule.run(node, ctx),
             Self::EslintParityEslintJsxQuotes(rule) => rule.run(node, ctx),
             Self::EslintParityEslintKeySpacing(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintLinesAroundComment(rule) => rule.run(node, ctx),
             Self::EslintParityEslintMaxLen(rule) => rule.run(node, ctx),
             Self::EslintParityEslintNoDebugger(rule) => rule.run(node, ctx),
             Self::EslintParityEslintRestSpreadSpacing(rule) => rule.run(node, ctx),
@@ -14544,6 +14571,7 @@ impl RuleEnum {
             Self::VueValidNextTick(rule) => rule.run_once(ctx),
             Self::EslintParityEslintJsxQuotes(rule) => rule.run_once(ctx),
             Self::EslintParityEslintKeySpacing(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintLinesAroundComment(rule) => rule.run_once(ctx),
             Self::EslintParityEslintMaxLen(rule) => rule.run_once(ctx),
             Self::EslintParityEslintNoDebugger(rule) => rule.run_once(ctx),
             Self::EslintParityEslintRestSpreadSpacing(rule) => rule.run_once(ctx),
@@ -15453,6 +15481,7 @@ impl RuleEnum {
             Self::VueValidNextTick(rule) => rule.should_run(ctx),
             Self::EslintParityEslintJsxQuotes(rule) => rule.should_run(ctx),
             Self::EslintParityEslintKeySpacing(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintLinesAroundComment(rule) => rule.should_run(ctx),
             Self::EslintParityEslintMaxLen(rule) => rule.should_run(ctx),
             Self::EslintParityEslintNoDebugger(rule) => rule.should_run(ctx),
             Self::EslintParityEslintRestSpreadSpacing(rule) => rule.should_run(ctx),
@@ -16498,6 +16527,9 @@ impl RuleEnum {
             Self::VueValidNextTick(_) => VueValidNextTick::FLAGS,
             Self::EslintParityEslintJsxQuotes(_) => EslintParityEslintJsxQuotes::FLAGS,
             Self::EslintParityEslintKeySpacing(_) => EslintParityEslintKeySpacing::FLAGS,
+            Self::EslintParityEslintLinesAroundComment(_) => {
+                EslintParityEslintLinesAroundComment::FLAGS
+            }
             Self::EslintParityEslintMaxLen(_) => EslintParityEslintMaxLen::FLAGS,
             Self::EslintParityEslintNoDebugger(_) => EslintParityEslintNoDebugger::FLAGS,
             Self::EslintParityEslintRestSpreadSpacing(_) => {
@@ -17597,6 +17629,9 @@ impl RuleEnum {
             Self::VueValidNextTick(_) => VueValidNextTick::VERSION,
             Self::EslintParityEslintJsxQuotes(_) => EslintParityEslintJsxQuotes::VERSION,
             Self::EslintParityEslintKeySpacing(_) => EslintParityEslintKeySpacing::VERSION,
+            Self::EslintParityEslintLinesAroundComment(_) => {
+                EslintParityEslintLinesAroundComment::VERSION
+            }
             Self::EslintParityEslintMaxLen(_) => EslintParityEslintMaxLen::VERSION,
             Self::EslintParityEslintNoDebugger(_) => EslintParityEslintNoDebugger::VERSION,
             Self::EslintParityEslintRestSpreadSpacing(_) => {
@@ -18625,6 +18660,9 @@ impl RuleEnum {
             Self::VueValidNextTick(_) => VueValidNextTick::INFO,
             Self::EslintParityEslintJsxQuotes(_) => EslintParityEslintJsxQuotes::INFO,
             Self::EslintParityEslintKeySpacing(_) => EslintParityEslintKeySpacing::INFO,
+            Self::EslintParityEslintLinesAroundComment(_) => {
+                EslintParityEslintLinesAroundComment::INFO
+            }
             Self::EslintParityEslintMaxLen(_) => EslintParityEslintMaxLen::INFO,
             Self::EslintParityEslintNoDebugger(_) => EslintParityEslintNoDebugger::INFO,
             Self::EslintParityEslintRestSpreadSpacing(_) => {
@@ -19530,6 +19568,7 @@ impl RuleEnum {
             Self::VueValidNextTick(rule) => rule.types_info(),
             Self::EslintParityEslintJsxQuotes(rule) => rule.types_info(),
             Self::EslintParityEslintKeySpacing(rule) => rule.types_info(),
+            Self::EslintParityEslintLinesAroundComment(rule) => rule.types_info(),
             Self::EslintParityEslintMaxLen(rule) => rule.types_info(),
             Self::EslintParityEslintNoDebugger(rule) => rule.types_info(),
             Self::EslintParityEslintRestSpreadSpacing(rule) => rule.types_info(),
@@ -20428,6 +20467,7 @@ impl RuleEnum {
             Self::VueValidNextTick(rule) => rule.run_info(),
             Self::EslintParityEslintJsxQuotes(rule) => rule.run_info(),
             Self::EslintParityEslintKeySpacing(rule) => rule.run_info(),
+            Self::EslintParityEslintLinesAroundComment(rule) => rule.run_info(),
             Self::EslintParityEslintMaxLen(rule) => rule.run_info(),
             Self::EslintParityEslintNoDebugger(rule) => rule.run_info(),
             Self::EslintParityEslintRestSpreadSpacing(rule) => rule.run_info(),
@@ -21476,6 +21516,9 @@ pub static ESLINT_PARITY_RULES: std::sync::LazyLock<Vec<RuleEnum>> =
         vec![
             RuleEnum::EslintParityEslintJsxQuotes(EslintParityEslintJsxQuotes::default()),
             RuleEnum::EslintParityEslintKeySpacing(EslintParityEslintKeySpacing::default()),
+            RuleEnum::EslintParityEslintLinesAroundComment(
+                EslintParityEslintLinesAroundComment::default(),
+            ),
             RuleEnum::EslintParityEslintMaxLen(EslintParityEslintMaxLen::default()),
             RuleEnum::EslintParityEslintNoDebugger(EslintParityEslintNoDebugger::default()),
             RuleEnum::EslintParityEslintRestSpreadSpacing(
