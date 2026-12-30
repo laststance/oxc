@@ -2,6 +2,7 @@
 // To regenerate: `cargo lintgen`
 
 pub(crate) mod browser_security {
+    pub mod detect_mixed_content;
     pub mod no_document_cookie;
     pub mod no_eval;
     pub mod no_filereader_innerhtml;

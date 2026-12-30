@@ -7,6 +7,7 @@
     clippy::missing_errors_doc,
     clippy::match_same_arms
 )]
+pub use crate::eslint_parity::rules::browser_security::detect_mixed_content::DetectMixedContent as EslintParityBrowserSecurityDetectMixedContent;
 pub use crate::eslint_parity::rules::browser_security::no_document_cookie::NoDocumentCookie as EslintParityBrowserSecurityNoDocumentCookie;
 pub use crate::eslint_parity::rules::browser_security::no_eval::NoEval as EslintParityBrowserSecurityNoEval;
 pub use crate::eslint_parity::rules::browser_security::no_filereader_innerhtml::NoFilereaderInnerhtml as EslintParityBrowserSecurityNoFilereaderInnerhtml;
@@ -1827,6 +1828,7 @@ pub enum RuleEnum {
     VueValidDefineOptions(VueValidDefineOptions),
     VueValidDefineProps(VueValidDefineProps),
     VueValidNextTick(VueValidNextTick),
+    EslintParityBrowserSecurityDetectMixedContent(EslintParityBrowserSecurityDetectMixedContent),
     EslintParityBrowserSecurityNoDocumentCookie(EslintParityBrowserSecurityNoDocumentCookie),
     EslintParityBrowserSecurityNoEval(EslintParityBrowserSecurityNoEval),
     EslintParityBrowserSecurityNoFilereaderInnerhtml(
@@ -2749,27 +2751,28 @@ const VUE_VALID_DEFINE_EMITS_ID: usize = 885usize;
 const VUE_VALID_DEFINE_OPTIONS_ID: usize = 886usize;
 const VUE_VALID_DEFINE_PROPS_ID: usize = 887usize;
 const VUE_VALID_NEXT_TICK_ID: usize = 888usize;
-const ESLINT_PARITY_BROWSER_SECURITY_NO_DOCUMENT_COOKIE_ID: usize = 889usize;
-const ESLINT_PARITY_BROWSER_SECURITY_NO_EVAL_ID: usize = 890usize;
-const ESLINT_PARITY_BROWSER_SECURITY_NO_FILEREADER_INNERHTML_ID: usize = 891usize;
-const ESLINT_PARITY_BROWSER_SECURITY_NO_HTTP_URLS_ID: usize = 892usize;
-const ESLINT_PARITY_BROWSER_SECURITY_NO_INNERHTML_ID: usize = 893usize;
-const ESLINT_PARITY_BROWSER_SECURITY_NO_INSECURE_WEBSOCKET_ID: usize = 894usize;
-const ESLINT_PARITY_BROWSER_SECURITY_NO_JAVASCRIPT_URL_ID: usize = 895usize;
-const ESLINT_PARITY_BROWSER_SECURITY_NO_POSTMESSAGE_INNERHTML_ID: usize = 896usize;
-const ESLINT_PARITY_BROWSER_SECURITY_NO_POSTMESSAGE_WILDCARD_ORIGIN_ID: usize = 897usize;
-const ESLINT_PARITY_BROWSER_SECURITY_NO_UNSAFE_EVAL_CSP_ID: usize = 898usize;
-const ESLINT_PARITY_BROWSER_SECURITY_NO_UNSAFE_INLINE_CSP_ID: usize = 899usize;
-const ESLINT_PARITY_BROWSER_SECURITY_NO_WEBSOCKET_EVAL_ID: usize = 900usize;
-const ESLINT_PARITY_BROWSER_SECURITY_NO_WEBSOCKET_INNERHTML_ID: usize = 901usize;
-const ESLINT_PARITY_BROWSER_SECURITY_NO_WORKER_MESSAGE_INNERHTML_ID: usize = 902usize;
-const ESLINT_PARITY_BROWSER_SECURITY_REQUIRE_CSS_ESCAPE_ID: usize = 903usize;
-const ESLINT_PARITY_BROWSER_SECURITY_REQUIRE_HTTPS_ONLY_ID: usize = 904usize;
-const ESLINT_PARITY_BROWSER_SECURITY_REQUIRE_POSTMESSAGE_ORIGIN_CHECK_ID: usize = 905usize;
-const ESLINT_PARITY_BROWSER_SECURITY_REQUIRE_WEBSOCKET_WSS_ID: usize = 906usize;
-const ESLINT_PARITY_ESLINT_NO_DEBUGGER_ID: usize = 907usize;
-const ESLINT_PARITY_ESLINT_REST_SPREAD_SPACING_ID: usize = 908usize;
-static RULE_NAMES: [&str; 909usize] = [
+const ESLINT_PARITY_BROWSER_SECURITY_DETECT_MIXED_CONTENT_ID: usize = 889usize;
+const ESLINT_PARITY_BROWSER_SECURITY_NO_DOCUMENT_COOKIE_ID: usize = 890usize;
+const ESLINT_PARITY_BROWSER_SECURITY_NO_EVAL_ID: usize = 891usize;
+const ESLINT_PARITY_BROWSER_SECURITY_NO_FILEREADER_INNERHTML_ID: usize = 892usize;
+const ESLINT_PARITY_BROWSER_SECURITY_NO_HTTP_URLS_ID: usize = 893usize;
+const ESLINT_PARITY_BROWSER_SECURITY_NO_INNERHTML_ID: usize = 894usize;
+const ESLINT_PARITY_BROWSER_SECURITY_NO_INSECURE_WEBSOCKET_ID: usize = 895usize;
+const ESLINT_PARITY_BROWSER_SECURITY_NO_JAVASCRIPT_URL_ID: usize = 896usize;
+const ESLINT_PARITY_BROWSER_SECURITY_NO_POSTMESSAGE_INNERHTML_ID: usize = 897usize;
+const ESLINT_PARITY_BROWSER_SECURITY_NO_POSTMESSAGE_WILDCARD_ORIGIN_ID: usize = 898usize;
+const ESLINT_PARITY_BROWSER_SECURITY_NO_UNSAFE_EVAL_CSP_ID: usize = 899usize;
+const ESLINT_PARITY_BROWSER_SECURITY_NO_UNSAFE_INLINE_CSP_ID: usize = 900usize;
+const ESLINT_PARITY_BROWSER_SECURITY_NO_WEBSOCKET_EVAL_ID: usize = 901usize;
+const ESLINT_PARITY_BROWSER_SECURITY_NO_WEBSOCKET_INNERHTML_ID: usize = 902usize;
+const ESLINT_PARITY_BROWSER_SECURITY_NO_WORKER_MESSAGE_INNERHTML_ID: usize = 903usize;
+const ESLINT_PARITY_BROWSER_SECURITY_REQUIRE_CSS_ESCAPE_ID: usize = 904usize;
+const ESLINT_PARITY_BROWSER_SECURITY_REQUIRE_HTTPS_ONLY_ID: usize = 905usize;
+const ESLINT_PARITY_BROWSER_SECURITY_REQUIRE_POSTMESSAGE_ORIGIN_CHECK_ID: usize = 906usize;
+const ESLINT_PARITY_BROWSER_SECURITY_REQUIRE_WEBSOCKET_WSS_ID: usize = 907usize;
+const ESLINT_PARITY_ESLINT_NO_DEBUGGER_ID: usize = 908usize;
+const ESLINT_PARITY_ESLINT_REST_SPREAD_SPACING_ID: usize = 909usize;
+static RULE_NAMES: [&str; 910usize] = [
     ImportConsistentTypeSpecifierStyle::NAME,
     ImportDefault::NAME,
     ImportExport::NAME,
@@ -3659,6 +3662,7 @@ static RULE_NAMES: [&str; 909usize] = [
     VueValidDefineOptions::NAME,
     VueValidDefineProps::NAME,
     VueValidNextTick::NAME,
+    EslintParityBrowserSecurityDetectMixedContent::NAME,
     EslintParityBrowserSecurityNoDocumentCookie::NAME,
     EslintParityBrowserSecurityNoEval::NAME,
     EslintParityBrowserSecurityNoFilereaderInnerhtml::NAME,
@@ -4714,6 +4718,9 @@ impl RuleEnum {
             Self::VueValidDefineOptions(_) => VUE_VALID_DEFINE_OPTIONS_ID,
             Self::VueValidDefineProps(_) => VUE_VALID_DEFINE_PROPS_ID,
             Self::VueValidNextTick(_) => VUE_VALID_NEXT_TICK_ID,
+            Self::EslintParityBrowserSecurityDetectMixedContent(_) => {
+                ESLINT_PARITY_BROWSER_SECURITY_DETECT_MIXED_CONTENT_ID
+            }
             Self::EslintParityBrowserSecurityNoDocumentCookie(_) => {
                 ESLINT_PARITY_BROWSER_SECURITY_NO_DOCUMENT_COOKIE_ID
             }
@@ -5856,6 +5863,9 @@ impl RuleEnum {
             Self::VueValidDefineOptions(_) => VueValidDefineOptions::CATEGORY,
             Self::VueValidDefineProps(_) => VueValidDefineProps::CATEGORY,
             Self::VueValidNextTick(_) => VueValidNextTick::CATEGORY,
+            Self::EslintParityBrowserSecurityDetectMixedContent(_) => {
+                EslintParityBrowserSecurityDetectMixedContent::CATEGORY
+            }
             Self::EslintParityBrowserSecurityNoDocumentCookie(_) => {
                 EslintParityBrowserSecurityNoDocumentCookie::CATEGORY
             }
@@ -6930,6 +6940,9 @@ impl RuleEnum {
             Self::VueValidDefineOptions(_) => VueValidDefineOptions::FIX,
             Self::VueValidDefineProps(_) => VueValidDefineProps::FIX,
             Self::VueValidNextTick(_) => VueValidNextTick::FIX,
+            Self::EslintParityBrowserSecurityDetectMixedContent(_) => {
+                EslintParityBrowserSecurityDetectMixedContent::FIX
+            }
             Self::EslintParityBrowserSecurityNoDocumentCookie(_) => {
                 EslintParityBrowserSecurityNoDocumentCookie::FIX
             }
@@ -8298,6 +8311,9 @@ impl RuleEnum {
             Self::VueValidDefineOptions(_) => VueValidDefineOptions::documentation(),
             Self::VueValidDefineProps(_) => VueValidDefineProps::documentation(),
             Self::VueValidNextTick(_) => VueValidNextTick::documentation(),
+            Self::EslintParityBrowserSecurityDetectMixedContent(_) => {
+                EslintParityBrowserSecurityDetectMixedContent::documentation()
+            }
             Self::EslintParityBrowserSecurityNoDocumentCookie(_) => {
                 EslintParityBrowserSecurityNoDocumentCookie::documentation()
             }
@@ -10925,6 +10941,10 @@ impl RuleEnum {
                 .or_else(|| VueValidDefineProps::schema(generator)),
             Self::VueValidNextTick(_) => VueValidNextTick::config_schema(generator)
                 .or_else(|| VueValidNextTick::schema(generator)),
+            Self::EslintParityBrowserSecurityDetectMixedContent(_) => {
+                EslintParityBrowserSecurityDetectMixedContent::config_schema(generator)
+                    .or_else(|| EslintParityBrowserSecurityDetectMixedContent::schema(generator))
+            }
             Self::EslintParityBrowserSecurityNoDocumentCookie(_) => {
                 EslintParityBrowserSecurityNoDocumentCookie::config_schema(generator)
                     .or_else(|| EslintParityBrowserSecurityNoDocumentCookie::schema(generator))
@@ -11905,6 +11925,9 @@ impl RuleEnum {
             Self::VueValidDefineOptions(_) => "vue",
             Self::VueValidDefineProps(_) => "vue",
             Self::VueValidNextTick(_) => "vue",
+            Self::EslintParityBrowserSecurityDetectMixedContent(_) => {
+                EslintParityBrowserSecurityDetectMixedContent::PLUGIN
+            }
             Self::EslintParityBrowserSecurityNoDocumentCookie(_) => {
                 EslintParityBrowserSecurityNoDocumentCookie::PLUGIN
             }
@@ -14083,6 +14106,7 @@ impl RuleEnum {
             Self::VueValidDefineOptions(rule) => rule.run(node, ctx),
             Self::VueValidDefineProps(rule) => rule.run(node, ctx),
             Self::VueValidNextTick(rule) => rule.run(node, ctx),
+            Self::EslintParityBrowserSecurityDetectMixedContent(rule) => rule.run(node, ctx),
             Self::EslintParityBrowserSecurityNoDocumentCookie(rule) => rule.run(node, ctx),
             Self::EslintParityBrowserSecurityNoEval(rule) => rule.run(node, ctx),
             Self::EslintParityBrowserSecurityNoFilereaderInnerhtml(rule) => rule.run(node, ctx),
@@ -15013,6 +15037,7 @@ impl RuleEnum {
             Self::VueValidDefineOptions(rule) => rule.run_once(ctx),
             Self::VueValidDefineProps(rule) => rule.run_once(ctx),
             Self::VueValidNextTick(rule) => rule.run_once(ctx),
+            Self::EslintParityBrowserSecurityDetectMixedContent(rule) => rule.run_once(ctx),
             Self::EslintParityBrowserSecurityNoDocumentCookie(rule) => rule.run_once(ctx),
             Self::EslintParityBrowserSecurityNoEval(rule) => rule.run_once(ctx),
             Self::EslintParityBrowserSecurityNoFilereaderInnerhtml(rule) => rule.run_once(ctx),
@@ -15941,6 +15966,7 @@ impl RuleEnum {
             Self::VueValidDefineOptions(rule) => rule.should_run(ctx),
             Self::VueValidDefineProps(rule) => rule.should_run(ctx),
             Self::VueValidNextTick(rule) => rule.should_run(ctx),
+            Self::EslintParityBrowserSecurityDetectMixedContent(rule) => rule.should_run(ctx),
             Self::EslintParityBrowserSecurityNoDocumentCookie(rule) => rule.should_run(ctx),
             Self::EslintParityBrowserSecurityNoEval(rule) => rule.should_run(ctx),
             Self::EslintParityBrowserSecurityNoFilereaderInnerhtml(rule) => rule.should_run(ctx),
@@ -17005,6 +17031,9 @@ impl RuleEnum {
             Self::VueValidDefineOptions(_) => VueValidDefineOptions::FLAGS,
             Self::VueValidDefineProps(_) => VueValidDefineProps::FLAGS,
             Self::VueValidNextTick(_) => VueValidNextTick::FLAGS,
+            Self::EslintParityBrowserSecurityDetectMixedContent(_) => {
+                EslintParityBrowserSecurityDetectMixedContent::FLAGS
+            }
             Self::EslintParityBrowserSecurityNoDocumentCookie(_) => {
                 EslintParityBrowserSecurityNoDocumentCookie::FLAGS
             }
@@ -18153,6 +18182,9 @@ impl RuleEnum {
             Self::VueValidDefineOptions(_) => VueValidDefineOptions::VERSION,
             Self::VueValidDefineProps(_) => VueValidDefineProps::VERSION,
             Self::VueValidNextTick(_) => VueValidNextTick::VERSION,
+            Self::EslintParityBrowserSecurityDetectMixedContent(_) => {
+                EslintParityBrowserSecurityDetectMixedContent::VERSION
+            }
             Self::EslintParityBrowserSecurityNoDocumentCookie(_) => {
                 EslintParityBrowserSecurityNoDocumentCookie::VERSION
             }
@@ -19232,6 +19264,9 @@ impl RuleEnum {
             Self::VueValidDefineOptions(_) => VueValidDefineOptions::INFO,
             Self::VueValidDefineProps(_) => VueValidDefineProps::INFO,
             Self::VueValidNextTick(_) => VueValidNextTick::INFO,
+            Self::EslintParityBrowserSecurityDetectMixedContent(_) => {
+                EslintParityBrowserSecurityDetectMixedContent::INFO
+            }
             Self::EslintParityBrowserSecurityNoDocumentCookie(_) => {
                 EslintParityBrowserSecurityNoDocumentCookie::INFO
             }
@@ -20186,6 +20221,7 @@ impl RuleEnum {
             Self::VueValidDefineOptions(rule) => rule.types_info(),
             Self::VueValidDefineProps(rule) => rule.types_info(),
             Self::VueValidNextTick(rule) => rule.types_info(),
+            Self::EslintParityBrowserSecurityDetectMixedContent(rule) => rule.types_info(),
             Self::EslintParityBrowserSecurityNoDocumentCookie(rule) => rule.types_info(),
             Self::EslintParityBrowserSecurityNoEval(rule) => rule.types_info(),
             Self::EslintParityBrowserSecurityNoFilereaderInnerhtml(rule) => rule.types_info(),
@@ -21101,6 +21137,7 @@ impl RuleEnum {
             Self::VueValidDefineOptions(rule) => rule.run_info(),
             Self::VueValidDefineProps(rule) => rule.run_info(),
             Self::VueValidNextTick(rule) => rule.run_info(),
+            Self::EslintParityBrowserSecurityDetectMixedContent(rule) => rule.run_info(),
             Self::EslintParityBrowserSecurityNoDocumentCookie(rule) => rule.run_info(),
             Self::EslintParityBrowserSecurityNoEval(rule) => rule.run_info(),
             Self::EslintParityBrowserSecurityNoFilereaderInnerhtml(rule) => rule.run_info(),
@@ -22164,6 +22201,9 @@ pub static RULES: std::sync::LazyLock<Vec<RuleEnum>> = std::sync::LazyLock::new(
 pub static ESLINT_PARITY_RULES: std::sync::LazyLock<Vec<RuleEnum>> =
     std::sync::LazyLock::new(|| {
         vec![
+            RuleEnum::EslintParityBrowserSecurityDetectMixedContent(
+                EslintParityBrowserSecurityDetectMixedContent::default(),
+            ),
             RuleEnum::EslintParityBrowserSecurityNoDocumentCookie(
                 EslintParityBrowserSecurityNoDocumentCookie::default(),
             ),
