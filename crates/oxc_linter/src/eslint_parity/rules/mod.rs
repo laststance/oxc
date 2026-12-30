@@ -511,6 +511,7 @@ pub(crate) mod typescript {
     pub mod no_unnecessary_type_arguments;
     pub mod no_unnecessary_type_assertion;
     pub mod no_unnecessary_type_constraint;
+    pub mod no_unnecessary_type_conversion;
     pub mod no_unsafe_argument;
     pub mod no_unsafe_assignment;
     pub mod no_unsafe_call;
