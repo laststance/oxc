@@ -268,6 +268,7 @@ pub(crate) mod react {
     pub mod jsx_sort_props;
     pub mod jsx_space_before_closing;
     pub mod jsx_tag_spacing;
+    pub mod jsx_uses_react;
     pub mod jsx_wrap_multilines;
 }
 pub(crate) mod sort_keys_custom_order {
