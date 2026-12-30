@@ -132,7 +132,17 @@ pub fn estree_span<'a>(ctx: &LintContext<'a>, node: &AstNode<'a>) -> Span {
     let end = match (annotated_pattern(parent), parent) {
         (Some((_, annotation)), _) => annotation.end,
         // The `?` belongs to the name too
-        (None, AstKind::FormalParameter(parameter)) if parameter.optional => parameter.span.end,
+        (None, AstKind::FormalParameter(parameter)) if parameter.optional => {
+            if parameter.initializer.is_some() {
+                // `a? = 1` does not compile, and the default is no part of the name
+                let rest = ctx.source_range(Span::new(span.end, parameter.span.end));
+                rest.find('?')
+                    .and_then(|at| u32::try_from(at + 1).ok())
+                    .map_or(span.end, |length| span.end + length)
+            } else {
+                parameter.span.end
+            }
+        }
         _ => span.end,
     };
     Span::new(span.start, end)

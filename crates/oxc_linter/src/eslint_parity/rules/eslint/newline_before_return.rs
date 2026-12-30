@@ -97,6 +97,7 @@ fn is_first_statement<'a>(
             body.directives.is_empty() && is_first(first_of(&body.statements))
         }
         AstKind::BlockStatement(block) => is_first(first_of(&block.body)),
+        AstKind::StaticBlock(block) => is_first(first_of(&block.body)),
         AstKind::TSModuleBlock(block) => {
             block.directives.is_empty() && is_first(first_of(&block.body))
         }
