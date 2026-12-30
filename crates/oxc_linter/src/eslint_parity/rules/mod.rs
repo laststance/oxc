@@ -187,6 +187,7 @@ pub(crate) mod eslint {
     pub mod no_restricted_exports;
     pub mod no_restricted_globals;
     pub mod no_restricted_modules;
+    pub mod no_restricted_properties;
     pub mod no_restricted_syntax;
     pub mod no_return_await;
     pub mod no_script_url;
