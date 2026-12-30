@@ -47,3 +47,4 @@ pub mod static_value;
 pub mod storybook;
 pub mod typescript_b;
 pub mod typescript_extends_b;
+pub mod unused_variable_removal;
