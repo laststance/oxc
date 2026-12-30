@@ -7355,6 +7355,12 @@ impl RuleRunner for crate::eslint_parity::rules::react::jsx_max_props_per_line::
     const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::Run;
 }
 
+impl RuleRunner for crate::eslint_parity::rules::react::jsx_newline::JsxNewline {
+    const NODE_TYPES: Option<&AstTypesBitset> =
+        Some(&AstTypesBitset::from_types(&[AstType::JSXElement, AstType::JSXFragment]));
+    const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::Run;
+}
+
 impl RuleRunner
     for crate::eslint_parity::rules::react::jsx_props_no_multi_spaces::JsxPropsNoMultiSpaces
 {
