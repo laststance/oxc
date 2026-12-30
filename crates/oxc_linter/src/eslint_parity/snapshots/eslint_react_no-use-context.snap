@@ -1,0 +1,25 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+4:17-4:33 In React 19, 'use' is preferred over 'useContext' because it is more flexible.
+4:17-4:27 In React 19, 'use' is preferred over 'useContext' because it is more flexible.
+1:31-1:41 In React 19, 'use' is preferred over 'useContext' because it is more flexible.
+1:46-1:62 In React 19, 'use' is preferred over 'useContext' because it is more flexible.
+1:92-1:109 In React 19, 'use' is preferred over 'useContext' because it is more flexible.
+1:115-1:126 In React 19, 'use' is preferred over 'useContext' because it is more flexible.
+1:131-1:148 In React 19, 'use' is preferred over 'useContext' because it is more flexible.
+1:154-1:170 In React 19, 'use' is preferred over 'useContext' because it is more flexible.
+1:177-1:200 In React 19, 'use' is preferred over 'useContext' because it is more flexible.
+1:206-1:216 In React 19, 'use' is preferred over 'useContext' because it is more flexible.
+1:242-1:256 In React 19, 'use' is preferred over 'useContext' because it is more flexible.
+1:280-1:299 In React 19, 'use' is preferred over 'useContext' because it is more flexible.
+1:323-1:333 In React 19, 'use' is preferred over 'useContext' because it is more flexible.
+1:389-1:423 In React 19, 'use' is preferred over 'useContext' because it is more flexible.
+1:1-1:11 In React 19, 'use' is preferred over 'useContext' because it is more flexible.
+1:1-1:11 In React 19, 'use' is preferred over 'useContext' because it is more flexible.
+1:1-1:11 In React 19, 'use' is preferred over 'useContext' because it is more flexible.
+1:1-1:11 In React 19, 'use' is preferred over 'useContext' because it is more flexible.
+1:1-1:11 In React 19, 'use' is preferred over 'useContext' because it is more flexible.
+1:1-1:11 In React 19, 'use' is preferred over 'useContext' because it is more flexible.
+1:1-1:11 In React 19, 'use' is preferred over 'useContext' because it is more flexible.
+1:1-1:11 In React 19, 'use' is preferred over 'useContext' because it is more flexible.
