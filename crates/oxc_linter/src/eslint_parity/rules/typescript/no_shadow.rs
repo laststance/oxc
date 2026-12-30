@@ -6,6 +6,7 @@ use oxc_ast::{AstKind, ast::ImportOrExportKind};
 use oxc_diagnostics::OxcDiagnostic;
 use oxc_macros::declare_oxc_lint;
 use oxc_semantic::NodeId;
+use oxc_span::Span;
 
 use crate::{
     context::LintContext,
@@ -14,7 +15,7 @@ use crate::{
             DefinitionKind, ScopeIndex, ScopeKind, ScopeManager, Variable, VariableIndex,
         },
         typescript_b::is_definition_file,
-        typescript_extends_b::{binding_span, is_init_pattern_node, is_on_initializer},
+        typescript_extends_b::{is_init_pattern_node, is_on_initializer},
     },
     rule::{DefaultRuleConfig, Rule},
 };
@@ -201,7 +202,7 @@ impl NoShadow {
         {
             return;
         }
-        report(identifier.node, variable.name, outer_variable, ctx);
+        report(identifier.span, variable.name, outer_variable, ctx);
     }
 
     /// Whether the outer declaration comes later, so the inner one does not hide it yet.
@@ -226,8 +227,7 @@ impl NoShadow {
     }
 }
 
-fn report(identifier: NodeId, name: &str, outer: Option<&Variable>, ctx: &LintContext) {
-    let span = binding_span(identifier, ctx);
+fn report(span: Span, name: &str, outer: Option<&Variable>, ctx: &LintContext) {
     let message = match outer.and_then(|outer| Some((outer, outer.identifiers.first()?))) {
         Some((outer, first)) => {
             let source_code = ctx.source_code();

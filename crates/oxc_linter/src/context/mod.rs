@@ -5,11 +5,13 @@ use std::{ffi::OsStr, ops::Deref, path::Path, rc::Rc};
 use javascript_globals::{GLOBALS, GLOBALS_BUILTIN, GLOBALS_ES2026};
 
 use oxc_allocator::Allocator;
-use oxc_ast::ast::IdentifierReference;
+use oxc_ast::{AstKind, ast::IdentifierReference};
 use oxc_cfg::ControlFlowGraph;
 use oxc_diagnostics::{OxcDiagnostic, Severity};
 use oxc_semantic::{IsGlobalReference, Semantic};
 use oxc_span::Span;
+use oxc_str::Ident;
+use oxc_type_aware::TypeServices;
 
 #[cfg(debug_assertions)]
 use crate::rule::RuleFixMeta;
@@ -149,9 +151,34 @@ impl<'a> LintContext<'a> {
         self.parent.eslint_parity_cache().scopes(self)
     }
 
+    /// `sourceCode.markVariableAsUsed(name, node)`: marks the nearest variable of that name.
+    ///
+    /// Rules that see a use which scope analysis does not, such as `react/jsx-uses-react`, call
+    /// it. `no-unused-vars` then does not report the variable.
+    pub fn mark_variable_as_used(&self, name: &str, node: &crate::AstNode<'a>) {
+        let scoping = self.scoping();
+        let Some(symbol) = scoping.find_binding(node.scope_id(), Ident::from(name)) else { return };
+        // ESLint gives the body of a class declaration a variable of its own for the class name,
+        // and marks that one, so the class can still be unused
+        let declaration = scoping.symbol_declaration(symbol);
+        let is_own_class = matches!(self.nodes().kind(declaration), AstKind::Class(class) if class.is_declaration())
+            && self.nodes().ancestor_ids(node.id()).any(|id| id == declaration);
+        if !is_own_class {
+            self.parent.eslint_parity_cache().mark_variable_as_used(symbol);
+        }
+    }
+
     /// Get the file as ESTree JSON, for `esquery::EsTree`. All rules share one copy per file.
     pub fn estree_json(&self) -> &str {
         self.parent.eslint_parity_cache().estree_json(self)
+    }
+
+    /// Get the TypeScript types of the file, the way typescript-eslint's `getParserServices` does.
+    ///
+    /// # Panics
+    /// Panics if the rule is not declared with `types`. Only such rules run where types exist.
+    pub fn types(&self) -> &'a TypeServices {
+        self.parent.types.expect("declare the rule with `types` to read types")
     }
 
     /// List of all disable directives in the file being linted.
@@ -200,6 +227,12 @@ impl<'a> LintContext<'a> {
     #[inline]
     pub fn file_path(&self) -> &Path {
         &self.parent.file_path
+    }
+
+    /// Folder that the linter runs in, like `context.cwd` and `process.cwd()` in ESLint.
+    #[inline]
+    pub fn cwd(&self) -> &Path {
+        self.parent.cwd()
     }
 
     /// Extension of the file currently being linted, without the leading dot.
@@ -309,13 +342,17 @@ impl<'a> LintContext<'a> {
     /// Add a diagnostic message to the list of diagnostics. Outputs a diagnostic with the current rule
     /// name, severity, and a link to the rule's documentation URL.
     fn add_diagnostic(&self, mut message: Message) {
-        let mut reported = message.span;
-        if self.current_rule_is_eslint_parity {
-            // ESLint only asks where a report starts. Oxlint hides one that reaches a disabled part.
-            let is_at_end = self.source_text().len() <= reported.start as usize;
-            reported = Span::sized(reported.start, u32::from(!is_at_end));
-        }
-        if self.parent.disable_directives().contains(self.current_rule_name, reported) {
+        let directives = self.parent.disable_directives();
+        let is_disabled = if self.current_rule_is_eslint_parity {
+            directives.contains_like_eslint(
+                self.current_plugin_name,
+                self.current_rule_name,
+                message.span.start,
+            )
+        } else {
+            directives.contains(self.current_rule_name, message.span)
+        };
+        if is_disabled {
             return;
         }
         message.error = message

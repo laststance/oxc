@@ -36,3 +36,6 @@ tasks/eslint_parity/counterexamples/*.jsonl merge=union
 tasks/eslint_parity/not-supported.jsonl merge=union
 crates/oxc_linter/src/eslint_parity/cases/**/*.jsonl linguist-generated=true
 crates/oxc_linter/src/eslint_parity/snapshots/** linguist-generated=true
+
+# The fixtures of ESLint plugins, byte for byte
+crates/oxc_linter/eslint_parity_files/** -text linguist-vendored

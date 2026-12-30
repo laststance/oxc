@@ -55,6 +55,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 2:58-2:71 Do not nest component definitions inside other components or props. Move it to the top level.
 2:3-4:4 Do not nest component definitions inside other components or props. Move it to the top level.
 2:26-2:65 Do not nest component definitions inside other components or props. Move it to the top level.
+1:56-1:107 Do not nest component definitions inside other components or props. Move it to the top level.
 2:44-2:57 Do not nest component definitions inside other components or props. Move it to the top level.
 2:52-2:65 Do not nest component definitions inside other components or props. Move it to the top level.
 2:3-4:4 Do not nest component definitions inside other components or props. Move it to the top level.

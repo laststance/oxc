@@ -1,6 +1,7 @@
 ---
 source: crates/oxc_linter/src/eslint_parity/tests.rs
 ---
+3:6-3:7 'T' is already defined.
 3:7-3:8 'a' is already defined.
 3:17-3:23 'Object' is already defined as a built-in global variable.
 3:7-3:8 'a' is already defined.
@@ -8,6 +9,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 3:10-3:11 'a' is already defined.
 3:5-3:6 'a' is already defined.
 3:7-3:8 'a' is already defined.
+3:7-3:8 'A' is already defined.
 1:14-1:20 'Object' is already defined as a built-in global variable.
 1:35-1:36 'a' is already defined.
 3:7-3:8 'a' is already defined.
@@ -28,6 +30,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 3:5-3:6 'a' is already defined.
 1:5-1:8 'top' is already defined as a built-in global variable.
 3:10-3:11 'A' is already defined.
+3:10-3:11 'a' is already defined.
 6:9-6:10 'b' is already defined.
 3:7-3:8 'A' is already defined.
 3:11-3:12 'A' is already defined.

@@ -12,7 +12,7 @@ use crate::{
     eslint_parity::utils::{
         scope_manager::{DefinitionKind, Reference, ScopeKind, ScopeManager, Variable},
         typescript_b::is_in_type_query,
-        typescript_extends_b::{binding_span, is_in_initializer},
+        typescript_extends_b::is_in_initializer,
     },
     rule::{DefaultRuleConfig, Rule},
 };
@@ -190,7 +190,7 @@ fn is_defined_before_use(variable: &Variable, reference: &Reference, ctx: &LintC
     let Some(first) = variable.identifiers.first() else { return false };
     // Only the TypeScript scope manager tells values from types
     let is_value = ctx.source_type().is_typescript() && reference.is_value_reference();
-    binding_span(first.node, ctx).end <= reference.identifier.span.end
+    first.span.end <= reference.identifier.span.end
         && !(is_value && is_in_initializer(variable, reference, ctx))
 }
 

@@ -56,6 +56,7 @@ declare_oxc_lint!(
     NoInferrableTypes,
     typescript,
     style,
+    tokens,
     fix = fix,
     config = Config,
     version = "1.100.0",

@@ -12,7 +12,7 @@ use oxc_span::{GetSpan, Span};
 use crate::{
     AstNode,
     context::LintContext,
-    eslint_parity::utils::typescript_b::with_annotation,
+    eslint_parity::utils::estree::annotated_span,
     rule::{DefaultRuleConfig, Rule},
 };
 
@@ -82,12 +82,11 @@ impl Rule for NoThisAlias {
             AstKind::VariableDeclarator(declarator)
                 if declarator.init.as_ref().is_some_and(is_this) =>
             {
-                let annotation = declarator.type_annotation.as_ref().map(|it| it.span);
                 let name = match &declarator.id {
                     BindingPattern::BindingIdentifier(id) => Some(id.name.as_str()),
                     _ => None,
                 };
-                (with_annotation(declarator.id.span(), annotation), name)
+                (annotated_span(&declarator.id, declarator.type_annotation.as_deref()), name)
             }
             AstKind::AssignmentExpression(assignment) if is_this(&assignment.right) => {
                 let name = match &assignment.left {

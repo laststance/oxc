@@ -1,0 +1,29 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+4:11-4:49 🔒 CWE-79 OWASP:A03-Injection CVSS:8.1 | Using innerHTML with WebSocket data enables XSS attacks. Malicious server or MITM can send crafted HTML to execute scripts. | HIGH [SOC2,PCI-DSS,GDPR,ISO27001]
+   Fix: Use textContent for plain text, or sanitize with DOMPurify before using innerHTML. | https://developer.mozilla.org/en-US/docs/Web/API/WebSocket
+4:11-4:41 🔒 CWE-79 OWASP:A03-Injection CVSS:8.1 | Using innerHTML with WebSocket data enables XSS attacks. Malicious server or MITM can send crafted HTML to execute scripts. | HIGH [SOC2,PCI-DSS,GDPR,ISO27001]
+   Fix: Use textContent for plain text, or sanitize with DOMPurify before using innerHTML. | https://developer.mozilla.org/en-US/docs/Web/API/WebSocket
+4:11-4:37 🔒 CWE-79 OWASP:A03-Injection CVSS:8.1 | Using innerHTML with WebSocket data enables XSS attacks. Malicious server or MITM can send crafted HTML to execute scripts. | HIGH [SOC2,PCI-DSS,GDPR,ISO27001]
+   Fix: Use textContent for plain text, or sanitize with DOMPurify before using innerHTML. | https://developer.mozilla.org/en-US/docs/Web/API/WebSocket
+1:54-1:75 🔒 CWE-79 OWASP:A03-Injection CVSS:8.1 | Using innerHTML with WebSocket data enables XSS attacks. Malicious server or MITM can send crafted HTML to execute scripts. | HIGH [SOC2,PCI-DSS,GDPR,ISO27001]
+   Fix: Use textContent for plain text, or sanitize with DOMPurify before using innerHTML. | https://developer.mozilla.org/en-US/docs/Web/API/WebSocket
+6:11-6:41 🔒 CWE-79 OWASP:A03-Injection CVSS:8.1 | Using innerHTML with WebSocket data enables XSS attacks. Malicious server or MITM can send crafted HTML to execute scripts. | HIGH [SOC2,PCI-DSS,GDPR,ISO27001]
+   Fix: Use textContent for plain text, or sanitize with DOMPurify before using innerHTML. | https://developer.mozilla.org/en-US/docs/Web/API/WebSocket
+4:11-4:39 🔒 CWE-79 OWASP:A03-Injection CVSS:8.1 | Using outerHTML with WebSocket data enables XSS attacks. Malicious server or MITM can send crafted HTML to execute scripts. | HIGH [SOC2,PCI-DSS,GDPR,ISO27001]
+   Fix: Use textContent for plain text, or sanitize with DOMPurify before using innerHTML. | https://developer.mozilla.org/en-US/docs/Web/API/WebSocket
+1:54-1:75 🔒 CWE-79 OWASP:A03-Injection CVSS:8.1 | Using innerHTML with WebSocket data enables XSS attacks. Malicious server or MITM can send crafted HTML to execute scripts. | HIGH [SOC2,PCI-DSS,GDPR,ISO27001]
+   Fix: Use textContent for plain text, or sanitize with DOMPurify before using innerHTML. | https://developer.mozilla.org/en-US/docs/Web/API/WebSocket
+4:11-4:41 🔒 CWE-79 OWASP:A03-Injection CVSS:8.1 | Using innerHTML with WebSocket data enables XSS attacks. Malicious server or MITM can send crafted HTML to execute scripts. | HIGH [SOC2,PCI-DSS,GDPR,ISO27001]
+   Fix: Use textContent for plain text, or sanitize with DOMPurify before using innerHTML. | https://developer.mozilla.org/en-US/docs/Web/API/WebSocket
+4:11-4:37 🔒 CWE-79 OWASP:A03-Injection CVSS:8.1 | Using write with WebSocket data enables XSS attacks. Malicious server or MITM can send crafted HTML to execute scripts. | HIGH [SOC2,PCI-DSS,GDPR,ISO27001]
+   Fix: Use textContent for plain text, or sanitize with DOMPurify before using innerHTML. | https://developer.mozilla.org/en-US/docs/Web/API/WebSocket
+4:11-4:41 🔒 CWE-79 OWASP:A03-Injection CVSS:8.1 | Using innerHTML with WebSocket data enables XSS attacks. Malicious server or MITM can send crafted HTML to execute scripts. | HIGH [SOC2,PCI-DSS,GDPR,ISO27001]
+   Fix: Use textContent for plain text, or sanitize with DOMPurify before using innerHTML. | https://developer.mozilla.org/en-US/docs/Web/API/WebSocket
+1:54-1:75 🔒 CWE-79 OWASP:A03-Injection CVSS:8.1 | Using innerHTML with WebSocket data enables XSS attacks. Malicious server or MITM can send crafted HTML to execute scripts. | HIGH [SOC2,PCI-DSS,GDPR,ISO27001]
+   Fix: Use textContent for plain text, or sanitize with DOMPurify before using innerHTML. | https://developer.mozilla.org/en-US/docs/Web/API/WebSocket
+1:89-1:110 🔒 CWE-79 OWASP:A03-Injection CVSS:8.1 | Using innerHTML with WebSocket data enables XSS attacks. Malicious server or MITM can send crafted HTML to execute scripts. | HIGH [SOC2,PCI-DSS,GDPR,ISO27001]
+   Fix: Use textContent for plain text, or sanitize with DOMPurify before using innerHTML. | https://developer.mozilla.org/en-US/docs/Web/API/WebSocket
+4:11-4:59 🔒 CWE-79 OWASP:A03-Injection CVSS:8.1 | Using insertAdjacentHTML with WebSocket data enables XSS attacks. Malicious server or MITM can send crafted HTML to execute scripts. | HIGH [SOC2,PCI-DSS,GDPR,ISO27001]
+   Fix: Use textContent for plain text, or sanitize with DOMPurify before using innerHTML. | https://developer.mozilla.org/en-US/docs/Web/API/WebSocket

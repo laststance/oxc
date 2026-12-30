@@ -1,6 +1,7 @@
 ---
 source: crates/oxc_linter/src/eslint_parity/tests.rs
 ---
+4:3-4:7 The value of the member 'Down' should be explicitly defined.
 3:3-3:5 The value of the member 'Up' should be explicitly defined.
 3:3-3:5 The value of the member 'Up' should be explicitly defined.
 3:3-3:5 The value of the member 'Up' should be explicitly defined.

@@ -64,13 +64,6 @@ pub fn is_assignee(node: NodeId, ctx: &LintContext) -> bool {
     }
 }
 
-/// Span of a binding with its type annotation, which ESTree keeps in one node.
-///
-/// @param `annotation` - Span of the annotation that Oxc keeps next to the binding.
-pub fn with_annotation(binding: Span, annotation: Option<Span>) -> Span {
-    annotation.map_or(binding, |annotation| Span::new(binding.start, annotation.end))
-}
-
 /// ESLint's `isReferenceToGlobalFunction` for a name in a type: whether no code declares it.
 ///
 /// `no-unsafe-function-type` and `no-wrapper-object-types` call it for a built-in type name.

@@ -1,0 +1,25 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+1:63-1:72 🔒 CWE-693 OWASP:A05-Injection CVSS:5.3 | "sandbox" is only honoured in the Content-Security-Policy HTTP header. In a <meta> tag the browser drops it, so the page is not protected the way this policy says. | MEDIUM
+   Fix: Send this directive in the HTTP response header and keep the <meta> policy for directives it supports. | https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Content-Security-Policy#csp_in_meta_elements
+1:96-1:105 🔒 CWE-693 OWASP:A05-Injection CVSS:5.3 | "sandbox" is only honoured in the Content-Security-Policy HTTP header. In a <meta> tag the browser drops it, so the page is not protected the way this policy says. | MEDIUM
+   Fix: Send this directive in the HTTP response header and keep the <meta> policy for directives it supports. | https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Content-Security-Policy#csp_in_meta_elements
+1:84-1:106 🔒 CWE-693 OWASP:A05-Injection CVSS:5.3 | "frame-ancestors" is only honoured in the Content-Security-Policy HTTP header. In a <meta> tag the browser drops it, so the page is not protected the way this policy says. | MEDIUM
+   Fix: Send this directive in the HTTP response header and keep the <meta> policy for directives it supports. | https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Content-Security-Policy#csp_in_meta_elements
+1:51-1:82 🔒 CWE-693 OWASP:A05-Injection CVSS:5.3 | "sandbox" is only honoured in the Content-Security-Policy HTTP header. In a <meta> tag the browser drops it, so the page is not protected the way this policy says. | MEDIUM
+   Fix: Send this directive in the HTTP response header and keep the <meta> policy for directives it supports. | https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Content-Security-Policy#csp_in_meta_elements
+1:51-1:82 🔒 CWE-693 OWASP:A05-Injection CVSS:5.3 | "frame-ancestors" is only honoured in the Content-Security-Policy HTTP header. In a <meta> tag the browser drops it, so the page is not protected the way this policy says. | MEDIUM
+   Fix: Send this directive in the HTTP response header and keep the <meta> policy for directives it supports. | https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Content-Security-Policy#csp_in_meta_elements
+1:51-1:66 🔒 CWE-693 OWASP:A05-Injection CVSS:5.3 | "report-to" is only honoured in the Content-Security-Policy HTTP header. In a <meta> tag the browser drops it, so the page is not protected the way this policy says. | MEDIUM
+   Fix: Send this directive in the HTTP response header and keep the <meta> policy for directives it supports. | https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Content-Security-Policy#csp_in_meta_elements
+1:51-1:75 🔒 CWE-693 OWASP:A05-Injection CVSS:5.3 | "frame-ancestors" is only honoured in the Content-Security-Policy HTTP header. In a <meta> tag the browser drops it, so the page is not protected the way this policy says. | MEDIUM
+   Fix: Send this directive in the HTTP response header and keep the <meta> policy for directives it supports. | https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Content-Security-Policy#csp_in_meta_elements
+1:51-1:75 🔒 CWE-693 OWASP:A05-Injection CVSS:5.3 | "frame-ancestors" is only honoured in the Content-Security-Policy HTTP header. In a <meta> tag the browser drops it, so the page is not protected the way this policy says. | MEDIUM
+   Fix: Send this directive in the HTTP response header and keep the <meta> policy for directives it supports. | https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Content-Security-Policy#csp_in_meta_elements
+1:61-1:85 🔒 CWE-693 OWASP:A05-Injection CVSS:5.3 | "frame-ancestors" is only honoured in the Content-Security-Policy HTTP header. In a <meta> tag the browser drops it, so the page is not protected the way this policy says. | MEDIUM
+   Fix: Send this directive in the HTTP response header and keep the <meta> policy for directives it supports. | https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Content-Security-Policy#csp_in_meta_elements
+1:52-1:75 🔒 CWE-693 OWASP:A05-Injection CVSS:5.3 | "sandbox" is only honoured in the Content-Security-Policy HTTP header. In a <meta> tag the browser drops it, so the page is not protected the way this policy says. | MEDIUM
+   Fix: Send this directive in the HTTP response header and keep the <meta> policy for directives it supports. | https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Content-Security-Policy#csp_in_meta_elements
+1:52-1:87 🔒 CWE-693 OWASP:A05-Injection CVSS:5.3 | "report-uri" is only honoured in the Content-Security-Policy HTTP header. In a <meta> tag the browser drops it, so the page is not protected the way this policy says. | MEDIUM
+   Fix: Send this directive in the HTTP response header and keep the <meta> policy for directives it supports. | https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Content-Security-Policy#csp_in_meta_elements

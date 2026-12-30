@@ -2,6 +2,7 @@
 source: crates/oxc_linter/src/eslint_parity/tests.rs
 ---
 2:29-2:30 Extra semicolon.
+4:6-4:6 Missing semicolon.
 2:22-2:23 Extra semicolon.
 1:16-2:1 Missing semicolon.
 3:29-4:1 Missing semicolon.
@@ -21,12 +22,15 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 3:2-3:2 Missing semicolon.
 3:27-3:28 Extra semicolon.
 2:21-2:22 Extra semicolon.
+2:6-2:6 Missing semicolon.
 1:15-1:16 Extra semicolon.
 1:23-1:24 Extra semicolon.
 3:27-4:1 Missing semicolon.
 1:22-1:22 Missing semicolon.
 1:36-2:1 Missing semicolon.
 1:6-1:6 Missing semicolon.
+1:6-2:1 Missing semicolon.
+3:26-3:26 Missing semicolon.
 1:9-1:9 Missing semicolon.
 1:16-1:17 Missing semicolon.
 1:13-1:14 Extra semicolon.
@@ -50,6 +54,9 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:35-1:35 Missing semicolon.
 2:7-2:8 Missing semicolon.
 2:38-2:39 Extra semicolon.
+1:6-1:7 Missing semicolon.
+3:6-3:6 Missing semicolon.
+1:6-1:7 Missing semicolon.
 1:8-2:1 Missing semicolon.
 1:23-1:24 Extra semicolon.
 1:25-1:25 Missing semicolon.
@@ -64,6 +71,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:17-1:18 Extra semicolon.
 1:26-1:26 Missing semicolon.
 1:6-2:1 Missing semicolon.
+2:31-3:1 Missing semicolon.
 1:6-2:1 Missing semicolon.
 3:2-3:3 Extra semicolon.
 2:34-2:35 Extra semicolon.
@@ -101,6 +109,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:19-1:19 Missing semicolon.
 3:29-3:30 Extra semicolon.
 1:32-2:1 Missing semicolon.
+3:6-3:6 Missing semicolon.
 1:23-1:23 Missing semicolon.
 1:15-1:15 Missing semicolon.
 1:24-1:25 Extra semicolon.
@@ -122,9 +131,11 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:24-1:25 Extra semicolon.
 1:22-1:23 Extra semicolon.
 3:14-3:15 Missing semicolon.
+2:6-2:6 Missing semicolon.
 1:10-1:11 Extra semicolon.
 1:16-1:17 Extra semicolon.
 3:26-4:1 Missing semicolon.
+1:37-2:1 Missing semicolon.
 1:55-1:56 Extra semicolon.
 3:26-3:27 Extra semicolon.
 1:18-1:19 Extra semicolon.

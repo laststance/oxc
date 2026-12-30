@@ -15,8 +15,8 @@ use oxc_span::{GetSpan, Span};
 use crate::{
     context::LintContext,
     eslint_parity::utils::{
-        ast_utils::static_string_value, scope_manager::DefinitionKind, typescript_b::estree_parent,
-        typescript_extends_b::binding_span,
+        ast_utils::static_string_value, estree::estree_span, scope_manager::DefinitionKind,
+        typescript_b::estree_parent,
     },
     rule::Rule,
 };
@@ -205,7 +205,7 @@ fn add_parameter_property(members: &mut Members, param: &FormalParameter, ctx: &
         false,
         Member {
             name,
-            name_span: binding_span(id.node_id.get(), ctx),
+            name_span: estree_span(ctx, ctx.nodes().get_node(id.node_id.get())),
             is_private: param.accessibility == Some(oxc_ast::ast::TSAccessibility::Private),
             is_accessor: false,
             reads: 0,

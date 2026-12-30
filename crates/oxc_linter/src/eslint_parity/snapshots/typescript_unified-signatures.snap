@@ -6,6 +6,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 3:22-3:31 These overloads can be combined into one signature with an optional parameter.
 9:20-9:29 This overload and the one on line 5 can be combined into one signature taking `string | number`.
 4:29-4:39 These overloads can be combined into one signature with an optional parameter.
+7:5-7:14 These overloads can be combined into one signature taking `string | number`.
 4:5-4:24 This overload and the one on line 3 can be combined into one signature taking `string | number | boolean`.
 3:12-3:31 These overloads can be combined into one signature taking `string | number | boolean`.
 4:12-4:29 These overloads can be combined into one signature taking `Alias | number`.

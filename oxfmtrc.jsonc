@@ -20,6 +20,7 @@
     "**/DIVERGENCES.md",
     "apps/oxfmt/conformance/snapshots/**",
     "apps/oxlint/conformance/snapshots/**",
+    "crates/oxc_linter/eslint_parity_files/**",
     "tasks/coverage/node-compat-table",
     "tasks/coverage/misc",
     "tasks/coverage/src/runtime/babelHelpers.js",

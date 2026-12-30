@@ -1,0 +1,33 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+1:33-1:36 🔒 CWE-346 OWASP:A01-Broken CVSS:7.5 | postMessage with "*" targetOrigin allows any window to receive the message, potentially leaking sensitive data to malicious sites. | HIGH
+   Fix: Specify the exact origin of the target window instead of "*". | https://developer.mozilla.org/en-US/docs/Web/API/Window/postMessage#security_concerns
+1:42-1:45 🔒 CWE-346 OWASP:A01-Broken CVSS:7.5 | postMessage with "*" targetOrigin allows any window to receive the message, potentially leaking sensitive data to malicious sites. | HIGH
+   Fix: Specify the exact origin of the target window instead of "*". | https://developer.mozilla.org/en-US/docs/Web/API/Window/postMessage#security_concerns
+1:35-1:38 🔒 CWE-346 OWASP:A01-Broken CVSS:7.5 | postMessage with "*" targetOrigin allows any window to receive the message, potentially leaking sensitive data to malicious sites. | HIGH
+   Fix: Specify the exact origin of the target window instead of "*". | https://developer.mozilla.org/en-US/docs/Web/API/Window/postMessage#security_concerns
+1:43-1:46 🔒 CWE-346 OWASP:A01-Broken CVSS:7.5 | postMessage with "*" targetOrigin allows any window to receive the message, potentially leaking sensitive data to malicious sites. | HIGH
+   Fix: Specify the exact origin of the target window instead of "*". | https://developer.mozilla.org/en-US/docs/Web/API/Window/postMessage#security_concerns
+1:33-1:36 🔒 CWE-346 OWASP:A01-Broken CVSS:7.5 | postMessage with "*" targetOrigin allows any window to receive the message, potentially leaking sensitive data to malicious sites. | HIGH
+   Fix: Specify the exact origin of the target window instead of "*". | https://developer.mozilla.org/en-US/docs/Web/API/Window/postMessage#security_concerns
+1:44-1:47 🔒 CWE-346 OWASP:A01-Broken CVSS:7.5 | postMessage with "*" targetOrigin allows any window to receive the message, potentially leaking sensitive data to malicious sites. | HIGH
+   Fix: Specify the exact origin of the target window instead of "*". | https://developer.mozilla.org/en-US/docs/Web/API/Window/postMessage#security_concerns
+1:39-1:42 🔒 CWE-346 OWASP:A01-Broken CVSS:7.5 | postMessage with "*" targetOrigin allows any window to receive the message, potentially leaking sensitive data to malicious sites. | HIGH
+   Fix: Specify the exact origin of the target window instead of "*". | https://developer.mozilla.org/en-US/docs/Web/API/Window/postMessage#security_concerns
+1:26-1:29 🔒 CWE-346 OWASP:A01-Broken CVSS:7.5 | postMessage with "*" targetOrigin allows any window to receive the message, potentially leaking sensitive data to malicious sites. | HIGH
+   Fix: Specify the exact origin of the target window instead of "*". | https://developer.mozilla.org/en-US/docs/Web/API/Window/postMessage#security_concerns
+1:26-1:29 🔒 CWE-346 OWASP:A01-Broken CVSS:7.5 | postMessage with "*" targetOrigin allows any window to receive the message, potentially leaking sensitive data to malicious sites. | HIGH
+   Fix: Specify the exact origin of the target window instead of "*". | https://developer.mozilla.org/en-US/docs/Web/API/Window/postMessage#security_concerns
+1:33-1:36 🔒 CWE-346 OWASP:A01-Broken CVSS:7.5 | postMessage with "*" targetOrigin allows any window to receive the message, potentially leaking sensitive data to malicious sites. | HIGH
+   Fix: Specify the exact origin of the target window instead of "*". | https://developer.mozilla.org/en-US/docs/Web/API/Window/postMessage#security_concerns
+1:26-1:29 🔒 CWE-346 OWASP:A01-Broken CVSS:7.5 | postMessage with "*" targetOrigin allows any window to receive the message, potentially leaking sensitive data to malicious sites. | HIGH
+   Fix: Specify the exact origin of the target window instead of "*". | https://developer.mozilla.org/en-US/docs/Web/API/Window/postMessage#security_concerns
+1:33-1:36 🔒 CWE-346 OWASP:A01-Broken CVSS:7.5 | postMessage with "*" targetOrigin allows any window to receive the message, potentially leaking sensitive data to malicious sites. | HIGH
+   Fix: Specify the exact origin of the target window instead of "*". | https://developer.mozilla.org/en-US/docs/Web/API/Window/postMessage#security_concerns
+1:45-1:48 🔒 CWE-346 OWASP:A01-Broken CVSS:7.5 | postMessage with "*" targetOrigin allows any window to receive the message, potentially leaking sensitive data to malicious sites. | HIGH
+   Fix: Specify the exact origin of the target window instead of "*". | https://developer.mozilla.org/en-US/docs/Web/API/Window/postMessage#security_concerns
+1:33-1:36 🔒 CWE-346 OWASP:A01-Broken CVSS:7.5 | postMessage with "*" targetOrigin allows any window to receive the message, potentially leaking sensitive data to malicious sites. | HIGH
+   Fix: Specify the exact origin of the target window instead of "*". | https://developer.mozilla.org/en-US/docs/Web/API/Window/postMessage#security_concerns
+1:49-1:52 🔒 CWE-346 OWASP:A01-Broken CVSS:7.5 | postMessage with "*" targetOrigin allows any window to receive the message, potentially leaking sensitive data to malicious sites. | HIGH
+   Fix: Specify the exact origin of the target window instead of "*". | https://developer.mozilla.org/en-US/docs/Web/API/Window/postMessage#security_concerns

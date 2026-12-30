@@ -37,6 +37,89 @@ function describeLanguage(config = {}) {
   };
 }
 
+/** Extensions that rules add to a specifier, to look for a longer spelling of it. */
+const EXTENSIONS = [".js", ".mjs", ".cjs", ".ts", ".mts", ".cts", ".tsx", ".jsx", ".json", ".d.ts"];
+
+/** Every specifier that a rule may ask about when a file holds this one. */
+function spellingsOf(specifier) {
+  const [bare] = specifier.split("?");
+  const parts = bare.split("/");
+  // Rules look for a shorter spelling too, up to the first folder
+  const shorter = parts.map((_, index) => parts.slice(0, index + 1).join("/")).flatMap((part) => [part, `${part}/`]);
+  const stem = bare.replace(/(\.d)?\.[^./]+$/, "");
+  const longer = [bare, stem].flatMap((start) => EXTENSIONS.flatMap((extension) => [start + extension, `${start}/index${extension}`, `${start}index${extension}`]));
+  return [specifier, bare, stem, ...shorter, ...longer].filter(Boolean);
+}
+
+/**
+ * Every place that asks a resolver a question for one case: the specifiers in its code, and the
+ * ones in each file that they lead to.
+ *
+ * @param ask - Resolves one specifier from one file, like the `resolve` of an import resolver.
+ * @returns Answers by file and specifier: a path, or `null` for a core module. What the resolver
+ * did not find has no entry.
+ */
+function collectAnswers(ask, filename, code) {
+  const answers = {};
+  const queue = [[path.resolve(filename), code]];
+  for (let [file, text] = queue.pop(); file; [file, text] = queue.pop() ?? []) {
+    if (answers[file]) continue;
+    answers[file] = {};
+    const answerOf = (specifier) => {
+      try {
+        return ask(specifier, file);
+      } catch {
+        // The test makes its resolver throw for what no rule should ask
+        return undefined;
+      }
+    };
+    /** Files beside the folder of an aliased import, which tell how far up its alias goes. */
+    const besideFolder = (specifier) => {
+      const [folder, target] = [path.posix.dirname(specifier), answerOf(specifier)?.path];
+      const beside = target && path.dirname(path.dirname(target));
+      if (!beside || specifier.startsWith(".") || !folder.includes("/") || !fs.existsSync(beside)) return [];
+      return fs.readdirSync(beside).map((name) => `${path.posix.dirname(folder)}/${name}`);
+    };
+    const written = Array.from(text.matchAll(/(['"`])((?:(?!\1)[^\\\n])+)\1/g), ([, , specifier]) => specifier);
+    // Rules also ask for the file itself
+    for (const specifier of new Set([file, ...written.flatMap(spellingsOf), ...written.flatMap(besideFolder)])) {
+      const answer = answerOf(specifier);
+      if (!answer?.found) continue;
+      const next = (answers[file][specifier] = answer.path ?? null);
+      const isOwnCode = next && !next.includes("node_modules") && /\.[cm]?[jt]sx?$/.test(next);
+      if (isOwnCode && fs.existsSync(next)) queue.push([next, fs.readFileSync(next, "utf8")]);
+    }
+  }
+  return answers;
+}
+
+/**
+ * Asks the import resolvers of a test that are JavaScript code.
+ *
+ * No JSON holds a function, and no Rust runs one. `RecordingRuleTester.run` calls it, so the case
+ * carries the answers instead. `lint-original.mjs` and the Rust rules both read them.
+ *
+ * @returns The answers, or `undefined` for a test whose resolvers need no JavaScript.
+ */
+function askResolvers(settings = {}, filename = "foo.js", code) {
+  const next = settings["import-x/resolver-next"];
+  if (next) {
+    const resolvers = [next].flat();
+    return collectAnswers((specifier, file) => {
+      for (const resolver of resolvers) {
+        const answer = resolver.resolve(specifier, file);
+        if (answer.found) return answer;
+      }
+      return { found: false };
+    }, filename, code);
+  }
+  const old = settings["import-x/resolver"] ?? settings["import/resolver"];
+  const isWebpack = old === "webpack" || Boolean(old && typeof old === "object" && "webpack" in old);
+  if (!isWebpack) return undefined;
+  const webpack = require("eslint-import-resolver-webpack");
+  return collectAnswers((specifier, file) => webpack.resolve(specifier, file, old.webpack), filename, code);
+}
+
 const pick = (object, keys) =>
   Object.fromEntries(keys.filter((key) => object[key] !== undefined).map((key) => [key, object[key]]));
 
@@ -127,6 +210,8 @@ class RecordingRuleTester {
         // Some originals mark cases that need another TypeScript or ESLint version
         skip: test.skip === true || undefined,
         ...(mockedFile !== undefined && { mockedFile }),
+        ...(hidesPackageJson && { hidesPackageJson }),
+        ...(globalThis.__hasFiles && { resolved: askResolvers(config.settings, test.filename, test.code) }),
       });
     };
     const list = (cases) => (Array.isArray(cases) ? cases : [...(cases ?? [])]).flat(Infinity);
@@ -178,6 +263,9 @@ class RecordingLinter extends realEslint.Linter {
   }
 }
 
+/** Whether a hook of the current `describe` hides every `package.json` from `fs.existsSync`. */
+let hidesPackageJson = false;
+
 /** Runs test bodies right away. A failing assertion does not matter, a crash is reported. */
 const runBody = (name, body, args = []) => {
   try {
@@ -189,7 +277,12 @@ const runBody = (name, body, args = []) => {
     problems.push(`${name}: ${error?.message}`);
   }
 };
-const block = Object.assign((name, ...rest) => runBody(name, rest.find((x) => typeof x === "function")), {
+const block = Object.assign((name, ...rest) => {
+  const outside = hidesPackageJson;
+  runBody(name, rest.find((x) => typeof x === "function"));
+  // `afterAll` does not run here, and its mocks end with the block
+  hidesPackageJson = outside;
+}, {
   only: (name, body) => runBody(name, body),
   skip: () => {},
   todo: () => {},
@@ -215,10 +308,22 @@ const vi = new Proxy(function () {}, {
   get: (_, key) => (key === "mock" ? mockModule : key === "then" ? undefined : anything),
   apply: () => anything,
 });
+/** A `jest` that only knows the one spy that changes what a recorded case sees. */
+const jest = new Proxy(function () {}, {
+  get: (_, key) => {
+    if (key === "then") return undefined;
+    if (key !== "spyOn") return anything;
+    return (target, method) => {
+      if (target !== fs || method !== "existsSync") return anything;
+      return { mockImplementation: (exists) => (hidesPackageJson = !exists(path.join(__dirname, "package.json"))) };
+    };
+  },
+  apply: () => anything,
+});
 const testTools = {
   describe: block, it: block, test: block, suite: block, context: block, specify: block,
   before: hook, beforeAll: hook, beforeEach: hook, after: () => {}, afterAll: () => {}, afterEach: () => {},
-  expect: anything, vi, jest: anything, mock: anything,
+  expect: anything, vi, jest, mock: anything,
 };
 Object.assign(globalThis, testTools);
 

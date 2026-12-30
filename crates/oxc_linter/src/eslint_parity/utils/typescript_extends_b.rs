@@ -1167,32 +1167,6 @@ fn check_pattern(
     }
 }
 
-/// Span of the identifier of a binding in ESTree, where it reaches to the end of its type
-/// annotation or its `?`.
-///
-/// @param `node` - The `BindingIdentifier`.
-pub fn binding_span(node: NodeId, ctx: &LintContext) -> Span {
-    let identifier = ctx.nodes().get_node(node);
-    let span = identifier.span();
-    let end = match ctx.nodes().parent_kind(node) {
-        AstKind::VariableDeclarator(declarator) if declarator.id.span() == span => {
-            declarator.type_annotation.as_ref().map(|it| it.span.end)
-        }
-        AstKind::CatchParameter(parameter) => {
-            parameter.type_annotation.as_ref().map(|it| it.span.end)
-        }
-        AstKind::FormalParameter(parameter) if parameter.pattern.span() == span => {
-            if parameter.initializer.is_some() {
-                parameter.type_annotation.as_ref().map(|it| it.span.end)
-            } else {
-                Some(parameter.span.end)
-            }
-        }
-        _ => None,
-    };
-    Span::new(span.start, end.unwrap_or(span.end))
-}
-
 /// One declaration of a name, as `no-redeclare` counts them.
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Declared {
@@ -1259,7 +1233,7 @@ pub fn check_redeclarations<'a>(
             declarations.extend(
                 syntax(identifiers)
                     .into_iter()
-                    .map(|identifier| (Declared::Syntax, binding_span(identifier.node, ctx))),
+                    .map(|identifier| (Declared::Syntax, identifier.span)),
             );
             let Some(((first, _), extra)) = declarations.split_first() else { continue };
             for (kind, span) in extra {

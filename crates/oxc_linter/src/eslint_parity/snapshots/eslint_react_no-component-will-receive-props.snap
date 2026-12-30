@@ -1,6 +1,7 @@
 ---
 source: crates/oxc_linter/src/eslint_parity/tests.rs
 ---
+1:108-1:153 [Deprecated] Use 'UNSAFE_componentWillReceiveProps' instead.
 5:3-5:33 [Deprecated] Use 'UNSAFE_componentWillReceiveProps' instead.
 5:3-5:33 [Deprecated] Use 'UNSAFE_componentWillReceiveProps' instead.
 5:3-5:33 [Deprecated] Use 'UNSAFE_componentWillReceiveProps' instead.
