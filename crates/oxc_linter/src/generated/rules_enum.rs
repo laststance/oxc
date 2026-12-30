@@ -13,6 +13,7 @@ pub use crate::eslint_parity::rules::browser_security::no_credentials_in_query_p
 pub use crate::eslint_parity::rules::browser_security::no_invalid_sri_integrity::NoInvalidSriIntegrity as EslintParityBrowserSecurityNoInvalidSriIntegrity;
 pub use crate::eslint_parity::rules::browser_security::no_password_in_url::NoPasswordInUrl as EslintParityBrowserSecurityNoPasswordInUrl;
 pub use crate::eslint_parity::rules::browser_security::no_sensitive_cookie_js::NoSensitiveCookieJs as EslintParityBrowserSecurityNoSensitiveCookieJs;
+pub use crate::eslint_parity::rules::browser_security::no_sensitive_data_in_cache::NoSensitiveDataInCache as EslintParityBrowserSecurityNoSensitiveDataInCache;
 pub use crate::eslint_parity::rules::browser_security::require_cookie_secure_attrs::RequireCookieSecureAttrs as EslintParityBrowserSecurityRequireCookieSecureAttrs;
 pub use crate::eslint_parity::rules::browser_security::require_subresource_integrity::RequireSubresourceIntegrity as EslintParityBrowserSecurityRequireSubresourceIntegrity;
 pub use crate::eslint_parity::rules::browser_security::require_url_validation::RequireUrlValidation as EslintParityBrowserSecurityRequireUrlValidation;
@@ -1830,6 +1831,9 @@ pub enum RuleEnum {
     ),
     EslintParityBrowserSecurityNoPasswordInUrl(EslintParityBrowserSecurityNoPasswordInUrl),
     EslintParityBrowserSecurityNoSensitiveCookieJs(EslintParityBrowserSecurityNoSensitiveCookieJs),
+    EslintParityBrowserSecurityNoSensitiveDataInCache(
+        EslintParityBrowserSecurityNoSensitiveDataInCache,
+    ),
     EslintParityBrowserSecurityRequireCookieSecureAttrs(
         EslintParityBrowserSecurityRequireCookieSecureAttrs,
     ),
@@ -2737,12 +2741,13 @@ const ESLINT_PARITY_BROWSER_SECURITY_NO_CREDENTIALS_IN_QUERY_PARAMS_ID: usize = 
 const ESLINT_PARITY_BROWSER_SECURITY_NO_INVALID_SRI_INTEGRITY_ID: usize = 892usize;
 const ESLINT_PARITY_BROWSER_SECURITY_NO_PASSWORD_IN_URL_ID: usize = 893usize;
 const ESLINT_PARITY_BROWSER_SECURITY_NO_SENSITIVE_COOKIE_JS_ID: usize = 894usize;
-const ESLINT_PARITY_BROWSER_SECURITY_REQUIRE_COOKIE_SECURE_ATTRS_ID: usize = 895usize;
-const ESLINT_PARITY_BROWSER_SECURITY_REQUIRE_SUBRESOURCE_INTEGRITY_ID: usize = 896usize;
-const ESLINT_PARITY_BROWSER_SECURITY_REQUIRE_URL_VALIDATION_ID: usize = 897usize;
-const ESLINT_PARITY_ESLINT_NO_DEBUGGER_ID: usize = 898usize;
-const ESLINT_PARITY_ESLINT_REST_SPREAD_SPACING_ID: usize = 899usize;
-static RULE_NAMES: [&str; 900usize] = [
+const ESLINT_PARITY_BROWSER_SECURITY_NO_SENSITIVE_DATA_IN_CACHE_ID: usize = 895usize;
+const ESLINT_PARITY_BROWSER_SECURITY_REQUIRE_COOKIE_SECURE_ATTRS_ID: usize = 896usize;
+const ESLINT_PARITY_BROWSER_SECURITY_REQUIRE_SUBRESOURCE_INTEGRITY_ID: usize = 897usize;
+const ESLINT_PARITY_BROWSER_SECURITY_REQUIRE_URL_VALIDATION_ID: usize = 898usize;
+const ESLINT_PARITY_ESLINT_NO_DEBUGGER_ID: usize = 899usize;
+const ESLINT_PARITY_ESLINT_REST_SPREAD_SPACING_ID: usize = 900usize;
+static RULE_NAMES: [&str; 901usize] = [
     ImportConsistentTypeSpecifierStyle::NAME,
     ImportDefault::NAME,
     ImportExport::NAME,
@@ -3638,6 +3643,7 @@ static RULE_NAMES: [&str; 900usize] = [
     EslintParityBrowserSecurityNoInvalidSriIntegrity::NAME,
     EslintParityBrowserSecurityNoPasswordInUrl::NAME,
     EslintParityBrowserSecurityNoSensitiveCookieJs::NAME,
+    EslintParityBrowserSecurityNoSensitiveDataInCache::NAME,
     EslintParityBrowserSecurityRequireCookieSecureAttrs::NAME,
     EslintParityBrowserSecurityRequireSubresourceIntegrity::NAME,
     EslintParityBrowserSecurityRequireUrlValidation::NAME,
@@ -4695,6 +4701,9 @@ impl RuleEnum {
             }
             Self::EslintParityBrowserSecurityNoSensitiveCookieJs(_) => {
                 ESLINT_PARITY_BROWSER_SECURITY_NO_SENSITIVE_COOKIE_JS_ID
+            }
+            Self::EslintParityBrowserSecurityNoSensitiveDataInCache(_) => {
+                ESLINT_PARITY_BROWSER_SECURITY_NO_SENSITIVE_DATA_IN_CACHE_ID
             }
             Self::EslintParityBrowserSecurityRequireCookieSecureAttrs(_) => {
                 ESLINT_PARITY_BROWSER_SECURITY_REQUIRE_COOKIE_SECURE_ATTRS_ID
@@ -5813,6 +5822,9 @@ impl RuleEnum {
             Self::EslintParityBrowserSecurityNoSensitiveCookieJs(_) => {
                 EslintParityBrowserSecurityNoSensitiveCookieJs::CATEGORY
             }
+            Self::EslintParityBrowserSecurityNoSensitiveDataInCache(_) => {
+                EslintParityBrowserSecurityNoSensitiveDataInCache::CATEGORY
+            }
             Self::EslintParityBrowserSecurityRequireCookieSecureAttrs(_) => {
                 EslintParityBrowserSecurityRequireCookieSecureAttrs::CATEGORY
             }
@@ -6859,6 +6871,9 @@ impl RuleEnum {
             }
             Self::EslintParityBrowserSecurityNoSensitiveCookieJs(_) => {
                 EslintParityBrowserSecurityNoSensitiveCookieJs::FIX
+            }
+            Self::EslintParityBrowserSecurityNoSensitiveDataInCache(_) => {
+                EslintParityBrowserSecurityNoSensitiveDataInCache::FIX
             }
             Self::EslintParityBrowserSecurityRequireCookieSecureAttrs(_) => {
                 EslintParityBrowserSecurityRequireCookieSecureAttrs::FIX
@@ -8202,6 +8217,9 @@ impl RuleEnum {
             }
             Self::EslintParityBrowserSecurityNoSensitiveCookieJs(_) => {
                 EslintParityBrowserSecurityNoSensitiveCookieJs::documentation()
+            }
+            Self::EslintParityBrowserSecurityNoSensitiveDataInCache(_) => {
+                EslintParityBrowserSecurityNoSensitiveDataInCache::documentation()
             }
             Self::EslintParityBrowserSecurityRequireCookieSecureAttrs(_) => {
                 EslintParityBrowserSecurityRequireCookieSecureAttrs::documentation()
@@ -10811,6 +10829,11 @@ impl RuleEnum {
                 EslintParityBrowserSecurityNoSensitiveCookieJs::config_schema(generator)
                     .or_else(|| EslintParityBrowserSecurityNoSensitiveCookieJs::schema(generator))
             }
+            Self::EslintParityBrowserSecurityNoSensitiveDataInCache(_) => {
+                EslintParityBrowserSecurityNoSensitiveDataInCache::config_schema(generator).or_else(
+                    || EslintParityBrowserSecurityNoSensitiveDataInCache::schema(generator),
+                )
+            }
             Self::EslintParityBrowserSecurityRequireCookieSecureAttrs(_) => {
                 EslintParityBrowserSecurityRequireCookieSecureAttrs::config_schema(generator)
                     .or_else(|| {
@@ -11745,6 +11768,9 @@ impl RuleEnum {
             }
             Self::EslintParityBrowserSecurityNoSensitiveCookieJs(_) => {
                 EslintParityBrowserSecurityNoSensitiveCookieJs::PLUGIN
+            }
+            Self::EslintParityBrowserSecurityNoSensitiveDataInCache(_) => {
+                EslintParityBrowserSecurityNoSensitiveDataInCache::PLUGIN
             }
             Self::EslintParityBrowserSecurityRequireCookieSecureAttrs(_) => {
                 EslintParityBrowserSecurityRequireCookieSecureAttrs::PLUGIN
@@ -12895,6 +12921,11 @@ impl RuleEnum {
                     EslintParityBrowserSecurityNoSensitiveCookieJs::from_configuration(value)?,
                 ))
             }
+            Self::EslintParityBrowserSecurityNoSensitiveDataInCache(_) => {
+                Ok(Self::EslintParityBrowserSecurityNoSensitiveDataInCache(
+                    EslintParityBrowserSecurityNoSensitiveDataInCache::from_configuration(value)?,
+                ))
+            }
             Self::EslintParityBrowserSecurityRequireCookieSecureAttrs(_) => {
                 Ok(Self::EslintParityBrowserSecurityRequireCookieSecureAttrs(
                     EslintParityBrowserSecurityRequireCookieSecureAttrs::from_configuration(value)?,
@@ -13847,6 +13878,7 @@ impl RuleEnum {
             Self::EslintParityBrowserSecurityNoInvalidSriIntegrity(rule) => rule.run(node, ctx),
             Self::EslintParityBrowserSecurityNoPasswordInUrl(rule) => rule.run(node, ctx),
             Self::EslintParityBrowserSecurityNoSensitiveCookieJs(rule) => rule.run(node, ctx),
+            Self::EslintParityBrowserSecurityNoSensitiveDataInCache(rule) => rule.run(node, ctx),
             Self::EslintParityBrowserSecurityRequireCookieSecureAttrs(rule) => rule.run(node, ctx),
             Self::EslintParityBrowserSecurityRequireSubresourceIntegrity(rule) => {
                 rule.run(node, ctx)
@@ -14766,6 +14798,7 @@ impl RuleEnum {
             Self::EslintParityBrowserSecurityNoInvalidSriIntegrity(rule) => rule.run_once(ctx),
             Self::EslintParityBrowserSecurityNoPasswordInUrl(rule) => rule.run_once(ctx),
             Self::EslintParityBrowserSecurityNoSensitiveCookieJs(rule) => rule.run_once(ctx),
+            Self::EslintParityBrowserSecurityNoSensitiveDataInCache(rule) => rule.run_once(ctx),
             Self::EslintParityBrowserSecurityRequireCookieSecureAttrs(rule) => rule.run_once(ctx),
             Self::EslintParityBrowserSecurityRequireSubresourceIntegrity(rule) => {
                 rule.run_once(ctx)
@@ -15685,6 +15718,7 @@ impl RuleEnum {
             Self::EslintParityBrowserSecurityNoInvalidSriIntegrity(rule) => rule.should_run(ctx),
             Self::EslintParityBrowserSecurityNoPasswordInUrl(rule) => rule.should_run(ctx),
             Self::EslintParityBrowserSecurityNoSensitiveCookieJs(rule) => rule.should_run(ctx),
+            Self::EslintParityBrowserSecurityNoSensitiveDataInCache(rule) => rule.should_run(ctx),
             Self::EslintParityBrowserSecurityRequireCookieSecureAttrs(rule) => rule.should_run(ctx),
             Self::EslintParityBrowserSecurityRequireSubresourceIntegrity(rule) => {
                 rule.should_run(ctx)
@@ -16749,6 +16783,9 @@ impl RuleEnum {
             }
             Self::EslintParityBrowserSecurityNoSensitiveCookieJs(_) => {
                 EslintParityBrowserSecurityNoSensitiveCookieJs::FLAGS
+            }
+            Self::EslintParityBrowserSecurityNoSensitiveDataInCache(_) => {
+                EslintParityBrowserSecurityNoSensitiveDataInCache::FLAGS
             }
             Self::EslintParityBrowserSecurityRequireCookieSecureAttrs(_) => {
                 EslintParityBrowserSecurityRequireCookieSecureAttrs::FLAGS
@@ -17873,6 +17910,9 @@ impl RuleEnum {
             Self::EslintParityBrowserSecurityNoSensitiveCookieJs(_) => {
                 EslintParityBrowserSecurityNoSensitiveCookieJs::VERSION
             }
+            Self::EslintParityBrowserSecurityNoSensitiveDataInCache(_) => {
+                EslintParityBrowserSecurityNoSensitiveDataInCache::VERSION
+            }
             Self::EslintParityBrowserSecurityRequireCookieSecureAttrs(_) => {
                 EslintParityBrowserSecurityRequireCookieSecureAttrs::VERSION
             }
@@ -18925,6 +18965,9 @@ impl RuleEnum {
             Self::EslintParityBrowserSecurityNoSensitiveCookieJs(_) => {
                 EslintParityBrowserSecurityNoSensitiveCookieJs::INFO
             }
+            Self::EslintParityBrowserSecurityNoSensitiveDataInCache(_) => {
+                EslintParityBrowserSecurityNoSensitiveDataInCache::INFO
+            }
             Self::EslintParityBrowserSecurityRequireCookieSecureAttrs(_) => {
                 EslintParityBrowserSecurityRequireCookieSecureAttrs::INFO
             }
@@ -19842,6 +19885,7 @@ impl RuleEnum {
             Self::EslintParityBrowserSecurityNoInvalidSriIntegrity(rule) => rule.types_info(),
             Self::EslintParityBrowserSecurityNoPasswordInUrl(rule) => rule.types_info(),
             Self::EslintParityBrowserSecurityNoSensitiveCookieJs(rule) => rule.types_info(),
+            Self::EslintParityBrowserSecurityNoSensitiveDataInCache(rule) => rule.types_info(),
             Self::EslintParityBrowserSecurityRequireCookieSecureAttrs(rule) => rule.types_info(),
             Self::EslintParityBrowserSecurityRequireSubresourceIntegrity(rule) => rule.types_info(),
             Self::EslintParityBrowserSecurityRequireUrlValidation(rule) => rule.types_info(),
@@ -20746,6 +20790,7 @@ impl RuleEnum {
             Self::EslintParityBrowserSecurityNoInvalidSriIntegrity(rule) => rule.run_info(),
             Self::EslintParityBrowserSecurityNoPasswordInUrl(rule) => rule.run_info(),
             Self::EslintParityBrowserSecurityNoSensitiveCookieJs(rule) => rule.run_info(),
+            Self::EslintParityBrowserSecurityNoSensitiveDataInCache(rule) => rule.run_info(),
             Self::EslintParityBrowserSecurityRequireCookieSecureAttrs(rule) => rule.run_info(),
             Self::EslintParityBrowserSecurityRequireSubresourceIntegrity(rule) => rule.run_info(),
             Self::EslintParityBrowserSecurityRequireUrlValidation(rule) => rule.run_info(),
@@ -21811,6 +21856,9 @@ pub static ESLINT_PARITY_RULES: std::sync::LazyLock<Vec<RuleEnum>> =
             ),
             RuleEnum::EslintParityBrowserSecurityNoSensitiveCookieJs(
                 EslintParityBrowserSecurityNoSensitiveCookieJs::default(),
+            ),
+            RuleEnum::EslintParityBrowserSecurityNoSensitiveDataInCache(
+                EslintParityBrowserSecurityNoSensitiveDataInCache::default(),
             ),
             RuleEnum::EslintParityBrowserSecurityRequireCookieSecureAttrs(
                 EslintParityBrowserSecurityRequireCookieSecureAttrs::default(),
