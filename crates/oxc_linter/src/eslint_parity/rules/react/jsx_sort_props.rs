@@ -16,7 +16,7 @@ use oxc_span::{GetSpan, Span};
 use crate::{
     AstNode,
     context::LintContext,
-    eslint_parity::{SourceCode, utils::react_jsx::is_after_in_utf16},
+    eslint_parity::{SourceCode, utils::react::compare_utf16},
     rule::{DefaultRuleConfig, Rule},
 };
 
@@ -306,7 +306,7 @@ impl Config {
             } else if a.name == b.name {
                 Ordering::Equal
             } else if locale == "auto" {
-                a.name.encode_utf16().cmp(b.name.encode_utf16())
+                compare_utf16(&a.name, &b.name)
             } else {
                 locale_compare(&a.name, &b.name, locale)
             }
@@ -563,7 +563,7 @@ impl Rule for JsxSortProps {
                 && if config.ignore_case || locale != "auto" {
                     locale_compare(&previous_name, &name, locale) == Ordering::Greater
                 } else {
-                    is_after_in_utf16(&previous_name, &name)
+                    compare_utf16(&previous_name, &name).is_gt()
                 };
             if out_of_order {
                 report(decl, "Props should be sorted alphabetically");

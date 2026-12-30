@@ -91,13 +91,6 @@ pub fn line_start(source_code: &SourceCode, offset: u32) -> u32 {
     source_code.line_starts()[source_code.line_of(offset)]
 }
 
-/// Compares two strings the way `>` does in JavaScript, by UTF-16 units.
-///
-/// The sorting rules call it.
-pub fn is_after_in_utf16(a: &str, b: &str) -> bool {
-    a.encode_utf16().gt(b.encode_utf16())
-}
-
 /// `variableUtil.getVariableFromContext`: a variable by name in the scopes around a node. On the
 /// way up it also looks into the first child scope, and into the first child of that one.
 ///
