@@ -259,6 +259,7 @@ pub(crate) mod react {
     pub mod no_redundant_should_component_update;
     pub mod no_set_state;
     pub mod no_this_in_sfc;
+    pub mod no_unstable_nested_components;
     pub mod no_will_update_set_state;
     pub mod prefer_es6_class;
     pub mod prefer_stateless_function;
