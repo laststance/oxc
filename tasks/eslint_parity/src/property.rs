@@ -330,7 +330,8 @@ fn main() {
                     cases: cases.div_ceil(u32::try_from(threads).unwrap()),
                     failure_persistence: None,
                     max_shrink_iters: 3000,
-                    rng_seed: RngSeed::Fixed(rng_seed + thread as u64),
+                    // Seeds that follow each other must not share a thread's stream
+                    rng_seed: RngSeed::Fixed(rng_seed * 1000 + thread as u64),
                     ..Config::default()
                 });
                 let input = (any::<Index>(), any::<Index>(), vec(change(), 0..6));
