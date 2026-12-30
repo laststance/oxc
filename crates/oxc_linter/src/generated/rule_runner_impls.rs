@@ -7375,6 +7375,11 @@ impl RuleRunner for crate::eslint_parity::rules::import::named::Named {
     const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::RunOnce;
 }
 
+impl RuleRunner for crate::eslint_parity::rules::import::namespace::Namespace {
+    const NODE_TYPES: Option<&AstTypesBitset> = None;
+    const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::RunOnce;
+}
+
 impl RuleRunner for crate::eslint_parity::rules::import::no_deprecated::NoDeprecated {
     const NODE_TYPES: Option<&AstTypesBitset> = None;
     const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::RunOnce;
@@ -7491,6 +7496,11 @@ impl RuleRunner for crate::eslint_parity::rules::import_x::max_dependencies::Max
 }
 
 impl RuleRunner for crate::eslint_parity::rules::import_x::named::Named {
+    const NODE_TYPES: Option<&AstTypesBitset> = None;
+    const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::RunOnce;
+}
+
+impl RuleRunner for crate::eslint_parity::rules::import_x::namespace::Namespace {
     const NODE_TYPES: Option<&AstTypesBitset> = None;
     const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::RunOnce;
 }

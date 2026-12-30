@@ -254,6 +254,7 @@ pub(crate) mod import {
     pub mod group_exports;
     pub mod max_dependencies;
     pub mod named;
+    pub mod namespace;
     pub mod no_deprecated;
     pub mod no_import_module_exports;
     pub mod no_internal_modules;
@@ -278,6 +279,7 @@ pub(crate) mod import_x {
     pub mod group_exports;
     pub mod max_dependencies;
     pub mod named;
+    pub mod namespace;
     pub mod no_deprecated;
     pub mod no_import_module_exports;
     pub mod no_internal_modules;
