@@ -6,8 +6,8 @@ use oxc_ast::{
     AstKind,
     ast::{
         BindingPattern, ClassElement, ClassType, Declaration, ExportDefaultDeclarationKind,
-        Function, MethodDefinitionKind, PropertyKey, Statement, TSMethodSignatureKind, TSSignature,
-        TSThisParameter, TSType, TSTypeAnnotation, TSTypeName, TSTypeParameter,
+        Expression, Function, MethodDefinitionKind, PropertyKey, Statement, TSMethodSignatureKind,
+        TSSignature, TSThisParameter, TSType, TSTypeAnnotation, TSTypeName, TSTypeParameter,
         TSTypeParameterDeclaration,
     },
 };
@@ -275,6 +275,14 @@ fn member_key(key: &PropertyKey, is_static: bool, ctx: &LintContext) -> String {
         PropertyKey::PrivateIdentifier(id) => format!("private_identifier_{}", id.name),
         PropertyKey::StaticIdentifier(id) => format!("identifier_{}", id.name),
         PropertyKey::Identifier(id) => format!("identifier_{}", id.name),
+        // ESTree keeps no parentheses around a computed key
+        PropertyKey::ParenthesizedExpression(parenthesized) => {
+            match parenthesized.expression.without_parentheses() {
+                Expression::Identifier(id) => format!("identifier_{}", id.name),
+                literal if literal.is_literal() => ctx.source_range(literal.span()).to_string(),
+                _ => "undefined".to_string(),
+            }
+        }
         PropertyKey::StringLiteral(_)
         | PropertyKey::StaticStringLiteral(_)
         | PropertyKey::NumericLiteral(_)
