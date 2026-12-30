@@ -1,0 +1,69 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+1:22-1:35 Unexpected console statement. Only these console methods are allowed: info, log.
+2:1-2:12 Unexpected console statement.
+1:1-1:13 Unexpected console statement. Only these console methods are allowed: warn, error, log.
+1:1-1:13 Unexpected console statement.
+1:1-1:12 Unexpected console statement.
+1:20-1:33 Unexpected console statement. Only these console methods are allowed: log.
+1:1-1:13 Unexpected console statement.
+1:1-1:14 Unexpected console statement. Only these console methods are allowed: warn, info, log.
+1:22-1:33 Unexpected console statement.
+1:20-1:32 Unexpected console statement. Only these console methods are allowed: log, error, warn.
+1:5-1:17 Unexpected console statement. Only these console methods are allowed: log.
+1:10-1:22 Unexpected console statement. Only these console methods are allowed: warn.
+1:8-1:19 Unexpected console statement. Only these console methods are allowed: warn, error.
+1:1-1:11 Unexpected console statement.
+2:1-2:12 Unexpected console statement.
+1:22-1:33 Unexpected console statement.
+1:1-1:12 Unexpected console statement. Only these console methods are allowed: warn.
+1:17-1:29 Unexpected console statement. Only these console methods are allowed: warn.
+1:33-1:44 Unexpected console statement. Only these console methods are allowed: warn.
+1:51-1:62 Unexpected console statement. Only these console methods are allowed: warn.
+1:67-1:81 Unexpected console statement. Only these console methods are allowed: warn.
+1:85-1:95 Unexpected console statement. Only these console methods are allowed: warn.
+1:99-1:110 Unexpected console statement. Only these console methods are allowed: warn.
+1:138-1:149 Unexpected console statement. Only these console methods are allowed: warn.
+1:161-1:172 Unexpected console statement. Only these console methods are allowed: warn.
+1:198-1:209 Unexpected console statement. Only these console methods are allowed: warn.
+1:240-1:251 Unexpected console statement. Only these console methods are allowed: warn.
+1:266-1:276 Unexpected console statement. Only these console methods are allowed: warn.
+1:287-1:298 Unexpected console statement. Only these console methods are allowed: warn.
+1:304-1:315 Unexpected console statement. Only these console methods are allowed: warn.
+1:336-1:347 Unexpected console statement. Only these console methods are allowed: warn.
+1:364-1:373 Unexpected console statement. Only these console methods are allowed: warn.
+1:412-1:423 Unexpected console statement. Only these console methods are allowed: warn.
+1:427-1:438 Unexpected console statement. Only these console methods are allowed: warn.
+1:21-1:30 Unexpected console statement.
+1:93-1:104 Unexpected console statement.
+1:166-1:175 Unexpected console statement.
+1:5-1:16 Unexpected console statement.
+1:10-1:21 Unexpected console statement. Only these console methods are allowed: warn, error.
+1:22-1:33 Unexpected console statement. Only these console methods are allowed: error.
+1:1-1:12 Unexpected console statement. Only these console methods are allowed: warn, info.
+1:20-1:32 Unexpected console statement.
+1:1-1:13 Unexpected console statement.
+1:1-1:13 Unexpected console statement. Only these console methods are allowed: error.
+2:1-2:12 Unexpected console statement.
+5:1-5:12 Unexpected console statement.
+8:1-8:12 Unexpected console statement.
+11:1-11:12 Unexpected console statement.
+14:1-14:12 Unexpected console statement.
+16:1-16:12 Unexpected console statement.
+19:1-19:12 Unexpected console statement.
+22:16-22:27 Unexpected console statement.
+24:11-24:22 Unexpected console statement.
+1:1-1:12 Unexpected console statement.
+1:1-1:14 Unexpected console statement.
+1:10-1:22 Unexpected console statement.
+1:1-1:12 Unexpected console statement. Only these console methods are allowed: error.
+1:8-1:20 Unexpected console statement. Only these console methods are allowed: warn.
+2:1-2:12 Unexpected console statement.
+1:1-1:17 Unexpected console statement.
+1:1-1:13 Unexpected console statement. Only these console methods are allowed: info, log.
+1:8-1:20 Unexpected console statement.
+2:1-2:12 Unexpected console statement.
+1:1-1:14 Unexpected console statement. Only these console methods are allowed: warn.
+1:1-1:13 Unexpected console statement. Only these console methods are allowed: log.
+1:5-1:17 Unexpected console statement. Only these console methods are allowed: warn, error.

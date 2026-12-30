@@ -1,5 +1,7 @@
 //! Helpers that several ESLint core parity rules share.
 
+use std::borrow::Cow;
+
 use oxc_ast::{AstKind, ast::FunctionType};
 use oxc_parser::Kind;
 use oxc_semantic::NodeId;
@@ -8,11 +10,12 @@ use oxc_span::{GetSpan, Span};
 use crate::{
     AstNode,
     context::LintContext,
+    eslint_parity::SourceCode,
     eslint_parity::utils::{
         eslint_blocks::is_keyword_token,
         estree::nodes_at,
         estree_nodes::parent,
-        scope_manager::{ScopeIndex, ScopeManager},
+        scope_manager::{Reference, ScopeIndex, ScopeManager, VariableIndex},
     },
 };
 
@@ -169,4 +172,71 @@ fn is_in_type(node: &AstNode, ctx: &LintContext) -> bool {
         };
         annotation.span().contains_inclusive(span)
     })
+}
+
+/// `astUtils.getModifyingReferences`: the writes that change a variable after its declaration.
+///
+/// The `no-*-assign` rules report each of them.
+pub fn modifying_references<'m, 'a>(
+    scopes: &'m ScopeManager<'a>,
+    variable: VariableIndex,
+) -> impl Iterator<Item = &'m Reference<'a>> {
+    // `[a = 1] = []` writes twice to one identifier
+    let mut previous = None;
+    scopes.variables[variable].references.iter().filter_map(move |index| {
+        let reference = &scopes.references[*index];
+        let node = reference.identifier.node;
+        let is_new = previous.replace(node) != Some(node);
+        (is_new && reference.is_write && !reference.is_init).then_some(reference)
+    })
+}
+
+/// `astUtils.equalTokens`: whether two ranges hold the same tokens. Spaces and comments can differ.
+pub fn equal_tokens(source_code: &SourceCode, left: Span, right: Span) -> bool {
+    let left = source_code.tokens_in(left);
+    let right = source_code.tokens_in(right);
+    left.len() == right.len()
+        && left.iter().zip(right).all(|(left, right)| {
+            left.kind() == right.kind() && {
+                let (left, right) = (source_code.value(left), source_code.value(right));
+                // A string keeps its quotes and escapes, a name does not
+                left == right || unescape_name(left) == unescape_name(right)
+            }
+        })
+}
+
+/// A name as espree gives it, where `\u0061` is `a`. Other tokens keep their text.
+fn unescape_name(text: &str) -> Cow<'_, str> {
+    let is_name = text
+        .starts_with(|c: char| c == '\\' || c == '#' || c.is_alphabetic() || c == '_' || c == '$');
+    if !is_name || !text.contains('\\') {
+        return Cow::Borrowed(text);
+    }
+    let mut name = String::with_capacity(text.len());
+    let mut rest = text;
+    while let Some((before, escape)) = rest.split_once("\\u") {
+        name.push_str(before);
+        let (digits, after) = match escape.strip_prefix('{').and_then(|e| e.split_once('}')) {
+            Some(braced) => braced,
+            None => escape.split_at(escape.len().min(4)),
+        };
+        name.extend(u32::from_str_radix(digits, 16).ok().and_then(char::from_u32));
+        rest = after;
+    }
+    name.push_str(rest);
+    Cow::Owned(name)
+}
+
+/// Whether a statement stands where a list of statements can, `STATEMENT_LIST_PARENTS`.
+///
+/// Only there a fix can remove it or add one next to it.
+pub fn is_in_statement_list(statement: NodeId, ctx: &LintContext) -> bool {
+    match ctx.nodes().parent_kind(statement) {
+        AstKind::Program(_)
+        | AstKind::BlockStatement(_)
+        | AstKind::StaticBlock(_)
+        | AstKind::SwitchCase(_) => true,
+        AstKind::FunctionBody(_) => !is_arrow_body_statement(statement, ctx),
+        _ => false,
+    }
 }
