@@ -320,6 +320,43 @@ pub(crate) mod nextjs {
 }
 pub(crate) mod react {
     pub mod exhaustive_deps;
+    pub mod jsx_boolean_value;
+    pub mod jsx_child_element_spacing;
+    pub mod jsx_closing_bracket_location;
+    pub mod jsx_closing_tag_location;
+    pub mod jsx_curly_brace_presence;
+    pub mod jsx_curly_newline;
+    pub mod jsx_curly_spacing;
+    pub mod jsx_equals_spacing;
+    pub mod jsx_filename_extension;
+    pub mod jsx_first_prop_new_line;
+    pub mod jsx_fragments;
+    pub mod jsx_handler_names;
+    pub mod jsx_indent;
+    pub mod jsx_indent_props;
+    pub mod jsx_key;
+    pub mod jsx_max_depth;
+    pub mod jsx_max_props_per_line;
+    pub mod jsx_newline;
+    pub mod jsx_no_bind;
+    pub mod jsx_no_duplicate_props;
+    pub mod jsx_no_leaked_render;
+    pub mod jsx_no_literals;
+    pub mod jsx_no_script_url;
+    pub mod jsx_no_target_blank;
+    pub mod jsx_no_undef;
+    pub mod jsx_no_useless_fragment;
+    pub mod jsx_one_expression_per_line;
+    pub mod jsx_pascal_case;
+    pub mod jsx_props_no_multi_spaces;
+    pub mod jsx_props_no_spread_multi;
+    pub mod jsx_sort_default_props;
+    pub mod jsx_sort_props;
+    pub mod jsx_space_before_closing;
+    pub mod jsx_tag_spacing;
+    pub mod jsx_uses_react;
+    pub mod jsx_uses_vars;
+    pub mod jsx_wrap_multilines;
     pub mod rules_of_hooks;
 }
 pub(crate) mod react_you_might_not_need_an_effect {

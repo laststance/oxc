@@ -1,0 +1,17 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+3:31-3:41 Spreading the same expression multiple times is forbidden
+3:25-3:35 Spreading the same expression multiple times is forbidden
+3:25-3:35 Spreading the same expression multiple times is forbidden
+3:36-3:46 Spreading the same expression multiple times is forbidden
+3:31-3:41 Spreading the same expression multiple times is forbidden
+3:25-3:35 Spreading the same expression multiple times is forbidden
+1:11-1:19 Spreading the same expression multiple times is forbidden
+1:38-1:44 Spreading the same expression multiple times is forbidden
+3:25-3:35 Spreading the same expression multiple times is forbidden
+3:36-3:46 Spreading the same expression multiple times is forbidden
+3:31-3:41 Spreading the same expression multiple times is forbidden
+3:25-3:35 Spreading the same expression multiple times is forbidden
+3:25-3:35 Spreading the same expression multiple times is forbidden
+3:36-3:46 Spreading the same expression multiple times is forbidden
