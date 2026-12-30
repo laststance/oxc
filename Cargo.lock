@@ -732,10 +732,12 @@ dependencies = [
  "oxc_linter",
  "oxc_parser",
  "oxc_span",
+ "proc-macro2",
  "proptest",
  "rayon",
  "serde",
  "serde_json",
+ "syn 3.0.5",
 ]
 
 [[package]]

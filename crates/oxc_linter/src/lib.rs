@@ -15,7 +15,9 @@ use std::{path::Path, rc::Rc, sync::Arc};
 use oxc_allocator::{Allocator, AllocatorPool};
 use oxc_ast::ast_kind::AST_TYPE_MAX;
 use oxc_data_structures::box_macros::boxed_array;
+use oxc_diagnostics::OxcDiagnostic;
 use oxc_semantic::{AstNode, Semantic};
+use oxc_span::SourceType;
 
 // JS plugins are only supported on 64-bit little-endian platforms
 #[cfg(all(target_pointer_width = "64", target_endian = "little"))]
@@ -36,13 +38,11 @@ use oxc_ast::ast::{Comment, CommentContent, CommentKind, Program};
 #[cfg(all(target_pointer_width = "64", target_endian = "little"))]
 use oxc_ast_visit::utf8_to_utf16::Utf8ToUtf16;
 #[cfg(all(target_pointer_width = "64", target_endian = "little"))]
-use oxc_diagnostics::OxcDiagnostic;
-#[cfg(all(target_pointer_width = "64", target_endian = "little"))]
 use oxc_estree_tokens::update_tokens_as_js;
 #[cfg(all(target_pointer_width = "64", target_endian = "little"))]
 use oxc_parser::{Source, Token};
 #[cfg(all(target_pointer_width = "64", target_endian = "little"))]
-use oxc_span::{SourceType, Span};
+use oxc_span::Span;
 
 #[cfg(all(target_pointer_width = "64", target_endian = "little"))]
 use crate::external_linter::GlobalsAndEnvs;
@@ -287,6 +287,8 @@ pub struct Linter {
     cwd: Option<Arc<Path>>,
     /// Cached because every file asks for it.
     needs_tokens: bool,
+    /// Cached for the same reason.
+    has_eslint_parity_rules: bool,
 }
 
 impl Linter {
@@ -296,7 +298,16 @@ impl Linter {
         external_linter: Option<ExternalLinter>,
     ) -> Self {
         let needs_tokens = external_linter.is_some() || config.needs_tokens();
-        Self { options, config, external_linter, workspace_uri: None, cwd: None, needs_tokens }
+        let has_eslint_parity_rules = config.has_rule(RuleEnum::is_eslint_parity);
+        Self {
+            options,
+            config,
+            external_linter,
+            workspace_uri: None,
+            cwd: None,
+            needs_tokens,
+            has_eslint_parity_rules,
+        }
     }
 
     #[must_use]
@@ -348,6 +359,19 @@ impl Linter {
     /// Whether the config sets `options.eslintParity`.
     pub(crate) fn eslint_parity(&self) -> bool {
         self.config.eslint_parity()
+    }
+
+    /// Whether rules run on a file in spite of these errors. Only `eslintParity` allows that, and
+    /// only where ESLint would lint the file too.
+    pub(crate) fn accepts_errors(&self, source_type: SourceType, errors: &[OxcDiagnostic]) -> bool {
+        self.eslint_parity()
+            && source_type.is_typescript()
+            && errors.iter().all(eslint_parity::is_accepted_by_typescript_eslint)
+    }
+
+    /// Whether a rule of the config reports what its ESLint original reports.
+    pub(crate) fn has_eslint_parity_rules(&self) -> bool {
+        self.has_eslint_parity_rules
     }
 
     /// Whether the parser has to collect tokens, for JS plugins or for a rule that reads them.
@@ -492,6 +516,8 @@ impl Linter {
                     diagnostics.truncate(current_diagnostic_index + optimized_diagnostics.len());
                 });
             }
+
+            ctx_host.drop_reports_of_used_variables();
 
             // If no next `<script>` block found, the complete file is finished linting
             if !ctx_host.next_sub_host() {

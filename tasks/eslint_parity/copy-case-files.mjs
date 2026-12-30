@@ -4,7 +4,7 @@
  * `node copy-case-files.mjs [package]`. Run it before `record-tests.mjs` when the version of an
  * original with `files` in `originals.json` changes. `record-tests.mjs` adds what tests write.
  */
-import { cpSync, mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { cpSync, mkdirSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { filesFolderOf } from "./case-files.mjs";
 
@@ -14,6 +14,9 @@ const only = process.argv[2];
 
 /** Large files that no rule test reads. */
 const UNUSED = /yarn-pnp\/(\.yarn|yarn\.lock)|\/\.npmrc$/;
+
+/** Test files that lie between the fixtures. The recorder runs them from the clone. */
+const TEST_FILES = { "@next/eslint-plugin-next": /\.test\.ts$/ };
 
 /**
  * Packages that the tests expect in `node_modules`, reduced to what a rule can see of them.
@@ -77,13 +80,14 @@ const LINKS = {
 
 for (const [name, { files }] of Object.entries(ORIGINALS)) {
   if (!files || (only && only !== name)) continue;
-  const clone = join(ROOT, "originals", name);
+  const clone = join(ROOT, "originals", name.replace("/", "__"));
   const folder = filesFolderOf(name);
   rmSync(folder, { recursive: true, force: true });
-  cpSync(join(clone, files), join(folder, files), { recursive: true, verbatimSymlinks: true, filter: (path) => !UNUSED.test(path) });
-  for (const file of ["LICENSE", "package.json"]) cpSync(join(clone, file), join(folder, file));
-  for (const [file, text] of Object.entries(REPLACED[name])) writeFileSync(join(folder, file), text);
-  for (const [module, contents] of Object.entries(PACKAGES[name])) {
+  cpSync(join(clone, files), join(folder, files), { recursive: true, verbatimSymlinks: true, filter: (path) => !UNUSED.test(path) && !TEST_FILES[name]?.test(path) });
+  // Not every repository spells the license file the same way
+  for (const file of readdirSync(clone).filter((entry) => /^(licen[sc]e|package\.json$)/i.test(entry))) cpSync(join(clone, file), join(folder, file));
+  for (const [file, text] of Object.entries(REPLACED[name] ?? {})) writeFileSync(join(folder, file), text);
+  for (const [module, contents] of Object.entries(PACKAGES[name] ?? {})) {
     const { "package.json": manifest = { main: "index.js" }, ...rest } = contents;
     for (const [file, text] of Object.entries({ "package.json": `${JSON.stringify({ name: module, version: "0.0.0", ...manifest }, null, 2)}\n`, ...rest })) {
       const path = join(folder, "node_modules", module, file);
@@ -91,7 +95,7 @@ for (const [name, { files }] of Object.entries(ORIGINALS)) {
       writeFileSync(path, text);
     }
   }
-  for (const [module, target] of Object.entries(LINKS[name])) {
+  for (const [module, target] of Object.entries(LINKS[name] ?? {})) {
     const path = join(folder, "node_modules", module);
     mkdirSync(dirname(path), { recursive: true });
     symlinkSync(relative(dirname(path), join(folder, target)), path);

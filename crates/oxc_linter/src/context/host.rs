@@ -87,6 +87,7 @@ impl<'a> ContextSubHost<'a> {
 
         let disable_directives = DisableDirectivesBuilder::new()
             .with_respect_eslint_disable_directives(options.respect_eslint_disable_directives)
+            .with_eslint_parity_rules(options.has_eslint_parity_rules)
             .build(semantic.source_text(), semantic.comments());
 
         Self {
@@ -200,6 +201,8 @@ pub struct ContextSubHostOptions<'a> {
     pub framework_options: FrameworkOptions,
     pub parser_tokens: ArenaBox<'a, [Token]>,
     pub respect_eslint_disable_directives: bool,
+    /// Whether the config has a rule that hides reports the way ESLint does.
+    pub has_eslint_parity_rules: bool,
 }
 
 impl Default for ContextSubHostOptions<'_> {
@@ -208,6 +211,7 @@ impl Default for ContextSubHostOptions<'_> {
             framework_options: FrameworkOptions::Default,
             parser_tokens: ArenaBox::new_empty_boxed_slice(),
             respect_eslint_disable_directives: true,
+            has_eslint_parity_rules: false,
         }
     }
 }
@@ -522,6 +526,28 @@ impl<'a> ContextHost<'a> {
             severity,
             Some((self.fix, self.source_text())),
         ));
+    }
+
+    /// Drops the `no-unused-vars` reports of variables that a rule marked as used.
+    ///
+    /// The linter calls it after all rules ran on a script block, so the order of the rules does
+    /// not matter. Upstream's `no-unused-vars` cannot be told about such variables itself.
+    pub(crate) fn drop_reports_of_used_variables(&self) {
+        let sub_host = self.current_sub_host();
+        let used = sub_host.eslint_parity.used_variables();
+        if used.is_empty() {
+            return;
+        }
+        let scoping = self.semantic().scoping();
+        // Its reports are labeled where the variable is declared
+        let declared_at: Vec<u32> = used
+            .iter()
+            .map(|symbol| scoping.symbol_span(*symbol).start + sub_host.source_text_offset)
+            .collect();
+        self.diagnostics.borrow_mut().retain(|message| {
+            message.error.code.number.as_deref() != Some("no-unused-vars")
+                || !declared_at.contains(&message.span.start)
+        });
     }
 
     /// Take ownership of all diagnostics collected during linting.
