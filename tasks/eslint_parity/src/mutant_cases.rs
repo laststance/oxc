@@ -44,7 +44,8 @@ fn main() {
     // A panic is one way to notice a mutant, so its text is of no use
     std::panic::set_hook(Box::new(|_| {}));
     for file in env::args().skip(1) {
-        let is_equal = std::panic::catch_unwind(|| check_recorded_cases(Path::new(&file), None).is_ok());
+        let is_equal =
+            std::panic::catch_unwind(|| check_recorded_cases(Path::new(&file), None).is_ok());
         if !is_equal.unwrap_or(false) {
             exit(1);
         }

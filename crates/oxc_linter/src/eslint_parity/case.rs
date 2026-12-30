@@ -427,6 +427,7 @@ pub fn lint_file(
         cross_module: false,
         eslint_parity: true,
         typed: None,
+        files: None,
     };
     let (mut messages, _) = lint_syntax(&case, path, config, plugins)?;
     messages.sort_by_key(|message| message.span.start);
@@ -601,8 +602,6 @@ fn lint_typed_with(
     let config = ConfigStore::new(base, configs, plugins);
     let options = LintOptions { fix: FixKind::All, ..LintOptions::default() };
     let run = if let Some(linter) = TypeAwareLinter::new(options, &config, &cwd) {
-        let lengths: FxHashMap<PathBuf, usize> =
-            sources.iter().map(|(path, code)| (path.clone(), code.len())).collect();
         // Rules declared with `types` run inside this process
         memory.extend(
             sources
@@ -612,7 +611,7 @@ fn lint_typed_with(
         let files = paths.iter().map(|(_, path)| path.to_string_lossy().to_string()).collect();
         linter.lint(files, memory, &cwd, default_lib.clone()).map(|output| {
             let found = output.messages.into_iter().flat_map(|(path, messages)| {
-                without_disabled(messages, directives.get(&path), lengths[&path])
+                without_disabled(messages, directives.get(&path))
                     .into_iter()
                     .map(|message| (Some(path.clone()), message))
                     .collect::<Vec<_>>()

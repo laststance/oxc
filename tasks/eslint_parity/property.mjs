@@ -24,6 +24,12 @@ const fileName = name.replace("/", "__");
 const seeds = readFileSync(join(ROOT, "out/expected", `${fileName}.jsonl`), "utf8").split("\n").filter(Boolean).map((line) => JSON.parse(line))
   // Huge programs make the search slow and add little
   .filter((testCase) => testCase.rule === rule && testCase.expected?.reports && !isFlow(testCase) && testCase.code.length < 4000)
+  // Most rules also run on TypeScript, but few of their tests do. The original says what is right there
+  .flatMap((testCase) => {
+    const { language } = testCase;
+    if (/\S/.test(language.parser ?? "") || testCase.filename || testCase.expected.typescript) return [testCase];
+    return [testCase, { ...testCase, language: { ...language, parser: "@typescript-eslint/parser" } }];
+  })
   .map((testCase) => {
     const { expected: _expected, ...original } = testCase;
     // `plain` is the path for a program that the original's own parser can read

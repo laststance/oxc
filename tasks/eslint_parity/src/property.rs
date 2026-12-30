@@ -30,8 +30,8 @@ use serde_json::{Value, json};
 
 use oxc_allocator::Allocator;
 use oxc_ast::ast::{
-    CallExpression, Expression, IdentifierReference, Program, Statement, StaticMemberExpression,
-    TSType, TSTypeName,
+    CallExpression, Expression, FormalParameter, IdentifierReference, Program, Statement,
+    StaticMemberExpression, TSType, TSTypeName, VariableDeclarator,
 };
 use oxc_ast_visit::{Visit, walk};
 use oxc_linter::eslint_parity::case::{Case, Outcome, RunsIn, lint, lint_typed, runs_in};
@@ -64,7 +64,7 @@ struct Change {
 }
 
 /// Kinds that every program gets, and how many more only make sense where types matter.
-const KINDS: u8 = 12;
+const KINDS: u8 = 13;
 const TYPED_KINDS: u8 = 4;
 
 fn change(kinds: u8) -> impl Strategy<Value = Change> {
@@ -88,6 +88,8 @@ struct Places {
     statements: Vec<Span>,
     names: BTreeSet<String>,
     types: Vec<Span>,
+    /// Behind a parameter or variable that has no type.
+    untyped: Vec<u32>,
 }
 
 impl<'a> Visit<'a> for Places {
@@ -108,6 +110,20 @@ impl<'a> Visit<'a> for Places {
             self.types.push(ty.span());
         }
         walk::walk_ts_type(self, ty);
+    }
+
+    fn visit_formal_parameter(&mut self, parameter: &FormalParameter<'a>) {
+        if parameter.type_annotation.is_none() && !parameter.optional {
+            self.untyped.push(parameter.pattern.span().end);
+        }
+        walk::walk_formal_parameter(self, parameter);
+    }
+
+    fn visit_variable_declarator(&mut self, declarator: &VariableDeclarator<'a>) {
+        if declarator.type_annotation.is_none() {
+            self.untyped.push(declarator.id.span().end);
+        }
+        walk::walk_variable_declarator(self, declarator);
     }
 
     fn visit_static_member_expression(&mut self, member: &StaticMemberExpression<'a>) {
@@ -153,7 +169,19 @@ fn find_places(code: &str, source_type: SourceType) -> Option<Places> {
     Some(places)
 }
 
-const FILLERS: [&str; 7] = [" ", "\n", "  ", "\t", "/* c */", " // c\n", "\n\n"];
+const FILLERS: [&str; 11] = [
+    " ",
+    "\n",
+    "  ",
+    "\t",
+    "/* c */",
+    " // c\n",
+    "\n\n",
+    "/* eslint-disable */",
+    "/* eslint-enable */",
+    "/* eslint-disable-line */",
+    "/* eslint-disable-next-line */",
+];
 
 fn replace(code: &str, span: Span, text: &str) -> String {
     format!("{}{text}{}", &code[..span.start as usize], &code[span.end as usize..])
@@ -227,8 +255,13 @@ fn apply(code: &str, places: &Places, change: &Change, others: &[Seed]) -> Optio
         // Removing and joining programs
         10 => replace(code, *pick(&places.statements, place)?, ""),
         11 => format!("{code}\n{}", pick(others, place)?.runner.code),
+        // A type where there was none. JavaScript files refuse it
+        12 => {
+            let text = [": any", ": string", "?: unknown", "?"];
+            replace(code, Span::empty(*pick(&places.untyped, place)?), choice.get(&text))
+        }
         // Another type. The places where a type is written and used stay the same
-        12 | 13 => {
+        13 | 14 => {
             let span = *pick(&places.types, place)?;
             let text = span.source_text(code);
             let changed = match choice.index(10) {
@@ -247,7 +280,7 @@ fn apply(code: &str, places: &Places, change: &Change, others: &[Seed]) -> Optio
             replace(code, span, &changed)
         }
         // Another value
-        14 => {
+        15 => {
             let span = *pick(&places.expressions, place)?;
             let text = span.source_text(code);
             let changed = match choice.index(8) {

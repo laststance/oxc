@@ -87,6 +87,7 @@ impl<'a> ContextSubHost<'a> {
 
         let disable_directives = DisableDirectivesBuilder::new()
             .with_respect_eslint_disable_directives(options.respect_eslint_disable_directives)
+            .with_eslint_parity_rules(options.has_eslint_parity_rules)
             .build(semantic.source_text(), semantic.comments());
 
         Self {
@@ -200,6 +201,8 @@ pub struct ContextSubHostOptions<'a> {
     pub framework_options: FrameworkOptions,
     pub parser_tokens: ArenaBox<'a, [Token]>,
     pub respect_eslint_disable_directives: bool,
+    /// Whether the config has a rule that hides reports the way ESLint does.
+    pub has_eslint_parity_rules: bool,
 }
 
 impl Default for ContextSubHostOptions<'_> {
@@ -208,6 +211,7 @@ impl Default for ContextSubHostOptions<'_> {
             framework_options: FrameworkOptions::Default,
             parser_tokens: ArenaBox::new_empty_boxed_slice(),
             respect_eslint_disable_directives: true,
+            has_eslint_parity_rules: false,
         }
     }
 }

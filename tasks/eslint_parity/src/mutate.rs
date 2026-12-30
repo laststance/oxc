@@ -19,7 +19,8 @@ use std::{
 use serde::Deserialize;
 use serde_json::json;
 use syn::{
-    Arm, BinOp, Block, Expr, ExprBinary, ExprMatch, ExprUnary, Pat, Signature, spanned::Spanned, visit::Visit,
+    Arm, BinOp, Block, Expr, ExprBinary, ExprMatch, ExprUnary, Pat, Signature, spanned::Spanned,
+    visit::Visit,
 };
 
 #[derive(Deserialize)]
@@ -81,14 +82,22 @@ fn is_on(mutant: usize) -> String {
 fn has_let(expression: &Expr) -> bool {
     match expression {
         Expr::Let(_) => true,
-        Expr::Binary(it) => matches!(it.op, BinOp::And(_)) && (has_let(&it.left) || has_let(&it.right)),
+        Expr::Binary(it) => {
+            matches!(it.op, BinOp::And(_)) && (has_let(&it.left) || has_let(&it.right))
+        }
         _ => false,
     }
 }
 
 impl<'m> Finder<'m> {
     fn at(&self, range: &Range<usize>, genre: &str) -> Vec<(usize, &'m Mutant)> {
-        self.mutants.get(range).into_iter().flatten().filter(|(_, it)| it.genre == genre).copied().collect()
+        self.mutants
+            .get(range)
+            .into_iter()
+            .flatten()
+            .filter(|(_, it)| it.genre == genre)
+            .copied()
+            .collect()
     }
 
     /// `left OP right` for each mutant, then for the original operator.
@@ -96,7 +105,10 @@ impl<'m> Finder<'m> {
         let mut pieces = vec![];
         for (id, mutant) in found {
             pieces.push(Piece::Text(format!("if {} {{ ", is_on(*id))));
-            pieces.push(Piece::Mutant(*id, vec![Piece::Text(format!("{left} {} {right}", mutant.replacement))]));
+            pieces.push(Piece::Mutant(
+                *id,
+                vec![Piece::Text(format!("{left} {} {right}", mutant.replacement))],
+            ));
             pieces.push(text(" } else "));
         }
         pieces.push(Piece::Text(format!("{{ {left} {original} {right} }}")));
@@ -175,17 +187,27 @@ impl<'ast> Visit<'ast> for Finder<'_> {
                     pieces.push(text(" })"));
                     Some(pieces)
                 }
-                BinOp::AddAssign(_) | BinOp::SubAssign(_) | BinOp::MulAssign(_) | BinOp::DivAssign(_)
-                | BinOp::RemAssign(_) | BinOp::BitXorAssign(_) | BinOp::BitAndAssign(_)
-                | BinOp::BitOrAssign(_) | BinOp::ShlAssign(_) | BinOp::ShrAssign(_) => {
+                BinOp::AddAssign(_)
+                | BinOp::SubAssign(_)
+                | BinOp::MulAssign(_)
+                | BinOp::DivAssign(_)
+                | BinOp::RemAssign(_)
+                | BinOp::BitXorAssign(_)
+                | BinOp::BitAndAssign(_)
+                | BinOp::BitOrAssign(_)
+                | BinOp::ShlAssign(_)
+                | BinOp::ShrAssign(_) => {
                     let mut pieces = vec![text("{ ")];
                     for (id, mutant) in &found {
                         pieces.push(Piece::Text(format!("if {} {{ ", is_on(*id))));
-                        pieces.push(Piece::Mutant(*id, vec![
-                            Piece::Source(left.clone()),
-                            Piece::Text(format!(" {} ", mutant.replacement)),
-                            Piece::Source(right.clone()),
-                        ]));
+                        pieces.push(Piece::Mutant(
+                            *id,
+                            vec![
+                                Piece::Source(left.clone()),
+                                Piece::Text(format!(" {} ", mutant.replacement)),
+                                Piece::Source(right.clone()),
+                            ],
+                        ));
                         pieces.push(text(" } else "));
                     }
                     pieces.extend([text("{ "), Piece::Source(left.start..right.end), text(" } }")]);
@@ -252,7 +274,9 @@ impl<'ast> Visit<'ast> for Finder<'_> {
         let removed = self
             .mutants
             .iter()
-            .filter(|(at, _)| at.start == range.start && at.end >= range.end && at.end <= range.end + 1)
+            .filter(|(at, _)| {
+                at.start == range.start && at.end >= range.end && at.end <= range.end + 1
+            })
             .flat_map(|(_, found)| found)
             .find(|(_, it)| it.genre == "MatchArm" && !self.needed_arms.contains(&range.start))
             .map(|(id, _)| *id);
@@ -261,7 +285,8 @@ impl<'ast> Visit<'ast> for Finder<'_> {
             pattern => (pattern, None),
         };
         let guard_range = guard.map(|guard| guard.span().byte_range());
-        let replaced = guard_range.as_ref().map(|range| self.at(range, "MatchArmGuard")).unwrap_or_default();
+        let replaced =
+            guard_range.as_ref().map(|range| self.at(range, "MatchArmGuard")).unwrap_or_default();
         let may_change_guard = !guard.is_some_and(has_let);
         let mut pieces = vec![];
         let mut mutants = vec![];
@@ -387,7 +412,8 @@ pub fn is_on(mutant: u32) -> bool {
 
 fn main() {
     let args: Vec<String> = env::args().collect();
-    let read = |path: &str| fs::read_to_string(path).unwrap_or_else(|error| panic!("{path}: {error}"));
+    let read =
+        |path: &str| fs::read_to_string(path).unwrap_or_else(|error| panic!("{path}: {error}"));
     let mutants: Vec<Mutant> = serde_json::from_str(&read(&args[1])).unwrap();
     let skipped: HashSet<usize> = serde_json::from_str(&read(&args[2])).unwrap();
     let root = Path::new(&args[3]);
@@ -404,7 +430,10 @@ fn main() {
             std::iter::once(0).chain(source.match_indices('\n').map(|(at, _)| at + 1)).collect();
         let offset = |position: &Position| {
             let start = line_starts[position.line - 1];
-            source[start..].char_indices().nth(position.column - 1).map_or(source.len(), |(at, _)| start + at)
+            source[start..]
+                .char_indices()
+                .nth(position.column - 1)
+                .map_or(source.len(), |(at, _)| start + at)
         };
         let mut by_range: HashMap<Range<usize>, Vec<(usize, &Mutant)>> = HashMap::new();
         for (id, mutant) in found {
@@ -417,7 +446,8 @@ fn main() {
         let mut finder = Finder { mutants: &by_range, edits: vec![], needed_arms: HashSet::new() };
         finder.visit_file(&syntax);
         placed.extend(finder.edits.iter().flat_map(|edit| edit.mutants.iter().copied()));
-        let mut writer = Writer { source: &source, edits: &finder.edits, out: String::new(), places: vec![] };
+        let mut writer =
+            Writer { source: &source, edits: &finder.edits, out: String::new(), places: vec![] };
         writer.source(0..source.len(), None);
         fs::write(root.join(file), &writer.out).unwrap();
         let places: Vec<_> = writer
@@ -435,7 +465,8 @@ fn main() {
         fs::write(&list, format!("{text}\npub mod mutant;\n")).unwrap();
     }
     // The ones without a place are left for `cargo mutants` itself
-    let left: Vec<usize> = (1..=mutants.len()).filter(|id| !placed.contains(id) && !skipped.contains(id)).collect();
+    let left: Vec<usize> =
+        (1..=mutants.len()).filter(|id| !placed.contains(id) && !skipped.contains(id)).collect();
     fs::write(&args[4], json!({ "files": files, "unplaced": left }).to_string()).unwrap();
     println!("{} mutants in the build, {} without a switch", placed.len(), left.len());
 }
