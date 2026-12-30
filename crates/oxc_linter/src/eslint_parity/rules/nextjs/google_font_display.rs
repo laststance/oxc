@@ -45,7 +45,7 @@ impl Rule for GoogleFontDisplay {
         if element_name(&element.name) != Some("link") {
             return;
         }
-        let NodeValue::Text(href) = node_value(element, "href") else { return };
+        let NodeValue::Text(href) = node_value(element, "href", ctx) else { return };
         if !href.starts_with("https://fonts.googleapis.com/css") {
             return;
         }

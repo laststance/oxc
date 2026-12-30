@@ -120,7 +120,10 @@ const POLYFILLED: [&str; 64] = [
 impl Rule for NoUnwantedPolyfillio {
     fn run<'a>(&self, node: &AstNode<'a>, ctx: &LintContext<'a>) {
         let AstKind::JSXOpeningElement(element) = node.kind() else { return };
-        let Some(source) = find_attribute(element, "src").and_then(string_value) else { return };
+        let Some(source) = find_attribute(element, "src").and_then(|src| string_value(src, ctx))
+        else {
+            return;
+        };
         if !PREFIXES.iter().any(|prefix| source.starts_with(prefix)) {
             return;
         }

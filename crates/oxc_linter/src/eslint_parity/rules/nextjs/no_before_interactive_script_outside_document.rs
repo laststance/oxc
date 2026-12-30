@@ -48,7 +48,7 @@ impl Rule for NoBeforeInteractiveScriptOutsideDocument {
     fn run<'a>(&self, node: &AstNode<'a>, ctx: &LintContext<'a>) {
         let AstKind::JSXOpeningElement(element) = node.kind() else { return };
         let is_before_interactive = find_attribute(element, "strategy")
-            .and_then(string_value)
+            .and_then(|attribute| string_value(attribute, ctx))
             .is_some_and(|strategy| strategy == "beforeInteractive");
         if !is_before_interactive {
             return;

@@ -22,9 +22,10 @@ use crate::{
     context::LintContext,
     eslint_parity::utils::{
         ecma_regex::EcmaRegex,
-        eslint_react_dom_static_value::{Value, static_value},
+        js_text::{from_units, units},
         nextjs::{element_name, find_attribute, string_value},
         scope_manager::DefinitionKind,
+        static_value::{Key, Value, static_value},
     },
     rule::{DefaultRuleConfig, Rule},
 };
@@ -123,7 +124,7 @@ fn is_blank<'a>(target: &'a JSXAttribute<'a>, ctx: &LintContext<'a>) -> bool {
                 Some(Value::String(value)) if value == "_blank"
             )
         }
-        _ => string_value(target).is_some_and(|value| value == "_blank"),
+        _ => string_value(target, ctx).is_some_and(|value| value == "_blank"),
     }
 }
 
@@ -131,7 +132,7 @@ fn is_blank<'a>(target: &'a JSXAttribute<'a>, ctx: &LintContext<'a>) -> bool {
 /// gives to the parameter of its callback.
 fn href_values<'a>(href: &'a JSXAttribute<'a>, ctx: &LintContext<'a>) -> Vec<String> {
     let Some(JSXAttributeValue::ExpressionContainer(container)) = &href.value else {
-        return string_value(href).map(Cow::into_owned).into_iter().collect();
+        return string_value(href, ctx).map(Cow::into_owned).into_iter().collect();
     };
     let Some(expression) = container.expression.as_expression() else { return vec![] };
     let strings = |values: Vec<Value>| {
@@ -155,7 +156,7 @@ fn mapped_values<'a>(node: &'a Expression<'a>, ctx: &LintContext<'a>) -> Option<
     let object = member.map_or(node, |member| member.object().without_parentheses());
     let Expression::Identifier(identifier) = object else { return None };
     let scopes = ctx.scope_manager();
-    let reference = ctx.scoping().get_reference(identifier.reference_id()).node_id();
+    let reference = identifier.node_id();
     let variable = scopes
         .variable_by_name(scopes.scope_of(reference, ctx), &identifier.name)
         .map(|variable| &scopes.variables[variable])?;
@@ -209,9 +210,11 @@ fn mapped_values<'a>(node: &'a Expression<'a>, ctx: &LintContext<'a>) -> Option<
         return None;
     }
     let Value::Array(items) = static_value(callee.object(), ctx)? else { return None };
-    let Some(member) = member else { return Some(items) };
+    // `map` keeps holes, which `for...of` reads as `undefined`, and no page has that name
+    let items = items.into_iter().flatten();
+    let Some(member) = member else { return Some(items.collect()) };
     let property = property_name(member, ctx)?;
-    Some(items.iter().filter_map(|item| own_property(item, &property)).collect())
+    Some(items.filter_map(|item| own_property(&item, &property)).collect())
 }
 
 /// The parent of a node, without the parentheses that ESTree does not have.
@@ -262,14 +265,17 @@ fn property_name<'a>(
 fn own_property(item: &Value, property: &str) -> Option<Value> {
     let index = || property.parse::<usize>().ok().filter(|index| index.to_string() == property);
     match item {
-        Value::Object(entries) => {
-            entries.iter().find(|(key, _)| key == property).map(|(_, value)| value.clone())
-        }
-        Value::Array(values) => values.get(index()?).cloned(),
+        Value::Object(entries) => entries
+            .iter()
+            .find(|(key, _)| matches!(key, Key::String(key) if key == property))
+            .map(|(_, value)| value.clone()),
+        Value::Array(values) => values.get(index()?).cloned().flatten(),
         Value::String(text) => {
-            let unit = text.encode_utf16().nth(index()?)?;
-            Some(Value::String(String::from_utf16_lossy(&[unit])))
+            let unit = *units(text).get(index()?)?;
+            Some(Value::String(from_units([unit])))
         }
+        // `new String('a')`
+        Value::Boxed(inner) => own_property(inner, property),
         _ => None,
     }
 }

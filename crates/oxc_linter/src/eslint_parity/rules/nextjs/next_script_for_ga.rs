@@ -54,7 +54,7 @@ impl Rule for NextScriptForGa {
         let report = |message: &'static str| {
             ctx.diagnostic(OxcDiagnostic::warn(message).with_label(element.span));
         };
-        if let NodeValue::Text(source) = node_value(element, "src") {
+        if let NodeValue::Text(source) = node_value(element, "src", ctx) {
             if source.contains("www.google-analytics.com/analytics.js") {
                 return report(ANALYTICS);
             }
@@ -63,7 +63,7 @@ impl Rule for NextScriptForGa {
             }
         }
         // The script in `dangerouslySetInnerHTML={{ __html: `...` }}`, whatever the key is
-        let NodeValue::Object(object) = node_value(element, "dangerouslySetInnerHTML") else {
+        let NodeValue::Object(object) = node_value(element, "dangerouslySetInnerHTML", ctx) else {
             return;
         };
         let Some(ObjectPropertyKind::ObjectProperty(property)) = object.properties.first() else {

@@ -45,9 +45,9 @@ impl Rule for GoogleFontPreconnect {
         if element_name(&element.name) != Some("link") {
             return;
         }
-        let NodeValue::Text(href) = node_value(element, "href") else { return };
+        let NodeValue::Text(href) = node_value(element, "href", ctx) else { return };
         if !href.starts_with("https://fonts.gstatic.com")
-            || matches!(node_value(element, "rel"), NodeValue::Text(rel) if rel == "preconnect")
+            || matches!(node_value(element, "rel", ctx), NodeValue::Text(rel) if rel == "preconnect")
         {
             return;
         }

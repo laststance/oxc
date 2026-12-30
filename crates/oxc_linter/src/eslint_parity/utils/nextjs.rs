@@ -3,13 +3,15 @@
 
 use std::borrow::Cow;
 
+use oxc_semantic::Semantic;
+
 use oxc_ast::ast::{
     Declaration, Expression, ImportDeclaration, ImportDeclarationSpecifier, JSXAttribute,
     JSXAttributeItem, JSXAttributeName, JSXAttributeValue, JSXElementName, JSXOpeningElement,
     ObjectExpression, Program, Statement, TSNamespaceDeclaration, TSNamespaceDeclarationBody,
 };
 
-use super::jsx_a11y::decode_jsx;
+use super::js_text::{js_text, jsx_attribute_text};
 
 /// `node.name.name`, which is a string for `<a>` and not for `<a.b>` or `<a:b>`.
 ///
@@ -51,10 +53,12 @@ pub fn find_attribute<'a, 'b>(
 
 /// `attribute.value.value` of a value written as a string, with its entities replaced. `None` for
 /// `{'a'}`, which holds no `value` of its own.
-pub fn string_value<'a>(attribute: &JSXAttribute<'a>) -> Option<Cow<'a, str>> {
+pub fn string_value<'a>(
+    attribute: &JSXAttribute<'a>,
+    semantic: &Semantic<'_>,
+) -> Option<Cow<'a, str>> {
     let Some(JSXAttributeValue::StringLiteral(literal)) = &attribute.value else { return None };
-    let raw = literal.value.as_str()?;
-    Some(if raw.contains('&') { Cow::Owned(decode_jsx(raw)) } else { Cow::Borrowed(raw) })
+    Some(jsx_attribute_text(literal, semantic))
 }
 
 /// What `NodeAttributes` of the plugin holds for one attribute name.
@@ -73,7 +77,11 @@ pub enum NodeValue<'a, 'b> {
 /// `new NodeAttributes(node).value(name)`, where the last attribute of a name wins.
 ///
 /// The rules about fonts and about Google Analytics call it.
-pub fn node_value<'a, 'b>(element: &'b JSXOpeningElement<'a>, name: &str) -> NodeValue<'a, 'b> {
+pub fn node_value<'a, 'b>(
+    element: &'b JSXOpeningElement<'a>,
+    name: &str,
+    semantic: &Semantic<'_>,
+) -> NodeValue<'a, 'b> {
     let Some(attribute) =
         attributes(element).filter(|attribute| attribute_name(attribute) == Some(name)).last()
     else {
@@ -81,15 +89,12 @@ pub fn node_value<'a, 'b>(element: &'b JSXOpeningElement<'a>, name: &str) -> Nod
     };
     match &attribute.value {
         None => NodeValue::NoValue,
-        Some(JSXAttributeValue::StringLiteral(_)) => {
-            string_value(attribute).map_or(NodeValue::Other, NodeValue::Text)
+        Some(JSXAttributeValue::StringLiteral(literal)) => {
+            NodeValue::Text(jsx_attribute_text(literal, semantic))
         }
         Some(JSXAttributeValue::ExpressionContainer(container)) => {
             match container.expression.as_expression().map(Expression::without_parentheses) {
-                Some(Expression::StringLiteral(literal)) => literal
-                    .value
-                    .as_str()
-                    .map_or(NodeValue::Other, |value| NodeValue::Text(Cow::Borrowed(value))),
+                Some(Expression::StringLiteral(literal)) => NodeValue::Text(js_text(literal.value)),
                 Some(Expression::ObjectExpression(object)) => NodeValue::Object(object),
                 _ => NodeValue::Other,
             }

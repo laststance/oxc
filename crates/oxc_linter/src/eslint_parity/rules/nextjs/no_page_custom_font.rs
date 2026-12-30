@@ -60,7 +60,7 @@ impl Rule for NoPageCustomFont {
         // Without `pages` in it the whole name is the page, so the rule runs everywhere
         let page = filename.rsplit("pages").next().unwrap_or_default();
         if page.is_empty()
-            || !matches!(node_value(element, "href"), NodeValue::Text(href)
+            || !matches!(node_value(element, "href", ctx), NodeValue::Text(href)
                 if href.starts_with("https://fonts.googleapis.com/css"))
         {
             return;

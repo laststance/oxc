@@ -47,7 +47,7 @@ impl Rule for NoCssTags {
         }
         let is_stylesheet = attributes(element).any(|attribute| {
             attribute_name(attribute) == Some("rel")
-                && string_value(attribute).is_some_and(|value| value == "stylesheet")
+                && string_value(attribute, ctx).is_some_and(|value| value == "stylesheet")
         });
         // Only the first `href` that is written as a string counts
         let is_local = is_stylesheet
@@ -55,7 +55,7 @@ impl Rule for NoCssTags {
                 attribute_name(attribute) == Some("href")
                     && matches!(attribute.value, Some(JSXAttributeValue::StringLiteral(_)))
                     // `!/^https?/`
-                    && string_value(attribute).is_some_and(|value| !value.starts_with("http"))
+                    && string_value(attribute, ctx).is_some_and(|value| !value.starts_with("http"))
             });
         if is_local {
             ctx.diagnostic(
