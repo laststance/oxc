@@ -10,6 +10,7 @@ pub(crate) mod browser_security {
     pub mod no_sensitive_cookie_js;
     pub mod no_sensitive_data_in_cache;
     pub mod no_sensitive_localstorage;
+    pub mod no_sensitive_sessionstorage;
     pub mod require_cookie_secure_attrs;
     pub mod require_subresource_integrity;
     pub mod require_url_validation;

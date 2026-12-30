@@ -1,0 +1,51 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+1:1-1:51 🔒 CWE-922 OWASP:A02-Cryptographic CVSS:7.5 | Storing sensitive data "credit_card_number" in sessionStorage exposes it to XSS attacks. Any malicious script can read sessionStorage. | HIGH
+   Fix: Store sensitive data in HttpOnly cookies or use secure server-side sessions. | https://cheatsheetseries.owasp.org/cheatsheets/HTML5_Security_Cheat_Sheet.html#local-storage
+1:1-1:39 🔒 CWE-922 OWASP:A02-Cryptographic CVSS:7.5 | Storing sensitive data "password" in sessionStorage exposes it to XSS attacks. Any malicious script can read sessionStorage. | HIGH
+   Fix: Store sensitive data in HttpOnly cookies or use secure server-side sessions. | https://cheatsheetseries.owasp.org/cheatsheets/HTML5_Security_Cheat_Sheet.html#local-storage
+1:1-1:48 🔒 CWE-922 OWASP:A02-Cryptographic CVSS:7.5 | Storing sensitive data "creditCardNumber" in sessionStorage exposes it to XSS attacks. Any malicious script can read sessionStorage. | HIGH
+   Fix: Store sensitive data in HttpOnly cookies or use secure server-side sessions. | https://cheatsheetseries.owasp.org/cheatsheets/HTML5_Security_Cheat_Sheet.html#local-storage
+1:1-1:32 🔒 CWE-922 OWASP:A02-Cryptographic CVSS:7.5 | Storing sensitive data "passwordKey" in sessionStorage exposes it to XSS attacks. Any malicious script can read sessionStorage. | HIGH
+   Fix: Store sensitive data in HttpOnly cookies or use secure server-side sessions. | https://cheatsheetseries.owasp.org/cheatsheets/HTML5_Security_Cheat_Sheet.html#local-storage
+1:1-1:39 🔒 CWE-922 OWASP:A02-Cryptographic CVSS:7.5 | Storing sensitive data "passwordKey" in sessionStorage exposes it to XSS attacks. Any malicious script can read sessionStorage. | HIGH
+   Fix: Store sensitive data in HttpOnly cookies or use secure server-side sessions. | https://cheatsheetseries.owasp.org/cheatsheets/HTML5_Security_Cheat_Sheet.html#local-storage
+1:26-1:64 🔒 CWE-922 OWASP:A02-Cryptographic CVSS:7.5 | Storing sensitive data "cvv" in sessionStorage exposes it to XSS attacks. Any malicious script can read sessionStorage. | HIGH
+   Fix: Store sensitive data in HttpOnly cookies or use secure server-side sessions. | https://cheatsheetseries.owasp.org/cheatsheets/HTML5_Security_Cheat_Sheet.html#local-storage
+1:1-1:42 🔒 CWE-922 OWASP:A02-Cryptographic CVSS:7.5 | Storing sensitive data "companyBadge" in sessionStorage exposes it to XSS attacks. Any malicious script can read sessionStorage. | HIGH
+   Fix: Store sensitive data in HttpOnly cookies or use secure server-side sessions. | https://cheatsheetseries.owasp.org/cheatsheets/HTML5_Security_Cheat_Sheet.html#local-storage
+1:1-1:46 🔒 CWE-922 OWASP:A02-Cryptographic CVSS:7.5 | Storing sensitive data "password" in sessionStorage exposes it to XSS attacks. Any malicious script can read sessionStorage. | HIGH
+   Fix: Store sensitive data in HttpOnly cookies or use secure server-side sessions. | https://cheatsheetseries.owasp.org/cheatsheets/HTML5_Security_Cheat_Sheet.html#local-storage
+1:1-1:37 🔒 CWE-922 OWASP:A02-Cryptographic CVSS:7.5 | Storing sensitive data "dossier" in sessionStorage exposes it to XSS attacks. Any malicious script can read sessionStorage. | HIGH
+   Fix: Store sensitive data in HttpOnly cookies or use secure server-side sessions. | https://cheatsheetseries.owasp.org/cheatsheets/HTML5_Security_Cheat_Sheet.html#local-storage
+1:1-1:41 🔒 CWE-922 OWASP:A02-Cryptographic CVSS:7.5 | Storing sensitive data "apiKey" in sessionStorage exposes it to XSS attacks. Any malicious script can read sessionStorage. | HIGH
+   Fix: Store sensitive data in HttpOnly cookies or use secure server-side sessions. | https://cheatsheetseries.owasp.org/cheatsheets/HTML5_Security_Cheat_Sheet.html#local-storage
+1:1-1:33 🔒 CWE-922 OWASP:A02-Cryptographic CVSS:7.5 | Storing sensitive data "ssn" in sessionStorage exposes it to XSS attacks. Any malicious script can read sessionStorage. | HIGH
+   Fix: Store sensitive data in HttpOnly cookies or use secure server-side sessions. | https://cheatsheetseries.owasp.org/cheatsheets/HTML5_Security_Cheat_Sheet.html#local-storage
+3:9-3:37 🔒 CWE-922 OWASP:A02-Cryptographic CVSS:7.5 | Storing sensitive data "private_key" in sessionStorage exposes it to XSS attacks. Any malicious script can read sessionStorage. | HIGH
+   Fix: Store sensitive data in HttpOnly cookies or use secure server-side sessions. | https://cheatsheetseries.owasp.org/cheatsheets/HTML5_Security_Cheat_Sheet.html#local-storage
+1:1-1:41 🔒 CWE-922 OWASP:A02-Cryptographic CVSS:7.5 | Storing sensitive data "ssn" in sessionStorage exposes it to XSS attacks. Any malicious script can read sessionStorage. | HIGH
+   Fix: Store sensitive data in HttpOnly cookies or use secure server-side sessions. | https://cheatsheetseries.owasp.org/cheatsheets/HTML5_Security_Cheat_Sheet.html#local-storage
+1:1-1:39 🔒 CWE-922 OWASP:A02-Cryptographic CVSS:7.5 | Storing sensitive data "password" in sessionStorage exposes it to XSS attacks. Any malicious script can read sessionStorage. | HIGH
+   Fix: Store sensitive data in HttpOnly cookies or use secure server-side sessions. | https://cheatsheetseries.owasp.org/cheatsheets/HTML5_Security_Cheat_Sheet.html#local-storage
+1:1-1:75 🔒 CWE-922 OWASP:A02-Cryptographic CVSS:7.5 | Storing sensitive data "checkout:*:credit_card_number" in sessionStorage exposes it to XSS attacks. Any malicious script can read sessionStorage. | HIGH
+   Fix: Store sensitive data in HttpOnly cookies or use secure server-side sessions. | https://cheatsheetseries.owasp.org/cheatsheets/HTML5_Security_Cheat_Sheet.html#local-storage
+1:1-1:42 🔒 CWE-922 OWASP:A02-Cryptographic CVSS:7.5 | Storing sensitive data "password" in sessionStorage exposes it to XSS attacks. Any malicious script can read sessionStorage. | HIGH
+   Fix: Store sensitive data in HttpOnly cookies or use secure server-side sessions. | https://cheatsheetseries.owasp.org/cheatsheets/HTML5_Security_Cheat_Sheet.html#local-storage
+1:1-1:39 🔒 CWE-922 OWASP:A02-Cryptographic CVSS:7.5 | Storing sensitive data "password" in sessionStorage exposes it to XSS attacks. Any malicious script can read sessionStorage. | HIGH
+   Fix: Store sensitive data in HttpOnly cookies or use secure server-side sessions. | https://cheatsheetseries.owasp.org/cheatsheets/HTML5_Security_Cheat_Sheet.html#local-storage
+1:43-1:73 🔒 CWE-922 OWASP:A02-Cryptographic CVSS:7.5 | Storing sensitive data "passphrase" in sessionStorage exposes it to XSS attacks. Any malicious script can read sessionStorage. | HIGH
+   Fix: Store sensitive data in HttpOnly cookies or use secure server-side sessions. | https://cheatsheetseries.owasp.org/cheatsheets/HTML5_Security_Cheat_Sheet.html#local-storage
+1:1-1:39 🔒 CWE-922 OWASP:A02-Cryptographic CVSS:7.5 | Storing sensitive data "password" in sessionStorage exposes it to XSS attacks. Any malicious script can read sessionStorage. | HIGH
+   Fix: Store sensitive data in HttpOnly cookies or use secure server-side sessions. | https://cheatsheetseries.owasp.org/cheatsheets/HTML5_Security_Cheat_Sheet.html#local-storage
+1:1-1:39 🔒 CWE-922 OWASP:A02-Cryptographic CVSS:7.5 | Storing sensitive data "password" in sessionStorage exposes it to XSS attacks. Any malicious script can read sessionStorage. | HIGH
+   Fix: Store sensitive data in HttpOnly cookies or use secure server-side sessions. | https://cheatsheetseries.owasp.org/cheatsheets/HTML5_Security_Cheat_Sheet.html#local-storage
+1:1-1:33 🔒 CWE-922 OWASP:A02-Cryptographic CVSS:7.5 | Storing sensitive data "ssn" in sessionStorage exposes it to XSS attacks. Any malicious script can read sessionStorage. | HIGH
+   Fix: Store sensitive data in HttpOnly cookies or use secure server-side sessions. | https://cheatsheetseries.owasp.org/cheatsheets/HTML5_Security_Cheat_Sheet.html#local-storage
+1:1-1:32 🔒 CWE-922 OWASP:A02-Cryptographic CVSS:7.5 | Storing sensitive data "privateKey" in sessionStorage exposes it to XSS attacks. Any malicious script can read sessionStorage. | HIGH
+   Fix: Store sensitive data in HttpOnly cookies or use secure server-side sessions. | https://cheatsheetseries.owasp.org/cheatsheets/HTML5_Security_Cheat_Sheet.html#local-storage
+1:1-1:29 🔒 CWE-922 OWASP:A02-Cryptographic CVSS:7.5 | Storing sensitive data "apiKey" in sessionStorage exposes it to XSS attacks. Any malicious script can read sessionStorage. | HIGH
+   Fix: Store sensitive data in HttpOnly cookies or use secure server-side sessions. | https://cheatsheetseries.owasp.org/cheatsheets/HTML5_Security_Cheat_Sheet.html#local-storage
+1:1-1:33 🔒 CWE-922 OWASP:A02-Cryptographic CVSS:7.5 | Storing sensitive data "cvv" in sessionStorage exposes it to XSS attacks. Any malicious script can read sessionStorage. | HIGH
+   Fix: Store sensitive data in HttpOnly cookies or use secure server-side sessions. | https://cheatsheetseries.owasp.org/cheatsheets/HTML5_Security_Cheat_Sheet.html#local-storage
