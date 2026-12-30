@@ -7190,6 +7190,11 @@ impl RuleRunner for crate::eslint_parity::rules::eslint::prefer_destructuring::P
     const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::Run;
 }
 
+impl RuleRunner for crate::eslint_parity::rules::eslint::prefer_exponentiation_operator::PreferExponentiationOperator {
+    const NODE_TYPES: Option<&AstTypesBitset> = None;
+    const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::RunOnce;
+}
+
 impl RuleRunner
     for crate::eslint_parity::rules::eslint::prefer_numeric_literals::PreferNumericLiterals
 {

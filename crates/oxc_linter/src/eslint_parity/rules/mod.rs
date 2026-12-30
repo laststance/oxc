@@ -225,6 +225,7 @@ pub(crate) mod eslint {
     pub mod prefer_arrow_callback;
     pub mod prefer_const;
     pub mod prefer_destructuring;
+    pub mod prefer_exponentiation_operator;
     pub mod prefer_numeric_literals;
     pub mod prefer_object_has_own;
     pub mod prefer_reflect;
