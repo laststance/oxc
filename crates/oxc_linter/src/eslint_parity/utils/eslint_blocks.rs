@@ -408,3 +408,20 @@ pub fn is_parenthesised(source_code: &SourceCode<'_>, span: Span) -> bool {
     source_code.token_before(span.start).is_some_and(|token| token.kind() == Kind::LParen)
         && source_code.token_after(span.end).is_some_and(|token| token.kind() == Kind::RParen)
 }
+
+/// Span of a node with all parentheses around it, for `astUtils.getParenthesisedText`.
+///
+/// Fixes call it to copy an expression as the author wrote it. Any parentheses count, also the ones
+/// of a call.
+///
+/// @param span - Span of the node without its own parentheses.
+pub fn parenthesised_span(source_code: &SourceCode<'_>, mut span: Span) -> Span {
+    while let Some(open) = source_code.token_before(span.start)
+        && open.kind() == Kind::LParen
+        && let Some(close) = source_code.token_after(span.end)
+        && close.kind() == Kind::RParen
+    {
+        span = Span::new(open.start(), close.end());
+    }
+    span
+}
