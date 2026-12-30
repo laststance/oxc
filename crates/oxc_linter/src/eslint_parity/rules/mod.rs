@@ -6,6 +6,7 @@ pub(crate) mod eslint {
     pub mod rest_spread_spacing;
 }
 pub(crate) mod eslint_react {
+    pub mod no_access_state_in_setstate;
     pub mod no_children_count;
     pub mod no_children_for_each;
     pub mod no_children_map;
