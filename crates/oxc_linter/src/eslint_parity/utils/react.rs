@@ -287,25 +287,6 @@ pub fn compare_utf16(one: &str, other: &str) -> Ordering {
     one.encode_utf16().cmp(other.encode_utf16())
 }
 
-/// Orders two strings like `localeCompare`, for the characters of ASCII.
-///
-/// Signs come first, then digits, then letters. Case only decides between words that are equal
-/// without it, and then the small letter comes first. Other characters go behind all of these.
-pub fn locale_compare(one: &str, other: &str) -> Ordering {
-    const SIGNS: &str = "\t\n\u{b}\u{c}\r _-,;:!?.'\"()[]{}@*/\\&#%`^+<=>|~$0123456789";
-    let weights = |text: &str| -> Vec<usize> {
-        let chars = text.chars().filter(|char| !char.is_control() || char.is_whitespace());
-        let weight = |char: char| match SIGNS.find(char) {
-            Some(index) => index,
-            None => SIGNS.len() + char.to_ascii_lowercase() as usize,
-        };
-        chars.map(weight).collect()
-    };
-    let case =
-        |text: &str| -> Vec<bool> { text.chars().map(|char| char.is_ascii_uppercase()).collect() };
-    weights(one).cmp(&weights(other)).then_with(|| case(one).cmp(&case(other)))
-}
-
 /// `isFirstLetterCapitalized` of the plugin. Signs without case, such as `$`, count as capitals.
 pub fn is_first_letter_capitalized(word: Option<&str>) -> bool {
     let Some(word) = word.filter(|word| !word.is_empty()) else { return false };

@@ -108,6 +108,10 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:27-1:46 Required prop types must be listed before all other prop types
 1:48-1:58 Callback prop types must be listed after all other prop types
 7:13-7:34 Prop types declarations should be sorted alphabetically
+11:3-11:61 Prop types declarations should be sorted alphabetically
+13:3-13:22 Prop types declarations should be sorted alphabetically
+15:14-15:23 Prop types declarations should be sorted alphabetically
+15:45-15:53 Prop types declarations should be sorted alphabetically
 7:13-7:32 Prop types declarations should be sorted alphabetically
 5:13-5:29 Prop types declarations should be sorted alphabetically
 9:11-9:27 Prop types declarations should be sorted alphabetically
@@ -119,6 +123,10 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 9:15-9:32 Prop types declarations should be sorted alphabetically
 5:13-5:53 Required prop types must be listed before all other prop types
 4:28-4:58 Callback prop types must be listed after all other prop types
+3:3-3:61 Prop types declarations should be sorted alphabetically
+5:3-5:22 Prop types declarations should be sorted alphabetically
+7:14-7:23 Prop types declarations should be sorted alphabetically
+7:45-7:53 Prop types declarations should be sorted alphabetically
 4:11-4:30 Prop types declarations should be sorted alphabetically
 10:11-10:27 Prop types declarations should be sorted alphabetically
 5:13-5:29 Prop types declarations should be sorted alphabetically
