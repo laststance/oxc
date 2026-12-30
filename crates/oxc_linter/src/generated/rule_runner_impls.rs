@@ -6268,6 +6268,13 @@ impl RuleRunner for crate::eslint_parity::rules::eslint::max_lines::MaxLines {
 }
 
 impl RuleRunner
+    for crate::eslint_parity::rules::eslint::max_lines_per_function::MaxLinesPerFunction
+{
+    const NODE_TYPES: Option<&AstTypesBitset> = None;
+    const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::RunOnce;
+}
+
+impl RuleRunner
     for crate::eslint_parity::rules::eslint::max_statements_per_line::MaxStatementsPerLine
 {
     const NODE_TYPES: Option<&AstTypesBitset> = None;
