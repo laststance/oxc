@@ -132,6 +132,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 5:3-5:13 Member A should be declared before all method definitions.
 4:3-4:21 Member a should be declared before member b.
 11:3-11:11 Member call should be declared before all field definitions.
+1:11-1:31 Member b should be declared after all required members.
 7:3-7:13 Member C should be declared before all set definitions.
 8:3-8:19 Member constructor should be declared before all method definitions.
 11:3-11:27 Member A should be declared before all method definitions.

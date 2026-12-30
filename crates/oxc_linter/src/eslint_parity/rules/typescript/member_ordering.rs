@@ -25,7 +25,7 @@ use crate::{
     context::LintContext,
     eslint_parity::utils::{
         natural_compare::natural_compare,
-        typescript_a::{compare_code_units, literal_value, member_name},
+        typescript_a::{compare_code_units, is_optional_accessor, literal_value, member_name},
     },
     rule::{DefaultRuleConfig, Rule},
 };
@@ -408,8 +408,11 @@ impl<'a, 'b> Member<'a, 'b> {
         }
     }
 
-    fn is_optional(self) -> bool {
+    fn is_optional(self, ctx: &LintContext) -> bool {
         match self {
+            Self::Class(ClassElement::AccessorProperty(property)) => {
+                is_optional_accessor(property, ctx)
+            }
             Self::Class(ClassElement::MethodDefinition(method)) => method.optional,
             Self::Class(ClassElement::PropertyDefinition(property)) => property.optional,
             Self::Signature(TSSignature::TSPropertySignature(property)) => property.optional,
@@ -688,8 +691,8 @@ impl<'c> Settings<'c> {
         let Some(optionality_order) = self.optionality_order else {
             return self.check_order(members, members, ctx);
         };
-        let switch =
-            (1..members.len()).find(|&i| members[i].is_optional() != members[i - 1].is_optional());
+        let switch = (1..members.len())
+            .find(|&i| members[i].is_optional(ctx) != members[i - 1].is_optional(ctx));
         let Some(switch) = switch else { return self.check_order(members, members, ctx) };
         if !check_required_order(members, switch, optionality_order, ctx) {
             return;
@@ -873,13 +876,13 @@ fn check_required_order<'a>(
             .with_label(member.span()),
         );
     };
-    if members[0].is_optional() != (order == OptionalityOrder::OptionalFirst) {
+    if members[0].is_optional(ctx) != (order == OptionalityOrder::OptionalFirst) {
         report(members[0]);
         return false;
     }
     if members[switch + 1..]
         .iter()
-        .any(|member| member.is_optional() != members[switch].is_optional())
+        .any(|member| member.is_optional(ctx) != members[switch].is_optional(ctx))
     {
         report(members[switch]);
         return false;
