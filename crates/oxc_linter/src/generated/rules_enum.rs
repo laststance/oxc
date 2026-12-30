@@ -39,6 +39,7 @@ pub use crate::eslint_parity::rules::eslint_react::naming_convention_ref_name::N
 pub use crate::eslint_parity::rules::eslint_react::rsc_function_definition::RscFunctionDefinition as EslintParityEslintReactRscFunctionDefinition;
 pub use crate::eslint_parity::rules::eslint_react::web_api_no_leaked_event_listener::WebApiNoLeakedEventListener as EslintParityEslintReactWebApiNoLeakedEventListener;
 pub use crate::eslint_parity::rules::eslint_react::web_api_no_leaked_fetch::WebApiNoLeakedFetch as EslintParityEslintReactWebApiNoLeakedFetch;
+pub use crate::eslint_parity::rules::eslint_react::web_api_no_leaked_intersection_observer::WebApiNoLeakedIntersectionObserver as EslintParityEslintReactWebApiNoLeakedIntersectionObserver;
 #[cfg(feature = "ruledocs")]
 use crate::rule::RuleInfo;
 pub use crate::rules::eslint::accessor_pairs::AccessorPairs as EslintAccessorPairs;
@@ -1887,6 +1888,9 @@ pub enum RuleEnum {
         EslintParityEslintReactWebApiNoLeakedEventListener,
     ),
     EslintParityEslintReactWebApiNoLeakedFetch(EslintParityEslintReactWebApiNoLeakedFetch),
+    EslintParityEslintReactWebApiNoLeakedIntersectionObserver(
+        EslintParityEslintReactWebApiNoLeakedIntersectionObserver,
+    ),
 }
 const IMPORT_CONSISTENT_TYPE_SPECIFIER_STYLE_ID: usize = 0usize;
 const IMPORT_DEFAULT_ID: usize = 1usize;
@@ -2810,7 +2814,8 @@ const ESLINT_PARITY_ESLINT_REACT_NAMING_CONVENTION_REF_NAME_ID: usize = 917usize
 const ESLINT_PARITY_ESLINT_REACT_RSC_FUNCTION_DEFINITION_ID: usize = 918usize;
 const ESLINT_PARITY_ESLINT_REACT_WEB_API_NO_LEAKED_EVENT_LISTENER_ID: usize = 919usize;
 const ESLINT_PARITY_ESLINT_REACT_WEB_API_NO_LEAKED_FETCH_ID: usize = 920usize;
-static RULE_NAMES: [&str; 921usize] = [
+const ESLINT_PARITY_ESLINT_REACT_WEB_API_NO_LEAKED_INTERSECTION_OBSERVER_ID: usize = 921usize;
+static RULE_NAMES: [&str; 922usize] = [
     ImportConsistentTypeSpecifierStyle::NAME,
     ImportDefault::NAME,
     ImportExport::NAME,
@@ -3732,6 +3737,7 @@ static RULE_NAMES: [&str; 921usize] = [
     EslintParityEslintReactRscFunctionDefinition::NAME,
     EslintParityEslintReactWebApiNoLeakedEventListener::NAME,
     EslintParityEslintReactWebApiNoLeakedFetch::NAME,
+    EslintParityEslintReactWebApiNoLeakedIntersectionObserver::NAME,
 ];
 impl RuleEnum {
     pub fn id(&self) -> usize {
@@ -4860,6 +4866,9 @@ impl RuleEnum {
             }
             Self::EslintParityEslintReactWebApiNoLeakedFetch(_) => {
                 ESLINT_PARITY_ESLINT_REACT_WEB_API_NO_LEAKED_FETCH_ID
+            }
+            Self::EslintParityEslintReactWebApiNoLeakedIntersectionObserver(_) => {
+                ESLINT_PARITY_ESLINT_REACT_WEB_API_NO_LEAKED_INTERSECTION_OBSERVER_ID
             }
         }
     }
@@ -6041,6 +6050,9 @@ impl RuleEnum {
             Self::EslintParityEslintReactWebApiNoLeakedFetch(_) => {
                 EslintParityEslintReactWebApiNoLeakedFetch::CATEGORY
             }
+            Self::EslintParityEslintReactWebApiNoLeakedIntersectionObserver(_) => {
+                EslintParityEslintReactWebApiNoLeakedIntersectionObserver::CATEGORY
+            }
         }
     }
     #[doc = r" This [`Rule`]'s auto-fix capabilities."]
@@ -7148,6 +7160,9 @@ impl RuleEnum {
             }
             Self::EslintParityEslintReactWebApiNoLeakedFetch(_) => {
                 EslintParityEslintReactWebApiNoLeakedFetch::FIX
+            }
+            Self::EslintParityEslintReactWebApiNoLeakedIntersectionObserver(_) => {
+                EslintParityEslintReactWebApiNoLeakedIntersectionObserver::FIX
             }
         }
     }
@@ -8554,6 +8569,9 @@ impl RuleEnum {
             }
             Self::EslintParityEslintReactWebApiNoLeakedFetch(_) => {
                 EslintParityEslintReactWebApiNoLeakedFetch::documentation()
+            }
+            Self::EslintParityEslintReactWebApiNoLeakedIntersectionObserver(_) => {
+                EslintParityEslintReactWebApiNoLeakedIntersectionObserver::documentation()
             }
         }
     }
@@ -11268,6 +11286,12 @@ impl RuleEnum {
                 EslintParityEslintReactWebApiNoLeakedFetch::config_schema(generator)
                     .or_else(|| EslintParityEslintReactWebApiNoLeakedFetch::schema(generator))
             }
+            Self::EslintParityEslintReactWebApiNoLeakedIntersectionObserver(_) => {
+                EslintParityEslintReactWebApiNoLeakedIntersectionObserver::config_schema(generator)
+                    .or_else(|| {
+                        EslintParityEslintReactWebApiNoLeakedIntersectionObserver::schema(generator)
+                    })
+            }
         }
     }
     pub fn plugin_name(&self) -> &'static str {
@@ -12254,6 +12278,9 @@ impl RuleEnum {
             }
             Self::EslintParityEslintReactWebApiNoLeakedFetch(_) => {
                 EslintParityEslintReactWebApiNoLeakedFetch::PLUGIN
+            }
+            Self::EslintParityEslintReactWebApiNoLeakedIntersectionObserver(_) => {
+                EslintParityEslintReactWebApiNoLeakedIntersectionObserver::PLUGIN
             }
         }
     }
@@ -14357,6 +14384,9 @@ impl RuleEnum {
             Self::EslintParityEslintReactRscFunctionDefinition(rule) => rule.run(node, ctx),
             Self::EslintParityEslintReactWebApiNoLeakedEventListener(rule) => rule.run(node, ctx),
             Self::EslintParityEslintReactWebApiNoLeakedFetch(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintReactWebApiNoLeakedIntersectionObserver(rule) => {
+                rule.run(node, ctx)
+            }
         }
     }
     pub(crate) fn run<'a, const TIMINGS: bool>(
@@ -15297,6 +15327,9 @@ impl RuleEnum {
             Self::EslintParityEslintReactRscFunctionDefinition(rule) => rule.run_once(ctx),
             Self::EslintParityEslintReactWebApiNoLeakedEventListener(rule) => rule.run_once(ctx),
             Self::EslintParityEslintReactWebApiNoLeakedFetch(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintReactWebApiNoLeakedIntersectionObserver(rule) => {
+                rule.run_once(ctx)
+            }
         }
     }
     pub(crate) fn run_once<const TIMINGS: bool>(
@@ -16239,6 +16272,9 @@ impl RuleEnum {
             Self::EslintParityEslintReactRscFunctionDefinition(rule) => rule.should_run(ctx),
             Self::EslintParityEslintReactWebApiNoLeakedEventListener(rule) => rule.should_run(ctx),
             Self::EslintParityEslintReactWebApiNoLeakedFetch(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintReactWebApiNoLeakedIntersectionObserver(rule) => {
+                rule.should_run(ctx)
+            }
         }
     }
     #[doc = r" Flags describing this rule's capabilities."]
@@ -17372,6 +17408,9 @@ impl RuleEnum {
             }
             Self::EslintParityEslintReactWebApiNoLeakedFetch(_) => {
                 EslintParityEslintReactWebApiNoLeakedFetch::FLAGS
+            }
+            Self::EslintParityEslintReactWebApiNoLeakedIntersectionObserver(_) => {
+                EslintParityEslintReactWebApiNoLeakedIntersectionObserver::FLAGS
             }
         }
     }
@@ -18559,6 +18598,9 @@ impl RuleEnum {
             Self::EslintParityEslintReactWebApiNoLeakedFetch(_) => {
                 EslintParityEslintReactWebApiNoLeakedFetch::VERSION
             }
+            Self::EslintParityEslintReactWebApiNoLeakedIntersectionObserver(_) => {
+                EslintParityEslintReactWebApiNoLeakedIntersectionObserver::VERSION
+            }
         }
     }
     #[doc = r" Whether this rule declares a configuration type."]
@@ -19672,6 +19714,9 @@ impl RuleEnum {
             Self::EslintParityEslintReactWebApiNoLeakedFetch(_) => {
                 EslintParityEslintReactWebApiNoLeakedFetch::INFO
             }
+            Self::EslintParityEslintReactWebApiNoLeakedIntersectionObserver(_) => {
+                EslintParityEslintReactWebApiNoLeakedIntersectionObserver::INFO
+            }
         }
     }
     #[doc = r" A short, one-line summary of what this rule does."]
@@ -20604,6 +20649,9 @@ impl RuleEnum {
             Self::EslintParityEslintReactRscFunctionDefinition(rule) => rule.types_info(),
             Self::EslintParityEslintReactWebApiNoLeakedEventListener(rule) => rule.types_info(),
             Self::EslintParityEslintReactWebApiNoLeakedFetch(rule) => rule.types_info(),
+            Self::EslintParityEslintReactWebApiNoLeakedIntersectionObserver(rule) => {
+                rule.types_info()
+            }
         }
     }
     pub fn run_info(&self) -> RuleRunFunctionsImplemented {
@@ -21531,6 +21579,9 @@ impl RuleEnum {
             Self::EslintParityEslintReactRscFunctionDefinition(rule) => rule.run_info(),
             Self::EslintParityEslintReactWebApiNoLeakedEventListener(rule) => rule.run_info(),
             Self::EslintParityEslintReactWebApiNoLeakedFetch(rule) => rule.run_info(),
+            Self::EslintParityEslintReactWebApiNoLeakedIntersectionObserver(rule) => {
+                rule.run_info()
+            }
         }
     }
 }
@@ -22667,6 +22718,9 @@ pub static ESLINT_PARITY_RULES: std::sync::LazyLock<Vec<RuleEnum>> =
             ),
             RuleEnum::EslintParityEslintReactWebApiNoLeakedFetch(
                 EslintParityEslintReactWebApiNoLeakedFetch::default(),
+            ),
+            RuleEnum::EslintParityEslintReactWebApiNoLeakedIntersectionObserver(
+                EslintParityEslintReactWebApiNoLeakedIntersectionObserver::default(),
             ),
         ]
     });

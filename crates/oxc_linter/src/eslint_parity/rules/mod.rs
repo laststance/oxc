@@ -36,4 +36,5 @@ pub(crate) mod eslint_react {
     pub mod rsc_function_definition;
     pub mod web_api_no_leaked_event_listener;
     pub mod web_api_no_leaked_fetch;
+    pub mod web_api_no_leaked_intersection_observer;
 }
