@@ -28,3 +28,4 @@ pub mod scope_manager;
 pub mod sort_keys_custom_order;
 pub mod storybook;
 pub mod typescript_a;
+pub mod typescript_extends;
