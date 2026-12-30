@@ -221,6 +221,8 @@ fn build(seeds: &[Seed], seed: &Index, options: &Index, changes: &[Change]) -> (
     if seed.runner.typescript || source_type.is_javascript() {
         source_type = source_type.with_jsx(true);
     }
+    // `lint` reads such a file as a module. A guess here would offer `await` as a name to shadow.
+    source_type = source_type.with_module(!seed.runner.script && source_type.is_unambiguous());
     let mut code = seed.runner.code.clone();
     let mut places = find_places(&code, source_type);
     for change in changes {
