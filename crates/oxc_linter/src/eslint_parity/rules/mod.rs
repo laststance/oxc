@@ -244,6 +244,7 @@ pub(crate) mod expo {
 }
 pub(crate) mod jsx_a11y {
     pub mod accessible_emoji;
+    pub mod aria_props;
     pub mod html_has_lang;
     pub mod iframe_has_title;
     pub mod label_has_for;
