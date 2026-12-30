@@ -1,0 +1,39 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+1:1-2:16 Expected blank line after variable declarations.
+2:1-2:20 Unexpected blank line after variable declarations.
+1:1-1:21 Expected blank line after variable declarations.
+1:1-1:37 Expected blank line after variable declarations.
+2:1-2:21 Expected blank line after variable declarations.
+2:1-2:21 Expected blank line after variable declarations.
+1:1-1:21 Unexpected blank line after variable declarations.
+1:1-1:21 Expected blank line after variable declarations.
+1:1-1:21 Unexpected blank line after variable declarations.
+1:1-2:16 Expected blank line after variable declarations.
+3:1-3:9 Unexpected blank line after variable declarations.
+1:1-1:21 Unexpected blank line after variable declarations.
+1:1-1:23 Expected blank line after variable declarations.
+3:1-3:9 Expected blank line after variable declarations.
+2:1-2:20 Expected blank line after variable declarations.
+1:1-1:23 Unexpected blank line after variable declarations.
+1:1-1:21 Unexpected blank line after variable declarations.
+1:1-1:21 Expected blank line after variable declarations.
+1:1-1:21 Unexpected blank line after variable declarations.
+1:1-1:37 Expected blank line after variable declarations.
+2:1-2:21 Expected blank line after variable declarations.
+1:1-1:21 Expected blank line after variable declarations.
+2:17-4:18 Unexpected blank line after variable declarations.
+1:1-2:16 Unexpected blank line after variable declarations.
+2:17-4:18 Unexpected blank line after variable declarations.
+1:1-1:21 Expected blank line after variable declarations.
+1:21-1:40 Expected blank line after variable declarations.
+1:1-1:21 Unexpected blank line after variable declarations.
+1:1-2:16 Unexpected blank line after variable declarations.
+1:1-1:21 Expected blank line after variable declarations.
+1:1-1:21 Expected blank line after variable declarations.
+1:1-2:16 Expected blank line after variable declarations.
+2:17-3:18 Expected blank line after variable declarations.
+1:1-1:37 Unexpected blank line after variable declarations.
+1:1-1:21 Expected blank line after variable declarations.
+1:1-1:21 Expected blank line after variable declarations.
