@@ -306,6 +306,7 @@ pub(crate) mod typescript {
     pub mod await_thenable;
     pub mod consistent_return;
     pub mod no_floating_promises;
+    pub mod no_misleading_return_type;
     pub mod no_misused_promises;
     pub mod no_unnecessary_condition;
     pub mod no_unnecessary_type_assertion;
