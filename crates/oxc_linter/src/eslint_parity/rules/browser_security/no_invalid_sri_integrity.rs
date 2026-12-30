@@ -1,3 +1,4 @@
+use cow_utils::CowUtils;
 use oxc_ast::{
     AstKind,
     ast::{
@@ -144,7 +145,7 @@ impl Rule for NoInvalidSriIntegrity {
                         .first()
                         .and_then(Argument::as_expression)
                         .and_then(static_string)
-                        .is_some_and(|name| name.to_lowercase() == "integrity")
+                        .is_some_and(|name| name.cow_to_lowercase() == "integrity")
                 };
                 if is_set_attribute
                     && is_integrity()

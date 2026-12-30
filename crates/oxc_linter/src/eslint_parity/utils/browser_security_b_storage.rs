@@ -8,12 +8,12 @@ use rustc_hash::FxHashMap;
 use serde::de::IgnoredAny;
 
 use oxc_ast::{AstKind, ast::*};
-use oxc_semantic::{NodeId, Semantic};
+use oxc_semantic::Semantic;
 use oxc_syntax::operator::BinaryOperator;
 
 use super::browser_security_b::{
     Member, estree_ancestors, find_variable, global_object, identifier_name, join_quasis,
-    module_binding, resolve_initializer, resolve_string_key,
+    module_binding, parameter_function, resolve_initializer, resolve_string_key,
 };
 
 /// Stands for a part of a key that the code does not spell out.
@@ -172,23 +172,8 @@ fn is_open_then_parameter<'a>(
     semantic: &Semantic<'a>,
 ) -> bool {
     let Some(symbol_id) = find_variable(identifier, semantic) else { return false };
-    let declaration: NodeId = semantic.scoping().symbol_declaration(symbol_id);
-    let is_parameter = match semantic.nodes().kind(declaration) {
-        AstKind::FormalParameter(_) | AstKind::FormalParameterRest(_) => true,
-        AstKind::BindingRestElement(_) => {
-            matches!(semantic.nodes().parent_kind(declaration), AstKind::FormalParameters(_))
-        }
-        _ => false,
-    };
-    if !is_parameter {
-        return false;
-    }
-    let function = semantic.nodes().ancestors(declaration).find(|node| {
-        matches!(node.kind(), AstKind::Function(_) | AstKind::ArrowFunctionExpression(_))
-    });
-    let Some(function) = function else { return false };
-    let Some(AstKind::CallExpression(call)) = estree_ancestors(function.id(), semantic).next()
-    else {
+    let Some(function) = parameter_function(symbol_id, semantic) else { return false };
+    let Some(AstKind::CallExpression(call)) = estree_ancestors(function, semantic).next() else {
         return false;
     };
     Member::of(&call.callee)

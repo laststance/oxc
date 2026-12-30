@@ -1,3 +1,4 @@
+use cow_utils::CowUtils;
 use schemars::JsonSchema;
 use serde::Deserialize;
 
@@ -77,8 +78,8 @@ const WEB_STORAGE: [&str; 2] = ["localStorage", "sessionStorage"];
 fn is_not_a_credential(value: &Expression<'_>) -> bool {
     match static_string(value) {
         Some(text) => {
-            let text = text.to_ascii_lowercase();
-            matches!(text.as_str(), "true" | "false" | "yes" | "no" | "on" | "off" | "null" | "undefined")
+            let text = text.cow_to_ascii_lowercase();
+            matches!(&*text, "true" | "false" | "yes" | "no" | "on" | "off" | "null" | "undefined")
                 || (!text.is_empty() && text.bytes().all(|byte| byte.is_ascii_digit()))
         }
         None => matches!(

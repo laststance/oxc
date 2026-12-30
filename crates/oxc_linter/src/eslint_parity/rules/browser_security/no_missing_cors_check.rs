@@ -1,3 +1,4 @@
+use cow_utils::CowUtils;
 use lazy_regex::{Regex, RegexBuilder};
 use schemars::JsonSchema;
 use serde::Deserialize;
@@ -88,7 +89,7 @@ fn lowercase_key(property: &ObjectPropertyKind<'_>) -> Option<String> {
         ObjectPropertyKind::MethodProperty(property) => &property.key,
         ObjectPropertyKind::SpreadProperty(_) => return None,
     };
-    key_name(key).map(|key| key.to_lowercase())
+    key_name(key).map(|key| key.cow_to_lowercase().into_owned())
 }
 
 fn is_origin_key(key: &str) -> bool {
@@ -116,8 +117,8 @@ impl NoMissingCorsCheck {
     }
 
     fn is_trusted<'a>(&self, call: &CallExpression<'a>, ctx: &LintContext<'a>) -> bool {
-        let callee = ctx.source_range(call.callee.without_parentheses().span()).to_lowercase();
-        self.0.0.trusted_libraries.iter().any(|library| callee.contains(&library.to_lowercase()))
+        let callee = ctx.source_range(call.callee.without_parentheses().span()).cow_to_lowercase();
+        self.0.0.trusted_libraries.iter().any(|library| callee.contains(&*library.cow_to_lowercase()))
     }
 
     /// `cors()` or `cors({ … })` without an `origin` key.
@@ -183,7 +184,7 @@ impl NoMissingCorsCheck {
                 let ObjectPropertyKind::ObjectProperty(property) = property else { continue };
                 // A key that is not written out may be `origin`
                 if key_name(&property.key)
-                    .is_some_and(|key| !is_origin_key(&key.to_lowercase()))
+                    .is_some_and(|key| !is_origin_key(&key.cow_to_lowercase()))
                 {
                     continue;
                 }
@@ -212,7 +213,7 @@ impl NoMissingCorsCheck {
             .first()
             .and_then(Argument::as_expression)
             .and_then(static_string)
-            .is_some_and(|name| name.to_lowercase() == ALLOW_ORIGIN);
+            .is_some_and(|name| name.cow_to_lowercase() == ALLOW_ORIGIN);
         if !is_allow_origin || self.is_ignored(call.span, ctx) {
             return;
         }

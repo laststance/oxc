@@ -4,13 +4,13 @@
 //! and these helpers close that gap: parentheses are nodes, a member access is three node types,
 //! and a computed object key is told apart from a written one by its variant.
 
+use cow_utils::CowUtils;
 use std::{borrow::Cow, path::Path, path::PathBuf, sync::LazyLock};
 
 use lazy_regex::Regex;
 
 use oxc_ast::{AstKind, ast::*};
 use oxc_semantic::{NodeId, ScopeId, Semantic, SymbolId};
-use oxc_span::Span;
 use oxc_str::JSStr;
 use oxc_syntax::{number::ToJsString, operator::BinaryOperator, xml_entities::decode_entity};
 
@@ -71,7 +71,7 @@ pub enum MemberKey<'a> {
     /// `object.name`
     Identifier(&'a str),
     /// `object.#name`
-    Private,
+    Private(&'a str),
     /// `object[expression]`, without parentheses.
     Computed(&'a Expression<'a>),
 }
@@ -84,7 +84,6 @@ pub struct Member<'a> {
     /// The object, without parentheses.
     pub object: &'a Expression<'a>,
     pub key: MemberKey<'a>,
-    pub span: Span,
 }
 
 impl<'a> Member<'a> {
@@ -92,7 +91,6 @@ impl<'a> Member<'a> {
         Self {
             object: member.object.without_parentheses(),
             key: MemberKey::Identifier(member.property.name.as_str()),
-            span: member.span,
         }
     }
 
@@ -100,15 +98,13 @@ impl<'a> Member<'a> {
         Self {
             object: member.object.without_parentheses(),
             key: MemberKey::Computed(member.expression.without_parentheses()),
-            span: member.span,
         }
     }
 
     fn of_private(member: &'a PrivateFieldExpression<'a>) -> Self {
         Self {
             object: member.object.without_parentheses(),
-            key: MemberKey::Private,
-            span: member.span,
+            key: MemberKey::Private(member.field.name.as_str()),
         }
     }
 
@@ -132,11 +128,21 @@ impl<'a> Member<'a> {
         }
     }
 
+    /// Reads a member access that an optional chain holds.
+    pub fn of_chain(element: &'a ChainElement<'a>) -> Option<Self> {
+        match element {
+            ChainElement::StaticMemberExpression(member) => Some(Self::of_static(member)),
+            ChainElement::ComputedMemberExpression(member) => Some(Self::of_computed(member)),
+            ChainElement::PrivateFieldExpression(member) => Some(Self::of_private(member)),
+            ChainElement::CallExpression(_) | ChainElement::TSNonNullExpression(_) => None,
+        }
+    }
+
     /// `propertyName` of `@interlace/eslint-devkit`: the name, or a key that is a written string.
     pub fn property_name(&self) -> Option<Cow<'a, str>> {
         match self.key {
             MemberKey::Identifier(name) => Some(Cow::Borrowed(name)),
-            MemberKey::Private => None,
+            MemberKey::Private(_) => None,
             MemberKey::Computed(key) => static_string(key),
         }
     }
@@ -151,7 +157,7 @@ impl<'a> Member<'a> {
     pub fn member_name(&self, semantic: Option<&Semantic<'a>>) -> Option<Cow<'a, str>> {
         match self.key {
             MemberKey::Identifier(name) => Some(Cow::Borrowed(name)),
-            MemberKey::Private => None,
+            MemberKey::Private(_) => None,
             MemberKey::Computed(Expression::StringLiteral(literal)) => Some(js_text(literal.value)),
             MemberKey::Computed(Expression::Identifier(identifier)) => {
                 match resolve_initializer(identifier, semantic?)? {
@@ -260,6 +266,37 @@ pub fn declarator_of<'a>(
     Some((declarator, init.without_parentheses()))
 }
 
+/// The function declared by this name, when `eslint-scope` sees no other definition of it.
+///
+/// The navigation and function lookups call it where the originals test for `FunctionName`.
+pub fn single_function<'a>(
+    identifier: &IdentifierReference<'a>,
+    semantic: &Semantic<'a>,
+) -> Option<&'a Function<'a>> {
+    let symbol_id = find_variable(identifier, semantic)?;
+    let scoping = semantic.scoping();
+    let declaration = scoping.symbol_declaration(symbol_id);
+    let AstKind::Function(function) = semantic.nodes().kind(declaration) else { return None };
+    let redeclarations = scoping.symbol_redeclarations(symbol_id);
+    if redeclarations.is_empty() {
+        return Some(function);
+    }
+    // A `var` that repeats the name of a block's function is a `SyntaxError` that both parsers let
+    // through. Oxc gives the two one binding, `eslint-scope` leaves the block's function alone.
+    let block = semantic.nodes().get_node(declaration).scope_id();
+    let from = semantic.nodes().get_node(identifier.node_id.get()).scope_id();
+    let is_alone_in_block = block != scoping.symbol_scope_id(symbol_id)
+        && scoping.scope_ancestors(from).any(|scope| scope == block)
+        && redeclarations.iter().all(|again| {
+            again.declaration == declaration
+                || matches!(
+                    semantic.nodes().kind(again.declaration),
+                    AstKind::VariableDeclarator(_)
+                )
+        });
+    is_alone_in_block.then_some(function)
+}
+
 /// A function that can be called, as `FunctionExpression` or an arrow.
 #[derive(Clone, Copy)]
 pub enum FunctionNode<'a> {
@@ -272,13 +309,7 @@ pub fn resolve_function_node<'a>(
     identifier: &IdentifierReference<'a>,
     semantic: &Semantic<'a>,
 ) -> Option<FunctionNode<'a>> {
-    let symbol_id = find_variable(identifier, semantic)?;
-    let scoping = semantic.scoping();
-    if !scoping.symbol_redeclarations(symbol_id).is_empty() {
-        return None;
-    }
-    let declaration = semantic.nodes().kind(scoping.symbol_declaration(symbol_id));
-    if let AstKind::Function(function) = declaration {
+    if let Some(function) = single_function(identifier, semantic) {
         return (function.r#type == FunctionType::FunctionDeclaration)
             .then_some(FunctionNode::Function(function));
     }
@@ -462,6 +493,28 @@ pub fn is_module_binding_from<'a>(
         .is_some_and(|binding| binding.module == module && binding.path == path)
 }
 
+/// The function that declares the variable as a parameter, `def.node` in `eslint-scope`.
+pub fn parameter_function(symbol_id: SymbolId, semantic: &Semantic<'_>) -> Option<NodeId> {
+    let declaration = semantic.scoping().symbol_declaration(symbol_id);
+    let is_parameter = match semantic.nodes().kind(declaration) {
+        AstKind::FormalParameter(_) | AstKind::FormalParameterRest(_) => true,
+        AstKind::BindingRestElement(_) => {
+            matches!(semantic.nodes().parent_kind(declaration), AstKind::FormalParameters(_))
+        }
+        _ => false,
+    };
+    if !is_parameter {
+        return None;
+    }
+    semantic
+        .nodes()
+        .ancestors(declaration)
+        .find(|node| {
+            matches!(node.kind(), AstKind::Function(_) | AstKind::ArrowFunctionExpression(_))
+        })
+        .map(oxc_semantic::AstNode::id)
+}
+
 /// The parents of a node as an ESTree tree has them, nearest first.
 ///
 /// Rules that walk `node.parent` use it, so a depth limit counts the same steps.
@@ -543,7 +596,7 @@ pub fn is_cookie_deletion(text: &str) -> bool {
     let pair = text.split(';').next().unwrap_or_default();
     pair.find('=').is_some_and(|equals| {
         js_trim(&pair[equals + 1..]).is_empty()
-            && COOKIE_EXPIRY.is_match(&text.to_ascii_lowercase())
+            && COOKIE_EXPIRY.is_match(&text.cow_to_ascii_lowercase())
     })
 }
 
@@ -561,7 +614,7 @@ pub fn is_document_cookie<'a>(member: &Member<'a>) -> bool {
 /// Panics if the pattern is not valid, which only a typo in a rule can cause.
 pub fn js_regex(pattern: &str) -> Regex {
     let space = r"[\t\n\x0B\x0C\r\x20\xA0\x{1680}\x{2000}-\x{200A}\x{2028}\x{2029}\x{202F}\x{205F}\x{3000}\x{FEFF}]";
-    Regex::new(&pattern.replace(r"\s", space)).unwrap()
+    Regex::new(&pattern.cow_replace(r"\s", space)).unwrap()
 }
 
 /// Whether JavaScript counts the character as white space.
@@ -592,7 +645,7 @@ pub fn identifier_words(name: &str) -> Vec<String> {
     while let Some(char) = chars.next() {
         if matches!(char, '_' | '-' | '.' | '$') || is_js_space(char) {
             if !current.is_empty() {
-                words.push(current.to_lowercase());
+                words.push(current.cow_to_lowercase().into_owned());
                 current.clear();
             }
             continue;
@@ -607,14 +660,14 @@ pub fn identifier_words(name: &str) -> Vec<String> {
                     && char.is_ascii_uppercase()
                     && chars.peek().is_some_and(char::is_ascii_lowercase));
             if is_boundary {
-                words.push(current.to_lowercase());
+                words.push(current.cow_to_lowercase().into_owned());
                 current.clear();
             }
         }
         current.push(char);
     }
     if !current.is_empty() {
-        words.push(current.to_lowercase());
+        words.push(current.cow_to_lowercase().into_owned());
     }
     words
 }
@@ -766,7 +819,7 @@ pub fn is_test_file(path: &Path) -> bool {
     own.split(['/', '\\']).any(|segment| {
         TEST_DIRECTORIES.contains(&segment)
             || TEST_DIRECTORY_SUFFIX.is_match(segment)
-            || TEST_SUPPORT_DIRECTORY.is_match(&segment.to_ascii_lowercase())
+            || TEST_SUPPORT_DIRECTORY.is_match(&segment.cow_to_ascii_lowercase())
     })
 }
 

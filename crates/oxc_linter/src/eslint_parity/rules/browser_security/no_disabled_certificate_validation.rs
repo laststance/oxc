@@ -209,7 +209,7 @@ impl Rule for NoDisabledCertificateValidation {
                             AstKind::Function(_) | AstKind::ArrowFunctionExpression(_)
                         )
                     });
-                    let Some(owner) = owner.map(|owner| owner.id()) else { continue };
+                    let Some(owner) = owner.map(oxc_semantic::AstNode::id) else { continue };
                     if let Some(check) = checks.around(node.id(), ctx)
                         && check.implementation == owner
                         && statement.argument.as_ref().is_some_and(|value| !is_not_an_error(value))

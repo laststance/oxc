@@ -2,6 +2,7 @@
 //!
 //! The CORS and CSRF rules share it.
 
+use cow_utils::CowUtils;
 use rustc_hash::FxHashSet;
 
 use oxc_ast::ast::*;
@@ -26,7 +27,7 @@ pub fn is_cors_call<'a>(call: &'a CallExpression<'a>, semantic: &Semantic<'a>) -
 /// `readsRequestOrigin`: `request.headers.origin` and its spellings.
 pub fn reads_request_origin(expression: &Expression<'_>) -> bool {
     Member::of(expression).is_some_and(|member| {
-        member.property_name().is_some_and(|name| name.to_lowercase() == "origin")
+        member.property_name().is_some_and(|name| name.cow_to_lowercase() == "origin")
             && Member::of(member.object)
                 .is_some_and(|receiver| receiver.is_named_one_of(&["headers"]))
     })
@@ -117,7 +118,7 @@ pub fn route_registration<'a>(
 ) -> Option<Registration<'a>> {
     let callee = Member::of(&call.callee)?;
     let method = callee.property_name()?;
-    if !methods.contains(&method.to_lowercase())
+    if !methods.iter().any(|allowed| *allowed == method.cow_to_lowercase())
         || !is_express_app(callee.object, scope_id, semantic, &mut FxHashSet::default())
     {
         return None;
@@ -142,7 +143,7 @@ pub fn chained_route_registration<'a>(
 ) -> Option<Registration<'a>> {
     let callee = Member::of(&call.callee)?;
     let method = callee.property_name()?;
-    if !methods.contains(&method.to_lowercase()) {
+    if !methods.iter().any(|allowed| *allowed == method.cow_to_lowercase()) {
         return None;
     }
     // Walks back over the earlier verbs to the `.route(path)` call

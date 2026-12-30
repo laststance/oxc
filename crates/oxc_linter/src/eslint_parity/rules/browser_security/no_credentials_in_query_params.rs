@@ -1,3 +1,4 @@
+use cow_utils::CowUtils;
 use std::{borrow::Cow, sync::LazyLock};
 
 use lazy_regex::Regex;
@@ -117,7 +118,7 @@ impl NoCredentialsInQueryParams {
         QUERY_PARAMETER.captures_iter(url).map(|captures| captures.get(1).unwrap().as_str()).find(
             |name| {
                 self.is_credential(name)
-                    && !(name.to_lowercase() == "token" && OUT_OF_BAND_FLOW.is_match(url))
+                    && !(name.cow_to_lowercase() == "token" && OUT_OF_BAND_FLOW.is_match(url))
                     && !(GOOGLE_TOKENINFO.is_match(url)
                         && matches!(*name, "id_token" | "access_token"))
             },

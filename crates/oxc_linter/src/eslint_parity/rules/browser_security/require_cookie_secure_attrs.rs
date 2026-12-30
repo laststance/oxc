@@ -1,3 +1,4 @@
+use cow_utils::CowUtils;
 use std::sync::LazyLock;
 
 use lazy_regex::Regex;
@@ -92,7 +93,7 @@ impl Rule for RequireCookieSecureAttrs {
         if cookie_name_from(&text).is_none() || is_cookie_deletion(&text) {
             return;
         }
-        let lowercase = text.to_ascii_lowercase();
+        let lowercase = text.cow_to_ascii_lowercase();
         for (attribute, message) in [(&SECURE, MISSING_SECURE), (&SAME_SITE, MISSING_SAME_SITE)] {
             if !attribute.is_match(&lowercase) {
                 ctx.diagnostic(OxcDiagnostic::warn(message).with_label(assignment.span));

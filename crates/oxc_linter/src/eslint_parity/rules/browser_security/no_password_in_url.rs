@@ -1,3 +1,4 @@
+use cow_utils::CowUtils;
 use std::{borrow::Cow, sync::LazyLock};
 
 use lazy_regex::Regex;
@@ -62,7 +63,7 @@ static FRAGMENT_PARAMETER: LazyLock<Regex> =
 
 /// Whether the text holds `user:password@host`.
 fn has_userinfo_password(text: &str) -> bool {
-    HTTP_URL.captures_iter(&text.to_ascii_lowercase()).any(|captures| {
+    HTTP_URL.captures_iter(&text.cow_to_ascii_lowercase()).any(|captures| {
         let authority = &captures[1];
         let Some(at) = authority.rfind('@') else { return false };
         authority[..at].find(':').is_some_and(|colon| colon + 1 < at)

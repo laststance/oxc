@@ -1,3 +1,4 @@
+use cow_utils::CowUtils;
 use std::borrow::Cow;
 
 use rustc_hash::FxHashSet;
@@ -84,7 +85,7 @@ fn folds_to<'a>(expression: &'a Expression<'a>, text: &str, ctx: &LintContext<'a
 
 fn folds_to_header<'a>(expression: &'a Expression<'a>, ctx: &LintContext<'a>) -> bool {
     fold_to_string(expression, ctx, &mut FxHashSet::default())
-        .is_some_and(|value| value.to_lowercase() == ALLOW_ORIGIN)
+        .is_some_and(|value| value.cow_to_lowercase() == ALLOW_ORIGIN)
 }
 
 /// What a property gives: an expression, or in a destructuring pattern the name it declares.
@@ -146,12 +147,12 @@ fn check_property<'a>(
     ctx: &LintContext<'a>,
 ) {
     let Some(name) = key_name(key) else { return };
-    if name.to_lowercase() == ALLOW_ORIGIN && value.fold(ctx).is_some_and(|value| value == "*") {
+    if name.cow_to_lowercase() == ALLOW_ORIGIN && value.fold(ctx).is_some_and(|value| value == "*") {
         report(span, ctx);
         return;
     }
     if name != "key"
-        || !value.fold(ctx).is_some_and(|value| value.to_lowercase() == ALLOW_ORIGIN)
+        || !value.fold(ctx).is_some_and(|value| value.cow_to_lowercase() == ALLOW_ORIGIN)
     {
         return;
     }

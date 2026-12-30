@@ -1,3 +1,4 @@
+use cow_utils::CowUtils;
 use std::cell::OnceCell;
 
 use lazy_regex::{Regex, RegexBuilder};
@@ -144,7 +145,7 @@ impl NoMissingCsrfProtection {
     fn is_ignored(&self, text: &str) -> bool {
         self.0.ignore.iter().any(|pattern| match pattern {
             Pattern::Regex(regex) => regex.is_match(text),
-            Pattern::Text(needle) => text.to_lowercase().contains(needle),
+            Pattern::Text(needle) => text.cow_to_lowercase().contains(needle),
         })
     }
 
@@ -184,7 +185,7 @@ impl NoMissingCsrfProtection {
             return;
         }
         let method = registration.method;
-        let upper = method.to_uppercase();
+        let upper = method.cow_to_uppercase();
         let diagnostic = OxcDiagnostic::warn(format!(
             "🔒 CWE-352 OWASP:A01-Broken CVSS:8.8 | Missing CSRF protection detected: {upper} route handler missing CSRF protection | HIGH\n   Fix: Add CSRF middleware: app.{method}(\"/path\", csrf(), handler) or use app.use(csrf()) globally | https://cwe.mitre.org/data/definitions/352.html"
         ))
@@ -235,7 +236,7 @@ impl Options {
         );
         let methods = or_default(config.protected_methods, &["post", "put", "delete", "patch"])
             .iter()
-            .map(|method| method.to_lowercase())
+            .map(|method| method.cow_to_lowercase().into_owned())
             .collect();
         let ignore = config
             .ignore_patterns
@@ -244,7 +245,7 @@ impl Options {
                 RegexBuilder::new(pattern)
                     .case_insensitive(true)
                     .build()
-                    .map_or_else(|_| Pattern::Text(pattern.to_lowercase()), Pattern::Regex)
+                    .map_or_else(|_| Pattern::Text(pattern.cow_to_lowercase().into_owned()), Pattern::Regex)
             })
             .collect();
         Self { allow_in_tests: config.allow_in_tests, names, methods, ignore }

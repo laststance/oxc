@@ -8,8 +8,8 @@ use crate::{
     eslint_parity::utils::{
         browser_security_b::{Member, identifier_name},
         browser_security_b_navigation::{
-            Seen, is_anchored_host_guard, is_guarded_destination, is_origin_equality_guard,
-            is_relative_path_guard, is_router_object, is_steerable_url_value,
+            Seen, is_guarded_destination, is_router_object, is_steerable_url_value,
+            proves_safe_destination,
         },
     },
     rule::Rule,
@@ -64,12 +64,9 @@ impl Rule for RequireUrlValidation {
         {
             return;
         }
-        let proves_safe = |test| {
-            is_anchored_host_guard(test, semantic)
-                || is_relative_path_guard(test, semantic)
-                || is_origin_equality_guard(test, semantic)
-        };
-        if is_guarded_destination(node.id(), url, semantic, proves_safe) {
+        if is_guarded_destination(node.id(), url, semantic, |test| {
+            proves_safe_destination(test, semantic)
+        }) {
             return;
         }
         ctx.diagnostic(

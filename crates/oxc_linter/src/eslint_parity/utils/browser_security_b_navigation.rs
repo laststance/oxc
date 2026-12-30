@@ -13,9 +13,9 @@ use oxc_semantic::{NodeId, Semantic};
 use oxc_span::GetSpan;
 
 use super::browser_security_b::{
-    FunctionNode, Member, MemberKey, estree_ancestors, find_variable, identifier_name,
-    is_module_binding, is_unshadowed_global, js_text, resolve_declarator, resolve_function_node,
-    resolve_initializer,
+    FunctionNode, Member, MemberKey, estree_ancestors, identifier_name, is_module_binding,
+    is_unshadowed_global, js_text, resolve_declarator, resolve_function_node, resolve_initializer,
+    single_function,
 };
 
 /// Names already followed, so a cycle of variables ends.
@@ -27,6 +27,12 @@ const LOCATION_HOLDERS: [&str; 6] = ["window", "document", "self", "top", "paren
 /// The `staticKey` of both utility files: a name, or a written string but no template.
 pub fn static_key<'a>(member: &Member<'a>) -> Option<Cow<'a, str>> {
     member.member_name(None)
+}
+
+/// A member written `something.location` on a global object.
+pub fn is_location_member(member: &Member<'_>) -> bool {
+    static_key(member).is_some_and(|key| key == "location")
+        && identifier_name(member.object).is_some_and(|name| LOCATION_HOLDERS.contains(&name))
 }
 
 /// `location`, or `window.location` and its other spellings.
@@ -126,7 +132,7 @@ fn tainted_container<'a>(
 }
 
 /// `resolveBoundInitializer`: like `resolveInitializer`, but not for a destructured name.
-fn resolve_bound_initializer<'a>(
+pub fn resolve_bound_initializer<'a>(
     identifier: &IdentifierReference<'a>,
     semantic: &Semantic<'a>,
 ) -> Option<&'a Expression<'a>> {
@@ -134,29 +140,71 @@ fn resolve_bound_initializer<'a>(
     matches!(declarator.id, BindingPattern::BindingIdentifier(_)).then_some(init)
 }
 
-/// Reading a value out of a `URL` or `URLSearchParams` that holds steerable text.
-fn is_tainted_container_read<'a>(
-    expression: &'a Expression<'a>,
+/// Reading a value out of a `URL` or `URLSearchParams` that holds steerable text, by a call.
+fn is_tainted_container_call<'a>(
+    call: &'a CallExpression<'a>,
     semantic: &Semantic<'a>,
     seen: &Seen<'a>,
 ) -> bool {
-    let mut probe = seen.clone();
-    if let Expression::CallExpression(call) = expression {
-        let Some(callee) = Member::of(&call.callee) else { return false };
-        let Some(reader) = static_key(&callee) else { return false };
-        return match tainted_container(callee.object, semantic, &mut probe) {
-            Some(Container::Params) => matches!(reader.as_ref(), "get" | "getAll"),
-            Some(Container::Url) => {
-                matches!(reader.as_ref(), "toString" | "toJSON" | "valueOf")
-            }
-            None => false,
-        };
+    let Some(callee) = Member::of(&call.callee) else { return false };
+    let Some(reader) = static_key(&callee) else { return false };
+    match tainted_container(callee.object, semantic, &mut seen.clone()) {
+        Some(Container::Params) => matches!(reader.as_ref(), "get" | "getAll"),
+        Some(Container::Url) => matches!(reader.as_ref(), "toString" | "toJSON" | "valueOf"),
+        None => false,
     }
-    Member::of(expression).is_some_and(|member| {
-        static_key(&member)
+}
+
+/// `isAttackerSteerableUrl` for a member access.
+pub fn is_steerable_access<'a>(
+    member: &Member<'a>,
+    semantic: &Semantic<'a>,
+    seen: &Seen<'a>,
+) -> bool {
+    is_steerable_member(member)
+        || (static_key(member)
             .is_some_and(|property| STEERABLE_LOCATION_PROPERTIES.contains(&property.as_ref()))
-            && tainted_container(member.object, semantic, &mut probe) == Some(Container::Url)
-    })
+            && tainted_container(member.object, semantic, &mut seen.clone())
+                == Some(Container::Url))
+}
+
+/// `isAttackerSteerableUrl` for a call.
+pub fn is_steerable_call<'a>(
+    call: &'a CallExpression<'a>,
+    semantic: &Semantic<'a>,
+    seen: &mut Seen<'a>,
+) -> bool {
+    if is_tainted_container_call(call, semantic, seen) {
+        return true;
+    }
+    if let Some(callee) = Member::of(&call.callee) {
+        // Methods that keep the text in the same hands
+        let keeps = static_key(&callee).is_some_and(|name| {
+            matches!(
+                name.as_ref(),
+                "slice"
+                    | "substring"
+                    | "substr"
+                    | "trim"
+                    | "trimStart"
+                    | "trimEnd"
+                    | "toString"
+                    | "toLowerCase"
+                    | "toUpperCase"
+                    | "normalize"
+                    | "valueOf"
+            )
+        });
+        return keeps && is_attacker_steerable_url(callee.object, semantic, seen);
+    }
+    matches!(
+        identifier_name(&call.callee),
+        Some("decodeURI" | "decodeURIComponent" | "unescape" | "String")
+    ) && call
+        .arguments
+        .first()
+        .and_then(Argument::as_expression)
+        .is_some_and(|argument| is_attacker_steerable_url(argument, semantic, seen))
 }
 
 /// `isAttackerSteerableUrl` of `url-taint`.
@@ -167,8 +215,7 @@ pub fn is_attacker_steerable_url<'a>(
 ) -> bool {
     let expression = expression.without_parentheses();
     if let Some(member) = Member::of(expression) {
-        return is_steerable_member(&member)
-            || is_tainted_container_read(expression, semantic, seen);
+        return is_steerable_access(&member, semantic, seen);
     }
     match expression {
         Expression::Identifier(identifier) => {
@@ -187,39 +234,7 @@ pub fn is_attacker_steerable_url<'a>(
                     .first()
                     .is_some_and(|first| is_attacker_steerable_url(first, semantic, seen))
         }
-        Expression::CallExpression(call) => {
-            if is_tainted_container_read(expression, semantic, seen) {
-                return true;
-            }
-            if let Some(callee) = Member::of(&call.callee) {
-                // Methods that keep the text in the same hands
-                let keeps = static_key(&callee).is_some_and(|name| {
-                    matches!(
-                        name.as_ref(),
-                        "slice"
-                            | "substring"
-                            | "substr"
-                            | "trim"
-                            | "trimStart"
-                            | "trimEnd"
-                            | "toString"
-                            | "toLowerCase"
-                            | "toUpperCase"
-                            | "normalize"
-                            | "valueOf"
-                    )
-                });
-                return keeps && is_attacker_steerable_url(callee.object, semantic, seen);
-            }
-            matches!(
-                identifier_name(&call.callee),
-                Some("decodeURI" | "decodeURIComponent" | "unescape" | "String")
-            ) && call
-                .arguments
-                .first()
-                .and_then(Argument::as_expression)
-                .is_some_and(|argument| is_attacker_steerable_url(argument, semantic, seen))
-        }
+        Expression::CallExpression(call) => is_steerable_call(call, semantic, seen),
         Expression::ConditionalExpression(conditional) => {
             is_attacker_steerable_url(&conditional.consequent, semantic, seen)
                 || is_attacker_steerable_url(&conditional.alternate, semantic, seen)
@@ -328,6 +343,41 @@ fn returned_only<'a>(body: &'a FunctionBody<'a>) -> Option<&'a Expression<'a>> {
     }
 }
 
+/// `isSteerableUrlValue` for a member access.
+pub fn is_steerable_member_value<'a>(
+    member: &Member<'a>,
+    semantic: &Semantic<'a>,
+    seen: &mut Seen<'a>,
+) -> bool {
+    if is_steerable_access(member, semantic, &Seen::default()) {
+        return true;
+    }
+    static_key(member).is_some_and(|key| STEERABLE_LOCATION_PROPERTIES.contains(&key.as_ref()))
+        && (is_location_target(member.object)
+            || steerable_container(member.object, semantic, seen) == Some(Container::Url))
+}
+
+/// `isSteerableUrlValue` for a call.
+pub fn is_steerable_call_value<'a>(
+    call: &'a CallExpression<'a>,
+    semantic: &Semantic<'a>,
+    seen: &mut Seen<'a>,
+) -> bool {
+    if is_steerable_call(call, semantic, &mut Seen::default()) {
+        return true;
+    }
+    if let Some(callee) = Member::of(&call.callee)
+        && static_key(&callee).is_some_and(|key| matches!(key.as_ref(), "get" | "getAll"))
+        && steerable_container(callee.object, semantic, seen) == Some(Container::Params)
+    {
+        return true;
+    }
+    identity_argument_index(call, semantic)
+        .and_then(|index| call.arguments.get(index))
+        .and_then(Argument::as_expression)
+        .is_some_and(|argument| is_steerable_url_value(argument, semantic, seen))
+}
+
 /// `isSteerableUrlValue`: whether someone who made a link can choose where this URL points.
 pub fn is_steerable_url_value<'a>(
     expression: &'a Expression<'a>,
@@ -335,30 +385,16 @@ pub fn is_steerable_url_value<'a>(
     seen: &mut Seen<'a>,
 ) -> bool {
     let expression = expression.without_parentheses();
+    if let Some(member) = Member::of(expression) {
+        return is_steerable_member_value(&member, semantic, seen);
+    }
+    if let Expression::CallExpression(call) = expression {
+        return is_steerable_call_value(call, semantic, seen);
+    }
     if is_attacker_steerable_url(expression, semantic, &mut Seen::default()) {
         return true;
     }
-    if let Some(member) = Member::of(expression) {
-        let Some(key) = static_key(&member) else { return false };
-        if !STEERABLE_LOCATION_PROPERTIES.contains(&key.as_ref()) {
-            return false;
-        }
-        return is_location_target(member.object)
-            || steerable_container(member.object, semantic, seen) == Some(Container::Url);
-    }
     match expression {
-        Expression::CallExpression(call) => {
-            if let Some(callee) = Member::of(&call.callee)
-                && static_key(&callee).is_some_and(|key| matches!(key.as_ref(), "get" | "getAll"))
-                && steerable_container(callee.object, semantic, seen) == Some(Container::Params)
-            {
-                return true;
-            }
-            identity_argument_index(call, semantic)
-                .and_then(|index| call.arguments.get(index))
-                .and_then(Argument::as_expression)
-                .is_some_and(|argument| is_steerable_url_value(argument, semantic, seen))
-        }
         Expression::Identifier(identifier) => {
             seen.insert(identifier.name.as_str())
                 && resolve_initializer(identifier, semantic)
@@ -485,15 +521,9 @@ fn named_function<'a>(
     identifier: &IdentifierReference<'a>,
     semantic: &Semantic<'a>,
 ) -> Option<FunctionNode<'a>> {
-    let symbol_id = find_variable(identifier, semantic)?;
-    let scoping = semantic.scoping();
-    if scoping.symbol_redeclarations(symbol_id).is_empty()
-        && let AstKind::Function(function) =
-            semantic.nodes().kind(scoping.symbol_declaration(symbol_id))
-    {
-        return Some(FunctionNode::Function(function));
-    }
-    resolve_function_node(identifier, semantic)
+    single_function(identifier, semantic)
+        .map(FunctionNode::Function)
+        .or_else(|| resolve_function_node(identifier, semantic))
 }
 
 /// The text the code has for an expression, which the originals compare.
@@ -597,6 +627,13 @@ pub fn is_origin_equality_guard<'a>(test: &'a Expression<'a>, semantic: &Semanti
         }
     }
     false
+}
+
+/// Whether the test settles where the value may point: the host, a relative path or the origin.
+pub fn proves_safe_destination<'a>(test: &'a Expression<'a>, semantic: &Semantic<'a>) -> bool {
+    is_anchored_host_guard(test, semantic)
+        || is_relative_path_guard(test, semantic)
+        || is_origin_equality_guard(test, semantic)
 }
 
 /// Whether the name is a local function that this file can read.

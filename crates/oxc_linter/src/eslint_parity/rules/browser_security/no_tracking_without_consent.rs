@@ -1,3 +1,4 @@
+use cow_utils::CowUtils;
 use rustc_hash::FxHashMap;
 use schemars::JsonSchema;
 use serde::Deserialize;
@@ -83,7 +84,7 @@ declare_oxc_lint!(
 
 /// Lowercase letters and digits only, so `Opt-In` and `optIn` read alike.
 fn normalize(name: &str) -> String {
-    name.to_lowercase()
+    name.cow_to_lowercase()
         .chars()
         .filter(|char| char.is_ascii_lowercase() || char.is_ascii_digit())
         .collect()
@@ -133,7 +134,7 @@ impl<'a> ConsentSearch<'a, '_> {
                 // The original looks the property name up as a variable too
                 || match member.key {
                     MemberKey::Identifier(name) => self.name_mentions(name, scope_id),
-                    MemberKey::Private | MemberKey::Computed(_) => false,
+                    MemberKey::Private(_) | MemberKey::Computed(_) => false,
                 };
         }
         match expression {

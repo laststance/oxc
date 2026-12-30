@@ -1,3 +1,4 @@
+use cow_utils::CowUtils;
 use rustc_hash::FxHashMap;
 
 use oxc_ast::{
@@ -72,13 +73,13 @@ fn is_cross_origin(url: &str) -> bool {
         _ => url,
     };
     let Some(rest) = rest.strip_prefix("//") else { return false };
-    let host = rest.split(['/', '?', '#', ':']).next().unwrap_or_default().to_lowercase();
-    !host.is_empty() && !matches!(host.as_str(), "localhost" | "127.0.0.1" | "[::1]")
+    let host = rest.split(['/', '?', '#', ':']).next().unwrap_or_default().cow_to_lowercase();
+    !host.is_empty() && !matches!(&*host, "localhost" | "127.0.0.1" | "[::1]")
 }
 
 /// Whether a `rel` value lists `stylesheet`.
 fn is_stylesheet(rel: &str) -> bool {
-    rel.to_lowercase().split(is_js_space).any(|word| word == "stylesheet")
+    rel.cow_to_lowercase().split(is_js_space).any(|word| word == "stylesheet")
 }
 
 fn report(span: Span, ctx: &LintContext<'_>) {
@@ -195,7 +196,7 @@ impl Rule for RequireSubresourceIntegrity {
                         .first()
                         .and_then(Argument::as_expression)
                         .and_then(static_string)
-                        .map(|tag| tag.to_lowercase());
+                        .map(|tag| tag.cow_to_lowercase().into_owned());
                     let is_script = match tag.as_deref() {
                         Some("script") => true,
                         Some("link") => false,
@@ -246,7 +247,7 @@ impl Rule for RequireSubresourceIntegrity {
                                 let value = call.arguments.get(1).and_then(Argument::as_expression);
                                 elements.set_property(
                                     receiver,
-                                    &name.to_lowercase(),
+                                    &name.cow_to_lowercase(),
                                     value,
                                     call.span,
                                 );
