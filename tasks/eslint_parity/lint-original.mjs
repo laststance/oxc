@@ -25,9 +25,13 @@ async function load(name) {
 const isTypeScript = (testCase) => /typescript/.test(testCase.language.parser ?? "") || /\.[cm]?tsx?$/.test(testCase.filename ?? "");
 
 /** Applies fixes that do not overlap, the way ESLint does in one pass. */
-function applyFix(code, { range, text }) {
-  // A negative start means the fix removes the byte order mark
-  return code.slice(0, Math.max(0, range[0])) + text + code.slice(range[1]);
+function applyFix(code, { range: [start, end], text }) {
+  // ESLint lints the text without the byte order mark, so ranges count from behind it
+  const bom = code.startsWith("\uFEFF") ? "\uFEFF" : "";
+  const body = code.slice(bom.length);
+  // A negative start means the fix removes the mark
+  const removesBom = (start < 0 && end >= 0) || (start === 0 && text.startsWith("\uFEFF"));
+  return (removesBom ? "" : bom) + body.slice(0, Math.max(0, start)) + text + body.slice(Math.max(0, end));
 }
 
 /**
