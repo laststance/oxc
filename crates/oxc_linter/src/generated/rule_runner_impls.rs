@@ -5860,3 +5860,9 @@ impl RuleRunner for crate::eslint_parity::rules::sort_keys_fix::sort_keys_fix::S
         Some(&AstTypesBitset::from_types(&[AstType::ObjectExpression]));
     const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::Run;
 }
+
+impl RuleRunner for crate::eslint_parity::rules::storybook::no_stories_of::NoStoriesOf {
+    const NODE_TYPES: Option<&AstTypesBitset> =
+        Some(&AstTypesBitset::from_types(&[AstType::ImportSpecifier]));
+    const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::Run;
+}

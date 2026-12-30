@@ -14,3 +14,6 @@ pub(crate) mod expo {
 pub(crate) mod sort_keys_fix {
     pub mod sort_keys_fix;
 }
+pub(crate) mod storybook {
+    pub mod no_stories_of;
+}

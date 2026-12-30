@@ -2,3 +2,4 @@
 // To regenerate: `cargo lintgen`
 
 pub mod expo;
+pub mod storybook;

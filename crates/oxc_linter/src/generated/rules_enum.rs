@@ -14,6 +14,7 @@ pub use crate::eslint_parity::rules::expo::no_env_var_destructuring::NoEnvVarDes
 pub use crate::eslint_parity::rules::expo::prefer_box_shadow::PreferBoxShadow as EslintParityExpoPreferBoxShadow;
 pub use crate::eslint_parity::rules::expo::use_dom_exports::UseDomExports as EslintParityExpoUseDomExports;
 pub use crate::eslint_parity::rules::sort_keys_fix::sort_keys_fix::SortKeysFix as EslintParitySortKeysFixSortKeysFix;
+pub use crate::eslint_parity::rules::storybook::no_stories_of::NoStoriesOf as EslintParityStorybookNoStoriesOf;
 #[cfg(feature = "ruledocs")]
 use crate::rule::RuleInfo;
 pub use crate::rules::eslint::accessor_pairs::AccessorPairs as EslintAccessorPairs;
@@ -1821,6 +1822,7 @@ pub enum RuleEnum {
     EslintParityExpoPreferBoxShadow(EslintParityExpoPreferBoxShadow),
     EslintParityExpoUseDomExports(EslintParityExpoUseDomExports),
     EslintParitySortKeysFixSortKeysFix(EslintParitySortKeysFixSortKeysFix),
+    EslintParityStorybookNoStoriesOf(EslintParityStorybookNoStoriesOf),
 }
 const IMPORT_CONSISTENT_TYPE_SPECIFIER_STYLE_ID: usize = 0usize;
 const IMPORT_DEFAULT_ID: usize = 1usize;
@@ -2718,7 +2720,8 @@ const ESLINT_PARITY_EXPO_NO_ENV_VAR_DESTRUCTURING_ID: usize = 892usize;
 const ESLINT_PARITY_EXPO_PREFER_BOX_SHADOW_ID: usize = 893usize;
 const ESLINT_PARITY_EXPO_USE_DOM_EXPORTS_ID: usize = 894usize;
 const ESLINT_PARITY_SORT_KEYS_FIX_SORT_KEYS_FIX_ID: usize = 895usize;
-static RULE_NAMES: [&str; 896usize] = [
+const ESLINT_PARITY_STORYBOOK_NO_STORIES_OF_ID: usize = 896usize;
+static RULE_NAMES: [&str; 897usize] = [
     ImportConsistentTypeSpecifierStyle::NAME,
     ImportDefault::NAME,
     ImportExport::NAME,
@@ -3615,6 +3618,7 @@ static RULE_NAMES: [&str; 896usize] = [
     EslintParityExpoPreferBoxShadow::NAME,
     EslintParityExpoUseDomExports::NAME,
     EslintParitySortKeysFixSortKeysFix::NAME,
+    EslintParityStorybookNoStoriesOf::NAME,
 ];
 impl RuleEnum {
     pub fn id(&self) -> usize {
@@ -4663,6 +4667,7 @@ impl RuleEnum {
             Self::EslintParitySortKeysFixSortKeysFix(_) => {
                 ESLINT_PARITY_SORT_KEYS_FIX_SORT_KEYS_FIX_ID
             }
+            Self::EslintParityStorybookNoStoriesOf(_) => ESLINT_PARITY_STORYBOOK_NO_STORIES_OF_ID,
         }
     }
     pub fn name(&self) -> &'static str {
@@ -5762,6 +5767,7 @@ impl RuleEnum {
             Self::EslintParitySortKeysFixSortKeysFix(_) => {
                 EslintParitySortKeysFixSortKeysFix::CATEGORY
             }
+            Self::EslintParityStorybookNoStoriesOf(_) => EslintParityStorybookNoStoriesOf::CATEGORY,
         }
     }
     #[doc = r" This [`Rule`]'s auto-fix capabilities."]
@@ -6789,6 +6795,7 @@ impl RuleEnum {
             Self::EslintParityExpoPreferBoxShadow(_) => EslintParityExpoPreferBoxShadow::FIX,
             Self::EslintParityExpoUseDomExports(_) => EslintParityExpoUseDomExports::FIX,
             Self::EslintParitySortKeysFixSortKeysFix(_) => EslintParitySortKeysFixSortKeysFix::FIX,
+            Self::EslintParityStorybookNoStoriesOf(_) => EslintParityStorybookNoStoriesOf::FIX,
         }
     }
     #[cfg(feature = "ruledocs")]
@@ -8119,6 +8126,9 @@ impl RuleEnum {
             }
             Self::EslintParitySortKeysFixSortKeysFix(_) => {
                 EslintParitySortKeysFixSortKeysFix::documentation()
+            }
+            Self::EslintParityStorybookNoStoriesOf(_) => {
+                EslintParityStorybookNoStoriesOf::documentation()
             }
         }
     }
@@ -10717,6 +10727,10 @@ impl RuleEnum {
                 EslintParitySortKeysFixSortKeysFix::config_schema(generator)
                     .or_else(|| EslintParitySortKeysFixSortKeysFix::schema(generator))
             }
+            Self::EslintParityStorybookNoStoriesOf(_) => {
+                EslintParityStorybookNoStoriesOf::config_schema(generator)
+                    .or_else(|| EslintParityStorybookNoStoriesOf::schema(generator))
+            }
         }
     }
     pub fn plugin_name(&self) -> &'static str {
@@ -11623,6 +11637,7 @@ impl RuleEnum {
             Self::EslintParitySortKeysFixSortKeysFix(_) => {
                 EslintParitySortKeysFixSortKeysFix::PLUGIN
             }
+            Self::EslintParityStorybookNoStoriesOf(_) => EslintParityStorybookNoStoriesOf::PLUGIN,
         }
     }
     pub fn from_configuration(
@@ -13688,6 +13703,7 @@ impl RuleEnum {
             Self::EslintParityExpoPreferBoxShadow(rule) => rule.run(node, ctx),
             Self::EslintParityExpoUseDomExports(rule) => rule.run(node, ctx),
             Self::EslintParitySortKeysFixSortKeysFix(rule) => rule.run(node, ctx),
+            Self::EslintParityStorybookNoStoriesOf(rule) => rule.run(node, ctx),
         }
     }
     pub(crate) fn run<'a, const TIMINGS: bool>(
@@ -14601,6 +14617,7 @@ impl RuleEnum {
             Self::EslintParityExpoPreferBoxShadow(rule) => rule.run_once(ctx),
             Self::EslintParityExpoUseDomExports(rule) => rule.run_once(ctx),
             Self::EslintParitySortKeysFixSortKeysFix(rule) => rule.run_once(ctx),
+            Self::EslintParityStorybookNoStoriesOf(rule) => rule.run_once(ctx),
         }
     }
     pub(crate) fn run_once<const TIMINGS: bool>(
@@ -15512,6 +15529,7 @@ impl RuleEnum {
             Self::EslintParityExpoPreferBoxShadow(rule) => rule.should_run(ctx),
             Self::EslintParityExpoUseDomExports(rule) => rule.should_run(ctx),
             Self::EslintParitySortKeysFixSortKeysFix(rule) => rule.should_run(ctx),
+            Self::EslintParityStorybookNoStoriesOf(rule) => rule.should_run(ctx),
         }
     }
     #[doc = r" Flags describing this rule's capabilities."]
@@ -16565,6 +16583,7 @@ impl RuleEnum {
             Self::EslintParitySortKeysFixSortKeysFix(_) => {
                 EslintParitySortKeysFixSortKeysFix::FLAGS
             }
+            Self::EslintParityStorybookNoStoriesOf(_) => EslintParityStorybookNoStoriesOf::FLAGS,
         }
     }
     pub fn is_tsgolint_rule(&self) -> bool {
@@ -17670,6 +17689,7 @@ impl RuleEnum {
             Self::EslintParitySortKeysFixSortKeysFix(_) => {
                 EslintParitySortKeysFixSortKeysFix::VERSION
             }
+            Self::EslintParityStorybookNoStoriesOf(_) => EslintParityStorybookNoStoriesOf::VERSION,
         }
     }
     #[doc = r" Whether this rule declares a configuration type."]
@@ -18702,6 +18722,7 @@ impl RuleEnum {
             Self::EslintParityExpoPreferBoxShadow(_) => EslintParityExpoPreferBoxShadow::INFO,
             Self::EslintParityExpoUseDomExports(_) => EslintParityExpoUseDomExports::INFO,
             Self::EslintParitySortKeysFixSortKeysFix(_) => EslintParitySortKeysFixSortKeysFix::INFO,
+            Self::EslintParityStorybookNoStoriesOf(_) => EslintParityStorybookNoStoriesOf::INFO,
         }
     }
     #[doc = r" A short, one-line summary of what this rule does."]
@@ -19607,6 +19628,7 @@ impl RuleEnum {
             Self::EslintParityExpoPreferBoxShadow(rule) => rule.types_info(),
             Self::EslintParityExpoUseDomExports(rule) => rule.types_info(),
             Self::EslintParitySortKeysFixSortKeysFix(rule) => rule.types_info(),
+            Self::EslintParityStorybookNoStoriesOf(rule) => rule.types_info(),
         }
     }
     pub fn run_info(&self) -> RuleRunFunctionsImplemented {
@@ -20507,6 +20529,7 @@ impl RuleEnum {
             Self::EslintParityExpoPreferBoxShadow(rule) => rule.run_info(),
             Self::EslintParityExpoUseDomExports(rule) => rule.run_info(),
             Self::EslintParitySortKeysFixSortKeysFix(rule) => rule.run_info(),
+            Self::EslintParityStorybookNoStoriesOf(rule) => rule.run_info(),
         }
     }
 }
@@ -21563,6 +21586,7 @@ pub static ESLINT_PARITY_RULES: std::sync::LazyLock<Vec<RuleEnum>> =
             RuleEnum::EslintParitySortKeysFixSortKeysFix(
                 EslintParitySortKeysFixSortKeysFix::default(),
             ),
+            RuleEnum::EslintParityStorybookNoStoriesOf(EslintParityStorybookNoStoriesOf::default()),
         ]
     });
 #[doc = r" IDs run through `RULES` first, then through `ESLINT_PARITY_RULES`."]
