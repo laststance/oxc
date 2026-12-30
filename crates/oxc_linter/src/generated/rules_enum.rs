@@ -11,6 +11,7 @@ pub use crate::eslint_parity::rules::eslint::no_debugger::NoDebugger as EslintPa
 pub use crate::eslint_parity::rules::eslint::rest_spread_spacing::RestSpreadSpacing as EslintParityEslintRestSpreadSpacing;
 pub use crate::eslint_parity::rules::laststance_react_next::no_context_provider::NoContextProvider as EslintParityLaststanceReactNextNoContextProvider;
 pub use crate::eslint_parity::rules::laststance_react_next::no_direct_use_effect::NoDirectUseEffect as EslintParityLaststanceReactNextNoDirectUseEffect;
+pub use crate::eslint_parity::rules::laststance_react_next::no_duplicate_key::NoDuplicateKey as EslintParityLaststanceReactNextNoDuplicateKey;
 pub use crate::eslint_parity::rules::laststance_react_next::no_forward_ref::NoForwardRef as EslintParityLaststanceReactNextNoForwardRef;
 pub use crate::eslint_parity::rules::laststance_react_next::no_jsx_iife::NoJsxIife as EslintParityLaststanceReactNextNoJsxIife;
 pub use crate::eslint_parity::rules::laststance_react_next::no_jsx_without_return::NoJsxWithoutReturn as EslintParityLaststanceReactNextNoJsxWithoutReturn;
@@ -1826,6 +1827,7 @@ pub enum RuleEnum {
     EslintParityLaststanceReactNextNoDirectUseEffect(
         EslintParityLaststanceReactNextNoDirectUseEffect,
     ),
+    EslintParityLaststanceReactNextNoDuplicateKey(EslintParityLaststanceReactNextNoDuplicateKey),
     EslintParityLaststanceReactNextNoForwardRef(EslintParityLaststanceReactNextNoForwardRef),
     EslintParityLaststanceReactNextNoJsxIife(EslintParityLaststanceReactNextNoJsxIife),
     EslintParityLaststanceReactNextNoJsxWithoutReturn(
@@ -2735,14 +2737,15 @@ const ESLINT_PARITY_ESLINT_NO_DEBUGGER_ID: usize = 889usize;
 const ESLINT_PARITY_ESLINT_REST_SPREAD_SPACING_ID: usize = 890usize;
 const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_CONTEXT_PROVIDER_ID: usize = 891usize;
 const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_DIRECT_USE_EFFECT_ID: usize = 892usize;
-const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_FORWARD_REF_ID: usize = 893usize;
-const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_JSX_IIFE_ID: usize = 894usize;
-const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_JSX_WITHOUT_RETURN_ID: usize = 895usize;
-const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_MISSING_BUTTON_TYPE_ID: usize = 896usize;
-const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_MISSING_COMPONENT_DISPLAY_NAME_ID: usize = 897usize;
-const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_USE_REDUCER_ID: usize = 898usize;
-const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_PREFER_STABLE_CONTEXT_VALUE_ID: usize = 899usize;
-static RULE_NAMES: [&str; 900usize] = [
+const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_DUPLICATE_KEY_ID: usize = 893usize;
+const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_FORWARD_REF_ID: usize = 894usize;
+const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_JSX_IIFE_ID: usize = 895usize;
+const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_JSX_WITHOUT_RETURN_ID: usize = 896usize;
+const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_MISSING_BUTTON_TYPE_ID: usize = 897usize;
+const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_MISSING_COMPONENT_DISPLAY_NAME_ID: usize = 898usize;
+const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_USE_REDUCER_ID: usize = 899usize;
+const ESLINT_PARITY_LASTSTANCE_REACT_NEXT_PREFER_STABLE_CONTEXT_VALUE_ID: usize = 900usize;
+static RULE_NAMES: [&str; 901usize] = [
     ImportConsistentTypeSpecifierStyle::NAME,
     ImportDefault::NAME,
     ImportExport::NAME,
@@ -3636,6 +3639,7 @@ static RULE_NAMES: [&str; 900usize] = [
     EslintParityEslintRestSpreadSpacing::NAME,
     EslintParityLaststanceReactNextNoContextProvider::NAME,
     EslintParityLaststanceReactNextNoDirectUseEffect::NAME,
+    EslintParityLaststanceReactNextNoDuplicateKey::NAME,
     EslintParityLaststanceReactNextNoForwardRef::NAME,
     EslintParityLaststanceReactNextNoJsxIife::NAME,
     EslintParityLaststanceReactNextNoJsxWithoutReturn::NAME,
@@ -4687,6 +4691,9 @@ impl RuleEnum {
             }
             Self::EslintParityLaststanceReactNextNoDirectUseEffect(_) => {
                 ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_DIRECT_USE_EFFECT_ID
+            }
+            Self::EslintParityLaststanceReactNextNoDuplicateKey(_) => {
+                ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_DUPLICATE_KEY_ID
             }
             Self::EslintParityLaststanceReactNextNoForwardRef(_) => {
                 ESLINT_PARITY_LASTSTANCE_REACT_NEXT_NO_FORWARD_REF_ID
@@ -5805,6 +5812,9 @@ impl RuleEnum {
             Self::EslintParityLaststanceReactNextNoDirectUseEffect(_) => {
                 EslintParityLaststanceReactNextNoDirectUseEffect::CATEGORY
             }
+            Self::EslintParityLaststanceReactNextNoDuplicateKey(_) => {
+                EslintParityLaststanceReactNextNoDuplicateKey::CATEGORY
+            }
             Self::EslintParityLaststanceReactNextNoForwardRef(_) => {
                 EslintParityLaststanceReactNextNoForwardRef::CATEGORY
             }
@@ -6851,6 +6861,9 @@ impl RuleEnum {
             }
             Self::EslintParityLaststanceReactNextNoDirectUseEffect(_) => {
                 EslintParityLaststanceReactNextNoDirectUseEffect::FIX
+            }
+            Self::EslintParityLaststanceReactNextNoDuplicateKey(_) => {
+                EslintParityLaststanceReactNextNoDuplicateKey::FIX
             }
             Self::EslintParityLaststanceReactNextNoForwardRef(_) => {
                 EslintParityLaststanceReactNextNoForwardRef::FIX
@@ -8194,6 +8207,9 @@ impl RuleEnum {
             }
             Self::EslintParityLaststanceReactNextNoDirectUseEffect(_) => {
                 EslintParityLaststanceReactNextNoDirectUseEffect::documentation()
+            }
+            Self::EslintParityLaststanceReactNextNoDuplicateKey(_) => {
+                EslintParityLaststanceReactNextNoDuplicateKey::documentation()
             }
             Self::EslintParityLaststanceReactNextNoForwardRef(_) => {
                 EslintParityLaststanceReactNextNoForwardRef::documentation()
@@ -10801,6 +10817,10 @@ impl RuleEnum {
                 EslintParityLaststanceReactNextNoDirectUseEffect::config_schema(generator)
                     .or_else(|| EslintParityLaststanceReactNextNoDirectUseEffect::schema(generator))
             }
+            Self::EslintParityLaststanceReactNextNoDuplicateKey(_) => {
+                EslintParityLaststanceReactNextNoDuplicateKey::config_schema(generator)
+                    .or_else(|| EslintParityLaststanceReactNextNoDuplicateKey::schema(generator))
+            }
             Self::EslintParityLaststanceReactNextNoForwardRef(_) => {
                 EslintParityLaststanceReactNextNoForwardRef::config_schema(generator)
                     .or_else(|| EslintParityLaststanceReactNextNoForwardRef::schema(generator))
@@ -11740,6 +11760,9 @@ impl RuleEnum {
             }
             Self::EslintParityLaststanceReactNextNoDirectUseEffect(_) => {
                 EslintParityLaststanceReactNextNoDirectUseEffect::PLUGIN
+            }
+            Self::EslintParityLaststanceReactNextNoDuplicateKey(_) => {
+                EslintParityLaststanceReactNextNoDuplicateKey::PLUGIN
             }
             Self::EslintParityLaststanceReactNextNoForwardRef(_) => {
                 EslintParityLaststanceReactNextNoForwardRef::PLUGIN
@@ -13819,6 +13842,7 @@ impl RuleEnum {
             Self::EslintParityEslintRestSpreadSpacing(rule) => rule.run(node, ctx),
             Self::EslintParityLaststanceReactNextNoContextProvider(rule) => rule.run(node, ctx),
             Self::EslintParityLaststanceReactNextNoDirectUseEffect(rule) => rule.run(node, ctx),
+            Self::EslintParityLaststanceReactNextNoDuplicateKey(rule) => rule.run(node, ctx),
             Self::EslintParityLaststanceReactNextNoForwardRef(rule) => rule.run(node, ctx),
             Self::EslintParityLaststanceReactNextNoJsxIife(rule) => rule.run(node, ctx),
             Self::EslintParityLaststanceReactNextNoJsxWithoutReturn(rule) => rule.run(node, ctx),
@@ -14740,6 +14764,7 @@ impl RuleEnum {
             Self::EslintParityEslintRestSpreadSpacing(rule) => rule.run_once(ctx),
             Self::EslintParityLaststanceReactNextNoContextProvider(rule) => rule.run_once(ctx),
             Self::EslintParityLaststanceReactNextNoDirectUseEffect(rule) => rule.run_once(ctx),
+            Self::EslintParityLaststanceReactNextNoDuplicateKey(rule) => rule.run_once(ctx),
             Self::EslintParityLaststanceReactNextNoForwardRef(rule) => rule.run_once(ctx),
             Self::EslintParityLaststanceReactNextNoJsxIife(rule) => rule.run_once(ctx),
             Self::EslintParityLaststanceReactNextNoJsxWithoutReturn(rule) => rule.run_once(ctx),
@@ -15659,6 +15684,7 @@ impl RuleEnum {
             Self::EslintParityEslintRestSpreadSpacing(rule) => rule.should_run(ctx),
             Self::EslintParityLaststanceReactNextNoContextProvider(rule) => rule.should_run(ctx),
             Self::EslintParityLaststanceReactNextNoDirectUseEffect(rule) => rule.should_run(ctx),
+            Self::EslintParityLaststanceReactNextNoDuplicateKey(rule) => rule.should_run(ctx),
             Self::EslintParityLaststanceReactNextNoForwardRef(rule) => rule.should_run(ctx),
             Self::EslintParityLaststanceReactNextNoJsxIife(rule) => rule.should_run(ctx),
             Self::EslintParityLaststanceReactNextNoJsxWithoutReturn(rule) => rule.should_run(ctx),
@@ -16719,6 +16745,9 @@ impl RuleEnum {
             }
             Self::EslintParityLaststanceReactNextNoDirectUseEffect(_) => {
                 EslintParityLaststanceReactNextNoDirectUseEffect::FLAGS
+            }
+            Self::EslintParityLaststanceReactNextNoDuplicateKey(_) => {
+                EslintParityLaststanceReactNextNoDuplicateKey::FLAGS
             }
             Self::EslintParityLaststanceReactNextNoForwardRef(_) => {
                 EslintParityLaststanceReactNextNoForwardRef::FLAGS
@@ -17843,6 +17872,9 @@ impl RuleEnum {
             Self::EslintParityLaststanceReactNextNoDirectUseEffect(_) => {
                 EslintParityLaststanceReactNextNoDirectUseEffect::VERSION
             }
+            Self::EslintParityLaststanceReactNextNoDuplicateKey(_) => {
+                EslintParityLaststanceReactNextNoDuplicateKey::VERSION
+            }
             Self::EslintParityLaststanceReactNextNoForwardRef(_) => {
                 EslintParityLaststanceReactNextNoForwardRef::VERSION
             }
@@ -18895,6 +18927,9 @@ impl RuleEnum {
             Self::EslintParityLaststanceReactNextNoDirectUseEffect(_) => {
                 EslintParityLaststanceReactNextNoDirectUseEffect::INFO
             }
+            Self::EslintParityLaststanceReactNextNoDuplicateKey(_) => {
+                EslintParityLaststanceReactNextNoDuplicateKey::INFO
+            }
             Self::EslintParityLaststanceReactNextNoForwardRef(_) => {
                 EslintParityLaststanceReactNextNoForwardRef::INFO
             }
@@ -19818,6 +19853,7 @@ impl RuleEnum {
             Self::EslintParityEslintRestSpreadSpacing(rule) => rule.types_info(),
             Self::EslintParityLaststanceReactNextNoContextProvider(rule) => rule.types_info(),
             Self::EslintParityLaststanceReactNextNoDirectUseEffect(rule) => rule.types_info(),
+            Self::EslintParityLaststanceReactNextNoDuplicateKey(rule) => rule.types_info(),
             Self::EslintParityLaststanceReactNextNoForwardRef(rule) => rule.types_info(),
             Self::EslintParityLaststanceReactNextNoJsxIife(rule) => rule.types_info(),
             Self::EslintParityLaststanceReactNextNoJsxWithoutReturn(rule) => rule.types_info(),
@@ -20726,6 +20762,7 @@ impl RuleEnum {
             Self::EslintParityEslintRestSpreadSpacing(rule) => rule.run_info(),
             Self::EslintParityLaststanceReactNextNoContextProvider(rule) => rule.run_info(),
             Self::EslintParityLaststanceReactNextNoDirectUseEffect(rule) => rule.run_info(),
+            Self::EslintParityLaststanceReactNextNoDuplicateKey(rule) => rule.run_info(),
             Self::EslintParityLaststanceReactNextNoForwardRef(rule) => rule.run_info(),
             Self::EslintParityLaststanceReactNextNoJsxIife(rule) => rule.run_info(),
             Self::EslintParityLaststanceReactNextNoJsxWithoutReturn(rule) => rule.run_info(),
@@ -21787,6 +21824,9 @@ pub static ESLINT_PARITY_RULES: std::sync::LazyLock<Vec<RuleEnum>> =
             ),
             RuleEnum::EslintParityLaststanceReactNextNoDirectUseEffect(
                 EslintParityLaststanceReactNextNoDirectUseEffect::default(),
+            ),
+            RuleEnum::EslintParityLaststanceReactNextNoDuplicateKey(
+                EslintParityLaststanceReactNextNoDuplicateKey::default(),
             ),
             RuleEnum::EslintParityLaststanceReactNextNoForwardRef(
                 EslintParityLaststanceReactNextNoForwardRef::default(),

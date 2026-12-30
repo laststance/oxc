@@ -5846,6 +5846,13 @@ impl RuleRunner
 }
 
 impl RuleRunner
+    for crate::eslint_parity::rules::laststance_react_next::no_duplicate_key::NoDuplicateKey
+{
+    const NODE_TYPES: Option<&AstTypesBitset> = None;
+    const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::RunOnce;
+}
+
+impl RuleRunner
     for crate::eslint_parity::rules::laststance_react_next::no_forward_ref::NoForwardRef
 {
     const NODE_TYPES: Option<&AstTypesBitset> =
