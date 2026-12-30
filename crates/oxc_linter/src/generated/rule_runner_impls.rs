@@ -7343,6 +7343,13 @@ impl RuleRunner for crate::eslint_parity::rules::react::no_set_state::NoSetState
 }
 
 impl RuleRunner
+    for crate::eslint_parity::rules::react::no_will_update_set_state::NoWillUpdateSetState
+{
+    const NODE_TYPES: Option<&AstTypesBitset> = None;
+    const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::RunOnce;
+}
+
+impl RuleRunner
     for crate::eslint_parity::rules::sort_keys_custom_order::export_object_keys::ExportObjectKeys
 {
     const NODE_TYPES: Option<&AstTypesBitset> = None;
