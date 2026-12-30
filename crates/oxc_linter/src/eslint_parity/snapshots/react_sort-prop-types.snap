@@ -1,0 +1,224 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+13:13-13:29 Prop types declarations should be sorted alphabetically
+14:13-14:30 Prop types declarations should be sorted alphabetically
+5:13-5:53 Prop types declarations should be sorted alphabetically
+5:13-5:53 Prop types declarations should be sorted alphabetically
+5:13-5:29 Prop types declarations should be sorted alphabetically
+8:13-8:29 Prop types declarations should be sorted alphabetically
+11:13-11:29 Prop types declarations should be sorted alphabetically
+4:11-4:30 Prop types declarations should be sorted alphabetically
+2:52-2:64 Prop types declarations should be sorted alphabetically
+2:11-2:22 Callback prop types must be listed after all other prop types
+3:26-3:45 Required prop types must be listed before all other prop types
+5:3-5:22 Required prop types must be listed before all other prop types
+7:14-7:23 Prop types declarations should be sorted alphabetically
+7:45-7:53 Prop types declarations should be sorted alphabetically
+5:13-5:29 Prop types declarations should be sorted alphabetically
+5:13-5:29 Prop types declarations should be sorted alphabetically
+4:11-4:23 Prop types declarations should be sorted alphabetically
+4:13-4:43 Callback prop types must be listed after all other prop types
+4:11-4:23 Prop types declarations should be sorted alphabetically
+11:13-11:34 Prop types declarations should be sorted alphabetically
+1:23-1:33 Prop types declarations should be sorted alphabetically
+1:34-1:46 Callback prop types must be listed after all other prop types
+3:23-3:27 Prop types declarations should be sorted alphabetically
+5:13-5:29 Prop types declarations should be sorted alphabetically
+6:13-6:29 Prop types declarations should be sorted alphabetically
+5:21-5:37 Prop types declarations should be sorted alphabetically
+6:21-6:37 Prop types declarations should be sorted alphabetically
+6:13-6:34 Callback prop types must be listed after all other prop types
+13:13-13:29 Prop types declarations should be sorted alphabetically
+17:13-17:32 Prop types declarations should be sorted alphabetically
+5:13-5:29 Prop types declarations should be sorted alphabetically
+6:13-6:29 Prop types declarations should be sorted alphabetically
+11:13-11:34 Prop types declarations should be sorted alphabetically
+5:13-5:29 Prop types declarations should be sorted alphabetically
+12:13-12:29 Prop types declarations should be sorted alphabetically
+13:13-13:30 Prop types declarations should be sorted alphabetically
+9:11-9:27 Prop types declarations should be sorted alphabetically
+10:11-15:13 Prop types declarations should be sorted alphabetically
+12:13-12:32 Prop types declarations should be sorted alphabetically
+13:13-13:29 Prop types declarations should be sorted alphabetically
+14:13-14:30 Prop types declarations should be sorted alphabetically
+5:21-5:37 Prop types declarations should be sorted alphabetically
+6:21-6:37 Prop types declarations should be sorted alphabetically
+5:13-5:29 Prop types declarations should be sorted alphabetically
+6:13-6:29 Prop types declarations should be sorted alphabetically
+13:13-13:29 Prop types declarations should be sorted alphabetically
+14:13-14:34 Callback prop types must be listed after all other prop types
+4:11-4:27 Prop types declarations should be sorted alphabetically
+5:11-5:28 Prop types declarations should be sorted alphabetically
+5:13-5:29 Prop types declarations should be sorted alphabetically
+5:13-5:33 Prop types declarations should be sorted alphabetically
+14:13-14:33 Prop types declarations should be sorted alphabetically
+5:13-5:29 Prop types declarations should be sorted alphabetically
+5:21-5:37 Prop types declarations should be sorted alphabetically
+6:21-6:37 Prop types declarations should be sorted alphabetically
+13:13-13:29 Prop types declarations should be sorted alphabetically
+17:13-17:32 Prop types declarations should be sorted alphabetically
+4:28-4:58 Callback prop types must be listed after all other prop types
+11:13-11:34 Prop types declarations should be sorted alphabetically
+7:13-7:29 Prop types declarations should be sorted alphabetically
+5:13-5:29 Prop types declarations should be sorted alphabetically
+7:13-7:32 Prop types declarations should be sorted alphabetically
+4:13-4:43 Callback prop types must be listed after all other prop types
+4:13-4:43 Callback prop types must be listed after all other prop types
+8:13-8:29 Prop types declarations should be sorted alphabetically
+11:13-11:29 Prop types declarations should be sorted alphabetically
+4:13-4:43 Callback prop types must be listed after all other prop types
+10:11-10:27 Prop types declarations should be sorted alphabetically
+7:13-7:29 Prop types declarations should be sorted alphabetically
+4:13-4:43 Callback prop types must be listed after all other prop types
+7:13-7:34 Prop types declarations should be sorted alphabetically
+13:13-13:29 Prop types declarations should be sorted alphabetically
+14:13-14:30 Prop types declarations should be sorted alphabetically
+7:13-7:34 Prop types declarations should be sorted alphabetically
+4:50-4:66 Prop types declarations should be sorted alphabetically
+4:76-4:92 Prop types declarations should be sorted alphabetically
+5:13-5:29 Prop types declarations should be sorted alphabetically
+7:13-7:32 Prop types declarations should be sorted alphabetically
+5:13-5:53 Required prop types must be listed before all other prop types
+8:13-8:29 Prop types declarations should be sorted alphabetically
+11:13-11:29 Prop types declarations should be sorted alphabetically
+5:13-5:29 Prop types declarations should be sorted alphabetically
+7:13-7:34 Prop types declarations should be sorted alphabetically
+5:13-5:29 Prop types declarations should be sorted alphabetically
+13:13-13:29 Prop types declarations should be sorted alphabetically
+17:13-17:32 Prop types declarations should be sorted alphabetically
+4:11-4:27 Prop types declarations should be sorted alphabetically
+5:11-5:28 Prop types declarations should be sorted alphabetically
+5:13-5:29 Prop types declarations should be sorted alphabetically
+5:21-5:37 Prop types declarations should be sorted alphabetically
+6:21-6:37 Prop types declarations should be sorted alphabetically
+7:13-7:32 Prop types declarations should be sorted alphabetically
+11:13-11:34 Prop types declarations should be sorted alphabetically
+5:13-5:53 Required prop types must be listed before all other prop types
+4:28-4:58 Callback prop types must be listed after all other prop types
+5:13-5:29 Prop types declarations should be sorted alphabetically
+6:13-6:29 Prop types declarations should be sorted alphabetically
+9:11-9:27 Prop types declarations should be sorted alphabetically
+10:11-15:13 Prop types declarations should be sorted alphabetically
+12:13-12:32 Prop types declarations should be sorted alphabetically
+13:13-13:29 Prop types declarations should be sorted alphabetically
+14:13-14:30 Prop types declarations should be sorted alphabetically
+13:13-13:29 Prop types declarations should be sorted alphabetically
+16:13-16:32 Prop types declarations should be sorted alphabetically
+1:27-1:46 Required prop types must be listed before all other prop types
+1:48-1:58 Callback prop types must be listed after all other prop types
+7:13-7:34 Prop types declarations should be sorted alphabetically
+7:13-7:32 Prop types declarations should be sorted alphabetically
+5:13-5:29 Prop types declarations should be sorted alphabetically
+9:11-9:27 Prop types declarations should be sorted alphabetically
+7:13-7:32 Prop types declarations should be sorted alphabetically
+2:102-2:114 Prop types declarations should be sorted alphabetically
+5:13-5:29 Prop types declarations should be sorted alphabetically
+6:13-10:15 Prop types declarations should be sorted alphabetically
+8:15-8:31 Prop types declarations should be sorted alphabetically
+9:15-9:32 Prop types declarations should be sorted alphabetically
+5:13-5:53 Required prop types must be listed before all other prop types
+4:28-4:58 Callback prop types must be listed after all other prop types
+4:11-4:30 Prop types declarations should be sorted alphabetically
+10:11-10:27 Prop types declarations should be sorted alphabetically
+5:13-5:29 Prop types declarations should be sorted alphabetically
+9:11-9:27 Prop types declarations should be sorted alphabetically
+10:11-10:27 Prop types declarations should be sorted alphabetically
+5:13-5:29 Prop types declarations should be sorted alphabetically
+5:13-5:29 Prop types declarations should be sorted alphabetically
+6:13-6:29 Prop types declarations should be sorted alphabetically
+5:13-5:29 Prop types declarations should be sorted alphabetically
+6:13-6:29 Prop types declarations should be sorted alphabetically
+10:11-10:27 Prop types declarations should be sorted alphabetically
+5:13-5:29 Prop types declarations should be sorted alphabetically
+13:13-13:29 Prop types declarations should be sorted alphabetically
+14:13-14:34 Callback prop types must be listed after all other prop types
+4:50-4:66 Prop types declarations should be sorted alphabetically
+4:76-4:92 Prop types declarations should be sorted alphabetically
+5:13-5:29 Prop types declarations should be sorted alphabetically
+6:13-10:15 Prop types declarations should be sorted alphabetically
+8:15-8:31 Prop types declarations should be sorted alphabetically
+9:15-9:32 Prop types declarations should be sorted alphabetically
+12:13-12:43 Required prop types must be listed before all other prop types
+9:13-9:33 Prop types declarations should be sorted alphabetically
+18:13-18:33 Prop types declarations should be sorted alphabetically
+5:21-5:37 Prop types declarations should be sorted alphabetically
+6:21-6:37 Prop types declarations should be sorted alphabetically
+9:13-9:33 Prop types declarations should be sorted alphabetically
+18:13-18:33 Prop types declarations should be sorted alphabetically
+5:13-5:29 Prop types declarations should be sorted alphabetically
+5:13-5:33 Prop types declarations should be sorted alphabetically
+14:13-14:33 Prop types declarations should be sorted alphabetically
+4:11-4:23 Prop types declarations should be sorted alphabetically
+12:13-12:43 Required prop types must be listed before all other prop types
+5:13-5:29 Prop types declarations should be sorted alphabetically
+5:21-5:37 Prop types declarations should be sorted alphabetically
+6:21-6:37 Prop types declarations should be sorted alphabetically
+5:13-5:29 Prop types declarations should be sorted alphabetically
+9:11-9:27 Prop types declarations should be sorted alphabetically
+5:13-5:33 Prop types declarations should be sorted alphabetically
+14:13-14:33 Prop types declarations should be sorted alphabetically
+12:13-12:29 Prop types declarations should be sorted alphabetically
+13:13-13:30 Prop types declarations should be sorted alphabetically
+4:11-4:23 Prop types declarations should be sorted alphabetically
+4:28-4:58 Callback prop types must be listed after all other prop types
+7:13-7:29 Prop types declarations should be sorted alphabetically
+6:13-6:34 Callback prop types must be listed after all other prop types
+4:11-4:27 Prop types declarations should be sorted alphabetically
+5:11-5:28 Prop types declarations should be sorted alphabetically
+5:13-5:29 Prop types declarations should be sorted alphabetically
+7:13-7:32 Prop types declarations should be sorted alphabetically
+6:13-6:34 Callback prop types must be listed after all other prop types
+12:13-12:43 Required prop types must be listed before all other prop types
+5:13-5:29 Prop types declarations should be sorted alphabetically
+5:13-5:29 Prop types declarations should be sorted alphabetically
+2:102-2:114 Prop types declarations should be sorted alphabetically
+11:13-11:34 Prop types declarations should be sorted alphabetically
+7:13-7:34 Prop types declarations should be sorted alphabetically
+4:11-4:27 Prop types declarations should be sorted alphabetically
+5:11-5:28 Prop types declarations should be sorted alphabetically
+5:13-5:53 Prop types declarations should be sorted alphabetically
+11:13-11:34 Prop types declarations should be sorted alphabetically
+5:13-5:29 Prop types declarations should be sorted alphabetically
+5:13-5:29 Prop types declarations should be sorted alphabetically
+4:11-4:27 Prop types declarations should be sorted alphabetically
+5:11-5:28 Prop types declarations should be sorted alphabetically
+10:11-10:27 Prop types declarations should be sorted alphabetically
+9:13-9:33 Prop types declarations should be sorted alphabetically
+18:13-18:33 Prop types declarations should be sorted alphabetically
+9:11-9:27 Prop types declarations should be sorted alphabetically
+10:11-15:13 Prop types declarations should be sorted alphabetically
+12:13-12:32 Prop types declarations should be sorted alphabetically
+13:13-13:29 Prop types declarations should be sorted alphabetically
+14:13-14:30 Prop types declarations should be sorted alphabetically
+10:11-10:27 Prop types declarations should be sorted alphabetically
+4:28-4:58 Callback prop types must be listed after all other prop types
+4:11-4:23 Prop types declarations should be sorted alphabetically
+2:52-2:64 Prop types declarations should be sorted alphabetically
+7:13-7:34 Prop types declarations should be sorted alphabetically
+13:13-13:29 Prop types declarations should be sorted alphabetically
+16:13-16:32 Prop types declarations should be sorted alphabetically
+13:13-13:29 Prop types declarations should be sorted alphabetically
+14:13-14:34 Callback prop types must be listed after all other prop types
+7:13-7:32 Prop types declarations should be sorted alphabetically
+13:13-13:29 Prop types declarations should be sorted alphabetically
+14:13-14:30 Prop types declarations should be sorted alphabetically
+4:28-4:58 Callback prop types must be listed after all other prop types
+7:13-7:32 Prop types declarations should be sorted alphabetically
+4:50-4:66 Prop types declarations should be sorted alphabetically
+4:76-4:92 Prop types declarations should be sorted alphabetically
+7:13-7:32 Prop types declarations should be sorted alphabetically
+5:13-5:29 Prop types declarations should be sorted alphabetically
+6:13-6:29 Prop types declarations should be sorted alphabetically
+4:11-4:30 Prop types declarations should be sorted alphabetically
+5:13-5:29 Prop types declarations should be sorted alphabetically
+6:13-6:29 Prop types declarations should be sorted alphabetically
+5:13-5:29 Prop types declarations should be sorted alphabetically
+6:13-6:29 Prop types declarations should be sorted alphabetically
+12:13-12:29 Prop types declarations should be sorted alphabetically
+13:13-13:30 Prop types declarations should be sorted alphabetically
+5:13-5:29 Prop types declarations should be sorted alphabetically
+13:13-13:29 Prop types declarations should be sorted alphabetically
+16:13-16:32 Prop types declarations should be sorted alphabetically
+4:11-4:23 Prop types declarations should be sorted alphabetically
+4:13-4:43 Callback prop types must be listed after all other prop types
