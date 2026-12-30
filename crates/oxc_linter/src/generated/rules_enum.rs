@@ -15,6 +15,8 @@ pub use crate::eslint_parity::rules::eslint_react::no_children_for_each::NoChild
 pub use crate::eslint_parity::rules::eslint_react::no_children_for_each::NoChildrenForEach as EslintParityEslintReactXNoChildrenForEach;
 pub use crate::eslint_parity::rules::eslint_react::no_children_map::NoChildrenMap as EslintParityEslintReactNoChildrenMap;
 pub use crate::eslint_parity::rules::eslint_react::no_children_map::NoChildrenMap as EslintParityEslintReactXNoChildrenMap;
+pub use crate::eslint_parity::rules::eslint_react::no_children_only::NoChildrenOnly as EslintParityEslintReactNoChildrenOnly;
+pub use crate::eslint_parity::rules::eslint_react::no_children_only::NoChildrenOnly as EslintParityEslintReactXNoChildrenOnly;
 #[cfg(feature = "ruledocs")]
 use crate::rule::RuleInfo;
 pub use crate::rules::eslint::accessor_pairs::AccessorPairs as EslintAccessorPairs;
@@ -1820,9 +1822,11 @@ pub enum RuleEnum {
     EslintParityEslintReactNoChildrenCount(EslintParityEslintReactNoChildrenCount),
     EslintParityEslintReactNoChildrenForEach(EslintParityEslintReactNoChildrenForEach),
     EslintParityEslintReactNoChildrenMap(EslintParityEslintReactNoChildrenMap),
+    EslintParityEslintReactNoChildrenOnly(EslintParityEslintReactNoChildrenOnly),
     EslintParityEslintReactXNoChildrenCount(EslintParityEslintReactXNoChildrenCount),
     EslintParityEslintReactXNoChildrenForEach(EslintParityEslintReactXNoChildrenForEach),
     EslintParityEslintReactXNoChildrenMap(EslintParityEslintReactXNoChildrenMap),
+    EslintParityEslintReactXNoChildrenOnly(EslintParityEslintReactXNoChildrenOnly),
 }
 const IMPORT_CONSISTENT_TYPE_SPECIFIER_STYLE_ID: usize = 0usize;
 const IMPORT_DEFAULT_ID: usize = 1usize;
@@ -2718,10 +2722,12 @@ const ESLINT_PARITY_ESLINT_REST_SPREAD_SPACING_ID: usize = 890usize;
 const ESLINT_PARITY_ESLINT_REACT_NO_CHILDREN_COUNT_ID: usize = 891usize;
 const ESLINT_PARITY_ESLINT_REACT_NO_CHILDREN_FOR_EACH_ID: usize = 892usize;
 const ESLINT_PARITY_ESLINT_REACT_NO_CHILDREN_MAP_ID: usize = 893usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_COUNT_ID: usize = 894usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_FOR_EACH_ID: usize = 895usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_MAP_ID: usize = 896usize;
-static RULE_NAMES: [&str; 897usize] = [
+const ESLINT_PARITY_ESLINT_REACT_NO_CHILDREN_ONLY_ID: usize = 894usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_COUNT_ID: usize = 895usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_FOR_EACH_ID: usize = 896usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_MAP_ID: usize = 897usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_ONLY_ID: usize = 898usize;
+static RULE_NAMES: [&str; 899usize] = [
     ImportConsistentTypeSpecifierStyle::NAME,
     ImportDefault::NAME,
     ImportExport::NAME,
@@ -3616,9 +3622,11 @@ static RULE_NAMES: [&str; 897usize] = [
     EslintParityEslintReactNoChildrenCount::NAME,
     EslintParityEslintReactNoChildrenForEach::NAME,
     EslintParityEslintReactNoChildrenMap::NAME,
+    EslintParityEslintReactNoChildrenOnly::NAME,
     "x-no-children-count",
     "x-no-children-for-each",
     "x-no-children-map",
+    "x-no-children-only",
 ];
 impl RuleEnum {
     pub fn id(&self) -> usize {
@@ -4667,6 +4675,9 @@ impl RuleEnum {
             Self::EslintParityEslintReactNoChildrenMap(_) => {
                 ESLINT_PARITY_ESLINT_REACT_NO_CHILDREN_MAP_ID
             }
+            Self::EslintParityEslintReactNoChildrenOnly(_) => {
+                ESLINT_PARITY_ESLINT_REACT_NO_CHILDREN_ONLY_ID
+            }
             Self::EslintParityEslintReactXNoChildrenCount(_) => {
                 ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_COUNT_ID
             }
@@ -4675,6 +4686,9 @@ impl RuleEnum {
             }
             Self::EslintParityEslintReactXNoChildrenMap(_) => {
                 ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_MAP_ID
+            }
+            Self::EslintParityEslintReactXNoChildrenOnly(_) => {
+                ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_ONLY_ID
             }
         }
     }
@@ -5775,6 +5789,9 @@ impl RuleEnum {
             Self::EslintParityEslintReactNoChildrenMap(_) => {
                 EslintParityEslintReactNoChildrenMap::CATEGORY
             }
+            Self::EslintParityEslintReactNoChildrenOnly(_) => {
+                EslintParityEslintReactNoChildrenOnly::CATEGORY
+            }
             Self::EslintParityEslintReactXNoChildrenCount(_) => {
                 EslintParityEslintReactXNoChildrenCount::CATEGORY
             }
@@ -5783,6 +5800,9 @@ impl RuleEnum {
             }
             Self::EslintParityEslintReactXNoChildrenMap(_) => {
                 EslintParityEslintReactXNoChildrenMap::CATEGORY
+            }
+            Self::EslintParityEslintReactXNoChildrenOnly(_) => {
+                EslintParityEslintReactXNoChildrenOnly::CATEGORY
             }
         }
     }
@@ -6813,6 +6833,9 @@ impl RuleEnum {
             Self::EslintParityEslintReactNoChildrenMap(_) => {
                 EslintParityEslintReactNoChildrenMap::FIX
             }
+            Self::EslintParityEslintReactNoChildrenOnly(_) => {
+                EslintParityEslintReactNoChildrenOnly::FIX
+            }
             Self::EslintParityEslintReactXNoChildrenCount(_) => {
                 EslintParityEslintReactXNoChildrenCount::FIX
             }
@@ -6821,6 +6844,9 @@ impl RuleEnum {
             }
             Self::EslintParityEslintReactXNoChildrenMap(_) => {
                 EslintParityEslintReactXNoChildrenMap::FIX
+            }
+            Self::EslintParityEslintReactXNoChildrenOnly(_) => {
+                EslintParityEslintReactXNoChildrenOnly::FIX
             }
         }
     }
@@ -8147,6 +8173,9 @@ impl RuleEnum {
             Self::EslintParityEslintReactNoChildrenMap(_) => {
                 EslintParityEslintReactNoChildrenMap::documentation()
             }
+            Self::EslintParityEslintReactNoChildrenOnly(_) => {
+                EslintParityEslintReactNoChildrenOnly::documentation()
+            }
             Self::EslintParityEslintReactXNoChildrenCount(_) => {
                 EslintParityEslintReactXNoChildrenCount::documentation()
             }
@@ -8155,6 +8184,9 @@ impl RuleEnum {
             }
             Self::EslintParityEslintReactXNoChildrenMap(_) => {
                 EslintParityEslintReactXNoChildrenMap::documentation()
+            }
+            Self::EslintParityEslintReactXNoChildrenOnly(_) => {
+                EslintParityEslintReactXNoChildrenOnly::documentation()
             }
         }
     }
@@ -10745,6 +10777,10 @@ impl RuleEnum {
                 EslintParityEslintReactNoChildrenMap::config_schema(generator)
                     .or_else(|| EslintParityEslintReactNoChildrenMap::schema(generator))
             }
+            Self::EslintParityEslintReactNoChildrenOnly(_) => {
+                EslintParityEslintReactNoChildrenOnly::config_schema(generator)
+                    .or_else(|| EslintParityEslintReactNoChildrenOnly::schema(generator))
+            }
             Self::EslintParityEslintReactXNoChildrenCount(_) => {
                 EslintParityEslintReactXNoChildrenCount::config_schema(generator)
                     .or_else(|| EslintParityEslintReactXNoChildrenCount::schema(generator))
@@ -10756,6 +10792,10 @@ impl RuleEnum {
             Self::EslintParityEslintReactXNoChildrenMap(_) => {
                 EslintParityEslintReactXNoChildrenMap::config_schema(generator)
                     .or_else(|| EslintParityEslintReactXNoChildrenMap::schema(generator))
+            }
+            Self::EslintParityEslintReactXNoChildrenOnly(_) => {
+                EslintParityEslintReactXNoChildrenOnly::config_schema(generator)
+                    .or_else(|| EslintParityEslintReactXNoChildrenOnly::schema(generator))
             }
         }
     }
@@ -11663,6 +11703,9 @@ impl RuleEnum {
             Self::EslintParityEslintReactNoChildrenMap(_) => {
                 EslintParityEslintReactNoChildrenMap::PLUGIN
             }
+            Self::EslintParityEslintReactNoChildrenOnly(_) => {
+                EslintParityEslintReactNoChildrenOnly::PLUGIN
+            }
             Self::EslintParityEslintReactXNoChildrenCount(_) => {
                 EslintParityEslintReactXNoChildrenCount::PLUGIN
             }
@@ -11671,6 +11714,9 @@ impl RuleEnum {
             }
             Self::EslintParityEslintReactXNoChildrenMap(_) => {
                 EslintParityEslintReactXNoChildrenMap::PLUGIN
+            }
+            Self::EslintParityEslintReactXNoChildrenOnly(_) => {
+                EslintParityEslintReactXNoChildrenOnly::PLUGIN
             }
         }
     }
@@ -13730,9 +13776,11 @@ impl RuleEnum {
             Self::EslintParityEslintReactNoChildrenCount(rule) => rule.run(node, ctx),
             Self::EslintParityEslintReactNoChildrenForEach(rule) => rule.run(node, ctx),
             Self::EslintParityEslintReactNoChildrenMap(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintReactNoChildrenOnly(rule) => rule.run(node, ctx),
             Self::EslintParityEslintReactXNoChildrenCount(rule) => rule.run(node, ctx),
             Self::EslintParityEslintReactXNoChildrenForEach(rule) => rule.run(node, ctx),
             Self::EslintParityEslintReactXNoChildrenMap(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintReactXNoChildrenOnly(rule) => rule.run(node, ctx),
         }
     }
     pub(crate) fn run<'a, const TIMINGS: bool>(
@@ -14644,9 +14692,11 @@ impl RuleEnum {
             Self::EslintParityEslintReactNoChildrenCount(rule) => rule.run_once(ctx),
             Self::EslintParityEslintReactNoChildrenForEach(rule) => rule.run_once(ctx),
             Self::EslintParityEslintReactNoChildrenMap(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintReactNoChildrenOnly(rule) => rule.run_once(ctx),
             Self::EslintParityEslintReactXNoChildrenCount(rule) => rule.run_once(ctx),
             Self::EslintParityEslintReactXNoChildrenForEach(rule) => rule.run_once(ctx),
             Self::EslintParityEslintReactXNoChildrenMap(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintReactXNoChildrenOnly(rule) => rule.run_once(ctx),
         }
     }
     pub(crate) fn run_once<const TIMINGS: bool>(
@@ -15556,9 +15606,11 @@ impl RuleEnum {
             Self::EslintParityEslintReactNoChildrenCount(rule) => rule.should_run(ctx),
             Self::EslintParityEslintReactNoChildrenForEach(rule) => rule.should_run(ctx),
             Self::EslintParityEslintReactNoChildrenMap(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintReactNoChildrenOnly(rule) => rule.should_run(ctx),
             Self::EslintParityEslintReactXNoChildrenCount(rule) => rule.should_run(ctx),
             Self::EslintParityEslintReactXNoChildrenForEach(rule) => rule.should_run(ctx),
             Self::EslintParityEslintReactXNoChildrenMap(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintReactXNoChildrenOnly(rule) => rule.should_run(ctx),
         }
     }
     #[doc = r" Flags describing this rule's capabilities."]
@@ -16612,6 +16664,9 @@ impl RuleEnum {
             Self::EslintParityEslintReactNoChildrenMap(_) => {
                 EslintParityEslintReactNoChildrenMap::FLAGS
             }
+            Self::EslintParityEslintReactNoChildrenOnly(_) => {
+                EslintParityEslintReactNoChildrenOnly::FLAGS
+            }
             Self::EslintParityEslintReactXNoChildrenCount(_) => {
                 EslintParityEslintReactXNoChildrenCount::FLAGS
             }
@@ -16620,6 +16675,9 @@ impl RuleEnum {
             }
             Self::EslintParityEslintReactXNoChildrenMap(_) => {
                 EslintParityEslintReactXNoChildrenMap::FLAGS
+            }
+            Self::EslintParityEslintReactXNoChildrenOnly(_) => {
+                EslintParityEslintReactXNoChildrenOnly::FLAGS
             }
         }
     }
@@ -17726,6 +17784,9 @@ impl RuleEnum {
             Self::EslintParityEslintReactNoChildrenMap(_) => {
                 EslintParityEslintReactNoChildrenMap::VERSION
             }
+            Self::EslintParityEslintReactNoChildrenOnly(_) => {
+                EslintParityEslintReactNoChildrenOnly::VERSION
+            }
             Self::EslintParityEslintReactXNoChildrenCount(_) => {
                 EslintParityEslintReactXNoChildrenCount::VERSION
             }
@@ -17734,6 +17795,9 @@ impl RuleEnum {
             }
             Self::EslintParityEslintReactXNoChildrenMap(_) => {
                 EslintParityEslintReactXNoChildrenMap::VERSION
+            }
+            Self::EslintParityEslintReactXNoChildrenOnly(_) => {
+                EslintParityEslintReactXNoChildrenOnly::VERSION
             }
         }
     }
@@ -18769,6 +18833,9 @@ impl RuleEnum {
             Self::EslintParityEslintReactNoChildrenMap(_) => {
                 EslintParityEslintReactNoChildrenMap::INFO
             }
+            Self::EslintParityEslintReactNoChildrenOnly(_) => {
+                EslintParityEslintReactNoChildrenOnly::INFO
+            }
             Self::EslintParityEslintReactXNoChildrenCount(_) => {
                 EslintParityEslintReactXNoChildrenCount::INFO
             }
@@ -18777,6 +18844,9 @@ impl RuleEnum {
             }
             Self::EslintParityEslintReactXNoChildrenMap(_) => {
                 EslintParityEslintReactXNoChildrenMap::INFO
+            }
+            Self::EslintParityEslintReactXNoChildrenOnly(_) => {
+                EslintParityEslintReactXNoChildrenOnly::INFO
             }
         }
     }
@@ -19681,9 +19751,11 @@ impl RuleEnum {
             Self::EslintParityEslintReactNoChildrenCount(rule) => rule.types_info(),
             Self::EslintParityEslintReactNoChildrenForEach(rule) => rule.types_info(),
             Self::EslintParityEslintReactNoChildrenMap(rule) => rule.types_info(),
+            Self::EslintParityEslintReactNoChildrenOnly(rule) => rule.types_info(),
             Self::EslintParityEslintReactXNoChildrenCount(rule) => rule.types_info(),
             Self::EslintParityEslintReactXNoChildrenForEach(rule) => rule.types_info(),
             Self::EslintParityEslintReactXNoChildrenMap(rule) => rule.types_info(),
+            Self::EslintParityEslintReactXNoChildrenOnly(rule) => rule.types_info(),
         }
     }
     pub fn run_info(&self) -> RuleRunFunctionsImplemented {
@@ -20582,9 +20654,11 @@ impl RuleEnum {
             Self::EslintParityEslintReactNoChildrenCount(rule) => rule.run_info(),
             Self::EslintParityEslintReactNoChildrenForEach(rule) => rule.run_info(),
             Self::EslintParityEslintReactNoChildrenMap(rule) => rule.run_info(),
+            Self::EslintParityEslintReactNoChildrenOnly(rule) => rule.run_info(),
             Self::EslintParityEslintReactXNoChildrenCount(rule) => rule.run_info(),
             Self::EslintParityEslintReactXNoChildrenForEach(rule) => rule.run_info(),
             Self::EslintParityEslintReactXNoChildrenMap(rule) => rule.run_info(),
+            Self::EslintParityEslintReactXNoChildrenOnly(rule) => rule.run_info(),
         }
     }
 }
@@ -21641,6 +21715,9 @@ pub static ESLINT_PARITY_RULES: std::sync::LazyLock<Vec<RuleEnum>> =
             RuleEnum::EslintParityEslintReactNoChildrenMap(
                 EslintParityEslintReactNoChildrenMap::default(),
             ),
+            RuleEnum::EslintParityEslintReactNoChildrenOnly(
+                EslintParityEslintReactNoChildrenOnly::default(),
+            ),
             RuleEnum::EslintParityEslintReactXNoChildrenCount(
                 EslintParityEslintReactXNoChildrenCount::default(),
             ),
@@ -21649,6 +21726,9 @@ pub static ESLINT_PARITY_RULES: std::sync::LazyLock<Vec<RuleEnum>> =
             ),
             RuleEnum::EslintParityEslintReactXNoChildrenMap(
                 EslintParityEslintReactXNoChildrenMap::default(),
+            ),
+            RuleEnum::EslintParityEslintReactXNoChildrenOnly(
+                EslintParityEslintReactXNoChildrenOnly::default(),
             ),
         ]
     });
