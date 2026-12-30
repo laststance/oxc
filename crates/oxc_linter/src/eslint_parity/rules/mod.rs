@@ -291,4 +291,5 @@ pub(crate) mod typescript {
     pub mod no_var_requires;
     pub mod no_wrapper_object_types;
     pub mod prefer_as_const;
+    pub mod prefer_enum_initializers;
 }

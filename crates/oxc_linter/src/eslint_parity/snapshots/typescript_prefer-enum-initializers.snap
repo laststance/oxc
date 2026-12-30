@@ -1,0 +1,12 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+3:3-3:5 The value of the member 'Up' should be explicitly defined.
+3:3-3:5 The value of the member 'Up' should be explicitly defined.
+3:3-3:5 The value of the member 'Up' should be explicitly defined.
+4:3-4:7 The value of the member 'Down' should be explicitly defined.
+1:18-1:19 The value of the member 'B' should be explicitly defined.
+1:21-1:24 The value of the member '"C"' should be explicitly defined.
+1:33-1:34 The value of the member 'F' should be explicitly defined.
+1:53-1:54 The value of the member 'H' should be explicitly defined.
+2:2-2:3 The value of the member 'I' should be explicitly defined.
