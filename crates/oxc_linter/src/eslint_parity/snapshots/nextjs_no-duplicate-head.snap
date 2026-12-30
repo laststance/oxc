@@ -1,0 +1,6 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+10:15-10:23 Do not include multiple instances of `<Head/>`. See: https://nextjs.org/docs/messages/no-duplicate-head
+11:15-11:23 Do not include multiple instances of `<Head/>`. See: https://nextjs.org/docs/messages/no-duplicate-head
+20:15-26:22 Do not include multiple instances of `<Head/>`. See: https://nextjs.org/docs/messages/no-duplicate-head
