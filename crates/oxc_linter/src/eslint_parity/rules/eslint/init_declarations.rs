@@ -3,7 +3,7 @@ use serde::Deserialize;
 
 use oxc_ast::{
     AstKind,
-    ast::{BindingPattern, VariableDeclarationKind},
+    ast::{BindingPattern, VariableDeclaration, VariableDeclarationKind},
 };
 use oxc_diagnostics::OxcDiagnostic;
 use oxc_macros::declare_oxc_lint;
@@ -68,17 +68,30 @@ declare_oxc_lint!(
     short_description = "Require or disallow initialization in variable declarations.",
 );
 
-/// Whether the declaration sits inside of `declare namespace`, `declare module` or `declare global`.
+/// Where the original sets and clears its flag for `declare namespace`, `declare module` and
+/// `declare global`, in source order.
 ///
-/// The original keeps one flag that the end of an inner `declare` block clears. Oxc refuses
-/// `declare` inside of such a block, so no program that gets here has one.
-fn is_in_declared_namespace(node: &AstNode, ctx: &LintContext) -> bool {
-    ctx.nodes().ancestors(node.id()).any(|node| match node.kind() {
-        AstKind::TSNamespaceDeclaration(it) => it.declare,
-        AstKind::TSExternalModuleDeclaration(it) => it.declare,
-        AstKind::TSGlobalDeclaration(it) => it.declare,
-        _ => false,
-    })
+/// It keeps one flag, so the end of an inner `declare` block clears it for the outer one too.
+fn declare_flags(ctx: &LintContext) -> Vec<(u32, bool)> {
+    let mut flags = vec![];
+    // Only TypeScript has these blocks
+    if ctx.source_type().is_typescript() {
+        for node in ctx.nodes() {
+            let is_declared = match node.kind() {
+                AstKind::TSNamespaceDeclaration(it) => it.declare,
+                AstKind::TSExternalModuleDeclaration(it) => it.declare,
+                AstKind::TSGlobalDeclaration(it) => it.declare,
+                _ => false,
+            };
+            if is_declared {
+                let span = node.span();
+                flags.extend([(span.start, true), (span.end, false)]);
+            }
+        }
+        // A block that ends where the next one starts clears the flag first
+        flags.sort_unstable();
+    }
+    flags
 }
 
 impl Rule for InitDeclarations {
@@ -87,13 +100,26 @@ impl Rule for InitDeclarations {
             .map(|config| Self(Box::new(config.into_inner())))
     }
 
-    fn run<'a>(&self, node: &AstNode<'a>, ctx: &LintContext<'a>) {
-        let AstKind::VariableDeclaration(declaration) = node.kind() else { return };
-        if declaration.declare
-            || (ctx.source_type().is_typescript() && is_in_declared_namespace(node, ctx))
-        {
-            return;
+    fn run_once(&self, ctx: &LintContext) {
+        let flags = declare_flags(ctx);
+        for node in ctx.nodes() {
+            let AstKind::VariableDeclaration(declaration) = node.kind() else { continue };
+            let last = flags.partition_point(|(offset, _)| *offset <= declaration.span.start);
+            if !declaration.declare && !last.checked_sub(1).is_some_and(|last| flags[last].1) {
+                self.check(node, declaration, ctx);
+            }
         }
+    }
+}
+
+impl InitDeclarations {
+    /// Reports the declarators of one declaration that break the mode.
+    fn check<'a>(
+        &self,
+        node: &AstNode<'a>,
+        declaration: &VariableDeclaration<'a>,
+        ctx: &LintContext<'a>,
+    ) {
         let Config(mode, options) = &*self.0;
         let mode = mode.unwrap_or_default();
         let around = parent(node.id(), ctx).kind();
