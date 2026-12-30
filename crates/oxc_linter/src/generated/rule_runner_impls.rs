@@ -5855,6 +5855,11 @@ impl RuleRunner for crate::eslint_parity::rules::expo::use_dom_exports::UseDomEx
     const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::Run;
 }
 
+impl RuleRunner for crate::eslint_parity::rules::nextjs::no_location_assign_relative_destination::NoLocationAssignRelativeDestination {
+    const NODE_TYPES: Option<&AstTypesBitset> = Some(&AstTypesBitset::from_types(&[AstType::AssignmentExpression, AstType::CallExpression]));
+    const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::Run;
+}
+
 impl RuleRunner
     for crate::eslint_parity::rules::sort_keys_custom_order::export_object_keys::ExportObjectKeys
 {

@@ -11,6 +11,9 @@ pub(crate) mod expo {
     pub mod prefer_box_shadow;
     pub mod use_dom_exports;
 }
+pub(crate) mod nextjs {
+    pub mod no_location_assign_relative_destination;
+}
 pub(crate) mod sort_keys_custom_order {
     pub mod export_object_keys;
     pub mod import_object_keys;
