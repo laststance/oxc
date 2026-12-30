@@ -60,6 +60,7 @@ pub(crate) mod eslint {
     pub mod eol_last;
     pub mod eqeqeq;
     pub mod func_call_spacing;
+    pub mod func_names;
     pub mod function_call_argument_newline;
     pub mod function_paren_newline;
     pub mod generator_star_spacing;
