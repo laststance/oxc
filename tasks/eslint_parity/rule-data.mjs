@@ -72,7 +72,9 @@ function deprecation(meta) {
 function shortDescription({ description, docs }) {
   if (description) return description;
   const [, text = ""] = /### What it does\s+([^]+?)(?:\n\s*(?:\n|- )|$)/i.exec(docs) ?? [];
-  const line = text.replace(/\[(.+?)\]\([^)]*\)/gs, "$1").replace(/\s+/g, " ").trim();
+  const line = text.replace(/\[(.+?)\]\([^)]*\)/gs, "$1").replace(/\s+/g, " ").trim()
+    // The list shows backticks as code, but no other Markdown
+    .replace(/(?<=^|\s)(\*\*|_)([^`_*]+)\1(?=[\s,.:]|$)/g, "$2");
   return /^.+?[.!?](?= [A-Z`]|$)/.exec(line)?.[0] ?? line;
 }
 
@@ -118,6 +120,7 @@ const rules = [...merged.values()].map(({ upstream, parity }) => {
     description: shortDescription(facts),
     // Categories pick upstream rules, so their category wins
     category: (upstream ?? parity).category.toLowerCase(),
+    version: (upstream ?? parity).version,
     recommended: original?.recommended?.has(name) ?? recommended,
     deprecated: deprecation(meta),
     docsUrl: meta?.docs?.url ?? docsUrl,
