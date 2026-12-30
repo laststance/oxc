@@ -12,6 +12,7 @@ pub(crate) mod expo {
     pub mod use_dom_exports;
 }
 pub(crate) mod sort_keys_custom_order {
+    pub mod import_object_keys;
     pub mod object_keys;
     pub mod type_keys;
 }
