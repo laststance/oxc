@@ -39,6 +39,12 @@ A rule is done when steps 4, 5 and 6 pass. Never delete a case, change an expect
 
 A difference can also come from the harness, for example a case that needs a file on disk. Fix the harness in its own commit, and send the main conversation the commit and its cause right away, so nobody fixes it twice. `tasks/eslint_parity/take-harness.sh` brings your checkout up to the shared harness.
 
+## Rules that read files
+
+The tests of a package with `files` in `originals.json` read other files. `node tasks/eslint_parity/copy-case-files.mjs` puts them in `crates/oxc_linter/eslint_parity_files/<package>/`, with small stand-ins for the npm packages they import. The original, `compare.mjs` and `cargo test` all run there. A case names that folder `/recorded-files`.
+
+A rule must not ask the process for its folder in such a case. `settings.eslintParityCase` has `cwd`, and `resolved` with the answers of import resolvers that are JavaScript code.
+
 ## Writing the rule
 
 - Follow the control flow of the original. Rebuild its quirks and bugs too, and mark a surprising one with a one-line comment.
