@@ -1,0 +1,69 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+1:1-1:14 Include a description after the "@ts-ignore" directive to explain why the @ts-ignore is necessary. The description must be 3 characters or longer.
+3:3-3:46 Do not use "@ts-expect-error" because it alters compilation errors.
+1:1-1:14 Use "@ts-expect-error" instead of "@ts-ignore", as "@ts-ignore" will do nothing if the following line is error-free.
+2:1-3:23 Use "@ts-expect-error" instead of "@ts-ignore", as "@ts-ignore" will do nothing if the following line is error-free.
+1:1-2:23 Do not use "@ts-expect-error" because it alters compilation errors.
+1:1-1:40 Do not use "@ts-expect-error" because it alters compilation errors.
+1:1-1:39 The description for the "@ts-nocheck" directive must match the ^: TS\d+ because .+$ format.
+1:1-2:23 Do not use "@ts-expect-error" because it alters compilation errors.
+1:1-1:35 Include a description after the "@ts-nocheck" directive to explain why the @ts-nocheck is necessary. The description must be 25 characters or longer.
+2:1-3:20 Do not use "@ts-expect-error" because it alters compilation errors.
+1:1-2:23 Do not use "@ts-expect-error" because it alters compilation errors.
+1:1-1:14 Use "@ts-expect-error" instead of "@ts-ignore", as "@ts-ignore" will do nothing if the following line is error-free.
+1:1-1:35 Do not use "@ts-nocheck" because it alters compilation errors.
+2:1-3:16 Use "@ts-expect-error" instead of "@ts-ignore", as "@ts-ignore" will do nothing if the following line is error-free.
+1:1-1:44 The description for the "@ts-expect-error" directive must match the ^: TS\d+ because .+$ format.
+1:1-2:23 Do not use "@ts-expect-error" because it alters compilation errors.
+1:1-1:33 Include a description after the "@ts-check" directive to explain why the @ts-check is necessary. The description must be 25 characters or longer.
+1:1-1:18 Use "@ts-expect-error" instead of "@ts-ignore", as "@ts-ignore" will do nothing if the following line is error-free.
+1:1-1:38 The description for the "@ts-ignore" directive must match the ^: TS\d+ because .+$ format.
+1:1-1:28 The description for the "@ts-expect-error" directive must match the ^: TS\d+ because .+$ format.
+1:1-1:15 Do not use "@ts-nocheck" because it alters compilation errors.
+1:1-2:23 Do not use "@ts-expect-error" because it alters compilation errors.
+1:1-1:26 Include a description after the "@ts-ignore" directive to explain why the @ts-ignore is necessary. The description must be 3 characters or longer.
+2:1-3:35 Include a description after the "@ts-expect-error" directive to explain why the @ts-expect-error is necessary. The description must be 3 characters or longer.
+1:1-1:21 The description for the "@ts-check" directive must match the ^: TS\d+ because .+$ format.
+1:1-1:13 Use "@ts-expect-error" instead of "@ts-ignore", as "@ts-ignore" will do nothing if the following line is error-free.
+2:1-2:15 Do not use "@ts-nocheck" because it alters compilation errors.
+1:1-1:19 Include a description after the "@ts-ignore" directive to explain why the @ts-ignore is necessary. The description must be 3 characters or longer.
+1:1-1:25 Include a description after the "@ts-check" directive to explain why the @ts-check is necessary. The description must be 3 characters or longer.
+2:1-3:37 Use "@ts-expect-error" instead of "@ts-ignore", as "@ts-ignore" will do nothing if the following line is error-free.
+1:1-1:27 Include a description after the "@ts-nocheck" directive to explain why the @ts-nocheck is necessary. The description must be 3 characters or longer.
+1:1-1:14 Use "@ts-expect-error" instead of "@ts-ignore", as "@ts-ignore" will do nothing if the following line is error-free.
+3:3-3:40 Use "@ts-expect-error" instead of "@ts-ignore", as "@ts-ignore" will do nothing if the following line is error-free.
+3:3-3:39 Do not use "@ts-check" because it alters compilation errors.
+1:1-1:27 The description for the "@ts-ignore" directive must match the a\/b format.
+1:1-1:40 Include a description after the "@ts-expect-error" directive to explain why the @ts-expect-error is necessary. The description must be 25 characters or longer.
+1:1-1:23 Include a description after the "@ts-ignore" directive to explain why the @ts-ignore is necessary. The description must be 3 characters or longer.
+1:1-1:34 Use "@ts-expect-error" instead of "@ts-ignore", as "@ts-ignore" will do nothing if the following line is error-free.
+2:1-3:22 Do not use "@ts-expect-error" because it alters compilation errors.
+1:1-2:24 Include a description after the "@ts-expect-error" directive to explain why the @ts-expect-error is necessary. The description must be 3 characters or longer.
+2:1-3:15 Use "@ts-expect-error" instead of "@ts-ignore", as "@ts-ignore" will do nothing if the following line is error-free.
+2:1-3:29 Include a description after the "@ts-expect-error" directive to explain why the @ts-expect-error is necessary. The description must be 10 characters or longer.
+1:1-1:23 The description for the "@ts-nocheck" directive must match the ^: TS\d+ because .+$ format.
+2:1-3:17 Use "@ts-expect-error" instead of "@ts-ignore", as "@ts-ignore" will do nothing if the following line is error-free.
+1:1-1:26 Include a description after the "@ts-expect-error" directive to explain why the @ts-expect-error is necessary. The description must be 10 characters or longer.
+1:1-1:22 The description for the "@ts-ignore" directive must match the ^: TS\d+ because .+$ format.
+1:1-1:20 Include a description after the "@ts-expect-error" directive to explain why the @ts-expect-error is necessary. The description must be 3 characters or longer.
+1:1-1:36 Use "@ts-expect-error" instead of "@ts-ignore", as "@ts-ignore" will do nothing if the following line is error-free.
+1:1-1:20 Do not use "@ts-expect-error" because it alters compilation errors.
+2:1-3:31 The description for the "@ts-expect-error" directive must match the ^: TS\d+ because .+$ format.
+2:1-3:23 Do not use "@ts-expect-error" because it alters compilation errors.
+2:1-3:43 Include a description after the "@ts-expect-error" directive to explain why the @ts-expect-error is necessary. The description must be 25 characters or longer.
+1:1-1:15 Do not use "@ts-nocheck" because it alters compilation errors.
+1:1-1:37 The description for the "@ts-check" directive must match the ^: TS\d+ because .+$ format.
+1:1-1:23 Do not use "@ts-expect-error" because it alters compilation errors.
+1:1-1:33 Do not use "@ts-check" because it alters compilation errors.
+1:1-1:15 Include a description after the "@ts-nocheck" directive to explain why the @ts-nocheck is necessary. The description must be 3 characters or longer.
+1:1-1:34 Include a description after the "@ts-ignore" directive to explain why the @ts-ignore is necessary. The description must be 25 characters or longer.
+2:2-2:16 Do not use "@ts-nocheck" because it alters compilation errors.
+1:1-1:17 Use "@ts-expect-error" instead of "@ts-ignore", as "@ts-ignore" will do nothing if the following line is error-free.
+1:1-1:24 Do not use "@ts-expect-error" because it alters compilation errors.
+1:1-1:13 Include a description after the "@ts-check" directive to explain why the @ts-check is necessary. The description must be 3 characters or longer.
+2:1-3:35 The description for the "@ts-expect-error" directive must match the ^: TS\d+ because .+$ format.
+1:1-1:32 Include a description after the "@ts-expect-error" directive to explain why the @ts-expect-error is necessary. The description must be 3 characters or longer.
+1:1-1:42 Do not use "@ts-expect-error" because it alters compilation errors.
+1:1-1:13 Do not use "@ts-check" because it alters compilation errors.
