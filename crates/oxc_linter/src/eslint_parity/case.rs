@@ -25,7 +25,10 @@ use oxc_parser::Source;
 use oxc_semantic::SemanticBuilder;
 use oxc_span::SourceType;
 
-use super::{find_rule, utils::static_value::static_value};
+use super::{
+    find_rule,
+    utils::{node_path::HAS_CASE_SENSITIVE_FILES, static_value::static_value},
+};
 use crate::{
     AllowWarnDeny, Config, ConfigStore, ConfigStoreBuilder, ContextHost, DisableDirectives,
     ExternalPluginStore, Fix, FixKind, LintOptions, LintService, LintServiceOptions, Linter,
@@ -69,6 +72,9 @@ pub struct Case {
     /// the case names that folder `/recorded-files`.
     #[serde(default)]
     pub files: Option<String>,
+    /// The original only reports this on a file system that ignores the casing of names.
+    #[serde(default)]
+    pub ignores_casing: bool,
     /// Rules that read other files need the module graph.
     #[serde(default)]
     pub cross_module: bool,
@@ -80,8 +86,9 @@ pub struct Case {
     pub typed: Option<TypedProject>,
 }
 
-/// What a case calls the folder of the files that it reads.
+/// What a case calls the folder of the files that it reads, and the same in capitals.
 const FILES_ROOT: &str = "/recorded-files";
+const FILES_ROOT_IN_CAPITALS: &str = "/RECORDED-FILES";
 
 /// Where those files are on this machine.
 fn files_folder(package: &str) -> PathBuf {
@@ -107,6 +114,7 @@ impl Case {
             eslint_parity: true,
             typed: None,
             files: None,
+            ignores_casing: false,
             also: vec![],
             only_own_reports: false,
         }
@@ -124,11 +132,14 @@ impl Case {
             Err(_) => files.clone(),
         };
         let folder = files.to_string_lossy();
-        let expand = |value: &Value| {
-            serde_json::from_str(&value.to_string().replace(FILES_ROOT, &folder)).unwrap()
+        let in_capitals = folder.to_uppercase();
+        let expand_text = |text: &str| {
+            text.replace(FILES_ROOT, &folder).replace(FILES_ROOT_IN_CAPITALS, &in_capitals)
         };
+        let expand =
+            |value: &Value| serde_json::from_str(&expand_text(&value.to_string())).unwrap();
         Self {
-            code: self.code.replace(FILES_ROOT, &folder),
+            code: expand_text(&self.code),
             options: self.options.iter().map(expand).collect(),
             settings: expand(&self.settings),
             cwd,
@@ -142,6 +153,7 @@ impl Case {
         let Outcome::Reports { reports } = &mut outcome else { return outcome };
         let files = files_folder(package);
         let folder = files.to_string_lossy();
+        let in_capitals = folder.to_uppercase();
         let lines: Vec<&str> = self.code.split('\n').collect();
         // Each path in front of a column moves it by the same distance
         let distance = u32::try_from(folder.len() - FILES_ROOT.len()).unwrap();
@@ -149,7 +161,8 @@ impl Case {
             let line = lines.get(line as usize - 1).copied().unwrap_or_default();
             let before =
                 line.char_indices().nth(column as usize - 1).map_or(line.len(), |(at, _)| at);
-            let paths = line[..before].matches(folder.as_ref()).count();
+            let paths = line[..before].matches(folder.as_ref()).count()
+                + line[..before].matches(&in_capitals).count();
             column - distance * u32::try_from(paths).unwrap()
         };
         for report in reports {
@@ -159,7 +172,9 @@ impl Case {
                 report.suggestions.iter_mut().flat_map(|it| [&mut it.message, &mut it.fixed]),
             );
             for text in texts {
-                *text = text.replace(folder.as_ref(), FILES_ROOT);
+                *text = text
+                    .replace(folder.as_ref(), FILES_ROOT)
+                    .replace(&in_capitals, FILES_ROOT_IN_CAPITALS);
             }
         }
         outcome
@@ -847,6 +862,10 @@ pub fn check_recorded_cases(file: &Path, alias: Option<&str>) -> Result<String, 
             .join(&case.cwd);
         if let Some(project) = &mut case.typed {
             project.root = committed_projects().join(&project.root);
+        }
+        // Linux gives another truth, and the tests of the original leave such a case out as well
+        if case.ignores_casing && *HAS_CASE_SENSITIVE_FILES {
+            continue;
         }
         cases.push(case);
         all_expected.push(expected);

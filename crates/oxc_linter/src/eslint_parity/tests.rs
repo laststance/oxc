@@ -55,6 +55,7 @@ fn case(plugin: &str, rule: &str, path: &str, code: &str) -> Case {
         script: false,
         typed: None,
         files: None,
+        ignores_casing: false,
         cross_module: false,
         eslint_parity: true,
     }
@@ -94,6 +95,31 @@ fn eslint_parity_rule_reports_code_that_starts_before_a_disable_comment() {
     // Act, Assert
     assert_eq!(count_reports(&starts_before), 1);
     assert_eq!(count_reports(&starts_after), 0);
+}
+
+/// The two plugins have rules of the same name, and a comment names one of them.
+#[test]
+fn disable_comment_for_import_leaves_the_report_of_import_x_alone() {
+    // Arrange
+    let code = "// eslint-disable-next-line import/dynamic-import-chunkname\nimport('a');";
+    let import = case("import", "dynamic-import-chunkname", "file.js", code);
+    let import_x = case("import-x", "dynamic-import-chunkname", "file.js", code);
+
+    // Act, Assert
+    assert_eq!(count_reports(&import), 0);
+    assert_eq!(count_reports(&import_x), 1);
+}
+
+#[test]
+fn disable_comment_for_import_x_leaves_the_report_of_import_alone() {
+    // Arrange
+    let code = "import('a'); // eslint-disable-line import-x/dynamic-import-chunkname";
+    let import = case("import", "dynamic-import-chunkname", "file.js", code);
+    let import_x = case("import-x", "dynamic-import-chunkname", "file.js", code);
+
+    // Act, Assert
+    assert_eq!(count_reports(&import), 1);
+    assert_eq!(count_reports(&import_x), 0);
 }
 
 /// The recursion of such a rule took more than the usual stack, which ends the whole process.

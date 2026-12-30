@@ -26,6 +26,10 @@ if [ "${2:-}" != "--continue" ]; then
   git diff --name-only --diff-filter=U |
     grep -E 'eslint_parity/(cases|snapshots)/' | xargs -I{} sh -c 'git checkout --theirs -- "{}" && git add -- "{}"' || true
 fi
+if [ "${2:-}" = "--continue" ]; then
+  # A file without markers is resolved
+  for file in $(git diff --name-only --diff-filter=U); do grep -qE '^(<<<<<<<|>>>>>>>) ' "$file" || git add -- "$file"; done
+fi
 if git diff --name-only --diff-filter=U | grep -q .; then
   echo "resolve by hand, then run this again with --continue:"
   git diff --name-only --diff-filter=U

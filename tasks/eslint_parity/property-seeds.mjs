@@ -5,9 +5,20 @@
  */
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { filesFolderOf } from "./case-files.mjs";
 import { isFlow, readNotSupported, toRunnerCase } from "./runner-case.mjs";
 
 const ROOT = import.meta.dirname;
+
+/**
+ * Leaves out Babel, whose tree differs from the one of ESLint's own parser: another start of
+ * `Program`, and `importKind` in plain JavaScript. The recorded cases still use it.
+ */
+function withoutBabel(name, testCase) {
+  if (!filesFolderOf(name) || !/babel/.test(testCase.language.parser ?? "")) return testCase;
+  const { parser: _parser, ...language } = testCase.language;
+  return { ...testCase, language };
+}
 
 /**
  * @param name - npm name of the original plugin.
@@ -33,7 +44,7 @@ export function writeSeeds(name, rule) {
       return [testCase, { ...testCase, language: { ...language, parser: "@typescript-eslint/parser" } }];
     })
     .map((testCase) => {
-      const { expected: _expected, ...original } = testCase;
+      const { expected: _expected, ...original } = withoutBabel(name, testCase);
       // `plain` is the path for a program that the original's own parser can read
       return { original, runner: toRunnerCase(name, plugin, testCase), plain: toRunnerCase(name, plugin, original).path };
     });
