@@ -1,0 +1,23 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+1:17-1:63 Unsafe 'sandbox' attribute value on 'iframe' component.
+1:17-1:75 Unsafe 'sandbox' attribute value on 'iframe' component.
+1:18-1:56 Unsafe 'sandbox' attribute value on 'iframe' component.
+1:17-1:56 Unsafe 'sandbox' attribute value on 'iframe' component.
+1:17-1:88 Unsafe 'sandbox' attribute value on 'iframe' component.
+1:33-1:66 Unsafe 'sandbox' attribute value on 'iframe' component.
+1:36-1:69 Unsafe 'sandbox' attribute value on 'iframe' component.
+1:17-1:81 Unsafe 'sandbox' attribute value on 'iframe' component.
+1:17-1:50 Unsafe 'sandbox' attribute value on 'iframe' component.
+1:17-1:79 Unsafe 'sandbox' attribute value on 'iframe' component.
+1:17-2:19 Unsafe 'sandbox' attribute value on 'iframe' component.
+1:17-1:90 Unsafe 'sandbox' attribute value on 'iframe' component.
+1:17-1:50 Unsafe 'sandbox' attribute value on 'iframe' component.
+1:17-1:71 Unsafe 'sandbox' attribute value on 'iframe' component.
+1:18-1:51 Unsafe 'sandbox' attribute value on 'iframe' component.
+1:17-1:69 Unsafe 'sandbox' attribute value on 'iframe' component.
+1:17-1:90 Unsafe 'sandbox' attribute value on 'iframe' component.
+3:27-3:39 Unsafe 'sandbox' attribute value on 'iframe' component.
+1:17-1:297 Unsafe 'sandbox' attribute value on 'iframe' component.
+1:18-1:51 Unsafe 'sandbox' attribute value on 'iframe' component.
