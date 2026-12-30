@@ -4,11 +4,15 @@ use std::borrow::Cow;
 
 use oxc_ast::{
     AstKind,
-    ast::{FunctionType, IdentifierReference, MemberExpression},
+    ast::{
+        Argument, ArrayExpressionElement, CallExpression, Expression, FunctionType,
+        IdentifierReference, MemberExpression,
+    },
 };
 use oxc_parser::Kind;
 use oxc_semantic::NodeId;
 use oxc_span::{GetSpan, Span};
+use oxc_syntax::operator::{AssignmentOperator, BinaryOperator, LogicalOperator, UnaryOperator};
 
 use crate::{
     AstNode,
@@ -16,7 +20,7 @@ use crate::{
     eslint_parity::SourceCode,
     eslint_parity::utils::{
         ast_utils::static_string_value,
-        eslint_blocks::is_keyword_token,
+        eslint_blocks::{is_heritage_member, is_keyword_token},
         estree::nodes_at,
         estree_nodes::parent,
         scope_manager::{Reference, ScopeIndex, ScopeManager, VariableIndex},
@@ -267,5 +271,159 @@ pub fn static_member_name(member: &MemberExpression) -> Option<String> {
             static_string_value(&member.expression)
         }
         MemberExpression::PrivateFieldExpression(_) => None,
+    }
+}
+
+/// `astUtils.isConstant`: whether an expression has one value, or one truthiness, whatever runs.
+///
+/// `no-constant-condition` and `no-constant-binary-expression` ask it.
+pub fn is_constant(expression: &Expression, in_boolean_position: bool, ctx: &LintContext) -> bool {
+    let constant = |expression: &Expression, boolean| is_constant(expression, boolean, ctx);
+    match expression.without_parentheses() {
+        Expression::BooleanLiteral(_)
+        | Expression::NullLiteral(_)
+        | Expression::NumericLiteral(_)
+        | Expression::BigIntLiteral(_)
+        | Expression::RegExpLiteral(_)
+        | Expression::StringLiteral(_)
+        | Expression::ArrowFunctionExpression(_)
+        | Expression::FunctionExpression(_)
+        | Expression::ClassExpression(_)
+        | Expression::ObjectExpression(_) => true,
+        Expression::TemplateLiteral(template) => {
+            (in_boolean_position
+                && template
+                    .quasis
+                    .iter()
+                    .any(|quasi| quasi.value.cooked.is_some_and(|cooked| !cooked.is_empty())))
+                || template.expressions.iter().all(|expression| constant(expression, false))
+        }
+        Expression::ArrayExpression(array) => {
+            in_boolean_position
+                || array.elements.iter().all(|element| match element {
+                    ArrayExpressionElement::Elision(_) => true,
+                    ArrayExpressionElement::SpreadElement(spread) => {
+                        constant(&spread.argument, false)
+                    }
+                    element => constant(element.to_expression(), false),
+                })
+        }
+        Expression::UnaryExpression(unary) => match unary.operator {
+            UnaryOperator::Void => true,
+            UnaryOperator::Typeof if in_boolean_position => true,
+            operator => constant(&unary.argument, operator == UnaryOperator::LogicalNot),
+        },
+        Expression::BinaryExpression(binary) => {
+            binary.operator != BinaryOperator::In
+                && constant(&binary.left, false)
+                && constant(&binary.right, false)
+        }
+        Expression::LogicalExpression(logical) => {
+            let left = constant(&logical.left, in_boolean_position);
+            let right = constant(&logical.right, in_boolean_position);
+            // One side that decides the result is enough, on the right only for the truthiness
+            let left_decides = left && is_logical_identity(&logical.left, logical.operator);
+            let right_decides = right
+                && in_boolean_position
+                && is_logical_identity(&logical.right, logical.operator);
+            (left && right) || left_decides || right_decides
+        }
+        Expression::NewExpression(_) => in_boolean_position,
+        Expression::AssignmentExpression(assignment) => match assignment.operator {
+            AssignmentOperator::Assign => constant(&assignment.right, in_boolean_position),
+            AssignmentOperator::LogicalOr if in_boolean_position => {
+                is_logical_identity(&assignment.right, LogicalOperator::Or)
+            }
+            AssignmentOperator::LogicalAnd if in_boolean_position => {
+                is_logical_identity(&assignment.right, LogicalOperator::And)
+            }
+            _ => false,
+        },
+        Expression::SequenceExpression(sequence) => {
+            sequence.expressions.last().is_some_and(|last| constant(last, in_boolean_position))
+        }
+        Expression::CallExpression(call) => is_constant_boolean_call(call, ctx),
+        Expression::Identifier(identifier) => {
+            identifier.name == "undefined" && is_global_reference(identifier, ctx)
+        }
+        _ => false,
+    }
+}
+
+/// `Boolean()` or `Boolean(constant)`, where `Boolean` is the built-in.
+pub fn is_constant_boolean_call(call: &CallExpression, ctx: &LintContext) -> bool {
+    let Expression::Identifier(callee) = call.callee.without_parentheses() else { return false };
+    callee.name == "Boolean"
+        && call.arguments.first().is_none_or(|argument| {
+            let argument = match argument {
+                Argument::SpreadElement(spread) => &spread.argument,
+                argument => argument.to_expression(),
+            };
+            is_constant(argument, true, ctx)
+        })
+        && is_global_reference(callee, ctx)
+}
+
+/// Whether the value alone decides what `operator` gives, such as `true` for `||`.
+fn is_logical_identity(expression: &Expression, operator: LogicalOperator) -> bool {
+    match expression.without_parentheses() {
+        Expression::BooleanLiteral(literal) => is_identity(literal.value, operator),
+        Expression::NullLiteral(_) => is_identity(false, operator),
+        Expression::NumericLiteral(literal) => {
+            is_identity(literal.value != 0.0 && !literal.value.is_nan(), operator)
+        }
+        Expression::BigIntLiteral(literal) => is_identity(literal.value.as_str() != "0", operator),
+        Expression::StringLiteral(literal) => is_identity(!literal.value.is_empty(), operator),
+        Expression::RegExpLiteral(_) => is_identity(true, operator),
+        Expression::UnaryExpression(unary) => {
+            operator == LogicalOperator::And && unary.operator == UnaryOperator::Void
+        }
+        // `false` decides `&&` but not `||`
+        Expression::LogicalExpression(logical) => {
+            operator == logical.operator
+                && (is_logical_identity(&logical.left, operator)
+                    || is_logical_identity(&logical.right, operator))
+        }
+        Expression::AssignmentExpression(assignment) => {
+            let is_same = match assignment.operator {
+                AssignmentOperator::LogicalOr => operator == LogicalOperator::Or,
+                AssignmentOperator::LogicalAnd => operator == LogicalOperator::And,
+                _ => false,
+            };
+            is_same && is_logical_identity(&assignment.right, operator)
+        }
+        _ => false,
+    }
+}
+
+fn is_identity(truthiness: bool, operator: LogicalOperator) -> bool {
+    match operator {
+        LogicalOperator::Or => truthiness,
+        LogicalOperator::And => !truthiness,
+        LogicalOperator::Coalesce => false,
+    }
+}
+
+/// Name and span of the property that an ESTree `MemberExpression` reads, also through a chain.
+///
+/// `no-eval` and `no-implied-eval` follow `window.window.eval` with it.
+pub fn member_property<'a>(node: &AstNode<'a>, ctx: &LintContext<'a>) -> Option<(String, Span)> {
+    match node.kind() {
+        AstKind::ChainExpression(chain) => {
+            let member = chain.expression.as_member_expression()?;
+            member_property(ctx.nodes().get_node(member.node_id()), ctx)
+        }
+        AstKind::StaticMemberExpression(member) => {
+            Some((member.property.name.to_string(), member.property.span))
+        }
+        AstKind::ComputedMemberExpression(member) => {
+            let key = member.expression.without_parentheses();
+            Some((static_string_value(key)?, key.span()))
+        }
+        // `implements window.a` is a member expression to typescript-estree
+        AstKind::TSQualifiedName(name) if is_heritage_member(node, ctx) => {
+            Some((name.right.name.to_string(), name.right.span))
+        }
+        _ => None,
     }
 }

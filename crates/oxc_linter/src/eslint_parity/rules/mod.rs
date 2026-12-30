@@ -100,6 +100,7 @@ pub(crate) mod eslint {
     pub mod no_else_return;
     pub mod no_empty;
     pub mod no_empty_character_class;
+    pub mod no_empty_function;
     pub mod no_empty_pattern;
     pub mod no_empty_static_block;
     pub mod no_eq_null;
