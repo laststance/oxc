@@ -8,7 +8,7 @@ use crate::{
     member_expression_kinds::get_member_expression_kinds,
     node_type_set::NodeTypeSet,
     rules::{RuleEntry, find_eslint_parity_rules, find_rule_source_file, get_all_rules},
-    utils::{executable_stmts, find_impl_function, find_rule_impl_block},
+    utils::{executable_stmts, find_impl_function, find_rule_alias, find_rule_impl_block},
 };
 use rustc_hash::FxHashSet;
 use std::{
@@ -86,6 +86,7 @@ fn eslint_parity_entries(rules: &[(String, String)]) -> impl Iterator<Item = Rul
         has_custom_from_configuration: true,
         has_custom_to_configuration: true,
         is_eslint_parity: true,
+        alias: None,
     })
 }
 
@@ -188,6 +189,7 @@ pub fn generate_rules_enum_file() -> io::Result<()> {
     let mut rule_entries = get_all_rules(&rules_file_contents);
     rule_entries.extend(eslint_parity_entries(&eslint_parity_rules));
 
+    let mut aliases = Vec::new();
     for rule in &mut rule_entries {
         let Some(path) = find_rule_source_file(&root, rule) else { continue };
         let Ok(source) = fs::read_to_string(path) else { continue };
@@ -199,7 +201,11 @@ pub fn generate_rules_enum_file() -> io::Result<()> {
             find_impl_function(rule_impl, "from_configuration").is_some();
         rule.has_custom_to_configuration =
             find_impl_function(rule_impl, "to_configuration").is_some();
+        if let Some(alias) = find_rule_alias(&file) {
+            aliases.push(RuleEntry { alias: Some(alias), ..rule.clone() });
+        }
     }
+    rule_entries.append(&mut aliases);
 
     let out = rules_enum::generate_rules_enum(&rule_entries);
     let formatted_out = rust_fmt(&out);

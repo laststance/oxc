@@ -11604,13 +11604,19 @@ impl RuleEnum {
             Self::VueValidDefineOptions(_) => "vue",
             Self::VueValidDefineProps(_) => "vue",
             Self::VueValidNextTick(_) => "vue",
-            Self::EslintParityEslintJsxQuotes(_) => "eslint",
-            Self::EslintParityEslintKeySpacing(_) => "eslint",
-            Self::EslintParityEslintLinesAroundComment(_) => "eslint",
-            Self::EslintParityEslintMaxLen(_) => "eslint",
-            Self::EslintParityEslintNoDebugger(_) => "eslint",
-            Self::EslintParityEslintPaddingLineBetweenStatements(_) => "eslint",
-            Self::EslintParityEslintRestSpreadSpacing(_) => "eslint",
+            Self::EslintParityEslintJsxQuotes(_) => EslintParityEslintJsxQuotes::PLUGIN,
+            Self::EslintParityEslintKeySpacing(_) => EslintParityEslintKeySpacing::PLUGIN,
+            Self::EslintParityEslintLinesAroundComment(_) => {
+                EslintParityEslintLinesAroundComment::PLUGIN
+            }
+            Self::EslintParityEslintMaxLen(_) => EslintParityEslintMaxLen::PLUGIN,
+            Self::EslintParityEslintNoDebugger(_) => EslintParityEslintNoDebugger::PLUGIN,
+            Self::EslintParityEslintPaddingLineBetweenStatements(_) => {
+                EslintParityEslintPaddingLineBetweenStatements::PLUGIN
+            }
+            Self::EslintParityEslintRestSpreadSpacing(_) => {
+                EslintParityEslintRestSpreadSpacing::PLUGIN
+            }
         }
     }
     pub fn from_configuration(
