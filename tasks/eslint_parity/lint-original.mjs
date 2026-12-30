@@ -123,6 +123,32 @@ function hasRepeatedStatement(code, jsx, sourceType = "module") {
 }
 
 /**
+ * Whether TypeScript's parser read `await` as a name in a module, where it is none.
+ *
+ * It does so in a function that is not `async`, as in `await (x)`, while it reads the top-level
+ * `await` of the same file as `await`. No module parser accepts that file, so Oxc reads all of
+ * it as a script.
+ */
+function namesAwaitInModule(code, jsx, sourceType = "module") {
+  if (sourceType !== "module" || !code.includes("await")) return false;
+  // Keys under which `await` is the name of a property or of another module's export
+  const isPropertyName = (node, key) =>
+    (key === "property" || key === "key") ? !node.computed : key === "exported" || key === "imported";
+  const names = (node) => {
+    if (Array.isArray(node)) return node.some(names);
+    if (typeof node?.type !== "string") return false;
+    if (node.type === "Identifier" && node.name === "await") return true;
+    return Object.entries(node).some(([key, child]) => key !== "parent" && !isPropertyName(node, key) && names(child));
+  };
+  try {
+    return names(typescriptParser.parse(code, { sourceType, ecmaFeatures: { jsx }, jsx }));
+  } catch {
+    // The linter reports the parse error itself
+    return false;
+  }
+}
+
+/**
  * @param name - npm name of the original plugin.
  * @param testCase - A recorded case, or one made by a property test.
  * @returns Every report in source order, or `fatal` when the original cannot parse the code.
@@ -140,6 +166,9 @@ export async function lintWithOriginal(name, testCase) {
   const ruleId = pluginName ? `${pluginName}/${testCase.rule}` : testCase.rule;
   if (typescript && hasRepeatedStatement(testCase.code, jsx, language.sourceType)) {
     return { fatal: "the TypeScript parser of the original lists a statement twice" };
+  }
+  if (typescript && namesAwaitInModule(testCase.code, jsx, language.sourceType)) {
+    return { fatal: "the TypeScript parser of the original reads await as a name in a module" };
   }
   // A typed test names its project. Its file has to be one that project includes.
   const typedRoot = typedRootOf(testCase);
