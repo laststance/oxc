@@ -6251,6 +6251,11 @@ impl RuleRunner for crate::eslint_parity::rules::eslint::id_blacklist::IdBlackli
     const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::RunOnce;
 }
 
+impl RuleRunner for crate::eslint_parity::rules::eslint::id_denylist::IdDenylist {
+    const NODE_TYPES: Option<&AstTypesBitset> = None;
+    const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::RunOnce;
+}
+
 impl RuleRunner
     for crate::eslint_parity::rules::eslint::implicit_arrow_linebreak::ImplicitArrowLinebreak
 {
