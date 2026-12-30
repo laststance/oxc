@@ -9,6 +9,7 @@
 )]
 pub use crate::eslint_parity::rules::browser_security::no_document_cookie::NoDocumentCookie as EslintParityBrowserSecurityNoDocumentCookie;
 pub use crate::eslint_parity::rules::browser_security::no_eval::NoEval as EslintParityBrowserSecurityNoEval;
+pub use crate::eslint_parity::rules::browser_security::no_unsafe_eval_csp::NoUnsafeEvalCsp as EslintParityBrowserSecurityNoUnsafeEvalCsp;
 pub use crate::eslint_parity::rules::browser_security::require_css_escape::RequireCssEscape as EslintParityBrowserSecurityRequireCssEscape;
 pub use crate::eslint_parity::rules::eslint::no_debugger::NoDebugger as EslintParityEslintNoDebugger;
 pub use crate::eslint_parity::rules::eslint::rest_spread_spacing::RestSpreadSpacing as EslintParityEslintRestSpreadSpacing;
@@ -1814,6 +1815,7 @@ pub enum RuleEnum {
     VueValidNextTick(VueValidNextTick),
     EslintParityBrowserSecurityNoDocumentCookie(EslintParityBrowserSecurityNoDocumentCookie),
     EslintParityBrowserSecurityNoEval(EslintParityBrowserSecurityNoEval),
+    EslintParityBrowserSecurityNoUnsafeEvalCsp(EslintParityBrowserSecurityNoUnsafeEvalCsp),
     EslintParityBrowserSecurityRequireCssEscape(EslintParityBrowserSecurityRequireCssEscape),
     EslintParityEslintNoDebugger(EslintParityEslintNoDebugger),
     EslintParityEslintRestSpreadSpacing(EslintParityEslintRestSpreadSpacing),
@@ -2709,10 +2711,11 @@ const VUE_VALID_DEFINE_PROPS_ID: usize = 887usize;
 const VUE_VALID_NEXT_TICK_ID: usize = 888usize;
 const ESLINT_PARITY_BROWSER_SECURITY_NO_DOCUMENT_COOKIE_ID: usize = 889usize;
 const ESLINT_PARITY_BROWSER_SECURITY_NO_EVAL_ID: usize = 890usize;
-const ESLINT_PARITY_BROWSER_SECURITY_REQUIRE_CSS_ESCAPE_ID: usize = 891usize;
-const ESLINT_PARITY_ESLINT_NO_DEBUGGER_ID: usize = 892usize;
-const ESLINT_PARITY_ESLINT_REST_SPREAD_SPACING_ID: usize = 893usize;
-static RULE_NAMES: [&str; 894usize] = [
+const ESLINT_PARITY_BROWSER_SECURITY_NO_UNSAFE_EVAL_CSP_ID: usize = 891usize;
+const ESLINT_PARITY_BROWSER_SECURITY_REQUIRE_CSS_ESCAPE_ID: usize = 892usize;
+const ESLINT_PARITY_ESLINT_NO_DEBUGGER_ID: usize = 893usize;
+const ESLINT_PARITY_ESLINT_REST_SPREAD_SPACING_ID: usize = 894usize;
+static RULE_NAMES: [&str; 895usize] = [
     ImportConsistentTypeSpecifierStyle::NAME,
     ImportDefault::NAME,
     ImportExport::NAME,
@@ -3604,6 +3607,7 @@ static RULE_NAMES: [&str; 894usize] = [
     VueValidNextTick::NAME,
     EslintParityBrowserSecurityNoDocumentCookie::NAME,
     EslintParityBrowserSecurityNoEval::NAME,
+    EslintParityBrowserSecurityNoUnsafeEvalCsp::NAME,
     EslintParityBrowserSecurityRequireCssEscape::NAME,
     EslintParityEslintNoDebugger::NAME,
     EslintParityEslintRestSpreadSpacing::NAME,
@@ -4646,6 +4650,9 @@ impl RuleEnum {
                 ESLINT_PARITY_BROWSER_SECURITY_NO_DOCUMENT_COOKIE_ID
             }
             Self::EslintParityBrowserSecurityNoEval(_) => ESLINT_PARITY_BROWSER_SECURITY_NO_EVAL_ID,
+            Self::EslintParityBrowserSecurityNoUnsafeEvalCsp(_) => {
+                ESLINT_PARITY_BROWSER_SECURITY_NO_UNSAFE_EVAL_CSP_ID
+            }
             Self::EslintParityBrowserSecurityRequireCssEscape(_) => {
                 ESLINT_PARITY_BROWSER_SECURITY_REQUIRE_CSS_ESCAPE_ID
             }
@@ -5745,6 +5752,9 @@ impl RuleEnum {
             Self::EslintParityBrowserSecurityNoEval(_) => {
                 EslintParityBrowserSecurityNoEval::CATEGORY
             }
+            Self::EslintParityBrowserSecurityNoUnsafeEvalCsp(_) => {
+                EslintParityBrowserSecurityNoUnsafeEvalCsp::CATEGORY
+            }
             Self::EslintParityBrowserSecurityRequireCssEscape(_) => {
                 EslintParityBrowserSecurityRequireCssEscape::CATEGORY
             }
@@ -6772,6 +6782,9 @@ impl RuleEnum {
                 EslintParityBrowserSecurityNoDocumentCookie::FIX
             }
             Self::EslintParityBrowserSecurityNoEval(_) => EslintParityBrowserSecurityNoEval::FIX,
+            Self::EslintParityBrowserSecurityNoUnsafeEvalCsp(_) => {
+                EslintParityBrowserSecurityNoUnsafeEvalCsp::FIX
+            }
             Self::EslintParityBrowserSecurityRequireCssEscape(_) => {
                 EslintParityBrowserSecurityRequireCssEscape::FIX
             }
@@ -8096,6 +8109,9 @@ impl RuleEnum {
             }
             Self::EslintParityBrowserSecurityNoEval(_) => {
                 EslintParityBrowserSecurityNoEval::documentation()
+            }
+            Self::EslintParityBrowserSecurityNoUnsafeEvalCsp(_) => {
+                EslintParityBrowserSecurityNoUnsafeEvalCsp::documentation()
             }
             Self::EslintParityBrowserSecurityRequireCssEscape(_) => {
                 EslintParityBrowserSecurityRequireCssEscape::documentation()
@@ -10681,6 +10697,10 @@ impl RuleEnum {
                 EslintParityBrowserSecurityNoEval::config_schema(generator)
                     .or_else(|| EslintParityBrowserSecurityNoEval::schema(generator))
             }
+            Self::EslintParityBrowserSecurityNoUnsafeEvalCsp(_) => {
+                EslintParityBrowserSecurityNoUnsafeEvalCsp::config_schema(generator)
+                    .or_else(|| EslintParityBrowserSecurityNoUnsafeEvalCsp::schema(generator))
+            }
             Self::EslintParityBrowserSecurityRequireCssEscape(_) => {
                 EslintParityBrowserSecurityRequireCssEscape::config_schema(generator)
                     .or_else(|| EslintParityBrowserSecurityRequireCssEscape::schema(generator))
@@ -11590,6 +11610,9 @@ impl RuleEnum {
                 EslintParityBrowserSecurityNoDocumentCookie::PLUGIN
             }
             Self::EslintParityBrowserSecurityNoEval(_) => EslintParityBrowserSecurityNoEval::PLUGIN,
+            Self::EslintParityBrowserSecurityNoUnsafeEvalCsp(_) => {
+                EslintParityBrowserSecurityNoUnsafeEvalCsp::PLUGIN
+            }
             Self::EslintParityBrowserSecurityRequireCssEscape(_) => {
                 EslintParityBrowserSecurityRequireCssEscape::PLUGIN
             }
@@ -12716,6 +12739,11 @@ impl RuleEnum {
                     EslintParityBrowserSecurityNoEval::from_configuration(value)?,
                 ))
             }
+            Self::EslintParityBrowserSecurityNoUnsafeEvalCsp(_) => {
+                Ok(Self::EslintParityBrowserSecurityNoUnsafeEvalCsp(
+                    EslintParityBrowserSecurityNoUnsafeEvalCsp::from_configuration(value)?,
+                ))
+            }
             Self::EslintParityEslintRestSpreadSpacing(_) => {
                 Ok(Self::EslintParityEslintRestSpreadSpacing(
                     EslintParityEslintRestSpreadSpacing::from_configuration(value)?,
@@ -13657,6 +13685,7 @@ impl RuleEnum {
             Self::VueValidNextTick(rule) => rule.run(node, ctx),
             Self::EslintParityBrowserSecurityNoDocumentCookie(rule) => rule.run(node, ctx),
             Self::EslintParityBrowserSecurityNoEval(rule) => rule.run(node, ctx),
+            Self::EslintParityBrowserSecurityNoUnsafeEvalCsp(rule) => rule.run(node, ctx),
             Self::EslintParityBrowserSecurityRequireCssEscape(rule) => rule.run(node, ctx),
             Self::EslintParityEslintNoDebugger(rule) => rule.run(node, ctx),
             Self::EslintParityEslintRestSpreadSpacing(rule) => rule.run(node, ctx),
@@ -14568,6 +14597,7 @@ impl RuleEnum {
             Self::VueValidNextTick(rule) => rule.run_once(ctx),
             Self::EslintParityBrowserSecurityNoDocumentCookie(rule) => rule.run_once(ctx),
             Self::EslintParityBrowserSecurityNoEval(rule) => rule.run_once(ctx),
+            Self::EslintParityBrowserSecurityNoUnsafeEvalCsp(rule) => rule.run_once(ctx),
             Self::EslintParityBrowserSecurityRequireCssEscape(rule) => rule.run_once(ctx),
             Self::EslintParityEslintNoDebugger(rule) => rule.run_once(ctx),
             Self::EslintParityEslintRestSpreadSpacing(rule) => rule.run_once(ctx),
@@ -15477,6 +15507,7 @@ impl RuleEnum {
             Self::VueValidNextTick(rule) => rule.should_run(ctx),
             Self::EslintParityBrowserSecurityNoDocumentCookie(rule) => rule.should_run(ctx),
             Self::EslintParityBrowserSecurityNoEval(rule) => rule.should_run(ctx),
+            Self::EslintParityBrowserSecurityNoUnsafeEvalCsp(rule) => rule.should_run(ctx),
             Self::EslintParityBrowserSecurityRequireCssEscape(rule) => rule.should_run(ctx),
             Self::EslintParityEslintNoDebugger(rule) => rule.should_run(ctx),
             Self::EslintParityEslintRestSpreadSpacing(rule) => rule.should_run(ctx),
@@ -16524,6 +16555,9 @@ impl RuleEnum {
                 EslintParityBrowserSecurityNoDocumentCookie::FLAGS
             }
             Self::EslintParityBrowserSecurityNoEval(_) => EslintParityBrowserSecurityNoEval::FLAGS,
+            Self::EslintParityBrowserSecurityNoUnsafeEvalCsp(_) => {
+                EslintParityBrowserSecurityNoUnsafeEvalCsp::FLAGS
+            }
             Self::EslintParityBrowserSecurityRequireCssEscape(_) => {
                 EslintParityBrowserSecurityRequireCssEscape::FLAGS
             }
@@ -17629,6 +17663,9 @@ impl RuleEnum {
             Self::EslintParityBrowserSecurityNoEval(_) => {
                 EslintParityBrowserSecurityNoEval::VERSION
             }
+            Self::EslintParityBrowserSecurityNoUnsafeEvalCsp(_) => {
+                EslintParityBrowserSecurityNoUnsafeEvalCsp::VERSION
+            }
             Self::EslintParityBrowserSecurityRequireCssEscape(_) => {
                 EslintParityBrowserSecurityRequireCssEscape::VERSION
             }
@@ -18661,6 +18698,9 @@ impl RuleEnum {
                 EslintParityBrowserSecurityNoDocumentCookie::INFO
             }
             Self::EslintParityBrowserSecurityNoEval(_) => EslintParityBrowserSecurityNoEval::INFO,
+            Self::EslintParityBrowserSecurityNoUnsafeEvalCsp(_) => {
+                EslintParityBrowserSecurityNoUnsafeEvalCsp::INFO
+            }
             Self::EslintParityBrowserSecurityRequireCssEscape(_) => {
                 EslintParityBrowserSecurityRequireCssEscape::INFO
             }
@@ -19568,6 +19608,7 @@ impl RuleEnum {
             Self::VueValidNextTick(rule) => rule.types_info(),
             Self::EslintParityBrowserSecurityNoDocumentCookie(rule) => rule.types_info(),
             Self::EslintParityBrowserSecurityNoEval(rule) => rule.types_info(),
+            Self::EslintParityBrowserSecurityNoUnsafeEvalCsp(rule) => rule.types_info(),
             Self::EslintParityBrowserSecurityRequireCssEscape(rule) => rule.types_info(),
             Self::EslintParityEslintNoDebugger(rule) => rule.types_info(),
             Self::EslintParityEslintRestSpreadSpacing(rule) => rule.types_info(),
@@ -20466,6 +20507,7 @@ impl RuleEnum {
             Self::VueValidNextTick(rule) => rule.run_info(),
             Self::EslintParityBrowserSecurityNoDocumentCookie(rule) => rule.run_info(),
             Self::EslintParityBrowserSecurityNoEval(rule) => rule.run_info(),
+            Self::EslintParityBrowserSecurityNoUnsafeEvalCsp(rule) => rule.run_info(),
             Self::EslintParityBrowserSecurityRequireCssEscape(rule) => rule.run_info(),
             Self::EslintParityEslintNoDebugger(rule) => rule.run_info(),
             Self::EslintParityEslintRestSpreadSpacing(rule) => rule.run_info(),
@@ -21517,6 +21559,9 @@ pub static ESLINT_PARITY_RULES: std::sync::LazyLock<Vec<RuleEnum>> =
             ),
             RuleEnum::EslintParityBrowserSecurityNoEval(
                 EslintParityBrowserSecurityNoEval::default(),
+            ),
+            RuleEnum::EslintParityBrowserSecurityNoUnsafeEvalCsp(
+                EslintParityBrowserSecurityNoUnsafeEvalCsp::default(),
             ),
             RuleEnum::EslintParityBrowserSecurityRequireCssEscape(
                 EslintParityBrowserSecurityRequireCssEscape::default(),

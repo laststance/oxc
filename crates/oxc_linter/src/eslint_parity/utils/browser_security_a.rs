@@ -5,20 +5,43 @@
 
 use std::borrow::Cow;
 
+use cow_utils::CowUtils;
 use lazy_regex::{Lazy, Regex, lazy_regex};
 use oxc_ast::{AstKind, ast::*};
 use oxc_semantic::AstNode;
 use oxc_span::{GetSpan, Span};
 use oxc_str::{Ident, JSStr};
+use oxc_syntax::{
+    node::NodeId, operator::BinaryOperator, scope::ScopeId, symbol::SymbolId,
+    xml_entities::decode_entities,
+};
+use schemars::JsonSchema;
+use serde::Deserialize;
 use smallvec::SmallVec;
 
-use oxc_syntax::{node::NodeId, operator::BinaryOperator, scope::ScopeId, symbol::SymbolId};
-
-use crate::context::LintContext;
+use crate::{context::LintContext, eslint_parity::source_code::is_whitespace};
 
 /// The text of a JavaScript string. A lone surrogate, which UTF-8 cannot hold, is replaced.
 pub fn js_text(value: JSStr<'_>) -> Cow<'_, str> {
     value.as_str().map_or_else(|| Cow::Owned(value.display().to_string()), Cow::Borrowed)
+}
+
+/// The value of a string literal as ESTree has it.
+///
+/// ESLint's parsers decode `&amp;` and its like in a JSX attribute, Oxc keeps them.
+/// Rules that read every literal call this in place of [`js_text`].
+pub fn literal_value<'a>(
+    ctx: &LintContext<'a>,
+    node_id: NodeId,
+    literal: &'a StringLiteral<'a>,
+) -> Cow<'a, str> {
+    let value = js_text(literal.value);
+    if !matches!(ctx.nodes().parent_kind(node_id), AstKind::JSXAttribute(_)) {
+        return value;
+    }
+    let mut decoded = None;
+    decode_entities(&value, &mut decoded, value.len(), ctx.allocator());
+    decoded.map_or(value, |decoded| Cow::Owned(js_text(decoded.into_js_str()).into_owned()))
 }
 
 /// What stands after the object of a member access.
@@ -135,13 +158,33 @@ pub fn is_global_object<'a>(expression: &'a Expression<'a>, names: &[&str]) -> b
     })
 }
 
-/// The node around `node_id`, the way ESTree counts: parentheses are no node.
+/// The node around `node_id`, the way ESTree counts.
+///
+/// ESTree has no node for parentheses or for a parameter list.
 pub fn es_parent<'a, 'c>(ctx: &'c LintContext<'a>, node_id: NodeId) -> &'c AstNode<'a> {
-    let mut parent = ctx.nodes().parent_node(node_id);
-    while matches!(parent.kind(), AstKind::ParenthesizedExpression(_)) {
-        parent = ctx.nodes().parent_node(parent.id());
+    let nodes = ctx.nodes();
+    let mut parent = nodes.parent_node(node_id);
+    while matches!(
+        parent.kind(),
+        AstKind::ParenthesizedExpression(_) | AstKind::FormalParameters(_)
+    ) {
+        parent = nodes.parent_node(parent.id());
     }
     parent
+}
+
+/// The one option of most rules, for those that skip test files unless told otherwise.
+#[derive(Debug, Clone, Copy, Deserialize, JsonSchema)]
+#[serde(rename_all = "camelCase", default, deny_unknown_fields)]
+pub struct SkipTests {
+    /// Report nothing in test files.
+    pub allow_in_tests: bool,
+}
+
+impl Default for SkipTests {
+    fn default() -> Self {
+        Self { allow_in_tests: true }
+    }
 }
 
 // ----- Scope analysis, as `scope.variables.find(name)` sees it in ESLint -----
@@ -908,4 +951,167 @@ impl<'a, 'c> PayloadResolver<'a, 'c> {
                 }
         })
     }
+}
+
+// ----- `utils/csp-directive.js` of the plugin -----
+
+const CSP_FETCH_DIRECTIVES: [&str; 18] = [
+    "child-src",
+    "connect-src",
+    "default-src",
+    "fenced-frame-src",
+    "font-src",
+    "frame-src",
+    "img-src",
+    "manifest-src",
+    "media-src",
+    "object-src",
+    "prefetch-src",
+    "script-src",
+    "script-src-elem",
+    "script-src-attr",
+    "style-src",
+    "style-src-elem",
+    "style-src-attr",
+    "worker-src",
+];
+const CSP_OTHER_DIRECTIVES: [&str; 12] = [
+    "base-uri",
+    "sandbox",
+    "form-action",
+    "frame-ancestors",
+    "navigate-to",
+    "report-uri",
+    "report-to",
+    "require-trusted-types-for",
+    "trusted-types",
+    "upgrade-insecure-requests",
+    "block-all-mixed-content",
+    "require-sri-for",
+];
+
+/// Whether `name` is `kebab` or its camelCase spelling.
+fn is_kebab_or_camel(name: &str, kebab: &str) -> bool {
+    if name == kebab {
+        return true;
+    }
+    let mut parts = kebab.split('-');
+    let Some(mut rest) = parts.next().and_then(|first| name.strip_prefix(first)) else {
+        return false;
+    };
+    for part in parts {
+        let mut letters = part.chars();
+        let Some(first) = letters.next() else { return false };
+        let Some(after) = rest
+            .strip_prefix(first.to_ascii_uppercase())
+            .and_then(|after| after.strip_prefix(letters.as_str()))
+        else {
+            return false;
+        };
+        rest = after;
+    }
+    rest.is_empty()
+}
+
+pub fn is_csp_directive_name(name: &str) -> bool {
+    let lower = name.cow_to_lowercase();
+    CSP_FETCH_DIRECTIVES
+        .iter()
+        .chain(&CSP_OTHER_DIRECTIVES)
+        .any(|kebab| is_kebab_or_camel(&lower, kebab) || is_kebab_or_camel(name, kebab))
+}
+
+/// Splits on `\s+` as JavaScript does.
+pub fn split_whitespace(text: &str) -> impl Iterator<Item = &str> {
+    text.split(is_whitespace).filter(|token| !token.is_empty())
+}
+
+/// `String.prototype.trim` of JavaScript.
+pub fn js_trim(text: &str) -> &str {
+    text.trim_matches(is_whitespace)
+}
+
+/// The CSP keyword that a source stands for, quoted or not.
+pub fn csp_source_keyword(source: &str) -> Option<&'static str> {
+    let trimmed = js_trim(source).cow_to_lowercase();
+    let unquoted =
+        trimmed.strip_prefix('\'').and_then(|rest| rest.strip_suffix('\'')).unwrap_or(&trimmed);
+    [
+        "self",
+        "none",
+        "unsafe-eval",
+        "wasm-unsafe-eval",
+        "unsafe-inline",
+        "unsafe-hashes",
+        "strict-dynamic",
+        "report-sample",
+        "inline-speculation-rules",
+        "unsafe-allow-redirects",
+    ]
+    .into_iter()
+    .find(|keyword| *keyword == unquoted)
+}
+
+/// Whether a directive in the policy text lists this keyword.
+pub fn policy_grants_keyword(policy: &str, keyword: &str) -> bool {
+    policy.split(';').any(|segment| {
+        let mut tokens = split_whitespace(segment);
+        tokens.next().is_some_and(is_csp_directive_name)
+            && tokens.any(|source| csp_source_keyword(source) == Some(keyword))
+    })
+}
+
+/// Whether a string literal is an item of a CSP source list written as an array.
+pub fn is_csp_source_list_element(ctx: &LintContext<'_>, literal: NodeId) -> bool {
+    let array = es_parent(ctx, literal);
+    if !matches!(array.kind(), AstKind::ArrayExpression(_)) {
+        return false;
+    }
+    match es_parent(ctx, array.id()).kind() {
+        // A computed key is none of these variants
+        AstKind::ObjectProperty(property) => match &property.key {
+            PropertyKey::StaticIdentifier(key) => is_csp_directive_name(&key.name),
+            PropertyKey::StaticStringLiteral(key) => is_csp_directive_name(&js_text(key.value)),
+            _ => false,
+        },
+        AstKind::VariableDeclarator(declarator) => {
+            let BindingPattern::BindingIdentifier(id) = &declarator.id else { return false };
+            let scoping = ctx.scoping();
+            scoping.get_resolved_reference_ids(id.symbol_id()).iter().any(|reference| {
+                let node_id = scoping.get_reference(*reference).node_id();
+                ctx.nodes().kind(node_id).span().start >= declarator.span.end
+                    && follows_directive_name(ctx, node_id)
+            })
+        }
+        _ => false,
+    }
+}
+
+/// Whether a template puts the value right after a directive name.
+fn follows_directive_name(ctx: &LintContext<'_>, node_id: NodeId) -> bool {
+    let mut current = node_id;
+    // The original looks six nodes up
+    for _ in 0..6 {
+        if matches!(ctx.nodes().kind(current), AstKind::Program(_)) {
+            return false;
+        }
+        let parent = es_parent(ctx, current);
+        if let AstKind::TemplateLiteral(template) = parent.kind() {
+            let slot = template
+                .expressions
+                .iter()
+                .position(|expression| expression.without_parentheses().node_id() == current);
+            let Some(before) = slot.and_then(|slot| template.quasis.get(slot)) else {
+                return false;
+            };
+            return before
+                .value
+                .raw
+                .split(|char| is_whitespace(char) || char == ';')
+                .rfind(|token| !token.is_empty())
+                .is_some_and(is_csp_directive_name);
+        }
+        current = parent.id();
+    }
+    false
 }
