@@ -9,7 +9,7 @@ use oxc_span::{GetSpan, Span};
 use crate::{
     AstNode,
     context::LintContext,
-    eslint_parity::{source_code::is_whitespace, utils::react_jsx::is_node_first_in_line},
+    eslint_parity::utils::react_jsx::{is_node_first_in_line, leading_whitespace, line_start},
     rule::Rule,
 };
 
@@ -96,9 +96,7 @@ impl Rule for JsxClosingTagLocation {
         if source_code.is_same_line(opening, closing.start) {
             return;
         }
-        let line = source_code.text_of(source_code.line_span(source_code.line_of(opening)));
-        let line = line.strip_prefix('\u{feff}').unwrap_or(line);
-        let line_indent = line.chars().take_while(|char| is_whitespace(*char)).count();
+        let line_indent = leading_whitespace(&source_code, opening).chars().count();
         let indent = match self.0 {
             Location::TagAligned => source_code.column_of(opening),
             Location::LineAligned => line_indent,
@@ -119,8 +117,8 @@ impl Rule for JsxClosingTagLocation {
         ctx.diagnostic_with_fix(OxcDiagnostic::warn(message).with_label(closing), |fixer| {
             let indent = " ".repeat(indent);
             if first_in_line {
-                let line_start = source_code.line_starts()[source_code.line_of(closing.start)];
-                fixer.replace(Span::new(line_start, closing.start), indent)
+                let from = line_start(&source_code, closing.start);
+                fixer.replace(Span::new(from, closing.start), indent)
             } else {
                 fixer.insert_text_before_range(closing, format!("\n{indent}"))
             }
