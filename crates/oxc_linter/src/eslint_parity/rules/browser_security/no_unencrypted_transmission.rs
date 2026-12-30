@@ -1,7 +1,7 @@
 use std::collections::BTreeMap;
 
 use cow_utils::CowUtils;
-use lazy_regex::{Lazy, Regex, lazy_regex, regex::RegexBuilder};
+use lazy_regex::{Lazy, Regex, lazy_regex};
 use schemars::JsonSchema;
 use serde::Deserialize;
 
@@ -14,9 +14,12 @@ use crate::{
     context::LintContext,
     eslint_parity::{
         source_code::is_whitespace,
-        utils::browser_security_a::{
-            is_in_scheme_prefix_table, is_loopback_host, is_non_transmitting_url,
-            is_protocol_inspection, is_test_file, literal_value, template_element_span,
+        utils::{
+            browser_security_a::{
+                is_in_scheme_prefix_table, is_loopback_host, is_non_transmitting_url,
+                is_protocol_inspection, is_test_file, literal_value, template_element_span,
+            },
+            ecma_regex::EcmaRegex,
         },
     },
     rule::{DefaultRuleConfig, Rule},
@@ -88,7 +91,7 @@ impl Rule for NoUnencryptedTransmission {
             .0
             .ignore_patterns
             .iter()
-            .filter_map(|pattern| RegexBuilder::new(pattern).case_insensitive(true).build().ok())
+            .filter_map(|pattern| EcmaRegex::new(pattern, "i").ok())
             .collect();
         let is_ignored =
             |span: Span| ignored.iter().any(|pattern| pattern.is_match(ctx.source_range(span)));
