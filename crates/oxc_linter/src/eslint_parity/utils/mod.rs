@@ -1,6 +1,7 @@
 // Auto-generated code, DO NOT EDIT DIRECTLY!
 // To regenerate: `cargo lintgen`
 
+pub mod array_sort;
 pub mod ast_utils;
 pub mod browser_security_a;
 pub mod browser_security_b;
