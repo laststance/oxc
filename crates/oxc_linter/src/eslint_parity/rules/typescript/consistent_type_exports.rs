@@ -183,18 +183,27 @@ impl ConsistentTypeExports {
 
 /// Whether the name stands for a type, or `None` if TypeScript does not find it.
 fn is_type(checker: &mut Checker, symbol: Option<P<Symbol>>) -> Option<bool> {
-    let symbol = symbol.filter(|symbol| !checker.is_unknown_symbol(*symbol))?;
-    if symbol.declarations().iter().any(|it| is_type_only_import_or_export_declaration(*it)) {
-        return Some(true);
+    let (mut symbol, mut seen) = (symbol, vec![]);
+    loop {
+        let current = symbol.filter(|symbol| !checker.is_unknown_symbol(*symbol))?;
+        // Files can export a name from each other in a circle. The original ends the run with a
+        // `RangeError` then.
+        if seen.contains(&current) {
+            return None;
+        }
+        seen.push(current);
+        let mut declarations = current.declarations().iter();
+        if declarations.any(|it| is_type_only_import_or_export_declaration(*it)) {
+            return Some(true);
+        }
+        if is_symbol_flag_set(current, SymbolFlags::Value) {
+            return Some(false);
+        }
+        if !is_symbol_flag_set(current, SymbolFlags::Alias) {
+            return Some(true);
+        }
+        symbol = checker.get_immediate_aliased_symbol(current);
     }
-    if is_symbol_flag_set(symbol, SymbolFlags::Value) {
-        return Some(false);
-    }
-    if !is_symbol_flag_set(symbol, SymbolFlags::Alias) {
-        return Some(true);
-    }
-    let aliased = checker.get_immediate_aliased_symbol(symbol);
-    is_type(checker, aliased)
 }
 
 /// Whether `export * from 'module'` gives no value.
