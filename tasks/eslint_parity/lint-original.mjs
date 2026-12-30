@@ -107,6 +107,22 @@ async function lintInProject(name, { project, ...testCase }) {
 }
 
 /**
+ * Whether TypeScript's parser lists a top-level statement twice. It reads a file without `import`
+ * or `export` once as a script and then reparses each `await`, which can repeat what follows, as
+ * after `(await\n caches.open())`. A rule then reports code that is not there.
+ */
+function hasRepeatedStatement(code, jsx, sourceType = "module") {
+  if (!code.includes("await")) return false;
+  try {
+    const { body } = typescriptParser.parse(code, { range: true, sourceType, ecmaFeatures: { jsx }, jsx });
+    return body.some((statement, index) => index > 0 && statement.range[0] < body[index - 1].range[1]);
+  } catch {
+    // The linter reports the parse error itself
+    return false;
+  }
+}
+
+/**
  * @param name - npm name of the original plugin.
  * @param testCase - A recorded case, or one made by a property test.
  * @returns Every report in source order, or `fatal` when the original cannot parse the code.
@@ -122,6 +138,11 @@ export async function lintWithOriginal(name, testCase) {
   // RuleTester runs every rule under this plugin name, and some tests disable their rule by it
   const pluginName = testCase.code.includes("rule-to-test/") ? "rule-to-test" : plugin ? "p" : undefined;
   const ruleId = pluginName ? `${pluginName}/${testCase.rule}` : testCase.rule;
+  if (typescript && hasRepeatedStatement(testCase.code, jsx, language.sourceType)) {
+    return { fatal: "the TypeScript parser of the original lists a statement twice" };
+  }
+  const ruleId = plugin ? `p/${testCase.rule}` : testCase.rule;
+  const parserOptions = { ...language.parserOptions, ecmaFeatures: { jsx, globalReturn: language.globalReturn } };
   // A typed test names its project. Its file has to be one that project includes.
   const typedRoot = typedRootOf(testCase);
   const parserOptions = { ...language.parserOptions, ...(typedRoot && { tsconfigRootDir: typedRoot }), ecmaFeatures: { jsx, globalReturn: language.globalReturn } };
