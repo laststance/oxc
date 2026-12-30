@@ -538,15 +538,11 @@ impl<'a> ContextHost<'a> {
         if used.is_empty() {
             return;
         }
-        let scoping = self.semantic().scoping();
         // Its reports are labeled where the variable is declared
-        let declared_at: Vec<u32> = used
-            .iter()
-            .map(|symbol| scoping.symbol_span(*symbol).start + sub_host.source_text_offset)
-            .collect();
+        let offset = sub_host.source_text_offset;
         self.diagnostics.borrow_mut().retain(|message| {
             message.error.code.number.as_deref() != Some("no-unused-vars")
-                || !declared_at.contains(&message.span.start)
+                || !used.iter().any(|declared_at| declared_at + offset == message.span.start)
         });
     }
 

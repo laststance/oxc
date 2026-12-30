@@ -1,0 +1,27 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+6:13-6:31 Avoid using an effect to subscribe to an external store. Instead, use `useSyncExternalStore` to manage `x`.
+5:18-5:25 Avoid using an effect to subscribe to an external store. Instead, use `useSyncExternalStore` to manage `s`.
+5:13-5:34 Avoid using an effect to subscribe to an external store. Instead, use `useSyncExternalStore` to manage `value`.
+7:21-7:28 Avoid using an effect to subscribe to an external store. Instead, use `useSyncExternalStore` to manage `s`.
+7:39-7:46 Avoid using an effect to subscribe to an external store. Instead, use `useSyncExternalStore` to manage `setU`.
+7:57-7:64 Avoid using an effect to subscribe to an external store. Instead, use `useSyncExternalStore` to manage `setX`.
+8:13-8:26 Avoid using an effect to subscribe to an external store. Instead, use `useSyncExternalStore` to manage `isOnline`.
+5:13-5:37 Avoid using an effect to subscribe to an external store. Instead, use `useSyncExternalStore` to manage `count`.
+3:48-3:55 Avoid using an effect to subscribe to an external store. Instead, use `useSyncExternalStore` to manage `s`.
+5:13-5:42 Avoid using an effect to subscribe to an external store. Instead, use `useSyncExternalStore` to manage `isOnline`.
+6:13-6:31 Avoid using an effect to subscribe to an external store. Instead, use `useSyncExternalStore` to manage `x`.
+7:13-7:31 Avoid using an effect to subscribe to an external store. Instead, use `useSyncExternalStore` to manage `y`.
+8:21-8:31 Avoid using an effect to subscribe to an external store. Instead, use `useSyncExternalStore` to manage `s`.
+8:33-8:42 Avoid using an effect to subscribe to an external store. Instead, use `useSyncExternalStore` to manage `s`.
+8:44-8:50 Avoid using an effect to subscribe to an external store. Instead, use `useSyncExternalStore` to manage `s`.
+8:61-8:67 Avoid using an effect to subscribe to an external store. Instead, use `useSyncExternalStore` to manage `s`.
+8:69-8:82 Avoid using an effect to subscribe to an external store. Instead, use `useSyncExternalStore` to manage `s`.
+4:21-4:28 Avoid using an effect to subscribe to an external store. Instead, use `useSyncExternalStore` to manage `s`.
+4:56-4:63 Avoid using an effect to subscribe to an external store. Instead, use `useSyncExternalStore` to manage `s`.
+4:70-4:77 Avoid using an effect to subscribe to an external store. Instead, use `useSyncExternalStore` to manage `s`.
+5:12-5:19 Avoid using an effect to subscribe to an external store. Instead, use `useSyncExternalStore` to manage `s`.
+6:11-6:19 Avoid using an effect to subscribe to an external store. Instead, use `useSyncExternalStore` to manage `s`.
+6:34-6:42 Avoid using an effect to subscribe to an external store. Instead, use `useSyncExternalStore` to manage `s`.
+7:21-7:29 Avoid using an effect to subscribe to an external store. Instead, use `useSyncExternalStore` to manage `s`.

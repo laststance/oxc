@@ -1,0 +1,136 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+5:25-5:40 JSX props should not use .bind()
+5:25-5:42 JSX props should not use functions
+1:6-1:44 JSX props should not use .bind()
+1:6-1:32 JSX props should not use arrow functions
+5:25-5:40 JSX props should not use functions
+1:6-1:44 JSX props should not use .bind()
+1:6-1:45 JSX props should not use .bind()
+4:18-4:83 JSX props should not use .bind()
+5:25-5:40 JSX props should not use .bind()
+4:18-4:85 JSX props should not use .bind()
+5:25-5:42 JSX props should not use arrow functions
+4:18-4:46 JSX props should not use .bind()
+1:6-1:24 JSX props should not use arrow functions
+1:6-1:24 JSX props should not use arrow functions
+1:6-1:45 JSX props should not use functions
+1:6-1:41 JSX props should not use arrow functions
+1:6-1:45 JSX props should not use functions
+5:25-5:40 JSX props should not use functions
+5:25-5:42 JSX props should not use arrow functions
+4:23-4:67 JSX props should not use .bind()
+1:6-1:35 JSX props should not use arrow functions
+4:18-4:85 JSX props should not use .bind()
+5:25-5:40 JSX props should not use .bind()
+1:6-1:41 JSX props should not use arrow functions
+5:25-5:40 JSX props should not use .bind()
+5:25-5:40 JSX props should not use arrow functions
+4:23-4:62 JSX props should not use functions
+5:25-5:40 JSX props should not use functions
+4:23-4:60 JSX props should not use functions
+5:25-5:40 JSX props should not use functions
+1:6-1:51 JSX props should not use functions
+1:6-1:32 JSX props should not use arrow functions
+5:25-5:42 JSX props should not use functions
+5:25-5:40 JSX props should not use functions
+4:23-4:62 JSX props should not use functions
+5:25-5:40 JSX props should not use .bind()
+5:25-5:40 JSX props should not use .bind()
+1:6-1:47 JSX props should not use arrow functions
+1:6-1:47 JSX props should not use functions
+4:18-4:83 JSX props should not use .bind()
+4:18-4:46 JSX props should not use .bind()
+5:25-5:42 JSX props should not use functions
+1:6-1:37 JSX props should not use .bind()
+1:6-1:24 JSX props should not use arrow functions
+4:18-4:90 JSX props should not use .bind()
+5:25-5:40 JSX props should not use .bind()
+1:6-1:35 JSX props should not use arrow functions
+1:6-1:44 JSX props should not use .bind()
+1:6-1:44 JSX props should not use .bind()
+5:25-5:40 JSX props should not use arrow functions
+1:6-1:47 JSX props should not use functions
+5:25-5:40 JSX props should not use arrow functions
+4:23-4:66 JSX props should not use functions
+1:6-1:44 JSX props should not use .bind()
+5:25-5:40 JSX props should not use .bind()
+5:25-5:40 JSX props should not use .bind()
+1:103-1:108 JSX props should not use arrow functions
+1:109-1:114 JSX props should not use functions
+1:6-1:40 JSX props should not use .bind()
+1:6-1:37 JSX props should not use .bind()
+1:6-1:32 JSX props should not use arrow functions
+4:23-4:43 JSX props should not use arrow functions
+1:6-1:51 JSX props should not use functions
+1:52-1:57 JSX props should not use .bind()
+1:73-1:88 JSX props should not use .bind()
+1:89-1:108 JSX props should not use arrow functions
+1:126-1:140 JSX props should not use .bind()
+7:27-7:42 JSX props should not use .bind()
+9:25-9:40 JSX props should not use arrow functions
+7:27-7:42 JSX props should not use .bind()
+9:25-9:40 JSX props should not use arrow functions
+1:6-1:44 JSX props should not use functions
+5:25-5:40 JSX props should not use functions
+5:25-5:40 JSX props should not use .bind()
+5:25-5:42 JSX props should not use functions
+5:25-5:40 JSX props should not use functions
+5:25-5:42 JSX props should not use functions
+1:6-1:45 JSX props should not use .bind()
+4:18-4:90 JSX props should not use .bind()
+5:25-5:40 JSX props should not use arrow functions
+4:18-4:90 JSX props should not use .bind()
+4:18-4:90 JSX props should not use .bind()
+4:23-4:60 JSX props should not use functions
+5:25-5:40 JSX props should not use arrow functions
+4:23-4:43 JSX props should not use arrow functions
+5:25-5:42 JSX props should not use arrow functions
+4:23-4:49 JSX props should not use arrow functions
+5:25-5:40 JSX props should not use functions
+1:6-1:47 JSX props should not use arrow functions
+4:23-4:49 JSX props should not use arrow functions
+1:6-1:44 JSX props should not use .bind()
+1:6-1:45 JSX props should not use functions
+5:25-5:42 JSX props should not use functions
+5:25-5:42 JSX props should not use arrow functions
+5:25-5:42 JSX props should not use arrow functions
+1:6-1:40 JSX props should not use .bind()
+4:23-4:67 JSX props should not use .bind()
+4:18-4:46 JSX props should not use .bind()
+1:6-1:44 JSX props should not use functions
+4:18-4:85 JSX props should not use .bind()
+1:6-1:40 JSX props should not use .bind()
+5:25-5:42 JSX props should not use .bind()
+4:23-4:49 JSX props should not use arrow functions
+4:18-4:83 JSX props should not use .bind()
+4:23-4:66 JSX props should not use functions
+5:25-5:40 JSX props should not use arrow functions
+4:18-4:90 JSX props should not use .bind()
+5:25-5:40 JSX props should not use .bind()
+1:6-1:44 JSX props should not use functions
+1:6-1:51 JSX props should not use functions
+5:25-5:40 JSX props should not use .bind()
+4:23-4:62 JSX props should not use functions
+4:23-4:43 JSX props should not use arrow functions
+4:18-4:90 JSX props should not use .bind()
+5:25-5:42 JSX props should not use .bind()
+1:6-1:41 JSX props should not use arrow functions
+5:25-5:40 JSX props should not use functions
+1:6-1:47 JSX props should not use functions
+5:25-5:42 JSX props should not use functions
+1:6-1:45 JSX props should not use .bind()
+4:23-4:60 JSX props should not use functions
+5:25-5:42 JSX props should not use .bind()
+4:23-4:66 JSX props should not use functions
+1:6-1:47 JSX props should not use arrow functions
+5:25-5:40 JSX props should not use functions
+1:6-1:37 JSX props should not use .bind()
+5:25-5:40 JSX props should not use functions
+5:25-5:42 JSX props should not use arrow functions
+5:25-5:40 JSX props should not use .bind()
+5:25-5:42 JSX props should not use functions
+5:25-5:42 JSX props should not use functions
+1:6-1:35 JSX props should not use arrow functions
+4:23-4:67 JSX props should not use .bind()

@@ -364,6 +364,11 @@ pub fn is_line_break(char: char) -> bool {
     matches!(char, '\n' | '\r' | '\u{2028}' | '\u{2029}')
 }
 
+/// Number of lines that end in a piece of code.
+pub fn count_line_breaks(text: &str) -> usize {
+    text.chars().filter(|char| is_line_break(*char)).count() - text.matches("\r\n").count()
+}
+
 /// Matches `\s` in a JavaScript regular expression.
 pub fn is_whitespace(char: char) -> bool {
     matches!(

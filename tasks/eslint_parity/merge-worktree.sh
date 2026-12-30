@@ -26,11 +26,19 @@ if [ "${2:-}" != "--continue" ]; then
   git diff --name-only --diff-filter=U |
     grep -E 'eslint_parity/(cases|snapshots)/' | xargs -I{} sh -c 'git checkout --theirs -- "{}" && git add -- "{}"' || true
 fi
+if [ "${2:-}" = "--continue" ]; then
+  # A file without markers is resolved
+  for file in $(git diff --name-only --diff-filter=U); do grep -qE '^(<<<<<<<|>>>>>>>) ' "$file" || git add -- "$file"; done
+fi
 if git diff --name-only --diff-filter=U | grep -q .; then
   echo "resolve by hand, then run this again with --continue:"
   git diff --name-only --diff-filter=U
   exit 1
 fi
+
+# Helpers that got another name while branches still used the old one
+{ grep -rl eslint_react_dom_static_value crates/oxc_linter/src/eslint_parity || true; } | xargs -I{} sed -i.bak 's/eslint_react_dom_static_value/static_value/g' {}
+find crates/oxc_linter/src/eslint_parity -name '*.rs.bak' -delete
 
 "$cargo" run -q -p oxc_linter_codegen >/dev/null
 "$cargo" fmt --all

@@ -1,0 +1,5 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+9:17-9:41 Synchronous scripts should not be used. See: https://nextjs.org/docs/messages/no-sync-scripts
+9:17-9:48 Synchronous scripts should not be used. See: https://nextjs.org/docs/messages/no-sync-scripts

@@ -1,0 +1,45 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+1:6-1:31 onMouseOut must be accompanied by onBlur for accessibility.
+1:6-1:31 onMouseOut must be accompanied by onBlur for accessibility.
+1:6-1:32 onMouseOver must be accompanied by onFocus for accessibility.
+1:6-1:32 onMouseOver must be accompanied by onFocus for accessibility.
+1:6-1:32 onMouseOver must be accompanied by onFocus for accessibility.
+1:6-1:31 onPointerEnter must be accompanied by onFocus for accessibility.
+1:6-1:31 onMouseOut must be accompanied by onBlur for accessibility.
+1:6-1:31 onPointerLeave must be accompanied by onBlur for accessibility.
+1:6-1:27 onMouseOut must be accompanied by onBlur for accessibility.
+1:6-1:31 onMouseOut must be accompanied by onBlur for accessibility.
+1:6-1:31 onMouseOut must be accompanied by onBlur for accessibility.
+1:6-1:32 onMouseOver must be accompanied by onFocus for accessibility.
+1:6-1:31 onMouseOut must be accompanied by onBlur for accessibility.
+1:6-1:28 onMouseOver must be accompanied by onFocus for accessibility.
+1:6-1:28 onMouseOver must be accompanied by onFocus for accessibility.
+1:6-1:28 onMouseOver must be accompanied by onFocus for accessibility.
+1:29-1:50 onMouseOut must be accompanied by onBlur for accessibility.
+1:6-1:31 onPointerLeave must be accompanied by onBlur for accessibility.
+1:6-1:31 onPointerEnter must be accompanied by onFocus for accessibility.
+1:6-1:31 onMouseOut must be accompanied by onBlur for accessibility.
+1:6-1:32 onMouseOver must be accompanied by onFocus for accessibility.
+1:6-1:28 onMouseOver must be accompanied by onFocus for accessibility.
+1:6-1:31 onPointerEnter must be accompanied by onFocus for accessibility.
+1:32-1:57 onPointerLeave must be accompanied by onBlur for accessibility.
+1:6-1:31 onPointerLeave must be accompanied by onBlur for accessibility.
+1:6-1:27 onMouseOut must be accompanied by onBlur for accessibility.
+1:6-1:31 onMouseOut must be accompanied by onBlur for accessibility.
+1:6-1:32 onMouseOver must be accompanied by onFocus for accessibility.
+1:6-1:31 onPointerEnter must be accompanied by onFocus for accessibility.
+1:32-1:57 onPointerLeave must be accompanied by onBlur for accessibility.
+1:6-1:28 onMouseOver must be accompanied by onFocus for accessibility.
+1:29-1:50 onMouseOut must be accompanied by onBlur for accessibility.
+1:6-1:31 onPointerEnter must be accompanied by onFocus for accessibility.
+1:32-1:57 onPointerLeave must be accompanied by onBlur for accessibility.
+1:6-1:32 onMouseOver must be accompanied by onFocus for accessibility.
+1:6-1:32 onMouseOver must be accompanied by onFocus for accessibility.
+1:6-1:31 onMouseOut must be accompanied by onBlur for accessibility.
+1:6-1:27 onMouseOut must be accompanied by onBlur for accessibility.
+1:6-1:28 onMouseOver must be accompanied by onFocus for accessibility.
+1:29-1:50 onMouseOut must be accompanied by onBlur for accessibility.
+1:6-1:32 onMouseOver must be accompanied by onFocus for accessibility.
+1:6-1:31 onPointerEnter must be accompanied by onFocus for accessibility.
