@@ -291,6 +291,7 @@ pub(crate) mod nextjs {
 }
 pub(crate) mod react {
     pub mod capitalized_calls;
+    pub mod component_hook_factories;
     pub mod config;
     pub mod error_boundaries;
     pub mod exhaustive_deps;
