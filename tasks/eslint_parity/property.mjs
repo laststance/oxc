@@ -8,7 +8,7 @@ import { spawnSync } from "node:child_process";
 import { appendFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { join } from "node:path";
-import { isFlow, toRunnerCase } from "./runner-case.mjs";
+import { isFlow, readNotSupported, toRunnerCase } from "./runner-case.mjs";
 
 const ROOT = import.meta.dirname;
 const args = process.argv.slice(2);
@@ -21,9 +21,11 @@ const seed = flag("--seed", "1");
 const [name, rule] = args;
 const { plugin } = JSON.parse(readFileSync(join(ROOT, "originals.json"), "utf8"))[name];
 const fileName = name.replace("/", "__");
+const isNotSupported = readNotSupported(name);
 const seeds = readFileSync(join(ROOT, "out/expected", `${fileName}.jsonl`), "utf8").split("\n").filter(Boolean).map((line) => JSON.parse(line))
-  // Huge programs make the search slow and add little
-  .filter((testCase) => testCase.rule === rule && testCase.expected?.reports && !isFlow(testCase) && testCase.code.length < 4000)
+  // Huge programs make the search slow and add little. A program that cannot match ends the search
+  // before it tried much.
+  .filter((testCase) => testCase.rule === rule && testCase.expected?.reports && !isFlow(testCase) && !isNotSupported(testCase) && testCase.code.length < 4000)
   .map((testCase) => {
     const { expected: _expected, ...original } = testCase;
     // `plain` is the path for a program that the original's own parser can read
