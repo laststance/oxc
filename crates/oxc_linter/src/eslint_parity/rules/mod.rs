@@ -86,6 +86,7 @@ pub(crate) mod eslint {
     pub mod no_delete_var;
     pub mod no_div_regex;
     pub mod no_dupe_args;
+    pub mod no_empty_pattern;
     pub mod no_extra_parens;
     pub mod no_extra_semi;
     pub mod no_floating_decimal;

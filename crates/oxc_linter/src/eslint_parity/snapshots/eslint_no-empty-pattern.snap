@@ -1,0 +1,43 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+1:12-1:14 Unexpected empty object pattern.
+1:14-1:16 Unexpected empty object pattern.
+1:12-1:14 Unexpected empty object pattern.
+1:20-1:22 Unexpected empty object pattern.
+1:14-1:16 Unexpected empty array pattern.
+1:18-1:20 Unexpected empty object pattern.
+1:9-1:11 Unexpected empty array pattern.
+1:16-1:18 Unexpected empty object pattern.
+1:53-1:55 Unexpected empty object pattern.
+1:138-1:140 Unexpected empty object pattern.
+1:157-1:159 Unexpected empty object pattern.
+1:179-1:181 Unexpected empty object pattern.
+1:194-1:196 Unexpected empty object pattern.
+1:204-1:206 Unexpected empty object pattern.
+1:214-1:216 Unexpected empty array pattern.
+1:228-1:230 Unexpected empty object pattern.
+1:273-1:275 Unexpected empty object pattern.
+1:297-1:299 Unexpected empty object pattern.
+1:18-1:20 Unexpected empty array pattern.
+1:12-1:14 Unexpected empty object pattern.
+1:20-1:22 Unexpected empty object pattern.
+1:12-1:14 Unexpected empty object pattern.
+1:12-1:14 Unexpected empty array pattern.
+1:5-1:7 Unexpected empty object pattern.
+1:9-1:11 Unexpected empty object pattern.
+1:14-1:16 Unexpected empty object pattern.
+1:12-1:14 Unexpected empty object pattern.
+1:12-1:21 Unexpected empty object pattern.
+1:23-1:32 Unexpected empty array pattern.
+1:34-1:37 Unexpected empty object pattern.
+1:53-1:61 Unexpected empty object pattern.
+1:88-1:93 Unexpected empty object pattern.
+1:112-1:117 Unexpected empty object pattern.
+1:134-1:140 Unexpected empty array pattern.
+1:173-1:178 Unexpected empty object pattern.
+1:180-1:186 Unexpected empty array pattern.
+1:5-1:7 Unexpected empty array pattern.
+1:14-1:16 Unexpected empty object pattern.
+1:68-1:73 Unexpected empty object pattern.
+1:92-1:97 Unexpected empty object pattern.
