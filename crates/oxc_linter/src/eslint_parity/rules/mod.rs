@@ -215,6 +215,7 @@ pub(crate) mod eslint {
     pub mod object_curly_newline;
     pub mod object_curly_spacing;
     pub mod object_property_newline;
+    pub mod one_var;
     pub mod one_var_declaration_per_line;
     pub mod operator_assignment;
     pub mod operator_linebreak;
