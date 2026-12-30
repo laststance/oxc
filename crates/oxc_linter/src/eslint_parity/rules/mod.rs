@@ -13,6 +13,7 @@ pub(crate) mod eslint {
     pub mod generator_star_spacing;
     pub mod linebreak_style;
     pub mod max_statements_per_line;
+    pub mod multiline_ternary;
     pub mod no_debugger;
     pub mod no_extra_semi;
     pub mod no_mixed_spaces_and_tabs;
