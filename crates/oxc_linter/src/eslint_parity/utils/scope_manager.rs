@@ -1567,12 +1567,18 @@ impl<'a> Visit<'a> for Builder<'a> {
     }
 
     fn visit_ts_namespace_declaration(&mut self, module: &TSNamespaceDeclaration<'a>) {
-        self.define(binding(&module.id), DefinitionKind::TsModuleName, module.node_id());
-        self.visit_module(module.node_id(), |this| match &module.body {
-            TSNamespaceDeclarationBody::TSNamespaceDeclaration(module) => {
-                this.visit_ts_namespace_declaration(module);
-            }
-            TSNamespaceDeclarationBody::TSModuleBlock(body) => {
+        // `namespace A.B {}` is one node in ESTree, with one scope and no variable for a name
+        let is_qualified =
+            matches!(module.body, TSNamespaceDeclarationBody::TSNamespaceDeclaration(_));
+        if !is_qualified {
+            self.define(binding(&module.id), DefinitionKind::TsModuleName, module.node_id());
+        }
+        let mut body = &module.body;
+        while let TSNamespaceDeclarationBody::TSNamespaceDeclaration(inner) = body {
+            body = &inner.body;
+        }
+        self.visit_module(module.node_id(), |this| {
+            if let TSNamespaceDeclarationBody::TSModuleBlock(body) = body {
                 this.visit_statements(&body.body);
             }
         });
