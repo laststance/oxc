@@ -5834,6 +5834,11 @@ impl RuleRunner for crate::eslint_parity::rules::eslint_react::dom_no_dangerousl
     const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::Run;
 }
 
+impl RuleRunner for crate::eslint_parity::rules::eslint_react::dom_no_dangerously_set_innerhtml_with_children::DomNoDangerouslySetInnerhtmlWithChildren {
+    const NODE_TYPES: Option<&AstTypesBitset> = Some(&AstTypesBitset::from_types(&[AstType::JSXElement]));
+    const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::Run;
+}
+
 impl RuleRunner
     for crate::eslint_parity::rules::eslint_react::dom_no_find_dom_node::DomNoFindDomNode
 {
