@@ -4,6 +4,34 @@ use oxc_ast::Comment;
 use oxc_parser::{Kind, Token};
 use oxc_span::Span;
 
+/// A token or a comment, for the rules that walk both together.
+#[derive(Debug, Clone, Copy)]
+pub enum TokenOrComment<'c> {
+    Token(&'c Token),
+    Comment(&'c Comment),
+}
+
+impl TokenOrComment<'_> {
+    pub fn span(self) -> Span {
+        match self {
+            Self::Token(token) => token.span(),
+            Self::Comment(comment) => comment.span,
+        }
+    }
+
+    /// Kind of the token, or `None` for a comment.
+    pub fn kind(self) -> Option<Kind> {
+        match self {
+            Self::Token(token) => Some(token.kind()),
+            Self::Comment(_) => None,
+        }
+    }
+
+    pub fn is_line_comment(self) -> bool {
+        matches!(self, Self::Comment(comment) if comment.is_line())
+    }
+}
+
 /// Tokens, comments and lines of a file, with the lookups that ESLint's `SourceCode` offers.
 ///
 /// Rules about spacing and punctuation read this, because the AST holds no tokens.
@@ -43,6 +71,23 @@ impl<'c> SourceCode<'c> {
 
     pub fn comments(&self) -> &'c [Comment] {
         self.comments
+    }
+
+    /// Tokens and comments in source order, which ESLint calls `tokensAndComments`.
+    pub fn tokens_and_comments(&self) -> impl Iterator<Item = TokenOrComment<'c>> + use<'c> {
+        let mut tokens = self.tokens.iter().peekable();
+        let mut comments = self.comments.iter().peekable();
+        std::iter::from_fn(move || {
+            let comment_is_next = match (tokens.peek(), comments.peek()) {
+                (Some(token), Some(comment)) => comment.span.start < token.start(),
+                (token, _) => token.is_none(),
+            };
+            if comment_is_next {
+                comments.next().map(TokenOrComment::Comment)
+            } else {
+                tokens.next().map(TokenOrComment::Token)
+            }
+        })
     }
 
     /// Tokens that lie fully inside `span`.
