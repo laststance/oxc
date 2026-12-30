@@ -14,6 +14,7 @@ pub(crate) mod laststance_react_next {
     pub mod no_jsx_without_return;
     pub mod no_missing_button_type;
     pub mod no_missing_component_display_name;
+    pub mod no_missing_key;
     pub mod no_use_reducer;
     pub mod prefer_stable_context_value;
 }

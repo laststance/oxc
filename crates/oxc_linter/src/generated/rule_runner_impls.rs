@@ -5882,6 +5882,17 @@ impl RuleRunner for crate::eslint_parity::rules::laststance_react_next::no_missi
 }
 
 impl RuleRunner
+    for crate::eslint_parity::rules::laststance_react_next::no_missing_key::NoMissingKey
+{
+    const NODE_TYPES: Option<&AstTypesBitset> = Some(&AstTypesBitset::from_types(&[
+        AstType::ArrayExpression,
+        AstType::CallExpression,
+        AstType::JSXFragment,
+    ]));
+    const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::Run;
+}
+
+impl RuleRunner
     for crate::eslint_parity::rules::laststance_react_next::no_use_reducer::NoUseReducer
 {
     const NODE_TYPES: Option<&AstTypesBitset> =
