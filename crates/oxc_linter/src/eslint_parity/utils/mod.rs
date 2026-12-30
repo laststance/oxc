@@ -2,3 +2,4 @@
 // To regenerate: `cargo lintgen`
 
 pub mod eslint_react_dom;
+pub mod eslint_react_dom_static_value;

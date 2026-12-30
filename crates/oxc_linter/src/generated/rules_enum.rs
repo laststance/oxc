@@ -10,6 +10,7 @@
 pub use crate::eslint_parity::rules::eslint::no_debugger::NoDebugger as EslintParityEslintNoDebugger;
 pub use crate::eslint_parity::rules::eslint::rest_spread_spacing::RestSpreadSpacing as EslintParityEslintRestSpreadSpacing;
 pub use crate::eslint_parity::rules::eslint_react::dom_no_find_dom_node::DomNoFindDomNode as EslintParityEslintReactDomNoFindDomNode;
+pub use crate::eslint_parity::rules::eslint_react::dom_no_flush_sync::DomNoFlushSync as EslintParityEslintReactDomNoFlushSync;
 #[cfg(feature = "ruledocs")]
 use crate::rule::RuleInfo;
 pub use crate::rules::eslint::accessor_pairs::AccessorPairs as EslintAccessorPairs;
@@ -1813,6 +1814,7 @@ pub enum RuleEnum {
     EslintParityEslintNoDebugger(EslintParityEslintNoDebugger),
     EslintParityEslintRestSpreadSpacing(EslintParityEslintRestSpreadSpacing),
     EslintParityEslintReactDomNoFindDomNode(EslintParityEslintReactDomNoFindDomNode),
+    EslintParityEslintReactDomNoFlushSync(EslintParityEslintReactDomNoFlushSync),
 }
 const IMPORT_CONSISTENT_TYPE_SPECIFIER_STYLE_ID: usize = 0usize;
 const IMPORT_DEFAULT_ID: usize = 1usize;
@@ -2706,7 +2708,8 @@ const VUE_VALID_NEXT_TICK_ID: usize = 888usize;
 const ESLINT_PARITY_ESLINT_NO_DEBUGGER_ID: usize = 889usize;
 const ESLINT_PARITY_ESLINT_REST_SPREAD_SPACING_ID: usize = 890usize;
 const ESLINT_PARITY_ESLINT_REACT_DOM_NO_FIND_DOM_NODE_ID: usize = 891usize;
-static RULE_NAMES: [&str; 892usize] = [
+const ESLINT_PARITY_ESLINT_REACT_DOM_NO_FLUSH_SYNC_ID: usize = 892usize;
+static RULE_NAMES: [&str; 893usize] = [
     ImportConsistentTypeSpecifierStyle::NAME,
     ImportDefault::NAME,
     ImportExport::NAME,
@@ -3599,6 +3602,7 @@ static RULE_NAMES: [&str; 892usize] = [
     EslintParityEslintNoDebugger::NAME,
     EslintParityEslintRestSpreadSpacing::NAME,
     EslintParityEslintReactDomNoFindDomNode::NAME,
+    EslintParityEslintReactDomNoFlushSync::NAME,
 ];
 impl RuleEnum {
     pub fn id(&self) -> usize {
@@ -4640,6 +4644,9 @@ impl RuleEnum {
             }
             Self::EslintParityEslintReactDomNoFindDomNode(_) => {
                 ESLINT_PARITY_ESLINT_REACT_DOM_NO_FIND_DOM_NODE_ID
+            }
+            Self::EslintParityEslintReactDomNoFlushSync(_) => {
+                ESLINT_PARITY_ESLINT_REACT_DOM_NO_FLUSH_SYNC_ID
             }
         }
     }
@@ -5734,6 +5741,9 @@ impl RuleEnum {
             Self::EslintParityEslintReactDomNoFindDomNode(_) => {
                 EslintParityEslintReactDomNoFindDomNode::CATEGORY
             }
+            Self::EslintParityEslintReactDomNoFlushSync(_) => {
+                EslintParityEslintReactDomNoFlushSync::CATEGORY
+            }
         }
     }
     #[doc = r" This [`Rule`]'s auto-fix capabilities."]
@@ -6756,6 +6766,9 @@ impl RuleEnum {
             }
             Self::EslintParityEslintReactDomNoFindDomNode(_) => {
                 EslintParityEslintReactDomNoFindDomNode::FIX
+            }
+            Self::EslintParityEslintReactDomNoFlushSync(_) => {
+                EslintParityEslintReactDomNoFlushSync::FIX
             }
         }
     }
@@ -8075,6 +8088,9 @@ impl RuleEnum {
             }
             Self::EslintParityEslintReactDomNoFindDomNode(_) => {
                 EslintParityEslintReactDomNoFindDomNode::documentation()
+            }
+            Self::EslintParityEslintReactDomNoFlushSync(_) => {
+                EslintParityEslintReactDomNoFlushSync::documentation()
             }
         }
     }
@@ -10657,6 +10673,10 @@ impl RuleEnum {
                 EslintParityEslintReactDomNoFindDomNode::config_schema(generator)
                     .or_else(|| EslintParityEslintReactDomNoFindDomNode::schema(generator))
             }
+            Self::EslintParityEslintReactDomNoFlushSync(_) => {
+                EslintParityEslintReactDomNoFlushSync::config_schema(generator)
+                    .or_else(|| EslintParityEslintReactDomNoFlushSync::schema(generator))
+            }
         }
     }
     pub fn plugin_name(&self) -> &'static str {
@@ -11556,6 +11576,9 @@ impl RuleEnum {
             }
             Self::EslintParityEslintReactDomNoFindDomNode(_) => {
                 EslintParityEslintReactDomNoFindDomNode::PLUGIN
+            }
+            Self::EslintParityEslintReactDomNoFlushSync(_) => {
+                EslintParityEslintReactDomNoFlushSync::PLUGIN
             }
         }
     }
@@ -13613,6 +13636,7 @@ impl RuleEnum {
             Self::EslintParityEslintNoDebugger(rule) => rule.run(node, ctx),
             Self::EslintParityEslintRestSpreadSpacing(rule) => rule.run(node, ctx),
             Self::EslintParityEslintReactDomNoFindDomNode(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintReactDomNoFlushSync(rule) => rule.run(node, ctx),
         }
     }
     pub(crate) fn run<'a, const TIMINGS: bool>(
@@ -14522,6 +14546,7 @@ impl RuleEnum {
             Self::EslintParityEslintNoDebugger(rule) => rule.run_once(ctx),
             Self::EslintParityEslintRestSpreadSpacing(rule) => rule.run_once(ctx),
             Self::EslintParityEslintReactDomNoFindDomNode(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintReactDomNoFlushSync(rule) => rule.run_once(ctx),
         }
     }
     pub(crate) fn run_once<const TIMINGS: bool>(
@@ -15429,6 +15454,7 @@ impl RuleEnum {
             Self::EslintParityEslintNoDebugger(rule) => rule.should_run(ctx),
             Self::EslintParityEslintRestSpreadSpacing(rule) => rule.should_run(ctx),
             Self::EslintParityEslintReactDomNoFindDomNode(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintReactDomNoFlushSync(rule) => rule.should_run(ctx),
         }
     }
     #[doc = r" Flags describing this rule's capabilities."]
@@ -16475,6 +16501,9 @@ impl RuleEnum {
             }
             Self::EslintParityEslintReactDomNoFindDomNode(_) => {
                 EslintParityEslintReactDomNoFindDomNode::FLAGS
+            }
+            Self::EslintParityEslintReactDomNoFlushSync(_) => {
+                EslintParityEslintReactDomNoFlushSync::FLAGS
             }
         }
     }
@@ -17575,6 +17604,9 @@ impl RuleEnum {
             Self::EslintParityEslintReactDomNoFindDomNode(_) => {
                 EslintParityEslintReactDomNoFindDomNode::VERSION
             }
+            Self::EslintParityEslintReactDomNoFlushSync(_) => {
+                EslintParityEslintReactDomNoFlushSync::VERSION
+            }
         }
     }
     #[doc = r" Whether this rule declares a configuration type."]
@@ -18603,6 +18635,9 @@ impl RuleEnum {
             Self::EslintParityEslintReactDomNoFindDomNode(_) => {
                 EslintParityEslintReactDomNoFindDomNode::INFO
             }
+            Self::EslintParityEslintReactDomNoFlushSync(_) => {
+                EslintParityEslintReactDomNoFlushSync::INFO
+            }
         }
     }
     #[doc = r" A short, one-line summary of what this rule does."]
@@ -19504,6 +19539,7 @@ impl RuleEnum {
             Self::EslintParityEslintNoDebugger(rule) => rule.types_info(),
             Self::EslintParityEslintRestSpreadSpacing(rule) => rule.types_info(),
             Self::EslintParityEslintReactDomNoFindDomNode(rule) => rule.types_info(),
+            Self::EslintParityEslintReactDomNoFlushSync(rule) => rule.types_info(),
         }
     }
     pub fn run_info(&self) -> RuleRunFunctionsImplemented {
@@ -20400,6 +20436,7 @@ impl RuleEnum {
             Self::EslintParityEslintNoDebugger(rule) => rule.run_info(),
             Self::EslintParityEslintRestSpreadSpacing(rule) => rule.run_info(),
             Self::EslintParityEslintReactDomNoFindDomNode(rule) => rule.run_info(),
+            Self::EslintParityEslintReactDomNoFlushSync(rule) => rule.run_info(),
         }
     }
 }
@@ -21449,6 +21486,9 @@ pub static ESLINT_PARITY_RULES: std::sync::LazyLock<Vec<RuleEnum>> =
             ),
             RuleEnum::EslintParityEslintReactDomNoFindDomNode(
                 EslintParityEslintReactDomNoFindDomNode::default(),
+            ),
+            RuleEnum::EslintParityEslintReactDomNoFlushSync(
+                EslintParityEslintReactDomNoFlushSync::default(),
             ),
         ]
     });

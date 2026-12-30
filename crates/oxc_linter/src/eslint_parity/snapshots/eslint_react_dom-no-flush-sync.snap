@@ -1,0 +1,21 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+6:5-8:7 Using 'flushSync' is uncommon and can hurt the performance of your app.
+4:3-4:27 Using 'flushSync' is uncommon and can hurt the performance of your app.
+5:3-5:27 Using 'flushSync' is uncommon and can hurt the performance of your app.
+6:3-6:27 Using 'flushSync' is uncommon and can hurt the performance of your app.
+3:1-5:3 Using 'flushSync' is uncommon and can hurt the performance of your app.
+3:1-5:3 Using 'flushSync' is uncommon and can hurt the performance of your app.
+5:5-7:7 Using 'flushSync' is uncommon and can hurt the performance of your app.
+6:5-8:7 Using 'flushSync' is uncommon and can hurt the performance of your app.
+4:3-8:5 Using 'flushSync' is uncommon and can hurt the performance of your app.
+5:5-7:7 Using 'flushSync' is uncommon and can hurt the performance of your app.
+7:9-9:11 Using 'flushSync' is uncommon and can hurt the performance of your app.
+4:10-6:5 Using 'flushSync' is uncommon and can hurt the performance of your app.
+3:1-5:3 Using 'flushSync' is uncommon and can hurt the performance of your app.
+3:10-3:36 Using 'flushSync' is uncommon and can hurt the performance of your app.
+5:3-7:5 Using 'flushSync' is uncommon and can hurt the performance of your app.
+2:14-2:33 Using 'flushSync' is uncommon and can hurt the performance of your app.
+3:1-5:3 Using 'flushSync' is uncommon and can hurt the performance of your app.
+2:13-2:32 Using 'flushSync' is uncommon and can hurt the performance of your app.
