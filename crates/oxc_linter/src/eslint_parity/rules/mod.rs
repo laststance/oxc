@@ -475,6 +475,7 @@ pub(crate) mod typescript {
     pub mod await_thenable;
     pub mod consistent_return;
     pub mod no_array_delete;
+    pub mod no_base_to_string;
     pub mod no_confusing_void_expression;
     pub mod no_dupe_class_members;
     pub mod no_dynamic_delete;
