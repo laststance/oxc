@@ -286,4 +286,5 @@ pub(crate) mod typescript {
     pub mod no_unnecessary_parameter_property_assignment;
     pub mod no_unnecessary_type_constraint;
     pub mod no_unsafe_function_type;
+    pub mod no_wrapper_object_types;
 }

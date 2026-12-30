@@ -1,0 +1,26 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+1:16-1:22 Prefer using the primitive `number` as a type name, rather than the upper-cased `Number`.
+1:26-1:32 Prefer using the primitive `number` as a type name, rather than the upper-cased `Number`.
+1:6-1:12 Prefer using the primitive `number` as a type name, rather than the upper-cased `Number`.
+1:8-1:14 Prefer using the primitive `number` as a type name, rather than the upper-cased `Number`.
+1:36-1:42 Prefer using the primitive `string` as a type name, rather than the upper-cased `String`.
+1:72-1:78 Prefer using the primitive `symbol` as a type name, rather than the upper-cased `Symbol`.
+1:96-1:102 Prefer using the primitive `bigint` as a type name, rather than the upper-cased `BigInt`.
+1:136-1:142 Prefer using the primitive `number` as a type name, rather than the upper-cased `Number`.
+1:199-1:205 Prefer using the primitive `string` as a type name, rather than the upper-cased `String`.
+1:224-1:230 Prefer using the primitive `symbol` as a type name, rather than the upper-cased `Symbol`.
+1:12-1:18 Prefer using the primitive `string` as a type name, rather than the upper-cased `String`.
+1:15-1:21 Prefer using the primitive `number` as a type name, rather than the upper-cased `Number`.
+1:12-1:18 Prefer using the primitive `bigint` as a type name, rather than the upper-cased `BigInt`.
+1:15-1:21 Prefer using the primitive `number` as a type name, rather than the upper-cased `Number`.
+1:24-1:30 Prefer using the primitive `string` as a type name, rather than the upper-cased `String`.
+1:12-1:18 Prefer using the primitive `object` as a type name, rather than the upper-cased `Object`.
+1:12-1:19 Prefer using the primitive `boolean` as a type name, rather than the upper-cased `Boolean`.
+1:12-1:18 Prefer using the primitive `number` as a type name, rather than the upper-cased `Number`.
+1:21-1:27 Prefer using the primitive `symbol` as a type name, rather than the upper-cased `Symbol`.
+1:12-1:18 Prefer using the primitive `symbol` as a type name, rather than the upper-cased `Symbol`.
+1:31-1:37 Prefer using the primitive `number` as a type name, rather than the upper-cased `Number`.
+1:12-1:18 Prefer using the primitive `number` as a type name, rather than the upper-cased `Number`.
+1:24-1:30 Prefer using the primitive `number` as a type name, rather than the upper-cased `Number`.
