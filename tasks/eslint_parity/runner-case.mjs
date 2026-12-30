@@ -28,7 +28,7 @@ export function typedRootOf({ language: { typed, parserOptions } }) {
 export const isFlow = ({ code, language }) => /@flow/.test(code) || /hermes/.test(language.parser ?? "");
 
 /** Names each plugin the way a config lists it in `plugins`. */
-const PLUGIN_NAMES = {
+export const PLUGIN_NAMES = {
   browser_security: "browser-security",
   eslint_react: "@eslint-react",
   jsx_a11y: "jsx-a11y",

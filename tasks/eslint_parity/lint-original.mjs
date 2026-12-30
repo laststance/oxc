@@ -15,7 +15,7 @@ import { loadRules } from "./original-rules.mjs";
 import { MOCK_CWD, typedRootOf } from "./runner-case.mjs";
 
 /** These plugins call APIs that ESLint 10 removed, so their peer range stops at ESLint 9. */
-const NEEDS_ESLINT_9 = new Set(["eslint-plugin-import", "eslint-plugin-jsx-a11y", "eslint-plugin-react", "eslint-plugin-sort-keys-fix"]);
+export const NEEDS_ESLINT_9 = new Set(["eslint-plugin-import", "eslint-plugin-jsx-a11y", "eslint-plugin-react", "eslint-plugin-sort-keys-fix"]);
 
 const loaded = new Map();
 async function load(name) {
