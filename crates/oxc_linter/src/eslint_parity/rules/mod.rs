@@ -323,6 +323,7 @@ pub(crate) mod typescript {
     pub mod prefer_at;
     pub mod prefer_destructuring;
     pub mod require_await;
+    pub mod restrict_comparison_operands;
     pub mod restrict_plus_operands;
     pub mod restrict_template_expressions;
     pub mod strict_boolean_expressions;
