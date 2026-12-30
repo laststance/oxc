@@ -30,9 +30,13 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:9-1:13 `eval` can be harmful.
 1:46-1:50 `eval` can be harmful.
 1:12-1:16 `eval` can be harmful.
+2:5-2:9 `eval` can be harmful.
+2:15-2:19 `eval` can be harmful.
 1:1-1:5 `eval` can be harmful.
 1:23-1:29 `eval` can be harmful.
 1:1-1:5 `eval` can be harmful.
+1:8-1:12 `eval` can be harmful.
+3:31-3:35 `eval` can be harmful.
 1:23-1:27 `eval` can be harmful.
 1:14-1:18 `eval` can be harmful.
 1:12-1:16 `eval` can be harmful.
@@ -88,6 +92,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:34-1:38 `eval` can be harmful.
 1:52-1:56 `eval` can be harmful.
 1:15-1:21 `eval` can be harmful.
+1:9-1:13 `eval` can be harmful.
 1:20-1:24 `eval` can be harmful.
 1:8-1:12 `eval` can be harmful.
 1:6-1:10 `eval` can be harmful.

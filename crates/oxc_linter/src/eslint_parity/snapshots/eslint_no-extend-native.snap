@@ -30,12 +30,14 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:377-1:418 Number prototype is read only, properties should not be added.
 1:420-1:443 Object prototype is read only, properties should not be added.
 1:1-1:24 Array prototype is read only, properties should not be added.
+1:1-1:31 Number prototype is read only, properties should not be added.
 1:1-1:37 FinalizationRegistry prototype is read only, properties should not be added.
 1:117-1:147 Array prototype is read only, properties should not be added.
 1:1-1:73 Array prototype is read only, properties should not be added.
 1:1-1:62 Object prototype is read only, properties should not be added.
 1:18-1:40 Object prototype is read only, properties should not be added.
 1:1-1:29 Number prototype is read only, properties should not be added.
+1:1-1:31 Number prototype is read only, properties should not be added.
 1:1-1:60 Object prototype is read only, properties should not be added.
 1:1-1:60 Object prototype is read only, properties should not be added.
 1:60-1:82 String prototype is read only, properties should not be added.

@@ -22,6 +22,8 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:35-1:36 Unexpected 'let' declaration in the global scope, wrap in a block or in an IIFE.
 1:38-1:48 Unexpected class declaration in the global scope, wrap in a block or in an IIFE.
 1:5-1:10 Unexpected 'let' declaration in the global scope, wrap in a block or in an IIFE.
+1:1-2:2 Unexpected function declaration in the global scope, wrap in an IIFE for a local variable, assign as global property for a global variable.
+1:29-1:36 Global variable leak, declare the variable if it is intended to be local.
 1:5-1:14 Unexpected redeclaration of read-only global variable.
 1:1-1:8 Global variable leak, declare the variable if it is intended to be local.
 1:8-1:17 Unexpected assignment to read-only global variable.
@@ -43,6 +45,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:55-1:62 Unexpected redeclaration of read-only global variable.
 1:27-1:40 Unexpected assignment to read-only global variable.
 1:49-1:52 Unexpected redeclaration of read-only global variable.
+1:1-2:2 Unexpected function declaration in the global scope, wrap in an IIFE for a local variable, assign as global property for a global variable.
 1:25-1:30 Unexpected 'let' declaration in the global scope, wrap in a block or in an IIFE.
 1:24-1:31 Unexpected 'var' declaration in the global scope, wrap in an IIFE for a local variable, assign as global property for a global variable.
 1:34-1:37 Unexpected redeclaration of read-only global variable.
@@ -97,6 +100,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:1-1:17 Global variable leak, declare the variable if it is intended to be local.
 1:20-1:36 Global variable leak, declare the variable if it is intended to be local.
 1:34-1:37 Unexpected redeclaration of read-only global variable.
+1:1-1:18 Unexpected redeclaration of read-only global variable.
 1:5-1:6 Unexpected 'var' declaration in the global scope, wrap in an IIFE for a local variable, assign as global property for a global variable.
 1:8-1:22 Unexpected function declaration in the global scope, wrap in an IIFE for a local variable, assign as global property for a global variable.
 1:51-1:56 Global variable leak, declare the variable if it is intended to be local.

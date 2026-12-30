@@ -101,17 +101,9 @@ impl Rule for NoEmptyPattern {
             }
             _ => return,
         };
-        let mut span = estree_span(ctx, node);
-        // typescript-estree counts the `?` of `({}?) => 1` into the pattern
-        if let AstKind::FormalParameter(parameter) = ctx.nodes().parent_kind(node.id())
-            && parameter.optional
-            && parameter.type_annotation.is_none()
-            && parameter.initializer.is_none()
-        {
-            span.end = parameter.span.end;
-        }
         ctx.diagnostic(
-            OxcDiagnostic::warn(format!("Unexpected empty {kind} pattern.")).with_label(span),
+            OxcDiagnostic::warn(format!("Unexpected empty {kind} pattern."))
+                .with_label(estree_span(ctx, node)),
         );
     }
 }
