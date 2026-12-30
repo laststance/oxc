@@ -523,6 +523,7 @@ pub(crate) mod typescript {
     pub mod no_useless_empty_export;
     pub mod no_var_requires;
     pub mod no_wrapper_object_types;
+    pub mod non_nullable_type_assertion_style;
     pub mod prefer_as_const;
     pub mod prefer_at;
     pub mod prefer_destructuring;
