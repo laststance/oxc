@@ -13,12 +13,10 @@ use crate::{
     context::LintContext,
     eslint_parity::utils::{
         browser_security::{Member, identifier, is_test_file, key_name, static_string},
-        browser_security_scope::{
-            ModuleBinding, declarator_of, find_variable, module_binding_from, required_module,
-            scope_of, writes, written_expression,
-        },
+        browser_security_scope::{ModuleBinding, module_binding_from, required_module},
         ecma_regex::EcmaRegex,
         scope_manager::{ScopeIndex, VariableIndex},
+        variables::{declarator_of, find_variable, scope_of, writes, written_expression},
     },
     rule::{DefaultRuleConfig, Rule},
 };

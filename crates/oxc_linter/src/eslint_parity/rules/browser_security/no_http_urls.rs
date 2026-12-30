@@ -16,13 +16,14 @@ use crate::{
         browser_security::{
             Member, argument_is, es_parent, is_test_file, key_name, template_element_span,
         },
-        browser_security_scope::references,
         browser_security_urls::{
             is_in_scheme_prefix_table, is_protocol_inspection, is_request_call_site_url,
             is_reserved_example_url, is_subresource_position, is_trustworthy_local_url,
             url_hostname,
         },
+        estree_nodes::attribute_name,
         js_text::{js_text, literal_value},
+        variables::references,
     },
     rule::{DefaultRuleConfig, Rule},
 };
@@ -169,12 +170,7 @@ fn declaration_name<'a>(ctx: &LintContext<'a>, node_id: NodeId) -> Option<Cow<'a
     let is_value =
         |expression: &Expression<'a>| expression.without_parentheses().node_id() == value;
     match parent.kind() {
-        AstKind::JSXAttribute(attribute) => Some(match &attribute.name {
-            JSXAttributeName::Identifier(name) => Cow::Borrowed(name.name.as_str()),
-            JSXAttributeName::NamespacedName(name) => {
-                Cow::Owned(format!("{}:{}", name.namespace.name, name.name.name))
-            }
-        }),
+        AstKind::JSXAttribute(attribute) => Some(attribute_name(&attribute.name)),
         AstKind::ObjectProperty(property) if is_value(&property.value) => key_name(&property.key),
         AstKind::PropertyDefinition(property)
             if property.r#type == PropertyDefinitionType::PropertyDefinition

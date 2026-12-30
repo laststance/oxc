@@ -15,9 +15,10 @@ use crate::{
         browser_security::{
             Member, MemberKey, es_parent, identifier, is_test_file, key_name, static_string,
         },
-        browser_security_scope::{declared_variable, resolve_initializer},
+        browser_security_scope::resolve_initializer,
         browser_security_urls::is_anchored_regexp_test,
         scope_manager::VariableIndex,
+        variables::declared_variable,
     },
     rule::{DefaultRuleConfig, Rule},
 };

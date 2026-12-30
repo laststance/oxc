@@ -8,8 +8,8 @@ use std::borrow::Cow;
 use oxc_ast::{
     AstKind,
     ast::{
-        Argument, BindingPattern, Expression, FormalParameters, FunctionType, MemberExpression,
-        TSTypeAnnotation,
+        Argument, BindingPattern, Expression, FormalParameters, FunctionType, JSXAttributeName,
+        MemberExpression, TSTypeAnnotation,
     },
 };
 use oxc_semantic::{AstNode, NodeId};
@@ -424,4 +424,14 @@ pub fn parameter_spans(
     this.into_iter()
         .chain(params.items.iter().map(|param| param.span))
         .chain(params.rest.iter().map(|rest| rest.span))
+}
+
+/// The name of a JSX attribute, with its namespace, such as `xlink:href`.
+pub fn attribute_name<'a>(name: &JSXAttributeName<'a>) -> Cow<'a, str> {
+    match name {
+        JSXAttributeName::Identifier(name) => Cow::Borrowed(name.name.as_str()),
+        JSXAttributeName::NamespacedName(name) => {
+            Cow::Owned(format!("{}:{}", name.namespace.name, name.name.name))
+        }
+    }
 }

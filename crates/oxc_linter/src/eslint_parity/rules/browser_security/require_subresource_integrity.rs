@@ -20,10 +20,11 @@ use crate::{
     eslint_parity::{
         source_code::is_whitespace,
         utils::{
-            browser_security::{Member, identifier_name, is_test_file, static_string},
-            browser_security_scope::declared_variable,
+            browser_security::{Member, is_test_file, static_string},
+            estree_nodes::identifier_name,
             js_text::{js_trim, jsx_attribute_text},
             scope_manager::VariableIndex,
+            variables::declared_variable,
         },
     },
     rule::Rule,

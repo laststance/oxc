@@ -51,7 +51,7 @@ declare_oxc_lint!(
 impl Rule for MetaSatisfiesType {
     fn run<'a>(&self, node: &AstNode<'a>, ctx: &LintContext<'a>) {
         let AstKind::ExportDefaultDeclaration(export) = node.kind() else { return };
-        let Some(meta) = meta_object(export, node.scope_id(), ctx) else { return };
+        let Some(meta) = meta_object(export, ctx) else { return };
         // ESLint sees no parentheses, so the parent is the first node outside them
         let parent = ctx
             .nodes()

@@ -291,13 +291,13 @@ impl Rule for StaticCsfProperties {
         for node in ctx.nodes() {
             match node.kind() {
                 AstKind::ExportDefaultDeclaration(export) => {
-                    if let Some(meta) = meta_object(export, node.scope_id(), ctx) {
+                    if let Some(meta) = meta_object(export, ctx) {
                         file.meta = Some(meta);
                         check_object(meta, Check::of_meta, ctx);
                     }
                 }
                 AstKind::CallExpression(call) => {
-                    if let Some(meta) = factory_meta(call, node.scope_id(), ctx) {
+                    if let Some(meta) = factory_meta(call, ctx) {
                         file.add_call(call, meta, ctx);
                     }
                 }

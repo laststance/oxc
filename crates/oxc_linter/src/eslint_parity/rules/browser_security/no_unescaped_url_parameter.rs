@@ -20,11 +20,10 @@ use crate::{
             IgnorePattern, Member, estree_ancestors, is_test_file, js_regex, static_string,
         },
         browser_security_navigation::Seen,
-        browser_security_scope::{
-            is_unshadowed_global, module_binding, references, resolve_initializer, writes,
-        },
+        browser_security_scope::{module_binding, resolve_initializer},
         browser_security_untrusted::{carries_untrusted_text, is_arithmetic},
         js_text::js_text,
+        variables::{is_unshadowed_global, references, writes},
     },
     rule::{DefaultRuleConfig, Rule},
 };

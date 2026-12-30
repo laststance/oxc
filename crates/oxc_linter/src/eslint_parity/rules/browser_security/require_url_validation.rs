@@ -6,11 +6,12 @@ use crate::{
     AstNode,
     context::LintContext,
     eslint_parity::utils::{
-        browser_security::{Member, identifier_name},
+        browser_security::Member,
         browser_security_navigation::{
             Seen, is_guarded_destination, is_router_object, is_steerable_url_value,
             proves_safe_destination,
         },
+        estree_nodes::identifier_name,
     },
     rule::Rule,
 };

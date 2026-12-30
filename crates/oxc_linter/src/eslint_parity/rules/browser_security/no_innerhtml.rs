@@ -14,13 +14,11 @@ use crate::{
     context::LintContext,
     eslint_parity::utils::{
         browser_security::{Member, MemberKey, es_parent, identifier, is_test_file, static_string},
-        browser_security_scope::{
-            declarator_of, is_static_expression, references, resolve_initializer, scope_of,
-            variable_of, writes, written_expression,
-        },
+        browser_security_scope::{is_static_expression, resolve_initializer},
         browser_security_sinks::PayloadResolver,
         js_text::js_text,
         scope_manager::DefinitionKind,
+        variables::{declarator_of, references, scope_of, variable_of, writes, written_expression},
     },
     rule::{DefaultRuleConfig, Rule},
 };

@@ -15,11 +15,12 @@ use crate::{
     AstNode,
     context::{ContextHost, LintContext},
     eslint_parity::utils::{
-        browser_security::{Member, identifier_name, is_test_file},
+        browser_security::{Member, is_test_file},
         browser_security_sensitive::{
             BEARER_CREDENTIAL_TERMS, NON_BEARER_SECRET_TERMS, names_secret,
         },
         browser_security_storage::{is_cache_receiver, key_text},
+        estree_nodes::identifier_name,
     },
     rule::{DefaultRuleConfig, Rule},
 };

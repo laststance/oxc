@@ -18,7 +18,7 @@ use super::{
     js_text::{js_text, literal_value},
     scope_manager::ScopeIndex,
 };
-use crate::context::LintContext;
+use crate::{context::LintContext, eslint_parity::utils::variables::scope_of};
 
 /// Whether a pattern is anchored at both ends and leaves no `.` unescaped.
 pub fn is_anchored_host_pattern(pattern: &str) -> bool {

@@ -8,8 +8,9 @@ use crate::{
     context::LintContext,
     eslint_parity::utils::{
         browser_security::{Member, SkipTests, identifier, is_test_file},
-        browser_security_scope::{initializer_of, is_static_expression, scope_of, variable_of},
+        browser_security_scope::is_static_expression,
         scope_manager::ScopeIndex,
+        variables::{initializer_of, scope_of, variable_of},
     },
     rule::{DefaultRuleConfig, Rule},
 };

@@ -18,8 +18,7 @@ use crate::{
     AstNode,
     context::LintContext,
     eslint_parity::utils::{
-        eslint_react::compare_react,
-        eslint_react_jsx::{attribute_name, jsx_identifier},
+        eslint_react::compare_react, eslint_react_jsx::jsx_identifier, estree_nodes::attribute_name,
     },
     rule::{DefaultRuleConfig, Rule},
 };

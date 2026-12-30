@@ -18,7 +18,7 @@ use oxc_span::Span;
 use oxc_syntax::number::ToJsString;
 
 use super::{browser_security_scope::resolve_initializer, ecma_regex::EcmaRegex, js_text::js_text};
-use crate::context::LintContext;
+use crate::{context::LintContext, eslint_parity::utils::estree_nodes::identifier_name};
 
 /// `staticString` of `@interlace/eslint-devkit`: a string literal, or a template without `${}`.
 ///
@@ -178,14 +178,6 @@ impl<'a> Member<'a> {
             }
             MemberKey::Private(_) | MemberKey::Computed(_) => None,
         }
-    }
-}
-
-/// The name of the expression, if it is an identifier.
-pub fn identifier_name<'a>(expression: &'a Expression<'a>) -> Option<&'a str> {
-    match expression.without_parentheses() {
-        Expression::Identifier(identifier) => Some(identifier.name.as_str()),
-        _ => None,
     }
 }
 

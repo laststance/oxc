@@ -12,11 +12,10 @@ use oxc_ast::{AstKind, ast::*};
 use oxc_syntax::operator::BinaryOperator;
 
 use super::{
-    browser_security::{Member, estree_ancestors, global_object, identifier_name, join_quasis},
-    browser_security_scope::{
-        declarator_of, module_binding, parameter_function, resolve_initializer, resolve_string_key,
-        variable_of,
-    },
+    browser_security::{Member, estree_ancestors, global_object, join_quasis},
+    browser_security_scope::{module_binding, resolve_initializer, resolve_string_key},
+    estree_nodes::identifier_name,
+    variables::{declarator_of, parameter_function, variable_of},
 };
 
 use crate::{

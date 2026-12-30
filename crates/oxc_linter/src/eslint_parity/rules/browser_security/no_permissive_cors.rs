@@ -16,8 +16,9 @@ use crate::{
     context::LintContext,
     eslint_parity::utils::{
         browser_security::{Member, estree_ancestors, key_name, static_string},
-        browser_security_scope::{find_variable, initializer_of, resolve_initializer, scope_of},
+        browser_security_scope::resolve_initializer,
         browser_security_server::{is_cors_call, reads_request_origin},
+        variables::{find_variable, initializer_of, scope_of},
     },
     rule::Rule,
 };

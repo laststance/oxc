@@ -12,8 +12,9 @@ use oxc_syntax::operator::{AssignmentOperator, UnaryOperator};
 
 use crate::{
     context::{ContextHost, LintContext},
-    eslint_parity::utils::browser_security::{
-        Member, identifier_name, is_test_file, key_name, static_string,
+    eslint_parity::utils::{
+        browser_security::{Member, is_test_file, key_name, static_string},
+        estree_nodes::identifier_name,
     },
     rule::Rule,
 };

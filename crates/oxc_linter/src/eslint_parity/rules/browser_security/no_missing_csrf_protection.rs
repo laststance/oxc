@@ -18,9 +18,10 @@ use crate::{
     context::{ContextHost, LintContext},
     eslint_parity::utils::{
         browser_security::{IgnorePattern, Member, is_test_file},
-        browser_security_scope::{is_module_binding, resolve_initializer, scope_of},
+        browser_security_scope::{is_module_binding, resolve_initializer},
         browser_security_server::{chained_route_registration, route_registration},
         scope_manager::ScopeIndex,
+        variables::scope_of,
     },
     rule::{DefaultRuleConfig, Rule},
 };

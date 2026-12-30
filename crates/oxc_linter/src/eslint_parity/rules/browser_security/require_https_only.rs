@@ -8,9 +8,9 @@ use crate::{
     context::LintContext,
     eslint_parity::utils::{
         browser_security::is_test_file,
-        browser_security_scope::scope_of,
         browser_security_urls::{is_non_transmitting_url, is_request_call},
         js_text::js_text,
+        variables::scope_of,
     },
     rule::Rule,
 };

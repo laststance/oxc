@@ -13,13 +13,15 @@ use oxc_semantic::NodeId;
 use oxc_span::GetSpan;
 
 use super::{
-    browser_security::{Member, MemberKey, estree_ancestors, identifier_name},
+    browser_security::{Member, MemberKey, estree_ancestors},
     browser_security_scope::{
-        FunctionNode, initializer_of, is_module_binding, is_unshadowed_global,
-        resolve_function_node, resolve_initializer, scope_of, single_function, variable_of,
+        FunctionNode, is_module_binding, resolve_function_node, resolve_initializer,
+        single_function,
     },
     browser_security_urls::is_anchored_regexp_test,
+    estree_nodes::identifier_name,
     js_text::js_text,
+    variables::{initializer_of, is_unshadowed_global, scope_of, variable_of},
 };
 
 use crate::context::LintContext;

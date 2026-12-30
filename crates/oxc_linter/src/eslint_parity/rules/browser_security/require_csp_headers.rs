@@ -18,12 +18,10 @@ use crate::{
         browser_security::{
             Member, MemberKey, argument_is, es_parent, identifier, is_test_file, key_name,
         },
-        browser_security_scope::{
-            declarator_of, module_binding_from, resolve_initializer, scope_of, table_element,
-            variable_of, writes, written_expression,
-        },
+        browser_security_scope::{module_binding_from, resolve_initializer, table_element},
         js_text::{js_text, literal_value},
         scope_manager::{Definition, DefinitionKind},
+        variables::{declarator_of, scope_of, variable_of, writes, written_expression},
     },
     rule::{DefaultRuleConfig, Rule},
 };

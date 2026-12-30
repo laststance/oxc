@@ -18,14 +18,14 @@ use crate::{
     context::{ContextHost, LintContext},
     eslint_parity::utils::{
         browser_security::{
-            Member, MemberKey, estree_ancestors, global_object, identifier, identifier_name,
-            is_test_file,
+            Member, MemberKey, estree_ancestors, global_object, identifier, is_test_file,
         },
-        browser_security_scope::{
+        estree_nodes::identifier_name,
+        scope_manager::{DefinitionKind, Variable, VariableIndex},
+        variables::{
             declarator_of, initializer_of, parameter_function, parameter_position, scope_of,
             single_variable,
         },
-        scope_manager::{DefinitionKind, Variable, VariableIndex},
     },
     rule::{DefaultRuleConfig, Rule},
 };

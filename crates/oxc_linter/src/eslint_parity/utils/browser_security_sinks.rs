@@ -14,7 +14,13 @@ use oxc_syntax::operator::BinaryOperator;
 use super::{
     browser_security::*, browser_security_scope::*, js_text::js_text, scope_manager::DefinitionKind,
 };
-use crate::{context::LintContext, eslint_parity::utils::ast_utils::comments_before};
+use crate::{
+    context::LintContext,
+    eslint_parity::utils::{
+        ast_utils::comments_before,
+        variables::{declared_variable, initializer_of, variable_of},
+    },
+};
 
 /// A call that runs a string as code.
 pub struct DynamicCodeSink<'a> {

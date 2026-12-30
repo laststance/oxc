@@ -7,7 +7,7 @@ use oxc_syntax::operator::BinaryOperator;
 use crate::{
     AstNode,
     context::LintContext,
-    eslint_parity::utils::browser_security::{Member, identifier_name},
+    eslint_parity::utils::{browser_security::Member, estree_nodes::identifier_name},
     rule::Rule,
 };
 

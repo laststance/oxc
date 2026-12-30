@@ -15,8 +15,9 @@ use crate::{
     AstNode,
     context::LintContext,
     eslint_parity::utils::{
-        browser_security::{estree_ancestors, identifier_name, join_quasis, js_regex, key_name},
+        browser_security::{estree_ancestors, join_quasis, js_regex, key_name},
         browser_security_sensitive::identifier_words,
+        estree_nodes::identifier_name,
         js_text::literal_value,
     },
     rule::{DefaultRuleConfig, Rule},

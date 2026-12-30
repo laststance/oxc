@@ -10,8 +10,9 @@ use oxc_span::GetSpan;
 use crate::{
     AstNode,
     context::LintContext,
-    eslint_parity::utils::laststance_react_next::{
-        find_jsx_attribute, react_setting, static_attribute_string,
+    eslint_parity::utils::{
+        laststance_react_next::{find_jsx_attribute, react_setting, static_attribute_string},
+        variables::scope_of,
     },
     fixer::RuleFixer,
     rule::Rule,
@@ -55,14 +56,14 @@ impl Rule for NoMissingButtonType {
         // A component can render a button through its `as` prop
         if *dom_type != *dom_type.cow_to_lowercase() {
             let prop = react_setting(ctx, "polymorphicPropName").unwrap_or("as");
-            if let Some(value) = find_jsx_attribute(element, prop, node.scope_id(), ctx)
+            if let Some(value) = find_jsx_attribute(element, prop, scope_of(node.id(), ctx), ctx)
                 .and_then(|attribute| static_attribute_string(attribute, ctx))
             {
                 dom_type = value;
             }
         }
         if dom_type != "button"
-            || find_jsx_attribute(element, "type", node.scope_id(), ctx).is_some()
+            || find_jsx_attribute(element, "type", scope_of(node.id(), ctx), ctx).is_some()
         {
             return;
         }

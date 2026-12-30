@@ -9,8 +9,9 @@ use crate::{
     context::LintContext,
     eslint_parity::utils::{
         browser_security::{Member, identifier, is_test_file, key_name, static_string},
-        browser_security_scope::{module_binding_from, module_binding_of_name, scope_of},
+        browser_security_scope::{module_binding_from, module_binding_of_name},
         scope_manager::ScopeIndex,
+        variables::scope_of,
     },
     rule::Rule,
 };

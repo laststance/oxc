@@ -18,16 +18,15 @@ use crate::{
     AstNode,
     context::LintContext,
     eslint_parity::utils::{
-        browser_security::{Member, estree_ancestors, identifier_name, key_name},
+        browser_security::{Member, estree_ancestors, key_name},
         browser_security_navigation::{
             Seen, identity_argument_index, is_guarded_destination, is_steerable_call_value,
             is_steerable_member_value, is_steerable_url_value, proves_safe_destination,
         },
-        browser_security_scope::{
-            declarator_of, is_module_binding, parameter_function, resolve_initializer, scope_of,
-            single_variable,
-        },
+        browser_security_scope::{is_module_binding, resolve_initializer},
+        estree_nodes::identifier_name,
         scope_manager::Variable,
+        variables::{declarator_of, parameter_function, scope_of, single_variable},
     },
     rule::Rule,
 };

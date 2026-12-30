@@ -1,20 +1,22 @@
 use oxc_ast::{
     AstKind,
     ast::{
-        AssignmentExpression, BinaryOperator, CallExpression, Expression, ForStatementLeft,
-        IdentifierReference, MemberExpression, VariableDeclarator,
+        AssignmentExpression, BinaryOperator, CallExpression, Expression, IdentifierReference,
+        MemberExpression,
     },
 };
 use oxc_diagnostics::OxcDiagnostic;
 use oxc_macros::declare_oxc_lint;
-use oxc_semantic::{IsGlobalReference, SymbolId};
 use oxc_span::{GetSpan, Span};
 
 use crate::{
     AstNode,
-    config::GlobalValue,
     context::LintContext,
-    eslint_parity::utils::static_value::{static_value, to_string},
+    eslint_parity::utils::{
+        scope_manager::ScopeManager,
+        static_value::{static_value, to_string},
+        variables::{references, variable_of, written_expression},
+    },
     rule::Rule,
 };
 
@@ -126,10 +128,12 @@ fn is_global_location(object: &Expression<'_>, ctx: &LintContext<'_>) -> bool {
 
 /// Whether the name refers to a global that the config or the language declares.
 fn is_global(identifier: &IdentifierReference<'_>, ctx: &LintContext<'_>) -> bool {
-    identifier.is_global_reference(ctx.scoping())
-        && ctx
-            .get_global_variable_value(&identifier.name)
-            .is_some_and(|value| value != GlobalValue::Off)
+    let scopes = ctx.scope_manager();
+    scopes.variable_in(ScopeManager::GLOBAL, &identifier.name).is_some_and(|variable| {
+        let variable = &scopes.variables[variable];
+        variable.defs.is_empty()
+            && references(variable, ctx).any(|it| it.identifier.node == identifier.node_id())
+    })
 }
 
 /// Whether the text that the value starts with has no scheme and no `//`.
@@ -179,91 +183,23 @@ fn static_prefix<'a>(
 
 /// What was last written to a variable above this use of it.
 fn last_written<'a>(
-    identifier: &IdentifierReference<'a>,
+    identifier: &IdentifierReference<'_>,
     ctx: &LintContext<'a>,
 ) -> Option<&'a Expression<'a>> {
-    let scoping = ctx.scoping();
-    let symbol = scoping.get_reference(identifier.reference_id()).symbol_id()?;
-    let declarations = declarations(symbol, ctx);
+    let variable = variable_of(identifier, ctx)?;
     // The last declaration has to be a variable
-    let AstKind::VariableDeclarator(declarator) = *declarations.last()? else { return None };
-    // Every write above the use, in source order. ESLint counts the initial value of a
-    // declaration as one.
-    let mut writes: Vec<(u32, &'a Expression<'a>)> = Vec::new();
-    for declaration in &declarations {
-        if let AstKind::VariableDeclarator(other) = *declaration
-            && let Some(init) = &other.init
-        {
-            writes.push((other.id.span().start, init));
-        }
-    }
-    writes.extend(declarations.iter().filter_map(|declaration| loop_source(*declaration, ctx)));
-    for reference in scoping.get_resolved_references(symbol) {
-        if reference.is_write()
-            && let Some(value) = written_value(reference.node_id(), ctx)
-        {
-            writes.push((ctx.nodes().kind(reference.node_id()).span().start, value));
-        }
-    }
-    writes.sort_by_key(|&(at, _)| at);
-    let init = declarator.init.as_ref();
-    writes
-        .iter()
-        .take_while(|&&(at, _)| at < identifier.span.start)
-        .filter(|&&(_, value)| init.is_none_or(|init| !std::ptr::eq(init, value)))
-        .last()
-        .map(|&(_, value)| value)
-        .or(init)
-}
-
-/// The nodes that declare a symbol.
-fn declarations<'a>(symbol: SymbolId, ctx: &LintContext<'a>) -> Vec<AstKind<'a>> {
-    let redeclarations = ctx.scoping().symbol_redeclarations(symbol);
-    if redeclarations.is_empty() {
-        return vec![ctx.nodes().kind(ctx.scoping().symbol_declaration(symbol))];
-    }
-    redeclarations.iter().map(|one| ctx.nodes().kind(one.declaration)).collect()
-}
-
-/// What `for (const a of b)` and `for (const a in b)` write to `a`: ESLint names `b`.
-fn loop_source<'a>(
-    declaration: AstKind<'a>,
-    ctx: &LintContext<'a>,
-) -> Option<(u32, &'a Expression<'a>)> {
-    let AstKind::VariableDeclarator(declarator) = declaration else { return None };
-    let declarator: &VariableDeclarator<'a> = declarator;
-    let list = ctx.nodes().parent_id(declarator.node_id.get());
-    let (left, right) = match ctx.nodes().parent_kind(list) {
-        AstKind::ForOfStatement(statement) => (&statement.left, &statement.right),
-        AstKind::ForInStatement(statement) => (&statement.left, &statement.right),
-        _ => return None,
+    let AstKind::VariableDeclarator(declarator) = ctx.nodes().kind(variable.defs.last()?.node)
+    else {
+        return None;
     };
-    matches!(left, ForStatementLeft::VariableDeclaration(_))
-        .then(|| (declarator.id.span().start, right))
-}
-
-/// The expression that a writing reference takes its value from. `x++` has none.
-fn written_value<'a>(
-    reference: oxc_semantic::NodeId,
-    ctx: &LintContext<'a>,
-) -> Option<&'a Expression<'a>> {
-    for parent in ctx.nodes().ancestor_kinds(reference) {
-        match parent {
-            AstKind::AssignmentExpression(assignment) => return Some(&assignment.right),
-            // The default inside a pattern is the value that ESLint names last
-            AstKind::AssignmentTargetWithDefault(_)
-            | AstKind::AssignmentTargetPropertyIdentifier(_)
-            | AstKind::AssignmentTargetPropertyProperty(_)
-            | AstKind::ArrayAssignmentTarget(_)
-            | AstKind::ObjectAssignmentTarget(_)
-            | AstKind::AssignmentTargetRest(_)
-            | AstKind::ParenthesizedExpression(_) => {}
-            AstKind::ForOfStatement(statement) => return Some(&statement.right),
-            AstKind::ForInStatement(statement) => return Some(&statement.right),
-            _ => return None,
-        }
-    }
-    None
+    let init = declarator.init.as_ref().map(Expression::without_parentheses);
+    references(variable, ctx)
+        .take_while(|reference| reference.identifier.span.start < identifier.span.start)
+        .filter(|reference| reference.is_write)
+        .filter_map(|write| written_expression(write, ctx))
+        .filter(|value| init.is_none_or(|init| !std::ptr::eq(init, *value)))
+        .last()
+        .or(init)
 }
 
 #[test]

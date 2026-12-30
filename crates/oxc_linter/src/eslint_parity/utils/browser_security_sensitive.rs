@@ -7,7 +7,7 @@ use cow_utils::CowUtils;
 
 use oxc_ast::ast::CallExpression;
 
-use super::browser_security::{Member, identifier_name};
+use super::{browser_security::Member, estree_nodes::identifier_name};
 use crate::eslint_parity::source_code::is_whitespace;
 
 /// `identifierWords` of `@interlace/eslint-devkit`: the lowercase words of a name in any casing.

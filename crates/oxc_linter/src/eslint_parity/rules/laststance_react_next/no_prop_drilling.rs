@@ -1,4 +1,4 @@
-use rustc_hash::{FxHashMap, FxHashSet};
+use rustc_hash::FxHashMap;
 
 use oxc_ast::{
     AstKind,
@@ -12,14 +12,18 @@ use oxc_ast::{
 use oxc_ast_visit::{Visit, walk};
 use oxc_diagnostics::OxcDiagnostic;
 use oxc_macros::declare_oxc_lint;
-use oxc_semantic::{NodeId, ScopeId, SymbolId};
+use oxc_semantic::NodeId;
 use oxc_span::{GetSpan, Span};
 
 use crate::{
-    config::GlobalValue,
     context::LintContext,
-    eslint_parity::utils::laststance_react_next::{
-        declarations, estree_parent, find_variable, is_pascal_case, return_arguments, written_key,
+    eslint_parity::utils::{
+        laststance_react_next::{
+            estree_parent, is_imported_from_react, is_pascal_case, is_react_namespace,
+            return_arguments, written_key,
+        },
+        scope_manager::{Reference, VariableIndex},
+        variables::{references, scope_of},
     },
     rule::Rule,
 };
@@ -61,186 +65,17 @@ declare_oxc_lint!(
 /// Stands for all props, as a spread passes them.
 const ALL: &str = "*";
 
-/// Names that the TypeScript parser declares globally and JavaScript does not have, sorted.
-///
-/// It is what `@typescript-eslint/scope-manager` 8 adds for `lib: ["esnext"]`.
-const TYPESCRIPT_LIB_NAMES: [&str; 146] = [
-    "AbstractModuleSource",
-    "AggregateErrorConstructor",
-    "ArrayBufferConstructor",
-    "ArrayBufferLike",
-    "ArrayBufferTypes",
-    "ArrayBufferView",
-    "ArrayConstructor",
-    "ArrayIterator",
-    "ArrayLike",
-    "AsyncDisposable",
-    "AsyncDisposableStackConstructor",
-    "AsyncGenerator",
-    "AsyncGeneratorFunction",
-    "AsyncGeneratorFunctionConstructor",
-    "AsyncIterable",
-    "AsyncIterableIterator",
-    "AsyncIterator",
-    "AsyncIteratorObject",
-    "Awaited",
-    "BigInt64ArrayConstructor",
-    "BigIntConstructor",
-    "BigIntToLocaleStringOptions",
-    "BigUint64ArrayConstructor",
-    "BooleanConstructor",
-    "BuiltinIteratorReturn",
-    "CallableFunction",
-    "Capitalize",
-    "ClassAccessorDecoratorContext",
-    "ClassAccessorDecoratorResult",
-    "ClassAccessorDecoratorTarget",
-    "ClassDecorator",
-    "ClassDecoratorContext",
-    "ClassFieldDecoratorContext",
-    "ClassGetterDecoratorContext",
-    "ClassMemberDecoratorContext",
-    "ClassMethodDecoratorContext",
-    "ClassSetterDecoratorContext",
-    "ConcatArray",
-    "ConstructorParameters",
-    "DataViewConstructor",
-    "DateConstructor",
-    "DecoratorContext",
-    "DecoratorMetadata",
-    "DecoratorMetadataObject",
-    "Disposable",
-    "DisposableStackConstructor",
-    "ErrorConstructor",
-    "ErrorOptions",
-    "EvalErrorConstructor",
-    "Exclude",
-    "Extract",
-    "FinalizationRegistryConstructor",
-    "FlatArray",
-    "Float16ArrayConstructor",
-    "Float32ArrayConstructor",
-    "Float64ArrayConstructor",
-    "FunctionConstructor",
-    "Generator",
-    "GeneratorFunction",
-    "GeneratorFunctionConstructor",
-    "IArguments",
-    "ImportAssertions",
-    "ImportAttributes",
-    "ImportCallOptions",
-    "ImportMeta",
-    "InstanceType",
-    "Int16ArrayConstructor",
-    "Int32ArrayConstructor",
-    "Int8ArrayConstructor",
-    "Iterable",
-    "IterableIterator",
-    "IteratorConstructor",
-    "IteratorObject",
-    "IteratorResult",
-    "IteratorReturnResult",
-    "IteratorYieldResult",
-    "Lowercase",
-    "MapConstructor",
-    "MapIterator",
-    "MethodDecorator",
-    "NewableFunction",
-    "NoInfer",
-    "NonNullable",
-    "NumberConstructor",
-    "ObjectConstructor",
-    "Omit",
-    "OmitThisParameter",
-    "ParameterDecorator",
-    "Parameters",
-    "Partial",
-    "Pick",
-    "PromiseConstructor",
-    "PromiseConstructorLike",
-    "PromiseFulfilledResult",
-    "PromiseLike",
-    "PromiseRejectedResult",
-    "PromiseSettledResult",
-    "PromiseWithResolvers",
-    "PropertyDecorator",
-    "PropertyDescriptor",
-    "PropertyDescriptorMap",
-    "PropertyKey",
-    "ProxyConstructor",
-    "ProxyHandler",
-    "RangeErrorConstructor",
-    "RawJSON",
-    "Readonly",
-    "ReadonlyArray",
-    "ReadonlyMap",
-    "ReadonlySet",
-    "ReadonlySetLike",
-    "Record",
-    "ReferenceErrorConstructor",
-    "RegExpConstructor",
-    "RegExpExecArray",
-    "RegExpIndicesArray",
-    "RegExpMatchArray",
-    "RegExpStringIterator",
-    "Required",
-    "ReturnType",
-    "SetConstructor",
-    "SetIterator",
-    "SharedArrayBufferConstructor",
-    "StringConstructor",
-    "StringIterator",
-    "SuppressedErrorConstructor",
-    "SymbolConstructor",
-    "SyntaxErrorConstructor",
-    "TemplateStringsArray",
-    "Temporal",
-    "ThisParameterType",
-    "ThisType",
-    "TypeErrorConstructor",
-    "TypedPropertyDescriptor",
-    "URIErrorConstructor",
-    "Uint16ArrayConstructor",
-    "Uint32ArrayConstructor",
-    "Uint8ArrayConstructor",
-    "Uint8ClampedArrayConstructor",
-    "Uncapitalize",
-    "Uppercase",
-    "WeakKey",
-    "WeakKeyTypes",
-    "WeakMapConstructor",
-    "WeakRefConstructor",
-    "WeakSetConstructor",
-];
-
-/// What ESLint finds under a name: a declaration of the file, or a global without one.
-#[derive(Clone, Copy, PartialEq, Eq)]
-enum Variable {
-    Declared(SymbolId),
-    Implicit,
-}
-
-impl Variable {
-    fn symbol(self) -> Option<SymbolId> {
-        match self {
-            Self::Declared(symbol_id) => Some(symbol_id),
-            Self::Implicit => None,
-        }
-    }
-}
-
 /// A component of the file and the variables that hold its props.
 #[derive(Default)]
 struct Component<'a> {
-    props: FxHashMap<SymbolId, &'a str>,
+    props: FxHashMap<VariableIndex, &'a str>,
     /// The first parameter, if it is not destructured.
-    props_object: Option<Variable>,
+    props_object: Option<VariableIndex>,
 }
 
 /// Where a value is passed on.
 #[derive(Clone, Copy)]
 struct Site {
-    scope_id: ScopeId,
     function: Option<NodeId>,
     start: u32,
 }
@@ -249,7 +84,7 @@ struct Site {
 struct Pass<'a, 'b> {
     report: Span,
     from: NodeId,
-    target: Option<Variable>,
+    target: Option<VariableIndex>,
     prop: &'a str,
     value: &'b Expression<'a>,
     site: Site,
@@ -276,7 +111,7 @@ impl Rule for NoPropDrilling {
                     if !is_pascal_case(name) {
                         continue;
                     }
-                    let target = graph.resolve(name, node.scope_id());
+                    let target = graph.resolve(name, node.id());
                     let function = graph.owning_function(node.id());
                     for attribute in &element.attributes {
                         let (report, prop, value) = match attribute {
@@ -298,17 +133,14 @@ impl Rule for NoPropDrilling {
                                 (spread.span, ALL, &spread.argument)
                             }
                         };
-                        let site = Site {
-                            scope_id: node.scope_id(),
-                            function,
-                            start: value.without_parentheses().span().start,
-                        };
+                        let site =
+                            Site { function, start: value.without_parentheses().span().start };
                         passes.push(Pass { report, from, target, prop, value, site });
                     }
                 }
                 AstKind::CallExpression(call) => {
                     let Some(from) = graph.current_component(node.id()) else { continue };
-                    if !graph.is_react_api(&call.callee, "createElement", node.scope_id())
+                    if !graph.is_react_api(&call.callee, "createElement")
                         || call.arguments.len() < 2
                     {
                         continue;
@@ -326,14 +158,11 @@ impl Rule for NoPropDrilling {
                     if !is_pascal_case(&target.name) {
                         continue;
                     }
-                    let target = graph.resolve(&target.name, node.scope_id());
+                    let target = graph.resolve(&target.name, node.id());
                     let function = graph.owning_function(node.id());
                     for (report, prop, value) in entries_of(props) {
-                        let site = Site {
-                            scope_id: node.scope_id(),
-                            function,
-                            start: value.without_parentheses().span().start,
-                        };
+                        let site =
+                            Site { function, start: value.without_parentheses().span().start };
                         passes.push(Pass { report, from, target, prop, value, site });
                     }
                 }
@@ -379,31 +208,14 @@ struct Graph<'a, 'c> {
 }
 
 impl<'a> Graph<'a, '_> {
-    /// `findVariableByName`, with ESLint's own globals.
-    fn resolve(&self, name: &str, scope_id: ScopeId) -> Option<Variable> {
-        if let Some(symbol_id) = find_variable(name, scope_id, self.ctx) {
-            return Some(Variable::Declared(symbol_id));
-        }
-        let scoping = self.ctx.scoping();
-        let implicit = (name == "arguments"
-            && scoping.scope_ancestors(scope_id).any(|scope_id| {
-                let flags = scoping.scope_flags(scope_id);
-                flags.is_function() && !flags.is_arrow()
-            }))
-            || self.is_configured_global(name)
-            || (self.ctx.source_type().is_typescript()
-                && TYPESCRIPT_LIB_NAMES.binary_search(&name).is_ok());
-        implicit.then_some(Variable::Implicit)
+    /// `findVariableByName`, from the scope of a node.
+    fn resolve(&self, name: &str, node: NodeId) -> Option<VariableIndex> {
+        self.ctx.scope_manager().variable_by_name(scope_of(node, self.ctx), name)
     }
 
-    /// A built-in or configured global. `"off"` takes a built-in one away.
-    fn is_configured_global(&self, name: &str) -> bool {
-        if matches!(self.ctx.globals().get(name), Some(GlobalValue::Off)) {
-            return false;
-        }
-        self.ctx.is_global_defined(name)
-            || (self.ctx.source_type().is_commonjs()
-                && matches!(name, "exports" | "global" | "module" | "require"))
+    /// The nodes that define a variable. A global has none.
+    fn definitions(&self, variable: VariableIndex) -> impl Iterator<Item = NodeId> {
+        self.ctx.scope_manager().variables[variable].defs.iter().map(|definition| definition.node)
     }
 
     fn owning_function(&self, node_id: NodeId) -> Option<NodeId> {
@@ -423,86 +235,22 @@ impl<'a> Graph<'a, '_> {
     }
 
     /// Whether a callee is the export `api` of React, by what its name is bound to.
-    fn is_react_api(&self, callee: &Expression<'a>, api: &str, scope_id: ScopeId) -> bool {
+    fn is_react_api(&self, callee: &Expression<'a>, api: &str) -> bool {
         match callee.without_parentheses() {
-            Expression::Identifier(identifier) => {
-                let Some(Variable::Declared(symbol_id)) = self.resolve(&identifier.name, scope_id)
-                else {
-                    return false;
-                };
-                declarations(symbol_id, self.ctx).into_iter().any(|declaration| {
-                    matches!(self.ctx.nodes().kind(declaration), AstKind::ImportSpecifier(specifier)
+            Expression::Identifier(name) => {
+                let Some(variable) = self.resolve(&name.name, name.node_id()) else { return false };
+                self.definitions(variable).any(|definition| {
+                    matches!(self.ctx.nodes().kind(definition), AstKind::ImportSpecifier(specifier)
                         if !matches!(specifier.imported, ModuleExportName::StringLiteral(_))
                             && specifier.imported.name() == api
-                            && self.imports_react(declaration))
+                            && is_imported_from_react(definition, self.ctx))
                 })
             }
             callee => callee.as_member_expression().is_some_and(|member| {
                 member_name(member) == Some(api)
-                    && self.is_react_namespace(member.object(), scope_id)
+                    && is_react_namespace(member.object(), false, self.ctx)
             }),
         }
-    }
-
-    fn imports_react(&self, specifier: NodeId) -> bool {
-        matches!(self.ctx.nodes().parent_kind(specifier), AstKind::ImportDeclaration(import)
-            if import.source.value == "react")
-    }
-
-    fn is_react_namespace(&self, expression: &Expression<'a>, scope_id: ScopeId) -> bool {
-        match expression.without_parentheses() {
-            Expression::CallExpression(call) => self.is_require_of_react(call, scope_id),
-            Expression::Identifier(identifier) => {
-                self.is_react_variable(&identifier.name, scope_id, &mut FxHashSet::default())
-            }
-            _ => false,
-        }
-    }
-
-    /// `require("react")`, where `require` is not a variable of the file.
-    fn is_require_of_react(&self, call: &CallExpression<'a>, scope_id: ScopeId) -> bool {
-        matches!(call.callee.without_parentheses(), Expression::Identifier(callee) if callee.name == "require")
-            && call.arguments.len() == 1
-            && matches!(
-                call.arguments[0].as_expression().map(Expression::without_parentheses),
-                Some(Expression::StringLiteral(source)) if source.value == "react"
-            )
-            && self.resolve("require", scope_id).and_then(Variable::symbol).is_none()
-    }
-
-    fn is_react_variable(
-        &self,
-        name: &str,
-        scope_id: ScopeId,
-        visited: &mut FxHashSet<SymbolId>,
-    ) -> bool {
-        let Some(Variable::Declared(symbol_id)) = self.resolve(name, scope_id) else {
-            return false;
-        };
-        if !visited.insert(symbol_id) {
-            return false;
-        }
-        declarations(symbol_id, self.ctx).into_iter().any(|declaration| {
-            let node = self.ctx.nodes().get_node(declaration);
-            match node.kind() {
-                AstKind::ImportDefaultSpecifier(_) | AstKind::ImportNamespaceSpecifier(_) => {
-                    self.imports_react(declaration)
-                }
-                // Any pattern counts, so a name destructured from React counts as React
-                AstKind::VariableDeclarator(declarator) => {
-                    match declarator.init.as_ref().map(Expression::without_parentheses) {
-                        Some(Expression::CallExpression(call)) => {
-                            self.is_require_of_react(call, node.scope_id())
-                        }
-                        Some(Expression::Identifier(init)) => {
-                            self.is_react_variable(&init.name, node.scope_id(), visited)
-                        }
-                        _ => false,
-                    }
-                }
-                _ => false,
-            }
-        })
     }
 
     /// Whether JSX or `createElement` shows up in an expression, outside nested functions.
@@ -549,13 +297,7 @@ impl<'a> Graph<'a, '_> {
         // The declarator around the function, also behind `memo(...)`
         let declarator = match ctx.nodes().kind(parent_id) {
             AstKind::VariableDeclarator(declarator) => Some((parent_id, declarator, child)),
-            AstKind::CallExpression(call)
-                if self.is_react_api(
-                    &call.callee,
-                    "memo",
-                    ctx.nodes().get_node(parent_id).scope_id(),
-                ) =>
-            {
+            AstKind::CallExpression(call) if self.is_react_api(&call.callee, "memo") => {
                 let (grandparent_id, call_span) = estree_parent(parent_id, ctx);
                 match ctx.nodes().kind(grandparent_id) {
                     AstKind::VariableDeclarator(declarator) => {
@@ -587,16 +329,14 @@ impl<'a> Graph<'a, '_> {
         let Some(definition) = self.component_definition(node_id) else { return };
         let ctx = self.ctx;
         let mut component = Component::default();
-        let (params, scope_id, has_this) = match ctx.nodes().kind(node_id) {
-            AstKind::Function(function) => {
-                (&function.params, function.scope_id.get(), function.this_param.is_some())
-            }
-            AstKind::ArrowFunctionExpression(arrow) => (&arrow.params, arrow.scope_id.get(), false),
+        let (params, has_this) = match ctx.nodes().kind(node_id) {
+            AstKind::Function(function) => (&function.params, function.this_param.is_some()),
+            AstKind::ArrowFunctionExpression(arrow) => (&arrow.params, false),
             _ => return,
         };
         // ESTree counts `this` as the first parameter, and it declares no variable
-        if let (false, Some(first), Some(scope_id)) = (has_this, params.items.first(), scope_id) {
-            let resolve = |name: &str| self.resolve(name, scope_id);
+        if let (false, Some(first)) = (has_this, params.items.first()) {
+            let resolve = |name: &str| self.resolve(name, node_id);
             match &first.pattern {
                 BindingPattern::BindingIdentifier(identifier) => {
                     component.props_object = resolve(&identifier.name);
@@ -604,16 +344,16 @@ impl<'a> Graph<'a, '_> {
                 BindingPattern::ObjectPattern(pattern) => {
                     if let Some(rest) = &pattern.rest
                         && let BindingPattern::BindingIdentifier(rest) = &rest.argument
-                        && let Some(symbol_id) = resolve(&rest.name).and_then(Variable::symbol)
+                        && let Some(variable) = resolve(&rest.name)
                     {
-                        component.props.insert(symbol_id, ALL);
+                        component.props.insert(variable, ALL);
                     }
                     for property in &pattern.properties {
                         let Some(prop) = written_key(&property.key) else { continue };
                         if let Some(local) = local_name(&property.value)
-                            && let Some(symbol_id) = resolve(local).and_then(Variable::symbol)
+                            && let Some(variable) = resolve(local)
                         {
-                            component.props.insert(symbol_id, prop);
+                            component.props.insert(variable, prop);
                         }
                     }
                 }
@@ -631,17 +371,12 @@ impl<'a> Graph<'a, '_> {
         if self.owning_function(node_id) != Some(owner) {
             return;
         }
-        let scope_id = self.ctx.nodes().get_node(node_id).scope_id();
-        let site = Site {
-            scope_id,
-            function: Some(owner),
-            start: init.without_parentheses().span().start,
-        };
+        let site = Site { function: Some(owner), start: init.without_parentheses().span().start };
         let Some(source) = self.source_prop(init, &self.components[&owner], site) else { return };
         let mut aliases = Vec::new();
         let mut add = |local: &str, prop| {
-            if let Some(symbol_id) = self.resolve(local, scope_id).and_then(Variable::symbol) {
-                aliases.push((symbol_id, prop));
+            if let Some(variable) = self.resolve(local, node_id) {
+                aliases.push((variable, prop));
             }
         };
         match &declarator.id {
@@ -672,27 +407,39 @@ impl<'a> Graph<'a, '_> {
         }
     }
 
+    /// The references to a variable that come before the site, in the same function.
+    fn references_before(
+        &self,
+        variable: Option<VariableIndex>,
+        site: Site,
+    ) -> impl Iterator<Item = &Reference<'a>> {
+        variable
+            .into_iter()
+            .flat_map(|variable| {
+                references(&self.ctx.scope_manager().variables[variable], self.ctx)
+            })
+            .filter(move |reference| {
+                reference.identifier.span.start < site.start
+                    && self.owning_function(reference.identifier.node) == site.function
+            })
+    }
+
     /// Whether the variable is assigned before the site, in the same function.
-    fn written_before(&self, variable: Option<Variable>, site: Site) -> bool {
-        let Some(Variable::Declared(symbol_id)) = variable else { return false };
-        self.ctx.scoping().get_resolved_references(symbol_id).any(|reference| {
-            let node_id = reference.node_id();
-            reference.is_write()
-                && self.ctx.nodes().kind(node_id).span().start < site.start
-                && self.owning_function(node_id) == site.function
-        })
+    fn written_before(&self, variable: Option<VariableIndex>, site: Site) -> bool {
+        self.references_before(variable, site)
+            .any(|reference| reference.is_write && !reference.is_init)
     }
 
     /// Whether `object.prop` is assigned, updated or deleted before the site.
-    fn member_written_before(&self, variable: Option<Variable>, prop: &str, site: Site) -> bool {
-        let Some(Variable::Declared(symbol_id)) = variable else { return false };
-        self.ctx.scoping().get_resolved_references(symbol_id).any(|reference| {
-            let node_id = reference.node_id();
-            self.ctx.nodes().kind(node_id).span().start < site.start
-                && self.owning_function(node_id) == site.function
-                && self
-                    .mutated_prop(node_id)
-                    .is_some_and(|mutated| prop == ALL || mutated == ALL || mutated == prop)
+    fn member_written_before(
+        &self,
+        variable: Option<VariableIndex>,
+        prop: &str,
+        site: Site,
+    ) -> bool {
+        self.references_before(variable, site).any(|reference| {
+            self.mutated_prop(reference.identifier.node)
+                .is_some_and(|mutated| prop == ALL || mutated == ALL || mutated == prop)
         })
     }
 
@@ -744,25 +491,23 @@ impl<'a> Graph<'a, '_> {
     ) -> Option<&'a str> {
         let expression = expression.without_parentheses();
         if let Expression::Identifier(identifier) = expression {
-            let variable = self.resolve(&identifier.name, site.scope_id);
+            let variable = self.resolve(&identifier.name, identifier.node_id());
             if self.written_before(variable, site) {
                 return None;
             }
             if variable == component.props_object {
                 return (!self.member_written_before(variable, ALL, site)).then_some(ALL);
             }
-            return component.props.get(&variable?.symbol()?).copied();
+            return component.props.get(&variable?).copied();
         }
         let member = expression.as_member_expression()?;
         let variable = match member.object().without_parentheses() {
-            Expression::Identifier(object) => self.resolve(&object.name, site.scope_id),
+            Expression::Identifier(object) => self.resolve(&object.name, object.node_id()),
             _ => None,
         };
         let name = member_name(member);
         // `prop.name` where `prop` is a destructured object
-        if variable
-            .and_then(Variable::symbol)
-            .is_some_and(|symbol_id| component.props.contains_key(&symbol_id))
+        if variable.is_some_and(|variable| component.props.contains_key(&variable))
             && self.member_written_before(variable, name.unwrap_or(ALL), site)
         {
             return None;
@@ -778,18 +523,10 @@ impl<'a> Graph<'a, '_> {
     }
 
     /// The component that an element name means, by the declarations of its variable.
-    fn target_of(&self, variable: Option<Variable>) -> Option<NodeId> {
-        let symbol_id = variable?.symbol()?;
-        declarations(symbol_id, self.ctx).into_iter().find_map(|declaration| {
-            // A parameter is defined by its function, so it can resolve to that component
-            let definition = match self.ctx.nodes().kind(declaration) {
-                AstKind::FormalParameter(_) | AstKind::FormalParameterRest(_) => {
-                    self.owning_function(declaration)?
-                }
-                _ => declaration,
-            };
-            self.by_definition.get(&definition).copied()
-        })
+    fn target_of(&self, variable: Option<VariableIndex>) -> Option<NodeId> {
+        // A parameter is defined by its function, so it can resolve to that component
+        self.definitions(variable?)
+            .find_map(|definition| self.by_definition.get(&definition).copied())
     }
 
     /// Follows each passed value from component to component and reports the second level.
@@ -874,8 +611,7 @@ impl<'a> Visit<'a> for ElementFinder<'a, '_, '_> {
     }
 
     fn visit_call_expression(&mut self, call: &CallExpression<'a>) {
-        let scope_id = self.graph.ctx.nodes().get_node(call.node_id.get()).scope_id();
-        if self.graph.is_react_api(&call.callee, "createElement", scope_id) {
+        if self.graph.is_react_api(&call.callee, "createElement") {
             self.found = true;
         } else {
             walk::walk_call_expression(self, call);

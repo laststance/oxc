@@ -9,9 +9,11 @@ use super::browser_security_navigation::{
     Seen, is_steerable_access, is_steerable_call, resolve_bound_initializer, static_key,
 };
 use super::{
-    browser_security::{Member, estree_ancestors, identifier_name, static_string},
-    browser_security_scope::{is_unshadowed_global, module_binding, variable_of},
+    browser_security::{Member, estree_ancestors, static_string},
+    browser_security_scope::module_binding,
+    estree_nodes::identifier_name,
     scope_manager::{Definition, DefinitionKind},
+    variables::{is_unshadowed_global, variable_of},
 };
 
 use crate::context::LintContext;

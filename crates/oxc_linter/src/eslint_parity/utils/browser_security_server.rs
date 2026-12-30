@@ -9,12 +9,11 @@ use oxc_ast::ast::*;
 use oxc_span::{GetSpan, Span};
 
 use super::{
-    browser_security::{Member, identifier_name},
-    browser_security_scope::{
-        find_variable, initializer_of, is_module_binding, is_undeclared, resolve_initializer,
-        scope_of,
-    },
+    browser_security::Member,
+    browser_security_scope::{is_module_binding, resolve_initializer},
+    estree_nodes::identifier_name,
     scope_manager::ScopeIndex,
+    variables::{find_variable, initializer_of, is_undeclared, scope_of},
 };
 
 use crate::context::LintContext;

@@ -44,14 +44,12 @@ impl Rule for CsfComponent {
     fn run<'a>(&self, node: &AstNode<'a>, ctx: &LintContext<'a>) {
         match node.kind() {
             AstKind::ExportDefaultDeclaration(export) => {
-                if let Some(meta) = meta_object(export, node.scope_id(), ctx) {
+                if let Some(meta) = meta_object(export, ctx) {
                     check(meta, export.span, ctx);
                 }
             }
             AstKind::CallExpression(call) => {
-                if let Some(FactoryMeta::Meta(Some(meta))) =
-                    factory_meta(call, node.scope_id(), ctx)
-                {
+                if let Some(FactoryMeta::Meta(Some(meta))) = factory_meta(call, ctx) {
                     check(meta, call.span, ctx);
                 }
             }

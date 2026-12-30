@@ -3,13 +3,12 @@ use rustc_hash::FxHashSet;
 use oxc_ast::{
     AstKind,
     ast::{
-        BindingPattern, CallExpression, Expression, ImportDeclarationSpecifier, ModuleExportName,
-        PropertyKey, TSModuleReference, TSTypeName,
+        BindingPattern, Expression, ImportDeclarationSpecifier, ModuleExportName, PropertyKey,
+        TSTypeName,
     },
 };
 use oxc_diagnostics::OxcDiagnostic;
 use oxc_macros::declare_oxc_lint;
-use oxc_semantic::{ScopeId, SymbolId};
 use oxc_span::Span;
 
 use crate::{
@@ -17,7 +16,7 @@ use crate::{
     context::LintContext,
     eslint_parity::utils::{
         estree_nodes::is_heritage_member,
-        laststance_react_next::{declarations, find_variable},
+        laststance_react_next::{is_react_namespace, is_react_variable},
     },
     rule::Rule,
 };
@@ -77,14 +76,14 @@ impl Rule for NoReactContext {
             }
             AstKind::StaticMemberExpression(member)
                 if is_context_api(&member.property.name)
-                    && is_react(&member.object, node.scope_id(), ctx) =>
+                    && is_react_namespace(&member.object, true, ctx) =>
             {
                 report(&member.property.name, member.span, ctx);
             }
             AstKind::ComputedMemberExpression(member) => {
                 if let Expression::StringLiteral(property) = member.expression.without_parentheses()
                     && let Some(name) = property.value.as_str().filter(|name| is_context_api(name))
-                    && is_react(&member.object, node.scope_id(), ctx)
+                    && is_react_namespace(&member.object, true, ctx)
                 {
                     report(name, member.span, ctx);
                 }
@@ -96,8 +95,9 @@ impl Rule for NoReactContext {
                 if let TSTypeName::IdentifierReference(object) = &name.left
                     && is_react_variable(
                         &object.name,
-                        node.scope_id(),
-                        &mut Default::default(),
+                        node.id(),
+                        true,
+                        &mut FxHashSet::default(),
                         ctx,
                     )
                 {
@@ -107,7 +107,7 @@ impl Rule for NoReactContext {
             AstKind::VariableDeclarator(declarator) => {
                 let BindingPattern::ObjectPattern(pattern) = &declarator.id else { return };
                 let Some(init) = &declarator.init else { return };
-                if !is_react(init, node.scope_id(), ctx) {
+                if !is_react_namespace(init, true, ctx) {
                     return;
                 }
                 for property in &pattern.properties {
@@ -127,75 +127,6 @@ impl Rule for NoReactContext {
             _ => {}
         }
     }
-}
-
-/// `isReactNamespaceExpression`: `require("react")` or a variable that holds React.
-fn is_react<'a>(expression: &Expression<'a>, scope_id: ScopeId, ctx: &LintContext<'a>) -> bool {
-    match expression.without_parentheses() {
-        Expression::CallExpression(call) => is_require_of_react(call, scope_id, ctx),
-        Expression::Identifier(identifier) => {
-            is_react_variable(&identifier.name, scope_id, &mut FxHashSet::default(), ctx)
-        }
-        _ => false,
-    }
-}
-
-/// `require("react")`, where `require` is not a variable of the file.
-fn is_require_of_react(
-    call: &CallExpression<'_>,
-    scope_id: ScopeId,
-    ctx: &LintContext<'_>,
-) -> bool {
-    matches!(call.callee.without_parentheses(), Expression::Identifier(callee) if callee.name == "require")
-        && find_variable("require", scope_id, ctx).is_none()
-        && call.arguments.len() == 1
-        && matches!(
-            call.arguments[0].as_expression().map(Expression::without_parentheses),
-            Some(Expression::StringLiteral(source)) if source.value == "react"
-        )
-}
-
-/// `isReactNamespaceIdentifier`: any declaration of the variable may bind React to it.
-///
-/// The original also accepts an undeclared global `React`, but its test can never pass: ESLint
-/// knows such a global only as a variable, which then has no declaration.
-fn is_react_variable(
-    name: &str,
-    scope_id: ScopeId,
-    visited: &mut FxHashSet<SymbolId>,
-    ctx: &LintContext<'_>,
-) -> bool {
-    let Some(symbol_id) = find_variable(name, scope_id, ctx) else { return false };
-    if !visited.insert(symbol_id) {
-        return false;
-    }
-    declarations(symbol_id, ctx).into_iter().any(|declaration| {
-        let node = ctx.nodes().get_node(declaration);
-        match node.kind() {
-            AstKind::ImportDefaultSpecifier(_) | AstKind::ImportNamespaceSpecifier(_) => {
-                matches!(ctx.nodes().parent_kind(declaration), AstKind::ImportDeclaration(import) if import.source.value == "react")
-            }
-            AstKind::TSImportEqualsDeclaration(import) => matches!(
-                &import.module_reference,
-                TSModuleReference::ExternalModuleReference(module) if module.expression.value == "react"
-            ),
-            AstKind::VariableDeclarator(declarator) => {
-                if declarator.id.get_binding_identifier().is_none() {
-                    return false;
-                }
-                match declarator.init.as_ref().map(Expression::without_parentheses) {
-                    Some(Expression::CallExpression(call)) => {
-                        is_require_of_react(call, node.scope_id(), ctx)
-                    }
-                    Some(Expression::Identifier(init)) => {
-                        is_react_variable(&init.name, node.scope_id(), visited, ctx)
-                    }
-                    _ => false,
-                }
-            }
-            _ => false,
-        }
-    })
 }
 
 fn report(api: &str, span: Span, ctx: &LintContext<'_>) {

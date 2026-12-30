@@ -34,3 +34,4 @@ pub mod scope_manager;
 pub mod sort_keys_custom_order;
 pub mod static_value;
 pub mod storybook;
+pub mod variables;

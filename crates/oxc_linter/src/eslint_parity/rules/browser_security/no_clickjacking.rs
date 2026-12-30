@@ -17,9 +17,10 @@ use crate::{
         utils::{
             browser_security::{Member, MemberKey, es_parent, identifier, key_name},
             browser_security_csp::{is_fetch_directive_name, parse_policy},
-            browser_security_scope::{references, resolve_initializer, table_element},
+            browser_security_scope::{resolve_initializer, table_element},
             browser_security_sinks::is_input_safe,
             js_text::{js_text, js_trim, literal_value},
+            variables::references,
         },
     },
     rule::{DefaultRuleConfig, Rule},

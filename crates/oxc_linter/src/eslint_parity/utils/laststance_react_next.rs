@@ -13,17 +13,23 @@ use oxc_ast::{
         ImportDeclaration, ImportDeclarationSpecifier, JSXAttributeItem, JSXAttributeName,
         JSXAttributeValue, JSXElementName, JSXOpeningElement, MemberExpression, ModuleExportName,
         ObjectExpression, ObjectMethodKind, ObjectPattern, ObjectPropertyKind, PropertyKey,
-        SimpleAssignmentTarget, Statement, StaticMemberExpression, VariableDeclarator,
+        SimpleAssignmentTarget, Statement, StaticMemberExpression, TSModuleReference,
+        VariableDeclarator,
     },
 };
-use oxc_semantic::{NodeId, ScopeId, SymbolId};
+use oxc_semantic::NodeId;
 use oxc_span::{GetSpan, Span};
 
 use crate::{
     context::LintContext,
     eslint_parity::{
         source_code::is_whitespace,
-        utils::js_text::{js_text, jsx_attribute_text},
+        utils::{
+            estree_nodes::identifier_name,
+            js_text::{js_text, jsx_attribute_text},
+            scope_manager::{DefinitionKind, ScopeIndex, ScopeKind, VariableIndex},
+            variables::{find_variable, is_undeclared, scope_of},
+        },
     },
 };
 
@@ -270,11 +276,6 @@ pub fn function_id<'a>(node_id: NodeId, ctx: &LintContext<'a>) -> Option<Functio
     }
 }
 
-/// `isComponentNameLoose`: the name matches `/^_?[A-Z]/`.
-pub fn is_component_name_loose(name: &str) -> bool {
-    name.strip_prefix('_').unwrap_or(name).starts_with(|char: char| char.is_ascii_uppercase())
-}
-
 /// A `settings['react-x']` entry, if it is a string with more than whitespace.
 ///
 /// Rules read `version` and `polymorphicPropName` through it.
@@ -301,44 +302,16 @@ pub fn is_react_19_or_later(ctx: &LintContext<'_>) -> bool {
     end > 0 && digits[..end].parse::<u64>().map_or(true, |major| major >= 19)
 }
 
-/// `findVariableByName`: the nearest binding of `name`, seen from a scope.
-pub fn find_variable(name: &str, scope_id: ScopeId, ctx: &LintContext<'_>) -> Option<SymbolId> {
-    let scoping = ctx.scoping();
-    for scope_id in scoping.scope_ancestors(scope_id) {
-        if let Some(symbol_id) = scoping.get_binding(scope_id, name.into()) {
-            return Some(symbol_id);
-        }
-        // Every function that is not an arrow has its own `arguments`
-        let flags = scoping.scope_flags(scope_id);
-        if name == "arguments" && flags.is_function() && !flags.is_arrow() {
-            return None;
-        }
-    }
-    None
-}
-
-/// The nodes that declare a variable, in source order. ESLint calls them `variable.defs`.
-pub fn declarations(symbol_id: SymbolId, ctx: &LintContext<'_>) -> Vec<NodeId> {
-    let scoping = ctx.scoping();
-    let mut all = scoping.symbol_redeclarations(symbol_id).to_vec();
-    if all.is_empty() {
-        return vec![scoping.symbol_declaration(symbol_id)];
-    }
-    all.sort_by_key(|redeclaration| redeclaration.span.start);
-    all.into_iter().map(|redeclaration| redeclaration.declaration).collect()
-}
-
 /// The object literal that a variable starts with, the way `getVariableDefinitionNode` finds it.
 ///
 /// Only the first declaration counts. A destructured name resolves to the whole initializer.
 fn object_of_variable<'a>(
     name: &str,
-    scope_id: ScopeId,
+    scope: ScopeIndex,
     ctx: &LintContext<'a>,
 ) -> Option<&'a ObjectExpression<'a>> {
-    let symbol_id = find_variable(name, scope_id, ctx)?;
-    let declaration = *declarations(symbol_id, ctx).first()?;
-    let AstKind::VariableDeclarator(declarator) = ctx.nodes().kind(declaration) else {
+    let definition = find_variable(name, scope, ctx)?.defs.first()?;
+    let AstKind::VariableDeclarator(declarator) = ctx.nodes().kind(definition.node) else {
         return None;
     };
     match declarator.init.as_ref()?.without_parentheses() {
@@ -360,7 +333,7 @@ fn is_key_named(key: &PropertyKey<'_>, name: &str) -> bool {
 fn has_property<'a>(
     name: &str,
     object: &ObjectExpression<'a>,
-    scope_id: ScopeId,
+    scope: ScopeIndex,
     seen: &mut FxHashSet<&'a str>,
     ctx: &LintContext<'a>,
 ) -> bool {
@@ -370,10 +343,10 @@ fn has_property<'a>(
         ObjectPropertyKind::SpreadProperty(spread) => match spread.argument.without_parentheses() {
             Expression::Identifier(argument) => {
                 seen.insert(argument.name.as_str())
-                    && object_of_variable(&argument.name, scope_id, ctx)
-                        .is_some_and(|object| has_property(name, object, scope_id, seen, ctx))
+                    && object_of_variable(&argument.name, scope, ctx)
+                        .is_some_and(|object| has_property(name, object, scope, seen, ctx))
             }
-            Expression::ObjectExpression(object) => has_property(name, object, scope_id, seen, ctx),
+            Expression::ObjectExpression(object) => has_property(name, object, scope, seen, ctx),
             _ => false,
         },
     })
@@ -383,11 +356,11 @@ fn has_property<'a>(
 ///
 /// Spreads count if they spread an object literal or a variable that starts with one.
 ///
-/// @param `scope_id` - Scope of the element, where spread variables are looked up.
+/// @param `scope` - Scope of the element, where spread variables are looked up.
 pub fn find_jsx_attribute<'a, 'b>(
     element: &'b JSXOpeningElement<'a>,
     name: &str,
-    scope_id: ScopeId,
+    scope: ScopeIndex,
     ctx: &LintContext<'a>,
 ) -> Option<&'b JSXAttributeItem<'a>> {
     element.attributes.iter().rev().find(|attribute| match attribute {
@@ -398,12 +371,12 @@ pub fn find_jsx_attribute<'a, 'b>(
             let object = match spread.argument.without_parentheses() {
                 Expression::ObjectExpression(object) => Some(&**object),
                 Expression::Identifier(argument) => {
-                    object_of_variable(&argument.name, scope_id, ctx)
+                    object_of_variable(&argument.name, scope, ctx)
                 }
                 _ => None,
             };
             object.is_some_and(|object| {
-                has_property(name, object, scope_id, &mut FxHashSet::default(), ctx)
+                has_property(name, object, scope, &mut FxHashSet::default(), ctx)
             })
         }
     })
@@ -565,13 +538,6 @@ fn written_property<'a>(member: &MemberExpression<'a>) -> Option<&'a str> {
     }
 }
 
-fn identifier_name<'a>(expression: &Expression<'a>) -> Option<&'a str> {
-    match expression.without_parentheses() {
-        Expression::Identifier(identifier) => Some(identifier.name.as_str()),
-        _ => None,
-    }
-}
-
 /// `require("react")`, whatever `require` is.
 fn is_require_call(call: &CallExpression<'_>) -> bool {
     identifier_name(&call.callee) == Some("require")
@@ -580,6 +546,81 @@ fn is_require_call(call: &CallExpression<'_>) -> bool {
             call.arguments[0].as_expression().map(Expression::without_parentheses),
             Some(Expression::StringLiteral(source)) if source.value == "react"
         )
+}
+
+/// Whether an expression is the React namespace: `require("react")` or a variable that holds it.
+///
+/// `no-react-context` and `no-prop-drilling` call it.
+///
+/// @param is_strict - `no-react-context` also takes `import x = require("react")`, but no name that a
+/// pattern takes out of React.
+pub fn is_react_namespace<'a>(
+    expression: &Expression<'a>,
+    is_strict: bool,
+    ctx: &LintContext<'a>,
+) -> bool {
+    is_react_value(expression, is_strict, &mut FxHashSet::default(), ctx)
+}
+
+fn is_react_value<'a>(
+    expression: &Expression<'a>,
+    is_strict: bool,
+    visited: &mut FxHashSet<VariableIndex>,
+    ctx: &LintContext<'a>,
+) -> bool {
+    match expression.without_parentheses() {
+        Expression::CallExpression(call) => {
+            // The file may have a `require` of its own
+            is_require_call(call) && is_undeclared("require", scope_of(call.node_id(), ctx), ctx)
+        }
+        Expression::Identifier(name) => {
+            is_react_variable(&name.name, name.node_id(), is_strict, visited, ctx)
+        }
+        _ => false,
+    }
+}
+
+/// `isReactNamespaceIdentifier`: any declaration of the variable may bind React to it.
+///
+/// The originals also accept an undeclared global `React`, but that test can never pass: ESLint
+/// knows such a global only as a variable, which then has no declaration.
+pub fn is_react_variable<'a>(
+    name: &str,
+    node: NodeId,
+    is_strict: bool,
+    visited: &mut FxHashSet<VariableIndex>,
+    ctx: &LintContext<'a>,
+) -> bool {
+    let scopes = ctx.scope_manager();
+    let Some(variable) = scopes.variable_by_name(scope_of(node, ctx), name) else { return false };
+    visited.insert(variable)
+        && scopes.variables[variable].defs.iter().any(|definition| {
+            match ctx.nodes().kind(definition.node) {
+                AstKind::ImportDefaultSpecifier(_) | AstKind::ImportNamespaceSpecifier(_) => {
+                    is_imported_from_react(definition.node, ctx)
+                }
+                AstKind::TSImportEqualsDeclaration(import) => {
+                    is_strict
+                        && matches!(&import.module_reference,
+                            TSModuleReference::ExternalModuleReference(module)
+                                if module.expression.value == "react")
+                }
+                AstKind::VariableDeclarator(declarator) => {
+                    (!is_strict || declarator.id.is_binding_identifier())
+                        && declarator
+                            .init
+                            .as_ref()
+                            .is_some_and(|init| is_react_value(init, is_strict, visited, ctx))
+                }
+                _ => false,
+            }
+        })
+}
+
+/// Whether an import specifier takes something from `react`.
+pub fn is_imported_from_react(specifier: NodeId, ctx: &LintContext<'_>) -> bool {
+    matches!(ctx.nodes().parent_kind(specifier), AstKind::ImportDeclaration(import)
+        if import.source.value == "react")
 }
 
 /// The names in a file that stand for React and some of its functions.
@@ -734,14 +775,13 @@ impl<'a> ReactNames<'a> {
     fn is_unstable_variable(
         &self,
         name: &str,
-        scope_id: ScopeId,
+        scope: ScopeIndex,
         kind: StableKind,
         ctx: &LintContext<'a>,
     ) -> bool {
-        let Some(symbol_id) = find_variable(name, scope_id, ctx) else { return false };
-        let declarations = declarations(symbol_id, ctx);
+        let Some(variable) = find_variable(name, scope, ctx) else { return false };
         let initializers = || {
-            declarations.iter().filter_map(|declaration| match ctx.nodes().kind(*declaration) {
+            variable.defs.iter().filter_map(|definition| match ctx.nodes().kind(definition.node) {
                 AstKind::VariableDeclarator(declarator) => declarator.init.as_ref(),
                 _ => None,
             })
@@ -751,16 +791,16 @@ impl<'a> ReactNames<'a> {
         ) {
             return false;
         }
-        // Module and global variables live as long as the file. CommonJS wraps it in a function
-        if ctx.scoping().symbol_scope_id(symbol_id) == ctx.scoping().root_scope_id()
-            && !ctx.source_type().is_commonjs()
-        {
+        // Module and global variables live as long as the file
+        let kind_of_scope = ctx.scope_manager().scopes[variable.scope].kind;
+        if matches!(kind_of_scope, ScopeKind::Module | ScopeKind::Global) {
             return false;
         }
         if kind == StableKind::Function
-            && declarations
+            && variable
+                .defs
                 .iter()
-                .any(|declaration| matches!(ctx.nodes().kind(*declaration), AstKind::Function(_)))
+                .any(|definition| definition.kind == DefinitionKind::FunctionName)
         {
             return true;
         }
@@ -791,7 +831,7 @@ pub fn find_unstable_props<'a>(
     // Reports a value written in place, or a local variable that holds one
     let check = |names: &ReactNames<'a>,
                  value: &Expression<'a>,
-                 scope_id: ScopeId,
+                 scope: ScopeIndex,
                  component: &'a str,
                  prop: &'a str,
                  span: Span,
@@ -800,7 +840,7 @@ pub fn find_unstable_props<'a>(
         let variable = match &value {
             value if kind.is_inline(value) => None,
             Normalized::Expression(Expression::Identifier(identifier))
-                if names.is_unstable_variable(&identifier.name, scope_id, kind, ctx) =>
+                if names.is_unstable_variable(&identifier.name, scope, kind, ctx) =>
             {
                 Some(identifier.name.as_str())
             }
@@ -851,7 +891,7 @@ pub fn find_unstable_props<'a>(
                         check(
                             &names,
                             value,
-                            node.scope_id(),
+                            scope_of(node.id(), ctx),
                             component,
                             prop,
                             container.span,
@@ -884,7 +924,7 @@ pub fn find_unstable_props<'a>(
                             check(
                                 &names,
                                 &property.value,
-                                node.scope_id(),
+                                scope_of(node.id(), ctx),
                                 component,
                                 prop,
                                 span,

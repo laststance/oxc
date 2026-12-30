@@ -1,14 +1,11 @@
 //! Elements, attributes and children for the parity rules of `@eslint-react/eslint-plugin`, ported
 //! from its package `jsx`.
 
-use std::borrow::Cow;
-
 use oxc_ast::{
     AstKind,
     ast::{
-        CallExpression, Expression, JSXAttribute, JSXAttributeItem, JSXAttributeName,
-        JSXAttributeValue, JSXChild, JSXElement, JSXElementName, JSXExpression, JSXText,
-        ObjectPropertyKind, PropertyKey,
+        CallExpression, Expression, JSXAttribute, JSXAttributeItem, JSXAttributeValue, JSXChild,
+        JSXElement, JSXElementName, JSXExpression, JSXText, ObjectPropertyKind, PropertyKey,
     },
 };
 use oxc_span::{GetSpan, Span};
@@ -18,7 +15,10 @@ use super::{
     js_text::{jsx_attribute_text, jsx_child_text},
     static_value::{Value, static_value},
 };
-use crate::{context::LintContext, eslint_parity::source_code::is_whitespace};
+use crate::{
+    context::LintContext,
+    eslint_parity::{source_code::is_whitespace, utils::estree_nodes::attribute_name},
+};
 
 /// The name of an element as ESTree's `JSXIdentifier`, or `None` for `a:b` and `a.b`.
 pub fn jsx_identifier<'a>(name: &JSXElementName<'a>) -> Option<&'a str> {
@@ -38,16 +38,6 @@ pub fn is_host_element(element: &JSXElement) -> bool {
         _ => jsx_identifier(name),
     };
     name.is_some_and(|name| name.starts_with(|char: char| char.is_ascii_lowercase()))
-}
-
-/// The name of an attribute, with its namespace. `find_attribute` compares it.
-pub fn attribute_name<'a>(name: &JSXAttributeName<'a>) -> Cow<'a, str> {
-    match name {
-        JSXAttributeName::Identifier(name) => Cow::Borrowed(name.name.as_str()),
-        JSXAttributeName::NamespacedName(name) => {
-            Cow::Owned(format!("{}:{}", name.namespace.name, name.name.name))
-        }
-    }
 }
 
 /// The attributes of an element that are not spreads.

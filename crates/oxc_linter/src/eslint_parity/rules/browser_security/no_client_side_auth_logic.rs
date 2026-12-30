@@ -14,9 +14,10 @@ use crate::{
     AstNode,
     context::LintContext,
     eslint_parity::utils::{
-        browser_security::{Member, global_object, identifier_name},
+        browser_security::{Member, global_object},
         browser_security_scope::{resolve_initializer, resolve_string_key},
         browser_security_sensitive::name_has_any_word,
+        estree_nodes::identifier_name,
     },
     rule::{DefaultRuleConfig, Rule},
 };

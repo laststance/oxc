@@ -12,8 +12,9 @@ use oxc_span::{GetSpan, Span};
 use crate::{
     context::LintContext,
     eslint_parity::utils::{
-        browser_security::{Member, identifier_name, key_name},
+        browser_security::{Member, key_name},
         browser_security_scope::{module_binding, resolve_initializer},
+        estree_nodes::identifier_name,
         js_text::{js_text, literal_value},
     },
     rule::Rule,

@@ -19,8 +19,8 @@ use crate::{
     context::LintContext,
     eslint_parity::utils::{
         browser_security::{Member, MemberKey, estree_ancestors},
-        browser_security_scope::{find_variable, initializer_of, scope_of},
         browser_security_sensitive::is_analytics_call,
+        variables::{find_variable, initializer_of, scope_of},
     },
     rule::{DefaultRuleConfig, Rule},
 };

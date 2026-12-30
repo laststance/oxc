@@ -6,13 +6,17 @@ use oxc_ast::{
 };
 use oxc_diagnostics::OxcDiagnostic;
 use oxc_macros::declare_oxc_lint;
-use oxc_span::{GetSpan, Span};
+use oxc_span::Span;
 
 use crate::{
     context::LintContext,
-    eslint_parity::utils::storybook::{
-        FactoryMeta, NonStoryExports, factory_meta, factory_story_call, is_identifier_name,
-        meta_object, unwrap_expression,
+    eslint_parity::utils::{
+        scope_manager::ScopeKind,
+        storybook::{
+            FactoryMeta, NonStoryExports, factory_meta, factory_story_call, is_identifier_name,
+            meta_object, unwrap_expression,
+        },
+        variables::{find_variable, references},
     },
     fixer::{RuleFix, RuleFixer},
     rule::Rule,
@@ -61,14 +65,12 @@ impl Rule for PreferPascalCase {
                     has_stories_of |= is_identifier_name(&specifier.imported, "storiesOf");
                 }
                 AstKind::ExportDefaultDeclaration(export) => {
-                    if let Some(meta) = meta_object(export, node.scope_id(), ctx) {
+                    if let Some(meta) = meta_object(export, ctx) {
                         filters = NonStoryExports::from_meta(meta);
                     }
                 }
                 AstKind::CallExpression(call) => {
-                    if let Some(FactoryMeta::Meta(object)) =
-                        factory_meta(call, node.scope_id(), ctx)
-                    {
+                    if let Some(FactoryMeta::Meta(object)) = factory_meta(call, ctx) {
                         is_factory = true;
                         if let Some(object) = object {
                             filters = NonStoryExports::from_meta(object);
@@ -141,10 +143,13 @@ fn rename<'a>(
     let mut fix = fixer.new_fix_with_capacity(1);
     fix.push(fixer.replace(id_span, format!("{pascal}{suffix}")));
     // The module scope, even for an export in a namespace
-    let scoping = ctx.scoping();
-    if let Some(symbol) = scoping.find_binding(scoping.root_scope_id(), name.into()) {
-        for reference in scoping.get_resolved_references(symbol) {
-            let span = ctx.nodes().kind(reference.node_id()).span();
+    let scopes = ctx.scope_manager();
+    let module = scopes.scopes.iter_enumerated().find(|(_, scope)| scope.kind == ScopeKind::Module);
+    if let Some((module, _)) = module
+        && let Some(variable) = find_variable(name, module, ctx)
+    {
+        for reference in references(variable, ctx).filter(|reference| !reference.is_init) {
+            let span = reference.identifier.span;
             // The original crashes on a type annotation that refers to its own variable
             if span.start >= id_span.end || span.end <= id_span.start {
                 fix.push(fixer.replace(span, pascal.clone()));

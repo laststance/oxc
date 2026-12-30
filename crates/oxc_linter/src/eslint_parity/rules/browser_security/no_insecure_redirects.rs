@@ -22,7 +22,7 @@ use crate::{
                 Seen, is_guarded_destination, is_location_member, is_location_target,
                 is_steerable_url_value, proves_safe_destination, static_key,
             },
-            browser_security_scope::{is_undeclared, scope_of},
+            variables::{is_undeclared, scope_of},
         },
     },
     rule::{DefaultRuleConfig, Rule},

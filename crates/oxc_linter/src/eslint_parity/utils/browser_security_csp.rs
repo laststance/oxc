@@ -11,7 +11,7 @@ use super::{
 };
 use crate::{
     context::LintContext,
-    eslint_parity::{source_code::is_whitespace, utils::browser_security_scope::references},
+    eslint_parity::{source_code::is_whitespace, utils::variables::references},
 };
 
 const CSP_FETCH_DIRECTIVES: [&str; 18] = [
