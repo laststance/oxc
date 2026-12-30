@@ -449,6 +449,9 @@ bitflags! {
         const IS_RECOMMENDED = 1 << 2;
         /// Whether this rule reads tokens. The parser only collects them if such a rule is on.
         const NEEDS_TOKENS = 1 << 3;
+        /// Whether this rule reads TypeScript types. It runs in the type-aware pass, after the
+        /// checker has seen the whole project.
+        const NEEDS_TYPES = 1 << 4;
     }
 }
 
