@@ -151,6 +151,7 @@ pub(crate) mod eslint {
     pub mod no_inline_comments;
     pub mod no_inner_declarations;
     pub mod no_invalid_this;
+    pub mod no_irregular_whitespace;
     pub mod no_iterator;
     pub mod no_label_var;
     pub mod no_labels;
