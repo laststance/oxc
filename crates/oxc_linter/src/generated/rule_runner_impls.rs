@@ -5927,6 +5927,13 @@ impl RuleRunner for crate::eslint_parity::rules::browser_security::no_worker_mes
 }
 
 impl RuleRunner
+    for crate::eslint_parity::rules::browser_security::require_csp_headers::RequireCspHeaders
+{
+    const NODE_TYPES: Option<&AstTypesBitset> = None;
+    const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::RunOnce;
+}
+
+impl RuleRunner
     for crate::eslint_parity::rules::browser_security::require_css_escape::RequireCssEscape
 {
     const NODE_TYPES: Option<&AstTypesBitset> =

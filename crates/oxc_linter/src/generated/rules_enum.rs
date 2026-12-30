@@ -26,6 +26,7 @@ pub use crate::eslint_parity::rules::browser_security::no_unsafe_inline_csp::NoU
 pub use crate::eslint_parity::rules::browser_security::no_websocket_eval::NoWebsocketEval as EslintParityBrowserSecurityNoWebsocketEval;
 pub use crate::eslint_parity::rules::browser_security::no_websocket_innerhtml::NoWebsocketInnerhtml as EslintParityBrowserSecurityNoWebsocketInnerhtml;
 pub use crate::eslint_parity::rules::browser_security::no_worker_message_innerhtml::NoWorkerMessageInnerhtml as EslintParityBrowserSecurityNoWorkerMessageInnerhtml;
+pub use crate::eslint_parity::rules::browser_security::require_csp_headers::RequireCspHeaders as EslintParityBrowserSecurityRequireCspHeaders;
 pub use crate::eslint_parity::rules::browser_security::require_css_escape::RequireCssEscape as EslintParityBrowserSecurityRequireCssEscape;
 pub use crate::eslint_parity::rules::browser_security::require_https_only::RequireHttpsOnly as EslintParityBrowserSecurityRequireHttpsOnly;
 pub use crate::eslint_parity::rules::browser_security::require_postmessage_origin_check::RequirePostmessageOriginCheck as EslintParityBrowserSecurityRequirePostmessageOriginCheck;
@@ -1867,6 +1868,7 @@ pub enum RuleEnum {
     EslintParityBrowserSecurityNoWorkerMessageInnerhtml(
         EslintParityBrowserSecurityNoWorkerMessageInnerhtml,
     ),
+    EslintParityBrowserSecurityRequireCspHeaders(EslintParityBrowserSecurityRequireCspHeaders),
     EslintParityBrowserSecurityRequireCssEscape(EslintParityBrowserSecurityRequireCssEscape),
     EslintParityBrowserSecurityRequireHttpsOnly(EslintParityBrowserSecurityRequireHttpsOnly),
     EslintParityBrowserSecurityRequirePostmessageOriginCheck(
@@ -2784,14 +2786,15 @@ const ESLINT_PARITY_BROWSER_SECURITY_NO_UNSAFE_INLINE_CSP_ID: usize = 904usize;
 const ESLINT_PARITY_BROWSER_SECURITY_NO_WEBSOCKET_EVAL_ID: usize = 905usize;
 const ESLINT_PARITY_BROWSER_SECURITY_NO_WEBSOCKET_INNERHTML_ID: usize = 906usize;
 const ESLINT_PARITY_BROWSER_SECURITY_NO_WORKER_MESSAGE_INNERHTML_ID: usize = 907usize;
-const ESLINT_PARITY_BROWSER_SECURITY_REQUIRE_CSS_ESCAPE_ID: usize = 908usize;
-const ESLINT_PARITY_BROWSER_SECURITY_REQUIRE_HTTPS_ONLY_ID: usize = 909usize;
-const ESLINT_PARITY_BROWSER_SECURITY_REQUIRE_POSTMESSAGE_ORIGIN_CHECK_ID: usize = 910usize;
-const ESLINT_PARITY_BROWSER_SECURITY_REQUIRE_WEBSOCKET_WSS_ID: usize = 911usize;
-const ESLINT_PARITY_ESLINT_NO_DEBUGGER_ID: usize = 912usize;
-const ESLINT_PARITY_ESLINT_REST_SPREAD_SPACING_ID: usize = 913usize;
+const ESLINT_PARITY_BROWSER_SECURITY_REQUIRE_CSP_HEADERS_ID: usize = 908usize;
+const ESLINT_PARITY_BROWSER_SECURITY_REQUIRE_CSS_ESCAPE_ID: usize = 909usize;
+const ESLINT_PARITY_BROWSER_SECURITY_REQUIRE_HTTPS_ONLY_ID: usize = 910usize;
+const ESLINT_PARITY_BROWSER_SECURITY_REQUIRE_POSTMESSAGE_ORIGIN_CHECK_ID: usize = 911usize;
+const ESLINT_PARITY_BROWSER_SECURITY_REQUIRE_WEBSOCKET_WSS_ID: usize = 912usize;
+const ESLINT_PARITY_ESLINT_NO_DEBUGGER_ID: usize = 913usize;
+const ESLINT_PARITY_ESLINT_REST_SPREAD_SPACING_ID: usize = 914usize;
 const UPSTREAM_RULE_COUNT: usize = 889usize;
-static RULE_NAMES: [&str; 914usize] = [
+static RULE_NAMES: [&str; 915usize] = [
     ImportConsistentTypeSpecifierStyle::NAME,
     ImportDefault::NAME,
     ImportExport::NAME,
@@ -3700,6 +3703,7 @@ static RULE_NAMES: [&str; 914usize] = [
     EslintParityBrowserSecurityNoWebsocketEval::NAME,
     EslintParityBrowserSecurityNoWebsocketInnerhtml::NAME,
     EslintParityBrowserSecurityNoWorkerMessageInnerhtml::NAME,
+    EslintParityBrowserSecurityRequireCspHeaders::NAME,
     EslintParityBrowserSecurityRequireCssEscape::NAME,
     EslintParityBrowserSecurityRequireHttpsOnly::NAME,
     EslintParityBrowserSecurityRequirePostmessageOriginCheck::NAME,
@@ -4795,6 +4799,9 @@ impl RuleEnum {
             }
             Self::EslintParityBrowserSecurityNoWorkerMessageInnerhtml(_) => {
                 ESLINT_PARITY_BROWSER_SECURITY_NO_WORKER_MESSAGE_INNERHTML_ID
+            }
+            Self::EslintParityBrowserSecurityRequireCspHeaders(_) => {
+                ESLINT_PARITY_BROWSER_SECURITY_REQUIRE_CSP_HEADERS_ID
             }
             Self::EslintParityBrowserSecurityRequireCssEscape(_) => {
                 ESLINT_PARITY_BROWSER_SECURITY_REQUIRE_CSS_ESCAPE_ID
@@ -5955,6 +5962,9 @@ impl RuleEnum {
             Self::EslintParityBrowserSecurityNoWorkerMessageInnerhtml(_) => {
                 EslintParityBrowserSecurityNoWorkerMessageInnerhtml::CATEGORY
             }
+            Self::EslintParityBrowserSecurityRequireCspHeaders(_) => {
+                EslintParityBrowserSecurityRequireCspHeaders::CATEGORY
+            }
             Self::EslintParityBrowserSecurityRequireCssEscape(_) => {
                 EslintParityBrowserSecurityRequireCssEscape::CATEGORY
             }
@@ -7041,6 +7051,9 @@ impl RuleEnum {
             }
             Self::EslintParityBrowserSecurityNoWorkerMessageInnerhtml(_) => {
                 EslintParityBrowserSecurityNoWorkerMessageInnerhtml::FIX
+            }
+            Self::EslintParityBrowserSecurityRequireCspHeaders(_) => {
+                EslintParityBrowserSecurityRequireCspHeaders::FIX
             }
             Self::EslintParityBrowserSecurityRequireCssEscape(_) => {
                 EslintParityBrowserSecurityRequireCssEscape::FIX
@@ -8426,6 +8439,9 @@ impl RuleEnum {
             }
             Self::EslintParityBrowserSecurityNoWorkerMessageInnerhtml(_) => {
                 EslintParityBrowserSecurityNoWorkerMessageInnerhtml::documentation()
+            }
+            Self::EslintParityBrowserSecurityRequireCspHeaders(_) => {
+                EslintParityBrowserSecurityRequireCspHeaders::documentation()
             }
             Self::EslintParityBrowserSecurityRequireCssEscape(_) => {
                 EslintParityBrowserSecurityRequireCssEscape::documentation()
@@ -11099,6 +11115,10 @@ impl RuleEnum {
                         EslintParityBrowserSecurityNoWorkerMessageInnerhtml::schema(generator)
                     })
             }
+            Self::EslintParityBrowserSecurityRequireCspHeaders(_) => {
+                EslintParityBrowserSecurityRequireCspHeaders::config_schema(generator)
+                    .or_else(|| EslintParityBrowserSecurityRequireCspHeaders::schema(generator))
+            }
             Self::EslintParityBrowserSecurityRequireCssEscape(_) => {
                 EslintParityBrowserSecurityRequireCssEscape::config_schema(generator)
                     .or_else(|| EslintParityBrowserSecurityRequireCssEscape::schema(generator))
@@ -12072,6 +12092,9 @@ impl RuleEnum {
             }
             Self::EslintParityBrowserSecurityNoWorkerMessageInnerhtml(_) => {
                 EslintParityBrowserSecurityNoWorkerMessageInnerhtml::PLUGIN
+            }
+            Self::EslintParityBrowserSecurityRequireCspHeaders(_) => {
+                EslintParityBrowserSecurityRequireCspHeaders::PLUGIN
             }
             Self::EslintParityBrowserSecurityRequireCssEscape(_) => {
                 EslintParityBrowserSecurityRequireCssEscape::PLUGIN
@@ -13277,6 +13300,11 @@ impl RuleEnum {
                     EslintParityBrowserSecurityNoWorkerMessageInnerhtml::from_configuration(value)?,
                 ))
             }
+            Self::EslintParityBrowserSecurityRequireCspHeaders(_) => {
+                Ok(Self::EslintParityBrowserSecurityRequireCspHeaders(
+                    EslintParityBrowserSecurityRequireCspHeaders::from_configuration(value)?,
+                ))
+            }
             Self::EslintParityBrowserSecurityRequirePostmessageOriginCheck(_) => {
                 Ok(Self::EslintParityBrowserSecurityRequirePostmessageOriginCheck(
                     EslintParityBrowserSecurityRequirePostmessageOriginCheck::from_configuration(
@@ -14251,6 +14279,7 @@ impl RuleEnum {
             Self::EslintParityBrowserSecurityNoWebsocketEval(rule) => rule.run(node, ctx),
             Self::EslintParityBrowserSecurityNoWebsocketInnerhtml(rule) => rule.run(node, ctx),
             Self::EslintParityBrowserSecurityNoWorkerMessageInnerhtml(rule) => rule.run(node, ctx),
+            Self::EslintParityBrowserSecurityRequireCspHeaders(rule) => rule.run(node, ctx),
             Self::EslintParityBrowserSecurityRequireCssEscape(rule) => rule.run(node, ctx),
             Self::EslintParityBrowserSecurityRequireHttpsOnly(rule) => rule.run(node, ctx),
             Self::EslintParityBrowserSecurityRequirePostmessageOriginCheck(rule) => {
@@ -15188,6 +15217,7 @@ impl RuleEnum {
             Self::EslintParityBrowserSecurityNoWebsocketEval(rule) => rule.run_once(ctx),
             Self::EslintParityBrowserSecurityNoWebsocketInnerhtml(rule) => rule.run_once(ctx),
             Self::EslintParityBrowserSecurityNoWorkerMessageInnerhtml(rule) => rule.run_once(ctx),
+            Self::EslintParityBrowserSecurityRequireCspHeaders(rule) => rule.run_once(ctx),
             Self::EslintParityBrowserSecurityRequireCssEscape(rule) => rule.run_once(ctx),
             Self::EslintParityBrowserSecurityRequireHttpsOnly(rule) => rule.run_once(ctx),
             Self::EslintParityBrowserSecurityRequirePostmessageOriginCheck(rule) => {
@@ -16125,6 +16155,7 @@ impl RuleEnum {
             Self::EslintParityBrowserSecurityNoWebsocketEval(rule) => rule.should_run(ctx),
             Self::EslintParityBrowserSecurityNoWebsocketInnerhtml(rule) => rule.should_run(ctx),
             Self::EslintParityBrowserSecurityNoWorkerMessageInnerhtml(rule) => rule.should_run(ctx),
+            Self::EslintParityBrowserSecurityRequireCspHeaders(rule) => rule.should_run(ctx),
             Self::EslintParityBrowserSecurityRequireCssEscape(rule) => rule.should_run(ctx),
             Self::EslintParityBrowserSecurityRequireHttpsOnly(rule) => rule.should_run(ctx),
             Self::EslintParityBrowserSecurityRequirePostmessageOriginCheck(rule) => {
@@ -17231,6 +17262,9 @@ impl RuleEnum {
             }
             Self::EslintParityBrowserSecurityNoWorkerMessageInnerhtml(_) => {
                 EslintParityBrowserSecurityNoWorkerMessageInnerhtml::FLAGS
+            }
+            Self::EslintParityBrowserSecurityRequireCspHeaders(_) => {
+                EslintParityBrowserSecurityRequireCspHeaders::FLAGS
             }
             Self::EslintParityBrowserSecurityRequireCssEscape(_) => {
                 EslintParityBrowserSecurityRequireCssEscape::FLAGS
@@ -18397,6 +18431,9 @@ impl RuleEnum {
             Self::EslintParityBrowserSecurityNoWorkerMessageInnerhtml(_) => {
                 EslintParityBrowserSecurityNoWorkerMessageInnerhtml::VERSION
             }
+            Self::EslintParityBrowserSecurityRequireCspHeaders(_) => {
+                EslintParityBrowserSecurityRequireCspHeaders::VERSION
+            }
             Self::EslintParityBrowserSecurityRequireCssEscape(_) => {
                 EslintParityBrowserSecurityRequireCssEscape::VERSION
             }
@@ -19489,6 +19526,9 @@ impl RuleEnum {
             Self::EslintParityBrowserSecurityNoWorkerMessageInnerhtml(_) => {
                 EslintParityBrowserSecurityNoWorkerMessageInnerhtml::INFO
             }
+            Self::EslintParityBrowserSecurityRequireCspHeaders(_) => {
+                EslintParityBrowserSecurityRequireCspHeaders::INFO
+            }
             Self::EslintParityBrowserSecurityRequireCssEscape(_) => {
                 EslintParityBrowserSecurityRequireCssEscape::INFO
             }
@@ -20422,6 +20462,7 @@ impl RuleEnum {
             Self::EslintParityBrowserSecurityNoWebsocketEval(rule) => rule.types_info(),
             Self::EslintParityBrowserSecurityNoWebsocketInnerhtml(rule) => rule.types_info(),
             Self::EslintParityBrowserSecurityNoWorkerMessageInnerhtml(rule) => rule.types_info(),
+            Self::EslintParityBrowserSecurityRequireCspHeaders(rule) => rule.types_info(),
             Self::EslintParityBrowserSecurityRequireCssEscape(rule) => rule.types_info(),
             Self::EslintParityBrowserSecurityRequireHttpsOnly(rule) => rule.types_info(),
             Self::EslintParityBrowserSecurityRequirePostmessageOriginCheck(rule) => {
@@ -21342,6 +21383,7 @@ impl RuleEnum {
             Self::EslintParityBrowserSecurityNoWebsocketEval(rule) => rule.run_info(),
             Self::EslintParityBrowserSecurityNoWebsocketInnerhtml(rule) => rule.run_info(),
             Self::EslintParityBrowserSecurityNoWorkerMessageInnerhtml(rule) => rule.run_info(),
+            Self::EslintParityBrowserSecurityRequireCspHeaders(rule) => rule.run_info(),
             Self::EslintParityBrowserSecurityRequireCssEscape(rule) => rule.run_info(),
             Self::EslintParityBrowserSecurityRequireHttpsOnly(rule) => rule.run_info(),
             Self::EslintParityBrowserSecurityRequirePostmessageOriginCheck(rule) => rule.run_info(),
@@ -22447,6 +22489,9 @@ pub static ESLINT_PARITY_RULES: std::sync::LazyLock<Vec<RuleEnum>> =
             ),
             RuleEnum::EslintParityBrowserSecurityNoWorkerMessageInnerhtml(
                 EslintParityBrowserSecurityNoWorkerMessageInnerhtml::default(),
+            ),
+            RuleEnum::EslintParityBrowserSecurityRequireCspHeaders(
+                EslintParityBrowserSecurityRequireCspHeaders::default(),
             ),
             RuleEnum::EslintParityBrowserSecurityRequireCssEscape(
                 EslintParityBrowserSecurityRequireCssEscape::default(),
