@@ -21,6 +21,13 @@ mod source_code;
 mod tests;
 pub(crate) mod utils;
 
+/// Stack of each thread that lints.
+///
+/// Some originals walk the whole ESTree, and their ports do that by recursion. `a.b.c` with 5000 parts
+/// needs more than the 2 MiB that Rayon gives a thread. The system only takes memory for what a
+/// thread really uses.
+pub const LINT_THREAD_STACK_SIZE: usize = 64 << 20;
+
 pub use accepted_errors::is_accepted_by_typescript_eslint;
 pub use disable_comments::DisableComments;
 pub use file_cache::FileCache;
