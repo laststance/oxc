@@ -1,0 +1,17 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+8:19-8:51 The @storybook/not-installed-addon is not installed in project/. Did you forget to install it or is your package.json in a different location?
+6:19-6:47 The @storybook/addon-esentials is not installed in project/. Did you forget to install it or is your package.json in a different location?
+5:11-5:39 The @storybook/adon-essentials is not installed in project/. Did you forget to install it or is your package.json in a different location?
+7:11-7:36 The addon-withut-the-prefix is not installed in project/. Did you forget to install it or is your package.json in a different location?
+8:11-8:39 The @storybook/addon-esentials is not installed in project/. Did you forget to install it or is your package.json in a different location?
+7:11-7:36 The addon-withut-the-prefix is not installed in project/. Did you forget to install it or is your package.json in a different location?
+8:11-8:39 The @storybook/addon-esentials is not installed in project/. Did you forget to install it or is your package.json in a different location?
+7:11-7:43 The @storybook/not-installed-addon is not installed in project/. Did you forget to install it or is your package.json in a different location?
+7:11-7:36 The addon-withut-the-prefix is not installed in project/. Did you forget to install it or is your package.json in a different location?
+8:11-8:39 The @storybook/addon-esentials is not installed in project/. Did you forget to install it or is your package.json in a different location?
+7:11-7:36 The addon-withut-the-prefix is not installed in project/. Did you forget to install it or is your package.json in a different location?
+8:11-8:39 The @storybook/addon-esentials is not installed in project/. Did you forget to install it or is your package.json in a different location?
+7:11-7:36 The addon-withut-the-prefix is not installed in project/. Did you forget to install it or is your package.json in a different location?
+8:11-8:39 The @storybook/addon-esentials is not installed in project/. Did you forget to install it or is your package.json in a different location?

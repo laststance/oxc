@@ -1,0 +1,6 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+1:18-1:53 Deprecated hierarchy separator in title property: 'Examples|Components/Button'.
+1:16-1:51 Deprecated hierarchy separator in title property: 'Examples|Components/Button'.
+2:29-2:64 Deprecated hierarchy separator in title property: 'Examples|Components/Button'.

@@ -1,0 +1,9 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+1:35-1:50 CSF3 does not need a title in meta
+1:35-1:50 CSF3 does not need a title in meta
+1:18-1:33 CSF3 does not need a title in meta
+2:84-2:99 CSF3 does not need a title in meta
+1:35-1:50 CSF3 does not need a title in meta
+2:48-2:63 CSF3 does not need a title in meta

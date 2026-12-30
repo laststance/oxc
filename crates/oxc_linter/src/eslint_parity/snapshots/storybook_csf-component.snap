@@ -1,0 +1,7 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+1:1-1:67 Missing component property.
+3:9-3:28 Missing component property.
+1:1-1:35 Missing component property.
+3:22-3:55 Missing component property.

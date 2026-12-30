@@ -1,0 +1,132 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+1:1-1:28 Form label must have ALL of the following types of associated control: nesting, id
+1:1-1:30 Form label must have ALL of the following types of associated control: nesting, id
+1:1-1:8 Form label must have ALL of the following types of associated control: nesting, id
+1:1-1:19 Form label must have ALL of the following types of associated control: nesting, id
+1:1-1:24 Form label must have ALL of the following types of associated control: nesting, id
+1:1-1:24 Form label must have ALL of the following types of associated control: nesting, id
+1:1-1:8 Form label must have ALL of the following types of associated control: nesting, id
+1:1-1:40 Form label must have ALL of the following types of associated control: nesting, id
+1:1-1:13 Form label must have ALL of the following types of associated control: nesting, id
+1:1-1:29 Form label must have ALL of the following types of associated control: nesting, id
+1:51-1:76 Form label must have ALL of the following types of associated control: nesting, id
+1:1-1:24 Form label must have ALL of the following types of associated control: nesting, id
+1:51-1:76 Form label must have ALL of the following types of associated control: nesting, id
+1:1-1:8 Form label must have ALL of the following types of associated control: nesting, id
+1:1-1:8 Form label must have the following type of associated control: nesting
+1:1-1:35 Form label must have ALL of the following types of associated control: nesting, id
+1:1-1:8 Form label must have the following type of associated control: nesting
+1:1-1:30 Form label must have ALL of the following types of associated control: nesting, id
+1:1-1:8 Form label must have ALL of the following types of associated control: nesting, id
+1:1-1:22 Form label must have ALL of the following types of associated control: nesting, id
+1:1-1:21 Form label must have ALL of the following types of associated control: nesting, id
+1:1-1:29 Form label must have ALL of the following types of associated control: nesting, id
+1:1-1:33 Form label must have ALL of the following types of associated control: nesting, id
+1:1-1:24 Form label must have ALL of the following types of associated control: nesting, id
+1:1-1:33 Form label must have ALL of the following types of associated control: nesting, id
+1:1-1:8 Form label must have ALL of the following types of associated control: nesting, id
+1:1-1:30 Form label must have ALL of the following types of associated control: nesting, id
+1:1-1:26 Form label must have ALL of the following types of associated control: nesting, id
+1:1-1:24 Form label must have the following type of associated control: nesting
+1:1-1:26 Form label must have ALL of the following types of associated control: nesting, id
+1:1-1:24 Form label must have ALL of the following types of associated control: nesting, id
+1:1-1:26 Form label must have ALL of the following types of associated control: nesting, id
+1:1-1:8 Form label must have ALL of the following types of associated control: nesting, id
+1:1-1:28 Form label must have ALL of the following types of associated control: nesting, id
+1:1-1:21 Form label must have ALL of the following types of associated control: nesting, id
+1:1-1:8 Form label must have ALL of the following types of associated control: nesting, id
+1:1-1:8 Form label must have ALL of the following types of associated control: nesting, id
+1:1-1:19 Form label must have ALL of the following types of associated control: nesting, id
+1:1-1:28 Form label must have ALL of the following types of associated control: nesting, id
+1:1-1:8 Form label must have ANY of the following types of associated control: nesting, id
+1:1-1:29 Form label must have ALL of the following types of associated control: nesting, id
+1:1-1:35 Form label must have ALL of the following types of associated control: nesting, id
+1:1-1:21 Form label must have ALL of the following types of associated control: nesting, id
+1:1-1:8 Form label must have ALL of the following types of associated control: nesting, id
+1:1-1:8 Form label must have ANY of the following types of associated control: nesting, id
+1:1-1:24 Form label must have ALL of the following types of associated control: nesting, id
+1:51-1:76 Form label must have ALL of the following types of associated control: nesting, id
+1:1-1:26 Form label must have ALL of the following types of associated control: nesting, id
+1:1-1:40 Form label must have ALL of the following types of associated control: nesting, id
+1:1-1:24 Form label must have ALL of the following types of associated control: nesting, id
+1:1-1:19 Form label must have ALL of the following types of associated control: nesting, id
+1:1-1:19 Form label must have ALL of the following types of associated control: nesting, id
+1:1-1:19 Form label must have ALL of the following types of associated control: nesting, id
+1:1-1:26 Form label must have ALL of the following types of associated control: nesting, id
+1:1-1:13 Form label must have ALL of the following types of associated control: nesting, id
+1:1-1:35 Form label must have ALL of the following types of associated control: nesting, id
+1:1-1:19 Form label must have ALL of the following types of associated control: nesting, id
+1:1-1:19 Form label must have ALL of the following types of associated control: nesting, id
+1:1-1:28 Form label must have ALL of the following types of associated control: nesting, id
+1:1-1:35 Form label must have ALL of the following types of associated control: nesting, id
+1:1-1:19 Form label must have ALL of the following types of associated control: nesting, id
+1:1-1:26 Form label must have ALL of the following types of associated control: nesting, id
+1:1-1:22 Form label must have ALL of the following types of associated control: nesting, id
+1:1-1:24 Form label must have the following type of associated control: nesting
+1:1-1:35 Form label must have ALL of the following types of associated control: nesting, id
+1:1-1:24 Form label must have ALL of the following types of associated control: nesting, id
+1:1-1:19 Form label must have ALL of the following types of associated control: nesting, id
+1:1-1:19 Form label must have ALL of the following types of associated control: nesting, id
+1:1-1:24 Form label must have ALL of the following types of associated control: nesting, id
+1:1-1:8 Form label must have the following type of associated control: nesting
+1:1-1:31 Form label must have ALL of the following types of associated control: nesting, id
+1:1-1:8 Form label must have ANY of the following types of associated control: nesting, id
+1:1-1:31 Form label must have ALL of the following types of associated control: nesting, id
+1:1-1:30 Form label must have ALL of the following types of associated control: nesting, id
+1:1-1:24 Form label must have ALL of the following types of associated control: nesting, id
+1:1-1:8 Form label must have the following type of associated control: nesting
+1:1-1:24 Form label must have ALL of the following types of associated control: nesting, id
+1:1-1:8 Form label must have ALL of the following types of associated control: nesting, id
+1:1-1:8 Form label must have ANY of the following types of associated control: nesting, id
+1:1-1:8 Form label must have ALL of the following types of associated control: nesting, id
+1:1-1:40 Form label must have ALL of the following types of associated control: nesting, id
+1:1-1:22 Form label must have ALL of the following types of associated control: nesting, id
+1:1-1:24 Form label must have ALL of the following types of associated control: nesting, id
+1:1-1:22 Form label must have ALL of the following types of associated control: nesting, id
+1:1-1:8 Form label must have ALL of the following types of associated control: nesting, id
+1:1-1:8 Form label must have ANY of the following types of associated control: nesting, id
+1:1-1:28 Form label must have ALL of the following types of associated control: nesting, id
+1:1-1:13 Form label must have ALL of the following types of associated control: nesting, id
+1:1-1:8 Form label must have ALL of the following types of associated control: nesting, id
+1:1-1:8 Form label must have ALL of the following types of associated control: nesting, id
+1:1-1:30 Form label must have ALL of the following types of associated control: nesting, id
+1:1-1:35 Form label must have ALL of the following types of associated control: nesting, id
+1:1-1:8 Form label must have the following type of associated control: nesting
+1:1-1:27 Form label must have ALL of the following types of associated control: nesting, id
+1:1-1:35 Form label must have ALL of the following types of associated control: nesting, id
+1:1-1:8 Form label must have ALL of the following types of associated control: nesting, id
+1:1-1:8 Form label must have ALL of the following types of associated control: nesting, id
+1:1-1:33 Form label must have ALL of the following types of associated control: nesting, id
+1:1-1:22 Form label must have ALL of the following types of associated control: nesting, id
+1:1-1:19 Form label must have ALL of the following types of associated control: nesting, id
+1:1-1:8 Form label must have ANY of the following types of associated control: nesting, id
+1:1-1:29 Form label must have ALL of the following types of associated control: nesting, id
+1:51-1:76 Form label must have ALL of the following types of associated control: nesting, id
+1:1-1:24 Form label must have ALL of the following types of associated control: nesting, id
+1:1-1:24 Form label must have ALL of the following types of associated control: nesting, id
+1:1-1:8 Form label must have ALL of the following types of associated control: nesting, id
+1:1-1:22 Form label must have ALL of the following types of associated control: nesting, id
+1:1-1:8 Form label must have the following type of associated control: nesting
+1:1-1:30 Form label must have ALL of the following types of associated control: nesting, id
+1:1-1:29 Form label must have ALL of the following types of associated control: nesting, id
+1:1-1:35 Form label must have ALL of the following types of associated control: nesting, id
+1:1-1:8 Form label must have ALL of the following types of associated control: nesting, id
+1:1-1:24 Form label must have ALL of the following types of associated control: nesting, id
+1:1-1:8 Form label must have ALL of the following types of associated control: nesting, id
+1:1-1:24 Form label must have the following type of associated control: nesting
+1:1-1:24 Form label must have ALL of the following types of associated control: nesting, id
+1:51-1:76 Form label must have ALL of the following types of associated control: nesting, id
+1:1-1:31 Form label must have ALL of the following types of associated control: nesting, id
+1:1-1:28 Form label must have ALL of the following types of associated control: nesting, id
+1:1-1:29 Form label must have ALL of the following types of associated control: nesting, id
+1:1-1:8 Form label must have ALL of the following types of associated control: nesting, id
+1:51-1:76 Form label must have ALL of the following types of associated control: nesting, id
+1:1-1:24 Form label must have ALL of the following types of associated control: nesting, id
+1:1-1:8 Form label must have ALL of the following types of associated control: nesting, id
+1:1-1:27 Form label must have ALL of the following types of associated control: nesting, id
+1:1-1:27 Form label must have ALL of the following types of associated control: nesting, id
+1:1-1:24 Form label must have ALL of the following types of associated control: nesting, id
+1:1-1:19 Form label must have ALL of the following types of associated control: nesting, id
+1:1-1:35 Form label must have ALL of the following types of associated control: nesting, id

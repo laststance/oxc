@@ -1,0 +1,187 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+1:23-1:24 Expected object keys to be in natural ascending order. 'C' should be before 'c'.
+1:22-1:23 Expected object keys to be in natural insensitive descending order. 'b' should be before '_'.
+1:25-1:26 Expected object keys to be in ascending order. 'x' should be before 'y'.
+1:31-1:32 Expected object keys to be in ascending order. 'b' should be before 'c'.
+1:22-1:23 Expected object keys to be in insensitive ascending order. 'b' should be before 'c'.
+1:23-1:24 Expected object keys to be in descending order. 'b' should be before 'a'.
+1:17-1:18 Expected object keys to be in natural descending order. '_' should be before '$'.
+1:22-1:23 Expected object keys to be in natural descending order. 'A' should be before '_'.
+1:27-1:28 Expected object keys to be in natural descending order. 'a' should be before 'A'.
+1:17-1:18 Expected object keys to be in natural insensitive descending order. 'c' should be before 'a'.
+5:1-5:2 Expected object keys to be in ascending order. '_' should be before 'a'.
+1:32-1:33 Expected object keys to be in descending order. 'a' should be before ''.
+1:19-1:20 Expected object keys to be in insensitive descending order. 'À' should be before '#'.
+1:31-1:32 Expected object keys to be in insensitive descending order. 'è' should be before 'Z'.
+1:17-1:18 Expected object keys to be in insensitive ascending order. '_' should be before 'a'.
+1:24-1:25 Expected object keys to be in descending order. 'a' should be before ''.
+1:22-1:23 Expected object keys to be in insensitive ascending order. 'b' should be before 'c'.
+1:22-1:23 Expected object keys to be in insensitive ascending order. '_' should be before 'A'.
+1:17-1:18 Expected object keys to be in insensitive descending order. 'c' should be before 'a'.
+1:26-1:28 Expected object keys to be in ascending order. '' should be before 'a'.
+1:24-1:27 Expected object keys to be in ascending order. 'Z' should be before 'À'.
+1:17-1:18 Expected object keys to be in ascending order. '_' should be before 'a'.
+1:22-1:23 Expected object keys to be in ascending order. 'A' should be before '_'.
+1:24-1:27 Expected object keys to be in ascending order. 'Z' should be before 'À'.
+1:17-1:18 Expected object keys to be in natural insensitive descending order. 'c' should be before 'a'.
+1:22-1:23 Expected object keys to be in natural insensitive ascending order. 'b' should be before 'c'.
+1:19-1:20 Expected object keys to be in insensitive descending order. 'À' should be before '#'.
+1:31-1:32 Expected object keys to be in insensitive descending order. 'è' should be before 'Z'.
+1:27-1:31 Expected object keys to be in insensitive ascending order. '11' should be before 'A'.
+1:23-1:24 Expected object keys to be in descending order. 'b' should be before 'a'.
+1:22-1:23 Expected object keys to be in natural insensitive ascending order. 'b' should be before 'c'.
+1:29-1:30 Expected object keys to be in ascending order. 'b' should be before 'c'.
+5:1-5:2 Expected object keys to be in ascending order. '_' should be before 'a'.
+1:27-1:31 Expected object keys to be in ascending order. '11' should be before 'A'.
+1:24-1:27 Expected object keys to be in natural insensitive ascending order. 'Z' should be before 'À'.
+1:25-1:26 Expected object keys to be in natural insensitive ascending order. '2' should be before '11'.
+1:23-1:24 Expected object keys to be in natural insensitive descending order. 'b' should be before 'a'.
+1:23-1:24 Expected object keys to be in ascending order. 'a' should be before 'b'.
+1:24-1:27 Expected object keys to be in natural insensitive ascending order. 'Z' should be before 'À'.
+1:24-1:27 Expected object keys to be in ascending order. 'Z' should be before 'À'.
+1:23-1:24 Expected object keys to be in descending order. 'b' should be before 'a'.
+1:17-1:18 Expected object keys to be in ascending order. '_' should be before 'a'.
+1:25-1:26 Expected object keys to be in natural insensitive ascending order. '2' should be before '11'.
+1:24-1:27 Expected object keys to be in insensitive ascending order. 'Z' should be before 'À'.
+1:23-1:24 Expected object keys to be in natural descending order. 'b' should be before 'a'.
+1:18-1:19 Expected object keys to be in insensitive descending order. 'c' should be before 'b_'.
+1:22-1:23 Expected object keys to be in descending order. 'b' should be before '_'.
+1:23-1:24 Expected object keys to be in ascending order. 'a' should be before 'b'.
+1:18-1:19 Expected object keys to be in ascending order. 'a' should be before 'b_'.
+1:29-1:30 Expected object keys to be in ascending order. 'b' should be before 'd'.
+1:51-1:52 Expected object keys to be in ascending order. 'a' should be before 'e'.
+1:18-1:19 Expected object keys to be in natural descending order. 'c' should be before 'b_'.
+1:22-1:23 Expected object keys to be in natural descending order. 'b' should be before '_'.
+1:17-1:18 Expected object keys to be in insensitive descending order. 'c' should be before 'a'.
+1:17-1:18 Expected object keys to be in natural descending order. 'c' should be before 'a'.
+1:19-1:20 Expected object keys to be in descending order. 'À' should be before '#'.
+1:31-1:32 Expected object keys to be in descending order. 'è' should be before 'Z'.
+1:22-1:23 Expected object keys to be in natural insensitive ascending order. '_' should be before 'A'.
+1:27-1:31 Expected object keys to be in ascending order. '11' should be before 'A'.
+1:17-1:18 Expected object keys to be in descending order. '2' should be before '1'.
+1:22-1:23 Expected object keys to be in descending order. 'A' should be before '2'.
+1:27-1:31 Expected object keys to be in natural ascending order. '11' should be before 'A'.
+1:22-1:23 Expected object keys to be in insensitive ascending order. '_' should be before 'A'.
+5:1-5:2 Expected object keys to be in ascending order. '_' should be before 'a'.
+1:18-1:19 Expected object keys to be in ascending order. 'a' should be before 'b_'.
+1:17-1:18 Expected object keys to be in ascending order. '_' should be before 'a'.
+1:17-1:18 Expected object keys to be in natural ascending order. '_' should be before 'a'.
+1:27-1:31 Expected object keys to be in insensitive ascending order. '11' should be before 'A'.
+1:24-1:27 Expected object keys to be in ascending order. 'Z' should be before 'À'.
+1:23-1:24 Expected object keys to be in natural insensitive descending order. 'b' should be before 'a'.
+1:17-1:18 Expected object keys to be in insensitive ascending order. '_' should be before 'a'.
+1:17-1:18 Expected object keys to be in descending order. 'c' should be before 'a'.
+1:29-1:30 Expected object keys to be in ascending order. 'b' should be before 'd'.
+1:51-1:52 Expected object keys to be in ascending order. 'a' should be before 'e'.
+1:23-1:24 Expected object keys to be in ascending order. 'C' should be before 'c'.
+1:18-1:19 Expected object keys to be in natural ascending order. 'a' should be before 'b_'.
+1:17-1:18 Expected object keys to be in natural descending order. '2' should be before '1'.
+1:22-1:23 Expected object keys to be in natural descending order. 'A' should be before '2'.
+1:22-1:23 Expected object keys to be in ascending order. 'b' should be before 'c'.
+1:24-1:27 Expected object keys to be in insensitive ascending order. 'Z' should be before 'À'.
+1:18-1:19 Expected object keys to be in natural descending order. 'c' should be before 'b_'.
+1:17-1:18 Expected object keys to be in insensitive descending order. '_' should be before '$'.
+1:22-1:23 Expected object keys to be in insensitive descending order. 'A' should be before '_'.
+1:19-1:20 Expected object keys to be in natural insensitive descending order. 'À' should be before '#'.
+1:31-1:32 Expected object keys to be in natural insensitive descending order. 'è' should be before 'Z'.
+1:23-1:24 Expected object keys to be in insensitive descending order. 'b' should be before 'a'.
+1:27-1:28 Expected object keys to be in descending order. 'a' should be before ''.
+1:27-1:31 Expected object keys to be in ascending order. '11' should be before 'A'.
+1:23-1:24 Expected object keys to be in ascending order. 'a' should be before 'b'.
+1:18-1:19 Expected object keys to be in natural insensitive descending order. 'c' should be before 'b_'.
+1:17-1:18 Expected object keys to be in natural descending order. 'c' should be before 'a'.
+1:18-1:19 Expected object keys to be in natural insensitive ascending order. 'a' should be before 'b_'.
+1:22-1:23 Expected object keys to be in descending order. 'b' should be before '_'.
+1:26-1:28 Expected object keys to be in ascending order. '' should be before 'a'.
+1:23-1:24 Expected object keys to be in descending order. 'b' should be before 'a'.
+1:22-1:23 Expected object keys to be in ascending order. 'b' should be before 'c'.
+1:18-1:19 Expected object keys to be in ascending order. 'a' should be before 'b_'.
+1:23-1:24 Expected object keys to be in ascending order. 'C' should be before 'c'.
+1:17-1:18 Expected object keys to be in descending order. '_' should be before '$'.
+1:27-1:28 Expected object keys to be in descending order. 'a' should be before 'A'.
+1:19-1:20 Expected object keys to be in natural descending order. 'À' should be before '#'.
+1:31-1:32 Expected object keys to be in natural descending order. 'è' should be before 'Z'.
+1:22-1:23 Expected object keys to be in natural ascending order. '_' should be before 'A'.
+1:18-1:19 Expected object keys to be in natural insensitive ascending order. 'a' should be before 'b_'.
+1:17-1:18 Expected object keys to be in descending order. '2' should be before '1'.
+1:22-1:23 Expected object keys to be in descending order. 'A' should be before '2'.
+1:18-1:19 Expected object keys to be in insensitive ascending order. 'a' should be before 'b_'.
+1:17-1:18 Expected object keys to be in ascending order. '_' should be before 'a'.
+1:23-1:24 Expected object keys to be in ascending order. 'C' should be before 'c'.
+1:17-1:18 Expected object keys to be in natural insensitive descending order. '_' should be before '$'.
+1:22-1:23 Expected object keys to be in natural insensitive descending order. 'A' should be before '_'.
+1:23-1:24 Expected object keys to be in ascending order. 'b' should be before 'c'.
+1:27-1:31 Expected object keys to be in ascending order. '11' should be before 'A'.
+1:27-1:31 Expected object keys to be in natural ascending order. '11' should be before 'A'.
+1:22-1:23 Expected object keys to be in ascending order. 'A' should be before '_'.
+5:1-5:2 Expected object keys to be in ascending order. '_' should be before 'a'.
+1:18-1:19 Expected object keys to be in descending order. 'c' should be before 'b_'.
+1:24-1:27 Expected object keys to be in natural ascending order. 'Z' should be before 'À'.
+1:27-1:28 Expected object keys to be in descending order. 'a' should be before ''.
+1:23-1:24 Expected object keys to be in insensitive descending order. 'b' should be before 'a'.
+1:19-1:20 Expected object keys to be in natural descending order. 'À' should be before '#'.
+1:31-1:32 Expected object keys to be in natural descending order. 'è' should be before 'Z'.
+1:22-1:23 Expected object keys to be in insensitive descending order. 'b' should be before '_'.
+1:17-1:18 Expected object keys to be in ascending order. 'b' should be before 'c'.
+1:23-1:24 Expected object keys to be in descending order. 'b' should be before 'a'.
+1:17-1:18 Expected object keys to be in descending order. '_' should be before '$'.
+1:27-1:28 Expected object keys to be in descending order. 'a' should be before 'A'.
+1:23-1:24 Expected object keys to be in descending order. 'b' should be before 'a'.
+1:17-1:18 Expected object keys to be in natural descending order. '_' should be before '$'.
+1:22-1:23 Expected object keys to be in natural descending order. 'A' should be before '_'.
+1:27-1:28 Expected object keys to be in natural descending order. 'a' should be before 'A'.
+1:18-1:19 Expected object keys to be in descending order. 'c' should be before 'b_'.
+1:22-1:23 Expected object keys to be in ascending order. 'b' should be before 'c'.
+1:18-1:19 Expected object keys to be in insensitive descending order. 'c' should be before 'b_'.
+1:17-1:18 Expected object keys to be in ascending order. 'b' should be before 'c'.
+1:17-1:18 Expected object keys to be in natural insensitive descending order. '2' should be before '1'.
+1:22-1:26 Expected object keys to be in natural insensitive descending order. '11' should be before '2'.
+1:30-1:31 Expected object keys to be in natural insensitive descending order. 'A' should be before '11'.
+1:17-1:18 Expected object keys to be in natural insensitive descending order. '_' should be before '$'.
+1:22-1:23 Expected object keys to be in natural insensitive descending order. 'A' should be before '_'.
+1:17-1:18 Expected object keys to be in insensitive descending order. '2' should be before '1'.
+1:22-1:23 Expected object keys to be in insensitive descending order. 'A' should be before '2'.
+1:29-1:30 Expected object keys to be in ascending order. 'b' should be before 'c'.
+1:22-1:23 Expected object keys to be in natural ascending order. 'b' should be before 'c'.
+1:17-1:18 Expected object keys to be in natural ascending order. '_' should be before 'a'.
+1:22-1:23 Expected object keys to be in natural insensitive ascending order. '_' should be before 'A'.
+1:22-1:23 Expected object keys to be in insensitive descending order. 'b' should be before '_'.
+1:22-1:23 Expected object keys to be in ascending order. 'A' should be before '_'.
+1:17-1:18 Expected object keys to be in natural descending order. '2' should be before '1'.
+1:22-1:23 Expected object keys to be in natural descending order. 'A' should be before '2'.
+1:17-1:18 Expected object keys to be in insensitive descending order. '2' should be before '1'.
+1:22-1:23 Expected object keys to be in insensitive descending order. 'A' should be before '2'.
+1:24-1:27 Expected object keys to be in natural ascending order. 'Z' should be before 'À'.
+1:18-1:19 Expected object keys to be in ascending order. 'a' should be before 'b_'.
+1:17-1:18 Expected object keys to be in natural insensitive ascending order. '_' should be before 'a'.
+1:18-1:19 Expected object keys to be in natural insensitive descending order. 'c' should be before 'b_'.
+1:23-1:24 Expected object keys to be in natural descending order. 'b' should be before 'a'.
+1:22-1:23 Expected object keys to be in natural insensitive descending order. 'b' should be before '_'.
+1:22-1:23 Expected object keys to be in natural descending order. 'b' should be before '_'.
+1:24-1:25 Expected object keys to be in descending order. 'a' should be before ''.
+1:19-1:20 Expected object keys to be in descending order. 'À' should be before '#'.
+1:31-1:32 Expected object keys to be in descending order. 'è' should be before 'Z'.
+1:25-1:26 Expected object keys to be in ascending order. 'x' should be before 'y'.
+1:31-1:32 Expected object keys to be in ascending order. 'b' should be before 'c'.
+1:32-1:33 Expected object keys to be in descending order. 'a' should be before ''.
+1:19-1:20 Expected object keys to be in natural insensitive descending order. 'À' should be before '#'.
+1:31-1:32 Expected object keys to be in natural insensitive descending order. 'è' should be before 'Z'.
+1:23-1:24 Expected object keys to be in natural ascending order. 'C' should be before 'c'.
+1:22-1:23 Expected object keys to be in natural ascending order. 'b' should be before 'c'.
+1:17-1:18 Expected object keys to be in insensitive descending order. '_' should be before '$'.
+1:22-1:23 Expected object keys to be in insensitive descending order. 'A' should be before '_'.
+1:22-1:23 Expected object keys to be in ascending order. 'A' should be before '_'.
+1:23-1:24 Expected object keys to be in ascending order. 'a' should be before 'b'.
+1:17-1:18 Expected object keys to be in natural insensitive ascending order. '_' should be before 'a'.
+1:22-1:23 Expected object keys to be in ascending order. 'b' should be before 'c'.
+1:22-1:23 Expected object keys to be in natural ascending order. '_' should be before 'A'.
+1:18-1:19 Expected object keys to be in natural ascending order. 'a' should be before 'b_'.
+1:17-1:18 Expected object keys to be in natural insensitive descending order. '2' should be before '1'.
+1:22-1:26 Expected object keys to be in natural insensitive descending order. '11' should be before '2'.
+1:30-1:31 Expected object keys to be in natural insensitive descending order. 'A' should be before '11'.
+1:18-1:19 Expected object keys to be in insensitive ascending order. 'a' should be before 'b_'.
+1:23-1:24 Expected object keys to be in ascending order. 'b' should be before 'c'.
+1:17-1:18 Expected object keys to be in descending order. 'c' should be before 'a'.
+1:23-1:24 Expected object keys to be in ascending order. 'C' should be before 'c'.

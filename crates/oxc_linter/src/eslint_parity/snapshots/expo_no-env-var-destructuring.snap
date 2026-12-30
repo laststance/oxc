@@ -1,0 +1,6 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+1:7-1:31 Unexpected destructuring. Cannot destructure MY_VAR from process.env
+1:7-1:44 Unexpected destructuring. Cannot destructure MY_VAR from process.env
+1:7-1:44 Unexpected destructuring. Cannot destructure ANOTHER_VAR from process.env
