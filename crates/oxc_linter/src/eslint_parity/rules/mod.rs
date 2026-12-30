@@ -295,6 +295,9 @@ pub(crate) mod nextjs {
     pub mod no_typos;
     pub mod no_unwanted_polyfillio;
 }
+pub(crate) mod react {
+    pub mod only_export_components;
+}
 pub(crate) mod sort_keys_custom_order {
     pub mod export_object_keys;
     pub mod import_object_keys;
