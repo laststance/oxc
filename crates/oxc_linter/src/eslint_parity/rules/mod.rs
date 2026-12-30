@@ -31,6 +31,7 @@ pub(crate) mod browser_security {
     pub mod require_url_validation;
 }
 pub(crate) mod eslint {
+    pub mod accessor_pairs;
     pub mod array_bracket_newline;
     pub mod array_bracket_spacing;
     pub mod array_element_newline;
