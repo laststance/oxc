@@ -173,6 +173,7 @@ pub(crate) mod eslint {
     pub mod no_tabs;
     pub mod no_template_curly_in_string;
     pub mod no_ternary;
+    pub mod no_this_before_super;
     pub mod no_throw_literal;
     pub mod no_trailing_spaces;
     pub mod no_unassigned_vars;

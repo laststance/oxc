@@ -1,0 +1,26 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+1:56-1:60 'this' is not allowed before 'super()'.
+6:29-6:33 'this' is not allowed before 'super()'.
+1:56-1:60 'this' is not allowed before 'super()'.
+7:21-7:25 'this' is not allowed before 'super()'.
+8:21-8:25 'this' is not allowed before 'super()'.
+8:21-8:25 'this' is not allowed before 'super()'.
+1:64-1:68 'this' is not allowed before 'super()'.
+1:70-1:74 'this' is not allowed before 'super()'.
+1:37-1:42 'super' is not allowed before 'super()'.
+1:43-1:48 'super' is not allowed before 'super()'.
+1:37-1:41 'this' is not allowed before 'super()'.
+1:53-1:57 'this' is not allowed before 'super()'.
+1:73-1:77 'this' is not allowed before 'super()'.
+1:43-1:47 'this' is not allowed before 'super()'.
+1:96-1:100 'this' is not allowed before 'super()'.
+1:37-1:41 'this' is not allowed before 'super()'.
+1:43-1:47 'this' is not allowed before 'super()'.
+5:25-5:29 'this' is not allowed before 'super()'.
+1:37-1:42 'super' is not allowed before 'super()'.
+7:25-7:29 'this' is not allowed before 'super()'.
+1:37-1:41 'this' is not allowed before 'super()'.
+1:56-1:60 'this' is not allowed before 'super()'.
+1:37-1:41 'this' is not allowed before 'super()'.
