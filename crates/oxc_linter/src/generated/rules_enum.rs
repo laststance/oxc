@@ -2257,6 +2257,7 @@ pub enum RuleEnum {
         EslintParityTypescriptConsistentTypeDefinitions,
     ),
     EslintParityTypescriptConsistentTypeImports(EslintParityTypescriptConsistentTypeImports),
+    EslintParityTypescriptDefaultParamLast(EslintParityTypescriptDefaultParamLast),
     EslintParityTypescriptMemberOrdering(EslintParityTypescriptMemberOrdering),
     EslintParityTypescriptNoInvalidThis(EslintParityTypescriptNoInvalidThis),
     EslintParityTypescriptNoTypeAlias(EslintParityTypescriptNoTypeAlias),
@@ -3510,48 +3511,49 @@ const ESLINT_PARITY_TYPESCRIPT_CONSISTENT_INDEXED_OBJECT_STYLE_ID: usize = 1177u
 const ESLINT_PARITY_TYPESCRIPT_CONSISTENT_TYPE_ASSERTIONS_ID: usize = 1178usize;
 const ESLINT_PARITY_TYPESCRIPT_CONSISTENT_TYPE_DEFINITIONS_ID: usize = 1179usize;
 const ESLINT_PARITY_TYPESCRIPT_CONSISTENT_TYPE_IMPORTS_ID: usize = 1180usize;
-const ESLINT_PARITY_TYPESCRIPT_MEMBER_ORDERING_ID: usize = 1181usize;
-const ESLINT_PARITY_TYPESCRIPT_NO_INVALID_THIS_ID: usize = 1182usize;
-const ESLINT_PARITY_TYPESCRIPT_NO_TYPE_ALIAS_ID: usize = 1183usize;
-const ESLINT_PARITY_TYPESCRIPT_REQUIRE_TYPES_EXPORTS_ID: usize = 1184usize;
-const ESLINT_PARITY_TYPESCRIPT_SORT_TYPE_CONSTITUENTS_ID: usize = 1185usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_ACCESS_STATE_IN_SETSTATE_ID: usize = 1186usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_ARRAY_INDEX_KEY_ID: usize = 1187usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_COUNT_ID: usize = 1188usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_FOR_EACH_ID: usize = 1189usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_MAP_ID: usize = 1190usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_ONLY_ID: usize = 1191usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_TO_ARRAY_ID: usize = 1192usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_CLASS_COMPONENT_ID: usize = 1193usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_CLONE_ELEMENT_ID: usize = 1194usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_COMPONENT_WILL_MOUNT_ID: usize = 1195usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_COMPONENT_WILL_RECEIVE_PROPS_ID: usize = 1196usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_COMPONENT_WILL_UPDATE_ID: usize = 1197usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_CONTEXT_PROVIDER_ID: usize = 1198usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_CREATE_REF_ID: usize = 1199usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_DIRECT_MUTATION_STATE_ID: usize = 1200usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_DUPLICATE_KEY_ID: usize = 1201usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_FORWARD_REF_ID: usize = 1202usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_MISSING_COMPONENT_DISPLAY_NAME_ID: usize = 1203usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_MISSING_CONTEXT_DISPLAY_NAME_ID: usize = 1204usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_MISSING_KEY_ID: usize = 1205usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_MISUSED_CAPTURE_OWNER_STACK_ID: usize = 1206usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_NESTED_COMPONENT_DEFINITIONS_ID: usize = 1207usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_NESTED_LAZY_COMPONENT_DECLARATIONS_ID: usize = 1208usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_SET_STATE_IN_COMPONENT_DID_MOUNT_ID: usize = 1209usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_SET_STATE_IN_COMPONENT_DID_UPDATE_ID: usize = 1210usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_SET_STATE_IN_COMPONENT_WILL_UPDATE_ID: usize = 1211usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_UNNECESSARY_USE_PREFIX_ID: usize = 1212usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_UNSAFE_COMPONENT_WILL_MOUNT_ID: usize = 1213usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_UNSAFE_COMPONENT_WILL_RECEIVE_PROPS_ID: usize = 1214usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_UNSAFE_COMPONENT_WILL_UPDATE_ID: usize = 1215usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_UNSTABLE_CONTEXT_VALUE_ID: usize = 1216usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_UNSTABLE_DEFAULT_PROPS_ID: usize = 1217usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_UNUSED_CLASS_COMPONENT_MEMBERS_ID: usize = 1218usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_UNUSED_STATE_ID: usize = 1219usize;
-const ESLINT_PARITY_ESLINT_REACT_X_NO_USE_CONTEXT_ID: usize = 1220usize;
+const ESLINT_PARITY_TYPESCRIPT_DEFAULT_PARAM_LAST_ID: usize = 1181usize;
+const ESLINT_PARITY_TYPESCRIPT_MEMBER_ORDERING_ID: usize = 1182usize;
+const ESLINT_PARITY_TYPESCRIPT_NO_INVALID_THIS_ID: usize = 1183usize;
+const ESLINT_PARITY_TYPESCRIPT_NO_TYPE_ALIAS_ID: usize = 1184usize;
+const ESLINT_PARITY_TYPESCRIPT_REQUIRE_TYPES_EXPORTS_ID: usize = 1185usize;
+const ESLINT_PARITY_TYPESCRIPT_SORT_TYPE_CONSTITUENTS_ID: usize = 1186usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_ACCESS_STATE_IN_SETSTATE_ID: usize = 1187usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_ARRAY_INDEX_KEY_ID: usize = 1188usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_COUNT_ID: usize = 1189usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_FOR_EACH_ID: usize = 1190usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_MAP_ID: usize = 1191usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_ONLY_ID: usize = 1192usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_CHILDREN_TO_ARRAY_ID: usize = 1193usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_CLASS_COMPONENT_ID: usize = 1194usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_CLONE_ELEMENT_ID: usize = 1195usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_COMPONENT_WILL_MOUNT_ID: usize = 1196usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_COMPONENT_WILL_RECEIVE_PROPS_ID: usize = 1197usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_COMPONENT_WILL_UPDATE_ID: usize = 1198usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_CONTEXT_PROVIDER_ID: usize = 1199usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_CREATE_REF_ID: usize = 1200usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_DIRECT_MUTATION_STATE_ID: usize = 1201usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_DUPLICATE_KEY_ID: usize = 1202usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_FORWARD_REF_ID: usize = 1203usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_MISSING_COMPONENT_DISPLAY_NAME_ID: usize = 1204usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_MISSING_CONTEXT_DISPLAY_NAME_ID: usize = 1205usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_MISSING_KEY_ID: usize = 1206usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_MISUSED_CAPTURE_OWNER_STACK_ID: usize = 1207usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_NESTED_COMPONENT_DEFINITIONS_ID: usize = 1208usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_NESTED_LAZY_COMPONENT_DECLARATIONS_ID: usize = 1209usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_SET_STATE_IN_COMPONENT_DID_MOUNT_ID: usize = 1210usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_SET_STATE_IN_COMPONENT_DID_UPDATE_ID: usize = 1211usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_SET_STATE_IN_COMPONENT_WILL_UPDATE_ID: usize = 1212usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_UNNECESSARY_USE_PREFIX_ID: usize = 1213usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_UNSAFE_COMPONENT_WILL_MOUNT_ID: usize = 1214usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_UNSAFE_COMPONENT_WILL_RECEIVE_PROPS_ID: usize = 1215usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_UNSAFE_COMPONENT_WILL_UPDATE_ID: usize = 1216usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_UNSTABLE_CONTEXT_VALUE_ID: usize = 1217usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_UNSTABLE_DEFAULT_PROPS_ID: usize = 1218usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_UNUSED_CLASS_COMPONENT_MEMBERS_ID: usize = 1219usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_UNUSED_STATE_ID: usize = 1220usize;
+const ESLINT_PARITY_ESLINT_REACT_X_NO_USE_CONTEXT_ID: usize = 1221usize;
 const UPSTREAM_RULE_COUNT: usize = 889usize;
-static RULE_NAMES: [&str; 1221usize] = [
+static RULE_NAMES: [&str; 1222usize] = [
     ImportConsistentTypeSpecifierStyle::NAME,
     ImportDefault::NAME,
     ImportExport::NAME,
@@ -4733,6 +4735,7 @@ static RULE_NAMES: [&str; 1221usize] = [
     EslintParityTypescriptConsistentTypeAssertions::NAME,
     EslintParityTypescriptConsistentTypeDefinitions::NAME,
     EslintParityTypescriptConsistentTypeImports::NAME,
+    EslintParityTypescriptDefaultParamLast::NAME,
     EslintParityTypescriptMemberOrdering::NAME,
     EslintParityTypescriptNoInvalidThis::NAME,
     EslintParityTypescriptNoTypeAlias::NAME,
@@ -6541,6 +6544,9 @@ impl RuleEnum {
             }
             Self::EslintParityTypescriptConsistentTypeImports(_) => {
                 ESLINT_PARITY_TYPESCRIPT_CONSISTENT_TYPE_IMPORTS_ID
+            }
+            Self::EslintParityTypescriptDefaultParamLast(_) => {
+                ESLINT_PARITY_TYPESCRIPT_DEFAULT_PARAM_LAST_ID
             }
             Self::EslintParityTypescriptMemberOrdering(_) => {
                 ESLINT_PARITY_TYPESCRIPT_MEMBER_ORDERING_ID
@@ -8492,6 +8498,9 @@ impl RuleEnum {
             Self::EslintParityTypescriptConsistentTypeImports(_) => {
                 EslintParityTypescriptConsistentTypeImports::CATEGORY
             }
+            Self::EslintParityTypescriptDefaultParamLast(_) => {
+                EslintParityTypescriptDefaultParamLast::CATEGORY
+            }
             Self::EslintParityTypescriptMemberOrdering(_) => {
                 EslintParityTypescriptMemberOrdering::CATEGORY
             }
@@ -10337,6 +10346,9 @@ impl RuleEnum {
             }
             Self::EslintParityTypescriptConsistentTypeImports(_) => {
                 EslintParityTypescriptConsistentTypeImports::FIX
+            }
+            Self::EslintParityTypescriptDefaultParamLast(_) => {
+                EslintParityTypescriptDefaultParamLast::FIX
             }
             Self::EslintParityTypescriptMemberOrdering(_) => {
                 EslintParityTypescriptMemberOrdering::FIX
@@ -12602,6 +12614,9 @@ impl RuleEnum {
             }
             Self::EslintParityTypescriptConsistentTypeImports(_) => {
                 EslintParityTypescriptConsistentTypeImports::documentation()
+            }
+            Self::EslintParityTypescriptDefaultParamLast(_) => {
+                EslintParityTypescriptDefaultParamLast::documentation()
             }
             Self::EslintParityTypescriptMemberOrdering(_) => {
                 EslintParityTypescriptMemberOrdering::documentation()
@@ -16579,6 +16594,10 @@ impl RuleEnum {
                 EslintParityTypescriptConsistentTypeImports::config_schema(generator)
                     .or_else(|| EslintParityTypescriptConsistentTypeImports::schema(generator))
             }
+            Self::EslintParityTypescriptDefaultParamLast(_) => {
+                EslintParityTypescriptDefaultParamLast::config_schema(generator)
+                    .or_else(|| EslintParityTypescriptDefaultParamLast::schema(generator))
+            }
             Self::EslintParityTypescriptMemberOrdering(_) => {
                 EslintParityTypescriptMemberOrdering::config_schema(generator)
                     .or_else(|| EslintParityTypescriptMemberOrdering::schema(generator))
@@ -18391,6 +18410,9 @@ impl RuleEnum {
             }
             Self::EslintParityTypescriptConsistentTypeImports(_) => {
                 EslintParityTypescriptConsistentTypeImports::PLUGIN
+            }
+            Self::EslintParityTypescriptDefaultParamLast(_) => {
+                EslintParityTypescriptDefaultParamLast::PLUGIN
             }
             Self::EslintParityTypescriptMemberOrdering(_) => {
                 EslintParityTypescriptMemberOrdering::PLUGIN
@@ -21588,6 +21610,7 @@ impl RuleEnum {
             Self::EslintParityTypescriptConsistentTypeAssertions(rule) => rule.run(node, ctx),
             Self::EslintParityTypescriptConsistentTypeDefinitions(rule) => rule.run(node, ctx),
             Self::EslintParityTypescriptConsistentTypeImports(rule) => rule.run(node, ctx),
+            Self::EslintParityTypescriptDefaultParamLast(rule) => rule.run(node, ctx),
             Self::EslintParityTypescriptMemberOrdering(rule) => rule.run(node, ctx),
             Self::EslintParityTypescriptNoInvalidThis(rule) => rule.run(node, ctx),
             Self::EslintParityTypescriptNoTypeAlias(rule) => rule.run(node, ctx),
@@ -22874,6 +22897,7 @@ impl RuleEnum {
             Self::EslintParityTypescriptConsistentTypeAssertions(rule) => rule.run_once(ctx),
             Self::EslintParityTypescriptConsistentTypeDefinitions(rule) => rule.run_once(ctx),
             Self::EslintParityTypescriptConsistentTypeImports(rule) => rule.run_once(ctx),
+            Self::EslintParityTypescriptDefaultParamLast(rule) => rule.run_once(ctx),
             Self::EslintParityTypescriptMemberOrdering(rule) => rule.run_once(ctx),
             Self::EslintParityTypescriptNoInvalidThis(rule) => rule.run_once(ctx),
             Self::EslintParityTypescriptNoTypeAlias(rule) => rule.run_once(ctx),
@@ -24184,6 +24208,7 @@ impl RuleEnum {
             Self::EslintParityTypescriptConsistentTypeAssertions(rule) => rule.should_run(ctx),
             Self::EslintParityTypescriptConsistentTypeDefinitions(rule) => rule.should_run(ctx),
             Self::EslintParityTypescriptConsistentTypeImports(rule) => rule.should_run(ctx),
+            Self::EslintParityTypescriptDefaultParamLast(rule) => rule.should_run(ctx),
             Self::EslintParityTypescriptMemberOrdering(rule) => rule.should_run(ctx),
             Self::EslintParityTypescriptNoInvalidThis(rule) => rule.should_run(ctx),
             Self::EslintParityTypescriptNoTypeAlias(rule) => rule.should_run(ctx),
@@ -26017,6 +26042,9 @@ impl RuleEnum {
             }
             Self::EslintParityTypescriptConsistentTypeImports(_) => {
                 EslintParityTypescriptConsistentTypeImports::FLAGS
+            }
+            Self::EslintParityTypescriptDefaultParamLast(_) => {
+                EslintParityTypescriptDefaultParamLast::FLAGS
             }
             Self::EslintParityTypescriptMemberOrdering(_) => {
                 EslintParityTypescriptMemberOrdering::FLAGS
@@ -27974,6 +28002,9 @@ impl RuleEnum {
             Self::EslintParityTypescriptConsistentTypeImports(_) => {
                 EslintParityTypescriptConsistentTypeImports::VERSION
             }
+            Self::EslintParityTypescriptDefaultParamLast(_) => {
+                EslintParityTypescriptDefaultParamLast::VERSION
+            }
             Self::EslintParityTypescriptMemberOrdering(_) => {
                 EslintParityTypescriptMemberOrdering::VERSION
             }
@@ -29825,6 +29856,9 @@ impl RuleEnum {
             Self::EslintParityTypescriptConsistentTypeImports(_) => {
                 EslintParityTypescriptConsistentTypeImports::INFO
             }
+            Self::EslintParityTypescriptDefaultParamLast(_) => {
+                EslintParityTypescriptDefaultParamLast::INFO
+            }
             Self::EslintParityTypescriptMemberOrdering(_) => {
                 EslintParityTypescriptMemberOrdering::INFO
             }
@@ -31157,6 +31191,7 @@ impl RuleEnum {
             Self::EslintParityTypescriptConsistentTypeAssertions(rule) => rule.types_info(),
             Self::EslintParityTypescriptConsistentTypeDefinitions(rule) => rule.types_info(),
             Self::EslintParityTypescriptConsistentTypeImports(rule) => rule.types_info(),
+            Self::EslintParityTypescriptDefaultParamLast(rule) => rule.types_info(),
             Self::EslintParityTypescriptMemberOrdering(rule) => rule.types_info(),
             Self::EslintParityTypescriptNoInvalidThis(rule) => rule.types_info(),
             Self::EslintParityTypescriptNoTypeAlias(rule) => rule.types_info(),
@@ -32404,6 +32439,7 @@ impl RuleEnum {
             Self::EslintParityTypescriptConsistentTypeAssertions(rule) => rule.run_info(),
             Self::EslintParityTypescriptConsistentTypeDefinitions(rule) => rule.run_info(),
             Self::EslintParityTypescriptConsistentTypeImports(rule) => rule.run_info(),
+            Self::EslintParityTypescriptDefaultParamLast(rule) => rule.run_info(),
             Self::EslintParityTypescriptMemberOrdering(rule) => rule.run_info(),
             Self::EslintParityTypescriptNoInvalidThis(rule) => rule.run_info(),
             Self::EslintParityTypescriptNoTypeAlias(rule) => rule.run_info(),
@@ -34237,6 +34273,9 @@ pub static ESLINT_PARITY_RULES: std::sync::LazyLock<Vec<RuleEnum>> =
             RuleEnum::EslintParityTypescriptConsistentTypeImports(
                 EslintParityTypescriptConsistentTypeImports::default(),
             ),
+            RuleEnum::EslintParityTypescriptDefaultParamLast(
+                EslintParityTypescriptDefaultParamLast::default(),
+            ),
             RuleEnum::EslintParityTypescriptMemberOrdering(
                 EslintParityTypescriptMemberOrdering::default(),
             ),
@@ -34948,6 +34987,8 @@ pub use crate::eslint_parity::rules::typescript::consistent_type_assertions::Con
 pub use crate::eslint_parity::rules::typescript::consistent_type_definitions::ConsistentTypeDefinitions as EslintParityTypescriptConsistentTypeDefinitions;
 #[rustfmt::skip]
 pub use crate::eslint_parity::rules::typescript::consistent_type_imports::ConsistentTypeImports as EslintParityTypescriptConsistentTypeImports;
+#[rustfmt::skip]
+pub use crate::eslint_parity::rules::typescript::default_param_last::DefaultParamLast as EslintParityTypescriptDefaultParamLast;
 #[rustfmt::skip]
 pub use crate::eslint_parity::rules::typescript::member_ordering::MemberOrdering as EslintParityTypescriptMemberOrdering;
 #[rustfmt::skip]
