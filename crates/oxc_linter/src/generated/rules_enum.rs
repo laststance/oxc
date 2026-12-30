@@ -23,6 +23,7 @@ pub use crate::eslint_parity::rules::storybook::no_redundant_story_name::NoRedun
 pub use crate::eslint_parity::rules::storybook::no_renderer_packages::NoRendererPackages as EslintParityStorybookNoRendererPackages;
 pub use crate::eslint_parity::rules::storybook::no_stories_of::NoStoriesOf as EslintParityStorybookNoStoriesOf;
 pub use crate::eslint_parity::rules::storybook::no_title_property_in_meta::NoTitlePropertyInMeta as EslintParityStorybookNoTitlePropertyInMeta;
+pub use crate::eslint_parity::rules::storybook::prefer_pascal_case::PreferPascalCase as EslintParityStorybookPreferPascalCase;
 pub use crate::eslint_parity::rules::storybook::story_exports::StoryExports as EslintParityStorybookStoryExports;
 pub use crate::eslint_parity::rules::storybook::use_storybook_expect::UseStorybookExpect as EslintParityStorybookUseStorybookExpect;
 pub use crate::eslint_parity::rules::storybook::use_storybook_testing_library::UseStorybookTestingLibrary as EslintParityStorybookUseStorybookTestingLibrary;
@@ -1842,6 +1843,7 @@ pub enum RuleEnum {
     EslintParityStorybookNoRendererPackages(EslintParityStorybookNoRendererPackages),
     EslintParityStorybookNoStoriesOf(EslintParityStorybookNoStoriesOf),
     EslintParityStorybookNoTitlePropertyInMeta(EslintParityStorybookNoTitlePropertyInMeta),
+    EslintParityStorybookPreferPascalCase(EslintParityStorybookPreferPascalCase),
     EslintParityStorybookStoryExports(EslintParityStorybookStoryExports),
     EslintParityStorybookUseStorybookExpect(EslintParityStorybookUseStorybookExpect),
     EslintParityStorybookUseStorybookTestingLibrary(
@@ -2753,10 +2755,11 @@ const ESLINT_PARITY_STORYBOOK_NO_REDUNDANT_STORY_NAME_ID: usize = 901usize;
 const ESLINT_PARITY_STORYBOOK_NO_RENDERER_PACKAGES_ID: usize = 902usize;
 const ESLINT_PARITY_STORYBOOK_NO_STORIES_OF_ID: usize = 903usize;
 const ESLINT_PARITY_STORYBOOK_NO_TITLE_PROPERTY_IN_META_ID: usize = 904usize;
-const ESLINT_PARITY_STORYBOOK_STORY_EXPORTS_ID: usize = 905usize;
-const ESLINT_PARITY_STORYBOOK_USE_STORYBOOK_EXPECT_ID: usize = 906usize;
-const ESLINT_PARITY_STORYBOOK_USE_STORYBOOK_TESTING_LIBRARY_ID: usize = 907usize;
-static RULE_NAMES: [&str; 908usize] = [
+const ESLINT_PARITY_STORYBOOK_PREFER_PASCAL_CASE_ID: usize = 905usize;
+const ESLINT_PARITY_STORYBOOK_STORY_EXPORTS_ID: usize = 906usize;
+const ESLINT_PARITY_STORYBOOK_USE_STORYBOOK_EXPECT_ID: usize = 907usize;
+const ESLINT_PARITY_STORYBOOK_USE_STORYBOOK_TESTING_LIBRARY_ID: usize = 908usize;
+static RULE_NAMES: [&str; 909usize] = [
     ImportConsistentTypeSpecifierStyle::NAME,
     ImportDefault::NAME,
     ImportExport::NAME,
@@ -3662,6 +3665,7 @@ static RULE_NAMES: [&str; 908usize] = [
     EslintParityStorybookNoRendererPackages::NAME,
     EslintParityStorybookNoStoriesOf::NAME,
     EslintParityStorybookNoTitlePropertyInMeta::NAME,
+    EslintParityStorybookPreferPascalCase::NAME,
     EslintParityStorybookStoryExports::NAME,
     EslintParityStorybookUseStorybookExpect::NAME,
     EslintParityStorybookUseStorybookTestingLibrary::NAME,
@@ -4735,6 +4739,9 @@ impl RuleEnum {
             Self::EslintParityStorybookNoStoriesOf(_) => ESLINT_PARITY_STORYBOOK_NO_STORIES_OF_ID,
             Self::EslintParityStorybookNoTitlePropertyInMeta(_) => {
                 ESLINT_PARITY_STORYBOOK_NO_TITLE_PROPERTY_IN_META_ID
+            }
+            Self::EslintParityStorybookPreferPascalCase(_) => {
+                ESLINT_PARITY_STORYBOOK_PREFER_PASCAL_CASE_ID
             }
             Self::EslintParityStorybookStoryExports(_) => ESLINT_PARITY_STORYBOOK_STORY_EXPORTS_ID,
             Self::EslintParityStorybookUseStorybookExpect(_) => {
@@ -5867,6 +5874,9 @@ impl RuleEnum {
             Self::EslintParityStorybookNoTitlePropertyInMeta(_) => {
                 EslintParityStorybookNoTitlePropertyInMeta::CATEGORY
             }
+            Self::EslintParityStorybookPreferPascalCase(_) => {
+                EslintParityStorybookPreferPascalCase::CATEGORY
+            }
             Self::EslintParityStorybookStoryExports(_) => {
                 EslintParityStorybookStoryExports::CATEGORY
             }
@@ -6925,6 +6935,9 @@ impl RuleEnum {
             Self::EslintParityStorybookNoStoriesOf(_) => EslintParityStorybookNoStoriesOf::FIX,
             Self::EslintParityStorybookNoTitlePropertyInMeta(_) => {
                 EslintParityStorybookNoTitlePropertyInMeta::FIX
+            }
+            Self::EslintParityStorybookPreferPascalCase(_) => {
+                EslintParityStorybookPreferPascalCase::FIX
             }
             Self::EslintParityStorybookStoryExports(_) => EslintParityStorybookStoryExports::FIX,
             Self::EslintParityStorybookUseStorybookExpect(_) => {
@@ -8290,6 +8303,9 @@ impl RuleEnum {
             }
             Self::EslintParityStorybookNoTitlePropertyInMeta(_) => {
                 EslintParityStorybookNoTitlePropertyInMeta::documentation()
+            }
+            Self::EslintParityStorybookPreferPascalCase(_) => {
+                EslintParityStorybookPreferPascalCase::documentation()
             }
             Self::EslintParityStorybookStoryExports(_) => {
                 EslintParityStorybookStoryExports::documentation()
@@ -10933,6 +10949,10 @@ impl RuleEnum {
                 EslintParityStorybookNoTitlePropertyInMeta::config_schema(generator)
                     .or_else(|| EslintParityStorybookNoTitlePropertyInMeta::schema(generator))
             }
+            Self::EslintParityStorybookPreferPascalCase(_) => {
+                EslintParityStorybookPreferPascalCase::config_schema(generator)
+                    .or_else(|| EslintParityStorybookPreferPascalCase::schema(generator))
+            }
             Self::EslintParityStorybookStoryExports(_) => {
                 EslintParityStorybookStoryExports::config_schema(generator)
                     .or_else(|| EslintParityStorybookStoryExports::schema(generator))
@@ -11873,6 +11893,9 @@ impl RuleEnum {
             Self::EslintParityStorybookNoStoriesOf(_) => EslintParityStorybookNoStoriesOf::PLUGIN,
             Self::EslintParityStorybookNoTitlePropertyInMeta(_) => {
                 EslintParityStorybookNoTitlePropertyInMeta::PLUGIN
+            }
+            Self::EslintParityStorybookPreferPascalCase(_) => {
+                EslintParityStorybookPreferPascalCase::PLUGIN
             }
             Self::EslintParityStorybookStoryExports(_) => EslintParityStorybookStoryExports::PLUGIN,
             Self::EslintParityStorybookUseStorybookExpect(_) => {
@@ -13955,6 +13978,7 @@ impl RuleEnum {
             Self::EslintParityStorybookNoRendererPackages(rule) => rule.run(node, ctx),
             Self::EslintParityStorybookNoStoriesOf(rule) => rule.run(node, ctx),
             Self::EslintParityStorybookNoTitlePropertyInMeta(rule) => rule.run(node, ctx),
+            Self::EslintParityStorybookPreferPascalCase(rule) => rule.run(node, ctx),
             Self::EslintParityStorybookStoryExports(rule) => rule.run(node, ctx),
             Self::EslintParityStorybookUseStorybookExpect(rule) => rule.run(node, ctx),
             Self::EslintParityStorybookUseStorybookTestingLibrary(rule) => rule.run(node, ctx),
@@ -14880,6 +14904,7 @@ impl RuleEnum {
             Self::EslintParityStorybookNoRendererPackages(rule) => rule.run_once(ctx),
             Self::EslintParityStorybookNoStoriesOf(rule) => rule.run_once(ctx),
             Self::EslintParityStorybookNoTitlePropertyInMeta(rule) => rule.run_once(ctx),
+            Self::EslintParityStorybookPreferPascalCase(rule) => rule.run_once(ctx),
             Self::EslintParityStorybookStoryExports(rule) => rule.run_once(ctx),
             Self::EslintParityStorybookUseStorybookExpect(rule) => rule.run_once(ctx),
             Self::EslintParityStorybookUseStorybookTestingLibrary(rule) => rule.run_once(ctx),
@@ -15803,6 +15828,7 @@ impl RuleEnum {
             Self::EslintParityStorybookNoRendererPackages(rule) => rule.should_run(ctx),
             Self::EslintParityStorybookNoStoriesOf(rule) => rule.should_run(ctx),
             Self::EslintParityStorybookNoTitlePropertyInMeta(rule) => rule.should_run(ctx),
+            Self::EslintParityStorybookPreferPascalCase(rule) => rule.should_run(ctx),
             Self::EslintParityStorybookStoryExports(rule) => rule.should_run(ctx),
             Self::EslintParityStorybookUseStorybookExpect(rule) => rule.should_run(ctx),
             Self::EslintParityStorybookUseStorybookTestingLibrary(rule) => rule.should_run(ctx),
@@ -16881,6 +16907,9 @@ impl RuleEnum {
             Self::EslintParityStorybookNoStoriesOf(_) => EslintParityStorybookNoStoriesOf::FLAGS,
             Self::EslintParityStorybookNoTitlePropertyInMeta(_) => {
                 EslintParityStorybookNoTitlePropertyInMeta::FLAGS
+            }
+            Self::EslintParityStorybookPreferPascalCase(_) => {
+                EslintParityStorybookPreferPascalCase::FLAGS
             }
             Self::EslintParityStorybookStoryExports(_) => EslintParityStorybookStoryExports::FLAGS,
             Self::EslintParityStorybookUseStorybookExpect(_) => {
@@ -18019,6 +18048,9 @@ impl RuleEnum {
             Self::EslintParityStorybookNoTitlePropertyInMeta(_) => {
                 EslintParityStorybookNoTitlePropertyInMeta::VERSION
             }
+            Self::EslintParityStorybookPreferPascalCase(_) => {
+                EslintParityStorybookPreferPascalCase::VERSION
+            }
             Self::EslintParityStorybookStoryExports(_) => {
                 EslintParityStorybookStoryExports::VERSION
             }
@@ -19083,6 +19115,9 @@ impl RuleEnum {
             Self::EslintParityStorybookNoTitlePropertyInMeta(_) => {
                 EslintParityStorybookNoTitlePropertyInMeta::INFO
             }
+            Self::EslintParityStorybookPreferPascalCase(_) => {
+                EslintParityStorybookPreferPascalCase::INFO
+            }
             Self::EslintParityStorybookStoryExports(_) => EslintParityStorybookStoryExports::INFO,
             Self::EslintParityStorybookUseStorybookExpect(_) => {
                 EslintParityStorybookUseStorybookExpect::INFO
@@ -20004,6 +20039,7 @@ impl RuleEnum {
             Self::EslintParityStorybookNoRendererPackages(rule) => rule.types_info(),
             Self::EslintParityStorybookNoStoriesOf(rule) => rule.types_info(),
             Self::EslintParityStorybookNoTitlePropertyInMeta(rule) => rule.types_info(),
+            Self::EslintParityStorybookPreferPascalCase(rule) => rule.types_info(),
             Self::EslintParityStorybookStoryExports(rule) => rule.types_info(),
             Self::EslintParityStorybookUseStorybookExpect(rule) => rule.types_info(),
             Self::EslintParityStorybookUseStorybookTestingLibrary(rule) => rule.types_info(),
@@ -20916,6 +20952,7 @@ impl RuleEnum {
             Self::EslintParityStorybookNoRendererPackages(rule) => rule.run_info(),
             Self::EslintParityStorybookNoStoriesOf(rule) => rule.run_info(),
             Self::EslintParityStorybookNoTitlePropertyInMeta(rule) => rule.run_info(),
+            Self::EslintParityStorybookPreferPascalCase(rule) => rule.run_info(),
             Self::EslintParityStorybookStoryExports(rule) => rule.run_info(),
             Self::EslintParityStorybookUseStorybookExpect(rule) => rule.run_info(),
             Self::EslintParityStorybookUseStorybookTestingLibrary(rule) => rule.run_info(),
@@ -21999,6 +22036,9 @@ pub static ESLINT_PARITY_RULES: std::sync::LazyLock<Vec<RuleEnum>> =
             RuleEnum::EslintParityStorybookNoStoriesOf(EslintParityStorybookNoStoriesOf::default()),
             RuleEnum::EslintParityStorybookNoTitlePropertyInMeta(
                 EslintParityStorybookNoTitlePropertyInMeta::default(),
+            ),
+            RuleEnum::EslintParityStorybookPreferPascalCase(
+                EslintParityStorybookPreferPascalCase::default(),
             ),
             RuleEnum::EslintParityStorybookStoryExports(
                 EslintParityStorybookStoryExports::default(),
