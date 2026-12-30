@@ -2,6 +2,7 @@
 // To regenerate: `cargo lintgen`
 
 pub(crate) mod eslint {
+    pub mod arrow_spacing;
     pub mod block_spacing;
     pub mod brace_style;
     pub mod comma_spacing;
