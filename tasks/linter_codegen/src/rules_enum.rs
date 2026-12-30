@@ -44,7 +44,8 @@ pub fn generate_rules_enum(rule_entries: &[RuleEntry<'_>]) -> String {
     // Prepend header comment as a string since `quote!` strips comments
     let header_comment =
         "// Auto-generated code, DO NOT EDIT DIRECTLY!\n// To regenerate: `cargo lintgen`\n\n";
-    format!("{header_comment}{tokens}")
+    let eslint_parity_use_statements = generate_eslint_parity_use_statements(rule_entries);
+    format!("{header_comment}{tokens}\n\n{eslint_parity_use_statements}")
 }
 
 /// Create an identifier from a rule entry for the enum variant name.
@@ -93,17 +94,13 @@ fn generate_id_constants(rule_entries: &[RuleEntry<'_>]) -> TokenStream {
 fn generate_use_statements(rule_entries: &[RuleEntry<'_>]) -> TokenStream {
     let statements: Vec<TokenStream> = rule_entries
         .iter()
+        // `generate_eslint_parity_use_statements` writes these
+        .filter(|rule| !rule.is_eslint_parity)
         .map(|rule| {
             let plugin_module = Ident::new(rule.plugin_module_name, Span::call_site());
             let rule_module = Ident::new(rule.rule_module_name, Span::call_site());
             let rule_struct = Ident::new(&rule.rule_struct_name(), Span::call_site());
             let enum_name = make_enum_ident(rule);
-
-            if rule.is_eslint_parity {
-                return quote! {
-                    pub use crate::eslint_parity::rules::#plugin_module::#rule_module::#rule_struct as #enum_name;
-                };
-            }
 
             quote! {
                 pub use crate::rules::#plugin_module::#rule_module::#rule_struct as #enum_name;
@@ -112,6 +109,26 @@ fn generate_use_statements(rule_entries: &[RuleEntry<'_>]) -> TokenStream {
         .collect();
 
     quote! { #(#statements)* }
+}
+
+/// Lists the parity rules as text, one per line.
+///
+/// Some of these lines are longer than rustfmt allows and cannot be split. It would then leave the
+/// whole list on one line, the upstream rules included.
+fn generate_eslint_parity_use_statements(rule_entries: &[RuleEntry<'_>]) -> String {
+    rule_entries
+        .iter()
+        .filter(|rule| rule.is_eslint_parity)
+        .map(|rule| {
+            format!(
+                "#[rustfmt::skip]\npub use crate::eslint_parity::rules::{}::{}::{} as {};\n",
+                rule.plugin_module_name,
+                rule.rule_module_name,
+                rule.rule_struct_name(),
+                make_enum_ident(rule),
+            )
+        })
+        .collect()
 }
 
 fn generate_imports() -> TokenStream {
