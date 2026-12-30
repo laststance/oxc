@@ -5879,3 +5879,10 @@ impl RuleRunner for crate::eslint_parity::rules::eslint::space_before_blocks::Sp
     const NODE_TYPES: Option<&AstTypesBitset> = None;
     const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::Run;
 }
+
+impl RuleRunner
+    for crate::eslint_parity::rules::eslint::space_before_function_paren::SpaceBeforeFunctionParen
+{
+    const NODE_TYPES: Option<&AstTypesBitset> = None;
+    const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::Run;
+}

@@ -1,0 +1,47 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+1:13-1:14 Missing space before function parentheses.
+1:13-2:2 Unexpected space before function parentheses.
+1:13-1:20 Unexpected space before function parentheses.
+1:6-1:7 Missing space before function parentheses.
+1:16-1:17 Unexpected space before function parentheses.
+1:18-1:19 Missing space before function parentheses.
+1:19-1:20 Unexpected space before function parentheses.
+1:20-1:21 Unexpected space before function parentheses.
+1:35-1:36 Unexpected space before function parentheses.
+1:13-1:15 Unexpected space before function parentheses.
+1:19-1:20 Missing space before function parentheses.
+1:13-1:14 Missing space before function parentheses.
+2:19-2:20 Unexpected space before function parentheses.
+3:20-3:21 Missing space before function parentheses.
+3:34-3:35 Missing space before function parentheses.
+3:47-3:48 Missing space before function parentheses.
+1:13-2:1 Unexpected space before function parentheses.
+1:6-1:7 Unexpected space before function parentheses.
+1:13-1:33 Unexpected space before function parentheses.
+1:14-1:15 Missing space before function parentheses.
+1:6-1:7 Missing space before function parentheses.
+1:23-1:24 Missing space before function parentheses.
+1:13-1:14 Unexpected space before function parentheses.
+1:23-1:24 Unexpected space before function parentheses.
+1:6-1:7 Unexpected space before function parentheses.
+1:14-1:15 Unexpected space before function parentheses.
+1:16-1:17 Unexpected space before function parentheses.
+1:13-1:14 Unexpected space before function parentheses.
+2:19-2:20 Missing space before function parentheses.
+3:20-3:21 Unexpected space before function parentheses.
+3:35-3:36 Unexpected space before function parentheses.
+3:49-3:50 Unexpected space before function parentheses.
+1:19-1:20 Unexpected space before function parentheses.
+1:16-1:17 Missing space before function parentheses.
+1:24-1:25 Unexpected space before function parentheses.
+1:38-1:39 Unexpected space before function parentheses.
+1:6-1:7 Missing space before function parentheses.
+1:19-1:20 Missing space before function parentheses.
+1:20-1:21 Missing space before function parentheses.
+1:34-1:35 Missing space before function parentheses.
+1:13-3:1 Unexpected space before function parentheses.
+1:23-1:24 Missing space before function parentheses.
+1:23-1:24 Unexpected space before function parentheses.
+1:13-3:9 Unexpected space before function parentheses.

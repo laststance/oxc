@@ -14,6 +14,7 @@ pub use crate::eslint_parity::rules::eslint::no_debugger::NoDebugger as EslintPa
 pub use crate::eslint_parity::rules::eslint::rest_spread_spacing::RestSpreadSpacing as EslintParityEslintRestSpreadSpacing;
 pub use crate::eslint_parity::rules::eslint::semi_spacing::SemiSpacing as EslintParityEslintSemiSpacing;
 pub use crate::eslint_parity::rules::eslint::space_before_blocks::SpaceBeforeBlocks as EslintParityEslintSpaceBeforeBlocks;
+pub use crate::eslint_parity::rules::eslint::space_before_function_paren::SpaceBeforeFunctionParen as EslintParityEslintSpaceBeforeFunctionParen;
 #[cfg(feature = "ruledocs")]
 use crate::rule::RuleInfo;
 pub use crate::rules::eslint::accessor_pairs::AccessorPairs as EslintAccessorPairs;
@@ -1821,6 +1822,7 @@ pub enum RuleEnum {
     EslintParityEslintRestSpreadSpacing(EslintParityEslintRestSpreadSpacing),
     EslintParityEslintSemiSpacing(EslintParityEslintSemiSpacing),
     EslintParityEslintSpaceBeforeBlocks(EslintParityEslintSpaceBeforeBlocks),
+    EslintParityEslintSpaceBeforeFunctionParen(EslintParityEslintSpaceBeforeFunctionParen),
 }
 const IMPORT_CONSISTENT_TYPE_SPECIFIER_STYLE_ID: usize = 0usize;
 const IMPORT_DEFAULT_ID: usize = 1usize;
@@ -2718,7 +2720,8 @@ const ESLINT_PARITY_ESLINT_NO_DEBUGGER_ID: usize = 892usize;
 const ESLINT_PARITY_ESLINT_REST_SPREAD_SPACING_ID: usize = 893usize;
 const ESLINT_PARITY_ESLINT_SEMI_SPACING_ID: usize = 894usize;
 const ESLINT_PARITY_ESLINT_SPACE_BEFORE_BLOCKS_ID: usize = 895usize;
-static RULE_NAMES: [&str; 896usize] = [
+const ESLINT_PARITY_ESLINT_SPACE_BEFORE_FUNCTION_PAREN_ID: usize = 896usize;
+static RULE_NAMES: [&str; 897usize] = [
     ImportConsistentTypeSpecifierStyle::NAME,
     ImportDefault::NAME,
     ImportExport::NAME,
@@ -3615,6 +3618,7 @@ static RULE_NAMES: [&str; 896usize] = [
     EslintParityEslintRestSpreadSpacing::NAME,
     EslintParityEslintSemiSpacing::NAME,
     EslintParityEslintSpaceBeforeBlocks::NAME,
+    EslintParityEslintSpaceBeforeFunctionParen::NAME,
 ];
 impl RuleEnum {
     pub fn id(&self) -> usize {
@@ -4660,6 +4664,9 @@ impl RuleEnum {
             Self::EslintParityEslintSemiSpacing(_) => ESLINT_PARITY_ESLINT_SEMI_SPACING_ID,
             Self::EslintParityEslintSpaceBeforeBlocks(_) => {
                 ESLINT_PARITY_ESLINT_SPACE_BEFORE_BLOCKS_ID
+            }
+            Self::EslintParityEslintSpaceBeforeFunctionParen(_) => {
+                ESLINT_PARITY_ESLINT_SPACE_BEFORE_FUNCTION_PAREN_ID
             }
         }
     }
@@ -5758,6 +5765,9 @@ impl RuleEnum {
             Self::EslintParityEslintSpaceBeforeBlocks(_) => {
                 EslintParityEslintSpaceBeforeBlocks::CATEGORY
             }
+            Self::EslintParityEslintSpaceBeforeFunctionParen(_) => {
+                EslintParityEslintSpaceBeforeFunctionParen::CATEGORY
+            }
         }
     }
     #[doc = r" This [`Rule`]'s auto-fix capabilities."]
@@ -6784,6 +6794,9 @@ impl RuleEnum {
             Self::EslintParityEslintSemiSpacing(_) => EslintParityEslintSemiSpacing::FIX,
             Self::EslintParityEslintSpaceBeforeBlocks(_) => {
                 EslintParityEslintSpaceBeforeBlocks::FIX
+            }
+            Self::EslintParityEslintSpaceBeforeFunctionParen(_) => {
+                EslintParityEslintSpaceBeforeFunctionParen::FIX
             }
         }
     }
@@ -8113,6 +8126,9 @@ impl RuleEnum {
             }
             Self::EslintParityEslintSpaceBeforeBlocks(_) => {
                 EslintParityEslintSpaceBeforeBlocks::documentation()
+            }
+            Self::EslintParityEslintSpaceBeforeFunctionParen(_) => {
+                EslintParityEslintSpaceBeforeFunctionParen::documentation()
             }
         }
     }
@@ -10711,6 +10727,10 @@ impl RuleEnum {
                 EslintParityEslintSpaceBeforeBlocks::config_schema(generator)
                     .or_else(|| EslintParityEslintSpaceBeforeBlocks::schema(generator))
             }
+            Self::EslintParityEslintSpaceBeforeFunctionParen(_) => {
+                EslintParityEslintSpaceBeforeFunctionParen::config_schema(generator)
+                    .or_else(|| EslintParityEslintSpaceBeforeFunctionParen::schema(generator))
+            }
         }
     }
     pub fn plugin_name(&self) -> &'static str {
@@ -11611,6 +11631,7 @@ impl RuleEnum {
             Self::EslintParityEslintRestSpreadSpacing(_) => "eslint",
             Self::EslintParityEslintSemiSpacing(_) => "eslint",
             Self::EslintParityEslintSpaceBeforeBlocks(_) => "eslint",
+            Self::EslintParityEslintSpaceBeforeFunctionParen(_) => "eslint",
         }
     }
     pub fn from_configuration(
@@ -12747,6 +12768,11 @@ impl RuleEnum {
                     EslintParityEslintSpaceBeforeBlocks::from_configuration(value)?,
                 ))
             }
+            Self::EslintParityEslintSpaceBeforeFunctionParen(_) => {
+                Ok(Self::EslintParityEslintSpaceBeforeFunctionParen(
+                    EslintParityEslintSpaceBeforeFunctionParen::from_configuration(value)?,
+                ))
+            }
             _ => Ok(default_rule(self.id()).clone()),
         }
     }
@@ -13688,6 +13714,7 @@ impl RuleEnum {
             Self::EslintParityEslintRestSpreadSpacing(rule) => rule.run(node, ctx),
             Self::EslintParityEslintSemiSpacing(rule) => rule.run(node, ctx),
             Self::EslintParityEslintSpaceBeforeBlocks(rule) => rule.run(node, ctx),
+            Self::EslintParityEslintSpaceBeforeFunctionParen(rule) => rule.run(node, ctx),
         }
     }
     pub(crate) fn run<'a, const TIMINGS: bool>(
@@ -14601,6 +14628,7 @@ impl RuleEnum {
             Self::EslintParityEslintRestSpreadSpacing(rule) => rule.run_once(ctx),
             Self::EslintParityEslintSemiSpacing(rule) => rule.run_once(ctx),
             Self::EslintParityEslintSpaceBeforeBlocks(rule) => rule.run_once(ctx),
+            Self::EslintParityEslintSpaceBeforeFunctionParen(rule) => rule.run_once(ctx),
         }
     }
     pub(crate) fn run_once<const TIMINGS: bool>(
@@ -15512,6 +15540,7 @@ impl RuleEnum {
             Self::EslintParityEslintRestSpreadSpacing(rule) => rule.should_run(ctx),
             Self::EslintParityEslintSemiSpacing(rule) => rule.should_run(ctx),
             Self::EslintParityEslintSpaceBeforeBlocks(rule) => rule.should_run(ctx),
+            Self::EslintParityEslintSpaceBeforeFunctionParen(rule) => rule.should_run(ctx),
         }
     }
     #[doc = r" Flags describing this rule's capabilities."]
@@ -16562,6 +16591,9 @@ impl RuleEnum {
             Self::EslintParityEslintSemiSpacing(_) => EslintParityEslintSemiSpacing::FLAGS,
             Self::EslintParityEslintSpaceBeforeBlocks(_) => {
                 EslintParityEslintSpaceBeforeBlocks::FLAGS
+            }
+            Self::EslintParityEslintSpaceBeforeFunctionParen(_) => {
+                EslintParityEslintSpaceBeforeFunctionParen::FLAGS
             }
         }
     }
@@ -17666,6 +17698,9 @@ impl RuleEnum {
             Self::EslintParityEslintSpaceBeforeBlocks(_) => {
                 EslintParityEslintSpaceBeforeBlocks::VERSION
             }
+            Self::EslintParityEslintSpaceBeforeFunctionParen(_) => {
+                EslintParityEslintSpaceBeforeFunctionParen::VERSION
+            }
         }
     }
     #[doc = r" Whether this rule declares a configuration type."]
@@ -18698,6 +18733,9 @@ impl RuleEnum {
             Self::EslintParityEslintSpaceBeforeBlocks(_) => {
                 EslintParityEslintSpaceBeforeBlocks::INFO
             }
+            Self::EslintParityEslintSpaceBeforeFunctionParen(_) => {
+                EslintParityEslintSpaceBeforeFunctionParen::INFO
+            }
         }
     }
     #[doc = r" A short, one-line summary of what this rule does."]
@@ -19603,6 +19641,7 @@ impl RuleEnum {
             Self::EslintParityEslintRestSpreadSpacing(rule) => rule.types_info(),
             Self::EslintParityEslintSemiSpacing(rule) => rule.types_info(),
             Self::EslintParityEslintSpaceBeforeBlocks(rule) => rule.types_info(),
+            Self::EslintParityEslintSpaceBeforeFunctionParen(rule) => rule.types_info(),
         }
     }
     pub fn run_info(&self) -> RuleRunFunctionsImplemented {
@@ -20503,6 +20542,7 @@ impl RuleEnum {
             Self::EslintParityEslintRestSpreadSpacing(rule) => rule.run_info(),
             Self::EslintParityEslintSemiSpacing(rule) => rule.run_info(),
             Self::EslintParityEslintSpaceBeforeBlocks(rule) => rule.run_info(),
+            Self::EslintParityEslintSpaceBeforeFunctionParen(rule) => rule.run_info(),
         }
     }
 }
@@ -21556,6 +21596,9 @@ pub static ESLINT_PARITY_RULES: std::sync::LazyLock<Vec<RuleEnum>> =
             RuleEnum::EslintParityEslintSemiSpacing(EslintParityEslintSemiSpacing::default()),
             RuleEnum::EslintParityEslintSpaceBeforeBlocks(
                 EslintParityEslintSpaceBeforeBlocks::default(),
+            ),
+            RuleEnum::EslintParityEslintSpaceBeforeFunctionParen(
+                EslintParityEslintSpaceBeforeFunctionParen::default(),
             ),
         ]
     });
