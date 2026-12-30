@@ -8,7 +8,7 @@ import {
   useEffect,
   useMemo,
   useRef,
-  useState,
+  useSyncExternalStore,
 } from "react";
 import { Button } from "@/components/ui/button";
 import {
@@ -35,6 +35,8 @@ import type { RuleRow } from "./rule-row";
 import { queryWords, searchRules } from "./search";
 import { UrlReader, useSearchState } from "./use-search-state";
 
+const subscribeToNothing = () => () => {};
+
 /** The static HTML holds the first screens only. The rest of the list follows right after load. */
 const ROWS_IN_HTML = 40;
 
@@ -46,13 +48,17 @@ const ROWS_IN_HTML = 40;
  */
 export function RuleSearch({ rows, plugins }: { rows: RuleRow[]; plugins: PluginOption[] }) {
   const { state, setState, readUrl, flushUrl } = useSearchState();
-  const [showAll, setShowAll] = useState(false);
-  useEffect(() => setShowAll(true), []);
+  const isHydrated = useSyncExternalStore(
+    subscribeToNothing,
+    () => true,
+    () => false,
+  );
   const input = useRef<HTMLInputElement>(null);
   const results = useRef<HTMLDivElement>(null);
 
   // The box stays instant, the list may lag one frame behind
-  const { query, filters } = useDeferredValue(state);
+  const listed = useDeferredValue(state);
+  const { query, filters } = listed;
   const found = useMemo(() => searchRules(rows, query), [rows, query]);
   const visible = useMemo(() => filterRules(found, filters), [found, filters]);
   const counts = useMemo(() => countFilterValues(found, filters), [found, filters]);
@@ -71,6 +77,15 @@ export function RuleSearch({ rows, plugins }: { rows: RuleRow[]; plugins: Plugin
     setState((previous) => ({ ...previous, filters: EMPTY_SEARCH.filters }));
   const setQuery = (text: string) => setState((previous) => ({ ...previous, query: text }));
 
+  // A row of an outdated list is about to go, so the focus waits for the new list
+  const isOutdated = listed !== state;
+  const wantsFirstRow = useRef(false);
+  useEffect(() => {
+    if (isOutdated || !wantsFirstRow.current) return;
+    wantsFirstRow.current = false;
+    results.current?.querySelector<HTMLAnchorElement>("[data-rule-link]")?.focus();
+  }, [isOutdated]);
+
   const links = () => [
     ...(results.current?.querySelectorAll<HTMLAnchorElement>("[data-rule-link]") ?? []),
   ];
@@ -85,7 +100,8 @@ export function RuleSearch({ rows, plugins }: { rows: RuleRow[]; plugins: Plugin
 
     if (event.key === "ArrowDown") {
       event.preventDefault();
-      all[Math.min(index + 1, all.length - 1)]?.focus();
+      if (isOutdated) wantsFirstRow.current = true;
+      else all[Math.min(index + 1, all.length - 1)]?.focus();
     } else if (event.key === "ArrowUp" && !inBox) {
       event.preventDefault();
       // Above the first row is the box
@@ -131,7 +147,7 @@ export function RuleSearch({ rows, plugins }: { rows: RuleRow[]; plugins: Plugin
 
       <div className="min-w-0">
         <div className="sticky top-0 z-10 -mx-4 bg-background px-4 pt-4 pb-3 sm:-mx-6 sm:px-6 lg:mx-0 lg:px-0 lg:pt-6">
-          <div role="search" className="flex gap-2">
+          <search className="flex gap-2">
             <div className="relative min-w-0 flex-1">
               <Search
                 aria-hidden
@@ -183,7 +199,7 @@ export function RuleSearch({ rows, plugins }: { rows: RuleRow[]; plugins: Plugin
                 <span className="max-sm:sr-only">Filters</span>
                 {active > 0 && <span className="tabular-nums">{active}</span>}
               </SheetTrigger>
-              <SheetContent side="right" className="w-full gap-0 sm:w-96">
+              <SheetContent side="right" className="gap-0 data-[side=right]:w-80">
                 <SheetHeader className="border-b">
                   <SheetTitle className="text-lg font-semibold">Filters</SheetTitle>
                 </SheetHeader>
@@ -205,7 +221,7 @@ export function RuleSearch({ rows, plugins }: { rows: RuleRow[]; plugins: Plugin
                 </SheetFooter>
               </SheetContent>
             </Sheet>
-          </div>
+          </search>
 
           <div className="mt-2.5 flex min-h-8 items-center gap-x-4 text-[0.9375rem]">
             <p role="status" className="font-semibold tabular-nums">
@@ -225,7 +241,7 @@ export function RuleSearch({ rows, plugins }: { rows: RuleRow[]; plugins: Plugin
         {/* A click can come before the URL has the newest state, and Back would then show an older list */}
         <div ref={results} onClick={flushUrl} className="pb-16">
           {visible.length > 0 ? (
-            <RuleList rows={showAll ? visible : visible.slice(0, ROWS_IN_HTML)} words={words} />
+            <RuleList rows={isHydrated ? visible : visible.slice(0, ROWS_IN_HTML)} words={words} />
           ) : (
             <NoResults
               query={query}

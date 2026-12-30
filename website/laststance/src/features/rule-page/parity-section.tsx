@@ -1,6 +1,7 @@
 import { CodeBlock } from "@/features/docs/code-block";
 import type { Rule } from "@/features/rules/rule-data";
 import { needsEslintParity } from "./config-example";
+import { InlineCode } from "./inline-code";
 
 /** Says how close the rule is to its ESLint original, with the numbers behind it. The rule page renders it. */
 export function ParitySection({ rule }: { rule: Rule }) {
@@ -15,7 +16,7 @@ export function ParitySection({ rule }: { rule: Rule }) {
 
   return (
     <>
-      <h2 id="eslint">Compared with ESLint</h2>
+      <h2 id="eslint">ESLint parity</h2>
       {rule.parity === "equal" && (
         <p>
           <strong>Equal.</strong> This rule reports what {name} reports. All{" "}
@@ -41,16 +42,19 @@ export function ParitySection({ rule }: { rule: Rule }) {
       {rule.parity === "not supported" && notSupported && (
         <>
           <p>
-            <strong>Not supported in full.</strong>{" "}
-            {equalCases && `${equalCases} recorded test cases of `}
-            {equalCases ? <>{name} give the same result. </> : null}
-            At least one program gives a different result. {notSupported.cause}
+            <strong>Not supported.</strong>{" "}
+            {equalCases && (
+              <>
+                {equalCases} recorded test cases of {name} give the same message, position, fix and
+                suggestions.{" "}
+              </>
+            )}
+            The program below gives a different result.
           </p>
-          <CodeBlock
-            code={notSupported.code}
-            language="tsx"
-            title="Smallest program with a different result"
-          />
+          <p>
+            Cause: <InlineCode text={notSupported.cause} />
+          </p>
+          <CodeBlock code={notSupported.code} language="tsx" title="Smallest example" />
           {notSupported.options.length > 0 && (
             <CodeBlock
               code={JSON.stringify(notSupported.options, null, 2)}

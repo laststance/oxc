@@ -45,7 +45,7 @@ export default async function RulePage(props: Params) {
   const fix = fixText(rule.fix);
   const facts: [string, ReactNode][] = [
     [
-      "Compared with ESLint",
+      "ESLint parity",
       <a key="parity" href="#eslint">
         {rule.parity.charAt(0).toUpperCase() + rule.parity.slice(1)}
       </a>,
@@ -57,7 +57,7 @@ export default async function RulePage(props: Params) {
       </Link>,
     ],
     [
-      "Fix",
+      "Fixable",
       fix.flags.length > 0 ? (
         <>
           {fix.flags.map((flag) => (
@@ -86,11 +86,12 @@ export default async function RulePage(props: Params) {
       ? ["In Oxlint since", rule.version]
       : ["In Oxlint", `No, only in ${PACKAGE_NAME}`],
   ];
-  if (rule.original)
+  if (rule.original) {
     facts.push([
       "Original",
       `${rule.original.package} ${rule.original.version}, ${rule.original.license} license`,
     ]);
+  }
 
   return (
     <>

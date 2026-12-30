@@ -18,7 +18,9 @@ for (const { name, path } of PAGES) {
       await page.goto(path, { waitUntil: "networkidle" });
 
       // Act
-      const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"]).analyze();
+      const { violations } = await new AxeBuilder({ page })
+        .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"])
+        .analyze();
 
       // Assert
       expect(violations.map(({ id, nodes }) => `${id}: ${nodes[0]?.html}`)).toEqual([]);
@@ -28,9 +30,16 @@ for (const { name, path } of PAGES) {
   test(`${name} logs no console error and loads every file`, async ({ page }) => {
     // Arrange
     const problems: string[] = [];
-    page.on("console", (message) => ["error", "warning"].includes(message.type()) && problems.push(message.text()));
+    page.on(
+      "console",
+      (message) => ["error", "warning"].includes(message.type()) && problems.push(message.text()),
+    );
     page.on("pageerror", (error) => problems.push(error.message));
-    page.on("response", (response) => response.status() >= 400 && problems.push(`${response.status()} ${response.url()}`));
+    page.on(
+      "response",
+      (response) =>
+        response.status() >= 400 && problems.push(`${response.status()} ${response.url()}`),
+    );
 
     // Act
     await page.goto(path, { waitUntil: "networkidle" });

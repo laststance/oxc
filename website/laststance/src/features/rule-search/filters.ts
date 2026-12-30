@@ -47,8 +47,9 @@ export function parseSearch(search: string): SearchState {
 export function formatSearch({ query, filters }: SearchState): string {
   const params = new URLSearchParams();
   if (query.trim()) params.set("q", query.trim());
-  for (const key of FILTER_KEYS)
+  for (const key of FILTER_KEYS) {
     if (filters[key].length > 0) params.set(key, filters[key].join(","));
+  }
   const text = params.toString().replaceAll("%2C", ",");
   return text && `?${text}`;
 }

@@ -48,7 +48,9 @@ test.describe("search box", () => {
     await box.fill("promise-like");
 
     // Assert
-    await expect(page.getByRole("link", { name: "typescript/no-floating-promises", exact: true })).toBeVisible();
+    await expect(
+      page.getByRole("link", { name: "typescript/no-floating-promises", exact: true }),
+    ).toBeVisible();
   });
 
   test("the box marks the matching letters in the list", async ({ page }) => {
@@ -59,30 +61,107 @@ test.describe("search box", () => {
     await box.fill("debugger");
 
     // Assert
-    await expect(page.getByRole("link", { name: "no-debugger", exact: true }).locator("mark")).toHaveText("debugger");
+    await expect(
+      page.getByRole("link", { name: "no-debugger", exact: true }).locator("mark"),
+    ).toHaveText("debugger");
   });
 });
 
 test.describe("filters", () => {
   const filters = [
-    { group: "Compared with ESLint", value: "Equal", url: "parity=equal", shown: "no-debugger", hidden: "no-floating-promises" },
-    { group: "Compared with ESLint", value: "Upstream behavior only", url: "parity=upstream-behavior-only", shown: "no-floating-promises", hidden: "no-debugger" },
-    { group: "Fixable", value: "Fix", url: "fix=fix", shown: "rest-spread-spacing", hidden: "jsx-key" },
-    { group: "Fixable", value: "Suggestion", url: "fix=suggestion", shown: "no-floating-promises", hidden: "jsx-key" },
-    { group: "Fixable", value: "No", url: "fix=none", shown: "jsx-key", hidden: "rest-spread-spacing" },
-    { group: "Type-aware", value: "Yes", url: "types=yes", shown: "no-floating-promises", hidden: "no-debugger" },
-    { group: "Type-aware", value: "No", url: "types=no", shown: "no-debugger", hidden: "no-floating-promises" },
-    { group: "Recommended", value: "Yes", url: "recommended=yes", shown: "no-debugger", hidden: "rest-spread-spacing" },
-    { group: "Recommended", value: "No", url: "recommended=no", shown: "rest-spread-spacing", hidden: "no-debugger" },
-    { group: "Deprecated", value: "Yes", url: "deprecated=yes", shown: "rest-spread-spacing", hidden: "no-debugger" },
-    { group: "Deprecated", value: "No", url: "deprecated=no", shown: "no-debugger", hidden: "rest-spread-spacing" },
-    { group: "Plugin", value: "react", url: "plugin=react", shown: "jsx-key", hidden: "no-debugger" },
+    {
+      group: "ESLint parity",
+      value: "Equal",
+      url: "parity=equal",
+      shown: "no-debugger",
+      hidden: "no-floating-promises",
+    },
+    {
+      group: "ESLint parity",
+      value: "Upstream behavior only",
+      url: "parity=upstream-behavior-only",
+      shown: "no-floating-promises",
+      hidden: "no-debugger",
+    },
+    {
+      group: "Fixable",
+      value: "Fix",
+      url: "fix=fix",
+      shown: "rest-spread-spacing",
+      hidden: "jsx-key",
+    },
+    {
+      group: "Fixable",
+      value: "Suggestion",
+      url: "fix=suggestion",
+      shown: "no-floating-promises",
+      hidden: "jsx-key",
+    },
+    {
+      group: "Fixable",
+      value: "No",
+      url: "fix=none",
+      shown: "jsx-key",
+      hidden: "rest-spread-spacing",
+    },
+    {
+      group: "Type-aware",
+      value: "Yes",
+      url: "types=yes",
+      shown: "no-floating-promises",
+      hidden: "no-debugger",
+    },
+    {
+      group: "Type-aware",
+      value: "No",
+      url: "types=no",
+      shown: "no-debugger",
+      hidden: "no-floating-promises",
+    },
+    {
+      group: "Recommended",
+      value: "Yes",
+      url: "recommended=yes",
+      shown: "no-debugger",
+      hidden: "rest-spread-spacing",
+    },
+    {
+      group: "Recommended",
+      value: "No",
+      url: "recommended=no",
+      shown: "rest-spread-spacing",
+      hidden: "no-debugger",
+    },
+    {
+      group: "Deprecated",
+      value: "Yes",
+      url: "deprecated=yes",
+      shown: "rest-spread-spacing",
+      hidden: "no-debugger",
+    },
+    {
+      group: "Deprecated",
+      value: "No",
+      url: "deprecated=no",
+      shown: "no-debugger",
+      hidden: "rest-spread-spacing",
+    },
+    {
+      group: "Plugin",
+      value: "react",
+      url: "plugin=react",
+      shown: "jsx-key",
+      hidden: "no-debugger",
+    },
   ];
 
   for (const { group, value, url, shown, hidden } of filters) {
     test(`${group}: ${value} lists only its rules, as many as its count says`, async ({ page }) => {
       // Arrange
-      const option = page.getByRole("group", { name: group }).locator("label").filter({ hasText: new RegExp(`^${value}[\\d,]+$`) });
+      const option = page
+        .getByRole("group", { name: group })
+        .locator("label")
+        .filter({ hasText: new RegExp(`^${value}[\\d,]+$`) });
       const count = (await option.innerText()).replace(value, "").trim();
 
       // Act
@@ -91,15 +170,25 @@ test.describe("filters", () => {
       // Assert
       await expect(page.getByRole("status").first()).toHaveText(new RegExp(`^${count} rules?$`));
       await expect(page.locator(ROWS)).toHaveCount(Number(count.replace(",", "")));
-      await expect(page.locator(ROWS).filter({ hasText: new RegExp(`(^|/)${shown}$`) }).first()).toBeVisible();
-      await expect(page.locator(ROWS).filter({ hasText: new RegExp(`(^|/)${hidden}$`) })).toHaveCount(0);
+      await expect(
+        page
+          .locator(ROWS)
+          .filter({ hasText: new RegExp(`(^|/)${shown}$`) })
+          .first(),
+      ).toBeVisible();
+      await expect(
+        page.locator(ROWS).filter({ hasText: new RegExp(`(^|/)${hidden}$`) }),
+      ).toHaveCount(0);
       await expect(page).toHaveURL(new RegExp(`\\?${url}$`));
     });
   }
 
   test("counts follow the search text", async ({ page }) => {
     // Arrange
-    const react = page.getByRole("group", { name: "Plugin" }).locator("label").filter({ hasText: /^react[\d,]+$/ });
+    const react = page
+      .getByRole("group", { name: "Plugin" })
+      .locator("label")
+      .filter({ hasText: /^react[\d,]+$/ });
 
     // Act
     await page.getByRole("searchbox", { name: "Search rules" }).fill("react/jsx-key");
@@ -111,7 +200,9 @@ test.describe("filters", () => {
 });
 
 test.describe("keyboard", () => {
-  test("slash focuses the box, arrows move through the rows, Enter opens the rule", async ({ page }) => {
+  test("slash focuses the box, arrows move through the rows, Enter opens the rule", async ({
+    page,
+  }) => {
     // Arrange
     const box = page.getByRole("searchbox", { name: "Search rules" });
     await page.keyboard.press("/");
@@ -134,7 +225,9 @@ test.describe("keyboard", () => {
     await expect(page.getByRole("heading", { level: 1, name: "no-unused-vars" })).toBeVisible();
   });
 
-  test("Enter right after typing opens the best match, not the row from before", async ({ page }) => {
+  test("Enter right after typing opens the best match, not the row from before", async ({
+    page,
+  }) => {
     // Arrange
     await page.getByRole("searchbox", { name: "Search rules" }).focus();
 
@@ -144,6 +237,18 @@ test.describe("keyboard", () => {
 
     // Assert
     await expect(page.getByRole("heading", { level: 1, name: "no-debugger" })).toBeVisible();
+  });
+
+  test("an arrow key right after typing keeps the focus in the new list", async ({ page }) => {
+    // Arrange
+    await page.getByRole("searchbox", { name: "Search rules" }).focus();
+
+    // Act
+    await page.keyboard.type("no-unused", { delay: 0 });
+    await page.keyboard.press("ArrowDown");
+
+    // Assert
+    await expect(page.getByRole("link", { name: "no-unused-vars", exact: true })).toBeFocused();
   });
 
   test("a focused row stays below the search box that sticks to the top", async ({ page }) => {
@@ -178,8 +283,16 @@ test.describe("state in the URL", () => {
   test("a reload keeps the search text and every filter", async ({ page }) => {
     // Arrange
     await page.getByRole("searchbox", { name: "Search rules" }).fill("jsx");
-    await page.getByRole("group", { name: "Plugin" }).locator("label").filter({ hasText: /^react[\d,]+$/ }).click();
-    await page.getByRole("group", { name: "Recommended" }).locator("label").filter({ hasText: /^Yes/ }).click();
+    await page
+      .getByRole("group", { name: "Plugin" })
+      .locator("label")
+      .filter({ hasText: /^react[\d,]+$/ })
+      .click();
+    await page
+      .getByRole("group", { name: "Recommended" })
+      .locator("label")
+      .filter({ hasText: /^Yes/ })
+      .click();
     await expect(page).toHaveURL(/\?q=jsx&recommended=yes&plugin=react$/);
     const before = await page.locator(ROWS).allInnerTexts();
 
@@ -213,7 +326,10 @@ test.describe("state in the URL", () => {
     await expect(page.locator(ROWS).first()).toHaveText("react/jsx-key");
 
     // Act
-    await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Rules" }).click();
+    await page
+      .getByRole("navigation", { name: "Main" })
+      .getByRole("link", { name: "Rules" })
+      .click();
 
     // Assert
     await expect(page.getByRole("searchbox", { name: "Search rules" })).toHaveValue("");

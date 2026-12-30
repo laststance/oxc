@@ -1,0 +1,78 @@
+name: Deploy the site of @laststance/oxlint
+
+# Builds `website/laststance/` and puts it on https://laststance.github.io/oxc/.
+# The rule data is in Git, so this needs no Rust build. The check below fails if the data is old.
+
+on:
+  push:
+    branches: [laststance/oxlint]
+    paths:
+      - "website/laststance/**"
+      - "crates/oxc_linter/src/generated/rules_enum.rs"
+      - ".github/workflows/laststance_site.yml"
+  pull_request:
+    branches: [laststance/oxlint]
+    paths:
+      - "website/laststance/**"
+      - ".github/workflows/laststance_site.yml"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  # A deployment that is already running finishes, so the site is never half written
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  build:
+    name: Build and test
+    if: github.repository == 'laststance/oxc'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    defaults:
+      run:
+        working-directory: website/laststance
+    steps:
+      - uses: taiki-e/checkout-action@7d1e50e93dc4fb3bba58f85018fadf77898aee8b # v1.4.2
+      # `oxc-project/setup-node` would also install the packages of the whole upstream workspace
+      - uses: pnpm/action-setup@0977fd99725f1db4007ccb2928dbb4e90d06cc86 # v6.0.10
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+          cache-dependency-path: website/laststance/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile --ignore-scripts
+      - name: Every rule in Rust has a page
+        run: node scripts/check-rules.mjs
+      - run: pnpm run typecheck
+      - run: pnpm run build
+      - run: pnpm exec playwright install --with-deps --only-shell chromium
+      - run: pnpm test
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: failure()
+        with:
+          name: test-results
+          path: website/laststance/test-results
+          retention-days: 7
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        if: github.event_name != 'pull_request'
+        with:
+          path: website/laststance/out
+
+  deploy:
+    name: Deploy to GitHub Pages
+    needs: build
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write # to create the deployment
+      id-token: write # to prove that it comes from this workflow
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

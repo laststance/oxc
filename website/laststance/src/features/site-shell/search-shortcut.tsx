@@ -11,8 +11,9 @@ export function SearchShortcut() {
       if (
         event.target instanceof HTMLElement
         && event.target.matches("input, textarea, select, [contenteditable]")
-      )
+      ) {
         return;
+      }
       const box = document.querySelector<HTMLInputElement>("[data-search-input]");
       if (!box) return;
       event.preventDefault();

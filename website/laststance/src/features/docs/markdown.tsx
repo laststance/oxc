@@ -23,13 +23,15 @@ function remarkVerdicts() {
     for (const node of tree.children) {
       if (node.type === "code") {
         const { lang } = node as Code;
-        if (verdict && !/^jsonc?$/.test(lang ?? ""))
+        if (verdict && !/^jsonc?$/.test(lang ?? "")) {
           node.data = { hProperties: { "data-verdict": verdict } } as Code["data"];
+        }
       } else if (node.type === "heading" || node.type === "paragraph") {
         const text = textOf(node).toLowerCase().trim();
         // Other sentences can say "valid" without meaning the next sample
-        if (node.type === "paragraph" && !text.endsWith(":") && !/^examples? of/.test(text))
+        if (node.type === "paragraph" && !text.endsWith(":") && !/^examples? of/.test(text)) {
           continue;
+        }
         const isIncorrect = /\b(incorrect|invalid)\b/.test(text);
         const isCorrect = /\b(correct|valid)\b/.test(text);
         verdict = isIncorrect === isCorrect ? undefined : isIncorrect ? "incorrect" : "correct";
@@ -90,9 +92,10 @@ export function RuleMarkdown({
   headingShift?: number;
 }) {
   const remarkShiftHeadings = () => (tree: Root) => {
-    for (const node of tree.children)
-      if (node.type === "heading")
-        node.depth = Math.max(2, Math.min(6, node.depth + headingShift)) as typeof node.depth;
+    for (const node of tree.children) {
+      if (node.type !== "heading") continue;
+      node.depth = Math.max(2, Math.min(6, node.depth + headingShift)) as typeof node.depth;
+    }
   };
   return (
     <Markdown

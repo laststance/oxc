@@ -10,7 +10,11 @@ test("the filter sheet narrows the list and says how many rules it will show", a
   const sheet = page.getByRole("dialog", { name: "Filters" });
 
   // Act
-  await sheet.getByRole("group", { name: "Type-aware" }).locator("label").filter({ hasText: /^Yes/ }).tap();
+  await sheet
+    .getByRole("group", { name: "Type-aware" })
+    .locator("label")
+    .filter({ hasText: /^Yes/ })
+    .tap();
   const button = sheet.getByRole("button", { name: /^Show \d+ rules$/ });
   const count = (await button.innerText()).replace(/\D/g, "");
   await button.tap();
@@ -18,7 +22,9 @@ test("the filter sheet narrows the list and says how many rules it will show", a
   // Assert
   await expect(sheet).toBeHidden();
   await expect(page.getByRole("status").first()).toHaveText(`${count} rules`);
-  await expect(page.getByRole("link", { name: "typescript/await-thenable", exact: true })).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: "typescript/await-thenable", exact: true }),
+  ).toBeVisible();
 });
 
 test("the open filter sheet has no accessibility error", async ({ page }) => {
@@ -28,7 +34,9 @@ test("the open filter sheet has no accessibility error", async ({ page }) => {
   const sheet = page.getByRole("dialog", { name: "Filters" });
   await expect(sheet).toBeVisible();
   // The sheet fades in, and half-transparent text would fail the contrast check
-  await sheet.evaluate((element) => Promise.all(element.getAnimations().map((animation) => animation.finished)));
+  await sheet.evaluate((element) =>
+    Promise.all(element.getAnimations().map((animation) => animation.finished)),
+  );
 
   // Act
   const { violations } = await new AxeBuilder({ page }).include('[role="dialog"]').analyze();

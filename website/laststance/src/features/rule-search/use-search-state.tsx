@@ -1,7 +1,7 @@
 "use client";
 
 import { useSearchParams } from "next/navigation";
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from "react";
 import { EMPTY_SEARCH, formatSearch, parseSearch } from "./filters";
 
 /** Browsers refuse more than about 100 URL updates in 30 seconds, and fast typing gets there. */
@@ -27,8 +27,9 @@ export function useSearchState() {
     window.history.replaceState(null, "", `${window.location.pathname}${text}`);
   };
 
+  const writeUrl = useEffectEvent(flushUrl);
   useEffect(() => {
-    const timer = setTimeout(flushUrl, URL_DELAY);
+    const timer = setTimeout(() => writeUrl(), URL_DELAY);
     return () => clearTimeout(timer);
   }, [state]);
 
@@ -47,11 +48,10 @@ export function useSearchState() {
 /** Reports the query string. It needs its own `Suspense`, or the whole page would lose its static HTML. */
 export function UrlReader({ onRead }: { onRead: (search: string) => void }) {
   const search = useSearchParams().toString();
-  const latest = useRef(onRead);
-  latest.current = onRead;
+  const report = useEffectEvent(onRead);
 
   useLayoutEffect(() => {
-    latest.current(search);
+    report(search);
     delete document.documentElement.dataset.restoring;
   }, [search]);
   return null;

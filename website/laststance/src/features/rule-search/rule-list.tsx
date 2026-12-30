@@ -8,7 +8,7 @@ import type { RuleRow } from "./rule-row";
 
 /** Grid that the header and every row share on wide screens. */
 const COLUMNS =
-  "md:grid md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)_4.75rem_4.5rem] md:gap-x-4 xl:grid-cols-[minmax(0,2fr)_minmax(0,3fr)_4.75rem_2.5rem_6rem_4.5rem]";
+  "md:grid md:grid-cols-[minmax(0,11fr)_minmax(0,14fr)_4.75rem_5.75rem] md:gap-x-4 xl:grid-cols-[minmax(0,11fr)_minmax(0,14fr)_4.75rem_4.75rem_6rem_5.75rem]";
 
 /**
  * The list of rules, one line each.
@@ -28,10 +28,10 @@ export function RuleList({ rows, words }: { rows: RuleRow[]; words: string[] }) 
       >
         <span>Rule</span>
         <span>What it does</span>
-        <span>Fix</span>
-        <span className="max-xl:hidden">Types</span>
+        <span>Fixable</span>
+        <span className="max-xl:hidden">Type-aware</span>
         <span className="max-xl:hidden">Recommended</span>
-        <span>vs. ESLint</span>
+        <span>ESLint parity</span>
       </div>
       <ul>
         {rows.map((row) => (
@@ -48,7 +48,7 @@ const Row = memo(function Row({ row, words }: { row: RuleRow; words: string[] })
     <li
       className={`rule-row ${COLUMNS} relative items-baseline rounded-sm px-3 py-2.5 odd:bg-band hover:bg-band-hover has-[a:focus-visible]:bg-band-hover has-[a:focus-visible]:outline-2 has-[a:focus-visible]:-outline-offset-2 has-[a:focus-visible]:outline-ring`}
     >
-      <span className="min-w-0 font-mono text-[1.0625rem] leading-snug wrap-anywhere">
+      <span className="min-w-0 font-mono text-[1.0625rem] leading-snug wrap-anywhere md:text-base">
         {/* The link covers the row, but its name stays short for screen readers */}
         <a
           href={`${BASE_PATH}${row.path}`}
@@ -87,18 +87,22 @@ function Marks({ row }: { row: RuleRow }) {
           <span className="sr-only">No fix</span>
         )}
       </span>
-      <Flag on={row.typeAware} label="Needs types" />
+      <Flag on={row.typeAware} label="Type-aware" />
       <Flag on={row.recommended} label="Recommended" />
       {row.parity === "equal" && (
-        <span className="flex items-center gap-1 max-md:order-first">
-          <Equal aria-hidden className="size-4 text-ok" strokeWidth={2.5} />
+        <span className="flex items-baseline gap-1 max-md:order-first">
+          <Equal aria-hidden className="size-4 shrink-0 self-center text-ok" strokeWidth={2.5} />
           Equal<span className="md:sr-only"> to ESLint</span>
         </span>
       )}
       {row.parity === "not supported" && (
-        <span className="flex items-center gap-1 leading-tight max-md:order-first">
-          <EqualNot aria-hidden className="size-4 shrink-0 text-signal" strokeWidth={2.5} />
-          Differs<span className="md:sr-only"> from ESLint</span>
+        <span className="flex items-baseline gap-1 leading-tight max-md:order-first">
+          <EqualNot
+            aria-hidden
+            className="size-4 shrink-0 self-center text-signal"
+            strokeWidth={2.5}
+          />
+          Not supported
         </span>
       )}
     </span>

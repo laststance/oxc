@@ -20,7 +20,7 @@ const YES_NO = [
 const GROUPS: FilterGroup[] = [
   {
     key: "parity",
-    label: "Compared with ESLint",
+    label: "ESLint parity",
     options: [
       { value: "equal", label: "Equal" },
       { value: "upstream-behavior-only", label: "Upstream behavior only" },
