@@ -569,7 +569,10 @@ fn environment_global(name: &str, ctx: &LintContext) -> Option<GlobalValue> {
     if let Some(since) = builtin_since(name) {
         return (since <= ecma_version(ctx)).then_some(GlobalValue::Readonly);
     }
-    if ctx.source_type().is_commonjs() {
+    // A script with `globalReturn` runs as CommonJS too, but it does not get these names
+    let has_global_return = language_option(ctx, "/parserOptions/ecmaFeatures/globalReturn")
+        .is_some_and(|value| value == true);
+    if ctx.source_type().is_commonjs() && !has_global_return {
         match name {
             "exports" => return Some(GlobalValue::Writable),
             "global" | "module" | "require" => return Some(GlobalValue::Readonly),
