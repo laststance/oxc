@@ -90,3 +90,28 @@ fn eslint_parity_rule_reports_code_that_starts_before_a_disable_comment() {
     assert_eq!(count_reports(&starts_before), 1);
     assert_eq!(count_reports(&starts_after), 0);
 }
+
+/// ESLint's `no-unused-vars` skips a variable that another rule marked as used.
+#[test]
+fn eslint_parity_rule_that_marks_a_variable_silences_no_unused_vars() {
+    // Arrange
+    let code = "var React, Unused; var App = () => <App />;";
+    let without_the_marking_rules = case("eslint", "no-unused-vars", "file.jsx", code);
+    let with_them = Case {
+        plugin: "react".to_string(),
+        rule: "jsx-uses-react".to_string(),
+        also: vec!["react/jsx-uses-vars".to_string(), "no-unused-vars".to_string()],
+        ..without_the_marking_rules.clone()
+    };
+
+    // ESLint marks the name that the class body has of its own, so the class stays unused
+    let used_only_by_itself = Case {
+        code: "class Own { render() { return <Own />; } }".to_string(),
+        ..with_them.clone()
+    };
+
+    // Act, Assert
+    assert_eq!(count_reports(&without_the_marking_rules), 3);
+    assert_eq!(count_reports(&with_them), 1);
+    assert_eq!(count_reports(&used_only_by_itself), 1);
+}
