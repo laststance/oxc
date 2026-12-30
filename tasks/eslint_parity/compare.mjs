@@ -104,7 +104,7 @@ for (const [name, { plugin }] of Object.entries(ORIGINALS)) {
 }
 console.log(`total: rules ${totals.rules}, pass ${totals.passing}, missing ${totals.missing}, equal cases ${totals.equal}/${totals.cases}`);
 mkdirSync(join(ROOT, "out"), { recursive: true });
-if (!onlyPackage) writeFileSync(join(ROOT, `out/${outName}.json`), JSON.stringify(table, null, 2));
+if (!onlyPackage || outName !== "result") writeFileSync(join(ROOT, `out/${outName}.json`), JSON.stringify(table, null, 2));
 
 if (checkAt >= 0) {
   // Cases that cannot match are listed with their cause

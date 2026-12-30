@@ -217,6 +217,10 @@ fn build(seeds: &[Seed], seed: &Index, options: &Index, changes: &[Change]) -> (
     if seed.runner.typescript {
         source_type = source_type.with_typescript(true);
     }
+    // `eslintParity` reads such a file as a module. A guess here would offer `await` as a name to shadow.
+    if !seed.runner.script && source_type.is_unambiguous() {
+        source_type = source_type.with_module(true);
+    }
     // The linter reads JSX in every JavaScript file, whatever the extension
     if seed.runner.typescript || source_type.is_javascript() {
         source_type = source_type.with_jsx(true);
@@ -330,7 +334,8 @@ fn main() {
                     cases: cases.div_ceil(u32::try_from(threads).unwrap()),
                     failure_persistence: None,
                     max_shrink_iters: 3000,
-                    rng_seed: RngSeed::Fixed(rng_seed + thread as u64),
+                    // Seeds that follow each other must not share a thread's stream
+                    rng_seed: RngSeed::Fixed(rng_seed * 1000 + thread as u64),
                     ..Config::default()
                 });
                 let input = (any::<Index>(), any::<Index>(), vec(change(), 0..6));

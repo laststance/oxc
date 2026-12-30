@@ -28,11 +28,13 @@ for (const [name, { plugin }] of Object.entries(ORIGINALS)) {
     const file = join(SOURCE, "cases", plugin, `${testCase.rule}.jsonl`);
     const { cwd: _cwd, ...rest } = runnerCase;
     if (!written.has(file)) written.set(file, []);
-    written.get(file).push(JSON.stringify({ ...rest, expected: testCase.expected.reports }));
+    written.get(file).push({ id: testCase.id, line: JSON.stringify({ ...rest, expected: testCase.expected.reports }) });
   }
 }
 for (const [file, cases] of written) {
   mkdirSync(dirname(file), { recursive: true });
-  writeFileSync(file, `${cases.join("\n")}\n`);
+  // A fixed order keeps snapshots equal between machines
+  cases.sort((a, b) => a.id.localeCompare(b.id));
+  writeFileSync(file, cases.map(({ line }) => `${line}\n`).join(""));
 }
 console.log(`wrote ${written.size} files, ${[...written.values()].reduce((total, cases) => total + cases.length, 0)} cases`);
