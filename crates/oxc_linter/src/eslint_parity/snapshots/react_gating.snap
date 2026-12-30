@@ -1,0 +1,38 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+1:16-1:33 Error: Multiple dynamic gating directives found
+
+Expected a single directive but found [use memo if(a), use memo if(b)].
+
+> 1 | function C() { 'use memo if(a)'; 'use memo if(b)'; return <a />; }
+    |                ^^^^^^^^^^^^^^^^^ Multiple dynamic gating directives found
+
+
+1:16-1:36 Error: Dynamic gating directive is not a valid JavaScript identifier
+
+Found 'use memo if(true)'.
+
+> 1 | function C() { 'use memo if(true)'; return <a />; }
+    |                ^^^^^^^^^^^^^^^^^^^^ Dynamic gating directive is not a valid JavaScript identifier
+
+
+1:16-1:37 Error: Dynamic gating directive is not a valid JavaScript identifier
+
+Found 'use memo if(is-on)'.
+
+> 1 | function C() { 'use memo if(is-on)'; return <a />; }
+    |                ^^^^^^^^^^^^^^^^^^^^^ Dynamic gating directive is not a valid JavaScript identifier
+
+
+4:3-4:23 Error: Dynamic gating directive is not a valid JavaScript identifier
+
+Found 'use memo if(true)'.
+
+  2 |
+  3 | function Foo() {
+> 4 |   'use memo if(true)';
+    |   ^^^^^^^^^^^^^^^^^^^^ Dynamic gating directive is not a valid JavaScript identifier
+  5 |   return <div>hello world</div>;
+  6 | }
+  7 |
