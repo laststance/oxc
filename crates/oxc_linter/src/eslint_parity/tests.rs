@@ -209,6 +209,45 @@ fn marked_variables_count_as_used_wherever_no_unused_vars_reports() {
     }
 }
 
+/// Expected results are what ESLint reports. The TypeScript parser counts `React` as used in every file
+/// with JSX, so there the JSX rules change nothing.
+#[test]
+fn react_counts_as_used_only_in_files_with_jsx() {
+    // Arrange
+    let reports_ignored = serde_json::json!({
+        "varsIgnorePattern": "^React$",
+        "reportUsedIgnorePattern": true,
+    });
+    let parameter = "export function f(a, React) { return <div />; }";
+    let no_jsx = "import React from 'react';";
+    let ignored = "var React; export default () => <div />;";
+    let programs = [
+        // Plugin, file, code, options, reports without the JSX rules, reports with them
+        ("eslint", "file.jsx", parameter, vec![], 2, 0),
+        ("eslint", "file.jsx", no_jsx, vec![], 1, 1),
+        ("eslint", "file.jsx", ignored, vec![reports_ignored.clone()], 0, 1),
+        ("typescript", "file.tsx", parameter, vec![], 0, 0),
+        ("typescript", "file.tsx", no_jsx, vec![], 1, 1),
+        ("typescript", "file.tsx", ignored, vec![reports_ignored], 1, 1),
+    ];
+
+    for (plugin, file, code, options, without, with) in programs {
+        let without_marks = Case { options, ..case(plugin, "no-unused-vars", file, code) };
+        let with_marks = Case {
+            also: vec!["react/jsx-uses-react".to_string(), "react/jsx-uses-vars".to_string()],
+            ..without_marks.clone()
+        };
+
+        // Act, Assert
+        assert_eq!(
+            count_reports(&without_marks),
+            without,
+            "{plugin} without the JSX rules: {code}"
+        );
+        assert_eq!(count_reports(&with_marks), with, "{plugin} with the JSX rules: {code}");
+    }
+}
+
 /// ESLint skips an assignment that it reaches after another rule marked the variable as used.
 #[test]
 fn marked_variable_excuses_only_later_assignments_in_no_useless_assignment() {

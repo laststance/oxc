@@ -8,6 +8,7 @@ use oxc_parser::{Kind, Token};
 use oxc_span::{GetSpan, Span};
 
 use crate::eslint_parity::SourceCode;
+use oxc_ast::ast::Statement;
 
 /// Whether `right` starts on the line where `left` ends, `astUtils.isTokenOnSameLine`.
 ///
@@ -251,4 +252,22 @@ pub fn parenthesised_span(source_code: &SourceCode<'_>, mut span: Span) -> Span 
         span = Span::new(open.start(), close.end());
     }
     span
+}
+
+/// Whether an `else` behind the statement would belong to an `if` inside of it.
+///
+/// `curly` and `no-lonely-if` call it before they ask to remove the braces of a block.
+pub fn has_unsafe_if(statement: &Statement) -> bool {
+    match statement {
+        Statement::IfStatement(statement) => {
+            statement.alternate.as_ref().is_none_or(|alternate| has_unsafe_if(alternate))
+        }
+        Statement::ForStatement(statement) => has_unsafe_if(&statement.body),
+        Statement::ForInStatement(statement) => has_unsafe_if(&statement.body),
+        Statement::ForOfStatement(statement) => has_unsafe_if(&statement.body),
+        Statement::LabeledStatement(statement) => has_unsafe_if(&statement.body),
+        Statement::WithStatement(statement) => has_unsafe_if(&statement.body),
+        Statement::WhileStatement(statement) => has_unsafe_if(&statement.body),
+        _ => false,
+    }
 }

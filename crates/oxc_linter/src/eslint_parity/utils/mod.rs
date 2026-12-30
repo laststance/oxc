@@ -38,6 +38,7 @@ pub mod jsx_a11y_data;
 pub mod language_tags;
 pub mod language_tags_data;
 pub mod laststance_react_next;
+pub mod member_name;
 pub mod minimatch;
 pub mod nextjs;
 pub mod node_ignore;
