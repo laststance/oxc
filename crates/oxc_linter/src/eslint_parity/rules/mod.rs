@@ -7,6 +7,7 @@ pub(crate) mod eslint {
     pub mod block_spacing;
     pub mod brace_style;
     pub mod comma_spacing;
+    pub mod dot_location;
     pub mod func_call_spacing;
     pub mod generator_star_spacing;
     pub mod no_debugger;
