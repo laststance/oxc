@@ -1,0 +1,27 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+1:24-1:25 Unexpected space before *.
+1:24-1:25 Missing space after *.
+1:24-1:25 Unexpected space after *.
+1:23-1:24 Missing space before *.
+1:23-1:24 Unexpected space after *.
+1:24-1:25 Unexpected space before *.
+1:24-1:25 Unexpected space after *.
+1:23-1:24 Missing space before *.
+1:23-1:24 Missing space after *.
+1:24-1:25 Unexpected space before *.
+1:24-1:25 Missing space after *.
+1:24-1:25 Unexpected space before *.
+1:24-1:25 Unexpected space after *.
+1:23-1:24 Unexpected space after *.
+1:23-1:24 Missing space after *.
+1:23-1:24 Missing space before *.
+1:24-1:25 Unexpected space before *.
+1:23-1:24 Missing space after *.
+1:24-1:25 Unexpected space after *.
+1:23-1:24 Missing space before *.
+1:23-1:24 Missing space before *.
+1:23-1:24 Missing space after *.
+1:24-1:25 Unexpected space before *.
+1:24-1:25 Missing space after *.
