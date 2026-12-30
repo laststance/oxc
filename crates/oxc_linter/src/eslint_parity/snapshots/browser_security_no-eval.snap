@@ -11,6 +11,8 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
    Fix: Use safe alternatives like JSON.parse() for data, or refactor to avoid dynamic code execution. | https://owasp.org/www-community/attacks/Code_Injection
 1:1-1:32 🔒 CWE-95 OWASP:A05-Injection CVSS:9.8 | Using setTimeout with string with dynamic input can execute arbitrary code. This is a critical security vulnerability. | CRITICAL [SOC2,PCI-DSS,ISO27001]
    Fix: Use safe alternatives like JSON.parse() for data, or refactor to avoid dynamic code execution. | https://owasp.org/www-community/attacks/Code_Injection
+1:24-1:31 🔒 CWE-95 OWASP:A05-Injection CVSS:9.8 | Using eval with dynamic input can execute arbitrary code. This is a critical security vulnerability. | CRITICAL [SOC2,PCI-DSS,ISO27001]
+   Fix: Use safe alternatives like JSON.parse() for data, or refactor to avoid dynamic code execution. | https://owasp.org/www-community/attacks/Code_Injection
 2:24-2:36 🔒 CWE-95 OWASP:A05-Injection CVSS:9.8 | Using eval with dynamic input can execute arbitrary code. This is a critical security vulnerability. | CRITICAL [SOC2,PCI-DSS,ISO27001]
    Fix: Use safe alternatives like JSON.parse() for data, or refactor to avoid dynamic code execution. | https://owasp.org/www-community/attacks/Code_Injection
 1:1-1:17 🔒 CWE-95 OWASP:A05-Injection CVSS:9.8 | Using execScript with dynamic input can execute arbitrary code. This is a critical security vulnerability. | CRITICAL [SOC2,PCI-DSS,ISO27001]
@@ -90,6 +92,4 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:1-1:11 🔒 CWE-95 OWASP:A05-Injection CVSS:9.8 | Using eval with dynamic input can execute arbitrary code. This is a critical security vulnerability. | CRITICAL [SOC2,PCI-DSS,ISO27001]
    Fix: Use safe alternatives like JSON.parse() for data, or refactor to avoid dynamic code execution. | https://owasp.org/www-community/attacks/Code_Injection
 2:28-2:44 🔒 CWE-95 OWASP:A05-Injection CVSS:9.8 | Using eval with dynamic input can execute arbitrary code. This is a critical security vulnerability. | CRITICAL [SOC2,PCI-DSS,ISO27001]
-   Fix: Use safe alternatives like JSON.parse() for data, or refactor to avoid dynamic code execution. | https://owasp.org/www-community/attacks/Code_Injection
-1:24-1:31 🔒 CWE-95 OWASP:A05-Injection CVSS:9.8 | Using eval with dynamic input can execute arbitrary code. This is a critical security vulnerability. | CRITICAL [SOC2,PCI-DSS,ISO27001]
    Fix: Use safe alternatives like JSON.parse() for data, or refactor to avoid dynamic code execution. | https://owasp.org/www-community/attacks/Code_Injection
