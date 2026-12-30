@@ -78,10 +78,12 @@ pub fn default_value(node: AstKind<'_>) -> Option<&Expression<'_>> {
 
 /// Whether ESLint treats the file as an ES module.
 ///
-/// Its config makes every `.ts` and `.tsx` file a module by default. Oxc calls one without `import`
-/// and `export` a script.
+/// Its config makes every `.ts`, `.tsx` and `.cts` file a module by default. Oxc calls one without
+/// `import` and `export` a script, and `.cts` CommonJS.
 pub fn is_module(ctx: &LintContext) -> bool {
-    let is_ts_file = || ctx.file_extension().is_some_and(|ext| ext == "ts" || ext == "tsx");
+    let is_ts_file = || {
+        ctx.file_extension().is_some_and(|ext| ext == "ts" || ext == "tsx" || ext == "cts")
+    };
     ctx.source_type().is_module() || is_ts_file()
 }
 

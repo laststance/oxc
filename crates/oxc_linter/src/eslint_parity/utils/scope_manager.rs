@@ -831,7 +831,8 @@ impl<'a> Builder<'a> {
         let has_directive = program.has_use_strict_directive();
         let block = program.node_id();
         self.enter_first(block);
-        if program.source_type.is_commonjs() {
+        // typescript-eslint knows no CommonJS and reads such a file as a script
+        if program.source_type.is_commonjs() && !program.source_type.is_typescript() {
             self.enter(ScopeKind::Function, block, has_directive);
             self.define_arguments();
         } else {
