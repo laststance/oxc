@@ -316,6 +316,7 @@ pub(crate) mod typescript {
     pub mod no_unsafe_never;
     pub mod no_unsafe_operand;
     pub mod no_unsafe_return;
+    pub mod prefer_at;
     pub mod require_await;
     pub mod restrict_plus_operands;
     pub mod restrict_template_expressions;
