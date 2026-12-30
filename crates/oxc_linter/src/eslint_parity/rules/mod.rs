@@ -17,6 +17,7 @@ pub(crate) mod eslint {
     pub mod linebreak_style;
     pub mod max_statements_per_line;
     pub mod multiline_ternary;
+    pub mod new_parens;
     pub mod newline_per_chained_call;
     pub mod no_debugger;
     pub mod no_extra_semi;
