@@ -448,6 +448,20 @@ pub fn is_module_binding<'a>(
         .is_some_and(|binding| binding.module == module && binding.path == path)
 }
 
+/// [`is_module_binding`] with every name looked up from `scope_id`.
+///
+/// For originals that keep one scope while they follow a variable to its initializer.
+pub fn is_module_binding_from<'a>(
+    expression: &'a Expression<'a>,
+    scope_id: ScopeId,
+    semantic: &Semantic<'a>,
+    module: &str,
+    path: &[&str],
+) -> bool {
+    resolve_module(expression, scope_id, semantic, &mut Vec::new())
+        .is_some_and(|binding| binding.module == module && binding.path == path)
+}
+
 /// The parents of a node as an ESTree tree has them, nearest first.
 ///
 /// Rules that walk `node.parent` use it, so a depth limit counts the same steps.

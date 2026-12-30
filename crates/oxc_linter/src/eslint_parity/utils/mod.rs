@@ -3,4 +3,5 @@
 
 pub mod browser_security_b;
 pub mod browser_security_b_navigation;
+pub mod browser_security_b_server;
 pub mod browser_security_b_storage;
