@@ -331,6 +331,7 @@ pub(crate) mod typescript {
     pub mod no_explicit_any;
     pub mod no_extra_non_null_assertion;
     pub mod no_extraneous_class;
+    pub mod no_import_type_side_effects;
     pub mod no_invalid_this;
     pub mod no_type_alias;
     pub mod require_types_exports;
