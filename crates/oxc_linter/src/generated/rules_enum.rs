@@ -12,6 +12,7 @@ pub use crate::eslint_parity::rules::eslint::rest_spread_spacing::RestSpreadSpac
 pub use crate::eslint_parity::rules::expo::no_dynamic_env_var::NoDynamicEnvVar as EslintParityExpoNoDynamicEnvVar;
 pub use crate::eslint_parity::rules::expo::no_env_var_destructuring::NoEnvVarDestructuring as EslintParityExpoNoEnvVarDestructuring;
 pub use crate::eslint_parity::rules::expo::prefer_box_shadow::PreferBoxShadow as EslintParityExpoPreferBoxShadow;
+pub use crate::eslint_parity::rules::expo::use_dom_exports::UseDomExports as EslintParityExpoUseDomExports;
 pub use crate::eslint_parity::rules::sort_keys_fix::sort_keys_fix::SortKeysFix as EslintParitySortKeysFixSortKeysFix;
 #[cfg(feature = "ruledocs")]
 use crate::rule::RuleInfo;
@@ -1818,6 +1819,7 @@ pub enum RuleEnum {
     EslintParityExpoNoDynamicEnvVar(EslintParityExpoNoDynamicEnvVar),
     EslintParityExpoNoEnvVarDestructuring(EslintParityExpoNoEnvVarDestructuring),
     EslintParityExpoPreferBoxShadow(EslintParityExpoPreferBoxShadow),
+    EslintParityExpoUseDomExports(EslintParityExpoUseDomExports),
     EslintParitySortKeysFixSortKeysFix(EslintParitySortKeysFixSortKeysFix),
 }
 const IMPORT_CONSISTENT_TYPE_SPECIFIER_STYLE_ID: usize = 0usize;
@@ -2714,8 +2716,9 @@ const ESLINT_PARITY_ESLINT_REST_SPREAD_SPACING_ID: usize = 890usize;
 const ESLINT_PARITY_EXPO_NO_DYNAMIC_ENV_VAR_ID: usize = 891usize;
 const ESLINT_PARITY_EXPO_NO_ENV_VAR_DESTRUCTURING_ID: usize = 892usize;
 const ESLINT_PARITY_EXPO_PREFER_BOX_SHADOW_ID: usize = 893usize;
-const ESLINT_PARITY_SORT_KEYS_FIX_SORT_KEYS_FIX_ID: usize = 894usize;
-static RULE_NAMES: [&str; 895usize] = [
+const ESLINT_PARITY_EXPO_USE_DOM_EXPORTS_ID: usize = 894usize;
+const ESLINT_PARITY_SORT_KEYS_FIX_SORT_KEYS_FIX_ID: usize = 895usize;
+static RULE_NAMES: [&str; 896usize] = [
     ImportConsistentTypeSpecifierStyle::NAME,
     ImportDefault::NAME,
     ImportExport::NAME,
@@ -3610,6 +3613,7 @@ static RULE_NAMES: [&str; 895usize] = [
     EslintParityExpoNoDynamicEnvVar::NAME,
     EslintParityExpoNoEnvVarDestructuring::NAME,
     EslintParityExpoPreferBoxShadow::NAME,
+    EslintParityExpoUseDomExports::NAME,
     EslintParitySortKeysFixSortKeysFix::NAME,
 ];
 impl RuleEnum {
@@ -4655,6 +4659,7 @@ impl RuleEnum {
                 ESLINT_PARITY_EXPO_NO_ENV_VAR_DESTRUCTURING_ID
             }
             Self::EslintParityExpoPreferBoxShadow(_) => ESLINT_PARITY_EXPO_PREFER_BOX_SHADOW_ID,
+            Self::EslintParityExpoUseDomExports(_) => ESLINT_PARITY_EXPO_USE_DOM_EXPORTS_ID,
             Self::EslintParitySortKeysFixSortKeysFix(_) => {
                 ESLINT_PARITY_SORT_KEYS_FIX_SORT_KEYS_FIX_ID
             }
@@ -5753,6 +5758,7 @@ impl RuleEnum {
                 EslintParityExpoNoEnvVarDestructuring::CATEGORY
             }
             Self::EslintParityExpoPreferBoxShadow(_) => EslintParityExpoPreferBoxShadow::CATEGORY,
+            Self::EslintParityExpoUseDomExports(_) => EslintParityExpoUseDomExports::CATEGORY,
             Self::EslintParitySortKeysFixSortKeysFix(_) => {
                 EslintParitySortKeysFixSortKeysFix::CATEGORY
             }
@@ -6781,6 +6787,7 @@ impl RuleEnum {
                 EslintParityExpoNoEnvVarDestructuring::FIX
             }
             Self::EslintParityExpoPreferBoxShadow(_) => EslintParityExpoPreferBoxShadow::FIX,
+            Self::EslintParityExpoUseDomExports(_) => EslintParityExpoUseDomExports::FIX,
             Self::EslintParitySortKeysFixSortKeysFix(_) => EslintParitySortKeysFixSortKeysFix::FIX,
         }
     }
@@ -8106,6 +8113,9 @@ impl RuleEnum {
             }
             Self::EslintParityExpoPreferBoxShadow(_) => {
                 EslintParityExpoPreferBoxShadow::documentation()
+            }
+            Self::EslintParityExpoUseDomExports(_) => {
+                EslintParityExpoUseDomExports::documentation()
             }
             Self::EslintParitySortKeysFixSortKeysFix(_) => {
                 EslintParitySortKeysFixSortKeysFix::documentation()
@@ -10699,6 +10709,10 @@ impl RuleEnum {
                 EslintParityExpoPreferBoxShadow::config_schema(generator)
                     .or_else(|| EslintParityExpoPreferBoxShadow::schema(generator))
             }
+            Self::EslintParityExpoUseDomExports(_) => {
+                EslintParityExpoUseDomExports::config_schema(generator)
+                    .or_else(|| EslintParityExpoUseDomExports::schema(generator))
+            }
             Self::EslintParitySortKeysFixSortKeysFix(_) => {
                 EslintParitySortKeysFixSortKeysFix::config_schema(generator)
                     .or_else(|| EslintParitySortKeysFixSortKeysFix::schema(generator))
@@ -11605,6 +11619,7 @@ impl RuleEnum {
                 EslintParityExpoNoEnvVarDestructuring::PLUGIN
             }
             Self::EslintParityExpoPreferBoxShadow(_) => EslintParityExpoPreferBoxShadow::PLUGIN,
+            Self::EslintParityExpoUseDomExports(_) => EslintParityExpoUseDomExports::PLUGIN,
             Self::EslintParitySortKeysFixSortKeysFix(_) => {
                 EslintParitySortKeysFixSortKeysFix::PLUGIN
             }
@@ -13671,6 +13686,7 @@ impl RuleEnum {
             Self::EslintParityExpoNoDynamicEnvVar(rule) => rule.run(node, ctx),
             Self::EslintParityExpoNoEnvVarDestructuring(rule) => rule.run(node, ctx),
             Self::EslintParityExpoPreferBoxShadow(rule) => rule.run(node, ctx),
+            Self::EslintParityExpoUseDomExports(rule) => rule.run(node, ctx),
             Self::EslintParitySortKeysFixSortKeysFix(rule) => rule.run(node, ctx),
         }
     }
@@ -14583,6 +14599,7 @@ impl RuleEnum {
             Self::EslintParityExpoNoDynamicEnvVar(rule) => rule.run_once(ctx),
             Self::EslintParityExpoNoEnvVarDestructuring(rule) => rule.run_once(ctx),
             Self::EslintParityExpoPreferBoxShadow(rule) => rule.run_once(ctx),
+            Self::EslintParityExpoUseDomExports(rule) => rule.run_once(ctx),
             Self::EslintParitySortKeysFixSortKeysFix(rule) => rule.run_once(ctx),
         }
     }
@@ -15493,6 +15510,7 @@ impl RuleEnum {
             Self::EslintParityExpoNoDynamicEnvVar(rule) => rule.should_run(ctx),
             Self::EslintParityExpoNoEnvVarDestructuring(rule) => rule.should_run(ctx),
             Self::EslintParityExpoPreferBoxShadow(rule) => rule.should_run(ctx),
+            Self::EslintParityExpoUseDomExports(rule) => rule.should_run(ctx),
             Self::EslintParitySortKeysFixSortKeysFix(rule) => rule.should_run(ctx),
         }
     }
@@ -16543,6 +16561,7 @@ impl RuleEnum {
                 EslintParityExpoNoEnvVarDestructuring::FLAGS
             }
             Self::EslintParityExpoPreferBoxShadow(_) => EslintParityExpoPreferBoxShadow::FLAGS,
+            Self::EslintParityExpoUseDomExports(_) => EslintParityExpoUseDomExports::FLAGS,
             Self::EslintParitySortKeysFixSortKeysFix(_) => {
                 EslintParitySortKeysFixSortKeysFix::FLAGS
             }
@@ -17647,6 +17666,7 @@ impl RuleEnum {
                 EslintParityExpoNoEnvVarDestructuring::VERSION
             }
             Self::EslintParityExpoPreferBoxShadow(_) => EslintParityExpoPreferBoxShadow::VERSION,
+            Self::EslintParityExpoUseDomExports(_) => EslintParityExpoUseDomExports::VERSION,
             Self::EslintParitySortKeysFixSortKeysFix(_) => {
                 EslintParitySortKeysFixSortKeysFix::VERSION
             }
@@ -18680,6 +18700,7 @@ impl RuleEnum {
                 EslintParityExpoNoEnvVarDestructuring::INFO
             }
             Self::EslintParityExpoPreferBoxShadow(_) => EslintParityExpoPreferBoxShadow::INFO,
+            Self::EslintParityExpoUseDomExports(_) => EslintParityExpoUseDomExports::INFO,
             Self::EslintParitySortKeysFixSortKeysFix(_) => EslintParitySortKeysFixSortKeysFix::INFO,
         }
     }
@@ -19584,6 +19605,7 @@ impl RuleEnum {
             Self::EslintParityExpoNoDynamicEnvVar(rule) => rule.types_info(),
             Self::EslintParityExpoNoEnvVarDestructuring(rule) => rule.types_info(),
             Self::EslintParityExpoPreferBoxShadow(rule) => rule.types_info(),
+            Self::EslintParityExpoUseDomExports(rule) => rule.types_info(),
             Self::EslintParitySortKeysFixSortKeysFix(rule) => rule.types_info(),
         }
     }
@@ -20483,6 +20505,7 @@ impl RuleEnum {
             Self::EslintParityExpoNoDynamicEnvVar(rule) => rule.run_info(),
             Self::EslintParityExpoNoEnvVarDestructuring(rule) => rule.run_info(),
             Self::EslintParityExpoPreferBoxShadow(rule) => rule.run_info(),
+            Self::EslintParityExpoUseDomExports(rule) => rule.run_info(),
             Self::EslintParitySortKeysFixSortKeysFix(rule) => rule.run_info(),
         }
     }
@@ -21536,6 +21559,7 @@ pub static ESLINT_PARITY_RULES: std::sync::LazyLock<Vec<RuleEnum>> =
                 EslintParityExpoNoEnvVarDestructuring::default(),
             ),
             RuleEnum::EslintParityExpoPreferBoxShadow(EslintParityExpoPreferBoxShadow::default()),
+            RuleEnum::EslintParityExpoUseDomExports(EslintParityExpoUseDomExports::default()),
             RuleEnum::EslintParitySortKeysFixSortKeysFix(
                 EslintParitySortKeysFixSortKeysFix::default(),
             ),

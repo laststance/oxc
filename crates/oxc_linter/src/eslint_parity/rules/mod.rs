@@ -9,6 +9,7 @@ pub(crate) mod expo {
     pub mod no_dynamic_env_var;
     pub mod no_env_var_destructuring;
     pub mod prefer_box_shadow;
+    pub mod use_dom_exports;
 }
 pub(crate) mod sort_keys_fix {
     pub mod sort_keys_fix;
