@@ -1,0 +1,11 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+1:1-1:49 tslint comment detected: "// tslint:disable-next-line:rule1 rule2 rule3..."
+1:1-1:21 tslint comment detected: "/* tslint:disable */"
+1:1-1:28 tslint comment detected: "// tslint:disable-next-line"
+1:13-1:35 tslint comment detected: "// tslint:disable-line"
+1:1-1:41 tslint comment detected: "/* tslint:enable:rule1 rule2 rule3... */"
+1:1-1:20 tslint comment detected: "/* tslint:enable */"
+1:1-1:42 tslint comment detected: "/* tslint:disable:rule1 rule2 rule3... */"
+3:1-3:23 tslint comment detected: "// tslint:disable-line"
