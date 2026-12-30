@@ -11,7 +11,8 @@
     "write-cases": "node write-cases.mjs",
     "check": "node check-expected.mjs",
     "property": "node property.mjs",
-    "roadmap": "node roadmap.mjs"
+    "roadmap": "node roadmap.mjs",
+    "rule-data": "node rule-data.mjs"
   },
   "dependencies": {
     "@eslint-react/eslint-plugin": "5.30.10",
