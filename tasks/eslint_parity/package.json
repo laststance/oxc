@@ -9,7 +9,9 @@
     "expect": "node run-original.mjs",
     "compare": "node compare.mjs",
     "write-cases": "node write-cases.mjs",
-    "check": "node check-expected.mjs"
+    "check": "node check-expected.mjs",
+    "clone-targets": "node clone-targets.mjs",
+    "compare-upstream": "node compare-upstream.mjs"
   },
   "dependencies": {
     "@eslint-react/eslint-plugin": "5.30.10",
