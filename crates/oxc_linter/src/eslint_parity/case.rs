@@ -11,6 +11,7 @@ use std::{
     sync::{Arc, Mutex},
 };
 
+use cow_utils::CowUtils;
 use rustc_hash::FxHashMap;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
@@ -290,12 +291,19 @@ fn split_fixes(message: &Message) -> (Vec<&Fix>, Vec<&Fix>) {
     fixes.iter().partition(|fix| fix.kind.contains(FixKind::Suggestion))
 }
 
-fn describe(code: &str, positions: &Positions<'_>, message: &Message) -> Report {
+fn describe(case: &Case, positions: &Positions<'_>, message: &Message) -> Report {
+    let code = &case.code;
+    // The full path would name the folder of this checkout, so only the name of the file stays
+    let path = case.cwd.join(&case.path);
     let (line, column) = positions.at(message.span.start);
     let (end_line, end_column) = positions.at(message.span.end);
     let (suggestions, automatic) = split_fixes(message);
     Report {
-        message: message.error.message.to_string(),
+        message: message
+            .error
+            .message
+            .cow_replace(&*path.to_string_lossy(), &case.path.to_string_lossy())
+            .into_owned(),
         line,
         column,
         end_line,
@@ -377,7 +385,7 @@ fn describe_all(case: &Case, mut messages: Vec<Message>) -> Outcome {
     messages.sort_by_key(|message| message.span.start);
     let positions = Positions::new(&case.code);
     Outcome::Reports {
-        reports: messages.iter().map(|message| describe(&case.code, &positions, message)).collect(),
+        reports: messages.iter().map(|message| describe(case, &positions, message)).collect(),
     }
 }
 
