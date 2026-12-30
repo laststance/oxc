@@ -276,6 +276,7 @@ pub(crate) mod storybook {
     pub mod use_storybook_testing_library;
 }
 pub(crate) mod typescript {
+    pub mod adjacent_overload_signatures;
     pub mod member_ordering;
     pub mod no_invalid_this;
     pub mod no_type_alias;

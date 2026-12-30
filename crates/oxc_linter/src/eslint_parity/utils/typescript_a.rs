@@ -5,7 +5,10 @@ use std::{borrow::Cow, cmp::Ordering};
 use oxc_ast::ast::{Expression, PropertyKey};
 use oxc_span::GetSpan;
 use oxc_str::JSStr;
-use oxc_syntax::number::ToJsString;
+use oxc_syntax::{
+    identifier::{is_identifier_part, is_identifier_start},
+    number::ToJsString,
+};
 
 use crate::context::LintContext;
 
@@ -438,4 +441,13 @@ pub fn static_member_value<'a>(key: &'a PropertyKey<'a>, ctx: &LintContext<'a>) 
             Some(to_string(&value).unwrap_or_else(|| format!("\0{value:?}")))
         }
     }
+}
+
+/// Whether typescript-eslint's `requiresQuoting` finds that a name is no identifier.
+pub fn requires_quoting(name: &str) -> bool {
+    // The original looks at UTF-16 units, so no character beyond them is part of a name
+    let is_in_units = |char: char| char <= '\u{ffff}';
+    let mut chars = name.chars();
+    !chars.next().is_some_and(|first| is_identifier_start(first) && is_in_units(first))
+        || !chars.all(|char| is_identifier_part(char) && is_in_units(char))
 }
