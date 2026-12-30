@@ -91,6 +91,7 @@ class RecordingRuleTester {
         language: describeLanguage(config),
         // Some originals mark cases that need another TypeScript or ESLint version
         skip: test.skip === true || undefined,
+        ...(mockedFile !== undefined && { mockedFile }),
       });
     };
     const list = (cases) => (Array.isArray(cases) ? cases : [...(cases ?? [])]).flat(Infinity);
@@ -168,10 +169,21 @@ const anything = new Proxy(function () {}, {
   get: (_, key) => (key === "then" ? undefined : anything),
   apply: () => anything,
 });
+/** What `fs.readFileSync` returns in a test file that mocks `fs`. Its cases carry it. */
+let mockedFile;
+const mockModule = (id, factory) => {
+  if (!/^(node:)?fs$/.test(id)) return;
+  const content = factory?.().readFileSync?.();
+  if (typeof content === "string") mockedFile = content;
+};
+const vi = new Proxy(function () {}, {
+  get: (_, key) => (key === "mock" ? mockModule : key === "then" ? undefined : anything),
+  apply: () => anything,
+});
 const testTools = {
   describe: block, it: block, test: block, suite: block, context: block, specify: block,
   before: hook, beforeAll: hook, beforeEach: hook, after: () => {}, afterAll: () => {}, afterEach: () => {},
-  expect: anything, vi: anything, jest: anything, mock: anything,
+  expect: anything, vi, jest: anything, mock: anything,
 };
 Object.assign(globalThis, testTools);
 
