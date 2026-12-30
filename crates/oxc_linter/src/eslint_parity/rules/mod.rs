@@ -282,6 +282,7 @@ pub(crate) mod import {
     pub mod no_self_import;
     pub mod no_unassigned_import;
     pub mod no_unresolved;
+    pub mod no_unused_modules;
     pub mod no_useless_path_segments;
     pub mod order;
 }
@@ -330,6 +331,7 @@ pub(crate) mod import_x {
     pub mod no_self_package_import;
     pub mod no_unassigned_import;
     pub mod no_unresolved;
+    pub mod no_unused_modules;
     pub mod no_useless_path_segments;
     pub mod order;
     pub mod prefer_namespace_import;
