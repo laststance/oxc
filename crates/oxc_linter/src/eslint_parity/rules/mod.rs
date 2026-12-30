@@ -249,6 +249,7 @@ pub(crate) mod jsx_a11y {
     pub mod no_autofocus;
     pub mod no_distracting_elements;
     pub mod no_onchange;
+    pub mod scope;
 }
 pub(crate) mod laststance_react_next {
     pub mod all_memo;
