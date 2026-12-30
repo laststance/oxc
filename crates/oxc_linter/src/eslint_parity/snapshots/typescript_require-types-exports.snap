@@ -59,6 +59,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:67-1:75 This inline object type is used in the signature of an export, so it should be an exported interface or type alias.
 2:6-2:10 `Prop` is used in exports, so it should also be exported.
 5:13-5:19 `Hidden` is used in exports, so it should also be exported.
+1:18-1:26 This inline object type is used in the signature of an export, so it should be an exported interface or type alias.
 2:16-2:22 `typeof banana` is used in exports, so either export `banana` or use an exported type alias of `typeof banana` instead.
 2:6-2:11 `Value` is used in exports, so it should also be exported.
 2:6-2:9 `Arg` is used in exports, so it should also be exported.

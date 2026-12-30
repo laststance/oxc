@@ -429,6 +429,9 @@ pub fn static_member_value<'a>(key: &'a PropertyKey<'a>, ctx: &LintContext<'a>) 
     match key {
         PropertyKey::StaticIdentifier(name) => Some(name.name.to_string()),
         PropertyKey::PrivateIdentifier(name) => Some(name.name.to_string()),
+        PropertyKey::StaticStringLiteral(literal) => Some(js_string(literal.value).into_owned()),
+        PropertyKey::StaticNumericLiteral(literal) => Some(literal.value.to_js_string()),
+        PropertyKey::StaticBigIntLiteral(literal) => Some(literal.value.to_string()),
         key => {
             let value = static_value(key.to_expression(), ctx)?;
             // A symbol has no text of its own here, so its path stands for it
