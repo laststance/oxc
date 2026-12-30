@@ -7264,6 +7264,11 @@ impl RuleRunner for crate::eslint_parity::rules::eslint_react::no_use_context::N
     const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::Run;
 }
 
+impl RuleRunner for crate::eslint_parity::rules::eslint_react::purity::Purity {
+    const NODE_TYPES: Option<&AstTypesBitset> = None;
+    const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::RunOnce;
+}
+
 impl RuleRunner
     for crate::eslint_parity::rules::eslint_react::rsc_function_definition::RscFunctionDefinition
 {
