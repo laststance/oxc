@@ -274,6 +274,7 @@ pub(crate) mod laststance_react_next {
 }
 pub(crate) mod nextjs {
     pub mod google_font_display;
+    pub mod google_font_preconnect;
     pub mod inline_script_id;
     pub mod next_script_for_ga;
     pub mod no_assign_module_variable;
