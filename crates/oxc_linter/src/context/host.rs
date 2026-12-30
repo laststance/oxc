@@ -537,6 +537,7 @@ impl<'a> ContextHost<'a> {
             parent: self,
             current_rule_name: rule.name(),
             current_plugin_name: rule.plugin_name(),
+            current_rule_is_eslint_parity: rule.is_eslint_parity(),
             #[cfg(debug_assertions)]
             current_rule_fix_capabilities: rule.fix(),
             severity: severity.into(),
@@ -578,6 +579,7 @@ impl<'a> ContextHost<'a> {
             parent: Rc::clone(&self),
             current_rule_name: "",
             current_plugin_name: "eslint",
+            current_rule_is_eslint_parity: false,
             #[cfg(debug_assertions)]
             current_rule_fix_capabilities: crate::rule::RuleFixMeta::None,
             severity: oxc_diagnostics::Severity::Warning,

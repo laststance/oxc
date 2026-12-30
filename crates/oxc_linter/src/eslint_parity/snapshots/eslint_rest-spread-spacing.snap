@@ -51,6 +51,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:15-1:16 Unexpected whitespace after rest operator.
 1:5-1:6 Unexpected whitespace after spread operator.
 1:7-1:8 Unexpected whitespace after spread operator.
+1:6-1:28 Unexpected whitespace after spread operator.
 1:15-2:1 Unexpected whitespace after rest operator.
 1:15-1:16 Unexpected whitespace after rest operator.
 1:7-1:8 Unexpected whitespace after spread operator.

@@ -38,6 +38,8 @@ pub struct LintContext<'a> {
     parent: Rc<ContextHost<'a>>,
     /// Name of the plugin this rule belongs to. Example: `eslint`, `unicorn`, `react`
     current_plugin_name: &'static str,
+    /// Whether the rule reports what its ESLint original reports, down to disable comments.
+    current_rule_is_eslint_parity: bool,
     /// Kebab-cased name of the current rule being linted. Example: `no-unused-vars`, `no-undef`.
     current_rule_name: &'static str,
     /// Capabilities of the current rule to fix issues. Indicates whether:
@@ -298,7 +300,13 @@ impl<'a> LintContext<'a> {
     /// Add a diagnostic message to the list of diagnostics. Outputs a diagnostic with the current rule
     /// name, severity, and a link to the rule's documentation URL.
     fn add_diagnostic(&self, mut message: Message) {
-        if self.parent.disable_directives().contains(self.current_rule_name, message.span) {
+        let mut reported = message.span;
+        if self.current_rule_is_eslint_parity {
+            // ESLint only asks where a report starts. Oxlint hides one that reaches a disabled part.
+            let is_at_end = self.source_text().len() <= reported.start as usize;
+            reported = Span::sized(reported.start, u32::from(!is_at_end));
+        }
+        if self.parent.disable_directives().contains(self.current_rule_name, reported) {
             return;
         }
         message.error = message

@@ -5,7 +5,8 @@
  */
 import fs from "node:fs";
 import { syncBuiltinESMExports } from "node:module";
-import { isAbsolute, join } from "node:path";
+import { tmpdir } from "node:os";
+import { dirname, isAbsolute, join, parse, relative, resolve } from "node:path";
 import * as babelParser from "@babel/eslint-parser";
 import * as typescriptParser from "@typescript-eslint/parser";
 import { Linter as Linter10 } from "eslint";
@@ -25,9 +26,13 @@ async function load(name) {
 const isTypeScript = (testCase) => /typescript/.test(testCase.language.parser ?? "") || /\.[cm]?tsx?$/.test(testCase.filename ?? "");
 
 /** Applies fixes that do not overlap, the way ESLint does in one pass. */
-function applyFix(code, { range, text }) {
-  // A negative start means the fix removes the byte order mark
-  return code.slice(0, Math.max(0, range[0])) + text + code.slice(range[1]);
+function applyFix(code, { range: [start, end], text }) {
+  // ESLint lints the text without the byte order mark, so ranges count from behind it
+  const bom = code.startsWith("\uFEFF") ? "\uFEFF" : "";
+  const body = code.slice(bom.length);
+  // A negative start means the fix removes the mark
+  const removesBom = (start < 0 && end >= 0) || (start === 0 && text.startsWith("\uFEFF"));
+  return (removesBom ? "" : bom) + body.slice(0, Math.max(0, start)) + text + body.slice(Math.max(0, end));
 }
 
 /**
@@ -67,18 +72,75 @@ function withMockedFile(content, lint) {
 }
 
 /**
+ * Writes the project that a case carries to a new temp folder, and lints the case in it with type
+ * information.
+ *
+ * `lintWithOriginal` calls it for a case with `project`. A rule that reads other files, or asks
+ * the TypeScript checker, cannot run without them. `recorder.cjs` names the folder
+ * `/recorded-project` in every path of the case.
+ */
+async function lintInProject(name, { project, ...testCase }) {
+  const root = fs.mkdtempSync(join(fs.realpathSync(tmpdir()), "eslint-parity-project-"));
+  const moved = (text) => text?.replaceAll("/recorded-project", root);
+  try {
+    for (const [file, content] of Object.entries(project)) {
+      const path = join(root, file);
+      fs.mkdirSync(dirname(path), { recursive: true });
+      if (typeof content === "string") fs.writeFileSync(path, moved(content));
+      else fs.symlinkSync(moved(content.link), path);
+    }
+    const { parserOptions } = testCase.language;
+    const tsconfigRootDir = moved(parserOptions.tsconfigRootDir);
+    // A test that hands over a built `ts.Program` leaves no project name behind
+    const typed = parserOptions.project || parserOptions.projectService ? {} : { project: "./tsconfig.json" };
+    const result = await lintWithOriginal(name, {
+      ...testCase,
+      cwd: moved(testCase.cwd) ?? tsconfigRootDir,
+      filename: testCase.filename && moved(resolve(testCase.cwd ?? parserOptions.tsconfigRootDir, testCase.filename)),
+      language: { ...testCase.language, parserOptions: { ...parserOptions, ...typed, tsconfigRootDir } },
+    });
+    // Errors name files, and the temp folder has a new name every time
+    return JSON.parse(JSON.stringify(result).replaceAll(root, "/recorded-project"));
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+}
+
+/**
+ * Whether TypeScript's parser lists a top-level statement twice. It reads a file without `import`
+ * or `export` once as a script and then reparses each `await`, which can repeat what follows, as
+ * after `(await\n caches.open())`. A rule then reports code that is not there.
+ */
+function hasRepeatedStatement(code, jsx, sourceType = "module") {
+  if (!code.includes("await")) return false;
+  try {
+    const { body } = typescriptParser.parse(code, { range: true, sourceType, ecmaFeatures: { jsx }, jsx });
+    return body.some((statement, index) => index > 0 && statement.range[0] < body[index - 1].range[1]);
+  } catch {
+    // The linter reports the parse error itself
+    return false;
+  }
+}
+
+/**
  * @param name - npm name of the original plugin.
  * @param testCase - A recorded case, or one made by a property test.
  * @returns Every report in source order, or `fatal` when the original cannot parse the code.
  */
 export async function lintWithOriginal(name, testCase) {
+  if (testCase.project) return lintInProject(name, testCase);
   const { rules, plugin } = await load(name);
   const { language } = testCase;
   const typescript = isTypeScript(testCase);
   const babel = /babel|hermes/.test(language.parser ?? "");
   const cwd = testCase.cwd ?? join(import.meta.dirname, "originals", name.replace("/", "__"));
   const jsx = language.jsx ?? (typescript ? /\.tsx$/.test(testCase.filename ?? "") : true);
-  const ruleId = plugin ? `p/${testCase.rule}` : testCase.rule;
+  // RuleTester runs every rule under this plugin name, and some tests disable their rule by it
+  const pluginName = testCase.code.includes("rule-to-test/") ? "rule-to-test" : plugin ? "p" : undefined;
+  const ruleId = pluginName ? `${pluginName}/${testCase.rule}` : testCase.rule;
+  if (typescript && hasRepeatedStatement(testCase.code, jsx, language.sourceType)) {
+    return { fatal: "the TypeScript parser of the original lists a statement twice" };
+  }
   // A typed test names its project. Its file has to be one that project includes.
   const typedRoot = typedRootOf(testCase);
   const parserOptions = { ...language.parserOptions, ...(typedRoot && { tsconfigRootDir: typedRoot }), ecmaFeatures: { jsx, globalReturn: language.globalReturn } };
@@ -87,7 +149,7 @@ export async function lintWithOriginal(name, testCase) {
   const config = {
     // ESLint skips non-JavaScript files when the only pattern is `**/*`
     files: ["**/*.*", "**/{*,.*}"],
-    ...(plugin && { plugins: { p: { rules } } }),
+    ...(pluginName && { plugins: { [pluginName]: { rules } } }),
     rules: { [ruleId]: ["error", ...testCase.options] },
     settings: testCase.settings ?? {},
     linterOptions: { reportUnusedDisableDirectives: "off" },
@@ -107,7 +169,9 @@ export async function lintWithOriginal(name, testCase) {
   const Linter = NEEDS_ESLINT_9.has(name) || (babel && !typescript) ? Linter9 : Linter10;
   let messages;
   try {
-    const verify = () => new Linter({ cwd }).verify(testCase.code, config, { filename });
+    // ESLint lints nothing outside its folder, and a test may name a file like `/app/layout.tsx`
+    const base = relative(cwd, filename).startsWith("..") ? parse(filename).root : cwd;
+    const verify = () => new Linter({ cwd: base }).verify(testCase.code, config, { filename });
     messages = testCase.mockedFile === undefined ? verify() : withMockedFile(testCase.mockedFile, verify);
   } catch (error) {
     return { crash: error.message.split("\n")[0] };

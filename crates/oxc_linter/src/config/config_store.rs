@@ -405,6 +405,11 @@ impl ConfigStore {
         self.base.to_config_file(&self.external_plugin_store)
     }
 
+    /// Whether the root config asks for the behavior of the ESLint originals.
+    pub(crate) fn eslint_parity(&self) -> bool {
+        self.base.base.config.options.eslint_parity.unwrap_or(false)
+    }
+
     /// Whether any rule in any config reads tokens, so the parser has to collect them.
     pub(crate) fn needs_tokens(&self) -> bool {
         self.has_rule_with(RuleFlags::NEEDS_TOKENS)

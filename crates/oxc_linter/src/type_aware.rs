@@ -9,7 +9,7 @@ use rustc_hash::FxHashMap;
 
 use oxc_allocator::Allocator;
 use oxc_diagnostics::{DiagnosticSender, DiagnosticService, OxcDiagnostic};
-use oxc_parser::{ParseOptions, Parser};
+use oxc_parser::{ParseOptions, Parser, config::RuntimeParserConfig};
 use oxc_semantic::SemanticBuilder;
 use oxc_span::{SourceType, Span};
 use oxc_type_aware::{ConfigError, Request, TypeServices};
@@ -78,12 +78,8 @@ impl TypeAwareRun {
         let mut messages: Vec<_> = messages.into_iter().collect();
         messages.sort_unstable_by(|(a, _), (b, _)| a.cmp(b));
         for (path, found) in messages {
-            let directives = directives.get(&path);
-            let found: Vec<Message> = found
-                .into_iter()
-                .filter(|message| !directives.as_ref().is_some_and(|it| is_disabled(it, message)))
-                .collect();
             let source_text = std::fs::read_to_string(&path).unwrap_or_default();
+            let found = without_disabled(found, directives.get(&path).as_ref(), source_text.len());
             let source_type = SourceType::from_path(&path)
                 .ok()
                 .map(|it| if it.is_javascript() { it.with_jsx(true) } else { it });
@@ -165,15 +161,14 @@ impl TypeAwareLinter {
                 .ok_or_else(|| format!("Failed to read source text for file: {file}"))?;
             source_overrides.insert(file.clone(), text.to_string());
         }
+        let lengths: FxHashMap<PathBuf, usize> =
+            source_overrides.iter().map(|(path, text)| (path.into(), text.len())).collect();
         let output = self.lint(files, source_overrides, cwd)?;
         Ok(output
             .messages
             .into_iter()
             .flat_map(|(path, messages)| {
-                let directives = directives.get(&path);
-                messages.into_iter().filter(move |message| {
-                    !directives.as_ref().is_some_and(|it| is_disabled(it, message))
-                })
+                without_disabled(messages, directives.get(&path).as_ref(), lengths[&path])
             })
             .collect())
     }
@@ -207,38 +202,58 @@ impl TypeAwareLinter {
     }
 
     fn lint_file(&self, path: &Path, types: &TypeServices) -> Vec<Message> {
-        let Ok(source_type) = SourceType::from_path(path) else { return vec![] };
-        let source_type =
-            if source_type.is_javascript() { source_type.with_jsx(true) } else { source_type };
+        let Ok(guess) = SourceType::from_path(path) else { return vec![] };
+        let guess = if guess.is_javascript() { guess.with_jsx(true) } else { guess };
         let allocator = Allocator::default();
-        let parsed = Parser::new(&allocator, types.file.text(), source_type)
+        let text = types.file.text();
+        // The regular pass reads a file in the same two steps, and reports the errors
+        let as_module = (self.linter.eslint_parity() && guess.is_unambiguous())
+            .then(|| self.parse(path, text, guess.with_module(true), &allocator))
+            .flatten();
+        let Some(sub_host) = as_module.or_else(|| self.parse(path, text, guess, &allocator)) else {
+            return vec![];
+        };
+        self.linter.run_with_types(path, sub_host, &allocator, types)
+    }
+
+    /// Returns `None` if the text has a syntax error.
+    fn parse<'a>(
+        &self,
+        path: &Path,
+        text: &'a str,
+        source_type: SourceType,
+        allocator: &'a Allocator,
+    ) -> Option<ContextSubHost<'a>> {
+        let parsed = Parser::new(allocator, text, source_type)
             .with_options(ParseOptions {
                 parse_regular_expression: true,
                 allow_return_outside_function: true,
                 build_module_record: true,
                 ..ParseOptions::default()
             })
-            .with_config(oxc_parser::config::RuntimeParserConfig::new(self.linter.needs_tokens()))
+            .with_config(RuntimeParserConfig::new(self.linter.needs_tokens()))
             .parse();
-        // The regular pass reports these
         if !parsed.diagnostics.is_empty() {
-            return vec![];
+            return None;
         }
-        let semantic =
-            SemanticBuilder::new_linter().build(allocator.alloc(parsed.program)).semantic;
+        let built = SemanticBuilder::new_linter()
+            .with_check_syntax_error(true)
+            .build(allocator.alloc(parsed.program));
+        if !built.diagnostics.is_empty() {
+            return None;
+        }
         let module_record =
-            Arc::new(ModuleRecord::new(path, parsed.module_record.as_ref().unwrap(), &semantic));
-        let sub_host = ContextSubHost::new(
-            semantic,
-            module_record,
+            ModuleRecord::new(path, parsed.module_record.as_ref()?, &built.semantic);
+        Some(ContextSubHost::new(
+            built.semantic,
+            Arc::new(module_record),
             0,
             ContextSubHostOptions {
                 parser_tokens: parsed.tokens.into_boxed_slice(),
                 respect_eslint_disable_directives: false,
                 ..ContextSubHostOptions::default()
             },
-        );
-        self.linter.run_with_types(path, sub_host, &allocator, types)
+        ))
     }
 }
 
@@ -268,13 +283,25 @@ fn lintable(files: &[Arc<OsStr>]) -> Vec<String> {
         .collect()
 }
 
-/// Whether a comment such as `eslint-disable-line` turns this message off.
+/// Removes the messages that a comment such as `eslint-disable-line` turns off.
 ///
 /// Call it with what the regular pass collected, so the comment counts as used.
-pub fn is_disabled(directives: &DisableDirectives, message: &Message) -> bool {
-    let rule = message.error.code.number.as_deref().unwrap_or_default();
-    let span = message.span;
-    directives.contains(rule, span)
-        || directives.contains(&format!("typescript-eslint/{rule}"), span)
-        || directives.contains(&format!("@typescript-eslint/{rule}"), span)
+///
+/// @param `source_len` - Length of the file in bytes.
+pub fn without_disabled(
+    messages: Vec<Message>,
+    directives: Option<&DisableDirectives>,
+    source_len: usize,
+) -> Vec<Message> {
+    let Some(directives) = directives else { return messages };
+    let is_disabled = |message: &Message| {
+        let rule = message.error.code.number.as_deref().unwrap_or_default();
+        // ESLint only asks where a report starts
+        let start = message.span.start;
+        let span = Span::sized(start, u32::from((start as usize) < source_len));
+        directives.contains(rule, span)
+            || directives.contains(&format!("typescript-eslint/{rule}"), span)
+            || directives.contains(&format!("@typescript-eslint/{rule}"), span)
+    };
+    messages.into_iter().filter(|message| !is_disabled(message)).collect()
 }

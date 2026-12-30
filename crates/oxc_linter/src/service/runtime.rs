@@ -1393,6 +1393,10 @@ impl Runtime {
             let len = source.len() as u32;
             vec![JavaScriptSource::new(source.source_type(), len)]
         };
+        // ESLint reads every file as a module by default. Oxc guesses from `import` and `export`, and
+        // without them reads a top-level `await (x)` as a call and the file as sloppy code.
+        let read_as_module = self.linter.eslint_parity() && source.source_type().is_unambiguous();
+        let allocator = source.allocator();
 
         let mut section_module_records = SmallVec::<
             Result<ResolvedModuleRecord, Vec<OxcDiagnostic>>,
@@ -1405,13 +1409,28 @@ impl Runtime {
         // Sections must be parsed in the order they appear in the file, and must not overlap.
         // `Source::parse_section` panics otherwise. Partial loaders return them in that order.
         for section_source in section_sources {
-            match self.process_source_section(
-                path,
-                source,
-                section_source,
-                check_syntax_errors,
-                is_linted,
-            ) {
+            let guessed = section_source.source_type;
+            let mut section = section_source;
+            if read_as_module {
+                section.source_type = guessed.with_module(true);
+            }
+            let mut result =
+                self.process_source_section(path, source, section, check_syntax_errors, is_linted);
+            if read_as_module
+                && result.is_err()
+                && let Ok(text) = source.as_str()
+            {
+                // Some code only parses as a script, so use the guess of Oxc after all
+                let mut again = Source::from_str(text, guessed, allocator);
+                result = self.process_source_section(
+                    path,
+                    &mut again,
+                    section_source,
+                    check_syntax_errors,
+                    is_linted,
+                );
+            }
+            match result {
                 Ok((record, semantic, parser_tokens)) => {
                     section_module_records.push(Ok(record));
                     if let Some(sections) = &mut out_sections {

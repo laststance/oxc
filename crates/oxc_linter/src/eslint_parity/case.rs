@@ -24,7 +24,7 @@ use crate::{
     Config, ConfigStore, ConfigStoreBuilder, DisableDirectives, ExternalPluginStore, Fix, FixKind,
     LintOptions, LintService, LintServiceOptions, Linter, Message, Oxlintrc, PossibleFixes,
     RuntimeFileSystem, TsGoLintState,
-    type_aware::{PANIC, TypeAwareLinter, is_disabled},
+    type_aware::{PANIC, TypeAwareLinter, without_disabled},
 };
 
 /// One recorded case. `compare.mjs` adds `plugin` and `path` to what the recorder wrote.
@@ -47,6 +47,10 @@ pub struct Case {
     /// The original read this file with its TypeScript parser, whatever the extension says.
     #[serde(default)]
     pub typescript: bool,
+    /// The original read this file as a script because its config said so. Oxlint has no such
+    /// setting, and `eslintParity` reads every file as a module first.
+    #[serde(default)]
+    pub script: bool,
     /// Rules that read other files need the module graph.
     #[serde(default)]
     pub cross_module: bool,
@@ -114,6 +118,7 @@ struct CaseFileSystem<'c> {
     pub path: &'c Path,
     pub code: &'c str,
     pub typescript: bool,
+    pub script: bool,
 }
 
 impl RuntimeFileSystem for CaseFileSystem<'_> {
@@ -124,7 +129,10 @@ impl RuntimeFileSystem for CaseFileSystem<'_> {
         allocator: &'a Allocator,
     ) -> io::Result<Source<'a>> {
         if path == self.path {
-            let source_type = source_type.with_typescript(self.typescript);
+            let mut source_type = source_type.with_typescript(self.typescript);
+            if self.script && source_type.is_unambiguous() {
+                source_type = source_type.with_script(true);
+            }
             return Ok(Source::from_str(self.code, source_type, allocator));
         }
         Source::read_from_file_with_source_type(path, source_type, allocator)
@@ -183,7 +191,10 @@ impl<'c> Positions<'c> {
     fn at(&self, offset: u32) -> (u32, u32) {
         let offset = (offset as usize).min(self.code.len());
         let line = self.line_starts.partition_point(|start| *start <= offset) - 1;
-        let column = self.code[self.line_starts[line]..offset].encode_utf16().count();
+        let line_text = &self.code[self.line_starts[line]..offset];
+        // ESLint counts from behind the byte order mark
+        let line_text = line_text.strip_prefix('\u{feff}').unwrap_or(line_text);
+        let column = line_text.encode_utf16().count();
         (u32::try_from(line).unwrap() + 1, u32::try_from(column).unwrap() + 1)
     }
 }
@@ -259,7 +270,8 @@ fn lint_syntax(
     let config = ConfigStore::new(config, FxHashMap::default(), plugins);
     let linter = Linter::new(LintOptions::default(), config, None).with_fix(FixKind::All);
     let options = LintServiceOptions::new(case.cwd.clone()).with_cross_module(case.cross_module);
-    let file_system = CaseFileSystem { path, code: &case.code, typescript: case.typescript };
+    let file_system =
+        CaseFileSystem { path, code: &case.code, typescript: case.typescript, script: case.script };
     let service = LintService::new(linter, options);
     let messages = service.run_source(&file_system, vec![Arc::<OsStr>::from(path.as_os_str())]);
 
@@ -369,6 +381,8 @@ pub fn lint_typed(cases: &[Case]) -> Vec<Outcome> {
     let config = ConfigStore::new(base, configs, plugins);
     let options = LintOptions { fix: FixKind::All, ..LintOptions::default() };
     let run = if let Some(linter) = TypeAwareLinter::new(options, &config) {
+        let lengths: FxHashMap<PathBuf, usize> =
+            sources.iter().map(|(path, code)| (path.clone(), code.len())).collect();
         // Rules declared with `types` run inside this process
         memory.extend(
             sources
@@ -378,10 +392,8 @@ pub fn lint_typed(cases: &[Case]) -> Vec<Outcome> {
         let files = paths.iter().map(|(_, path)| path.to_string_lossy().to_string()).collect();
         linter.lint(files, memory, &cwd).map(|output| {
             let found = output.messages.into_iter().flat_map(|(path, messages)| {
-                let directives = directives.get(&path);
-                messages
+                without_disabled(messages, directives.get(&path), lengths[&path])
                     .into_iter()
-                    .filter(|message| !directives.is_some_and(|it| is_disabled(it, message)))
                     .map(|message| (Some(path.clone()), message))
                     .collect::<Vec<_>>()
             });
