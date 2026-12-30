@@ -251,6 +251,7 @@ pub(crate) mod nextjs {
 pub(crate) mod react {
     pub mod jsx_equals_spacing;
     pub mod jsx_first_prop_new_line;
+    pub mod jsx_space_before_closing;
 }
 pub(crate) mod sort_keys_custom_order {
     pub mod export_object_keys;
