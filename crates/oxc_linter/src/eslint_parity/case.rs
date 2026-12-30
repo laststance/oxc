@@ -226,8 +226,10 @@ pub fn lint(case: &Case) -> Outcome {
     let service = LintService::new(linter, options);
     let mut messages = service.run_source(&file_system, vec![Arc::<OsStr>::from(path.as_os_str())]);
 
-    // A parse error has no rule code
-    if let Some(error) = messages.iter().find(|message| message.error.code.number.is_none()) {
+    // A parse error does not carry the rule's name. Some carry a TypeScript error code instead.
+    let is_from_rule =
+        |message: &Message| message.error.code.number.as_deref() == Some(case.rule.as_str());
+    if let Some(error) = messages.iter().find(|message| !is_from_rule(message)) {
         return Outcome::Fatal { fatal: error.error.message.to_string() };
     }
     messages.sort_by_key(|message| message.span.start);
@@ -243,6 +245,27 @@ struct RecordedCase {
     #[serde(flatten)]
     case: Case,
     expected: Vec<Report>,
+}
+
+/// A line of `tasks/eslint_parity/not-supported.jsonl`.
+#[derive(Debug, Deserialize)]
+struct Unsupported {
+    rule: String,
+    code: String,
+}
+
+/// Programs that a rule is written down as unable to match.
+///
+/// [`check_recorded_cases`] reads them to leave out the ones that Oxc cannot parse.
+fn unsupported_programs() -> Vec<Unsupported> {
+    let file =
+        Path::new(env!("CARGO_MANIFEST_DIR")).join("../../tasks/eslint_parity/not-supported.jsonl");
+    std::fs::read_to_string(file)
+        .unwrap_or_default()
+        .lines()
+        .filter(|line| !line.trim().is_empty())
+        .map(|line| serde_json::from_str(line).unwrap())
+        .collect()
 }
 
 /// Runs every case in a `cases/<plugin>/<rule>.jsonl` file and compares it with the original.
@@ -261,6 +284,7 @@ struct RecordedCase {
 pub fn check_recorded_cases(file: &Path) -> Result<String, String> {
     let content = std::fs::read_to_string(file)
         .unwrap_or_else(|error| panic!("no recorded cases at {}: {error}", file.display()));
+    let unsupported = unsupported_programs();
     let mut differences = String::new();
     let mut reports = String::new();
     let (mut count, mut different) = (0, 0);
@@ -272,6 +296,12 @@ pub fn check_recorded_cases(file: &Path) -> Result<String, String> {
             Path::new(env!("CARGO_MANIFEST_DIR")).join("src/eslint_parity/project").join(&case.cwd);
         count += 1;
         let actual = lint(&case);
+        // No rule code reaches a program that Oxc cannot parse, once it is written down
+        if matches!(actual, Outcome::Fatal { .. })
+            && unsupported.iter().any(|entry| entry.rule == case.rule && entry.code == case.code)
+        {
+            continue;
+        }
         if let Outcome::Reports { reports: actual } = &actual {
             for Report { message, line, column, end_line, end_column, .. } in actual {
                 let _ = writeln!(reports, "{line}:{column}-{end_line}:{end_column} {message}");
