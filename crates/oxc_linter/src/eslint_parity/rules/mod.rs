@@ -295,6 +295,7 @@ pub(crate) mod react {
     pub mod hooks;
     pub mod rules_of_hooks;
     pub mod static_components;
+    pub mod use_memo;
 }
 pub(crate) mod react_you_might_not_need_an_effect {
     pub mod no_adjust_state_on_prop_change;

@@ -1,0 +1,55 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+9:21-9:31 Error: Expected the first argument to be an inline function expression
+
+Expected the first argument to be an inline function expression.
+
+   7 | // for now.
+   8 | function Component(props) {
+>  9 |   const x = useMemo(someHelper, []);
+     |                     ^^^^^^^^^^ Expected the first argument to be an inline function expression
+  10 |   return x;
+  11 | }
+  12 |
+10:5-10:28 Error: Expected the dependency list for useMemo to be an array literal
+
+Expected the dependency list for useMemo to be an array literal.
+
+error.useMemo-non-literal-depslist.ts:10:5
+   8 |       return text.toUpperCase();
+   9 |     },
+> 10 |     hasDeps ? null : [text], // should be DCE'd
+     |     ^^^^^^^^^^^^^^^^^^^^^^^ Expected the dependency list for useMemo to be an array literal
+  11 |   );
+  12 |   return resolvedText;
+  13 | }
+5:5-5:6 Error: useMemo() callbacks may not reassign variables declared outside of the callback
+
+useMemo() callbacks must be pure functions and cannot reassign variables defined outside of the callback function.
+
+  3 |   const y = useMemo(() => {
+  4 |     let z;
+> 5 |     x = [];
+    |     ^ Cannot reassign variable
+  6 |     z = true;
+  7 |     return z;
+  8 |   }, []);
+1:27-1:38 Error: Expected a callback function to be passed to useMemo
+
+The first argument to useMemo() must be a function that calculates a result to cache.
+
+> 1 | function C(p) { const x = useMemo?.(); return x; }
+    |                           ^^^^^^^^^^^ Expected a memoization function
+10:5-10:28 Error: Expected the dependency list for useMemo to be an array literal
+
+Expected the dependency list for useMemo to be an array literal.
+
+error.useMemo-non-literal-depslist.ts:10:5
+   8 |       return text.toUpperCase();
+   9 |     },
+> 10 |     hasDeps ? null : [text], // should be DCE'd
+     |     ^^^^^^^^^^^^^^^^^^^^^^^ Expected the dependency list for useMemo to be an array literal
+  11 |   );
+  12 |   return resolvedText;
+  13 | }
