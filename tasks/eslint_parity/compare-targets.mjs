@@ -3,6 +3,7 @@
  * position, message, fix and suggestions.
  *
  * Usage: node compare-targets.mjs [--target <name>] [--package <npm name>] [--rule <name>] [--shard <k>/<n>]
+ * With `--folder <path>` it reads that git folder instead of the copies, as `early-errors.mjs` asks.
  *
  * It reads the copies that `clone-targets.mjs` made in `out/targets/`. Some of them are private code,
  * so it prints counts and rule names only. Every difference is in `out/target-differences/`, which
@@ -11,7 +12,7 @@
 import { execFileSync, spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { availableParallelism } from "node:os";
-import { join, relative } from "node:path";
+import { basename, join, relative } from "node:path";
 import { parseArgs } from "node:util";
 import { Worker, isMainThread, parentPort, workerData } from "node:worker_threads";
 import { NEEDS_ESLINT_9, realEnd } from "./lint-original.mjs";
@@ -184,10 +185,12 @@ function compareFile(file, folder, want, got) {
 }
 
 async function main() {
-  const { values: only } = parseArgs({ options: { target: { type: "string" }, package: { type: "string" }, rule: { type: "string" }, shard: { type: "string", default: "0/1" } } });
+  const { values: only } = parseArgs({ options: { target: { type: "string" }, package: { type: "string" }, rule: { type: "string" }, shard: { type: "string", default: "0/1" }, folder: { type: "string" } } });
   const [shard, shards] = only.shard.split("/").map(Number);
   const originals = JSON.parse(readFileSync(join(ROOT, "originals.json"), "utf8"));
-  const targets = JSON.parse(readFileSync(join(ROOT, "out/targets.json"), "utf8")).filter(({ name }) => !only.target || name === only.target);
+  const targets = only.folder
+    ? [{ name: basename(only.folder), folder: only.folder }]
+    : JSON.parse(readFileSync(join(ROOT, "out/targets.json"), "utf8")).filter(({ name }) => !only.target || name === only.target);
   mkdirSync(join(ROOT, "out/target-differences"), { recursive: true });
   const packages = [];
   for (const [name, { plugin }] of Object.entries(originals)) {
@@ -199,8 +202,7 @@ async function main() {
 
   const totals = { files: 0, skipped: 0, reports: 0, onlyOneParses: 0, crashes: 0, differences: 0 };
   const byRule = {};
-  for (const [position, { name: target, private: isPrivate }] of targets.entries()) {
-    const folder = join(ROOT, "out/targets", target);
+  for (const [position, { name: target, private: isPrivate, folder = join(ROOT, "out/targets", target) }] of targets.entries()) {
     const { files: all, skipped } = filesOf(folder);
     const files = all.filter((_, index) => index % shards === shard);
     const row = { files: files.length, skipped, reports: 0, onlyOneParses: 0, crashes: 0, differences: 0 };
