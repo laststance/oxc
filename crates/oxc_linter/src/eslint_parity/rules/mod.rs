@@ -251,6 +251,7 @@ pub(crate) mod nextjs {
 pub(crate) mod react {
     pub mod destructuring_assignment;
     pub mod display_name;
+    pub mod forbid_foreign_prop_types;
     pub mod forbid_prop_types;
     pub mod function_component_definition;
     pub mod no_access_state_in_setstate;
