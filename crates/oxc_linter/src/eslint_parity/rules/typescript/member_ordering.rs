@@ -472,11 +472,6 @@ impl<'a, 'b> Member<'a, 'b> {
     fn name(self, ctx: &LintContext<'a>) -> Cow<'a, str> {
         match self {
             Self::Class(ClassElement::StaticBlock(_)) => Cow::Borrowed("static block"),
-            Self::Class(ClassElement::MethodDefinition(method))
-                if method.kind == MethodDefinitionKind::Constructor =>
-            {
-                Cow::Borrowed("constructor")
-            }
             Self::Class(ClassElement::TSIndexSignature(signature))
             | Self::Signature(TSSignature::TSIndexSignature(signature)) => {
                 Cow::Borrowed(signature.parameter.name.as_str())
@@ -881,7 +876,7 @@ fn check_required_order<'a>(
         report(members[0]);
         return false;
     }
-    if members[switch + 1..]
+    if members[switch..]
         .iter()
         .any(|member| member.is_optional(ctx) != members[switch].is_optional(ctx))
     {

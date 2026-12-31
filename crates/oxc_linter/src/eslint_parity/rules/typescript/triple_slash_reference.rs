@@ -91,9 +91,6 @@ impl Rule for TripleSlashReference {
 
     fn run_once(&self, ctx: &LintContext<'_>) {
         let Config { lib, path, types } = self.0;
-        if lib == Choice::Always && path == Choice::Always && types == TypesChoice::Always {
-            return;
-        }
         // References that are only wrong if an import names the same module
         let mut prefer_import: Vec<(&str, Span)> = vec![];
         for comment in header_comments(ctx) {
@@ -138,7 +135,7 @@ impl Rule for TripleSlashReference {
 }
 
 /// Comments before the first token of the file.
-fn header_comments<'c>(ctx: &'c LintContext<'_>) -> impl Iterator<Item = &'c Comment> {
+fn header_comments<'c>(ctx: &'c LintContext<'_>) -> &'c [Comment] {
     let text = ctx.source_text();
     // The `#!` line is no comment, and the byte order mark counts as whitespace
     let mut offset = if text.trim_start_matches('\u{feff}').starts_with("#!") {
@@ -146,12 +143,15 @@ fn header_comments<'c>(ctx: &'c LintContext<'_>) -> impl Iterator<Item = &'c Com
     } else {
         0
     };
-    ctx.comments().iter().take_while(move |comment| {
+    let comments = ctx.comments();
+    let before_code = comments.iter().take_while(|comment| {
         let start = comment.span.start as usize;
         let is_before_code = start >= offset && text[offset..start].chars().all(is_whitespace);
         offset = comment.span.end as usize;
         is_before_code
-    })
+    });
+    let count = before_code.count();
+    &comments[..count]
 }
 
 fn report(ctx: &LintContext, name: &str, comment: Span) {
