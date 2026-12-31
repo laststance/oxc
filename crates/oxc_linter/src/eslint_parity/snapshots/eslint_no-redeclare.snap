@@ -1,0 +1,60 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+1:23-1:28 'Array' is already defined as a built-in global variable.
+1:17-1:18 'a' is already defined by a variable declaration.
+1:10-1:11 'b' is already defined by a variable declaration.
+4:1-4:6 'Array' is already defined as a built-in global variable.
+1:16-1:21 'Array' is already defined as a built-in global variable.
+1:29-1:30 'a' is already defined.
+2:1-2:6 'Array' is already defined as a built-in global variable.
+1:35-1:36 'a' is already defined.
+1:27-1:28 'a' is already defined.
+1:5-1:15 'globalThis' is already defined as a built-in global variable.
+2:13-2:14 'b' is already defined.
+1:17-1:18 'a' is already defined.
+1:13-1:14 'a' is already defined.
+1:19-1:20 'a' is already defined.
+1:11-1:12 'a' is already defined by a variable declaration.
+1:13-1:14 'a' is already defined.
+2:11-2:16 'Array' is already defined as a built-in global variable.
+1:11-1:12 'a' is already defined by a variable declaration.
+1:11-1:12 'a' is already defined by a variable declaration.
+1:26-1:27 'a' is already defined.
+1:5-1:8 'top' is already defined as a built-in global variable.
+1:37-1:38 'a' is already defined.
+1:10-1:11 'b' is already defined by a variable declaration.
+1:12-1:13 'a' is already defined.
+1:11-1:12 'a' is already defined as a built-in global variable.
+1:31-1:32 'a' is already defined.
+1:11-1:12 'a' is already defined as a built-in global variable.
+1:26-1:27 'a' is already defined as a built-in global variable.
+1:35-1:36 'a' is already defined as a built-in global variable.
+1:17-1:18 'a' is already defined.
+1:29-1:30 'a' is already defined.
+1:17-1:22 'Array' is already defined as a built-in global variable.
+1:13-1:14 'a' is already defined.
+1:11-1:16 'Array' is already defined as a built-in global variable.
+1:16-1:17 'a' is already defined.
+1:28-1:29 'a' is already defined.
+1:33-1:34 'a' is already defined.
+1:13-1:18 'Array' is already defined as a built-in global variable.
+1:26-1:27 'a' is already defined.
+1:16-1:17 'a' is already defined.
+1:11-1:19 'parseInt' is already defined as a built-in global variable.
+1:39-1:40 'a' is already defined.
+1:15-1:20 'Array' is already defined as a built-in global variable.
+1:13-1:14 'a' is already defined.
+1:5-1:11 'Object' is already defined as a built-in global variable.
+1:11-1:12 'a' is already defined as a built-in global variable.
+1:13-1:14 'a' is already defined.
+1:23-1:33 'globalThis' is already defined as a built-in global variable.
+1:5-1:11 'Object' is already defined as a built-in global variable.
+1:21-1:22 'a' is already defined.
+1:18-1:19 'a' is already defined by a variable declaration.
+1:16-1:17 'a' is already defined.
+1:5-1:8 'top' is already defined as a built-in global variable.
+1:17-1:22 'Array' is already defined as a built-in global variable.
+1:13-1:14 'a' is already defined.
+1:23-1:29 'Object' is already defined as a built-in global variable.
+2:5-2:10 'Array' is already defined as a built-in global variable.

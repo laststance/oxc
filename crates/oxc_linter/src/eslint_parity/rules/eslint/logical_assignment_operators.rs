@@ -4,8 +4,8 @@ use serde::Deserialize;
 use oxc_ast::{
     AstKind,
     ast::{
-        AssignmentExpression, AssignmentTarget, Expression, IfStatement, LogicalExpression,
-        MemberExpression, Statement,
+        AssignmentExpression, Expression, IfStatement, LogicalExpression, MemberExpression,
+        Statement,
     },
 };
 use oxc_diagnostics::OxcDiagnostic;
@@ -19,12 +19,11 @@ use crate::{
     AstNode,
     context::LintContext,
     eslint_parity::utils::{
-        eslint_a::{
-            is_start_of_expression_statement, needs_preceding_semicolon, precedence_of,
-            static_member_name,
-        },
+        ast_utils::precedence_of,
+        automatic_semicolons::{is_start_of_expression_statement, needs_preceding_semicolon},
         eslint_tokens::is_parenthesised,
         estree_nodes::parent,
+        same_reference::{Keys, Side, is_same_reference},
         scope_manager::ScopeManager,
     },
     fixer::{RuleFix, RuleFixer},
@@ -84,99 +83,6 @@ declare_oxc_lint!(
     version = "1.100.0",
     short_description = "Require or disallow logical assignment operator shorthand.",
 );
-
-/// Either side of a comparison, as far as `astUtils.isSameReference` tells them apart.
-#[derive(Clone, Copy)]
-enum Side<'e, 'a> {
-    Name(&'e str),
-    Member(&'e MemberExpression<'a>),
-    Expression(&'e Expression<'a>),
-    /// A TypeScript node or a pattern, which never counts as the same.
-    Other,
-}
-
-impl<'e, 'a> Side<'e, 'a> {
-    /// The side that an expression is.
-    fn of(expression: &'e Expression<'a>) -> Self {
-        let expression = expression.without_parentheses();
-        match expression {
-            Expression::Identifier(id) => Self::Name(id.name.as_str()),
-            // An optional chain is the same reference as a plain one
-            Expression::ChainExpression(chain) => {
-                chain.expression.as_member_expression().map_or(Self::Other, Self::Member)
-            }
-            expression => {
-                expression.as_member_expression().map_or(Self::Expression(expression), Self::Member)
-            }
-        }
-    }
-
-    /// The side that the left of an assignment is.
-    fn of_target(target: &'e AssignmentTarget<'a>) -> Self {
-        match target {
-            AssignmentTarget::AssignmentTargetIdentifier(id) => Self::Name(id.name.as_str()),
-            target => target.as_member_expression().map_or(Self::Other, Self::Member),
-        }
-    }
-}
-
-/// Whether both sides surely read the same value, `astUtils.isSameReference`.
-fn is_same_reference(left: Side, right: Side) -> bool {
-    match (left, right) {
-        (Side::Name(left), Side::Name(right)) => left == right,
-        (Side::Member(left), Side::Member(right)) => is_same_member(left, right),
-        (Side::Expression(left), Side::Expression(right)) => is_same_value(left, right),
-        _ => false,
-    }
-}
-
-/// [`is_same_reference`] for two member expressions, where `a.b` equals `a["b"]`.
-fn is_same_member(left: &MemberExpression, right: &MemberExpression) -> bool {
-    let is_same_object = || is_same_reference(Side::of(left.object()), Side::of(right.object()));
-    if let Some(name) = static_member_name(left) {
-        return is_same_object() && static_member_name(right) == Some(name);
-    }
-    match (left, right) {
-        (
-            MemberExpression::ComputedMemberExpression(left),
-            MemberExpression::ComputedMemberExpression(right),
-        ) => {
-            is_same_object()
-                && is_same_reference(Side::of(&left.expression), Side::of(&right.expression))
-        }
-        (
-            MemberExpression::PrivateFieldExpression(left),
-            MemberExpression::PrivateFieldExpression(right),
-        ) => is_same_object() && left.field.name == right.field.name,
-        _ => false,
-    }
-}
-
-/// `this`, `super` and literals.
-fn is_same_value(left: &Expression, right: &Expression) -> bool {
-    match (left, right) {
-        (Expression::ThisExpression(_), Expression::ThisExpression(_))
-        | (Expression::Super(_), Expression::Super(_))
-        | (Expression::NullLiteral(_), Expression::NullLiteral(_)) => true,
-        (Expression::StringLiteral(left), Expression::StringLiteral(right)) => {
-            left.value == right.value
-        }
-        #[expect(clippy::float_cmp, reason = "this is JavaScript `===`")]
-        (Expression::NumericLiteral(left), Expression::NumericLiteral(right)) => {
-            left.value == right.value
-        }
-        (Expression::BooleanLiteral(left), Expression::BooleanLiteral(right)) => {
-            left.value == right.value
-        }
-        (Expression::BigIntLiteral(left), Expression::BigIntLiteral(right)) => {
-            left.value == right.value
-        }
-        (Expression::RegExpLiteral(left), Expression::RegExpLiteral(right)) => {
-            left.regex.to_string() == right.regex.to_string()
-        }
-        _ => false,
-    }
-}
 
 /// Whether the expression can be the target of an assignment.
 fn is_reference(expression: &Expression) -> bool {
@@ -311,7 +217,8 @@ impl<'a> Checker<'_, 'a> {
         };
         let is_both = (is_null(first_nullish) && self.is_undefined(node, second_nullish))
             || (self.is_undefined(node, first_nullish) && is_null(second_nullish));
-        (is_same_reference(Side::of(first), Side::of(second)) && is_both).then_some(first)
+        (is_same_reference(Side::of(first), Side::of(second), Keys::ByName) && is_both)
+            .then_some(first)
     }
 
     /// Whether the node sits in the body of a `with`, where a name can be a property.
@@ -439,7 +346,7 @@ impl<'a> Checker<'_, 'a> {
             holder = inner;
         }
         let left = Side::of_target(&assignment.left);
-        if !is_same_reference(left, Side::of(&holder.left)) {
+        if !is_same_reference(left, Side::of(&holder.left), Keys::ByName) {
             return;
         }
         let operator = format!("{}=", right.operator.as_str());
@@ -482,7 +389,11 @@ impl<'a> Checker<'_, 'a> {
         };
         if assignment.operator != AssignmentOperator::Assign
             || !is_reference(&logical.left)
-            || !is_same_reference(Side::of(&logical.left), Side::of_target(&assignment.left))
+            || !is_same_reference(
+                Side::of(&logical.left),
+                Side::of_target(&assignment.left),
+                Keys::ByName,
+            )
         {
             return;
         }
@@ -567,7 +478,7 @@ impl<'a> Checker<'_, 'a> {
         }
         let Some((reference, logical)) = self.existence(node.id(), &statement.test) else { return };
         let reference = Side::of(reference);
-        if !is_same_reference(reference, Side::of_target(&assignment.left)) {
+        if !is_same_reference(reference, Side::of_target(&assignment.left), Keys::ByName) {
             return;
         }
         let is_safe = self.cannot_be_getter(node.id(), reference)

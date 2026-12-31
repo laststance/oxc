@@ -1,0 +1,26 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+1:40-1:60 React component a:b must not be in a namespace, as React does not support them
+1:1-1:22 React component ns:test_component must not be in a namespace, as React does not support them
+1:1-1:40 React component Ns:testcomponent must not be in a namespace, as React does not support them
+1:1-1:40 React component ns:testComponent must not be in a namespace, as React does not support them
+1:1-1:40 React component ns:testcomponent must not be in a namespace, as React does not support them
+1:1-1:22 React component Ns:test_component must not be in a namespace, as React does not support them
+1:1-1:41 React component Ns:test_component must not be in a namespace, as React does not support them
+1:1-1:40 React component Ns:testComponent must not be in a namespace, as React does not support them
+1:1-1:21 React component ns:testcomponent must not be in a namespace, as React does not support them
+1:17-1:41 React component a:b must not be in a namespace, as React does not support them
+1:1-1:21 React component Ns:testcomponent must not be in a namespace, as React does not support them
+1:1-1:40 React component ns:TestComponent must not be in a namespace, as React does not support them
+1:1-1:40 React component Ns:TestComponent must not be in a namespace, as React does not support them
+1:1-1:21 React component Ns:TestComponent must not be in a namespace, as React does not support them
+1:1-1:7 React component a:b must not be in a namespace, as React does not support them
+1:9-1:14 React component A:b must not be in a namespace, as React does not support them
+1:22-1:48 React component a:b must not be in a namespace, as React does not support them
+1:50-1:77 React component c:d must not be in a namespace, as React does not support them
+1:79-1:107 React component e:f must not be in a namespace, as React does not support them
+1:1-1:21 React component ns:TestComponent must not be in a namespace, as React does not support them
+1:1-1:21 React component ns:testComponent must not be in a namespace, as React does not support them
+1:1-1:21 React component Ns:testComponent must not be in a namespace, as React does not support them
+1:1-1:41 React component ns:test_component must not be in a namespace, as React does not support them

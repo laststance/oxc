@@ -2,7 +2,7 @@ use rustc_hash::FxHashSet;
 use schemars::JsonSchema;
 use serde::Deserialize;
 
-use oxc_ast::{AstKind, ast::ImportOrExportKind};
+use oxc_ast::AstKind;
 use oxc_diagnostics::OxcDiagnostic;
 use oxc_macros::declare_oxc_lint;
 use oxc_semantic::NodeId;
@@ -11,11 +11,12 @@ use oxc_span::Span;
 use crate::{
     context::LintContext,
     eslint_parity::utils::{
-        scope_manager::{
-            DefinitionKind, ScopeIndex, ScopeKind, ScopeManager, Variable, VariableIndex,
+        scope_manager::{DefinitionKind, ScopeIndex, ScopeKind, ScopeManager, Variable},
+        shadowed_variables::{
+            find_outer_variable, is_init_pattern_node, is_on_initializer, is_signature,
+            is_value_variable,
         },
-        typescript_b::is_definition_file,
-        typescript_extends_b::{is_init_pattern_node, is_on_initializer},
+        typescript::{is_definition_file, is_type_import},
     },
     rule::{DefaultRuleConfig, Rule},
 };
@@ -99,14 +100,6 @@ declare_oxc_lint!(
         "Disallow variable declarations from shadowing variables declared in the outer scope.",
 );
 
-/// What a name means outside of the scope that declares it again.
-struct Outer {
-    /// `None` for a global that only the config or `lib.d.ts` declares.
-    variable: Option<VariableIndex>,
-    is_value: bool,
-    is_eslint_global: bool,
-}
-
 impl Rule for NoShadow {
     fn from_configuration(value: serde_json::Value) -> Result<Self, serde_json::Error> {
         serde_json::from_value::<DefaultRuleConfig<Config>>(value)
@@ -160,7 +153,7 @@ impl NoShadow {
             return;
         }
         let Some(upper) = manager.scopes[scope].upper else { return };
-        let Some(outer) = find_outer(upper, variable.name, manager, ctx) else { return };
+        let Some(outer) = find_outer_variable(upper, variable.name, manager, ctx) else { return };
         let is_typescript = ctx.source_type().is_typescript();
         let outer_variable = outer.variable.map(|variable| &manager.variables[variable]);
         let is_value = is_value_variable(variable);
@@ -197,7 +190,7 @@ impl NoShadow {
         if let Some(outer) = outer_variable
             && (is_on_initializer(variable, outer, ctx)
                 || (self.0.ignore_on_initialization
-                    && is_init_pattern_node(variable, outer, manager, ctx))
+                    && is_init_pattern_node(variable, outer, false, manager, ctx))
                 || (self.0.hoist != Hoist::All && self.is_in_tdz(variable, outer, ctx)))
         {
             return;
@@ -248,35 +241,6 @@ fn report(span: Span, name: &str, outer: Option<&Variable>, ctx: &LintContext) {
     ctx.diagnostic(OxcDiagnostic::warn(message).with_label(span));
 }
 
-/// `isValueVariable` of the TypeScript scope manager, for a variable from code.
-fn is_value_variable(variable: &Variable) -> bool {
-    variable.defs.is_empty() || variable.defs.iter().any(|def| def.kind != DefinitionKind::Type)
-}
-
-/// `findVariable` from a scope outwards, also for globals that the file never mentions.
-fn find_outer<'a>(
-    scope: ScopeIndex,
-    name: &str,
-    manager: &ScopeManager<'a>,
-    ctx: &LintContext<'a>,
-) -> Option<Outer> {
-    let variable = manager.variable_by_name(scope, name);
-    let is_global =
-        variable.is_none_or(|variable| manager.variables[variable].scope == ScopeManager::GLOBAL);
-    let is_typescript = ctx.source_type().is_typescript();
-    let lib = (is_global && is_typescript).then(|| ScopeManager::lib_global(name)).flatten();
-    let is_configured = is_global && manager.configured_global(name, ctx).is_some();
-    if variable.is_none() && lib.is_none() && !is_configured {
-        return None;
-    }
-    // A variable from `lib.d.ts` keeps what that says, whatever the code adds to it
-    let is_value = match lib {
-        Some((is_value, _)) => is_value,
-        None => variable.is_none_or(|variable| is_value_variable(&manager.variables[variable])),
-    };
-    Some(Outer { variable, is_value, is_eslint_global: lib.is_some() || is_configured })
-}
-
 /// Whether a `.d.ts` file only declares that the value exists.
 fn is_declared(variable: &Variable, ctx: &LintContext) -> bool {
     if !is_definition_file(ctx) {
@@ -294,39 +258,6 @@ fn is_declared(variable: &Variable, ctx: &LintContext) -> bool {
         AstKind::TSNamespaceDeclaration(declaration) => declaration.declare,
         _ => false,
     })
-}
-
-fn is_type_import(definition: NodeId, ctx: &LintContext) -> bool {
-    let is_type_declaration = |id| {
-        matches!(ctx.nodes().kind(id), AstKind::ImportDeclaration(import)
-            if import.import_kind == ImportOrExportKind::Type)
-    };
-    match ctx.nodes().kind(definition) {
-        AstKind::ImportSpecifier(specifier) => {
-            specifier.import_kind == ImportOrExportKind::Type
-                || is_type_declaration(ctx.nodes().parent_id(definition))
-        }
-        AstKind::ImportDefaultSpecifier(_) | AstKind::ImportNamespaceSpecifier(_) => {
-            is_type_declaration(ctx.nodes().parent_id(definition))
-        }
-        AstKind::TSImportEqualsDeclaration(import) => {
-            import.import_kind == ImportOrExportKind::Type
-        }
-        _ => false,
-    }
-}
-
-/// Whether the function of a parameter is only a type.
-fn is_signature(function: NodeId, ctx: &LintContext) -> bool {
-    match ctx.nodes().kind(function) {
-        AstKind::TSCallSignatureDeclaration(_)
-        | AstKind::TSFunctionType(_)
-        | AstKind::TSMethodSignature(_)
-        | AstKind::TSConstructSignatureDeclaration(_)
-        | AstKind::TSConstructorType(_) => true,
-        AstKind::Function(function) => function.body.is_none(),
-        _ => false,
-    }
 }
 
 /// Node around the list that declares this type parameter.

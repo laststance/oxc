@@ -1,0 +1,22 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+1:1-1:33 Async function 'foo' has no 'await' expression.
+3:17-3:26 Async method has no 'await' expression.
+1:10-1:12 Async arrow function has no 'await' expression.
+3:17-3:25 Async method 'in' has no 'await' expression.
+1:15-1:40 Async method 'async' has no 'await' expression.
+1:10-1:12 Async arrow function has no 'await' expression.
+1:2-1:16 Async function has no 'await' expression.
+1:1-1:19 Async function 'foo' has no 'await' expression.
+3:17-3:26 Async method has no 'await' expression.
+3:17-3:29 Async method has no 'await' expression.
+1:1-1:19 Async function 'foo' has no 'await' expression.
+3:17-3:25 Async method 'in' has no 'await' expression.
+1:40-1:42 Async arrow function has no 'await' expression.
+1:11-1:20 Async method 'foo' has no 'await' expression.
+1:10-1:18 Async method '' has no 'await' expression.
+1:4-1:13 Async method 'foo' has no 'await' expression.
+1:1-1:19 Async function 'run' has no 'await' expression.
+1:10-1:19 Async method 'foo' has no 'await' expression.
+2:26-2:28 Async arrow function has no 'await' expression.

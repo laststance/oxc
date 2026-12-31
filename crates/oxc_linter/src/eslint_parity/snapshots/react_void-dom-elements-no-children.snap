@@ -1,0 +1,38 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+1:1-1:13 Void DOM element <br /> cannot receive children.
+1:1-1:22 Void DOM element <br /> cannot receive children.
+1:1-1:37 Void DOM element <br /> cannot receive children.
+1:1-1:13 Void DOM element <br /> cannot receive children.
+1:1-1:47 Void DOM element <br /> cannot receive children.
+1:1-1:51 Void DOM element <br /> cannot receive children.
+1:1-1:47 Void DOM element <br /> cannot receive children.
+1:1-1:37 Void DOM element <br /> cannot receive children.
+3:9-3:77 Void DOM element <img /> cannot receive children.
+3:9-3:77 Void DOM element <img /> cannot receive children.
+1:1-1:47 Void DOM element <br /> cannot receive children.
+1:1-1:22 Void DOM element <br /> cannot receive children.
+1:1-1:74 Void DOM element <br /> cannot receive children.
+1:1-1:51 Void DOM element <br /> cannot receive children.
+3:9-3:40 Void DOM element <img /> cannot receive children.
+3:9-3:50 Void DOM element <img /> cannot receive children.
+1:1-1:74 Void DOM element <br /> cannot receive children.
+1:1-1:37 Void DOM element <br /> cannot receive children.
+1:1-1:11 Void DOM element <br /> cannot receive children.
+1:13-1:61 Void DOM element <img /> cannot receive children.
+1:122-1:157 Void DOM element <br /> cannot receive children.
+1:159-1:203 Void DOM element <br /> cannot receive children.
+1:251-1:295 Void DOM element <br /> cannot receive children.
+1:1-1:34 Void DOM element <img /> cannot receive children.
+3:9-3:40 Void DOM element <img /> cannot receive children.
+1:1-1:74 Void DOM element <br /> cannot receive children.
+3:9-3:77 Void DOM element <img /> cannot receive children.
+1:1-1:22 Void DOM element <br /> cannot receive children.
+3:9-3:50 Void DOM element <img /> cannot receive children.
+3:9-3:40 Void DOM element <img /> cannot receive children.
+1:1-1:34 Void DOM element <img /> cannot receive children.
+3:9-3:50 Void DOM element <img /> cannot receive children.
+1:1-1:34 Void DOM element <img /> cannot receive children.
+1:1-1:13 Void DOM element <br /> cannot receive children.
+1:1-1:51 Void DOM element <br /> cannot receive children.

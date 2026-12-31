@@ -1,0 +1,28 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+4:17-4:24 Unnecessary return statement.
+7:23-7:30 Unnecessary return statement.
+1:25-2:2 Unnecessary return statement.
+4:23-4:30 Unnecessary return statement.
+7:21-7:28 Unnecessary return statement.
+7:23-7:30 Unnecessary return statement.
+1:33-1:40 Unnecessary return statement.
+6:27-6:34 Unnecessary return statement.
+8:21-8:28 Unnecessary return statement.
+5:19-5:26 Unnecessary return statement.
+3:38-3:45 Unnecessary return statement.
+1:18-1:25 Unnecessary return statement.
+1:8-1:15 Unnecessary return statement.
+8:21-8:28 Unnecessary return statement.
+1:42-1:49 Unnecessary return statement.
+1:9-1:16 Unnecessary return statement.
+1:25-1:36 Unnecessary return statement.
+4:19-4:26 Unnecessary return statement.
+7:23-7:30 Unnecessary return statement.
+4:19-4:26 Unnecessary return statement.
+6:17-6:24 Unnecessary return statement.
+1:19-1:26 Unnecessary return statement.
+8:21-8:28 Unnecessary return statement.
+1:18-1:25 Unnecessary return statement.
+1:27-1:34 Unnecessary return statement.

@@ -8,15 +8,15 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { availableParallelism } from "node:os";
 import { join } from "node:path";
 import { Worker, isMainThread, parentPort, workerData } from "node:worker_threads";
-import { filesFolderOf } from "./case-files.mjs";
+import { filesFolderOf, withoutCheckout } from "./case-files.mjs";
 import { lintWithOriginal } from "./lint-original.mjs";
 
 const ROOT = import.meta.dirname;
 const file = (kind, name) => join(ROOT, "out", kind, `${name.replace("/", "__")}.jsonl`);
 const read = (path) => (existsSync(path) ? readFileSync(path, "utf8").split("\n").filter(Boolean) : []);
 
-/** Recorded tests, then every program a property test once got wrong. */
-const readCases = (name) => [...new Set([...read(file("cases", name)), ...read(join(ROOT, "counterexamples", `${name.replace("/", "__")}.jsonl`))])];
+/** Recorded tests, then every program a property test once got wrong. Another checkout may have recorded them. */
+const readCases = (name) => [...new Set([...read(file("cases", name)), ...read(join(ROOT, "counterexamples", `${name.replace("/", "__")}.jsonl`))].map(withoutCheckout))];
 
 if (isMainThread) {
   mkdirSync(join(ROOT, "out/expected"), { recursive: true });

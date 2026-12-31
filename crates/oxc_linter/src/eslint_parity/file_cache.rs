@@ -13,6 +13,13 @@ use super::utils::{
 };
 use crate::context::LintContext;
 
+/// A variable that a rule such as `react/jsx-uses-react` marked as used.
+struct UsedVariable {
+    declared_at: u32,
+    /// The first place that uses it.
+    marked_at: u32,
+}
+
 /// Views of one file that ESLint parity rules share. Each is built when a rule first asks for it.
 ///
 /// `ContextSubHost` holds one per file. Without it, every rule that needs scopes or lines would
@@ -23,8 +30,7 @@ pub struct FileCache<'a> {
     scopes: OnceCell<ScopeManager<'a>>,
     estree_json: OnceCell<String>,
     effects: OnceCell<EffectIndex>,
-    /// Where each variable that a rule marked as used is declared.
-    used_variables: RefCell<Vec<u32>>,
+    used_variables: RefCell<Vec<UsedVariable>>,
     react: OnceCell<ReactFile<'a>>,
     import: OnceCell<Box<ImportFile<'a>>>,
     compiler_runs: RefCell<CompilerRuns>,
@@ -37,17 +43,25 @@ impl<'a> FileCache<'a> {
     }
 
     /// Keeps a variable that a rule marks as used. `LintContext::mark_variable_as_used` calls it.
-    pub fn mark_variable_as_used(&self, declared_at: u32) {
+    pub fn mark_variable_as_used(&self, declared_at: u32, marked_at: u32) {
         let mut used = self.used_variables.borrow_mut();
         // A file has few such variables, and each is marked once per place that uses it
-        if !used.contains(&declared_at) {
-            used.push(declared_at);
+        match used.iter_mut().find(|variable| variable.declared_at == declared_at) {
+            Some(variable) => variable.marked_at = variable.marked_at.min(marked_at),
+            None => used.push(UsedVariable { declared_at, marked_at }),
         }
     }
 
-    /// The variables that rules marked as used.
-    pub fn used_variables(&self) -> std::cell::Ref<'_, Vec<u32>> {
-        self.used_variables.borrow()
+    /// Whether a rule marked the variable declared there because of code before `end`.
+    pub fn is_marked_as_used(&self, declared_at: u32, end: u32) -> bool {
+        self.used_variables
+            .borrow()
+            .iter()
+            .any(|variable| variable.declared_at == declared_at && variable.marked_at < end)
+    }
+
+    pub fn has_used_variables(&self) -> bool {
+        !self.used_variables.borrow().is_empty()
     }
 
     /// What the rules of the import plugins know about the file.

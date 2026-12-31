@@ -3,18 +3,29 @@
 //! `crate::ast_util` has functions with similar names. They follow an older ESLint, for example with
 //! other words for a function in a message.
 
+use std::borrow::Cow;
+
 use cow_utils::CowUtils;
 
 use oxc_ast::{AstKind, ast::*};
-use oxc_semantic::AstNode;
+use oxc_parser::{Kind, Token};
+use oxc_semantic::{AstNode, NodeId};
 use oxc_span::{GetSpan, Span};
-use oxc_syntax::number::ToJsString;
+use oxc_syntax::{
+    number::ToJsString,
+    operator::{AssignmentOperator, BinaryOperator, LogicalOperator},
+};
 
 use crate::{
     context::LintContext,
     eslint_parity::{
+        SourceCode,
         source_code::is_whitespace,
-        utils::estree_nodes::{is_argument, is_expression, is_function, parent},
+        utils::{
+            automatic_semicolons::is_arrow_body_statement,
+            estree_nodes::{is_argument, is_expression, is_function, parent},
+            scope_manager::{Reference, ScopeManager, VariableIndex},
+        },
     },
 };
 
@@ -414,7 +425,7 @@ fn is_default_in_call<'a>(
             _ => None,
         })
         .is_some_and(|member| match member.object().without_parentheses() {
-            Expression::Identifier(id) => ctx.is_reference_to_global_variable(id),
+            Expression::Identifier(id) => is_global_reference(id, ctx),
             _ => false,
         })
     {
@@ -512,4 +523,366 @@ fn find_jsdoc_comment<'c>(node: &AstNode, ctx: &'c LintContext) -> Option<&'c Co
             && ctx.source_range(comment.content_span()).starts_with('*')
             && line_breaks.matches(['\n', '\r', '\u{2028}', '\u{2029}']).count() <= 1
     })
+}
+
+/// `upperCaseFirst` of ESLint's string utilities.
+pub fn upper_case_first(text: &str) -> String {
+    let mut chars = text.chars();
+    chars.next().into_iter().flat_map(char::to_uppercase).chain(chars).collect()
+}
+
+/// Name of a function at the start of a message, for example `Async method 'foo'`.
+pub fn upper_case_function_name<'a>(node: &AstNode<'a>, ctx: &LintContext<'a>) -> String {
+    upper_case_first(&get_function_name_with_kind(node, ctx))
+}
+
+/// Where a rule points at a function, `astUtils.getFunctionHeadLoc`.
+///
+/// It is the `=>` of an arrow function, and else the text from the start of the function or of its
+/// property up to the `(` of the parameters.
+///
+/// @param `node` - A function, an arrow function, a `TSFunctionType` or a `TSMethodSignature`.
+pub fn function_head_span<'a>(node: &AstNode<'a>, ctx: &LintContext<'a>) -> Span {
+    let source_code = ctx.source_code();
+    let span = node.span();
+    let around = parent(node.id(), ctx);
+    let property_start = matches!(
+        around.kind(),
+        AstKind::MethodDefinition(_)
+            | AstKind::PropertyDefinition(_)
+            | AstKind::AccessorProperty(_)
+            | AstKind::ObjectProperty(_)
+            | AstKind::ObjectMethodProperty(_)
+            | AstKind::BindingProperty(_)
+            | AstKind::AssignmentTargetPropertyProperty(_)
+    )
+    .then(|| around.span().start);
+
+    let arrow_before =
+        |offset: u32| source_code.token_before_of(offset, Kind::Arrow).map_or(span, Token::span);
+    let paren_after = |offset: u32| {
+        source_code.token_after_of(offset, Kind::LParen).map_or(span.end, Token::start)
+    };
+    let paren = match node.kind() {
+        AstKind::ArrowFunctionExpression(arrow) if arrow.params.parameters_count() == 1 => {
+            // The only parameter needs no parentheses
+            let first = arrow.params.items.first().map(GetSpan::span);
+            let first = first.or_else(|| arrow.params.rest.as_ref().map(|rest| rest.span));
+            let start = first.map_or(arrow.params.span.start, |first| first.start);
+            source_code
+                .token_before(start)
+                .filter(|token| token.kind() == Kind::LParen)
+                .map_or(start, Token::start)
+        }
+        AstKind::ArrowFunctionExpression(arrow) => {
+            paren_after(arrow.type_parameters.as_ref().map_or(span.start, |types| types.span.end))
+        }
+        AstKind::Function(function) => paren_after(
+            function
+                .type_parameters
+                .as_ref()
+                .map(|types| types.span.end)
+                .or_else(|| function.id.as_ref().map(|id| id.span.end))
+                .unwrap_or(span.start),
+        ),
+        // The first `(`, which a computed key can hold
+        AstKind::TSMethodSignature(signature) => paren_after(
+            signature.type_parameters.as_ref().map_or(span.start, |types| types.span.end),
+        ),
+        _ => span.start,
+    };
+    match (property_start, node.kind()) {
+        (Some(start), _) => Span::new(start.min(paren), paren),
+        (None, AstKind::ArrowFunctionExpression(arrow)) => arrow_before(arrow.body.span().start),
+        (None, AstKind::TSFunctionType(function)) => {
+            arrow_before(function.return_type.type_annotation.span().start)
+        }
+        (None, _) => Span::new(span.start, paren),
+    }
+}
+
+/// Whether an identifier reads a global that the code does not declare and the config knows,
+/// `sourceCode.isGlobalReference(node)`.
+///
+/// @param `node` - The `IdentifierReference`. Rules that look at every identifier may pass others.
+pub fn is_global_name(name: &str, node: NodeId, ctx: &LintContext) -> bool {
+    let scopes = ctx.scope_manager();
+    scopes.variable_in(ScopeManager::GLOBAL, name).is_some_and(|variable| {
+        let variable = &scopes.variables[variable];
+        variable.defs.is_empty()
+            && variable
+                .references
+                .iter()
+                .any(|reference| scopes.references[*reference].identifier.node == node)
+    })
+}
+
+/// [`is_global_name`] for an identifier that a rule has at hand.
+pub fn is_global_reference(identifier: &IdentifierReference, ctx: &LintContext) -> bool {
+    is_global_name(&identifier.name, identifier.node_id(), ctx)
+}
+
+/// The member expression that a node is, also inside of parentheses or an optional chain.
+///
+/// Rules call it where the original calls `astUtils.skipChainExpression` before it looks for a
+/// `MemberExpression`.
+pub fn skip_chain_to_member<'e, 'a>(
+    expression: &'e Expression<'a>,
+) -> Option<&'e MemberExpression<'a>> {
+    match expression.without_parentheses() {
+        Expression::ChainExpression(chain) => chain.expression.as_member_expression(),
+        expression => expression.as_member_expression(),
+    }
+}
+
+/// Name of the property that a member expression reads, `astUtils.getStaticPropertyName`.
+///
+/// `None` if only running the code can tell, and for `a.#b`.
+pub fn static_member_name(member: &MemberExpression) -> Option<String> {
+    match member {
+        MemberExpression::ComputedMemberExpression(member) => {
+            static_string_value(&member.expression)
+        }
+        MemberExpression::StaticMemberExpression(member) => Some(member.property.name.to_string()),
+        MemberExpression::PrivateFieldExpression(_) => None,
+    }
+}
+
+/// [`static_member_name`] for a node.
+///
+/// Rules with a `MemberExpression` listener call it for every node, so a written name is not copied.
+///
+/// @param `node` - A member expression. A qualified name counts too, which the caller has to
+/// limit to the ones that ESTree reads as members.
+///
+/// @returns `None` if only running the code can tell, for `a.#b`, and for other nodes.
+pub fn member_node_name<'a>(node: &AstNode<'a>) -> Option<Cow<'a, str>> {
+    match node.kind() {
+        AstKind::StaticMemberExpression(member) => {
+            Some(Cow::Borrowed(member.property.name.as_str()))
+        }
+        AstKind::ComputedMemberExpression(member) => {
+            static_string_value(&member.expression).map(Cow::Owned)
+        }
+        AstKind::TSQualifiedName(name) => Some(Cow::Borrowed(name.right.name.as_str())),
+        _ => None,
+    }
+}
+
+/// Whether the call passes `node` as argument `index` of a method of a built-in object.
+fn is_argument_of<'a>(
+    node: NodeId,
+    call: &CallExpression<'a>,
+    object: &str,
+    method: &str,
+    index: usize,
+    ctx: &LintContext<'a>,
+) -> bool {
+    if !call.arguments.get(index).is_some_and(|argument| is_argument(argument, node)) {
+        return false;
+    }
+    let Some(member) = skip_chain_to_member(&call.callee) else { return false };
+    let Expression::Identifier(id) = member.object().without_parentheses() else { return false };
+    id.name == object
+        && static_member_name(member).is_some_and(|name| name == method)
+        && is_global_reference(id, ctx)
+}
+
+/// Whether the object describes a property, `astUtils.isPropertyDescriptor`.
+///
+/// `accessor-pairs` and `getter-return` call it for objects with `get` or `set` keys.
+pub fn is_property_descriptor<'a>(node: &AstNode<'a>, ctx: &LintContext<'a>) -> bool {
+    let around = parent(node.id(), ctx);
+    match around.kind() {
+        AstKind::CallExpression(call) => {
+            is_argument_of(node.id(), call, "Object", "defineProperty", 2, ctx)
+                || is_argument_of(node.id(), call, "Reflect", "defineProperty", 2, ctx)
+        }
+        // One descriptor of `Object.create` or `Object.defineProperties`
+        AstKind::ObjectProperty(property) if is_expression(&property.value, node.id()) => {
+            let object = parent(around.id(), ctx);
+            let AstKind::CallExpression(call) = parent(object.id(), ctx).kind() else {
+                return false;
+            };
+            is_argument_of(object.id(), call, "Object", "create", 1, ctx)
+                || is_argument_of(object.id(), call, "Object", "defineProperties", 1, ctx)
+        }
+        _ => false,
+    }
+}
+
+/// `astUtils.getModifyingReferences`: the writes that change a variable after its declaration.
+///
+/// The `no-*-assign` rules report each of them.
+pub fn modifying_references<'m, 'a>(
+    scopes: &'m ScopeManager<'a>,
+    variable: VariableIndex,
+) -> impl Iterator<Item = &'m Reference<'a>> {
+    // `[a = 1] = []` writes twice to one identifier
+    let mut previous = None;
+    scopes.variables[variable].references.iter().filter_map(move |index| {
+        let reference = &scopes.references[*index];
+        let node = reference.identifier.node;
+        let is_new = previous.replace(node) != Some(node);
+        (is_new && reference.is_write && !reference.is_init).then_some(reference)
+    })
+}
+
+/// `astUtils.equalTokens`: whether two ranges hold the same tokens. Spaces and comments can differ.
+///
+/// @param is_typescript - typescript-estree gives a name as written, espree reads `\\u0061` as `a`.
+pub fn equal_tokens(
+    source_code: &SourceCode,
+    left: Span,
+    right: Span,
+    is_typescript: bool,
+) -> bool {
+    let left = source_code.tokens_in(left);
+    let right = source_code.tokens_in(right);
+    left.len() == right.len()
+        && left.iter().zip(right).all(|(left, right)| {
+            left.kind() == right.kind() && {
+                let (left, right) = (source_code.value(left), source_code.value(right));
+                // A string keeps its quotes and escapes, a name in espree does not
+                left == right || (!is_typescript && unescape_name(left) == unescape_name(right))
+            }
+        })
+}
+
+/// A name as espree gives it, where `\u0061` is `a`. Other tokens keep their text.
+fn unescape_name(text: &str) -> Cow<'_, str> {
+    let is_name = text
+        .starts_with(|c: char| c == '\\' || c == '#' || c.is_alphabetic() || c == '_' || c == '$');
+    if !is_name || !text.contains('\\') {
+        return Cow::Borrowed(text);
+    }
+    let mut name = String::with_capacity(text.len());
+    let mut rest = text;
+    while let Some((before, escape)) = rest.split_once("\\u") {
+        name.push_str(before);
+        let (digits, after) = match escape.strip_prefix('{').and_then(|e| e.split_once('}')) {
+            Some(braced) => braced,
+            None => escape.split_at(escape.len().min(4)),
+        };
+        name.extend(u32::from_str_radix(digits, 16).ok().and_then(char::from_u32));
+        rest = after;
+    }
+    name.push_str(rest);
+    Cow::Owned(name)
+}
+
+/// Whether a statement stands where a list of statements can, `STATEMENT_LIST_PARENTS`.
+///
+/// Only there a fix can remove it or add one next to it.
+pub fn is_in_statement_list(statement: NodeId, ctx: &LintContext) -> bool {
+    match ctx.nodes().parent_kind(statement) {
+        AstKind::Program(_)
+        | AstKind::BlockStatement(_)
+        | AstKind::StaticBlock(_)
+        | AstKind::SwitchCase(_) => true,
+        AstKind::FunctionBody(_) => !is_arrow_body_statement(statement, ctx),
+        _ => false,
+    }
+}
+
+/// [`precedence_of`] for a binary expression that does not exist yet.
+pub fn binary_precedence(operator: BinaryOperator) -> i8 {
+    match operator {
+        BinaryOperator::BitwiseOR => 6,
+        BinaryOperator::BitwiseXOR => 7,
+        BinaryOperator::BitwiseAnd => 8,
+        BinaryOperator::Equality
+        | BinaryOperator::Inequality
+        | BinaryOperator::StrictEquality
+        | BinaryOperator::StrictInequality => 9,
+        BinaryOperator::LessThan
+        | BinaryOperator::LessEqualThan
+        | BinaryOperator::GreaterThan
+        | BinaryOperator::GreaterEqualThan
+        | BinaryOperator::In
+        | BinaryOperator::Instanceof => 10,
+        BinaryOperator::ShiftLeft
+        | BinaryOperator::ShiftRight
+        | BinaryOperator::ShiftRightZeroFill => 11,
+        BinaryOperator::Addition | BinaryOperator::Subtraction => 12,
+        BinaryOperator::Multiplication | BinaryOperator::Division | BinaryOperator::Remainder => 13,
+        BinaryOperator::Exponential => 15,
+    }
+}
+
+/// How tightly an ESTree node binds, `astUtils.getPrecedence`. `-1` for TypeScript nodes.
+///
+/// Fixes compare it to decide whether they need parentheses.
+pub fn precedence_of(kind: AstKind) -> i8 {
+    match kind {
+        AstKind::SequenceExpression(_) => 0,
+        AstKind::AssignmentExpression(_)
+        | AstKind::ArrowFunctionExpression(_)
+        | AstKind::YieldExpression(_) => 1,
+        AstKind::ConditionalExpression(_) => 3,
+        AstKind::LogicalExpression(logical) => match logical.operator {
+            LogicalOperator::And => 5,
+            LogicalOperator::Or | LogicalOperator::Coalesce => 4,
+        },
+        AstKind::BinaryExpression(binary) => binary_precedence(binary.operator),
+        // `#a in b` is a `BinaryExpression` in ESTree
+        AstKind::PrivateInExpression(_) => 10,
+        AstKind::UnaryExpression(_) | AstKind::AwaitExpression(_) => 16,
+        AstKind::UpdateExpression(_) => 17,
+        AstKind::CallExpression(_) | AstKind::ChainExpression(_) | AstKind::ImportExpression(_) => {
+            18
+        }
+        AstKind::NewExpression(_) => 19,
+        AstKind::TSAsExpression(_)
+        | AstKind::TSSatisfiesExpression(_)
+        | AstKind::TSNonNullExpression(_)
+        | AstKind::TSTypeAssertion(_)
+        | AstKind::TSInstantiationExpression(_)
+        | AstKind::TSEnumMember(_)
+        | AstKind::TSExportAssignment(_)
+        | AstKind::Decorator(_) => -1,
+        _ => 20,
+    }
+}
+
+/// Whether an expression can give an `Error` object, `astUtils.couldBeError`.
+///
+/// Rules about `throw` and rejected promises call it, to report values that never are one.
+pub fn could_be_error(expression: &Expression) -> bool {
+    match expression.without_parentheses() {
+        Expression::Identifier(_)
+        | Expression::CallExpression(_)
+        | Expression::NewExpression(_)
+        | Expression::StaticMemberExpression(_)
+        | Expression::ComputedMemberExpression(_)
+        | Expression::PrivateFieldExpression(_)
+        | Expression::TaggedTemplateExpression(_)
+        | Expression::YieldExpression(_)
+        | Expression::AwaitExpression(_)
+        | Expression::ChainExpression(_) => true,
+        Expression::AssignmentExpression(assignment) => match assignment.operator {
+            AssignmentOperator::Assign | AssignmentOperator::LogicalAnd => {
+                could_be_error(&assignment.right)
+            }
+            AssignmentOperator::LogicalOr | AssignmentOperator::LogicalNullish => {
+                matches!(assignment.left, AssignmentTarget::AssignmentTargetIdentifier(_))
+                    || assignment.left.is_member_expression()
+                    || could_be_error(&assignment.right)
+            }
+            // All others give a number or a string
+            _ => false,
+        },
+        Expression::SequenceExpression(sequence) => {
+            sequence.expressions.last().is_some_and(could_be_error)
+        }
+        // A falsy left side is no error
+        Expression::LogicalExpression(logical) => {
+            (logical.operator != LogicalOperator::And && could_be_error(&logical.left))
+                || could_be_error(&logical.right)
+        }
+        Expression::ConditionalExpression(conditional) => {
+            could_be_error(&conditional.consequent) || could_be_error(&conditional.alternate)
+        }
+        _ => false,
+    }
 }

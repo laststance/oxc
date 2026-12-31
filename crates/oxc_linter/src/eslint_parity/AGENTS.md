@@ -22,6 +22,7 @@ Run everything from the repository root. Run cargo as `~/.cargo/bin/cargo` with 
    Half of the programs are read as TypeScript, also for rules whose tests are all JavaScript, because the rule runs there too. Changes add types and `eslint-disable` comments.
    Each difference is printed and saved to `tasks/eslint_parity/counterexamples/`. Fix the rule, then run it again with `--seed 2` and `--seed 3`. Repeat until three new seeds find nothing. If a saved program can never match, take its line out of `counterexamples/` and write it to `not-supported.jsonl` with the cause.
    The property test only reuses options of recorded cases. Try the other option shapes yourself with `node tasks/eslint_parity/add-case.mjs <package> <rule> '<code>' '<options>'`, which asks the original and keeps the case. Look at `meta.schema` and its `default` values, which ESLint fills in.
+   The repository is public, so no committed file may hold a path of your computer. The scripts write `/recorded-files` and `/tasks/eslint_parity/originals` instead, and a test in `tests.rs` checks every file.
 6. Write the fixed cases and the snapshot:
    ```sh
    node tasks/eslint_parity/run-original.mjs <package> --rule <rule>
@@ -58,8 +59,19 @@ Some originals of `@typescript-eslint` and `@eslint-react` call the TypeScript c
 - Compare types with `==`. It asks for the same type object, like `===` in the original. A set of types that decides about the order of reports or names has to keep the order of the original.
 - Put a type into a message with `checker.type_text(ty)`. It writes quotes like TypeScript 6, which the original runs on. The checker follows version 7.
 - To ask the original about one program with types: `node tasks/eslint_parity/add-case.mjs <package> <rule> '<code>' '<options>' --typed`.
-- `cargo test` has no npm packages. The declarations that recorded cases need from `node`, `react` and others are in `case_projects/types/`. If a case only fails there, copy the missing declaration in, and list a new package in `lint_committed_typed` of `case.rs`.
+- `cargo test` has no npm packages. The declarations that recorded cases need from `node`, `react` and others are in `case_projects/types/`, which stands in for `node_modules`. If a case only fails there, copy the missing declaration in.
+- A rule that has to know the whole project computes it once with `ctx.types().project_value(…)`, and every file of the project reads the same result. `rules/laststance_react_next/no_single_use_hook_file/` is the example. A recorded case with `project` brings its own files, and the runner writes them to a temp folder.
+- If only some options need types, let `needs_types` in `eslint_parity/mod.rs` say so, as for `naming-convention`. With the others, the rule runs in the regular pass and works without a `tsconfig.json`. `ctx.types()` panics there.
 - A program where TypeScript 6 and 7 give a node another type can never match. Write it to `not-supported.jsonl`, and name both types in the cause.
+
+## Ports of libraries
+
+`utils/` ports `code_path`, `ecma_regex`, `esquery`, `js_text`, `minimatch`, `natural_compare`, `node_ignore`, `reference_tracker`, `regexpp`, `scope_manager` and `static_value` from libraries. The cases of rules reach only a part of such a file, so it has cases of its own in `cases/utils/<port>.jsonl`, with the answers of the library.
+
+- `tasks/eslint_parity/library-ports/<port>.mjs` makes inputs and asks the library. `port_cases/<port>.rs` says the same about the port, in the same words.
+- After a change to a port: `cargo build -p eslint_parity && node tasks/eslint_parity/library-ports.mjs <port> --seed 2`.
+- For the missed mutants of a port: `node tasks/eslint_parity/mutants.mjs --file utils/<port>.rs --jobs 2`, then `node tasks/eslint_parity/library-ports.mjs <port> --kill`.
+- To add an input by hand, put it into `library-ports/<port>.kept.jsonl` and run `library-ports.mjs <port> --write`.
 
 ## Writing the rule
 
@@ -80,7 +92,7 @@ Some originals of `@typescript-eslint` and `@eslint-react` call the TypeScript c
 - `ctx.diagnostic` hides a report by a disable comment exactly like ESLint. A rule never looks at those comments itself.
 - Oxc keeps entities such as `&amp;` in JSX strings and text. ESLint's two parsers decode them, each in its own way. Read such text with `jsx_attribute_text` and `jsx_child_text` of `utils/js_text.rs`, and other strings with `js_text`. Oxc can put a block's function and a `var` of the same name in one binding, ESLint does not. `ctx.scope_manager()` follows ESLint there.
 - A fix with several edits needs `with_message`, or debug builds panic. Run `cargo lintgen` again when a rule moves between `run` and `run_once`.
-- Look for a helper before writing one: `crate::ast_util`, `crate::utils`, and `utils/` here. It has ports of ESLint's own parts: `scope_manager` (eslint-scope), `code_path` (code path analysis), `esquery` (selectors), `ast_utils` (`astUtils`), `eslint_tokens` (its functions about tokens), `variables` (what a name stands for), `estree_nodes` (ESTree view of a node), `comments`, `static_value` (`getStaticValue` of `@eslint-community/eslint-utils`). After a change to that one, `node tasks/eslint_parity/static-value.mjs --seed 2` compares it with the original on generated programs.
+- Look for a helper before writing one: `crate::ast_util`, `crate::utils`, and `utils/` here. It has ports of ESLint's own parts: `scope_manager` (eslint-scope), `code_path` (code path analysis), `esquery` (selectors), `ast_utils` (`astUtils`), `eslint_tokens` (its functions about tokens), `variables` (what a name stands for), `estree_nodes` (ESTree view of a node), `comments`, `static_value` (`getStaticValue` of `@eslint-community/eslint-utils`). After a change to a port of a library, compare it with the library (see below).
 - A pattern from a rule option is a JavaScript regular expression. Use `utils/ecma_regex.rs`, never the `regex` crate, which has no lookaround and other meanings for `\w`. Put helpers that several rules of a plugin share in `utils/<plugin>.rs`. `cargo lintgen` lists that file too.
 - Upstream may have the same rule already. Leave it alone and add the parity version here under the same name. `options.eslintParity` then prefers yours. Read the upstream rule for how it walks the tree, and call its helpers where they fit, but match the original instead of it.
 

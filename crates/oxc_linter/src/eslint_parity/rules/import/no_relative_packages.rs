@@ -112,7 +112,7 @@ fn check(imports: &ImportContext<'_, '_>, request: &Request<'_>) {
             let leads_to_file = |specifier: &str| {
                 imports
                     .settings
-                    .resolve(specifier, imports.path(), imports.path())
+                    .resolve(specifier, imports.path())
                     .is_ok_and(|resolved| resolved.path() == Some(file))
             };
             let path = join(&package, &path_in_package(specifier, &inside));

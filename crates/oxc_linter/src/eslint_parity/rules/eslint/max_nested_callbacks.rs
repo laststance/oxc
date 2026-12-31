@@ -9,8 +9,9 @@ use crate::{
     AstNode,
     context::LintContext,
     eslint_parity::utils::{
-        eslint_a::{NumberOr, function_head_span, limit_of},
+        ast_utils::function_head_span,
         estree_nodes::{is_expression, is_function, parent},
+        rule_options::{NumberOr, limit_of},
     },
     rule::{DefaultRuleConfig, Rule},
 };

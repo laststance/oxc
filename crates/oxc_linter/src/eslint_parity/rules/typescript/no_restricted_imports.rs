@@ -1,20 +1,16 @@
 use oxc_ast::{
     AstKind,
-    ast::{ImportDeclarationSpecifier, ImportOrExportKind, ModuleExportName, TSModuleReference},
+    ast::{ImportOrExportKind, TSModuleReference},
 };
 use oxc_macros::declare_oxc_lint;
-use oxc_span::{GetSpan, Span};
 use serde::Deserialize;
 
 use crate::{
     AstNode,
     context::LintContext,
-    eslint_parity::{
-        source_code::is_whitespace,
-        utils::typescript_extends_b::{
-            ImportedName, ModuleMatcher, ModuleUse, PatternOption, RestrictedImports,
-            RestrictedImportsOptions,
-        },
+    eslint_parity::utils::restricted_imports::{
+        ImportedName, ModuleMatcher, ModuleUse, PatternOption, RestrictedImports,
+        RestrictedImportsOptions, trimmed_module,
     },
     rule::Rule,
 };
@@ -73,69 +69,15 @@ impl Rule for NoRestrictedImports {
             return;
         }
         match node.kind() {
-            AstKind::ImportDeclaration(import) => {
-                let names: Vec<ImportedName> = import
-                    .specifiers
-                    .iter()
-                    .flatten()
-                    .map(|specifier| {
-                        let (name, is_type_only) = match specifier {
-                            ImportDeclarationSpecifier::ImportDefaultSpecifier(_) => {
-                                ("default".to_string(), false)
-                            }
-                            ImportDeclarationSpecifier::ImportNamespaceSpecifier(_) => {
-                                ("*".to_string(), false)
-                            }
-                            ImportDeclarationSpecifier::ImportSpecifier(it) => (
-                                export_name(&it.imported),
-                                it.import_kind == ImportOrExportKind::Type,
-                            ),
-                        };
-                        ImportedName { name, span: specifier.span(), is_type_only }
-                    })
-                    .collect();
-                let is_type_only = import.import_kind == ImportOrExportKind::Type
-                    || !names.is_empty() && names.iter().all(|name| name.is_type_only);
-                let module = import.source.value.display().to_string();
-                self.check(&module, import.span, names, is_type_only, ctx);
-            }
+            AstKind::ImportDeclaration(import) => self.check(&ModuleUse::of_import(import), ctx),
             AstKind::ExportFromDeclaration(export) => {
-                let names: Vec<ImportedName> = export
-                    .specifiers
-                    .iter()
-                    .map(|specifier| ImportedName {
-                        name: export_name(&specifier.local),
-                        span: specifier.span,
-                        is_type_only: specifier.export_kind == ImportOrExportKind::Type,
-                    })
-                    .collect();
-                let is_type_only = export.export_kind == ImportOrExportKind::Type
-                    || !names.is_empty() && names.iter().all(|name| name.is_type_only);
-                let module = export.source.value.display().to_string();
-                self.check(&module, export.span, names, is_type_only, ctx);
+                self.check(&ModuleUse::of_export(export), ctx);
             }
             AstKind::ExportAllDeclaration(export) => {
-                // The original takes the second token for the `*`, also in `export type *`
-                let Some(star) = ctx.source_code().tokens_in(export.span).get(1) else { return };
-                let names = vec![ImportedName {
-                    name: "*".to_string(),
-                    span: star.span(),
-                    is_type_only: false,
-                }];
-                let used = ModuleUse {
-                    module: export
-                        .source
-                        .value
-                        .display()
-                        .to_string()
-                        .trim_matches(is_whitespace)
-                        .to_string(),
-                    span: export.span,
-                    names,
-                    is_type_only: export.export_kind == ImportOrExportKind::Type,
-                };
                 // Types get no extra pass here
-                self.0.imports.check(&used, ctx);
+                if let Some(used) = ModuleUse::of_export_all(export, ctx) {
+                    self.0.imports.check(&used, ctx);
+                }
             }
             AstKind::TSImportEqualsDeclaration(import) => {
                 let TSModuleReference::ExternalModuleReference(reference) =
@@ -149,14 +91,13 @@ impl Rule for NoRestrictedImports {
                     span: import.id.span,
                     is_type_only: false,
                 }];
-                let is_type_only = import.import_kind == ImportOrExportKind::Type;
-                self.check(
-                    &reference.expression.value.display().to_string(),
-                    import.span,
+                let used = ModuleUse {
+                    module: trimmed_module(&reference.expression),
+                    span: import.span,
                     names,
-                    is_type_only,
-                    ctx,
-                );
+                    is_type_only: import.import_kind == ImportOrExportKind::Type,
+                };
+                self.check(&used, ctx);
             }
             _ => {}
         }
@@ -198,28 +139,16 @@ fn allows_types(entry: &serde_json::Value) -> bool {
 }
 
 impl NoRestrictedImports {
-    fn check(
-        &self,
-        module: &str,
-        span: Span,
-        names: Vec<ImportedName>,
-        is_type_only: bool,
-        ctx: &LintContext,
-    ) {
-        let module = module.trim_matches(is_whitespace).to_string();
+    fn check(&self, used: &ModuleUse, ctx: &LintContext) {
         // `allowTypeImports` of one entry lets types pass all other entries too
-        if is_type_only
-            && (self.0.type_modules.contains(&module)
-                || self.0.type_patterns.iter().any(|pattern| pattern.is_match(&module)))
+        if used.is_type_only
+            && (self.0.type_modules.contains(&used.module)
+                || self.0.type_patterns.iter().any(|pattern| pattern.is_match(&used.module)))
         {
             return;
         }
-        self.0.imports.check(&ModuleUse { module, span, names, is_type_only }, ctx);
+        self.0.imports.check(used, ctx);
     }
-}
-
-fn export_name(name: &ModuleExportName) -> String {
-    name.name().to_string()
 }
 
 #[test]

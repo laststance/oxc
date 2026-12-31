@@ -1,0 +1,17 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+1:9-1:18 The '__proto__' property is deprecated.
+1:9-1:23 The '__proto__' property is deprecated.
+1:16-1:25 The '__proto__' property is deprecated.
+1:9-1:26 The '__proto__' property is deprecated.
+1:10-1:19 The '__proto__' property is deprecated.
+1:9-1:18 The '__proto__' property is deprecated.
+1:9-1:26 The '__proto__' property is deprecated.
+1:4-1:13 The '__proto__' property is deprecated.
+1:9-1:18 The '__proto__' property is deprecated.
+1:4-1:13 The '__proto__' property is deprecated.
+1:14-1:23 The '__proto__' property is deprecated.
+1:1-1:18 The '__proto__' property is deprecated.
+1:10-1:21 The '__proto__' property is deprecated.
+1:9-1:20 The '__proto__' property is deprecated.

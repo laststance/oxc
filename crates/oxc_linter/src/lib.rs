@@ -363,10 +363,15 @@ impl Linter {
 
     /// Whether rules run on a file in spite of these errors. Only `eslintParity` allows that, and
     /// only where ESLint would lint the file too.
-    pub(crate) fn accepts_errors(&self, source_type: SourceType, errors: &[OxcDiagnostic]) -> bool {
+    pub(crate) fn accepts_errors(
+        &self,
+        source_type: SourceType,
+        errors: &[OxcDiagnostic],
+        program: &Program,
+    ) -> bool {
         self.eslint_parity()
             && source_type.is_typescript()
-            && errors.iter().all(eslint_parity::is_accepted_by_typescript_eslint)
+            && eslint_parity::is_accepted_by_typescript_eslint(errors, program)
     }
 
     /// Whether a rule of the config reports what its ESLint original reports.
@@ -450,7 +455,7 @@ impl Linter {
                 .iter()
                 .filter(|(rule, _)| {
                     // The type-aware pass runs these
-                    if rule.is_tsgolint_rule() || rule.flags().contains(RuleFlags::NEEDS_TYPES) {
+                    if rule.is_tsgolint_rule() || eslint_parity::needs_types(rule) {
                         return false;
                     }
 
@@ -465,8 +470,13 @@ impl Linter {
 
                     rule.should_run(&ctx_host)
                 })
-                .map(|(rule, config)| (rule, Rc::clone(&ctx_host).spawn(rule, config.severity)))
-                .collect::<Vec<_>>();
+                .map(|(rule, config)| (rule, Rc::clone(&ctx_host).spawn(rule, config.severity)));
+            // Other rules read what these find. They report nothing themselves.
+            let (marking_rules, rules): (Vec<_>, Vec<_>) =
+                rules.partition(|(rule, _)| eslint_parity::marks_variables(rule));
+            if !marking_rules.is_empty() {
+                execute_rules::<TIMINGS>(&marking_rules, semantic, true, timing_recorder.as_mut());
+            }
 
             execute_rules::<TIMINGS>(&rules, semantic, true, timing_recorder.as_mut());
 
@@ -517,7 +527,13 @@ impl Linter {
                 });
             }
 
-            ctx_host.drop_reports_of_used_variables();
+            if ctx_host.has_used_variables()
+                && rules
+                    .iter()
+                    .any(|(rule, _)| !rule.is_eslint_parity() && rule.name() == "no-unused-vars")
+            {
+                ctx_host.drop_reports_of_used_variables();
+            }
 
             // If no next `<script>` block found, the complete file is finished linting
             if !ctx_host.next_sub_host() {
@@ -606,7 +622,7 @@ impl Linter {
         let rules = rules
             .iter()
             .filter(|(rule, config)| {
-                rule.flags().contains(RuleFlags::NEEDS_TYPES)
+                eslint_parity::needs_types(rule)
                     && config.severity.is_warn_deny()
                     && rule.should_run(&host)
             })

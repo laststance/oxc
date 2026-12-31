@@ -54,14 +54,51 @@ struct Segment {
 }
 
 #[derive(Debug, Default)]
-pub struct Segments(IndexVec<SegmentId, Segment>, Option<Vec<Vec<LoopedSegment>>>);
+pub struct Segments(
+    IndexVec<SegmentId, Segment>,
+    /// Loops that closed and that the rule has not heard of, each as its first and last segment.
+    Option<Vec<(SegmentId, SegmentId)>>,
+);
 
-/// One segment that ESLint walks again when a loop closes.
+/// One segment that a [`SegmentWalk`] visits.
 #[derive(Debug)]
-pub struct LoopedSegment {
+pub struct WalkedSegment {
     pub segment: SegmentId,
-    /// Reachable segments before it at the time the loop closed.
+    /// Reachable segments before it at the time of the walk.
     pub prev: Vec<SegmentId>,
+    looped_prev: Vec<SegmentId>,
+}
+
+/// The segments that `CodePath#traverseSegments` visits, in its order.
+///
+/// ESLint walks a loop again when it closes, see [`CodePathRule::on_segment_loop`]. Later code
+/// changes the segments, so this keeps how they were at that time.
+#[derive(Debug)]
+pub struct SegmentWalk {
+    steps: Vec<WalkedSegment>,
+    /// The end of the loop. Nothing behind it is visited.
+    last: Option<SegmentId>,
+}
+
+impl SegmentWalk {
+    /// Calls `visit` for each segment.
+    ///
+    /// @param `visit` - Returns whether to leave out the segments that only this one leads to,
+    /// which is `controller.skip()` in the original.
+    pub fn visit(&self, mut visit: impl FnMut(&WalkedSegment) -> bool) {
+        let mut skipped = FxHashSet::default();
+        for step in &self.steps {
+            let is_behind_skipped = !skipped.is_empty()
+                && !step.prev.is_empty()
+                && step
+                    .prev
+                    .iter()
+                    .all(|prev| skipped.contains(prev) || step.looped_prev.contains(prev));
+            if is_behind_skipped || visit(step) || self.last == Some(step.segment) {
+                skipped.insert(step.segment);
+            }
+        }
+    }
 }
 
 /// How a new segment connects to the ones before it.
@@ -81,6 +118,11 @@ impl Segments {
     /// Segments that run right after this one.
     pub fn next(&self, segment: SegmentId) -> &[SegmentId] {
         &self.0[segment].next
+    }
+
+    /// Like [`Segments::prev`], with the segments that no code can reach.
+    pub fn all_prev(&self, segment: SegmentId) -> &[SegmentId] {
+        &self.0[segment].all_prev
     }
 
     pub fn is_reachable(&self, segment: SegmentId) -> bool {
@@ -159,55 +201,47 @@ impl Segments {
             if self.0[to].all_prev.len() >= 2 {
                 self.0[to].looped_prev.push(from);
             }
-            if self.1.is_some() && self.is_reachable(from) && self.is_reachable(to) {
-                let walk = self.walk(to, from);
-                self.1.get_or_insert_default().push(walk);
+            if self.is_reachable(from)
+                && self.is_reachable(to)
+                && let Some(loops) = &mut self.1
+            {
+                loops.push((to, from));
             }
         }
     }
 
-    /// The segments from `first` to `last`, each one behind those that lead to it. This is
-    /// `CodePath#traverseSegments`.
-    fn walk(&self, first: SegmentId, last: SegmentId) -> Vec<LoopedSegment> {
-        let mut walk = vec![];
+    /// The segments from `first` on, each one behind those that lead to it.
+    fn walk(&self, first: SegmentId, last: Option<SegmentId>) -> SegmentWalk {
+        let mut steps = vec![];
         let mut visited = FxHashSet::default();
-        let mut skipped = FxHashSet::default();
         let mut stack = vec![(first, 0)];
         while let Some(&(segment, index)) = stack.last() {
             let Segment { prev, next, looped_prev, .. } = &self.0[segment];
             if index == 0 {
-                let is_done = |done: &FxHashSet<SegmentId>| {
-                    prev.iter().all(|prev| done.contains(prev) || looped_prev.contains(prev))
-                };
                 if visited.contains(&segment)
-                    || (segment != first && !prev.is_empty() && !is_done(&visited))
+                    || (segment != first
+                        && !prev
+                            .iter()
+                            .all(|prev| visited.contains(prev) || looped_prev.contains(prev)))
                 {
                     stack.pop();
                     continue;
                 }
                 visited.insert(segment);
-                // Nothing behind the last segment is walked
-                if !skipped.is_empty() && !prev.is_empty() && is_done(&skipped) {
-                    skipped.insert(segment);
-                } else {
-                    walk.push(LoopedSegment { segment, prev: prev.clone() });
-                    if segment == last {
-                        skipped.insert(segment);
-                    }
-                }
+                steps.push(WalkedSegment {
+                    segment,
+                    prev: prev.clone(),
+                    looped_prev: looped_prev.clone(),
+                });
             }
-            match next.get(index) {
-                Some(&following) if index + 1 < next.len() => {
-                    stack.last_mut().unwrap().1 += 1;
-                    stack.push((following, 0));
-                }
-                Some(&following) => *stack.last_mut().unwrap() = (following, 0),
-                None => {
-                    stack.pop();
-                }
+            if let Some(&following) = next.get(index) {
+                stack.last_mut().unwrap().1 += 1;
+                stack.push((following, 0));
+            } else {
+                stack.pop();
             }
         }
-        walk
+        SegmentWalk { steps, last }
     }
 
     fn disconnect(&mut self, prev: &[SegmentId], next: &[SegmentId]) {
@@ -384,8 +418,8 @@ struct LoopContext<'a> {
     label: Option<&'a str>,
     /// Index of the break context that belongs to this loop.
     break_context: usize,
-    /// Value of a literal in the test.
-    test: Option<bool>,
+    /// Whether the test is a literal that is always true.
+    test: bool,
     continue_dest: Option<SegmentList>,
     // do-while
     entry: SegmentList,
@@ -801,7 +835,7 @@ impl<'a> State<'a> {
             kind,
             label,
             break_context: self.breaks.len() - 1,
-            test: None,
+            test: false,
             continue_dest: None,
             entry: SegmentList::new(),
             continued,
@@ -831,7 +865,7 @@ impl<'a> State<'a> {
                     choice.on_true.add(head.clone(), segments);
                     choice.on_false.add(head, segments);
                 }
-                if context.test != Some(true) {
+                if !context.test {
                     broken.add_all(&choice.on_false);
                 }
                 for from in &choice.on_true.list {
@@ -851,7 +885,7 @@ impl<'a> State<'a> {
         self.replace_head(next, segments);
     }
 
-    fn make_while_test(&mut self, test: Option<bool>, segments: &mut Segments) {
+    fn make_while_test(&mut self, test: bool, segments: &mut Segments) {
         let next = self.fork().make_next(Follow::All, segments);
         let context = self.loops.last_mut().unwrap();
         context.test = test;
@@ -867,7 +901,7 @@ impl<'a> State<'a> {
             choice.on_true.add(head.clone(), segments);
             choice.on_false.add(head, segments);
         }
-        if context.test != Some(true) {
+        if !context.test {
             self.breaks[context.break_context].broken.add_all(&choice.on_false);
         }
         let next = choice.on_true.make_next(Follow::All, segments);
@@ -880,7 +914,7 @@ impl<'a> State<'a> {
         self.replace_head(body, segments);
     }
 
-    fn make_do_while_test(&mut self, test: Option<bool>, segments: &mut Segments) {
+    fn make_do_while_test(&mut self, test: bool, segments: &mut Segments) {
         let head = self.head();
         let context = self.loops.last_mut().unwrap();
         context.test = test;
@@ -891,7 +925,7 @@ impl<'a> State<'a> {
         }
     }
 
-    fn make_for_test(&mut self, test: Option<bool>, segments: &mut Segments) {
+    fn make_for_test(&mut self, test: bool, segments: &mut Segments) {
         let head = self.head();
         let next = self.fork().make_next(Follow::Last, segments);
         let context = self.loops.last_mut().unwrap();
@@ -911,7 +945,7 @@ impl<'a> State<'a> {
             choice.on_false.add(head.clone(), segments);
             choice.on_nullish.add(head, segments);
         }
-        if context.test != Some(true) {
+        if !context.test {
             self.breaks[context.break_context].broken.add_all(&choice.on_false);
         }
         context.end_of_test = Some(choice.on_true.make_next(Follow::All, segments));
@@ -1109,10 +1143,18 @@ pub trait CodePathRule<'a> {
     fn follows_loops(&self) -> bool {
         false
     }
+    /// Whether the rule reads the segments before or after a segment before its code path ends.
+    ///
+    /// ESLint 10 analyzes the whole file before a rule hears of it, so there a segment already has
+    /// the links that loops give it later. Such a rule costs a second walk. Only ask it for
+    /// [`Segments`] links if this says so.
+    fn reads_links(&self) -> bool {
+        self.follows_loops()
+    }
     /// A loop closed. ESLint calls this `onCodePathSegmentLoop`.
     ///
-    /// @param `walk` - What `traverseSegments` visits from the start of the loop to its end.
-    fn on_segment_loop(&mut self, _walk: &[LoopedSegment]) {}
+    /// @param `walk` - From the start of the loop to its end.
+    fn on_segment_loop(&mut self, _walk: &SegmentWalk) {}
     /// @param `path` - The code path that the node belongs to.
     fn enter_node(&mut self, _node: AstKind<'a>, _path: &CurrentPath<'_>) {}
     fn leave_node(&mut self, _node: AstKind<'a>, _path: &CurrentPath<'_>) {}
@@ -1121,7 +1163,7 @@ pub trait CodePathRule<'a> {
 /// The segments that a rule sees at a node.
 pub struct CurrentPath<'s> {
     pub current_segments: &'s [SegmentId],
-    segments: &'s Segments,
+    pub segments: &'s Segments,
 }
 
 impl CurrentPath<'_> {
@@ -1138,6 +1180,13 @@ pub struct FinishedPath<'s> {
     pub segments: &'s Segments,
 }
 
+impl FinishedPath<'_> {
+    /// All segments that code can reach, which is `codePath.traverseSegments` without options.
+    pub fn walk(&self) -> SegmentWalk {
+        self.segments.walk(self.initial_segment, None)
+    }
+}
+
 /// Walks a program and tells the rule about every node and segment.
 pub fn analyze_code_paths<'a>(program: &Program<'a>, rule: &mut impl CodePathRule<'a>) {
     analyze_code_paths_like(Dialect::Eslint, program, rule);
@@ -1149,12 +1198,24 @@ pub fn analyze_code_paths_like<'a>(
     program: &Program<'a>,
     rule: &mut impl CodePathRule<'a>,
 ) {
+    // ESLint walks the file once ahead. The copy of `eslint-plugin-react-hooks` does not.
+    let finished = (dialect == Dialect::Eslint && rule.reads_links()).then(|| {
+        let mut nothing = Nothing;
+        let mut ahead = Analyzer::new(&mut nothing, dialect, Segments::default(), None);
+        ahead.visit_program(program);
+        ahead.segments
+    });
     let mut segments = Segments::default();
     if rule.follows_loops() {
         segments.1 = Some(vec![]);
     }
-    Analyzer { rule, segments, paths: vec![], ancestors: vec![], dialect }.visit_program(program);
+    Analyzer::new(rule, dialect, segments, finished).visit_program(program);
 }
+
+/// A rule that only lets the segments be built.
+struct Nothing;
+
+impl CodePathRule<'_> for Nothing {}
 
 struct Analyzer<'a, 'r, R> {
     rule: &'r mut R,
@@ -1163,20 +1224,36 @@ struct Analyzer<'a, 'r, R> {
     /// Nodes around the current one, without parentheses.
     ancestors: Vec<AstKind<'a>>,
     dialect: Dialect,
+    /// The segments of a walk ahead, which the rule sees in place of the ones being built.
+    finished: Option<Segments>,
 }
 
-impl<'a, R: CodePathRule<'a>> Analyzer<'a, '_, R> {
+impl<'a, 'r, R: CodePathRule<'a>> Analyzer<'a, 'r, R> {
+    fn new(
+        rule: &'r mut R,
+        dialect: Dialect,
+        segments: Segments,
+        finished: Option<Segments>,
+    ) -> Self {
+        Self { rule, segments, paths: vec![], ancestors: vec![], dialect, finished }
+    }
+
     fn state(&mut self) -> (&mut State<'a>, &mut Segments) {
         (self.paths.last_mut().unwrap(), &mut self.segments)
     }
 
-    fn forward_current_to_head(&mut self) {
-        // ESLint tells about a loop when it closes, which is before the segments after it start
+    /// ESLint tells about a loop when it closes, which is before the segments after it start.
+    fn tell_loops(&mut self) {
         if let Some(loops) = &mut self.segments.1 {
-            for walk in std::mem::take(loops) {
+            for (first, last) in std::mem::take(loops) {
+                let walk = self.finished.as_ref().unwrap_or(&self.segments).walk(first, Some(last));
                 self.rule.on_segment_loop(&walk);
             }
         }
+    }
+
+    fn forward_current_to_head(&mut self) {
+        self.tell_loops();
         let Some(state) = self.paths.last_mut() else { return };
         let head = state.head();
         let current = std::mem::replace(&mut state.current, head.clone());
@@ -1189,7 +1266,8 @@ impl<'a, R: CodePathRule<'a>> Analyzer<'a, '_, R> {
             if current.get(index) != Some(segment) {
                 self.segments.mark_used(*segment);
                 if self.segments.is_reachable(*segment) {
-                    self.rule.on_segment_start(*segment, &self.segments);
+                    let segments = self.finished.as_ref().unwrap_or(&self.segments);
+                    self.rule.on_segment_start(*segment, segments);
                 }
             }
         }
@@ -1213,7 +1291,8 @@ impl<'a, R: CodePathRule<'a>> Analyzer<'a, '_, R> {
             }
         }
         let (initial_segment, ends) = (state.initial_segment, &state.ends);
-        let path = FinishedPath { initial_segment, ends, segments: &self.segments };
+        let segments = self.finished.as_ref().unwrap_or(&self.segments);
+        let path = FinishedPath { initial_segment, ends, segments };
         self.rule.on_code_path_finish(node, &path);
         self.rule.on_code_path_end();
     }
@@ -1281,21 +1360,21 @@ impl<'a, R: CodePathRule<'a>> Analyzer<'a, '_, R> {
             }
             AstKind::WhileStatement(statement) => {
                 if is_node(&statement.test) {
-                    state.make_while_test(literal_as_boolean(node), segments);
+                    state.make_while_test(is_always_true(node), segments);
                 } else {
                     state.make_while_body(segments);
                 }
             }
             AstKind::DoWhileStatement(statement) => {
                 if is_node(&statement.test) {
-                    state.make_do_while_test(literal_as_boolean(node), segments);
+                    state.make_do_while_test(is_always_true(node), segments);
                 } else {
                     state.make_do_while_body(segments);
                 }
             }
             AstKind::ForStatement(statement) => {
                 if statement.test.as_ref().is_some_and(is_node) {
-                    state.make_for_test(literal_as_boolean(node), segments);
+                    state.make_for_test(is_always_true(node), segments);
                 } else if statement.update.as_ref().is_some_and(is_node) {
                     state.make_for_update(segments);
                 } else if statement.body.node_id() == id {
@@ -1423,7 +1502,8 @@ impl<'a, R: CodePathRule<'a>> Analyzer<'a, '_, R> {
             AstKind::ForInStatement(_) | AstKind::ForOfStatement(_) => {
                 state.push_loop_context(LoopKind::ForIn, label);
             }
-            AstKind::LabeledStatement(statement) if !is_breakable(&statement.body) => {
+            // A loop or `switch` takes the label too, and a `break` finds that one first
+            AstKind::LabeledStatement(statement) => {
                 state.push_break_context(false, Some(statement.label.name.as_str()));
             }
             _ => {}
@@ -1506,7 +1586,7 @@ impl<'a, R: CodePathRule<'a>> Analyzer<'a, '_, R> {
             | AstKind::ForStatement(_)
             | AstKind::ForInStatement(_)
             | AstKind::ForOfStatement(_) => state.pop_loop_context(segments),
-            AstKind::LabeledStatement(statement) if !is_breakable(&statement.body) => {
+            AstKind::LabeledStatement(_) => {
                 state.pop_break_context(segments);
             }
             _ if default_value(node).is_some() => state.pop_fork_context(segments),
@@ -1514,6 +1594,9 @@ impl<'a, R: CodePathRule<'a>> Analyzer<'a, '_, R> {
         }
         if forward {
             self.forward_current_to_head();
+        } else {
+            // `continue` closes a loop without a step forward
+            self.tell_loops();
         }
     }
 
@@ -1547,6 +1630,8 @@ impl<'a, R: CodePathRule<'a>> Analyzer<'a, '_, R> {
                     | AstKind::JSXClosingElement(_)
                     | AstKind::JSXMemberExpression(_)
             ),
+            // The name of a function counts too. `declare function a()` is another node type in
+            // ESTree. Any other function name is in the path of that function, where no `try` is open
             AstKind::BindingIdentifier(_) => !matches!(
                 parent,
                 AstKind::ArrayPattern(_)
@@ -1555,17 +1640,21 @@ impl<'a, R: CodePathRule<'a>> Analyzer<'a, '_, R> {
                     | AstKind::ImportSpecifier(_)
                     | AstKind::ImportDefaultSpecifier(_)
                     | AstKind::ImportNamespaceSpecifier(_)
-                    | AstKind::Function(_)
                     | AstKind::Class(_)
                     | AstKind::VariableDeclarator(_)
             ),
             AstKind::IdentifierName(_) => match parent {
                 AstKind::ObjectProperty(property) => property.shorthand,
                 AstKind::BindingProperty(property) => property.shorthand,
+                // So are abstract members
+                AstKind::PropertyDefinition(property) => {
+                    property.r#type == PropertyDefinitionType::TSAbstractPropertyDefinition
+                }
+                AstKind::MethodDefinition(method) => {
+                    method.r#type == MethodDefinitionType::TSAbstractMethodDefinition
+                }
                 AstKind::ObjectMethodProperty(_)
                 | AstKind::AssignmentTargetPropertyProperty(_)
-                | AstKind::PropertyDefinition(_)
-                | AstKind::MethodDefinition(_)
                 | AstKind::ImportSpecifier(_) => false,
                 _ => true,
             },
@@ -1588,7 +1677,8 @@ impl<'a, R: CodePathRule<'a>> Visit<'a> for Analyzer<'a, '_, R> {
         }
         self.process_enter(node);
         let state = self.paths.last().unwrap();
-        self.rule.enter_node(node, &Self::current_path(state, &self.segments));
+        let segments = self.finished.as_ref().unwrap_or(&self.segments);
+        self.rule.enter_node(node, &Self::current_path(state, segments));
         self.ancestors.push(node);
     }
 
@@ -1599,7 +1689,8 @@ impl<'a, R: CodePathRule<'a>> Visit<'a> for Analyzer<'a, '_, R> {
         self.ancestors.pop();
         self.process_exit(node);
         let state = self.paths.last().unwrap();
-        self.rule.leave_node(node, &Self::current_path(state, &self.segments));
+        let segments = self.finished.as_ref().unwrap_or(&self.segments);
+        self.rule.leave_node(node, &Self::current_path(state, segments));
         self.postprocess(node);
     }
 }
@@ -1608,28 +1699,19 @@ fn starts_code_path(node: AstKind) -> bool {
     is_function(node) || matches!(node, AstKind::Program(_) | AstKind::StaticBlock(_))
 }
 
-/// Statements that a `break` without a label can leave.
-fn is_breakable(statement: &Statement) -> bool {
-    matches!(
-        statement,
-        Statement::WhileStatement(_)
-            | Statement::DoWhileStatement(_)
-            | Statement::ForStatement(_)
-            | Statement::ForInStatement(_)
-            | Statement::ForOfStatement(_)
-            | Statement::SwitchStatement(_)
-    )
-}
-
-/// Boolean value of a literal. Everything else can change while the loop runs.
-fn literal_as_boolean(node: AstKind) -> Option<bool> {
-    Some(match node {
+/// Whether the node is a literal that is always true. Everything else can end a loop.
+fn is_always_true(node: AstKind) -> bool {
+    match node {
         AstKind::BooleanLiteral(literal) => literal.value,
-        AstKind::NullLiteral(_) => false,
-        AstKind::NumericLiteral(literal) => literal.value != 0.0 && !literal.value.is_nan(),
+        AstKind::NumericLiteral(literal) => literal.value != 0.0,
         AstKind::BigIntLiteral(literal) => literal.value != "0",
         AstKind::RegExpLiteral(_) => true,
         AstKind::StringLiteral(literal) => !literal.value.is_empty(),
-        _ => return None,
-    })
+        _ => false,
+    }
+}
+
+#[test]
+fn test() {
+    crate::eslint_parity::port_cases::test("code_path");
 }

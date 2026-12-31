@@ -1,0 +1,8 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+1:9-1:27 Do not use Boolean as a constructor.
+1:9-1:23 Do not use Number as a constructor.
+1:28-1:40 Do not use String as a constructor.
+1:9-1:28 Do not use String as a constructor.
+2:23-2:40 Do not use String as a constructor.

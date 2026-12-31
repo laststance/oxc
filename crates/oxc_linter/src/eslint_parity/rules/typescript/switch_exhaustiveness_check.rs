@@ -16,10 +16,12 @@ use crate::{
     AstNode,
     context::LintContext,
     eslint_parity::utils::{
+        collation::locale_compare,
         ecma_regex::{EcmaRegex, deserialize_pattern},
+        member_names::requires_quoting,
         ts_api_utils::{intersection_constituents, is_type_flag_set, union_constituents},
         type_utils::{TypeText, escaped_name},
-        typescript::{constrained_type_of, locale_compare, requires_quoting, unparenthesized},
+        typescript::{constrained_type_of, unparenthesized},
     },
     fixer::{RuleFix, RuleFixer},
     rule::{DefaultRuleConfig, Rule},
@@ -209,7 +211,7 @@ fn missing_types(checker: &mut Checker, ty: P<Type>, case_types: &[P<Type>]) -> 
             missing.push((checker.qualified_type_text(*part), *part));
         }
     }
-    missing.sort_by(|(a, _), (b, _)| locale_compare(a, b));
+    missing.sort_by(|(a, _), (b, _)| locale_compare(a, b, "en"));
     missing
         .into_iter()
         .map(|(text, ty)| {

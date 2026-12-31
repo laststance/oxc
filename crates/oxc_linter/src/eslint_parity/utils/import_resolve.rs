@@ -3,17 +3,14 @@
 //! A resolver is an npm package with JavaScript code. `node` and `typescript` are rebuilt here.
 //! Any other one that is installed cannot run, so `node` answers in its place.
 
-use std::{
-    fmt,
-    path::Path,
-    sync::{Arc, OnceLock},
-};
+use std::{fmt, path::Path, sync::Arc};
 
 use nodejs_built_in_modules::is_nodejs_builtin_module;
 use oxc_resolver::{
     AliasValue, ResolveOptions, Resolver, TsconfigDiscovery, TsconfigOptions, TsconfigReferences,
 };
-use rustc_hash::FxHashMap;
+use papaya::HashMap;
+use rustc_hash::{FxBuildHasher, FxHashMap};
 use serde_json::{Map, Value};
 
 use super::{import::Original, import_type::is_external_looking_name, node_path};
@@ -38,26 +35,29 @@ impl Resolved {
     }
 }
 
-/// Answers that the resolver of a recorded test gave, by file and specifier.
+/// Answers that the resolver of a recorded test gave, by folder and specifier.
+///
+/// The recorder asked for each file, but a resolver gives all files of a folder the same answer.
 #[derive(Debug, Clone)]
 pub struct Answers(FxHashMap<String, FxHashMap<String, Resolved>>);
 
 impl Answers {
     pub fn read(value: &Value) -> Option<Self> {
-        let files = value.as_object()?.iter().map(|(file, answers)| {
-            let answers = answers.as_object().into_iter().flatten().map(|(specifier, answer)| {
+        let mut folders: FxHashMap<String, FxHashMap<String, Resolved>> = FxHashMap::default();
+        for (file, answers) in value.as_object()? {
+            let folder = folders.entry(node_path::dirname(file).to_string()).or_default();
+            for (specifier, answer) in answers.as_object().into_iter().flatten() {
                 let answer =
                     answer.as_str().map_or(Resolved::Core, |path| Resolved::Path(path.into()));
-                (specifier.clone(), answer)
-            });
-            (file.clone(), answers.collect())
-        });
-        Some(Self(files.collect()))
+                folder.insert(specifier.clone(), answer);
+            }
+        }
+        Some(Self(folders))
     }
 
     fn get(&self, specifier: &str, file: &str) -> Resolved {
         self.0
-            .get(file)
+            .get(node_path::dirname(file))
             .and_then(|answers| answers.get(specifier))
             .cloned()
             .unwrap_or(Resolved::NotFound)
@@ -83,7 +83,8 @@ enum NamedResolver {
     /// A resolver that this code does not know. It is an error only if nobody installed it.
     Other {
         name: String,
-        is_installed: OnceLock<bool>,
+        /// Whether a package of the project has it, by the folder that asks.
+        is_installed: HashMap<String, bool, FxBuildHasher>,
         node: LegacyNode,
     },
     Recorded(Answers),
@@ -147,7 +148,7 @@ impl Resolvers {
                     Some(answers) => NamedResolver::Recorded(answers.clone()),
                     None => NamedResolver::Other {
                         name,
-                        is_installed: OnceLock::new(),
+                        is_installed: HashMap::default(),
                         node: LegacyNode::read(&Value::Null, cwd),
                     },
                 },
@@ -156,9 +157,14 @@ impl Resolvers {
         Self { original, list: list.collect(), error }
     }
 
+    /// Whether `eslint-plugin-import-x` also looks from the linted file for what an imported file
+    /// asks for. It does so for packages.
+    pub fn asks_linted_file(&self, specifier: &str) -> bool {
+        self.original == Original::ImportX && is_external_looking_name(specifier)
+    }
+
     /// Asks each resolver until one finds the module.
     ///
-    /// @param `linted_file` - The file that ESLint lints. `file` can be one that it imports.
     /// @param `base_folder` - Gives the package folder of `file`, where a resolver can be a file.
     ///
     /// # Errors
@@ -167,29 +173,21 @@ impl Resolvers {
         &self,
         specifier: &str,
         file: &str,
-        linted_file: &str,
         base_folder: &dyn Fn() -> String,
     ) -> Result<Resolved, String> {
         if let Some(error) = &self.error {
             return Err(error.clone());
         }
-        let is_import_x = self.original == Original::ImportX;
-        if is_import_x {
+        if self.original == Original::ImportX {
             // It loads every resolver before it asks the first one
             for resolver in &self.list {
                 resolver.check_installed(file, base_folder)?;
             }
         }
-        // It also looks from the linted file, but only for packages
-        let is_import_x_package =
-            is_import_x && file != linted_file && is_external_looking_name(specifier);
-        let files = [Some(file), is_import_x_package.then_some(linted_file)];
-        for file in files.into_iter().flatten() {
-            for resolver in &self.list {
-                let resolved = resolver.resolve(specifier, file, base_folder)?;
-                if resolved.is_found() {
-                    return Ok(resolved);
-                }
+        for resolver in &self.list {
+            let resolved = resolver.resolve(specifier, file, base_folder)?;
+            if resolved.is_found() {
+                return Ok(resolved);
             }
         }
         Ok(Resolved::NotFound)
@@ -279,7 +277,9 @@ impl NamedResolver {
     /// Returns the message of the originals for a resolver that nobody installed.
     fn check_installed(&self, file: &str, base_folder: &dyn Fn() -> String) -> Result<(), String> {
         let Self::Other { name, is_installed, .. } = self else { return Ok(()) };
-        if *is_installed.get_or_init(|| can_load(name, file, &base_folder())) {
+        let folder = node_path::dirname(file).to_string();
+        let is_installed = is_installed.pin();
+        if *is_installed.get_or_insert_with(folder, || can_load(name, file, &base_folder())) {
             return Ok(());
         }
         Err(format!("unable to load resolver \"{name}\"."))

@@ -119,19 +119,23 @@ function build(mutants) {
   placed.unviable.forEach((id) => unviable.add(id));
   // `cargo mutants` builds in the same folder later
   mkdirSync(join(OUT, "bin"), { recursive: true });
-  for (const name of ["eslint_parity_mutant_cases", "eslint_parity_property"]) copyFileSync(join(checkout, "target/debug", name), join(OUT, "bin", name));
+  for (const name of ["eslint_parity_mutant_cases", "eslint_parity_property", "eslint_parity_ports"]) copyFileSync(join(checkout, "target/debug", name), join(OUT, "bin", name));
   return { unviable, left };
 }
 
-/** Case files of the rules that can run the code of a file, the closest and smallest first. */
+/**
+ * Case files that can run the code of a file: the own ones of a port of a library, then the ones of
+ * rules, the closest and smallest first.
+ */
 function findCaseFiles() {
   const read = (folder) => readdirSync(join(checkout, PARITY, folder), { recursive: true }).filter((file) => file.endsWith(".rs") && basename(file) !== "mod.rs");
   const utils = new Map([...read("utils").map((file) => [basename(file, ".rs"), `utils/${file}`]), ["source_code", "source_code.rs"]]);
   const usedBy = new Map([...utils.keys()].map((name) => [name, []]));
   const textOf = (file) => readFileSync(join(checkout, PARITY, file), "utf8");
   for (const file of [...read("rules").map((rule) => `rules/${rule}`), ...utils.values()]) {
-    const words = new Set(textOf(file).match(/\w+/g));
-    for (const name of utils.keys()) if (words.has(name) && utils.get(name) !== file) usedBy.get(name).push(file);
+    // `react` alone is also a word in most comments. Code names a helper as `react::Kind` or `ctx.react()`
+    const names = new Set(Array.from(textOf(file).matchAll(/(\w+)::|\.(\w+)\(\)/g), ([, module, method]) => module ?? method));
+    for (const name of utils.keys()) if (names.has(name) && utils.get(name) !== file) usedBy.get(name).push(file);
   }
   const casesOf = (rule) => {
     const [, plugin, module] = rule.match(/^rules\/(\w+)\/(\w+)/);
@@ -143,7 +147,9 @@ function findCaseFiles() {
   return (file) => {
     const inside = file.slice(PARITY.length + 1);
     if (inside.startsWith("rules/")) return [casesOf(inside)].filter(Boolean);
-    const found = [];
+    // A port in a folder has its cases under the name of the folder
+    const own = join(checkout, PARITY, "cases", `${inside.replace(/(\/mod)?\.rs$/, "")}.jsonl`);
+    const found = inside.startsWith("utils/") && existsSync(own) ? [own] : [];
     let level = [inside];
     const visited = new Set(level);
     while (level.length > 0) {

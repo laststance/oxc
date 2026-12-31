@@ -40,8 +40,8 @@ doctest = false
 test = false
 
 [[bin]]
-name = "eslint_parity_static_value"
-path = "src/static_value.rs"
+name = "eslint_parity_ports"
+path = "src/ports.rs"
 doctest = false
 test = false
 
@@ -51,6 +51,7 @@ oxc_ast = { workspace = true }
 oxc_ast_visit = { workspace = true }
 oxc_linter = { workspace = true, features = ["eslint_parity_cases"] }
 oxc_parser = { workspace = true }
+oxc_semantic = { workspace = true }
 oxc_span = { workspace = true }
 proc-macro2 = { workspace = true, features = ["span-locations"] }
 proptest = "1.12.0"

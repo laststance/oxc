@@ -27,7 +27,13 @@ use oxc_syntax::{identifier::is_identifier_name, scope::ScopeFlags};
 use crate::{
     config::GlobalValue,
     context::LintContext,
-    eslint_parity::utils::estree_nodes::{estree_span, is_module},
+    eslint_parity::{
+        source_code::is_whitespace,
+        utils::{
+            comments::directive_value,
+            estree_nodes::{estree_span, is_module},
+        },
+    },
 };
 
 define_index_type! {
@@ -258,10 +264,16 @@ impl<'a> ScopeManager<'a> {
             }
         };
         for variable in &mut self.variables {
-            for (identifier, definition) in variable.identifiers.iter_mut().zip(&mut variable.defs)
-            {
+            // An enum member with a string name has a definition without an identifier
+            for identifier in &mut variable.identifiers {
+                let definition = variable
+                    .defs
+                    .iter_mut()
+                    .find(|definition| definition.name.start == identifier.span.start);
                 widen(identifier);
-                definition.name = identifier.span;
+                if let Some(definition) = definition {
+                    definition.name = identifier.span;
+                }
             }
         }
         // `let a: string = b` also writes to `a`, and that reference is the same node
@@ -376,14 +388,27 @@ impl<'a> ScopeManager<'a> {
             self.variables[variable].global =
                 self.configured_global(name, ctx).or_else(|| lib_global(name));
         }
-        for reference in std::mem::take(&mut self.scopes[Self::GLOBAL].through) {
+        // `typescript-eslint` resolves the names of `lib.d.ts` while it closes the scopes, before
+        // ESLint adds the configured globals. So those references come first.
+        let is_in_lib = |reference: &Reference| {
+            let name = reference.identifier.name;
+            is_typescript
+                && (TS_LIB_VALUES.binary_search(&name).is_ok()
+                    || (reference.space != Space::Value
+                        && TS_LIB_TYPES.binary_search(&name).is_ok()))
+        };
+        let (from_lib, others): (Vec<ReferenceIndex>, Vec<ReferenceIndex>) =
+            std::mem::take(&mut self.scopes[Self::GLOBAL].through)
+                .into_iter()
+                .partition(|reference| is_in_lib(&self.references[*reference]));
+        for (reference, is_from_lib) in from_lib
+            .into_iter()
+            .map(|reference| (reference, true))
+            .chain(others.into_iter().map(|reference| (reference, false)))
+        {
             let name = self.references[reference].identifier.name;
             let global = self.configured_global(name, ctx);
-            let is_in_lib = is_typescript
-                && (TS_LIB_VALUES.binary_search(&name).is_ok()
-                    || (self.references[reference].space != Space::Value
-                        && TS_LIB_TYPES.binary_search(&name).is_ok()));
-            if global.is_none() && !is_in_lib {
+            if global.is_none() && !is_from_lib {
                 self.scopes[Self::GLOBAL].through.push(reference);
                 // A type of the library is a variable too, only no value can refer to it
                 if is_typescript && TS_LIB_TYPES.binary_search(&name).is_ok() {
@@ -724,17 +749,9 @@ fn inline_globals<'a>(ctx: &LintContext<'a>) -> FxHashMap<&'a str, GlobalValue> 
 ///
 /// @param `text` - The comment without `/*` and `*/`.
 pub fn global_directive(text: &str) -> Vec<(&str, GlobalValue)> {
-    let text = text.trim_start();
-    let Some(list) = text.strip_prefix("globals").or_else(|| text.strip_prefix("global")) else {
-        return vec![];
-    };
-    if !list.starts_with(char::is_whitespace) {
-        return vec![];
-    }
-    // Text after ` -- ` explains the comment
-    let list = list.split_once(" --").map_or(list, |(list, _)| list);
+    let list = directive_value(text, "globals").or_else(|| directive_value(text, "global"));
     let mut words = Vec::new();
-    for word in list.split(|char: char| char.is_whitespace() || char == ',') {
+    for word in list.unwrap_or_default().split(|char: char| is_whitespace(char) || char == ',') {
         // Spaces can surround the colon, so `a : true` arrives as three words
         match words.last_mut() {
             Some((_, value @ None)) if word.starts_with(':') => {
@@ -751,7 +768,8 @@ pub fn global_directive(text: &str) -> Vec<(&str, GlobalValue)> {
     words
         .into_iter()
         .filter_map(|(name, value)| {
-            let value = match value.unwrap_or_default() {
+            // ESLint drops what follows a second colon
+            let value = match value.unwrap_or_default().split(':').next().unwrap_or_default() {
                 "" | "false" | "readable" | "readonly" => GlobalValue::Readonly,
                 "true" | "writable" | "writeable" => GlobalValue::Writable,
                 "off" => GlobalValue::Off,
@@ -893,17 +911,61 @@ impl<'p, 'a> Pattern<'p, 'a> {
                     self.target(&rest.target);
                 }
             }
-            AssignmentTarget::TSAsExpression(it) => self.assertion(&it.expression),
-            AssignmentTarget::TSSatisfiesExpression(it) => self.assertion(&it.expression),
+            AssignmentTarget::TSAsExpression(it) => {
+                self.assertion(&it.expression);
+                self.asserted_type(&it.type_annotation);
+            }
+            AssignmentTarget::TSSatisfiesExpression(it) => {
+                self.assertion(&it.expression);
+                self.asserted_type(&it.type_annotation);
+            }
             AssignmentTarget::TSNonNullExpression(it) => self.assertion(&it.expression),
-            AssignmentTarget::TSTypeAssertion(it) => self.assertion(&it.expression),
+            AssignmentTarget::TSTypeAssertion(it) => {
+                self.asserted_type(&it.type_annotation);
+                self.assertion(&it.expression);
+            }
         }
     }
 
-    /// `a` in `[a as any] = b`. The pattern visitor of typescript-eslint walks into it.
+    /// `T` in `[a as T] = b`. The pattern visitor of typescript-eslint takes every name in it for one
+    /// that is written to.
+    fn asserted_type(&mut self, asserted: &'p TSType<'a>) {
+        let mut names = Names(Vec::new());
+        names.visit_ts_type(asserted);
+        for name in names.0 {
+            self.identifier(name);
+        }
+    }
+
+    /// `a` in `[a as any] = b`. The pattern visitor of typescript-eslint walks into it, and into the
+    /// type of an assertion inside it.
     fn assertion(&mut self, expression: &'p Expression<'a>) {
-        match expression.get_inner_expression() {
+        match expression.without_parentheses() {
             Expression::Identifier(id) => self.identifier(reference(id)),
+            // The pattern visitor takes the key before the object
+            Expression::ComputedMemberExpression(member) => {
+                self.expressions.push(PatternExpression::Expression(&member.expression));
+                self.expressions.push(PatternExpression::Expression(&member.object));
+            }
+            Expression::StaticMemberExpression(member) => {
+                self.expressions.push(PatternExpression::Expression(&member.object));
+            }
+            Expression::PrivateFieldExpression(member) => {
+                self.expressions.push(PatternExpression::Expression(&member.object));
+            }
+            Expression::TSAsExpression(it) => {
+                self.assertion(&it.expression);
+                self.asserted_type(&it.type_annotation);
+            }
+            Expression::TSSatisfiesExpression(it) => {
+                self.assertion(&it.expression);
+                self.asserted_type(&it.type_annotation);
+            }
+            Expression::TSNonNullExpression(it) => self.assertion(&it.expression),
+            Expression::TSTypeAssertion(it) => {
+                self.asserted_type(&it.type_annotation);
+                self.assertion(&it.expression);
+            }
             _ => self.expressions.push(PatternExpression::Expression(expression)),
         }
     }
@@ -916,6 +978,25 @@ impl<'p, 'a> Pattern<'p, 'a> {
             _ => self.target(target.to_assignment_target()),
         }
     }
+}
+
+/// The identifiers of a type, leaving out type annotations as the pattern visitor does.
+struct Names<'a>(Vec<Identifier<'a>>);
+
+impl<'a> Visit<'a> for Names<'a> {
+    fn visit_identifier_reference(&mut self, id: &IdentifierReference<'a>) {
+        self.0.push(reference(id));
+    }
+
+    fn visit_identifier_name(&mut self, id: &IdentifierName<'a>) {
+        self.0.push(Identifier { name: id.name.as_str(), span: id.span, node: id.node_id() });
+    }
+
+    fn visit_binding_identifier(&mut self, id: &BindingIdentifier<'a>) {
+        self.0.push(binding(id));
+    }
+
+    fn visit_ts_type_annotation(&mut self, _annotation: &TSTypeAnnotation<'a>) {}
 }
 
 fn binding<'a>(id: &BindingIdentifier<'a>) -> Identifier<'a> {
@@ -968,6 +1049,22 @@ struct Write {
 }
 
 impl<'a> Builder<'a> {
+    /// Walks a target of `=` or `++` that writes to no name. typescript-eslint reads the type of
+    /// `a.b as T` and `<T>a.b` there before the expression.
+    fn visit_unnamed_target(&mut self, target: &SimpleAssignmentTarget<'a>) {
+        match target {
+            SimpleAssignmentTarget::TSAsExpression(it) => {
+                self.visit_ts_type(&it.type_annotation);
+                self.visit_expression(&it.expression);
+            }
+            SimpleAssignmentTarget::TSTypeAssertion(it) => {
+                self.visit_ts_type(&it.type_annotation);
+                self.visit_expression(&it.expression);
+            }
+            _ => self.visit_simple_assignment_target(target),
+        }
+    }
+
     fn build(&mut self, program: &Program<'a>) {
         let has_directive = program.has_use_strict_directive();
         let block = program.node_id();
@@ -1161,7 +1258,12 @@ impl<'a> Builder<'a> {
             self.visit_type_annotation(parameter.type_annotation.as_deref());
         }
         if let Some(rest) = &params.rest {
-            let pattern = Pattern::of_binding(&rest.rest.argument);
+            // typescript-estree drops the default of `...a = 1`, which does not compile
+            let argument = match &rest.rest.argument {
+                BindingPattern::AssignmentPattern(pattern) => &pattern.left,
+                argument => argument,
+            };
+            let pattern = Pattern::of_binding(argument);
             for identifier in &pattern.identifiers {
                 self.define(identifier.identifier, DefinitionKind::Parameter, function);
                 self.write_defaults(identifier, true);
@@ -1269,6 +1371,38 @@ impl<'a> Builder<'a> {
 impl<'a> Visit<'a> for Builder<'a> {
     fn visit_identifier_reference(&mut self, id: &IdentifierReference<'a>) {
         self.read(reference(id), Space::Value);
+    }
+
+    // `typescript-eslint` reads the type arguments of a call behind everything else, which decides the
+    // order of scopes and references
+    fn visit_call_expression(&mut self, call: &CallExpression<'a>) {
+        self.visit_expression(&call.callee);
+        self.visit_arguments(&call.arguments);
+        if let Some(type_arguments) = &call.type_arguments {
+            self.visit_ts_type_parameter_instantiation(type_arguments);
+        }
+    }
+
+    fn visit_new_expression(&mut self, expression: &NewExpression<'a>) {
+        self.visit_expression(&expression.callee);
+        self.visit_arguments(&expression.arguments);
+        if let Some(type_arguments) = &expression.type_arguments {
+            self.visit_ts_type_parameter_instantiation(type_arguments);
+        }
+    }
+
+    // As for calls, the expression of `<T>x` comes before its type
+    fn visit_ts_type_assertion(&mut self, assertion: &TSTypeAssertion<'a>) {
+        self.visit_expression(&assertion.expression);
+        self.visit_ts_type(&assertion.type_annotation);
+    }
+
+    fn visit_tagged_template_expression(&mut self, expression: &TaggedTemplateExpression<'a>) {
+        self.visit_expression(&expression.tag);
+        self.visit_template_literal(&expression.quasi);
+        if let Some(type_arguments) = &expression.type_arguments {
+            self.visit_ts_type_parameter_instantiation(type_arguments);
+        }
     }
 
     fn visit_function(&mut self, function: &Function<'a>, _flags: ScopeFlags) {
@@ -1523,7 +1657,10 @@ impl<'a> Visit<'a> for Builder<'a> {
                     }
                     self.refer(reference(id), is_read, Some(write), Space::Value);
                 }
-                None => self.visit_assignment_target(target),
+                None => match target.as_simple_assignment_target() {
+                    Some(target) => self.visit_unnamed_target(target),
+                    None => self.visit_assignment_target(target),
+                },
             },
         }
         self.visit_expression(&assignment.right);
@@ -1539,6 +1676,17 @@ impl<'a> Visit<'a> for Builder<'a> {
             }
             self.refer(reference(id), true, Some(write), Space::Value);
         } else {
+            // typescript-eslint reads the type of `(a.b as T)++` twice: before the whole argument,
+            // and as a part of it
+            match &update.argument {
+                SimpleAssignmentTarget::TSAsExpression(it) => {
+                    self.visit_ts_type(&it.type_annotation);
+                }
+                SimpleAssignmentTarget::TSTypeAssertion(it) => {
+                    self.visit_ts_type(&it.type_annotation);
+                }
+                _ => {}
+            }
             self.visit_simple_assignment_target(&update.argument);
         }
     }
@@ -1774,6 +1922,12 @@ impl<'a> Visit<'a> for Builder<'a> {
             };
             if let Some(identifier) = identifier {
                 self.define(identifier, DefinitionKind::TsEnumMember, member.node_id());
+                // A string is no identifier, so the variable only gets the definition
+                if !matches!(member.id, TSEnumMemberName::Identifier(_))
+                    && let Some(variable) = self.manager.variable_in(self.current, identifier.name)
+                {
+                    self.manager.variables[variable].identifiers.pop();
+                }
             }
             if let Some(initializer) = &member.initializer {
                 self.visit_expression(initializer);
@@ -1830,6 +1984,15 @@ impl<'a> Visit<'a> for Builder<'a> {
         }
     }
 
+    fn visit_ts_namespace_export_declaration(
+        &mut self,
+        declaration: &TSNamespaceExportDeclaration<'a>,
+    ) {
+        let id = &declaration.id;
+        let identifier = Identifier { name: id.name.as_str(), span: id.span, node: id.node_id() };
+        self.read(identifier, Space::Value);
+    }
+
     fn visit_ts_export_assignment(&mut self, export: &TSExportAssignment<'a>) {
         match export.expression.without_parentheses() {
             Expression::Identifier(id) => self.read(reference(id), Space::Both),
@@ -1845,4 +2008,9 @@ impl<'a> Visit<'a> for Builder<'a> {
         }
         self.visit_type_annotation(predicate.type_annotation.as_deref());
     }
+}
+
+#[test]
+fn test() {
+    crate::eslint_parity::port_cases::test("scope_manager");
 }

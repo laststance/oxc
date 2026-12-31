@@ -1,0 +1,638 @@
+{"diagnostic": "redeclaration", "code": "let a; let a;"}
+{"diagnostic": "redeclaration", "code": "class A {} class A {}"}
+{"diagnostic": "redeclaration", "code": "type T = 1; type T = 2;"}
+{"diagnostic": "redeclaration", "code": "enum E {} class E {}"}
+{"diagnostic": "redeclaration", "code": "function f(a, a) {}"}
+{"diagnostic": "redeclaration", "code": "function f() {} let f;"}
+{"diagnostic": "redeclaration", "code": "const a = 1; var a;"}
+{"diagnostic": "redeclaration", "code": "try {} catch (e) { let e; }"}
+{"diagnostic": "static_and_instance_private_identifier", "code": "class A { static #x; #x; }"}
+{"diagnostic": "static_and_instance_private_identifier", "code": "class A { static get #x() { return 1 } set #x(v) {} }"}
+{"diagnostic": "undefined_export", "unreachable": "only checked in JavaScript files"}
+{"diagnostic": "class_static_block_await", "code": "class A { static { await x; } }"}
+{"diagnostic": "class_static_block_for_await", "code": "class A { static { for await (const x of y) {} } }"}
+{"diagnostic": "class_static_block_await_using", "code": "class A { static { await using x = y; } }"}
+{"diagnostic": "reserved_keyword", "code": "export {}; const static = 1;"}
+{"diagnostic": "reserved_keyword", "code": "export {}; var yield;"}
+{"diagnostic": "reserved_keyword", "code": "export {}; var await;"}
+{"diagnostic": "reserved_keyword", "code": "export {}; function interface() {}"}
+{"diagnostic": "reserved_keyword", "code": "export {}; foo(package);"}
+{"diagnostic": "reserved_keyword", "code": "export {}; class private {}"}
+{"diagnostic": "reserved_keyword", "code": "export {}; public = 1;"}
+{"diagnostic": "reserved_keyword", "code": "export {}; let protected;"}
+{"diagnostic": "reserved_keyword", "code": "export {}; var implements;"}
+{"diagnostic": "reserved_keyword", "code": "export {}; const let = 1;"}
+{"diagnostic": "reserved_keyword", "code": "class A { m() { var static; } }"}
+{"diagnostic": "reserved_keyword", "code": "'use strict'; var yield;"}
+{"diagnostic": "reserved_keyword", "code": "export {}; static: x();"}
+{"diagnostic": "reserved_keyword", "code": "export {}; function f(a: number, yield) {}"}
+{"diagnostic": "reserved_keyword", "code": "export {}; type T = static;"}
+{"diagnostic": "reserved_keyword", "code": "export {}; interface public {}"}
+{"diagnostic": "reserved_keyword", "code": "export {}; enum private {}"}
+{"diagnostic": "reserved_keyword", "code": "export {}; namespace yield {}"}
+{"diagnostic": "reserved_keyword", "code": "export {}; import static from 'a';"}
+{"diagnostic": "reserved_keyword", "code": "export {}; import { a as public } from 'a';"}
+{"diagnostic": "reserved_keyword", "code": "export {}; x = { static };"}
+{"diagnostic": "reserved_keyword", "code": "export {}; ({ yield } = x);"}
+{"diagnostic": "reserved_keyword", "code": "export {}; class A { constructor(public static) {} }"}
+{"diagnostic": "reserved_keyword", "code": "export {}; const yield = 1; yield;"}
+{"diagnostic": "reserved_keyword", "code": "export {}; async function f() { var await; }"}
+{"diagnostic": "reserved_keyword", "code": "export {}; function* g() { var yield; }"}
+{"diagnostic": "unexpected_identifier_assign", "code": "export {}; eval = 1;"}
+{"diagnostic": "unexpected_identifier_assign", "code": "export {}; arguments++;"}
+{"diagnostic": "unexpected_identifier_assign", "code": "export {}; var eval;"}
+{"diagnostic": "unexpected_identifier_assign", "code": "export {}; function f(arguments) {}"}
+{"diagnostic": "unexpected_identifier_assign", "code": "export {}; class eval {}"}
+{"diagnostic": "unexpected_identifier_assign", "code": "export {}; ({ eval } = x);"}
+{"diagnostic": "unexpected_identifier_assign", "code": "export {}; try {} catch (arguments) {}"}
+{"diagnostic": "unexpected_identifier_assign", "code": "export {}; import eval from 'a';"}
+{"diagnostic": "unexpected_identifier_assign", "code": "export {}; for (eval in x) {}"}
+{"diagnostic": "unexpected_identifier_assign", "code": "export {}; [arguments] = x;"}
+{"diagnostic": "unexpected_arguments", "code": "class A { x = arguments; }"}
+{"diagnostic": "unexpected_arguments", "code": "class A { static { arguments; } }"}
+{"diagnostic": "unexpected_arguments", "code": "class A { static x = () => arguments; }"}
+{"diagnostic": "private_not_in_class", "code": "this.#x;"}
+{"diagnostic": "private_not_in_class", "code": "#x in y;"}
+{"diagnostic": "private_field_undeclared", "code": "class A { m() { this.#x; } }"}
+{"diagnostic": "private_field_undeclared", "code": "class A { m() { #x in this; } }"}
+{"diagnostic": "octal_literal", "code": "x = 010;"}
+{"diagnostic": "octal_literal", "code": "export {}; type T = 010;"}
+{"diagnostic": "octal_literal", "code": "({ 010: 1 });"}
+{"diagnostic": "octal_escape", "code": "x = '\\01';"}
+{"diagnostic": "octal_escape", "code": "type T = '\\01';"}
+{"diagnostic": "octal_escape", "code": "import a from '\\01';"}
+{"diagnostic": "leading_zero_decimal", "code": "x = 09;"}
+{"diagnostic": "leading_zero_decimal", "code": "export {}; type T = 09;"}
+{"diagnostic": "non_octal_decimal_escape_sequence", "code": "x = '\\8';"}
+{"diagnostic": "non_octal_decimal_escape_sequence", "code": "export {}; x = '\\9';"}
+{"diagnostic": "illegal_use_strict", "code": "function f(a = 1) { 'use strict'; }"}
+{"diagnostic": "illegal_use_strict", "code": "(a = 1) => { 'use strict'; };"}
+{"diagnostic": "illegal_use_strict", "code": "class A { m(...a) { 'use strict'; } }"}
+{"diagnostic": "using_declaration_not_allowed_in_script", "unreachable": "Oxlint reads a TypeScript file as a module first, which allows it"}
+{"diagnostic": "function_declaration_strict", "code": "export {}; if (a) function f() {}"}
+{"diagnostic": "function_declaration_strict", "code": "export {}; while (a) function f() {}"}
+{"diagnostic": "function_declaration_strict", "code": "export {}; l: function f() {}"}
+{"diagnostic": "function_declaration_strict", "code": "export {}; do function f() {} while (a);"}
+{"diagnostic": "function_declaration_strict", "code": "export {}; for (;;) function f() {}"}
+{"diagnostic": "function_declaration_strict", "code": "export {}; with (a) function f() {}"}
+{"diagnostic": "function_declaration_non_strict", "code": "while (a) function f() {}", "path": "x.cts"}
+{"diagnostic": "function_declaration_non_strict", "code": "for (;;) function f() {}", "path": "x.cts"}
+{"diagnostic": "with_statement", "code": "export {}; with (a) {}"}
+{"diagnostic": "with_statement", "code": "with (a) {}"}
+{"diagnostic": "with_statement", "code": "class A { m() { with (a) {} } }"}
+{"diagnostic": "invalid_label_jump_target", "code": "a: { function f() { break a; } }"}
+{"diagnostic": "invalid_label_jump_target", "code": "a: for (;;) { class A { static { continue a; } } }"}
+{"diagnostic": "invalid_label_target", "code": "break a;"}
+{"diagnostic": "invalid_label_target", "code": "for (;;) { continue a; }"}
+{"diagnostic": "invalid_label_target", "code": "export {}; a: {} break a;"}
+{"diagnostic": "invalid_label_non_iteration", "code": "a: { continue a; }"}
+{"diagnostic": "invalid_label_non_iteration", "code": "a: for (;;) {} b: { continue b; }"}
+{"diagnostic": "invalid_break", "code": "break;"}
+{"diagnostic": "invalid_break", "code": "if (a) break;"}
+{"diagnostic": "invalid_break", "code": "function f() { break; }"}
+{"diagnostic": "invalid_continue", "code": "continue;"}
+{"diagnostic": "invalid_continue", "code": "switch (a) { case 1: continue; }"}
+{"diagnostic": "label_redeclaration", "code": "a: a: b();"}
+{"diagnostic": "label_redeclaration", "code": "a: { a: {} }"}
+{"diagnostic": "label_redeclaration", "code": "x: for (;;) { x: ; }"}
+{"diagnostic": "unexpected_initializer_in_for_loop_head", "code": "for (var a = 1 of b);"}
+{"diagnostic": "unexpected_initializer_in_for_loop_head", "code": "for (let a = 1 of b);"}
+{"diagnostic": "unexpected_initializer_in_for_loop_head", "code": "for (var [a] = 1 in b);"}
+{"diagnostic": "unexpected_initializer_in_for_loop_head", "code": "export {}; for (var a = 1 in b);"}
+{"diagnostic": "unexpected_initializer_in_for_loop_head", "code": "for (const a = 1 of b);"}
+{"diagnostic": "unexpected_initializer_in_for_loop_head", "code": "for (let a = 1 in b);"}
+{"diagnostic": "duplicate_constructor", "code": "class A { constructor() {} constructor() {} }"}
+{"diagnostic": "duplicate_constructor", "code": "class A { constructor() {} 'constructor'() {} }"}
+{"diagnostic": "require_class_name", "code": "class {}"}
+{"diagnostic": "require_class_name", "code": "class {} export {};"}
+{"diagnostic": "type_predicate_only_in_return_type", "code": "type T = asserts x;"}
+{"diagnostic": "type_predicate_only_in_return_type", "code": "let x: this is b;"}
+{"diagnostic": "super_without_derived_class", "code": "class A { constructor() { super(); } }"}
+{"diagnostic": "unexpected_super_call", "code": "function f() { super(); }"}
+{"diagnostic": "unexpected_super_call", "code": "super();"}
+{"diagnostic": "unexpected_super_call", "code": "class A extends B { m() { super(); } }"}
+{"diagnostic": "unexpected_super_call", "code": "class A extends B { constructor() { function f() { super(); } } }"}
+{"diagnostic": "unexpected_super_reference", "code": "function f() { super.x; }"}
+{"diagnostic": "unexpected_super_reference", "code": "super.x;"}
+{"diagnostic": "unexpected_super_reference", "code": "({ a: function () { super.x; } });"}
+{"diagnostic": "unexpected_super_reference", "code": "class A extends B { x() { function f() { super.x; } } }"}
+{"diagnostic": "delete_of_unqualified", "code": "export {}; var x; delete x;"}
+{"diagnostic": "delete_of_unqualified", "code": "delete x;"}
+{"diagnostic": "delete_of_unqualified", "code": "export {}; delete (x);"}
+{"diagnostic": "delete_private_field", "code": "class A { #x; m() { delete this.#x; } }"}
+{"diagnostic": "delete_private_field", "code": "class A { #x; m() { delete (this.#x); } }"}
+{"diagnostic": "delete_private_field", "code": "class A { #x; m() { delete this?.#x; } }"}
+{"diagnostic": "await_or_yield_in_parameter", "code": "function* g(a = yield) {}"}
+{"diagnostic": "await_or_yield_in_parameter", "code": "async function f(a = await x) {}"}
+{"diagnostic": "await_or_yield_in_parameter", "code": "export {}; async (a = await x) => {};"}
+{"diagnostic": "await_or_yield_in_parameter", "code": "class A { *g(a = yield 1) {} }"}
+{"diagnostic": "jsdoc_type_modifier", "code": "let x: string?;"}
+{"diagnostic": "jsdoc_type_modifier", "code": "let x: ?string;"}
+{"diagnostic": "jsdoc_type_modifier", "code": "let x: string!;"}
+{"diagnostic": "jsdoc_type_modifier", "code": "let x: !string;"}
+{"diagnostic": "jsdoc_type_modifier", "code": "const a = b as any[]!;"}
+{"diagnostic": "jsdoc_type", "unreachable": "the parser never builds a `JSDocUnknownType`"}
+{"diagnostic": "not_allowed_namespace_declaration", "code": "{ namespace N {} }"}
+{"diagnostic": "not_allowed_namespace_declaration", "code": "function f() { namespace N {} }"}
+{"diagnostic": "not_allowed_namespace_declaration", "code": "if (a) { module M {} }"}
+{"diagnostic": "not_allowed_ambient_module_declaration", "code": "{ declare module 'm' {} }"}
+{"diagnostic": "not_allowed_ambient_module_declaration", "code": "function f() { declare module 'm' {} }"}
+{"diagnostic": "not_allowed_ambient_module_declaration", "code": "if (a) declare module 'm' {}"}
+{"diagnostic": "nested_ambient_module_declaration", "code": "namespace N { declare module 'm' {} }"}
+{"diagnostic": "nested_ambient_module_declaration", "code": "declare module 'a' { module 'b' {} }"}
+{"diagnostic": "global_scope_augmentation_should_have_declare_modifier", "code": "export {}; global {}"}
+{"diagnostic": "global_scope_augmentation_should_have_declare_modifier", "code": "declare module 'm' { } namespace N { global {} }"}
+{"diagnostic": "enum_member_must_have_initializer", "code": "enum E { A = 'a', B }"}
+{"diagnostic": "enum_member_must_have_initializer", "code": "enum E { A = f(), B }"}
+{"diagnostic": "infer_declaration_only_permitted_in_extends_clause", "code": "type T = infer U;"}
+{"diagnostic": "infer_declaration_only_permitted_in_extends_clause", "code": "let x: (infer U);"}
+{"diagnostic": "abstract_elem_in_concrete_class", "code": "class A { abstract m(): void; }"}
+{"diagnostic": "abstract_elem_in_concrete_class", "code": "class A { abstract x: number; }"}
+{"diagnostic": "abstract_elem_in_concrete_class", "code": "class A { abstract accessor x: number; }"}
+{"diagnostic": "abstract_elem_in_concrete_class", "code": "const A = class { abstract m(): void; };"}
+{"diagnostic": "abstract_elem_in_concrete_class", "code": "class A { abstract get x(): number; }"}
+{"diagnostic": "constructor_implementation_missing", "code": "class A { constructor(); }"}
+{"diagnostic": "function_implementation_missing", "code": "class A { m(); }"}
+{"diagnostic": "function_implementation_missing", "code": "class A { m(); x = 1 }"}
+{"diagnostic": "parameter_property_only_in_constructor_impl", "code": "class A { constructor(private a: number); constructor(a: number) {} }"}
+{"diagnostic": "parameter_property_only_in_constructor_impl", "code": "declare class A { constructor(public a: number); }"}
+{"diagnostic": "accessor_without_body", "code": "class A { get x(): number; }"}
+{"diagnostic": "accessor_without_body", "code": "class A { set x(v); }"}
+{"diagnostic": "type_annotation_in_for_left", "code": "for (const a: number of b) {}"}
+{"diagnostic": "type_annotation_in_for_left", "code": "for (let a: string in b) {}"}
+{"diagnostic": "type_annotation_in_for_left", "code": "for (var a: number of b) {}"}
+{"diagnostic": "ts_export_assignment_cannot_be_used_with_other_exports", "code": "export const a = 1; export = a;"}
+{"diagnostic": "ts_export_assignment_cannot_be_used_with_other_exports", "code": "export default 1; export = 2;"}
+{"diagnostic": "rest_element_trailing_comma", "code": "const [...a,] = b;"}
+{"diagnostic": "rest_element_trailing_comma", "code": "const {...a,} = b;"}
+{"diagnostic": "rest_element_trailing_comma", "code": "[...a,] = b;"}
+{"diagnostic": "rest_element_trailing_comma", "code": "({...a,} = b);"}
+{"diagnostic": "duplicate_export", "unreachable": "only checked in JavaScript files"}
+{"diagnostic": "duplicate_default_export", "unreachable": "only checked in JavaScript files"}
+{"diagnostic": "overlong_source", "unreachable": "needs a file of 4 GiB"}
+{"diagnostic": "file_appears_to_be_binary", "code": "��"}
+{"diagnostic": "flow", "unreachable": "a TypeScript file is never read as Flow"}
+{"diagnostic": "unexpected_token", "code": "export {}; )"}
+{"diagnostic": "unexpected_token", "code": "export {}; let x = ;"}
+{"diagnostic": "private_identifier_in_property_name", "code": "type T = { #a: number };"}
+{"diagnostic": "private_identifier_in_property_name", "code": "const o = { #a: 1 };"}
+{"diagnostic": "private_identifier_in_property_name", "code": "interface I { #a(): void }"}
+{"diagnostic": "merge_conflict_marker", "code": "<<<<<<< HEAD\nlet a;\n=======\nlet b;\n>>>>>>> x\n"}
+{"diagnostic": "jsx_in_non_jsx", "unreachable": "only for JavaScript files without JSX"}
+{"diagnostic": "expect_token", "code": "if a) {}"}
+{"diagnostic": "expect_token", "code": "function f( {"}
+{"diagnostic": "expect_token", "code": "let x = (1;"}
+{"diagnostic": "expect_closing", "code": "f(1;"}
+{"diagnostic": "expect_closing", "code": "let a = [1;"}
+{"diagnostic": "expect_closing", "code": "foo(a b);"}
+{"diagnostic": "expect_closing_or_separator", "code": "f(a b);"}
+{"diagnostic": "expect_closing_or_separator", "code": "[a b];"}
+{"diagnostic": "expect_closing_or_separator", "code": "({a b});"}
+{"diagnostic": "expect_closing_or_separator", "code": "function f(a b) {}"}
+{"diagnostic": "expect_conditional_alternative", "code": "a ? b;"}
+{"diagnostic": "expect_conditional_alternative", "code": "type T = A extends B ? C;"}
+{"diagnostic": "invalid_escape_sequence", "code": "x = '\\x1';"}
+{"diagnostic": "invalid_escape_sequence", "code": "x = 'a\\u{110000}';"}
+{"diagnostic": "unicode_escape_sequence", "code": "var \\u{;"}
+{"diagnostic": "invalid_numeric_separator", "code": "x = 1_;"}
+{"diagnostic": "invalid_numeric_separator", "code": "x = 1__0;"}
+{"diagnostic": "invalid_character", "code": "x = 1 \u0007;"}
+{"diagnostic": "invalid_character", "code": "x = §;"}
+{"diagnostic": "invalid_number_end", "code": "x = 3in y;"}
+{"diagnostic": "invalid_number_end", "code": "x = 1abc;"}
+{"diagnostic": "unterminated_multi_line_comment", "code": "x; /* abc"}
+{"diagnostic": "unterminated_string", "code": "x = 'abc"}
+{"diagnostic": "unterminated_string", "code": "x = \"abc\n\";"}
+{"diagnostic": "reg_exp_flag", "code": "/a/z;"}
+{"diagnostic": "reg_exp_flag", "code": "x = /a/1;"}
+{"diagnostic": "reg_exp_flag_twice", "code": "/a/gg;"}
+{"diagnostic": "reg_exp_flag_twice", "code": "x = /a/ii;"}
+{"diagnostic": "unexpected_jsx_end", "code": "const a = <div>></div>;", "path": "x.tsx"}
+{"diagnostic": "unexpected_jsx_end", "code": "const a = <div>}</div>;", "path": "x.tsx"}
+{"diagnostic": "unterminated_reg_exp", "code": "x = /abc"}
+{"diagnostic": "unterminated_reg_exp", "code": "x = /abc\n/;"}
+{"diagnostic": "invalid_number", "unreachable": "the lexer already refuses every number that does not parse"}
+{"diagnostic": "escaped_keyword", "code": "v\\u0061r x;"}
+{"diagnostic": "escaped_keyword", "code": "x = tr\\u0075e;"}
+{"diagnostic": "escaped_keyword", "code": "({ n\\u0065w: 1 }); n\\u0065w A();"}
+{"diagnostic": "auto_semicolon_insertion", "code": "let a b;"}
+{"diagnostic": "auto_semicolon_insertion", "code": "x y"}
+{"diagnostic": "lineterminator_before_arrow", "code": "let f = (a)\n=> a;"}
+{"diagnostic": "lineterminator_before_arrow", "code": "let f = a\n=> a;"}
+{"diagnostic": "invalid_destructuring_declaration", "code": "let [a];"}
+{"diagnostic": "invalid_destructuring_declaration", "code": "const {a};"}
+{"diagnostic": "invalid_destructuring_declaration", "code": "var [b];"}
+{"diagnostic": "missing_initializer_in_const", "code": "const a;"}
+{"diagnostic": "missing_initializer_in_const", "code": "const a: number;"}
+{"diagnostic": "missing_initializer_in_const", "code": "export const a;"}
+{"diagnostic": "missing_initializer_in_const", "code": "namespace N { const a; }"}
+{"diagnostic": "lexical_declaration_single_statement", "code": "if (a) const b = 1;"}
+{"diagnostic": "lexical_declaration_single_statement", "code": "while (a) const b = 1;"}
+{"diagnostic": "lexical_declaration_single_statement", "code": "l: const b = 1;"}
+{"diagnostic": "lexical_declaration_single_statement", "code": "if (a) using b = c;"}
+{"diagnostic": "export_assignment_in_namespace", "code": "namespace N { export = x; }"}
+{"diagnostic": "import_in_namespace", "code": "namespace N { import a from 'a'; }"}
+{"diagnostic": "import_in_namespace", "code": "namespace N { import a = require('a'); }"}
+{"diagnostic": "import_in_namespace", "code": "namespace N { import 'a'; }"}
+{"diagnostic": "export_in_namespace", "code": "namespace N { export * from 'a'; }"}
+{"diagnostic": "export_in_namespace", "code": "namespace N { export { x } from 'a'; }"}
+{"diagnostic": "default_export_in_namespace", "code": "namespace N { export default 1; }"}
+{"diagnostic": "default_export_in_namespace", "code": "namespace N { export default function f() {} }"}
+{"diagnostic": "global_export_in_namespace", "code": "namespace N { export as namespace x; }"}
+{"diagnostic": "statement_in_ambient_context", "code": "declare namespace N { x(); }"}
+{"diagnostic": "declare_in_ambient_context", "code": "declare namespace N { declare const a: number; }"}
+{"diagnostic": "declare_in_ambient_context", "code": "declare module 'm' { declare class A {} }"}
+{"diagnostic": "quoted_module_name_only_allowed_in_ambient_module", "code": "module 'm' {}"}
+{"diagnostic": "declaration_single_statement", "code": "if (a) type T = 1"}
+{"diagnostic": "declaration_single_statement", "code": "if (a) interface I {}"}
+{"diagnostic": "declaration_single_statement", "code": "if (a) enum E {}"}
+{"diagnostic": "declaration_single_statement", "code": "l: type T = 1"}
+{"diagnostic": "declaration_single_statement", "code": "if (a) namespace N {}"}
+{"diagnostic": "const_type_parameter", "code": "type T<const U> = U;"}
+{"diagnostic": "const_type_parameter", "code": "interface I<const U> {}"}
+{"diagnostic": "async_function_declaration", "code": "export {}; if (a) async function f() {}"}
+{"diagnostic": "async_function_declaration", "code": "l: async function f() {}"}
+{"diagnostic": "async_function_declaration", "code": "while (a) async function f() {}"}
+{"diagnostic": "generator_function_declaration", "code": "export {}; if (a) function* f() {}"}
+{"diagnostic": "generator_function_declaration", "code": "l: function* f() {}"}
+{"diagnostic": "generator_function_declaration", "code": "while (a) function* f() {}"}
+{"diagnostic": "await_expression", "code": "function f() { await x; }"}
+{"diagnostic": "await_expression", "code": "export {}; function f() { await x; }"}
+{"diagnostic": "await_expression", "code": "class A { m() { await x } }"}
+{"diagnostic": "for_await_statement", "code": "function f() { for await (a of b) {} }"}
+{"diagnostic": "yield_expression", "code": "function f() { yield 1; }"}
+{"diagnostic": "yield_expression", "code": "export {}; yield 1;"}
+{"diagnostic": "class_declaration", "code": "if (a) class A {}"}
+{"diagnostic": "class_declaration", "code": "while (a) class A {}"}
+{"diagnostic": "class_declaration", "code": "l: class A {}"}
+{"diagnostic": "extends_clause_already_seen", "code": "class A extends B extends C {}"}
+{"diagnostic": "extends_clause_must_precede_implements", "code": "class A implements B extends C {}"}
+{"diagnostic": "classes_can_only_extend_single_class", "code": "class A extends B, C {}"}
+{"diagnostic": "implements_clause_already_seen", "code": "class A implements B implements C {}"}
+{"diagnostic": "const_class_member", "code": "class A { const x = 1; }"}
+{"diagnostic": "const_class_member", "code": "class A { const m() {} }"}
+{"diagnostic": "required_element_cannot_follow_optional_element", "code": "type T = [a?: number, b: string];"}
+{"diagnostic": "required_element_cannot_follow_optional_element", "code": "let x: [number?, string];"}
+{"diagnostic": "type_only_import_default_and_named", "code": "import type a, { b } from 'c';"}
+{"diagnostic": "type_only_import_default_and_named", "code": "import type a, * as b from 'c';"}
+{"diagnostic": "binding_rest_element_last", "code": "const [...a, b] = c;"}
+{"diagnostic": "binding_rest_element_last", "code": "function f([...a, b]) {}"}
+{"diagnostic": "rest_parameter_last", "code": "function f(...a, b) {}"}
+{"diagnostic": "rest_parameter_last", "code": "type T = (...a, b) => void;"}
+{"diagnostic": "rest_parameter_last", "code": "(...a, b) => 1;"}
+{"diagnostic": "spread_last_element", "code": "[...a, b] = c;"}
+{"diagnostic": "spread_last_element", "code": "({...a, b} = c);"}
+{"diagnostic": "invalid_binding_rest_element", "code": "const {...[a]} = b;"}
+{"diagnostic": "invalid_binding_rest_element", "code": "const {...{a}} = b;"}
+{"diagnostic": "invalid_binding_rest_element", "code": "function f({...[a]}) {}"}
+{"diagnostic": "invalid_arrow_function_parameter", "code": "(a.b) => 1;"}
+{"diagnostic": "invalid_arrow_function_parameter", "code": "(a + 1) => 1;"}
+{"diagnostic": "invalid_arrow_function_parameter", "code": "((a)) => 1;"}
+{"diagnostic": "a_rest_parameter_cannot_be_optional", "code": "function f(...a?) {}"}
+{"diagnostic": "a_rest_parameter_cannot_be_optional", "code": "declare function f(...a?: number[]);"}
+{"diagnostic": "invalid_assignment", "code": "x?.a = 1;"}
+{"diagnostic": "invalid_assignment", "code": "a + 1 = 2;"}
+{"diagnostic": "invalid_assignment", "code": "++a + 1; ++(a + 1);"}
+{"diagnostic": "invalid_assignment", "code": "1 = 2;"}
+{"diagnostic": "invalid_assignment", "code": "(a = b)! = c;"}
+{"diagnostic": "invalid_assignment", "code": "for (a + 1 of b);"}
+{"diagnostic": "invalid_assignment", "code": "[a + 1] = b;"}
+{"diagnostic": "invalid_assignment", "code": "({ a: 1 } = b);"}
+{"diagnostic": "invalid_assignment", "code": "x?.a += 1;"}
+{"diagnostic": "invalid_assignment", "code": "(x?.a as any) = 1;"}
+{"diagnostic": "invalid_assignment", "code": "f() = 1;"}
+{"diagnostic": "invalid_assignment", "code": "f()++;"}
+{"diagnostic": "assignment_is_not_simple", "code": "[a] += 1;"}
+{"diagnostic": "invalid_new_optional_chain", "code": "new a?.b;"}
+{"diagnostic": "invalid_new_optional_chain", "code": "new a?.b();"}
+{"diagnostic": "decorator_expression_not_parenthesized", "code": "class A { @a?.b m() {} }"}
+{"diagnostic": "for_loop_async_of", "code": "for (async of [1]) {}"}
+{"diagnostic": "for_loop_let_reserved_word", "code": "for (let.a of b) {}"}
+{"diagnostic": "for_await", "code": "async function f() { for await (;;) {} }"}
+{"diagnostic": "for_await", "code": "async function f() { for await (a in b) {} }"}
+{"diagnostic": "new_dynamic_import", "code": "new import('a');"}
+{"diagnostic": "new_super", "code": "class A extends B { m() { new super(); } }"}
+{"diagnostic": "new_super", "code": "class A extends B { constructor() { new super(); } }"}
+{"diagnostic": "private_name_constructor", "code": "class A { #constructor; }"}
+{"diagnostic": "private_name_constructor", "code": "class A { #constructor() {} }"}
+{"diagnostic": "static_prototype", "code": "class A { static prototype; }"}
+{"diagnostic": "static_prototype", "code": "class A { static prototype() {} }"}
+{"diagnostic": "static_prototype", "code": "class A { static 'prototype' = 1; }"}
+{"diagnostic": "constructor_getter_setter", "code": "class A { get constructor() { return 1 } }"}
+{"diagnostic": "constructor_getter_setter", "code": "class A { set constructor(v) {} }"}
+{"diagnostic": "constructor_async", "code": "class A { async constructor() {} }"}
+{"diagnostic": "optional_accessor_property", "code": "class A { accessor x?: number; }"}
+{"diagnostic": "optional_definite_property", "code": "class A { a?!: number; }"}
+{"diagnostic": "definite_assignment_assertion_not_permitted", "code": "declare class A { a!: number; }"}
+{"diagnostic": "definite_assignment_assertion_not_permitted", "code": "class A { abstract a!: number; }"}
+{"diagnostic": "definite_assignment_assertion_not_permitted", "code": "declare let a!: number;"}
+{"diagnostic": "identifier_async", "code": "async function f() { var await; }"}
+{"diagnostic": "identifier_async", "code": "async (await) => 1;"}
+{"diagnostic": "identifier_async", "code": "export {}; async function await() {}"}
+{"diagnostic": "identifier_generator", "code": "function* g() { var yield; }"}
+{"diagnostic": "identifier_generator", "code": "(function* yield() {});"}
+{"diagnostic": "identifier_expected", "code": "export {}; import { 'a' } from 'b';"}
+{"diagnostic": "identifier_reserved_word", "code": "let if = 1;"}
+{"diagnostic": "identifier_reserved_word", "code": "function f(this, this) {}"}
+{"diagnostic": "identifier_reserved_word", "code": "z(function (x, this: T) {});"}
+{"diagnostic": "identifier_reserved_word", "code": "var class;"}
+{"diagnostic": "identifier_reserved_word", "code": "export {}; import { default } from 'a';"}
+{"diagnostic": "identifier_reserved_word", "code": "enum if {}"}
+{"diagnostic": "constructor_generator", "code": "class A { *constructor() {} }"}
+{"diagnostic": "declare_constructor", "code": "class A { declare constructor() {} }"}
+{"diagnostic": "declare_constructor", "code": "class A { declare constructor(); }"}
+{"diagnostic": "constructor_return_type", "code": "class A { constructor(): void {} }"}
+{"diagnostic": "field_constructor", "code": "class A { 'constructor' = 1; }"}
+{"diagnostic": "export_lone_surrogate", "code": "export * as '\\ud800' from 'a';"}
+{"diagnostic": "export_lone_surrogate", "code": "export { '\\ud800' as a } from 'b';"}
+{"diagnostic": "export_named_string", "code": "export { 'a' as b };"}
+{"diagnostic": "export_named_string", "code": "export {}; const a = 1; export { 'a' };"}
+{"diagnostic": "export_reserved_word", "code": "export { if as b };"}
+{"diagnostic": "export_reserved_word", "code": "export { default as b };"}
+{"diagnostic": "export_reserved_word", "code": "export { this };"}
+{"diagnostic": "template_literal", "code": "x = `\\u`;"}
+{"diagnostic": "template_literal", "code": "x = `\\01`;"}
+{"diagnostic": "empty_parenthesized_expression", "code": "x = ();"}
+{"diagnostic": "empty_parenthesized_expression", "code": "();"}
+{"diagnostic": "illegal_newline", "code": "function f() { throw\nx; }"}
+{"diagnostic": "illegal_newline", "code": "throw\na;"}
+{"diagnostic": "optional_chain_tagged_template", "code": "a?.`b`;"}
+{"diagnostic": "optional_chain_tagged_template", "code": "a?.b`c`;"}
+{"diagnostic": "ts_constructor_this_parameter", "code": "class A { constructor(this) {} }"}
+{"diagnostic": "ts_constructor_type_parameter", "code": "class A { constructor<T>() {} }"}
+{"diagnostic": "ts_arrow_function_this_parameter", "code": "const f = (this: T) => 1;"}
+{"diagnostic": "ts_empty_type_parameter_list", "code": "function f<>() {}"}
+{"diagnostic": "ts_empty_type_parameter_list", "code": "class A<> {}"}
+{"diagnostic": "ts_empty_type_parameter_list", "code": "type T<> = 1;"}
+{"diagnostic": "ts_empty_type_argument_list", "code": "f<>();"}
+{"diagnostic": "ts_empty_type_argument_list", "code": "let x: A<>;"}
+{"diagnostic": "ts_instantiation_expression_cannot_be_followed_by_property_access", "code": "a<b>.c;"}
+{"diagnostic": "ts_instantiation_expression_cannot_be_followed_by_property_access", "code": "a<b>?.c;"}
+{"diagnostic": "ts_string_literal_expected", "code": "let x: import(T);"}
+{"diagnostic": "unexpected_super", "code": "class A extends B { m() { super; } }"}
+{"diagnostic": "unexpected_super", "code": "class A extends B { m() { super?.a; } }"}
+{"diagnostic": "super_private", "code": "class A extends B { #x; m() { super.#x; } }"}
+{"diagnostic": "expect_function_name", "code": "function () {}"}
+{"diagnostic": "expect_function_name", "code": "export {}; async function () {}"}
+{"diagnostic": "expect_catch_finally", "code": "try {}"}
+{"diagnostic": "v8_intrinsic_spread_elem", "unreachable": "V8 intrinsics are only read with a parser option that Oxlint does not set"}
+{"diagnostic": "a_set_accessor_cannot_have_a_return_type_annotation", "code": "class A { set x(v): void {} }"}
+{"diagnostic": "accessor_cannot_have_type_parameters", "code": "class A { get x<T>() { return 1 } }"}
+{"diagnostic": "accessor_cannot_have_type_parameters", "code": "const o = { set x<T>(v) {} };"}
+{"diagnostic": "return_statement_in_class_static_block", "code": "class A { static { return; } }"}
+{"diagnostic": "await_using_declaration_not_allowed_in_for_in_statement", "code": "for (await using a in b) {}"}
+{"diagnostic": "using_declaration_not_allowed_in_for_in_statement", "code": "for (using a in b) {}"}
+{"diagnostic": "multiple_declarations_in_for_loop_head", "code": "for (let a, b of c) {}"}
+{"diagnostic": "multiple_declarations_in_for_loop_head", "code": "for (var a, b in c) {}"}
+{"diagnostic": "multiple_declarations_in_for_loop_head", "code": "for (using a, b of c) {}"}
+{"diagnostic": "initializer_in_for_in_lexical_declaration", "code": "for (let a = 1 in b) {}"}
+{"diagnostic": "initializer_in_for_in_lexical_declaration", "code": "for (const a = 1 in b) {}"}
+{"diagnostic": "using_declarations_must_be_initialized", "code": "{ using a; }"}
+{"diagnostic": "using_declarations_must_be_initialized", "code": "{ await using a; }"}
+{"diagnostic": "using_declaration_cannot_be_exported", "code": "export using a = b;"}
+{"diagnostic": "using_declaration_cannot_be_exported", "code": "export await using a = b;"}
+{"diagnostic": "using_declaration_not_allowed_in_switch_bare_case", "code": "switch (a) { case 1: using b = c; }"}
+{"diagnostic": "await_using_declaration_not_allowed_in_switch_bare_case", "code": "switch (a) { case 1: await using b = c; }"}
+{"diagnostic": "using_declarations_not_allowed_in_ambient_contexts", "code": "declare namespace N { using a = b; }"}
+{"diagnostic": "jsx_element_no_match", "code": "const a = <a></b>;", "path": "x.tsx"}
+{"diagnostic": "jsx_fragment_no_match", "code": "const a = <></a>;", "path": "x.tsx"}
+{"diagnostic": "adjacent_jsx_elements", "code": "const a = <a/><b/>;", "path": "x.tsx"}
+{"diagnostic": "cover_initialized_name", "code": "({ a = 1 });"}
+{"diagnostic": "cover_initialized_name", "code": "x = { a = 1 };"}
+{"diagnostic": "cover_initialized_name", "code": "f({ a = 1 });"}
+{"diagnostic": "invalid_import_property", "code": "import.foo;"}
+{"diagnostic": "invalid_import_property", "code": "import.metas;"}
+{"diagnostic": "new_target", "code": "function f() { new.foo; }"}
+{"diagnostic": "new_target_outside_function", "code": "new.target;"}
+{"diagnostic": "new_target_outside_function", "code": "const f = () => new.target;"}
+{"diagnostic": "switch_multiple_default_clause", "code": "switch (a) { default: break; default: }"}
+{"diagnostic": "import_meta", "code": "import.meta;", "path": "x.cts"}
+{"diagnostic": "import_arguments", "code": "import('a', 'b', 'c');"}
+{"diagnostic": "dynamic_import_argument_spread", "code": "import(...a);"}
+{"diagnostic": "rest_element_property_name", "code": "const {...a: b} = c;"}
+{"diagnostic": "a_rest_element_cannot_have_an_initializer", "code": "const [...a = 1] = b;"}
+{"diagnostic": "a_rest_element_cannot_have_an_initializer", "code": "const {...a = 1} = b;"}
+{"diagnostic": "a_rest_parameter_cannot_have_an_initializer", "code": "function f(...a = 1) {}"}
+{"diagnostic": "top_level", "code": "{ import a from 'b'; }"}
+{"diagnostic": "top_level", "code": "{ export { a }; }"}
+{"diagnostic": "top_level", "code": "if (a) { export const b = 1; }"}
+{"diagnostic": "top_level", "code": "function f() { export default 1; }"}
+{"diagnostic": "declare_modifier_on_import", "code": "declare import a from 'b';"}
+{"diagnostic": "declare_modifier_on_import", "code": "declare import a = require('b');"}
+{"diagnostic": "modifier_cannot_be_used_here", "code": "public const x = 1;"}
+{"diagnostic": "modifier_cannot_be_used_here", "code": "static function f() {}"}
+{"diagnostic": "accessor_only_on_property_declaration", "code": "class A { accessor m() {} }"}
+{"diagnostic": "modifier_only_on_property_declaration_or_index_signature", "code": "class A { readonly m() {} }"}
+{"diagnostic": "modifier_only_on_property_declaration_or_index_signature", "code": "interface I { readonly m(): void }"}
+{"diagnostic": "modifier_only_on_property_declaration_or_index_signature", "code": "type T = { readonly new (): T }"}
+{"diagnostic": "accessibility_modifier_already_seen", "code": "class A { public private x; }"}
+{"diagnostic": "accessibility_modifier_already_seen", "code": "class A { constructor(public protected a) {} }"}
+{"diagnostic": "modifier_must_precede_other_modifier", "code": "class A { static public x; }"}
+{"diagnostic": "modifier_must_precede_other_modifier", "code": "class A { readonly public x; }"}
+{"diagnostic": "modifier_must_precede_other_modifier", "code": "export declare abstract class A {} abstract export class B {}"}
+{"diagnostic": "modifier_must_precede_other_modifier", "code": "async export function f() {}"}
+{"diagnostic": "modifier_must_precede_other_modifier", "code": "class A { constructor(readonly public a) {} }"}
+{"diagnostic": "modifier_cannot_be_used_with_other_modifier", "code": "class A { private abstract m(): void; }"}
+{"diagnostic": "modifier_cannot_be_used_with_other_modifier", "code": "abstract class A { static abstract m(): void; }"}
+{"diagnostic": "modifier_cannot_be_used_with_other_modifier", "code": "class A { declare override x; }"}
+{"diagnostic": "modifier_cannot_be_used_with_other_modifier", "code": "abstract class A { async abstract m(): void; }"}
+{"diagnostic": "modifier_already_seen", "code": "declare declare const a: number;"}
+{"diagnostic": "cannot_appear_on_a_type_member", "code": "interface I { public x: number }"}
+{"diagnostic": "cannot_appear_on_a_type_member", "code": "type T = { static x: number };"}
+{"diagnostic": "cannot_appear_on_a_type_member", "code": "interface I { declare m(): void }"}
+{"diagnostic": "cannot_appear_on_a_type_member", "code": "interface I { abstract x }"}
+{"diagnostic": "cannot_appear_on_a_type_parameter", "code": "function f<public T>() {}"}
+{"diagnostic": "cannot_appear_on_a_type_parameter", "code": "class A<static T> {}"}
+{"diagnostic": "cannot_appear_on_a_type_parameter", "code": "type T<readonly U> = U;"}
+{"diagnostic": "a_parameter_cannot_have_question_mark_and_initializer", "code": "function f(a? = 1) {}"}
+{"diagnostic": "a_parameter_cannot_have_question_mark_and_initializer", "code": "class A { m(a?: number = 1) {} }"}
+{"diagnostic": "parameter_initializer_in_signature", "code": "function f(a = 1);\nfunction f(a) {}"}
+{"diagnostic": "parameter_initializer_in_signature", "code": "declare function f(a = 1): void;"}
+{"diagnostic": "parameter_initializer_in_signature", "code": "interface I { m(a = 1): void }"}
+{"diagnostic": "parameter_initializer_in_signature", "code": "type T = (a = 1) => void;"}
+{"diagnostic": "parameter_initializer_in_signature", "code": "class A { m(a = 1); m(a) {} }"}
+{"diagnostic": "can_only_appear_on_a_type_parameter_of_a_class_interface_or_type_alias", "code": "function f<in T>() {}"}
+{"diagnostic": "can_only_appear_on_a_type_parameter_of_a_class_interface_or_type_alias", "code": "class A { m<out T>() {} }"}
+{"diagnostic": "cannot_appear_on_a_parameter", "code": "function f(static a) {}"}
+{"diagnostic": "cannot_appear_on_a_parameter", "code": "class A { m(declare a) {} }"}
+{"diagnostic": "cannot_appear_on_a_parameter", "code": "class A { constructor(async a) {} }"}
+{"diagnostic": "parameter_property_cannot_be_binding_pattern", "code": "class A { constructor(private [a]) {} }"}
+{"diagnostic": "parameter_property_cannot_be_binding_pattern", "code": "class A { constructor(readonly {a}) {} }"}
+{"diagnostic": "constructor_cannot_be_parameter_property_name", "code": "class A { constructor(private constructor) {} }"}
+{"diagnostic": "cannot_appear_on_an_index_signature", "code": "class A { public [a: string]: number; }"}
+{"diagnostic": "cannot_appear_on_an_index_signature", "code": "interface I { static [a: string]: number }"}
+{"diagnostic": "cannot_appear_on_an_index_signature", "code": "type T = { declare [a: string]: number };"}
+{"diagnostic": "accessor_modifier", "code": "class A { readonly accessor x; }"}
+{"diagnostic": "accessor_modifier", "code": "class A { declare accessor x; }"}
+{"diagnostic": "readonly_in_array_or_tuple_type", "code": "let x: readonly string;"}
+{"diagnostic": "readonly_in_array_or_tuple_type", "code": "let x: readonly Array<string>;"}
+{"diagnostic": "accessibility_modifier_on_private_property", "code": "class A { public #x; }"}
+{"diagnostic": "accessibility_modifier_on_private_property", "code": "class A { private #m() {} }"}
+{"diagnostic": "type_modifier_on_named_type_import", "code": "import type { type a } from 'b';"}
+{"diagnostic": "type_modifier_on_named_type_export", "code": "export type { type a } from 'b';"}
+{"diagnostic": "computed_property_names_not_allowed_in_enums", "code": "enum E { [a] = 1 }"}
+{"diagnostic": "computed_property_names_not_allowed_in_enums", "code": "enum E { ['a' + 'b'] }"}
+{"diagnostic": "enum_member_cannot_have_numeric_name", "code": "enum E { 1 = 1 }"}
+{"diagnostic": "enum_member_cannot_have_numeric_name", "code": "enum E { 1n }"}
+{"diagnostic": "enum_member_cannot_have_numeric_name", "code": "enum E { ['1'] }"}
+{"diagnostic": "index_signature_one_parameter", "code": "interface I { [a: string, b: string]: number }"}
+{"diagnostic": "index_signature_parameter_type", "code": "interface I { [a: boolean]: number }"}
+{"diagnostic": "index_signature_parameter_literal_type", "code": "interface I { [a: 'x']: number }"}
+{"diagnostic": "mixed_coalesce", "code": "a ?? b || c;"}
+{"diagnostic": "mixed_coalesce", "code": "a && b ?? c;"}
+{"diagnostic": "unary_exponentiation_left_operand", "code": "-a ** 2;"}
+{"diagnostic": "unary_exponentiation_left_operand", "code": "typeof a ** 2;"}
+{"diagnostic": "unary_exponentiation_left_operand", "code": "async function f() { await a ** 2; }"}
+{"diagnostic": "type_assertion_exponentiation_left_operand", "code": "<any>a ** 2;"}
+{"diagnostic": "import_equals_can_only_be_used_in_typescript_files", "unreachable": "only for JavaScript files"}
+{"diagnostic": "index_signature_question_mark", "code": "interface I { [a?: string]: number }"}
+{"diagnostic": "index_signature_type_annotation", "code": "interface I { [a: string] }"}
+{"diagnostic": "index_signature_type_annotation", "code": "class A { [a: string]; }"}
+{"diagnostic": "index_signature_type_annotation", "code": "interface I { [a: string]; }"}
+{"diagnostic": "abstract_method_cannot_have_implementation", "code": "abstract class A { abstract m() {} }"}
+{"diagnostic": "abstract_property_cannot_have_initializer", "code": "abstract class A { abstract x = 1; }"}
+{"diagnostic": "abstract_property_cannot_have_initializer", "code": "abstract class A { abstract accessor x = 1; }"}
+{"diagnostic": "modifier_with_private_identifier", "code": "abstract class A { abstract #x; }"}
+{"diagnostic": "modifier_with_private_identifier", "code": "class A { declare #x; }"}
+{"diagnostic": "modifier_with_private_identifier", "code": "abstract class A { abstract #m(): void; }"}
+{"diagnostic": "required_parameter_after_optional_parameter", "code": "function f(a?, b) {}"}
+{"diagnostic": "required_parameter_after_optional_parameter", "code": "type T = (a?: number, b: number) => void;"}
+{"diagnostic": "jsx_expressions_may_not_use_the_comma_operator", "code": "const a = <a>{b, c}</a>;", "path": "x.tsx"}
+{"diagnostic": "jsx_expressions_may_not_use_the_comma_operator", "code": "const a = <a b={c, d}/>;", "path": "x.tsx"}
+{"diagnostic": "import_alias_cannot_use_import_type", "code": "import type A = B.C;"}
+{"diagnostic": "import_alias_cannot_use_import_type", "code": "export import type A = B;"}
+{"diagnostic": "reserved_type_name", "code": "interface string {}"}
+{"diagnostic": "reserved_type_name", "code": "type number = 1;"}
+{"diagnostic": "reserved_type_name", "code": "class any {}"}
+{"diagnostic": "reserved_type_name", "code": "enum never {}"}
+{"diagnostic": "reserved_type_name", "code": "function f<object>() {}"}
+{"diagnostic": "reserved_type_name", "code": "type undefined = 1;"}
+{"diagnostic": "reserved_type_name", "code": "namespace N { class unknown {} }"}
+{"diagnostic": "abstract_accessor_cannot_have_implementation", "code": "abstract class A { abstract get x() { return 1 } }"}
+{"diagnostic": "abstract_accessor_cannot_have_implementation", "code": "abstract class A { abstract set x(v) {} }"}
+{"diagnostic": "decorators_in_export_and_class", "code": "@a export @b class A {}"}
+{"diagnostic": "decorators_are_not_valid_here", "code": "function f(@a x) {}"}
+{"diagnostic": "decorators_are_not_valid_here", "code": "class A { @a static {} }"}
+{"diagnostic": "decorator_on_overload", "code": "class A { @a m(): void; m() {} }"}
+{"diagnostic": "decorator_on_overload", "code": "declare class A { @a m(): void }"}
+{"diagnostic": "type_arguments_in_ts", "unreachable": "only for JavaScript files"}
+{"diagnostic": "as_in_ts", "unreachable": "only for JavaScript files"}
+{"diagnostic": "satisfies_in_ts", "unreachable": "only for JavaScript files"}
+{"diagnostic": "optional_and_rest_tuple_member", "code": "type T = [...a?: string[]];"}
+{"diagnostic": "optional_after_tuple_member_name", "code": "type T = [a: string?];"}
+{"diagnostic": "rest_after_tuple_member_name", "code": "type T = [a: ...string[]];"}
+{"diagnostic": "modifier_in_ts", "unreachable": "only for JavaScript files"}
+{"diagnostic": "optional_class_member_in_ts", "unreachable": "only for JavaScript files"}
+{"diagnostic": "parameter_modifiers_in_ts", "unreachable": "only for JavaScript files"}
+{"diagnostic": "implements_clause_in_ts", "unreachable": "only for JavaScript files"}
+{"diagnostic": "implementation_in_ambient", "code": "declare function f() {}"}
+{"diagnostic": "implementation_in_ambient", "code": "declare class A { m() {} }"}
+{"diagnostic": "implementation_in_ambient", "code": "declare namespace N { function f() {} }"}
+{"diagnostic": "generator_in_ambient_context", "code": "declare function* f(): void;"}
+{"diagnostic": "generator_in_ambient_context", "code": "declare class A { *m(): void }"}
+{"diagnostic": "overload_signature_generator", "code": "function* f(); function* f() {}"}
+{"diagnostic": "overload_signature_generator", "code": "class A { *m(); *m() {} }"}
+{"diagnostic": "initializers_not_allowed_in_ambient_contexts", "code": "declare let a = 1;"}
+{"diagnostic": "initializers_not_allowed_in_ambient_contexts", "code": "declare const a: number = 1;"}
+{"diagnostic": "initializers_not_allowed_in_ambient_contexts", "code": "declare class A { x = 1 }"}
+{"diagnostic": "initializers_not_allowed_in_ambient_contexts", "code": "declare namespace N { var a = 1; }"}
+{"diagnostic": "interface_implements", "code": "interface I implements J {}"}
+{"diagnostic": "interface_extend", "code": "interface I extends a?.b {}"}
+{"diagnostic": "interface_extend", "code": "interface I extends (A) {}"}
+{"diagnostic": "interface_extend", "code": "interface I extends A.B() {}"}
+{"diagnostic": "empty_extends_clause", "code": "interface I extends {}"}
+{"diagnostic": "trailing_comma_not_allowed", "code": "interface I extends J, {}"}
+{"diagnostic": "reg_exp_flag_u_and_v", "code": "/a/uv;"}
+{"diagnostic": "setter_with_parameters", "code": "class A { set x(a, b) {} }"}
+{"diagnostic": "setter_with_parameters", "code": "class A { set x() {} }"}
+{"diagnostic": "setter_with_rest_parameter", "code": "class A { set x(...a) {} }"}
+{"diagnostic": "setter_with_initializer", "code": "class A { set x(a = 1) {} }"}
+{"diagnostic": "getter_parameters", "code": "class A { get x(a) { return 1 } }"}
+{"diagnostic": "getter_parameters", "code": "interface I { get x(a): 1 }"}
+{"diagnostic": "setter_with_optional_parameter", "code": "class A { set x(a?) {} }"}
+{"diagnostic": "variable_declarator_definite", "code": "let a!: number = 1;"}
+{"diagnostic": "variable_declarator_definite", "code": "class A { a!: number = 1; }"}
+{"diagnostic": "variable_declarator_definite_type_assertion", "code": "let a!;"}
+{"diagnostic": "variable_declarator_definite_type_assertion", "code": "class A { a!; }"}
+{"diagnostic": "variable_declarator_definite_type_assertion", "code": "for (let a! of b) {}"}
+{"diagnostic": "invalid_assignment_target_default_value_operator", "code": "[a += 1] = b;"}
+{"diagnostic": "invalid_assignment_target_default_value_operator", "code": "({ a: b += 1 } = c);"}
+{"diagnostic": "invalid_rest_assignment_target", "code": "({...[a]} = b);"}
+{"diagnostic": "invalid_rest_assignment_target", "code": "({...a.b = 1} = c);"}
+{"diagnostic": "expect_switch_clause", "code": "switch (a) { x(); }"}
+{"diagnostic": "unexpected_optional_declaration", "code": "let a?: number;"}
+{"diagnostic": "unexpected_optional_declaration", "code": "export {}; var b?;"}
+{"diagnostic": "unexpected_optional_declaration", "code": "for (let a? of b) {}"}
+{"diagnostic": "identifier_expected_after_question_dot", "code": "a?.;"}
+{"diagnostic": "identifier_expected_after_question_dot", "code": "a?.+1;"}
+{"diagnostic": "jsx_attribute_value_empty_expression", "code": "const a = <a b={} />;", "path": "x.tsx"}
+{"diagnostic": "escaped_jsx_identifier", "code": "const a = <\\u0061 />;", "path": "x.tsx"}
+{"diagnostic": "import_attribute_value_must_be_string_literal", "code": "import a from 'b' with { type: 1 };"}
+{"diagnostic": "duplicate_import_attribute_key", "code": "import a from 'b' with { type: 'json', type: 'json' };"}
+{"diagnostic": "default_import_not_allowed_in_defer", "code": "import defer a from 'b';"}
+{"diagnostic": "named_import_not_allowed_in_defer", "code": "import defer { a } from 'b';"}
+{"diagnostic": "only_default_import_allowed_in_source_phase", "code": "import source { a } from 'b';"}
+{"diagnostic": "ts_import_type_options_invalid_key", "code": "type T = import('a', { with: { [a]: 'b' } });"}
+{"diagnostic": "ts_import_type_options_no_spread", "code": "type T = import('a', { with: { ...a } });"}
+{"diagnostic": "jsx_type_assertion_in_mts_cts", "code": "const a = <T>b;", "path": "x.cts"}
+{"diagnostic": "jsx_type_assertion_in_mts_cts", "code": "const a = <T>b;", "path": "x.mts"}
+{"diagnostic": "jsx_type_parameter_in_mts_cts", "code": "const f = <T>(x: T) => x;", "path": "x.mts"}
+{"diagnostic": "jsx_type_parameter_in_mts_cts", "code": "const f = <T>(x: T) => x;", "path": "x.cts"}
+{"diagnostic": "reserved_keyword", "code": "class let {}"}
+{"diagnostic": "reserved_keyword", "code": "class A { @public foo() {} }"}
+{"diagnostic": "modifier_cannot_be_used_here", "code": "abstract const x = 1;"}
+{"diagnostic": "modifier_cannot_be_used_here", "code": "abstract enum E {}"}
+{"diagnostic": "modifier_cannot_be_used_here", "code": "abstract type T = 1;"}
+{"diagnostic": "cannot_appear_on_a_parameter", "code": "class A { constructor(abstract a) {} }"}
+{"diagnostic": "cannot_appear_on_a_parameter", "code": "class A { m(readonly a) {} }"}
+{"diagnostic": "cannot_appear_on_a_parameter", "code": "function f(private a) {}"}
+{"diagnostic": "cannot_appear_on_a_parameter", "code": "interface I { new (public a): I }"}
+{"diagnostic": "cannot_appear_on_a_parameter", "code": "type T = (public a) => void;"}
+{"diagnostic": "trailing_comma_not_allowed", "code": "new A<string,>();"}
+{"diagnostic": "trailing_comma_not_allowed", "code": "f<T,>();"}
+{"diagnostic": "trailing_comma_not_allowed", "code": "let x: A<B,>;"}
+{"diagnostic": "illegal_abstract_modifier", "code": "class A { abstract constructor(); }"}
+{"diagnostic": "unexpected_trailing_comma", "code": "(a,);"}
+{"diagnostic": "unexpected_trailing_comma", "code": "interface I { [a: string,]: number }"}
+{"diagnostic": "unexpected_end", "code": "x; #"}
+{"diagnostic": "decorator_arguments_outside_parentheses", "unreachable": "only checked in JavaScript files"}
+{"diagnostic": "module_code", "unreachable": "only checked in JavaScript files"}
+{"diagnostic": "return_statement_only_in_function_body", "unreachable": "the linter lets `return` stand outside of functions"}
+{"diagnostic": "unexpected_token", "code": "interface I { []; }"}
+{"diagnostic": "unexpected_token", "code": "interface I { []: number }"}
+{"diagnostic": "invalid_lhs_assignment", "code": "a<b> = 1;"}
+{"diagnostic": "constructor_accessor", "code": "class A { accessor 'constructor'; }"}
+{"diagnostic": "definite_assignment_assertion_not_permitted", "code": "class A { static accessor a!: number; }"}
+{"diagnostic": "ts_property_or_signature_expected", "code": "interface I { public get x(): number }"}
+{"diagnostic": "ts_property_or_signature_expected", "code": "type T = { readonly set x(v) };"}
+{"diagnostic": "invalid_identifier_in_using_declaration", "code": "using x = y, {a} = z;"}
+{"diagnostic": "invalid_identifier_in_using_declaration", "code": "{ await using x = y, [a] = z; }"}
+{"diagnostic": "await_using_declarations_not_allowed_in_ambient_contexts", "code": "declare namespace N { await using a = b; }"}
+{"diagnostic": "unexpected_private_identifier", "code": "x = 1 + #a in b;"}
+{"diagnostic": "modifier_already_seen", "code": "class A { readonly readonly x; }"}
+{"diagnostic": "class_implements", "code": "class A implements this {}"}
+{"diagnostic": "class_implements", "code": "class A implements null {}"}
+{"diagnostic": "accessor_cannot_have_this_parameter", "code": "interface I { get x(this): 1 }"}
+{"diagnostic": "accessor_cannot_have_this_parameter", "code": "type T = { set x(this) };"}
+{"diagnostic": "modifiers_cannot_appear_here", "code": "class A { public static {} }"}
+{"diagnostic": "modifiers_cannot_appear_here", "code": "class A { declare static {} }"}
+{"diagnostic": "expect_function_body", "code": "const o = { m() };"}
+{"diagnostic": "expect_function_body", "code": "x = { get a() };"}
+{"diagnostic": "identifier_expected_jsx_no_hyphen", "code": "const a = <a.b-c />;", "path": "x.tsx"}
+{"diagnostic": "import_attribute_cannot_be_readonly", "code": "declare module 'a' with { readonly type: 'json' }"}
+{"diagnostic": "invalid_ts_import_attribute_key", "code": "declare module 'a' with { 'resolution-mode': 'import' }"}
+{"diagnostic": "ts_import_attribute_value_must_be_string_literal", "code": "declare module 'a' with { type: `json` }"}
+{"diagnostic": "ts_import_type_options_expected_with", "code": "type T = import('a', { x: {} });"}
+{"diagnostic": "modifier_cannot_be_used_in_ambient_context", "code": "class A { override declare x; }"}
+{"diagnostic": "import_requires_a_specifier", "code": "import();"}
+{"diagnostic": "cannot_appear_on_class_elements", "code": "class A { export x; }"}
+{"diagnostic": "unexpected_export", "code": "export import a from 'b';"}
+{"diagnostic": "invalid_let_declaration", "unreachable": "a module reports `let` as a reserved word first"}
+{"diagnostic": "html_comment_in_module", "unreachable": "Oxlint reads a TypeScript file as a module, where the lexer reports an unexpected token"}
+{"diagnostic": "reserved_keyword", "code": "let let = 1;"}
+{"diagnostic": "reserved_keyword", "code": "const let = 1;"}
+{"diagnostic": "reserved_keyword", "code": "let [let] = x;"}
+{"diagnostic": "reserved_keyword", "code": "let [a, let] = x;"}
+{"diagnostic": "reserved_keyword", "code": "class A { static { let await = 1; } }"}
+{"diagnostic": "unexpected_token", "code": "export {}; <!-- x"}
+{"diagnostic": "unexpected_token", "code": "export {};\n--> x"}

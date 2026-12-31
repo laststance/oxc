@@ -2,44 +2,49 @@
  * Runs every ported rule and its original over real repositories, and compares each report with its
  * position, message, fix and suggestions.
  *
- * Usage: node compare-targets.mjs [--target <name>] [--package <npm name>] [--rule <name>] [--shard <k>/<n>]
+ * Usage: node compare-targets.mjs [--target <name>] [--package <npm name>] [--rule <name>] [--shard <k>/<n>] [--types only|no]
+ *
+ * Rules that read types only run on a target with a `tsconfig.json`. Both linters read the same
+ * folder: with its packages if somebody installed them, and with the same unresolved types if not.
+ * `outside` counts files that no `tsconfig.json` includes, which the original refuses.
+ * With `--folder <path>` it reads that git folder instead of the copies, as `early-errors.mjs` asks.
  *
  * It reads the copies that `clone-targets.mjs` made in `out/targets/`. Some of them are private code,
  * so it prints counts and rule names only. Every difference is in `out/target-differences/`, which
  * git ignores.
  */
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { availableParallelism } from "node:os";
-import { join, relative } from "node:path";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { availableParallelism, tmpdir } from "node:os";
+import { basename, join, relative } from "node:path";
 import { parseArgs } from "node:util";
 import { Worker, isMainThread, parentPort, workerData } from "node:worker_threads";
 import { NEEDS_ESLINT_9, realEnd } from "./lint-original.mjs";
 import { loadRules } from "./original-rules.mjs";
 import { PLUGIN_NAMES } from "./runner-case.mjs";
-import { filesOf, prefixOf } from "./target-files.mjs";
+import { filesOf, needsTypes, prefixOf } from "./target-files.mjs";
 
 const ROOT = import.meta.dirname;
-const RULES = join(ROOT, "../../crates/oxc_linter/src/eslint_parity/rules");
 /** Files per run. All reports of one run have to fit in a string. */
 const BATCH = 250;
+/** Threads of the original with types. Each one holds the whole TypeScript program. */
+const TYPED_SHARES = 3;
 
-/** Rules that have a port here. A rule of upstream Oxlint is not meant to be equal. */
-async function portedRules(name, plugin) {
+/**
+ * Rules that have a port here. A rule of upstream Oxlint is not meant to be equal.
+ *
+ * @param typed - Whether to give the rules that read types, or the others.
+ */
+async function portedRules(name, plugin, typed) {
   const { rules } = await loadRules(name);
-  return Object.keys(rules).filter((rule) => {
-    // `--type-aware` runs these, which needs the project's installed packages
-    if (rules[rule].meta?.docs?.requiresTypeChecking) return false;
-    const file = join(RULES, plugin, rule.replaceAll(/[-/]/g, "_"));
-    return existsSync(`${file}.rs`) || existsSync(join(file, "mod.rs"));
-  });
+  return Object.keys(rules).filter((rule) => needsTypes(plugin, rule) === typed);
 }
 
 /** ESLint does not know `oxlint-` comments. The runner changes them the same way, so both read one text. */
 const readTarget = (file) => readFileSync(file, "utf8").replace(/oxlint-(?=disable|enable)/g, "oxlint_");
 
 /** Lints a share of the files with the original. Runs in a worker thread. */
-async function runOriginalShare({ name, rules, files, folder, share, shares }) {
+async function runOriginalShare({ name, rules, typed, files, folder, share, shares }) {
   const { Linter } = await import(NEEDS_ESLINT_9.has(name) ? "eslint-9" : "eslint");
   const typescriptParser = await import("@typescript-eslint/parser");
   const { plugin } = await loadRules(name);
@@ -59,7 +64,10 @@ async function runOriginalShare({ name, rules, files, folder, share, shares }) {
   }, {
     files: ["**/*.cjs"],
     languageOptions: { sourceType: "commonjs" },
-  }];
+  }, ...(typed ? [{
+    files: ["**/*.*"],
+    languageOptions: { parser: typescriptParser, parserOptions: { projectService: true, tsconfigRootDir: folder } },
+  }] : [])];
   const all = configFor(rules);
   const linter = new Linter({ cwd: folder });
   for (let index = share; index < files.length; index += shares) {
@@ -100,11 +108,11 @@ async function runOriginalShare({ name, rules, files, folder, share, shares }) {
   }
 }
 
-async function runOriginal(name, rules, files, folder) {
+async function runOriginal({ name, rules, typed }, files, folder) {
   const results = [];
-  const shares = Math.max(1, Math.min(Number(process.env.ESLINT_PARITY_THREADS ?? availableParallelism() / 2), Math.ceil(files.length / 40)));
+  const shares = Math.max(1, Math.min(Number(process.env.ESLINT_PARITY_THREADS ?? (typed ? TYPED_SHARES : availableParallelism() / 2)), Math.ceil(files.length / 40)));
   await Promise.all(Array.from({ length: shares }, (_, share) => new Promise((done, fail) => {
-    const worker = new Worker(import.meta.filename, { workerData: { name, rules, files, folder, share, shares }, resourceLimits: { maxOldGenerationSizeMb: 8192 } });
+    const worker = new Worker(import.meta.filename, { workerData: { name, rules, typed, files, folder, share, shares }, resourceLimits: { maxOldGenerationSizeMb: 8192 } });
     worker.on("message", (result) => (results[result.index] = result));
     worker.on("error", fail);
     worker.on("exit", done);
@@ -112,14 +120,14 @@ async function runOriginal(name, rules, files, folder) {
   return results;
 }
 
-function runPort(plugin, rules, files, folder) {
+function runPort({ plugin, rules, typed }, files, folder) {
   const config = join(ROOT, "out", `target-config-${process.pid}.json`);
   const configName = PLUGIN_NAMES[plugin] ?? plugin;
   writeFileSync(config, JSON.stringify({
     plugins: [configName], categories: {}, options: { eslintParity: true },
     rules: Object.fromEntries(rules.map((rule) => [`${configName}/${rule}`, "error"])),
   }));
-  const run = spawnSync(join(ROOT, "../../target/debug/eslint_parity_files"), [config, folder], { input: files.join("\n"), encoding: "utf8", maxBuffer: 1 << 30 });
+  const run = spawnSync(join(ROOT, "../../target/debug/eslint_parity_files"), [config, folder, ...(typed ? ["--types"] : [])], { input: files.join("\n"), encoding: "utf8", maxBuffer: 1 << 30 });
   if (run.status !== 0) throw new Error(`eslint_parity_files failed: ${run.stderr}`);
   return run.stdout.trimEnd().split("\n").map((line) => JSON.parse(line));
 }
@@ -136,13 +144,29 @@ function normalize({ message, start, end, text }, source, toOffset) {
   return `${message ?? ""}|${from}-${to}|${text}`;
 }
 
+/**
+ * Writes the types in a message in one form.
+ *
+ * TypeScript 6 and 7 name the parts of a union, and some properties of an object, in another order. They
+ * also cut a long type off at another place. So this sorts the words of such a type, and leaves out one
+ * that is long or cut.
+ */
+function normalizeTypes(message) {
+  const LONGEST = 140;
+  return message.replace(/`([^`]*)`|(?<=type )'(.*)'(?= )/g, (quoted, inBackticks, inQuotes) => {
+    const type = inBackticks ?? inQuotes;
+    if (type.length > LONGEST || type.includes("...")) return "<long type>";
+    return /\{ | \| /.test(type) ? type.split(/[^\w$".-]+/).sort().join(" ") : quoted;
+  });
+}
+
 function describe(report, source, toOffset) {
   const end = report.endLine ? `-${report.endLine}:${report.endColumn}` : "";
   return {
     rule: report.rule,
     start: `${report.line}:${report.column}`,
     end,
-    rest: JSON.stringify([report.message, report.fix && normalize({ ...report.fix, message: undefined }, source, toOffset), report.suggestions.map((edit) => normalize(edit, source, toOffset))]),
+    rest: JSON.stringify([normalizeTypes(report.message), report.fix && normalize({ ...report.fix, message: undefined }, source, toOffset), report.suggestions.map((edit) => normalize(edit, source, toOffset))]),
   };
 }
 
@@ -173,34 +197,52 @@ function compareFile(file, folder, want, got) {
 }
 
 async function main() {
-  const { values: only } = parseArgs({ options: { target: { type: "string" }, package: { type: "string" }, rule: { type: "string" }, shard: { type: "string", default: "0/1" } } });
+  const { values: only } = parseArgs({ options: { target: { type: "string" }, package: { type: "string" }, rule: { type: "string" }, shard: { type: "string", default: "0/1" }, types: { type: "string" }, folder: { type: "string" } } });
   const [shard, shards] = only.shard.split("/").map(Number);
   const originals = JSON.parse(readFileSync(join(ROOT, "originals.json"), "utf8"));
-  const targets = JSON.parse(readFileSync(join(ROOT, "out/targets.json"), "utf8")).filter(({ name }) => !only.target || name === only.target);
+  const targets = only.folder
+    ? [{ name: basename(only.folder), folder: only.folder }]
+    : JSON.parse(readFileSync(join(ROOT, "out/targets.json"), "utf8")).filter(({ name }) => !only.target || name === only.target);
   mkdirSync(join(ROOT, "out/target-differences"), { recursive: true });
   const packages = [];
   for (const [name, { plugin }] of Object.entries(originals)) {
     if (only.package && only.package !== name) continue;
-    const rules = (await portedRules(name, plugin)).filter((rule) => !only.rule || rule === only.rule);
-    if (rules.length > 0) packages.push({ name, plugin, rules });
+    for (const typed of [false, true]) {
+      if (only.types === (typed ? "no" : "only")) continue;
+      const rules = (await portedRules(name, plugin, typed)).filter((rule) => !only.rule || rule === only.rule);
+      if (rules.length > 0) packages.push({ name, plugin, rules, typed });
+    }
   }
   console.log(`${packages.reduce((sum, { rules }) => sum + rules.length, 0)} rules, ${targets.length} targets`);
 
-  const totals = { files: 0, skipped: 0, reports: 0, onlyOneParses: 0, crashes: 0, differences: 0 };
+  // TypeScript looks for packages in all folders above a file. Above `out/` it would find our own.
+  const outside = mkdtempSync(join(realpathSync(tmpdir()), "eslint-parity-targets-"));
+  symlinkSync(join(ROOT, "out/targets"), join(outside, "targets"));
+  process.on("exit", () => rmSync(outside, { recursive: true, force: true }));
+  const totals = { files: 0, skipped: 0, reports: 0, outside: 0, onlyOneParses: 0, crashes: 0, differences: 0 };
   const byRule = {};
-  for (const [position, { name: target, private: isPrivate }] of targets.entries()) {
-    const folder = join(ROOT, "out/targets", target);
+  for (const [position, { name: target, private: isPrivate, folder = join(outside, "targets", target) }] of targets.entries()) {
     const { files: all, skipped } = filesOf(folder);
     const files = all.filter((_, index) => index % shards === shard);
-    const row = { files: files.length, skipped, reports: 0, onlyOneParses: 0, crashes: 0, differences: 0 };
+    const row = { files: files.length, skipped, reports: 0, outside: 0, onlyOneParses: 0, crashes: 0, differences: 0 };
     const found = [];
-    const runs = packages.flatMap((entry) => Array.from({ length: Math.ceil(files.length / BATCH) }, (_, batch) => ({ ...entry, batch: files.slice(batch * BATCH, (batch + 1) * BATCH) })));
-    for (const { name, plugin, rules, batch } of runs) {
-      const [want, got] = [await runOriginal(name, rules, batch, folder), runPort(plugin, rules, batch, folder)];
+    const hasProject = existsSync(join(folder, "tsconfig.json"));
+    const runs = packages.filter(({ typed }) => !typed || hasProject).flatMap((entry) => {
+      // One run of the checker for all files. In parts, it would read the project again each time.
+      const size = entry.typed ? files.length : BATCH;
+      return Array.from({ length: Math.ceil(files.length / size) }, (_, batch) => ({ entry, batch: files.slice(batch * size, (batch + 1) * size) }));
+    });
+    for (const { entry, batch } of runs) {
+      const { name } = entry;
+      const [want, got] = [await runOriginal(entry, batch, folder), runPort(entry, batch, folder)];
       // An old binary does not know a new rule and then lints nothing, which looks like a parse error
       const refused = got.find(({ config }) => config);
       if (refused) throw new Error(`Oxlint refuses the config of ${name}, build \`eslint_parity_files\` again: ${refused.config}`);
       batch.forEach((file, index) => {
+        if (/was not found by the project service/.test(want[index].fatal ?? "")) {
+          row.outside++;
+          return;
+        }
         if (got[index].panic !== undefined) {
           row.differences++;
           found.push({ package: name, file: relative(folder, file), panic: got[index].panic });
@@ -227,7 +269,8 @@ async function main() {
     }
     writeFileSync(join(ROOT, "out/target-differences", `${target}.json`), JSON.stringify(found, null, 1));
     for (const key of Object.keys(totals)) totals[key] += row[key];
-    console.log(`${(isPrivate ? `private ${position + 1}` : target).padEnd(40)} ${Object.entries(row).map(([key, value]) => `${key} ${value}`).join("  ")}`);
+    const packagesOf = !hasProject ? "no tsconfig" : existsSync(join(folder, "node_modules")) ? "packages installed" : "packages missing";
+    console.log(`${(isPrivate ? `private ${position + 1}` : target).padEnd(40)} ${packagesOf.padEnd(18)}  ${Object.entries(row).map(([key, value]) => `${key} ${value}`).join("  ")}`);
   }
   console.log(`total ${Object.entries(totals).map(([key, value]) => `${key} ${value}`).join("  ")}`);
   for (const [rule, count] of Object.entries(byRule).sort(([, a], [, b]) => b - a)) console.log(`  ${rule}: ${count}`);

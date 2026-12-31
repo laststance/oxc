@@ -1,0 +1,38 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+1:18-1:27 Unexpected use of undefined.
+1:3-1:12 Unexpected use of undefined.
+1:10-1:19 Unexpected use of undefined.
+1:6-1:15 Unexpected use of undefined.
+1:8-1:17 Unexpected use of undefined.
+1:9-1:18 Unexpected use of undefined.
+1:13-1:22 Unexpected use of undefined.
+1:11-1:20 Unexpected use of undefined.
+1:5-1:14 Unexpected use of undefined.
+1:16-1:25 Unexpected use of undefined.
+1:7-1:16 Unexpected use of undefined.
+1:9-1:18 Unexpected use of undefined.
+1:5-1:14 Unexpected use of undefined.
+1:3-1:12 Unexpected use of undefined.
+1:10-1:19 Unexpected use of undefined.
+1:8-1:17 Unexpected use of undefined.
+1:1-1:10 Unexpected use of undefined.
+1:11-1:20 Unexpected use of undefined.
+1:4-1:13 Unexpected use of undefined.
+1:1-1:10 Unexpected use of undefined.
+1:14-1:23 Unexpected use of undefined.
+1:24-1:33 Unexpected use of undefined.
+1:20-1:29 Unexpected use of undefined.
+1:15-1:24 Unexpected use of undefined.
+1:5-1:14 Unexpected use of undefined.
+1:23-1:32 Unexpected use of undefined.
+1:12-1:21 Unexpected use of undefined.
+1:16-1:25 Unexpected use of undefined.
+1:1-1:10 Unexpected use of undefined.
+1:1-1:10 Unexpected use of undefined.
+1:12-1:21 Unexpected use of undefined.
+1:5-1:14 Unexpected use of undefined.
+1:16-1:25 Unexpected use of undefined.
+1:14-1:23 Unexpected use of undefined.
+1:20-1:29 Unexpected use of undefined.
