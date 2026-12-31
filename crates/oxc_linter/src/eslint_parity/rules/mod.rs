@@ -860,6 +860,7 @@ pub(crate) mod typescript {
     pub mod no_invalid_this;
     pub mod no_invalid_void_type;
     pub mod no_loop_func;
+    pub mod no_loss_of_precision;
     pub mod no_magic_numbers;
     pub mod no_meaningless_void_operator;
     pub mod no_misleading_return_type;
