@@ -85,14 +85,13 @@ impl<'c> SourceCode<'c> {
 
     /// Span of the `#!` line, which ESLint counts as a comment and Oxc does not.
     pub fn hashbang(&self) -> Option<Span> {
-        let text = self.text.strip_prefix('\u{feff}').unwrap_or(self.text);
-        if !text.starts_with("#!") {
+        // Oxc does not parse a file with a byte order mark in front of it
+        if !self.text.starts_with("#!") {
             return None;
         }
-        let start = self.text.len() - text.len();
-        let length = text.find(is_line_break).unwrap_or(text.len());
+        let length = self.text.find(is_line_break).unwrap_or(self.text.len());
         #[expect(clippy::cast_possible_truncation, reason = "files are under 4 GiB")]
-        Some(Span::new(start as u32, (start + length) as u32))
+        Some(Span::sized(0, length as u32))
     }
 
     /// Spans of all comments, and of the `#!` line. ESLint's `getAllComments` returns both.
@@ -232,12 +231,11 @@ impl<'c> SourceCode<'c> {
     pub fn is_space_between(&self, start: u32, end: u32) -> bool {
         let mut at = start;
         while at < end {
-            let Some(next) = self.token_or_comment_after(at) else { return at < end };
-            let next_start = next.start.min(end);
-            if self.text[at as usize..next_start as usize].contains(is_whitespace) {
-                return true;
+            match self.token_or_comment_after(at) {
+                Some(next) if next.start == at => at = next.end,
+                // Nothing starts here, so this is a space
+                _ => return true,
             }
-            at = next.end.max(at + 1);
         }
         false
     }
@@ -324,11 +322,7 @@ impl<'c> SourceCode<'c> {
     pub fn lines(&self) -> impl Iterator<Item = (u32, &'c str)> {
         (0..self.line_count()).map(|line| {
             let span = self.line_span(line);
-            let text = self.text_of(span);
-            match text.strip_prefix('\u{feff}') {
-                Some(stripped) if line == 0 => (span.start + 3, stripped),
-                _ => (span.start, text),
-            }
+            (span.start, self.text_of(span))
         })
     }
 
@@ -351,7 +345,7 @@ fn bytes_of_units(chars: impl Iterator<Item = char>, units: usize) -> u32 {
             break;
         }
         left = left.saturating_sub(char.len_utf16());
-        bytes += if char.is_ascii() { 1 } else { char.len_utf8() };
+        bytes += char.len_utf8();
     }
     #[expect(clippy::cast_possible_truncation, reason = "files are under 4 GiB")]
     {

@@ -9,10 +9,14 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 2:11-2:45 Multiple exports of name 'Bar'.
 3:25-3:28 Multiple exports of name 'Bar'.
 3:30-3:36 Multiple exports of name 'MyEnum'.
+1:39-1:40 Multiple exports of name 'a'.
+1:62-1:63 Multiple exports of name 'a'.
 2:37-2:40 Multiple exports of name 'Foo'.
 3:25-3:28 Multiple exports of name 'Foo'.
 2:47-2:48 Multiple exports of name 'x'.
 3:66-3:67 Multiple exports of name 'x'.
+1:1-1:26 Multiple default exports.
+1:27-1:56 Multiple default exports.
 2:21-2:28 Multiple default exports.
 3:9-3:26 Multiple default exports.
 4:36-4:50 Multiple exports of name 'Foo:type:Bar'.
@@ -69,6 +73,8 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 3:24-3:31 Multiple exports of name 'missing'.
 4:32-4:41 Multiple default exports.
 5:29-5:36 Multiple default exports.
+1:1-1:24 Multiple default exports.
+1:25-1:48 Multiple default exports.
 1:19-1:22 Multiple exports of name 'foo'.
 1:26-1:54 Multiple exports of name 'foo'.
 2:13-2:59 Multiple exports of name 'E'.
@@ -87,6 +93,8 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 3:27-3:28 Multiple exports of name 'C'.
 2:26-2:29 Multiple exports of name 'Foo'.
 3:30-3:33 Multiple exports of name 'Foo'.
+1:36-1:37 Multiple exports of name 'a'.
+1:54-1:55 Multiple exports of name 'a'.
 2:11-2:67 Multiple exports of name 'Options'.
 3:24-3:31 Multiple exports of name 'Options'.
 7:26-7:33 Multiple default exports.
@@ -124,6 +132,8 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 3:27-3:28 Multiple exports of name 'I'.
 4:36-4:46 Multiple exports of name 'type:Foo'.
 5:33-5:43 Multiple exports of name 'type:Foo'.
+1:35-1:36 Multiple exports of name 'a'.
+1:52-1:53 Multiple exports of name 'a'.
 4:36-4:52 Multiple exports of name 'type:value:Foo'.
 5:33-5:49 Multiple exports of name 'type:value:Foo'.
 2:11-2:59 Multiple exports of name 'CycleType'.
@@ -190,6 +200,8 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 3:29-3:38 Multiple exports of name 'TypeFirst'.
 4:36-4:46 Multiple exports of name 'type:Foo'.
 5:33-5:43 Multiple exports of name 'type:Foo'.
+8:41-8:44 Multiple exports of name 'Foo'.
+9:29-9:32 Multiple exports of name 'Foo'.
 2:29-2:44 Multiple exports of name 'type:type:Foo'.
 3:13-3:52 Multiple exports of name 'type:type:Foo'.
 4:13-4:32 Multiple default exports.
@@ -216,6 +228,8 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 3:13-3:52 Multiple exports of name 'Foo:value:Bar'.
 2:29-2:32 Multiple exports of name 'Foo'.
 3:26-3:29 Multiple exports of name 'Foo'.
+1:35-1:36 Multiple exports of name 'a'.
+1:53-1:54 Multiple exports of name 'a'.
 5:26-5:27 Multiple exports of name 'A'.
 6:30-6:31 Multiple exports of name 'A'.
 2:21-2:22 Multiple exports of name 'A'.
@@ -223,10 +237,15 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:24-1:56 Multiple exports of name 'a'.
 1:70-1:71 Multiple exports of name 'a'.
 1:91-1:109 No named exports found in module './default-export'.
+1:15-1:16 Multiple exports of name 'a'.
+1:37-1:38 Multiple exports of name 'a'.
 2:13-2:47 Multiple exports of name 'MyType'.
 3:25-3:31 Multiple exports of name 'MyType'.
 2:17-2:59 Multiple exports of name 'ValueFirst'.
 3:29-3:39 Multiple exports of name 'ValueFirst'.
+6:24-6:56 Multiple exports of name 'a'.
+6:70-6:71 Multiple exports of name 'a'.
+6:93-6:111 No named exports found in module './default-export'.
 3:20-3:23 Multiple exports of name 'Bar'.
 3:25-3:31 Multiple exports of name 'MyEnum'.
 4:20-4:23 Multiple exports of name 'Bar'.
@@ -243,10 +262,14 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 3:13-3:52 Multiple exports of name 'value:default'.
 1:1-1:18 Multiple default exports.
 1:33-1:40 Multiple default exports.
+1:15-1:16 Multiple exports of name 'a'.
+1:38-1:39 Multiple exports of name 'a'.
 2:11-2:56 Multiple exports of name 'RenamedClass'.
 3:25-3:37 Multiple exports of name 'RenamedClass'.
 2:26-2:27 Multiple exports of name 'A'.
 3:26-3:27 Multiple exports of name 'A'.
+1:1-1:24 Multiple default exports.
+1:38-1:45 Multiple default exports.
 2:17-2:65 Multiple exports of name 'AliasFirst'.
 3:29-3:39 Multiple exports of name 'AliasFirst'.
 4:36-4:52 Multiple exports of name 'value:type:Foo'.
@@ -255,6 +278,8 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:35-1:63 Multiple exports of name 'foo'.
 2:11-2:50 Multiple exports of name 'foo'.
 3:20-3:23 Multiple exports of name 'foo'.
+1:36-1:37 Multiple exports of name 'a'.
+1:53-1:54 Multiple exports of name 'a'.
 2:29-2:43 Multiple exports of name 'Foo:type:Bar'.
 3:13-3:52 Multiple exports of name 'Foo:type:Bar'.
 2:9-2:61 Multiple exports of name 'MyType'.
@@ -266,6 +291,8 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 3:27-3:28 Multiple exports of name 'E'.
 2:41-2:44 Multiple exports of name 'Foo'.
 3:34-3:37 Multiple exports of name 'Foo'.
+1:36-1:37 Multiple exports of name 'a'.
+1:54-1:55 Multiple exports of name 'a'.
 2:17-2:65 Multiple exports of name 'TypeFirst'.
 3:30-3:39 Multiple exports of name 'TypeFirst'.
 2:29-2:44 Multiple exports of name 'Foo:value:Bar'.

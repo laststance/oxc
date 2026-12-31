@@ -112,7 +112,7 @@ impl Rule for MaxLen {
         }
         match second {
             Some(LengthOrOptions::Length(width)) => tab_width = Some(width),
-            Some(LengthOrOptions::Options(second)) if third.is_none() => options = second,
+            Some(LengthOrOptions::Options(second)) => options = second,
             _ => {}
         }
         if let Some(third) = third {
@@ -215,7 +215,7 @@ fn comments_or_containers(ctx: &LintContext, source_code: &SourceCode) -> Vec<Sp
         .map(|comment| {
             let index = containers.partition_point(|container| container.end <= comment.start);
             match containers.get(index) {
-                Some(container) if container.start < comment.start => *container,
+                Some(container) if container.contains_inclusive(comment) => *container,
                 _ => comment,
             }
         })

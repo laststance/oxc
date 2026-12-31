@@ -2,6 +2,7 @@
 source: crates/oxc_linter/src/eslint_parity/tests.rs
 ---
 1:20-1:30 Restricted path exceptions must be glob patterns when `from` contains glob patterns
+1:8-1:13 Unexpected path "./b" imported in restricted zone.
 1:20-1:30 Unexpected path "../two/a" imported in restricted zone. Custom message
 1:15-1:31 Unexpected path "../server/b.js" imported in restricted zone.
 1:15-1:31 Unexpected path "../server/b.js" imported in restricted zone.
@@ -57,5 +58,6 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:94-1:111 Unexpected path "../server/one/a" imported in restricted zone.
 1:164-1:177 Unexpected path "../server/b" imported in restricted zone.
 1:187-1:200 Unexpected path "../server/b" imported in restricted zone.
+1:8-1:13 Unexpected path "./b" imported in restricted zone.
 1:20-1:30 Restricted path exceptions must be descendants of the configured `from` path for that zone.
 1:20-1:33 Unexpected path "../server/b" imported in restricted zone.

@@ -53,30 +53,16 @@ impl ParseError {
 
     fn new(diagnostics: &[OxcDiagnostic], text: &str, is_typescript: bool) -> Self {
         let first = diagnostics.first();
-        let offset = first.and_then(|it| it.labels.first()).map_or(0, LabeledSpan::offset);
-        let offset = (offset as usize).min(text.len());
+        let label = first.and_then(|it| it.labels.first());
+        let offset = (label.map_or(0, LabeledSpan::offset) as usize).min(text.len());
         let message = first.map_or("", |diagnostic| diagnostic.message.as_ref());
-        let early = if is_typescript { None } else { early_return(&text[..offset]) };
-        let (message, offset) = if let Some(offset) = early {
-            ("'return' outside of function".to_string(), offset)
-        } else if message.starts_with("Expected a semicolon") {
-            // The originals name the token that follows
-            let rest = &text[offset..];
-            let offset =
-                offset + rest.len() - rest.trim_start_matches(super::import::is_space).len();
-            if is_typescript {
-                ("';' expected.".to_string(), offset)
-            } else {
-                (format!("Unexpected token {}", token_at(&text[offset..])), offset)
-            }
-        } else if let Some(expected) = message.strip_prefix("Expected `").filter(|_| is_typescript)
-        {
-            let expected = expected.split('`').next().unwrap_or_default();
-            (format!("'{expected}' expected."), offset)
-        } else if message.starts_with("Unexpected token") || message.starts_with("Expected `") {
-            (format!("Unexpected token {}", token_at(&text[offset..])), offset)
+        let (message, offset) = if is_typescript {
+            typescript_error(message, text, offset)
+        } else if let Some(offset) = early_return(&text[..offset]) {
+            (OUTER_RETURN.to_string(), offset)
         } else {
-            (message.to_string(), offset)
+            let end = offset + label.map_or(0, LabeledSpan::len) as usize;
+            espree_error(message, text, offset, end.min(text.len()))
         };
         let before = &text[..offset];
         let line_start = before.rfind('\n').map_or(0, |at| at + 1);
@@ -88,6 +74,96 @@ impl ParseError {
             column: if is_typescript { column } else { column + 1 },
         }
     }
+}
+
+const OUTER_RETURN: &str = "'return' outside of function";
+
+/// Whether the TypeScript parser accepts what this error is about.
+fn is_fine_in_typescript(error: &OxcDiagnostic) -> bool {
+    error.message.starts_with("A 'return' statement can only be used")
+}
+
+/// Goes to the next token.
+fn skip_spaces(text: &str, offset: usize) -> usize {
+    let rest = &text[offset..];
+    offset + rest.len() - rest.trim_start_matches(super::import::is_space).len()
+}
+
+/// Words of TypeScript that ESLint's own parser reads as reserved ones.
+const RESERVED: [&str; 2] = ["enum", "interface"];
+
+/// Message and place that ESLint's own parser has for an error of Oxc. The originals name the token.
+fn espree_error(message: &str, text: &str, offset: usize, end: usize) -> (String, usize) {
+    let unexpected = |offset: usize| {
+        let word = token_at(&text[offset..]);
+        let message = match word {
+            "" => "Unexpected token".to_string(),
+            word if RESERVED.contains(&word) => format!("The keyword '{word}' is reserved"),
+            word => format!("Unexpected token {word}"),
+        };
+        (message, offset)
+    };
+    let offset = if message.starts_with("Expected a semicolon") {
+        skip_spaces(text, offset)
+    } else {
+        offset
+    };
+    if ["Expected a semicolon", "Unexpected token", "Expected `"]
+        .iter()
+        .any(|start| message.starts_with(start))
+    {
+        // `interface A` already fails at the first word
+        let before = text[..offset].trim_end();
+        let word = before.rsplit(|char: char| !char.is_ascii_alphabetic()).next();
+        let word = word.filter(|word| RESERVED.contains(word));
+        return unexpected(word.map_or(offset, |word| before.len() - word.len()));
+    }
+    if message.starts_with("A 'return' statement can only be used") {
+        return (OUTER_RETURN.to_string(), offset);
+    }
+    if message.starts_with("Missing initializer") {
+        return (message.to_string(), end);
+    }
+    if message == "Unterminated string" {
+        return ("Unterminated string constant".to_string(), offset);
+    }
+    if message.starts_with("'import ... =' can only be used") {
+        if text[..offset].trim_end().ends_with("export") {
+            return unexpected(offset);
+        }
+        let sign = text[offset..].find('=').map_or(offset, |at| offset + at);
+        return unexpected(sign);
+    }
+    (message.to_string(), offset)
+}
+
+/// Message and place that TypeScript has for an error of Oxc.
+fn typescript_error(message: &str, text: &str, offset: usize) -> (String, usize) {
+    if message.starts_with("Expected a semicolon") {
+        // It waits for another name in `const a = 1 b`
+        let start = text[..offset].rfind([';', '{', '}', '\n']).map_or(0, |at| at + 1);
+        let statement = text[start..].trim_start();
+        let statement = statement.strip_prefix("export ").unwrap_or(statement);
+        let is_list = ["const ", "let ", "var "].iter().any(|word| statement.starts_with(word));
+        let expected = if is_list { "','" } else { "';'" };
+        return (format!("{expected} expected."), skip_spaces(text, offset));
+    }
+    if let Some(expected) = message.strip_prefix("Expected `") {
+        let expected = expected.split('`').next().unwrap_or_default();
+        return (format!("'{expected}' expected."), offset);
+    }
+    if message == "Unterminated string" {
+        let line = text[offset..].split(['\n', '\r']).next().unwrap_or_default();
+        return ("Unterminated string literal.".to_string(), offset + line.len());
+    }
+    if message.starts_with("Unexpected token") {
+        // It does not take `export` for the start of a statement without a declaration behind it
+        return match text[..offset].trim_end().strip_suffix("export") {
+            Some(before) => ("Declaration or statement expected.".to_string(), before.len()),
+            None => ("Expression expected.".to_string(), offset),
+        };
+    }
+    (message.to_string(), offset)
 }
 
 /// Finds `return` outside of a function in front of another mistake.
@@ -243,6 +319,25 @@ pub struct ParsedModule<'p, 'a> {
     docstyle: &'p [String],
     /// Whether any comment can hold what `no-deprecated` looks for.
     has_deprecation: bool,
+    /// Whether only the lexer can read the file. What the originals ask a parser for is missing then.
+    pub is_broken: bool,
+}
+
+/// How an original reads a file.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Reader {
+    /// The lexer of `eslint-plugin-import-x`, which accepts most mistakes.
+    Lexer,
+    /// ESLint's own parser
+    Espree,
+    TypeScript,
+}
+
+impl Reader {
+    /// The parser that ESLint runs for a file.
+    pub fn parser(is_typescript: bool) -> Self {
+        if is_typescript { Self::TypeScript } else { Self::Espree }
+    }
 }
 
 /// Parses a file and passes its tree on.
@@ -252,10 +347,11 @@ pub struct ParsedModule<'p, 'a> {
 pub fn parse<R>(
     path: &str,
     text: &str,
-    is_typescript: bool,
+    reader: Reader,
     imports: &ImportContext,
     read: impl FnOnce(&ParsedModule) -> R,
 ) -> Result<R, ParseError> {
+    let is_typescript = reader == Reader::TypeScript;
     let source_type = if is_typescript {
         SourceType::from_path(path)
             .ok()
@@ -274,7 +370,14 @@ pub fn parse<R>(
         without_pragma = text.cow_replace("@flow", "@f_ow");
         parsed = Source::from_str(&without_pragma, source_type, &allocator).parse();
     }
-    if !parsed.diagnostics.is_empty() {
+    if is_typescript {
+        parsed.diagnostics.retain(|error| !is_fine_in_typescript(error));
+    }
+    let is_refused = match reader {
+        Reader::Lexer => parsed.fatal_error,
+        Reader::Espree | Reader::TypeScript => !parsed.diagnostics.is_empty(),
+    };
+    if is_refused {
         return Err(ParseError::new(&parsed.diagnostics, text, is_typescript));
     }
     let docstyle = imports.settings.docstyle.as_slice();
@@ -283,7 +386,8 @@ pub fn parse<R>(
         text,
         original: imports.original,
         docstyle,
-        has_deprecation: has_deprecation(text, docstyle),
+        has_deprecation: parsed.diagnostics.is_empty() && has_deprecation(text, docstyle),
+        is_broken: !parsed.diagnostics.is_empty(),
     }))
 }
 
@@ -293,7 +397,12 @@ pub fn has_deprecation(text: &str, docstyle: &[String]) -> bool {
         || (docstyle.iter().any(|style| style == "tomdoc") && text.contains("Deprecated:"))
 }
 
-impl ParsedModule<'_, '_> {
+impl<'p, 'a> ParsedModule<'p, 'a> {
+    /// The tree of the statements that `broken_module.rs` keeps, with the text of the file.
+    pub fn of_broken(&self, text: &'p str) -> Self {
+        Self { text, is_broken: true, has_deprecation: false, ..*self }
+    }
+
     /// Text of a comment without its delimiters.
     fn text_of(&self, comment: &Comment) -> &str {
         comment.content_span().source_text(self.text)
@@ -374,12 +483,15 @@ impl ParsedModule<'_, '_> {
 
     /// Calls a function for each `import()` in the file, in source order.
     pub fn for_each_dynamic_import(&self, call: impl FnMut(&ImportExpression)) {
-        if !self.text.contains("import") {
-            return;
+        if self.text.contains("import") {
+            for_each_import_call(self.program, call);
         }
-        let mut finder = DynamicImports { call };
-        finder.visit_program(self.program);
     }
+}
+
+pub fn for_each_import_call(program: &Program, call: impl FnMut(&ImportExpression)) {
+    let mut finder = DynamicImports { call };
+    finder.visit_program(program);
 }
 
 fn deprecation_in(tags: Vec<DocTag>) -> Option<String> {

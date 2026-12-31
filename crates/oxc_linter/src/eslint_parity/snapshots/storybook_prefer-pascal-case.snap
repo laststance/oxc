@@ -5,6 +5,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:14-1:28 The story should use PascalCase notation: primary
 1:56-1:58 The story should use PascalCase notation: ab
 1:100-1:102 The story should use PascalCase notation: ad
+2:14-2:21 The story should use PascalCase notation: foo_BAR
 3:14-3:21 The story should use PascalCase notation: primary
 3:14-3:21 The story should use PascalCase notation: primary
 1:55-1:57 The story should use PascalCase notation: ab

@@ -59,6 +59,10 @@ impl Rule for NoTabs {
     }
 
     fn run_once(&self, ctx: &LintContext<'_>) {
+        // Most files have no tab, and one search over all of them is cheaper than one per line
+        if !ctx.source_text().contains('\t') {
+            return;
+        }
         for (start, text) in ctx.source_code().lines() {
             let mut at = 0;
             while let Some(found) = text[at..].find('\t') {

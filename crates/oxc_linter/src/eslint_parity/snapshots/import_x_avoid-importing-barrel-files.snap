@@ -12,6 +12,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:19-1:31 The imported module "barrel-pkg" is a barrel file, which leads to importing a module graph of at least 6 modules, which exceeds the maximum allowed size of 5 modules
 1:8-1:21 The imported module "./barrel.js" is a barrel file, which leads to importing a module graph of at least 6 modules, which exceeds the maximum allowed size of 5 modules
 1:8-1:21 The imported module "./barrel.js" is a barrel file, which leads to importing a module graph of at least 6 modules, which exceeds the maximum allowed size of 5 modules
+1:15-1:28 The imported module "./barrel.js" is a barrel file, which leads to importing a module graph of at least 1 modules, which exceeds the maximum allowed size of 0 modules
 1:84-1:91 The imported module "./bar" is a barrel file, which leads to importing a module graph of at least 1 modules, which exceeds the maximum allowed size of 0 modules
 1:19-1:36 The imported module "./dup-barrel.js" is a barrel file, which leads to importing a module graph of at least 6 modules, which exceeds the maximum allowed size of 5 modules
 1:19-1:37 The imported module "./star-barrel.js" is a barrel file, which leads to importing a module graph of at least 6 modules, which exceeds the maximum allowed size of 5 modules

@@ -75,4 +75,5 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:8-1:24 Caution: `index.js` has a default export `_default`. This imports `_default` as `markdownitanchor`. Check if you meant to write `import _default from 'markdown-it-anchor'` instead.
 1:8-1:12 Caution: `assign-fn-named.js` has a default export `fn`. This imports `fn` as `myFn`. Check if you meant to write `import fn from './no-rename-default/assign-fn-named'` instead.
 1:8-1:21 Caution: `fn-get-users-sync.js` has a default export `getUsersSync`. This imports `getUsersSync` as `findUsersSync`. Check if you meant to write `import getUsersSync from './no-rename-default/fn-get-users-sync'` instead.
+1:8-1:13 Caution: `barrel-default-name.js` has a default export `Store`. This imports `Store` as `other`. Check if you meant to write `import Store from './barrel-default-name.js'` instead.
 1:7-1:59 Caution: `assign-class.js` has a default export `User`. This requires `User` as `MyUser`. Check if you meant to write `const User = require('./no-rename-default/assign-class')` instead.

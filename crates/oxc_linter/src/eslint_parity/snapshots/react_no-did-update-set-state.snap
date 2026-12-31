@@ -19,6 +19,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 4:11-4:24 Do not use setState in componentDidUpdate
 4:11-4:24 Do not use setState in componentDidUpdate
 5:13-5:26 Do not use setState in componentDidUpdate
+1:157-1:170 Do not use setState in componentDidUpdate
 5:13-5:26 Do not use setState in componentDidUpdate
 5:13-5:26 Do not use setState in componentDidUpdate
 4:9-4:22 Do not use setState in componentDidUpdate

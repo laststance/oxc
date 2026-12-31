@@ -11,7 +11,7 @@ use crate::{
     context::LintContext,
     eslint_parity::utils::{
         ast_utils::{get_static_property_name, is_property_descriptor},
-        estree_nodes::{is_expression, is_function, parent},
+        estree_nodes::{is_function, parent},
     },
     rule::Rule,
 };
@@ -72,9 +72,7 @@ fn is_setter<'a>(node: &AstNode<'a>, ctx: &LintContext<'a>) -> bool {
                 && method.r#type == MethodDefinitionType::MethodDefinition
                 && method.value.node_id.get() == id
         }
-        AstKind::ObjectProperty(property) if is_expression(&property.value, id) => {
-            is_setter_of_descriptor(around, &property.key, ctx)
-        }
+        AstKind::ObjectProperty(property) => is_setter_of_descriptor(around, &property.key, ctx),
         _ => false,
     }
 }

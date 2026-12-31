@@ -17,6 +17,9 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:31-1:38 'React' must be in scope when using JSX
 1:9-1:16 'React' must be in scope when using JSX
 1:36-1:43 'Foo' must be in scope when using JSX
+3:27-3:30 'React' must be in scope when using JSX
+3:84-3:89 'React' must be in scope when using JSX
+3:187-3:190 'React' must be in scope when using JSX
 1:31-1:38 'React' must be in scope when using JSX
 1:9-1:16 'React' must be in scope when using JSX
 1:36-1:43 'Foo' must be in scope when using JSX

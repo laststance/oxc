@@ -12,6 +12,7 @@ use oxc_type_aware::{
     TypeServices,
     ast::{CheckFlags, Kind as TsKind, ModifierFlags, Node, Symbol, SymbolFlags},
     checker::{Checker, LiteralValue, ObjectFlags, Type, TypeFlags},
+    compiler::Program,
     core::P,
 };
 
@@ -502,7 +503,8 @@ impl Check<'_, '_> {
             let mut is_narrower = |narrow: P<Type>, wide: P<Type>| {
                 checker.is_type_assignable_to_exported(narrow, wide)
                     && !checker.is_type_assignable_to_exported(wide, narrow)
-                    && Shapes::new(checker, self.container).compare_objects(narrow, wide, 0)
+                    && Shapes::new(checker, self.types.program, self.container)
+                        .compare_objects(narrow, wide, 0)
             };
             let is_overridden = if is_union {
                 objects.iter().enumerate().any(|(other, parts)| {
@@ -668,6 +670,7 @@ fn should_skip_intersection(checker: &mut Checker, types: &[P<Type>]) -> bool {
 /// Compares two object types property by property.
 struct Shapes<'c> {
     checker: &'c mut Checker,
+    program: &'static Program,
     container: Container,
     /// Pairs that are equal as far as the comparison went.
     seen: Vec<(P<Type>, P<Type>)>,
@@ -675,8 +678,8 @@ struct Shapes<'c> {
 }
 
 impl<'c> Shapes<'c> {
-    fn new(checker: &'c mut Checker, container: Container) -> Self {
-        Self { checker, container, seen: vec![], pairs: 0 }
+    fn new(checker: &'c mut Checker, program: &'static Program, container: Container) -> Self {
+        Self { checker, program, container, seen: vec![], pairs: 0 }
     }
 
     fn compare_types(&mut self, narrow: P<Type>, wide: P<Type>, depth: usize) -> bool {
@@ -792,8 +795,8 @@ impl<'c> Shapes<'c> {
             if is_write_only_or_hidden(*property)
                 || is_write_only_or_hidden(other)
                 || is_optional(*property) != is_optional(other)
-                || is_readonly(self.checker, narrow, *property)
-                    != is_readonly(self.checker, wide, other)
+                || is_readonly(self.checker, self.program, narrow, *property)
+                    != is_readonly(self.checker, self.program, wide, other)
             {
                 return false;
             }
@@ -869,7 +872,7 @@ fn is_write_only_or_hidden(property: P<Symbol>) -> bool {
         })
 }
 
-fn is_readonly(checker: &mut Checker, ty: P<Type>, property: P<Symbol>) -> bool {
+fn is_readonly(checker: &mut Checker, program: &Program, ty: P<Type>, property: P<Symbol>) -> bool {
     let flags = property.check_flags();
     let is_marked = flags.intersects(CheckFlags::Readonly);
     if flags.intersects(CheckFlags::Mapped) {
@@ -881,7 +884,7 @@ fn is_readonly(checker: &mut Checker, ty: P<Type>, property: P<Symbol>) -> bool 
                 declaration.modifier_flags().intersects(ModifierFlags::Readonly)
             });
     }
-    is_property_readonly_in_type(checker, ty, property)
+    is_property_readonly_in_type(checker, program, ty, property)
 }
 
 #[test]

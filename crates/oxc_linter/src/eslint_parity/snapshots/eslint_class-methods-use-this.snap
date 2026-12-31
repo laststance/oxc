@@ -23,6 +23,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 3:5-3:25 Expected 'this' to be used by class setter 'setter'.
 6:7-6:13 Expected 'this' to be used by class method 'method'.
 3:5-3:19 Expected 'this' to be used by class method 'method'.
+1:11-1:12 Expected 'this' to be used by class method 'b'.
 3:3-3:6 Expected 'this' to be used by class method 'foo'.
 3:5-3:24 Expected 'this' to be used by class setter 'setter'.
 3:5-3:25 Expected 'this' to be used by class setter 'setter'.
@@ -60,6 +61,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 3:5-3:25 Expected 'this' to be used by class method 'property'.
 3:5-3:16 Expected 'this' to be used by class private getter #getter.
 3:5-3:23 Expected 'this' to be used by class setter 'setter'.
+1:46-1:47 Expected 'this' to be used by class method 'n'.
 1:43-1:44 Expected 'this' to be used by class method 'a'.
 1:50-1:59 Expected 'this' to be used by class method 'b'.
 1:65-1:76 Expected 'this' to be used by class method 'c'.
@@ -83,6 +85,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:11-1:25 Expected 'this' to be used by class method 'foo'.
 3:5-3:24 Expected 'this' to be used by class getter 'getter'.
 3:5-3:23 Expected 'this' to be used by class getter 'getter'.
+1:11-1:12 Expected 'this' to be used by class method 'b'.
 1:24-1:25 Expected 'this' to be used by class method 'a'.
 1:31-1:33 Expected 'this' to be used by class private method #b.
 1:39-1:43 Expected 'this' to be used by class method 'c'.
@@ -126,6 +129,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:317-1:325 Expected 'this' to be used by class method.
 1:368-1:376 Expected 'this' to be used by class method.
 1:386-1:394 Expected 'this' to be used by class method 'override'.
+1:11-1:12 Expected 'this' to be used by class method 'b'.
 1:11-1:14 Expected 'this' to be used by class method 'foo'.
 1:11-1:19 Expected 'this' to be used by class private setter #foo.
 3:5-3:16 Expected 'this' to be used by class private setter #setter.

@@ -1,6 +1,9 @@
 ---
 source: crates/oxc_linter/src/eslint_parity/tests.rs
 ---
+1:25-1:48 'A' import is restricted from being used by a pattern.
+1:49-1:67 'a' import is restricted from being used by a pattern.
+1:49-1:67 'a' import is restricted from being used by a pattern.
 1:10-1:13 'Bar' import from 'import-foo' is restricted. Please use Bar and Baz from /import-bar/baz/ instead.
 1:15-1:23 'Baz' import from 'import-foo' is restricted. Please use Bar and Baz from /import-bar/baz/ instead.
 1:10-1:13 'Bar' import from 'import-foo' is restricted. Please use Bar and Baz from /import-bar/baz/ instead.
@@ -17,6 +20,10 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:114-1:120 'D' import from 'x/w' is restricted from being used by a pattern. m
 1:1-1:31 'import1' import is restricted from being used.
 1:1-1:27 'import1' import is restricted from being used.
+1:49-1:67 'a' import is restricted from being used by a pattern.
+1:49-1:67 'a' import is restricted from being used by a pattern.
+1:29-1:59 'a' import is restricted from being used by a pattern.
+1:60-1:79 'a' import is restricted from being used by a pattern.
 1:1-1:80 '@typescript-eslint/utils/dist/ts-eslint' import is restricted from being used by a pattern.
 1:1-1:43 'import1/private/foo' import is restricted from being used by a pattern. usage of import1 private modules not allowed.
 1:8-1:9 'default' import from 'foo' is restricted because only 'b' is allowed.
@@ -82,5 +89,13 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:60-1:61 * import is invalid because only 'c', 'a', and 'b' from 'x/w' are allowed.
 1:1-1:39 'import1/private/foo' import is restricted from being used by a pattern. usage of import1 private modules not allowed.
 1:1-1:39 'import1/private/foo' import is restricted from being used by a pattern.
+1:49-1:67 'a' import is restricted from being used by a pattern.
+1:49-1:67 'a' import is restricted from being used by a pattern.
+1:68-1:86 'A' import is restricted from being used by a pattern.
+1:68-1:86 'A' import is restricted from being used by a pattern.
 1:1-1:36 'import-foo' import is restricted from being used. Please use import-bar instead.
+1:1-1:24 'a' import is restricted from being used by a pattern.
+1:49-1:67 'a' import is restricted from being used by a pattern.
+1:68-1:86 'A' import is restricted from being used by a pattern.
+1:68-1:86 'A' import is restricted from being used by a pattern.
 1:1-1:27 'import1' import is restricted from being used.

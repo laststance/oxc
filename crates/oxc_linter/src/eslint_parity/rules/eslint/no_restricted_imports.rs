@@ -55,9 +55,6 @@ impl Rule for NoRestrictedImports {
     }
 
     fn run<'a>(&self, node: &AstNode<'a>, ctx: &LintContext<'a>) {
-        if self.0.is_empty() {
-            return;
-        }
         let mut used = match node.kind() {
             AstKind::ImportDeclaration(import) => ModuleUse::of_import(import),
             AstKind::ExportFromDeclaration(export) => ModuleUse::of_export(export),

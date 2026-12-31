@@ -1,15 +1,16 @@
 use std::{
     ffi::OsStr,
     path::{Path, PathBuf},
-    sync::{Arc, Mutex},
+    sync::{Arc, Mutex, mpsc},
     thread::JoinHandle,
 };
 
+use rayon::prelude::*;
 use rustc_hash::FxHashMap;
 
 use oxc_allocator::Allocator;
 use oxc_ast::ast::Program;
-use oxc_diagnostics::{DiagnosticSender, DiagnosticService, OxcDiagnostic};
+use oxc_diagnostics::{DiagnosticSender, DiagnosticService, Error, OxcDiagnostic};
 use oxc_parser::{ParseOptions, Source, config::RuntimeParserConfig};
 use oxc_semantic::SemanticBuilder;
 use oxc_span::{SourceType, Span};
@@ -23,6 +24,8 @@ use crate::{
     module_record::ModuleRecord,
     suppression::DiffManager,
 };
+
+const BYTE_ORDER_MARK: char = '\u{feff}';
 
 /// Runs the rules that read TypeScript types.
 ///
@@ -41,7 +44,8 @@ pub struct TypeAwareOutput {
 
 /// A run that [`TypeAwareLinter::start`] started.
 pub struct TypeAwareRun {
-    thread: JoinHandle<Result<TypeAwareOutput, String>>,
+    thread: JoinHandle<()>,
+    output: mpsc::Receiver<Result<TypeAwareOutput, String>>,
     cwd: PathBuf,
 }
 
@@ -63,8 +67,11 @@ impl TypeAwareRun {
         file_system: &(dyn RuntimeFileSystem + Sync + Send),
         diff_manager: &DiffManager,
     ) -> Result<(), String> {
-        let TypeAwareOutput { messages, config_errors } =
-            self.thread.join().unwrap_or_else(|panic| std::panic::resume_unwind(panic))?;
+        let Ok(output) = self.output.recv() else {
+            // The thread ends without an output only if a rule panicked
+            std::panic::resume_unwind(self.thread.join().unwrap_err());
+        };
+        let TypeAwareOutput { messages, config_errors } = output?;
         for error in config_errors {
             let mut diagnostic = OxcDiagnostic::error("Invalid tsconfig")
                 .with_error_code("typescript", "tsconfig-error")
@@ -74,49 +81,56 @@ impl TypeAwareRun {
             }
             let source_text = std::fs::read_to_string(&error.path).unwrap_or_default();
             let path = PathBuf::from(error.path);
-            self::send(&self.cwd, &path, &source_text, vec![diagnostic], tx_error);
+            let reports = DiagnosticService::wrap_diagnostics(
+                &self.cwd,
+                &path,
+                &source_text,
+                vec![diagnostic],
+            );
+            tx_error.send(reports).expect("Failed to send diagnostics");
         }
         let mut messages: Vec<_> = messages.into_iter().collect();
         messages.sort_unstable_by(|(a, _), (b, _)| a.cmp(b));
-        for (path, found) in messages {
-            let source_text = std::fs::read_to_string(&path).unwrap_or_default();
-            let found = without_disabled(found, directives.get(&path).as_ref());
-            let source_type = SourceType::from_path(&path)
-                .ok()
-                .map(|it| if it.is_javascript() { it.with_jsx(true) } else { it });
-            let fixed = Fixer::new(&source_text, found, source_type).fix();
-            if fixed.fixed
-                && let Err(error) = file_system.write_file(&path, &fixed.fixed_code)
-            {
-                let error =
-                    format!("Failed to write file {} with error \"{error}\"", path.display());
-                tx_error
-                    .send(vec![OxcDiagnostic::error(error).into()])
-                    .expect("Failed to send diagnostics");
-            }
-            let left = if diff_manager.skip() {
-                fixed.messages
-            } else {
-                diff_manager.collect_file(&path, &self.cwd, fixed.messages)
-            };
-            let text = if fixed.fixed { &*fixed.fixed_code } else { &source_text };
-            let left = left.into_iter().map(Into::into).collect();
-            self::send(&self.cwd, &path, text, left, tx_error);
+        // Each file is read again here, and all threads are free by now
+        let reports: Vec<Vec<Error>> = messages
+            .into_par_iter()
+            .map(|(path, mut found)| {
+                let mut reports = vec![];
+                // TypeScript also reads UTF-16. The regular pass reports that Oxc cannot read the file
+                let Ok(source_text) = std::fs::read_to_string(&path) else { return reports };
+                // The text of TypeScript starts after the byte order mark, a fix changes the whole file
+                if source_text.starts_with(BYTE_ORDER_MARK) {
+                    for message in &mut found {
+                        message.move_offset(BYTE_ORDER_MARK.len_utf8() as u32);
+                    }
+                }
+                let found = without_disabled(found, directives.get(&path).as_ref());
+                let source_type = SourceType::from_path(&path)
+                    .ok()
+                    .map(|it| if it.is_javascript() { it.with_jsx(true) } else { it });
+                let fixed = Fixer::new(&source_text, found, source_type).fix();
+                if fixed.fixed
+                    && let Err(error) = file_system.write_file(&path, &fixed.fixed_code)
+                {
+                    let error =
+                        format!("Failed to write file {} with error \"{error}\"", path.display());
+                    reports.push(OxcDiagnostic::error(error).into());
+                }
+                let left = if diff_manager.skip() {
+                    fixed.messages
+                } else {
+                    diff_manager.collect_file(&path, &self.cwd, fixed.messages)
+                };
+                let text = if fixed.fixed { &*fixed.fixed_code } else { &source_text };
+                let left = left.into_iter().map(Into::into).collect();
+                reports.extend(DiagnosticService::wrap_diagnostics(&self.cwd, &path, text, left));
+                reports
+            })
+            .collect();
+        for reports in reports.into_iter().filter(|reports| !reports.is_empty()) {
+            tx_error.send(reports).expect("Failed to send diagnostics");
         }
         Ok(())
-    }
-}
-
-fn send(
-    cwd: &Path,
-    path: &Path,
-    source_text: &str,
-    diagnostics: Vec<OxcDiagnostic>,
-    tx_error: &DiagnosticSender,
-) {
-    if !diagnostics.is_empty() {
-        let diagnostics = DiagnosticService::wrap_diagnostics(cwd, path, source_text, diagnostics);
-        tx_error.send(diagnostics).expect("Failed to send diagnostics");
     }
 }
 
@@ -133,12 +147,21 @@ impl TypeAwareLinter {
     /// # Panics
     /// Panics if the thread cannot start.
     pub fn start(self, files: &[Arc<OsStr>], cwd: &Path) -> TypeAwareRun {
-        let files = lintable(files);
-        let cwd = cwd.to_path_buf();
-        let folder = cwd.clone();
-        let thread =
-            std::thread::spawn(move || self.lint(files, FxHashMap::default(), &folder, None));
-        TypeAwareRun { thread, cwd }
+        let request = Request {
+            files: lintable(files),
+            cwd: cwd.to_string_lossy().into_owned(),
+            // The size of the pool that `--threads` sets
+            threads: Some(rayon::current_num_threads()),
+            ..Request::default()
+        };
+        let (sender, output) = mpsc::channel();
+        let thread = std::thread::spawn(move || {
+            self.lint_then(request, |output| {
+                // Nobody waits any more if the regular pass panicked
+                let _ = sender.send(output);
+            });
+        });
+        TypeAwareRun { thread, output, cwd: cwd.to_path_buf() }
     }
 
     /// Lints files whose text comes from an editor.
@@ -163,7 +186,8 @@ impl TypeAwareLinter {
                 .ok_or_else(|| format!("Failed to read source text for file: {file}"))?;
             source_overrides.insert(file.clone(), text.to_string());
         }
-        let output = self.lint(files, source_overrides, cwd, None)?;
+        let cwd = cwd.to_string_lossy().into_owned();
+        let output = self.lint(Request { files, source_overrides, cwd, ..Request::default() })?;
         Ok(output
             .messages
             .into_iter()
@@ -173,22 +197,23 @@ impl TypeAwareLinter {
 
     /// Lints all files with one TypeScript analysis.
     ///
-    /// @param `source_overrides` - Text of files that differ from the disk, by absolute path.
-    ///
     /// # Errors
     /// Returns a text if TypeScript cannot load a file.
-    pub fn lint(
+    pub fn lint(&self, request: Request) -> Result<TypeAwareOutput, String> {
+        let mut result = Ok(TypeAwareOutput::default());
+        self.lint_then(request, |output| result = output);
+        result
+    }
+
+    /// Gives the output to `finish`, and frees the memory of the TypeScript analysis after that.
+    fn lint_then(
         &self,
-        files: Vec<String>,
-        source_overrides: FxHashMap<String, String>,
-        cwd: &Path,
-        default_lib: Option<String>,
-    ) -> Result<TypeAwareOutput, String> {
+        request: Request,
+        finish: impl FnOnce(Result<TypeAwareOutput, String>) + Send,
+    ) {
         let messages: Mutex<FxHashMap<PathBuf, Vec<Message>>> = Mutex::default();
-        let paths: Vec<PathBuf> = files.iter().map(PathBuf::from).collect();
-        let cwd = cwd.to_string_lossy().into_owned();
-        let request = Request { files, source_overrides, cwd, default_lib };
-        let config_errors = oxc_type_aware::run(request, &|types, index| {
+        let paths: Vec<PathBuf> = request.files.iter().map(PathBuf::from).collect();
+        let visit = |types: &TypeServices, index: usize| {
             #[cfg(not(any(test, feature = "eslint_parity_cases")))]
             let found = self.lint_file(&paths[index], types);
             // One run lints many cases, so a panic must only cost the case that caused it
@@ -197,8 +222,13 @@ impl TypeAwareLinter {
             if !found.is_empty() {
                 messages.lock().unwrap().insert(paths[index].clone(), found);
             }
-        })?;
-        Ok(TypeAwareOutput { messages: messages.into_inner().unwrap(), config_errors })
+        };
+        oxc_type_aware::run(request, &visit, |result| {
+            finish(result.map(|config_errors| {
+                let messages = std::mem::take(&mut *messages.lock().unwrap());
+                TypeAwareOutput { messages, config_errors }
+            }));
+        });
     }
 
     fn lint_file(&self, path: &Path, types: &TypeServices) -> Vec<Message> {

@@ -17,10 +17,13 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 6:9-6:28 Component propTypes should be exact by using 'exact'.
 8:9-8:28 Component propTypes should be exact by using 'exact'.
 6:9-6:28 Component propTypes should be exact by using 'exact'.
+1:85-1:115 Component propTypes should be exact by using 'exact'.
+1:211-1:222 Component propTypes should be exact by using 'exact'.
 3:11-5:12 Component propTypes should be exact by using 'exact'.
 13:9-13:28 Component propTypes should be exact by using one of 'exact', 'forbidExtraProps'.
 3:11-5:12 Component propTypes should be exact by using 'exact'.
 8:9-8:28 Component propTypes should be exact by using 'exact'.
+1:38-1:49 Component propTypes should be exact by using 'a.exact'.
 10:9-10:28 Component propTypes should be exact by using 'exact'.
 13:9-13:28 Component propTypes should be exact by using one of 'exact', 'forbidExtraProps'.
 7:9-7:28 Component propTypes should be exact by using 'exact'.

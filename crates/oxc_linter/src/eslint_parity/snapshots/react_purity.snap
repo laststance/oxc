@@ -1,6 +1,12 @@
 ---
 source: crates/oxc_linter/src/eslint_parity/tests.rs
 ---
+1:49-1:54 Error: Cannot call impure function during render
+
+`Date.now` is an impure function. Calling an impure function can produce unstable results that update unpredictably when the component happens to re-render. (https://react.dev/reference/rules/components-and-hooks-must-be-pure#components-and-hooks-must-be-idempotent).
+
+> 1 | function A() { const { now } = Date; return <p>{now()}{Date()}</p> }
+    |                                                 ^^^^^ Cannot call impure function
 4:16-4:26 Error: Cannot call impure function during render
 
 `Date.now` is an impure function. Calling an impure function can produce unstable results that update unpredictably when the component happens to re-render. (https://react.dev/reference/rules/components-and-hooks-must-be-pure#components-and-hooks-must-be-idempotent).
@@ -67,3 +73,9 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
   7 |   return <Foo date={date} now={now} rand={rand} />;
   8 | }
   9 |
+1:43-1:50 Error: Cannot call impure function during render
+
+`Date.now` is an impure function. Calling an impure function can produce unstable results that update unpredictably when the component happens to re-render. (https://react.dev/reference/rules/components-and-hooks-must-be-pure#components-and-hooks-must-be-idempotent).
+
+> 1 | function A() { const D = Date; return <p>{D.now()}{new D()}</p> }
+    |                                           ^^^^^^^ Cannot call impure function

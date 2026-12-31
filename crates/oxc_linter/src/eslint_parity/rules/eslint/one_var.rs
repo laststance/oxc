@@ -281,23 +281,18 @@ fn report(ctx: &LintContext, span: Span, message: String, fix: Option<RuleFix>) 
 impl OneVar {
     /// Whether this is the only declaration of its scope that the modes allow. If so, notes what it
     /// declares.
+    ///
+    /// `seen` only holds kinds whose mode is `always`.
     fn is_only_one(wanted: Wanted, declarators: &[&VariableDeclarator], seen: &mut Seen) -> bool {
-        let initialized = declarators.iter().filter(|declarator| declarator.init.is_some()).count();
+        let has_uninitialized = declarators.iter().any(|declarator| declarator.init.is_none());
         let has_requires = declarators.iter().any(|declarator| is_require(declarator));
         let is_always_initialized = wanted.initialized == Some(Mode::Always);
         let is_always_uninitialized = wanted.uninitialized == Some(Mode::Always);
 
-        if is_always_uninitialized
-            && is_always_initialized
-            && (seen.uninitialized || seen.initialized)
-            && !has_requires
-        {
+        if (seen.uninitialized || seen.initialized) && !has_requires {
             return false;
         }
-        if declarators.len() > initialized && is_always_uninitialized && seen.uninitialized {
-            return false;
-        }
-        if initialized > 0 && is_always_initialized && seen.initialized && !has_requires {
+        if seen.uninitialized && has_uninitialized {
             return false;
         }
         if seen.required && has_requires {

@@ -4,8 +4,10 @@
  * `pnpm run compare` calls it for everything. While porting a rule, call
  * `node compare.mjs <package> <rule> --show 5` to see the first differences.
  *
- * A case passes only when message, position, fix result and suggestions are all equal. A rule is
- * `documented` if every case that differs is listed in `not-supported.jsonl` with its cause.
+ * A case passes only when message, position, fix result and suggestions are all equal. A rule passes
+ * if all of its cases do and no program is known that gives another result. It is `documented` if
+ * `not-supported.jsonl` has such programs with their cause, and no other case differs. `flow` and
+ * `unparsed` count cases that Oxc cannot parse, most of them in syntax that only Babel reads.
  * `--upstream` turns `eslintParity` off, which shows how upstream Oxlint differs.
  *
  * A plugin can ship one rule under two names. The tests use one name, so the other runs on the
@@ -15,7 +17,7 @@ import { spawnSync } from "node:child_process";
 import { closeSync, existsSync, mkdirSync, openSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { findAliases } from "./original-rules.mjs";
-import { NEVER_REPORT, isFlow, readNotSupported, runnerEnvironment, toRunnerCase } from "./runner-case.mjs";
+import { NEVER_REPORT, isFlow, problems, readNotSupported, runnerEnvironment, toRunnerCase } from "./runner-case.mjs";
 
 const RULES = join(import.meta.dirname, "../../crates/oxc_linter/src/eslint_parity/rules");
 
@@ -39,24 +41,9 @@ const [onlyPackage, onlyRule] = args;
 
 const ORIGINALS = JSON.parse(readFileSync(join(ROOT, "originals.json"), "utf8"));
 
-const problems = (expected, actual) => {
-  if (expected.length !== actual.length) return ["count"];
-  const found = new Set();
-  expected.forEach((want, index) => {
-    const got = actual[index];
-    if (want.message !== got.message) found.add("message");
-    if (want.line !== got.line || want.column !== got.column) found.add("start");
-    // An original that reports only a start has no end to compare
-    if (want.endLine !== undefined && (want.endLine !== got.endLine || want.endColumn !== got.endColumn)) found.add("end");
-    if ((want.fixed ?? null) !== (got.fixed ?? null)) found.add("fix");
-    if (JSON.stringify(want.suggestions ?? []) !== JSON.stringify(got.suggestions ?? [])) found.add("suggestions");
-  });
-  return [...found];
-};
-
 const table = {};
-const totals = { rules: 0, passing: 0, documented: 0, missing: 0, cases: 0, equal: 0 };
-for (const [name, { plugin, secondNames }] of Object.entries(ORIGINALS)) {
+const totals = { rules: 0, passing: 0, documented: 0, differing: 0, missing: 0, cases: 0, equal: 0, flow: 0, unparsed: 0 };
+for (const [name, { plugin, secondNames, neverEqual = [] }] of Object.entries(ORIGINALS)) {
   if (onlyPackage && onlyPackage !== name) continue;
   const file = join(ROOT, "out/expected", `${name.replace("/", "__")}.jsonl`);
   if (!existsSync(file)) continue;
@@ -100,7 +87,11 @@ for (const [name, { plugin, secondNames }] of Object.entries(ORIGINALS)) {
   for (const [rule, row] of Object.entries(rules)) {
     delete row.shown;
     const proves = row.reported > 0 || NEVER_REPORT.has(rule);
-    row.state = row.differences.missing ? "missing" : proves && row.equal === row.cases ? "pass" : row.notSupported > 0 && row.equal + row.notSupported === row.cases ? "documented" : "differs";
+    // Its recorded cases can all be equal, but real code still shows known differences
+    const isKnownToDiffer = neverEqual.includes(rule) || isNotSupported.rules.has(rule);
+    row.state = row.differences.missing ? "missing"
+      : proves && row.equal === row.cases && !isKnownToDiffer ? "pass"
+      : (row.notSupported > 0 || isKnownToDiffer) && row.equal + row.notSupported === row.cases ? "documented" : "differs";
   }
   table[name] = rules;
   const rows = Object.values(rules);
@@ -110,11 +101,14 @@ for (const [name, { plugin, secondNames }] of Object.entries(ORIGINALS)) {
   totals.rules += rows.length;
   totals.passing += count("pass");
   totals.documented += count("documented");
+  totals.differing += count("differs");
   totals.missing += count("missing");
+  totals.flow += sum("flow");
+  totals.unparsed += sum("unparsed");
   totals.cases += sum("cases");
   totals.equal += sum("equal");
 }
-console.log(`total: rules ${totals.rules}, pass ${totals.passing}, documented ${totals.documented}, missing ${totals.missing}, equal cases ${totals.equal}/${totals.cases}`);
+console.log(`total: rules ${totals.rules}, pass ${totals.passing}, documented ${totals.documented}, differs ${totals.differing}, missing ${totals.missing}, equal cases ${totals.equal}/${totals.cases}, not parsed: Flow ${totals.flow}, other ${totals.unparsed}`);
 mkdirSync(join(ROOT, "out"), { recursive: true });
 if (!onlyPackage || outName !== "result") writeFileSync(join(ROOT, `out/${outName}.json`), JSON.stringify(table, null, 2));
 

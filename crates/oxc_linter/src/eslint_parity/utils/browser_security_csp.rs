@@ -55,6 +55,10 @@ fn is_kebab_or_camel(name: &str, kebab: &str) -> bool {
     if name == kebab {
         return true;
     }
+    // Both spellings start with the same letter, and this runs for most strings of a file
+    if name.as_bytes().first() != kebab.as_bytes().first() {
+        return false;
+    }
     let mut parts = kebab.split('-');
     let Some(mut rest) = parts.next().and_then(|first| name.strip_prefix(first)) else {
         return false;
@@ -81,16 +85,18 @@ pub fn is_fetch_directive_name(name: &str) -> bool {
 }
 
 pub fn is_csp_directive_name(name: &str) -> bool {
+    let mut all = CSP_FETCH_DIRECTIVES.iter().chain(&CSP_OTHER_DIRECTIVES);
+    // The original also matches the lowercase name, which needs no copy for ASCII
+    if name.is_ascii() {
+        return all.any(|kebab| name.eq_ignore_ascii_case(kebab) || is_kebab_or_camel(name, kebab));
+    }
     let lower = name.cow_to_lowercase();
-    CSP_FETCH_DIRECTIVES
-        .iter()
-        .chain(&CSP_OTHER_DIRECTIVES)
-        .any(|kebab| is_kebab_or_camel(&lower, kebab) || is_kebab_or_camel(name, kebab))
+    all.any(|kebab| is_kebab_or_camel(&lower, kebab) || is_kebab_or_camel(name, kebab))
 }
 
 /// Splits on `\s+` as JavaScript does.
-pub fn split_whitespace(text: &str) -> impl Iterator<Item = &str> {
-    text.split(is_whitespace).filter(|token| !token.is_empty())
+pub fn split_whitespace(text: &str) -> Vec<&str> {
+    text.split(is_whitespace).filter(|token| !token.is_empty()).collect()
 }
 
 /// The CSP keyword that a source stands for, quoted or not.
@@ -116,11 +122,9 @@ pub fn csp_source_keyword(source: &str) -> Option<&'static str> {
 
 /// Whether a directive in the policy text lists this keyword.
 pub fn policy_grants_keyword(policy: &str, keyword: &str) -> bool {
-    policy.split(';').any(|segment| {
-        let mut tokens = split_whitespace(segment);
-        tokens.next().is_some_and(is_csp_directive_name)
-            && tokens.any(|source| csp_source_keyword(source) == Some(keyword))
-    })
+    parse_policy(policy)
+        .iter()
+        .any(|(_, sources)| sources.iter().any(|it| csp_source_keyword(it) == Some(keyword)))
 }
 
 /// Whether a string literal is an item of a CSP source list written as an array.
@@ -185,9 +189,10 @@ fn follows_directive_name(node_id: NodeId, ctx: &LintContext<'_>) -> bool {
 pub fn parse_policy(text: &str) -> Vec<(String, Vec<&str>)> {
     text.split(';')
         .filter_map(|segment| {
-            let mut tokens = split_whitespace(segment);
-            let name = tokens.next().filter(|name| is_csp_directive_name(name))?;
-            Some((name.cow_to_lowercase().into_owned(), tokens.collect()))
+            let tokens = split_whitespace(segment);
+            let (name, sources) = tokens.split_first()?;
+            is_csp_directive_name(name)
+                .then(|| (name.cow_to_lowercase().into_owned(), sources.to_vec()))
         })
         .collect()
 }

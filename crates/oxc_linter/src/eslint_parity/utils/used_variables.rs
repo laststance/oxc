@@ -80,14 +80,12 @@ fn is_unused_value(node: NodeId, ctx: &LintContext) -> bool {
 
 /// The assignment or update that writes the identifier of a reference.
 ///
-/// The reference of `a` in `a = 1`, `a += 1` and `a++` sits right below the expression.
+/// The reference of `a` in `a = 1`, `a += 1` and `a++` sits right below the expression. For the right
+/// side it gives that side too, which the caller does not ask about.
 fn writer(node: NodeId, ctx: &LintContext) -> (NodeId, Option<Span>) {
     let parent = estree_nodes::parent(node, ctx);
-    let target = ctx.nodes().get_node(node).span();
     let right = match parent.kind() {
-        AstKind::AssignmentExpression(assignment) if assignment.left.span() == target => {
-            Some(assignment.right.span())
-        }
+        AstKind::AssignmentExpression(assignment) => Some(assignment.right.span()),
         _ => None,
     };
     (parent.id(), right)
@@ -185,7 +183,8 @@ fn is_in_stored_function(node: NodeId, right: Span, ctx: &LintContext) -> bool {
             AstKind::AssignmentExpression(_)
             | AstKind::TaggedTemplateExpression(_)
             | AstKind::YieldExpression(_)
-            // ESTree types whose name ends in `Statement` or `Declaration`
+            // ESTree types whose name ends in `Statement` or `Declaration`. A static block holds only those
+            | AstKind::StaticBlock(_)
             | AstKind::FunctionBody(_)
             | AstKind::BlockStatement(_)
             | AstKind::ExpressionStatement(_)
@@ -202,8 +201,6 @@ fn is_in_stored_function(node: NodeId, right: Span, ctx: &LintContext) -> bool {
             | AstKind::TryStatement(_)
             | AstKind::LabeledStatement(_)
             | AstKind::WithStatement(_) => return true,
-            AstKind::Function(function) if function.is_declaration() => return true,
-            AstKind::Class(class) if class.is_declaration() => return true,
             _ => {}
         }
         current = parent.id();
@@ -214,16 +211,13 @@ fn is_in_stored_function(node: NodeId, right: Span, ctx: &LintContext) -> bool {
 ///
 /// `no-unused-vars` calls it for `ignoreRestSiblings`, in both versions.
 pub fn has_rest_sibling(node: NodeId, ctx: &LintContext) -> bool {
-    let span = ctx.nodes().get_node(node).span();
-    let parent = ctx.nodes().parent_node(node);
+    // The name can also be a computed key, which can have parentheses
+    let parent = estree_nodes::parent(node, ctx);
     let pattern = match parent.kind() {
-        AstKind::BindingProperty(property) if property.value.span() == span => {
+        AstKind::BindingProperty(_) | AstKind::AssignmentTargetPropertyProperty(_) => {
             ctx.nodes().parent_node(parent.id())
         }
         AstKind::AssignmentTargetPropertyIdentifier(property) if property.init.is_none() => {
-            ctx.nodes().parent_node(parent.id())
-        }
-        AstKind::AssignmentTargetPropertyProperty(property) if property.binding.span() == span => {
             ctx.nodes().parent_node(parent.id())
         }
         _ => return false,

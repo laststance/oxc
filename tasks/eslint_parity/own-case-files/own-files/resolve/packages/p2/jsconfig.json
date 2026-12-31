@@ -1,0 +1,13 @@
+{
+  "compilerOptions": {
+    "baseUrl": ".",
+    "paths": {
+      "@/*": [
+        "./two/*"
+      ],
+      "p2": [
+        "./two/x.js"
+      ]
+    }
+  }
+}

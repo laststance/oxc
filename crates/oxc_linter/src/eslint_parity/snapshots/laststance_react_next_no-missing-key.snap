@@ -4,11 +4,19 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:21-1:32 Use fragment component instead of '<>' because it does not support `key`.
 1:47-1:55 Missing 'key' for element when rendering list.
 1:76-1:80 Missing 'key' for element when rendering list.
+1:36-1:40 Missing 'key' for element when rendering list.
+1:46-1:50 Missing 'key' for element when rendering list.
+1:46-1:50 Missing 'key' for element when rendering list.
 1:2-1:10 Missing 'key' for element when rendering list.
 1:20-1:24 Missing 'key' for element when rendering list.
 1:72-1:76 Missing 'key' for element when rendering list.
+1:30-1:34 Missing 'key' for element when rendering list.
 1:21-1:29 Missing 'key' for element when rendering list.
+1:37-1:41 Missing 'key' for element when rendering list.
+1:20-1:24 Missing 'key' for element when rendering list.
+1:27-1:31 Missing 'key' for element when rendering list.
 1:18-1:22 Missing 'key' for element when rendering list.
+1:34-1:38 Missing 'key' for element when rendering list.
 1:47-1:55 Missing 'key' for element when rendering list.
 1:55-1:70 Missing 'key' for element when rendering list.
 1:2-1:7 Use fragment component instead of '<>' because it does not support `key`.

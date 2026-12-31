@@ -64,6 +64,8 @@ for (const [name, { plugin, neverEqual = [] }] of Object.entries(ORIGINALS)) {
     if (!base || coreChanged || changed.includes(file) || uses(sourceOf(file), touched)) rules.push([name, rule]);
   }
 }
+// The workflow skips the property tests for an empty list, and a release must not pass that way
+if (!base && rules.length === 0) throw new Error("no rule in out/result.json, run compare.mjs first");
 if (values.most && rules.length > Number(values.most)) {
   const order = ([name, rule]) => createHash("sha256").update(`${values.seed} ${name} ${rule}`).digest("hex");
   // Changed rules always run, the seed only picks among those that use changed code

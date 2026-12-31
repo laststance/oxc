@@ -217,25 +217,29 @@ impl<'a> Visit<'_, 'a> {
     }
 
     /// Number of times that ESLint visits a name. `{ a }` and `export { a }` hold it twice.
+    ///
+    /// `eslint-plugin-import-x` only counts a node that is a reference. That is one of the two, but
+    /// ESLint's own parser puts one and the same node into both places of `export { a }`.
     fn count_in_estree(&self, node: &AstNode<'a>, parent: &AstNode<'a>) -> usize {
         let is_twice = match parent.kind() {
             AstKind::ObjectProperty(property) => {
-                property.shorthand && !matches!(property.key, PropertyKey::StringLiteral(_))
+                !self.is_import_x()
+                    && property.shorthand
+                    && !matches!(property.key, PropertyKey::StringLiteral(_))
             }
-            AstKind::BindingProperty(property) => property.shorthand,
+            AstKind::BindingProperty(property) => !self.is_import_x() && property.shorthand,
             AstKind::ExportSpecifier(specifier) => {
                 specifier.local.span() == specifier.exported.span()
+                    && !(self.is_import_x() && self.imports.ctx.source_type().is_typescript())
             }
             _ => false,
         };
         // Oxc holds one node for the key and one for the value of some of these
         let is_key = matches!(node.kind(), AstKind::IdentifierName(_));
-        if !is_twice || self.is_import_x() {
-            1
-        } else if is_key {
-            0
-        } else {
-            2
+        match (is_twice, is_key) {
+            (false, _) => 1,
+            (true, true) => 0,
+            (true, false) => 2,
         }
     }
 

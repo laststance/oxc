@@ -5,10 +5,15 @@
 //! `{"input", "want"}` per line. A port describes an input here in the same words as the script
 //! describes the answer of the library. This folder is no part of the mutation test.
 
+mod accepted_errors;
+mod broken_module;
 mod code_path;
 mod collation;
 mod ecma_regex;
 mod esquery;
+mod import_default_name;
+mod import_doc;
+mod is_glob;
 mod js_text;
 mod minimatch;
 mod natural_compare;
@@ -24,7 +29,7 @@ use serde::Deserialize;
 use serde_json::Value;
 
 use oxc_allocator::Allocator;
-use oxc_parser::Source;
+use oxc_parser::{ParseOptions, Source, config::RuntimeParserConfig};
 use oxc_semantic::SemanticBuilder;
 use oxc_span::SourceType;
 
@@ -49,9 +54,14 @@ struct PortCase {
 /// Panics for an unknown port or a broken input, and when the port itself panics.
 pub fn describe(port: &str, input: &Value) -> String {
     match port {
+        "accepted_errors" => accepted_errors::describe(input),
+        "broken_module" => broken_module::describe(input),
         "code_path" => code_path::describe(input),
         "ecma_regex" => ecma_regex::describe(input),
         "esquery" => esquery::describe(input),
+        "import_default_name" => import_default_name::describe(input),
+        "import_doc" => import_doc::describe(input),
+        "is_glob" => is_glob::describe(input),
         "js_text" => js_text::describe(input),
         "minimatch" => minimatch::describe(input),
         "natural_compare" => natural_compare::describe(input),
@@ -86,14 +96,19 @@ fn with_context<T>(
         _ => ("file.mjs", SourceType::mjs()),
     };
     let allocator = Allocator::default();
-    let parsed = Source::from_str(code, source_type, &allocator).parse();
+    let parsed = Source::from_str(code, source_type, &allocator)
+        .parse_with_config(ParseOptions::default(), RuntimeParserConfig::new(true));
     if parsed.diagnostics.iter().next().is_some() {
         return None;
     }
     let program = allocator.alloc(parsed.program);
     let semantic = SemanticBuilder::new_linter().build(program).semantic;
     let record = Arc::new(ModuleRecord::default());
-    let host = ContextSubHost::new(semantic, record, 0, ContextSubHostOptions::default());
+    let options = ContextSubHostOptions {
+        parser_tokens: parsed.tokens.into_boxed_slice(),
+        ..ContextSubHostOptions::default()
+    };
+    let host = ContextSubHost::new(semantic, record, 0, options);
     let config = if config.is_null() {
         Arc::default()
     } else {
@@ -101,7 +116,8 @@ fn with_context<T>(
         Arc::new(LintConfig::from(config))
     };
     let host = ContextHost::new(path, vec![host], &allocator, LintOptions::default(), config);
-    let rule = find_rule("eslint", "no-debugger", true).expect("the rule exists");
+    // A port can ask for tokens, so the rule is one that has them
+    let rule = find_rule("eslint", "no-restricted-syntax", true).expect("the rule exists");
     Some(describe(&Rc::new(host).spawn(rule, AllowWarnDeny::Warn)))
 }
 

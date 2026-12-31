@@ -6,7 +6,8 @@
  *
  * Rules that read types only run on a target with a `tsconfig.json`. Both linters read the same
  * folder: with its packages if somebody installed them, and with the same unresolved types if not.
- * `outside` counts files that no `tsconfig.json` includes, which the original refuses.
+ * `outside` counts files that no `tsconfig.json` includes, which the original refuses. `otherTypes`
+ * counts files that use a global which only an assignment in JavaScript declares.
  * With `--folder <path>` it reads that git folder instead of the copies, as `early-errors.mjs` asks.
  *
  * `clean` counts the files in which the original reports nothing, and `clean differ` the ones of them
@@ -47,12 +48,32 @@ async function portedRules(name, plugin, typed) {
 /** ESLint does not know `oxlint-` comments. The runner changes them the same way, so both read one text. */
 const readTarget = (file) => readFileSync(file, "utf8").replace(/oxlint-(?=disable|enable)/g, "oxlint_");
 
+/**
+ * Finds the globals that TypeScript 6 only knows from an assignment in a `.js` file.
+ *
+ * `process.env.PORT = 1` declares `process` for the whole project if `@types/node` is missing.
+ * TypeScript 7 dropped that, so files that use the name have other types.
+ */
+function globalsByAssignment(program, ts) {
+  const checker = program.getTypeChecker();
+  const names = program.getSourceFiles().flatMap((file) => [...(file.jsGlobalAugmentations?.keys() ?? [])]);
+  return [...new Set(names)].filter((name) => {
+    const declarations = checker.resolveName(name, undefined, ts.SymbolFlags.Value, false)?.declarations ?? [];
+    return declarations.every((declaration) => ts.isSourceFileJS(declaration.getSourceFile()));
+  });
+}
+
 /** Lints a share of the files with the original. Runs in a worker thread. */
 async function runOriginalShare({ name, rules, typed, options, files, folder, share, shares }) {
   const { Linter } = await import(NEEDS_ESLINT_9.has(name) ? "eslint-9" : "eslint");
   const typescriptParser = await import("@typescript-eslint/parser");
+  const { default: ts } = await import("typescript");
   const { plugin } = await loadRules(name);
   const prefix = prefixOf(name);
+  // This rule reports nothing. It is the only way to the program that the other rules read.
+  let program;
+  const readProgram = { create: ({ sourceCode }) => ((program = sourceCode.parserServices.program), {}) };
+  const globals = new WeakMap();
   const configFor = (enabled) => [{
     files: ["**/*.*"],
     ...(plugin && { plugins: { [prefix]: { rules: plugin.rules } } }),
@@ -70,6 +91,8 @@ async function runOriginalShare({ name, rules, typed, options, files, folder, sh
     languageOptions: { sourceType: "commonjs" },
   }, ...(typed ? [{
     files: ["**/*.*"],
+    plugins: { comparison: { rules: { "read-program": readProgram } } },
+    rules: { "comparison/read-program": "error" },
     languageOptions: { parser: typescriptParser, parserOptions: { projectService: true, tsconfigRootDir: folder } },
   }] : [])];
   const all = configFor(rules);
@@ -79,6 +102,7 @@ async function runOriginalShare({ name, rules, typed, options, files, folder, sh
     const lint = (config) => linter.verify(text, config, { filename: files[index] });
     const crashed = [];
     let messages;
+    program = undefined;
     try {
       messages = lint(all);
     } catch {
@@ -94,9 +118,11 @@ async function runOriginalShare({ name, rules, typed, options, files, folder, sh
     }
     const bom = text.startsWith("\uFEFF") ? 1 : 0;
     const edit = ({ range: [start, end], text: content }, message) => ({ message, start: Math.max(start, 0) + bom, end: end + bom, text: content });
+    if (program && !globals.has(program)) globals.set(program, globalsByAssignment(program, ts));
     parentPort.postMessage({
       index,
       crashed,
+      hasOtherTypes: Boolean(program) && globals.get(program).some((name) => new RegExp(`(?<![\\w$.])${name}(?![\\w$])`).test(text)),
       fatal: messages.find(({ fatal }) => fatal)?.message,
       reports: messages
         .filter(({ ruleId, message }) => ruleId && !message.startsWith("Definition for rule"))
@@ -134,6 +160,7 @@ function runPort({ plugin, rules, typed }, options, files, folder) {
     rules: Object.fromEntries(rules.map((rule) => [`${configName}/${rule}`, ["error", ...options]])),
   }));
   const run = spawnSync(join(ROOT, "../../target/debug/eslint_parity_files"), [config, folder, ...(typed ? ["--types"] : [])], { input: files.join("\n"), encoding: "utf8", maxBuffer: 1 << 30 });
+  rmSync(config);
   if (run.status !== 0) throw new Error(`eslint_parity_files failed: ${run.stderr}`);
   return run.stdout.trimEnd().split("\n").map((line) => JSON.parse(line));
 }
@@ -162,7 +189,7 @@ function normalizeTypes(message) {
   return message.replace(/`([^`]*)`|(?<=type )'(.*)'(?= )/g, (quoted, inBackticks, inQuotes) => {
     const type = inBackticks ?? inQuotes;
     if (type.length > LONGEST || type.includes("...")) return "<long type>";
-    return /\{ | \| /.test(type) ? type.split(/[^\w$".-]+/).sort().join(" ") : quoted;
+    return /\{ | \| /.test(type) ? type.split(/[^\w$".-]+/).filter(Boolean).sort().join(" ") : quoted;
   });
 }
 
@@ -187,12 +214,26 @@ function subtract(from, other) {
   });
 }
 
+/** One table for the whole file, because a large file can have ten thousand reports. */
+function unitsByByte(source) {
+  const size = Buffer.byteLength(source);
+  if (size === source.length) return (offset) => offset;
+  const units = new Uint32Array(size + 1).fill(source.length);
+  let byte = 0;
+  let unit = 0;
+  for (const character of source) {
+    const width = Buffer.byteLength(character);
+    units.fill(unit, byte, byte + width);
+    byte += width;
+    unit += character.length;
+  }
+  return (offset) => units[offset];
+}
+
 function compareFile(file, folder, want, got) {
   const source = readTarget(file);
-  const bytes = Buffer.from(source);
-  const isAscii = bytes.length === source.length;
   // The Rust side counts bytes, ESLint counts UTF-16 units
-  const fromBytes = (offset) => (isAscii ? offset : bytes.subarray(0, offset).toString().length);
+  const fromBytes = unitsByByte(source);
   const wanted = want.reports.map((report) => describe(report, source, (offset) => offset));
   // Some originals give no end, so ours is not compared there
   const openEnded = new Set(wanted.filter(({ end }) => !end).map(({ rule, start }) => `${rule} ${start}`));
@@ -226,7 +267,7 @@ async function main() {
   const outside = mkdtempSync(join(realpathSync(tmpdir()), "eslint-parity-targets-"));
   symlinkSync(join(ROOT, "out/targets"), join(outside, "targets"));
   process.on("exit", () => rmSync(outside, { recursive: true, force: true }));
-  const totals = { files: 0, skipped: 0, reports: 0, outside: 0, onlyOneParses: 0, crashes: 0, differences: 0, clean: 0, "clean differ": 0, reported: 0, "reported differ": 0 };
+  const totals = { files: 0, skipped: 0, reports: 0, outside: 0, otherTypes: 0, onlyOneParses: 0, crashes: 0, differences: 0, clean: 0, "clean differ": 0, reported: 0, "reported differ": 0 };
   const byRule = {};
   for (const [position, { name: target, private: isPrivate, folder = join(outside, "targets", target) }] of targets.entries()) {
     const { files: all, skipped } = filesOf(folder);
@@ -253,6 +294,10 @@ async function main() {
       batch.forEach((file, index) => {
         if (/was not found by the project service/.test(want[index].fatal ?? "")) {
           row.outside++;
+          return;
+        }
+        if (want[index].hasOtherTypes && got[index].panic === undefined) {
+          row.otherTypes++;
           return;
         }
         if (got[index].panic !== undefined) {

@@ -165,11 +165,6 @@ fn is_valid_in_class_set(escaped: char) -> bool {
         || matches!(escaped, 'q' | '/' | '[' | '{' | '}' | '|' | '(' | ')' | '-')
 }
 
-/// Whether two of the character in a row are an operator with the `v` flag.
-fn is_reserved_double(char: char) -> bool {
-    "!#$%&*+,.:;<=>?@^`~".contains(char)
-}
-
 /// Checks the characters of one regular expression.
 struct PatternChecker<'c, 'a> {
     config: &'c Config,
@@ -187,19 +182,15 @@ impl PatternChecker<'_, '_> {
         let Some(char) = text.strip_prefix('\\').and_then(|text| text.chars().next()) else {
             return;
         };
-        // Without the flag `u`, the `\` only escapes the first half of an emoji
-        let is_first_half = char.len_utf16() == 2
-            && u32::from(char.encode_utf16(&mut [0; 2])[0]) == character.value;
-        // Escapes such as `\n` and `\u0075` are more than the character itself
-        let is_itself =
-            u32::from(char) == character.value && span.size() as usize == 1 + char.len_utf8();
-        if !(is_itself || is_first_half)
-            || self
-                .config
-                .allow_regex_characters
-                .iter()
-                .any(|allowed| is_itself && allowed.chars().eq(std::iter::once(char)))
-        {
+        // An escape such as `\n` stands for another character. Without the flag `u`, the `\` only
+        // escapes the first half of an emoji.
+        if u32::from(char.encode_utf16(&mut [0; 2])[0]) != character.value {
+            return;
+        }
+        // The option cannot name half an emoji
+        let is_allowed =
+            |allowed: &String| char.len_utf16() == 1 && allowed.chars().eq(std::iter::once(char));
+        if self.config.allow_regex_characters.iter().any(is_allowed) {
             return;
         }
         let is_valid = match class {
@@ -225,16 +216,14 @@ impl PatternChecker<'_, '_> {
             // `[a-z]` means something else than `[a\-z]`
             return char == '-' && !is_first && span.end != class.span.end - 1;
         }
-        if !is_reserved_double(char) {
-            return false;
-        }
+        // With the `v` flag, two of any character that is left are an operator
         let source = self.ctx.source_text();
         if source[span.end as usize..].starts_with(char) {
             return true;
         }
         source[..span.start as usize].ends_with(char)
             // The `^` right before can be the one that negates the class
-            && !(char == '^' && class.negative && class.span.start + 1 >= span.start - 1)
+            && !(class.negative && class.span.start + 2 == span.start)
     }
 }
 

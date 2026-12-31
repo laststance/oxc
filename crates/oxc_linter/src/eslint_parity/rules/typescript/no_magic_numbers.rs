@@ -12,7 +12,10 @@ use crate::{
     context::LintContext,
     eslint_parity::utils::{
         estree_nodes,
-        magic_numbers::{MagicNumber, MagicNumberOptions, check_magic_number, outside_unions},
+        magic_numbers::{
+            MagicNumber, MagicNumberOptions, check_magic_number, is_rest_parameter_default,
+            outside_unions,
+        },
     },
     rule::{DefaultRuleConfig, Rule},
 };
@@ -96,13 +99,7 @@ impl Rule for NoMagicNumbers {
         if !matches!(node.kind(), AstKind::NumericLiteral(_) | AstKind::BigIntLiteral(_)) {
             return;
         }
-        // typescript-estree drops the default of a rest parameter, `f(...a = 1)`, which does not
-        // compile. It keeps that of `[...a = 1]`
-        let mut around = ctx.nodes().ancestor_kinds(node.id());
-        if matches!(around.next(), Some(AstKind::AssignmentPattern(_)))
-            && matches!(around.next(), Some(AstKind::BindingRestElement(_)))
-            && matches!(around.next(), Some(AstKind::FormalParameterRest(_)))
-        {
+        if is_rest_parameter_default(node, ctx) {
             return;
         }
         match self.typescript_choice(node, ctx) {
