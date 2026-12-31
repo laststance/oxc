@@ -2,7 +2,7 @@ use oxc_macros::declare_oxc_lint;
 
 use crate::{
     context::LintContext,
-    eslint_parity::utils::eslint_react_dom_web_api::{TimerRule, check_timers},
+    eslint_parity::utils::eslint_react_web_api::{TimerRule, check_timers},
     rule::Rule,
 };
 
@@ -44,12 +44,12 @@ declare_oxc_lint!(
 impl Rule for WebApiNoLeakedInterval {
     fn run_once(&self, ctx: &LintContext) {
         check_timers(
-            ctx,
             &TimerRule {
                 set: "setInterval",
                 clear: "clearInterval",
                 expected_id: "A 'setInterval' must be assigned to a variable for proper cleanup.",
             },
+            ctx,
         );
     }
 }

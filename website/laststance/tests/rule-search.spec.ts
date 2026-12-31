@@ -74,13 +74,14 @@ test.describe("filters", () => {
       value: "Equal",
       url: "parity=equal",
       shown: "no-debugger",
-      hidden: "no-floating-promises",
+      // Oxlint invented this rule, so it can never equal an original
+      hidden: "bad-comparison-sequence",
     },
     {
       group: "ESLint parity",
       value: "Upstream behavior only",
       url: "parity=upstream-behavior-only",
-      shown: "no-floating-promises",
+      shown: "bad-comparison-sequence",
       hidden: "no-debugger",
     },
     {
@@ -359,6 +360,6 @@ test.describe("empty result", () => {
 
     // Assert
     await expect(page.getByText("Rules with a similar name:")).toBeVisible();
-    await expect(page.getByRole("link", { name: "react/exhaustive-deps" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "react/exhaustive-deps", exact: true })).toBeVisible();
   });
 });

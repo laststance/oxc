@@ -10,11 +10,11 @@
  * A port of a library has cases of its own, which `library-ports.mjs` searches first.
  */
 import { spawn } from "node:child_process";
-import { createHash } from "node:crypto";
-import { appendFileSync, readFileSync, writeFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import { availableParallelism } from "node:os";
 import { join } from "node:path";
 import { parseArgs } from "node:util";
+import { addCounterexample } from "./case-files.mjs";
 import { kill, portOf } from "./library-ports.mjs";
 import { lintWithOriginal } from "./lint-original.mjs";
 import { writeSeeds } from "./property-seeds.mjs";
@@ -112,8 +112,7 @@ for (const [rule, programs] of catches) {
     const { id: _id, kind: _kind, from: _from, ...identity } = testCase;
     // Without an answer of the original the program is no case
     if (!(await lintWithOriginal(name, identity)).reports) continue;
-    const id = createHash("sha256").update(JSON.stringify(identity)).digest("hex").slice(0, 16);
-    appendFileSync(join(ROOT, "counterexamples", `${name.replace("/", "__")}.jsonl`), `${JSON.stringify({ id, ...identity, kind: "linter", from: "kill-mutants.mjs" })}\n`);
+    addCounterexample(name, identity, "kill-mutants.mjs");
     recorded++;
     best.ids.forEach((mutant) => caught.add(mutant));
   }

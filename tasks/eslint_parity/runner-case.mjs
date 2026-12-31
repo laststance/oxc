@@ -4,7 +4,7 @@
  * `compare.mjs` and `write-cases.mjs` share it, so the table and `cargo test` see the same cases.
  */
 import { readFileSync, realpathSync } from "node:fs";
-import { basename, extname, join } from "node:path";
+import { basename, extname, join, relative, resolve } from "node:path";
 import { FILES_ROOT, filesFolderOf, ignoresCasing } from "./case-files.mjs";
 
 /** Folder that a case with a mocked file runs in. Originals name it in their messages. */
@@ -13,8 +13,9 @@ export const MOCK_CWD = "/project";
 /**
  * Finds the folder of the TypeScript project that a typed case belongs to.
  *
- * `lint-original.mjs` and `toRunnerCase` call it. The recorder writes the folder of the checkout it
- * ran in, and ESLint refuses to lint a file outside of the folder it works in.
+ * `lint-original.mjs` and `toRunnerCase` call it. A case names the clone as
+ * `/tasks/eslint_parity/originals/…`, in front of which the recorder writes the folder of its checkout.
+ * ESLint refuses to lint a file outside of the folder it works in.
  *
  * @returns The folder in this checkout, or `undefined` for a case without types.
  */
@@ -40,8 +41,24 @@ export const PLUGIN_NAMES = {
   sort_keys_fix: "sort-keys-fix",
 };
 
+/**
+ * Describes the project of a typed case for the runner.
+ *
+ * `project` holds the files of a test that writes a whole project. The runner puts them in a temp folder.
+ *
+ * @returns What `TypedProject` in `case.rs` reads, or `undefined` for a case without types.
+ */
+function typedProjectOf(testCase) {
+  const { language: { parserOptions }, project: files } = testCase;
+  if (files) return { root: parserOptions.tsconfigRootDir, tsconfig: "tsconfig.json", files };
+  const root = typedRootOf(testCase);
+  const project = parserOptions?.project;
+  return root && { root, tsconfig: typeof project === "string" ? basename(project) : "tsconfig.json" };
+}
+
 /** Picks a file name that makes Oxc parse the code the way the original's parser did. */
-function pathFor({ filename, language, code, expected }) {
+function pathFor({ filename, language, code, expected, project, cwd }) {
+  if (project) return relative(language.parserOptions.tsconfigRootDir, resolve(cwd, filename));
   if (filename) return filename;
   // A project lists these two files. `lint-original.mjs` picks between them the same way.
   if (language.typed) return language.jsx ? "react.tsx" : "file.ts";
@@ -79,6 +96,8 @@ function settingsFor({ settings, mockedFile, resolved, hidesPackageJson, languag
     // Both this and `sourceType: "commonjs"` run as `.cjs`, but no-invalid-this tells them apart
     ...(globalReturn && { ecmaFeatures: { globalReturn } }),
     // Rules read these from the options of the TypeScript parser
+    // Only the import rules look for a `tsconfig.json`. In other cases this is the clone on this computer
+    ...(readsFiles && parserOptions.tsconfigRootDir && { tsconfigRootDir: parserOptions.tsconfigRootDir }),
     ...Object.fromEntries(PARSER_OPTIONS.filter((key) => key in parserOptions).map((key) => [key, parserOptions[key]])),
   };
   const languageOptions = {
@@ -89,7 +108,7 @@ function settingsFor({ settings, mockedFile, resolved, hidesPackageJson, languag
   // Relative paths in options start at the folder that ESLint runs in. The runner stays in one folder
   if (readsFiles) return { ...known, eslintParityCase: { cwd: FILES_ROOT, resolved, hidesPackageJson } };
   // A Rust rule that reads a file takes this instead, in the builds that run cases
-  return mockedFile === undefined ? known : { ...known, eslintParityCase: { cwd: MOCK_CWD, mockedFile } };
+  return mockedFile === undefined ? known : { ...known, eslintParityCase: { mockedFile } };
 }
 
 /**
@@ -101,8 +120,7 @@ export function toRunnerCase(name, plugin, testCase) {
   const readsFiles = filesFolderOf(name) !== undefined;
   // Oxlint lints no file without an extension, and one test names such a file
   const path = readsFiles && testCase.filename && !extname(testCase.filename) ? `${testCase.filename}.ts` : pathFor(testCase);
-  const root = typedRootOf(testCase);
-  const { project } = testCase.language.parserOptions ?? {};
+  const typed = typedProjectOf(testCase);
   // Babel reads Flow types in imports, and TypeScript writes most of them the same way
   const holdsTypes = readsFiles && /babel/.test(testCase.language.parser ?? "") && /\b(type|interface)\b/.test(testCase.code);
   return {
@@ -113,7 +131,7 @@ export function toRunnerCase(name, plugin, testCase) {
     settings: settingsFor(testCase, readsFiles),
     env: testCase.language.env,
     globals: globalsFor(testCase.language.globals),
-    cwd: testCase.cwd ?? join(import.meta.dirname, "originals", name.replace("/", "__")),
+    cwd: testCase.cwd ?? (testCase.mockedFile === undefined ? join(import.meta.dirname, "originals", name.replace("/", "__")) : MOCK_CWD),
     path,
     // The TypeScript parser reads TypeScript in a `.js` file, Oxc has to be told
     ...((/typescript/.test(testCase.language.parser ?? "") || testCase.expected?.typescript || holdsTypes) && /\.[cm]?jsx?$/.test(path) && { typescript: true }),
@@ -121,7 +139,7 @@ export function toRunnerCase(name, plugin, testCase) {
     ...(readsFiles && { files: name }),
     ...(readsFiles && ignoresCasing(testCase, filesFolderOf(name)) && { ignores_casing: true }),
     cross_module: plugin.startsWith("import"),
-    ...(root && { typed: { root, tsconfig: typeof project === "string" ? basename(project) : "tsconfig.json" } }),
+    ...(typed && { typed }),
   };
 }
 
@@ -167,8 +185,13 @@ export function readNotSupported(name) {
 }
 
 /**
- * Rules that never report. They mark variables as used, so `no-unused-vars` leaves them alone, and
- * `eslint_parity/tests.rs` checks that. For every other rule, equal results without a single report
- * would prove nothing.
+ * Rules that never report. For every other rule, equal results without a single report would prove
+ * nothing.
+ *
+ * `jsx-uses-react` and `jsx-uses-vars` mark variables as used, so `no-unused-vars` leaves them alone.
+ * `eslint_parity/tests.rs` checks that. The others are rules of `eslint-plugin-react-hooks` 7.1.1:
+ * nothing in its compiler raises an error of the category of `fbt` or `memoized-effect-dependencies`,
+ * errors of `config` have no place in the file and the plugin drops those, and
+ * `component-hook-factories` is empty and deprecated.
  */
-export const NEVER_REPORT = new Set(["jsx-uses-react", "jsx-uses-vars"]);
+export const NEVER_REPORT = new Set(["jsx-uses-react", "jsx-uses-vars", "fbt", "memoized-effect-dependencies", "config", "component-hook-factories"]);

@@ -117,6 +117,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 14:5-14:18 Promise-returning function provided to variable where a void return was expected.
 6:3-6:47 Promise-returning method provided where a void return was expected by extended/implemented type 'StringHandlers'.
 7:3-7:29 Promise-returning method provided where a void return was expected by extended/implemented type 'MyInterface'.
+7:3-9:4 Promise-returning method provided where a void return was expected by extended/implemented type 'MyInterface'.
 7:31-7:58 Promise returned in function argument where a void return was expected.
 9:3-9:38 Promise-returning method provided where a void return was expected by extended/implemented type 'StringHandlers'.
 9:3-9:38 Promise-returning method provided where a void return was expected by extended/implemented type 'NumberHandlers'.

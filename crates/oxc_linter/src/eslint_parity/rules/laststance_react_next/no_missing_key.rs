@@ -9,8 +9,11 @@ use oxc_span::Span;
 use crate::{
     AstNode,
     context::LintContext,
-    eslint_parity::utils::laststance_react_next::{
-        estree_parent, find_jsx_attribute, return_arguments, static_callee,
+    eslint_parity::utils::{
+        laststance_react_next::{
+            estree_parent, find_jsx_attribute, return_arguments, static_callee,
+        },
+        variables::scope_of,
     },
     rule::Rule,
 };
@@ -148,8 +151,8 @@ fn check_returned<'a>(expression: &Expression<'a>, ctx: &LintContext<'a>) {
 }
 
 fn check_element<'a>(element: &JSXElement<'a>, ctx: &LintContext<'a>) {
-    let scope_id = ctx.nodes().get_node(element.node_id.get()).scope_id();
-    if find_jsx_attribute(&element.opening_element, "key", scope_id, ctx).is_none() {
+    let scope = scope_of(element.node_id.get(), ctx);
+    if find_jsx_attribute(&element.opening_element, "key", scope, ctx).is_none() {
         ctx.diagnostic(
             OxcDiagnostic::warn("Missing 'key' for element when rendering list.")
                 .with_label(element.span),

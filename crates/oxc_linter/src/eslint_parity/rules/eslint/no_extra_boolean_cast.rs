@@ -16,7 +16,7 @@ use crate::{
     context::LintContext,
     eslint_parity::utils::{
         eslint_b::is_global_reference,
-        eslint_blocks::{can_tokens_be_adjacent, is_parenthesised},
+        eslint_tokens::{can_tokens_be_adjacent, is_parenthesised},
         estree_nodes::parent,
     },
     rule::{DefaultRuleConfig, Rule},
@@ -285,12 +285,7 @@ fn set_apart(
     let source_code = ctx.source_code();
     let joins = source_code.token_before(span.start).is_some_and(|before| {
         before.end() == span.start
-            && !can_tokens_be_adjacent(
-                before.kind(),
-                source_code.value(before),
-                Some(first),
-                first_value,
-            )
+            && !can_tokens_be_adjacent(before.kind(), Some(first), first_value)
     });
     if joins { format!(" {replacement}") } else { replacement.to_string() }
 }

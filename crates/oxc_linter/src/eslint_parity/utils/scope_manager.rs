@@ -27,7 +27,13 @@ use oxc_syntax::{identifier::is_identifier_name, scope::ScopeFlags};
 use crate::{
     config::GlobalValue,
     context::LintContext,
-    eslint_parity::utils::{estree::estree_span, estree_nodes::is_module},
+    eslint_parity::{
+        source_code::is_whitespace,
+        utils::{
+            comments::directive_value,
+            estree_nodes::{estree_span, is_module},
+        },
+    },
 };
 
 define_index_type! {
@@ -114,7 +120,7 @@ pub struct Scope<'a> {
     pub through: Vec<ReferenceIndex>,
     set: FxHashMap<&'a str, VariableIndex>,
     /// Where the body of a function starts, zero for other scopes.
-    body_start: u32,
+    pub body_start: u32,
     left: Vec<ReferenceIndex>,
 }
 
@@ -404,6 +410,10 @@ impl<'a> ScopeManager<'a> {
             let global = self.configured_global(name, ctx);
             if global.is_none() && !is_from_lib {
                 self.scopes[Self::GLOBAL].through.push(reference);
+                // A type of the library is a variable too, only no value can refer to it
+                if is_typescript && TS_LIB_TYPES.binary_search(&name).is_ok() {
+                    self.variable(Self::GLOBAL, name);
+                }
                 continue;
             }
             let variable = self.variable(Self::GLOBAL, name);
@@ -739,17 +749,9 @@ fn inline_globals<'a>(ctx: &LintContext<'a>) -> FxHashMap<&'a str, GlobalValue> 
 ///
 /// @param `text` - The comment without `/*` and `*/`.
 pub fn global_directive(text: &str) -> Vec<(&str, GlobalValue)> {
-    let text = text.trim_start();
-    let Some(list) = text.strip_prefix("globals").or_else(|| text.strip_prefix("global")) else {
-        return vec![];
-    };
-    if !list.starts_with(char::is_whitespace) {
-        return vec![];
-    }
-    // Text after ` -- ` explains the comment
-    let list = list.split_once(" --").map_or(list, |(list, _)| list);
+    let list = directive_value(text, "globals").or_else(|| directive_value(text, "global"));
     let mut words = Vec::new();
-    for word in list.split(|char: char| char.is_whitespace() || char == ',') {
+    for word in list.unwrap_or_default().split(|char: char| is_whitespace(char) || char == ',') {
         // Spaces can surround the colon, so `a : true` arrives as three words
         match words.last_mut() {
             Some((_, value @ None)) if word.starts_with(':') => {
@@ -766,7 +768,8 @@ pub fn global_directive(text: &str) -> Vec<(&str, GlobalValue)> {
     words
         .into_iter()
         .filter_map(|(name, value)| {
-            let value = match value.unwrap_or_default() {
+            // ESLint drops what follows a second colon
+            let value = match value.unwrap_or_default().split(':').next().unwrap_or_default() {
                 "" | "false" | "readable" | "readonly" => GlobalValue::Readonly,
                 "true" | "writable" | "writeable" => GlobalValue::Writable,
                 "off" => GlobalValue::Off,
@@ -1255,7 +1258,12 @@ impl<'a> Builder<'a> {
             self.visit_type_annotation(parameter.type_annotation.as_deref());
         }
         if let Some(rest) = &params.rest {
-            let pattern = Pattern::of_binding(&rest.rest.argument);
+            // typescript-estree drops the default of `...a = 1`, which does not compile
+            let argument = match &rest.rest.argument {
+                BindingPattern::AssignmentPattern(pattern) => &pattern.left,
+                argument => argument,
+            };
+            let pattern = Pattern::of_binding(argument);
             for identifier in &pattern.identifiers {
                 self.define(identifier.identifier, DefinitionKind::Parameter, function);
                 self.write_defaults(identifier, true);

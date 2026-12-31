@@ -75,7 +75,7 @@ impl Rule for NoUninstalledAddons {
                 }
             }
             AstKind::ExportDefaultDeclaration(export) => {
-                if let Some(object) = meta_object(export, node.scope_id(), ctx) {
+                if let Some(object) = meta_object(export, ctx) {
                     self.check_object(object, ctx);
                 }
             }
@@ -126,14 +126,14 @@ impl NoUninstalledAddons {
     }
 
     fn check_addons<'a>(&self, array: &ArrayExpression<'a>, ctx: &LintContext<'a>) {
-        let project = Project::of(ctx);
         let location = match self.0.package_json_location.as_str() {
             "" => "./package.json",
             location => location,
         };
-        let path = normalize(&project.cwd.join(location));
+        let path = normalize(&ctx.cwd().join(location));
         // The original throws here, which stops ESLint with this text
-        let Some(installed) = project.read(&path).and_then(|text| installed_packages(&text)) else {
+        let Some(installed) = read_file(&path, ctx).and_then(|text| installed_packages(&text))
+        else {
             ctx.diagnostic(
                 OxcDiagnostic::warn(format!(
                     "The provided path in your eslintrc.json - {} is not a valid path to a package.json file or your package.json file is not in the same folder as ESLint is running from.\n\nRead more at: https://github.com/storybookjs/storybook/blob/next/code/lib/eslint-plugin/docs/rules/no-uninstalled-addons.md",
@@ -164,8 +164,8 @@ impl NoUninstalledAddons {
             return;
         }
 
-        let relative = relative_path(&project.cwd, &path);
-        let folder = project.cwd.file_name().unwrap_or_default().to_string_lossy();
+        let relative = relative_path(ctx.cwd(), &path);
+        let folder = ctx.cwd().file_name().unwrap_or_default().to_string_lossy();
         // With no location, the original names the folder itself
         let relative =
             if self.0.package_json_location.is_empty() { String::new() } else { relative };
@@ -218,37 +218,25 @@ fn installed_packages(package_json: &str) -> Option<Vec<String>> {
     )
 }
 
-/// The folder that the linter runs in, and the files it reads there.
-struct Project {
-    cwd: PathBuf,
-    /// What every file holds, for a recorded case of a test that mocks `fs`.
-    mocked_file: Option<String>,
-}
-
-impl Project {
-    /// Reads `settings.eslintParityCase` in the builds that run recorded cases, and no others,
-    /// so that no user config can change where the rule looks.
-    #[cfg_attr(
-        not(any(test, feature = "eslint_parity_cases")),
-        expect(unused_variables, reason = "only recorded cases read the settings")
-    )]
-    fn of(ctx: &LintContext<'_>) -> Self {
-        #[cfg(any(test, feature = "eslint_parity_cases"))]
-        if let Some(case) =
-            ctx.settings().json.as_ref().and_then(|json| json.get("eslintParityCase"))
-            && let (Some(cwd), Some(mocked_file)) = (
-                case.get("cwd").and_then(Value::as_str),
-                case.get("mockedFile").and_then(Value::as_str),
-            )
-        {
-            return Self { cwd: cwd.into(), mocked_file: Some(mocked_file.to_string()) };
-        }
-        Self { cwd: std::env::current_dir().unwrap_or_default(), mocked_file: None }
+/// Reads a file of the project.
+///
+/// A recorded case of a test that mocks `fs` has the text of every file in its settings. Only the
+/// builds that run recorded cases look there, so that no user config can change what the rule reads.
+#[cfg_attr(
+    not(any(test, feature = "eslint_parity_cases")),
+    expect(unused_variables, reason = "only recorded cases read the settings")
+)]
+fn read_file(path: &Path, ctx: &LintContext<'_>) -> Option<String> {
+    #[cfg(any(test, feature = "eslint_parity_cases"))]
+    if let Some(mocked_file) = ctx
+        .settings()
+        .json
+        .as_ref()
+        .and_then(|json| json.get("eslintParityCase")?.get("mockedFile")?.as_str())
+    {
+        return Some(mocked_file.to_string());
     }
-
-    fn read(&self, path: &Path) -> Option<String> {
-        self.mocked_file.clone().or_else(|| std::fs::read_to_string(path).ok())
-    }
+    std::fs::read_to_string(path).ok()
 }
 
 /// Resolves `.` and `..` in the text of a path, as `path.resolve` of Node.js does.

@@ -1,0 +1,13 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+1:11-1:30 Module imports itself.
+1:1-1:35 Module imports itself.
+1:11-1:23 Module imports itself.
+1:11-1:41 Module imports itself.
+1:11-1:46 Module imports itself.
+1:11-1:38 Module imports itself.
+1:1-1:13 Module imports itself.
+1:14-1:25 Module imports itself.
+1:43-1:59 Module imports itself.
+1:11-1:24 Module imports itself.

@@ -5,7 +5,10 @@ use oxc_macros::declare_oxc_lint;
 use crate::{
     AstNode,
     context::LintContext,
-    eslint_parity::utils::eslint_react_dom::{es_parent, is_react_dom_call, is_type_expression},
+    eslint_parity::utils::{
+        eslint_react::{climb_type_expressions, is_property},
+        eslint_react_dom::is_react_dom_call,
+    },
     rule::Rule,
 };
 
@@ -47,26 +50,16 @@ impl Rule for DomNoRenderReturnValue {
         {
             return;
         }
-        let mut parent = es_parent(ctx, node.id());
-        while let Some(found) = parent
-            && is_type_expression(found.kind())
-        {
-            parent = es_parent(ctx, found.id());
-        }
+        let (_, parent) = climb_type_expressions(node.kind(), ctx);
         // These take the value. ESTree calls all of the property forms `Property`.
-        let is_used = parent.is_some_and(|parent| {
-            matches!(
-                parent.kind(),
+        let is_used = is_property(parent)
+            || matches!(
+                parent,
                 AstKind::VariableDeclarator(_)
-                    | AstKind::ObjectProperty(_)
-                    | AstKind::ObjectMethodProperty(_)
-                    | AstKind::BindingProperty(_)
-                    | AstKind::AssignmentTargetPropertyProperty(_)
                     | AstKind::ReturnStatement(_)
                     | AstKind::ArrowFunctionExpression(_)
                     | AstKind::AssignmentExpression(_)
-            )
-        });
+            );
         if is_used {
             ctx.diagnostic(
                 OxcDiagnostic::warn("Do not depend on the return value from 'ReactDOM.render'.")

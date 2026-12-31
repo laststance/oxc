@@ -1,7 +1,7 @@
 use oxc_ast::AstKind;
 use oxc_diagnostics::OxcDiagnostic;
 use oxc_macros::declare_oxc_lint;
-use oxc_parser::Kind;
+use oxc_parser::{Kind, Token};
 use oxc_span::Span;
 
 use crate::{AstNode, context::LintContext, eslint_parity::SourceCode, rule::Rule};
@@ -97,6 +97,7 @@ fn is_first_statement<'a>(
             body.directives.is_empty() && is_first(first_of(&body.statements))
         }
         AstKind::BlockStatement(block) => is_first(first_of(&block.body)),
+        AstKind::StaticBlock(block) => is_first(first_of(&block.body)),
         AstKind::TSModuleBlock(block) => {
             block.directives.is_empty() && is_first(first_of(&block.body))
         }
@@ -119,7 +120,7 @@ fn has_blank_line_before(span: Span, source_code: &SourceCode) -> bool {
     let line_before = source_code
         .token_before(span.start)
         .map_or(0, |token| source_code.line_of(token.end()) + 1);
-    let comments_from = source_code.token_before(span.start).map_or(0, |token| token.end());
+    let comments_from = source_code.token_before(span.start).map_or(0, Token::end);
     let comment_lines: isize = source_code
         .comment_spans()
         .filter(|comment| comment.start >= comments_from && comment.end <= span.start)

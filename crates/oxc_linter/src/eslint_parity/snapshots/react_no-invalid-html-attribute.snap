@@ -1,0 +1,306 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+1:34-1:56 “alternatex alternate” is never a valid “rel” attribute value.
+1:34-1:56 “alternatex alternate” is never a valid “rel” attribute value.
+1:8-1:18 “prefetch” is not a valid “rel” attribute value for <a>.
+1:8-1:14 “icon” is not a valid “rel” attribute value for <a>.
+1:8-1:30 ”rel“ attribute values should be space delimited.
+1:11-1:25 “dns-prefetch” is not a valid “rel” attribute value for <area>.
+1:11-1:21 “prefetch” is not a valid “rel” attribute value for <form>.
+1:11-1:21 “bookmark” is not a valid “rel” attribute value for <link>.
+1:8-1:19 “canonical” is not a valid “rel” attribute value for <a>.
+1:11-1:17 “icon” is not a valid “rel” attribute value for <form>.
+1:11-1:21 “pingback” is not a valid “rel” attribute value for <form>.
+1:8-1:32 ”rel“ attribute values should be space delimited.
+1:11-1:25 “foo” is never a valid “rel” attribute value.
+1:11-1:25 “shortcut” can not be directly followed by “foo” without “icon”.
+1:11-1:13 An empty “rel” attribute is meaningless.
+1:34-1:46 “alternatex” is never a valid “rel” attribute value.
+1:8-1:19 “canonical” is not a valid “rel” attribute value for <a>.
+1:9-1:26 “batgo” is never a valid “rel” attribute value.
+1:9-1:26 ”rel“ attribute values should be space delimited.
+1:8-1:36 “foobar” is never a valid “rel” attribute value.
+1:11-1:23 “preconnect” is not a valid “rel” attribute value for <form>.
+1:8-1:17 “preload” is not a valid “rel” attribute value for <a>.
+1:11-1:19 “opener” is not a valid “rel” attribute value for <link>.
+1:7-1:10 The ”rel“ attribute only has meaning on the tags: "<link>", "<a>", "<area>", "<form>"
+1:8-1:20 “alternatex” is never a valid “rel” attribute value.
+1:28-1:47 The ”rel“ attribute cannot be a method.
+1:11-1:23 “noreferrer” is not a valid “rel” attribute value for <link>.
+1:11-1:16 “tag” is not a valid “rel” attribute value for <link>.
+1:60-1:68 “foobar” is never a valid “rel” attribute value.
+1:11-1:17 “icon” is not a valid “rel” attribute value for <form>.
+1:7-1:10 The ”rel“ attribute only has meaning on the tags: "<link>", "<a>", "<area>", "<form>"
+1:11-1:16 “tag” is not a valid “rel” attribute value for <link>.
+1:8-1:30 “alternatex” is never a valid “rel” attribute value.
+1:11-1:21 “bookmark” is not a valid “rel” attribute value for <form>.
+1:34-1:56 “alternate alternatex” is never a valid “rel” attribute value.
+1:7-1:10 The ”rel“ attribute only has meaning on the tags: "<link>", "<a>", "<area>", "<form>"
+1:33-1:38 “foo” is never a valid “rel” attribute value.
+1:90-1:93 “x” is never a valid “rel” attribute value.
+1:95-1:96 “1” is never a valid “rel” attribute value.
+1:143-1:149 “/foo/g” is never a valid “rel” attribute value.
+1:186-1:190 “1.5” is never a valid “rel” attribute value.
+1:227-1:231 “null” is never a valid “rel” attribute value.
+1:271-1:283 “'noreferrer'” is not a valid “rel” attribute value for <link>.
+1:317-1:320 The ”rel“ attribute only has meaning on the tags: "<link>", "<a>", "<area>", "<form>"
+1:355-1:358 The ”rel“ attribute only has meaning on the tags: "<link>", "<a>", "<area>", "<form>"
+1:9-1:38 “foobar” is never a valid “rel” attribute value.
+1:9-1:38 “batgo” is never a valid “rel” attribute value.
+1:9-1:38 ”rel“ attribute values should be space delimited.
+1:8-1:18 “manifest” is not a valid “rel” attribute value for <a>.
+1:9-1:37 “foobar” is never a valid “rel” attribute value.
+1:11-1:26 “modulepreload” is not a valid “rel” attribute value for <area>.
+1:11-1:21 “manifest” is not a valid “rel” attribute value for <form>.
+1:8-1:19 “rel” attribute only supports strings.
+1:8-1:36 “foobar” is never a valid “rel” attribute value.
+1:11-1:27 ”rel“ attribute values should be space delimited.
+1:8-1:36 ”rel“ attribute values should be space delimited.
+1:11-1:16 “tag” is not a valid “rel” attribute value for <form>.
+1:9-1:26 “batgo” is never a valid “rel” attribute value.
+1:9-1:26 ”rel“ attribute values should be space delimited.
+1:8-1:22 “dns-prefetch” is not a valid “rel” attribute value for <a>.
+1:31-1:34 The ”rel“ attribute only has meaning on the tags: "<link>", "<a>", "<area>", "<form>"
+1:9-1:37 “foobar” is never a valid “rel” attribute value.
+1:11-1:21 “bookmark” is not a valid “rel” attribute value for <link>.
+1:11-1:25 “dns-prefetch” is not a valid “rel” attribute value for <form>.
+1:11-1:26 “modulepreload” is not a valid “rel” attribute value for <area>.
+1:34-1:56 “alternate alternatex” is never a valid “rel” attribute value.
+1:28-1:47 The ”rel“ attribute cannot be a method.
+1:8-1:18 “pingback” is not a valid “rel” attribute value for <a>.
+1:11-1:22 “prerender” is not a valid “rel” attribute value for <form>.
+1:11-1:26 “foo” is never a valid “rel” attribute value.
+1:11-1:26 “shortcut” must be directly followed by “icon”.
+1:11-1:26 ”rel“ attribute values should be space delimited.
+1:11-1:21 “nofollow” is not a valid “rel” attribute value for <link>.
+1:11-1:22 “prerender” is not a valid “rel” attribute value for <area>.
+1:7-1:10 The ”rel“ attribute only has meaning on the tags: "<link>", "<a>", "<area>", "<form>"
+1:33-1:55 “alternatex alternate” is never a valid “rel” attribute value.
+1:11-1:20 “preload” is not a valid “rel” attribute value for <area>.
+1:11-1:27 ”rel“ attribute values should be space delimited.
+1:11-1:21 “manifest” is not a valid “rel” attribute value for <area>.
+1:8-1:14 “icon” is not a valid “rel” attribute value for <a>.
+1:8-1:17 “preload” is not a valid “rel” attribute value for <a>.
+1:8-1:11 “x” is never a valid “rel” attribute value.
+1:11-1:21 “pingback” is not a valid “rel” attribute value for <form>.
+1:11-1:21 “prefetch” is not a valid “rel” attribute value for <form>.
+1:11-1:21 “noopener” is not a valid “rel” attribute value for <link>.
+1:9-1:27 ”rel“ attribute values should be space delimited.
+1:8-1:22 “dns-prefetch” is not a valid “rel” attribute value for <a>.
+1:8-1:20 “alternatex” is never a valid “rel” attribute value.
+1:11-1:21 “pingback” is not a valid “rel” attribute value for <area>.
+1:11-1:20 “preload” is not a valid “rel” attribute value for <form>.
+1:11-1:21 “prefetch” is not a valid “rel” attribute value for <area>.
+1:11-1:22 “alternate” is not a valid “rel” attribute value for <form>.
+1:9-1:38 “foobar” is never a valid “rel” attribute value.
+1:9-1:38 “batgo” is never a valid “rel” attribute value.
+1:9-1:38 ”rel“ attribute values should be space delimited.
+1:11-1:16 “tag” is not a valid “rel” attribute value for <form>.
+1:8-1:20 “stylesheet” is not a valid “rel” attribute value for <a>.
+1:11-1:21 “external” is not a valid “rel” attribute value for <link>.
+1:9-1:25 “batgo” is never a valid “rel” attribute value.
+1:31-1:34 The ”rel“ attribute only has meaning on the tags: "<link>", "<a>", "<area>", "<form>"
+1:11-1:22 “canonical” is not a valid “rel” attribute value for <area>.
+1:11-1:25 “foo” is never a valid “rel” attribute value.
+1:11-1:25 “shortcut” can not be directly followed by “foo” without “icon”.
+1:11-1:21 “pingback” is not a valid “rel” attribute value for <form>.
+1:9-1:10 “rel” attribute only supports strings.
+1:9-1:37 “foobar” is never a valid “rel” attribute value.
+1:11-1:21 “manifest” is not a valid “rel” attribute value for <form>.
+1:11-1:19 “opener” is not a valid “rel” attribute value for <link>.
+1:11-1:22 “alternate” is not a valid “rel” attribute value for <form>.
+1:9-1:27 ”rel“ attribute values should be space delimited.
+1:11-1:17 “icon” is not a valid “rel” attribute value for <area>.
+1:11-1:23 “noreferrer” is not a valid “rel” attribute value for <link>.
+1:9-1:13 “rel” attribute only supports strings.
+1:11-1:23 “stylesheet” is not a valid “rel” attribute value for <area>.
+1:9-1:37 “foobar” is never a valid “rel” attribute value.
+1:8-1:18 “pingback” is not a valid “rel” attribute value for <a>.
+1:11-1:22 “prerender” is not a valid “rel” attribute value for <form>.
+1:33-1:34 “1” is never a valid “rel” attribute value.
+1:8-1:30 ”rel“ attribute values should be space delimited.
+1:8-1:17 “preload” is not a valid “rel” attribute value for <a>.
+1:11-1:22 “canonical” is not a valid “rel” attribute value for <form>.
+1:11-1:23 “preconnect” is not a valid “rel” attribute value for <form>.
+1:33-1:55 “alternate alternatex” is never a valid “rel” attribute value.
+1:11-1:23 “stylesheet” is not a valid “rel” attribute value for <area>.
+1:8-1:20 “preconnect” is not a valid “rel” attribute value for <a>.
+1:8-1:22 “dns-prefetch” is not a valid “rel” attribute value for <a>.
+1:8-1:23 “modulepreload” is not a valid “rel” attribute value for <a>.
+1:11-1:25 “dns-prefetch” is not a valid “rel” attribute value for <area>.
+1:11-1:25 “dns-prefetch” is not a valid “rel” attribute value for <form>.
+1:8-1:12 “rel” attribute only supports strings.
+1:26-1:37 “rel” attribute only supports strings.
+1:99-1:102 An empty “rel” attribute is meaningless.
+1:114-1:117 The ”rel“ attribute only has meaning on the tags: "<link>", "<a>", "<area>", "<form>"
+1:130-1:133 The ”rel“ attribute only has meaning on the tags: "<link>", "<a>", "<area>", "<form>"
+1:8-1:18 “prefetch” is not a valid “rel” attribute value for <a>.
+1:8-1:20 “stylesheet” is not a valid “rel” attribute value for <a>.
+1:11-1:25 “foo” is never a valid “rel” attribute value.
+1:11-1:25 “shortcut” can not be directly followed by “foo” without “icon”.
+1:11-1:21 “bookmark” is not a valid “rel” attribute value for <form>.
+1:8-1:12 “rel” attribute only supports strings.
+1:60-1:68 “foobar” is never a valid “rel” attribute value.
+1:8-1:18 “manifest” is not a valid “rel” attribute value for <a>.
+1:11-1:20 “preload” is not a valid “rel” attribute value for <area>.
+1:8-1:14 “icon” is not a valid “rel” attribute value for <a>.
+1:11-1:21 “shortcut” must be directly followed by “icon”.
+1:8-1:23 “modulepreload” is not a valid “rel” attribute value for <a>.
+1:11-1:22 “canonical” is not a valid “rel” attribute value for <form>.
+1:9-1:20 ”rel“ attribute values should be space delimited.
+1:9-1:27 ”rel“ attribute values should be space delimited.
+1:11-1:16 “tag” is not a valid “rel” attribute value for <link>.
+1:8-1:30 “alternatex” is never a valid “rel” attribute value.
+1:11-1:26 “modulepreload” is not a valid “rel” attribute value for <area>.
+1:11-1:26 “modulepreload” is not a valid “rel” attribute value for <form>.
+1:11-1:21 “manifest” is not a valid “rel” attribute value for <form>.
+1:8-1:18 “pingback” is not a valid “rel” attribute value for <a>.
+1:11-1:23 “noreferrer” is not a valid “rel” attribute value for <link>.
+1:8-1:19 “prerender” is not a valid “rel” attribute value for <a>.
+1:9-1:27 ”rel“ attribute values should be space delimited.
+1:11-1:23 “preconnect” is not a valid “rel” attribute value for <area>.
+1:34-1:56 “alternate alternatex” is never a valid “rel” attribute value.
+1:11-1:22 “canonical” is not a valid “rel” attribute value for <form>.
+1:8-1:18 “manifest” is not a valid “rel” attribute value for <a>.
+1:4-1:7 An empty “rel” attribute is meaningless.
+1:8-1:19 “rel” attribute only supports strings.
+1:11-1:23 “stylesheet” is not a valid “rel” attribute value for <form>.
+1:8-1:23 “modulepreload” is not a valid “rel” attribute value for <a>.
+1:11-1:21 “external” is not a valid “rel” attribute value for <link>.
+1:8-1:36 ”rel“ attribute values should be space delimited.
+1:11-1:22 “prerender” is not a valid “rel” attribute value for <form>.
+1:8-1:36 “foobar” is never a valid “rel” attribute value.
+1:33-1:34 “1” is never a valid “rel” attribute value.
+1:11-1:21 “bookmark” is not a valid “rel” attribute value for <link>.
+1:11-1:21 “noopener” is not a valid “rel” attribute value for <link>.
+1:8-1:20 “stylesheet” is not a valid “rel” attribute value for <a>.
+1:11-1:26 “modulepreload” is not a valid “rel” attribute value for <form>.
+1:11-1:17 “icon” is not a valid “rel” attribute value for <area>.
+1:11-1:23 “preconnect” is not a valid “rel” attribute value for <form>.
+1:9-1:13 “rel” attribute only supports strings.
+1:28-1:47 The ”rel“ attribute cannot be a method.
+1:9-1:20 ”rel“ attribute values should be space delimited.
+1:11-1:26 “foo” is never a valid “rel” attribute value.
+1:11-1:26 “shortcut” must be directly followed by “icon”.
+1:11-1:26 ”rel“ attribute values should be space delimited.
+1:33-1:55 “alternatex alternate” is never a valid “rel” attribute value.
+1:11-1:26 “foo” is never a valid “rel” attribute value.
+1:11-1:26 “shortcut” must be directly followed by “icon”.
+1:11-1:26 ”rel“ attribute values should be space delimited.
+1:33-1:45 “alternatex” is never a valid “rel” attribute value.
+1:34-1:46 “alternatex” is never a valid “rel” attribute value.
+1:8-1:30 “alternatex” is never a valid “rel” attribute value.
+1:11-1:23 “stylesheet” is not a valid “rel” attribute value for <form>.
+1:33-1:45 “alternatex” is never a valid “rel” attribute value.
+1:11-1:23 “preconnect” is not a valid “rel” attribute value for <area>.
+1:9-1:13 “rel” attribute only supports strings.
+1:11-1:21 “nofollow” is not a valid “rel” attribute value for <link>.
+1:8-1:23 “a&b” is never a valid “rel” attribute value.
+1:8-1:23 “😀” is never a valid “rel” attribute value.
+1:8-1:23 “x” is never a valid “rel” attribute value.
+1:8-1:23 ”rel“ attribute values should be space delimited.
+1:38-1:48 “A” is never a valid “rel” attribute value.
+1:38-1:48 “b” is never a valid “rel” attribute value.
+1:64-1:68 An empty “rel” attribute is meaningless.
+1:83-1:85 An empty “rel” attribute is meaningless.
+1:100-1:101 “rel” attribute only supports strings.
+1:117-1:121 “rel” attribute only supports strings.
+1:137-1:140 “rel” attribute only supports strings.
+1:156-1:158 “rel” attribute only supports strings.
+1:174-1:178 “rel” attribute only supports strings.
+1:11-1:19 “author” is not a valid “rel” attribute value for <form>.
+1:8-1:30 “alternatex” is never a valid “rel” attribute value.
+1:11-1:21 “nofollow” is not a valid “rel” attribute value for <link>.
+1:11-1:17 “icon” is not a valid “rel” attribute value for <form>.
+1:9-1:25 “batgo” is never a valid “rel” attribute value.
+1:9-1:13 “rel” attribute only supports strings.
+1:9-1:10 “rel” attribute only supports strings.
+1:9-1:10 “rel” attribute only supports strings.
+1:8-1:19 “canonical” is not a valid “rel” attribute value for <a>.
+1:11-1:22 “prerender” is not a valid “rel” attribute value for <area>.
+1:8-1:30 “alternatex” is never a valid “rel” attribute value.
+1:11-1:25 “dns-prefetch” is not a valid “rel” attribute value for <form>.
+1:11-1:20 “preload” is not a valid “rel” attribute value for <form>.
+1:8-1:19 “rel” attribute only supports strings.
+1:8-1:18 “prefetch” is not a valid “rel” attribute value for <a>.
+1:60-1:68 “foobar” is never a valid “rel” attribute value.
+1:33-1:55 “alternatex alternate” is never a valid “rel” attribute value.
+1:8-1:12 “rel” attribute only supports strings.
+1:11-1:21 “pingback” is not a valid “rel” attribute value for <area>.
+1:8-1:32 ”rel“ attribute values should be space delimited.
+1:11-1:22 “canonical” is not a valid “rel” attribute value for <area>.
+1:11-1:21 “prefetch” is not a valid “rel” attribute value for <area>.
+1:8-1:12 “rel” attribute only supports strings.
+1:8-1:33 “foo” is never a valid “rel” attribute value.
+1:8-1:33 ”rel“ attribute values should be space delimited.
+1:8-1:33 ”rel“ attribute values should be space delimited.
+1:50-1:67 ”rel“ attribute values should be space delimited.
+1:50-1:67 ”rel“ attribute values should be space delimited.
+1:81-1:91 “shortcut” must be directly followed by “icon”.
+1:105-1:121 ”rel“ attribute values should be space delimited.
+1:135-1:149 “foo” is never a valid “rel” attribute value.
+1:135-1:149 “shortcut” can not be directly followed by “foo” without “icon”.
+1:160-1:171 “canonical” is not a valid “rel” attribute value for <a>.
+1:11-1:13 An empty “rel” attribute is meaningless.
+1:8-1:36 ”rel“ attribute values should be space delimited.
+1:11-1:16 “tag” is not a valid “rel” attribute value for <form>.
+1:11-1:21 “prefetch” is not a valid “rel” attribute value for <area>.
+1:11-1:21 “bookmark” is not a valid “rel” attribute value for <form>.
+1:34-1:46 “alternatex” is never a valid “rel” attribute value.
+1:11-1:13 An empty “rel” attribute is meaningless.
+1:7-1:10 The ”rel“ attribute only has meaning on the tags: "<link>", "<a>", "<area>", "<form>"
+1:9-1:38 “foobar” is never a valid “rel” attribute value.
+1:9-1:38 “batgo” is never a valid “rel” attribute value.
+1:9-1:38 ”rel“ attribute values should be space delimited.
+1:11-1:21 “prefetch” is not a valid “rel” attribute value for <form>.
+1:11-1:21 “shortcut” must be directly followed by “icon”.
+1:31-1:34 The ”rel“ attribute only has meaning on the tags: "<link>", "<a>", "<area>", "<form>"
+1:11-1:23 “stylesheet” is not a valid “rel” attribute value for <form>.
+1:4-1:7 An empty “rel” attribute is meaningless.
+1:8-1:19 “prerender” is not a valid “rel” attribute value for <a>.
+1:11-1:19 “author” is not a valid “rel” attribute value for <form>.
+1:9-1:27 ”rel“ attribute values should be space delimited.
+1:8-1:20 “alternatex” is never a valid “rel” attribute value.
+1:8-1:30 “alternatex” is never a valid “rel” attribute value.
+1:11-1:19 “author” is not a valid “rel” attribute value for <form>.
+1:11-1:21 “pingback” is not a valid “rel” attribute value for <area>.
+1:33-1:55 “alternate alternatex” is never a valid “rel” attribute value.
+1:33-1:45 “alternatex” is never a valid “rel” attribute value.
+1:11-1:26 “modulepreload” is not a valid “rel” attribute value for <form>.
+1:33-1:34 “1” is never a valid “rel” attribute value.
+1:11-1:19 “opener” is not a valid “rel” attribute value for <link>.
+1:11-1:21 “external” is not a valid “rel” attribute value for <link>.
+1:11-1:20 “preload” is not a valid “rel” attribute value for <form>.
+1:28-1:36 The ”rel“ attribute cannot be a method.
+1:9-1:13 “rel” attribute only supports strings.
+1:34-1:56 “alternatex alternate” is never a valid “rel” attribute value.
+1:11-1:27 ”rel“ attribute values should be space delimited.
+1:11-1:21 “manifest” is not a valid “rel” attribute value for <area>.
+1:11-1:20 “preload” is not a valid “rel” attribute value for <area>.
+1:9-1:37 “foobar” is never a valid “rel” attribute value.
+1:11-1:21 “manifest” is not a valid “rel” attribute value for <area>.
+1:8-1:32 ”rel“ attribute values should be space delimited.
+1:11-1:22 “prerender” is not a valid “rel” attribute value for <area>.
+1:8-1:30 ”rel“ attribute values should be space delimited.
+1:7-1:10 The ”rel“ attribute only has meaning on the tags: "<link>", "<a>", "<area>", "<form>"
+1:8-1:20 “preconnect” is not a valid “rel” attribute value for <a>.
+1:11-1:22 “canonical” is not a valid “rel” attribute value for <area>.
+1:11-1:25 “dns-prefetch” is not a valid “rel” attribute value for <area>.
+1:8-1:19 “prerender” is not a valid “rel” attribute value for <a>.
+1:9-1:20 ”rel“ attribute values should be space delimited.
+1:9-1:37 “foobar” is never a valid “rel” attribute value.
+1:33-1:55 “alternate alternatex” is never a valid “rel” attribute value.
+1:11-1:23 “preconnect” is not a valid “rel” attribute value for <area>.
+1:11-1:22 “alternate” is not a valid “rel” attribute value for <form>.
+1:9-1:26 “batgo” is never a valid “rel” attribute value.
+1:9-1:26 ”rel“ attribute values should be space delimited.
+1:11-1:17 “icon” is not a valid “rel” attribute value for <area>.
+1:11-1:23 “stylesheet” is not a valid “rel” attribute value for <area>.
+1:11-1:21 “noopener” is not a valid “rel” attribute value for <link>.
+1:9-1:13 “rel” attribute only supports strings.
+1:4-1:7 An empty “rel” attribute is meaningless.
+1:8-1:20 “preconnect” is not a valid “rel” attribute value for <a>.
+1:9-1:25 “batgo” is never a valid “rel” attribute value.
+1:9-1:27 ”rel“ attribute values should be space delimited.
+1:11-1:21 “shortcut” must be directly followed by “icon”.

@@ -1,7 +1,7 @@
 use schemars::JsonSchema;
 use serde::Deserialize;
 
-use oxc_ast::AstKind;
+use oxc_ast::{AstKind, Comment};
 use oxc_diagnostics::OxcDiagnostic;
 use oxc_macros::declare_oxc_lint;
 use oxc_span::Span;
@@ -80,7 +80,7 @@ impl Rule for TemplateTagSpacing {
                     .with_label(gap);
             let comments = source_code.comments_in(gap);
             // Joining the lines would comment out the template
-            if comments.iter().any(|comment| comment.is_line()) {
+            if comments.iter().any(Comment::is_line) {
                 ctx.diagnostic(diagnostic);
             } else {
                 let kept: String =

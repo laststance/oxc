@@ -15,11 +15,12 @@ use crate::{
     AstNode,
     context::{ContextHost, LintContext},
     eslint_parity::utils::{
-        browser_security_b::{
-            BEARER_CREDENTIAL_TERMS, Member, NON_BEARER_SECRET_TERMS, identifier_name,
-            is_test_file, names_secret,
+        browser_security::{Member, is_test_file},
+        browser_security_sensitive::{
+            BEARER_CREDENTIAL_TERMS, NON_BEARER_SECRET_TERMS, names_secret,
         },
-        browser_security_b_storage::{is_cache_receiver, key_text},
+        browser_security_storage::{is_cache_receiver, key_text},
+        estree_nodes::identifier_name,
     },
     rule::{DefaultRuleConfig, Rule},
 };
@@ -77,9 +78,9 @@ fn resource_url<'a>(expression: &'a Expression<'a>, ctx: &LintContext<'a>) -> Op
     if let Expression::NewExpression(new) = expression
         && matches!(identifier_name(&new.callee), Some("Request" | "URL"))
     {
-        return key_text(new.arguments.first()?.as_expression()?, ctx.semantic(), true);
+        return key_text(new.arguments.first()?.as_expression()?, ctx, true);
     }
-    key_text(expression, ctx.semantic(), true)
+    key_text(expression, ctx, true)
 }
 
 /// Reports the cache write if its URL names a credential or a secret.
@@ -103,15 +104,15 @@ impl Rule for NoSensitiveDataInCache {
     }
 
     fn should_run(&self, ctx: &ContextHost) -> bool {
-        !(self.0.allow_in_tests && is_test_file(ctx.file_path()))
+        !(self.0.allow_in_tests && is_test_file(ctx.file_path(), ctx.cwd()))
     }
 
     fn run<'a>(&self, node: &AstNode<'a>, ctx: &LintContext<'a>) {
         let AstKind::CallExpression(call) = node.kind() else { return };
         let Some(callee) = Member::of(&call.callee) else { return };
-        let Some(method) = callee.member_name(Some(ctx.semantic())) else { return };
+        let Some(method) = callee.member_name(Some(ctx)) else { return };
         if !matches!(method.as_ref(), "put" | "add" | "addAll")
-            || !is_cache_receiver(callee.object, ctx.semantic())
+            || !is_cache_receiver(callee.object, ctx)
         {
             return;
         }

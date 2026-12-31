@@ -12,7 +12,7 @@ use crate::{
     context::LintContext,
     eslint_parity::{
         SourceCode,
-        utils::{eslint_blocks::is_parenthesised, estree_nodes::parent},
+        utils::{eslint_tokens::is_parenthesised, estree_nodes::parent},
     },
     rule::{DefaultRuleConfig, Rule},
 };

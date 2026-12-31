@@ -1,10 +1,7 @@
 use schemars::JsonSchema;
 use serde::Deserialize;
 
-use oxc_ast::{
-    AstKind,
-    ast::{Argument, FormalParameters, FunctionType},
-};
+use oxc_ast::{AstKind, ast::FunctionType};
 use oxc_diagnostics::OxcDiagnostic;
 use oxc_macros::declare_oxc_lint;
 use oxc_parser::{Kind, Token};
@@ -13,7 +10,10 @@ use oxc_span::{GetSpan, Span};
 use crate::{
     AstNode,
     context::LintContext,
-    eslint_parity::SourceCode,
+    eslint_parity::{
+        SourceCode,
+        utils::estree_nodes::{argument_span, parameter_spans},
+    },
     rule::{DefaultRuleConfig, Rule},
 };
 
@@ -97,7 +97,7 @@ impl Rule for FunctionParenNewline {
         let parts = match node.kind() {
             AstKind::CallExpression(call) => {
                 call_parens(&source_code, call.span, call.callee.span())
-                    .map(|parens| (parens, arguments(&call.arguments)))
+                    .map(|parens| (parens, call.arguments.iter().map(argument_span).collect()))
             }
             AstKind::NewExpression(call) => {
                 // `new Foo` has no parentheses
@@ -110,7 +110,7 @@ impl Rule for FunctionParenNewline {
                 has_parens
                     .then(|| call_parens(&source_code, call.span, call.callee.span()))
                     .flatten()
-                    .map(|parens| (parens, arguments(&call.arguments)))
+                    .map(|parens| (parens, call.arguments.iter().map(argument_span).collect()))
             }
             AstKind::Function(function)
                 if matches!(
@@ -119,7 +119,7 @@ impl Rule for FunctionParenNewline {
                 ) =>
             {
                 let this = function.this_param.as_ref().map(|this| this.span);
-                let params = parameters(&function.params, this);
+                let params: Vec<_> = parameter_spans(&function.params, this).collect();
                 source_code
                     .tokens_in(function.span)
                     .iter()
@@ -129,7 +129,7 @@ impl Rule for FunctionParenNewline {
                     })
             }
             AstKind::ArrowFunctionExpression(arrow) => {
-                let params = parameters(&arrow.params, None);
+                let params: Vec<_> = parameter_spans(&arrow.params, None).collect();
                 source_code
                     .tokens_in(arrow.span)
                     .get(usize::from(arrow.r#async))
@@ -174,26 +174,6 @@ fn parameter_parens<'c>(
         None => source_code.token_after(left.end()),
     };
     right.map(|right| (left, right))
-}
-
-/// ESTree has no parentheses, so an argument starts and ends inside them.
-fn arguments(arguments: &[Argument]) -> Vec<Span> {
-    arguments
-        .iter()
-        .map(|argument| {
-            argument.as_expression().map_or_else(
-                || argument.span(),
-                |expression| expression.without_parentheses().span(),
-            )
-        })
-        .collect()
-}
-
-fn parameters(params: &FormalParameters, this: Option<Span>) -> Vec<Span> {
-    this.into_iter()
-        .chain(params.items.iter().map(|param| param.span))
-        .chain(params.rest.iter().map(|rest| rest.span))
-        .collect()
 }
 
 impl FunctionParenNewline {

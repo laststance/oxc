@@ -1,0 +1,180 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+1:21-1:29 'BadThing' import from 'foo' is restricted because only 'GoodThing' and 'AlsoGood' are allowed.
+1:8-1:9 * import is invalid because 'DisallowedObject1' and 'DisallowedObject2' from 'foo' are restricted.
+1:10-1:43 'DisallowedObject' import from 'foo' is restricted. Please import 'DisallowedObject' from /bar/ instead.
+1:1-1:38 'foo/bar' import is restricted from being used by a pattern.
+1:10-1:13 'Bar' import from 'import-foo' is restricted. Please use Bar from /import-bar/baz/ instead.
+3:4-3:24 'foo' import is restricted from being used.
+1:10-1:13 'Foo' import from '../../my/relative-module' is restricted from being used by a pattern.
+1:8-1:26 * import is invalid because only 'AllowedObject' and 'AnotherObject' from 'foo' are allowed. Nothing else.
+1:10-1:13 'Bar' import from 'foo' is restricted because only imports that match the pattern '/^Foo/u' are allowed from 'foo'.
+1:15-1:18 'Bar' import from 'foo' is restricted from being used by a pattern.
+1:8-1:16 * import is invalid because 'foo' from 'mod' is restricted. Import foo from qux instead.
+1:8-1:16 * import is invalid because 'bar' from 'mod' is restricted. Import bar from qux instead.
+1:25-1:61 'DisallowedObject' import from 'foo' is restricted. Please import 'DisallowedObject' from /bar/ instead.
+1:1-1:39 'import1/private/bar' import is restricted from being used by a pattern. usage of import1 private modules not allowed.
+1:10-1:13 'Foo' import from 'foo' is restricted from being used by a pattern.
+1:10-1:13 'foo' import from 'mod' is restricted. Don't use 'foo' or 'baz' from 'mod'.
+1:15-1:18 'bar' import from 'mod' is restricted. Use 'b' or `bar` from 'quux/mod' instead.
+1:20-1:23 'baz' import from 'mod' is restricted. Don't use 'foo' or 'baz' from 'mod'.
+1:1-1:39 'import1/private/foo' import is restricted from being used by a pattern. usage of import1 private modules not allowed.
+1:10-1:13 'Foo' import from '../../my/relative-module' is restricted from being used by a pattern.
+1:8-1:24 'default' import from 'foo' is restricted. Please import the default import of 'foo' from /bar/ instead.
+1:1-1:36 'foo/bar' import is restricted from being used by a pattern.
+1:10-1:13 'foo' import from 'mod' is restricted. Import foo from qux instead.
+1:20-1:23 'baz' import from 'mod' is restricted. Import baz from qux instead.
+1:10-1:13 'baz' import from 'foo' is restricted because only 'bar' is allowed.
+1:1-1:27 'import1' import is restricted from being used.
+1:10-1:26 'DisallowedObject' import from 'foo' is restricted. Please import 'DisallowedObject' from /bar/ instead.
+1:1-1:26 'fs' import is restricted from being used.
+1:15-1:18 'bar' import from 'mod' is restricted. don't import 'bar' at all
+1:10-1:16 'x' import from 'mod' is restricted.
+1:18-1:24 'x' import from 'mod' is restricted.
+1:1-1:80 '@typescript-eslint/utils/dist/ts-eslint' import is restricted from being used by a pattern.
+1:8-1:33 * import is invalid because 'Foo' from '../../my/relative-module' is restricted from being used by a pattern. Import from @/utils instead.
+1:1-1:41 '/foo' import is restricted from being used by a pattern.
+1:1-1:43 'import1/private/bar' import is restricted from being used by a pattern. usage of import1 private modules not allowed.
+1:1-1:47 'foo' import is restricted from being used by a pattern.
+1:8-1:22 * import is invalid because only 'Foo' and 'Bar' from 'foo/bar' are allowed.
+1:8-1:22 * import is invalid because only 'Foo' and 'Bar' from 'foo/bar' are allowed. Good luck!
+1:8-1:26 * import is invalid because only 'AllowedObject' from 'foo' is allowed.
+1:10-1:13 'Foo' import from '../../my/relative-module' is restricted from being used by a pattern.
+1:1-1:43 'import1/private/foo' import is restricted from being used by a pattern.
+1:8-1:9 * import is invalid because 'foo' from 'fs' is restricted. Don't import 'foo'.
+1:10-1:13 'Bar' import from 'import-foo' is restricted. Please use Bar from /import-bar/baz/ instead.
+1:10-1:29 'DisallowedObjectOne' import from 'foo' is restricted. Please import this module from /bar/ instead.
+1:31-1:50 'DisallowedObjectTwo' import from 'foo' is restricted. Please import this module from /bar/ instead.
+1:9-1:11 '' import from 'fs' is restricted. Don't import ''.
+1:1-1:45 '#foo/bar' import is restricted from being used by a pattern.
+2:4-2:26 'mod' import is restricted from being used.
+1:9-1:13 '👍' import from 'fs' is restricted. Don't import '👍'.
+1:10-1:13 'foo' import from 'mod' is restricted. Don't use 'foo' and `qux` from 'mod'.
+1:15-1:18 'bar' import from 'mod' is restricted. Use `barbaz` instead of `bar`.
+1:25-1:28 'qux' import from 'mod' is restricted. Don't use 'foo' and `qux` from 'mod'.
+1:8-1:33 * import is invalid because 'Foo' and 'Bar' from 'foo-bar-baz' are restricted from being used by a pattern. Use only 'Baz'.
+1:10-1:20 'Foo' import from 'foo' is restricted from being used by a pattern.
+1:10-1:13 'Foo' import from '../../my/relative-module' is restricted from being used by a pattern.
+1:15-1:18 'Bar' import from '../../my/relative-module' is restricted from being used by a pattern.
+1:8-1:16 * import is invalid because 'Foo' and 'Bar' from 'foo-bar-baz' are restricted from being used by a pattern.
+1:1-1:29 '/foo' import is restricted from being used.
+1:1-1:47 'import1/private-package' import is restricted from being used by a pattern. usage of import1 private modules not allowed.
+1:8-1:33 * import is invalid because 'Foo' from '../../my/relative-module' is restricted from being used by a pattern. Import from @/utils instead.
+1:23-1:44 * import is invalid because 'DisallowedObject' and 'DisallowedObjectTwo' from 'foo' are restricted. Please import 'DisallowedObject' and 'DisallowedObjectTwo' from /bar/ instead.
+1:15-1:18 'bar' import from 'mod' is restricted. don't import 'bar' at all
+1:8-1:11 'default' import from 'mod' is restricted.
+1:15-1:29 'default' import from 'mod' is restricted.
+1:1-1:21 'import-foo' import is restricted from being used.
+1:1-1:80 '@typescript-eslint/utils/dist/ts-eslint' import is restricted from being used by a pattern.
+1:8-1:16 * import is invalid because import name matching '/^Foo/u' pattern from '../../my/relative-module' is restricted from being used.
+1:1-1:38 '/foo' import is restricted from being used.
+1:8-1:26 * import is invalid because only imports that match the pattern '/^Allow/u' from 'foo/bar' are allowed. Only import names starting with 'Allow' are allowed to be imported from 'foo'.
+1:10-1:15 'Image' import from 'react-native' is restricted. import Image from ui/_components instead
+1:17-1:21 'Text' import from 'react-native' is restricted. import Text from ui/_components instead
+1:23-1:33 'ScrollView' import from 'react-native' is restricted. import ScrollView from ui/_components instead
+1:1-1:43 'import1/private/foo' import is restricted from being used by a pattern. usage of import1 private modules not allowed.
+1:8-1:11 'default' import from 'mod' is restricted from being used by a pattern.
+1:13-1:20 * import is invalid because 'default' from 'mod' is restricted from being used by a pattern.
+1:10-1:45 'DisallowedObject' import from 'foo' is restricted. Please import 'DisallowedObject' from /bar/ instead.
+1:10-1:13 'Bar' import from 'import-foo' is restricted. Please use Bar from /import-bar/baz/ instead.
+1:10-1:29 'DisallowedObjectOne' import from 'foo' is restricted.
+1:31-1:50 'DisallowedObjectTwo' import from 'foo' is restricted.
+1:25-1:48 'DisallowedObject' import from 'foo' is restricted.
+1:1-1:25 'import1' import is restricted from being used.
+1:1-1:45 'FOO' import is restricted from being used by a pattern. foo is forbidden, use bar instead
+3:6-3:44 'restricted-path' import is restricted from being used. This export is restricted.
+4:6-4:49 'restricted-path' import is restricted from being used. This export is restricted.
+1:1-1:33 'import1' import is restricted from being used.
+1:15-1:18 'Bar' import from '../../my/relative-module' is restricted from being used by a pattern.
+1:1-1:26 'mod' import is restricted from being used.
+1:10-1:13 'bar' import from 'mod' is restricted. Import bar from qux instead.
+1:1-1:30 'import-foo' import is restricted from being used. Please use import-bar instead.
+1:1-1:21 'import-foo' import is restricted from being used.
+1:25-1:41 'DisallowedObject' import from 'foo' is restricted because only 'AllowedObject' is allowed. Only 'AllowedObject' is allowed to be imported from 'foo'.
+1:9-1:14 'foo' import from 'fs' is restricted. Don't import 'foo'.
+1:1-1:18 'foo/bar' import is restricted from being used.
+1:10-1:13 'Foo' import from '../../my/relative-module' is restricted from being used by a pattern.
+1:10-1:16 'FooBar' import from '../../my/relative-module' is restricted from being used by a pattern.
+1:25-1:41 'DisallowedObject' import from 'foo' is restricted because only 'AllowedObject' is allowed.
+1:1-1:31 'import1' import is restricted from being used.
+1:10-1:13 'Bar' import from 'import-foo' is restricted. Please use Bar and Baz from /import-bar/baz/ instead.
+1:23-1:44 * import is invalid because 'DisallowedObject' from 'foo' is restricted. Please import 'DisallowedObject' from /bar/ instead.
+1:1-1:27 'fs' import is restricted from being used by a pattern.
+1:8-1:11 'default' import from 'mod' is restricted.
+1:13-1:21 * import is invalid because 'default' from 'mod' is restricted.
+1:9-1:17 'foo' import from 'fs' is restricted. Don't import 'foo'.
+1:1-1:26 'mod' import is restricted from being used.
+1:10-1:13 'Foo' import from '../../my/relative-module' is restricted from being used by a pattern.
+1:15-1:18 'Bar' import from '../../my/relative-module' is restricted from being used by a pattern.
+1:1-1:40 '../foo' import is restricted from being used.
+1:1-1:36 'import-foo' import is restricted from being used. Please use import-bar instead.
+1:8-1:33 * import is invalid because import name matching '/^Foo/u' pattern from '../../my/relative-module' is restricted from being used. Import from @/utils instead.
+1:20-1:30 'Disallowed' import from 'foo' is restricted because only 'Allowed1' and 'Allowed2' are allowed. Fix this please.
+1:1-1:36 'foo/baz' import is restricted from being used by a pattern. foo is forbidden, use foo/bar instead
+1:10-1:13 'Foo' import from '../../my/relative-module' is restricted from being used by a pattern. Import from @/utils instead.
+1:15-1:18 'Bar' import from '../../my/relative-module' is restricted from being used by a pattern. Import from @/utils instead.
+1:1-1:31 'import1' import is restricted from being used.
+1:25-1:41 'DisallowedObject' import from 'foo' is restricted because only 'AllowedObject' is allowed. Only 'AllowedObject' is allowed to be imported from 'foo'.
+1:10-1:13 'Bar' import from 'import-foo' is restricted. Please use Bar from /import-bar/baz/ instead.
+1:1-1:34 'foo' import is restricted from being used. Please import from 'bar' instead.
+1:8-1:11 'default' import from 'mod' is restricted.
+1:1-1:20 'fs' import is restricted from being used.
+3:18-3:26 'Foo_Enum' import from '@app/api' is restricted from being used by a pattern.
+4:18-4:26 'Bar_Enum' import from '@app/api/bar' is restricted from being used by a pattern.
+5:18-5:26 'Baz_Enum' import from '@app/api/baz' is restricted from being used by a pattern.
+6:18-6:24 'B_Enum' import from '@app/api/enums/foo' is restricted from being used by a pattern.
+1:1-1:34 'bar' import is restricted from being used. Please import from 'baz' instead.
+1:1-1:27 'import1' import is restricted from being used.
+1:25-1:41 'DisallowedObject' import from 'foo' is restricted because only 'AllowedObject' is allowed.
+1:8-1:11 'default' import from 'mod' is restricted from being used by a pattern.
+1:1-1:34 'foo' import is restricted from being used. Please import from 'bar' instead.
+1:10-1:21 '👍' import from 'foo' is restricted.
+1:8-1:16 * import is invalid because 'Foo' from '../../my/relative-module' is restricted from being used by a pattern.
+1:8-1:26 * import is invalid because only 'AllowedObject' and 'AnotherObject' from 'foo' are allowed.
+1:1-1:36 'foo/baz' import is restricted from being used by a pattern. foo is forbidden, use bar instead
+1:1-1:31 '../foo' import is restricted from being used.
+1:9-1:19 'foo' import from 'fs' is restricted. Don't import 'foo'.
+1:1-1:22 'os' import is restricted from being used.
+1:1-1:36 'foo/bar' import is restricted from being used by a pattern.
+1:10-1:13 'Foo' import from 'foo' is restricted from being used by a pattern.
+1:10-1:13 'Foo' import from '../../my/relative-module' is restricted from being used by a pattern.
+1:25-1:61 'DisallowedObject' import from 'foo' is restricted. Please import 'DisallowedObject' and 'DisallowedObjectTwo' from /bar/ instead.
+1:1-1:36 'foo/bar' import is restricted from being used by a pattern.
+1:8-1:9 * import is invalid because 'DisallowedObject' from 'foo' is restricted. Please import 'DisallowedObject' from /bar/ instead.
+1:1-1:30 'import-foo' import is restricted from being used. Please use import-bar instead.
+1:8-1:24 'default' import from 'foo' is restricted. Please import the default import of 'foo' from /bar/ instead.
+1:1-1:22 'fs' import is restricted from being used.
+1:10-1:13 'Bar' import from 'import-foo' is restricted. Please use Bar and Baz from /import-bar/baz/ instead.
+1:10-1:13 'Foo' import from '../../my/relative-module' is restricted from being used by a pattern.
+1:1-1:43 'import1/private/bar' import is restricted from being used by a pattern. usage of import1 private modules not allowed.
+1:8-1:26 * import is invalid because only 'AllowedObject' from 'foo' is allowed. Only 'AllowedObject' is allowed to be imported from 'foo'.
+1:10-1:13 'Bar' import from 'foo' is restricted because only imports that match the pattern '/^Foo/u' are allowed from 'foo'. Only imports that match the pattern '/^Foo/u' are allowed to be imported from 'foo'.
+1:8-1:16 * import is invalid because 'DisallowedObject' from 'foo' is restricted. Please import 'DisallowedObject' from /bar/ instead.
+1:10-1:20 'Foo' import from 'foo' is restricted from being used by a pattern.
+1:25-1:61 'DisallowedObject' import from 'foo' is restricted. Please import 'DisallowedObject' and 'DisallowedObjectTwo' from /bar/ instead.
+1:1-1:34 'import-foo' import is restricted from being used. Please use import-bar instead.
+1:8-1:9 * import is invalid because import name matching '/^Foo/u' pattern from 'foo' is restricted from being used.
+1:8-1:16 * import is invalid because import name matching '/^Foo/u' pattern from 'foo' is restricted from being used.
+1:8-1:26 * import is invalid because only 'AllowedObject' from 'foo/bar' is allowed. Only 'AllowedObject' is allowed to be imported from 'foo'.
+1:8-1:26 * import is invalid because only imports that match the pattern '/^Allow/u' from 'foo/bar' are allowed.
+1:1-1:12 'fs' import is restricted from being used.
+1:25-1:61 'DisallowedObject' import from 'foo' is restricted. Please import 'DisallowedObject' from /bar/ instead.
+1:10-1:13 'Foo' import from 'foo' is restricted from being used by a pattern.
+1:25-1:41 'DisallowedObject' import from 'foo' is restricted. Please import 'DisallowedObject' from /bar/ instead.
+3:6-3:44 'restricted-path' import is restricted from being used. This import is restricted.
+4:6-4:49 'restricted-path' import is restricted from being used. This import is restricted.
+1:1-1:33 'foo/bar' import is restricted from being used.
+1:8-1:26 * import is invalid because only 'AllowedObject' from 'foo/bar' is allowed.
+1:10-1:13 'Foo' import from '../../my/relative-module' is restricted from being used by a pattern.
+1:21-1:33 'SomethingBad' import from 'foo' is restricted because only 'GoodThing' and 'AlsoGood' are allowed. Only good stuff allowed.
+1:15-1:18 'bar' import from 'mod' is restricted.
+1:10-1:19 '' import from 'foo' is restricted.
+1:1-1:43 '../foo' import is restricted from being used by a pattern.
+1:1-1:45 'foo' import is restricted from being used by a pattern. foo is forbidden, use bar instead
+1:1-1:39 'import1/private/foo' import is restricted from being used by a pattern.
+1:10-1:11 'a' import from 'mod' is restricted.
+1:13-1:19 'a' import from 'mod' is restricted.
+1:25-1:28 'qux' import from 'foo-bar-baz' is restricted because only 'foo', 'bar', and 'baz' are allowed.
+1:1-1:36 'foo/baz' import is restricted from being used by a pattern. some foo subimports are restricted
+1:1-1:28 'foo' import is restricted from being used.

@@ -10,8 +10,10 @@
  * - `with other rules`: turning on all other rules of the plugin changes nothing.
  *
  * Some rules look at the first line, the last line or the number of lines, so the first two do not
- * hold for them. The original decides then: a broken relation only fails if the original keeps it, or
- * breaks it in another way.
+ * hold for them. The last one does not hold for a variable that finds its own type, as in
+ * `const a = f(a)`: TypeScript gives the type up at the place that a rule asks about first. The
+ * original decides then: a broken relation only fails if the original keeps it, or breaks it in
+ * another way.
  */
 import { spawnSync } from "node:child_process";
 import { closeSync, existsSync, mkdirSync, openSync, readFileSync, writeFileSync } from "node:fs";
@@ -34,6 +36,20 @@ function runPort(cases) {
   closeSync(input);
   if (run.status !== 0) throw new Error(`the runner failed with ${run.status}`);
   return run.stdout.trimEnd().split("\n").map((line) => JSON.parse(line));
+}
+
+/**
+ * Asks the original in a new process, with `also` turned on next to the rule of the case.
+ *
+ * The loop below calls it if other rules change a report. In one process, typescript-eslint keeps
+ * the checker for a text that it saw before, with the types that the rules of the earlier run asked
+ * for. The answer would then be the one without the other rules.
+ */
+function askWithOtherRules(name, testCase, also) {
+  const input = `${JSON.stringify({ package: name, case: { ...testCase, also } })}\n`;
+  const run = spawnSync(process.execPath, [join(ROOT, "oracle-server.mjs")], { input, encoding: "utf8", maxBuffer: 1 << 30 });
+  if (run.status !== 0) throw new Error(`the original failed with ${run.status}: ${run.stderr}`);
+  return JSON.parse(run.stdout);
 }
 
 const ABOVE = "\n\n\n";
@@ -77,14 +93,14 @@ for (const [name, { plugin }] of Object.entries(originals)) {
     .filter((testCase) => testCase.expected?.reports && !isFlow(testCase) && !isNotSupported(testCase) && isPorted(plugin, testCase.rule) && (!onlyRule || testCase.rule === onlyRule));
   if (cases.length === 0) continue;
   const configName = toRunnerCase(name, plugin, cases[0]).plugin;
-  const rules = [...new Set(cases.map(({ rule }) => rule))].map((rule) => `${configName}/${rule}`);
+  const ruleNames = [...new Set(cases.map(({ rule }) => rule))];
   const before = runPort(cases.map((testCase) => toRunnerCase(name, plugin, testCase)));
   for (const [relation, { applies, change, expect, also }] of Object.entries(RELATIONS)) {
     const picked = cases.map((testCase, index) => ({ testCase, before: before[index] })).filter((entry) => entry.before.reports && applies(entry.testCase));
     const changed = picked.map((entry) => ({ ...change(entry.testCase), expected: entry.testCase.expected }));
     const after = runPort(changed.map((testCase) => {
       const runner = toRunnerCase(name, plugin, testCase);
-      return also ? { ...runner, only_own_reports: true, also: rules.filter((rule) => rule !== `${configName}/${testCase.rule}`) } : runner;
+      return also ? { ...runner, only_own_reports: true, also: ruleNames.filter((rule) => rule !== testCase.rule).map((rule) => `${configName}/${rule}`) } : runner;
     }));
     const row = (totals[relation] ??= { holds: 0, "broken in both": 0, failed: 0 });
     for (const [index, { testCase, before: outcome }] of picked.entries()) {
@@ -92,15 +108,16 @@ for (const [name, { plugin }] of Object.entries(originals)) {
         row.holds++;
         continue;
       }
-      // The original never sees the other rules
-      if (!also) {
-        const { expected: _expected, ...program } = changed[index];
-        const answer = await lintWithOriginal(name, program);
-        const strip = (reports) => reports?.map(({ endLine: _endLine, endColumn: _endColumn, suggestions = [], ...report }) => ({ ...report, suggestions }));
-        if (!answer.reports || !after[index].reports || isEqual(strip(answer.reports).map(sortKeys), strip(after[index].reports).map(sortKeys))) {
-          row["broken in both"]++;
-          continue;
-        }
+      const { expected: _expected, ...program } = changed[index];
+      const others = ruleNames.filter((rule) => rule !== testCase.rule);
+      const answer = also ? askWithOtherRules(name, program, others) : await lintWithOriginal(name, program);
+      const strip = (reports) => reports.map(({ endLine: _endLine, endColumn: _endColumn, suggestions = [], ...report }) => sortKeys({ ...report, suggestions }));
+      const bothReport = answer.reports && after[index].reports;
+      // The original can refuse a changed program. With other rules the program is the same, so then
+      // a crash is a mistake in this script or in the port.
+      if (bothReport ? isEqual(strip(answer.reports), strip(after[index].reports)) : !also) {
+        row["broken in both"]++;
+        continue;
       }
       row.failed++;
       if (failed++ < 20) console.log(`--- ${relation}: ${name}/${testCase.rule} ${JSON.stringify(testCase.options)}\n${testCase.code}\n  before ${JSON.stringify(outcome)}\n  after  ${JSON.stringify(after[index])}`);

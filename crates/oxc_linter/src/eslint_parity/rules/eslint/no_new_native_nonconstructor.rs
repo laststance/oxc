@@ -11,7 +11,7 @@ use crate::{
         eslint_a::{
             is_global_reference, is_start_of_expression_statement, needs_preceding_semicolon,
         },
-        eslint_blocks::is_parenthesised,
+        eslint_tokens::is_parenthesised,
     },
     fixer::RuleFixer,
     rule::Rule,

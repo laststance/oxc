@@ -6,7 +6,7 @@ use oxc_span::GetSpan;
 use crate::{
     AstNode,
     context::LintContext,
-    eslint_parity::utils::eslint_react_dom::{dom_element_type, find_attribute},
+    eslint_parity::utils::eslint_react_jsx::{dom_element_type, find_attribute},
     fixer::RuleFixer,
     rule::Rule,
 };
@@ -45,7 +45,7 @@ declare_oxc_lint!(
 impl Rule for DomNoMissingButtonType {
     fn run<'a>(&self, node: &AstNode<'a>, ctx: &LintContext<'a>) {
         let AstKind::JSXElement(element) = node.kind() else { return };
-        if dom_element_type(ctx, element) != "button" || find_attribute(element, "type").is_some() {
+        if dom_element_type(element, ctx) != "button" || find_attribute(element, "type").is_some() {
             return;
         }
         let opening = &element.opening_element;

@@ -17,6 +17,7 @@ pub struct NoOnchange;
 
 /// The original takes an object and reads nothing from it.
 #[derive(Debug, Default, Clone, Deserialize, JsonSchema)]
+#[expect(clippy::empty_structs_with_brackets, reason = "serde reads `{}` only into this form")]
 pub struct Config {}
 
 declare_oxc_lint!(

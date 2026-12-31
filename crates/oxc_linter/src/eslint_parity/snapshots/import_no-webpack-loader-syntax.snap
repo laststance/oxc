@@ -1,0 +1,16 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+1:1-1:14 Unexpected '!' in 'a!b'. Do not use import syntax to configure webpack loaders.
+1:15-1:28 Unexpected '!' in '!a'. Do not use import syntax to configure webpack loaders.
+1:30-1:42 Unexpected '!' in 'a!'. Do not use import syntax to configure webpack loaders.
+1:44-1:66 Unexpected '!' in '!!a!b'. Do not use import syntax to configure webpack loaders.
+1:115-1:138 Unexpected '!' in 'b!c'. Do not use import syntax to configure webpack loaders.
+1:9-1:32 Unexpected '!' in 'babel!lodash'. Do not use import syntax to configure webpack loaders.
+1:12-1:55 Unexpected '!' in 'json!@scope/my-package/data.json'. Do not use import syntax to configure webpack loaders.
+1:1-1:52 Unexpected '!' in 'json!@scope/my-package/data.json'. Do not use import syntax to configure webpack loaders.
+1:1-1:29 Unexpected '!' in 'babel!lodash'. Do not use import syntax to configure webpack loaders.
+1:12-1:48 Unexpected '!' in '-babel-loader!lodash.find'. Do not use import syntax to configure webpack loaders.
+1:1-1:45 Unexpected '!' in '-babel-loader!lodash.find'. Do not use import syntax to configure webpack loaders.
+1:1-1:38 Unexpected '!' in 'style!css!./foo.css'. Do not use import syntax to configure webpack loaders.
+1:11-1:41 Unexpected '!' in 'style!css!./foo.css'. Do not use import syntax to configure webpack loaders.

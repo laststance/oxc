@@ -1,0 +1,166 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+6:30-6:35 'value' will use Object's default stringification format ('[object Object]'), but it is assigned to 'Stringable', which expects a custom stringification method.
+5:13-5:25 'intersection' will use Object's default stringification format ('[object Object]') when stringified.
+3:1-3:2 'x' may use Object's default stringification format ('[object Object]') when stringified.
+6:10-6:13 'foo' will use Object's default stringification format ('[object Object]'), but it is assigned to '{ a: string; toString(): string; }', which expects a custom stringification method.
+7:9-7:16 'promise' will use Object's default stringification format ('[object Object]'), but it is assigned to 'Stringable', which expects a custom stringification method.
+2:8-2:16 '[{}, {}]' will use Object's default stringification format ('[object Object]') when stringified.
+6:27-6:32 'value' will use Object's default stringification format ('[object Object]'), but it is assigned to 'Stringable', which expects a custom stringification method.
+3:19-3:24 'value' will use Object's default stringification format ('[object Object]'), but it is assigned to '{ toString(): string; }', which expects a custom stringification method.
+6:1-6:2 'a' will use Object's default stringification format ('[object Object]') when stringified.
+7:9-7:14 'value' will use Object's default stringification format ('[object Object]'), but it is assigned to 'Stringable', which expects a custom stringification method.
+6:1-6:6 Using `join()` for tuple may use Object's default stringification format ('[object Object]') when stringified.
+5:30-5:40 This class will use Object's default stringification format ('[object Object]'), but it implements 'Stringable', which expects a custom stringification method.
+7:9-7:14 'value' will use Object's default stringification format ('[object Object]'), but it is assigned to 'Stringable', which expects a custom stringification method.
+5:37-5:47 This class will use Object's default stringification format ('[object Object]'), but it implements 'Stringable', which expects a custom stringification method.
+8:24-8:29 'value' will use Object's default stringification format ('[object Object]'), but it is assigned to 'Stringable', which expects a custom stringification method.
+3:1-3:19 'someObjectOrObject' will use Object's default stringification format ('[object Object]') when stringified.
+6:33-6:38 'value' will use Object's default stringification format ('[object Object]'), but it is assigned to 'Stringable', which expects a custom stringification method.
+6:1-6:6 'tuple' may use Object's default stringification format ('[object Object]') when stringified.
+3:1-3:6 Using `join()` for array will use Object's default stringification format ('[object Object]') when stringified.
+6:4-6:9 'tuple' may use Object's default stringification format ('[object Object]') when stringified.
+3:1-3:19 'someObjectOrString' may use Object's default stringification format ('[object Object]') when stringified.
+4:6-4:7 'x' will use Object's default stringification format ('[object Object]') when stringified.
+1:2-1:4 '{}' will use Object's default stringification format ('[object Object]') when stringified.
+8:35-8:41 'values' will use Object's default stringification format ('[object Object]'), but it is assigned to 'Stringable[]', which expects a custom stringification method.
+8:30-8:35 'value' will use Object's default stringification format ('[object Object]'), but it is assigned to 'Stringable', which expects a custom stringification method.
+7:19-7:25 'values' will use Object's default stringification format ('[object Object]'), but it is assigned to 'Stringable', which expects a custom stringification method.
+6:8-6:13 'tuple' will use Object's default stringification format ('[object Object]') when stringified.
+8:11-8:17 'plains' will use Object's default stringification format ('[object Object]'), but it is assigned to 'Stringable[]', which expects a custom stringification method.
+5:8-5:24 '[new A(), 'str']' may use Object's default stringification format ('[object Object]') when stringified.
+3:1-3:2 Using `join()` for v will use Object's default stringification format ('[object Object]') when stringified.
+3:1-3:19 'someObjectOrString' may use Object's default stringification format ('[object Object]') when stringified.
+6:1-6:6 'tuple' may use Object's default stringification format ('[object Object]') when stringified.
+5:1-5:17 '[new A(), 'str']' may use Object's default stringification format ('[object Object]') when stringified.
+3:1-3:6 Using `join()` for array may use Object's default stringification format ('[object Object]') when stringified.
+6:47-6:52 'value' will use Object's default stringification format ('[object Object]'), but it is assigned to 'Stringable | undefined', which expects a custom stringification method.
+10:7-10:12 'value' will use Object's default stringification format ('[object Object]'), but it is assigned to 'Stringable', which expects a custom stringification method.
+7:10-7:15 'value' will use Object's default stringification format ('[object Object]'), but it is assigned to 'Stringable', which expects a custom stringification method.
+3:8-3:9 'x' may use Object's default stringification format ('[object Object]') when stringified.
+6:39-6:49 This class will use Object's default stringification format ('[object Object]'), but it implements 'Stringable', which expects a custom stringification method.
+2:1-2:9 Using `join()` for [{}, {}] will use Object's default stringification format ('[object Object]') when stringified.
+1:4-1:6 '{}' will use Object's default stringification format ('[object Object]') when stringified.
+6:1-6:6 Using `join()` for array may use Object's default stringification format ('[object Object]') when stringified.
+3:50-3:55 'value' will use Object's default stringification format ('[object Object]'), but it is assigned to 'Record<"toString", () => string>', which expects a custom stringification method.
+8:17-8:22 'value' will use Object's default stringification format ('[object Object]'), but it is assigned to 'Stringable', which expects a custom stringification method.
+6:36-6:47 'new Plain()' will use Object's default stringification format ('[object Object]'), but it is assigned to 'Stringable', which expects a custom stringification method.
+9:4-9:7 'foo' will use Object's default stringification format ('[object Object]') when stringified.
+6:9-6:11 '{}' will use Object's default stringification format ('[object Object]'), but it is assigned to 'Stringable', which expects a custom stringification method.
+3:6-3:7 'x' may use Object's default stringification format ('[object Object]') when stringified.
+4:10-4:15 'array' may use Object's default stringification format ('[object Object]') when stringified.
+5:8-5:9 'v' may use Object's default stringification format ('[object Object]') when stringified.
+7:28-7:39 '[...plains]' will use Object's default stringification format ('[object Object]'), but it is assigned to 'Stringable', which expects a custom stringification method.
+3:8-3:13 'array' will use Object's default stringification format ('[object Object]') when stringified.
+4:10-4:15 Using `join()` for array may use Object's default stringification format ('[object Object]') when stringified.
+6:4-6:9 'tuple' will use Object's default stringification format ('[object Object]') when stringified.
+6:30-6:35 'value' will use Object's default stringification format ('[object Object]'), but it is assigned to 'Stringable', which expects a custom stringification method.
+6:1-6:6 Using `join()` for tuple will use Object's default stringification format ('[object Object]') when stringified.
+3:4-3:5 'x' may use Object's default stringification format ('[object Object]') when stringified.
+6:4-6:9 'tuple' will use Object's default stringification format ('[object Object]') when stringified.
+8:17-8:22 'value' will use Object's default stringification format ('[object Object]'), but it is assigned to 'Stringable', which expects a custom stringification method.
+6:10-6:12 '{}' will use Object's default stringification format ('[object Object]'), but it is assigned to 'Stringable', which expects a custom stringification method.
+6:29-6:34 'value' will use Object's default stringification format ('[object Object]'), but it is assigned to 'Stringable', which expects a custom stringification method.
+6:42-6:47 'value' will use Object's default stringification format ('[object Object]'), but it is assigned to 'Stringable', which expects a custom stringification method.
+5:8-5:9 'v' may use Object's default stringification format ('[object Object]') when stringified.
+6:4-6:9 'tuple' may use Object's default stringification format ('[object Object]') when stringified.
+6:1-6:6 'array' may use Object's default stringification format ('[object Object]') when stringified.
+2:4-2:12 '[{}, {}]' will use Object's default stringification format ('[object Object]') when stringified.
+7:42-7:47 'value' will use Object's default stringification format ('[object Object]'), but it is assigned to 'Stringable', which expects a custom stringification method.
+9:26-9:31 'value' will use Object's default stringification format ('[object Object]'), but it is assigned to 'Stringable', which expects a custom stringification method.
+1:6-1:8 '{}' will use Object's default stringification format ('[object Object]') when stringified.
+3:28-3:30 '{}' will use Object's default stringification format ('[object Object]'), but it is assigned to '{ toString(): string; }', which expects a custom stringification method.
+7:24-7:26 '{}' will use Object's default stringification format ('[object Object]'), but it is assigned to 'Stringable', which expects a custom stringification method.
+7:38-7:44 'plains' will use Object's default stringification format ('[object Object]'), but it is assigned to 'Stringable[]', which expects a custom stringification method.
+6:4-6:9 'array' may use Object's default stringification format ('[object Object]') when stringified.
+6:8-6:13 'tuple' will use Object's default stringification format ('[object Object]') when stringified.
+6:9-6:11 '{}' will use Object's default stringification format ('[object Object]'), but it is assigned to 'Stringable', which expects a custom stringification method.
+3:1-3:6 'array' may use Object's default stringification format ('[object Object]') when stringified.
+5:1-5:9 'labrador' will use Object's default stringification format ('[object Object]') when stringified.
+1:8-1:10 '{}' will use Object's default stringification format ('[object Object]') when stringified.
+6:48-6:53 'value' will use Object's default stringification format ('[object Object]'), but it is assigned to 'Stringable & { extra?: string | undefined; }', which expects a custom stringification method.
+6:1-6:6 Using `join()` for tuple will use Object's default stringification format ('[object Object]') when stringified.
+7:42-7:48 'plains' will use Object's default stringification format ('[object Object]'), but it is assigned to 'readonly Stringable[]', which expects a custom stringification method.
+6:8-6:13 'array' may use Object's default stringification format ('[object Object]') when stringified.
+5:27-5:29 '{}' will use Object's default stringification format ('[object Object]'), but it is assigned to 'Stringable', which expects a custom stringification method.
+2:1-2:9 '[{}, {}]' will use Object's default stringification format ('[object Object]') when stringified.
+8:1-8:2 'd' will use Object's default stringification format ('[object Object]') when stringified.
+6:4-6:9 'array' may use Object's default stringification format ('[object Object]') when stringified.
+6:30-6:40 This class will use Object's default stringification format ('[object Object]'), but it implements 'Stringable', which expects a custom stringification method.
+9:8-9:13 'array' will use Object's default stringification format ('[object Object]') when stringified.
+7:5-7:18 '[new Plain()]' will use Object's default stringification format ('[object Object]'), but it is assigned to 'Stringable', which expects a custom stringification method.
+3:10-3:11 'x' may use Object's default stringification format ('[object Object]') when stringified.
+5:4-5:20 '[new A(), 'str']' may use Object's default stringification format ('[object Object]') when stringified.
+6:1-6:6 Using `join()` for array may use Object's default stringification format ('[object Object]') when stringified.
+10:4-10:5 'a' may use Object's default stringification format ('[object Object]') when stringified.
+6:1-6:22 Using `join()` for foo([{ foo: 'foo' }]) will use Object's default stringification format ('[object Object]') when stringified.
+8:24-8:29 'value' may use Object's default stringification format ('[object Object]'), but it is assigned to 'Target', which expects a custom stringification method.
+7:9-7:14 'value' will use Object's default stringification format ('[object Object]'), but it is assigned to 'Stringable', which expects a custom stringification method.
+8:8-8:17 'new Foo()' will use Object's default stringification format ('[object Object]') when stringified.
+6:1-6:6 'tuple' will use Object's default stringification format ('[object Object]') when stringified.
+6:1-6:6 'array' may use Object's default stringification format ('[object Object]') when stringified.
+4:17-4:22 'array' may use Object's default stringification format ('[object Object]') when stringified.
+7:51-7:56 'value' will use Object's default stringification format ('[object Object]'), but it is assigned to 'Stringable', which expects a custom stringification method.
+6:4-6:9 'array' may use Object's default stringification format ('[object Object]') when stringified.
+3:4-3:9 'array' will use Object's default stringification format ('[object Object]') when stringified.
+6:8-6:13 'tuple' will use Object's default stringification format ('[object Object]') when stringified.
+6:4-6:9 'tuple' will use Object's default stringification format ('[object Object]') when stringified.
+3:8-3:13 'array' may use Object's default stringification format ('[object Object]') when stringified.
+3:1-3:2 'x' may use Object's default stringification format ('[object Object]') when stringified.
+3:1-3:19 'someObjectOrObject' will use Object's default stringification format ('[object Object]') when stringified.
+3:4-3:5 'b' will use Object's default stringification format ('[object Object]') when stringified.
+6:28-6:33 'value' will use Object's default stringification format ('[object Object]'), but it is assigned to 'List<object>', which expects a custom stringification method.
+6:30-6:35 'value' may use Object's default stringification format ('[object Object]'), but it is assigned to 'Stringable[]', which expects a custom stringification method.
+6:8-6:13 'tuple' may use Object's default stringification format ('[object Object]') when stringified.
+4:13-4:18 'array' may use Object's default stringification format ('[object Object]') when stringified.
+3:1-3:6 'array' will use Object's default stringification format ('[object Object]') when stringified.
+5:12-5:14 '{}' will use Object's default stringification format ('[object Object]'), but it is assigned to '{ toLocaleString(): string; }', which expects a custom stringification method.
+7:45-7:50 'value' will use Object's default stringification format ('[object Object]'), but it is assigned to 'Stringable', which expects a custom stringification method.
+10:4-10:5 'a' may use Object's default stringification format ('[object Object]') when stringified.
+6:42-6:47 'value' may use Object's default stringification format ('[object Object]'), but it is assigned to 'Stringable[] | undefined', which expects a custom stringification method.
+3:45-3:50 'value' will use Object's default stringification format ('[object Object]'), but it is assigned to '{ valueOf(): unknown; }', which expects a custom stringification method.
+4:5-4:16 'new Plain()' will use Object's default stringification format ('[object Object]'), but it is assigned to '{ toString(): string; }', which expects a custom stringification method.
+11:9-11:36 'Promise.resolve(new Good())' will use Object's default stringification format ('[object Object]'), but it is assigned to 'Stringable', which expects a custom stringification method.
+7:11-7:17 'values' will use Object's default stringification format ('[object Object]'), but it is assigned to 'Stringable', which expects a custom stringification method.
+6:1-6:6 'array' may use Object's default stringification format ('[object Object]') when stringified.
+6:1-6:6 'tuple' will use Object's default stringification format ('[object Object]') when stringified.
+1:2-1:4 '{}' will use Object's default stringification format ('[object Object]') when stringified.
+7:12-7:17 'value' will use Object's default stringification format ('[object Object]'), but it is assigned to 'Stringable | undefined', which expects a custom stringification method.
+5:49-5:51 '{}' will use Object's default stringification format ('[object Object]'), but it is assigned to 'Stringable', which expects a custom stringification method.
+6:24-6:29 'value' will use Object's default stringification format ('[object Object]'), but it is assigned to 'Stringable | undefined', which expects a custom stringification method.
+9:1-9:6 Using `join()` for array will use Object's default stringification format ('[object Object]') when stringified.
+3:1-3:19 'someObjectOrObject' will use Object's default stringification format ('[object Object]') when stringified.
+7:14-7:19 'value' will use Object's default stringification format ('[object Object]'), but it is assigned to 'Stringable | undefined', which expects a custom stringification method.
+3:4-3:9 'array' may use Object's default stringification format ('[object Object]') when stringified.
+3:1-3:19 'someObjectOrString' may use Object's default stringification format ('[object Object]') when stringified.
+5:32-5:37 'value' will use Object's default stringification format ('[object Object]'), but it is assigned to 'Stringable', which expects a custom stringification method.
+8:22-8:39 '{ name: 'named' }' will use Object's default stringification format ('[object Object]'), but it is assigned to 'Named', which expects a custom stringification method.
+9:1-9:6 'array' will use Object's default stringification format ('[object Object]') when stringified.
+7:11-7:17 'values' will use Object's default stringification format ('[object Object]'), but it is assigned to '[Stringable, Stringable]', which expects a custom stringification method.
+6:50-6:55 'value' will use Object's default stringification format ('[object Object]'), but it is assigned to 'Stringable', which expects a custom stringification method.
+6:8-6:13 'array' may use Object's default stringification format ('[object Object]') when stringified.
+7:11-7:17 'values' will use Object's default stringification format ('[object Object]'), but it is assigned to 'Stringable', which expects a custom stringification method.
+9:4-9:7 'foo' will use Object's default stringification format ('[object Object]') when stringified.
+6:4-6:7 'foo' may use Object's default stringification format ('[object Object]') when stringified.
+4:3-4:8 'value' may use Object's default stringification format ('[object Object]') when stringified.
+6:28-6:34 'values' will use Object's default stringification format ('[object Object]'), but it is assigned to 'Stringable[]', which expects a custom stringification method.
+7:28-7:45 'current ||= value' will use Object's default stringification format ('[object Object]'), but it is assigned to 'Stringable', which expects a custom stringification method.
+9:4-9:9 'array' will use Object's default stringification format ('[object Object]') when stringified.
+6:8-6:13 'array' may use Object's default stringification format ('[object Object]') when stringified.
+6:1-6:6 Using `join()` for array may use Object's default stringification format ('[object Object]') when stringified.
+6:1-6:6 'tuple' will use Object's default stringification format ('[object Object]') when stringified.
+6:1-6:6 Using `join()` for tuple will use Object's default stringification format ('[object Object]') when stringified.
+5:8-5:9 'v' will use Object's default stringification format ('[object Object]') when stringified.
+7:26-7:31 'value' will use Object's default stringification format ('[object Object]'), but it is assigned to 'Stringable', which expects a custom stringification method.
+6:1-6:6 Using `join()` for tuple may use Object's default stringification format ('[object Object]') when stringified.
+8:21-8:26 'value' will use Object's default stringification format ('[object Object]'), but it is assigned to 'Stringable', which expects a custom stringification method.
+5:1-5:17 Using `join()` for [new A(), 'str'] may use Object's default stringification format ('[object Object]') when stringified.
+4:3-4:11 'array[0]' may use Object's default stringification format ('[object Object]') when stringified.
+6:8-6:13 'tuple' may use Object's default stringification format ('[object Object]') when stringified.
+7:10-7:15 'value' will use Object's default stringification format ('[object Object]'), but it is assigned to 'Stringable', which expects a custom stringification method.
+7:41-7:45 'pair' will use Object's default stringification format ('[object Object]'), but it is assigned to '[Stringable, string]', which expects a custom stringification method.
+6:36-6:41 'maybe' may use Object's default stringification format ('[object Object]'), but it is assigned to 'string | Stringable', which expects a custom stringification method.
+6:1-6:29 Using `join()` for foo([{ foo: 'foo' }, 'bar']) may use Object's default stringification format ('[object Object]') when stringified.
+4:1-4:4 'foo' may use Object's default stringification format ('[object Object]') when stringified.
+8:8-8:13 'value' will use Object's default stringification format ('[object Object]'), but it is assigned to 'Stringable', which expects a custom stringification method.

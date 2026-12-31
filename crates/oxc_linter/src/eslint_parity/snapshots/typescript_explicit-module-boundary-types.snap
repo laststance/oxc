@@ -1,0 +1,97 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+3:7-3:10 Argument 'arg' should be typed.
+3:11-3:13 Missing return type on function.
+2:21-2:27 Argument 'bar' should be typed.
+4:3-4:11 Missing return type on function.
+2:38-2:40 Missing return type on function.
+2:8-2:21 Missing return type on function.
+3:13-3:15 Missing return type on function.
+1:19-1:21 Missing return type on function.
+1:25-1:27 Missing return type on function.
+1:22-1:31 Missing return type on function.
+2:13-2:25 Missing return type on function.
+2:26-2:29 Argument 'arg' should be typed.
+3:10-3:19 Missing return type on function.
+3:3-3:10 Missing return type on function.
+3:10-3:13 Argument 'arg' should be typed.
+7:37-7:39 Missing return type on function.
+2:12-2:15 Argument 'arg' should be typed.
+2:16-2:18 Missing return type on function.
+3:3-3:27 Missing return type on function.
+3:3-3:19 Missing return type on function.
+3:20-3:23 Argument 'arg' should be typed.
+2:38-2:40 Missing return type on function.
+2:8-2:21 Missing return type on function.
+2:1-2:13 Missing return type on function.
+2:14-2:17 Argument 'arg' should be typed.
+2:21-2:32 Rest argument should be typed with a non-any type.
+2:38-2:40 Missing return type on function.
+2:21-2:29 Argument 'foo' should be typed with a non-any type.
+2:13-2:16 Argument 'arg' should be typed.
+2:17-2:19 Missing return type on function.
+2:13-2:16 Argument 'arg' should be typed.
+2:17-2:19 Missing return type on function.
+4:8-4:21 Missing return type on function.
+4:12-4:17 Argument 'value' should be typed.
+3:3-3:19 Missing return type on function.
+3:20-3:23 Argument 'arg' should be typed.
+5:3-5:7 Missing return type on function.
+3:13-3:15 Missing return type on function.
+2:13-2:16 Argument 'arg' should be typed.
+2:17-2:19 Missing return type on function.
+2:37-2:39 Missing return type on function.
+2:21-2:26 Array pattern argument should be typed.
+3:13-3:15 Missing return type on function.
+1:20-1:23 Argument 'arg' should be typed.
+7:15-7:18 Missing return type on function.
+2:1-2:13 Missing return type on function.
+2:14-2:17 Argument 'arg' should be typed.
+3:10-3:19 Missing return type on function.
+3:3-3:14 Missing return type on function.
+4:3-4:9 Missing return type on function.
+2:21-2:32 Argument 'bar' should be typed with a non-any type.
+3:19-3:28 Missing return type on function.
+3:29-3:32 Argument 'arg' should be typed.
+4:16-4:29 Missing return type on function.
+2:21-2:27 Rest argument should be typed.
+2:33-2:36 Argument 'two' should be typed.
+3:3-3:7 Missing return type on function.
+3:8-3:11 Argument 'arg' should be typed.
+2:21-2:26 Argument 'outer' should be typed.
+2:13-2:16 Argument 'arg' should be typed.
+2:17-2:19 Missing return type on function.
+3:19-3:22 Argument 'arg' should be typed.
+3:23-3:25 Missing return type on function.
+3:6-3:8 Missing return type on function.
+3:22-3:25 Argument 'foo' should be typed.
+1:25-1:27 Missing return type on function.
+2:21-2:28 Object pattern argument should be typed.
+2:23-2:32 Missing return type on function.
+9:14-9:16 Missing return type on function.
+2:25-2:27 Missing return type on function.
+4:16-4:25 Missing return type on function.
+4:12-4:15 Argument 'arg' should be typed.
+8:3-8:9 Missing return type on function.
+9:3-9:9 Missing return type on function.
+7:16-7:19 Argument 'arg' should be typed.
+2:8-2:22 Missing return type on function.
+2:31-2:33 Missing return type on function.
+3:3-3:23 Missing return type on function.
+2:17-2:26 Missing return type on function.
+3:3-3:14 Missing return type on function.
+3:3-3:8 Missing return type on function.
+3:3-3:23 Missing return type on function.
+2:12-2:15 Argument 'arg' should be typed.
+2:16-2:18 Missing return type on function.
+2:21-2:33 Object pattern argument should be typed with a non-any type.
+2:8-2:20 Missing return type on function.
+2:21-2:31 Array pattern argument should be typed with a non-any type.
+2:20-2:24 Argument 'test' should be typed.
+4:3-4:8 Missing return type on function.
+3:20-3:25 Argument 'inner' should be typed.
+2:1-2:13 Missing return type on function.
+2:14-2:17 Argument 'arg' should be typed.
+3:10-3:19 Missing return type on function.
+4:3-4:11 Missing return type on function.

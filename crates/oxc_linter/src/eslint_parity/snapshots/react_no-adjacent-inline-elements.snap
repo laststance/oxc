@@ -1,0 +1,18 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+1:1-1:47 Child elements which render as inline HTML elements should be separated by a space or wrapped in block level elements.
+1:1-1:32 Child elements which render as inline HTML elements should be separated by a space or wrapped in block level elements.
+1:1-1:44 Child elements which render as inline HTML elements should be separated by a space or wrapped in block level elements.
+1:1-1:47 Child elements which render as inline HTML elements should be separated by a space or wrapped in block level elements.
+1:1-1:32 Child elements which render as inline HTML elements should be separated by a space or wrapped in block level elements.
+1:1-1:41 Child elements which render as inline HTML elements should be separated by a space or wrapped in block level elements.
+1:1-1:26 Child elements which render as inline HTML elements should be separated by a space or wrapped in block level elements.
+1:1-1:42 Child elements which render as inline HTML elements should be separated by a space or wrapped in block level elements.
+1:1-1:95 Child elements which render as inline HTML elements should be separated by a space or wrapped in block level elements.
+1:1-1:95 Child elements which render as inline HTML elements should be separated by a space or wrapped in block level elements.
+1:1-1:26 Child elements which render as inline HTML elements should be separated by a space or wrapped in block level elements.
+1:1-1:32 Child elements which render as inline HTML elements should be separated by a space or wrapped in block level elements.
+1:1-1:26 Child elements which render as inline HTML elements should be separated by a space or wrapped in block level elements.
+1:1-1:38 Child elements which render as inline HTML elements should be separated by a space or wrapped in block level elements.
+1:1-1:95 Child elements which render as inline HTML elements should be separated by a space or wrapped in block level elements.

@@ -108,7 +108,7 @@ impl Rule for NoRestrictedSyntax {
         }
         let program = ctx.nodes().program();
         let json = ctx.estree_json();
-        let tree = EsTree::new(&json, program, is_module(ctx));
+        let tree = EsTree::new(json, program, is_module(ctx));
         tree.traverse(&mut |node, is_exit| {
             for Restriction { selector, message } in &*self.0 {
                 if selector.is_exit == is_exit && selector.matches(node, &tree) {

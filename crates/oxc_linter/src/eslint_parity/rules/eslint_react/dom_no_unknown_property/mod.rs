@@ -1,5 +1,7 @@
 mod names;
 
+use cow_utils::CowUtils;
+
 use std::{borrow::Cow, sync::OnceLock};
 
 use rustc_hash::FxHashMap;
@@ -17,8 +19,8 @@ use oxc_span::GetSpan;
 use crate::{
     AstNode,
     context::LintContext,
-    eslint_parity::utils::eslint_react_dom::{
-        attribute_name, is_react_at_least, is_react_at_most, jsx_identifier,
+    eslint_parity::utils::{
+        eslint_react::compare_react, eslint_react_jsx::jsx_identifier, estree_nodes::attribute_name,
     },
     rule::{DefaultRuleConfig, Rule},
 };
@@ -97,7 +99,7 @@ impl Tables {
                 known.extend(names::REACT_19_NAMES.map(Cow::Borrowed));
             } else {
                 // Before React 19 these were only known in lowercase
-                known.extend(names::REACT_19_NAMES.map(|name| Cow::Owned(name.to_lowercase())));
+                known.extend(names::REACT_19_NAMES.map(CowUtils::cow_to_lowercase));
             }
             if is_19_3 {
                 known.extend(names::REACT_19_3_NAMES.map(Cow::Borrowed));
@@ -106,7 +108,7 @@ impl Tables {
         let mut lowercase = FxHashMap::default();
         for name in known {
             // The first of two names that differ only in case wins
-            lowercase.entry(name.to_lowercase()).or_insert(name);
+            lowercase.entry(name.cow_to_lowercase().into_owned()).or_insert(name);
         }
 
         let mut tags: FxHashMap<_, _> = names::ATTRIBUTE_TAGS.into_iter().collect();
@@ -125,10 +127,10 @@ impl Tables {
     fn get(ctx: &LintContext) -> Option<&'static Self> {
         static TABLES: [OnceLock<Tables>; 16] = [const { OnceLock::new() }; 16];
         let flags = [
-            is_react_at_most(ctx, "16.1.0")?,
-            is_react_at_least(ctx, "16.4.0")?,
-            is_react_at_least(ctx, "19.0.0-rc.0")?,
-            is_react_at_least(ctx, "19.3.0")?,
+            compare_react("16.1.0", ctx)?.is_le(),
+            compare_react("16.4.0", ctx)?.is_ge(),
+            compare_react("19.0.0-rc.0", ctx)?.is_ge(),
+            compare_react("19.3.0", ctx)?.is_ge(),
         ];
         let index = flags.iter().fold(0, |index, &flag| index * 2 + usize::from(flag));
         let [is_old, is_16_4, is_19, is_19_3] = flags;
@@ -140,7 +142,7 @@ impl Tables {
         self.exact
             .get(name)
             .copied()
-            .or_else(|| self.lowercase.get(&name.to_lowercase()).map(AsRef::as_ref))
+            .or_else(|| self.lowercase.get(name.cow_to_lowercase().as_ref()).map(AsRef::as_ref))
     }
 }
 
@@ -168,7 +170,7 @@ impl Rule for DomNoUnknownProperty {
         // These names count with any case
         let name = names::CASE_INSENSITIVE_NAMES
             .into_iter()
-            .find(|name| name.to_lowercase() == actual.to_lowercase())
+            .find(|name| name.cow_to_lowercase() == actual.cow_to_lowercase())
             .unwrap_or(actual);
         if matches!(opening.name, JSXElementName::MemberExpression(_)) {
             return;
@@ -177,9 +179,9 @@ impl Rule for DomNoUnknownProperty {
             ctx.diagnostic(OxcDiagnostic::warn(message).with_label(attribute.span));
         };
         if is_data_attribute(name) {
-            let lowercase = name.to_lowercase();
+            let lowercase = name.cow_to_lowercase();
             if self.0.require_data_lowercase && lowercase != name {
-                let lower = actual.to_lowercase();
+                let lower = actual.cow_to_lowercase();
                 report(format!(
                     "React does not recognize data-* props with uppercase characters on a DOM element. Found '{actual}', use '{lower}' instead"
                 ));

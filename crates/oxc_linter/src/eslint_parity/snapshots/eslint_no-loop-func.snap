@@ -1,0 +1,45 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+1:35-1:51 Function declared in a loop contains unsafe references to variable(s) 'i'.
+6:28-7:36 Function declared in a loop contains unsafe references to variable(s) 'i'.
+6:31-9:22 Function declared in a loop contains unsafe references to variable(s) 'i'.
+5:25-7:10 Function declared in a loop contains unsafe references to variable(s) 'i'.
+6:28-6:46 Function declared in a loop contains unsafe references to variable(s) 'i'.
+1:36-1:53 Function declared in a loop contains unsafe references to variable(s) 'a'.
+5:18-8:18 Function declared in a loop contains unsafe references to variable(s) 'i'.
+6:28-8:22 Function declared in a loop contains unsafe references to variable(s) 'i'.
+3:5-5:6 Function declared in a loop contains unsafe references to variable(s) 'i'.
+14:21-16:6 Function declared in a loop contains unsafe references to variable(s) 'i'.
+1:28-1:45 Function declared in a loop contains unsafe references to variable(s) 'i'.
+1:29-1:48 Function declared in a loop contains unsafe references to variable(s) 'i'.
+1:56-1:67 Function declared in a loop contains unsafe references to variable(s) 'i'.
+1:35-1:70 Function declared in a loop contains unsafe references to variable(s) 'a'.
+5:42-7:6 Function declared in a loop contains unsafe references to variable(s) 'i'.
+1:29-1:46 Function declared in a loop contains unsafe references to variable(s) 'a'.
+1:56-1:73 Function declared in a loop contains unsafe references to variable(s) 'a'.
+1:22-1:39 Function declared in a loop contains unsafe references to variable(s) 'i'.
+5:28-8:18 Function declared in a loop contains unsafe references to variable(s) 'current'.
+1:30-1:42 Function declared in a loop contains unsafe references to variable(s) 'i'.
+1:54-1:71 Function declared in a loop contains unsafe references to variable(s) 'a'.
+6:22-11:22 Function declared in a loop contains unsafe references to variable(s) 'i'.
+1:56-1:73 Function declared in a loop contains unsafe references to variable(s) 'a'.
+3:21-5:6 Function declared in a loop contains unsafe references to variable(s) 'i'.
+1:42-1:59 Function declared in a loop contains unsafe references to variable(s) 'x'.
+1:22-1:39 Function declared in a loop contains unsafe references to variable(s) 'x'.
+7:31-7:38 Function declared in a loop contains unsafe references to variable(s) 'j'.
+7:20-9:18 Function declared in a loop contains unsafe references to variable(s) 'i'.
+1:29-1:46 Function declared in a loop contains unsafe references to variable(s) 'a'.
+1:37-1:54 Function declared in a loop contains unsafe references to variable(s) 'i'.
+1:42-1:59 Function declared in a loop contains unsafe references to variable(s) 'a'.
+8:21-10:6 Function declared in a loop contains unsafe references to variable(s) 'i'.
+1:22-1:39 Function declared in a loop contains unsafe references to variable(s) 'i'.
+5:18-8:18 Function declared in a loop contains unsafe references to variable(s) 'current'.
+1:35-1:56 Function declared in a loop contains unsafe references to variable(s) 'i'.
+3:18-5:18 Function declared in a loop contains unsafe references to variable(s) 'i'.
+1:29-1:46 Function declared in a loop contains unsafe references to variable(s) 'a'.
+1:35-1:74 Function declared in a loop contains unsafe references to variable(s) 'a'.
+6:21-6:28 Function declared in a loop contains unsafe references to variable(s) 'i'.
+6:28-6:35 Function declared in a loop contains unsafe references to variable(s) 'i'.
+1:29-1:59 Function declared in a loop contains unsafe references to variable(s) 'a'.
+1:54-1:73 Function declared in a loop contains unsafe references to variable(s) 'i', 'j'.

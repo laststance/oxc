@@ -15,7 +15,7 @@ use oxc_semantic::SemanticBuilder;
 use oxc_span::{GetSpan, SourceType};
 
 use crate::eslint_parity::utils::code_path::{
-    CodePathRule, CurrentPath, Dialect, FinishedPath, LoopedSegment, SegmentId, Segments,
+    CodePathRule, CurrentPath, Dialect, FinishedPath, SegmentId, SegmentWalk, Segments,
     analyze_code_paths_like,
 };
 
@@ -158,14 +158,13 @@ impl<'a> CodePathRule<'a> for Recorder {
         let _ = writeln!(self.log, "-{name}");
     }
 
-    fn on_segment_loop(&mut self, walk: &[LoopedSegment]) {
-        let visited: Vec<String> = walk
-            .iter()
-            .map(|step| {
-                let name = self.name(step.segment);
-                format!("{name}<{}", self.list(&step.prev))
-            })
-            .collect();
+    fn on_segment_loop(&mut self, walk: &SegmentWalk) {
+        let mut visited: Vec<String> = vec![];
+        walk.visit(|step| {
+            let name = self.name(step.segment);
+            visited.push(format!("{name}<{}", self.list(&step.prev)));
+            false
+        });
         let _ = writeln!(self.log, "loop {}", visited.join(" "));
     }
 

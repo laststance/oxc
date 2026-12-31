@@ -9,8 +9,7 @@ use crate::{
     context::LintContext,
     eslint_parity::utils::{
         eslint_a::{skip_chain_to_member, static_member_name},
-        eslint_blocks::member_expression,
-        estree_nodes::{is_argument, parent},
+        estree_nodes::{is_argument, member_expression, parent},
         scope_manager::{ScopeIndex, ScopeKind, ScopeManager},
     },
     rule::Rule,

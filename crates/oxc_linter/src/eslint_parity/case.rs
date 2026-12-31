@@ -5,12 +5,16 @@
 
 use std::{
     cell::OnceCell,
+    collections::BTreeMap,
     ffi::OsStr,
     fmt::Write as _,
     io,
     path::{Path, PathBuf},
     rc::Rc,
-    sync::{Arc, Mutex},
+    sync::{
+        Arc, Mutex,
+        atomic::{AtomicUsize, Ordering},
+    },
 };
 
 use cow_utils::CowUtils;
@@ -132,9 +136,11 @@ impl Case {
             Err(_) => files.clone(),
         };
         let folder = files.to_string_lossy();
-        let in_capitals = folder.to_uppercase();
+        let in_capitals = folder.cow_to_uppercase();
         let expand_text = |text: &str| {
-            text.replace(FILES_ROOT, &folder).replace(FILES_ROOT_IN_CAPITALS, &in_capitals)
+            text.cow_replace(FILES_ROOT, &folder)
+                .cow_replace(FILES_ROOT_IN_CAPITALS, &in_capitals)
+                .into_owned()
         };
         let expand =
             |value: &Value| serde_json::from_str(&expand_text(&value.to_string())).unwrap();
@@ -153,7 +159,7 @@ impl Case {
         let Outcome::Reports { reports } = &mut outcome else { return outcome };
         let files = files_folder(package);
         let folder = files.to_string_lossy();
-        let in_capitals = folder.to_uppercase();
+        let in_capitals = folder.cow_to_uppercase();
         let lines: Vec<&str> = self.code.split('\n').collect();
         // Each path in front of a column moves it by the same distance
         let distance = u32::try_from(folder.len() - FILES_ROOT.len()).unwrap();
@@ -162,7 +168,7 @@ impl Case {
             let before =
                 line.char_indices().nth(column as usize - 1).map_or(line.len(), |(at, _)| at);
             let paths = line[..before].matches(folder.as_ref()).count()
-                + line[..before].matches(&in_capitals).count();
+                + line[..before].matches(in_capitals.as_ref()).count();
             column - distance * u32::try_from(paths).unwrap()
         };
         for report in reports {
@@ -173,8 +179,11 @@ impl Case {
             );
             for text in texts {
                 *text = text
-                    .replace(folder.as_ref(), FILES_ROOT)
-                    .replace(&in_capitals, FILES_ROOT_IN_CAPITALS);
+                    .cow_replace(folder.as_ref(), FILES_ROOT)
+                    .cow_replace(in_capitals.as_ref(), FILES_ROOT_IN_CAPITALS)
+                    // A relative path to the root of the disk has a step for each folder on the way
+                    .cow_replace(&"../".repeat(files.components().count() - 1), "../")
+                    .into_owned();
             }
         }
         outcome
@@ -188,7 +197,22 @@ pub struct TypedProject {
     pub root: PathBuf,
     /// Name of the config file in that folder.
     pub tsconfig: String,
+    /// Files that belong to the case alone, by their path below [`PROJECT_ROOT`]. `root` is a folder
+    /// in there. Without any, `root` is a folder of the original.
+    #[serde(default)]
+    pub files: BTreeMap<String, ProjectFile>,
 }
+
+/// A file in the project of a single case.
+#[derive(Debug, Clone, PartialEq, Eq, Hash, Deserialize)]
+#[serde(untagged)]
+pub enum ProjectFile {
+    Text(String),
+    Link { link: String },
+}
+
+/// What a case calls the folder with a project of its own.
+const PROJECT_ROOT: &str = "/recorded-project";
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -376,6 +400,11 @@ fn build_config(case: &Case) -> Result<(Config, ExternalPluginStore), Outcome> {
     });
     for name in &case.also {
         config["rules"][name] = json!("error");
+        if let (Some((plugin, _)), Some(plugins)) =
+            (name.split_once('/'), config["plugins"].as_array_mut())
+        {
+            plugins.push(json!(plugin));
+        }
     }
     for (key, value) in
         [("settings", &case.settings), ("globals", &case.globals), ("env", &case.env)]
@@ -555,7 +584,7 @@ impl RuleSet {
                 }
             }
         }
-        Self { rules, plugins, configs: (0..=u8::MAX).map(|_| OnceCell::new()).collect() }
+        Self { rules, plugins, configs: std::iter::repeat_with(OnceCell::new).take(256).collect() }
     }
 
     /// Lints one program. A panic of a rule goes through to the caller.
@@ -617,13 +646,66 @@ pub fn runs_in(case: &Case) -> RunsIn {
 }
 
 /// Text files of a project by their path in it, without projects in its subfolders.
-fn read_project(folder: &Path, inside: &Path, files: &mut Vec<(PathBuf, String)>) {
+fn read_project(folder: &Path, files: &mut Vec<(PathBuf, String)>) {
+    read_folder(folder, Path::new(""), files, &|path| {
+        !path.join("tsconfig.json").exists() && !path.ends_with("node_modules")
+    });
+}
+
+/// @param `inside` - Path of the folder in the names of the files.
+/// @param `enters` - Whether a folder in it counts.
+fn read_folder(
+    folder: &Path,
+    inside: &Path,
+    files: &mut Vec<(PathBuf, String)>,
+    enters: &dyn Fn(&Path) -> bool,
+) {
     for entry in std::fs::read_dir(folder).into_iter().flatten().flatten() {
         let (path, name) = (entry.path(), inside.join(entry.file_name()));
         if !path.is_dir() {
             files.extend(std::fs::read_to_string(&path).ok().map(|text| (name, text)));
-        } else if !path.join("tsconfig.json").exists() && !path.ends_with("node_modules") {
-            read_project(&path, &name, files);
+        } else if enters(&path) {
+            read_folder(&path, &name, files, enters);
+        }
+    }
+}
+
+/// The projects of cases that bring their own files, on disk since they can hold links.
+#[derive(Default)]
+struct ProjectFolders(Vec<PathBuf>);
+
+impl ProjectFolders {
+    /// Writes the files of a case.
+    ///
+    /// @returns The folder that stands for `project.root`.
+    fn add(&mut self, project: &TypedProject) -> std::io::Result<PathBuf> {
+        static COUNT: AtomicUsize = AtomicUsize::new(0);
+        let count = COUNT.fetch_add(1, Ordering::Relaxed);
+        let name = format!("eslint-parity-{}-{count}", std::process::id());
+        let folder = std::env::temp_dir().canonicalize()?.join(name);
+        self.0.push(folder.clone());
+        let moved = |text: &str| text.replace(PROJECT_ROOT, &folder.to_string_lossy());
+        for (path, file) in &project.files {
+            let path = folder.join(path);
+            std::fs::create_dir_all(path.parent().unwrap())?;
+            match file {
+                ProjectFile::Text(text) => std::fs::write(path, moved(text))?,
+                #[cfg(unix)]
+                ProjectFile::Link { link } => std::os::unix::fs::symlink(moved(link), path)?,
+                #[cfg(windows)]
+                ProjectFile::Link { link } => std::os::windows::fs::symlink_dir(moved(link), path)?,
+                #[cfg(not(any(unix, windows)))]
+                ProjectFile::Link { .. } => {}
+            }
+        }
+        Ok(moved(&project.root.to_string_lossy()).into())
+    }
+}
+
+impl Drop for ProjectFolders {
+    fn drop(&mut self) {
+        for folder in &self.0 {
+            let _ = std::fs::remove_dir_all(folder);
         }
     }
 }
@@ -650,8 +732,8 @@ pub fn lint_typed(cases: &[Case]) -> Vec<Outcome> {
         let path = default_lib.join(format!("lib.es2026.{name}.d.ts"));
         (path.to_string_lossy().to_string(), text.unwrap_or_default())
     });
-    let default_lib = default_lib.to_string_lossy().to_string();
-    lint_typed_with(cases, &files, Some(default_lib))
+    let default_lib = default_lib.to_string_lossy();
+    lint_typed_with(cases, &files, Some(&default_lib))
 }
 
 /// [`lint_typed`] with files from the repository alone, for `cargo test`.
@@ -660,12 +742,13 @@ pub fn lint_typed(cases: &[Case]) -> Vec<Outcome> {
 /// files come from `tsrs`.
 fn lint_committed_typed(cases: &[Case]) -> Vec<Outcome> {
     let projects = committed_projects();
-    let files = ["@types/node", "@types/react", "@typescript-eslint/types"].map(|name| {
-        let file = Path::new(name).join("index.d.ts");
-        let text = std::fs::read_to_string(projects.join("types").join(&file));
-        let path = projects.join("node_modules").join(file);
-        (path.to_string_lossy().to_string(), text.unwrap())
-    });
+    let mut files = vec![];
+    read_folder(&projects.join("types"), Path::new(""), &mut files, &|_| true);
+    let packages = projects.join("node_modules");
+    let files: Vec<(String, String)> = files
+        .into_iter()
+        .map(|(name, text)| (packages.join(name).to_string_lossy().to_string(), text))
+        .collect();
     lint_typed_with(cases, &files, None)
 }
 
@@ -678,7 +761,7 @@ fn committed_projects() -> PathBuf {
 fn lint_typed_with(
     cases: &[Case],
     extra: &[(String, String)],
-    default_lib: Option<String>,
+    default_lib: Option<&str>,
 ) -> Vec<Outcome> {
     let mut projects: FxHashMap<&TypedProject, Vec<(PathBuf, String)>> = FxHashMap::default();
     let mut outcomes: Vec<Option<Outcome>> = vec![None; cases.len()];
@@ -687,17 +770,23 @@ fn lint_typed_with(
     let mut memory: FxHashMap<String, String> = extra.iter().cloned().collect();
     let mut paths: Vec<(usize, PathBuf)> = vec![];
     let mut sources = FxHashMap::default();
+    let mut project_folders = ProjectFolders::default();
 
     for (index, case) in cases.iter().enumerate() {
         let project = case.typed.as_ref().expect("the caller only passes typed cases");
         let files = projects.entry(project).or_insert_with(|| {
             let mut files = vec![];
-            read_project(&project.root, Path::new(""), &mut files);
+            if project.files.is_empty() {
+                read_project(&project.root, &mut files);
+            }
             // Type-aware linters only look for this name
             if project.tsconfig != "tsconfig.json"
                 && let Some(at) = files.iter().position(|(name, _)| name == &project.tsconfig)
             {
-                let text = files[at].1.replace("./tsconfig.json", "./tsconfig.original.json");
+                let text = files[at]
+                    .1
+                    .cow_replace("./tsconfig.json", "./tsconfig.original.json")
+                    .into_owned();
                 for (name, _) in &mut files {
                     if name == Path::new("tsconfig.json") {
                         *name = "tsconfig.original.json".into();
@@ -707,9 +796,13 @@ fn lint_typed_with(
             }
             files
         });
-        let mut folder = project.root.clone().into_os_string();
-        folder.push(format!("-case-{index}"));
-        let folder = PathBuf::from(folder);
+        let folder = if project.files.is_empty() {
+            let mut folder = project.root.clone().into_os_string();
+            folder.push(format!("-case-{index}"));
+            PathBuf::from(folder)
+        } else {
+            project_folders.add(project).expect("the temp folder takes new files")
+        };
         let path = folder.join(&case.path);
         let checked = build_config(case).and_then(|(config, plugins)| {
             let (_, found) = lint_syntax(case, &path, config.clone(), plugins)?;
@@ -729,7 +822,7 @@ fn lint_typed_with(
         }
     }
 
-    let cwd = cases.first().map(|case| case.cwd.clone()).unwrap_or_default();
+    let cwd = cases.first().map_or_default(|case| case.cwd.clone());
     // Each case has its own config for its rule, but this option only counts in the root config
     let is_parity = cases.first().is_some_and(|case| case.eslint_parity);
     let base = json!({ "categories": {}, "options": { "eslintParity": is_parity } });
@@ -745,7 +838,7 @@ fn lint_typed_with(
                 .map(|(path, code)| (path.to_string_lossy().to_string(), code.to_string())),
         );
         let files = paths.iter().map(|(_, path)| path.to_string_lossy().to_string()).collect();
-        linter.lint(files, memory, &cwd, default_lib.clone()).map(|output| {
+        linter.lint(files, memory, &cwd, default_lib.map(str::to_string)).map(|output| {
             let found = output.messages.into_iter().flat_map(|(path, messages)| {
                 without_disabled(messages, directives.get(&path))
                     .into_iter()
@@ -806,7 +899,7 @@ fn lint_typed_with(
             let indexes: Vec<usize> = paths.into_iter().map(|(index, _)| index).collect();
             for half in indexes.chunks(indexes.len().div_ceil(2)) {
                 let part: Vec<Case> = half.iter().map(|index| cases[*index].clone()).collect();
-                let outcomes_of_half = lint_typed_with(&part, extra, default_lib.clone());
+                let outcomes_of_half = lint_typed_with(&part, extra, default_lib);
                 for (index, outcome) in half.iter().zip(outcomes_of_half) {
                     outcomes[*index] = Some(outcome);
                 }
@@ -895,8 +988,11 @@ pub fn check_recorded_cases(file: &Path, alias: Option<&str>) -> Result<String, 
             continue;
         }
         if let Outcome::Reports { reports: actual } = &actual {
-            for Report { message, line, column, end_line, end_column, .. } in actual {
-                let _ = writeln!(reports, "{line}:{column}-{end_line}:{end_column} {message}");
+            // Linux leaves these cases out, and the snapshot has to be the same everywhere
+            if !case.ignores_casing {
+                for Report { message, line, column, end_line, end_column, .. } in actual {
+                    let _ = writeln!(reports, "{line}:{column}-{end_line}:{end_column} {message}");
+                }
             }
             if is_same(expected, actual) {
                 continue;

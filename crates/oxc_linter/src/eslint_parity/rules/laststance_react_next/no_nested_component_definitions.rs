@@ -14,9 +14,11 @@ use oxc_span::{GetSpan, Span};
 
 use crate::{
     context::LintContext,
-    eslint_parity::utils::laststance_react_next::{
-        estree_parent, function_id, is_component_name_loose, return_arguments, static_callee,
-        unchained_callee_name,
+    eslint_parity::utils::{
+        eslint_react::is_component_name,
+        laststance_react_next::{
+            estree_parent, function_id, return_arguments, static_callee, unchained_callee_name,
+        },
     },
     rule::Rule,
 };
@@ -122,7 +124,7 @@ impl Rule for NoNestedComponentDefinitions {
 /// Whether a function or class has a component name and is not the argument of a wrapper.
 fn is_named_component(node_id: NodeId, ctx: &LintContext<'_>) -> bool {
     // A class with a superclass keeps its own name, so `function_id` covers both
-    if !function_id(node_id, ctx).and_then(|id| id.name).is_some_and(is_component_name_loose) {
+    if !function_id(node_id, ctx).and_then(|id| id.name).is_some_and(is_component_name) {
         return false;
     }
     let (parent_id, child) = estree_parent(node_id, ctx);
@@ -141,7 +143,7 @@ fn wrapper_component<'a, 'b>(
     value: &'b Expression<'a>,
 ) -> Option<&'b CallExpression<'a>> {
     let Expression::CallExpression(call) = value.without_parentheses() else { return None };
-    if !is_wrapper(call) || !is_component_name_loose(name) {
+    if !is_wrapper(call) || !is_component_name(name) {
         return None;
     }
     let returns = match call.arguments.first()?.as_expression()?.without_parentheses() {

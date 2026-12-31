@@ -20,7 +20,7 @@ use crate::{
         utils::{
             comments::is_tool_comment,
             ecma_regex::{EcmaRegex, deserialize_pattern},
-            estree::{estree_span, nodes_at},
+            estree_nodes::{estree_span, nodes_at},
         },
     },
     rule::{DefaultRuleConfig, Rule},

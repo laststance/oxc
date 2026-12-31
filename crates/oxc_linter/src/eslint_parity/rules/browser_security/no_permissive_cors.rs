@@ -15,10 +15,10 @@ use crate::{
     AstNode,
     context::LintContext,
     eslint_parity::utils::{
-        browser_security_b::{
-            Member, declarator_of, estree_ancestors, key_name, resolve_initializer, static_string,
-        },
-        browser_security_b_server::{is_cors_call, reads_request_origin},
+        browser_security::{Member, estree_ancestors, key_name, static_string},
+        browser_security_scope::resolve_initializer,
+        browser_security_server::{is_cors_call, reads_request_origin},
+        variables::{find_variable, initializer_of, scope_of},
     },
     rule::Rule,
 };
@@ -70,7 +70,7 @@ fn fold_to_string<'a>(
 ) -> Option<Cow<'a, str>> {
     match expression.without_parentheses() {
         Expression::Identifier(identifier) => {
-            let init = resolve_initializer(identifier, ctx.semantic())?;
+            let init = resolve_initializer(identifier, ctx)?;
             seen.insert(init.span()).then(|| fold_to_string(init, ctx, seen)).flatten()
         }
         expression => static_string(expression),
@@ -102,7 +102,8 @@ impl<'a> Value<'a> {
             Self::Expression(expression) => fold_to_string(expression, ctx, &mut seen),
             // The original reads a destructured name as an expression, and follows it
             Self::Binding(BindingPattern::BindingIdentifier(identifier)) => {
-                let (_, init) = declarator_of(identifier.symbol_id(), ctx.semantic())?;
+                let scope = scope_of(identifier.node_id.get(), ctx);
+                let (_, init) = initializer_of(find_variable(&identifier.name, scope, ctx)?, ctx)?;
                 seen.insert(init.span());
                 fold_to_string(init, ctx, &mut seen)
             }
@@ -153,7 +154,7 @@ fn check_property<'a>(
     {
         return;
     }
-    let Some(entry) = estree_ancestors(node.id(), ctx.semantic()).next() else { return };
+    let Some(entry) = estree_ancestors(node.id(), ctx).next() else { return };
     let value_property =
         object_properties(entry).into_iter().find(|(name, _)| name.as_deref() == Some("value"));
     if value_property.is_some_and(|(_, value)| value.fold(ctx).is_some_and(|value| value == "*")) {
@@ -189,13 +190,13 @@ impl Rule for NoPermissiveCors {
                     report(call.span, ctx);
                 }
                 let Some(mut options) = argument(0) else { return };
-                if !is_cors_call(call, ctx.semantic()) {
+                if !is_cors_call(call, ctx) {
                     return;
                 }
                 // The options may sit in a variable
                 let mut seen = FxHashSet::default();
                 while let Expression::Identifier(identifier) = options.without_parentheses() {
-                    let Some(init) = resolve_initializer(identifier, ctx.semantic()) else {
+                    let Some(init) = resolve_initializer(identifier, ctx) else {
                         return;
                     };
                     if !seen.insert(init.span()) {

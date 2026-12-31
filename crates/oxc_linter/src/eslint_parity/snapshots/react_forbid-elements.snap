@@ -1,0 +1,82 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+1:21-1:37 <dotted.component> is forbidden
+1:21-1:29 <button> is forbidden
+1:2-1:3 <a> is forbidden
+1:21-1:27 <A["b"]> is forbidden
+1:2-1:8 <button> is forbidden, use <Button2> instead
+1:2-1:8 <button> is forbidden
+1:10-1:15 <input> is forbidden
+1:21-1:26 <_comp> is forbidden
+1:2-1:18 <dotted.Component> is forbidden, that ain't cool
+1:21-1:37 <dotted.Component> is forbidden, that ain't cool
+1:21-1:25 <null> is forbidden, a
+1:2-1:5 <a:b> is forbidden
+1:2-1:3 <a> is forbidden, {{element}}
+1:21-1:25 <true> is forbidden
+1:2-1:18 <dotted.component> is forbidden
+1:2-1:8 <button> is forbidden, use <Button> instead
+1:2-1:8 <button> is forbidden
+1:10-1:15 <input> is forbidden
+1:2-1:3 <a> is forbidden
+1:21-1:37 <dotted.Component> is forbidden, that ain't cool
+1:21-1:37 <dotted.Component> is forbidden, that ain't cool
+1:22-1:27 <Modal> is forbidden
+1:50-1:58 <button> is forbidden
+1:2-1:8 <button> is forbidden
+1:10-1:15 <input> is forbidden
+1:21-1:29 <button> is forbidden, use <Button> instead
+1:21-1:29 <button> is forbidden
+1:55-1:62 <input> is forbidden
+1:2-1:8 <button> is forbidden, use <Button> instead
+1:21-1:27 <a
+b> is forbidden
+1:21-1:37 <dotted.component> is forbidden
+1:22-1:27 <Modal> is forbidden
+1:50-1:58 <button> is forbidden
+1:2-1:3 <A> is forbidden
+1:2-1:7 <A . B> is forbidden
+1:2-1:8 <button> is forbidden, use <Button2> instead
+1:2-1:8 <button> is forbidden
+1:10-1:15 <input> is forbidden
+1:2-1:18 <dotted.Component> is forbidden, that ain't cool
+1:3-1:8 <Modal> is forbidden
+1:14-1:20 <button> is forbidden
+1:2-1:15 <A /* a */ . B> is forbidden
+1:2-1:8 <button> is forbidden
+1:2-1:18 <dotted.component> is forbidden
+1:2-1:18 <dotted.Component> is forbidden, that ain't cool
+1:21-1:29 <button> is forbidden
+1:2-1:8 <button> is forbidden
+1:10-1:15 <input> is forbidden
+1:21-1:29 <button> is forbidden
+1:55-1:62 <input> is forbidden
+1:2-1:18 <dotted.component> is forbidden
+1:2-1:8 <button> is forbidden
+1:21-1:37 <dotted.component> is forbidden
+1:21-1:29 <button> is forbidden, use <Button> instead
+1:21-1:26 <_comp> is forbidden
+1:21-1:29 <button> is forbidden
+1:55-1:62 <input> is forbidden
+1:3-1:8 <Modal> is forbidden
+1:14-1:20 <button> is forbidden
+1:2-1:8 <button> is forbidden
+1:10-1:15 <input> is forbidden
+1:2-1:8 <button> is forbidden
+1:10-1:15 <input> is forbidden
+1:21-1:29 <button> is forbidden, use <Button> instead
+1:2-1:8 <button> is forbidden, use <Button> instead
+1:2-1:8 <button> is forbidden
+1:2-1:8 <button> is forbidden
+1:10-1:15 <input> is forbidden
+1:21-1:23 <_a> is forbidden
+1:21-1:29 <button> is forbidden
+1:22-1:27 <Modal> is forbidden
+1:50-1:58 <button> is forbidden
+1:21-1:26 <_comp> is forbidden
+1:2-1:8 <button> is forbidden
+1:10-1:15 <input> is forbidden
+1:2-1:8 <button> is forbidden, use <Button2> instead
+1:3-1:8 <Modal> is forbidden
+1:14-1:20 <button> is forbidden

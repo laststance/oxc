@@ -10,7 +10,7 @@ use oxc_span::{GetSpan, Span};
 use crate::{
     AstNode,
     context::LintContext,
-    eslint_parity::{SourceCode, utils::eslint_blocks::is_token_on_same_line},
+    eslint_parity::{SourceCode, utils::eslint_tokens::is_token_on_same_line},
     rule::{DefaultRuleConfig, Rule},
 };
 

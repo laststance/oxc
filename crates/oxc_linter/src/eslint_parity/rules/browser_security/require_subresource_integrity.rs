@@ -12,7 +12,6 @@ use oxc_ast::{
 };
 use oxc_diagnostics::OxcDiagnostic;
 use oxc_macros::declare_oxc_lint;
-use oxc_semantic::SymbolId;
 use oxc_span::Span;
 use oxc_syntax::operator::AssignmentOperator;
 
@@ -21,10 +20,11 @@ use crate::{
     eslint_parity::{
         source_code::is_whitespace,
         utils::{
-            browser_security_b::{
-                Member, find_variable, identifier_name, is_test_file, static_string,
-            },
+            browser_security::{Member, is_test_file, static_string},
+            estree_nodes::identifier_name,
             js_text::{js_trim, jsx_attribute_text},
+            scope_manager::VariableIndex,
+            variables::declared_variable,
         },
     },
     rule::Rule,
@@ -145,7 +145,7 @@ fn check_element(element: &JSXOpeningElement<'_>, ctx: &LintContext<'_>) {
 struct Elements {
     /// In the order they appeared.
     list: Vec<Element>,
-    by_variable: FxHashMap<SymbolId, usize>,
+    by_variable: FxHashMap<VariableIndex, usize>,
 }
 
 impl Elements {
@@ -154,7 +154,7 @@ impl Elements {
         let Expression::Identifier(identifier) = expression.without_parentheses() else {
             return None;
         };
-        self.by_variable.get(&find_variable(identifier, ctx.semantic())?).copied()
+        self.by_variable.get(&declared_variable(identifier, ctx)?).copied()
     }
 
     fn set_property(
@@ -182,7 +182,7 @@ impl Elements {
 
 impl Rule for RequireSubresourceIntegrity {
     fn should_run(&self, ctx: &ContextHost) -> bool {
-        !is_test_file(ctx.file_path())
+        !is_test_file(ctx.file_path(), ctx.cwd())
     }
 
     // One pass in source order, because a later line decides about an earlier element
@@ -192,7 +192,7 @@ impl Rule for RequireSubresourceIntegrity {
             match node.kind() {
                 AstKind::JSXOpeningElement(element) => check_element(element, ctx),
                 AstKind::VariableDeclarator(declarator) => {
-                    let BindingPattern::BindingIdentifier(id) = &declarator.id else { continue };
+                    let BindingPattern::BindingIdentifier(_) = &declarator.id else { continue };
                     let Some(Expression::CallExpression(call)) =
                         declarator.init.as_ref().map(Expression::without_parentheses)
                     else {
@@ -223,11 +223,13 @@ impl Rule for RequireSubresourceIntegrity {
                         stylesheet: false,
                         settled: false,
                     };
+                    let variables = ctx.scope_manager().declared_variables(declarator.node_id());
+                    let Some(variable) = variables.first() else { continue };
                     // A second `createElement` for a variable replaces what was known about it
-                    if let Some(&index) = elements.by_variable.get(&id.symbol_id()) {
+                    if let Some(&index) = elements.by_variable.get(variable) {
                         elements.list[index] = element;
                     } else {
-                        elements.by_variable.insert(id.symbol_id(), elements.list.len());
+                        elements.by_variable.insert(*variable, elements.list.len());
                         elements.list.push(element);
                     }
                 }

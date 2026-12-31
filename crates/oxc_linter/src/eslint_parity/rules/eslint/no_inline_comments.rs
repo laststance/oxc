@@ -11,7 +11,7 @@ use crate::{
     context::LintContext,
     eslint_parity::utils::{
         ecma_regex::{EcmaRegex, deserialize_pattern},
-        estree::nodes_at,
+        estree_nodes::nodes_at,
         js_text::js_trim,
     },
     rule::{DefaultRuleConfig, Rule},

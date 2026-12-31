@@ -7,7 +7,7 @@ use oxc_span::{GetSpan, Span};
 use crate::{
     AstNode,
     context::LintContext,
-    eslint_parity::utils::{eslint_blocks::has_unsafe_if, js_text::js_trim},
+    eslint_parity::utils::{eslint_tokens::has_unsafe_if, js_text::js_trim},
     rule::Rule,
 };
 

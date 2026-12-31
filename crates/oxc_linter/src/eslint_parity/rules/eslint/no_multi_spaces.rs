@@ -14,10 +14,7 @@ use crate::{
     eslint_parity::{
         SourceCode,
         source_code::{TokenOrComment, is_line_break},
-        utils::{
-            eslint_blocks::{EstreeNode, push_estree_nodes},
-            estree::decorators_before_export,
-        },
+        utils::estree_nodes::{EstreeNode, decorators_before_export, push_estree_nodes},
     },
     rule::{DefaultRuleConfig, Rule},
 };
@@ -116,14 +113,13 @@ impl NoMultiSpaces {
             if !gap.contains("  ") || gap.contains(is_line_break) {
                 continue;
             }
-            if self.0.ignore_eol_comments && right.kind().is_none() {
-                let mut rest = items.clone();
-                rest.next();
-                if rest.next().is_none_or(|next| {
+            if self.0.ignore_eol_comments
+                && right.kind().is_none()
+                && items.clone().nth(1).is_none_or(|next| {
                     source_code.line_of(span.end) < source_code.line_of(next.span().start)
-                }) {
-                    continue;
-                }
+                })
+            {
+                continue;
             }
             candidates.push(Candidate { left, right });
         }

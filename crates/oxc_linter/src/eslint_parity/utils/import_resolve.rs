@@ -1,0 +1,732 @@
+//! Import resolvers, as `eslint-plugin-import` and `eslint-plugin-import-x` configure them.
+//!
+//! A resolver is an npm package with JavaScript code. `node` and `typescript` are rebuilt here.
+//! Any other one that is installed cannot run, so `node` answers in its place.
+
+use std::{
+    fmt,
+    path::Path,
+    sync::{Arc, OnceLock},
+};
+
+use nodejs_built_in_modules::is_nodejs_builtin_module;
+use oxc_resolver::{
+    AliasValue, ResolveOptions, Resolver, TsconfigDiscovery, TsconfigOptions, TsconfigReferences,
+};
+use rustc_hash::FxHashMap;
+use serde_json::{Map, Value};
+
+use super::{import::Original, import_type::is_external_looking_name, node_path};
+
+/// Where a specifier leads.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Resolved {
+    NotFound,
+    /// A module that is part of Node.js, for which the originals use `null`.
+    Core,
+    Path(Arc<str>),
+}
+
+impl Resolved {
+    pub fn path(&self) -> Option<&str> {
+        if let Self::Path(path) = self { Some(path) } else { None }
+    }
+
+    /// Whether the original got a path or `null`, and not `undefined`.
+    pub fn is_found(&self) -> bool {
+        !matches!(self, Self::NotFound)
+    }
+}
+
+/// Answers that the resolver of a recorded test gave, by file and specifier.
+#[derive(Debug, Clone)]
+pub struct Answers(FxHashMap<String, FxHashMap<String, Resolved>>);
+
+impl Answers {
+    pub fn read(value: &Value) -> Option<Self> {
+        let files = value.as_object()?.iter().map(|(file, answers)| {
+            let answers = answers.as_object().into_iter().flatten().map(|(specifier, answer)| {
+                let answer =
+                    answer.as_str().map_or(Resolved::Core, |path| Resolved::Path(path.into()));
+                (specifier.clone(), answer)
+            });
+            (file.clone(), answers.collect())
+        });
+        Some(Self(files.collect()))
+    }
+
+    fn get(&self, specifier: &str, file: &str) -> Resolved {
+        self.0
+            .get(file)
+            .and_then(|answers| answers.get(specifier))
+            .cloned()
+            .unwrap_or(Resolved::NotFound)
+    }
+}
+
+/// The resolvers of a config, in the order in which they get asked.
+#[derive(Debug)]
+pub struct Resolvers {
+    original: Original,
+    list: Vec<NamedResolver>,
+    /// Text of the error if the setting itself is wrong.
+    error: Option<String>,
+}
+
+#[derive(Debug)]
+enum NamedResolver {
+    /// `eslint-import-resolver-node`
+    LegacyNode(LegacyNode),
+    /// The resolver that `eslint-plugin-import-x` brings along, and `LegacyNode` after it.
+    Node(Vec<Resolver>, LegacyNode),
+    TypeScript(Box<TypeScript>),
+    /// A resolver that this code does not know. It is an error only if nobody installed it.
+    Other {
+        name: String,
+        is_installed: OnceLock<bool>,
+        node: LegacyNode,
+    },
+    Recorded(Answers),
+}
+
+impl Resolvers {
+    pub fn read(
+        settings: &Map<String, Value>,
+        original: Original,
+        cwd: &str,
+        answers: Option<Answers>,
+    ) -> Self {
+        let get = |name: &str| settings.get(&format!("{}/{name}", original.settings_prefix()));
+        if original == Original::ImportX
+            && let Some(next) = get("resolver-next").filter(|next| is_truthy(next))
+        {
+            // Its resolvers are objects with a function, which no config file can hold
+            if let Some(answers) = answers {
+                let list = vec![NamedResolver::Recorded(answers)];
+                return Self { original, list, error: None };
+            }
+            let first = match next {
+                Value::Array(resolvers) => resolvers.first(),
+                resolver => Some(resolver),
+            };
+            let error = first.map(|resolver| {
+                let name = resolver.get("name").and_then(Value::as_str).filter(|it| !it.is_empty());
+                let name = name.unwrap_or("settings['import-x/resolver-next'][0]");
+                format!("{name} is not a valid import resolver for eslint-plugin-import-x!")
+            });
+            return Self { original, list: vec![], error };
+        }
+
+        let legacy = (original == Original::ImportX).then(|| get("resolver-legacy")).flatten();
+        let configured = legacy
+            .filter(|it| is_truthy(it))
+            .or_else(|| get("resolver").filter(|it| is_truthy(it)));
+        let mut named: Vec<(String, Value)> = vec![];
+        let error = if let Some(configured) = configured {
+            collect(configured, &mut named).err()
+        } else {
+            named.push(("node".to_string(), get("resolve").cloned().unwrap_or(Value::Null)));
+            None
+        };
+        let list = named
+            .into_iter()
+            .filter(|(_, options)| original == Original::Import || options != &Value::Bool(false));
+        let list = list.map(|(name, options)| {
+            match name.strip_prefix("eslint-import-resolver-").unwrap_or(&name) {
+                "node" => {
+                    let legacy = LegacyNode::read(&options, cwd);
+                    match original {
+                        Original::Import => NamedResolver::LegacyNode(legacy),
+                        Original::ImportX => NamedResolver::Node(import_x_node(&options), legacy),
+                    }
+                }
+                "typescript" => {
+                    NamedResolver::TypeScript(Box::new(TypeScript::read(&options, cwd)))
+                }
+                _ => match &answers {
+                    Some(answers) => NamedResolver::Recorded(answers.clone()),
+                    None => NamedResolver::Other {
+                        name,
+                        is_installed: OnceLock::new(),
+                        node: LegacyNode::read(&Value::Null, cwd),
+                    },
+                },
+            }
+        });
+        Self { original, list: list.collect(), error }
+    }
+
+    /// Asks each resolver until one finds the module.
+    ///
+    /// @param `linted_file` - The file that ESLint lints. `file` can be one that it imports.
+    /// @param `base_folder` - Gives the package folder of `file`, where a resolver can be a file.
+    ///
+    /// # Errors
+    /// Returns the text after `Resolve error: ` for a resolver that does not exist.
+    pub fn resolve(
+        &self,
+        specifier: &str,
+        file: &str,
+        linted_file: &str,
+        base_folder: &dyn Fn() -> String,
+    ) -> Result<Resolved, String> {
+        if let Some(error) = &self.error {
+            return Err(error.clone());
+        }
+        let is_import_x = self.original == Original::ImportX;
+        if is_import_x {
+            // It loads every resolver before it asks the first one
+            for resolver in &self.list {
+                resolver.check_installed(file, base_folder)?;
+            }
+        }
+        // It also looks from the linted file, but only for packages
+        let is_import_x_package =
+            is_import_x && file != linted_file && is_external_looking_name(specifier);
+        let files = [Some(file), is_import_x_package.then_some(linted_file)];
+        for file in files.into_iter().flatten() {
+            for resolver in &self.list {
+                let resolved = resolver.resolve(specifier, file, base_folder)?;
+                if resolved.is_found() {
+                    return Ok(resolved);
+                }
+            }
+        }
+        Ok(Resolved::NotFound)
+    }
+}
+
+/// Lists resolvers by name, where a later one with the same name replaces the options only.
+fn collect(configured: &Value, named: &mut Vec<(String, Value)>) -> Result<(), String> {
+    let mut set = |name: &str, options: Value| {
+        if let Some(existing) = named.iter_mut().find(|(other, _)| other == name) {
+            existing.1 = options;
+        } else {
+            named.push((name.to_string(), options));
+        }
+    };
+    match configured {
+        Value::String(name) => set(name, Value::Null),
+        Value::Object(resolvers) => {
+            for (name, options) in resolvers {
+                set(name, options.clone());
+            }
+        }
+        Value::Array(resolvers) => {
+            for resolver in resolvers {
+                collect(resolver, named)?;
+            }
+        }
+        _ => return Err("invalid resolver config".to_string()),
+    }
+    Ok(())
+}
+
+fn is_truthy(value: &Value) -> bool {
+    match value {
+        Value::Null => false,
+        Value::Bool(value) => *value,
+        Value::String(value) => !value.is_empty(),
+        Value::Number(value) => value.as_f64() != Some(0.0),
+        _ => true,
+    }
+}
+
+/// Reads an option that is one text or a list of them.
+fn list(value: Option<&Value>) -> Option<Vec<String>> {
+    match value? {
+        Value::String(item) if !item.is_empty() => Some(vec![item.clone()]),
+        Value::Array(items) => {
+            Some(items.iter().filter_map(Value::as_str).map(ToString::to_string).collect())
+        }
+        _ => None,
+    }
+}
+
+impl NamedResolver {
+    fn resolve(
+        &self,
+        specifier: &str,
+        file: &str,
+        base_folder: &dyn Fn() -> String,
+    ) -> Result<Resolved, String> {
+        Ok(match self {
+            Self::LegacyNode(node) => node.resolve(specifier, file),
+            Self::Node(resolvers, legacy) => {
+                // `isBuiltin` of Node.js, and `data:` URLs
+                if is_nodejs_builtin_module(specifier) || specifier.starts_with("data:") {
+                    return Ok(Resolved::Core);
+                }
+                resolvers
+                    .iter()
+                    .map(|resolver| {
+                        let found = resolve_with(resolver, specifier, file);
+                        file_before_folder(resolver, specifier, &found).unwrap_or(found)
+                    })
+                    .find(Resolved::is_found)
+                    .unwrap_or_else(|| legacy.resolve(specifier, file))
+            }
+            Self::TypeScript(typescript) => typescript.resolve(specifier, file),
+            Self::Other { node, .. } => {
+                self.check_installed(file, base_folder)?;
+                node.resolve(specifier, file)
+            }
+            Self::Recorded(answers) => answers.get(specifier, file),
+        })
+    }
+
+    /// # Errors
+    /// Returns the message of the originals for a resolver that nobody installed.
+    fn check_installed(&self, file: &str, base_folder: &dyn Fn() -> String) -> Result<(), String> {
+        let Self::Other { name, is_installed, .. } = self else { return Ok(()) };
+        if *is_installed.get_or_init(|| can_load(name, file, &base_folder())) {
+            return Ok(());
+        }
+        Err(format!("unable to load resolver \"{name}\"."))
+    }
+}
+
+/// Whether Node.js would find the package or the file of a resolver.
+fn can_load(name: &str, file: &str, base_folder: &str) -> bool {
+    let resolver = Resolver::new(ResolveOptions {
+        condition_names: vec!["require".to_string(), "node".to_string()],
+        ..ResolveOptions::default()
+    });
+    let package = format!("eslint-import-resolver-{name}");
+    let own_file = node_path::resolve(base_folder, name);
+    let folder = node_path::dirname(file);
+    [package.as_str(), name, own_file.as_str()]
+        .iter()
+        .any(|it| resolver.resolve(folder, it).is_ok())
+}
+
+fn resolve_with(resolver: &Resolver, specifier: &str, file: &str) -> Resolved {
+    resolver.resolve(node_path::dirname(file), specifier).map_or(Resolved::NotFound, |found| {
+        Resolved::Path(found.full_path().to_string_lossy().into())
+    })
+}
+
+/// Prefers the file `a.js` to the file `a/index.js`, for a folder that the option `paths` names.
+///
+/// The build of the resolver that the original uses is older, and looks for the file first.
+fn file_before_folder(resolver: &Resolver, specifier: &str, found: &Resolved) -> Option<Resolved> {
+    let found = Path::new(found.path()?);
+    let folder = found.parent()?;
+    let parent = folder.parent()?.to_str()?;
+    let is_index = is_external_looking_name(specifier)
+        && folder.file_name().is_some_and(|name| name == specifier)
+        && !folder.join("package.json").exists()
+        && resolver.options().modules.iter().any(|module| module == parent);
+    let file = format!("{parent}/{specifier}");
+    is_index
+        .then(|| resolve_with(resolver, &format!("./{specifier}"), &file))
+        .filter(Resolved::is_found)
+}
+
+/// Reads the options that `unrs-resolver` takes, which is a build of `oxc_resolver` for npm.
+fn resolver_options(options: &Value, defaults: ResolveOptions) -> ResolveOptions {
+    let get = |name: &str| options.get(name);
+    let flag = |name: &str| get(name).and_then(Value::as_bool);
+    let alias = |name: &str| -> Option<Vec<(String, Vec<AliasValue>)>> {
+        let entries = get(name)?.as_object()?.iter().map(|(name, targets)| {
+            let targets = targets.as_array().into_iter().flatten().map(|target| {
+                target
+                    .as_str()
+                    .map_or(AliasValue::Ignore, |path| AliasValue::Path(path.to_string()))
+            });
+            (name.clone(), targets.collect())
+        });
+        Some(entries.collect())
+    };
+    let fields = |name: &str| -> Option<Vec<Vec<String>>> {
+        Some(get(name)?.as_array()?.iter().filter_map(|field| list(Some(field))).collect())
+    };
+    let extension_alias = get("extensionAlias").and_then(Value::as_object).map(|aliases| {
+        aliases
+            .iter()
+            .map(|(extension, targets)| {
+                (extension.clone(), list(Some(targets)).unwrap_or_default())
+            })
+            .collect()
+    });
+    let tsconfig = match get("tsconfig") {
+        Some(Value::String(auto)) if auto == "auto" => Some(TsconfigDiscovery::Auto),
+        Some(Value::Object(tsconfig)) => {
+            tsconfig.get("configFile").and_then(Value::as_str).map(manual_tsconfig)
+        }
+        _ => None,
+    };
+    ResolveOptions {
+        tsconfig: tsconfig.or(defaults.tsconfig),
+        alias: alias("alias").unwrap_or(defaults.alias),
+        alias_fields: fields("aliasFields").unwrap_or(defaults.alias_fields),
+        condition_names: list(get("conditionNames")).unwrap_or(defaults.condition_names),
+        exports_fields: fields("exportsFields").unwrap_or(defaults.exports_fields),
+        imports_fields: fields("importsFields").unwrap_or(defaults.imports_fields),
+        extension_alias: extension_alias.unwrap_or(defaults.extension_alias),
+        extensions: list(get("extensions")).unwrap_or(defaults.extensions),
+        fallback: alias("fallback").unwrap_or(defaults.fallback),
+        fully_specified: flag("fullySpecified").unwrap_or(defaults.fully_specified),
+        main_fields: list(get("mainFields")).unwrap_or(defaults.main_fields),
+        main_files: list(get("mainFiles")).unwrap_or(defaults.main_files),
+        modules: list(get("modules")).unwrap_or(defaults.modules),
+        resolve_to_context: flag("resolveToContext").unwrap_or(defaults.resolve_to_context),
+        prefer_relative: flag("preferRelative").unwrap_or(defaults.prefer_relative),
+        prefer_absolute: flag("preferAbsolute").unwrap_or(defaults.prefer_absolute),
+        roots: list(get("roots"))
+            .map_or(defaults.roots, |roots| roots.into_iter().map(Into::into).collect()),
+        symlinks: flag("symlinks").unwrap_or(defaults.symlinks),
+        node_path: flag("nodePath").unwrap_or(defaults.node_path),
+        ..ResolveOptions::default()
+    }
+}
+
+fn manual_tsconfig(file: &str) -> TsconfigDiscovery {
+    TsconfigDiscovery::Manual(TsconfigOptions {
+        config_file: file.into(),
+        references: TsconfigReferences::Auto,
+    })
+}
+
+fn owned<const N: usize>(items: [&str; N]) -> Vec<String> {
+    items.map(ToString::to_string).to_vec()
+}
+
+/// Builds what `createNodeResolver` of `eslint-plugin-import-x` builds for the `node` resolver.
+fn import_x_node(options: &Value) -> Vec<Resolver> {
+    let defaults = || ResolveOptions {
+        extensions: owned([".mjs", ".cjs", ".js", ".json", ".node"]),
+        condition_names: owned(["import", "require", "default"]),
+        main_fields: owned(["module", "main"]),
+        // The old resolver kept links, and its option still says so
+        symlinks: options.get("preserveSymlinks") == Some(&Value::Bool(false)),
+        ..ResolveOptions::default()
+    };
+    let modules = list(options.get("moduleDirectory"));
+    let mut resolvers = vec![Resolver::new(ResolveOptions {
+        modules: modules.clone().unwrap_or_else(|| owned(["node_modules"])),
+        ..resolver_options(options, defaults())
+    })];
+    // Folders in `paths` get a second try
+    let modules = modules.unwrap_or_default();
+    let mut paths = list(options.get("paths")).unwrap_or_default();
+    paths.retain(|path| !modules.contains(path));
+    if !paths.is_empty() {
+        resolvers.push(Resolver::new(ResolveOptions {
+            modules: paths,
+            ..resolver_options(options, defaults())
+        }));
+    }
+    resolvers
+}
+
+/// `eslint-import-resolver-node`, which uses the npm package `resolve`.
+///
+/// It knows no `exports` of a `package.json`, and prefers `module` over `main`.
+#[derive(Debug)]
+struct LegacyNode {
+    extensions: Vec<String>,
+    module_directories: Vec<String>,
+    paths: Vec<String>,
+    preserve_symlinks: bool,
+}
+
+impl LegacyNode {
+    fn read(options: &Value, cwd: &str) -> Self {
+        let paths = list(options.get("paths")).unwrap_or_default();
+        Self {
+            extensions: list(options.get("extensions"))
+                .unwrap_or_else(|| owned([".mjs", ".js", ".json", ".node"])),
+            module_directories: list(options.get("moduleDirectory"))
+                .unwrap_or_else(|| owned(["node_modules"])),
+            paths: paths.iter().map(|path| node_path::resolve(cwd, path)).collect(),
+            preserve_symlinks: options.get("preserveSymlinks") != Some(&Value::Bool(false)),
+        }
+    }
+
+    fn resolve(&self, specifier: &str, file: &str) -> Resolved {
+        if is_nodejs_builtin_module(specifier) {
+            return Resolved::Core;
+        }
+        let folder = node_path::dirname(file);
+        // The package refuses to start in a folder that does not exist
+        if !Path::new(folder).is_dir() {
+            return Resolved::NotFound;
+        }
+        let folder = self.real_path(folder.to_string());
+        self.find(specifier, &folder)
+            .map_or(Resolved::NotFound, |path| Resolved::Path(self.real_path(path).into()))
+    }
+
+    fn real_path(&self, path: String) -> String {
+        if self.preserve_symlinks {
+            return path;
+        }
+        std::fs::canonicalize(&path).map_or(path, |real| real.to_string_lossy().into_owned())
+    }
+
+    fn find(&self, specifier: &str, folder: &str) -> Option<String> {
+        let is_relative = specifier == "."
+            || specifier == ".."
+            || ["./", "../", "/", "\\"].iter().any(|start| specifier.starts_with(start));
+        if is_relative {
+            let path = node_path::resolve(folder, specifier);
+            // `./foo/` means the folder, even if `foo.js` is next to it
+            let is_folder = matches!(specifier, "." | "..") || specifier.ends_with('/');
+            return (!is_folder)
+                .then(|| self.file(&path))
+                .flatten()
+                .or_else(|| {
+                    // With a slash at the end, extensions follow it: `foo/.js`
+                    is_folder.then(|| self.file(&format!("{path}/"))).flatten()
+                })
+                .or_else(|| self.folder(&path).ok().flatten());
+        }
+        let mut start = folder.to_string();
+        let mut candidates = vec![];
+        loop {
+            candidates.extend(
+                self.module_directories.iter().map(|name| node_path::resolve(&start, name)),
+            );
+            if start == "/" {
+                break;
+            }
+            start = node_path::dirname(&start).to_string();
+        }
+        candidates.extend(self.paths.iter().cloned());
+        for candidate in candidates {
+            let path = node_path::join(&candidate, specifier);
+            if !Path::new(node_path::dirname(&path)).is_dir() {
+                continue;
+            }
+            if let Some(found) = self.file(&path) {
+                return Some(found);
+            }
+            // A `main` that leads nowhere ends the search
+            if let Some(found) = self.folder(&path).ok()? {
+                return Some(found);
+            }
+        }
+        None
+    }
+
+    fn file(&self, path: &str) -> Option<String> {
+        let is_file = |path: &str| Path::new(path).is_file();
+        if is_file(path) && !path.ends_with('/') {
+            return Some(path.to_string());
+        }
+        self.extensions
+            .iter()
+            .map(|extension| format!("{path}{extension}"))
+            .find(|path| is_file(path))
+    }
+
+    /// Finds the entry point of a folder.
+    ///
+    /// # Errors
+    /// Returns an error if its `package.json` names a file that does not exist.
+    fn folder(&self, path: &str) -> Result<Option<String>, ()> {
+        let manifest = std::fs::read(node_path::join(path, "package.json"))
+            .ok()
+            .and_then(|text| serde_json::from_slice::<Value>(&text).ok());
+        let index = node_path::join(path, "index");
+        let main = match &manifest {
+            Some(manifest) => self.main_of(manifest, path)?,
+            None => None,
+        };
+        let Some(main) = main else { return Ok(self.file(&index)) };
+        let main = if matches!(main.as_str(), "." | "./") { "index" } else { &main };
+        let main = node_path::resolve(path, main);
+        if let Some(found) = self.file(&main) {
+            return Ok(Some(found));
+        }
+        // `main` can name a folder, but not the one it is in
+        if main != node_path::resolve(path, ".")
+            && let Some(found) = self.folder(&main)?
+        {
+            return Ok(Some(found));
+        }
+        self.file(&index).map(Some).ok_or(())
+    }
+
+    /// `module` or `jsnext:main` if the file exists, and `main` otherwise.
+    ///
+    /// # Errors
+    /// Returns an error if `main` is no text.
+    fn main_of(&self, manifest: &Value, path: &str) -> Result<Option<String>, ()> {
+        for field in ["module", "jsnext:main"] {
+            let Some(entry) = manifest.get(field).and_then(Value::as_str) else { continue };
+            let relative = entry.strip_prefix("./").unwrap_or(entry);
+            if !entry.is_empty() && self.find(&format!("./{relative}"), path).is_some() {
+                return Ok(Some(entry.to_string()));
+            }
+        }
+        match manifest.get("main") {
+            Some(Value::String(main)) if !main.is_empty() => Ok(Some(main.clone())),
+            Some(main) if is_truthy(main) => Err(()),
+            _ => Ok(None),
+        }
+    }
+}
+
+/// `eslint-import-resolver-typescript`
+struct TypeScript {
+    /// One per project. A single one has no project, or the only project.
+    resolvers: Vec<(String, Resolver)>,
+    always_try_types: bool,
+}
+
+impl fmt::Debug for TypeScript {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_list().entries(self.resolvers.iter().map(|(project, _)| project)).finish()
+    }
+}
+
+impl TypeScript {
+    fn read(options: &Value, cwd: &str) -> Self {
+        let defaults = |tsconfig: Option<&str>| ResolveOptions {
+            tsconfig: tsconfig.map(manual_tsconfig),
+            condition_names: owned([
+                "types",
+                "import",
+                "esm2020",
+                "es2020",
+                "es2015",
+                "require",
+                "node",
+                "node-addons",
+                "browser",
+                "default",
+            ]),
+            extensions: owned([".ts", ".tsx", ".d.ts", ".js", ".jsx", ".json", ".node"]),
+            extension_alias: [
+                (".js", vec![".ts", ".tsx", ".d.ts", ".js"]),
+                (".ts", vec![".ts", ".d.ts", ".js"]),
+                (".jsx", vec![".tsx", ".d.ts", ".jsx"]),
+                (".tsx", vec![".tsx", ".d.ts", ".jsx", ".js"]),
+                (".cjs", vec![".cts", ".d.cts", ".cjs"]),
+                (".cts", vec![".cts", ".d.cts", ".cjs"]),
+                (".mjs", vec![".mts", ".d.mts", ".mjs"]),
+                (".mts", vec![".mts", ".d.mts", ".mjs"]),
+            ]
+            .into_iter()
+            .map(|(extension, targets)| {
+                (extension.to_string(), targets.into_iter().map(ToString::to_string).collect())
+            })
+            .collect(),
+            main_fields: owned([
+                "types",
+                "typings",
+                "fesm2020",
+                "fesm2015",
+                "esm2020",
+                "es2020",
+                "module",
+                "jsnext:main",
+                "main",
+            ]),
+            ..ResolveOptions::default()
+        };
+        let file_in = |folder: &str| {
+            ["tsconfig.json", "jsconfig.json"]
+                .map(|name| node_path::resolve(folder, name))
+                .into_iter()
+                .find(|path| Path::new(path).is_file())
+        };
+        let named =
+            options.get("tsconfig").and_then(|tsconfig| tsconfig.get("configFile")?.as_str());
+        let mut projects: Vec<String> = match (named, list(options.get("project"))) {
+            (Some(file), _) => vec![node_path::resolve(cwd, file)],
+            (None, Some(projects)) => projects
+                .iter()
+                .flat_map(|project| expand_glob(cwd, project))
+                .filter_map(|project| {
+                    if Path::new(&project).is_file() { Some(project) } else { file_in(&project) }
+                })
+                .collect(),
+            (None, None) => vec![],
+        };
+        if projects.is_empty() {
+            projects.extend(file_in(cwd));
+        }
+        let mut own = options.as_object().cloned().unwrap_or_default();
+        // It names one file, and the resolvers below each have their own
+        own.remove("tsconfig");
+        let own = Value::Object(own);
+        let resolvers = if projects.is_empty() {
+            vec![(String::new(), Resolver::new(resolver_options(&own, defaults(None))))]
+        } else {
+            projects
+                .into_iter()
+                .map(|project| {
+                    let options = resolver_options(&own, defaults(Some(&project)));
+                    (project, Resolver::new(options))
+                })
+                .collect()
+        };
+        let always_try_types = options.get("alwaysTryTypes") != Some(&Value::Bool(false));
+        Self { resolvers, always_try_types }
+    }
+
+    fn resolve(&self, specifier: &str, file: &str) -> Resolved {
+        if is_nodejs_builtin_module(specifier) {
+            return Resolved::Core;
+        }
+        let specifier = specifier.rfind('?').map_or(specifier, |query| &specifier[..query]);
+        // The project closest to the file goes first
+        let mut resolvers: Vec<_> = self.resolvers.iter().collect();
+        if resolvers.len() > 1 {
+            let folder = node_path::dirname(file);
+            resolvers.sort_by_key(|(project, _)| {
+                node_path::relative(node_path::dirname(project), folder).split('/').count()
+            });
+        }
+        resolvers
+            .into_iter()
+            .map(|(_, resolver)| self.resolve_in(resolver, specifier, file))
+            .find(Resolved::is_found)
+            .unwrap_or(Resolved::NotFound)
+    }
+
+    fn resolve_in(&self, resolver: &Resolver, specifier: &str, file: &str) -> Resolved {
+        let resolved = resolve_with(resolver, specifier, file);
+        let is_javascript = resolved.path().is_some_and(|path| {
+            matches!(node_path::extname(path), ".js" | ".jsx" | ".cjs" | ".mjs")
+        });
+        let is_missing = self.always_try_types && !resolved.is_found();
+        if (is_javascript || is_missing)
+            && !specifier.starts_with("@types/")
+            && !specifier.starts_with(['.', '/'])
+        {
+            let package = match specifier.strip_prefix('@').and_then(|name| name.split_once('/')) {
+                Some((scope, name)) => format!("@types/{scope}__{name}"),
+                None => format!("@types/{specifier}"),
+            };
+            let types = resolve_with(resolver, &package, file);
+            if types.is_found() {
+                return types;
+            }
+        }
+        resolved
+    }
+}
+
+/// Finds the folders and files that a `project` pattern such as `packages/*/tsconfig.json` names.
+fn expand_glob(cwd: &str, pattern: &str) -> Vec<String> {
+    let full = node_path::resolve(cwd, pattern);
+    if !pattern.contains(['*', '?', '{', '[', '!']) {
+        return vec![full];
+    }
+    let fixed = full.split(['*', '?', '{', '[', '!']).next().unwrap_or("/");
+    let root = &fixed[..=fixed.rfind('/').unwrap_or(0)];
+    let mut found: Vec<String> = ignore::WalkBuilder::new(root)
+        .standard_filters(false)
+        .filter_entry(|entry| entry.file_name() != "node_modules")
+        .build()
+        .flatten()
+        .map(|entry| entry.path().to_string_lossy().into_owned())
+        .filter(|path| fast_glob::glob_match(&full, path))
+        .collect();
+    found.sort_unstable();
+    found
+}

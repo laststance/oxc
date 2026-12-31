@@ -2,7 +2,7 @@ use oxc_macros::declare_oxc_lint;
 
 use crate::{
     context::LintContext,
-    eslint_parity::utils::eslint_react_dom_web_api::{ObserverRule, check_observers},
+    eslint_parity::utils::eslint_react_web_api::{ObserverRule, check_observers},
     rule::Rule,
 };
 
@@ -46,13 +46,13 @@ declare_oxc_lint!(
 impl Rule for WebApiNoLeakedIntersectionObserver {
     fn run_once(&self, ctx: &LintContext) {
         check_observers(
-            ctx,
             &ObserverRule {
                 class: "IntersectionObserver",
                 floating: "An 'IntersectionObserver' instance created in component or custom hook must be assigned to a variable for proper cleanup.",
                 control_flow: "Dynamically added 'IntersectionObserver.observe' should be cleared all at once using 'IntersectionObserver.disconnect' in the cleanup function.",
                 cleanup: "An 'IntersectionObserver' instance created in 'useEffect' must be disconnected in the cleanup function.",
             },
+            ctx,
         );
     }
 }

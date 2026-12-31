@@ -10,7 +10,7 @@ use oxc_ast::{
 };
 use oxc_diagnostics::OxcDiagnostic;
 use oxc_macros::declare_oxc_lint;
-use oxc_parser::Kind;
+use oxc_parser::{Kind, Token};
 use oxc_span::{GetSpan, Span};
 use oxc_syntax::number::ToJsString;
 
@@ -266,7 +266,7 @@ impl<'a> File<'a> {
         if self.meta.is_none() && !self.is_factory {
             return;
         }
-        let filters = self.meta.map(NonStoryExports::from_meta).unwrap_or_default();
+        let filters = self.meta.map_or_default(NonStoryExports::from_meta);
         let is_story = |name: &str| name != "__namedExportsOrder" && filters.is_story(name);
         for story in &self.stories {
             if is_story(story.name) && self.is_factory == story.of_factory {
@@ -286,18 +286,18 @@ impl<'a> File<'a> {
 }
 
 impl Rule for StaticCsfProperties {
-    fn run_once<'a>(&self, ctx: &LintContext<'a>) {
+    fn run_once(&self, ctx: &LintContext<'_>) {
         let mut file = File::default();
         for node in ctx.nodes() {
             match node.kind() {
                 AstKind::ExportDefaultDeclaration(export) => {
-                    if let Some(meta) = meta_object(export, node.scope_id(), ctx) {
+                    if let Some(meta) = meta_object(export, ctx) {
                         file.meta = Some(meta);
                         check_object(meta, Check::of_meta, ctx);
                     }
                 }
                 AstKind::CallExpression(call) => {
-                    if let Some(meta) = factory_meta(call, node.scope_id(), ctx) {
+                    if let Some(meta) = factory_meta(call, ctx) {
                         file.add_call(call, meta, ctx);
                     }
                 }
@@ -406,7 +406,7 @@ fn check_object<'a>(
                 .source_code()
                 .token_after(property.span.end)
                 .filter(|token| token.kind() == Kind::Comma)
-                .map_or(property.span.end, |token| token.end());
+                .map_or(property.span.end, Token::end);
             let mut fix = fixer.new_fix_with_capacity(2);
             fix.push(fixer.delete_range(Span::new(property.span.start, end)));
             fix.push(fixer.insert_text_after(

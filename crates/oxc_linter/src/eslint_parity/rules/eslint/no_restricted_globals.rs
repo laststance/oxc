@@ -12,8 +12,7 @@ use oxc_span::Span;
 use crate::{
     context::LintContext,
     eslint_parity::utils::{
-        eslint_blocks::{is_heritage_member, member_expression},
-        estree_nodes::parent,
+        estree_nodes::{is_heritage_member, member_expression, parent},
         member_name::member_node_name,
         scope_manager::{ReferenceIndex, ScopeManager},
     },

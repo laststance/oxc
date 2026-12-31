@@ -15,7 +15,7 @@ use oxc_span::{GetSpan, Span};
 
 use crate::{
     context::LintContext,
-    eslint_parity::utils::react_jsx::{fragment_name, pragma},
+    eslint_parity::utils::react::{fragment_name, pragma},
     rule::{DefaultRuleConfig, Rule},
 };
 

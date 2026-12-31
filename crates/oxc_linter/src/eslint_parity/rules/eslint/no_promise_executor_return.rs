@@ -13,7 +13,7 @@ use crate::{
     context::LintContext,
     eslint_parity::utils::{
         eslint_a::{is_global_reference, precedence_of},
-        eslint_blocks::is_parenthesised,
+        eslint_tokens::is_parenthesised,
         estree_nodes::{is_argument, is_function, parent},
     },
     fixer::{RuleFix, RuleFixer},

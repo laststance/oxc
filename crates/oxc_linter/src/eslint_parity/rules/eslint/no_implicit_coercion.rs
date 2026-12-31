@@ -20,7 +20,7 @@ use crate::{
     context::LintContext,
     eslint_parity::utils::{
         eslint_b::{is_undeclared_variable, member_property},
-        eslint_blocks::{can_tokens_be_adjacent, is_parenthesised},
+        eslint_tokens::{can_tokens_be_adjacent, is_parenthesised},
         estree_nodes::parent,
     },
     rule::{DefaultRuleConfig, Rule},
@@ -127,13 +127,7 @@ fn report(span: Span, recommendation: &str, first: (Kind, &str), offer: Offer, c
     let source_code = ctx.source_code();
     // A space, if the new text would join the token before
     let joins = source_code.token_before(span.start).is_some_and(|before| {
-        before.end() == span.start
-            && !can_tokens_be_adjacent(
-                before.kind(),
-                source_code.value(before),
-                Some(first.0),
-                first.1,
-            )
+        before.end() == span.start && !can_tokens_be_adjacent(before.kind(), Some(first.0), first.1)
     });
     let text = if joins { format!(" {recommendation}") } else { recommendation.to_string() };
     if offer == Offer::Fix {

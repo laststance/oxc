@@ -13,8 +13,7 @@ use crate::{
     context::LintContext,
     eslint_parity::utils::{
         code_path::{CodePathRule, CurrentPath, SegmentId, Segments, analyze_code_paths},
-        estree::annotated_span,
-        estree_nodes::{default_value, is_expression, parent},
+        estree_nodes::{annotated_span, default_value, is_expression, parent},
         scope_manager::{
             DefinitionKind, ReferenceIndex, ScopeIndex, ScopeKind, ScopeManager, VariableIndex,
         },
