@@ -15,7 +15,7 @@ use serde_json::{Value, json};
 use oxc_allocator::Allocator;
 use oxc_linter::eslint_parity::{
     LINT_THREAD_STACK_SIZE,
-    case::{Case, Outcome, RunsIn, lint, lint_typed, runs_in},
+    case::{Case, Outcome, RunsIn, halves_from_json, halves_to_json, lint, lint_typed, runs_in},
 };
 use oxc_parser::{ParseOptions, Parser};
 use oxc_semantic::SemanticBuilder;
@@ -36,7 +36,7 @@ fn main() {
     let mut results: Vec<String> = lines
         .par_iter()
         .map(|line| {
-            let case: Case = match serde_json::from_str(line) {
+            let case: Case = match serde_json::from_str(&halves_from_json(line)) {
                 Ok(case) => case,
                 Err(error) => {
                     eprintln!("unreadable case: {error}");
@@ -61,7 +61,7 @@ fn main() {
     for pass in [RunsIn::TypedPass, RunsIn::TypeAwareProcess] {
         let typed: Vec<(usize, Case)> = (0..lines.len())
             .filter(|index| results[*index].is_empty())
-            .map(|index| (index, serde_json::from_str(&lines[index]).unwrap()))
+            .map(|index| (index, serde_json::from_str(&halves_from_json(&lines[index])).unwrap()))
             .filter(|(_, case)| runs_in(case) == pass)
             .collect();
         for batch in typed.chunks(TYPED_BATCH) {
@@ -73,7 +73,7 @@ fn main() {
     }
     let mut out = io::BufWriter::new(io::stdout().lock());
     for result in results {
-        writeln!(out, "{result}").unwrap();
+        writeln!(out, "{}", halves_to_json(&result)).unwrap();
     }
 }
 

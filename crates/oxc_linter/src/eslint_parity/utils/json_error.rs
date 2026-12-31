@@ -2,11 +2,16 @@
 //!
 //! Some rules put it in their message, so `serde_json`, which words it in another way, is no help.
 
+use super::js_text::{from_units, units};
+
 /// Finds the first mistake in a text that is not valid JSON.
 ///
 /// @returns `None` if the text is valid.
 pub fn describe_json_error(text: &str) -> Option<String> {
-    let mut parser = Parser { chars: text.chars().collect(), at: 0 };
+    // JavaScript counts an emoji as two
+    let chars =
+        units(text).into_iter().flat_map(|unit| from_units([unit]).chars().collect::<Vec<_>>());
+    let mut parser = Parser { chars: chars.collect(), at: 0 };
     let error = parser.document().err()?;
     Some(parser.describe(&error))
 }
@@ -195,13 +200,13 @@ impl Parser {
     }
 
     fn describe(&self, error: &Error) -> String {
-        let text = |from: usize, to: usize| -> String { self.chars[from..to].iter().collect() };
+        // Joins the two halves of an emoji
+        let text = |from: usize, to: usize| {
+            from_units(units(&self.chars[from..to].iter().collect::<String>()))
+        };
         let length = self.chars.len();
         match error {
             Error::At(problem, at) => {
-                // JavaScript counts an emoji as two
-                let units =
-                    |chars: &[char]| chars.iter().map(|char| char.len_utf16()).sum::<usize>();
                 let before = &self.chars[..*at];
                 let breaks = before.iter().enumerate().filter(|(index, char)| {
                     **char == '\n' || (**char == '\r' && before.get(index + 1) != Some(&'\n'))
@@ -211,9 +216,9 @@ impl Parser {
                 let place = if problem.ends_with("JSON") { "" } else { " in JSON" };
                 format!(
                     "{problem}{place} at position {} (line {} column {})",
-                    units(before),
+                    before.len(),
                     breaks.len() + 1,
-                    units(&before[line_start..]) + 1
+                    before.len() - line_start + 1
                 )
             }
             Error::Unexpected => {

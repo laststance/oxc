@@ -4,6 +4,7 @@
 //! user's `.oxlintrc.json`.
 
 use std::{
+    borrow::Cow,
     cell::OnceCell,
     collections::BTreeMap,
     ffi::OsStr,
@@ -27,13 +28,65 @@ use oxc_parser::Source;
 use oxc_span::SourceType;
 use oxc_type_aware::Request;
 
-use super::{find_rule, needs_types, utils::node_path::HAS_CASE_SENSITIVE_FILES};
+use super::{
+    find_rule, needs_types,
+    utils::{
+        js_text::{from_units, half_of, units},
+        node_path::HAS_CASE_SENSITIVE_FILES,
+    },
+};
 use crate::{
     Config, ConfigStore, ConfigStoreBuilder, DisableDirectives, ExternalPluginStore, Fix, FixKind,
     LintOptions, LintService, LintServiceOptions, Linter, Message, Oxlintrc, PossibleFixes,
     RuntimeFileSystem, TsGoLintState,
     type_aware::{PANIC, TypeAwareLinter, TypeAwareOutput, UNPARSED, without_disabled},
 };
+
+/// Reads JSON as `JSON.parse` does, which takes half an emoji in an escape.
+///
+/// `serde_json` refuses it, so the text gets the character that `js_text.rs` has for such a half.
+pub fn halves_from_json(json: &str) -> Cow<'_, str> {
+    if !json.contains("\\ud") {
+        return Cow::Borrowed(json);
+    }
+    let unit = |at: usize| {
+        json.get(at..at + 6)?.strip_prefix("\\u").and_then(|hex| u16::from_str_radix(hex, 16).ok())
+    };
+    let mut text = String::with_capacity(json.len());
+    let mut at = 0;
+    while let Some(found) = json[at..].find('\\') {
+        text.push_str(&json[at..at + found]);
+        at += found;
+        let size = match unit(at) {
+            Some(0xD800..0xDC00) if matches!(unit(at + 6), Some(0xDC00..0xE000)) => 12,
+            Some(half @ 0xD800..0xE000) => {
+                text.push_str(&from_units([half]));
+                at += 6;
+                continue;
+            }
+            _ => 2,
+        };
+        text.push_str(&json[at..at + size]);
+        at += size;
+    }
+    text.push_str(&json[at..]);
+    Cow::Owned(text)
+}
+
+/// Writes half an emoji as an escape, as `JSON.stringify` does.
+pub fn halves_to_json(json: &str) -> Cow<'_, str> {
+    if !json.contains(|char| half_of(char).is_some()) {
+        return Cow::Borrowed(json);
+    }
+    let mut text = String::with_capacity(json.len());
+    for char in json.chars() {
+        match half_of(char) {
+            Some(half) => write!(text, "\\u{half:04x}").unwrap(),
+            None => text.push(char),
+        }
+    }
+    Cow::Owned(text)
+}
 
 /// One recorded case. `compare.mjs` adds `plugin` and `path` to what the recorder wrote.
 #[derive(Debug, Clone, Deserialize)]
@@ -334,7 +387,7 @@ impl<'c> Positions<'c> {
         } else {
             line_text
         };
-        let column = line_text.encode_utf16().count();
+        let column = units(line_text).len();
         (u32::try_from(line).unwrap() + 1, u32::try_from(column).unwrap() + 1)
     }
 }
@@ -1056,7 +1109,8 @@ fn check_cases_on_this_thread(file: &Path, alias: Option<&str>) -> Result<String
     let mut cases = vec![];
     let mut all_expected = vec![];
     for line in content.lines() {
-        let RecordedCase { mut case, expected } = serde_json::from_str(line).unwrap();
+        let RecordedCase { mut case, expected } =
+            serde_json::from_str(&halves_from_json(line)).unwrap();
         case.eslint_parity = true;
         if let Some(alias) = alias {
             case.rule = alias.to_string();
@@ -1120,7 +1174,7 @@ fn check_cases_on_this_thread(file: &Path, alias: Option<&str>) -> Result<String
     }
     assert!(count > 0, "{} has no cases", file.display());
     if different == 0 {
-        return Ok(reports);
+        return Ok(halves_to_json(&reports).into_owned());
     }
     Err(format!("{different} of {count} cases differ from the original:\n\n{differences}"))
 }

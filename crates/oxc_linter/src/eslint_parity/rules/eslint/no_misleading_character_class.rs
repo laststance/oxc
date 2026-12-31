@@ -297,10 +297,10 @@ fn code_units(source: &[u16], is_template: bool) -> Vec<CodeUnit> {
 /// The byte offset of a UTF-16 offset. Between the halves of a pair, where no byte offset can
 /// point, it is the start of the character.
 fn byte_offset(text: &str, offset: usize) -> usize {
-    let mut units = 0;
+    let mut count = 0;
     for (byte, char) in text.char_indices() {
-        units += char.len_utf16();
-        if units > offset {
+        count += units(char.encode_utf8(&mut [0; 4])).len();
+        if count > offset {
             return byte;
         }
     }
@@ -343,8 +343,7 @@ impl Source {
             Holder::Template => true,
             _ => return Vec::new(),
         };
-        let text: Vec<u16> = ctx.source_range(self.span).encode_utf16().collect();
-        code_units(&text, is_template)
+        code_units(&units(ctx.source_range(self.span)), is_template)
     }
 
     /// The range of a match in the source, or `None` to report the whole node.
@@ -371,7 +370,7 @@ impl Source {
     /// Whether the character is an escape that `allowEscape` allows.
     fn is_allowed_escape(
         &self,
-        units: &[CodeUnit],
+        code_units: &[CodeUnit],
         character: Character,
         pattern: &[u16],
         ctx: &LintContext,
@@ -380,12 +379,11 @@ impl Source {
             Holder::RegExp => pattern[character.start..character.end].to_vec(),
             Holder::String | Holder::Template => {
                 let (Some(first), Some(last)) =
-                    (units.get(character.start), units.get(character.end - 1))
+                    (code_units.get(character.start), code_units.get(character.end - 1))
                 else {
                     return false;
                 };
-                let text = ctx.source_range(self.span).encode_utf16();
-                text.skip(first.start).take(last.end - first.start).collect()
+                units(ctx.source_range(self.span))[first.start..last.end].to_vec()
             }
             _ => return false,
         };

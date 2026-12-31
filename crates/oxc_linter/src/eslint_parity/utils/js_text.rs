@@ -1,7 +1,8 @@
 //! Text as JavaScript holds it, and as the parser of an original reads it.
 //!
 //! A JavaScript string is a list of UTF-16 units, so it can hold half an emoji. In the text of
-//! this module, one of the 2048 characters from U+10F000 on stands for such a half.
+//! this module, one of the 2048 characters from U+10F000 on stands for such a half. A rule can put
+//! one into a message.
 
 use cow_utils::CowUtils;
 
@@ -17,6 +18,8 @@ use oxc_syntax::xml_entities::XML_ENTITIES;
 use oxc_type_aware::core::stringutil::decode_js_string_rune;
 
 use crate::eslint_parity::source_code::is_whitespace;
+#[cfg(not(any(test, feature = "eslint_parity_cases")))]
+use crate::fixer::{Message, PossibleFixes};
 
 /// `text.toLowerCase() === wanted`.
 ///
@@ -51,6 +54,27 @@ const HALVES: u32 = 0x0010_F000;
 pub fn half_of(char: char) -> Option<u16> {
     let half = u32::from(char).checked_sub(HALVES).filter(|half| *half < 0x800)?;
     u16::try_from(0xD800 + half).ok()
+}
+
+/// Replaces half an emoji with U+FFFD, as Node.js does when it writes a text to a terminal or a file.
+///
+/// `LintContext` calls it for each report of a rule that follows its ESLint original.
+#[cfg(not(any(test, feature = "eslint_parity_cases")))]
+pub fn write_halves_like_node(message: &mut Message) {
+    let fixes = match &mut message.fixes {
+        PossibleFixes::None => &mut [],
+        PossibleFixes::Single(fix) => std::slice::from_mut(fix),
+        PossibleFixes::Multiple(fixes) => fixes.as_mut_slice(),
+    };
+    let of_fixes =
+        fixes.iter_mut().flat_map(|fix| fix.message.iter_mut().chain([&mut fix.content]));
+    for text in of_fixes.chain([&mut message.error.message]) {
+        if text.contains(|char| half_of(char).is_some()) {
+            *text = Cow::Owned(
+                text.cow_replace(|char| half_of(char).is_some(), "\u{fffd}").into_owned(),
+            );
+        }
+    }
 }
 
 /// The UTF-16 units of a text.

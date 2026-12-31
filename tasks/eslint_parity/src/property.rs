@@ -37,7 +37,7 @@ use oxc_ast::ast::{
 use oxc_ast_visit::{Visit, walk};
 use oxc_linter::eslint_parity::{
     LINT_THREAD_STACK_SIZE,
-    case::{Case, Outcome, RunsIn, lint, lint_typed, runs_in},
+    case::{Case, Outcome, RunsIn, halves_from_json, halves_to_json, lint, lint_typed, runs_in},
 };
 use oxc_parser::{ParseOptions, Parser, config::TokensParserConfig};
 use oxc_span::{GetSpan, SourceType, Span};
@@ -400,10 +400,10 @@ impl Oracle {
     }
 
     fn send(&mut self, request: &Value) -> Value {
-        writeln!(self.input, "{request}").unwrap();
+        writeln!(self.input, "{}", halves_to_json(&request.to_string())).unwrap();
         let mut line = String::new();
         self.output.read_line(&mut line).unwrap();
-        serde_json::from_str(&line).unwrap_or(json!({ "crash": "no answer" }))
+        serde_json::from_str(&halves_from_json(&line)).unwrap_or(json!({ "crash": "no answer" }))
     }
 }
 
@@ -593,7 +593,7 @@ fn main() {
     }
     let args: Vec<String> = env::args().collect();
     let Seeds { package, seeds } =
-        serde_json::from_str(&fs::read_to_string(&args[1]).unwrap()).unwrap();
+        serde_json::from_str(&halves_from_json(&fs::read_to_string(&args[1]).unwrap())).unwrap();
     let cases: u32 = args[2].parse().unwrap();
     let rng_seed: u64 = args[3].parse().unwrap();
     if args.get(4).is_some_and(|mode| mode == "--reports") {
@@ -683,10 +683,13 @@ fn main() {
     });
     println!(
         "{}",
-        json!({
-            "compared": compared.into_inner(),
-            "reported": reported.into_inner(),
-            "differences": differences.into_inner().unwrap(),
-        })
+        halves_to_json(
+            &json!({
+                "compared": compared.into_inner(),
+                "reported": reported.into_inner(),
+                "differences": differences.into_inner().unwrap(),
+            })
+            .to_string()
+        )
     );
 }

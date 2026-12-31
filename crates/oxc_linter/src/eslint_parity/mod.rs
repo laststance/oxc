@@ -39,6 +39,9 @@ pub use accepted_errors::is_accepted_by_typescript_eslint;
 pub use disable_comments::DisableComments;
 pub use file_cache::FileCache;
 pub use source_code::SourceCode;
+#[cfg(not(any(test, feature = "eslint_parity_cases")))]
+pub(crate) use utils::js_text::write_halves_like_node;
+pub(crate) use utils::scope_manager::parsed_ecma_version;
 
 /// Finds the rule that a config entry means.
 ///
