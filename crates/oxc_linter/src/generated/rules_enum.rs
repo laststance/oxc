@@ -27089,50 +27089,7 @@ impl RuleEnum {
             Self::TypescriptStrictVoidReturn(rule) => rule.to_configuration(),
             Self::TypescriptSwitchExhaustivenessCheck(rule) => rule.to_configuration(),
             Self::TypescriptUnboundMethod(rule) => rule.to_configuration(),
-            Self::EslintParityTypescriptAwaitThenable(rule) => rule.to_configuration(),
-            Self::EslintParityTypescriptConsistentReturn(rule) => rule.to_configuration(),
-            Self::EslintParityTypescriptConsistentTypeExports(rule) => rule.to_configuration(),
             Self::EslintParityTypescriptNamingConvention(rule) => rule.to_configuration(),
-            Self::EslintParityTypescriptNoBaseToString(rule) => rule.to_configuration(),
-            Self::EslintParityTypescriptNoConfusingVoidExpression(rule) => rule.to_configuration(),
-            Self::EslintParityTypescriptNoDeprecated(rule) => rule.to_configuration(),
-            Self::EslintParityTypescriptNoDuplicateTypeConstituents(rule) => {
-                rule.to_configuration()
-            }
-            Self::EslintParityTypescriptNoFloatingPromises(rule) => rule.to_configuration(),
-            Self::EslintParityTypescriptNoMeaninglessVoidOperator(rule) => rule.to_configuration(),
-            Self::EslintParityTypescriptNoMisusedPromises(rule) => rule.to_configuration(),
-            Self::EslintParityTypescriptNoMisusedSpread(rule) => rule.to_configuration(),
-            Self::EslintParityTypescriptNoUnnecessaryBooleanLiteralCompare(rule) => {
-                rule.to_configuration()
-            }
-            Self::EslintParityTypescriptNoUnnecessaryCondition(rule) => rule.to_configuration(),
-            Self::EslintParityTypescriptNoUnnecessaryTypeAssertion(rule) => rule.to_configuration(),
-            Self::EslintParityTypescriptNoUnsafeMemberAccess(rule) => rule.to_configuration(),
-            Self::EslintParityTypescriptNoUselessDefaultAssignment(rule) => rule.to_configuration(),
-            Self::EslintParityTypescriptOnlyThrowError(rule) => rule.to_configuration(),
-            Self::EslintParityTypescriptPreferAt(rule) => rule.to_configuration(),
-            Self::EslintParityTypescriptPreferDestructuring(rule) => rule.to_configuration(),
-            Self::EslintParityTypescriptPreferNullishCoalescing(rule) => rule.to_configuration(),
-            Self::EslintParityTypescriptPreferOptionalChain(rule) => rule.to_configuration(),
-            Self::EslintParityTypescriptPreferPromiseRejectErrors(rule) => rule.to_configuration(),
-            Self::EslintParityTypescriptPreferReadonly(rule) => rule.to_configuration(),
-            Self::EslintParityTypescriptPreferReadonlyParameterTypes(rule) => {
-                rule.to_configuration()
-            }
-            Self::EslintParityTypescriptPreferStringStartsEndsWith(rule) => rule.to_configuration(),
-            Self::EslintParityTypescriptPromiseFunctionAsync(rule) => rule.to_configuration(),
-            Self::EslintParityTypescriptRequireArraySortCompare(rule) => rule.to_configuration(),
-            Self::EslintParityTypescriptRestrictPlusOperands(rule) => rule.to_configuration(),
-            Self::EslintParityTypescriptRestrictTemplateExpressions(rule) => {
-                rule.to_configuration()
-            }
-            Self::EslintParityTypescriptReturnAwait(rule) => rule.to_configuration(),
-            Self::EslintParityTypescriptStrictBooleanExpressions(rule) => rule.to_configuration(),
-            Self::EslintParityTypescriptStrictVoidReturn(rule) => rule.to_configuration(),
-            Self::EslintParityTypescriptSwitchExhaustivenessCheck(rule) => rule.to_configuration(),
-            Self::EslintParityTypescriptTypedef(rule) => rule.to_configuration(),
-            Self::EslintParityTypescriptUnboundMethod(rule) => rule.to_configuration(),
             _ => None,
         }
     }

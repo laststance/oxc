@@ -94,10 +94,6 @@ impl Rule for PreferAt {
         serde_json::from_value::<DefaultRuleConfig<Self>>(value).map(DefaultRuleConfig::into_inner)
     }
 
-    fn to_configuration(&self) -> Option<Result<serde_json::Value, serde_json::Error>> {
-        Some(serde_json::to_value(&self.0))
-    }
-
     fn run<'a>(&self, node: &AstNode<'a>, ctx: &LintContext<'a>) {
         let AstKind::ComputedMemberExpression(member) = node.kind() else { return };
         let Expression::BinaryExpression(index) = unparenthesized(&member.expression) else {

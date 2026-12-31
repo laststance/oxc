@@ -93,10 +93,6 @@ impl Rule for NoUselessDefaultAssignment {
         serde_json::from_value::<DefaultRuleConfig<Self>>(value).map(DefaultRuleConfig::into_inner)
     }
 
-    fn to_configuration(&self) -> Option<Result<serde_json::Value, serde_json::Error>> {
-        Some(serde_json::to_value(&self.0))
-    }
-
     fn run<'a>(&self, node: &AstNode<'a>, ctx: &LintContext<'a>) {
         if matches!(node.kind(), AstKind::Program(_)) {
             if !self.0.allow_rule_to_run_without_strict_null_checks_i_know_what_i_am_doing
