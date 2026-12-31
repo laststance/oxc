@@ -23,6 +23,7 @@ mod node_ignore;
 mod npm_client;
 mod picomatch;
 mod prettier_config;
+mod prettier_format;
 mod reference_tracker;
 mod regexpp;
 mod scope_manager;
@@ -81,6 +82,7 @@ pub fn describe(port: &str, input: &Value) -> String {
         "npm_client" => npm_client::describe(input),
         "picomatch" => picomatch::describe(input),
         "prettier_config" => prettier_config::describe(input),
+        "prettier_format" => prettier_format::describe(input),
         "reference_tracker" => reference_tracker::describe(input),
         "regexpp" => regexpp::describe(input),
         "scope_manager" => scope_manager::describe(input),
