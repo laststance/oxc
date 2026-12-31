@@ -230,7 +230,7 @@ fn entity(name: &str, is_typescript: bool) -> Option<Vec<u16>> {
 
 /// Compares two texts the way `<` does in JavaScript, by UTF-16 units.
 pub fn compare_text(a: &str, b: &str) -> Ordering {
-    if a.is_ascii() || b.is_ascii() { a.cmp(b) } else { a.encode_utf16().cmp(b.encode_utf16()) }
+    if a.is_ascii() || b.is_ascii() { a.cmp(b) } else { units(a).cmp(&units(b)) }
 }
 
 #[cfg(test)]

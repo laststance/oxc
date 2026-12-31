@@ -70,6 +70,7 @@ pub mod language_tags_data;
 pub mod laststance_react_next;
 pub mod loop_functions;
 pub mod magic_numbers;
+pub mod matches_glob;
 pub mod member_names;
 pub mod minimatch;
 pub mod natural_compare;

@@ -79,9 +79,7 @@ const INEXACT = /\bMath\.(acos|acosh|asin|asinh|atan|atanh|atan2|cbrt|cos|cosh|e
 
 export function want({ code }) {
   // The time now is another one in each process
-  if (/(?<!new )Date(\?\.)?\(|new Date\((\)|\.)|Math\.random/.test(code) && !/^use\((typeof|isNaN\()/.test(code)) return undefined;
-  // `static_value.rs` does not know the digits of such numbers in another radix
-  if (/(1e16|1e21|1e300|9007199254740993)\)*(\?\.|\.)?(\[")?toString(\?\.|"\])?\([^)]/.test(code)) return undefined;
+  if (/(?<!new )Date(\?\.)?\(|new Date\((\)|\.)|Math\.random/.test(code) && !/^use\((typeof|isNaN\(|new Date\(\) > 1\))/.test(code)) return undefined;
   const found = originalValue(code);
   // `Math.cosh(10)` has 17 digits and only 12 of them behind the point
   const hasLastDigits = (found?.match(/\d+\.\d+/g) ?? []).some((number) => number.length > 15);

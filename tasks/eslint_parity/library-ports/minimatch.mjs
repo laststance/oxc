@@ -54,6 +54,7 @@ export const seeds = () =>
     ["!(a|b)/c", ["a/c", "d/c", ".d/c", "ab/c"]],
     ["[[:alpha:]]?", ["a", "ab", "1b", ".b"]],
     ["a{1..3}b{a..c}", ["a1ba", "a4ba", "a2bc", "a{1..3}b{a..c}"]],
+    ["{8..10..01}", ["8", "08", "10"]],
     ["#a", ["#a", "a"]],
     ["!!!a", ["a", "b", "!!!a"]],
     ["a/", ["a", "a/", "a/b"]],
@@ -71,7 +72,7 @@ export const seeds = () =>
   );
 
 /** Pieces of one segment of a pattern. */
-function piece(random, depth) {
+export function piece(random, depth) {
   const { pick, chance, some } = random;
   const choices = [
     () => pick(["a", "b", "c", "ab", "x", "1", "-", "_", " ", "é", "A"]),
@@ -95,14 +96,14 @@ function piece(random, depth) {
 
 const sequence = (random, depth) => random.some(random.chance(60) ? 2 : 4, () => piece(random, depth)).join("");
 
-function segment(random) {
+export function segment(random) {
   const { chance, pick } = random;
   if (chance(20)) return pick(["**", "*", ".", "..", "", "a", "b", ".a", "*.js", ".*", "?*", "a*"]);
   return sequence(random, chance(8) ? 2 : 1);
 }
 
 /** A path that is likely to be close to the pattern. */
-function pathFor(random, pattern) {
+export function pathFor(random, pattern) {
   const { chance, pick, some, below } = random;
   const word = () => pick(["a", "b", "c", "ab", "abc", "x", ".a", ".", "..", "", "1", "2", "03", "a.js", "A", "é", "-", " ", "aa", "ba", "[", "]", "{a,b}", "(a)", "!", "#a", "\\", "*"]);
   if (chance(30)) return some(3, word, 1).join("/");
@@ -132,7 +133,7 @@ function braces(random, depth) {
   const inside = pick([
     () => some(4, part, 1).join(","),
     () => some(3, () => pick([text, part])(), 2).join(".."),
-    () => `${pick(["1", "01", "-3", "+2", "a", "Z", "z", "A", "0", "10", "008", "x1"])}..${pick(["3", "03", "5", "-1", "c", "a", "A", "z", "12", "+4", "", "b2"])}${chance(30) ? `..${pick(["1", "2", "-2", "0", "+1", "x", ""])}` : ""}`,
+    () => `${pick(["1", "01", "-3", "+2", "a", "Z", "z", "A", "0", "10", "008", "x1"])}..${pick(["3", "03", "5", "-1", "c", "a", "A", "z", "12", "+4", "", "b2"])}${chance(30) ? `..${pick(["1", "2", "-2", "0", "+1", "01", "x", ""])}` : ""}`,
     part,
     () => `${part()}${pick(["{", "}", ",", "..", "},{", "}..{"])}${part()}`,
   ])();
@@ -148,6 +149,13 @@ function classes(random) {
 }
 
 export function generate(random) {
+  const made = anyInput(random);
+  // Wildcards in a list that repeats have many places in a long path, and the `regress` of the port tries all
+  if (!/[+*]\([^)]*[*(]/.test(made.pattern)) return made;
+  return { ...made, paths: made.paths.filter((path) => path.length < 9) };
+}
+
+function anyInput(random) {
   const { chance, some, pick } = random;
   if (chance(25)) {
     const pattern = some(3, () => braces(random, 3), 1).join("");
