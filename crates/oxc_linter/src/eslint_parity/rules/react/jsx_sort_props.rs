@@ -18,7 +18,7 @@ use crate::{
     context::LintContext,
     eslint_parity::{
         SourceCode,
-        utils::{jsx_a11y::attribute_name, react::compare_utf16, react_collation::locale_compare},
+        utils::{collation::locale_compare, jsx_a11y::attribute_name, react::compare_utf16},
     },
     rule::{DefaultRuleConfig, Rule},
 };

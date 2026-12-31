@@ -1,6 +1,5 @@
 /**
- * Changes old helper names in `src/eslint_parity` to the ones of `eslint_tokens`, `estree_nodes` and
- * `static_value`.
+ * Changes old helper names in `src/eslint_parity` to the ones that the helpers have now.
  *
  * `node rename-helpers.mjs [<checkout>]`. Run it in the merge of a branch that still writes rules with
  * the old names. It changes imports, paths and calls, and moves what the branch added to a helper file
@@ -8,7 +7,8 @@
  * exits with 1 if there are any.
  */
 import { execFileSync, spawnSync } from "node:child_process";
-import { existsSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { basename, join, relative, resolve } from "node:path";
 
 const checkout = resolve(process.argv[2] ?? join(import.meta.dirname, "../.."));
@@ -16,10 +16,17 @@ const SOURCE = join(checkout, "crates/oxc_linter/src/eslint_parity");
 
 /** Old module, and the module that took what it has. */
 const MODULES = {
+  eslint_a: "ast_utils",
+  eslint_b: "ast_utils",
+  typescript_a: "typescript",
+  typescript_b: "typescript",
+  typescript_extends_b: "typescript_extends",
+  member_name: "ast_utils",
   eslint_blocks: "eslint_tokens",
   eslint_spacing: "eslint_tokens",
   estree: "estree_nodes",
   eslint_react_dom_static_value: "static_value",
+  react_collation: "collation",
 };
 
 /** Old modules that were written anew. What a branch changed there is most likely in the new one. */
@@ -27,6 +34,26 @@ const REWRITTEN = new Set(["eslint_react_dom_static_value"]);
 
 /** Names that went to another module than the rest, or have another name now. */
 const NAMES = {
+  "eslint_a::EstreeIdentifier": "identifier_names::EstreeIdentifier",
+  "eslint_a::NameParent": "identifier_names::NameParent",
+  "eslint_a::NamePlace": "identifier_names::NamePlace",
+  "eslint_a::NumberOr": "rule_options::NumberOr",
+  "eslint_a::PatternProperty": "identifier_names::PatternProperty",
+  "eslint_a::accessor_name": "accessors::accessor_name",
+  "eslint_a::identifiers_of": "identifier_names::identifiers_of",
+  "eslint_a::is_global_reference": "ast_utils::is_global_name",
+  "eslint_a::is_import_attribute_key": "identifier_names::is_import_attribute_key",
+  "eslint_a::is_start_of_expression_statement": "automatic_semicolons::is_start_of_expression_statement",
+  "eslint_a::key_span": "identifier_names::key_span",
+  "eslint_a::limit_of": "rule_options::limit_of",
+  "eslint_a::name_places": "identifier_names::name_places",
+  "eslint_a::needs_preceding_semicolon": "automatic_semicolons::needs_preceding_semicolon",
+  "eslint_b::is_constant": "constant_expressions::is_constant",
+  "eslint_b::is_constant_boolean_call": "constant_expressions::is_constant_boolean_call",
+  "eslint_b::is_start_of_expression_statement": "automatic_semicolons::is_start_of_expression_statement",
+  "eslint_b::is_undeclared_variable": "variables::is_known_global",
+  "eslint_b::member_property": "global_object::member_property",
+  "eslint_b::needs_preceding_semicolon": "automatic_semicolons::needs_preceding_semicolon",
   "eslint_blocks::EstreeNode": "estree_nodes::EstreeNode",
   "eslint_blocks::Member": "estree_nodes::Member",
   "eslint_blocks::is_heritage_member": "estree_nodes::is_heritage_member",
@@ -35,6 +62,66 @@ const NAMES = {
   "eslint_blocks::push_estree_nodes": "estree_nodes::push_estree_nodes",
   "eslint_spacing::ecma_version": "scope_manager::ecma_version",
   "eslint_spacing::pattern_end": "estree_nodes::estree_span",
+  "import::compare_text": "js_text::compare_text",
+  "typescript::get_function_head_loc": "typescript::function_head_loc",
+  "typescript::get_function_name_with_kind": "typescript::eslint_utils_function_name",
+  "typescript::get_static_property_name": "member_names::static_member_value",
+  "typescript::is_start_of_expression_statement": "automatic_semicolons::is_start_of_expression_statement",
+  "typescript::name_from_member": "member_names::name_from_member",
+  "typescript::requires_quoting": "member_names::requires_quoting",
+  "typescript::upper_case_first": "ast_utils::upper_case_first",
+  "typescript_a::MemberNameType": "member_names::MemberNameType",
+  "typescript_a::ancestor_has_return_type": "typescript_return_types::ancestor_has_return_type",
+  "typescript_a::collect_returns": "typescript_return_types::collect_returns",
+  "typescript_a::compare_base_numeric": "collation::compare_base_numeric",
+  "typescript_a::compare_code_units": "js_text::compare_text",
+  "typescript_a::immediately_returns_function": "typescript_return_types::immediately_returns_function",
+  "typescript_a::is_const_assertion": "typescript_return_types::is_const_assertion",
+  "typescript_a::is_function_expression": "typescript_return_types::is_function_expression",
+  "typescript_a::is_optional_accessor": "estree_nodes::is_optional_accessor",
+  "typescript_a::is_typed_function_expression": "typescript_return_types::is_typed_function_expression",
+  "typescript_a::is_valid_function_return_type": "typescript_return_types::is_valid_function_return_type",
+  "typescript_a::literal_value": "member_names::literal_value",
+  "typescript_a::member_name": "member_names::member_name",
+  "typescript_a::name_from_member": "member_names::name_from_member",
+  "typescript_a::requires_quoting": "member_names::requires_quoting",
+  "typescript_a::returns_const_assertion": "typescript_return_types::returns_const_assertion",
+  "typescript_a::static_member_value": "member_names::static_member_value",
+  "typescript_b::deserialize_patterns": "rule_options::deserialize_patterns",
+  "typescript_b::estree_parent": "estree_nodes::self",
+  "typescript_b::is_global_type_name": "typescript::is_reference_to_global_function",
+  "typescript_extends_b::ImportedName": "restricted_imports::ImportedName",
+  "typescript_extends_b::LoopFunctionOptions": "loop_functions::LoopFunctionOptions",
+  "typescript_extends_b::MagicNumber": "magic_numbers::MagicNumber",
+  "typescript_extends_b::MagicNumberOptions": "magic_numbers::MagicNumberOptions",
+  "typescript_extends_b::ModuleMatcher": "restricted_imports::ModuleMatcher",
+  "typescript_extends_b::ModuleUse": "restricted_imports::ModuleUse",
+  "typescript_extends_b::OuterVariable": "shadowed_variables::OuterVariable",
+  "typescript_extends_b::PathOption": "restricted_imports::PathOption",
+  "typescript_extends_b::PathsAndPatterns": "restricted_imports::PathsAndPatterns",
+  "typescript_extends_b::PatternOption": "restricted_imports::PatternOption",
+  "typescript_extends_b::PatternsOption": "restricted_imports::PatternsOption",
+  "typescript_extends_b::RedeclareOptions": "redeclarations::RedeclareOptions",
+  "typescript_extends_b::RestrictedImports": "restricted_imports::RestrictedImports",
+  "typescript_extends_b::RestrictedImportsOptions": "restricted_imports::RestrictedImportsOptions",
+  "typescript_extends_b::RestrictedPath": "restricted_imports::RestrictedPath",
+  "typescript_extends_b::check_loop_functions": "loop_functions::check_loop_functions",
+  "typescript_extends_b::check_magic_number": "magic_numbers::check_magic_number",
+  "typescript_extends_b::check_redeclarations": "redeclarations::check_redeclarations",
+  "typescript_extends_b::find_outer_variable": "shadowed_variables::find_outer_variable",
+  "typescript_extends_b::has_rest_sibling": "used_variables::has_rest_sibling",
+  "typescript_extends_b::is_in_first_value": "shadowed_variables::is_in_first_value",
+  "typescript_extends_b::is_in_initializer": "shadowed_variables::is_in_initializer",
+  "typescript_extends_b::is_init_pattern_node": "shadowed_variables::is_init_pattern_node",
+  "typescript_extends_b::is_inside_blocks": "used_variables::is_inside_blocks",
+  "typescript_extends_b::is_on_initializer": "shadowed_variables::is_on_initializer",
+  "typescript_extends_b::is_signature": "shadowed_variables::is_signature",
+  "typescript_extends_b::is_type_import": "typescript::is_type_import",
+  "typescript_extends_b::is_used_variable": "used_variables::is_used_variable",
+  "typescript_extends_b::is_value_variable": "shadowed_variables::is_value_variable",
+  "typescript_extends_b::name_in_comment": "redeclarations::name_in_comment",
+  "typescript_extends_b::outside_unions": "magic_numbers::outside_unions",
+  "typescript_extends_b::trimmed_module": "restricted_imports::trimmed_module",
 };
 
 /** @returns The new `module::name`, or `undefined` if the old one stays. */
@@ -50,6 +137,9 @@ const withoutBorrow = (text) => text.replace(/^&/, "");
  * Each function gets the arguments and returns the new call, or `undefined` if a person has to look.
  */
 const CALLS = {
+  "eslint_a::is_global_reference": ([, name, node]) => `is_global_name(${name}, ${node}, ctx)`,
+  "eslint_b::is_undeclared_variable": ([context, , scope, name]) => `is_known_global(${name}, ${scope}, ${context})`,
+  "eslint_b::needs_preceding_semicolon": ([context, start]) => start.endsWith(".start") ? `needs_preceding_semicolon(${start.slice(0, -".start".length)}, ${context})` : undefined,
   "eslint_blocks::can_tokens_be_adjacent": ([left, , right, text]) => text && `can_tokens_be_adjacent(${left}, ${right}, ${text})`,
   "eslint_blocks::is_keyword_token": ([kind]) => `is_keyword(${kind}, ctx.source_type().is_typescript(), ecma_version(ctx))`,
   "eslint_spacing::can_tokens_be_adjacent": ([source, left, right]) => {
@@ -59,9 +149,16 @@ const CALLS = {
   "eslint_spacing::is_keyword": ([token, ...rest]) => `is_keyword(${[`${withoutBorrow(token)}.kind()`, ...rest].join(", ")})`,
   "eslint_spacing::is_punctuator": ([token]) => `is_punctuator(${withoutBorrow(token)}.kind())`,
   "eslint_spacing::pattern_end": ([node, context]) => `estree_span(${context}, ${node}).end`,
+  "typescript::get_function_head_loc": ([node, context]) => `function_head_loc(${context}.nodes().get_node(${node}.kind().node_id()), ${context})`,
+  "typescript::get_function_name_with_kind": ([node, context]) => `eslint_utils_function_name(${context}.nodes().get_node(${node}.kind().node_id()), ${context})`,
+  "typescript::is_start_of_expression_statement": ([node, context]) => `is_start_of_expression_statement(${context}.nodes().get_node(${node}), ${context})`,
+  "typescript::name_from_member": ([key, context]) => `name_from_member(${key}, ${context}).0.into_owned()`,
+  "typescript_b::estree_parent": ([node, context]) => `estree_nodes::parent(${node}, ${context})`,
+  "typescript_b::is_global_type_name": ([span, node, context]) => span.endsWith(".span") ? `is_reference_to_global_function(&${span.slice(0, -".span".length)}.name, ${node}, ${span}, ${context})` : undefined,
 };
 
-const OLD_PATH = new RegExp(`(?<!\\w)(${Object.keys(MODULES).join("|")})::(\\w+)`, "g");
+const OLD_MODULES = new Set([...Object.keys(MODULES), ...Object.keys(NAMES).map((name) => name.split("::")[0])]);
+const OLD_PATH = new RegExp(`(?<!\\w)(${[...OLD_MODULES].join("|")})::(\\w+)`, "g");
 const USE = /^use (?:crate|super)::[\s\S]*?;\n/gm;
 
 /** Reads a `use` statement into its paths, such as `["crate::a::b", "crate::a::c as d"]`. */
@@ -170,7 +267,7 @@ function renameIn(file) {
     return paths.join() === readUse(statement).join() && fresh.length === paths.length ? statement : writeUse(fresh);
   });
   // Paths such as `estree::nodes_at(…)`, outside of the imports
-  for (const [, module, name] of text.matchAll(OLD_PATH)) oldNames.add(`${module}::${name}`);
+  for (const [, module, name] of text.matchAll(OLD_PATH)) if (renamed(module, name)) oldNames.add(`${module}::${name}`);
   for (const old of oldNames) {
     const [module, name] = old.split("::");
     const [nextModule, nextName] = renamed(module, name).split("::");
@@ -235,6 +332,34 @@ function readItems(text) {
 
 const git = (...args) => execFileSync("git", ["-C", checkout, ...args], { encoding: "utf8" }).trim();
 
+/** Brings a change that a branch made to a helper into the new place of that helper. */
+function carryOver(name, module, item, before, after) {
+  const [nextModule, nextItem] = (renamed(module, item.replace("impl ", "")) ?? "").split("::");
+  const wanted = item.startsWith("impl ") ? `impl ${nextItem}` : nextItem;
+  const itemIn = (path) => (existsSync(path) ? readItems(readFileSync(path, "utf8")).get(wanted) : undefined);
+  let file = join(SOURCE, "utils", `${nextModule}.rs`);
+  // `NAMES` leaves out what is private, so that can be in another module
+  if (itemIn(file) === undefined) {
+    const places = readdirSync(join(SOURCE, "utils")).map((entry) => join(SOURCE, "utils", entry)).filter((path) => path.endsWith(".rs") && basename(path, ".rs") !== module && itemIn(path) !== undefined);
+    if (places.length === 1) [file] = places;
+  }
+  const own = itemIn(file);
+  const folder = mkdtempSync(join(tmpdir(), "rename-helpers-"));
+  const files = [own ?? "", before, after].map((code, at) => {
+    writeFileSync(join(folder, `${at}`), `${code}\n`);
+    return join(folder, `${at}`);
+  });
+  const merged = spawnSync("git", ["merge-file", "-p", ...files], { encoding: "utf8" });
+  rmSync(folder, { recursive: true });
+  if (own === undefined || merged.status !== 0) {
+    byHand.push(`${name} \`${item}\` changed on this branch, carry that over from \`git show MERGE_HEAD:${name}\``);
+    return;
+  }
+  if (merged.stdout.trim() === own) return;
+  writeFileSync(file, readFileSync(file, "utf8").replace(own, () => merged.stdout.trim()));
+  changed.add(file);
+}
+
 /** Moves what a branch added to an old helper file, then deletes the file. */
 function moveAdditions(module) {
   const file = join(SOURCE, "utils", `${module}.rs`);
@@ -248,9 +373,12 @@ function moveAdditions(module) {
   const text = readFileSync(file, "utf8");
   const added = [];
   for (const [item, code] of readItems(text)) {
-    if (!known.has(item) && REWRITTEN.has(module)) byHand.push(`${name} \`${item}\` is new on this branch, look whether ${MODULES[module]} has it`);
-    else if (!known.has(item)) added.push(code);
-    else if (known.get(item) !== code) byHand.push(`${name} \`${item}\` changed on this branch, carry that over from \`git show MERGE_HEAD:${name}\``);
+    if (known.get(item) === code) continue;
+    const isNew = !known.has(item);
+    if (REWRITTEN.has(module)) byHand.push(`${name} \`${item}\` is ${isNew ? "new" : "changed"} on this branch, look whether ${MODULES[module]} has that`);
+    else if (!isNew) carryOver(name, module, item, known.get(item), code);
+    else if (!readItems(readFileSync(target, "utf8")).has(item)) added.push(code);
+    else if (readItems(readFileSync(target, "utf8")).get(item) !== code) byHand.push(`${name} \`${item}\` is new on this branch, but ${MODULES[module]} has another one`);
   }
   if (added.length > 0) {
     let next = readFileSync(target, "utf8");

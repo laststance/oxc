@@ -19,7 +19,7 @@ use crate::{
     context::LintContext,
     eslint_parity::{
         source_code::is_whitespace,
-        utils::{ast_utils::get_static_property_name, eslint_a::static_member_name},
+        utils::ast_utils::{get_static_property_name, static_member_name},
     },
     rule::{DefaultRuleConfig, Rule},
 };

@@ -11,7 +11,7 @@ use oxc_regular_expression::{LiteralParser, Options};
 use oxc_span::Span;
 
 use crate::{
-    AstNode, context::LintContext, eslint_parity::utils::eslint_b::is_global_reference, rule::Rule,
+    AstNode, context::LintContext, eslint_parity::utils::ast_utils::is_global_reference, rule::Rule,
 };
 
 #[derive(Debug, Default, Clone)]

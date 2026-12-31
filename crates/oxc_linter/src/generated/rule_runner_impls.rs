@@ -6566,11 +6566,7 @@ impl RuleRunner for crate::eslint_parity::rules::eslint::max_nested_callbacks::M
 }
 
 impl RuleRunner for crate::eslint_parity::rules::eslint::max_params::MaxParams {
-    const NODE_TYPES: Option<&AstTypesBitset> = Some(&AstTypesBitset::from_types(&[
-        AstType::ArrowFunctionExpression,
-        AstType::Function,
-        AstType::TSFunctionType,
-    ]));
+    const NODE_TYPES: Option<&AstTypesBitset> = None;
     const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::Run;
 }
 
@@ -6834,8 +6830,7 @@ impl RuleRunner
 }
 
 impl RuleRunner for crate::eslint_parity::rules::eslint::no_empty_function::NoEmptyFunction {
-    const NODE_TYPES: Option<&AstTypesBitset> =
-        Some(&AstTypesBitset::from_types(&[AstType::ArrowFunctionExpression, AstType::Function]));
+    const NODE_TYPES: Option<&AstTypesBitset> = None;
     const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::Run;
 }
 
@@ -10663,8 +10658,7 @@ impl RuleRunner
 }
 
 impl RuleRunner for crate::eslint_parity::rules::typescript::default_param_last::DefaultParamLast {
-    const NODE_TYPES: Option<&AstTypesBitset> =
-        Some(&AstTypesBitset::from_types(&[AstType::ArrowFunctionExpression, AstType::Function]));
+    const NODE_TYPES: Option<&AstTypesBitset> = None;
     const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::Run;
 }
 

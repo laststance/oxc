@@ -13,6 +13,8 @@ use oxc_ast::ast::{
 
 use super::js_text::{js_text, jsx_attribute_text};
 
+use crate::eslint_parity::utils::estree_nodes::specifiers_of;
+
 /// `node.name.name`, which is a string for `<a>` and not for `<a.b>` or `<a:b>`.
 ///
 /// Every rule that looks for an element calls it.
@@ -168,13 +170,6 @@ fn for_each_in_namespace<'a, 'b>(
     }
 }
 
-/// `node.specifiers` of an import.
-pub fn specifiers<'a, 'b>(
-    import: &'b ImportDeclaration<'a>,
-) -> &'b [ImportDeclarationSpecifier<'a>] {
-    import.specifiers.as_ref().map_or(&[], |specifiers| specifiers.as_slice())
-}
-
 /// The local name of the default import that the file last took from `source` before `offset`.
 pub fn default_import_before<'a>(
     program: &Program<'a>,
@@ -185,7 +180,7 @@ pub fn default_import_before<'a>(
         .into_iter()
         .filter(|import| import.source.value == source)
         .filter_map(|import| {
-            specifiers(import).iter().find_map(|specifier| match specifier {
+            specifiers_of(import).iter().find_map(|specifier| match specifier {
                 ImportDeclarationSpecifier::ImportDefaultSpecifier(default) => {
                     Some(default.local.name.as_str())
                 }
@@ -205,7 +200,7 @@ pub fn first_import_before<'a>(
     imports_before(program, offset)
         .into_iter()
         .filter(|import| import.source.value == source)
-        .filter_map(|import| Some(specifiers(import).first()?.local().name.as_str()))
+        .filter_map(|import| Some(specifiers_of(import).first()?.local().name.as_str()))
         .last()
 }
 

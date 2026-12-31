@@ -10,7 +10,7 @@ use oxc_span::{GetSpan, Span};
 use crate::{
     AstNode,
     context::LintContext,
-    eslint_parity::utils::{ast_utils::get_static_property_name, eslint_a::is_global_reference},
+    eslint_parity::utils::ast_utils::{get_static_property_name, is_global_name},
     fixer::{RuleFix, RuleFixer},
     rule::{DefaultRuleConfig, Rule},
 };
@@ -269,7 +269,7 @@ impl PreserveCaughtError {
         let built_in = match callee {
             Expression::Identifier(id)
                 if BUILT_IN_ERRORS.contains(&id.name.as_str())
-                    && is_global_reference(ctx.scope_manager(), &id.name, id.node_id()) =>
+                    && is_global_name(&id.name, id.node_id(), ctx) =>
             {
                 Some(id.name.as_str())
             }

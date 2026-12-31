@@ -9,7 +9,7 @@ use crate::{
     AstNode,
     context::LintContext,
     eslint_parity::utils::{
-        eslint_a::{is_global_reference, skip_chain_to_member, static_member_name},
+        ast_utils::{is_global_name, skip_chain_to_member, static_member_name},
         eslint_tokens::can_tokens_be_adjacent,
         js_text::js_trim,
     },
@@ -51,8 +51,7 @@ declare_oxc_lint!(
 /// Whether the callee is the global `parseInt` or `Number.parseInt`.
 fn is_parse_int<'a>(callee: &Expression<'a>, ctx: &LintContext<'a>) -> bool {
     if let Expression::Identifier(id) = callee.without_parentheses() {
-        return id.name == "parseInt"
-            && is_global_reference(ctx.scope_manager(), "parseInt", id.node_id());
+        return id.name == "parseInt" && is_global_name("parseInt", id.node_id(), ctx);
     }
     let Some(member) = skip_chain_to_member(callee) else { return false };
     let Expression::Identifier(object) = member.object().without_parentheses() else {
@@ -60,7 +59,7 @@ fn is_parse_int<'a>(callee: &Expression<'a>, ctx: &LintContext<'a>) -> bool {
     };
     object.name == "Number"
         && static_member_name(member).is_some_and(|name| name == "parseInt")
-        && is_global_reference(ctx.scope_manager(), "Number", object.node_id())
+        && is_global_name("Number", object.node_id(), ctx)
 }
 
 /// The literal that has the same value, if the whole string is digits of the radix.

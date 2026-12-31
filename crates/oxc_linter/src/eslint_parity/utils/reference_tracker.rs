@@ -13,7 +13,7 @@ use oxc_span::GetSpan;
 use crate::{
     context::LintContext,
     eslint_parity::utils::{
-        estree_nodes::{default_value, member_expression, parent},
+        estree_nodes::{member_expression, parent},
         scope_manager::{ScopeManager, VariableIndex},
         static_value::{static_value_without_names, to_string},
     },
@@ -164,26 +164,21 @@ impl<'c, 'a> Tracker<'c, 'a> {
                 self.target_references(&assignment.left, map);
                 self.property_references(around, map);
             }
-            AstKind::VariableDeclarator(declarator)
-                if declarator.init.as_ref().is_some_and(is_this) =>
-            {
+            // An expression that a declaration or a default holds is its value. The other side only
+            // binds or writes, and a member expression there declares no name
+            AstKind::VariableDeclarator(declarator) => {
                 self.pattern_references(&declarator.id, map);
             }
-            kind if default_value(kind).is_some_and(is_this) => match kind {
-                AstKind::AssignmentPattern(pattern) => {
-                    self.pattern_references(&pattern.left, map);
-                }
-                AstKind::FormalParameter(parameter) => {
-                    self.pattern_references(&parameter.pattern, map);
-                }
-                AstKind::AssignmentTargetWithDefault(target) => {
-                    self.target_references(&target.binding, map);
-                }
-                AstKind::AssignmentTargetPropertyIdentifier(property) => {
-                    self.name_references(&property.binding.name, property.binding.node_id(), map);
-                }
-                _ => {}
-            },
+            AstKind::AssignmentPattern(pattern) => self.pattern_references(&pattern.left, map),
+            AstKind::FormalParameter(parameter) => {
+                self.pattern_references(&parameter.pattern, map);
+            }
+            AstKind::AssignmentTargetWithDefault(target) => {
+                self.target_references(&target.binding, map);
+            }
+            AstKind::AssignmentTargetPropertyIdentifier(property) => {
+                self.name_references(&property.binding.name, property.binding.node_id(), map);
+            }
             _ => {}
         }
     }

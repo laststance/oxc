@@ -11,9 +11,9 @@ use serde::Deserialize;
 use crate::{
     context::LintContext,
     eslint_parity::utils::{
+        collation::locale_compare,
         estree_tree::EstreeId,
         react::{JsValue, Kind, Node, React, compare_utf16},
-        react_collation::locale_compare,
         react_prop_types::is_prop_wrapper_function,
     },
     rule::{DefaultRuleConfig, Rule},

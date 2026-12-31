@@ -6,7 +6,7 @@ use crate::{
     AstNode,
     context::LintContext,
     eslint_parity::utils::{
-        eslint_a::is_global_reference,
+        ast_utils::is_global_name,
         estree_nodes::{is_expression, parent},
     },
     rule::Rule,
@@ -51,7 +51,7 @@ impl Rule for SymbolDescription {
         let AstKind::CallExpression(call) = parent(node.id(), ctx).kind() else { return };
         if call.arguments.is_empty()
             && is_expression(&call.callee, node.id())
-            && is_global_reference(ctx.scope_manager(), "Symbol", node.id())
+            && is_global_name("Symbol", node.id(), ctx)
         {
             ctx.diagnostic(
                 OxcDiagnostic::warn("Expected Symbol to have a description.").with_label(call.span),

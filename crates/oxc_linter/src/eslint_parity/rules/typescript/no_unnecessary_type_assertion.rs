@@ -18,6 +18,7 @@ use crate::{
     AstNode,
     context::LintContext,
     eslint_parity::utils::{
+        member_names::static_member_value,
         ts_api_utils::{
             call_signatures, construct_signatures, is_boolean_literal_type, is_rest_parameter,
             is_type_parameter, is_type_reference, number_index_type, type_constituents,
@@ -28,10 +29,11 @@ use crate::{
             is_property_readonly_in_type, is_type_any_type, is_type_flag_set, is_type_literal_type,
         },
         typescript::{
-            Callee, estree_parent_node, get_static_property_name, is_same_expression,
+            Callee, estree_parent_node, is_const_type, is_same_expression,
             is_start_of_arrow_function_body_needing_parentheses,
             is_start_of_expression_statement_needing_parentheses, unparenthesized,
         },
+        typescript_return_types::is_function_expression,
     },
     fixer::{RuleFix, RuleFixer},
     rule::{DefaultRuleConfig, Rule},
@@ -179,7 +181,7 @@ impl<'a> Check<'_, 'a> {
         let types = ctx.types();
         let cast = types.type_at(assertion.kind);
         let cast_is_literal = is_type_literal(cast);
-        let is_const = is_const_assertion(assertion.annotation);
+        let is_const = is_const_type(assertion.annotation);
         if !config.check_literal_const_assertions && cast_is_literal && is_const {
             return;
         }
@@ -333,7 +335,7 @@ impl<'a> Check<'_, 'a> {
                 AstKind::ObjectProperty(property)
                     if is_same_expression(&property.value, literal) =>
                 {
-                    let name = get_static_property_name(&property.key, ctx);
+                    let name = static_member_value(&property.key, ctx);
                     // `String(undefined)`
                     let name = name.unwrap_or_else(|| "undefined".to_string());
                     path.insert(0, PathKey::Name(name));
@@ -358,7 +360,7 @@ impl<'a> Check<'_, 'a> {
         };
         if call.arguments[..index].iter().any(Argument::is_spread)
             // A function that is called at once infers its parameters from the arguments
-            || is_function(call.callee)
+            || is_function_expression(call.callee)
         {
             return false;
         }
@@ -806,21 +808,8 @@ fn is_possibly_used_before_assigned<'a>(
     declared == ty && !is_declared
 }
 
-/// `as const`.
-fn is_const_assertion(annotation: &TSType<'_>) -> bool {
-    matches!(annotation, TSType::TSTypeReference(it)
-        if matches!(&it.type_name, TSTypeName::IdentifierReference(name) if name.name == "const"))
-}
-
 fn is_template_with_expressions(expression: &Expression<'_>) -> bool {
     matches!(expression, Expression::TemplateLiteral(it) if !it.expressions.is_empty())
-}
-
-fn is_function(expression: &Expression<'_>) -> bool {
-    matches!(
-        unparenthesized(expression),
-        Expression::ArrowFunctionExpression(_) | Expression::FunctionExpression(_)
-    )
 }
 
 /// Whether the expression is a value written out in the code.
