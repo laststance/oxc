@@ -490,6 +490,7 @@ pub(crate) mod react {
     pub mod no_string_refs;
     pub mod no_this_in_sfc;
     pub mod no_typos;
+    pub mod no_unsafe;
     pub mod no_unstable_nested_components;
     pub mod no_unused_class_component_methods;
     pub mod no_unused_prop_types;
