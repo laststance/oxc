@@ -3,7 +3,7 @@
 use schemars::JsonSchema;
 use serde::Deserialize;
 
-use oxc_ast::ast::PropertyKey;
+use oxc_ast::ast::{Expression, PropertyKey};
 use oxc_semantic::NodeId;
 use oxc_span::{GetSpan, Span};
 
@@ -152,11 +152,13 @@ pub fn declared_scope_of_tag(ctx: &LintContext<'_>, name: &str, node: NodeId) ->
     None
 }
 
-/// Name and range of a key, if ESTree has an identifier there. That includes `[key]`.
+/// Name and range of a key, if ESTree has an identifier there. That includes `[key]` and `[(key)]`.
 pub fn key_identifier<'k>(key: &'k PropertyKey<'_>) -> Option<(&'k str, Span)> {
-    match key {
-        PropertyKey::StaticIdentifier(name) => Some((name.name.as_str(), name.span)),
-        PropertyKey::Identifier(name) => Some((name.name.as_str(), name.span)),
+    if let PropertyKey::StaticIdentifier(name) = key {
+        return Some((name.name.as_str(), name.span));
+    }
+    match key.as_expression()?.without_parentheses() {
+        Expression::Identifier(name) => Some((name.name.as_str(), name.span)),
         _ => None,
     }
 }

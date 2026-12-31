@@ -1,0 +1,1 @@
+export const a = f(1 2);

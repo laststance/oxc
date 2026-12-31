@@ -17,12 +17,17 @@ use rustc_hash::{FxBuildHasher, FxHashSet};
 use oxc_allocator::Allocator;
 use oxc_ast::{
     Comment,
-    ast::{BindingIdentifier, BindingPattern, ImportExpression, ModuleExportName, Program},
+    ast::{
+        BindingIdentifier, BindingPattern, Class, Declaration, ExportDeclaration,
+        ExportDefaultDeclaration, ExportDefaultDeclarationKind, ImportExpression, ModuleExportName,
+        Program,
+    },
 };
-use oxc_ast_visit::{Visit, walk::walk_import_expression};
+use oxc_ast_visit::{Visit, walk, walk::walk_import_expression};
 use oxc_diagnostics::{LabeledSpan, OxcDiagnostic};
 use oxc_parser::Source;
 use oxc_span::{SourceType, Span};
+use oxc_type_aware::first_syntax_error;
 
 use super::{
     import::Original,
@@ -32,6 +37,7 @@ use super::{
     import_settings::ImportSettings,
     node_path,
 };
+use crate::eslint_parity::is_accepted_by_typescript_eslint;
 
 /// A `Map` of JavaScript, which keeps the order of its keys.
 pub type OrderedMap<T> = IndexMap<String, T, FxBuildHasher>;
@@ -51,19 +57,27 @@ impl ParseError {
         format!("Parse errors in imported module '{specifier}': {message} ({line}:{column})")
     }
 
-    fn new(diagnostics: &[OxcDiagnostic], text: &str, is_typescript: bool) -> Self {
+    /// @param path - The TypeScript parser reads a file by its extension.
+    fn new(diagnostics: &[OxcDiagnostic], path: &str, text: &str, is_typescript: bool) -> Self {
         let first = diagnostics.first();
         let label = first.and_then(|it| it.labels.first());
         let offset = (label.map_or(0, LabeledSpan::offset) as usize).min(text.len());
         let message = first.map_or("", |diagnostic| diagnostic.message.as_ref());
         let (message, offset) = if is_typescript {
-            typescript_error(message, text, offset)
+            first_syntax_error(path, text).map_or_else(
+                || typescript_eslint_error(message, text, offset),
+                |error| (error.message, error.start),
+            )
         } else if let Some(offset) = early_return(&text[..offset]) {
             (OUTER_RETURN.to_string(), offset)
         } else {
             let end = offset + label.map_or(0, LabeledSpan::len) as usize;
             espree_error(message, text, offset, end.min(text.len()))
         };
+        Self::at(message, text, offset, is_typescript)
+    }
+
+    fn at(message: String, text: &str, offset: usize, is_typescript: bool) -> Self {
         let before = &text[..offset];
         let line_start = before.rfind('\n').map_or(0, |at| at + 1);
         let column = before[line_start..].encode_utf16().count();
@@ -137,31 +151,67 @@ fn espree_error(message: &str, text: &str, offset: usize, end: usize) -> (String
     (message.to_string(), offset)
 }
 
-/// Message and place that TypeScript has for an error of Oxc.
-fn typescript_error(message: &str, text: &str, offset: usize) -> (String, usize) {
-    if message.starts_with("Expected a semicolon") {
-        // It waits for another name in `const a = 1 b`
-        let start = text[..offset].rfind([';', '{', '}', '\n']).map_or(0, |at| at + 1);
-        let statement = text[start..].trim_start();
-        let statement = statement.strip_prefix("export ").unwrap_or(statement);
-        let is_list = ["const ", "let ", "var "].iter().any(|word| statement.starts_with(word));
-        let expected = if is_list { "','" } else { "';'" };
-        return (format!("{expected} expected."), skip_spaces(text, offset));
+const NAMELESS_CLASS: &str = "A class declaration without the 'default' modifier must have a name.";
+
+/// Start of the first `class {}` that is a statement. TypeScript's parser and the one of Oxc accept it,
+/// and typescript-eslint does not.
+fn nameless_class(program: &Program, text: &str) -> Option<usize> {
+    // Nearly every file has none, and then this is a search for one word
+    let may_have_one = text.match_indices("class").any(|(at, word)| {
+        let next = text[at + word.len()..].trim_start();
+        next.starts_with('{') || next.starts_with("extends") || next.starts_with("implements")
+    });
+    if !may_have_one {
+        return None;
     }
-    if let Some(expected) = message.strip_prefix("Expected `") {
-        let expected = expected.split('`').next().unwrap_or_default();
-        return (format!("'{expected}' expected."), offset);
+    let mut finder = NamelessClass::default();
+    finder.visit_program(program);
+    finder.0.map(|start| start as usize)
+}
+
+/// Finds what [`nameless_class`] looks for.
+#[derive(Default)]
+struct NamelessClass(Option<u32>);
+
+impl<'a> Visit<'a> for NamelessClass {
+    fn visit_export_default_declaration(&mut self, export: &ExportDefaultDeclaration<'a>) {
+        match &export.declaration {
+            // Only this one needs no name
+            ExportDefaultDeclarationKind::ClassDeclaration(class) => {
+                self.visit_class_body(&class.body);
+            }
+            _ => walk::walk_export_default_declaration(self, export),
+        }
     }
-    if message == "Unterminated string" {
-        let line = text[offset..].split(['\n', '\r']).next().unwrap_or_default();
-        return ("Unterminated string literal.".to_string(), offset + line.len());
+
+    fn visit_export_declaration(&mut self, export: &ExportDeclaration<'a>) {
+        if matches!(&export.declaration, Declaration::ClassDeclaration(class) if class.id.is_none())
+        {
+            self.0.get_or_insert(export.span.start);
+        }
+        walk::walk_export_declaration(self, export);
     }
-    if message.starts_with("Unexpected token") {
-        // It does not take `export` for the start of a statement without a declaration behind it
-        return match text[..offset].trim_end().strip_suffix("export") {
-            Some(before) => ("Declaration or statement expected.".to_string(), before.len()),
-            None => ("Expression expected.".to_string(), offset),
-        };
+
+    fn visit_class(&mut self, class: &Class<'a>) {
+        if class.is_declaration() && class.id.is_none() {
+            self.0.get_or_insert(class.span.start);
+        }
+        walk::walk_class(self, class);
+    }
+}
+
+/// Message and place of a mistake that TypeScript's parser accepts, and typescript-eslint does not.
+fn typescript_eslint_error(message: &str, text: &str, offset: usize) -> (String, usize) {
+    if message == "Invalid class declaration" {
+        return (NAMELESS_CLASS.to_string(), offset);
+    }
+    // `export const` at the end of the file
+    let before = text[..offset].trim_end();
+    if let Some(before) = ["const", "let", "var"].iter().find_map(|word| before.strip_suffix(word))
+    {
+        let start = before.trim_end().strip_suffix("export").unwrap_or(before).len();
+        let message = "A variable declaration list must have at least one variable declarator.";
+        return (message.to_string(), start);
     }
     (message.to_string(), offset)
 }
@@ -372,13 +422,22 @@ pub fn parse<R>(
     }
     if is_typescript {
         parsed.diagnostics.retain(|error| !is_fine_in_typescript(error));
+        // typescript-eslint leaves these to `tsc`, such as `export const a;`
+        if !parsed.fatal_error
+            && is_accepted_by_typescript_eslint(&parsed.diagnostics, &parsed.program)
+        {
+            parsed.diagnostics.clear();
+        }
     }
     let is_refused = match reader {
         Reader::Lexer => parsed.fatal_error,
         Reader::Espree | Reader::TypeScript => !parsed.diagnostics.is_empty(),
     };
     if is_refused {
-        return Err(ParseError::new(&parsed.diagnostics, text, is_typescript));
+        return Err(ParseError::new(&parsed.diagnostics, path, text, is_typescript));
+    }
+    if is_typescript && let Some(start) = nameless_class(&parsed.program, text) {
+        return Err(ParseError::at(NAMELESS_CLASS.to_string(), text, start, true));
     }
     let docstyle = imports.settings.docstyle.as_slice();
     Ok(read(&ParsedModule {
