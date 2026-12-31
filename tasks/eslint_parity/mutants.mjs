@@ -147,7 +147,8 @@ function findCaseFiles() {
   return (file) => {
     const inside = file.slice(PARITY.length + 1);
     if (inside.startsWith("rules/")) return [casesOf(inside)].filter(Boolean);
-    const own = join(checkout, PARITY, "cases", `${inside.replace(/\.rs$/, "")}.jsonl`);
+    // A port in a folder has its cases under the name of the folder
+    const own = join(checkout, PARITY, "cases", `${inside.replace(/(\/mod)?\.rs$/, "")}.jsonl`);
     const found = inside.startsWith("utils/") && existsSync(own) ? [own] : [];
     let level = [inside];
     const visited = new Set(level);
