@@ -3,8 +3,8 @@ use rustc_hash::{FxHashMap, FxHashSet};
 use oxc_ast::{
     AstKind,
     ast::{
-        Argument, AssignmentTarget, BindingPattern, CallExpression, Expression, ObjectExpression,
-        ObjectPropertyKind, PropertyKey,
+        Argument, BindingPattern, CallExpression, Expression, ObjectExpression, ObjectPropertyKind,
+        PropertyKey,
     },
 };
 use oxc_diagnostics::OxcDiagnostic;
@@ -17,14 +17,15 @@ use crate::{
     eslint_parity::utils::{
         eslint_react::{
             Definition, argument_kind, callee_name, enclosing_function, expression_kind,
-            first_definition, has_same_provenance, identifier_name, is_equal, is_from_react_native,
-            is_function, last_definition, member_object, parent, strip_parentheses, unwrap,
-            unwrap_expression,
+            first_definition, function_id, has_same_provenance, identifier_name, is_equal,
+            is_from_react_native, is_function, last_definition, member_object, parent,
+            strip_parentheses, unwrap, unwrap_expression,
         },
+        eslint_react_values::resolve_origin_chain,
         eslint_react_web_api::{
-            Member, Property, as_member, enclosing_effect_callback, is_effect_setup,
+            Member, Property, as_member, enclosing_effect_callback, is_effect_setup, written_key,
+            written_text,
         },
-        estree_nodes::is_expression,
         static_value::{Value, static_value},
     },
     rule::Rule,
@@ -89,21 +90,6 @@ struct Entry<'a> {
 struct CleanupCallees {
     functions: FxHashSet<NodeId>,
     names: FxHashSet<String>,
-}
-
-/// The key of a property as written, for `name`, `"name"`, `["name"]` and `[`name`]`.
-fn written_key(key: &PropertyKey) -> Option<String> {
-    match key {
-        PropertyKey::StaticIdentifier(name) => Some(name.name.to_string()),
-        PropertyKey::StaticStringLiteral(literal) => Some(literal.value.display().to_string()),
-        _ => match unwrap_expression(key.as_expression()?) {
-            AstKind::StringLiteral(literal) => Some(literal.value.display().to_string()),
-            AstKind::TemplateLiteral(template) if template.expressions.is_empty() => {
-                template.quasis.first().map(|quasi| quasi.value.raw.to_string())
-            }
-            _ => None,
-        },
-    }
 }
 
 enum Callee {
@@ -173,22 +159,6 @@ fn is_new_abort_controller(node: AstKind) -> bool {
             AstKind::IdentifierReference(callee) if callee.name == "AbortController"))
 }
 
-/// What an identifier comes from, following names until something else.
-fn origin_chain<'a>(node: AstKind<'a>, ctx: &LintContext<'a>) -> Option<AstKind<'a>> {
-    let mut current = node;
-    let mut seen = FxHashSet::default();
-    for _ in 0..32 {
-        if !matches!(current, AstKind::IdentifierReference(_)) {
-            return Some(current);
-        }
-        if !seen.insert(current.node_id()) {
-            return None;
-        }
-        current = unwrap(first_definition(current, ctx)?.origin()?);
-    }
-    (!matches!(current, AstKind::IdentifierReference(_))).then_some(current)
-}
-
 /// Whether the `signal` option holds a signal that can remove the listener.
 fn is_signal<'a>(value: AstKind<'a>, ctx: &LintContext<'a>) -> bool {
     let mut node = strip_parentheses(value);
@@ -208,7 +178,7 @@ fn is_signal<'a>(value: AstKind<'a>, ctx: &LintContext<'a>) -> bool {
         }
         if is_signal_binding(node, ctx) {
             let source = if matches!(value, AstKind::IdentifierReference(_)) {
-                origin_chain(value, ctx)
+                resolve_origin_chain(value, ctx)
             } else {
                 Some(value)
             };
@@ -292,18 +262,7 @@ fn static_property(member: &Member) -> Option<String> {
     match member.property {
         Property::Name(name) => Some(name.to_string()),
         Property::Private => None,
-        Property::Computed(property) => match unwrap(property) {
-            AstKind::StringLiteral(literal) => Some(literal.value.display().to_string()),
-            AstKind::TemplateLiteral(template) if template.expressions.is_empty() => {
-                template.quasis.first().map(|quasi| {
-                    quasi.value.cooked.map_or_else(
-                        || quasi.value.raw.to_string(),
-                        |cooked| cooked.display().to_string(),
-                    )
-                })
-            }
-            _ => None,
-        },
+        Property::Computed(property) => written_text(unwrap(property)),
     }
 }
 
@@ -361,74 +320,9 @@ fn removes<'a>(
     }
     let Some(callees) = cleanup_callees.get(&effect) else { return false };
     callees.functions.contains(&function.node_id())
-        || function_name(function, ctx).is_some_and(|name| callees.names.contains(name))
-}
-
-/// The name that a function goes by, if it is a plain name.
-fn function_name<'a>(mut function: AstKind<'a>, ctx: &LintContext<'a>) -> Option<&'a str> {
-    loop {
-        if let AstKind::Function(function) = function
-            && let Some(id) = &function.id
-        {
-            return Some(id.name.as_str());
-        }
-        let node_id = function.node_id();
-        let is_function_node = |expression: &Expression| is_expression(expression, node_id);
-        let above = parent(function, ctx);
-        match above {
-            AstKind::VariableDeclarator(declarator)
-                if declarator.init.as_ref().is_some_and(is_function_node) =>
-            {
-                return declarator.id.get_identifier_name().map(|name| name.as_str());
-            }
-            AstKind::AssignmentExpression(assignment)
-                if assignment.operator.is_assign() && is_function_node(&assignment.right) =>
-            {
-                // `a.b = () => {}` gives no plain name
-                return match &assignment.left {
-                    AssignmentTarget::AssignmentTargetIdentifier(name) => Some(name.name.as_str()),
-                    _ => None,
-                };
-            }
-            AstKind::ObjectProperty(property) if is_function_node(&property.value) => {
-                return match &property.key {
-                    PropertyKey::StaticIdentifier(name) => Some(name.name.as_str()),
-                    _ => None,
-                };
-            }
-            AstKind::ObjectMethodProperty(property) => {
-                return match &property.key {
-                    PropertyKey::StaticIdentifier(name) => Some(name.name.as_str()),
-                    _ => None,
-                };
-            }
-            AstKind::MethodDefinition(method) => {
-                return match &method.key {
-                    PropertyKey::StaticIdentifier(name) => Some(name.name.as_str()),
-                    _ => None,
-                };
-            }
-            AstKind::PropertyDefinition(property) => {
-                return match &property.key {
-                    PropertyKey::StaticIdentifier(name) => Some(name.name.as_str()),
-                    _ => None,
-                };
-            }
-            // A default value goes by the name it fills
-            AstKind::FormalParameter(param) => {
-                return param.pattern.get_identifier_name().map(|name| name.as_str());
-            }
-            AstKind::AssignmentPattern(pattern) if is_function_node(&pattern.right) => {
-                return pattern.left.get_identifier_name().map(|name| name.as_str());
-            }
-            AstKind::ConditionalExpression(_)
-            | AstKind::TSAsExpression(_)
-            | AstKind::TSSatisfiesExpression(_)
-            | AstKind::TSNonNullExpression(_)
-            | AstKind::TSTypeAssertion(_) => function = above,
-            _ => return None,
-        }
-    }
+        || function_id(function, ctx)
+            .and_then(|id| identifier_name(id.node))
+            .is_some_and(|name| callees.names.contains(name))
 }
 
 /// Every call inside an effect or its cleanup, in source order.

@@ -381,9 +381,7 @@ impl<'c, 'a> EffectAnalysis<'c, 'a> {
             AstKind::Function(function) if def.kind == DefinitionKind::FunctionName => {
                 Some(function.body.as_ref()?.node_id())
             }
-            AstKind::Class(class) if def.kind == DefinitionKind::ClassName => {
-                Some(class.body.node_id())
-            }
+            AstKind::Class(class) => Some(class.body.node_id()),
             AstKind::CatchClause(clause) => Some(clause.body.node_id()),
             _ => None,
         }
@@ -506,19 +504,16 @@ impl<'c, 'a> EffectAnalysis<'c, 'a> {
         loop {
             let kind = self.nodes.kind(node);
             let is_function = is_function(kind);
-            // What runs before the first `await` counts as asynchronous too
+            // What runs before the first `await` counts as asynchronous too. This also covers `await`,
+            // which only stands in such a function
             if is_function && is_async(kind) {
                 return false;
             }
             if node == within {
                 return true;
             }
-            match kind {
-                AstKind::AwaitExpression(_) => return false,
-                AstKind::UnaryExpression(unary) if unary.operator == UnaryOperator::Void => {
-                    return false;
-                }
-                _ => {}
+            if matches!(kind, AstKind::UnaryExpression(it) if it.operator == UnaryOperator::Void) {
+                return false;
             }
             if is_function {
                 let callee = self.get_outermost_wrapper(node);
@@ -827,7 +822,6 @@ impl<'c, 'a> EffectAnalysis<'c, 'a> {
             let annotation = match self.nodes.parent_kind(node) {
                 AstKind::VariableDeclarator(declarator) => &declarator.type_annotation,
                 AstKind::FormalParameter(parameter) => &parameter.type_annotation,
-                AstKind::CatchParameter(parameter) => &parameter.type_annotation,
                 _ => &None,
             };
             if let Some(annotation) = annotation {

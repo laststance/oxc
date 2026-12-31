@@ -8,6 +8,7 @@ use std::{
     borrow::Cow,
     cell::Cell,
     cmp::Ordering,
+    mem::discriminant,
     path::{Path, PathBuf},
     sync::{Arc, LazyLock, Mutex, PoisonError},
 };
@@ -221,6 +222,16 @@ pub fn is_property(node: AstKind<'_>) -> bool {
     )
 }
 
+/// Whether an expression is the value of a `Property`.
+///
+/// Oxc has one node for `Name = value` in `({ Name = value } = x)`. ESTree puts an
+/// `AssignmentPattern` between the property and the value there. The rules that ask for the parent
+/// of a component or a call use it.
+pub fn is_property_value<'a>(node: AstKind<'a>, ctx: &LintContext<'a>) -> bool {
+    let above = parent(node, ctx);
+    is_property(above) && !matches!(above, AstKind::AssignmentTargetPropertyIdentifier(_))
+}
+
 /// Name of a node that ESTree calls an `Identifier`.
 pub fn identifier_name(node: AstKind<'_>) -> Option<&str> {
     match node {
@@ -271,14 +282,9 @@ pub fn qualified_name<'a>(node: AstKind<'a>, ctx: &LintContext<'a>) -> Cow<'a, s
         return Cow::Borrowed(name);
     }
     match node {
-        AstKind::PrivateIdentifier(it) => Cow::Owned(format!("#{}", it.name)),
         AstKind::StaticMemberExpression(it) => {
             let object = qualified_name(AstKind::from_expression(&it.object), ctx);
             Cow::Owned(format!("{object}.{}", it.property.name))
-        }
-        AstKind::PrivateFieldExpression(it) => {
-            let object = qualified_name(AstKind::from_expression(&it.object), ctx);
-            Cow::Owned(format!("{object}.#{}", it.field.name))
         }
         _ => Cow::Borrowed(text_of(node, ctx)),
     }
@@ -304,8 +310,8 @@ impl<'a> Param<'a> {
     /// The name or pattern of a parameter, whether it has a default value or not.
     pub fn pattern(self) -> Option<&'a BindingPattern<'a>> {
         match self {
-            Self::Formal(it) if !it.has_modifier() => Some(&it.pattern),
-            _ => None,
+            Self::Formal(it) => Some(&it.pattern),
+            Self::This(_) | Self::Rest(_) => None,
         }
     }
 }
@@ -355,7 +361,6 @@ pub fn is_equal(a: AstKind<'_>, b: AstKind<'_>) -> bool {
                     is_equal(AstKind::from_expression(a), AstKind::from_expression(b))
                 })
         }
-        (AstKind::PrivateIdentifier(a), AstKind::PrivateIdentifier(b)) => a.name == b.name,
         (AstKind::ChainExpression(a), AstKind::ChainExpression(b)) => {
             is_equal(chain_element_kind(&a.expression), chain_element_kind(&b.expression))
         }
@@ -420,10 +425,10 @@ fn are_literals_equal(a: AstKind<'_>, b: AstKind<'_>) -> Option<bool> {
 /// When the React Compiler compiles a component, from `compilationMode` in the settings.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum CompilationMode {
+    /// Also `syntax`, because all rules treat both alike.
     Off,
     Infer,
     Annotation,
-    Syntax,
     All,
 }
 
@@ -532,7 +537,6 @@ impl<'c> Settings<'c> {
             compilation_mode: match get("compilationMode") {
                 Some("infer") => CompilationMode::Infer,
                 Some("annotation") => CompilationMode::Annotation,
-                Some("syntax") => CompilationMode::Syntax,
                 Some("all") => CompilationMode::All,
                 _ => CompilationMode::Off,
             },
@@ -696,12 +700,12 @@ impl<'a> Definition<'a> {
 
     /// The closest node that the variable comes from.
     ///
-    /// Same as `projectBinding(definition, "origin")`.
+    /// Same as `projectBinding(definition, "origin")`, but `None` for an import. The rules only look
+    /// for functions, calls and members here.
     pub fn origin(self) -> Option<AstKind<'a>> {
         match self {
             Self::Variable(it) => it.init.as_ref().map(expression_kind),
             Self::Parameter(function) => is_function(function).then_some(function),
-            Self::Import(node) => Some(node),
             _ => self.value(),
         }
     }
@@ -724,12 +728,6 @@ pub fn first_definition<'a>(node: AstKind<'a>, ctx: &LintContext<'a>) -> Option<
 /// Last definition of the variable that an identifier names, like `resolve` with `at: -1`.
 pub fn last_definition<'a>(node: AstKind<'a>, ctx: &LintContext<'a>) -> Option<Definition<'a>> {
     definitions(find_variable(identifier_name(node)?, node, ctx)?, ctx).next_back()
-}
-
-/// Whether a name is not declared anywhere, so it means the global.
-fn is_unshadowed_global<'a>(node: AstKind<'a>, name: &str, ctx: &LintContext<'a>) -> bool {
-    find_variable(name, node, ctx)
-        .is_none_or(|variable| ctx.scope_manager().variables[variable].defs.is_empty())
 }
 
 /// Module that a name was imported or required from.
@@ -759,15 +757,11 @@ pub fn import_source<'a>(
             }
             _ => return None,
         };
-        name = match init {
-            // `const x = Source.x`
-            _ if let Some(AstKind::IdentifierReference(object)) =
-                member_object(init).map(expression_kind) =>
-            {
-                object.name.as_str()
-            }
-            // `const { x } = Source`
-            AstKind::IdentifierReference(it) => it.name.as_str(),
+        let object = member_object(init).map(expression_kind);
+        name = match (object, init) {
+            // `const x = Source.x`, and `const { x } = Source`
+            (Some(AstKind::IdentifierReference(it)), _)
+            | (None, AstKind::IdentifierReference(it)) => it.name.as_str(),
             _ => return required_module(init),
         };
     }
@@ -816,38 +810,17 @@ pub fn is_from_react_native<'a>(
             .is_some_and(|source| source.starts_with("react-native"))
 }
 
-/// What an expression makes, for rules about values that change on every render.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum ObjectKind {
-    Jsx,
-    Array,
-    Plain,
-    Class,
-    Instance,
-    Function,
-    RegExp,
-    /// A call that could return anything.
-    Unknown,
-}
-
-/// An [`ObjectKind`] with the node that makes it.
-#[derive(Clone, Copy)]
-pub struct ObjectType<'a> {
-    pub kind: ObjectKind,
-    pub node: AstKind<'a>,
-}
-
-impl ObjectType<'_> {
-    /// Whether the object is the result of a Hook call, which can be the same on every render.
-    pub fn is_from_hook(self) -> bool {
-        matches!(self.node, AstKind::CallExpression(call) if is_hook_call(call))
-    }
+/// Whether an object is the result of a Hook call, which can be the same on every render.
+///
+/// The rules about values that change on every render ask it about what [`made_object`] finds.
+pub fn is_from_hook(object: AstKind<'_>) -> bool {
+    matches!(object, AstKind::CallExpression(call) if is_hook_call(call))
 }
 
 /// Words that messages use for an expression, such as `arrow function expression`.
 ///
 /// Same as `getHumanReadableKind`, which splits the ESTree type of a node into words. Covers every
-/// node that [`object_type`] finds an object for, and every node that it looks through.
+/// node that [`made_object`] finds an object for, and every node that it looks through.
 pub fn human_readable_kind(node: AstKind<'_>) -> &'static str {
     match node {
         AstKind::ArrayExpression(_) => "array expression",
@@ -878,34 +851,35 @@ pub fn human_readable_kind(node: AstKind<'_>) -> &'static str {
     }
 }
 
-/// Finds out whether an expression makes a new object, function or other reference.
+/// The node in an expression that makes a new object, function or other reference.
 ///
 /// Same as `resolveObjectType` with its default options, which follow a variable to its last
-/// definition in the same scope only.
-pub fn object_type<'a>(node: AstKind<'a>, ctx: &LintContext<'a>) -> Option<ObjectType<'a>> {
-    object_type_inner(node, &mut Vec::new(), ctx)
+/// definition in the same scope only. A call could return anything, so it counts.
+pub fn made_object<'a>(node: AstKind<'a>, ctx: &LintContext<'a>) -> Option<AstKind<'a>> {
+    made_object_inner(node, &mut Vec::new(), ctx)
 }
 
-fn object_type_inner<'a>(
+fn made_object_inner<'a>(
     node: AstKind<'a>,
     seen: &mut Vec<AstKind<'a>>,
     ctx: &LintContext<'a>,
-) -> Option<ObjectType<'a>> {
+) -> Option<AstKind<'a>> {
     let node = strip_parentheses(node);
-    let found = |kind| Some(ObjectType { kind, node });
     // Both sides of a branch start with the same `seen`
     let either = |a: &'a Expression<'a>, b: &'a Expression<'a>| {
-        object_type_inner(AstKind::from_expression(a), &mut seen.clone(), ctx)
-            .or_else(|| object_type_inner(AstKind::from_expression(b), &mut seen.clone(), ctx))
+        made_object_inner(AstKind::from_expression(a), &mut seen.clone(), ctx)
+            .or_else(|| made_object_inner(AstKind::from_expression(b), &mut seen.clone(), ctx))
     };
     match node {
-        AstKind::JSXElement(_) | AstKind::JSXFragment(_) => found(ObjectKind::Jsx),
-        AstKind::ArrayExpression(_) => found(ObjectKind::Array),
-        AstKind::ObjectExpression(_) => found(ObjectKind::Plain),
-        AstKind::Class(_) => found(ObjectKind::Class),
-        AstKind::NewExpression(_) | AstKind::ThisExpression(_) => found(ObjectKind::Instance),
-        _ if is_function(node) => found(ObjectKind::Function),
-        AstKind::RegExpLiteral(_) => found(ObjectKind::RegExp),
+        AstKind::JSXElement(_)
+        | AstKind::JSXFragment(_)
+        | AstKind::ArrayExpression(_)
+        | AstKind::ObjectExpression(_)
+        | AstKind::Class(_)
+        | AstKind::NewExpression(_)
+        | AstKind::ThisExpression(_)
+        | AstKind::RegExpLiteral(_) => Some(node),
+        _ if is_function(node) => Some(node),
         AstKind::IdentifierReference(it) => {
             if seen.iter().any(|other| is_same_node(*other, node)) {
                 return None;
@@ -915,63 +889,31 @@ fn object_type_inner<'a>(
             let scopes = ctx.scope_manager();
             let scope = scopes.scope_of(it.node_id(), ctx);
             let variable = scopes.variable_in(scope, &it.name)?;
-            object_type_inner(definitions(variable, ctx).next_back()?.value()?, seen, ctx)
+            made_object_inner(definitions(variable, ctx).next_back()?.value()?, seen, ctx)
         }
         AstKind::StaticMemberExpression(_)
         | AstKind::ComputedMemberExpression(_)
         | AstKind::PrivateFieldExpression(_) => {
-            object_type_inner(AstKind::from_expression(member_object(node)?), seen, ctx)
+            made_object_inner(AstKind::from_expression(member_object(node)?), seen, ctx)
         }
         AstKind::AssignmentExpression(it) => {
-            object_type_inner(AstKind::from_expression(&it.right), seen, ctx)
+            made_object_inner(AstKind::from_expression(&it.right), seen, ctx)
         }
         AstKind::LogicalExpression(it) => either(&it.left, &it.right),
         AstKind::ConditionalExpression(it) => either(&it.consequent, &it.alternate),
         AstKind::SequenceExpression(it) => {
-            object_type_inner(AstKind::from_expression(it.expressions.last()?), seen, ctx)
+            made_object_inner(AstKind::from_expression(it.expressions.last()?), seen, ctx)
         }
-        AstKind::CallExpression(call) => called_object_kind(call, ctx).and_then(found),
-        _ if is_type_or_chain_expression(node) => object_type_inner(
-            match node {
-                AstKind::ChainExpression(it) => chain_element_kind(&it.expression),
-                _ => unwrap(node),
-            },
-            seen,
-            ctx,
-        ),
+        // These return primitives. The original does not look for a variable with that name.
+        AstKind::CallExpression(call) => {
+            let is_primitive = matches!(unwrap_expression(&call.callee),
+                AstKind::IdentifierReference(it)
+                    if matches!(it.name.as_str(), "Boolean" | "String" | "Number"));
+            (!is_primitive).then_some(node)
+        }
+        _ if is_type_or_chain_expression(node) => made_object_inner(unwrap(node), seen, ctx),
         _ => None,
     }
-}
-
-/// What a call returns, as far as its name shows it.
-fn called_object_kind<'a>(
-    call: &'a CallExpression<'a>,
-    ctx: &LintContext<'a>,
-) -> Option<ObjectKind> {
-    let callee = unwrap_expression(&call.callee);
-    if let AstKind::IdentifierReference(it) = callee {
-        let kind = match it.name.as_str() {
-            // These return primitives, and the original does not check for a shadowed name here
-            "Boolean" | "String" | "Number" => return None,
-            "Object" => ObjectKind::Plain,
-            "Array" => ObjectKind::Array,
-            "RegExp" => ObjectKind::RegExp,
-            _ => return Some(ObjectKind::Unknown),
-        };
-        let is_global = is_unshadowed_global(callee, &it.name, ctx);
-        return Some(if is_global { kind } else { ObjectKind::Unknown });
-    }
-    if let AstKind::StaticMemberExpression(it) = callee
-        && let AstKind::IdentifierReference(object) = expression_kind(&it.object)
-        && is_unshadowed_global(AstKind::IdentifierReference(object), &object.name, ctx)
-    {
-        return Some(match (object.name.as_str(), it.property.name.as_str()) {
-            ("Array", "from" | "of") => ObjectKind::Array,
-            ("Object", "create" | "assign" | "fromEntries") => ObjectKind::Plain,
-            _ => ObjectKind::Unknown,
-        });
-    }
-    Some(ObjectKind::Unknown)
 }
 
 /// Whether two assignment targets mean the same variable or member.
@@ -984,10 +926,8 @@ pub fn is_same_assignment_target<'a>(
 ) -> bool {
     let unwrap_types = |node| if is_type_expression(node) { unwrap(node) } else { node };
     let (a, b) = (unwrap_types(strip_parentheses(a)), unwrap_types(strip_parentheses(b)));
-    if identifier_name(a).is_some() && identifier_name(b).is_some() {
-        return has_same_provenance(a, b, ctx);
-    }
-    is_equal(a, b) || has_same_provenance(a, b, ctx)
+    // Two variables can have one name
+    identifier_name(a).is_none() && is_equal(a, b) || has_same_provenance(a, b, ctx)
 }
 
 /// Whether two expressions give the same value because their variables come from the same place.
@@ -1077,12 +1017,11 @@ fn have_same_variable<'a>(
         (callback(a_definition), callback(b_definition))
     {
         let position = |function, name| {
-            params(function).position(|param| match param {
-                Param::This(_) => name == "this",
-                _ => param
+            params(function).position(|param| {
+                param
                     .plain_pattern()
                     .and_then(BindingPattern::get_identifier_name)
-                    .is_some_and(|param| param == name),
+                    .is_some_and(|param| param == name)
             })
         };
         let position_of_a = position(a_function, a_name);
@@ -1099,7 +1038,11 @@ fn have_same_variable<'a>(
         }
     };
     if let (Some(a_loop), Some(b_loop)) = (for_of(a_definition), for_of(b_definition)) {
-        return are_expressions_equal(&a_loop.right, &b_loop.right)
+        // Both loops assign the same kind of thing. ESTree has one type for `a.b`, `a[b]` and `a.#b`.
+        let has_same_left = discriminant(&a_loop.left) == discriminant(&b_loop.left)
+            || a_loop.left.is_member_expression() && b_loop.left.is_member_expression();
+        return has_same_left
+            && are_expressions_equal(&a_loop.right, &b_loop.right)
             && (a_loop.node_id() != b_loop.node_id() || is_same_variable);
     }
     is_same_variable
@@ -1392,52 +1335,31 @@ pub fn function_id<'a>(node: AstKind<'a>, ctx: &LintContext<'a>) -> Option<Bound
     let is_node = |expression: &'a Expression<'a>| is_same_node(expression_kind(expression), node);
     let parent = parent(node, ctx);
     match parent {
-        AstKind::VariableDeclarator(it) if it.init.as_ref().is_some_and(is_node) => {
-            Some(BoundName::of_declarator(it))
-        }
-        AstKind::AssignmentExpression(it)
-            if it.operator == AssignmentOperator::Assign && is_node(&it.right) =>
-        {
+        AstKind::VariableDeclarator(it) => Some(BoundName::of_declarator(it)),
+        AstKind::AssignmentExpression(it) if it.operator == AssignmentOperator::Assign => {
             Some(BoundName::new(assignment_target_kind(&it.left, ctx)))
         }
-        // `{ Name: () => {} }`, `{ Name() {} }` and the same in a class
-        AstKind::ObjectProperty(it) if !it.key.is_computed() && is_node(&it.value) => {
+        // `{ Name: () => {} }`, `{ Name() {} }` and the same in a class. In a computed key, the node
+        // can be the key itself
+        AstKind::ObjectProperty(it) if !it.key.is_computed() => {
             Some(BoundName::new(property_key_kind(&it.key, ctx)))
         }
-        AstKind::ObjectMethodProperty(it)
-            if !it.key.is_computed() && it.value.node_id() == node.node_id() =>
-        {
+        AstKind::ObjectMethodProperty(it) if !it.key.is_computed() => {
             Some(BoundName::new(property_key_kind(&it.key, ctx)))
         }
-        AstKind::PropertyDefinition(it)
-            if is_property_or_method(parent)
-                && !it.key.is_computed()
-                && it.value.as_ref().is_some_and(is_node) =>
-        {
+        AstKind::PropertyDefinition(it) if !it.key.is_computed() => {
             Some(BoundName::new(property_key_kind(&it.key, ctx)))
         }
-        AstKind::MethodDefinition(it)
-            if is_property_or_method(parent)
-                && !it.key.is_computed()
-                && it.value.node_id() == node.node_id() =>
-        {
+        AstKind::MethodDefinition(it) if !it.key.is_computed() => {
             Some(BoundName::new(property_key_kind(&it.key, ctx)))
         }
         // `{ Name = () => {} }` in a pattern, and a parameter with a default value
-        AstKind::AssignmentPattern(it) if is_node(&it.right) => {
-            Some(BoundName::new(binding_pattern_kind(&it.left)))
-        }
-        AstKind::FormalParameter(it)
-            if it.initializer.as_ref().is_some_and(|initializer| is_node(initializer)) =>
-        {
-            Some(BoundName::of_parameter(it))
-        }
-        AstKind::AssignmentTargetWithDefault(it) if is_node(&it.init) => {
+        AstKind::AssignmentPattern(it) => Some(BoundName::new(binding_pattern_kind(&it.left))),
+        AstKind::FormalParameter(it) => Some(BoundName::of_parameter(it)),
+        AstKind::AssignmentTargetWithDefault(it) => {
             Some(BoundName::new(assignment_target_kind(&it.binding, ctx)))
         }
-        AstKind::AssignmentTargetPropertyIdentifier(it)
-            if it.init.as_ref().is_some_and(is_node) =>
-        {
+        AstKind::AssignmentTargetPropertyIdentifier(it) => {
             Some(BoundName::new(AstKind::IdentifierReference(&it.binding)))
         }
         AstKind::ConditionalExpression(it) if is_node(&it.consequent) || is_node(&it.alternate) => {
@@ -1689,15 +1611,6 @@ pub fn lifecycle_methods<'a, 'c>(
     })
 }
 
-/// Whether a member of a class component renders, like `render` or `renderItem`.
-///
-/// Same as `isRenderMethodLike` with `isClassComponent` for its class.
-pub fn is_render_method<'a>(node: AstKind<'a>, ctx: &LintContext<'a>) -> bool {
-    is_property_or_method(node)
-        && member_key_name(node).is_some_and(|name| name.starts_with("render"))
-        && matches!(parent(parent(node, ctx), ctx), AstKind::Class(class) if is_class_component(class))
-}
-
 /// Whether a call is `this.setState(...)`. Same as `isThisSetStateCall`.
 pub fn is_this_set_state_call(node: AstKind<'_>) -> bool {
     matches!(node, AstKind::CallExpression(call)
@@ -1742,22 +1655,18 @@ pub fn is_set_state_in_lifecycle<'a>(node: AstKind<'a>, name: &str, ctx: &LintCo
 bitflags! {
     /// What counts as a component, and what counts as JSX in its return value.
     ///
-    /// Same as `FunctionComponentDetectionHint` and `JSXDetectionHint`.
+    /// Same as `FunctionComponentDetectionHint` and `JSXDetectionHint`, without the hints that no
+    /// rule leaves out: numbers, strings and booleans never count as JSX. No rule has a hint about
+    /// class members and object methods.
     #[derive(Debug, Clone, Copy, PartialEq, Eq)]
     pub struct DetectionHint: u32 {
         const DO_NOT_INCLUDE_JSX_WITH_NULL_VALUE = 1 << 0;
-        const DO_NOT_INCLUDE_JSX_WITH_NUMBER_VALUE = 1 << 1;
         const DO_NOT_INCLUDE_JSX_WITH_BIG_INT_VALUE = 1 << 2;
-        const DO_NOT_INCLUDE_JSX_WITH_STRING_VALUE = 1 << 3;
-        const DO_NOT_INCLUDE_JSX_WITH_BOOLEAN_VALUE = 1 << 4;
         const DO_NOT_INCLUDE_JSX_WITH_EMPTY_ARRAY_VALUE = 1 << 6;
         const DO_NOT_INCLUDE_JSX_WITH_CREATE_ELEMENT_VALUE = 1 << 7;
         const REQUIRE_ALL_ARRAY_ELEMENTS_TO_BE_JSX = 1 << 8;
         const REQUIRE_BOTH_SIDES_OF_LOGICAL_EXPRESSION_TO_BE_JSX = 1 << 9;
         const REQUIRE_BOTH_BRANCHES_OF_CONDITIONAL_EXPRESSION_TO_BE_JSX = 1 << 10;
-        const DO_NOT_INCLUDE_FUNCTION_DEFINED_AS_CLASS_METHOD = 1 << 11;
-        const DO_NOT_INCLUDE_FUNCTION_DEFINED_AS_CLASS_PROPERTY = 1 << 12;
-        const DO_NOT_INCLUDE_FUNCTION_DEFINED_AS_OBJECT_METHOD = 1 << 13;
         const DO_NOT_INCLUDE_FUNCTION_DEFINED_AS_ARRAY_EXPRESSION_ELEMENT = 1 << 14;
         const DO_NOT_INCLUDE_FUNCTION_DEFINED_AS_ARRAY_PATTERN_ELEMENT = 1 << 15;
         const DO_NOT_INCLUDE_FUNCTION_DEFINED_AS_ARRAY_FLAT_MAP_CALLBACK = 1 << 16;
@@ -1769,9 +1678,6 @@ bitflags! {
 /// Same as `DEFAULT_COMPONENT_DETECTION_HINT`.
 pub const DEFAULT_COMPONENT_DETECTION_HINT: DetectionHint =
     DetectionHint::DO_NOT_INCLUDE_JSX_WITH_BIG_INT_VALUE
-        .union(DetectionHint::DO_NOT_INCLUDE_JSX_WITH_BOOLEAN_VALUE)
-        .union(DetectionHint::DO_NOT_INCLUDE_JSX_WITH_NUMBER_VALUE)
-        .union(DetectionHint::DO_NOT_INCLUDE_JSX_WITH_STRING_VALUE)
         .union(DetectionHint::DO_NOT_INCLUDE_FUNCTION_DEFINED_AS_ARBITRARY_CALL_EXPRESSION_CALLBACK)
         .union(DetectionHint::DO_NOT_INCLUDE_FUNCTION_DEFINED_AS_ARRAY_EXPRESSION_ELEMENT)
         .union(DetectionHint::DO_NOT_INCLUDE_FUNCTION_DEFINED_AS_ARRAY_FLAT_MAP_CALLBACK)
@@ -1803,15 +1709,6 @@ fn is_jsx_like_inner<'a>(
         AstKind::AwaitExpression(it) => visit(&it.argument),
         AstKind::NullLiteral(_) => {
             !hint.contains(DetectionHint::DO_NOT_INCLUDE_JSX_WITH_NULL_VALUE)
-        }
-        AstKind::BooleanLiteral(_) => {
-            !hint.contains(DetectionHint::DO_NOT_INCLUDE_JSX_WITH_BOOLEAN_VALUE)
-        }
-        AstKind::StringLiteral(_) | AstKind::TemplateLiteral(_) => {
-            !hint.contains(DetectionHint::DO_NOT_INCLUDE_JSX_WITH_STRING_VALUE)
-        }
-        AstKind::NumericLiteral(_) => {
-            !hint.contains(DetectionHint::DO_NOT_INCLUDE_JSX_WITH_NUMBER_VALUE)
         }
         AstKind::BigIntLiteral(_) => {
             !hint.contains(DetectionHint::DO_NOT_INCLUDE_JSX_WITH_BIG_INT_VALUE)
@@ -1885,7 +1782,8 @@ pub fn is_function_component_definition<'a>(
         return false;
     }
     let (child, parent_node) = climb_type_expressions(node, ctx);
-    if is_render_method(parent_node, ctx) || is_create_element_child(node, ctx) {
+    // The original also asks for `render` methods, but their names are no component names
+    if is_create_element_child(node, ctx) {
         return false;
     }
     // The second argument of `memo` compares props
@@ -1896,18 +1794,6 @@ pub fn is_function_component_definition<'a>(
     }
 
     let excluding_hint = match parent_node {
-        AstKind::ObjectProperty(_) | AstKind::ObjectMethodProperty(_) => {
-            DetectionHint::DO_NOT_INCLUDE_FUNCTION_DEFINED_AS_OBJECT_METHOD
-        }
-        AstKind::MethodDefinition(_) if is_property_or_method(parent_node) => {
-            DetectionHint::DO_NOT_INCLUDE_FUNCTION_DEFINED_AS_CLASS_METHOD
-        }
-        AstKind::PropertyDefinition(_) if is_property_or_method(parent_node) => {
-            DetectionHint::DO_NOT_INCLUDE_FUNCTION_DEFINED_AS_CLASS_PROPERTY
-        }
-        AstKind::ArrayPattern(_) | AstKind::ArrayAssignmentTarget(_) => {
-            DetectionHint::DO_NOT_INCLUDE_FUNCTION_DEFINED_AS_ARRAY_PATTERN_ELEMENT
-        }
         // `[Name = () => {}]` in a pattern
         AstKind::AssignmentPattern(_) | AstKind::AssignmentTargetWithDefault(_)
             if matches!(
@@ -1982,9 +1868,7 @@ pub fn function_components<'a>(
     for node in ctx.nodes().iter() {
         let kind = node.kind();
         let function = match kind {
-            AstKind::Function(_) if is_function(kind) => {
-                has_compiler_directive(kind).then_some(kind)
-            }
+            AstKind::Function(_) => has_compiler_directive(kind).then_some(kind),
             AstKind::ArrowFunctionExpression(it) => (has_compiler_directive(kind)
                 || it
                     .body

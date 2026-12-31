@@ -15,13 +15,13 @@ use crate::{
     eslint_parity::utils::{
         eslint_react::{
             DEFAULT_COMPONENT_DETECTION_HINT, NameMatcher, Settings, argument_kind, callee_name,
-            enclosing_function, expression_kind, function_components, hooks, identifier_name,
-            is_api_call, is_function, is_hook_call, jsx_expression_kind, member_object, params,
+            enclosing_function, expression_kind, find_variable, function_components, hooks,
+            identifier_name, is_api_call, is_hook_call, jsx_expression_kind, member_object, params,
             unwrap, unwrap_expression,
         },
         eslint_react_values::{
             initializer, is_member, member_property, resolve_to_function, return_expressions,
-            variable_index, written_targets,
+            written_targets,
         },
         scope_manager::{Definition, DefinitionKind, ScopeKind, Variable, VariableIndex},
     },
@@ -159,7 +159,7 @@ impl<'c, 'a> Checker<'c, 'a> {
     }
 
     fn variable_of(&self, node: AstKind<'a>) -> Option<VariableIndex> {
-        variable_index(identifier_name(node)?, node, self.ctx)
+        find_variable(identifier_name(node)?, node, self.ctx)
     }
 
     /// Finds the changes that one node makes. Nothing outside of functions counts.
@@ -264,7 +264,6 @@ impl<'c, 'a> Checker<'c, 'a> {
     fn is_props(&self, definition: &Definition) -> bool {
         let function = self.ctx.nodes().kind(definition.node);
         definition.kind == DefinitionKind::Parameter
-            && is_function(function)
             && self.components.contains(&definition.node)
             && params(function)
                 .next()

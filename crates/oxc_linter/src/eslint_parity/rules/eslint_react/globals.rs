@@ -16,9 +16,9 @@ use crate::{
             unwrap, unwrap_expression,
         },
         eslint_react_values::{
-            find_variable, initializer, is_member, resolve_to_function, written_targets,
+            initializer, is_member, resolve_to_function, variable_named, written_targets,
         },
-        scope_manager::{DefinitionKind, ScopeKind},
+        scope_manager::ScopeKind,
     },
     rule::Rule,
 };
@@ -74,7 +74,7 @@ type Effect = (String, Span);
 
 /// Whether a name means something outside of every function.
 fn is_global_variable<'a>(node: AstKind<'a>, name: &str, ctx: &LintContext<'a>) -> bool {
-    find_variable(name, node, ctx).is_none_or(|variable| {
+    variable_named(name, node, ctx).is_none_or(|variable| {
         variable.defs.is_empty()
             || matches!(
                 ctx.scope_manager().scopes[variable.scope].kind,
@@ -96,13 +96,13 @@ fn global_origin<'a>(node: AstKind<'a>, ctx: &LintContext<'a>) -> Option<&'a str
         if is_global_variable(current, name, ctx) {
             return Some(name);
         }
-        let [definition] = find_variable(name, current, ctx)?.defs.as_slice() else { return None };
+        let [definition] = variable_named(name, current, ctx)?.defs.as_slice() else { return None };
         let declarator = ctx.nodes().kind(definition.node);
         let is_const = matches!(ctx.nodes().parent_kind(definition.node),
             AstKind::VariableDeclaration(declaration) if declaration.kind.is_const());
         let is_plain = matches!(declarator, AstKind::VariableDeclarator(it)
             if it.id.is_binding_identifier());
-        if definition.kind != DefinitionKind::Variable || !is_const || !is_plain {
+        if !is_const || !is_plain {
             return None;
         }
         current = unwrap_expression(initializer(declarator)?);

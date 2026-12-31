@@ -2,6 +2,7 @@
 source: crates/oxc_linter/src/eslint_parity/tests.rs
 ---
 2:3-2:6 Unused method or property 'foo' of class 'Foo'.
+1:59-1:62 Unused method or property 'foo' of class 'A'.
 1:57-1:58 Unused method or property 'x' of class 'Component'.
 2:29-2:30 Unused method or property 'f' of class 'B'.
 1:29-1:30 Unused method or property 'a' of class 'A'.
