@@ -318,6 +318,9 @@ pub(crate) mod laststance_react_next {
 pub(crate) mod nextjs {
     pub mod no_location_assign_relative_destination;
 }
+pub(crate) mod prettier {
+    pub mod prettier;
+}
 pub(crate) mod react {
     pub mod exhaustive_deps;
     pub mod rules_of_hooks;

@@ -33,7 +33,16 @@ OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR
 PERFORMANCE OF THIS SOFTWARE.`;
 }
 
-const notices = Object.entries(originals).map(([name, { version, license, repo }]) => {
+/** Packages that an original uses, and that `eslint_parity/utils` has a port of. */
+const HELPERS = {
+  "fast-diff": { license: "Apache-2.0", repo: "jhchen/fast-diff" },
+  "prettier-linter-helpers": { license: "MIT", repo: "prettier/prettier-linter-helpers" },
+};
+for (const [name, helper] of Object.entries(HELPERS)) {
+  helper.version = JSON.parse(readFileSync(join(TOOLS, "node_modules", name, "package.json"), "utf8")).version;
+}
+
+const notices = Object.entries({ ...originals, ...HELPERS }).map(([name, { version, license, repo }]) => {
   // Some releases leave the file out, so the clone is the second place to look
   const folders = [join(TOOLS, "node_modules", name), join(TOOLS, "originals", name.replace("/", "__"))];
   const file = folders.filter(existsSync).flatMap((folder) => readdirSync(folder).filter((entry) => /^(licen[sc]e|copying)/i.test(entry)).map((entry) => join(folder, entry)))[0];

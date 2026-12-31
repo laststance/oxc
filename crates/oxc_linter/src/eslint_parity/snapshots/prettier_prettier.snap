@@ -1,0 +1,100 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+1:12-1:32 Replace `'b':·1,·1:·2,·'3':·4` with `·b:·1,·1:·2,·3:·4·`
+1:12-2:2 Delete `⏎·`
+3:18-4:1 Delete `⏎`
+1:13-3:1 Replace ` const·y=2; ` with `⏎const·y·=·2;⏎`
+1:8-2:2 Replace `='';;⏎;` with `·=·""`
+1:11-1:14 Replace `"b"` with `'b'`
+1:13-3:1 Replace ` const·y=2; ` with `⏎const·y·=·2;⏎`
+1:13-1:29 Replace `"bar":·"",·"baz"` with `bar:·"",·baz`
+1:8-1:9 Replace `=` with `·=·`
+1:8-1:13 Replace `='';;` with `·=·""`
+1:31-1:66 Replace `<span>${x}</span><p···id=b>text</p>` with `⏎··<span>${x}</span>⏎··<p·id="b">text</p>⏎`
+2:8-2:14 Replace `·c:·2·` with `⏎··c:·2,⏎`
+3:18-4:1 Delete `⏎`
+2:1-2:7 Replace `color:` with `··color:·`
+3:10-3:26 Replace `{background:${x}` with `·{⏎····background:·${x};⏎··`
+1:6-1:97 Replace `aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,·bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb,·cccccccccccccccccccccc` with `⏎··aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,⏎··bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb,⏎··cccccccccccccccccccccc⏎`
+2:5-2:7 Replace `·)` with `);`
+2:3-2:3 Insert `··`
+1:11-1:137 Replace `<Component·className="aaaaaaaaaaaaaaaaaaaaaaaaaaaa"·title="bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"·onClick={()·=>·{}}>text</Component>` with `(⏎··<Component⏎····className="aaaaaaaaaaaaaaaaaaaaaaaaaaaa"⏎····title="bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"⏎····onClick={()·=>·{}}>⏎····text⏎··</Component>⏎)`
+1:11-1:11 Insert `(⏎··`
+2:3-2:16 Replace `div{color:red` with `··div·{⏎······color:·red;⏎····`
+3:1-3:11 Replace ``}</style>` with `··`}</style>⏎)`
+2:9-2:43 Replace `·Q($a:Int){·user(id:$a){·id,name·}` with `Q($a:·Int)·{⏎····user(id:·$a)·{⏎······id⏎······name⏎····}⏎·`
+3:1-3:4 Replace `··*` with `⏎··-`
+4:3-4:4 Replace `*` with `-`
+6:3-6:9 Replace `\`\`\`` with `~~~`
+7:8-7:10 Replace `=1` with `·=·1;`
+8:3-8:9 Replace `\`\`\`` with `~~~`
+1:1-2:3 Replace `··a();;;⏎;;` with `a()`
+1:10-1:12 Replace `''` with `·""`
+2:12-2:26 Replace `'a-b':·1,·c:·2` with `·'a-b':·1,·'c':·2·`
+3:12-3:26 Replace `'a':·1,·'b':·2` with `·a:·1,·b:·2·`
+1:1-2:1 Delete `⏎`
+2:16-2:20 Replace `T)=>` with `·T)·=>·`
+3:19-3:38 Replace `·abstract·e():void·` with `⏎··abstract·e():·void;⏎`
+1:6-1:97 Replace `aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,·bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb,·cccccccccccccccccccccc` with `⏎··aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,⏎··bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb,⏎··cccccccccccccccccccccc⏎`
+1:5-1:72 Replace `aaaaaaaaaaaaaaaaaaaa·&&·bbbbbbbbbbbbbbbbbbbb)·call(ccccccccccccccc)` with `⏎··aaaaaaaaaaaaaaaaaaaa·&&⏎··bbbbbbbbbbbbbbbbbbbb⏎)⏎··call(ccccccccccccccc);`
+2:6-2:8 Replace `''` with `""`
+1:18-1:18 Insert `⏎`
+1:8-1:8 Insert `·`
+1:12-1:41 Replace `'a':·1,·c:·2,·'1':·3,·1.50:·4` with `·a:·1,·c:·2,·'1':·3,·1.5:·4·`
+1:10-1:86 Replace `·aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa·+·bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb` with `⏎··aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa⏎··+·bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb⏎·`
+1:5-2:4 Delete `;;⏎;;;`
+1:12-1:13 Delete `;`
+2:12-2:28 Replace `'a-b':·1,·c:·2};` with `·'a-b':·1,·c:·2·}`
+2:11-2:11 Insert `;`
+1:28-1:73 Replace `<script>let·a=1</script><style>a{b:c}</style>` with `⏎··<script>⏎····let·a·=·1;⏎··</script>⏎··<style>⏎····a·{⏎······b:·c;⏎····}⏎··</style>⏎`
+1:12-1:32 Replace `'b':·1,·1:·2,·'3':·4` with `·b:·1,·1:·2,·'3':·4·`
+4:11-4:14 Replace `··1` with `1;`
+1:11-1:13 Replace `''` with `"";⏎`
+2:14-2:14 Insert `;`
+3:11-3:14 Replace `··1` with `1;`
+1:11-1:62 Replace `<Component·className="a"·title="b">text</Component>` with `(⏎··<Component⏎····className="a"⏎····title="b"⏎··>⏎····text⏎··</Component>⏎)`
+1:5-1:10 Delete `;;;;;`
+1:13-1:120 Replace `·selector:·'a',·template:·`<div·*ngIf="a&&b"·(click)="go(·$event·)">{{a|async}}</div>`,·styles:·[`a{b:c}`]·` with `⏎··selector:·'a',⏎··template:·`<div·*ngIf="a·&&·b"·(click)="go($event)">{{·a·|·async·}}</div>`,⏎··styles:·[⏎····`⏎······a·{⏎········b:·c;⏎······}⏎····`,⏎··],⏎`
+1:22-1:41 Replace `·declare·const·b:1·` with `⏎··declare·const·b:·1;⏎`
+1:8-1:78 Replace `.then(result·=>·console.log(result)).catch(error·=>·{·handle(error)·})` with `⏎··.then(result·=>·console.log(result))⏎··.catch(error·=>·{⏎····handle(error);⏎··})⏎··`
+5:11-5:14 Replace `"b"` with `'b';`
+2:11-2:14 Replace `"b"` with `'b';`
+1:11-1:14 Replace `"b"` with `'b'`
+2:16-2:22 Replace `·+·"é"` with `+·'é';`
+3:11-3:15 Replace `"😀"` with `'😀';`
+2:11-2:11 Insert `;`
+1:10-1:12 Replace `""` with `·''`
+1:1-3:1 Delete `··⏎⏎`
+2:11-2:14 Replace `"b"` with `'b';`
+1:26-1:104 Replace `·private·readonly·a:·string|undefined;·constructor(private·b:number,){super()}` with `⏎··private·readonly·a:·string·|·undefined;⏎··constructor(private·b:·number)·{⏎····super();⏎·`
+2:1-2:29 Replace `type·B·=·{a:string,b:number}` with `}⏎type·B·=·{·a:·string;·b:·number·};`
+3:9-3:12 Replace `A,B` with `⏎··A,⏎··B,⏎`
+2:12-2:18 Replace `'b':·1` with `·b:·1·`
+1:11-1:14 Replace `"b"` with `'b';`
+1:14-1:14 Insert `⏎`
+1:5-1:8 Delete `;;;`
+1:12-1:38 Replace `'a':·1,·c:·2,·1:·3,·'2':·4` with `·'a':·1,·c:·2,·1:·3,·'2':·4·`
+1:12-1:32 Replace `'b':·1,·1:·2,·'3':·4` with `·b:·1,·1:·2,·3:·4·`
+1:9-1:27 Replace `a,b·as·c}·from·"x"` with `·a,·b·as·c·}·from·'x';`
+2:23-2:23 Insert `;`
+1:11-1:14 Replace `"b"` with `'b'`
+1:11-1:137 Replace `<Component·className="aaaaaaaaaaaaaaaaaaaaaaaaaaaa"·title="bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"·onClick={()·=>·{}}>text</Component>` with `(⏎··<Component⏎····className="aaaaaaaaaaaaaaaaaaaaaaaaaaaa"⏎····title="bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"⏎····onClick={()·=>·{}}>⏎····text⏎··</Component>⏎)`
+1:10-1:24 Replace `'';var·bar·=''` with `·"";⏎var·bar·=·""`
+2:10-2:12 Replace `''` with `·""`
+1:10-1:40 Replace `·foo()·{}·foo()·{}·set·c()·{}·` with `⏎··foo()·{}⏎··foo()·{}⏎··set·c()·{}⏎`
+1:15-4:1 Replace `⏎··return·1⏎}⏎` with `␍··return·1;␍}␍`
+2:6-2:8 Replace `''` with `""`
+1:12-1:41 Replace `'a':·1,·c:·2,·'1':·3,·1.50:·4` with `·a:·1,·c:·2,·1:·3,·1.5:·4·`
+1:15-1:16 Delete `␍`
+2:11-2:12 Replace `␍` with `;`
+3:2-3:3 Delete `␍`
+1:16-1:72 Replace `<div·class="a"><span>${x}</span><p···id=b>text</p></div>` with `⏎··<div·class="a">⏎····<span>${x}</span>⏎····<p·id="b">text</p>⏎··</div>⏎`
+1:10-1:36 Replace `'';var·bar·='';var·baz·=''` with `·"";⏎var·bar·=·"";⏎var·baz·=·""`
+1:11-1:67 Replace `<div·className="a"·title='b"c'>text·{'·'}·<b>x</b></div>` with `(⏎··<div·className='a'·title='b"c'>⏎····text·<b>x</b>⏎··</div>⏎)`
+2:1-2:1 Insert `↹`
+3:11-3:14 Replace `"b"` with `'b';`
+1:11-1:12 Replace `x` with `(x)`
+3:17-3:32 Replace `x·=>·{·await·x·` with `(x)·=>·{⏎··await·x;⏎`
+1:26-1:35 Replace `{·a···b·}` with `⏎··{⏎····a⏎····b⏎··}⏎`
+1:39-1:102 Replace `·?·{·a:·1,·b:·2·}·:·anotherCondition·?·[1,·2,·3,·4,·5,·6,·7,·8]` with `⏎··?·{·a:·1,·b:·2·}⏎··:·anotherCondition⏎····?·[1,·2,·3,·4,·5,·6,·7,·8]⏎···`
