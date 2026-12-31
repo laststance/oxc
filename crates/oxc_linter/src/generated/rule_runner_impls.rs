@@ -8971,6 +8971,11 @@ impl RuleRunner for crate::eslint_parity::rules::react::forbid_dom_props::Forbid
     const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::RunOnce;
 }
 
+impl RuleRunner for crate::eslint_parity::rules::react::forbid_elements::ForbidElements {
+    const NODE_TYPES: Option<&AstTypesBitset> = None;
+    const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::RunOnce;
+}
+
 impl RuleRunner
     for crate::eslint_parity::rules::react::forbid_foreign_prop_types::ForbidForeignPropTypes
 {

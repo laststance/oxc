@@ -531,6 +531,7 @@ pub(crate) mod react {
     pub mod exhaustive_deps;
     pub mod forbid_component_props;
     pub mod forbid_dom_props;
+    pub mod forbid_elements;
     pub mod forbid_foreign_prop_types;
     pub mod forbid_prop_types;
     pub mod function_component_definition;
