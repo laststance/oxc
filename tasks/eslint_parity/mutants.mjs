@@ -193,7 +193,8 @@ function findCaseFiles() {
     // A port in a folder has its cases under the name of the folder
     const own = join(checkout, PARITY, "cases", `${inside.replace(/(\/mod)?\.rs$/, "")}.jsonl`);
     const files = inside === "disable_comments.rs" ? casesWithDisableComments()
-      : inside.startsWith("rules/") ? [casesOf(inside)].filter(Boolean)
+      // `typescript/consistent-return` runs the code of `eslint/consistent-return` with options of its own
+      : inside.startsWith("rules/") ? [inside, ...rules.filter((rule) => rule.file !== inside && textOf(rule.file).includes(`${inside.replace(/(\/mod)?\.rs$/, "").replaceAll("/", "::")}::`)).map(({ file: rule }) => rule)].map(casesOf).filter(Boolean)
         : [...(existsSync(own) ? [own] : []), ...rulesThatReach(inside, names)];
     known.set(key, files);
     return files;
