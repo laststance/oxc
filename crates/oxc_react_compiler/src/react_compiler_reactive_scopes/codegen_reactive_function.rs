@@ -2086,6 +2086,10 @@ fn ox_codegen_for_init<'a: 'ir, 'ir>(
                         }
                         continue;
                     }
+                    // The published compiler stops here. The caller reports it for an expression
+                    if cx.env.config.follow_published_compiler {
+                        return Ok(Some(oxc::ForStatementInit::from(expr)));
+                    }
                     pending_exprs.push(expr);
                 }
                 oxc::Statement::VariableDeclaration(var_decl) => {
@@ -2519,6 +2523,9 @@ fn ox_hoist_sequence_declarations<'ir>(
     instructions: &[ReactiveInstruction<'ir>],
     only_promoted: bool,
 ) {
+    if cx.env.config.follow_published_compiler {
+        return;
+    }
     for instr in instructions {
         let place = match &instr.value {
             ReactiveValue::Instruction(InstructionValue::StoreLocal { lvalue, .. })
@@ -2602,8 +2609,13 @@ fn ox_codegen_instruction_value<'a: 'ir, 'ir>(
                     oxc::Statement::ExpressionStatement(es) => {
                         expressions.push(es.unbox().expression);
                     }
-                    oxc::Statement::VariableDeclaration(_) => {
-                        cx.record_error(diagnostics::todo_codegen_reactive_function_codegen_instruction_value_cannot_declare_variables_value_block())?;
+                    oxc::Statement::VariableDeclaration(declaration) => {
+                        let error = if cx.env.config.follow_published_compiler {
+                            published_declaration_in_value_block(&declaration.declarations[0])
+                        } else {
+                            diagnostics::todo_codegen_reactive_function_codegen_instruction_value_cannot_declare_variables_value_block()
+                        };
+                        cx.record_error(error)?;
                         expressions.push(oxc_ast::ast::Expression::new_string_literal(
                             span,
                             "TODO handle declaration",
@@ -2651,6 +2663,20 @@ fn ox_codegen_instruction_value<'a: 'ir, 'ir>(
             ox_make_optional(cx, opt_value, *optional)
         }
     }
+}
+
+/// The error of the published compiler for `x = 1` as a declaration inside of an expression.
+///
+/// `ox_codegen_instruction_value` records it. The error has no place if the value has none.
+fn published_declaration_in_value_block(declarator: &oxc::VariableDeclarator<'_>) -> OxcDiagnostic {
+    let name = declarator.id.get_identifier_name().map_or("undefined", |name| name.as_str());
+    let message = format!(
+        "(CodegenReactiveFunction::codegenInstructionValue) Cannot declare variables in a value block, tried to declare '{name}'"
+    );
+    let id = declarator.id.span();
+    let end = declarator.init.as_ref().map_or(id, GetSpan::span).end;
+    let span = (id.end > 0 && end > 0).then(|| Span::new(id.start, end));
+    diagnostics::unsupported_in_published_compiler(diagnostics::ErrorCategory::Todo, message, span)
 }
 
 /// Strip a `ChainExpression` wrapper from a sub-expression so its inner element can
@@ -2986,6 +3012,13 @@ fn ox_codegen_base_instruction_value<'a: 'ir, 'ir>(
         }
         InstructionValue::StoreLocal { lvalue, value, span: instruction_span } => {
             if lvalue.kind != InstructionKind::Reassign {
+                if cx.env.config.follow_published_compiler {
+                    return Err(diagnostics::unsupported_in_published_compiler(
+                        diagnostics::ErrorCategory::Invariant,
+                        "Unexpected StoreLocal in codegenInstructionValue",
+                        *instruction_span,
+                    ));
+                }
                 return Err(diagnostics::unexpected_store_local_codegen());
             }
             let lval = ox_codegen_lvalue(
@@ -3133,13 +3166,6 @@ fn ox_codegen_base_instruction_value<'a: 'ir, 'ir>(
                 fragment, &cx.ast,
             ))))
         }
-        InstructionValue::StartMemoize { span, .. } if cx.env.config.follow_published_compiler => {
-            Err(diagnostics::unsupported_in_published_compiler(
-                diagnostics::ErrorCategory::Invariant,
-                "Unexpected StartMemoize in codegenInstructionValue",
-                *span,
-            ))
-        }
         InstructionValue::StartMemoize { .. }
         | InstructionValue::FinishMemoize { .. }
         | InstructionValue::Debugger { .. }
@@ -3149,6 +3175,23 @@ fn ox_codegen_base_instruction_value<'a: 'ir, 'ir>(
         | InstructionValue::Destructure { .. }
         | InstructionValue::ObjectMethod { .. }
         | InstructionValue::StoreContext { .. } => {
+            if cx.env.config.follow_published_compiler {
+                let kind = match iv {
+                    InstructionValue::StartMemoize { .. } => "StartMemoize",
+                    InstructionValue::FinishMemoize { .. } => "FinishMemoize",
+                    InstructionValue::Debugger { .. } => "Debugger",
+                    InstructionValue::DeclareLocal { .. } => "DeclareLocal",
+                    InstructionValue::DeclareContext { .. } => "DeclareContext",
+                    InstructionValue::Destructure { .. } => "Destructure",
+                    InstructionValue::ObjectMethod { .. } => "ObjectMethod",
+                    _ => "StoreContext",
+                };
+                return Err(diagnostics::unsupported_in_published_compiler(
+                    diagnostics::ErrorCategory::Invariant,
+                    format!("Unexpected {kind} in codegenInstructionValue"),
+                    iv.span().copied(),
+                ));
+            }
             Err(diagnostics::unexpected_codegen_instruction(std::mem::discriminant(iv)))
         }
     }
