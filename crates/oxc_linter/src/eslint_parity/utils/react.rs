@@ -621,7 +621,7 @@ impl<'a> ReactFile<'a> {
         let mut enter = vec![0; count as usize];
         let mut exit = vec![0; count as usize];
         let mut steps = Vec::with_capacity(count as usize * 2);
-        let mut stack = vec![tree.root()];
+        let mut stack = vec![EstreeTree::ROOT];
         let mut children = vec![];
         while let Some(step) = stack.pop() {
             let time = Time::try_from(steps.len()).unwrap_or(END);
@@ -1202,7 +1202,7 @@ impl<'c, 'a> React<'c, 'a> {
     }
 
     pub fn program(self) -> Node<'c, 'a> {
-        self.file.at(self.file.tree.root())
+        self.file.at(EstreeTree::ROOT)
     }
 
     pub fn node(self, id: EstreeId) -> Node<'c, 'a> {

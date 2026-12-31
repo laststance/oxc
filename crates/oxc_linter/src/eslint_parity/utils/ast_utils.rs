@@ -22,7 +22,6 @@ use crate::{
         SourceCode,
         source_code::is_whitespace,
         utils::{
-            automatic_semicolons::is_arrow_body_statement,
             estree_nodes::{is_argument, is_expression, is_function, parent},
             scope_manager::{Reference, ScopeManager, VariableIndex},
         },
@@ -773,8 +772,8 @@ pub fn is_in_statement_list(statement: NodeId, ctx: &LintContext) -> bool {
         AstKind::Program(_)
         | AstKind::BlockStatement(_)
         | AstKind::StaticBlock(_)
-        | AstKind::SwitchCase(_) => true,
-        AstKind::FunctionBody(_) => !is_arrow_body_statement(statement, ctx),
+        | AstKind::SwitchCase(_)
+        | AstKind::FunctionBody(_) => true,
         _ => false,
     }
 }

@@ -173,7 +173,8 @@ pub fn can_tokens_be_adjacent(left: Kind, right: Option<Kind>, right_text: &str)
         (false, false) => {
             is_text(left)
                 || is_text(right)
-                || (!left.is_number() && right.is_number() && right_text.starts_with('.'))
+                // Of these, only a number starts with a `.`
+                || right_text.starts_with('.')
                 || right == Kind::PrivateIdentifier
         }
     }
