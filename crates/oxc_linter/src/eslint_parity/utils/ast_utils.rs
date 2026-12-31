@@ -12,7 +12,10 @@ use oxc_syntax::number::ToJsString;
 
 use crate::{
     context::LintContext,
-    eslint_parity::utils::estree_nodes::{is_argument, is_expression, is_function, parent},
+    eslint_parity::{
+        source_code::is_whitespace,
+        utils::estree_nodes::{is_argument, is_expression, is_function, parent},
+    },
 };
 
 /// Whether the first character has a lowercase form.
@@ -105,7 +108,7 @@ pub fn get_static_property_name(key: &PropertyKey) -> Option<String> {
     }
 }
 
-/// Text that a literal turns into when it names a property.
+/// Text that a literal turns into when it names a property, `astUtils.getStaticStringValue`.
 pub fn static_string_value(expression: &Expression) -> Option<String> {
     match expression.without_parentheses() {
         Expression::StringLiteral(literal) => Some(literal.value.display().to_string()),
@@ -436,7 +439,7 @@ fn has_jsdoc_this_tag<'a>(node: &AstNode<'a>, ctx: &LintContext<'a>) -> bool {
 }
 
 /// Comments right before a position, with only whitespace in between. The closest one is first.
-fn comments_before<'c>(
+pub fn comments_before<'c>(
     mut position: u32,
     ctx: &'c LintContext<'_>,
 ) -> impl Iterator<Item = &'c Comment> {
@@ -445,7 +448,7 @@ fn comments_before<'c>(
     comments[..end].iter().rev().take_while(move |comment| {
         let gap = ctx.source_range(Span::new(comment.span.end, position));
         position = comment.span.start;
-        gap.trim().is_empty()
+        gap.chars().all(is_whitespace)
     })
 }
 

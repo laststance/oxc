@@ -16,7 +16,7 @@ use crate::{
     eslint_parity::utils::{
         ast_utils::get_function_name_with_kind,
         eslint_a::function_head_span,
-        eslint_blocks::is_parenthesised,
+        eslint_tokens::is_parenthesised,
         estree_nodes::{default_value, is_expression, parent},
         scope_manager::DefinitionKind,
     },

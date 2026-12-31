@@ -6,7 +6,9 @@ use oxc_span::{GetSpan, Span};
 use crate::{
     AstNode,
     context::LintContext,
-    eslint_parity::utils::laststance_react_next::{is_component_name_loose, is_react_19_or_later},
+    eslint_parity::utils::{
+        eslint_react::is_component_name, laststance_react_next::is_react_19_or_later,
+    },
     rule::Rule,
 };
 
@@ -52,7 +54,7 @@ impl Rule for NoContextProvider {
         }
         let context = member.object.to_string();
         let own_name = context.rsplit('.').next().unwrap_or_default();
-        if !own_name.ends_with("Context") || !is_component_name_loose(own_name) {
+        if !own_name.ends_with("Context") || !is_component_name(own_name) {
             return;
         }
         // The original skips files that never spell the name, even if a `\u` escape does

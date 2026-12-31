@@ -1,7 +1,7 @@
 use schemars::JsonSchema;
 use serde::Deserialize;
 
-use oxc_ast::{AstKind, ast::FunctionType};
+use oxc_ast::{AstKind, Comment, ast::FunctionType};
 use oxc_diagnostics::OxcDiagnostic;
 use oxc_macros::declare_oxc_lint;
 use oxc_parser::Kind;
@@ -164,7 +164,7 @@ impl Rule for SpaceBeforeFunctionParen {
                 .with_label(gap);
             let comments = source_code.comments_in(gap);
             // Joining the lines would comment out the parentheses
-            if comments.iter().any(|comment| comment.is_line()) {
+            if comments.iter().any(Comment::is_line) {
                 ctx.diagnostic(diagnostic);
             } else {
                 let kept: String =

@@ -1,0 +1,4 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+2:7-2:23 Do not assign to the variable `module`. See: https://nextjs.org/docs/messages/no-assign-module-variable

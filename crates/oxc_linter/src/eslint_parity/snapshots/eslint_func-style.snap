@@ -14,6 +14,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:10-1:27 Expected a function expression.
 4:11-6:5 Expected a function expression.
 1:14-1:33 Expected a function declaration.
+1:1-13:2 Expected a function expression.
 1:14-1:46 Expected a function declaration.
 1:1-1:24 Expected a function expression.
 1:1-1:17 Expected a function expression.
@@ -73,6 +74,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:437-1:452 Expected a function expression.
 1:14-1:28 Expected a function declaration.
 1:5-1:45 Expected a function declaration.
+1:14-1:53 Expected a function declaration.
 6:5-8:6 Expected a function expression.
 1:12-1:24 Expected a function declaration.
 1:24-1:39 Expected a function expression.
@@ -88,6 +90,8 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:361-1:413 Expected a function expression.
 1:8-1:24 Expected a function expression.
 1:5-1:28 Expected a function expression.
+1:14-1:46 Expected a function declaration.
+1:12-1:50 Expected a function declaration.
 7:5-9:6 Expected a function expression.
 1:12-1:30 Expected a function declaration.
 1:5-1:23 Expected a function declaration.
@@ -104,6 +108,8 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:8-1:25 Expected a function expression.
 1:361-1:413 Expected a function expression.
 1:12-1:30 Expected a function declaration.
+1:14-1:35 Expected a function declaration.
+1:14-1:53 Expected a function declaration.
 1:5-1:19 Expected a function declaration.
 1:7-1:26 Expected a function declaration.
 1:8-1:31 Expected a function expression.
@@ -115,4 +121,5 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:24-1:39 Expected a function expression.
 1:277-1:298 Expected a function expression.
 1:437-1:452 Expected a function expression.
+1:12-1:32 Expected a function declaration.
 4:4-6:5 Expected a function expression.

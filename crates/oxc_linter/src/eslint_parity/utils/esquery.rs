@@ -728,7 +728,11 @@ impl<'j> JsonReader<'j> {
             return inner;
         }
         let mut offset = |name| match take(name) {
-            #[expect(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+            #[expect(
+                clippy::cast_possible_truncation,
+                clippy::cast_sign_loss,
+                reason = "it was a `u32` before it became JSON"
+            )]
             Some(Value::Number(number)) => number as u32,
             _ => 0,
         };

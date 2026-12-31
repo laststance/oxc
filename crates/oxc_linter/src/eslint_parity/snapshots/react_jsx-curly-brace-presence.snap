@@ -1,0 +1,203 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+1:19-1:35 Need to wrap this literal in a JSX expression.
+1:14-1:21 Curly braces are unnecessary here.
+2:19-6:10 Need to wrap this literal in a JSX expression.
+6:11-10:9 Need to wrap this literal in a JSX expression.
+1:14-1:21 Curly braces are unnecessary here.
+1:6-1:19 Curly braces are unnecessary here.
+1:14-1:22 Need to wrap this literal in a JSX expression.
+1:6-1:13 Curly braces are unnecessary here.
+1:25-1:30 Curly braces are unnecessary here.
+1:77-1:81 Curly braces are unnecessary here.
+1:14-1:21 Curly braces are unnecessary here.
+1:19-1:26 Curly braces are unnecessary here.
+1:27-1:34 Curly braces are unnecessary here.
+1:8-1:12 Need to wrap this literal in a JSX expression.
+1:15-1:21 Curly braces are unnecessary here.
+1:19-1:24 Need to wrap this literal in a JSX expression.
+1:6-4:1 Need to wrap this literal in a JSX expression.
+4:13-4:14 Need to wrap this literal in a JSX expression.
+2:17-2:28 Curly braces are unnecessary here.
+1:14-1:22 Need to wrap this literal in a JSX expression.
+1:19-1:30 Need to wrap this literal in a JSX expression.
+1:3-1:10 Curly braces are unnecessary here.
+1:14-1:28 Need to wrap this literal in a JSX expression.
+1:19-1:38 Curly braces are unnecessary here.
+3:11-3:16 Curly braces are unnecessary here.
+1:24-1:29 Need to wrap this literal in a JSX expression.
+1:14-1:19 Curly braces are unnecessary here.
+1:11-1:29 Need to wrap this literal in a JSX expression.
+1:11-1:18 Curly braces are unnecessary here.
+1:14-1:28 Need to wrap this literal in a JSX expression.
+1:24-1:29 Need to wrap this literal in a JSX expression.
+1:19-1:24 Need to wrap this literal in a JSX expression.
+1:25-1:28 Need to wrap this literal in a JSX expression.
+1:19-1:34 Need to wrap this literal in a JSX expression.
+1:6-1:13 Curly braces are unnecessary here.
+1:19-1:30 Need to wrap this literal in a JSX expression.
+1:19-1:38 Curly braces are unnecessary here.
+2:14-4:11 Need to wrap this literal in a JSX expression.
+4:16-4:27 Need to wrap this literal in a JSX expression.
+5:17-6:21 Need to wrap this literal in a JSX expression.
+6:24-6:31 Need to wrap this literal in a JSX expression.
+7:21-9:13 Need to wrap this literal in a JSX expression.
+1:6-1:22 Need to wrap this literal in a JSX expression.
+1:19-1:38 Curly braces are unnecessary here.
+2:19-6:10 Need to wrap this literal in a JSX expression.
+6:11-10:9 Need to wrap this literal in a JSX expression.
+1:19-1:24 Need to wrap this literal in a JSX expression.
+1:19-1:38 Curly braces are unnecessary here.
+2:19-6:10 Need to wrap this literal in a JSX expression.
+6:11-10:9 Need to wrap this literal in a JSX expression.
+1:19-1:24 Need to wrap this literal in a JSX expression.
+1:25-1:28 Need to wrap this literal in a JSX expression.
+1:19-1:24 Need to wrap this literal in a JSX expression.
+1:14-1:22 Need to wrap this literal in a JSX expression.
+1:6-1:23 Curly braces are unnecessary here.
+1:6-1:19 Curly braces are unnecessary here.
+2:19-2:107 Curly braces are unnecessary here.
+1:19-1:26 Curly braces are unnecessary here.
+1:14-1:27 Need to wrap this literal in a JSX expression.
+1:3-1:10 Curly braces are unnecessary here.
+1:19-1:26 Curly braces are unnecessary here.
+1:78-1:83 Curly braces are unnecessary here.
+1:100-1:105 Curly braces are unnecessary here.
+1:118-1:123 Curly braces are unnecessary here.
+1:14-1:24 Need to wrap this literal in a JSX expression.
+1:6-1:19 Curly braces are unnecessary here.
+1:6-1:19 Curly braces are unnecessary here.
+1:14-1:22 Need to wrap this literal in a JSX expression.
+1:14-1:27 Need to wrap this literal in a JSX expression.
+2:17-2:28 Curly braces are unnecessary here.
+1:11-1:29 Need to wrap this literal in a JSX expression.
+1:14-1:28 Need to wrap this literal in a JSX expression.
+1:11-1:16 Need to wrap this literal in a JSX expression.
+1:22-1:27 Need to wrap this literal in a JSX expression.
+1:14-1:25 Need to wrap this literal in a JSX expression.
+1:11-1:18 Curly braces are unnecessary here.
+1:24-1:33 Curly braces are unnecessary here.
+1:13-1:22 Curly braces are unnecessary here.
+1:19-1:26 Curly braces are unnecessary here.
+1:11-1:18 Curly braces are unnecessary here.
+1:14-1:21 Curly braces are unnecessary here.
+1:14-1:25 Need to wrap this literal in a JSX expression.
+2:19-2:107 Curly braces are unnecessary here.
+1:19-1:26 Curly braces are unnecessary here.
+1:11-1:18 Curly braces are unnecessary here.
+1:24-1:33 Curly braces are unnecessary here.
+1:13-1:20 Need to wrap this literal in a JSX expression.
+1:14-1:21 Curly braces are unnecessary here.
+2:17-2:25 Curly braces are unnecessary here.
+1:6-1:23 Curly braces are unnecessary here.
+2:19-6:10 Need to wrap this literal in a JSX expression.
+6:11-10:9 Need to wrap this literal in a JSX expression.
+1:14-1:21 Curly braces are unnecessary here.
+3:11-3:18 Curly braces are unnecessary here.
+5:13-5:20 Curly braces are unnecessary here.
+7:11-7:18 Curly braces are unnecessary here.
+2:14-4:17 Need to wrap this literal in a JSX expression.
+1:6-1:22 Need to wrap this literal in a JSX expression.
+1:6-1:22 Need to wrap this literal in a JSX expression.
+1:6-1:23 Curly braces are unnecessary here.
+1:11-1:18 Curly braces are unnecessary here.
+3:11-3:18 Curly braces are unnecessary here.
+5:13-5:20 Curly braces are unnecessary here.
+7:11-7:18 Curly braces are unnecessary here.
+1:14-1:22 Need to wrap this literal in a JSX expression.
+1:15-1:18 Need to wrap this literal in a JSX expression.
+1:21-1:26 Need to wrap this literal in a JSX expression.
+1:29-1:35 Need to wrap this literal in a JSX expression.
+1:38-1:44 Need to wrap this literal in a JSX expression.
+1:47-1:55 Need to wrap this literal in a JSX expression.
+1:58-2:3 Need to wrap this literal in a JSX expression.
+2:6-2:8 Need to wrap this literal in a JSX expression.
+2:9-6:1 Need to wrap this literal in a JSX expression.
+1:11-1:16 Need to wrap this literal in a JSX expression.
+2:14-4:17 Need to wrap this literal in a JSX expression.
+1:11-1:29 Need to wrap this literal in a JSX expression.
+1:24-1:29 Need to wrap this literal in a JSX expression.
+2:14-4:17 Need to wrap this literal in a JSX expression.
+1:11-1:18 Curly braces are unnecessary here.
+1:24-1:33 Curly braces are unnecessary here.
+1:14-1:27 Need to wrap this literal in a JSX expression.
+1:19-1:26 Curly braces are unnecessary here.
+1:27-1:34 Curly braces are unnecessary here.
+1:19-1:35 Need to wrap this literal in a JSX expression.
+1:19-1:30 Need to wrap this literal in a JSX expression.
+1:19-1:34 Need to wrap this literal in a JSX expression.
+1:19-1:38 Curly braces are unnecessary here.
+1:8-1:12 Need to wrap this literal in a JSX expression.
+1:11-1:16 Need to wrap this literal in a JSX expression.
+1:22-1:27 Need to wrap this literal in a JSX expression.
+1:19-1:30 Need to wrap this literal in a JSX expression.
+1:11-1:18 Curly braces are unnecessary here.
+2:19-6:10 Need to wrap this literal in a JSX expression.
+6:11-10:9 Need to wrap this literal in a JSX expression.
+2:19-2:107 Curly braces are unnecessary here.
+1:6-1:13 Curly braces are unnecessary here.
+1:10-1:15 Curly braces are unnecessary here.
+1:14-1:24 Need to wrap this literal in a JSX expression.
+2:17-2:28 Curly braces are unnecessary here.
+1:19-1:26 Curly braces are unnecessary here.
+3:11-3:16 Curly braces are unnecessary here.
+2:17-2:25 Curly braces are unnecessary here.
+1:8-1:15 Curly braces are unnecessary here.
+1:18-1:25 Curly braces are unnecessary here.
+1:28-1:33 Curly braces are unnecessary here.
+1:56-1:63 Curly braces are unnecessary here.
+1:66-1:70 Curly braces are unnecessary here.
+1:95-1:100 Curly braces are unnecessary here.
+1:19-1:30 Need to wrap this literal in a JSX expression.
+2:19-6:10 Need to wrap this literal in a JSX expression.
+6:11-10:9 Need to wrap this literal in a JSX expression.
+1:11-1:16 Need to wrap this literal in a JSX expression.
+2:14-4:11 Need to wrap this literal in a JSX expression.
+4:16-4:27 Need to wrap this literal in a JSX expression.
+5:17-6:21 Need to wrap this literal in a JSX expression.
+6:24-6:31 Need to wrap this literal in a JSX expression.
+7:21-9:13 Need to wrap this literal in a JSX expression.
+1:19-1:38 Curly braces are unnecessary here.
+1:19-1:26 Curly braces are unnecessary here.
+1:6-1:19 Curly braces are unnecessary here.
+1:6-1:13 Curly braces are unnecessary here.
+1:14-1:27 Need to wrap this literal in a JSX expression.
+1:6-1:23 Curly braces are unnecessary here.
+3:11-3:16 Curly braces are unnecessary here.
+1:14-1:22 Need to wrap this literal in a JSX expression.
+1:19-1:34 Need to wrap this literal in a JSX expression.
+1:6-1:23 Curly braces are unnecessary here.
+3:11-3:18 Curly braces are unnecessary here.
+5:13-5:20 Curly braces are unnecessary here.
+7:11-7:18 Curly braces are unnecessary here.
+8:11-8:35 Curly braces are unnecessary here.
+1:14-1:24 Need to wrap this literal in a JSX expression.
+1:19-1:35 Need to wrap this literal in a JSX expression.
+1:11-1:18 Curly braces are unnecessary here.
+1:10-1:15 Curly braces are unnecessary here.
+1:11-1:16 Need to wrap this literal in a JSX expression.
+1:14-1:27 Need to wrap this literal in a JSX expression.
+1:6-1:19 Curly braces are unnecessary here.
+1:11-1:16 Need to wrap this literal in a JSX expression.
+1:22-1:27 Need to wrap this literal in a JSX expression.
+3:11-3:18 Curly braces are unnecessary here.
+5:13-5:20 Curly braces are unnecessary here.
+7:11-7:18 Curly braces are unnecessary here.
+1:6-1:23 Curly braces are unnecessary here.
+1:19-1:24 Need to wrap this literal in a JSX expression.
+1:25-1:28 Need to wrap this literal in a JSX expression.
+2:14-4:11 Need to wrap this literal in a JSX expression.
+4:16-4:27 Need to wrap this literal in a JSX expression.
+5:17-6:21 Need to wrap this literal in a JSX expression.
+6:24-6:31 Need to wrap this literal in a JSX expression.
+7:21-9:13 Need to wrap this literal in a JSX expression.
+1:14-1:27 Need to wrap this literal in a JSX expression.
+1:10-1:15 Curly braces are unnecessary here.
+2:17-2:25 Curly braces are unnecessary here.
+1:11-1:18 Curly braces are unnecessary here.
+1:19-1:26 Curly braces are unnecessary here.
+1:27-1:34 Curly braces are unnecessary here.
+1:19-1:30 Need to wrap this literal in a JSX expression.
+1:3-1:10 Curly braces are unnecessary here.
+1:14-1:25 Need to wrap this literal in a JSX expression.

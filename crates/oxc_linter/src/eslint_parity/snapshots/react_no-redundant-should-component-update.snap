@@ -1,0 +1,21 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+2:19-6:10 Foo does not need shouldComponentUpdate when extending React.PureComponent.
+2:9-6:10 Foo does not need shouldComponentUpdate when extending React.PureComponent.
+3:18-7:12 Bar does not need shouldComponentUpdate when extending React.PureComponent.
+2:9-6:10 Foo does not need shouldComponentUpdate when extending React.PureComponent.
+3:18-7:12 Bar does not need shouldComponentUpdate when extending React.PureComponent.
+2:9-6:10 Foo does not need shouldComponentUpdate when extending React.PureComponent.
+2:19-6:10 Foo does not need shouldComponentUpdate when extending React.PureComponent.
+3:18-7:12 Bar does not need shouldComponentUpdate when extending React.PureComponent.
+2:9-6:10 Foo does not need shouldComponentUpdate when extending React.PureComponent.
+2:9-6:10 Foo does not need shouldComponentUpdate when extending React.PureComponent.
+2:9-6:10 Foo does not need shouldComponentUpdate when extending React.PureComponent.
+2:9-6:10 Foo does not need shouldComponentUpdate when extending React.PureComponent.
+3:18-7:12 Bar does not need shouldComponentUpdate when extending React.PureComponent.
+2:9-6:10 Foo does not need shouldComponentUpdate when extending React.PureComponent.
+2:9-6:10 Foo does not need shouldComponentUpdate when extending React.PureComponent.
+2:19-6:10 Foo does not need shouldComponentUpdate when extending React.PureComponent.
+3:18-7:12 Bar does not need shouldComponentUpdate when extending React.PureComponent.
+3:18-7:12 Bar does not need shouldComponentUpdate when extending React.PureComponent.

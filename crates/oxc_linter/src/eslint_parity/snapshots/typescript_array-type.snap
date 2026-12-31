@@ -1,0 +1,107 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+1:8-1:29 Array type using 'ReadonlyArray<number>' is forbidden for simple types. Use 'readonly number[]' instead.
+1:15-1:25 Array type using 'Array<Bar>' is forbidden. Use 'Bar[]' instead.
+1:8-1:36 Array type using 'readonly T[]' is forbidden for non-simple types. Use 'ReadonlyArray<T>' instead.
+1:28-1:39 Array type using 'T[]' is forbidden. Use 'Array<T>' instead.
+1:8-1:21 Array type using 'Array<number>' is forbidden. Use 'number[]' instead.
+1:8-1:27 Array type using 'T[]' is forbidden for non-simple types. Use 'Array<T>' instead.
+3:15-3:35 Array type using 'T[]' is forbidden for non-simple types. Use 'Array<T>' instead.
+1:24-1:43 Array type using 'T[]' is forbidden for non-simple types. Use 'Array<T>' instead.
+1:8-1:25 Array type using 'readonly number[]' is forbidden. Use 'ReadonlyArray<number>' instead.
+1:8-1:25 Array type using 'readonly bigint[]' is forbidden. Use 'ReadonlyArray<bigint>' instead.
+1:15-1:23 Array type using 'Array<T>' is forbidden. Use 'T[]' instead.
+1:8-1:36 Array type using 'readonly T[]' is forbidden for non-simple types. Use 'ReadonlyArray<T>' instead.
+1:8-1:29 Array type using 'ReadonlyArray<number>' is forbidden for simple types. Use 'readonly number[]' instead.
+1:8-1:30 Array type using 'Array<fooName.BarType>' is forbidden for simple types. Use 'fooName.BarType[]' instead.
+1:8-1:21 Array type using 'Array<number>' is forbidden. Use 'number[]' instead.
+1:12-1:30 Array type using 'Readonly<object[]>' is forbidden. Use 'readonly object[]' instead.
+1:24-1:46 Array type using 'Array<T>' is forbidden. Use 'T[]' instead.
+1:8-1:25 Array type using 'readonly number[]' is forbidden. Use 'ReadonlyArray<number>' instead.
+1:8-1:38 Array type using 'ReadonlyArray<T>' is forbidden. Use 'readonly T[]' instead.
+1:8-1:29 Array type using 'ReadonlyArray<number>' is forbidden. Use 'readonly number[]' instead.
+3:8-3:16 Array type using 'Array<T>' is forbidden. Use 'T[]' instead.
+1:10-1:28 Array type using 'Readonly<string[]>' is forbidden. Use 'readonly string[]' instead.
+1:8-1:29 Array type using 'ReadonlyArray<number>' is forbidden for simple types. Use 'readonly number[]' instead.
+1:8-1:16 Array type using 'number[]' is forbidden. Use 'Array<number>' instead.
+1:8-1:27 Array type using 'T[]' is forbidden. Use 'Array<T>' instead.
+1:31-1:39 Array type using 'number[]' is forbidden. Use 'Array<number>' instead.
+1:24-1:43 Array type using 'T[]' is forbidden. Use 'Array<T>' instead.
+4:8-4:11 Array type using 'T[]' is forbidden. Use 'Array<T>' instead.
+1:8-1:30 Array type using 'Array<T>' is forbidden. Use 'T[]' instead.
+3:15-3:35 Array type using 'T[]' is forbidden. Use 'Array<T>' instead.
+1:8-1:38 Array type using 'ReadonlyArray<T>' is forbidden. Use 'readonly T[]' instead.
+1:8-1:36 Array type using 'readonly T[]' is forbidden. Use 'ReadonlyArray<T>' instead.
+1:8-1:36 Array type using 'readonly T[]' is forbidden for non-simple types. Use 'ReadonlyArray<T>' instead.
+1:12-1:33 Array type using 'ReadonlyArray<object>' is forbidden. Use 'readonly object[]' instead.
+3:18-3:26 Array type using 'string[]' is forbidden. Use 'Array<string>' instead.
+1:17-1:46 Array type using 'T[]' is forbidden. Use 'Array<T>' instead.
+2:27-2:47 Array type using 'T[]' is forbidden for non-simple types. Use 'Array<T>' instead.
+1:8-1:38 Array type using 'ReadonlyArray<T>' is forbidden. Use 'readonly T[]' instead.
+1:13-1:38 Array type using 'T[]' is forbidden for non-simple types. Use 'Array<T>' instead.
+1:8-1:29 Array type using 'ReadonlyArray<number>' is forbidden. Use 'readonly number[]' instead.
+1:8-1:36 Array type using 'readonly T[]' is forbidden. Use 'ReadonlyArray<T>' instead.
+1:20-1:33 Array type using 'Array<string>' is forbidden for simple types. Use 'string[]' instead.
+1:13-1:38 Array type using 'T[]' is forbidden. Use 'Array<T>' instead.
+1:23-1:61 Array type using 'T[]' is forbidden. Use 'Array<T>' instead.
+1:8-1:30 Array type using 'Array<T>' is forbidden. Use 'T[]' instead.
+1:12-1:33 Array type using 'ReadonlyArray<object>' is forbidden. Use 'readonly object[]' instead.
+1:23-1:61 Array type using 'T[]' is forbidden for non-simple types. Use 'Array<T>' instead.
+1:20-1:33 Array type using 'Array<string>' is forbidden. Use 'string[]' instead.
+1:8-1:27 Array type using 'T[]' is forbidden. Use 'Array<T>' instead.
+1:8-1:33 Array type using 'T[]' is forbidden for non-simple types. Use 'Array<T>' instead.
+1:24-1:42 Array type using 'T[]' is forbidden for non-simple types. Use 'Array<T>' instead.
+3:15-3:33 Array type using 'Array<T>' is forbidden. Use 'T[]' instead.
+1:8-1:27 Array type using 'T[]' is forbidden. Use 'Array<T>' instead.
+1:8-1:27 Array type using 'T[]' is forbidden. Use 'Array<T>' instead.
+1:12-1:47 Array type using 'Array<T>' is forbidden. Use 'T[]' instead.
+1:12-1:33 Array type using 'ReadonlyArray<object>' is forbidden. Use 'readonly object[]' instead.
+1:8-1:16 Array type using 'number[]' is forbidden. Use 'Array<number>' instead.
+1:8-1:29 Array type using 'ReadonlyArray<number>' is forbidden for simple types. Use 'readonly number[]' instead.
+1:8-1:27 Array type using 'T[]' is forbidden. Use 'Array<T>' instead.
+3:8-3:16 Array type using 'Array<T>' is forbidden for simple types. Use 'T[]' instead.
+1:17-1:46 Array type using 'T[]' is forbidden for non-simple types. Use 'Array<T>' instead.
+1:8-1:25 Array type using 'readonly number[]' is forbidden. Use 'ReadonlyArray<number>' instead.
+1:8-1:21 Array type using 'Array<number>' is forbidden. Use 'number[]' instead.
+2:27-2:52 Array type using 'Array<T>' is forbidden. Use 'T[]' instead.
+1:8-1:21 Array type using 'Array<number>' is forbidden for simple types. Use 'number[]' instead.
+1:8-1:27 Array type using 'T[]' is forbidden for non-simple types. Use 'Array<T>' instead.
+1:27-1:32 Array type using 'Bar[]' is forbidden. Use 'Array<Bar>' instead.
+1:8-1:25 Array type using 'readonly number[]' is forbidden. Use 'ReadonlyArray<number>' instead.
+1:21-1:26 Array type using 'Bar[]' is forbidden. Use 'Array<Bar>' instead.
+1:12-1:55 Array type using 'ReadonlyArray<T>' is forbidden. Use 'readonly T[]' instead.
+1:32-1:50 Array type using 'Readonly<string[]>' is forbidden for simple types. Use 'readonly string[]' instead.
+1:8-1:21 Array type using 'Array<number>' is forbidden. Use 'number[]' instead.
+1:8-1:29 Array type using 'ReadonlyArray<number>' is forbidden. Use 'readonly number[]' instead.
+1:15-1:23 Array type using 'Array<T>' is forbidden for simple types. Use 'T[]' instead.
+1:28-1:42 Array type using 'Array<T>' is forbidden. Use 'T[]' instead.
+1:8-1:16 Array type using 'number[]' is forbidden. Use 'Array<number>' instead.
+1:8-1:36 Array type using 'readonly T[]' is forbidden. Use 'ReadonlyArray<T>' instead.
+1:8-1:16 Array type using 'string[]' is forbidden. Use 'Array<string>' instead.
+1:8-1:36 Array type using 'readonly T[]' is forbidden. Use 'ReadonlyArray<T>' instead.
+1:14-1:35 Array type using 'ReadonlyArray<object>' is forbidden. Use 'readonly object[]' instead.
+1:8-1:24 Array type using 'Array<undefined>' is forbidden for simple types. Use 'undefined[]' instead.
+1:8-1:21 Array type using 'Array<number>' is forbidden for simple types. Use 'number[]' instead.
+1:13-1:41 Array type using 'Array<T>' is forbidden. Use 'T[]' instead.
+1:8-1:29 Array type using 'ReadonlyArray<number>' is forbidden. Use 'readonly number[]' instead.
+1:8-1:21 Array type using 'Array<number>' is forbidden for simple types. Use 'number[]' instead.
+1:8-1:21 Array type using 'Array<number>' is forbidden for simple types. Use 'number[]' instead.
+1:8-1:16 Array type using 'bigint[]' is forbidden. Use 'Array<bigint>' instead.
+1:8-1:36 Array type using 'readonly T[]' is forbidden. Use 'ReadonlyArray<T>' instead.
+1:17-1:49 Array type using 'Array<T>' is forbidden. Use 'T[]' instead.
+1:24-1:42 Array type using 'T[]' is forbidden. Use 'Array<T>' instead.
+1:8-1:27 Array type using 'T[]' is forbidden. Use 'Array<T>' instead.
+1:8-1:36 Array type using 'readonly T[]' is forbidden for non-simple types. Use 'ReadonlyArray<T>' instead.
+2:27-2:47 Array type using 'T[]' is forbidden. Use 'Array<T>' instead.
+1:8-1:27 Array type using 'T[]' is forbidden for non-simple types. Use 'Array<T>' instead.
+1:8-1:30 Array type using 'Array<T>' is forbidden. Use 'T[]' instead.
+1:8-1:16 Array type using 'number[]' is forbidden. Use 'Array<number>' instead.
+1:8-1:27 Array type using 'T[]' is forbidden for non-simple types. Use 'Array<T>' instead.
+1:8-1:29 Array type using 'ReadonlyArray<bigint>' is forbidden for simple types. Use 'readonly bigint[]' instead.
+1:23-1:64 Array type using 'Array<T>' is forbidden. Use 'T[]' instead.
+1:8-1:24 Array type using 'Array<undefined>' is forbidden. Use 'undefined[]' instead.
+1:8-1:30 Array type using 'Array<T>' is forbidden. Use 'T[]' instead.
+1:8-1:38 Array type using 'ReadonlyArray<T>' is forbidden. Use 'readonly T[]' instead.
+1:17-1:27 Array type using 'Array<Bar>' is forbidden. Use 'Bar[]' instead.
+1:30-1:40 Array type using 'Array<Bar>' is forbidden. Use 'Bar[]' instead.

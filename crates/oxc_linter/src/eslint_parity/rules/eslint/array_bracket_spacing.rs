@@ -16,7 +16,7 @@ use oxc_span::{GetSpan, Span};
 use crate::{
     AstNode,
     context::LintContext,
-    eslint_parity::utils::eslint_spacing::pattern_end,
+    eslint_parity::utils::estree_nodes::estree_span,
     rule::{Rule, TupleRuleConfig},
 };
 
@@ -182,7 +182,7 @@ impl ArrayBracketSpacing {
         let tokens = source_code.tokens_in(span);
         let [first, second, ..] = tokens else { return };
         let annotated_end = match node.kind() {
-            AstKind::ArrayPattern(_) => pattern_end(node, ctx),
+            AstKind::ArrayPattern(_) => estree_span(ctx, node).end,
             _ => span.end,
         };
         let last = if annotated_end > span.end {

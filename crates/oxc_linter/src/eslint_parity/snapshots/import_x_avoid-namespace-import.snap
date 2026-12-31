@@ -1,0 +1,23 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+1:8-1:14 Avoid namespace imports, it leads to unused imports and prevents treeshaking.
+1:32-1:38 Avoid namespace imports, it leads to unused imports and prevents treeshaking.
+1:58-1:64 Avoid namespace imports, it leads to unused imports and prevents treeshaking.
+1:88-1:94 Avoid namespace imports, it leads to unused imports and prevents treeshaking.
+1:112-1:118 Avoid namespace imports, it leads to unused imports and prevents treeshaking.
+1:32-1:38 Avoid namespace imports, it leads to unused imports and prevents treeshaking.
+1:58-1:64 Avoid namespace imports, it leads to unused imports and prevents treeshaking.
+1:88-1:94 Avoid namespace imports, it leads to unused imports and prevents treeshaking.
+1:8-1:16 Avoid namespace imports, it leads to unused imports and prevents treeshaking.
+1:8-1:16 Avoid namespace imports, it leads to unused imports and prevents treeshaking.
+1:8-1:14 Avoid namespace imports, it leads to unused imports and prevents treeshaking.
+1:32-1:38 Avoid namespace imports, it leads to unused imports and prevents treeshaking.
+1:58-1:64 Avoid namespace imports, it leads to unused imports and prevents treeshaking.
+1:88-1:94 Avoid namespace imports, it leads to unused imports and prevents treeshaking.
+1:112-1:118 Avoid namespace imports, it leads to unused imports and prevents treeshaking.
+1:8-1:14 Avoid namespace imports, it leads to unused imports and prevents treeshaking.
+1:32-1:38 Avoid namespace imports, it leads to unused imports and prevents treeshaking.
+1:58-1:64 Avoid namespace imports, it leads to unused imports and prevents treeshaking.
+1:88-1:94 Avoid namespace imports, it leads to unused imports and prevents treeshaking.
+1:112-1:118 Avoid namespace imports, it leads to unused imports and prevents treeshaking.

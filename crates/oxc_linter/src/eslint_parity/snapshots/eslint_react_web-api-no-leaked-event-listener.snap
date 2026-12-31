@@ -23,6 +23,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 7:7-7:63 An 'addEventListener' in 'useLayoutEffect' should have a corresponding 'removeEventListener' in its cleanup function.
 6:5-6:45 An 'addEventListener' in 'useEffect' should have a corresponding 'removeEventListener' in its cleanup function.
 6:5-6:52 An 'addEventListener' in 'useEffect' should have a corresponding 'removeEventListener' in its cleanup function.
+7:5-7:85 An 'addEventListener' in 'useEffect' should have a corresponding 'removeEventListener' in its cleanup function.
 6:5-6:52 An 'addEventListener' in 'useCustomEffect' should have a corresponding 'removeEventListener' in its cleanup function.
 8:5-8:64 An 'addEventListener' in 'useEffect' should have a corresponding 'removeEventListener' in its cleanup function.
 7:5-7:46 An 'addEventListener' in 'useEffect' should have a corresponding 'removeEventListener' in its cleanup function.
@@ -30,6 +31,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 9:5-9:48 An 'addEventListener' in 'useEffect' should have a corresponding 'removeEventListener' in its cleanup function.
 5:5-5:58 An 'addEventListener' in 'useEffect' should have a corresponding 'removeEventListener' in its cleanup function.
 7:5-7:77 An 'addEventListener' in 'useEffect' should have a corresponding 'removeEventListener' in its cleanup function.
+6:5-8:44 An 'addEventListener' in 'useEffect' should have a corresponding 'removeEventListener' in its cleanup function.
 7:5-7:64 An 'addEventListener' in 'useEffect' should have a corresponding 'removeEventListener' in its cleanup function.
 6:5-6:58 An 'addEventListener' in 'useEffect' should have a corresponding 'removeEventListener' in its cleanup function.
 7:5-7:71 An 'addEventListener' in 'useEffect' should have a corresponding 'removeEventListener' in its cleanup function.
@@ -38,6 +40,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 13:7-13:57 An 'addEventListener' in 'useEffect' should have a corresponding 'removeEventListener' in its cleanup function.
 6:5-6:45 An 'addEventListener' in 'useEffect' should have a corresponding 'removeEventListener' in its cleanup function.
 10:7-10:63 An 'addEventListener' in 'useEffect' should have a corresponding 'removeEventListener' in its cleanup function.
+7:5-7:83 An 'addEventListener' in 'useEffect' should have a corresponding 'removeEventListener' in its cleanup function.
 6:5-6:56 An 'addEventListener' in 'useEffect' should have a corresponding 'removeEventListener' in its cleanup function.
 6:5-6:71 An 'addEventListener' in 'useEffect' should have a corresponding 'removeEventListener' in its cleanup function.
 11:7-11:54 An 'addEventListener' in 'useEffect' should have a corresponding 'removeEventListener' in its cleanup function.
@@ -60,9 +63,12 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 5:39-5:47 A/an 'addEventListener' should not have an inline listener function.
 8:44-8:52 A/an 'removeEventListener' should not have an inline listener function.
 11:7-11:54 An 'addEventListener' in 'useEffect' should have a corresponding 'removeEventListener' in its cleanup function.
+7:5-7:102 An 'addEventListener' in 'useEffect' should have a corresponding 'removeEventListener' in its cleanup function.
 6:5-6:52 An 'addEventListener' in 'useEffect' should have a corresponding 'removeEventListener' in its cleanup function.
 6:5-6:52 An 'addEventListener' in 'useEffect' should have a corresponding 'removeEventListener' in its cleanup function.
 6:5-6:71 An 'addEventListener' in 'useEffect' should have a corresponding 'removeEventListener' in its cleanup function.
 6:5-6:52 An 'addEventListener' in 'useLayoutEffect' should have a corresponding 'removeEventListener' in its cleanup function.
+7:5-9:44 An 'addEventListener' in 'useEffect' should have a corresponding 'removeEventListener' in its cleanup function.
 5:5-5:61 An 'addEventListener' in 'useEffect' should have a corresponding 'removeEventListener' in its cleanup function.
+6:5-6:61 An 'addEventListener' in 'useEffect' should have a corresponding 'removeEventListener' in its cleanup function.
 8:7-8:63 An 'addEventListener' in 'useEffect' should have a corresponding 'removeEventListener' in its cleanup function.

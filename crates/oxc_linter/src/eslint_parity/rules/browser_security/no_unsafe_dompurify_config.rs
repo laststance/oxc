@@ -8,17 +8,17 @@ use smallvec::SmallVec;
 use oxc_ast::{AstKind, ast::*};
 use oxc_diagnostics::OxcDiagnostic;
 use oxc_macros::declare_oxc_lint;
-use oxc_semantic::ScopeId;
-use oxc_syntax::symbol::SymbolId;
 
 use crate::{
     context::LintContext,
     eslint_parity::utils::{
-        browser_security_a::{
-            Definition, Member, ModuleBinding, find_declaring_scope, identifier, is_test_file,
-            object_key_name, require_binding, resolve_module_binding, scope_of, static_string,
-        },
+        browser_security::{Member, identifier, is_test_file, key_name, static_string},
+        browser_security_scope::{ModuleBinding, module_binding_from, required_module},
         ecma_regex::EcmaRegex,
+        scope_manager::{ScopeIndex, VariableIndex},
+        variables::{
+            declarator_of, find_variable, is_undeclared, scope_of, writes, written_expression,
+        },
     },
     rule::{DefaultRuleConfig, Rule},
 };
@@ -70,7 +70,7 @@ impl Rule for NoUnsafeDompurifyConfig {
     }
 
     fn run_once(&self, ctx: &LintContext<'_>) {
-        if is_test_file(ctx) {
+        if is_test_file(ctx.file_path(), ctx.cwd()) {
             return;
         }
         for node in ctx.nodes().iter() {
@@ -81,7 +81,7 @@ impl Rule for NoUnsafeDompurifyConfig {
             {
                 continue;
             }
-            let scope = scope_of(ctx, node.id());
+            let scope = scope_of(node.id(), ctx);
             let Some(path) = purifier_path(ctx, callee, scope, &mut SmallVec::new()) else {
                 continue;
             };
@@ -101,7 +101,7 @@ impl Rule for NoUnsafeDompurifyConfig {
             };
             for property in &config.properties {
                 let ObjectPropertyKind::ObjectProperty(property) = property else { continue };
-                let Some(option) = object_key_name(&property.key) else { continue };
+                let Some(option) = key_name(&property.key) else { continue };
                 let value = property.value.without_parentheses();
                 if let Some(problem) = problem_with(&option, value, self.0.strict) {
                     ctx.diagnostic(
@@ -120,22 +120,20 @@ impl Rule for NoUnsafeDompurifyConfig {
 fn config_object<'a>(
     ctx: &LintContext<'a>,
     expression: &'a Expression<'a>,
-    scope: ScopeId,
+    scope: ScopeIndex,
 ) -> Option<&'a ObjectExpression<'a>> {
     let expression = expression.without_parentheses();
     if let Expression::ObjectExpression(object) = expression {
         return Some(object);
     }
     let name = identifier(expression)?.name.as_str();
-    let (variable, _) = find_declaring_scope(ctx, scope, name)?;
-    let definitions = variable.definitions(ctx);
-    let [Definition::Variable(declarator)] = definitions.as_slice() else { return None };
-    let Some(Expression::ObjectExpression(object)) =
-        declarator.init.as_ref().map(Expression::without_parentheses)
+    let variable = find_variable(name, scope, ctx)?;
+    let Expression::ObjectExpression(object) =
+        declarator_of(variable, ctx)?.init.as_ref()?.without_parentheses()
     else {
         return None;
     };
-    variable.writes(ctx).iter().all(|write| write.is_initializer).then_some(&**object)
+    writes(variable, ctx).all(|write| write.is_init).then_some(object)
 }
 
 type Path<'a> = Vec<Cow<'a, str>>;
@@ -145,11 +143,11 @@ type Path<'a> = Vec<Cow<'a, str>>;
 fn purifier_path<'a>(
     ctx: &LintContext<'a>,
     expression: &'a Expression<'a>,
-    scope: ScopeId,
-    seen: &mut SmallVec<SymbolId, 8>,
+    scope: ScopeIndex,
+    seen: &mut SmallVec<VariableIndex, 8>,
 ) -> Option<Path<'a>> {
     let expression = expression.without_parentheses();
-    if let Some(binding) = resolve_module_binding(ctx, expression, scope) {
+    if let Some(binding) = module_binding_from(expression, scope, ctx) {
         return module_path(binding);
     }
     match expression {
@@ -158,14 +156,14 @@ fn purifier_path<'a>(
         }
         Expression::ChainExpression(chain) => match &chain.expression {
             // `require?.("dompurify")` is still the module
-            ChainElement::CallExpression(call) => match require_binding(ctx, call, scope) {
-                Some(Some(binding)) => module_path(binding),
+            ChainElement::CallExpression(call) => match required_module(call) {
+                Some(binding) if is_undeclared("require", scope, ctx) => module_path(binding),
                 _ => instance(ctx, &call.callee, scope, seen),
             },
             ChainElement::TSNonNullExpression(wrapper) => {
                 purifier_path(ctx, &wrapper.expression, scope, seen)
             }
-            element => member_path(ctx, Member::of_chain_element(element)?, scope, seen),
+            element => member_path(ctx, Member::of_chain(element)?, scope, seen),
         },
         Expression::CallExpression(call) => instance(ctx, &call.callee, scope, seen),
         Expression::NewExpression(new) => instance(ctx, &new.callee, scope, seen),
@@ -185,17 +183,17 @@ fn module_path(binding: ModuleBinding<'_>) -> Option<Path<'_>> {
 fn instance<'a>(
     ctx: &LintContext<'a>,
     callee: &'a Expression<'a>,
-    scope: ScopeId,
-    seen: &mut SmallVec<SymbolId, 8>,
+    scope: ScopeIndex,
+    seen: &mut SmallVec<VariableIndex, 8>,
 ) -> Option<Path<'a>> {
-    purifier_path(ctx, callee, scope, seen).filter(|path| path.is_empty())
+    purifier_path(ctx, callee, scope, seen).filter(Vec::is_empty)
 }
 
 fn member_path<'a>(
     ctx: &LintContext<'a>,
     member: Member<'a>,
-    scope: ScopeId,
-    seen: &mut SmallVec<SymbolId, 8>,
+    scope: ScopeIndex,
+    seen: &mut SmallVec<VariableIndex, 8>,
 ) -> Option<Path<'a>> {
     let name = member.property_name();
     let mut path = purifier_path(ctx, member.object, scope, seen)?;
@@ -206,28 +204,26 @@ fn member_path<'a>(
 fn variable_path<'a>(
     ctx: &LintContext<'a>,
     name: &str,
-    scope: ScopeId,
-    seen: &mut SmallVec<SymbolId, 8>,
+    scope: ScopeIndex,
+    seen: &mut SmallVec<VariableIndex, 8>,
 ) -> Option<Path<'a>> {
-    let (variable, declaring) = find_declaring_scope(ctx, scope, name)?;
-    let symbol = variable.symbol()?;
-    let definitions = variable.definitions(ctx);
-    let [Definition::Variable(declarator)] = definitions.as_slice() else { return None };
-    if seen.contains(&symbol) {
+    let index = ctx.scope_manager().variable_by_name(scope, name)?;
+    let variable = &ctx.scope_manager().variables[index];
+    let declarator = declarator_of(variable, ctx)?;
+    if seen.contains(&index) {
         return None;
     }
-    seen.push(symbol);
-    let writes: SmallVec<_, 2> =
-        variable.writes(ctx).into_iter().filter(|write| !write.is_initializer).collect();
+    seen.push(index);
+    let writes: SmallVec<_, 2> = writes(variable, ctx).filter(|write| !write.is_init).collect();
     // Declared with a value and never written again, or declared empty and written once
     if writes.len() != usize::from(declarator.init.is_none()) {
         return None;
     }
     let source = match &declarator.init {
         Some(init) => init,
-        None => writes.first()?.expression?,
+        None => written_expression(writes.first()?, ctx)?,
     };
-    let mut base = purifier_path(ctx, source, declaring?, seen)?;
+    let mut base = purifier_path(ctx, source, variable.scope, seen)?;
     match &declarator.id {
         BindingPattern::BindingIdentifier(_) => Some(base),
         BindingPattern::ObjectPattern(pattern) => {
@@ -235,7 +231,7 @@ fn variable_path<'a>(
                 matches!(&property.value, BindingPattern::BindingIdentifier(value)
                     if value.name == name)
             })?;
-            base.push(object_key_name(&property.key)?);
+            base.push(key_name(&property.key)?);
             Some(base)
         }
         _ => None,

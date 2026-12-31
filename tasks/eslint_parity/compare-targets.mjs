@@ -12,25 +12,21 @@
  * so it prints counts and rule names only. Every difference is in `out/target-differences/`, which
  * git ignores.
  */
-import { execFileSync, spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, readFileSync, realpathSync, statSync, writeFileSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { existsSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
 import { availableParallelism } from "node:os";
 import { join, relative } from "node:path";
 import { parseArgs } from "node:util";
 import { Worker, isMainThread, parentPort, workerData } from "node:worker_threads";
-import { NEEDS_ESLINT_9 } from "./lint-original.mjs";
+import { NEEDS_ESLINT_9, realEnd } from "./lint-original.mjs";
 import { loadRules } from "./original-rules.mjs";
 import { PLUGIN_NAMES } from "./runner-case.mjs";
+import { filesOf, prefixOf } from "./target-files.mjs";
 
 const ROOT = import.meta.dirname;
 const RULES = join(ROOT, "../../crates/oxc_linter/src/eslint_parity/rules");
-/** ESLint needs minutes for one bundled file, and nobody lints those. */
-const LARGEST_FILE = 512 * 1024;
 /** Files per run. All reports of one run have to fit in a string. */
 const BATCH = 250;
-
-/** The name that a config gives the plugin. Disable comments in the code use it. */
-const prefixOf = (name) => name.replace(/\/eslint-plugin$/, "").replace("eslint-plugin-", "").replace(/-eslint-plugin$/, "");
 
 /** Rules that have a port here. A rule of upstream Oxlint is not meant to be equal. */
 async function portedRules(name, plugin) {
@@ -43,12 +39,8 @@ async function portedRules(name, plugin) {
   });
 }
 
-/** Source files that git tracks, without the ones that are too large. */
-function filesOf(folder) {
-  const all = execFileSync("git", ["-C", folder, "ls-files", "-z", "--cached", "--others", "--exclude-standard"], { encoding: "utf8", maxBuffer: 1 << 28 })
-    .split("\0").filter((file) => /\.[cm]?[jt]sx?$/.test(file)).map((file) => join(folder, file)).filter((file) => existsSync(file) && statSync(file).isFile());
-  return { files: all.filter((file) => statSync(file).size <= LARGEST_FILE), skipped: all.filter((file) => statSync(file).size > LARGEST_FILE).length };
-}
+/** ESLint does not know `oxlint-` comments. The runner changes them the same way, so both read one text. */
+const readTarget = (file) => readFileSync(file, "utf8").replace(/oxlint-(?=disable|enable)/g, "oxlint_");
 
 /** Lints a share of the files with the original. Runs in a worker thread. */
 async function runOriginalShare({ name, rules, options, files, folder, share, shares }) {
@@ -75,7 +67,7 @@ async function runOriginalShare({ name, rules, options, files, folder, share, sh
   const all = configFor(rules);
   const linter = new Linter({ cwd: folder });
   for (let index = share; index < files.length; index += shares) {
-    const text = readFileSync(files[index], "utf8");
+    const text = readTarget(files[index]);
     const lint = (config) => linter.verify(text, config, { filename: files[index] });
     const crashed = [];
     let messages;
@@ -102,7 +94,9 @@ async function runOriginalShare({ name, rules, options, files, folder, share, sh
         .filter(({ ruleId, message }) => ruleId && !message.startsWith("Definition for rule"))
         .map(({ ruleId, message, line, column, endLine, endColumn, fix, suggestions }) => ({
           rule: plugin ? ruleId.slice(prefix.length + 1) : ruleId,
-          message, line: Math.max(line, 1), column, endLine, endColumn,
+          // A Rust string cannot hold half an emoji, so the port writes its number
+          message: message.replace(/\p{Surrogate}/gu, (half) => `\\u${half.charCodeAt(0).toString(16)}`),
+          line: Math.max(line, 1), column, ...(endLine !== undefined && realEnd(text, { endLine, endColumn })),
           fix: fix ? edit(fix) : null,
           suggestions: (suggestions ?? []).map((suggestion) => edit(suggestion.fix, suggestion.desc)),
         })),
@@ -170,7 +164,7 @@ function subtract(from, other) {
 }
 
 function compareFile(file, folder, want, got) {
-  const source = readFileSync(file, "utf8");
+  const source = readTarget(file);
   const bytes = Buffer.from(source);
   const isAscii = bytes.length === source.length;
   // The Rust side counts bytes, ESLint counts UTF-16 units
@@ -211,6 +205,9 @@ async function main() {
     const runs = packages.flatMap((entry) => Array.from({ length: Math.ceil(files.length / BATCH) }, (_, batch) => ({ ...entry, batch: files.slice(batch * BATCH, (batch + 1) * BATCH) })));
     for (const { name, plugin, rules, batch } of runs) {
       const [want, got] = [await runOriginal(name, rules, options, batch, folder), runPort(plugin, rules, options, batch, folder)];
+      // An old binary does not know a new rule and then lints nothing, which looks like a parse error
+      const refused = got.find(({ config }) => config);
+      if (refused) throw new Error(`Oxlint refuses the config of ${name}, build \`eslint_parity_files\` again: ${refused.config}`);
       batch.forEach((file, index) => {
         if (got[index].panic !== undefined) {
           row.differences++;

@@ -7,13 +7,18 @@ use oxc_ast::{AstKind, ast::*};
 use oxc_diagnostics::OxcDiagnostic;
 use oxc_macros::declare_oxc_lint;
 use oxc_span::{GetSpan, Span};
-use oxc_syntax::{node::NodeId, symbol::SymbolId};
+use oxc_syntax::node::NodeId;
 
 use crate::{
     context::LintContext,
-    eslint_parity::utils::browser_security_a::{
-        Member, MemberKey, es_parent, identifier, is_anchored_regexp_test, is_test_file,
-        object_key_name, resolve_initializer, static_string, variable_of,
+    eslint_parity::utils::{
+        browser_security::{
+            Member, MemberKey, es_parent, identifier, is_test_file, key_name, static_string,
+        },
+        browser_security_scope::resolve_initializer,
+        browser_security_urls::is_anchored_regexp_test,
+        scope_manager::VariableIndex,
+        variables::declared_variable,
     },
     rule::{DefaultRuleConfig, Rule},
 };
@@ -80,7 +85,7 @@ impl Rule for RequirePostmessageOriginCheck {
     }
 
     fn run_once(&self, ctx: &LintContext<'_>) {
-        if self.0.allow_in_tests && is_test_file(ctx) {
+        if self.0.allow_in_tests && is_test_file(ctx.file_path(), ctx.cwd()) {
             return;
         }
         let mut file = File::default();
@@ -116,7 +121,7 @@ impl Rule for RequirePostmessageOriginCheck {
 struct Unverified {
     handler: Span,
     receiver: Option<String>,
-    binding: Option<SymbolId>,
+    binding: Option<VariableIndex>,
 }
 
 /// What one file says about its listeners. It is judged once the whole file was seen.
@@ -125,7 +130,7 @@ struct File {
     unverified: Vec<Unverified>,
     /// Keys of receivers that are no window, such as a `WebSocket`.
     non_window: FxHashSet<String>,
-    service_worker_scopes: FxHashSet<SymbolId>,
+    service_worker_scopes: FxHashSet<VariableIndex>,
     /// Calls that test `event.origin` against an exact pattern or a list.
     origin_tests: Vec<Span>,
 }
@@ -141,7 +146,7 @@ impl File {
 
     fn constructed<'a>(&mut self, ctx: &LintContext<'a>, node_id: NodeId, new: &NewExpression<'a>) {
         let Expression::Identifier(callee) = new.callee.without_parentheses() else { return };
-        let key = match es_parent(ctx, node_id).kind() {
+        let key = match es_parent(node_id, ctx).kind() {
             AstKind::VariableDeclarator(declarator) => match &declarator.id {
                 BindingPattern::BindingIdentifier(name) => Some(name.name.to_string()),
                 _ => None,
@@ -172,7 +177,7 @@ impl File {
             && argument(0)
                 .and_then(Member::of)
                 .is_some_and(|read| read.is_named_one_of(&["origin"]))
-            && (is_anchored_regexp_test(ctx, call)
+            && (is_anchored_regexp_test(call, ctx)
                 || member.is_some_and(|callee| {
                     callee.is_named_one_of(&["includes", "has"])
                         && is_membership_receiver(ctx, callee.object)
@@ -188,7 +193,8 @@ impl File {
                 return;
             }
             let key = global_aware_key(ctx, callee.object);
-            let binding = identifier(callee.object).and_then(|object| declared_symbol(ctx, object));
+            let binding =
+                identifier(callee.object).and_then(|object| declared_variable(object, ctx));
             if event.is_some_and(is_service_worker_event) {
                 if key.as_deref() == Some(GLOBAL_KEY) {
                     self.non_window.insert(GLOBAL_KEY.to_string());
@@ -245,7 +251,7 @@ impl File {
         ctx: &LintContext<'_>,
         handler: &Expression<'_>,
         receiver: Option<String>,
-        binding: Option<SymbolId>,
+        binding: Option<VariableIndex>,
     ) {
         if matches!(
             handler,
@@ -301,7 +307,7 @@ fn is_never_a_window<'a>(ctx: &LintContext<'a>, receiver: &'a Expression<'a>) ->
     let is_service_worker = Member::of(receiver).is_some_and(|member| {
         member.is_named_one_of(&["serviceWorker"])
             && identifier(member.object).is_some_and(|object| {
-                object.name == "navigator" && declared_symbol(ctx, object).is_none()
+                object.name == "navigator" && declared_variable(object, ctx).is_none()
             })
     });
     is_service_worker
@@ -309,19 +315,9 @@ fn is_never_a_window<'a>(ctx: &LintContext<'a>, receiver: &'a Expression<'a>) ->
             if identifier(&new.callee).is_some_and(|callee| is_non_window_type(&callee.name)))
 }
 
-/// The variable behind a name, unless it is a global that no code declares.
-fn declared_symbol(
-    ctx: &LintContext<'_>,
-    identifier: &IdentifierReference<'_>,
-) -> Option<SymbolId> {
-    variable_of(ctx, identifier)
-        .filter(|variable| !variable.definitions(ctx).is_empty())
-        .and_then(|variable| variable.symbol())
-}
-
 fn aliases_window<'a>(ctx: &LintContext<'a>, expression: &'a Expression<'a>) -> bool {
     identifier(expression)
-        .and_then(|name| resolve_initializer(ctx, name))
+        .and_then(|name| resolve_initializer(name, ctx))
         .and_then(identifier)
         .is_some_and(|init| init.name == "window")
 }
@@ -343,7 +339,7 @@ fn global_aware_key<'a>(ctx: &LintContext<'a>, expression: &'a Expression<'a>) -
     match expression.without_parentheses() {
         Expression::Identifier(name) => Some(
             if matches!(name.name.as_str(), "self" | "globalThis")
-                && declared_symbol(ctx, name).is_none()
+                && declared_variable(name, ctx).is_none()
             {
                 GLOBAL_KEY.to_string()
             } else {
@@ -360,14 +356,14 @@ fn is_membership_receiver<'a>(ctx: &LintContext<'a>, receiver: &'a Expression<'a
         return false;
     }
     identifier(receiver)
-        .is_none_or(|name| resolve_initializer(ctx, name).and_then(static_string).is_none())
+        .is_none_or(|name| resolve_initializer(name, ctx).and_then(static_string).is_none())
 }
 
 fn field_key(property: &PropertyDefinition<'_>) -> Option<String> {
     if let PropertyKey::PrivateIdentifier(name) = &property.key {
         return Some(format!("this.#{}", name.name));
     }
-    object_key_name(&property.key).map(|name| format!("this.{name}"))
+    key_name(&property.key).map(|name| format!("this.{name}"))
 }
 
 /// The name of a type annotation that is a plain reference.

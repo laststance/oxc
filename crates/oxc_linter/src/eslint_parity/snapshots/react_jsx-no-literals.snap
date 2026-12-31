@@ -1,0 +1,238 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+4:30-4:35 Strings not allowed in JSX files: "'foo'"
+4:37-4:41 Strings not allowed in JSX files: "asdf"
+1:11-1:16 Strings not allowed in JSX files: "'foo'"
+1:19-1:24 Strings not allowed in JSX files: "`bar`"
+2:13-2:18 Strings not allowed in JSX files: "'foo'" in T
+1:11-1:16 Strings not allowed in JSX files: "`foo`"
+1:19-1:24 Strings not allowed in JSX files: "'bar'"
+3:22-3:27 Missing JSX expression container around literal string: "hello"
+4:14-4:25 Invalid prop value: "foo2="bar2"" in T
+3:16-3:19 Missing JSX expression container around literal string: "foo"
+4:14-4:17 Missing JSX expression container around literal string: "bar" in T
+2:12-2:15 Missing JSX expression container around literal string: "foo" in T
+6:27-8:17 Missing JSX expression container around literal string: "test"
+3:16-3:26 Invalid prop value: "foo1="bar""
+2:14-2:24 Invalid prop value: "bar="test""
+3:12-3:18 Strings not allowed in JSX files: "'Test'"
+3:14-3:17 Missing JSX expression container around literal string: "foo" in T
+4:14-4:17 Missing JSX expression container around literal string: "bar" in U
+4:14-4:17 Missing JSX expression container around literal string: "foo" in T
+6:14-6:17 Missing JSX expression container around literal string: "baz" in T
+5:20-9:15 Missing JSX expression container around literal string: "asdjfl
+                test
+                foo"
+2:14-2:24 Invalid prop value: "bar="test""
+3:12-3:18 Strings not allowed in JSX files: "'Test'"
+2:21-2:24 Missing JSX expression container around literal string: "bar"
+4:14-4:17 Missing JSX expression container around literal string: "foo" in T
+6:14-6:17 Missing JSX expression container around literal string: "baz" in T
+3:17-3:22 Strings not allowed in JSX files: "'foo'"
+3:16-3:19 Missing JSX expression container around literal string: "foo"
+4:15-4:20 Strings not allowed in JSX files: "'bar'" in T
+4:27-4:32 Strings not allowed in JSX files: "'baz'" in T
+2:21-2:24 Missing JSX expression container around literal string: "bar"
+4:14-4:17 Missing JSX expression container around literal string: "foo" in T
+3:17-3:22 Strings not allowed in JSX files: "'foo'"
+4:27-4:32 Strings not allowed in JSX files: "'foo'"
+1:6-1:9 Strings not allowed in attributes: ""x""
+1:18-1:23 Missing JSX expression container around literal string: "text"
+3:22-3:31 Strings not allowed in attributes: ""foo bar""
+3:32-3:39 Missing JSX expression container around literal string: "baz bob"
+4:30-4:35 Strings not allowed in JSX files: "'foo'"
+4:37-4:41 Strings not allowed in JSX files: "asdf"
+4:19-4:25 Strings not allowed in attributes: ""bar2"" in T
+1:11-1:16 Strings not allowed in JSX files: "'foo'"
+1:19-1:24 Strings not allowed in JSX files: "`bar`"
+3:16-3:19 Missing JSX expression container around literal string: "foo"
+4:15-4:20 Strings not allowed in JSX files: "'bar'" in T
+3:16-3:19 Missing JSX expression container around literal string: "foo"
+4:14-4:17 Missing JSX expression container around literal string: "bar" in T
+3:16-3:26 Invalid prop value: "foo1="bar""
+4:30-4:40 Invalid prop value: "foo3="bar""
+3:17-3:22 Strings not allowed in JSX files: "'foo'"
+3:16-3:19 Missing JSX expression container around literal string: "foo"
+4:15-4:20 Strings not allowed in JSX files: "'bar'" in T
+2:18-2:21 Missing JSX expression container around literal string: "foo" in U
+5:20-9:15 Missing JSX expression container around literal string: "asdjfl
+                test
+                foo"
+2:12-2:15 Missing JSX expression container around literal string: "foo" in T
+3:17-3:22 Strings not allowed in JSX files: "'foo'"
+2:14-2:24 Invalid prop value: "bar="test""
+3:12-3:18 Strings not allowed in JSX files: "'Test'"
+4:26-4:30 Missing JSX expression container around literal string: "test"
+4:23-4:27 Missing JSX expression container around literal string: "test"
+1:11-1:16 Strings not allowed in JSX files: "`foo`"
+1:19-1:24 Strings not allowed in JSX files: "`bar`"
+5:20-7:15 Missing JSX expression container around literal string: "asdjfl"
+1:11-1:16 Strings not allowed in JSX files: "`foo`"
+1:19-1:24 Strings not allowed in JSX files: "`bar`"
+4:14-4:17 Missing JSX expression container around literal string: "foo" in T
+6:14-6:17 Missing JSX expression container around literal string: "baz" in T
+4:31-4:35 Missing JSX expression container around literal string: "test"
+3:14-3:17 Missing JSX expression container around literal string: "foo" in T
+2:18-2:21 Missing JSX expression container around literal string: "foo" in U
+3:17-3:22 Strings not allowed in JSX files: "'foo'"
+1:42-1:49 Missing JSX expression container around literal string: "baz bob"
+4:23-4:27 Missing JSX expression container around literal string: "test"
+1:11-1:19 Strings not allowed in JSX files: "`${baz}`"
+4:19-4:25 Strings not allowed in attributes: ""bar2"" in T
+3:12-3:18 Strings not allowed in JSX files: "`Test`"
+3:16-3:26 Invalid prop value: "foo1="bar""
+3:16-3:19 Missing JSX expression container around literal string: "foo"
+4:15-4:20 Strings not allowed in JSX files: "'bar'" in T
+3:22-3:31 Strings not allowed in attributes: ""foo bar""
+3:32-3:39 Missing JSX expression container around literal string: "baz bob"
+1:50-1:59 Strings not allowed in attributes: ""foo bar""
+2:12-2:16 Missing JSX expression container around literal string: "foo" in T
+2:18-2:21 Missing JSX expression container around literal string: "foo" in U
+1:11-1:16 Strings not allowed in JSX files: "'foo'"
+1:19-1:24 Strings not allowed in JSX files: "`bar`"
+3:16-3:26 Invalid prop value: "foo1="bar""
+4:30-4:40 Invalid prop value: "foo3="bar""
+5:20-7:15 Missing JSX expression container around literal string: "asdjfl"
+2:12-2:16 Missing JSX expression container around literal string: "foo" in T
+1:11-1:19 Strings not allowed in JSX files: "`${baz}`"
+3:17-3:22 Strings not allowed in JSX files: "'foo'"
+4:27-4:32 Strings not allowed in JSX files: "'foo'"
+3:21-3:27 Strings not allowed in attributes: ""bar1""
+2:18-2:31 Strings not allowed in attributes: "'blank image'"
+4:30-4:35 Strings not allowed in JSX files: "'foo'"
+4:37-4:41 Strings not allowed in JSX files: "asdf"
+2:14-2:24 Invalid prop value: "bar="test""
+2:25-4:9 Strings not allowed in JSX files: "Test"
+3:16-3:26 Invalid prop value: "foo1="bar""
+1:11-1:17 Strings not allowed in JSX files: "`Test`"
+4:19-4:25 Strings not allowed in attributes: ""bar2"" in T
+3:21-3:27 Strings not allowed in attributes: ""bar1""
+3:14-3:17 Missing JSX expression container around literal string: "foo" in T
+4:19-4:25 Strings not allowed in attributes: ""bar2"" in T
+4:36-4:42 Strings not allowed in attributes: ""bar3"" in T
+3:16-3:26 Invalid prop value: "foo1="bar""
+4:30-4:40 Invalid prop value: "foo3="bar""
+1:42-1:49 Missing JSX expression container around literal string: "baz bob"
+3:16-3:19 Missing JSX expression container around literal string: "foo"
+4:15-4:20 Strings not allowed in JSX files: "'bar'" in T
+1:11-1:16 Strings not allowed in JSX files: "'bar'"
+4:19-4:25 Strings not allowed in attributes: ""bar2"" in T
+3:21-3:24 Missing JSX expression container around literal string: "foo"
+3:12-3:18 Strings not allowed in JSX files: "`Test`"
+1:59-1:64 Invalid prop value: "b="x"" in T
+1:65-1:66 Strings not allowed in JSX files: "a" in T
+1:83-1:84 Missing JSX expression container around literal string: "c"
+1:104-1:105 Strings not allowed in JSX files: "d" in T
+4:31-4:35 Missing JSX expression container around literal string: "test"
+1:50-1:59 Strings not allowed in attributes: ""foo bar""
+4:53-4:57 Missing JSX expression container around literal string: "test"
+4:14-4:17 Missing JSX expression container around literal string: "foo" in T
+3:17-3:22 Strings not allowed in JSX files: "'foo'"
+3:22-3:27 Missing JSX expression container around literal string: "hello"
+1:6-1:9 Strings not allowed in attributes: ""x"" in T
+1:10-1:11 Missing JSX expression container around literal string: "a" in T
+1:17-1:20 Strings not allowed in JSX files: "'y'"
+1:23-1:26 Strings not allowed in JSX files: "'d'"
+3:14-3:17 Missing JSX expression container around literal string: "foo" in T
+4:14-4:17 Missing JSX expression container around literal string: "bar" in U
+1:11-1:24 Strings not allowed in JSX files: "`Test ${baz}`"
+3:17-3:22 Strings not allowed in JSX files: "'foo'"
+2:13-2:18 Strings not allowed in JSX files: "'foo'" in T
+4:26-4:30 Missing JSX expression container around literal string: "test"
+1:11-1:16 Strings not allowed in JSX files: "`foo`"
+1:19-1:24 Strings not allowed in JSX files: "`bar`"
+3:17-3:22 Strings not allowed in JSX files: "'foo'"
+2:14-2:24 Invalid prop value: "bar="test""
+3:12-3:18 Strings not allowed in JSX files: "'Test'"
+2:18-2:31 Strings not allowed in attributes: "'blank image'"
+3:17-3:22 Strings not allowed in JSX files: "'foo'"
+4:31-4:35 Missing JSX expression container around literal string: "test"
+3:22-3:27 Missing JSX expression container around literal string: "hello"
+5:20-7:15 Missing JSX expression container around literal string: "asdjfl"
+4:19-4:25 Strings not allowed in attributes: ""bar2"" in T
+4:36-4:42 Strings not allowed in attributes: ""bar3"" in T
+5:20-9:15 Missing JSX expression container around literal string: "asdjfl
+                test
+                foo"
+2:18-2:31 Strings not allowed in attributes: "'blank image'"
+3:21-3:24 Missing JSX expression container around literal string: "foo"
+3:16-3:19 Missing JSX expression container around literal string: "foo"
+1:11-1:16 Strings not allowed in JSX files: "'bar'"
+4:14-4:25 Invalid prop value: "foo2="bar2"" in T
+4:14-4:17 Missing JSX expression container around literal string: "foo" in T
+4:23-4:27 Missing JSX expression container around literal string: "test"
+1:11-1:19 Strings not allowed in JSX files: "`${baz}`"
+2:14-2:24 Invalid prop value: "bar="test""
+3:12-3:18 Strings not allowed in JSX files: "'Test'"
+6:27-8:17 Missing JSX expression container around literal string: "test"
+3:16-3:19 Missing JSX expression container around literal string: "foo"
+4:15-4:20 Strings not allowed in JSX files: "'bar'" in T
+4:27-4:32 Strings not allowed in JSX files: "'baz'" in T
+2:14-2:24 Invalid prop value: "bar="test""
+2:25-4:9 Strings not allowed in JSX files: "Test"
+2:14-2:17 Missing JSX expression container around literal string: "foo"
+4:19-4:25 Strings not allowed in attributes: ""bar2"" in T
+2:12-2:16 Missing JSX expression container around literal string: "foo" in T
+4:14-4:25 Invalid prop value: "foo2="bar2"" in T
+6:27-8:17 Missing JSX expression container around literal string: "test"
+3:14-3:17 Missing JSX expression container around literal string: "foo" in T
+4:26-4:30 Missing JSX expression container around literal string: "test"
+2:14-2:17 Missing JSX expression container around literal string: "foo"
+3:16-3:19 Missing JSX expression container around literal string: "foo"
+4:15-4:20 Strings not allowed in JSX files: "'bar'" in T
+1:42-1:49 Missing JSX expression container around literal string: "baz bob"
+3:16-3:19 Missing JSX expression container around literal string: "foo"
+4:15-4:20 Strings not allowed in JSX files: "'bar'" in T
+3:12-3:18 Strings not allowed in JSX files: "`Test`"
+2:14-2:24 Invalid prop value: "bar="test""
+2:25-4:9 Strings not allowed in JSX files: "Test"
+2:13-2:18 Strings not allowed in JSX files: "'foo'" in T
+4:53-4:57 Missing JSX expression container around literal string: "test"
+3:17-3:22 Strings not allowed in JSX files: "'foo'"
+4:27-4:32 Strings not allowed in JSX files: "'foo'"
+2:12-2:15 Missing JSX expression container around literal string: "foo" in T
+2:21-2:24 Missing JSX expression container around literal string: "bar"
+3:16-3:26 Invalid prop value: "foo1="bar""
+3:21-3:24 Missing JSX expression container around literal string: "foo"
+3:16-3:26 Invalid prop value: "foo1="bar""
+3:16-3:26 Invalid prop value: "foo1="bar""
+3:22-3:31 Strings not allowed in attributes: ""foo bar""
+3:32-3:39 Missing JSX expression container around literal string: "baz bob"
+1:11-1:17 Strings not allowed in JSX files: "`Test`"
+1:11-1:24 Strings not allowed in JSX files: "`Test ${baz}`"
+1:50-1:59 Strings not allowed in attributes: ""foo bar""
+3:21-3:27 Strings not allowed in attributes: ""bar1""
+1:11-1:16 Strings not allowed in JSX files: "'bar'"
+3:16-3:19 Missing JSX expression container around literal string: "foo"
+2:14-2:24 Invalid prop value: "bar="test""
+3:12-3:18 Strings not allowed in JSX files: "'Test'"
+4:53-4:57 Missing JSX expression container around literal string: "test"
+4:19-4:25 Strings not allowed in attributes: ""bar2"" in T
+4:36-4:42 Strings not allowed in attributes: ""bar3"" in T
+1:4-1:9 Invalid prop value: "b="x""
+1:13-1:16 Strings not allowed in JSX files: "'y'"
+1:21-1:24 Strings not allowed in JSX files: ""z""
+1:27-1:30 Strings not allowed in JSX files: "'w'"
+1:35-1:38 Strings not allowed in JSX files: "`t`"
+1:46-1:51 Strings not allowed in JSX files: "text"
+1:52-1:55 Strings not allowed in JSX files: "'s'"
+1:58-1:61 Strings not allowed in JSX files: "`u`"
+1:64-1:67 Strings not allowed in JSX files: "'p'"
+1:11-1:17 Strings not allowed in JSX files: "`Test`"
+2:14-2:17 Missing JSX expression container around literal string: "foo"
+3:16-3:19 Missing JSX expression container around literal string: "foo"
+1:11-1:16 Strings not allowed in JSX files: "`foo`"
+1:19-1:24 Strings not allowed in JSX files: "'bar'"
+1:11-1:24 Strings not allowed in JSX files: "`Test ${baz}`"
+3:16-3:19 Missing JSX expression container around literal string: "foo"
+4:14-4:17 Missing JSX expression container around literal string: "bar" in T
+3:14-3:17 Missing JSX expression container around literal string: "foo" in T
+4:14-4:17 Missing JSX expression container around literal string: "bar" in U
+3:16-3:19 Missing JSX expression container around literal string: "foo"
+4:15-4:20 Strings not allowed in JSX files: "'bar'" in T
+4:27-4:32 Strings not allowed in JSX files: "'baz'" in T
+3:17-3:22 Strings not allowed in JSX files: "'foo'"
+1:11-1:16 Strings not allowed in JSX files: "`foo`"
+1:19-1:24 Strings not allowed in JSX files: "'bar'"
+4:19-4:25 Strings not allowed in attributes: ""bar2"" in T

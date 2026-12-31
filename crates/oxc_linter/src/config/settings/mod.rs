@@ -129,7 +129,15 @@ impl OxlintSettings {
             S::Error::custom("Expected built-in settings to serialize as an object")
         })?;
         // Keep normalized built-in values while retaining custom keys at every object level.
-        deep_merge(builtin, json).serialize(serializer)
+        let mut merged = deep_merge(builtin, json);
+        // With `eslintParity`, a version that only ESLint understands is in the raw settings alone
+        if self.react.version.is_none()
+            && let Some(version) = json.get("react").and_then(|react| react.get("version"))
+            && let Some(react) = merged.get_mut("react").and_then(serde_json::Value::as_object_mut)
+        {
+            react.insert("version".to_string(), version.clone());
+        }
+        merged.serialize(serializer)
     }
 
     // Note: We don't merge settings in overrides at present.

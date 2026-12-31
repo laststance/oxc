@@ -1,0 +1,30 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+1:1-1:7 Headings must have content and the content must be accessible by a screen reader.
+1:1-1:5 Headings must have content and the content must be accessible by a screen reader.
+1:1-1:5 Headings must have content and the content must be accessible by a screen reader.
+1:1-1:10 Headings must have content and the content must be accessible by a screen reader.
+1:1-1:5 Headings must have content and the content must be accessible by a screen reader.
+1:1-1:7 Headings must have content and the content must be accessible by a screen reader.
+1:1-1:7 Headings must have content and the content must be accessible by a screen reader.
+1:1-1:5 Headings must have content and the content must be accessible by a screen reader.
+1:1-1:5 Headings must have content and the content must be accessible by a screen reader.
+1:1-1:5 Headings must have content and the content must be accessible by a screen reader.
+1:1-1:12 Headings must have content and the content must be accessible by a screen reader.
+1:1-1:12 Headings must have content and the content must be accessible by a screen reader.
+1:1-1:12 Headings must have content and the content must be accessible by a screen reader.
+1:1-1:10 Headings must have content and the content must be accessible by a screen reader.
+1:1-1:10 Headings must have content and the content must be accessible by a screen reader.
+1:1-1:10 Headings must have content and the content must be accessible by a screen reader.
+1:1-1:5 Headings must have content and the content must be accessible by a screen reader.
+1:1-1:12 Headings must have content and the content must be accessible by a screen reader.
+1:1-1:10 Headings must have content and the content must be accessible by a screen reader.
+1:1-1:5 Headings must have content and the content must be accessible by a screen reader.
+1:1-1:12 Headings must have content and the content must be accessible by a screen reader.
+1:1-1:12 Headings must have content and the content must be accessible by a screen reader.
+1:1-1:5 Headings must have content and the content must be accessible by a screen reader.
+1:1-1:10 Headings must have content and the content must be accessible by a screen reader.
+1:1-1:5 Headings must have content and the content must be accessible by a screen reader.
+1:1-1:5 Headings must have content and the content must be accessible by a screen reader.
+1:1-1:5 Headings must have content and the content must be accessible by a screen reader.

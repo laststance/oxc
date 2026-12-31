@@ -1,0 +1,61 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+1:20-1:30 Restricted path exceptions must be glob patterns when `from` contains glob patterns
+1:20-1:30 Unexpected path "../two/a" imported in restricted zone. Custom message
+1:15-1:31 Unexpected path "../server/b.js" imported in restricted zone.
+1:15-1:31 Unexpected path "../server/b.js" imported in restricted zone.
+1:20-1:33 Unexpected path "../server/b" imported in restricted zone.
+1:15-1:28 Unexpected path "../client/a" imported in restricted zone.
+2:15-2:20 Unexpected path "./c" imported in restricted zone.
+1:20-1:30 Unexpected path "../two/a" imported in restricted zone.
+1:15-1:31 Unexpected path "../server/b.js" imported in restricted zone.
+1:15-1:35 Unexpected path "../server/one/b.js" imported in restricted zone.
+2:15-2:35 Unexpected path "../server/two/a.js" imported in restricted zone.
+1:19-1:35 Unexpected path "../server/b.js" imported in restricted zone.
+1:15-1:31 Unexpected path "../server/b.js" imported in restricted zone.
+1:15-1:31 Unexpected path "../server/b.js" imported in restricted zone.
+1:15-1:31 Unexpected path "../server/b.js" imported in restricted zone.
+1:15-1:31 Unexpected path "../server/b.js" imported in restricted zone.
+1:15-1:31 Unexpected path "../server/b.js" imported in restricted zone.
+1:15-1:28 Restricted path exceptions must be descendants of the configured `from` path for that zone.
+1:15-1:28 Unexpected path "../two/a.js" imported in restricted zone.
+1:15-1:35 Unexpected path "../server/one/b.js" imported in restricted zone.
+2:15-2:35 Unexpected path "../server/two/a.js" imported in restricted zone.
+1:20-1:33 Unexpected path "../client/a" imported in restricted zone.
+2:20-2:28 Unexpected path "./c.ts" imported in restricted zone.
+1:15-1:28 Unexpected path "../server/b" imported in restricted zone. No.
+1:164-1:177 Unexpected path "../server/b" imported in restricted zone. No.
+1:187-1:200 Unexpected path "../server/b" imported in restricted zone. No.
+1:15-1:31 Unexpected path "../server/b.js" imported in restricted zone.
+1:15-1:28 Unexpected path "../two/a.js" imported in restricted zone.
+1:15-1:28 Restricted path exceptions must be descendants of the configured `from` path for that zone.
+1:94-1:111 Restricted path exceptions must be descendants of the configured `from` path for that zone.
+1:164-1:177 Restricted path exceptions must be descendants of the configured `from` path for that zone.
+1:187-1:200 Restricted path exceptions must be descendants of the configured `from` path for that zone.
+1:20-1:30 Unexpected path "../two/a" imported in restricted zone.
+1:15-1:28 Unexpected path "../server/b" imported in restricted zone.
+1:94-1:111 Unexpected path "../server/one/a" imported in restricted zone.
+1:164-1:177 Unexpected path "../server/b" imported in restricted zone.
+1:187-1:200 Unexpected path "../server/b" imported in restricted zone.
+1:20-1:33 Unexpected path "../server/b" imported in restricted zone.
+1:15-1:28 Unexpected path "../two/a.js" imported in restricted zone. Custom message
+1:15-1:28 Restricted path exceptions must be glob patterns when `from` contains glob patterns
+1:15-1:28 Unexpected path "../server/b" imported in restricted zone.
+1:94-1:111 Unexpected path "../server/one/a" imported in restricted zone.
+1:164-1:177 Unexpected path "../server/b" imported in restricted zone.
+1:187-1:200 Unexpected path "../server/b" imported in restricted zone.
+1:15-1:28 Unexpected path "../server/b" imported in restricted zone.
+1:94-1:111 Unexpected path "../server/one/a" imported in restricted zone.
+1:164-1:177 Unexpected path "../server/b" imported in restricted zone.
+1:187-1:200 Unexpected path "../server/b" imported in restricted zone.
+1:15-1:28 Restricted path exceptions must be glob patterns when `from` contains glob patterns
+1:15-1:35 Restricted path `from` must contain either only glob patterns or none
+1:15-1:28 Unexpected path "../server/b" imported in restricted zone.
+1:44-1:57 Unexpected path "../client/a" imported in restricted zone.
+1:73-1:78 Unexpected path "./a" imported in restricted zone.
+1:94-1:111 Unexpected path "../server/one/a" imported in restricted zone.
+1:164-1:177 Unexpected path "../server/b" imported in restricted zone.
+1:187-1:200 Unexpected path "../server/b" imported in restricted zone.
+1:20-1:30 Restricted path exceptions must be descendants of the configured `from` path for that zone.
+1:20-1:33 Unexpected path "../server/b" imported in restricted zone.

@@ -1,0 +1,138 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+3:21-3:34 The component is created during render here.
+4:13-4:20 Cannot create components during render. Components created during render will reset their state each time they are created. Declare components outside of render.
+3:14-3:31 The component is created during render here.
+4:11-4:12 Cannot create components during render. Components created during render will reset their state each time they are created. Declare components outside of render.
+2:13-2:26 The component is created during render here.
+3:25-3:26 Cannot create components during render. Components created during render will reset their state each time they are created. Declare components outside of render.
+2:28-2:41 The component is created during render here.
+3:11-3:17 Cannot create components during render. Components created during render will reset their state each time they are created. Declare components outside of render.
+1:73-1:84 The component is created during render here.
+1:112-1:113 Cannot create components during render. Components created during render will reset their state each time they are created. Declare components outside of render.
+1:117-1:118 Cannot create components during render. Components created during render will reset their state each time they are created. Declare components outside of render.
+2:34-2:47 The component is created during render here.
+3:11-3:12 Cannot create components during render. Components created during render will reset their state each time they are created. Declare components outside of render.
+2:26-4:5 The component is created during render here.
+6:11-6:25 Cannot create components during render. Components created during render will reset their state each time they are created. Declare components outside of render.
+2:35-2:48 The component is created during render here.
+3:11-3:17 Cannot create components during render. Components created during render will reset their state each time they are created. Declare components outside of render.
+2:13-2:30 The component is created during render here.
+4:11-4:12 Cannot create components during render. Components created during render will reset their state each time they are created. Declare components outside of render.
+3:20-3:33 The component is created during render here.
+4:13-4:19 Cannot create components during render. Components created during render will reset their state each time they are created. Declare components outside of render.
+2:15-2:28 The component is created during render here.
+4:11-4:17 Cannot create components during render. Components created during render will reset their state each time they are created. Declare components outside of render.
+2:21-2:43 The component is created during render here.
+3:11-3:20 Cannot create components during render. Components created during render will reset their state each time they are created. Declare components outside of render.
+2:19-2:32 The component is created during render here.
+4:11-4:19 Cannot create components during render. Components created during render will reset their state each time they are created. Declare components outside of render.
+2:23-2:36 The component is created during render here.
+3:11-3:12 Cannot create components during render. Components created during render will reset their state each time they are created. Declare components outside of render.
+2:23-2:51 The component is created during render here.
+3:11-3:17 Cannot create components during render. Components created during render will reset their state each time they are created. Declare components outside of render.
+2:3-4:4 The component is created during render here.
+5:11-5:20 Cannot create components during render. Components created during render will reset their state each time they are created. Declare components outside of render.
+3:13-3:26 The component is created during render here.
+5:11-5:12 Cannot create components during render. Components created during render will reset their state each time they are created. Declare components outside of render.
+2:21-2:38 The component is created during render here.
+3:11-3:20 Cannot create components during render. Components created during render will reset their state each time they are created. Declare components outside of render.
+1:78-1:101 The component is created during render here.
+1:113-1:122 The component is created during render here.
+1:139-1:140 Cannot create components during render. Components created during render will reset their state each time they are created. Declare components outside of render.
+1:144-1:145 Cannot create components during render. Components created during render will reset their state each time they are created. Declare components outside of render.
+2:13-2:24 The component is created during render here.
+3:11-3:12 Cannot create components during render. Components created during render will reset their state each time they are created. Declare components outside of render.
+2:34-2:51 The component is created during render here.
+3:11-3:19 Cannot create components during render. Components created during render will reset their state each time they are created. Declare components outside of render.
+1:21-1:51 The component is created during render here.
+1:52-1:86 The component is created during render here.
+1:149-1:150 Cannot create components during render. Components created during render will reset their state each time they are created. Declare components outside of render.
+1:154-1:155 Cannot create components during render. Components created during render will reset their state each time they are created. Declare components outside of render.
+2:26-5:4 The component is created during render here.
+7:11-7:25 Cannot create components during render. Components created during render will reset their state each time they are created. Declare components outside of render.
+3:7-3:35 The component is created during render here.
+6:11-6:20 Cannot create components during render. Components created during render will reset their state each time they are created. Declare components outside of render.
+2:28-2:41 The component is created during render here.
+3:11-3:24 Cannot create components during render. Components created during render will reset their state each time they are created. Declare components outside of render.
+1:26-1:37 The component is created during render here.
+1:50-1:58 The component is created during render here.
+1:84-1:95 The component is created during render here.
+1:124-1:135 The component is created during render here.
+1:212-1:213 Cannot create components during render. Components created during render will reset their state each time they are created. Declare components outside of render.
+1:217-1:218 Cannot create components during render. Components created during render will reset their state each time they are created. Declare components outside of render.
+1:222-1:223 Cannot create components during render. Components created during render will reset their state each time they are created. Declare components outside of render.
+1:227-1:228 Cannot create components during render. Components created during render will reset their state each time they are created. Declare components outside of render.
+1:232-1:233 Cannot create components during render. Components created during render will reset their state each time they are created. Declare components outside of render.
+1:237-1:238 Cannot create components during render. Components created during render will reset their state each time they are created. Declare components outside of render.
+1:242-1:243 Cannot create components during render. Components created during render will reset their state each time they are created. Declare components outside of render.
+1:247-1:248 Cannot create components during render. Components created during render will reset their state each time they are created. Declare components outside of render.
+2:29-2:42 The component is created during render here.
+3:11-3:22 Cannot create components during render. Components created during render will reset their state each time they are created. Declare components outside of render.
+2:13-2:26 The component is created during render here.
+4:11-4:12 Cannot create components during render. Components created during render will reset their state each time they are created. Declare components outside of render.
+2:13-2:30 The component is created during render here.
+3:11-3:12 Cannot create components during render. Components created during render will reset their state each time they are created. Declare components outside of render.
+2:15-2:28 The component is created during render here.
+4:13-4:16 Cannot create components during render. Components created during render will reset their state each time they are created. Declare components outside of render.
+4:20-4:26 Cannot create components during render. Components created during render will reset their state each time they are created. Declare components outside of render.
+2:28-2:45 The component is created during render here.
+3:11-3:24 Cannot create components during render. Components created during render will reset their state each time they are created. Declare components outside of render.
+3:7-3:35 The component is created during render here.
+6:11-6:20 Cannot create components during render. Components created during render will reset their state each time they are created. Declare components outside of render.
+2:19-2:41 The component is created during render here.
+3:11-3:17 Cannot create components during render. Components created during render will reset their state each time they are created. Declare components outside of render.
+2:21-2:36 The component is created during render here.
+3:11-3:20 Cannot create components during render. Components created during render will reset their state each time they are created. Declare components outside of render.
+2:3-6:4 The component is created during render here.
+8:11-8:25 Cannot create components during render. Components created during render will reset their state each time they are created. Declare components outside of render.
+3:5-5:6 The component is created during render here.
+6:13-6:18 Cannot create components during render. Components created during render will reset their state each time they are created. Declare components outside of render.
+2:34-2:47 The component is created during render here.
+3:11-3:19 Cannot create components during render. Components created during render will reset their state each time they are created. Declare components outside of render.
+3:15-3:28 The component is created during render here.
+4:25-4:26 Cannot create components during render. Components created during render will reset their state each time they are created. Declare components outside of render.
+3:15-3:32 The component is created during render here.
+5:11-5:12 Cannot create components during render. Components created during render will reset their state each time they are created. Declare components outside of render.
+2:13-2:26 The component is created during render here.
+3:13-3:14 Cannot create components during render. Components created during render will reset their state each time they are created. Declare components outside of render.
+3:18-3:19 Cannot create components during render. Components created during render will reset their state each time they are created. Declare components outside of render.
+2:13-2:26 The component is created during render here.
+4:11-4:12 Cannot create components during render. Components created during render will reset their state each time they are created. Declare components outside of render.
+2:3-4:4 The component is created during render here.
+6:11-6:25 Cannot create components during render. Components created during render will reset their state each time they are created. Declare components outside of render.
+3:15-3:28 The component is created during render here.
+4:12-4:13 Cannot create components during render. Components created during render will reset their state each time they are created. Declare components outside of render.
+2:15-4:4 The component is created during render here.
+5:11-5:14 Cannot create components during render. Components created during render will reset their state each time they are created. Declare components outside of render.
+3:28-3:41 The component is created during render here.
+4:13-4:27 Cannot create components during render. Components created during render will reset their state each time they are created. Declare components outside of render.
+2:21-2:34 The component is created during render here.
+4:11-4:12 Cannot create components during render. Components created during render will reset their state each time they are created. Declare components outside of render.
+4:21-4:34 The component is created during render here.
+5:11-5:17 Cannot create components during render. Components created during render will reset their state each time they are created. Declare components outside of render.
+2:21-2:34 The component is created during render here.
+3:11-3:17 Cannot create components during render. Components created during render will reset their state each time they are created. Declare components outside of render.
+4:7-4:28 The component is created during render here.
+6:11-6:20 Cannot create components during render. Components created during render will reset their state each time they are created. Declare components outside of render.
+2:32-2:45 The component is created during render here.
+3:11-3:19 Cannot create components during render. Components created during render will reset their state each time they are created. Declare components outside of render.
+2:26-2:43 The component is created during render here.
+4:11-4:25 Cannot create components during render. Components created during render will reset their state each time they are created. Declare components outside of render.
+2:21-2:34 The component is created during render here.
+3:11-3:17 Cannot create components during render. Components created during render will reset their state each time they are created. Declare components outside of render.
+3:15-3:28 The component is created during render here.
+4:11-4:17 Cannot create components during render. Components created during render will reset their state each time they are created. Declare components outside of render.
+2:23-2:55 The component is created during render here.
+3:11-3:17 Cannot create components during render. Components created during render will reset their state each time they are created. Declare components outside of render.
+1:33-1:44 The component is created during render here.
+1:52-1:68 The component is created during render here.
+1:128-1:131 Cannot create components during render. Components created during render will reset their state each time they are created. Declare components outside of render.
+1:135-1:140 Cannot create components during render. Components created during render will reset their state each time they are created. Declare components outside of render.
+3:13-3:26 The component is created during render here.
+4:11-4:12 Cannot create components during render. Components created during render will reset their state each time they are created. Declare components outside of render.
+2:26-6:4 The component is created during render here.
+8:11-8:25 Cannot create components during render. Components created during render will reset their state each time they are created. Declare components outside of render.
+4:17-4:34 The component is created during render here.
+8:11-8:20 Cannot create components during render. Components created during render will reset their state each time they are created. Declare components outside of render.

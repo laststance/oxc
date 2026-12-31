@@ -1,0 +1,163 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+9:3-9:38 Promise-returning method provided where a void return was expected by extended/implemented type 'MyClass'.
+6:3-6:48 Promise-returning method provided where a void return was expected by extended/implemented type 'Base'.
+5:5-5:6 Expected non-Promise value in a boolean conditional.
+7:16-7:17 Expected a non-Promise value to be spread in an object.
+3:12-3:13 Expected non-Promise value in a boolean conditional.
+9:3-9:27 Promise returned in function argument where a void return was expected.
+7:3-7:10 Promise-returning function provided to property where a void return was expected.
+11:3-11:29 Promise-returning method provided where a void return was expected by extended/implemented type 'MyInterface'.
+11:3-11:29 Promise-returning method provided where a void return was expected by extended/implemented type 'MyOtherInterface'.
+2:47-4:2 Promise returned in function argument where a void return was expected.
+6:26-6:40 Promise returned in function argument where a void return was expected.
+5:11-5:12 Promise-returning function provided to variable where a void return was expected.
+8:5-8:40 Promise-returning method provided where a void return was expected by extended/implemented type 'Handlers'.
+6:6-6:15 Expected a non-Promise value to be spread in an object.
+5:5-5:12 Promise-returning function provided to property where a void return was expected.
+5:12-5:29 Expected non-Promise value in a boolean conditional.
+7:3-7:38 Promise-returning method provided where a void return was expected by extended/implemented type 'EventHandlers'.
+3:5-3:8 Expected non-Promise value in a boolean conditional.
+2:13-5:2 Promise returned in function argument where a void return was expected.
+6:3-6:30 Promise returned in function argument where a void return was expected.
+5:5-5:8 Expected non-Promise value in a boolean conditional.
+1:13-1:30 Expected non-Promise value in a boolean conditional.
+6:3-6:38 Promise-returning method provided where a void return was expected by extended/implemented type 'EventHandlers'.
+4:19-4:64 Expected a non-Promise value to be spread in an object.
+3:12-3:40 Expected a non-Promise value to be returned.
+15:3-15:29 Promise-returning method provided where a void return was expected by extended/implemented type 'MyClass'.
+15:3-15:29 Promise-returning method provided where a void return was expected by extended/implemented type 'MyOtherClass'.
+4:5-4:8 Promise returned in function argument where a void return was expected.
+7:3-7:29 Promise-returning method provided where a void return was expected by extended/implemented type 'MyAbstractClass'.
+7:26-7:40 Promise returned in function argument where a void return was expected.
+3:12-3:28 Expected non-Promise value in a boolean conditional.
+11:3-11:30 Promise returned in function argument where a void return was expected.
+3:5-3:8 Expected non-Promise value in a boolean conditional.
+2:12-2:33 Expected a non-Promise value to be returned.
+3:5-3:8 Expected non-Promise value in a boolean conditional.
+3:5-5:2 Promise-returning function provided to variable where a void return was expected.
+3:15-3:16 Expected non-Promise value in a boolean conditional.
+5:6-5:19 Promise-returning function provided to property where a void return was expected.
+17:3-19:4 Promise-returning method provided where a void return was expected by extended/implemented type 'MyClass'.
+17:3-19:4 Promise-returning method provided where a void return was expected by extended/implemented type 'MySyncInterface'.
+6:17-6:32 Promise-returning function provided to attribute where a void return was expected.
+4:3-4:10 Promise-returning function provided to property where a void return was expected.
+4:19-4:60 Expected a non-Promise value to be spread in an object.
+9:3-9:30 Promise returned in function argument where a void return was expected.
+1:1-1:18 Expected non-Promise value in a boolean conditional.
+5:29-5:56 Promise returned in function argument where a void return was expected.
+3:18-3:26 Expected a non-Promise value to be returned.
+8:3-8:17 Promise returned in function argument where a void return was expected.
+6:3-8:4 Promise-returning method provided where a void return was expected by extended/implemented type 'MyTypeIntersection'.
+5:9-7:2 Promise-returning function provided to variable where a void return was expected.
+10:25-10:59 Promise returned in function argument where a void return was expected.
+6:3-6:38 Promise-returning method provided where a void return was expected by extended/implemented type 'NumberHandlers'.
+7:3-7:38 Promise-returning method provided where a void return was expected by extended/implemented type 'MyAbstractClass'.
+10:23-16:2 Promise returned in function argument where a void return was expected.
+9:3-11:4 Promise-returning method provided where a void return was expected by extended/implemented type 'MyClass'.
+3:23-3:24 Promise-returning function provided to variable where a void return was expected.
+2:11-4:2 Promise-returning function provided to variable where a void return was expected.
+5:5-5:6 Expected non-Promise value in a boolean conditional.
+7:16-7:17 Expected a non-Promise value to be spread in an object.
+8:3-8:16 Promise returned in function argument where a void return was expected.
+9:23-9:36 Promise-returning function provided to variable where a void return was expected.
+10:32-10:41 Promise-returning function provided to property where a void return was expected.
+11:35-11:48 Promise-returning function provided to return value where a void return was expected.
+12:27-12:41 Promise-returning method provided where a void return was expected by extended/implemented type 'Base'.
+14:5-14:18 Promise-returning function provided to variable where a void return was expected.
+5:5-5:6 Expected non-Promise value in a boolean conditional.
+9:23-9:36 Promise-returning function provided to variable where a void return was expected.
+10:32-10:41 Promise-returning function provided to property where a void return was expected.
+11:35-11:48 Promise-returning function provided to return value where a void return was expected.
+12:27-12:41 Promise-returning method provided where a void return was expected by extended/implemented type 'Base'.
+14:5-14:18 Promise-returning function provided to variable where a void return was expected.
+3:5-5:2 Promise-returning function provided to variable where a void return was expected.
+3:5-3:8 Expected non-Promise value in a boolean conditional.
+1:8-1:25 Expected non-Promise value in a boolean conditional.
+2:6-2:23 Expected non-Promise value in a boolean conditional.
+3:5-3:8 Expected non-Promise value in a boolean conditional.
+6:8-6:21 Promise-returning function provided to property where a void return was expected.
+7:14-7:29 Promise-returning function provided to property where a void return was expected.
+10:3-10:29 Promise-returning method provided where a void return was expected by extended/implemented type 'typeof MyClassExpression'.
+4:5-4:8 Expected non-Promise value in a boolean conditional.
+9:3-9:29 Promise-returning method provided where a void return was expected by extended/implemented type 'MyClass'.
+2:23-4:2 Promise-returning function provided to variable where a void return was expected.
+6:23-12:2 Promise returned in function argument where a void return was expected.
+2:18-2:46 Expected a non-Promise value to be spread in an object.
+7:17-7:41 Promise returned in function argument where a void return was expected.
+3:19-3:33 Promise-returning function provided to variable where a void return was expected.
+4:3-4:12 Promise-returning function provided to property where a void return was expected.
+3:27-3:51 Promise returned in function argument where a void return was expected.
+5:12-5:32 Promise-returning function provided to property where a void return was expected.
+28:3-28:32 Promise-returning method provided where a void return was expected by extended/implemented type 'MyMethods'.
+5:3-5:4 Promise-returning function provided to property where a void return was expected.
+7:17-7:20 Promise-returning function provided to attribute where a void return was expected.
+6:3-6:33 Promise returned in function argument where a void return was expected.
+7:3-9:4 Promise-returning method provided where a void return was expected by extended/implemented type 'MyInterface'.
+7:9-7:15 Promise returned in function argument where a void return was expected.
+6:3-6:30 Promise returned in function argument where a void return was expected.
+8:5-8:19 Promise returned in function argument where a void return was expected.
+11:8-11:22 Promise returned in function argument where a void return was expected.
+6:3-6:38 Promise-returning method provided where a void return was expected by extended/implemented type 'Base'.
+9:8-9:22 Promise returned in function argument where a void return was expected.
+7:3-7:38 Promise-returning method provided where a void return was expected by extended/implemented type 'MyInterface'.
+5:5-5:14 Promise-returning function provided to property where a void return was expected.
+6:3-6:48 Promise-returning method provided where a void return was expected by extended/implemented type 'Base'.
+7:3-7:51 Promise-returning method provided where a void return was expected by extended/implemented type 'MyClass'.
+7:3-9:4 Promise-returning method provided where a void return was expected by extended/implemented type 'MyAbstractClass'.
+6:5-6:8 Expected non-Promise value in a boolean conditional.
+5:5-5:6 Expected non-Promise value in a boolean conditional.
+7:16-7:17 Expected a non-Promise value to be spread in an object.
+8:3-8:16 Promise returned in function argument where a void return was expected.
+9:23-9:36 Promise-returning function provided to variable where a void return was expected.
+10:32-10:41 Promise-returning function provided to property where a void return was expected.
+11:35-11:48 Promise-returning function provided to return value where a void return was expected.
+12:27-12:41 Promise-returning method provided where a void return was expected by extended/implemented type 'Base'.
+14:5-14:18 Promise-returning function provided to variable where a void return was expected.
+6:3-6:47 Promise-returning method provided where a void return was expected by extended/implemented type 'StringHandlers'.
+7:3-7:29 Promise-returning method provided where a void return was expected by extended/implemented type 'MyInterface'.
+7:31-7:58 Promise returned in function argument where a void return was expected.
+9:3-9:38 Promise-returning method provided where a void return was expected by extended/implemented type 'StringHandlers'.
+9:3-9:38 Promise-returning method provided where a void return was expected by extended/implemented type 'NumberHandlers'.
+29:3-29:43 Promise-returning method provided where a void return was expected by extended/implemented type 'MyMethods'.
+3:10-3:23 Promise-returning function provided to return value where a void return was expected.
+1:1-1:18 Expected non-Promise value in a boolean conditional.
+6:5-6:6 Promise-returning function provided to property where a void return was expected.
+4:3-4:38 Promise-returning method provided where a void return was expected by extended/implemented type 'Handlers'.
+9:3-11:5 Promise-returning method provided where a void return was expected by extended/implemented type 'MyClass'.
+4:3-4:10 Promise-returning function provided to property where a void return was expected.
+4:5-4:8 Promise returned in function argument where a void return was expected.
+3:10-3:23 Promise-returning function provided to return value where a void return was expected.
+4:9-4:15 Promise returned in function argument where a void return was expected.
+8:3-8:17 Promise returned in function argument where a void return was expected.
+9:23-9:24 Promise-returning function provided to variable where a void return was expected.
+6:3-6:4 Promise-returning function provided to property where a void return was expected.
+4:5-4:8 Expected non-Promise value in a boolean conditional.
+3:13-3:40 Expected a non-Promise value to be returned.
+11:8-11:22 Promise returned in function argument where a void return was expected.
+6:3-6:50 Promise-returning method provided where a void return was expected by extended/implemented type 'Base'.
+6:3-6:17 Promise returned in function argument where a void return was expected.
+6:23-6:57 Promise returned in function argument where a void return was expected.
+4:9-4:15 Promise returned in function argument where a void return was expected.
+16:3-16:29 Promise-returning method provided where a void return was expected by extended/implemented type 'MySyncInterface'.
+6:3-6:17 Promise returned in function argument where a void return was expected.
+2:5-2:22 Expected non-Promise value in a boolean conditional.
+7:12-7:24 Promise-returning function provided to property where a void return was expected.
+4:19-4:60 Expected a non-Promise value to be spread in an object.
+3:15-3:16 Expected non-Promise value in a boolean conditional.
+4:19-4:64 Expected a non-Promise value to be spread in an object.
+4:5-4:8 Expected non-Promise value in a boolean conditional.
+2:5-2:22 Expected non-Promise value in a boolean conditional.
+9:3-11:4 Promise-returning method provided where a void return was expected by extended/implemented type 'MyClassExpression'.
+3:22-3:36 Promise-returning function provided to variable where a void return was expected.
+6:23-8:2 Promise returned in function argument where a void return was expected.
+4:3-4:12 Promise-returning function provided to property where a void return was expected.
+6:3-6:38 Promise-returning method provided where a void return was expected by extended/implemented type 'EventHandlers'.
+4:16-4:31 Promise-returning function provided to property where a void return was expected.
+1:14-1:31 Expected non-Promise value in a boolean conditional.
+3:5-3:8 Expected non-Promise value in a boolean conditional.
+3:13-3:40 Expected a non-Promise value to be returned.
+6:17-6:32 Promise-returning function provided to attribute where a void return was expected.
+6:17-6:32 Promise-returning function provided to attribute where a void return was expected.
+7:3-7:29 Promise-returning method provided where a void return was expected by extended/implemented type '{ setThing(): void; }'.

@@ -59,7 +59,7 @@ function pathFor({ filename, language, code, expected }) {
 }
 
 /** Options of the original's parser that change what a rule reports. */
-const PARSER_OPTIONS = ["emitDecoratorMetadata", "experimentalDecorators", "isolatedDeclarations", "jsxFragmentName", "jsxPragma"];
+const PARSER_OPTIONS = ["emitDecoratorMetadata", "experimentalDecorators", "isolatedDeclarations", "jsxFragmentName", "jsxPragma", "tsconfigRootDir"];
 
 /** ESLint has many spellings for a writable global, the config file format has one. */
 const globalsFor = (globals = {}) =>
@@ -89,7 +89,7 @@ function settingsFor({ settings, mockedFile, resolved, hidesPackageJson, languag
   // Relative paths in options start at the folder that ESLint runs in. The runner stays in one folder
   if (readsFiles) return { ...known, eslintParityCase: { cwd: FILES_ROOT, resolved, hidesPackageJson } };
   // A Rust rule that reads a file takes this instead, in the builds that run cases
-  return mockedFile === undefined ? known : { ...known, eslintParityCase: { cwd: MOCK_CWD, mockedFile } };
+  return mockedFile === undefined ? known : { ...known, eslintParityCase: { mockedFile } };
 }
 
 /**
@@ -114,7 +114,7 @@ export function toRunnerCase(name, plugin, testCase) {
     settings: settingsFor(testCase, readsFiles),
     env: testCase.language.env,
     globals: globalsFor(testCase.language.globals),
-    cwd: testCase.cwd ?? join(import.meta.dirname, "originals", name.replace("/", "__")),
+    cwd: testCase.cwd ?? (testCase.mockedFile === undefined ? join(import.meta.dirname, "originals", name.replace("/", "__")) : MOCK_CWD),
     path,
     // The TypeScript parser reads TypeScript in a `.js` file, Oxc has to be told
     ...((/typescript/.test(testCase.language.parser ?? "") || testCase.expected?.typescript || holdsTypes) && /\.[cm]?jsx?$/.test(path) && { typescript: true }),
@@ -141,6 +141,12 @@ export function runnerEnvironment() {
   return { OXLINT_TSGOLINT_PATH: join(tools, "type-aware-process/node_modules/.bin/tsrs-lint"), ...process.env };
 }
 
+/** Folders of the clones with the TypeScript projects that typed tests lint their code in. */
+export const PROJECTS = {
+  "@typescript-eslint/eslint-plugin": "packages/eslint-plugin/tests/fixtures",
+  "@eslint-react/eslint-plugin": "testing/samples",
+};
+
 const programKey = (rule, code, options) => JSON.stringify([rule, code, options ?? []]);
 
 /**
@@ -160,3 +166,15 @@ export function readNotSupported(name) {
   );
   return ({ rule, code, options }) => known.has(programKey(rule, code, options));
 }
+
+/**
+ * Rules that never report. For every other rule, equal results without a single report would prove
+ * nothing.
+ *
+ * `jsx-uses-react` and `jsx-uses-vars` mark variables as used, so `no-unused-vars` leaves them alone.
+ * `eslint_parity/tests.rs` checks that. The others are rules of `eslint-plugin-react-hooks` 7.1.1:
+ * nothing in its compiler raises an error of the category of `fbt` or `memoized-effect-dependencies`,
+ * errors of `config` have no place in the file and the plugin drops those, and
+ * `component-hook-factories` is empty and deprecated.
+ */
+export const NEVER_REPORT = new Set(["jsx-uses-react", "jsx-uses-vars", "fbt", "memoized-effect-dependencies", "config", "component-hook-factories"]);

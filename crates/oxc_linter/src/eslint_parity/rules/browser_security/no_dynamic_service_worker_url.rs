@@ -3,13 +3,14 @@ use serde::Deserialize;
 use oxc_ast::{AstKind, ast::*};
 use oxc_diagnostics::OxcDiagnostic;
 use oxc_macros::declare_oxc_lint;
-use oxc_semantic::ScopeId;
 
 use crate::{
     context::LintContext,
-    eslint_parity::utils::browser_security_a::{
-        Definition, Member, SkipTests, identifier, is_static_expression, is_test_file, scope_of,
-        variable_of,
+    eslint_parity::utils::{
+        browser_security::{Member, SkipTests, identifier, is_test_file},
+        browser_security_scope::is_static_expression,
+        scope_manager::ScopeIndex,
+        variables::{initializer_of, scope_of, variable_of},
     },
     rule::{DefaultRuleConfig, Rule},
 };
@@ -54,7 +55,7 @@ impl Rule for NoDynamicServiceWorkerUrl {
     }
 
     fn run_once(&self, ctx: &LintContext<'_>) {
-        if self.0.allow_in_tests && is_test_file(ctx) {
+        if self.0.allow_in_tests && is_test_file(ctx.file_path(), ctx.cwd()) {
             return;
         }
         for node in ctx.nodes().iter() {
@@ -64,9 +65,9 @@ impl Rule for NoDynamicServiceWorkerUrl {
                 continue;
             }
             let Some(url) = call.arguments.first() else { continue };
-            let scope = scope_of(ctx, node.id());
+            let scope = scope_of(node.id(), ctx);
             if url.as_expression().is_some_and(|url| {
-                is_static_expression(ctx, url, scope) || is_static_url_object(ctx, url, scope)
+                is_static_expression(url, scope, ctx) || is_static_url_object(ctx, url, scope)
             }) {
                 continue;
             }
@@ -97,13 +98,8 @@ fn is_container<'a>(ctx: &LintContext<'a>, expression: &'a Expression<'a>, hops:
         return is_navigator(member.object);
     }
     let Some(name) = identifier(expression) else { return false };
-    let Some(variable) = variable_of(ctx, name) else { return false };
-    let definitions = variable.definitions(ctx);
-    let [Definition::Variable(declarator)] = definitions.as_slice() else { return false };
-    if variable.writes(ctx).len() > 1 {
-        return false;
-    }
-    let Some(init) = &declarator.init else { return false };
+    let Some(variable) = variable_of(name, ctx) else { return false };
+    let Some((declarator, init)) = initializer_of(variable, ctx) else { return false };
     match &declarator.id {
         BindingPattern::BindingIdentifier(_) => hops < 32 && is_container(ctx, init, hops + 1),
         BindingPattern::ObjectPattern(pattern) => {
@@ -123,7 +119,7 @@ fn is_container<'a>(ctx: &LintContext<'a>, expression: &'a Expression<'a>, hops:
 fn is_static_url_object<'a>(
     ctx: &LintContext<'a>,
     expression: &'a Expression<'a>,
-    scope: ScopeId,
+    scope: ScopeIndex,
 ) -> bool {
     let Expression::NewExpression(new) = expression.without_parentheses() else { return false };
     if identifier(&new.callee).is_none_or(|callee| callee.name != "URL") {
@@ -133,7 +129,7 @@ fn is_static_url_object<'a>(
         && new.arguments.iter().take(2).all(|argument| {
             argument
                 .as_expression()
-                .is_some_and(|argument| is_static_expression(ctx, argument, scope))
+                .is_some_and(|argument| is_static_expression(argument, scope, ctx))
         })
 }
 

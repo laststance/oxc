@@ -15,7 +15,7 @@ import { spawnSync } from "node:child_process";
 import { closeSync, existsSync, mkdirSync, openSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { findAliases } from "./original-rules.mjs";
-import { isFlow, readNotSupported, runnerEnvironment, toRunnerCase } from "./runner-case.mjs";
+import { NEVER_REPORT, isFlow, readNotSupported, runnerEnvironment, toRunnerCase } from "./runner-case.mjs";
 
 const RULES = join(import.meta.dirname, "../../crates/oxc_linter/src/eslint_parity/rules");
 
@@ -55,12 +55,12 @@ const problems = (expected, actual) => {
 
 const table = {};
 const totals = { rules: 0, passing: 0, documented: 0, missing: 0, cases: 0, equal: 0 };
-for (const [name, { plugin }] of Object.entries(ORIGINALS)) {
+for (const [name, { plugin, secondNames }] of Object.entries(ORIGINALS)) {
   if (onlyPackage && onlyPackage !== name) continue;
   const file = join(ROOT, "out/expected", `${name.replace("/", "__")}.jsonl`);
   if (!existsSync(file)) continue;
   const recorded = readFileSync(file, "utf8").split("\n").filter(Boolean).map((line) => JSON.parse(line)).filter(({ expected }) => expected?.reports);
-  const aliases = await findAliases(name, new Set(recorded.map(({ rule }) => rule)));
+  const aliases = await findAliases(name, new Set(recorded.map(({ rule }) => rule)), secondNames);
   const cases = recorded.flatMap((testCase) => {
     const names = [testCase.rule, ...(aliases.get(testCase.rule) ?? [])];
     // Asking for a rule also shows its second name
@@ -96,9 +96,10 @@ for (const [name, { plugin }] of Object.entries(ORIGINALS)) {
       console.log(`--- ${testCase.rule} ${testCase.id} ${kinds.join(",")} options ${JSON.stringify(testCase.options)}\n${testCase.code}\n  want ${JSON.stringify(testCase.expected.reports)}\n  got  ${JSON.stringify(result.reports ?? result)}`);
     }
   });
-  for (const row of Object.values(rules)) {
+  for (const [rule, row] of Object.entries(rules)) {
     delete row.shown;
-    row.state = row.differences.missing ? "missing" : row.cases > 0 && row.equal === row.cases ? "pass" : row.notSupported > 0 && row.equal + row.notSupported === row.cases ? "documented" : "differs";
+    const proves = row.reported > 0 || NEVER_REPORT.has(rule);
+    row.state = row.differences.missing ? "missing" : proves && row.equal === row.cases ? "pass" : row.notSupported > 0 && row.equal + row.notSupported === row.cases ? "documented" : "differs";
   }
   table[name] = rules;
   const rows = Object.values(rules);

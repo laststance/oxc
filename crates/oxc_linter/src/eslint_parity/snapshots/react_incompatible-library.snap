@@ -1,0 +1,27 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+1:91-1:95 Compilation Skipped: Use of incompatible library
+
+This API returns functions which cannot be memoized without leading to stale UI. To prevent this, by default React Compiler will skip memoizing this component/hook. However, you may see issues if values from this API are passed to other components/hooks that are memoized.
+
+> 1 | import {useForm} from 'react-hook-form'; function C() { const form = useForm(); const v = form.watch('x'); return <a b={v} />; }
+    |                                                                                           ^^^^ React Hook Form's `useForm()` API returns a `watch()` function which cannot be memoized safely.
+1:83-1:97 Compilation Skipped: Use of incompatible library
+
+This API returns functions which cannot be memoized without leading to stale UI. To prevent this, by default React Compiler will skip memoizing this component/hook. However, you may see issues if values from this API are passed to other components/hooks that are memoized.
+
+> 1 | import {useVirtualizer} from '@tanstack/react-virtual'; function C(p) { const t = useVirtualizer(p); return <a b={t.x} />; }
+    |                                                                                   ^^^^^^^^^^^^^^ TanStack Virtual's `useVirtualizer()` API returns functions that cannot be memoized safely
+1:80-1:93 Compilation Skipped: Use of incompatible library
+
+This API returns functions which cannot be memoized without leading to stale UI. To prevent this, by default React Compiler will skip memoizing this component/hook. However, you may see issues if values from this API are passed to other components/hooks that are memoized.
+
+> 1 | import {useReactTable} from '@tanstack/react-table'; function C(p) { const t = useReactTable(p); return <a b={t} />; }
+    |                                                                                ^^^^^^^^^^^^^ TanStack Table's `useReactTable()` API returns functions that cannot be memoized safely
+1:94-1:99 Compilation Skipped: Use of incompatible library
+
+This API returns functions which cannot be memoized without leading to stale UI. To prevent this, by default React Compiler will skip memoizing this component/hook. However, you may see issues if values from this API are passed to other components/hooks that are memoized.
+
+> 1 | import {useForm} from 'react-hook-form'; function C() { const {watch} = useForm(); const v = watch('x'); return <a b={v} />; }
+    |                                                                                              ^^^^^ React Hook Form's `useForm()` API returns a `watch()` function which cannot be memoized safely.

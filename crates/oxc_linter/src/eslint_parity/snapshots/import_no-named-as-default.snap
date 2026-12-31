@@ -1,0 +1,10 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+1:8-1:11 Using exported name 'foo' as identifier for default import.
+1:8-1:17 Using exported name 'something' as identifier for default import.
+1:8-1:11 Using exported name 'foo' as identifier for default import.
+1:8-1:16 Using exported name 'variable' as identifier for default import.
+1:17-1:33 Parse errors in imported module './malformed.js': 'return' outside of function (1:1)
+1:8-1:11 Using exported name 'foo' as identifier for default import.
+1:8-1:11 Using exported name 'foo' as identifier for default import.

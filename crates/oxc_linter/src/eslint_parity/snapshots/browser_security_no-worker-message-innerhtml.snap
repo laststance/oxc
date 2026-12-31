@@ -3,6 +3,8 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 ---
 3:42-3:68 🔒 CWE-79 OWASP:A03-Injection CVSS:7.5 | Using innerHTML with Worker message data can enable XSS if the worker processes untrusted input. | HIGH [SOC2,PCI-DSS,GDPR,ISO27001]
    Fix: Sanitize worker data with DOMPurify before rendering, or use textContent. | https://developer.mozilla.org/en-US/docs/Web/API/Worker/message_event
+1:66-1:87 🔒 CWE-79 OWASP:A03-Injection CVSS:7.5 | Using innerHTML with Worker message data can enable XSS if the worker processes untrusted input. | HIGH [SOC2,PCI-DSS,GDPR,ISO27001]
+   Fix: Sanitize worker data with DOMPurify before rendering, or use textContent. | https://developer.mozilla.org/en-US/docs/Web/API/Worker/message_event
 4:11-4:55 🔒 CWE-79 OWASP:A03-Injection CVSS:7.5 | Using insertAdjacentHTML with Worker message data can enable XSS if the worker processes untrusted input. | HIGH [SOC2,PCI-DSS,GDPR,ISO27001]
    Fix: Sanitize worker data with DOMPurify before rendering, or use textContent. | https://developer.mozilla.org/en-US/docs/Web/API/Worker/message_event
 4:11-4:41 🔒 CWE-79 OWASP:A03-Injection CVSS:7.5 | Using innerHTML with Worker message data can enable XSS if the worker processes untrusted input. | HIGH [SOC2,PCI-DSS,GDPR,ISO27001]

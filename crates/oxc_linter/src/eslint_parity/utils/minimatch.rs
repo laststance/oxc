@@ -1033,6 +1033,11 @@ fn add(places: &mut [bool], others: &[bool]) -> bool {
 const CLOSED: char = '\u{1}';
 
 /// Expands `{a,b}` and `{1..3}` the way the npm package `brace-expansion` does.
+/// `minimatch.braceExpand(pattern)` of version 11: the patterns that `{a,b}` stands for.
+pub fn brace_expand(pattern: &str) -> Vec<String> {
+    expand_braces(pattern, false)
+}
+
 fn expand_braces(pattern: &str, is_version_3: bool) -> Vec<String> {
     if !has_braces(pattern) {
         return vec![pattern.to_string()];

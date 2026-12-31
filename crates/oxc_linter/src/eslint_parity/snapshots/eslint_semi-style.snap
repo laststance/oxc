@@ -24,6 +24,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 2:1-2:2 Expected this semicolon to be at the end of the previous line.
 2:1-2:2 Expected this semicolon to be at the end of the previous line.
 2:5-2:6 Expected this semicolon to be at the end of the previous line.
+2:2-2:3 Expected this semicolon to be at the beginning of the next line.
 2:1-2:2 Expected this semicolon to be at the end of the previous line.
 2:1-2:2 Expected this semicolon to be at the end of the previous line.
 1:14-1:15 Expected this semicolon to be at the beginning of the next line.

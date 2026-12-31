@@ -27,6 +27,7 @@ pub struct AccessibleEmoji;
 
 /// The original takes an object and reads nothing from it.
 #[derive(Debug, Default, Clone, Deserialize, JsonSchema)]
+#[expect(clippy::empty_structs_with_brackets, reason = "serde reads `{}` only into this form")]
 pub struct Config {}
 
 declare_oxc_lint!(
@@ -111,10 +112,10 @@ fn check<'a>(element: &JSXOpeningElement<'a>, ctx: &LintContext<'a>) {
     let Some(element_type) = element_type(element, ctx) else { return };
     let attributes = &element.attributes;
     // A hidden emoji is decoration
-    if is_hidden_from_screen_reader(&element_type, attributes) {
+    if is_hidden_from_screen_reader(&element_type, attributes, ctx) {
         return;
     }
-    let role = get_prop(attributes, "role").map(|prop| literal_prop_value(&prop));
+    let role = get_prop(attributes, "role").map(|prop| literal_prop_value(&prop, ctx));
     let has_label = get_prop(attributes, "aria-label").is_some()
         || get_prop(attributes, "aria-labelledby").is_some();
     if has_label && role == Some(Value::String("img".to_string())) && element_type == "span" {

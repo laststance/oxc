@@ -15,7 +15,7 @@ use crate::{
     context::LintContext,
     eslint_parity::{
         SourceCode,
-        utils::{eslint_spacing::can_tokens_be_adjacent, estree::nodes_at},
+        utils::{eslint_tokens::can_tokens_be_adjacent, estree_nodes::nodes_at},
     },
     rule::{Rule, TupleRuleConfig},
 };
@@ -271,8 +271,11 @@ fn report<'a>(check: &Check<'_, 'a>, ctx: &LintContext<'a>) {
             return fixer.noop();
         }
         let space = if before.end() == body.start
-            && !can_tokens_be_adjacent(&source_code, before, second)
-        {
+            && !can_tokens_be_adjacent(
+                before.kind(),
+                Some(second.kind()),
+                source_code.value(second),
+            ) {
             " "
         } else {
             ""

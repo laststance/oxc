@@ -1,0 +1,254 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+4:9-6:10 `{          foo        }` must be placed on a new line
+3:9-3:15 `Foo` must be placed on a new line
+2:35-2:42 `Bar` must be placed on a new line
+3:11-4:10 `Foo` must be placed on a new line
+2:14-4:10 `{          foo        }` must be placed on a new line
+5:17-5:56 `Link` must be placed on a new line
+5:37-5:49 `Go to page 2` must be placed on a new line
+3:19-3:26 `Baz` must be placed on a new line
+3:19-3:28 `input` must be placed on a new line
+2:35-2:42 `Bar` must be placed on a new line
+2:35-2:41 `Bar` must be placed on a new line
+2:42-2:48 `Baz` must be placed on a new line
+2:14-2:17 `foo` must be placed on a new line
+4:5-4:8 `{y}` must be placed on a new line
+4:8-6:6 `  z  ` must be placed on a new line
+2:14-2:21 `Foo` must be placed on a new line
+3:19-3:26 `{"foo"}` must be placed on a new line
+2:2-2:5 `{x}` must be placed on a new line
+3:2-3:5 `{y}` must be placed on a new line
+6:16-8:9 ` baz        ` must be placed on a new line
+2:14-2:21 `{"foo"}` must be placed on a new line
+2:35-2:42 `Bar` must be placed on a new line
+3:21-3:28 `{"foo"}` must be placed on a new line
+2:14-3:11 `Foo` must be placed on a new line
+3:19-3:28 `input` must be placed on a new line
+2:14-2:17 `foo` must be placed on a new line
+4:14-4:23 `button` must be placed on a new line
+2:14-2:21 `{"foo"}` must be placed on a new line
+2:14-2:21 `Foo` must be placed on a new line
+3:19-3:26 `Baz` must be placed on a new line
+6:21-6:33 `Go to page 2` must be placed on a new line
+3:15-3:22 `{"bar"}` must be placed on a new line
+3:22-4:9 ` baz        ` must be placed on a new line
+3:15-3:22 `{"bar"}` must be placed on a new line
+2:14-3:11 `Foo` must be placed on a new line
+3:19-4:9 `foo        ` must be placed on a new line
+6:16-8:9 ` baz        ` must be placed on a new line
+3:10-3:17 `Foo` must be placed on a new line
+3:21-3:28 `{"foo"}` must be placed on a new line
+3:15-3:22 `{"bar"}` must be placed on a new line
+3:10-3:17 `Foo` must be placed on a new line
+3:10-3:17 `Foo` must be placed on a new line
+4:13-4:20 `Bar` must be placed on a new line
+2:14-3:9 `foo        ` must be placed on a new line
+4:18-4:23 ` baz ` must be placed on a new line
+3:15-3:28 `{"Hi people"}` must be placed on a new line
+3:28-3:37 `button` must be placed on a new line
+4:18-4:23 ` baz ` must be placed on a new line
+4:9-6:10 `{          foo        }` must be placed on a new line
+3:21-3:28 `{"foo"}` must be placed on a new line
+3:19-3:26 `{"foo"}` must be placed on a new line
+4:9-4:16 `Foo` must be placed on a new line
+2:14-4:9 `foo        bar        ` must be placed on a new line
+10:10-10:19 `button` must be placed on a new line
+3:22-3:23 `a` must be placed on a new line
+4:18-4:21 `{a}` must be placed on a new line
+4:18-4:23 ` baz ` must be placed on a new line
+3:19-3:26 `Baz` must be placed on a new line
+2:14-2:21 `{"foo"}` must be placed on a new line
+2:14-2:21 `Foo` must be placed on a new line
+3:22-3:33 `Bar` must be placed on a new line
+2:14-3:9 `foo        ` must be placed on a new line
+3:11-4:10 `Foo` must be placed on a new line
+3:14-3:23 `input` must be placed on a new line
+3:18-4:9 ` bar        ` must be placed on a new line
+3:19-3:28 `input` must be placed on a new line
+3:19-3:36 `{ I18n.t('baz') }` must be placed on a new line
+2:35-2:41 `Bar` must be placed on a new line
+2:42-2:48 `Baz` must be placed on a new line
+2:49-2:56 `Bunk` must be placed on a new line
+2:57-2:65 `Bruno` must be placed on a new line
+5:16-6:9 ` baz        ` must be placed on a new line
+2:11-2:18 `{"foo"}` must be placed on a new line
+3:19-3:36 `{ I18n.t('baz') }` must be placed on a new line
+2:15-4:10 `{          foo        }` must be placed on a new line
+4:9-5:11 `Foo` must be placed on a new line
+2:14-2:21 `Foo` must be placed on a new line
+4:15-4:22 `{"bar"}` must be placed on a new line
+4:22-6:9 ` baz        ` must be placed on a new line
+4:14-4:23 `button` must be placed on a new line
+3:20-3:29 `input` must be placed on a new line
+4:9-5:11 `Foo` must be placed on a new line
+3:15-3:28 `{"Hi people"}` must be placed on a new line
+3:28-3:37 `button` must be placed on a new line
+3:18-4:9 ` bar        ` must be placed on a new line
+3:9-3:15 `Foo` must be placed on a new line
+4:13-4:20 `Bar` must be placed on a new line
+6:16-8:9 ` baz        ` must be placed on a new line
+3:18-3:25 `Bar` must be placed on a new line
+3:19-3:26 `Baz` must be placed on a new line
+1:4-1:16 `undefined` must be placed on a new line
+1:9-1:10 `x` must be placed on a new line
+1:16-1:22 `[object Object]` must be placed on a new line
+1:22-1:26 `text` must be placed on a new line
+1:26-1:31 `<></>` must be placed on a new line
+1:31-2:5 `{/* c */}` must be placed on a new line
+2:5-2:6 `y` must be placed on a new line
+4:14-4:23 `input` must be placed on a new line
+3:12-3:44 `Welcome to your new Gatsby site.` must be placed on a new line
+4:12-4:41 `Now go build something great.` must be placed on a new line
+5:13-5:22 `Hi people` must be placed on a new line
+5:22-5:31 `button` must be placed on a new line
+2:14-2:17 `foo` must be placed on a new line
+3:14-3:23 `input` must be placed on a new line
+3:19-3:26 `Baz` must be placed on a new line
+4:13-4:20 `Bar` must be placed on a new line
+1:6-1:17 `[object Object]` must be placed on a new line
+1:18-1:21 `{x}` must be placed on a new line
+3:19-3:36 `{ I18n.t('baz') }` must be placed on a new line
+3:22-3:33 `Bar` must be placed on a new line
+2:35-2:41 `Bar` must be placed on a new line
+2:42-2:48 `Baz` must be placed on a new line
+4:14-4:23 `input` must be placed on a new line
+2:14-2:17 `foo` must be placed on a new line
+5:17-5:56 `Link` must be placed on a new line
+5:37-5:49 `Go to page 2` must be placed on a new line
+3:20-4:9 ` foo        ` must be placed on a new line
+3:18-3:26 `span` must be placed on a new line
+1:4-1:10 `&nbsp;` must be placed on a new line
+1:10-1:13 `{x}` must be placed on a new line
+1:13-1:18 `&#32;` must be placed on a new line
+4:14-4:23 `input` must be placed on a new line
+3:18-3:25 `Bar` must be placed on a new line
+2:14-3:11 `Foo` must be placed on a new line
+3:19-3:36 `{ I18n.t('baz') }` must be placed on a new line
+5:17-5:56 `Link` must be placed on a new line
+5:37-5:49 `Go to page 2` must be placed on a new line
+3:18-4:9 ` bar        ` must be placed on a new line
+2:14-4:10 `{          foo        }` must be placed on a new line
+2:35-2:42 `Bar` must be placed on a new line
+6:21-6:33 `Go to page 2` must be placed on a new line
+4:15-4:22 `{"bar"}` must be placed on a new line
+4:22-6:9 ` baz        ` must be placed on a new line
+4:13-4:20 `Bar` must be placed on a new line
+2:35-2:41 `Bar` must be placed on a new line
+2:42-2:48 `Baz` must be placed on a new line
+2:49-2:56 `Bunk` must be placed on a new line
+2:57-2:65 `Bruno` must be placed on a new line
+3:12-3:44 `Welcome to your new Gatsby site.` must be placed on a new line
+4:12-4:41 `Now go build something great.` must be placed on a new line
+5:13-5:22 `Hi people` must be placed on a new line
+5:22-5:31 `button` must be placed on a new line
+3:20-3:29 `input` must be placed on a new line
+2:14-3:9 `foo        ` must be placed on a new line
+3:14-3:23 `input` must be placed on a new line
+3:18-3:23 `<></>` must be placed on a new line
+2:14-2:17 `foo` must be placed on a new line
+3:18-3:23 `<></>` must be placed on a new line
+3:19-3:26 `Baz` must be placed on a new line
+2:15-4:10 `{          foo        }` must be placed on a new line
+3:12-3:44 `Welcome to your new Gatsby site.` must be placed on a new line
+4:12-4:41 `Now go build something great.` must be placed on a new line
+5:13-5:22 `Hi people` must be placed on a new line
+5:22-5:31 `button` must be placed on a new line
+4:9-4:16 `Foo` must be placed on a new line
+5:10-5:13 `baz` must be placed on a new line
+3:9-3:20 `Foo` must be placed on a new line
+3:18-3:26 `span` must be placed on a new line
+3:10-3:17 `Foo` must be placed on a new line
+2:35-2:42 `Bar` must be placed on a new line
+2:14-2:21 `Foo` must be placed on a new line
+3:19-4:9 `foo        ` must be placed on a new line
+10:10-10:19 `button` must be placed on a new line
+3:18-3:26 `span` must be placed on a new line
+3:15-3:22 `{"bar"}` must be placed on a new line
+5:10-5:13 `baz` must be placed on a new line
+3:9-3:20 `Foo` must be placed on a new line
+3:9-3:20 `Foo` must be placed on a new line
+3:15-3:24 `input` must be placed on a new line
+2:14-2:21 `Foo` must be placed on a new line
+2:35-2:41 `Bar` must be placed on a new line
+2:42-2:48 `Baz` must be placed on a new line
+2:14-2:17 `foo` must be placed on a new line
+3:15-3:22 `{"bar"}` must be placed on a new line
+3:22-4:9 ` baz        ` must be placed on a new line
+2:14-2:21 `Foo` must be placed on a new line
+2:4-2:8 `b` must be placed on a new line
+2:8-2:10 ` x` must be placed on a new line
+3:4-3:9 `<></>` must be placed on a new line
+3:9-3:10 `y` must be placed on a new line
+2:34-2:41 `{ bar }` must be placed on a new line
+2:42-2:49 `Text` must be placed on a new line
+2:50-2:67 `{ I18n.t('baz') }` must be placed on a new line
+4:15-4:22 `{"bar"}` must be placed on a new line
+4:22-6:9 ` baz        ` must be placed on a new line
+2:11-2:18 `{"foo"}` must be placed on a new line
+2:4-2:8 `b` must be placed on a new line
+3:4-3:7 `{x}` must be placed on a new line
+4:13-4:20 `Bar` must be placed on a new line
+2:14-2:21 `Foo` must be placed on a new line
+3:20-3:29 `input` must be placed on a new line
+5:16-6:9 ` baz        ` must be placed on a new line
+2:14-2:21 `Foo` must be placed on a new line
+2:35-2:42 `Bar` must be placed on a new line
+4:9-6:10 `{          foo        }` must be placed on a new line
+3:19-4:9 `foo        ` must be placed on a new line
+2:14-2:21 `Foo` must be placed on a new line
+2:15-4:10 `{          foo        }` must be placed on a new line
+3:15-3:22 `{"bar"}` must be placed on a new line
+3:22-4:9 ` baz        ` must be placed on a new line
+2:14-4:9 `foo        bar        ` must be placed on a new line
+3:11-4:13 `Foo` must be placed on a new line
+3:15-3:22 `{"bar"}` must be placed on a new line
+6:21-6:33 `Go to page 2` must be placed on a new line
+2:35-2:41 `Bar` must be placed on a new line
+2:42-2:48 `Baz` must be placed on a new line
+2:49-2:56 `Bunk` must be placed on a new line
+2:57-2:65 `Bruno` must be placed on a new line
+3:15-3:24 `input` must be placed on a new line
+3:18-3:25 `Bar` must be placed on a new line
+3:22-3:23 `a` must be placed on a new line
+4:18-4:21 `{a}` must be placed on a new line
+3:15-3:22 `{"bar"}` must be placed on a new line
+4:13-4:20 `Bar` must be placed on a new line
+4:14-4:23 `button` must be placed on a new line
+3:15-3:28 `{"Hi people"}` must be placed on a new line
+3:28-3:37 `button` must be placed on a new line
+4:9-5:11 `Foo` must be placed on a new line
+3:20-4:9 ` foo        ` must be placed on a new line
+10:10-10:19 `button` must be placed on a new line
+5:16-6:9 ` baz        ` must be placed on a new line
+3:15-3:22 `{"bar"}` must be placed on a new line
+4:9-4:16 `Foo` must be placed on a new line
+2:14-2:21 `{"foo"}` must be placed on a new line
+3:19-3:26 `{"foo"}` must be placed on a new line
+3:18-3:23 `<></>` must be placed on a new line
+3:19-3:36 `{ I18n.t('baz') }` must be placed on a new line
+2:14-2:21 `{"foo"}` must be placed on a new line
+3:10-3:17 `Foo` must be placed on a new line
+5:10-5:13 `baz` must be placed on a new line
+3:22-3:23 `a` must be placed on a new line
+4:18-4:21 `{a}` must be placed on a new line
+2:34-2:41 `{ bar }` must be placed on a new line
+2:42-2:49 `Text` must be placed on a new line
+2:50-2:67 `{ I18n.t('baz') }` must be placed on a new line
+3:19-3:36 `{ I18n.t('baz') }` must be placed on a new line
+3:11-4:13 `Foo` must be placed on a new line
+3:22-3:33 `Bar` must be placed on a new line
+2:34-2:41 `{ bar }` must be placed on a new line
+2:42-2:49 `Text` must be placed on a new line
+2:50-2:67 `{ I18n.t('baz') }` must be placed on a new line
+3:11-4:13 `Foo` must be placed on a new line
+2:14-2:21 `{"foo"}` must be placed on a new line
+2:14-4:9 `foo        bar        ` must be placed on a new line
+3:20-4:9 ` foo        ` must be placed on a new line
+2:14-2:21 `Foo` must be placed on a new line
+3:15-3:24 `input` must be placed on a new line
+2:14-4:10 `{          foo        }` must be placed on a new line
+3:11-4:10 `Foo` must be placed on a new line
+3:9-3:15 `Foo` must be placed on a new line
+2:14-2:21 `Foo` must be placed on a new line

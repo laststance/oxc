@@ -15,8 +15,9 @@ use oxc_span::{GetSpan, Span};
 use crate::{
     AstNode,
     context::LintContext,
-    eslint_parity::utils::sort_keys_custom_order::{
-        Member, Sorting, check_order, is_ignored, key_name,
+    eslint_parity::utils::{
+        ast_utils::get_static_property_name,
+        sort_keys_custom_order::{Member, Sorting, check_order, is_ignored},
     },
     rule::{DefaultRuleConfig, Rule},
 };
@@ -120,7 +121,7 @@ impl Rule for ObjectKeys {
             .map(|config| Self(Box::new(config.into_inner())))
     }
 
-    fn run_once<'a>(&self, ctx: &LintContext<'a>) {
+    fn run_once(&self, ctx: &LintContext<'_>) {
         if is_ignored(&self.0.ignore, ctx) {
             return;
         }
@@ -143,7 +144,7 @@ impl Rule for ObjectKeys {
 }
 
 fn binding_member(property: &BindingProperty<'_>) -> Member {
-    Member { name: key_name(&property.key), span: property.span }
+    Member { name: get_static_property_name(&property.key), span: property.span }
 }
 
 fn assignment_member(property: &AssignmentTargetProperty<'_>) -> Member {
@@ -152,7 +153,7 @@ fn assignment_member(property: &AssignmentTargetProperty<'_>) -> Member {
             Member { name: Some(property.binding.name.to_string()), span: property.span }
         }
         AssignmentTargetProperty::AssignmentTargetPropertyProperty(property) => {
-            Member { name: key_name(&property.name), span: property.span }
+            Member { name: get_static_property_name(&property.name), span: property.span }
         }
     }
 }
@@ -189,10 +190,10 @@ impl ObjectKeys {
         let fixable = self.0.autofix != Autofix::Safe || has_plain_values(object);
         let members = object.properties.iter().map(|property| match property {
             ObjectPropertyKind::ObjectProperty(property) => {
-                Member { name: key_name(&property.key), span: property.span }
+                Member { name: get_static_property_name(&property.key), span: property.span }
             }
             ObjectPropertyKind::MethodProperty(method) => {
-                Member { name: key_name(&method.key), span: method.span }
+                Member { name: get_static_property_name(&method.key), span: method.span }
             }
             ObjectPropertyKind::SpreadProperty(spread) => Member { name: None, span: spread.span },
         });
@@ -259,7 +260,7 @@ fn holds(parent: AstKind<'_>, child: Span, target: &Target) -> bool {
             }
             _ => return false,
         };
-        return is_value && key_name(key).is_some_and(|name| name == target.name);
+        return is_value && get_static_property_name(key).is_some_and(|name| name == target.name);
     }
     let AstKind::CallExpression(call) = parent else { return false };
     if callee_name(&call.callee).is_none_or(|name| name != target.name) {

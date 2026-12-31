@@ -13,7 +13,7 @@ if [ "${2:-}" != "--continue" ]; then
   if [ -n "$(git status --porcelain)" ]; then echo "commit first" && exit 1; fi
   git merge --no-commit --no-ff "port/$name" >/dev/null || true
   # Generated files are written again below
-  mine=(crates/oxc_linter/src/generated crates/oxc_linter/src/eslint_parity/{rules,utils}/mod.rs)
+  mine=(crates/oxc_linter/src/generated crates/oxc_linter/src/eslint_parity/{rules,utils}/mod.rs website/laststance/generated)
   # Without the newest harness, the branch has an old copy of it and of the linter core
   if ! git merge-base --is-ancestor harness-stable "port/$name"; then
     mine+=(tasks/eslint_parity tasks/linter_codegen crates/oxc_macros
@@ -30,15 +30,20 @@ if [ "${2:-}" = "--continue" ]; then
   # A file without markers is resolved
   for file in $(git diff --name-only --diff-filter=U); do grep -qE '^(<<<<<<<|>>>>>>>) ' "$file" || git add -- "$file"; done
 fi
+# Helpers that got another name while branches still used the old one. It also deletes the old files,
+# which are a conflict if the branch changed them, and lists what a person has to look at
+renamed=true
+node tasks/eslint_parity/rename-helpers.mjs || renamed=false
+for file in $(git diff --name-only --diff-filter=U); do [ -e "$file" ] || git rm -q --cached -- "$file"; done
 if git diff --name-only --diff-filter=U | grep -q .; then
   echo "resolve by hand, then run this again with --continue:"
   git diff --name-only --diff-filter=U
   exit 1
 fi
-
-# Helpers that got another name while branches still used the old one
-{ grep -rl eslint_react_dom_static_value crates/oxc_linter/src/eslint_parity || true; } | xargs -I{} sed -i.bak 's/eslint_react_dom_static_value/static_value/g' {}
-find crates/oxc_linter/src/eslint_parity -name '*.rs.bak' -delete
+if [ "$renamed" = false ]; then
+  echo "look at the places after \"by hand\" above, then run this again with --continue"
+  exit 1
+fi
 
 "$cargo" run -q -p oxc_linter_codegen >/dev/null
 "$cargo" fmt --all

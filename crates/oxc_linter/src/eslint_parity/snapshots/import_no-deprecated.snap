@@ -1,0 +1,42 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+1:10-1:12 Deprecated: please use 'x' instead.
+1:10-1:12 Deprecated: This function is terrible.
+1:69-1:87 Deprecated: please stop sending/handling this action type.
+1:10-1:28 Deprecated: please stop sending/handling this action type.
+1:64-1:82 Deprecated: please stop sending/handling this action type.
+1:10-1:28 Deprecated: please stop sending/handling this action type.
+1:89-1:107 Deprecated: please stop sending/handling this action type.
+1:10-1:28 Deprecated: please stop sending/handling this action type.
+1:8-1:9 Deprecated: this is awful, use NotAsBadClass.
+1:13-1:15 Deprecated: please use 'x' instead.
+1:37-1:55 Deprecated: please stop sending/handling this action type.
+1:79-1:81 Deprecated: please use 'x' instead.
+1:97-1:115 Deprecated: please stop sending/handling this action type.
+1:154-1:156 Deprecated: please use 'x' instead.
+1:194-1:196 Deprecated: please use 'x' instead.
+1:207-1:208 Deprecated: this is awful, use NotAsBadClass.
+1:212-1:246 Deprecated: this module is the worst.
+1:320-1:322 Deprecated: please use 'x' instead.
+1:320-1:322 Deprecated: please use 'x' instead.
+1:390-1:408 Deprecated: please stop sending/handling this action type.
+1:10-1:28 Deprecated: please stop sending/handling this action type.
+1:64-1:82 Deprecated: please stop sending/handling this action type.
+1:10-1:28 Deprecated: please stop sending/handling this action type.
+1:1-1:39 Deprecated: this module is the worst.
+1:13-1:31 Deprecated: please stop sending/handling this action type.
+1:43-1:61 Deprecated: please stop sending/handling this action type.
+1:10-1:28 Deprecated: please stop sending/handling this action type.
+1:64-1:82 Deprecated: please stop sending/handling this action type.
+1:66-1:84 Deprecated: please stop sending/handling this action type.
+1:10-1:12 Deprecated: please use 'x' instead.
+1:10-1:28 Deprecated: Please stop sending/handling this action type.
+1:8-1:24 Parse errors in imported module './malformed.js': 'return' outside of function (1:1)
+1:10-1:28 Deprecated: please stop sending/handling this action type.
+1:8-1:21 Deprecated: this is awful, use NotAsBadClass.
+1:10-1:13 Deprecated: don't use this!
+1:55-1:58 Deprecated: don't use this!
+1:1-1:38 Deprecated: this module is the worst.
+1:56-1:74 Deprecated: please stop sending/handling this action type.
+1:8-1:21 Deprecated: this is awful, use NotAsBadClass.

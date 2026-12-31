@@ -1,0 +1,5 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+4:11-4:51 `rel="preconnect"` is missing from Google Font. See: https://nextjs.org/docs/messages/google-font-preconnect
+4:11-4:65 `rel="preconnect"` is missing from Google Font. See: https://nextjs.org/docs/messages/google-font-preconnect

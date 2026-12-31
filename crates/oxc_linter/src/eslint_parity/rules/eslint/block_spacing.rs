@@ -1,7 +1,7 @@
 use schemars::JsonSchema;
 use serde::Deserialize;
 
-use oxc_ast::AstKind;
+use oxc_ast::{AstKind, Comment};
 use oxc_diagnostics::OxcDiagnostic;
 use oxc_macros::declare_oxc_lint;
 use oxc_parser::Kind;
@@ -10,7 +10,7 @@ use oxc_span::{GetSpan, Span};
 use crate::{
     AstNode,
     context::LintContext,
-    eslint_parity::utils::eslint_blocks::is_token_on_same_line,
+    eslint_parity::utils::eslint_tokens::is_token_on_same_line,
     rule::{DefaultRuleConfig, Rule},
 };
 
@@ -102,7 +102,7 @@ impl Rule for BlockSpacing {
         let always = self.0 == Mode::Always;
         // Empty braces are fine, and `never` cannot join a line comment to the brace
         if first == close
-            || (!always && source_code.comments_in(first).first().is_some_and(|c| c.is_line()))
+            || (!always && source_code.comments_in(first).first().is_some_and(Comment::is_line))
         {
             return;
         }
