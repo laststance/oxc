@@ -227,6 +227,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 14:11-14:34 Typo in component lifecycle method declaration: ComponentDidCatch should be componentDidCatch
 15:11-15:37 Typo in component lifecycle method declaration: ComponentWillUnmount should be componentWillUnmount
 3:18-3:27 Typo in static class property declaration
+1:1-1:16 `'react'` imported without a local `React` binding.
 3:18-3:27 Typo in static class property declaration
 3:18-3:30 Typo in static class property declaration
 5:26-5:32 Typo in declared prop type: Number

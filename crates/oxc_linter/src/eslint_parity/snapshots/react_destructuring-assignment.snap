@@ -3,6 +3,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 ---
 4:27-4:41 Must use destructuring props assignment
 4:19-4:39 Must never use destructuring state assignment
+1:31-1:38 Must use destructuring props assignment
 4:19-4:39 Must never use destructuring state assignment
 4:27-4:41 Must use destructuring props assignment
 2:29-4:10 Must never use destructuring context assignment in SFC argument
@@ -33,6 +34,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:64-1:76 Must use destructuring props assignment
 1:78-1:92 Must use destructuring context assignment
 1:33-1:52 Must destructure props in the function signature.
+1:22-1:29 Must use destructuring props assignment
 4:19-4:39 Must never use destructuring props assignment
 3:16-3:23 Must use destructuring props assignment
 4:18-4:25 Must use destructuring props assignment
@@ -70,11 +72,13 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 10:21-10:38 Must use destructuring props assignment
 11:19-11:36 Must use destructuring props assignment
 5:20-5:39 Must use destructuring props assignment
+1:20-1:27 Must use destructuring props assignment
 4:26-4:40 Must use destructuring state assignment
 3:17-3:42 Must never use destructuring props assignment
 5:32-5:42 Must use destructuring props assignment
 4:19-4:39 Must never use destructuring props assignment
 2:29-4:10 Must never use destructuring props assignment in SFC argument
+1:18-1:25 Must use destructuring props assignment
 3:16-3:23 Must use destructuring props assignment
 4:18-4:25 Must use destructuring props assignment
 8:17-8:24 Must use destructuring props assignment
@@ -83,6 +87,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 3:17-3:42 Must never use destructuring props assignment
 5:32-5:42 Must use destructuring props assignment
 3:19-3:30 Must destructure props in the function signature.
+1:39-1:46 Must use destructuring props assignment
 3:19-3:30 Must destructure props in the function signature.
 3:19-3:30 Must destructure props in the function signature.
 4:26-4:42 Must use destructuring context assignment
@@ -94,6 +99,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 5:20-5:39 Must use destructuring props assignment
 4:22-4:34 Must use destructuring props assignment
 5:26-5:38 Must use destructuring props assignment
+1:34-1:41 Must use destructuring props assignment
 8:17-8:24 Must use destructuring props assignment
 9:29-9:36 Must use destructuring props assignment
 11:27-11:34 Must use destructuring props assignment
@@ -110,5 +116,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 4:24-4:31 Must use destructuring props assignment
 3:17-3:42 Must never use destructuring props assignment
 3:25-3:34 Must use destructuring props assignment
+1:27-1:34 Must use destructuring props assignment
 4:26-4:40 Must use destructuring props assignment
+1:30-1:37 Must use destructuring props assignment
 5:20-5:39 Must use destructuring props assignment
