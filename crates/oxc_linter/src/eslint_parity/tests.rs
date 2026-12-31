@@ -236,6 +236,30 @@ fn cycle_through_require_is_reported_whatever_file_comes_first() {
     check_reports_in_both_orders("cycle", &files, [(&closes_cycle, 1), (&only_imports, 0)]);
 }
 
+/// The parser of the linted file also reads the files that it imports. JavaScript stops at the type in
+/// `b.ts`, so a JavaScript file sees no cycle there, but `a.ts` does.
+#[test]
+fn cycle_of_typescript_files_is_reported_when_a_javascript_file_comes_first() {
+    // Arrange
+    let script = "import { a } from './a';";
+    let typescript = "import { b } from './b'; export const a = b;";
+    let files = [
+        ("a.ts", typescript),
+        ("b.ts", "import { a } from './a'; export const b: number = a;"),
+        ("script.js", script),
+    ];
+    let settings = serde_json::json!({
+        "import/extensions": [".js", ".ts"],
+        "import/resolver": { "node": { "extensions": [".js", ".ts"] } },
+    });
+    let closes_cycle =
+        Case { settings: settings.clone(), ..case("import", "no-cycle", "a.ts", typescript) };
+    let only_imports = Case { settings, ..case("import", "no-cycle", "script.js", script) };
+
+    // Act, Assert
+    check_reports_in_both_orders("parser", &files, [(&closes_cycle, 1), (&only_imports, 0)]);
+}
+
 /// Each package of a repository can have resolvers of its own.
 #[test]
 fn resolver_that_one_package_installed_is_still_missing_in_the_other() {
