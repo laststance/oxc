@@ -97,10 +97,9 @@ fn control_characters(pattern: &str, is_unicode: bool) -> Vec<ControlCharacter> 
                         at += 2;
                     }
                 }
-                // Any other escape takes the next character with it. What `\c` takes is never a control
-                // character
-                Some(_) => at += 1 + pattern[at + 1..].chars().next().map_or(1, char::len_utf8),
-                None => at += 1,
+                // Any other escape takes the next character with it. What `\c` takes, and the rest of a
+                // character with more bytes, is never a control character
+                _ => at += 2,
             },
             byte => {
                 push(at + 1, u32::from(byte));
