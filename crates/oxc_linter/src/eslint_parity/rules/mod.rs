@@ -198,6 +198,7 @@ pub(crate) mod eslint {
     pub mod no_lone_blocks;
     pub mod no_lonely_if;
     pub mod no_loop_func;
+    pub mod no_loss_of_precision;
     pub mod no_magic_numbers;
     pub mod no_misleading_character_class;
     pub mod no_mixed_operators;
