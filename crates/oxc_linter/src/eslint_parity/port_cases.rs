@@ -5,11 +5,16 @@
 //! `{"input", "want"}` per line. A port describes an input here in the same words as the script
 //! describes the answer of the library. This folder is no part of the mutation test.
 
+mod accepted_errors;
+mod broken_module;
 mod code_path;
 mod collation;
 mod ecma_regex;
 mod esquery;
+mod import_default_name;
 mod import_doc;
+mod import_groups;
+mod is_glob;
 mod js_text;
 mod minimatch;
 mod natural_compare;
@@ -25,11 +30,11 @@ use serde::Deserialize;
 use serde_json::Value;
 
 use oxc_allocator::Allocator;
-use oxc_parser::Source;
+use oxc_parser::{ParseOptions, Source, config::RuntimeParserConfig};
 use oxc_semantic::SemanticBuilder;
 use oxc_span::SourceType;
 
-use super::find_rule;
+use super::{LINT_THREAD_STACK_SIZE, find_rule};
 use crate::{
     AllowWarnDeny, ContextHost, LintOptions, ModuleRecord, Oxlintrc,
     config::LintConfig,
@@ -50,10 +55,15 @@ struct PortCase {
 /// Panics for an unknown port or a broken input, and when the port itself panics.
 pub fn describe(port: &str, input: &Value) -> String {
     match port {
+        "accepted_errors" => accepted_errors::describe(input),
+        "broken_module" => broken_module::describe(input),
         "code_path" => code_path::describe(input),
         "ecma_regex" => ecma_regex::describe(input),
         "esquery" => esquery::describe(input),
+        "import_default_name" => import_default_name::describe(input),
         "import_doc" => import_doc::describe(input),
+        "import_groups" => import_groups::describe(input),
+        "is_glob" => is_glob::describe(input),
         "js_text" => js_text::describe(input),
         "minimatch" => minimatch::describe(input),
         "natural_compare" => natural_compare::describe(input),
@@ -84,18 +94,23 @@ fn with_context<T>(
         "script" => ("file.js", SourceType::script()),
         "commonjs" => ("file.cjs", SourceType::cjs()),
         "jsx" => ("file.jsx", SourceType::jsx()),
-        "tsx" => ("file.tsx", SourceType::tsx()),
+        "tsx" => ("file.tsx", SourceType::tsx().with_module(true)),
         _ => ("file.mjs", SourceType::mjs()),
     };
     let allocator = Allocator::default();
-    let parsed = Source::from_str(code, source_type, &allocator).parse();
+    let parsed = Source::from_str(code, source_type, &allocator)
+        .parse_with_config(ParseOptions::default(), RuntimeParserConfig::new(true));
     if parsed.diagnostics.iter().next().is_some() {
         return None;
     }
     let program = allocator.alloc(parsed.program);
     let semantic = SemanticBuilder::new_linter().build(program).semantic;
     let record = Arc::new(ModuleRecord::default());
-    let host = ContextSubHost::new(semantic, record, 0, ContextSubHostOptions::default());
+    let options = ContextSubHostOptions {
+        parser_tokens: parsed.tokens.into_boxed_slice(),
+        ..ContextSubHostOptions::default()
+    };
+    let host = ContextSubHost::new(semantic, record, 0, options);
     let config = if config.is_null() {
         Arc::default()
     } else {
@@ -103,7 +118,8 @@ fn with_context<T>(
         Arc::new(LintConfig::from(config))
     };
     let host = ContextHost::new(path, vec![host], &allocator, LintOptions::default(), config);
-    let rule = find_rule("eslint", "no-debugger", true).expect("the rule exists");
+    // A port can ask for tokens, so the rule is one that has them
+    let rule = find_rule("eslint", "no-restricted-syntax", true).expect("the rule exists");
     Some(describe(&Rc::new(host).spawn(rule, AllowWarnDeny::Warn)))
 }
 
@@ -115,6 +131,15 @@ fn with_context<T>(
 /// # Panics
 /// Panics if the file is missing or not valid.
 pub fn check_port_cases(file: &Path) -> Result<(), String> {
+    // A port can go as deep as its library, which takes the stack that the linter gives its threads
+    std::thread::scope(|scope| {
+        let thread = std::thread::Builder::new().stack_size(LINT_THREAD_STACK_SIZE);
+        thread.spawn_scoped(scope, || compare_cases(file)).unwrap().join()
+    })
+    .unwrap_or_else(|panic| std::panic::resume_unwind(panic))
+}
+
+fn compare_cases(file: &Path) -> Result<(), String> {
     let port = file.file_stem().and_then(|stem| stem.to_str()).expect("a file has a name");
     let content = fs::read_to_string(file)
         .unwrap_or_else(|error| panic!("no recorded cases at {}: {error}", file.display()));

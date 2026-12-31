@@ -3,6 +3,7 @@
 use std::{
     cell::{Cell, OnceCell, RefCell},
     fs,
+    path::Path,
     sync::{Arc, LazyLock},
     time::{Instant, SystemTime},
 };
@@ -218,6 +219,8 @@ struct Found {
     manifests: FxHashMap<String, Option<String>>,
     /// Each `package.json` by its path.
     packages: FxHashMap<String, Option<Arc<Package>>>,
+    /// Whether a path is a folder.
+    folders: FxHashMap<String, bool>,
 }
 
 thread_local! {
@@ -226,6 +229,19 @@ thread_local! {
 
 /// Files by path. An entry holds as long as the file does not change.
 static PACKAGES: LazyLock<Packages> = LazyLock::new(Packages::default);
+
+/// Whether a path is a folder.
+///
+/// The search for a package asks for `node_modules` in every folder on the way up, for each import of
+/// the file again.
+pub fn is_folder(path: &str) -> bool {
+    if let Some(known) = FOUND.with_borrow(|found| found.folders.get(path).copied()) {
+        return known;
+    }
+    let is_folder = Path::new(path).is_dir();
+    FOUND.with_borrow_mut(|found| found.folders.insert(path.to_string(), is_folder));
+    is_folder
+}
 
 /// Reads a `package.json`.
 ///
@@ -379,6 +395,10 @@ impl ImportSettings {
 
     fn check_casing(&self, path: &str, is_strict: bool, original: Original, is_file: bool) -> bool {
         if path == "/" || path.is_empty() || (!is_strict && path.eq_ignore_ascii_case(&self.cwd)) {
+            return true;
+        }
+        // The original does not check the first folder of a relative path
+        if self.shown_path(path) != path && !self.shown_path(path).contains('/') {
             return true;
         }
         let key = (path.to_string(), is_strict);

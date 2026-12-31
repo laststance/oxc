@@ -1,3 +1,4 @@
+use oxc_ast::AstKind;
 use oxc_diagnostics::OxcDiagnostic;
 use oxc_macros::declare_oxc_lint;
 
@@ -40,6 +41,9 @@ declare_oxc_lint!(
 
 impl Rule for NamingConventionIdName {
     fn run<'a>(&self, node: &AstNode<'a>, ctx: &LintContext<'a>) {
+        if !matches!(node.kind(), AstKind::CallExpression(_)) {
+            return;
+        }
         // The original skips a file that never spells the name out
         if !is_api_call(node.kind(), "useId", ctx) || !ctx.source_text().contains("useId") {
             return;

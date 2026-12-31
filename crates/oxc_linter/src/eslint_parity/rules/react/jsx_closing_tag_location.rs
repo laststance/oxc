@@ -106,7 +106,7 @@ impl Rule for JsxClosingTagLocation {
             return;
         }
 
-        let first_in_line = is_node_first_in_line(&source_code, closing.start);
+        let first_in_line = is_node_first_in_line(&source_code, closing.start, ctx);
         let message = if !first_in_line {
             "Closing tag of a multiline JSX expression must be on its own line."
         } else if self.0 == Location::TagAligned {

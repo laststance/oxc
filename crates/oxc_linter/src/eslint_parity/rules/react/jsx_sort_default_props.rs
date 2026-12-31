@@ -151,6 +151,15 @@ impl Rule for JsxSortDefaultProps {
     }
 
     fn run<'a>(&self, node: &AstNode<'a>, ctx: &LintContext<'a>) {
+        if !matches!(
+            node.kind(),
+            AstKind::PropertyDefinition(_)
+                | AstKind::StaticMemberExpression(_)
+                | AstKind::ComputedMemberExpression(_)
+                | AstKind::PrivateFieldExpression(_)
+        ) {
+            return;
+        }
         if let AstKind::PropertyDefinition(property) = node.kind() {
             if property.r#type == PropertyDefinitionType::PropertyDefinition
                 && key_name(&property.key).is_some_and(is_default_props)

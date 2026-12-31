@@ -21,6 +21,23 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:8-1:25 Array type using 'readonly number[]' is forbidden. Use 'ReadonlyArray<number>' instead.
 1:8-1:38 Array type using 'ReadonlyArray<T>' is forbidden. Use 'readonly T[]' instead.
 1:8-1:29 Array type using 'ReadonlyArray<number>' is forbidden. Use 'readonly number[]' instead.
+1:14-1:27 Array type using 'Array<string>' is forbidden. Use 'string[]' instead.
+1:34-1:54 Array type using 'Array<Array<string>>' is forbidden. Use 'Array<string>[]' instead.
+1:40-1:53 Array type using 'Array<string>' is forbidden. Use 'string[]' instead.
+1:59-1:88 Array type using 'Array<T>' is forbidden. Use 'T[]' instead.
+1:65-1:87 Array type using 'Array<T>' is forbidden. Use 'T[]' instead.
+1:93-1:121 Array type using 'Array<T>' is forbidden. Use 'T[]' instead.
+1:99-1:120 Array type using 'ReadonlyArray<string>' is forbidden. Use 'readonly string[]' instead.
+1:215-1:227 Array type using 'Array<Array>' is forbidden. Use 'Array[]' instead.
+1:232-1:250 Array type using 'Array<T>' is forbidden. Use 'T[]' instead.
+1:255-1:270 Array type using 'Array<T>' is forbidden. Use 'T[]' instead.
+1:261-1:269 Array type using 'Array<T>' is forbidden. Use 'T[]' instead.
+1:275-1:285 Array type using 'Array<A.B>' is forbidden. Use 'A.B[]' instead.
+1:302-1:315 Array type using 'Array<T>' is forbidden. Use 'T[]' instead.
+1:320-1:356 Array type using 'ReadonlyArray<T>' is forbidden. Use 'readonly T[]' instead.
+1:334-1:355 Array type using 'ReadonlyArray<string>' is forbidden. Use 'readonly string[]' instead.
+1:361-1:385 Array type using 'Array<T>' is forbidden. Use 'T[]' instead.
+1:390-1:405 Array type using 'Array<T>' is forbidden. Use 'T[]' instead.
 3:8-3:16 Array type using 'Array<T>' is forbidden. Use 'T[]' instead.
 1:10-1:28 Array type using 'Readonly<string[]>' is forbidden. Use 'readonly string[]' instead.
 1:8-1:29 Array type using 'ReadonlyArray<number>' is forbidden for simple types. Use 'readonly number[]' instead.
@@ -35,6 +52,12 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:8-1:36 Array type using 'readonly T[]' is forbidden. Use 'ReadonlyArray<T>' instead.
 1:8-1:36 Array type using 'readonly T[]' is forbidden for non-simple types. Use 'ReadonlyArray<T>' instead.
 1:12-1:33 Array type using 'ReadonlyArray<object>' is forbidden. Use 'readonly object[]' instead.
+1:14-1:29 Array type using 'Array<string>[]' is forbidden. Use 'Array<Array<string>>' instead.
+1:132-1:140 Array type using 'string[]' is forbidden. Use 'Array<string>' instead.
+1:163-1:180 Array type using 'readonly string[]' is forbidden. Use 'ReadonlyArray<string>' instead.
+1:191-1:210 Array type using 'T[]' is forbidden. Use 'Array<T>' instead.
+1:290-1:297 Array type using 'A.B[]' is forbidden. Use 'Array<A.B>' instead.
+1:367-1:384 Array type using 'readonly string[]' is forbidden. Use 'ReadonlyArray<string>' instead.
 3:18-3:26 Array type using 'string[]' is forbidden. Use 'Array<string>' instead.
 1:17-1:46 Array type using 'T[]' is forbidden. Use 'Array<T>' instead.
 2:27-2:47 Array type using 'T[]' is forbidden for non-simple types. Use 'Array<T>' instead.
@@ -64,6 +87,8 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:17-1:46 Array type using 'T[]' is forbidden for non-simple types. Use 'Array<T>' instead.
 1:8-1:25 Array type using 'readonly number[]' is forbidden. Use 'ReadonlyArray<number>' instead.
 1:8-1:21 Array type using 'Array<number>' is forbidden. Use 'number[]' instead.
+1:9-1:29 Array type using 'Array<Array<number>>' is forbidden for simple types. Use 'Array<number>[]' instead.
+1:15-1:28 Array type using 'Array<number>' is forbidden for simple types. Use 'number[]' instead.
 2:27-2:52 Array type using 'Array<T>' is forbidden. Use 'T[]' instead.
 1:8-1:21 Array type using 'Array<number>' is forbidden for simple types. Use 'number[]' instead.
 1:8-1:27 Array type using 'T[]' is forbidden for non-simple types. Use 'Array<T>' instead.

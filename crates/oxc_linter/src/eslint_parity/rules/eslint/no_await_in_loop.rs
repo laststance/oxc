@@ -90,7 +90,7 @@ impl Rule for NoAwaitInLoop {
             AstKind::VariableDeclaration(declaration) => {
                 declaration.kind == VariableDeclarationKind::AwaitUsing
             }
-            _ => false,
+            _ => return,
         };
         if !awaits {
             return;

@@ -76,7 +76,8 @@ const RELATIONS = {
   },
   twice: { applies: () => true, change: (testCase) => testCase, expect: (outcome) => outcome },
   "with other rules": {
-    applies: () => true,
+    // Such a case already turns on another rule, and wants its reports
+    applies: (testCase) => !testCase.also,
     change: (testCase) => testCase,
     also: true,
     expect: (outcome) => outcome,

@@ -144,7 +144,6 @@ fn is_type_use<'a>(reference: &Reference<'a>, is_type_import: bool, ctx: &LintCo
                         return false;
                     }
                 }
-                AstKind::Program(_) => break,
                 _ => return false,
             }
             child = parent.id();
@@ -412,17 +411,10 @@ impl ConsistentTypeImports {
         let source = ctx.source_range(node.source.span);
         let type_named: Vec<usize> = named.iter().copied().filter(|&i| is_type(i)).collect();
         let (removals, text) = named_specifier_fixes(node, &type_named, &named, ctx);
-        let mut after = Vec::new();
         let before_node = Span::empty(node.span.start);
         if !type_named.is_empty() {
             if let Some(target) = imports.type_only_named {
-                if let Some(edit) = insert_into_list(target, &text, ctx) {
-                    if target.span.end <= node.span.start {
-                        edits.push(edit);
-                    } else {
-                        after.push(edit);
-                    }
-                }
+                edits.extend(insert_into_list(target, &text, ctx));
             } else {
                 // A default type import cannot share a declaration with named ones
                 let text = if is_inline {
@@ -465,7 +457,6 @@ impl ConsistentTypeImports {
         }
         edits.extend(removals);
         edits.extend(namespace_removal);
-        edits.extend(after);
         edits
     }
 }
@@ -498,11 +489,6 @@ fn insert_type_keyword(
     let close = brace(open.end(), Kind::RCurly);
     let (Some(comma), Some(close)) = (comma, close) else { return };
     edits.push((Span::new(comma.start(), close.end()), String::new()));
-    if specifiers_of(node).len() > 1 {
-        let list = ctx.source_range(Span::new(comma.end(), close.end()));
-        let source = ctx.source_range(node.source.span);
-        edits.push((Span::empty(node.span.end), format!("\nimport type{list} from {source};")));
-    }
 }
 
 /// Puts `type` in front of the named type specifiers.

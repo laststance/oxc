@@ -2,7 +2,8 @@
  * Copies the fixtures of an original's tests to `eslint_parity_files/<package>/`, where the cases run.
  *
  * `node copy-case-files.mjs [package]`. Run it before `record-tests.mjs` when the version of an
- * original with `files` in `originals.json` changes. `record-tests.mjs` adds what tests write.
+ * original with `files` in `originals.json` changes, or after a change in `own-case-files/`.
+ * `record-tests.mjs` adds what tests write.
  */
 import { cpSync, mkdirSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
@@ -74,8 +75,10 @@ const PACKAGES = {
   },
 };
 
+const ODD_NEXT = "test/unit/eslint-plugin-next/with-odd-folders";
+
 /**
- * Files that replace one of the original's.
+ * Files that replace one of the original's, or that its tests lack.
  *
  * `no-unused-modules` needs a config file to exist, but does not use what it says. The original one
  * loads packages.
@@ -83,12 +86,25 @@ const PACKAGES = {
 const REPLACED = {
   "eslint-plugin-import": { "tests/files/.eslintrc.js": "module.exports = { root: true };\n" },
   "eslint-plugin-import-x": { "test/fixtures/.eslintrc.js": "module.exports = { root: true };\n" },
+  // Folder and file names that `no-html-link-for-pages` treats apart
+  "@next/eslint-plugin-next": {
+    [`${ODD_NEXT}/file.js`]: "",
+    [`${ODD_NEXT}/site/app/page.js`]: "",
+    [`${ODD_NEXT}/#sharp/pages/hash.js`]: "",
+    [`${ODD_NEXT}/.hidden/pages/secret.js`]: "",
+    [`${ODD_NEXT}/app/(..)photo/[id].js`]: "",
+    [`${ODD_NEXT}/app/(group)/grouped/[id].js`]: "",
+    [`${ODD_NEXT}/app/layout.js`]: "",
+    [`${ODD_NEXT}/app/page/list/[id].js`]: "",
+    [`${ODD_NEXT}/app/route.js`]: "",
+    [`${ODD_NEXT}/plain/app/layout.js`]: "",
+  },
 };
 
-/** Packages that the original links into `node_modules` from its own fixtures. */
+/** Packages that the original links into `node_modules` from its own fixtures, and two of `own-case-files/`. */
 const LINKS = {
-  "eslint-plugin-import": { "@test-scope/some-module": "tests/files/symlinked-module" },
-  "eslint-plugin-import-x": { "@test-scope/some-module": "test/fixtures/symlinked-module" },
+  "eslint-plugin-import": { "@test-scope/some-module": "tests/files/symlinked-module", "own-one": "own-files/repo/packages/one", "own-two": "own-files/repo/packages/two" },
+  "eslint-plugin-import-x": { "@test-scope/some-module": "test/fixtures/symlinked-module", "own-one": "own-files/repo/packages/one", "own-two": "own-files/repo/packages/two" },
 };
 
 for (const [name, { files }] of Object.entries(ORIGINALS)) {
@@ -100,7 +116,10 @@ for (const [name, { files }] of Object.entries(ORIGINALS)) {
   // Not every repository spells the license file the same way
   for (const file of readdirSync(clone).filter((entry) => /^(licen[sc]e|package\.json$)/i.test(entry))) cpSync(join(clone, file), join(folder, file));
   for (const file of ROOT_FILES[name] ?? []) cpSync(join(clone, file), join(folder, file));
-  for (const [file, text] of Object.entries(REPLACED[name] ?? {})) writeFileSync(join(folder, file), text);
+  for (const [file, text] of Object.entries(REPLACED[name] ?? {})) {
+    mkdirSync(dirname(join(folder, file)), { recursive: true });
+    writeFileSync(join(folder, file), text);
+  }
   for (const [module, contents] of Object.entries(PACKAGES[name] ?? {})) {
     const { "package.json": manifest = { main: "index.js" }, ...rest } = contents;
     for (const [file, text] of Object.entries({ "package.json": `${JSON.stringify({ name: module, version: "0.0.0", ...manifest }, null, 2)}\n`, ...rest })) {
@@ -114,5 +133,7 @@ for (const [name, { files }] of Object.entries(ORIGINALS)) {
     mkdirSync(dirname(path), { recursive: true });
     symlinkSync(relative(dirname(path), join(folder, target)), path);
   }
+  // Files that the tests of the import plugins lack, for cases of `add-case.mjs`
+  if (name in LINKS) cpSync(join(ROOT, "own-case-files"), folder, { recursive: true, verbatimSymlinks: true });
   console.log(`copied ${folder}`);
 }

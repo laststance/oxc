@@ -3,7 +3,10 @@ use oxc_diagnostics::OxcDiagnostic;
 use oxc_macros::declare_oxc_lint;
 
 use crate::{
-    AstNode, context::LintContext, eslint_parity::utils::jsx_a11y::Attributes, rule::Rule,
+    AstNode,
+    context::LintContext,
+    eslint_parity::utils::jsx_a11y::{Attributes, NoOptions},
+    rule::Rule,
 };
 
 #[derive(Debug, Default, Clone)]
@@ -32,6 +35,7 @@ declare_oxc_lint!(
     NoAccessKey,
     jsx_a11y,
     correctness,
+    config = NoOptions,
     version = "1.100.0",
     short_description = "Disallow the `accessKey` attribute.",
 );

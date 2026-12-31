@@ -9,10 +9,15 @@ use std::{borrow::Cow, cell::OnceCell, cmp::Ordering};
 use cow_utils::CowUtils;
 
 use oxc_ast::ast::Program;
+use oxc_ast_visit::utf8_to_utf16::Utf8ToUtf16;
+use oxc_estree_tokens::{ESTreeTokenOptions, to_estree_tokens_json};
 use oxc_span::Span;
 use oxc_syntax::number::ToJsString;
 
-use crate::eslint_parity::utils::{ecma_regex::EcmaRegex, js_text::decode_jsx};
+use crate::{
+    context::LintContext,
+    eslint_parity::utils::{ecma_regex::EcmaRegex, estree_nodes::is_module, js_text::decode_jsx},
+};
 
 /// Field names that hold child nodes, in the order that ESLint visits them.
 ///
@@ -198,11 +203,27 @@ pub fn serialize(program: &Program) -> String {
     program.to_estree_json(program.source_type.is_typescript(), false)
 }
 
+/// Serializes the tokens of a file for [`EsTree::new`], with the types that ESLint's parsers give them.
+pub fn serialize_tokens(ctx: &LintContext) -> String {
+    let program = ctx.nodes().program();
+    // The tree counts in bytes, and the table of an empty text converts nothing
+    let table = Utf8ToUtf16::new("");
+    let options = ESTreeTokenOptions::new(program.source_type.is_typescript());
+    let source_code = ctx.source_code();
+    to_estree_tokens_json(source_code.tokens(), program, source_code.text(), &table, options)
+}
+
 impl<'j> EsTree<'j> {
-    /// @param `json` - Result of [`serialize`].
-    /// @param `is_module` - Whether ESLint reads the file as a module.
-    pub fn new(json: &'j str, program: &Program<'j>, is_module: bool) -> Self {
-        let mut reader = JsonReader { json, position: 0, nodes: vec![] };
+    /// `no-restricted-syntax` and `indent` call it once per file. Declare such a rule with `tokens`.
+    ///
+    /// @param `selectors` - The selectors that run on the tree. It only gets `comments` and `tokens` if
+    /// one of them can read these.
+    pub fn new<'s>(
+        ctx: &'j LintContext<'_>,
+        mut selectors: impl Iterator<Item = &'s Selector>,
+    ) -> Self {
+        let program = ctx.nodes().program();
+        let mut reader = JsonReader { json: ctx.estree_json(), position: 0, nodes: vec![] };
         let Value::Node(root) = reader.value() else { unreachable!("a program is a node") };
         let mut tree = Self {
             nodes: reader.nodes,
@@ -211,8 +232,10 @@ impl<'j> EsTree<'j> {
             is_typescript: program.source_type.is_typescript(),
             unknown_class: OnceCell::new(),
         };
-        let source_type = if is_module { "module" } else { "script" };
+        let source_type = if is_module(ctx) { "module" } else { "script" };
         tree.set_field(root, "sourceType", Value::String(Cow::Borrowed(source_type)));
+        // ESLint's parsers have it in `comments`
+        tree.nodes[root].fields.retain(|(name, _)| *name != "hashbang");
         for index in 0..tree.nodes.len() {
             match (tree.nodes[index].kind.as_ref(), tree.field(index, "value")) {
                 ("JSXText", _) => tree.decode_jsx_text(index, true),
@@ -226,7 +249,50 @@ impl<'j> EsTree<'j> {
             }
         }
         tree.set_parents();
+        if selectors.any(Selector::reads_tokens) {
+            tree.add_comments_and_tokens(ctx);
+        }
         tree
+    }
+
+    /// Adds the two lists of `Program` that no visitor key names, so only a field path reaches them.
+    fn add_comments_and_tokens(&mut self, ctx: &'j LintContext<'_>) {
+        let source_code = ctx.source_code();
+        let hashbang = source_code
+            .hashbang()
+            .map(|span| ("Shebang", span, Span::new(span.start + 2, span.end)));
+        let found = source_code.comments().iter().map(|comment| {
+            let kind = if comment.is_block() { "Block" } else { "Line" };
+            (kind, comment.span, comment.content_span())
+        });
+        let mut comments = vec![];
+        for (kind, span, content) in hashbang.into_iter().chain(found) {
+            let value = Value::String(Cow::Borrowed(source_code.text_of(content)));
+            comments.push(Value::Node(self.nodes.len()));
+            self.nodes.push(Node {
+                kind: Cow::Borrowed(kind),
+                span,
+                parent: None,
+                fields: vec![("value", value)],
+            });
+        }
+        self.set_field(self.root, "comments", Value::Array(comments));
+
+        let nodes = std::mem::take(&mut self.nodes);
+        let mut reader = JsonReader { json: ctx.estree_tokens_json(), position: 0, nodes };
+        let first = reader.nodes.len();
+        let tokens = reader.value();
+        self.nodes = reader.nodes;
+        self.set_field(self.root, "tokens", tokens);
+        // espree decodes the text between two tags, but not the one of an attribute
+        for token in first + 1..self.nodes.len() {
+            if !self.is_typescript
+                && self.nodes[token].kind == "JSXText"
+                && !matches!(self.field(token - 1, "value"), Some(Value::String(text)) if text == "=")
+            {
+                self.decode_jsx_text(token, true);
+            }
+        }
     }
 
     /// Repeats what espree does after acorn made the node.
@@ -480,15 +546,21 @@ impl<'j> EsTree<'j> {
         }
     }
 
+    /// Text in front of an offset. ESLint counts from behind a byte order mark.
+    fn text_before(&self, offset: u32) -> &'j str {
+        let before = &self.source_text[..offset as usize];
+        before.strip_prefix('\u{feff}').unwrap_or(before)
+    }
+
     #[expect(clippy::cast_precision_loss, reason = "files are under 4 GiB")]
     fn utf16_offset(&self, offset: u32) -> f64 {
-        self.source_text[..offset as usize].encode_utf16().count() as f64
+        self.text_before(offset).encode_utf16().count() as f64
     }
 
     /// Line from one and column from zero, like `node.loc`.
     #[expect(clippy::cast_precision_loss, reason = "files are under 4 GiB")]
     fn line_and_column(&self, offset: u32) -> (f64, f64) {
-        let before = &self.source_text[..offset as usize];
+        let before = self.text_before(offset);
         let is_line_break = |char| matches!(char, '\n' | '\r' | '\u{2028}' | '\u{2029}');
         let pairs = before.matches("\r\n").count();
         let line = before.matches(is_line_break).count() - pairs + 1;
@@ -866,6 +938,11 @@ impl Selector {
         let node_types = root.node_types();
         let source = source.to_string();
         Ok(Self { source, is_exit, root, node_types, attribute_count, identifier_count })
+    }
+
+    /// Whether it can read `Program.comments` or `Program.tokens`, which hardly any selector does.
+    fn reads_tokens(&self) -> bool {
+        self.source.contains("comments") || self.source.contains("tokens")
     }
 
     /// Order in which ESLint calls the listeners of one node, the least specific first.

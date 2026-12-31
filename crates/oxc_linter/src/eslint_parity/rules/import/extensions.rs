@@ -404,7 +404,7 @@ fn report(
     let diagnostic = OxcDiagnostic::warn(message).with_label(request.source);
     let source = request.source.source_text(ctx.source_text());
     // A text that goes on in the next line stays as it is
-    let is_simple = source.len() > 2 && !source.contains(['\n', '\r', '\u{2028}', '\u{2029}']);
+    let is_simple = !source.contains(['\n', '\r', '\u{2028}', '\u{2029}']);
     let quote = &source[..1];
     let text = |path: &str| {
         if is_simple { format!("{quote}{path}{quote}") } else { source.to_string() }

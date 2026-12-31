@@ -22,6 +22,10 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 7:1-7:18 The two values in this comparison do not have a shared enum type.
 5:1-5:16 The two values in this comparison do not have a shared enum type.
 5:1-5:18 The two values in this comparison do not have a shared enum type.
+1:46-1:53 The two values in this comparison do not have a shared enum type.
+1:55-1:62 The two values in this comparison do not have a shared enum type.
+1:64-1:71 The two values in this comparison do not have a shared enum type.
+1:73-1:80 The two values in this comparison do not have a shared enum type.
 8:1-8:12 The two values in this comparison do not have a shared enum type.
 8:1-8:10 The two values in this comparison do not have a shared enum type.
 8:1-8:12 The two values in this comparison do not have a shared enum type.

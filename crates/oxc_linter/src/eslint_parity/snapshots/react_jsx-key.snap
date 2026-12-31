@@ -49,6 +49,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 5:19-5:34 `key` prop must be unique
 1:29-1:36 Missing "key" prop for element in iterator
 1:25-1:38 Missing "key" prop for element in iterator
+1:1-1:28 `key` prop must be placed before any `{...spread}, to avoid conflicting with React’s new JSX transform: https://reactjs.org/blog/2020/09/22/introducing-the-new-jsx-transform.html`
 1:48-1:66 Missing "key" prop for element in iterator
 1:20-1:28 Missing "key" prop for element in iterator. Shorthand fragment syntax does not support providing keys. Use Act.Frag instead
 1:38-1:45 Missing "key" prop for element in iterator
@@ -87,10 +88,14 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 13:26-13:37 Missing "key" prop for element in iterator
 16:24-16:31 Missing "key" prop for element in iterator
 1:1-1:40 `key` prop must be placed before any `{...spread}, to avoid conflicting with React’s new JSX transform: https://reactjs.org/blog/2020/09/22/introducing-the-new-jsx-transform.html`
+1:26-1:30 Missing "key" prop for element in iterator
+1:68-1:72 Missing "key" prop for element in iterator
+1:107-1:111 Missing "key" prop for element in iterator
 1:18-1:25 Missing "key" prop for element in array
 1:20-1:27 Missing "key" prop for element in iterator
 1:2-1:9 Missing "key" prop for element in array
 1:29-1:36 Missing "key" prop for element in iterator
+1:38-1:42 Missing "key" prop for element in iterator
 1:29-1:36 Missing "key" prop for element in iterator
 1:20-1:27 Missing "key" prop for element in iterator
 1:2-1:18 Missing "key" prop for element in array
@@ -101,6 +106,8 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:20-1:28 Missing "key" prop for element in iterator. Shorthand fragment syntax does not support providing keys. Use Act.Frag instead
 1:29-1:36 Missing "key" prop for element in iterator
 7:30-7:57 `key` prop must be placed before any `{...spread}, to avoid conflicting with React’s new JSX transform: https://reactjs.org/blog/2020/09/22/introducing-the-new-jsx-transform.html`
+1:2-1:9 Missing "key" prop for element in array
+1:11-1:16 Missing "key" prop for element in array
 3:17-3:32 `key` prop must be unique
 4:17-4:32 `key` prop must be unique
 1:21-1:39 Missing "key" prop for element in iterator

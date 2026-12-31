@@ -42,6 +42,11 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:7-1:23 Type bigint trivially inferred from a bigint literal, remove type annotation.
 1:7-1:28 Type number trivially inferred from a number literal, remove type annotation.
 1:7-1:30 Type RegExp trivially inferred from a RegExp literal, remove type annotation.
+1:36-1:51 Type RegExp trivially inferred from a RegExp literal, remove type annotation.
+1:239-1:252 Type bigint trivially inferred from a bigint literal, remove type annotation.
+1:254-1:269 Type bigint trivially inferred from a bigint literal, remove type annotation.
+1:364-1:385 Type undefined trivially inferred from a undefined literal, remove type annotation.
+1:450-1:465 Type bigint trivially inferred from a bigint literal, remove type annotation.
 3:3-3:17 Type number trivially inferred from a number literal, remove type annotation.
 1:7-1:33 Type number trivially inferred from a number literal, remove type annotation.
 1:7-1:24 Type boolean trivially inferred from a boolean literal, remove type annotation.

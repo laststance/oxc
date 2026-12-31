@@ -4,6 +4,19 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:15-1:24 Reaching to "app/a/b" is not allowed.
 1:50-1:60 Reaching to "./deep/a" is not allowed.
 1:17-1:33 Reaching to "debug/src/node" is not allowed.
+1:8-1:11 Reaching to "a" is not allowed.
+1:20-1:25 Reaching to "a/b" is not allowed.
+1:34-1:41 Reaching to "a/b/c" is not allowed.
+1:50-1:60 Reaching to "./deep/a" is not allowed.
+1:69-1:81 Reaching to "./deep/b/c" is not allowed.
+1:90-1:98 Reaching to "../a/b" is not allowed.
+1:107-1:113 Reaching to "@b/c" is not allowed.
+1:122-1:130 Reaching to "@b/c/d" is not allowed.
+1:162-1:167 Reaching to "a/b" is not allowed.
+1:177-1:184 Reaching to "a/b/c" is not allowed.
+1:201-1:206 Reaching to "a/b" is not allowed.
+1:215-1:218 Reaching to "." is not allowed.
+1:227-1:234 Reaching to "./bar" is not allowed.
 1:15-1:32 Reaching to "./plugin2/thing" is not allowed.
 1:15-1:22 Reaching to "app/a" is not allowed.
 1:19-1:35 Reaching to "debug/src/node" is not allowed.
@@ -22,6 +35,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:17-1:40 Reaching to "@org/package/internal" is not allowed.
 2:15-2:36 Reaching to "./plugin2/app/index" is not allowed.
 1:15-1:22 Reaching to "app/a" is not allowed.
+2:17-2:33 Reaching to "debug/src/node" is not allowed.
 1:8-1:24 Reaching to "./app/index.js" is not allowed.
 2:8-2:21 Reaching to "./app/index" is not allowed.
 1:15-1:29 Reaching to "@org/package" is not allowed.

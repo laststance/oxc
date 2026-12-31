@@ -9,12 +9,14 @@
  * exports of other files, the installed React version, TypeScript types. An answer that is only right
  * for the file that asked first makes the reports change from run to run.
  *
- * It writes a project of about 100 files and turns every ported rule on:
+ * It writes a project of about 500 files and turns every ported rule on:
  * - Packages that import the same shared files, while each has other packages installed.
+ * - Files that ask for the same types in another order, and types that need each other. A checker keeps
+ *   the types that it worked out, so it has to get the same files in the same order on every run.
  * - Recorded cases, picked so that as many rules as possible report something.
  *
- * It lints the project once with one thread and many times with many threads. The sorted reports have
- * to be the same. It exits with 1 if they are not, and names the rules.
+ * It lints the project once with one thread and many times with 2 or more threads. The sorted reports
+ * have to be the same. It exits with 1 if they are not, and names the rules.
  */
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, readdirSync, realpathSync, rmSync, writeFileSync } from "node:fs";
@@ -94,6 +96,58 @@ function sharedFiles() {
   files["resolver/with/node_modules/eslint-import-resolver-custom/index.js"] = "";
   files["resolver/with/index.js"] = "import './index.js';\n";
   files["resolver/without/index.js"] = "import './index.js';\n";
+  return files;
+}
+
+/**
+ * Files whose types depend on each other, for the rules that read types.
+ *
+ * `main` calls it. Each file starts with another question, so the answers change if a file moves to another
+ * checker. There are enough files for several checkers.
+ *
+ * @returns Texts by path.
+ */
+function typedFiles() {
+  const files = {
+    "typed/shared/union.ts": "export type Name = 'c' | 'a' | 'b';\nexport type Maybe<T> = T | null | undefined;\nexport enum Level { Low, Middle = 5, High }\nexport declare const level: Level;\nexport declare const name: Maybe<Name>;\nexport declare const wide: string | number | Promise<Name>;\n",
+    // Nobody can say the type of one of these classes without the other
+    "typed/shared/node.ts": "import type { Tree } from './tree';\nexport class Node<T> {\n  constructor(readonly value: T, readonly tree: Tree<T>) {}\n  next() { return this.tree.first(); }\n  async load() { return (await this.tree.all()).map((node) => node.value); }\n}\n",
+    "typed/shared/tree.ts": "import { Node } from './node';\nexport class Tree<T> {\n  nodes: Node<T>[] = [];\n  first() { return this.nodes[0]; }\n  async all() { return this.nodes; }\n  add(value: T) { this.nodes.push(new Node(value, this)); return this; }\n}\n",
+    // The return types are not written, and each function calls the other
+    "typed/shared/even.ts": "import { odd } from './odd';\nexport function even(count: number) { return count === 0 ? 'yes' as const : odd(count - 1); }\n",
+    "typed/shared/odd.ts": "import { even } from './even';\nexport function odd(count: number) { return count === 0 ? 'no' as const : even(count - 1); }\n",
+    "typed/shared/config.ts": "import { read } from './read';\nexport const config = { size: 1, read: () => read().size };\n",
+    "typed/shared/read.ts": "import { config } from './config';\nexport const read = () => config;\nexport const size = read().size;\n",
+  };
+  const parts = [
+    "import { even } from '../shared/even';\nexport const isEven = even(2);\nif (isEven) even(3);\nexport const textOfEven = `${isEven}` + even(1);\n",
+    "import { odd } from '../shared/odd';\nexport const isOdd = odd(3);\nif (isOdd) odd(1);\nexport const textOfOdd = isOdd || 'none';\n",
+    "import { Node } from '../shared/node';\nexport async function ofNode(node: Node<string>) { node.load(); return node.next() ?? node; }\n",
+    "import { Tree } from '../shared/tree';\nexport async function ofTree(tree: Tree<number>) { tree.all(); return `${tree.first()}` + tree.add(1); }\n",
+    "import { config } from '../shared/config';\nexport const fromConfig = config.read();\nexport const both = fromConfig || config.size;\n",
+    "import { read, size } from '../shared/read';\nexport const fromRead = read().read();\nexport const same = fromRead! + size;\n",
+    "import { Level, level, name, wide } from '../shared/union';\nif (level === 5) await wide;\nif (name) `${wide}`;\nswitch (name) { case 'a': break; }\nexport const isLow = level == Level.Low;\n",
+  ];
+  for (let index = 0; index < 42; index++) {
+    const start = index % parts.length;
+    files[`typed/folder-${index % 6}/file-${index}.ts`] = [...parts.slice(start), ...parts.slice(0, start)].join("");
+  }
+  // `leaf` gives back `{ value: any }` if a checker first asks for `root`, and `any` if it first asks for `leaf`
+  const circles = 40;
+  for (let circle = 0; circle < circles; circle++) {
+    files[`typed/circles/root-${circle}.ts`] = `import { item } from './item-${circle}';\nimport { leaf } from './leaf-${circle}';\nexport function root(count: number) { return count > 1 ? item(count) : leaf(count); }\n`;
+    files[`typed/circles/item-${circle}.ts`] = `import { root } from './root-${circle}';\nexport function item(count: number) { return root(count - 1); }\n`;
+    files[`typed/circles/leaf-${circle}.ts`] = `import { item } from './item-${circle}';\nexport function leaf(count: number) { return { value: item(count) }; }\n`;
+  }
+  for (let index = 0; index < 300; index++) {
+    // Some files take much longer than others, so a thread that is done early could take files from another one
+    const asked = Array.from({ length: index % 10 === 0 ? 30 : 4 }, (_, step) => (index * 7 + step * 11) % circles);
+    const lines = asked.map((circle, step) => {
+      const names = index % 4 < 2 ? ["root", "leaf"] : ["leaf", "root"];
+      return names.map((name) => `import { ${name} as ${name}${step} } from '../circles/${name}-${circle}';\nexport const ${name}Of${step} = ${name}${step}(2);\n`).join("");
+    });
+    files[`typed/askers/file-${index}.ts`] = lines.join("");
+  }
   return files;
 }
 
@@ -180,6 +234,7 @@ const config = {
 };
 write({
   ...sharedFiles(),
+  ...typedFiles(),
   ".oxlintrc.json": JSON.stringify({ ...config, settings, options: { eslintParity: true, typeAware: true } }),
   // Overrides cannot have settings, a config in the folder can
   "resolver/.oxlintrc.json": JSON.stringify({ ...config, options: { eslintParity: true }, settings: { "import/resolver": "custom", "import-x/resolver": "custom" } }),
@@ -198,16 +253,17 @@ const reporting = new Set([...first.rulesByFile.values()].flatMap((codes) => [..
 console.log(`${files.length} files, ${rules.size} rules, ${reporting.size} of them report, ${first.reports.length} reports with one thread`);
 
 const changed = new Map();
-for (let run = 1; run <= Number(flags.runs); run++) {
-  const { reports } = lint(flags.threads);
-  for (const [kind, texts] of [["only with one thread", without(first.reports, reports)], [`only with ${flags.threads} threads`, without(reports, first.reports)]]) {
+const threadCounts = [Number(flags.threads), 2, 3, 7];
+for (let run = 0; run < Number(flags.runs); run++) {
+  const { reports } = lint(threadCounts[run % threadCounts.length]);
+  for (const [kind, texts] of [["only with one thread", without(first.reports, reports)], ["only with more threads", without(reports, first.reports)]]) {
     for (const text of texts) changed.set(`${kind}: ${text}`, (changed.get(`${kind}: ${text}`) ?? 0) + 1);
   }
 }
 if (flags.keep) console.log(PROJECT);
 else rmSync(PROJECT, { recursive: true, force: true });
 if (changed.size === 0) {
-  console.log(`${flags.runs} runs with ${flags.threads} threads gave the same reports`);
+  console.log(`${flags.runs} runs with ${threadCounts.join(", ")} threads gave the same reports`);
 } else {
   const names = new Set([...changed.keys()].map((text) => JSON.parse(text.slice(text.indexOf("{"))).code));
   console.log(`${changed.size} reports are not there on every run, from ${[...names].join(", ")}`);

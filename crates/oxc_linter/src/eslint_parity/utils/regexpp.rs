@@ -568,7 +568,6 @@ impl<'s> Validator<'s> {
     }
 
     fn consume_uncapturing_group(&mut self) -> Parse<bool> {
-        let start = self.index;
         if !self.eat_all("(?") {
             return Ok(false);
         }

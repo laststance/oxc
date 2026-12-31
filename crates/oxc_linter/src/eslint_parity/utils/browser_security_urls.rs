@@ -30,8 +30,7 @@ pub fn is_anchored_host_pattern(pattern: &str) -> bool {
         match char {
             _ if escaped => escaped = false,
             '\\' => escaped = true,
-            ']' if in_class => in_class = false,
-            _ if in_class => {}
+            _ if in_class => in_class = char != ']',
             '[' => in_class = true,
             '.' => return false,
             _ => {}
@@ -261,7 +260,7 @@ fn has_fetching_rel<'a>(element: &'a JSXOpeningElement<'a>, ctx: &LintContext<'a
     });
     let Some(Some(JSXAttributeValue::StringLiteral(value))) = rel else { return false };
     let value = literal_value(value, ctx);
-    split_whitespace(&value.cow_to_lowercase()).any(|token| {
+    split_whitespace(&value.cow_to_lowercase()).into_iter().any(|token| {
         matches!(
             token,
             "stylesheet"

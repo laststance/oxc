@@ -12,6 +12,14 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 7:3-7:4 Explicit enum value must only be a literal value (string or number).
 3:3-3:4 Explicit enum value must only be a literal value (string or number).
 3:3-3:4 Explicit enum value must only be a literal value (string or number).
+1:34-1:35 Explicit enum value must only be a literal value (string or number) or a bitwise expression.
+1:49-1:50 Explicit enum value must only be a literal value (string or number) or a bitwise expression.
+1:98-1:99 Explicit enum value must only be a literal value (string or number) or a bitwise expression.
+1:143-1:144 Explicit enum value must only be a literal value (string or number) or a bitwise expression.
+1:156-1:157 Explicit enum value must only be a literal value (string or number) or a bitwise expression.
+1:178-1:179 Explicit enum value must only be a literal value (string or number) or a bitwise expression.
+1:187-1:188 Explicit enum value must only be a literal value (string or number) or a bitwise expression.
+1:209-1:210 Explicit enum value must only be a literal value (string or number) or a bitwise expression.
 3:3-3:4 Explicit enum value must only be a literal value (string or number).
 3:3-3:4 Explicit enum value must only be a literal value (string or number).
 4:3-4:4 Explicit enum value must only be a literal value (string or number) or a bitwise expression.
@@ -44,4 +52,5 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 5:3-5:4 Explicit enum value must only be a literal value (string or number).
 3:3-3:4 Explicit enum value must only be a literal value (string or number).
 4:3-4:4 Explicit enum value must only be a literal value (string or number) or a bitwise expression.
+6:3-6:4 Explicit enum value must only be a literal value (string or number) or a bitwise expression.
 3:3-3:4 Explicit enum value must only be a literal value (string or number).

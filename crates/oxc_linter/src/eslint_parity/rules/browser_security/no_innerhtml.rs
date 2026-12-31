@@ -14,7 +14,9 @@ use crate::{
     context::LintContext,
     eslint_parity::utils::{
         browser_security::{Member, MemberKey, es_parent, identifier, is_test_file, static_string},
-        browser_security_scope::{is_static_expression, resolve_initializer},
+        browser_security_scope::{
+            FunctionNode, is_static_expression, resolve_function_node, resolve_initializer,
+        },
         browser_security_sinks::PayloadResolver,
         js_text::js_text,
         scope_manager::DefinitionKind,
@@ -453,89 +455,38 @@ fn is_document<'a>(object: &'a Expression<'a>) -> bool {
 
 // ----- `local-escaper.js` -----
 
-/// A function of the linted file.
-#[derive(Clone, Copy)]
-enum LocalFunction<'a> {
-    Function(&'a Function<'a>),
-    Arrow(&'a ArrowFunctionExpression<'a>),
-}
-
-impl<'a> LocalFunction<'a> {
-    fn node_id(self) -> NodeId {
-        match self {
-            Self::Function(function) => function.node_id(),
-            Self::Arrow(arrow) => arrow.node_id(),
-        }
-    }
-
-    fn parameters(self) -> &'a FormalParameters<'a> {
-        match self {
-            Self::Function(function) => &function.params,
-            Self::Arrow(arrow) => &arrow.params,
-        }
-    }
-
-    /// The value of a function that is nothing but a `return`.
-    fn returned(self) -> Option<&'a Expression<'a>> {
-        let body = match self {
-            Self::Function(function) => function.body.as_deref()?,
-            Self::Arrow(arrow) => {
-                if let Some(expression) = arrow.get_expression() {
-                    return Some(expression.without_parentheses());
-                }
-                arrow.get_function_body()?
-            }
-        };
-        // ESTree counts `"use strict"` as a statement
-        if !body.directives.is_empty() {
-            return None;
-        }
-        let [Statement::ReturnStatement(statement)] = body.statements.as_slice() else {
-            return None;
-        };
-        statement.argument.as_ref().map(Expression::without_parentheses)
-    }
-
-    /// The first parameter, if ESTree has it as a plain `Identifier`.
-    fn first_parameter(self) -> Option<&'a str> {
-        if let Self::Function(function) = self
-            && function.this_param.is_some()
-        {
-            return Some("this");
-        }
-        let parameter = self.parameters().items.first()?;
-        let BindingPattern::BindingIdentifier(name) = &parameter.pattern else { return None };
-        (parameter.initializer.is_none()
-            && parameter.accessibility.is_none()
-            && !parameter.readonly
-            && !parameter.r#override)
-            .then(|| name.name.as_str())
-    }
+/// The first parameter, if ESTree has it as a plain `Identifier`.
+fn first_parameter(function: FunctionNode<'_>) -> Option<&str> {
+    let parameters = match function {
+        // TypeScript's `this` is the first parameter in ESTree, and nothing else has that name
+        FunctionNode::Function(function) if function.this_param.is_some() => return None,
+        FunctionNode::Function(function) => &function.params,
+        FunctionNode::Arrow(arrow) => &arrow.params,
+    };
+    let parameter = parameters.items.first()?;
+    let BindingPattern::BindingIdentifier(name) = &parameter.pattern else { return None };
+    parameter.initializer.is_none().then(|| name.name.as_str())
 }
 
 fn local_function<'a>(
     ctx: &LintContext<'a>,
     callee: &IdentifierReference<'a>,
-) -> Option<LocalFunction<'a>> {
+) -> Option<FunctionNode<'a>> {
     let variable = variable_of(callee, ctx)?;
     let declared = variable
         .defs
         .iter()
         .find(|definition| definition.kind == DefinitionKind::FunctionName)
         .and_then(|definition| match ctx.nodes().kind(definition.node) {
-            AstKind::Function(function) => Some(LocalFunction::Function(function)),
+            AstKind::Function(function) => Some(FunctionNode::Function(function)),
             _ => None,
         });
-    declared.or_else(|| match resolve_initializer(callee, ctx)? {
-        Expression::ArrowFunctionExpression(arrow) => Some(LocalFunction::Arrow(arrow)),
-        Expression::FunctionExpression(function) => Some(LocalFunction::Function(function)),
-        _ => None,
-    })
+    declared.or_else(|| resolve_function_node(callee, ctx))
 }
 
 /// Whether the function replaces all of `& < > " '` with entities.
-fn is_proven_escaper(function: LocalFunction<'_>) -> bool {
-    let Some(parameter) = function.first_parameter() else { return false };
+fn is_proven_escaper(function: FunctionNode<'_>) -> bool {
+    let Some(parameter) = first_parameter(function) else { return false };
     let Some(mut current) = function.returned() else { return false };
     let mut rewritten = 0_u8;
     while let Expression::CallExpression(call) = current

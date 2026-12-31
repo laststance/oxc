@@ -2,6 +2,7 @@
 source: crates/oxc_linter/src/eslint_parity/tests.rs
 ---
 1:1-1:4 Anchors must have content and the content must be accessible by a screen reader.
+1:1-1:11 Anchors must have content and the content must be accessible by a screen reader.
 1:1-1:9 Anchors must have content and the content must be accessible by a screen reader.
 1:1-1:9 Anchors must have content and the content must be accessible by a screen reader.
 1:1-1:9 Anchors must have content and the content must be accessible by a screen reader.

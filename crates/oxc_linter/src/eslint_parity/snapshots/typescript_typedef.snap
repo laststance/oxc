@@ -10,6 +10,11 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:26-1:27 Expected a to have a type annotation.
 1:29-1:30 Expected b to have a type annotation.
 1:7-1:13 Expected a type annotation.
+1:5-1:8 Expected a type annotation.
+1:37-1:40 Expected a type annotation.
+1:52-1:55 Expected a type annotation.
+1:82-1:85 Expected a type annotation.
+1:15-1:18 Expected a type annotation.
 3:3-3:22 Expected a to have a type annotation.
 1:5-1:10 Expected a to have a type annotation.
 1:26-1:27 Expected a to have a type annotation.
@@ -26,6 +31,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 3:22-3:30 Expected a type annotation.
 3:15-3:20 Expected param to have a type annotation.
 3:17-3:24 Expected a type annotation.
+1:25-1:29 Expected a type annotation.
 3:15-3:34 Expected a type annotation.
 2:5-2:10 Expected a to have a type annotation.
 3:3-3:17 Expected a type annotation.
@@ -37,7 +43,13 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 3:3-3:13 Expected state to have a type annotation.
 1:7-1:12 Expected a to have a type annotation.
 1:25-1:26 Expected a to have a type annotation.
+1:2-1:5 Expected a type annotation.
+1:51-1:54 Expected a type annotation.
 3:3-3:10 Expected member to have a type annotation.
 1:7-1:15 Expected a type annotation.
 3:3-3:10 Expected member to have a type annotation.
+1:13-1:18 Expected a type annotation.
+1:26-1:38 Expected a type annotation.
+1:31-1:36 Expected a type annotation.
+1:46-1:56 Expected a type annotation.
 3:15-3:42 Expected a type annotation.

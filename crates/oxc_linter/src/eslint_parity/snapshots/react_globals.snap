@@ -1,6 +1,12 @@
 ---
 source: crates/oxc_linter/src/eslint_parity/tests.rs
 ---
+1:37-1:40 Error: Cannot reassign variables declared outside of the component/hook
+
+Variable `foo` is declared outside of the component/hook. Reassigning this value during render is a form of side effect, which can cause unpredictable behavior depending on when the component happens to re-render. If this variable is used in rendering, use useState instead. Otherwise, consider updating it in an effect. (https://react.dev/reference/rules/components-and-hooks-must-be-pure#side-effects-must-run-outside-of-render).
+
+> 1 | function A() { const Date = () => { foo = 1 }; Date(); return <p/> }
+    |                                     ^^^ `foo` cannot be reassigned
 9:5-9:15 Error: Cannot reassign variables declared outside of the component/hook
 
 Variable `someGlobal` is declared outside of the component/hook. Reassigning this value during render is a form of side effect, which can cause unpredictable behavior depending on when the component happens to re-render. If this variable is used in rendering, use useState instead. Otherwise, consider updating it in an effect. (https://react.dev/reference/rules/components-and-hooks-must-be-pure#side-effects-must-run-outside-of-render).
@@ -45,6 +51,12 @@ error.update-global-should-bailout.tsx:3:3
   4 |   return renderCount;
   5 | }
   6 |
+1:29-1:32 Error: Cannot reassign variables declared outside of the component/hook
+
+Variable `foo` is declared outside of the component/hook. Reassigning this value during render is a form of side effect, which can cause unpredictable behavior depending on when the component happens to re-render. If this variable is used in rendering, use useState instead. Otherwise, consider updating it in an effect. (https://react.dev/reference/rules/components-and-hooks-must-be-pure#side-effects-must-run-outside-of-render).
+
+> 1 | function A() { Date(() => { foo = 1 }); return <p/> }
+    |                             ^^^ `foo` cannot be reassigned
 2:3-2:9 Error: Cannot reassign variables declared outside of the component/hook
 
 Variable `constx` is declared outside of the component/hook. Reassigning this value during render is a form of side effect, which can cause unpredictable behavior depending on when the component happens to re-render. If this variable is used in rendering, use useState instead. Otherwise, consider updating it in an effect. (https://react.dev/reference/rules/components-and-hooks-must-be-pure#side-effects-must-run-outside-of-render).
@@ -65,6 +77,12 @@ Variable `x` is declared outside of the component/hook. Reassigning this value d
   3 |   return {x};
   4 | }
   5 |
+1:33-1:36 Error: Cannot reassign variables declared outside of the component/hook
+
+Variable `foo` is declared outside of the component/hook. Reassigning this value during render is a form of side effect, which can cause unpredictable behavior depending on when the component happens to re-render. If this variable is used in rendering, use useState instead. Otherwise, consider updating it in an effect. (https://react.dev/reference/rules/components-and-hooks-must-be-pure#side-effects-must-run-outside-of-render).
+
+> 1 | function A() { new Date(() => { foo = 1 }); return <p/> }
+    |                                 ^^^ `foo` cannot be reassigned
 4:3-4:20 Error: Cannot reassign variables declared outside of the component/hook
 
 Variable `someUnknownGlobal` is declared outside of the component/hook. Reassigning this value during render is a form of side effect, which can cause unpredictable behavior depending on when the component happens to re-render. If this variable is used in rendering, use useState instead. Otherwise, consider updating it in an effect. (https://react.dev/reference/rules/components-and-hooks-must-be-pure#side-effects-must-run-outside-of-render).

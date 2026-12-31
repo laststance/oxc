@@ -11,6 +11,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:244-1:245 'y' not found in deeply imported namespace 'd.b.c.d'.
 1:265-1:266 'q' not found in deeply imported namespace 'd.b.c'.
 1:281-1:284 'Foo' not found in imported namespace 'a'.
+1:61-1:63 'zz' not found in deeply imported namespace 'q.ns'.
 1:61-1:62 'c' not found in imported namespace 'names'.
 3:41-3:42 'e' not found in imported namespace 'Names'.
 1:61-1:64 Unable to validate computed reference to imported namespace 'names'.
@@ -18,6 +19,8 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:68-1:69 'e' not found in imported namespace 'Names'.
 1:52-1:53 'e' not found in imported namespace 'b'.
 1:48-1:49 'e' not found in deeply imported namespace 'a.b.c'.
+3:14-3:22 No exported names found in module './jsx/re-export.js'.
+4:23-4:29 'jsxFoo' not found in imported namespace 'foo'.
 1:51-1:55 'c' not found in imported namespace 'names'.
 1:64-1:72 'InString' not found in imported namespace 'ns'.
 1:72-1:79 'Missing' not found in imported namespace 'ns'.

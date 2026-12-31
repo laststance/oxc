@@ -167,6 +167,12 @@ impl<'m> Finder<'m> {
         let (Some(first), Some(last)) = (block.stmts.first(), block.stmts.last()) else { return };
         let range = first.span().byte_range().start..last.span().byte_range().end;
         let found = self.at(&range, "FnValue");
+        // `once(Box::leak(…))` gives `&mut T`, and no function here returns an iterator of those
+        let (wrong, found): (Vec<_>, Vec<_>) = found.into_iter().partition(|(_, it)| {
+            it.replacement.starts_with("::std::iter::once(")
+                && it.replacement.contains("Box::leak(")
+        });
+        self.unviable.extend(wrong.iter().map(|(id, _)| *id));
         if found.is_empty() || signature.constness.is_some() {
             return;
         }

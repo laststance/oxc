@@ -11,6 +11,7 @@ use crate::{
         utils::{
             comments::is_directive_comment,
             ecma_regex::{EcmaRegex, escape_pattern},
+            js_text::contains_ignoring_case,
         },
     },
     rule::{DefaultRuleConfig, Rule},
@@ -159,7 +160,13 @@ impl Rule for NoWarningComments {
             if is_directive_comment(comment, text) && names_this_rule(text) {
                 continue;
             }
-            for (term, _) in self.0.iter().filter(|(_, regex)| regex.is_match(text)) {
+            // Most comments have none of the words, which is faster to find out without the pattern
+            let may_have = |term: &str| {
+                !text.is_ascii() || !term.is_ascii() || contains_ignoring_case(text, term)
+            };
+            let found =
+                self.0.iter().filter(|(term, regex)| may_have(term) && regex.is_match(text));
+            for (term, _) in found {
                 ctx.diagnostic(
                     OxcDiagnostic::warn(format!(
                         "Unexpected '{term}' comment: '{}'.",

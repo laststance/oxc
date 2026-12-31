@@ -23,7 +23,9 @@ export function want(input) {
 }
 
 function answer({ version, pattern, options = {}, paths }) {
-  const matcher = version === 3 ? new version3.Minimatch(pattern, options) : new Version11(pattern, options);
+  // The port's `nocase` leaves segments without a wildcard alone
+  const full = options.nocase ? { ...options, nocaseMagicOnly: true } : options;
+  const matcher = version === 3 ? new version3.Minimatch(pattern, full) : new Version11(pattern, full);
   // `[^]` also matches `/`, so `makeRe` with a repeated list can backtrack for hours under the port
   if (/[+*]\(/.test(pattern) && /\[[!^]\]/.test(pattern)) return undefined;
   // Thousands of patterns from braces test nothing new, and take minutes in a debug build
@@ -56,7 +58,17 @@ export const seeds = () =>
     ["!!!a", ["a", "b", "!!!a"]],
     ["a/", ["a", "a/", "a/b"]],
     ["", ["", "a"]],
-  ].flatMap(([pattern, paths]) => [3, 11].map((version) => ({ version, pattern, paths })));
+  ].flatMap(([pattern, paths]) => [3, 11].map((version) => ({ version, pattern, paths }))).concat(
+    [
+      ["a/[X]*.js", ["a/x.js", "a/X.js", "A/x.js"]],
+      ["a/[!X]*", ["a/x", "a/y"]],
+      ["A/*.JS", ["A/a.js", "a/a.js"]],
+      ["[[:upper:]]?", ["ab", "AB", "1b"]],
+      ["x/!(A|b)", ["x/a", "x/B", "x/c"]],
+      ["[a]/A", ["a/A", "A/a"]],
+      ["\\a*", ["a", "A"]],
+    ].map(([pattern, paths]) => ({ version: 11, pattern, options: { nocase: true }, paths })),
+  );
 
 /** Pieces of one segment of a pattern. */
 function piece(random, depth) {
@@ -165,12 +177,15 @@ export function generate(random) {
   let pattern = some(chance(55) ? 2 : 4, () => segment(random), 1).join(chance(5) ? "//" : "/");
   if (chance(10)) pattern = pick(["!", "!!", "#", "/", "./", " ", "../"]) + pattern;
   if (chance(5)) pattern += pick(["/", " ", "/**", "/.."]);
+  // Version 3 turns `*(*(a))` into a regular expression that keeps V8 busy for minutes
+  const version = /[+*]\([^)]*[+*]\(/.test(pattern) ? 11 : pick([3, 11]);
   const options = {
     ...(chance(20) && { dot: true }),
     ...(chance(8) && { nocomment: true }),
     ...(chance(8) && { nonegate: true }),
     ...(chance(12) && { matchBase: true }),
+    ...(version === 11 && chance(20) && { nocase: true }),
   };
   const paths = [...new Set(Array.from({ length: 5 }, () => pathFor(random, pattern)))];
-  return { version: pick([3, 11]), pattern, ...(Object.keys(options).length > 0 && { options }), paths };
+  return { version, pattern, ...(Object.keys(options).length > 0 && { options }), paths };
 }

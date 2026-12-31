@@ -62,7 +62,7 @@ impl Rule for NoDanger {
     }
 
     fn run_once(&self, ctx: &LintContext) {
-        for attribute in ctx.react().nodes().filter(|node| node.is(Kind::JSXAttribute)) {
+        for attribute in ctx.react().nodes_of([Kind::JSXAttribute]) {
             if attribute.get("name").and_then(Node::name) != Some("dangerouslySetInnerHTML") {
                 continue;
             }

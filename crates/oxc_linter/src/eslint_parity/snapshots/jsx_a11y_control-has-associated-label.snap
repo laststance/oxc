@@ -1,7 +1,10 @@
 ---
 source: crates/oxc_linter/src/eslint_parity/tests.rs
 ---
+1:1-1:9 A control must be associated with a text label.
 1:1-1:22 A control must be associated with a text label.
+1:1-1:9 A control must be associated with a text label.
+1:1-1:9 A control must be associated with a text label.
 1:1-1:9 A control must be associated with a text label.
 1:1-1:22 A control must be associated with a text label.
 1:1-1:22 A control must be associated with a text label.
@@ -21,11 +24,13 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:1-1:9 A control must be associated with a text label.
 1:1-1:9 A control must be associated with a text label.
 1:1-1:25 A control must be associated with a text label.
+1:1-1:9 A control must be associated with a text label.
 1:1-1:16 A control must be associated with a text label.
 1:1-1:16 A control must be associated with a text label.
 1:1-1:25 A control must be associated with a text label.
 1:1-1:9 A control must be associated with a text label.
 1:1-1:25 A control must be associated with a text label.
+1:1-1:9 A control must be associated with a text label.
 1:1-1:21 A control must be associated with a text label.
 1:1-1:23 A control must be associated with a text label.
 1:1-1:16 A control must be associated with a text label.
@@ -36,17 +41,20 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:1-1:22 A control must be associated with a text label.
 1:1-1:22 A control must be associated with a text label.
 1:1-1:7 A control must be associated with a text label.
+1:1-1:9 A control must be associated with a text label.
 1:1-1:21 A control must be associated with a text label.
 1:1-1:11 A control must be associated with a text label.
 1:1-1:15 A control must be associated with a text label.
 1:1-1:11 A control must be associated with a text label.
 1:1-1:22 A control must be associated with a text label.
+1:1-1:9 A control must be associated with a text label.
 1:1-1:20 A control must be associated with a text label.
 1:1-1:9 A control must be associated with a text label.
 1:1-1:27 A control must be associated with a text label.
 1:1-1:22 A control must be associated with a text label.
 1:1-1:22 A control must be associated with a text label.
 1:1-1:25 A control must be associated with a text label.
+1:1-1:9 A control must be associated with a text label.
 1:1-1:19 A control must be associated with a text label.
 1:1-1:24 A control must be associated with a text label.
 1:1-1:22 A control must be associated with a text label.
@@ -54,6 +62,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:1-1:13 A control must be associated with a text label.
 1:1-1:25 A control must be associated with a text label.
 1:1-1:13 A control must be associated with a text label.
+1:1-1:9 A control must be associated with a text label.
 1:1-1:19 A control must be associated with a text label.
 1:1-1:7 A control must be associated with a text label.
 1:1-1:16 A control must be associated with a text label.
@@ -67,14 +76,17 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:1-1:7 A control must be associated with a text label.
 1:1-1:19 A control must be associated with a text label.
 1:1-1:26 A control must be associated with a text label.
+1:1-1:9 A control must be associated with a text label.
 1:1-1:22 A control must be associated with a text label.
 1:1-1:22 A control must be associated with a text label.
 1:1-1:24 A control must be associated with a text label.
+1:1-1:9 A control must be associated with a text label.
 1:1-1:24 A control must be associated with a text label.
 1:1-1:27 A control must be associated with a text label.
 1:1-1:7 A control must be associated with a text label.
 1:1-1:7 A control must be associated with a text label.
 1:1-1:11 A control must be associated with a text label.
+1:1-1:9 A control must be associated with a text label.
 1:1-1:27 A control must be associated with a text label.
 1:1-1:9 A control must be associated with a text label.
 1:1-1:23 A control must be associated with a text label.
@@ -85,6 +97,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:1-1:20 A control must be associated with a text label.
 1:1-1:16 A control must be associated with a text label.
 1:1-1:18 A control must be associated with a text label.
+1:1-1:9 A control must be associated with a text label.
 1:1-1:24 A control must be associated with a text label.
 1:1-1:24 A control must be associated with a text label.
 1:1-1:26 A control must be associated with a text label.

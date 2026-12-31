@@ -1,7 +1,7 @@
 use oxc_diagnostics::OxcDiagnostic;
 use oxc_macros::declare_oxc_lint;
 
-use crate::{context::LintContext, rule::Rule};
+use crate::{context::LintContext, eslint_parity::utils::react::Kind, rule::Rule};
 
 #[derive(Debug, Default, Clone)]
 pub struct NoRedundantShouldComponentUpdate;
@@ -45,7 +45,7 @@ declare_oxc_lint!(
 impl Rule for NoRedundantShouldComponentUpdate {
     fn run_once(&self, ctx: &LintContext) {
         let react = ctx.react();
-        for class in react.nodes().filter(|node| node.kind().is_class()) {
+        for class in react.nodes_of([Kind::ClassDeclaration, Kind::ClassExpression]) {
             let has_method = class
                 .component_properties()
                 .any(|member| member.key_name() == Some("shouldComponentUpdate"));

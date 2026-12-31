@@ -108,7 +108,13 @@ impl Rule for NoIrregularWhitespace {
         let text = ctx.source_text();
         // ESLint removes a byte order mark before it reads the file
         let start = if text.starts_with('\u{feff}') { '\u{feff}'.len_utf8() } else { 0 };
-        if !text[start..].contains(is_irregular) {
+        // Only two of the characters are ASCII, and most files are nothing else
+        let is_clean = if text[start..].is_ascii() {
+            memchr::memchr2(0x0B, 0x0C, text.as_bytes()).is_none()
+        } else {
+            !text[start..].contains(is_irregular)
+        };
+        if is_clean {
             return;
         }
 

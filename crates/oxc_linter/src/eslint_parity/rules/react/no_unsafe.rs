@@ -92,7 +92,9 @@ impl Rule for NoUnsafe {
             return;
         }
         let react = ctx.react();
-        for node in react.nodes() {
+        for node in
+            react.nodes_of([Kind::ClassDeclaration, Kind::ClassExpression, Kind::ObjectExpression])
+        {
             if !matches!(
                 node.kind(),
                 Kind::ClassDeclaration | Kind::ClassExpression | Kind::ObjectExpression

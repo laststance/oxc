@@ -49,6 +49,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:524-1:530 Missing file extension for "@a/b", but it cannot be determined automatically. Add the extension manually or configure an import resolver.
 1:546-1:554 Missing file extension for "@a/b/c", but it cannot be determined automatically. Add the extension manually or configure an import resolver.
 1:17-1:40 Unexpected use of file extension "js" for "./index.js?query#hash"
+1:15-1:27 Unexpected use of file extension "js" for "./bar.js#b"
 1:17-1:31 Missing file extension for "./unresolved", but it cannot be determined automatically. Add the extension manually or configure an import resolver.
 2:25-2:47 Missing file extension for "@/ImNotAScopedModule", but it cannot be determined automatically. Add the extension manually or configure an import resolver.
 3:27-3:44 Missing file extension for "@/configs/chart", but it cannot be determined automatically. Add the extension manually or configure an import resolver.
@@ -83,6 +84,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:384-1:404 Missing file extension "js" for "./importType/index"
 1:629-1:636 Missing file extension "js" for "./bar"
 1:677-1:684 Missing file extension "js" for "./bar"
+1:8-1:22 Unexpected use of file extension "js" for "./bar.js?b#c"
 1:15-1:46 Unexpected use of file extension "js" for "./index-conflict/dir/index.js"
 1:29-1:51 Missing file extension for "./typescript-declare", but it cannot be determined automatically. Add the extension manually or configure an import resolver.
 1:111-1:133 Missing file extension for "./typescript-declare", but it cannot be determined automatically. Add the extension manually or configure an import resolver.
@@ -106,14 +108,17 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:31-1:56 Unexpected use of file extension "js" for "./typescript-default.js"
 1:17-1:32 Missing file extension "js" for "./test-module"
 1:17-1:42 Missing file extension "js" for "./directory-index/index"
+1:8-2:4 Unexpected use of file extension "js" for "./bar.js"
 1:19-1:53 Missing file extension for "./extensions-inference/ambiguous", but it cannot be determined automatically. Add the extension manually or configure an import resolver.
 1:30-1:48 Missing file extension for "./foo?a=True.ext", but it cannot be determined automatically. Add the extension manually or configure an import resolver.
+1:8-1:18 Unexpected use of file extension "js" for "./bar.js"
 1:20-1:42 Missing file extension for "./typescript-declare", but it cannot be determined automatically. Add the extension manually or configure an import resolver.
 1:17-1:27 Unexpected use of file extension "js" for "./bar.js"
 1:15-1:25 Unexpected use of file extension "js" for "./foo.js"
 1:111-1:133 Missing file extension for "./typescript-declare", but it cannot be determined automatically. Add the extension manually or configure an import resolver.
 1:225-1:239 Missing file extension for "./typescript", but it cannot be determined automatically. Add the extension manually or configure an import resolver.
 1:288-1:330 Missing file extension for "./typescript-export-as-default-namespace", but it cannot be determined automatically. Add the extension manually or configure an import resolver.
+1:8-2:6 Unexpected use of file extension "js" for "./bar.js"
 1:192-1:209 Unexpected use of file extension "js" for "./typescript.js"
 1:17-1:42 Missing file extension "js" for "./directory-index/index"
 1:111-1:133 Missing file extension for "./typescript-declare", but it cannot be determined automatically. Add the extension manually or configure an import resolver.
@@ -143,10 +148,12 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:111-1:133 Missing file extension for "./typescript-declare", but it cannot be determined automatically. Add the extension manually or configure an import resolver.
 1:225-1:239 Missing file extension for "./typescript", but it cannot be determined automatically. Add the extension manually or configure an import resolver.
 1:288-1:330 Missing file extension for "./typescript-export-as-default-namespace", but it cannot be determined automatically. Add the extension manually or configure an import resolver.
+1:8-1:17 Missing file extension "js" for "./bar#b"
 1:17-1:50 Missing file extension "ts" for "./extensions-inference/conflict"
 1:19-1:37 Missing file extension for "non-package/test", but it cannot be determined automatically. Add the extension manually or configure an import resolver.
 1:19-1:49 Missing file extension "js" for "./extensions-inference/alias"
 1:15-1:27 Unexpected use of file extension "js" for "a/index.js"
+1:8-2:6 Unexpected use of file extension "js" for "./bar.js"
 3:23-3:57 Unexpected use of file extension "js" for "@test-scope/some-module/index.js"
 1:17-1:34 Missing file extension "js" for "./file.with.dot"
 1:38-1:48 Unexpected use of file extension "js" for "./bar.js"
@@ -205,10 +212,12 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:384-1:404 Missing file extension "js" for "./importType/index"
 1:629-1:636 Missing file extension "js" for "./bar"
 1:677-1:684 Missing file extension "js" for "./bar"
+1:8-1:22 Unexpected use of file extension "js" for "./bar.js#b?c"
 1:19-1:29 Unexpected use of file extension "js" for "./bar.js"
 1:17-1:44 Missing file extension "js" for "./test-module/index?query"
 1:27-1:44 Unexpected use of file extension "js" for "./foo.js?a=True"
 1:21-1:31 Unexpected use of file extension "js" for "./foo.js"
+1:8-1:19 Missing file extension "js" for "./bar#b?c"
 1:15-1:22 Missing file extension "js" for "./bar"
 1:92-1:109 Missing file extension "js" for "./file.with.dot"
 1:155-1:164 Missing file extension "js" for "./bar?x"
@@ -218,6 +227,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:384-1:404 Missing file extension "js" for "./importType/index"
 1:629-1:636 Missing file extension "js" for "./bar"
 1:677-1:684 Missing file extension "js" for "./bar"
+1:8-1:18 Unexpected use of file extension "js" for "./a.js#b"
 1:17-1:34 Missing file extension "js" for "exports-map/sub"
 2:22-2:44 Missing file extension "ts" for "exports-map/conflict"
 1:21-1:42 Missing file extension "js" for "./dist-import/index"
@@ -284,6 +294,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:288-1:330 Missing file extension for "./typescript-export-as-default-namespace", but it cannot be determined automatically. Add the extension manually or configure an import resolver.
 1:192-1:209 Unexpected use of file extension "js" for "./typescript.js"
 1:23-1:34 Unexpected use of file extension "jsx" for "./bar.jsx"
+1:8-1:20 Unexpected use of file extension "js" for "./bar.js#b"
 1:38-1:48 Unexpected use of file extension "js" for "./bar.js"
 1:180-1:194 Unexpected use of file extension "js" for "./bar.js?x#y"
 1:210-1:223 Missing file extension for "./not-there", but it cannot be determined automatically. Add the extension manually or configure an import resolver.

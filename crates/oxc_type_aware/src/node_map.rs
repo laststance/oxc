@@ -84,10 +84,7 @@ pub fn unwrap<'a>(mut expression: &'a Expression<'a>) -> AstKind<'a> {
 pub fn start_of(file: P<SourceFile>, node: P<Node>) -> u32 {
     let start = node.pos().expect_source("a parsed node");
     // Spaces belong to the text of a JSX element
-    if node.kind() == Kind::JsxText {
-        return start;
-    }
-    tsrs_scanner::get_range_of_token_at_position(file, start).source_pos().unwrap_or(start)
+    if node.kind() == Kind::JsxText { start } else { tsrs_scanner::skip_trivia(file.text(), start) }
 }
 
 /// Whether typescript-eslint's `convert.js` makes an ESTree node of type `ty` from this kind.

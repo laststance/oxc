@@ -6,10 +6,7 @@ use oxc_macros::declare_oxc_lint;
 
 use crate::{
     context::LintContext,
-    eslint_parity::utils::{
-        esquery::{EsTree, Selector},
-        estree_nodes::is_module,
-    },
+    eslint_parity::utils::esquery::{EsTree, Selector},
     rule::Rule,
 };
 
@@ -74,6 +71,7 @@ declare_oxc_lint!(
     NoRestrictedSyntax,
     eslint,
     restriction,
+    tokens,
     config = Vec<RestrictedSyntax>,
     version = "1.100.0",
     short_description = "Disallow specified syntax.",
@@ -106,9 +104,7 @@ impl Rule for NoRestrictedSyntax {
         if self.0.is_empty() {
             return;
         }
-        let program = ctx.nodes().program();
-        let json = ctx.estree_json();
-        let tree = EsTree::new(json, program, is_module(ctx));
+        let tree = EsTree::new(ctx, self.0.iter().map(|restriction| &restriction.selector));
         tree.traverse(&mut |node, is_exit| {
             for Restriction { selector, message } in &*self.0 {
                 if selector.is_exit == is_exit && selector.matches(node, &tree) {

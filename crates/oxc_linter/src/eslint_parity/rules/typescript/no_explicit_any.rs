@@ -41,13 +41,10 @@ fn is_rest_parameter(node: &AstNode) -> bool {
 /// Whether `any` is what `ignoreRestArgs` allows: it sits a fixed number of nodes below a rest
 /// parameter, as in `...a: any[]` or `...a: readonly any[]`.
 fn is_in_rest_type<'a>(node: &AstNode<'a>, ctx: &LintContext<'a>) -> bool {
-    let mut around = Vec::with_capacity(4);
-    let mut current = node;
-    while around.len() < 4 && !matches!(current.kind(), AstKind::Program(_)) {
-        current = type_parent(current, ctx);
-        around.push(current);
-    }
-    if around.get(2).is_some_and(|node| is_rest_parameter(node)) {
+    let above = |node: &AstNode<'a>| type_parent(node, ctx);
+    let second = above(above(node));
+    let third = above(second);
+    if is_rest_parameter(third) {
         return true;
     }
     let is_array_like = |node: &AstNode| match node.kind() {
@@ -59,8 +56,7 @@ fn is_in_rest_type<'a>(node: &AstNode<'a>, ctx: &LintContext<'a>) -> bool {
         ),
         _ => false,
     };
-    around.get(1).is_some_and(|node| is_array_like(node))
-        && around.get(3).is_some_and(|node| is_rest_parameter(node))
+    is_array_like(second) && is_rest_parameter(above(third))
 }
 
 declare_oxc_lint!(

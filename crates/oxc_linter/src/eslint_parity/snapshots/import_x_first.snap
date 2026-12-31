@@ -1,6 +1,7 @@
 ---
 source: crates/oxc_linter/src/eslint_parity/tests.rs
 ---
+1:6-1:25 Import in body of module; reorder to top.
 1:29-1:55 Import in body of module; reorder to top.
 1:56-1:79 Import in body of module; reorder to top.
 3:1-3:18 Import in body of module; reorder to top.
@@ -35,12 +36,14 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:30-1:40 Import in body of module; reorder to top.
 3:1-3:18 Import in body of module; reorder to top.
 1:36-1:46 Import in body of module; reorder to top.
+1:12-1:30 Import in body of module; reorder to top.
 2:1-2:18 Import in body of module; reorder to top.
 1:4-1:22 Import in body of module; reorder to top.
 1:29-1:47 Import in body of module; reorder to top.
 1:48-1:65 Import in body of module; reorder to top.
 1:4-1:15 Import in body of module; reorder to top.
 1:16-1:26 Import in body of module; reorder to top.
+1:25-1:42 Import in body of module; reorder to top.
 1:18-1:28 Import in body of module; reorder to top.
 1:48-1:58 Import in body of module; reorder to top.
 1:30-1:40 Import in body of module; reorder to top.
@@ -54,6 +57,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 3:2-3:12 Import in body of module; reorder to top.
 1:8-1:25 Import in body of module; reorder to top.
 1:25-1:35 Import in body of module; reorder to top.
+1:39-1:56 Import in body of module; reorder to top.
 1:27-1:44 Import in body of module; reorder to top.
 1:36-1:46 Import in body of module; reorder to top.
 1:13-1:23 Import in body of module; reorder to top.
@@ -68,6 +72,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 2:1-2:11 Import in body of module; reorder to top.
 1:18-1:28 Import in body of module; reorder to top.
 3:1-3:25 Import in body of module; reorder to top.
+3:1-3:18 Import in body of module; reorder to top.
 3:1-3:25 Import in body of module; reorder to top.
 5:1-5:25 Import in body of module; reorder to top.
 1:36-1:40 Absolute imports should come before relative imports.
@@ -86,7 +91,10 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 4:1-4:27 Import in body of module; reorder to top.
 5:1-5:25 Import in body of module; reorder to top.
 1:13-1:39 Import in body of module; reorder to top.
+2:6-2:23 Import in body of module; reorder to top.
 1:20-1:30 Import in body of module; reorder to top.
+1:23-1:41 Import in body of module; reorder to top.
+1:41-1:58 Import in body of module; reorder to top.
 1:26-1:49 Import in body of module; reorder to top.
 2:8-2:26 Import in body of module; reorder to top.
 1:29-1:46 Import in body of module; reorder to top.
@@ -98,6 +106,9 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 2:8-2:31 Import in body of module; reorder to top.
 1:34-1:44 Import in body of module; reorder to top.
 1:13-1:39 Import in body of module; reorder to top.
+2:1-2:18 Import in body of module; reorder to top.
+1:4-1:22 Import in body of module; reorder to top.
+1:23-1:40 Import in body of module; reorder to top.
 4:1-4:12 Import in body of module; reorder to top.
 6:1-6:12 Import in body of module; reorder to top.
 1:29-1:55 Import in body of module; reorder to top.
@@ -109,14 +120,17 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:4-1:15 Import in body of module; reorder to top.
 1:16-1:26 Import in body of module; reorder to top.
 1:3-1:13 Import in body of module; reorder to top.
+2:2-2:19 Import in body of module; reorder to top.
 2:1-2:18 Import in body of module; reorder to top.
 2:1-2:11 Import in body of module; reorder to top.
 2:1-2:11 Import in body of module; reorder to top.
 1:29-1:55 Import in body of module; reorder to top.
 1:56-1:79 Import in body of module; reorder to top.
 1:67-1:79 Absolute imports should come before relative imports.
+3:1-3:18 Import in body of module; reorder to top.
 1:20-1:30 Import in body of module; reorder to top.
 1:13-1:23 Import in body of module; reorder to top.
+1:6-1:23 Import in body of module; reorder to top.
 3:1-3:24 Import in body of module; reorder to top.
 1:48-1:58 Import in body of module; reorder to top.
 3:1-3:18 Import in body of module; reorder to top.

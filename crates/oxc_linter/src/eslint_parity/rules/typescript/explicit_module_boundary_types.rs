@@ -1,4 +1,4 @@
-use rustc_hash::{FxHashMap, FxHashSet};
+use rustc_hash::FxHashSet;
 use schemars::JsonSchema;
 use serde::Deserialize;
 
@@ -63,8 +63,6 @@ struct Checker<'a, 'c> {
     config: &'c Config,
     ctx: &'c LintContext<'a>,
     scopes: &'c ScopeManager<'a>,
-    /// Start of each `return` by its function, in source order.
-    returns: FxHashMap<NodeId, Vec<u32>>,
     /// End of the export statement in hand. A function behind it has no returns yet.
     export_end: u32,
     checked: FxHashSet<NodeId>,
@@ -117,7 +115,6 @@ impl Rule for ExplicitModuleBoundaryTypes {
             config: &self.0,
             ctx,
             scopes: ctx.scope_manager(),
-            returns: FxHashMap::default(),
             export_end: 0,
             checked: FxHashSet::default(),
             visited: FxHashSet::default(),
@@ -126,29 +123,8 @@ impl Rule for ExplicitModuleBoundaryTypes {
         let mut exports = Vec::new();
         for node in ctx.nodes().iter() {
             match node.kind() {
-                AstKind::ArrowFunctionExpression(_) => functions.push(node.id()),
-                AstKind::Function(function)
-                    if matches!(
-                        function.r#type,
-                        FunctionType::FunctionDeclaration | FunctionType::FunctionExpression
-                    ) =>
-                {
+                AstKind::ArrowFunctionExpression(_) | AstKind::Function(_) => {
                     functions.push(node.id());
-                }
-                AstKind::ReturnStatement(statement) => {
-                    let function = ctx.nodes().ancestors(node.id()).find(|around| {
-                        matches!(
-                            around.kind(),
-                            AstKind::ArrowFunctionExpression(_) | AstKind::Function(_)
-                        )
-                    });
-                    if let Some(function) = function {
-                        checker
-                            .returns
-                            .entry(function.id())
-                            .or_default()
-                            .push(statement.span.start);
-                    }
                 }
                 AstKind::ExportDefaultDeclaration(_)
                 | AstKind::ExportDeclaration(_)
