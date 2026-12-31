@@ -9,12 +9,12 @@ use oxc_ast::{
 use oxc_diagnostics::OxcDiagnostic;
 use oxc_macros::declare_oxc_lint;
 use oxc_parser::Token;
-use oxc_span::{GetSpan, Span};
+use oxc_span::Span;
 
 use crate::{
     AstNode,
     context::LintContext,
-    eslint_parity::utils::member_names::name_from_member,
+    eslint_parity::utils::{estree_nodes::key_span, member_names::name_from_member},
     fixer::RuleFixer,
     rule::{DefaultRuleConfig, Rule},
 };
@@ -60,8 +60,7 @@ fn member_head<'a>(
 ) -> Span {
     let source_code = ctx.source_code();
     let start = after_decorators(span, decorators, ctx);
-    let key_span =
-        key.as_expression().map_or_else(|| key.span(), |key| key.without_parentheses().span());
+    let key_span = key_span(key);
     let end = if key.is_computed() {
         source_code
             .find_token_after(key_span.end, |token| source_code.value(token) == "]")

@@ -23,6 +23,7 @@ use crate::{
         source_code::is_whitespace,
         utils::{
             ecma_regex::EcmaRegex,
+            estree_nodes::key_span,
             js_text::{from_units, js_text, jsx_attribute_text, units},
         },
     },
@@ -561,7 +562,7 @@ fn check_props(call: &CallExpression, element: Option<&str>, ctx: &LintContext) 
             continue;
         }
         let Some(element) = element.filter(|element| REL_ELEMENTS.contains(element)) else {
-            report(ONLY_MEANINGFUL_FOR.to_string(), key.span(), ctx);
+            report(ONLY_MEANINGFUL_FOR.to_string(), key_span(key), ctx);
             continue;
         };
         let ObjectPropertyKind::ObjectProperty(property) = property else {
