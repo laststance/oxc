@@ -13,7 +13,7 @@ use crate::{
     context::LintContext,
     eslint_parity::utils::{
         code_path::{CodePathRule, CurrentPath, SegmentId, Segments, analyze_code_paths},
-        estree_nodes::{annotated_span, default_value, is_expression, parent},
+        estree_nodes::{is_expression, parent},
         scope_manager::{
             DefinitionKind, ReferenceIndex, ScopeIndex, ScopeKind, ScopeManager, VariableIndex,
         },
@@ -42,8 +42,6 @@ struct Assignment {
     span: Span,
     left: Span,
     is_plain: bool,
-    /// Whether the value is `right`. A declaration calls it `init`.
-    is_right: bool,
 }
 
 struct Checker<'c, 'a> {
@@ -77,12 +75,9 @@ impl<'a> CodePathRule<'a> for Checker<'_, 'a> {
         self.functions.pop();
     }
 
-    fn reads_links(&self) -> bool {
-        true
-    }
-
     fn on_segment_start(&mut self, segment: SegmentId, segments: &Segments) {
         let mut variables = ReadVariables::default();
+        // The end of a loop comes later than its start, so nothing is known about it yet
         for prev in segments.prev(segment) {
             if let Some(prev) = self.segments.get(prev) {
                 variables.fresh.extend(&prev.fresh);
@@ -118,7 +113,7 @@ impl<'a> CodePathRule<'a> for Checker<'_, 'a> {
                 | AstKind::PrivateFieldExpression(_)
         );
         if let Some(write) = write
-            && assignment.is_some_and(|it| it.is_right)
+            && assignment.is_some()
             && !self.is_local_variable_without_escape(variable, is_member)
         {
             self.assignments.entry(write).or_default().push(index);
@@ -218,40 +213,23 @@ impl Checker<'_, '_> {
         }
     }
 
+    /// The assignment or the loop that gives this value.
+    ///
+    /// A declaration and a default value give one too, but the original never reports those.
     fn assignment(&self, value: NodeId) -> Option<Assignment> {
-        let around = parent(value, self.ctx);
-        let default = |left: Span| {
-            let right = self.ctx.nodes().get_node(value).span();
-            let end = default_value(around.kind()).map_or(right.end, |value| value.span().end);
-            Assignment { span: Span::new(left.start, end), left, is_plain: false, is_right: true }
-        };
         let of_loop = |span: Span, left: &ForStatementLeft| Assignment {
             span,
             left: left.span(),
             is_plain: false,
-            is_right: true,
         };
-        Some(match around.kind() {
+        Some(match parent(value, self.ctx).kind() {
             AstKind::AssignmentExpression(assignment) => Assignment {
                 span: assignment.span,
                 left: assignment.left.span(),
                 is_plain: assignment.operator == AssignmentOperator::Assign,
-                is_right: true,
             },
             AstKind::ForInStatement(statement) => of_loop(statement.span, &statement.left),
             AstKind::ForOfStatement(statement) => of_loop(statement.span, &statement.left),
-            AstKind::AssignmentPattern(pattern) => default(pattern.left.span()),
-            AstKind::AssignmentTargetWithDefault(target) => default(target.binding.span()),
-            AstKind::AssignmentTargetPropertyIdentifier(property) => default(property.binding.span),
-            AstKind::FormalParameter(parameter) => {
-                default(annotated_span(&parameter.pattern, parameter.type_annotation.as_deref()))
-            }
-            AstKind::VariableDeclarator(declarator) => Assignment {
-                span: declarator.span,
-                left: annotated_span(&declarator.id, declarator.type_annotation.as_deref()),
-                is_plain: false,
-                is_right: false,
-            },
             _ => return None,
         })
     }

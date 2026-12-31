@@ -30,7 +30,7 @@ use crate::{
     eslint_parity::{
         source_code::is_whitespace,
         utils::{
-            comments::directive_value,
+            comments::directive,
             estree_nodes::{estree_span, is_module},
         },
     },
@@ -749,9 +749,11 @@ fn inline_globals<'a>(ctx: &LintContext<'a>) -> FxHashMap<&'a str, GlobalValue> 
 ///
 /// @param `text` - The comment without `/*` and `*/`.
 pub fn global_directive(text: &str) -> Vec<(&str, GlobalValue)> {
-    let list = directive_value(text, "globals").or_else(|| directive_value(text, "global"));
+    let Some((_, list)) = directive(text, |label| matches!(label, "global" | "globals")) else {
+        return vec![];
+    };
     let mut words = Vec::new();
-    for word in list.unwrap_or_default().split(|char: char| is_whitespace(char) || char == ',') {
+    for word in list.split(|char: char| is_whitespace(char) || char == ',') {
         // Spaces can surround the colon, so `a : true` arrives as three words
         match words.last_mut() {
             Some((_, value @ None)) if word.starts_with(':') => {
@@ -1237,11 +1239,14 @@ impl<'a> Builder<'a> {
         }
     }
 
+    /// Defines the parameters of a function or a signature. typescript-eslint takes nothing from a
+    /// default value or a computed key in a signature, which does not compile there.
     fn define_parameters(
         &mut self,
         this_param: Option<&TSThisParameter<'a>>,
         params: &FormalParameters<'a>,
         function: NodeId,
+        is_signature: bool,
     ) {
         if let Some(this) = this_param {
             let identifier = Identifier { name: "this", span: this.span, node: this.node_id() };
@@ -1252,9 +1257,13 @@ impl<'a> Builder<'a> {
             let pattern = Pattern::of_parameter(parameter);
             for identifier in &pattern.identifiers {
                 self.define(identifier.identifier, DefinitionKind::Parameter, function);
-                self.write_defaults(identifier, true);
+                if !is_signature {
+                    self.write_defaults(identifier, true);
+                }
             }
-            self.visit_pattern_expressions(&pattern.expressions);
+            if !is_signature {
+                self.visit_pattern_expressions(&pattern.expressions);
+            }
             self.visit_type_annotation(parameter.type_annotation.as_deref());
         }
         if let Some(rest) = &params.rest {
@@ -1266,9 +1275,13 @@ impl<'a> Builder<'a> {
             let pattern = Pattern::of_binding(argument);
             for identifier in &pattern.identifiers {
                 self.define(identifier.identifier, DefinitionKind::Parameter, function);
-                self.write_defaults(identifier, true);
+                if !is_signature {
+                    self.write_defaults(identifier, true);
+                }
             }
-            self.visit_pattern_expressions(&pattern.expressions);
+            if !is_signature {
+                self.visit_pattern_expressions(&pattern.expressions);
+            }
             self.visit_type_annotation(rest.type_annotation.as_deref());
         }
     }
@@ -1292,7 +1305,7 @@ impl<'a> Builder<'a> {
         if let Some(type_parameters) = type_parameters {
             self.visit_ts_type_parameter_declaration(type_parameters);
         }
-        self.define_parameters(this_param, params, node);
+        self.define_parameters(this_param, params, node, true);
         self.visit_type_annotation(return_type);
         self.leave();
     }
@@ -1354,16 +1367,28 @@ impl<'a> Builder<'a> {
     }
 
     fn visit_jsx_name(&mut self, name: &JSXElementName<'a>) {
-        if let JSXElementName::Identifier(id) = name {
-            // Oxc and ESLint agree on ASCII names, but only ESLint sees `<日本 />` as a component
-            let is_component = id.name.chars().next().is_some_and(|c| c.to_uppercase().eq([c]));
-            if is_component {
-                let identifier =
-                    Identifier { name: id.name.as_str(), span: id.span, node: id.node_id() };
-                self.read(identifier, Space::Value);
+        let identifier = |id: &JSXIdentifier<'a>| Identifier {
+            name: id.name.as_str(),
+            span: id.span,
+            node: id.node_id(),
+        };
+        match name {
+            JSXElementName::Identifier(id) => {
+                // Oxc and ESLint agree on ASCII names, but only ESLint sees `<日本 />` as a component
+                if id.name.chars().next().is_some_and(|c| c.to_uppercase().eq([c])) {
+                    self.read(identifier(id), Space::Value);
+                }
             }
-        } else {
-            self.visit_jsx_element_name(name);
+            // typescript-eslint takes both parts of `<a:b />` for variables, and `this` in `<this />`
+            JSXElementName::NamespacedName(name) if self.is_typescript => {
+                self.read(identifier(&name.namespace), Space::Value);
+                self.read(identifier(&name.name), Space::Value);
+            }
+            JSXElementName::ThisExpression(this) if self.is_typescript => {
+                let this = Identifier { name: "this", span: this.span, node: this.node_id() };
+                self.read(this, Space::Value);
+            }
+            name => self.visit_jsx_element_name(name),
         }
     }
 }
@@ -1418,7 +1443,7 @@ impl<'a> Visit<'a> for Builder<'a> {
         if let Some(body) = &function.body {
             self.manager.scopes[self.current].body_start = body.span.start;
         }
-        self.define_parameters(function.this_param.as_deref(), &function.params, node);
+        self.define_parameters(function.this_param.as_deref(), &function.params, node, false);
         self.visit_type_annotation(function.return_type.as_deref());
         if let Some(type_parameters) = &function.type_parameters {
             self.visit_ts_type_parameter_declaration(type_parameters);
@@ -1439,7 +1464,7 @@ impl<'a> Visit<'a> for Builder<'a> {
             ArrowFunctionBody::FunctionBody(body) => body.span.start,
             body => body.to_expression().without_parentheses().span().start,
         };
-        self.define_parameters(None, &arrow.params, node);
+        self.define_parameters(None, &arrow.params, node, false);
         self.visit_type_annotation(arrow.return_type.as_deref());
         if let Some(type_parameters) = &arrow.type_parameters {
             self.visit_ts_type_parameter_declaration(type_parameters);
@@ -1648,6 +1673,10 @@ impl<'a> Visit<'a> for Builder<'a> {
             AssignmentTarget::AssignmentTargetIdentifier(id) => {
                 self.refer(reference(id), is_read, Some(write), Space::Value);
             }
+            // `[a] += 1` does not compile. typescript-eslint takes nothing from its left side
+            AssignmentTarget::ArrayAssignmentTarget(_)
+            | AssignmentTarget::ObjectAssignmentTarget(_)
+                if is_read => {}
             target @ (AssignmentTarget::ArrayAssignmentTarget(_)
             | AssignmentTarget::ObjectAssignmentTarget(_)) => self.assign_target(target, value),
             target => match target.as_simple_assignment_target().and_then(asserted_identifier) {

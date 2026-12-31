@@ -417,7 +417,9 @@ fn build_config(case: &Case) -> Result<(Config, ExternalPluginStore), Outcome> {
     read_config(&config)
 }
 
-fn read_config(config: &serde_json::Value) -> Result<(Config, ExternalPluginStore), Outcome> {
+pub(super) fn read_config(
+    config: &serde_json::Value,
+) -> Result<(Config, ExternalPluginStore), Outcome> {
     let refused = |config: String| Outcome::Config { config };
     let oxlintrc = Oxlintrc::from_json_value(config).map_err(|error| refused(error.to_string()))?;
     let mut plugins = ExternalPluginStore::default();

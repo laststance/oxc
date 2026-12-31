@@ -9,6 +9,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 4:19-6:20 Nested block is redundant.
 4:17-6:18 Block is redundant.
 1:1-1:22 Block is redundant.
+1:1-1:24 Block is redundant.
 4:19-6:20 Nested block is redundant.
 4:19-6:20 Nested block is redundant.
 1:1-1:13 Block is redundant.

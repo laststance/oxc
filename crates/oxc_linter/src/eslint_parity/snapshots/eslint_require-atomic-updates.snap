@@ -24,12 +24,14 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:39-1:58 Possible race condition: `foo` might be reassigned based on an outdated value of `foo`.
 4:25-4:50 Possible race condition: `foo.bar` might be assigned based on an outdated state of `foo`.
 1:31-1:83 Possible race condition: `foo` might be reassigned based on an outdated value of `foo`.
+1:45-1:70 Possible race condition: `a` might be reassigned based on an outdated value of `a`.
 1:48-1:69 Possible race condition: `foo.#bar` might be assigned based on an outdated state of `foo`.
 1:38-1:58 Possible race condition: `foo.bar` might be assigned based on an outdated state of `foo`.
 1:32-1:61 Possible race condition: `foo` might be reassigned based on an outdated value of `foo`.
 1:35-1:66 Possible race condition: `foo` might be reassigned based on an outdated value of `foo`.
 5:21-5:32 Possible race condition: `foo.bar` might be assigned based on an outdated state of `foo`.
 1:31-1:52 Possible race condition: `foo` might be reassigned based on an outdated value of `foo`.
+1:45-1:70 Possible race condition: `a` might be reassigned based on an outdated value of `a`.
 1:47-1:66 Possible race condition: `foo` might be reassigned based on an outdated value of `foo`.
 4:25-4:50 Possible race condition: `foo.bar` might be assigned based on an outdated state of `foo`.
 6:21-6:28 Possible race condition: `foo` might be reassigned based on an outdated value of `foo`.

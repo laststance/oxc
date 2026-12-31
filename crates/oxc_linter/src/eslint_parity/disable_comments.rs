@@ -6,6 +6,11 @@
 use oxc_ast::ast::Comment;
 use oxc_syntax::line_terminator::is_line_terminator;
 
+use super::{
+    source_code::is_whitespace,
+    utils::comments::{directive, listed_names},
+};
+
 /// What `eslint-disable`, `eslint-enable`, `eslint-disable-line` and `eslint-disable-next-line`
 /// comments of a file say. The same words with `oxlint` count as well.
 ///
@@ -139,51 +144,27 @@ fn known_plugin(name: &str) -> Option<&'static str> {
 
 /// Splits a comment into who it talks to, what it wants, and the list of rules.
 fn parse(text: &str) -> Option<(bool, &str, &str)> {
-    let text = without_description(text).trim();
-    let (is_oxlint, rest) = match text.strip_prefix("eslint-") {
-        Some(rest) => (false, rest),
-        None => (true, text.strip_prefix("oxlint-")?),
+    let split = |label: &str| {
+        let is_oxlint = !label.starts_with("eslint-");
+        let kind = label.strip_prefix(if is_oxlint { "oxlint-" } else { "eslint-" })?;
+        matches!(kind, "disable" | "enable" | "disable-line" | "disable-next-line")
+            .then_some(is_oxlint)
     };
-    let (kind, names) = rest.split_once(char::is_whitespace).unwrap_or((rest, ""));
-    matches!(kind, "disable" | "enable" | "disable-line" | "disable-next-line")
-        .then_some((is_oxlint, kind, names))
-}
-
-/// Cuts ` -- the reason` off.
-fn without_description(text: &str) -> &str {
-    let mut from = 0;
-    while let Some(at) = text[from..].find("--").map(|at| at + from) {
-        let end = at + text[at..].bytes().take_while(|byte| *byte == b'-').count();
-        if text[..at].ends_with(char::is_whitespace) && text[end..].starts_with(char::is_whitespace)
-        {
-            return &text[..at];
-        }
-        from = end;
-    }
-    text
+    let (label, names) = directive(text, |label| split(label).is_some())?;
+    // `oxlint-` is as long as `eslint-`
+    Some((split(label)?, &label["eslint-".len()..], names))
 }
 
 fn rule_names(list: &str, is_oxlint: bool) -> Vec<RuleName> {
-    let mut names: Vec<RuleName> =
-        list
-            // Oxlint also takes a list without commas
-            .split(|char: char| char == ',' || (is_oxlint && char.is_whitespace()))
-            .map(|name| {
-                let name = name.trim();
-                ['\'', '"']
-                    .iter()
-                    .find_map(|quote| name.strip_prefix(*quote)?.strip_suffix(*quote))
-                    .unwrap_or(name)
-            })
-            .filter(|name| !name.is_empty())
-            .map(|name| {
-                if is_oxlint {
-                    RuleName::Oxlint(name.into())
-                } else {
-                    RuleName::Eslint(name.into())
-                }
-            })
-            .collect();
+    let mut names: Vec<RuleName> = if is_oxlint {
+        // Oxlint also takes a list without commas
+        list.split(is_whitespace)
+            .flat_map(listed_names)
+            .map(|name| RuleName::Oxlint(name.into()))
+            .collect()
+    } else {
+        listed_names(list).map(|name| RuleName::Eslint(name.into())).collect()
+    };
     if names.is_empty() {
         names.push(RuleName::All);
     }

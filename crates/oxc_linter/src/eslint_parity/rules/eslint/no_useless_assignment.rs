@@ -391,15 +391,10 @@ impl<'a> CodePathRule<'a> for Checker<'_, 'a> {
             // `JSXIdentifier` counts as well
             AstKind::IdentifierReference(id) => id.span,
             AstKind::JSXIdentifier(id) => id.span,
-            // Two identifiers in ESTree
-            AstKind::ImportMeta(meta) => meta.span,
-            AstKind::NewTarget(target) => target.span,
             _ => {
                 let node = self.ctx.nodes().get_node(node.node_id());
-                match identifiers_of(node, self.ctx).next() {
-                    Some(identifier) if !identifier.is_private => identifier.span,
-                    _ => return,
-                }
+                let Some(identifier) = identifiers_of(node, self.ctx).next() else { return };
+                identifier.span
             }
         };
         let Some(path) = self.paths.last_mut() else { return };

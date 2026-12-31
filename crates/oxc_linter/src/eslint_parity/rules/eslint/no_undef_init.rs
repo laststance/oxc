@@ -1,6 +1,6 @@
 use oxc_ast::{
     AstKind,
-    ast::{BindingPattern, Expression, VariableDeclarationKind},
+    ast::{BindingPattern, VariableDeclarationKind},
 };
 use oxc_diagnostics::OxcDiagnostic;
 use oxc_macros::declare_oxc_lint;
@@ -81,14 +81,10 @@ impl Rule for NoUndefInit {
                 "It's not necessary to initialize '{name}' to undefined."
             ))
             .with_label(declarator.span);
-            let last_token_start = match init {
-                Expression::ParenthesizedExpression(init) => init.span.end - 1,
-                _ => init.span().start,
-            };
             // Without the value, `var` in a loop would keep the value of the last round
             if declaration.kind == VariableDeclarationKind::Var
                 || !matches!(declarator.id, BindingPattern::BindingIdentifier(_))
-                || ctx.semantic().has_comments_between(Span::new(id_end, last_token_start))
+                || ctx.semantic().has_comments_between(Span::new(id_end, init.span().end))
             {
                 ctx.diagnostic(diagnostic);
             } else {

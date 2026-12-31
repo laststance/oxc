@@ -50,13 +50,10 @@ impl Rule for NoSparseArrays {
         }
         let source_code = ctx.source_code();
         // Where the search for the next comma starts
-        let mut position = array.span.start + 1;
-        for (index, element) in array.elements.iter().enumerate() {
+        let mut position = array.span.start;
+        for element in &array.elements {
             let is_hole = element.is_elision();
             if !is_hole {
-                if index == array.elements.len() - 1 {
-                    return;
-                }
                 position = element.span().end;
             }
             let comma: Option<&Token> = source_code.token_after_of(position, Kind::Comma);

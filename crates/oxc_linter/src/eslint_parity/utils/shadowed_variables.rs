@@ -74,7 +74,7 @@ pub fn is_on_initializer(variable: &Variable, outer: &Variable, ctx: &LintContex
         AstKind::Function(function) => {
             inner.kind == DefinitionKind::FunctionName && function.is_expression()
         }
-        AstKind::Class(class) => inner.kind == DefinitionKind::ClassName && class.is_expression(),
+        AstKind::Class(_) => true,
         _ => false,
     };
     if !is_own_name {
@@ -102,13 +102,10 @@ pub fn is_on_initializer(variable: &Variable, outer: &Variable, ctx: &LintContex
 
 /// `init` of the declarator, or the default value, around a binding identifier.
 fn first_value_of(identifier: NodeId, ctx: &LintContext) -> Option<Span> {
-    let name = ctx.nodes().get_node(identifier).span();
     let value = match ctx.nodes().parent_kind(identifier) {
-        AstKind::VariableDeclarator(declarator) if declarator.id.span() == name => {
-            declarator.init.as_ref()
-        }
+        AstKind::VariableDeclarator(declarator) => declarator.init.as_ref(),
         AstKind::FormalParameter(parameter) => parameter.initializer.as_deref(),
-        AstKind::AssignmentPattern(pattern) if pattern.left.span() == name => Some(&pattern.right),
+        AstKind::AssignmentPattern(pattern) => Some(&pattern.right),
         _ => None,
     };
     value.map(|value| value.without_parentheses().span())
@@ -231,7 +228,7 @@ pub fn is_in_first_value(variable: &Variable, end: u32, ctx: &LintContext) -> bo
 fn ends_search(kind: AstKind) -> bool {
     match kind {
         // ESTree names a function without a body otherwise
-        AstKind::Function(function) => function.body.is_some() && !function.declare,
+        AstKind::Function(function) => function.body.is_some(),
         AstKind::Class(_)
         | AstKind::ArrowFunctionExpression(_)
         | AstKind::CatchClause(_)

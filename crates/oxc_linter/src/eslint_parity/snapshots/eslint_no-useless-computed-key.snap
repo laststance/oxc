@@ -45,6 +45,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:13-1:23 Unnecessarily computed property ['x'] found.
 1:13-1:27 Unnecessarily computed property [2] found.
 1:7-1:17 Unnecessarily computed property ['x'] found.
+1:4-1:10 Unnecessarily computed property [1] found.
 1:7-1:15 Unnecessarily computed property ['x'] found.
 1:13-1:24 Unnecessarily computed property [2] found.
 1:13-1:18 Unnecessarily computed property ['0'] found.

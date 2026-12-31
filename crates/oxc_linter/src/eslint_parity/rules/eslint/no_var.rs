@@ -137,26 +137,22 @@ impl<'c, 'a> Check<'c, 'a> {
     /// Whether a function that uses the variable is called before the declaration.
     fn has_early_call(&self, variable: &Variable<'a>, declared_at: u32) -> bool {
         let scopes = &self.scopes.scopes;
-        self.references(variable)
-            .filter(|reference| {
-                !reference.is_init && reference.identifier.span.start >= declared_at
-            })
-            .any(|reference| {
-                let mut scope = scopes[reference.from].variable_scope;
-                while scope != variable.scope {
-                    let Some(upper) = scopes[scope].upper else { return false };
-                    if let AstKind::Function(function) = self.ctx.nodes().kind(scopes[scope].block)
-                        && function.is_function_declaration()
-                        && let Some(id) = &function.id
-                        && let Some(function) = self.scopes.variable_in(upper, &id.name)
-                        && self.is_called_before(&self.scopes.variables[function], declared_at)
-                    {
-                        return true;
-                    }
-                    scope = scopes[upper].variable_scope;
+        self.references(variable).any(|reference| {
+            let mut scope = scopes[reference.from].variable_scope;
+            while scope != variable.scope {
+                let Some(upper) = scopes[scope].upper else { return false };
+                if let AstKind::Function(function) = self.ctx.nodes().kind(scopes[scope].block)
+                    && function.is_function_declaration()
+                    && let Some(id) = &function.id
+                    && let Some(function) = self.scopes.variable_in(upper, &id.name)
+                    && self.is_called_before(&self.scopes.variables[function], declared_at)
+                {
+                    return true;
                 }
-                false
-            })
+                scope = scopes[upper].variable_scope;
+            }
+            false
+        })
     }
 
     fn is_called_before(&self, function: &Variable<'a>, position: u32) -> bool {

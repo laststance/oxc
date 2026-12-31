@@ -1,6 +1,6 @@
 //! `compareNodes.ts`, whether an expression starts with another one.
 
-use std::{cell::OnceCell, cell::RefCell, mem};
+use std::{cell::RefCell, mem};
 
 use rustc_hash::FxHashMap;
 
@@ -38,14 +38,12 @@ impl Comparison {
 
 pub struct NodeComparer<'c, 'a> {
     ctx: &'c LintContext<'a>,
-    /// Most comparisons work without it, and it takes a walk through the whole file.
-    tree: OnceCell<EstreeTree>,
     known: RefCell<FxHashMap<(EstreeId, EstreeId), Comparison>>,
 }
 
 impl<'c, 'a> NodeComparer<'c, 'a> {
     pub fn new(ctx: &'c LintContext<'a>) -> Self {
-        Self { ctx, tree: OnceCell::new(), known: RefCell::default() }
+        Self { ctx, known: RefCell::default() }
     }
 
     /// Compares two expressions that are not the object or callee of another one.
@@ -57,7 +55,7 @@ impl<'c, 'a> NodeComparer<'c, 'a> {
         if !has_same_root(a, b) {
             return Comparison::Invalid;
         }
-        let tree = self.tree.get_or_init(|| EstreeTree::new(self.ctx.nodes().program()));
+        let tree = self.ctx.estree_tree();
         let id_of = |node: AstKind<'a>| {
             let mut id = tree.find_outermost(node.span())?;
             // These have the range of the expression inside of them
@@ -67,7 +65,7 @@ impl<'c, 'a> NodeComparer<'c, 'a> {
             Some(id)
         };
         match (id_of(a), id_of(b)) {
-            (Some(a), Some(b)) => self.compare_nodes(tree, a, b),
+            (Some(a), Some(b)) => self.compare_nodes(&tree, a, b),
             _ => Comparison::Invalid,
         }
     }
@@ -177,7 +175,7 @@ impl<'c, 'a> NodeComparer<'c, 'a> {
                 }
                 // The original passes this answer on, whatever it is
                 match (tree.node(a, "property"), tree.node(b, "property")) {
-                    (Some(a), Some(b)) => self.compare_nodes(tree, a, b),
+                    (Some(a), Some(b)) => self.compare_nodes(&tree, a, b),
                     _ => Comparison::Invalid,
                 }
             }

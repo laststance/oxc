@@ -77,6 +77,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:83-1:94 Constructor has too many parameters (2). Maximum allowed is 0.
 1:104-1:112 Static method 'm' has too many parameters (3). Maximum allowed is 0.
 1:12-1:20 Function has too many parameters (4). Maximum allowed is 3.
+1:4-1:14 Method has too many parameters (1). Maximum allowed is 0.
 1:1-1:19 Function 'f' has too many parameters (2). Maximum allowed is 0.
 1:83-1:85 Function has too many parameters (2). Maximum allowed is 0.
 1:92-1:102 Function 'g' has too many parameters (2). Maximum allowed is 0.

@@ -103,13 +103,14 @@ const CIRCULAR = new Set([2310, 2313, 2456, 2502, 2506, 2615, 7022, 7023, 7024])
 /**
  * Whether a `.js` file declares something by an assignment, as in `Factory.a = 1`, `module.exports = {}`
  * or `this.a = 1` in a function that is no class. TypeScript 6 makes a namespace, a module or a class
- * of that. TypeScript 7 dropped a part of it.
+ * of that. TypeScript 7 dropped a part of it, and also takes `exports[('a')] = 1` with parentheses.
  */
 function declaresByAssignment(node) {
   const { None, ThisProperty } = ts.AssignmentDeclarationKind;
   const isConstructorFunction = node.symbol?.flags & ts.SymbolFlags.Class && !ts.isClassLike(node);
   const isDeclaration = ts.isBinaryExpression(node) && ![None, ThisProperty].includes(ts.getAssignmentDeclarationKind(node));
-  return Boolean(isConstructorFunction || isDeclaration || ts.forEachChild(node, declaresByAssignment));
+  const isInParentheses = ts.isBinaryExpression(node) && ts.isElementAccessExpression(node.left) && ts.isParenthesizedExpression(node.left.argumentExpression);
+  return Boolean(isConstructorFunction || isDeclaration || isInParentheses || ts.forEachChild(node, declaresByAssignment));
 }
 
 /** Whether the code has `(a satisfies T).b`. TypeScript 7 narrows it like `a.b`, and version 6 does not. */
@@ -311,6 +312,20 @@ function namesAwaitInModule(code, jsx, sourceType = "module") {
 }
 
 /**
+ * The name that the config gives the plugin.
+ *
+ * It is short, unless a comment such as `eslint-disable-line @next/next/no-img-element` uses the name
+ * that configs usually give this plugin. Then the comment has to work.
+ *
+ * @param name - npm name of the plugin.
+ * @param code - The program of the case.
+ */
+function pluginNameFor(name, code) {
+  const usual = name.replace(/-eslint-plugin$/, "").replace(/(^|\/)eslint-plugin(?:-|$)/, "$1").replace(/\/$/, "");
+  return /eslint-(?:dis|en)able/.test(code) && code.includes(`${usual}/`) ? usual : "p";
+}
+
+/**
  * Whether espree reads `let` as a name where Oxc reads a declaration, as in `let [a] = b`.
  *
  * Before ES2015 that program writes to a member of a variable called `let`, and declares nothing. Oxc
@@ -375,7 +390,7 @@ export async function lintWithOriginal(name, testCase) {
   const cwd = testCase.cwd ?? join(import.meta.dirname, "originals", name.replace("/", "__"));
   const jsx = language.jsx ?? (typescript ? /\.tsx$/.test(testCase.filename ?? "") : true);
   // RuleTester runs every rule under this plugin name, and some tests disable their rule by it
-  const pluginName = testCase.code.includes("rule-to-test/") ? "rule-to-test" : plugin ? "p" : undefined;
+  const pluginName = testCase.code.includes("rule-to-test/") ? "rule-to-test" : plugin ? pluginNameFor(name, testCase.code) : undefined;
   const ruleId = pluginName ? `${pluginName}/${testCase.rule}` : testCase.rule;
   if (typescript && hasRepeatedStatement(testCase.code, jsx, language.sourceType)) {
     return { fatal: "the TypeScript parser of the original lists a statement twice" };

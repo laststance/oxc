@@ -53,8 +53,16 @@ fn compare(a: &str, b: &str, ordered_keys: &[String], sorting: Sorting) -> Order
         (None, Some(_)) => Ordering::Greater,
         (None, None) => {
             // JavaScript compares strings by UTF-16 code units
-            let ordering =
-                || a.cow_to_lowercase().encode_utf16().cmp(b.cow_to_lowercase().encode_utf16());
+            let ordering = || {
+                // ASCII needs no copy, and its UTF-16 order is its byte order
+                if a.is_ascii() && b.is_ascii() {
+                    return a
+                        .bytes()
+                        .map(|byte| byte.to_ascii_lowercase())
+                        .cmp(b.bytes().map(|byte| byte.to_ascii_lowercase()));
+                }
+                a.cow_to_lowercase().encode_utf16().cmp(b.cow_to_lowercase().encode_utf16())
+            };
             match sorting {
                 Sorting::Asc => ordering(),
                 Sorting::Desc => ordering().reverse(),
