@@ -454,7 +454,6 @@ impl<'a> Check<'_, 'a> {
             AstKind::CallExpression(it) => (&it.callee, it.optional),
             AstKind::StaticMemberExpression(it) => (&it.object, it.optional),
             AstKind::ComputedMemberExpression(it) => (&it.object, it.optional),
-            AstKind::PrivateFieldExpression(it) => (&it.object, it.optional),
             _ => return false,
         };
         let previous = AstKind::from_expression(unparenthesized(previous));
@@ -505,9 +504,8 @@ impl<'a> Check<'_, 'a> {
             AstKind::ComputedMemberExpression(it) => {
                 self.is_unchecked_access(node, &it.object) || self.can_short_circuit(node)
             }
-            AstKind::PrivateFieldExpression(it) => {
-                self.is_unchecked_access(node, &it.object) || self.can_short_circuit(node)
-            }
+            // An optional chain cannot hold a private name
+            AstKind::PrivateFieldExpression(it) => self.is_unchecked_access(node, &it.object),
             _ => false,
         };
         if is_missing { vec![self.ctx.types().checker().get_undefined_type()] } else { vec![] }
