@@ -16,6 +16,7 @@ use super::{
     eslint_react::{argument, element_name, is_api_call, setting, unwrap_expression},
     js_text::{jsx_attribute_text, jsx_child_text},
     static_value::{Value, static_value},
+    tsconfig::tsconfig_of,
 };
 use crate::{
     context::LintContext,
@@ -231,10 +232,10 @@ pub fn create_element_prop<'a>(
 
 /// What `@jsx` comments at the top of a file say about how JSX compiles.
 ///
-/// The original also reads `tsconfig.json` under typed linting, which Oxc has no part in.
+/// The original also reads `jsxFragmentFactory` of `tsconfig.json` under typed linting.
 pub struct JsxConfig<'a> {
-    /// `@jsxRuntime classic`
-    pub is_classic: bool,
+    /// The word after `@jsxRuntime`
+    runtime: Option<&'a str>,
     pub fragment_factory: &'a str,
 }
 
@@ -262,8 +263,18 @@ pub fn jsx_config<'a>(ctx: &LintContext<'a>) -> JsxConfig<'a> {
             runtime = annotation(value, "@jsxRuntime").or(runtime);
         }
     }
-    JsxConfig {
-        is_classic: runtime == Some("classic"),
-        fragment_factory: fragment_factory.unwrap_or("React.Fragment"),
+    JsxConfig { runtime, fragment_factory: fragment_factory.unwrap_or("React.Fragment") }
+}
+
+/// Whether JSX compiles to calls of `react/jsx-runtime`, which is so unless the project says otherwise.
+///
+/// `jsx-no-key-after-spread` calls it.
+pub fn has_automatic_runtime(ctx: &LintContext) -> bool {
+    match jsx_config(ctx).runtime {
+        Some("classic") => false,
+        Some("automatic") => true,
+        _ => tsconfig_of(ctx).and_then(|it| it.compiler_options.jsx.clone()).is_none_or(|jsx| {
+            jsx.eq_ignore_ascii_case("react-jsx") || jsx.eq_ignore_ascii_case("react-jsxdev")
+        }),
     }
 }

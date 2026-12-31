@@ -7,6 +7,7 @@ import { readFileSync, realpathSync } from "node:fs";
 import { basename, dirname, extname, join, relative, resolve } from "node:path";
 import ts from "typescript";
 import { FILES_ROOT, filesFolderOf, ignoresCasing } from "./case-files.mjs";
+import { needsTypes } from "./target-files.mjs";
 
 /** Folder that a case with a mocked file runs in. Originals name it in their messages. */
 export const MOCK_CWD = "/project";
@@ -126,6 +127,7 @@ function settingsFor({ settings, expected, mockedFile, resolved, hidesPackageJso
     ...(readsFiles && parserOptions.tsconfigRootDir && { tsconfigRootDir: parserOptions.tsconfigRootDir }),
     ...Object.fromEntries(PARSER_OPTIONS.filter((key) => key in parserOptions).map((key) => [key, parserOptions[key]])),
     ...jsxOptionsOfProject(typed, parserOptions),
+    ...(readsProject && { project: parserOptions.project }),
   };
   const languageOptions = {
     ...(typeof ecmaVersion === "number" && { ecmaVersion }),
@@ -159,6 +161,8 @@ export function toRunnerCase(name, plugin, testCase) {
   // The same for the names in the tests of `eslint-plugin-prettier`. A longer one finds the same config
   const path = readsFiles && testCase.filename && !extname(testCase.filename) ? `${testCase.filename}.ts` : /\.(md|qqq|txt)$/.test(testCase.filename) ? `${testCase.filename}.js` : pathFor(testCase);
   const typed = typedProjectOf(testCase);
+  // A rule without types looks for this file itself. `case.rs` adds the folder of the project
+  const readsProject = typed && typeof testCase.language.parserOptions.project === "string" && !needsTypes(plugin, testCase.rule);
   // Babel reads Flow types in imports, and TypeScript writes most of them the same way
   const holdsTypes = readsFiles && /babel/.test(testCase.language.parser ?? "") && /\b(type|interface)\b/.test(testCase.code);
   return {
@@ -167,7 +171,7 @@ export function toRunnerCase(name, plugin, testCase) {
     ...(testCase.also && { also: testCase.also }),
     code: testCase.code,
     options: testCase.options,
-    settings: settingsFor(testCase, readsFiles, typed),
+    settings: settingsFor(testCase, readsFiles, typed, readsProject),
     env: testCase.language.env,
     globals: globalsFor(testCase.language.globals),
     cwd: testCase.cwd ?? (testCase.mockedFile === undefined ? join(import.meta.dirname, "originals", name.replace("/", "__")) : MOCK_CWD),

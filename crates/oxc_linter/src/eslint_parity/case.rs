@@ -546,6 +546,12 @@ pub fn lint(case: &Case) -> Outcome {
     if let Some(project) = case.typed.as_ref().filter(|project| !project.files.is_empty()) {
         case.cwd = folders.add(project).expect("the temp folder takes new files");
     }
+    if let Some(project) = &case.typed
+        && let Some(options) = case.settings.pointer_mut("/languageOptions/parserOptions")
+        && options.get("project").is_some()
+    {
+        options["tsconfigRootDir"] = json!(project.root);
+    }
     let case = &case;
     let path = case.cwd.join(&case.path);
     let outcome = build_config(case)
