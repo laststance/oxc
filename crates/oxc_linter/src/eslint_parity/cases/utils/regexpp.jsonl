@@ -1,0 +1,3 @@
+{"input":{"pattern":"[a-\\P{Script=Elym}]","flags":"u","ecmaVersion":2018},"want":"Invalid regular expression: /[a-\\P{Script=Elym}]/u: Invalid property name"}
+{"input":{"pattern":"\\p{Script=Elym}","flags":"u","ecmaVersion":2019},"want":"Invalid regular expression: /\\p{Script=Elym}/u: Invalid property name"}
+{"input":{"pattern":"\\p{Extended_Pictographic}\\p{EPres}","flags":"u","ecmaVersion":2018},"want":"Invalid regular expression: /\\p{Extended_Pictographic}\\p{EPres}/u: Invalid property name"}

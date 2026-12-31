@@ -1,0 +1,97 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+4:17-4:24 useState call is not destructured into value + setter pair
+4:26-4:51 useState call is not destructured into value + setter pair
+2:7-2:13 useState call is not destructured into value + setter pair
+4:17-4:35 useState call is not destructured into value + setter pair
+1:57-1:60 useState call is not destructured into value + setter pair
+4:17-4:24 useState call is not destructured into value + setter pair
+4:26-4:42 useState call is not destructured into value + setter pair
+2:7-2:14 useState call is not destructured into value + setter pair
+4:17-4:26 useState call is not destructured into value + setter pair
+4:17-4:35 useState call is not destructured into value + setter pair
+1:41-1:44 useState call is not destructured into value + setter pair
+4:17-4:29 useState call is not destructured into value + setter pair
+4:26-4:36 useState call is not destructured into value + setter pair
+3:15-3:45 useState call is not destructured into value + setter pair
+4:17-4:26 useState call is not destructured into value + setter pair
+4:17-4:24 useState call is not destructured into value + setter pair
+4:17-4:19 useState call is not destructured into value + setter pair
+4:26-4:42 useState call is not destructured into value + setter pair
+3:24-3:34 useState call is not destructured into value + setter pair
+4:17-4:34 useState call is not destructured into value + setter pair
+3:24-3:34 useState call is not destructured into value + setter pair
+4:29-4:39 useState call is not destructured into value + setter pair
+4:17-4:34 useState call is not destructured into value + setter pair
+4:15-4:46 useState call is not destructured into value + setter pair (you can allow destructuring by enabling "allowDestructuredState" option)
+3:15-3:45 useState call is not destructured into value + setter pair
+3:15-3:33 useState call is not destructured into value + setter pair
+2:84-2:95 useState call is not destructured into value + setter pair
+3:15-3:33 useState call is not destructured into value + setter pair
+4:26-4:53 useState call is not destructured into value + setter pair
+2:7-2:20 useState call is not destructured into value + setter pair
+2:61-2:71 useState call is not destructured into value + setter pair
+3:15-3:33 useState call is not destructured into value + setter pair
+2:14-2:24 useState call is not destructured into value + setter pair
+4:26-4:36 useState call is not destructured into value + setter pair
+4:29-4:39 useState call is not destructured into value + setter pair
+2:12-2:22 useState call is not destructured into value + setter pair
+2:24-2:41 useState call is not destructured into value + setter pair
+4:17-4:24 useState call is not destructured into value + setter pair
+4:17-4:24 useState call is not destructured into value + setter pair
+4:17-4:24 useState call is not destructured into value + setter pair
+4:26-4:36 useState call is not destructured into value + setter pair
+2:7-2:14 useState call is not destructured into value + setter pair (you can allow destructuring by enabling "allowDestructuredState" option)
+4:15-4:48 useState call is not destructured into value + setter pair
+4:15-4:50 useState call is not destructured into value + setter pair (you can allow destructuring by enabling "allowDestructuredState" option)
+4:17-4:24 useState call is not destructured into value + setter pair
+4:17-4:24 useState call is not destructured into value + setter pair
+4:17-4:34 useState call is not destructured into value + setter pair
+3:15-3:28 useState call is not destructured into value + setter pair
+4:17-4:24 useState call is not destructured into value + setter pair
+4:17-4:29 useState call is not destructured into value + setter pair
+4:15-4:46 useState call is not destructured into value + setter pair (you can allow destructuring by enabling "allowDestructuredState" option)
+4:17-4:29 useState call is not destructured into value + setter pair
+4:26-4:36 useState call is not destructured into value + setter pair
+3:24-3:34 useState call is not destructured into value + setter pair
+2:7-2:31 useState call is not destructured into value + setter pair
+4:26-4:51 useState call is not destructured into value + setter pair
+4:15-4:50 useState call is not destructured into value + setter pair (you can allow destructuring by enabling "allowDestructuredState" option)
+4:17-4:24 useState call is not destructured into value + setter pair
+1:34-1:37 useState call is not destructured into value + setter pair
+4:26-4:42 useState call is not destructured into value + setter pair
+4:17-4:19 useState call is not destructured into value + setter pair
+1:49-1:52 useState call is not destructured into value + setter pair
+4:15-4:48 useState call is not destructured into value + setter pair
+4:17-4:29 useState call is not destructured into value + setter pair
+4:26-4:53 useState call is not destructured into value + setter pair
+3:15-3:45 useState call is not destructured into value + setter pair
+3:15-3:33 useState call is not destructured into value + setter pair
+4:17-4:58 useState call is not destructured into value + setter pair
+4:17-4:29 useState call is not destructured into value + setter pair
+4:26-4:36 useState call is not destructured into value + setter pair
+3:15-3:28 useState call is not destructured into value + setter pair
+4:26-4:53 useState call is not destructured into value + setter pair
+4:17-4:24 useState call is not destructured into value + setter pair
+4:17-4:58 useState call is not destructured into value + setter pair
+4:17-4:26 useState call is not destructured into value + setter pair
+4:17-4:58 useState call is not destructured into value + setter pair
+4:17-4:24 useState call is not destructured into value + setter pair
+1:66-1:69 useState call is not destructured into value + setter pair
+3:15-3:33 useState call is not destructured into value + setter pair
+4:15-4:46 useState call is not destructured into value + setter pair (you can allow destructuring by enabling "allowDestructuredState" option)
+2:7-2:15 useState call is not destructured into value + setter pair
+4:17-4:29 useState call is not destructured into value + setter pair
+2:7-2:21 useState call is not destructured into value + setter pair
+4:29-4:39 useState call is not destructured into value + setter pair
+4:15-4:50 useState call is not destructured into value + setter pair (you can allow destructuring by enabling "allowDestructuredState" option)
+3:15-3:28 useState call is not destructured into value + setter pair
+4:26-4:51 useState call is not destructured into value + setter pair
+2:7-2:19 useState call is not destructured into value + setter pair
+2:7-2:10 useState call is not destructured into value + setter pair
+4:26-4:36 useState call is not destructured into value + setter pair
+1:98-1:101 useState call is not destructured into value + setter pair
+4:15-4:48 useState call is not destructured into value + setter pair
+2:7-2:9 useState call is not destructured into value + setter pair
+4:17-4:19 useState call is not destructured into value + setter pair

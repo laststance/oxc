@@ -1,0 +1,78 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+1:1-1:82 Do not pass children as props. Instead, pass them as additional arguments to React.createElement.
+1:1-1:45 Do not nest a function between the opening and closing tags. Instead, pass it as a prop.
+1:1-1:51 Do not pass children as props. Instead, pass them as additional arguments to React.createElement.
+1:25-1:44 Do not pass children as props. Instead, nest children between the opening and closing tags.
+1:1-1:49 Do not nest a function between the opening and closing tags. Instead, pass it as a prop.
+1:1-1:67 Do not pass children as props. Instead, pass them as additional arguments to React.createElement.
+1:1-1:38 Do not nest a function between the opening and closing tags. Instead, pass it as a prop.
+1:1-1:52 Do not pass a function as an additional argument to React.createElement. Instead, pass it as a prop.
+1:6-1:14 Do not pass children as props. Instead, nest children between the opening and closing tags.
+1:1-1:63 Do not pass children as props. Instead, pass them as additional arguments to React.createElement.
+1:1-1:47 Do not pass a function as an additional argument to React.createElement. Instead, pass it as a prop.
+1:6-1:24 Do not pass children as props. Instead, nest children between the opening and closing tags.
+1:1-1:67 Do not pass children as props. Instead, pass them as additional arguments to React.createElement.
+1:6-1:25 Do not pass children as props. Instead, nest children between the opening and closing tags.
+1:6-1:35 Do not pass children as props. Instead, nest children between the opening and closing tags.
+1:1-1:58 Do not pass a function as an additional argument to React.createElement. Instead, pass it as a prop.
+1:1-1:82 Do not pass children as props. Instead, pass them as additional arguments to React.createElement.
+1:1-1:58 Do not pass a function as an additional argument to React.createElement. Instead, pass it as a prop.
+1:1-1:67 Do not pass children as props. Instead, pass them as additional arguments to React.createElement.
+1:1-1:97 Do not pass children as props. Instead, pass them as additional arguments to React.createElement.
+1:1-1:97 Do not pass children as props. Instead, pass them as additional arguments to React.createElement.
+1:1-1:45 Do not nest a function between the opening and closing tags. Instead, pass it as a prop.
+1:1-1:67 Do not pass children as props. Instead, pass them as additional arguments to React.createElement.
+1:1-1:51 Do not pass children as props. Instead, pass them as additional arguments to React.createElement.
+1:1-1:43 Do not nest a function between the opening and closing tags. Instead, pass it as a prop.
+1:6-1:14 Do not pass children as props. Instead, nest children between the opening and closing tags.
+1:1-1:67 Do not pass children as props. Instead, pass them as additional arguments to React.createElement.
+1:1-1:67 Do not pass children as props. Instead, pass them as additional arguments to React.createElement.
+1:25-1:44 Do not pass children as props. Instead, nest children between the opening and closing tags.
+1:6-1:24 Do not pass children as props. Instead, nest children between the opening and closing tags.
+1:1-1:82 Do not pass children as props. Instead, pass them as additional arguments to React.createElement.
+1:6-1:25 Do not pass children as props. Instead, nest children between the opening and closing tags.
+1:6-1:35 Do not pass children as props. Instead, nest children between the opening and closing tags.
+1:25-1:44 Do not pass children as props. Instead, nest children between the opening and closing tags.
+1:4-1:12 Do not pass children as props. Instead, nest children between the opening and closing tags.
+1:37-1:56 Do not pass children as props. Instead, nest children between the opening and closing tags.
+1:1-1:57 Do not pass children as props. Instead, pass them as additional arguments to React.createElement.
+1:14-1:33 Do not pass children as props. Instead, nest children between the opening and closing tags.
+1:1-1:54 Do not pass a function as an additional argument to React.createElement. Instead, pass it as a prop.
+1:14-1:33 Do not pass children as props. Instead, nest children between the opening and closing tags.
+1:37-1:56 Do not pass children as props. Instead, nest children between the opening and closing tags.
+1:1-1:43 Do not nest a function between the opening and closing tags. Instead, pass it as a prop.
+1:1-1:30 Do not nest a function between the opening and closing tags. Instead, pass it as a prop.
+1:6-1:14 Do not pass children as props. Instead, nest children between the opening and closing tags.
+1:6-1:25 Do not pass children as props. Instead, nest children between the opening and closing tags.
+1:1-1:38 Do not nest a function between the opening and closing tags. Instead, pass it as a prop.
+1:1-1:47 Do not pass a function as an additional argument to React.createElement. Instead, pass it as a prop.
+1:1-1:97 Do not pass children as props. Instead, pass them as additional arguments to React.createElement.
+1:1-1:63 Do not pass children as props. Instead, pass them as additional arguments to React.createElement.
+1:1-1:49 Do not nest a function between the opening and closing tags. Instead, pass it as a prop.
+1:1-1:54 Do not pass a function as an additional argument to React.createElement. Instead, pass it as a prop.
+1:6-1:25 Do not pass children as props. Instead, nest children between the opening and closing tags.
+1:37-1:56 Do not pass children as props. Instead, nest children between the opening and closing tags.
+1:1-1:57 Do not pass children as props. Instead, pass them as additional arguments to React.createElement.
+1:1-1:51 Do not pass children as props. Instead, pass them as additional arguments to React.createElement.
+1:1-1:45 Do not nest a function between the opening and closing tags. Instead, pass it as a prop.
+1:1-1:44 Do not pass children as props. Instead, pass them as additional arguments to React.createElement.
+1:6-1:25 Do not pass children as props. Instead, nest children between the opening and closing tags.
+1:1-1:63 Do not pass children as props. Instead, pass them as additional arguments to React.createElement.
+1:1-1:52 Do not pass a function as an additional argument to React.createElement. Instead, pass it as a prop.
+1:6-1:25 Do not pass children as props. Instead, nest children between the opening and closing tags.
+1:1-1:57 Do not pass children as props. Instead, pass them as additional arguments to React.createElement.
+1:1-1:47 Do not pass a function as an additional argument to React.createElement. Instead, pass it as a prop.
+1:1-1:49 Do not nest a function between the opening and closing tags. Instead, pass it as a prop.
+1:1-1:39 Do not pass a function as an additional argument to React.createElement. Instead, pass it as a prop.
+1:6-1:35 Do not pass children as props. Instead, nest children between the opening and closing tags.
+1:1-1:43 Do not nest a function between the opening and closing tags. Instead, pass it as a prop.
+1:1-1:54 Do not pass a function as an additional argument to React.createElement. Instead, pass it as a prop.
+1:4-1:23 Do not pass children as props. Instead, nest children between the opening and closing tags.
+1:6-1:24 Do not pass children as props. Instead, nest children between the opening and closing tags.
+1:1-1:38 Do not nest a function between the opening and closing tags. Instead, pass it as a prop.
+1:14-1:33 Do not pass children as props. Instead, nest children between the opening and closing tags.
+1:1-1:58 Do not pass a function as an additional argument to React.createElement. Instead, pass it as a prop.
+1:1-1:52 Do not pass a function as an additional argument to React.createElement. Instead, pass it as a prop.
+1:1-1:18 Do not nest a function between the opening and closing tags. Instead, pass it as a prop.
