@@ -372,9 +372,12 @@ fn has_call_of_await(sub_host: &ContextSubHost<'_>, types: &TypeServices) -> boo
     sub_host.semantic().nodes().iter().any(|node| {
         matches!(node.kind(), oxc_ast::AstKind::AwaitExpression(_))
             // The call can end where an outer `await` ends, so the start has to be the same
-            && types
-                .find_ts_node(node.kind())
-                .is_none_or(|found| types.start_of(found) != oxc_span::GetSpan::span(&node.kind()).start)
+            && {
+                let span = oxc_span::GetSpan::span(&node.kind());
+                types
+                    .ts_node_of_span(span, oxc_type_aware::ast::Kind::AwaitExpression)
+                    .is_none_or(|found| types.start_of(found) != span.start)
+            }
     })
 }
 

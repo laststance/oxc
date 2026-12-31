@@ -106,6 +106,14 @@ function dress(code, jsx, random) {
 const isConfiguredInCode = (code, rule) => [...code.matchAll(/\/\*\s*eslint\s([\s\S]*?)\*\//g)].some(([, settings]) => settings.includes(`${rule}:`) || settings.includes(`${rule}":`));
 
 /**
+ * Whether a report shows a type of more than about 160 characters. TypeScript 6 and 7 shorten the parts of
+ * such a type at different places, so many programs made from this one would differ.
+ */
+const showsLongType = ({ language, expected }) =>
+  // Every second part stands between two backticks
+  language.typed && expected.reports.some(({ message }) => message.split("`").some((part, index) => index % 2 === 1 && part.length > 160));
+
+/**
  * @param name - npm name of the original plugin.
  * @param rule - Name of the rule in that plugin.
  * @param seed - Number of the run, which picks the parentheses and comments.
@@ -117,7 +125,7 @@ export function writeSeeds(name, rule, seed = "1") {
   const isNotSupported = readNotSupported(name);
   const seeds = readFileSync(join(ROOT, "out/expected", `${fileName}.jsonl`), "utf8").split("\n").filter(Boolean).map((line) => JSON.parse(line))
     // Huge programs make the search slow and add little
-    .filter((testCase) => testCase.rule === rule && !isNotSupported(testCase) && testCase.expected?.reports && !isFlow(testCase) && testCase.code.length < 4000 && !testCase.also && !isConfiguredInCode(testCase.code, rule))
+    .filter((testCase) => testCase.rule === rule && !isNotSupported(testCase) && testCase.expected?.reports && !isFlow(testCase) && testCase.code.length < 4000 && !testCase.also && !isConfiguredInCode(testCase.code, rule) && !showsLongType(testCase))
     // Babel's parser makes no references for JSX names like `<Comp />`. The parsers of ESLint and
     // typescript-eslint do, and Oxlint stands for those two. Recorded cases keep their own parser.
     .map((testCase) => (/babel|hermes/.test(testCase.language.parser ?? "") ? { ...testCase, language: { ...testCase.language, parser: undefined } } : testCase))
