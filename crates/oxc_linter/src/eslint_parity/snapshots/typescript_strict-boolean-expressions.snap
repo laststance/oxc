@@ -7,6 +7,18 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:33-1:34 Unexpected nullish value in conditional. The condition is always false.
 6:5-6:6 Unexpected value in conditional. A boolean expression is required.
 3:23-5:2 Unexpected object value in array predicate return type. The condition is always true.
+65:5-65:8 Unexpected nullish value in conditional. The condition is always false.
+71:5-71:8 Unexpected nullish value in conditional. The condition is always false.
+80:5-80:8 Unexpected value in conditional. A boolean expression is required.
+83:5-83:8 Unexpected value in conditional. A boolean expression is required.
+84:5-84:8 Unexpected value in conditional. A boolean expression is required.
+85:5-85:8 Unexpected value in conditional. A boolean expression is required.
+86:5-86:8 Unexpected value in conditional. A boolean expression is required.
+87:5-87:8 Unexpected value in conditional. A boolean expression is required.
+92:5-92:8 Unexpected value in conditional. A boolean expression is required.
+93:5-93:8 Unexpected value in conditional. A boolean expression is required.
+94:5-94:8 Unexpected value in conditional. A boolean expression is required.
+96:5-96:8 Unexpected value in conditional. A boolean expression is required.
 10:5-10:6 Unexpected any value in conditional. An explicit comparison or type conversion is required.
 10:10-10:11 Unexpected value in conditional. A boolean expression is required.
 10:15-10:16 Unexpected nullable enum value in conditional. Please handle the nullish/zero/NaN cases explicitly.
@@ -31,6 +43,8 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 15:8-15:34 Unexpected string value in array predicate return type. An explicit empty string check is required.
 2:24-2:51 Unexpected nullish value in conditional. The condition is always false.
 3:28-3:40 Unexpected nullable string value in conditional. Please handle the nullish/empty cases explicitly.
+1:62-1:63 Unexpected nullable boolean value in conditional. Please handle the nullish case explicitly.
+1:99-1:123 Unexpected nullable boolean value in array predicate return type. Please handle the nullish case explicitly.
 10:15-10:16 Unexpected nullable enum value in conditional. Please handle the nullish/zero/NaN cases explicitly.
 10:20-10:21 Unexpected nullable boolean value in conditional. Please handle the nullish case explicitly.
 10:25-10:26 Unexpected nullable number value in conditional. Please handle the nullish/zero/NaN cases explicitly.
@@ -55,6 +69,12 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 7:6-7:13 Unexpected nullable enum value in conditional. Please handle the nullish/zero/NaN cases explicitly.
 1:49-1:50 Unexpected nullable string value in conditional. Please handle the nullish/empty cases explicitly.
 2:13-2:18 Unexpected number value in conditional. An explicit zero/NaN check is required.
+3:20-3:21 Unexpected string value in conditional. An explicit empty string check is required.
+4:20-4:21 Unexpected nullable number value in conditional. Please handle the nullish/zero/NaN cases explicitly.
+5:20-5:21 Unexpected nullable number value in conditional. Please handle the nullish/zero/NaN cases explicitly.
+5:25-5:26 Unexpected string value in conditional. An explicit empty string check is required.
+8:8-8:9 Unexpected string value in conditional. An explicit empty string check is required.
+9:8-9:9 Unexpected string value in conditional. An explicit empty string check is required.
 3:22-3:39 Unexpected nullable string value in array predicate return type. Please handle the nullish/empty cases explicitly.
 1:1-1:1 This rule requires the `strictNullChecks` compiler option to be turned on to function correctly.
 3:5-3:6 Unexpected value in conditional. A boolean expression is required.
@@ -62,6 +82,12 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:1-1:6 Unexpected string value in conditional. An explicit empty string check is required.
 1:10-1:13 Unexpected number value in conditional. An explicit zero/NaN check is required.
 1:17-1:19 Unexpected object value in conditional. The condition is always true.
+1:66-1:75 Unexpected any value in conditional. An explicit comparison or type conversion is required.
+1:84-1:101 Unexpected number value in conditional. An explicit zero/NaN check is required.
+1:111-1:123 Unexpected number value in conditional. An explicit zero/NaN check is required.
+1:132-1:150 Unexpected any value in conditional. An explicit comparison or type conversion is required.
+1:159-1:167 Unexpected number value in conditional. An explicit zero/NaN check is required.
+1:177-1:186 Unexpected any value in conditional. An explicit comparison or type conversion is required.
 3:5-3:6 Unexpected nullable boolean value in conditional. Please handle the nullish case explicitly.
 1:28-1:29 Unexpected nullish value in conditional. The condition is always false.
 1:9-1:13 Unexpected nullish value in conditional. The condition is always false.
