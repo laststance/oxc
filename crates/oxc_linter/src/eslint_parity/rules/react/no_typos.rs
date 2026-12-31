@@ -298,7 +298,10 @@ impl<'c, 'a> Checker<'c, 'a> {
 
 /// Whether two names are the same if case does not matter.
 fn is_same_without_case(one: &str, other: &str) -> bool {
-    one.eq_ignore_ascii_case(other) || one.cow_to_lowercase() == other.cow_to_lowercase()
+    if one.is_ascii() && other.is_ascii() {
+        return one.eq_ignore_ascii_case(other);
+    }
+    one.cow_to_lowercase() == other.cow_to_lowercase()
 }
 
 #[test]
