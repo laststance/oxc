@@ -24,3 +24,4 @@
 {"input":{"expression":"($a = 'a',Café)"},"want":"no name\n"}
 {"input":{"expression":"Foo\ninside()"},"want":"Foo\n"}
 {"input":{"expression":"memo(Foo, a] (b)"},"want":"no name\n"}
+{"input":{"expression":"memo(Foo, 'a\\\nb')"},"want":"no name\n"}
