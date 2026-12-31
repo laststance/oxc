@@ -5,3 +5,19 @@
 {"code": "[(d[e] satisfies Baz)!, a.b as Foo as Bar] = c;", "type": "ts"}
 {"code": "(<Foo>obj.a) = 1; (obj.b as Foo)++; (<Foo>obj.c) += 1; (obj.d satisfies Foo)++;", "type": "ts"}
 {"code": "f<A>(b); new G<C>(d); h<E>`${i}`; const j = <K>l;", "type": "ts"}
+{"code": "window; foo; Iterator; var document;", "type": "script", "config": {"env": {"browser": true}}}
+{"code": "type A = B extends (infer C extends D)[] ? C : E; type F = (...[g = h, { [i]: j }]) => k; function l(...[m = n, { [o]: p }]) {}", "type": "ts"}
+{"code": "(<A>a) = b; (<B>c)++; ((d.e) as C)++; ((f.g) as D) = h; (<E>i.j) = k; [(<F>l)] = m; [n!] = o; [(p.q as G)] = r; [((s as H)[t] as I)] = u; class V { #a; w() { [(this.#a as J)] = x; [((y as K) as L)] = z; } }", "type": "ts"}
+{"code": "[(a as { b: C; d(e: F): G; [h: string]: I })] = j; [(k as (l: M) => N)] = o;", "type": "ts"}
+{"code": "Promise; Map; Partial; let Record; export { type a, b }; export type { c }; Foo;", "type": "ts"}
+{"code": "<a:b />; <this />; <this.c></this.c>; <Foo></Foo>; <></>;", "type": "tsx"}
+{"code": "<a:b />; <Foo></Foo>; <></>; <this.c />;", "type": "jsx"}
+{"code": "/* @jsx h */ 'use strict'; /* @jsxFrag F */ import { h, F } from 'x'; <></>; <a />;", "type": "tsx"}
+{"code": "'use strict'; /* @jsx h */ import { h, React } from 'x'; <></>; <a />;", "type": "tsx"}
+{"code": "/* @jsx h */\nimport { h, React } from 'x'; /* @jsx React */ <a />;", "type": "tsx"}
+{"code": "/* @jsxRuntime automatic */\nimport { h, React } from 'x'; <a />;", "type": "tsx"}
+{"code": "/* @foo automatic */\nimport { h, React } from 'x'; <a />;", "type": "tsx"}
+{"code": "/* @jsx h */import { h } from 'x'; <a />;", "type": "tsx"}
+{"code": "exports = 1; module = 2; require; global; foo;", "type": "commonjs"}
+{"code": "/* global a : writable, b :true, c: off */ a = b; c;", "type": "script"}
+{"code": "function f(a = b) { var b; } function g(c = arguments) {} (d = e) => e;", "type": "script"}

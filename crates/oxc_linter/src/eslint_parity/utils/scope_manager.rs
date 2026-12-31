@@ -376,11 +376,10 @@ impl<'a> ScopeManager<'a> {
     /// Resolves references to globals that the code does not declare.
     fn add_configured_globals(&mut self, ctx: &LintContext<'a>) {
         let is_typescript = ctx.source_type().is_typescript();
-        // typescript-eslint declares each value of its `lib` as a read-only global, whatever
+        // typescript-eslint declares each name of its `lib` as a read-only global, whatever
         // `ecmaVersion` says. The config can still make it writable.
         let lib_global = |name: &str| {
-            (is_typescript && TS_LIB_VALUES.binary_search(&name).is_ok())
-                .then_some(GlobalValue::Readonly)
+            Self::lib_global(name).filter(|_| is_typescript).map(|_| GlobalValue::Readonly)
         };
         // `var Object` at the top of a script is still the built-in global
         for variable in self.scopes[Self::GLOBAL].variables.clone() {
@@ -716,7 +715,9 @@ fn builtin_since(name: &str) -> Option<u64> {
 /// Reads a global that an environment or the file type provides.
 fn environment_global(name: &str, ctx: &LintContext) -> Option<GlobalValue> {
     if let Some(since) = builtin_since(name) {
-        return (since <= ecma_version(ctx)).then_some(GlobalValue::Readonly);
+        if since <= ecma_version(ctx) {
+            return Some(GlobalValue::Readonly);
+        }
     }
     // A script with `globalReturn` runs as CommonJS too, but it does not get these names
     if ctx.source_type().is_commonjs() && !has_global_return(ctx) {
@@ -949,12 +950,6 @@ impl<'p, 'a> Pattern<'p, 'a> {
                 self.expressions.push(PatternExpression::Expression(&member.expression));
                 self.expressions.push(PatternExpression::Expression(&member.object));
             }
-            Expression::StaticMemberExpression(member) => {
-                self.expressions.push(PatternExpression::Expression(&member.object));
-            }
-            Expression::PrivateFieldExpression(member) => {
-                self.expressions.push(PatternExpression::Expression(&member.object));
-            }
             Expression::TSAsExpression(it) => {
                 self.assertion(&it.expression);
                 self.asserted_type(&it.type_annotation);
@@ -996,6 +991,10 @@ impl<'a> Visit<'a> for Names<'a> {
 
     fn visit_binding_identifier(&mut self, id: &BindingIdentifier<'a>) {
         self.0.push(binding(id));
+    }
+
+    fn visit_ts_index_signature_name(&mut self, id: &TSIndexSignatureName<'a>) {
+        self.0.push(Identifier { name: id.name.as_str(), span: id.span, node: id.node_id() });
     }
 
     fn visit_ts_type_annotation(&mut self, _annotation: &TSTypeAnnotation<'a>) {}
@@ -1372,13 +1371,16 @@ impl<'a> Builder<'a> {
             span: id.span,
             node: id.node_id(),
         };
+        // Oxc takes `<é />` for a component and `<日本 />` for none, and ESLint the other way round
+        let is_component =
+            |name: &str| name.chars().next().is_some_and(|char| char.to_uppercase().eq([char]));
         match name {
             JSXElementName::Identifier(id) => {
-                // Oxc and ESLint agree on ASCII names, but only ESLint sees `<日本 />` as a component
-                if id.name.chars().next().is_some_and(|c| c.to_uppercase().eq([c])) {
+                if is_component(&id.name) {
                     self.read(identifier(id), Space::Value);
                 }
             }
+            JSXElementName::IdentifierReference(id) if !is_component(&id.name) => {}
             // typescript-eslint takes both parts of `<a:b />` for variables, and `this` in `<this />`
             JSXElementName::NamespacedName(name) if self.is_typescript => {
                 self.read(identifier(&name.namespace), Space::Value);
@@ -1783,13 +1785,13 @@ impl<'a> Visit<'a> for Builder<'a> {
             self.visit_ts_type_parameter_instantiation(type_arguments);
         }
         self.visit_jsx_attribute_items(&element.opening_element.attributes);
+        self.visit_jsx_children(&element.children);
         // Only typescript-eslint counts the closing tag
         if let Some(closing) = &element.closing_element
             && self.is_typescript
         {
             self.visit_jsx_name(&closing.name);
         }
-        self.visit_jsx_children(&element.children);
     }
 
     fn visit_ts_type_name(&mut self, name: &TSTypeName<'a>) {
