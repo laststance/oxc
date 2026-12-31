@@ -215,8 +215,7 @@ impl Parser {
                 let is = |index: usize, char: u8| self.units.get(index) == Some(&u16::from(char));
                 let breaks: Vec<usize> = (0..*at)
                     .filter(|index| {
-                        is(*index, b'\n')
-                            || (is(*index, b'\r') && !(index + 1 < *at && is(index + 1, b'\n')))
+                        is(*index, b'\n') || (is(*index, b'\r') && !is(index + 1, b'\n'))
                     })
                     .collect();
                 let line_start = breaks.last().map_or(0, |index| index + 1);

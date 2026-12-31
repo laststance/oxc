@@ -273,3 +273,4 @@
 {"code": "use({ a: 1, __proto__: { c: 1 }, 0: 2, [\"__proto__\"]: 3 });"}
 {"code": "use({ a: 1, __proto__: { c: 1 }, ...{ a: 2 }, b: 3 }.c);"}
 {"code": "use(Object.keys({ ...\"ab\".padEnd(65519) }).length);"}
+{"code": "use(Date.now() > 1);"}

@@ -42,9 +42,11 @@ const LITERALS = ["0", "00", "000", "0.0", "0e5", "0x0", "0b0", "0o0", ".0", "0.
 
 export const seeds = () => [
   ...["", " ", "0", "-0", "+0", "12", "-12", "+12", "+-12", "--1", "12px", "0x1F", "0X1f", "-0x1F", "0x", "0xg", "0b11", "1.5", "-1.5e3", "1e", "1e+", "1e+5x", "1.2.3", ".5", "-.5", "5.", ".", "-", "e5", "Infinity", "-Infinity", "+Infinity", "-Infinityx", "infinity", "inf", "nan", "NaN", "Infinit", " \u00a01", "\ufeff1", "\u180e1", "9007199254740993", "123456789012345678901234567890", "9".repeat(400), "1e1000", "1_000", "é1", "1é"].map((text) => ({ text })),
-  ...[["z", 36], ["Z", 36], ["z", 35], ["102", 2], ["102", 3], ["0x1F", 16], ["0x1F", 10], ["0x1F", 36], ["0b11", 2], ["1", 1], ["1", 37], ["1", -1], ["1", 0], ["ff", 16], ["zzzzzzzzzzzzzzzzzzzz", 36], ["100000000000000000000000000000000000000000000000000001", 2]].map(([text, radix]) => ({ text, radix })),
+  ...[["z", 36], ["Z", 36], ["z", 35], ["102", 2], ["102", 3], ["0x1F", 16], ["0x1F", 10], ["0x1F", 36], ["0b11", 2], ["1", 1], ["1", 37], ["1", -1], ["1", 0], ["ff", 16], ["zzzzzzzzzzzzzzzzzzzz", 36], ["100000000000000000000000000000000000000000000000000001", 2], ["2000000000000100001", 16], ["2000000000000100000", 16], ["2000000000000300000", 16]].map(([text, radix]) => ({ text, radix })),
   ...NUMBERS.flatMap((number) => ["toString", "toFixed", "toExponential", "toPrecision"].map((method) => ({ number, method }))),
   ...NUMBERS.flatMap((number) => [["toString", "2"], ["toString", "10"], ["toString", "36"], ["toFixed", "0"], ["toFixed", "2"], ["toFixed", "100"], ["toExponential", "0"], ["toExponential", "3"], ["toExponential", "100"], ["toPrecision", "1"], ["toPrecision", "3"], ["toPrecision", "100"]].map(([method, argument]) => ({ number, method, argument }))),
+  // The last place is rounded up, which goes on to the places before it
+  ...[["0.5555555555555555", "3"], ["0.2222222222222222", "6"], ["0.2716049382716049", "3"], ["0.004132231404958677", "22"]].map(([number, argument]) => ({ number, method: "toString", argument })),
   ...LITERALS.map((literal) => ({ literal })),
 ];
 

@@ -18,3 +18,39 @@
 {"input":{"text":"9999-12-31"},"want":"253402214400000\n"}
 {"input":{"text":"+002020-01-02"},"want":"1577923200000\n"}
 {"input":{"text":"-000001-01-01"},"want":"-62198755200000\n"}
+{"input":{"text":"2020-01-32JuneT03:04:05.678+9:00"},"want":"1590948245678\n"}
+{"input":{"text":"+000000-01-01T03:04:05.6-0930"},"want":"-62167173954400\n"}
+{"input":{"parts":["0","11","1","155","44"]},"want":"-2179570560000\n"}
+{"input":{"text":"1/(a)2/2020 5:6 CDT"},"want":"1577959560000\n"}
+{"input":{"time":"5125816608220339"},"want":"5125816608220339 Wed Aug 30 164400 02:43:40 GMT+0000 (Coordinated Universal Time)\n"}
+{"input":{"text":"-000000-01-01 03:04:05.678+0900"},"want":"978285845678\n"}
+{"input":{"text":"1/2/2020 1:6 pm"},"want":"1577970360000\n"}
+{"input":{"text":"1/2/2020 24:01"},"want":"NaN\n"}
+{"input":{"text":"0000-GMT-12"},"want":"946728000000\n"}
+{"input":{"text":"70"},"want":"0\n"}
+{"input":{"text":"PST0"},"want":"NaN\n"}
+{"input":{"time":"-62167219200000"},"want":"-62167219200000 Sat Jan 01 0000 00:00:00 GMT+0000 (Coordinated Universal Time)\n"}
+{"input":{"text":"1/2/2020 5:6:7:8"},"want":"1577941567008\n"}
+{"input":{"text":" feb\t.3MST32821"},"want":"973566457200000\n"}
+{"input":{"text":"0000-01-01T24:00:00.000Z"},"want":"-62167132800000\n"}
+{"input":{"parts":["76","-254","-289","8","45","27","504"]},"want":"-503680472496\n"}
+{"input":{"text":"1 EDT"},"want":"978321600000\n"}
+{"input":{"text":"1/2/2020 5:6+12:60"},"want":"NaN\n"}
+{"input":{"text":"61/PST/9"},"want":"-262972800000\n"}
+{"input":{"text":"100-CST"},"want":"-59011437600000\n"}
+{"input":{"text":"2020-01-02T03:04:05.6789"},"want":"1577934245678\n"}
+{"input":{"text":"2--"},"want":"NaN\n"}
+{"input":{"text":"70-am"},"want":"NaN\n"}
+{"input":{"text":",(),(a"},"want":"NaN\n"}
+{"input":{"text":"8822020"},"want":"NaN\n"}
+{"input":{"text":"1/2/2020 EST+2"},"want":"NaN\n"}
+{"input":{"text":"2020T03:04:05.6+0960"},"want":"NaN\n"}
+{"input":{"text":"1/2/2020 5:6 am"},"want":"1577941560000\n"}
+{"input":{"text":"000000001 29 12:60"},"want":"-313156800000\n"}
+{"input":{"time":"-0"},"want":"0 Thu Jan 01 1970 00:00:00 GMT+0000 (Coordinated Universal Time)\n"}
+{"input":{"time":"-8630731699200000"},"want":"-8630731699200000 Sat Dec 31 -271528 00:00:00 GMT+0000 (Coordinated Universal Time)\n"}
+{"input":{"text":"1/2/2020 5:60:"},"want":"NaN\n"}
+{"input":{"text":"1/2/2020 5:6:60:"},"want":"NaN\n"}
+{"input":{"text":"1/2/2020 5:6:7:8:9:"},"want":"NaN\n"}
+{"input":{"text":"1/2/2020 5:6:7:1000:"},"want":"NaN\n"}
+{"input":{"text":"1/2 5:6:7:1000"},"want":"-30610119233000\n"}

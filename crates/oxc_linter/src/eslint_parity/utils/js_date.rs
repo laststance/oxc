@@ -86,7 +86,6 @@ fn date_tokens(text: &str) -> Vec<DateToken> {
         let mut depth = 0;
         let length = match first {
             '0'..='9' => rest.find(|char: char| !char.is_ascii_digit()),
-            _ if is_whitespace(first) => rest.find(|char| !is_whitespace(char)),
             _ if is_in_word(first) => rest.find(|char| !is_in_word(char)),
             // Text in parentheses is a comment
             '(' => rest
@@ -229,19 +228,15 @@ impl DateParser {
 
     fn parse_iso_time(&mut self) -> Option<()> {
         let hour = self.fixed(2, 0, 24)?;
-        // 24:00 is the only time with this hour
-        let maximum = if hour == 24 { 0 } else { 59 };
         self.time.push(hour);
         self.skip(':').then_some(())?;
-        let minute = self.fixed(2, 0, maximum)?;
+        let minute = self.fixed(2, 0, 59)?;
         self.time.push(minute);
         if self.skip(':') {
-            let second = self.fixed(2, 0, maximum)?;
+            let second = self.fixed(2, 0, 59)?;
             self.time.push(second);
             if self.skip('.') {
-                let fraction = milliseconds(self.tokens.next()?)?;
-                (hour < 24 || fraction == 0).then_some(())?;
-                self.time.push(fraction);
+                self.time.push(milliseconds(self.tokens.next()?)?);
             }
         }
         match self.tokens.next() {
@@ -278,7 +273,7 @@ impl DateParser {
                     self.skip('-');
                 }
                 DateToken::Zone(hours, _) if has_number => {
-                    self.set_zone(if hours < 0 { -1 } else { 1 }, hours.abs(), Some(0));
+                    self.set_zone(hours.signum(), hours.abs(), Some(0));
                 }
                 DateToken::HalfDay(_) | DateToken::Zone(..) | DateToken::Time | DateToken::Word => {
                     // Other words only stand in front, and apart from the number
@@ -334,10 +329,7 @@ impl DateParser {
             }
         } else if self.skip('.') && is_next_time {
             self.time.push(value);
-            let fraction = milliseconds(self.tokens.next()?)?;
-            if self.time.len() < 4 {
-                self.time.push(fraction);
-            }
+            self.time.push(milliseconds(self.tokens.next()?)?);
             self.time.resize(4, 0);
         } else if self.zone_hour.is_some() && self.zone_minute.is_none() && value < 60 {
             self.zone_minute = Some(value);
@@ -385,6 +377,7 @@ impl DateParser {
             (hour <= 12).then_some(())?;
             hour = hour % 12 + hours;
         }
+        // 24:00 is the only time with this hour
         let is_in_range = hour < 24 && minute < 60 && second < 60 && fraction < 1000;
         let is_midnight = (hour, minute, second, fraction) == (24, 0, 0, 0);
         ((1..=12).contains(&month) && is_day(day) && (is_in_range || is_midnight)).then_some(())?;
@@ -402,8 +395,9 @@ impl DateParser {
 /// The digits after the point of a second, as three of them.
 fn milliseconds(token: DateToken) -> Option<i32> {
     let DateToken::Number { value, length } = token else { return None };
-    let length = u32::try_from(length.min(9)).ok()?;
-    Some(if length < 3 { value * 10_i32.pow(3 - length) } else { value / 10_i32.pow(length - 3) })
+    // The value has nine digits at most
+    let missing = u32::try_from(9 - length.min(9)).ok()?;
+    Some(value * 10_i32.pow(missing) / 1_000_000)
 }
 
 /// `String(date)`.
