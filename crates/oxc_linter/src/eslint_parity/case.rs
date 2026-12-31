@@ -629,12 +629,21 @@ impl RuleSet {
         let mut rules = vec![];
         let mut plugins = vec![];
         for plugin in std::fs::read_dir(cases).unwrap() {
-            for file in std::fs::read_dir(plugin.unwrap().path()).unwrap() {
+            let plugin = plugin.unwrap().path();
+            // The cases of a port of a library name no rule
+            if plugin.ends_with("utils") {
+                continue;
+            }
+            for file in std::fs::read_dir(plugin).unwrap() {
                 let content = std::fs::read_to_string(file.unwrap().path()).unwrap();
-                let cases = content.lines().map(|line| serde_json::from_str::<Case>(line).unwrap());
                 let mut options: Vec<Vec<Value>> = vec![];
                 let mut name = String::new();
-                for case in cases.filter(|case| case.typed.is_none()) {
+                for line in content.lines() {
+                    let RecordedCase { case, expected } = serde_json::from_str(line).unwrap();
+                    // Without an answer, the original refuses the options, and so does the rule
+                    if case.typed.is_some() || expected.is_none() {
+                        continue;
+                    }
                     name = format!("{}/{}", case.plugin, case.rule);
                     if !plugins.contains(&case.plugin) {
                         plugins.push(case.plugin);
@@ -678,7 +687,8 @@ impl RuleSet {
             .expect("recorded options are valid")
             .0
         });
-        let cwd = Path::new("/");
+        // Some options make a rule list every file of this folder or of `..`, so neither may exist
+        let cwd = Path::new("/eslint-parity/fuzz/project");
         let path = cwd.join(path);
         let case = Case::of_file(cwd, &path, code);
         // A program that Oxc cannot parse says nothing about the rules
