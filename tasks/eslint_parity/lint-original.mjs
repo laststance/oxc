@@ -277,6 +277,9 @@ async function lintWithFiles(name, folder, testCase) {
   round++;
   forgetBetweenCases(createRequire(import.meta.url)("eslint-module-utils/ModuleCache").default);
   forgetBetweenCases((await import("eslint-plugin-import-x/utils")).ModuleCache);
+  // `eslint-plugin-import-x` keeps the exports of a file by path and settings for the whole process. With
+  // one worker, a case then sees what another one made of the same file
+  real.settings = { ...real.settings, "eslint-parity/round": round };
   if (resolved) real.settings = withRecordedAnswers(real.settings, resolved);
   // `run-original.mjs` does this for its worker threads, which are not allowed to
   if (process.cwd() !== folder) process.chdir(folder);
