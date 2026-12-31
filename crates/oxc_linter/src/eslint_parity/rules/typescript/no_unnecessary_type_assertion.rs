@@ -354,11 +354,10 @@ impl<'a> Check<'_, 'a> {
         }
 
         let Some(call) = Callee::of(parent.kind()) else { return false };
-        let Some(index) = argument_index(parent.kind(), literal) else {
-            // The original goes on with index -1, which only a callee can reach
-            return false;
-        };
-        if call.arguments[..index].iter().any(Argument::is_spread)
+        // The original goes on with index -1 for a callee, and `slice(0, -1)` skips the last argument
+        let index = argument_index(parent.kind(), literal);
+        let end = index.unwrap_or(call.arguments.len().saturating_sub(1));
+        if call.arguments[..end].iter().any(Argument::is_spread)
             // A function that is called at once infers its parameters from the arguments
             || is_function_expression(call.callee)
         {
@@ -367,6 +366,8 @@ impl<'a> Check<'_, 'a> {
         if call.has_type_arguments {
             return true;
         }
+        // Nobody can call a literal, an array or an object, so it has no signature
+        let Some(index) = index else { return false };
 
         let types = ctx.types();
         let callee = types.type_of(call.callee);

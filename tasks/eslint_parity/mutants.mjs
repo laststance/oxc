@@ -132,11 +132,13 @@ function build(mutants) {
  * `estree_nodes` if both words are in it.
  */
 function findCaseFiles() {
-  const read = (folder) => readdirSync(join(checkout, PARITY, folder), { recursive: true }).filter((file) => file.endsWith(".rs") && basename(file) !== "mod.rs").map((file) => `${folder}/${file}`);
+  const read = (folder) => readdirSync(join(checkout, PARITY, folder), { recursive: true }).filter((file) => file.endsWith(".rs")).map((file) => `${folder}/${file}`);
+  // `utils/collation/mod.rs` is the module `collation`
+  const moduleOf = (file) => basename(file.replace(/(\/mod)?\.rs$/, ""));
   const wordsOf = (text) => new Set(text.match(/\w+/g));
   const textOf = (file) => readFileSync(join(checkout, PARITY, file), "utf8");
-  const rules = read("rules").map((file) => ({ file, words: wordsOf(textOf(file)) }));
-  const helpers = [...read("utils"), "source_code.rs"].map((file) => {
+  const rules = read("rules").filter((file) => basename(file) !== "mod.rs").map((file) => ({ file, words: wordsOf(textOf(file)) }));
+  const helpers = [...read("utils").filter((file) => file !== "utils/mod.rs"), "source_code.rs"].map((file) => {
     const text = textOf(file);
     // Each function with the words up to the next one
     const parts = text.split(/^(?=\s*(?:pub(?:\([^)]*\))? )?(?:const |async |unsafe )*fn \w+)/m).slice(1);
@@ -158,7 +160,7 @@ function findCaseFiles() {
     const open = names.map((name) => [file, name]);
     while (open.length > 0) {
       const [callee, called] = open.pop();
-      const module = basename(callee, ".rs");
+      const module = moduleOf(callee);
       const canCall = (caller, words) => words.has(called) && (caller.file === callee || caller.words.has(module));
       for (const rule of rules) if (canCall(rule, rule.words)) found.add(rule.file);
       for (const helper of helpers) {
@@ -182,7 +184,8 @@ function findCaseFiles() {
       : helpers.find((helper) => helper.file === inside)?.functions.map(({ name }) => name) ?? [];
     const key = inside.startsWith("utils/") || inside === "source_code.rs" ? `${inside} ${names}` : inside;
     if (known.has(key)) return known.get(key);
-    const own = join(checkout, PARITY, "cases", `${inside.replace(/\.rs$/, "")}.jsonl`);
+    // A port in a folder has its cases under the name of the folder
+    const own = join(checkout, PARITY, "cases", `${inside.replace(/(\/mod)?\.rs$/, "")}.jsonl`);
     const files = inside === "disable_comments.rs" ? casesWithDisableComments()
       : inside.startsWith("rules/") ? [casesOf(inside)].filter(Boolean)
         : [...(existsSync(own) ? [own] : []), ...rulesThatReach(inside, names)];

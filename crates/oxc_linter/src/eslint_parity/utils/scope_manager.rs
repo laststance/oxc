@@ -1239,11 +1239,14 @@ impl<'a> Builder<'a> {
         }
     }
 
+    /// Defines the parameters of a function or a signature. typescript-eslint takes nothing from a
+    /// default value or a computed key in a signature, which does not compile there.
     fn define_parameters(
         &mut self,
         this_param: Option<&TSThisParameter<'a>>,
         params: &FormalParameters<'a>,
         function: NodeId,
+        is_signature: bool,
     ) {
         if let Some(this) = this_param {
             let identifier = Identifier { name: "this", span: this.span, node: this.node_id() };
@@ -1254,9 +1257,13 @@ impl<'a> Builder<'a> {
             let pattern = Pattern::of_parameter(parameter);
             for identifier in &pattern.identifiers {
                 self.define(identifier.identifier, DefinitionKind::Parameter, function);
-                self.write_defaults(identifier, true);
+                if !is_signature {
+                    self.write_defaults(identifier, true);
+                }
             }
-            self.visit_pattern_expressions(&pattern.expressions);
+            if !is_signature {
+                self.visit_pattern_expressions(&pattern.expressions);
+            }
             self.visit_type_annotation(parameter.type_annotation.as_deref());
         }
         if let Some(rest) = &params.rest {
@@ -1268,9 +1275,13 @@ impl<'a> Builder<'a> {
             let pattern = Pattern::of_binding(argument);
             for identifier in &pattern.identifiers {
                 self.define(identifier.identifier, DefinitionKind::Parameter, function);
-                self.write_defaults(identifier, true);
+                if !is_signature {
+                    self.write_defaults(identifier, true);
+                }
             }
-            self.visit_pattern_expressions(&pattern.expressions);
+            if !is_signature {
+                self.visit_pattern_expressions(&pattern.expressions);
+            }
             self.visit_type_annotation(rest.type_annotation.as_deref());
         }
     }
@@ -1294,7 +1305,7 @@ impl<'a> Builder<'a> {
         if let Some(type_parameters) = type_parameters {
             self.visit_ts_type_parameter_declaration(type_parameters);
         }
-        self.define_parameters(this_param, params, node);
+        self.define_parameters(this_param, params, node, true);
         self.visit_type_annotation(return_type);
         self.leave();
     }
@@ -1432,7 +1443,7 @@ impl<'a> Visit<'a> for Builder<'a> {
         if let Some(body) = &function.body {
             self.manager.scopes[self.current].body_start = body.span.start;
         }
-        self.define_parameters(function.this_param.as_deref(), &function.params, node);
+        self.define_parameters(function.this_param.as_deref(), &function.params, node, false);
         self.visit_type_annotation(function.return_type.as_deref());
         if let Some(type_parameters) = &function.type_parameters {
             self.visit_ts_type_parameter_declaration(type_parameters);
@@ -1453,7 +1464,7 @@ impl<'a> Visit<'a> for Builder<'a> {
             ArrowFunctionBody::FunctionBody(body) => body.span.start,
             body => body.to_expression().without_parentheses().span().start,
         };
-        self.define_parameters(None, &arrow.params, node);
+        self.define_parameters(None, &arrow.params, node, false);
         self.visit_type_annotation(arrow.return_type.as_deref());
         if let Some(type_parameters) = &arrow.type_parameters {
             self.visit_ts_type_parameter_declaration(type_parameters);
@@ -1662,6 +1673,10 @@ impl<'a> Visit<'a> for Builder<'a> {
             AssignmentTarget::AssignmentTargetIdentifier(id) => {
                 self.refer(reference(id), is_read, Some(write), Space::Value);
             }
+            // `[a] += 1` does not compile. typescript-eslint takes nothing from its left side
+            AssignmentTarget::ArrayAssignmentTarget(_)
+            | AssignmentTarget::ObjectAssignmentTarget(_)
+                if is_read => {}
             target @ (AssignmentTarget::ArrayAssignmentTarget(_)
             | AssignmentTarget::ObjectAssignmentTarget(_)) => self.assign_target(target, value),
             target => match target.as_simple_assignment_target().and_then(asserted_identifier) {

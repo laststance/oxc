@@ -19,8 +19,8 @@ use crate::{
     ConfigStore, DirectivesStore, DisableDirectives, Fixer, LintOptions, Linter, Message,
     RuntimeFileSystem,
     context::{ContextSubHost, ContextSubHostOptions},
+    eslint_parity,
     module_record::ModuleRecord,
-    rule::RuleFlags,
     suppression::DiffManager,
 };
 
@@ -124,7 +124,7 @@ impl TypeAwareLinter {
     /// Returns `None` if no rule of the config reads types.
     pub fn new(options: LintOptions, config: &ConfigStore, cwd: &Path) -> Option<Self> {
         config
-            .has_rule_with(RuleFlags::NEEDS_TYPES)
+            .has_rule(eslint_parity::needs_types)
             .then(|| Self { linter: Linter::new(options, config.clone(), None).with_cwd(cwd) })
     }
 

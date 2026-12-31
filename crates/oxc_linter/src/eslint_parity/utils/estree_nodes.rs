@@ -521,7 +521,7 @@ pub fn is_computed_key(key: &PropertyKey) -> bool {
 }
 
 /// Statements of a node that ESTree gives a `body` list.
-pub fn statements_of<'a>(kind: AstKind<'a>) -> Option<&'a [Statement<'a>]> {
+pub fn statements_of(kind: AstKind<'_>) -> Option<&[Statement<'_>]> {
     Some(match kind {
         AstKind::Program(program) => &program.body,
         AstKind::BlockStatement(block) => &block.body,
@@ -533,7 +533,7 @@ pub fn statements_of<'a>(kind: AstKind<'a>) -> Option<&'a [Statement<'a>]> {
 }
 
 /// The test of a statement or a `?:`, which converts its value to a boolean.
-pub fn test_of<'a>(kind: AstKind<'a>) -> Option<&'a Expression<'a>> {
+pub fn test_of(kind: AstKind<'_>) -> Option<&Expression<'_>> {
     match kind {
         AstKind::IfStatement(statement) => Some(&statement.test),
         AstKind::WhileStatement(statement) => Some(&statement.test),

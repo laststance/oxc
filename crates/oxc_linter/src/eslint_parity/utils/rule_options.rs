@@ -3,7 +3,7 @@
 use schemars::JsonSchema;
 use serde::Deserialize;
 
-use super::ecma_regex::EcmaRegex;
+use super::ecma_regex::{EcmaRegex, regex_text};
 
 /// An option that is either a number or an object, as the `max-*` rules and `complexity` take.
 #[derive(Debug, Clone, Deserialize, JsonSchema)]
@@ -52,26 +52,9 @@ impl NamePattern {
     /// An empty pattern counts as missing, as the original tests for a truthy value.
     pub fn new(pattern: Option<&String>) -> Result<Option<Self>, String> {
         let Some(pattern) = pattern.filter(|pattern| !pattern.is_empty()) else { return Ok(None) };
-        Ok(Some(Self { regex: EcmaRegex::new(pattern, "u")?, text: regex_text(pattern) }))
+        Ok(Some(Self {
+            regex: EcmaRegex::new(pattern, "u")?,
+            text: format!("{}u", regex_text(pattern)),
+        }))
     }
-}
-
-/// `String(new RegExp(pattern, "u"))`, which escapes a slash outside of a class.
-fn regex_text(pattern: &str) -> String {
-    let mut text = String::from("/");
-    let (mut escaped, mut in_class) = (false, false);
-    for char in pattern.chars() {
-        match char {
-            '\n' => text.push_str(if escaped { "n" } else { "\\n" }),
-            '\r' => text.push_str(if escaped { "r" } else { "\\r" }),
-            '/' if !escaped && !in_class => text.push_str("\\/"),
-            char => text.push(char),
-        }
-        if !escaped {
-            in_class = (in_class || char == '[') && char != ']';
-        }
-        escaped = !escaped && char == '\\';
-    }
-    text.push_str("/u");
-    text
 }

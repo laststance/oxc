@@ -4,7 +4,10 @@
 
 use oxc_syntax::number::ToJsString;
 use oxc_type_aware::{
-    ast::{INTERNAL_SYMBOL_NAME_PREFIX, Kind, ModifierFlags, Node, NodeFlags, Symbol, SymbolFlags},
+    ast::{
+        CheckFlags, INTERNAL_SYMBOL_NAME_PREFIX, Kind, ModifierFlags, Node, NodeFlags, Symbol,
+        SymbolFlags, is_const_assertion,
+    },
     checker::{Checker, LiteralValue, ObjectFlags, Signature, SignatureKind, Type, TypeFlags},
     core::P,
 };
@@ -245,7 +248,7 @@ fn is_readonly_property_intersection(checker: &mut Checker, ty: P<Type>, name: &
         // The checker knows modifiers from mapped types and tuples too
         checker.is_readonly_symbol_exported(property)
             || is_symbol_flag_set(property, SymbolFlags::ValueModule)
-            || symbol_has_readonly_declaration(property)
+            || symbol_has_readonly_declaration(checker, property)
     })
 }
 
@@ -262,7 +265,62 @@ fn is_readonly_by_mapped_type(ty: P<Type>) -> Option<bool> {
     Some(token.kind() != Kind::MinusToken)
 }
 
-fn symbol_has_readonly_declaration(symbol: P<Symbol>) -> bool {
+/// `isInConstContext`, whether TypeScript reads a property of an object literal as `readonly`.
+///
+/// For an argument, the original does not look at the parameter. It takes one property of its type, by
+/// the index of the argument. In `useState({ name: '' })` the type is `S | (() => S)`, and a function has
+/// a `name` that is `readonly`. So every property of that object counts as `readonly`.
+fn is_in_const_context(checker: &mut Checker, node: P<Node>) -> bool {
+    let mut current = node;
+    while let Some(parent) = current.parent() {
+        current = match parent.kind() {
+            Kind::ArrayLiteralExpression
+            | Kind::ObjectLiteralExpression
+            | Kind::ParenthesizedExpression
+            | Kind::TemplateExpression => parent,
+            Kind::AsExpression | Kind::TypeAssertionExpression => {
+                return is_const_assertion(parent);
+            }
+            Kind::CallExpression => {
+                let arguments = parent.arguments();
+                let Some(index) = arguments.iter().position(|it| *it == current) else {
+                    return false;
+                };
+                let signature = checker.get_resolved_signature_exported(parent);
+                let is_transient =
+                    |symbol: &P<Symbol>| is_symbol_flag_set(*symbol, SymbolFlags::Transient);
+                let parameter = signature.parameters().get(index).copied().filter(is_transient);
+                let Some(parameter) = parameter else { return false };
+                let ty = checker.get_type_of_symbol(parameter);
+                let property = checker.get_properties_of_type(ty).get(index).copied();
+                return property
+                    .filter(is_transient)
+                    .is_some_and(|it| it.check_flags().intersects(CheckFlags::Readonly));
+            }
+            Kind::PrefixUnaryExpression
+                if current.kind() == Kind::NumericLiteral
+                    && matches!(
+                        parent.as_prefix_unary_expression().operator,
+                        Kind::MinusToken | Kind::PlusToken
+                    ) =>
+            {
+                parent
+            }
+            Kind::PropertyAssignment if parent.initializer() == Some(current) => {
+                let Some(object) = parent.parent() else { return false };
+                object
+            }
+            Kind::ShorthandPropertyAssignment => {
+                let Some(object) = parent.parent() else { return false };
+                object
+            }
+            _ => return false,
+        };
+    }
+    false
+}
+
+fn symbol_has_readonly_declaration(checker: &mut Checker, symbol: P<Symbol>) -> bool {
     symbol.flags() & SymbolFlags::Accessor == SymbolFlags::GetAccessor
         || symbol.declarations().iter().any(|declaration| {
             declaration.modifier_flags().intersects(ModifierFlags::Readonly)
@@ -271,6 +329,10 @@ fn symbol_has_readonly_declaration(symbol: P<Symbol>) -> bool {
                     && declaration
                         .parent()
                         .is_some_and(|list| list.flags().intersects(NodeFlags::Const))
+                || matches!(
+                    declaration.kind(),
+                    Kind::PropertyAssignment | Kind::ShorthandPropertyAssignment
+                ) && is_in_const_context(checker, *declaration)
         })
 }
 

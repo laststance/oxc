@@ -6,6 +6,7 @@
 //! describes the answer of the library. This folder is no part of the mutation test.
 
 mod code_path;
+mod collation;
 mod ecma_regex;
 mod esquery;
 mod js_text;
@@ -55,6 +56,7 @@ pub fn describe(port: &str, input: &Value) -> String {
         "minimatch" => minimatch::describe(input),
         "natural_compare" => natural_compare::describe(input),
         "node_ignore" => node_ignore::describe(input),
+        "collation" => collation::describe(input),
         "reference_tracker" => reference_tracker::describe(input),
         "regexpp" => regexpp::describe(input),
         "scope_manager" => scope_manager::describe(input),

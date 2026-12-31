@@ -3,8 +3,10 @@
  *
  * `property.mjs` calls it, and `kill-mutants.mjs` for the rule of each missed mutant.
  */
+import { createHash } from "node:crypto";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { parse } from "@typescript-eslint/parser";
 import { filesFolderOf } from "./case-files.mjs";
 import { isFlow, readNotSupported, toRunnerCase } from "./runner-case.mjs";
 
@@ -28,6 +30,75 @@ function withNewestParser(name, testCase) {
   return { ...testCase, settings, language: /babel/.test(parser ?? "") ? language : { ...language, parser } };
 }
 
+/** Comments and a line break, which a rule has to step over wherever they stand. */
+const FILLERS = ["/* c */", " /* é */ ", "\n", "/** @x */"];
+/** Keys under which a node is a name or a pattern, so that parentheses around it change the program. */
+const NAME_KEYS = new Set(["key", "id", "property", "name", "label", "local", "imported", "exported", "typeName", "left", "param", "params"]);
+/** Keys under which a type stands, where it can have parentheses. */
+const TYPE_KEYS = new Set(["typeAnnotation", "returnType", "types", "elementType", "objectType", "indexType", "params"]);
+
+/**
+ * @returns A function that gives a number below `limit`. The same text gives the same numbers.
+ */
+function randomNumbers(text) {
+  let state = createHash("sha256").update(text).digest().readUInt32LE(0);
+  return (limit) => {
+    state = (state + 0x6d2b79f5) | 0;
+    let mixed = Math.imul(state ^ (state >>> 15), 1 | state);
+    mixed = (mixed + Math.imul(mixed ^ (mixed >>> 7), 61 | mixed)) ^ mixed;
+    return Math.floor((((mixed ^ (mixed >>> 14)) >>> 0) / 4294967296) * limit);
+  };
+}
+
+/** Whether parentheses around a node keep the program the same. */
+function takesParentheses(node, parent, key) {
+  if (node.type.startsWith("TS") && /(Type|Keyword|TypeReference|TypeLiteral|TypeQuery|TypeOperator)$/.test(node.type)) {
+    return parent.type === "TSTypeAnnotation" || TYPE_KEYS.has(key);
+  }
+  if (!/Expression$|^Identifier$|^Literal$|^TemplateLiteral$/.test(node.type)) return false;
+  return !NAME_KEYS.has(key) && !/^TS|Pattern|Specifier|Declaration$/.test(parent.type);
+}
+
+/**
+ * Puts parentheses around some expressions and types of a program, and comments between some
+ * tokens. ESTree has no node for either and the tree of Oxc has, so a rule can tell them apart where
+ * its original does not.
+ *
+ * @returns The new program, or `undefined` if the parser of typescript-eslint refuses it.
+ */
+function dress(code, jsx, random) {
+  const options = { range: true, tokens: true, comment: true, ecmaFeatures: { jsx } };
+  try {
+    const tree = parse(code, options);
+    const ranges = [];
+    const walk = (node, parent, key) => {
+      if (Array.isArray(node)) return node.forEach((child) => walk(child, parent, key));
+      if (typeof node?.type !== "string") return;
+      if (parent && takesParentheses(node, parent, key)) ranges.push(node.range);
+      for (const [childKey, child] of Object.entries(node)) {
+        if (!["parent", "tokens", "comments"].includes(childKey) && child && typeof child === "object") walk(child, node, childKey);
+      }
+    };
+    walk(tree, null, "");
+    const inserts = [];
+    for (let count = 1 + random(3); count > 0 && ranges.length > 0; count -= 1) {
+      const [start, end] = ranges[random(ranges.length)];
+      inserts.push([start, "("], [end, ")"]);
+    }
+    if (random(2) === 0) {
+      for (let count = 1 + random(4); count > 0 && tree.tokens.length > 0; count -= 1) {
+        inserts.push([tree.tokens[random(tree.tokens.length)].range[0], FILLERS[random(FILLERS.length)]]);
+      }
+    }
+    // From the end, so that earlier places stay where they are
+    const dressed = inserts.sort(([a], [b]) => b - a).reduce((text, [at, insert]) => text.slice(0, at) + insert + text.slice(at), code);
+    parse(dressed, options);
+    return dressed === code ? undefined : dressed;
+  } catch {
+    return undefined;
+  }
+}
+
 /**
  * Whether a comment such as `/* eslint semi: 0 *\/` sets up the rule. Oxlint only reads the config, so
  * every other option that the property test gives such a program would look like a difference.
@@ -37,9 +108,10 @@ const isConfiguredInCode = (code, rule) => [...code.matchAll(/\/\*\s*eslint\s([\
 /**
  * @param name - npm name of the original plugin.
  * @param rule - Name of the rule in that plugin.
+ * @param seed - Number of the run, which picks the parentheses and comments.
  * @returns Path of the file for `eslint_parity_property`.
  */
-export function writeSeeds(name, rule) {
+export function writeSeeds(name, rule, seed = "1") {
   const fileName = name.replace("/", "__");
   const { plugin } = JSON.parse(readFileSync(join(ROOT, "originals.json"), "utf8"))[name];
   const isNotSupported = readNotSupported(name);
@@ -49,8 +121,6 @@ export function writeSeeds(name, rule) {
     // Babel's parser makes no references for JSX names like `<Comp />`. The parsers of ESLint and
     // typescript-eslint do, and Oxlint stands for those two. Recorded cases keep their own parser.
     .map((testCase) => (/babel|hermes/.test(testCase.language.parser ?? "") ? { ...testCase, language: { ...testCase.language, parser: undefined } } : testCase))
-    // A recorded resolver only knows the paths in the program of its test
-    .filter((testCase) => !testCase.resolved)
     // Most rules also run on TypeScript, but few of their tests do. The original says what is right there
     .flatMap((testCase) => {
       const { language } = testCase;
@@ -59,11 +129,19 @@ export function writeSeeds(name, rule) {
       if (language.parser || testCase.filename || testCase.expected.typescript || language.sourceType === "commonjs") return [testCase];
       return [testCase, { ...testCase, language: { ...language, parser: "@typescript-eslint/parser" } }];
     })
+    // Each program once more with parentheses and comments. The number of generated programs stays
+    // the same, they start from twice as many
+    .flatMap((testCase) => {
+      const { language, filename = "" } = testCase;
+      const jsx = language.jsx ?? (/typescript/.test(language.parser ?? "") || /\.[cm]?ts$/.test(filename) ? /x$/.test(filename) : true);
+      const code = dress(testCase.code, jsx, randomNumbers(`${seed}\0${testCase.code}`));
+      return code === undefined ? [testCase] : [testCase, { ...testCase, code }];
+    })
     .map((testCase) => {
-      const seed = withNewestParser(name, testCase);
-      const { expected: _expected, ...original } = seed;
+      const newest = withNewestParser(name, testCase);
+      const { expected: _expected, ...original } = newest;
       // `plain` is the path for a program that the original's own parser can read
-      return { original, runner: toRunnerCase(name, plugin, seed), plain: toRunnerCase(name, plugin, original).path };
+      return { original, runner: toRunnerCase(name, plugin, newest), plain: toRunnerCase(name, plugin, original).path };
     });
   if (seeds.length === 0) throw new Error(`no recorded cases for ${rule}`);
   mkdirSync(join(ROOT, "out/property"), { recursive: true });

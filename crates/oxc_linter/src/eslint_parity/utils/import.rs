@@ -1,7 +1,5 @@
 //! Parts that rules of `eslint-plugin-import` and `eslint-plugin-import-x` share.
 
-use std::cmp::Ordering;
-
 use schemars::JsonSchema;
 use serde::Deserialize;
 
@@ -239,24 +237,6 @@ pub fn declared_scope_of_tag(ctx: &LintContext<'_>, name: &str, node: NodeId) ->
         scope = *upper;
     }
     None
-}
-
-/// `String.prototype.localeCompare` for ASCII, in the order that Node.js uses for English.
-///
-/// It looks at the letters first, and at capital letters only if all else is the same. Other
-/// characters come after the letters.
-pub fn compare_locale(a: &str, b: &str) -> Ordering {
-    const SIGNS: &str = " _-,;:!?.'\"()[]{}@*/\\&#%`^+<=>|~$";
-    let rank = |char: char| match SIGNS.find(char) {
-        Some(at) => at,
-        None => SIGNS.len() + char.to_ascii_lowercase() as usize,
-    };
-    // A small letter comes before the same letter as a capital
-    let case = |char: char| char.is_ascii_uppercase();
-    a.chars()
-        .map(rank)
-        .cmp(b.chars().map(rank))
-        .then_with(|| a.chars().map(case).cmp(b.chars().map(case)))
 }
 
 /// Name and range of a key, if ESTree has an identifier there. That includes `[key]`.
