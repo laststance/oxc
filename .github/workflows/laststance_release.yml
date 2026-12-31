@@ -183,8 +183,19 @@ jobs:
       contents: write # for the release tag
       id-token: write # for npm trusted publishing
     steps:
-      - uses: taiki-e/checkout-action@7d1e50e93dc4fb3bba58f85018fadf77898aee8b # v1.4.2
-      - uses: oxc-project/setup-node@f46a72f95efdc55273fcd042d61c84e723b2892c # v1.4.1
+      # Nothing but our own scripts may run in this job. Every pnpm command runs a `.pnpmfile.cjs` in the root, and
+      # `oxc-project/setup-node` installs all packages, so the files of upstream stay away
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: /.github/scripts/
+          sparse-checkout-cone-mode: false
+      - uses: pnpm/action-setup@0977fd99725f1db4007ccb2928dbb4e90d06cc86 # v6.0.10
+        with:
+          version: 12.7.0
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: 26.15.1
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           path: npm/laststance-oxlint/out
@@ -193,10 +204,10 @@ jobs:
         run: |
           # An install between the two steps would miss its binding, so the main package goes last
           for package in npm/laststance-oxlint/out/binding-*; do
-            bash .github/scripts/publish-if-needed.sh "$package" --provenance --access public --no-git-checks
+            bash .github/scripts/publish-if-needed.sh "$package" --provenance --access public --no-git-checks --ignore-scripts
           done
           node .github/scripts/wait-for-npm-packages.mts npm/laststance-oxlint/out/binding-*
-          bash .github/scripts/publish-if-needed.sh npm/laststance-oxlint/out/oxlint --provenance --access public --no-git-checks
+          bash .github/scripts/publish-if-needed.sh npm/laststance-oxlint/out/oxlint --provenance --access public --no-git-checks --ignore-scripts
       - name: Tag the release
         env:
           GH_TOKEN: ${{ github.token }}
