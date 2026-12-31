@@ -221,6 +221,9 @@ fn is_refused(ctx: &LintContext<'_>) -> bool {
     let has_wrong_syntax = ctx.nodes().iter().any(|node| match node.kind() {
         // Hermes knows the types of Flow, and Flow has neither of these
         AstKind::TSNonNullExpression(_) | AstKind::TSSatisfiesExpression(_) => !is_typescript,
+        AstKind::StaticBlock(_) => !is_typescript,
+        // Babel only reads them with a plugin that the original does not turn on
+        AstKind::Decorator(_) | AstKind::AccessorProperty(_) => true,
         // `{ 1n: 2 }`
         AstKind::BigIntLiteral(literal) if !is_typescript => {
             let key = match ctx.nodes().parent_kind(node.id()) {
