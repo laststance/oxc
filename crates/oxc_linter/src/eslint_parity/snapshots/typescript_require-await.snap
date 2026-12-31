@@ -13,6 +13,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 3:3-3:12 Async method 'foo' has no 'await' expression.
 3:3-3:12 Async method 'foo' has no 'await' expression.
 3:18-3:20 Async arrow function has no 'await' expression.
+2:1-2:19 Async function 'foo' has no 'await' expression.
 4:11-4:20 Async method has no 'await' expression.
 2:1-2:20 Async generator function 'foo' has no 'await' expression.
 3:3-3:11 Async method has no 'await' expression.
