@@ -11,10 +11,7 @@ use oxc_span::{GetSpan, Span};
 use crate::{
     config::GlobalValue,
     context::LintContext,
-    eslint_parity::{
-        source_code::{is_line_break, is_whitespace},
-        utils::scope_manager::DefinitionKind,
-    },
+    eslint_parity::utils::{comments::exported_names, scope_manager::DefinitionKind},
     rule::{DefaultRuleConfig, Rule},
 };
 
@@ -60,28 +57,6 @@ declare_oxc_lint!(
 
 const REDECLARATION: &str = "Unexpected redeclaration of read-only global variable.";
 
-/// The names that `/* exported a, b */` comments list.
-fn exported_names<'a>(ctx: &LintContext<'a>) -> FxHashSet<&'a str> {
-    let trim = |text: &'a str| text.trim_matches(|c| is_whitespace(c) || is_line_break(c));
-    let mut names = FxHashSet::default();
-    for comment in ctx.comments().iter().filter(|comment| comment.is_block()) {
-        let text = trim(ctx.source_range(comment.content_span()));
-        let Some(list) = text.strip_prefix("exported") else { continue };
-        if !list.starts_with(|c| is_whitespace(c) || is_line_break(c)) {
-            continue;
-        }
-        // Text after ` -- ` explains the comment
-        let list = list.split_once(" --").map_or(list, |(list, _)| list);
-        for name in list.split(',').map(trim) {
-            let unquoted = ['\'', '"'].iter().find_map(|quote| {
-                name.strip_prefix(*quote).and_then(|rest| rest.strip_suffix(*quote))
-            });
-            names.insert(unquoted.unwrap_or(name));
-        }
-    }
-    names
-}
-
 /// The assignment or `for` statement around an identifier.
 fn assignment_of(id: NodeId, ctx: &LintContext) -> Span {
     ctx.nodes()
@@ -122,7 +97,7 @@ impl Rule for NoImplicitGlobals {
 
     fn run_once(&self, ctx: &LintContext) {
         let scopes = ctx.scope_manager();
-        let exported = exported_names(ctx);
+        let exported: FxHashSet<&str> = exported_names(ctx).collect();
         let global = scopes.global_scope();
         for variable in &global.variables {
             let variable = &scopes.variables[*variable];

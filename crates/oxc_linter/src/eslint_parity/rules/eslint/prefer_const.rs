@@ -1,4 +1,4 @@
-use rustc_hash::FxHashMap;
+use rustc_hash::{FxHashMap, FxHashSet};
 use schemars::JsonSchema;
 use serde::Deserialize;
 
@@ -11,8 +11,8 @@ use oxc_span::{GetSpan, Span};
 use crate::{
     context::LintContext,
     eslint_parity::utils::{
+        comments::exported_names,
         estree_nodes::{identifier_name, parent},
-        js_text::js_trim,
         scope_manager::{
             DefinitionKind, Identifier, Reference, ScopeIndex, ScopeManager, VariableIndex,
         },
@@ -178,21 +178,6 @@ fn direct_names<'c, 'a>(target: &'c AssignmentTarget<'a>) -> Vec<&'c str> {
     }
 }
 
-/// Whether a `/* exported name */` comment says that other files use the name.
-fn is_exported(name: &str, ctx: &LintContext) -> bool {
-    ctx.comments().iter().filter(|comment| comment.is_block()).any(|comment| {
-        let text = js_trim(ctx.source_range(comment.content_span()));
-        let Some(list) =
-            text.strip_prefix("exported").filter(|list| list.starts_with(char::is_whitespace))
-        else {
-            return false;
-        };
-        // Text after ` -- ` explains the comment
-        let list = list.split_once(" --").map_or(list, |(list, _)| list);
-        list.split(',').any(|item| js_trim(item).trim_matches(['"', '\'']) == name)
-    })
-}
-
 /// The `VariableDeclaration` that an identifier belongs to, unless a statement comes first.
 fn declaration_around<'c, 'a>(
     node: NodeId,
@@ -224,6 +209,8 @@ struct Checker<'c, 'a> {
     config: Config,
     ctx: &'c LintContext<'a>,
     scopes: &'c ScopeManager<'a>,
+    /// Names from `/* exported */` comments, which other files can assign.
+    exported: FxHashSet<&'a str>,
 }
 
 impl<'c, 'a> Checker<'c, 'a> {
@@ -258,7 +245,11 @@ impl<'c, 'a> Checker<'c, 'a> {
     /// The identifier to report, if the variable should be `const`.
     fn constant(&self, index: VariableIndex) -> Option<Identifier<'a>> {
         let variable = &self.scopes.variables[index];
-        if variable.scope == ScopeManager::GLOBAL && is_exported(variable.name, self.ctx) {
+        // `eslintUsed`, which a comment or a rule such as `react/jsx-uses-vars` sets
+        if variable.scope == ScopeManager::GLOBAL
+            && (self.exported.contains(variable.name)
+                || self.ctx.is_marked_as_used(variable, u32::MAX))
+        {
             return None;
         }
         let mut writer: Option<&Reference<'a>> = None;
@@ -394,7 +385,8 @@ impl Rule for PreferConst {
         if lets.is_empty() {
             return;
         }
-        let checker = Checker { config: self.0, ctx, scopes: ctx.scope_manager() };
+        let exported = exported_names(ctx).collect();
+        let checker = Checker { config: self.0, ctx, scopes: ctx.scope_manager(), exported };
         let scopes = checker.scopes;
 
         // The identifiers to report, by the declarator or assignment that writes them
