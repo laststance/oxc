@@ -243,6 +243,8 @@ fn is_refused(ctx: &LintContext<'_>) -> bool {
         AstKind::JSXEmptyExpression(_) => {
             matches!(ctx.nodes().ancestor_kinds(node.id()).nth(1), Some(AstKind::JSXAttribute(_)))
         }
+        // Babel reads `<any>a` as JSX in a `.ts` file too
+        AstKind::TSTypeAssertion(_) => true,
         // `()` and `=>` in two lines. Hermes accepts that behind `async`, and Babel only with types
         AstKind::ArrowFunctionExpression(it) => {
             let is_accepted = it.r#async
