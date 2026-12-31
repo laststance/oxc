@@ -303,6 +303,9 @@ impl ImportSettings {
 
     /// Finds the closest `package.json` above a file or folder.
     pub fn find_package_json(&self, start: &str) -> Option<String> {
+        if self.hides_package_json {
+            return None;
+        }
         // Each folder on the way up gets the same answer
         let mut passed = vec![];
         let mut folder = start;

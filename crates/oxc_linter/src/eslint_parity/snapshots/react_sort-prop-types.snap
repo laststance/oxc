@@ -261,6 +261,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 6:13-6:29 Prop types declarations should be sorted alphabetically
 5:13-5:29 Prop types declarations should be sorted alphabetically
 6:13-6:29 Prop types declarations should be sorted alphabetically
+1:25-1:30 Prop types declarations should be sorted alphabetically
 12:13-12:29 Prop types declarations should be sorted alphabetically
 13:13-13:30 Prop types declarations should be sorted alphabetically
 5:13-5:29 Prop types declarations should be sorted alphabetically
