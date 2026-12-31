@@ -1,3 +1,5 @@
+use std::cell::OnceCell;
+
 use schemars::JsonSchema;
 use serde::Deserialize;
 
@@ -75,17 +77,51 @@ declare_oxc_lint!(
     short_description = "Disallow unescaped HTML entities in JSX text.",
 );
 
-/// `text.slice(from, to)` of JavaScript, which counts UTF-16 units.
-fn slice(text: &str, from: usize, to: usize) -> String {
-    let units: Vec<u16> = text.encode_utf16().collect();
-    let to = to.min(units.len());
-    String::from_utf16_lossy(&units[from.min(to)..to])
+/// The line of a text that the suggestions change.
+///
+/// One line can have thousands of reports, so a report only copies the text and never counts its units again.
+struct Line<'t> {
+    text: &'t str,
+    /// The character that each UTF-16 unit belongs to, with its offset in the text.
+    units: Vec<(usize, char)>,
+    end: usize,
+}
+
+impl<'t> Line<'t> {
+    /// @param `number` - The original counts lines at `\n` alone here, also if other breaks occur. So this can be
+    /// another line than the reported one, or none.
+    fn new(text: &'t str, number: usize) -> Option<Self> {
+        let start = match number.checked_sub(1) {
+            Some(before) => text.match_indices('\n').nth(before)?.0 + 1,
+            None => 0,
+        };
+        let line = text[start..].split('\n').next()?;
+        let units = line
+            .char_indices()
+            .flat_map(|(at, char)| std::iter::repeat_n((start + at, char), char.len_utf16()));
+        Some(Self { text, units: units.collect(), end: start + line.len() })
+    }
+
+    /// The text after `line.slice(0, index) + alternative + line.slice(index + 1)`.
+    fn replace(&self, index: usize, alternative: &str) -> String {
+        let Some(&(at, char)) = self.units.get(index) else {
+            return [&self.text[..self.end], alternative, &self.text[self.end..]].concat();
+        };
+        // Rust has no text with half an emoji, so this character stands for the half that stays
+        let (left, right) = if char.len_utf16() == 1 {
+            ("", "")
+        } else if index > 0 && self.units[index - 1].0 == at {
+            ("\u{fffd}", "")
+        } else {
+            ("", "\u{fffd}")
+        };
+        let after = &self.text[at + char.len_utf8()..];
+        [&self.text[..at], left, alternative, right, after].concat()
+    }
 }
 
 /// A character of the text that the rule looks for.
 struct Found<'c> {
-    /// Its line, counted from the first line of the text.
-    line: usize,
     /// Its place in that line of the text, in UTF-16 units.
     index: usize,
     /// Its offset in the file.
@@ -95,7 +131,15 @@ struct Found<'c> {
 
 impl NoUnescapedEntities {
     /// Reports one character, with a suggestion for each alternative.
-    fn report(found: &Found, alternatives: Option<&[&str]>, text: &JSXText, ctx: &LintContext) {
+    ///
+    /// @param `line` - The line with the character, if the text has it for the original.
+    fn report(
+        found: &Found,
+        alternatives: Option<&[&str]>,
+        line: Option<&Line>,
+        text: &JSXText,
+        ctx: &LintContext,
+    ) {
         let entity = found.entity;
         let at = Span::empty(found.offset);
         let Some(alternatives) = alternatives else {
@@ -105,22 +149,13 @@ impl NoUnescapedEntities {
         };
         let listed: Vec<String> = alternatives.iter().map(|alt| format!("`{alt}`")).collect();
         let message = format!("`{entity}` can be escaped with {}.", listed.join(", "));
-        let raw = ctx.source_range(text.span);
         let fixer = RuleFixer::new(FixKind::Suggestion, ctx);
         let suggestions = alternatives.iter().map(|alt| {
-            // The original counts the lines of the text at `\n` alone, also if other breaks occur
-            let lines = raw.split('\n').enumerate().map(|(number, line)| {
-                if number == found.line {
-                    let before = slice(line, 0, found.index);
-                    let after = slice(line, found.index + 1, usize::MAX);
-                    format!("{before}{alt}{after}")
-                } else {
-                    line.to_string()
-                }
-            });
-            fixer
-                .replace(text.span, lines.collect::<Vec<_>>().join("\n"))
-                .with_message(format!("Replace with `{alt}`."))
+            let fixed = line.map_or_else(
+                || ctx.source_range(text.span).to_string(),
+                |line| line.replace(found.index, alt),
+            );
+            fixer.replace(text.span, fixed).with_message(format!("Replace with `{alt}`."))
         });
         ctx.diagnostic_with_suggestions(OxcDiagnostic::warn(message).with_label(at), suggestions);
     }
@@ -141,15 +176,17 @@ impl NoUnescapedEntities {
                 let offset = start + u32::try_from(offset).unwrap_or_default();
                 units.extend(char.encode_utf16(&mut [0; 2]).iter().map(|unit| (offset, *unit)));
             }
+            let line = OnceCell::new();
             let find = |entity: &str, alternatives: Option<&[&str]>| {
                 let mut wanted = entity.encode_utf16();
                 // Only a single unit can equal one
                 let (Some(unit), None) = (wanted.next(), wanted.next()) else { return };
                 for (index, (offset, found)) in units.iter().enumerate() {
                     if *found == unit {
-                        let found =
-                            Found { line: number - first_line, index, offset: *offset, entity };
-                        Self::report(&found, alternatives, text, ctx);
+                        let raw = ctx.source_range(text.span);
+                        let line = line.get_or_init(|| Line::new(raw, number - first_line));
+                        let found = Found { index, offset: *offset, entity };
+                        Self::report(&found, alternatives, line.as_ref(), text, ctx);
                     }
                 }
             };

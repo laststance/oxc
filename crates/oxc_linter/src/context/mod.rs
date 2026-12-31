@@ -630,6 +630,10 @@ impl<'a> LintContext<'a> {
     where
         I: IntoIterator<Item = RuleFix>,
     {
+        // Nobody asked for one, and each can hold the text of a whole element
+        if self.parent.fix.is_empty() {
+            return self.diagnostic(diagnostic);
+        }
         let fixes_result: Vec<Fix> = suggestions
             .into_iter()
             .filter_map(|rule_fix| {

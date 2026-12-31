@@ -8,12 +8,12 @@ use std::{path::Path, sync::Arc};
 
 use super::{
     LINT_THREAD_STACK_SIZE,
-    case::{Case, Outcome, check_recorded_cases, lint, read_config},
+    case::{Case, MemoryFileSystem, Outcome, check_recorded_cases, lint, read_config},
     project_runs::write_project,
 };
 use crate::{
-    ConfigStore, FixKind, LintOptions, LintRunner, LintServiceOptions, Linter, rule::RuleMeta,
-    suppression::DiffManager,
+    ConfigStore, FixKind, LintOptions, LintRunner, LintService, LintServiceOptions, Linter,
+    rule::RuleMeta, suppression::DiffManager,
 };
 
 /// Runs every recorded case of a rule and expects exactly what the original reports.
@@ -237,6 +237,42 @@ fn react_rules_end_on_a_very_long_member_chain_of_props() {
     // Assert
     let reports = is_done.recv_timeout(std::time::Duration::from_secs(60));
     assert_eq!(reports.expect("the rule never ends"), 0);
+}
+
+/// Each rule here once did work for the whole file at each report. The files have 4000 parts.
+#[test]
+fn rules_end_soon_on_a_file_that_repeats_one_thing_thousands_of_times() {
+    // Arrange
+    let file = |before: &str, part: fn(usize) -> String, after: &str| {
+        format!("{before}{}{after}", (0..4000).map(part).collect::<String>())
+    };
+    let files =
+        [("react/no-unescaped-entities", file("<p>", |_| r#"it's "ok" "#.to_string(), "</p>;"))];
+    let (done, is_done) = std::sync::mpsc::channel();
+
+    // Act
+    std::thread::spawn(move || {
+        for (rule, code) in files {
+            let config = serde_json::json!({
+                "plugins": ["react"],
+                "categories": { "correctness": "off" },
+                "options": { "eslintParity": true },
+                "rules": { rule: "error" },
+            });
+            let Ok((config, plugins)) = read_config(&config) else { panic!("{rule} exists") };
+            let config = ConfigStore::new(config, FxHashMap::default(), plugins);
+            let linter = Linter::new(LintOptions::default(), config, None);
+            let service = LintService::new(linter, LintServiceOptions::new(Path::new("/")));
+            let path = Path::new("/file.jsx");
+            let files = MemoryFileSystem(FxHashMap::from_iter([(path.into(), &*code)]));
+            let reports = service.run_source(&files, vec![Arc::from(path.as_os_str())]).len();
+            done.send((rule, reports)).unwrap();
+        }
+    });
+
+    // Assert
+    let next = || is_done.recv_timeout(std::time::Duration::from_secs(20)).expect("a rule is slow");
+    assert_eq!(next(), ("react/no-unescaped-entities", 12_000));
 }
 
 /// ESLint's `no-unused-vars` skips a variable that another rule marked as used.
