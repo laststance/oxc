@@ -6,13 +6,14 @@
 ///
 /// @returns `None` if the text is valid.
 pub fn describe_json_error(text: &str) -> Option<String> {
-    let mut parser = Parser { chars: text.chars().collect(), at: 0 };
+    let mut parser = Parser { units: text.encode_utf16().collect(), at: 0 };
     let error = parser.document().err()?;
     Some(parser.describe(&error))
 }
 
 struct Parser {
-    chars: Vec<char>,
+    /// JavaScript counts an emoji as two.
+    units: Vec<u16>,
     at: usize,
 }
 
@@ -26,8 +27,10 @@ enum Error {
 type Result = std::result::Result<(), Error>;
 
 impl Parser {
+    /// The next unit. Half an emoji fits nowhere but in a string, like any other character above U+00FF.
     fn peek(&self) -> Option<char> {
-        self.chars.get(self.at).copied()
+        let unit = u32::from(*self.units.get(self.at)?);
+        Some(char::from_u32(unit).unwrap_or(char::REPLACEMENT_CHARACTER))
     }
 
     fn skip_space(&mut self) {
@@ -145,8 +148,10 @@ impl Parser {
                                 self.at += 1;
                             }
                         }
-                        None => return Err(Error::At("Unterminated string", self.at)),
-                        Some(_) => return Err(Error::At("Bad escaped character", self.at)),
+                        Some('\0'..='\u{ff}') => {
+                            return Err(Error::At("Bad escaped character", self.at));
+                        }
+                        _ => return Err(Error::Unexpected),
                     }
                 }
                 Some(char) if char < ' ' => {
@@ -194,26 +199,32 @@ impl Parser {
         Ok(())
     }
 
+    /// A part of the text. It can start or end with half an emoji, which a message writes as a number.
+    fn text(&self, from: usize, to: usize) -> String {
+        char::decode_utf16(self.units[from..to].iter().copied())
+            .map(|char| {
+                char.map_or_else(|half| format!("\\u{:x}", half.unpaired_surrogate()), String::from)
+            })
+            .collect()
+    }
+
     fn describe(&self, error: &Error) -> String {
-        let text = |from: usize, to: usize| -> String { self.chars[from..to].iter().collect() };
-        let length = self.chars.len();
+        let length = self.units.len();
         match error {
             Error::At(problem, at) => {
-                // JavaScript counts an emoji as two
-                let units =
-                    |chars: &[char]| chars.iter().map(|char| char.len_utf16()).sum::<usize>();
-                let before = &self.chars[..*at];
-                let breaks = before.iter().enumerate().filter(|(index, char)| {
-                    **char == '\n' || (**char == '\r' && before.get(index + 1) != Some(&'\n'))
-                });
-                let breaks: Vec<usize> = breaks.map(|(index, _)| index + 1).collect();
-                let line_start = breaks.last().copied().unwrap_or(0);
+                let is = |index: usize, char: u8| self.units.get(index) == Some(&u16::from(char));
+                let breaks: Vec<usize> = (0..*at)
+                    .filter(|index| {
+                        is(*index, b'\n')
+                            || (is(*index, b'\r') && !(index + 1 < *at && is(index + 1, b'\n')))
+                    })
+                    .collect();
+                let line_start = breaks.last().map_or(0, |index| index + 1);
                 let place = if problem.ends_with("JSON") { "" } else { " in JSON" };
                 format!(
-                    "{problem}{place} at position {} (line {} column {})",
-                    units(before),
+                    "{problem}{place} at position {at} (line {} column {})",
                     breaks.len() + 1,
-                    units(&before[line_start..]) + 1
+                    at - line_start + 1
                 )
             }
             Error::Unexpected => {
@@ -226,20 +237,22 @@ impl Parser {
                 if token.is_ascii_digit() || token == '-' {
                     return self.describe(&Error::At("Unexpected number", self.at));
                 }
-                if matches!(text(0, length).as_str(), "NaN" | "Infinity" | "undefined") {
-                    return format!("\"{}\" is not valid JSON", text(0, length));
+                let all = self.text(0, length);
+                if matches!(all.as_str(), "NaN" | "Infinity" | "undefined" | "[object Object]") {
+                    return format!("\"{all}\" is not valid JSON");
                 }
                 // Long texts show ten characters on each side
                 let (start, end) = (self.at.saturating_sub(10), (self.at + 10).min(length));
                 let around = if length < 21 {
-                    format!("\"{}\"", text(0, length))
+                    format!("\"{all}\"")
                 } else if self.at < 10 {
-                    format!("\"{}\"...", text(0, end))
+                    format!("\"{}\"...", self.text(0, end))
                 } else if self.at >= length - 10 {
-                    format!("...\"{}\"", text(start, length))
+                    format!("...\"{}\"", self.text(start, length))
                 } else {
-                    format!("...\"{}\"...", text(start, end))
+                    format!("...\"{}\"...", self.text(start, end))
                 };
+                let token = self.text(self.at, self.at + 1);
                 format!("Unexpected token '{token}', {around} is not valid JSON")
             }
         }
@@ -287,4 +300,9 @@ mod test {
         }
         assert_eq!(describe_json_error("{\"a\": [1, -2.5e3, true, null]}"), None);
     }
+}
+
+#[test]
+fn test() {
+    crate::eslint_parity::port_cases::test("json_error");
 }

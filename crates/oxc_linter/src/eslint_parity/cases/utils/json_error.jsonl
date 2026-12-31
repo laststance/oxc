@@ -1,0 +1,20 @@
+{"input":{"text":"1"},"want":"valid\n"}
+{"input":{"text":"0"},"want":"valid\n"}
+{"input":{"text":"-1"},"want":"valid\n"}
+{"input":{"text":"-0"},"want":"valid\n"}
+{"input":{"text":"1.5"},"want":"valid\n"}
+{"input":{"text":"1e5"},"want":"valid\n"}
+{"input":{"text":"1E+5"},"want":"valid\n"}
+{"input":{"text":"1e-5"},"want":"valid\n"}
+{"input":{"text":"true"},"want":"valid\n"}
+{"input":{"text":"false"},"want":"valid\n"}
+{"input":{"text":"null"},"want":"valid\n"}
+{"input":{"text":"\"a\""},"want":"valid\n"}
+{"input":{"text":"\"\""},"want":"valid\n"}
+{"input":{"text":"\"\\n\""},"want":"valid\n"}
+{"input":{"text":"\"\\u00e9\""},"want":"valid\n"}
+{"input":{"text":"\"é\""},"want":"valid\n"}
+{"input":{"text":"\"😀\""},"want":"valid\n"}
+{"input":{"text":"[]"},"want":"valid\n"}
+{"input":{"text":"{}"},"want":"valid\n"}
+{"input":{"text":"[1, 2]"},"want":"valid\n"}
