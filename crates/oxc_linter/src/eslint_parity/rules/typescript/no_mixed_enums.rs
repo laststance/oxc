@@ -72,12 +72,9 @@ impl Rule for NoMixedEnums {
     fn run<'a>(&self, node: &AstNode<'a>, ctx: &LintContext<'a>) {
         let AstKind::TSEnumDeclaration(declaration) = node.kind() else { return };
         let Some(first) = declaration.body.members.first() else { return };
-        let expected = values_of_import(node.id(), declaration, ctx)
-            .or_else(|| {
-                let sibling = previous_declaration(node.id(), declaration, ctx)?;
-                Some(values_of(sibling.body.members.first()?, ctx))
-            })
-            .unwrap_or_else(|| values_of(first, ctx));
+        let expected = values_of_import(node.id(), declaration, ctx).unwrap_or_else(|| {
+            values_of(first_member(node.id(), declaration, ctx).unwrap_or(first), ctx)
+        });
         if expected == Values::Unknown {
             return;
         }
@@ -145,22 +142,18 @@ fn values_of_import(
     None
 }
 
-/// The first declaration of the same enum before this one.
-fn previous_declaration<'a>(
+/// The first member of all declarations of the enum.
+fn first_member<'a>(
     node: NodeId,
     declaration: &TSEnumDeclaration<'a>,
     ctx: &LintContext<'a>,
-) -> Option<&'a TSEnumDeclaration<'a>> {
+) -> Option<&'a TSEnumMember<'a>> {
     let scopes = ctx.scope_manager();
     enclosing_scopes(node, ctx).into_iter().find_map(|scope| {
         let variable = scopes.variable_in(scope, declaration.id.name.as_str())?;
         scopes.variables[variable].defs.iter().find_map(|definition| {
             match ctx.nodes().kind(definition.node) {
-                AstKind::TSEnumDeclaration(it)
-                    if it.span.start < declaration.span.start && !it.body.members.is_empty() =>
-                {
-                    Some(it)
-                }
+                AstKind::TSEnumDeclaration(it) => it.body.members.first(),
                 _ => None,
             }
         })

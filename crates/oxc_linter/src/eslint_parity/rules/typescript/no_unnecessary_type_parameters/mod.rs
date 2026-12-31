@@ -147,8 +147,7 @@ fn is_repeated(
 ) -> bool {
     let mut total = 0;
     for reference in references {
-        let is_in_declaration =
-            reference.span.start < parameter.span.end && reference.span.end > parameter.span.start;
+        let is_in_declaration = parameter.span.contains_inclusive(reference.span);
         if is_in_declaration || reference.span.start > signature_end {
             continue;
         }

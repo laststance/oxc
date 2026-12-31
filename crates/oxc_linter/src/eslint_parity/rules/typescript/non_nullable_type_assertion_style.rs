@@ -69,13 +69,9 @@ impl Rule for NonNullableTypeAssertionStyle {
         }
         let types = ctx.types();
         let original = types.type_of(expression);
-        if is_loose(original) {
-            return;
-        }
         let Some(asserted) = types.ts_node(node.kind()).type_node() else { return };
         let asserted = types.checker().get_type_at_location(asserted);
-        if is_loose(asserted) || !is_same_without_nullish(&mut types.checker(), asserted, original)
-        {
+        if !is_same_without_nullish(&mut types.checker(), asserted, original) {
             return;
         }
         let expression = unparenthesized(expression);
@@ -93,10 +89,6 @@ impl Rule for NonNullableTypeAssertionStyle {
             fixer.replace(span, code)
         });
     }
-}
-
-fn is_loose(ty: P<Type>) -> bool {
-    is_type_flag_set(ty, TypeFlags::Any | TypeFlags::Unknown)
 }
 
 fn is_nullish(ty: P<Type>) -> bool {
