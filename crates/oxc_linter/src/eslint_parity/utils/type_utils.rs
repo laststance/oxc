@@ -2,7 +2,7 @@
 //!
 //! Function names follow the original, so a rule reads the same in both languages.
 
-use std::path::Path;
+use std::{fmt::Write, path::Path};
 
 use cow_utils::CowUtils;
 use schemars::JsonSchema;
@@ -225,8 +225,7 @@ pub fn discriminate_any_type(
 pub fn get_contextual_type(checker: &mut Checker, node: P<Node>) -> Option<P<Type>> {
     let parent = node.parent()?;
     match parent.kind() {
-        // The callee has no contextual type
-        Kind::CallExpression | Kind::NewExpression if parent.expression() == Some(node) => None,
+        // The checker gives nothing for a callee
         Kind::CallExpression | Kind::NewExpression | Kind::TemplateSpan => {
             checker.get_contextual_type_exported(node, ContextFlags::None)
         }
@@ -241,7 +240,8 @@ pub fn get_contextual_type(checker: &mut Checker, node: P<Node>) -> Option<P<Typ
         }
         Kind::BinaryExpression => {
             let binary = parent.as_binary_expression();
-            (binary.operator_token.kind() == Kind::EqualsToken && binary.right() == node)
+            // On the left side, this is the type of the node itself
+            (binary.operator_token.kind() == Kind::EqualsToken)
                 .then(|| checker.get_type_at_location(binary.left))
         }
         _ => None,
@@ -265,7 +265,9 @@ pub fn get_type_name(checker: &mut Checker, ty: P<Type>) -> String {
     if ty.flags().intersects(TypeFlags::StringLike) {
         return string();
     }
+    // Without a base constraint, `T extends T` would lead back here forever
     if is_type_parameter(ty)
+        && checker.get_base_constraint_of_type(ty).is_some()
         && let Some(symbol) = ty.symbol()
         && let Some(declaration) = symbol.declarations().first()
         && declaration.kind() == Kind::TypeParameter
@@ -787,44 +789,101 @@ pub fn escaped_name(symbol: P<Symbol>) -> String {
 
 /// Changes the text of a type from version 7 of TypeScript to the one of version 6.
 fn as_version_6(text: String) -> String {
-    with_parentheses_around_generics(with_double_quotes(text))
+    /// Both versions cut a longer text off, and `...` takes its last three places.
+    const LONGEST: usize = 320;
+    let text = with_parentheses_around_generics(with_written_constraints(text));
+    // The changes make a text longer that is cut off already, or one that fits without them
+    let units: Vec<u16> = text.encode_utf16().collect();
+    if units.len() < LONGEST {
+        return text;
+    }
+    String::from_utf16_lossy(&units[..LONGEST - 3]) + "..."
 }
 
 /// Changes `Promise<<T>(a: T) => T>` to `Promise<(<T>(a: T) => T)>`.
 ///
 /// Version 6 has the parentheses around a generic function that is the first type argument.
 fn with_parentheses_around_generics(mut text: String) -> String {
+    // The new parenthesis comes between the two parts, so each place is found once
     let starts = ["<<", "<new <", "<abstract new <"];
-    let mut from = 0;
-    while let Some(start) = starts.iter().filter_map(|it| text[from..].find(it)).min() {
-        let start = from + start + 1;
-        text.insert(start, '(');
-        let end = end_of_type_argument(&text, start + 1);
+    while let Some(start) = starts.iter().find_map(|it| find_in_code(&text, it)) {
+        text.insert(start + 1, '(');
+        let end = start + 2 + end_of_type(&text[start + 2..]);
         text.insert(end, ')');
-        from = start + 1;
     }
     text
 }
 
-/// Where the type argument ends that starts at `start`.
-fn end_of_type_argument(text: &str, start: usize) -> usize {
-    let mut depth = 0;
-    let mut quote = None;
-    let mut previous = ' ';
-    for (index, char) in text[start..].char_indices() {
-        let is_escaped = previous == '\\';
-        match (quote, char) {
-            (Some(open), _) => {
-                if char == open && !is_escaped {
-                    quote = None;
+/// Changes the constraint of a type parameter to the text of version 6.
+///
+/// Version 7 copies it from the code. Version 6 writes each text in it again, also the names of properties:
+/// `<T extends { 'x-y': 'é' }>` becomes `<T extends { "x-y": "\u00E9" }>`.
+fn with_written_constraints(text: String) -> String {
+    const KEYWORD: &str = " extends ";
+    let mut result = String::new();
+    let mut rest = text.as_str();
+    while let Some(start) = find_in_code(rest, KEYWORD) {
+        let (before, after) = rest.split_at(start + KEYWORD.len());
+        let (constraint, after) = after.split_at(end_of_type(after));
+        result.push_str(before);
+        // `T extends 'a' ? 1 : 2` is no constraint
+        if after.starts_with('?') {
+            result.push_str(constraint);
+        } else {
+            write_literals(constraint, &mut result);
+        }
+        rest = after;
+    }
+    if result.is_empty() {
+        return text;
+    }
+    result.push_str(rest);
+    result
+}
+
+/// Copies a type with `"` around each text, and `\u00E9` for `é`.
+fn write_literals(text: &str, result: &mut String) {
+    let mut copied = 0;
+    for (start, quote) in code_of(text).filter(|(_, char)| matches!(char, '\'' | '"')) {
+        let end = start + length_of_literal(&text[start..]);
+        result.push_str(&text[copied..=start]);
+        result.pop();
+        result.push('"');
+        let inner = &text[start + 1..end];
+        // The text of a long type can end inside
+        let inner = inner.strip_suffix(quote).unwrap_or(inner);
+        let inner = if quote == '\'' {
+            inner.cow_replace("\\'", "'").cow_replace('"', "\\\"").into_owned()
+        } else {
+            inner.to_string()
+        };
+        for char in inner.chars() {
+            if char.is_ascii() {
+                result.push(char);
+            } else {
+                for unit in char.encode_utf16(&mut [0; 2]) {
+                    let _ = write!(result, "\\u{unit:04X}");
                 }
             }
-            (None, '"' | '\'' | '`') => quote = Some(char),
-            (None, '<' | '(' | '[' | '{') => depth += 1,
+        }
+        result.push('"');
+        copied = end;
+    }
+    result.push_str(&text[copied..]);
+}
+
+/// Where a type ends that the text starts with, such as a type argument or a constraint.
+fn end_of_type(text: &str) -> usize {
+    let mut depth = 0;
+    let mut previous = ' ';
+    for (index, char) in code_of(text) {
+        match char {
             // The `>` of an arrow closes nothing
-            (None, '>') if previous == '=' => {}
-            (None, '>' | ',') if depth == 0 => return start + index,
-            (None, '>' | ')' | ']' | '}') => depth -= 1,
+            '>' if previous == '=' => {}
+            '=' if text[index..].starts_with("=>") => {}
+            '>' | ')' | ']' | '}' | ',' | '?' | '=' if depth == 0 => return index,
+            '<' | '(' | '[' | '{' => depth += 1,
+            '>' | ')' | ']' | '}' => depth -= 1,
             _ => {}
         }
         previous = char;
@@ -832,42 +891,63 @@ fn end_of_type_argument(text: &str, start: usize) -> usize {
     text.len()
 }
 
-/// Changes `'a'` to `"a"` in the text of a type.
+/// Where a part starts that is not inside of a text in quotes.
+fn find_in_code(text: &str, part: &str) -> Option<usize> {
+    code_of(text).map(|(index, _)| index).find(|index| text[*index..].starts_with(part))
+}
+
+/// The characters of a type outside of texts in quotes, with their places. A text counts as its first quote, and
+/// so does the part of a template after a `${…}`.
+fn code_of(text: &str) -> impl Iterator<Item = (usize, char)> + '_ {
+    // Braces that are open, with `$` for `${`
+    let mut open = vec![];
+    let mut next = 0;
+    std::iter::from_fn(move || {
+        let index = next;
+        let mut char = text[index..].chars().next()?;
+        if char == '{' {
+            open.push('{');
+        } else if char == '}' && open.pop() == Some('$') {
+            char = '`';
+        }
+        next += match char {
+            '\'' | '"' => length_of_literal(&text[index..]),
+            '`' => length_of_template(&text[index..], &mut open),
+            _ => char.len_utf8(),
+        };
+        Some((index, char))
+    })
+}
+
+/// Length of the text in quotes that a text starts with, in bytes.
+fn length_of_literal(text: &str) -> usize {
+    let quote = text.chars().next();
+    let mut is_escaped = false;
+    for (index, char) in text.char_indices().skip(1) {
+        if Some(char) == quote && !is_escaped {
+            return index + 1;
+        }
+        is_escaped = char == '\\' && !is_escaped;
+    }
+    text.len()
+}
+
+/// Length of a template, or of a part of it, up to its end or to the next `${`.
 ///
-/// TypeScript 7 copies the constraint of a type parameter from the code, quotes included. Version 6
-/// writes the literal again. Both leave the names of properties, as in `{ 'x-y': 1 }`.
-fn with_double_quotes(text: String) -> String {
-    if !text.contains('\'') {
-        return text;
-    }
-    let mut result = String::with_capacity(text.len());
-    let mut rest = text.as_str();
-    while let Some(start) = rest.find(['\'', '"', '`']) {
-        let quote = rest[start..].chars().next().unwrap_or_default();
-        let mut end = start + 1;
-        let mut is_escaped = false;
-        for char in rest[start + 1..].chars() {
-            end += char.len_utf8();
-            if !is_escaped && char == quote {
-                break;
-            }
-            is_escaped = !is_escaped && char == '\\';
+/// @param `open` - Gets a `$` if it is `${`.
+fn length_of_template(text: &str, open: &mut Vec<char>) -> usize {
+    let mut is_escaped = false;
+    for (index, char) in text.char_indices().skip(1) {
+        if char == '`' && !is_escaped {
+            return index + 1;
         }
-        let literal = &rest[start..end];
-        let is_name = rest[end..].starts_with([':', '?', '(', '<']);
-        result.push_str(&rest[..start]);
-        if quote == '\'' && !is_name && literal.len() > 1 && literal.ends_with('\'') {
-            result.push('"');
-            let inner = literal[1..literal.len() - 1].cow_replace("\\'", "'").into_owned();
-            result.push_str(&inner.cow_replace('"', "\\\""));
-            result.push('"');
-        } else {
-            result.push_str(literal);
+        if !is_escaped && text[index..].starts_with("${") {
+            open.push('$');
+            return index + 2;
         }
-        rest = &rest[end..];
+        is_escaped = char == '\\' && !is_escaped;
     }
-    result.push_str(rest);
-    result
+    text.len()
 }
 
 /// Whether the type is `Readonly<Error>`.
@@ -888,20 +968,15 @@ pub fn is_error_like(program: &Program, checker: &mut Checker, ty: P<Type>) -> b
     is_builtin_symbol_like(program, checker, ty, &["Error"])
 }
 
-/// Whether the type is, extends or is made of the named types.
+/// Whether the type is, extends or is made of the named types. `any` and `unknown` are other types.
 ///
-/// @param `allow_any` - Whether `any` and `unknown` count as another type.
 /// @param `match_any_instead` - Whether one matching part is enough.
 pub fn contains_all_types_by_name(
     checker: &mut Checker,
     ty: P<Type>,
-    allow_any: bool,
     names: &[&str],
     match_any_instead: bool,
 ) -> bool {
-    if is_type_flag_set(ty, TypeFlags::Any | TypeFlags::Unknown) {
-        return !allow_any;
-    }
     let ty = if is_type_reference(ty) { ty.target().unwrap_or(ty) } else { ty };
     if ty.symbol().is_some_and(|symbol| names.contains(&symbol.name())) {
         return true;
@@ -914,9 +989,8 @@ pub fn contains_all_types_by_name(
     } else {
         return false;
     };
-    let mut matches = |part: &P<Type>| {
-        contains_all_types_by_name(checker, *part, allow_any, names, match_any_instead)
-    };
+    let mut matches =
+        |part: &P<Type>| contains_all_types_by_name(checker, *part, names, match_any_instead);
     if match_any_instead {
         parts.iter().any(matches)
     } else {

@@ -339,6 +339,45 @@ fn fix_of_a_rule_with_types_changes_the_right_place_after_a_byte_order_mark() {
     std::fs::remove_dir_all(folder).unwrap();
 }
 
+/// The original follows `T extends T` until its stack is full and ends the run, so no recorded case can hold this.
+#[test]
+fn restrict_plus_operands_ends_on_a_type_parameter_that_extends_itself() {
+    // Arrange
+    let files = [
+        ("file.ts", "export function add<T extends T>(value: T) {\n  return value + 1;\n}\n"),
+        ("tsconfig.json", "{}"),
+    ];
+    let folder = write_project("circular-type-parameter", &files);
+    let config = serde_json::json!({
+        "plugins": ["typescript"],
+        "categories": { "correctness": "off" },
+        "options": { "eslintParity": true },
+        "rules": { "typescript/restrict-plus-operands": "error" },
+    });
+    let Ok((config, plugins)) = read_config(&config) else { panic!("the config is valid") };
+    let config = ConfigStore::new(config, FxHashMap::default(), plugins);
+    let linter = Linter::new(LintOptions::default(), config, None);
+    let runner = LintRunner::builder(LintServiceOptions::new(folder.clone()), linter)
+        .with_type_aware(true)
+        .build()
+        .unwrap();
+    let (sender, receiver) = std::sync::mpsc::channel();
+    let (done, is_done) = std::sync::mpsc::channel();
+    let file = Arc::from(folder.join("file.ts").as_os_str());
+
+    // Act
+    std::thread::spawn(move || {
+        let no_suppressions = Arc::new(DiffManager::new(Arc::default(), false, true, false));
+        runner.lint_files::<false>(&[file], sender, &no_suppressions, None).unwrap();
+        done.send(()).unwrap();
+    });
+
+    // Assert
+    is_done.recv_timeout(std::time::Duration::from_secs(120)).expect("the rule never ends");
+    assert_eq!(receiver.iter().count(), 0);
+    std::fs::remove_dir_all(folder).unwrap();
+}
+
 /// Expected results are what ESLint reports with these rules on. The report of a variable that the
 /// code assigns again points at the last assignment, so the place alone does not name the variable.
 #[test]

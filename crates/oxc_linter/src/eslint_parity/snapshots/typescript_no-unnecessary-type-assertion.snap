@@ -31,6 +31,16 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 3:8-3:22 This assertion is unnecessary since the receiver accepts the original type of the expression.
 7:6-7:28 This assertion is unnecessary since it does not change the type of the expression.
 11:24-11:30 This assertion is unnecessary since the receiver accepts the original type of the expression.
+2:32-2:47 This assertion is unnecessary since it does not change the type of the expression.
+3:38-3:53 This assertion is unnecessary since it does not change the type of the expression.
+4:32-4:47 This assertion is unnecessary since it does not change the type of the expression.
+5:25-5:40 This assertion is unnecessary since it does not change the type of the expression.
+6:46-6:61 This assertion is unnecessary since it does not change the type of the expression.
+7:11-7:32 This assertion is unnecessary since it does not change the type of the expression.
+8:11-8:32 This assertion is unnecessary since it does not change the type of the expression.
+10:11-10:31 This assertion is unnecessary since it does not change the type of the expression.
+10:11-10:21 This assertion is unnecessary since it does not change the type of the expression.
+10:12-10:19 This assertion is unnecessary since it does not change the type of the expression.
 5:9-7:21 This assertion is unnecessary since the receiver accepts the original type of the expression.
 1:11-1:23 This assertion is unnecessary since it does not change the type of the expression.
 2:21-2:33 This assertion is unnecessary since it does not change the type of the expression.
@@ -75,6 +85,9 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 2:13-2:41 This assertion is unnecessary since it does not change the type of the expression.
 3:13-3:21 This assertion is unnecessary since it does not change the type of the expression.
 2:16-2:40 This assertion is unnecessary since it does not change the type of the expression.
+2:11-2:61 This assertion is unnecessary since it does not change the type of the expression.
+4:5-4:55 This assertion is unnecessary since it does not change the type of the expression.
+5:58-5:108 This assertion is unnecessary since it does not change the type of the expression.
 3:15-3:27 This assertion is unnecessary since it does not change the type of the expression.
 3:11-3:24 This assertion is unnecessary since it does not change the type of the expression.
 3:22-3:34 This assertion is unnecessary since it does not change the type of the expression.
@@ -96,6 +109,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 3:4-3:16 This assertion is unnecessary since it does not change the type of the expression.
 1:14-1:60 This assertion is unnecessary since the receiver accepts the original type of the expression.
 3:26-3:28 This assertion is unnecessary since the receiver accepts the original type of the expression.
+2:1-2:24 This assertion is unnecessary since it does not change the type of the expression.
 8:17-8:62 The type arguments for this generic call may be inferred from the assertion. Specify them explicitly instead.
 1:1-1:28 This assertion is unnecessary since it does not change the type of the expression.
 2:1-2:37 This assertion is unnecessary since it does not change the type of the expression.
@@ -103,6 +117,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 9:15-9:30 This assertion is unnecessary since it does not change the type of the expression.
 3:23-3:35 This assertion is unnecessary since it does not change the type of the expression.
 3:10-3:14 This assertion is unnecessary since it does not change the type of the expression.
+4:1-4:15 This assertion is unnecessary since it does not change the type of the expression.
 4:4-4:30 This assertion is unnecessary since it does not change the type of the expression.
 3:13-3:17 This assertion is unnecessary since it does not change the type of the expression.
 11:21-11:27 This assertion is unnecessary since the receiver accepts the original type of the expression.
@@ -113,6 +128,9 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 7:4-7:13 This assertion is unnecessary since the receiver accepts the original type of the expression.
 9:15-9:30 This assertion is unnecessary since it does not change the type of the expression.
 9:1-9:40 This assertion is unnecessary since it does not change the type of the expression.
+2:11-2:61 This assertion is unnecessary since it does not change the type of the expression.
+4:5-4:55 This assertion is unnecessary since it does not change the type of the expression.
+5:58-5:108 This assertion is unnecessary since it does not change the type of the expression.
 6:17-6:63 The type arguments for this generic call may be inferred from the assertion. Specify them explicitly instead.
 2:11-2:22 This assertion is unnecessary since it does not change the type of the expression.
 10:17-10:23 This assertion is unnecessary since the receiver accepts the original type of the expression.
@@ -174,6 +192,13 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 2:36-2:48 This assertion is unnecessary since it does not change the type of the expression.
 2:1-2:27 This assertion is unnecessary since it does not change the type of the expression.
 4:10-4:29 This assertion is unnecessary since it does not change the type of the expression.
+4:1-4:6 This assertion is unnecessary since it does not change the type of the expression.
+8:1-8:3 This assertion is unnecessary since the receiver accepts the original type of the expression.
+15:31-15:33 This assertion is unnecessary since the receiver accepts the original type of the expression.
+17:36-17:38 This assertion is unnecessary since the receiver accepts the original type of the expression.
+18:3-18:5 This assertion is unnecessary since the receiver accepts the original type of the expression.
+19:3-19:7 This assertion is unnecessary since the receiver accepts the original type of the expression.
+20:35-20:37 This assertion is unnecessary since the receiver accepts the original type of the expression.
 2:13-2:30 This assertion is unnecessary since it does not change the type of the expression.
 3:40-3:52 This assertion is unnecessary since it does not change the type of the expression.
 2:11-2:22 This assertion is unnecessary since it does not change the type of the expression.
@@ -181,6 +206,8 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 5:11-5:25 This assertion is unnecessary since it does not change the type of the expression.
 5:12-5:23 This assertion is unnecessary since it does not change the type of the expression.
 7:9-7:18 This assertion is unnecessary since it does not change the type of the expression.
+4:5-4:39 This assertion is unnecessary since the receiver accepts the original type of the expression.
+5:42-5:76 This assertion is unnecessary since the receiver accepts the original type of the expression.
 4:38-4:51 This assertion is unnecessary since the receiver accepts the original type of the expression.
 1:1-1:34 This assertion is unnecessary since it does not change the type of the expression.
 3:16-3:33 This assertion is unnecessary since it does not change the type of the expression.
@@ -192,6 +219,14 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:11-1:19 This assertion is unnecessary since it does not change the type of the expression.
 2:11-2:19 This assertion is unnecessary since it does not change the type of the expression.
 6:17-6:62 The type arguments for this generic call may be inferred from the assertion. Specify them explicitly instead.
+4:11-4:37 This assertion is unnecessary since it does not change the type of the expression.
+5:11-5:53 This assertion is unnecessary since it does not change the type of the expression.
+7:11-7:39 This assertion is unnecessary since it does not change the type of the expression.
+9:11-9:34 This assertion is unnecessary since it does not change the type of the expression.
+12:11-12:53 This assertion is unnecessary since it does not change the type of the expression.
+14:11-14:43 This assertion is unnecessary since it does not change the type of the expression.
+17:11-17:103 This assertion is unnecessary since it does not change the type of the expression.
+20:11-20:39 This assertion is unnecessary since it does not change the type of the expression.
 11:4-11:10 This assertion is unnecessary since the receiver accepts the original type of the expression.
 2:13-2:34 This assertion is unnecessary since it does not change the type of the expression.
 3:16-3:40 This assertion is unnecessary since it does not change the type of the expression.
