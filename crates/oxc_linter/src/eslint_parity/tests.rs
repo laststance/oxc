@@ -114,6 +114,22 @@ fn eslint_parity_reads_a_file_without_imports_as_a_module() {
     assert_eq!(count_reports(&only_valid_as_a_script), 1);
 }
 
+/// ESLint has `sourceType: "commonjs"` for `.cjs` only. In a module, `await (0)` is no call, and nobody
+/// declares `require`.
+#[test]
+fn eslint_parity_reads_a_cts_file_as_a_module() {
+    // Arrange
+    let code = "await (0); require('a');";
+
+    // Act
+    let outcome = lint(&case("eslint", "no-undef", "file.cts", code));
+
+    // Assert
+    let Outcome::Reports { reports } = outcome else { panic!("{outcome:?}") };
+    let messages: Vec<&str> = reports.iter().map(|report| &*report.message).collect();
+    assert_eq!(messages, ["'require' is not defined."]);
+}
+
 /// ESLint hides a report if it starts in a disabled part. Oxlint also hides one that reaches it.
 #[test]
 fn eslint_parity_rule_reports_code_that_starts_before_a_disable_comment() {

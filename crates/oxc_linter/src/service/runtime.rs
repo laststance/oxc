@@ -1402,8 +1402,10 @@ impl Runtime {
             vec![JavaScriptSource::new(source.source_type(), len)]
         };
         // ESLint reads every file as a module by default. Oxc guesses from `import` and `export`, and
-        // without them reads a top-level `await (x)` as a call and the file as sloppy code.
-        let read_as_module = self.linter.eslint_parity() && source.source_type().is_unambiguous();
+        // without them reads a top-level `await (x)` as a call and the file as sloppy code. It also takes
+        // `.cts` for CommonJS, which ESLint only does for `.cjs`.
+        let read_as_module =
+            self.linter.eslint_parity() && (source.source_type().is_unambiguous() || ext == "cts");
         let allocator = source.allocator();
 
         let mut section_module_records = SmallVec::<
