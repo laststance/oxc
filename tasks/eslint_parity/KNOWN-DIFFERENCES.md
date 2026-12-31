@@ -24,6 +24,7 @@ These come from the parser or the CLI, so no rule can remove them. Differences o
 | `export @d default class C {}`, `@d abstract default class C {}`, `@d export as namespace N;`, and U+0085 or U+200B between two tokens of a TypeScript file | Reads both | Reports a parsing error. Oxc builds another tree for them. |
 | `/* eslint semi: "error" */` in a file | Turns the rule on for the file | Reads rules and options from the config file only. `/* eslint-disable */` comments and `/* global */` work. |
 | A file with an upper-case extension, such as `A.TEST.TS` | Lints it if `files` in the config matches it | Lints no such file, like Oxlint without `eslintParity` |
+| A file named only `.js`, or `.ts` and so on, with nothing in front of the extension | Lints it | Lints no such file, like Oxlint without `eslintParity` |
 | `// oxlint-disable-line` | Plain text | Works like `// eslint-disable-line`, and takes rule names without the plugin |
 | Half of an emoji in a string, such as `"\ud800"`, in a message or a fix | Prints it as it is | Prints its number in a message and U+FFFD in a fix, which is what the file gets from ESLint too |
 | `languageOptions.sourceType: "script"` for a `.js` file | Reads a script | Reads a module first, and a script only if that fails |
