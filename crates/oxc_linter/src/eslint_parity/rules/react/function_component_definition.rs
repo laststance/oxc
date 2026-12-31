@@ -96,6 +96,9 @@ impl Rule for FunctionComponentDefinition {
 
     fn run_once(&self, ctx: &LintContext) {
         use NamedStyle::{ArrowFunction, FunctionDeclaration, FunctionExpression};
+        if !ctx.may_have_components() {
+            return;
+        }
         let react = ctx.react();
         let named =
             self.0.named_components.as_ref().map_or(vec![FunctionDeclaration], OneOrMany::to_vec);

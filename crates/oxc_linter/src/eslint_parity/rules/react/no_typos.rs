@@ -6,8 +6,9 @@ use cow_utils::CowUtils;
 
 use crate::{
     context::LintContext,
-    eslint_parity::utils::react::{
-        INSTANCE_LIFECYCLE_METHODS, JsValue, Kind, Node, React, STATIC_LIFECYCLE_METHOD,
+    eslint_parity::utils::{
+        react::{INSTANCE_LIFECYCLE_METHODS, JsValue, Kind, Node, React, STATIC_LIFECYCLE_METHOD},
+        react_presence::{imports_react, may_have_string},
     },
     rule::Rule,
 };
@@ -79,6 +80,11 @@ const PROP_TYPES: [&str; 22] = [
 
 impl Rule for NoTypos {
     fn run_once(&self, ctx: &LintContext) {
+        // It also reports an import without a name
+        if !ctx.may_have_components() && !imports_react(ctx) && !may_have_string("prop-types", ctx)
+        {
+            return;
+        }
         let react = ctx.react();
         let mut checker = Checker { react, prop_types_name: None, react_name: None };
         for node in react.nodes_of([

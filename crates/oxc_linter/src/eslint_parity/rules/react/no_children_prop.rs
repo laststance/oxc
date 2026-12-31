@@ -5,7 +5,10 @@ use serde::Deserialize;
 
 use crate::{
     context::LintContext,
-    eslint_parity::utils::react::{Kind, Node},
+    eslint_parity::utils::{
+        react::{Kind, Node},
+        react_presence::may_have_elements,
+    },
     rule::{DefaultRuleConfig, Rule},
 };
 
@@ -54,6 +57,9 @@ impl Rule for NoChildrenProp {
     }
 
     fn run_once(&self, ctx: &LintContext) {
+        if !may_have_elements(ctx) {
+            return;
+        }
         let react = ctx.react();
         for node in react.nodes_of([Kind::JSXAttribute, Kind::JSXElement, Kind::CallExpression]) {
             let message = match node.kind() {

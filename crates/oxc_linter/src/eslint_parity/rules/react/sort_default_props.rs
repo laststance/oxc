@@ -6,7 +6,10 @@ use serde::Deserialize;
 
 use crate::{
     context::LintContext,
-    eslint_parity::utils::react::{Kind, Node, compare_utf16},
+    eslint_parity::utils::{
+        react::{Kind, Node, compare_utf16},
+        react_presence::may_name,
+    },
     rule::{DefaultRuleConfig, Rule},
 };
 
@@ -59,6 +62,9 @@ impl Rule for SortDefaultProps {
     }
 
     fn run_once(&self, ctx: &LintContext) {
+        if !may_name("defaultProps", ctx) && !may_name("getDefaultProps", ctx) {
+            return;
+        }
         let react = ctx.react();
         for node in react.nodes_of([Kind::PropertyDefinition, Kind::MemberExpression]) {
             let value = match node.kind() {

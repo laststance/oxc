@@ -7,7 +7,7 @@ use serde::Deserialize;
 
 use crate::{
     context::{ContextHost, LintContext},
-    eslint_parity::utils::react::Kind,
+    eslint_parity::utils::{react::Kind, react_presence::may_have_elements},
     rule::{DefaultRuleConfig, Rule},
 };
 
@@ -79,6 +79,9 @@ impl Rule for ForbidElements {
     }
 
     fn run_once(&self, ctx: &LintContext) {
+        if !may_have_elements(ctx) {
+            return;
+        }
         let react = ctx.react();
         for node in react.nodes_of([Kind::JSXOpeningElement, Kind::CallExpression]) {
             match node.kind() {

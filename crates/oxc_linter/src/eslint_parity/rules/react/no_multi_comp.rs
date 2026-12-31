@@ -62,6 +62,9 @@ impl Rule for NoMultiComp {
     }
 
     fn run_once(&self, ctx: &LintContext) {
+        if !ctx.may_have_components() {
+            return;
+        }
         let react = ctx.react();
         let components = react.components().into_iter().map(|component| react.node(component.node));
         let counted = components.filter(|component| {

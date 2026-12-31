@@ -85,6 +85,9 @@ impl Rule for NoUnstableNestedComponents {
     }
 
     fn run_once(&self, ctx: &LintContext) {
+        if !ctx.may_have_components() {
+            return;
+        }
         let react = ctx.react();
         for node in react.nodes_of([
             Kind::FunctionDeclaration,

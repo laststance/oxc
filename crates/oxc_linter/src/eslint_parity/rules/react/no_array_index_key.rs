@@ -3,7 +3,10 @@ use oxc_macros::declare_oxc_lint;
 
 use crate::{
     context::LintContext,
-    eslint_parity::utils::react::{Kind, Node, React, Step},
+    eslint_parity::utils::{
+        react::{Kind, Node, React, Step},
+        react_presence::{imports_react, may_have_elements, may_name},
+    },
     rule::Rule,
 };
 
@@ -40,6 +43,10 @@ declare_oxc_lint!(
 
 impl Rule for NoArrayIndexKey {
     fn run_once(&self, ctx: &LintContext) {
+        // What a file imports from `react` can be `cloneElement` under any name
+        if !may_have_elements(ctx) && !may_name("cloneElement", ctx) && !imports_react(ctx) {
+            return;
+        }
         let react = ctx.react();
         let mut check = Check { index_names: vec![], ctx };
         for step in react.steps_of([Kind::JSXAttribute, Kind::CallExpression]) {

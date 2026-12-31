@@ -91,6 +91,9 @@ impl Rule for RequireDefaultProps {
     }
 
     fn run_once(&self, ctx: &LintContext) {
+        if !ctx.may_have_components() {
+            return;
+        }
         let react = ctx.react();
         let functions =
             if self.ignore_functional_components { FunctionStyle::Ignore } else { self.functions };

@@ -68,6 +68,9 @@ impl Rule for DisplayName {
     }
 
     fn run_once(&self, ctx: &LintContext) {
+        if !self.check_context_objects && !ctx.may_have_components() {
+            return;
+        }
         let react = ctx.react();
         let checks_contexts = self.check_context_objects && react.react_version() >= (16, 3, 0);
         if !checks_contexts && !react.has_components() {

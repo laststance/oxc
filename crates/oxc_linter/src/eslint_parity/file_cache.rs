@@ -5,11 +5,12 @@ use std::{
 
 use super::utils::{
     code_path::CodePaths,
-    esquery,
+    dead_code, esquery,
     estree_tree::EstreeTree,
     import_file::ImportFile,
     react::ReactFile,
     react_compiler_lint::{self, CompilerOptions, CompilerReport, CompilerRuns},
+    react_presence,
     react_you_might_not_need_an_effect::EffectIndex,
     scope_manager::ScopeManager,
 };
@@ -36,6 +37,8 @@ pub struct FileCache<'a> {
     effects: OnceCell<EffectIndex>,
     used_variables: RefCell<Vec<UsedVariable>>,
     react: OnceCell<ReactFile<'a>>,
+    may_have_components: OnceCell<bool>,
+    may_have_dead_code: OnceCell<bool>,
     import: OnceCell<Box<ImportFile<'a>>>,
     compiler_runs: RefCell<CompilerRuns>,
 }
@@ -99,6 +102,16 @@ impl<'a> FileCache<'a> {
     /// The components of the file the way `eslint-plugin-react` detects them.
     pub fn react(&self, ctx: &LintContext<'a>) -> &ReactFile<'a> {
         self.react.get_or_init(|| ReactFile::new(ctx, &[]))
+    }
+
+    /// Whether [`Self::react`] can find a component.
+    pub fn may_have_components(&self, ctx: &LintContext<'a>) -> bool {
+        *self.may_have_components.get_or_init(|| react_presence::find_may_have_components(ctx))
+    }
+
+    /// Whether the code paths can show code that nothing reaches.
+    pub fn may_have_dead_code(&self, ctx: &LintContext<'a>) -> bool {
+        *self.may_have_dead_code.get_or_init(|| dead_code::find_may_have_dead_code(ctx))
     }
 
     /// Errors of the React Compiler, for the rules of `eslint-plugin-react-hooks` about it.

@@ -1,5 +1,6 @@
 use std::{cell::RefCell, rc::Rc};
 
+use oxc_ast::AstType;
 use oxc_diagnostics::OxcDiagnostic;
 use oxc_macros::declare_oxc_lint;
 use oxc_span::Span;
@@ -62,11 +63,11 @@ struct Found {
 
 impl Rule for NoSetState {
     fn run_once(&self, ctx: &LintContext) {
-        let react = ctx.react();
         // It only reports what starts with `this`
-        if !react.has(Kind::ThisExpression) {
+        if !ctx.nodes().contains(AstType::ThisExpression) {
             return;
         }
+        let react = ctx.react();
         let mut components = RuleComponents::<Found>::new(react);
         for node in react.nodes_of([Kind::CallExpression]) {
             let Some(callee) = node.get("callee").filter(|it| it.is(Kind::MemberExpression)) else {

@@ -73,7 +73,7 @@ impl Rule for NoObjectTypeAsDefaultProp {
                 |property| matches!(property.value, BindingPattern::AssignmentPattern(_))
             ))
         });
-        if !has_default {
+        if !has_default || !ctx.may_have_components() {
             return;
         }
         let react = ctx.react();

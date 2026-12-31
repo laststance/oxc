@@ -13,6 +13,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 2:15-2:38 Using propTypes from another component is not safe because they may be removed in production builds
 3:26-3:35 Using propTypes from another component is not safe because they may be removed in production builds
 2:15-2:32 Using propTypes from another component is not safe because they may be removed in production builds
+1:13-1:27 Using propTypes from another component is not safe because they may be removed in production builds
 2:15-2:24 Using propTypes from another component is not safe because they may be removed in production builds
 2:15-2:24 Using propTypes from another component is not safe because they may be removed in production builds
 2:15-2:38 Using propTypes from another component is not safe because they may be removed in production builds

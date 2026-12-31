@@ -21,7 +21,7 @@ use rustc_hash::FxHashMap;
 use serde_json::Value as Json;
 
 use oxc_ast::{
-    AstKind, Comment,
+    AstKind, AstType, Comment,
     ast::{Expression, FunctionType},
 };
 use oxc_diagnostics::OxcDiagnostic;
@@ -470,7 +470,7 @@ impl Settings {
 }
 
 /// A setting under `react` that JavaScript counts as true, as the plugin asks for each.
-fn react_setting<'c>(ctx: &'c LintContext, key: &str) -> Option<&'c Json> {
+pub(super) fn react_setting<'c>(ctx: &'c LintContext, key: &str) -> Option<&'c Json> {
     let value = ctx.settings().json.as_ref()?.get("react")?.get(key)?;
     let is_truthy = match value {
         Json::Null | Json::Bool(false) => false,
@@ -770,6 +770,9 @@ pub fn with_custom_validators<'a>(
     custom_validators: &[String],
     run: impl FnOnce(React<'_, 'a>),
 ) {
+    if !ctx.may_have_components() {
+        return;
+    }
     if custom_validators.is_empty() {
         run(ctx.react());
     } else {
@@ -2272,10 +2275,10 @@ impl<'c, 'a, T: Default> RuleComponents<'c, 'a, T> {
 /// @param `methods` - Names that the method can have.
 /// @param `mode` - Whether calls in functions inside of the method count too.
 pub fn report_set_state_in(ctx: &LintContext, methods: &[&str], mode: &AllowedOrDisallowInFunc) {
-    let react = ctx.react();
-    if !react.has(Kind::ThisExpression) {
+    if !ctx.nodes().contains(AstType::ThisExpression) {
         return;
     }
+    let react = ctx.react();
     for node in react.nodes_of([Kind::CallExpression]) {
         let Some(callee) = node.get("callee").filter(|it| it.is(Kind::MemberExpression)) else {
             continue;

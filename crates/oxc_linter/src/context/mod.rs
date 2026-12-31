@@ -216,6 +216,12 @@ impl<'a> LintContext<'a> {
         self.parent.eslint_parity_cache().code_paths(self)
     }
 
+    /// Whether [`Self::code_paths`] can show code that nothing reaches. It is much cheaper to ask, so
+    /// `no-unreachable` asks it first.
+    pub fn may_have_dead_code(&self) -> bool {
+        self.parent.eslint_parity_cache().may_have_dead_code(self)
+    }
+
     /// Get the effects of the file, for `EffectAnalysis`. All rules share one copy per file.
     pub fn effect_index(&self) -> &EffectIndex {
         self.parent.eslint_parity_cache().effects(self)
@@ -238,6 +244,12 @@ impl<'a> LintContext<'a> {
     /// file as ESTree. All rules share one copy per file.
     pub fn react(&self) -> React<'_, 'a> {
         React::new(self.parent.eslint_parity_cache().react(self), self)
+    }
+
+    /// Whether [`Self::react`] can find a component in the file. It is much cheaper to ask, so rules
+    /// about components ask it first.
+    pub fn may_have_components(&self) -> bool {
+        self.parent.eslint_parity_cache().may_have_components(self)
     }
 
     /// List of all disable directives in the file being linted.
