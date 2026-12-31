@@ -1,0 +1,18 @@
+{"input":{"version":3,"pattern":"a/**/b","paths":["a/b","a/x/b","a/x/y/b","a/.x/b","b"]},"want":"negate false\nglobs [\"a/**/b\"]\nmatch 11100\nregex 01110\n"}
+{"input":{"version":11,"pattern":"a/**/b","paths":["a/b","a/x/b","a/x/y/b","a/.x/b","b"]},"want":"negate false\nglobs [\"a/**/b\"]\nmatch 11100\n"}
+{"input":{"version":3,"pattern":"**/*.{js,ts}","paths":["a.js","x/y.ts",".a.js","x/.y/z.js","a.jsx"]},"want":"negate false\nglobs [\"**/*.js\",\"**/*.ts\"]\nmatch 11000\nregex 01000\n"}
+{"input":{"version":11,"pattern":"**/*.{js,ts}","paths":["a.js","x/y.ts",".a.js","x/.y/z.js","a.jsx"]},"want":"negate false\nglobs [\"**/*.js\",\"**/*.ts\"]\nmatch 11000\n"}
+{"input":{"version":3,"pattern":"!(a|b)/c","paths":["a/c","d/c",".d/c","ab/c"]},"want":"negate true\nglobs [\"(a|b)/c\"]\nmatch 1111\nregex 1111\n"}
+{"input":{"version":11,"pattern":"!(a|b)/c","paths":["a/c","d/c",".d/c","ab/c"]},"want":"negate true\nglobs [\"(a|b)/c\"]\nmatch 1111\n"}
+{"input":{"version":3,"pattern":"[[:alpha:]]?","paths":["a","ab","1b",".b"]},"want":"negate false\nglobs [\"[[:alpha:]]?\"]\nmatch 0000\nregex 0000\n"}
+{"input":{"version":11,"pattern":"[[:alpha:]]?","paths":["a","ab","1b",".b"]},"want":"negate false\nglobs [\"[[:alpha:]]?\"]\nmatch 0100\n"}
+{"input":{"version":3,"pattern":"a{1..3}b{a..c}","paths":["a1ba","a4ba","a2bc","a{1..3}b{a..c}"]},"want":"negate false\nglobs [\"a1ba\",\"a1bb\",\"a1bc\",\"a2ba\",\"a2bb\",\"a2bc\",\"a3ba\",\"a3bb\",\"a3bc\"]\nmatch 1010\nregex 1010\n"}
+{"input":{"version":11,"pattern":"a{1..3}b{a..c}","paths":["a1ba","a4ba","a2bc","a{1..3}b{a..c}"]},"want":"negate false\nglobs [\"a1ba\",\"a1bb\",\"a1bc\",\"a2ba\",\"a2bb\",\"a2bc\",\"a3ba\",\"a3bb\",\"a3bc\"]\nmatch 1010\n"}
+{"input":{"version":3,"pattern":"#a","paths":["#a","a"]},"want":"negate false\nmatch 00\nregex -\n"}
+{"input":{"version":11,"pattern":"#a","paths":["#a","a"]},"want":"negate false\nmatch 00\n"}
+{"input":{"version":3,"pattern":"!!!a","paths":["a","b","!!!a"]},"want":"negate true\nglobs [\"a\"]\nmatch 011\nregex 011\n"}
+{"input":{"version":11,"pattern":"!!!a","paths":["a","b","!!!a"]},"want":"negate true\nglobs [\"a\"]\nmatch 011\n"}
+{"input":{"version":3,"pattern":"a/","paths":["a","a/","a/b"]},"want":"negate false\nglobs [\"a/\"]\nmatch 010\nregex 010\n"}
+{"input":{"version":11,"pattern":"a/","paths":["a","a/","a/b"]},"want":"negate false\nglobs [\"a/\"]\nmatch 010\n"}
+{"input":{"version":3,"pattern":"","paths":["","a"]},"want":"negate false\nmatch 10\nregex -\n"}
+{"input":{"version":11,"pattern":"","paths":["","a"]},"want":"negate false\nmatch 10\n"}

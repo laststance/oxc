@@ -84,7 +84,7 @@ impl ImportContext<'_, '_> {
     }
 
     pub fn export_map_of(&self, target: &Target, from: &str) -> Option<Arc<ExportMap>> {
-        self.export_map_at(target.path(from, self)?)
+        self.export_map_at(&target.path(from, self)?)
     }
 
     /// `ExportMapBuilder.for`: the exports of a file.
@@ -437,7 +437,7 @@ type Seen = FxHashSet<(String, String)>;
 impl ExportMap {
     fn star_maps(&self, imports: &ImportContext) -> impl Iterator<Item = Option<Arc<Self>>> {
         // Two statements for the same file count once
-        let mut paths: Vec<&Arc<str>> = vec![];
+        let mut paths: Vec<Arc<str>> = vec![];
         for star in &self.stars {
             if let Some(path) = star.path(&self.path, imports)
                 && !paths.contains(&path)
@@ -445,7 +445,7 @@ impl ExportMap {
                 paths.push(path);
             }
         }
-        paths.into_iter().map(|path| imports.export_map_at(path))
+        paths.into_iter().map(|path| imports.export_map_at(&path))
     }
 
     /// Paths of the files behind `export * from` that the original can read.

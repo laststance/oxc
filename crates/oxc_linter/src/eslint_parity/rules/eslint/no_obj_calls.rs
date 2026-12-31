@@ -6,7 +6,7 @@ use oxc_span::GetSpan;
 use crate::{
     context::LintContext,
     eslint_parity::utils::{
-        eslint_a::static_member_name,
+        ast_utils::static_member_name,
         reference_tracker::{TraceMap, global_references},
     },
     rule::Rule,

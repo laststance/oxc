@@ -11,12 +11,12 @@ use crate::{
     AstNode,
     context::LintContext,
     eslint_parity::utils::{
+        ast_utils::is_global_name,
         ecma_regex::EcmaRegex,
-        eslint_a::{
-            NameParent, NamePlace, identifiers_of, is_global_reference, is_import_attribute_key,
-            name_places,
-        },
         estree_nodes::{identifier_name, parent, property_name},
+        identifier_names::{
+            NameParent, NamePlace, identifiers_of, is_import_attribute_key, name_places,
+        },
     },
     rule::{Rule, TupleRuleConfig},
 };
@@ -102,7 +102,7 @@ impl<'a> Checker<'_, 'a> {
 
     /// Whether the identifier in this place gets reported.
     fn check(&self, node: &AstNode<'a>, place: &NamePlace<'_, 'a>, name: &str) -> bool {
-        if place.is_reference && is_global_reference(self.ctx.scope_manager(), name, node.id()) {
+        if place.is_reference && is_global_name(name, node.id(), self.ctx) {
             return false;
         }
         if is_import_attribute_key(node, self.ctx) {

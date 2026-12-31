@@ -4,7 +4,7 @@ use oxc_macros::declare_oxc_lint;
 use oxc_span::GetSpan;
 
 use crate::{
-    context::LintContext, eslint_parity::utils::typescript_b::is_definition_file, rule::Rule,
+    context::LintContext, eslint_parity::utils::typescript::is_definition_file, rule::Rule,
 };
 
 #[derive(Debug, Default, Clone)]

@@ -2,14 +2,16 @@ use rustc_hash::FxHashMap;
 
 use oxc_ast::{
     AstKind,
-    ast::{ObjectMethodKind, ObjectPropertyKind, PropertyKey},
+    ast::{ObjectMethodKind, ObjectPropertyKind},
 };
 use oxc_diagnostics::OxcDiagnostic;
 use oxc_macros::declare_oxc_lint;
 use oxc_span::GetSpan;
 
 use crate::{
-    AstNode, context::LintContext, eslint_parity::utils::ast_utils::get_static_property_name,
+    AstNode,
+    context::LintContext,
+    eslint_parity::utils::{ast_utils::get_static_property_name, estree_nodes::is_computed_key},
     rule::Rule,
 };
 
@@ -50,17 +52,6 @@ struct Seen {
     set: bool,
 }
 
-/// Whether the key is written without brackets.
-fn is_plain_key(key: &PropertyKey) -> bool {
-    matches!(
-        key,
-        PropertyKey::StaticIdentifier(_)
-            | PropertyKey::StaticStringLiteral(_)
-            | PropertyKey::StaticNumericLiteral(_)
-            | PropertyKey::StaticBigIntLiteral(_)
-    )
-}
-
 impl Rule for NoDupeKeys {
     fn run<'a>(&self, node: &AstNode<'a>, ctx: &LintContext<'a>) {
         let AstKind::ObjectExpression(object) = node.kind() else { return };
@@ -83,7 +74,7 @@ impl Rule for NoDupeKeys {
             // `__proto__: a` sets the prototype and makes no property
             if name == "__proto__"
                 && matches!(property, ObjectPropertyKind::ObjectProperty(property) if !property.shorthand)
-                && is_plain_key(key)
+                && !is_computed_key(key)
             {
                 continue;
             }

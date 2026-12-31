@@ -2,7 +2,6 @@ use rustc_hash::FxHashSet;
 use schemars::JsonSchema;
 use serde::Deserialize;
 
-use oxc_ast::{AstKind, ast::ImportDeclarationSpecifier};
 use oxc_diagnostics::OxcDiagnostic;
 use oxc_macros::declare_oxc_lint;
 
@@ -12,7 +11,7 @@ use crate::{
         import::Original,
         import_file::ImportContext,
         import_module_info::ModuleInfo,
-        import_requests::{ModuleOptions, Request, RequestFilter},
+        import_requests::{ModuleOptions, RequestFilter, is_type_only},
     },
     rule::{DefaultRuleConfig, Rule},
 };
@@ -84,7 +83,7 @@ impl Rule for AvoidImportingBarrelFiles {
         let most_modules = self.0.max_module_graph_size_allowed;
         for request in imports.requests() {
             if !filter.includes(request, Original::ImportX)
-                || has_only_types(request, ctx)
+                || is_type_only(request, ctx, Original::ImportX)
                 || self.0.allow_list.iter().any(|name| name == request.specifier)
             {
                 continue;
@@ -108,25 +107,6 @@ impl Rule for AvoidImportingBarrelFiles {
     }
 }
 
-fn has_only_types(request: &Request, ctx: &LintContext) -> bool {
-    request.is_type
-        || match ctx.nodes().kind(request.node) {
-            AstKind::ImportDeclaration(import) => {
-                let specifiers = import.specifiers.as_ref().map_or(&[][..], |it| it.as_slice());
-                !specifiers.is_empty()
-                    && specifiers.iter().all(|specifier| {
-                        matches!(specifier, ImportDeclarationSpecifier::ImportSpecifier(specifier)
-                            if specifier.import_kind.is_type())
-                    })
-            }
-            AstKind::ExportFromDeclaration(export) => {
-                !export.specifiers.is_empty()
-                    && export.specifiers.iter().all(|specifier| specifier.export_kind.is_type())
-            }
-            _ => false,
-        }
-}
-
 /// Number of modules that an import loads. It stops once there are more than allowed.
 fn count_modules(entry: &ModuleInfo, most_modules: f64, imports: &ImportContext) -> usize {
     let mut seen: FxHashSet<String> = FxHashSet::default();
@@ -140,7 +120,7 @@ fn count_modules(entry: &ModuleInfo, most_modules: f64, imports: &ImportContext)
             if let Some(path) = edge.target.path(&info.path, imports)
                 && !seen.contains(path.as_ref())
             {
-                queue.push(imports.module_info_at(path));
+                queue.push(imports.module_info_at(&path));
             }
         }
     }

@@ -5,7 +5,7 @@ use oxc_macros::declare_oxc_lint;
 
 use crate::{
     context::LintContext,
-    eslint_parity::utils::typescript_extends_b::{RedeclareOptions, check_redeclarations},
+    eslint_parity::utils::redeclarations::{RedeclareOptions, check_redeclarations},
     rule::{DefaultRuleConfig, Rule},
 };
 

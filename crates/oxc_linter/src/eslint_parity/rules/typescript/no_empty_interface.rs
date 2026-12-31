@@ -10,7 +10,7 @@ use crate::{
     context::LintContext,
     eslint_parity::utils::{
         scope_manager::{DefinitionKind, ScopeKind},
-        typescript_a::is_definition_file,
+        typescript::is_definition_file,
     },
     fixer::RuleFixer,
     rule::{DefaultRuleConfig, Rule},

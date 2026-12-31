@@ -3,7 +3,8 @@
  *
  * `node library-ports.mjs [port...] [--cases 5000] [--seed 1]` compares on generated inputs. CI runs
  * it with a new seed. `--write` puts the cases of the ports into `cases/utils/<port>.jsonl`: the ones
- * that the file has, and the ones of `library-ports/<port>.kept.jsonl`.
+ * that the file has, and the ones of `library-ports/<port>.kept.jsonl`. A port without any starts
+ * with the first seeds of its library.
  *
  * `--kill` runs after `mutants.mjs`, like `kill-mutants.mjs` does for rules. It adds inputs that
  * catch the missed mutants of the port files, as few and as short as it can.
@@ -88,6 +89,7 @@ export async function write(port) {
   const library = await load(port);
   const kept = join(ROOT, "library-ports", `${port}.kept.jsonl`);
   const inputs = [...readCases(port).map(({ input }) => input), ...(existsSync(kept) ? readFileSync(kept, "utf8").split("\n").filter(Boolean).map((line) => JSON.parse(line)) : [])];
+  if (inputs.length === 0) inputs.push(...library.seeds().slice(0, 20));
   const unique = [...new Map(inputs.map((input) => [keyOf(input), input])).values()];
   const lines = unique.flatMap((input) => {
     const want = library.want(input);
@@ -138,7 +140,7 @@ export async function kill(port, mutants, { count, seed, jobs }) {
 }
 
 /** The port that a mutated file belongs to, if it has one. */
-export const portOf = (file) => portNames().find((port) => file.endsWith(`/utils/${port}.rs`));
+export const portOf = (file) => portNames().find((port) => file.endsWith(`/utils/${port}.rs`) || file.endsWith(`/utils/${port}/mod.rs`));
 
 if (process.argv[1] === import.meta.filename) {
   const { values: flags, positionals } = parseArgs({

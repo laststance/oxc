@@ -1,0 +1,17 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+3:11-3:16 Use the `RegExp#exec()` method instead.
+1:13-1:18 Use the `RegExp#exec()` method instead.
+4:6-4:11 Use the `RegExp#exec()` method instead.
+3:5-3:10 Use the `RegExp#exec()` method instead.
+3:5-3:10 Use the `RegExp#exec()` method instead.
+3:11-3:16 Use the `RegExp#exec()` method instead.
+1:13-1:18 Use the `RegExp#exec()` method instead.
+3:27-3:32 Use the `RegExp#exec()` method instead.
+3:8-3:13 Use the `RegExp#exec()` method instead.
+4:5-4:10 Use the `RegExp#exec()` method instead.
+4:6-4:11 Use the `RegExp#exec()` method instead.
+3:8-3:13 Use the `RegExp#exec()` method instead.
+3:11-3:16 Use the `RegExp#exec()` method instead.
+4:6-4:11 Use the `RegExp#exec()` method instead.

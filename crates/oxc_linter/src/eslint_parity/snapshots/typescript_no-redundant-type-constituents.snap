@@ -1,0 +1,126 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+1:10-1:23 template literal type is overridden by string in this union type.
+3:10-3:11 "a" is overridden by string in this union type.
+5:10-5:34 '{ a: Shared; b: number; }' is overridden by other types in this intersection type.
+1:19-1:26 'unknown' is overridden by other types in this intersection type.
+1:10-1:18 'string[]' is overridden by other types in this intersection type.
+1:10-1:36 '{ p: { x: 1; } | { y: 1; }; }' is overridden by other types in this union type.
+1:26-1:28 '[]' is overridden by other types in this union type.
+1:10-1:23 '{ a: number; }' is overridden by other types in this intersection type.
+5:10-5:34 '{ p: Shared | { y: 1; }; }' is overridden by other types in this union type.
+1:10-1:30 '{ [key: string]: 1; }' is overridden by other types in this union type.
+1:55-1:67 '{ a: "foo"; }' is overridden by other types in this union type.
+1:23-1:33 '[string[]]' is overridden by other types in this union type.
+1:17-1:24 boolean is overridden by the true in this intersection type.
+5:10-5:23 '{ a: Shared; }' is overridden by other types in this union type.
+1:10-1:13 'any' overrides all other types in this union type.
+3:21-3:22 '[] | [string]' is overridden by other types in this union type.
+3:11-3:16 2 | 0 | 1 is overridden by number in this union type.
+3:14-3:20 bigint is overridden by the 0n in this intersection type.
+1:11-1:16 0 | 0 is overridden by number in this union type.
+3:14-3:21 boolean is overridden by the true in this intersection type.
+1:10-1:18 '{ a: 1; }' is overridden by other types in this union type.
+10:33-10:53 '{ node: RecursiveB; }' is overridden by other types in this intersection type.
+3:21-3:26 '[]' is overridden by other types in this union type.
+3:10-3:11 "a" is overridden by string in this union type.
+3:14-3:19 'never' is overridden by other types in this union type.
+1:22-1:24 '[]' is overridden by other types in this union type.
+1:10-1:17 'unknown' is overridden by other types in this intersection type.
+1:18-1:25 boolean is overridden by the false in this intersection type.
+6:10-6:18 '{ a: E; }' is overridden by other types in this union type.
+1:10-1:33 '{ at: Date; kind: "a"; }' is overridden by other types in this union type.
+1:11-1:24 '{ a: number; }' is overridden by other types in this intersection type.
+4:10-4:11 number is overridden by the 1 | 2 in this intersection type.
+4:14-4:15 string is overridden by the "a" | "b" in this intersection type.
+1:21-1:29 '[string]' is overridden by other types in this union type.
+10:10-10:30 '{ node: RecursiveA; }' is overridden by other types in this union type.
+1:19-1:27 'NotKnown' is an 'error' type that acts as 'any' and overrides all other types in this union type.
+1:19-1:20 0 is overridden by number in this union type.
+4:10-4:11 "a" is overridden by string in this union type.
+1:10-1:34 '{ [Symbol.iterator]: 1; }' is overridden by other types in this union type.
+1:10-1:15 false is overridden by boolean in this union type.
+3:21-3:22 '[]' is overridden by other types in this union type.
+3:10-3:23 '{ a: number; }' is overridden by other types in this intersection type.
+3:10-3:11 "a" is overridden by string in this union type.
+3:10-3:11 'never' is overridden by other types in this union type.
+1:30-1:32 '[]' is overridden by other types in this union type.
+1:19-1:27 'NotKnown' is an 'error' type that acts as 'any' and overrides all other types in this intersection type.
+1:19-1:25 '[U, U]' is overridden by other types in this union type.
+1:11-1:22 0 | 1 | 2 is overridden by number in this union type.
+1:11-1:26 2 | 3 is overridden by number in this union type.
+3:10-3:11 "a" is overridden by string in this union type.
+1:32-1:49 '[string | number]' is overridden by other types in this union type.
+1:11-1:22 0 | 0 | 1 is overridden by number in this union type.
+1:42-1:44 '[]' is overridden by other types in this union type.
+4:10-4:19 '{ x: U1; }' is overridden by other types in this union type.
+1:11-1:12 0 is overridden by number in this union type.
+1:11-1:23 0 is overridden by number in this union type.
+1:33-1:58 '{ [key: string]: number; }' is overridden by other types in this intersection type.
+1:21-1:34 '{ a: number; }' is overridden by other types in this intersection type.
+1:10-1:13 'any' overrides all other types in this intersection type.
+4:21-4:22 '[]' is overridden by other types in this union type.
+7:10-7:11 "a" is overridden by string in this union type.
+1:10-1:19 '{ a?: 1 | undefined; }' is overridden by other types in this union type.
+5:17-5:25 '{ a: 1; }' is overridden by other types in this union type.
+3:12-3:13 'B' is an 'error' type that acts as 'any' and overrides all other types in this union type.
+3:12-3:18 'B' is an 'error' type that acts as 'any' and overrides all other types in this union type.
+1:10-1:16 number is overridden by the 0 in this intersection type.
+3:10-3:11 'any' overrides all other types in this union type.
+6:10-6:18 '{ a: S; }' is overridden by other types in this union type.
+1:10-1:14 true is overridden by boolean in this union type.
+1:10-1:25 '{ a: { b: 1; }; }' is overridden by other types in this union type.
+3:14-3:21 boolean is overridden by the false in this intersection type.
+1:15-1:21 bigint is overridden by the 0n in this intersection type.
+1:11-1:19 '{ a: 1; }' is overridden by other types in this union type.
+3:21-3:22 "a" is overridden by string in this union type.
+3:14-3:19 false is overridden by boolean in this union type.
+1:21-1:42 '[string, ...string[]]' is overridden by other types in this union type.
+1:26-1:28 '[]' is overridden by other types in this union type.
+1:22-1:54 '[]' is overridden by other types in this union type.
+1:20-1:27 '[any[]]' is overridden by other types in this union type.
+1:30-1:47 'readonly [string]' is overridden by other types in this union type.
+9:10-9:19 '{ p: AB; }' is overridden by other types in this union type.
+1:11-1:16 0 | 1 is overridden by number in this union type.
+1:15-1:21 string is overridden by the "" in this intersection type.
+1:37-1:45 '{ a: 1; }' is overridden by other types in this union type.
+1:10-1:15 'never' is overridden by other types in this union type.
+1:19-1:22 'any' overrides all other types in this union type.
+3:14-3:17 'any' overrides all other types in this union type.
+1:11-1:30 '{ a: 1; } & { b: 1; }' is overridden by other types in this union type.
+1:22-1:30 '[string]' is overridden by other types in this union type.
+1:10-1:13 -1n is overridden by bigint in this union type.
+1:10-1:18 'string[]' is overridden by other types in this intersection type.
+1:10-1:18 'string[]' is overridden by other types in this intersection type.
+1:10-1:18 '{ a: 1; }' is overridden by other types in this union type.
+1:20-1:25 0 | 1 is overridden by number in this union type.
+3:10-3:11 template literal type is overridden by string in this union type.
+1:19-1:24 'never' is overridden by other types in this union type.
+1:22-1:33 '[]' is overridden by other types in this union type.
+4:21-4:29 '{ a: 1; }' is overridden by other types in this union type.
+1:19-1:26 'unknown' overrides all other types in this union type.
+3:10-3:11 "a" is overridden by string in this union type.
+1:16-1:22 bigint is overridden by the -1n in this intersection type.
+1:19-1:24 'never' overrides all other types in this intersection type.
+3:10-3:11 'never' overrides all other types in this intersection type.
+3:10-3:11 'string[] & number[]' is overridden by other types in this intersection type.
+3:10-3:11 "b" is overridden by string in this union type.
+1:19-1:22 'any' overrides all other types in this intersection type.
+1:10-1:17 'unknown' overrides all other types in this union type.
+1:15-1:23 '{ a: 1; }' is overridden by other types in this union type.
+1:10-1:12 0n is overridden by bigint in this union type.
+1:21-1:29 '[string]' is overridden by other types in this union type.
+3:10-3:11 string is overridden by the "a" | "b" in this intersection type.
+1:10-1:12 '[]' is overridden by other types in this union type.
+1:11-1:19 -1n | 1n is overridden by bigint in this union type.
+5:19-5:32 '{ a: number; }' is overridden by other types in this intersection type.
+5:10-5:23 '{ p: Box<1>; }' is overridden by other types in this union type.
+1:10-1:21 template literal type is overridden by string in this union type.
+1:21-1:23 '[]' is overridden by other types in this union type.
+1:10-1:12 "" is overridden by string in this union type.
+3:10-3:30 '{ id: UserId; a: 1; }' is overridden by other types in this union type.
+1:10-1:15 'never' overrides all other types in this intersection type.
+3:10-3:18 '{ a: 1; }' is overridden by other types in this union type.
+3:11-3:18 "x" is overridden by string in this union type.
+3:10-3:11 "a" | "b" is overridden by string in this union type.
