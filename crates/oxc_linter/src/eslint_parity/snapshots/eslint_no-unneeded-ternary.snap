@@ -18,9 +18,11 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:18-1:37 Unnecessary use of boolean literals in conditional expression.
 1:9-1:27 Unnecessary use of conditional expression for default assignment.
 1:9-1:28 Unnecessary use of boolean literals in conditional expression.
+1:5-1:26 Unnecessary use of boolean literals in conditional expression.
 1:9-1:30 Unnecessary use of boolean literals in conditional expression.
 1:9-1:40 Unnecessary use of boolean literals in conditional expression.
 1:18-1:39 Unnecessary use of conditional expression for default assignment.
+1:4-1:19 Unnecessary use of boolean literals in conditional expression.
 1:9-1:25 Unnecessary use of conditional expression for default assignment.
 1:9-1:28 Unnecessary use of boolean literals in conditional expression.
 1:9-1:66 Unnecessary use of conditional expression for default assignment.
@@ -28,6 +30,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:9-1:31 Unnecessary use of boolean literals in conditional expression.
 1:9-1:25 Unnecessary use of conditional expression for default assignment.
 1:9-1:23 Unnecessary use of conditional expression for default assignment.
+1:5-1:27 Unnecessary use of boolean literals in conditional expression.
 1:9-1:27 Unnecessary use of conditional expression for default assignment.
 1:17-1:48 Unnecessary use of boolean literals in conditional expression.
 1:1-1:32 Unnecessary use of boolean literals in conditional expression.
@@ -40,4 +43,6 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:9-1:40 Unnecessary use of boolean literals in conditional expression.
 1:1-1:37 Unnecessary use of boolean literals in conditional expression.
 1:9-1:33 Unnecessary use of boolean literals in conditional expression.
+1:5-1:19 Unnecessary use of conditional expression for default assignment.
 1:9-1:29 Unnecessary use of boolean literals in conditional expression.
+1:46-1:68 Unnecessary use of boolean literals in conditional expression.

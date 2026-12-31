@@ -9,6 +9,7 @@ mod code_path;
 mod collation;
 mod ecma_regex;
 mod esquery;
+mod import_doc;
 mod js_text;
 mod minimatch;
 mod natural_compare;
@@ -52,6 +53,7 @@ pub fn describe(port: &str, input: &Value) -> String {
         "code_path" => code_path::describe(input),
         "ecma_regex" => ecma_regex::describe(input),
         "esquery" => esquery::describe(input),
+        "import_doc" => import_doc::describe(input),
         "js_text" => js_text::describe(input),
         "minimatch" => minimatch::describe(input),
         "natural_compare" => natural_compare::describe(input),

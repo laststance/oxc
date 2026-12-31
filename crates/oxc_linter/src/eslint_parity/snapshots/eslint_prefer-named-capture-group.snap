@@ -16,6 +16,7 @@ c)' should be converted to a named or non-capturing group.
 1:1-1:29 Capture group '(\w{5})' should be converted to a named or non-capturing group.
 1:1-1:25 Capture group '(5)' should be converted to a named or non-capturing group.
 1:1-1:23 Capture group '(a)' should be converted to a named or non-capturing group.
+1:1-1:16 Capture group '(a)' should be converted to a named or non-capturing group.
 1:1-1:32 Capture group '([0-9]{4})' should be converted to a named or non-capturing group.
 1:1-1:27 Capture group '(a)' should be converted to a named or non-capturing group.
 1:1-1:17 Capture group '(a)' should be converted to a named or non-capturing group.

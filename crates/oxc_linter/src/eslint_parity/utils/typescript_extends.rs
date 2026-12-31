@@ -115,12 +115,12 @@ fn is_field_value<'a>(node: &AstNode<'a>, ctx: &LintContext<'a>) -> bool {
 /// The function that a `this` or `super` belongs to, as `class-methods-use-this` counts it.
 ///
 /// A class field and a static block take one too, and then no function gets it.
-fn this_owner<'a>(node: &AstNode<'a>, ctx: &LintContext<'a>, fields: bool) -> Option<NodeId> {
+fn this_owner<'a>(node: &AstNode<'a>, ctx: &LintContext<'a>) -> Option<NodeId> {
     let mut child = node.span();
     for around in ctx.nodes().ancestors(node.id()) {
         match around.kind() {
             AstKind::Function(function) if function.body.is_some() => return Some(around.id()),
-            AstKind::ArrowFunctionExpression(_) if fields && is_field_value(around, ctx) => {
+            AstKind::ArrowFunctionExpression(_) if is_field_value(around, ctx) => {
                 return Some(around.id());
             }
             AstKind::StaticBlock(_) => return None,
@@ -148,12 +148,10 @@ fn this_owner<'a>(node: &AstNode<'a>, ctx: &LintContext<'a>, fields: bool) -> Op
 
 /// Functions of class members that use neither `this` nor `super`, each with its member.
 ///
-/// Both versions of `class-methods-use-this` call it from `run_once`, then apply their options.
-///
-/// @param `fields` - The `enforceForClassFields` option, which counts arrow functions of fields.
+/// Both versions of `class-methods-use-this` call it from `run_once`, then apply their options. Arrow
+/// functions count if they are the value of a field.
 pub fn member_functions_without_this<'a, 'c>(
     ctx: &'c LintContext<'a>,
-    fields: bool,
 ) -> Vec<(&'c AstNode<'a>, &'c AstNode<'a>)> {
     let mut functions = Vec::new();
     let mut used = FxHashSet::default();
@@ -168,7 +166,7 @@ pub fn member_functions_without_this<'a, 'c>(
                         | AstKind::JSXMemberExpression(_)
                 ) =>
             {
-                used.extend(this_owner(node, ctx, fields));
+                used.extend(this_owner(node, ctx));
             }
             AstKind::Function(function) if function.r#type == FunctionType::FunctionExpression => {
                 let parent = estree_nodes::parent(node.id(), ctx);
@@ -181,7 +179,7 @@ pub fn member_functions_without_this<'a, 'c>(
                     functions.push((node, parent));
                 }
             }
-            AstKind::ArrowFunctionExpression(_) if fields && is_field_value(node, ctx) => {
+            AstKind::ArrowFunctionExpression(_) if is_field_value(node, ctx) => {
                 functions.push((node, estree_nodes::parent(node.id(), ctx)));
             }
             _ => {}
@@ -365,14 +363,7 @@ pub fn check_empty_function<'a>(
 ) {
     let body = match node.kind() {
         AstKind::ArrowFunctionExpression(arrow) => arrow.body.as_function_body(),
-        AstKind::Function(function)
-            if matches!(
-                function.r#type,
-                FunctionType::FunctionDeclaration | FunctionType::FunctionExpression
-            ) =>
-        {
-            function.body.as_deref()
-        }
+        AstKind::Function(function) => function.body.as_deref(),
         _ => None,
     };
     let Some(body) = body else { return };
@@ -406,7 +397,8 @@ pub fn array_constructor_arguments(call: Span, callee: u32, ctx: &LintContext) -
     let source_code = ctx.source_code();
     let last = source_code.last_token(call).filter(|token| token.kind() == Kind::RParen)?;
     let open = source_code.token_after_of(callee, Kind::LParen)?;
-    (open.start() < last.start()).then(|| Span::new(open.end(), last.start()))
+    // Without parentheses for arguments, the next `(` belongs to other code
+    call.contains_inclusive(open.span()).then(|| Span::new(open.end(), last.start()))
 }
 
 /// Whether a declaration has to have, or must not have, initial values: the core

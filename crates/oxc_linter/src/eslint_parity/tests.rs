@@ -3,13 +3,17 @@
 use cow_utils::CowUtils;
 use rayon::prelude::*;
 
-use std::path::Path;
+use rustc_hash::FxHashMap;
+use std::{path::Path, sync::Arc};
 
 use super::{
     LINT_THREAD_STACK_SIZE,
-    case::{Case, Outcome, check_recorded_cases, lint},
+    case::{Case, Outcome, check_recorded_cases, lint, read_config},
 };
-use crate::rule::RuleMeta;
+use crate::{
+    ConfigStore, FixKind, LintOptions, LintRunner, LintServiceOptions, Linter, rule::RuleMeta,
+    suppression::DiffManager,
+};
 
 /// Runs every recorded case of a rule and expects exactly what the original reports.
 ///
@@ -127,6 +131,22 @@ fn disable_comment_for_import_x_leaves_the_report_of_import_alone() {
     assert_eq!(count_reports(&import_x), 0);
 }
 
+/// ESLint does not read `oxlint-` comments, so no recorded case can hold one.
+#[test]
+fn oxlint_disable_comment_turns_off_only_the_rule_that_it_names() {
+    // Arrange
+    let count = |comment: &str| {
+        let code = format!("require('a'); // oxlint-disable-line {comment}");
+        count_reports(&case("import", "no-commonjs", "file.js", &code))
+    };
+
+    // Act, Assert
+    assert_eq!(count("no-commonjs"), 0);
+    assert_eq!(count("import/no-commonjs"), 0);
+    assert_eq!(count("no-undef no-commonjs"), 0);
+    assert_eq!(count("no-undef"), 1);
+}
+
 /// The recursion of such a rule took more than the usual stack, which ends the whole process.
 #[test]
 fn a_very_long_member_chain_does_not_overflow_the_stack() {
@@ -236,6 +256,30 @@ fn cycle_through_require_is_reported_whatever_file_comes_first() {
     check_reports_in_both_orders("cycle", &files, [(&closes_cycle, 1), (&only_imports, 0)]);
 }
 
+/// The parser of the linted file also reads the files that it imports. JavaScript stops at the type in
+/// `b.ts`, so a JavaScript file sees no cycle there, but `a.ts` does.
+#[test]
+fn cycle_of_typescript_files_is_reported_when_a_javascript_file_comes_first() {
+    // Arrange
+    let script = "import { a } from './a';";
+    let typescript = "import { b } from './b'; export const a = b;";
+    let files = [
+        ("a.ts", typescript),
+        ("b.ts", "import { a } from './a'; export const b: number = a;"),
+        ("script.js", script),
+    ];
+    let settings = serde_json::json!({
+        "import/extensions": [".js", ".ts"],
+        "import/resolver": { "node": { "extensions": [".js", ".ts"] } },
+    });
+    let closes_cycle =
+        Case { settings: settings.clone(), ..case("import", "no-cycle", "a.ts", typescript) };
+    let only_imports = Case { settings, ..case("import", "no-cycle", "script.js", script) };
+
+    // Act, Assert
+    check_reports_in_both_orders("parser", &files, [(&closes_cycle, 1), (&only_imports, 0)]);
+}
+
 /// Each package of a repository can have resolvers of its own.
 #[test]
 fn resolver_that_one_package_installed_is_still_missing_in_the_other() {
@@ -255,6 +299,44 @@ fn resolver_that_one_package_installed_is_still_missing_in_the_other() {
 
     // Act, Assert
     check_reports_in_both_orders("resolver", &files, [(&installed, 0), (&missing, 2)]);
+}
+
+/// TypeScript drops the byte order mark at the start of a file, so its places are three bytes too low
+/// for the file. A fix at such a place would delete other code.
+#[test]
+fn fix_of_a_rule_with_types_changes_the_right_place_after_a_byte_order_mark() {
+    // Arrange
+    let files = [
+        ("file.ts", "\u{feff}declare const s: string;\nexport const t = s as string;\n"),
+        ("tsconfig.json", r#"{ "compilerOptions": { "strict": true } }"#),
+    ];
+    let folder = write_project("byte-order-mark", &files);
+    let config = serde_json::json!({
+        "plugins": ["typescript"],
+        "categories": { "correctness": "off" },
+        "options": { "eslintParity": true },
+        "rules": { "typescript/no-unnecessary-type-assertion": "error" },
+    });
+    let Ok((config, plugins)) = read_config(&config) else { panic!("the config is valid") };
+    let config = ConfigStore::new(config, FxHashMap::default(), plugins);
+    let linter = Linter::new(LintOptions::default(), config, None).with_fix(FixKind::Fix);
+    let runner = LintRunner::builder(LintServiceOptions::new(folder.clone()), linter)
+        .with_type_aware(true)
+        .with_fix_kind(FixKind::Fix)
+        .build()
+        .unwrap();
+    let (sender, receiver) = std::sync::mpsc::channel();
+    let no_suppressions = Arc::new(DiffManager::new(Arc::default(), false, true, false));
+
+    // Act
+    let file = Arc::from(folder.join("file.ts").as_os_str());
+    runner.lint_files::<false>(&[file], sender, &no_suppressions, None).unwrap();
+
+    // Assert
+    assert_eq!(receiver.iter().count(), 0);
+    let fixed = std::fs::read_to_string(folder.join("file.ts")).unwrap();
+    assert_eq!(fixed, "\u{feff}declare const s: string;\nexport const t = s;\n");
+    std::fs::remove_dir_all(folder).unwrap();
 }
 
 /// Expected results are what ESLint reports with these rules on. The report of a variable that the

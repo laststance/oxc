@@ -161,7 +161,7 @@ impl Rule for IndentLegacy {
 
     fn run_once(&self, ctx: &LintContext) {
         let source_code = ctx.source_code();
-        let tree = EstreeTree::new(ctx.nodes().program());
+        let tree = ctx.estree_tree();
         let Config(size, options) = &*self.0;
         let checker = Checker {
             is_tab: matches!(size, Size::Tab(_)),

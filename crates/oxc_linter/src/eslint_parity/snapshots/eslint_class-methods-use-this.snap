@@ -61,6 +61,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 3:5-3:25 Expected 'this' to be used by class method 'property'.
 3:5-3:16 Expected 'this' to be used by class private getter #getter.
 3:5-3:23 Expected 'this' to be used by class setter 'setter'.
+1:46-1:47 Expected 'this' to be used by class method 'n'.
 1:43-1:44 Expected 'this' to be used by class method 'a'.
 1:50-1:59 Expected 'this' to be used by class method 'b'.
 1:65-1:76 Expected 'this' to be used by class method 'c'.

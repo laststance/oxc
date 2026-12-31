@@ -1,5 +1,3 @@
-use std::collections::BTreeMap;
-
 use rustc_hash::{FxHashMap, FxHashSet};
 use schemars::JsonSchema;
 use serde::{Deserialize, de::Error};
@@ -269,7 +267,7 @@ impl Rule for Indent {
         if tokens.all.is_empty() {
             return;
         }
-        let tree = EstreeTree::new(ctx.nodes().program());
+        let tree = ctx.estree_tree();
         let (indent_size, indent_char) = match self.0.size {
             Size::Spaces(size) => (size as usize, ' '),
             Size::Tab(_) => (1, '\t'),
@@ -345,8 +343,13 @@ struct TokenInfo<'c> {
     all: Vec<TokenOrComment>,
     /// Places in `all` that hold a token and no comment.
     tokens: Vec<TokenId>,
-    /// First token or comment of each line. Lines without one count as blank.
-    first_of_line: FxHashMap<usize, TokenId>,
+    /// First token or comment of each line, by line. Lines without one count as blank.
+    first_of_line: Vec<Option<TokenId>>,
+    /// For each offset in the file, the number of tokens that start before it.
+    starting_before: Vec<u32>,
+    /// For each offset, the number of tokens that end at or before it. The rule asks for the tokens
+    /// of every node, several times, so both answers are ready instead of searched for.
+    ending_by: Vec<u32>,
 }
 
 impl<'c> TokenInfo<'c> {
@@ -359,6 +362,15 @@ impl<'c> TokenInfo<'c> {
             .collect();
         all.sort_unstable_by_key(|(span, _)| (span.start, span.end));
         let mut tokens = Vec::with_capacity(source_code.tokens().len());
+        let line_starts = source_code.line_starts();
+        let line_after = |mut line: usize, offset: u32| {
+            while line_starts.get(line + 1).is_some_and(|start| *start <= offset) {
+                line += 1;
+            }
+            line
+        };
+        // The tokens are in order, so the line of each one is at or after that of the one before
+        let mut line = 0;
         let all: Vec<_> = all
             .into_iter()
             .enumerate()
@@ -367,30 +379,48 @@ impl<'c> TokenInfo<'c> {
                 if kind.is_some() {
                     tokens.push(id);
                 }
+                line = line_after(line, span.start);
                 TokenOrComment {
                     span,
                     kind,
-                    first_line: source_code.line_of(span.start),
-                    last_line: source_code.line_of(span.end),
+                    first_line: line,
+                    last_line: line_after(line, span.end),
                     token_index,
                 }
             })
             .collect();
 
-        let mut first_of_line = FxHashMap::default();
+        let mut first_of_line = vec![None; line_starts.len()];
         for (id, token) in all.iter().enumerate() {
-            first_of_line.entry(token.first_line).or_insert(id);
+            first_of_line[token.first_line].get_or_insert(id);
             // A token over several lines also comes first on its last line, unless it ends in
             // whitespace there, as JSX text can
             if token.last_line != token.first_line {
                 let line_start = source_code.line_span(token.last_line).start;
                 let text = source_code.text_of(Span::new(line_start, token.span.end));
                 if !text.chars().all(is_whitespace) {
-                    first_of_line.entry(token.last_line).or_insert(id);
+                    first_of_line[token.last_line].get_or_insert(id);
                 }
             }
         }
-        Self { source_code, all, tokens, first_of_line }
+
+        let mut starting_before = vec![0; source_code.text().len() + 1];
+        let mut ending_by = starting_before.clone();
+        for id in &tokens {
+            let span = all[*id].span;
+            if let Some(count) = starting_before.get_mut(span.start as usize + 1) {
+                *count += 1;
+            }
+            ending_by[span.end as usize] += 1;
+        }
+        for counts in [&mut starting_before, &mut ending_by] {
+            let mut sum = 0;
+            for count in counts {
+                sum += *count;
+                *count = sum;
+            }
+        }
+        Self { source_code, all, tokens, first_of_line, starting_before, ending_by }
     }
 
     fn get(&self, id: TokenId) -> &TokenOrComment {
@@ -410,7 +440,7 @@ impl<'c> TokenInfo<'c> {
     }
 
     fn first_token_of_line(&self, id: TokenId) -> TokenId {
-        self.first_of_line.get(&self.get(id).first_line).copied().unwrap_or(id)
+        self.first_of_line[self.get(id).first_line].unwrap_or(id)
     }
 
     fn is_first_token_of_line(&self, id: TokenId) -> bool {
@@ -428,10 +458,20 @@ impl<'c> TokenInfo<'c> {
         self.source_code.column_of(self.span(id).start)
     }
 
+    /// Number of tokens that start before `offset`.
+    fn count_starting_before(&self, offset: u32) -> usize {
+        self.starting_before.get(offset as usize).map_or(self.tokens.len(), |count| *count as usize)
+    }
+
+    /// Number of tokens that end at or before `offset`.
+    fn count_ending_by(&self, offset: u32) -> usize {
+        self.ending_by.get(offset as usize).map_or(self.tokens.len(), |count| *count as usize)
+    }
+
     /// Places in `tokens` that lie inside `span`.
     fn range(&self, span: Span) -> std::ops::Range<usize> {
-        let from = self.tokens.partition_point(|id| self.span(*id).start < span.start);
-        let to = self.tokens.partition_point(|id| self.span(*id).end <= span.end);
+        let from = self.count_starting_before(span.start);
+        let to = self.count_ending_by(span.end);
         from..to.max(from)
     }
 
@@ -457,17 +497,17 @@ impl<'c> TokenInfo<'c> {
 
     /// Token before `offset`, after `skip` other ones.
     fn before(&self, offset: u32, skip: usize) -> Option<TokenId> {
-        let end = self.tokens.partition_point(|id| self.span(*id).end <= offset);
+        let end = self.count_ending_by(offset);
         end.checked_sub(skip + 1).map(|index| self.tokens[index])
     }
 
     fn find_before(&self, offset: u32, matches: impl Fn(TokenId) -> bool) -> Option<TokenId> {
-        let end = self.tokens.partition_point(|id| self.span(*id).end <= offset);
+        let end = self.count_ending_by(offset);
         self.tokens[..end].iter().copied().rfind(|id| matches(*id))
     }
 
     fn find_after(&self, offset: u32, matches: impl Fn(TokenId) -> bool) -> Option<TokenId> {
-        let start = self.tokens.partition_point(|id| self.span(*id).start < offset);
+        let start = self.count_starting_before(offset);
         self.tokens[start..].iter().copied().find(|id| matches(*id))
     }
 
@@ -489,7 +529,7 @@ impl<'c> TokenInfo<'c> {
     fn has_blank_lines_between(&self, first: TokenId, second: TokenId) -> bool {
         // The line where the first token ends always has one
         let (from, to) = (self.get(first).last_line, self.get(second).first_line);
-        (from..to).any(|line| !self.first_of_line.contains_key(&line))
+        (from..to).any(|line| self.first_of_line[line].is_none())
     }
 }
 
@@ -503,6 +543,90 @@ struct Offset {
     force: bool,
 }
 
+/// The `BinarySearchTree` of the original: the offset of a position is the one at the closest key at
+/// or before it.
+///
+/// `OffsetStorage` reads and writes it for every node and token. So a key is a bit, one for each byte
+/// of the file, instead of a node in a tree.
+struct OffsetMap {
+    /// A bit for each position that is a key.
+    keys: Vec<u64>,
+    /// A bit for each word of `keys` with a key, so that a search can skip the others.
+    words: Vec<u64>,
+    /// The offset at each position that is a key.
+    values: Vec<Offset>,
+}
+
+impl OffsetMap {
+    /// A map for positions from 0 to `length`, with one key at 0 that never goes away.
+    fn new(length: usize) -> Self {
+        let size = length + 1;
+        let mut map = Self {
+            keys: vec![0; size.div_ceil(64)],
+            words: vec![0; size.div_ceil(64 * 64)],
+            values: vec![Offset { levels: 0, from: None, force: false }; size],
+        };
+        map.insert(0, Offset { levels: 0, from: None, force: false });
+        map
+    }
+
+    fn insert(&mut self, position: u32, offset: Offset) {
+        let position = position as usize;
+        self.keys[position / 64] |= 1 << (position % 64);
+        self.words[position / 64 / 64] |= 1 << (position / 64 % 64);
+        self.values[position] = offset;
+    }
+
+    /// The offset at the last key up to `position`.
+    fn at(&self, position: u32) -> Offset {
+        let position = position as usize;
+        let mut word = position / 64;
+        let mut bits = self.keys[word] & (u64::MAX >> (63 - position % 64));
+        if bits == 0 {
+            let mut group = word / 64;
+            let mut live = self.words[group] & ((1 << (word % 64)) - 1);
+            // The key at 0 ends the search
+            while live == 0 {
+                group -= 1;
+                live = self.words[group];
+            }
+            word = group * 64 + 63 - live.leading_zeros() as usize;
+            bits = self.keys[word];
+        }
+        self.values[word * 64 + 63 - bits.leading_zeros() as usize]
+    }
+
+    /// Removes the keys after `start` and before `end`.
+    fn remove_between(&mut self, start: u32, end: u32) {
+        let (first, last) = (start as usize + 1, (end as usize).saturating_sub(1));
+        if first > last {
+            return;
+        }
+        let (first_word, last_word) = (first / 64, last / 64);
+        for group in first_word / 64..=last_word / 64 {
+            let mut live = self.words[group];
+            while live != 0 {
+                let word = group * 64 + live.trailing_zeros() as usize;
+                live &= live - 1;
+                if word < first_word || word > last_word {
+                    continue;
+                }
+                let mut removed = u64::MAX;
+                if word == first_word {
+                    removed &= u64::MAX << (first % 64);
+                }
+                if word == last_word {
+                    removed &= u64::MAX >> (63 - last % 64);
+                }
+                self.keys[word] &= !removed;
+                if self.keys[word] == 0 {
+                    self.words[group] &= !(1 << (word % 64));
+                }
+            }
+        }
+    }
+}
+
 /// Offsets between tokens, as the original's class of the same name keeps them.
 ///
 /// The rule sets an offset for every node it visits, and later nodes overwrite earlier ones. Only
@@ -513,7 +637,7 @@ struct OffsetStorage<'c> {
     indent_size: usize,
     indent_char: char,
     /// Each offset counts from its key up to the next key.
-    offsets: BTreeMap<u32, Offset>,
+    offsets: OffsetMap,
     /// Tokens that align with another token, whatever column that one has.
     locked_first_tokens: FxHashMap<TokenId, TokenId>,
     desired_indents: FxHashMap<TokenId, String>,
@@ -526,19 +650,11 @@ impl<'c> OffsetStorage<'c> {
             tokens,
             indent_size,
             indent_char,
-            offsets: BTreeMap::from([(0, Offset { levels: 0, from: None, force: false })]),
+            offsets: OffsetMap::new(tokens.source_code.text().len()),
             locked_first_tokens: FxHashMap::default(),
             desired_indents: FxHashMap::default(),
             ignored: FxHashSet::default(),
         }
-    }
-
-    fn offset_at(&self, position: u32) -> Offset {
-        // The entry at 0 always stays
-        self.offsets
-            .range(..=position)
-            .next_back()
-            .map_or(Offset { levels: 0, from: None, force: false }, |(_, offset)| *offset)
     }
 
     /// Aligns `token` with `base`.
@@ -553,17 +669,13 @@ impl<'c> OffsetStorage<'c> {
     /// Sets the offset of all tokens in `span`, except for `from` if it lies there.
     fn set_range(&mut self, span: Span, from: Option<TokenId>, levels: u32, force: bool) {
         let offset = Offset { levels, from, force };
-        let after = self.offset_at(span.end);
+        let after = self.offsets.at(span.end);
         let inner = from
             .map(|from| self.tokens.span(from))
             .filter(|from| from.start >= span.start && from.end <= span.end);
-        let of_inner = inner.map(|inner| self.offset_at(inner.start));
+        let of_inner = inner.map(|inner| self.offsets.at(inner.start));
 
-        let stale: Vec<u32> =
-            self.offsets.range(span.start..span.end).map(|(key, _)| *key).collect();
-        for key in stale {
-            self.offsets.remove(&key);
-        }
+        self.offsets.remove_between(span.start, span.end);
         self.offsets.insert(span.start, offset);
         // An offset from itself would never end, so the inner token keeps its own
         if let (Some(inner), Some(of_inner)) = (inner, of_inner) {
@@ -596,7 +708,7 @@ impl<'c> OffsetStorage<'c> {
                     self.tokens.column_of(*base).saturating_sub(self.tokens.column_of(first));
                 (Some(first), width)
             } else {
-                let offset = self.offset_at(self.tokens.span(current).start);
+                let offset = self.offsets.at(self.tokens.span(current).start);
                 let is_on_line_of_base = offset.from.is_some_and(|from| {
                     self.tokens.get(from).first_line == self.tokens.get(current).first_line
                 });
@@ -639,7 +751,7 @@ impl<'c> OffsetStorage<'c> {
 
     /// Token that the offset of another token counts from.
     fn first_dependency(&self, token: TokenId) -> Option<TokenId> {
-        self.offset_at(self.tokens.span(token).start).from
+        self.offsets.at(self.tokens.span(token).start).from
     }
 }
 
@@ -1481,7 +1593,7 @@ impl Checker<'_> {
     fn report(&mut self, ctx: &LintContext, source_code: &SourceCode) {
         let tokens = self.tokens;
         for line in 0..source_code.line_count() {
-            let Some(first) = tokens.first_of_line.get(&line).copied() else { continue };
+            let Some(first) = tokens.first_of_line.get(line).copied().flatten() else { continue };
             // A token over several lines was already checked where it starts
             if tokens.get(first).first_line != line {
                 continue;

@@ -201,14 +201,16 @@ impl NoDuplicates {
             let text = source_code.text_of(Span::new(open.end, close.start));
             known.extend(text.split(',').map(trim));
         }
-        let mut edits = Edits::default();
-        if !names.is_empty() && self.0.prefer_inline && first.import_kind.is_type() {
-            move_type_inside(first, &known, ctx, &mut edits);
-        }
         let has_trailing_comma = close
             .and_then(|close| source_code.token_before(close.start))
             .is_some_and(|token| source_code.value(token) == ",");
-        let text = self.join_names(&names, known, !has_trailing_comma && has_names(first));
+        let needs_comma = !has_trailing_comma && has_names(first);
+        let text = self.join_names(&names, &mut known, needs_comma);
+        let mut edits = Edits::default();
+        if !names.is_empty() && self.0.prefer_inline && first.import_kind.is_type() {
+            // The original looks for the names of all imports here, not only for those of the first
+            move_type_inside(first, &known, ctx, &mut edits);
+        }
 
         let after_import = first.span.start + 6;
         match (default, open.and(close)) {
@@ -236,10 +238,12 @@ impl NoDuplicates {
     }
 
     /// Joins the names of the imports that go away, without those that the first one has.
+    ///
+    /// @param `known` - The names of the first import. It gets the other names too.
     fn join_names<'n>(
         &self,
         imports: &'n [Names<'n, '_>],
-        mut known: FxHashSet<&'n str>,
+        known: &mut FxHashSet<&'n str>,
         mut needs_comma: bool,
     ) -> String {
         let mut joined = String::new();
