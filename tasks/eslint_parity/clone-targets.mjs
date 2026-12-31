@@ -1,7 +1,7 @@
 /**
  * Makes read-only copies of real projects, so `compare-upstream.mjs` has code to lint.
  *
- * It copies every repository of the GitHub org `laststance`, plus local folders you pass.
+ * It copies every repository of the GitHub org `laststance` but this one, plus local folders you pass.
  * A copy that exists stays as it is. Delete `out/targets` (after `chmod -R u+w`) to start over.
  *
  * Usage: node clone-targets.mjs [--local <git checkout>]...
@@ -77,7 +77,10 @@ const add = (name, isPrivate, fill) => {
   }
 };
 
-const repos = JSON.parse(run("gh", ["repo", "list", "laststance", "--limit", "200", "--json", "name,isPrivate"]));
+/** This fork of Oxc. Its test files hold broken code on purpose, and no project looks like that. */
+const OWN_REPOSITORY = "oxc";
+const repos = JSON.parse(run("gh", ["repo", "list", "laststance", "--limit", "200", "--json", "name,isPrivate"]))
+  .filter(({ name }) => name !== OWN_REPOSITORY);
 for (const repo of repos.sort((a, b) => a.name.localeCompare(b.name))) {
   add(repo.name, repo.isPrivate, (dir) => run("gh", ["repo", "clone", `laststance/${repo.name}`, dir, "--", "--depth=1", "--quiet"]));
 }
