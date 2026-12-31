@@ -97,6 +97,8 @@ jobs:
         run: pnpm install --ignore-scripts --frozen-lockfile
       - run: cargo build -p eslint_parity
       - run: node tasks/eslint_parity/compare.mjs --check
+      - name: Compare the ports of libraries on new inputs
+        run: node tasks/eslint_parity/library-ports.mjs --cases 10000 --seed ${{ github.run_number }}
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: runner
@@ -106,9 +108,11 @@ jobs:
           retention-days: 3
       - name: Pick the rules for the property tests
         id: rules
+        # A push and a pull request test what they change. A release and the weekly run test every rule.
         env:
-          BASE: ${{ github.event.pull_request.base.sha }}
-        run: echo "rules=$(node tasks/eslint_parity/pick-rules.mjs --shards 20 --base "$BASE")" >> "$GITHUB_OUTPUT"
+          BASE: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event_name == 'push' && github.event.before || '' }}
+          MOST: ${{ github.event_name == 'push' && '60' || '' }}
+        run: echo "rules=$(node tasks/eslint_parity/pick-rules.mjs --base "$BASE" --most "$MOST" --seed "$GITHUB_RUN_NUMBER")" >> "$GITHUB_OUTPUT"
 
   property:
     name: Property tests ${{ matrix.shard.index }}

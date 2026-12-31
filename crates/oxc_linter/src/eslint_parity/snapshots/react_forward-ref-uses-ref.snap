@@ -1,0 +1,29 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+1:12-1:29 forwardRef is used with this component but no ref parameter is set
+1:18-1:44 forwardRef is used with this component but no ref parameter is set
+3:38-5:10 forwardRef is used with this component but no ref parameter is set
+1:15-1:32 forwardRef is used with this component but no ref parameter is set
+1:20-1:57 forwardRef is used with this component but no ref parameter is set
+3:38-5:10 forwardRef is used with this component but no ref parameter is set
+3:20-5:10 forwardRef is used with this component but no ref parameter is set
+1:16-1:29 forwardRef is used with this component but no ref parameter is set
+3:20-5:10 forwardRef is used with this component but no ref parameter is set
+3:26-5:10 forwardRef is used with this component but no ref parameter is set
+1:15-1:27 forwardRef is used with this component but no ref parameter is set
+1:29-1:44 forwardRef is used with this component but no ref parameter is set
+3:38-5:10 forwardRef is used with this component but no ref parameter is set
+1:12-1:26 forwardRef is used with this component but no ref parameter is set
+3:26-3:41 forwardRef is used with this component but no ref parameter is set
+3:20-5:10 forwardRef is used with this component but no ref parameter is set
+1:12-1:33 forwardRef is used with this component but no ref parameter is set
+3:20-5:10 forwardRef is used with this component but no ref parameter is set
+3:20-5:10 forwardRef is used with this component but no ref parameter is set
+3:26-5:10 forwardRef is used with this component but no ref parameter is set
+3:20-5:10 forwardRef is used with this component but no ref parameter is set
+1:12-1:40 forwardRef is used with this component but no ref parameter is set
+3:26-5:10 forwardRef is used with this component but no ref parameter is set
+1:15-1:26 forwardRef is used with this component but no ref parameter is set
+3:26-3:41 forwardRef is used with this component but no ref parameter is set
+3:26-3:41 forwardRef is used with this component but no ref parameter is set
