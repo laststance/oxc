@@ -47,3 +47,4 @@
 {"input":{"code":"x = `a\\${b`; export const c = 1 2"},"want":"own c\n"}
 {"input":{"code":"x = /\\/'/; export const c = 1 2"},"want":"own c\n"}
 {"input":{"code":"x = /'/gi; export const c = 1 2"},"want":"own c\n"}
+{"input":{"code":"import a;'./x' 1 2"},"want":"import './x' at 9\n"}
