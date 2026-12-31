@@ -89,11 +89,11 @@ impl Rule for NoRedeclare {
 
 fn owner(identifier: &Identifier, ctx: &LintContext) -> Owner {
     match ctx.nodes().parent_kind(identifier.node) {
-        AstKind::Class(class) if class.is_declaration() => Owner::Class,
+        AstKind::Class(_) => Owner::Class,
         AstKind::TSInterfaceDeclaration(_) => Owner::Interface,
         AstKind::TSNamespaceDeclaration(_) => Owner::Namespace,
         AstKind::Function(function) if function.body.is_none() => Owner::Signature,
-        AstKind::Function(function) if function.is_declaration() => Owner::Function,
+        AstKind::Function(_) => Owner::Function,
         AstKind::TSEnumDeclaration(_) => Owner::Enum,
         _ => Owner::Other,
     }
@@ -116,10 +116,8 @@ impl NoRedeclare {
             return all();
         }
         let every = |kinds: &[Owner]| owned.iter().all(|(owner, _)| kinds.contains(owner));
-        if every(&[Owner::Interface]) || every(&[Owner::Namespace]) {
-            return vec![];
-        }
-        // A class, a function or an enum may merge with namespaces, but only one of it
+        // A class, a function or an enum may merge with namespaces, but only one of it. Interfaces and
+        // namespaces alone have none
         let merged = [
             (Owner::Class, &[Owner::Class, Owner::Interface, Owner::Namespace][..]),
             (Owner::Function, &[Owner::Function, Owner::Namespace]),

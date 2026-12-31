@@ -27351,7 +27351,6 @@ impl RuleEnum {
             Self::EslintParityTypescriptStrictBooleanExpressions(rule) => rule.to_configuration(),
             Self::EslintParityTypescriptStrictVoidReturn(rule) => rule.to_configuration(),
             Self::EslintParityTypescriptSwitchExhaustivenessCheck(rule) => rule.to_configuration(),
-            Self::EslintParityTypescriptTypedef(rule) => rule.to_configuration(),
             Self::EslintParityTypescriptUnboundMethod(rule) => rule.to_configuration(),
             _ => None,
         }

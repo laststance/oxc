@@ -174,7 +174,7 @@ fn check_member<'a>(
 
     let replaced = node.span();
     ctx.diagnostic_with_fix(diagnostic, |fixer| match export {
-        Some(export) if !before_export.is_empty() => {
+        Some(export) => {
             let mut fix = fixer.new_fix_with_capacity(2);
             fix.push(fixer.insert_text_before(&export, before_export));
             fix.push(fixer.replace(replaced, text));

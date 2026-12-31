@@ -3,17 +3,19 @@ use serde::Deserialize;
 
 use oxc_ast::{
     AstKind,
-    ast::{ChainElement, Expression, TSType},
+    ast::{Expression, TSType},
 };
 use oxc_diagnostics::OxcDiagnostic;
 use oxc_macros::declare_oxc_lint;
 use oxc_span::{GetSpan, Span};
-use oxc_syntax::operator::{AssignmentOperator, BinaryOperator, LogicalOperator};
 
 use crate::{
     AstNode,
     context::LintContext,
-    eslint_parity::utils::{estree_nodes, typescript::is_const_type},
+    eslint_parity::utils::{
+        estree_nodes,
+        typescript::{OperatorPrecedence, get_operator_precedence_for_node, is_const_type},
+    },
     fixer::{RuleFix, RuleFixer},
     rule::{DefaultRuleConfig, Rule},
 };
@@ -53,192 +55,27 @@ pub struct Config {
     object_literal_type_assertions: Literals,
 }
 
-/// `OperatorPrecedence` of typescript-eslint, with the levels that this rule meets.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
-struct Precedence(i8);
-
-impl Precedence {
-    const INVALID: Self = Self(-1);
-    const COMMA: Self = Self(0);
-    const SPREAD: Self = Self(1);
-    const YIELD: Self = Self(2);
-    const ASSIGNMENT: Self = Self(3);
-    const CONDITIONAL: Self = Self(4);
-    const LOGICAL_OR: Self = Self(5);
-    const LOGICAL_AND: Self = Self(6);
-    const BITWISE_OR: Self = Self(7);
-    const BITWISE_XOR: Self = Self(8);
-    const BITWISE_AND: Self = Self(9);
-    const EQUALITY: Self = Self(10);
-    const RELATIONAL: Self = Self(11);
-    const SHIFT: Self = Self(12);
-    const ADDITIVE: Self = Self(13);
-    const MULTIPLICATIVE: Self = Self(14);
-    const EXPONENTIATION: Self = Self(15);
-    const UNARY: Self = Self(16);
-    const UPDATE: Self = Self(17);
-    const LEFT_HAND_SIDE: Self = Self(18);
-    const MEMBER: Self = Self(19);
-    const PRIMARY: Self = Self(20);
-}
-
-/// Precedence of a binary operator, as the original's `getOperatorPrecedence` numbers it.
-fn binary_precedence(operator: BinaryOperator) -> Precedence {
-    use BinaryOperator as Op;
-    match operator {
-        Op::Subtraction | Op::Addition => Precedence::ADDITIVE,
-        Op::Equality | Op::Inequality | Op::StrictEquality | Op::StrictInequality => {
-            Precedence::EQUALITY
+/// Whether TypeScript's `getOperatorPrecedence` puts the node around an assertion at the level of `as`
+/// or above, so that `as` needs parentheses there.
+fn binds_tight(parent: AstKind) -> bool {
+    match parent {
+        AstKind::BinaryExpression(_) => {
+            get_operator_precedence_for_node(parent) >= OperatorPrecedence::Relational
         }
-        Op::Multiplication | Op::Division | Op::Remainder => Precedence::MULTIPLICATIVE,
-        Op::Exponential => Precedence::EXPONENTIATION,
-        Op::BitwiseAnd => Precedence::BITWISE_AND,
-        Op::BitwiseXOR => Precedence::BITWISE_XOR,
-        Op::BitwiseOR => Precedence::BITWISE_OR,
-        Op::LessThan
-        | Op::LessEqualThan
-        | Op::GreaterThan
-        | Op::GreaterEqualThan
-        | Op::In
-        | Op::Instanceof => Precedence::RELATIONAL,
-        Op::ShiftLeft | Op::ShiftRight | Op::ShiftRightZeroFill => Precedence::SHIFT,
-    }
-}
-
-/// Precedence of a logical operator, on the same scale as [`binary_precedence`].
-fn logical_precedence(operator: LogicalOperator) -> Precedence {
-    match operator {
-        LogicalOperator::Or => Precedence::LOGICAL_OR,
-        LogicalOperator::And => Precedence::LOGICAL_AND,
-        // `??` shares its level with the conditional operator
-        LogicalOperator::Coalesce => Precedence::CONDITIONAL,
-    }
-}
-
-/// `getOperatorPrecedenceForNode` of typescript-eslint.
-fn expression_precedence(expression: &Expression) -> Precedence {
-    match expression.without_parentheses() {
-        Expression::YieldExpression(_) | Expression::ArrowFunctionExpression(_) => {
-            Precedence::YIELD
-        }
-        Expression::ConditionalExpression(_) => Precedence::CONDITIONAL,
-        Expression::SequenceExpression(_) => Precedence::COMMA,
-        Expression::AssignmentExpression(assignment) => {
-            if assignment.operator == AssignmentOperator::Assign {
-                // The original has no precedence for a plain `=`
-                Precedence::INVALID
-            } else {
-                Precedence::ASSIGNMENT
-            }
-        }
-        // The original files `==` with the assignments
-        Expression::BinaryExpression(binary) if binary.operator == BinaryOperator::Equality => {
-            Precedence::ASSIGNMENT
-        }
-        Expression::BinaryExpression(binary) => binary_precedence(binary.operator),
-        Expression::LogicalExpression(logical) => logical_precedence(logical.operator),
-        Expression::TSTypeAssertion(_)
-        | Expression::TSNonNullExpression(_)
-        | Expression::UnaryExpression(_)
-        | Expression::AwaitExpression(_) => Precedence::UNARY,
-        Expression::UpdateExpression(update) => {
-            if update.prefix {
-                Precedence::UNARY
-            } else {
-                Precedence::UPDATE
-            }
-        }
-        Expression::ChainExpression(chain) => match &chain.expression {
-            ChainElement::CallExpression(_) => Precedence::LEFT_HAND_SIDE,
-            ChainElement::TSNonNullExpression(_) => Precedence::UNARY,
-            _ => Precedence::MEMBER,
-        },
-        Expression::CallExpression(_) => Precedence::LEFT_HAND_SIDE,
-        Expression::NewExpression(new) => {
-            if new.arguments.is_empty() {
-                Precedence::LEFT_HAND_SIDE
-            } else {
-                Precedence::MEMBER
-            }
-        }
-        Expression::TaggedTemplateExpression(_)
-        | Expression::ComputedMemberExpression(_)
-        | Expression::StaticMemberExpression(_)
-        | Expression::PrivateFieldExpression(_)
-        | Expression::ImportMeta(_)
-        | Expression::NewTarget(_) => Precedence::MEMBER,
-        Expression::TSAsExpression(_) | Expression::PrivateInExpression(_) => {
-            Precedence::RELATIONAL
-        }
-        Expression::ThisExpression(_)
-        | Expression::Super(_)
-        | Expression::Identifier(_)
-        | Expression::BooleanLiteral(_)
-        | Expression::NullLiteral(_)
-        | Expression::NumericLiteral(_)
-        | Expression::BigIntLiteral(_)
-        | Expression::RegExpLiteral(_)
-        | Expression::StringLiteral(_)
-        | Expression::ArrayExpression(_)
-        | Expression::ObjectExpression(_)
-        | Expression::FunctionExpression(_)
-        | Expression::ClassExpression(_)
-        | Expression::TemplateLiteral(_)
-        | Expression::JSXElement(_)
-        | Expression::JSXFragment(_) => Precedence::PRIMARY,
-        _ => Precedence::INVALID,
-    }
-}
-
-/// `getOperatorPrecedence` of the TypeScript node around an assertion that has no parentheses.
-fn parent_precedence(node: &AstNode, ctx: &LintContext) -> Precedence {
-    let parent = ctx.nodes().parent_node(node.id());
-    match parent.kind() {
-        // A spread in an object is another node than in an array or a call
-        AstKind::SpreadElement(_) => {
-            if matches!(ctx.nodes().parent_kind(parent.id()), AstKind::ObjectExpression(_)) {
-                Precedence::INVALID
-            } else {
-                Precedence::SPREAD
-            }
-        }
-        AstKind::YieldExpression(_) => Precedence::YIELD,
-        AstKind::ConditionalExpression(_) => Precedence::CONDITIONAL,
-        AstKind::AssignmentExpression(_) | AstKind::AssignmentTargetWithDefault(_) => {
-            Precedence::ASSIGNMENT
-        }
-        AstKind::SequenceExpression(_) => Precedence::COMMA,
-        AstKind::BinaryExpression(binary) => binary_precedence(binary.operator),
-        AstKind::LogicalExpression(logical) => logical_precedence(logical.operator),
         AstKind::TSTypeAssertion(_)
-        | AstKind::TSNonNullExpression(_)
         | AstKind::UnaryExpression(_)
-        | AstKind::AwaitExpression(_) => Precedence::UNARY,
-        AstKind::UpdateExpression(update) => {
-            if update.prefix {
-                Precedence::UNARY
-            } else {
-                Precedence::UPDATE
-            }
-        }
+        | AstKind::AwaitExpression(_)
         // TypeScript reads `import(x)` as a call
-        AstKind::CallExpression(_) | AstKind::ImportExpression(_) => Precedence::LEFT_HAND_SIDE,
-        AstKind::NewExpression(new) => {
-            if new.arguments.is_empty() {
-                Precedence::LEFT_HAND_SIDE
-            } else {
-                Precedence::MEMBER
-            }
-        }
-        AstKind::TaggedTemplateExpression(_)
+        | AstKind::CallExpression(_)
+        | AstKind::ImportExpression(_)
+        | AstKind::NewExpression(_)
         | AstKind::ComputedMemberExpression(_)
-        | AstKind::StaticMemberExpression(_)
-        | AstKind::PrivateFieldExpression(_) => Precedence::MEMBER,
-        AstKind::TSAsExpression(_)
+        | AstKind::TSAsExpression(_)
         | AstKind::TSSatisfiesExpression(_)
-        | AstKind::PrivateInExpression(_) => Precedence::RELATIONAL,
-        AstKind::ArrayExpression(_) | AstKind::ArrowFunctionExpression(_) => Precedence::PRIMARY,
-        _ => Precedence::INVALID,
+        | AstKind::PrivateInExpression(_)
+        | AstKind::ArrayExpression(_)
+        | AstKind::ArrowFunctionExpression(_) => true,
+        _ => false,
     }
 }
 
@@ -354,19 +191,17 @@ impl ConsistentTypeAssertions {
         ctx.diagnostic_with_fix(diagnostic, |fixer| {
             let expression = expression.without_parentheses();
             let code = ctx.source_range(expression.span());
-            let code = if expression_precedence(expression) > Precedence::RELATIONAL {
+            let precedence = get_operator_precedence_for_node(AstKind::from_expression(expression));
+            let code = if precedence > OperatorPrecedence::Relational {
                 code.to_string()
             } else {
                 format!("({code})")
             };
             let text = format!("{code} as {cast}");
-            let is_parenthesized =
-                matches!(ctx.nodes().parent_kind(node.id()), AstKind::ParenthesizedExpression(_));
-            let text = if is_parenthesized || Precedence::RELATIONAL > parent_precedence(node, ctx)
-            {
-                text
-            } else {
+            let text = if binds_tight(ctx.nodes().parent_kind(node.id())) {
                 format!("({text})")
+            } else {
+                text
             };
             fixer.replace(span, text)
         });
