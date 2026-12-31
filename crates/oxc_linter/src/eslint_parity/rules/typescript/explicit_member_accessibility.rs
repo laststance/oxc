@@ -98,12 +98,14 @@ fn report_missing<'a>(
 }
 
 /// Reports the `public` of a member, and removes it.
-fn report_public(member: Span, message: String, ctx: &LintContext) {
+fn report_public(member: Span, decorators: &[Decorator], message: String, ctx: &LintContext) {
     let source_code = ctx.source_code();
-    let tokens = source_code.tokens_in(member);
-    let Some(keyword) = tokens.iter().find(|token| source_code.value(token) == "public") else {
-        return;
-    };
+    // A decorator can have the name `public` too
+    let keyword = source_code.tokens_in(member).iter().find(|token| {
+        source_code.value(token) == "public"
+            && !decorators.iter().any(|decorator| decorator.span.contains_inclusive(token.span()))
+    });
+    let Some(keyword) = keyword else { return };
     let diagnostic = OxcDiagnostic::warn(message).with_label(keyword.span());
     ctx.diagnostic_with_fix(diagnostic, |fixer| {
         // Up to a comment or the next token, whichever comes first
@@ -238,7 +240,12 @@ fn check_member<'a>(
 ) {
     match level {
         Level::NoPublic if accessibility == Some(TSAccessibility::Public) => {
-            report_public(span, format!("Public accessibility modifier on {what}."), ctx);
+            report_public(
+                span,
+                decorators,
+                format!("Public accessibility modifier on {what}."),
+                ctx,
+            );
         }
         Level::Explicit if accessibility.is_none() => {
             let diagnostic =
@@ -271,7 +278,12 @@ fn check_parameter<'a>(parameter: &FormalParameter<'a>, level: Level, ctx: &Lint
         Level::NoPublic
             if parameter.accessibility == Some(TSAccessibility::Public) && parameter.readonly =>
         {
-            report_public(parameter.span, format!("Public accessibility modifier on {what}."), ctx);
+            report_public(
+                parameter.span,
+                &parameter.decorators,
+                format!("Public accessibility modifier on {what}."),
+                ctx,
+            );
         }
         _ => {}
     }
