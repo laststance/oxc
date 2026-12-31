@@ -1,5 +1,3 @@
-use std::cell::OnceCell;
-
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
@@ -21,7 +19,7 @@ use crate::{
     AstNode,
     context::LintContext,
     eslint_parity::utils::{
-        estree_tree::{EstreeTree, Value},
+        estree_tree::Value,
         ts_api_utils::{is_intrinsic_error_type, is_type_flag_set},
         typescript::{type_constituent_tokens, without_type_parentheses},
     },
@@ -104,7 +102,6 @@ impl Rule for NoDuplicateTypeConstituents {
             is_union,
             is_optional_parameter: is_union && is_optional_parameter(node.id(), ctx),
             unique: vec![],
-            tree: OnceCell::new(),
         };
         check.check_parts(node.kind(), ctx.types().ts_node(node.kind()));
     }
@@ -145,8 +142,6 @@ struct Check<'c, 'a> {
     is_union: bool,
     is_optional_parameter: bool,
     unique: Vec<Unique<'a>>,
-    /// Only made if two types look the same but are not the same for TypeScript.
-    tree: OnceCell<EstreeTree>,
 }
 
 impl<'a> Check<'_, 'a> {
@@ -220,7 +215,7 @@ impl<'a> Check<'_, 'a> {
         if source.text_of(a.span()) == source.text_of(b.span()) {
             return true;
         }
-        let tree = self.tree.get_or_init(|| EstreeTree::new(self.ctx.nodes().program()));
+        let tree = self.ctx.estree_tree();
         let find = |ty: &TSType<'a>| tree.find_outermost(ty.span()).map(Value::Node);
         matches!((find(a), find(b)), (Some(a), Some(b)) if tree.is_same(a, b))
     }
