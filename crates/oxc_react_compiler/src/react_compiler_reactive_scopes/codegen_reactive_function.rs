@@ -1984,13 +1984,20 @@ fn ox_extract_for_in_of_lval<'a>(
                 oxc::VariableDeclarationKind::Let,
             ));
         }
-        InstructionValue::StoreGlobal { span, .. } if cx.env.config.follow_published_compiler => {
+        InstructionValue::StoreGlobal { span, .. } | InstructionValue::Primitive { span, .. }
+            if cx.env.config.follow_published_compiler =>
+        {
+            let is_global = matches!(instr_value, InstructionValue::StoreGlobal { .. });
             return Err(diagnostics::unsupported_in_published_compiler(
                 diagnostics::ErrorCategory::Invariant,
                 "Expected a StoreLocal or Destructure to be assigned to the collection",
                 *span,
             )
-            .with_help("Found StoreGlobal"));
+            .with_help(if is_global {
+                "Found StoreGlobal"
+            } else {
+                "Found UnsupportedNode"
+            }));
         }
         _ => {
             return Err(diagnostics::unexpected_collection_instruction(

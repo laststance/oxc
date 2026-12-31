@@ -2149,6 +2149,12 @@ fn lower_typed_assignment_target_expression<'a>(
     expression: &oxc::Expression<'a>,
     value: Place,
 ) -> Result<Option<Place>, OxcDiagnostic> {
+    // The published compiler cannot read `for ((a as T) of b)`
+    if builder.environment().config.follow_published_compiler {
+        let value = PrimitiveValue::Undefined;
+        let value = InstructionValue::Primitive { value, span: Some(span) };
+        return lower_value_to_temporary(builder, value).map(Some);
+    }
     let expression = expression.get_inner_expression();
     if let Some(member) = expression.as_member_expression() {
         return lower_member_assignment_target(builder, span, kind, member, value);

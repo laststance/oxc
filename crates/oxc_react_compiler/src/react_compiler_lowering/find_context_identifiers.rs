@@ -66,6 +66,9 @@ struct LoweringIndexVisitor<'s> {
     current_opening_element_span: Option<Span>,
     /// Nesting depth of TS type subtrees.
     type_depth: u32,
+    /// Nesting depth of the types behind a `:` and in a type alias. The published compiler finds
+    /// captured variables in the others, such as `a` in `b as typeof a`.
+    annotation_depth: u32,
     first_ts_this_param_scope: Option<ScopeId>,
     /// The first assignment to a cast, which the published compiler refuses.
     refused_target: Option<OxcDiagnostic>,
@@ -236,7 +239,8 @@ impl<'s> LoweringIndexVisitor<'s> {
         }
 
         // `gather_captured_context` skips TS type-annotation subtrees.
-        if self.type_depth > 0 {
+        let is_published = self.scope.follow_published_compiler;
+        if self.annotation_depth > 0 || self.type_depth > 0 && !is_published {
             return;
         }
         if binding_scope == self.program_scope && self.component_scope != self.program_scope {
@@ -492,8 +496,8 @@ impl<'a> Visit<'a> for LoweringIndexVisitor<'_> {
             span: it.span,
             opening_element_span: self.current_opening_element_span,
         });
-        if self.type_depth > 0 {
-            self.note_name_in_type(&it.name, it.span);
+        if self.type_depth > 0 && self.scope.follow_published_compiler {
+            return self.note_name_in_type(&it.name, it.span);
         }
 
         if !self.capture_fn_stack.is_empty()
@@ -680,7 +684,9 @@ impl<'a> Visit<'a> for LoweringIndexVisitor<'_> {
 
     fn visit_ts_type_annotation(&mut self, it: &TSTypeAnnotation<'a>) {
         self.type_depth += 1;
+        self.annotation_depth += 1;
         oxc_ast_visit::walk::walk_ts_type_annotation(self, it);
+        self.annotation_depth -= 1;
         self.type_depth -= 1;
     }
 
@@ -699,8 +705,10 @@ impl<'a> Visit<'a> for LoweringIndexVisitor<'_> {
     fn visit_ts_type_alias_declaration(&mut self, it: &TSTypeAliasDeclaration<'a>) {
         if self.scope.follow_published_compiler {
             self.type_depth += 1;
+            self.annotation_depth += 1;
             self.note_name_in_type(&it.id.name, it.id.span);
             oxc_ast_visit::walk::walk_ts_type_alias_declaration(self, it);
+            self.annotation_depth -= 1;
             self.type_depth -= 1;
         }
     }
@@ -809,6 +817,7 @@ pub fn build_lowering_indices(
         binding_info: FxHashMap::default(),
         current_opening_element_span: None,
         type_depth: 0,
+        annotation_depth: 0,
         first_ts_this_param_scope: None,
         refused_target: None,
     };
