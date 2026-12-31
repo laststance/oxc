@@ -378,21 +378,21 @@ fn lower_block_statement_inner<'a>(
                     if ref_start < stmt_start || ref_start >= stmt_end || entry.is_jsx() {
                         continue;
                     }
-                    record_span(entry.span);
-                }
-
-                // For hoisted bindings (function declarations) outside their own
-                // declaration statement, the declaration site itself counts as a
                     if follow_published_compiler && scope.is_pattern_target(ref_id) {
                         continue;
                     }
-                // reference (Babel's binding references include the declaration).
-                if is_hoisted_kind
+                    record_span(entry.span);
+                }
                 for &(_, span) in ident_spans.names_in_types.iter().filter(|&&(symbol, span)| {
                     symbol == *binding_id && span.start >= stmt_start && span.start < stmt_end
                 }) {
                     record_span(span);
                 }
+
+                // For hoisted bindings (function declarations) outside their own
+                // declaration statement, the declaration site itself counts as a
+                // reference (Babel's binding references include the declaration).
+                if is_hoisted_kind
                     && !is_function_decl
                     && let Some(decl_span) = ident_spans.declaration_span(*binding_id)
                     && decl_span.start >= stmt_start
@@ -1219,7 +1219,12 @@ fn lower_reused_operand<'a>(
             | oxc::Expression::BooleanLiteral(_)
             | oxc::Expression::NullLiteral(_)
     );
-    if is_literal || (!capture_identifiers && matches!(expr, oxc::Expression::Identifier(_))) {
+    // The published compiler does not bind the operand to a name
+    let is_published = builder.environment().config.follow_published_compiler;
+    if is_published
+        || is_literal
+        || (!capture_identifiers && matches!(expr, oxc::Expression::Identifier(_)))
+    {
         return Ok(value);
     }
     let span = Some(expr.span());
@@ -1244,6 +1249,51 @@ fn lower_member_expression_for_logical_assignment<'a>(
     target: &oxc::MemberExpression<'a>,
 ) -> Result<LoweredMemberExpression<'a>, OxcDiagnostic> {
     lower_member_expression_for_read_write(builder, target, true)
+}
+
+/// Lowers `a.b++` as the published compiler does: a load, `+ 1`, and a store.
+///
+/// `lower_expression` calls it with `follow_published_compiler`.
+fn lower_published_member_update<'a>(
+    builder: &mut HirBuilder<'a, '_>,
+    update: &oxc::UpdateExpression<'a>,
+    member: LoweredMemberExpression<'a>,
+    member_span: Option<Span>,
+) -> Result<InstructionValue<'a>, OxcDiagnostic> {
+    let previous = lower_value_to_temporary(builder, member.value)?;
+    let one = PrimitiveValue::Number(FloatValue::new(1.0));
+    let one =
+        lower_value_to_temporary(builder, InstructionValue::Primitive { value: one, span: None })?;
+    let operator = match update.operator {
+        oxc::UpdateOperator::Increment => BinaryOperator::Addition,
+        oxc::UpdateOperator::Decrement => BinaryOperator::Subtraction,
+    };
+    let updated = InstructionValue::BinaryExpression {
+        operator,
+        left: previous,
+        right: one,
+        span: member_span,
+    };
+    let updated = lower_value_to_temporary(builder, updated)?;
+    let store = match member.property {
+        MemberProperty::Literal(property) => InstructionValue::PropertyStore {
+            object: member.object,
+            property,
+            computed: member.computed,
+            property_span: member.property_span,
+            value: updated,
+            span: member_span,
+        },
+        MemberProperty::Computed(property) => InstructionValue::ComputedStore {
+            object: member.object,
+            property,
+            value: updated,
+            span: member_span,
+        },
+    };
+    let stored = lower_value_to_temporary(builder, store)?;
+    let place = if update.prefix { stored } else { previous };
+    Ok(InstructionValue::LoadLocal { place, span: Some(update.span) })
 }
 
 fn lower_member_expression_for_read_write<'a>(
@@ -1746,8 +1796,11 @@ fn lower_binding_assignment<'a>(
                     oxc::BindingPattern::BindingIdentifier(id) => {
                         let is_context = builder
                             .is_context_identifier(builder.scope().resolve_binding_identifier(id));
-                        let can_use_direct =
-                            matches!(assignment_style, AssignmentStyle::Assignment) || !is_context;
+                        // The published compiler never stores the rest right into a context variable
+                        let is_published = builder.environment().config.follow_published_compiler;
+                        let can_use_direct = !is_context
+                            || !is_published
+                                && matches!(assignment_style, AssignmentStyle::Assignment);
                         if can_use_direct {
                             match lower_identifier_for_assignment(
                                 builder,
@@ -2185,7 +2238,15 @@ fn lower_assignment_target<'a>(
             // non-identifier, a context variable, or a non-local binding.
             let force_temporaries = if kind == InstructionKind::Reassign {
                 let mut found = false;
-                if pattern.rest.is_some() {
+                // The published compiler looks for these before it resolves a name
+                let has_other_target = builder.environment().config.follow_published_compiler
+                    && pattern.elements.iter().any(|element| {
+                        !matches!(
+                            element,
+                            oxc::ArrayAssignmentTargetElement::AssignmentTargetIdentifier(_)
+                        )
+                    });
+                if pattern.rest.is_some() || has_other_target {
                     found = true;
                 }
                 if !found {
@@ -2348,7 +2409,9 @@ fn lower_assignment_target<'a>(
 
             let force_temporaries = if kind == InstructionKind::Reassign {
                 let mut found = false;
-                if pattern.rest.is_some() {
+                // The published compiler resolves the names before it gets to the rest
+                let is_published = builder.environment().config.follow_published_compiler;
+                if pattern.rest.is_some() && !is_published {
                     found = true;
                 }
                 if !found {
@@ -2377,7 +2440,20 @@ fn lower_assignment_target<'a>(
                                 }
                             }
                             oxc::AssignmentTargetProperty::AssignmentTargetPropertyProperty(p) => {
-                                if !assignment_target_is_local_identifier(builder, &p.binding)? {
+                                let is_local = match &p.binding {
+                                    oxc::AssignmentTargetMaybeDefault::AssignmentTargetIdentifier(id)
+                                        if is_published =>
+                                    {
+                                        let symbol = builder.scope().resolve_reference(id);
+                                        let binding =
+                                            builder.resolve_identifier(id.name, id.span, symbol)?;
+                                        matches!(binding, VariableBinding::Identifier { .. })
+                                    }
+                                    binding => {
+                                        assignment_target_is_local_identifier(builder, binding)?
+                                    }
+                                };
+                                if !is_local {
                                     found = true;
                                     break;
                                 }
@@ -2385,7 +2461,7 @@ fn lower_assignment_target<'a>(
                         }
                     }
                 }
-                found
+                found || pattern.rest.is_some()
             } else {
                 false
             };
@@ -2588,8 +2664,11 @@ fn lower_assignment_target<'a>(
                             }
                             _ => "unknown",
                         };
+                        // The published compiler marks the part behind the dots
+                        let is_published = builder.environment().config.follow_published_compiler;
+                        let span = if is_published { other.span() } else { rest.span };
                         builder.record_error(diagnostics::unsupported_object_pattern_rest(
-                            kind, rest.span,
+                            kind, span,
                         ))?;
                     }
                 }
@@ -4136,6 +4215,14 @@ fn lower_expression<'a>(
                 Some(SimpleAssignmentTargetRef::Member(member)) => {
                     let member_span = Some(member.span());
                     let lowered = lower_member_expression_for_update(builder, member)?;
+                    if builder.environment().config.follow_published_compiler {
+                        return lower_published_member_update(
+                            builder,
+                            update,
+                            lowered,
+                            member_span,
+                        );
+                    }
                     let previous = lower_value_to_temporary(builder, lowered.value)?;
 
                     // `++` and `--` convert the operand with ToNumeric and add a one
@@ -4504,6 +4591,15 @@ fn lower_assignment_expression<'a>(
         if let Some(SimpleAssignmentTargetRef::Member(member)) =
             simple_assignment_target_ref(&assign.left)
         {
+            // The published compiler lowers the value before the object
+            if builder.environment().config.follow_published_compiler {
+                let value = lower_expression_to_temporary(builder, &assign.right)?;
+                let kind = InstructionKind::Reassign;
+                let stored =
+                    lower_member_assignment_target(builder, member.span(), kind, member, value)?;
+                let place = stored.unwrap_or(value);
+                return Ok(InstructionValue::LoadLocal { place, span: place.span });
+            }
             return lower_member_assignment_expression(builder, member, &assign.right);
         }
         match &assign.left {
@@ -5174,7 +5270,10 @@ fn lower_jsx_element_name<'a>(
         symbol: Option<SymbolId>,
         is_reference: bool,
     ) -> Result<JsxTag<'a>, OxcDiagnostic> {
-        if is_reference {
+        // The published compiler takes `<_a />` for a builtin tag
+        let is_builtin = builder.environment().config.follow_published_compiler
+            && !tag.starts_with(|first: char| first.is_ascii_uppercase());
+        if is_reference && !is_builtin {
             // Component tag: resolve as identifier and load
             let place = lower_identifier(builder, tag, span, symbol)?;
             let load_value = if builder.is_context_identifier(symbol) {
@@ -5344,6 +5443,12 @@ fn lower_jsx_element<'a>(
             }
         },
         oxc::JSXChild::Spread(spread) => {
+            if builder.environment().config.follow_published_compiler {
+                builder.environment_mut().has_jsx_spread_child = true;
+                let value = PrimitiveValue::Undefined;
+                let value = InstructionValue::Primitive { value, span: Some(spread.span) };
+                return lower_value_to_temporary(builder, value).map(Some);
+            }
             Ok(Some(lower_expression_to_temporary(builder, &spread.expression)?))
         }
     }
@@ -5443,12 +5548,6 @@ fn collect_fbt_sub_tags_from_element(
                         enum_spans,
                         plural_spans,
                         pronoun_spans,
-            if builder.environment().config.follow_published_compiler {
-                builder.environment_mut().has_jsx_spread_child = true;
-                let value = PrimitiveValue::Undefined;
-                let value = InstructionValue::Primitive { value, span: Some(spread.span) };
-                return lower_value_to_temporary(builder, value).map(Some);
-            }
                     );
                 }
                 _ => {}
@@ -5838,8 +5937,9 @@ fn lower_object_method<'a>(
         return Ok(None);
     }
 
-    let key = lower_object_property_key(builder, &method.key)?
-        .unwrap_or(ObjectPropertyKey::String { name: Ident::empty(), span: None });
+    // The published compiler lowers the key after the method
+    let is_key_last = builder.environment().config.follow_published_compiler;
+    let key = if is_key_last { None } else { lower_object_property_key(builder, &method.key)? };
 
     let func = &method.value;
     let body = func.body.as_ref().expect("object method always has a body");
@@ -5857,6 +5957,8 @@ fn lower_object_method<'a>(
     let method_value = InstructionValue::ObjectMethod { span, lowered_func };
     let method_place = lower_value_to_temporary(builder, method_value)?;
 
+    let key = if is_key_last { lower_object_property_key(builder, &method.key)? } else { key }
+        .unwrap_or(ObjectPropertyKey::String { name: Ident::empty(), span: None });
     Ok(Some(ObjectProperty { key, property_type: ObjectPropertyType::Method, place: method_place }))
 }
 
@@ -5869,7 +5971,8 @@ fn lower_object_property_key<'a>(
         // `{ ["__proto__"]: v }` defines an own property, while the non-computed
         // `"__proto__": v` sets the prototype, so the key must stay computed.
         oxc::PropertyKey::StaticStringLiteral(lit) | oxc::PropertyKey::StringLiteral(lit)
-            if !(key.is_computed() && lit.value == "__proto__") =>
+            if !(key.is_computed() && lit.value == "__proto__")
+                || builder.environment().config.follow_published_compiler =>
         {
             let Some(name) = lit.value.as_str() else {
                 if builder.environment().config.follow_published_compiler {
@@ -5958,17 +6061,29 @@ fn lower_reorderable_expression<'a>(
     lower_expression_to_temporary(builder, expr)
 }
 
+/// Gives a variable its number, if it has none yet.
+///
+/// The published compiler does that when `is_reorderable_expression` looks at a name.
+fn number_variable<'a>(builder: &mut HirBuilder<'a, '_>, ident: &oxc::IdentifierReference<'a>) {
+    if builder.environment().config.follow_published_compiler {
+        let symbol = builder.scope().resolve_reference(ident);
+        // Lowering the expression comes next, and reports the same error
+        let _ = builder.resolve_identifier(ident.name, ident.span, symbol);
+    }
+}
+
 /// Faithful to the original `is_reorderable_expression`. oxc's split member
 /// shapes (Static/Computed/PrivateField) map to the original `MemberExpression`
 /// arm; optional chains (`ChainExpression`) were not handled by the original
 /// (`OptionalMemberExpression` fell to `_ => false`), so they return false here.
-fn is_reorderable_expression(
-    builder: &HirBuilder<'_, '_>,
-    expr: &oxc::Expression,
+fn is_reorderable_expression<'a>(
+    builder: &mut HirBuilder<'a, '_>,
+    expr: &oxc::Expression<'a>,
     allow_local_identifiers: bool,
 ) -> bool {
     match expr {
         oxc::Expression::Identifier(ident) => {
+            number_variable(builder, ident);
             match builder.scope().resolve_reference(ident) {
                 None => {
                     // global, safe to reorder
@@ -6038,6 +6153,7 @@ fn is_reorderable_expression(
                 };
             }
             if let oxc::Expression::Identifier(ident) = inner {
+                number_variable(builder, ident);
                 match builder.scope().resolve_reference(ident) {
                     None => true, // global
                     Some(symbol_id) => {
