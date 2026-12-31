@@ -81,9 +81,9 @@ impl Rule for RequireAwait {
                 AstKind::AwaitExpression(_) => true,
                 AstKind::ForOfStatement(it) => it.r#await,
                 AstKind::VariableDeclaration(it) => it.kind == VariableDeclarationKind::AwaitUsing,
-                AstKind::ReturnStatement(it) => {
+                AstKind::ReturnStatement(_) => {
                     let Some(function) = get_parent_function_node(node.id(), ctx) else { continue };
-                    it.argument.is_some() && function.is_async() && {
+                    function.is_async() && {
                         let node = ctx.types().ts_node(node.kind());
                         node.expression().is_some_and(|value| is_thenable(value, ctx))
                     }

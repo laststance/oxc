@@ -542,13 +542,12 @@ fn identifier_name(node: AstKind<'_>) -> Option<&str> {
 }
 
 /// Object and property of a member expression, and whether it has brackets.
+///
+/// It leaves out `a.#b`, which the original never takes for the same as another node.
 fn member_parts(node: AstKind<'_>) -> Option<(AstKind<'_>, AstKind<'_>, bool)> {
     Some(match node {
         AstKind::StaticMemberExpression(it) => {
             (without_parentheses(&it.object), AstKind::IdentifierName(&it.property), false)
-        }
-        AstKind::PrivateFieldExpression(it) => {
-            (without_parentheses(&it.object), AstKind::PrivateIdentifier(&it.field), false)
         }
         AstKind::ComputedMemberExpression(it) => {
             (without_parentheses(&it.object), without_parentheses(&it.expression), true)

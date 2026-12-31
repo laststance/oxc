@@ -40,6 +40,10 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:161-1:179 Static private async method #f has no 'await' expression.
 2:1-2:31 Async generator function 'asyncGenerator' has no 'await' expression.
 1:11-1:27 Async function has no 'await' expression.
+14:1-14:18 Async function 'ra' has no 'await' expression.
+18:1-18:18 Async function 'rc' has no 'await' expression.
+20:1-20:18 Async function 'rd' has no 'await' expression.
+24:1-24:18 Async function 'rf' has no 'await' expression.
 2:9-2:41 Async function 'foo' has no 'await' expression.
 2:1-2:19 Async function 'foo' has no 'await' expression.
 2:19-2:34 Async function 'numberOne' has no 'await' expression.

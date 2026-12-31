@@ -9,6 +9,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 3:27-3:29 Potential leaked value n! that might cause unintentionally rendered values or rendering crashes.
 1:304-1:305 Potential leaked value n that might cause unintentionally rendered values or rendering crashes.
 1:304-1:305 Potential leaked value n that might cause unintentionally rendered values or rendering crashes.
+1:41-1:44 Potential leaked value NaN that might cause unintentionally rendered values or rendering crashes.
 6:14-6:27 Potential leaked value someCondition that might cause unintentionally rendered values or rendering crashes.
 3:28-3:29 Potential leaked value n that might cause unintentionally rendered values or rendering crashes.
 3:28-3:29 Potential leaked value n that might cause unintentionally rendered values or rendering crashes.

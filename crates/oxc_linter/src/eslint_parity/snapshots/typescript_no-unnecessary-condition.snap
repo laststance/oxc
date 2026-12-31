@@ -261,6 +261,19 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 10:11-10:17 Unnecessary conditional, expression can never have the type being checked by the type guard.
 3:11-3:23 Unnecessary `?? null`, the left-hand side is already `null` whenever the right-hand side would be used.
 4:15-4:17 Unnecessary optional chain on a non-nullish value.
+3:5-3:6 Unnecessary conditional, value is always falsy.
+4:5-4:6 Unnecessary conditional, value is always truthy.
+5:5-5:6 Unnecessary conditional, value is always falsy.
+6:5-6:6 Unnecessary conditional, value is always falsy.
+7:5-7:6 Unnecessary conditional, value is always falsy.
+8:5-8:6 Unnecessary conditional, value is always truthy.
+9:5-9:6 Unnecessary conditional, value is always falsy.
+10:5-10:6 Unnecessary conditional, value is always truthy.
+11:5-11:6 Unnecessary conditional, value is always falsy.
+12:5-12:6 Unnecessary conditional, value is always falsy.
+13:5-13:6 Unnecessary conditional, value is always falsy.
+16:5-16:6 Unnecessary conditional, value is always truthy.
+17:5-17:6 Unnecessary conditional, value is always truthy.
 4:18-4:20 Unnecessary conditional, value is always truthy.
 3:14-3:23 Unnecessary conditional, the types have no overlap.
 4:11-4:16 Unnecessary conditional, value is always falsy.

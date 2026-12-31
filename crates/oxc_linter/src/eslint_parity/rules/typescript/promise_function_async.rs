@@ -110,7 +110,6 @@ impl Rule for PromiseFunctionAsync {
                 }
                 None
             }
-            (AstKind::Function(it), _) if it.body.is_none() => return,
             (AstKind::Function(it), _) if it.is_function_declaration() => {
                 if !self.0.check_function_declarations {
                     return;
@@ -118,10 +117,9 @@ impl Rule for PromiseFunctionAsync {
                 None
             }
             (_, AstKind::MethodDefinition(it)) => match it.kind {
-                // Getters and setters cannot be async
+                // Getters and setters cannot be async. A constructor has no type that can be called
                 MethodDefinitionKind::Get | MethodDefinitionKind::Set => return,
                 MethodDefinitionKind::Method if !self.0.check_method_declarations => return,
-                MethodDefinitionKind::Constructor if !self.0.check_function_expressions => return,
                 _ => Some((it.span, it.decorators.as_slice(), it.key.span())),
             },
             _ if !self.0.check_function_expressions => return,
@@ -187,13 +185,14 @@ impl PromiseFunctionAsync {
         let is_any_enough = function.return_type().is_none();
         let is_promise = returned
             .iter()
-            .all(|ty| contains_all_types_by_name(&mut checker, *ty, true, &names, is_any_enough));
+            .all(|ty| contains_all_types_by_name(&mut checker, *ty, &names, is_any_enough));
         is_promise.then(|| {
             Some(returned.iter().any(|ty| {
                 ty.is_union()
-                    && !ty.types().iter().all(|part| {
-                        contains_all_types_by_name(&mut checker, *part, true, &names, false)
-                    })
+                    && !ty
+                        .types()
+                        .iter()
+                        .all(|part| contains_all_types_by_name(&mut checker, *part, &names, false))
             }))
         })
     }

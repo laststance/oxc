@@ -2,9 +2,12 @@
 source: crates/oxc_linter/src/eslint_parity/tests.rs
 ---
 2:7-2:10 Unsafe array destructuring of an `any` array value.
+2:7-2:59 Unsafe assignment of type `Map<(<T extends `a${"b"}`>(a: T) => T), any>` to a variable of type `Map<(<T extends `a${"b"}`>(a: T) => T), string>`.
 2:12-2:17 Unsafe assignment of an `any` value.
 3:8-3:13 Unsafe assignment of an `any` value.
+2:7-2:55 Unsafe assignment of type `Map<(<T extends `a'b`>(a: T) => T), any>` to a variable of type `Map<(<T extends `a'b`>(a: T) => T), string>`.
 1:11-1:12 Unsafe array destructuring of a tuple element with an `any` value.
+2:7-2:452 Unsafe assignment of type `Map<(<T extends "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa...` to a variable of type `Map<(<T extends "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa...`.
 3:8-3:9 Unsafe object destructuring of a property with an `any` value.
 2:8-2:13 Unsafe array destructuring of a tuple element with an error typed value.
 1:2-1:3 Unsafe array destructuring of a tuple element with an `any` value.
@@ -27,8 +30,10 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 4:7-4:16 Unsafe assignment of an error typed value.
 1:7-1:19 Unsafe assignment of an `any` value.
 3:7-3:38 Unsafe assignment of an `any` value.
+2:7-2:332 Unsafe assignment of type `Map<(<T extends "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa">(a: T) => T), any>` to a variable of type `Map<(<T extends "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa">(a: T) => T), stri...`.
 1:9-1:10 Unsafe object destructuring of a property with an `any` value.
 1:11-1:12 Unsafe object destructuring of a property with an `any` value.
+2:7-2:334 Unsafe assignment of type `Map<(<T extends "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa">(a: T) => T), any>` to a variable of type `Map<(<T extends "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa">(a: T) => T), st...`.
 1:17-1:18 Unsafe object destructuring of a property with an `any` value.
 1:7-1:38 Unsafe assignment of type `Set<any>` to a variable of type `Set<string>`.
 2:12-2:25 Unsafe spread of an `any` value in an array.
@@ -37,6 +42,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:4-1:5 Unsafe object destructuring of a property with an `any` value.
 3:3-3:24 Unsafe assignment of an `any` value.
 1:10-1:11 Unsafe object destructuring of a property with an `any` value.
+2:7-2:335 Unsafe assignment of type `Map<(<T extends "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa">(a: T) => T), a...` to a variable of type `Map<(<T extends "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa">(a: T) => T), s...`.
 2:16-2:17 Unsafe object destructuring of a property with an `any` value.
 2:24-2:25 Unsafe object destructuring of a property with an `any` value.
 2:33-2:34 Unsafe object destructuring of a property with an `any` value.
@@ -89,7 +95,10 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 11:7-11:14 Unsafe assignment of an `any` value.
 12:1-12:11 Unsafe assignment of an `any` value.
 13:2-13:14 Unsafe assignment of an `any` value.
+2:7-2:63 Unsafe assignment of type `Map<(<T extends `${"a"}'c'`>(a: T) => "z"), any>` to a variable of type `Map<(<T extends `${"a"}'c'`>(a: T) => "z"), string>`.
+2:7-2:112 Unsafe assignment of type `Map<(<T extends { "x-y"?: { "z-w": "\u00E9"; }; }, U extends T = T>(a: T, b: U) => { 'v-w': "é"; }), any>` to a variable of type `Map<(<T extends { "x-y"?: { "z-w": "\u00E9"; }; }, U extends T = T>(a: T, b: U) => { 'v-w': "é"; }), string>`.
 1:24-1:25 Unsafe object destructuring of a property with an `any` value.
+2:7-2:305 Unsafe assignment of type `Map<(<T extends "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'b">(a: T) => T), any>` to a variable of type `Map<(<T extends "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'b">(a: T) => T), string>`.
 1:15-1:16 Unsafe array destructuring of a tuple element with an `any` value.
 3:2-3:7 Unsafe assignment of an `any` value.
 4:7-4:12 Unsafe assignment of an `any` value.
@@ -102,22 +111,29 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:7-1:54 Unsafe assignment of type `Map<string, any>` to a variable of type `Map<string, string>`.
 2:7-2:19 Unsafe assignment of an error typed value.
 1:43-1:70 Unsafe assignment of type `Set<Set<Set<any>>>` to a variable of type `Set<Set<Set<string>>>`.
+2:7-2:54 Unsafe assignment of type `Map<(<T extends "\uD83D\uDE00">(a: T) => T), any>` to a variable of type `Map<(<T extends "\uD83D\uDE00">(a: T) => T), string>`.
+2:7-2:95 Unsafe assignment of type `Map<(<T extends `a\`'b'` | "\u00E9", U extends "q" = "é">(a: T, b: "é") => "z"), any>` to a variable of type `Map<(<T extends `a\`'b'` | "\u00E9", U extends "q" = "é">(a: T, b: "é") => "z"), string>`.
 1:15-1:22 Unsafe array destructuring of a tuple element with an `any` value.
 1:17-1:18 Unsafe object destructuring of a property with an `any` value.
 1:24-1:25 Unsafe object destructuring of a property with an `any` value.
+2:7-2:58 Unsafe assignment of type `Map<(<T>(a: T) => (b: T) => { c: T; }), any>` to a variable of type `Map<(<T>(a: T) => (b: T) => { c: T; }), string>`.
 1:21-1:22 Unsafe object destructuring of a property with an `any` value.
 1:17-1:18 Unsafe object destructuring of a property with an `any` value.
 4:20-4:23 Unsafe assignment of an `any` value.
 1:18-1:29 Unsafe assignment of an `any` value.
 1:20-1:21 Unsafe array destructuring of a tuple element with an `any` value.
 1:16-1:17 Unsafe object destructuring of a property with an `any` value.
+2:7-2:68 Unsafe assignment of type `Map<(<T = "é", U extends "\u00E9" = "é">(a: T) => 1), any>` to a variable of type `Map<(<T = "é", U extends "\u00E9" = "é">(a: T) => 1), string>`.
 1:5-1:6 Unsafe array destructuring of a tuple element with an `any` value.
 3:4-3:9 Unsafe assignment of an `any` value.
 1:7-1:44 Unsafe assignment of type `Map<any, any>` to a variable of type `Map<string, string>`.
 1:18-1:19 Unsafe array destructuring of a tuple element with an `any` value.
 1:8-1:15 Unsafe array destructuring of a tuple element with an `any` value.
+2:7-2:71 Unsafe assignment of type `Map<(<T extends () => "\u00E9" = () => "é">(a: T) => 1), any>` to a variable of type `Map<(<T extends () => "\u00E9" = () => "é">(a: T) => 1), string>`.
+2:7-2:303 Unsafe assignment of type `Map<(<T extends "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\u00E9">(a: T) => T), any>` to a variable of type `Map<(<T extends "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\u00E9">(a: T) => T), string>`.
 4:1-4:15 Unsafe assignment of an error typed value.
 3:23-3:35 Unsafe assignment of an `any` value.
+2:7-2:55 Unsafe assignment of type `Map<(<T extends "a\"b">(a: T) => T), any>` to a variable of type `Map<(<T extends "a\"b">(a: T) => T), string>`.
 2:8-2:13 Unsafe assignment of an `any` value.
 2:15-2:22 Unsafe assignment of an `any` value.
 3:9-3:14 Unsafe assignment of an `any` value.

@@ -180,8 +180,8 @@ fn is_method(declaration: P<Node>) -> bool {
         Some(declaration).filter(is_binary).or_else(|| declaration.parent().filter(is_binary));
     let Some(assignment) = assignment.map(|it| it.as_binary_expression()) else { return false };
     let (left, right) = (assignment.left, assignment.right());
+    // Of the values that an assignment can declare, only `a.b` and `a['b']` have an `expression`
     if assignment.operator_token.kind() != Kind::EqualsToken
-        || !matches!(left.kind(), Kind::PropertyAccessExpression | Kind::ElementAccessExpression)
         || left
             .expression()
             .is_none_or(|object| object.kind() == Kind::ThisKeyword || is_common_js_exports(object))
