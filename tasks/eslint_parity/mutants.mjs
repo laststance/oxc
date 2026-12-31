@@ -19,7 +19,7 @@
  * It exits with 1 if a mutant was missed that `equivalent-mutants.jsonl` does not explain.
  */
 import { execFileSync, spawn, spawnSync } from "node:child_process";
-import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, realpathSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { availableParallelism, homedir } from "node:os";
 import { basename, join, resolve } from "node:path";
 import { parseArgs } from "node:util";
@@ -56,6 +56,9 @@ function prepareCheckout() {
     }
   }
   if (checkout === ROOT) return;
+  // The programs of `kill-mutants.mjs` read the library files of TypeScript from here
+  const packages = join(checkout, "tasks/eslint_parity/node_modules");
+  if (!existsSync(packages)) symlinkSync(realpathSync(join(import.meta.dirname, "node_modules")), packages);
   // Recorded cases need the `node_modules` in `crates/`, so only the ones of this folder stay out
   const skipped = ["node_modules", "originals", "out"].map((name) => `--exclude=/tasks/eslint_parity/${name}`);
   run("rsync", ["-a", "--delete", "--checksum", ...skipped, ...["crates", "tasks", "Cargo.toml", "Cargo.lock"].map((path) => join(ROOT, path)), checkout]);

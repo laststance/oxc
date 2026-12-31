@@ -1,0 +1,120 @@
+name: Mutation and property tests of some rules
+
+# Heavy tests of a branch, without a computer of our own. It changes nothing and publishes nothing.
+#   gh workflow run laststance_mutants.yml -f ref=<branch> -f files="rules/typescript/no_unsafe utils/type_utils.rs"
+#   gh workflow run laststance_mutants.yml -f ref=<branch> -f rules="eslint yoda, eslint-plugin-react jsx-key" -f seeds="1 2"
+
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: Branch or commit to test
+        type: string
+        required: true
+      files:
+        description: Parts of paths under eslint_parity/, with spaces between them. Empty for no mutation test.
+        type: string
+        default: ""
+      shards:
+        description: Machines that share the mutants
+        type: number
+        default: 1
+      rules:
+        description: Rules for the property test, as `<package> <rule>` with commas between them
+        type: string
+        default: ""
+      seeds:
+        description: Seeds of the property test
+        type: string
+        default: "1"
+
+run-name: "${{ inputs.ref }}: ${{ inputs.files }} ${{ inputs.rules }}"
+
+permissions:
+  contents: read
+
+jobs:
+  plan:
+    if: inputs.files != ''
+    runs-on: ubuntu-latest
+    outputs:
+      shards: ${{ steps.shards.outputs.shards }}
+    steps:
+      - id: shards
+        env:
+          SHARDS: ${{ inputs.shards }}
+        run: echo "shards=$(seq 0 $((SHARDS - 1)) | jq -cs .)" >> "$GITHUB_OUTPUT"
+
+  mutants:
+    name: Mutants ${{ matrix.shard }}
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ${{ fromJson(needs.plan.outputs.shards) }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.ref }}
+      - uses: oxc-project/setup-node@f46a72f95efdc55273fcd042d61c84e723b2892c # v1.4.1
+      - uses: taiki-e/install-action@f7e5d7c961414b23f5b25b2da9294395d08513ad # v2.87.26
+        with:
+          tool: cargo-mutants
+      - name: Install the packages that the scripts import
+        working-directory: tasks/eslint_parity
+        run: pnpm install --ignore-scripts --frozen-lockfile
+      - name: Test the mutants
+        env:
+          FILES: ${{ inputs.files }}
+          SHARD: ${{ matrix.shard }}/${{ inputs.shards }}
+        run: |
+          files=()
+          for part in $FILES; do files+=(--file "$part"); done
+          node tasks/eslint_parity/mutants.mjs --checkout . --jobs 4 --shard "$SHARD" "${files[@]}"
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: mutants-${{ matrix.shard }}
+          # `--again` needs the programs too, but they only run on Linux
+          path: tasks/eslint_parity/out/mutants.json
+
+  property:
+    name: Property tests
+    if: inputs.rules != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.ref }}
+      - uses: oxc-project/setup-node@f46a72f95efdc55273fcd042d61c84e723b2892c # v1.4.1
+      - name: Record the tests of the originals
+        working-directory: tasks/eslint_parity
+        run: |
+          pnpm install --ignore-scripts --frozen-lockfile
+          pnpm --dir type-aware-process install --ignore-scripts --frozen-lockfile
+          node clone-originals.mjs
+          node record-tests.mjs
+          node run-original.mjs
+      - run: cargo build -p eslint_parity
+        env:
+          CARGO_PROFILE_DEV_OPT_LEVEL: "1"
+      - name: 10,000 generated programs per rule and seed
+        env:
+          RULES: ${{ inputs.rules }}
+          SEEDS: ${{ inputs.seeds }}
+        run: |
+          failed=0
+          for seed in $SEEDS; do
+            while read -r package rule; do
+              node tasks/eslint_parity/property.mjs "$package" "$rule" --seed "$seed" || failed=1
+            done < <(tr ',' '\n' <<< "$RULES")
+          done
+          exit $failed
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: counterexamples
+          path: tasks/eslint_parity/counterexamples/

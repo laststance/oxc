@@ -255,8 +255,7 @@ fn is_blank(text: &str) -> bool {
 /// Whether an even number of backslashes stands before the index, so the next character is not
 /// escaped.
 fn is_unescaped(text: &str, index: usize) -> bool {
-    let before = &text[..index];
-    (before.len() - before.trim_end_matches('\\').len()) % 2 == 0
+    text[..index].bytes().rev().take_while(|byte| *byte == b'\\').count() % 2 == 0
 }
 
 fn ends_with_unescaped_dollar(text: &str) -> bool {

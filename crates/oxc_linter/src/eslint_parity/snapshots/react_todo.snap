@@ -45,6 +45,22 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
   18 |
 
 
+5:3-7:4 Todo: (BuildHIR::lowerStatement) Handle for-await loops
+
+react.tsx:5:3
+   3 | async function Component({items}) {
+   4 |   const x = [];
+>  5 |   for  await (const item of items) {
+     |   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>  6 |     x.push(item);
+     | ^^^^^^^^^^^^^^^^^
+>  7 |   }
+     | ^^^^ (BuildHIR::lowerStatement) Handle for-await loops
+   8 |   return x;
+   9 | }
+  10 |
+
+
 3:3-9:4 Todo: (BuildHIR::lowerStatement) Handle TryStatement with a finalizer ('finally') clause
 
 react.tsx:3:3
@@ -358,6 +374,16 @@ react.tsx:3:24
   7 |
 
 
+1:77-1:83 Todo: [hoisting] EnterSSA: Expected identifier to be defined before being used
+
+Identifier d$4 is undefined.
+
+react.tsx:1:77
+> 1 | function A(p) { const e = typeof d === "undefined" ? 1 : d.a; declare const d: any; return <p a={e} /> }
+    |                                                                             ^^^^^^ [hoisting] EnterSSA: Expected identifier to be defined before being used
+  2 |
+
+
 1:32-1:33 Todo: Support functions with unreachable code that may contain hoisted declarations
 
 > 1 | function C(p) { try { } catch (e) { g(() => e); } return 1; }
@@ -459,6 +485,22 @@ error.todo-functiondecl-hoisting.tsx:12:18
 
 > 1 | function C(props) { for (let x in props.a) { foo(() => { x = 1 }); } return 1; }
     |                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ Support non-trivial for..in inits
+
+
+1:23-1:31 Todo: Support local variables named `fbt`
+
+Local variables named `fbt` may conflict with the fbt plugin and are not yet supported.
+
+> 1 | function A(p) { const fbt: any = 1; return <p>{fbt}</p>; }
+    |                       ^^^^^^^^ Support local variables named `fbt`
+
+
+1:23-1:31 Todo: Support local variables named `fbt`
+
+Local variables named `fbt` may conflict with the fbt plugin and are not yet supported.
+
+> 1 | function A(p) { const fbt: any = 1; return <p>{fbt}</p>; }
+    |                       ^^^^^^^^ Support local variables named `fbt`
 
 
 1:23-1:31 Todo: (BuildHIR::lowerStatement) Support ThrowStatement inside of try/catch

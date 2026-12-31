@@ -23,68 +23,57 @@ struct Tags {
 }
 
 /// Reads tags, and keeps those of symbols since many names point to the same one.
+///
+/// A symbol has no tags while the search for them is open. It can come back to where it started, as
+/// in `class A implements A`.
 pub struct TagReader<'c> {
     types: &'c TypeServices,
-    /// `None` while the search for the tags is still open.
-    symbols: FxHashMap<P<Symbol>, Option<Tags>>,
-    /// Accessors whose search is still open.
-    open_accessors: Vec<(P<Symbol>, Kind)>,
-    /// Whether the search came back to where it started, as in `class A implements A`.
-    is_endless: bool,
+    symbols: FxHashMap<P<Symbol>, Tags>,
+    /// Tags of the getters or of the setters of a symbol.
+    accessors: FxHashMap<(P<Symbol>, Kind), Tags>,
 }
 
 impl<'c> TagReader<'c> {
     pub fn new(types: &'c TypeServices) -> Self {
-        Self { types, symbols: FxHashMap::default(), open_accessors: vec![], is_endless: false }
+        Self { types, symbols: FxHashMap::default(), accessors: FxHashMap::default() }
     }
 
     /// Text behind `@deprecated` for a symbol, or `None` without that tag.
     pub fn text_of_symbol(&mut self, symbol: P<Symbol>) -> Option<String> {
-        let tags = self.of_symbol(symbol);
-        self.finish(tags)
+        self.of_symbol(symbol).deprecated
     }
 
     /// Text behind `@deprecated` for one overload or signature.
     pub fn text_of_declaration(&mut self, declaration: P<Node>) -> Option<String> {
-        let tags = self.of_declarations(&[declaration]);
-        self.finish(tags)
-    }
-
-    /// TypeScript overflows its stack in an endless search, and the original takes that as no tag.
-    fn finish(&mut self, tags: Tags) -> Option<String> {
-        if self.is_endless {
-            self.is_endless = false;
-            self.symbols.clear();
-            return None;
-        }
-        tags.deprecated
+        self.of_declarations(&[declaration]).deprecated
     }
 
     /// `symbol.getJsDocTags(checker)`.
     fn of_symbol(&mut self, symbol: P<Symbol>) -> Tags {
         if let Some(tags) = self.symbols.get(&symbol) {
-            self.is_endless |= tags.is_none();
-            return tags.clone().unwrap_or_default();
+            return tags.clone();
         }
-        self.symbols.insert(symbol, None);
+        self.symbols.insert(symbol, Tags::default());
         let tags = self.of_declarations(symbol.declarations());
-        self.symbols.insert(symbol, Some(tags.clone()));
+        self.symbols.insert(symbol, tags.clone());
         tags
     }
 
     /// `symbol.getContextualJsDocTags(declaration, checker)`, for a getter or a setter.
     fn of_accessor(&mut self, symbol: P<Symbol>, kind: Kind) -> Tags {
-        if self.open_accessors.contains(&(symbol, kind)) {
-            self.is_endless = true;
-            return Tags::default();
+        let key = (symbol, kind);
+        if !self.accessors.contains_key(&key) {
+            self.accessors.insert(key, Tags::default());
+            let accessors: Vec<P<Node>> =
+                symbol.declarations().iter().copied().filter(|it| it.kind() == kind).collect();
+            let tags = self.of_declarations(&accessors);
+            self.accessors.insert(key, tags);
         }
-        self.open_accessors.push((symbol, kind));
-        let accessors: Vec<P<Node>> =
-            symbol.declarations().iter().copied().filter(|it| it.kind() == kind).collect();
-        let tags = self.of_declarations(&accessors);
-        self.open_accessors.pop();
         // The tags of the other accessor are better than none
-        if tags.is_some { tags } else { self.of_symbol(symbol) }
+        match self.accessors.get(&key) {
+            Some(tags) if tags.is_some => tags.clone(),
+            _ => self.of_symbol(symbol),
+        }
     }
 
     /// `getJsDocTagsOfDeclarations`. A member without tags gets those of the member it overrides.
@@ -273,20 +262,19 @@ fn add_comment_tags(node: P<Node>, tags: &mut Vec<P<Node>>) {
     }
 }
 
-/// Adds the `@param` tags of the function that belong to the parameter.
+/// Adds the `@param` tags of the function that belong to the parameter. No code can name a
+/// parameter such as `{ a }`, so its tags do not matter.
 fn add_parameter_tags(parameter: P<Node>, tags: &mut Vec<P<Node>>) {
     let (Some(name), Some(function)) = (parameter.name(), parameter.parent()) else { return };
-    let mut all = tags_of(function);
-    all.retain(|tag| tag.kind() == Kind::JSDocParameterTag);
-    if name.kind() == Kind::Identifier {
-        all.retain(|tag| {
+    if name.kind() != Kind::Identifier {
+        return;
+    }
+    tags.extend(tags_of(function).into_iter().filter(|tag| {
+        tag.kind() == Kind::JSDocParameterTag && {
             let tag = tag.as_jsdoc_parameter_or_property_tag().name();
             tag.kind() == Kind::Identifier && tag.text() == name.text()
-        });
-        tags.extend(all);
-    } else if let Some(index) = function.parameters().iter().position(|it| *it == parameter) {
-        tags.extend(all.get(index));
-    }
+        }
+    }));
 }
 
 /// `getNextJSDocCommentLocation`.
@@ -297,7 +285,6 @@ fn next_comment_location(node: P<Node>) -> Option<P<Node>> {
         | Kind::ExportAssignment
         | Kind::PropertyDeclaration
         | Kind::ReturnStatement => true,
-        Kind::ExpressionStatement => node.kind() == Kind::PropertyAccessExpression,
         Kind::ModuleDeclaration => {
             parent.body().is_some_and(|body| body.kind() == Kind::ModuleDeclaration)
         }

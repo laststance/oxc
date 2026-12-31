@@ -5,17 +5,39 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 2:13-2:18 Default value is useless because the property is not optional.
 6:26-6:35 Default value is useless because the property is not optional.
 2:18-2:27 Default value is useless because it is undefined. Optional parameters are already undefined by default.
+2:6-2:15 Default value is useless because it is undefined. Optional propertys are already undefined by default.
+3:11-3:20 Default value is useless because it is undefined. Optional propertys are already undefined by default.
 2:22-2:24 Default value is useless because the property is not optional.
 5:20-5:22 Default value is useless because the property is not optional.
 4:29-4:31 Default value is useless because the property is not optional.
 2:28-2:30 Default value is useless because the property is not optional.
 2:20-2:29 Default value is useless because it is undefined. Optional propertys are already undefined by default.
+1:20-1:21 Default value is useless because the property is not optional.
 2:20-2:22 Default value is useless because the parameter is not optional.
 6:26-6:35 Default value is useless because the property is not optional.
+3:24-3:41 Default value is useless because the property is not optional.
+3:75-3:78 Default value is useless because the parameter is not optional.
 2:13-2:18 Default value is useless because the property is not optional.
 2:13-2:22 Default value is useless because it is undefined. Optional propertys are already undefined by default.
+2:18-2:19 Default value is useless because the property is not optional.
+2:24-2:27 Default value is useless because the property is not optional.
 1:1-1:1 This rule requires the `strictNullChecks` compiler option to be turned on to function correctly.
 2:22-2:24 Default value is useless because the property is not optional.
+1:18-1:19 Default value is useless because the property is not optional.
+1:24-1:32 Default value is useless because the property is not optional.
+2:18-2:19 Default value is useless because the property is not optional.
+2:24-2:26 Default value is useless because the property is not optional.
+3:13-3:14 Default value is useless because the property is not optional.
+3:18-3:21 Default value is useless because the property is not optional.
+4:13-4:14 Default value is useless because the property is not optional.
+4:18-4:20 Default value is useless because the property is not optional.
+5:23-5:24 Default value is useless because the property is not optional.
+5:29-5:37 Default value is useless because the property is not optional.
+5:42-5:57 Default value is useless because the property is not optional.
+6:23-6:24 Default value is useless because the property is not optional.
+6:29-6:37 Default value is useless because the property is not optional.
+7:23-7:24 Default value is useless because the property is not optional.
+7:29-7:48 Default value is useless because the property is not optional.
 2:13-2:16 Default value is useless because the property is not optional.
 2:12-2:21 Default value is useless because it is undefined. Optional propertys are already undefined by default.
 3:15-3:16 Default value is useless because the property is not optional.
@@ -32,4 +54,18 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:1-1:1 This rule requires the `strictNullChecks` compiler option to be turned on to function correctly.
 2:18-2:27 Default value is useless because it is undefined. Optional parameters are already undefined by default.
 3:25-3:27 Default value is useless because the property is not optional.
+1:18-1:19 Default value is useless because the property is not optional.
+1:31-1:32 Default value is useless because the property is not optional.
+1:46-1:47 Default value is useless because the property is not optional.
+1:61-1:62 Default value is useless because the property is not optional.
+1:75-1:76 Default value is useless because the property is not optional.
+1:89-1:90 Default value is useless because the property is not optional.
+1:99-1:100 Default value is useless because the property is not optional.
+1:111-1:112 Default value is useless because the property is not optional.
+1:122-1:123 Default value is useless because the property is not optional.
+2:23-2:24 Default value is useless because the property is not optional.
+2:38-2:39 Default value is useless because the property is not optional.
+2:53-2:54 Default value is useless because the property is not optional.
+2:66-2:67 Default value is useless because the property is not optional.
 2:13-2:18 Default value is useless because the property is not optional.
+6:8-6:17 Default value is useless because it is undefined. Optional propertys are already undefined by default.

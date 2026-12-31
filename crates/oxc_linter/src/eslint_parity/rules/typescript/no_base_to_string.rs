@@ -97,10 +97,6 @@ impl Rule for NoBaseToString {
         serde_json::from_value::<DefaultRuleConfig<Self>>(value).map(DefaultRuleConfig::into_inner)
     }
 
-    fn to_configuration(&self) -> Option<Result<serde_json::Value, serde_json::Error>> {
-        Some(serde_json::to_value(&self.0))
-    }
-
     fn run_once(&self, ctx: &LintContext) {
         let mut check = Check {
             ctx,
@@ -640,10 +636,7 @@ impl<'a> Check<'_, 'a> {
         let Some(source_elements) = self.element_types(source) else { return Usefulness::Always };
         let is_tuple = target.is_tuple_type();
         if is_tuple
-            && tuple_flags(target)
-                .into_iter()
-                .fold(ElementFlags::empty(), |all, it| all | it)
-                .intersects(ElementFlags::Variable)
+            && tuple_flags(target).iter().any(|flags| flags.intersects(ElementFlags::Variable))
         {
             return Usefulness::Always;
         }
@@ -869,7 +862,7 @@ impl<'a> Check<'_, 'a> {
         for (index, argument) in arguments.iter().enumerate() {
             if let AstKind::SpreadElement(spread) = argument {
                 let value = AstKind::from_expression(unparenthesized(&spread.argument));
-                self.check_spread(call, value, count + offset, index == count);
+                self.check_spread(call, value, count, index == count);
             } else {
                 let constraint = Target::Constraint { call, count, offset, index };
                 self.check_site_with(*argument, &[constraint], true);

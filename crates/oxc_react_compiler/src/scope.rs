@@ -332,6 +332,22 @@ impl<'s> ScopeResolver<'s> {
         self.scoping().get_reference(ident.reference_id.get()?).symbol_id()
     }
 
+    /// Whether an identifier gets its value from a pattern, as `x` in `[x] = list`.
+    ///
+    /// The published compiler does not count these as captured variables of a callback.
+    pub fn is_pattern_target(&self, ident: &IdentifierReference) -> bool {
+        let is_in_pattern = matches!(
+            self.nodes.parent_kind(ident.node_id()),
+            AstKind::ArrayAssignmentTarget(_)
+                | AstKind::AssignmentTargetRest(_)
+                | AstKind::AssignmentTargetWithDefault(_)
+                | AstKind::AssignmentTargetPropertyIdentifier(_)
+                | AstKind::AssignmentTargetPropertyProperty(_)
+        );
+        // Default values and computed keys only read
+        is_in_pattern && self.scoping.get_reference(ident.reference_id()).is_write()
+    }
+
     /// Resolve a binding identifier to its symbol, but only when this
     /// identifier is the symbol's original declaration site. Redeclarations
     /// (`function x() {} function x() {}`) return `None`, so callers fall back

@@ -24,6 +24,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 5:12-5:20 Mixing number and string enums can be confusing.
 4:12-4:20 Mixing number and string enums can be confusing.
 6:7-6:10 Mixing number and string enums can be confusing.
+3:14-3:17 Mixing number and string enums can be confusing.
 6:3-6:4 Mixing number and string enums can be confusing.
 6:7-6:8 Mixing number and string enums can be confusing.
 6:7-6:10 Mixing number and string enums can be confusing.

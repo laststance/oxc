@@ -7,10 +7,12 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:1-2:8 Using 'Program[comments.1.type='Line'][comments.1.value=' b']' is not allowed.
 1:22-1:44 Using 'VariableDeclaration[kind='await using']' is not allowed.
 1:1-1:13 Using 'Program[tokens.3.value='<']' is not allowed.
+1:1-2:1 Using 'Program[tokens.length=0][comments.length=1]' is not allowed.
 1:1-1:3 Using 'Program[comments]' is not allowed.
 1:1-1:2 Using 'Identifier[range.0=0]' is not allowed.
 1:1-1:2 Using 'EmptyStatement' is not allowed.
 1:1-2:9 Using 'Program[comments.0.type='Block'][comments.0.value=/ a\n b /]' is not allowed.
+1:1-1:12 Using 'Program[comments.0.range.0=3][comments.0.range.1=11]' is not allowed.
 1:1-2:5 Using 'Program[comments.0.range.0=2]' is not allowed.
 1:1-1:13 Using 'Program[tokens.3.value='&lt;']' is not allowed.
 1:1-1:39 Using 'TryStatement' is not allowed.
@@ -25,12 +27,17 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:1-1:31 custom message with {{selector}}
 1:1-1:4 Using 'Identifier' is not allowed.
 1:1-1:4 Using 'Identifier[name="bar"]' is not allowed.
+1:1-1:21 Using 'Program[tokens.4.type="Null"]' is not allowed.
+1:1-1:21 Using 'Program[tokens.6.type="RegularExpression"]' is not allowed.
+1:1-1:21 Using 'Program[tokens.0.type="Template"][tokens.0.value=/^`a/]' is not allowed.
 1:1-3:1 Using 'Program[comments.0.range.0=5][comments.0.loc.start.line=2]' is not allowed.
 1:1-1:4 Using 'Identifier[name="bar"]' is not allowed.
 1:12-1:17 Using 'Property > Literal.key' is not allowed.
 1:22-1:28 Using '* ~ *' is not allowed.
+1:1-2:2 Using 'Program[tokens.2.range.0=4][tokens.2.loc.start.line=2][tokens.2.loc.start.column=0]' is not allowed.
 1:1-1:11 Using 'Program[tokens.0.value='var']' is not allowed.
 1:13-1:17 Using 'Literal[regex.flags=/./]' is not allowed.
+1:1-1:15 Using 'Program[tokens.3.type="PrivateIdentifier"][tokens.3.value="b"]' is not allowed.
 1:1-1:5 Using ':nth-child(1)' is not allowed.
 1:1-1:32 Using ':nth-child(1)' is not allowed.
 1:8-1:14 Using ':nth-child(1)' is not allowed.
@@ -39,6 +46,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:5-1:14 Using 'ifstatement > .test' is not allowed.
 1:11-1:23 Using '[optional=true]' is not allowed.
 1:11-1:19 Using '[optional=true]' is not allowed.
+1:1-2:2 Using 'Program[tokens.2.range.0=4][tokens.2.loc.start.line=2][tokens.2.loc.start.column=0]' is not allowed.
 1:1-1:6 Using 'Program[tokens.0.regex.flags='g']' is not allowed.
 1:3-1:19 Using 'VariableDeclaration[kind='using']' is not allowed.
 1:1-1:14 Using 'VariableDeclaration' is not allowed.
@@ -54,4 +62,5 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:1-1:32 Using 'ImportDeclaration[source.value=/^some\/path$/]' is not allowed.
 1:1-1:14 Using 'VariableDeclaration' is not allowed.
 1:1-1:16 Using 'Program[tokens.4.value="'&lt;'"]' is not allowed.
+1:1-3:3 Using 'Program[comments.0.range.0=3][comments.0.loc.end.column=9][comments.1.range.0=10][comments.1.loc.start.line=2]' is not allowed.
 1:1-3:3 Using 'Program[comments.0.value=' b'][comments.1.value=' c']' is not allowed.

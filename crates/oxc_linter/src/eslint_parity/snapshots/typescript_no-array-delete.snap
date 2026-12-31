@@ -2,6 +2,12 @@
 source: crates/oxc_linter/src/eslint_parity/tests.rs
 ---
 3:3-3:14 Using the `delete` operator with an array expression is unsafe.
+5:9-5:26 Using the `delete` operator with an array expression is unsafe.
+5:28-5:47 Using the `delete` operator with an array expression is unsafe.
+5:49-5:68 Using the `delete` operator with an array expression is unsafe.
+5:70-5:91 Using the `delete` operator with an array expression is unsafe.
+5:93-5:110 Using the `delete` operator with an array expression is unsafe.
+8:1-8:15 Using the `delete` operator with an array expression is unsafe.
 3:1-3:14 Using the `delete` operator with an array expression is unsafe.
 4:1-4:16 Using the `delete` operator with an array expression is unsafe.
 1:1-1:20 Using the `delete` operator with an array expression is unsafe.

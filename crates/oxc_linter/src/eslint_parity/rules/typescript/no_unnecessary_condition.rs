@@ -1,6 +1,3 @@
-use std::cmp::Ordering;
-
-use num_bigint::BigInt;
 use rustc_hash::FxHashSet;
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
@@ -20,6 +17,7 @@ use crate::{
     context::LintContext,
     eslint_parity::utils::{
         estree_nodes::chain_element_kind,
+        js_text::from_typescript,
         static_value::{self, Value, static_node_value},
         ts_api_utils::{
             call_signatures, construct_signatures, get_call_signatures_of_type,
@@ -143,10 +141,6 @@ impl Rule for NoUnnecessaryCondition {
         serde_json::from_value::<DefaultRuleConfig<Self>>(value).map(DefaultRuleConfig::into_inner)
     }
 
-    fn to_configuration(&self) -> Option<Result<serde_json::Value, serde_json::Error>> {
-        Some(serde_json::to_value(&self.0))
-    }
-
     fn run_once(&self, ctx: &LintContext<'_>) {
         let is_strict = is_strict_null_checks(ctx.types());
         if !is_strict && !self.0.allow_rule_to_run_without_strict_null_checks_i_know_what_i_am_doing
@@ -227,9 +221,7 @@ impl NoUnnecessaryCondition {
                 conditions.check_array_predicate(it);
                 conditions.check_optional_chain(node, "");
             }
-            AstKind::StaticMemberExpression(_) | AstKind::PrivateFieldExpression(_) => {
-                conditions.check_optional_chain(node, ".");
-            }
+            AstKind::StaticMemberExpression(_) => conditions.check_optional_chain(node, "."),
             AstKind::ComputedMemberExpression(_) => conditions.check_optional_chain(node, ""),
             _ => {}
         }
@@ -271,11 +263,11 @@ fn inner_link(node: AstKind<'_>) -> Option<AstKind<'_>> {
     }))
 }
 
+/// Whether the node has `?.` of its own. TypeScript does not allow `a?.#b`.
 fn is_optional(node: AstKind<'_>) -> bool {
     match node {
         AstKind::StaticMemberExpression(it) => it.optional,
         AstKind::ComputedMemberExpression(it) => it.optional,
-        AstKind::PrivateFieldExpression(it) => it.optional,
         AstKind::CallExpression(it) => it.optional,
         _ => false,
     }
@@ -349,7 +341,7 @@ fn to_static_value(checker: &Checker, ty: P<Type>) -> Option<Value> {
         return None;
     }
     Some(match ty.as_literal_type().value()? {
-        LiteralValue::String(text) => Value::String(text.to_string()),
+        LiteralValue::String(text) => Value::String(from_typescript(text).into_owned()),
         LiteralValue::Number(number) => Value::Number(number.0),
         LiteralValue::Boolean(value) => Value::Boolean(value),
         LiteralValue::BigInt(it) => Value::BigInt(match (it.base10_value, it.negative) {
@@ -481,65 +473,6 @@ fn optional_chain_can_come_from<'a>(node: AstKind<'a>, is_source: IsSource<'_, '
         inner = without_parentheses(&it.expression);
     }
     optional_chain_can_come_from(inner, is_source)
-}
-
-/// `left {operator} right`, or `None` for an operator that does not compare.
-fn compare(left: &Value, operator: BinaryOperator, right: &Value) -> Option<bool> {
-    if !(operator.is_equality() || operator.is_compare()) {
-        return None;
-    }
-    if !matches!((left, right), (Value::BigInt(_), _) | (_, Value::BigInt(_))) {
-        return match static_value::binary(operator, left, right).ok()? {
-            Value::Boolean(value) => Some(value),
-            _ => None,
-        };
-    }
-    let is_nullish = |value: &Value| matches!(value, Value::Null | Value::Undefined);
-    let order = compare_big_ints(left, right);
-    Some(match operator {
-        BinaryOperator::StrictEquality => left.is_strictly_equal(right),
-        BinaryOperator::StrictInequality => !left.is_strictly_equal(right),
-        BinaryOperator::Equality | BinaryOperator::Inequality => {
-            let is_equal =
-                !is_nullish(left) && !is_nullish(right) && order == Some(Ordering::Equal);
-            is_equal == (operator == BinaryOperator::Equality)
-        }
-        BinaryOperator::LessThan => order.is_some_and(Ordering::is_lt),
-        BinaryOperator::LessEqualThan => order.is_some_and(Ordering::is_le),
-        BinaryOperator::GreaterThan => order.is_some_and(Ordering::is_gt),
-        _ => order.is_some_and(Ordering::is_ge),
-    })
-}
-
-/// Orders two values of which at least one is a `BigInt`. `None` means that all comparisons fail.
-fn compare_big_ints(left: &Value, right: &Value) -> Option<Ordering> {
-    fn to_big_int(value: &Value) -> Option<BigInt> {
-        match value {
-            Value::BigInt(digits) => digits.parse().ok(),
-            Value::String(text) if text.trim().is_empty() => Some(BigInt::ZERO),
-            Value::String(text) => text.trim().parse().ok(),
-            Value::Boolean(value) => Some(BigInt::from(u8::from(*value))),
-            Value::Null => Some(BigInt::ZERO),
-            _ => None,
-        }
-    }
-    fn compare_with_number(big_int: &Value, number: f64) -> Option<Ordering> {
-        if number.is_nan() {
-            return None;
-        }
-        if number.is_infinite() {
-            return Some(if number > 0.0 { Ordering::Less } else { Ordering::Greater });
-        }
-        // The whole part has a finite number of digits, and the rest decides if they are equal
-        let whole: BigInt = format!("{:.0}", number.trunc()).parse().ok()?;
-        let rest = number.fract().partial_cmp(&0.0)?.reverse();
-        Some(to_big_int(big_int)?.cmp(&whole).then(rest))
-    }
-    match (left, right) {
-        (_, Value::Number(number)) => compare_with_number(left, *number),
-        (Value::Number(number), _) => compare_with_number(right, *number).map(Ordering::reverse),
-        _ => Some(to_big_int(left)?.cmp(&to_big_int(right)?)),
-    }
 }
 
 fn is_discriminant_type(ty: P<Type>) -> bool {
@@ -774,7 +707,8 @@ impl<'a> Conditions<'_, 'a> {
             let mut checker = self.ctx.types().checker();
             let values = (to_static_value(&checker, left), to_static_value(&checker, right));
             if let (Some(left_value), Some(right_value)) = values {
-                let result = compare(&left_value, operator, &right_value).unwrap_or_default();
+                let compared = static_value::binary(operator, &left_value, &right_value);
+                let result = matches!(compared, Ok(Value::Boolean(true)));
                 let left = checker.type_text(left);
                 let right = checker.type_text(right);
                 let operator = operator.as_str();
@@ -912,8 +846,7 @@ impl<'a> Conditions<'_, 'a> {
                         values.iter().any(|other| !other.is_strictly_equal(value))
                     })
             }
-            _ if inner_link(source).is_some() => self.is_read_from_asserted_any(source),
-            _ => false,
+            _ => self.is_read_from_asserted_any(source),
         })
     }
 

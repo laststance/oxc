@@ -66,9 +66,14 @@ test("the copy button puts a working config in the clipboard", async ({ page, co
 test("slash and Enter on a rule page search from the header", async ({ page }) => {
   // Arrange
   await page.goto("./rules/react/jsx-key/");
+  const search = page.locator("[data-search-input]");
 
   // Act
-  await page.keyboard.press("/");
+  // The page shows up before its script runs, and a key that comes earlier is lost
+  await expect(async () => {
+    await page.keyboard.press("/");
+    await expect(search).toBeFocused({ timeout: 500 });
+  }).toPass();
   await page.keyboard.type("no-debugger");
   await page.keyboard.press("Enter");
 

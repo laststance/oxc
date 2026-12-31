@@ -399,6 +399,13 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 3:1-3:23 Prefer using an optional chain expression instead, as it's more concise and easier to read.
 10:1-10:67 Prefer using an optional chain expression instead, as it's more concise and easier to read.
 4:1-4:35 Prefer using an optional chain expression instead, as it's more concise and easier to read.
+4:1-4:15 Prefer using an optional chain expression instead, as it's more concise and easier to read.
+6:1-6:21 Prefer using an optional chain expression instead, as it's more concise and easier to read.
+18:1-18:21 Prefer using an optional chain expression instead, as it's more concise and easier to read.
+20:1-20:21 Prefer using an optional chain expression instead, as it's more concise and easier to read.
+21:1-21:23 Prefer using an optional chain expression instead, as it's more concise and easier to read.
+22:1-22:21 Prefer using an optional chain expression instead, as it's more concise and easier to read.
+23:1-23:27 Prefer using an optional chain expression instead, as it's more concise and easier to read.
 1:1-1:31 Prefer using an optional chain expression instead, as it's more concise and easier to read.
 1:2-1:19 Prefer using an optional chain expression instead, as it's more concise and easier to read.
 2:1-4:7 Prefer using an optional chain expression instead, as it's more concise and easier to read.
@@ -594,6 +601,9 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 3:1-3:21 Prefer using an optional chain expression instead, as it's more concise and easier to read.
 13:1-13:77 Prefer using an optional chain expression instead, as it's more concise and easier to read.
 3:1-3:22 Prefer using an optional chain expression instead, as it's more concise and easier to read.
+1:42-1:54 Prefer using an optional chain expression instead, as it's more concise and easier to read.
+1:56-1:68 Prefer using an optional chain expression instead, as it's more concise and easier to read.
+1:70-1:87 Prefer using an optional chain expression instead, as it's more concise and easier to read.
 10:1-10:53 Prefer using an optional chain expression instead, as it's more concise and easier to read.
 3:1-3:21 Prefer using an optional chain expression instead, as it's more concise and easier to read.
 12:1-16:36 Prefer using an optional chain expression instead, as it's more concise and easier to read.

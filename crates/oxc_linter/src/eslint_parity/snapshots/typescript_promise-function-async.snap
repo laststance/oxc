@@ -33,6 +33,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 6:1-6:49 Functions that return promises must be async. Consider adding an explicit return type annotation if the function is intended to return a union of promise and non-promise types.
 4:3-4:18 Functions that return promises must be async.
 2:42-2:44 Functions that return promises must be async.
+14:14-14:16 Functions that return promises must be async.
 4:1-4:35 Functions that return promises must be async.
 4:1-4:39 Functions that return promises must be async.
 3:3-3:39 Functions that return promises must be async.

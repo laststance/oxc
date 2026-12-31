@@ -43,6 +43,9 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 4:12-4:14 Async function used in a context where a void function is expected.
 12:3-12:13 Value-returning function used in a context where a void function is expected.
 5:5-5:11 Value returned in a context where a void return is expected.
+7:5-7:7 Value-returning function used in a context where a void function is expected.
+11:5-11:7 Value-returning function used in a context where a void function is expected.
+12:35-12:37 Value-returning function used in a context where a void function is expected.
 2:73-2:75 Async function used in a context where a void function is expected.
 2:31-2:36 Value returned in a context where a void return is expected.
 10:5-10:11 Value returned in a context where a void return is expected.

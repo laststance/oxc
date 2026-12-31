@@ -45,7 +45,9 @@ for (const [name, { plugin }] of Object.entries(ORIGINALS)) {
   for (const line of lines) {
     const testCase = JSON.parse(line);
     if (onlyRule && testCase.rule !== onlyRule) continue;
-    if (isFlow(testCase) || !testCase.expected?.reports || isNotSupported(testCase)) continue;
+    // The tests of an original can fail for other reasons, so only `add-case.mjs` records wrong options
+    const isRefused = testCase.expected?.refused && testCase.from === "add-case.mjs";
+    if (isFlow(testCase) || (!testCase.expected?.reports && !isRefused) || isNotSupported(testCase)) continue;
     const runnerCase = toRunnerCase(name, plugin, testCase);
     const module = testCase.rule.replaceAll(/[-/]/g, "_");
     const rules = join(SOURCE, "rules", plugin);
@@ -56,7 +58,7 @@ for (const [name, { plugin }] of Object.entries(ORIGINALS)) {
     if (cwd === MOCK_CWD || cwd.startsWith(`${FILES_ROOT}/`)) rest.cwd = cwd;
     if (rest.typed && !rest.typed.files) rest.typed.root = copyProject(name, rest.typed.root);
     if (!written.has(file)) written.set(file, []);
-    written.get(file).push({ id: testCase.id, line: JSON.stringify({ ...rest, expected: testCase.expected.reports }) });
+    written.get(file).push({ id: testCase.id, line: JSON.stringify({ ...rest, expected: testCase.expected.reports ?? null }) });
   }
 }
 for (const [file, cases] of written) {

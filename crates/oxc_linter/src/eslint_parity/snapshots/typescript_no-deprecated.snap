@@ -5,9 +5,12 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 4:13-4:54 `reexportedDeprecatedFunctionWithOverloads` is deprecated. Reason
 7:3-7:4 `b` is deprecated.
 9:13-9:16 `b` is deprecated.
+6:3-6:4 `m` is deprecated. why
 5:22-5:25 `Foo` is deprecated.
 3:1-3:10 `aLongName` is deprecated.
 7:5-7:6 `A` is deprecated.
+2:79-2:81 `#m` is deprecated. why
+2:100-2:102 `#m` is deprecated. why
 7:3-7:4 `a` is deprecated.
 7:3-7:4 `b` is deprecated.
 7:3-7:6 `b` is deprecated.
@@ -16,10 +19,35 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 7:5-7:8 `a` is deprecated.
 7:3-7:4 `b` is deprecated.
 6:13-6:28 `deprecatedField` is deprecated.
+8:1-8:2 `f` is deprecated. not this
+11:1-11:2 `g` is deprecated.
 5:3-5:6 `b` is deprecated.
 5:5-5:6 `A` is deprecated.
+3:16-3:19 `dep` is deprecated. why
+3:39-3:42 `dep` is deprecated. why
+3:84-3:87 `dep` is deprecated. why
+3:102-3:105 `dep` is deprecated. why
 7:3-7:6 `b` is deprecated.
+2:11-2:12 `A` is deprecated. ns
+2:13-2:14 `B` is deprecated. ns
+2:15-2:16 `C` is deprecated. ns
+3:1-3:2 `A` is deprecated. ns
+3:3-3:4 `B` is deprecated. ns
+3:5-3:6 `C` is deprecated. ns
+4:1-4:2 `A` is deprecated. ns
+7:1-7:2 `q` is deprecated. stmt
+9:1-9:2 `s` is deprecated. inner
+9:4-9:5 `t` is deprecated. second
+17:3-17:4 `a` is deprecated. prop
+17:8-17:9 `b` is deprecated. fn
+17:13-17:14 `b` is deprecated. fn
+17:20-17:21 `c` is deprecated. method
+17:27-17:28 `d` is deprecated. value
+19:22-19:23 `b` is deprecated. init
+22:1-22:2 `u` is deprecated. ret
+22:6-22:7 `u` is deprecated. ret
 4:8-4:12 `fail` is deprecated. since v10.0.0 - use fail([message]) or other assert functions instead.
+3:1-3:2 `f` is deprecated. why
 9:3-9:4 `b` is deprecated.
 7:13-7:16 `b` is deprecated.
 5:26-5:29 `Foo` is deprecated.
@@ -37,6 +65,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 6:5-6:6 `a` is deprecated.
 7:8-7:23 `deprecatedField` is deprecated.
 4:1-4:19 `deprecatedFunction` is deprecated.
+3:9-3:10 `a` is deprecated. why
 7:17-7:34 `deprecatedField` is deprecated.
 9:13-9:16 `b` is deprecated.
 6:3-6:6 `b` is deprecated.
@@ -60,9 +89,21 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 4:9-4:50 `reexportedDeprecatedFunctionWithOverloads` is deprecated. Reason
 9:3-9:4 `b` is deprecated.
 4:22-4:62 `ReexportedClassWithDeprecatedConstructor` is deprecated. Reason
+6:1-6:2 `a` is deprecated. both
+13:1-13:2 `c` is deprecated. see {@link a} and {@linkcode btext} and {@linkplain athe a} and {@link https://x.y site} and {@link https://x.y site} and {@link Array<string>} and {@link Array<Map<string, 1>>text} and {@link a() call} and {@link missing } and {@link missing text} and {@link missing text} and {@link missing<a>} and {@link missing<a> b} and {@link missing<a> b} and {@link missing() b} and {@link } and {@link |x} and {@linkcode missing y} and {@linkplain a.b } and {@link a#b } and {@link <a>} and {@link a<b}
 6:16-6:31 `deprecatedField` is deprecated.
 6:18-6:19 `1` is deprecated.
 5:29-5:32 `Foo` is deprecated.
+8:16-8:17 `1` is deprecated. one
+8:23-8:25 `2` is deprecated. big
+8:31-8:36 `a-b` is deprecated. text
+8:42-8:43 `c` is deprecated. name
+9:17-9:20 `c` is deprecated. name
+9:28-9:29 `1` is deprecated. one
+11:5-11:6 `1` is deprecated. one
+11:12-11:14 `2` is deprecated. big
+11:20-11:25 `a-b` is deprecated. text
+11:31-11:32 `c` is deprecated. name
 3:11-3:12 `a` is deprecated. Reason.
 4:9-4:49 `ReexportedClassWithDeprecatedConstructor` is deprecated. Reason
 3:1-3:2 `a` is deprecated.
@@ -76,6 +117,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 9:3-9:4 `b` is deprecated.
 3:13-3:14 `a` is deprecated.
 5:18-5:19 `A` is deprecated.
+4:24-4:25 `b` is deprecated. why
 4:13-4:27 `normalVariable` is deprecated.
 3:1-3:2 `a` is deprecated.
 8:13-8:16 `b` is deprecated.
@@ -86,10 +128,21 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 4:18-4:33 `DeprecatedClass` is deprecated.
 6:9-6:12 `foo` is deprecated.
 4:9-4:23 `normalVariable` is deprecated.
+6:9-6:10 `m` is deprecated. why
+6:31-6:32 `m` is deprecated. why
+6:42-6:43 `m` is deprecated. why
 4:8-4:26 `deprecatedVariable` is deprecated.
 10:3-10:11 `b` is deprecated.
+7:8-7:9 `x` is deprecated. x
+10:11-10:12 `x` is deprecated. x
+16:6-16:7 `x` is deprecated. x
+18:5-18:6 `x` is deprecated. x
+19:27-19:28 `x` is deprecated. x
+21:6-21:7 `x` is deprecated. x
 19:34-19:48 `deprecatedProp` is deprecated.
 7:3-7:4 `b` is deprecated.
+6:3-6:4 `p` is deprecated. A
+6:10-6:11 `q` is deprecated. B
 7:17-7:51 `deprecatedField` is deprecated.
 4:13-4:53 `ReexportedClassWithDeprecatedConstructor` is deprecated. Reason
 7:16-7:17 `a` is deprecated.
@@ -100,12 +153,17 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 7:38-7:39 `a` is deprecated. Use `b` instead.
 3:1-3:2 `a` is deprecated.
 7:16-7:31 `deprecatedField` is deprecated.
+3:10-3:11 `a` is deprecated. a
+4:15-4:16 `b` is deprecated. a
+9:1-9:2 `f` is deprecated. f
 10:3-10:6 `b` is deprecated.
+6:3-6:4 `m` is deprecated. why
 9:3-9:6 `b` is deprecated.
 8:1-8:2 `f` is deprecated.
 11:3-11:4 `b` is deprecated.
 4:22-4:36 `normalVariable` is deprecated.
 7:17-7:39 `deprecatedField` is deprecated.
+4:5-4:6 `m` is deprecated. why
 2:15-2:16 `T` is deprecated. Reason
 7:5-7:11 `anchor` is deprecated.
 6:8-6:23 `DeprecatedClass` is deprecated.
@@ -130,6 +188,10 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 7:13-7:22 `b` is deprecated.
 10:5-10:10 `super` is deprecated.
 9:3-9:4 `b` is deprecated.
+3:15-3:18 `dep` is deprecated. why
+3:33-3:36 `dep` is deprecated. why
+3:49-3:52 `dep` is deprecated. why
+5:9-5:10 `a` is deprecated. G
 7:34-7:35 `a` is deprecated. Use `b` instead.
 10:5-10:10 `super` is deprecated. test reason
 5:1-5:2 `a` is deprecated.
@@ -144,8 +206,19 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 4:22-4:63 `reexportedDeprecatedFunctionWithOverloads` is deprecated. Reason
 7:3-7:6 `b` is deprecated.
 3:1-3:2 `a` is deprecated.
+6:3-6:4 `x` is deprecated. prop
+7:3-7:4 `x` is deprecated. prop
+11:3-11:4 `z` is deprecated. two
+11:9-11:10 `w` is deprecated. two
+12:3-12:4 `z` is deprecated. two
+12:8-12:9 `w` is deprecated. two
+14:3-14:4 `v` is deprecated. right
 12:13-12:16 `1` is deprecated. reason for deprecation
 9:3-9:6 `b` is deprecated.
+2:24-2:33 `x` is deprecated. why
+3:24-3:34 `x` is deprecated. why
+4:27-4:28 `x` is deprecated. why
+5:24-5:25 `x` is deprecated. why
 3:11-3:12 `a` is deprecated.
 5:5-5:6 `A` is deprecated.
 7:5-7:11 `anchor` is deprecated.
@@ -165,6 +238,8 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 6:10-6:11 `b` is deprecated.
 4:26-4:56 `ClassWithDeprecatedConstructor` is deprecated.
 5:3-5:7 `test` is deprecated.
+5:8-5:9 `b` is deprecated. why
+5:37-5:38 `b` is deprecated. why
 8:1-8:4 `foo` is deprecated.
 5:3-5:4 `b` is deprecated.
 11:3-11:4 `b` is deprecated.
@@ -177,6 +252,9 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 10:20-10:21 `a` is deprecated. Use `b` instead.
 7:12-7:27 `deprecatedField` is deprecated.
 9:9-9:10 `b` is deprecated.
+5:3-5:4 `m` is deprecated. why
+5:8-5:9 `m` is deprecated. why
+5:13-5:14 `m` is deprecated. why
 4:22-4:63 `reexportedDeprecatedFunctionWithOverloads` is deprecated. Reason
 9:3-9:6 `b` is deprecated.
 4:22-4:36 `normalFunction` is deprecated.
@@ -190,6 +268,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 9:5-9:6 `A` is deprecated.
 8:17-8:20 `deprecatedField` is deprecated.
 11:14-11:15 `b` is deprecated. Use `c` instead.
+4:2-4:3 `T` is deprecated. why
 9:19-9:20 `B` is deprecated.
 7:13-7:14 `b` is deprecated.
 3:1-3:2 `a` is deprecated.
@@ -197,6 +276,11 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 4:1-4:9 `imported` is deprecated.
 4:9-4:23 `normalFunction` is deprecated.
 7:9-7:12 `foo` is deprecated.
+4:56-4:57 `x` is deprecated. why
+2:33-2:34 `p` is deprecated. why
+3:33-3:34 `m` is deprecated. why
+4:42-4:43 `q` is deprecated. why
+5:37-5:38 `g` is deprecated. why
 3:11-3:12 `a` is deprecated.
 4:13-4:27 `normalFunction` is deprecated.
 9:20-9:21 `a` is deprecated. Use `b` instead.
@@ -205,7 +289,9 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 7:5-7:11 `legacy` is deprecated.
 4:13-4:44 `deprecatedFunctionWithOverloads` is deprecated.
 6:16-6:31 `deprecatedField` is deprecated.
+4:1-4:2 `t` is deprecated. why
 6:19-6:34 `deprecatedField` is deprecated.
+6:9-6:10 `a` is deprecated. G
 8:16-8:17 `b` is deprecated.
 5:5-5:6 `A` is deprecated.
 7:10-7:16 `anchor` is deprecated.

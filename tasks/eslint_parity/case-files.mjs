@@ -75,9 +75,13 @@ export const withRealPaths = (value, folder) => JSON.parse(JSON.stringify(value)
  * The original reports it only where the file system ignores casing, so `cargo test` leaves these
  * cases out on Linux, as the original's own tests do.
  */
-export function ignoresCasing({ code, filename }, folder) {
+export function ignoresCasing({ code, filename, settings }, folder) {
   const start = dirname(resolve(folder, filename ?? "file.js"));
-  return Array.from(withRealPaths(code, folder).matchAll(/["'`]([./][^"'`\n]*)["'`]/g), ([, specifier]) => resolve(start, specifier)).some((path) => {
+  const relative = Array.from(withRealPaths(code, folder).matchAll(/["'`]([./][^"'`\n]*)["'`]/g), ([, specifier]) => resolve(start, specifier.replace(/\?.*/, "")));
+  // A resolver can look for plain names in folders that the settings give
+  const searched = ["import", "import-x"].flatMap((plugin) => settings?.[`${plugin}/resolver`]?.node?.paths ?? []);
+  const named = searched.flatMap((path) => Array.from(code.matchAll(/["'`]([^./"'`\n][^"'`\n]*)["'`]/g), ([, specifier]) => resolve(folder, path, specifier)));
+  return [...relative, ...named].some((path) => {
     // Outside of the folder, `/users/1` in a URL would look like `/Users` of a Mac
     if (!path.toLowerCase().startsWith(`${folder.toLowerCase()}/`)) return false;
     const spellingsIn = (parent) => (existsSync(parent) ? readdirSync(parent) : []).flatMap((name) => [name, name.replace(/\.[^.]+$/, "")]);

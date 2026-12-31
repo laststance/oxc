@@ -184,10 +184,7 @@ fn mask(text: &str) -> String {
         let length = match char {
             '\'' | '"' => text_length(rest, char),
             '/' if rest.starts_with("/*") => rest[2..].find("*/").map(|at| at + 4),
-            '/' if rest.starts_with("//") => {
-                let is_line_end = |char| matches!(char, '\n' | '\r' | '\u{2028}' | '\u{2029}');
-                Some(rest.find(is_line_end).unwrap_or(rest.len()))
-            }
+            '/' if rest.starts_with("//") => Some(rest.find(is_line_end).unwrap_or(rest.len())),
             _ => None,
         };
         match length {
@@ -208,6 +205,10 @@ fn mask(text: &str) -> String {
     masked
 }
 
+fn is_line_end(char: char) -> bool {
+    matches!(char, '\n' | '\r' | '\u{2028}' | '\u{2029}')
+}
+
 /// Length of a text in quotes, or `None` if it does not end on the line.
 fn text_length(text: &str, quote: char) -> Option<usize> {
     let mut chars = text.char_indices().skip(1);
@@ -215,7 +216,8 @@ fn text_length(text: &str, quote: char) -> Option<usize> {
         match char {
             '\n' => return None,
             '\\' => {
-                chars.next()?;
+                // The original does not know a line break behind a backslash
+                chars.next().filter(|(_, char)| !is_line_end(*char))?;
             }
             char if char == quote => return Some(at + 1),
             _ => {}

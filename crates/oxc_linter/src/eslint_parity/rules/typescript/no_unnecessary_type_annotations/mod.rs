@@ -131,9 +131,7 @@ fn report<'a>(annotation: &'a TSTypeAnnotation<'a>, message: &'static str, ctx: 
 
 fn check_function<'a>(function: FunctionNode<'a>, ctx: &LintContext<'a>) {
     let params = function.params();
-    let rest_has_annotation =
-        params.rest.as_ref().is_some_and(|rest| rest.type_annotation.is_some());
-    if !params.items.iter().any(has_annotation) && !rest_has_annotation {
+    if !params.items.iter().any(has_annotation) {
         return;
     }
     let signatures = contextual_signatures(function, ctx);

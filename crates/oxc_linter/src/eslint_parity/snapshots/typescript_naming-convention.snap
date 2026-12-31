@@ -52,6 +52,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 3:18-3:28 Type Parameter name `snake_case` must have two leading underscore(s).
 4:14-4:24 Type Parameter name `snake_case` must have two leading underscore(s).
 5:19-5:29 Type Parameter name `snake_case` must have two leading underscore(s).
+2:78-2:80 Class Property name `1` must match one of the following formats: PascalCase
 2:7-2:17 Class name `UPPER_CASE` must have one of the following suffixes: MySuffix
 3:16-3:26 Class name `UPPER_CASE` must have one of the following suffixes: MySuffix
 4:23-4:33 Class name `UPPER_CASE` must have one of the following suffixes: MySuffix
@@ -4000,6 +4001,8 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 9:19-9:34 Parameter name `strictCamelCase` must have one of the following prefixes: MyPrefix1, MyPrefix2
 10:19-10:34 Parameter name `strictCamelCase` must have one of the following prefixes: MyPrefix1, MyPrefix2
 11:22-11:37 Parameter name `strictCamelCase` must have one of the following prefixes: MyPrefix1, MyPrefix2
+2:122-2:124 Object Literal Property name `1` must match one of the following formats: UPPER_CASE
+2:129-2:133 Object Literal Property name `16` must match one of the following formats: UPPER_CASE
 2:37-2:47 Parameter Property name `UPPER_CASE` must have one of the following suffixes: MySuffix1, MySuffix2
 3:38-3:48 Parameter Property name `UPPER_CASE` must have one of the following suffixes: MySuffix1, MySuffix2
 4:46-4:56 Parameter Property name `UPPER_CASE` must have one of the following suffixes: MySuffix1, MySuffix2
@@ -25122,6 +25125,10 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 9:18-9:25 Type Method name `UPPER` must have one of the following suffixes: MySuffix1, MySuffix2
 2:6-2:22 Type Alias name `StrictPascalCase` must have one of the following suffixes: MySuffix
 3:6-3:22 Type Alias name `StrictPascalCase` must have one of the following suffixes: MySuffix
+1:21-1:24 Import name `a_b` must match one of the following formats: camelCase
+1:47-1:50 Import name `g_h` must match one of the following formats: camelCase
+2:13-2:16 Import name `i_j` must match one of the following formats: camelCase
+3:8-3:11 Import name `k_l` must match one of the following formats: camelCase
 2:11-2:21 Interface name `snake_case` must have one of the following suffixes: MySuffix1, MySuffix2
 2:7-2:17 Variable name `snake_case` must have one of the following suffixes: MySuffix1, MySuffix2
 3:10-3:20 Function name `snake_case` must have one of the following suffixes: MySuffix1, MySuffix2
@@ -29831,6 +29838,8 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 7:18-7:25 Type Method name `UPPER` must have one leading underscore(s).
 8:18-8:23 Type Method name `UPPER` must have one leading underscore(s).
 9:18-9:25 Type Method name `UPPER` must have one leading underscore(s).
+1:21-1:24 Import name `a_b` must match one of the following formats: camelCase
+1:47-1:50 Import name `g_h` must match one of the following formats: camelCase
 2:23-2:34 Classic Accessor name `_UPPER_CASE` must have two leading underscore(s).
 3:23-3:36 Classic Accessor name `_UPPER_CASE` must have two leading underscore(s).
 4:29-4:40 Classic Accessor name `_UPPER_CASE` must have two leading underscore(s).
@@ -34103,6 +34112,10 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 19:6-19:12 Type Alias name `UPPER_` must have two trailing underscore(s).
 20:6-20:12 Enum name `UPPER_` must have two trailing underscore(s).
 21:19-21:25 Type Parameter name `UPPER_` must have two trailing underscore(s).
+1:12-1:24 Parameter name `this` must match one of the following formats: UPPER_CASE
+1:26-1:37 Parameter name `a_b` must match one of the following formats: UPPER_CASE
+2:13-2:20 Parameter name `this` must match one of the following formats: UPPER_CASE
+3:20-3:30 Parameter name `this` must match one of the following formats: UPPER_CASE
 2:25-2:41 Class Method name `StrictPascalCase` must have one leading underscore(s).
 3:25-3:43 Class Method name `StrictPascalCase` must have one leading underscore(s).
 4:31-4:47 Class Method name `StrictPascalCase` must have one leading underscore(s).

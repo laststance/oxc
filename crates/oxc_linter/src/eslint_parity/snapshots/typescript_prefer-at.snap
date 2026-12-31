@@ -28,6 +28,17 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 3:6-3:29 Prefer using `.at()` with a negative index over subtracting from `.length`.
 3:5-3:44 Prefer using `.at()` with a negative index over subtracting from `.length`.
 3:5-3:28 Prefer using `.at()` with a negative index over subtracting from `.length`.
+2:47-2:80 Prefer using `.at()` with a negative index over subtracting from `.length`.
+2:82-2:109 Prefer using `.at()` with a negative index over subtracting from `.length`.
+2:116-2:149 Prefer using `.at()` with a negative index over subtracting from `.length`.
+3:1-3:17 Prefer using `.at()` with a negative index over subtracting from `.length`.
+4:1-4:21 Prefer using `.at()` with a negative index over subtracting from `.length`.
+7:1-7:19 Prefer using `.at()` with a negative index over subtracting from `.length`.
+8:1-8:23 Prefer using `.at()` with a negative index over subtracting from `.length`.
+9:66-9:93 Prefer using `.at()` with a negative index over subtracting from `.length`.
+9:113-9:140 Prefer using `.at()` with a negative index over subtracting from `.length`.
+9:149-9:176 Prefer using `.at()` with a negative index over subtracting from `.length`.
+9:185-9:212 Prefer using `.at()` with a negative index over subtracting from `.length`.
 3:1-3:40 Prefer using `.at()` with a negative index over subtracting from `.length`.
 3:1-3:24 Prefer using `.at()` with a negative index over subtracting from `.length`.
 3:10-3:33 Prefer using `.at()` with a negative index over subtracting from `.length`.

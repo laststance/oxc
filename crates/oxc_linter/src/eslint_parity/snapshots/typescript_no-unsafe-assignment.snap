@@ -2,6 +2,8 @@
 source: crates/oxc_linter/src/eslint_parity/tests.rs
 ---
 2:7-2:10 Unsafe array destructuring of an `any` array value.
+2:12-2:17 Unsafe assignment of an `any` value.
+3:8-3:13 Unsafe assignment of an `any` value.
 1:11-1:12 Unsafe array destructuring of a tuple element with an `any` value.
 3:8-3:9 Unsafe object destructuring of a property with an `any` value.
 2:8-2:13 Unsafe array destructuring of a tuple element with an error typed value.
@@ -10,6 +12,16 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 3:7-3:8 Unsafe array destructuring of a tuple element with an `any` value.
 1:11-1:12 Unsafe object destructuring of a property with an `any` value.
 1:1-1:23 Unsafe assignment of type `[any]` to a variable of type `[[[[any]]]]`.
+2:14-2:15 Unsafe object destructuring of a property with an `any` value.
+2:22-2:26 Unsafe assignment of an `any` value.
+3:17-3:19 Unsafe object destructuring of a property with an `any` value.
+3:26-3:32 Unsafe assignment of an `any` value.
+4:15-4:16 Unsafe object destructuring of a property with an `any` value.
+4:23-4:27 Unsafe assignment of an `any` value.
+5:17-5:18 Unsafe object destructuring of a property with an `any` value.
+5:25-5:32 Unsafe assignment of an `any` value.
+6:17-6:18 Unsafe object destructuring of a property with an `any` value.
+6:25-6:32 Unsafe assignment of an `any` value.
 6:3-6:24 Unsafe assignment of an `any` value.
 3:6-3:14 Unsafe object destructuring of a property with an error typed value.
 4:7-4:16 Unsafe assignment of an error typed value.
@@ -25,6 +37,38 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:4-1:5 Unsafe object destructuring of a property with an `any` value.
 3:3-3:24 Unsafe assignment of an `any` value.
 1:10-1:11 Unsafe object destructuring of a property with an `any` value.
+2:16-2:17 Unsafe object destructuring of a property with an `any` value.
+2:24-2:25 Unsafe object destructuring of a property with an `any` value.
+2:33-2:34 Unsafe object destructuring of a property with an `any` value.
+2:44-2:45 Unsafe object destructuring of a property with an `any` value.
+2:55-2:56 Unsafe object destructuring of a property with an `any` value.
+2:65-2:66 Unsafe object destructuring of a property with an `any` value.
+2:71-2:72 Unsafe object destructuring of a property with an `any` value.
+2:79-2:80 Unsafe object destructuring of a property with an `any` value.
+2:86-2:87 Unsafe object destructuring of a property with an `any` value.
+2:94-2:98 Unsafe assignment of an `any` value.
+2:100-2:104 Unsafe assignment of an `any` value.
+2:106-2:113 Unsafe assignment of an `any` value.
+2:115-2:122 Unsafe assignment of an `any` value.
+2:124-2:128 Unsafe assignment of an `any` value.
+2:130-2:134 Unsafe assignment of an `any` value.
+2:136-2:140 Unsafe assignment of an `any` value.
+2:142-2:146 Unsafe assignment of an `any` value.
+4:11-4:12 Unsafe object destructuring of a property with an `any` value.
+4:19-4:20 Unsafe object destructuring of a property with an `any` value.
+4:28-4:29 Unsafe object destructuring of a property with an `any` value.
+4:39-4:40 Unsafe object destructuring of a property with an `any` value.
+4:50-4:51 Unsafe object destructuring of a property with an `any` value.
+4:60-4:61 Unsafe object destructuring of a property with an `any` value.
+4:66-4:67 Unsafe object destructuring of a property with an `any` value.
+4:74-4:75 Unsafe object destructuring of a property with an `any` value.
+4:82-4:86 Unsafe assignment of an `any` value.
+4:88-4:92 Unsafe assignment of an `any` value.
+4:94-4:101 Unsafe assignment of an `any` value.
+4:103-4:110 Unsafe assignment of an `any` value.
+4:112-4:116 Unsafe assignment of an `any` value.
+4:118-4:122 Unsafe assignment of an `any` value.
+4:124-4:128 Unsafe assignment of an `any` value.
 4:3-4:24 Unsafe assignment of an `any` value.
 5:3-5:19 Unsafe assignment of an `any` value.
 6:3-6:29 Unsafe assignment of an `any` value.
@@ -47,6 +91,8 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 13:2-13:14 Unsafe assignment of an `any` value.
 1:24-1:25 Unsafe object destructuring of a property with an `any` value.
 1:15-1:16 Unsafe array destructuring of a tuple element with an `any` value.
+3:2-3:7 Unsafe assignment of an `any` value.
+4:7-4:12 Unsafe assignment of an `any` value.
 1:12-1:13 Unsafe object destructuring of a property with an `any` value.
 3:3-3:25 Unsafe assignment of an `any` value.
 2:7-2:21 Unsafe assignment of an `any` value.
@@ -66,11 +112,19 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:20-1:21 Unsafe array destructuring of a tuple element with an `any` value.
 1:16-1:17 Unsafe object destructuring of a property with an `any` value.
 1:5-1:6 Unsafe array destructuring of a tuple element with an `any` value.
+3:4-3:9 Unsafe assignment of an `any` value.
 1:7-1:44 Unsafe assignment of type `Map<any, any>` to a variable of type `Map<string, string>`.
 1:18-1:19 Unsafe array destructuring of a tuple element with an `any` value.
 1:8-1:15 Unsafe array destructuring of a tuple element with an `any` value.
 4:1-4:15 Unsafe assignment of an error typed value.
 3:23-3:35 Unsafe assignment of an `any` value.
+2:8-2:13 Unsafe assignment of an `any` value.
+2:15-2:22 Unsafe assignment of an `any` value.
+3:9-3:14 Unsafe assignment of an `any` value.
+3:19-3:32 Unsafe assignment of an `any` value.
+3:21-3:26 Unsafe assignment of an `any` value.
+4:13-4:18 Unsafe assignment of an `any` value.
+4:33-4:38 Unsafe assignment of an `any` value.
 4:9-4:17 Unsafe assignment of an `any` value.
 1:7-1:8 Unsafe object destructuring of a property with an `any` value.
 3:7-3:38 Unsafe assignment of an error typed value.

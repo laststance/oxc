@@ -184,7 +184,7 @@ fn count_in(
         return;
     }
     let ty = types.checker().get_type_at_location(node);
-    collector.visit(ty, false, polarity, node.kind() == Kind::TypeParameter);
+    collector.visit(ty, false, polarity, false);
     if is_mutable {
         collector.visit(ty, false, polarity.of_parameter(), false);
     }
@@ -503,7 +503,7 @@ fn is_readonly_mapped_type(ty: P<Type>) -> bool {
 
 /// Whether the type comes from an alias like `type Readonly<T> = { readonly [P in keyof T]: T[P] }`.
 fn is_readonly_utility_alias(ty: P<Type>) -> bool {
-    if !is_mapped_type(ty) || alias_arguments(ty).len() != 1 || !is_readonly_mapped_type(ty) {
+    if !is_mapped_type(ty) || !is_readonly_mapped_type(ty) {
         return false;
     }
     let declaration = ty.alias().and_then(|alias| alias.symbol()).and_then(|symbol| {

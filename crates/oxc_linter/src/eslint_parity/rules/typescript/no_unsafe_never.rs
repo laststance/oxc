@@ -102,13 +102,9 @@ impl Rule for NoUnsafeNever {
                     check_assignment_target(&it.left, expression_node(&it.right), ctx);
                 }
             }
+            // `({ a = b } = {})` never gets a report, because TypeScript expects no type for `b` there
             AstKind::AssignmentTargetWithDefault(it) => {
                 check_assignment_target(&it.binding, expression_node(&it.init), ctx);
-            }
-            AstKind::AssignmentTargetPropertyIdentifier(it) => {
-                if let Some(init) = &it.init {
-                    check_value(expression_node(init), ctx);
-                }
             }
             AstKind::AssignmentPattern(it) => {
                 check_binding_target(&it.left, false, expression_node(&it.right), ctx);

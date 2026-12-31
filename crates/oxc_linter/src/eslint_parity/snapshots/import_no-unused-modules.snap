@@ -397,6 +397,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:1-1:138 exported declaration 'ts' not used within other modules
 1:1-1:138 exported declaration 'noext' not used within other modules
 1:1-1:138 exported declaration 'nobody' not used within other modules
+1:1-1:35 No exports found
 2:10-2:22 exported declaration 'foo' not used within other modules
 1:1-1:138 exported declaration 'hidden' not used within other modules
 1:1-1:138 exported declaration 'dot' not used within other modules

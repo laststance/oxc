@@ -400,7 +400,7 @@ pub fn has_deprecation(text: &str, docstyle: &[String]) -> bool {
 impl<'p, 'a> ParsedModule<'p, 'a> {
     /// The tree of the statements that `broken_module.rs` keeps, with the text of the file.
     pub fn of_broken(&self, text: &'p str) -> Self {
-        Self { text, is_broken: true, has_deprecation: false, ..*self }
+        Self { text, is_broken: true, ..*self }
     }
 
     /// Text of a comment without its delimiters.

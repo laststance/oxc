@@ -18,6 +18,8 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 3:3-3:22 Use 'includes()' method instead.
 3:3-3:22 Use 'includes()' method instead.
 3:3-3:22 Use 'includes()' method instead.
+1:113-1:127 Use `String#includes()` method with a string instead.
+1:129-1:142 Use `String#includes()` method with a string instead.
 3:3-3:20 Use 'includes()' method instead.
 3:3-3:28 Use `String#includes()` method with a string instead.
 3:3-3:22 Use 'includes()' method instead.

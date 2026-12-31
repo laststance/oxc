@@ -64,7 +64,6 @@ pub struct NamingConvention(Box<Conventions>);
 
 #[derive(Debug, Clone)]
 pub struct Conventions {
-    config: Config,
     /// Rules for each entry of [`Selector::SINGLE`].
     rules: Vec<Vec<Rule>>,
     /// Whether some options ask for the modifier `unused`, which takes a look at the whole file.
@@ -78,7 +77,6 @@ impl Conventions {
             rules.extend(options::normalize(convention)?);
         }
         Ok(Self {
-            config,
             needs_unused: rules.iter().any(Rule::needs_unused),
             rules: Selector::SINGLE
                 .iter()
@@ -142,10 +140,6 @@ impl LintRule for NamingConvention {
         Conventions::new(serde_json::from_value(value)?)
             .map(|conventions| Self(Box::new(conventions)))
             .map_err(serde_json::Error::custom)
-    }
-
-    fn to_configuration(&self) -> Option<Result<serde_json::Value, serde_json::Error>> {
-        Some(serde_json::to_value(&self.0.config))
     }
 
     fn run_once(&self, ctx: &LintContext) {

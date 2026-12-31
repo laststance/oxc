@@ -4,7 +4,7 @@ use oxc_ast::{AstKind, ast::Expression};
 use oxc_diagnostics::OxcDiagnostic;
 use oxc_macros::declare_oxc_lint;
 use oxc_span::GetSpan;
-use oxc_syntax::operator::{LogicalOperator, UnaryOperator};
+use oxc_syntax::operator::LogicalOperator;
 
 use crate::{
     AstNode,
@@ -117,13 +117,8 @@ impl<'a> Search<'_, 'a> {
     }
 
     fn is_safe(&mut self, left: &'a Expression<'a>) -> bool {
-        match left {
-            // Always a boolean
-            Expression::UnaryExpression(it) if it.operator == UnaryOperator::LogicalNot => {
-                return true;
-            }
-            Expression::Identifier(it) if it.name == "NaN" => return false,
-            _ => {}
+        if matches!(left, Expression::Identifier(it) if it.name == "NaN") {
+            return false;
         }
         // The original also stops at the text `'NaN'`
         if matches!(static_value(left, self.ctx), Some(Value::String(text)) if text == "NaN") {

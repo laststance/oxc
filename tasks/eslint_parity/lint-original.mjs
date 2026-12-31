@@ -137,6 +137,12 @@ function readsThroughSatisfies(node) {
   return Boolean(isRead || ts.forEachChild(node, readsThroughSatisfies));
 }
 
+/** Compares the types of each `a as T`, as `no-unsafe-type-assertion` does. */
+function compareAssertedTypes(node, checker) {
+  if (ts.isAssertionExpression(node)) checker.isTypeAssignableTo(checker.getTypeAtLocation(node.expression), checker.getTypeAtLocation(node));
+  ts.forEachChild(node, (child) => compareAssertedTypes(child, checker));
+}
+
 /**
  * Whether TypeScript 6, which the original uses, and TypeScript 7, which Oxlint uses, can give a typed
  * program other types. Such a program says nothing about the rule.
@@ -144,7 +150,8 @@ function readsThroughSatisfies(node) {
  * The property test calls it for a program that differs. The first kind uses a variable, function or class
  * to find its own type. TypeScript gives such a type up at the place where it notices the circle, and
  * the versions notice it at other places. The others are JavaScript that declares by assignment, an
- * assignment to a name in parentheses, and `satisfies` in front of a property.
+ * assignment to a name in parentheses, `satisfies` in front of a property, and recursive types on which
+ * only TypeScript 6 runs out of stack.
  */
 export function dependsOnTypeScriptVersion({ code, filename, language }) {
   const tsconfigRootDir = typedRootOf({ language });
@@ -154,7 +161,13 @@ export function dependsOnTypeScriptVersion({ code, filename, language }) {
   const { services } = typescriptParser.parseForESLint(code, { ...parserOptions, filePath });
   const file = services.program.getSourceFile(filePath);
   if ((ts.isSourceFileJS(file) && declaresByAssignment(file)) || declaresNameInParentheses(file) || readsThroughSatisfies(file)) return true;
-  return services.program.getSemanticDiagnostics(file).some((error) => CIRCULAR.has(error.code));
+  try {
+    compareAssertedTypes(file, services.program.getTypeChecker());
+    return services.program.getSemanticDiagnostics(file).some((error) => CIRCULAR.has(error.code));
+  } catch (error) {
+    if (error instanceof RangeError) return true;
+    throw error;
+  }
 }
 
 /**
@@ -469,7 +482,7 @@ export async function lintWithOriginal(name, testCase) {
     // A rule can refuse a project with an error that starts with its own name. ESLint stops there and
     // prints it, and the port reports the same text at the start of the file.
     if (crash.startsWith(`${testCase.rule} `)) return { reports: [{ message: crash, line: 1, column: 1, endLine: 1, endColumn: 1 }] };
-    return { crash };
+    return { crash, ...(crash.startsWith('Key "rules":') && { refused: true }) };
   }
   const fatal = messages.find((message) => message.fatal);
   // Some tests hold TypeScript but name no parser. Oxc reads both, so the original should too.

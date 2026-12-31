@@ -6,6 +6,9 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 4:7-4:8 Qualifier is unnecessary since 'B' is in scope.
 4:20-4:21 Qualifier is unnecessary since 'x' is in scope.
 5:14-5:17 Qualifier is unnecessary since 'T' is in scope.
+4:12-4:13 Qualifier is unnecessary since 'B' is in scope.
+5:12-5:13 Qualifier is unnecessary since 'B' is in scope.
+6:3-6:4 Qualifier is unnecessary since 'x' is in scope.
 4:12-4:15 Qualifier is unnecessary since 'T' is in scope.
 5:14-5:19 Qualifier is unnecessary since 'D' is in scope.
 5:15-5:18 Qualifier is unnecessary since 'x' is in scope.

@@ -93,10 +93,6 @@ impl Rule for NoUselessDefaultAssignment {
         serde_json::from_value::<DefaultRuleConfig<Self>>(value).map(DefaultRuleConfig::into_inner)
     }
 
-    fn to_configuration(&self) -> Option<Result<serde_json::Value, serde_json::Error>> {
-        Some(serde_json::to_value(&self.0))
-    }
-
     fn run<'a>(&self, node: &AstNode<'a>, ctx: &LintContext<'a>) {
         if matches!(node.kind(), AstKind::Program(_)) {
             if !self.0.allow_rule_to_run_without_strict_null_checks_i_know_what_i_am_doing
@@ -229,10 +225,6 @@ fn function_of<'a>(
     parameter: &FormalParameter<'a>,
     ctx: &LintContext<'a>,
 ) -> Option<(FunctionNode<'a>, usize)> {
-    // Such a parameter is a node of its own in ESTree
-    if parameter.accessibility.is_some() || parameter.readonly || parameter.r#override {
-        return None;
-    }
     let function = ctx.nodes().parent_kind(ctx.nodes().parent_node(node).id());
     let function = FunctionNode::of(function)?;
     let index = function.params().items.iter().position(|it| it.span == parameter.span)?;
@@ -458,13 +450,8 @@ fn has_conditional(expression: &Expression<'_>, steps: &[Step]) -> bool {
     {
         return true;
     }
-    match steps {
-        [step, rest @ ..] if !rest.is_empty() => values_at(expression, step)
-            .into_iter()
-            .flatten()
-            .any(|value| has_conditional(value, rest)),
-        _ => false,
-    }
+    let [step, rest @ ..] = steps else { return false };
+    values_at(expression, step).into_iter().flatten().any(|value| has_conditional(value, rest))
 }
 
 fn has_property(expression: &Expression<'_>, steps: &[Step]) -> bool {

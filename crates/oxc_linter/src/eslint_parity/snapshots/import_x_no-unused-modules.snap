@@ -81,6 +81,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:1-1:138 exported declaration 'ts' not used within other modules
 1:1-1:138 exported declaration 'noext' not used within other modules
 1:1-1:138 exported declaration 'nobody' not used within other modules
+1:1-1:32 exported declaration 'unused' not used within other modules
 1:1-1:138 exported declaration 'hidden' not used within other modules
 1:1-1:138 exported declaration 'dot' not used within other modules
 1:1-1:138 exported declaration 'deepDot' not used within other modules
@@ -309,6 +310,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:1-1:138 exported declaration 'ts' not used within other modules
 1:1-1:138 exported declaration 'noext' not used within other modules
 1:1-1:138 exported declaration 'nobody' not used within other modules
+1:1-1:35 No exports found
 1:1-1:22 exported declaration 'z' not used within other modules
 1:22-1:45 exported declaration 'default' not used within other modules
 1:1-1:138 exported declaration 'hidden' not used within other modules
@@ -331,6 +333,8 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:1-1:138 exported declaration 'ts' not used within other modules
 1:1-1:138 exported declaration 'noext' not used within other modules
 1:1-1:138 exported declaration 'nobody' not used within other modules
+1:1-1:39 exported declaration 'a' not used within other modules
+1:1-1:39 exported declaration 'unused' not used within other modules
 1:1-1:138 exported declaration 'b' not used within other modules
 1:1-1:138 exported declaration 'dot' not used within other modules
 1:1-1:138 exported declaration 'text' not used within other modules
@@ -742,6 +746,9 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:1-1:138 exported declaration 'ts' not used within other modules
 1:1-1:138 exported declaration 'noext' not used within other modules
 1:1-1:138 exported declaration 'nobody' not used within other modules
+1:1-1:39 exported declaration 'b' not used within other modules
+1:1-1:39 exported declaration 'a' not used within other modules
+1:1-1:39 exported declaration 'unused' not used within other modules
 1:1-1:20 exported declaration 'a' not used within other modules
 1:21-1:38 exported declaration 'default' not used within other modules
 1:48-1:49 exported declaration 'b' not used within other modules

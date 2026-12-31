@@ -14,6 +14,7 @@ use oxc_ast::{
 use oxc_semantic::Semantic;
 use oxc_str::JSStr;
 use oxc_syntax::xml_entities::XML_ENTITIES;
+use oxc_type_aware::core::stringutil::decode_js_string_rune;
 
 use crate::eslint_parity::source_code::is_whitespace;
 
@@ -79,6 +80,23 @@ pub fn from_units(units: impl IntoIterator<Item = u16>) -> String {
 /// The text of a string in the AST.
 pub fn js_text(value: JSStr<'_>) -> Cow<'_, str> {
     value.as_str().map_or_else(|| Cow::Owned(from_units(value.encode_utf16())), Cow::Borrowed)
+}
+
+/// A text that the TypeScript checker holds, which has three other characters for half an emoji.
+pub fn from_typescript(text: &str) -> Cow<'_, str> {
+    // Each of the three is one of the 32 from U+FDD0 on
+    if !text.contains(|char| ('\u{FDD0}'..='\u{FDEF}').contains(&char)) {
+        return Cow::Borrowed(text);
+    }
+    let mut halves = String::with_capacity(text.len());
+    let mut rest = text;
+    while !rest.is_empty() {
+        let (code, size) = decode_js_string_rune(rest);
+        // `char` holds every code but the ones of a half
+        halves.extend(char::from_u32(code).or_else(|| char::from_u32(HALVES + code - 0xD800)));
+        rest = &rest[size..];
+    }
+    Cow::Owned(halves)
 }
 
 /// `text.trim()`.

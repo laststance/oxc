@@ -388,16 +388,6 @@ fn is_index_signature(member: P<Node>) -> bool {
     member.kind() == TsKind::IndexSignature
 }
 
-fn is_property(member: P<Node>) -> bool {
-    matches!(
-        member.kind(),
-        TsKind::PropertySignature
-            | TsKind::MethodSignature
-            | TsKind::GetAccessor
-            | TsKind::SetAccessor
-    )
-}
-
 fn is_optional(member: P<Node>) -> bool {
     matches!(member.kind(), TsKind::PropertySignature | TsKind::MethodSignature)
         && member.question_token().is_some()
@@ -405,7 +395,7 @@ fn is_optional(member: P<Node>) -> bool {
 
 fn leaves_weak_type(members: &[P<Node>], removed: &[P<Node>]) -> bool {
     let mut left = members.iter().filter(|member| !removed.contains(member)).peekable();
-    left.peek().is_some() && left.all(|member| is_property(*member) && is_optional(*member))
+    left.peek().is_some() && left.all(|member| is_optional(*member))
 }
 
 /// The name inside of `[…]`, without parentheses.
@@ -426,7 +416,7 @@ fn member_key(checker: &mut Checker, member: P<Node>) -> Option<Key> {
     let key = if let Some(name) = computed_name(name) {
         Key::of_type(checker.get_type_at_location(name))
     } else {
-        Key::of_text(name.text(), name.kind() == TsKind::NumericLiteral)
+        Key::of_text(name.text(), false)
     };
     key.name.is_some().then_some(key)
 }
@@ -537,9 +527,7 @@ impl<'a> PatternChecker<'_, 'a> {
                     if let Some(key) = index_key_node(*member) {
                         index_signatures.push((*member, checker.get_type_at_location(key)));
                     }
-                } else if is_property(*member)
-                    && let Some(key) = member_key(checker, *member)
-                {
+                } else if let Some(key) = member_key(checker, *member) {
                     properties.push((*member, key));
                 }
             }
@@ -752,9 +740,7 @@ impl<'a> PatternChecker<'_, 'a> {
                     span: self.span(*constituent),
                     kind: "key",
                     key: self.key_text(literal).unwrap_or_else(|| self.text(literal).to_string()),
-                    fix: (constituents.len() > 1)
-                        .then(|| self.constituent_removal(*constituent, keys_node))
-                        .flatten(),
+                    fix: self.constituent_removal(*constituent, keys_node),
                     affected: vec![self.span(ty)],
                     leaves_weak_type: false,
                 });
