@@ -8,16 +8,6 @@ use oxc_span::{GetSpan, Span};
 use super::estree_nodes::{nodes_at, parent};
 use crate::context::LintContext;
 
-/// `x => x` holds an `ExpressionStatement` in Oxc that ESTree does not have.
-pub fn is_arrow_body_statement(statement: NodeId, ctx: &LintContext) -> bool {
-    let body = ctx.nodes().parent_node(statement);
-    matches!(body.kind(), AstKind::FunctionBody(_))
-        && matches!(
-            ctx.nodes().parent_kind(body.id()),
-            AstKind::ArrowFunctionExpression(arrow) if arrow.is_expression()
-        )
-}
-
 /// `astUtils.isStartOfExpressionStatement`, for fixes that add `(` in front of a node.
 pub fn is_start_of_expression_statement(node: &AstNode, ctx: &LintContext) -> bool {
     let start = node.span().start;
@@ -27,9 +17,7 @@ pub fn is_start_of_expression_statement(node: &AstNode, ctx: &LintContext) -> bo
         if around.span().start != start {
             break;
         }
-        if matches!(around.kind(), AstKind::ExpressionStatement(_))
-            && !is_arrow_body_statement(around.id(), ctx)
-        {
+        if matches!(around.kind(), AstKind::ExpressionStatement(_)) {
             return true;
         }
         current = around.id();
@@ -123,7 +111,8 @@ pub fn can_go_on_after(token: &Token, node: &AstNode, ctx: &LintContext) -> bool
                 | AstKind::ExportFromDeclaration(_)
                 | AstKind::ImportDeclaration(_)
         ),
-        kind if kind.is_identifier_name() => {
+        // Of the other tokens, only a name or a keyword can end a statement
+        kind => {
             !matches!(around.kind(), AstKind::BreakStatement(_) | AstKind::ContinueStatement(_))
                 // A keyword that ends its own statement, such as `return`
                 && !matches!(
@@ -137,7 +126,6 @@ pub fn can_go_on_after(token: &Token, node: &AstNode, ctx: &LintContext) -> bool
                         | (Kind::Yield, AstKind::YieldExpression(_))
                 )
         }
-        _ => true,
     }
 }
 

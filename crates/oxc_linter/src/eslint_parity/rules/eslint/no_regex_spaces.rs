@@ -49,22 +49,15 @@ declare_oxc_lint!(
 
 /// The matches of `/( {2,})(?: [+*{?]|[^+*{?]|$)/gu` as start and length of the group.
 fn space_runs(pattern: &[u16]) -> impl Iterator<Item = (usize, usize)> {
-    let is_quantifier = |unit: u16| "+*{?".encode_utf16().any(|it| it == unit);
-    let mut from = 0;
-    std::iter::from_fn(move || {
-        while from < pattern.len() {
-            let start = from;
-            let length =
-                pattern[start..].iter().take_while(|unit| **unit == u16::from(b' ')).count();
-            from += length.max(1);
-            // The last space can belong to a quantifier
-            let is_repeated = pattern.get(from).is_some_and(|unit| is_quantifier(*unit));
-            let counted = if is_repeated { length.saturating_sub(1) } else { length };
-            if counted >= 2 {
-                return Some((start, counted));
-            }
-        }
-        None
+    let is_quantifier = |unit: &u16| "+*{?".encode_utf16().any(|it| it == *unit);
+    let mut end = 0;
+    pattern.chunk_by(|unit, next| unit == next).filter_map(move |run| {
+        let start = end;
+        end += run.len();
+        // The last space can belong to a quantifier
+        let is_repeated = pattern.get(end).is_some_and(is_quantifier);
+        let length = run.len() - usize::from(is_repeated);
+        (run[0] == u16::from(b' ') && length >= 2).then_some((start, length))
     })
 }
 
