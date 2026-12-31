@@ -224,6 +224,7 @@ pub(crate) mod eslint {
     pub mod no_object_constructor;
     pub mod no_octal;
     pub mod no_octal_escape;
+    pub mod no_param_reassign;
     pub mod no_path_concat;
     pub mod no_plusplus;
     pub mod no_process_env;
