@@ -506,6 +506,7 @@ pub(crate) mod react {
     pub mod require_optimization;
     pub mod require_render_return;
     pub mod rules_of_hooks;
+    pub mod self_closing_comp;
     pub mod sort_comp;
     pub mod sort_default_props;
     pub mod sort_prop_types;
