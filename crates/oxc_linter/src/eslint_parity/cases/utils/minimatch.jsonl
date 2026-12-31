@@ -157,3 +157,7 @@
 {"input":{"version":11,"pattern":"!(a).x","paths":[".x","x.x","a.x"]},"want":"negate true\nbraces [\"!(a).x\"]\nglobs [\"(a).x\"]\nmatch 111\n"}
 {"input":{"version":11,"pattern":"!(a)*","paths":[".a","a","b"],"options":{"dot":true}},"want":"negate true\nbraces [\"!(a)*\"]\nglobs [\"(a)*\"]\nmatch 111\n"}
 {"input":{"version":3,"pattern":"[!z?ba\\- [a]","paths":["","z","c"]},"want":"negate false\nglobs [\"[!z?ba\\\\- [a]\"]\nmatch 000\nregex 100\n"}
+{"input":{"version":11,"pattern":"?(b)!(a).x","paths":[".x"]},"want":"negate false\nbraces [\"?(b)!(a).x\"]\nglobs [\"?(b)!(a).x\"]\nmatch 1\n"}
+{"input":{"version":11,"pattern":"{{{1..2}..}}a","paths":["a"]},"want":"negate false\nbraces [\"{{1..}}a\",\"{{2..}}a\"]\nglobs [\"{{1..}}a\",\"{{2..}}a\"]\nmatch 0\n"}
+{"input":{"version":3,"pattern":"*[\nz-a]","paths":["x[\nz-a]"]},"want":"negate false\nglobs [\"*[\\nz-a]\"]\nmatch 1\nregex 1\n"}
+{"input":{"version":11,"pattern":"{a}{1..2}..}","paths":["a"]},"want":"negate false\nbraces [\"{a}1..}\",\"{a}2..}\"]\nglobs [\"{a}1..}\",\"{a}2..}\"]\nmatch 0\n"}

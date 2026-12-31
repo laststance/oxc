@@ -145,7 +145,7 @@ impl Rule for NoRestrictedModules {
             }
             ctx.diagnostic(OxcDiagnostic::warn(text).with_label(call.span));
         }
-        if !self.0.patterns.is_empty() && self.0.patterns.ignores(name) {
+        if self.0.patterns.ignores(name) {
             ctx.diagnostic(
                 OxcDiagnostic::warn(format!(
                     "'{name}' module is restricted from being used by a pattern."

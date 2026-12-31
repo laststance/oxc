@@ -33,3 +33,7 @@
 {"version": 11, "pattern": "!(a).x", "paths": [".x", "x.x", "a.x"]}
 {"version": 11, "pattern": "!(a)*", "paths": [".a", "a", "b"], "options": {"dot": true}}
 {"version": 3, "pattern": "[!z?ba\\- [a]", "paths": ["", "z", "c"]}
+{"version": 11, "pattern": "?(b)!(a).x", "paths": [".x"]}
+{"version": 11, "pattern": "{{{1..2}..}}a", "paths": ["a"]}
+{"version": 3, "pattern": "*[\nz-a]", "paths": ["x[\nz-a]"]}
+{"version": 11, "pattern": "{a}{1..2}..}", "paths": ["a"]}

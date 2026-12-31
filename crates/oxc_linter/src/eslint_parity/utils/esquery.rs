@@ -291,7 +291,7 @@ impl<'j> EsTree<'j> {
                     self.set_field(index, "members", members);
                 }
             }
-            "TSModuleDeclaration" if self.field(index, "attributes").is_none() => {
+            "TSModuleDeclaration" => {
                 if let Some(Value::Node(id)) = self.field(index, "id")
                     && self.nodes[*id].kind == "Literal"
                 {
@@ -858,10 +858,8 @@ impl Selector {
                 parser.spaces();
                 parser.rest.is_empty()
             })
-            .ok_or_else(|| {
-                let offset = text.len() - parser.rest.len();
-                format!("Syntax error in selector \"{text}\" at position {offset}")
-            })?;
+            // The position in the message of the original is where its grammar got furthest
+            .ok_or_else(|| format!("Syntax error in selector \"{text}\""))?;
         let root = one_of(root);
         let (mut attribute_count, mut identifier_count) = (0, 0);
         root.count(&mut attribute_count, &mut identifier_count);
@@ -1282,11 +1280,7 @@ impl<'s> Parser<'s> {
             while let Some(atom) = parser.atom()? {
                 atoms.push(atom);
             }
-            Ok(match atoms.len() {
-                0 => None,
-                1 => Some((atoms.remove(0), is_subject)),
-                _ => Some((Matcher::Compound(atoms), is_subject)),
-            })
+            Ok((!atoms.is_empty()).then(|| (Matcher::Compound(atoms), is_subject)))
         })
     }
 
