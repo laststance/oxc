@@ -339,7 +339,7 @@ fn match_version_3(path: &[&str], row: &[Part], dot: bool) -> bool {
     let sections: Vec<Section> = sections
         .map(|(parts, before)| Section { parts, last: end.checked_sub(before + parts.len()) })
         .collect();
-    match_sections(path, &sections, 0, tail_length > 0, dot) == Some(true)
+    match_sections(path, &sections, 0, dot) == Some(true)
 }
 
 /// The parts between two `**`.
@@ -353,25 +353,19 @@ struct Section<'r> {
 ///
 /// @param `start` - Where the first section may start.
 /// @returns `None` if the path is too short, after which the original tries no other place.
-fn match_sections(
-    path: &[&str],
-    sections: &[Section],
-    start: usize,
-    has_tail: bool,
-    dot: bool,
-) -> Option<bool> {
+fn match_sections(path: &[&str], sections: &[Section], start: usize, dot: bool) -> Option<bool> {
     let Some((section, rest)) = sections.split_first() else {
         // The original also looks at the names that the last part has matched
         let left = path.get(start..).unwrap_or_default();
         let has_barrier = left.iter().any(|name| is_barrier(name, dot));
-        return Some(!has_barrier && (has_tail || !left.is_empty()));
+        return Some(!has_barrier && !left.is_empty());
     };
     for at in start..=section.last? {
         let next = at + section.parts.len();
         let matches =
             path.get(at..next).is_some_and(|names| match_names(names, section.parts, dot));
         if matches {
-            let found = match_sections(path, rest, next, has_tail, dot);
+            let found = match_sections(path, rest, next, dot);
             if found != Some(false) {
                 return found;
             }
@@ -636,7 +630,7 @@ fn translate_version_3(glob: &str, dot: bool, is_sub: bool) -> (String, bool) {
         let dollar = if clean_after.is_empty() && !is_sub { "$" } else { "" };
         re = format!("{before}{first}{clean_after}{dollar}{last}{after}");
     }
-    if !re.is_empty() && has_magic {
+    if has_magic {
         re.insert_str(0, "(?=.)");
     }
     if needs_start && !glob.starts_with('.') {
@@ -691,8 +685,8 @@ fn plain_text(glob: &str) -> Option<String> {
                 text.push(escaped.unwrap_or(char));
                 rest = &rest[escaped.map_or(0, char::len_utf8)..];
             }
-            '*' | '?' | '[' => return None,
-            '+' | '@' | '!' if rest.starts_with('(') && rest[1..].contains(')') => return None,
+            // Some of these start a list
+            '*' | '?' | '[' | '+' | '@' | '!' => return None,
             char => text.push(char),
         }
     }
@@ -1118,9 +1112,7 @@ fn balanced(text: &str) -> Option<(&str, &str, &str)> {
                 break;
             }
             // Without a partner for the outer brace, the leftmost closed pair counts
-            if outer.is_none_or(|(known, _)| start < known) {
-                outer = Some((start, at));
-            }
+            outer = Some(outer.map_or((start, at), |known| known.min((start, at))));
         }
     }
     let (start, end) = outer?;
@@ -1287,8 +1279,8 @@ fn expand_version_11(text: &str, mut is_top: bool) -> Vec<String> {
             }
             (prefix, parts)
         } else {
-            let content = content_of(body);
-            if !after.is_empty() && content != Content::Dots {
+            let is_literal = has_outer_dots(body);
+            if !after.is_empty() && !is_literal {
                 if is_list_after(after) {
                     // This `}` is plain text
                     text = format!("{before}{{{body}{CLOSED}{after}");
@@ -1303,11 +1295,12 @@ fn expand_version_11(text: &str, mut is_top: bool) -> Vec<String> {
                 }
             }
             is_first = false;
-            if content != Content::Sequence {
+            if is_literal {
                 pending = whole;
                 text = after.to_string();
                 continue;
             }
+            // Inner braces can still hold a sequence, as in `{a{1..2}}`
             (prefix, embrace(expand_version_11(body, false)))
         };
         if is_first {
@@ -1340,64 +1333,24 @@ fn combine(starts: &[String], middle: &str, ends: &[String], drops_empty: bool) 
 /// The limit of `brace-expansion`.
 const MOST_EXPANSIONS: usize = 100_000;
 
-/// What braces hold that have no list and no sequence of their own.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-enum Content {
-    Text,
-    /// `..` outside of inner braces. Bash leaves all of it alone.
-    Dots,
-    /// Inner braces with a sequence, as in `{a{1..2}}`.
-    Sequence,
-}
-
-/// Braces that `content_of` has not closed yet.
-#[derive(Default)]
-struct Braces {
-    start: usize,
-    has_child: bool,
-    has_dots: bool,
-    has_sequence: bool,
-}
-
 /// Whether `..` starts here. It does not count right in front of `}`.
 fn is_separator(text: &[u8], at: usize) -> bool {
     let next = text.get(at + 2).map(|byte| char::from(*byte));
     text[at..].starts_with(b"..") && !matches!(next, Some('}' | CLOSED))
 }
 
-fn content_of(body: &str) -> Content {
+/// Whether braces hold `..` outside of inner braces, as in `{a..{1..2}}`. Bash leaves all of it alone.
+fn has_outer_dots(body: &str) -> bool {
     let bytes = body.as_bytes();
-    let mut open: Vec<Braces> = vec![];
-    let mut has_sequence = false;
-    for (at, byte) in bytes.iter().enumerate() {
+    let mut depth = 0;
+    bytes.iter().enumerate().any(|(at, byte)| {
         match byte {
-            b'{' => {
-                if let Some(parent) = open.last_mut() {
-                    parent.has_child = true;
-                }
-                open.push(Braces { start: at, ..Braces::default() });
-            }
-            b'}' => {
-                let Some(braces) = open.pop() else { continue };
-                let expands = if braces.has_child {
-                    !braces.has_dots && braces.has_sequence
-                } else {
-                    sequence(&body[braces.start + 1..at], true).is_some()
-                };
-                match open.last_mut() {
-                    Some(parent) => parent.has_sequence |= expands,
-                    None => has_sequence |= expands,
-                }
-            }
-            b'.' if is_separator(bytes, at) => match open.last_mut() {
-                Some(braces) => braces.has_dots = true,
-                None if at + 2 < bytes.len() => return Content::Dots,
-                None => {}
-            },
+            b'{' => depth += 1,
+            b'}' => depth -= 1,
             _ => {}
         }
-    }
-    if has_sequence { Content::Sequence } else { Content::Text }
+        depth == 0 && at + 2 < bytes.len() && is_separator(bytes, at)
+    })
 }
 
 /// Finds a `}` that closes a group which bash sees as longer, such as the last one of `{a}..b}`.
