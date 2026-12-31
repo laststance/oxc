@@ -1,3 +1,5 @@
+use std::borrow::Cow;
+
 use rustc_hash::FxHashMap;
 
 use oxc_ast::{
@@ -13,6 +15,7 @@ use crate::{
     eslint_parity::utils::{
         import::Original,
         import_statements::{NamedExport, is_in_module_block},
+        js_text::js_text,
     },
     rule::Rule,
 };
@@ -59,7 +62,7 @@ impl Rule for GroupExports {
 /// The body of the rule. `rules/import_x/group_exports.rs` runs it too.
 pub fn check(ctx: &LintContext, original: Original) {
     // Exports by whether they are types and by the module that they come from
-    let mut groups: FxHashMap<(bool, Option<&str>), Vec<Span>> = FxHashMap::default();
+    let mut groups: FxHashMap<(bool, Option<Cow<str>>), Vec<Span>> = FxHashMap::default();
     let mut common_js: Vec<Span> = vec![];
     for node in ctx.nodes().iter() {
         if let AstKind::AssignmentExpression(assignment) = node.kind() {
@@ -74,7 +77,7 @@ pub fn check(ctx: &LintContext, original: Original) {
         if original == Original::ImportX && is_in_module_block(node.id(), ctx) {
             continue;
         }
-        let source = export.source.map(|source| source.value.as_str().unwrap_or_default());
+        let source = export.source.map(|source| js_text(source.value));
         groups.entry((export.is_type, source)).or_default().push(export.span);
     }
     for span in groups.into_values().filter(|spans| spans.len() > 1).flatten() {
@@ -109,7 +112,7 @@ fn is_export(member: &MemberExpression, original: Original) -> bool {
                     Expression::Identifier(name) => Some(name.name.to_string()),
                     // One original also reads `exports["a"]`
                     Expression::StringLiteral(text) if original == Original::ImportX => {
-                        Some(text.value.display().to_string())
+                        Some(js_text(text.value).into_owned())
                     }
                     literal if literal.is_literal() && original == Original::ImportX => {
                         Some("\0literal".to_string())

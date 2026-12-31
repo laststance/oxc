@@ -19,7 +19,10 @@ use super::{
 };
 use crate::{
     context::LintContext,
-    eslint_parity::{source_code::is_whitespace, utils::estree_nodes::attribute_name},
+    eslint_parity::{
+        source_code::is_whitespace,
+        utils::{estree_nodes::attribute_name, js_text::js_text},
+    },
 };
 
 /// The name of an element as ESTree's `JSXIdentifier`, or `None` for `a:b` and `a.b`.
@@ -194,7 +197,7 @@ pub fn is_meaningful_child(child: &JSXChild) -> bool {
 pub fn static_property_name<'a>(key: &'a PropertyKey<'a>, ctx: &LintContext<'a>) -> Option<String> {
     match key {
         PropertyKey::StaticIdentifier(name) => Some(name.name.to_string()),
-        PropertyKey::StaticStringLiteral(literal) => Some(literal.value.display().to_string()),
+        PropertyKey::StaticStringLiteral(literal) => Some(js_text(literal.value).into_owned()),
         // A computed key. Numbers and private names are no expressions here
         _ => match static_value(key.as_expression()?, ctx)? {
             Value::String(name) => Some(name),

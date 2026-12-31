@@ -85,3 +85,4 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:1-1:7 Unexpected control character(s) in regular expression: \x11.
 1:8-1:19 Unexpected control character(s) in regular expression: \x1f.
 1:1-1:10 Unexpected control character(s) in regular expression: \x1f.
+1:12-1:28 Unexpected control character(s) in regular expression: \x1f.

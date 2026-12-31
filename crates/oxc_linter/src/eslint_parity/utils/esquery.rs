@@ -16,7 +16,11 @@ use oxc_syntax::number::ToJsString;
 
 use crate::{
     context::LintContext,
-    eslint_parity::utils::{ecma_regex::EcmaRegex, estree_nodes::is_module, js_text::decode_jsx},
+    eslint_parity::utils::{
+        ecma_regex::EcmaRegex,
+        estree_nodes::is_module,
+        js_text::{decode_jsx, from_units},
+    },
 };
 
 /// Field names that hold child nodes, in the order that ESLint visits them.
@@ -505,9 +509,7 @@ impl<'j> EsTree<'j> {
                 }
                 Field::Json(Value::String(text)) => {
                     let unit = index.and_then(|index| text.encode_utf16().nth(index));
-                    unit.map_or(Field::Undefined, |unit| {
-                        Field::Text(String::from_utf16_lossy(&[unit]))
-                    })
+                    unit.map_or(Field::Undefined, |unit| Field::Text(from_units([unit])))
                 }
                 Field::Range(span) => match index {
                     Some(0) => Field::Number(self.utf16_offset(span.start)),
@@ -771,8 +773,7 @@ impl<'j> JsonReader<'j> {
             };
             units.extend_from_slice(char.encode_utf16(&mut [0; 2]));
         }
-        // Rust strings cannot hold a lone surrogate, so a selector sees U+FFFD there
-        Cow::Owned(String::from_utf16_lossy(&units))
+        Cow::Owned(from_units(units))
     }
 
     fn object(&mut self) -> Value<'j> {

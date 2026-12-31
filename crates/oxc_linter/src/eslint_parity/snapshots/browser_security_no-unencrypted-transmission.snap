@@ -103,3 +103,5 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
    Fix: Use Z instead of  | https://cwe.mitre.org/data/definitions/319.html
 1:38-1:65 🔒 CWE-319 OWASP:A02-Security CVSS:7.5 | Unencrypted transmission detected: using insecure protocol http:// | HIGH
    Fix: Use https:// instead of http:// | https://cwe.mitre.org/data/definitions/319.html
+1:12-1:54 🔒 CWE-319 OWASP:A02-Security CVSS:7.5 | Unencrypted transmission detected: using insecure protocol mongodb:// | HIGH
+   Fix: Use mongodb+srv:// instead of mongodb:// | https://cwe.mitre.org/data/definitions/319.html

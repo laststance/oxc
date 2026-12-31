@@ -2,7 +2,7 @@
 //!
 //! Function names follow the original, so a rule reads the same in both languages.
 
-use std::path::Path;
+use std::{borrow::Cow, path::Path};
 
 use cow_utils::CowUtils;
 use schemars::JsonSchema;
@@ -21,6 +21,7 @@ use oxc_type_aware::{
 
 use super::{
     ecma_regex::EcmaRegex,
+    js_text::{from_typescript, from_units, units},
     node_path,
     ts_api_utils::{
         self, call_signatures, construct_signatures, intersection_constituents, intrinsic_name,
@@ -104,6 +105,7 @@ pub fn node_of_parameter(parameter: P<Node>) -> P<Node> {
     parameter.name().unwrap_or(parameter)
 }
 
+/// The type of a node, or what a type parameter there extends.
 /// The type of a node, or what a type parameter there extends.
 pub fn get_constrained_type_at_location(checker: &mut Checker, node: P<Node>) -> P<Type> {
     let ty = checker.get_type_at_location(node);
@@ -788,9 +790,14 @@ impl TypeText for Checker {
     }
 }
 
+/// `symbol.name`, for a message or to compare it with a name in the file.
+pub fn symbol_name(symbol: &P<Symbol>) -> Cow<'_, str> {
+    from_typescript(symbol.name())
+}
+
 /// `symbol.escapedName`. TypeScript puts one more `_` in front of a name that starts with `__`.
 pub fn escaped_name(symbol: P<Symbol>) -> String {
-    let name = symbol.name();
+    let name = symbol_name(&symbol);
     if let Some(internal) = name.strip_prefix(INTERNAL_SYMBOL_NAME_PREFIX) {
         return format!("__{internal}");
     }
@@ -799,7 +806,31 @@ pub fn escaped_name(symbol: P<Symbol>) -> String {
 
 /// Changes the text of a type from version 7 of TypeScript to the one of version 6.
 fn as_version_6(text: String) -> String {
-    with_parentheses_around_generics(with_double_quotes(text))
+    with_parentheses_around_generics(with_literals(text))
+}
+
+/// Changes `\uD800` in a literal to a character that stands for this half of an emoji.
+fn with_halves(literal: &str) -> Cow<'_, str> {
+    if !literal.contains("\\uD") {
+        return Cow::Borrowed(literal);
+    }
+    let mut units = units(literal);
+    let mut at = 0;
+    while at < units.len() {
+        if units[at] == u16::from(b'\\') {
+            let half = units.get(at + 2..at + 6).and_then(|digits| {
+                let digits = String::from_utf16(digits).ok()?;
+                u16::from_str_radix(&digits, 16).ok().filter(|it| (0xD800..0xE000).contains(it))
+            });
+            if let Some(half) = half.filter(|_| units[at + 1] == u16::from(b'u')) {
+                units.splice(at..at + 6, [half]);
+            } else {
+                at += 1;
+            }
+        }
+        at += 1;
+    }
+    Cow::Owned(from_units(units))
 }
 
 /// Changes `Promise<<T>(a: T) => T>` to `Promise<(<T>(a: T) => T)>`.
@@ -844,12 +875,12 @@ fn end_of_type_argument(text: &str, start: usize) -> usize {
     text.len()
 }
 
-/// Changes `'a'` to `"a"` in the text of a type.
+/// Changes `'a'` to `"a"`, and `"\uD800"` to half an emoji, in the text of a type.
 ///
 /// TypeScript 7 copies the constraint of a type parameter from the code, quotes included. Version 6
 /// writes the literal again. Both leave the names of properties, as in `{ 'x-y': 1 }`.
-fn with_double_quotes(text: String) -> String {
-    if !text.contains('\'') {
+fn with_literals(text: String) -> String {
+    if !text.contains('\'') && !text.contains("\\uD") {
         return text;
     }
     let mut result = String::with_capacity(text.len());
@@ -866,15 +897,18 @@ fn with_double_quotes(text: String) -> String {
             is_escaped = !is_escaped && char == '\\';
         }
         let literal = &rest[start..end];
-        let is_name = rest[end..].starts_with([':', '?', '(', '<']);
+        let is_name = rest[end..].starts_with([':', '?', '(', '<'])
+            // `(typeof Enum)["x-y"]`
+            || rest[..start].ends_with(")[");
         result.push_str(&rest[..start]);
+        let literal = if is_name { Cow::Borrowed(literal) } else { with_halves(literal) };
         if quote == '\'' && !is_name && literal.len() > 1 && literal.ends_with('\'') {
             result.push('"');
             let inner = literal[1..literal.len() - 1].cow_replace("\\'", "'").into_owned();
             result.push_str(&inner.cow_replace('"', "\\\""));
             result.push('"');
         } else {
-            result.push_str(literal);
+            result.push_str(&literal);
         }
         rest = &rest[end..];
     }
@@ -989,4 +1023,25 @@ pub fn alias_matches_some_specifier(
                 )
         }
     })
+}
+
+#[cfg(test)]
+mod test {
+    use super::{as_version_6, from_units};
+
+    /// Expected texts are what `checker.typeToString` of TypeScript 6 gives. No recorded case can
+    /// hold them, because Rust has no text with half an emoji.
+    #[test]
+    fn a_literal_holds_half_an_emoji_and_a_name_its_number() {
+        let half = from_units([0xD800]);
+        let cases = [
+            (r#"{ a: "b\uD800"; }"#, format!(r#"{{ a: "b{half}"; }}"#)),
+            (r#"{ "a\uD800": 1; }"#, r#"{ "a\uD800": 1; }"#.to_string()),
+            (r#"(typeof E)["a\uD800"]"#, r#"(typeof E)["a\uD800"]"#.to_string()),
+            (r#""a\\uD800""#, r#""a\\uD800""#.to_string()),
+        ];
+        for (text, wanted) in cases {
+            assert_eq!(as_version_6(text.to_string()), wanted);
+        }
+    }
 }

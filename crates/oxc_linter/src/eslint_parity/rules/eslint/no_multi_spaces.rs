@@ -18,6 +18,7 @@ use crate::{
             ast_utils::unescape_name,
             estree_nodes::decorators_before_export,
             estree_tree::{EstreeId, Visit},
+            js_text::from_units,
         },
     },
     rule::{DefaultRuleConfig, Rule},
@@ -193,10 +194,7 @@ fn display_value<'c>(
                 Cow::Borrowed(line)
             } else {
                 // The original cuts after 12 UTF-16 units, even inside a character
-                Cow::Owned(format!(
-                    "{}...",
-                    String::from_utf16_lossy(&units[..units.len().min(12)])
-                ))
+                Cow::Owned(format!("{}...", from_units(units.into_iter().take(12))))
             };
             Cow::Owned(format!("{open}{value}{close}"))
         }

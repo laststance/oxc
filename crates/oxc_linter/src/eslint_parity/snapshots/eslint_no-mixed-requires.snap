@@ -11,3 +11,4 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:1-1:47 Do not mix core, module, file and computed requires.
 1:1-1:77 Do not mix core, module, file and computed requires.
 1:1-1:50 Do not mix core, module, file and computed requires.
+1:1-1:56 Do not mix core, module, file and computed requires.

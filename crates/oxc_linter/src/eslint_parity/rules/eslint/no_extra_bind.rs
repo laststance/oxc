@@ -10,7 +10,10 @@ use oxc_semantic::ScopeFlags;
 use oxc_span::{GetSpan, Span};
 
 use crate::{
-    AstNode, context::LintContext, eslint_parity::utils::estree_nodes::parent, rule::Rule,
+    AstNode,
+    context::LintContext,
+    eslint_parity::utils::{estree_nodes::parent, js_text::js_text},
+    rule::Rule,
 };
 
 #[derive(Debug, Default, Clone)]
@@ -113,9 +116,9 @@ fn bind_call<'c, 'a>(
         AstKind::ComputedMemberExpression(member) => {
             let property = member.expression.without_parentheses();
             let name = match property {
-                Expression::StringLiteral(literal) => Some(literal.value.display().to_string()),
+                Expression::StringLiteral(literal) => Some(js_text(literal.value).into_owned()),
                 Expression::TemplateLiteral(literal) => {
-                    literal.single_quasi().map(|quasi| quasi.display().to_string())
+                    literal.single_quasi().map(|quasi| js_text(quasi).into_owned())
                 }
                 _ => None,
             };

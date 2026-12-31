@@ -18,6 +18,7 @@ use crate::{
     context::LintContext,
     eslint_parity::utils::{
         ecma_regex::EcmaRegex,
+        js_text::js_text,
         variables::{declarator_of, variable_of, writes},
     },
 };
@@ -295,13 +296,13 @@ impl StoryFilter {
                         return Err(());
                     }
                     if let Expression::StringLiteral(literal) = element {
-                        names.push(literal.value.display().to_string());
+                        names.push(js_text(literal.value).into_owned());
                     }
                 }
                 Some(Self::Names(names))
             }
             Expression::StringLiteral(literal) => {
-                let value = literal.value.display().to_string();
+                let value = js_text(literal.value).into_owned();
                 if value.is_empty() { None } else { pattern(&value, "") }
             }
             Expression::NumericLiteral(literal) => {

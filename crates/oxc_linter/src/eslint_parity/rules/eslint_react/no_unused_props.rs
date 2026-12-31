@@ -20,7 +20,8 @@ use crate::{
             DEFAULT_COMPONENT_DETECTION_HINT, Param, function_components, is_same_node,
             is_type_or_chain_expression, params, parent,
         },
-        type_utils::node_of_parameter,
+        js_text::js_text,
+        type_utils::{node_of_parameter, symbol_name},
         typescript::unparenthesized,
     },
     rule::Rule,
@@ -89,7 +90,7 @@ impl Rule for NoUnusedProps {
                     declared.push((declaration, *property));
                 }
                 // Code that nobody can follow might read every prop
-                if !is_complete || keys.keys.contains(property.name()) {
+                if !is_complete || keys.keys.contains(symbol_name(property).as_ref()) {
                     used.insert(declaration);
                 }
             }
@@ -113,7 +114,7 @@ impl Rule for NoUnusedProps {
                     name
                 };
             }
-            let message = format!("Prop `{}` is declared but never used", property.name());
+            let message = format!("Prop `{}` is declared but never used", symbol_name(&property));
             let span = Span::new(types.start_of(node), node.end().expect_source("a parsed node"));
             ctx.diagnostic(OxcDiagnostic::warn(message).with_label(span));
         }
@@ -187,7 +188,7 @@ impl<'a> UsedKeys<'_, 'a> {
 fn key_of(key: &PropertyKey<'_>) -> Option<String> {
     match key {
         PropertyKey::StaticIdentifier(it) => Some(it.name.to_string()),
-        PropertyKey::StaticStringLiteral(it) => Some(it.value.display().to_string()),
+        PropertyKey::StaticStringLiteral(it) => Some(js_text(it.value).into_owned()),
         key => static_key(key.as_expression()?),
     }
 }
@@ -195,8 +196,8 @@ fn key_of(key: &PropertyKey<'_>) -> Option<String> {
 /// `'name'` or a template without `${…}`.
 fn static_key(key: &Expression<'_>) -> Option<String> {
     match unparenthesized(key) {
-        Expression::StringLiteral(it) => Some(it.value.display().to_string()),
-        Expression::TemplateLiteral(it) => Some(it.single_quasi()?.display().to_string()),
+        Expression::StringLiteral(it) => Some(js_text(it.value).into_owned()),
+        Expression::TemplateLiteral(it) => Some(js_text(it.single_quasi()?).into_owned()),
         _ => None,
     }
 }

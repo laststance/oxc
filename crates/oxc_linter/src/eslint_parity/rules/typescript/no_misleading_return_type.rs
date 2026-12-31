@@ -15,6 +15,7 @@ use crate::{
     AstNode,
     context::LintContext,
     eslint_parity::utils::{
+        js_text::to_typescript,
         scope_manager::{ScopeIndex, VariableIndex},
         ts_api_utils::{
             get_property_of_type, is_numeric_property_name, is_object_type, is_type_flag_set,
@@ -442,9 +443,9 @@ impl<'a> Check<'_, 'a> {
         let mut checker = self.ctx.types().checker();
         union_constituents(&ty).iter().any(|part| {
             !checker.get_index_infos_of_type_exported(*part).is_empty()
-                && name
-                    .as_ref()
-                    .is_none_or(|name| checker.get_property_of_type(*part, name).is_none())
+                && name.as_ref().is_none_or(|name| {
+                    checker.get_property_of_type(*part, &to_typescript(name)).is_none()
+                })
         })
     }
 

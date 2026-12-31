@@ -13,7 +13,7 @@ use serde::Deserialize;
 
 use crate::context::LintContext;
 
-use super::{ecma_regex::EcmaRegex, import::Original};
+use super::{ecma_regex::EcmaRegex, import::Original, js_text::js_text_in};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum RequestKind {
@@ -107,12 +107,10 @@ pub fn find<'a>(ctx: &LintContext<'a>) -> Vec<Request<'a>> {
     let mut requests = vec![];
     for node in ctx.nodes().iter() {
         let mut push = |kind, is_type, source: &StringLiteral<'a>, importer: Span| {
-            // Half of a surrogate pair is no text in Rust, and no module has such a name
-            let Some(specifier) = source.value.as_str() else { return };
             requests.push(Request {
                 kind,
                 is_type,
-                specifier,
+                specifier: js_text_in(source.value, ctx),
                 source: source.span,
                 importer,
                 node: node.id(),

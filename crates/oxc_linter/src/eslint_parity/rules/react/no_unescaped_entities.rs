@@ -9,7 +9,7 @@ use oxc_span::Span;
 use crate::{
     AstNode,
     context::LintContext,
-    eslint_parity::SourceCode,
+    eslint_parity::{SourceCode, utils::js_text::from_units},
     fixer::RuleFixer,
     rule::{DefaultRuleConfig, Rule},
 };
@@ -79,7 +79,7 @@ declare_oxc_lint!(
 fn slice(text: &str, from: usize, to: usize) -> String {
     let units: Vec<u16> = text.encode_utf16().collect();
     let to = to.min(units.len());
-    String::from_utf16_lossy(&units[from.min(to)..to])
+    from_units(units[from.min(to)..to].iter().copied())
 }
 
 /// A character of the text that the rule looks for.

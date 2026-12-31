@@ -54,3 +54,4 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 13:1-13:36 The two values in this comparison do not have a shared enum type.
 13:3-14:11 The case statement does not have a shared enum type with the switch predicate.
 10:1-10:37 The two values in this comparison do not have a shared enum type.
+6:1-6:20 The two values in this comparison do not have a shared enum type.

@@ -11,7 +11,10 @@ use oxc_regular_expression::{LiteralParser, Options};
 use oxc_span::Span;
 
 use crate::{
-    AstNode, context::LintContext, eslint_parity::utils::ast_utils::is_global_reference, rule::Rule,
+    AstNode,
+    context::LintContext,
+    eslint_parity::utils::{ast_utils::is_global_reference, js_text::js_text},
+    rule::Rule,
 };
 
 #[derive(Debug, Default, Clone)]
@@ -334,14 +337,14 @@ fn check_call<'a>(callee: &Expression<'a>, arguments: &[Argument<'a>], ctx: &Lin
     };
     let flags = arguments.get(1).and_then(|second| second.as_expression());
     let flags = match flags.map(Expression::without_parentheses) {
-        Some(Expression::StringLiteral(flags)) => flags.value.display().to_string(),
+        Some(Expression::StringLiteral(flags)) => js_text(flags.value).into_owned(),
         _ => String::new(),
     };
     if has_both_unicode_flags(&flags) {
         return;
     }
     let flags = unicode_flag(&flags);
-    let value = pattern.value.display().to_string();
+    let value = js_text(pattern.value);
     if control_characters(&value, flags.is_some()).is_empty()
         || !is_global_reference(identifier, ctx)
     {

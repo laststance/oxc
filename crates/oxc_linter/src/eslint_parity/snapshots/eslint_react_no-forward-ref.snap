@@ -120,3 +120,4 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 3:148-3:150 In React 19, 'forwardRef' is no longer necessary. Pass 'ref' as a prop instead.
 3:184-3:186 In React 19, 'forwardRef' is no longer necessary. Pass 'ref' as a prop instead.
 3:234-3:254 In React 19, 'forwardRef' is no longer necessary. Pass 'ref' as a prop instead.
+2:7-2:16 In React 19, 'forwardRef' is no longer necessary. Pass 'ref' as a prop instead.

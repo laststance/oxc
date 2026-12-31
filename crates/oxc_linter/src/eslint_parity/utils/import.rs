@@ -72,11 +72,6 @@ pub fn trim(text: &str) -> &str {
     text.trim_matches(is_whitespace)
 }
 
-/// `JSON.stringify` of a text. Fixes write import paths with it, so they get double quotes.
-pub fn json_string(text: &str) -> String {
-    serde_json::Value::from(text).to_string()
-}
-
 /// Range of the whole program, as the parser of the original gives it.
 ///
 /// `eslint-plugin-import` needs ESLint 9. Its own parser starts a program at the first statement and

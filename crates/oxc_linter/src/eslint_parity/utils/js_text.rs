@@ -5,7 +5,7 @@
 
 use cow_utils::CowUtils;
 
-use std::{borrow::Cow, cmp::Ordering};
+use std::{borrow::Cow, cmp::Ordering, fmt::Write};
 
 use oxc_ast::{
     AstKind,
@@ -14,9 +14,9 @@ use oxc_ast::{
 use oxc_semantic::Semantic;
 use oxc_str::JSStr;
 use oxc_syntax::xml_entities::XML_ENTITIES;
-use oxc_type_aware::core::stringutil::decode_js_string_rune;
+use oxc_type_aware::core::stringutil::{decode_js_string_rune, encode_js_string_rune};
 
-use crate::eslint_parity::source_code::is_whitespace;
+use crate::{context::LintContext, eslint_parity::source_code::is_whitespace};
 
 /// `text.toLowerCase() === wanted`.
 ///
@@ -77,9 +77,52 @@ pub fn from_units(units: impl IntoIterator<Item = u16>) -> String {
         .collect()
 }
 
+fn has_halves(text: &str) -> bool {
+    // The first byte of these characters, which hardly any text has
+    memchr::memchr(0xF4, text.as_bytes()).is_some()
+        && text.chars().any(|char| half_of(char).is_some())
+}
+
+/// The text as a message shows it, with the number of each half of an emoji, such as `\ud83d`.
+///
+/// `show_halves` calls it for every report, so a rule can quote any text of this module.
+/// `JSStr::display` writes the same.
+pub fn with_numbers_of_halves(text: &str) -> Cow<'_, str> {
+    if !has_halves(text) {
+        return Cow::Borrowed(text);
+    }
+    let mut shown = String::with_capacity(text.len() + 2);
+    for char in text.chars() {
+        match half_of(char) {
+            Some(half) => write!(shown, "\\u{half:04x}").unwrap(),
+            None => shown.push(char),
+        }
+    }
+    Cow::Owned(shown)
+}
+
+/// The text as a file holds it, with U+FFFD for each half of an emoji.
+pub fn without_halves(text: &str) -> Cow<'_, str> {
+    if !has_halves(text) {
+        return Cow::Borrowed(text);
+    }
+    let whole = |char| if half_of(char).is_some() { char::REPLACEMENT_CHARACTER } else { char };
+    Cow::Owned(text.chars().map(whole).collect())
+}
+
 /// The text of a string in the AST.
 pub fn js_text(value: JSStr<'_>) -> Cow<'_, str> {
     value.as_str().map_or_else(|| Cow::Owned(from_units(value.encode_utf16())), Cow::Borrowed)
+}
+
+/// `JSON.stringify(text)`, which writes the number of each half of an emoji.
+pub fn json_text(text: &str) -> String {
+    with_numbers_of_halves(&serde_json::Value::from(text).to_string()).into_owned()
+}
+
+/// [`js_text`] for as long as the AST lives.
+pub fn js_text_in<'a>(value: JSStr<'a>, ctx: &LintContext<'a>) -> &'a str {
+    value.as_str().unwrap_or_else(|| ctx.allocator().alloc_str(&js_text(value)))
 }
 
 /// A text that the TypeScript checker holds, which has three other characters for half an emoji.
@@ -97,6 +140,15 @@ pub fn from_typescript(text: &str) -> Cow<'_, str> {
         rest = &rest[size..];
     }
     Cow::Owned(halves)
+}
+
+/// The text as the TypeScript checker holds it, to ask it for a name.
+pub fn to_typescript(text: &str) -> Cow<'_, str> {
+    if !has_halves(text) {
+        return Cow::Borrowed(text);
+    }
+    let encode = |char| encode_js_string_rune(half_of(char).map_or(char.into(), u32::from));
+    Cow::Owned(text.chars().map(encode).collect())
 }
 
 /// `text.trim()`.
@@ -193,12 +245,17 @@ fn entity(name: &str, is_typescript: bool) -> Option<Vec<u16>> {
 
 /// Compares two texts the way `<` does in JavaScript, by UTF-16 units.
 pub fn compare_text(a: &str, b: &str) -> Ordering {
-    if a.is_ascii() || b.is_ascii() { a.cmp(b) } else { a.encode_utf16().cmp(b.encode_utf16()) }
+    if a.is_ascii() || b.is_ascii() { a.cmp(b) } else { units(a).cmp(&units(b)) }
 }
 
 #[cfg(test)]
 mod test {
-    use super::{decode_jsx, from_units, units};
+    use std::cmp::Ordering;
+
+    use super::{
+        compare_text, decode_jsx, from_typescript, from_units, to_typescript, units,
+        with_numbers_of_halves, without_halves,
+    };
 
     /// Expected values are what `espree` and `@typescript-eslint/parser` give for the same text.
     #[test]
@@ -237,7 +294,26 @@ mod test {
     #[test]
     fn half_an_emoji_survives_the_way_through_a_text() {
         let halves = vec![0xDE00, 0x61, 0xD83D, 0xD83D, 0xDE00];
-        assert_eq!(units(&from_units(halves.clone())), halves);
+        let text = from_units(halves.clone());
+        assert_eq!(units(&text), halves);
+        assert_eq!(from_typescript(&to_typescript(&text)), text);
+    }
+
+    #[test]
+    fn a_message_shows_the_number_of_half_an_emoji_and_leaves_whole_ones() {
+        let text = from_units([0x61, 0xD83D, 0xD83D, 0xDE00, 0xDC00]);
+        assert_eq!(with_numbers_of_halves(&text), "a\\ud83d😀\\udc00");
+        assert_eq!(without_halves(&text), "a\u{FFFD}😀\u{FFFD}");
+        assert_eq!(with_numbers_of_halves("\u{10FFFF}"), "\u{10FFFF}");
+    }
+
+    #[test]
+    fn half_an_emoji_sorts_by_its_utf_16_unit() {
+        // In JavaScript, `"\ud800" < "\ud83d\ude00"` and `"\ud800" < "\ue000"`
+        let half = from_units([0xD800]);
+        assert_eq!(compare_text(&half, "😀"), Ordering::Less);
+        assert_eq!(compare_text(&half, "\u{E000}"), Ordering::Less);
+        assert_eq!(compare_text(&half, "z"), Ordering::Greater);
     }
 }
 

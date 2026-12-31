@@ -129,3 +129,6 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:4-1:22 Import in body of module; reorder to top.
 1:29-1:47 Import in body of module; reorder to top.
 1:48-1:65 Import in body of module; reorder to top.
+2:15-2:24 Absolute imports should come before relative imports.
+4:1-4:24 Import in body of module; reorder to top.
+4:15-4:24 Absolute imports should come before relative imports.

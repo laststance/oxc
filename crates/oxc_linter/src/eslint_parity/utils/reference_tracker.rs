@@ -14,6 +14,7 @@ use crate::{
     context::LintContext,
     eslint_parity::utils::{
         estree_nodes::{member_expression, parent},
+        js_text::js_text,
         scope_manager::{ScopeManager, VariableIndex},
         static_value::{static_value_without_names, to_string},
     },
@@ -325,7 +326,7 @@ fn property_key<'a>(key: &'a PropertyKey<'a>, ctx: &LintContext<'a>) -> Option<S
     match key {
         PropertyKey::StaticIdentifier(id) => Some(id.name.to_string()),
         PropertyKey::PrivateIdentifier(_) => None,
-        PropertyKey::StaticStringLiteral(literal) => Some(literal.value.display().to_string()),
+        PropertyKey::StaticStringLiteral(literal) => Some(js_text(literal.value).into_owned()),
         // `String(node.key.value)`
         PropertyKey::StaticNumericLiteral(literal) => {
             Some(oxc_syntax::number::ToJsString::to_js_string(&literal.value))

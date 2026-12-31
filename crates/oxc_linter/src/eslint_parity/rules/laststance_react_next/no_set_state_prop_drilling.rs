@@ -113,7 +113,7 @@ impl Rule for NoSetStatePropDrilling {
             match node.kind() {
                 AstKind::Function(_) | AstKind::ArrowFunctionExpression(_) => {
                     let Some(name) = component_name(node.id(), ctx) else { continue };
-                    frames.insert(node.id(), frame_of(node.kind()));
+                    frames.insert(node.id(), frame_of(node.kind(), ctx));
                     by_name.insert(name, node.id());
                 }
                 AstKind::VariableDeclarator(declarator) => {
@@ -179,7 +179,7 @@ impl Rule for NoSetStatePropDrilling {
                     };
                     let props = props.as_expression().map(Expression::without_parentheses);
                     let entries = match props {
-                        Some(Expression::ObjectExpression(props)) => entries_of(props),
+                        Some(Expression::ObjectExpression(props)) => entries_of(props, ctx),
                         _ => Vec::new(),
                     };
                     passes.push(Pass { report: call.span, from, to, intrinsic, entries });
@@ -272,7 +272,7 @@ fn component_name<'a>(node_id: NodeId, ctx: &LintContext<'a>) -> Option<&'a str>
 }
 
 /// `createComponentFrame`: notes the props that the first parameter binds.
-fn frame_of(function: AstKind<'_>) -> Frame<'_> {
+fn frame_of<'a>(function: AstKind<'a>, ctx: &LintContext<'a>) -> Frame<'a> {
     let mut frame = Frame::default();
     let params = match function {
         AstKind::Function(function) => {
@@ -293,7 +293,7 @@ fn frame_of(function: AstKind<'_>) -> Frame<'_> {
         }
         BindingPattern::ObjectPattern(pattern) => {
             for property in &pattern.properties {
-                let Some(prop) = written_key(&property.key) else { continue };
+                let Some(prop) = written_key(&property.key, ctx) else { continue };
                 let local = match &property.value {
                     BindingPattern::BindingIdentifier(local) => local,
                     BindingPattern::AssignmentPattern(pattern) => match &pattern.left {
@@ -313,13 +313,14 @@ fn frame_of(function: AstKind<'_>) -> Frame<'_> {
 /// The props of a `createElement` object. A method is a function, which is never reported.
 fn entries_of<'a, 'b>(
     props: &'b ObjectExpression<'a>,
+    ctx: &LintContext<'a>,
 ) -> Vec<(Option<&'a str>, &'b Expression<'a>)> {
     props
         .properties
         .iter()
         .filter_map(|property| {
             let ObjectPropertyKind::ObjectProperty(property) = property else { return None };
-            Some((Some(written_key(&property.key)?), &property.value))
+            Some((Some(written_key(&property.key, ctx)?), &property.value))
         })
         .collect()
 }

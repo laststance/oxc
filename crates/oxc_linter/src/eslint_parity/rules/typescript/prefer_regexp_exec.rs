@@ -8,6 +8,7 @@ use crate::{
     context::LintContext,
     eslint_parity::utils::{
         ecma_regex::{EcmaRegex, regex_text},
+        js_text::js_text,
         static_value::{Value, static_node_value},
         ts_api_utils::union_constituents,
         type_utils::get_type_name,
@@ -83,7 +84,7 @@ impl Rule for PreferRegexpExec {
 
         let object = AstKind::from_expression(unparenthesized(object));
         let code = if let AstKind::StringLiteral(it) = argument {
-            let pattern = it.value.display().to_string();
+            let pattern = js_text(it.value).into_owned();
             if EcmaRegex::new(&pattern, "").is_err() {
                 return;
             }

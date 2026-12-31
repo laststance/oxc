@@ -135,3 +135,4 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 3:9-3:19 Unsafe assignment of an `any` value. `this` is typed as `any`.
 You can try to fix this by turning on the `noImplicitThis` compiler option, or adding a `this` parameter to the function.
 3:8-3:9 Unsafe object destructuring of a property with an `any` value.
+1:15-1:16 Unsafe object destructuring of a property with an `any` value.

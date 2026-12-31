@@ -168,3 +168,4 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 7:16-7:24 The value assigned here does not have a shared enum type with the expected enum 'Fruit'.
 8:12-8:20 The value assigned here does not have a shared enum type with the expected enum 'Fruit'.
 8:12-8:29 The argument passed here does not have a shared enum type with the expected enum 'Fruit'.
+8:3-8:21 The value assigned here does not have a shared enum type with the expected enum 'Fruit'.

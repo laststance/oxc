@@ -227,6 +227,52 @@ fn eslint_parity_suggestion_removes_one_character_for_half_an_emoji() {
     assert_eq!(reports[0].suggestions[0].fixed, r##"<a rel="#55357;" />;"##);
 }
 
+/// ESLint prints the half as it is. A recorded case cannot hold that, because Rust has no text with
+/// such a half. A file gets U+FFFD from both.
+#[test]
+fn eslint_parity_message_shows_the_number_of_half_an_emoji_and_the_fix_does_not() {
+    let cases = [
+        // Plugin, rule, code, message, fixed code
+        (
+            "react",
+            "prop-types",
+            r#"function A(props) { return <b>{props["\ud800"]}</b>; }"#,
+            r"'\ud800' is missing in props validation",
+            None,
+        ),
+        (
+            "sort-keys-custom-order",
+            "object-keys",
+            r#"var a = { "\ud801": 1, "\ud800": 2 }"#,
+            r"Expected object keys to be in correct order. '\ud800' should be before '\ud801'.",
+            Some(r#"var a = { "\ud800": 2, "\ud801": 1 }"#),
+        ),
+        (
+            "eslint",
+            "no-multi-spaces",
+            "a  //aaaaaaaaaaa😀",
+            r"Multiple spaces found before '//aaaaaaaaaaa\ud83d...'.",
+            Some("a //aaaaaaaaaaa😀"),
+        ),
+        (
+            "import",
+            "no-namespace",
+            r#"import * as a from "b"; c(a["\ud800"]);"#,
+            "Unexpected namespace import.",
+            Some("import { \u{fffd} } from \"b\"; c(\u{fffd});"),
+        ),
+    ];
+    for (plugin, rule, code, message, fixed) in cases {
+        // Act
+        let outcome = lint(&case(plugin, rule, "file.jsx", code));
+
+        // Assert
+        let Outcome::Reports { reports } = outcome else { panic!("{rule}: {outcome:?}") };
+        assert_eq!(reports[0].message, message, "{rule}");
+        assert_eq!(reports[0].fixed.as_deref(), fixed, "{rule}");
+    }
+}
+
 /// Writes files to a new folder. The settings of the import plugins keep answers per working folder,
 /// so two folders never share one.
 fn write_project(name: &str, files: &[(&str, &str)]) -> std::path::PathBuf {

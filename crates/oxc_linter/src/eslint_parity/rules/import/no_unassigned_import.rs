@@ -6,6 +6,7 @@ use oxc_ast::{AstKind, ast::Expression};
 use oxc_diagnostics::OxcDiagnostic;
 use oxc_macros::declare_oxc_lint;
 
+use crate::eslint_parity::utils::js_text::js_text;
 use crate::{
     context::LintContext,
     eslint_parity::utils::{
@@ -82,8 +83,7 @@ impl UnassignedImportRule {
                 AstKind::ImportDeclaration(import)
                     if import.specifiers.iter().flatten().next().is_none() =>
                 {
-                    let Some(source) = import.source.value.as_str() else { continue };
-                    (source, import.span)
+                    (js_text(import.source.value), import.span)
                 }
                 AstKind::ExpressionStatement(statement) => {
                     let Expression::CallExpression(call) =
@@ -96,7 +96,7 @@ impl UnassignedImportRule {
                 }
                 _ => continue,
             };
-            if !self.is_allowed(source, &imports) {
+            if !self.is_allowed(&source, &imports) {
                 ctx.diagnostic(
                     OxcDiagnostic::warn("Imported module should be assigned").with_label(span),
                 );

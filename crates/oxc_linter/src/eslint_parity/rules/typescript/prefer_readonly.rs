@@ -23,6 +23,7 @@ use oxc_type_aware::{
 use crate::{
     context::LintContext,
     eslint_parity::utils::{
+        js_text::{from_typescript, js_text},
         scope_manager::DefinitionKind,
         ts_api_utils::{is_object_flag_set, is_object_type, is_type_flag_set},
         type_utils::TypeText,
@@ -268,7 +269,7 @@ fn member_name(key: &PropertyKey<'_>, ctx: &LintContext<'_>) -> Option<String> {
     Some(match key {
         PropertyKey::StaticIdentifier(it) => it.name.to_string(),
         PropertyKey::PrivateIdentifier(it) => format!("#{}", it.name),
-        PropertyKey::StaticStringLiteral(it) => it.value.display().to_string(),
+        PropertyKey::StaticStringLiteral(it) => js_text(it.value).into_owned(),
         PropertyKey::StaticNumericLiteral(it) => it.value.to_js_string(),
         key => match key.as_expression()? {
             Expression::NumericLiteral(it) => it.value.to_js_string(),
@@ -311,7 +312,8 @@ impl<'a> ClassScope<'a> {
     /// @param `access` - `a.b` or `a['b']`.
     /// @param `name` - The name in brackets, or `None` for `a.b`.
     fn add_modification(&mut self, access: P<Node>, name: Option<String>, ctx: &LintContext<'a>) {
-        let name = name.or_else(|| access.name().map(|name| name.text().to_string()));
+        let name =
+            name.or_else(|| access.name().map(|name| from_typescript(name.text()).into_owned()));
         let (Some(object), Some(name)) = (access.expression(), name) else { return };
         let mut checker = ctx.types().checker();
         let ty = checker.get_type_at_location(object);

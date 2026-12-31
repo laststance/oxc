@@ -25,7 +25,7 @@ use crate::{
         source_code::is_whitespace,
         utils::{
             estree_nodes::identifier_name,
-            js_text::{js_text, jsx_attribute_text},
+            js_text::{js_text, js_text_in, jsx_attribute_text},
             scope_manager::{DefinitionKind, ScopeIndex, ScopeKind, VariableIndex},
             variables::{find_variable, is_undeclared, scope_of},
         },
@@ -895,7 +895,7 @@ pub fn find_unstable_props<'a>(
                 for property in &props.properties {
                     match property {
                         ObjectPropertyKind::ObjectProperty(property) => {
-                            let Some(prop) = written_key(&property.key) else { continue };
+                            let Some(prop) = written_key(&property.key, ctx) else { continue };
                             let span = property.value.without_parentheses().span();
                             check(
                                 &names,
@@ -912,7 +912,7 @@ pub fn find_unstable_props<'a>(
                             if kind == StableKind::Function
                                 && property.kind == ObjectMethodKind::Method =>
                         {
-                            if let Some(prop) = written_key(&property.key) {
+                            if let Some(prop) = written_key(&property.key, ctx) {
                                 let span = property.value.span;
                                 found.push(UnstableProp { component, prop, variable: None, span });
                             }
@@ -928,10 +928,10 @@ pub fn find_unstable_props<'a>(
 }
 
 /// The name of a key that is not computed and not empty, bare or in quotes.
-pub fn written_key<'a>(key: &PropertyKey<'a>) -> Option<&'a str> {
+pub fn written_key<'a>(key: &PropertyKey<'a>, ctx: &LintContext<'a>) -> Option<&'a str> {
     let name = match key {
         PropertyKey::StaticIdentifier(key) => Some(key.name.as_str()),
-        PropertyKey::StaticStringLiteral(key) => key.value.as_str(),
+        PropertyKey::StaticStringLiteral(key) => Some(js_text_in(key.value, ctx)),
         _ => None,
     };
     name.filter(|name| !name.is_empty())

@@ -5,10 +5,11 @@ use oxc_macros::declare_oxc_lint;
 use crate::{
     context::LintContext,
     eslint_parity::utils::{
-        import::{Original, json_string},
+        import::Original,
         import_file::ImportContext,
         import_requests::{ModuleOptions, Request, RequestFilter},
         import_type::ImportType,
+        js_text::json_text,
         node_path::{basename, dirname, extname, join, relative},
     },
     rule::{DefaultRuleConfig, Rule},
@@ -128,7 +129,7 @@ fn check(imports: &ImportContext<'_, '_>, request: &Request<'_>) {
         )).with_label(request.source));
         return;
     };
-    let better_text = json_string(&better.cow_replace('\\', "/"));
+    let better_text = json_text(&better.cow_replace('\\', "/"));
     imports.ctx.diagnostic_with_fix(
         OxcDiagnostic::warn(format!(
             "Relative import from another package is not allowed. Use `{better}` instead of `{specifier}`"

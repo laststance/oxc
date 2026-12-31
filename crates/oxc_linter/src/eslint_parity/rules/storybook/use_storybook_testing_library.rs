@@ -11,7 +11,7 @@ use oxc_span::{GetSpan, Span};
 use crate::{
     AstNode,
     context::LintContext,
-    eslint_parity::source_code::is_whitespace,
+    eslint_parity::{source_code::is_whitespace, utils::js_text::js_text},
     fixer::{RuleFix, RuleFixer},
     rule::Rule,
 };
@@ -50,7 +50,7 @@ declare_oxc_lint!(
 impl Rule for UseStorybookTestingLibrary {
     fn run<'a>(&self, node: &AstNode<'a>, ctx: &LintContext<'a>) {
         let AstKind::ImportDeclaration(import) = node.kind() else { return };
-        let Some(library) = import.source.value.as_str() else { return };
+        let library = js_text(import.source.value);
         if !library.contains("@testing-library") {
             return;
         }

@@ -14,6 +14,7 @@ use crate::{
     AstNode,
     context::LintContext,
     eslint_parity::utils::{
+        js_text::json_text,
         static_value::{Value, static_node_value},
         type_utils::get_type_name,
         typescript::{
@@ -424,11 +425,6 @@ fn report(place: Place, span: Span, changes: Option<Changes>, ctx: &LintContext<
         }
         fix.with_message(format!("Use `{}`.", place.method()))
     });
-}
-
-/// `JSON.stringify(text)`.
-fn json_text(text: &str) -> String {
-    serde_json::Value::from(text).to_string()
 }
 
 /// Reads a regular expression that only asks for a text at the start or the end.

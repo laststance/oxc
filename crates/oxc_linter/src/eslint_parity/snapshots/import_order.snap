@@ -423,3 +423,4 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 3:27-3:28 `A` export should occur before export of `B`
 4:28-4:32 `c` export should occur after export of `b`
 3:19-3:32 `fs` import should occur before import of `async`
+1:1-1:24 There should be no empty line between import groups

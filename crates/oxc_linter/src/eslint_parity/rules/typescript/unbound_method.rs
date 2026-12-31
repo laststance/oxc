@@ -16,12 +16,14 @@ use crate::{
     AstNode,
     context::LintContext,
     eslint_parity::utils::{
+        js_text::to_typescript,
         ts_api_utils::{
             call_signatures, get_property_of_type, intersection_constituents, is_type_flag_set,
             literal_text, union_constituents,
         },
         type_utils::{
             TypeText, heritage_clauses, is_builtin_symbol_like, is_symbol_from_default_library,
+            symbol_name,
         },
         typescript::{
             assignment_target_node, estree_parent_node, is_same_expression, property_key_node,
@@ -380,7 +382,7 @@ impl UnboundMethod {
         if let Some(init) = init {
             if !is_natively_bound(AstKind::from_expression(unparenthesized(init)), key, ctx) {
                 let ty = types.type_of(init);
-                let symbol = types.checker().get_property_of_type(ty, name);
+                let symbol = types.checker().get_property_of_type(ty, &to_typescript(name));
                 if self.check_method(key.span(), symbol, ctx) {
                     return;
                 }
@@ -396,7 +398,8 @@ impl UnboundMethod {
     fn check_parts(&self, span: Span, name: &str, ty: P<Type>, ctx: &LintContext<'_>) -> bool {
         union_constituents(&ty).iter().any(|part| {
             intersection_constituents(part).iter().any(|part| {
-                let symbol = ctx.types().checker().get_property_of_type(*part, name);
+                let symbol =
+                    ctx.types().checker().get_property_of_type(*part, &to_typescript(name));
                 self.check_method(span, symbol, ctx)
             })
         })
@@ -916,7 +919,7 @@ fn report_implementation(
     let name = match symbol.name().strip_prefix(ast::INTERNAL_SYMBOL_NAME_PREFIX) {
         Some(rest) if rest.starts_with('@') => format!("[{}]", ctx.source_range(span)),
         Some(rest) => format!("__{rest}"),
-        None => symbol.name().to_string(),
+        None => symbol_name(&symbol).into_owned(),
     };
     let ty = checker.type_text(ty);
     let message = format!(

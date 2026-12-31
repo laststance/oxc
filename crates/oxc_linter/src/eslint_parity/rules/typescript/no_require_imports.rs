@@ -10,7 +10,8 @@ use crate::{
     AstNode,
     context::LintContext,
     eslint_parity::utils::{
-        ecma_regex::EcmaRegex, rule_options::deserialize_patterns, typescript::is_allowed_module,
+        ecma_regex::EcmaRegex, js_text::js_text, rule_options::deserialize_patterns,
+        typescript::is_allowed_module,
     },
     rule::{DefaultRuleConfig, Rule},
 };
@@ -100,7 +101,7 @@ impl Rule for NoRequireImports {
                     .0
                     .allow
                     .iter()
-                    .any(|pattern| pattern.is_match(&path.value.display().to_string()))
+                    .any(|pattern| pattern.is_match(&js_text(path.value).into_owned()))
                 {
                     report(ctx, reference.span);
                 }
