@@ -138,6 +138,16 @@ function readsThroughSatisfies(node) {
   return Boolean(isRead || ts.forEachChild(node, readsThroughSatisfies));
 }
 
+/**
+ * Whether the code has `let a = ([])` or `a = ([])`. TypeScript 6 looks through the parentheses and gives
+ * `any[]`, which grows with each `a.push(b)`. Version 7 gives `never[]`.
+ */
+function storesEmptyArrayInParentheses(node) {
+  const value = ts.isVariableDeclaration(node) ? node.initializer : ts.isBinaryExpression(node) ? node.right : undefined;
+  const array = value && ts.isParenthesizedExpression(value) && ts.skipParentheses(value);
+  return Boolean((array && ts.isArrayLiteralExpression(array) && array.elements.length === 0) || ts.forEachChild(node, storesEmptyArrayInParentheses));
+}
+
 /** Compares the types of each `a as T`, as `no-unsafe-type-assertion` does. */
 function compareAssertedTypes(node, checker) {
   if (ts.isAssertionExpression(node)) checker.isTypeAssignableTo(checker.getTypeAtLocation(node.expression), checker.getTypeAtLocation(node));
@@ -151,8 +161,8 @@ function compareAssertedTypes(node, checker) {
  * The property test calls it for a program that differs. The first kind uses a variable, function or class
  * to find its own type. TypeScript gives such a type up at the place where it notices the circle, and
  * the versions notice it at other places. The others are JavaScript that declares by assignment, an
- * assignment to a name in parentheses, `satisfies` in front of a property, and recursive types on which
- * only TypeScript 6 runs out of stack.
+ * assignment to a name in parentheses, `satisfies` in front of a property, an empty array in
+ * parentheses, and recursive types on which only TypeScript 6 runs out of stack.
  */
 export async function dependsOnTypeScriptVersion({ code, filename, language, ...testCase }) {
   if (testCase.project) return askInProject({ code, filename, language, ...testCase }, dependsOnTypeScriptVersion);
@@ -162,7 +172,8 @@ export async function dependsOnTypeScriptVersion({ code, filename, language, ...
   restoreTypedFile(filePath, parserOptions);
   const { services } = typescriptParser.parseForESLint(code, { ...parserOptions, filePath });
   const file = services.program.getSourceFile(filePath);
-  if ((ts.isSourceFileJS(file) && declaresByAssignment(file)) || declaresNameInParentheses(file) || readsThroughSatisfies(file)) return true;
+  if (ts.isSourceFileJS(file) && declaresByAssignment(file)) return true;
+  if ([declaresNameInParentheses, readsThroughSatisfies, storesEmptyArrayInParentheses].some((differs) => differs(file))) return true;
   try {
     compareAssertedTypes(file, services.program.getTypeChecker());
     return services.program.getSemanticDiagnostics(file).some((error) => CIRCULAR.has(error.code));
@@ -455,8 +466,10 @@ export async function lintWithOriginal(name, testCase) {
       }),
     },
   };
-  // The Babel parser has no scope manager for ESLint 10 yet
-  const Linter = NEEDS_ESLINT_9.has(name) || (babel && !typescript) ? Linter9 : Linter10;
+  // The Babel parser has no scope manager for ESLint 10 yet. Rules that only help a rule of ESLint itself
+  // run without the removed APIs, and the ports of ESLint's rules follow version 10
+  const helpsCoreRule = testCase.also?.some((rule) => !Object.hasOwn(rules, rule));
+  const Linter = (NEEDS_ESLINT_9.has(name) && !helpsCoreRule) || (babel && !typescript) ? Linter9 : Linter10;
   if (typedRoot && typescript) restoreTypedFile(filename, parserOptions);
   let messages;
   try {
