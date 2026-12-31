@@ -268,7 +268,7 @@ impl Rule for Indent {
         if tokens.all.is_empty() {
             return;
         }
-        let tree = EstreeTree::new(ctx.nodes().program());
+        let tree = ctx.estree_tree();
         let (indent_size, indent_char) = match self.0.size {
             Size::Spaces(size) => (size as usize, ' '),
             Size::Tab(_) => (1, '\t'),

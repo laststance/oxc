@@ -5,6 +5,7 @@ use std::{
 
 use super::utils::{
     esquery,
+    estree_tree::EstreeTree,
     import_file::ImportFile,
     react::ReactFile,
     react_compiler_lint::{self, CompilerOptions, CompilerReport, CompilerRuns},
@@ -22,6 +23,7 @@ pub struct FileCache<'a> {
     pub(super) line_starts: OnceCell<Vec<u32>>,
     scopes: OnceCell<ScopeManager<'a>>,
     estree_json: OnceCell<String>,
+    estree_tree: OnceCell<Rc<EstreeTree>>,
     effects: OnceCell<EffectIndex>,
     /// Where each variable that a rule marked as used is declared.
     used_variables: RefCell<Vec<u32>>,
@@ -58,6 +60,14 @@ impl<'a> FileCache<'a> {
     /// The program as ESTree JSON, which `esquery::EsTree` reads.
     pub fn estree_json(&self, ctx: &LintContext<'a>) -> &str {
         self.estree_json.get_or_init(|| esquery::serialize(ctx.nodes().program()))
+    }
+
+    /// The program as ESTree nodes, which `indent` and the React detection walk.
+    pub fn estree_tree(&self, ctx: &LintContext<'a>) -> Rc<EstreeTree> {
+        Rc::clone(
+            self.estree_tree
+                .get_or_init(|| Rc::new(EstreeTree::new(ctx.nodes().program(), ctx.nodes().len()))),
+        )
     }
 
     /// Effects of the file, for the `react-you-might-not-need-an-effect` rules.

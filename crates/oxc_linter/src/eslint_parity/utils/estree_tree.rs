@@ -46,16 +46,18 @@ pub enum Value {
 }
 
 impl EstreeTree {
-    pub fn new(program: &Program) -> Self {
+    /// @param `node_count` - Nodes of the Oxc AST, which tells how much room the tree takes.
+    pub fn new(program: &Program, node_count: usize) -> Self {
         let is_typescript = program.source_type.is_typescript();
+        // ESTree has about as many nodes as Oxc. Growing the lists copies them again and again
         let mut builder = Builder {
-            buffer: CodeBuffer::new(),
+            buffer: CodeBuffer::with_capacity(node_count * 24),
             formatter: CompactFormatter,
             is_typescript,
             result: None,
-            nodes: vec![],
-            fields: vec![],
-            items: vec![],
+            nodes: Vec::with_capacity(node_count),
+            fields: Vec::with_capacity(node_count * 5),
+            items: Vec::with_capacity(node_count),
             open_fields: vec![],
             open_items: vec![],
         };
