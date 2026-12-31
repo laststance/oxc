@@ -3,7 +3,8 @@
  * `port_cases/broken_module.rs`.
  *
  * It uses `es-module-lexer`, which goes on where a parser finds a syntax error. `library-ports.mjs`
- * calls it.
+ * calls it. An import without a path, such as `import a from ;`, is only in the kept cases: next to a
+ * second mistake in the same file, the port can read more than the lexer.
  */
 import { createRequire } from "node:module";
 import { join } from "node:path";

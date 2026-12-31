@@ -15,3 +15,7 @@
 {"code":"export const a = `${{ b: `)` }}`;\nconst c = ;\n"}
 {"code":"export default from './j';\n"}
 {"code":"import.meta.url;\nconst a = ;\n"}
+{"code":"import a from ;\nexport const c = 1"}
+{"code":"import a from ;\nx = 'y'"}
+{"code":"import a.b from './w'\nexport const c = 1 2"}
+{"code": "import a ;\nimport './x'\nexport { a }"}

@@ -1,0 +1,11 @@
+{"input":{"agent":"","name":"a"},"want":"npm i a\n"}
+{"input":{"agent":"npm/10.0.0 node/v24.0.0","name":"a"},"want":"npm i a\n"}
+{"input":{"agent":"yarn/1.22.0","name":"a"},"want":"yarn add a\n"}
+{"input":{"agent":"pnpm/9.0.0 npm/?","name":"a"},"want":"pnpm add a\n"}
+{"input":{"agent":"bun/1.1.0","name":"a"},"want":"bun add a\n"}
+{"input":{"agent":"deno/2.0.0","name":"a"},"want":"deno add npm:a\n"}
+{"input":{"agent":"deno","name":"a"},"want":"deno add npm:a\n"}
+{"input":{"agent":"pnpm","name":"a"},"want":"pnpm add a\n"}
+{"input":{"agent":"cnpm/9","name":"a"},"want":"npm i a\n"}
+{"input":{"agent":"Yarn/1","name":"a"},"want":"npm i a\n"}
+{"input":{"agent":"/yarn","name":"a"},"want":"npm i a\n"}

@@ -108,11 +108,11 @@ impl TypeSpecifierRule {
                         prefer_inline(import, ctx, original);
                     }
                 }
-                // `import type { A }` has no `type` in front of a name
-                style => {
+                style if !import.import_kind.is_type() => {
                     let is_only_types = style == Style::PreferTopLevelIfOnlyTypeImports;
                     prefer_top_level(import, is_only_types, ctx, original);
                 }
+                _ => {}
             }
         }
     }

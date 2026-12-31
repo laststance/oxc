@@ -84,9 +84,7 @@ impl ImportContext<'_, '_> {
                     Listing { dot, ..list }.find(pattern, &mut found);
                 }
                 Original::ImportX => {
-                    if list.add_path(&resolve(&self.settings.cwd, pattern), &mut found)
-                        || !is_glob(pattern)
-                    {
+                    if list.add_path(&resolve(&self.settings.cwd, pattern), &mut found) {
                         continue;
                     }
                     for pattern in brace_expand(pattern) {
@@ -120,14 +118,13 @@ impl Listing<'_, '_, '_> {
         }
         // The names in front of the first sign with a meaning are plain folders
         let segments: Vec<&str> = pattern_path.split('/').collect();
-        let last = segments.len() - 1;
         let is_plain =
             |segment: &&&str| !segment.contains(['*', '?', '[', ']', '{', '}', '(', '!']);
-        let plain = segments[..last].iter().take_while(is_plain).count();
+        let plain = segments.iter().take_while(is_plain).count();
         let folder = segments[..plain].join("/");
         let rest = &segments[plain..];
         let is_deep = rest.len() > 1 || rest.iter().any(|segment| segment.contains("**"));
-        let options = GlobOptions { dot: true, match_base: true, ..GlobOptions::default() };
+        let options = GlobOptions { dot: true, ..GlobOptions::default() };
         let glob = self.imports.original.glob(&pattern_path, options);
         self.walk(if folder.is_empty() { "/" } else { &folder }, is_deep, Some(&glob), found);
     }

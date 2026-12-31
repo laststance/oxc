@@ -1,0 +1,19 @@
+{
+  "name": "own-patterns",
+  "exports": {
+    "./a*": "./a/*.js",
+    "./a*c": null,
+    "./ab*": null,
+    "./abd*": "./a/*.js",
+    "./x*yz": null,
+    "./x*z": "./a/*.js",
+    "./x*": "./a/*.js",
+    "./x/node_*": "./a/*.js",
+    "./long*-end": "./a/*.js",
+    "./m/*": "./a/*.js",
+    "./m/*x": "./a/*.js",
+    "./w*": null,
+    "./w*z": "./a/*.js",
+    "./w*yz": "./a/*.js"
+  }
+}

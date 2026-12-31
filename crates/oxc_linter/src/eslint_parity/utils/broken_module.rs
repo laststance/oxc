@@ -276,6 +276,25 @@ impl<'t> Reader<'t> {
                 b'{' | b'}' | b',' | b'*' => self.at += 1,
                 _ => {
                     let word = self.word();
+                    if word.is_empty() && self.text[start..].starts_with("import") {
+                        // Without braces, the lexer takes the next text for the path, wherever it stands
+                        if self.text[start..self.at].contains('{') {
+                            return None;
+                        }
+                        self.at += self.rest().find(['\'', '"'])?;
+                        let path = self.at;
+                        self.skip_text()?;
+                        self.keep(path, self.at);
+                        // A name right behind `import` is the default import
+                        let words = self.text[start + 6..path].trim_start_matches(is_space);
+                        let name = path - words.len();
+                        let end = name + words.find(|char| !is_word(char)).unwrap_or_default();
+                        self.keep(start, end.max(start + 6));
+                        if name < end && end + 5 <= path {
+                            self.write(end, " from");
+                        }
+                        return Some(());
+                    }
                     if word.is_empty() {
                         return Some(());
                     }

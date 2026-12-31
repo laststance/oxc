@@ -150,9 +150,7 @@ fn find_out_of_order(entries: &[Entry]) -> Vec<usize> {
         if entry.rank < highest {
             found.push(index);
         }
-        if highest < entry.rank {
-            highest = entry.rank;
-        }
+        highest = highest.max(entry.rank);
     }
     found
 }
@@ -185,10 +183,9 @@ pub fn rank_selected_by_name(
         sort_like_v8(group, |a, b| {
             compare(&entries[*a], &entries[*b], alphabetize, original) == Ordering::Less
         });
-        let rank = if original == Original::Import { rank.trunc() } else { *rank };
         for index in group {
             let entry = &entries[*index];
-            ranks.insert((entry.value.clone(), entry.import_kind), rank + next);
+            ranks.insert((entry.value.clone(), entry.import_kind), *rank + next);
             next += 1.0;
         }
     }
@@ -361,9 +358,7 @@ impl Reporter<'_, '_> {
             .collect();
         // `eslint-plugin-import-x` moves all of them with each fix, unless a comment could hide a
         // report
-        let is_joint = self.original == Original::ImportX
-            && category != Category::Named
-            && !self.may_be_disabled();
+        let is_joint = self.original == Original::ImportX && !self.may_be_disabled();
         let joint_fix =
             if is_joint { self.move_all(&entries, &moves, direction, category) } else { None };
         for &(target, index) in &moves {
@@ -619,7 +614,6 @@ impl Reporter<'_, '_> {
         if edits.is_empty() {
             return None;
         }
-        let file_start = if text.starts_with('\u{feff}') { 3 } else { 0 };
         let inserted = insertions.into_iter().map(|(at, mut moved)| {
             moved.sort_by(|a, b| match direction {
                 Direction::Before => a.rank.total_cmp(&b.rank),
@@ -627,10 +621,7 @@ impl Reporter<'_, '_> {
             });
             let is_new_line = self.has_only_spaces_before(at);
             let mut code = String::new();
-            if direction == Direction::After
-                && at > file_start
-                && !text[..at as usize].ends_with('\n')
-            {
+            if direction == Direction::After && !text[..at as usize].ends_with('\n') {
                 code.push_str(line_break);
             }
             for (index, entry) in moved.iter().enumerate() {
@@ -684,7 +675,7 @@ impl Reporter<'_, '_> {
     }
 
     fn count_empty_lines(&self, previous: &Entry, current: &Entry) -> usize {
-        let from = self.source_code.line_of(previous.span.end) + 1;
+        let from = self.source_code.line_of(previous.span.end);
         let to = self.source_code.line_of(current.span.start);
         (from..to)
             .filter(|line| {
@@ -724,8 +715,7 @@ impl Reporter<'_, '_> {
 
         let requires = |newlines: Newlines| matches!(newlines, Always | AlwaysAndInsideGroups);
         let relevant = if is_type_import || is_border { between_types } else { between };
-        let must_have_line = requires(relevant)
-            || (is_import_x && is_border && between_types != Ignore && requires(between));
+        let must_have_line = requires(relevant) || (is_import_x && is_border && requires(between));
         let forbids_line_in_group = relevant != AlwaysAndInsideGroups;
         let forbids_line_between = !options.sorts_types
             || !is_border

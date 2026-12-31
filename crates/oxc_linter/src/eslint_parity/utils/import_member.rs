@@ -94,17 +94,10 @@ pub fn parent_of<'c, 'a>(node: NodeId, ctx: &'c LintContext<'a>) -> &'c AstNode<
 
 /// Whether a chain of names stands behind `implements`, or behind `extends` of an interface.
 fn is_in_heritage(node: &AstNode, ctx: &LintContext) -> bool {
-    let mut current = node.span();
-    for parent in ctx.nodes().ancestors(node.id()) {
-        match parent.kind() {
-            AstKind::TSQualifiedName(name) if name.left.span() == current => {}
-            AstKind::StaticMemberExpression(member) if member.object.span() == current => {}
-            AstKind::TSClassImplements(_) | AstKind::TSInterfaceHeritage(_) => return true,
-            _ => return false,
-        }
-        current = parent.span();
-    }
-    false
+    let end_of_chain = ctx.nodes().ancestor_kinds(node.id()).find(|parent| {
+        !matches!(parent, AstKind::TSQualifiedName(_) | AstKind::StaticMemberExpression(_))
+    });
+    matches!(end_of_chain, Some(AstKind::TSClassImplements(_) | AstKind::TSInterfaceHeritage(_)))
 }
 
 /// `<Object.Property />`, with its object if that is a plain name.
@@ -145,10 +138,4 @@ pub fn is_in_closing_tag(node: NodeId, ctx: &LintContext) -> bool {
         .ancestor_kinds(node)
         .find(|parent| !matches!(parent, AstKind::JSXMemberExpression(_)));
     matches!(parent, Some(AstKind::JSXClosingElement(_)))
-}
-
-/// Whether a name is the whole name of an opening tag, and not a part of one.
-pub fn is_opening_tag(node: NodeId, ctx: &LintContext) -> bool {
-    matches!(ctx.nodes().parent_kind(node), AstKind::JSXOpeningElement(element)
-        if matches!(&element.name, JSXElementName::IdentifierReference(_)))
 }
