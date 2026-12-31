@@ -887,13 +887,12 @@ fn create_program(
             config.resolved_project_reference_paths().iter().map(String::as_str).collect();
         project_references.sort_unstable();
         // Whether referenced projects' sources stand in for their outputs decides the resolution host.
-        let sources_for_references = references
-            && !config
-                .compiler_options()
-                .unwrap()
-                .disable_source_of_project_reference_redirect
-                .is_true();
-        format!("{sources_for_references} {project_references:?}")
+        let is_built = config
+            .compiler_options()
+            .unwrap()
+            .disable_source_of_project_reference_redirect
+            .is_true();
+        format!("{is_built} {project_references:?}")
     });
     let shared = Arc::clone(shared);
     options.create_module_resolver = Some(Arc::new(move |mut resolver_options| {

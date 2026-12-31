@@ -389,6 +389,22 @@ fn strict_boolean_expressions_reads_the_config_of_each_file_and_has_strict_optio
     let mut files = vec![
         ("loose/tsconfig.json", r#"{ "compilerOptions": { "strict": false } }"#),
         ("strict/tsconfig.json", r#"{ "compilerOptions": { "strict": true } }"#),
+        // Both ask for `../out/lib`, which nobody built. Only the second one may read the source instead
+        (
+            "built/tsconfig.json",
+            r#"{
+                "references": [{ "path": "../lib" }],
+                "compilerOptions": { "disableSourceOfProjectReferenceRedirect": true }
+            }"#,
+        ),
+        ("source/tsconfig.json", r#"{ "references": [{ "path": "../lib" }] }"#),
+        (
+            "lib/tsconfig.json",
+            r#"{ "compilerOptions": { "composite": true, "outDir": "../out" } }"#,
+        ),
+        ("built/main.ts", "import { value } from '../out/lib';\nif (value) {}\n"),
+        ("source/main.ts", "import { value } from '../out/lib';\nif (value) {}\n"),
+        ("lib/lib.ts", "export const value = Math.random() > 1 ? String(1) : undefined;\n"),
         ("without/data.json", r#"{ "name": "a" }"#),
         ("without/script.js", "export const isOpen = Math.random() > 1;\nif (isOpen) {}\n"),
         (
@@ -437,9 +453,10 @@ fn strict_boolean_expressions_reads_the_config_of_each_file_and_has_strict_optio
     let messages: Vec<String> = receiver.iter().flatten().map(|it| it.to_string()).collect();
     let count = |part: &str| messages.iter().filter(|message| message.contains(part)).count();
     assert_eq!(count("requires the `strictNullChecks` compiler option"), 60);
-    assert_eq!(count("Unexpected nullable string value"), 61);
+    assert_eq!(count("Unexpected nullable string value"), 62);
     assert_eq!(count("Unexpected object value"), 1);
-    assert_eq!(messages.len(), 122);
+    assert_eq!(count("Unexpected any value"), 1);
+    assert_eq!(messages.len(), 124);
     std::fs::remove_dir_all(folder).unwrap();
 }
 
