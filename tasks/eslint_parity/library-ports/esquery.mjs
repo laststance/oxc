@@ -56,12 +56,11 @@ function vocabulary({ code, type }) {
   } catch {
     return { types: [...types], fields: [...fields], values: [...values], paths: ["name"] };
   }
-  const paths = new Set(["name", "callee.name", "body.length", "body.0.type", "arguments.length", "regex.pattern", "regex.flags", "key.name", "left.type", "value.raw", "parent.type", "range.0", "loc.start.line", "loc.end.column"]);
+  const paths = new Set(["name", "callee.name", "body.length", "body.0.type", "arguments.length", "regex.pattern", "regex.flags", "key.name", "left.type", "value.raw", "parent.type", "range.0", "loc.start.line", "loc.end.column", "comments.length", "comments.0.type", "comments.0.value", "comments.1.range.0", "tokens.length", "tokens.0.type", "tokens.1.value", "tokens.2.loc.start.column", "tokens.3.end"]);
   const visit = (node) => {
     types.add(node.type);
     for (const [field, value] of Object.entries(node)) {
-      // The port's tree lacks the `comments` and `tokens` of `Program`
-      if (field === "parent" || field === "range" || field === "loc" || field === "comments" || field === "tokens") continue;
+      if (field === "parent" || field === "range" || field === "loc") continue;
       fields.add(field);
       if (Array.isArray(value)) value.forEach((item) => item?.type && visit(item));
       else if (value && typeof value === "object") {

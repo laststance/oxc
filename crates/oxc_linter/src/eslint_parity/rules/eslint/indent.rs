@@ -16,7 +16,6 @@ use crate::{
         source_code::is_whitespace,
         utils::{
             esquery::{EsTree, Selector},
-            estree_nodes::is_module,
             estree_tree::{EstreeId, EstreeTree, Visit},
         },
     },
@@ -301,9 +300,7 @@ fn selected_nodes(
     if selectors.is_empty() {
         return selected;
     }
-    let program = ctx.nodes().program();
-    let json = ctx.estree_json();
-    let selectable = EsTree::new(json, program, is_module(ctx));
+    let selectable = EsTree::new(ctx, selectors.iter());
     let mut wanted = FxHashSet::default();
     selectable.traverse(&mut |node, is_exit| {
         if !is_exit && selectors.iter().any(|selector| selector.matches(node, &selectable)) {
