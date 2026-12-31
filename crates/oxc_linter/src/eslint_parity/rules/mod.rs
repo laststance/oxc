@@ -511,6 +511,7 @@ pub(crate) mod react {
     pub mod sort_default_props;
     pub mod sort_prop_types;
     pub mod static_property_placement;
+    pub mod style_prop_object;
 }
 pub(crate) mod react_you_might_not_need_an_effect {
     pub mod no_adjust_state_on_prop_change;
