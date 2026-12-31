@@ -82,3 +82,5 @@
 {"input":{"code":"a;","type":"module","selectors":["[value=/a/gg]"]},"want":"syntax error in 0"}
 {"input":{"code":"a;","type":"module","selectors":["[value=/[/]"]},"want":"syntax error in 0"}
 {"input":{"code":"with (a) b;","type":"script","selectors":["*"]},"want":"0 Program@\n0 WithStatement@0-11\n0 Identifier@6-7\n0 ExpressionStatement@9-11\n0 Identifier@9-10\n"}
+{"input":{"code":"\ntype Fn = () => number;\ndeclare let a: unknown;\n[(a as Fn) = () => 1] = [];\n    ","type":"ts","selectors":[":matches(:pattern)"]},"want":"0 Identifier@6-8\n0 Identifier@37-47\n0 AssignmentExpression@49-75\n0 ArrayPattern@49-70\n0 AssignmentPattern@50-69\n0 TSAsExpression@51-58\n0 Identifier@51-52\n0 Identifier@56-58\n0 ArrowFunctionExpression@62-69\n0 Literal@68-69\n0 ArrayExpression@73-75\n"}
+{"input":{"code":"class A { b(@a() c? = 1, @a() [d]?: 2) {} }","type":"ts","selectors":["AssignmentPattern","[optional=true]"]},"want":"0 AssignmentPattern@17-23\n1 Identifier@17-19\n1 ArrayPattern@30-37\n"}

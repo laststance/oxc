@@ -651,13 +651,13 @@ impl ESTree for FormalParameterConverter<'_, '_> {
                     &BindingPatternKindAndTsFields {
                         kind: &param.pattern,
                         decorators: Some(&[]),
-                        optional: false,
+                        optional: param.optional,
                         type_annotation: param.type_annotation.as_deref(),
                         override_span: None,
                     },
                 );
                 state.serialize_field("right", init);
-                state.serialize_field("optional", &param.optional);
+                state.serialize_field("optional", &false);
                 state.serialize_field("typeAnnotation", &Null(()));
                 state.serialize_span(param.span);
                 state.end();
@@ -667,7 +667,10 @@ impl ESTree for FormalParameterConverter<'_, '_> {
                     decorators: Some(&param.decorators),
                     optional: param.optional,
                     type_annotation: param.type_annotation.as_deref(),
-                    override_span: if param.optional { Some(param.span) } else { None },
+                    // The span of the parameter starts at its decorators, and the one of the pattern does not
+                    override_span: param
+                        .optional
+                        .then(|| Span::new(param.pattern.span().start, param.span.end)),
                 }
                 .serialize(serializer);
             }
@@ -701,7 +704,7 @@ impl ESTree for TSParameterPropertyAssignmentPattern<'_, '_> {
             &BindingPatternKindAndTsFields {
                 kind: &self.param.pattern,
                 decorators: Some(&[]),
-                optional: false,
+                optional: self.param.optional,
                 type_annotation: self.param.type_annotation.as_deref(),
                 override_span: Some(self.left_span),
             },

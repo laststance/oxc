@@ -23,3 +23,5 @@
 {"code": "a;", "type": "module", "selectors": ["[value=/a/gg]"]}
 {"code": "a;", "type": "module", "selectors": ["[value=/[/]"]}
 {"code": "with (a) b;", "type": "script", "selectors": ["*"]}
+{"code":"\ntype Fn = () => number;\ndeclare let a: unknown;\n[(a as Fn) = () => 1] = [];\n    ","type":"ts","selectors":[":matches(:pattern)"]}
+{"code":"class A { b(@a() c? = 1, @a() [d]?: 2) {} }","type":"ts","selectors":["AssignmentPattern","[optional=true]"]}
