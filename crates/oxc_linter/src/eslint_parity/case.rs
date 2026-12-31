@@ -10,7 +10,6 @@ use std::{
     fmt::Write as _,
     io,
     path::{Path, PathBuf},
-    rc::Rc,
     sync::{
         Arc, Mutex,
         atomic::{AtomicUsize, Ordering},
@@ -23,21 +22,15 @@ use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 
 use oxc_allocator::Allocator;
-use oxc_ast::AstKind;
 use oxc_diagnostics::OxcDiagnostic;
 use oxc_parser::Source;
-use oxc_semantic::SemanticBuilder;
 use oxc_span::SourceType;
 
-use super::{
-    find_rule,
-    utils::{node_path::HAS_CASE_SENSITIVE_FILES, static_value::static_value},
-};
+use super::{find_rule, utils::node_path::HAS_CASE_SENSITIVE_FILES};
 use crate::{
-    AllowWarnDeny, Config, ConfigStore, ConfigStoreBuilder, ContextHost, DisableDirectives,
-    ExternalPluginStore, Fix, FixKind, LintOptions, LintService, LintServiceOptions, Linter,
-    Message, ModuleRecord, Oxlintrc, PossibleFixes, RuntimeFileSystem, TsGoLintState,
-    context::{ContextSubHost, ContextSubHostOptions},
+    Config, ConfigStore, ConfigStoreBuilder, DisableDirectives, ExternalPluginStore, Fix, FixKind,
+    LintOptions, LintService, LintServiceOptions, Linter, Message, Oxlintrc, PossibleFixes,
+    RuntimeFileSystem, TsGoLintState,
     rule::RuleFlags,
     type_aware::{PANIC, TypeAwareLinter, UNPARSED, without_disabled},
 };
