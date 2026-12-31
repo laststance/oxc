@@ -136,6 +136,17 @@ function declaresByAssignment(node) {
 }
 
 /**
+ * Whether a `.js` file has `const a = require("b").c`. TypeScript 6 takes `a` for another name of `c`, so without the
+ * module `a` has the error type. Version 7 reads a property there, and `a` has the type `any`.
+ *
+ * `dependsOnTypeScriptVersion` and `findExplained` in `compare-targets.mjs` call it.
+ */
+export function aliasesMemberOfRequire(node) {
+  const isAlias = ts.isInJSFile(node) && ts.isVariableDeclarationInitializedToBareOrAccessedRequire(node) && !ts.isVariableDeclarationInitializedToRequire(node);
+  return Boolean(isAlias || ts.forEachChild(node, aliasesMemberOfRequire));
+}
+
+/**
  * Whether the code has `exports[('a')] = 1`, or `f[('a')] = 1` for a function `f`, which works in a `.ts`
  * file too. Only TypeScript 7 looks through the parentheses and declares a member.
  */
@@ -173,6 +184,68 @@ function hasUnusedAliasParameter(node) {
   return Boolean(ts.forEachChild(node, hasUnusedAliasParameter));
 }
 
+/**
+ * Whether the code reads `a` where `a === 1` holds, and `a` has a type such as `string | number`.
+ *
+ * Both versions then give it the type `1`. As the value of a `return` or a new variable, TypeScript 6 widens it to
+ * `number`, and version 7 keeps `1`.
+ */
+function readsUnionComparedWithLiteral(node, checker) {
+  const { EqualsEqualsEqualsToken, ExclamationEqualsEqualsToken } = ts.SyntaxKind;
+  if (ts.isBinaryExpression(node) && [EqualsEqualsEqualsToken, ExclamationEqualsEqualsToken].includes(node.operatorToken.kind)) {
+    const isRead = ([value, literal]) => {
+      const [type, wanted] = [value, literal].map((side) => checker.getTypeAtLocation(side));
+      if (!type.isUnion() || !type.types.every(({ flags }) => flags & ts.TypeFlags.Primitive)) return false;
+      if (!wanted.isLiteral() || !type.types.includes(checker.getBaseTypeOfLiteralType(wanted))) return false;
+      const text = value.getText();
+      const isReadAs = (child) => (child !== value && ts.isExpression(child) && child.getText() === text && checker.getTypeAtLocation(child) === wanted) || Boolean(ts.forEachChild(child, isReadAs));
+      return isReadAs(node.getSourceFile());
+    };
+    if (isRead([node.left, node.right]) || isRead([node.right, node.left])) return true;
+  }
+  return Boolean(ts.forEachChild(node, (child) => readsUnionComparedWithLiteral(child, checker)));
+}
+
+/**
+ * Whether an interface has only members with computed names, and one of these names depends on the interface
+ * itself, as in `interface A { [a.b]: 1; [c]: 2 }` with `declare const a: A`.
+ *
+ * Version 7 loses the members behind that name. It takes an interface without plain names for one that it has not
+ * read yet, and so reads it twice.
+ */
+function namesMemberByItself(node, checker) {
+  if (ts.isInterfaceDeclaration(node) && !node.symbol.members?.size) {
+    const own = checker.getTypeAtLocation(node);
+    const seen = new Set();
+    const isOwnOrNamedBy = (type) => {
+      if (type === own) return true;
+      if (seen.has(type)) return false;
+      seen.add(type);
+      return Boolean(type.symbol?.declarations?.some((declaration) => declaration.members?.some(isNamedByOwn)));
+    };
+    const isNamedByOwn = ({ name }) => {
+      let key = name && ts.isComputedPropertyName(name) ? name.expression : undefined;
+      for (; key && ts.isPropertyAccessExpression(key); key = key.expression) if (isOwnOrNamedBy(checker.getTypeAtLocation(key.expression))) return true;
+      return false;
+    };
+    if (node.members.some(isNamedByOwn)) return true;
+  }
+  return Boolean(ts.forEachChild(node, (child) => namesMemberByItself(child, checker)));
+}
+
+/**
+ * Whether a function without a return type returns `a as T`, or has a parameter `a = b as T`, with a `T` that the
+ * checker writes in other words, as in `() => 1 as (any)` or `() => a as string | "b"`.
+ *
+ * The text of the function's type then has the `T` of the code in version 6, and the checker's words in version 7.
+ */
+function takesTypeFromAssertion(node, checker) {
+  const result = ts.isReturnStatement(node) ? node.expression : ts.isArrowFunction(node) ? node.body : ts.isParameter(node) ? node.initializer : undefined;
+  const value = result && ts.skipParentheses(result);
+  if (value && ts.isAssertionExpression(value) && value.type.getText() !== checker.typeToString(checker.getTypeFromTypeNode(value.type))) return true;
+  return Boolean(ts.forEachChild(node, (child) => takesTypeFromAssertion(child, checker)));
+}
+
 /** Compares the types of each `a as T`, as `no-unsafe-type-assertion` does. */
 function compareAssertedTypes(node, checker) {
   if (ts.isAssertionExpression(node)) checker.isTypeAssignableTo(checker.getTypeAtLocation(node.expression), checker.getTypeAtLocation(node));
@@ -185,10 +258,11 @@ function compareAssertedTypes(node, checker) {
  *
  * The property test calls it for a program that differs. The first kind uses a variable, function or class
  * to find its own type. TypeScript gives such a type up at the place where it notices the circle, and
- * the versions notice it at other places. The others are JavaScript that declares by assignment, an
- * assignment to a name in parentheses, `satisfies` in front of a property, an empty array in
- * parentheses, an alias with a parameter that nothing uses, and recursive types on which only
- * TypeScript 6 runs out of stack.
+ * the versions notice it at other places. The others are JavaScript that declares by assignment or takes a
+ * member of a module that it requires, an assignment to a name in parentheses, `satisfies` in front of a
+ * property, an empty array in parentheses, an alias with a parameter that nothing uses, a union that `===`
+ * narrows to a literal, an interface that names its members by itself, a function that takes a type from an
+ * assertion, and recursive types on which only TypeScript 6 runs out of stack.
  */
 export async function dependsOnTypeScriptVersion({ code, filename, language, ...testCase }) {
   if (testCase.project) return askInProject({ code, filename, language, ...testCase }, dependsOnTypeScriptVersion);
@@ -199,9 +273,11 @@ export async function dependsOnTypeScriptVersion({ code, filename, language, ...
   const { services } = typescriptParser.parseForESLint(code, { ...parserOptions, filePath });
   const file = services.program.getSourceFile(filePath);
   if (ts.isSourceFileJS(file) && declaresByAssignment(file)) return true;
-  if ([declaresNameInParentheses, readsThroughSatisfies, storesEmptyArrayInParentheses, hasUnusedAliasParameter].some((differs) => differs(file))) return true;
+  if ([aliasesMemberOfRequire, declaresNameInParentheses, readsThroughSatisfies, storesEmptyArrayInParentheses, hasUnusedAliasParameter].some((differs) => differs(file))) return true;
+  const checker = services.program.getTypeChecker();
+  if ([readsUnionComparedWithLiteral, namesMemberByItself, takesTypeFromAssertion].some((differs) => differs(file, checker))) return true;
   try {
-    compareAssertedTypes(file, services.program.getTypeChecker());
+    compareAssertedTypes(file, checker);
     return services.program.getSemanticDiagnostics(file).some((error) => CIRCULAR.has(error.code));
   } catch (error) {
     if (error instanceof RangeError) return true;
