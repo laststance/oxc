@@ -131,6 +131,22 @@ fn disable_comment_for_import_x_leaves_the_report_of_import_alone() {
     assert_eq!(count_reports(&import_x), 0);
 }
 
+/// ESLint does not read `oxlint-` comments, so no recorded case can hold one.
+#[test]
+fn oxlint_disable_comment_turns_off_only_the_rule_that_it_names() {
+    // Arrange
+    let count = |comment: &str| {
+        let code = format!("require('a'); // oxlint-disable-line {comment}");
+        count_reports(&case("import", "no-commonjs", "file.js", &code))
+    };
+
+    // Act, Assert
+    assert_eq!(count("no-commonjs"), 0);
+    assert_eq!(count("import/no-commonjs"), 0);
+    assert_eq!(count("no-undef no-commonjs"), 0);
+    assert_eq!(count("no-undef"), 1);
+}
+
 /// The recursion of such a rule took more than the usual stack, which ends the whole process.
 #[test]
 fn a_very_long_member_chain_does_not_overflow_the_stack() {
@@ -238,6 +254,30 @@ fn cycle_through_require_is_reported_whatever_file_comes_first() {
 
     // Act, Assert
     check_reports_in_both_orders("cycle", &files, [(&closes_cycle, 1), (&only_imports, 0)]);
+}
+
+/// The parser of the linted file also reads the files that it imports. JavaScript stops at the type in
+/// `b.ts`, so a JavaScript file sees no cycle there, but `a.ts` does.
+#[test]
+fn cycle_of_typescript_files_is_reported_when_a_javascript_file_comes_first() {
+    // Arrange
+    let script = "import { a } from './a';";
+    let typescript = "import { b } from './b'; export const a = b;";
+    let files = [
+        ("a.ts", typescript),
+        ("b.ts", "import { a } from './a'; export const b: number = a;"),
+        ("script.js", script),
+    ];
+    let settings = serde_json::json!({
+        "import/extensions": [".js", ".ts"],
+        "import/resolver": { "node": { "extensions": [".js", ".ts"] } },
+    });
+    let closes_cycle =
+        Case { settings: settings.clone(), ..case("import", "no-cycle", "a.ts", typescript) };
+    let only_imports = Case { settings, ..case("import", "no-cycle", "script.js", script) };
+
+    // Act, Assert
+    check_reports_in_both_orders("parser", &files, [(&closes_cycle, 1), (&only_imports, 0)]);
 }
 
 /// Each package of a repository can have resolvers of its own.

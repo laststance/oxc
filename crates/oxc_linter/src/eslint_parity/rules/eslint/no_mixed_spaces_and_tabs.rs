@@ -81,7 +81,7 @@ fn mixed_length(line: &str, smart_tabs: bool) -> Option<usize> {
         // Tabs, then spaces, then a tab
         let tabs = run(0, b'\t');
         let spaces = run(tabs, b' ');
-        (spaces > 0).then_some(tabs + spaces).filter(|end| bytes.get(*end) == Some(&b'\t'))
+        Some(tabs + spaces).filter(|end| bytes.get(*end) == Some(&b'\t'))
     } else {
         // A run of one of the two, then the other
         let first = *bytes.first().filter(|byte| matches!(byte, b' ' | b'\t'))?;

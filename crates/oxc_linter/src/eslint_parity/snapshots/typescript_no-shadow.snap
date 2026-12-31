@@ -18,6 +18,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 3:7-3:8 'a' is already declared in the upper scope on line 5 column 5.
 3:7-3:8 'a' is already declared in the upper scope on line 5 column 5.
 3:13-3:14 'A' is already declared in the upper scope on line 5 column 6.
+1:18-1:19 'a' is already declared in the upper scope on line 1 column 7.
 5:6-5:17 'arg' is already declared in the upper scope on line 2 column 7.
 2:14-2:15 'a' is already declared in the upper scope on line 3 column 10.
 3:13-3:24 'has' is already declared in the upper scope on line 2 column 15.

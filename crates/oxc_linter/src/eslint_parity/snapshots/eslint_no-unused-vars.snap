@@ -10,6 +10,8 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:18-1:24 'MyCard' is defined but never used.
 1:15-1:16 'x' is assigned a value but never used.
 1:7-1:10 'Foo' is defined but never used.
+1:19-1:29 'this' is defined but never used.
+1:31-1:32 'a' is defined but never used.
 4:3-4:4 '_' is assigned a value but never used. Allowed unused caught errors must match /ignored/u.
 1:13-1:16 'foo' is assigned a value but never used.
 1:16-1:17 'b' is assigned a value but never used.
@@ -28,7 +30,9 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:26-1:27 'a' is defined but never used.
 1:10-1:11 'a' is defined but never used.
 1:12-1:15 'err' is defined but never used.
+1:23-1:25 '_a' is marked as ignored but is used. Used vars must not match /^_/u.
 1:19-1:20 'x' is assigned a value but never used.
+1:14-1:15 'a' is assigned a value but never used.
 1:14-1:15 'a' is defined but never used.
 1:16-1:19 'bar' is defined but never used.
 1:12-1:13 'x' is assigned a value but never used.
@@ -69,11 +73,15 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:28-1:29 'a' is assigned a value but never used.
 3:1-3:2 'x' is assigned a value but never used.
 2:10-2:16 'unused' is defined but never used.
+1:24-1:25 'd' is assigned a value but never used.
 2:16-2:17 'x' is assigned a value but never used.
 1:14-1:15 'a' is defined but never used.
+1:8-1:9 'a' is assigned a value but never used.
+1:22-1:23 'c' is assigned a value but never used.
 1:21-1:22 'c' is defined but never used. Allowed unused args must match /^_/u.
 2:10-2:16 'unused' is defined but never used.
 1:10-1:11 'a' is defined but never used.
+1:8-1:9 'a' is assigned a value but never used.
 1:28-1:29 'b' is defined but never used.
 1:14-1:15 'b' is defined but never used.
 1:14-1:15 'a' is defined but never used.
@@ -105,6 +113,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:19-1:23 'rest' is defined but never used.
 2:19-2:22 'foo' is defined but never used.
 2:24-2:27 'bar' is defined but never used.
+1:20-1:21 'c' is assigned a value but never used.
 1:12-1:13 'a' is assigned a value but never used.
 1:7-1:9 '_a' is marked as ignored but is used. Used vars must not match /^_/u.
 1:10-1:11 'b' is assigned a value but never used.
@@ -135,6 +144,17 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:25-1:26 'y' is defined but never used.
 1:17-1:24 'message' is marked as ignored but is used. Used caught errors must not match /message/u.
 2:5-2:6 'a' is defined but never used.
+1:7-1:8 'a' is assigned a value but never used.
+1:15-1:16 'c' is assigned a value but never used.
+1:25-1:26 'd' is assigned a value but never used.
+1:37-1:38 'f' is assigned a value but never used.
+1:45-1:46 'h' is assigned a value but never used.
+1:51-1:52 'i' is assigned a value but never used.
+1:59-1:60 'k' is assigned a value but never used.
+1:73-1:74 'n' is assigned a value but never used.
+1:78-1:79 'o' is assigned a value but never used.
+1:86-1:87 'q' is assigned a value but never used.
+1:93-1:94 'r' is assigned a value but never used.
 1:9-1:10 'a' is assigned a value but never used.
 1:21-1:25 'rest' is defined but never used.
 1:11-1:12 'a' is defined but never used. Allowed unused args must match /d/u.
@@ -149,6 +169,8 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:12-1:15 'err' is defined but never used. Allowed unused caught errors must match /^ignore/u.
 1:34-1:38 'name' is assigned a value but never used.
 1:12-1:14 'a1' is assigned a value but never used.
+2:10-2:18 'callThis' is defined but never used.
+2:19-2:33 'this' is defined but never used.
 1:8-1:11 'foo' is defined but never used.
 1:14-1:15 'a' is defined but never used.
 1:24-1:25 'c' is defined but never used.
@@ -179,6 +201,8 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:22-1:26 'rest' is defined but never used.
 1:16-1:18 '_a' is marked as ignored but is used. Used elements of array destructuring must not match /^_/u.
 1:20-1:22 '_b' is marked as ignored but is used. Used elements of array destructuring must not match /^_/u.
+1:8-1:9 'a' is assigned a value but never used.
+1:18-1:19 'f' is defined but never used.
 1:11-1:12 'b' is assigned a value but never used.
 1:9-1:10 'a' is assigned a value but never used.
 1:13-1:14 'b' is defined but never used.
@@ -214,6 +238,9 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:9-1:10 'a' is assigned a value but never used.
 1:24-1:25 'b' is assigned a value but never used.
 2:6-2:7 'a' is assigned a value but never used.
+1:7-1:10 'foo' is assigned a value but never used.
+1:25-1:26 'b' is assigned a value but never used.
+1:35-1:36 'c' is defined but never used.
 1:18-1:21 'bar' is defined but never used.
 1:13-1:16 'foo' is assigned a value but never used.
 1:17-1:18 'a' is defined but never used.
@@ -253,6 +280,9 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:34-1:38 'name' is assigned a value but never used.
 1:17-1:18 'b' is assigned a value but never used.
 1:21-1:24 'bar' is defined but never used.
+1:12-1:17 'error' is defined but never used. Allowed unused caught errors must match /^ignore/u.
+1:31-1:34 'err' is defined but never used. Allowed unused caught errors must match /^ignore/u.
+3:1-3:2 'a' is assigned a value but never used.
 2:1-2:2 'a' is assigned a value but never used.
 3:10-3:13 'foo' is defined but never used.
 1:8-1:9 '_' is assigned a value but never used. Allowed unused args must match /ignored/u.
@@ -264,6 +294,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:12-1:13 'a' is defined but never used.
 1:37-1:38 'a' is defined but never used.
 1:7-1:9 '_a' is marked as ignored but is used. Used vars must not match /^_/u.
+1:14-1:15 'a' is assigned a value but never used.
 1:35-1:38 'err' is defined but never used. Allowed unused caught errors must match /^ignore/u.
 1:10-1:13 'foo' is defined but never used.
 1:8-1:9 'a' is assigned a value but never used.

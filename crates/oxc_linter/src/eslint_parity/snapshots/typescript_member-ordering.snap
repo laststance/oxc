@@ -35,6 +35,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 13:3-13:23 Member G should be declared before all public instance method definitions.
 14:3-14:26 Member H should be declared before all public instance method definitions.
 15:3-15:24 Member I should be declared before all public instance method definitions.
+1:18-1:27 Member `a` should be declared before member z.
 5:3-5:7 Member J should be declared before all field definitions.
 10:3-10:14 Member B1 should be declared before member B10.
 5:3-5:14 Member b should be declared before member d.
@@ -109,6 +110,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 12:3-12:13 Member D should be declared before all method definitions.
 14:3-14:13 Member E should be declared before all method definitions.
 16:3-16:13 Member F should be declared before all method definitions.
+1:18-1:26 Member 1 should be declared before member z.
 5:3-5:21 Member d should be declared before all accessor definitions.
 8:3-8:16 Member J should be declared before all protected static field definitions.
 5:3-5:20 Member B should be declared before member C.
@@ -116,6 +118,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 5:3-5:27 Member a should be declared before member b.
 6:3-6:13 Member b should be declared before all decorated get definitions.
 10:3-10:27 Member A should be declared before all method definitions.
+1:18-1:24 Member 1 should be declared before member z.
 4:3-4:13 Member a should be declared before member B.
 4:3-4:34 Member a should be declared before member b.
 4:3-4:22 Member a should be declared before member b.

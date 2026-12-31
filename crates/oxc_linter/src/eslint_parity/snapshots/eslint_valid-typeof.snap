@@ -13,6 +13,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:1-1:9 Invalid typeof comparison value.
 1:16-1:24 Invalid typeof comparison value.
 1:20-1:31 Invalid typeof comparison value.
+1:13-1:15 Typeof comparisons should be to string literals.
 1:16-1:33 Typeof comparisons should be to string literals.
 1:15-1:23 Invalid typeof comparison value.
 1:1-1:9 Invalid typeof comparison value.
@@ -20,6 +21,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:14-1:23 Invalid typeof comparison value.
 1:37-1:40 Invalid typeof comparison value.
 1:20-1:31 Invalid typeof comparison value.
+1:14-1:18 Invalid typeof comparison value.
 1:20-1:29 Invalid typeof comparison value.
 1:16-1:25 Typeof comparisons should be to string literals.
 1:15-1:21 Typeof comparisons should be to string literals.

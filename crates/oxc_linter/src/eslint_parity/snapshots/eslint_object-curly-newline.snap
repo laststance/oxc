@@ -69,6 +69,8 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:5-1:6 Unexpected line break after this opening brace.
 1:9-1:10 Unexpected line break after this opening brace.
 3:1-3:2 Unexpected line break before this closing brace.
+1:9-1:10 Expected a line break after this opening brace.
+1:10-1:11 Expected a line break before this closing brace.
 3:1-3:2 Unexpected line break before this closing brace.
 1:9-1:10 Unexpected line break after this opening brace.
 3:1-3:2 Unexpected line break before this closing brace.
@@ -108,6 +110,8 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 2:1-2:2 Unexpected line break before this closing brace.
 1:9-1:10 Expected a line break after this opening brace.
 2:9-2:10 Expected a line break before this closing brace.
+1:2-1:3 Expected a line break after this opening brace.
+1:22-1:23 Expected a line break before this closing brace.
 1:9-1:10 Expected a line break after this opening brace.
 1:20-1:21 Expected a line break before this closing brace.
 1:8-1:9 Expected a line break after this opening brace.
@@ -122,6 +126,8 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:9-1:10 Expected a line break after this opening brace.
 1:9-1:10 Unexpected line break after this opening brace.
 2:1-2:2 Unexpected line break before this closing brace.
+1:20-1:21 Expected a line break after this opening brace.
+2:2-2:3 Expected a line break before this closing brace.
 1:9-1:10 Expected a line break after this opening brace.
 3:2-3:3 Expected a line break before this closing brace.
 1:9-1:10 Expected a line break after this opening brace.

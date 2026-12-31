@@ -46,6 +46,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:1-1:18 Backreference '\1' will be ignored. It references group '(a)' which appears before in the same lookbehind.
 1:1-1:47 Backreference '\k<foo>' will be ignored. It references group '(?<foo>bar)' and other 2 groups which appears later in the pattern.
 1:1-1:10 Backreference '\1' will be ignored. It references group '(a\1)' from within that group.
+1:1-1:34 Backreference '\1' will be ignored. It references group '(a)' which appears later in the pattern.
 1:1-1:19 Backreference '\1' will be ignored. It references group '(a)' which appears before in the same lookbehind.
 1:1-1:35 Backreference '\k<foo>' will be ignored. It references group '(?<foo>baz)' which appears later in the pattern.
 1:1-1:22 Backreference '\1' will be ignored. It references group '(a)' which is in another alternative.

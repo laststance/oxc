@@ -29,3 +29,4 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 4:8-4:22 All 'var' declarations must be at the top of the function scope.
 4:8-4:26 All 'var' declarations must be at the top of the function scope.
 5:8-5:22 All 'var' declarations must be at the top of the function scope.
+1:188-1:201 All 'var' declarations must be at the top of the function scope.

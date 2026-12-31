@@ -37,15 +37,16 @@ impl ImportContext<'_, '_> {
         if !has_imports {
             return Arc::default();
         }
+        let is_typescript = self.ctx.source_type().is_typescript();
         let known = self.settings.groups.pin();
-        if let Some(groups) = known.get(path) {
+        if let Some(groups) = known.get(&(path.to_string(), is_typescript)) {
             return Arc::clone(groups);
         }
         let groups = Arc::new(self.find_groups(path));
+        // The file itself is one of them
         for file in groups.keys() {
-            known.insert(file.to_string(), Arc::clone(&groups));
+            known.insert((file.to_string(), is_typescript), Arc::clone(&groups));
         }
-        known.insert(path.to_string(), Arc::clone(&groups));
         groups
     }
 
