@@ -22,6 +22,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:14-1:56 Wrap an immediate function invocation in parentheses.
 1:14-1:60 Wrap an immediate function invocation in parentheses.
 1:8-1:28 Wrap only the function expression in parens.
+1:1-1:27 Move the invocation into the parens that contain the function.
 1:6-1:26 Wrap only the function expression in parens.
 1:9-1:24 Wrap only the function expression in parens.
 1:2-1:25 Wrap an immediate function invocation in parentheses.

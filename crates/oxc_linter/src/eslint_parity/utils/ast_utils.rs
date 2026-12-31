@@ -750,7 +750,7 @@ pub fn equal_tokens(
 }
 
 /// A name as espree gives it, where `\u0061` is `a`. Other tokens keep their text.
-fn unescape_name(text: &str) -> Cow<'_, str> {
+pub fn unescape_name(text: &str) -> Cow<'_, str> {
     let is_name = text
         .starts_with(|c: char| c == '\\' || c == '#' || c.is_alphabetic() || c == '_' || c == '$');
     if !is_name || !text.contains('\\') {

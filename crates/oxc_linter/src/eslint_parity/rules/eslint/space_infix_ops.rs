@@ -1,7 +1,7 @@
 use schemars::JsonSchema;
 use serde::Deserialize;
 
-use oxc_ast::{AstKind, ast::PropertyDefinitionType};
+use oxc_ast::AstKind;
 use oxc_diagnostics::OxcDiagnostic;
 use oxc_macros::declare_oxc_lint;
 use oxc_parser::Token;
@@ -118,9 +118,7 @@ impl Rule for SpaceInfixOps {
                     report(token, &source_code, ctx);
                 }
             }
-            AstKind::PropertyDefinition(property)
-                if property.r#type == PropertyDefinitionType::PropertyDefinition =>
-            {
+            AstKind::PropertyDefinition(property) => {
                 let Some(value) = &property.value else { return };
                 let source_code = ctx.source_code();
                 // Keys and type annotations can hold tokens, so the search goes backwards

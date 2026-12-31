@@ -19,7 +19,10 @@ use crate::{
     context::LintContext,
     eslint_parity::{
         source_code::is_whitespace,
-        utils::ast_utils::{get_static_property_name, static_member_name},
+        utils::{
+            ast_utils::get_static_property_name,
+            same_reference::{Keys, Side, is_same_reference},
+        },
     },
     rule::{DefaultRuleConfig, Rule},
 };
@@ -72,64 +75,6 @@ fn as_member<'e, 'a>(expression: &'e Expression<'a>) -> Option<&'e MemberExpress
     match expression.without_parentheses() {
         Expression::ChainExpression(chain) => chain.expression.as_member_expression(),
         expression => expression.as_member_expression(),
-    }
-}
-
-/// `astUtils.isSameReference` for two expressions.
-fn is_same_reference(left: &Expression, right: &Expression) -> bool {
-    use Expression as E;
-    let (left, right) = (left.without_parentheses(), right.without_parentheses());
-    match (left, right) {
-        (E::Super(_), E::Super(_))
-        | (E::ThisExpression(_), E::ThisExpression(_))
-        | (E::NullLiteral(_), E::NullLiteral(_)) => true,
-        (E::Identifier(left), E::Identifier(right)) => left.name == right.name,
-        (E::BooleanLiteral(left), E::BooleanLiteral(right)) => left.value == right.value,
-        (E::StringLiteral(left), E::StringLiteral(right)) => left.value == right.value,
-        #[expect(clippy::float_cmp, reason = "`===` of the original")]
-        (E::NumericLiteral(left), E::NumericLiteral(right)) => left.value == right.value,
-        (E::BigIntLiteral(left), E::BigIntLiteral(right)) => left.value == right.value,
-        (E::RegExpLiteral(left), E::RegExpLiteral(right)) => {
-            left.regex.to_string() == right.regex.to_string()
-        }
-        (E::ChainExpression(left), E::ChainExpression(right)) => {
-            match (left.expression.as_member_expression(), right.expression.as_member_expression())
-            {
-                (Some(left), Some(right)) => is_same_member(left, right),
-                _ => false,
-            }
-        }
-        // `a.b` and `a?.b` are the same
-        (E::ChainExpression(chain), other) | (other, E::ChainExpression(chain)) => {
-            match (chain.expression.as_member_expression(), other.as_member_expression()) {
-                (Some(chained), Some(other)) => is_same_member(chained, other),
-                _ => false,
-            }
-        }
-        (left, right) => match (left.as_member_expression(), right.as_member_expression()) {
-            (Some(left), Some(right)) => is_same_member(left, right),
-            _ => false,
-        },
-    }
-}
-
-/// `isSameReference` for two member expressions.
-fn is_same_member(left: &MemberExpression, right: &MemberExpression) -> bool {
-    use MemberExpression as M;
-    // `x.y` and `x["y"]` are the same
-    if let Some(name) = static_member_name(left) {
-        return is_same_reference(left.object(), right.object())
-            && static_member_name(right).is_some_and(|other| other == name);
-    }
-    match (left, right) {
-        (M::ComputedMemberExpression(left), M::ComputedMemberExpression(right)) => {
-            is_same_reference(&left.object, &right.object)
-                && is_same_reference(&left.expression, &right.expression)
-        }
-        (M::PrivateFieldExpression(left), M::PrivateFieldExpression(right)) => {
-            is_same_reference(&left.object, &right.object) && left.field.name == right.field.name
-        }
-        _ => false,
     }
 }
 
@@ -214,7 +159,7 @@ impl<'a> Checker<'_, 'a> {
                     .properties
                     .iter()
                     .rposition(|property| matches!(property, ObjectPropertyKind::SpreadProperty(_)))
-                    .map_or(0, |last| last + 1);
+                    .unwrap_or_default();
                 for target in &left.properties {
                     for source in &right.properties[start..] {
                         self.check_property(target, source);
@@ -227,7 +172,7 @@ impl<'a> Checker<'_, 'a> {
         if self.props
             && let Some(left) = left.as_member_expression()
             && let Some(member) = as_member(value)
-            && is_same_member(left, member)
+            && is_same_reference(Side::Member(left), Side::Member(member), Keys::ByName)
         {
             self.report(value.span());
         }

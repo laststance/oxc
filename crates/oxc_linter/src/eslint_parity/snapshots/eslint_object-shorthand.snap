@@ -116,6 +116,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 4:3-4:7 Expected property shorthand.
 1:15-1:44 Expected method shorthand.
 1:4-1:47 Expected method shorthand.
+1:4-2:3 Expected property shorthand.
 3:21-7:22 Expected method shorthand.
 1:4-1:37 Expected property shorthand.
 1:4-1:27 Expected method shorthand.
@@ -135,6 +136,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:4-1:33 Expected method shorthand.
 1:4-1:28 Expected method shorthand.
 5:32-5:49 Expected method shorthand.
+1:4-1:35 Expected method shorthand.
 1:4-1:36 Expected method shorthand.
 1:4-1:27 Expected longform method syntax.
 1:4-1:37 Expected longform method syntax.

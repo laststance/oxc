@@ -6,6 +6,8 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:5-1:20 Do not access Object.prototype method 'isPrototypeOf' from target object.
 1:5-1:19 Do not access Object.prototype method 'hasOwnProperty' from target object.
 1:7-1:23 Do not access Object.prototype method 'hasOwnProperty' from target object.
+1:7-1:21 Do not access Object.prototype method 'hasOwnProperty' from target object.
+1:19-1:33 Do not access Object.prototype method 'hasOwnProperty' from target object.
 1:32-1:46 Do not access Object.prototype method 'hasOwnProperty' from target object.
 1:13-1:26 Do not access Object.prototype method 'isPrototypeOf' from target object.
 1:6-1:20 Do not access Object.prototype method 'hasOwnProperty' from target object.
@@ -27,4 +29,5 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:40-1:54 Do not access Object.prototype method 'hasOwnProperty' from target object.
 1:40-1:53 Do not access Object.prototype method 'isPrototypeOf' from target object.
 1:31-1:45 Do not access Object.prototype method 'hasOwnProperty' from target object.
+1:8-1:22 Do not access Object.prototype method 'hasOwnProperty' from target object.
 1:10-1:24 Do not access Object.prototype method 'hasOwnProperty' from target object.
