@@ -1,15 +1,16 @@
 //! Builds TypeScript programs for the files of one lint run and visits each file with its checker.
 //!
 //! Adapted from `crates/tsrs_lint/src/engine.rs` of tsrs 7.1.0, licensed under Apache-2.0. Changes:
-//! it calls a visitor instead of running its own rules and writing protocol frames, and it leaves out
-//! content mappers, timings, type-check diagnostics and freeing of leaf files.
+//! it calls a visitor instead of running its own rules and writing protocol frames, a thread takes all files
+//! of a checker and not single ones, and it leaves out content mappers, timings, type-check diagnostics and
+//! freeing of leaf files.
 //!
-//! Which `tsconfig.json` a file belongs to and how programs share work is the same as in
-//! `tsrs-lint`, so a parity rule sees the types that the upstream rule sees.
+//! `find_projects` picks the `tsconfig.json` of a file as the project service of TypeScript does, because
+//! typescript-eslint uses that. How programs share work is the same as in `tsrs-lint`.
 
 use std::collections::{BTreeMap, VecDeque};
 use std::sync::atomic::{AtomicUsize, Ordering};
-use std::sync::{Arc, Mutex, OnceLock};
+use std::sync::{Arc, Condvar, Mutex, OnceLock};
 
 use rustc_hash::{FxHashMap, FxHashSet};
 
@@ -39,6 +40,9 @@ pub struct Request {
     pub cwd: String,
     /// Folder of the `lib.*.d.ts` files, in place of the ones in the binary.
     pub default_lib: Option<String>,
+    /// How many threads ask for types at the same time, or the number of cores. The answers do not depend on it.
+    /// The files of a program load on more threads for a short time, unless this is 1.
+    pub threads: Option<usize>,
 }
 
 /// An error in a `tsconfig.json`. Its files are only left out if nobody can read it.
@@ -65,6 +69,8 @@ struct RequestRegions {
 struct Shared {
     /// [`Request::default_lib`].
     default_lib: Option<String>,
+    /// Number of programs that have not ended.
+    running: AtomicUsize,
     // By the name asked for, which is absolute: a command line keeps the spelling it was parsed from.
     references: tsrs_core::collections::SyncMap<String, Option<P<ParsedCommandLine>>>,
     files: tsrs_core::collections::SyncMap<SourceFileParseOptions, Option<P<SourceFile>>>,
@@ -276,33 +282,46 @@ impl Drop for ProgramOwner {
 /// Several threads call `visit` at once, each with a checker of its own. Checking recurses deeply,
 /// so these threads have large stacks.
 ///
-/// # Errors
-/// Returns a text if a file cannot be loaded.
+/// @param finish - Gets the errors in the `tsconfig.json` files after the last visit, or a text if a file
+/// cannot be loaded. The memory of the programs is only freed after it, which takes a while. So a caller
+/// that needs the answer soon starts this on another thread.
 ///
 /// # Panics
 /// Panics if a thread cannot start.
-pub fn run(request: Request, visit: &Visitor<'_>) -> Result<Vec<ConfigError>, String> {
+pub fn run(
+    request: Request,
+    visit: &Visitor<'_>,
+    finish: impl FnOnce(Result<Vec<ConfigError>, String>) + Send,
+) {
     std::thread::scope(|scope| {
         std::thread::Builder::new()
             .name("type-aware".into())
             .stack_size(STACK_SIZE)
-            .spawn_scoped(scope, || run_on_large_stack(request, visit))
+            .spawn_scoped(scope, || match run_on_large_stack(request, visit) {
+                Ok((errors, memory)) => {
+                    finish(Ok(errors));
+                    drop(memory);
+                }
+                Err(error) => finish(Err(error)),
+            })
             .expect("failed to start the type-aware thread")
             .join()
-            .unwrap_or_else(|panic| std::panic::resume_unwind(panic))
-    })
+            .unwrap_or_else(|panic| std::panic::resume_unwind(panic));
+    });
 }
 
 /// Address space only. The system adds memory as a stack grows.
 const STACK_SIZE: usize = if cfg!(target_pointer_width = "64") { 512 << 20 } else { 64 << 20 };
 
-fn run_on_large_stack(request: Request, visit: &Visitor<'_>) -> Result<Vec<ConfigError>, String> {
+fn run_on_large_stack(
+    request: Request,
+    visit: &Visitor<'_>,
+) -> Result<(Vec<ConfigError>, RunMemory), String> {
     // The presets that `tsrs-lint` runs with
     tsrs_core::fast::set_enabled(true);
-    let Request { files, source_overrides, cwd, default_lib } = request;
-    let request =
-        Request { files: Vec::new(), source_overrides, cwd: String::new(), default_lib: None };
-    let overrides = Arc::new(request.source_overrides);
+    let Request { files, source_overrides, cwd, default_lib, threads } = request;
+    let threads = Threads::new(threads.unwrap_or_else(cores));
+    let overrides = Arc::new(source_overrides);
     let read_overrides = Arc::clone(&overrides);
     let directory_overrides = Arc::clone(&overrides);
     let entries_overrides = Arc::clone(&overrides);
@@ -421,6 +440,8 @@ fn run_on_large_stack(request: Request, visit: &Visitor<'_>) -> Result<Vec<Confi
     let scratch = Mutex::new(Vec::new());
     let mut errors = Vec::new();
     let mut unmatched = Vec::new();
+    // Of the program that ended last, until the next one starts
+    let mut memory: Option<ProgramMemory> = None;
     // Most runs need one round. Another one follows if a program does not contain a file that it might contain.
     while !open.is_empty() {
         let mut programs: BTreeMap<String, Vec<(String, bool)>> = BTreeMap::new();
@@ -450,12 +471,18 @@ fn run_on_large_stack(request: Request, visit: &Visitor<'_>) -> Result<Vec<Confi
                 Mutex::new(config)
             })
             .collect();
-        let (workers, order, per_program) = schedule_programs(&programs);
+        let workers = threads.count.min(programs.len()).min(MAX_PROGRAM_THREADS);
+        // The largest first, so that no thread is busy with it after all others are done
+        let mut order: Vec<usize> = (0..programs.len()).collect();
+        order.sort_by_key(|&index| (std::cmp::Reverse(programs[index].1.len()), index));
+        let load_alone = threads.count == 1;
+        drop(memory.take());
+        shared.running.store(programs.len(), Ordering::Relaxed);
         let next = AtomicUsize::new(0);
         let linted: Vec<Mutex<Option<Linted>>> =
             programs.iter().map(|_| Mutex::new(None)).collect();
         std::thread::scope(|scope| {
-            for i in 0..workers.min(programs.len()) {
+            for i in 0..workers {
                 std::thread::Builder::new()
                     .name(format!("lint-program-{i}"))
                     .stack_size(STACK_SIZE)
@@ -471,11 +498,22 @@ fn run_on_large_stack(request: Request, visit: &Visitor<'_>) -> Result<Vec<Confi
                             };
                             let (config_path, files) = &programs[index];
                             let config = configs[index].lock().unwrap().take();
+                            let options = Options {
+                                checkers: count_checkers(files.len(), programs.len()),
+                                min_parallel_round_files: if load_alone {
+                                    usize::MAX
+                                } else if workers >= 4 {
+                                    SHARED_POOL_MIN_PARALLEL_ROUND
+                                } else {
+                                    2
+                                },
+                            };
                             let result = visit_project(
                                 config_path,
                                 config,
                                 files,
-                                per_program[index],
+                                options,
+                                &threads,
                                 &fs,
                                 &host,
                                 &shared,
@@ -492,6 +530,7 @@ fn run_on_large_stack(request: Request, visit: &Visitor<'_>) -> Result<Vec<Confi
         for slot in linted {
             let project = slot.into_inner().unwrap().unwrap()?;
             errors.extend(project.errors);
+            memory = memory.or(project.memory);
             for path in project.unmatched {
                 let projects = later.remove(&path).unwrap_or_default();
                 open.push((path, projects));
@@ -501,6 +540,7 @@ fn run_on_large_stack(request: Request, visit: &Visitor<'_>) -> Result<Vec<Confi
     drop(config_cache);
     unmatched.sort_unstable();
     if !unmatched.is_empty() {
+        drop(memory.take());
         let _scope = request_region.enter();
         let config = tsrs_tsoptions::new_parsed_command_line(
             P::new(CompilerOptions {
@@ -525,24 +565,42 @@ fn run_on_large_stack(request: Request, visit: &Visitor<'_>) -> Result<Vec<Confi
                 use_case_sensitive_file_names: fs.use_case_sensitive_file_names(),
             },
         );
-        let concurrency = ProgramConcurrency {
-            checkers: rayon_num_threads().and_then(|n| i64::try_from(n).ok()),
-            multi_program: false,
-            min_parallel_round_files: 2,
-        };
+        let options =
+            Options { checkers: count_checkers(unmatched.len(), 1), min_parallel_round_files: 2 };
         let program = create_program(
             config,
             fs,
             &cwd,
             &cwd,
             false,
-            concurrency,
+            options,
             Arc::clone(&regions.loaders),
             &shared,
         );
-        visit_files(program.0, &unmatched, visit)?;
+        visit_files(program.0, &unmatched, &threads, visit)?;
+        memory = Some(ProgramMemory { _program: program, _regions: regions });
     }
-    Ok(errors)
+    let memory = RunMemory {
+        _program: memory,
+        _scratch: scratch.into_inner().unwrap(),
+        _request_region: request_region,
+        _host: host,
+    };
+    Ok((errors, memory))
+}
+
+/// What a run holds until its end, in the order to free it.
+struct RunMemory {
+    _program: Option<ProgramMemory>,
+    _scratch: Vec<tsrs_core::arena::Region>,
+    _request_region: tsrs_core::arena::Region,
+    _host: ConfigHost,
+}
+
+/// A program and what it points to, in the order to free them.
+struct ProgramMemory {
+    _program: ProgramOwner,
+    _regions: RequestRegions,
 }
 
 #[derive(Clone, Copy)]
@@ -556,93 +614,65 @@ struct VisitedProject {
     errors: Vec<ConfigError>,
     /// Files that the program turned out not to contain.
     unmatched: Vec<String>,
+    /// Set for the project that ended last. The memory of the others is free by then.
+    memory: Option<ProgramMemory>,
 }
 
 type Linted = Result<VisitedProject, String>;
 
 const SHARED_POOL_MIN_PARALLEL_ROUND: usize = 128;
 const MAX_PROGRAM_THREADS: usize = 32;
+/// More files for each checker keep more threads waiting at the end. Fewer files make more checkers, and each
+/// one works out the types of the libraries again.
+const FILES_PER_CHECKER: usize = 32;
+const MAX_CHECKERS: usize = 32;
 
+/// The number of checkers for the files of one program.
+///
+/// It only depends on the files. The type of a variable that uses itself depends on the questions that the checker
+/// got before, so on another computer or with another `--threads` a rule would find something else.
+fn count_checkers(files: usize, programs: usize) -> usize {
+    // A few files are worth more threads if there is nothing else to do
+    let least = (4 / programs).max(1);
+    (files / FILES_PER_CHECKER).clamp(least, MAX_CHECKERS).min(files.max(1))
+}
+
+/// How to load one program.
 #[derive(Clone, Copy)]
-struct ProgramConcurrency {
-    checkers: Option<i64>,
-    /// Set in multi-program requests, where a program held to one checker also loads and binds on one thread.
-    multi_program: bool,
+struct Options {
+    checkers: usize,
+    /// So many files that depend on each other in no way go to the threads of `tsrs` together.
     min_parallel_round_files: usize,
 }
 
-impl ProgramConcurrency {
-    /// The checker count and `single_threaded` a program runs with, given its tsconfig's `checkers`. That option caps
-    /// the scheduled count rather than being replaced by it: tsgo sizes the checker pool from it (checkerpool.go:328
-    /// newCheckerPoolWithAssignment), and lowering it is how a project bounds the memory a lint run takes.
-    fn resolve(self, configured: Option<i64>) -> (Option<i64>, Tristate) {
-        let checkers = match (self.checkers, configured) {
-            (Some(scheduled), Some(configured)) => Some(scheduled.min(configured)),
-            (scheduled, _) => scheduled,
-        };
-        let single_threaded = if self.multi_program && checkers.is_some_and(|n| n <= 1) {
-            Tristate::True
-        } else {
-            Tristate::Unknown
-        };
-        (checkers, single_threaded)
+/// Lets only so many checkers run at the same time, over all programs of a run.
+struct Threads {
+    count: usize,
+    free: Mutex<usize>,
+    freed: Condvar,
+}
+
+impl Threads {
+    fn new(count: usize) -> Self {
+        Self { count, free: Mutex::new(count), freed: Condvar::new() }
+    }
+
+    /// Waits until a checker may run. The next one may after the answer is dropped, also by a panic.
+    fn wait(&self) -> RunningChecker<'_> {
+        let mut free = self.freed.wait_while(self.free.lock().unwrap(), |free| *free == 0).unwrap();
+        *free -= 1;
+        RunningChecker(self)
     }
 }
 
-/// Splits the process thread budget (`RAYON_NUM_THREADS`, or available cores) between concurrent programs and
-/// per-program checkers, which a tsconfig's own `checkers` caps (`ProgramConcurrency::resolve`). Single-program
-/// requests keep the compiler's own defaults; multi-program requests run largest-first so heavy programs start early
-/// without oversubscribing the machine or serializing on `RAYON_NUM_THREADS`.
-fn schedule_programs(
-    programs: &[(String, Vec<(String, bool)>)],
-) -> (usize, Vec<usize>, Vec<ProgramConcurrency>) {
-    let explicit = rayon_num_threads();
-    if programs.len() <= 1 {
-        let concurrency = ProgramConcurrency {
-            checkers: explicit.and_then(|n| i64::try_from(n).ok()),
-            multi_program: false,
-            min_parallel_round_files: 2,
-        };
-        return (1, (0..programs.len()).collect(), vec![concurrency; programs.len()]);
+/// See [`Threads::wait`].
+struct RunningChecker<'t>(&'t Threads);
+
+impl Drop for RunningChecker<'_> {
+    fn drop(&mut self) {
+        *self.0.free.lock().unwrap() += 1;
+        self.0.freed.notify_one();
     }
-    let budget = thread_budget();
-    let workers = budget.min(programs.len()).clamp(1, MAX_PROGRAM_THREADS);
-    let base_checkers = (budget / workers).max(1);
-    let total_files: usize = programs.iter().map(|(_, files)| files.len()).sum();
-    let shared_pool_contended = workers >= 4;
-
-    let mut order: Vec<usize> = (0..programs.len()).collect();
-    order.sort_by(|&a, &b| programs[b].1.len().cmp(&programs[a].1.len()).then_with(|| a.cmp(&b)));
-
-    let per_program = programs
-        .iter()
-        .map(|(_, files)| {
-            if budget <= 1 {
-                return ProgramConcurrency {
-                    checkers: Some(1),
-                    multi_program: true,
-                    min_parallel_round_files: 2,
-                };
-            }
-            let file_count = files.len().max(1);
-            let share = (budget * file_count) / total_files.max(1);
-            let checkers = if file_count >= SHARED_POOL_MIN_PARALLEL_ROUND && share >= 2 {
-                share.max(base_checkers).min(budget)
-            } else {
-                base_checkers.min(file_count)
-            };
-            ProgramConcurrency {
-                checkers: i64::try_from(checkers).ok(),
-                multi_program: true,
-                min_parallel_round_files: if shared_pool_contended {
-                    SHARED_POOL_MIN_PARALLEL_ROUND
-                } else {
-                    2
-                },
-            }
-        })
-        .collect();
-    (workers, order, per_program)
 }
 
 /// Visits the files of one `tsconfig.json`, or returns its errors.
@@ -651,13 +681,13 @@ fn visit_project(
     config_path: &str,
     discovered: Option<ParsedCommandLine>,
     files: &[(String, bool)],
-    concurrency: ProgramConcurrency,
+    options: Options,
+    threads: &Threads,
     fs: &Arc<dyn FS>,
     host: &ConfigHost,
     shared: &Arc<Shared>,
     visit: FileVisitor<'_>,
 ) -> Linted {
-    // Dropped after the program: nothing that outlives a program points into its loader regions.
     let regions = RequestRegions::default();
     let (config, diagnostics) = discovered.map_or_else(
         || {
@@ -685,7 +715,7 @@ fn visit_project(
         _ => {
             let candidates = files.iter().filter(|(_, candidate)| *candidate);
             let unmatched = candidates.map(|(name, _)| name.clone()).collect();
-            return Ok(VisitedProject { errors: describe(&diagnostics), unmatched });
+            return Ok(VisitedProject { errors: describe(&diagnostics), unmatched, memory: None });
         }
     };
     // typescript-eslint goes on after a wrong option or an `extends` that nobody finds, with the
@@ -697,7 +727,7 @@ fn visit_project(
         &tspath::get_directory_path(config_path),
         &host.cwd,
         true,
-        concurrency,
+        options,
         Arc::clone(&regions.loaders),
         shared,
     );
@@ -713,20 +743,45 @@ fn visit_project(
             program_files.push(name.clone());
         }
     }
-    if program_files.is_empty() {
-        return Ok(VisitedProject { errors, unmatched });
-    }
     // Options that do not fit together only matter to a compiler, for example `allowJs` without a place
     // to write to. typescript-eslint does not look at them either.
-    visit_files(program.0, &program_files, visit)?;
-    Ok(VisitedProject { errors, unmatched })
+    if !program_files.is_empty() {
+        visit_files(program.0, &program_files, threads, visit)?;
+    }
+    let memory = ProgramMemory { _program: program, _regions: regions };
+    let is_last = shared.running.fetch_sub(1, Ordering::Relaxed) == 1;
+    Ok(VisitedProject { errors, unmatched, memory: is_last.then_some(memory) })
 }
 
-/// Visits files on the program's checker pool: one thread per checker, each over the files the pool
-/// assigned to it, so a checker resolves the types of its own corner of the program.
+/// The numbers of the files of each checker, in the order to visit them. The checker with the most work is first.
+///
+/// `visit_files` calls it. The pool keeps files that import each other on one checker, because each checker works
+/// out the types of the other files anew.
+fn group_files(program: &Program, files: &[P<SourceFile>]) -> Vec<Vec<usize>> {
+    let number_of: FxHashMap<P<SourceFile>, usize> = program
+        .get_source_files()
+        .iter()
+        .enumerate()
+        .map(|(number, file)| (*file, number))
+        .collect();
+    let checker_of = &program.pool().state().associations;
+    let mut groups: BTreeMap<usize, Vec<usize>> = BTreeMap::new();
+    for (index, file) in files.iter().enumerate() {
+        groups.entry(checker_of[number_of[file]]).or_default().push(index);
+    }
+    let mut groups: Vec<Vec<usize>> = groups.into_values().collect();
+    groups.sort_by_cached_key(|group| {
+        std::cmp::Reverse(group.iter().map(|index| files[*index].node_count.get()).sum::<usize>())
+    });
+    groups
+}
+
+/// Visits files with the checkers of the program. A thread takes all files of a checker before it goes on with the
+/// next one, so each checker gets the same questions in the same order in every run.
 fn visit_files(
     program: &'static Program,
     names: &[String],
+    threads: &Threads,
     visit: FileVisitor<'_>,
 ) -> Result<(), String> {
     program.bind_source_files();
@@ -738,17 +793,41 @@ fn visit_files(
                 .ok_or_else(|| format!("Expected file '{name}' to be in program"))
         })
         .collect::<Result<Vec<P<SourceFile>>, String>>()?;
-    let context = Context::default();
     let project_values = Arc::new(ProjectValues::default());
-    // No file is type-checked first, because typescript-eslint does not do it either. The type of a
-    // variable that uses itself depends on which question the checker gets first.
-    let pooled = program.for_each_checker_group(&context, &files, |checker, index, file| {
-        // SAFETY: the visitor only gets a reference, so the value ends with this call
-        let types =
-            unsafe { TypeServices::new(program, checker, file, Arc::clone(&project_values)) };
-        (visit.visit)(&types, visit.indexes[&names[index]]);
+    let groups = group_files(program, &files);
+    let next = AtomicUsize::new(0);
+    // No file is type-checked first, because typescript-eslint does not do it either
+    let visit_group = |group: &[usize]| {
+        let mut checker =
+            program.get_type_checker_for_file_exclusive(&Context::default(), files[group[0]]);
+        for &index in group {
+            // SAFETY: the visitor only gets a reference, so the value ends with this call
+            let types = unsafe {
+                TypeServices::new(program, &mut checker, files[index], Arc::clone(&project_values))
+            };
+            (visit.visit)(&types, visit.indexes[&names[index]]);
+        }
+    };
+    std::thread::scope(|scope| {
+        let start = |_| {
+            std::thread::Builder::new()
+                .name("checker".into())
+                .stack_size(STACK_SIZE)
+                .spawn_scoped(scope, || {
+                    tsrs_ast::use_id_blocks();
+                    while let Some(group) = groups.get(next.fetch_add(1, Ordering::Relaxed)) {
+                        let _running = threads.wait();
+                        visit_group(group);
+                    }
+                })
+                .expect("failed to start a checker thread")
+        };
+        let running: Vec<_> = (0..threads.count.min(groups.len())).map(start).collect();
+        for thread in running {
+            thread.join().unwrap_or_else(|panic| std::panic::resume_unwind(panic));
+        }
     });
-    if pooled { Ok(()) } else { Err("the program has no checker pool".into()) }
+    Ok(())
 }
 
 fn describe_error(diagnostic: P<TsDiagnostic>, config_path: &str) -> ConfigError {
@@ -774,18 +853,16 @@ fn create_program(
     cwd: &str,
     request_cwd: &str,
     references: bool,
-    concurrency: ProgramConcurrency,
+    options: Options,
     loader_regions: Arc<tsrs_compiler::ProgramRegions>,
     shared: &Arc<Shared>,
 ) -> ProgramOwner {
-    let (checkers, single_threaded) =
-        concurrency.resolve(config.compiler_options().unwrap().checkers);
-    if let Some(checkers) = checkers {
-        config.parsed_config.compiler_options = Some(P::new(CompilerOptions {
-            checkers: Some(checkers),
-            ..(*config.compiler_options().unwrap()).clone()
-        }));
-    }
+    // A project can ask for fewer checkers, to save memory
+    let checkers = i64::try_from(options.checkers).unwrap();
+    let compiler_options = config.compiler_options().unwrap();
+    let checkers = compiler_options.checkers.map_or(checkers, |most| most.min(checkers));
+    config.parsed_config.compiler_options =
+        Some(P::new(CompilerOptions { checkers: Some(checkers), ..(*compiler_options).clone() }));
     let config = P::new(config);
     let package_json_cache = shared.package_json_cache(request_cwd, &*fs);
     // As in the CLI, `TSRS_LIB_PATH` overrides where the default libraries are read from.
@@ -801,9 +878,9 @@ fn create_program(
     // Built here, not lazily inside a shared file's region.
     config.file_names_by_path();
     let host = Arc::new(Host { host, shared: Arc::clone(shared), config });
+    let min_parallel_round_files = options.min_parallel_round_files;
     let mut options = ProgramOptions::new(config, host);
-    options.single_threaded = single_threaded;
-    options.min_parallel_round_files = concurrency.min_parallel_round_files;
+    options.min_parallel_round_files = min_parallel_round_files;
     options.use_source_of_project_reference = references;
     options.regions = Some(loader_regions);
     // The checkers' memory goes back with the program (`free_unshared_program`), before the next program's is built.
@@ -847,15 +924,9 @@ fn create_program(
     ProgramOwner(program)
 }
 
-/// The threads a request may run at once: `RAYON_NUM_THREADS`, or the available cores.
-fn thread_budget() -> usize {
-    rayon_num_threads()
-        .unwrap_or_else(|| std::thread::available_parallelism().map_or(1, std::num::NonZero::get))
-}
-
-/// `RAYON_NUM_THREADS` (oxlint's thread count), when set to a positive integer.
-fn rayon_num_threads() -> Option<usize> {
-    std::env::var("RAYON_NUM_THREADS").ok().and_then(|value| value.parse().ok()).filter(|&n| n > 0)
+/// Number of processor cores.
+fn cores() -> usize {
+    std::thread::available_parallelism().map_or(1, std::num::NonZero::get)
 }
 
 struct TypeDirectives {

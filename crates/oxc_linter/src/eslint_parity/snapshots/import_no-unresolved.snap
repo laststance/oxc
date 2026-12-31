@@ -12,9 +12,11 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:19-1:26 Unable to resolve path to module './baz'.
 1:17-1:33 Unable to resolve path to module './empty-folder'.
 1:22-1:41 Unable to resolve path to module 'in-alternate-root'.
+1:8-1:16 Casing of Deep/f does not match the underlying filesystem.
 1:33-1:53 Unable to resolve path to module '@types/json-schema'.
 1:8-1:27 Unable to resolve path to module 'in-alternate-root'.
 1:9-1:16 Unable to resolve path to module './baz'.
+1:8-1:16 Casing of deep/F does not match the underlying filesystem.
 1:19-1:26 Unable to resolve path to module './baz'.
 1:21-1:39 Unable to resolve path to module './does-not-exist'.
 1:15-1:33 Unable to resolve path to module './does-not-exist'.
@@ -25,6 +27,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:17-1:29 Unable to resolve path to module './foo.json'.
 1:17-1:24 Unable to resolve path to module './baz'.
 1:22-1:40 Unable to resolve path to module './does-not-exist'.
+1:8-1:11 Casing of A does not match the underlying filesystem.
 1:9-1:16 Unable to resolve path to module './baz'.
 1:27-1:45 Unable to resolve path to module './does-not-exist'.
 1:10-1:17 Unable to resolve path to module './baz'.

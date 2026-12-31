@@ -14,8 +14,9 @@ use oxc_span::{GetSpan, Span};
 
 use crate::{
     context::LintContext,
-    eslint_parity::utils::laststance_react_next::{
-        callee_name, is_jsx, is_pascal_case, returns_jsx_directly,
+    eslint_parity::utils::{
+        estree_nodes::identifier_name,
+        laststance_react_next::{callee_name, is_jsx, is_pascal_case, returns_jsx_directly},
     },
     rule::Rule,
 };
@@ -273,12 +274,8 @@ fn import_edit(import: &ReactImport<'_>, program: &Program<'_>) -> (Span, String
 
 /// `memo(...)` under its imported name, or `anything.memo(...)`.
 fn is_memo(call: &CallExpression<'_>, imported: Option<&str>) -> bool {
-    match call.callee.without_parentheses() {
-        Expression::Identifier(callee) => {
-            callee.name == "memo" || imported.is_some_and(|name| callee.name == name)
-        }
-        _ => callee_name(&call.callee) == Some("memo"),
-    }
+    callee_name(&call.callee) == Some("memo")
+        || (imported.is_some() && identifier_name(&call.callee) == imported)
 }
 
 /// `markMemoWrapped`: the component that a `memo` call names in its first argument.

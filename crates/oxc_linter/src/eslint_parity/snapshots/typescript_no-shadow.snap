@@ -6,6 +6,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 3:9-3:10 'a' is already declared in the upper scope on line 5 column 10.
 2:10-2:11 'A' is already declared in the upper scope on line 3 column 11.
 2:15-2:16 'A' is already declared in the upper scope on line 3 column 11.
+1:20-1:21 'a' is already declared in the upper scope on line 1 column 7.
 2:39-2:54 'FooBarComponent' is already declared in the upper scope on line 2 column 7.
 3:7-3:8 'a' is already declared in the upper scope on line 5 column 5.
 4:9-4:10 'x' is already declared in the upper scope on line 2 column 9.
@@ -38,6 +39,8 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 2:39-2:54 'FooBarComponent' is already declared in the upper scope on line 2 column 7.
 2:6-2:9 'Foo' is already a global variable.
 3:18-3:29 'foo' is already declared in the upper scope on line 2 column 15.
+1:12-1:19 'Promise' is already a global variable.
+1:34-1:41 'Promise' is already declared in the upper scope on line 1 column 12.
 3:8-3:9 'A' is already declared in the upper scope on line 5 column 6.
 3:8-3:9 'A' is already declared in the upper scope on line 5 column 6.
 3:7-3:8 'a' is already declared in the upper scope on line 5 column 5.

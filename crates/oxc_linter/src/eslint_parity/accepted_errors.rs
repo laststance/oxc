@@ -6,7 +6,7 @@
 use oxc_ast::{
     AstKind,
     ast::{
-        AccessorPropertyType, ArrowFunctionExpression, AssignmentTarget, ChainElement, Expression,
+        AccessorPropertyType, ArrowFunctionExpression, AssignmentTarget, ChainElement,
         FunctionType, ImportPhase, Program, PropertyDefinitionType,
     },
 };
@@ -16,7 +16,6 @@ use oxc_span::{GetSpan, Span};
 use oxc_syntax::{
     identifier::{is_identifier_part, is_white_space_single_line},
     line_terminator::is_line_terminator,
-    operator::UnaryOperator,
 };
 
 /// Codes of TypeScript errors that typescript-eslint leaves to `tsc`.
@@ -232,8 +231,7 @@ fn is_listed(error: &OxcDiagnostic) -> bool {
     }
     let message = &error.message;
     // A name and a label can be declared twice
-    ((message.starts_with("Identifier `") || message.starts_with("Label `"))
-        && message.ends_with("has already been declared"))
+    message.ends_with("has already been declared")
         || MESSAGES.iter().any(|part| message.contains(part))
 }
 
@@ -288,7 +286,7 @@ fn is_refused_here(error: &OxcDiagnostic, program: &Program) -> bool {
             || last_word(before) == "async" && first_word(after).0 == "function";
         return !is_order;
     }
-    let (word, member) = skip_modifiers(after);
+    let member = skip_modifiers(after);
     let modifiers = [last_word(before), marked, first_word(after).0];
     let is_variance = modifiers.iter().any(|modifier| matches!(*modifier, "in" | "out"));
     if message.contains("'export' modifier cannot appear on class elements of this kind") {
@@ -297,7 +295,7 @@ fn is_refused_here(error: &OxcDiagnostic, program: &Program) -> bool {
     }
     if message.contains("' modifier must precede '") {
         // A constructor takes none of these
-        return (member == "constructor" || word == "constructor")
+        return member == "constructor"
             && modifiers.iter().any(|modifier| matches!(*modifier, "async" | "in" | "out"));
     }
     if message.contains("'accessor' modifier cannot be used with 'async' modifier") {
@@ -349,13 +347,12 @@ fn last_word(text: &str) -> &str {
     start.map_or("", |(at, _)| &text[at..])
 }
 
-/// The first modifier and the first other word of a text.
-fn skip_modifiers(mut text: &str) -> (&str, &str) {
-    let first = first_word(text).0;
+/// The first word of a text that is no modifier.
+fn skip_modifiers(mut text: &str) -> &str {
     loop {
         let (word, rest) = first_word(text);
         if !MODIFIERS.contains(&word) {
-            return (first, word);
+            return word;
         }
         text = rest;
     }
@@ -514,12 +511,9 @@ impl<'a> Visit<'a> for RefusedConstruct<'_> {
                         | AssignmentTarget::TSTypeAssertion(_)
                 ) && assignment.left.span().start == assignment.span.start
             }
-            AstKind::UnaryExpression(unary) if unary.operator == UnaryOperator::Delete => {
-                matches!(
-                    unary.argument.without_parentheses(),
-                    Expression::ChainExpression(chain)
-                        if matches!(chain.expression, ChainElement::PrivateFieldExpression(_))
-                )
+            // `a?.#b` and `a?.b.#c`
+            AstKind::ChainExpression(chain) => {
+                matches!(chain.expression, ChainElement::PrivateFieldExpression(_))
             }
             // `(await) => 1` in an async function
             AstKind::ArrowFunctionExpression(arrow) => self.starts_with_keyword(arrow),
@@ -561,4 +555,9 @@ impl<'a> Visit<'a> for RefusedConstruct<'_> {
             _ => {}
         }
     }
+}
+
+#[test]
+fn test() {
+    crate::eslint_parity::port_cases::test("accepted_errors");
 }

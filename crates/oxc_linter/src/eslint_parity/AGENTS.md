@@ -116,6 +116,8 @@ The tests of a package with `files` in `originals.json` read other files. `node 
 
 A rule must not ask the process for its folder in such a case. `settings.eslintParityCase` has `cwd`, and `resolved` with the answers of import resolvers that are JavaScript code.
 
+Oxlint lints files in several threads. What a rule keeps for the next file has to be right for every file, so put all that the answer depends on into the key: the folder that asks, the parser, the settings. After a change to such a cache: `cargo build -p oxlint && node tasks/eslint_parity/same-every-run.mjs`. Originals often get this wrong. We give the answer that a file gets when it is linted first.
+
 ## Rules that read types
 
 Some originals of `@typescript-eslint` and `@eslint-react` call the TypeScript checker. `tasks/eslint_parity/TYPE-AWARE.md` says why the checker runs inside `oxlint`, and what it costs. The steps above stay the same. What is new:
@@ -135,9 +137,9 @@ Some originals of `@typescript-eslint` and `@eslint-react` call the TypeScript c
 
 ## Ports of libraries
 
-`utils/` ports `code_path`, `ecma_regex`, `esquery`, `js_text`, `minimatch`, `natural_compare`, `node_ignore`, `reference_tracker`, `regexpp`, `scope_manager` and `static_value` from libraries. The cases of rules reach only a part of such a file, so it has cases of its own in `cases/utils/<port>.jsonl`, with the answers of the library.
+`utils/` ports `code_path`, `collation`, `ecma_regex`, `esquery`, `js_text`, `minimatch`, `natural_compare`, `node_ignore`, `reference_tracker`, `regexpp`, `scope_manager` and `static_value` from libraries, or from parts of JavaScript. The cases of rules reach only a part of such a file, so it has cases of its own in `cases/utils/<port>.jsonl`, with the answers of the library.
 
 - `tasks/eslint_parity/library-ports/<port>.mjs` makes inputs and asks the library. `port_cases/<port>.rs` says the same about the port, in the same words.
 - After a change to a port: `cargo build -p eslint_parity && node tasks/eslint_parity/library-ports.mjs <port> --seed 2`.
-- For the missed mutants of a port: `node tasks/eslint_parity/mutants.mjs --file utils/<port>.rs --jobs 2`, then `node tasks/eslint_parity/library-ports.mjs <port> --kill`.
+- For the mutants of a port: `node tasks/eslint_parity/mutants.mjs --file utils/<port>.rs --jobs 2 --build-only`, then `node tasks/eslint_parity/library-ports.mjs <port> --screen`, then `mutants.mjs` again without `--build-only`.
 - To add an input by hand, put it into `library-ports/<port>.kept.jsonl` and run `library-ports.mjs <port> --write`.

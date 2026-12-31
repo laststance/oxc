@@ -13,3 +13,4 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 5:11-5:30 prefer box shadow
 6:11-6:29 prefer box shadow
 7:11-7:23 prefer box shadow
+1:17-1:31 prefer box shadow

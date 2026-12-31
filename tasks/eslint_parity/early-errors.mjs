@@ -5,8 +5,10 @@
  * check of Oxc. Each program runs through both linters. `accepted_errors.rs` decides what Oxlint
  * accepts, so a new program that fails here points at that list.
  *
- * Usage: node early-errors.mjs [--rules]. Build `eslint_parity` first. `--rules` also runs every
- * ported rule and its original on the programs that both read, and needs `eslint_parity_files`.
+ * Usage: node early-errors.mjs [--rules] [--write-cases]. Build `eslint_parity` first. `--rules`
+ * also runs every ported rule and its original on the programs that both read, and needs
+ * `eslint_parity_files`. `--write-cases` records what typescript-eslint reads, which the test of
+ * `accepted_errors.rs` and its mutation test compare with.
  *
  * It also runs every pair of modifiers in every place that takes one, and every reserved word as
  * every kind of name.
@@ -26,6 +28,7 @@ import * as typescriptParser from "@typescript-eslint/parser";
 import { Linter } from "eslint";
 
 const ROOT = import.meta.dirname;
+const CASES = join(ROOT, "../../crates/oxc_linter/src/eslint_parity/cases/utils/accepted_errors.jsonl");
 const RUNNER = join(ROOT, "../../target/debug/eslint_parity");
 const DIAGNOSTIC_FILES = ["../../crates/oxc_parser/src/diagnostics.rs", "../../crates/oxc_semantic/src/diagnostics.rs"];
 
@@ -105,6 +108,7 @@ const parsed = runRunner(["--parse-errors"], programs);
 const linted = runRunner([], programs.map(({ code, path }) => ({ plugin: "eslint", rule: "no-debugger", code, options: [], path, cwd: "/", eslint_parity: true })));
 
 const accepted = [];
+const cases = [];
 const stops = [];
 let refused = 0;
 let lenient = 0;
@@ -118,6 +122,9 @@ programs.forEach((program, index) => {
   }
   const original = originalReads(program);
   const oxlint = linted[index].fatal === undefined;
+  // `accepted_errors.rs` only decides about a program with an error that the parser read to the end.
+  // The copy with an `export` adds nothing to that
+  if (messages.length > 0 && !stopped && !added && original === oxlint) cases.push({ input: { code, path }, want: original ? "read\n" : "refused\n" });
   if (linted[index].panic !== undefined) failures.push(`panic: ${shown}: ${linted[index].panic}`);
   else if (original && oxlint) accepted.push(program);
   else if (!original && !oxlint) refused += 1;
@@ -132,6 +139,11 @@ console.log(`${diagnostics.size} diagnostics, ${programs.length} programs: both 
 for (const { code, path, fatal } of stops.filter(({ added, diagnostic }) => !added && diagnostic)) console.log(`  stops: ${path} ${JSON.stringify(code)}: ${fatal}`);
 for (const failure of failures) console.log(failure);
 console.log(`failures: ${failures.length}`);
+if (process.argv.includes("--write-cases") && failures.length === 0) {
+  const lines = new Set(cases.map((testCase) => JSON.stringify(testCase)));
+  writeFileSync(CASES, `${[...lines].join("\n")}\n`);
+  console.log(`wrote ${lines.size} cases`);
+}
 
 if (process.argv.includes("--rules")) {
   // Each program is a file, as `compare-targets.mjs` reads a repository

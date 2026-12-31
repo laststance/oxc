@@ -1,0 +1,20 @@
+{"expression":"Foo"}
+{"expression":"Foo;"}
+{"expression":"(Foo)"}
+{"expression":"memo(Foo)"}
+{"expression":"React.memo(Foo, a)"}
+{"expression":"connect(a)(Foo)"}
+{"expression":"Foo = 1"}
+{"expression":"(Foo = 1)"}
+{"expression":"Foo == 1"}
+{"expression":"Foo => 1"}
+{"expression":"Foo.bar"}
+{"expression":"Foo\ninstanceof A"}
+{"expression":"() => {}"}
+{"expression":"{ Foo }"}
+{"expression":"memo('(', Foo)"}
+{"expression":"memo(/* ( */ Foo) // )"}
+{"expression":"memo(Foo, `a`)"}
+{"expression":"new Foo()"}
+{"expression":"Café"}
+{"expression":"(                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        Foo)"}

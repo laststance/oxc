@@ -71,6 +71,8 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
    Fix: Call URL.revokeObjectURL(blobUrl) when the URL is no longer needed. | https://developer.mozilla.org/en-US/docs/Web/API/URL/revokeObjectURL
 1:7-1:51 🔒 CWE-401 OWASP:A06-Vulnerable CVSS:5.3 | URL.createObjectURL() creates a reference that persists until explicitly revoked. Without revokeObjectURL(), memory leaks occur. | MEDIUM
    Fix: Call URL.revokeObjectURL(blobUrl) when the URL is no longer needed. | https://developer.mozilla.org/en-US/docs/Web/API/URL/revokeObjectURL
+1:7-1:33 🔒 CWE-401 OWASP:A06-Vulnerable CVSS:5.3 | URL.createObjectURL() creates a reference that persists until explicitly revoked. Without revokeObjectURL(), memory leaks occur. | MEDIUM
+   Fix: Call URL.revokeObjectURL(blobUrl) when the URL is no longer needed. | https://developer.mozilla.org/en-US/docs/Web/API/URL/revokeObjectURL
 2:40-2:71 🔒 CWE-401 OWASP:A06-Vulnerable CVSS:5.3 | URL.createObjectURL() creates a reference that persists until explicitly revoked. Without revokeObjectURL(), memory leaks occur. | MEDIUM
    Fix: Call URL.revokeObjectURL(blobUrl) when the URL is no longer needed. | https://developer.mozilla.org/en-US/docs/Web/API/URL/revokeObjectURL
 4:39-4:67 🔒 CWE-401 OWASP:A06-Vulnerable CVSS:5.3 | URL.createObjectURL() creates a reference that persists until explicitly revoked. Without revokeObjectURL(), memory leaks occur. | MEDIUM

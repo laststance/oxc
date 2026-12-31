@@ -47,6 +47,10 @@ for file in counterexamples/*.jsonl; do
   if ! git diff --quiet HEAD -- "$file"; then node run-original.mjs "$package" 2>/dev/null; fi
 done
 node write-cases.mjs
+# Two branches can add inputs for the same port of a library
+for file in library-ports/*.kept.jsonl; do
+  if ! git diff --quiet HEAD -- "$file"; then node library-ports.mjs "$(basename "$file" .kept.jsonl)" --write | tail -1; fi
+done
 node compare.mjs --check | tail -12
 # The docs must not name a difference that is gone
 node check-not-supported.mjs 2>/dev/null | tail -20

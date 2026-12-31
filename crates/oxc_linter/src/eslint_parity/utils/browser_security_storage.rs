@@ -4,7 +4,7 @@
 use std::{borrow::Cow, sync::LazyLock};
 
 use cow_utils::CowUtils;
-use lazy_regex::Regex;
+use lazy_regex::{Lazy, Regex, lazy_regex};
 
 use oxc_ast::{AstKind, ast::*};
 use oxc_syntax::operator::BinaryOperator;
@@ -57,8 +57,7 @@ pub fn storage_area<'a>(
         // A computed `[localStorage]` counts too, as the original only looks at the node type
         let key = match &property.key {
             PropertyKey::StaticIdentifier(key) => key.name.as_str(),
-            PropertyKey::Identifier(key) => key.name.as_str(),
-            _ => return None,
+            key => identifier_name(key.as_expression()?)?,
         };
         let is_binding = matches!(&property.value, BindingPattern::BindingIdentifier(value)
             if value.name == identifier.name);
@@ -99,32 +98,22 @@ pub fn key_text<'a>(
     resolve_string_key(expression, ctx)
 }
 
+static JWT_SHAPE: Lazy<Regex> =
+    lazy_regex!(r"^([A-Za-z0-9_-]{8,})\.[A-Za-z0-9_-]{2,}\.[A-Za-z0-9_-]*$");
+
 /// Whether the string is a JSON Web Token: three base64url parts and a header with `alg`.
 fn is_jwt_text(value: &str) -> bool {
-    let is_base64url =
-        |part: &str| part.bytes().all(|byte| byte.is_ascii_alphanumeric() || b"-_".contains(&byte));
-    let mut parts = value.split('.');
-    let (Some(header), Some(payload), Some(signature), None) =
-        (parts.next(), parts.next(), parts.next(), parts.next())
-    else {
-        return false;
-    };
-    if header.len() < 8
-        || payload.len() < 2
-        || ![header, payload, signature].into_iter().all(is_base64url)
-    {
-        return false;
-    }
+    let Some(shape) = JWT_SHAPE.captures(value) else { return false };
     let (mut bits, mut accumulator, mut decoded) = (0, 0_u32, String::new());
-    for byte in header.bytes() {
+    for byte in shape[1].bytes() {
         let digit = match byte {
             b'A'..=b'Z' => byte - b'A',
             b'a'..=b'z' => byte - b'a' + 26,
             b'0'..=b'9' => byte - b'0' + 52,
-            b'-' => 62,
+            // `-` is 62, but it only makes characters that JSON has inside strings
             _ => 63,
         };
-        accumulator = (accumulator << 6) | u32::from(digit);
+        accumulator = (accumulator << 6) + u32::from(digit);
         bits += 6;
         if bits >= 8 {
             bits -= 8;

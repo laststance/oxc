@@ -19,7 +19,7 @@ use crate::{
             function_head_span, get_function_name_with_kind, precedence_of, skip_chain_to_member,
             static_member_name,
         },
-        code_path::{CodePathRule, CurrentPath, analyze_code_paths},
+        code_path::{CodePathRule, CurrentPath},
         eslint_tokens::is_parenthesised,
         estree_nodes::{is_argument, is_expression, is_function, parent},
     },
@@ -343,7 +343,7 @@ impl Rule for ArrayCallbackReturn {
             return;
         }
         let mut checker = Checker { config: &self.0, functions: vec![], ctx };
-        analyze_code_paths(ctx.nodes().program(), &mut checker);
+        ctx.code_paths().tell(&mut checker);
     }
 }
 

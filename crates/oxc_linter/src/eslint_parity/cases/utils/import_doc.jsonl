@@ -1860,3 +1860,26 @@
 {"input":{"comment":"*\r\n *text\r\n *  more\r\n *more `text`\r\n *@this \r\n ","plugin":"import-x"},"want":""}
 {"input":{"comment":"*\n * more `text`\n * a @b c\n * @this [b] c\n ","plugin":"import"},"want":""}
 {"input":{"comment":"*\n * more `text`\n * a @b c\n * @this [b] c\n ","plugin":"import-x"},"want":""}
+{"input":{"comment":"*\r\n   \r\n   text\r\n   more\r\n   @enum {0x1f} a@b.c\r\n   @deprecated*b*\r\n     more\r\n ","plugin":"import"},"want":"deprecated \"*b*\\r\\nmore\"\n"}
+{"input":{"comment":"*\n * a @b c\n * \n * @deprecated {} \n * more\n ","plugin":"import-x"},"want":"deprecated \"more\"\n"}
+{"input":{"comment":"*\n\t* @type {{a: b, c}} see {@link b}\n\t* @module a[] \n\t* \n\t* @author {Array<a, b>} 'a [b' use b instead\n\t* @returns module:a/b \n\t*   more\n ","plugin":"import"},"want":"module\n"}
+{"input":{"comment":"*\r\n *@returns {Array.<a>} ```\r\n * * @x\r\n * * ```\r\n *@param  {...a} - use b\r\n *\r\n *@deprecated {a[][]} [a='b] ```\r\n * * @x\r\n * * ```\r\n ","plugin":"import"},"want":"deprecated \"{a[][]} [a='b] ```\\r\\n* @x\\r\\n* ```\"\n"}
+{"input":{"comment":"*\n   text\n   more\n   @param{Foo} \n   \n   @deprecated since 2.0\n   @module{Foo} \n   more\n ","plugin":"import"},"want":"deprecated \"since 2.0\"\nmodule\n"}
+{"input":{"comment":"*\n   @deprecated \n     more\n   @this {...a} `a` and `b`\n   @param since 2.0\n   \n ","plugin":"import"},"want":""}
+{"input":{"comment":"*\r\n * @this\t{a} \"b\" now\r\n * more\r\n * @this {a|b} b\r\n * more\r\n * @deprecated module:a/b \r\n * more\r\n ","plugin":"import"},"want":""}
+{"input":{"comment":"*\n\t* text\n\t* text\n\t* \n\t* @returns {1} *b*\n\t* @deprecated  <caption>x</caption> y \"b\" now\n ","plugin":"import"},"want":"deprecated \"<caption>x</caption> y \\\"b\\\" now\"\n"}
+{"input":{"comment":"*\r\n *more `text`\r\n *\r\n *@since since 2.0\r\n *@typedef\t{a|b|c} \"a b\" \"b\" now\r\n *more\r\n *@returns\t{*} '[' [b] c\r\n *more\r\n ","plugin":"import-x"},"want":"typedef \"a b\"\n"}
+{"input":{"comment":"*\n *\n *more\n *a @b c\n *  more\n *@type {module:a} a b `a` and `b`\n *\n *@const a[] `a` and `b`\n *@deprecated\t`[ ]` x x\n *more\n ","plugin":"import"},"want":"deprecated \"`[ ]` x x\\nmore\"\n"}
+{"input":{"comment":"*\r\n * @typedef {0x} (a [b] c\r\n * @module  {!a} -Infinity\r\n * \r\n ","plugin":"import"},"want":""}
+{"input":{"comment":"*\r\n\t* a @b c\r\n\t* @return [a = b] b c\r\n\t* @variationmodule\r\n\t* @enum {01} a~b module:\r\n\t*   more\r\n ","plugin":"import"},"want":""}
+{"input":{"comment":"*\r\n\t* @returns {function(1:b)} a.b {b\r\n\t* @deprecated   use b instead\r\n\t* more\r\n\t* @propertymodule:\r\n\t* \r\n ","plugin":"import"},"want":""}
+{"input":{"comment":"*@typedef {1e+5} Infinity","plugin":"import"},"want":""}
+{"input":{"comment":"*\n * @module\ta[]\n * \n ","plugin":"import"},"want":"module\n"}
+{"input":{"comment":"* @deprecated [a=] a@b.c  ","plugin":"import-x"},"want":"deprecated \"\"\n"}
+{"input":{"comment":"*\n   text\n   more\n   @class {[?]} {b\n   \n   @this  \"a a.\n     more\n ","plugin":"import-x"},"want":""}
+{"input":{"comment":"*\n\t* more `text`\n\t* a @b c\n\t* more\n\t* @this {.5} ?a 1.5\n\t* @alias{(?)} <b>\n ","plugin":"import"},"want":""}
+{"input":{"comment":"*\n   a @b c\n   \n   @this{1e+} - use b\n   \n   @deprecated { } [ ] a/b~c\n ","plugin":"import-x"},"want":"deprecated \"\"\n"}
+{"input":{"comment":"*\n\t* a @b c\n\t* text\n\t* \n\t* @typedef {b}\n\t*   more\n\t* @deprecated [a a@\n ","plugin":"import-x"},"want":"typedef \"more\"\ndeprecated \"\"\n"}
+{"input":{"comment":"*\n * @deprecated {....a} [a='b'=c] a:\n * @enum {(a:b)} use b instead\n * @deprecated x\n ","plugin":"import"},"want":"deprecated \"{....a} [a='b'=c] a:\"\n"}
+{"input":{"comment":"*\r\n * more `text`\r\n * more\r\n * \r\n * @deprecated -1\r\n * more\r\n * @namespace {this} a\t \r\n *   more\r\n ","plugin":"import"},"want":"deprecated \"-1\\r\\nmore\"\n"}
+{"input":{"comment":"*\n * more `text`\n * more\n * \n *   more\n * @return {1ः} a=b -1\n * \n * @deprecated {function((a):b)} a=`b`=c @\n *   more\n * @author - 1\n * @deprecated {1e-5} class\n *   more\n ","plugin":"import"},"want":""}

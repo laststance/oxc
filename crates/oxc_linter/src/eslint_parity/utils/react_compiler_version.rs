@@ -129,6 +129,8 @@ impl<'a> Names<'_, 'a> {
 /// - A pattern in `catch ({ message })` becomes a plain name.
 /// - `import { useData }` below `function useData() {}` gets another name. Babel keeps the first
 ///   declaration, and Oxc gives both the same symbol.
+/// - `new Date()` becomes `new Math()`. The published compiler knows both as objects that nobody
+///   calls, and the crate knows `Date` as a function that is impure and leaves its arguments alone.
 pub fn adapted_text<'a>(ctx: &LintContext<'a>) -> Cow<'a, str> {
     let mut text = Cow::Borrowed(ctx.source_text());
     for node in ctx.nodes() {
@@ -150,6 +152,21 @@ pub fn adapted_text<'a>(ctx: &LintContext<'a>) -> Cow<'a, str> {
             if text.as_bytes()[end - 1].is_ascii() {
                 text.to_mut().replace_range(end - 1..end, "$");
             }
+        }
+    }
+    let names = Names { ctx };
+    for reference in &ctx.scope_manager().references {
+        let Identifier { name, node, span } = reference.identifier;
+        let is_called = || {
+            let callee = match names.unwrapped_parent(node) {
+                AstKind::CallExpression(call) => call.callee.span(),
+                AstKind::NewExpression(new) => new.callee.span(),
+                _ => return false,
+            };
+            callee.contains_inclusive(span)
+        };
+        if name == "Date" && names.declaration_of(span).is_none() && is_called() {
+            text.to_mut().replace_range(span.start as usize..span.end as usize, "Math");
         }
     }
     text
@@ -978,6 +995,11 @@ impl<'a> Version<'_, 'a> {
     fn is_only_in_new_version(&self, found: &LintDiagnostic) -> bool {
         let Some(span) = found.diagnostic.labels.first().map(label_span) else { return false };
         let message = found.diagnostic.message.as_ref();
+        // `const D = Date; new D()` keeps the name
+        let is_date = |help: &Cow<'_, str>| help.starts_with("`Date` is an impure function");
+        if found.diagnostic.help.as_ref().is_some_and(is_date) {
+            return true;
+        }
         // The crate does not see the names in `catch ({ message })` and takes them for globals
         let is_caught = self.ctx.scope_manager().references.iter().any(|it| {
             it.identifier.span == span

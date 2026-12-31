@@ -32,5 +32,6 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 14:1-14:10 Expected newline before return statement.
 3:1-3:8 Expected newline before return statement.
 4:1-4:8 Expected newline before return statement.
+1:20-1:27 Expected newline before return statement.
 3:1-3:10 Expected newline before return statement.
 2:8-2:15 Expected newline before return statement.

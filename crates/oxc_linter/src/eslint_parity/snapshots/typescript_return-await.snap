@@ -58,6 +58,9 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:26-1:42 Returning an awaited value that is not a promise is not allowed.
 4:12-4:23 Returning an awaited value that is not a promise is not allowed.
 5:12-5:25 Returning an awaited promise is required in this context.
+1:116-1:121 Returning an awaited promise is required in this context.
+1:147-1:153 Returning an awaited promise is required in this context.
+1:179-1:183 Returning an awaited promise is required in this context.
 1:26-1:33 Returning an awaited value that is not a promise is not allowed.
 7:14-7:30 Returning an awaited promise is required in this context.
 3:10-3:34 Returning an awaited promise is not allowed in this context.

@@ -254,7 +254,7 @@ pub fn push_estree_nodes<'a>(
     ctx: &LintContext<'a>,
     nodes: &mut Vec<EstreeNode>,
 ) {
-    let span = node.kind().span();
+    let mut span = estree_span(ctx, node);
     let name: &'static str = match node.kind() {
         AstKind::TSQualifiedName(_) if is_heritage_member(node, ctx) => "MemberExpression",
         AstKind::ParenthesizedExpression(_)
@@ -262,15 +262,7 @@ pub fn push_estree_nodes<'a>(
         | AstKind::Hashbang(_)
         | AstKind::CatchParameter(_)
         | AstKind::FormalParameters(_)
-        | AstKind::WithClause(_) => {
-            // A typed name ends after its type annotation in ESTree
-            if let AstKind::CatchParameter(parameter) = node.kind()
-                && parameter.type_annotation.is_some()
-            {
-                push_pattern(&parameter.pattern, span, nodes);
-            }
-            return;
-        }
+        | AstKind::WithClause(_) => return,
         AstKind::IdentifierName(_)
         | AstKind::IdentifierReference(_)
         | AstKind::BindingIdentifier(_)
@@ -325,49 +317,22 @@ pub fn push_estree_nodes<'a>(
         AstKind::AccessorProperty(property) if property.r#type.is_abstract() => {
             "TSAbstractAccessorProperty"
         }
-        // ESTree includes the backtick, `}` or `${` around the text
-        AstKind::TemplateElement(element) => {
-            let end = span.end + if element.tail { 1 } else { 2 };
-            nodes.push(("TemplateElement".into(), Span::new(span.start - 1, end)));
-            return;
-        }
-        AstKind::VariableDeclarator(declarator) => {
-            nodes.push(("VariableDeclarator".into(), span));
-            if let Some(annotation) = &declarator.type_annotation {
-                let typed = Span::new(declarator.id.span().start, annotation.span.end);
-                push_pattern(&declarator.id, typed, nodes);
-            }
-            return;
-        }
         // Only a default value or a modifier makes a parameter a node of its own
         AstKind::FormalParameter(parameter) => {
             if parameter.accessibility.is_some() || parameter.readonly || parameter.r#override {
                 nodes.push(("TSParameterProperty".into(), span));
             }
-            if parameter.initializer.is_some() {
-                let pattern = Span::new(parameter.pattern.span().start, span.end);
-                nodes.push(("AssignmentPattern".into(), pattern));
-            } else if parameter.type_annotation.is_some() {
-                push_pattern(&parameter.pattern, span, nodes);
+            if parameter.initializer.is_none() {
+                return;
             }
-            return;
+            span.start = parameter.pattern.span().start;
+            "AssignmentPattern"
         }
         // The rest have the same name in both trees
         kind => {
             nodes.push((format!("{:?}", kind.ty()).into(), span));
             return;
         }
-    };
-    nodes.push((name.into(), span));
-}
-
-/// Adds a destructuring pattern or a name under a range that includes its type annotation.
-fn push_pattern(pattern: &BindingPattern<'_>, span: Span, nodes: &mut Vec<EstreeNode>) {
-    let name = match pattern {
-        BindingPattern::BindingIdentifier(_) => "Identifier",
-        BindingPattern::ObjectPattern(_) => "ObjectPattern",
-        BindingPattern::ArrayPattern(_) => "ArrayPattern",
-        BindingPattern::AssignmentPattern(_) => "AssignmentPattern",
     };
     nodes.push((name.into(), span));
 }

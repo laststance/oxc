@@ -1,6 +1,7 @@
 ---
 source: crates/oxc_linter/src/eslint_parity/tests.rs
 ---
+1:12-1:13 Expected to return a value at the end of getter 'b'.
 1:1-1:1 Expected to return a value at the end of program.
 1:41-1:55 Function 'foo' expected a return value.
 1:10-1:13 Expected to return a value at the end of method 'foo'.
@@ -22,5 +23,6 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:25-1:32 Program expected a return value.
 1:12-1:15 Expected to return a value at the end of function 'foo'.
 1:46-1:58 Function 'foo' expected no return value.
+1:9-1:10 Expected to return a value at the end of method.
 1:11-1:30 Expected to return a value at the end of method 'CapitalizedFunction'.
 1:41-1:58 Function 'foo' expected a return value.
