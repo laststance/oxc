@@ -2348,6 +2348,7 @@ dependencies = [
  "convert_case",
  "cow-utils",
  "fast-glob",
+ "icu_normalizer",
  "ignore",
  "indexmap",
  "insta",

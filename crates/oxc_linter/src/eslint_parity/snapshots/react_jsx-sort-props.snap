@@ -271,6 +271,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 10:11-10:12 Props should be sorted alphabetically
 11:11-11:12 Props should be sorted alphabetically
 1:8-1:9 Props should be sorted alphabetically
+1:10-1:13 Props should be sorted alphabetically
 5:11-5:12 Props should be sorted alphabetically
 6:11-6:19 Props should be sorted alphabetically
 7:11-7:19 Props should be sorted alphabetically
@@ -369,6 +370,8 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:14-1:17 Props should be sorted alphabetically
 1:16-1:17 Shorthand props must be listed after all other props
 1:6-1:13 A customized reserved first list must not be empty
+1:13-1:15 Props should be sorted alphabetically
+1:16-1:17 Props should be sorted alphabetically
 1:9-1:10 Props should be sorted alphabetically
 1:11-1:14 Props should be sorted alphabetically
 1:15-1:17 Props should be sorted alphabetically
