@@ -117,11 +117,14 @@ function build(mutants) {
   placed.unviable.forEach((id) => unviable.add(id));
   // `cargo mutants` builds in the same folder later
   mkdirSync(join(OUT, "bin"), { recursive: true });
-  for (const name of ["eslint_parity_mutant_cases", "eslint_parity_property"]) copyFileSync(join(checkout, "target/debug", name), join(OUT, "bin", name));
+  for (const name of ["eslint_parity_mutant_cases", "eslint_parity_property", "eslint_parity_ports"]) copyFileSync(join(checkout, "target/debug", name), join(OUT, "bin", name));
   return { unviable, left };
 }
 
-/** Case files of the rules that can run the code of a file, the closest and smallest first. */
+/**
+ * Case files that can run the code of a file: the own ones of a port of a library, then the ones of
+ * rules, the closest and smallest first.
+ */
 function findCaseFiles() {
   const read = (folder) => readdirSync(join(checkout, PARITY, folder), { recursive: true }).filter((file) => file.endsWith(".rs") && basename(file) !== "mod.rs");
   const utils = new Map([...read("utils").map((file) => [basename(file, ".rs"), `utils/${file}`]), ["source_code", "source_code.rs"]]);
@@ -141,7 +144,8 @@ function findCaseFiles() {
   return (file) => {
     const inside = file.slice(PARITY.length + 1);
     if (inside.startsWith("rules/")) return [casesOf(inside)].filter(Boolean);
-    const found = [];
+    const own = join(checkout, PARITY, "cases", `${inside.replace(/\.rs$/, "")}.jsonl`);
+    const found = inside.startsWith("utils/") && existsSync(own) ? [own] : [];
     let level = [inside];
     const visited = new Set(level);
     while (level.length > 0) {

@@ -1,0 +1,165 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+1:6-1:53 Unknown property 'hasOwnProperty' found
+1:6-1:33 Unknown property 'data-xml-anything' found
+1:6-1:48 Unknown property 'aria-fake' found
+1:6-1:30 Unknown property 'allowTransparency' found
+1:6-1:22 Unknown property 'http-equiv' found, use 'httpEquiv' instead
+1:6-1:21 Unknown property 'accesskey' found, use 'accessKey' instead
+1:9-1:20 Unknown property 'crossorigin' found, use 'crossOrigin' instead
+1:21-1:29 Unknown property 'nomodule' found, use 'noModule' instead
+1:6-1:21 Unknown property 'accesskey' found, use 'accessKey' instead
+1:6-1:16 Invalid property 'as' found on tag 'div', but it is only allowed on: link
+1:6-1:15 Unknown property 'for' found, use 'htmlFor' instead
+1:6-1:21 Unknown property 'accesskey' found, use 'accessKey' instead
+1:6-1:16 Invalid property 'as' found on tag 'div', but it is only allowed on: link
+1:6-1:35 Invalid property 'imageSrcSet' found on tag 'div', but it is only allowed on: link
+1:17-1:25 Invalid property 'download' found on tag 'img', but it is only allowed on: a, area
+1:26-1:34 Invalid property 'fill' found on tag 'img', but it is only allowed on: altGlyph, circle, ellipse, g, line, marker, mask, path, polygon, polyline, rect, svg, symbol, text, textPath, tref, tspan, use, animate, animateColor, animateMotion, animateTransform, set
+1:35-1:50 Unknown property 'constructor' found
+1:51-1:63 Unknown property 'toString' found
+1:64-1:82 Unknown property 'accept-charset' found, use 'acceptCharset' instead
+1:83-1:99 Unknown property 'stroke-width' found, use 'strokeWidth' instead
+1:100-1:111 Invalid property 'viewBox' found on tag 'img', but it is only allowed on: marker, pattern, svg, symbol, view
+1:6-1:23 Unknown property 'onmousedown' found, use 'onMouseDown' instead
+1:6-1:48 Unknown property 'aria-fake' found
+1:6-1:33 Invalid property 'imageSizes' found on tag 'div', but it is only allowed on: link
+1:6-1:17 Unknown property 'crossorigin' found, use 'crossOrigin' instead
+1:6-1:24 Invalid property 'onLoad' found on tag 'div', but it is only allowed on: script, img, link, picture, iframe, object, source
+1:6-1:23 Unknown property 'onMousedown' found, use 'onMouseDown' instead
+1:6-1:24 Invalid property 'webkitdirectory' found on tag 'div', but it is only allowed on: input
+1:6-1:17 Invalid property 'abbr' found on tag 'div', but it is only allowed on: th, td
+1:6-1:22 Unknown property 'http-equiv' found, use 'httpEquiv' instead
+1:9-1:20 Unknown property 'crossorigin' found, use 'crossOrigin' instead
+1:21-1:29 Unknown property 'nomodule' found, use 'noModule' instead
+1:6-1:26 Invalid property 'onAbort' found on tag 'div', but it is only allowed on: audio, video
+1:27-1:65 Invalid property 'onDurationChange' found on tag 'div', but it is only allowed on: audio, video
+1:66-1:90 Invalid property 'onEmptied' found on tag 'div', but it is only allowed on: audio, video
+1:91-1:109 Invalid property 'onEnded' found on tag 'div', but it is only allowed on: audio, video
+1:110-1:132 Invalid property 'onResize' found on tag 'div', but it is only allowed on: audio, video
+1:133-1:153 Invalid property 'onError' found on tag 'div', but it is only allowed on: audio, video, img, link, source, script, picture, iframe
+1:6-1:20 Unknown property 'someProp' found
+1:6-1:24 Invalid property 'webkitdirectory' found on tag 'div', but it is only allowed on: input
+1:6-1:17 Invalid property 'crossOrigin' found on tag 'div', but it is only allowed on: script, img, video, audio, link, image
+1:6-1:23 React does not recognize data-* props with uppercase characters on a DOM element. Found 'data-testID', use 'data-testid' instead
+1:24-1:46 React does not recognize data-* props with uppercase characters on a DOM element. Found 'data-under_sCoRe', use 'data-under_score' instead
+1:47-1:75 Unknown property 'dataNotAnDataAttribute' found
+1:6-1:30 Unknown property 'allowTransparency' found
+1:6-1:17 Invalid property 'crossOrigin' found on tag 'div', but it is only allowed on: script, img, video, audio, link, image
+1:6-1:19 Unknown property 'onclick' found, use 'onClick' instead
+1:6-1:23 React does not recognize data-* props with uppercase characters on a DOM element. Found 'data-testID', use 'data-testid' instead
+1:24-1:46 React does not recognize data-* props with uppercase characters on a DOM element. Found 'data-under_sCoRe', use 'data-under_score' instead
+1:47-1:75 Unknown property 'dataNotAnDataAttribute' found
+1:6-1:24 Invalid property 'onLoad' found on tag 'div', but it is only allowed on: script, img, link, picture, iframe, object, source
+1:6-1:26 Unknown property 'accept-charset' found, use 'acceptCharset' instead
+1:6-1:23 React does not recognize data-* props with uppercase characters on a DOM element. Found 'data-testID', use 'data-testid' instead
+1:24-1:46 React does not recognize data-* props with uppercase characters on a DOM element. Found 'data-under_sCoRe', use 'data-under_score' instead
+1:6-1:17 Unknown property 'class' found, use 'className' instead
+1:6-1:23 Unknown property 'onmousedown' found, use 'onMouseDown' instead
+1:6-1:20 Invalid property 'download' found on tag 'div', but it is only allowed on: a, area
+1:6-1:17 Invalid property 'abbr' found on tag 'div', but it is only allowed on: th, td
+1:6-1:22 Unknown property 'http-equiv' found, use 'httpEquiv' instead
+1:6-1:22 Unknown property 'xlink:href' found, use 'xlinkHref' instead
+1:6-1:42 Unknown property 'abc' found
+1:6-1:24 Invalid property 'webkitDirectory' found on tag 'div', but it is only allowed on: input
+1:6-1:35 Invalid property 'imageSrcSet' found on tag 'div', but it is only allowed on: link
+1:6-1:53 Unknown property 'hasOwnProperty' found
+1:6-1:17 Invalid property 'fill' found on tag 'div', but it is only allowed on: altGlyph, circle, ellipse, g, line, marker, mask, path, polygon, polyline, rect, svg, symbol, text, textPath, tref, tspan, use, animate, animateColor, animateMotion, animateTransform, set
+1:6-1:17 Invalid property 'abbr' found on tag 'div', but it is only allowed on: th, td
+1:6-1:23 React does not recognize data-* props with uppercase characters on a DOM element. Found 'data-testID', use 'data-testid' instead
+1:24-1:46 React does not recognize data-* props with uppercase characters on a DOM element. Found 'data-under_sCoRe', use 'data-under_score' instead
+1:30-1:47 Unknown property 'onpointerdown' found, use 'onPointerDown' instead
+1:48-1:62 Unknown property 'precedence' found
+1:63-1:80 Unknown property 'allowTransparency' found
+1:6-1:24 Invalid property 'webkitDirectory' found on tag 'div', but it is only allowed on: input
+1:6-1:23 Unknown property 'onMousedown' found, use 'onMouseDown' instead
+1:6-1:20 Invalid property 'download' found on tag 'div', but it is only allowed on: a, area
+1:6-1:17 Unknown property 'crossorigin' found, use 'crossOrigin' instead
+1:6-1:42 Unknown property 'abc' found
+1:6-1:20 Unknown property 'someProp' found
+1:7-1:22 Unknown property 'clip-path' found, use 'clipPath' instead
+1:6-1:29 Unknown property 'onGotPointerCapture' found
+1:30-1:53 Unknown property 'ongotpointercapture' found
+1:54-1:68 Unknown property 'precedence' found
+1:87-1:104 Unknown property 'allowtransparency' found, use 'allowTransparency' instead
+1:6-1:30 Invalid property 'controls' found on tag 'div', but it is only allowed on: audio, video
+1:31-1:42 Invalid property 'loop' found on tag 'div', but it is only allowed on: audio, video
+1:43-1:56 Invalid property 'muted' found on tag 'div', but it is only allowed on: audio, video
+1:77-1:95 Invalid property 'playsInline' found on tag 'div', but it is only allowed on: video
+1:96-1:111 Invalid property 'allowFullScreen' found on tag 'div', but it is only allowed on: iframe, video
+1:6-1:19 Unknown property 'onclick' found, use 'onClick' instead
+1:6-1:19 Unknown property 'onclick' found, use 'onClick' instead
+1:6-1:26 Invalid property 'onAbort' found on tag 'div', but it is only allowed on: audio, video
+1:27-1:65 Invalid property 'onDurationChange' found on tag 'div', but it is only allowed on: audio, video
+1:66-1:90 Invalid property 'onEmptied' found on tag 'div', but it is only allowed on: audio, video
+1:91-1:109 Invalid property 'onEnded' found on tag 'div', but it is only allowed on: audio, video
+1:110-1:132 Invalid property 'onResize' found on tag 'div', but it is only allowed on: audio, video
+1:133-1:153 Invalid property 'onError' found on tag 'div', but it is only allowed on: audio, video, img, link, source, script, picture, iframe
+1:6-1:17 Unknown property 'class' found, use 'className' instead
+1:6-1:30 Invalid property 'controls' found on tag 'div', but it is only allowed on: audio, video
+1:31-1:42 Invalid property 'loop' found on tag 'div', but it is only allowed on: audio, video
+1:43-1:56 Invalid property 'muted' found on tag 'div', but it is only allowed on: audio, video
+1:77-1:95 Invalid property 'playsInline' found on tag 'div', but it is only allowed on: video
+1:96-1:111 Invalid property 'allowFullScreen' found on tag 'div', but it is only allowed on: iframe, video
+1:6-1:15 Unknown property 'class' found, use 'className' instead
+1:16-1:25 Unknown property 'Class' found
+1:26-1:39 Unknown property 'CLASSNAME' found, use 'className' instead
+1:40-1:51 Invalid property 'charSet' found on tag 'div', but it is only allowed on: meta
+1:52-1:63 Invalid property 'CHARSET' found on tag 'div', but it is only allowed on: meta
+1:64-1:78 Unknown property 'xlink:href' found, use 'xlinkHref' instead
+1:92-1:106 Unknown property 'data-xml-a' found
+1:107-1:119 Unknown property 'data-a:b' found
+1:135-1:149 Unknown property 'aria-Label' found
+2:30-2:326 Unknown property 'data-crash-crash-crash-crash-crash-crash-crash-crash-crash-crash-crash-crash-crash-crash-crash-crash-crash-crash-crash-crash-crash-crash-crash-crash-crash-crash-crash-crash-crash-crash-crash-crash-crash-crash-crash-crash-crash-crash-crash-crash-crash-crash-crash-crash-crash-crash:c' found
+1:7-1:22 Unknown property 'clip-path' found, use 'clipPath' instead
+1:6-1:23 Unknown property 'onMousedown' found, use 'onMouseDown' instead
+1:6-1:15 Unknown property 'for' found, use 'htmlFor' instead
+1:6-1:17 Invalid property 'crossOrigin' found on tag 'div', but it is only allowed on: script, img, video, audio, link, image
+1:6-1:33 Invalid property 'imageSizes' found on tag 'div', but it is only allowed on: link
+1:6-1:33 Invalid property 'imageSizes' found on tag 'div', but it is only allowed on: link
+1:6-1:15 Unknown property 'class' found, use 'className' instead
+1:149-1:158 Unknown property 'class' found, use 'className' instead
+1:6-1:15 Unknown property 'for' found, use 'htmlFor' instead
+1:6-1:35 Invalid property 'imageSrcSet' found on tag 'div', but it is only allowed on: link
+1:6-1:42 Unknown property 'abc' found
+1:45-1:59 Unknown property 'Precedence' found, use 'precedence' instead
+1:6-1:26 Unknown property 'accept-charset' found, use 'acceptCharset' instead
+1:6-1:33 Unknown property 'data-xml-anything' found
+1:6-1:24 Invalid property 'webkitDirectory' found on tag 'div', but it is only allowed on: input
+1:6-1:18 React does not recognize data-* props with uppercase characters on a DOM element. Found 'data-Foo', use 'data-foo' instead
+1:32-1:42 Unknown property 'DATA-x' found
+1:6-1:17 Invalid property 'fill' found on tag 'div', but it is only allowed on: altGlyph, circle, ellipse, g, line, marker, mask, path, polygon, polyline, rect, svg, symbol, text, textPath, tref, tspan, use, animate, animateColor, animateMotion, animateTransform, set
+1:6-1:26 Unknown property 'accept-charset' found, use 'acceptCharset' instead
+1:6-1:17 Unknown property 'crossorigin' found, use 'crossOrigin' instead
+1:9-1:20 Unknown property 'crossorigin' found, use 'crossOrigin' instead
+1:21-1:29 Unknown property 'nomodule' found, use 'noModule' instead
+1:6-1:48 Unknown property 'aria-fake' found
+1:6-1:23 React does not recognize data-* props with uppercase characters on a DOM element. Found 'data-testID', use 'data-testid' instead
+1:24-1:46 React does not recognize data-* props with uppercase characters on a DOM element. Found 'data-under_sCoRe', use 'data-under_score' instead
+1:6-1:33 Unknown property 'data-xml-anything' found
+1:6-1:24 Invalid property 'webkitdirectory' found on tag 'div', but it is only allowed on: input
+1:6-1:17 Invalid property 'fill' found on tag 'div', but it is only allowed on: altGlyph, circle, ellipse, g, line, marker, mask, path, polygon, polyline, rect, svg, symbol, text, textPath, tref, tspan, use, animate, animateColor, animateMotion, animateTransform, set
+1:6-1:20 Invalid property 'download' found on tag 'div', but it is only allowed on: a, area
+1:6-1:20 Unknown property 'someProp' found
+1:6-1:30 Invalid property 'controls' found on tag 'div', but it is only allowed on: audio, video
+1:31-1:42 Invalid property 'loop' found on tag 'div', but it is only allowed on: audio, video
+1:43-1:56 Invalid property 'muted' found on tag 'div', but it is only allowed on: audio, video
+1:77-1:95 Invalid property 'playsInline' found on tag 'div', but it is only allowed on: video
+1:96-1:111 Invalid property 'allowFullScreen' found on tag 'div', but it is only allowed on: iframe, video
+1:6-1:17 Unknown property 'class' found, use 'className' instead
+1:6-1:23 React does not recognize data-* props with uppercase characters on a DOM element. Found 'data-testID', use 'data-testid' instead
+1:24-1:46 React does not recognize data-* props with uppercase characters on a DOM element. Found 'data-under_sCoRe', use 'data-under_score' instead
+1:47-1:75 Unknown property 'dataNotAnDataAttribute' found
+1:6-1:53 Unknown property 'hasOwnProperty' found
+1:7-1:22 Unknown property 'clip-path' found, use 'clipPath' instead
+1:6-1:16 Invalid property 'as' found on tag 'div', but it is only allowed on: link
+1:6-1:26 Invalid property 'onAbort' found on tag 'div', but it is only allowed on: audio, video
+1:27-1:65 Invalid property 'onDurationChange' found on tag 'div', but it is only allowed on: audio, video
+1:66-1:90 Invalid property 'onEmptied' found on tag 'div', but it is only allowed on: audio, video
+1:91-1:109 Invalid property 'onEnded' found on tag 'div', but it is only allowed on: audio, video
+1:110-1:132 Invalid property 'onResize' found on tag 'div', but it is only allowed on: audio, video
+1:133-1:153 Invalid property 'onError' found on tag 'div', but it is only allowed on: audio, video, img, link, source, script, picture, iframe
+1:6-1:24 Invalid property 'onLoad' found on tag 'div', but it is only allowed on: script, img, link, picture, iframe, object, source
+1:6-1:30 Unknown property 'allowTransparency' found
+1:6-1:23 Unknown property 'onmousedown' found, use 'onMouseDown' instead
