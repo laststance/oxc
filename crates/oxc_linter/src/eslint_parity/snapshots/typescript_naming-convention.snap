@@ -52,6 +52,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 3:18-3:28 Type Parameter name `snake_case` must have two leading underscore(s).
 4:14-4:24 Type Parameter name `snake_case` must have two leading underscore(s).
 5:19-5:29 Type Parameter name `snake_case` must have two leading underscore(s).
+2:78-2:80 Class Property name `1` must match one of the following formats: PascalCase
 2:7-2:17 Class name `UPPER_CASE` must have one of the following suffixes: MySuffix
 3:16-3:26 Class name `UPPER_CASE` must have one of the following suffixes: MySuffix
 4:23-4:33 Class name `UPPER_CASE` must have one of the following suffixes: MySuffix
@@ -989,6 +990,11 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 2:10-2:25 Function name `strictCamelCase` must have one of the following prefixes: MyPrefix
 3:11-3:26 Function name `strictCamelCase` must have one of the following prefixes: MyPrefix
 4:18-4:33 Function name `strictCamelCase` must have one of the following prefixes: MyPrefix
+1:28-1:29 Interface name `A` must match one of the following formats: snake_case
+1:38-1:39 Type Alias name `B` must match one of the following formats: snake_case
+1:51-1:52 Class name `C` must match one of the following formats: snake_case
+1:61-1:62 Enum name `E` must match one of the following formats: snake_case
+1:75-1:76 Function name `F` must match one of the following formats: snake_case
 2:25-2:35 Class Property name `snake_case` must have two leading underscore(s).
 3:25-3:37 Class Property name `snake_case` must have two leading underscore(s).
 4:34-4:44 Class Property name `snake_case` must have two leading underscore(s).
@@ -3448,6 +3454,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 3:18-3:29 Type Parameter name `_UPPER_CASE` must not have a leading underscore.
 4:14-4:25 Type Parameter name `_UPPER_CASE` must not have a leading underscore.
 5:19-5:30 Type Parameter name `_UPPER_CASE` must not have a leading underscore.
+1:7-1:9 Variable name `a_` must match one of the following formats: snake_case
 2:46-2:52 Parameter Property name `UPPER_` must have two trailing underscore(s).
 2:6-2:25 Enum name `SNAKE_case_UNSTRICT` must have two leading underscore(s).
 2:21-2:37 Type Property name `StrictPascalCase` must have one of the following prefixes: MyPrefix1, MyPrefix2
@@ -4000,6 +4007,8 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 9:19-9:34 Parameter name `strictCamelCase` must have one of the following prefixes: MyPrefix1, MyPrefix2
 10:19-10:34 Parameter name `strictCamelCase` must have one of the following prefixes: MyPrefix1, MyPrefix2
 11:22-11:37 Parameter name `strictCamelCase` must have one of the following prefixes: MyPrefix1, MyPrefix2
+2:122-2:124 Object Literal Property name `1` must match one of the following formats: UPPER_CASE
+2:129-2:133 Object Literal Property name `16` must match one of the following formats: UPPER_CASE
 2:37-2:47 Parameter Property name `UPPER_CASE` must have one of the following suffixes: MySuffix1, MySuffix2
 3:38-3:48 Parameter Property name `UPPER_CASE` must have one of the following suffixes: MySuffix1, MySuffix2
 4:46-4:56 Parameter Property name `UPPER_CASE` must have one of the following suffixes: MySuffix1, MySuffix2
@@ -12766,6 +12775,9 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 9:19-9:36 Parameter name `StrictPascalCase_` must have two trailing underscore(s).
 10:19-10:36 Parameter name `StrictPascalCase_` must have two trailing underscore(s).
 11:22-11:39 Parameter name `StrictPascalCase_` must have two trailing underscore(s).
+1:3-1:14 Parameter name `Foo` must match one of the following formats: snake_case
+1:18-1:21 Parameter name `Bar` must match one of the following formats: snake_case
+1:33-1:36 Parameter name `Baz` must match one of the following formats: snake_case
 2:7-2:25 Variable name `_camelCaseUNSTRICT` must have two leading underscore(s).
 3:5-3:23 Variable name `_camelCaseUNSTRICT` must have two leading underscore(s).
 4:5-4:23 Variable name `_camelCaseUNSTRICT` must have two leading underscore(s).
@@ -13645,6 +13657,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 2:7-2:18 Class name `_UPPER_CASE` must have two leading underscore(s).
 3:16-3:27 Class name `_UPPER_CASE` must have two leading underscore(s).
 4:23-4:34 Class name `_UPPER_CASE` must have two leading underscore(s).
+1:16-1:18 Variable name `ǅa` must match one of the following formats: camelCase
 2:7-2:17 Variable name `snake_case` must have one of the following prefixes: MyPrefix1, MyPrefix2
 3:10-3:20 Function name `snake_case` must have one of the following prefixes: MyPrefix1, MyPrefix2
 4:12-4:22 Parameter name `snake_case` must have one of the following prefixes: MyPrefix1, MyPrefix2
@@ -20224,6 +20237,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 2:37-2:47 Parameter Property name `UPPER_CASE` must have one of the following suffixes: MySuffix1, MySuffix2
 3:38-3:48 Parameter Property name `UPPER_CASE` must have one of the following suffixes: MySuffix1, MySuffix2
 4:46-4:56 Parameter Property name `UPPER_CASE` must have one of the following suffixes: MySuffix1, MySuffix2
+1:14-1:25 Parameter name `Foo` must match one of the following formats: camelCase
 2:25-2:35 Class Property name `snake_case` must match one of the following formats: StrictPascalCase
 3:25-3:37 Class Property name `snake_case` must match one of the following formats: StrictPascalCase
 4:34-4:44 Class Property name `snake_case` must match one of the following formats: StrictPascalCase
@@ -23148,6 +23162,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 3:11-3:27 Function name `strictCamelCase_` must not have a trailing underscore.
 4:18-4:34 Function name `strictCamelCase_` must not have a trailing underscore.
 2:6-2:24 Enum name `camelCaseUNSTRICT_` must have two trailing underscore(s).
+1:7-1:16 Variable name `a` must match one of the following formats: PascalCase
 2:19-2:36 Object Literal Method name `camelCaseUNSTRICT` must have two leading underscore(s).
 3:19-3:38 Object Literal Method name `camelCaseUNSTRICT` must have two leading underscore(s).
 4:19-4:36 Object Literal Method name `camelCaseUNSTRICT` must have two leading underscore(s).
@@ -23530,6 +23545,11 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 2:37-2:42 Parameter Property name `UPPER` must have one trailing underscore(s).
 3:38-3:43 Parameter Property name `UPPER` must have one trailing underscore(s).
 4:46-4:51 Parameter Property name `UPPER` must have one trailing underscore(s).
+1:28-1:29 Interface name `A` must match one of the following formats: snake_case
+1:38-1:39 Type Alias name `B` must match one of the following formats: snake_case
+1:51-1:52 Class name `C` must match one of the following formats: snake_case
+1:61-1:62 Enum name `E` must match one of the following formats: snake_case
+1:75-1:76 Function name `F` must match one of the following formats: snake_case
 2:15-2:26 Type Parameter name `_snake_case` must not have a leading underscore.
 3:18-3:29 Type Parameter name `_snake_case` must not have a leading underscore.
 4:14-4:25 Type Parameter name `_snake_case` must not have a leading underscore.
@@ -24796,6 +24816,12 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 8:8-8:27 Variable name `_PascalCaseUNSTRICT` must not have a leading underscore.
 9:8-9:27 Variable name `_PascalCaseUNSTRICT` must not have a leading underscore.
 10:11-10:30 Variable name `_PascalCaseUNSTRICT` must not have a leading underscore.
+1:41-1:45 Auto Accessor name `true` must match one of the following formats: PascalCase
+1:62-1:66 Auto Accessor name `null` must match one of the following formats: PascalCase
+1:83-1:85 Auto Accessor name `1` must match one of the following formats: PascalCase
+1:102-1:105 Auto Accessor name `undefined` must match one of the following formats: PascalCase
+1:121-1:126 Auto Accessor name `x y` must match one of the following formats: PascalCase
+1:141-1:143 Auto Accessor name `12` must match one of the following formats: PascalCase
 2:11-2:17 Interface name `_UPPER` must not have a leading underscore.
 2:7-2:18 Class name `UPPER_CASE_` must not have a trailing underscore.
 3:16-3:27 Class name `UPPER_CASE_` must not have a trailing underscore.
@@ -25122,6 +25148,10 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 9:18-9:25 Type Method name `UPPER` must have one of the following suffixes: MySuffix1, MySuffix2
 2:6-2:22 Type Alias name `StrictPascalCase` must have one of the following suffixes: MySuffix
 3:6-3:22 Type Alias name `StrictPascalCase` must have one of the following suffixes: MySuffix
+1:21-1:24 Import name `a_b` must match one of the following formats: camelCase
+1:47-1:50 Import name `g_h` must match one of the following formats: camelCase
+2:13-2:16 Import name `i_j` must match one of the following formats: camelCase
+3:8-3:11 Import name `k_l` must match one of the following formats: camelCase
 2:11-2:21 Interface name `snake_case` must have one of the following suffixes: MySuffix1, MySuffix2
 2:7-2:17 Variable name `snake_case` must have one of the following suffixes: MySuffix1, MySuffix2
 3:10-3:20 Function name `snake_case` must have one of the following suffixes: MySuffix1, MySuffix2
@@ -29831,6 +29861,8 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 7:18-7:25 Type Method name `UPPER` must have one leading underscore(s).
 8:18-8:23 Type Method name `UPPER` must have one leading underscore(s).
 9:18-9:25 Type Method name `UPPER` must have one leading underscore(s).
+1:21-1:24 Import name `a_b` must match one of the following formats: camelCase
+1:47-1:50 Import name `g_h` must match one of the following formats: camelCase
 2:23-2:34 Classic Accessor name `_UPPER_CASE` must have two leading underscore(s).
 3:23-3:36 Classic Accessor name `_UPPER_CASE` must have two leading underscore(s).
 4:29-4:40 Classic Accessor name `_UPPER_CASE` must have two leading underscore(s).
@@ -31682,6 +31714,10 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 8:8-8:25 Variable name `camelCaseUNSTRICT` must have one of the following prefixes: MyPrefix
 9:8-9:25 Variable name `camelCaseUNSTRICT` must have one of the following prefixes: MyPrefix
 10:11-10:28 Variable name `camelCaseUNSTRICT` must have one of the following prefixes: MyPrefix
+1:11-1:12 Interface name `A` must match one of the following formats: snake_case
+1:21-1:22 Type Alias name `B` must match one of the following formats: snake_case
+1:42-1:46 Variable name `C` must match one of the following formats: snake_case
+1:80-1:81 Interface name `D` must match one of the following formats: snake_case
 2:19-2:38 Object Literal Method name `SNAKE_case_UNSTRICT` must have one trailing underscore(s).
 3:19-3:40 Object Literal Method name `SNAKE_case_UNSTRICT` must have one trailing underscore(s).
 4:19-4:38 Object Literal Method name `SNAKE_case_UNSTRICT` must have one trailing underscore(s).
@@ -34103,6 +34139,10 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 19:6-19:12 Type Alias name `UPPER_` must have two trailing underscore(s).
 20:6-20:12 Enum name `UPPER_` must have two trailing underscore(s).
 21:19-21:25 Type Parameter name `UPPER_` must have two trailing underscore(s).
+1:12-1:24 Parameter name `this` must match one of the following formats: UPPER_CASE
+1:26-1:37 Parameter name `a_b` must match one of the following formats: UPPER_CASE
+2:13-2:20 Parameter name `this` must match one of the following formats: UPPER_CASE
+3:20-3:30 Parameter name `this` must match one of the following formats: UPPER_CASE
 2:25-2:41 Class Method name `StrictPascalCase` must have one leading underscore(s).
 3:25-3:43 Class Method name `StrictPascalCase` must have one leading underscore(s).
 4:31-4:47 Class Method name `StrictPascalCase` must have one leading underscore(s).

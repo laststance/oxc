@@ -18,6 +18,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 3:7-3:12 Expected an error object to be thrown.
 5:7-5:14 Do not throw undefined.
 1:8-1:21 Expected an error object to be thrown.
+1:82-1:83 Expected an error object to be thrown.
 3:9-3:14 Expected an error object to be thrown.
 4:9-4:10 Expected an error object to be thrown.
 3:7-3:24 Expected an error object to be thrown.
@@ -26,6 +27,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 4:9-4:12 Expected an error object to be thrown.
 3:7-3:14 Expected an error object to be thrown.
 5:7-5:14 Expected an error object to be thrown.
+1:44-1:45 Expected an error object to be thrown.
 3:7-3:19 Expected an error object to be thrown.
 4:9-4:10 Expected an error object to be thrown.
 1:8-1:28 Expected an error object to be thrown.
