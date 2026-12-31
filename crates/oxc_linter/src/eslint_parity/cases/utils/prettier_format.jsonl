@@ -1,0 +1,35 @@
+{"input":{"file":"a.js","source":"css`$a:(b:1,c:2);`","options":{"tabWidth":1}},"want":"formatted\ncss`\n $a: (\n  b: 1,\n  c: 2,\n );\n`;\n"}
+{"input":{"file":"a.js","source":"markdown`\n  \\`\\`\\`vue\n  <template><a v-if=\"b&&c\" v-model=\"d['e']\"/></template>\n  \\`\\`\\`\n`","options":{"checkIgnorePragma":true}},"want":"formatted\nmarkdown`\n  ~~~vue\n  <template><a v-if=\"b && c\" v-model=\"d['e']\" /></template>\n  ~~~\n`;\n"}
+{"input":{"file":"a.ts","source":"@Component({selector:'a',template:`<a [b]=\"c|d:'e'\"></a>`}) class A {}","options":{"semi":null}},"want":"formatted\n@Component({ selector: \"a\", template: `<a [b]=\"c | d: 'e'\"></a>` })\nclass A {}\n"}
+{"input":{"file":"a.js","source":"a(","options":{"requirePragma":true}},"want":"formatted\na("}
+{"input":{"file":"a.js","source":"markdown`\n  [a]: b 'c'\n\n  [d](e 'f')\n`","options":{"endOfLine":"lf"}},"want":"formatted\nmarkdown`\n  [a]: b \"c\"\n\n  [d](e \"f\")\n`;\n"}
+{"input":{"file":"a.ts","source":"type A = import(b);","options":{}},"want":"refused\n"}
+{"input":{"file":"a.js","source":"html`<span> a </span><b>c</b>`","options":{"htmlWhitespaceSensitivity":"ignore"}},"want":"formatted\nhtml`\n  <span>a</span>\n  <b>c</b>\n`;\n"}
+{"input":{"file":"a.js","source":"markdown`\n  \\`\\`\\`json5\n  {'a':[1,2]}\n  \\`\\`\\`\n`","options":{}},"want":"formatted\nmarkdown`\n  ~~~json5\n  { a: [1, 2] }\n  ~~~\n`;\n"}
+{"input":{"file":"a.js","source":"a  ()","options":{"plugins":0}},"want":"refused\n"}
+{"input":{"file":"a.ts","source":"let a:b='c'","options":{"parser":"babel"}},"want":"refused\n"}
+{"input":{"file":"a.js","source":"a  ()\rb","options":{"endOfLine":"auto"}},"want":"formatted\na();\rb;\r"}
+{"input":{"file":"a.js","source":"a\r\n  ()\r\n","options":{"endOfLine":"auto"}},"want":"formatted\na();\r\n"}
+{"input":{"file":"a.ts","source":"const a = <b>c;","options":{"parser":"babel-ts"}},"want":"formatted\nconst a = <b>c;\n"}
+{"input":{"file":"a.js","source":"/* @format */ a  ()","options":{"requirePragma":true}},"want":"formatted\n/* @format */ a();\n"}
+{"input":{"file":"a.js","source":"const a = {'1':1, c: 2}","options":{"parser":"flow"}},"want":"formatted\nconst a = { \"1\": 1, c: 2 };\n"}
+{"input":{"file":"a.js","source":"gql`{a(b:{c:1,d:\"e\"})}`","options":{}},"want":"formatted\ngql`\n  {\n    a(b: { c: 1, d: \"e\" })\n  }\n`;\n"}
+{"input":{"file":"a.js","source":"css`$a:(b:1,c:2);`","options":{"embeddedLanguageFormatting":"off"}},"want":"formatted\ncss`$a:(b:1,c:2);`;\n"}
+{"input":{"file":"a.ts","source":"@Component({selector:'a',template:`<a [b]=\"ccccccccccccccccccccccccc(ddddddddddddddddddddddddd, eeeeeeeeeeeeeeeeeeeeeeeeeeeeee, fffffffffff)\"></a>`}) class A {}","options":{"bracketSameLine":true}},"want":"formatted\n@Component({\n  selector: \"a\",\n  template: `<a\n    [b]=\"\n      ccccccccccccccccccccccccc(\n        ddddddddddddddddddddddddd,\n        eeeeeeeeeeeeeeeeeeeeeeeeeeeeee,\n        fffffffffff\n      )\n    \"></a>`,\n})\nclass A {}\n"}
+{"input":{"file":"a.js","source":"markdown`\n  \\`\\`\\`yy\n  {'a':[1,2]}\n  \\`\\`\\`\n`","options":{}},"want":"formatted\nmarkdown`\n  ~~~yy\n  { \"a\": [1, 2] }\n  ~~~\n`;\n"}
+{"input":{"file":"a.js","source":"markdown`\n  [a]: b 'c'\n\n  [d](e 'f')\n`","options":{"singleQuote":true}},"want":"formatted\nmarkdown`\n  [a]: b 'c'\n\n  [d](e 'f')\n`;\n"}
+{"input":{"file":"a.js","source":"markdown`\n  \\`\\`\\`tsx\n  let a:b='c'\n  \\`\\`\\`\n`","options":{}},"want":"formatted\nmarkdown`\n  ~~~tsx\n  let a: b = \"c\";\n  ~~~\n`;\n"}
+{"input":{"file":"a.js","source":"markdown`\n  \\`\\`\\`less\n  @a:b;c{.d()}\n  \\`\\`\\`\n`","options":{}},"want":"formatted\nmarkdown`\n  ~~~less\n  @a: b;\n  c {\n    .d();\n  }\n  ~~~\n`;\n"}
+{"input":{"file":"a.js","source":"markdown`\n  \\`\\`\\`scss\n  a{b:$c;// d\n  }\n  \\`\\`\\`\n`","options":{}},"want":"formatted\nmarkdown`\n  ~~~scss\n  a {\n    b: $c; // d\n  }\n  ~~~\n`;\n"}
+{"input":{"file":"a.js","source":"markdown`\n  \\`\\`\\`yml\n  a:   'b'\n  c: {d: e}\n  \\`\\`\\`\n`","options":{}},"want":"formatted\nmarkdown`\n  ~~~yml\n  a: \"b\"\n  c: { d: e }\n  ~~~\n`;\n"}
+{"input":{"file":"a.js","source":"html`<script type=\"text/html\"><p>a</p><p>b</p></script>`","options":{}},"want":"formatted\nhtml`<script type=\"text/html\">\n  <p>a</p>\n  <p>b</p>\n</script>`;\n"}
+{"input":{"file":"a.js","source":"markdown`\n  \\`\\`\\`jsonc\n  {'a':[1,2] // b\n  }\n  \\`\\`\\`\n`","options":{}},"want":"formatted\nmarkdown`\n  ~~~jsonc\n  {\n    \"a\": [1, 2], // b\n  }\n  ~~~\n`;\n"}
+{"input":{"file":"a.js","source":"markdown`\n  \\`\\`\\`jsonl\n  {'a':[1,2]}\n  \\`\\`\\`\n`","options":{}},"want":"formatted\nmarkdown`\n  ~~~jsonl\n  {\n    \"a\": [\n      1,\n      2\n    ]\n  }\n  ~~~\n`;\n"}
+{"input":{"file":"a.ts","source":"@Component({selector:'a',template:`<a [b]=\"'c'\" [d]='\"e\"'></a>`}) class A {}","options":{"singleAttributePerLine":true}},"want":"formatted\n@Component({\n  selector: \"a\",\n  template: `<a\n    [b]=\"'c'\"\n    [d]=\"'e'\"\n  ></a>`,\n})\nclass A {}\n"}
+{"input":{"file":"a.js","source":"/** @format","options":{}},"want":"refused\n"}
+{"input":{"file":"a.js","source":"a  ()","options":{"plugins":["./a.js"]}},"want":"refused\n"}
+{"input":{"file":"a.js","source":"html`<script>let await  =1</script>`","options":{}},"want":"formatted\nhtml`<script>\n  let await = 1;\n</script>`;\n"}
+{"input":{"file":"a.js","source":"markdown`\n  \\`\\`\\`yaml\n  a:\n  - b\n  - c:   d\n    e: [f]\n  \\`\\`\\`\n`","options":{"tabWidth":1}},"want":"formatted\nmarkdown`\n ~~~yaml\n a:\n  - b\n  - c: d\n    e: [f]\n ~~~\n`;\n"}
+{"input":{"file":"a.ts","source":"@Component({selector:'a',template:`<a>{{ {b:{c:1} } }}</a>`}) class A {}","options":{"bracketSpacing":false}},"want":"formatted\n@Component({selector: \"a\", template: `<a>{{ {b: ({c: 1})} }}</a>`})\nclass A {}\n"}
+{"input":{"file":"a.js","source":"markdown`\n  \\`\\`\\`vue\n  <template>\n  <p>{{ {a:{b:1} } }}</p>\n  </template>\n  \\`\\`\\`\n`","options":{"bracketSpacing":false}},"want":"formatted\nmarkdown`\n  ~~~vue\n  <template>\n    <p>{{ {a: ({b: 1})} }}</p>\n  </template>\n  ~~~\n`;\n"}
+{"input":{"file":"a.ts","source":"@Component({selector:'a',template:`<a *ngIf=\"{b:1,c:d|async} as e\"></a>`}) class A {}","options":{"printWidth":20}},"want":"formatted\n@Component({\n  selector: \"a\",\n  template: `<a\n    *ngIf=\"{\n      b: 1,\n      c: d | async,\n    } as e\"\n  ></a>`,\n})\nclass A {}\n"}

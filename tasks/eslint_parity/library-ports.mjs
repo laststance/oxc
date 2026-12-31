@@ -66,7 +66,8 @@ async function candidates(port, count, seed, withSeeds) {
     const key = keyOf(input);
     if (seen.has(key) || !isWellFormed(input)) continue;
     seen.add(key);
-    const want = library.want(input);
+    // A library such as Prettier only answers with a promise
+    const want = await library.want(input);
     if (want !== undefined) found.push({ input, want });
   }
   return found;
@@ -102,10 +103,11 @@ export async function write(port) {
   const inputs = [...readCases(port).map(({ input }) => input), ...(existsSync(kept) ? readFileSync(kept, "utf8").split("\n").filter(Boolean).map((line) => JSON.parse(line)) : [])];
   if (inputs.length === 0) inputs.push(...library.seeds().slice(0, 20));
   const unique = [...new Map(inputs.map((input) => [keyOf(input), input])).values()];
-  const lines = unique.flatMap((input) => {
-    const want = library.want(input);
-    return want === undefined ? [] : [caseLine(library, { input, want })];
-  });
+  const lines = [];
+  for (const input of unique) {
+    const want = await library.want(input);
+    if (want !== undefined) lines.push(caseLine(library, { input, want }));
+  }
   writeFileSync(casesFile(port), lines.join(""));
   console.log(`${port}: ${lines.length} cases`);
 }

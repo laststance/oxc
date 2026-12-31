@@ -417,25 +417,21 @@ fn merge_neighbors(edits: &mut Vec<Edit>, fixes_unicode: bool) {
             continue;
         }
         let has_edit = !deleted.is_empty() || !inserted.is_empty();
-        if !deleted.is_empty() && !inserted.is_empty() {
-            let shared = common_prefix(&inserted, &deleted);
-            if shared > 0 {
-                if let Some(at) = previous {
-                    edits[at].1.extend(&inserted[..shared]);
-                } else {
-                    edits.insert(0, (Operation::Equal, inserted[..shared].to_vec()));
-                    pointer += 1;
-                }
-                inserted.drain(..shared);
-                deleted.drain(..shared);
+        let shared = common_prefix(&inserted, &deleted);
+        if shared > 0 {
+            if let Some(at) = previous {
+                edits[at].1.extend(&inserted[..shared]);
+            } else {
+                edits.insert(0, (Operation::Equal, inserted[..shared].to_vec()));
+                pointer += 1;
             }
-            let shared = common_suffix(&inserted, &deleted);
-            if shared > 0 {
-                let tail = inserted.split_off(inserted.len() - shared);
-                deleted.truncate(deleted.len() - shared);
-                edits[pointer].1.splice(0..0, tail);
-            }
+            inserted.drain(..shared);
+            deleted.drain(..shared);
         }
+        let shared = common_suffix(&inserted, &deleted);
+        let tail = inserted.split_off(inserted.len() - shared);
+        deleted.truncate(deleted.len() - shared);
+        edits[pointer].1.splice(0..0, tail);
         if has_edit {
             let merged = [(Operation::Delete, &mut deleted), (Operation::Insert, &mut inserted)]
                 .into_iter()
@@ -516,6 +512,11 @@ mod test {
 
     /// `tasks/eslint_parity/record-text-diff.mjs` writes what the npm packages say about random texts.
     /// `TEXT_DIFF_CASES` names another file of that form.
+    #[test]
+    fn test() {
+        crate::eslint_parity::port_cases::test("text_diff");
+    }
+
     #[test]
     fn differences_match_what_prettier_linter_helpers_finds() {
         // Arrange

@@ -8,6 +8,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:1-3:34 Unexpected 'xxx' comment: '* *any block comment *with (TODO,...'.
 1:1-3:3 Unexpected 'todo' comment: 'TODO undecorated multi-line block...'.
 1:1-1:15 Unexpected 'todo' comment: 'TODO: small'.
+1:1-1:8 Unexpected 'task' comment: 'taſk'.
 1:1-1:50 Unexpected '!xxx' comment: '!XXX comment starting with no spaces...'.
 1:1-1:13 Unexpected 'fixme' comment: 'any fixme'.
 1:1-1:64 Unexpected 'todo' comment: '/// TODO decorated single-line comment...'.
@@ -44,6 +45,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:1-1:39 Unexpected 'todo' comment: 'any comment with TODO, FIXME or XXX'.
 1:1-1:39 Unexpected 'fixme' comment: 'any comment with TODO, FIXME or XXX'.
 1:1-1:39 Unexpected 'xxx' comment: 'any comment with TODO, FIXME or XXX'.
+1:1-1:8 Unexpected 'taſk' comment: 'task'.
 1:1-1:58 Unexpected '!todo' comment: '!TODO comment starting with term...'.
 1:1-1:28 Unexpected 'todo' comment: 'todo no-warning-comments'.
 1:1-1:25 Unexpected 'todo' comment: 'TODO: something small'.

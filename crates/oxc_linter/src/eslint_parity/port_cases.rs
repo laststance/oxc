@@ -21,10 +21,14 @@ mod minimatch;
 mod natural_compare;
 mod node_ignore;
 mod npm_client;
+mod picomatch;
+mod prettier_config;
+mod prettier_format;
 mod reference_tracker;
 mod regexpp;
 mod scope_manager;
 mod static_value;
+mod text_diff;
 
 use std::{fmt::Write as _, fs, path::Path, rc::Rc, sync::Arc};
 
@@ -76,10 +80,14 @@ pub fn describe(port: &str, input: &Value) -> String {
         "node_ignore" => node_ignore::describe(input),
         "collation" => collation::describe(input),
         "npm_client" => npm_client::describe(input),
+        "picomatch" => picomatch::describe(input),
+        "prettier_config" => prettier_config::describe(input),
+        "prettier_format" => prettier_format::describe(input),
         "reference_tracker" => reference_tracker::describe(input),
         "regexpp" => regexpp::describe(input),
         "scope_manager" => scope_manager::describe(input),
         "static_value" => static_value::describe(input),
+        "text_diff" => text_diff::describe(input),
         _ => panic!("no port `{port}`"),
     }
 }

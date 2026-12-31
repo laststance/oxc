@@ -19,13 +19,14 @@ use oxc_allocator::Allocator;
 use oxc_ast::ast::{Expression, ObjectPropertyKind, PropertyKey, Statement, UnaryOperator};
 use oxc_parser::Source;
 use oxc_resolver::{ResolveOptions, Resolver};
-use oxc_span::SourceType;
+use oxc_span::{GetSpan, SourceType};
 
 use super::{
-    js_text::js_text,
+    js_text::{js_text, js_trim},
     minimatch::{GlobOptions, Minimatch},
     node_ignore::NodeIgnore,
     node_path,
+    picomatch::Picomatch,
 };
 
 /// Options by name, as a config file has them.
@@ -164,15 +165,12 @@ impl PrettierConfigs {
     /// Returns the reason if a pattern is not valid.
     pub fn is_ignored(&self, file: &Path, cwd: &Path, options: &Options) -> Result<bool, Reason> {
         let with_node_modules = options.get("withNodeModules").is_some_and(is_truthy);
-        let ignore_files: Vec<Option<PathBuf>> = match options.get("ignorePath") {
+        let path_of =
+            |path: &Value| path.as_str().filter(|path| !path.is_empty()).map(|path| cwd.join(path));
+        let ignore_files = match options.get("ignorePath") {
             None => vec![Some(cwd.join(".prettierignore"))],
-            Some(Value::Array(paths)) if paths.is_empty() => vec![None],
-            Some(Value::Array(paths)) => {
-                paths.iter().map(|path| path.as_str().map(|path| cwd.join(path))).collect()
-            }
-            Some(path) => {
-                vec![path.as_str().filter(|path| !path.is_empty()).map(|path| cwd.join(path))]
-            }
+            Some(Value::Array(paths)) if !paths.is_empty() => paths.iter().map(path_of).collect(),
+            Some(path) => vec![path_of(path)],
         };
         for ignore_file in ignore_files {
             let folder = ignore_file.as_deref().and_then(Path::parent).unwrap_or(cwd);
@@ -198,7 +196,7 @@ impl PrettierConfigs {
     }
 }
 
-fn is_truthy(value: &Value) -> bool {
+pub fn is_truthy(value: &Value) -> bool {
     match value {
         Value::Null => false,
         Value::Bool(value) => *value,
@@ -224,8 +222,10 @@ struct ConfigFile {
 
 #[derive(Debug)]
 struct Override {
-    files: Vec<OverrideGlob>,
-    exclude_files: Vec<OverrideGlob>,
+    /// The patterns without a slash, which look at the name of a file only.
+    names: Vec<Picomatch>,
+    paths: Vec<Picomatch>,
+    excluded: Vec<Picomatch>,
     options: Options,
 }
 
@@ -247,26 +247,28 @@ impl ConfigFile {
             read_value(file).map_err(|reason| format!("`{shown}` {reason}"))?
         };
         let value = match value {
+            // An empty file
+            value if !is_truthy(&value) => Options::new().into(),
             // The name of a package that holds the config
-            Value::String(package) if !package.is_empty() => load_shared_config(file, &package)
-                .map_err(|reason| {
-                    format!("the config `{package}` that `{shown}` names {reason}")
-                })?,
+            Value::String(package) => load_shared_config(file, &package).map_err(|reason| {
+                format!("the config `{package}` that `{shown}` names {reason}")
+            })?,
             value => value,
         };
         let mut options = match value {
             Value::Object(options) => options,
-            Value::Number(_) | Value::Bool(true) => {
-                return Err(format!("`{shown}` has to hold an object").into());
-            }
-            // An empty file
-            _ => Options::new(),
+            Value::Array(_) => Options::new(),
+            _ => return Err(format!("`{shown}` has to hold an object").into()),
         };
         options.remove("$schema");
-        let overrides = match options.remove("overrides") {
+        let overrides: Option<Vec<Override>> = match options.remove("overrides") {
             Some(Value::Array(overrides)) => overrides.into_iter().map(Override::new).collect(),
-            _ => vec![],
+            Some(value) if is_truthy(&value) => None,
+            _ => Some(vec![]),
         };
+        let overrides = overrides.ok_or_else(|| {
+            format!("`{shown}` has `overrides` that are no list of objects with globs in `files`")
+        })?;
         let folder = to_slashes(file.parent().unwrap_or(file));
         Ok(Some(Self { folder, options, overrides }))
     }
@@ -285,69 +287,43 @@ impl ConfigFile {
 }
 
 impl Override {
-    fn new(mut value: Value) -> Self {
-        let globs = |value: Option<&Value>| match value {
-            Some(Value::Array(globs)) => {
-                globs.iter().filter_map(Value::as_str).map(OverrideGlob::new).collect()
-            }
-            Some(Value::String(glob)) => vec![OverrideGlob::new(glob)],
-            _ => vec![],
-        };
-        Self {
-            files: globs(value.get("files")),
-            exclude_files: globs(value.get("excludeFiles")),
-            options: match value.get_mut("options").map(Value::take) {
-                Some(Value::Object(options)) => options,
-                _ => Options::new(),
-            },
+    /// # Returns
+    /// `None` if Prettier throws, because a glob is empty, missing or no text.
+    fn new(mut value: Value) -> Option<Self> {
+        let files = value.get("files")?;
+        let (mut names, mut paths, mut excluded) = (vec![], vec![], vec![]);
+        for file in files.as_array().map_or(std::slice::from_ref(files), Vec::as_slice) {
+            let has_slash = file.as_str().is_some_and(|glob| glob.contains('/'));
+            add_globs(file, if has_slash { &mut paths } else { &mut names })?;
         }
+        if let Some(files) = value.get("excludeFiles").filter(|files| is_truthy(files)) {
+            add_globs(files, &mut excluded)?;
+        }
+        let options = match value.get_mut("options").map(Value::take) {
+            Some(Value::Object(options)) => options,
+            _ => Options::new(),
+        };
+        Some(Self { names, paths, excluded, options })
     }
 
     /// `pathMatchesGlobs(filePath, patterns, excludedPatterns)`
     fn applies_to(&self, path: &str) -> bool {
-        // Patterns without a slash look at the name only, and so do the excluded ones beside them.
-        // An excluded pattern with a slash has no effect there.
-        [true, false].into_iter().any(|by_name| {
-            self.files.iter().any(|glob| glob.has_slash != by_name && glob.is_match(path, by_name))
-                && !self.exclude_files.iter().any(|glob| glob.is_match(path, by_name))
+        // An excluded pattern with a slash has no effect beside a pattern without one
+        [(&self.names, true), (&self.paths, false)].into_iter().any(|(globs, by_name)| {
+            let is_match = |glob: &Picomatch| glob.is_match(path, by_name);
+            globs.iter().any(is_match) && !self.excluded.iter().any(is_match)
         })
     }
 }
 
-/// A pattern of `overrides`, which Prettier hands to the npm package `micromatch`.
-#[derive(Debug)]
-struct OverrideGlob {
-    pattern: String,
-    has_slash: bool,
-    is_negated: bool,
-    globs: Vec<Minimatch>,
-}
-
-impl OverrideGlob {
-    fn new(pattern: &str) -> Self {
-        let mut glob = pattern.strip_prefix("./").unwrap_or(pattern);
-        let mut is_negated = false;
-        // `!(a|b)` is a group and not a negated pattern here, other than in `minimatch`
-        while let Some(rest) = glob.strip_prefix('!').filter(|rest| !rest.starts_with('(')) {
-            is_negated = !is_negated;
-            glob = rest;
-        }
-        let options =
-            GlobOptions { dot: true, nocomment: true, nonegate: true, ..GlobOptions::default() };
-        let mut globs = vec![Minimatch::version_11(glob, options)];
-        // `micromatch` also takes brackets as they are, as in the folder `[id]` of a Next.js route
-        if glob.contains('[') && !glob.contains('\\') {
-            let literal = glob.cow_replace('[', r"\[").cow_replace(']', r"\]").into_owned();
-            globs.push(Minimatch::version_11(&literal, options));
-        }
-        Self { pattern: pattern.to_string(), has_slash: pattern.contains('/'), is_negated, globs }
+/// Adds a glob, or the globs of a list, which can have lists in it.
+fn add_globs(value: &Value, globs: &mut Vec<Picomatch>) -> Option<()> {
+    match value {
+        Value::String(glob) => globs.push(Picomatch::new(glob)?),
+        Value::Array(items) => return items.iter().try_for_each(|item| add_globs(item, globs)),
+        _ => return None,
     }
-
-    /// `micromatch.isMatch(path, pattern, { basename, dot: true })`
-    fn is_match(&self, path: &str, by_name: bool) -> bool {
-        let text = if by_name { node_path::basename(path) } else { path };
-        path == self.pattern || self.globs.iter().any(|glob| glob.matches(text)) != self.is_negated
-    }
+    Some(())
 }
 
 /// Reads a config in the format that its name stands for.
@@ -361,33 +337,42 @@ fn read_value(file: &Path) -> Result<Value, String> {
     match file.extension().unwrap_or_default().to_str().unwrap_or_default() {
         "json" => serde_json::from_str(content).map_err(|error| is_broken(error.to_string())),
         "json5" => parse_json5(content).map_err(is_broken),
-        "toml" => toml::from_str(content).map_err(|error| is_broken(error.message().to_string())),
+        "toml" => match toml::from_str(content) {
+            Ok(value) => Ok(toml_to_json(value)),
+            Err(error) => Err(is_broken(error.message().to_string())),
+        },
         // `.prettierrc` is YAML, which JSON is a part of
         "" | "yaml" | "yml" => parse_yaml(content).map_err(is_broken),
-        _ => {
-            Err("is JavaScript, which Oxlint does not run. Write it as JSON, YAML or TOML"
-                .to_string())
-        }
+        _ => Err(IS_JAVASCRIPT.to_string()),
     }
 }
+
+const IS_JAVASCRIPT: &str =
+    "is JavaScript, which Oxlint does not run. Write it as JSON, YAML or TOML";
 
 /// Reads a config that lives in an npm package, if the package holds plain JSON.
 fn load_shared_config(file: &Path, package: &str) -> Result<Value, String> {
     let resolver = Resolver::new(ResolveOptions {
         condition_names: vec!["node".into(), "require".into(), "default".into()],
-        extensions: vec![".js".into(), ".json".into()],
         ..ResolveOptions::default()
     });
     let found = resolver
         .resolve(file.parent().unwrap_or(file), package)
         .map_err(|_| "is not installed".to_string())?;
-    read_value(found.path())
+    // Node.js runs a file with any other extension as JavaScript
+    if found.path().extension().is_some_and(|extension| extension == "json") {
+        read_value(found.path())
+    } else {
+        Err(IS_JAVASCRIPT.to_string())
+    }
 }
 
 fn parse_yaml(content: &str) -> Result<Value, String> {
-    // Most files hold JSON, which reads faster
-    if let Ok(value) = serde_json::from_str(content) {
-        return Ok(value);
+    // `saphyr` accepts a tab in front of the first key
+    let mut lines = content.lines().map(|line| line.split_at(line.len() - line.trim_start().len()));
+    let first = lines.find(|(_, text)| !text.is_empty() && !text.starts_with('#'));
+    if first.is_some_and(|(indent, text)| indent.contains('\t') && !text.starts_with(['{', '['])) {
+        return Err("a tab cannot indent a key".to_string());
     }
     let documents = Yaml::load_from_str(content).map_err(|error| error.to_string())?;
     match documents.as_slice() {
@@ -406,13 +391,8 @@ fn yaml_to_json(node: &Yaml<'_>) -> Value {
         Yaml::Sequence(items) => items.iter().map(yaml_to_json).collect(),
         Yaml::Mapping(entries) => entries
             .iter()
-            .map(|(key, value)| {
-                let key = match yaml_to_json(key) {
-                    Value::String(key) => key,
-                    key => key.to_string(),
-                };
-                (key, yaml_to_json(value))
-            })
+            // No option has a name that is not a text
+            .filter_map(|(key, value)| Some((key.as_str()?.to_string(), yaml_to_json(value))))
             .collect::<Options>()
             .into(),
         Yaml::Tagged(_, node) => yaml_to_json(node),
@@ -420,10 +400,32 @@ fn yaml_to_json(node: &Yaml<'_>) -> Value {
     }
 }
 
-/// A number as JavaScript has it, where `2.0` is `2`.
+fn toml_to_json(value: toml::Value) -> Value {
+    match value {
+        toml::Value::Boolean(value) => value.into(),
+        toml::Value::Integer(value) => value.into(),
+        toml::Value::Float(value) => number(value),
+        toml::Value::String(value) => value.into(),
+        // A `Date` in JavaScript, which no option takes
+        toml::Value::Datetime(_) => Options::new().into(),
+        toml::Value::Array(items) => items.into_iter().map(toml_to_json).collect(),
+        toml::Value::Table(entries) => {
+            let entries = entries.into_iter().map(|(key, value)| (key, toml_to_json(value)));
+            entries.collect::<Options>().into()
+        }
+    }
+}
+
+/// Stands for `Infinity`, which JSON does not have.
+const INFINITY: u32 = u32::MAX;
+
+/// A number as JavaScript has it, where `2.0` is `2`. One over `Number.MAX_SAFE_INTEGER` is no whole
+/// number for Prettier.
 #[expect(clippy::cast_possible_truncation, reason = "checked to be a whole number")]
 fn number(value: f64) -> Value {
-    if value.fract() == 0.0 && value.abs() < 1e15 {
+    if value == f64::INFINITY {
+        INFINITY.into()
+    } else if value.fract() == 0.0 && value.abs() < 9_007_199_254_740_992.0 {
         (value as i64).into()
     } else {
         Number::from_f64(value).map_or(Value::Null, Value::Number)
@@ -438,23 +440,30 @@ fn parse_json5(content: &str) -> Result<Value, String> {
         return Err(error.message.to_string());
     }
     match parsed.program.body.as_slice() {
-        [Statement::ExpressionStatement(statement)] => json5_value(&statement.expression),
+        [Statement::ExpressionStatement(statement)] => match &statement.expression {
+            Expression::ParenthesizedExpression(value) => json5_value(&value.expression),
+            _ => None,
+        },
         _ => None,
     }
     .ok_or_else(|| "it holds more than plain values".to_string())
 }
 
 fn json5_value(expression: &Expression<'_>) -> Option<Value> {
-    Some(match expression.without_parentheses() {
+    Some(match expression {
         Expression::NullLiteral(_) => Value::Null,
         Expression::BooleanLiteral(literal) => literal.value.into(),
         Expression::StringLiteral(literal) => js_text(literal.value).into_owned().into(),
-        Expression::NumericLiteral(literal) => number(literal.value),
-        Expression::UnaryExpression(unary) if unary.operator == UnaryOperator::UnaryNegation => {
-            number(-json5_value(&unary.argument)?.as_f64()?)
-        }
-        Expression::UnaryExpression(unary) if unary.operator == UnaryOperator::UnaryPlus => {
-            json5_value(&unary.argument).filter(Value::is_number)?
+        Expression::UnaryExpression(unary)
+            // `- 1` is not valid
+            if unary.argument.span().start == unary.span.start + 1 =>
+        {
+            let value = json5_number(&unary.argument)?;
+            number(match unary.operator {
+                UnaryOperator::UnaryNegation => -value,
+                UnaryOperator::UnaryPlus => value,
+                _ => return None,
+            })
         }
         Expression::ArrayExpression(array) => array
             .elements
@@ -478,8 +487,26 @@ fn json5_value(expression: &Expression<'_>) -> Option<Value> {
             })
             .collect::<Option<Options>>()?
             .into(),
-        _ => return None,
+        expression => number(json5_number(expression)?),
     })
+}
+
+/// A number without a sign.
+fn json5_number(expression: &Expression<'_>) -> Option<f64> {
+    match expression {
+        Expression::Identifier(name) if name.name == "Infinity" => Some(f64::INFINITY),
+        Expression::Identifier(name) if name.name == "NaN" => Some(f64::NAN),
+        Expression::NumericLiteral(literal) => {
+            // JSON5 knows none of `010`, `0b11`, `0o7` and `1_000`
+            let raw = literal.raw?;
+            let is_known = match raw.as_bytes() {
+                [b'0', next, ..] => matches!(next, b'x' | b'X' | b'.' | b'e' | b'E'),
+                _ => true,
+            };
+            (is_known && !raw.contains('_')).then_some(literal.value)
+        }
+        _ => None,
+    }
 }
 
 /// A parsed `.editorconfig`, as the npm package `editorconfig` reads it.
@@ -493,50 +520,69 @@ impl EditorConfig {
     /// @param `folder` - Where the file is, which its globs start from.
     fn parse(content: &str, folder: &str) -> Self {
         // The original goes on without any of the file if one line of it is broken
-        let sections = parse_ini(content).unwrap_or_else(|| vec![(None, vec![])]);
-        let is_root = normalize_properties(&sections[0].1).get("root").is_some_and(is_truthy);
-        let sections = sections
-            .iter()
-            .filter_map(|(name, body)| {
-                let glob = section_glob(folder, name.as_deref()?)?;
-                Some((glob, normalize_properties(body)))
-            })
-            .collect();
-        Self { is_root, sections }
+        let entries = parse_ini(content).unwrap_or_default();
+        let mut head = vec![];
+        let mut sections = vec![];
+        for (name, entry) in entries {
+            match entry {
+                Entry::Text(value) => head.push((name, value)),
+                Entry::Section(body) => sections.extend(
+                    section_glob(folder, &name).map(|glob| (glob, normalize_properties(&body))),
+                ),
+            }
+        }
+        Self { is_root: normalize_properties(&head).get("root").is_some_and(is_truthy), sections }
     }
 }
 
-type Section = (Option<String>, Vec<(String, String)>);
+type Body = Vec<(String, String)>;
 
-/// @returns The part in front of the first section, then each section. `None` if a line is broken.
-fn parse_ini(content: &str) -> Option<Vec<Section>> {
-    let mut sections: Vec<Section> = vec![(None, vec![])];
-    let mut current = 0;
+/// What a name at the top of an `.editorconfig` stands for.
+#[derive(Debug)]
+enum Entry {
+    /// The value of a key in front of the first section.
+    Text(String),
+    Section(Body),
+}
+
+/// @returns `None` if a line is broken.
+fn parse_ini(content: &str) -> Option<Vec<(String, Entry)>> {
+    let mut entries: Vec<(String, Entry)> = vec![];
+    let mut section = None;
     for line in content.split(['\n', '\r']) {
-        let line = line.trim();
+        let line = js_trim(line);
         if line.is_empty() || line.starts_with(['#', ';']) {
             continue;
         }
         if let Some(name) = line.strip_prefix('[') {
             let name = name.strip_suffix(']')?;
             // A section that comes twice adds to the first one, at its place
-            let known = sections.iter().position(|(known, _)| known.as_deref() == Some(name));
-            current = known.unwrap_or(sections.len());
-            if known.is_none() {
-                sections.push((Some(name.to_string()), vec![]));
+            let is_known = |(known, entry): &(String, Entry)| {
+                known == name && matches!(entry, Entry::Section(_))
+            };
+            if !entries.iter().any(is_known) {
+                set(&mut entries, name.to_string(), Entry::Section(vec![]));
             }
+            section = entries.iter().position(is_known);
             continue;
         }
         let (key, value) = line.split_once('=')?;
-        let (key, value) = (key.trim(), value.trim().to_string());
-        let body = &mut sections[current].1;
+        let (key, value) = (js_trim(key).to_string(), js_trim(value).to_string());
         // The same key keeps its first place, which counts beside one in another casing
-        match body.iter_mut().find(|(known, _)| known == key) {
-            Some((_, known)) => *known = value,
-            None => body.push((key.to_string(), value)),
+        match section.map(|at| &mut entries[at].1) {
+            Some(Entry::Section(body)) => set(body, key, value),
+            _ => set(&mut entries, key, Entry::Text(value)),
         }
     }
-    Some(sections)
+    Some(entries)
+}
+
+/// Sets a key at its place, or adds it.
+fn set<T>(entries: &mut Vec<(String, T)>, key: String, value: T) {
+    match entries.iter_mut().find(|(known, _)| *known == key) {
+        Some((_, known)) => *known = value,
+        None => entries.push((key, value)),
+    }
 }
 
 /// `normalizeProps(options)`
@@ -566,8 +612,7 @@ fn normalize_properties(body: &[(String, String)]) -> Options {
 
 /// `buildSectionGlob(pathPrefix, name)`
 fn section_glob(folder: &str, name: &str) -> Option<Minimatch> {
-    let is_parent = |part: &str| part.chars().filter(|char| *char != '\\').eq("..".chars());
-    if name.is_empty() || name.split('/').any(is_parent) {
+    if name.is_empty() || name.split('/').any(|part| part == "..") {
         return None;
     }
     let glob = match name.find('/') {
@@ -577,14 +622,14 @@ fn section_glob(folder: &str, name: &str) -> Option<Minimatch> {
     };
     let glob = glob.cow_replace(r"\\", r"\\\\").cow_replace("**", "{*,**/**/**}").into_owned();
     let mut prefix = String::with_capacity(folder.len());
-    for (index, char) in folder.chars().enumerate() {
-        if matches!(char, '?' | '*' | '(' | ')' | '[' | ']') || (index == 0 && char == '#') {
+    for char in folder.chars() {
+        if matches!(char, '?' | '*' | '(' | ')' | '[' | ']') {
             prefix.extend(['[', char, ']']);
         } else {
             prefix.push(char);
         }
     }
-    let options = GlobOptions { dot: true, match_base: true, ..GlobOptions::default() };
+    let options = GlobOptions { dot: true, ..GlobOptions::default() };
     Some(Minimatch::version_11(&format!("{prefix}/{glob}"), options))
 }
 
@@ -622,8 +667,7 @@ fn editor_config_to_prettier(mut found: Options) -> Options {
         set("tabWidth", width.clone());
     }
     if found.get("max_line_length").is_some_and(|value| value == "off") {
-        // Stands for `Infinity`, which JSON does not have
-        set("printWidth", u32::MAX.into());
+        set("printWidth", INFINITY.into());
     } else if let Some(width) = positive("max_line_length") {
         set("printWidth", width.clone());
     }
@@ -644,6 +688,11 @@ mod test {
     use serde::Deserialize;
 
     use super::*;
+
+    #[test]
+    fn test() {
+        crate::eslint_parity::port_cases::test("prettier_config");
+    }
 
     #[derive(Deserialize)]
     struct Case {

@@ -106,7 +106,7 @@ Look for a helper before you write one. The first lines of each file in `utils/`
 - `typescript` has `src/util/` of `@typescript-eslint/eslint-plugin`, and `member_names` its names of members.
 - `typescript_extends`, `magic_numbers`, `restricted_imports` and others have the check of a core rule that `eslint/<rule>` and `typescript/<rule>` both call.
 - `rule_options`, `minimatch`, `node_path` and `collation` (`localeCompare`) are for options, paths and sorting.
-- `text_diff` (`prettier-linter-helpers`), `prettier_config` and `prettier_format` are for `prettier/prettier`.
+- `text_diff` (`prettier-linter-helpers`), `prettier_config`, `picomatch` (the globs of its `overrides`) and `prettier_format` are for `prettier/prettier`.
 
 Put a helper into the file of its topic, or into `utils/<plugin>.rs`, once two rules need it. If upstream has the rule already, leave that one alone and add yours under the same name. `options.eslintParity` then prefers yours.
 
@@ -150,7 +150,7 @@ The rules of `eslint-plugin-react-hooks` in `rules/react/` that report errors of
 
 ## Ports of libraries
 
-`utils/` ports `code_path`, `collation`, `ecma_regex`, `esquery`, `js_text`, `minimatch`, `natural_compare`, `node_ignore`, `reference_tracker`, `regexpp`, `scope_manager` and `static_value` from libraries, or from parts of JavaScript. The cases of rules reach only a part of such a file, so it has cases of its own in `cases/utils/<port>.jsonl`, with the answers of the library.
+`utils/` ports `code_path`, `collation`, `ecma_regex`, `esquery`, `js_text`, `minimatch`, `natural_compare`, `node_ignore`, `picomatch`, `prettier_config`, `prettier_format`, `reference_tracker`, `regexpp`, `scope_manager`, `static_value` and `text_diff` from libraries, or from parts of JavaScript. The cases of rules reach only a part of such a file, so it has cases of its own in `cases/utils/<port>.jsonl`, with the answers of the library.
 
 - `tasks/eslint_parity/library-ports/<port>.mjs` makes inputs and asks the library. `port_cases/<port>.rs` says the same about the port, in the same words.
 - After a change to a port: `cargo build -p eslint_parity && node tasks/eslint_parity/library-ports.mjs <port> --seed 2`.

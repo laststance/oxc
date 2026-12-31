@@ -124,10 +124,8 @@ impl Rule for Prettier {
         let source = text.strip_prefix('\u{feff}').unwrap_or(text);
         let start = text.len() - source.len();
         match format(source, *ctx.source_type(), &settings) {
-            Ok(Some(formatted)) if formatted != source => {
-                report_differences(source, &formatted, start, ctx);
-            }
-            Ok(_) => {}
+            Ok(Some(formatted)) => report_differences(source, &formatted, start, ctx),
+            Ok(None) => {}
             Err(error) => {
                 let span = error.labels.first().map_or(Span::empty(0), LabeledSpan::span);
                 let start = u32::try_from(start).unwrap_or(0);

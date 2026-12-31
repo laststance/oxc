@@ -102,7 +102,7 @@ impl ImportSettings {
         created
     }
 
-    fn read(settings: &Map<String, Value>, cwd: &str, original: Original) -> Self {
+    pub fn read(settings: &Map<String, Value>, cwd: &str, original: Original) -> Self {
         let get = |name: &str| settings.get(&format!("{}/{name}", original.settings_prefix()));
         let case = case_settings(settings);
         let mut extensions = strings(get("extensions"))

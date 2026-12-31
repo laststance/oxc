@@ -499,7 +499,7 @@ pub fn has_deprecation(text: &str, docstyle: &[String]) -> bool {
         || (docstyle.iter().any(|style| style == "tomdoc") && text.contains("Deprecated:"))
 }
 
-impl<'p, 'a> ParsedModule<'p, 'a> {
+impl<'p> ParsedModule<'p, '_> {
     /// The tree of the statements that `broken_module.rs` keeps, with the text of the file.
     pub fn of_broken(&self, text: &'p str) -> Self {
         Self { text, is_broken: true, ..*self }

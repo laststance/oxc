@@ -8,6 +8,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 2:21-4:10 Function component is not a function declaration
 2:9-4:10 Function component is not a function expression
 2:21-4:10 Function component is not a function declaration
+1:1-1:30 Function component is not an arrow function
 2:9-4:10 Function component is not a function expression
 2:21-4:10 Function component is not a function declaration
 2:26-4:10 Function component is not an arrow function
