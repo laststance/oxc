@@ -2,6 +2,7 @@
 //!
 //! Function names follow the original, so a rule reads the same in both languages.
 
+use oxc_ecmascript::StringToNumber;
 use oxc_syntax::number::ToJsString;
 use oxc_type_aware::{
     ast::{
@@ -69,10 +70,9 @@ pub fn is_true_literal_type(checker: &Checker, ty: P<Type>) -> bool {
     is_boolean_literal_type(ty) && !is_false_literal_type(checker, ty)
 }
 
-pub fn is_false_literal_type(checker: &Checker, ty: P<Type>) -> bool {
+pub fn is_false_literal_type(_checker: &Checker, ty: P<Type>) -> bool {
     is_boolean_literal_type(ty)
-        && (ty == checker.get_false_type()
-            || matches!(ty.as_literal_type().value(), Some(LiteralValue::Boolean(false))))
+        && matches!(ty.as_literal_type().value(), Some(LiteralValue::Boolean(false)))
 }
 
 /// `type.getCallSignatures()`.
@@ -230,13 +230,9 @@ pub fn is_literal(ty: P<Type>) -> bool {
     )
 }
 
-/// `/^(?:[1-9]\d*|0)$/`, without the round trip through a number that TypeScript also does.
+/// `String(+name) === name`, which also holds for `NaN` and `-1.5`.
 pub fn is_numeric_property_name(name: &str) -> bool {
-    name.parse::<f64>().is_ok_and(|number| {
-        // JavaScript writes whole numbers without a fraction
-        number.fract() == 0.0 && number.abs() < 1e21 && format!("{number:.0}") == name
-            || number.to_string() == name
-    })
+    name.string_to_number().to_js_string() == name
 }
 
 /// Whether writing `name` on a value of this type is an error.
@@ -289,7 +285,8 @@ fn is_readonly_property_intersection(
         {
             return is_readonly;
         }
-        // The checker knows modifiers from mapped types and tuples too
+        // The checker knows modifiers from mapped types and tuples too. The declaration still counts after a
+        // spread, as in `{ ...({ a: 1 } as const) }`, where the checker drops the modifier
         checker.is_readonly_symbol_exported(property)
             || is_symbol_flag_set(property, SymbolFlags::ValueModule)
             || symbol_has_readonly_declaration(checker, program, property)
@@ -298,9 +295,6 @@ fn is_readonly_property_intersection(
 
 /// What `readonly` or `-readonly` in `{ readonly [K in keyof T]: T[K] }` says about every property.
 fn is_readonly_by_mapped_type(ty: P<Type>) -> Option<bool> {
-    if !is_object_type(ty) || !is_object_flag_set(ty, ObjectFlags::Mapped) {
-        return None;
-    }
     let declaration = ty.symbol()?.declarations().first()?;
     if declaration.kind() != Kind::MappedType {
         return None;
@@ -314,14 +308,16 @@ fn is_readonly_by_mapped_type(ty: P<Type>) -> Option<bool> {
 /// For an argument, the original does not look at the parameter. It takes one property of its type, by
 /// the index of the argument. In `useState({ name: '' })` the type is `S | (() => S)`, and a function has
 /// a `name` that is `readonly`. So every property of that object counts as `readonly`.
-fn is_in_const_context(checker: &mut Checker, program: &Program, node: P<Node>) -> bool {
-    let mut current = node;
+///
+/// @param `property` - Its declaration. A value without properties, such as `-1`, never gets here.
+fn is_in_const_context(checker: &mut Checker, program: &Program, property: P<Node>) -> bool {
+    let mut current = property;
     while let Some(parent) = current.parent() {
         current = match parent.kind() {
             Kind::ArrayLiteralExpression
             | Kind::ObjectLiteralExpression
             | Kind::ParenthesizedExpression
-            | Kind::TemplateExpression => parent,
+            | Kind::PropertyAssignment => parent,
             Kind::AsExpression | Kind::TypeAssertionExpression => {
                 return is_const_assertion(parent);
             }
@@ -354,23 +350,6 @@ fn is_in_const_context(checker: &mut Checker, program: &Program, node: P<Node>) 
                     .filter(is_transient)
                     .is_some_and(|it| it.check_flags().intersects(CheckFlags::Readonly));
             }
-            Kind::PrefixUnaryExpression
-                if current.kind() == Kind::NumericLiteral
-                    && matches!(
-                        parent.as_prefix_unary_expression().operator,
-                        Kind::MinusToken | Kind::PlusToken
-                    ) =>
-            {
-                parent
-            }
-            Kind::PropertyAssignment if parent.initializer() == Some(current) => {
-                let Some(object) = parent.parent() else { return false };
-                object
-            }
-            Kind::ShorthandPropertyAssignment => {
-                let Some(object) = parent.parent() else { return false };
-                object
-            }
             _ => return false,
         };
     }
@@ -382,19 +361,16 @@ fn symbol_has_readonly_declaration(
     program: &Program,
     symbol: P<Symbol>,
 ) -> bool {
-    symbol.flags() & SymbolFlags::Accessor == SymbolFlags::GetAccessor
-        || symbol.declarations().iter().any(|declaration| {
-            declaration.modifier_flags().intersects(ModifierFlags::Readonly)
-                || declaration.kind() == Kind::EnumMember
-                || declaration.kind() == Kind::VariableDeclaration
-                    && declaration
-                        .parent()
-                        .is_some_and(|list| list.flags().intersects(NodeFlags::Const))
-                || matches!(
-                    declaration.kind(),
-                    Kind::PropertyAssignment | Kind::ShorthandPropertyAssignment
-                ) && is_in_const_context(checker, program, *declaration)
-        })
+    symbol.declarations().iter().any(|declaration| match declaration.kind() {
+        Kind::EnumMember => true,
+        Kind::VariableDeclaration => {
+            declaration.parent().is_some_and(|list| list.flags().intersects(NodeFlags::Const))
+        }
+        Kind::PropertyAssignment | Kind::ShorthandPropertyAssignment => {
+            is_in_const_context(checker, program, *declaration)
+        }
+        _ => declaration.modifier_flags().intersects(ModifierFlags::Readonly),
+    })
 }
 
 /// `type.value.toString()` of a string or number literal.

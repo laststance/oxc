@@ -79,7 +79,7 @@ impl Rule for NoUnusedProps {
                 checker.get_properties_of_type(ty)
             };
             let mut keys = UsedKeys { ctx, keys: FxHashSet::default() };
-            // The original does not follow a parameter with the name `this`
+            // `this.name` is no use of a `this` parameter for the original
             let is_complete = matches!(parameter, Param::This(_))
                 || parameter.pattern().is_some_and(|pattern| keys.add_pattern(pattern));
             for property in properties {
@@ -171,7 +171,9 @@ impl<'a> UsedKeys<'_, 'a> {
         };
         let key = match around {
             AstKind::StaticMemberExpression(it) => Some(it.property.name.to_string()),
+            // The value is no key in `a[props]` either
             AstKind::ComputedMemberExpression(it) => static_key(&it.expression),
+            // `var props = other` also writes to the parameter
             AstKind::VariableDeclarator(it) if it.init.as_ref().is_some_and(is_value) => {
                 return self.add_pattern(&it.id);
             }

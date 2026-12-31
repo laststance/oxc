@@ -6,6 +6,8 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:42-1:47 Prop `hello` is declared but never used
 1:12-1:13 Prop `a` is declared but never used
 3:3-3:8 Prop `hello` is declared but never used
+1:16-1:17 Prop `a` is declared but never used
+1:22-1:23 Prop `b` is declared but never used
 1:42-1:47 Prop `hello` is declared but never used
 3:3-3:8 Prop `hello` is declared but never used
 3:3-3:6 Prop `abc` is declared but never used
@@ -21,6 +23,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:42-1:47 Prop `hello` is declared but never used
 1:42-1:47 Prop `hello` is declared but never used
 1:29-1:32 Prop `foo` is declared but never used
+1:22-1:23 Prop `b` is declared but never used
 3:3-3:6 Prop `abc` is declared but never used
 8:3-8:8 Prop `hello` is declared but never used
 3:3-3:8 Prop `hello` is declared but never used
@@ -29,6 +32,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 5:3-5:10 Prop `onClick` is declared but never used
 3:3-3:8 Prop `hello` is declared but never used
 3:3-3:6 Prop `foo` is declared but never used
+1:22-1:23 Prop `b` is declared but never used
 5:3-5:10 Prop `onClick` is declared but never used
 1:12-1:13 Prop `a` is declared but never used
 3:3-3:8 Prop `hello` is declared but never used

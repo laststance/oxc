@@ -185,13 +185,14 @@ impl PromiseFunctionAsync {
         let is_any_enough = function.return_type().is_none();
         let is_promise = returned
             .iter()
-            .all(|ty| contains_all_types_by_name(&mut checker, *ty, true, &names, is_any_enough));
+            .all(|ty| contains_all_types_by_name(&mut checker, *ty, &names, is_any_enough));
         is_promise.then(|| {
             Some(returned.iter().any(|ty| {
                 ty.is_union()
-                    && !ty.types().iter().all(|part| {
-                        contains_all_types_by_name(&mut checker, *part, true, &names, false)
-                    })
+                    && !ty
+                        .types()
+                        .iter()
+                        .all(|part| contains_all_types_by_name(&mut checker, *part, &names, false))
             }))
         })
     }
