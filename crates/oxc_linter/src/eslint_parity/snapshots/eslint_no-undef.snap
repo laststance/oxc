@@ -8,6 +8,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:2-1:5 'obj' is not defined.
 1:9-1:12 'obj' is not defined.
 1:31-1:32 'a' is not defined.
+1:19-1:20 'a' is not defined.
 1:16-1:17 'b' is not defined.
 1:36-1:37 'a' is not defined.
 1:2-1:5 'Foo' is not defined.

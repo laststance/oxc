@@ -2,6 +2,7 @@
 source: crates/oxc_linter/src/eslint_parity/tests.rs
 ---
 1:23-1:28 'Array' is already defined as a built-in global variable.
+1:17-1:18 'a' is already defined by a variable declaration.
 1:10-1:11 'b' is already defined by a variable declaration.
 4:1-4:6 'Array' is already defined as a built-in global variable.
 1:16-1:21 'Array' is already defined as a built-in global variable.
@@ -14,8 +15,10 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:17-1:18 'a' is already defined.
 1:13-1:14 'a' is already defined.
 1:19-1:20 'a' is already defined.
+1:11-1:12 'a' is already defined by a variable declaration.
 1:13-1:14 'a' is already defined.
 2:11-2:16 'Array' is already defined as a built-in global variable.
+1:11-1:12 'a' is already defined by a variable declaration.
 1:11-1:12 'a' is already defined by a variable declaration.
 1:26-1:27 'a' is already defined.
 1:5-1:8 'top' is already defined as a built-in global variable.
@@ -48,6 +51,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:23-1:33 'globalThis' is already defined as a built-in global variable.
 1:5-1:11 'Object' is already defined as a built-in global variable.
 1:21-1:22 'a' is already defined.
+1:18-1:19 'a' is already defined by a variable declaration.
 1:16-1:17 'a' is already defined.
 1:5-1:8 'top' is already defined as a built-in global variable.
 1:17-1:22 'Array' is already defined as a built-in global variable.
