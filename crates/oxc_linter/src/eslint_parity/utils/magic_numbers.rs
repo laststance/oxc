@@ -94,10 +94,22 @@ pub fn outside_unions<'c, 'a>(node: NodeId, ctx: &'c LintContext<'a>) -> &'c Ast
     parent
 }
 
+/// Whether a number is the default of a rest parameter, `f(...a = 1)`. It does not compile, and
+/// typescript-estree drops it. `[...a = 1]` keeps its default there.
+pub fn is_rest_parameter_default(node: &AstNode, ctx: &LintContext) -> bool {
+    let mut around = ctx.nodes().ancestor_kinds(node.id());
+    matches!(around.next(), Some(AstKind::AssignmentPattern(_)))
+        && matches!(around.next(), Some(AstKind::BindingRestElement(_)))
+        && matches!(around.next(), Some(AstKind::FormalParameterRest(_)))
+}
+
 /// `no-magic-numbers`: reports a number that has no name.
 ///
 /// @param `node` - A `NumericLiteral` or `BigIntLiteral`.
 pub fn check_magic_number(node: &AstNode, options: &MagicNumberOptions, ctx: &LintContext) {
+    if is_rest_parameter_default(node, ctx) {
+        return;
+    }
     let mut full = node;
     let mut parent = estree_nodes::parent(node.id(), ctx);
     let mut sign = "";
