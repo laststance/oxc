@@ -37,10 +37,13 @@ const target = options.path ? { name: basename(options.path), path: resolve(opti
 if (!target) throw new Error(`no target ${options.target}, run clone-targets.mjs`);
 const withTypes = options.rules === "types";
 
+/** Prettier loads the plugins that a project names in its config. Those are JavaScript and not in this folder. */
+const LEFT_OUT = ["prettier"];
+
 /** Rules that report the same on every recorded case, and read types or not as `--rules` says. */
 async function rulesOf(name) {
   const { rules, plugin } = await loadRules(name);
-  const isEqual = (rule) => ["pass", "documented"].includes(results[name]?.[rule]?.state);
+  const isEqual = (rule) => !LEFT_OUT.includes(rule) && ["pass", "documented"].includes(results[name]?.[rule]?.state);
   const equal = Object.keys(rules).filter((rule) => isEqual(rule) && needsTypes(originals[name].plugin, rule) === withTypes);
   if (options.rules !== "recommended") return equal;
   const configs = [plugin?.configs?.["flat/recommended"], plugin?.configs?.flat?.recommended, plugin?.configs?.recommended].find(Boolean);
@@ -80,6 +83,10 @@ spawnSync("git", ["init", "-q", place]);
 const enabled = [];
 for (const name of Object.keys(originals)) enabled.push({ name, plugin: originals[name].plugin, rules: await rulesOf(name) });
 
+/** ESLint refuses a config that turns on these rules without an option. */
+const REQUIRED_OPTIONS = { "import/enforce-node-protocol-usage": ["always"] };
+const severityOf = (plugin, rule) => ["error", ...(REQUIRED_OPTIONS[`${plugin}/${rule}`] ?? [])];
+
 /** Writes one config for each linter with the same rules. */
 function writeConfigs() {
   writeFileSync(join(place, "oxlintrc.json"), JSON.stringify({
@@ -87,19 +94,19 @@ function writeConfigs() {
   // Without this, the rules that Oxlint turns on by itself run as well
   categories: { correctness: "off" },
   options: { eslintParity: true, ...(withTypes && { typeAware: true }) },
-  rules: Object.fromEntries(enabled.flatMap(({ plugin, rules }) => rules.map((rule) => [`${PLUGIN_NAMES[plugin] ?? plugin}/${rule}`, "error"]))),
+  rules: Object.fromEntries(enabled.flatMap(({ plugin, rules }) => rules.map((rule) => [`${PLUGIN_NAMES[plugin] ?? plugin}/${rule}`, severityOf(plugin, rule)]))),
 }));
 
 writeFileSync(join(place, "eslint.config.mjs"), `
 import { loadRules } from ${JSON.stringify(join(ROOT, "original-rules.mjs"))};
 import * as typescriptParser from ${JSON.stringify(join(ROOT, "node_modules/@typescript-eslint/parser/dist/index.js"))};
-const enabled = ${JSON.stringify(enabled.map(({ name, rules }) => ({ name, prefix: prefixOf(name), rules })))};
+const enabled = ${JSON.stringify(enabled.map(({ name, plugin, rules }) => ({ name, prefix: prefixOf(name), rules: rules.map((rule) => [rule, severityOf(plugin, rule)]) })))};
 const plugins = {};
 const rules = {};
 for (const { name, prefix, rules: on } of enabled) {
   if (on.length === 0) continue;
   if (name !== "eslint") plugins[prefix] = { rules: (await loadRules(name)).plugin.rules };
-  for (const rule of on) rules[name === "eslint" ? rule : \`\${prefix}/\${rule}\`] = "error";
+  for (const [rule, severity] of on) rules[name === "eslint" ? rule : \`\${prefix}/\${rule}\`] = severity;
 }
 export default [
   { files: ["**/*.{js,mjs,cjs,jsx,ts,mts,cts,tsx}"], plugins, rules, linterOptions: { reportUnusedDisableDirectives: "off" }, languageOptions: { parserOptions: { ecmaFeatures: { jsx: true } } } },
@@ -139,7 +146,8 @@ function run([command, args]) {
   const seconds = (performance.now() - start) / 1000;
   const work = /Found (\d+) warnings? and (\d+) errors?|reports (\d+) in/.exec(stdout);
   if (status > 1 || !work) {
-    const [, rule] = /^Rule: "(.+)"$/m.exec(stdout + stderr) ?? [];
+    const [, throwing, notLoading] = /^Rule: "(.+)"$|Error while loading rule '(.+?)'/m.exec(stdout + stderr) ?? [];
+    const rule = throwing ?? notLoading;
     throw Object.assign(new Error(`the linter failed: ${stdout.slice(-2000)}${stderr.slice(-2000)}`), { rule });
   }
   const megabytes = (Number(TIME.peak.exec(stderr)?.[1]) * TIME.unit) / 2 ** 20;
@@ -166,6 +174,7 @@ for (let finished = !options.linters.includes("eslint"); !finished; ) {
     writeConfigs();
   }
 }
+console.log(`never measured: ${LEFT_OUT.map((rule) => `prettier/${rule}`).join(", ")}`);
 if (throwing.length > 0) console.log(`left out, because the original throws: ${throwing.join(", ")}`);
 const count = enabled.reduce((sum, { rules }) => sum + rules.length, 0);
 if (withTypes && options.linters.includes("eslint")) {
