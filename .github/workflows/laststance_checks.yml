@@ -51,6 +51,8 @@ jobs:
         run: |
           cargo lintgen
           git diff --exit-code
+      - name: The scripts that follow upstream and release
+        run: node --test 'npm/laststance-oxlint/*.test.mjs'
 
   # Everything after this reads the recorded results, so they are made once
   results-of-originals:
