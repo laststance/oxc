@@ -4,6 +4,9 @@
  * `node pick-rules.mjs [--base <commit>] [--most 60 --seed 1] [--shards 20]`. With a base commit it
  * picks the rules that changed since then, and those that use a changed helper. `--most` takes a
  * random part of a longer list, so a push stays cheap. Without a base it picks every rule.
+ *
+ * Rules in `neverEqual` of `originals.json` stay out: they format code with `oxc_formatter`, which differs from
+ * Prettier on purpose, so every run would find a program that differs.
  */
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";

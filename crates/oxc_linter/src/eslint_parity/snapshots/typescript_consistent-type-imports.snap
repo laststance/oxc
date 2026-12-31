@@ -35,6 +35,8 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 2:1-2:45 Use an `import` instead of an `import type`.
 2:1-2:34 Imports "A", "C" and "D" are only used as type.
 2:1-2:23 All imports in the declaration are only used as types. Use `import type`.
+2:1-2:55 Imports "React" and "useEffect" are only used as type.
+8:1-8:27 All imports in the declaration are only used as types. Use `import type`.
 2:1-2:23 All imports in the declaration are only used as types. Use `import type`.
 2:1-2:23 All imports in the declaration are only used as types. Use `import type`.
 2:1-2:34 Use an `import` instead of an `import type`.
@@ -256,6 +258,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 3:13-3:14 Imports "E" are only used as type.
 2:1-2:31 Imports "A" and "C" are only used as type.
 2:10-2:27 `import()` type annotations are forbidden.
+2:1-2:27 All imports in the declaration are only used as types. Use `import type`.
 2:30-2:39 Imports "useEffect" are only used as type.
 2:1-6:14 Imports "A" and "C" are only used as type.
 3:10-3:13 Imports "Foo" are only used as type.
