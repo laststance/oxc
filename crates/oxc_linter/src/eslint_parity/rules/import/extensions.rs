@@ -318,7 +318,7 @@ impl ExtensionsRule {
         if let Some(real) = resolved.path()
             && extension.is_empty()
             && !(is_declaration
-                && ["js", "jsx", "mjs", "cjs"].iter().any(|it| has_runtime_file(real, it, imports)))
+                && ["js", "jsx", "mjs", "cjs"].iter().any(|it| has_runtime_file(real, it)))
         {
             return;
         }
@@ -351,7 +351,7 @@ impl ExtensionsRule {
                 let with_it = imports.resolve(&longer);
                 let Some(found) = with_it.path() else { return false };
                 match resolved.path() {
-                    Some(real) => found == real && has_runtime_file(real, candidate, imports),
+                    Some(real) => found == real && has_runtime_file(real, candidate),
                     None => {
                         basename(found).ends_with(&format!(".{candidate}"))
                             || is_other_extension(&longer, found)
@@ -494,12 +494,12 @@ fn stem<'p>(path: &'p str, extension: &str) -> &'p str {
 }
 
 /// Whether a file with the extension stands next to a `.d.ts` file.
-fn has_runtime_file(real: &str, extension: &str, imports: &ImportContext) -> bool {
+fn has_runtime_file(real: &str, extension: &str) -> bool {
     let Some(stem) = [".d.ts", ".d.cts", ".d.mts"].iter().find_map(|it| real.strip_suffix(it))
     else {
         return true;
     };
-    imports.settings.exists(&format!("{stem}.{extension}"))
+    std::fs::exists(format!("{stem}.{extension}")).unwrap_or(false)
 }
 
 fn append(path: &str, extension: &str) -> String {

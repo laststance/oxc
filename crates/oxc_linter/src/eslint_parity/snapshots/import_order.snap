@@ -204,6 +204,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 4:15-4:46 `../foo.js` type import should occur before type import of `fs`
 5:15-5:45 `./bar.js` type import should occur before type import of `fs`
 6:15-6:39 `./` type import should occur before type import of `fs`
+1:19-1:20 `a` import should occur before import of `undefined`
 3:9-3:29 `fs` import should occur before import of `async`
 2:18-2:31 There should be no empty lines between this single-line import and the single-line import that follows it
 4:20-4:35 There should be no empty lines between this single-line import and the single-line import that follows it
@@ -226,12 +227,14 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 6:15-6:35 `bar` import should occur before import of `Bar`
 3:23-3:39 `async` import should occur before import of `./sibling`
 4:20-4:33 `fs` import should occur before import of `./sibling`
+2:1-2:30 `own-one/lib/a` import should occur before import of `./lib/a`
 2:18-2:31 `fs` import should occur after import of `../foo/bar`
 6:15-6:39 There should be no empty line between import groups
 1:1-1:19 There should be no empty lines between this single-line import and the single-line import that follows it
 3:1-3:19 There should be at least one empty line between import groups
 5:1-5:21 `fs` import should occur before import of `b`
 8:9-8:54 `-/components/Export` import should occur before import of `$/components/Import`
+2:1-2:30 `own-one/lib/a` import should occur before import of `./lib/a`
 2:20-2:33 `fs` import should occur after import of `../foo/bar`
 2:33-2:38 `apply` import should occur before import of `compose`
 4:11-4:24 `fs` import should occur before import of `async`
@@ -248,12 +251,14 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:146-1:165 `#h` import should occur after import of `c/n`
 1:166-1:186 There should be at least one empty line between import groups
 1:166-1:186 `@/i` import should occur after import of `c/n`
+1:25-1:29 `a as b` export should occur before export of `a as c`
 3:15-3:41 There should be at least one empty line between import groups
 4:15-4:46 There should be at least one empty line between import groups
 5:15-5:45 There should be at least one empty line between import groups
 2:9-2:33 There should be at least one empty line between import groups
 3:15-3:35 `Bar` import should occur before import of `bar`
 9:15-9:44 `Bar` type import should occur before type import of `foo`
+2:1-2:30 `own-one/lib/a` import should occur before import of `./lib/a`
 2:15-2:35 There should be no empty lines between this single-line import and the single-line import that follows it
 60:15-60:50 There should be no empty lines between this single-line import and the single-line import that follows it
 76:15-76:49 There should be no empty lines between this single-line import and the single-line import that follows it
@@ -291,6 +296,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 5:18-5:19 `Z` export should occur after export of `Y`
 4:20-4:35 There should be at least one empty line between import groups
 5:23-5:39 There should be at least one empty line between import groups
+2:1-2:11 `a` import should occur before import of `b`
 5:1-5:21 `fs` import should occur before import of `b`
 4:45-4:60 There should be at least one empty line between import groups
 5:27-5:43 There should be at least one empty line between import groups
@@ -309,6 +315,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 5:1-5:21 There should be no empty line within import group
 2:21-2:34 `./` import should occur after import of `bar`
 2:29-2:35 `Z` type export should occur before export of `A`
+1:24-1:45 `a` export should occur before export of `b`
 3:9-3:29 `Bar` import should occur before import of `foo`
 3:15-3:39 There should be at least one empty line between import groups
 4:15-4:43 There should be at least one empty line between import groups
@@ -344,6 +351,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 3:18-3:31 `fs` import should occur before import of `async`
 4:9-4:40 `./helper` import should occur after import of `async`
 3:18-3:31 `fs` import should occur before import of `./foo`
+2:1-2:24 `find-up` import should occur before import of `./bar`
 1:42-1:60 `c` import should occur before import of `./b`
 1:61-1:82 `../d` import should occur before import of `./b`
 1:146-1:165 `#h` import should occur before import of `f`
@@ -400,6 +408,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 4:18-4:31 `fs` import should occur before import of `async`
 3:18-3:31 `fs` import should occur before import of `./foo`
 3:11-3:43 `./blah` import should occur before import of `console.log`
+2:1-2:30 `own-one/lib/a` import should occur before import of `./lib/a`
 4:45-4:60 There should be at least one empty line between import groups
 5:27-5:43 There should be at least one empty line between import groups
 6:32-6:49 There should be at least one empty line between this import and the multi-line import that follows it

@@ -314,7 +314,7 @@ fn read_exception(pattern: &str, base: &str, original: Original) -> Exception {
     let path = pattern.trim_start_matches('!');
     let options = GlobOptions { dot: true, ..GlobOptions::default() };
     let globs = [path.to_string(), resolve(base, path)];
-    let is_negated = (pattern.len() - path.len()) % 2 == 1;
+    let is_negated = pattern.chars().take_while(|char| *char == '!').count() % 2 == 1;
     (globs.map(|glob| original.glob(&glob, options)).to_vec(), is_negated)
 }
 

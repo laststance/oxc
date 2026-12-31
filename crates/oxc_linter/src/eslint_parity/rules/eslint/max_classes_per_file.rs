@@ -76,9 +76,7 @@ impl Rule for MaxClassesPerFile {
     fn run_once(&self, ctx: &LintContext) {
         let (ignore_expressions, max) = match &*self.0 {
             Config::Max(max) => (false, *max),
-            Config::Options(options) => {
-                (options.ignore_expressions, options.max.filter(|max| *max > 0).unwrap_or(1))
-            }
+            Config::Options(options) => (options.ignore_expressions, options.max.unwrap_or(1)),
         };
         let count = ctx
             .nodes()

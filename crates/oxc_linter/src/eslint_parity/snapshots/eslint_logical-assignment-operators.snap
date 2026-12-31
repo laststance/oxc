@@ -277,6 +277,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:1-1:13 Logical expression can be replaced with an assignment (||=).
 1:1-1:18 Unexpected logical operator assignment (||=) shorthand.
 1:1-1:38 'if' statement can be replaced with a logical operator assignment with operator ??=.
+1:16-1:30 'if' statement can be replaced with a logical operator assignment with operator ||=.
 1:5-1:15 Assignment (=) can be replaced with operator assignment (||=).
 1:1-1:13 Unexpected logical operator assignment (??=) shorthand.
 1:1-1:8 Unexpected logical operator assignment (&&=) shorthand.

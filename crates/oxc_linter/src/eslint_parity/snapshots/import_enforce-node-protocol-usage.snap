@@ -34,4 +34,5 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:8-1:21 Prefer `buffer` over `node:buffer`.
 1:15-1:37 Prefer `timers/promises` over `node:timers/promises`.
 1:15-1:28 Prefer `buffer` over `node:buffer`.
+1:8-1:12 Prefer `node:fs` over `fs`.
 3:34-3:54 Prefer `child_process` over `node:child_process`.

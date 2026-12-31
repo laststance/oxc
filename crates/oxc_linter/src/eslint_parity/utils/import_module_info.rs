@@ -71,8 +71,6 @@ pub struct ModuleInfo {
     /// Name of the default export in its own file.
     pub default_name: Option<DefaultName>,
     pub surface: Surface,
-    /// Number of exports, which the original only knows for files that its lexer read.
-    pub export_count: Option<usize>,
     pub has_source_default: bool,
     /// Names from `@typedef` and `@callback`, or `None` if there can be more elsewhere.
     jsdoc_types: Option<FxHashSet<String>>,
@@ -285,12 +283,10 @@ impl<'a> Builder<'_, '_, 'a> {
         } else {
             info.surface = surface_of(&module.program.body);
         }
-        info.export_count = is_lexed.then(|| {
-            info.stars.len() + module.program.body.iter().map(count_lexed_exports).sum::<usize>()
-        });
         if is_lexed {
-            // The lexer gives them in the order of the file
+            // The lexer gives them in the order of the file, and names of whole modules last
             info.edges.sort_by_key(|edge| edge.start);
+            info.own.sort_by_cached_key(|_, own| own.namespace.is_some());
         }
         let is_in_package = info.path.split('/').any(|part| part == "node_modules");
         if info.stars.is_empty() && !is_in_package && !module.is_broken {
@@ -513,17 +509,16 @@ impl<'a> Builder<'_, '_, 'a> {
                     ExportDefaultDeclarationKind::ClassDeclaration(it) => it.id.as_ref(),
                     _ => None,
                 };
-                let mut own = match &export.declaration {
-                    _ if let Some(name) = identifier => self.export_of(name),
-                    _ if self.is_lexed => OwnExport::default(),
-                    ExportDefaultDeclarationKind::ClassDeclaration(_) => {
-                        OwnExport { kind: Kind::Both, ..OwnExport::default() }
-                    }
-                    ExportDefaultDeclarationKind::TSInterfaceDeclaration(_) => {
-                        OwnExport { kind: Kind::Type, ..OwnExport::default() }
-                    }
-                    _ => OwnExport::default(),
+                let kind = match &export.declaration {
+                    _ if self.is_lexed => Kind::Value,
+                    ExportDefaultDeclarationKind::ClassDeclaration(_) => Kind::Both,
+                    ExportDefaultDeclarationKind::TSInterfaceDeclaration(_) => Kind::Type,
+                    _ => Kind::Value,
                 };
+                let mut own = identifier.map_or_else(
+                    || OwnExport { kind, ..OwnExport::default() },
+                    |name| self.export_of(name),
+                );
                 own.deprecation = self.deprecation(&[export.span.start]);
                 self.add_own("default", own);
                 if self.info.default_name.is_none() {
@@ -653,7 +648,6 @@ impl<'a> Builder<'_, '_, 'a> {
                 let own = OwnExport {
                     deprecation: self.deprecation(&[start]),
                     kind: if is_type_only { Kind::Type } else { Kind::Value },
-                    is_type_only,
                     ..OwnExport::default()
                 };
                 self.add_own(&import.id.name, own);
@@ -789,6 +783,8 @@ fn default_name(declaration: &ExportDefaultDeclarationKind) -> Option<DefaultNam
     let own = |name: &str| Some(DefaultName { name: name.to_string(), is_variable: false });
     match declaration {
         ExportDefaultDeclarationKind::FunctionDeclaration(function) => {
+            // The original does not look at a function without a body
+            function.body.as_ref()?;
             own(function.id.as_ref()?.name.as_str())
         }
         ExportDefaultDeclarationKind::ClassDeclaration(class) => {
@@ -812,18 +808,6 @@ fn default_name(declaration: &ExportDefaultDeclarationKind) -> Option<DefaultNam
     }
 }
 
-/// Number of exports that the lexer finds in a statement.
-fn count_lexed_exports(statement: &Statement) -> usize {
-    match statement {
-        Statement::ExportDefaultDeclaration(_) => 1,
-        Statement::ExportAllDeclaration(export) => usize::from(export.exported.is_some()),
-        Statement::ExportNamedDeclaration(export) => export.specifiers.len(),
-        Statement::ExportFromDeclaration(export) => export.specifiers.len(),
-        Statement::ExportDeclaration(export) => count_names(&export.declaration),
-        _ => 0,
-    }
-}
-
 fn count_names(declaration: &Declaration) -> usize {
     let Declaration::VariableDeclaration(declaration) = declaration else { return 1 };
     let mut count = 0;
@@ -837,9 +821,8 @@ pub fn surface_of(body: &[Statement]) -> Surface {
     for statement in body {
         let (exports, declarations) = match statement {
             Statement::ExportDeclaration(export) => match &export.declaration {
-                Declaration::TSImportEqualsDeclaration(import) => {
-                    (usize::from(!import.import_kind.is_type()), 0)
-                }
+                // Also with `import type`, which the original does not look at
+                Declaration::TSImportEqualsDeclaration(_) => (1, 0),
                 declaration => {
                     let names = count_names(declaration);
                     // These have `exportKind: "type"`
@@ -1053,7 +1036,7 @@ impl ModuleInfo {
         not_here()
     }
 
-    /// All exported names, each once.
+    /// The names that `export *` takes from the file, each once.
     pub fn names(&self, imports: &ImportContext) -> Vec<String> {
         let mut names = indexmap::IndexSet::new();
         self.collect_names(imports, &mut names, &mut FxHashSet::default());
@@ -1070,9 +1053,8 @@ impl ModuleInfo {
             return;
         }
         // `export *` leaves the default export out
-        let is_first = seen.len() == 1;
         let own = self.own.keys().chain(self.reexports.keys());
-        names.extend(own.filter(|name| is_first || *name != "default").cloned());
+        names.extend(own.filter(|name| *name != "default").cloned());
         for info in self.star_infos(imports).filter_map(|(info, _)| info) {
             info.collect_names(imports, names, seen);
         }
@@ -1118,7 +1100,6 @@ impl ModuleInfo {
             let next = info.find_kind(name, is_type_only || is_star_type_only, imports, seen);
             found = match (found, next) {
                 (KindOf::Nothing, kind) | (kind, KindOf::Nothing) => kind,
-                (a, b) if a == b => a,
                 (a, b) => {
                     // Next to a known kind, an unknown one counts as a value
                     let known = |kind: KindOf| match kind {

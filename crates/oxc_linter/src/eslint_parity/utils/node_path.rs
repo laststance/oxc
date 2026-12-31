@@ -21,7 +21,7 @@ pub static HAS_CASE_SENSITIVE_FILES: LazyLock<bool> = LazyLock::new(|| {
             }
         })
         .collect();
-    changed == program || !fs::exists(changed).unwrap_or(false)
+    !fs::exists(changed).unwrap_or(false)
 });
 
 /// Joins the parts of a path and resolves `.` and `..` in it.

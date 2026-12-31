@@ -22,6 +22,8 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:44-1:46 Blocks are nested too deeply (3). Maximum allowed is 2.
 1:54-1:56 Blocks are nested too deeply (5). Maximum allowed is 4.
 1:43-1:45 Blocks are nested too deeply (3). Maximum allowed is 2.
+1:1-1:5 Blocks are nested too deeply (1). Maximum allowed is 0.
+1:17-1:19 Blocks are nested too deeply (2). Maximum allowed is 0.
 1:16-1:18 Blocks are nested too deeply (1). Maximum allowed is 0.
 1:40-1:45 Blocks are nested too deeply (2). Maximum allowed is 0.
 1:52-1:54 Blocks are nested too deeply (3). Maximum allowed is 0.
@@ -62,6 +64,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:113-1:119 Blocks are nested too deeply (8). Maximum allowed is 3.
 1:135-1:140 Blocks are nested too deeply (9). Maximum allowed is 3.
 1:18-1:20 Blocks are nested too deeply (1). Maximum allowed is 0.
+1:12-1:14 Blocks are nested too deeply (2). Maximum allowed is 1.
 1:16-1:18 Blocks are nested too deeply (1). Maximum allowed is 0.
 1:40-1:45 Blocks are nested too deeply (2). Maximum allowed is 0.
 1:52-1:54 Blocks are nested too deeply (3). Maximum allowed is 0.

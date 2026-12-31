@@ -62,7 +62,6 @@ fn control_characters(pattern: &str, is_unicode: bool) -> Vec<ControlCharacter> 
         u32::from_str_radix(digits, 16).ok()
     };
     let mut found = vec![];
-    let mut class_depth = 0u32;
     let mut at = 0;
     while at < bytes.len() {
         let start = at;
@@ -98,26 +97,13 @@ fn control_characters(pattern: &str, is_unicode: bool) -> Vec<ControlCharacter> 
                         at += 2;
                     }
                 }
-                // Without a letter behind it, `\` stands for itself and `c` comes next
-                Some(b'c') => match bytes.get(at + 2) {
-                    Some(letter) if letter.is_ascii_alphabetic() => at += 3,
-                    Some(b'0'..=b'9' | b'_') if class_depth > 0 && !is_unicode => at += 3,
-                    _ => at += 1,
-                },
-                // Any other escape takes the next character with it
+                // Any other escape takes the next character with it. What `\c` takes is never a control
+                // character
                 Some(_) => at += 1 + pattern[at + 1..].chars().next().map_or(1, char::len_utf8),
                 None => at += 1,
             },
             byte => {
-                // Only the `v` flag nests classes, and nesting only matters for `\c`
-                if byte == b'[' {
-                    class_depth += 1;
-                } else if byte == b']' {
-                    class_depth = class_depth.saturating_sub(1);
-                }
-                if byte < 0x20 {
-                    push(at + 1, u32::from(byte));
-                }
+                push(at + 1, u32::from(byte));
                 at += 1;
             }
         }

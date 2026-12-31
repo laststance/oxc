@@ -571,13 +571,6 @@ pub fn needs_preceding_semicolon(node: Span, ctx: &LintContext<'_>) -> bool {
     !matches!(before.kind(), AstKind::Program(_)) && can_go_on_after(token, before, ctx)
 }
 
-/// Arguments of a call up to the first spread, whose position in the parameter list is known.
-fn arguments_before_spread<'a>(
-    call: &'a CallExpression<'a>,
-) -> impl Iterator<Item = &'a Expression<'a>> {
-    call.arguments.iter().map_while(Argument::as_expression)
-}
-
 /// What a function promises about one of its arguments, for example `asserts x is string`.
 struct Asserted<'a> {
     argument: &'a Expression<'a>,
@@ -589,8 +582,10 @@ fn find_asserted_argument<'a>(
     call: &'a CallExpression<'a>,
     ctx: &LintContext<'a>,
 ) -> Option<Asserted<'a>> {
+    // Only the arguments up to the first spread have a known position in the parameter list
+    let arguments = || call.arguments.iter().map_while(Argument::as_expression);
     // Without arguments the original does not ask for the signature
-    arguments_before_spread(call).next()?;
+    arguments().next()?;
     let types = ctx.types();
     let node = types.ts_node(AstKind::CallExpression(call));
     let mut checker = types.checker();
@@ -601,7 +596,7 @@ fn find_asserted_argument<'a>(
         TypePredicateKind::Identifier => false,
         TypePredicateKind::This | TypePredicateKind::AssertsThis => return None,
     };
-    let argument = arguments_before_spread(call).nth(predicate.parameter_index()?)?;
+    let argument = arguments().nth(predicate.parameter_index()?)?;
     Some(Asserted { argument, asserts, ty: predicate.type_() })
 }
 

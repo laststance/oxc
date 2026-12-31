@@ -13,8 +13,9 @@
 //! last of a run. Most of them are Chinese. The ones outside of the basic plane are missing, so they
 //! come behind all others here. ICU sorts them between the rest by radical and stroke.
 
-use std::{cmp::Ordering, iter::Peekable, str::Chars, sync::LazyLock};
+use std::{borrow::Cow, cmp::Ordering, iter::Peekable, str::Chars, sync::LazyLock};
 
+use icu_normalizer::ComposingNormalizerBorrowed;
 use rustc_hash::FxHashMap;
 
 use oxc_syntax::identifier::is_identifier_part;
@@ -84,11 +85,18 @@ enum Language {
     Other,
 }
 
+/// The text with one character for each letter and the combining marks behind it, where there is one.
+///
+/// Both comparisons read names through it, because `c\u{30c}` sorts like `č`.
+fn compose(text: &str) -> Cow<'_, str> {
+    ComposingNormalizerBorrowed::new_nfc().normalize(text)
+}
+
 /// `one.localeCompare(other, locale)`. Czech and Slovak have letters of their own, such as `ch` and
 /// `č`. All other languages are read as English, which is also what `"auto"` gets.
 ///
-/// A letter written as a base letter with a combining mark sorts apart from the same letter written
-/// as one character, which `localeCompare` takes to be equal.
+/// A letter with a combining mark behind it is the same as the one character for both. Only a sign that
+/// nobody sees, such as U+00AD, keeps the two apart here if it stands in between.
 ///
 /// Every rule that sorts names like `localeCompare` calls it, with `"en"` where the original gives
 /// no locale.
@@ -98,7 +106,7 @@ pub fn locale_compare(one: &str, other: &str, locale: &str) -> Ordering {
         language if language.eq_ignore_ascii_case("sk") => Language::Slovak,
         _ => Language::Other,
     };
-    let (one, other) = (weights(one, language), weights(other, language));
+    let (one, other) = (weights(&compose(one), language), weights(&compose(other), language));
     let letters = |weights: &[Weight]| -> Vec<(u32, u32)> {
         weights.iter().map(|weight| weight.letter).filter(|letter| letter.0 > 0).collect()
     };
@@ -123,7 +131,7 @@ pub fn compare_base_numeric(one: &str, other: &str) -> Ordering {
         let digits = line_of('0')..=line_of('9');
         let mut keys: Vec<Key> = vec![];
         let mut is_in_number = false;
-        for char in text.chars() {
+        for char in compose(text).chars() {
             let weights = weights(char.encode_utf8(&mut [0; 4]), Language::Other);
             let mut letters =
                 weights.iter().map(|weight| weight.letter).filter(|letter| letter.0 > 0).peekable();
@@ -361,6 +369,39 @@ mod test {
                 );
             }
         }
+    }
+
+    #[test]
+    fn letter_with_a_combining_mark_sorts_like_the_one_character_for_both() {
+        // Arrange
+        // `\u{30c}` is the caron of `č`, `\u{302}` the circumflex of `ô`, and `\u{301}` the accent of `é`
+        let sorted =
+            [("czd", "c\u{30c}z", "cs"), ("oz", "o\u{302}a", "sk"), ("e\u{301}a", "eb", "en")];
+
+        // Act, Assert
+        for (one, other, locale) in sorted {
+            assert_eq!(locale_compare(one, other, locale), Ordering::Less, "{one} before {other}");
+        }
+        assert_eq!(locale_compare("c\u{30c}", "č", "cs"), Ordering::Equal);
+    }
+
+    #[test]
+    fn order_of_one_language_does_not_depend_on_the_language_before_it() {
+        // Act
+        let orders =
+            ["cs", "en", "cs", "sk", "en"].map(|locale| locale_compare("čz", "czd", locale));
+
+        // Assert
+        assert_eq!(
+            orders,
+            [
+                Ordering::Greater,
+                Ordering::Less,
+                Ordering::Greater,
+                Ordering::Greater,
+                Ordering::Less,
+            ]
+        );
     }
 
     #[test]

@@ -210,8 +210,7 @@ fn check_import_x(ctx: &LintContext) {
                 else {
                     return;
                 };
-                let mut names = module.names(&imports);
-                names.retain(|name| name != "default");
+                let names = module.names(&imports);
                 for name in &names {
                     let is_type = star.export_kind.is_type();
                     let named = exports.entry(key(name)).or_default();

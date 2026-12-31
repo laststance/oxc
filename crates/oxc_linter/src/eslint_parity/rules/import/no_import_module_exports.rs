@@ -160,10 +160,7 @@ fn is_declared_anywhere(name: &str, ctx: &LintContext<'_>) -> bool {
 fn is_entry_point(imports: &ImportContext<'_, '_>) -> bool {
     let Some(manifest) = imports.settings.find_package_json(imports.path()) else { return false };
     let folder = dirname(&manifest);
-    let resolver = Resolver::new(ResolveOptions {
-        extensions: [".js", ".json", ".node"].map(ToString::to_string).to_vec(),
-        ..ResolveOptions::default()
-    });
+    let resolver = Resolver::new(ResolveOptions::default());
     resolver
         .resolve(folder, folder)
         .is_ok_and(|found| found.path().to_string_lossy() == imports.path())

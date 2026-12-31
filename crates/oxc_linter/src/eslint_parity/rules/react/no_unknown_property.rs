@@ -959,6 +959,7 @@ fn is_data_attribute(name: &str) -> bool {
 fn html_tag<'a>(element: &JSXOpeningElement<'a>) -> Option<&'a str> {
     let name = match &element.name {
         JSXElementName::Identifier(name) => name.name.as_str(),
+        JSXElementName::IdentifierReference(name) => name.name.as_str(),
         JSXElementName::ThisExpression(_) => "this",
         _ => return None,
     };

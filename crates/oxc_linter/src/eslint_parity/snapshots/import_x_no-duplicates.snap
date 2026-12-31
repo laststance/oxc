@@ -3,6 +3,8 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 ---
 1:15-1:24 '/recorded-files/own-files/resolve/node_modules/@types/js-only/index.d.ts' imported multiple times.
 1:40-1:49 '/recorded-files/own-files/resolve/node_modules/@types/js-only/index.d.ts' imported multiple times.
+1:16-1:19 '/recorded-files/test/fixtures/node_modules/a/index.js' imported multiple times.
+1:36-1:39 '/recorded-files/test/fixtures/node_modules/a/index.js' imported multiple times.
 1:22-1:29 './foo' imported multiple times.
 1:52-1:59 './foo' imported multiple times.
 1:19-1:29 './bar.js' imported multiple times.
@@ -24,6 +26,8 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:50-1:55 'foo' imported multiple times.
 1:19-1:28 './foo?x' imported multiple times.
 1:48-1:57 './foo?x' imported multiple times.
+1:17-1:24 'own-b' imported multiple times.
+2:17-2:24 'own-b' imported multiple times.
 1:15-1:22 '/recorded-files/test/fixtures/bar.js' imported multiple times.
 1:53-1:60 '/recorded-files/test/fixtures/bar.js' imported multiple times.
 1:50-1:57 '/recorded-files/test/fixtures/bar.js' imported multiple times.
@@ -128,6 +132,8 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:38-1:45 './foo' imported multiple times.
 2:8-2:15 './foo' imported multiple times.
 2:33-2:40 './foo' imported multiple times.
+1:15-1:18 '/recorded-files/test/fixtures/node_modules/a/index.js' imported multiple times.
+1:35-1:38 '/recorded-files/test/fixtures/node_modules/a/index.js' imported multiple times.
 1:19-1:36 './bar' imported multiple times.
 1:56-1:63 './bar' imported multiple times.
 1:15-1:24 '/recorded-files/own-files/resolve/node_modules/both.js' imported multiple times.
@@ -289,6 +295,8 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:68-1:75 './foo' imported multiple times.
 1:22-1:27 'foo' imported multiple times.
 1:50-1:55 'foo' imported multiple times.
+1:17-1:30 '/recorded-files/test/fixtures/../../own-files/modules/ambient-module.d.ts' imported multiple times.
+2:17-2:30 '/recorded-files/test/fixtures/../../own-files/modules/ambient-module.d.ts' imported multiple times.
 1:8-1:15 '/recorded-files/test/fixtures/bar.js' imported multiple times.
 1:35-1:42 '/recorded-files/test/fixtures/bar.js' imported multiple times.
 1:20-1:28 '/app/a' imported multiple times.
@@ -385,6 +393,8 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 2:30-2:37 './foo' imported multiple times.
 1:15-1:30 '/recorded-files/own-files/resolve/node_modules/exports-field/import.mjs' imported multiple times.
 1:46-1:61 '/recorded-files/own-files/resolve/node_modules/exports-field/import.mjs' imported multiple times.
+1:17-1:26 '/recorded-files/test/fixtures/bar.js?x' imported multiple times.
+2:17-2:29 '/recorded-files/test/fixtures/bar.js?x' imported multiple times.
 1:60-1:75 'svelte/easing' imported multiple times.
 1:100-1:115 'svelte/easing' imported multiple times.
 1:35-1:42 './foo' imported multiple times.
@@ -483,6 +493,8 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:63-1:70 './foo' imported multiple times.
 1:27-1:34 '/recorded-files/test/fixtures/bar.js' imported multiple times.
 1:60-1:67 '/recorded-files/test/fixtures/bar.js' imported multiple times.
+1:19-1:22 '/recorded-files/test/fixtures/node_modules/a/index.js' imported multiple times.
+1:40-1:43 '/recorded-files/test/fixtures/node_modules/a/index.js' imported multiple times.
 1:20-1:27 '/recorded-files/test/fixtures/bar.js' imported multiple times.
 1:80-1:87 '/recorded-files/test/fixtures/bar.js' imported multiple times.
 1:27-1:34 './foo' imported multiple times.
@@ -520,6 +532,8 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:81-1:88 '/recorded-files/test/fixtures/bar.js' imported multiple times.
 1:8-1:20 './foo.json' imported multiple times.
 1:62-1:74 './foo.json' imported multiple times.
+1:17-1:24 '/recorded-files/test/fixtures/bar.js' imported multiple times.
+1:42-1:49 '/recorded-files/test/fixtures/bar.js' imported multiple times.
 1:19-1:26 './foo' imported multiple times.
 1:55-1:62 './foo' imported multiple times.
 2:8-2:15 './foo' imported multiple times.

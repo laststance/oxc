@@ -5,6 +5,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:7-1:60 Caution: `assign-arrow.js` has a default export `arrow`. This requires `arrow` as `myArrow`. Check if you meant to write `const arrow = require('./no-rename-default/assign-arrow')` instead.
 1:8-1:19 Caution: `assign-generator.js` has a default export `generator`. This imports `generator` as `myGenerator`. Check if you meant to write `import generator from './no-rename-default/assign-generator'` instead.
 1:8-1:13 Caution: `index.js` has a default export `_default`. This imports `_default` as `other`. Check if you meant to write `import _default from '@org/abc'` instead.
+1:8-1:16 Caution: `default-class.js` has a default export `Store`. This imports `Store` as `HTMLFile`. Check if you meant to write `import Store from 'html-file/.'` instead.
 1:8-1:16 Caution: `generator-reader.js` has a default export `reader`. This imports `reader` as `myReader`. Check if you meant to write `import reader from './no-rename-default/generator-reader'` instead.
 1:8-1:14 Caution: `assign-class-named.js` has a default export `User`. This imports `User` as `MyUser`. Check if you meant to write `import User from './no-rename-default/assign-class-named'` instead.
 1:8-1:11 Caution: `const-foo.js` has a default export `foo`. This imports `foo` as `bar`. Check if you meant to write `import foo from './no-rename-default/const-foo'` instead.
@@ -15,13 +16,17 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:42-1:45 Caution: `default-class.js` has a default export `EDClass`. This imports `EDClass` as `foo`. Check if you meant to write `import EDClass from './default-class'` instead.
 1:112-1:124 Caution: `default-class.js` has a default export `EDClass`. This imports `EDClass` as `c`. Check if you meant to write `import { default as EDClass } from './default-class'` instead.
 1:250-1:251 Caution: `fn-get-users.js` has a default export `getUsers`. This imports `getUsers` as `g`. Check if you meant to write `import getUsers from './no-rename-default/fn-get-users'` instead.
+1:8-1:20 Caution: `default-class.js` has a default export `Store`. This imports `Store` as `DefaultClass`. Check if you meant to write `import Store from './default-class.js'` instead.
 1:7-1:57 Caution: `class-user.js` has a default export `User`. This requires `User` as `MyUser`. Check if you meant to write `const User = require('./no-rename-default/class-user')` instead.
+1:24-1:40 Parse errors in imported module './malformed.js': 'return' outside of function (1:1)
+1:24-1:40 Parse errors in imported module './malformed.js': 'return' outside of function (1:1)
 1:8-1:9 Caution: `default-export.js` has a default export `foo`. This imports `foo` as `a`. Check if you meant to write `import foo from './default-export'` instead.
 1:42-1:45 Caution: `default-class.js` has a default export `EDClass`. This imports `EDClass` as `foo`. Check if you meant to write `import EDClass from './default-class'` instead.
 1:112-1:124 Caution: `default-class.js` has a default export `EDClass`. This imports `EDClass` as `c`. Check if you meant to write `import { default as EDClass } from './default-class'` instead.
 1:160-1:190 Caution: `default-class.js` has a default export `EDClass`. This requires `EDClass` as `e`. Check if you meant to write `const EDClass = require('./default-class')` instead.
 1:198-1:241 Caution: `default-class.js` has a default export `EDClass`. This requires `EDClass` as `f`. Check if you meant to write `const { default: EDClass } = require('./default-class')` instead.
 1:250-1:251 Caution: `fn-get-users.js` has a default export `getUsers`. This imports `getUsers` as `g`. Check if you meant to write `import getUsers from './no-rename-default/fn-get-users'` instead.
+1:8-1:13 Caution: `count-call.ts` has a default export `b`. This imports `b` as `other`. Check if you meant to write `import b from './count-call'` instead.
 1:8-1:14 Caution: `index-declaration.js` has a default export `index`. This imports `index` as `anchor`. Check if you meant to write `import index from './no-rename-default/index-declaration'` instead.
 1:8-1:11 Caution: `const-bar.js` has a default export `bar`. This imports `bar` as `foo`. Check if you meant to write `import bar from './no-rename-default/const-bar'` instead.
 2:16-2:19 Caution: `const-foo.js` has a default export `foo`. This imports `foo` as `bar`. Check if you meant to write `import foo from './no-rename-default/const-foo'` instead.
@@ -40,6 +45,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:8-1:29 Caution: `index.js` has a default export `_default`. This imports `_default` as `mark_down__it__anchor`. Check if you meant to write `import _default from 'markdown-it-anchor'` instead.
 1:7-1:54 Caution: `assign-fn.js` has a default export `fn`. This requires `fn` as `myFn`. Check if you meant to write `const fn = require('./no-rename-default/assign-fn')` instead.
 1:8-1:14 Caution: `assign-class.js` has a default export `User`. This imports `User` as `MyUser`. Check if you meant to write `import User from './no-rename-default/assign-class'` instead.
+1:8-1:13 Caution: `default-assign.ts` has a default export `DA`. This imports `DA` as `other`. Check if you meant to write `import DA from './default-assign'` instead.
 1:8-1:9 Caution: `default-export.js` has a default export `foo`. This imports `foo` as `a`. Check if you meant to write `import foo from './default-export'` instead.
 1:250-1:251 Caution: `fn-get-users.js` has a default export `getUsers`. This imports `getUsers` as `g`. Check if you meant to write `import getUsers from './no-rename-default/fn-get-users'` instead.
 1:8-1:20 Caution: `index.js` has a default export `_default`. This imports `_default` as `anchorPlugin`. Check if you meant to write `import _default from 'markdown-it-anchor'` instead.
