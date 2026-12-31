@@ -133,6 +133,16 @@ pub fn is_keyword(kind: Kind, is_typescript: bool, ecma_version: u64) -> bool {
     }
 }
 
+/// Mirrors `token.type === "Keyword"` for a token that looks like a keyword and is a name, as in `a.if`
+/// or `class let {}`.
+///
+/// typescript-eslint calls it `Identifier`. So does espree, except for three words.
+pub fn is_keyword_as_name(kind: Kind, is_typescript: bool, ecma_version: u64) -> bool {
+    matches!(kind, Kind::Static | Kind::Let | Kind::Yield)
+        && !is_typescript
+        && is_keyword(kind, is_typescript, ecma_version)
+}
+
 /// Whether ESLint types the token `Punctuator`.
 pub fn is_punctuator(kind: Kind) -> bool {
     (Kind::Colon as u8..=Kind::QuestionDot as u8).contains(&(kind as u8)) || kind == Kind::At
