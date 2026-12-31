@@ -84,6 +84,13 @@ pub fn needs_types(rule: &RuleEnum) -> bool {
         )
 }
 
+/// Whether the rule has to know the whole project before it can report something in a file.
+///
+/// `type_aware.rs` runs these after all other rules, and only on files with a report.
+pub fn needs_project(rule: &RuleEnum) -> bool {
+    matches!(rule, RuleEnum::EslintParityLaststanceReactNextNoSingleUseHookFile(_))
+}
+
 /// Whether the rule calls `LintContext::mark_variable_as_used`.
 ///
 /// The linter runs these before all others, because `no-unused-vars` reads the marks. ESLint gets the

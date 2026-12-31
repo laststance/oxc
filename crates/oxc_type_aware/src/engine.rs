@@ -55,8 +55,20 @@ pub struct ConfigError {
     pub range: Option<(u32, u32)>,
 }
 
-/// Gets the types of one file, and its index in [`Request::files`].
-pub type Visitor<'v> = dyn Fn(&TypeServices, usize) + Sync + 'v;
+/// Asks for the types of files. [`run`] calls it from several threads. An index is one in [`Request::files`].
+pub trait Visitor: Sync {
+    /// Whether something about one of these files depends on the whole project. If not, only `visit_file` follows.
+    fn needs_project(&self, indexes: &[usize]) -> bool;
+
+    /// Works out what depends on the whole project, with `TypeServices::project_value`. It gets the types of any
+    /// file. One checker does this before its own files, the same one in every run, while the others go on.
+    fn visit_project(&self, types: &TypeServices);
+
+    fn visit_file(&self, types: &TypeServices, index: usize);
+
+    /// Comes after all other visits of the project, once for each file.
+    fn visit_file_with_project(&self, types: &TypeServices, index: usize);
+}
 
 #[derive(Default)]
 struct RequestRegions {
@@ -276,10 +288,10 @@ impl Drop for ProgramOwner {
     }
 }
 
-/// Type-checks the projects of all files in `request` and calls `visit` for each file.
+/// Type-checks the projects of all files in `request` and calls `visitor` for each file.
 ///
 /// The type-aware pass of the linter calls it once per run, so all rules share one analysis.
-/// Several threads call `visit` at once, each with a checker of its own. Checking recurses deeply,
+/// Several threads call `visitor` at once, each with a checker of its own. Checking recurses deeply,
 /// so these threads have large stacks.
 ///
 /// @param finish - Gets the errors in the `tsconfig.json` files after the last visit, or a text if a file
@@ -290,14 +302,14 @@ impl Drop for ProgramOwner {
 /// Panics if a thread cannot start.
 pub fn run(
     request: Request,
-    visit: &Visitor<'_>,
+    visitor: &dyn Visitor,
     finish: impl FnOnce(Result<Vec<ConfigError>, String>) + Send,
 ) {
     std::thread::scope(|scope| {
         std::thread::Builder::new()
             .name("type-aware".into())
             .stack_size(STACK_SIZE)
-            .spawn_scoped(scope, || match run_on_large_stack(request, visit) {
+            .spawn_scoped(scope, || match run_on_large_stack(request, visitor) {
                 Ok((errors, memory)) => {
                     finish(Ok(errors));
                     drop(memory);
@@ -315,7 +327,7 @@ const STACK_SIZE: usize = if cfg!(target_pointer_width = "64") { 512 << 20 } els
 
 fn run_on_large_stack(
     request: Request,
-    visit: &Visitor<'_>,
+    visitor: &dyn Visitor,
 ) -> Result<(Vec<ConfigError>, RunMemory), String> {
     // The presets that `tsrs-lint` runs with
     tsrs_core::fast::set_enabled(true);
@@ -420,7 +432,7 @@ fn run_on_large_stack(
         .collect();
     let mut names: Vec<&String> = indexes.keys().collect();
     names.sort_unstable();
-    let visit = FileVisitor { indexes: &indexes, visit };
+    let visit = FileVisitor { indexes: &indexes, visitor };
 
     // Files whose project is not known yet, with the projects that are left to try
     let mut open: Vec<(String, VecDeque<(String, bool)>)> = Vec::new();
@@ -606,7 +618,7 @@ struct ProgramMemory {
 #[derive(Clone, Copy)]
 struct FileVisitor<'v> {
     indexes: &'v FxHashMap<String, usize>,
-    visit: &'v Visitor<'v>,
+    visitor: &'v dyn Visitor,
 }
 
 /// What came out of one project.
@@ -624,7 +636,7 @@ const SHARED_POOL_MIN_PARALLEL_ROUND: usize = 128;
 const MAX_PROGRAM_THREADS: usize = 32;
 /// More files for each checker keep more threads waiting at the end. Fewer files make more checkers, and each
 /// one works out the types of the libraries again.
-const FILES_PER_CHECKER: usize = 32;
+const FILES_PER_CHECKER: usize = 24;
 const MAX_CHECKERS: usize = 32;
 
 /// The number of checkers for the files of one program.
@@ -794,10 +806,17 @@ fn visit_files(
         })
         .collect::<Result<Vec<P<SourceFile>>, String>>()?;
     let project_values = Arc::new(ProjectValues::default());
-    let groups = group_files(program, &files);
-    let next = AtomicUsize::new(0);
+    let mut groups = group_files(program, &files);
+    let FileVisitor { indexes, visitor } = visit;
+    let indexes: Vec<usize> = names.iter().map(|name| indexes[name]).collect();
+    let needs_project = visitor.needs_project(&indexes);
+    if needs_project {
+        // The checker with the least work takes the project too, which can be more work than all its files
+        groups.rotate_right(1);
+    }
     // No file is type-checked first, because typescript-eslint does not do it either
-    let visit_group = |group: &[usize]| {
+    let visit_group = |number: usize, visit: &(dyn Fn(&TypeServices, usize) + Sync)| {
+        let group = &groups[number];
         let mut checker =
             program.get_type_checker_for_file_exclusive(&Context::default(), files[group[0]]);
         for &index in group {
@@ -805,9 +824,30 @@ fn visit_files(
             let types = unsafe {
                 TypeServices::new(program, &mut checker, files[index], Arc::clone(&project_values))
             };
-            (visit.visit)(&types, visit.indexes[&names[index]]);
+            visit(&types, index);
         }
     };
+    visit_groups(groups.len(), threads, &|number| {
+        visit_group(number, &|types, index| {
+            if needs_project && index == groups[0][0] {
+                visitor.visit_project(types);
+            }
+            visitor.visit_file(types, indexes[index]);
+        });
+    });
+    if needs_project {
+        visit_groups(groups.len(), threads, &|number| {
+            visit_group(number, &|types, index| {
+                visitor.visit_file_with_project(types, indexes[index]);
+            });
+        });
+    }
+    Ok(())
+}
+
+/// Calls `visit` with the number of each group, on as many threads as the run may use.
+fn visit_groups(groups: usize, threads: &Threads, visit: &(dyn Fn(usize) + Sync)) {
+    let next = AtomicUsize::new(0);
     std::thread::scope(|scope| {
         let start = |_| {
             std::thread::Builder::new()
@@ -815,19 +855,22 @@ fn visit_files(
                 .stack_size(STACK_SIZE)
                 .spawn_scoped(scope, || {
                     tsrs_ast::use_id_blocks();
-                    while let Some(group) = groups.get(next.fetch_add(1, Ordering::Relaxed)) {
+                    loop {
+                        let number = next.fetch_add(1, Ordering::Relaxed);
+                        if number >= groups {
+                            break;
+                        }
                         let _running = threads.wait();
-                        visit_group(group);
+                        visit(number);
                     }
                 })
                 .expect("failed to start a checker thread")
         };
-        let running: Vec<_> = (0..threads.count.min(groups.len())).map(start).collect();
+        let running: Vec<_> = (0..threads.count.min(groups)).map(start).collect();
         for thread in running {
             thread.join().unwrap_or_else(|panic| std::panic::resume_unwind(panic));
         }
     });
-    Ok(())
 }
 
 fn describe_error(diagnostic: P<TsDiagnostic>, config_path: &str) -> ConfigError {
