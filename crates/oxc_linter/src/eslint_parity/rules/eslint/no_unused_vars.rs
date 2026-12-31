@@ -217,6 +217,9 @@ impl<'a> Check<'_, 'a> {
     /// Whether ESTree has the name directly in the parameter list of a function with a body.
     fn is_plain_parameter(&self, name: NodeId) -> bool {
         let nodes = self.ctx.nodes();
+        if matches!(nodes.kind(name), AstKind::TSThisParameter(_)) {
+            return is_function(nodes.parent_kind(name));
+        }
         let around = nodes.parent_node(name);
         matches!(
             around.kind(),
