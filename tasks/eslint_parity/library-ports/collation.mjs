@@ -32,12 +32,16 @@ export const seeds = () => [
   { isBaseNumeric: true, pairs: [["a10", "A9"], ["a010", "á10"], ["1", "a"], ["²", "10"], ["x1y2", "x1y10"], ["0", "00"], ["1 2", "12"], ["1", "１"], ["x\u0301", "x"], ["1\u03012", "12"]] },
   // A syllable is the same as the letters in it
   { pairs: [...[..."가힣글뷁"].map((syllable) => [syllable, syllable.normalize("NFD")]), ["각", "개"], ["ㅂ", "바"]] },
+  // With a sign behind the first letter, the letters stay apart
+  { pairs: [..."가각힣글"].flatMap((syllable) => { const [first, ...rest] = syllable.normalize("NFD"); return [[syllable, [first, "\u00ad", ...rest].join("")], [`${syllable}a`, `${[first, "\u00ad", ...rest].join("")}b`]]; }) },
   // The first character behind the line breaks, two runs of Chinese that meet, and what comes last
   { pairs: [["\u0085", "\t"], ["\u0085", ""], ["\u2028", "\r"], ["\u4e0c", "\u4e90"], ["龠", "\ufffd"], ["龠", "\u{e1000}"], ["æ", "ǽ"], ["ﺑ", "ﺒ"], ["áe", "æ"]] },
   // A combining mark behind its letter
   { pairs: [["e\u0301", "é"], ["e\u0301", "e"], ["e\u0301a", "eb"], ["a\u0323\u0302", "ậ"], ["a\u0302\u0323", "ậ"]] },
   { locale: "cs", pairs: [["c\u030cz", "czd"], ["c\u030c", "č"], ["c\u030ch", "ch"], ["ch\u030c", "cȟ"], ["s\u030ca", "sz"]] },
   { locale: "sk", pairs: [["ch", "h"], ["ä", "a"], ["ä", "b"], ["ô", "o"], ["ô", "p"]] },
+  // Letters of their own in Slovak alone, also with one more accent
+  ...["cs", "sk"].map((locale) => ({ locale, pairs: [["äa", "az"], ["ǟa", "az"], ["ǟ", "ä"], ["ôa", "oz"], ...[..."ốồổỗộ"].flatMap((letter) => [[`${letter}a`, "oz"], [letter, "ô"]])] })),
 ];
 
 export function generate(random) {

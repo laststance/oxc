@@ -18,9 +18,7 @@ use std::{borrow::Cow, cmp::Ordering, iter::Peekable, str::Chars, sync::LazyLock
 use icu_normalizer::ComposingNormalizerBorrowed;
 use rustc_hash::FxHashMap;
 
-use oxc_syntax::identifier::is_identifier_part;
-
-use super::js_text::half_of;
+use super::{ecma_regex::EcmaRegex, js_text::half_of};
 
 /// What the collator compares: the letter first, then the accent, then the case.
 #[derive(Debug, Clone, Copy)]
@@ -119,6 +117,15 @@ pub fn locale_compare(one: &str, other: &str, locale: &str) -> Ordering {
         .then_with(|| level(&one, |it| it.case).cmp(&level(&other, |it| it.case)))
 }
 
+/// The digits that a number consists of. `²`, `①` and `〇` are none, although they sort like digits.
+static DECIMAL_DIGIT: LazyLock<Option<EcmaRegex>> =
+    LazyLock::new(|| EcmaRegex::new(r"\p{Nd}", "u").ok());
+
+fn is_decimal_digit(char: char) -> bool {
+    char.is_ascii_digit()
+        || DECIMAL_DIGIT.as_ref().is_some_and(|digit| digit.is_match(char.encode_utf8(&mut [0; 4])))
+}
+
 /// `new Intl.Collator('en', { numeric: true, sensitivity: 'base' }).compare(one, other)`.
 ///
 /// Accents and cases do not count, and a run of digits counts as one number, so `a10` comes behind
@@ -140,7 +147,7 @@ pub fn compare_base_numeric(one: &str, other: &str) -> Ordering {
             for mut letter in letters {
                 let is_digit = digits.contains(&letter.0);
                 // `²` and `①` are no part of a number, and come behind all numbers
-                if !is_digit || !is_identifier_part(char) {
+                if !is_digit || !is_decimal_digit(char) {
                     letter.1 = letter.1.max(u32::from(is_digit));
                     is_in_number = false;
                     keys.push((letter, 0, vec![]));

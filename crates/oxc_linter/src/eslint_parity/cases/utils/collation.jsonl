@@ -11,3 +11,15 @@
 {"input":{"pairs":[["é","é"],["é","e"],["éa","eb"],["ậ","ậ"],["ậ","ậ"]]},"want":"0 1 -1 0 0\n"}
 {"input":{"locale":"cs","pairs":[["čz","czd"],["č","č"],["čh","ch"],["cȟ","cȟ"],["ša","sz"]]},"want":"1 0 -1 0 1\n"}
 {"input":{"locale":"sk","pairs":[["ôa","oz"],["ä","ä"]]},"want":"1 0\n"}
+{"input":{"isBaseNumeric":true,"pairs":[["/1１","/1󠁁１"]]},"want":"1\n"}
+{"input":{"isBaseNumeric":true,"pairs":[["a10","A9"],["a010","á10"],["1","a"],["²","10"],["x1y2","x1y10"],["0","00"],["1 2","12"],["1","１"],["x́","x"],["1́2","12"]]},"want":"1 0 -1 1 -1 0 -1 0 0 -1\n"}
+{"input":{"pairs":[["ກİ","ກi̇"]]},"want":"1\n"}
+{"input":{"locale":"SK","pairs":[["čach","čäach"]]},"want":"-1\n"}
+{"input":{"locale":"SK","pairs":[["š.𐗆あ","ṧcH"]]},"want":"-1\n"}
+{"input":{"locale":"sk","pairs":[["cħž","cħzž"],["số","số"]]},"want":"1 0\n"}
+{"input":{"locale":"cs-CZ","pairs":[["h","h"],["ä\"{","ach"]]},"want":"0 -1\n"}
+{"input":{"locale":"SK","pairs":[["oあao","ốoあao"],["🍨šcḩ","🍨dšcḩ"]]},"want":"-1 1\n"}
+{"input":{"locale":"cs-CZ","pairs":[["rc!CH","ř]あ"],["CHộあ","CHộあCH"],[",",",i"]]},"want":"-1 -1 -1\n"}
+{"input":{"pairs":[["가","ᄀ­ᅡ"],["가a","ᄀ­ᅡb"],["각","ᄀ­ᅡᆨ"],["각a","ᄀ­ᅡᆨb"],["힣","ᄒ­ᅵᇂ"],["힣a","ᄒ­ᅵᇂb"],["글","ᄀ­ᅳᆯ"],["글a","ᄀ­ᅳᆯb"]]},"want":"0 -1 0 -1 0 -1 0 -1\n"}
+{"input":{"locale":"cs","pairs":[["äa","az"],["ǟa","az"],["ǟ","ä"],["ôa","oz"],["ốa","oz"],["ố","ô"],["ồa","oz"],["ồ","ô"],["ổa","oz"],["ổ","ô"],["ỗa","oz"],["ỗ","ô"],["ộa","oz"],["ộ","ô"]]},"want":"-1 -1 1 -1 -1 1 -1 1 -1 1 -1 1 -1 1\n"}
+{"input":{"locale":"sk","pairs":[["Aä -","ǟAä -"]]},"want":"-1\n"}
