@@ -26,10 +26,8 @@ if [ "${2:-}" != "--continue" ]; then
   git diff --name-only --diff-filter=U |
     grep -E 'eslint_parity/(cases|snapshots)/' | xargs -I{} sh -c 'git checkout --theirs -- "{}" && git add -- "{}"' || true
 fi
-if [ "${2:-}" = "--continue" ]; then
-  # A file without markers is resolved
-  for file in $(git diff --name-only --diff-filter=U); do grep -qE '^(<<<<<<<|>>>>>>>) ' "$file" || git add -- "$file"; done
-fi
+# A file without markers is resolved, by hand or by `git rerere`
+for file in $(git diff --name-only --diff-filter=U); do grep -qE '^(<<<<<<<|>>>>>>>) ' "$file" || git add -- "$file"; done
 # Helpers that got another name while branches still used the old one. It also deletes the old files,
 # which are a conflict if the branch changed them, and lists what a person has to look at
 renamed=true
