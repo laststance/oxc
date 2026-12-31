@@ -214,6 +214,17 @@ impl Rule for NoUnusedVars {
     }
 }
 
+/// `collectVariables(context).unusedVariables`.
+///
+/// `naming-convention` calls it if its options ask for the modifier `unused`.
+pub fn unused_variables(ctx: &LintContext<'_>) -> FxHashSet<VariableIndex> {
+    let manager = ctx.scope_manager();
+    let marked = marked_variables(manager, ctx);
+    let config = Config::default();
+    let check = Check { config: &config, ctx, manager, marked, reported: FxHashSet::default() };
+    check.collect().0.into_iter().collect()
+}
+
 struct Check<'b, 'a> {
     config: &'b Config,
     ctx: &'b LintContext<'a>,
@@ -226,6 +237,23 @@ struct Check<'b, 'a> {
 
 impl Check<'_, '_> {
     fn run(&mut self) {
+        let (unused, used) = self.collect();
+        let mut reported = vec![];
+        for (list, is_used) in [(unused, false), (used, true)] {
+            for variable in list {
+                if self.is_wanted(variable, is_used) && !is_used {
+                    reported.push(variable);
+                }
+            }
+        }
+        for variable in reported {
+            self.report_unused(variable);
+        }
+        self.report_comment_globals();
+    }
+
+    /// Splits all variables into unused and used ones, without a look at the options.
+    fn collect(&self) -> (Vec<VariableIndex>, Vec<VariableIndex>) {
         let manager = self.manager;
         let mut unused = vec![];
         let mut used = vec![];
@@ -249,18 +277,7 @@ impl Check<'_, '_> {
                 }
             }
         }
-        let mut reported = vec![];
-        for (list, is_used) in [(unused, false), (used, true)] {
-            for variable in list {
-                if self.is_wanted(variable, is_used) && !is_used {
-                    reported.push(variable);
-                }
-            }
-        }
-        for variable in reported {
-            self.report_unused(variable);
-        }
-        self.report_comment_globals();
+        (unused, used)
     }
 
     /// Whether `lib.d.ts` declares the global, which the rule never looks at.
