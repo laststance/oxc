@@ -119,7 +119,11 @@ function build(mutants) {
   placed.unviable.forEach((id) => unviable.add(id));
   // `cargo mutants` builds in the same folder later
   mkdirSync(join(OUT, "bin"), { recursive: true });
-  for (const name of ["eslint_parity_mutant_cases", "eslint_parity_property", "eslint_parity_ports"]) copyFileSync(join(checkout, "target/debug", name), join(OUT, "bin", name));
+  for (const name of ["eslint_parity_mutant_cases", "eslint_parity_property", "eslint_parity_ports"]) {
+    // macOS kills a program that was written over a file that ran before
+    rmSync(join(OUT, "bin", name), { force: true });
+    copyFileSync(join(checkout, "target/debug", name), join(OUT, "bin", name));
+  }
   return { unviable, left };
 }
 
