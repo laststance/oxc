@@ -25,6 +25,7 @@ mod reference_tracker;
 mod regexpp;
 mod scope_manager;
 mod static_value;
+mod text_diff;
 
 use std::{fmt::Write as _, fs, path::Path, rc::Rc, sync::Arc};
 
@@ -80,6 +81,7 @@ pub fn describe(port: &str, input: &Value) -> String {
         "regexpp" => regexpp::describe(input),
         "scope_manager" => scope_manager::describe(input),
         "static_value" => static_value::describe(input),
+        "text_diff" => text_diff::describe(input),
         _ => panic!("no port `{port}`"),
     }
 }
