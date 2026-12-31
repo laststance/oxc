@@ -19,7 +19,7 @@ Run everything from the repository root. Run cargo as `~/.cargo/bin/cargo` with 
    ```sh
    node tasks/eslint_parity/property.mjs <package> <rule>
    ```
-   Half of the programs are read as TypeScript, also for rules whose tests are all JavaScript, because the rule runs there too. Changes add types and `eslint-disable` comments.
+   Half of the programs are read as TypeScript, also for rules whose tests are all JavaScript, because the rule runs there too. Changes add types and `eslint-disable` comments. The test starts from each program as recorded and with extra parentheses and comments.
    Each difference is printed and saved to `tasks/eslint_parity/counterexamples/`. Fix the rule, then run it again with `--seed 2` and `--seed 3`. Repeat until three new seeds find nothing. If a saved program can never match, take its line out of `counterexamples/` and write it to `not-supported.jsonl` with the cause.
    The property test only reuses options of recorded cases. Try the other option shapes yourself with `node tasks/eslint_parity/add-case.mjs <package> <rule> '<code>' '<options>'`, which asks the original and keeps the case. Look at `meta.schema` and its `default` values, which ESLint fills in.
 6. Write the fixed cases and the snapshot:
@@ -76,7 +76,7 @@ Some originals of `@typescript-eslint` and `@eslint-react` call the TypeScript c
 - ESTree and Oxc trees differ. Oxc has `ParenthesizedExpression` nodes, splits `Property` and `MethodDefinition`, and names assignment targets apart from patterns. Unwrap parentheses where the original would not see them.
 - Look names up with `ctx.scope_manager()`, never with `ctx.scoping()`. `utils/variables.rs` has the usual steps from a name to its value. Oxc puts a `var` and a function of a block with the same name in one symbol, and has other scopes for scripts and TypeScript names.
 - A name with a type is one `Identifier` in ESTree, up to the end of the type: `a?: string`. Report declared names and parameters with `utils/estree_nodes.rs` (`estree_span`), or with the spans of `ctx.scope_manager()`.
-- With `eslintParity`, rules also run on TypeScript that only `tsc` refuses, such as `class A { foo() {} foo() {} }`. `accepted_errors.rs` lists those errors.
+- With `eslintParity`, rules also run on TypeScript that only `tsc` refuses, such as `class A { foo() {} foo() {} }`. `accepted_errors.rs` lists those errors, and `node tasks/eslint_parity/early-errors.mjs` compares the list with the original.
 - `ctx.diagnostic` hides a report by a disable comment exactly like ESLint. A rule never looks at those comments itself.
 - Oxc keeps entities such as `&amp;` in JSX strings and text. ESLint's two parsers decode them, each in its own way. Read such text with `jsx_attribute_text` and `jsx_child_text` of `utils/js_text.rs`, and other strings with `js_text`. Oxc can put a block's function and a `var` of the same name in one binding, ESLint does not. `ctx.scope_manager()` follows ESLint there.
 - A fix with several edits needs `with_message`, or debug builds panic. Run `cargo lintgen` again when a rule moves between `run` and `run_once`.
