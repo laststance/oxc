@@ -99,7 +99,14 @@ impl Rule for AccessibleEmoji {
             }) else {
                 continue;
             };
-            if EMOJI.test_units(units(&jsx_child_text(text, ctx)), &last_index) {
+            let text = jsx_child_text(text, ctx);
+            // Every emoji has a character outside of ASCII, and a failed search starts over. This
+            // skips the search, and in most projects the compile of the large expression too
+            if text.is_ascii() {
+                last_index.set(0);
+                continue;
+            }
+            if EMOJI.test_units(units(&text), &last_index) {
                 check(element, ctx);
             }
         }
