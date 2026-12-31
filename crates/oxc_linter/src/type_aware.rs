@@ -326,11 +326,13 @@ pub fn without_disabled(
     let is_disabled = |message: &Message| {
         let code = &message.error.code;
         let (plugin, rule) = (code.scope.as_deref(), code.number.as_deref());
-        directives.contains_like_eslint(
-            plugin.unwrap_or_default(),
-            rule.unwrap_or_default(),
-            message.span.start,
-        )
+        // A report about the compiler options has line 0 in the originals, in front of all comments
+        message.span != Span::empty(0)
+            && directives.contains_like_eslint(
+                plugin.unwrap_or_default(),
+                rule.unwrap_or_default(),
+                message.span.start,
+            )
     };
     messages.into_iter().filter(|message| !is_disabled(message)).collect()
 }

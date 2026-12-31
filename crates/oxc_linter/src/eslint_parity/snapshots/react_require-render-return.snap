@@ -1,6 +1,7 @@
 ---
 source: crates/oxc_linter/src/eslint_parity/tests.rs
 ---
+2:36-2:47 Your render method should have a return statement
 3:11-3:22 Your render method should have a return statement
 3:11-5:12 Your render method should have a return statement
 3:11-5:12 Your render method should have a return statement

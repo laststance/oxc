@@ -1,0 +1,401 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+8:12-8:14 Prefer using nullish coalescing operator (`??`) instead of a logical or (`||`), as it is a safer operator.
+3:1-3:11 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+3:1-3:20 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+3:3-3:5 Prefer using nullish coalescing operator (`??`) instead of a logical or (`||`), as it is a safer operator.
+7:3-7:5 Prefer using nullish coalescing operator (`??`) instead of a logical or (`||`), as it is a safer operator.
+8:3-8:5 Prefer using nullish coalescing operator (`??`) instead of a logical or (`||`), as it is a safer operator.
+9:3-9:5 Prefer using nullish coalescing operator (`??`) instead of a logical or (`||`), as it is a safer operator.
+10:3-10:5 Prefer using nullish coalescing operator (`??`) instead of a logical or (`||`), as it is a safer operator.
+15:1-15:28 Prefer using nullish coalescing operator (`??=`) instead of an assignment expression, as it is simpler to read.
+17:11-17:34 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+3:1-3:10 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+1:1-1:24 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+3:1-3:11 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+5:3-5:5 Prefer using nullish coalescing operator (`??`) instead of a logical or (`||`), as it is a safer operator.
+4:1-4:31 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+3:1-3:29 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+3:3-3:5 Prefer using nullish coalescing operator (`??`) instead of a logical or (`||`), as it is a safer operator.
+3:1-3:36 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+5:1-5:30 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+8:3-8:5 Prefer using nullish coalescing operator (`??`) instead of a logical or (`||`), as it is a safer operator.
+5:3-5:5 Prefer using nullish coalescing operator (`??`) instead of a logical or (`||`), as it is a safer operator.
+8:1-8:77 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+4:3-4:5 Prefer using nullish coalescing operator (`??`) instead of a logical or (`||`), as it is a safer operator.
+3:1-3:52 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+1:1-1:24 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+1:1-1:38 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+3:1-3:10 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+3:16-3:18 Prefer using nullish coalescing operator (`??`) instead of a logical or (`||`), as it is a safer operator.
+3:1-3:15 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+1:1-1:44 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+3:1-3:22 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+2:1-5:6 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+3:1-3:11 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+3:13-3:15 Prefer using nullish coalescing operator (`??`) instead of a logical or (`||`), as it is a safer operator.
+4:1-4:10 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+8:1-8:76 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+3:1-3:19 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+6:3-6:5 Prefer using nullish coalescing operator (`??`) instead of a logical or (`||`), as it is a safer operator.
+6:8-6:10 Prefer using nullish coalescing operator (`??`) instead of a logical or (`||`), as it is a safer operator.
+3:11-3:14 Prefer using nullish coalescing operator (`??=`) instead of a logical assignment (`||=`), as it is a safer operator.
+3:1-3:10 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+2:1-5:6 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+1:1-1:38 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+1:1-1:38 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+3:1-3:11 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+3:4-3:7 Prefer using nullish coalescing operator (`??=`) instead of a logical assignment (`||=`), as it is a safer operator.
+3:1-3:34 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+10:3-10:5 Prefer using nullish coalescing operator (`??`) instead of a logical or (`||`), as it is a safer operator.
+15:1-15:28 Prefer using nullish coalescing operator (`??=`) instead of an assignment expression, as it is simpler to read.
+17:11-17:34 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+3:1-3:15 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+3:1-3:34 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+3:14-3:17 Prefer using nullish coalescing operator (`??=`) instead of a logical assignment (`||=`), as it is a safer operator.
+3:1-3:10 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+8:1-8:69 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+3:3-3:5 Prefer using nullish coalescing operator (`??`) instead of a logical or (`||`), as it is a safer operator.
+1:1-1:37 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+3:4-3:7 Prefer using nullish coalescing operator (`??=`) instead of a logical assignment (`||=`), as it is a safer operator.
+1:1-1:44 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+2:11-2:13 Prefer using nullish coalescing operator (`??`) instead of a logical or (`||`), as it is a safer operator.
+2:1-5:37 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+6:3-8:4 Prefer using nullish coalescing operator (`??=`) instead of an assignment expression, as it is simpler to read.
+2:1-5:6 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+3:1-3:32 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+3:1-3:14 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+3:11-3:14 Prefer using nullish coalescing operator (`??=`) instead of a logical assignment (`||=`), as it is a safer operator.
+3:3-5:4 Prefer using nullish coalescing operator (`??=`) instead of an assignment expression, as it is simpler to read.
+3:1-3:33 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+3:17-3:20 Prefer using nullish coalescing operator (`??=`) instead of a logical assignment (`||=`), as it is a safer operator.
+3:1-3:10 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+3:1-3:33 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+1:1-1:29 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+1:1-1:38 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+2:1-5:37 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+7:9-7:11 Prefer using nullish coalescing operator (`??`) instead of a logical or (`||`), as it is a safer operator.
+3:1-3:21 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+3:1-3:27 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+3:1-3:10 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+3:3-3:5 Prefer using nullish coalescing operator (`??`) instead of a logical or (`||`), as it is a safer operator.
+1:1-1:18 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+3:1-3:10 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+3:10-3:12 Prefer using nullish coalescing operator (`??`) instead of a logical or (`||`), as it is a safer operator.
+3:3-3:5 Prefer using nullish coalescing operator (`??`) instead of a logical or (`||`), as it is a safer operator.
+5:53-5:55 Prefer using nullish coalescing operator (`??`) instead of a logical or (`||`), as it is a safer operator.
+6:3-6:5 Prefer using nullish coalescing operator (`??`) instead of a logical or (`||`), as it is a safer operator.
+7:3-7:5 Prefer using nullish coalescing operator (`??`) instead of a logical or (`||`), as it is a safer operator.
+8:3-8:5 Prefer using nullish coalescing operator (`??`) instead of a logical or (`||`), as it is a safer operator.
+9:3-9:5 Prefer using nullish coalescing operator (`??`) instead of a logical or (`||`), as it is a safer operator.
+10:3-10:5 Prefer using nullish coalescing operator (`??`) instead of a logical or (`||`), as it is a safer operator.
+11:3-11:6 Prefer using nullish coalescing operator (`??=`) instead of a logical assignment (`||=`), as it is a safer operator.
+15:1-15:28 Prefer using nullish coalescing operator (`??=`) instead of an assignment expression, as it is simpler to read.
+17:11-17:34 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+1:1-1:38 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+6:3-6:36 Prefer using nullish coalescing operator (`??=`) instead of an assignment expression, as it is simpler to read.
+1:1-1:37 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+8:1-10:21 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+3:14-3:17 Prefer using nullish coalescing operator (`??=`) instead of a logical assignment (`||=`), as it is a safer operator.
+3:1-3:11 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+1:1-1:38 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+1:1-1:44 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+1:1-1:24 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+3:1-3:35 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+3:16-3:18 Prefer using nullish coalescing operator (`??`) instead of a logical or (`||`), as it is a safer operator.
+3:1-3:19 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+3:3-3:5 Prefer using nullish coalescing operator (`??`) instead of a logical or (`||`), as it is a safer operator.
+6:3-8:4 Prefer using nullish coalescing operator (`??=`) instead of an assignment expression, as it is simpler to read.
+3:3-3:5 Prefer using nullish coalescing operator (`??`) instead of a logical or (`||`), as it is a safer operator.
+1:1-1:18 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+2:1-5:37 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+3:3-3:6 Prefer using nullish coalescing operator (`??=`) instead of a logical assignment (`||=`), as it is a safer operator.
+3:1-3:22 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+3:3-3:5 Prefer using nullish coalescing operator (`??`) instead of a logical or (`||`), as it is a safer operator.
+3:1-3:35 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+1:1-1:24 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+3:4-3:7 Prefer using nullish coalescing operator (`??=`) instead of a logical assignment (`||=`), as it is a safer operator.
+1:1-1:44 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+6:10-6:12 Prefer using nullish coalescing operator (`??`) instead of a logical or (`||`), as it is a safer operator.
+6:15-6:17 Prefer using nullish coalescing operator (`??`) instead of a logical or (`||`), as it is a safer operator.
+3:1-3:21 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+3:1-3:28 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+4:3-4:5 Prefer using nullish coalescing operator (`??`) instead of a logical or (`||`), as it is a safer operator.
+6:10-6:12 Prefer using nullish coalescing operator (`??`) instead of a logical or (`||`), as it is a safer operator.
+6:15-6:17 Prefer using nullish coalescing operator (`??`) instead of a logical or (`||`), as it is a safer operator.
+3:3-3:5 Prefer using nullish coalescing operator (`??`) instead of a logical or (`||`), as it is a safer operator.
+5:3-5:5 Prefer using nullish coalescing operator (`??`) instead of a logical or (`||`), as it is a safer operator.
+3:1-3:11 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+1:1-1:44 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+3:1-3:10 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+3:1-3:15 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+3:3-3:5 Prefer using nullish coalescing operator (`??`) instead of a logical or (`||`), as it is a safer operator.
+6:3-8:4 Prefer using nullish coalescing operator (`??=`) instead of an assignment expression, as it is simpler to read.
+7:9-7:12 Prefer using nullish coalescing operator (`??=`) instead of a logical assignment (`||=`), as it is a safer operator.
+3:3-3:5 Prefer using nullish coalescing operator (`??`) instead of a logical or (`||`), as it is a safer operator.
+3:1-3:10 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+3:1-3:11 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+3:1-3:21 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+3:10-3:12 Prefer using nullish coalescing operator (`??`) instead of a logical or (`||`), as it is a safer operator.
+3:10-3:46 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+1:1-1:44 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+2:1-5:37 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+3:1-3:10 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+3:1-3:11 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+5:15-5:18 Prefer using nullish coalescing operator (`??=`) instead of a logical assignment (`||=`), as it is a safer operator.
+1:1-1:38 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+1:1-1:18 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+3:1-3:20 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+5:1-25:2 Prefer using nullish coalescing operator (`??=`) instead of an assignment expression, as it is simpler to read.
+1:1-1:38 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+3:11-3:14 Prefer using nullish coalescing operator (`??=`) instead of a logical assignment (`||=`), as it is a safer operator.
+2:1-5:6 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+3:3-3:5 Prefer using nullish coalescing operator (`??`) instead of a logical or (`||`), as it is a safer operator.
+1:1-1:36 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+3:1-3:10 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+3:17-3:20 Prefer using nullish coalescing operator (`??=`) instead of a logical assignment (`||=`), as it is a safer operator.
+1:1-1:23 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+6:3-6:5 Prefer using nullish coalescing operator (`??`) instead of a logical or (`||`), as it is a safer operator.
+6:8-6:10 Prefer using nullish coalescing operator (`??`) instead of a logical or (`||`), as it is a safer operator.
+3:3-3:5 Prefer using nullish coalescing operator (`??`) instead of a logical or (`||`), as it is a safer operator.
+1:1-1:44 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+6:3-6:5 Prefer using nullish coalescing operator (`??`) instead of a logical or (`||`), as it is a safer operator.
+7:3-7:5 Prefer using nullish coalescing operator (`??`) instead of a logical or (`||`), as it is a safer operator.
+8:3-8:5 Prefer using nullish coalescing operator (`??`) instead of a logical or (`||`), as it is a safer operator.
+9:3-9:5 Prefer using nullish coalescing operator (`??`) instead of a logical or (`||`), as it is a safer operator.
+10:3-10:5 Prefer using nullish coalescing operator (`??`) instead of a logical or (`||`), as it is a safer operator.
+11:3-11:6 Prefer using nullish coalescing operator (`??=`) instead of a logical assignment (`||=`), as it is a safer operator.
+3:3-3:5 Prefer using nullish coalescing operator (`??`) instead of a logical or (`||`), as it is a safer operator.
+2:1-5:6 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+3:1-3:27 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+6:3-6:5 Prefer using nullish coalescing operator (`??`) instead of a logical or (`||`), as it is a safer operator.
+10:3-10:5 Prefer using nullish coalescing operator (`??`) instead of a logical or (`||`), as it is a safer operator.
+11:3-11:6 Prefer using nullish coalescing operator (`??=`) instead of a logical assignment (`||=`), as it is a safer operator.
+15:1-15:28 Prefer using nullish coalescing operator (`??=`) instead of an assignment expression, as it is simpler to read.
+17:11-17:34 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+2:1-4:6 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+3:7-3:9 Prefer using nullish coalescing operator (`??`) instead of a logical or (`||`), as it is a safer operator.
+3:1-3:21 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+8:1-10:21 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+2:1-4:37 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+5:22-5:32 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+3:1-3:14 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+3:11-3:14 Prefer using nullish coalescing operator (`??=`) instead of a logical assignment (`||=`), as it is a safer operator.
+3:8-3:11 Prefer using nullish coalescing operator (`??=`) instead of a logical assignment (`||=`), as it is a safer operator.
+8:3-8:5 Prefer using nullish coalescing operator (`??`) instead of a logical or (`||`), as it is a safer operator.
+5:13-5:32 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+1:1-1:38 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+3:3-3:5 Prefer using nullish coalescing operator (`??`) instead of a logical or (`||`), as it is a safer operator.
+7:23-7:25 Prefer using nullish coalescing operator (`??`) instead of a logical or (`||`), as it is a safer operator.
+3:3-3:5 Prefer using nullish coalescing operator (`??`) instead of a logical or (`||`), as it is a safer operator.
+3:13-3:15 Prefer using nullish coalescing operator (`??`) instead of a logical or (`||`), as it is a safer operator.
+1:1-1:42 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+2:1-5:6 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+5:14-5:16 Prefer using nullish coalescing operator (`??`) instead of a logical or (`||`), as it is a safer operator.
+6:3-9:4 Prefer using nullish coalescing operator (`??=`) instead of an assignment expression, as it is simpler to read.
+3:8-3:11 Prefer using nullish coalescing operator (`??=`) instead of a logical assignment (`||=`), as it is a safer operator.
+3:4-3:7 Prefer using nullish coalescing operator (`??=`) instead of a logical assignment (`||=`), as it is a safer operator.
+3:3-3:5 Prefer using nullish coalescing operator (`??`) instead of a logical or (`||`), as it is a safer operator.
+1:1-1:43 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+1:1-1:80 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+6:3-6:5 Prefer using nullish coalescing operator (`??`) instead of a logical or (`||`), as it is a safer operator.
+6:8-6:10 Prefer using nullish coalescing operator (`??`) instead of a logical or (`||`), as it is a safer operator.
+3:1-3:20 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+1:1-1:29 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+8:1-8:68 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+1:1-1:80 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+3:10-3:12 Prefer using nullish coalescing operator (`??`) instead of a logical or (`||`), as it is a safer operator.
+2:1-5:37 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+3:1-3:10 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+1:1-1:37 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+2:1-5:37 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+1:1-1:44 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+1:1-1:44 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+1:1-1:43 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+1:1-1:44 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+3:10-3:12 Prefer using nullish coalescing operator (`??`) instead of a logical or (`||`), as it is a safer operator.
+5:14-5:16 Prefer using nullish coalescing operator (`??`) instead of a logical or (`||`), as it is a safer operator.
+3:3-3:5 Prefer using nullish coalescing operator (`??`) instead of a logical or (`||`), as it is a safer operator.
+3:11-3:14 Prefer using nullish coalescing operator (`??=`) instead of a logical assignment (`||=`), as it is a safer operator.
+3:13-3:15 Prefer using nullish coalescing operator (`??`) instead of a logical or (`||`), as it is a safer operator.
+1:1-1:80 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+6:3-8:4 Prefer using nullish coalescing operator (`??=`) instead of an assignment expression, as it is simpler to read.
+2:1-4:37 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+6:3-8:4 Prefer using nullish coalescing operator (`??=`) instead of an assignment expression, as it is simpler to read.
+3:10-3:12 Prefer using nullish coalescing operator (`??`) instead of a logical or (`||`), as it is a safer operator.
+3:14-3:17 Prefer using nullish coalescing operator (`??=`) instead of a logical assignment (`||=`), as it is a safer operator.
+6:3-8:4 Prefer using nullish coalescing operator (`??=`) instead of an assignment expression, as it is simpler to read.
+3:3-3:5 Prefer using nullish coalescing operator (`??`) instead of a logical or (`||`), as it is a safer operator.
+1:1-1:44 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+1:1-1:29 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+5:1-5:80 Prefer using nullish coalescing operator (`??=`) instead of an assignment expression, as it is simpler to read.
+6:3-6:5 Prefer using nullish coalescing operator (`??`) instead of a logical or (`||`), as it is a safer operator.
+6:8-6:10 Prefer using nullish coalescing operator (`??`) instead of a logical or (`||`), as it is a safer operator.
+3:1-3:10 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+5:14-5:16 Prefer using nullish coalescing operator (`??`) instead of a logical or (`||`), as it is a safer operator.
+3:7-3:9 Prefer using nullish coalescing operator (`??`) instead of a logical or (`||`), as it is a safer operator.
+3:16-3:18 Prefer using nullish coalescing operator (`??`) instead of a logical or (`||`), as it is a safer operator.
+1:1-1:66 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+3:1-3:10 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+6:12-6:14 Prefer using nullish coalescing operator (`??`) instead of a logical or (`||`), as it is a safer operator.
+5:3-5:5 Prefer using nullish coalescing operator (`??`) instead of a logical or (`||`), as it is a safer operator.
+3:1-3:11 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+3:3-3:5 Prefer using nullish coalescing operator (`??`) instead of a logical or (`||`), as it is a safer operator.
+3:1-3:10 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+3:3-3:5 Prefer using nullish coalescing operator (`??`) instead of a logical or (`||`), as it is a safer operator.
+3:1-3:35 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+3:1-3:11 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+1:1-1:80 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+1:1-1:23 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+3:1-3:53 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+3:8-3:11 Prefer using nullish coalescing operator (`??=`) instead of a logical assignment (`||=`), as it is a safer operator.
+6:3-6:38 Prefer using nullish coalescing operator (`??=`) instead of an assignment expression, as it is simpler to read.
+6:24-6:27 Prefer using nullish coalescing operator (`??=`) instead of a logical assignment (`||=`), as it is a safer operator.
+3:10-3:41 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+5:27-5:29 Prefer using nullish coalescing operator (`??`) instead of a logical or (`||`), as it is a safer operator.
+5:20-5:22 Prefer using nullish coalescing operator (`??`) instead of a logical or (`||`), as it is a safer operator.
+6:3-6:38 Prefer using nullish coalescing operator (`??=`) instead of an assignment expression, as it is simpler to read.
+3:1-3:21 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+3:1-3:10 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+1:1-1:38 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+8:3-8:5 Prefer using nullish coalescing operator (`??`) instead of a logical or (`||`), as it is a safer operator.
+3:1-3:11 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+3:10-3:12 Prefer using nullish coalescing operator (`??`) instead of a logical or (`||`), as it is a safer operator.
+3:1-3:54 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+3:1-3:35 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+1:1-1:44 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+1:1-1:38 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+1:1-1:44 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+5:19-5:28 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+3:1-3:30 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+1:1-1:43 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+2:1-5:6 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+3:16-3:18 Prefer using nullish coalescing operator (`??`) instead of a logical or (`||`), as it is a safer operator.
+3:3-3:5 Prefer using nullish coalescing operator (`??`) instead of a logical or (`||`), as it is a safer operator.
+1:1-1:44 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+1:1-1:29 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+5:13-5:30 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+3:1-3:21 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+3:10-3:12 Prefer using nullish coalescing operator (`??`) instead of a logical or (`||`), as it is a safer operator.
+1:1-1:38 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+2:1-5:6 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+5:3-5:5 Prefer using nullish coalescing operator (`??`) instead of a logical or (`||`), as it is a safer operator.
+3:1-3:34 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+3:3-3:5 Prefer using nullish coalescing operator (`??`) instead of a logical or (`||`), as it is a safer operator.
+2:1-5:6 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+6:10-6:12 Prefer using nullish coalescing operator (`??`) instead of a logical or (`||`), as it is a safer operator.
+6:15-6:17 Prefer using nullish coalescing operator (`??`) instead of a logical or (`||`), as it is a safer operator.
+8:3-8:5 Prefer using nullish coalescing operator (`??`) instead of a logical or (`||`), as it is a safer operator.
+2:1-5:6 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+3:1-3:22 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+3:1-3:11 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+3:3-3:5 Prefer using nullish coalescing operator (`??`) instead of a logical or (`||`), as it is a safer operator.
+3:1-3:10 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+3:1-3:11 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+3:1-3:11 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+2:1-5:6 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+2:1-5:37 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+5:14-5:16 Prefer using nullish coalescing operator (`??`) instead of a logical or (`||`), as it is a safer operator.
+4:1-4:11 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+3:1-3:14 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+3:1-3:20 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+3:1-3:10 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+6:10-6:12 Prefer using nullish coalescing operator (`??`) instead of a logical or (`||`), as it is a safer operator.
+6:15-6:17 Prefer using nullish coalescing operator (`??`) instead of a logical or (`||`), as it is a safer operator.
+3:1-3:10 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+6:3-8:4 Prefer using nullish coalescing operator (`??=`) instead of an assignment expression, as it is simpler to read.
+3:1-3:20 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+8:1-10:21 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+3:7-3:9 Prefer using nullish coalescing operator (`??`) instead of a logical or (`||`), as it is a safer operator.
+3:1-3:10 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+3:1-3:29 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+3:3-3:5 Prefer using nullish coalescing operator (`??`) instead of a logical or (`||`), as it is a safer operator.
+5:26-5:28 Prefer using nullish coalescing operator (`??`) instead of a logical or (`||`), as it is a safer operator.
+3:10-3:62 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+6:3-8:4 Prefer using nullish coalescing operator (`??=`) instead of an assignment expression, as it is simpler to read.
+3:3-3:5 Prefer using nullish coalescing operator (`??`) instead of a logical or (`||`), as it is a safer operator.
+3:8-3:11 Prefer using nullish coalescing operator (`??=`) instead of a logical assignment (`||=`), as it is a safer operator.
+2:6-2:8 Prefer using nullish coalescing operator (`??`) instead of a logical or (`||`), as it is a safer operator.
+5:3-5:5 Prefer using nullish coalescing operator (`??`) instead of a logical or (`||`), as it is a safer operator.
+3:10-3:12 Prefer using nullish coalescing operator (`??`) instead of a logical or (`||`), as it is a safer operator.
+6:3-8:4 Prefer using nullish coalescing operator (`??=`) instead of an assignment expression, as it is simpler to read.
+1:1-1:29 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+3:1-3:10 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+3:13-3:15 Prefer using nullish coalescing operator (`??`) instead of a logical or (`||`), as it is a safer operator.
+3:14-3:17 Prefer using nullish coalescing operator (`??=`) instead of a logical assignment (`||=`), as it is a safer operator.
+3:1-3:29 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+3:11-3:14 Prefer using nullish coalescing operator (`??=`) instead of a logical assignment (`||=`), as it is a safer operator.
+1:1-1:38 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+3:1-3:33 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+2:1-4:6 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+5:3-5:5 Prefer using nullish coalescing operator (`??`) instead of a logical or (`||`), as it is a safer operator.
+1:1-1:36 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+5:15-5:18 Prefer using nullish coalescing operator (`??=`) instead of a logical assignment (`||=`), as it is a safer operator.
+2:1-5:37 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+8:1-8:43 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+3:1-3:10 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+1:1-1:38 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+1:1-1:38 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+3:3-3:6 Prefer using nullish coalescing operator (`??=`) instead of a logical assignment (`||=`), as it is a safer operator.
+3:1-3:15 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+5:3-5:5 Prefer using nullish coalescing operator (`??`) instead of a logical or (`||`), as it is a safer operator.
+1:1-1:18 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+3:3-3:5 Prefer using nullish coalescing operator (`??`) instead of a logical or (`||`), as it is a safer operator.
+6:3-8:4 Prefer using nullish coalescing operator (`??=`) instead of an assignment expression, as it is simpler to read.
+4:1-4:34 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+6:21-6:23 Prefer using nullish coalescing operator (`??`) instead of a logical or (`||`), as it is a safer operator.
+3:3-3:5 Prefer using nullish coalescing operator (`??`) instead of a logical or (`||`), as it is a safer operator.
+3:1-3:10 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+3:3-3:5 Prefer using nullish coalescing operator (`??`) instead of a logical or (`||`), as it is a safer operator.
+3:1-3:10 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+3:10-3:46 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+3:17-3:20 Prefer using nullish coalescing operator (`??=`) instead of a logical assignment (`||=`), as it is a safer operator.
+3:1-3:14 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+3:10-3:45 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+1:1-1:44 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+3:3-3:5 Prefer using nullish coalescing operator (`??`) instead of a logical or (`||`), as it is a safer operator.
+1:1-1:23 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+3:3-3:6 Prefer using nullish coalescing operator (`??=`) instead of a logical assignment (`||=`), as it is a safer operator.
+8:1-10:21 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+3:1-3:11 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+3:1-3:28 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+5:15-5:18 Prefer using nullish coalescing operator (`??=`) instead of a logical assignment (`||=`), as it is a safer operator.
+3:3-3:5 Prefer using nullish coalescing operator (`??`) instead of a logical or (`||`), as it is a safer operator.
+3:17-3:20 Prefer using nullish coalescing operator (`??=`) instead of a logical assignment (`||=`), as it is a safer operator.
+4:1-4:30 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+3:7-3:9 Prefer using nullish coalescing operator (`??`) instead of a logical or (`||`), as it is a safer operator.
+3:1-3:15 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+3:11-3:14 Prefer using nullish coalescing operator (`??=`) instead of a logical assignment (`||=`), as it is a safer operator.
+3:1-3:10 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+1:1-1:38 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+3:1-3:10 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+3:3-3:6 Prefer using nullish coalescing operator (`??=`) instead of a logical assignment (`||=`), as it is a safer operator.
+3:1-3:10 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+3:11-3:14 Prefer using nullish coalescing operator (`??=`) instead of a logical assignment (`||=`), as it is a safer operator.
+5:15-5:18 Prefer using nullish coalescing operator (`??=`) instead of a logical assignment (`||=`), as it is a safer operator.
+5:9-5:11 Prefer using nullish coalescing operator (`??`) instead of a logical or (`||`), as it is a safer operator.
+3:1-3:51 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+1:1-1:44 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+3:1-3:11 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+3:1-3:53 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+1:1-1:42 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+3:1-3:53 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+3:1-3:34 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+3:1-3:11 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+3:3-3:5 Prefer using nullish coalescing operator (`??`) instead of a logical or (`||`), as it is a safer operator.
+2:1-5:37 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+3:1-3:11 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+1:1-1:1 This rule requires the `strictNullChecks` compiler option to be turned on to function correctly.
+2:1-5:37 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+6:3-6:5 Prefer using nullish coalescing operator (`??`) instead of a logical or (`||`), as it is a safer operator.
+7:3-7:5 Prefer using nullish coalescing operator (`??`) instead of a logical or (`||`), as it is a safer operator.
+8:3-8:5 Prefer using nullish coalescing operator (`??`) instead of a logical or (`||`), as it is a safer operator.
+9:3-9:5 Prefer using nullish coalescing operator (`??`) instead of a logical or (`||`), as it is a safer operator.
+10:3-10:5 Prefer using nullish coalescing operator (`??`) instead of a logical or (`||`), as it is a safer operator.
+11:3-11:6 Prefer using nullish coalescing operator (`??=`) instead of a logical assignment (`||=`), as it is a safer operator.
+15:1-15:28 Prefer using nullish coalescing operator (`??=`) instead of an assignment expression, as it is simpler to read.
+17:11-17:34 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+1:1-1:23 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+3:1-3:34 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+3:3-3:5 Prefer using nullish coalescing operator (`??`) instead of a logical or (`||`), as it is a safer operator.

@@ -5,9 +5,8 @@
  * `--typed` puts the code into the TypeScript project of the original's own tests.
  * The expected result still comes from the original, so this only takes the code.
  */
-import { createHash } from "node:crypto";
-import { appendFileSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
+import { addCounterexample } from "./case-files.mjs";
 import { lintWithOriginal } from "./lint-original.mjs";
 import { PROJECTS } from "./runner-case.mjs";
 
@@ -27,7 +26,4 @@ const testCase = {
 const result = await lintWithOriginal(name, testCase);
 console.log(JSON.stringify(result, null, 2));
 if (!result.reports) process.exit(1);
-const id = createHash("sha256").update(JSON.stringify(testCase)).digest("hex").slice(0, 16);
-const folder = join(import.meta.dirname, "counterexamples");
-mkdirSync(folder, { recursive: true });
-appendFileSync(join(folder, `${name.replace("/", "__")}.jsonl`), `${JSON.stringify({ id, ...testCase, kind: "linter", from: "add-case.mjs" })}\n`);
+addCounterexample(name, testCase, "add-case.mjs");

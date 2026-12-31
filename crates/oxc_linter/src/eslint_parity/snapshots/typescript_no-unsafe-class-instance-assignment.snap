@@ -1,0 +1,89 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+10:12-10:26 This object literal is used where an instance of class `Point` is expected.
+12:25-12:39 This value is used where an instance of class `Point` is expected, but was not created by its constructor.
+8:34-8:48 This object literal is used where an instance of class `Point` is expected.
+9:10-9:24 This object literal is used where an instance of class `Point` is expected.
+10:23-10:28 This value is used where an instance of class `Point` is expected, but was not created by its constructor.
+6:14-6:19 This value is used where an instance of class `Beta` is expected, but was not created by its constructor.
+8:24-8:30 This value is used where an instance of class `Point` is expected, but was not created by its constructor.
+10:27-10:32 This value is used where an instance of class `Point` is expected, but was not created by its constructor.
+11:30-11:48 This object literal is used where an instance of class `Label` is expected.
+8:22-8:44 This object literal is used where an instance of class `Point` is expected.
+9:10-9:24 This object literal is used where an instance of class `Point` is expected.
+12:23-12:28 This value is used where an instance of class `Point` is expected, but was not created by its constructor.
+8:31-8:62 This value is used where an instance of class `Point` is expected, but was not created by its constructor.
+12:32-12:37 This value is used where an instance of class `Point` is expected, but was not created by its constructor.
+8:38-8:58 This object literal is used where an instance of class `Point` is expected.
+10:8-10:13 This value is used where an instance of class `Point` is expected, but was not created by its constructor.
+9:26-9:31 This value is used where an instance of class `Point` is expected, but was not created by its constructor.
+8:24-8:30 This value is used where an instance of class `Point` is expected, but was not created by its constructor.
+9:25-9:31 This value is used where an instance of class `Point` is expected, but was not created by its constructor.
+8:22-8:36 This object literal is used where an instance of class `Point` is expected.
+8:26-8:40 This object literal is used where an instance of class `Point` is expected.
+5:22-5:39 This object literal is used where an instance of class `Shape` is expected.
+9:18-9:32 This object literal is used where an instance of class `Point` is expected.
+10:11-10:16 This value is used where an instance of class `Point` is expected, but was not created by its constructor.
+11:22-11:42 This object literal is used where an instance of class `Point` is expected.
+11:10-11:12 This value is used where an instance of class `Point` is expected, but was not created by its constructor.
+9:44-9:49 This value is used where an instance of class `Point` is expected, but was not created by its constructor.
+8:43-8:57 This object literal is used where an instance of class `Point` is expected.
+9:22-9:28 This value is used where an instance of class `Point` is expected, but was not created by its constructor.
+10:23-10:28 This value is used where an instance of class `Point` is expected, but was not created by its constructor.
+9:22-9:46 This value is used where an instance of class `Point` is expected, but was not created by its constructor.
+10:22-10:27 This value is used where an instance of class `Point` is expected, but was not created by its constructor.
+9:34-9:39 This value is used where an instance of class `Point` is expected, but was not created by its constructor.
+7:18-7:19 This value is used where an instance of class `Point` is expected, but was not created by its constructor.
+15:22-15:38 This object literal is used where an instance of class `Point` is expected.
+11:24-11:30 This value is used where an instance of class `Point` is expected, but was not created by its constructor.
+10:37-10:42 This value is used where an instance of class `Point` is expected, but was not created by its constructor.
+9:38-9:68 This value is used where an instance of class `Point` is expected, but was not created by its constructor.
+13:12-13:26 This object literal is used where an instance of class `Point` is expected.
+10:48-10:53 This value is used where an instance of class `Point` is expected, but was not created by its constructor.
+7:10-7:11 This value is used where an instance of class `Point` is expected, but was not created by its constructor.
+9:45-9:50 This value is used where an instance of class `Point` is expected, but was not created by its constructor.
+9:53-9:58 This value is used where an instance of class `Point` is expected, but was not created by its constructor.
+15:10-15:15 This value is used where an instance of class `Point` is expected, but was not created by its constructor.
+6:22-6:36 This object literal is used where an instance of class `Point` is expected.
+10:24-10:40 This value is used where an instance of class `Point` is expected, but was not created by its constructor.
+14:11-14:16 This value is used where an instance of class `Point` is expected, but was not created by its constructor.
+10:25-10:30 This value is used where an instance of class `Point` is expected, but was not created by its constructor.
+9:27-9:32 This value is used where an instance of class `Point` is expected, but was not created by its constructor.
+10:6-10:11 This value is used where an instance of class `Point` is expected, but was not created by its constructor.
+9:22-9:34 This value is used where an instance of class `Point` is expected, but was not created by its constructor.
+9:36-9:64 This value is used where an instance of class `Point` is expected, but was not created by its constructor.
+9:34-9:48 This object literal is used where an instance of class `Point` is expected.
+8:25-8:52 This value is used where an instance of class `Point` is expected, but was not created by its constructor.
+10:38-10:43 This value is used where an instance of class `Point` is expected, but was not created by its constructor.
+9:22-9:27 This value is used where an instance of class `Point` is expected, but was not created by its constructor.
+8:15-8:29 This object literal is used where an instance of class `Point` is expected.
+9:17-9:31 This object literal is used where an instance of class `Point` is expected.
+8:30-8:44 This object literal is used where an instance of class `Point` is expected.
+9:34-9:40 This value is used where an instance of class `Point` is expected, but was not created by its constructor.
+9:39-9:45 This value is used where an instance of class `Point` is expected, but was not created by its constructor.
+9:22-9:34 This object literal is used where an instance of class `Point` is expected.
+10:34-10:39 This value is used where an instance of class `Point` is expected, but was not created by its constructor.
+9:17-9:31 This object literal is used where an instance of class `Point` is expected.
+11:12-11:17 This value is used where an instance of class `Point` is expected, but was not created by its constructor.
+9:10-9:24 This object literal is used where an instance of class `Point` is expected.
+9:49-9:54 This value is used where an instance of class `Point` is expected, but was not created by its constructor.
+8:22-8:36 This object literal is used where an instance of class `Point` is expected.
+10:10-10:15 This value is used where an instance of class `Point` is expected, but was not created by its constructor.
+9:22-9:27 This value is used where an instance of class `Point` is expected, but was not created by its constructor.
+10:10-10:33 This value is used where an instance of class `Point` is expected, but was not created by its constructor.
+5:26-5:38 This object literal is used where an instance of class `Box<number>` is expected.
+10:13-10:18 This value is used where an instance of class `Point` is expected, but was not created by its constructor.
+8:28-8:42 This object literal is used where an instance of class `Point` is expected.
+8:15-8:29 This object literal is used where an instance of class `Point` is expected.
+9:6-9:20 This object literal is used where an instance of class `Point` is expected.
+8:43-8:57 This object literal is used where an instance of class `Point` is expected.
+9:9-9:23 This object literal is used where an instance of class `Point` is expected.
+9:35-9:40 This value is used where an instance of class `Point` is expected, but was not created by its constructor.
+9:30-9:44 This object literal is used where an instance of class `Point` is expected.
+9:15-9:37 This value is used where an instance of class `Point` is expected, but was not created by its constructor.
+8:44-8:58 This object literal is used where an instance of class `Point` is expected.
+9:48-9:53 This value is used where an instance of class `Point` is expected, but was not created by its constructor.
+9:31-9:45 This object literal is used where an instance of class `Point` is expected.
+14:22-14:38 This value is used where an instance of class `Point` is expected, but was not created by its constructor.
+10:9-10:14 This value is used where an instance of class `Point` is expected, but was not created by its constructor.

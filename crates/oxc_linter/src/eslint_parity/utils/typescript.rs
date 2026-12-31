@@ -2,8 +2,6 @@
 //!
 //! Function names follow the original, so a rule reads the same in both languages.
 
-use std::cmp::Ordering;
-
 use cow_utils::CowUtils;
 use oxc_allocator::Allocator;
 use oxc_ast::{AstKind, ast::*};
@@ -857,28 +855,6 @@ pub fn is_reference_to_global_function(
     true
 }
 
-/// `a.localeCompare(b)` for text of a type, which is nearly always ASCII.
-///
-/// Letters come in the order of the alphabet and only then lower case before upper case. Other
-/// characters come after the letters, in the order of their code points.
-pub fn locale_compare(a: &str, b: &str) -> Ordering {
-    const ORDER: &str =
-        "\t\n\u{b}\u{c}\r _-,;:!?.'\"()[]{}@*/\\&#%`^+<=>|~$0123456789abcdefghijklmnopqrstuvwxyz";
-    let weights = |text: &str| -> Vec<usize> {
-        text.chars()
-            // Control characters do not count
-            .filter(|char| !char.is_control() || char.is_ascii_whitespace() || *char == '\u{b}')
-            .map(|char| {
-                let lower = char.to_ascii_lowercase();
-                ORDER.find(lower).unwrap_or(ORDER.len() + char as usize)
-            })
-            .collect()
-    };
-    let cases =
-        |text: &str| -> Vec<bool> { text.chars().map(|char| char.is_ascii_uppercase()).collect() };
-    weights(a).cmp(&weights(b)).then_with(|| cases(a).cmp(&cases(b)))
-}
-
 /// Whether the member expression reads one of these properties, as in `a.sort` or `a['sort']`.
 pub fn is_static_member_access_of_value<'a>(
     member: &'a Expression<'a>,
@@ -986,8 +962,7 @@ pub fn plain_regex_text(pattern: &str, flags: &str, anchor: Anchor) -> Option<St
     let parsed = parser.parse().ok()?;
     let [alternative] = parsed.body.body.as_slice() else { return None };
     let terms = match (anchor, alternative.body.as_slice()) {
-        (Anchor::Start, [_, terms @ ..]) | (Anchor::End, [terms @ .., _]) => terms,
-        (_, terms) => terms,
+        (Anchor::Start, [_, terms @ ..]) | (Anchor::End, [terms @ .., _]) | (_, terms) => terms,
     };
     let mut units: Vec<u16> = vec![];
     for term in terms {
@@ -1075,11 +1050,11 @@ pub struct TypeConstituentTokens<'c> {
 
 impl TypeConstituentTokens<'_> {
     pub fn outer_start(&self) -> u32 {
-        self.operator_before.map_or(self.start, |token| token.start())
+        self.operator_before.map_or(self.start, Token::start)
     }
 
     pub fn outer_end(&self) -> u32 {
-        self.operator_after.map_or(self.end, |token| token.end())
+        self.operator_after.map_or(self.end, Token::end)
     }
 }
 

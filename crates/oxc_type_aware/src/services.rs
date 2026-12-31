@@ -1,16 +1,25 @@
 use std::{
+    any::{Any, TypeId},
     cell::{OnceCell, RefCell, RefMut},
     ptr::NonNull,
+    sync::{Arc, Mutex, OnceLock},
 };
 
 use oxc_ast::{AstKind, ast::Expression};
 use oxc_span::{GetSpan, Span};
+use rustc_hash::FxHashMap;
 use tsrs_ast::{Kind, Node, SourceFile, Symbol};
 use tsrs_checker::{Checker, Type};
 use tsrs_compiler::Program;
 use tsrs_core::P;
 
 use crate::node_map::{NodeMap, start_of, unwrap};
+
+type ProjectValue = Arc<dyn Any + Send + Sync>;
+
+/// What rules found out about a whole project. `visit_files` makes one, and all threads share it.
+#[derive(Default)]
+pub struct ProjectValues(Mutex<FxHashMap<TypeId, Arc<OnceLock<ProjectValue>>>>);
 
 /// Types of one file, as typescript-eslint's `ParserServices` gives them to a rule.
 ///
@@ -20,6 +29,7 @@ pub struct TypeServices {
     pub file: P<SourceFile>,
     checker: RefCell<NonNull<Checker>>,
     nodes: OnceCell<NodeMap>,
+    project_values: Arc<ProjectValues>,
 }
 
 impl TypeServices {
@@ -32,9 +42,38 @@ impl TypeServices {
         program: &'static Program,
         checker: &mut Checker,
         file: P<SourceFile>,
+        project_values: Arc<ProjectValues>,
     ) -> Self {
         let checker = RefCell::new(NonNull::from(checker));
-        Self { program, file, checker, nodes: OnceCell::new() }
+        Self { program, file, checker, nodes: OnceCell::new(), project_values }
+    }
+
+    /// A value that is the same for every file of the project, such as who calls which function.
+    ///
+    /// The first file makes it, and files on other threads wait. The type of the value is its key, so
+    /// each rule needs a type of its own.
+    ///
+    /// # Panics
+    /// Panics if `make` panicked on another thread.
+    pub fn project_value<T: Any + Send + Sync>(&self, make: impl FnOnce() -> T) -> Arc<T> {
+        let slot = {
+            let mut values = self.project_values.0.lock().unwrap();
+            Arc::clone(values.entry(TypeId::of::<T>()).or_default())
+        };
+        let value = slot.get_or_init(|| Arc::new(make()));
+        Arc::clone(value).downcast().expect("the key is the type")
+    }
+
+    /// The file of the project that a module path in `file` leads to, as `ts.resolveModuleName`.
+    ///
+    /// It also works for `require('./a')`, which TypeScript itself does not look up in a `.ts` file.
+    pub fn resolve_module(&self, path: &str, file: &str) -> Option<P<SourceFile>> {
+        let host = ModuleHost(self.program);
+        let options = tsrs_module::ResolverOptions::new(&host, self.program.options());
+        let resolver = tsrs_module::new_resolver(options);
+        let mode = tsrs_core::RESOLUTION_MODE_NONE;
+        let (module, _) = resolver.resolve_module_name(path, file, mode, None).ok()?;
+        self.program.get_source_file(module.resolved_file_name)
     }
 
     /// `services.program.getTypeChecker()`. Hold the result only for one group of questions,
@@ -90,5 +129,18 @@ impl TypeServices {
     /// `node.getStart()`.
     pub fn start_of(&self, node: P<Node>) -> u32 {
         start_of(self.file, node)
+    }
+}
+
+/// Lets the module resolver read files where the program does.
+struct ModuleHost(&'static Program);
+
+impl tsrs_module::ResolutionHost for ModuleHost {
+    fn fs(&self) -> &dyn tsrs_vfs::FS {
+        self.0.host().fs()
+    }
+
+    fn get_current_directory(&self) -> &str {
+        self.0.host().get_current_directory()
     }
 }

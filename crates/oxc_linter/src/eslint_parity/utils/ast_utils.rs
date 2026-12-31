@@ -425,7 +425,7 @@ fn is_default_in_call<'a>(
             _ => None,
         })
         .is_some_and(|member| match member.object().without_parentheses() {
-            Expression::Identifier(id) => ctx.is_reference_to_global_variable(id),
+            Expression::Identifier(id) => is_global_reference(id, ctx),
             _ => false,
         })
     {
