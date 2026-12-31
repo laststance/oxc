@@ -757,6 +757,19 @@ impl ProjectFolders {
         }
         Ok(moved(&project.root.to_string_lossy()).into())
     }
+
+    /// Gives the folder its recorded name again in the messages about one of its files.
+    fn with_recorded_names(&self, path: &Path, mut outcome: Outcome) -> Outcome {
+        if let Outcome::Reports { reports } = &mut outcome
+            && let Some(folder) = self.0.iter().find(|folder| path.starts_with(folder))
+        {
+            for Report { message, .. } in reports {
+                *message =
+                    message.cow_replace(&*folder.to_string_lossy(), PROJECT_ROOT).into_owned();
+            }
+        }
+        outcome
+    }
 }
 
 impl Drop for ProjectFolders {
@@ -945,7 +958,8 @@ fn lint_typed_with(
                         } else if let Some(fatal) = marked(UNPARSED) {
                             Outcome::Fatal { fatal: fatal.to_string() }
                         } else {
-                            describe_all(&cases[index], messages)
+                            let outcome = describe_all(&cases[index], messages);
+                            project_folders.with_recorded_names(&path, outcome)
                         }
                     }
                     None => Outcome::Reports { reports: vec![] },

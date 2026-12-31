@@ -428,7 +428,11 @@ export async function lintWithOriginal(name, testCase) {
     const verify = () => new Linter({ cwd: base }).verify(testCase.code, configs, { filename });
     messages = testCase.mockedFile === undefined ? verify() : withMockedFile(testCase.mockedFile, verify);
   } catch (error) {
-    return { crash: error.message.split("\n")[0] };
+    const crash = error.message.split("\n")[0];
+    // A rule can refuse a project with an error that starts with its own name. ESLint stops there and
+    // prints it, and the port reports the same text at the start of the file.
+    if (crash.startsWith(`${testCase.rule} `)) return { reports: [{ message: crash, line: 1, column: 1, endLine: 1, endColumn: 1 }] };
+    return { crash };
   }
   const fatal = messages.find((message) => message.fatal);
   // Some tests hold TypeScript but name no parser. Oxc reads both, so the original should too.
