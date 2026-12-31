@@ -11,7 +11,7 @@ use crate::{
     AstNode,
     context::LintContext,
     eslint_parity::utils::{
-        eslint_a::static_member_name, eslint_tokens::can_tokens_be_adjacent,
+        ast_utils::static_member_name, eslint_tokens::can_tokens_be_adjacent,
         estree_nodes::identifier_name, scope_manager::ScopeManager,
     },
     rule::Rule,

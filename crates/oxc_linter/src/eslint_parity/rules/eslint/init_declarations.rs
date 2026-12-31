@@ -1,18 +1,13 @@
 use schemars::JsonSchema;
 use serde::Deserialize;
 
-use oxc_ast::{
-    AstKind,
-    ast::{BindingPattern, VariableDeclaration, VariableDeclarationKind},
-};
-use oxc_diagnostics::OxcDiagnostic;
+use oxc_ast::AstKind;
 use oxc_macros::declare_oxc_lint;
-use oxc_span::{GetSpan, Span};
+use oxc_span::GetSpan;
 
 use crate::{
-    AstNode,
     context::LintContext,
-    eslint_parity::utils::estree_nodes::parent,
+    eslint_parity::utils::typescript_extends::check_init_declarations,
     rule::{Rule, TupleRuleConfig},
 };
 
@@ -101,63 +96,16 @@ impl Rule for InitDeclarations {
     }
 
     fn run_once(&self, ctx: &LintContext) {
+        let Config(mode, options) = &*self.0;
+        let is_always = mode.unwrap_or_default() == Mode::Always;
+        let ignores_loops = options.as_ref().is_some_and(|options| options.ignore_for_loop_init);
         let flags = declare_flags(ctx);
         for node in ctx.nodes() {
             let AstKind::VariableDeclaration(declaration) = node.kind() else { continue };
             let last = flags.partition_point(|(offset, _)| *offset <= declaration.span.start);
             if !declaration.declare && !last.checked_sub(1).is_some_and(|last| flags[last].1) {
-                self.check(node, declaration, ctx);
+                check_init_declarations(node, is_always, ignores_loops, ctx, GetSpan::span);
             }
-        }
-    }
-}
-
-impl InitDeclarations {
-    /// Reports the declarators of one declaration that break the mode.
-    fn check<'a>(
-        &self,
-        node: &AstNode<'a>,
-        declaration: &VariableDeclaration<'a>,
-        ctx: &LintContext<'a>,
-    ) {
-        let Config(mode, options) = &*self.0;
-        let mode = mode.unwrap_or_default();
-        let around = parent(node.id(), ctx).kind();
-        // In a loop, only the place before the first `;`, or before `in` and `of`, is a value
-        let loop_value: Option<Span> = match around {
-            AstKind::ForStatement(statement) => {
-                Some(statement.init.as_ref().map_or_default(GetSpan::span))
-            }
-            AstKind::ForInStatement(statement) => Some(statement.left.span()),
-            AstKind::ForOfStatement(statement) => Some(statement.left.span()),
-            _ => None,
-        };
-        let is_constant = matches!(
-            declaration.kind,
-            VariableDeclarationKind::Const
-                | VariableDeclarationKind::Using
-                | VariableDeclarationKind::AwaitUsing
-        );
-        let is_ignored = loop_value.is_some()
-            && options.as_ref().is_some_and(|options| options.ignore_for_loop_init);
-        for declarator in &declaration.declarations {
-            let BindingPattern::BindingIdentifier(id) = &declarator.id else { continue };
-            let is_initialized = match loop_value {
-                Some(value) => value == declaration.span,
-                None => declarator.init.is_some(),
-            };
-            let message = match mode {
-                Mode::Always if !is_initialized => "should",
-                Mode::Never if !is_constant && is_initialized && !is_ignored => "should not",
-                _ => continue,
-            };
-            ctx.diagnostic(
-                OxcDiagnostic::warn(format!(
-                    "Variable '{}' {message} be initialized on declaration.",
-                    id.name
-                ))
-                .with_label(declarator.span),
-            );
         }
     }
 }

@@ -12,8 +12,8 @@ use crate::{
     context::LintContext,
     eslint_parity::utils::{
         ast_utils::is_default_this_binding,
-        eslint_b::member_property,
         estree_nodes::{is_expression, is_module, parent},
+        global_object::{global_members, member_property},
         scope_manager::{ScopeManager, language_option},
     },
     rule::{DefaultRuleConfig, Rule},
@@ -86,15 +86,8 @@ fn check_global_object(ctx: &LintContext) {
     let scopes = ctx.scope_manager();
     for name in ["global", "window", "globalThis"] {
         let Some(variable) = scopes.variable_in(ScopeManager::GLOBAL, name) else { continue };
-        for reference in &scopes.variables[variable].references {
-            let mut node = parent(scopes.references[*reference].identifier.node, ctx);
-            // `window.window.eval`
-            while member_property(node, ctx).is_some_and(|(property, _)| property == name) {
-                node = parent(node.id(), ctx);
-            }
-            if let Some((property, span)) = member_property(node, ctx)
-                && property == "eval"
-            {
+        for (_, property, span) in global_members(&scopes.variables[variable], ctx) {
+            if property == "eval" {
                 report(span, ctx);
             }
         }

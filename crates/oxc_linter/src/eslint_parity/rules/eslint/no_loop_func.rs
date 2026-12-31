@@ -2,7 +2,7 @@ use oxc_macros::declare_oxc_lint;
 
 use crate::{
     context::LintContext,
-    eslint_parity::utils::typescript_extends_b::{LoopFunctionOptions, check_loop_functions},
+    eslint_parity::utils::loop_functions::{LoopFunctionOptions, check_loop_functions},
     rule::Rule,
 };
 

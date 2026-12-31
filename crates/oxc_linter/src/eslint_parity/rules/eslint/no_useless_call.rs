@@ -9,7 +9,7 @@ use oxc_span::GetSpan;
 use crate::{
     AstNode,
     context::LintContext,
-    eslint_parity::utils::{eslint_a::skip_chain_to_member, eslint_b::equal_tokens},
+    eslint_parity::utils::ast_utils::{equal_tokens, skip_chain_to_member},
     rule::Rule,
 };
 

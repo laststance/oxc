@@ -15,10 +15,8 @@ use crate::{
     AstNode,
     context::LintContext,
     eslint_parity::utils::{
-        eslint_a::{
-            function_head_span, is_start_of_expression_statement, needs_preceding_semicolon,
-            upper_case_function_name,
-        },
+        ast_utils::{function_head_span, upper_case_function_name},
+        automatic_semicolons::{is_start_of_expression_statement, needs_preceding_semicolon},
         estree_nodes::{is_function, parent},
     },
     rule::Rule,

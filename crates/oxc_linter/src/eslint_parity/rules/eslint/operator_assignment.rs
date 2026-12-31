@@ -12,7 +12,7 @@ use crate::{
     AstNode,
     context::LintContext,
     eslint_parity::utils::{
-        eslint_a::{binary_precedence, precedence_of},
+        ast_utils::{binary_precedence, precedence_of},
         eslint_tokens::{can_tokens_be_adjacent, is_parenthesised},
         same_reference::{Keys, Side, is_same_reference},
     },

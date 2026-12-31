@@ -20,8 +20,8 @@ use crate::{
             CodePathRule, CurrentPath, FinishedPath, SegmentId, Segments, analyze_code_paths,
         },
         comments::exported_names,
-        eslint_a::identifiers_of,
         estree_nodes::estree_span,
+        identifier_names::identifiers_of,
         scope_manager::{
             DefinitionKind, ScopeIndex, ScopeKind, ScopeManager, Variable, VariableIndex,
         },

@@ -10,7 +10,7 @@ use oxc_macros::declare_oxc_lint;
 use oxc_span::GetSpan;
 
 use crate::{
-    AstNode, context::LintContext, eslint_parity::utils::typescript::name_from_member, rule::Rule,
+    AstNode, context::LintContext, eslint_parity::utils::member_names::name_from_member, rule::Rule,
 };
 
 #[derive(Debug, Default, Clone)]
@@ -111,7 +111,7 @@ fn class_accessor<'a>(
         MethodDefinitionKind::Set => Accessor::Setter(only_parameter(&function.params)?),
         _ => return None,
     };
-    Some((name_from_member(&method.key, ctx), accessor))
+    Some((name_from_member(&method.key, ctx).0.into_owned(), accessor))
 }
 
 fn signature_accessor<'a>(
@@ -127,7 +127,7 @@ fn signature_accessor<'a>(
         TSMethodSignatureKind::Set => Accessor::Setter(only_parameter(&method.params)?),
         TSMethodSignatureKind::Method => return None,
     };
-    Some((name_from_member(&method.key, ctx), accessor))
+    Some((name_from_member(&method.key, ctx).0.into_owned(), accessor))
 }
 
 fn only_parameter<'a>(parameters: &'a FormalParameters<'a>) -> Option<&'a FormalParameter<'a>> {

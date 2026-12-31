@@ -3,23 +3,17 @@ use serde::Deserialize;
 
 use oxc_ast::{
     AstKind,
-    ast::{
-        ClassElement, MethodDefinitionKind, MethodDefinitionType, ObjectExpression,
-        ObjectMethodKind, ObjectPropertyKind, TSMethodSignatureKind, TSSignature,
-    },
+    ast::{ObjectExpression, ObjectMethodKind, ObjectPropertyKind},
 };
 use oxc_diagnostics::OxcDiagnostic;
 use oxc_macros::declare_oxc_lint;
-use oxc_semantic::NodeId;
 
 use crate::{
     AstNode,
     context::LintContext,
     eslint_parity::utils::{
-        ast_utils::get_static_property_name,
-        eslint_a::{
-            AccessorKey, accessor_key, accessor_name, function_head_span, is_property_descriptor,
-        },
+        accessors::{Accessors, accessor_name, accessors_of},
+        ast_utils::{function_head_span, get_static_property_name, is_property_descriptor},
     },
     rule::{DefaultRuleConfig, Rule},
 };
@@ -92,39 +86,17 @@ declare_oxc_lint!(
     short_description = "Enforce getter and setter pairs in objects and classes.",
 );
 
-/// One getter or setter in a list of members.
-struct Accessor<'a> {
-    is_getter: bool,
-    key: AccessorKey<'a>,
-    /// The function, or the signature in a type.
-    node: NodeId,
-}
-
-/// Reports the accessors of one list that have no partner.
+/// Reports the accessors of an object, a class or a type that have no partner.
 ///
 /// @param `place` - What the message says before the name of the function.
-fn check_list<'a>(
-    accessors: impl Iterator<Item = Accessor<'a>>,
-    place: &str,
-    config: &Config,
-    ctx: &LintContext<'a>,
-) {
-    let mut groups: Vec<(AccessorKey, Vec<NodeId>, Vec<NodeId>)> = vec![];
-    for accessor in accessors {
-        let index = groups.iter().position(|group| group.0 == accessor.key).unwrap_or_else(|| {
-            groups.push((accessor.key, vec![], vec![]));
-            groups.len() - 1
-        });
-        let group = &mut groups[index];
-        if accessor.is_getter { &mut group.1 } else { &mut group.2 }.push(accessor.node);
-    }
-    for (_, getters, setters) in groups {
+fn check_accessors<'a>(node: &AstNode<'a>, place: &str, config: &Config, ctx: &LintContext<'a>) {
+    for Accessors { getters, setters } in accessors_of(node, ctx) {
         let (lonely, missing) = match (getters.is_empty(), setters.is_empty()) {
             (true, false) if config.set_without_get => (setters, "Getter"),
             (false, true) if config.get_without_set => (getters, "Setter"),
             _ => continue,
         };
-        for node in lonely {
+        for (_, node) in lonely {
             let node = ctx.nodes().get_node(node);
             let name = accessor_name(node, ctx);
             ctx.diagnostic(
@@ -182,64 +154,20 @@ impl Rule for AccessorPairs {
         }
         match node.kind() {
             AstKind::ObjectExpression(object) => {
-                let accessors = object.properties.iter().filter_map(|property| {
-                    let ObjectPropertyKind::MethodProperty(method) = property else { return None };
-                    let is_getter = match method.kind {
-                        ObjectMethodKind::Get => true,
-                        ObjectMethodKind::Set => false,
-                        ObjectMethodKind::Method => return None,
-                    };
-                    let node = method.value.node_id();
-                    Some(Accessor { is_getter, key: accessor_key(&method.key, ctx), node })
-                });
-                check_list(accessors, "", config, ctx);
+                check_accessors(node, "", config, ctx);
                 check_descriptor(node, object, config, ctx);
             }
-            AstKind::ClassBody(body) if config.enforce_for_class_members => {
-                // Static and other members of one name are different properties
-                for is_static in [true, false] {
-                    let accessors = body.body.iter().filter_map(|element| {
-                        let ClassElement::MethodDefinition(method) = element else { return None };
-                        if method.r#type != MethodDefinitionType::MethodDefinition
-                            || method.r#static != is_static
-                        {
-                            return None;
-                        }
-                        let is_getter = match method.kind {
-                            MethodDefinitionKind::Get => true,
-                            MethodDefinitionKind::Set => false,
-                            _ => return None,
-                        };
-                        let node = method.value.node_id();
-                        Some(Accessor { is_getter, key: accessor_key(&method.key, ctx), node })
-                    });
-                    check_list(accessors, "class ", config, ctx);
-                }
+            AstKind::ClassBody(_) if config.enforce_for_class_members => {
+                check_accessors(node, "class ", config, ctx);
             }
-            AstKind::TSTypeLiteral(literal) if config.enforce_for_ts_types => {
-                check_signatures(&literal.members, config, ctx);
-            }
-            AstKind::TSInterfaceBody(body) if config.enforce_for_ts_types => {
-                check_signatures(&body.body, config, ctx);
+            AstKind::TSTypeLiteral(_) | AstKind::TSInterfaceBody(_)
+                if config.enforce_for_ts_types =>
+            {
+                check_accessors(node, "type ", config, ctx);
             }
             _ => {}
         }
     }
-}
-
-/// Checks the signatures of an interface or a type literal, with `enforceForTSTypes`.
-fn check_signatures<'a>(members: &[TSSignature<'a>], config: &Config, ctx: &LintContext<'a>) {
-    let accessors = members.iter().filter_map(|member| {
-        let TSSignature::TSMethodSignature(signature) = member else { return None };
-        let is_getter = match signature.kind {
-            TSMethodSignatureKind::Get => true,
-            TSMethodSignatureKind::Set => false,
-            TSMethodSignatureKind::Method => return None,
-        };
-        let node = signature.node_id();
-        Some(Accessor { is_getter, key: accessor_key(&signature.key, ctx), node })
-    });
-    check_list(accessors, "type ", config, ctx);
 }
 
 #[test]

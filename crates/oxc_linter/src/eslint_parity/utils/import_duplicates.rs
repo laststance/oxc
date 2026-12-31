@@ -4,7 +4,7 @@ use oxc_ast::ast::{ImportDeclaration, ImportDeclarationSpecifier};
 use oxc_parser::{Kind, Token};
 use oxc_span::Span;
 
-use crate::eslint_parity::SourceCode;
+use crate::eslint_parity::{SourceCode, utils::estree_nodes::specifiers_of};
 
 use super::{import_edits::Edits, import_file::ImportContext, import_resolve::Resolved};
 
@@ -71,13 +71,6 @@ pub fn remove_statement(statement: Span, source_code: &SourceCode, edits: &mut E
     if source_code.text()[statement.end as usize..].starts_with('\n') {
         edits.remove(Span::new(statement.end, statement.end + 1));
     }
-}
-
-/// Specifiers of an import, which are none in `import "a"`.
-pub fn specifiers_of<'n, 'a>(
-    import: &'n ImportDeclaration<'a>,
-) -> &'n [ImportDeclarationSpecifier<'a>] {
-    import.specifiers.as_ref().map_or(&[], |specifiers| specifiers.as_slice())
 }
 
 pub fn default_name<'n>(import: &'n ImportDeclaration<'_>) -> Option<&'n str> {

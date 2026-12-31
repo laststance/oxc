@@ -13,7 +13,7 @@ use oxc_span::GetSpan;
 
 use crate::{
     context::LintContext,
-    eslint_parity::utils::eslint_b::is_constant,
+    eslint_parity::utils::constant_expressions::is_constant,
     rule::{DefaultRuleConfig, Rule},
 };
 

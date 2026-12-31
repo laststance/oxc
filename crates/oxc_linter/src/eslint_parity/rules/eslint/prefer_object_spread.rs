@@ -14,7 +14,7 @@ use crate::{
         source_code::{is_line_break, is_whitespace},
         utils::{
             ast_utils::get_static_property_name,
-            eslint_a::{is_start_of_expression_statement, needs_preceding_semicolon},
+            automatic_semicolons::{is_start_of_expression_statement, needs_preceding_semicolon},
             eslint_tokens::is_parenthesised,
             estree_nodes::parent,
             reference_tracker::{TraceMap, global_references},

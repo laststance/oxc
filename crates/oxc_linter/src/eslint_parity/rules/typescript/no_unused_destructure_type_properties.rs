@@ -15,13 +15,13 @@ use crate::{
     AstNode,
     context::LintContext,
     eslint_parity::utils::{
+        member_names::static_member_value,
         ts_api_utils::{
             is_numeric_property_name, is_type_flag_set, literal_text, union_constituents,
         },
         type_utils::{is_builtin_symbol_like_recurser, is_symbol_from_default_library},
         typescript::{
-            constrained_type_of, get_static_property_name, type_constituent_tokens,
-            unparenthesized, without_type_parentheses,
+            constrained_type_of, type_constituent_tokens, unparenthesized, without_type_parentheses,
         },
     },
     fixer::RuleFixer,
@@ -506,7 +506,7 @@ impl<'a> PatternChecker<'_, 'a> {
                 return union_constituents(&ty).iter().map(|part| Key::of_type(*part)).collect();
             }
             let is_numeric = matches!(key, PropertyKey::StaticNumericLiteral(_));
-            let name = get_static_property_name(key, self.ctx).unwrap_or_default();
+            let name = static_member_value(key, self.ctx).unwrap_or_default();
             vec![Key::of_text(name, is_numeric)]
         };
         Some(

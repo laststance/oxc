@@ -160,7 +160,7 @@ impl ImportContext<'_, '_> {
     }
 
     pub fn module_info_of(&self, target: &Target, from: &str) -> Option<Arc<ModuleInfo>> {
-        self.module_info_at(target.path(from, self)?)
+        self.module_info_at(&target.path(from, self)?)
     }
 
     pub fn module_info_at(&self, path: &str) -> Option<Arc<ModuleInfo>> {
@@ -866,7 +866,7 @@ impl ModuleInfo {
     ) -> impl Iterator<Item = (Option<Arc<Self>>, bool)> {
         self.stars.iter().filter_map(move |star| {
             let path = star.target.path(&self.path, imports)?;
-            Some((imports.module_info_at(path), star.is_type_only))
+            Some((imports.module_info_at(&path), star.is_type_only))
         })
     }
 

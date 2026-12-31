@@ -16,7 +16,7 @@ use oxc_syntax::operator::AssignmentOperator;
 use crate::{
     context::LintContext,
     eslint_parity::utils::{
-        ast_utils::static_string_value, scope_manager::DefinitionKind, typescript_b::estree_parent,
+        ast_utils::static_string_value, estree_nodes, scope_manager::DefinitionKind,
     },
     rule::Rule,
 };
@@ -128,7 +128,7 @@ fn parent_function(node: NodeId, ctx: &LintContext) -> Option<NodeId> {
 /// The original takes every arrow function that a call holds for an immediately invoked one.
 fn is_arrow_in_call(function: NodeId, ctx: &LintContext) -> bool {
     matches!(ctx.nodes().kind(function), AstKind::ArrowFunctionExpression(_))
-        && matches!(estree_parent(function, ctx).kind(), AstKind::CallExpression(_))
+        && matches!(estree_nodes::parent(function, ctx).kind(), AstKind::CallExpression(_))
 }
 
 /// Whether the first reference of this name in its scope reads a parameter.
@@ -171,18 +171,20 @@ fn check_constructor<'a>(
 ) {
     let is_in_constructor = ctx.nodes().ancestors(node).any(|ancestor| {
         matches!(ancestor.kind(), AstKind::Function(function) if function.body.is_some())
-            && is_constructor(estree_parent(ancestor.id(), ctx).kind())
+            && is_constructor(estree_nodes::parent(ancestor.id(), ctx).kind())
     });
     if !is_in_constructor {
         return;
     }
     let Some(mut function) = parent_function(node, ctx) else { return };
     if is_arrow_in_call(function, ctx) {
-        let Some(outer) = parent_function(estree_parent(function, ctx).id(), ctx) else { return };
+        let Some(outer) = parent_function(estree_nodes::parent(function, ctx).id(), ctx) else {
+            return;
+        };
         function = outer;
     }
     let AstKind::Function(constructor) = ctx.nodes().kind(function) else { return };
-    if !is_constructor(estree_parent(function, ctx).kind()) {
+    if !is_constructor(estree_nodes::parent(function, ctx).kind()) {
         return;
     }
     if let AssignmentTarget::AssignmentTargetIdentifier(left) = &assignment.left {
@@ -243,7 +245,7 @@ fn check_property_definition(
             && matches!(
                 definition.value.as_ref().map(Expression::without_parentheses),
                 Some(Expression::CallExpression(call))
-                    if call.node_id.get() == estree_parent(function, ctx).id()
+                    if call.node_id.get() == estree_nodes::parent(function, ctx).id()
             );
         if !is_value {
             return;

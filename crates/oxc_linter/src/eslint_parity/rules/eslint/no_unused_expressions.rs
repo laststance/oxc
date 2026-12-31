@@ -9,7 +9,7 @@ use crate::{
     context::LintContext,
     eslint_parity::utils::{
         scope_manager::has_strict_mode,
-        typescript_extends_b::{UnusedExpressionOptions, report_unused_expression},
+        typescript_extends::{UnusedExpressionOptions, report_unused_expression},
     },
     rule::{DefaultRuleConfig, Rule},
 };

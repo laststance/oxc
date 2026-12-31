@@ -29,7 +29,7 @@ use crate::{
         },
         type_utils::heritage_clauses,
         typescript::{
-            FunctionNode, contextual_type_at, get_function_head_loc, get_parent_function_node,
+            FunctionNode, contextual_type_at, function_head_loc, get_parent_function_node,
             has_side_effect, returned_expressions, unparenthesized,
         },
         typescript_wrapping_fixer::wrap_node,
@@ -332,7 +332,10 @@ impl<'a> Check<'_, 'a> {
             return;
         };
         if function.is_generator() {
-            ctx.diagnostic(report(has_value, get_function_head_loc(function, ctx)));
+            ctx.diagnostic(report(
+                has_value,
+                function_head_loc(ctx.nodes().get_node(function.kind().node_id()), ctx),
+            ));
             return;
         }
         let short_body = match function {
@@ -349,7 +352,7 @@ impl<'a> Check<'_, 'a> {
         if function.is_async() {
             let diagnostic = report(
                 "Async function used in a context where a void function is expected.",
-                get_function_head_loc(function, ctx),
+                function_head_loc(ctx.nodes().get_node(function.kind().node_id()), ctx),
             );
             match short_body.filter(|_| !has_await(function, ctx)) {
                 Some(body) if has_side_effect(body) => {

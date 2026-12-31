@@ -61,6 +61,18 @@ pub fn is_undeclared(name: &str, scope: ScopeIndex, ctx: &LintContext<'_>) -> bo
     find_variable(name, scope, ctx).is_none_or(|variable| variable.defs.is_empty())
 }
 
+/// Whether a name means something that the code never declares and the config knows, such as a
+/// built-in.
+///
+/// Rules ask it where the original asks `variable && variable.identifiers.length === 0`. The scope
+/// manager holds a configured global only if the file mentions it, so a missing one counts too.
+pub fn is_known_global(name: &str, scope: ScopeIndex, ctx: &LintContext<'_>) -> bool {
+    find_variable(name, scope, ctx).map_or_else(
+        || ctx.scope_manager().has_undeclared_global(name, ctx),
+        |variable| variable.identifiers.is_empty(),
+    )
+}
+
 /// Whether the expression is the global `name`, not a local of the same name.
 pub fn is_unshadowed_global(
     expression: &Expression<'_>,
