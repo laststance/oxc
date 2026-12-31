@@ -578,6 +578,7 @@ pub(crate) mod react {
     pub mod jsx_wrap_multilines;
     pub mod no_access_state_in_setstate;
     pub mod no_adjacent_inline_elements;
+    pub mod no_array_index_key;
     pub mod no_arrow_function_lifecycle;
     pub mod no_deprecated;
     pub mod no_did_mount_set_state;
