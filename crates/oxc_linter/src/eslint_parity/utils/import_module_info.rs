@@ -13,12 +13,13 @@ use oxc_ecmascript::BoundNames;
 use oxc_span::GetSpan;
 
 use super::{
+    broken_module::keep_module_statements,
     import::Original,
     import_default_name,
     import_export_map::{identifier_of, is_module, name_of_declaration},
     import_file::ImportContext,
     import_module::{
-        Edge, OrderedMap, ParseError, ParsedModule, Target, for_each_name, group_by_path,
+        Edge, OrderedMap, ParseError, ParsedModule, Reader, Target, for_each_name, group_by_path,
         is_maybe_module, name_of, parse,
     },
     node_path,
@@ -198,18 +199,31 @@ fn read(
     imports: &ImportContext,
 ) -> Option<ModuleInfo> {
     if is_lexed(path, text, imports) {
-        // The lexer only takes JavaScript, and finds no mistakes
-        let lexed =
-            parse(path, text, false, imports, |module| Builder::build(path, module, imports, true));
-        if let Ok(info) = lexed {
-            return info;
+        // The lexer only takes JavaScript, and accepts most mistakes
+        let build =
+            |module: &ParsedModule| (Builder::build(path, module, imports, true), module.is_broken);
+        let lexed = parse(path, text, Reader::Lexer, imports, build).ok().or_else(|| {
+            let kept = keep_module_statements(text)?;
+            parse(path, &kept, Reader::Lexer, imports, |it| build(&it.of_broken(text))).ok()
+        });
+        if let Some((info, is_broken)) = lexed {
+            let mut info = info?;
+            if is_broken
+                && let Ok(Some(parsed)) =
+                    parse(path, text, Reader::parser(is_typescript), imports, |module| {
+                        Builder::build(path, module, imports, false)
+                    })
+            {
+                info.add_parsed(parsed);
+            }
+            return Some(info);
         }
     }
     if !is_maybe_module(text, Original::ImportX) {
         return None;
     }
     let build = |module: &ParsedModule| Builder::build(path, module, imports, false);
-    match parse(path, text, is_typescript, imports, build) {
+    match parse(path, text, Reader::parser(is_typescript), imports, build) {
         Ok(info) => info,
         Err(error) => {
             Some(ModuleInfo { path: path.to_string(), error: Some(error), ..ModuleInfo::default() })
@@ -262,7 +276,15 @@ impl<'a> Builder<'_, '_, 'a> {
         }
         let mut info = builder.info;
         info.deprecation = module.module_deprecation();
-        info.surface = surface_of(&module.program.body);
+        if module.is_broken {
+            for edge in &mut info.edges {
+                edge.names.clear();
+                edge.has_default = false;
+                edge.has_namespace = false;
+            }
+        } else {
+            info.surface = surface_of(&module.program.body);
+        }
         info.export_count = is_lexed.then(|| {
             info.stars.len() + module.program.body.iter().map(count_lexed_exports).sum::<usize>()
         });
@@ -271,7 +293,7 @@ impl<'a> Builder<'_, '_, 'a> {
             info.edges.sort_by_key(|edge| edge.start);
         }
         let is_in_package = info.path.split('/').any(|part| part == "node_modules");
-        if info.stars.is_empty() && !is_in_package {
+        if info.stars.is_empty() && !is_in_package && !module.is_broken {
             info.jsdoc_types = Some(module.jsdoc_types());
         }
         info.has_source_default = info.own.contains_key("default");
@@ -534,6 +556,12 @@ impl<'a> Builder<'_, '_, 'a> {
                 for specifier in &export.specifiers {
                     let local = name_of(&specifier.local);
                     let exported = name_of(&specifier.exported);
+                    if self.is_lexed
+                        && let Some(link) = self.imported(&local)
+                    {
+                        self.info.reexports.insert(exported, link);
+                        continue;
+                    }
                     let mut own = self.export_of(&local);
                     own.is_type_only |=
                         export.export_kind.is_type() || specifier.export_kind.is_type();
@@ -571,6 +599,24 @@ impl<'a> Builder<'_, '_, 'a> {
             }
             _ => {}
         }
+    }
+
+    /// What an import brings in under a name.
+    ///
+    /// The lexer takes `import { a } from "b"; export { a }` for `export { a } from "b"`.
+    fn imported(&self, local: &str) -> Option<Link> {
+        self.module.program.body.iter().find_map(|statement| {
+            let Statement::ImportDeclaration(import) = statement else { return None };
+            let specifier =
+                import.specifiers.iter().flatten().find(|it| it.local().name == local)?;
+            let name = match specifier {
+                ImportDeclarationSpecifier::ImportSpecifier(it) => name_of(&it.imported),
+                ImportDeclarationSpecifier::ImportDefaultSpecifier(_) => "default".to_string(),
+                ImportDeclarationSpecifier::ImportNamespaceSpecifier(_) => return None,
+            };
+            let target = Target::new(import.source.value.as_str()?);
+            Some(Link { local: name, target, is_type_only: false })
+        })
     }
 
     fn add_reexport(
@@ -860,6 +906,24 @@ fn count_default(declaration: &ExportDefaultDeclarationKind) -> (usize, usize) {
 type Seen = FxHashSet<(String, String)>;
 
 impl ModuleInfo {
+    /// Adds what the lexer leaves to a parser, from the tree that the TypeScript parser gives for a
+    /// JavaScript file with types.
+    fn add_parsed(&mut self, parsed: Self) {
+        for (name, own) in &mut self.own {
+            own.deprecation = parsed.own.get(name).and_then(|own| own.deprecation.clone());
+        }
+        for edge in &mut self.edges {
+            if let Some(other) = parsed.edges.iter().find(|other| other.start == edge.start) {
+                edge.names.clone_from(&other.names);
+                edge.has_default = other.has_default;
+                edge.has_namespace = other.has_namespace;
+            }
+        }
+        self.surface = parsed.surface;
+        self.deprecation = parsed.deprecation;
+        self.jsdoc_types = parsed.jsdoc_types;
+    }
+
     fn star_infos(
         &self,
         imports: &ImportContext,

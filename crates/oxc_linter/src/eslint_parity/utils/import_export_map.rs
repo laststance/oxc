@@ -15,7 +15,7 @@ use super::{
     import::Original,
     import_file::ImportContext,
     import_module::{
-        Edge, OrderedMap, ParseError, ParsedModule, Target, for_each_name, is_maybe_module,
+        Edge, OrderedMap, ParseError, ParsedModule, Reader, Target, for_each_name, is_maybe_module,
         name_of, parse,
     },
 };
@@ -112,8 +112,9 @@ fn read(path: &str, text: &str, is_typescript: bool, imports: &ImportContext) ->
     if !is_maybe_module(text, Original::Import) {
         return None;
     }
-    match parse(path, text, is_typescript, imports, |module| Builder::build(path, module, imports))
-    {
+    match parse(path, text, Reader::parser(is_typescript), imports, |module| {
+        Builder::build(path, module, imports)
+    }) {
         Ok(map) => map,
         Err(error) => {
             Some(ExportMap { path: path.to_string(), error: Some(error), ..ExportMap::default() })

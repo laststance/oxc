@@ -12,9 +12,10 @@ use papaya::HashMap;
 use rustc_hash::{FxBuildHasher, FxHashMap, FxHashSet};
 
 use super::{
-    import::{Original, is_glob},
+    import::Original,
     import_file::ImportContext,
     import_module::Edge,
+    is_glob::is_glob,
     minimatch::{GlobOptions, Minimatch, brace_expand},
     node_path::{self, extname, join, resolve},
 };

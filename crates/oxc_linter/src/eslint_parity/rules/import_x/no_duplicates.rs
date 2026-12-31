@@ -33,7 +33,7 @@ use crate::{
             },
             import_edits::Edits,
             import_file::ImportContext,
-            import_module::{parse, read_text},
+            import_module::{Reader, parse, read_text},
         },
     },
     rule::{DefaultRuleConfig, Rule},
@@ -824,7 +824,7 @@ fn declared_modules(path: &str, imports: &ImportContext) -> FxHashSet<String> {
     let Some(text) = read_text(path) else { return FxHashSet::default() };
     let is_typescript =
         imports.settings.is_read_as_typescript(path, imports.ctx.source_type().is_typescript());
-    let modules = parse(path, &text, is_typescript, imports, |module| {
+    let modules = parse(path, &text, Reader::parser(is_typescript), imports, |module| {
         let modules = module.program.body.iter().filter_map(|statement| match statement {
             Statement::TSExternalModuleDeclaration(module) => module.id.value.as_str(),
             _ => None,

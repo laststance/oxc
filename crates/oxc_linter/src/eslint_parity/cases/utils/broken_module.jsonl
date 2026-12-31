@@ -1,0 +1,17 @@
+{"input":{"code":"export const a = ;\n"},"want":"own a\n"}
+{"input":{"code":"export const a: ?string = 1, b = 2;\nimport { c } from './c';\n"},"want":"import './c' at 54\nown a\nown b\n"}
+{"input":{"code":"export function a(b: {| c: d |}): ?string { return import('./e'); }\n"},"want":"dynamic './e' at 58\nown a\n"}
+{"input":{"code":"export default class A extends B { c: ?d; }\nexport * from './f';\n"},"want":"star './f' at 58\nown default\n"}
+{"input":{"code":"import a, { b as c } from './g';\nimport * as d from './h';\nexport { a, c, d, e };\nconst x = (y: any);\n"},"want":"import './g' at 26\nimport './h' at 52\na is default from './g'\nc is b from './g'\nnamespace d from './h'\nown e\n"}
+{"input":{"code":"export const { a, b: [c] } = (d: any);\n"},"want":"own a\nown c\n"}
+{"input":{"code":"export const a = (;\n"},"want":"refused\n"}
+{"input":{"code":"export const a = 'b;\n"},"want":"refused\n"}
+{"input":{"code":"export type A = ?B;\n"},"want":"refused\n"}
+{"input":{"code":"import type { A } from './i';\nexport const b: ?A = 1;\n"},"want":"refused\n"}
+{"input":{"code":"export enum A { b }\nconst c = ;\n"},"want":"refused\n"}
+{"input":{"code":"// export it\nexport const a = ;\n"},"want":"refused\n"}
+{"input":{"code":"const a = ;\nmodule.exports = a;\n"},"want":""}
+{"input":{"code":"export const a = /['(]/, b = c / d / e;\nconst f = ;\n"},"want":"own a\nown b\n"}
+{"input":{"code":"export const a = `${{ b: `)` }}`;\nconst c = ;\n"},"want":"own a\n"}
+{"input":{"code":"export default from './j';\n"},"want":"refused\n"}
+{"input":{"code":"import.meta.url;\nconst a = ;\n"},"want":"refused\n"}

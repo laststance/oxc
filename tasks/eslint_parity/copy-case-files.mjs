@@ -2,7 +2,8 @@
  * Copies the fixtures of an original's tests to `eslint_parity_files/<package>/`, where the cases run.
  *
  * `node copy-case-files.mjs [package]`. Run it before `record-tests.mjs` when the version of an
- * original with `files` in `originals.json` changes. `record-tests.mjs` adds what tests write.
+ * original with `files` in `originals.json` changes, or after a change in `own-case-files/`.
+ * `record-tests.mjs` adds what tests write.
  */
 import { cpSync, mkdirSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
@@ -72,10 +73,10 @@ const REPLACED = {
   "eslint-plugin-import-x": { "test/fixtures/.eslintrc.js": "module.exports = { root: true };\n" },
 };
 
-/** Packages that the original links into `node_modules` from its own fixtures. */
+/** Packages that the original links into `node_modules` from its own fixtures, and two of `own-case-files/`. */
 const LINKS = {
-  "eslint-plugin-import": { "@test-scope/some-module": "tests/files/symlinked-module" },
-  "eslint-plugin-import-x": { "@test-scope/some-module": "test/fixtures/symlinked-module" },
+  "eslint-plugin-import": { "@test-scope/some-module": "tests/files/symlinked-module", "own-one": "own-files/repo/packages/one", "own-two": "own-files/repo/packages/two" },
+  "eslint-plugin-import-x": { "@test-scope/some-module": "test/fixtures/symlinked-module", "own-one": "own-files/repo/packages/one", "own-two": "own-files/repo/packages/two" },
 };
 
 for (const [name, { files }] of Object.entries(ORIGINALS)) {
@@ -100,5 +101,7 @@ for (const [name, { files }] of Object.entries(ORIGINALS)) {
     mkdirSync(dirname(path), { recursive: true });
     symlinkSync(relative(dirname(path), join(folder, target)), path);
   }
+  // Files that the tests of the import plugins lack, for cases of `add-case.mjs`
+  if (name in LINKS) cpSync(join(ROOT, "own-case-files"), folder, { recursive: true, verbatimSymlinks: true });
   console.log(`copied ${folder}`);
 }

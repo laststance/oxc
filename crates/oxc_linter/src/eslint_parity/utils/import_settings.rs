@@ -190,7 +190,18 @@ impl ImportSettings {
 
     /// Whether `ignore` keeps rules from reading this file.
     pub fn is_ignored(&self, path: &str) -> bool {
-        !self.has_valid_extension(path) || self.ignore.iter().any(|pattern| pattern.is_match(path))
+        !self.has_valid_extension(path)
+            || self.ignore.iter().any(|pattern| pattern.is_match(self.shown_path(path)))
+    }
+
+    /// A path as the originals have it.
+    ///
+    /// `resolve` finds `src/a.js` for `a` with the option `paths: ["src"]`, and not the whole path of
+    /// the file. Rules that compare paths take these two for different files. Here such a path is
+    /// `/project/././src/a.js`, so that it works in every folder and still differs from the whole path.
+    pub fn shown_path<'p>(&self, path: &'p str) -> &'p str {
+        let inside = path.strip_prefix(self.cwd.as_str());
+        inside.and_then(|path| path.strip_prefix("/././")).unwrap_or(path)
     }
 }
 
