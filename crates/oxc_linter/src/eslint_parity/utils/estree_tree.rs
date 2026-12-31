@@ -302,8 +302,9 @@ impl<'s> Serializer for &'s mut Builder {
     type StructSerializer = NodeBuilder<'s>;
     type SequenceSerializer = ListBuilder<'s>;
 
+    /// The serializers ask it for the parameters of functions. JavaScript gives the same either way.
     fn include_ts_fields(&self) -> bool {
-        self.is_typescript
+        true
     }
 
     fn ranges(&self) -> bool {
