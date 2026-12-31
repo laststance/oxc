@@ -14,7 +14,7 @@ use crate::{
     AstNode,
     context::LintContext,
     eslint_parity::utils::{
-        eslint_a::is_global_reference,
+        ast_utils::is_global_name,
         js_text::{half_of, js_text, units},
         regexpp::{LATEST_ECMA_VERSION, Mode, parse_pattern},
     },
@@ -112,9 +112,7 @@ impl NoInvalidRegexp {
         ctx: &LintContext<'a>,
     ) {
         let Expression::Identifier(callee) = callee.without_parentheses() else { return };
-        if callee.name != "RegExp"
-            || !is_global_reference(ctx.scope_manager(), "RegExp", callee.node_id())
-        {
+        if callee.name != "RegExp" || !is_global_name("RegExp", callee.node_id(), ctx) {
             return;
         }
         // `None` for flags that only running the code can tell

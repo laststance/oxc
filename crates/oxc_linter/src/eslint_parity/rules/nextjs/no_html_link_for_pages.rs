@@ -1,6 +1,6 @@
 use std::{
     borrow::Cow,
-    path::{Component, Path, PathBuf},
+    path::{Path, PathBuf},
     sync::{Arc, LazyLock, Mutex},
 };
 
@@ -24,6 +24,7 @@ use crate::{
         ecma_regex::EcmaRegex,
         js_text::{from_units, units},
         nextjs::{element_name, find_attribute, string_value},
+        node_path::resolve_path,
         scope_manager::DefinitionKind,
         static_value::{Key, Value, static_value},
     },
@@ -309,14 +310,15 @@ impl NoHtmlLinkForPages {
             roots
                 .iter()
                 .flat_map(|root| {
-                    [root.join(name), root.join("src").join(name)].map(|dir| resolve(cwd, &dir))
+                    [root.join(name), root.join("src").join(name)]
+                        .map(|dir| resolve_path(cwd, &dir))
                 })
                 .collect::<Vec<_>>()
         };
         let mut page_dirs = match &self.0.0 {
-            Some(PagesDirs::One(dir)) if !dir.is_empty() => vec![resolve(cwd, Path::new(dir))],
+            Some(PagesDirs::One(dir)) if !dir.is_empty() => vec![resolve_path(cwd, Path::new(dir))],
             Some(PagesDirs::Many(dirs)) => {
-                dirs.iter().map(|dir| resolve(cwd, Path::new(dir))).collect()
+                dirs.iter().map(|dir| resolve_path(cwd, Path::new(dir))).collect()
             }
             _ => in_roots("pages"),
         };
@@ -332,21 +334,6 @@ impl NoHtmlLinkForPages {
             .or_insert_with_key(|(page_dirs, app_dirs)| patterns(page_dirs, app_dirs).into());
         Some(Arc::clone(pages))
     }
-}
-
-/// `path.join` and the way Node.js reads a relative path.
-fn resolve(cwd: &Path, path: &Path) -> PathBuf {
-    let mut result = PathBuf::new();
-    for component in cwd.join(path).components() {
-        match component {
-            Component::CurDir => {}
-            Component::ParentDir => {
-                result.pop();
-            }
-            component => result.push(component),
-        }
-    }
-    result
 }
 
 /// `getRootDirs`: the folder that the linter runs in, or what `settings.next.rootDir` names.
@@ -369,12 +356,12 @@ fn glob_dirs(cwd: &Path, pattern: &str) -> Vec<PathBuf> {
     let segments: Vec<&str> = pattern.split('/').collect();
     let is_magic = |segment: &&str| segment.contains(['*', '?', '[', '{']);
     let Some(first) = segments.iter().position(is_magic) else {
-        let dir = resolve(cwd, Path::new(pattern.as_ref()));
+        let dir = resolve_path(cwd, Path::new(pattern.as_ref()));
         return if !pattern.is_empty() && dir.is_dir() { vec![dir] } else { vec![] };
     };
     let base = segments[..first].join("/");
     let base = if base.is_empty() && first > 0 { "/".to_string() } else { base };
-    let base = resolve(cwd, Path::new(&base));
+    let base = resolve_path(cwd, Path::new(&base));
     let rest = segments[first..].join("/");
     let rest = rest.trim_end_matches('/');
     // How deep a match can be, where `**` stands for any number of folders

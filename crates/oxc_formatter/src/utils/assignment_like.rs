@@ -943,6 +943,8 @@ fn should_break_after_operator<'a>(
                 && !is_cast_target(assignment.right.span(), f)
         }
         Expression::BinaryExpression(_) => true,
+        // Its parens stay on the line of the `=`, but not in Prettier
+        Expression::SequenceExpression(_) if f.options().prettier_exceptions => true,
         Expression::LogicalExpression(logical) => {
             !BinaryLikeExpression::can_inline_logical_expr(logical, f)
         }

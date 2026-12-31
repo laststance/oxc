@@ -1,0 +1,54 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+3:5-3:24 This expression unnecessarily compares a boolean value to a boolean instead of negating it.
+4:24-4:34 This expression unnecessarily compares a nullable boolean value to true instead of using it directly.
+1:1-1:15 This expression unnecessarily compares a boolean value to a boolean instead of negating it.
+3:13-3:43 This expression unnecessarily compares a boolean value to a boolean instead of using it directly.
+3:9-3:42 This expression unnecessarily compares a boolean value to a boolean instead of negating it.
+5:24-5:46 This expression unnecessarily compares a nullable boolean value to false instead of using the ?? operator to provide a default.
+3:7-3:37 This expression unnecessarily compares a boolean value to a boolean instead of negating it.
+2:53-2:63 This expression unnecessarily compares a nullable boolean value to true instead of using it directly.
+3:7-3:38 This expression unnecessarily compares a boolean value to a boolean instead of using it directly.
+4:26-4:36 This expression unnecessarily compares a nullable boolean value to true instead of negating it.
+3:5-3:41 This expression unnecessarily compares a boolean value to a boolean instead of using it directly.
+3:1-3:11 This expression unnecessarily compares a nullable boolean value to true instead of using it directly.
+3:13-3:43 This expression unnecessarily compares a boolean value to a boolean instead of using it directly.
+5:33-5:43 This expression unnecessarily compares a nullable boolean value to true instead of using it directly.
+4:1-4:18 This expression unnecessarily compares a nullable boolean value to true instead of using it directly.
+5:24-5:45 This expression unnecessarily compares a nullable boolean value to true instead of using it directly.
+1:1-1:1 This rule requires the `strictNullChecks` compiler option to be turned on to function correctly.
+4:8-4:18 This expression unnecessarily compares a nullable boolean value to true instead of using it directly.
+4:5-4:40 This expression unnecessarily compares a nullable boolean value to false instead of using the ?? operator to provide a default.
+3:13-3:44 This expression unnecessarily compares a boolean value to a boolean instead of using it directly.
+4:5-4:15 This expression unnecessarily compares a nullable boolean value to true instead of using it directly.
+1:1-1:14 This expression unnecessarily compares a boolean value to a boolean instead of using it directly.
+3:5-3:28 This expression unnecessarily compares a nullable boolean value to true instead of negating it.
+3:5-3:32 This expression unnecessarily compares a nullable boolean value to true instead of using it directly.
+3:5-3:21 This expression unnecessarily compares a boolean value to a boolean instead of negating it.
+3:13-3:43 This expression unnecessarily compares a boolean value to a boolean instead of using it directly.
+1:1-1:1 This rule requires the `strictNullChecks` compiler option to be turned on to function correctly.
+3:13-3:43 This expression unnecessarily compares a boolean value to a boolean instead of using it directly.
+4:24-4:34 This expression unnecessarily compares a nullable boolean value to true instead of negating it.
+5:16-5:26 This expression unnecessarily compares a nullable boolean value to true instead of using it directly.
+5:14-5:24 This expression unnecessarily compares a nullable boolean value to true instead of using it directly.
+3:7-3:43 This expression unnecessarily compares a boolean value to a boolean instead of using it directly.
+3:7-3:27 This expression unnecessarily compares a boolean value to a boolean instead of negating it.
+3:7-3:27 This expression unnecessarily compares a boolean value to a boolean instead of using it directly.
+4:24-4:33 This expression unnecessarily compares a nullable boolean value to true instead of negating it.
+3:5-3:33 This expression unnecessarily compares a boolean value to a boolean instead of using it directly.
+5:27-5:37 This expression unnecessarily compares a nullable boolean value to true instead of using it directly.
+3:5-3:25 This expression unnecessarily compares a boolean value to a boolean instead of negating it.
+4:5-4:31 This expression unnecessarily compares a nullable boolean value to false instead of using the ?? operator to provide a default.
+4:14-4:24 This expression unnecessarily compares a nullable boolean value to true instead of using it directly.
+5:1-5:18 This expression unnecessarily compares a boolean value to a boolean instead of using it directly.
+3:10-3:20 This expression unnecessarily compares a nullable boolean value to true instead of using it directly.
+4:15-4:25 This expression unnecessarily compares a nullable boolean value to true instead of using it directly.
+3:9-3:32 This expression unnecessarily compares a boolean value to a boolean instead of negating it.
+3:7-3:38 This expression unnecessarily compares a boolean value to a boolean instead of negating it.
+4:26-4:36 This expression unnecessarily compares a nullable boolean value to true instead of using it directly.
+3:5-3:25 This expression unnecessarily compares a boolean value to a boolean instead of negating it.
+4:7-4:33 This expression unnecessarily compares a nullable boolean value to false instead of using the ?? operator to provide a default.
+3:7-3:29 This expression unnecessarily compares a boolean value to a boolean instead of using it directly.
+3:24-3:34 This expression unnecessarily compares a nullable boolean value to true instead of using it directly.
+4:8-4:18 This expression unnecessarily compares a nullable boolean value to true instead of using it directly.

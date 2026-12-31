@@ -38,6 +38,15 @@ oxc_diagnostics = { workspace = true }
 oxc_estree = { workspace = true, features = ["serialize"] }
 oxc_estree_tokens = { workspace = true }
 oxc_ecmascript = { workspace = true, features = ["side_effects"] }
+oxc_formatter = { workspace = true }
+oxc_formatter_core = { workspace = true }
+oxc_formatter_css = { workspace = true }
+oxc_formatter_graphql = { workspace = true }
+oxc_formatter_htmlish = { workspace = true }
+oxc_formatter_json = { workspace = true }
+oxc_formatter_markdown = { workspace = true }
+oxc_formatter_toml = { workspace = true }
+oxc_formatter_yaml = { workspace = true }
 oxc_index = { workspace = true }
 oxc_macros = { workspace = true }
 oxc_parser = { workspace = true }
@@ -72,6 +81,7 @@ rayon = { workspace = true }
 regress = { workspace = true, features = ["utf16"] }
 rust-lapper = { workspace = true }
 rustc-hash = { workspace = true }
+saphyr = { workspace = true }
 schemars = { workspace = true, features = ["indexmap2", "regex"] }
 self_cell = { workspace = true }
 serde = { workspace = true, features = ["derive"] }
@@ -80,6 +90,7 @@ serde_json = { workspace = true, features = [
 ] } # preserve_order: print config with ordered keys.
 simdutf8 = { workspace = true }
 smallvec = { workspace = true }
+toml = { workspace = true }
 unicode-segmentation = { workspace = true }
 url = { workspace = true }
 

@@ -7,8 +7,8 @@ use crate::{
     AstNode,
     context::LintContext,
     eslint_parity::utils::{
-        ast_utils::get_static_property_name, estree_nodes::member_expression,
-        member_name::member_node_name,
+        ast_utils::{get_static_property_name, member_node_name},
+        estree_nodes::member_expression,
     },
     rule::Rule,
 };

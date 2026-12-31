@@ -12,11 +12,11 @@ use crate::{
     context::LintContext,
     eslint_parity::utils::{
         scope_manager::{DefinitionKind, ScopeIndex, ScopeKind, ScopeManager, Variable},
-        typescript_b::is_definition_file,
-        typescript_extends_b::{
+        shadowed_variables::{
             find_outer_variable, is_init_pattern_node, is_on_initializer, is_signature,
-            is_type_import, is_value_variable,
+            is_value_variable,
         },
+        typescript::{is_definition_file, is_type_import},
     },
     rule::{DefaultRuleConfig, Rule},
 };

@@ -4,13 +4,16 @@ use oxc_ast::{
 };
 use oxc_diagnostics::OxcDiagnostic;
 use oxc_macros::declare_oxc_lint;
-use oxc_parser::{Kind, Token};
-use oxc_span::{GetSpan, Span};
+use oxc_span::GetSpan;
 
 use crate::{
     AstNode,
     context::LintContext,
-    eslint_parity::utils::eslint_a::{is_start_of_expression_statement, needs_preceding_semicolon},
+    eslint_parity::utils::{
+        automatic_semicolons::{is_start_of_expression_statement, needs_preceding_semicolon},
+        typescript_extends::array_constructor_arguments,
+        variables::{is_known_global, scope_of},
+    },
     fixer::RuleFixer,
     rule::Rule,
 };
@@ -75,29 +78,17 @@ impl Rule for NoArrayConstructor {
         {
             return;
         }
-        let scopes = ctx.scope_manager();
         // `Array` must be the built-in one, which the code does not declare
-        let is_built_in = scopes
-            .variable_by_name(scopes.scope_of(node.id(), ctx), "Array")
-            .is_some_and(|variable| scopes.variables[variable].identifiers.is_empty());
-        if !is_built_in {
+        if !is_known_global("Array", scope_of(node.id(), ctx), ctx) {
             return;
         }
 
         let source_code = ctx.source_code();
-        let tokens = source_code.tokens_in(span);
-        let Some(last) = tokens.last() else { return };
-        let after_callee = tokens.partition_point(|token| token.start() < callee.span().end);
-        let paren = tokens[after_callee..].iter().find(|token| token.kind() == Kind::LParen);
-        let arguments_text = match paren {
-            Some(paren) if last.kind() == Kind::RParen => {
-                ctx.source_range(Span::new(paren.end(), last.start()))
-            }
-            _ => "",
-        };
+        let inside = array_constructor_arguments(span, callee.span().end, ctx);
+        let arguments_text = inside.map_or("", |inside| ctx.source_range(inside));
         // Comments between the start and the `(`, or the end of the callee without one
-        let comments_end = paren.map_or(last.start(), Token::start);
-        let has_comments = source_code.comments_exist_between(tokens[0].end(), comments_end);
+        let comments_end = inside.map_or(span.end, |inside| inside.start - 1);
+        let has_comments = source_code.comments_exist_between(span.start, comments_end);
         let spreads = arguments
             .iter()
             .filter(|argument| matches!(argument, Argument::SpreadElement(_)))

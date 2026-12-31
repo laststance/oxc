@@ -24,16 +24,17 @@ use crate::{
     eslint_parity::{
         SourceCode,
         utils::{
+            collation::locale_compare,
             ecma_regex::EcmaRegex,
+            estree_nodes::specifiers_of,
             import::{Original, is_space, trim},
             import_duplicates::{
                 braces, default_name, has_inline_type, has_names, has_namespace,
-                has_problematic_comments, module_key, remove_statement, specifiers_of,
+                has_problematic_comments, module_key, remove_statement,
             },
             import_edits::Edits,
             import_file::ImportContext,
             import_module::{parse, read_text},
-            react_collation::locale_compare,
         },
     },
     rule::{DefaultRuleConfig, Rule},

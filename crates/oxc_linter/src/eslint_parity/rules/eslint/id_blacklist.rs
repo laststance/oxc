@@ -9,28 +9,14 @@ use oxc_span::{GetSpan, Span};
 use crate::{
     context::LintContext,
     eslint_parity::utils::{
+        ast_utils::is_global_name,
         estree_nodes::{estree_span, is_assigned_member, parent},
-        scope_manager::ScopeManager,
     },
     rule::Rule,
 };
 
 #[derive(Debug, Default, Clone)]
 pub struct IdBlacklist(Box<FxHashSet<String>>);
-
-/// Whether the node only reads a global that the code does not declare.
-///
-/// Such names come from outside, so their users cannot change them.
-fn is_reference_to_global_variable(node: NodeId, name: &str, scopes: &ScopeManager) -> bool {
-    scopes.variable_in(ScopeManager::GLOBAL, name).is_some_and(|variable| {
-        let variable = &scopes.variables[variable];
-        variable.defs.is_empty()
-            && variable
-                .references
-                .iter()
-                .any(|reference| scopes.references[*reference].identifier.node == node)
-    })
-}
 
 /// Whether a name in this place is one that the author of the code picked.
 fn should_check<'a>(node: NodeId, kind: AstKind<'a>, name: &str, ctx: &LintContext<'a>) -> bool {
@@ -73,8 +59,7 @@ fn should_check<'a>(node: NodeId, kind: AstKind<'a>, name: &str, ctx: &LintConte
         }
         _ => {}
     }
-    !matches!(kind, AstKind::IdentifierReference(_))
-        || !is_reference_to_global_variable(node, name, ctx.scope_manager())
+    !matches!(kind, AstKind::IdentifierReference(_)) || !is_global_name(name, node, ctx)
 }
 
 declare_oxc_lint!(

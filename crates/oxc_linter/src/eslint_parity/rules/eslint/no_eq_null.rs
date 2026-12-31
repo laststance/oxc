@@ -9,11 +9,10 @@ use crate::{
     AstNode,
     context::LintContext,
     eslint_parity::utils::{
-        eslint_b::{
-            is_start_of_expression_statement, is_undeclared_variable, needs_preceding_semicolon,
-        },
+        automatic_semicolons::{is_start_of_expression_statement, needs_preceding_semicolon},
         eslint_tokens::is_parenthesised,
         estree_nodes::parent,
+        variables::{is_known_global, scope_of},
     },
     fixer::{RuleFix, RuleFixer},
     rule::Rule,
@@ -121,9 +120,8 @@ impl Rule for NoEqNull {
                 .with_message(format!("Use '{expected}' to compare with null only."))
         };
         let operand = if null_on_right { &binary.left } else { &binary.right };
-        let scopes = ctx.scope_manager();
         if !is_simple_reference(operand)
-            || !is_undeclared_variable(ctx, scopes, scopes.scope_of(node.id(), ctx), "undefined")
+            || !is_known_global("undefined", scope_of(node.id(), ctx), ctx)
         {
             return ctx.diagnostic_with_suggestion(diagnostic, replace);
         }
@@ -148,7 +146,7 @@ impl Rule for NoEqNull {
             let mut closing = "";
             if needs_parentheses {
                 let semicolon = is_start_of_expression_statement(node, ctx)
-                    && needs_preceding_semicolon(ctx, binary.span.start);
+                    && needs_preceding_semicolon(binary.span, ctx);
                 let open = if semicolon { ";(" } else { "(" };
                 both.push(multi.insert_text_before_range(binary.span, open));
                 closing = ")";

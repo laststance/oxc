@@ -12,8 +12,7 @@ use crate::{
     AstNode,
     context::LintContext,
     eslint_parity::utils::{
-        ast_utils::static_string_value,
-        eslint_a::is_global_reference,
+        ast_utils::{is_global_name, static_string_value},
         estree_nodes::{is_expression, parent},
     },
     rule::Rule,
@@ -121,8 +120,7 @@ fn is_valid_radix<'a>(radix: &Expression<'a>, ctx: &LintContext<'a>) -> bool {
         | Expression::BigIntLiteral(_)
         | Expression::RegExpLiteral(_) => false,
         Expression::Identifier(id) => {
-            id.name != "undefined"
-                || !is_global_reference(ctx.scope_manager(), "undefined", id.node_id())
+            id.name != "undefined" || !is_global_name("undefined", id.node_id(), ctx)
         }
         _ => true,
     }
@@ -174,7 +172,7 @@ impl Rule for Radix {
         };
         // Scopes are only needed once the syntax fits
         if let Some(call) = call
-            && is_global_reference(ctx.scope_manager(), &id.name, node.id())
+            && is_global_name(&id.name, node.id(), ctx)
         {
             check_arguments(call, ctx);
         }

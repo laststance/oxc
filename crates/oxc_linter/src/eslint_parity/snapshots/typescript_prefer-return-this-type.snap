@@ -1,0 +1,16 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+3:10-3:19 Use `this` type instead.
+5:8-5:17 Use `this` type instead.
+3:20-3:23 Use `this` type instead.
+3:20-3:23 Use `this` type instead.
+3:8-3:11 Use `this` type instead.
+3:10-3:13 Use `this` type instead.
+3:11-3:14 Use `this` type instead.
+3:20-3:23 Use `this` type instead.
+3:11-3:14 Use `this` type instead.
+3:20-3:23 Use `this` type instead.
+3:9-3:12 Use `this` type instead.
+3:11-3:14 Use `this` type instead.
+3:8-3:11 Use `this` type instead.

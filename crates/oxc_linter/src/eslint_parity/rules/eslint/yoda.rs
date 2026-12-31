@@ -15,7 +15,7 @@ use crate::{
     AstNode,
     context::LintContext,
     eslint_parity::utils::{
-        eslint_a::{is_start_of_expression_statement, needs_preceding_semicolon},
+        automatic_semicolons::{is_start_of_expression_statement, needs_preceding_semicolon},
         eslint_tokens::{can_tokens_be_adjacent, is_parenthesised, is_template},
         estree_nodes::parent,
         same_reference::{Keys, Side, is_same_reference},

@@ -26,17 +26,27 @@ impl ExportMap {
 impl ImportContext<'_, '_> {
     /// Groups of all files that a file leads to.
     ///
-    /// All files on the way share the result, as in the original.
+    /// All files on the way share the result, as in the original. There, a file without imports gets
+    /// the groups of a file that ESLint linted before. Here the order changes from run to run, so such
+    /// a file never has any.
     pub fn groups_of(&self, path: &str) -> Arc<Groups> {
+        let has_imports = self.export_map_at(path).is_some_and(|map| {
+            let mut edges = map.edges.iter().filter(|edge| !edge.is_type_only);
+            edges.any(|edge| edge.target.path(path, self).is_some())
+        });
+        if !has_imports {
+            return Arc::default();
+        }
+        let is_typescript = self.ctx.source_type().is_typescript();
         let known = self.settings.groups.pin();
-        if let Some(groups) = known.get(path) {
+        if let Some(groups) = known.get(&(path.to_string(), is_typescript)) {
             return Arc::clone(groups);
         }
         let groups = Arc::new(self.find_groups(path));
+        // The file itself is one of them
         for file in groups.keys() {
-            known.insert(file.to_string(), Arc::clone(&groups));
+            known.insert((file.to_string(), is_typescript), Arc::clone(&groups));
         }
-        known.insert(path.to_string(), Arc::clone(&groups));
         groups
     }
 
@@ -63,10 +73,6 @@ impl ImportContext<'_, '_> {
                 own.push(place);
             }
             targets.push(own);
-        }
-        // The original gives a file without any import no group at all
-        if targets[0].is_empty() {
-            return Groups::default();
         }
         let groups = strong_components(&targets);
         files.into_iter().zip(groups).collect()

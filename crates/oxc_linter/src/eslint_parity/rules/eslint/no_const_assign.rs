@@ -3,7 +3,8 @@ use oxc_diagnostics::OxcDiagnostic;
 use oxc_macros::declare_oxc_lint;
 
 use crate::{
-    AstNode, context::LintContext, eslint_parity::utils::eslint_b::modifying_references, rule::Rule,
+    AstNode, context::LintContext, eslint_parity::utils::ast_utils::modifying_references,
+    rule::Rule,
 };
 
 #[derive(Debug, Default, Clone)]

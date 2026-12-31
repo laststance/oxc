@@ -10,7 +10,7 @@ use oxc_macros::declare_oxc_lint;
 use crate::{
     AstNode,
     context::LintContext,
-    eslint_parity::utils::typescript_extends_b::UnusedExpressionOptions,
+    eslint_parity::utils::typescript_extends::UnusedExpressionOptions,
     rule::{DefaultRuleConfig, Rule},
 };
 

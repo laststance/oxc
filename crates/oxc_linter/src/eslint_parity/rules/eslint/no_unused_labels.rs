@@ -59,8 +59,8 @@ fn is_used<'a>(
     nodes
         .iter()
         // Inner nodes follow right after their parent
-        .skip(node.id().index() + 1)
-        .take_while(|inner| inner.span().start < statement.span.end)
+        .skip(node.id().index())
+        .take_while(|inner| statement.span.contains_inclusive(inner.span()))
         .any(|inner| {
             let label = match inner.kind() {
                 AstKind::BreakStatement(jump) => &jump.label,

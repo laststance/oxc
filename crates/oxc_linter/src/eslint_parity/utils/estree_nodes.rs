@@ -8,20 +8,25 @@ use std::borrow::Cow;
 use oxc_ast::{
     AstKind,
     ast::{
-        Argument, BindingPattern, Expression, FormalParameters, FunctionType, JSXAttributeName,
-        MemberExpression, Statement, TSTypeAnnotation,
+        AccessorProperty, Argument, BindingPattern, ChainElement, Expression, FormalParameters,
+        FunctionType, ImportDeclaration, ImportDeclarationSpecifier, JSXAttributeName,
+        MemberExpression, PropertyKey, Statement, TSTypeAnnotation,
     },
 };
 use oxc_parser::Kind;
 use oxc_semantic::{AstNode, NodeId};
 use oxc_span::{GetSpan, Span};
 
-use crate::context::LintContext;
+use crate::{context::LintContext, eslint_parity::source_code::is_whitespace};
 
-/// Closest node around `node` that is not a pair of parentheses.
+/// Closest node around `node` that ESTree also has, so not a pair of parentheses around a value or a
+/// type.
 pub fn parent<'c, 'a>(node: NodeId, ctx: &'c LintContext<'a>) -> &'c AstNode<'a> {
     let mut parent = ctx.nodes().parent_node(node);
-    while matches!(parent.kind(), AstKind::ParenthesizedExpression(_)) {
+    while matches!(
+        parent.kind(),
+        AstKind::ParenthesizedExpression(_) | AstKind::TSParenthesizedType(_)
+    ) {
         parent = ctx.nodes().parent_node(parent.id());
     }
     parent
@@ -501,4 +506,110 @@ pub fn decorators_before_export<'a, 'c>(ctx: &'c LintContext<'a>) -> Vec<(Span, 
         }
     }
     found
+}
+
+/// Whether the key is in brackets, which ESTree marks with `computed`.
+pub fn is_computed_key(key: &PropertyKey) -> bool {
+    !matches!(
+        key,
+        PropertyKey::StaticIdentifier(_)
+            | PropertyKey::StaticStringLiteral(_)
+            | PropertyKey::StaticNumericLiteral(_)
+            | PropertyKey::StaticBigIntLiteral(_)
+            | PropertyKey::PrivateIdentifier(_)
+    )
+}
+
+/// Statements of a node that ESTree gives a `body` list.
+pub fn statements_of(kind: AstKind<'_>) -> Option<&[Statement<'_>]> {
+    Some(match kind {
+        AstKind::Program(program) => &program.body,
+        AstKind::BlockStatement(block) => &block.body,
+        AstKind::FunctionBody(body) => &body.statements,
+        AstKind::TSModuleBlock(block) => &block.body,
+        AstKind::StaticBlock(block) => &block.body,
+        _ => return None,
+    })
+}
+
+/// The test of a statement or a `?:`, which converts its value to a boolean.
+pub fn test_of(kind: AstKind<'_>) -> Option<&Expression<'_>> {
+    match kind {
+        AstKind::IfStatement(statement) => Some(&statement.test),
+        AstKind::WhileStatement(statement) => Some(&statement.test),
+        AstKind::DoWhileStatement(statement) => Some(&statement.test),
+        AstKind::ForStatement(statement) => statement.test.as_ref(),
+        AstKind::ConditionalExpression(expression) => Some(&expression.test),
+        _ => None,
+    }
+}
+
+/// Whether an `accessor` member is written with `?`, which Oxc's node does not keep.
+///
+/// ESTree has `optional` on it, so `member-ordering` and `consistent-generic-constructors` call it.
+pub fn is_optional_accessor(property: &AccessorProperty, ctx: &LintContext) -> bool {
+    let range = property.key.span().end as usize..property.span.end as usize;
+    let mut rest = &ctx.source_text()[range];
+    loop {
+        // The `)` and `]` around a computed key stand in front of the `?`
+        rest = rest.trim_start_matches(|c| is_whitespace(c) || c == ']' || c == ')');
+        if let Some(comment) = rest.strip_prefix("/*") {
+            rest = comment.split_once("*/").map_or("", |(_, after)| after);
+        } else if let Some(comment) = rest.strip_prefix("//") {
+            let end_of_line = ['\n', '\r', '\u{2028}', '\u{2029}'];
+            rest = comment.split_once(end_of_line).map_or("", |(_, after)| after);
+        } else {
+            return rest.starts_with('?');
+        }
+    }
+}
+
+/// The node inside of a `ChainExpression`.
+pub fn chain_element_kind<'a>(element: &'a ChainElement<'a>) -> AstKind<'a> {
+    match element {
+        ChainElement::CallExpression(it) => AstKind::CallExpression(it),
+        ChainElement::TSNonNullExpression(it) => AstKind::TSNonNullExpression(it),
+        ChainElement::ComputedMemberExpression(it) => AstKind::ComputedMemberExpression(it),
+        ChainElement::StaticMemberExpression(it) => AstKind::StaticMemberExpression(it),
+        ChainElement::PrivateFieldExpression(it) => AstKind::PrivateFieldExpression(it),
+    }
+}
+
+/// Specifiers of an import, which are none in `import "a"`.
+pub fn specifiers_of<'n, 'a>(
+    import: &'n ImportDeclaration<'a>,
+) -> &'n [ImportDeclarationSpecifier<'a>] {
+    import.specifiers.as_ref().map_or(&[], |specifiers| specifiers.as_slice())
+}
+
+/// Whether the node is a statement that does something, wherever it stands.
+///
+/// Rules that list the statements they look at add the rest: blocks, `break`, `return`, imports, and
+/// declarations of variables and functions. An `export` counts, and a directive is an
+/// `ExpressionStatement` in ESTree.
+pub fn is_active_statement(kind: AstKind) -> bool {
+    match kind {
+        AstKind::ContinueStatement(_)
+        | AstKind::DebuggerStatement(_)
+        | AstKind::DoWhileStatement(_)
+        | AstKind::ExpressionStatement(_)
+        | AstKind::Directive(_)
+        | AstKind::ForInStatement(_)
+        | AstKind::ForOfStatement(_)
+        | AstKind::ForStatement(_)
+        | AstKind::IfStatement(_)
+        | AstKind::LabeledStatement(_)
+        | AstKind::SwitchStatement(_)
+        | AstKind::ThrowStatement(_)
+        | AstKind::TryStatement(_)
+        | AstKind::WhileStatement(_)
+        | AstKind::WithStatement(_)
+        | AstKind::ExportNamedDeclaration(_)
+        | AstKind::ExportFromDeclaration(_)
+        | AstKind::ExportDeclaration(_)
+        | AstKind::ExportDefaultDeclaration(_)
+        | AstKind::ExportAllDeclaration(_) => true,
+        AstKind::Class(class) => class.is_declaration(),
+        _ => false,
+    }
 }

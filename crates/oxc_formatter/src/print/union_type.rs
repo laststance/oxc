@@ -5,6 +5,7 @@
 //! Not final yet, but that is the working assumption:
 //! the per-member layout is the diff-friendly output, and the rewrite is still contested upstream (prettier#19733, open).
 //! The hold is DIVERGENCES.md#union-annotation-flat-retry (annotation and alias positions).
+//! `JsFormatOptions::union_on_next_line` gives the 3.9 layout to a caller that has to match Prettier.
 //! The remaining `typescript/union/**` conformance failures are that cluster plus the documented comment-placement divergences.
 //! Current plan: intersection types unify INTO this printer's layout (see the NOTE in `intersection_type.rs`).
 
@@ -198,8 +199,13 @@ impl<'a> FormatWrite<'a> for AstNode<'_, 'a, TSUnionType<'a>> {
             }
         };
 
+        // The break in front of the union belongs to a group around the members then,
+        // so the members get a second try on one line behind it
+        let moves_as_a_whole = f.options().union_on_next_line;
+
         let types = format_with(|f| {
-            let leading_soft_line_break_or_space = should_indent && before_pipe_comments.is_empty();
+            let leading_soft_line_break_or_space =
+                should_indent && before_pipe_comments.is_empty() && !moves_as_a_whole;
 
             let separator = format_with(|f| {
                 if leading_soft_line_break_or_space {
@@ -212,6 +218,14 @@ impl<'a> FormatWrite<'a> for AstNode<'_, 'a, TSUnionType<'a>> {
 
             format_union_types(&types, suppressed_node_span, false, f);
         });
+        // Inside of parentheses, the group around the whole content is the one of the parentheses
+        let members = format_with(|f| {
+            if moves_as_a_whole {
+                write!(f, [group(&types)]);
+            } else {
+                write!(f, [types]);
+            }
+        });
 
         let content = format_with(|f| {
             // it is necessary to add parentheses for unions in intersections
@@ -219,7 +233,11 @@ impl<'a> FormatWrite<'a> for AstNode<'_, 'a, TSUnionType<'a>> {
             // type Some = B & (C | A) & D
             // ```
             if self.needs_parentheses(f) {
-                return write!(f, [indent(&types), soft_line_break()]);
+                let break_before_members = moves_as_a_whole.then(soft_line_break);
+                return write!(
+                    f,
+                    [indent(&format_args!(break_before_members, members)), soft_line_break()]
+                );
             }
 
             let is_inside_complex_tuple_type = match self.parent() {
@@ -233,7 +251,7 @@ impl<'a> FormatWrite<'a> for AstNode<'_, 'a, TSUnionType<'a>> {
                     [
                         indent(&format_args!(
                             if_group_breaks(&format_args!(token("("), soft_line_break())),
-                            types
+                            members
                         )),
                         soft_line_break(),
                         if_group_breaks(&token(")"))
@@ -262,10 +280,14 @@ impl<'a> FormatWrite<'a> for AstNode<'_, 'a, TSUnionType<'a>> {
             let breaks_before_comments = (has_own_line_comment
                 || (comment_info.has_end_of_line_comment && only_type))
                 && !is_conditional_branch;
+            let breaks_before_members = moves_as_a_whole
+                && should_indent
+                && before_pipe_comments.is_empty()
+                && !self.needs_parentheses(f);
             write!(
                 f,
                 [
-                    breaks_before_comments.then(soft_line_break),
+                    (breaks_before_comments || breaks_before_members).then(soft_line_break),
                     FormatLeadingComments::Comments(before_pipe_comments),
                     group(&content)
                 ]

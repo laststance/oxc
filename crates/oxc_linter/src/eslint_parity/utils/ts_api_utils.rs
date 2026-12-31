@@ -4,8 +4,12 @@
 
 use oxc_syntax::number::ToJsString;
 use oxc_type_aware::{
-    ast::{INTERNAL_SYMBOL_NAME_PREFIX, Kind, ModifierFlags, Node, NodeFlags, Symbol, SymbolFlags},
+    ast::{
+        CheckFlags, INTERNAL_SYMBOL_NAME_PREFIX, Kind, ModifierFlags, Node, NodeFlags, Symbol,
+        SymbolFlags, is_const_assertion,
+    },
     checker::{Checker, LiteralValue, ObjectFlags, Signature, SignatureKind, Type, TypeFlags},
+    compiler::Program,
     core::P,
 };
 
@@ -206,7 +210,14 @@ pub fn is_numeric_property_name(name: &str) -> bool {
 }
 
 /// Whether writing `name` on a value of this type is an error.
-pub fn is_property_readonly_in_type(checker: &mut Checker, ty: P<Type>, name: &str) -> bool {
+///
+/// @param `program` - The program of the checker, for its options.
+pub fn is_property_readonly_in_type(
+    checker: &mut Checker,
+    program: &Program,
+    ty: P<Type>,
+    name: &str,
+) -> bool {
     let mut seen_property = false;
     let mut seen_readonly_signature = false;
     for part in union_constituents(&ty) {
@@ -223,7 +234,8 @@ pub fn is_property_readonly_in_type(checker: &mut Checker, ty: P<Type>, name: &s
                 }
                 seen_readonly_signature = true;
             }
-        } else if seen_readonly_signature || is_readonly_property_intersection(checker, *part, name)
+        } else if seen_readonly_signature
+            || is_readonly_property_intersection(checker, program, *part, name)
         {
             return true;
         } else {
@@ -233,7 +245,12 @@ pub fn is_property_readonly_in_type(checker: &mut Checker, ty: P<Type>, name: &s
     false
 }
 
-fn is_readonly_property_intersection(checker: &mut Checker, ty: P<Type>, name: &str) -> bool {
+fn is_readonly_property_intersection(
+    checker: &mut Checker,
+    program: &Program,
+    ty: P<Type>,
+    name: &str,
+) -> bool {
     intersection_constituents(&ty).iter().any(|part| {
         let Some(property) = checker.get_property_of_type(*part, name) else { return false };
         // `Readonly<T>` has the properties of an array if `T` extends one, and those have no flag
@@ -245,7 +262,7 @@ fn is_readonly_property_intersection(checker: &mut Checker, ty: P<Type>, name: &
         // The checker knows modifiers from mapped types and tuples too
         checker.is_readonly_symbol_exported(property)
             || is_symbol_flag_set(property, SymbolFlags::ValueModule)
-            || symbol_has_readonly_declaration(property)
+            || symbol_has_readonly_declaration(checker, program, property)
     })
 }
 
@@ -262,7 +279,79 @@ fn is_readonly_by_mapped_type(ty: P<Type>) -> Option<bool> {
     Some(token.kind() != Kind::MinusToken)
 }
 
-fn symbol_has_readonly_declaration(symbol: P<Symbol>) -> bool {
+/// `isInConstContext`, whether TypeScript reads a property of an object literal as `readonly`.
+///
+/// For an argument, the original does not look at the parameter. It takes one property of its type, by
+/// the index of the argument. In `useState({ name: '' })` the type is `S | (() => S)`, and a function has
+/// a `name` that is `readonly`. So every property of that object counts as `readonly`.
+fn is_in_const_context(checker: &mut Checker, program: &Program, node: P<Node>) -> bool {
+    let mut current = node;
+    while let Some(parent) = current.parent() {
+        current = match parent.kind() {
+            Kind::ArrayLiteralExpression
+            | Kind::ObjectLiteralExpression
+            | Kind::ParenthesizedExpression
+            | Kind::TemplateExpression => parent,
+            Kind::AsExpression | Kind::TypeAssertionExpression => {
+                return is_const_assertion(parent);
+            }
+            Kind::CallExpression => {
+                let arguments = parent.arguments();
+                let Some(index) = arguments.iter().position(|it| *it == current) else {
+                    return false;
+                };
+                let signature = checker.get_resolved_signature_exported(parent);
+                let is_transient =
+                    |symbol: &P<Symbol>| is_symbol_flag_set(*symbol, SymbolFlags::Transient);
+                let parameter = signature.parameters().get(index).copied().filter(is_transient);
+                let Some(parameter) = parameter else { return false };
+                let ty = checker.get_type_of_symbol(parameter);
+                // A union has the properties of its first part that all others have too. TypeScript 6
+                // sorts the type of the argument in front of `() => S`, and version 7 often behind it.
+                // This option gives version 6 the order of version 7.
+                let is_same_order = program.options().stable_type_ordering.is_true();
+                let names: Vec<String> = union_constituents(&ty)
+                    .iter()
+                    .map(|part| checker.get_properties_of_type(*part))
+                    .find(|properties| is_same_order || !properties.is_empty())
+                    .map_or_default(|properties| {
+                        properties.iter().map(|it| it.name().to_string()).collect()
+                    });
+                let mut properties =
+                    names.iter().filter_map(|name| checker.get_property_of_type(ty, name));
+                let property = properties.nth(index);
+                return property
+                    .filter(is_transient)
+                    .is_some_and(|it| it.check_flags().intersects(CheckFlags::Readonly));
+            }
+            Kind::PrefixUnaryExpression
+                if current.kind() == Kind::NumericLiteral
+                    && matches!(
+                        parent.as_prefix_unary_expression().operator,
+                        Kind::MinusToken | Kind::PlusToken
+                    ) =>
+            {
+                parent
+            }
+            Kind::PropertyAssignment if parent.initializer() == Some(current) => {
+                let Some(object) = parent.parent() else { return false };
+                object
+            }
+            Kind::ShorthandPropertyAssignment => {
+                let Some(object) = parent.parent() else { return false };
+                object
+            }
+            _ => return false,
+        };
+    }
+    false
+}
+
+fn symbol_has_readonly_declaration(
+    checker: &mut Checker,
+    program: &Program,
+    symbol: P<Symbol>,
+) -> bool {
     symbol.flags() & SymbolFlags::Accessor == SymbolFlags::GetAccessor
         || symbol.declarations().iter().any(|declaration| {
             declaration.modifier_flags().intersects(ModifierFlags::Readonly)
@@ -271,6 +360,10 @@ fn symbol_has_readonly_declaration(symbol: P<Symbol>) -> bool {
                     && declaration
                         .parent()
                         .is_some_and(|list| list.flags().intersects(NodeFlags::Const))
+                || matches!(
+                    declaration.kind(),
+                    Kind::PropertyAssignment | Kind::ShorthandPropertyAssignment
+                ) && is_in_const_context(checker, program, *declaration)
         })
 }
 

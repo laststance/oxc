@@ -11,10 +11,8 @@ use crate::{
     AstNode,
     context::LintContext,
     eslint_parity::utils::{
-        eslint_a::{
-            binary_precedence, is_start_of_expression_statement, needs_preceding_semicolon,
-            precedence_of,
-        },
+        ast_utils::{binary_precedence, precedence_of},
+        automatic_semicolons::{is_start_of_expression_statement, needs_preceding_semicolon},
         eslint_tokens::{can_tokens_be_adjacent, is_parenthesised},
         estree_nodes::{is_argument, is_expression, parent},
         reference_tracker::{TraceMap, global_references},
@@ -70,7 +68,7 @@ fn needs_parentheses(node: &AstNode, call: &CallExpression, ctx: &LintContext) -
     let binds_tight =
         precedence == -1 || precedence >= binary_precedence(BinaryOperator::Exponential);
     let is_needed = match around.kind() {
-        AstKind::Class(class) if class.is_declaration() => true,
+        AstKind::Class(_) => true,
         // An array element needs none. The others have an ESTree type whose name does not end with
         // `Expression`.
         AstKind::ArrayExpression(_)

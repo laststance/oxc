@@ -12,11 +12,13 @@ use oxc_macros::declare_oxc_lint;
 use crate::{
     context::LintContext,
     eslint_parity::utils::{
+        estree_nodes::parent,
         scope_manager::{DefinitionKind, ScopeIndex, ScopeManager, Variable},
-        typescript_extends_b::{
+        shadowed_variables::{
             find_outer_variable, is_init_pattern_node, is_on_initializer, is_signature,
-            is_type_import, is_value_variable,
+            is_value_variable,
         },
+        typescript::is_type_import,
     },
     rule::{DefaultRuleConfig, Rule},
 };
@@ -108,17 +110,14 @@ fn is_global_augmentation(scope: ScopeIndex, manager: &ScopeManager, ctx: &LintC
     })
 }
 
-/// Whether the variable is the name of the class or enum once more, inside of it.
+/// Whether the variable is the name of the class once more, inside of it.
 fn is_own_name(variable: &Variable, manager: &ScopeManager, ctx: &LintContext) -> bool {
     let Some(identifier) = variable.identifiers.first() else { return false };
-    match ctx.nodes().kind(manager.scopes[variable.scope].block) {
-        AstKind::Class(class) => {
-            class.is_declaration()
-                && class.id.as_ref().is_some_and(|id| id.node_id.get() == identifier.node)
-        }
-        AstKind::TSEnumDeclaration(declaration) => declaration.id.node_id.get() == identifier.node,
-        _ => false,
-    }
+    matches!(
+        ctx.nodes().kind(manager.scopes[variable.scope].block),
+        AstKind::Class(class) if class.is_declaration()
+            && class.id.as_ref().is_some_and(|id| id.node_id.get() == identifier.node)
+    )
 }
 
 /// Whether a `.d.ts` file declares the variable with `declare`.
@@ -143,20 +142,16 @@ fn is_declared_in_definition_file(variable: &Variable, ctx: &LintContext) -> boo
 
 /// Whether the variable is a type parameter of a static member. Those of the class do not reach it.
 fn is_type_parameter_of_static_member(variable: &Variable, ctx: &LintContext) -> bool {
-    let nodes = ctx.nodes();
     let Some(identifier) = variable.identifiers.first() else { return false };
-    let mut around = nodes.ancestors(identifier.node).skip(1);
-    if !around
-        .next()
-        .is_some_and(|node| matches!(node.kind(), AstKind::TSTypeParameterDeclaration(_)))
-    {
+    let list = parent(ctx.nodes().parent_id(identifier.node), ctx);
+    if !matches!(list.kind(), AstKind::TSTypeParameterDeclaration(_)) {
         return false;
     }
     // The function, and then what holds it
-    match around.nth(1).map(crate::AstNode::kind) {
-        Some(AstKind::MethodDefinition(method)) => method.r#static,
-        Some(AstKind::PropertyDefinition(property)) => property.r#static,
-        Some(AstKind::AccessorProperty(property)) => property.r#static,
+    match parent(parent(list.id(), ctx).id(), ctx).kind() {
+        AstKind::MethodDefinition(method) => method.r#static,
+        AstKind::PropertyDefinition(property) => property.r#static,
+        AstKind::AccessorProperty(property) => property.r#static,
         _ => false,
     }
 }
@@ -189,7 +184,6 @@ fn merges_with_import(variable: &Variable, outer: &Variable, ctx: &LintContext) 
                 import.source.value == module.id.name.as_str()
                     && !matches!(nodes.parent_kind(node.id()), AstKind::TSNamespaceDeclaration(_)),
             ),
-            AstKind::TSGlobalDeclaration(_) => Some(import.source.value == "global"),
             _ => None,
         })
         .unwrap_or(false)
@@ -286,10 +280,6 @@ impl Rule for NoShadow {
     fn run_once(&self, ctx: &LintContext) {
         let manager = ctx.scope_manager();
         for (index, scope) in manager.scopes.iter_enumerated() {
-            // Nothing lies around the global scope
-            if scope.variables.is_empty() || index == ScopeManager::GLOBAL {
-                continue;
-            }
             if ctx.source_type().is_typescript() && is_global_augmentation(index, manager, ctx) {
                 continue;
             }

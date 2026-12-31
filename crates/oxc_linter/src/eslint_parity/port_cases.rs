@@ -6,13 +6,14 @@
 //! describes the answer of the library. This folder is no part of the mutation test.
 
 mod code_path;
+mod collation;
 mod ecma_regex;
 mod esquery;
+mod import_doc;
 mod js_text;
 mod minimatch;
 mod natural_compare;
 mod node_ignore;
-mod react_collation;
 mod reference_tracker;
 mod regexpp;
 mod scope_manager;
@@ -52,11 +53,12 @@ pub fn describe(port: &str, input: &Value) -> String {
         "code_path" => code_path::describe(input),
         "ecma_regex" => ecma_regex::describe(input),
         "esquery" => esquery::describe(input),
+        "import_doc" => import_doc::describe(input),
         "js_text" => js_text::describe(input),
         "minimatch" => minimatch::describe(input),
         "natural_compare" => natural_compare::describe(input),
         "node_ignore" => node_ignore::describe(input),
-        "react_collation" => react_collation::describe(input),
+        "collation" => collation::describe(input),
         "reference_tracker" => reference_tracker::describe(input),
         "regexpp" => regexpp::describe(input),
         "scope_manager" => scope_manager::describe(input),

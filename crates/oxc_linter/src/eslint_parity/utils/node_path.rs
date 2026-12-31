@@ -2,7 +2,11 @@
 //!
 //! `std::path` keeps `..` and has no relative path, so its results would differ in messages.
 
-use std::{fs, sync::LazyLock};
+use std::{
+    fs,
+    path::{Component, Path, PathBuf},
+    sync::LazyLock,
+};
 
 /// Whether names that differ only in casing lead to different files.
 pub static HAS_CASE_SENSITIVE_FILES: LazyLock<bool> = LazyLock::new(|| {
@@ -80,6 +84,21 @@ pub fn resolve(base: &str, path: &str) -> String {
         normalize_parts(&format!("{base}/{path}"), false)
     };
     format!("/{full}")
+}
+
+/// [`resolve`] for a path of the file system, which has other separators on Windows.
+pub fn resolve_path(base: &Path, path: &Path) -> PathBuf {
+    let mut result = PathBuf::new();
+    for component in base.join(path).components() {
+        match component {
+            Component::CurDir => {}
+            Component::ParentDir => {
+                result.pop();
+            }
+            component => result.push(component),
+        }
+    }
+    result
 }
 
 /// `path.dirname`

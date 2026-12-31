@@ -57,6 +57,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:4-1:5 Irregular whitespace not allowed.
 1:4-1:5 Irregular whitespace not allowed.
 1:9-1:10 Irregular whitespace not allowed.
+2:4-2:5 Irregular whitespace not allowed.
 2:10-2:11 Irregular whitespace not allowed.
 1:9-1:10 Irregular whitespace not allowed.
 1:6-1:7 Irregular whitespace not allowed.

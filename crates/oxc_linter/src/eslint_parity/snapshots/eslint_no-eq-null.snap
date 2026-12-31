@@ -64,6 +64,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:1-1:18 Use '===' to compare with null.
 1:1-1:20 Use '===' to compare with null.
 1:29-1:38 Use '===' to compare with null.
+1:1-1:25 Use '===' to compare with null.
 2:1-2:10 Use '===' to compare with null.
 1:5-1:14 Use '===' to compare with null.
 1:2-1:11 Use '===' to compare with null.

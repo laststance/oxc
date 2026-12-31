@@ -4,7 +4,7 @@ use oxc_macros::declare_oxc_lint;
 use oxc_span::{GetSpan, Span};
 
 use crate::{
-    AstNode, context::LintContext, eslint_parity::utils::eslint_a::is_global_reference, rule::Rule,
+    AstNode, context::LintContext, eslint_parity::utils::ast_utils::is_global_reference, rule::Rule,
 };
 
 #[derive(Debug, Default, Clone)]
@@ -56,7 +56,7 @@ impl Rule for NoAsyncPromiseExecutor {
             Expression::FunctionExpression(function) => function.r#async,
             _ => false,
         };
-        if is_async && is_global_reference(ctx.scope_manager(), "Promise", callee.node_id()) {
+        if is_async && is_global_reference(callee, ctx) {
             // The `async` keyword is where the function starts
             ctx.diagnostic(
                 OxcDiagnostic::warn("Promise executor functions should not be async.")

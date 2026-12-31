@@ -164,6 +164,8 @@ function planFixtures(root) {
     const cwd = join(root, target);
     const add = (args, more) => plan.push({ group: "fixtures", target, cwd, args: [...ONE_THREAD, ...args], ...more });
     const configs = readdirSync(cwd).filter((file) => /\.jsonc?$/.test(file) && !/^(package|tsconfig)/.test(file));
+    // Upstream refuses a config with an option that only the fork has
+    if (configs.some((file) => readFileSync(join(cwd, file), "utf8").includes("eslintParity"))) continue;
     for (const config of [[], ...configs.map((file) => ["-c", file])]) {
       add(config);
       add([...config, "--print-config"]);

@@ -15,9 +15,10 @@ use crate::{
     context::LintContext,
     eslint_parity::utils::{
         estree_nodes,
-        typescript_a::{
-            ancestor_has_return_type, function_head_loc, is_typed_function_expression,
-            is_valid_function_return_type, returns_const_assertion,
+        typescript::function_head_loc,
+        typescript_return_types::{
+            ancestor_has_return_type, is_typed_function_expression, is_valid_function_return_type,
+            returns_const_assertion,
         },
     },
     rule::{DefaultRuleConfig, Rule},

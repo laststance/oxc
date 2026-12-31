@@ -5,9 +5,7 @@ use oxc_macros::declare_oxc_lint;
 use crate::{
     AstNode,
     context::LintContext,
-    eslint_parity::utils::eslint_a::{
-        is_global_reference, skip_chain_to_member, static_member_name,
-    },
+    eslint_parity::utils::ast_utils::{is_global_name, skip_chain_to_member, static_member_name},
     rule::Rule,
 };
 
@@ -67,9 +65,7 @@ impl Rule for NoNewFunc {
                 id
             }
         };
-        if function.name != "Function"
-            || !is_global_reference(ctx.scope_manager(), "Function", function.node_id())
-        {
+        if function.name != "Function" || !is_global_name("Function", function.node_id(), ctx) {
             return;
         }
         ctx.diagnostic(OxcDiagnostic::warn("The Function constructor is eval.").with_label(span));

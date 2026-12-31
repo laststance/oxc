@@ -1,18 +1,13 @@
+use oxc_macros::declare_oxc_lint;
 use schemars::JsonSchema;
 use serde::Deserialize;
-
-use oxc_ast::{
-    AstKind,
-    ast::{FunctionType, TSThisParameter, TSType},
-};
-use oxc_diagnostics::OxcDiagnostic;
-use oxc_macros::declare_oxc_lint;
 
 use crate::{
     AstNode,
     context::LintContext,
-    eslint_parity::utils::eslint_a::{
-        NumberOr, function_head_span, limit_of, upper_case_function_name,
+    eslint_parity::utils::{
+        rule_options::{NumberOr, limit_of},
+        typescript_extends::{CountThis, check_max_params},
     },
     rule::{DefaultRuleConfig, Rule},
 };
@@ -33,18 +28,6 @@ struct Options {
     count_void_this: Option<bool>,
     /// Whether a `this` parameter counts.
     count_this: Option<CountThis>,
-}
-
-#[derive(Debug, Default, Clone, Copy, PartialEq, Eq, Deserialize, JsonSchema)]
-#[serde(rename_all = "kebab-case")]
-enum CountThis {
-    /// `this` never counts.
-    Never,
-    /// `this: void` does not count.
-    #[default]
-    ExceptVoid,
-    /// `this` counts like any parameter.
-    Always,
 }
 
 declare_oxc_lint!(
@@ -76,15 +59,6 @@ declare_oxc_lint!(
     short_description = "Enforce a maximum number of parameters in function definitions.",
 );
 
-/// Whether the type of `this` is `void`, which `except-void` does not count.
-fn is_void(this: &TSThisParameter) -> bool {
-    let mut kind = this.type_annotation.as_ref().map(|annotation| &annotation.type_annotation);
-    while let Some(TSType::TSParenthesizedType(inner)) = kind {
-        kind = Some(&inner.type_annotation);
-    }
-    matches!(kind, Some(TSType::TSVoidKeyword(_)))
-}
-
 impl Rule for MaxParams {
     fn from_configuration(value: serde_json::Value) -> Result<Self, serde_json::Error> {
         serde_json::from_value::<DefaultRuleConfig<Config>>(value)
@@ -92,19 +66,6 @@ impl Rule for MaxParams {
     }
 
     fn run<'a>(&self, node: &AstNode<'a>, ctx: &LintContext<'a>) {
-        let (this, count) = match node.kind() {
-            // An overload of a method has no body, and ESTree gives it another type
-            AstKind::Function(function)
-                if function.r#type != FunctionType::TSEmptyBodyFunctionExpression =>
-            {
-                (function.this_param.as_deref(), function.params.parameters_count())
-            }
-            AstKind::ArrowFunctionExpression(arrow) => (None, arrow.params.parameters_count()),
-            AstKind::TSFunctionType(function) => {
-                (function.this_param.as_deref(), function.params.parameters_count())
-            }
-            _ => return,
-        };
         let (max, count_this) = match &*self.0 {
             Config::Number(max) => (Some(*max), CountThis::default()),
             Config::Object(options) => (
@@ -115,20 +76,7 @@ impl Rule for MaxParams {
                 }),
             ),
         };
-        let counts_this = this.is_some_and(|this| match count_this {
-            CountThis::Never => false,
-            CountThis::ExceptVoid => !is_void(this),
-            CountThis::Always => true,
-        });
-        let count = count as u64 + u64::from(counts_this);
-        let Some(max) = max.filter(|max| count > *max) else { return };
-        let name = upper_case_function_name(node, ctx);
-        ctx.diagnostic(
-            OxcDiagnostic::warn(format!(
-                "{name} has too many parameters ({count}). Maximum allowed is {max}."
-            ))
-            .with_label(function_head_span(node, ctx)),
-        );
+        check_max_params(node, max, count_this, ctx);
     }
 }
 

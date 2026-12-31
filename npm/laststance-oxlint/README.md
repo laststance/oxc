@@ -58,6 +58,21 @@ Oxlint words some messages and marks some code differently from ESLint. This opt
 
 Without it, every rule that `oxlint` has behaves as in `oxlint`.
 
+The option also makes `eslint-disable` comments hide exactly what they hide in ESLint, and it runs rules on TypeScript files with errors that only `tsc` reports.
+
+Some rules cannot match in every case. The [rule search](https://laststance.github.io/oxc/?parity=not-supported) lists them, each with the smallest program that differs and the cause.
+
+## Rules that read types
+
+Set both options. The type checker is inside the package, so there is nothing else to install:
+
+```json
+{
+  "options": { "typeAware": true, "eslintParity": true },
+  "rules": { "typescript/no-floating-promises": "error" }
+}
+```
+
 ## Versions
 
 A release follows the `oxlint` release with the same major and minor version. The patch number is the upstream patch times 100, plus our own revision. `1.100.3` is our third revision of `oxlint` 1.100.0. `oxlint --version` prints the upstream version.

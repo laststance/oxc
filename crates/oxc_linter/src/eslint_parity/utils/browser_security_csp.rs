@@ -55,6 +55,10 @@ fn is_kebab_or_camel(name: &str, kebab: &str) -> bool {
     if name == kebab {
         return true;
     }
+    // Both spellings start with the same letter, and this runs for most strings of a file
+    if name.as_bytes().first() != kebab.as_bytes().first() {
+        return false;
+    }
     let mut parts = kebab.split('-');
     let Some(mut rest) = parts.next().and_then(|first| name.strip_prefix(first)) else {
         return false;
@@ -81,11 +85,13 @@ pub fn is_fetch_directive_name(name: &str) -> bool {
 }
 
 pub fn is_csp_directive_name(name: &str) -> bool {
+    let mut all = CSP_FETCH_DIRECTIVES.iter().chain(&CSP_OTHER_DIRECTIVES);
+    // The original also matches the lowercase name, which needs no copy for ASCII
+    if name.is_ascii() {
+        return all.any(|kebab| name.eq_ignore_ascii_case(kebab) || is_kebab_or_camel(name, kebab));
+    }
     let lower = name.cow_to_lowercase();
-    CSP_FETCH_DIRECTIVES
-        .iter()
-        .chain(&CSP_OTHER_DIRECTIVES)
-        .any(|kebab| is_kebab_or_camel(&lower, kebab) || is_kebab_or_camel(name, kebab))
+    all.any(|kebab| is_kebab_or_camel(&lower, kebab) || is_kebab_or_camel(name, kebab))
 }
 
 /// Splits on `\s+` as JavaScript does.
