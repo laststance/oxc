@@ -140,7 +140,8 @@ function findCaseFiles() {
   const moduleOf = (file) => basename(file.replace(/(\/mod)?\.rs$/, ""));
   const wordsOf = (text) => new Set(text.match(/\w+/g));
   const textOf = (file) => readFileSync(join(checkout, PARITY, file), "utf8");
-  const rules = read("rules").filter((file) => basename(file) !== "mod.rs").map((file) => ({ file, words: wordsOf(textOf(file)), modules: new Set(textOf(file).match(/\w+(?=::)/g)) }));
+  // The code of `naming_convention/mod.rs` belongs to a rule too
+  const rules = read("rules").filter((file) => file !== "rules/mod.rs").map((file) => ({ file, words: wordsOf(textOf(file)), modules: new Set(textOf(file).match(/\w+(?=::)/g)) }));
   const helpers = [...read("utils").filter((file) => file !== "utils/mod.rs"), "source_code.rs"].map((file) => {
     const text = textOf(file);
     // Each function with the words up to the next one
@@ -153,6 +154,8 @@ function findCaseFiles() {
     const file = readdirSync(folder).find((name) => basename(name, ".jsonl").replaceAll("-", "_") === module);
     return file && join(folder, file);
   };
+  /** A rule can have several files, but only one with cases. */
+  const casesOfAll = (files) => [...new Set(files.map(casesOf).filter(Boolean))];
   const size = (file) => readFileSync(file).length;
   // The linter itself reads these comments, so no rule names the file
   const casesWithDisableComments = () => readdirSync(join(checkout, PARITY, "cases"), { recursive: true }).filter((path) => path.endsWith(".jsonl") && !path.startsWith("utils"))
@@ -175,7 +178,7 @@ function findCaseFiles() {
         }
       }
     }
-    return [...found].map(casesOf).filter(Boolean).sort((a, b) => size(a) - size(b));
+    return casesOfAll([...found]).sort((a, b) => size(a) - size(b));
   };
   const known = new Map();
   return ({ file, function: around }) => {
@@ -195,7 +198,7 @@ function findCaseFiles() {
       // Only a case of a rule that sees the tree notices a change there
       : inside === "accepted_errors.rs" ? ["utils/accepted_errors", "import/no-named-export"].map((name) => join(checkout, PARITY, "cases", `${name}.jsonl`))
       // `naming-convention` calls a function of `no-unused-vars`
-      : inside.startsWith("rules/") ? [inside, ...rules.filter(({ file: other, modules }) => other !== inside && modules.has(moduleOf(inside))).map(({ file: other }) => other)].map(casesOf).filter(Boolean)
+      : inside.startsWith("rules/") ? casesOfAll([inside, ...rules.filter(({ file: other, modules }) => other !== inside && modules.has(moduleOf(inside))).map(({ file: other }) => other)])
         : [...(existsSync(own) ? [own] : []), ...rulesThatReach(inside, names)];
     known.set(key, files);
     return files;

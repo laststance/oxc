@@ -146,7 +146,7 @@ pub fn first_token_span(node: &AstNode, ctx: &LintContext) -> Span {
 }
 
 /// Checks a member such as `Reflect.apply`, also as `Reflect["apply"]` and `Reflect?.apply`.
-fn is_specific_member_access(
+pub fn is_specific_member_access(
     expression: &Expression,
     object: impl Fn(&str) -> bool,
     property: impl Fn(&str) -> bool,
