@@ -103,13 +103,14 @@ const CIRCULAR = new Set([2310, 2313, 2456, 2502, 2506, 2615, 7022, 7023, 7024])
 /**
  * Whether a `.js` file declares something by an assignment, as in `Factory.a = 1`, `module.exports = {}`
  * or `this.a = 1` in a function that is no class. TypeScript 6 makes a namespace, a module or a class
- * of that. TypeScript 7 dropped a part of it.
+ * of that. TypeScript 7 dropped a part of it, and also takes `exports[('a')] = 1` with parentheses.
  */
 function declaresByAssignment(node) {
   const { None, ThisProperty } = ts.AssignmentDeclarationKind;
   const isConstructorFunction = node.symbol?.flags & ts.SymbolFlags.Class && !ts.isClassLike(node);
   const isDeclaration = ts.isBinaryExpression(node) && ![None, ThisProperty].includes(ts.getAssignmentDeclarationKind(node));
-  return Boolean(isConstructorFunction || isDeclaration || ts.forEachChild(node, declaresByAssignment));
+  const isInParentheses = ts.isBinaryExpression(node) && ts.isElementAccessExpression(node.left) && ts.isParenthesizedExpression(node.left.argumentExpression);
+  return Boolean(isConstructorFunction || isDeclaration || isInParentheses || ts.forEachChild(node, declaresByAssignment));
 }
 
 /** Whether the code has `(a satisfies T).b`. TypeScript 7 narrows it like `a.b`, and version 6 does not. */
