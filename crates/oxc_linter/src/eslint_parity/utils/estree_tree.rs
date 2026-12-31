@@ -412,13 +412,8 @@ impl StructSerializer for NodeBuilder<'_, '_> {
             });
             if let Some((_, Value::Node(left))) = own.iter().find(|(key, _)| *key == "left") {
                 let left = &mut nodes[*left as usize];
-                let is_optional = fields[left.fields.range()].iter().any(|(key, value)| {
-                    let Value::Primitive(value) = value else { return false };
-                    *key == "optional" && &buffer.as_str()[value.range()] == "true"
-                });
-                if is_optional {
-                    left.span.end = end_of_question_mark(source_text, left.span.end);
-                }
+                // Only the `?` of an optional parameter can stand between a pattern and its `=`
+                left.span.end = end_of_question_mark(source_text, left.span.end);
                 // typescript-eslint starts `@A() b = c` at `b`, and `[(a) = b] = c` at the `(`
                 if has_decorators {
                     let start = left.span.start;

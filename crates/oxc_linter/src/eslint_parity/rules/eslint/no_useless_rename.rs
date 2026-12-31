@@ -18,7 +18,7 @@ use crate::{
     AstNode,
     context::LintContext,
     eslint_parity::utils::{
-        eslint_tokens::is_parenthesised, identifier_names::key_span, js_text::js_text,
+        eslint_tokens::is_parenthesised, estree_nodes::key_span, js_text::js_text,
     },
     rule::{DefaultRuleConfig, Rule},
 };

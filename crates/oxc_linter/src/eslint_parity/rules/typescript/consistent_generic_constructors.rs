@@ -17,7 +17,8 @@ use crate::{
     AstNode,
     context::LintContext,
     eslint_parity::utils::{
-        estree_nodes::is_optional_accessor, scope_manager::language_option,
+        estree_nodes::{is_optional_accessor, key_span},
+        scope_manager::language_option,
         typescript::is_reference_to_global_function,
     },
     fixer::RuleFixer,
@@ -232,10 +233,7 @@ fn annotation_offset(target: &Target, ctx: &LintContext) -> u32 {
         Target::Binding(span) => span.end,
         Target::Field(key, optional) => {
             let source_code = ctx.source_code();
-            let mut end = key
-                .as_expression()
-                .map_or_else(|| key.span(), |key| key.without_parentheses().span())
-                .end;
+            let mut end = key_span(key).end;
             // Behind the `]` of a computed key, and then behind the `?`
             if key.is_computed() {
                 end = source_code.token_after(end).map_or(end, Token::end);

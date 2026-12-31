@@ -271,7 +271,7 @@ impl<'a> Check<'_, 'a> {
                 _ => false,
             };
         (contextual_is_any || checker.is_type_assignable_to_exported(uncast, contextual))
-            && (cast_is_any || !generics_mismatch(checker, uncast, contextual))
+            && (cast_is_any || !generics_mismatch(checker, types.program, uncast, contextual))
             && !is_nullish_to_union
     }
 
@@ -616,10 +616,11 @@ impl<'a> Check<'_, 'a> {
         if !self.is_in_generic_context() {
             return false;
         }
-        let mut checker = self.ctx.types().checker();
+        let types = self.ctx.types();
+        let mut checker = types.checker();
         let checker = &mut *checker;
-        (has_phantom_type_arguments(checker, uncast)
-            || has_phantom_type_arguments(checker, contextual))
+        (has_phantom_type_arguments(checker, types.program, uncast)
+            || has_phantom_type_arguments(checker, types.program, contextual))
             && !have_same_type_arguments(checker, uncast, contextual)
     }
 
@@ -987,7 +988,7 @@ fn is_type_unchanged(
     if is_conceptually_literal(expression) {
         let Expression::ObjectExpression(object) = expression else { return false };
         if object.properties.is_empty()
-            || checker.get_properties_of_type(cast).iter().any(|property| {
+            || get_properties(checker, comparison.program, cast).iter().any(|property| {
                 let ty = checker.get_type_of_symbol_exported(*property);
                 is_type_literal(ty)
             })
@@ -1042,7 +1043,8 @@ fn is_type_equivalent(
             && parts.len() == 2
             && parts.contains(&uncast)
             && other.is_some_and(|other| {
-                is_empty_object_type(checker, other) && !contains_type_variable(checker, other)
+                is_empty_object_type(checker, comparison.program, other)
+                    && !contains_type_variable(checker, other)
             })
             && checker
                 .get_base_constraint_of_type(uncast)
@@ -1136,8 +1138,8 @@ fn contains_type_variable(checker: &mut Checker, ty: P<Type>) -> bool {
     type_contains(checker, ty, &is_variable, &mut vec![], 0)
 }
 
-fn has_phantom_type_arguments(checker: &mut Checker, ty: P<Type>) -> bool {
-    is_empty_object_type(checker, ty) && !get_type_arguments(checker, ty).is_empty()
+fn has_phantom_type_arguments(checker: &mut Checker, program: &Program, ty: P<Type>) -> bool {
+    is_empty_object_type(checker, program, ty) && !get_type_arguments(checker, ty).is_empty()
 }
 
 fn has_type_params(signature: P<Signature>) -> bool {
@@ -1149,12 +1151,17 @@ fn has_generic_call_signature(checker: &mut Checker, ty: P<Type>) -> bool {
 }
 
 /// Whether a method has type parameters in the expected type, but not in the actual one.
-fn generics_mismatch(checker: &mut Checker, uncast: P<Type>, contextual: P<Type>) -> bool {
+fn generics_mismatch(
+    checker: &mut Checker,
+    program: &Program,
+    uncast: P<Type>,
+    contextual: P<Type>,
+) -> bool {
     let is_generic = |checker: &mut Checker, property: P<Symbol>| {
         let ty = checker.get_type_of_symbol_exported(property);
         has_generic_call_signature(checker, ty)
     };
-    checker.get_properties_of_type(contextual).iter().any(|property| {
+    get_properties(checker, program, contextual).iter().any(|property| {
         is_generic(checker, *property)
             && checker
                 .get_property_of_type(uncast, property.name())
@@ -1168,8 +1175,8 @@ fn has_same_properties(
     uncast: P<Type>,
     cast: P<Type>,
 ) -> bool {
-    let uncast_properties = get_properties(checker, uncast);
-    let cast_properties = get_properties(checker, cast);
+    let uncast_properties = get_properties(checker, program, uncast);
+    let cast_properties = get_properties(checker, program, cast);
     uncast_properties.len() == cast_properties.len()
         && uncast_properties.iter().all(|property| {
             cast_properties.iter().find(|it| it.name() == property.name()).is_some_and(|other| {
@@ -1247,9 +1254,9 @@ fn has_same_optionality(uncast: P<Symbol>, cast: P<Symbol>) -> bool {
     }
 }
 
-fn is_empty_object_type(checker: &mut Checker, ty: P<Type>) -> bool {
+fn is_empty_object_type(checker: &mut Checker, program: &Program, ty: P<Type>) -> bool {
     is_type_flag_set(ty, TypeFlags::NonPrimitive)
-        || checker.get_properties_of_type(ty).is_empty()
+        || get_properties(checker, program, ty).is_empty()
             && call_signatures(checker, ty).is_empty()
             && construct_signatures(checker, ty).is_empty()
             && checker.get_string_index_type(ty).is_none()

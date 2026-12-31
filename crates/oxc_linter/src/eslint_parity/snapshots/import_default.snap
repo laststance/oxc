@@ -66,6 +66,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:15-1:36 Parse errors in imported module './assign-require.ts': Unexpected token = (1:10)
 1:15-1:25 Parse errors in imported module './t22.js': ';' expected. (2:13)
 1:8-1:9 No default export found in imported module "./assign-body".
+2:15-2:25 Parse errors in imported module './t40.js': Unexpected token { (1:14)
 1:15-1:33 Parse errors in imported module './assign-type.ts': The keyword 'interface' is reserved (1:1)
 1:15-1:25 Parse errors in imported module './t26.js': Unexpected token 2 (2:13)
 1:15-1:25 Parse errors in imported module './t16.js': '}' expected. (2:0)

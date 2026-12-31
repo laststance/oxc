@@ -1,6 +1,39 @@
 ---
 source: crates/oxc_linter/src/eslint_parity/tests.rs
 ---
+1:41-1:42 Error: Cannot create components during render
+
+Components created during render will reset their state each time they are created. Declare components outside of render.
+
+react.tsx:1:41
+> 1 | function A(x) { const B = f!(); return <B />; }
+    |                                         ^ This component is created during render
+
+react.tsx:1:27
+> 1 | function A(x) { const B = f!(); return <B />; }
+    |                           ^^^^ The component is created during render here
+1:43-1:44 Error: Cannot create components during render
+
+Components created during render will reset their state each time they are created. Declare components outside of render.
+
+react.tsx:1:43
+> 1 | function A(x) { const B = a.b!(); return <B />; }
+    |                                           ^ This component is created during render
+
+react.tsx:1:27
+> 1 | function A(x) { const B = a.b!(); return <B />; }
+    |                           ^^^^^^ The component is created during render here
+1:47-1:48 Error: Cannot create components during render
+
+Components created during render will reset their state each time they are created. Declare components outside of render.
+
+react.tsx:1:47
+> 1 | function A(x) { const B = new (f)!(); return <B />; }
+    |                                               ^ This component is created during render
+
+react.tsx:1:27
+> 1 | function A(x) { const B = new (f)!(); return <B />; }
+    |                           ^^^^^^^^^^ The component is created during render here
 5:11-5:14 Error: Cannot create components during render
 
 Components created during render will reset their state each time they are created. Declare components outside of render.
@@ -22,6 +55,28 @@ Components created during render will reset their state each time they are creat
   5 |   return <Foo />;
   6 | }
   7 |
+1:43-1:44 Error: Cannot create components during render
+
+Components created during render will reset their state each time they are created. Declare components outside of render.
+
+react.tsx:1:43
+> 1 | function A(x) { const B = (f)!(); return <B />; }
+    |                                           ^ This component is created during render
+
+react.tsx:1:27
+> 1 | function A(x) { const B = (f)!(); return <B />; }
+    |                           ^^^^^^ The component is created during render here
+1:43-1:44 Error: Cannot create components during render
+
+Components created during render will reset their state each time they are created. Declare components outside of render.
+
+react.tsx:1:43
+> 1 | function A(x) { const B = f!?.(); return <B />; }
+    |                                           ^ This component is created during render
+
+react.tsx:1:27
+> 1 | function A(x) { const B = f!?.(); return <B />; }
+    |                           ^^^^^^ The component is created during render here
 4:11-4:20 Error: Cannot create components during render
 
 Components created during render will reset their state each time they are created. Declare components outside of render.
@@ -40,6 +95,17 @@ Components created during render will reset their state each time they are creat
   4 |   return <Component />;
   5 | }
   6 |
+1:50-1:51 Error: Cannot create components during render
+
+Components created during render will reset their state each time they are created. Declare components outside of render.
+
+react.tsx:1:50
+> 1 | function A(x) { const B = (f<string>)(); return <B />; }
+    |                                                  ^ This component is created during render
+
+react.tsx:1:27
+> 1 | function A(x) { const B = (f<string>)(); return <B />; }
+    |                           ^^^^^^^^^^^^^ The component is created during render here
 13:11-13:12 Error: Cannot create components during render
 
 Components created during render will reset their state each time they are created. Declare components outside of render.

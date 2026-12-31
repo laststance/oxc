@@ -18,7 +18,9 @@ use crate::{
     eslint_parity::{
         rules::eslint::dot_notation::DotNotation as BaseRule,
         utils::{
-            ts_api_utils::is_type_flag_set, type_utils::escaped_name, typescript::unparenthesized,
+            ts_api_utils::{get_properties, is_type_flag_set},
+            type_utils::escaped_name,
+            typescript::unparenthesized,
         },
     },
     rule::{DefaultRuleConfig, Rule},
@@ -151,7 +153,7 @@ impl DotNotation {
         let object = checker.get_non_nullable_type(object);
         let symbol = symbol.or_else(|| {
             let Expression::StringLiteral(name) = property else { return None };
-            let properties = checker.get_properties_of_type(object);
+            let properties = get_properties(&mut checker, types.program, object);
             properties.iter().copied().find(|it| name.value == escaped_name(*it).as_str())
         });
         let Some(symbol) = symbol else {

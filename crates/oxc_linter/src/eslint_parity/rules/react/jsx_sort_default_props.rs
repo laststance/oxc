@@ -15,7 +15,9 @@ use oxc_span::GetSpan;
 use crate::{
     AstNode,
     context::LintContext,
-    eslint_parity::utils::{react::compare_utf16, react_jsx::variable_in_context},
+    eslint_parity::utils::{
+        estree_nodes::key_span, react::compare_utf16, react_jsx::variable_in_context,
+    },
     rule::{DefaultRuleConfig, Rule},
 };
 
@@ -71,7 +73,7 @@ impl JsxSortDefaultProps {
                 ObjectPropertyKind::MethodProperty(property) => &property.key,
                 ObjectPropertyKind::SpreadProperty(_) => return None,
             };
-            let text = ctx.source_range(key.span());
+            let text = ctx.source_range(key_span(key));
             Some(if ignore_case { text.cow_to_lowercase() } else { text.into() })
         };
         let mut previous: Option<Cow<str>> = None;

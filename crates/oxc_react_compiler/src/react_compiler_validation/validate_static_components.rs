@@ -48,7 +48,12 @@ fn steps<'hir, 'a>(func: &'hir HirFunction<'a>) -> impl Iterator<Item = Step<'hi
 pub fn validate_static_components<'a>(
     func: &HirFunction<'a>,
     functions: &IndexSlice<FunctionId, [HirFunction<'a>]>,
+    follow_published_compiler: bool,
 ) -> Diagnostics {
+    // The published compiler reports the whole function or call, and not only a part of it
+    let place_of = |part: Option<Span>, whole: Option<Span>| {
+        if follow_published_compiler { whole } else { part.or(whole) }
+    };
     let mut error = Diagnostics::new();
     let mut known_dynamic_components: FxHashMap<IdentifierId, Option<Span>> = FxHashMap::default();
     let mut memo_callbacks = FxHashMap::default();
@@ -84,7 +89,7 @@ pub fn validate_static_components<'a>(
         match &instr.value {
             InstructionValue::FunctionExpression { lowered_func, span, .. } => {
                 let callback = &functions[lowered_func.func];
-                let location = callback.diagnostic_span().or(*span);
+                let location = place_of(callback.diagnostic_span(), *span);
                 known_dynamic_components.insert(lvalue_id, location);
                 if callback.is_memo_callback {
                     memo_callbacks.insert(lvalue_id, callback);
@@ -102,19 +107,19 @@ pub fn validate_static_components<'a>(
                     {
                         Some(lvalue_id)
                     } else {
-                        known_dynamic_components.insert(lvalue_id, callee.span.or(*span));
+                        known_dynamic_components.insert(lvalue_id, place_of(callee.span, *span));
                         None
                     };
                     worklist.push((steps(callback), result));
                 } else {
-                    known_dynamic_components.insert(lvalue_id, callee.span.or(*span));
+                    known_dynamic_components.insert(lvalue_id, place_of(callee.span, *span));
                 }
             }
             InstructionValue::NewExpression { callee, span, .. } => {
-                known_dynamic_components.insert(lvalue_id, callee.span.or(*span));
+                known_dynamic_components.insert(lvalue_id, place_of(callee.span, *span));
             }
             InstructionValue::MethodCall { property, span, .. } => {
-                known_dynamic_components.insert(lvalue_id, property.span.or(*span));
+                known_dynamic_components.insert(lvalue_id, place_of(property.span, *span));
             }
             InstructionValue::LoadLocal { place, .. }
             | InstructionValue::LoadContext { place, .. } => {

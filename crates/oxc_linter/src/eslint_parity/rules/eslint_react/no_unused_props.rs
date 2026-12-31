@@ -21,6 +21,7 @@ use crate::{
             is_type_or_chain_expression, params, parent,
         },
         js_text::js_text,
+        ts_api_utils::get_properties,
         type_utils::{node_of_parameter, symbol_name},
         typescript::unparenthesized,
     },
@@ -78,13 +79,13 @@ impl Rule for NoUnusedProps {
             let properties = {
                 let mut checker = types.checker();
                 let ty = checker.get_type_at_location(node_of_parameter(node));
-                checker.get_properties_of_type(ty)
+                get_properties(&mut checker, types.program, ty)
             };
             let mut keys = UsedKeys { ctx, keys: FxHashSet::default() };
             // `this.name` is no use of a `this` parameter for the original
             let is_complete = matches!(parameter, Param::This(_))
                 || parameter.pattern().is_some_and(|pattern| keys.add_pattern(pattern));
-            for property in properties {
+            for property in properties.iter() {
                 let Some(declaration) = property.declarations().first().copied() else { continue };
                 if known.insert(declaration) {
                     declared.push((declaration, *property));

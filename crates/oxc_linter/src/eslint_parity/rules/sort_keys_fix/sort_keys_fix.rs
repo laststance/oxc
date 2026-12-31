@@ -5,12 +5,15 @@ use oxc_ast::{AstKind, StaticPropertyName, ast::ObjectPropertyKind};
 use oxc_diagnostics::OxcDiagnostic;
 use oxc_macros::declare_oxc_lint;
 use oxc_parser::Token;
-use oxc_span::{GetSpan, Span};
+use oxc_span::Span;
 
 use crate::{
     AstNode,
     context::LintContext,
-    eslint_parity::utils::object_keys::{KeyOrder, Order, property_name},
+    eslint_parity::utils::{
+        estree_nodes::key_span,
+        object_keys::{KeyOrder, Order, property_name},
+    },
     fixer::{RuleFix, RuleFixer},
     rule::{Rule, TupleRuleConfig},
 };
@@ -96,8 +99,7 @@ impl Rule for SortKeysFix {
             };
             // A key without a name is skipped, so its neighbors are compared with each other
             let Some(name) = property_name(key) else { continue };
-            let key_span =
-                key.as_expression().map_or_else(|| key.span(), |e| e.without_parentheses().span());
+            let key_span = key_span(key);
             let current = Property { span, key_span, name };
             if let Some(previous) = &previous
                 && !key_order(order, options).allows(&previous.name, &current.name)

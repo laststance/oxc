@@ -78,14 +78,14 @@ Set both options. The type checker is inside the package, so there is nothing el
 
 Median of 10 runs on an Apple M4 Max with 16 cores. Both linters got the same files and the same rules with default options, without a cache.
 
-| Files | Rules | This package | ESLint | |
+| Files | Rules | This package | ESLint, default settings (one thread) | |
 | --- | --- | --- | --- | --- |
 | 248 | 849 without types | 0.064 s | 6.65 s | 103 times faster |
 | 2,578 | 849 without types | 0.681 s | 95.2 s | 140 times faster |
 | 245 | 75 with types | 0.144 s | 5.89 s | 41 times faster |
 | 995 | 76 with types | 0.405 s | 31.7 s | 78 times faster |
 
-- ESLint ran on one thread, which is its default. With `--concurrency=auto` it took 2.95 s for the first row, 46 times the time of this package.
+- This package uses all cores by default, and ESLint one thread. With `--concurrency=auto`, ESLint took 2.95 s for the first row, 46 times the time of this package.
 - Rules with types start slower, because the linter has to load the TypeScript project. For the third row that alone takes 0.09 s.
 - With the same config as `oxlint`, this package takes the same time within the spread of the runs. A start takes about 0.5 ms longer, because the binary is larger.
 - With `eslintParity`, the rules that `oxlint` has too take 1.25 to 1.35 times the time that they take in `oxlint`. They do more, because they report what ESLint reports.

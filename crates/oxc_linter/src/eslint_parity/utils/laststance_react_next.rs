@@ -24,7 +24,7 @@ use crate::{
     eslint_parity::{
         source_code::is_whitespace,
         utils::{
-            estree_nodes::identifier_name,
+            estree_nodes::{identifier_name, key_span},
             js_text::{js_text, js_text_in, jsx_attribute_text},
             scope_manager::{DefinitionKind, ScopeIndex, ScopeKind, VariableIndex},
             variables::{find_variable, is_undeclared, scope_of},
@@ -217,7 +217,7 @@ pub fn function_id<'a>(node_id: NodeId, ctx: &LintContext<'a>) -> Option<Functio
     };
     let key = |key: &PropertyKey<'a>| {
         // ESTree starts a computed key inside its parentheses
-        let span = key.as_expression().map_or(key.span(), |it| it.without_parentheses().span());
+        let span = key_span(key);
         id(span, identifier_key(key))
     };
     match ctx.nodes().kind(parent_id) {

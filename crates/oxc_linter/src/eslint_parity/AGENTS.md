@@ -90,7 +90,7 @@ Reports:
 
 The tree and names:
 
-- ESTree and Oxc trees differ. Oxc has nodes for parentheses around values and types, splits `Property` and `MethodDefinition`, and names assignment targets apart from patterns. `utils/estree_nodes.rs` has the ESTree view: `parent` skips parentheses, and `estree_span` reaches to the end of a type, as in `a?: string`.
+- ESTree and Oxc trees differ. Oxc has nodes for parentheses around values and types, splits `Property` and `MethodDefinition`, and names assignment targets apart from patterns. `utils/estree_nodes.rs` has the ESTree view: `parent` skips parentheses, and `estree_span` reaches to the end of a type, as in `a?: string`. `key_span` gives the place of `a` in `{ [(a)]: b }`, where `key.span()` has the parentheses.
 - Look names up with `ctx.scope_manager()`, never with `ctx.scoping()`, which has other scopes for scripts, blocks and TypeScript names. `utils/variables.rs` has the usual steps from a name to its value.
 - Oxc keeps entities such as `&amp;` in JSX strings and text. ESLint's two parsers decode them, each in its own way. Read such text with `jsx_attribute_text` and `jsx_child_text` of `utils/js_text.rs`, and other strings with `js_text`.
 - A pattern from an option is a JavaScript regular expression. Use `utils/ecma_regex.rs`, never the `regex` crate, which has no lookaround and other meanings for `\w`.
@@ -127,6 +127,7 @@ Some originals of `@typescript-eslint` and `@eslint-react` call the TypeScript c
 - `ctx.types().checker()` is the checker. It is a `RefCell`: a second call panics while the first one is still in use. Get the types first, then borrow the checker, and end the borrow before you call a helper that takes `TypeServices`.
 - Look at the helpers first. They have the names of the originals: `utils/ts_api_utils.rs` (`tsutils.*`), `utils/type_utils.rs` (`@typescript-eslint/type-utils`), `utils/typescript.rs` (`src/util/`), `utils/typescript_wrapping_fixer.rs` (`getWrappingFixer`).
 - Two functions have the name `is_type_flag_set`. The one in `ts_api_utils` only looks at the type itself, the one in `type_utils` at every part of a union. Check which one the original imports.
+- List the properties of a type with `get_properties` of `utils/ts_api_utils.rs`. For a union, the checker follows version 7 and leaves out some that version 6 has, such as those of `a` in `a ?? {}`.
 - Compare types with `==`. It asks for the same type object, like `===` in the original. A set of types that decides about the order of reports or names has to keep the order of the original.
 - Put a type into a message with `checker.type_text(ty)`. It writes quotes like TypeScript 6, which the original runs on. The checker follows version 7.
 - To ask the original about one program with types: `node tasks/eslint_parity/add-case.mjs <package> <rule> '<code>' '<options>' --typed`.

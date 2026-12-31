@@ -15,6 +15,7 @@ use oxc_type_aware::{
     TypeServices,
     ast::{Kind as TsKind, Node},
     checker::{Checker, ElementFlags, Type, TypeFlags},
+    compiler::Program,
     core::P,
 };
 
@@ -25,7 +26,8 @@ use crate::{
         js_text::to_typescript,
         member_names::static_member_value,
         ts_api_utils::{
-            is_type_flag_set, is_type_reference, number_index_type, union_constituents,
+            get_properties, is_type_flag_set, is_type_reference, number_index_type,
+            union_constituents,
         },
         type_utils::{TypeText, heritage_clauses, is_number_like, is_string_like},
         typescript::{
@@ -79,11 +81,16 @@ declare_oxc_lint!(
 
 impl Rule for NoUnsafeEnumAssignment {
     fn run_once(&self, ctx: &LintContext) {
+        let types = ctx.types();
         let mut check = Check {
             ctx,
-            types: ctx.types(),
+            types,
             checked: FxHashSet::default(),
-            comparison: Comparison::default(),
+            comparison: Comparison {
+                program: types.program,
+                mismatches: FxHashMap::default(),
+                generic: FxHashMap::default(),
+            },
         };
         // An outer value comes before the literals in it, which then need no report of their own
         for node in ctx.nodes() {
@@ -256,7 +263,7 @@ impl<'a> Check<'_, 'a> {
     }
 
     fn report(&self, span: Span, place: Place, receivers: &[P<Type>]) {
-        let enums = describe_enums(&mut self.types.checker(), receivers);
+        let enums = describe_enums(&mut self.types.checker(), self.types.program, receivers);
         self.ctx.diagnostic(OxcDiagnostic::warn(place.message(&enums)).with_label(span));
     }
 
@@ -562,7 +569,7 @@ fn key_types(checker: &mut Checker, declaration: P<Node>) -> Vec<P<Type>> {
 }
 
 /// Names of all enums in the types, as `'Fruit', 'Vegetable'`.
-fn describe_enums(checker: &mut Checker, types: &[P<Type>]) -> String {
+fn describe_enums(checker: &mut Checker, program: &Program, types: &[P<Type>]) -> String {
     let mut names: Vec<String> = vec![];
     let mut visited: FxHashSet<P<Type>> = FxHashSet::default();
     let mut pending: Vec<P<Type>> = types.to_vec();
@@ -578,7 +585,7 @@ fn describe_enums(checker: &mut Checker, types: &[P<Type>]) -> String {
             pending.extend(checker.get_type_arguments(ty));
         }
         pending.extend(number_index_type(checker, ty));
-        for property in checker.get_properties_of_type(ty) {
+        for property in get_properties(checker, program, ty).iter() {
             pending.push(checker.get_type_of_symbol(*property));
         }
     }
@@ -611,8 +618,8 @@ type Visited = FxHashSet<(P<Type>, P<Type>)>;
 const MAX_DEPTH: usize = 5;
 
 /// Compares types at any depth, and keeps the answers for the file.
-#[derive(Default)]
 struct Comparison {
+    program: &'static Program,
     mismatches: FxHashMap<(P<Type>, P<Type>), bool>,
     generic: FxHashMap<P<Type>, bool>,
 }
@@ -702,7 +709,7 @@ impl Comparison {
         {
             return true;
         }
-        checker.get_properties_of_type(receiver).iter().any(|property| {
+        get_properties(checker, self.program, receiver).iter().any(|property| {
             let Some(sender) = checker.get_property_of_type(sender, property.name()) else {
                 return false;
             };

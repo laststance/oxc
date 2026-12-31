@@ -9,7 +9,8 @@
  * `outside` counts files that no `tsconfig.json` includes, which the original refuses. `otherTypes`
  * counts files that use a global which only an assignment in JavaScript declares. `askedBefore` and
  * `unionOrder` count reports of rules with types that differ, although the original agrees if it is asked in
- * another way, see `findExplained`.
+ * another way, see `findExplained`. `requireAlias` counts the ones that only name a type in another way, because
+ * TypeScript 6 has the error type for a member of a missing module, and version 7 has `any`.
  * With `--folder <path>` it reads that git folder instead of the copies, as `early-errors.mjs` asks.
  *
  * `clean` counts the files in which the original reports nothing, and `clean differ` the ones of them
@@ -26,7 +27,8 @@ import { availableParallelism, tmpdir } from "node:os";
 import { basename, join, relative } from "node:path";
 import { parseArgs } from "node:util";
 import { Worker, isMainThread, parentPort, workerData } from "node:worker_threads";
-import { NEEDS_ESLINT_9, realEnd, reportOfThrow } from "./lint-original.mjs";
+import ts from "typescript";
+import { NEEDS_ESLINT_9, aliasesMemberOfRequire, realEnd, reportOfThrow } from "./lint-original.mjs";
 import { loadRules } from "./original-rules.mjs";
 import { PLUGIN_NAMES } from "./runner-case.mjs";
 import { filesOf, needsTypes, prefixOf } from "./target-files.mjs";
@@ -77,7 +79,6 @@ function orderTypesAsVersion7(ts) {
 async function runOriginalShare({ name, rules, typed, options, files, folder, share, shares, isAlone, isStable }) {
   const { Linter } = await import(NEEDS_ESLINT_9.has(name) ? "eslint-9" : "eslint");
   const typescriptParser = await import("@typescript-eslint/parser");
-  const { default: ts } = await import("typescript");
   const { plugin } = await loadRules(name);
   const prefix = prefixOf(name);
   // This rule reports nothing. It is the only way to the program that the other rules read.
@@ -271,7 +272,8 @@ function compareFile(file, folder, want, got) {
  * The types of TypeScript 6 depend on what it was asked before. `const { pick = (a) => a } = props` has an `a`
  * of the type `any` after `no-unsafe-class-instance-assignment` asked about `props`, and the type of `props`
  * without that. The parts of a union have the order in which TypeScript 6 met them. So this asks the original for
- * one rule and one file, with nothing before it, and then once more with the order of TypeScript 7.
+ * one rule and one file, with nothing before it, and then once more with the order of TypeScript 7. What is left in a
+ * file with `const a = require("b").c` counts too, if both report the same places and only the messages differ.
  *
  * `main` calls it for rules with types, and only for files that differ, since each question loads a project.
  *
@@ -292,6 +294,12 @@ async function findExplained(entry, options, batch, folder, got, open) {
         if (isExplained) explained.set(`${index} ${rule}`, heading);
         return !isExplained;
       });
+    }
+    const withoutMessage = (key) => key.replace(/ \["(?:[^"\\]|\\.)*",/, " [");
+    for (const { index, missing, extra } of open.filter((file) => left.includes(file.index))) {
+      const [wanted, actual] = [missing, extra].map((keys) => keys.filter((key) => ruleOf(key) === rule).map(withoutMessage));
+      const isSamePlaces = subtract(wanted, actual).length + subtract(actual, wanted).length === 0;
+      if (isSamePlaces && aliasesMemberOfRequire(ts.createSourceFile(batch[index], readTarget(batch[index]), ts.ScriptTarget.Latest, true))) explained.set(`${index} ${rule}`, "requireAlias");
     }
   }
   return explained;
@@ -321,7 +329,7 @@ async function main() {
   const outside = mkdtempSync(join(realpathSync(tmpdir()), "eslint-parity-targets-"));
   symlinkSync(join(ROOT, "out/targets"), join(outside, "targets"));
   process.on("exit", () => rmSync(outside, { recursive: true, force: true }));
-  const totals = { files: 0, skipped: 0, reports: 0, outside: 0, otherTypes: 0, askedBefore: 0, unionOrder: 0, onlyOneParses: 0, crashes: 0, differences: 0, clean: 0, "clean differ": 0, reported: 0, "reported differ": 0 };
+  const totals = { files: 0, skipped: 0, reports: 0, outside: 0, otherTypes: 0, askedBefore: 0, unionOrder: 0, requireAlias: 0, onlyOneParses: 0, crashes: 0, differences: 0, clean: 0, "clean differ": 0, reported: 0, "reported differ": 0 };
   const byRule = {};
   for (const [position, { name: target, private: isPrivate, folder = join(outside, "targets", target) }] of targets.entries()) {
     const { files: all, skipped } = filesOf(folder);

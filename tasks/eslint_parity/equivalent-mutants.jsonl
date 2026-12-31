@@ -224,3 +224,4 @@
 {"mutant": "utils/js_date.rs: replace += with -= in date_tokens | depth += i32::from(char == '(') - i32::from(char == ')');", "why": "Only the sign of `depth` changes, and the code only asks whether it is zero."}
 {"mutant": "utils/js_number.rs: replace > with >= in add_up_digits | if scale * radix > u32::MAX / 36 {", "why": "`scale * radix` is a power of the radix, and none of a radix up to 36 is `u32::MAX / 36`, which is 119304647."}
 {"mutant": "utils/esquery.rs: replace Selector::reads_tokens -> bool with true | self.source.contains(\"comments\") || self.source.contains(\"tokens\")", "why": "Only slower: the tree then has the lists of comments and tokens, and a selector can only read them by these names."}
+{"mutant": "crates/oxc_type_aware/src/syntax.rs: replace << with >> in first_syntax_error | let region = Region::new_scratch(1 << 16);", "why": "It is only the first size of a piece of memory, which grows when it is full."}

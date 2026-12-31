@@ -792,7 +792,7 @@ impl TypeText for Checker {
 }
 
 /// `symbol.name`, for a message or to compare it with a name in the file.
-pub fn symbol_name(symbol: &P<Symbol>) -> Cow<'_, str> {
+pub fn symbol_name(symbol: &P<Symbol>) -> Cow<'static, str> {
     from_typescript(symbol.name())
 }
 

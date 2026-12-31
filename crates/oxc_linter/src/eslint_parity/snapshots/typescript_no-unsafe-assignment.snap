@@ -30,9 +30,12 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 4:7-4:16 Unsafe assignment of an error typed value.
 1:7-1:19 Unsafe assignment of an `any` value.
 3:7-3:38 Unsafe assignment of an `any` value.
+3:9-3:10 Unsafe object destructuring of a property with an error typed value.
+3:12-3:13 Unsafe object destructuring of a property with an error typed value.
 2:7-2:332 Unsafe assignment of type `Map<(<T extends "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa">(a: T) => T), any>` to a variable of type `Map<(<T extends "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa">(a: T) => T), stri...`.
 1:9-1:10 Unsafe object destructuring of a property with an `any` value.
 1:11-1:12 Unsafe object destructuring of a property with an `any` value.
+3:9-3:10 Unsafe object destructuring of a property with an `any` value.
 2:7-2:334 Unsafe assignment of type `Map<(<T extends "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa">(a: T) => T), any>` to a variable of type `Map<(<T extends "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa">(a: T) => T), st...`.
 1:17-1:18 Unsafe object destructuring of a property with an `any` value.
 1:7-1:38 Unsafe assignment of type `Set<any>` to a variable of type `Set<string>`.
@@ -107,6 +110,9 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 2:7-2:21 Unsafe assignment of an `any` value.
 1:13-1:24 Unsafe assignment of an `any` value.
 2:7-2:19 Unsafe assignment of an `any` value.
+2:9-2:10 Unsafe object destructuring of a property with an `any` value.
+4:12-4:17 Unsafe object destructuring of a property with an `any` value.
+5:14-5:15 Unsafe object destructuring of a property with an `any` value.
 1:7-1:58 Unsafe assignment of type `Set<Set<Set<any>>>` to a variable of type `Set<Set<Set<string>>>`.
 1:7-1:54 Unsafe assignment of type `Map<string, any>` to a variable of type `Map<string, string>`.
 2:7-2:19 Unsafe assignment of an error typed value.
@@ -133,6 +139,9 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 2:7-2:71 Unsafe assignment of type `Map<(<T extends () => "\u00E9" = () => "é">(a: T) => 1), any>` to a variable of type `Map<(<T extends () => "\u00E9" = () => "é">(a: T) => 1), string>`.
 2:7-2:303 Unsafe assignment of type `Map<(<T extends "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\u00E9">(a: T) => T), any>` to a variable of type `Map<(<T extends "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\u00E9">(a: T) => T), string>`.
 4:1-4:15 Unsafe assignment of an error typed value.
+3:9-3:10 Unsafe object destructuring of a property with an `any` value.
+4:12-4:13 Unsafe object destructuring of a property with an `any` value.
+8:31-8:42 Unsafe assignment of an `any` value.
 3:23-3:35 Unsafe assignment of an `any` value.
 2:7-2:55 Unsafe assignment of type `Map<(<T extends "a\"b">(a: T) => T), any>` to a variable of type `Map<(<T extends "a\"b">(a: T) => T), string>`.
 2:8-2:13 Unsafe assignment of an `any` value.

@@ -17,7 +17,10 @@ use crate::{
     eslint_parity::{
         SourceCode,
         source_code::is_whitespace,
-        utils::{estree_nodes::estree_span, js_text::js_text},
+        utils::{
+            estree_nodes::{estree_span, key_span},
+            js_text::js_text,
+        },
     },
     rule::{DefaultRuleConfig, Rule},
 };
@@ -250,7 +253,7 @@ impl<'a, 'b> Property<'a, 'b> {
 
     /// The key without `[]`. ESTree has no node for parentheses, so they do not count either.
     fn key_span(&self) -> Span {
-        self.key.as_expression().map_or(self.key.span(), |key| key.without_parentheses().span())
+        key_span(self.key)
     }
 }
 
