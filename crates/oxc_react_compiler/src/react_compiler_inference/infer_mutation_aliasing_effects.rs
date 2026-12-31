@@ -176,7 +176,15 @@ pub fn infer_mutation_aliasing_effects<'a>(
             let ty = &env.types[ident.type_];
             format_type_for_print(ty)
         });
-        let description = format!("<unknown> {}${}{}", name, uninitialized_id.index(), type_str);
+        // The published compiler also prints how the function around it uses a captured variable
+        let is_capture = env.config.follow_published_compiler
+            && env.functions.iter().flat_map(|function| &function.context).any(|place| {
+                place.identifier == uninitialized_id
+                    && place.span == usage_span
+                    && place.effect == Effect::Capture
+            });
+        let effect = if is_capture { "capture" } else { "<unknown>" };
+        let description = format!("{effect} {}${}{}", name, uninitialized_id.index(), type_str);
         Some(diagnostics::uninitialized_value(description, error_span))
     };
 
@@ -1444,7 +1452,8 @@ fn apply_signature<'a>(
 
     context.hoisted_function_initializer = match &instr.value {
         InstructionValue::StoreContext { lvalue, .. }
-            if lvalue.kind == InstructionKind::Function =>
+            if lvalue.kind == InstructionKind::Function
+                && !env.config.follow_published_compiler =>
         {
             let decl_id = env.identifiers[lvalue.place.identifier].declaration_id;
             context.hoisted_context_declarations.contains_key(&decl_id).then_some(decl_id)
@@ -2081,7 +2090,7 @@ fn apply_effect_ref<'a>(
                     let diagnostic = diagnostics::variable_accessed_before_declaration(
                         variable.as_deref(),
                         access_span,
-                        None,
+                        value.span.filter(|_| env.config.follow_published_compiler),
                     );
                     let error = env.intern_aliasing_diagnostic(value.identifier, diagnostic);
                     apply_effect(
@@ -2196,6 +2205,15 @@ fn compute_signature_for_instruction<'a>(
             });
             effects.push(AliasingEffect::MutateTransitiveConditionally { value: *await_value });
             effects.push(AliasingEffect::Capture { from: *await_value, into: *lvalue });
+        }
+        InstructionValue::TaggedTemplateExpression { .. }
+            if env.config.follow_published_compiler =>
+        {
+            effects.push(AliasingEffect::Create {
+                into: *lvalue,
+                value: ValueKind::Primitive,
+                reason: ValueReason::Other,
+            });
         }
         InstructionValue::TaggedTemplateExpression { tag, subexprs, span, .. } => {
             // A primitive return type does not imply that invoking the tag is pure. Always retain
@@ -3396,6 +3414,7 @@ fn build_apply_operands(
 fn create_temp_place(env: &mut Environment, span: Option<Span>) -> Place {
     let id = env.next_identifier_id();
     env.identifiers[id].span = span;
+    let span = span.filter(|_| !env.config.follow_published_compiler);
     Place { identifier: id, effect: Effect::Unknown, reactive: false, span }
 }
 

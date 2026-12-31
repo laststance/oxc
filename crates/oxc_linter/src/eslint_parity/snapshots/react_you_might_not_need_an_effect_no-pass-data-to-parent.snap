@@ -8,6 +8,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 12:15-12:39 Avoid passing data to parents in an effect. Instead, load or compute `g2.innerWidth` in the parent and pass it down to `Child` as a prop.
 7:13-7:35 Avoid passing data to parents in an effect. Instead, load or compute `data` in the parent and pass it down to `Child` as a prop.
 7:13-7:28 Avoid passing data to parents in an effect. Instead, load or compute `data` in the parent and pass it down to `Child` as a prop.
+1:79-1:85 Avoid passing data to parents in an effect. Instead, load or compute `s` in the parent and pass it down to `B` as a prop.
 12:15-12:43 Avoid passing data to parents in an effect. Instead, load or compute `g2.getItem('key')` in the parent and pass it down to `Child` as a prop.
 6:13-6:34 Avoid passing data to parents in an effect. Instead, load or compute `w.location` in the parent and pass it down to `Child` as a prop.
 11:15-11:43 Avoid passing data to parents in an effect. Instead, load or compute `g1.getItem('key')` in the parent and pass it down to `Child` as a prop.

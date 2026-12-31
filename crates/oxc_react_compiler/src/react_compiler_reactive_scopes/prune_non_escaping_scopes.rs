@@ -900,7 +900,9 @@ impl<'a, 'e> CollectDependenciesVisitor<'a, 'e> {
                     state.set_definition(lv_decl, place_decl);
                 }
             } else if let InstructionValue::CallExpression { callee, args, .. } = instr_value {
-                if is_set_state_type(&env.types[env.identifiers[callee.identifier].type_]) {
+                if is_set_state_type(&env.types[env.identifiers[callee.identifier].type_])
+                    && !env.config.follow_published_compiler
+                {
                     // A value passed to a state setter comes back from `useState` on the
                     // next render, where code such as `if (next !== state)` compares it
                     // by identity, so it escapes.

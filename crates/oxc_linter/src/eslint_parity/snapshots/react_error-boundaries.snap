@@ -12,6 +12,12 @@ React does not immediately render components when JSX is rendered, so any errors
   6 |   } catch {
   7 |     return null;
   8 |   }
+1:29-1:34 Error: Avoid constructing JSX within try/catch
+
+React does not immediately render components when JSX is rendered, so any errors from this component will not be caught by the try/catch. To catch errors in rendering a given component, wrap that component in an error boundary. (https://react.dev/reference/react/Component#catching-rendering-errors-with-an-error-boundary).
+
+> 1 | function A() { try { return <></>; } catch { return null; } }
+    |                             ^^^^^ Avoid constructing JSX within try/catch
 8:7-10:13 Error: Avoid constructing JSX within try/catch
 
 React does not immediately render components when JSX is rendered, so any errors from this component will not be caught by the try/catch. To catch errors in rendering a given component, wrap that component in an error boundary. (https://react.dev/reference/react/Component#catching-rendering-errors-with-an-error-boundary).

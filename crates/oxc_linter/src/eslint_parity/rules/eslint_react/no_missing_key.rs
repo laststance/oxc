@@ -74,10 +74,8 @@ impl Rule for NoMissingKey {
             _ => return,
         }
         // `Children.toArray` gives every element a key. The search is slow, so it comes last.
-        let is_in_to_array = |kind| is_api_call(kind, "Children.toArray", ctx);
         if found.is_empty()
-            || is_in_to_array(node.kind())
-            || ancestors(node.kind(), ctx).any(is_in_to_array)
+            || ancestors(node.kind(), ctx).any(|kind| is_api_call(kind, "Children.toArray", ctx))
         {
             return;
         }

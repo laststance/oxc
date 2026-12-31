@@ -41,6 +41,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:6-1:15 Unknown property 'for' found, use 'htmlFor' instead
 1:6-1:17 Unknown property 'crossorigin' found, use 'crossOrigin' instead
 1:6-1:23 Unknown property 'onMousedown' found, use 'onMouseDown' instead
+1:6-1:23 Unknown property 'onPointerDown' found
 1:6-1:23 React does not recognize data-* props with uppercase characters on a DOM element. Found 'data-testID', use 'data-testid' instead
 1:24-1:46 React does not recognize data-* props with uppercase characters on a DOM element. Found 'data-under_sCoRe', use 'data-under_score' instead
 1:8-1:28 Unknown property 'precedence' found

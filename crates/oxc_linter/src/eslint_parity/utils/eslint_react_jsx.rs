@@ -108,7 +108,8 @@ pub fn dom_element_type<'a>(element: &'a JSXElement<'a>, ctx: &LintContext<'a>) 
     let full = element_name(&element.opening_element);
     let is_lowercase = jsx_identifier(name).is_some_and(|name| {
         name.chars().next().is_some_and(|first| {
-            u32::from(first) > 0xFFFF || first.to_lowercase().eq(std::iter::once(first))
+            // The original looks at one UTF-16 unit, and half a character has no lowercase form
+            first.len_utf16() == 2 || first.to_lowercase().eq(std::iter::once(first))
         })
     });
     if !is_lowercase
@@ -194,10 +195,7 @@ pub fn static_property_name<'a>(key: &'a PropertyKey<'a>, ctx: &LintContext<'a>)
     match key {
         PropertyKey::StaticIdentifier(name) => Some(name.name.to_string()),
         PropertyKey::StaticStringLiteral(literal) => Some(literal.value.display().to_string()),
-        PropertyKey::StaticNumericLiteral(_)
-        | PropertyKey::StaticBigIntLiteral(_)
-        | PropertyKey::PrivateIdentifier(_) => None,
-        // A computed key
+        // A computed key. Numbers and private names are no expressions here
         _ => match static_value(key.as_expression()?, ctx)? {
             Value::String(name) => Some(name),
             _ => None,

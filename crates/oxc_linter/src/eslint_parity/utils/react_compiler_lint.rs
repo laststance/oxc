@@ -1,11 +1,11 @@
 //! Runs the React Compiler the way `eslint-plugin-react-hooks` does.
 //!
 //! The plugin has one rule per category of compiler errors, and all of them share one run. The crate
-//! `oxc_react_compiler` finds the errors, `react_compiler_version.rs` adapts them to the version of the
-//! compiler in the plugin, and `react_compiler_printer.rs` writes them like the plugin. Names follow
+//! `oxc_react_compiler` finds the errors, with `follow_published_compiler` the same ones as the
+//! compiler in the plugin. `react_compiler_printer.rs` writes them like the plugin. Names follow
 //! `src/shared/RunReactCompiler.ts` and `ReactCompiler.ts` there.
 
-use std::{borrow::Cow, rc::Rc};
+use std::rc::Rc;
 
 use cow_utils::CowUtils;
 use schemars::JsonSchema;
@@ -22,7 +22,7 @@ use oxc_ast::{
 use oxc_diagnostics::OxcDiagnostic;
 use oxc_parser::{ParseOptions, Source};
 use oxc_react_compiler::{
-    CompilerOutputMode, CompilerTarget, DynamicGatingConfig, EnvironmentConfig, ErrorCategory,
+    CompilationMode, CompilerTarget, DynamicGatingConfig, EnvironmentConfig, ErrorCategory,
     ExhaustiveEffectDepsMode, GatingConfig, LintDiagnostic, PluginOptions,
     source_may_contain_hook_call,
 };
@@ -33,7 +33,6 @@ use crate::{
     context::LintContext,
     eslint_parity::utils::{
         react_compiler_printer::Printer,
-        react_compiler_version::{adapted_text, restore},
         scope_manager::{Definition, DefinitionKind, ScopeKind},
     },
 };
@@ -61,6 +60,13 @@ pub type CompilerRuns = Vec<(CompilerOptions, Rc<[CompilerReport]>)>;
 #[derive(Debug, Default, Clone, PartialEq, Eq, Deserialize, JsonSchema)]
 pub struct CompilerOptions(Box<Map<String, Value>>);
 
+impl CompilerOptions {
+    /// A text in lowercase, the way `parsePluginOptions` reads it.
+    fn text(&self, name: &str) -> Option<String> {
+        self.0.get(name)?.as_str().map(|text| text.cow_to_ascii_lowercase().into_owned())
+    }
+}
+
 /// Reports the errors of one category.
 ///
 /// Every rule about the React Compiler calls it once per file.
@@ -84,20 +90,44 @@ pub fn run(ctx: &LintContext<'_>, options: &CompilerOptions) -> Rc<[CompilerRepo
     if !program.body.iter().any(may_be_react_code) || !may_compile(ctx, options) {
         return Rc::new([]);
     }
-    let text = adapted_text(ctx);
-    let found = if matches!(text, Cow::Owned(_))
-        || ctx.nodes().contains(AstType::ParenthesizedExpression)
-    {
-        lint_text(&text, ctx, options)
+    let found = if ctx.nodes().contains(AstType::ParenthesizedExpression) {
+        lint_text(ctx.source_text(), ctx, options)
     } else {
         let options = compiler_options(options);
         oxc_react_compiler::lint(program, ctx.semantic(), ctx.allocator(), options).diagnostics
     };
-    if is_refused_by_babel(ctx) {
+    if is_refused(ctx) {
         return Rc::new([]);
     }
     let printer = Printer::new(ctx);
-    restore(ctx, options, found).iter().filter_map(|found| printer.print(found)).collect()
+    found
+        .iter()
+        .filter_map(|found| printer.print(found))
+        .filter(|report| is_checked(report.category, options))
+        .collect()
+}
+
+/// Whether the original gets to the check of a category with the modes in the options.
+///
+/// `run` calls it, because the crate checks everything whatever the modes are.
+fn is_checked(category: ErrorCategory, options: &CompilerOptions) -> bool {
+    // The original stops at the first function in a mode that it does not know
+    let is_known_mode = options.0.get("compilationMode").is_none_or(|_| {
+        options.text("compilationMode").is_some_and(|mode| mode.parse::<CompilationMode>().is_ok())
+    });
+    let output_mode = options.text("outputMode");
+    is_known_mode
+        && match output_mode.as_deref().unwrap_or("lint") {
+            "lint" => true,
+            "client" | "ssr" => !matches!(
+                category,
+                ErrorCategory::StaticComponents
+                    | ErrorCategory::EffectSetState
+                    | ErrorCategory::ErrorBoundaries
+            ),
+            // The check for `useMemo` without a value comes before the first look at the mode
+            _ => category == ErrorCategory::VoidUseMemo,
+        }
 }
 
 /// Whether the compiler can pick a function of the file.
@@ -133,22 +163,44 @@ pub fn lint_text(
         .diagnostics
 }
 
-/// Whether Babel refuses the file. The original then compiles nothing and reports nothing.
-fn is_refused_by_babel(ctx: &LintContext<'_>) -> bool {
-    let has_wrong_syntax = is_typescript_file(ctx)
-        && ctx.nodes().iter().any(|node| match node.kind() {
-            // `function App({ name }?: Props) {}`
-            AstKind::FormalParameter(parameter) => {
-                parameter.optional && !parameter.pattern.is_binding_identifier()
-            }
-            // `<p id={} />`
-            AstKind::JSXEmptyExpression(_) => matches!(
-                ctx.nodes().ancestor_kinds(node.id()).nth(1),
-                Some(AstKind::JSXAttribute(_))
-            ),
-            _ => false,
-        });
+/// Whether the parser of the original refuses the file. It then compiles nothing and reports nothing.
+fn is_refused(ctx: &LintContext<'_>) -> bool {
+    let is_typescript = is_typescript_file(ctx);
+    let has_wrong_syntax = ctx.nodes().iter().any(|node| match node.kind() {
+        // Hermes knows the types of Flow, and Flow has neither of these
+        AstKind::TSNonNullExpression(_) | AstKind::TSSatisfiesExpression(_) => !is_typescript,
+        _ if !is_typescript => false,
+        // `function App({ name }?: Props) {}`
+        AstKind::FormalParameter(parameter) => {
+            parameter.optional && !parameter.pattern.is_binding_identifier()
+        }
+        // `<p id={} />`
+        AstKind::JSXEmptyExpression(_) => {
+            matches!(ctx.nodes().ancestor_kinds(node.id()).nth(1), Some(AstKind::JSXAttribute(_)))
+        }
+        // `delete name` in strict mode
+        AstKind::UnaryExpression(it) => {
+            it.operator.is_delete()
+                && it.argument.without_parentheses().is_identifier_reference()
+                && (ctx.module_record().has_module_syntax
+                    || ctx.nodes().ancestor_kinds(node.id()).any(is_strict))
+        }
+        _ => false,
+    });
     has_wrong_syntax || has_duplicate_declaration(ctx)
+}
+
+/// Whether the code inside of a node runs in strict mode because of that node.
+///
+/// `is_refused` calls it for files without `import` and `export`.
+fn is_strict(kind: AstKind<'_>) -> bool {
+    match kind {
+        AstKind::Class(_) => true,
+        AstKind::Function(function) => function.has_use_strict_directive(),
+        AstKind::ArrowFunctionExpression(arrow) => arrow.has_use_strict_directive(),
+        AstKind::Program(program) => program.has_use_strict_directive(),
+        _ => false,
+    }
 }
 
 /// Whether Babel refuses the file because a name is declared twice.
@@ -286,13 +338,8 @@ pub fn is_react_name(name: &str) -> bool {
 
 /// `COMPILER_OPTIONS` of the original, with the options of the config on top.
 fn compiler_options(options: &CompilerOptions) -> PluginOptions {
+    let text = |name: &str| options.text(name);
     let options = &options.0;
-    let text = |name: &str| {
-        options
-            .get(name)
-            .and_then(Value::as_str)
-            .map(|text| text.cow_to_ascii_lowercase().into_owned())
-    };
     let flag = |name: &str| options.get(name).and_then(Value::as_bool);
     let names = |name: &str| options.get(name).and_then(string_list);
     let gating = |value: &Value| {
@@ -302,21 +349,20 @@ fn compiler_options(options: &CompilerOptions) -> PluginOptions {
         })
     };
     let mut result = PluginOptions {
-        output_mode: Some(CompilerOutputMode::Lint),
         flow_suppressions: false,
+        // The original also sets three that are on by default: `validateRefAccessDuringRender`,
+        // `validateNoSetStateInRender` and `validateHooksUsage`. Another one,
+        // `validateNoFreezingKnownMutableFunctions`, changes nothing in either compiler
         environment: EnvironmentConfig {
-            validate_ref_access_during_render: true,
-            validate_no_set_state_in_render: true,
             validate_no_set_state_in_effects: true,
             validate_no_jsx_in_try_statements: true,
             validate_no_impure_functions_in_render: true,
             validate_static_components: true,
-            validate_no_freezing_known_mutable_functions: true,
             validate_no_void_use_memo: true,
             validate_no_capitalized_calls: Some(vec![]),
-            validate_hooks_usage: true,
             validate_no_derived_computations_in_effects: true,
             report_upstream_syntax_todos: true,
+            follow_published_compiler: true,
             ..EnvironmentConfig::default()
         },
         ..PluginOptions::default()
@@ -348,7 +394,6 @@ fn compiler_options(options: &CompilerOptions) -> PluginOptions {
         .get("dynamicGating")
         .and_then(|gating| gating.get("source")?.as_str())
         .map(|source| DynamicGatingConfig { source: source.to_string() });
-    result.no_emit = flag("noEmit").unwrap_or_default();
     result.eslint_suppression_rules = names("eslintSuppressionRules");
     result.custom_opt_out_directives = names("customOptOutDirectives");
     if let Some(value) = flag("flowSuppressions") {
@@ -403,10 +448,6 @@ fn set_environment(config: &mut EnvironmentConfig, environment: &Value) {
         ("validateStaticComponents", &mut config.validate_static_components),
         ("validateSourceLocations", &mut config.validate_source_locations),
         ("validateNoImpureFunctionsInRender", &mut config.validate_no_impure_functions_in_render),
-        (
-            "validateNoFreezingKnownMutableFunctions",
-            &mut config.validate_no_freezing_known_mutable_functions,
-        ),
         (
             "enableAssumeHooksFollowRulesOfReact",
             &mut config.enable_assume_hooks_follow_rules_of_react,

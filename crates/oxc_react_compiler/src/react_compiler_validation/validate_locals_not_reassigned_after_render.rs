@@ -61,6 +61,9 @@ pub fn validate_locals_not_reassigned_after_render(func: &HirFunction, env: &mut
     let mut diagnostics: Vec<OxcDiagnostic> = Vec::new();
 
     for param in &func.params {
+        if env.config.follow_published_compiler {
+            break;
+        }
         let place = match param {
             ParamPattern::Place(place) => place,
             ParamPattern::Spread(spread) => &spread.place,
@@ -751,7 +754,9 @@ fn get_context_reassignment(
             &initial_context_values,
             &context_values_by_block,
         );
-        for phi in &block.phis {
+        // The published compiler does not follow a value through a branch
+        let phis = if env.config.follow_published_compiler { None } else { Some(&block.phis) };
+        for phi in phis.into_iter().flatten() {
             correlated_values.insert(
                 phi.place.identifier,
                 phi.operands

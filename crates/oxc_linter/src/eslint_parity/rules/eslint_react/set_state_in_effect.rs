@@ -22,13 +22,12 @@ use crate::{
     eslint_parity::utils::{
         eslint_react::{
             NameMatcher, Param, Settings, ancestors, argument_kind, callee_name,
-            enclosing_function, expression_kind, identifier_name, is_api_call, is_function,
-            is_function_or_class, is_same_node, is_type_or_chain_expression, jsx_expression_kind,
-            member_object, params, parent, qualified_name, unwrap, unwrap_expression,
+            enclosing_function, expression_kind, find_variable, identifier_name, is_api_call,
+            is_function, is_function_or_class, is_same_node, is_type_or_chain_expression,
+            jsx_expression_kind, member_object, params, parent, qualified_name, unwrap,
+            unwrap_expression,
         },
-        eslint_react_values::{
-            initializer, is_terminating, resolve_origin, return_expressions, variable_index,
-        },
+        eslint_react_values::{initializer, is_terminating, resolve_origin, return_expressions},
         scope_manager::{Definition, DefinitionKind, Variable, VariableIndex},
     },
     rule::Rule,
@@ -184,7 +183,7 @@ impl<'c, 'a> Resolver<'c, 'a> {
     }
 
     fn variable_of(&self, node: AstKind<'a>) -> Option<VariableIndex> {
-        variable_index(identifier_name(node)?, node, self.ctx)
+        find_variable(identifier_name(node)?, node, self.ctx)
     }
 
     fn is_use_ref_call(&self, node: AstKind<'a>) -> bool {
@@ -258,9 +257,7 @@ impl<'c, 'a> Resolver<'c, 'a> {
         let nodes = self.ctx.nodes();
         let declaration = nodes.kind(definition.node);
         match definition.kind {
-            DefinitionKind::FunctionName if is_function(declaration) => {
-                vec![Target::Function(declaration)]
-            }
+            DefinitionKind::FunctionName => vec![Target::Function(declaration)],
             DefinitionKind::Variable => {
                 let is_plain = matches!(declaration, AstKind::VariableDeclarator(it)
                     if it.id.is_binding_identifier());
@@ -440,10 +437,8 @@ impl<'c, 'a> Resolver<'c, 'a> {
             match above {
                 AstKind::AssignmentPattern(_)
                 | AstKind::AssignmentTargetWithDefault(_)
+                | AstKind::AssignmentTargetPropertyIdentifier(_)
                 | AstKind::FormalParameter(_) => return true,
-                AstKind::AssignmentTargetPropertyIdentifier(it) if it.init.is_some() => {
-                    return true;
-                }
                 AstKind::PropertyDefinition(it) => {
                     return !it.r#static
                         && it
@@ -545,10 +540,7 @@ impl<'c, 'a> Resolver<'c, 'a> {
             let Some(visibility) = self.visible_write(value, id) else { continue };
             let name = nodes.kind(reference.identifier.node);
             let previous = match parent(name, self.ctx) {
-                AstKind::AssignmentExpression(it)
-                    if it.operator != AssignmentOperator::Assign
-                        && it.left.node_id() == name.node_id() =>
-                {
+                AstKind::AssignmentExpression(it) if it.operator != AssignmentOperator::Assign => {
                     Some(name)
                 }
                 _ => None,
@@ -697,7 +689,7 @@ impl<'c, 'a> Resolver<'c, 'a> {
             return true;
         }
         let body = match unwrap(argument) {
-            node @ AstKind::Function(_) if is_function(node) => node.node_id(),
+            AstKind::Function(it) => it.node_id(),
             AstKind::ArrowFunctionExpression(it) => {
                 it.body.as_expression().map_or(it.node_id(), |body| expression_kind(body).node_id())
             }
@@ -719,7 +711,12 @@ impl<'c, 'a> Resolver<'c, 'a> {
                 && !std::iter::once(node)
                     .chain(ancestors(node, self.ctx))
                     .take_while(|above| condition.span().contains_inclusive(above.span()))
-                    .any(|above| is_function_or_class(above) || above.is_type())
+                    .any(|above| {
+                        // `is_type` leaves out `typeof ref`
+                        is_function_or_class(above)
+                            || above.is_type()
+                            || matches!(above, AstKind::TSTypeQuery(_))
+                    })
                 && self.comes_from_ref(node, ref_params, &mut Seen::default())
         })
     }

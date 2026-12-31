@@ -4,6 +4,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:43-1:44 Do not use item index in the array as its key.
 1:49-1:54 Do not use item index in the array as its key.
 1:36-1:37 Do not use item index in the array as its key.
+1:59-1:60 Do not use item index in the array as its key.
 1:41-1:42 Do not use item index in the array as its key.
 1:44-1:45 Do not use item index in the array as its key.
 1:55-1:56 Do not use item index in the array as its key.
@@ -25,6 +26,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:70-1:71 Do not use item index in the array as its key.
 1:48-1:49 Do not use item index in the array as its key.
 1:38-1:43 Do not use item index in the array as its key.
+1:64-1:65 Do not use item index in the array as its key.
 1:40-1:41 Do not use item index in the array as its key.
 1:67-1:68 Do not use item index in the array as its key.
 1:72-1:73 Do not use item index in the array as its key.

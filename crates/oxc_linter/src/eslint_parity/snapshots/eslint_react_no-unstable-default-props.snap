@@ -4,6 +4,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:35-1:55 A/an 'new expression' as default prop. This could lead to potential infinite render loop in React. Use a variable instead of 'new expression'.
 1:79-1:81 A/an 'object expression' as default prop. This could lead to potential infinite render loop in React. Use a variable instead of 'object expression'.
 1:194-1:196 A/an 'object expression' as default prop. This could lead to potential infinite render loop in React. Use a variable instead of 'object expression'.
+1:18-1:34 A/an 'ts satisfies expression' as default prop. This could lead to potential infinite render loop in React. Use a variable instead of 'ts satisfies expression'.
 1:59-1:68 A/an 'call expression' as default prop. This could lead to potential infinite render loop in React. Use a variable instead of 'call expression'.
 1:30-1:55 A/an 'call expression' as default prop. This could lead to potential infinite render loop in React. Use a variable instead of 'call expression'.
 1:33-1:35 A/an 'object expression' as default prop. This could lead to potential infinite render loop in React. Use a variable instead of 'object expression'.
@@ -23,6 +24,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:35-1:52 A/an 'new expression' as default prop. This could lead to potential infinite render loop in React. Use a variable instead of 'new expression'.
 1:91-1:93 A/an 'object expression' as default prop. This could lead to potential infinite render loop in React. Use a variable instead of 'object expression'.
 1:206-1:208 A/an 'object expression' as default prop. This could lead to potential infinite render loop in React. Use a variable instead of 'object expression'.
+1:18-1:25 A/an 'ts type assertion' as default prop. This could lead to potential infinite render loop in React. Use a variable instead of 'ts type assertion'.
 1:18-1:27 A/an 'new expression' as default prop. This could lead to potential infinite render loop in React. Use a variable instead of 'new expression'.
 1:33-1:38 A/an 'call expression' as default prop. This could lead to potential infinite render loop in React. Use a variable instead of 'call expression'.
 3:17-3:20 A/an 'identifier' as default prop. This could lead to potential infinite render loop in React. Use a variable instead of 'identifier'.
@@ -50,6 +52,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 9:9-9:18 A/an 'jsx element' as default prop. This could lead to potential infinite render loop in React. Use a variable instead of 'jsx element'.
 10:9-10:22 A/an 'call expression' as default prop. This could lead to potential infinite render loop in React. Use a variable instead of 'call expression'.
 11:9-11:26 A/an 'call expression' as default prop. This could lead to potential infinite render loop in React. Use a variable instead of 'call expression'.
+1:18-1:21 A/an 'ts non null expression' as default prop. This could lead to potential infinite render loop in React. Use a variable instead of 'ts non null expression'.
 1:33-1:38 A/an 'call expression' as default prop. This could lead to potential infinite render loop in React. Use a variable instead of 'call expression'.
 1:59-1:68 A/an 'call expression' as default prop. This could lead to potential infinite render loop in React. Use a variable instead of 'call expression'.
 1:74-1:85 A/an 'new expression' as default prop. This could lead to potential infinite render loop in React. Use a variable instead of 'new expression'.
@@ -58,6 +61,8 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:163-1:173 A/an 'chain expression' as default prop. This could lead to potential infinite render loop in React. Use a variable instead of 'chain expression'.
 1:179-1:187 A/an 'call expression' as default prop. This could lead to potential infinite render loop in React. Use a variable instead of 'call expression'.
 2:19-2:21 A/an 'array expression' as default prop. This could lead to potential infinite render loop in React. Use a variable instead of 'array expression'.
+1:18-1:36 A/an 'ts instantiation expression' as default prop. This could lead to potential infinite render loop in React. Use a variable instead of 'ts instantiation expression'.
+1:18-1:25 A/an 'logical expression' as default prop. This could lead to potential infinite render loop in React. Use a variable instead of 'logical expression'.
 1:30-1:51 A/an 'new expression' as default prop. This could lead to potential infinite render loop in React. Use a variable instead of 'new expression'.
 1:18-1:20 A/an 'object expression' as default prop. This could lead to potential infinite render loop in React. Use a variable instead of 'object expression'.
 1:26-1:28 A/an 'array expression' as default prop. This could lead to potential infinite render loop in React. Use a variable instead of 'array expression'.

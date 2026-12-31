@@ -60,6 +60,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 6:5-6:26 React Hook "useHookInsideCallback" cannot be called inside a callback. React Hooks must be called in a React function component or a custom React Hook function.
 2:21-2:29 React Hook "useState" cannot be called in a class component. React Hooks must be called in a React function component or a custom React Hook function.
 7:5-7:13 React Hook "useState" is called conditionally. React Hooks must be called in the exact same order in every component render.
+1:25-1:29 React Hook "useB" cannot be called in an async function.
 4:5-4:19 React Hook "React.useState" cannot be called in a class component. React Hooks must be called in a React function component or a custom React Hook function.
 3:3-3:6 React Hook "use" is called in function "notAComponent" that is neither a React function component nor a custom React Hook function. React component names must start with an uppercase letter. React Hook names must start with the word "use".
 7:3-7:30 React Hook "useHookInsideNormalFunction" is called in function "normalFunctionWithHook" that is neither a React function component nor a custom React Hook function. React component names must start with an uppercase letter. React Hook names must start with the word "use".
@@ -598,6 +599,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 6:5-6:26 React Hook "useHookInsideCallback" cannot be called inside a callback. React Hooks must be called in a React function component or a custom React Hook function.
 5:10-5:24 React Hook "useTernaryHook" is called conditionally. React Hooks must be called in the exact same order in every component render.
 6:5-6:26 React Hook "useHookInsideCallback" cannot be called inside a callback. React Hooks must be called in a React function component or a custom React Hook function.
+1:72-1:73 `e` is a function created with React Hook "useEffectEvent", and can only be called from Effects and Effect Events in the same component.
 6:5-6:8 React Hook "use" cannot be called in a try/catch block.
 5:7-5:21 React Hook "useFeatureFlag" cannot be called in a class component. React Hooks must be called in a React function component or a custom React Hook function.
 7:5-7:13 React Hook "useState" is called conditionally. React Hooks must be called in the exact same order in every component render.

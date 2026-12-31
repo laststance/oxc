@@ -88,7 +88,6 @@ impl<'a> Search<'_, 'a> {
         match unparenthesized(node) {
             Expression::TSAsExpression(it) => self.find(&it.expression),
             Expression::TSSatisfiesExpression(it) => self.find(&it.expression),
-            Expression::TSTypeAssertion(it) => self.find(&it.expression),
             Expression::TSNonNullExpression(it) => self.find(&it.expression),
             Expression::TSInstantiationExpression(it) => self.find(&it.expression),
             Expression::LogicalExpression(it) if it.operator == LogicalOperator::And => {

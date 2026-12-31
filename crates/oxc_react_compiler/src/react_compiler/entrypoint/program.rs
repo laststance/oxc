@@ -1335,8 +1335,14 @@ fn process_fn<'a, const EMIT: bool>(
     };
 
     // Attempt compilation
-    let compile_result =
+    let mut compile_result =
         try_compile_function::<EMIT>(ast, source, scope, output_mode, template, context, workspace);
+    if template.config().follow_published_compiler
+        && let Err(errors) = &mut compile_result
+    {
+        // `eslint-plugin-react-hooks` cannot report an error without a place
+        errors.retain(|error| !error.labels.is_empty());
+    }
 
     match compile_result {
         Err(err) => {
@@ -3978,7 +3984,8 @@ fn compile_program_with_queue<'a, const EMIT: bool>(
     // The codegen back-end builds oxc nodes directly via this `AstBuilder`; `scope`
     // is a read-through view over `Semantic` for binding/reference lookups.
     let ast = AstBuilder::from_program(allocator, program);
-    let scope = ScopeResolver::new(semantic);
+    let mut scope = ScopeResolver::new(semantic);
+    scope.follow_published_compiler = active_env_config.follow_published_compiler;
 
     if EMIT {
         // Materialize file symbols up front only when custom instrumentation or

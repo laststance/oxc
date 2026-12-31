@@ -20,7 +20,7 @@ use crate::{
             function_components, identifier_name, is_api_call, is_function, is_same_node,
             is_strict_component_name, parent, unwrap,
         },
-        eslint_react_values::{find_variable, initializer, return_expressions},
+        eslint_react_values::{initializer, return_expressions, variable_named},
         scope_manager::{DefinitionKind, Variable},
     },
     rule::Rule,
@@ -64,10 +64,7 @@ declare_oxc_lint!(
     short_description = "Disallow components that a render creates.",
 );
 
-const HINT: DetectionHint = DetectionHint::DO_NOT_INCLUDE_JSX_WITH_NUMBER_VALUE
-    .union(DetectionHint::DO_NOT_INCLUDE_JSX_WITH_BOOLEAN_VALUE)
-    .union(DetectionHint::DO_NOT_INCLUDE_JSX_WITH_NULL_VALUE)
-    .union(DetectionHint::DO_NOT_INCLUDE_JSX_WITH_STRING_VALUE)
+const HINT: DetectionHint = DetectionHint::DO_NOT_INCLUDE_JSX_WITH_NULL_VALUE
     .union(DetectionHint::REQUIRE_BOTH_SIDES_OF_LOGICAL_EXPRESSION_TO_BE_JSX)
     .union(DetectionHint::REQUIRE_BOTH_BRANCHES_OF_CONDITIONAL_EXPRESSION_TO_BE_JSX)
     .union(DetectionHint::DO_NOT_INCLUDE_FUNCTION_DEFINED_AS_ARRAY_PATTERN_ELEMENT)
@@ -179,7 +176,7 @@ impl<'a> Resolver<'_, 'a> {
                 self.value_at_path(expression_kind(&member.object), &path, seen)
             }
             _ => {
-                let variable = find_variable(identifier_name(node)?, node, self.ctx)?;
+                let variable = variable_named(identifier_name(node)?, node, self.ctx)?;
                 if seen.contains(&std::ptr::from_ref(variable)) {
                     return None;
                 }
@@ -227,7 +224,7 @@ impl<'a> Resolver<'_, 'a> {
                 self.creation_site(value, seen)
             }
             _ => {
-                let variable = find_variable(identifier_name(node)?, node, self.ctx)?;
+                let variable = variable_named(identifier_name(node)?, node, self.ctx)?;
                 self.component_origin(variable, &[], seen)
             }
         }
@@ -242,9 +239,7 @@ impl<'a> Resolver<'_, 'a> {
             .filter_map(|reference| {
                 let name = self.ctx.nodes().kind(reference.identifier.node);
                 match parent(name, self.ctx) {
-                    AstKind::AssignmentExpression(it) if it.left.node_id() == name.node_id() => {
-                        Some(expression_kind(&it.right))
-                    }
+                    AstKind::AssignmentExpression(it) => Some(expression_kind(&it.right)),
                     _ => None,
                 }
             })
@@ -305,7 +300,7 @@ impl Rule for StaticComponents {
         for node in ctx.nodes() {
             let AstKind::JSXOpeningElement(element) = node.kind() else { continue };
             let Some((tag, name, path)) = component_usage(&element.name) else { continue };
-            let Some(variable) = find_variable(name, tag, ctx) else { continue };
+            let Some(variable) = variable_named(name, tag, ctx) else { continue };
             let is_inner = variable
                 .defs
                 .iter()
