@@ -10,3 +10,9 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
   12 |   }, [firstName, lastName]);
   13 |
   14 |   return <div>{fullName}</div>;
+
+
+1:128-1:132 Error: Values derived from props and state should be calculated during render, not in an effect. (https://react.dev/learn/you-might-not-need-an-effect#updating-state-based-on-props-or-state)
+
+> 1 | function Bad() { const [a, setA] = useState('x'); const [b] = useState('y'); const [c, setC] = useState(''); useEffect(() => { setC(a + b); }, [a, b]); return <div>{c}</div>; }
+    |                                                                                                                                ^^^^ Values derived from props and state should be calculated during render, not in an effect. (https://react.dev/learn/you-might-not-need-an-effect#updating-state-based-on-props-or-state)

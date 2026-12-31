@@ -73,17 +73,15 @@ impl Rule for NoUnusedProps {
             let Some(node) = types.ts_node(component.node).parameters().first().copied() else {
                 continue;
             };
-            // ESTree has the name instead of the parameter if nothing else belongs to it
-            let is_plain =
-                parameter.plain_pattern().is_some() || matches!(parameter, Param::This(_));
-            let node = node.name().filter(|_| is_plain).unwrap_or(node);
             let properties = {
                 let mut checker = types.checker();
                 let ty = checker.get_type_at_location(node);
                 checker.get_properties_of_type(ty)
             };
             let mut keys = UsedKeys { ctx, keys: FxHashSet::default() };
-            let is_complete = parameter.pattern().is_some_and(|pattern| keys.add_pattern(pattern));
+            // The original does not follow a parameter with the name `this`
+            let is_complete = matches!(parameter, Param::This(_))
+                || parameter.pattern().is_some_and(|pattern| keys.add_pattern(pattern));
             for property in properties {
                 let Some(declaration) = property.declarations().first().copied() else { continue };
                 if known.insert(declaration) {
@@ -172,12 +170,8 @@ impl<'a> UsedKeys<'_, 'a> {
             is_same_node(AstKind::from_expression(unparenthesized(expression)), value)
         };
         let key = match around {
-            AstKind::StaticMemberExpression(it) if is_value(&it.object) => {
-                Some(it.property.name.to_string())
-            }
-            AstKind::ComputedMemberExpression(it) if is_value(&it.object) => {
-                static_key(&it.expression)
-            }
+            AstKind::StaticMemberExpression(it) => Some(it.property.name.to_string()),
+            AstKind::ComputedMemberExpression(it) => static_key(&it.expression),
             AstKind::VariableDeclarator(it) if it.init.as_ref().is_some_and(is_value) => {
                 return self.add_pattern(&it.id);
             }

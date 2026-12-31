@@ -6,7 +6,8 @@
  * CommonJS in a `.cjs` file, as ESLint and Oxlint read that extension.
  * `--typed` puts the code into the TypeScript project of the original's own tests. `--project` gives the
  * case a project of its own: the text of each file by its path, such as `{"tsconfig.json": "{}"}`.
- * The expected result still comes from the original, so this only takes the code.
+ * The expected result still comes from the original, so this only takes the code. If the original refuses
+ * the options, the case checks that Oxlint refuses them too.
  */
 import { join } from "node:path";
 import { addCounterexample } from "./case-files.mjs";
@@ -37,5 +38,5 @@ const testCase = files ? {
 };
 const result = await lintWithOriginal(name, testCase);
 console.log(JSON.stringify(result, null, 2));
-if (!result.reports) process.exit(1);
+if (!result.reports && !result.refused) process.exit(1);
 addCounterexample(name, testCase, "add-case.mjs");

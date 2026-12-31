@@ -29,7 +29,7 @@ use oxc_react_compiler::{
     ExhaustiveEffectDepsMode, GatingConfig, LintDiagnostic, PluginOptions,
     source_may_contain_hook_call,
 };
-use oxc_semantic::SemanticBuilder;
+use oxc_semantic::{NodeId, SemanticBuilder};
 use oxc_span::{GetSpan, Span};
 
 use crate::{
@@ -212,6 +212,12 @@ fn join_chain(expression: &mut Expression<'_>) {
 /// Whether the parser of the original refuses the file. It then compiles nothing and reports nothing.
 fn is_refused(ctx: &LintContext<'_>) -> bool {
     let is_typescript = is_typescript_file(ctx);
+    let is_strict_at = |node: NodeId| {
+        // Hermes reads every file as a script
+        is_typescript && ctx.module_record().has_module_syntax
+            || ctx.nodes().ancestor_kinds(node).any(is_strict)
+    };
+    let is_reserved = |name: &str| matches!(name, "eval" | "arguments");
     let has_wrong_syntax = ctx.nodes().iter().any(|node| match node.kind() {
         // Hermes knows the types of Flow, and Flow has neither of these
         AstKind::TSNonNullExpression(_) | AstKind::TSSatisfiesExpression(_) => !is_typescript,
@@ -226,7 +232,6 @@ fn is_refused(ctx: &LintContext<'_>) -> bool {
             };
             matches!(key, PropertyKey::StaticBigIntLiteral(key) if key.span == literal.span)
         }
-        _ if !is_typescript => false,
         // `function App({ name }?: Props) {}`
         AstKind::FormalParameter(parameter) => {
             parameter.optional && !parameter.pattern.is_binding_identifier()
@@ -235,18 +240,27 @@ fn is_refused(ctx: &LintContext<'_>) -> bool {
         AstKind::JSXEmptyExpression(_) => {
             matches!(ctx.nodes().ancestor_kinds(node.id()).nth(1), Some(AstKind::JSXAttribute(_)))
         }
-        // `()` and `=>` in two lines
+        // `()` and `=>` in two lines. Hermes accepts that behind `async`, and Babel only with types
         AstKind::ArrowFunctionExpression(it) => {
+            let is_accepted = it.r#async
+                && (!is_typescript || it.return_type.is_some() || it.type_parameters.is_some());
             let end = it.return_type.as_ref().map_or(it.params.span.end, |it| it.span.end);
             let between = ctx.source_range(Span::new(end, it.body.span().start));
-            between.split("=>").next().is_some_and(|text| text.contains(is_line_break))
+            let mut before_arrow = between.split("=>").take(1);
+            !is_accepted && before_arrow.any(|text| text.contains(is_line_break))
         }
         // `delete name` in strict mode
         AstKind::UnaryExpression(it) => {
             it.operator.is_delete()
                 && it.argument.without_parentheses().is_identifier_reference()
-                && (ctx.module_record().has_module_syntax
-                    || ctx.nodes().ancestor_kinds(node.id()).any(is_strict))
+                && is_strict_at(node.id())
+        }
+        // `let eval` and `eval = 1` in strict mode
+        AstKind::BindingIdentifier(id) => is_reserved(&id.name) && is_strict_at(node.id()),
+        AstKind::IdentifierReference(id) => {
+            is_reserved(&id.name)
+                && ctx.scoping().get_reference(id.reference_id()).is_write()
+                && is_strict_at(node.id())
         }
         _ => false,
     });

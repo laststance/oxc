@@ -13,6 +13,14 @@ react.tsx:5:28
   6 | };
   7 |
   8 |
+1:54-1:59 Invariant: [InferMutationAliasingEffects] Expected value kind to be initialized
+
+<unknown> y$5.
+
+react.tsx:1:54
+> 1 | function A(p) { let x = 1, y = 2; const f = () => { [y = x] = p.a; }; return <p a={f} />; }
+    |                                                      ^^^^^ this is uninitialized
+  2 |
 12:16-12:19 Invariant: Expected all references to a variable to be consistently local or context references
 
 Identifier <unknown> err$11 is referenced as a context variable, but was previously referenced as a local variable.
@@ -64,6 +72,14 @@ Got a `SequenceExpression`.
   7 |   return max;
   8 | }
   9 |
+1:47-1:48 Invariant: [InferMutationAliasingEffects] Expected value kind to be initialized
+
+<unknown> x$2.
+
+react.tsx:1:47
+> 1 | function A(p) { let x = 1; const f = () => { [x] = p.a; }; return <p a={f} />; }
+    |                                               ^ this is uninitialized
+  2 |
 1:41-1:48 Invariant: Unexpected StartMemoize in codegenInstructionValue
 
 > 1 | function C(p) { const x = useCallback?.(() => 1, []); useCallback?.(() => 2, []); return <a b={x} />; }
@@ -218,6 +234,14 @@ Other places were `Reassign` but 'mutate? #t8$46[7:9]{reactive}' is const.
   10 |   }
   11 |
   12 |   const foo = useFoo(a);
+1:52-1:53 Invariant: [InferMutationAliasingEffects] Expected value kind to be initialized
+
+<unknown> x$2.
+
+react.tsx:1:52
+> 1 | function A(p) { let x = 1; const f = () => { ({ ...x } = p.a); }; return <p a={f} />; }
+    |                                                    ^ this is uninitialized
+  2 |
 1:39-1:40 Invariant: Const declaration cannot be referenced as an expression
 
 > 1 | (() => { function A(a) { let x; a && (x = 1); return <p>{a}</p>; }
@@ -225,6 +249,14 @@ Other places were `Reassign` but 'mutate? #t8$46[7:9]{reactive}' is const.
   2 | })()
   3 | export function ViewModeSelector(props) {
   4 |   const renderIcon = () => <AcceptIcon />;
+1:50-1:51 Invariant: [InferMutationAliasingEffects] Expected value kind to be initialized
+
+<unknown> x$2.
+
+react.tsx:1:50
+> 1 | function A(p) { let x = 1; const f = () => { [...x] = p.a; }; return <p a={f} />; }
+    |                                                  ^ this is uninitialized
+  2 |
 3:10-3:15 Invariant: Const declaration cannot be referenced as an expression
 
 react.tsx:3:10
@@ -239,6 +271,16 @@ react.tsx:3:10
 
 > 1 | function C(p) { let z; for (z in p.a) { f(z) } return z; }
     |                        ^^^^^^^^^^^^^^^^^^^^^^^ Destructure should never be Reassign as it would be an Object/ArrayPattern
+27:11-27:34 Invariant: [InferMutationAliasingEffects] Expected value kind to be initialized
+
+<unknown> MyAmazingInnerComponent$12.
+
+  25 |   // Note: This shouldn't reset the eslint suppression to just this line
+  26 |   // eslint-disable-next-line react-hooks/rules-of-hooks
+> 27 |   return <MyAmazingInnerComponent />;
+     |           ^^^^^^^^^^^^^^^^^^^^^^^ this is uninitialized
+  28 | }
+  29 |
 1:24-1:49 Invariant: Destructure should never be Reassign as it would be an Object/ArrayPattern
 
 > 1 | function C(p) { let a; for ([a] in p.x) { f(a) } return a; }
@@ -260,6 +302,14 @@ react.tsx:1:47
 react.tsx:1:69
 > 1 | function A(p) { const d = foo(); const x = Date.now(); return <p a={Math.floor(d.a())}>{x}</p> }
     |                                                                     ^^^^^^^^^^ Got: 'Identifier'
+  2 |
+1:52-1:53 Invariant: [InferMutationAliasingEffects] Expected value kind to be initialized
+
+<unknown> x$2.
+
+react.tsx:1:52
+> 1 | function A(p) { let x = 1; const f = () => { ({ y: x } = p.a); }; return <p a={f} />; }
+    |                                                    ^ this is uninitialized
   2 |
 1:97-1:120 Invariant: Unexpected Reassign variable in for..of collection
 
@@ -312,6 +362,14 @@ react.tsx:1:54
 > 1 | function A() { const {["a"]: b} = useX(); return <p>{b}</p> }
     |                                                      ^ this is uninitialized
   2 |
+1:47-1:52 Invariant: [InferMutationAliasingEffects] Expected value kind to be initialized
+
+<unknown> x$2.
+
+react.tsx:1:47
+> 1 | function A(p) { let x = 1; const f = () => { [x = 2] = p.a; }; return <p a={f} />; }
+    |                                               ^^^^^ this is uninitialized
+  2 |
 1:16-1:65 Invariant: Unexpected empty block with `goto` terminal
 
 Block bb5 is empty.
@@ -338,6 +396,14 @@ react.tsx:1:47
 > 1 | function A() { useEffect(() => { fn() }, []); function fn() { f() } return <p onClick={fn} /> }
     |                                               ^^^^^^^^^^^^^^^^^^^^^ [PruneHoistedContexts] Unexpected hoisted function
   2 |
+1:65-1:66 Invariant: [InferMutationAliasingEffects] Expected value kind to be initialized
+
+<unknown> x$2.
+
+react.tsx:1:65
+> 1 | function A(p) { const f = () => { let x = 1; const g = () => { [x] = p.a; }; return g; }; return <p a={f} />; }
+    |                                                                 ^ this is uninitialized
+  2 |
 4:11-4:14 Invariant: <fbt> tags should be module-level imports
 
   2 |   const fbt = require('fbt');
@@ -346,6 +412,14 @@ react.tsx:1:47
     |           ^^^ <fbt> tags should be module-level imports
   5 | }
   6 |
+1:78-1:79 Invariant: [InferMutationAliasingEffects] Expected value kind to be initialized
+
+<unknown> x$2.
+
+react.tsx:1:78
+> 1 | function A(p) { let x: any = 1, y: any = 2; [x, y] = p.a; const f = () => { [x] = p.a; }; return <p a={f} />; }
+    |                                                                              ^ this is uninitialized
+  2 |
 1:38-1:39 Invariant: [InferMutationAliasingEffects] Expected value kind to be initialized
 
 <unknown> x$2.
@@ -392,12 +466,29 @@ react.tsx:1:55
 > 1 | function A(p) { return <C a={function next() { return next; }} />; }
     |                                                       ^^^^ this is uninitialized
   2 |
+5:7-5:34 Invariant: [Codegen] Internal error: MethodCall::property must be an unpromoted + unmemoized MemberExpression
+
+  3 |   try {
+  4 |     for (let i = 0; i < items.length; i++) {
+> 5 |       results["push"]?.(items[i]);
+    |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^ Got: 'SequenceExpression'
+  6 |     }
+  7 |   } catch (e) {
+  8 |     return <span>Error</span>;
 1:17-1:62 Invariant: Unexpected empty block with `goto` terminal
 
 Block bb5 is empty.
 
 > 1 | function C(p) { for (let i = 0; i < 1; useA(i), i++) { f(); } return 1; }
     |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ Unexpected empty block with `goto` terminal
+1:49-1:50 Invariant: [InferMutationAliasingEffects] Expected value kind to be initialized
+
+<unknown> x$2.
+
+react.tsx:1:49
+> 1 | function A(p) { let x = 1; const f = () => { ({ x } = p.a); }; return <p a={f} />; }
+    |                                                 ^ this is uninitialized
+  2 |
 7:3-9:4 Invariant: [PruneHoistedContexts] Unexpected hoisted function
 
 react.tsx:7:3
