@@ -82,7 +82,7 @@ pub fn parse_pattern(source: &[u16], mode: Mode, ecma_version: u64) -> Result<Pa
 const END: i32 = -1;
 
 /// Code points as `i32`, so that the end fits in too.
-const fn cp(char: char) -> i32 {
+fn cp(char: char) -> i32 {
     char as i32
 }
 
@@ -122,12 +122,10 @@ impl GroupNames {
         self.current = index;
     }
 
-    fn enter_alternative(&mut self, alternative: usize) {
-        if alternative > 0 {
-            let (parent, base) = self.branches[self.current];
-            self.current = self.branches.len();
-            self.branches.push((parent, base));
-        }
+    fn enter_alternative(&mut self) {
+        let sibling = self.branches[self.current];
+        self.current = self.branches.len();
+        self.branches.push(sibling);
     }
 
     fn leave_disjunction(&mut self) {
@@ -185,6 +183,8 @@ struct Validator<'s> {
     capturing_parens: f64,
     backreference_names: FxHashSet<String>,
     groups: GroupNames,
+    /// How many groups the reader is inside of.
+    depth: u32,
     pattern: Pattern,
     open: Vec<OpenClass>,
     /// Classes that turned out to be `ExpressionCharacterClass` nodes.
@@ -210,6 +210,7 @@ impl<'s> Validator<'s> {
             capturing_parens: 0.0,
             backreference_names: FxHashSet::default(),
             groups: GroupNames::default(),
+            depth: 0,
             pattern: Pattern::default(),
             open: Vec::new(),
             expressions: Vec::new(),
@@ -241,7 +242,7 @@ impl<'s> Validator<'s> {
         self.index = 0;
         self.consume_pattern()?;
         // Named groups make `\k` a reference, so the pattern is read a second time
-        if !self.n_flag && self.ecma_version >= 2018 && !self.groups.names.is_empty() {
+        if !self.n_flag && !self.groups.names.is_empty() {
             self.n_flag = true;
             self.index = 0;
             self.consume_pattern()?;
@@ -266,11 +267,6 @@ impl<'s> Validator<'s> {
 
     fn raise<T>(&self, message: &str) -> Parse<T> {
         Err(self.error(message))
-    }
-
-    /// `strict`, which no rule asks for, so only the Unicode modes are strict.
-    fn strict(&self) -> bool {
-        self.unicode_mode
     }
 
     // #region The reader
@@ -448,15 +444,15 @@ impl<'s> Validator<'s> {
     }
 
     fn consume_disjunction(&mut self) -> Parse {
-        // The original has no limit, and overflows the stack much later than this
-        if self.groups.branches.len() > 20_000 {
-            return self.raise("Regular expression too large");
+        // Between 1,000 and 2,000 groups inside each other, the original fills the stack of Node. The
+        // rules catch that error and report its text
+        if self.depth >= 1_500 {
+            return Err("Maximum call stack size exceeded".to_string());
         }
+        self.depth += 1;
         self.groups.enter_disjunction();
-        let mut alternative = 0;
         loop {
-            self.consume_alternative(alternative)?;
-            alternative += 1;
+            self.consume_alternative()?;
             if !self.eat('|') {
                 break;
             }
@@ -468,17 +464,18 @@ impl<'s> Validator<'s> {
             return self.raise("Lone quantifier brackets");
         }
         self.groups.leave_disjunction();
+        self.depth -= 1;
         Ok(())
     }
 
-    fn consume_alternative(&mut self, alternative: usize) -> Parse {
-        self.groups.enter_alternative(alternative);
+    fn consume_alternative(&mut self) -> Parse {
+        self.groups.enter_alternative();
         while self.current() != END && self.consume_term()? {}
         Ok(())
     }
 
     fn consume_term(&mut self) -> Parse<bool> {
-        if self.unicode_mode || self.strict() {
+        if self.unicode_mode {
             return Ok(self.consume_assertion()?
                 || (self.consume_atom()? && self.consume_optional_quantifier()?));
         }
@@ -505,7 +502,7 @@ impl<'s> Validator<'s> {
                 if !self.eat(')') {
                     return self.raise("Unterminated group");
                 }
-                self.last_assertion_is_quantifiable = !lookbehind && !self.strict();
+                self.last_assertion_is_quantifiable = !lookbehind && !self.unicode_mode;
                 return Ok(true);
             }
             self.index = start;
@@ -543,7 +540,7 @@ impl<'s> Validator<'s> {
                 return Ok(true);
             }
         }
-        if !no_error && (self.unicode_mode || self.strict()) {
+        if !no_error && self.unicode_mode {
             return self.raise("Incomplete quantifier");
         }
         self.index = start;
@@ -579,7 +576,6 @@ impl<'s> Validator<'s> {
             self.consume_modifiers()?;
         }
         if !self.eat(':') {
-            self.index = start + 1;
             return self.raise("Invalid group");
         }
         self.consume_disjunction()?;
@@ -724,7 +720,7 @@ impl<'s> Validator<'s> {
         {
             return Ok(true);
         }
-        if self.strict() || self.unicode_mode {
+        if self.unicode_mode {
             return self.raise("Invalid escape");
         }
         Ok(false)
@@ -736,7 +732,7 @@ impl<'s> Validator<'s> {
             if self.last_int <= self.capturing_parens {
                 return Ok(true);
             }
-            if self.strict() || self.unicode_mode {
+            if self.unicode_mode {
                 return self.raise("Invalid escape");
             }
             self.index = start;
@@ -783,7 +779,7 @@ impl<'s> Validator<'s> {
             || self.eat_zero()
             || self.eat_hex_escape_sequence()?
             || self.eat_unicode_escape_sequence(false)?
-            || (!self.strict() && !self.unicode_mode && self.eat_legacy_octal_escape_sequence())
+            || (!self.unicode_mode && self.eat_legacy_octal_escape_sequence())
             || self.eat_identity_escape()
         {
             #[expect(clippy::cast_possible_truncation, reason = "a code point")]
@@ -832,7 +828,6 @@ impl<'s> Validator<'s> {
             }
             return self.consume_class_set_expression();
         }
-        let strict = self.strict() || self.unicode_mode;
         loop {
             if !self.consume_class_atom()? {
                 break;
@@ -848,7 +843,7 @@ impl<'s> Validator<'s> {
             let max = self.last_int;
             #[expect(clippy::float_cmp, reason = "`-1` stands for a set")]
             if min == -1.0 || max == -1.0 {
-                if strict {
+                if self.unicode_mode {
                     return self.raise("Invalid character class");
                 }
                 continue;
@@ -874,12 +869,12 @@ impl<'s> Validator<'s> {
             if self.consume_class_escape()? {
                 return Ok(true);
             }
-            if !self.strict() && self.current() == cp('c') {
+            if !self.unicode_mode && self.current() == cp('c') {
                 self.last_int = f64::from(cp('\\'));
                 self.on_character(start, cp('\\'));
                 return Ok(true);
             }
-            if self.strict() || self.unicode_mode {
+            if self.unicode_mode {
                 return self.raise("Invalid escape");
             }
             self.index = start;
@@ -899,7 +894,7 @@ impl<'s> Validator<'s> {
             self.on_character(start - 1, cp('-'));
             return Ok(true);
         }
-        if !self.strict() && !self.unicode_mode && self.current() == cp('c') {
+        if !self.unicode_mode && self.current() == cp('c') {
             let next = self.peek(1);
             if (cp('0')..=cp('9')).contains(&next) || next == cp('_') {
                 self.advance();
@@ -979,12 +974,7 @@ impl<'s> Validator<'s> {
         let min = self.last_int;
         if self.eat('-') {
             if self.consume_class_set_character()? {
-                let max = self.last_int;
-                #[expect(clippy::float_cmp, reason = "`-1` stands for a set")]
-                if min == -1.0 || max == -1.0 {
-                    return self.raise("Invalid character class");
-                }
-                if min > max {
+                if min > self.last_int {
                     return self.raise("Range out of order in character class");
                 }
                 self.on_range();
@@ -1204,7 +1194,7 @@ impl<'s> Validator<'s> {
             {
                 return Ok(true);
             }
-            if self.strict() || unicode {
+            if unicode {
                 return self.raise("Invalid unicode escape");
             }
             self.index = start;
@@ -1333,7 +1323,7 @@ impl<'s> Validator<'s> {
             if self.eat_fixed_hex_digits(2) {
                 return Ok(true);
             }
-            if self.unicode_mode || self.strict() {
+            if self.unicode_mode {
                 return self.raise("Invalid escape");
             }
             self.index = start;
