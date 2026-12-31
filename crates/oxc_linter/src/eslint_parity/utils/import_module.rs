@@ -73,6 +73,12 @@ impl ParseError {
         {
             let expected = expected.split('`').next().unwrap_or_default();
             (format!("'{expected}' expected."), offset)
+        } else if is_typescript
+            && message.starts_with("Unexpected token")
+            && let Some(before) = text[..offset].trim_end().strip_suffix("export")
+        {
+            // It does not take `export` for the start of a statement without a declaration behind it
+            ("Declaration or statement expected.".to_string(), before.len())
         } else if message.starts_with("Unexpected token") || message.starts_with("Expected `") {
             (format!("Unexpected token {}", token_at(&text[offset..])), offset)
         } else {

@@ -49,7 +49,7 @@ impl Rule for NoExtraBind {
     fn run<'a>(&self, node: &AstNode<'a>, ctx: &LintContext<'a>) {
         let function = match node.kind() {
             AstKind::ArrowFunctionExpression(_) => None,
-            AstKind::Function(function) if function.body.is_some() => Some(function),
+            AstKind::Function(function) => Some(function),
             _ => return,
         };
         let Some((member, property, call)) = bind_call(node, ctx) else { return };

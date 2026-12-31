@@ -42,6 +42,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:1-1:16 Assignment (=) can be replaced with operator assignment (+=).
 1:1-1:10 Assignment (=) can be replaced with operator assignment (*=).
 1:6-1:16 Unexpected operator assignment (+=) shorthand.
+1:1-1:6 Unexpected operator assignment (-=) shorthand.
 1:1-1:10 Assignment (=) can be replaced with operator assignment (+=).
 1:1-1:11 Unexpected operator assignment (+=) shorthand.
 1:1-1:10 Assignment (=) can be replaced with operator assignment (|=).

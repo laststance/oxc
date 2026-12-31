@@ -54,9 +54,6 @@ declare_oxc_lint!(
 fn is_parameter<'a>(node: &AstNode<'a>, ctx: &LintContext<'a>) -> bool {
     let parent = ctx.nodes().parent_node(node.id());
     let AstKind::FormalParameter(parameter) = parent.kind() else { return false };
-    if parameter.accessibility.is_some() || parameter.readonly || parameter.r#override {
-        return false;
-    }
     let has_empty_default = parameter.initializer.as_ref().is_none_or(|initializer| {
         matches!(
             initializer.without_parentheses(),

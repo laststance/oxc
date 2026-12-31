@@ -3,7 +3,7 @@ use serde::Deserialize;
 
 use oxc_ast::{
     AstKind,
-    ast::{Argument, CallExpression, Expression, MemberExpression},
+    ast::{CallExpression, Expression, MemberExpression},
 };
 use oxc_diagnostics::OxcDiagnostic;
 use oxc_macros::declare_oxc_lint;
@@ -183,11 +183,7 @@ fn moved_paren<'a>(
     let paren = source_code.token_after(call.span.end)?;
     let open = source_code.token_before(call.span.start)?;
     // Parentheses that the surrounding syntax needs are not grouping ones
-    if open.kind() != Kind::LParen
-        || paren.kind() != Kind::RParen
-        || syntax_paren(parent, call.span, source_code)
-            .is_some_and(|syntax| syntax.start() == open.start())
-    {
+    if syntax_paren(parent, source_code).is_some_and(|syntax| syntax.start() == open.start()) {
         return None;
     }
     // A callee of `new` needs its parentheses
@@ -208,45 +204,27 @@ fn moved_paren<'a>(
 ///
 /// `getParentSyntaxParen` of `@eslint-community/eslint-utils`. A call inside an optional chain has
 /// the chain as its parent, so the original finds no such `(` for it.
-fn syntax_paren<'c>(
-    parent: AstKind<'_>,
-    child: Span,
-    source_code: &SourceCode<'c>,
-) -> Option<&'c Token> {
-    let is_child = |expression: &Expression<'_>| expression.without_parentheses().span() == child;
-    let only_argument = |arguments: &[Argument<'_>]| matches!(arguments, [argument] if argument.as_expression().is_some_and(is_child));
+fn syntax_paren<'c>(parent: AstKind<'_>, source_code: &SourceCode<'c>) -> Option<&'c Token> {
     let second_token = |span: Span| source_code.tokens_in(span).get(1);
+    let paren_of_call = |callee: &Expression<'_>, type_arguments: Option<Span>| {
+        let after = type_arguments.unwrap_or_else(|| callee.without_parentheses().span());
+        source_code.token_after_of(after.end, Kind::LParen)
+    };
     match parent {
-        AstKind::CallExpression(call) if only_argument(&call.arguments) => {
-            let after = call
-                .type_arguments
-                .as_ref()
-                .map_or_else(|| call.callee.without_parentheses().span(), |types| types.span);
-            source_code.token_after_of(after.end, Kind::LParen)
+        AstKind::CallExpression(call) => {
+            paren_of_call(&call.callee, call.type_arguments.as_ref().map(|types| types.span))
         }
-        AstKind::NewExpression(new) if only_argument(&new.arguments) => {
-            let after = new
-                .type_arguments
-                .as_ref()
-                .map_or_else(|| new.callee.without_parentheses().span(), |types| types.span);
-            source_code.token_after_of(after.end, Kind::LParen)
+        AstKind::NewExpression(new) => {
+            paren_of_call(&new.callee, new.type_arguments.as_ref().map(|types| types.span))
         }
-        AstKind::DoWhileStatement(statement) if is_child(&statement.test) => {
+        AstKind::DoWhileStatement(statement) => {
             source_code.token_after_of(statement.body.span().end, Kind::LParen)
         }
-        AstKind::IfStatement(statement) if is_child(&statement.test) => {
-            second_token(statement.span)
-        }
-        AstKind::WhileStatement(statement) if is_child(&statement.test) => {
-            second_token(statement.span)
-        }
-        AstKind::ImportExpression(import) if is_child(&import.source) => second_token(import.span),
-        AstKind::SwitchStatement(statement) if is_child(&statement.discriminant) => {
-            second_token(statement.span)
-        }
-        AstKind::WithStatement(statement) if is_child(&statement.object) => {
-            second_token(statement.span)
-        }
+        AstKind::IfStatement(statement) => second_token(statement.span),
+        AstKind::WhileStatement(statement) => second_token(statement.span),
+        AstKind::ImportExpression(import) => second_token(import.span),
+        AstKind::SwitchStatement(statement) => second_token(statement.span),
+        AstKind::WithStatement(statement) => second_token(statement.span),
         _ => None,
     }
 }

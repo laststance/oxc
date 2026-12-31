@@ -824,47 +824,7 @@ fn read_name(source: &str) -> Option<(String, usize)> {
     Some((name.to_string(), end))
 }
 
-#[cfg(test)]
-mod test {
-    use super::*;
-
-    fn deprecation(text: &str, original: Original) -> Option<String> {
-        let tag = tags_of(text, original).into_iter().find(|tag| tag.title == "deprecated")?;
-        Some(tag.description)
-    }
-
-    #[derive(serde::Deserialize)]
-    struct Case {
-        comment: String,
-        doctrine: Option<String>,
-        comment_parser: Option<String>,
-    }
-
-    /// `tasks/eslint_parity/record-doc-comments.mjs` writes what both npm packages read in random
-    /// comments. `DOC_COMMENT_CASES` names another file of that form.
-    #[test]
-    fn deprecation_text_is_what_the_original_reads() {
-        let file = std::env::var("DOC_COMMENT_CASES").unwrap_or_else(|_| {
-            format!("{}/eslint_parity_files/doc-comments.jsonl", env!("CARGO_MANIFEST_DIR"))
-        });
-        let mut wrong = vec![];
-        for line in std::fs::read_to_string(file).unwrap().lines() {
-            let case: Case = serde_json::from_str(line).unwrap();
-            let comment = &case.comment;
-            for (expected, original) in
-                [(&case.doctrine, Original::Import), (&case.comment_parser, Original::ImportX)]
-            {
-                let actual = deprecation(comment, original);
-                if actual != *expected {
-                    wrong.push(format!(
-                        "{original:?} {comment:?}\n  want {expected:?} got {actual:?}"
-                    ));
-                }
-            }
-        }
-        wrong.sort_by_key(|text| (text.len(), text.clone()));
-        wrong.dedup();
-        let shown = wrong[..wrong.len().min(40)].join("\n");
-        assert!(wrong.is_empty(), "{} differ\n{shown}", wrong.len());
-    }
+#[test]
+fn doc_comments_have_the_tags_that_the_libraries_read() {
+    crate::eslint_parity::port_cases::test("import_doc");
 }
