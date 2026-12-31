@@ -152,6 +152,9 @@ function findCaseFiles() {
     const name = inside === "accepted_errors.rs" ? "utils/accepted_errors" : inside.replace(/(\/mod)?\.rs$/, "");
     const own = join(checkout, PARITY, "cases", `${name}.jsonl`);
     const found = name.startsWith("utils/") && existsSync(own) ? [own] : [];
+    // Oxc builds another tree for some programs that the original reads, so Oxlint refuses them.
+    // Only a case of a rule that sees the tree notices a change there
+    if (inside === "accepted_errors.rs") found.push(join(checkout, PARITY, "cases/import/no-named-export.jsonl"));
     let level = [inside];
     const visited = new Set(level);
     while (level.length > 0) {

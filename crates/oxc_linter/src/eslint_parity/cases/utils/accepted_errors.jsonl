@@ -117,6 +117,11 @@
 {"input":{"code":"export {}; var x; delete x;","path":"file.ts"},"want":"read\n"}
 {"input":{"code":"delete x;","path":"file.ts"},"want":"read\n"}
 {"input":{"code":"export {}; delete (x);","path":"file.ts"},"want":"read\n"}
+{"input":{"code":"(x as any) = 1; delete y;","path":"file.ts"},"want":"read\n"}
+{"input":{"code":"!this?.#x; delete y;","path":"file.ts"},"want":"refused\n"}
+{"input":{"code":"typeof a?.#b; delete y;","path":"file.ts"},"want":"refused\n"}
+{"input":{"code":"a?.b.#c; delete y;","path":"file.ts"},"want":"refused\n"}
+{"input":{"code":"(a?.b).#c; delete y;","path":"file.ts"},"want":"read\n"}
 {"input":{"code":"class A { #x; m() { delete this.#x; } }","path":"file.ts"},"want":"read\n"}
 {"input":{"code":"class A { #x; m() { delete (this.#x); } }","path":"file.ts"},"want":"read\n"}
 {"input":{"code":"class A { #x; m() { delete this?.#x; } }","path":"file.ts"},"want":"refused\n"}
@@ -215,6 +220,9 @@
 {"input":{"code":"x = [...\\u{61}sync () => 1];","path":"file.ts"},"want":"refused\n"}
 {"input":{"code":"import * \\u{61}s x from \"m\";","path":"file.ts"},"want":"refused\n"}
 {"input":{"code":"for (x \\u{6f}f y) {}","path":"file.ts"},"want":"refused\n"}
+{"input":{"code":"import  \\u{74}ype x from \"m\";","path":"file.ts"},"want":"read\n"}
+{"input":{"code":"import type x \\u{66}rom \"m\";","path":"file.ts"},"want":"refused\n"}
+{"input":{"code":"import type x = \\u{72}equire(\"m\");","path":"file.ts"},"want":"refused\n"}
 {"input":{"code":"let f = (a)\n=> a;","path":"file.ts"},"want":"read\n"}
 {"input":{"code":"let f = a\n=> a;","path":"file.ts"},"want":"read\n"}
 {"input":{"code":"let [a];","path":"file.ts"},"want":"read\n"}
@@ -272,6 +280,9 @@
 {"input":{"code":"import type a, * as b from 'c';","path":"file.ts"},"want":"refused\n"}
 {"input":{"code":"function f(...a?) {}","path":"file.ts"},"want":"read\n"}
 {"input":{"code":"declare function f(...a?: number[]);","path":"file.ts"},"want":"read\n"}
+{"input":{"code":"x as any = 1;","path":"file.ts"},"want":"refused\n"}
+{"input":{"code":"x satisfies any = 1;","path":"file.ts"},"want":"refused\n"}
+{"input":{"code":"<any>x = 1;","path":"file.ts"},"want":"refused\n"}
 {"input":{"code":"[a] += 1;","path":"file.ts"},"want":"read\n"}
 {"input":{"code":"class A { @a?.b m() {} }","path":"file.ts"},"want":"read\n"}
 {"input":{"code":"for (async of [1]) {}","path":"file.ts"},"want":"read\n"}
@@ -456,6 +467,7 @@
 {"input":{"code":"@d export * from \"m\";","path":"file.ts"},"want":"refused\n"}
 {"input":{"code":"function f(@d a) {}","path":"file.ts"},"want":"refused\n"}
 {"input":{"code":"x = { m(@d a) {} };","path":"file.ts"},"want":"refused\n"}
+{"input":{"code":"function f(@a {x}) {}","path":"file.ts"},"want":"refused\n"}
 {"input":{"code":"class A { @a m(): void; m() {} }","path":"file.ts"},"want":"refused\n"}
 {"input":{"code":"declare class A { @a m(): void }","path":"file.ts"},"want":"refused\n"}
 {"input":{"code":"type T = [...a?: string[]];","path":"file.ts"},"want":"read\n"}
@@ -528,6 +540,7 @@
 {"input":{"code":"x; #","path":"file.ts"},"want":"refused\n"}
 {"input":{"code":"class A { accessor 'constructor'; }","path":"file.ts"},"want":"refused\n"}
 {"input":{"code":"class A { static accessor a!: number; }","path":"file.ts"},"want":"read\n"}
+{"input":{"code":"abstract class A { abstract accessor a!: string; }","path":"file.ts"},"want":"refused\n"}
 {"input":{"code":"interface I { public get x(): number }","path":"file.ts"},"want":"refused\n"}
 {"input":{"code":"type T = { readonly set x(v) };","path":"file.ts"},"want":"refused\n"}
 {"input":{"code":"using x = y, {a} = z;","path":"file.ts"},"want":"refused\n"}
@@ -590,6 +603,10 @@
 {"input":{"code":"function* g() { enum yield {} }","path":"file.ts"},"want":"refused\n"}
 {"input":{"code":"function* g() { (yield) => 1; }","path":"file.ts"},"want":"refused\n"}
 {"input":{"code":"function* g() { var await; }","path":"file.ts"},"want":"read\n"}
+{"input":{"code":"async function f() {} type await = 1;","path":"file.ts"},"want":"read\n"}
+{"input":{"code":"let x: T; async (a = await) => {};","path":"file.ts"},"want":"refused\n"}
+{"input":{"code":"x = package in y;","path":"file.ts"},"want":"read\n"}
+{"input":{"code":"x = [static in y, class {}];","path":"file.ts"},"want":"read\n"}
 {"input":{"code":"accessor class C {}","path":"file.ts"},"want":"refused\n"}
 {"input":{"code":"async class C {}","path":"file.ts"},"want":"refused\n"}
 {"input":{"code":"private class C {}","path":"file.ts"},"want":"refused\n"}

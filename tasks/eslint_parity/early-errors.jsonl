@@ -119,6 +119,11 @@
 {"diagnostic": "delete_of_unqualified", "code": "export {}; var x; delete x;"}
 {"diagnostic": "delete_of_unqualified", "code": "delete x;"}
 {"diagnostic": "delete_of_unqualified", "code": "export {}; delete (x);"}
+{"diagnostic": "delete_of_unqualified", "code": "(x as any) = 1; delete y;"}
+{"diagnostic": "delete_of_unqualified", "code": "!this?.#x; delete y;"}
+{"diagnostic": "delete_of_unqualified", "code": "typeof a?.#b; delete y;"}
+{"diagnostic": "delete_of_unqualified", "code": "a?.b.#c; delete y;"}
+{"diagnostic": "delete_of_unqualified", "code": "(a?.b).#c; delete y;"}
 {"diagnostic": "delete_private_field", "code": "class A { #x; m() { delete this.#x; } }"}
 {"diagnostic": "delete_private_field", "code": "class A { #x; m() { delete (this.#x); } }"}
 {"diagnostic": "delete_private_field", "code": "class A { #x; m() { delete this?.#x; } }"}
@@ -249,6 +254,9 @@
 {"diagnostic": "escaped_keyword", "code": "x = [...\\u{61}sync () => 1];"}
 {"diagnostic": "escaped_keyword", "code": "import * \\u{61}s x from \"m\";"}
 {"diagnostic": "escaped_keyword", "code": "for (x \\u{6f}f y) {}"}
+{"diagnostic": "escaped_keyword", "code": "import  \\u{74}ype x from \"m\";"}
+{"diagnostic": "escaped_keyword", "code": "import type x \\u{66}rom \"m\";"}
+{"diagnostic": "escaped_keyword", "code": "import type x = \\u{72}equire(\"m\");"}
 {"diagnostic": "auto_semicolon_insertion", "code": "let a b;"}
 {"diagnostic": "auto_semicolon_insertion", "code": "x y"}
 {"diagnostic": "lineterminator_before_arrow", "code": "let f = (a)\n=> a;"}
@@ -336,6 +344,9 @@
 {"diagnostic": "invalid_assignment", "code": "(x?.a as any) = 1;"}
 {"diagnostic": "invalid_assignment", "code": "f() = 1;"}
 {"diagnostic": "invalid_assignment", "code": "f()++;"}
+{"diagnostic": "invalid_assignment", "code": "x as any = 1;"}
+{"diagnostic": "invalid_assignment", "code": "x satisfies any = 1;"}
+{"diagnostic": "invalid_assignment", "code": "<any>x = 1;"}
 {"diagnostic": "assignment_is_not_simple", "code": "[a] += 1;"}
 {"diagnostic": "invalid_new_optional_chain", "code": "new a?.b;"}
 {"diagnostic": "invalid_new_optional_chain", "code": "new a?.b();"}
@@ -550,6 +561,7 @@
 {"diagnostic": "decorators_are_not_valid_here", "code": "@d export * from \"m\";"}
 {"diagnostic": "decorators_are_not_valid_here", "code": "function f(@d a) {}"}
 {"diagnostic": "decorators_are_not_valid_here", "code": "x = { m(@d a) {} };"}
+{"diagnostic": "decorators_are_not_valid_here", "code": "function f(@a {x}) {}"}
 {"diagnostic": "decorator_on_overload", "code": "class A { @a m(): void; m() {} }"}
 {"diagnostic": "decorator_on_overload", "code": "declare class A { @a m(): void }"}
 {"diagnostic": "type_arguments_in_ts", "unreachable": "only for JavaScript files"}
@@ -641,6 +653,7 @@
 {"diagnostic": "invalid_lhs_assignment", "code": "a<b> = 1;"}
 {"diagnostic": "constructor_accessor", "code": "class A { accessor 'constructor'; }"}
 {"diagnostic": "definite_assignment_assertion_not_permitted", "code": "class A { static accessor a!: number; }"}
+{"diagnostic": "definite_assignment_assertion_not_permitted", "code": "abstract class A { abstract accessor a!: string; }"}
 {"diagnostic": "ts_property_or_signature_expected", "code": "interface I { public get x(): number }"}
 {"diagnostic": "ts_property_or_signature_expected", "code": "type T = { readonly set x(v) };"}
 {"diagnostic": "invalid_identifier_in_using_declaration", "code": "using x = y, {a} = z;"}
@@ -711,5 +724,9 @@
 {"diagnostic": "reserved_keyword", "code": "function* g() { enum yield {} }"}
 {"diagnostic": "reserved_keyword", "code": "function* g() { (yield) => 1; }"}
 {"diagnostic": "reserved_keyword", "code": "function* g() { var await; }"}
+{"diagnostic": "reserved_keyword", "code": "async function f() {} type await = 1;"}
+{"diagnostic": "reserved_keyword", "code": "let x: T; async (a = await) => {};"}
+{"diagnostic": "reserved_keyword", "code": "x = package in y;"}
+{"diagnostic": "reserved_keyword", "code": "x = [static in y, class {}];"}
 {"diagnostic": "unexpected_token", "code": "export {}; <!-- x"}
 {"diagnostic": "unexpected_token", "code": "export {};\n--> x"}
