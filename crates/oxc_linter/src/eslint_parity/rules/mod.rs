@@ -631,6 +631,10 @@ pub(crate) mod nextjs {
     pub mod no_typos;
     pub mod no_unwanted_polyfillio;
 }
+pub(crate) mod prettier {
+    #[expect(clippy::module_inception, reason = "the plugin has a rule of its own name")]
+    pub mod prettier;
+}
 pub(crate) mod react {
     pub mod boolean_prop_naming;
     pub mod button_has_type;

@@ -105,6 +105,7 @@ Look for a helper before you write one. The first lines of each file in `utils/`
 - `typescript` has `src/util/` of `@typescript-eslint/eslint-plugin`, and `member_names` its names of members.
 - `typescript_extends`, `magic_numbers`, `restricted_imports` and others have the check of a core rule that `eslint/<rule>` and `typescript/<rule>` both call.
 - `rule_options`, `minimatch`, `node_path` and `collation` (`localeCompare`) are for options, paths and sorting.
+- `text_diff` (`prettier-linter-helpers`), `prettier_config` and `prettier_format` are for `prettier/prettier`.
 
 Put a helper into the file of its topic, or into `utils/<plugin>.rs`, once two rules need it. If upstream has the rule already, leave that one alone and add yours under the same name. `options.eslintParity` then prefers yours.
 

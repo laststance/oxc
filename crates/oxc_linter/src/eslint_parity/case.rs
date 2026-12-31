@@ -392,6 +392,10 @@ fn build_config(case: &Case) -> Result<(Config, ExternalPluginStore), Outcome> {
     });
     for name in &case.also {
         config["rules"][name] = json!("error");
+        // The plugin of the rule is there already
+        if name.strip_prefix(&case.plugin).is_some_and(|rest| rest.starts_with('/')) {
+            continue;
+        }
         // The name of a plugin can hold a slash too, as in `@next/next/no-img-element`
         if let (Some((plugin, _)), Some(plugins)) =
             (name.rsplit_once('/'), config["plugins"].as_array_mut())
