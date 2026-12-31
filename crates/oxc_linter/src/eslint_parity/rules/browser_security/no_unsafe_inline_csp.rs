@@ -139,7 +139,7 @@ impl NoUnsafeInlineCsp {
         // A list without directive names counts only where a policy is expected
         if is_at_csp_sink(ctx, node_id)
             && !js_trim(value).is_empty()
-            && split_whitespace(value).all(|token| SOURCE_EXPRESSION.is_match(token))
+            && split_whitespace(value).into_iter().all(|token| SOURCE_EXPRESSION.is_match(token))
         {
             report(MESSAGE);
         }
@@ -189,9 +189,8 @@ fn is_at_csp_sink(ctx: &LintContext<'_>, node_id: NodeId) -> bool {
                 );
             }
         }
-        AstKind::ObjectProperty(property)
-            if property.value.without_parentheses().node_id() == node_id =>
-        {
+        // A policy that is the key itself is no name of a header
+        AstKind::ObjectProperty(property) => {
             return key_name(&property.key).is_some_and(|name| CSP_NAME.is_match(&name));
         }
         _ => {}

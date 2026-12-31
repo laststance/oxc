@@ -126,12 +126,11 @@ impl<'a> Member<'a> {
         }
     }
 
-    /// Reads any node that ESTree calls a `MemberExpression`.
+    /// Reads a node that ESTree calls a `MemberExpression`, but not `object.#name`.
     pub fn of_kind(kind: AstKind<'a>) -> Option<Self> {
         match kind {
             AstKind::StaticMemberExpression(member) => Some(Self::of_static(member)),
             AstKind::ComputedMemberExpression(member) => Some(Self::of_computed(member)),
-            AstKind::PrivateFieldExpression(member) => Some(Self::of_private(member)),
             _ => None,
         }
     }
@@ -277,18 +276,14 @@ static TEST_DIRECTORY: Lazy<Regex> = lazy_regex!(
 ///
 /// @param cwd - `ctx.cwd()`. Folders above it say nothing about the file.
 pub fn is_test_file(path: &Path, cwd: &Path) -> bool {
-    let filename = path.to_string_lossy();
-    let slash = filename.rfind(['/', '\\']);
-    if TEST_BASENAME.is_match(&filename[slash.map_or(0, |slash| slash + 1)..]) {
+    // The pattern has no slash, so it only fits the name of the file
+    if TEST_BASENAME.is_match(&path.to_string_lossy()) {
         return true;
     }
-    let Some(slash) = slash else { return false };
-    let directory = &filename[..slash];
-    let own = directory
-        .strip_prefix(cwd.to_string_lossy().as_ref())
-        .filter(|rest| rest.is_empty() || rest.starts_with(['/', '\\']))
-        .unwrap_or(directory);
-    own.split(['/', '\\']).any(|segment| TEST_DIRECTORY.is_match(segment))
+    let own = path.strip_prefix(cwd).unwrap_or(path);
+    own.parent().is_some_and(|folders| {
+        folders.iter().any(|folder| TEST_DIRECTORY.is_match(&folder.to_string_lossy()))
+    })
 }
 
 /// Compiles a pattern copied from the original, with `\s` meaning what it means in JavaScript.

@@ -283,9 +283,6 @@ fn has_plain_first_parameter(handler: &Expression<'_>) -> bool {
     parameters.items.first().is_some_and(|parameter| {
         matches!(parameter.pattern, BindingPattern::BindingIdentifier(_))
             && parameter.initializer.is_none()
-            && parameter.accessibility.is_none()
-            && !parameter.readonly
-            && !parameter.r#override
     })
 }
 
@@ -327,14 +324,19 @@ impl<'a, 'c> PayloadResolver<'a, 'c> {
             .or_else(|| self.port_payload(expression))
     }
 
-    /// The functions that declare the name a value starts from as a parameter.
-    fn root_parameters(&self, expression: &'a Expression<'a>) -> impl Iterator<Item = NodeId> {
-        payload_root(expression)
-            .and_then(|root| variable_of(root, self.ctx))
-            .into_iter()
-            .flat_map(|variable| &variable.defs)
-            .filter(|definition| definition.kind == DefinitionKind::Parameter)
-            .map(|definition| definition.node)
+    /// Whether the name that a value starts from is a parameter of such a function.
+    fn starts_from_parameter(
+        &self,
+        expression: &'a Expression<'a>,
+        of_function: impl Fn(NodeId) -> bool,
+    ) -> bool {
+        payload_root(expression).and_then(|root| variable_of(root, self.ctx)).is_some_and(
+            |variable| {
+                variable.defs.iter().any(|definition| {
+                    definition.kind == DefinitionKind::Parameter && of_function(definition.node)
+                })
+            },
+        )
     }
 
     fn handler_payload(&self, expression: &'a Expression<'a>) -> Option<PayloadSource> {
@@ -345,7 +347,7 @@ impl<'a, 'c> PayloadResolver<'a, 'c> {
         std::iter::once(first)
             .chain(around)
             .find(|(_, handler, _)| {
-                self.root_parameters(expression).any(|function| function == *handler)
+                self.starts_from_parameter(expression, |function| function == *handler)
             })
             .map(|(source, _, _)| *source)
     }
@@ -368,8 +370,7 @@ impl<'a, 'c> PayloadResolver<'a, 'c> {
 
     /// The message of a `SharedWorker`'s port.
     fn port_payload(&self, expression: &'a Expression<'a>) -> Option<PayloadSource> {
-        self.root_parameters(expression)
-            .any(|function| self.is_port_handler(function))
+        self.starts_from_parameter(expression, |function| self.is_port_handler(function))
             .then_some(PayloadSource::Worker)
     }
 
