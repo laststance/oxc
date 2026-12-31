@@ -7094,6 +7094,12 @@ impl RuleRunner for crate::eslint_parity::rules::eslint::no_negated_in_lhs::NoNe
     const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::Run;
 }
 
+impl RuleRunner for crate::eslint_parity::rules::eslint::no_nested_ternary::NoNestedTernary {
+    const NODE_TYPES: Option<&AstTypesBitset> =
+        Some(&AstTypesBitset::from_types(&[AstType::ConditionalExpression]));
+    const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::Run;
+}
+
 impl RuleRunner for crate::eslint_parity::rules::eslint::no_new::NoNew {
     const NODE_TYPES: Option<&AstTypesBitset> =
         Some(&AstTypesBitset::from_types(&[AstType::ExpressionStatement]));
