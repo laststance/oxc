@@ -335,9 +335,15 @@ const git = (...args) => execFileSync("git", ["-C", checkout, ...args], { encodi
 /** Brings a change that a branch made to a helper into the new place of that helper. */
 function carryOver(name, module, item, before, after) {
   const [nextModule, nextItem] = (renamed(module, item.replace("impl ", "")) ?? "").split("::");
-  const file = join(SOURCE, "utils", `${nextModule}.rs`);
-  const text = existsSync(file) ? readFileSync(file, "utf8") : "";
-  const own = readItems(text).get(item.startsWith("impl ") ? `impl ${nextItem}` : nextItem);
+  const wanted = item.startsWith("impl ") ? `impl ${nextItem}` : nextItem;
+  const itemIn = (path) => (existsSync(path) ? readItems(readFileSync(path, "utf8")).get(wanted) : undefined);
+  let file = join(SOURCE, "utils", `${nextModule}.rs`);
+  // `NAMES` leaves out what is private, so that can be in another module
+  if (itemIn(file) === undefined) {
+    const places = readdirSync(join(SOURCE, "utils")).map((entry) => join(SOURCE, "utils", entry)).filter((path) => path.endsWith(".rs") && itemIn(path) !== undefined);
+    if (places.length === 1) [file] = places;
+  }
+  const own = itemIn(file);
   const folder = mkdtempSync(join(tmpdir(), "rename-helpers-"));
   const files = [own ?? "", before, after].map((code, at) => {
     writeFileSync(join(folder, `${at}`), `${code}\n`);
@@ -350,7 +356,7 @@ function carryOver(name, module, item, before, after) {
     return;
   }
   if (merged.stdout.trim() === own) return;
-  writeFileSync(file, text.replace(own, () => merged.stdout.trim()));
+  writeFileSync(file, readFileSync(file, "utf8").replace(own, () => merged.stdout.trim()));
   changed.add(file);
 }
 

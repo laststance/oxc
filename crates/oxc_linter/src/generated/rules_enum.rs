@@ -26410,6 +26410,7 @@ impl RuleEnum {
             Self::EslintParityTypescriptNoUnnecessaryCondition(rule) => rule.to_configuration(),
             Self::EslintParityTypescriptNoUnnecessaryTypeAssertion(rule) => rule.to_configuration(),
             Self::EslintParityTypescriptNoUnsafeMemberAccess(rule) => rule.to_configuration(),
+            Self::EslintParityTypescriptNoUnusedVars(rule) => rule.to_configuration(),
             Self::EslintParityTypescriptNoUselessDefaultAssignment(rule) => rule.to_configuration(),
             Self::EslintParityTypescriptOnlyThrowError(rule) => rule.to_configuration(),
             Self::EslintParityTypescriptPreferAt(rule) => rule.to_configuration(),

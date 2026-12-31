@@ -10997,7 +10997,7 @@ impl RuleRunner for crate::eslint_parity::rules::typescript::no_unused_private_c
 
 impl RuleRunner for crate::eslint_parity::rules::typescript::no_unused_vars::NoUnusedVars {
     const NODE_TYPES: Option<&AstTypesBitset> = None;
-    const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::RunOnce;
+    const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::Unknown;
 }
 
 impl RuleRunner

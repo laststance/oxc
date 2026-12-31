@@ -228,8 +228,15 @@ pub fn estree_span<'a>(ctx: &LintContext<'a>, node: &AstNode<'a>) -> Span {
     let parent = ctx.nodes().parent_kind(node.id());
     let end = match (annotated_pattern(parent), parent) {
         (Some((_, annotation)), _) => annotation.end,
-        // The `?` belongs to the name too
-        (None, AstKind::FormalParameter(parameter)) if parameter.optional => parameter.span.end,
+        // The `?` belongs to the name too, but not the value in `a? = 1`
+        (None, AstKind::FormalParameter(parameter)) if parameter.optional => {
+            match parameter.initializer {
+                Some(_) => ctx
+                    .find_next_token_within(span.end, parameter.span.end, "?")
+                    .map_or(span.end, |distance| span.end + distance + 1),
+                None => parameter.span.end,
+            }
+        }
         _ => span.end,
     };
     Span::new(span.start, end)

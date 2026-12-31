@@ -56,6 +56,8 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:629-1:630 Identifier name 'n' is too short (< 2).
 1:645-1:646 Identifier name 'q' is too short (< 2).
 1:5-1:6 Identifier name 'e' is too short (< 2).
+1:10-1:11 Identifier name 'f' is too short (< 2).
+1:12-1:14 Identifier name 'a' is too short (< 2).
 1:5-1:6 Identifier name 'x' is too short (< 2).
 1:18-1:19 Identifier name 'a' is too short (< 2).
 1:12-1:13 Identifier name 'x' is too short (< 2).
@@ -136,6 +138,8 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:14-1:15 Identifier name 'x' is too short (< 2).
 1:7-1:8 Identifier name 'i' is too short (< 2).
 1:9-1:10 Identifier name 'a' is too short (< 2).
+1:7-1:8 Identifier name 'o' is too short (< 2).
+1:13-1:15 Identifier name '#a' is too short (< 2).
 1:24-1:25 Identifier name 'd' is too short (< 2).
 1:27-1:28 Identifier name 'e' is too short (< 2).
 1:37-1:38 Identifier name 'g' is too short (< 2).
