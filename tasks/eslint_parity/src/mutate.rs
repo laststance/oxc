@@ -161,12 +161,26 @@ impl<'m> Finder<'m> {
         let whole = signature.span().byte_range().start..block.span().byte_range().end;
         self.note_around(whole, found.iter().map(|(id, _)| *id).collect());
         let mut pieces = vec![];
-        for (id, mutant) in &found {
-            pieces.push(Piece::Text(format!("if {} {{ return ", is_on(*id))));
-            pieces.push(Piece::Mutant(*id, vec![Piece::Text(mutant.replacement.clone())]));
-            pieces.push(text("; } "));
+        if found.iter().all(|(_, it)| it.replacement.starts_with("::std::iter::")) {
+            // `impl Iterator` stands for one type, so all of them go into one chain. Only one of its
+            // parts has something in it.
+            let any = found.iter().map(|(id, _)| is_on(*id)).collect::<Vec<_>>().join(" || ");
+            pieces.push(Piece::Text(format!("(if {any} {{ None }} else {{ Some({{ ")));
+            pieces.push(Piece::Source(range.clone()));
+            pieces.push(text(" }) }).into_iter().flatten()"));
+            for (id, mutant) in &found {
+                pieces.push(Piece::Text(format!(".chain((if {} {{ Some(", is_on(*id))));
+                pieces.push(Piece::Mutant(*id, vec![Piece::Text(mutant.replacement.clone())]));
+                pieces.push(text(") } else { None }).into_iter().flatten())"));
+            }
+        } else {
+            for (id, mutant) in &found {
+                pieces.push(Piece::Text(format!("if {} {{ return ", is_on(*id))));
+                pieces.push(Piece::Mutant(*id, vec![Piece::Text(mutant.replacement.clone())]));
+                pieces.push(text("; } "));
+            }
+            pieces.push(Piece::Source(range.clone()));
         }
-        pieces.push(Piece::Source(range.clone()));
         self.edits.push(Edit {
             range,
             pieces,
@@ -304,6 +318,39 @@ impl<'ast> Visit<'ast> for Finder<'_> {
             });
         }
         syn::visit::visit_expr_unary(self, node);
+    }
+
+    fn visit_expr_struct(&mut self, node: &'ast syn::ExprStruct) {
+        // `Type { field: value, ..base }` without the field takes it from the base
+        if let Some(base) = &node.rest {
+            for field in &node.fields {
+                let start = field.span().byte_range().start;
+                let removal = self
+                    .mutants
+                    .iter()
+                    .filter(|(at, _)| at.start == start)
+                    .flat_map(|(_, found)| found)
+                    .find(|(_, it)| it.genre == "StructField")
+                    .map(|(id, _)| *id);
+                let (Some(id), syn::Member::Named(name)) = (removal, &field.member) else {
+                    continue;
+                };
+                let range = field.expr.span().byte_range();
+                self.edits.push(Edit {
+                    range: range.clone(),
+                    pieces: vec![
+                        Piece::Text(format!("if {} {{ (", is_on(id))),
+                        Piece::Mutant(id, vec![Piece::Source(base.span().byte_range())]),
+                        Piece::Text(format!(").{name} }} else {{ ")),
+                        Piece::Source(range),
+                        text(" }"),
+                    ],
+                    mutants: vec![id],
+                    place: Place::Switch,
+                });
+            }
+        }
+        syn::visit::visit_expr_struct(self, node);
     }
 
     fn visit_expr_match(&mut self, node: &'ast ExprMatch) {
