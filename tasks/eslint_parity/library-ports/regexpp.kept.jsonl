@@ -1,0 +1,3 @@
+{"pattern": "[a-\\P{Script=Elym}]", "flags": "u", "ecmaVersion": 2018}
+{"pattern": "\\p{Script=Elym}", "flags": "u", "ecmaVersion": 2019}
+{"pattern": "\\p{Extended_Pictographic}\\p{EPres}", "flags": "u", "ecmaVersion": 2018}
