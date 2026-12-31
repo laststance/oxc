@@ -46,3 +46,13 @@
 {"version": 11, "pattern": "{{{1..2}..}}a", "paths": ["a"]}
 {"version": 3, "pattern": "*[\nz-a]", "paths": ["x[\nz-a]"]}
 {"version": 11, "pattern": "{a}{1..2}..}", "paths": ["a"]}
+{"version":11,"pattern":"/a/..","paths":["/","","a"]}
+{"version":3,"pattern":"**/**/.a","paths":["x/.a",".a","x/a"]}
+{"version":3,"pattern":"**/a/**/a/b","paths":["a/b","a/a/b","x/a/x/a/b"]}
+{"version":3,"pattern":"[a!]b","paths":["!b","^b","ab"]}
+{"version":3,"pattern":"?(a)b","paths":["b","ab","aab"]}
+{"version":3,"pattern":"\\.*","paths":[".ab","ab"]}
+{"version":11,"pattern":"[\\[:alpha:]]","paths":["a]","z",":]","[]"]}
+{"version":11,"pattern":"!(a).b","options":{"nonegate":true},"paths":[".b","a.b","c.b",".c.b"]}
+{"version":11,"pattern":"{a}..{1..2}}","paths":["{a}..1}","{a}..{1..2}}"]}
+{"version":11,"pattern":"{a}.{1..2}}","paths":["{a}.1}"]}

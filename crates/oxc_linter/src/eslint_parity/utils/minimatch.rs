@@ -28,7 +28,7 @@ pub struct GlobOptions {
 }
 
 #[derive(Debug, Clone)]
-enum Part {
+pub(super) enum Part {
     /// `**`
     GlobStar,
     Text(String),
@@ -40,7 +40,7 @@ enum Part {
 
 /// A piece of a path segment in version 11.
 #[derive(Debug, Clone)]
-enum Item {
+pub(super) enum Item {
     Char(char),
     /// `*`
     Star,
@@ -83,23 +83,6 @@ impl Minimatch {
         Self::new(pattern, options, false)
     }
 
-    /// `path.matchesGlob` of Node.js, which `sort-keys-custom-order` calls for `ignore`. It is
-    /// `minimatch` with `nocomment` and `nonegate`, and `nocase` where names ignore case.
-    pub fn node(pattern: &str) -> Self {
-        // Node.js reads `\` as a separator, and drops each `.` between the first and the last segment
-        let mut segments: Vec<&str> = pattern.split(['/', '\\']).collect();
-        let last = segments.pop();
-        let kept = segments.iter().enumerate().filter(|&(at, segment)| at == 0 || *segment != ".");
-        let segments: Vec<&str> = kept.map(|(_, segment)| *segment).chain(last).collect();
-        let options = GlobOptions {
-            nocomment: true,
-            nonegate: true,
-            nocase: cfg!(any(target_os = "macos", target_os = "windows")),
-            ..GlobOptions::default()
-        };
-        Self::version_11(&segments.join("/"), options)
-    }
-
     fn new(mut pattern: &str, options: GlobOptions, is_version_3: bool) -> Self {
         let mut result = Self {
             rows: vec![],
@@ -118,7 +101,8 @@ impl Minimatch {
             result.negate = !result.negate;
             pattern = &pattern[1..];
         }
-        result.glob_set = expand_braces(pattern, is_version_3);
+        result.glob_set =
+            expand_braces(pattern, if is_version_3 { Braces::Version1 } else { Braces::Version5 });
         // Version 11 drops the repeats that `braceExpand` gives, version 3 keeps them
         if !is_version_3 {
             let mut seen = rustc_hash::FxHashSet::default();
@@ -213,7 +197,7 @@ impl Minimatch {
 }
 
 /// Splits at slashes, where several in a row count as one.
-fn split_path(path: &str) -> Vec<String> {
+pub(super) fn split_path(path: &str) -> Vec<String> {
     let mut segments = vec![String::new()];
     let mut was_slash = false;
     for char in path.chars() {
@@ -296,8 +280,8 @@ fn match_version_11(path: &[&str], row: &[Part], dot: bool) -> bool {
     false
 }
 
-/// Compares a path with a row in version 3.
-fn match_version_3(path: &[&str], row: &[Part], dot: bool) -> bool {
+/// Compares a path with a row in version 3, and in the version 10 that Node.js has.
+pub(super) fn match_version_3(path: &[&str], row: &[Part], dot: bool) -> bool {
     let is_globstar = |part: &Part| matches!(part, Part::GlobStar);
     let Some(first) = row.iter().position(is_globstar) else {
         return match_names(path, row, dot);
@@ -656,7 +640,7 @@ fn escape_pipes(text: &str) -> String {
 }
 
 /// Reads a segment as version 11 does, which matches it without a regular expression.
-fn parse_version_11(glob: &str, nocase: bool) -> Part {
+pub(super) fn parse_version_11(glob: &str, nocase: bool) -> Part {
     if glob == "**" {
         return Part::GlobStar;
     }
@@ -1024,14 +1008,25 @@ fn add(places: &mut [bool], others: &[bool]) -> bool {
 /// Marks a `}` that has no meaning, so that the next pass skips it.
 const CLOSED: char = '\u{1}';
 
-/// Expands `{a,b}` and `{1..3}` the way the npm package `brace-expansion` does.
-/// `minimatch.braceExpand(pattern)` of version 11: the patterns that `{a,b}` stands for.
-pub fn brace_expand(pattern: &str) -> Vec<String> {
-    expand_braces(pattern, false)
+/// The version of the npm package `brace-expansion`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(super) enum Braces {
+    /// Of `minimatch` 3.
+    Version1,
+    /// Of `minimatch` 11.
+    Version5,
+    /// An early version 5, which Node.js has.
+    Node,
 }
 
-fn expand_braces(pattern: &str, is_version_3: bool) -> Vec<String> {
-    if !has_braces(pattern, is_version_3) {
+/// `minimatch.braceExpand(pattern)` of version 11: the patterns that `{a,b}` stands for.
+pub fn brace_expand(pattern: &str) -> Vec<String> {
+    expand_braces(pattern, Braces::Version5)
+}
+
+/// Expands `{a,b}` and `{1..3}`.
+pub(super) fn expand_braces(pattern: &str, version: Braces) -> Vec<String> {
+    if !has_braces(pattern, version != Braces::Version5) {
         return vec![pattern.to_string()];
     }
     // Escaped characters get a code of their own, so that they do not look like braces
@@ -1060,11 +1055,9 @@ fn expand_braces(pattern: &str, is_version_3: bool) -> Vec<String> {
             }
         }
     }
-    let double = if is_version_3 { "\\" } else { "\\\\" };
-    let expanded = if is_version_3 {
-        expand_version_3(&masked, true)
-    } else {
-        expand_version_11(&masked, true)
+    let (expanded, double) = match version {
+        Braces::Version1 => (expand_version_1(&masked, true), "\\"),
+        version => (expand_version_5(&masked, true, version == Braces::Node), "\\\\"),
     };
     expanded
         .into_iter()
@@ -1086,12 +1079,12 @@ fn expand_braces(pattern: &str, is_version_3: bool) -> Vec<String> {
 }
 
 /// `/\{(?:(?!\{).)*\}/`, which has the flag `s` in version 11.
-fn has_braces(pattern: &str, is_version_3: bool) -> bool {
+fn has_braces(pattern: &str, is_one_line: bool) -> bool {
     pattern.match_indices('{').any(|(at, _)| {
         let rest = &pattern[at + 1..];
         // Without the flag, `.` does not match a line break
         let breaks_it = |char| {
-            char == '{' || (is_version_3 && matches!(char, '\n' | '\r' | '\u{2028}' | '\u{2029}'))
+            char == '{' || (is_one_line && matches!(char, '\n' | '\r' | '\u{2028}' | '\u{2029}'))
         };
         rest.find('}').is_some_and(|end| !rest[..end].contains(breaks_it))
     })
@@ -1147,13 +1140,14 @@ fn push_split(parts: &mut Vec<String>, text: &str) {
 
 /// Reads `1..5`, `a..e` and `1..9..2`.
 ///
-/// @param `allows_plus` - Whether a number can start with `+`, as in version 11.
-fn sequence(body: &str, allows_plus: bool) -> Option<Vec<String>> {
+/// @param `is_newest` - In version 11, a number can start with `+`, and a step such as `01` does not
+/// fill the numbers with zeros.
+fn sequence(body: &str, is_newest: bool) -> Option<Vec<String>> {
     let parts: Vec<&str> = body.split("..").collect();
     let ([start, end] | [start, end, _]) = parts.as_slice() else { return None };
     let is_number = |text: &str| {
         let digits =
-            text.strip_prefix('-').or_else(|| text.strip_prefix('+').filter(|_| allows_plus));
+            text.strip_prefix('-').or_else(|| text.strip_prefix('+').filter(|_| is_newest));
         let digits = digits.unwrap_or(text);
         !digits.is_empty() && digits.bytes().all(|byte| byte.is_ascii_digit())
     };
@@ -1174,7 +1168,8 @@ fn sequence(body: &str, allows_plus: bool) -> Option<Vec<String>> {
         digits.len() > 1 && digits.starts_with('0')
     };
     let width = start.len().max(end.len());
-    let pads = is_numeric && (is_padded(start) || is_padded(end));
+    let bounds = if is_newest { &parts[..2] } else { &parts[..] };
+    let pads = is_numeric && bounds.iter().any(|text| is_padded(text));
     let write = |number: i64| {
         if !is_numeric {
             // A backslash between `A` and `z` disappears
@@ -1205,14 +1200,14 @@ fn embrace(texts: Vec<String>) -> Vec<String> {
     texts.into_iter().map(|text| format!("{{{text}}}")).collect()
 }
 
-/// `brace-expansion` 1, which version 3 uses.
-fn expand_version_3(text: &str, is_top: bool) -> Vec<String> {
+/// `brace-expansion` 1
+fn expand_version_1(text: &str, is_top: bool) -> Vec<String> {
     let Some((before, body, after)) = balanced(text) else { return vec![text.to_string()] };
     if before.ends_with('$') {
         return vec![text.to_string()];
     }
     let expand_after =
-        || if after.is_empty() { vec![String::new()] } else { expand_version_3(after, false) };
+        || if after.is_empty() { vec![String::new()] } else { expand_version_1(after, false) };
     let sequence = sequence(body, false);
     let is_sequence = sequence.is_some();
     let items = if let Some(sequence) = sequence {
@@ -1221,16 +1216,16 @@ fn expand_version_3(text: &str, is_top: bool) -> Vec<String> {
         let mut parts = comma_parts(body);
         if let [part] = parts.as_slice() {
             // `x{{a,b}}y` keeps its outer braces
-            parts = embrace(expand_version_3(part, false));
+            parts = embrace(expand_version_1(part, false));
             if let [part] = parts.as_slice() {
                 let after = expand_after();
                 return after.iter().map(|after| format!("{before}{part}{after}")).collect();
             }
         }
-        parts.iter().flat_map(|part| expand_version_3(part, false)).collect()
+        parts.iter().flat_map(|part| expand_version_1(part, false)).collect()
     } else if is_list_after(after) {
         // This `}` is plain text
-        return expand_version_3(&format!("{before}{{{body}{CLOSED}{after}"), true);
+        return expand_version_1(&format!("{before}{{{body}{CLOSED}{after}"), true);
     } else {
         return vec![text.to_string()];
     };
@@ -1247,8 +1242,10 @@ fn expand_version_3(text: &str, is_top: bool) -> Vec<String> {
     expanded
 }
 
-/// `brace-expansion` 5, which version 11 uses. It follows bash more closely.
-fn expand_version_11(text: &str, mut is_top: bool) -> Vec<String> {
+/// `brace-expansion` 5. It follows bash more closely.
+///
+/// @param `is_node` - Braces that hold no list end the search, except if a list can still follow.
+fn expand_version_5(text: &str, mut is_top: bool, is_node: bool) -> Vec<String> {
     let mut text = text.to_string();
     // What the part in front of `text` expands to
     let mut expanded = vec![String::new()];
@@ -1262,7 +1259,7 @@ fn expand_version_11(text: &str, mut is_top: bool) -> Vec<String> {
         };
         let prefix = format!("{pending}{before}");
         let whole = format!("{prefix}{{{body}}}");
-        let sequence = sequence(body, true);
+        let sequence = sequence(body, !is_node);
         let is_sequence = sequence.is_some();
         let (prefix, values) = if before.ends_with('$') {
             is_first = false;
@@ -1272,14 +1269,15 @@ fn expand_version_11(text: &str, mut is_top: bool) -> Vec<String> {
         } else if body.contains(',') {
             let mut parts = comma_parts(body);
             if parts.len() == 1 {
-                parts = embrace(expand_version_11(&parts[0], false));
+                parts = embrace(expand_version_5(&parts[0], false, is_node));
             }
             if parts.len() > 1 {
-                parts = parts.iter().flat_map(|part| expand_version_11(part, false)).collect();
+                parts =
+                    parts.iter().flat_map(|part| expand_version_5(part, false, is_node)).collect();
             }
             (prefix, parts)
         } else {
-            let is_literal = has_outer_dots(body);
+            let is_literal = !is_node && has_outer_dots(body);
             if !after.is_empty() && !is_literal {
                 if is_list_after(after) {
                     // This `}` is plain text
@@ -1287,12 +1285,15 @@ fn expand_version_11(text: &str, mut is_top: bool) -> Vec<String> {
                     is_top = true;
                     continue;
                 }
-                if let Some(end) = end_of_outer(after) {
+                if !is_node && let Some(end) = end_of_outer(after) {
                     is_first = false;
                     pending = format!("{whole}{}", &after[..=end]);
                     text = after[end + 1..].to_string();
                     continue;
                 }
+            }
+            if is_node {
+                return combine(&expanded, &text, &[String::new()], drops_empty);
             }
             is_first = false;
             if is_literal {
@@ -1301,7 +1302,7 @@ fn expand_version_11(text: &str, mut is_top: bool) -> Vec<String> {
                 continue;
             }
             // Inner braces can still hold a sequence, as in `{a{1..2}}`
-            (prefix, embrace(expand_version_11(body, false)))
+            (prefix, embrace(expand_version_5(body, false, is_node)))
         };
         if is_first {
             drops_empty = is_top && !is_sequence;

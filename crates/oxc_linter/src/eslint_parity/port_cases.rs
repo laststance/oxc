@@ -20,6 +20,7 @@ mod js_date;
 mod js_number;
 mod js_text;
 mod json_error;
+mod matches_glob;
 mod minimatch;
 mod natural_compare;
 mod node_ignore;
@@ -77,6 +78,7 @@ pub fn describe(port: &str, input: &Value) -> String {
         "js_number" => js_number::describe(input),
         "js_text" => js_text::describe(input),
         "json_error" => json_error::describe(input),
+        "matches_glob" => matches_glob::describe(input),
         "minimatch" => minimatch::describe(input),
         "natural_compare" => natural_compare::describe(input),
         "node_ignore" => node_ignore::describe(input),

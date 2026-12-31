@@ -1,0 +1,18 @@
+{"pattern":"**/.././a/b/c/../../..","paths":["x","a/b"]}
+{"pattern":"{a/*/y,**/a/x}","paths":["a/b/y","a/c","a/x"]}
+{"pattern":"{**/a/*/b,a/x/*/c}","paths":["a/x/c","a/x/d/c","a/q/b","a/x/b"]}
+{"pattern":"{**/a/*,a//y}","paths":["a/y","a/c"]}
+{"pattern":"{**/a/*,a/.x/y}","paths":["a/.x/y","a/c"]}
+{"pattern":"+([^a])","paths":["b.",".b","bb"]}
+{"pattern":"+(?)","paths":["a.",".a","aa"]}
+{"pattern":"?(+())","paths":["*()","+()"]}
+{"pattern":"@(+())","paths":["+()","@()"]}
+{"pattern":"@([a|]|b)","paths":["|","a","b"]}
+{"pattern":"[^]!(a)]","paths":["!","b","xb]"]}
+{"pattern":"[]!(a)]","paths":["!","(","]"]}
+{"pattern":"[.-.]a","paths":[".a","xa"]}
+{"pattern":"[a-c]","paths":["b","d"]}
+{"pattern":"[a-]b","paths":["-b","ab","bb"]}
+{"pattern":"[--]b","paths":["-b"]}
+{"pattern":"[ [:graph:]]","paths":[" ","a"]}
+{"pattern":"[^ [:graph:]]","paths":[" ","a",""]}

@@ -12,7 +12,7 @@ use oxc_span::Span;
 
 use crate::{
     context::LintContext,
-    eslint_parity::utils::{minimatch::Minimatch, node_path},
+    eslint_parity::utils::{matches_glob::matches_glob, node_path},
 };
 
 /// Order of the keys that `orderedKeys` does not list.
@@ -204,5 +204,5 @@ pub fn is_ignored(ignore: &[String], ctx: &LintContext<'_>) -> bool {
     }
     let unix = |path: &Path| path.to_string_lossy().cow_replace('\\', "/").into_owned();
     let relative = node_path::relative(&unix(ctx.cwd()), &unix(ctx.file_path()));
-    ignore.iter().any(|pattern| Minimatch::node(pattern).matches(&relative))
+    ignore.iter().any(|pattern| matches_glob(&relative, pattern))
 }
