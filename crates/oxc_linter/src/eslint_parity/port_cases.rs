@@ -7,6 +7,7 @@
 
 mod code_path;
 mod esquery;
+mod import_doc;
 mod reference_tracker;
 mod regexpp;
 mod scope_manager;
@@ -44,6 +45,7 @@ pub fn describe(port: &str, input: &Value) -> String {
     match port {
         "code_path" => code_path::describe(input),
         "esquery" => esquery::describe(input),
+        "import_doc" => import_doc::describe(input),
         "reference_tracker" => reference_tracker::describe(input),
         "regexpp" => regexpp::describe(input),
         "scope_manager" => scope_manager::describe(input),
