@@ -17,6 +17,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:5-1:6 'x' is never reassigned. Use 'const' instead.
 1:14-1:15 'y' is never reassigned. Use 'const' instead.
 1:14-1:15 'y' is never reassigned. Use 'const' instead.
+2:10-2:11 'a' is never reassigned. Use 'const' instead.
 1:19-1:20 'x' is never reassigned. Use 'const' instead.
 1:35-1:36 'x' is never reassigned. Use 'const' instead.
 1:10-1:11 'i' is never reassigned. Use 'const' instead.
@@ -49,6 +50,9 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:5-1:6 'x' is never reassigned. Use 'const' instead.
 1:12-1:13 'y' is never reassigned. Use 'const' instead.
 1:25-1:26 'z' is never reassigned. Use 'const' instead.
+1:28-1:29 'a' is never reassigned. Use 'const' instead.
+1:28-1:29 'a' is never reassigned. Use 'const' instead.
+1:24-1:25 'a' is never reassigned. Use 'const' instead.
 1:7-1:11 'name' is never reassigned. Use 'const' instead.
 1:22-1:23 'x' is never reassigned. Use 'const' instead.
 3:3-3:6 'bar' is never reassigned. Use 'const' instead.
@@ -104,3 +108,5 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:36-1:39 'foo' is never reassigned. Use 'const' instead.
 1:6-1:7 'a' is never reassigned. Use 'const' instead.
 1:5-1:6 'x' is never reassigned. Use 'const' instead.
+1:24-1:25 'a' is never reassigned. Use 'const' instead.
+1:25-1:26 'a' is never reassigned. Use 'const' instead.
