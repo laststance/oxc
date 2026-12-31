@@ -140,7 +140,7 @@ fn count_modules(entry: &ModuleInfo, most_modules: f64, imports: &ImportContext)
             if let Some(path) = edge.target.path(&info.path, imports)
                 && !seen.contains(path.as_ref())
             {
-                queue.push(imports.module_info_at(path));
+                queue.push(imports.module_info_at(&path));
             }
         }
     }

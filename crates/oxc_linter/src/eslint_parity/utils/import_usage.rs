@@ -65,7 +65,7 @@ impl ImportContext<'_, '_> {
             let folder = [self.settings.cwd.clone()];
             let mut files = self.list_files(src.unwrap_or(&folder));
             files.retain(|file| !is_in_node_modules(file));
-            Usage::read(files, self.list_files(ignored), self)
+            Usage::read(files, self.list_files(ignored), &self.for_project())
         });
         usage
     }
