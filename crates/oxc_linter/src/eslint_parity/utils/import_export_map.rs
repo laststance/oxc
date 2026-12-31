@@ -5,7 +5,7 @@ use std::sync::Arc;
 use rustc_hash::FxHashSet;
 
 use oxc_ast::ast::{
-    Declaration, ExportDefaultDeclarationKind, ExportSpecifier, Expression,
+    BindingIdentifier, Declaration, ExportDefaultDeclarationKind, ExportSpecifier, Expression,
     ImportDeclarationSpecifier, ModuleExportName, Program, Statement, StringLiteral,
     TSNamespaceDeclaration, TSNamespaceDeclarationBody,
 };
@@ -388,7 +388,13 @@ impl<'a> Builder<'_, '_, 'a> {
 
 /// Name of a declaration, or `None` for one without a plain name such as `namespace a.b {}`.
 pub fn name_of_declaration<'d>(declaration: &'d Declaration<'_>) -> Option<&'d str> {
-    let id = match declaration {
+    id_of_declaration(declaration).map(|id| id.name.as_str())
+}
+
+pub fn id_of_declaration<'d, 'a>(
+    declaration: &'d Declaration<'a>,
+) -> Option<&'d BindingIdentifier<'a>> {
+    Some(match declaration {
         Declaration::FunctionDeclaration(function) => function.id.as_ref()?,
         Declaration::ClassDeclaration(class) => class.id.as_ref()?,
         Declaration::TSTypeAliasDeclaration(alias) => &alias.id,
@@ -404,8 +410,7 @@ pub fn name_of_declaration<'d>(declaration: &'d Declaration<'_>) -> Option<&'d s
         Declaration::VariableDeclaration(_)
         | Declaration::TSExternalModuleDeclaration(_)
         | Declaration::TSGlobalDeclaration(_) => return None,
-    };
-    Some(id.name.as_str())
+    })
 }
 
 /// Name of the variable in `export default a`.

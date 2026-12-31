@@ -50,8 +50,8 @@ impl TypeServices {
 
     /// A value that is the same for every file of the project, such as who calls which function.
     ///
-    /// The first file makes it, and files on other threads wait. The type of the value is its key, so
-    /// each rule needs a type of its own.
+    /// The first call makes it, and calls on other threads wait. So a value that takes long belongs into
+    /// `Visitor::visit_project`. The type of the value is its key, so each rule needs a type of its own.
     ///
     /// # Panics
     /// Panics if `make` panicked on another thread.

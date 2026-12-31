@@ -56,7 +56,7 @@ impl Rule for StateInConstructor {
 
     fn run_once(&self, ctx: &LintContext) {
         let react = ctx.react();
-        for node in react.nodes() {
+        for node in react.nodes_of([Kind::PropertyDefinition, Kind::AssignmentExpression]) {
             let message = match (&self.0, node.kind()) {
                 (AlwaysNever::Always, Kind::PropertyDefinition)
                     if !node.is_true("static")

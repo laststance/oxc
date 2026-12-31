@@ -50,7 +50,7 @@ declare_oxc_lint!(
 impl Rule for NoDangerWithChildren {
     fn run_once(&self, ctx: &LintContext) {
         let react = ctx.react();
-        for node in react.nodes() {
+        for node in react.nodes_of([Kind::JSXElement, Kind::CallExpression]) {
             let has_both = match node.kind() {
                 Kind::JSXElement => {
                     // The original only looks at the first child

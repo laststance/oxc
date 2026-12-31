@@ -9,6 +9,10 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 7:3-7:34 All foo signatures should be adjacent.
 8:3-8:33 All baz signatures should be adjacent.
 8:5-8:36 All baz signatures should be adjacent.
+1:33-1:45 All a signatures should be adjacent.
+1:63-1:74 All c signatures should be adjacent.
+1:112-1:123 All a signatures should be adjacent.
+1:138-1:144 All c signatures should be adjacent.
 5:3-5:19 All new signatures should be adjacent.
 7:3-7:29 All new signatures should be adjacent.
 8:3-8:36 All foo signatures should be adjacent.
@@ -22,6 +26,8 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 5:3-5:24 All foo signatures should be adjacent.
 6:1-6:37 All foo signatures should be adjacent.
 1:31-1:39 All "1" signatures should be adjacent.
+5:3-5:22 All a signatures should be adjacent.
+1:45-1:74 All f signatures should be adjacent.
 7:3-7:50 All foo signatures should be adjacent.
 9:3-9:30 All foo signatures should be adjacent.
 7:3-7:36 All foo signatures should be adjacent.
@@ -35,8 +41,10 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:33-1:43 All "/a/" signatures should be adjacent.
 5:1-5:37 All foo signatures should be adjacent.
 6:1-6:37 All foo signatures should be adjacent.
+5:1-6:24 All foo signatures should be adjacent.
 6:3-6:39 All foo signatures should be adjacent.
 1:38-1:48 All "1" signatures should be adjacent.
+1:29-1:42 All a signatures should be adjacent.
 1:42-1:57 All null signatures should be adjacent.
 1:42-1:57 All true signatures should be adjacent.
 1:75-1:88 All true signatures should be adjacent.

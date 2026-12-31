@@ -91,7 +91,7 @@ impl Rule for NoRenderReturnValue {
             return;
         }
         let react = ctx.react();
-        for node in react.nodes().filter(|node| node.is(Kind::CallExpression)) {
+        for node in react.nodes_of([Kind::CallExpression]) {
             if !calls.contains(&node.span()) {
                 continue;
             }

@@ -313,13 +313,13 @@ fn selected_nodes(
                 .with_label(selectable.nodes[*node].span),
         );
     }
-    tree.walk(|event| {
-        if let Visit::Enter(node) = event
+    for event in tree.events() {
+        if let Visit::Enter(node) = *event
             && wanted.contains(&(tree.r#type(node), tree.span(node)))
         {
             selected.insert(node);
         }
-    });
+    }
     selected
 }
 
@@ -345,11 +345,50 @@ struct TokenInfo<'c> {
     tokens: Vec<TokenId>,
     /// First token or comment of each line, by line. Lines without one count as blank.
     first_of_line: Vec<Option<TokenId>>,
-    /// For each offset in the file, the number of tokens that start before it.
-    starting_before: Vec<u32>,
-    /// For each offset, the number of tokens that end at or before it. The rule asks for the tokens
-    /// of every node, several times, so both answers are ready instead of searched for.
-    ending_by: Vec<u32>,
+    /// Where each token starts. The rule asks for the tokens of every node, several times, so it
+    /// counts them instead of searching.
+    starts: Marks,
+    /// Where each token ends.
+    ends: Marks,
+}
+
+/// Marked places in the file, which can tell how many of them stand before an offset.
+struct Marks {
+    /// A bit for each place.
+    bits: Vec<u64>,
+    /// For each word of `bits`, the number of marks before it. The last word has no mark.
+    before: Vec<u32>,
+}
+
+impl Marks {
+    /// @param `places` - No two are the same.
+    /// @param `length` - The last possible place.
+    fn new(places: impl Iterator<Item = u32>, length: usize) -> Self {
+        let mut bits = vec![0_u64; length / 64 + 2];
+        for place in places {
+            bits[place as usize / 64] |= 1 << (place % 64);
+        }
+        let mut sum = 0;
+        let before = bits
+            .iter()
+            .map(|word| {
+                let before = sum;
+                sum += word.count_ones();
+                before
+            })
+            .collect();
+        Self { bits, before }
+    }
+
+    /// Number of marks in front of `offset`, or all of them behind the end of the file.
+    fn count_before(&self, offset: usize) -> usize {
+        let (word, bit) = (offset / 64, offset % 64);
+        let count = match self.bits.get(word) {
+            Some(bits) => self.before[word] + (bits & ((1 << bit) - 1)).count_ones(),
+            None => self.before.last().copied().unwrap_or_default(),
+        };
+        count as usize
+    }
 }
 
 impl<'c> TokenInfo<'c> {
@@ -404,23 +443,10 @@ impl<'c> TokenInfo<'c> {
             }
         }
 
-        let mut starting_before = vec![0; source_code.text().len() + 1];
-        let mut ending_by = starting_before.clone();
-        for id in &tokens {
-            let span = all[*id].span;
-            if let Some(count) = starting_before.get_mut(span.start as usize + 1) {
-                *count += 1;
-            }
-            ending_by[span.end as usize] += 1;
-        }
-        for counts in [&mut starting_before, &mut ending_by] {
-            let mut sum = 0;
-            for count in counts {
-                sum += *count;
-                *count = sum;
-            }
-        }
-        Self { source_code, all, tokens, first_of_line, starting_before, ending_by }
+        let length = source_code.text().len();
+        let starts = Marks::new(tokens.iter().map(|id| all[*id].span.start), length);
+        let ends = Marks::new(tokens.iter().map(|id| all[*id].span.end), length);
+        Self { source_code, all, tokens, first_of_line, starts, ends }
     }
 
     fn get(&self, id: TokenId) -> &TokenOrComment {
@@ -460,12 +486,12 @@ impl<'c> TokenInfo<'c> {
 
     /// Number of tokens that start before `offset`.
     fn count_starting_before(&self, offset: u32) -> usize {
-        self.starting_before.get(offset as usize).map_or(self.tokens.len(), |count| *count as usize)
+        self.starts.count_before(offset as usize)
     }
 
     /// Number of tokens that end at or before `offset`.
     fn count_ending_by(&self, offset: u32) -> usize {
-        self.ending_by.get(offset as usize).map_or(self.tokens.len(), |count| *count as usize)
+        self.ends.count_before(offset as usize + 1)
     }
 
     /// Places in `tokens` that lie inside `span`.
@@ -543,6 +569,28 @@ struct Offset {
     force: bool,
 }
 
+impl Offset {
+    /// The bit of `force` in a packed offset. A file has far fewer tokens.
+    const FORCE: u64 = 1 << 31;
+
+    /// The offset as one number, which is zero for the start of the file.
+    fn pack(self) -> u64 {
+        let from = self.from.map_or(0, |from| from as u64 + 1);
+        let force = if self.force { Self::FORCE } else { 0 };
+        (u64::from(self.levels) << 32) | force | from
+    }
+
+    #[expect(clippy::cast_possible_truncation, reason = "`pack` puts `levels` into the upper half")]
+    fn unpack(packed: u64) -> Self {
+        let from = packed & (Self::FORCE - 1);
+        Self {
+            levels: (packed >> 32) as u32,
+            from: from.checked_sub(1).map(|from| from as TokenId),
+            force: packed & Self::FORCE != 0,
+        }
+    }
+}
+
 /// The `BinarySearchTree` of the original: the offset of a position is the one at the closest key at
 /// or before it.
 ///
@@ -553,8 +601,9 @@ struct OffsetMap {
     keys: Vec<u64>,
     /// A bit for each word of `keys` with a key, so that a search can skip the others.
     words: Vec<u64>,
-    /// The offset at each position that is a key.
-    values: Vec<Offset>,
+    /// The packed offset at each position that is a key. The system gives such a list of zeros
+    /// without writing it, and most positions never get an offset.
+    values: Vec<u64>,
 }
 
 impl OffsetMap {
@@ -564,7 +613,7 @@ impl OffsetMap {
         let mut map = Self {
             keys: vec![0; size.div_ceil(64)],
             words: vec![0; size.div_ceil(64 * 64)],
-            values: vec![Offset { levels: 0, from: None, force: false }; size],
+            values: vec![0; size],
         };
         map.insert(0, Offset { levels: 0, from: None, force: false });
         map
@@ -574,7 +623,7 @@ impl OffsetMap {
         let position = position as usize;
         self.keys[position / 64] |= 1 << (position % 64);
         self.words[position / 64 / 64] |= 1 << (position / 64 % 64);
-        self.values[position] = offset;
+        self.values[position] = offset.pack();
     }
 
     /// The offset at the last key up to `position`.
@@ -593,7 +642,7 @@ impl OffsetMap {
             word = group * 64 + 63 - live.leading_zeros() as usize;
             bits = self.keys[word];
         }
-        self.values[word * 64 + 63 - bits.leading_zeros() as usize]
+        Offset::unpack(self.values[word * 64 + 63 - bits.leading_zeros() as usize])
     }
 
     /// Removes the keys after `start` and before `end`.
@@ -627,6 +676,16 @@ impl OffsetMap {
     }
 }
 
+/// Indentation of a token: the one that an ignored token has in the file, and more behind it.
+///
+/// Every token on the way to a line's first one gets its own, so it holds no text.
+#[derive(Clone, Copy)]
+struct Indentation {
+    ignored: Option<TokenId>,
+    /// Number of spaces or tabs.
+    width: usize,
+}
+
 /// Offsets between tokens, as the original's class of the same name keeps them.
 ///
 /// The rule sets an offset for every node it visits, and later nodes overwrite earlier ones. Only
@@ -640,7 +699,8 @@ struct OffsetStorage<'c> {
     offsets: OffsetMap,
     /// Tokens that align with another token, whatever column that one has.
     locked_first_tokens: FxHashMap<TokenId, TokenId>,
-    desired_indents: FxHashMap<TokenId, String>,
+    /// For each token, its indentation if it was already asked for.
+    desired_indents: Vec<Option<Indentation>>,
     ignored: FxHashSet<TokenId>,
 }
 
@@ -652,7 +712,7 @@ impl<'c> OffsetStorage<'c> {
             indent_char,
             offsets: OffsetMap::new(tokens.source_code.text().len()),
             locked_first_tokens: FxHashMap::default(),
-            desired_indents: FxHashMap::default(),
+            desired_indents: vec![None; tokens.all.len()],
             ignored: FxHashSet::default(),
         }
     }
@@ -689,16 +749,16 @@ impl<'c> OffsetStorage<'c> {
     ///
     /// Offsets chain from token to token. A loop follows the chain, because one recursive call per
     /// token could overflow the stack on a huge file.
-    fn desired_indent(&mut self, token: TokenId) -> String {
+    fn desired_indent(&mut self, token: TokenId) -> Indentation {
         let mut chain: Vec<(TokenId, usize)> = vec![];
         let mut current = token;
         let mut indent = loop {
-            if let Some(indent) = self.desired_indents.get(&current) {
-                break indent.clone();
+            if let Some(indent) = self.desired_indents[current] {
+                break indent;
             }
             if self.ignored.contains(&current) {
-                let indent = self.tokens.indent_of(current).to_string();
-                self.desired_indents.insert(current, indent.clone());
+                let indent = Indentation { ignored: Some(current), width: 0 };
+                self.desired_indents[current] = Some(indent);
                 break indent;
             }
             let (from, width) = if let Some(base) = self.locked_first_tokens.get(&current) {
@@ -720,14 +780,29 @@ impl<'c> OffsetStorage<'c> {
             chain.push((current, width));
             match from {
                 Some(from) => current = from,
-                None => break String::new(),
+                None => break Indentation { ignored: None, width: 0 },
             }
         };
         for (token, width) in chain.into_iter().rev() {
-            indent.extend(std::iter::repeat_n(self.indent_char, width));
-            self.desired_indents.insert(token, indent.clone());
+            indent.width += width;
+            self.desired_indents[token] = Some(indent);
         }
         indent
+    }
+
+    /// The part of an indentation that stands in the file, in front of an ignored token.
+    fn ignored_part(&self, indent: Indentation) -> &'c str {
+        indent.ignored.map_or("", |token| self.tokens.indent_of(token))
+    }
+
+    /// Whether a line may start with `actual`.
+    ///
+    /// Lines with both spaces and tabs pass, because `no-mixed-spaces-and-tabs` reports them.
+    fn is_valid_indent(&self, actual: &str, wanted: Indentation) -> bool {
+        let is_wanted = actual.strip_prefix(self.ignored_part(wanted)).is_some_and(|rest| {
+            rest.len() == wanted.width && rest.chars().all(|char| char == self.indent_char)
+        });
+        is_wanted || (actual.contains(' ') && actual.contains('\t'))
     }
 
     /// Whether the text of a token has nothing but whitespace on its first line.
@@ -771,10 +846,8 @@ impl Checker<'_> {
     fn set_offsets(&mut self, selected: &FxHashSet<EstreeId>) {
         let mut is_ignored = FxHashSet::default();
         let mut ignored = vec![];
-        let mut events = vec![];
-        self.tree.walk(|event| {
-            events.push(event);
-            let ignored_node = match event {
+        for event in self.tree.events() {
+            let ignored_node = match *event {
                 Visit::Enter(node) => selected.contains(&node).then_some(node),
                 // Nobody knows how to indent the children of an unknown node
                 Visit::Exit(node) => (!is_known(self.tree.r#type(node))).then_some(node),
@@ -784,7 +857,7 @@ impl Checker<'_> {
             {
                 ignored.push(node);
             }
-        });
+        }
         let ignored_first_tokens: FxHashSet<_> = ignored
             .iter()
             .filter_map(|node| self.tokens.first_in(self.tree.span(*node), 0))
@@ -797,8 +870,8 @@ impl Checker<'_> {
                 }
             }
         }
-        for event in events {
-            match event {
+        for event in self.tree.events() {
+            match *event {
                 Visit::Enter(node) if !is_ignored.contains(&node) => {
                     // Children stand at least as deep as the first token of their node
                     let span = self.tree.span(node);
@@ -1603,18 +1676,20 @@ impl Checker<'_> {
             }
             let wanted = self.offsets.desired_indent(first);
             let actual = tokens.indent_of(first);
-            if is_valid_indent(actual, &wanted) {
+            if self.offsets.is_valid_indent(actual, wanted) {
                 continue;
             }
+            let mut text = self.offsets.ignored_part(wanted).to_string();
+            text.extend(std::iter::repeat_n(self.offsets.indent_char, wanted.width));
             let message = format!(
                 "Expected indentation of {} but found {}.",
-                self.describe_wanted(wanted.chars().count()),
+                self.describe_wanted(text.chars().count()),
                 self.describe_actual(actual)
             );
             let start = source_code.line_span(line).start;
             let span = Span::new(start, tokens.span(first).start);
             ctx.diagnostic_with_fix(OxcDiagnostic::warn(message).with_label(span), |fixer| {
-                fixer.replace(span, wanted)
+                fixer.replace(span, text)
             });
         }
     }
@@ -1635,10 +1710,10 @@ impl Checker<'_> {
         let actual = tokens.indent_of(comment);
         let before = before.filter(|before| !tokens.has_blank_lines_between(*before, comment));
         let after = after.filter(|after| !tokens.has_blank_lines_between(comment, *after));
-        [before, after]
-            .into_iter()
-            .flatten()
-            .any(|token| is_valid_indent(actual, &self.offsets.desired_indent(token)))
+        [before, after].into_iter().flatten().any(|token| {
+            let wanted = self.offsets.desired_indent(token);
+            self.offsets.is_valid_indent(actual, wanted)
+        })
     }
 
     fn describe_wanted(&self, amount: usize) -> String {
@@ -1662,11 +1737,6 @@ impl Checker<'_> {
             (spaces, _, Size::Tab(_)) => format!("{spaces} space{}", plural(spaces)),
         }
     }
-}
-
-/// Lines with both spaces and tabs pass, because `no-mixed-spaces-and-tabs` reports them.
-fn is_valid_indent(actual: &str, wanted: &str) -> bool {
-    actual == wanted || (actual.contains(' ') && actual.contains('\t'))
 }
 
 /// Counts the line breaks after the last character that is not whitespace.

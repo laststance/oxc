@@ -49,6 +49,9 @@ declare_oxc_lint!(
 
 impl Rule for NoUnsafeDeclarationMerging {
     fn run<'a>(&self, node: &AstNode<'a>, ctx: &LintContext<'a>) {
+        if !matches!(node.kind(), AstKind::Class(_) | AstKind::TSInterfaceDeclaration(_)) {
+            return;
+        }
         let scopes = ctx.scope_manager();
         match node.kind() {
             AstKind::Class(class) if class.is_declaration() => {

@@ -198,6 +198,7 @@ pub(crate) mod eslint {
     pub mod no_lone_blocks;
     pub mod no_lonely_if;
     pub mod no_loop_func;
+    pub mod no_loss_of_precision;
     pub mod no_magic_numbers;
     pub mod no_misleading_character_class;
     pub mod no_mixed_operators;
@@ -210,6 +211,7 @@ pub(crate) mod eslint {
     pub mod no_native_reassign;
     pub mod no_negated_condition;
     pub mod no_negated_in_lhs;
+    pub mod no_nested_ternary;
     pub mod no_new;
     pub mod no_new_func;
     pub mod no_new_native_nonconstructor;
@@ -217,10 +219,12 @@ pub(crate) mod eslint {
     pub mod no_new_require;
     pub mod no_new_symbol;
     pub mod no_new_wrappers;
+    pub mod no_nonoctal_decimal_escape;
     pub mod no_obj_calls;
     pub mod no_object_constructor;
     pub mod no_octal;
     pub mod no_octal_escape;
+    pub mod no_param_reassign;
     pub mod no_path_concat;
     pub mod no_plusplus;
     pub mod no_process_env;
@@ -260,8 +264,10 @@ pub(crate) mod eslint {
     pub mod no_undefined;
     pub mod no_underscore_dangle;
     pub mod no_unexpected_multiline;
+    pub mod no_unmodified_loop_condition;
     pub mod no_unneeded_ternary;
     pub mod no_unreachable;
+    pub mod no_unreachable_loop;
     pub mod no_unsafe_finally;
     pub mod no_unsafe_negation;
     pub mod no_unsafe_optional_chaining;
@@ -617,6 +623,7 @@ pub(crate) mod nextjs {
     pub mod no_async_client_component;
     pub mod no_before_interactive_script_outside_document;
     pub mod no_css_tags;
+    pub mod no_document_import_in_page;
     pub mod no_duplicate_head;
     pub mod no_head_element;
     pub mod no_head_import_in_document;
@@ -683,6 +690,7 @@ pub(crate) mod react {
     pub mod jsx_max_props_per_line;
     pub mod jsx_newline;
     pub mod jsx_no_bind;
+    pub mod jsx_no_comment_textnodes;
     pub mod jsx_no_constructed_context_values;
     pub mod jsx_no_duplicate_props;
     pub mod jsx_no_leaked_render;
@@ -695,6 +703,7 @@ pub(crate) mod react {
     pub mod jsx_pascal_case;
     pub mod jsx_props_no_multi_spaces;
     pub mod jsx_props_no_spread_multi;
+    pub mod jsx_props_no_spreading;
     pub mod jsx_sort_default_props;
     pub mod jsx_sort_props;
     pub mod jsx_space_before_closing;
@@ -857,6 +866,7 @@ pub(crate) mod typescript {
     pub mod no_invalid_this;
     pub mod no_invalid_void_type;
     pub mod no_loop_func;
+    pub mod no_loss_of_precision;
     pub mod no_magic_numbers;
     pub mod no_meaningless_void_operator;
     pub mod no_misleading_return_type;
@@ -913,6 +923,7 @@ pub(crate) mod typescript {
     pub mod no_wrapper_object_types;
     pub mod non_nullable_type_assertion_style;
     pub mod only_throw_error;
+    pub mod parameter_properties;
     pub mod prefer_as_const;
     pub mod prefer_at;
     pub mod prefer_destructuring;

@@ -76,7 +76,7 @@ impl Rule for ForbidElements {
 
     fn run_once(&self, ctx: &LintContext) {
         let react = ctx.react();
-        for node in react.nodes() {
+        for node in react.nodes_of([Kind::JSXOpeningElement, Kind::CallExpression]) {
             match node.kind() {
                 Kind::JSXOpeningElement => {
                     if let Some(name) = node.get("name") {

@@ -7,7 +7,9 @@ use crate::{
     AstNode,
     context::LintContext,
     eslint_parity::utils::{
-        jsx_a11y::{Prop, Value, attribute_name, literal_prop_value, parent_element_type},
+        jsx_a11y::{
+            NoOptions, Prop, Value, attribute_name, literal_prop_value, parent_element_type,
+        },
         language_tags::is_valid_language_tag,
     },
     rule::Rule,
@@ -39,6 +41,7 @@ declare_oxc_lint!(
     Lang,
     jsx_a11y,
     correctness,
+    config = NoOptions,
     version = "1.100.0",
     short_description = "Require a valid `lang` value.",
 );
@@ -47,7 +50,8 @@ impl Rule for Lang {
     fn run<'a>(&self, node: &AstNode<'a>, ctx: &LintContext<'a>) {
         let AstKind::JSXAttribute(attribute) = node.kind() else { return };
         if attribute_name(&attribute.name).cow_to_uppercase() != "LANG"
-            || parent_element_type(node, ctx).as_deref() != Some("html")
+            // The original also takes the empty name, which only a setting can give
+            || !matches!(parent_element_type(node, ctx).as_deref(), Some("html" | ""))
         {
             return;
         }

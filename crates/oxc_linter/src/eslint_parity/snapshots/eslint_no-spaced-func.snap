@@ -3,6 +3,9 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 ---
 1:1-1:2 Unexpected space between function name and paren.
 1:4-1:5 Unexpected space between function name and paren.
+2:6-2:9 Unexpected space between function name and paren.
+4:6-4:9 Unexpected space between function name and paren.
+5:2-5:3 Unexpected space between function name and paren.
 1:3-1:4 Unexpected space between function name and paren.
 1:3-1:4 Unexpected space between function name and paren.
 1:1-1:2 Unexpected space between function name and paren.
@@ -14,3 +17,4 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:2-1:3 Unexpected space between function name and paren.
 1:7-1:8 Unexpected space between function name and paren.
 1:14-1:15 Unexpected space between function name and paren.
+4:1-4:2 Unexpected space between function name and paren.

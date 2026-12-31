@@ -103,7 +103,7 @@ impl Rule for ForbidDomProps {
     }
 
     fn run_once(&self, ctx: &LintContext) {
-        for attribute in ctx.react().nodes().filter(|node| node.is(Kind::JSXAttribute)) {
+        for attribute in ctx.react().nodes_of([Kind::JSXAttribute]) {
             let tag = attribute.parent().and_then(|opening| opening.get("name")?.name());
             let Some(tag) = tag.filter(|tag| starts_with_lower_case(tag)) else { continue };
             let Some(prop) = attribute.get("name").and_then(Node::name) else { continue };

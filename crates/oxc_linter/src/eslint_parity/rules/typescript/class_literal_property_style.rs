@@ -135,10 +135,7 @@ impl Rule for ClassLiteralPropertyStyle {
 
 /// Reports a getter that only returns a literal.
 fn check_getter<'a>(class: &'a Class<'a>, method: &'a MethodDefinition<'a>, ctx: &LintContext<'a>) {
-    if method.r#type != MethodDefinitionType::MethodDefinition
-        || method.kind != MethodDefinitionKind::Get
-        || method.r#override
-    {
+    if method.kind != MethodDefinitionKind::Get || method.r#override {
         return;
     }
     let Some(body) = &method.value.body else { return };

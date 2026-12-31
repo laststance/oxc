@@ -1,3 +1,4 @@
+use oxc_ast::AstKind;
 use oxc_macros::declare_oxc_lint;
 use schemars::JsonSchema;
 use serde::Deserialize;
@@ -58,6 +59,9 @@ impl Rule for NoEmptyFunction {
     }
 
     fn run<'a>(&self, node: &AstNode<'a>, ctx: &LintContext<'a>) {
+        if !matches!(node.kind(), AstKind::Function(_) | AstKind::ArrowFunctionExpression(_)) {
+            return;
+        }
         check_empty_function(node, |kind| self.0.allow.contains(&kind), ctx);
     }
 }

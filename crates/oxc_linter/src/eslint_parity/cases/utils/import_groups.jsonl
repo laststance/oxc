@@ -1,0 +1,9 @@
+{"input":{"targets":[]},"want":"\n"}
+{"input":{"targets":[[]]},"want":"0\n"}
+{"input":{"targets":[[0]]},"want":"0\n"}
+{"input":{"targets":[[1],[0]]},"want":"0 0\n"}
+{"input":{"targets":[[1],[]]},"want":"1 0\n"}
+{"input":{"targets":[[],[0]]},"want":"0 1\n"}
+{"input":{"targets":[[1],[2],[0],[1,4],[]]},"want":"0 0 0 2 1\n"}
+{"input":{"targets":[[1,2],[],[0]]},"want":"1 0 1\n"}
+{"input":{"targets":[[1],[2,3],[1],[0]]},"want":"0 0 0 0\n"}

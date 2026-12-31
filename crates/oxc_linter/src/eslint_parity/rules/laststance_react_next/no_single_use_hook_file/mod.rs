@@ -1,7 +1,10 @@
+use std::sync::Arc;
+
 use oxc_ast::AstKind;
 use oxc_diagnostics::OxcDiagnostic;
 use oxc_macros::declare_oxc_lint;
 use oxc_span::Span;
+use oxc_type_aware::TypeServices;
 
 use crate::{AstNode, context::LintContext, rule::Rule};
 
@@ -54,6 +57,25 @@ declare_oxc_lint!(
     short_description = "Colocate a single-use custom Hook with its production component.",
 );
 
+impl NoSingleUseHookFile {
+    /// Finds the owner of each Hook of the project, or gives back what was found before.
+    ///
+    /// This takes long in a large project. So `type_aware.rs` calls it before the rule runs, on one thread while
+    /// the others run other rules.
+    pub fn analyze(types: &TypeServices) -> Arc<Result<HookOwnership, String>> {
+        types.project_value(|| HookOwnership::new(types))
+    }
+
+    /// Whether the rule reports something in the file. `type_aware.rs` only runs it on such files.
+    pub fn has_report(types: &TypeServices) -> bool {
+        types.file.text().starts_with("#!")
+            || match Self::analyze(types).as_ref() {
+                Ok(ownership) => !ownership.findings_of(types.file).is_empty(),
+                Err(_) => true,
+            }
+    }
+}
+
 impl Rule for NoSingleUseHookFile {
     fn run<'a>(&self, node: &AstNode<'a>, ctx: &LintContext<'a>) {
         let AstKind::Program(program) = node.kind() else { return };
@@ -64,7 +86,7 @@ impl Rule for NoSingleUseHookFile {
             return;
         }
         let types = ctx.types();
-        match types.project_value(|| HookOwnership::new(types)).as_ref() {
+        match Self::analyze(types).as_ref() {
             Ok(ownership) => {
                 for finding in ownership.findings_of(types.file) {
                     ctx.diagnostic(

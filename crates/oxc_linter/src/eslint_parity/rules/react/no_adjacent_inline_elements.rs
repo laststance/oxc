@@ -51,7 +51,7 @@ const INLINE_NAMES: [&str; 32] = [
 impl Rule for NoAdjacentInlineElements {
     fn run_once(&self, ctx: &LintContext) {
         let react = ctx.react();
-        for node in react.nodes() {
+        for node in react.nodes_of([Kind::JSXElement, Kind::CallExpression]) {
             let has_adjacent = match node.kind() {
                 Kind::JSXElement => has_adjacent_inline(node.list("children")),
                 Kind::CallExpression if react.is_create_element(node) => node

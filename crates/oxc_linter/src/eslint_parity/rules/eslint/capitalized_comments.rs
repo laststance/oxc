@@ -11,7 +11,11 @@ use oxc_span::Span;
 
 use crate::{
     context::LintContext,
-    eslint_parity::{SourceCode, source_code::is_whitespace, utils::ecma_regex::EcmaRegex},
+    eslint_parity::{
+        SourceCode,
+        source_code::is_whitespace,
+        utils::{comments::is_tool_comment, ecma_regex::EcmaRegex},
+    },
     rule::{Rule, TupleRuleConfig},
 };
 
@@ -21,9 +25,6 @@ fn regex(pattern: &str) -> EcmaRegex {
 }
 
 static LETTER: LazyLock<EcmaRegex> = LazyLock::new(|| regex(r"\p{L}"));
-static DIRECTIVE: LazyLock<EcmaRegex> = LazyLock::new(|| {
-    regex(r"^\s*(?:eslint|jshint\s+|jslint\s+|istanbul\s+|globals?\s+|exported\s+|jscs)")
-});
 static URL: LazyLock<EcmaRegex> = LazyLock::new(|| regex(r"^\s*[^:/?#\s]+:\/\/[^?#]"));
 
 #[derive(Debug, Default, Clone)]
@@ -133,6 +134,14 @@ impl Options {
     }
 }
 
+/// Matches `\p{L}`.
+fn is_letter(char: char) -> bool {
+    if char.is_ascii() {
+        return char.is_ascii_alphabetic();
+    }
+    LETTER.is_match(char.encode_utf8(&mut [0; 4]))
+}
+
 /// Whether code, or another comment, sits on the same line before and after.
 fn is_inline(comment: &Comment, source_code: &SourceCode) -> bool {
     let before = source_code.token_or_comment_before(comment.span.start);
@@ -160,21 +169,21 @@ fn is_valid(
     source_code: &SourceCode,
 ) -> bool {
     let value = ctx.source_range(comment.content_span());
-    if DIRECTIVE.is_match(value) {
+    if is_tool_comment(value) {
         return true;
     }
     let without_asterisks = value.cow_replace('*', "");
     if settings.ignore_pattern.as_ref().is_some_and(|it| it.is_match(&without_asterisks))
         || (settings.ignore_inline_comments && is_inline(comment, source_code))
         || (settings.ignore_consecutive_comments && follows_comment(comment, source_code))
-        || URL.is_match(&without_asterisks)
+        || (without_asterisks.contains("://") && URL.is_match(&without_asterisks))
     {
         return true;
     }
     let Some(first) = without_asterisks.chars().find(|char| !is_whitespace(*char)) else {
         return true;
     };
-    if !LETTER.is_match(first.encode_utf8(&mut [0; 4])) {
+    if !is_letter(first) {
         return true;
     }
     match mode {
@@ -214,9 +223,7 @@ impl Rule for CapitalizedComments {
                 let content = comment.content_span();
                 let value = ctx.source_range(content);
                 // The first letter, which can come after other signs
-                let found = value
-                    .char_indices()
-                    .find(|(_, char)| LETTER.is_match(char.encode_utf8(&mut [0; 4])));
+                let found = value.char_indices().find(|(_, char)| is_letter(*char));
                 let Some((index, char)) = found else { return fixer.noop() };
                 let replacement: String = if is_upper {
                     char.to_uppercase().collect()

@@ -90,8 +90,9 @@ pub fn is_csp_directive_name(name: &str) -> bool {
     if name.is_ascii() {
         return all.any(|kebab| name.eq_ignore_ascii_case(kebab) || is_kebab_or_camel(name, kebab));
     }
+    // Only the Kelvin sign turns into an ASCII letter, as in `wor\u{212a}er-src`
     let lower = name.cow_to_lowercase();
-    all.any(|kebab| is_kebab_or_camel(&lower, kebab) || is_kebab_or_camel(name, kebab))
+    all.any(|kebab| *kebab == lower)
 }
 
 /// Splits on `\s+` as JavaScript does.

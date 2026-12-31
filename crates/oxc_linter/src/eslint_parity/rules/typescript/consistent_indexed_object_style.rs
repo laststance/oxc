@@ -200,6 +200,15 @@ impl Rule for ConsistentIndexedObjectStyle {
     }
 
     fn run<'a>(&self, node: &AstNode<'a>, ctx: &LintContext<'a>) {
+        if !matches!(
+            node.kind(),
+            AstKind::TSTypeReference(_)
+                | AstKind::TSInterfaceDeclaration(_)
+                | AstKind::TSTypeLiteral(_)
+                | AstKind::TSMappedType(_)
+        ) {
+            return;
+        }
         if self.0 == Style::IndexSignature {
             check_record(node, ctx);
             return;

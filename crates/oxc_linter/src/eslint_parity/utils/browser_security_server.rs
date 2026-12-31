@@ -2,7 +2,6 @@
 //!
 //! The CORS and CSRF rules share it.
 
-use cow_utils::CowUtils;
 use rustc_hash::FxHashSet;
 
 use oxc_ast::ast::*;
@@ -12,6 +11,7 @@ use super::{
     browser_security::Member,
     browser_security_scope::{is_module_binding, resolve_initializer},
     estree_nodes::identifier_name,
+    js_text::is_lower_case_of,
     scope_manager::ScopeIndex,
     variables::{find_variable, initializer_of, is_undeclared, scope_of},
 };
@@ -28,7 +28,7 @@ pub fn is_cors_call<'a>(call: &'a CallExpression<'a>, ctx: &LintContext<'a>) -> 
 /// `readsRequestOrigin`: `request.headers.origin` and its spellings.
 pub fn reads_request_origin(expression: &Expression<'_>) -> bool {
     Member::of(expression).is_some_and(|member| {
-        member.property_name().is_some_and(|name| name.cow_to_lowercase() == "origin")
+        member.property_name().is_some_and(|name| is_lower_case_of("origin", &name))
             && Member::of(member.object)
                 .is_some_and(|receiver| receiver.is_named_one_of(&["headers"]))
     })
@@ -128,7 +128,7 @@ pub fn route_registration<'a>(
 ) -> Option<Registration<'a>> {
     let callee = Member::of(&call.callee)?;
     let method = callee.property_name()?;
-    if !methods.iter().any(|allowed| *allowed == method.cow_to_lowercase()) {
+    if !methods.iter().any(|allowed| is_lower_case_of(allowed, &method)) {
         return None;
     }
     let method = method.into_owned();

@@ -95,6 +95,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:7-1:20 Identifier 'no_camelcased' is not in camel case.
 1:41-1:57 Identifier 'camelcased_value' is not in camel case.
 4:28-4:41 Identifier 'some_property' is not in camel case.
+1:65-1:68 Identifier 'k_l' is not in camel case.
 1:11-1:15 Identifier 'fo_o' is not in camel case.
 1:15-1:19 Identifier 'ba_r' is not in camel case.
 1:18-1:29 Identifier 'snake_cased' is not in camel case.

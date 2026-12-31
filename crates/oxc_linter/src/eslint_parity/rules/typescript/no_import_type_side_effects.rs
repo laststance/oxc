@@ -67,7 +67,7 @@ impl Rule for NoImportTypeSideEffects {
         .with_label(declaration.span);
         ctx.diagnostic_with_fix(diagnostic, |fixer| {
             let source_code = ctx.source_code();
-            let mut fix = fixer.new_fix_with_capacity(imported.len() + 1);
+            let mut fix = fixer.new_fix_with_capacity(imported.len());
             if let Some(keyword) = source_code
                 .find_token_after(declaration.span.start, |token| token.kind() == Kind::Import)
             {
