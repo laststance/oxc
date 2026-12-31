@@ -7,6 +7,7 @@ use oxc_span::Span;
 use crate::{
     context::LintContext,
     eslint_parity::utils::{
+        estree_nodes::is_module,
         import::Original,
         import_module::name_of,
         import_statements::{NamedExport, is_in_module_block},
@@ -54,7 +55,7 @@ impl Rule for NoDefaultExport {
 
 /// The body of the rule. `rules/import_x/no_default_export.rs` runs it too.
 pub fn check(ctx: &LintContext, original: Original) {
-    if !ctx.source_type().is_module() {
+    if !is_module(ctx) {
         return;
     }
     let is_import_x = original == Original::ImportX;
