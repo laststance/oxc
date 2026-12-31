@@ -28,6 +28,11 @@ export const portNames = () => readdirSync(join(ROOT, "library-ports")).filter((
 const load = (port) => import(`./library-ports/${port}.mjs`);
 const casesFile = (port) => join(PARITY, "cases/utils", `${port}.jsonl`);
 const readCases = (port) => (existsSync(casesFile(port)) ? readFileSync(casesFile(port), "utf8").split("\n").filter(Boolean).map((line) => JSON.parse(line)) : []);
+/** Whether `A.js` and `a.js` are two files here. A case with `ignores_casing` has another answer then. */
+const HAS_CASE_SENSITIVE_FILES = !existsSync(import.meta.filename.toUpperCase());
+const usableCases = (port) => readCases(port).filter(({ ignores_casing }) => !(ignores_casing && HAS_CASE_SENSITIVE_FILES));
+/** A line of the file of cases. */
+const caseLine = (library, { input, want }) => `${JSON.stringify({ input, want, ...(library.ignoresCasing?.(input) && { ignores_casing: true }) })}\n`;
 const keyOf = (input) => JSON.stringify(input);
 /** Half a surrogate pair cannot reach a port, which holds text as UTF-8. */
 const isWellFormed = (value) => (typeof value === "string" ? value.isWellFormed() : value === null || typeof value !== "object" || Object.values(value).every(isWellFormed));
@@ -77,7 +82,7 @@ function firstDifference(want, got) {
 
 /** @returns How many inputs differ. */
 export async function compare(port, count, seed, show = 5) {
-  const cases = [...(await candidates(port, count, seed, true)), ...readCases(port)];
+  const cases = [...(await candidates(port, count, seed, true)), ...usableCases(port)];
   const answers = await ask(BINARY, port, cases.map(({ input }) => input), 0, 600_000);
   if (answers.length !== cases.length) throw new Error(`${port}: ${cases.length} inputs, ${answers.length} answers`);
   // Both parsers have to refuse a program for it to be equal
@@ -91,6 +96,7 @@ export async function compare(port, count, seed, show = 5) {
 
 /** Writes the cases of a port again, with the answers that its library gives now. */
 export async function write(port) {
+  if (HAS_CASE_SENSITIVE_FILES && readCases(port).some(({ ignores_casing }) => ignores_casing)) throw new Error(`${port}: write its cases on a Mac, because some answers differ here`);
   const library = await load(port);
   const kept = join(ROOT, "library-ports", `${port}.kept.jsonl`);
   const inputs = [...readCases(port).map(({ input }) => input), ...(existsSync(kept) ? readFileSync(kept, "utf8").split("\n").filter(Boolean).map((line) => JSON.parse(line)) : [])];
@@ -98,7 +104,7 @@ export async function write(port) {
   const unique = [...new Map(inputs.map((input) => [keyOf(input), input])).values()];
   const lines = unique.flatMap((input) => {
     const want = library.want(input);
-    return want === undefined ? [] : [`${JSON.stringify({ input, want })}\n`];
+    return want === undefined ? [] : [caseLine(library, { input, want })];
   });
   writeFileSync(casesFile(port), lines.join(""));
   console.log(`${port}: ${lines.length} cases`);
@@ -107,7 +113,7 @@ export async function write(port) {
 /** Adds cases that catch the missed mutants of one port file. */
 export async function kill(port, mutants, { count, seed, jobs }) {
   // Only the mutants that the committed cases miss need new ones
-  const known = readCases(port);
+  const known = usableCases(port);
   const unchanged = await ask(MUTANT_BINARY, port, known.map(({ input }) => input), 0, 600_000);
   // A case that fails without a mutant would seem to catch every mutant
   const broken = known.findIndex(({ want }, index) => unchanged[index] !== want);
@@ -127,6 +133,7 @@ export async function kill(port, mutants, { count, seed, jobs }) {
     console.log(`${port}: the cases catch all ${mutants.length} mutants`);
     return [];
   }
+  const library = await load(port);
   const all = await candidates(port, count, seed, true);
   const start = Date.now();
   const baseline = await ask(MUTANT_BINARY, port, all.map(({ input }) => input), 0, 600_000);
@@ -159,7 +166,7 @@ export async function kill(port, mutants, { count, seed, jobs }) {
     for (const [id, found] of catches) if (found.has(best)) caught.add(id);
   }
   const added = picked;
-  appendFileSync(casesFile(port), added.map((entry) => `${JSON.stringify(entry)}\n`).join(""));
+  appendFileSync(casesFile(port), added.map((entry) => caseLine(library, entry)).join(""));
   console.log(`${port}: ${mutants.length} mutants, the cases miss ${open.length}, ${added.length} new cases catch ${caught.size}, left ${open.length - caught.size}`);
   return open.filter(({ id }) => !caught.has(id));
 }

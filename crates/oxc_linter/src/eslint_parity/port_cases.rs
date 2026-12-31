@@ -36,7 +36,7 @@ use oxc_parser::{ParseOptions, Source, config::RuntimeParserConfig};
 use oxc_semantic::SemanticBuilder;
 use oxc_span::SourceType;
 
-use super::{LINT_THREAD_STACK_SIZE, find_rule};
+use super::{LINT_THREAD_STACK_SIZE, find_rule, utils::node_path::HAS_CASE_SENSITIVE_FILES};
 use crate::{
     AllowWarnDeny, ContextHost, LintOptions, ModuleRecord, Oxlintrc,
     config::LintConfig,
@@ -47,6 +47,9 @@ use crate::{
 struct PortCase {
     input: Value,
     want: String,
+    /// The library only says this on a file system that ignores the casing of names.
+    #[serde(default)]
+    ignores_casing: bool,
 }
 
 /// What the port `utils/<port>.rs` says about an input.
@@ -151,6 +154,9 @@ fn compare_cases(file: &Path) -> Result<(), String> {
     let mut count = 0;
     for line in content.lines() {
         let case: PortCase = serde_json::from_str(line).unwrap();
+        if case.ignores_casing && *HAS_CASE_SENSITIVE_FILES {
+            continue;
+        }
         let got = describe(port, &case.input);
         count += 1;
         if got != case.want {

@@ -6,7 +6,7 @@ use std::{
     io::ErrorKind,
     path::Path,
     sync::{Arc, LazyLock},
-    time::{Instant, SystemTime},
+    time::{Duration, Instant, SystemTime},
 };
 
 use cow_utils::CowUtils;
@@ -231,6 +231,14 @@ thread_local! {
     static FOUND: RefCell<Found> = RefCell::default();
 }
 
+/// Whether the next change on disk gets another time than this one.
+///
+/// Linux takes the time of a change from a clock with a tick of a few milliseconds, so two changes can
+/// share one. An editor would then keep what was there between them until the next change.
+fn is_settled(modified: SystemTime) -> bool {
+    modified.elapsed().is_ok_and(|age| age > Duration::from_secs(1))
+}
+
 /// Files by path. An entry holds as long as the file does not change.
 static PACKAGES: LazyLock<Packages> = LazyLock::new(Packages::default);
 
@@ -294,7 +302,9 @@ fn read_changed_json(path: &str) -> Option<Arc<Package>> {
     let text = fs::read_to_string(path).ok()?;
     let text = text.strip_prefix('\u{feff}').unwrap_or(&text);
     let package = Arc::new(serde_json::from_str(text).map_err(|_| text.to_string()));
-    packages.insert(path.to_string(), (modified, Arc::clone(&package)));
+    if modified.is_some_and(is_settled) {
+        packages.insert(path.to_string(), (modified, Arc::clone(&package)));
+    }
     Some(package)
 }
 
@@ -430,7 +440,9 @@ fn list_folder(folder: &str) -> Arc<Listing> {
     let lowercase = (is_known && names.iter().all(|name| name.is_ascii()))
         .then(|| names.iter().map(|name| name.cow_to_ascii_lowercase().into_owned()).collect());
     let listing = Arc::new(Listing { names, lowercase });
-    if let Some(modified) = modified {
+    if let Some(modified) = modified
+        && is_settled(modified)
+    {
         listings.insert(folder.to_string(), (modified, Arc::clone(&listing)));
     }
     listing

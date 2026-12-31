@@ -64,6 +64,17 @@ const LIFETIMES = [undefined, 0, 30, 1e300, -1, "∞", "Infinity"];
 // Linux says that `B.js` is missing and not that its casing is wrong, and nobody keeps that answer
 const isSameOnLinux = ({ code }, [first], lifetime) => !code.includes("B.js") || first === "good" || lifetime <= 0;
 
+/**
+ * Whether only a file system that ignores casing gives this answer.
+ *
+ * The resolver of `eslint-plugin-import-x` still finds a file that is gone. On a Mac, the check of the
+ * casing then misses its name in the folder. Linux has no such check, and there the original says
+ * nothing. `library-ports.mjs` marks these cases, and `cargo test` leaves them out on Linux.
+ */
+export const ignoresCasing = ({ plugin, rule, code, runs, settings }) =>
+  plugin === "import-x" && rule === "no-unresolved" && !code.includes("B.js") && settings["import-x/cache"]?.lifetime <= 0
+  && runs.some((files) => Object.values(files).includes(null));
+
 const INPUTS = Object.keys(PLUGINS).flatMap((plugin) => CHANGES.flatMap((change) => ORDERS.flatMap((order) =>
   LIFETIMES.filter((lifetime) => isSameOnLinux(change, order, lifetime)).map((lifetime) => inputOf(plugin, change, order, lifetime)))));
 

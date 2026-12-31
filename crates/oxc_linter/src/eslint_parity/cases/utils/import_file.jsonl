@@ -19,7 +19,7 @@
 {"input":{"plugin":"import-x","rule":"default","options":[],"settings":{},"path":"a.js","code":"import a from './b.js';","runs":[{"b.js":"export default 1;"},{"b.js":"export const c = 1;"}]},"want":"\n1:8\n"}
 {"input":{"plugin":"import-x","rule":"default","options":[],"settings":{},"path":"a.js","code":"import a from './b.js';","runs":[{"b.js":"export const c = 1;"},{"b.js":"export default 1;"}]},"want":"1:8\n\n"}
 {"input":{"plugin":"import-x","rule":"no-unresolved","options":[],"settings":{},"path":"a.js","code":"import './b.js';","runs":[{"b.js":""},{"b.js":null}]},"want":"\n\n"}
-{"input":{"plugin":"import-x","rule":"no-unresolved","options":[],"settings":{"import-x/cache":{"lifetime":0}},"path":"a.js","code":"import './b.js';","runs":[{"b.js":""},{"b.js":null}]},"want":"\n1:8\n"}
+{"input":{"plugin":"import-x","rule":"no-unresolved","options":[],"settings":{"import-x/cache":{"lifetime":0}},"path":"a.js","code":"import './b.js';","runs":[{"b.js":""},{"b.js":null}]},"want":"\n1:8\n","ignores_casing":true}
 {"input":{"plugin":"import-x","rule":"no-unresolved","options":[],"settings":{"import-x/cache":{"lifetime":"∞"}},"path":"a.js","code":"import './b.js';","runs":[{"b.js":""},{"b.js":null}]},"want":"\n\n"}
 {"input":{"plugin":"import-x","rule":"no-unresolved","options":[],"settings":{},"path":"a.js","code":"import './b.js';","runs":[{},{"b.js":""}]},"want":"1:8\n\n"}
 {"input":{"plugin":"import-x","rule":"no-unresolved","options":[],"settings":{"import-x/cache":{"lifetime":0}},"path":"a.js","code":"import './b.js';","runs":[{},{"b.js":""}]},"want":"1:8\n\n"}
