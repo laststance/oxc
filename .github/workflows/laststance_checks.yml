@@ -58,6 +58,8 @@ jobs:
         run: |
           cargo lintgen
           git diff --exit-code
+      - name: Crates of upstream have the versions of upstream
+        run: node npm/laststance-oxlint/check-lockfile.mjs
       - name: The scripts that follow upstream and release
         run: node --test 'npm/laststance-oxlint/*.test.mjs'
 

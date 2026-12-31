@@ -227,7 +227,8 @@ rustc-hash = "2" # Fast hash algorithm
 serde = "1" # Serialization framework
 serde_json = "1" # JSON serialization
 syn = { version = "3", default-features = false } # Rust parser for macros
-unicode-id-start = "1" # Unicode identifier validation
+# Unicode identifier validation, see `crates/unicode-id-start/Cargo.toml` for the reason of the copy
+unicode-id-start = { path = "crates/unicode-id-start" }
 unicode-segmentation = "1.13.3" # Unicode grapheme segmentation
 
 #

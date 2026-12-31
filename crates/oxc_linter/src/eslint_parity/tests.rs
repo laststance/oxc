@@ -209,6 +209,21 @@ fn a_very_long_member_chain_does_not_overflow_the_stack() {
     assert_eq!(reports, 0);
 }
 
+/// The type checker of the fork asks for an older `unicode-id-start` than upstream. The parser may not get that
+/// one, or files that upstream lints end in an error. U+1C8A is new in Unicode 16, and U+A7D2 in 17.
+#[test]
+fn names_with_the_newest_letters_of_unicode_parse_as_in_upstream() {
+    // Arrange
+    let code = "var \u{1c8a} = 1; var \u{a7d2} = 2; debugger;";
+    let new_letters = case("eslint", "no-debugger", "file.js", code);
+
+    // Act
+    let reports = count_reports(&new_letters);
+
+    // Assert
+    assert_eq!(reports, 1);
+}
+
 /// Every React rule needs the props that a component reads. Comparing each link of the chain with all others
 /// took minutes. The original has the same problem, so no recorded case can hold this.
 #[test]

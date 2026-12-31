@@ -30,6 +30,8 @@ const casesFile = (port) => join(PARITY, "cases/utils", `${port}.jsonl`);
 const readCases = (port) => (existsSync(casesFile(port)) ? readFileSync(casesFile(port), "utf8").split("\n").filter(Boolean).map((line) => JSON.parse(line)) : []);
 /** Whether `A.js` and `a.js` are two files here. A case with `ignores_casing` has another answer then. */
 const HAS_CASE_SENSITIVE_FILES = !existsSync(import.meta.filename.toUpperCase());
+/** The recorded answers to `dependsOnProcessor` of a library come from x64, which GitHub has too. */
+const isOtherProcessor = (library, input) => process.arch !== "x64" && Boolean(library.dependsOnProcessor?.(input));
 const usableCases = (port) => readCases(port).filter(({ ignores_casing }) => !(ignores_casing && HAS_CASE_SENSITIVE_FILES));
 /** A line of the file of cases. */
 const caseLine = (library, { input, want }) => `${JSON.stringify({ input, want, ...(library.ignoresCasing?.(input) && { ignores_casing: true }) })}\n`;
@@ -66,6 +68,7 @@ async function candidates(port, count, seed, withSeeds) {
     const key = keyOf(input);
     if (seen.has(key) || !isWellFormed(input)) continue;
     seen.add(key);
+    if (isOtherProcessor(library, input)) continue;
     // A library such as Prettier only answers with a promise
     const want = await library.want(input);
     if (want !== undefined) found.push({ input, want });
@@ -103,9 +106,10 @@ export async function write(port) {
   const inputs = [...readCases(port).map(({ input }) => input), ...(existsSync(kept) ? readFileSync(kept, "utf8").split("\n").filter(Boolean).map((line) => JSON.parse(line)) : [])];
   if (inputs.length === 0) inputs.push(...library.seeds().slice(0, 20));
   const unique = [...new Map(inputs.map((input) => [keyOf(input), input])).values()];
+  const answers = new Map(readCases(port).map(({ input, want }) => [keyOf(input), want]));
   const lines = [];
   for (const input of unique) {
-    const want = await library.want(input);
+    const want = isOtherProcessor(library, input) ? answers.get(keyOf(input)) : await library.want(input);
     if (want !== undefined) lines.push(caseLine(library, { input, want }));
   }
   writeFileSync(casesFile(port), lines.join(""));
