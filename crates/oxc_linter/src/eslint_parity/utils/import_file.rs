@@ -326,6 +326,34 @@ impl ImportSettings {
     }
 }
 
+type Listings = HashMap<String, (SystemTime, Arc<[String]>), FxBuildHasher>;
+
+/// The entries of folders. A listing holds as long as the folder does not change.
+static LISTINGS: LazyLock<Listings> = LazyLock::new(Listings::default);
+
+/// `fs.readdirSync`, or nothing for what is no folder. `check_casing` asks for the folder of every
+/// file that an import leads to.
+fn folder_names(folder: &str) -> Arc<[String]> {
+    // A file that appears or goes changes the time of its folder
+    let modified = fs::metadata(folder).and_then(|metadata| metadata.modified()).ok();
+    let listings = LISTINGS.pin();
+    if let Some((known, names)) = listings.get(folder)
+        && Some(*known) == modified
+    {
+        return Arc::clone(names);
+    }
+    let names: Arc<[String]> = fs::read_dir(folder)
+        .into_iter()
+        .flatten()
+        .flatten()
+        .map(|entry| entry.file_name().to_string_lossy().into_owned())
+        .collect();
+    if let Some(modified) = modified {
+        listings.insert(folder.to_string(), (modified, Arc::clone(&names)));
+    }
+    names
+}
+
 impl ImportSettings {
     /// Whether each part of the path is written as on disk, which the originals call
     /// `fileExistsWithCaseSync`.
@@ -347,12 +375,7 @@ impl ImportSettings {
             return *result;
         }
         let (folder, name) = (node_path::dirname(path), node_path::basename(path));
-        let names: Vec<String> = fs::read_dir(folder)
-            .into_iter()
-            .flatten()
-            .flatten()
-            .map(|entry| entry.file_name().to_string_lossy().into_owned())
-            .collect();
+        let names = folder_names(folder);
         let result = if names.iter().any(|other| other == name) {
             self.check_casing(folder, is_strict, original, false)
         } else if original == Original::Import
