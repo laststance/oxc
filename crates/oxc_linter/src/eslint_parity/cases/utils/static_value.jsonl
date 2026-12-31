@@ -391,4 +391,4 @@
 {"input":{"code":"use({ a: 1, __proto__: { c: 1 }, 0: 2, [\"__proto__\"]: 3 });"},"want":"{__proto__: {\"c\": 1}, \"0\": 2, \"a\": 1}"}
 {"input":{"code":"use({ a: 1, __proto__: { c: 1 }, ...{ a: 2 }, b: 3 }.c);"},"want":"1"}
 {"input":{"code":"use(Object.keys({ ...\"ab\".padEnd(65519) }).length);"},"want":"65519"}
-{"input":{"code":"use(Date.now() > 1);"},"want":"none"}
+{"input":{"code":"use(new Date() > 1);"},"want":"true"}
