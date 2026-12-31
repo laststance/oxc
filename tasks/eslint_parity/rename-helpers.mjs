@@ -340,7 +340,7 @@ function carryOver(name, module, item, before, after) {
   let file = join(SOURCE, "utils", `${nextModule}.rs`);
   // `NAMES` leaves out what is private, so that can be in another module
   if (itemIn(file) === undefined) {
-    const places = readdirSync(join(SOURCE, "utils")).map((entry) => join(SOURCE, "utils", entry)).filter((path) => path.endsWith(".rs") && itemIn(path) !== undefined);
+    const places = readdirSync(join(SOURCE, "utils")).map((entry) => join(SOURCE, "utils", entry)).filter((path) => path.endsWith(".rs") && basename(path, ".rs") !== module && itemIn(path) !== undefined);
     if (places.length === 1) [file] = places;
   }
   const own = itemIn(file);
