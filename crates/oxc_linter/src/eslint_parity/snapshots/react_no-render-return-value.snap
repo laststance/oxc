@@ -7,6 +7,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 3:17-3:32 Do not depend on the return value from ReactDOM.render
 1:13-1:28 Do not depend on the return value from ReactDOM.render
 1:12-1:24 Do not depend on the return value from React.render
+1:36-1:52 Do not depend on the return value from ReactDOM.render
 1:12-1:27 Do not depend on the return value from ReactDOM.render
 1:10-1:25 Do not depend on the return value from ReactDOM.render
 1:10-1:25 Do not depend on the return value from ReactDOM.render

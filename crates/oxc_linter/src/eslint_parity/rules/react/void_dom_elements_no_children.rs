@@ -66,11 +66,8 @@ fn is_content_prop(name: &str) -> bool {
 }
 
 fn check_element(element: &JSXElement, ctx: &LintContext) {
-    let name = match &element.opening_element.name {
-        JSXElementName::Identifier(name) => name.name.as_str(),
-        JSXElementName::IdentifierReference(name) => name.name.as_str(),
-        _ => return,
-    };
+    let JSXElementName::Identifier(name) = &element.opening_element.name else { return };
+    let name = name.name.as_str();
     if !VOID_ELEMENTS.contains(&name) {
         return;
     }

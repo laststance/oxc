@@ -42,6 +42,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 3:3-3:4 Expected indentation of 2 tab characters but found 0.
 4:3-4:4 Expected indentation of 2 tab characters but found 0.
 8:2-8:3 Expected indentation of 1 tab character but found 0.
+3:3-3:8 Expected indentation of 4 space characters but found 2.
 8:8-8:15 Expected indentation of 6 tab characters but found 7.
 8:8-8:15 Expected indentation of 6 tab characters but found 7.
 5:13-5:23 Expected indentation of 14 space characters but found 12.

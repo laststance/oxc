@@ -105,9 +105,8 @@ fn construction<'a>(
             }
             let usage = Some((identifier.span, name.to_string()));
             let init = match ctx.nodes().kind(definition.node) {
-                AstKind::Function(function)
-                    if function.is_declaration() && function.body.is_some() =>
-                {
+                // Without a body it is an overload, which is no `FunctionDeclaration`
+                AstKind::Function(function) if function.body.is_some() => {
                     return Some(Construction {
                         kind: "function declaration",
                         node: function.span,
@@ -122,7 +121,9 @@ fn construction<'a>(
             }
             let found = construction(init, scope, seen, ctx);
             seen.remove(name);
-            found.map(|found| Construction { usage, ..found })
+            let mut found = found?;
+            found.usage = usage;
+            Some(found)
         }
         Expression::ObjectExpression(_) => Some(Construction::new("object", span)),
         Expression::ArrayExpression(_) => Some(Construction::new("array", span)),
@@ -171,13 +172,14 @@ fn member_construction<'a>(
     seen: &mut FxHashSet<&'a str>,
     ctx: &LintContext<'a>,
 ) -> Option<Construction> {
-    let found = construction(object, scope, seen, ctx)?;
+    let mut found = construction(object, scope, seen, ctx)?;
     let object = object.without_parentheses();
     let name = match object {
         Expression::Identifier(identifier) => identifier.name.to_string(),
         _ => "undefined".to_string(),
     };
-    Some(Construction { usage: Some((object.span(), name)), ..found })
+    found.usage = Some((object.span(), name));
+    Some(found)
 }
 
 /// `isReactContext`: whether a name holds what `createContext` returns.

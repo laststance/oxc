@@ -175,12 +175,7 @@ impl Leak<'_, '_> {
         if let Some(ternary) = false_branch {
             let alternate = match ternary.alternate.without_parentheses() {
                 Expression::Identifier(identifier) => identifier.name.as_str(),
-                expression
-                    if expression.is_literal()
-                        && !matches!(expression, Expression::TemplateLiteral(_)) =>
-                {
-                    text(expression)
-                }
+                expression if expression.is_literal() => text(expression),
                 // The original reads `raw` and `name`, which other expressions do not have
                 _ => "undefined",
             };
@@ -205,10 +200,7 @@ impl Leak<'_, '_> {
                 let indent = " ".repeat(indent);
                 return Some(format!("{new_left} && (\n{indent}{right_text}\n{close})"));
             }
-            expression
-                if expression.is_literal()
-                    && !matches!(expression, Expression::TemplateLiteral(_)) =>
-            {
+            expression if expression.is_literal() => {
                 return None;
             }
             _ => {}
