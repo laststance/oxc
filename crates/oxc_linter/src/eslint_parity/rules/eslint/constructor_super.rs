@@ -252,6 +252,8 @@ impl<'a> CodePathRule<'a> for Checker<'_, 'a> {
         if function.constructor.is_none() {
             return;
         }
+        // In a loop of one segment, it comes before itself, without any flag yet
+        self.segments.insert(segment, SegmentInfo::default());
         let mut info = SegmentInfo::default();
         let mut seen =
             segments.prev(segment).iter().filter_map(|prev| self.segments.get(prev)).peekable();
