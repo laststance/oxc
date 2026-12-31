@@ -9,6 +9,7 @@ use std::{path::Path, sync::Arc};
 use super::{
     LINT_THREAD_STACK_SIZE,
     case::{Case, Outcome, check_recorded_cases, lint, read_config},
+    project_runs::write_project,
 };
 use crate::{
     ConfigStore, FixKind, LintOptions, LintRunner, LintServiceOptions, Linter, rule::RuleMeta,
@@ -111,6 +112,22 @@ fn eslint_parity_reads_a_file_without_imports_as_a_module() {
     assert_eq!(count_reports(&without_the_option), 1);
     assert_eq!(count_reports(&with_the_option), 0);
     assert_eq!(count_reports(&only_valid_as_a_script), 1);
+}
+
+/// ESLint has `sourceType: "commonjs"` for `.cjs` only. In a module, `await (0)` is no call, and nobody
+/// declares `require`.
+#[test]
+fn eslint_parity_reads_a_cts_file_as_a_module() {
+    // Arrange
+    let code = "await (0); require('a');";
+
+    // Act
+    let outcome = lint(&case("eslint", "no-undef", "file.cts", code));
+
+    // Assert
+    let Outcome::Reports { reports } = outcome else { panic!("{outcome:?}") };
+    let messages: Vec<&str> = reports.iter().map(|report| &*report.message).collect();
+    assert_eq!(messages, ["'require' is not defined."]);
 }
 
 /// ESLint hides a report if it starts in a disabled part. Oxlint also hides one that reaches it.
@@ -225,18 +242,6 @@ fn eslint_parity_suggestion_removes_one_character_for_half_an_emoji() {
     // Assert
     let Outcome::Reports { reports } = outcome else { panic!("{outcome:?}") };
     assert_eq!(reports[0].suggestions[0].fixed, r##"<a rel="#55357;" />;"##);
-}
-
-/// Writes files to a new folder. The settings of the import plugins keep answers per working folder,
-/// so two folders never share one.
-fn write_project(name: &str, files: &[(&str, &str)]) -> std::path::PathBuf {
-    let folder = std::env::temp_dir().join(format!("{name}-{}", std::process::id()));
-    for (path, text) in files {
-        let path = folder.join(path);
-        std::fs::create_dir_all(path.parent().unwrap()).unwrap();
-        std::fs::write(path, text).unwrap();
-    }
-    folder
 }
 
 /// Oxlint lints files in several threads, so their order changes from run to run. A file must not

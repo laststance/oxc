@@ -85,10 +85,12 @@ impl<'a> ContextSubHost<'a> {
             "`LintContext` depends on `Semantic::cfg`, Build your semantic with cfg enabled(`SemanticBuilder::with_cfg`)."
         );
 
+        let comments: &[_] =
+            if options.applies_disable_comments { semantic.comments() } else { &[] };
         let disable_directives = DisableDirectivesBuilder::new()
             .with_respect_eslint_disable_directives(options.respect_eslint_disable_directives)
             .with_eslint_parity_rules(options.has_eslint_parity_rules)
-            .build(semantic.source_text(), semantic.comments());
+            .build(semantic.source_text(), comments);
 
         Self {
             semantic,
@@ -203,6 +205,9 @@ pub struct ContextSubHostOptions<'a> {
     pub respect_eslint_disable_directives: bool,
     /// Whether the config has a rule that hides reports the way ESLint does.
     pub has_eslint_parity_rules: bool,
+    /// Whether disable comments hide reports. `TypeAwareLinter` turns it off, because it asks the comments
+    /// that the regular pass collected.
+    pub applies_disable_comments: bool,
 }
 
 impl Default for ContextSubHostOptions<'_> {
@@ -212,6 +217,7 @@ impl Default for ContextSubHostOptions<'_> {
             parser_tokens: ArenaBox::new_empty_boxed_slice(),
             respect_eslint_disable_directives: true,
             has_eslint_parity_rules: false,
+            applies_disable_comments: true,
         }
     }
 }

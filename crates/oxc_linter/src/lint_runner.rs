@@ -12,8 +12,10 @@ use oxc_span::SourceType;
 use crate::{
     AllowWarnDeny, DisableDirectives, FixKind, Fixer, LintService, LintServiceOptions, Linter,
     Message, OsFileSystem, RuleTimingStore, RuntimeFileSystem, TsGoLintState,
-    create_unused_directives_messages, rule::RuleFlags, suppression::DiffManager,
-    type_aware::TypeAwareLinter,
+    create_unused_directives_messages,
+    rule::RuleFlags,
+    suppression::DiffManager,
+    type_aware::{TypeAwareLinter, without_disabled},
 };
 
 /// Unified runner that orchestrates both regular (oxc) and type-aware (tsgolint) linting
@@ -62,6 +64,14 @@ impl DirectivesStore {
     /// Panics if the mutex is poisoned.
     pub fn get(&self, path: &Path) -> Option<DisableDirectives> {
         self.map.lock().expect("DirectivesStore mutex poisoned in get").get(path).cloned()
+    }
+
+    /// Removes the messages of a file that its disable comments turn off, and marks those comments as used.
+    ///
+    /// `TypeAwareLinter` calls it. A comment without that mark is reported by [`Self::report_unused`].
+    pub(crate) fn without_disabled(&self, path: &Path, messages: Vec<Message>) -> Vec<Message> {
+        let map = self.map.lock().expect("DirectivesStore mutex poisoned in without_disabled");
+        without_disabled(messages, map.get(path))
     }
 
     /// Report unused disable directives, removing them according to `fix_kind`.
