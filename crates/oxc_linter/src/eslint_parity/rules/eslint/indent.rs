@@ -596,12 +596,9 @@ impl OffsetMap {
         self.values[word * 64 + 63 - bits.leading_zeros() as usize]
     }
 
-    /// Removes the keys after `start` and before `end`.
-    fn remove_between(&mut self, start: u32, end: u32) {
-        let (first, last) = (start as usize + 1, (end as usize).saturating_sub(1));
-        if first > last {
-            return;
-        }
+    /// Removes the keys from `first` to `last`, which can include the one at 0 if a new one follows.
+    fn remove_range(&mut self, first: u32, last: u32) {
+        let (first, last) = (first as usize, last as usize);
         let (first_word, last_word) = (first / 64, last / 64);
         for group in first_word / 64..=last_word / 64 {
             let mut live = self.words[group];
@@ -675,7 +672,8 @@ impl<'c> OffsetStorage<'c> {
             .filter(|from| from.start >= span.start && from.end <= span.end);
         let of_inner = inner.map(|inner| self.offsets.at(inner.start));
 
-        self.offsets.remove_between(span.start, span.end);
+        // Both ends get a new offset below
+        self.offsets.remove_range(span.start, span.end);
         self.offsets.insert(span.start, offset);
         // An offset from itself would never end, so the inner token keeps its own
         if let (Some(inner), Some(of_inner)) = (inner, of_inner) {

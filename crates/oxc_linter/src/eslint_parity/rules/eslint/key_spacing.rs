@@ -272,7 +272,9 @@ impl Checker<'_, '_> {
             }
             return;
         }
-        for group in self.groups(&object.properties) {
+        let groups =
+            object.properties.chunk_by(|previous, next| self.continues_group(previous, next));
+        for group in groups {
             let properties: Vec<_> = group.iter().filter_map(key_value_property).collect();
             let (Some(first), Some(last)) = (properties.first(), properties.last()) else {
                 continue;
@@ -287,14 +289,7 @@ impl Checker<'_, '_> {
         }
     }
 
-    /// Splits properties where a blank line or a detached comment stands between them.
-    fn groups<'p, 'a>(
-        &self,
-        properties: &'p [ObjectPropertyKind<'a>],
-    ) -> impl Iterator<Item = &'p [ObjectPropertyKind<'a>]> {
-        properties.chunk_by(|previous, next| self.continues_group(previous, next))
-    }
-
+    /// Whether two properties align together, with no blank line or detached comment between them.
     fn continues_group(&self, last: &ObjectPropertyKind, candidate: &ObjectPropertyKind) -> bool {
         let line_of = |offset| self.source_code.line_of(offset);
         let group_line = line_of(last.span().start);

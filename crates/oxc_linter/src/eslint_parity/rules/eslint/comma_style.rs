@@ -99,7 +99,7 @@ impl List {
     }
 
     fn array(node_type: &'static str, skipped: bool, items: Vec<Option<Span>>) -> Self {
-        Self { is_array: true, ..Self::new(node_type, skipped, items) }
+        Self { node_type, skipped_by_default: skipped, is_array: true, items }
     }
 }
 

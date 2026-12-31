@@ -763,13 +763,10 @@ impl Checker<'_, '_> {
         if self.line_of(last_token.end()) <= self.last_line(last) {
             return None;
         }
-        let before = self.source_code.token_before(self.tree.span(last).start)?;
-        // With leading commas, the `;` stands below them
-        if before.kind() == Kind::Comma {
-            self.check_last_line(node, self.indent_of(Self::token(before), false)?.good)
-        } else {
-            self.check_last_line(node, elements_indent - self.indent_size)
-        }
+        // The caller found declarators on two lines, so the last one follows a comma, which can stand
+        // on the line of its own
+        let comma = self.source_code.token_before(self.tree.span(last).start)?;
+        self.check_last_line(node, self.indent_of(Self::token(comma), false)?.good)
     }
 
     fn check_member(&self, node: EstreeId) -> Option<()> {
