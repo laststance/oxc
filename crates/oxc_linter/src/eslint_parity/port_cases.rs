@@ -22,6 +22,7 @@ mod natural_compare;
 mod node_ignore;
 mod npm_client;
 mod picomatch;
+mod prettier_config;
 mod reference_tracker;
 mod regexpp;
 mod scope_manager;
@@ -79,6 +80,7 @@ pub fn describe(port: &str, input: &Value) -> String {
         "collation" => collation::describe(input),
         "npm_client" => npm_client::describe(input),
         "picomatch" => picomatch::describe(input),
+        "prettier_config" => prettier_config::describe(input),
         "reference_tracker" => reference_tracker::describe(input),
         "regexpp" => regexpp::describe(input),
         "scope_manager" => scope_manager::describe(input),
