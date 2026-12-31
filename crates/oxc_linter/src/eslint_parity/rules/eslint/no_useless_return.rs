@@ -221,6 +221,8 @@ impl<'a> CodePathRule<'a> for Checker<'_, 'a> {
         }
     }
 
+    // A loop leads back from segments that start later. They hold no returns yet, so this does not need
+    // `reads_links`.
     fn on_segment_start(&mut self, segment: SegmentId, segments: &Segments) {
         let mut useless_returns = vec![];
         self.collect_useless_returns(
