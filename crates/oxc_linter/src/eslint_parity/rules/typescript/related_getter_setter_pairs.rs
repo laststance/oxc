@@ -10,7 +10,10 @@ use oxc_macros::declare_oxc_lint;
 use oxc_span::GetSpan;
 
 use crate::{
-    AstNode, context::LintContext, eslint_parity::utils::member_names::name_from_member, rule::Rule,
+    AstNode,
+    context::LintContext,
+    eslint_parity::utils::{member_names::name_from_member, type_utils::node_of_parameter},
+    rule::Rule,
 };
 
 #[derive(Debug, Default, Clone)]
@@ -84,8 +87,10 @@ impl Rule for RelatedGetterSetterPairs {
             let Some(parameter) = setter.filter(|_| !is_replaced) else { continue };
             let types = ctx.types();
             let given = types.type_at(*getter);
-            let taken = types.type_at(parameter);
-            if !types.checker().is_type_assignable_to_exported(given, taken) {
+            let parameter = types.ts_node(parameter);
+            let mut checker = types.checker();
+            let taken = checker.get_type_at_location(node_of_parameter(parameter));
+            if !checker.is_type_assignable_to_exported(given, taken) {
                 let span = return_type.type_annotation.without_parenthesized().span();
                 let message = "`get()` type should be assignable to its equivalent `set()` type.";
                 ctx.diagnostic(OxcDiagnostic::warn(message).with_label(span));

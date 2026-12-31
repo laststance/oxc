@@ -221,6 +221,18 @@ pub fn discriminate_any_type(
     worker(program, checker, ty, node, &mut vec![])
 }
 
+/// The node that ESTree has for a parameter: its name, if there is no `...` and no default value.
+///
+/// A rule asks it before it looks up the type. In `rows.map(({ a }) => a)`, the name can be `unknown` where the
+/// whole parameter is `{ a: any }`.
+pub fn node_of_parameter(parameter: P<Node>) -> P<Node> {
+    let declaration = parameter.as_parameter_declaration();
+    if declaration.dot_dot_dot_token().is_some() || parameter.initializer().is_some() {
+        return parameter;
+    }
+    parameter.name().unwrap_or(parameter)
+}
+
 /// The type of the place that a value goes to, for example of a parameter.
 pub fn get_contextual_type(checker: &mut Checker, node: P<Node>) -> Option<P<Type>> {
     let parent = node.parent()?;

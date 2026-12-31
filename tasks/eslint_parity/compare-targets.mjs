@@ -7,7 +7,9 @@
  * Rules that read types only run on a target with a `tsconfig.json`. Both linters read the same
  * folder: with its packages if somebody installed them, and with the same unresolved types if not.
  * `outside` counts files that no `tsconfig.json` includes, which the original refuses. `otherTypes`
- * counts files that use a global which only an assignment in JavaScript declares.
+ * counts files that use a global which only an assignment in JavaScript declares. `askedBefore` and
+ * `unionOrder` count reports of rules with types that differ, although the original agrees if it is asked in
+ * another way, see `findExplained`.
  * With `--folder <path>` it reads that git folder instead of the copies, as `early-errors.mjs` asks.
  *
  * `clean` counts the files in which the original reports nothing, and `clean differ` the ones of them
@@ -63,8 +65,16 @@ function globalsByAssignment(program, ts) {
   });
 }
 
+/** Gives TypeScript 6 the option `stableTypeOrdering`, which names the parts of a union in the order of version 7. */
+function orderTypesAsVersion7(ts) {
+  const { setCompilerOptions } = ts.server.Project.prototype;
+  ts.server.Project.prototype.setCompilerOptions = function (options) {
+    return setCompilerOptions.call(this, options && { ...options, stableTypeOrdering: true });
+  };
+}
+
 /** Lints a share of the files with the original. Runs in a worker thread. */
-async function runOriginalShare({ name, rules, typed, options, files, folder, share, shares }) {
+async function runOriginalShare({ name, rules, typed, options, files, folder, share, shares, isAlone, isStable }) {
   const { Linter } = await import(NEEDS_ESLINT_9.has(name) ? "eslint-9" : "eslint");
   const typescriptParser = await import("@typescript-eslint/parser");
   const { default: ts } = await import("typescript");
@@ -96,9 +106,14 @@ async function runOriginalShare({ name, rules, typed, options, files, folder, sh
     languageOptions: { parser: typescriptParser, parserOptions: { projectService: true, tsconfigRootDir: folder } },
   }] : [])];
   const all = configFor(rules);
-  const linter = new Linter({ cwd: folder });
+  let linter = new Linter({ cwd: folder });
+  if (isStable) orderTypesAsVersion7(ts);
   for (let index = share; index < files.length; index += shares) {
     const text = readTarget(files[index]);
+    if (isAlone) {
+      typescriptParser.clearCaches();
+      linter = new Linter({ cwd: folder });
+    }
     const lint = (config) => linter.verify(text, config, { filename: files[index] });
     const crashed = [];
     let messages;
@@ -138,13 +153,17 @@ async function runOriginalShare({ name, rules, typed, options, files, folder, sh
   }
 }
 
-async function runOriginal({ name, rules, typed }, options, files, folder) {
+/**
+ * @param again.isAlone - Whether to forget all types in front of each file.
+ * @param again.isStable - Whether to name the parts of a union in the order of TypeScript 7.
+ */
+async function runOriginal({ name, rules, typed }, options, files, folder, again = {}) {
   const results = [];
   // Some originals look for files from the folder that ESLint was started in. Workers take it over
   process.chdir(folder);
   const shares = Math.max(1, Math.min(Number(process.env.ESLINT_PARITY_THREADS ?? (typed ? TYPED_SHARES : availableParallelism() / 2)), Math.ceil(files.length / 40)));
   await Promise.all(Array.from({ length: shares }, (_, share) => new Promise((done, fail) => {
-    const worker = new Worker(import.meta.filename, { workerData: { name, rules, typed, options, files, folder, share, shares }, resourceLimits: { maxOldGenerationSizeMb: 8192 } });
+    const worker = new Worker(import.meta.filename, { workerData: { name, rules, typed, options, files, folder, share, shares, ...again }, resourceLimits: { maxOldGenerationSizeMb: 8192 } });
     worker.on("message", (result) => (results[result.index] = result));
     worker.on("error", fail);
     worker.on("exit", done);
@@ -243,6 +262,38 @@ function compareFile(file, folder, want, got) {
   return { missing: subtract(wantedKeys, actualKeys), extra: subtract(actualKeys, wantedKeys) };
 }
 
+/**
+ * Finds the differences that say nothing about a rule, because the original contradicts itself.
+ *
+ * The types of TypeScript 6 depend on what it was asked before. `const { pick = (a) => a } = props` has an `a`
+ * of the type `any` after `no-unsafe-class-instance-assignment` asked about `props`, and the type of `props`
+ * without that. The parts of a union have the order in which TypeScript 6 met them. So this asks the original for
+ * one rule and one file, with nothing before it, and then once more with the order of TypeScript 7.
+ *
+ * `main` calls it for rules with types, and only for files that differ, since each question loads a project.
+ *
+ * @param open - `{ index, missing, extra }` of each file that differs.
+ * @returns The heading in the table for each explained pair of file and rule.
+ */
+async function findExplained(entry, options, batch, folder, got, open) {
+  const explained = new Map();
+  const ruleOf = (key) => key.slice(0, key.indexOf(" "));
+  for (const rule of new Set(open.flatMap(({ missing, extra }) => [...missing, ...extra].map(ruleOf)))) {
+    let left = open.filter(({ missing, extra }) => [...missing, ...extra].some((key) => ruleOf(key) === rule)).map(({ index }) => index);
+    for (const [heading, isStable] of [["askedBefore", false], ["unionOrder", true]]) {
+      if (left.length === 0) break;
+      const again = await runOriginal({ ...entry, rules: [rule] }, options, left.map((index) => batch[index]), folder, { isAlone: true, isStable });
+      left = left.filter((index, position) => {
+        const { missing, extra } = compareFile(batch[index], folder, again[position], { reports: got[index].reports.filter((report) => report.rule === rule) });
+        const isExplained = !again[position].fatal && again[position].crashed.length === 0 && missing.length + extra.length === 0;
+        if (isExplained) explained.set(`${index} ${rule}`, heading);
+        return !isExplained;
+      });
+    }
+  }
+  return explained;
+}
+
 async function main() {
   const { values: only } = parseArgs({ options: { target: { type: "string" }, package: { type: "string" }, rule: { type: "string" }, shard: { type: "string", default: "0/1" }, types: { type: "string" }, options: { type: "string", default: "[]" }, folder: { type: "string" } } });
   const options = JSON.parse(only.options);
@@ -267,7 +318,7 @@ async function main() {
   const outside = mkdtempSync(join(realpathSync(tmpdir()), "eslint-parity-targets-"));
   symlinkSync(join(ROOT, "out/targets"), join(outside, "targets"));
   process.on("exit", () => rmSync(outside, { recursive: true, force: true }));
-  const totals = { files: 0, skipped: 0, reports: 0, outside: 0, otherTypes: 0, onlyOneParses: 0, crashes: 0, differences: 0, clean: 0, "clean differ": 0, reported: 0, "reported differ": 0 };
+  const totals = { files: 0, skipped: 0, reports: 0, outside: 0, otherTypes: 0, askedBefore: 0, unionOrder: 0, onlyOneParses: 0, crashes: 0, differences: 0, clean: 0, "clean differ": 0, reported: 0, "reported differ": 0 };
   const byRule = {};
   for (const [position, { name: target, private: isPrivate, folder = join(outside, "targets", target) }] of targets.entries()) {
     const { files: all, skipped } = filesOf(folder);
@@ -291,6 +342,7 @@ async function main() {
       // An old binary does not know a new rule and then lints nothing, which looks like a parse error
       const refused = got.find(({ config }) => config);
       if (refused) throw new Error(`Oxlint refuses the config of ${name}, build \`eslint_parity_files\` again: ${refused.config}`);
+      const compared = [];
       batch.forEach((file, index) => {
         if (/was not found by the project service/.test(want[index].fatal ?? "")) {
           row.outside++;
@@ -315,7 +367,16 @@ async function main() {
         }
         row.reports += want[index].reports.length;
         row.crashes += want[index].crashed.length;
-        const { missing, extra } = compareFile(file, place, want[index], got[index]);
+        compared.push({ index, ...compareFile(file, place, want[index], got[index]) });
+      });
+      const open = compared.filter(({ missing, extra }) => missing.length + extra.length > 0);
+      const explained = entry.typed && open.length > 0 ? await findExplained(entry, options, batch, place, got, open) : new Map();
+      for (const { index, ...sides } of compared) {
+        const [missing, extra] = [sides.missing, sides.extra].map((keys) => keys.filter((key) => {
+          const heading = explained.get(`${index} ${key.slice(0, key.indexOf(" "))}`);
+          if (heading) row[heading]++;
+          return !heading;
+        }));
         row.differences += missing.length + extra.length;
         if (want[index].crashed.length === 0) {
           const kind = want[index].reports.length === 0 ? "clean" : "reported";
@@ -327,7 +388,7 @@ async function main() {
           byRule[rule] = (byRule[rule] ?? 0) + 1;
         }
         found.push(...missing.map((key) => ({ package: name, missing: key })), ...extra.map((key) => ({ package: name, extra: key })));
-      });
+      }
     }
     writeFileSync(join(ROOT, "out/target-differences", `${target}.json`), JSON.stringify(found, null, 1));
     for (const key of Object.keys(totals)) totals[key] += row[key];
