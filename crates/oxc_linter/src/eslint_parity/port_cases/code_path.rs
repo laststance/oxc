@@ -54,6 +54,18 @@ struct Recorder {
 }
 
 impl Recorder {
+    /// What a walk visits. It leaves out what only every third segment leads to, so that skipping
+    /// shows too.
+    fn walked(&mut self, walk: &SegmentWalk) -> String {
+        let mut visited = vec![];
+        walk.visit(|step| {
+            let name = self.name(step.segment);
+            visited.push(format!("{name}<{}", self.list(&step.prev)));
+            self.names[&step.segment] % 3 == 2
+        });
+        visited.join(" ")
+    }
+
     fn name(&mut self, segment: SegmentId) -> String {
         let next = self.names.len();
         format!("s{}", *self.names.entry(segment).or_insert(next))
@@ -127,12 +139,17 @@ impl<'a> CodePathRule<'a> for Recorder {
             let name = self.name(segment);
             let next = self.list(segments.next(segment));
             let prev = self.list(segments.prev(segment));
-            let _ = writeln!(self.log, " {name} next {next} prev {prev}");
+            let all_prev = self.list(segments.all_prev(segment));
+            let _ = writeln!(self.log, " {name} next {next} prev {prev} all {all_prev}");
             for following in segments.next(segment) {
                 if !queue.contains(following) {
                     queue.push(*following);
                 }
             }
+        }
+        if !self.is_react {
+            let visited = self.walked(&path.walk());
+            let _ = writeln!(self.log, "walk {visited}");
         }
     }
 
@@ -159,13 +176,8 @@ impl<'a> CodePathRule<'a> for Recorder {
     }
 
     fn on_segment_loop(&mut self, walk: &SegmentWalk) {
-        let mut visited: Vec<String> = vec![];
-        walk.visit(|step| {
-            let name = self.name(step.segment);
-            visited.push(format!("{name}<{}", self.list(&step.prev)));
-            false
-        });
-        let _ = writeln!(self.log, "loop {}", visited.join(" "));
+        let visited = self.walked(walk);
+        let _ = writeln!(self.log, "loop {visited}");
     }
 
     fn enter_node(&mut self, node: AstKind<'a>, path: &CurrentPath<'_>) {
