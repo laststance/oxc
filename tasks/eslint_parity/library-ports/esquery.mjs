@@ -47,7 +47,14 @@ export function want({ code, type, selectors }) {
   return found.map((line) => `${line}\n`).join("");
 }
 
-export const seeds = () => [];
+/** Selectors that ask every one of the first `count` items of a list for a value. */
+const eachOf = (list, count, value) => Array.from({ length: count }, (_, at) => `[${list}.${at}.value=${JSON.stringify(value)}]`);
+
+export const seeds = () => [
+  { code: "#!/bin/a\na; // b", type: "module", selectors: ["[comments.0.type=Shebang]", ...eachOf("comments", 2, "/bin/a"), ...eachOf("comments", 2, " b")] },
+  ...["jsx", "tsx"].flatMap((type) => ["&lt;", "<"].map((value) => ({ code: `<a b="&lt;" c='&lt;'>&lt;{d}&lt;</a>;`, type, selectors: eachOf("tokens", 20, value) }))),
+  { code: "&lt;", type: "jsx", selectors: eachOf("tokens", 3, "<") },
+];
 
 /** The types, fields and texts that a program has, so that selectors find something. */
 function vocabulary({ code, type }) {

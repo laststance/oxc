@@ -285,7 +285,7 @@ impl<'j> EsTree<'j> {
         self.nodes = reader.nodes;
         self.set_field(self.root, "tokens", tokens);
         // espree decodes the text between two tags, but not the one of an attribute
-        for token in first + 1..self.nodes.len() {
+        for token in first..self.nodes.len() {
             if !self.is_typescript
                 && self.nodes[token].kind == "JSXText"
                 && !matches!(self.field(token - 1, "value"), Some(Value::String(text)) if text == "=")
