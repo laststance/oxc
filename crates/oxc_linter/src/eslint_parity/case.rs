@@ -893,6 +893,9 @@ fn lint_typed_with(
             std::fs::write(&path, &case.code).expect("the temp folder takes changes");
         }
         let checked = build_config(case).and_then(|(config, plugins)| {
+            // The pass with types reads a `.js` file as JavaScript, whatever parser the original had.
+            // What only TypeScript accepts, such as `let a; let a;`, is a syntax error there
+            let case = &Case { typescript: false, ..case.clone() };
             let (_, found) = lint_syntax(case, &path, config.clone(), plugins)?;
             Ok((config, found))
         });

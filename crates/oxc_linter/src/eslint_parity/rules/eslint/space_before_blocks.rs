@@ -4,7 +4,7 @@ use serde::Deserialize;
 use oxc_ast::AstKind;
 use oxc_diagnostics::OxcDiagnostic;
 use oxc_macros::declare_oxc_lint;
-use oxc_parser::Kind;
+use oxc_parser::{Kind, Token};
 use oxc_span::Span;
 
 use crate::{
@@ -12,7 +12,10 @@ use crate::{
     context::LintContext,
     eslint_parity::{
         SourceCode,
-        utils::{eslint_tokens::is_keyword, scope_manager::ecma_version},
+        utils::{
+            eslint_tokens::{is_keyword, is_keyword_as_name},
+            scope_manager::ecma_version,
+        },
     },
     rule::{DefaultRuleConfig, Rule},
 };
@@ -158,8 +161,7 @@ fn check<'a>(
     let Some(preceding) = source_code.token_before(block.start) else { return };
     // `arrow-spacing`, `keyword-spacing` and `switch-colon-spacing` own these places
     if preceding.kind() == Kind::Arrow
-        || (is_keyword(preceding.kind(), ctx.source_type().is_typescript(), ecma_version(ctx))
-            && !is_function_body)
+        || (!is_function_body && is_keyword_token(preceding, node, source_code, ctx))
         || (preceding.kind() == Kind::Colon
             && matches!(node.kind(), AstKind::BlockStatement(_))
             // Only the colon of a `case` can stand right before a block that is its statement
@@ -181,6 +183,25 @@ fn check<'a>(
             |fixer| fixer.delete_range(gap),
         );
     }
+}
+
+/// Mirrors `astUtils.isKeywordToken` for the token in front of a block.
+fn is_keyword_token<'a>(
+    token: &Token,
+    node: &AstNode<'a>,
+    source_code: &SourceCode<'_>,
+    ctx: &LintContext<'a>,
+) -> bool {
+    let is_member = || {
+        source_code
+            .token_before(token.start())
+            .is_some_and(|it| matches!(it.kind(), Kind::Dot | Kind::QuestionDot))
+    };
+    // Only a name can stand in front of a class body, as in `class A extends a.if {`, or one of these two
+    let is_name = matches!(node.kind(), AstKind::ClassBody(_))
+        && (!matches!(token.kind(), Kind::Class | Kind::This) || is_member());
+    let is_type_keyword = if is_name { is_keyword_as_name } else { is_keyword };
+    is_type_keyword(token.kind(), ctx.source_type().is_typescript(), ecma_version(ctx))
 }
 
 #[test]

@@ -1,7 +1,9 @@
 ---
 source: crates/oxc_linter/src/eslint_parity/tests.rs
 ---
+1:1-1:7 Expected blank line after variable declarations.
 1:1-2:16 Expected blank line after variable declarations.
+1:1-1:7 Expected blank line after variable declarations.
 2:1-2:20 Unexpected blank line after variable declarations.
 1:1-1:21 Expected blank line after variable declarations.
 1:1-1:37 Expected blank line after variable declarations.
@@ -9,6 +11,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 2:1-2:21 Expected blank line after variable declarations.
 1:1-1:21 Unexpected blank line after variable declarations.
 1:1-1:21 Expected blank line after variable declarations.
+1:1-1:7 Expected blank line after variable declarations.
 1:1-1:21 Unexpected blank line after variable declarations.
 1:1-2:16 Expected blank line after variable declarations.
 3:1-3:9 Unexpected blank line after variable declarations.
@@ -22,6 +25,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:1-1:21 Expected blank line after variable declarations.
 1:1-1:21 Unexpected blank line after variable declarations.
 1:1-1:37 Expected blank line after variable declarations.
+2:1-2:7 Expected blank line after variable declarations.
 2:1-2:21 Expected blank line after variable declarations.
 1:1-1:21 Expected blank line after variable declarations.
 2:17-4:18 Unexpected blank line after variable declarations.

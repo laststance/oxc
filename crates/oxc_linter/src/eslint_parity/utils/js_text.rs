@@ -7,11 +7,14 @@ use cow_utils::CowUtils;
 
 use std::{borrow::Cow, cmp::Ordering};
 
+use oxc_allocator::Allocator;
 use oxc_ast::{
     AstKind,
     ast::{JSXText, StringLiteral},
 };
+use oxc_parser::Source;
 use oxc_semantic::Semantic;
+use oxc_span::{SourceType, Span};
 use oxc_str::JSStr;
 use oxc_syntax::xml_entities::XML_ENTITIES;
 use oxc_type_aware::core::stringutil::decode_js_string_rune;
@@ -119,10 +122,44 @@ pub fn jsx_attribute_text<'a>(
     semantic: &Semantic<'_>,
 ) -> Cow<'a, str> {
     let is_typescript = semantic.source_type().is_typescript();
+    let (span, source_text) = (literal.span, semantic.source_text());
     match js_text(literal.value) {
-        Cow::Borrowed(text) => decode_jsx(text, false, is_typescript),
-        Cow::Owned(text) => Cow::Owned(decode_jsx(&text, false, is_typescript).into_owned()),
+        Cow::Borrowed(text) => decode_jsx_attribute(text, span, source_text, is_typescript),
+        Cow::Owned(text) => {
+            Cow::Owned(decode_jsx_attribute(&text, span, source_text, is_typescript).into_owned())
+        }
     }
+}
+
+/// [`jsx_attribute_text`] for the views of the file that hold no Oxc node.
+///
+/// @param `value` - What stands between the quotes.
+/// @param `span` - The string with its quotes.
+pub fn decode_jsx_attribute<'t>(
+    value: &'t str,
+    span: Span,
+    source_text: &str,
+    is_typescript: bool,
+) -> Cow<'t, str> {
+    // TypeScript only looks for such a string right behind the `=`. It reads the one of `a= "\n"` like any
+    // other string of JavaScript, with a line break in it
+    if is_typescript
+        && value.contains('\\')
+        && !source_text[..span.start as usize].ends_with('=')
+        && let Some(text) = string_value(span.source_text(source_text))
+    {
+        return Cow::Owned(decode_jsx(&text, false, true).into_owned());
+    }
+    decode_jsx(value, false, is_typescript)
+}
+
+/// What a string means in JavaScript, given with its quotes.
+fn string_value(raw: &str) -> Option<String> {
+    let allocator = Allocator::default();
+    // A string at the start of a file is a directive
+    let parsed = Source::from_str(raw, SourceType::cjs(), &allocator).parse();
+    let directive = parsed.program.directives.first()?;
+    Some(js_text(directive.expression.value).into_owned())
 }
 
 /// The value of the text between JSX tags.

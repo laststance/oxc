@@ -8,6 +8,8 @@ use oxc_estree::{
 };
 use oxc_span::Span;
 
+use super::comments::skip_trivia;
+
 /// Index of a node in an [`EstreeTree`].
 pub type EstreeId = u32;
 
@@ -76,6 +78,7 @@ impl EstreeTree {
         let is_typescript = program.source_type.is_typescript();
         // ESTree has about as many nodes as Oxc. Growing the lists copies them again and again
         let mut builder = Builder {
+            source_text: program.source_text,
             buffer: CodeBuffer::with_capacity(node_count * 24),
             formatter: CompactFormatter,
             is_typescript,
@@ -266,6 +269,20 @@ impl EstreeTree {
     }
 }
 
+/// Where the name or pattern in front of a default value ends for typescript-estree.
+///
+/// The `?` of `(a? = 1) => a` belongs to it, but Oxc does not say where that one stands. Both ESTree
+/// views call it for such a parameter.
+///
+/// @param end - Where Oxc ends the name or pattern. Behind a type, there is no `?` left.
+pub fn end_of_question_mark(source_text: &str, end: u32) -> u32 {
+    match skip_trivia(&source_text[end as usize..]).strip_prefix('?') {
+        #[expect(clippy::cast_possible_truncation, reason = "files are under 4 GiB")]
+        Some(rest) => (source_text.len() - rest.len()) as u32,
+        None => end,
+    }
+}
+
 #[derive(Debug, Clone, Copy)]
 pub enum Visit {
     Enter(EstreeId),
@@ -273,7 +290,8 @@ pub enum Visit {
 }
 
 /// Collects nodes where the JSON serializer would write braces.
-struct Builder {
+struct Builder<'t> {
+    source_text: &'t str,
     buffer: CodeBuffer,
     formatter: CompactFormatter,
     is_typescript: bool,
@@ -288,7 +306,7 @@ struct Builder {
     open_items: Vec<Value>,
 }
 
-impl Builder {
+impl Builder<'_> {
     fn add<T: ESTree + ?Sized>(&mut self, value: &T) -> Value {
         let start = self.buffer.len();
         self.result = None;
@@ -297,10 +315,10 @@ impl Builder {
     }
 }
 
-impl<'s> Serializer for &'s mut Builder {
+impl<'s, 't> Serializer for &'s mut Builder<'t> {
     type Formatter = CompactFormatter;
-    type StructSerializer = NodeBuilder<'s>;
-    type SequenceSerializer = ListBuilder<'s>;
+    type StructSerializer = NodeBuilder<'s, 't>;
+    type SequenceSerializer = ListBuilder<'s, 't>;
 
     /// The serializers ask it for the parameters of functions. JavaScript gives the same either way.
     fn include_ts_fields(&self) -> bool {
@@ -311,7 +329,7 @@ impl<'s> Serializer for &'s mut Builder {
         false
     }
 
-    fn serialize_struct(self) -> NodeBuilder<'s> {
+    fn serialize_struct(self) -> NodeBuilder<'s, 't> {
         let id = EstreeId::try_from(self.nodes.len()).unwrap_or(EstreeId::MAX);
         self.nodes.push(Node {
             r#type: Part::default(),
@@ -322,7 +340,7 @@ impl<'s> Serializer for &'s mut Builder {
         NodeBuilder { id, first_field: self.open_fields.len(), builder: self }
     }
 
-    fn serialize_sequence(self) -> ListBuilder<'s> {
+    fn serialize_sequence(self) -> ListBuilder<'s, 't> {
         ListBuilder { first_item: self.open_items.len(), builder: self }
     }
 
@@ -337,14 +355,14 @@ impl<'s> Serializer for &'s mut Builder {
     }
 }
 
-struct NodeBuilder<'s> {
+struct NodeBuilder<'s, 't> {
     id: EstreeId,
     /// Where the fields of this node start in `Builder::open_fields`.
     first_field: usize,
-    builder: &'s mut Builder,
+    builder: &'s mut Builder<'t>,
 }
 
-impl StructSerializer for NodeBuilder<'_> {
+impl StructSerializer for NodeBuilder<'_, '_> {
     type Config = ConfigNoFixes;
     type Formatter = CompactFormatter;
 
@@ -372,7 +390,8 @@ impl StructSerializer for NodeBuilder<'_> {
     }
 
     fn end(self) {
-        let Builder { nodes, fields, items, open_fields, buffer, result, .. } = self.builder;
+        let Builder { source_text, nodes, fields, items, open_fields, buffer, result, .. } =
+            self.builder;
         let own = &open_fields[self.first_field..];
         let node = &mut nodes[self.id as usize];
         let r#type = &buffer.as_str()[node.r#type.range()];
@@ -388,10 +407,23 @@ impl StructSerializer for NodeBuilder<'_> {
             return;
         }
         if r#type == "AssignmentPattern" {
-            // typescript-eslint starts `@A() b = c` at `b`
+            let has_decorators = own.iter().any(|(key, value)| {
+                *key == "decorators" && matches!(value, Value::List(part) if part.start < part.end)
+            });
             if let Some((_, Value::Node(left))) = own.iter().find(|(key, _)| *key == "left") {
-                let start = nodes[*left as usize].span.start;
-                nodes[self.id as usize].span.start = start;
+                let left = &mut nodes[*left as usize];
+                let is_optional = fields[left.fields.range()].iter().any(|(key, value)| {
+                    let Value::Primitive(value) = value else { return false };
+                    *key == "optional" && &buffer.as_str()[value.range()] == "true"
+                });
+                if is_optional {
+                    left.span.end = end_of_question_mark(source_text, left.span.end);
+                }
+                // typescript-eslint starts `@A() b = c` at `b`, and `[(a) = b] = c` at the `(`
+                if has_decorators {
+                    let start = left.span.start;
+                    nodes[self.id as usize].span.start = start;
+                }
             }
         }
         let node = &mut nodes[self.id as usize];
@@ -423,13 +455,13 @@ impl StructSerializer for NodeBuilder<'_> {
     }
 }
 
-struct ListBuilder<'s> {
+struct ListBuilder<'s, 't> {
     /// Where the items of this list start in `Builder::open_items`.
     first_item: usize,
-    builder: &'s mut Builder,
+    builder: &'s mut Builder<'t>,
 }
 
-impl SequenceSerializer for ListBuilder<'_> {
+impl SequenceSerializer for ListBuilder<'_, '_> {
     fn serialize_element<T: ESTree + ?Sized>(&mut self, value: &T) {
         let value = self.builder.add(value);
         self.builder.open_items.push(value);

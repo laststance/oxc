@@ -6,10 +6,12 @@
 mod engine;
 mod node_map;
 mod services;
+mod syntax;
 
 pub use engine::{ConfigError, Request, Visitor, run};
 pub use node_map::start_of;
 pub use services::TypeServices;
+pub use syntax::{SyntaxError, first_syntax_error};
 
 pub use tsrs_ast as ast;
 pub use tsrs_checker as checker;

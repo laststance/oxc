@@ -18,6 +18,8 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:12-1:25 Constraining the generic type `T` to `any` does nothing and is unnecessary.
 1:46-1:67 Constraining the generic type `T` to `unknown` does nothing and is unnecessary.
 1:15-1:32 Constraining the generic type `T` to `unknown` does nothing and is unnecessary.
+1:27-1:40 Constraining the generic type `U` to `any` does nothing and is unnecessary.
+2:15-2:28 Constraining the generic type `T` to `any` does nothing and is unnecessary.
 3:10-3:27 Constraining the generic type `T` to `unknown` does nothing and is unnecessary.
 1:15-1:28 Constraining the generic type `T` to `any` does nothing and is unnecessary.
 3:10-3:27 Constraining the generic type `T` to `unknown` does nothing and is unnecessary.

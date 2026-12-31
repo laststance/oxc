@@ -1395,8 +1395,18 @@ fn validate_dependencies(
     }
 
     // Add detail items for extra deps
-    for dep in &filtered_extra {
+    for (index, dep) in filtered_extra.iter().enumerate() {
         match &dep.root {
+            // The published compiler gives a global in the list of an effect no place. Its plugin leaves
+            // out such a detail, and the whole error if the first detail is one
+            ManualMemoDependencyRoot::Global { .. }
+                if follow_published_compiler && dep.span.is_none() =>
+            {
+                if index == 0 && filtered_missing.is_empty() {
+                    diagnostic.labels.clear();
+                    return Ok(Some(diagnostic));
+                }
+            }
             ManualMemoDependencyRoot::Global { .. } => {
                 let dep_str = print_manual_memo_dependency(dep, identifiers);
                 diagnostic.labels.extend(dep.span.or(manual_memo_span).map(|s| {

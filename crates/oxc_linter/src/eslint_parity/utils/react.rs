@@ -30,9 +30,10 @@ use oxc_str::CompactStr;
 use oxc_syntax::number::ToJsString;
 
 use super::{
+    comments::skip_trivia,
     estree_tree::{EstreeId, EstreeTree, Value},
     import_doc::doctrine_tags,
-    js_text::{decode_jsx, from_units, units},
+    js_text::{decode_jsx_attribute, from_units, units},
     react_prop_types::{self, DefaultProps, PropTypes, UsedProp},
     scope_manager::{
         Definition, DefinitionKind, ScopeIndex, ScopeKind, ScopeManager, VariableIndex,
@@ -860,7 +861,10 @@ impl<'c, 'a> Node<'c, 'a> {
             Ok(Json::String(value))
                 if self.parent().is_some_and(|parent| parent.is(Kind::JSXAttribute)) =>
             {
-                JsValue::String(decode_jsx(&value, false, self.file.is_typescript).into())
+                let file = self.file;
+                let span = tree.span(self.id);
+                let text = decode_jsx_attribute(&value, span, file.source, file.is_typescript);
+                JsValue::String(text.into())
             }
             Ok(Json::String(value)) => JsValue::String(value.into()),
             // `1e999` is no valid JSON for this parser
@@ -1075,21 +1079,6 @@ fn last_return<'c, 'a>(
         }
     }
     None
-}
-
-/// Text behind the spaces and comments at its start.
-fn skip_trivia(text: &str) -> &str {
-    let mut text = text.trim_start_matches(is_whitespace);
-    loop {
-        let rest = if let Some(comment) = text.strip_prefix("/*") {
-            comment.split_once("*/").map_or("", |(_, rest)| rest)
-        } else if let Some(comment) = text.strip_prefix("//") {
-            comment.find(is_line_break).map_or("", |end| &comment[end..])
-        } else {
-            return text;
-        };
-        text = rest.trim_start_matches(is_whitespace);
-    }
 }
 
 /// A component as the plugin stores it.

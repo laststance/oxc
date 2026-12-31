@@ -58,16 +58,17 @@ function typedProjectOf(testCase) {
 }
 
 /** Picks a file name that makes Oxc parse the code the way the original's parser did. */
-function pathFor({ filename, language, code, expected, project, cwd }) {
+function pathFor({ filename, language, expected, project, cwd }) {
   if (project) return relative(language.parserOptions.tsconfigRootDir, resolve(cwd, filename));
   if (filename) return filename;
   // A project lists these two files. `lint-original.mjs` picks between them the same way.
   if (language.typed) return language.jsx ? "react.tsx" : "file.ts";
-  // `expected.typescript` marks a test that names another parser but holds TypeScript
-  const typescript = /typescript/.test(language.parser ?? "") || expected?.typescript;
-  // A `.ts` file is a module by default in ESLint. `toRunnerCase` makes Oxc read these as TypeScript.
-  if (typescript && !["script", "commonjs"].includes(language.sourceType)) {
-    return language.jsx || /<\/|\/>/.test(code) ? "react.tsx" : "file.ts";
+  const namesTypescript = /typescript/.test(language.parser ?? "");
+  // `expected.typescript` marks a test that names another parser but holds TypeScript. The original then
+  // read it once more, with JSX. A `.ts` file is a module by default in ESLint. `toRunnerCase` makes Oxc
+  // read these as TypeScript.
+  if ((namesTypescript || expected?.typescript) && !["script", "commonjs"].includes(language.sourceType)) {
+    return language.jsx || !namesTypescript ? "react.tsx" : "file.ts";
   }
   // ESLint puts a function scope around CommonJS files, and none around scripts
   if (language.sourceType === "commonjs" || (language.globalReturn && language.sourceType !== "module")) return "test.cjs";

@@ -734,8 +734,9 @@ fn environment_global(name: &str, ctx: &LintContext) -> Option<GlobalValue> {
             return Some(GlobalValue::Readonly);
         }
     }
-    // A script with `globalReturn` runs as CommonJS too, but it does not get these names
-    if ctx.source_type().is_commonjs() && !has_global_return(ctx) {
+    // A script with `globalReturn` runs as CommonJS too, but it does not get these names. Nor does a
+    // `.cts` file, which ESLint reads as a module
+    if ctx.source_type().is_commonjs() && !is_module(ctx) && !has_global_return(ctx) {
         match name {
             "exports" => return Some(GlobalValue::Writable),
             "global" | "module" | "require" => return Some(GlobalValue::Readonly),

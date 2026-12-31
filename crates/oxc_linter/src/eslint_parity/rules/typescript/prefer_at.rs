@@ -2,6 +2,7 @@ use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
 use oxc_ast::{AstKind, ast::*};
+use oxc_ast_visit::{Visit, walk};
 use oxc_diagnostics::OxcDiagnostic;
 use oxc_macros::declare_oxc_lint;
 use oxc_parser::{Kind, Token};
@@ -203,10 +204,11 @@ fn is_same_value<'a>(a: &'a Expression<'a>, b: &'a Expression<'a>, ctx: &LintCon
     let comparable = |expression: &'a Expression<'a>| {
         let tokens = source.tokens_in(expression.span());
         let mut values = Vec::with_capacity(tokens.len());
+        let mut non_null = NonNullMarks::default();
+        non_null.visit_expression(expression);
         for (index, token) in tokens.iter().enumerate() {
             match token.kind() {
-                // `a!` ends behind an operand, and `!a` starts in front of one
-                Kind::Bang if index > 0 && ends_operand(tokens[index - 1].kind()) => {}
+                Kind::Bang if non_null.0.contains(&token.start()) => {}
                 Kind::QuestionDot => {
                     let next = tokens.get(index + 1).map(Token::kind);
                     if !matches!(next, Some(Kind::LBrack | Kind::LParen)) {
@@ -221,24 +223,17 @@ fn is_same_value<'a>(a: &'a Expression<'a>, b: &'a Expression<'a>, ctx: &LintCon
     comparable(a) == comparable(b)
 }
 
-fn ends_operand(kind: Kind) -> bool {
-    matches!(kind, Kind::RParen | Kind::RBrack | Kind::RCurly | Kind::Bang)
-        || kind.is_identifier_name()
-            && !matches!(
-                kind,
-                Kind::Typeof
-                    | Kind::Void
-                    | Kind::Await
-                    | Kind::Delete
-                    | Kind::In
-                    | Kind::Instanceof
-                    | Kind::Return
-            )
-        || kind.is_literal()
-        || matches!(
-            kind,
-            Kind::PrivateIdentifier | Kind::TemplateTail | Kind::NoSubstitutionTemplate | Kind::Str
-        )
+/// Where the `!` of each `a!` in an expression stands. The one of `!a` is another operator.
+///
+/// [`is_same_value`] asks it, because `a!` and `a` count as the same value.
+#[derive(Default)]
+struct NonNullMarks(Vec<u32>);
+
+impl<'a> Visit<'a> for NonNullMarks {
+    fn visit_ts_non_null_expression(&mut self, it: &TSNonNullExpression<'a>) {
+        self.0.push(it.span.end - 1);
+        walk::walk_ts_non_null_expression(self, it);
+    }
 }
 
 /// Whether `-offset` means the same to `.at()`. `.at(-0)` gives the first element.
