@@ -1,6 +1,10 @@
 ---
 source: crates/oxc_linter/src/eslint_parity/tests.rs
 ---
+1:21-1:23 1n is overridden by bigint in this union type.
+1:43-1:46 "a" is overridden by string in this union type.
+1:66-1:70 16 is overridden by number in this union type.
+1:90-1:94 true is overridden by boolean in this union type.
 1:10-1:23 template literal type is overridden by string in this union type.
 3:10-3:11 "a" is overridden by string in this union type.
 5:10-5:34 '{ a: Shared; b: number; }' is overridden by other types in this intersection type.
@@ -17,6 +21,8 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 5:10-5:23 '{ a: Shared; }' is overridden by other types in this union type.
 1:10-1:13 'any' overrides all other types in this union type.
 3:21-3:22 '[] | [string]' is overridden by other types in this union type.
+1:29-1:30 "\ud83d" is overridden by string in this union type.
+1:50-1:58 "﷐" is overridden by string in this union type.
 3:11-3:16 2 | 0 | 1 is overridden by number in this union type.
 3:14-3:20 bigint is overridden by the 0n in this intersection type.
 1:11-1:16 0 | 0 is overridden by number in this union type.
@@ -52,6 +58,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:11-1:26 2 | 3 is overridden by number in this union type.
 3:10-3:11 "a" is overridden by string in this union type.
 1:32-1:49 '[string | number]' is overridden by other types in this union type.
+1:10-1:20 '{ a: "x"; }' is overridden by other types in this union type.
 1:11-1:22 0 | 0 | 1 is overridden by number in this union type.
 1:42-1:44 '[]' is overridden by other types in this union type.
 4:10-4:19 '{ x: U1; }' is overridden by other types in this union type.
@@ -60,6 +67,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:33-1:58 '{ [key: string]: number; }' is overridden by other types in this intersection type.
 1:21-1:34 '{ a: number; }' is overridden by other types in this intersection type.
 1:10-1:13 'any' overrides all other types in this intersection type.
+1:10-1:90 '{ a: { a: { a: { a: { a: { a: { a: { a: { a: { a: { a: "x"; }; }; }; }; }; }; }; }; }; }; }' is overridden by other types in this union type.
 4:21-4:22 '[]' is overridden by other types in this union type.
 7:10-7:11 "a" is overridden by string in this union type.
 1:10-1:19 '{ a?: 1 | undefined; }' is overridden by other types in this union type.
@@ -74,24 +82,47 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 3:14-3:21 boolean is overridden by the false in this intersection type.
 1:15-1:21 bigint is overridden by the 0n in this intersection type.
 1:11-1:19 '{ a: 1; }' is overridden by other types in this union type.
+1:8-1:13 'never' is overridden by other types in this union type.
+1:21-1:27 bigint is overridden by the 1n in this intersection type.
+1:49-1:55 string is overridden by the "a" in this intersection type.
+1:70-1:76 number is overridden by the 1 in this intersection type.
+1:95-1:102 boolean is overridden by the false in this intersection type.
+1:113-1:118 'never' overrides all other types in this intersection type.
+1:138-1:145 'unknown' is overridden by other types in this intersection type.
 3:21-3:22 "a" is overridden by string in this union type.
 3:14-3:19 false is overridden by boolean in this union type.
 1:21-1:42 '[string, ...string[]]' is overridden by other types in this union type.
 1:26-1:28 '[]' is overridden by other types in this union type.
+3:10-3:18 '{ p: A; }' is overridden by other types in this union type.
+1:23-1:36 '{ a: string; }' is overridden by other types in this intersection type.
 1:22-1:54 '[]' is overridden by other types in this union type.
 1:20-1:27 '[any[]]' is overridden by other types in this union type.
 1:30-1:47 'readonly [string]' is overridden by other types in this union type.
 9:10-9:19 '{ p: AB; }' is overridden by other types in this union type.
 1:11-1:16 0 | 1 is overridden by number in this union type.
 1:15-1:21 string is overridden by the "" in this intersection type.
+1:11-1:40 '{ a: "x"; b: 1; } & { a: "x"; }' is overridden by other types in this union type.
 1:37-1:45 '{ a: 1; }' is overridden by other types in this union type.
 1:10-1:15 'never' is overridden by other types in this union type.
 1:19-1:22 'any' overrides all other types in this union type.
 3:14-3:17 'any' overrides all other types in this union type.
 1:11-1:30 '{ a: 1; } & { b: 1; }' is overridden by other types in this union type.
 1:22-1:30 '[string]' is overridden by other types in this union type.
+1:10-1:18 "\ud83d" is overridden by string in this union type.
+1:39-1:62 string is overridden by the "\ud83d" | "a\u0000\n\"" in this intersection type.
 1:10-1:13 -1n is overridden by bigint in this union type.
 1:10-1:18 'string[]' is overridden by other types in this intersection type.
+1:10-1:15 16n is overridden by bigint in this union type.
+1:18-1:22 10n is overridden by bigint in this union type.
+1:25-1:27 0n is overridden by bigint in this union type.
+1:30-1:33 0n is overridden by bigint in this union type.
+1:53-1:56 1 is overridden by number in this union type.
+1:59-1:62 7 is overridden by number in this union type.
+1:65-1:67 0.5 is overridden by number in this union type.
+1:70-1:75 Infinity is overridden by number in this union type.
+1:78-1:84 -Infinity is overridden by number in this union type.
+1:87-1:91 1e+21 is overridden by number in this union type.
+1:94-1:98 1e-7 is overridden by number in this union type.
 1:10-1:18 'string[]' is overridden by other types in this intersection type.
 1:10-1:18 '{ a: 1; }' is overridden by other types in this union type.
 1:20-1:25 0 | 1 is overridden by number in this union type.
@@ -99,6 +130,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:19-1:24 'never' is overridden by other types in this union type.
 1:22-1:33 '[]' is overridden by other types in this union type.
 4:21-4:29 '{ a: 1; }' is overridden by other types in this union type.
+1:21-1:28 'unknown' is overridden by other types in this intersection type.
 1:19-1:26 'unknown' overrides all other types in this union type.
 3:10-3:11 "a" is overridden by string in this union type.
 1:16-1:22 bigint is overridden by the -1n in this intersection type.
@@ -109,6 +141,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:19-1:22 'any' overrides all other types in this intersection type.
 1:10-1:17 'unknown' overrides all other types in this union type.
 1:15-1:23 '{ a: 1; }' is overridden by other types in this union type.
+1:11-1:20 string is overridden by the "a" | "a" in this intersection type.
 1:10-1:12 0n is overridden by bigint in this union type.
 1:21-1:29 '[string]' is overridden by other types in this union type.
 3:10-3:11 string is overridden by the "a" | "b" in this intersection type.
@@ -117,6 +150,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 5:19-5:32 '{ a: number; }' is overridden by other types in this intersection type.
 5:10-5:23 '{ p: Box<1>; }' is overridden by other types in this union type.
 1:10-1:21 template literal type is overridden by string in this union type.
+1:21-1:26 'never' overrides all other types in this intersection type.
 1:21-1:23 '[]' is overridden by other types in this union type.
 1:10-1:12 "" is overridden by string in this union type.
 3:10-3:30 '{ id: UserId; a: 1; }' is overridden by other types in this union type.

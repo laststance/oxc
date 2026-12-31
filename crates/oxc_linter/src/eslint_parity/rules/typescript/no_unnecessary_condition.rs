@@ -17,6 +17,7 @@ use crate::{
     context::LintContext,
     eslint_parity::utils::{
         estree_nodes::chain_element_kind,
+        js_text::from_typescript,
         static_value::{self, Value, static_node_value},
         ts_api_utils::{
             call_signatures, construct_signatures, get_call_signatures_of_type,
@@ -220,9 +221,7 @@ impl NoUnnecessaryCondition {
                 conditions.check_array_predicate(it);
                 conditions.check_optional_chain(node, "");
             }
-            AstKind::StaticMemberExpression(_) | AstKind::PrivateFieldExpression(_) => {
-                conditions.check_optional_chain(node, ".");
-            }
+            AstKind::StaticMemberExpression(_) => conditions.check_optional_chain(node, "."),
             AstKind::ComputedMemberExpression(_) => conditions.check_optional_chain(node, ""),
             _ => {}
         }
@@ -264,11 +263,11 @@ fn inner_link(node: AstKind<'_>) -> Option<AstKind<'_>> {
     }))
 }
 
+/// Whether the node has `?.` of its own. TypeScript does not allow `a?.#b`.
 fn is_optional(node: AstKind<'_>) -> bool {
     match node {
         AstKind::StaticMemberExpression(it) => it.optional,
         AstKind::ComputedMemberExpression(it) => it.optional,
-        AstKind::PrivateFieldExpression(it) => it.optional,
         AstKind::CallExpression(it) => it.optional,
         _ => false,
     }
@@ -342,7 +341,7 @@ fn to_static_value(checker: &Checker, ty: P<Type>) -> Option<Value> {
         return None;
     }
     Some(match ty.as_literal_type().value()? {
-        LiteralValue::String(text) => Value::String(text.to_string()),
+        LiteralValue::String(text) => Value::String(from_typescript(text).into_owned()),
         LiteralValue::Number(number) => Value::Number(number.0),
         LiteralValue::Boolean(value) => Value::Boolean(value),
         LiteralValue::BigInt(it) => Value::BigInt(match (it.base10_value, it.negative) {
@@ -847,8 +846,7 @@ impl<'a> Conditions<'_, 'a> {
                         values.iter().any(|other| !other.is_strictly_equal(value))
                     })
             }
-            _ if inner_link(source).is_some() => self.is_read_from_asserted_any(source),
-            _ => false,
+            _ => self.is_read_from_asserted_any(source),
         })
     }
 

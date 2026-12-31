@@ -12,11 +12,56 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 3:14-3:29 Unnecessary conditional, the types have no overlap.
 8:5-8:12 Unnecessary conditional, comparison is always true, since `Foo.a === 1` is true.
 4:11-4:30 Unnecessary `?? undefined`, the left-hand side is already `undefined` whenever the right-hand side would be used.
+1:141-1:150 Unnecessary `?? null`, the left-hand side is already `null` whenever the right-hand side would be used.
+1:152-1:161 Unnecessary `?? null`, the left-hand side is already `null` whenever the right-hand side would be used.
+1:163-1:182 Unnecessary `?? null`, the left-hand side is already `null` whenever the right-hand side would be used.
 5:13-5:14 Unnecessary conditional, expression can never have the type being checked by the type guard.
 3:8-3:13 Unnecessary conditional, value is always falsy.
 4:12-4:14 Unnecessary conditional, value is always falsy.
 4:12-4:14 Unnecessary conditional, value is always truthy.
 3:5-3:17 Unnecessary conditional, value is always falsy.
+3:5-3:14 Unnecessary conditional, comparison is always true, since `1n === 1n` is true.
+5:5-5:14 Unnecessary conditional, comparison is always false, since `1n === 2n` is false.
+7:5-7:14 Unnecessary conditional, comparison is always false, since `1n !== 1n` is false.
+9:5-9:13 Unnecessary conditional, comparison is always true, since `1n == true` is true.
+11:5-11:13 Unnecessary conditional, comparison is always true, since `0n == false` is true.
+13:5-13:13 Unnecessary conditional, comparison is always false, since `1n == null` is false.
+15:5-15:13 Unnecessary conditional, comparison is always false, since `0n == null` is false.
+17:5-17:13 Unnecessary conditional, comparison is always true, since `0n >= null` is true.
+19:5-19:12 Unnecessary conditional, comparison is always false, since `0n < null` is false.
+21:5-21:12 Unnecessary conditional, comparison is always true, since `1n > null` is true.
+23:5-23:14 Unnecessary conditional, comparison is always true, since `1 < 2n` is true.
+25:5-25:14 Unnecessary conditional, comparison is always false, since `2 < 1n` is false.
+27:5-27:15 Unnecessary conditional, comparison is always true, since `1 == 1n` is true.
+29:5-29:14 Unnecessary conditional, comparison is always true, since `1.5 > 1n` is true.
+31:5-31:14 Unnecessary conditional, comparison is always true, since `1n < 1.5` is true.
+33:5-33:14 Unnecessary conditional, comparison is always true, since `-1n > -1.5` is true.
+35:5-35:15 Unnecessary conditional, comparison is always true, since `1n == "1"` is true.
+37:5-37:15 Unnecessary conditional, comparison is always true, since `16n == "0x10"` is true.
+39:5-39:15 Unnecessary conditional, comparison is always true, since `2n == "0b10"` is true.
+41:5-41:15 Unnecessary conditional, comparison is always true, since `8n == "0o10"` is true.
+43:5-43:15 Unnecessary conditional, comparison is always false, since `10n == "1_0"` is false.
+45:5-45:15 Unnecessary conditional, comparison is always true, since `1n == "+1"` is true.
+47:5-47:15 Unnecessary conditional, comparison is always true, since `1n == " 1 "` is true.
+49:5-49:15 Unnecessary conditional, comparison is always false, since `1n == "a"` is false.
+51:5-51:14 Unnecessary conditional, comparison is always false, since `1n < "a"` is false.
+53:5-53:15 Unnecessary conditional, comparison is always true, since `0n == ""` is true.
+55:5-55:15 Unnecessary conditional, comparison is always false, since `-16n == "-0x10"` is false.
+57:5-57:14 Unnecessary conditional, comparison is always true, since `true < 2n` is true.
+59:5-59:14 Unnecessary conditional, comparison is always true, since `null < 1n` is true.
+61:5-61:14 Unnecessary conditional, comparison is always false, since `undefined < 1n` is false.
+63:5-63:14 Unnecessary conditional, comparison is always false, since `1n < undefined` is false.
+65:5-65:15 Unnecessary conditional, comparison is always false, since `undefined == 1n` is false.
+67:5-67:15 Unnecessary conditional, comparison is always true, since `1n != undefined` is true.
+69:5-69:16 Unnecessary conditional, comparison is always false, since `1n === 1` is false.
+71:5-71:16 Unnecessary conditional, comparison is always true, since `1n !== 1` is true.
+73:5-73:15 Unnecessary conditional, comparison is always true, since `"1" == 1n` is true.
+75:5-75:14 Unnecessary conditional, comparison is always true, since `10n > "9"` is true.
+77:5-77:15 Unnecessary conditional, comparison is always true, since `1n <= 1n` is true.
+79:5-79:15 Unnecessary conditional, comparison is always false, since `1n >= 2n` is false.
+81:5-81:15 Unnecessary conditional, comparison is always false, since `1n == "1n"` is false.
+83:5-83:15 Unnecessary conditional, comparison is always false, since `1n == "1.0"` is false.
+85:5-85:15 Unnecessary conditional, comparison is always false, since `1n == "1e0"` is false.
 4:11-4:37 Unnecessary `&& true`, the left-hand side is already `true` whenever the right-hand side would be used.
 3:1-3:4 Unnecessary conditional, value is always falsy.
 4:8-4:12 Unnecessary conditional, value is always truthy.
@@ -30,6 +75,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 3:10-3:24 Unnecessary `?? undefined`, the left-hand side is already `undefined` whenever the right-hand side would be used.
 4:12-4:16 Unnecessary conditional, value is always truthy.
 3:14-3:29 Unnecessary conditional, the types have no overlap.
+1:35-1:48 Unnecessary `&& '\ud83d'`, the left-hand side is already `'\ud83d'` whenever the right-hand side would be used.
 3:11-3:12 Unnecessary conditional, value is always falsy.
 3:10-3:11 Unnecessary conditional, left-hand side of `??` operator is always `null` or `undefined`.
 3:14-3:29 Unnecessary conditional, the types have no overlap.
@@ -119,6 +165,48 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 7:12-7:14 Unnecessary conditional, value is always truthy.
 4:12-4:14 Unnecessary conditional, value is always falsy.
 5:11-5:12 Unnecessary conditional, expression can never have the type being checked by the type guard.
+2:5-2:14 Unnecessary conditional, comparison is always true, since `1n === 1n` is true.
+3:5-3:14 Unnecessary conditional, comparison is always false, since `1n === 2n` is false.
+4:5-4:14 Unnecessary conditional, comparison is always false, since `1n !== 1n` is false.
+5:5-5:15 Unnecessary conditional, comparison is always true, since `1n == true` is true.
+6:5-6:16 Unnecessary conditional, comparison is always true, since `0n == false` is true.
+7:5-7:13 Unnecessary conditional, comparison is always false, since `1n == null` is false.
+8:5-8:13 Unnecessary conditional, comparison is always false, since `0n == null` is false.
+9:5-9:13 Unnecessary conditional, comparison is always true, since `0n >= null` is true.
+10:5-10:12 Unnecessary conditional, comparison is always false, since `0n < null` is false.
+11:5-11:12 Unnecessary conditional, comparison is always true, since `1n > null` is true.
+18:5-18:11 Unnecessary conditional, comparison is always true, since `1 < 2n` is true.
+19:5-19:11 Unnecessary conditional, comparison is always false, since `2 < 1n` is false.
+20:5-20:12 Unnecessary conditional, comparison is always true, since `1 == 1n` is true.
+21:5-21:13 Unnecessary conditional, comparison is always true, since `1.5 > 1n` is true.
+22:5-22:13 Unnecessary conditional, comparison is always true, since `1n < 1.5` is true.
+23:5-23:15 Unnecessary conditional, comparison is always true, since `-1n > -1.5` is true.
+24:5-24:14 Unnecessary conditional, comparison is always true, since `1n == "1"` is true.
+25:5-25:18 Unnecessary conditional, comparison is always true, since `16n == "0x10"` is true.
+26:5-26:17 Unnecessary conditional, comparison is always true, since `2n == "0b10"` is true.
+27:5-27:17 Unnecessary conditional, comparison is always true, since `8n == "0o10"` is true.
+28:5-28:17 Unnecessary conditional, comparison is always false, since `10n == "1_0"` is false.
+29:5-29:15 Unnecessary conditional, comparison is always true, since `1n == "+1"` is true.
+30:5-30:16 Unnecessary conditional, comparison is always true, since `1n == " 1 "` is true.
+31:5-31:14 Unnecessary conditional, comparison is always false, since `1n == "a"` is false.
+32:5-32:13 Unnecessary conditional, comparison is always false, since `1n < "a"` is false.
+33:5-33:13 Unnecessary conditional, comparison is always true, since `0n == ""` is true.
+34:5-34:20 Unnecessary conditional, comparison is always false, since `-16n == "-0x10"` is false.
+35:5-35:14 Unnecessary conditional, comparison is always true, since `true < 2n` is true.
+36:5-36:12 Unnecessary conditional, comparison is always true, since `null < 1n` is true.
+37:5-37:11 Unnecessary conditional, comparison is always false, since `undefined < 1n` is false.
+38:5-38:11 Unnecessary conditional, comparison is always false, since `1n < undefined` is false.
+39:5-39:12 Unnecessary conditional, comparison is always false, since `undefined == 1n` is false.
+40:5-40:12 Unnecessary conditional, comparison is always true, since `1n != undefined` is true.
+41:5-41:13 Unnecessary conditional, comparison is always false, since `1n === 1` is false.
+42:5-42:13 Unnecessary conditional, comparison is always true, since `1n !== 1` is true.
+43:5-43:14 Unnecessary conditional, comparison is always true, since `"1" == 1n` is true.
+44:5-44:14 Unnecessary conditional, comparison is always true, since `10n > "9"` is true.
+45:5-45:13 Unnecessary conditional, comparison is always true, since `1n <= 1n` is true.
+46:5-46:13 Unnecessary conditional, comparison is always false, since `1n >= 2n` is false.
+49:5-49:15 Unnecessary conditional, comparison is always false, since `1n == "1n"` is false.
+50:5-50:16 Unnecessary conditional, comparison is always false, since `1n == "1.0"` is false.
+51:5-51:16 Unnecessary conditional, comparison is always false, since `1n == "1e0"` is false.
 3:5-3:12 Unnecessary conditional, comparison is always false, since `1 === 0` is false.
 4:12-4:14 Unnecessary conditional, value is always truthy.
 4:14-4:28 Unnecessary conditional, comparison is always true, since `null == undefined` is true.
@@ -197,6 +285,14 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 4:19-4:20 Unnecessary conditional, expression can never have the type being checked by the type guard.
 5:11-5:13 Unnecessary optional chain on a non-nullish value.
 3:10-3:15 Unnecessary conditional, value is always falsy.
+3:25-3:27 Unnecessary optional chain on a non-nullish value.
+5:22-5:24 Unnecessary optional chain on a non-nullish value.
+7:14-7:16 Unnecessary optional chain on a non-nullish value.
+8:24-8:26 Unnecessary optional chain on a non-nullish value.
+9:17-9:19 Unnecessary optional chain on a non-nullish value.
+10:8-10:10 Unnecessary optional chain on a non-nullish value.
+11:15-11:17 Unnecessary optional chain on a non-nullish value.
+12:2-12:23 Unnecessary conditional, expected left-hand side of `??` operator to be possibly null or undefined.
 3:11-3:20 Unnecessary `?? null`, the left-hand side is already `null` whenever the right-hand side would be used.
 8:5-8:16 Unnecessary conditional, comparison is always true, since `Foo.a === Foo.a` is true.
 3:11-3:18 Unnecessary `|| ```, the left-hand side is already ```` whenever the right-hand side would be used.
@@ -215,6 +311,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 4:14-4:18 Unnecessary conditional, value is always truthy.
 4:12-4:14 Unnecessary conditional, value is always falsy.
 3:11-3:20 Unnecessary `|| null`, the left-hand side is already `null` whenever the right-hand side would be used.
+1:64-1:84 Unnecessary `|| undefined`, the left-hand side is already `undefined` whenever the right-hand side would be used.
 3:15-3:25 Unnecessary conditional, the types have no overlap.
 21:4-21:6 Unnecessary optional chain on a non-nullish value.
 21:7-21:9 Unnecessary optional chain on a non-nullish value.
@@ -232,6 +329,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 3:1-3:4 Unnecessary conditional, value is always truthy.
 3:12-3:14 Unnecessary optional chain on a non-nullish value.
 3:15-3:17 Unnecessary optional chain on a non-nullish value.
+1:94-1:98 Unnecessary conditional, expected left-hand side of `??` operator to be possibly null or undefined.
 3:9-3:11 Unnecessary optional chain on a non-nullish value.
 3:1-3:4 Unnecessary conditional, expected left-hand side of `??` operator to be possibly null or undefined.
 3:8-3:10 Unnecessary conditional, value is always truthy.
@@ -331,5 +429,13 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 3:14-3:29 Unnecessary conditional, the types have no overlap.
 4:15-4:19 Unnecessary conditional, value is always truthy.
 3:10-3:18 Unnecessary conditional, expected left-hand side of `??` operator to be possibly null or undefined.
+1:59-1:101 This callback should return a conditional, but return is always truthy.
+1:130-1:131 Unnecessary conditional, value is always truthy.
+1:148-1:165 This callback should return a conditional, but return is always falsy.
+1:179-1:188 This callback should return a conditional, but return is always falsy.
+1:208-1:209 Unnecessary conditional, value is always truthy.
 2:1-2:15 Unnecessary conditional, comparison is always false, since `true === false` is false.
+16:5-16:7 Unnecessary conditional, value is always truthy.
+17:5-17:11 Unnecessary conditional, value is always truthy.
+17:7-17:9 Unnecessary optional chain on a non-nullish value.
 4:8-4:12 Unnecessary conditional, value is always truthy.

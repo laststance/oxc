@@ -1,3 +1,4 @@
+use bitflags::bitflags;
 use cow_utils::CowUtils;
 use rustc_hash::FxHashSet;
 use schemars::JsonSchema;
@@ -174,24 +175,33 @@ impl Rule for StrictBooleanExpressions {
     }
 }
 
-/// The kinds of values that the parts of a type stand for, as a set of bits.
-type Variants = u16;
-const ANY: Variants = 1;
-const BOOLEAN: Variants = 1 << 1;
-const ENUM: Variants = 1 << 2;
-const NEVER: Variants = 1 << 3;
-const NULLISH: Variants = 1 << 4;
-const NUMBER: Variants = 1 << 5;
-const OBJECT: Variants = 1 << 6;
-const STRING: Variants = 1 << 7;
-const TRUTHY_BOOLEAN: Variants = 1 << 8;
-const TRUTHY_NUMBER: Variants = 1 << 9;
-const TRUTHY_STRING: Variants = 1 << 10;
-const NULLISH_BOOLEAN: Variants = NULLISH | BOOLEAN;
-const NULLISH_STRING: Variants = NULLISH | STRING;
-const NULLISH_NUMBER: Variants = NULLISH | NUMBER;
-const NULLISH_OBJECT: Variants = NULLISH | OBJECT;
-const NULLISH_TRUE: Variants = NULLISH | TRUTHY_BOOLEAN;
+bitflags! {
+    /// The kinds of values that the parts of a type stand for.
+    #[derive(Clone, Copy, PartialEq, Eq)]
+    struct Variants: u16 {
+        const ANY = 1;
+        const BOOLEAN = 1 << 1;
+        const ENUM = 1 << 2;
+        const NEVER = 1 << 3;
+        const NULLISH = 1 << 4;
+        const NUMBER = 1 << 5;
+        const OBJECT = 1 << 6;
+        const STRING = 1 << 7;
+        const TRUTHY_BOOLEAN = 1 << 8;
+        const TRUTHY_NUMBER = 1 << 9;
+        const TRUTHY_STRING = 1 << 10;
+        const NULLISH_BOOLEAN = Self::NULLISH.bits() | Self::BOOLEAN.bits();
+        const NULLISH_STRING = Self::NULLISH.bits() | Self::STRING.bits();
+        const NULLISH_NUMBER = Self::NULLISH.bits() | Self::NUMBER.bits();
+        const NULLISH_OBJECT = Self::NULLISH.bits() | Self::OBJECT.bits();
+        const NULLISH_ENUM = Self::NULLISH.bits() | Self::ENUM.bits();
+        const NULLISH_TRUE = Self::NULLISH.bits() | Self::TRUTHY_BOOLEAN.bits();
+        const NULLISH_TRUTHY_NUMBER = Self::NULLISH.bits() | Self::TRUTHY_NUMBER.bits();
+        const NULLISH_TRUTHY_STRING = Self::NULLISH.bits() | Self::TRUTHY_STRING.bits();
+        /// What the members of an `enum` can be.
+        const MEMBERS = Self::NUMBER.bits() | Self::STRING.bits() | Self::TRUTHY_NUMBER.bits() | Self::TRUTHY_STRING.bits();
+    }
+}
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Problem {
@@ -345,56 +355,70 @@ impl StrictBooleanExpressions {
         let options = &*self.0;
         let unless = |is_allowed: bool, problem| (!is_allowed).then_some(problem);
         match variants {
-            BOOLEAN | TRUTHY_BOOLEAN | NEVER | NULLISH_TRUE => None,
-            NULLISH => Some(Problem::Nullish),
-            NULLISH_BOOLEAN => unless(options.allow_nullable_boolean, Problem::NullableBoolean),
+            Variants::BOOLEAN
+            | Variants::TRUTHY_BOOLEAN
+            | Variants::NEVER
+            | Variants::NULLISH_TRUE => None,
+            Variants::NULLISH => Some(Problem::Nullish),
+            Variants::NULLISH_BOOLEAN => {
+                unless(options.allow_nullable_boolean, Problem::NullableBoolean)
+            }
             // Only `null` and `undefined` are falsy here, so the check does what it says
-            it if options.allow_number && it == NULLISH | TRUTHY_NUMBER
-                || options.allow_string && it == NULLISH | TRUTHY_STRING =>
-            {
-                None
+            Variants::NULLISH_TRUTHY_NUMBER => unless(options.allow_number, Problem::Other),
+            Variants::NULLISH_TRUTHY_STRING => unless(options.allow_string, Problem::Other),
+            Variants::STRING | Variants::TRUTHY_STRING => {
+                unless(options.allow_string, Problem::String)
             }
-            STRING | TRUTHY_STRING => unless(options.allow_string, Problem::String),
-            NULLISH_STRING => unless(options.allow_nullable_string, Problem::NullableString),
-            NUMBER | TRUTHY_NUMBER => unless(options.allow_number, Problem::Number),
-            NULLISH_NUMBER => unless(options.allow_nullable_number, Problem::NullableNumber),
-            OBJECT => Some(Problem::Object),
-            NULLISH_OBJECT => unless(options.allow_nullable_object, Problem::NullableObject),
-            ANY => unless(options.allow_any, Problem::Any),
-            _ if is_enum(variants & !NULLISH) => {
-                if variants & NULLISH != 0 {
+            Variants::NULLISH_STRING => {
+                unless(options.allow_nullable_string, Problem::NullableString)
+            }
+            Variants::NUMBER | Variants::TRUTHY_NUMBER => {
+                unless(options.allow_number, Problem::Number)
+            }
+            Variants::NULLISH_NUMBER => {
+                unless(options.allow_nullable_number, Problem::NullableNumber)
+            }
+            Variants::OBJECT => Some(Problem::Object),
+            Variants::NULLISH_OBJECT => {
+                unless(options.allow_nullable_object, Problem::NullableObject)
+            }
+            Variants::ANY => unless(options.allow_any, Problem::Any),
+            _ => match variants.difference(Variants::MEMBERS) {
+                Variants::ENUM => unless(options.allow_enum, Problem::Other),
+                Variants::NULLISH_ENUM => {
                     unless(options.allow_nullable_enum, Problem::NullableEnum)
-                } else {
-                    unless(options.allow_enum, Problem::Other)
                 }
-            }
-            _ => Some(Problem::Other),
+                _ => Some(Problem::Other),
+            },
         }
     }
 }
 
-/// Whether these are the kinds of an `enum` with strings, with numbers or with both.
-fn is_enum(variants: Variants) -> bool {
-    let strings = variants & (STRING | TRUTHY_STRING);
-    let numbers = variants & (NUMBER | TRUTHY_NUMBER);
-    variants & ENUM != 0 && variants == ENUM | strings | numbers && strings | numbers != 0
-}
+/// Types that are always falsy.
+const NULLISH: TypeFlags = TypeFlags::Null.union(TypeFlags::VoidLike);
+const NUMERIC: TypeFlags = TypeFlags::NumberLike.union(TypeFlags::BigIntLike);
+/// Types that say too little about the value.
+const VAGUE: TypeFlags = TypeFlags::TypeParameter.union(TypeFlags::Any).union(TypeFlags::Unknown);
+/// Types that `inspect_variants` tells apart from objects.
+const KNOWN: TypeFlags = NULLISH
+    .union(NUMERIC)
+    .union(VAGUE)
+    .union(TypeFlags::BooleanLike)
+    .union(TypeFlags::StringLike)
+    .union(TypeFlags::Never);
 
 fn inspect_variants(checker: &Checker, parts: &[P<Type>]) -> Variants {
-    let nullish = TypeFlags::Null | TypeFlags::Undefined | TypeFlags::VoidLike;
-    let numeric = TypeFlags::NumberLike | TypeFlags::BigIntLike;
-    let vague = TypeFlags::TypeParameter | TypeFlags::Any | TypeFlags::Unknown;
     let any_is = |flags: TypeFlags| parts.iter().any(|part| is_type_flag_set(*part, flags));
     let with =
         |flags: TypeFlags| parts.iter().copied().filter(move |part| is_type_flag_set(*part, flags));
-    let mut variants = 0;
-    if any_is(nullish) {
-        variants |= NULLISH;
+    let mut variants = Variants::empty();
+    if any_is(NULLISH) {
+        variants |= Variants::NULLISH;
     }
     // `boolean` is the union of `true` and `false`
     match with(TypeFlags::BooleanLike).collect::<Vec<_>>().as_slice() {
-        [ty] if is_true_literal_type(checker, *ty) => variants |= TRUTHY_BOOLEAN,
-        [_] | [_, _] => variants |= BOOLEAN,
+        [ty] if is_true_literal_type(checker, *ty) => variants |= Variants::TRUTHY_BOOLEAN,
+        [_] | [_, _] => variants |= Variants::BOOLEAN,
         _ => {}
     }
     let mut strings = with(TypeFlags::StringLike).peekable();
@@ -404,31 +428,25 @@ fn inspect_variants(checker: &Checker, parts: &[P<Type>]) -> Variants {
             is_type_flag_set(ty, TypeFlags::StringLiteral)
                 && !matches!(ty.as_literal_type().value(), Some(LiteralValue::String("")))
         });
-        variants |= if is_truthy { TRUTHY_STRING } else { STRING };
+        variants |= if is_truthy { Variants::TRUTHY_STRING } else { Variants::STRING };
     }
-    let mut numbers = with(numeric).peekable();
+    let mut numbers = with(NUMERIC).peekable();
     let has_numbers = numbers.peek().is_some();
     if has_numbers {
         let is_truthy = numbers.all(|ty| {
             is_type_flag_set(ty, TypeFlags::NumberLiteral)
                 && !matches!(ty.as_literal_type().value(), Some(LiteralValue::Number(it)) if it.0 == 0.0)
         });
-        variants |= if is_truthy { TRUTHY_NUMBER } else { NUMBER };
+        variants |= if is_truthy { Variants::TRUTHY_NUMBER } else { Variants::NUMBER };
     }
     if (has_strings || has_numbers)
         && with(TypeFlags::StringLike)
-            .chain(with(numeric))
+            .chain(with(NUMERIC))
             .all(|ty| is_type_flag_set(ty, TypeFlags::EnumLike))
     {
-        variants |= ENUM;
+        variants |= Variants::ENUM;
     }
-    let known = nullish
-        | numeric
-        | vague
-        | TypeFlags::BooleanLike
-        | TypeFlags::StringLike
-        | TypeFlags::Never;
-    if parts.iter().any(|part| !is_type_flag_set(*part, known)) {
+    if parts.iter().any(|part| !is_type_flag_set(*part, KNOWN)) {
         // `boolean & { __brand: 'Foo' }`
         let is_branded_boolean = |part: &P<Type>| {
             part.is_intersection()
@@ -437,25 +455,23 @@ fn inspect_variants(checker: &Checker, parts: &[P<Type>]) -> Variants {
                     .iter()
                     .any(|it| is_type_flag_set(*it, TypeFlags::Boolean | TypeFlags::BooleanLiteral))
         };
-        variants |= if parts.iter().any(is_branded_boolean) { BOOLEAN } else { OBJECT };
+        variants |=
+            if parts.iter().any(is_branded_boolean) { Variants::BOOLEAN } else { Variants::OBJECT };
     }
-    if any_is(vague) {
-        variants |= ANY;
+    if any_is(VAGUE) {
+        variants |= Variants::ANY;
     }
     if any_is(TypeFlags::Never) {
-        variants |= NEVER;
+        variants |= Variants::NEVER;
     }
     variants
 }
 
 fn is_array_length<'a>(expression: &'a Expression<'a>, ctx: &LintContext<'a>) -> bool {
-    let (name, object) = match expression {
-        Expression::StaticMemberExpression(it) => (it.property.name.as_str(), &it.object),
-        Expression::PrivateFieldExpression(it) => (it.field.name.as_str(), &it.object),
-        _ => return false,
-    };
-    name == "length" && {
-        let ty = constrained_type_of(ctx.types(), object);
+    // An array has no `#length`
+    let Expression::StaticMemberExpression(member) = expression else { return false };
+    member.property.name == "length" && {
+        let ty = constrained_type_of(ctx.types(), &member.object);
         is_type_array_type_or_union_of_array_types(&ctx.types().checker(), ty)
     }
 }
