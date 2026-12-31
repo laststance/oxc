@@ -792,13 +792,13 @@ impl TypeText for Checker {
 }
 
 /// `symbol.name`, for a message or to compare it with a name in the file.
-pub fn symbol_name(symbol: &P<Symbol>) -> Cow<'static, str> {
+pub fn symbol_name(symbol: P<Symbol>) -> Cow<'static, str> {
     from_typescript(symbol.name())
 }
 
 /// `symbol.escapedName`. TypeScript puts one more `_` in front of a name that starts with `__`.
 pub fn escaped_name(symbol: P<Symbol>) -> String {
-    let name = symbol_name(&symbol);
+    let name = symbol_name(symbol);
     if let Some(internal) = name.strip_prefix(INTERNAL_SYMBOL_NAME_PREFIX) {
         return format!("__{internal}");
     }

@@ -355,7 +355,7 @@ fn check_destructure<'a>(
                     .iter()
                     .filter_map(|property| {
                         let ty = checker.get_type_of_symbol_at_location(*property, Some(node))?;
-                        Some((symbol_name(property), ty))
+                        Some((symbol_name(*property), ty))
                     })
                     .collect()
             };

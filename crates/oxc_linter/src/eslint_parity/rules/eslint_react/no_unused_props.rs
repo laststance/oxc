@@ -91,7 +91,7 @@ impl Rule for NoUnusedProps {
                     declared.push((declaration, *property));
                 }
                 // Code that nobody can follow might read every prop
-                if !is_complete || keys.keys.contains(symbol_name(property).as_ref()) {
+                if !is_complete || keys.keys.contains(symbol_name(*property).as_ref()) {
                     used.insert(declaration);
                 }
             }
@@ -115,7 +115,7 @@ impl Rule for NoUnusedProps {
                     name
                 };
             }
-            let message = format!("Prop `{}` is declared but never used", symbol_name(&property));
+            let message = format!("Prop `{}` is declared but never used", symbol_name(property));
             let span = Span::new(types.start_of(node), node.end().expect_source("a parsed node"));
             ctx.diagnostic(OxcDiagnostic::warn(message).with_label(span));
         }
