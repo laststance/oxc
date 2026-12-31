@@ -1,6 +1,7 @@
 // Auto-generated code, DO NOT EDIT DIRECTLY!
 // To regenerate: `cargo lintgen`
 
+pub mod array_sort;
 pub mod ast_utils;
 pub mod browser_security;
 pub mod browser_security_csp;
@@ -66,6 +67,7 @@ pub mod natural_compare;
 pub mod nextjs;
 pub mod node_ignore;
 pub mod node_path;
+pub mod object_keys;
 pub mod react;
 pub mod react_collation;
 pub mod react_compiler_lint;
@@ -75,9 +77,11 @@ pub mod react_jsx;
 pub mod react_prop_types;
 pub mod react_you_might_not_need_an_effect;
 pub mod reference_tracker;
+pub mod regexp_groups;
 pub mod regexpp;
 pub mod regexpp_unicode;
 pub mod rules_of_hooks;
+pub mod same_reference;
 pub mod scope_manager;
 pub mod sort_keys_custom_order;
 pub mod static_value;
