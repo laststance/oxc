@@ -261,7 +261,8 @@ const originals = new Map([...new Set(mutants.map(({ file }) => file)), `${PARIT
 // The build changes the sources, so this reads them first
 const caseFiles = findCaseFiles();
 const { unviable, left } = build(mutants);
-const states = new Map([...unviable].map((id) => [id, "unviable"]));
+// The switch around a mutant in a constant does not compile, but the mutant itself can
+const states = new Map([...unviable].filter((id) => !left.has(id)).map((id) => [id, "unviable"]));
 const reached = await findReached([...new Set(mutants.flatMap(caseFiles))]);
 const queue = mutants.map((_, index) => index + 1).filter((id) => !unviable.has(id) && !left.has(id));
 let finished = 0;
@@ -278,15 +279,22 @@ await Promise.all(Array.from({ length: jobs }, async () => {
 // `cargo mutants` needs the sources as they were
 for (const [file, text] of originals) writeFileSync(join(checkout, file), text);
 rmSync(join(checkout, PARITY, "mutant.rs"), { force: true });
+const equivalent = new Map(readFileSync(join(import.meta.dirname, "equivalent-mutants.jsonl"), "utf8").split("\n").filter(Boolean).map((line) => JSON.parse(line)).map(({ mutant, why }) => [mutant, why]));
+/** Writes every result so far. A mutant without one counts as `not run`. */
+const writeResults = () => {
+  const results = mutants.map((mutant, index) => ({ mutant: names[index], at: mutant.name.match(/:(\d+:\d+): /)[1], file: mutant.file, id: index + 1, state: states.get(index + 1) ?? "not run", why: equivalent.get(names[index]), rules: caseFiles(mutant).map((path) => path.split("/cases/")[1].replace(/\.jsonl$/, "")) }));
+  writeFileSync(join(import.meta.dirname, "out/mutants.json"), JSON.stringify(results, null, 1));
+  return results;
+};
+// `cargo mutants` builds the linter once for each mutant, so nobody has to wait for the other results
+let results = writeResults();
 if (left.size > 0) {
-  console.log(`${left.size} mutants go through cargo mutants`);
-  const results = runCargoMutants([...left].map((id) => mutants[id - 1]));
-  for (const id of left) states.set(id, results.get(mutants[id - 1].name) ?? "not run");
+  console.log(`${left.size} mutants go through cargo mutants, out/mutants.json has the others`);
+  const slow = runCargoMutants([...left].map((id) => mutants[id - 1]));
+  for (const id of left) states.set(id, slow.get(mutants[id - 1].name) ?? "not run");
+  results = writeResults();
 }
 
-const equivalent = new Map(readFileSync(join(import.meta.dirname, "equivalent-mutants.jsonl"), "utf8").split("\n").filter(Boolean).map((line) => JSON.parse(line)).map(({ mutant, why }) => [mutant, why]));
-const results = mutants.map((mutant, index) => ({ mutant: names[index], at: mutant.name.match(/:(\d+:\d+): /)[1], file: mutant.file, id: index + 1, state: states.get(index + 1), why: equivalent.get(names[index]), rules: caseFiles(mutant).map((path) => path.split("/cases/")[1].replace(/\.jsonl$/, "")) }));
-writeFileSync(join(import.meta.dirname, "out/mutants.json"), JSON.stringify(results, null, 1));
 const count = (state) => results.filter((result) => result.state === state).length;
 const missed = results.filter(({ state, why }) => (state === "missed" || state === "not run") && !why);
 for (const { mutant, at, state } of missed.slice(0, 200)) console.log(`${state.toUpperCase()} ${at} ${mutant}`);
