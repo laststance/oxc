@@ -197,21 +197,29 @@ pub fn get_prop<'a, 'b>(
     find_prop(attributes.iter(), name)
 }
 
+/// `a.toUpperCase() === b.toUpperCase()`. `find_prop` and `has` ask for every attribute, and ASCII
+/// text needs no copy for it.
+fn is_same_in_upper_case(a: &str, b: &str) -> bool {
+    if a.is_ascii() && b.is_ascii() {
+        return a.eq_ignore_ascii_case(b);
+    }
+    a.cow_to_uppercase() == b.cow_to_uppercase()
+}
+
 fn find_prop<'a, 'b>(
     mut attributes: impl Iterator<Item = &'b JSXAttributeItem<'a>>,
     name: &str,
 ) -> Option<Prop<'a, 'b>> {
-    let wanted = name.cow_to_uppercase();
     attributes.find_map(|attribute| match attribute {
         JSXAttributeItem::Attribute(attribute) => {
-            (attribute_name(&attribute.name).cow_to_uppercase() == wanted)
+            is_same_in_upper_case(&attribute_name(&attribute.name), name)
                 .then_some(Prop::Attribute(attribute))
         }
         JSXAttributeItem::SpreadAttribute(spread) => {
             let Expression::ObjectExpression(object) = spread.argument.without_parentheses() else {
                 return None;
             };
-            if wanted == "KEY" {
+            if is_same_in_upper_case(name, "KEY") {
                 return None;
             }
             object.properties.iter().find_map(|property| {
@@ -229,7 +237,7 @@ fn find_prop<'a, 'b>(
                         _ => return None,
                     },
                 };
-                (key.cow_to_uppercase() == wanted).then_some(Prop::Spread { span, value })
+                is_same_in_upper_case(&key, name).then_some(Prop::Spread { span, value })
             })
         }
     })
@@ -861,8 +869,8 @@ impl<'a, 'b> Attributes<'a, 'b> {
     }
 
     pub fn has(self, name: &str) -> bool {
-        let wanted = name.cow_to_uppercase();
-        self.written().any(|attribute| attribute_name(&attribute.name).cow_to_uppercase() == wanted)
+        self.written()
+            .any(|attribute| is_same_in_upper_case(&attribute_name(&attribute.name), name))
     }
 
     /// `hasAnyProp`.
