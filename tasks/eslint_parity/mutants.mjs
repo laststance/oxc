@@ -142,7 +142,7 @@ function findCaseFiles() {
     const text = textOf(file);
     // Each function with the words up to the next one
     const parts = text.split(/^(?=[ \t]*(?:pub(?:\([^)]*\))? )?(?:const |async |unsafe )*fn \w+)/m).slice(1);
-    return { file, words: wordsOf(text), functions: parts.map((part) => ({ name: part.match(/\bfn (\w+)/)[1], words: wordsOf(part) })) };
+    return { file, words: wordsOf(text), functions: parts.map((part) => ({ name: part.match(/\bfn (?:r#)?(\w+)/)[1], words: wordsOf(part) })) };
   });
   const casesOf = (rule) => {
     const [, plugin, module] = rule.match(/^rules\/(\w+)\/(\w+)/);
@@ -180,7 +180,7 @@ function findCaseFiles() {
     // Nothing calls a method of a trait by its name, but something makes the `Finder` in
     // `<impl Visit<'a> for Finder>::visit_function`. A constant has no function around it.
     const path = around?.function_name;
-    const names = path ? [path.split("::").at(-1).replace(/<.*/, ""), ...(path.match(/^<impl .* for (\w+)/)?.slice(1) ?? [])]
+    const names = path ? [path.split("::").at(-1).replace(/<.*|^r#/g, ""), ...(path.match(/^<impl .* for (?:&(?:'\w+ )?(?:mut )?)?(\w+)/)?.slice(1) ?? [])]
       : helpers.find((helper) => helper.file === inside)?.functions.map(({ name }) => name) ?? [];
     const key = inside.startsWith("utils/") || inside === "source_code.rs" ? `${inside} ${names}` : inside;
     if (known.has(key)) return known.get(key);
