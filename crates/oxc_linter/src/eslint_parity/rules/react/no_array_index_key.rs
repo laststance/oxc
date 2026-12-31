@@ -52,19 +52,18 @@ impl Rule for NoArrayIndexKey {
         for step in react.steps_of([Kind::JSXAttribute, Kind::CallExpression]) {
             match step {
                 Step::Enter(node) if node.is(Kind::JSXAttribute) => check.check_attribute(node),
-                Step::Enter(node) if node.is(Kind::CallExpression) => {
+                Step::Enter(node) => {
                     if is_create_or_clone(node, react) {
                         check.check_props(node);
                     } else {
                         check.index_names.extend(index_name(node, react));
                     }
                 }
-                Step::Exit(node)
-                    if node.is(Kind::CallExpression) && index_name(node, react).is_some() =>
-                {
-                    check.index_names.pop();
+                Step::Exit(node) => {
+                    if index_name(node, react).is_some() {
+                        check.index_names.pop();
+                    }
                 }
-                _ => {}
             }
         }
     }

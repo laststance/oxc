@@ -2380,7 +2380,6 @@ dependencies = [
  "oxc_formatter_htmlish",
  "oxc_formatter_json",
  "oxc_formatter_markdown",
- "oxc_formatter_toml",
  "oxc_formatter_yaml",
  "oxc_index",
  "oxc_macros",

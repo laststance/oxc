@@ -1,0 +1,27 @@
+{"input":{"source":"","formatted":""},"want":""}
+{"input":{"source":"a","formatted":"a"},"want":""}
+{"input":{"source":"","formatted":"a"},"want":"0+0 \"\" to \"a\" shown as  to a\n"}
+{"input":{"source":"a","formatted":""},"want":"0+1 \"a\" to \"\" shown as a to \n"}
+{"input":{"source":"a b\t\r\n","formatted":"ab"},"want":"1+5 \" b\\t\\r\\n\" to \"b\" shown as ·b↹␍⏎ to b\n"}
+{"input":{"source":"x一丁丂七丄丅丆万丈三上下丌不与丏丐丑丒专且丕世丗丘丙业丛东丝丞丟丠両丢丣两严並丧丨丩个丫丬中丮丯丰丱串丳临丵丶丷丸丹为主丼丽举丿乀乁乂乃乄久乆乇么义乊之乌乍乎乏乐乑乒乓乔乕乖乗乘乙y","formatted":"z乙乘乗乖乕乔乓乒乑乐乏乎乍乌之乊义么乇乆久乄乃乂乁乀丿举丽丼主为丹丸丷丶丵临丳串丱丰丯丮中丬丫个丩丨丧並严两丣丢両丠丟丞丝东丛业丙丘丗世丕且专丒丑丐丏与不丌下上三丈万丆丅丄七丂丁一w"},"want":"0+92 \"x一丁丂七丄丅丆万丈三上下丌不与丏丐丑丒专且丕世丗丘丙业丛东丝丞丟丠両丢丣两严並丧丨丩个丫丬中丮丯丰丱串丳临丵丶丷丸丹为主丼丽举丿乀乁乂乃乄久乆乇么义乊之乌乍乎乏乐乑乒乓乔乕乖乗乘乙y\" to \"z乙乘乗乖乕乔乓乒乑乐乏乎乍乌之乊义么乇乆久乄乃乂乁乀丿举丽丼主为丹丸丷丶丵临丳串丱丰丯丮中丬丫个丩丨丧並严两丣丢両丠丟丞丝东丛业丙丘丗世丕且专丒丑丐丏与不丌下上三丈万丆丅丄七丂丁一w\" shown as x一丁丂七丄丅丆万丈三上下丌不与丏丐丑丒专且丕世丗丘丙业丛东丝丞丟丠両丢丣两严並丧丨丩个丫丬中丮丯丰丱串丳临丵丶丷丸丹为主丼丽举丿乀乁乂乃乄久乆乇么义乊之乌乍乎乏乐乑乒乓乔乕乖乗乘乙y to z乙乘乗乖乕乔乓乒乑乐乏乎乍乌之乊义么乇乆久乄乃乂乁乀丿举丽丼主为丹丸丷丶丵临丳串丱丰丯丮中丬丫个丩丨丧並严两丣丢両丠丟丞丝东丛业丙丘丗世丕且专丒丑丐丏与不丌下上三丈万丆丅丄七丂丁一w\n"}
+{"input":{"source":"x一丁丂七丄丅丆万丈三上下丌不与丏丐丑丒专且丕世丗丘丙业丛东丝丞丟丠両丢丣两严並丧丨丩个丫丬中丮丯丰丱串丳临丵丶丷丸丹为主丼丽举丿乀乁乂乃乄久乆乇么义乊之乌乍乎乏乐乑乒乓乔乕乖乗乘乙y","formatted":"zbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbw"},"want":"0+92 \"x一丁丂七丄丅丆万丈三上下丌不与丏丐丑丒专且丕世丗丘丙业丛东丝丞丟丠両丢丣两严並丧丨丩个丫丬中丮丯丰丱串丳临丵丶丷丸丹为主丼丽举丿乀乁乂乃乄久乆乇么义乊之乌乍乎乏乐乑乒乓乔乕乖乗乘乙y\" to \"zbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbw\" shown as x一丁丂七丄丅丆万丈三上下丌不与丏丐丑丒专且丕世丗丘丙业丛东丝丞丟丠両丢丣两严並丧丨丩个丫丬中丮丯丰丱串丳临丵丶丷丸丹为主丼丽举丿乀乁乂乃乄久乆乇么义乊之乌乍乎乏乐乑乒乓乔乕乖乗乘乙y to zbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbw\n"}
+{"input":{"source":"bbbabbabbabb","formatted":"babbbbabaabaaabb"},"want":"0+9 \"bbbabbabb\" to \"babbbbabaabaa\" shown as bbbabbabb to babbbbabaabaa\n"}
+{"input":{"source":"🙀a🙀😁😁\n\n\n\n😀","formatted":"a😁\n😀😀a\n😁😀a😀a\n\n🙀🙀😁"},"want":"0+11 \"🙀a🙀😁😁\\n\\n\" to \"a😁\\n😀😀a\\n😁😀a😀a\" shown as 🙀a🙀😁😁⏎⏎ to a😁⏎😀😀a⏎😁😀a😀a\n13+2 \"😀\" to \"🙀🙀😁\" shown as 😀 to 🙀🙀😁\n"}
+{"input":{"source":"abb","formatted":"baab"},"want":"0+3 \"abb\" to \"baab\" shown as abb to baab\n"}
+{"input":{"source":"bb  ;\t😁b 🙀bb😀 ","formatted":"bb  ;\t😁b 😀  "},"want":"10+4 \"🙀bb\" to \"\" shown as 🙀bb to \n17+0 \"\" to \" \" shown as  to ·\n"}
+{"input":{"source":"aabbbbbb","formatted":"baab"},"want":"0+8 \"aabbbbbb\" to \"baab\" shown as aabbbbbb to baab\n"}
+{"input":{"source":"abaabbb","formatted":"aaabaab"},"want":"0+7 \"abaabbb\" to \"aaabaab\" shown as abaabbb to aaabaab\n"}
+{"input":{"source":"ba","formatted":"ab"},"want":"0+2 \"ba\" to \"ab\" shown as ba to ab\n"}
+{"input":{"source":"😁","formatted":"😀"},"want":"0+2 \"😁\" to \"😀\" shown as 😁 to 😀\n"}
+{"input":{"source":"bbbb","formatted":"baa"},"want":"1+3 \"bbb\" to \"aa\" shown as bbb to aa\n"}
+{"input":{"source":"bb","formatted":"aaba"},"want":"0+2 \"bb\" to \"aaba\" shown as bb to aaba\n"}
+{"input":{"source":"a🙀😀\n","formatted":"😀a\n🙀😁\n😀\n😁a\n🙀🙀🙀\n\n😀a😁\n😀😀😁\n"},"want":"0+5 \"a🙀😀\" to \"😀a\\n🙀😁\\n😀\\n😁a\\n🙀🙀🙀\\n\\n😀a😁\\n😀😀😁\" shown as a🙀😀 to 😀a⏎🙀😁⏎😀⏎😁a⏎🙀🙀🙀⏎⏎😀a😁⏎😀😀😁\n"}
+{"input":{"source":"// c\n\r\n  \t\nconst x = 1;\n\n\n\r\n=> \n","formatted":"// c\n'a'// c\n\r\n  \tx\"a\"\n\n\r\n))=> \n"},"want":"0+0 \"\" to \"// c\\n'a'\" shown as  to //·c⏎'a'\n10+14 \"\\nconst x = 1;\\n\" to \"x\\\"a\\\"\" shown as ⏎const·x·=·1;⏎ to x\"a\"\n28+0 \"\" to \"))\" shown as  to ))\n"}
+{"input":{"source":"😁\na😁\na\n😁🙀😀a😁🙀😀\n😀\naa","formatted":"a😀\n🙀😁\n\n🙀🙀😁😀a😀😀"},"want":"0+2 \"😁\" to \"a😀\" shown as 😁 to a😀\n3+1 \"a\" to \"🙀\" shown as a to 🙀\n7+1 \"a\" to \"\" shown as a to \n9+19 \"😁🙀😀a😁🙀😀\\n😀\\naa\" to \"🙀🙀😁😀a😀😀\" shown as 😁🙀😀a😁🙀😀⏎😀⏎aa to 🙀🙀😁😀a😀😀\n"}
+{"input":{"source":"bbbbabb","formatted":"bbbabab"},"want":"3+3 \"bab\" to \"aba\" shown as bab to aba\n"}
+{"input":{"source":" \n😁b","formatted":" 😁 ba"},"want":"1+4 \"\\n😁b\" to \"😁 ba\" shown as ⏎😁b to 😁·ba\n"}
+{"input":{"source":"aaaabaabbbbbbaaababbababaabbaabaaaaababaabaaabba","formatted":"aaaabaabbbbbbaaababbababaabbaaababaaaababaabaabbbaaa"},"want":"30+18 \"baaaaababaabaaabba\" to \"ababaaaababaabaabbbaaa\" shown as baaaaababaabaaabba to ababaaaababaabaabbbaaa\n"}
+{"input":{"source":"\n\n{ a: 1 }const x = 1;\n\r\n;// c\n{ a: 1 } 'a'// c\n{a:1}\n\n'a' \n\n{a:1}'a'\n=> => return 😀\t😀","formatted":"\"a\"const x = 1;\n\r\n😀foo(a, b)\r\nconst x = 1;\nreturn foo(a, b)x'a'\n\n\t😀\r\n'a'const x = 1;\n\n\n😀"},"want":"0+10 \"\\n\\n{ a: 1 }\" to \"\\\"a\\\"\" shown as ⏎⏎{·a:·1·} to \"a\"\n25+5 \";// c\" to \"😀foo(a, b)\\r\" shown as ;//·c to 😀foo(a,·b)␍\n31+16 \"{ a: 1 } 'a'// c\" to \"const x = 1;\\nreturn foo(a, b)x'a'\" shown as {·a:·1·}·'a'//·c to const·x·=·1;⏎return·foo(a,·b)x'a'\n48+5 \"{a:1}\" to \"\" shown as {a:1} to \n54+0 \"\" to \"\\t😀\\r\" shown as  to ↹😀␍\n58+1 \" \" to \"const x = 1;\" shown as · to const·x·=·1;\n61+8 \"{a:1}'a'\" to \"\" shown as {a:1}'a' to \n70+16 \"=> => return 😀\\t\" to \"\" shown as =>·=>·return·😀↹ to \n"}
+{"input":{"source":"abbaab","formatted":"baabab"},"want":"0+4 \"abba\" to \"baab\" shown as abba to baab\n"}
+{"input":{"source":"😀😀😀😀😀a😀aa😀😀😀a😀aa","formatted":"😀a🨀aa😀a😀aa😀😀"},"want":"2+24 \"😀😀😀😀a😀aa😀😀😀a😀aa\" to \"a🨀aa😀a😀aa😀😀\" shown as 😀😀😀😀a😀aa😀😀😀a😀aa to a🨀aa😀a😀aa😀😀\n"}
+{"input":{"source":"🨀","formatted":"a😀"},"want":"0+2 \"🨀\" to \"a😀\" shown as 🨀 to a😀\n"}

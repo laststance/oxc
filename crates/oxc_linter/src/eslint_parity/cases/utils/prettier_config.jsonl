@@ -1,0 +1,50 @@
+{"input":{"files":{},"file":"src/a.js","settings":{}},"want":"{}\nnot ignored\n"}
+{"input":{"files":{".prettierrc":""},"file":"src/a.js","settings":{}},"want":"{}\nnot ignored\n"}
+{"input":{"files":{".prettierrc":" "},"file":"src/a.js","settings":{}},"want":"{}\nnot ignored\n"}
+{"input":{"files":{".prettierrc":"null"},"file":"src/a.js","settings":{}},"want":"{}\nnot ignored\n"}
+{"input":{"files":{".prettierrc":"false"},"file":"src/a.js","settings":{}},"want":"{}\nnot ignored\n"}
+{"input":{"files":{".prettierrc":"true"},"file":"src/a.js","settings":{}},"want":"broken\nnot ignored\n"}
+{"input":{"files":{".prettierrc":"0"},"file":"src/a.js","settings":{}},"want":"{}\nnot ignored\n"}
+{"input":{"files":{".prettierrc":"3"},"file":"src/a.js","settings":{}},"want":"broken\nnot ignored\n"}
+{"input":{"files":{".prettierrc":"0.0"},"file":"src/a.js","settings":{}},"want":"{}\nnot ignored\n"}
+{"input":{"files":{".prettierrc":"\"\""},"file":"src/a.js","settings":{}},"want":"{}\nnot ignored\n"}
+{"input":{"files":{".prettierrc":"[]"},"file":"src/a.js","settings":{}},"want":"{}\nnot ignored\n"}
+{"input":{"files":{".prettierrc":"{}"},"file":"src/a.js","settings":{}},"want":"{}\nnot ignored\n"}
+{"input":{"files":{".prettierrc":"~"},"file":"src/a.js","settings":{}},"want":"{}\nnot ignored\n"}
+{"input":{"files":{".prettierrc":"a: 1\na: 2"},"file":"src/a.js","settings":{}},"want":"broken\nnot ignored\n"}
+{"input":{"files":{".prettierrc":"{\"semi\": false, \"semi\": true}"},"file":"src/a.js","settings":{}},"want":"broken\nnot ignored\n"}
+{"input":{"files":{".prettierrc":"---\nsemi: false\n"},"file":"src/a.js","settings":{}},"want":"{\"semi\":false}\nnot ignored\n"}
+{"input":{"files":{".prettierrc":"semi: false\n---\nsemi: true\n"},"file":"src/a.js","settings":{}},"want":"broken\nnot ignored\n"}
+{"input":{"files":{".prettierrc":"semi: false\n...\n"},"file":"src/a.js","settings":{}},"want":"{\"semi\":false}\nnot ignored\n"}
+{"input":{"files":{".prettierrc":"semi: !!bool false"},"file":"src/a.js","settings":{}},"want":"{\"semi\":false}\nnot ignored\n"}
+{"input":{"files":{".prettierrc":"tabWidth: !!int 4"},"file":"src/a.js","settings":{}},"want":"{\"tabWidth\":4}\nnot ignored\n"}
+{"input":{"files":{".editorconfig":"[*]\ntab_width = 3"},"file":"node_modules/f.js","settings":{}},"want":"{\"tabWidth\":3}\nignored\n"}
+{"input":{"files":{".prettierrc.json5":"{tabWidth: -4}"},"file":"src/a.js","settings":{}},"want":"{\"tabWidth\":-4}\nnot ignored\n"}
+{"input":{"files":{".prettierrc":"overrides: [{files: [[src/a.js]], options: {semi: false}}]"},"file":"src/a.js","settings":{}},"want":"{\"semi\":false}\nnot ignored\n"}
+{"input":{"files":{".prettierrc.json5":"{a: b}"},"file":"src/a.js","settings":{}},"want":"broken\nnot ignored\n"}
+{"input":{"files":{".prettierrc":"\n \tsemi: false"},"file":"src/a.js","settings":{}},"want":"broken\nnot ignored\n"}
+{"input":{"files":{".editorconfig":"[*]\nindent_style = space\nindent_size = 9007199254740992"},"file":"src/a.js","settings":{}},"want":"{\"useTabs\":false}\nnot ignored\n"}
+{"input":{"files":{"package.json":"{\"prettier\": \"./shared.json\"}","shared.json":"{\"semi\": false}"},"file":"src/a.js","settings":{}},"want":"{\"semi\":false}\nnot ignored\n"}
+{"input":{"files":{"other/.ignore":"a.js"},"file":"other/a.js","settings":{"ignorePath":["other/.ignore"]}},"want":"{}\nignored\n"}
+{"input":{"files":{".editorconfig":"[\\a.js]\ncharset = UTF-8\ntab_width = 2.0\nindent_size = 4\n[*.{js,ts}]\nmax_line_length = 100\n[*.{js,ts}]\nmax_line_length = 9007199254740992\nquote_type = double\nmax_line_length = 9007199254740991\n","lib/[id]/package.json":"{\"name\":\"x\",\"prettier\":{\"tabWidth\":2,\"overrides\":[{\"files\":\"a b.js\",\"options\":{\"useTabs\":false,\"endOfLine\":\"lf\"}}]}}",".prettierignore":"# comment\ndocs/*.d.ts\ndocs/*.d.ts"},"file":"lib/[id]/e.js","settings":{"withNodeModules":true}},"want":"{\"printWidth\":9007199254740991,\"singleQuote\":false,\"tabWidth\":2}\nnot ignored\n"}
+{"input":{"files":{".prettierrc.toml":"a = 'x' # y"},"file":"src/a.js","settings":{}},"want":"{\"a\":\"x\"}\nnot ignored\n"}
+{"input":{"files":{".prettierrc.json5":"{tabWidth: 010}"},"file":"src/a.js","settings":{}},"want":"broken\nnot ignored\n"}
+{"input":{"files":{"src/.git":"",".editorconfig":"[*]\ntab_width = 8"},"file":"src/a.js","settings":{}},"want":"{}\nnot ignored\n"}
+{"input":{"files":{".prettierrc.json5":"{tabWidth: +Infinity}"},"file":"src/a.js","settings":{}},"want":"{\"tabWidth\":Infinity}\nnot ignored\n"}
+{"input":{"files":{"lib/.editorconfig":"[]\ntab_width = 8\ncharset = UTF-8\ntab_width = 5 = 6\n[[+src\\]\nend_of_line = cr\nmax_line_length = 100\n","lib/[id]/.editorconfig":"[|]\nquote_type = double\n[e.js]\nindent_size = unset\nend_of_line = CRLF\nmax_line_length = 0\n[[ab].js]\ntab_width = 0\n","lib/(x)/.prettierrc":"{\"endOfLine\":\"lf\",\"singleQuote\":false,\"printWidth\":120,\"overrides\":[{\"files\":\"*(\",\"options\":{\"arrowParens\":\"avoid\"}},{\"files\":\"a.*\",\"options\":{\"semi\":false}},{\"files\":\")}\"}]}"},"file":"lib/[id]/e.js","settings":{"ignorePath":"other/.ignore"}},"want":"{\"endOfLine\":\"crlf\"}\nnot ignored\n"}
+{"input":{"files":{},"file":"node_modules/f.js","settings":{"ignorePath":[]}},"want":"{}\nignored\n"}
+{"input":{"files":{".prettierrc":"overrides:"},"file":"src/a.js","settings":{}},"want":"{}\nnot ignored\n"}
+{"input":{"files":{".prettierrc":"overrides: a"},"file":"src/a.js","settings":{}},"want":"broken\nnot ignored\n"}
+{"input":{"files":{".editorconfig":"[../**]\ntab_width = 3"},"file":"a.js","settings":{}},"want":"{}\nnot ignored\n"}
+{"input":{"files":{".prettierrc.json5":"{a: NaN}"},"file":"src/a.js","settings":{}},"want":"{\"a\":null}\nnot ignored\n"}
+{"input":{"files":{".prettierrc.json5":"{tabWidth: - 4}"},"file":"src/a.js","settings":{}},"want":"broken\nnot ignored\n"}
+{"input":{"files":{".prettierrc":"tabWidth: 2.0"},"file":"src/a.js","settings":{}},"want":"{\"tabWidth\":2}\nnot ignored\n"}
+{"input":{"files":{".prettierrc.json5":"{'semi': false,}"},"file":"src/a.js","settings":{}},"want":"{\"semi\":false}\nnot ignored\n"}
+{"input":{"files":{".editorconfig":"[*]\ntab_width = 3"},"file":"src/.hidden/d.js","settings":{}},"want":"{\"tabWidth\":3}\nnot ignored\n"}
+{"input":{"files":{"src/.editorconfig":"root = true\n[[ab].js]\nindent_style = \"tab\"\nindent_size = 4.0\n[@(a|b)]\ncharset = UTF-8\nmax_line_length = 100\ninsert_final_newline = true\ntab_width = 8\n","src/deep/.editorconfig":"root = true\n[.hidden]\n[[id]]\n","lib/[id]/.prettierrc":"# A comment\narrowParens: always\nendOfLine: auto\n","lib/[id]/.editorconfig":"[lib/**]\ntab_width = -1\n","lib/(x)/.prettierrc.yaml":"# A comment\nsingleQuote: false\narrowParens: always\ntrailingComma: none\noverrides:\n  - files: \"{a,b}?(a)|\"\n    excludeFiles: \"*(a|b).js\"\n    options:\n      trailingComma: none\n","lib/a?*/.prettierrc":"{\"useTabs\":true,\"singleQuote\":true,\"printWidth\":80,\"overrides\":[{\"files\":[\"+src@(a|b)\"],\"excludeFiles\":\"@(a|b)aa?(a)?(a)\",\"options\":{\"trailingComma\":\"none\",\"arrowParens\":\"always\"}},{\"files\":\"*.[!t]s\",\"options\":{\"tabWidth\":8}},{\"files\":\"!!a.js\",\"options\":{\"singleQuote\":false,\"trailingComma\":\"es5\"}}]}"},"file":"src/a.js","settings":{"ignorePath":null}},"want":"{\"tabWidth\":4,\"useTabs\":true}\nnot ignored\n"}
+{"input":{"files":{"src/package.yaml":"prettier:",".prettierrc":"semi: false"},"file":"src/a.js","settings":{}},"want":"{\"semi\":false}\nnot ignored\n"}
+{"input":{"files":{".prettierrc":"\"shared\"","node_modules/shared/package.json":"{\"exports\": {\".\": {\"node\": \"./a.json\"}}}","node_modules/shared/a.json":"{\"semi\": false}"},"file":"src/a.js","settings":{}},"want":"{\"semi\":false}\nnot ignored\n"}
+{"input":{"files":{"lib/.editorconfig":"[a\\\\.js]\nmax_line_length = 9007199254740991\ntab_width = 3\nmax_line_length = 1e2\n[../x]\n[{y}/*.js]\nquote_type = Single\n","lib/[id]/.prettierrc.toml":"singleQuote = false\n"},"file":"lib/{y}/e.js","settings":{"ignorePath":"other/.ignore"}},"want":"{}\nnot ignored\n"}
+{"input":{"files":{".editorconfig":"[**]\ntab_width = tab\nquote_type = single\nend_of_line = lf\n[[id]b]\ntab_width = 2.0\n[*.js]\nindent_size = 0\ntab_width = 5 = 6\nindent_style = tab\ntab_width = 0\n","lib/{y}/.editorconfig":"[../**]\nmax_line_length = 9007199254740992\n# comment\n"},"file":"src/deep/c.tsx","settings":{}},"want":"{\"endOfLine\":\"lf\",\"singleQuote\":true}\nnot ignored\n"}
+{"input":{"files":{".prettierrc.json5":"{NaN}"},"file":"src/a.js","settings":{}},"want":"broken\nnot ignored\n"}
+{"input":{"files":{".prettierrc":"a: !foo b"},"file":"src/a.js","settings":{}},"want":"{\"a\":\"b\"}\nnot ignored\n"}

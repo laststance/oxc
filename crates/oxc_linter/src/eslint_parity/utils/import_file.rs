@@ -457,8 +457,17 @@ impl ImportSettings {
         *node_path::HAS_CASE_SENSITIVE_FILES || self.check_casing(path, is_strict, original, true)
     }
 
-    fn check_casing(&self, path: &str, is_strict: bool, original: Original, is_file: bool) -> bool {
-        if path == "/" || path.is_empty() || (!is_strict && path.eq_ignore_ascii_case(&self.cwd)) {
+    /// The same, on every file system.
+    ///
+    /// @param `is_file` - Whether the path names the file and not a folder around it.
+    pub fn check_casing(
+        &self,
+        path: &str,
+        is_strict: bool,
+        original: Original,
+        is_file: bool,
+    ) -> bool {
+        if path == "/" || (!is_strict && path.eq_ignore_ascii_case(&self.cwd)) {
             return true;
         }
         // The original does not check the first folder of a relative path

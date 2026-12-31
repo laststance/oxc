@@ -12,8 +12,8 @@ use oxc_diagnostics::OxcDiagnostic;
 use oxc_formatter::{
     ArrowParentheses, BracketSpacing, CssInJsTemplate, ExpressionLayout, ExpressionRoot,
     HostSequence, HtmlInJsTemplate, JsEmbeddedIn, JsFormatContext, JsFormatOptions, JsRoot,
-    MarkdownInJsTemplate, ObjectWrap, OperatorPosition, ProgramLayout, ProgramSemicolons,
-    QuoteProperties, QuoteStyle, Semicolons, TrailingCommas,
+    MarkdownInJsTemplate, ObjectWrap, OperatorPosition, ParamsParens, ProgramLayout,
+    ProgramSemicolons, QuoteProperties, QuoteStyle, Semicolons, TrailingCommas,
 };
 use oxc_formatter_core::{
     CoreFormatOptions, DispatchRequest, DispatchResponse, EmbeddedError, EmbeddedIr,
@@ -23,17 +23,19 @@ use oxc_formatter_core::{
 use oxc_formatter_css::{CssEmbeddedIn, CssFormatOptions, CssVariant};
 use oxc_formatter_graphql::GraphqlFormatOptions;
 use oxc_formatter_htmlish::{
-    CssInHtmlStyleAttribute, HtmlishEmbeddedIn, HtmlishFormatOptions, HtmlishVariant, JsAsModule,
-    JsInAngularTemplate, JsInHtmlEventHandler, WhitespaceSensitivity,
+    HtmlishEmbeddedIn, HtmlishFormatOptions, HtmlishVariant, JsAsModule, JsInAngularTemplate,
+    JsInVueTemplate, WhitespaceSensitivity,
 };
 use oxc_formatter_json::{JsonFormatOptions, JsonVariant};
 use oxc_formatter_markdown::{MarkdownFormatOptions, ProseWrap, XxxInMarkdownCodeBlock};
-use oxc_formatter_toml::TomlFormatOptions;
 use oxc_formatter_yaml::YamlFormatOptions;
 use oxc_parser::Source;
 use oxc_span::SourceType;
 
-use super::{js_text::js_trim, prettier_config::Options};
+use super::{
+    js_text::js_trim,
+    prettier_config::{Options, is_truthy},
+};
 use crate::eslint_parity::is_accepted_by_typescript_eslint;
 
 /// Plugins that only add languages other than JavaScript and TypeScript, so they change nothing here.
@@ -55,21 +57,25 @@ const PLUGINS_FOR_OTHER_LANGUAGES: [&str; 13] = [
     "prettier-plugin-toml",
 ];
 
-/// The parsers of Prettier for JavaScript, and the ones that read TypeScript.
-const JAVASCRIPT_PARSERS: [&str; 8] =
-    ["babel", "acorn", "espree", "meriyah", "babel-flow", "flow", "oxc", "hermes"];
-const TYPESCRIPT_PARSERS: [&str; 3] = ["typescript", "babel-ts", "oxc-ts"];
+/// The parsers of Prettier for JavaScript, and the ones that read types.
+///
+/// Types in Flow look much like the ones in TypeScript, and both keep the quotes in `{ "1": a }`.
+const JAVASCRIPT_PARSERS: [&str; 5] = ["babel", "acorn", "espree", "meriyah", "oxc"];
+const TYPESCRIPT_PARSERS: [&str; 6] =
+    ["typescript", "babel-ts", "oxc-ts", "babel-flow", "flow", "hermes"];
 
 /// Prettier's options with their values checked.
 #[derive(Debug, Clone)]
 pub struct FormatSettings {
     js: JsFormatOptions,
+    /// `js.bracket_same_line` also counts `jsxBracketSameLine`.
+    html_bracket_same_line: bool,
     /// `endOfLine: "auto"` takes the first line ending of the file.
     keeps_line_ending: bool,
     whitespace_sensitivity: WhitespaceSensitivity,
     prose_wrap: ProseWrap,
     formats_embedded_languages: bool,
-    /// Whether the `parser` option names a parser for TypeScript.
+    /// Whether the `parser` option names a parser that reads types.
     parser_reads_typescript: Option<bool>,
     requires_pragma: bool,
     checks_ignore_pragma: bool,
@@ -91,7 +97,7 @@ impl FormatSettings {
                 return Err(format!("the option `{name}` is not supported"));
             }
         }
-        let parser_reads_typescript = match options.get("parser").filter(|it| !it.is_null()) {
+        let parser_reads_typescript = match options.get("parser").filter(|name| is_truthy(name)) {
             None => None,
             Some(Value::String(name)) if TYPESCRIPT_PARSERS.contains(&&**name) => Some(true),
             Some(Value::String(name)) if JAVASCRIPT_PARSERS.contains(&&**name) => Some(false),
@@ -101,13 +107,14 @@ impl FormatSettings {
         };
 
         let quotes = |is_single| if is_single { QuoteStyle::Single } else { QuoteStyle::Double };
+        let html_bracket_same_line = flag(options, "bracketSameLine")? == Some(true);
         let mut js = JsFormatOptions {
             quote_style: quotes(flag(options, "singleQuote")? == Some(true)),
             jsx_quote_style: quotes(flag(options, "jsxSingleQuote")? == Some(true)),
             bracket_spacing: BracketSpacing::from(flag(options, "bracketSpacing")? != Some(false)),
             // The second name is the one that Prettier 2.4 replaced, and it still works
-            bracket_same_line: flag(options, "bracketSameLine")? == Some(true)
-                || flag(options, "jsxBracketSameLine")? == Some(true),
+            bracket_same_line: flag(options, "jsxBracketSameLine")? == Some(true)
+                || html_bracket_same_line,
             single_attribute_per_line: flag(options, "singleAttributePerLine")? == Some(true),
             // The style of Prettier 3.9 and later. Oxfmt stays with the one of 3.8
             union_on_next_line: true,
@@ -163,13 +170,13 @@ impl FormatSettings {
         let uses_tabs = flag(options, "useTabs")? == Some(true);
         js.apply_core(CoreFormatOptions {
             indent_style: if uses_tabs { IndentStyle::Tab } else { IndentStyle::Space },
+            // Prettier takes 0, but never ends on some templates then. `oxc_formatter` panics on them
             indent_width: u8::try_from(tab_width)
                 .ok()
+                .filter(|width| *width > 0)
                 .and_then(|width| IndentWidth::try_from(width).ok())
-                .ok_or_else(|| {
-                    format!("a `tabWidth` over {} is not supported", IndentWidth::MAX)
-                })?,
-            line_width: u16::try_from(print_width)
+                .ok_or_else(|| format!("a `tabWidth` of {tab_width} is not supported"))?,
+            line_width: u16::try_from(print_width.max(i64::from(LineWidth::MIN)))
                 .ok()
                 .and_then(|width| LineWidth::try_from(width).ok())
                 .ok_or_else(|| {
@@ -180,6 +187,7 @@ impl FormatSettings {
         let embedded = [("auto", true), ("off", false)];
         Ok(Self {
             js,
+            html_bracket_same_line,
             keeps_line_ending: line_ending.is_none(),
             whitespace_sensitivity,
             prose_wrap: choice(options, "proseWrap", &prose_wrap)?,
@@ -211,7 +219,11 @@ impl FormatSettings {
 /// # Errors
 /// Returns a text that names the plugin.
 pub fn reject_plugins(options: &Options) -> Result<(), String> {
-    for plugin in options.get("plugins").and_then(Value::as_array).into_iter().flatten() {
+    let Some(plugins) = options.get("plugins") else { return Ok(()) };
+    let Some(plugins) = plugins.as_array() else {
+        return Err(format!("the option `plugins` has to be a list, not {plugins}"));
+    };
+    for plugin in plugins {
         let name = plugin.as_str().unwrap_or_default();
         if !PLUGINS_FOR_OTHER_LANGUAGES.contains(&name) {
             return Err(format!(
@@ -222,9 +234,9 @@ pub fn reject_plugins(options: &Options) -> Result<(), String> {
     Ok(())
 }
 
-/// A set option. Prettier takes `null` for one that is not set.
+/// A set option. Prettier puts the default in place of `null`, and `jsxBracketSameLine` has none.
 fn value_of<'o>(options: &'o Options, name: &str) -> Option<&'o Value> {
-    options.get(name).filter(|value| !value.is_null())
+    options.get(name).filter(|value| !value.is_null() || name == "jsxBracketSameLine")
 }
 
 fn flag(options: &Options, name: &str) -> Result<Option<bool>, String> {
@@ -233,10 +245,16 @@ fn flag(options: &Options, name: &str) -> Result<Option<bool>, String> {
     value.as_bool().map(Some).ok_or_else(invalid)
 }
 
-fn integer(options: &Options, name: &str) -> Result<Option<u64>, String> {
+#[expect(clippy::cast_possible_truncation, reason = "no option needs a number that is so large")]
+fn integer(options: &Options, name: &str) -> Result<Option<i64>, String> {
     let Some(value) = value_of(options, name) else { return Ok(None) };
     let invalid = || format!("the option `{name}` has to be a whole number, not {value}");
-    value.as_u64().map(Some).ok_or_else(invalid)
+    // JSON and TOML can write it as `2.0`
+    value
+        .as_f64()
+        .filter(|number| number.fract() == 0.0)
+        .map(|number| Some(number as i64))
+        .ok_or_else(invalid)
 }
 
 /// @param `choices` - The values that Prettier knows. The first one is its default.
@@ -247,6 +265,30 @@ fn choice<T: Copy>(options: &Options, name: &str, choices: &[(&str, T)]) -> Resu
         format!("the option `{name}` has to be one of {}, not {value}", names.join(", "))
     })
 }
+
+/// The errors of programs that Prettier formats and `oxc_formatter` cannot, by a part of their text.
+///
+/// The formatter panics for the first two. For the others, the tree lacks a part of the code or groups
+/// it in another way, and a fix must not write that to the file.
+const INCOMPLETE_TREES: [&str; 10] = [
+    // `<a b={} />`
+    "JSX attributes must only be assigned a non-empty 'expression'",
+    // `type A = import(b)`, for which Prettier crashes too
+    "String literal expected",
+    // `accessor a?: b`, `declare accessor a` and `readonly accessor a`
+    "An 'accessor' property cannot be declared optional",
+    "'accessor' modifier cannot be used with 'declare'",
+    "'accessor' modifier cannot be used with 'readonly'",
+    // `(this: a) => b`
+    "An arrow function cannot have a `this` parameter",
+    // `[a: string, b: string]: c` and `[a?: string]: b`
+    "An index signature must have exactly one parameter",
+    "An index signature parameter cannot have a question mark",
+    // `type A = [a: ...b[]]`
+    "A labeled tuple element is declared as rest with",
+    // `a ?? b || c`
+    "Logical expressions and coalesce expressions cannot be mixed",
+];
 
 /// `prettier.format(source, options)`
 ///
@@ -273,9 +315,7 @@ pub fn format(
         Some(true) if source_type.is_javascript() => {
             source_type = source_type.with_typescript(true).with_jsx(true);
         }
-        Some(false) if source_type.is_typescript() => {
-            source_type = source_type.with_javascript(true).with_jsx(true);
-        }
+        Some(false) => source_type = source_type.with_javascript(true).with_jsx(true),
         _ => {}
     }
     let mut settings = settings.clone();
@@ -301,22 +341,17 @@ pub fn format(
         // are here, because the formatter takes a parsed program without a session.
         Err(error) => {
             let parsed = oxc_formatter::parse_for_format(read());
-            // The formatter panics on `<a b={} />` and `type A = import(b)`, which have these errors.
-            // Prettier formats the first and crashes on the second
-            let would_panic = parsed
-                .diagnostics
-                .iter()
-                .any(|error| matches!(error.code.number.as_deref(), Some("17000" | "1141")));
+            let is_incomplete = |error: &OxcDiagnostic| {
+                INCOMPLETE_TREES.iter().any(|part| error.message.contains(part))
+            };
             if parsed.fatal_error
-                || would_panic
+                || parsed.diagnostics.iter().any(is_incomplete)
                 || !is_accepted_by_typescript_eslint(&parsed.diagnostics, &parsed.program)
             {
                 return Err(error);
             }
             let program = allocator.alloc(parsed.program);
-            let formatted = print(oxc_formatter::format_program(&allocator, program, options))?;
-            // The tree of such a file can lack a part of the code, and a fix must not delete that
-            if has_same_words(source, &formatted) { Ok(Some(formatted)) } else { Err(error) }
+            print(oxc_formatter::format_program(&allocator, program, options)).map(Some)
         }
     }
 }
@@ -326,17 +361,6 @@ fn print(formatted: Formatted<'_, JsFormatContext<'_>>) -> Result<String, OxcDia
         .print()
         .map(Printed::into_code)
         .map_err(|error| OxcDiagnostic::error(error.to_string()))
-}
-
-/// Whether both texts hold the same letters and digits in the same order.
-fn has_same_words(first: &str, second: &str) -> bool {
-    let words = |text: &str| {
-        text.chars()
-            .filter(|char| char.is_alphanumeric())
-            .flat_map(char::to_lowercase)
-            .collect::<String>()
-    };
-    words(first) == words(second)
 }
 
 /// Whether the first comment of the file holds one of these pragmas, as in `/** @format */`.
@@ -362,41 +386,58 @@ fn has_pragma(source: &str, names: [&str; 2]) -> bool {
 
 /// Formats a part in another language, for `oxc_formatter` and for the formatters of those languages.
 ///
-/// A shorter form of the dispatcher in `apps/oxfmt`. Vue, Astro and Svelte are left out, because no
-/// template literal holds them.
+/// A shorter form of the dispatcher in `apps/oxfmt`. The names are the ones that Prettier knows, which
+/// a code block in Markdown can use: `getSupportInfo` lists them. `mdx`, `handlebars`, `mjml` and `lwc`
+/// have no formatter here. `oxc_formatter` itself asks for `angular-html`.
 fn dispatcher(settings: FormatSettings) -> FormatDispatcher {
     into_dispatcher(move |session, request| {
+        let css = |variant| format_css(session, &request, &settings, variant);
+        let html = |variant| format_html(session, &request, &settings, variant);
+        let json = |variant| format_json(session, &request, &settings, variant);
+        let js = |source_type| format_js(session, &request, &settings, source_type);
+        #[rustfmt::skip]
         let formatted = match request.language {
-            "css" | "postcss" => format_css(session, &request, &settings, CssVariant::Css),
-            "scss" => format_css(session, &request, &settings, CssVariant::Scss),
-            "less" => format_css(session, &request, &settings, CssVariant::Less),
-            "graphql" | "gql" => {
+            "css" | "postcss" | "pcss" | "wxss" => css(CssVariant::Css),
+            "scss" => css(CssVariant::Scss),
+            "less" | "less-css" => css(CssVariant::Less),
+            "graphql" | "gql" | "graphqls" => {
                 let mut options = GraphqlFormatOptions::default();
                 options.apply_core(settings.core());
                 options.bracket_spacing = settings.js.bracket_spacing.value().into();
                 oxc_formatter_graphql::format_to_ir(session, request.text, options)
                     .map_err(Into::into)
             }
-            "html" => format_html(session, &request, &settings, HtmlishVariant::Html),
-            "angular" | "angular-html" => {
-                format_html(session, &request, &settings, HtmlishVariant::Angular)
+            "html" | "hta" | "htm" | "html.hl" | "inc" | "xht" => html(HtmlishVariant::Html),
+            "angular" | "angular-html" | "component.html" | "xhtml" => html(HtmlishVariant::Angular),
+            "vue" => html(HtmlishVariant::Vue),
+            "markdown" | "md" | "pandoc" | "livemd" | "mdown" | "mdwn" | "mkd" | "mkdn" | "mkdown"
+            | "ronn" | "scd" | "workbook" => format_markdown(session, &request, &settings),
+            "json.stringify" | "geojson" | "jsonl" | "sarif" | "topojson" | "importmap" => {
+                json(JsonVariant::JsonStringify)
             }
-            "markdown" | "md" => format_markdown(session, &request, &settings),
-            "json" => format_json(session, &request, &settings, JsonVariant::Json),
-            "jsonc" => format_json(session, &request, &settings, JsonVariant::Jsonc),
-            "json5" => format_json(session, &request, &settings, JsonVariant::Json5),
-            "yaml" | "yml" => format_yaml(session, &request, &settings),
-            "toml" => {
-                let mut options = TomlFormatOptions::default();
-                options.apply_core(settings.core());
-                oxc_formatter_toml::format_to_ir(session, request.text, options).map_err(Into::into)
+            "json" | "4DForm" | "4DProject" | "avsc" | "gltf" | "har" | "ice" | "JSON-tmLanguage"
+            | "json.example" | "mcmeta" | "slnlaunch" | "tact" | "tfstate" | "tfstate.backup"
+            | "webapp" | "webmanifest" | "yy" | "yyp" => json(JsonVariant::Json),
+            "json with comments" | "jsonc" | "code-snippets" | "code-workspace" | "hujson"
+            | "sublime-build" | "sublime-color-scheme" | "sublime-commands"
+            | "sublime-completions" | "sublime-keymap" | "sublime-macro" | "sublime-menu"
+            | "sublime-mousemap" | "sublime-project" | "sublime-settings" | "sublime-theme"
+            | "sublime-workspace" | "sublime_metrics" | "sublime_session" => {
+                json(JsonVariant::Jsonc)
             }
-            "typescript" => format_js(session, &request, &settings, SourceType::ts()),
-            "javascript" => format_js(session, &request, &settings, SourceType::unambiguous()),
-            extension => match SourceType::from_extension(extension) {
-                Ok(source_type) => format_js(session, &request, &settings, source_type),
-                Err(_) => return Ok(DispatchResponse::PreserveOriginal),
-            },
+            "json5" => json(JsonVariant::Json5),
+            "yaml" | "yml" | "mir" | "reek" | "rviz" | "sublime-syntax" | "syntax"
+            | "yaml-tmlanguage" | "yaml.sed" | "yml.mysql" => {
+                format_yaml(session, &request, &settings)
+            }
+            "javascript" | "js" | "node" | "_js" | "bones" | "cjs" | "es" | "es6" | "gs" | "jake"
+            | "jsb" | "jscad" | "jsfl" | "jslib" | "jsm" | "jspre" | "jss" | "mjs" | "njs" | "pac"
+            | "sjs" | "ssjs" | "xsjs" | "xsjslib" | "start.frag" | "end.frag" | "wxs" | "jsx" => {
+                js(SourceType::unambiguous().with_jsx(true))
+            }
+            "typescript" | "ts" | "cts" | "mts" => js(SourceType::ts()),
+            "tsx" | "typescriptreact" | "flow" | "js.flow" => js(SourceType::tsx()),
+            _ => return Ok(DispatchResponse::PreserveOriginal),
         };
         Ok(match formatted {
             Ok(formatted) => DispatchResponse::Formatted(formatted),
@@ -433,8 +474,6 @@ fn format_css<'a>(
         // Prettier reads the CSS of a template literal as SCSS
         let template = CssEmbeddedIn::CssInJsTemplate(CssInJsTemplate::PLACEHOLDER);
         (CssVariant::Scss, Some(template))
-    } else if request.parent_context_as::<CssInHtmlStyleAttribute>().is_some() {
-        (variant, Some(CssEmbeddedIn::HtmlStyleAttribute))
     } else {
         (variant, None)
     };
@@ -471,9 +510,8 @@ fn format_html<'a>(
     let mut options = HtmlishFormatOptions {
         variant,
         whitespace_sensitivity: settings.whitespace_sensitivity,
-        bracket_same_line: settings.js.bracket_same_line,
+        bracket_same_line: settings.html_bracket_same_line,
         single_attribute_per_line: settings.js.single_attribute_per_line,
-        jsx_single_quote: settings.js.jsx_quote_style == QuoteStyle::Single,
         ..HtmlishFormatOptions::default()
     };
     options.apply_core(settings.core());
@@ -569,15 +607,8 @@ fn format_js<'a>(
     let (root, embedded_in) =
         if let Some(&part) = request.parent_context_as::<JsInAngularTemplate>() {
             js_in_angular(part)
-        } else if let Some(handler) = request.parent_context_as::<JsInHtmlEventHandler>() {
-            let quote = if handler.single_quoted { QuoteStyle::Single } else { QuoteStyle::Double };
-            (
-                JsRoot::Program {
-                    semicolons: ProgramSemicolons::LoneExpressionOmitted,
-                    layout: ProgramLayout::Indented,
-                },
-                JsEmbeddedIn { html_attribute_quote: Some(quote), ..JsEmbeddedIn::default() },
-            )
+        } else if let Some(&part) = request.parent_context_as::<JsInVueTemplate>() {
+            js_in_vue(part)
         } else {
             let semicolons = if request.parent_context_as::<XxxInMarkdownCodeBlock>().is_some() {
                 ProgramSemicolons::LoneJsxOmitted
@@ -597,9 +628,9 @@ fn format_js<'a>(
     )
 }
 
-/// An expression in the `template` of an Angular component.
-fn js_in_angular(part: JsInAngularTemplate) -> (JsRoot, JsEmbeddedIn) {
-    let expression = |layout| ExpressionRoot {
+/// An expression in the template of another language.
+fn expression(layout: ExpressionLayout) -> ExpressionRoot {
+    ExpressionRoot {
         layout,
         tailwind_classes: false,
         ends_at_double_brace: false,
@@ -608,7 +639,11 @@ fn js_in_angular(part: JsInAngularTemplate) -> (JsRoot, JsEmbeddedIn) {
         in_jsx_braces: false,
         regex_start_in_parens: false,
         host_suffix: 0,
-    };
+    }
+}
+
+/// An expression in the `template` of an Angular component.
+fn js_in_angular(part: JsInAngularTemplate) -> (JsRoot, JsEmbeddedIn) {
     let root = match part {
         JsInAngularTemplate::Interpolation | JsInAngularTemplate::ValueInterpolation => {
             ExpressionRoot { ends_at_double_brace: true, ..expression(ExpressionLayout::Bare) }
@@ -629,4 +664,67 @@ fn js_in_angular(part: JsInAngularTemplate) -> (JsRoot, JsEmbeddedIn) {
         ..JsEmbeddedIn::default()
     };
     (JsRoot::Expression(root), embedded_in)
+}
+
+/// A part of the `<template>` of a Vue file, which is a code block in Markdown.
+///
+/// Oxfmt sets more options here, to keep code as it is that Prettier changes the meaning of.
+fn js_in_vue(part: JsInVueTemplate) -> (JsRoot, JsEmbeddedIn) {
+    let root = match part {
+        JsInVueTemplate::Interpolation => JsRoot::Expression(ExpressionRoot {
+            ends_at_double_brace: true,
+            ..expression(ExpressionLayout::Bare)
+        }),
+        JsInVueTemplate::Binding { .. } => {
+            JsRoot::Expression(expression(ExpressionLayout::Hug { literals: true }))
+        }
+        JsInVueTemplate::Expression { .. } | JsInVueTemplate::HandlerExpression => {
+            JsRoot::Expression(expression(ExpressionLayout::Hug { literals: false }))
+        }
+        JsInVueTemplate::ForSource => JsRoot::Expression(expression(ExpressionLayout::Group)),
+        JsInVueTemplate::Handler => JsRoot::Program {
+            semicolons: ProgramSemicolons::MarksStatements,
+            layout: ProgramLayout::Indented,
+        },
+        JsInVueTemplate::ForAlias => JsRoot::FunctionParams { parens: ParamsParens::WhenMany },
+        JsInVueTemplate::SlotProps => JsRoot::FunctionParams { parens: ParamsParens::Never },
+        JsInVueTemplate::ScriptGeneric => JsRoot::TypeParameters,
+    };
+    let embedded_in = JsEmbeddedIn {
+        html_attribute_quote: (part != JsInVueTemplate::Interpolation)
+            .then_some(QuoteStyle::Double),
+        ..JsEmbeddedIn::default()
+    };
+    (root, embedded_in)
+}
+
+#[cfg(test)]
+mod test {
+    use oxc_span::SourceType;
+
+    use super::{FormatSettings, format};
+
+    #[test]
+    fn test() {
+        crate::eslint_parity::port_cases::test("prettier_format");
+    }
+
+    /// No case can hold these, because Prettier formats them. See `not-supported.jsonl`.
+    #[test]
+    fn leaves_incomplete_trees_alone() {
+        let settings = FormatSettings::new(&serde_json::Map::new()).unwrap();
+        for source in [
+            "const a = <b c={} />;",
+            "class A { accessor b?: c }",
+            "class A { readonly accessor b }",
+            "class A { declare accessor b }",
+            "const a = (this: b) => c;",
+            "type A = { [a: string, b: string]: c };",
+            "type A = { [a?: string]: b };",
+            "type A = [a: ...b[]];",
+            "a ?? b || c;",
+        ] {
+            assert!(format(source, SourceType::tsx(), &settings).is_err(), "{source}");
+        }
+    }
 }

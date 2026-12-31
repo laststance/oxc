@@ -1,0 +1,91 @@
+{"input":{"glob":"*.js","paths":["a.js","src/a.js","src/b/a.js",".a.js","a.ts","src/a.test.js","[id].js"]},"want":"path 1001001\nname 1111011\n"}
+{"input":{"glob":"src/*.js","paths":["a.js","src/a.js","src/b/a.js",".a.js","a.ts","src/a.test.js","[id].js"]},"want":"path 0100010\nname 0000000\n"}
+{"input":{"glob":"src/**","paths":["a.js","src/a.js","src/b/a.js",".a.js","a.ts","src/a.test.js","[id].js"]},"want":"path 0110010\nname 0000000\n"}
+{"input":{"glob":"**/*.js","paths":["a.js","src/a.js","src/b/a.js",".a.js","a.ts","src/a.test.js","[id].js"]},"want":"path 1111011\nname 1111011\n"}
+{"input":{"glob":"src/**/*.js","paths":["a.js","src/a.js","src/b/a.js",".a.js","a.ts","src/a.test.js","[id].js"]},"want":"path 0110010\nname 0000000\n"}
+{"input":{"glob":"**","paths":["a.js","src/a.js","src/b/a.js",".a.js","a.ts","src/a.test.js","[id].js"]},"want":"path 1111111\nname 1111111\n"}
+{"input":{"glob":"*","paths":["a.js","src/a.js","src/b/a.js",".a.js","a.ts","src/a.test.js","[id].js"]},"want":"path 1001101\nname 1111111\n"}
+{"input":{"glob":"./src/*.js","paths":["a.js","src/a.js","src/b/a.js",".a.js","a.ts","src/a.test.js","[id].js"]},"want":"path 0100010\nname 0000000\n"}
+{"input":{"glob":"././src/a.js","paths":["a.js","src/a.js","src/b/a.js",".a.js","a.ts","src/a.test.js","[id].js"]},"want":"path 0100000\nname 0000000\n"}
+{"input":{"glob":"!*.js","paths":["a.js","src/a.js","src/b/a.js",".a.js","a.ts","src/a.test.js","[id].js"]},"want":"path 0110110\nname 0000100\n"}
+{"input":{"glob":"!!*.js","paths":["a.js","src/a.js","src/b/a.js",".a.js","a.ts","src/a.test.js","[id].js"]},"want":"path 1001001\nname 1111011\n"}
+{"input":{"glob":"!./src/a.js","paths":["a.js","src/a.js","src/b/a.js",".a.js","a.ts","src/a.test.js","[id].js"]},"want":"path 1011111\nname 1111111\n"}
+{"input":{"glob":"!!./src/a.js","paths":["a.js","src/a.js","src/b/a.js",".a.js","a.ts","src/a.test.js","[id].js"]},"want":"path 0000000\nname 0000000\n"}
+{"input":{"glob":"./!src/a.js","paths":["a.js","src/a.js","src/b/a.js",".a.js","a.ts","src/a.test.js","[id].js"]},"want":"path 1011111\nname 1111111\n"}
+{"input":{"glob":"","paths":["a.js","src/a.js","src/b/a.js",".a.js","a.ts","src/a.test.js","[id].js"]},"want":"broken\n"}
+{"input":{"glob":"./","paths":["a.js","src/a.js","src/b/a.js",".a.js","a.ts","src/a.test.js","[id].js"]},"want":"path 0000000\nname 0000000\n"}
+{"input":{"glob":"/a.js","paths":["a.js","src/a.js","src/b/a.js",".a.js","a.ts","src/a.test.js","[id].js"]},"want":"path 0000000\nname 0000000\n"}
+{"input":{"glob":"/**","paths":["a.js","src/a.js","src/b/a.js",".a.js","a.ts","src/a.test.js","[id].js"]},"want":"path 0000000\nname 0000000\n"}
+{"input":{"glob":"*.(js|ts)","paths":["a.js","src/a.js","src/b/a.js",".a.js","a.ts","src/a.test.js","[id].js"]},"want":"path 1001101\nname 1111111\n"}
+{"input":{"glob":"(a|b).js","paths":["a.js","src/a.js","src/b/a.js",".a.js","a.ts","src/a.test.js","[id].js"]},"want":"path 1000000\nname 1110000\n"}
+{"input":{"glob":"+(\"|\"|@(a|b)|+(a)b)/**","paths":["abab|/a.js","aaba/a.js","a.js","x.js","b/a/b.js"]},"want":"path 11001\nname 00000\n"}
+{"input":{"glob":"+(é|*(a|b)).js","paths":["éé.js","aaaa.js","js.js",".js.js","a.ts","bb.js"]},"want":"path 000000\nname 000000\n"}
+{"input":{"glob":":.?s","paths":[":.as"," /é/b.js",":.és.js",":..s"]},"want":"path 1001\nname 1001\n"}
+{"input":{"glob":"!!(\"{\"|[*\"]).{js,ts}","paths":["{.{js,ts}.js","{.ts","{{.ts",".js.js","b/*.ts"]},"want":"path 11101\nname 11101\n"}
+{"input":{"glob":"+(?|\\}a|).?s","paths":["b.as","é.és.js","b.a|s.js","b.s","}a.és.js","a/+.js"]},"want":"path 000000\nname 000001\n"}
+{"input":{"glob":"*(?<x>)./*.js","paths":["\\/c/1.js","?<x>./.js.js","a.b.ts",".<x>./.a.js","b./b.c.js","!é<x>./x.js"]},"want":"path 010111\nname 000000\n"}
+{"input":{"glob":"{[..**..a}!(..\\$****;|[|)","paths":[".a..$;[.js","{[...a..a}..$a/b;.js","ab.js","ab.ts",".b.c","{[..a/b..a}b.js"]},"want":"path 001100\nname 001100\n"}
+{"input":{"glob":"\u0000[[:word:]]/*.*","paths":["_/b.c..js","A/x.x","1/..a","?.js","A/ab.ab","a/(a)/abc.js"]},"want":"path 111010\nname 000000\n"}
+{"input":{"glob":"+(a|a).js","paths":["a.js","src/a.js","src/b/a.js",".a.js","a.ts","src/a.test.js","[id].js"]},"want":"path 0000000\nname 0000000\n"}
+{"input":{"glob":"[é]/!!(/**%||)\\-/[(]!(__|!|/**/\\().?s","paths":["z/!x-/a!(__|!|/$/a.b/b.as","z/!b-/a!(__|!|/(a)/.as.js"," /$.ts","a/!/x%-/b!(__|!|/👍/x..s","a/!/a/b%-/[(]!(__|!|/{a}/c/b.s","[é]/!x-/(!(__|!|/b..s"]},"want":"path 000001\nname 000000\n"}
+{"input":{"glob":"!!\\\\\\\\.js","paths":["\\\\.js","\\a\\.js","\\.js"]},"want":"path 001\nname 001\n"}
+{"input":{"glob":"[[\\].js","paths":["!z.js","z.js","b.js","a.s","[[].js"]},"want":"path 00001\nname 00001\n"}
+{"input":{"glob":"@(\\+x|++++|:)/*.js","paths":[":/.js.js",":/b.c.js","::/.a.js","++++:/x.js","+++++x/b.c.js","++++++++/b.c.js"]},"want":"path 000000\nname 000000\n"}
+{"input":{"glob":"*([a)??.*","paths":["[axé?.x","x?.a","[a[aé..b.c","[aé..js","![a.a.a","a...js"]},"want":"path 001101\nname 001101\n"}
+{"input":{"glob":"?(_|\"/\"|)/**","paths":["_/.a.js","a.js","{a}.js","*/ab/+.js","b.js","!/a/b.js"]},"want":"path 100000\nname 000000\n"}
+{"input":{"glob":"*(*(a)| +(a) ).?s","paths":["a.as",".és.js","|/[a].js","!.a(aa|  ).?s.js","a.b.ts"]},"want":"path 10000\nname 10000\n"}
+{"input":{"glob":"\\.*","paths":["!.a/b.js",".a.js",".x.js","a.js"]},"want":"path 0110\nname 0110\n"}
+{"input":{"glob":"{**}.ts","paths":["x.t","!x.ts","b.c.ts","{b.c}.ts","ab.ts"]},"want":"path 00010\nname 00010\n"}
+{"input":{"glob":"**/**/","paths":["{a}.js","b.c","a.js","+/!a.js","aa/c/$.js","x.js"]},"want":"path 000000\nname 000000\n"}
+{"input":{"glob":"+()****../**","paths":["+/abc/é.ts","bx..a","-.ts","bab...js",".a...js",".a/👍/\\.js"]},"want":"path 010001\nname 010000\n"}
+{"input":{"glob":"a*/]\"{\".?s","paths":["aa/]{..s",".a/]{.és.js","a/]{.as","!a/]{.és.js","!aa]{..s","c/\\/1.js"]},"want":"path 101000\nname 000000\n"}
+{"input":{"glob":"A..*(?*/*.js","paths":["A..a/b(/a.js","$.js","!A...a(é/a/b.js","A.x(?a/b/a.js","A..(?x/.js.js","A..b.c(aab/b.c.js"]},"want":"path 000000\nname 000000\n"}
+{"input":{"glob":"\\\"","paths":["a.js"]},"want":"path 0\nname 0\n"}
+{"input":{"glob":"\\\\\\","paths":["\\\\.js","b.ts"]},"want":"path 00\nname 00\n"}
+{"input":{"glob":"!(a||/)","paths":["a.js","b.js","aa.ts"]},"want":"path 111\nname 111\n"}
+{"input":{"glob":"\\w.js","paths":["w.j","w.js","[a]/aa.ts"]},"want":"path 010\nname 010\n"}
+{"input":{"glob":")|\\w{\\\\\\\\\\a}.js","paths":["|.ts",")|w\\\\a.js"]},"want":"path 00\nname 00\n"}
+{"input":{"glob":"1👍+( b|\\||.).js","paths":["1👍.js","1👍..js","1👍.ajs"]},"want":"path 010\nname 010\n"}
+{"input":{"glob":"././\\$\"\".ts","paths":["$.ts","!$.t","[a].ts","!$.ts"]},"want":"path 1000\nname 1000\n"}
+{"input":{"glob":"[^a-c,]b.*","paths":["bb..a","aab..a","ab.a","b.b.c","bb.ab"]},"want":"path 00000\nname 00000\n"}
+{"input":{"glob":"./!c!(*(👍)|*(👍)|\"|\").js","paths":["c.js","c!(👍|||).js","c.j"]},"want":"path 101\nname 101\n"}
+{"input":{"glob":"[[[:space:]!/b.js","paths":["a!/b.js","b!/b.js"," /a/ .ts","\"/*.ts"]},"want":"path 0000\nname 0000\n"}
+{"input":{"glob":"_\\\\\\.js","paths":["x.ts","_.js","_\\.js","ab/(a)/{a}.js","_\\.j"]},"want":"path 00100\nname 00100\n"}
+{"input":{"glob":"!(\"\"++).js","paths":["++++.js","++.js","!a/1/-.ts","x.js","++++|.js"]},"want":"path 00010\nname 00010\n"}
+{"input":{"glob":"\"a.b\"/**","paths":["a.b","!/a.b/b.c","a.b/b.c","a.b/x.js","a.b/.c.js"]},"want":"path 00111\nname 00000\n"}
+{"input":{"glob":"\\**.*","paths":["!ab..a",".a..js","a/b.a","!b.c..a","!a.ts","x!a..js"]},"want":"path 000000\nname 000000\n"}
+{"input":{"glob":"**\\\\\\.{js,ts}","paths":["!a.ts","b.c\\.ts","a\\.js",".a\\.js","aa.js"]},"want":"path 01110\nname 01110\n"}
+{"input":{"glob":"a/)/**/.[jt]s","paths":["a/)/.bs.js","a/)/.js.js","a/)/a.b/.a.js","a.b/\".ts"]},"want":"path 0000\nname 0000\n"}
+{"input":{"glob":"\\??.*","paths":["??.a/b.js","+.ts","!é?.ab",".?.b/.c.js","a?.x","a.b/x.js"]},"want":"path 000000\nname 000000\n"}
+{"input":{"glob":"{a/..(..\"b\"}.js","paths":["a/.js.js","b.js","-/aa.js","(.js","{a/..(..b}.js"]},"want":"path 00010\nname 00010\n"}
+{"input":{"glob":"c@(?|\\a|👍).js","paths":["c👍a.s","ca.js","c.a.js","a.js","\\/a/b.js","c.js"]},"want":"path 000000\nname 000000\n"}
+{"input":{"glob":"[/:[xblank:]]/*.js","paths":["b]/ab.s","z]/ab.js","ab/.a.ts","!z]/b.c.js","z]/.a.js","a]/b.c.js"]},"want":"path 000000\nname 000000\n"}
+{"input":{"glob":"[[:alpha:]].js","paths":["a.js","src/a.js","src/b/a.js",".a.js","a.ts","src/a.test.js","[id].js"]},"want":"path 1000000\nname 1110000\n"}
+{"input":{"glob":"[^[:digit:]].js","paths":["a.js","src/a.js","src/b/a.js",".a.js","a.ts","src/a.test.js","[id].js"]},"want":"path 1000000\nname 1110000\n"}
+{"input":{"glob":"+([a]|**)\"(\"/a.{js,ts}","paths":["[a](a.ts","b(/xa.ts","a(/a.ats","zz(/a.ts",".a/a.b/é.ts","(/a.ts"]},"want":"path 000000\nname 000000\n"}
+{"input":{"glob":"././[[:print:][]*.{js,ts}","paths":["[zx.ts","ba.js","x/ .js","z[]x.ts","!zaa/b.js","z[]a/b.{js,s}.js"]},"want":"path 110100\nname 111111\n"}
+{"input":{"glob":"!!![^] (]*(\\??cab | )1/**","paths":["b (]??cab 1/b.c","aa.ts","a (]cab  1/b.c","a (]  1.js","z (]  1.js","z (]1/ab.js"]},"want":"path 111111\nname 111111\n"}
+{"input":{"glob":"!!a/[:[xxdigit:] ^{,}/b/a.js","paths":["a/[:[xxdigit:] ^/b/aa.js","a/b ^/b/a.js","a/: ^/b/a.js","ab/\\/{a}.ts","a/z ^/b/a.js","1.js"]},"want":"path 000000\nname 000000\n"}
+{"input":{"glob":"[\\][:lower:]]!(\\|)/**/*.js","paths":["![]a]/(a)/+/a/b.js","[]z]/x/b.c.js","[]z]/!a/$/.a.js","zb]/x.js","bb]/.a.js","z[:lower:]]/x.js"]},"want":"path 000111\nname 000000\n"}
+{"input":{"glob":"****[   [[:graph:]]1./**","paths":[".a[   11./ab.js","(a).ts","b.c[   -1./a/b.js",".a[    1./a/b.js","a/b   .1./a.js","x[   11./a/b.js"]},"want":"path 111101\nname 111111\n"}
+{"input":{"glob":"a+([(,[:print:]]b|*).?s","paths":["ab]b]b.és.js","ab]bb]b.és.js","ab]bab|.és.js","a.s"," .ts","ab]b.s"]},"want":"path 000000\nname 000000\n"}
+{"input":{"glob":"*[^-:]*]/a.js","paths":["bab]a.js","é.ts","a/bba]/a.js","x[^-:/]a]/a.js","aa/|/+.js","xbx]/a.js"]},"want":"path 000001\nname 000000\n"}
+{"input":{"glob":"*+(*(@(a)))\\(.ts","paths":[".a+()(.ts","b.c+()(.ts","-.ts","a/b+(xx)(.t",".a+(aa)(.ts","ab+()(ts.js"]},"want":"path 111010\nname 111010\n"}
+{"input":{"glob":"\\*","paths":["b.c","ab.js",".a.js","b/.a/1.js","\\/*.js","c/é.ts"]},"want":"path 000000\nname 000000\n"}
+{"input":{"glob":"x.***?(?<_|).js","paths":["x.a.js","x.b.cb.js","+.js","\\.ts","x.x.js"]},"want":"path 11001\nname 11001\n"}
+{"input":{"glob":"..*","paths":["...a","..x","..a",".ab.js"]},"want":"path 1110\nname 1110\n"}
+{"input":{"glob":"(.*","paths":["(.a","(.ab",".a.js","(.b.c","(.x"]},"want":"path 00000\nname 00000\n"}
+{"input":{"glob":"!{,**,}/a.js","paths":["a.js","{a}/|/a.js","{,a,}/a.s","{,,}/a.js"]},"want":"path 1010\nname 1111\n"}
+{"input":{"glob":"[^?-].js","paths":[" /a.b.js","[^é].js","a.b/👍.ts","a.js","a.b/x.ts"]},"want":"path 00010\nname 00010\n"}
+{"input":{"glob":"[!a-c:[xascii:]].js","paths":["[!a-c:[xascii]].js","!].js","a].js","z].js"]},"want":"path 0000\nname 0000\n"}
+{"input":{"glob":"\"\"x[!{[:cntrl:]x.js","paths":["xbx.js","x!x.js","xax.js","x!{[:cntrl:]x.js"]},"want":"path 0000\nname 0000\n"}
+{"input":{"glob":"[-![:upper:] ].ts","paths":["b ].ts","[-![:upper:] ].ts","- ].ts","z ].ts","\".ts"]},"want":"path 01000\nname 01000\n"}
+{"input":{"glob":"[a-c\":[xpunct:]]\"(\".js","paths":["z](.js","!b](.js","[a-c:[xpunct:]](.js","a](.js"]},"want":"path 0000\nname 0000\n"}
+{"input":{"glob":"\"{\"[?[:alnum:]|].(js|ts)","paths":["{z|].jsjs","{z|]..js","b.ts","{b|].jsts","{a|].b"]},"want":"path 00100\nname 00100\n"}
+{"input":{"glob":"+([a|?|.)!(/)/**/*.js","paths":["|.ts"," /.a.js","b/b.c.js","x/a/b.js","-/a/b.js","!./ab.js"]},"want":"path 000001\nname 000000\n"}
+{"input":{"glob":"{**..z..(}***.js","paths":["!.a.js","{a/b..z..(}a.js","a.js","zab.js","za.js","{b.c..z..(}.js"]},"want":"path 000110\nname 000110\n"}
+{"input":{"glob":"!.//A+(é\\w|1x..\"(\"|)b/é(/a.js","paths":["A+(éw|1x..b/é(/a.js","A+(éw|1x..bb/é(/a.js","b/👍.js","{a}/(a).ts"]},"want":"path 0000\nname 0000\n"}
+{"input":{"glob":"(?<>a).js","paths":["?<>a.js","a.js"]},"want":"path 10\nname 10\n"}
+{"input":{"glob":"a\\**.js","paths":["a*.js","a*b.js","ab.js"]},"want":"path 110\nname 110\n"}
+{"input":{"glob":"+(@(\\a)|a).js","paths":["a.js","@a.js","+(@(a)|a).js"]},"want":"path 100\nname 100\n"}
+{"input":{"glob":"a\\\\\\\\\\\\b/*.js","paths":["ab/a.js","a\\b/a.js","a\\\\b/a.js","a/a.js"]},"want":"path 0100\nname 0000\n"}
