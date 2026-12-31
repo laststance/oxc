@@ -3,13 +3,17 @@
 use cow_utils::CowUtils;
 use rayon::prelude::*;
 
-use std::path::Path;
+use rustc_hash::FxHashMap;
+use std::{path::Path, sync::Arc};
 
 use super::{
     LINT_THREAD_STACK_SIZE,
-    case::{Case, Outcome, check_recorded_cases, lint},
+    case::{Case, Outcome, check_recorded_cases, lint, read_config},
 };
-use crate::rule::RuleMeta;
+use crate::{
+    ConfigStore, FixKind, LintOptions, LintRunner, LintServiceOptions, Linter, rule::RuleMeta,
+    suppression::DiffManager,
+};
 
 /// Runs every recorded case of a rule and expects exactly what the original reports.
 ///
@@ -279,6 +283,44 @@ fn resolver_that_one_package_installed_is_still_missing_in_the_other() {
 
     // Act, Assert
     check_reports_in_both_orders("resolver", &files, [(&installed, 0), (&missing, 2)]);
+}
+
+/// TypeScript drops the byte order mark at the start of a file, so its places are three bytes too low
+/// for the file. A fix at such a place would delete other code.
+#[test]
+fn fix_of_a_rule_with_types_changes_the_right_place_after_a_byte_order_mark() {
+    // Arrange
+    let files = [
+        ("file.ts", "\u{feff}declare const s: string;\nexport const t = s as string;\n"),
+        ("tsconfig.json", r#"{ "compilerOptions": { "strict": true } }"#),
+    ];
+    let folder = write_project("byte-order-mark", &files);
+    let config = serde_json::json!({
+        "plugins": ["typescript"],
+        "categories": { "correctness": "off" },
+        "options": { "eslintParity": true },
+        "rules": { "typescript/no-unnecessary-type-assertion": "error" },
+    });
+    let Ok((config, plugins)) = read_config(&config) else { panic!("the config is valid") };
+    let config = ConfigStore::new(config, FxHashMap::default(), plugins);
+    let linter = Linter::new(LintOptions::default(), config, None).with_fix(FixKind::Fix);
+    let runner = LintRunner::builder(LintServiceOptions::new(folder.clone()), linter)
+        .with_type_aware(true)
+        .with_fix_kind(FixKind::Fix)
+        .build()
+        .unwrap();
+    let (sender, receiver) = std::sync::mpsc::channel();
+    let no_suppressions = Arc::new(DiffManager::new(Arc::default(), false, true, false));
+
+    // Act
+    let file = Arc::from(folder.join("file.ts").as_os_str());
+    runner.lint_files::<false>(&[file], sender, &no_suppressions, None).unwrap();
+
+    // Assert
+    assert_eq!(receiver.iter().count(), 0);
+    let fixed = std::fs::read_to_string(folder.join("file.ts")).unwrap();
+    assert_eq!(fixed, "\u{feff}declare const s: string;\nexport const t = s;\n");
+    std::fs::remove_dir_all(folder).unwrap();
 }
 
 /// Expected results are what ESLint reports with these rules on. The report of a variable that the
