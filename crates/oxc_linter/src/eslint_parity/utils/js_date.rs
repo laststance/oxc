@@ -21,13 +21,21 @@ pub fn time_clip(time: f64) -> f64 {
 }
 
 /// Days from 1970 to the first day of a month. A month can be outside of the year.
-#[expect(clippy::suboptimal_flops, reason = "V8 rounds after each step")]
+///
+/// @returns `NaN` for a year or a month that V8 does not take.
 fn days_to_month(year: f64, month: f64) -> f64 {
-    let (year, month) = (year + (month / 12.0).floor(), month.rem_euclid(12.0));
-    // Years that start in March have their extra day at the end
-    let (year, month) = if month < 2.0 { (year - 1.0, month + 10.0) } else { (year, month - 2.0) };
-    let leap_days = (year / 4.0).floor() - (year / 100.0).floor() + (year / 400.0).floor();
-    365.0 * year + leap_days + ((153.0 * month + 2.0) / 5.0).floor() - 719_468.0
+    const DAYS: [i32; 12] = [0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334];
+    if !(year.abs() <= 1e6 && month.abs() <= 1e7) {
+        return f64::NAN;
+    }
+    #[expect(clippy::cast_possible_truncation, reason = "whole numbers in the limits above")]
+    let (year, month) = (year as i32, month as i32);
+    let (year, month) = (year + month.div_euclid(12), month.rem_euclid(12));
+    let is_leap = year % 4 == 0 && (year % 100 != 0 || year % 400 == 0);
+    // V8 moves the years to positive ones. The ones that stay negative are off by a day there too
+    let years = year + 399_999;
+    let days = 365 * years + years / 4 - years / 100 + years / 400 - 146_816_162;
+    f64::from(days + DAYS[month as usize] + i32::from(is_leap && month > 1))
 }
 
 /// `new Date(year, month, …)`.
@@ -71,7 +79,8 @@ fn date_tokens(text: &str) -> Vec<DateToken> {
     const MONTHS: [&str; 12] =
         ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
     let mut tokens = Vec::new();
-    let mut rest = text;
+    // V8 takes this character for the end
+    let mut rest = text.split('\0').next().unwrap_or(text);
     while let Some(first) = rest.chars().next() {
         let is_in_word = |char: char| char >= 'A' && !is_whitespace(char);
         let mut depth = 0;
@@ -323,7 +332,7 @@ impl DateParser {
                 self.time.push(value);
                 self.skip('.');
             }
-        } else if is_next_time && self.skip('.') {
+        } else if self.skip('.') && is_next_time {
             self.time.push(value);
             let fraction = milliseconds(self.tokens.next()?)?;
             if self.time.len() < 4 {
@@ -354,14 +363,12 @@ impl DateParser {
     #[expect(clippy::suboptimal_flops, reason = "V8 rounds after each step")]
     fn finish(mut self) -> Option<f64> {
         (!self.day.is_empty()).then_some(())?;
-        let is_single = self.day.len() == 1;
         self.day.resize(3, 1);
         let is_day = |value: i32| (1..=31).contains(&value);
         let [first, second, third] = self.day[..] else { return None };
         let (mut year, month, day) = match self.named_month {
             None if self.is_iso || !is_day(first) => (first, second, third),
             None => (third, first, second),
-            Some(month) if is_single => (second, month, first),
             Some(month) if !is_day(first) => (first, month, second),
             Some(month) => (second, month, first),
         };
@@ -381,13 +388,14 @@ impl DateParser {
         let is_in_range = hour < 24 && minute < 60 && second < 60 && fraction < 1000;
         let is_midnight = (hour, minute, second, fraction) == (24, 0, 0, 0);
         ((1..=12).contains(&month) && is_day(day) && (is_in_range || is_midnight)).then_some(())?;
-        let offset = self.zone_sign.unwrap_or(1)
-            * (self.zone_hour.unwrap_or(0) * 60 + self.zone_minute.unwrap_or(0));
+        // V8 counts the seconds of the zone in 32 bits, and takes what is left of too many
+        let zone_hours = self.zone_hour.unwrap_or(0).wrapping_mul(3600);
+        let offset = zone_hours.wrapping_add(self.zone_minute.unwrap_or(0) * 60);
+        (offset >= 0).then_some(())?;
+        let offset = f64::from(self.zone_sign.unwrap_or(1)) * f64::from(offset);
         let days = days_to_month(f64::from(year), f64::from(month - 1)) + f64::from(day - 1);
-        let minutes = f64::from(hour * 60 + minute) - f64::from(offset);
-        Some(time_clip(
-            days * DAY + (minutes * 60.0 + f64::from(second)) * 1000.0 + f64::from(fraction),
-        ))
+        let seconds = f64::from((hour * 60 + minute) * 60 + second) - offset;
+        Some(time_clip(days * DAY + seconds * 1000.0 + f64::from(fraction)))
     }
 }
 
@@ -431,4 +439,9 @@ pub fn date_text(time: f64) -> String {
         (seconds / 60.0).floor() % 60.0,
         seconds % 60.0,
     )
+}
+
+#[test]
+fn test() {
+    crate::eslint_parity::port_cases::test("js_date");
 }
