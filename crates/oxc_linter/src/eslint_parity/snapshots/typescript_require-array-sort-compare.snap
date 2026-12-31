@@ -1,0 +1,27 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+3:3-3:16 Require 'compare' argument.
+2:1-2:25 Require 'compare' argument.
+3:3-3:11 Require 'compare' argument.
+5:1-5:23 Require 'compare' argument.
+3:3-3:11 Require 'compare' argument.
+3:3-3:11 Require 'compare' argument.
+5:1-5:34 Require 'compare' argument.
+3:3-3:11 Require 'compare' argument.
+3:3-3:12 Require 'compare' argument.
+3:3-3:11 Require 'compare' argument.
+3:3-3:11 Require 'compare' argument.
+5:1-5:14 Require 'compare' argument.
+3:3-3:15 Require 'compare' argument.
+3:3-3:11 Require 'compare' argument.
+3:3-3:16 Require 'compare' argument.
+3:25-3:33 Require 'compare' argument.
+3:3-3:11 Require 'compare' argument.
+3:3-3:11 Require 'compare' argument.
+3:3-3:11 Require 'compare' argument.
+3:25-3:33 Require 'compare' argument.
+3:3-3:15 Require 'compare' argument.
+2:1-2:17 Require 'compare' argument.
+3:3-3:11 Require 'compare' argument.
+5:1-5:25 Require 'compare' argument.

@@ -9,7 +9,7 @@ use oxc_ast::{
     AstKind,
     ast::{
         Argument, BindingPattern, Expression, FormalParameters, FunctionType, JSXAttributeName,
-        MemberExpression, TSTypeAnnotation,
+        MemberExpression, Statement, TSTypeAnnotation,
     },
 };
 use oxc_parser::Kind;
@@ -110,6 +110,26 @@ pub fn is_assigned_member(member: NodeId, ctx: &LintContext) -> bool {
     }
 }
 
+/// Whether the TypeScript parser reads the statement as a directive of a `static` block.
+///
+/// ESLint's own parser and Oxc only know directives of files and functions. Rules that treat
+/// directives in their own way call it next to a check for `AstKind::Directive`.
+pub fn is_static_block_directive(statement: NodeId, ctx: &LintContext) -> bool {
+    ctx.source_type().is_typescript()
+        && matches!(
+            ctx.nodes().parent_kind(statement),
+            AstKind::StaticBlock(block) if block
+                .body
+                .iter()
+                .take_while(|statement| matches!(
+                    statement,
+                    Statement::ExpressionStatement(it)
+                        if matches!(it.expression, Expression::StringLiteral(_))
+                ))
+                .any(|other| other.node_id() == statement)
+        )
+}
+
 /// Finds the deepest ESTree node around each offset, like ESLint's `getNodeByRangeIndex`.
 ///
 /// Rules call it for comments, which belong to no AST node. One pass over the AST answers all
@@ -203,16 +223,13 @@ pub fn estree_span<'a>(ctx: &LintContext<'a>, node: &AstNode<'a>) -> Span {
     let parent = ctx.nodes().parent_kind(node.id());
     let end = match (annotated_pattern(parent), parent) {
         (Some((_, annotation)), _) => annotation.end,
-        // The `?` belongs to the name too
+        // The `?` belongs to the name too, but not the value in `a? = 1`
         (None, AstKind::FormalParameter(parameter)) if parameter.optional => {
-            if parameter.initializer.is_some() {
-                // `a? = 1` does not compile, and the default is no part of the name
-                let rest = ctx.source_range(Span::new(span.end, parameter.span.end));
-                rest.find('?')
-                    .and_then(|at| u32::try_from(at + 1).ok())
-                    .map_or(span.end, |length| span.end + length)
-            } else {
-                parameter.span.end
+            match parameter.initializer {
+                Some(_) => ctx
+                    .find_next_token_within(span.end, parameter.span.end, "?")
+                    .map_or(span.end, |distance| span.end + distance + 1),
+                None => parameter.span.end,
             }
         }
         _ => span.end,

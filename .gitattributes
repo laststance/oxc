@@ -40,3 +40,5 @@ crates/oxc_linter/src/eslint_parity/static_value/** linguist-generated=true
 
 # The fixtures of ESLint plugins, byte for byte
 crates/oxc_linter/eslint_parity_files/** -text linguist-vendored
+tasks/eslint_parity/KNOWN-DIFFERENCES.md merge=union
+tasks/eslint_parity/not-supported.jsonl merge=union

@@ -48,7 +48,8 @@ pub fn inner_code<'a>(node: AstKind<'a>, inner: AstKind<'a>, ctx: &LintContext<'
 
 /// Whether a node means the same under every parent.
 pub fn is_strong_precedence_node(node: AstKind<'_>) -> bool {
-    node.is_literal()
+    // `is_literal` also takes a template, which gets parentheses here
+    node.is_literal() && !matches!(node, AstKind::TemplateLiteral(_))
         || matches!(
             node,
             AstKind::IdentifierReference(_)

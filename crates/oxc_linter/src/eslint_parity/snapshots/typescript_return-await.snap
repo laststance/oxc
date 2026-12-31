@@ -1,0 +1,66 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+7:14-7:30 Returning an awaited promise is required in this context.
+6:26-6:31 Returning an awaited promise is required in this context.
+1:26-1:44 Returning an awaited promise is required in this context.
+9:27-9:32 Returning an awaited promise is required in this context.
+9:16-9:32 Returning an awaited promise is required in this context.
+1:27-1:41 Returning an awaited value that is not a promise is not allowed.
+1:26-1:33 Returning an awaited value that is not a promise is not allowed.
+3:10-3:17 Returning an awaited value that is not a promise is not allowed.
+7:14-7:32 Returning an awaited promise is required in this context.
+5:43-5:48 Returning an awaited promise is required in this context.
+7:14-7:32 Returning an awaited promise is required in this context.
+1:26-1:47 Returning an awaited value that is not a promise is not allowed.
+4:47-4:52 Returning an awaited promise is required in this context.
+4:12-4:36 Returning an awaited promise is not allowed in this context.
+4:10-4:19 Returning an awaited value that is not a promise is not allowed.
+1:26-1:42 Returning an awaited value that is not a promise is not allowed.
+1:26-1:50 Returning an awaited promise is not allowed in this context.
+3:10-3:34 Returning an awaited promise is not allowed in this context.
+5:26-5:33 Returning an awaited value that is not a promise is not allowed.
+3:10-3:17 Returning an awaited value that is not a promise is not allowed.
+9:13-9:18 Returning an awaited promise is required in this context.
+4:12-4:30 Returning an awaited promise is required in this context.
+5:12-5:30 Returning an awaited promise is required in this context.
+5:12-5:22 Returning an awaited promise is required in this context.
+4:12-4:30 Returning an awaited promise is required in this context.
+3:10-3:21 Returning an awaited value that is not a promise is not allowed.
+10:29-10:34 Returning an awaited promise is required in this context.
+4:12-4:23 Returning an awaited value that is not a promise is not allowed.
+8:14-8:24 Returning an awaited promise is required in this context.
+6:40-6:45 Returning an awaited promise is required in this context.
+3:10-3:34 Returning an awaited promise is not allowed in this context.
+4:43-4:50 Returning an awaited value that is not a promise is not allowed.
+3:10-3:28 Returning an awaited promise is required in this context.
+5:57-5:62 Returning an awaited promise is required in this context.
+6:12-6:36 Returning an awaited promise is not allowed in this context.
+11:12-11:27 Returning an awaited promise is not allowed in this context.
+3:34-3:48 Returning an awaited value that is not a promise is not allowed.
+6:12-6:30 Returning an awaited promise is required in this context.
+6:12-6:30 Returning an awaited promise is required in this context.
+3:10-3:17 Returning an awaited value that is not a promise is not allowed.
+7:12-7:30 Returning an awaited promise is required in this context.
+4:10-4:23 Returning an awaited value that is not a promise is not allowed.
+1:26-1:50 Returning an awaited promise is not allowed in this context.
+5:12-5:36 Returning an awaited promise is required in this context.
+10:37-10:52 Returning an awaited promise is not allowed in this context.
+1:26-1:54 Returning an awaited value that is not a promise is not allowed.
+10:15-10:20 Returning an awaited promise is required in this context.
+10:12-10:34 Returning an awaited promise is required in this context.
+3:10-3:17 Returning an awaited value that is not a promise is not allowed.
+1:26-1:40 Returning an awaited value that is not a promise is not allowed.
+5:30-5:35 Returning an awaited promise is required in this context.
+7:12-7:21 Returning an awaited promise is required in this context.
+10:12-10:42 Returning an awaited promise is not allowed in this context.
+5:12-5:39 Returning an awaited promise is required in this context.
+1:26-1:42 Returning an awaited value that is not a promise is not allowed.
+4:12-4:23 Returning an awaited value that is not a promise is not allowed.
+5:12-5:25 Returning an awaited promise is required in this context.
+1:26-1:33 Returning an awaited value that is not a promise is not allowed.
+7:14-7:30 Returning an awaited promise is required in this context.
+3:10-3:34 Returning an awaited promise is not allowed in this context.
+1:26-1:59 Returning an awaited promise is not allowed in this context.
+4:12-4:30 Returning an awaited promise is required in this context.
+6:12-6:30 Returning an awaited promise is required in this context.

@@ -22,6 +22,7 @@ Run everything from the repository root. Run cargo as `~/.cargo/bin/cargo` with 
    Half of the programs are read as TypeScript, also for rules whose tests are all JavaScript, because the rule runs there too. Changes add types and `eslint-disable` comments. The test starts from each program as recorded and with extra parentheses and comments.
    Each difference is printed and saved to `tasks/eslint_parity/counterexamples/`. Fix the rule, then run it again with `--seed 2` and `--seed 3`. Repeat until three new seeds find nothing. If a saved program can never match, take its line out of `counterexamples/` and write it to `not-supported.jsonl` with the cause.
    The property test only reuses options of recorded cases. Try the other option shapes yourself with `node tasks/eslint_parity/add-case.mjs <package> <rule> '<code>' '<options>'`, which asks the original and keeps the case. Look at `meta.schema` and its `default` values, which ESLint fills in.
+   The repository is public, so no committed file may hold a path of your computer. The scripts write `/recorded-files` and `/tasks/eslint_parity/originals` instead, and a test in `tests.rs` checks every file.
 6. Write the fixed cases and the snapshot:
    ```sh
    node tasks/eslint_parity/run-original.mjs <package> --rule <rule>
@@ -60,6 +61,14 @@ Some originals of `@typescript-eslint` and `@eslint-react` call the TypeScript c
 - To ask the original about one program with types: `node tasks/eslint_parity/add-case.mjs <package> <rule> '<code>' '<options>' --typed`.
 - `cargo test` has no npm packages. The declarations that recorded cases need from `node`, `react` and others are in `case_projects/types/`. If a case only fails there, copy the missing declaration in, and list a new package in `lint_committed_typed` of `case.rs`.
 - A program where TypeScript 6 and 7 give a node another type can never match. Write it to `not-supported.jsonl`, and name both types in the cause.
+
+## Ports of libraries
+
+`utils/code_path.rs`, `esquery.rs`, `scope_manager.rs`, `regexpp.rs` and `reference_tracker.rs` port a library. The cases of rules reach only a part of such a file, so it has cases of its own in `cases/utils/<port>.jsonl`, with the answers of the library.
+
+- `tasks/eslint_parity/library-ports/<port>.mjs` makes inputs and asks the library. `port_cases/<port>.rs` says the same about the port, in the same words.
+- After a change to a port: `cargo build -p eslint_parity && node tasks/eslint_parity/library-ports.mjs <port> --seed 2`.
+- For the missed mutants of a port: `node tasks/eslint_parity/mutants.mjs --file utils/<port>.rs --jobs 2`, then `node tasks/eslint_parity/library-ports.mjs <port> --kill`.
 
 ## Writing the rule
 

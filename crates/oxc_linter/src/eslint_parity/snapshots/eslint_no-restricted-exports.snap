@@ -1,0 +1,123 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+1:15-1:16 'a' is restricted from being used as an exported name.
+1:18-1:19 'b' is restricted from being used as an exported name.
+1:17-1:18 'a' is restricted from being used as an exported name.
+1:13-1:14 'b' is restricted from being used as an exported name.
+1:19-1:20 'd' is restricted from being used as an exported name.
+1:27-1:28 'e' is restricted from being used as an exported name.
+1:30-1:31 'f' is restricted from being used as an exported name.
+1:28-1:40 'getSomething' is restricted from being used as an exported name.
+1:14-1:15 'b' is restricted from being used as an exported name.
+1:21-1:22 'a' is restricted from being used as an exported name.
+1:35-1:36 'a' is restricted from being used as an exported name.
+1:17-1:18 'a' is restricted from being used as an exported name.
+1:12-1:13 'a' is restricted from being used as an exported name.
+1:12-1:13 'a' is restricted from being used as an exported name.
+1:14-1:15 'a' is restricted from being used as an exported name.
+1:17-1:18 'a' is restricted from being used as an exported name.
+1:17-1:29 'someFunction' is restricted from being used as an exported name.
+1:15-1:16 'a' is restricted from being used as an exported name.
+1:21-1:28 Exporting 'default' is restricted.
+1:30-1:31 'a' is restricted from being used as an exported name.
+1:33-1:34 'b' is restricted from being used as an exported name.
+1:14-1:15 'a' is restricted from being used as an exported name.
+1:17-1:18 'a' is restricted from being used as an exported name.
+1:14-1:15 'a' is restricted from being used as an exported name.
+1:20-1:21 'b' is restricted from being used as an exported name.
+1:26-1:27 'd' is restricted from being used as an exported name.
+1:42-1:43 'e' is restricted from being used as an exported name.
+1:1-1:20 Exporting 'default' is restricted.
+1:37-1:44 Exporting 'default' is restricted.
+1:57-1:64 Exporting 'default' is restricted.
+1:97-1:104 Exporting 'default' is restricted.
+1:133-1:140 Exporting 'default' is restricted.
+1:165-1:172 Exporting 'default' is restricted.
+1:17-1:18 'a' is restricted from being used as an exported name.
+1:25-1:26 'a' is restricted from being used as an exported name.
+2:17-2:24 Exporting 'default' is restricted.
+1:24-1:25 'a' is restricted from being used as an exported name.
+1:12-1:13 'a' is restricted from being used as an exported name.
+1:10-1:11 'a' is restricted from being used as an exported name.
+1:10-1:13 'a' is restricted from being used as an exported name.
+1:15-1:16 'a' is restricted from being used as an exported name.
+1:12-1:13 'a' is restricted from being used as an exported name.
+1:18-1:19 'c' is restricted from being used as an exported name.
+1:22-1:26 '👍' is restricted from being used as an exported name.
+1:23-1:24 'a' is restricted from being used as an exported name.
+1:12-1:13 'a' is restricted from being used as an exported name.
+1:32-1:48 'privateUserEmail' is restricted from being used as an exported name.
+1:59-1:62 'bar' is restricted from being used as an exported name.
+1:87-1:98 'baz' is restricted from being used as an exported name.
+1:10-1:11 'a' is restricted from being used as an exported name.
+1:16-1:17 'c' is restricted from being used as an exported name.
+1:22-1:25 'a' is restricted from being used as an exported name.
+1:23-1:24 'a' is restricted from being used as an exported name.
+1:17-1:24 Exporting 'default' is restricted.
+1:10-1:11 'a' is restricted from being used as an exported name.
+1:13-1:16 'a' is restricted from being used as an exported name.
+1:26-1:28 'ab' is restricted from being used as an exported name.
+1:12-1:13 'a' is restricted from being used as an exported name.
+1:10-1:17 Exporting 'default' is restricted.
+1:18-1:19 'a' is restricted from being used as an exported name.
+1:14-1:15 'a' is restricted from being used as an exported name.
+1:15-1:16 'a' is restricted from being used as an exported name.
+1:22-1:25 'b' is restricted from being used as an exported name.
+1:1-1:20 Exporting 'default' is restricted.
+1:13-1:14 'a' is restricted from being used as an exported name.
+1:10-1:12 '' is restricted from being used as an exported name.
+1:15-1:16 'a' is restricted from being used as an exported name.
+1:14-1:15 'a' is restricted from being used as an exported name.
+1:36-1:37 'b' is restricted from being used as an exported name.
+1:42-1:43 'd' is restricted from being used as an exported name.
+1:67-1:68 'f' is restricted from being used as an exported name.
+1:87-1:88 'g' is restricted from being used as an exported name.
+1:101-1:102 'h' is restricted from being used as an exported name.
+1:109-1:110 'j' is restricted from being used as an exported name.
+1:128-1:133 'l m' is restricted from being used as an exported name.
+1:36-1:56 'getSomethingFromUser' is restricted from being used as an exported name.
+1:13-1:14 'a' is restricted from being used as an exported name.
+1:23-1:24 'a' is restricted from being used as an exported name.
+1:15-1:16 'a' is restricted from being used as an exported name.
+1:33-1:34 'a' is restricted from being used as an exported name.
+1:19-1:20 'a' is restricted from being used as an exported name.
+1:15-1:23 'a' is restricted from being used as an exported name.
+1:12-1:13 'a' is restricted from being used as an exported name.
+1:17-1:18 'a' is restricted from being used as an exported name.
+1:22-1:23 'a' is restricted from being used as an exported name.
+1:15-1:18 'a' is restricted from being used as an exported name.
+1:10-1:19 Exporting 'default' is restricted.
+1:22-1:29 'default' is restricted from being used as an exported name.
+1:32-1:34 'ab' is restricted from being used as an exported name.
+1:36-1:38 'xy' is restricted from being used as an exported name.
+1:17-1:18 'b' is restricted from being used as an exported name.
+1:20-1:21 'c' is restricted from being used as an exported name.
+1:18-1:19 'b' is restricted from being used as an exported name.
+1:21-1:22 'c' is restricted from being used as an exported name.
+1:22-1:23 'a' is restricted from being used as an exported name.
+1:1-1:33 Exporting 'default' is restricted.
+1:13-1:20 Exporting 'default' is restricted.
+1:14-1:17 'abc' is restricted from being used as an exported name.
+1:35-1:38 'abd' is restricted from being used as an exported name.
+1:1-1:19 Exporting 'default' is restricted.
+1:14-1:15 'a' is restricted from being used as an exported name.
+1:22-1:27 ' b ' is restricted from being used as an exported name.
+1:10-1:13 ' ' is restricted from being used as an exported name.
+1:19-1:20 'a' is restricted from being used as an exported name.
+1:14-1:15 'A' is restricted from being used as an exported name.
+1:29-1:30 'a' is restricted from being used as an exported name.
+1:14-1:15 'a' is restricted from being used as an exported name.
+1:14-1:15 'A' is restricted from being used as an exported name.
+1:25-1:26 'a' is restricted from being used as an exported name.
+1:19-1:20 'a' is restricted from being used as an exported name.
+1:15-1:16 'a' is restricted from being used as an exported name.
+1:10-1:17 'default' is restricted from being used as an exported name.
+1:12-1:13 'a' is restricted from being used as an exported name.
+1:12-1:13 'a' is restricted from being used as an exported name.
+1:20-1:21 'a' is restricted from being used as an exported name.
+1:22-1:23 'a' is restricted from being used as an exported name.
+1:13-1:14 'a' is restricted from being used as an exported name.
+1:18-1:19 'b' is restricted from being used as an exported name.
+1:1-1:20 Exporting 'default' is restricted.
+1:13-1:14 'a' is restricted from being used as an exported name.

@@ -1,5 +1,7 @@
 //! Parts of `@eslint-react/core` that read types.
 
+use cow_utils::CowUtils;
+
 use oxc_ast::ast::JSXSpreadAttribute;
 use oxc_diagnostics::OxcDiagnostic;
 use oxc_type_aware::{
@@ -55,7 +57,7 @@ pub fn check_implicit_prop<'a>(
 fn fully_qualified_name(checker: &mut Checker, symbol: P<Symbol>) -> String {
     let mut current = symbol.declarations().first().and_then(|declaration| declaration.parent());
     if current.is_none() {
-        return checker.get_fully_qualified_name_exported(symbol).to_lowercase();
+        return checker.get_fully_qualified_name_exported(symbol).cow_to_lowercase().into_owned();
     }
     let mut names = vec![symbol.name()];
     let mut is_global = false;
@@ -110,7 +112,7 @@ fn fully_qualified_name(checker: &mut Checker, symbol: P<Symbol>) -> String {
         }
         _ => name,
     };
-    name.to_lowercase()
+    name.cow_to_lowercase().into_owned()
 }
 
 /// Whether React shows nothing for a value of the type on the left of `&&`.

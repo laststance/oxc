@@ -1,0 +1,25 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+2:17-2:37 Return statement should not contain assignment.
+1:16-1:38 Return statement should not contain assignment.
+1:16-1:40 Return statement should not contain assignment.
+2:24-2:41 Arrow function should not return assignment.
+1:16-1:42 Return statement should not contain assignment.
+1:16-1:42 Return statement should not contain assignment.
+1:45-1:59 Arrow function should not return assignment.
+1:75-1:86 Arrow function should not return assignment.
+2:17-2:45 Return statement should not contain assignment.
+1:9-1:31 Return statement should not contain assignment.
+1:20-1:32 Arrow function should not return assignment.
+1:16-1:42 Return statement should not contain assignment.
+1:16-1:29 Return statement should not contain assignment.
+1:87-1:100 Return statement should not contain assignment.
+1:1-1:21 Arrow function should not return assignment.
+1:16-1:38 Return statement should not contain assignment.
+2:17-2:29 Return statement should not contain assignment.
+3:21-3:33 Return statement should not contain assignment.
+2:17-4:18 Return statement should not contain assignment.
+1:16-1:50 Return statement should not contain assignment.
+1:16-1:38 Return statement should not contain assignment.
+1:16-1:42 Return statement should not contain assignment.

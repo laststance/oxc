@@ -114,6 +114,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 2:11-2:15 '_Foo' is marked as ignored but is used. Used vars must not match /^_/u.
 2:8-2:14 'assert' is defined but never used.
 2:6-2:9 'Foo' is defined but never used.
+1:24-1:25 'a' is assigned a value but never used.
 4:5-4:6 'b' is assigned a value but never used.
 1:19-1:20 'N' is defined but never used.
 1:196-1:197 'j' is defined but never used.
@@ -150,6 +151,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 2:10-2:11 'f' is defined but never used.
 3:7-3:8 'a' is assigned a value but never used.
 3:3-3:5 'cb' is assigned a value but never used.
+1:28-1:29 'a' is assigned a value but never used.
 3:12-3:19 'message' is defined but never used. Allowed unused caught errors must match /foo/u.
 3:30-3:40 'firstError' is defined but never used. Allowed unused caught errors must match /foo/u.
 2:30-2:31 'b' is defined but never used.
@@ -161,6 +163,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:252-1:253 'N' is assigned a value but never used.
 1:284-1:285 'O' is assigned a value but only used as a type.
 5:17-5:20 'Bam' is defined but never used.
+1:24-1:25 'a' is assigned a value but never used.
 2:13-2:19 'Unused' is defined but never used.
 3:2-3:3 'x' is assigned a value but never used.
 3:8-3:9 'a' is assigned a value but never used. Allowed unused elements of array destructuring must match /^_/u.
@@ -207,6 +210,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 3:10-3:19 'SomeOther' is defined but never used.
 2:16-2:22 'Unused' is defined but never used.
 9:20-9:21 'T' is defined but never used.
+1:28-1:29 'a' is assigned a value but never used.
 3:13-3:19 'coords' is assigned a value but never used.
 2:7-2:10 'foo' is assigned a value but only used as a type.
 2:7-2:8 'A' is assigned a value but only used as a type.
@@ -218,6 +222,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 4:18-4:19 'T' is defined but never used.
 1:8-1:9 'x' is defined but never used.
 1:10-1:11 'a' is defined but never used.
+1:25-1:26 'a' is assigned a value but never used.
 1:7-1:8 'a' is assigned a value but never used.
 1:23-1:24 'c' is defined but never used.
 1:64-1:65 'g' is assigned a value but never used. Allowed unused elements of array destructuring must match /\//u.
@@ -312,6 +317,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:75-1:77 '_f' is marked as ignored but is used. Used caught errors must not match /^_/u.
 1:93-1:95 '_g' is marked as ignored but is used. Used elements of array destructuring must not match /^_/u.
 1:97-1:98 'h' is assigned a value but never used. Allowed unused elements of array destructuring must match /^_/u.
+2:10-2:11 'a' is assigned a value but never used.
 4:3-4:4 'c' is assigned a value but never used.
 3:1-3:2 'x' is assigned a value but never used.
 3:9-3:12 'foo' is defined but never used.

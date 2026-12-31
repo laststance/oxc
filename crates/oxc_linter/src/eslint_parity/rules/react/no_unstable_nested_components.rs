@@ -6,8 +6,8 @@ use serde::Deserialize;
 use crate::{
     context::LintContext,
     eslint_parity::utils::{
+        minimatch::{GlobOptions, Minimatch},
         react::{Kind, Node, React},
-        react_minimatch::Glob,
     },
     rule::{DefaultRuleConfig, Rule},
 };
@@ -61,7 +61,7 @@ declare_oxc_lint!(
 struct Settings {
     config: NoUnstableNestedComponentsConfig,
     /// `propNamePattern`, or `None` for the default.
-    pattern: Option<Glob>,
+    pattern: Option<Minimatch>,
 }
 
 #[derive(Debug, Default, Clone, Deserialize, JsonSchema)]
@@ -80,7 +80,7 @@ impl Rule for NoUnstableNestedComponents {
         type Config = NoUnstableNestedComponentsConfig;
         let config = DefaultRuleConfig::<Config>::from_value(value)?.into_inner();
         let pattern = config.prop_name_pattern.as_deref().filter(|pattern| !pattern.is_empty());
-        let pattern = pattern.map(Glob::new);
+        let pattern = pattern.map(|pattern| Minimatch::version_3(pattern, GlobOptions::default()));
         Ok(Self(Box::new(Settings { config, pattern })))
     }
 

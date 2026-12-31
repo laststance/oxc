@@ -1,0 +1,62 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+1:37-1:44 'foo' is read-only.
+1:30-1:48 'mod4' is read-only.
+1:29-1:47 The members of 'mod' are read-only.
+1:25-1:41 'mod7' is read-only.
+1:30-1:36 'mod3' is read-only.
+1:25-1:34 'mod2' is read-only.
+1:29-1:39 'named1' is read-only.
+1:30-1:54 The members of 'mod4' are read-only.
+1:29-1:63 The members of 'mod' are read-only.
+1:25-1:43 'mod5' is read-only.
+1:27-1:51 'mod10' is read-only.
+1:25-1:40 'mod8' is read-only.
+1:26-1:45 'mod9' is read-only.
+1:30-1:44 The members of 'mod1' are read-only.
+1:29-1:46 'named8' is read-only.
+1:29-1:66 The members of 'mod' are read-only.
+1:29-1:60 The members of 'mod' are read-only.
+1:30-1:39 'mod2' is read-only.
+1:32-1:62 The members of 'mod10' are read-only.
+1:30-1:42 The members of 'mod3' are read-only.
+1:31-1:57 'named10' is read-only.
+1:30-1:51 'named9' is read-only.
+1:30-1:48 The members of 'mod6' are read-only.
+1:29-1:49 'named4' is read-only.
+1:29-1:49 'named5' is read-only.
+1:30-1:48 'mod5' is read-only.
+1:31-1:56 The members of 'mod9' are read-only.
+1:30-1:51 The members of 'mod8' are read-only.
+1:29-1:40 'named2' is read-only.
+1:25-1:37 'mod6' is read-only.
+1:29-1:64 The members of 'mod' are read-only.
+1:30-1:45 'mod8' is read-only.
+1:31-1:49 The members of 'mod12' are read-only.
+1:29-1:62 The members of 'mod' are read-only.
+1:30-1:54 The members of 'mod5' are read-only.
+1:30-1:45 The members of 'mod2' are read-only.
+1:29-1:43 'named6' is read-only.
+1:29-1:45 The members of 'mod' are read-only.
+1:31-1:50 'mod9' is read-only.
+1:27-1:45 'mod11' is read-only.
+1:32-1:56 The members of 'mod11' are read-only.
+1:25-1:43 'mod4' is read-only.
+1:32-1:50 'mod11' is read-only.
+1:29-1:57 The members of 'mod' are read-only.
+1:31-1:51 'named11' is read-only.
+1:25-1:31 'mod3' is read-only.
+1:32-1:56 'mod10' is read-only.
+1:29-1:47 'named7' is read-only.
+1:29-1:37 'named3' is read-only.
+1:30-1:42 'mod6' is read-only.
+1:30-1:52 The members of 'mod7' are read-only.
+1:29-1:64 The members of 'mod' are read-only.
+1:29-1:63 The members of 'mod' are read-only.
+1:25-1:33 'mod1' is read-only.
+1:51-1:66 The members of 'mod_ns' are read-only.
+1:30-1:46 'mod7' is read-only.
+1:29-1:61 The members of 'mod' are read-only.
+1:30-1:38 'mod1' is read-only.
+1:29-1:52 The members of 'mod' are read-only.

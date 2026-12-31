@@ -98,14 +98,16 @@ fn report_missing<'a>(
 }
 
 /// Reports the `public` of a member, and removes it.
-fn report_public(member: Span, decorators: &[Decorator], message: String, ctx: &LintContext) {
+///
+/// A decorator can have the same name, as in `@public public foo() {}`.
+fn report_public(member: Span, decorators: &[Decorator<'_>], message: String, ctx: &LintContext) {
     let source_code = ctx.source_code();
-    // A decorator can have the name `public` too
-    let keyword = source_code.tokens_in(member).iter().find(|token| {
+    let tokens = source_code.tokens_in(member);
+    let is_modifier = |token: &&Token| {
         source_code.value(token) == "public"
             && !decorators.iter().any(|decorator| decorator.span.contains_inclusive(token.span()))
-    });
-    let Some(keyword) = keyword else { return };
+    };
+    let Some(keyword) = tokens.iter().find(is_modifier) else { return };
     let diagnostic = OxcDiagnostic::warn(message).with_label(keyword.span());
     ctx.diagnostic_with_fix(diagnostic, |fixer| {
         // Up to a comment or the next token, whichever comes first

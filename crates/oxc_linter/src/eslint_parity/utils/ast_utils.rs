@@ -513,3 +513,45 @@ fn find_jsdoc_comment<'c>(node: &AstNode, ctx: &'c LintContext) -> Option<&'c Co
             && line_breaks.matches(['\n', '\r', '\u{2028}', '\u{2029}']).count() <= 1
     })
 }
+
+/// Whether an expression can give an `Error` object, `astUtils.couldBeError`.
+///
+/// Rules about `throw` and rejected promises call it, to report values that never are one.
+pub fn could_be_error(expression: &Expression) -> bool {
+    match expression.without_parentheses() {
+        Expression::Identifier(_)
+        | Expression::CallExpression(_)
+        | Expression::NewExpression(_)
+        | Expression::StaticMemberExpression(_)
+        | Expression::ComputedMemberExpression(_)
+        | Expression::PrivateFieldExpression(_)
+        | Expression::TaggedTemplateExpression(_)
+        | Expression::YieldExpression(_)
+        | Expression::AwaitExpression(_)
+        | Expression::ChainExpression(_) => true,
+        Expression::AssignmentExpression(assignment) => match assignment.operator {
+            AssignmentOperator::Assign | AssignmentOperator::LogicalAnd => {
+                could_be_error(&assignment.right)
+            }
+            AssignmentOperator::LogicalOr | AssignmentOperator::LogicalNullish => {
+                matches!(assignment.left, AssignmentTarget::AssignmentTargetIdentifier(_))
+                    || assignment.left.is_member_expression()
+                    || could_be_error(&assignment.right)
+            }
+            // All others give a number or a string
+            _ => false,
+        },
+        Expression::SequenceExpression(sequence) => {
+            sequence.expressions.last().is_some_and(could_be_error)
+        }
+        // A falsy left side is no error
+        Expression::LogicalExpression(logical) => {
+            (logical.operator != LogicalOperator::And && could_be_error(&logical.left))
+                || could_be_error(&logical.right)
+        }
+        Expression::ConditionalExpression(conditional) => {
+            could_be_error(&conditional.consequent) || could_be_error(&conditional.alternate)
+        }
+        _ => false,
+    }
+}

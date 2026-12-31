@@ -1,0 +1,8 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+3:21-7:22 Unnecessary try/catch wrapper.
+4:19-6:18 Unnecessary catch clause.
+2:17-6:18 Unnecessary try/catch wrapper.
+4:19-7:18 Unnecessary catch clause.
+2:17-7:18 Unnecessary try/catch wrapper.

@@ -91,57 +91,6 @@ pub fn line_start(source_code: &SourceCode, offset: u32) -> u32 {
     source_code.line_starts()[source_code.line_of(offset)]
 }
 
-/// `pragmaUtil.getFromContext`: the name that the classic JSX transform calls, `React` unless a
-/// `@jsx` comment or `settings.react.pragma` names another.
-///
-/// Rules that look for `React` call it once per file.
-pub fn pragma<'c>(ctx: &'c LintContext) -> &'c str {
-    // ESLint also counts the `#!` line as a comment
-    let hashbang = ctx.source_text().strip_prefix("#!").and_then(|line| line.lines().next());
-    let comments = ctx.comments().iter().map(|comment| ctx.source_range(comment.content_span()));
-    let annotation = hashbang.into_iter().chain(comments).find_map(jsx_annotation);
-    let name = match annotation {
-        Some(annotation) => annotation.split('.').next().unwrap_or_default(),
-        None => react_setting(ctx, "pragma").unwrap_or("React"),
-    };
-    let is_identifier = name.bytes().all(|b| b.is_ascii_alphanumeric() || matches!(b, b'_' | b'$'))
-        && !name.is_empty()
-        && !name.starts_with(|char: char| char.is_ascii_digit());
-    if is_identifier { name } else { "React" }
-}
-
-/// `pragmaUtil.getFragmentFromContext`: the name of the fragment component.
-///
-/// Rules that look for `<Fragment>` call it once per file.
-pub fn fragment_name<'c>(ctx: &'c LintContext) -> &'c str {
-    react_setting(ctx, "fragment").unwrap_or("Fragment")
-}
-
-/// A setting of `eslint-plugin-react` that is a text and not empty.
-fn react_setting<'c>(ctx: &'c LintContext, key: &str) -> Option<&'c str> {
-    let value = ctx.settings().json.as_ref()?.get("react")?.get(key)?.as_str()?;
-    (!value.is_empty()).then_some(value)
-}
-
-/// The first group of `/@jsx\s+([^\s]+)/`.
-fn jsx_annotation(comment: &str) -> Option<&str> {
-    comment.match_indices("@jsx").find_map(|(at, found)| {
-        let rest = &comment[at + found.len()..];
-        let name = rest.trim_start_matches(is_whitespace);
-        (name.len() < rest.len())
-            .then_some(name)?
-            .split(is_whitespace)
-            .find(|part| !part.is_empty())
-    })
-}
-
-/// Compares two strings the way `>` does in JavaScript, by UTF-16 units.
-///
-/// The sorting rules call it.
-pub fn is_after_in_utf16(a: &str, b: &str) -> bool {
-    a.encode_utf16().gt(b.encode_utf16())
-}
-
 /// `variableUtil.getVariableFromContext`: a variable by name in the scopes around a node. On the
 /// way up it also looks into the first child scope, and into the first child of that one.
 ///
@@ -169,21 +118,6 @@ pub fn variable_in_context<'a>(
         current = scopes.scopes[scope].upper;
     }
     None
-}
-
-/// `testReactVersion(context, '>= major.minor')`. Without `settings.react.version` the original
-/// assumes the latest React, or `settings.react.defaultVersion`.
-///
-/// Rules that depend on the React version call it.
-pub fn react_version_at_least(ctx: &LintContext, major: u32, minor: u32) -> bool {
-    let version = ctx.settings().react.version.map_or_else(
-        || {
-            let mut parts = react_setting(ctx, "defaultVersion")?.split('.').map(str::parse);
-            Some((parts.next()?.ok()?, parts.next().and_then(Result::ok).unwrap_or(0)))
-        },
-        |version| Some((version.major(), version.minor())),
-    );
-    version.is_none_or(|version: (u32, u32)| version >= (major, minor))
 }
 
 /// `linkComponentsUtil`: the components that link, and the props that hold their URL.

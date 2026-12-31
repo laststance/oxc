@@ -9,8 +9,8 @@
  * so it prints counts and rule names only. Every difference is in `out/target-differences/`, which
  * git ignores.
  */
-import { execFileSync, spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { availableParallelism } from "node:os";
 import { basename, join, relative } from "node:path";
 import { parseArgs } from "node:util";
@@ -18,16 +18,12 @@ import { Worker, isMainThread, parentPort, workerData } from "node:worker_thread
 import { NEEDS_ESLINT_9, realEnd } from "./lint-original.mjs";
 import { loadRules } from "./original-rules.mjs";
 import { PLUGIN_NAMES } from "./runner-case.mjs";
+import { filesOf, prefixOf } from "./target-files.mjs";
 
 const ROOT = import.meta.dirname;
 const RULES = join(ROOT, "../../crates/oxc_linter/src/eslint_parity/rules");
-/** ESLint needs minutes for one bundled file, and nobody lints those. */
-const LARGEST_FILE = 512 * 1024;
 /** Files per run. All reports of one run have to fit in a string. */
 const BATCH = 250;
-
-/** The name that a config gives the plugin. Disable comments in the code use it. */
-const prefixOf = (name) => name.replace(/\/eslint-plugin$/, "").replace("eslint-plugin-", "").replace(/-eslint-plugin$/, "");
 
 /** Rules that have a port here. A rule of upstream Oxlint is not meant to be equal. */
 async function portedRules(name, plugin) {
@@ -38,13 +34,6 @@ async function portedRules(name, plugin) {
     const file = join(RULES, plugin, rule.replaceAll(/[-/]/g, "_"));
     return existsSync(`${file}.rs`) || existsSync(join(file, "mod.rs"));
   });
-}
-
-/** Source files that git tracks, without the ones that are too large or that ESLint ignores. */
-function filesOf(folder) {
-  const all = execFileSync("git", ["-C", folder, "ls-files", "-z", "--cached", "--others", "--exclude-standard"], { encoding: "utf8", maxBuffer: 1 << 28 })
-    .split("\0").filter((file) => /\.[cm]?[jt]sx?$/.test(file) && !/(^|\/)node_modules\//.test(file)).map((file) => join(folder, file)).filter((file) => existsSync(file) && statSync(file).isFile());
-  return { files: all.filter((file) => statSync(file).size <= LARGEST_FILE), skipped: all.filter((file) => statSync(file).size > LARGEST_FILE).length };
 }
 
 /** ESLint does not know `oxlint-` comments. The runner changes them the same way, so both read one text. */
@@ -210,6 +199,9 @@ async function main() {
     const runs = packages.flatMap((entry) => Array.from({ length: Math.ceil(files.length / BATCH) }, (_, batch) => ({ ...entry, batch: files.slice(batch * BATCH, (batch + 1) * BATCH) })));
     for (const { name, plugin, rules, batch } of runs) {
       const [want, got] = [await runOriginal(name, rules, batch, folder), runPort(plugin, rules, batch, folder)];
+      // An old binary does not know a new rule and then lints nothing, which looks like a parse error
+      const refused = got.find(({ config }) => config);
+      if (refused) throw new Error(`Oxlint refuses the config of ${name}, build \`eslint_parity_files\` again: ${refused.config}`);
       batch.forEach((file, index) => {
         if (got[index].panic !== undefined) {
           row.differences++;

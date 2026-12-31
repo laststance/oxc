@@ -1516,3 +1516,8 @@ impl<'s> Parser<'s> {
         EcmaRegex::new(pattern, flags).map(Some)
     }
 }
+
+#[test]
+fn test() {
+    crate::eslint_parity::port_cases::test("esquery");
+}

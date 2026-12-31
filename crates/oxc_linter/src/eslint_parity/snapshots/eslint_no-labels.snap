@@ -1,0 +1,50 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+1:1-1:41 Unexpected labeled statement.
+1:18-1:26 Unexpected label in break statement.
+1:1-1:38 Unexpected labeled statement.
+1:19-1:27 Unexpected label in break statement.
+1:1-1:26 Unexpected labeled statement.
+1:16-1:24 Unexpected label in break statement.
+1:1-1:58 Unexpected labeled statement.
+1:25-1:40 Unexpected labeled statement.
+1:30-1:38 Unexpected label in break statement.
+1:1-1:45 Unexpected labeled statement.
+1:26-1:34 Unexpected label in break statement.
+1:1-1:45 Unexpected labeled statement.
+1:26-1:34 Unexpected label in break statement.
+1:1-1:26 Unexpected labeled statement.
+1:16-1:24 Unexpected label in break statement.
+1:27-1:61 Unexpected labeled statement.
+1:51-1:59 Unexpected label in break statement.
+1:62-1:77 Unexpected labeled statement.
+1:67-1:75 Unexpected label in break statement.
+1:1-1:12 Unexpected labeled statement.
+1:4-1:12 Unexpected label in break statement.
+1:1-1:16 Unexpected labeled statement.
+1:1-1:16 Unexpected labeled statement.
+1:1-1:51 Unexpected labeled statement.
+1:25-1:33 Unexpected label in break statement.
+1:1-1:22 Unexpected labeled statement.
+1:1-1:38 Unexpected labeled statement.
+1:19-1:27 Unexpected label in break statement.
+1:1-1:40 Unexpected labeled statement.
+1:23-1:38 Unexpected label in continue statement.
+1:1-1:12 Unexpected labeled statement.
+1:4-1:12 Unexpected label in break statement.
+1:1-1:71 Unexpected labeled statement.
+1:57-1:65 Unexpected label in break statement.
+1:1-1:16 Unexpected labeled statement.
+1:1-1:12 Unexpected labeled statement.
+1:4-1:12 Unexpected label in break statement.
+1:1-1:37 Unexpected labeled statement.
+1:23-1:35 Unexpected label in break statement.
+1:1-1:51 Unexpected labeled statement.
+1:25-1:33 Unexpected label in break statement.
+1:1-1:45 Unexpected labeled statement.
+1:26-1:34 Unexpected label in break statement.
+1:1-1:29 Unexpected labeled statement.
+1:16-1:27 Unexpected label in continue statement.
+1:1-1:38 Unexpected labeled statement.
+1:19-1:27 Unexpected label in break statement.

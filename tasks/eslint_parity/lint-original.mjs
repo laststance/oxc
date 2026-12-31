@@ -280,8 +280,27 @@ function namesAwaitInModule(code, jsx, sourceType = "module") {
 }
 
 /**
+ * Whether a line break stands between `await` and `using`.
+ *
+ * The specification then sees two statements. TypeScript's parser still reads one `await using`
+ * declaration. The property test puts line breaks between tokens and so finds this place.
+ */
+const splitsAwaitUsing = (code) => Array.from(code.matchAll(/\bawait\b((?:\s|\/\*[^]*?\*\/|\/\/[^\n]*)*)\busing\b/g)).some(([, between]) => between.includes("\n"));
+
+/**
+ * Turns on other rules of the plugin next to the rule of a case, with their default options.
+ *
+ * `lintWithOriginal` calls it for a case with `also`, which only `metamorphic.mjs` makes. A rule
+ * that needs types would end the run of a case without a project, so it stays off there.
+ */
+function otherRules(names, rules, pluginName, isTyped) {
+  const canRun = (rule) => isTyped || !rules[rule].meta?.docs?.requiresTypeChecking;
+  return Object.fromEntries(names.filter(canRun).map((rule) => [pluginName ? `${pluginName}/${rule}` : rule, "error"]));
+}
+
+/**
  * @param name - npm name of the original plugin.
- * @param testCase - A recorded case, or one made by a property test.
+ * @param testCase - A recorded case, or one made by a property test. `also` names other rules to turn on.
  * @returns Every report in source order, or `fatal` when the original cannot parse the code.
  */
 export async function lintWithOriginal(name, testCase) {
@@ -303,6 +322,9 @@ export async function lintWithOriginal(name, testCase) {
   if (typescript && namesAwaitInModule(testCase.code, jsx, language.sourceType)) {
     return { fatal: "the TypeScript parser of the original reads await as a name in a module" };
   }
+  if (typescript && splitsAwaitUsing(testCase.code)) {
+    return { fatal: "the TypeScript parser of the original reads one declaration over a line break between await and using" };
+  }
   // Before ES2015 `let` is a name, and a line break ends the statement behind it. Oxc has no such
   // setting and reads a declaration.
   if (language.ecmaVersion < 6 && /\blet\b(?:[^\S\n]|\/\*[^]*?\*\/|\/\/.*)*\n/u.test(testCase.code)) {
@@ -320,7 +342,7 @@ export async function lintWithOriginal(name, testCase) {
     // ESLint skips non-JavaScript files when the only pattern is `**/*`
     files: ["**/*.*", "**/{*,.*}"],
     ...(pluginName && { plugins: { [pluginName]: { rules } } }),
-    rules: { [ruleId]: ["error", ...testCase.options] },
+    rules: { [ruleId]: ["error", ...testCase.options], ...(testCase.also && otherRules(testCase.also, rules, pluginName, Boolean(typedRoot))) },
     settings: testCase.settings ?? {},
     linterOptions: { reportUnusedDisableDirectives: "off" },
     languageOptions: {

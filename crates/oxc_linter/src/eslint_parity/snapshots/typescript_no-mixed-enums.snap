@@ -1,0 +1,32 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+5:12-5:20 Mixing number and string enums can be confusing.
+5:12-5:22 Mixing number and string enums can be confusing.
+9:9-9:12 Mixing number and string enums can be confusing.
+6:12-6:20 Mixing number and string enums can be confusing.
+9:9-9:12 Mixing number and string enums can be confusing.
+5:12-5:13 Mixing number and string enums can be confusing.
+9:7-9:10 Mixing number and string enums can be confusing.
+6:15-6:16 Mixing number and string enums can be confusing.
+14:9-14:12 Mixing number and string enums can be confusing.
+10:9-10:12 Mixing number and string enums can be confusing.
+6:7-6:10 Mixing number and string enums can be confusing.
+9:7-9:10 Mixing number and string enums can be confusing.
+12:11-12:14 Mixing number and string enums can be confusing.
+4:12-4:20 Mixing number and string enums can be confusing.
+6:7-6:10 Mixing number and string enums can be confusing.
+8:7-8:10 Mixing number and string enums can be confusing.
+9:9-9:12 Mixing number and string enums can be confusing.
+9:9-9:12 Mixing number and string enums can be confusing.
+6:7-6:10 Mixing number and string enums can be confusing.
+8:7-8:8 Mixing number and string enums can be confusing.
+5:12-5:20 Mixing number and string enums can be confusing.
+4:12-4:20 Mixing number and string enums can be confusing.
+6:7-6:10 Mixing number and string enums can be confusing.
+6:3-6:4 Mixing number and string enums can be confusing.
+6:7-6:8 Mixing number and string enums can be confusing.
+6:7-6:10 Mixing number and string enums can be confusing.
+9:7-9:10 Mixing number and string enums can be confusing.
+9:9-9:12 Mixing number and string enums can be confusing.
+4:12-4:20 Mixing number and string enums can be confusing.

@@ -1,0 +1,79 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+12:11-14:4 Error: useMemo() callbacks must return a value
+
+This useMemo() callback doesn't return a value. useMemo() is for computing and caching values, not for arbitrary side effects.
+
+  10 |   });
+  11 |
+> 12 |   useMemo(() => {
+     |           ^^^^^^^
+> 13 |     fn();
+     | ^^^^^^^^^
+> 14 |   }, [key, init]);
+     | ^^^^ useMemo() callbacks must return a value
+  15 |
+  16 |   return state;
+  17 | }
+7:3-7:10 Error: useMemo() result is unused
+
+This useMemo() value is unused. useMemo() is for computing and caching values, not for arbitrary side effects.
+
+prune-nonescaping-useMemo-mult-returns-primitive.ts:7:3
+   5 |
+   6 | function useFoo(cond) {
+>  7 |   useMemo(() => {
+     |   ^^^^^^^ useMemo() result is unused
+   8 |     if (cond) {
+   9 |       return 2;
+  10 |     } else {
+3:3-3:10 Error: useMemo() result is unused
+
+This useMemo() value is unused. useMemo() is for computing and caching values, not for arbitrary side effects.
+
+  1 | // @validateNoVoidUseMemo @loggerTestOnly
+  2 | function Component() {
+> 3 |   useMemo(() => {
+    |   ^^^^^^^ useMemo() result is unused
+  4 |     return [];
+  5 |   }, []);
+  6 |   return <div />;
+5:11-10:4 Error: useMemo() callbacks must return a value
+
+This useMemo() callback doesn't return a value. useMemo() is for computing and caching values, not for arbitrary side effects.
+
+   3 |   const [state, setState] = useState(0);
+   4 |
+>  5 |   useMemo(() => {
+     |           ^^^^^^^
+>  6 |     if (cond) {
+     | ^^^^^^^^^^^^^^^
+>  7 |       setPrevItem(item);
+     | ^^^^^^^^^^^^^^^
+>  8 |       setState(0);
+     | ^^^^^^^^^^^^^^^
+>  9 |     }
+     | ^^^^^^^^^^^^^^^
+> 10 |   }, [cond, key, init]);
+     | ^^^^ useMemo() callbacks must return a value
+  11 |
+  12 |   return state;
+  13 | }
+5:11-8:4 Error: useMemo() callbacks must return a value
+
+This useMemo() callback doesn't return a value. useMemo() is for computing and caching values, not for arbitrary side effects.
+
+   3 |   const [state, setState] = useState(init);
+   4 |
+>  5 |   useMemo(() => {
+     |           ^^^^^^^
+>  6 |     setPrevKey(key);
+     | ^^^^^^^^^^^^^^^^^^^^
+>  7 |     setState(init);
+     | ^^^^^^^^^^^^^^^^^^^^
+>  8 |   }, [key, init]);
+     | ^^^^ useMemo() callbacks must return a value
+   9 |
+  10 |   return state;
+  11 | }

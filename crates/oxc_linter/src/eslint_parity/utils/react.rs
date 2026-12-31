@@ -9,6 +9,7 @@
 //! `utils/react_prop_types.rs`.
 
 use std::{
+    borrow::Cow,
     cell::{Cell, Ref, RefCell},
     cmp::Ordering,
     rc::Rc,
@@ -18,7 +19,10 @@ use cow_utils::CowUtils;
 use rustc_hash::FxHashMap;
 use serde_json::Value as Json;
 
-use oxc_ast::{AstKind, Comment, ast::FunctionType};
+use oxc_ast::{
+    AstKind, Comment,
+    ast::{Expression, FunctionType},
+};
 use oxc_diagnostics::OxcDiagnostic;
 use oxc_index::IndexVec;
 use oxc_semantic::NodeId;
@@ -28,12 +32,17 @@ use oxc_syntax::number::ToJsString;
 
 use super::{
     estree_tree::{EstreeId, EstreeTree, Value},
+    js_text::decode_jsx,
     react_prop_types::{self, DefaultProps, PropTypes, UsedProp},
     scope_manager::{
         Definition, DefinitionKind, ScopeIndex, ScopeKind, ScopeManager, VariableIndex,
     },
 };
-use crate::{context::LintContext, utils::AllowedOrDisallowInFunc};
+use crate::{
+    context::LintContext,
+    eslint_parity::source_code::{is_line_break, is_whitespace},
+    utils::AllowedOrDisallowInFunc,
+};
 
 macro_rules! kinds {
     ($($name:ident)*) => {
@@ -59,8 +68,8 @@ kinds! {
     ExportDefaultDeclaration ExportNamedDeclaration ExportSpecifier ExpressionStatement
     ForInStatement ForOfStatement ForStatement FunctionDeclaration FunctionExpression Identifier
     IfStatement ImportDeclaration ImportDefaultSpecifier ImportNamespaceSpecifier ImportSpecifier
-    JSXAttribute JSXElement JSXExpressionContainer JSXFragment JSXIdentifier JSXSpreadAttribute
-    JSXText Literal LogicalExpression MemberExpression MethodDefinition NewExpression
+    JSXAttribute JSXElement JSXExpressionContainer JSXFragment JSXIdentifier JSXOpeningElement
+    JSXSpreadAttribute JSXText Literal LogicalExpression MemberExpression MethodDefinition NewExpression
     ObjectExpression ObjectPattern PrivateIdentifier Program Property PropertyDefinition
     RestElement ReturnStatement SequenceExpression SpreadElement StaticBlock Super SwitchCase
     SwitchStatement TemplateLiteral ThisExpression UpdateExpression VariableDeclaration
@@ -279,12 +288,78 @@ pub fn is_object_method(name: &str) -> bool {
     )
 }
 
+/// Whether a callee could name `createElement`, so that `is_create_element` is worth asking.
+///
+/// Rules that look for such calls use it before `ctx.react()`, which reads the whole file.
+pub fn may_be_create_element(callee: &Expression<'_>) -> bool {
+    let name = match callee.without_parentheses() {
+        Expression::Identifier(identifier) => identifier.name.as_str(),
+        Expression::StaticMemberExpression(member) => member.property.name.as_str(),
+        Expression::ComputedMemberExpression(member) => {
+            match member.expression.without_parentheses() {
+                Expression::Identifier(property) => property.name.as_str(),
+                _ => return false,
+            }
+        }
+        Expression::PrivateFieldExpression(member) => member.field.name.as_str(),
+        _ => return false,
+    };
+    name == "createElement"
+}
+
 /// Orders two strings like `<` in JavaScript, which compares UTF-16 units.
 pub fn compare_utf16(one: &str, other: &str) -> Ordering {
     if one.is_ascii() && other.is_ascii() {
         return one.cmp(other);
     }
     one.encode_utf16().cmp(other.encode_utf16())
+}
+
+/// Fills `{{ name }}` in a message like ESLint. Unknown names stay as they are.
+///
+/// Rules call it for a message from the options, which may name what the rule reports.
+pub fn fill_placeholders<'t>(message: &str, value_of: impl Fn(&str) -> Option<&'t str>) -> String {
+    let mut filled = String::new();
+    let mut rest = message;
+    while let Some(start) = rest.find("{{") {
+        // A name has no braces, so the last two in front of it open the placeholder
+        let braces = rest[start..].chars().take_while(|char| *char == '{').count();
+        let name_start = start + braces;
+        filled.push_str(&rest[..name_start - 2]);
+        let name = &rest[name_start..];
+        let length = name.find(['{', '}']).unwrap_or(name.len());
+        let value = name[length..].starts_with("}}").then(|| {
+            let name = name[..length].trim_matches(is_whitespace);
+            value_of(name).map(Cow::Borrowed).or_else(|| object_method_text(name))
+        });
+        if let Some(value) = value.flatten() {
+            filled.push_str(&value);
+            rest = &name[length + 2..];
+        } else {
+            filled.push_str("{{");
+            rest = name;
+        }
+    }
+    filled + rest
+}
+
+/// What `String({}[name])` gives for a name that every object has. ESLint asks `name in data`.
+fn object_method_text(name: &str) -> Option<Cow<'static, str>> {
+    is_object_method(name).then(|| match name {
+        "__proto__" => Cow::Borrowed("[object Object]"),
+        "constructor" => Cow::Borrowed("function Object() { [native code] }"),
+        name => Cow::Owned(format!("function {name}() {{ [native code] }}")),
+    })
+}
+
+/// Whether `name[0] !== name[0].toUpperCase()`, which the plugin takes for a DOM element.
+///
+/// Rules that treat components and DOM elements apart call it with the name of a tag.
+pub fn starts_with_lower_case(name: &str) -> bool {
+    // JavaScript looks at one UTF-16 unit, and half an emoji has no case
+    name.chars()
+        .next()
+        .is_some_and(|first| first.len_utf16() == 1 && !first.to_uppercase().eq([first]))
 }
 
 /// `isFirstLetterCapitalized` of the plugin. Signs without case, such as `$`, count as capitals.
@@ -346,17 +421,13 @@ impl Settings {
     fn new(ctx: &LintContext) -> Self {
         let json = ctx.settings().json.as_ref();
         let top = |key: &str| json.and_then(|settings| settings.get(key));
-        let react = |key: &str| top("react").and_then(|react| react.get(key));
         let text = |value: Option<&Json>| {
             value.and_then(Json::as_str).filter(|text| !text.is_empty()).map(ToString::to_string)
         };
         let field = |entry: &Json, key: &str| text(entry.get(key));
         let list = |key: &str| top(key).and_then(Json::as_array).into_iter().flatten();
 
-        let pragma = jsx_annotation(ctx)
-            .or_else(|| text(react("pragma")))
-            .filter(|pragma| is_ascii_identifier(pragma))
-            .unwrap_or_else(|| "React".to_string());
+        let pragma = pragma(ctx).to_string();
         let mut wrappers: Vec<Wrapper> = list("componentWrapperFunctions")
             .map(|entry| match entry.as_str() {
                 Some(name) => Wrapper { object: None, property: Some(name.to_string()) },
@@ -381,45 +452,80 @@ impl Settings {
                 exact: entry.get("exact") == Some(&Json::Bool(true)),
             })
             .collect();
-        let default_version = react("defaultVersion").and_then(coerce_version).unwrap_or(LATEST);
-        let react_version = match react("version") {
-            Some(version) if version == "detect" => installed_react(ctx).unwrap_or(default_version),
-            Some(version) if version.as_str() != Some("") => {
-                coerce_version(version).unwrap_or(default_version)
-            }
-            _ => default_version,
-        };
         Self {
-            create_class: text(react("createClass"))
+            create_class: text(react_setting(ctx, "createClass"))
                 .unwrap_or_else(|| "createReactClass".to_string()),
             wrappers,
             prop_wrappers,
-            react_version,
-            flow_version: react("flowVersion").and_then(coerce_version),
+            react_version: react_version(ctx),
+            flow_version: react_setting(ctx, "flowVersion").and_then(coerce_version),
             pragma,
         }
     }
 }
 
+/// A setting under `react` that JavaScript counts as true, as the plugin asks for each.
+fn react_setting<'c>(ctx: &'c LintContext, key: &str) -> Option<&'c Json> {
+    let value = ctx.settings().json.as_ref()?.get("react")?.get(key)?;
+    let is_truthy = match value {
+        Json::Null | Json::Bool(false) => false,
+        Json::Number(number) => number.as_f64() != Some(0.0),
+        Json::String(text) => !text.is_empty(),
+        _ => true,
+    };
+    is_truthy.then_some(value)
+}
+
+/// `pragmaUtil.getFromContext`: the name that the classic JSX transform calls, `React` unless a
+/// `@jsx` comment or `settings.react.pragma` names another.
+///
+/// Rules that look for `React` without the components of the file call it. `ctx.react()` keeps the
+/// answer for the others.
+pub fn pragma<'c>(ctx: &'c LintContext) -> &'c str {
+    jsx_annotation(ctx)
+        .or_else(|| react_setting(ctx, "pragma").and_then(Json::as_str))
+        .filter(|pragma| is_ascii_identifier(pragma))
+        .unwrap_or("React")
+}
+
+/// `pragmaUtil.getFragmentFromContext`: the name of the fragment component.
+///
+/// Rules that look for `<Fragment>` call it.
+pub fn fragment_name<'c>(ctx: &'c LintContext) -> &'c str {
+    react_setting(ctx, "fragment").and_then(Json::as_str).unwrap_or("Fragment")
+}
+
+/// The version that `testReactVersion` of the plugin compares with: the one in the settings, the
+/// installed one for `detect`, or else the latest.
+///
+/// Rules that depend on the React version call it. With `detect` it reads files, so call it once
+/// per file or only where the answer matters.
+pub fn react_version(ctx: &LintContext) -> Version {
+    let default_version =
+        react_setting(ctx, "defaultVersion").and_then(coerce_version).unwrap_or(LATEST);
+    match react_setting(ctx, "version") {
+        Some(version) if version == "detect" => installed_react(ctx).unwrap_or(default_version),
+        Some(version) => coerce_version(version).unwrap_or(default_version),
+        None => default_version,
+    }
+}
+
 /// First name in a `/* @jsx h */` comment.
-fn jsx_annotation(ctx: &LintContext) -> Option<String> {
-    ctx.comments().iter().find_map(|comment| {
-        let mut text = ctx.source_range(comment.content_span());
+fn jsx_annotation<'c>(ctx: &'c LintContext) -> Option<&'c str> {
+    // ESLint also counts the `#!` line as a comment
+    let hashbang = ctx.source_text().strip_prefix("#!").and_then(|line| line.lines().next());
+    let comments = ctx.comments().iter().map(|comment| ctx.source_range(comment.content_span()));
+    hashbang.into_iter().chain(comments).find_map(|mut text| {
         while let Some(at) = text.find("@jsx") {
             text = &text[at + "@jsx".len()..];
-            let name = text.trim_start_matches(is_js_space);
+            let name = text.trim_start_matches(is_whitespace);
             if name.len() < text.len() && !name.is_empty() {
-                let name = name.split(is_js_space).next().unwrap_or_default();
-                return Some(name.split('.').next().unwrap_or_default().to_string());
+                let name = name.split(is_whitespace).next().unwrap_or_default();
+                return Some(name.split('.').next().unwrap_or_default());
             }
         }
         None
     })
-}
-
-/// `\s` in a JavaScript regular expression.
-pub fn is_js_space(char: char) -> bool {
-    char == '\u{feff}' || (char.is_whitespace() && char != '\u{85}')
 }
 
 fn is_ascii_identifier(text: &str) -> bool {
@@ -767,6 +873,12 @@ impl<'c, 'a> Node<'c, 'a> {
             Ok(Json::Null) => JsValue::Null,
             Ok(Json::Bool(value)) => JsValue::Bool(value),
             Ok(Json::Number(value)) => JsValue::Number(value.as_f64().unwrap_or(f64::NAN)),
+            // Oxc keeps entities such as `&amp;`, which only a JSX attribute has
+            Ok(Json::String(value))
+                if self.parent().is_some_and(|parent| parent.is(Kind::JSXAttribute)) =>
+            {
+                JsValue::String(decode_jsx(&value, false, self.file.is_typescript).into())
+            }
             Ok(Json::String(value)) => JsValue::String(value.into()),
             // Half a surrogate pair is no valid JSON for this parser
             _ => JsValue::String(json.trim_matches('"').into()),
@@ -788,6 +900,22 @@ impl<'c, 'a> Node<'c, 'a> {
         self.get("object")?.name()
     }
 
+    /// Name of a JSX tag as `a` or `a.b`, for rules that compare it with names in the options.
+    ///
+    /// Only the last two parts count, so `a.b.c` is `undefined.c`.
+    ///
+    /// @returns `None` for `a:b`, where the originals have a node in place of a string.
+    pub fn tag_name(self) -> Option<CompactStr> {
+        match self.get("object") {
+            Some(object) => {
+                let object = object.name().unwrap_or("undefined");
+                let property = self.property_name().unwrap_or("undefined");
+                Some(format!("{object}.{property}").into())
+            }
+            None => self.name().map(Into::into),
+        }
+    }
+
     /// Name that a key or the property of a member expression has without running the code.
     ///
     /// Two rules have this as `getName`. It gives the name of the variable for `[a]` too.
@@ -798,6 +926,10 @@ impl<'c, 'a> Node<'c, 'a> {
             Kind::TemplateLiteral if self.count("expressions") == 0 => {
                 let text = self.text();
                 let text = text.strip_prefix('`').and_then(|text| text.strip_suffix('`'))?;
+                // The TypeScript parser keeps line breaks as they are in `raw`
+                if self.file.is_typescript {
+                    return Some(text.into());
+                }
                 Some((&*text.cow_replace("\r\n", "\n")).into())
             }
             _ => None,
@@ -950,7 +1082,7 @@ fn last_return<'c, 'a>(
 
 /// Text behind the spaces and comments at its start.
 fn skip_trivia(text: &str) -> &str {
-    let mut text = text.trim_start_matches(is_js_space);
+    let mut text = text.trim_start_matches(is_whitespace);
     loop {
         let rest = if let Some(comment) = text.strip_prefix("/*") {
             comment.split_once("*/").map_or("", |(_, rest)| rest)
@@ -959,12 +1091,8 @@ fn skip_trivia(text: &str) -> &str {
         } else {
             return text;
         };
-        text = rest.trim_start_matches(is_js_space);
+        text = rest.trim_start_matches(is_whitespace);
     }
-}
-
-pub fn is_line_break(char: char) -> bool {
-    matches!(char, '\n' | '\r' | '\u{2028}' | '\u{2029}')
 }
 
 /// A component as the plugin stores it.
@@ -1426,7 +1554,7 @@ impl<'c, 'a> React<'c, 'a> {
     }
 
     fn is_blank(self, start: u32, end: u32) -> bool {
-        Span::new(start, end).source_text(self.file.source).chars().all(is_js_space)
+        Span::new(start, end).source_text(self.file.source).chars().all(is_whitespace)
     }
 
     /// The comment right before a node, with nothing but spaces in between.
@@ -2106,7 +2234,7 @@ fn extends_react_component(comment: &str) -> bool {
     }
     let lines = comment.split_inclusive(is_line_break).map(|line| {
         let text = line.trim_end_matches(is_line_break);
-        let is_blank = |char: char| is_js_space(char) && !is_line_break(char);
+        let is_blank = |char: char| is_whitespace(char) && !is_line_break(char);
         let content = text.trim_start_matches(is_blank);
         let content = content
             .strip_prefix('*')
@@ -2114,7 +2242,7 @@ fn extends_react_component(comment: &str) -> bool {
         format!("{content}{}", &line[text.len()..])
     });
     let text: String = lines.collect();
-    let mut text = text.trim_end_matches(is_js_space);
+    let mut text = text.trim_end_matches(is_whitespace);
     // Text before the first tag can hold an `@` that starts no tag, but `doctrine` takes it as one
     while let Some(at) = text.find('@') {
         text = &text[at + 1..];
@@ -2142,7 +2270,7 @@ fn tag_end(text: &str) -> usize {
             if char == '@' {
                 return index;
             }
-            is_line_start = is_js_space(char);
+            is_line_start = is_whitespace(char);
         }
     }
     text.len()
@@ -2154,7 +2282,7 @@ fn tag_end(text: &str) -> usize {
 fn read_tag(title: &str, content: &str) -> Option<String> {
     /// Splits off a type in braces.
     fn split_type(content: &str) -> Result<(bool, &str), ()> {
-        let trimmed = content.trim_start_matches(is_js_space);
+        let trimmed = content.trim_start_matches(is_whitespace);
         if !trimmed.starts_with('{') {
             return Ok((false, content));
         }
@@ -2173,7 +2301,7 @@ fn read_tag(title: &str, content: &str) -> Option<String> {
     }
     /// Splits off a name such as `module:a/b.c`.
     fn split_name(content: &str) -> (String, &str) {
-        let content = content.trim_start_matches(is_js_space);
+        let content = content.trim_start_matches(is_whitespace);
         let is_part = |char: char| char.is_alphanumeric() || matches!(char, '_' | '$');
         let mut end = content.find(|char| !is_part(char)).unwrap_or(content.len());
         while let Some(rest) = content[end..].strip_prefix(['.', '/', '#', '-', '~', ':']) {
@@ -2182,7 +2310,7 @@ fn read_tag(title: &str, content: &str) -> Option<String> {
         }
         (content[..end].to_string(), &content[end..])
     }
-    let is_empty = |text: &str| text.chars().all(is_js_space);
+    let is_empty = |text: &str| text.chars().all(is_whitespace);
     match title {
         "" => None,
         "augments" | "extends" | "constructor" | "class" | "member" | "module" | "var"

@@ -6,13 +6,16 @@
  * It generates programs like the property test does, and runs each with and without the mutant. That
  * needs no original, so it is fast. The original then says what is right for the few programs it
  * keeps. A mutant that no program catches is either equivalent or needs a case made by hand.
+ *
+ * A port of a library has cases of its own, which `library-ports.mjs` searches first.
  */
 import { spawn } from "node:child_process";
-import { createHash } from "node:crypto";
-import { appendFileSync, readFileSync, writeFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import { availableParallelism } from "node:os";
 import { join } from "node:path";
 import { parseArgs } from "node:util";
+import { addCounterexample } from "./case-files.mjs";
+import { kill, portOf } from "./library-ports.mjs";
 import { lintWithOriginal } from "./lint-original.mjs";
 import { writeSeeds } from "./property-seeds.mjs";
 
@@ -66,7 +69,13 @@ function baselineOf(rule) {
 }
 
 const mutants = JSON.parse(readFileSync(join(ROOT, "out/mutants.json"), "utf8"));
-const missed = mutants.filter(({ state, why }) => state === "missed" && !why);
+let missed = mutants.filter(({ state, why }) => state === "missed" && !why);
+// The inputs of a port are small and reach its code directly
+for (const port of new Set(missed.map(({ file }) => portOf(file)).filter(Boolean))) {
+  const own = missed.filter(({ file }) => portOf(file) === port);
+  const left = new Set((await kill(port, own, { count: Number(flags.programs), seed: Number(flags.seed), jobs })).map(({ id }) => id));
+  missed = missed.filter(({ id, file }) => portOf(file) !== port || left.has(id));
+}
 /** Programs of each rule that catch something: rule → index of the program → mutants. */
 const catches = new Map();
 const queue = [...missed];
@@ -103,8 +112,7 @@ for (const [rule, programs] of catches) {
     const { id: _id, kind: _kind, from: _from, ...identity } = testCase;
     // Without an answer of the original the program is no case
     if (!(await lintWithOriginal(name, identity)).reports) continue;
-    const id = createHash("sha256").update(JSON.stringify(identity)).digest("hex").slice(0, 16);
-    appendFileSync(join(ROOT, "counterexamples", `${name.replace("/", "__")}.jsonl`), `${JSON.stringify({ id, ...identity, kind: "linter", from: "kill-mutants.mjs" })}\n`);
+    addCounterexample(name, identity, "kill-mutants.mjs");
     recorded++;
     best.ids.forEach((mutant) => caught.add(mutant));
   }

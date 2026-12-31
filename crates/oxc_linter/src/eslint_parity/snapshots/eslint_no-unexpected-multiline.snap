@@ -1,0 +1,21 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+2:1-2:2 Unexpected newline between object and [ of property access.
+4:1-4:2 Unexpected newline between template tag and template literal.
+2:1-2:2 Unexpected newline between object and [ of property access.
+2:1-2:2 Unexpected newline between function and ( of function call.
+3:17-3:18 Unexpected newline between numerator and division operator.
+3:17-3:18 Unexpected newline between numerator and division operator.
+3:17-3:18 Unexpected newline between numerator and division operator.
+3:17-3:18 Unexpected newline between numerator and division operator.
+3:17-3:18 Unexpected newline between numerator and division operator.
+3:17-3:18 Unexpected newline between numerator and division operator.
+2:2-2:3 Unexpected newline between template tag and template literal.
+3:17-3:18 Unexpected newline between numerator and division operator.
+2:1-2:2 Unexpected newline between function and ( of function call.
+2:5-2:6 Unexpected newline between function and ( of function call.
+3:1-3:2 Unexpected newline between template tag and template literal.
+2:3-2:4 Unexpected newline between object and [ of property access.
+2:1-2:2 Unexpected newline between function and ( of function call.
+2:1-2:2 Unexpected newline between object and [ of property access.
