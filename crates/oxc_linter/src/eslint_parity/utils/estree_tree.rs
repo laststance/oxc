@@ -197,6 +197,37 @@ impl EstreeTree {
         children
     }
 
+    /// The outermost node with this range.
+    pub fn find_outermost(&self, span: Span) -> Option<EstreeId> {
+        let mut node = self.root;
+        while self.span(node) != span {
+            let children = self.children(node);
+            node = *children.iter().find(|child| self.span(**child).contains_inclusive(span))?;
+        }
+        Some(node)
+    }
+
+    /// Whether two values say the same, wherever they stand in the file.
+    pub fn is_same(&self, a: Value, b: Value) -> bool {
+        match (a, b) {
+            (Value::Node(a), Value::Node(b)) => {
+                let (a_fields, b_fields) = (self.fields(a), self.fields(b));
+                self.r#type(a) == self.r#type(b)
+                    && a_fields.len() == b_fields.len()
+                    && a_fields
+                        .iter()
+                        .zip(b_fields)
+                        .all(|((a_name, a), (b_name, b))| a_name == b_name && self.is_same(*a, *b))
+            }
+            (Value::List(..), Value::List(..)) => {
+                let (a, b) = (self.items(a), self.items(b));
+                a.len() == b.len() && a.iter().zip(b).all(|(a, b)| self.is_same(*a, *b))
+            }
+            (Value::Primitive(..), Value::Primitive(..)) => self.json(a) == self.json(b),
+            _ => false,
+        }
+    }
+
     /// Visits all nodes in depth-first order.
     pub fn walk(&self, mut visit: impl FnMut(Visit)) {
         let mut stack = vec![Visit::Enter(self.root)];

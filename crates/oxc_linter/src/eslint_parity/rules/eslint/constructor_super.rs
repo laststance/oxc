@@ -14,7 +14,7 @@ use crate::{
     context::LintContext,
     eslint_parity::utils::{
         code_path::{
-            CodePathRule, CurrentPath, FinishedPath, LoopedSegment, SegmentId, Segments,
+            CodePathRule, CurrentPath, FinishedPath, SegmentId, SegmentWalk, Segments,
             analyze_code_paths,
         },
         estree_nodes::{is_expression, parent},
@@ -273,13 +273,13 @@ impl<'a> CodePathRule<'a> for Checker<'_, 'a> {
         }
     }
 
-    fn on_segment_loop(&mut self, walk: &[LoopedSegment]) {
+    fn on_segment_loop(&mut self, walk: &SegmentWalk) {
         if self.current_constructor().is_none() {
             return;
         }
-        for step in walk {
+        walk.visit(|step| {
             if !self.segments.contains_key(&step.segment) {
-                continue;
+                return false;
             }
             let (mut called, mut satisfied_in_some, mut satisfied_in_every) = (false, false, true);
             for prev in step.prev.iter().filter_map(|prev| self.segments.get(prev)) {
@@ -287,7 +287,7 @@ impl<'a> CodePathRule<'a> for Checker<'_, 'a> {
                 satisfied_in_some |= prev.satisfied_in_some_path;
                 satisfied_in_every &= prev.satisfied_in_every_path;
             }
-            let Some(info) = self.segments.get_mut(&step.segment) else { continue };
+            let Some(info) = self.segments.get_mut(&step.segment) else { return false };
             info.called_in_some_path |= called;
             info.satisfied_in_some_path |= satisfied_in_some;
             // Without any segment before it, this is true, as `every` in the original
@@ -297,7 +297,8 @@ impl<'a> CodePathRule<'a> for Checker<'_, 'a> {
                     self.report("Unexpected duplicate 'super()'.", span);
                 }
             }
-        }
+            false
+        });
     }
 
     fn enter_node(&mut self, node: AstKind<'a>, _path: &CurrentPath<'_>) {

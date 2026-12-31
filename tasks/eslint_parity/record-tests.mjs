@@ -6,7 +6,7 @@
  */
 import { execFile } from "node:child_process";
 import { createHash } from "node:crypto";
-import { globSync, mkdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
+import { globSync, mkdirSync, readFileSync, readdirSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { availableParallelism } from "node:os";
 import { basename, dirname, join, relative } from "node:path";
 import { transformSync } from "@babel/core";
@@ -249,6 +249,13 @@ for (const [name, original] of Object.entries(ORIGINALS)) {
   );
   for (const testCase of readPrograms(original, clone, rules)) {
     if (!cases.has(testCase.id)) cases.set(testCase.id, testCase);
+  }
+  // Git keeps no empty folder, and a case needs the ones that its test made
+  if (folder) {
+    for (const entry of readdirSync(folder, { recursive: true, withFileTypes: true })) {
+      const path = join(entry.parentPath, entry.name);
+      if (entry.isDirectory() && readdirSync(path).length === 0) writeFileSync(join(path, ".gitkeep"), "");
+    }
   }
   const sorted = [...cases.values()].sort((a, b) => a.rule.localeCompare(b.rule) || a.id.localeCompare(b.id));
   writeFileSync(join(ROOT, "out/cases", `${name.replace("/", "__")}.jsonl`), sorted.map((entry) => `${JSON.stringify(entry)}\n`).join(""));

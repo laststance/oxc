@@ -262,6 +262,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:108-1:112 Unexpected 'this'.
 3:19-3:23 Unexpected 'this'.
 4:29-4:33 Unexpected 'this'.
+2:24-2:28 Unexpected 'this'.
 1:51-1:55 Unexpected 'this'.
 1:80-1:84 Unexpected 'this'.
 1:60-1:64 Unexpected 'this'.

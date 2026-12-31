@@ -1,0 +1,25 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+1:10-1:13 Unary operator '++' used.
+1:6-1:9 Unary operator '++' used.
+1:13-1:16 Unary operator '++' used.
+1:20-1:23 Unary operator '++' used.
+1:7-1:10 Unary operator '--' used.
+1:25-1:28 Unary operator '++' used.
+1:14-1:19 Unary operator '++' used.
+1:27-1:30 Unary operator '++' used.
+1:14-1:19 Unary operator '++' used.
+1:20-1:23 Unary operator '++' used.
+1:26-1:29 Unary operator '--' used.
+1:40-1:43 Unary operator '++' used.
+1:45-1:48 Unary operator '++' used.
+1:51-1:54 Unary operator '++' used.
+1:65-1:68 Unary operator '++' used.
+1:40-1:43 Unary operator '++' used.
+1:45-1:48 Unary operator '++' used.
+1:51-1:54 Unary operator '++' used.
+1:89-1:92 Unary operator '++' used.
+1:16-1:19 Unary operator '--' used.
+1:14-1:19 Unary operator '--' used.
+1:16-1:19 Unary operator '++' used.

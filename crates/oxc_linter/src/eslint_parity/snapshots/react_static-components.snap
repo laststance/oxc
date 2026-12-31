@@ -1,0 +1,42 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+5:11-5:14 Error: Cannot create components during render
+
+Components created during render will reset their state each time they are created. Declare components outside of render.
+
+  3 |     someGlobal = true;
+  4 |   };
+> 5 |   return <Foo />;
+    |           ^^^ This component is created during render
+  6 | }
+  7 |
+
+  1 | function Component() {
+> 2 |   const Foo = () => {
+    |               ^^^^^^^
+> 3 |     someGlobal = true;
+    | ^^^^^^^^^^^^^^^^^^^^^^
+> 4 |   };
+    | ^^^^ The component is created during render here
+  5 |   return <Foo />;
+  6 | }
+  7 |
+4:11-4:20 Error: Cannot create components during render
+
+Components created during render will reset their state each time they are created. Declare components outside of render.
+
+  2 | function Example(props) {
+  3 |   const Component = createComponent();
+> 4 |   return <Component />;
+    |           ^^^^^^^^^ This component is created during render
+  5 | }
+  6 |
+
+  1 | // @loggerTestOnly @validateStaticComponents @outputMode:"lint"
+  2 | function Example(props) {
+> 3 |   const Component = createComponent();
+    |                     ^^^^^^^^^^^^^^^^^ The component is created during render here
+  4 |   return <Component />;
+  5 | }
+  6 |

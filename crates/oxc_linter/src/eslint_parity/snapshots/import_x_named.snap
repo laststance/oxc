@@ -2,7 +2,6 @@
 source: crates/oxc_linter/src/eslint_parity/tests.rs
 ---
 1:10-1:12 v5 not found in './typescript-export-import-equals'
-1:10-1:13 foo not found in './Named-Exports'
 1:12-1:15 not not found in './named-exports'
 1:148-1:149 e not found in './bar'
 1:224-1:225 i not found in './named-exports'

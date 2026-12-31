@@ -1,0 +1,20 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+3:3-3:4 Error: Cannot reassign a `const` variable
+
+`x` is declared as const.
+
+  1 | function Component() {
+  2 |   const x = 0;
+> 3 |   x = 1;
+    |   ^ Cannot reassign a `const` variable
+  4 | }
+  5 |
+
+
+1:32-1:40 Error: Only object properties can be deleted
+
+react.tsx:1:32
+> 1 | function C(p) { const x = p.a; delete x; return <a />; }
+    |                                ^^^^^^^^ Only object properties can be deleted

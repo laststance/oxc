@@ -1,0 +1,158 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+12:13-12:24 Using the spread operator on an Iterable in an object can cause unexpected behavior.
+2:16-2:30 Using the spread operator on an array in an object will result in a list of indices.
+3:13-3:19 Using the spread operator on a Map in an object will result in an empty object. Did you mean to use `Object.fromEntries(map)` instead?
+4:13-4:17 Using the spread operator on a function without additional properties can cause unexpected behavior. Did you forget to call the function?
+3:13-3:19 Using the spread operator on an array in an object will result in a list of indices.
+12:13-12:23 Using the spread operator on an Iterable in an object can cause unexpected behavior.
+11:13-11:22 Using the spread operator on class declarations will spread only their static properties, and will lose their class prototype.
+4:12-4:30 Using the spread operator on Promise in an object can cause unexpected behavior. Did you forget to await the promise?
+4:16-4:22 Using the spread operator on a function without additional properties can cause unexpected behavior. Did you forget to call the function?
+4:13-4:23 Using the spread operator on class instances will lose their class prototype.
+8:13-8:17 Using the spread operator on class instances will lose their class prototype.
+12:13-12:24 Using the spread operator on an Iterable in an object can cause unexpected behavior.
+4:16-4:24 Using the spread operator on a Map in an object will result in an empty object. Did you mean to use `Object.fromEntries(map)` instead?
+2:13-2:26 Using the spread operator on class instances will lose their class prototype.
+10:13-10:23 Using the spread operator on class instances will lose their class prototype.
+3:13-3:28 Using the spread operator on Promise in an object can cause unexpected behavior. Did you forget to await the promise?
+3:3-6:4 Using the spread operator on class declarations will spread only their static properties, and will lose their class prototype.
+3:28-3:36 Using the spread operator on a Map in an object will result in an empty object. Did you mean to use `Object.fromEntries(map)` instead?
+3:13-3:19 Using the spread operator on an array in an object will result in a list of indices.
+3:13-3:19 Using the spread operator on an array in an object will result in a list of indices.
+3:13-3:19 Using the spread operator on an Iterable in an object can cause unexpected behavior.
+4:13-4:17 Using the spread operator on a function without additional properties can cause unexpected behavior. Did you forget to call the function?
+4:13-4:17 Using the spread operator on a function without additional properties can cause unexpected behavior. Did you forget to call the function?
+4:16-4:28 Using the spread operator on Promise in an object can cause unexpected behavior. Did you forget to await the promise?
+2:16-2:31 Using the spread operator on class instances will lose their class prototype.
+3:12-3:26 Using the spread operator on a string can mishandle special characters, as can `.split("")`.
+- `...` produces Unicode code points, which will decompose complex emojis into individual emojis
+- .split("") produces UTF-16 code units, which breaks rich characters in many languages
+Consider using `Intl.Segmenter` for locale-aware string decomposition.
+Otherwise, if you don't need to preserve emojis or other non-Ascii characters, disable this lint rule on this line or configure the 'allow' rule option.
+4:13-4:17 Using the spread operator on class declarations will spread only their static properties, and will lose their class prototype.
+3:12-3:19 Using the spread operator on a string can mishandle special characters, as can `.split("")`.
+- `...` produces Unicode code points, which will decompose complex emojis into individual emojis
+- .split("") produces UTF-16 code units, which breaks rich characters in many languages
+Consider using `Intl.Segmenter` for locale-aware string decomposition.
+Otherwise, if you don't need to preserve emojis or other non-Ascii characters, disable this lint rule on this line or configure the 'allow' rule option.
+3:13-3:19 Using the spread operator on a Map in an object will result in an empty object. Did you mean to use `Object.fromEntries(map)` instead?
+3:13-3:24 Using the spread operator on a Map in an object will result in an empty object. Did you mean to use `Object.fromEntries(map)` instead?
+4:13-4:24 Using the spread operator on an Iterable in an object can cause unexpected behavior.
+3:13-3:19 Using the spread operator on an array in an object will result in a list of indices.
+3:12-3:19 Using the spread operator on a string can mishandle special characters, as can `.split("")`.
+- `...` produces Unicode code points, which will decompose complex emojis into individual emojis
+- .split("") produces UTF-16 code units, which breaks rich characters in many languages
+Consider using `Intl.Segmenter` for locale-aware string decomposition.
+Otherwise, if you don't need to preserve emojis or other non-Ascii characters, disable this lint rule on this line or configure the 'allow' rule option.
+3:13-3:21 Using the spread operator on class instances will lose their class prototype.
+3:13-3:24 Using the spread operator on an Iterable in an object can cause unexpected behavior.
+6:14-6:21 Using the spread operator on a string can mishandle special characters, as can `.split("")`.
+- `...` produces Unicode code points, which will decompose complex emojis into individual emojis
+- .split("") produces UTF-16 code units, which breaks rich characters in many languages
+Consider using `Intl.Segmenter` for locale-aware string decomposition.
+Otherwise, if you don't need to preserve emojis or other non-Ascii characters, disable this lint rule on this line or configure the 'allow' rule option.
+3:13-3:19 Using the spread operator on class instances will lose their class prototype.
+3:13-3:19 Using the spread operator on a Map in an object will result in an empty object. Did you mean to use `Object.fromEntries(map)` instead?
+1:13-1:25 Using the spread operator on an array in an object will result in a list of indices.
+3:13-3:17 Using the spread operator on a Map in an object will result in an empty object. Did you mean to use `Object.fromEntries(map)` instead?
+3:12-3:19 Using the spread operator on a string can mishandle special characters, as can `.split("")`.
+- `...` produces Unicode code points, which will decompose complex emojis into individual emojis
+- .split("") produces UTF-16 code units, which breaks rich characters in many languages
+Consider using `Intl.Segmenter` for locale-aware string decomposition.
+Otherwise, if you don't need to preserve emojis or other non-Ascii characters, disable this lint rule on this line or configure the 'allow' rule option.
+2:21-2:54 Using the spread operator on class declarations will spread only their static properties, and will lose their class prototype.
+3:13-3:19 Using the spread operator on a Map in an object will result in an empty object. Did you mean to use `Object.fromEntries(map)` instead?
+3:13-3:19 Using the spread operator on an Iterable in an object can cause unexpected behavior.
+3:23-3:29 Using the spread operator on a Map in an object will result in an empty object. Did you mean to use `Object.fromEntries(map)` instead?
+3:3-6:5 Using the spread operator on a Map in an object will result in an empty object. Did you mean to use `Object.fromEntries(map)` instead?
+3:13-3:28 Using the spread operator on Promise in an object can cause unexpected behavior. Did you forget to await the promise?
+3:13-3:19 Using the spread operator on an array in an object will result in a list of indices.
+4:16-4:22 Using the spread operator on class declarations will spread only their static properties, and will lose their class prototype.
+3:23-3:29 Using the spread operator on a Map in an object will result in an empty object. Did you mean to use `Object.fromEntries(map)` instead?
+3:13-3:23 Using the spread operator on Promise in an object can cause unexpected behavior. Did you forget to await the promise?
+3:13-3:26 Using the spread operator on a Map in an object will result in an empty object. Did you mean to use `Object.fromEntries(map)` instead?
+4:13-4:29 Using the spread operator on an Iterable in an object can cause unexpected behavior.
+4:13-4:19 Using the spread operator on a Map in an object will result in an empty object. Did you mean to use `Object.fromEntries(map)` instead?
+4:12-4:51 Using the spread operator on Promise in an object can cause unexpected behavior. Did you forget to await the promise?
+3:12-3:19 Using the spread operator on a string can mishandle special characters, as can `.split("")`.
+- `...` produces Unicode code points, which will decompose complex emojis into individual emojis
+- .split("") produces UTF-16 code units, which breaks rich characters in many languages
+Consider using `Intl.Segmenter` for locale-aware string decomposition.
+Otherwise, if you don't need to preserve emojis or other non-Ascii characters, disable this lint rule on this line or configure the 'allow' rule option.
+3:11-3:18 Using the spread operator on a string can mishandle special characters, as can `.split("")`.
+- `...` produces Unicode code points, which will decompose complex emojis into individual emojis
+- .split("") produces UTF-16 code units, which breaks rich characters in many languages
+Consider using `Intl.Segmenter` for locale-aware string decomposition.
+Otherwise, if you don't need to preserve emojis or other non-Ascii characters, disable this lint rule on this line or configure the 'allow' rule option.
+3:12-3:22 Using the spread operator on Promise in an object can cause unexpected behavior. Did you forget to await the promise?
+4:13-4:25 Using the spread operator on a function without additional properties can cause unexpected behavior. Did you forget to call the function?
+4:13-4:29 Using the spread operator on a function without additional properties can cause unexpected behavior. Did you forget to call the function?
+8:13-8:23 Using the spread operator on class instances will lose their class prototype.
+5:16-5:23 Using the spread operator on a string can mishandle special characters, as can `.split("")`.
+- `...` produces Unicode code points, which will decompose complex emojis into individual emojis
+- .split("") produces UTF-16 code units, which breaks rich characters in many languages
+Consider using `Intl.Segmenter` for locale-aware string decomposition.
+Otherwise, if you don't need to preserve emojis or other non-Ascii characters, disable this lint rule on this line or configure the 'allow' rule option.
+11:13-11:19 Using the spread operator on a function without additional properties can cause unexpected behavior. Did you forget to call the function?
+6:14-6:21 Using the spread operator on a string can mishandle special characters, as can `.split("")`.
+- `...` produces Unicode code points, which will decompose complex emojis into individual emojis
+- .split("") produces UTF-16 code units, which breaks rich characters in many languages
+Consider using `Intl.Segmenter` for locale-aware string decomposition.
+Otherwise, if you don't need to preserve emojis or other non-Ascii characters, disable this lint rule on this line or configure the 'allow' rule option.
+6:30-6:37 Using the spread operator on a string can mishandle special characters, as can `.split("")`.
+- `...` produces Unicode code points, which will decompose complex emojis into individual emojis
+- .split("") produces UTF-16 code units, which breaks rich characters in many languages
+Consider using `Intl.Segmenter` for locale-aware string decomposition.
+Otherwise, if you don't need to preserve emojis or other non-Ascii characters, disable this lint rule on this line or configure the 'allow' rule option.
+3:12-3:19 Using the spread operator on a string can mishandle special characters, as can `.split("")`.
+- `...` produces Unicode code points, which will decompose complex emojis into individual emojis
+- .split("") produces UTF-16 code units, which breaks rich characters in many languages
+Consider using `Intl.Segmenter` for locale-aware string decomposition.
+Otherwise, if you don't need to preserve emojis or other non-Ascii characters, disable this lint rule on this line or configure the 'allow' rule option.
+2:21-2:61 Using the spread operator on class instances will lose their class prototype.
+4:13-4:17 Using the spread operator on a function without additional properties can cause unexpected behavior. Did you forget to call the function?
+8:13-8:17 Using the spread operator on class instances will lose their class prototype.
+3:13-3:19 Using the spread operator on an array in an object will result in a list of indices.
+4:13-4:24 Using the spread operator on an Iterable in an object can cause unexpected behavior.
+3:12-3:19 Using the spread operator on a string can mishandle special characters, as can `.split("")`.
+- `...` produces Unicode code points, which will decompose complex emojis into individual emojis
+- .split("") produces UTF-16 code units, which breaks rich characters in many languages
+Consider using `Intl.Segmenter` for locale-aware string decomposition.
+Otherwise, if you don't need to preserve emojis or other non-Ascii characters, disable this lint rule on this line or configure the 'allow' rule option.
+2:16-2:39 Using the spread operator on an Iterable in an object can cause unexpected behavior.
+3:13-3:19 Using the spread operator on an Iterable in an object can cause unexpected behavior.
+4:13-4:19 Using the spread operator on a Map in an object will result in an empty object. Did you mean to use `Object.fromEntries(map)` instead?
+8:13-8:22 Using the spread operator on class instances will lose their class prototype.
+8:13-8:24 Using the spread operator on an Iterable in an object can cause unexpected behavior.
+3:12-3:26 Using the spread operator on a string can mishandle special characters, as can `.split("")`.
+- `...` produces Unicode code points, which will decompose complex emojis into individual emojis
+- .split("") produces UTF-16 code units, which breaks rich characters in many languages
+Consider using `Intl.Segmenter` for locale-aware string decomposition.
+Otherwise, if you don't need to preserve emojis or other non-Ascii characters, disable this lint rule on this line or configure the 'allow' rule option.
+3:13-3:26 Using the spread operator on an array in an object will result in a list of indices.
+3:13-3:19 Using the spread operator on class instances will lose their class prototype.
+4:13-4:17 Using the spread operator on class declarations will spread only their static properties, and will lose their class prototype.
+1:13-1:34 Using the spread operator on an Iterable in an object can cause unexpected behavior.
+3:13-3:26 Using the spread operator on an array in an object will result in a list of indices.
+8:13-8:17 Using the spread operator on class instances will lose their class prototype.
+3:13-3:23 Using the spread operator on Promise in an object can cause unexpected behavior. Did you forget to await the promise?
+3:12-3:26 Using the spread operator on a string can mishandle special characters, as can `.split("")`.
+- `...` produces Unicode code points, which will decompose complex emojis into individual emojis
+- .split("") produces UTF-16 code units, which breaks rich characters in many languages
+Consider using `Intl.Segmenter` for locale-aware string decomposition.
+Otherwise, if you don't need to preserve emojis or other non-Ascii characters, disable this lint rule on this line or configure the 'allow' rule option.
+4:13-4:17 Using the spread operator on class declarations will spread only their static properties, and will lose their class prototype.
+8:13-8:22 Using the spread operator on class instances will lose their class prototype.
+3:13-3:19 Using the spread operator on an Iterable in an object can cause unexpected behavior.
+8:13-8:17 Using the spread operator on class instances will lose their class prototype.
+3:13-3:28 Using the spread operator on Promise in an object can cause unexpected behavior. Did you forget to await the promise?
+7:13-7:19 Using the spread operator on a Map in an object will result in an empty object. Did you mean to use `Object.fromEntries(map)` instead?
+3:21-3:29 Using the spread operator on a Map in an object will result in an empty object. Did you mean to use `Object.fromEntries(map)` instead?
+1:12-1:21 Using the spread operator on a string can mishandle special characters, as can `.split("")`.
+- `...` produces Unicode code points, which will decompose complex emojis into individual emojis
+- .split("") produces UTF-16 code units, which breaks rich characters in many languages
+Consider using `Intl.Segmenter` for locale-aware string decomposition.
+Otherwise, if you don't need to preserve emojis or other non-Ascii characters, disable this lint rule on this line or configure the 'allow' rule option.
+4:13-4:17 Using the spread operator on a function without additional properties can cause unexpected behavior. Did you forget to call the function?

@@ -1,0 +1,9 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+1:1-1:14 This generator function does not have 'yield'.
+1:11-1:15 This generator function does not have 'yield'.
+1:1-1:14 This generator function does not have 'yield'.
+1:19-1:32 This generator function does not have 'yield'.
+1:13-1:17 This generator function does not have 'yield'.
+1:2-1:15 This generator function does not have 'yield'.

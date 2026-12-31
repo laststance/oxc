@@ -1,0 +1,52 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+7:1-7:31 The two values in this comparison do not have a shared enum type.
+6:5-6:32 The two values in this comparison do not have a shared enum type.
+5:1-5:17 The two values in this comparison do not have a shared enum type.
+6:1-6:20 The two values in this comparison do not have a shared enum type.
+7:1-7:10 The two values in this comparison do not have a shared enum type.
+13:3-14:11 The case statement does not have a shared enum type with the switch predicate.
+8:1-8:21 The two values in this comparison do not have a shared enum type.
+7:1-7:31 The two values in this comparison do not have a shared enum type.
+7:1-7:35 The two values in this comparison do not have a shared enum type.
+13:3-15:4 The case statement does not have a shared enum type with the switch predicate.
+12:3-12:26 The case statement does not have a shared enum type with the switch predicate.
+13:1-13:24 The two values in this comparison do not have a shared enum type.
+6:5-6:24 The two values in this comparison do not have a shared enum type.
+8:1-8:12 The two values in this comparison do not have a shared enum type.
+6:1-6:16 The two values in this comparison do not have a shared enum type.
+6:1-6:16 The two values in this comparison do not have a shared enum type.
+12:3-12:26 The case statement does not have a shared enum type with the switch predicate.
+9:1-9:14 The two values in this comparison do not have a shared enum type.
+7:1-7:18 The two values in this comparison do not have a shared enum type.
+5:1-5:16 The two values in this comparison do not have a shared enum type.
+5:1-5:18 The two values in this comparison do not have a shared enum type.
+8:1-8:12 The two values in this comparison do not have a shared enum type.
+8:1-8:10 The two values in this comparison do not have a shared enum type.
+8:1-8:12 The two values in this comparison do not have a shared enum type.
+13:3-15:4 The case statement does not have a shared enum type with the switch predicate.
+7:1-7:14 The two values in this comparison do not have a shared enum type.
+6:1-6:18 The two values in this comparison do not have a shared enum type.
+8:1-8:21 The two values in this comparison do not have a shared enum type.
+11:1-11:27 The two values in this comparison do not have a shared enum type.
+12:1-12:30 The two values in this comparison do not have a shared enum type.
+5:1-5:16 The two values in this comparison do not have a shared enum type.
+6:1-6:16 The two values in this comparison do not have a shared enum type.
+5:1-5:17 The two values in this comparison do not have a shared enum type.
+6:5-6:32 The two values in this comparison do not have a shared enum type.
+9:3-11:4 The case statement does not have a shared enum type with the switch predicate.
+7:1-7:12 The two values in this comparison do not have a shared enum type.
+6:1-6:16 The two values in this comparison do not have a shared enum type.
+5:1-5:18 The two values in this comparison do not have a shared enum type.
+6:5-6:24 The two values in this comparison do not have a shared enum type.
+7:1-7:18 The two values in this comparison do not have a shared enum type.
+7:1-7:12 The two values in this comparison do not have a shared enum type.
+12:1-12:46 The two values in this comparison do not have a shared enum type.
+9:3-11:4 The case statement does not have a shared enum type with the switch predicate.
+7:1-7:14 The two values in this comparison do not have a shared enum type.
+13:3-15:4 The case statement does not have a shared enum type with the switch predicate.
+9:1-9:12 The two values in this comparison do not have a shared enum type.
+13:1-13:36 The two values in this comparison do not have a shared enum type.
+13:3-14:11 The case statement does not have a shared enum type with the switch predicate.
+10:1-10:37 The two values in this comparison do not have a shared enum type.

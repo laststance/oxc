@@ -1,0 +1,97 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+1:1-1:22 Backreference '\1' will be ignored. It references group '(a)' which appears before in the same lookbehind.
+1:1-1:10 Backreference '\1' will be ignored. It references group '(a)' which appears later in the pattern.
+1:1-1:33 Backreference '\1' will be ignored. It references group '([[A--B]])' which appears later in the pattern.
+1:1-1:9 Backreference '\2' will be ignored. It references group '(\2)' from within that group.
+1:1-1:16 Backreference '\1' will be ignored. It references group '(a)' which appears later in the pattern.
+1:1-1:16 Backreference '\1' will be ignored. It references group '(a)' which appears before in the same lookbehind.
+1:1-1:10 Backreference '\2' will be ignored. It references group '(a)' which appears later in the pattern.
+1:1-1:18 Backreference '\1' will be ignored. It references group '(a)' which appears later in the pattern.
+1:1-1:11 Backreference '\1' will be ignored. It references group '(b\1c)' from within that group.
+1:1-1:54 Backreference '\k<foo>' will be ignored. It references group '(?<foo>baz\k<foo>)' from within that group.
+1:1-1:54 Backreference '\k<foo>' will be ignored. It references group '(?<foo>qux\k<foo>)' from within that group.
+1:1-1:18 Backreference '\1' will be ignored. It references group '(a)' which is in a negative lookaround.
+1:1-1:19 Backreference '\1' will be ignored. It references group '(a)' which appears before in the same lookbehind.
+1:1-1:22 Backreference '\1' will be ignored. It references group '(a(?=a))' which is in another alternative.
+1:1-1:14 Backreference '\1' will be ignored. It references group '(a)' which appears before in the same lookbehind.
+1:1-1:12 Backreference '\1' will be ignored. It references group '((a)\1)' from within that group.
+1:1-1:20 Backreference '\k<foo>' will be ignored. It references group '(?<foo>\k<foo>)' from within that group.
+1:1-1:21 Backreference '\k<foo>' will be ignored. It references group '(?<foo>bar)' which appears later in the pattern.
+1:1-1:14 Backreference '\1' will be ignored. It references group '(b)' which is in a negative lookaround.
+1:1-1:15 Backreference '\3' will be ignored. It references group '(\3)' from within that group.
+1:1-1:26 Backreference '\1' will be ignored. It references group '(a)' which is in another alternative.
+1:1-1:16 Backreference '\1' will be ignored. It references group '(a)' which is in another alternative.
+1:1-1:21 Backreference '\1' will be ignored. It references group '(a)' which is in a negative lookaround.
+1:1-1:16 Backreference '\2' will be ignored. It references group '(c)' which appears later in the pattern.
+1:1-1:13 Backreference '\1' will be ignored. It references group '(a)' which appears later in the pattern.
+1:1-1:16 Backreference '\2' will be ignored. It references group '(c)' which appears later in the pattern.
+1:1-1:10 Backreference '\1' will be ignored. It references group '(\1)' from within that group.
+1:1-1:24 Backreference '\1' will be ignored. It references group '(a)' which appears before in the same lookbehind.
+1:1-1:21 Backreference '\1' will be ignored. It references group '(a|bc)' which is in another alternative.
+1:1-1:19 Backreference '\1' will be ignored. It references group '(a)' which appears before in the same lookbehind.
+1:1-1:24 Backreference '\1' will be ignored. It references group '(a\1b)' from within that group.
+1:1-1:11 Backreference '\2' will be ignored. It references group '(\2a)' from within that group.
+1:1-1:11 Backreference '\2' will be ignored. It references group '(\2)' from within that group.
+1:1-1:20 Backreference '\2' will be ignored. It references group '(b)' which appears later in the pattern.
+1:1-1:19 Backreference '\k<foo>' will be ignored. It references group '(?<foo>a)' which appears later in the pattern.
+1:1-1:8 Backreference '\1' will be ignored. It references group '(a)' which appears later in the pattern.
+1:1-1:19 Backreference '\2' will be ignored. It references group '(b|c)' which appears before in the same lookbehind.
+1:1-1:20 Backreference '\1' will be ignored. It references group '(\1)' from within that group.
+1:1-1:14 Backreference '\1' will be ignored. It references group '(a)' which appears before in the same lookbehind.
+1:1-1:23 Backreference '\1' will be ignored. It references group '((?:\1))' from within that group.
+1:1-1:13 Backreference '\1' will be ignored. It references group '(a)' which appears later in the pattern.
+1:1-1:47 Backreference '\k<foo>' will be ignored. It references group '(?<foo>baz)' which appears later in the pattern.
+1:1-1:18 Backreference '\1' will be ignored. It references group '(a)' which appears before in the same lookbehind.
+1:1-1:47 Backreference '\k<foo>' will be ignored. It references group '(?<foo>bar)' and other 2 groups which appears later in the pattern.
+1:1-1:10 Backreference '\1' will be ignored. It references group '(a\1)' from within that group.
+1:1-1:19 Backreference '\1' will be ignored. It references group '(a)' which appears before in the same lookbehind.
+1:1-1:35 Backreference '\k<foo>' will be ignored. It references group '(?<foo>baz)' which appears later in the pattern.
+1:1-1:22 Backreference '\1' will be ignored. It references group '(a)' which is in another alternative.
+1:1-1:26 Backreference '\1' will be ignored. It references group '(b)' which is in another alternative.
+1:1-1:48 Backreference '\k<foo>' will be ignored. It references group '(?<foo>bar)' and other 2 groups which is in another alternative.
+1:1-1:15 Backreference '\1' will be ignored. It references group '(a)' which is in another alternative.
+1:1-1:17 Backreference '\1' will be ignored. It references group '(b)' which is in a negative lookaround.
+1:1-1:11 Backreference '\1' will be ignored. It references group '(a|(\1))' from within that group.
+1:1-1:36 Backreference '\k<foo>' will be ignored. It references group '(?<foo>bar)' and another group which is in another alternative.
+1:41-1:53 Backreference '\1' will be ignored. It references group '(a)' which appears later in the pattern.
+1:1-1:13 Backreference '\1' will be ignored. It references group '(a)' which appears later in the pattern.
+1:1-1:18 Backreference '\1' will be ignored. It references group '(a)' which appears before in the same lookbehind.
+1:1-1:16 Backreference '\1' will be ignored. It references group '(a)' which is in another alternative.
+1:1-1:25 Backreference '\1' will be ignored. It references group '(a)' which appears later in the pattern.
+1:1-1:40 Backreference '\k<foo>' will be ignored. It references group '(?<foo>bar)' and another group which appears before in the same lookbehind.
+1:1-1:17 Backreference '\1' will be ignored. It references group '(a)' which is in a negative lookaround.
+1:1-1:18 Backreference '\1' will be ignored. It references group '(?<foo>(.)b\1)' from within that group.
+1:1-1:27 Backreference '\3' will be ignored. It references group '(c)' which appears later in the pattern.
+1:1-1:19 Backreference '\1' will be ignored. It references group '(a)' which appears before in the same lookbehind.
+1:1-1:18 Backreference '\2' will be ignored. It references group '(a)' which appears later in the pattern.
+1:1-1:35 Backreference '\k<foo>' will be ignored. It references group '(?<foo>bar)' and another group which appears later in the pattern.
+1:1-1:18 Backreference '\1' will be ignored. It references group '(a)' which appears later in the pattern.
+1:1-1:18 Backreference '\1' will be ignored. It references group '(a)' which is in a negative lookaround.
+1:1-1:22 Backreference '\1' will be ignored. It references group '(a)' which is in another alternative.
+1:1-1:14 Backreference '\1' will be ignored. It references group '(a\1)' from within that group.
+1:1-1:9 Backreference '\1' will be ignored. It references group '(a)' which appears later in the pattern.
+1:1-1:43 Backreference '\k<foo>' will be ignored. It references group '(?<foo>bar)' and another group which is in a negative lookaround.
+1:1-1:15 Backreference '\1' will be ignored. It references group '(a)' which appears later in the pattern.
+1:1-1:15 Backreference '\1' will be ignored. It references group '(a)' which is in a negative lookaround.
+1:1-1:16 Backreference '\1' will be ignored. It references group '(a)' which appears later in the pattern.
+1:1-1:10 Backreference '\1' will be ignored. It references group '(a)' which is in another alternative.
+1:1-1:13 Backreference '\1' will be ignored. It references group '(a)' which appears later in the pattern.
+1:1-1:13 Backreference '\2' will be ignored. It references group '(b)' which appears later in the pattern.
+1:1-1:33 Backreference '\1' will be ignored. It references group '(?<foo>\n)' which is in a negative lookaround.
+1:1-1:14 Backreference '\1' will be ignored. It references group '(a)' which appears later in the pattern.
+1:1-1:11 Backreference '\2' will be ignored. It references group '(b)' which appears later in the pattern.
+1:13-1:28 Backreference '\1' will be ignored. It references group '(\1)' from within that group.
+1:1-1:22 Backreference '\1' will be ignored. It references group '(c)' which is in another alternative.
+1:1-1:19 Backreference '\1' will be ignored. It references group '(a)' which is in a negative lookaround.
+1:1-1:18 Backreference '\1' will be ignored. It references group '((a))' which appears later in the pattern.
+1:1-1:14 Backreference '\1' will be ignored. It references group '(a)' which appears later in the pattern.
+1:1-1:14 Backreference '\1' will be ignored. It references group '(a)' which is in a negative lookaround.
+1:1-1:13 Backreference '\1' will be ignored. It references group '(\1)' from within that group.
+1:1-1:20 Backreference '\1' will be ignored. It references group '((?:a))' which appears later in the pattern.
+1:1-1:17 Backreference '\1' will be ignored. It references group '(a)' which appears before in the same lookbehind.
+1:1-1:22 Backreference '\1' will be ignored. It references group '(a(?!b))' which is in another alternative.
+1:1-1:18 Backreference '\1' will be ignored. It references group '(a)' which appears before in the same lookbehind.
+1:1-1:20 Backreference '\1' will be ignored. It references group '((\1))' from within that group.
+1:1-1:11 Backreference '\1' will be ignored. It references group '(\1)' from within that group.

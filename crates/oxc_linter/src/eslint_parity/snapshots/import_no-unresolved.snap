@@ -3,7 +3,6 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 ---
 1:9-1:16 Unable to resolve path to module './baz'.
 1:22-1:40 Unable to resolve path to module './does-not-exist'.
-1:17-1:46 Casing of ./jsx/MyUncoolComponent.jsx does not match the underlying filesystem.
 1:9-1:16 Unable to resolve path to module './baz'.
 1:27-1:45 Unable to resolve path to module './does-not-exist'.
 1:15-1:33 Unable to resolve path to module './does-not-exist'.
@@ -14,35 +13,13 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:19-1:26 Unable to resolve path to module './baz'.
 1:17-1:33 Unable to resolve path to module './empty-folder'.
 1:22-1:41 Unable to resolve path to module 'in-alternate-root'.
-1:38-1:45 Unable to resolve path to module './not'.
-1:61-1:67 Unable to resolve path to module 'nope'.
-1:103-1:110 Casing of ./Bar does not match the underlying filesystem.
-1:235-1:243 Unable to resolve path to module './not5'.
-1:260-1:268 Unable to resolve path to module './not6'.
-1:288-1:296 Unable to resolve path to module './not7'.
-1:305-1:315 Unable to resolve path to module './not8?x'.
-1:324-1:326 Unable to resolve path to module ''.
-1:348-1:355 Unable to resolve path to module '/not9'.
-1:364-1:375 Unable to resolve path to module 'node:nope'.
-1:17-1:46 Casing of ./jsx/MyUncoolComponent.jsx does not match the underlying filesystem.
 1:8-1:18 Unable to resolve path to module 'electron'.
 1:33-1:53 Unable to resolve path to module '@types/json-schema'.
 1:8-1:27 Unable to resolve path to module 'in-alternate-root'.
 1:9-1:16 Unable to resolve path to module './baz'.
 1:17-1:72 Casing of /RECORDED-FILES/tests/files/jsx/MyUnCoolComponent.jsx does not match the underlying filesystem.
 1:19-1:26 Unable to resolve path to module './baz'.
-1:38-1:45 Unable to resolve path to module './not'.
-1:103-1:110 Casing of ./Bar does not match the underlying filesystem.
-1:235-1:243 Unable to resolve path to module './not5'.
-1:260-1:268 Unable to resolve path to module './not6'.
-1:288-1:296 Unable to resolve path to module './not7'.
-1:305-1:315 Unable to resolve path to module './not8?x'.
-1:324-1:326 Unable to resolve path to module ''.
-1:348-1:355 Unable to resolve path to module '/not9'.
-1:364-1:375 Unable to resolve path to module 'node:nope'.
-1:17-1:46 Casing of ./jsx/MyUncoolComponent.jsx does not match the underlying filesystem.
 1:21-1:39 Unable to resolve path to module './does-not-exist'.
-1:17-1:46 Casing of ./jsx/MyUncoolComponent.jsx does not match the underlying filesystem.
 1:17-1:72 Casing of /RECORDED-FILES/tests/files/jsx/MyUnCoolComponent.jsx does not match the underlying filesystem.
 1:15-1:33 Unable to resolve path to module './does-not-exist'.
 1:1-1:1 Resolve error: unable to load resolver "doesnt-exist".
@@ -51,32 +28,9 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:17-1:33 Unable to resolve path to module './empty-folder'.
 1:17-1:29 Unable to resolve path to module './foo.json'.
 1:17-1:24 Unable to resolve path to module './baz'.
-1:38-1:45 Unable to resolve path to module './not'.
-1:61-1:67 Unable to resolve path to module 'nope'.
-1:103-1:110 Casing of ./Bar does not match the underlying filesystem.
-1:161-1:169 Unable to resolve path to module './not3'.
-1:235-1:243 Unable to resolve path to module './not5'.
-1:260-1:268 Unable to resolve path to module './not6'.
-1:288-1:296 Unable to resolve path to module './not7'.
-1:305-1:315 Unable to resolve path to module './not8?x'.
-1:324-1:326 Unable to resolve path to module ''.
-1:348-1:355 Unable to resolve path to module '/not9'.
-1:364-1:375 Unable to resolve path to module 'node:nope'.
 1:22-1:40 Unable to resolve path to module './does-not-exist'.
-1:38-1:45 Unable to resolve path to module './not'.
-1:61-1:67 Unable to resolve path to module 'nope'.
-1:103-1:110 Casing of ./Bar does not match the underlying filesystem.
-1:120-1:128 Unable to resolve path to module './not1'.
-1:235-1:243 Unable to resolve path to module './not5'.
-1:260-1:268 Unable to resolve path to module './not6'.
-1:288-1:296 Unable to resolve path to module './not7'.
-1:305-1:315 Unable to resolve path to module './not8?x'.
-1:324-1:326 Unable to resolve path to module ''.
-1:348-1:355 Unable to resolve path to module '/not9'.
-1:364-1:375 Unable to resolve path to module 'node:nope'.
 1:9-1:16 Unable to resolve path to module './baz'.
 1:27-1:45 Unable to resolve path to module './does-not-exist'.
-1:120-1:128 Unable to resolve path to module './not1'.
 1:10-1:17 Unable to resolve path to module './baz'.
 1:8-1:18 Unable to resolve path to module 'electron'.
 1:17-1:72 Casing of /RECORDED-FILES/tests/files/jsx/MyUnCoolComponent.jsx does not match the underlying filesystem.
@@ -85,46 +39,15 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:22-1:41 Unable to resolve path to module 'in-alternate-root'.
 1:9-1:16 Unable to resolve path to module './baz'.
 1:24-1:45 Unable to resolve path to module './reallyfake/module'.
-1:38-1:45 Unable to resolve path to module './not'.
-1:61-1:67 Unable to resolve path to module 'nope'.
-1:103-1:110 Casing of ./Bar does not match the underlying filesystem.
-1:235-1:243 Unable to resolve path to module './not5'.
-1:260-1:268 Unable to resolve path to module './not6'.
-1:288-1:296 Unable to resolve path to module './not7'.
-1:305-1:315 Unable to resolve path to module './not8?x'.
-1:324-1:326 Unable to resolve path to module ''.
-1:348-1:355 Unable to resolve path to module '/not9'.
-1:364-1:375 Unable to resolve path to module 'node:nope'.
 1:8-1:27 Unable to resolve path to module 'in-alternate-root'.
 1:1-1:1 Resolve error: unable to load resolver "doesnt-exist".
 1:8-1:24 Unable to resolve path to module './malformed.js'.
 1:33-1:44 Unable to resolve path to module './fake.js'.
 1:8-1:20 Unable to resolve path to module './test.gif'.
-1:38-1:45 Unable to resolve path to module './not'.
-1:61-1:67 Unable to resolve path to module 'nope'.
-1:235-1:243 Unable to resolve path to module './not5'.
-1:260-1:268 Unable to resolve path to module './not6'.
-1:288-1:296 Unable to resolve path to module './not7'.
-1:305-1:315 Unable to resolve path to module './not8?x'.
-1:324-1:326 Unable to resolve path to module ''.
-1:348-1:355 Unable to resolve path to module '/not9'.
-1:364-1:375 Unable to resolve path to module 'node:nope'.
 1:8-1:38 Unable to resolve path to module './does-not-exist-l0w9ssmcqy9'.
 1:10-1:17 Unable to resolve path to module './baz'.
 1:17-1:24 Unable to resolve path to module './baz'.
 1:22-1:38 Unable to resolve path to module 'jsx-module/foo'.
 1:24-1:45 Unable to resolve path to module './reallyfake/module'.
-1:38-1:45 Unable to resolve path to module './not'.
-1:61-1:67 Unable to resolve path to module 'nope'.
-1:103-1:110 Casing of ./Bar does not match the underlying filesystem.
-1:120-1:128 Unable to resolve path to module './not1'.
-1:161-1:169 Unable to resolve path to module './not3'.
-1:235-1:243 Unable to resolve path to module './not5'.
-1:260-1:268 Unable to resolve path to module './not6'.
-1:288-1:296 Unable to resolve path to module './not7'.
-1:305-1:315 Unable to resolve path to module './not8?x'.
-1:324-1:326 Unable to resolve path to module ''.
-1:348-1:355 Unable to resolve path to module '/not9'.
-1:364-1:375 Unable to resolve path to module 'node:nope'.
 1:8-1:27 Unable to resolve path to module 'in-alternate-root'.
 1:22-1:38 Unable to resolve path to module 'jsx-module/foo'.

@@ -1,0 +1,10 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+7:12-7:19 `get()` type should be assignable to its equivalent `set()` type.
+7:12-7:19 `get()` type should be assignable to its equivalent `set()` type.
+3:16-3:23 `get()` type should be assignable to its equivalent `set()` type.
+5:12-5:19 `get()` type should be assignable to its equivalent `set()` type.
+3:16-3:34 `get()` type should be assignable to its equivalent `set()` type.
+3:16-3:22 `get()` type should be assignable to its equivalent `set()` type.
+3:16-3:22 `get()` type should be assignable to its equivalent `set()` type.

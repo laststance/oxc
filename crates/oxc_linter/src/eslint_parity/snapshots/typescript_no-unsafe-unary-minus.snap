@@ -1,0 +1,13 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+1:17-1:19 Argument of unary negation should be assignable to number | bigint but is unknown instead.
+1:14-1:16 Argument of unary negation should be assignable to number | bigint but is void instead.
+1:1-1:9 Argument of unary negation should be assignable to number | bigint but is "hello" instead.
+1:18-1:20 Argument of unary negation should be assignable to number | bigint but is number[] instead.
+1:16-1:18 Argument of unary negation should be assignable to number | bigint but is string instead.
+1:15-1:17 Argument of unary negation should be assignable to number | bigint but is T instead.
+1:1-1:9 Argument of unary negation should be assignable to number | bigint but is "hello" instead.
+1:12-1:14 Argument of unary negation should be assignable to number | bigint but is {} instead.
+1:23-1:25 Argument of unary negation should be assignable to number | bigint but is { x: number; } instead.
+3:1-3:3 Argument of unary negation should be assignable to number | bigint but is string | number instead.

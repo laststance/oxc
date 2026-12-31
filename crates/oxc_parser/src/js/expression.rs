@@ -19,6 +19,7 @@ use super::{
 };
 use crate::{
     Context, ParserConfig as Config, ParserImpl, diagnostics,
+    diagnostics::ParserDiagnostic,
     lexer::{Kind, parse_big_int, parse_float, parse_int},
     modifiers::Modifiers,
 };
@@ -534,7 +535,15 @@ impl<'a, C: Config> ParserImpl<'a, C> {
 
     pub(crate) fn parse_literal_regexp(&mut self) -> ArenaBox<'a, RegExpLiteral<'a>> {
         let (pattern_end, flags) = self.read_regex();
-        if !self.lexer.errors.is_empty() {
+        let recovers = self.options.recover_from_regular_expression_flags
+            && self.lexer.errors.iter().all(|error| {
+                matches!(
+                    error,
+                    ParserDiagnostic::reg_exp_flag { .. }
+                        | ParserDiagnostic::reg_exp_flag_twice { .. }
+                )
+            });
+        if !self.lexer.errors.is_empty() && !recovers {
             return self.unexpected();
         }
         let span = self.cur_token().span();

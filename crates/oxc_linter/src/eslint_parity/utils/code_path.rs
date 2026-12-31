@@ -54,14 +54,47 @@ struct Segment {
 }
 
 #[derive(Debug, Default)]
-pub struct Segments(IndexVec<SegmentId, Segment>, Option<Vec<Vec<LoopedSegment>>>);
+pub struct Segments(IndexVec<SegmentId, Segment>, Option<Vec<SegmentWalk>>);
 
-/// One segment that ESLint walks again when a loop closes.
+/// One segment that a [`SegmentWalk`] visits.
 #[derive(Debug)]
-pub struct LoopedSegment {
+pub struct WalkedSegment {
     pub segment: SegmentId,
-    /// Reachable segments before it at the time the loop closed.
+    /// Reachable segments before it at the time of the walk.
     pub prev: Vec<SegmentId>,
+    looped_prev: Vec<SegmentId>,
+}
+
+/// The segments that `CodePath#traverseSegments` visits, in its order.
+///
+/// ESLint walks a loop again when it closes, see [`CodePathRule::on_segment_loop`]. Later code
+/// changes the segments, so this keeps how they were at that time.
+#[derive(Debug)]
+pub struct SegmentWalk {
+    steps: Vec<WalkedSegment>,
+    /// The end of the loop. Nothing behind it is visited.
+    last: Option<SegmentId>,
+}
+
+impl SegmentWalk {
+    /// Calls `visit` for each segment.
+    ///
+    /// @param `visit` - Returns whether to leave out the segments that only this one leads to,
+    /// which is `controller.skip()` in the original.
+    pub fn visit(&self, mut visit: impl FnMut(&WalkedSegment) -> bool) {
+        let mut skipped = FxHashSet::default();
+        for step in &self.steps {
+            let is_behind_skipped = !skipped.is_empty()
+                && !step.prev.is_empty()
+                && step
+                    .prev
+                    .iter()
+                    .all(|prev| skipped.contains(prev) || step.looped_prev.contains(prev));
+            if is_behind_skipped || visit(step) || self.last == Some(step.segment) {
+                skipped.insert(step.segment);
+            }
+        }
+    }
 }
 
 /// How a new segment connects to the ones before it.
@@ -81,6 +114,11 @@ impl Segments {
     /// Segments that run right after this one.
     pub fn next(&self, segment: SegmentId) -> &[SegmentId] {
         &self.0[segment].next
+    }
+
+    /// Like [`Segments::prev`], with the segments that no code can reach.
+    pub fn all_prev(&self, segment: SegmentId) -> &[SegmentId] {
+        &self.0[segment].all_prev
     }
 
     pub fn is_reachable(&self, segment: SegmentId) -> bool {
@@ -160,41 +198,35 @@ impl Segments {
                 self.0[to].looped_prev.push(from);
             }
             if self.1.is_some() && self.is_reachable(from) && self.is_reachable(to) {
-                let walk = self.walk(to, from);
+                let walk = self.walk(to, Some(from));
                 self.1.get_or_insert_default().push(walk);
             }
         }
     }
 
-    /// The segments from `first` to `last`, each one behind those that lead to it. This is
-    /// `CodePath#traverseSegments`.
-    fn walk(&self, first: SegmentId, last: SegmentId) -> Vec<LoopedSegment> {
-        let mut walk = vec![];
+    /// The segments from `first` on, each one behind those that lead to it.
+    fn walk(&self, first: SegmentId, last: Option<SegmentId>) -> SegmentWalk {
+        let mut steps = vec![];
         let mut visited = FxHashSet::default();
-        let mut skipped = FxHashSet::default();
         let mut stack = vec![(first, 0)];
         while let Some(&(segment, index)) = stack.last() {
             let Segment { prev, next, looped_prev, .. } = &self.0[segment];
             if index == 0 {
-                let is_done = |done: &FxHashSet<SegmentId>| {
-                    prev.iter().all(|prev| done.contains(prev) || looped_prev.contains(prev))
-                };
                 if visited.contains(&segment)
-                    || (segment != first && !prev.is_empty() && !is_done(&visited))
+                    || (segment != first
+                        && !prev
+                            .iter()
+                            .all(|prev| visited.contains(prev) || looped_prev.contains(prev)))
                 {
                     stack.pop();
                     continue;
                 }
                 visited.insert(segment);
-                // Nothing behind the last segment is walked
-                if !skipped.is_empty() && !prev.is_empty() && is_done(&skipped) {
-                    skipped.insert(segment);
-                } else {
-                    walk.push(LoopedSegment { segment, prev: prev.clone() });
-                    if segment == last {
-                        skipped.insert(segment);
-                    }
-                }
+                steps.push(WalkedSegment {
+                    segment,
+                    prev: prev.clone(),
+                    looped_prev: looped_prev.clone(),
+                });
             }
             match next.get(index) {
                 Some(&following) if index + 1 < next.len() => {
@@ -207,7 +239,7 @@ impl Segments {
                 }
             }
         }
-        walk
+        SegmentWalk { steps, last }
     }
 
     fn disconnect(&mut self, prev: &[SegmentId], next: &[SegmentId]) {
@@ -1111,8 +1143,8 @@ pub trait CodePathRule<'a> {
     }
     /// A loop closed. ESLint calls this `onCodePathSegmentLoop`.
     ///
-    /// @param `walk` - What `traverseSegments` visits from the start of the loop to its end.
-    fn on_segment_loop(&mut self, _walk: &[LoopedSegment]) {}
+    /// @param `walk` - From the start of the loop to its end.
+    fn on_segment_loop(&mut self, _walk: &SegmentWalk) {}
     /// @param `path` - The code path that the node belongs to.
     fn enter_node(&mut self, _node: AstKind<'a>, _path: &CurrentPath<'_>) {}
     fn leave_node(&mut self, _node: AstKind<'a>, _path: &CurrentPath<'_>) {}
@@ -1121,7 +1153,7 @@ pub trait CodePathRule<'a> {
 /// The segments that a rule sees at a node.
 pub struct CurrentPath<'s> {
     pub current_segments: &'s [SegmentId],
-    segments: &'s Segments,
+    pub segments: &'s Segments,
 }
 
 impl CurrentPath<'_> {
@@ -1136,6 +1168,13 @@ pub struct FinishedPath<'s> {
     pub ends: &'s PathEnds,
     /// Holds the segments of the code paths around it too, which are not finished.
     pub segments: &'s Segments,
+}
+
+impl FinishedPath<'_> {
+    /// All segments that code can reach, which is `codePath.traverseSegments` without options.
+    pub fn walk(&self) -> SegmentWalk {
+        self.segments.walk(self.initial_segment, None)
+    }
 }
 
 /// Walks a program and tells the rule about every node and segment.

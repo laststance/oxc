@@ -4,7 +4,8 @@ use oxc_ast::{
     AstKind,
     ast::{
         BindingPattern, Class, ClassElement, Expression, FormalParameter, MethodDefinitionKind,
-        PropertyKey, TSType, TSTypeName, TSTypeQueryExprName,
+        MethodDefinitionType, PropertyDefinitionType, PropertyKey, TSType, TSTypeName,
+        TSTypeQueryExprName,
     },
 };
 use oxc_diagnostics::OxcDiagnostic;
@@ -228,12 +229,18 @@ impl<'a> Analysis<'_, 'a> {
                     }
                 }
                 AstKind::PrivateIdentifier(identifier) => {
-                    // The key of a field or a method declares the name, one of an accessor counts
-                    let parent = ctx.nodes().parent_kind(node.id());
-                    if !matches!(
-                        parent,
-                        AstKind::MethodDefinition(_) | AstKind::PropertyDefinition(_)
-                    ) {
+                    // The key of a field or a method declares the name, one of an accessor or of
+                    // an abstract member counts
+                    let declares = match ctx.nodes().parent_kind(node.id()) {
+                        AstKind::MethodDefinition(method) => {
+                            method.r#type == MethodDefinitionType::MethodDefinition
+                        }
+                        AstKind::PropertyDefinition(property) => {
+                            property.r#type == PropertyDefinitionType::PropertyDefinition
+                        }
+                        _ => false,
+                    };
+                    if !declares {
                         let key = format!("#private@@{}", identifier.name);
                         self.count_private(node.id(), &key);
                     }
