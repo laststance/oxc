@@ -33,6 +33,7 @@ use oxc_react_compiler::{
 };
 use oxc_semantic::{NodeId, SemanticBuilder};
 use oxc_span::{GetSpan, Span};
+use oxc_syntax::scope::ScopeFlags;
 
 use crate::{
     context::LintContext,
@@ -96,7 +97,9 @@ pub fn run(ctx: &LintContext<'_>, options: &CompilerOptions) -> Rc<[CompilerRepo
     if !program.body.iter().any(may_be_react_code) || !may_compile(ctx, options) {
         return Rc::new([]);
     }
-    let found = if ctx.nodes().contains(AstType::ParenthesizedExpression) {
+    let found = if ctx.nodes().contains(AstType::ParenthesizedExpression)
+        || ctx.nodes().contains(AstType::TSThisParameter)
+    {
         lint_text(ctx.source_text(), ctx, options)
     } else {
         let options = compiler_options(options);
@@ -165,6 +168,9 @@ pub fn lint_text(
     let mut parsed = Source::from_str(text, *ctx.source_type(), &allocator)
         .parse_with_options(ParseOptions { preserve_parens: false, ..ParseOptions::default() });
     JoinedChains.visit_program(&mut parsed.program);
+    if !is_typescript_file(ctx) {
+        NoThisParameters.visit_program(&mut parsed.program);
+    }
     // The compiler reads the nodes and scopes, and none of what else a rule can ask for
     let semantic = SemanticBuilder::new_linter()
         .with_cfg(false)
@@ -201,6 +207,18 @@ impl<'a> VisitMut<'a> for JoinedChains {
             join_chain(&mut member.object);
         }
         walk_mut::walk_computed_member_expression(self, member);
+    }
+}
+
+/// Drops the parameter in `function f(this: T) {}`, as Hermes does.
+///
+/// `lint_text` runs it on its own copy of a program that the original reads as Flow.
+struct NoThisParameters;
+
+impl<'a> VisitMut<'a> for NoThisParameters {
+    fn visit_function(&mut self, function: &mut Function<'a>, flags: ScopeFlags) {
+        function.this_param = None;
+        walk_mut::walk_function(self, function, flags);
     }
 }
 

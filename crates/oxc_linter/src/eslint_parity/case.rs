@@ -521,6 +521,10 @@ fn describe_all(case: &Case, mut messages: Vec<Message>) -> Outcome {
             code.scope.as_deref() == Some(plugin_display_name(plugin))
                 && code.number.as_deref() == Some(rule)
         };
+        if !case.eslint_parity {
+            // Upstream reads no such comment, and gives some rules the name of another plugin
+            return !case.only_own_reports || code.number.as_deref() == Some(&*case.rule);
+        }
         is_from(&case.plugin, &case.rule)
             || !case.only_own_reports
                 && case

@@ -201,8 +201,8 @@ fn espree_error(message: &str, text: &str, offset: usize, end: usize) -> (String
 
 const NAMELESS_CLASS: &str = "A class declaration without the 'default' modifier must have a name.";
 
-/// Start of the first `class {}` that is a statement. TypeScript's parser and the one of Oxc accept it,
-/// and typescript-eslint does not.
+/// Start of the first `class {}` that is a statement. TypeScript's parser and the one of Oxc accept it, and
+/// the parsers of ESLint do not.
 fn nameless_class(program: &Program, text: &str) -> Option<usize> {
     // Nearly every file has none, and then this is a search for one word
     let may_have_one = text.match_indices("class").any(|(at, word)| {
@@ -503,8 +503,17 @@ pub fn parse<R>(
     if is_refused {
         return Err(ParseError::new(&parsed.diagnostics, path, text, is_typescript));
     }
-    if is_typescript && let Some(start) = nameless_class(&parsed.program, text) {
-        return Err(ParseError::at(NAMELESS_CLASS.to_string(), text, start, true));
+    if reader != Reader::Lexer
+        && let Some(start) = nameless_class(&parsed.program, text)
+    {
+        // The other parsers stop at what stands in place of the name
+        let (message, offset) = if is_typescript {
+            (NAMELESS_CLASS.to_string(), start)
+        } else {
+            let class = text[start..].find("class").map_or(0, |at| at + "class".len());
+            espree_error("Unexpected token", text, skip_spaces(text, start + class), text.len())
+        };
+        return Err(ParseError::at(message, text, offset, is_typescript));
     }
     let docstyle = imports.settings.docstyle.as_slice();
     Ok(read(&ParsedModule {
