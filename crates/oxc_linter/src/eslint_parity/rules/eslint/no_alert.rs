@@ -8,7 +8,7 @@ use crate::{
     AstNode,
     context::LintContext,
     eslint_parity::utils::{
-        eslint_a::{skip_chain_to_member, static_member_name},
+        ast_utils::{skip_chain_to_member, static_member_name},
         scope_manager::{ScopeIndex, ScopeKind, ScopeManager},
     },
     rule::Rule,

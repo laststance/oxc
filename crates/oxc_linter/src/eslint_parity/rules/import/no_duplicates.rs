@@ -15,10 +15,11 @@ use oxc_span::{GetSpan, Span};
 use crate::{
     context::LintContext,
     eslint_parity::utils::{
+        estree_nodes::specifiers_of,
         import::{Original, trim},
         import_duplicates::{
             braces, default_name, has_inline_type, has_names, has_namespace,
-            has_problematic_comments, module_key, remove_statement, specifiers_of,
+            has_problematic_comments, module_key, remove_statement,
         },
         import_edits::Edits,
         import_file::ImportContext,

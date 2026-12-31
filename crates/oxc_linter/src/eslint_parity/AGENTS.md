@@ -64,11 +64,12 @@ Some originals of `@typescript-eslint` and `@eslint-react` call the TypeScript c
 
 ## Ports of libraries
 
-`utils/code_path.rs`, `esquery.rs`, `scope_manager.rs`, `regexpp.rs` and `reference_tracker.rs` port a library. The cases of rules reach only a part of such a file, so it has cases of its own in `cases/utils/<port>.jsonl`, with the answers of the library.
+`utils/` ports `code_path`, `ecma_regex`, `esquery`, `js_text`, `minimatch`, `natural_compare`, `node_ignore`, `reference_tracker`, `regexpp`, `scope_manager` and `static_value` from libraries. The cases of rules reach only a part of such a file, so it has cases of its own in `cases/utils/<port>.jsonl`, with the answers of the library.
 
 - `tasks/eslint_parity/library-ports/<port>.mjs` makes inputs and asks the library. `port_cases/<port>.rs` says the same about the port, in the same words.
 - After a change to a port: `cargo build -p eslint_parity && node tasks/eslint_parity/library-ports.mjs <port> --seed 2`.
 - For the missed mutants of a port: `node tasks/eslint_parity/mutants.mjs --file utils/<port>.rs --jobs 2`, then `node tasks/eslint_parity/library-ports.mjs <port> --kill`.
+- To add an input by hand, put it into `library-ports/<port>.kept.jsonl` and run `library-ports.mjs <port> --write`.
 
 ## Writing the rule
 
@@ -90,7 +91,7 @@ Some originals of `@typescript-eslint` and `@eslint-react` call the TypeScript c
 - `ctx.diagnostic` hides a report by a disable comment exactly like ESLint. A rule never looks at those comments itself.
 - Oxc keeps entities such as `&amp;` in JSX strings and text. ESLint's two parsers decode them, each in its own way. Read such text with `jsx_attribute_text` and `jsx_child_text` of `utils/js_text.rs`, and other strings with `js_text`. Oxc can put a block's function and a `var` of the same name in one binding, ESLint does not. `ctx.scope_manager()` follows ESLint there.
 - A fix with several edits needs `with_message`, or debug builds panic. Run `cargo lintgen` again when a rule moves between `run` and `run_once`.
-- Look for a helper before writing one: `crate::ast_util`, `crate::utils`, and `utils/` here. It has ports of ESLint's own parts: `scope_manager` (eslint-scope), `code_path` (code path analysis), `esquery` (selectors), `ast_utils` (`astUtils`), `eslint_tokens` (its functions about tokens), `variables` (what a name stands for), `estree_nodes` (ESTree view of a node), `comments`, `static_value` (`getStaticValue` of `@eslint-community/eslint-utils`). After a change to that one, `node tasks/eslint_parity/static-value.mjs --seed 2` compares it with the original on generated programs.
+- Look for a helper before writing one: `crate::ast_util`, `crate::utils`, and `utils/` here. It has ports of ESLint's own parts: `scope_manager` (eslint-scope), `code_path` (code path analysis), `esquery` (selectors), `ast_utils` (`astUtils`), `eslint_tokens` (its functions about tokens), `variables` (what a name stands for), `estree_nodes` (ESTree view of a node), `comments`, `static_value` (`getStaticValue` of `@eslint-community/eslint-utils`). After a change to a port of a library, compare it with the library (see below).
 - A pattern from a rule option is a JavaScript regular expression. Use `utils/ecma_regex.rs`, never the `regex` crate, which has no lookaround and other meanings for `\w`. Put helpers that several rules of a plugin share in `utils/<plugin>.rs`. `cargo lintgen` lists that file too.
 - Upstream may have the same rule already. Leave it alone and add the parity version here under the same name. `options.eslintParity` then prefers yours. Read the upstream rule for how it walks the tree, and call its helpers where they fit, but match the original instead of it.
 

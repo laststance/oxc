@@ -4,6 +4,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:9-1:16 Unable to resolve path to module './baz'.
 1:8-1:20 Unable to resolve path to module './test.gif'.
 1:21-1:39 Unable to resolve path to module './does-not-exist'.
+1:17-1:74 Casing of /RECORDED-FILES/test/fixtures/jsx/MyUnCoolComponent.jsx does not match the underlying filesystem.
 1:19-1:26 Unable to resolve path to module './baz'.
 1:8-1:20 Unable to resolve path to module './test.gif'.
 1:1-1:1 Resolve error: unable to load resolver "doesnt-exist".
@@ -21,9 +22,11 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:1-1:1 Resolve error: unable to load resolver "doesnt-exist".
 1:8-1:24 Unable to resolve path to module './malformed.js'.
 1:33-1:53 Unable to resolve path to module '@types/json-schema'.
+1:17-1:74 Casing of /RECORDED-FILES/test/fixtures/jsx/MyUnCoolComponent.jsx does not match the underlying filesystem.
 1:22-1:40 Unable to resolve path to module './does-not-exist'.
 1:22-1:38 Unable to resolve path to module 'jsx-module/foo'.
 1:9-1:16 Unable to resolve path to module './baz'.
+1:17-1:74 Casing of /RECORDED-FILES/test/fixtures/jsx/MyUnCoolComponent.jsx does not match the underlying filesystem.
 1:38-1:58 Unable to resolve path to module '@types/json-schema'.
 1:22-1:41 Unable to resolve path to module 'in-alternate-root'.
 1:10-1:17 Unable to resolve path to module './baz'.
@@ -43,6 +46,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:8-1:18 Unable to resolve path to module 'electron'.
 1:22-1:40 Unable to resolve path to module './does-not-exist'.
 1:33-1:53 Unable to resolve path to module '@types/json-schema'.
+1:17-1:74 Casing of /RECORDED-FILES/test/fixtures/jsx/MyUnCoolComponent.jsx does not match the underlying filesystem.
 1:17-1:24 Unable to resolve path to module './baz'.
 1:22-1:38 Unable to resolve path to module 'jsx-module/foo'.
 1:9-1:16 Unable to resolve path to module './baz'.

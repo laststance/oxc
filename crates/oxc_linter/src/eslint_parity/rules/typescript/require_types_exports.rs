@@ -5,13 +5,13 @@ use oxc_ast::{
     AstKind,
     ast::{
         ArrayExpressionElement, Class, ClassElement, Declaration, Expression, FormalParameter,
-        FormalParameters, Function, FunctionType, IdentifierReference, MethodDefinition,
-        ObjectPropertyKind, PropertyKey, Statement, TSAccessibility, TSCallSignatureDeclaration,
-        TSClassImplements, TSConditionalType, TSConstructSignatureDeclaration, TSConstructorType,
-        TSFunctionType, TSInterfaceHeritage, TSMethodSignature, TSModuleReference,
-        TSNamespaceDeclaration, TSNamespaceDeclarationBody, TSThisParameter, TSType,
-        TSTypeAnnotation, TSTypeLiteral, TSTypeName, TSTypeParameterDeclaration,
-        TSTypeParameterInstantiation, TSTypeQuery, TSTypeQueryExprName, TSTypeReference,
+        FormalParameters, Function, FunctionType, IdentifierReference, ObjectPropertyKind,
+        PropertyKey, Statement, TSAccessibility, TSCallSignatureDeclaration, TSClassImplements,
+        TSConditionalType, TSConstructSignatureDeclaration, TSConstructorType, TSFunctionType,
+        TSInterfaceHeritage, TSMethodSignature, TSModuleReference, TSNamespaceDeclaration,
+        TSNamespaceDeclarationBody, TSThisParameter, TSType, TSTypeAnnotation, TSTypeLiteral,
+        TSTypeName, TSTypeParameterDeclaration, TSTypeParameterInstantiation, TSTypeQuery,
+        TSTypeQueryExprName, TSTypeReference,
     },
 };
 use oxc_ast_visit::{Visit, walk};
@@ -25,7 +25,8 @@ use crate::{
     eslint_parity::utils::{
         estree_nodes,
         scope_manager::{Definition, DefinitionKind, ReferenceIndex, ScopeManager},
-        typescript_a::static_member_value,
+        typescript::has_overload_signatures,
+        typescript_return_types::{collect_returns, is_function_expression},
     },
     rule::Rule,
 };
@@ -500,7 +501,8 @@ impl<'a> Checker<'a, '_> {
                     if let Some(body) = &function.body {
                         collect_returns(&body.statements, &mut returns);
                     }
-                    let immediate = !returns.is_empty() && returns.iter().all(|a| is_function(*a));
+                    let immediate = !returns.is_empty()
+                        && returns.iter().all(|a| a.is_some_and(is_function_expression));
                     (
                         function.return_type.is_some(),
                         immediate,
@@ -520,8 +522,9 @@ impl<'a> Checker<'a, '_> {
                         collect_returns(&body.statements, &mut returns);
                     }
                     let body = arrow.body.as_expression();
-                    let immediate = is_function(body)
-                        || (!returns.is_empty() && returns.iter().all(|a| is_function(*a)));
+                    let immediate = body.is_some_and(is_function_expression)
+                        || (!returns.is_empty()
+                            && returns.iter().all(|a| a.is_some_and(is_function_expression)));
                     let visited = body
                         .map(Expression::node_id)
                         .into_iter()
@@ -644,11 +647,11 @@ impl<'a> Checker<'a, '_> {
             self.visit_ts_class_implements(heritage);
         }
         for element in &class.body.body {
-            self.visit_class_element(class, element);
+            self.visit_class_element(element);
         }
     }
 
-    fn visit_class_element(&mut self, class: &'a Class<'a>, element: &'a ClassElement<'a>) {
+    fn visit_class_element(&mut self, element: &'a ClassElement<'a>) {
         let is_private = |accessibility: Option<TSAccessibility>, key: &PropertyKey| {
             accessibility == Some(TSAccessibility::Private)
                 || matches!(key, PropertyKey::PrivateIdentifier(_))
@@ -677,7 +680,10 @@ impl<'a> Checker<'a, '_> {
                 let is_hidden = is_private(method.accessibility, &method.key)
                     || (method.r#type == oxc_ast::ast::MethodDefinitionType::MethodDefinition
                         && method.value.r#type == FunctionType::FunctionExpression
-                        && self.has_overload_signatures(class, method));
+                        && has_overload_signatures(
+                            self.ctx.nodes().get_node(method.node_id()),
+                            self.ctx,
+                        ));
                 if is_hidden {
                     for param in &method.value.params.items {
                         let is_property =
@@ -696,80 +702,6 @@ impl<'a> Checker<'a, '_> {
             }
             _ => {}
         }
-    }
-
-    /// Whether the class has a method without a body under the same name, static or not.
-    fn has_overload_signatures(
-        &self,
-        class: &'a Class<'a>,
-        method: &'a MethodDefinition<'a>,
-    ) -> bool {
-        let wanted = static_member_value(&method.key, self.ctx);
-        class.body.body.iter().any(|element| {
-            matches!(
-                element,
-                ClassElement::MethodDefinition(other)
-                    if other.r#type == oxc_ast::ast::MethodDefinitionType::MethodDefinition
-                        && other.value.body.is_none()
-                        && static_member_value(&other.key, self.ctx) == wanted
-            )
-        })
-    }
-}
-
-/// Whether a returned value is a function.
-fn is_function(argument: Option<&Expression>) -> bool {
-    matches!(
-        argument.map(Expression::without_parentheses),
-        Some(Expression::FunctionExpression(_) | Expression::ArrowFunctionExpression(_))
-    )
-}
-
-/// Arguments of all `return` statements of a body, which may hide in blocks and loops.
-fn collect_returns<'a, 'b>(
-    body: &'b [Statement<'a>],
-    returns: &mut Vec<Option<&'b Expression<'a>>>,
-) {
-    for statement in body {
-        collect_returns_of(statement, returns);
-    }
-}
-
-fn collect_returns_of<'a, 'b>(
-    statement: &'b Statement<'a>,
-    returns: &mut Vec<Option<&'b Expression<'a>>>,
-) {
-    match statement {
-        Statement::ReturnStatement(statement) => returns.push(statement.argument.as_ref()),
-        Statement::BlockStatement(block) => collect_returns(&block.body, returns),
-        Statement::SwitchStatement(switch) => {
-            for case in &switch.cases {
-                collect_returns(&case.consequent, returns);
-            }
-        }
-        Statement::IfStatement(statement) => {
-            collect_returns_of(&statement.consequent, returns);
-            if let Some(alternate) = &statement.alternate {
-                collect_returns_of(alternate, returns);
-            }
-        }
-        Statement::WhileStatement(statement) => collect_returns_of(&statement.body, returns),
-        Statement::DoWhileStatement(statement) => collect_returns_of(&statement.body, returns),
-        Statement::ForStatement(statement) => collect_returns_of(&statement.body, returns),
-        Statement::ForInStatement(statement) => collect_returns_of(&statement.body, returns),
-        Statement::ForOfStatement(statement) => collect_returns_of(&statement.body, returns),
-        Statement::WithStatement(statement) => collect_returns_of(&statement.body, returns),
-        Statement::LabeledStatement(statement) => collect_returns_of(&statement.body, returns),
-        Statement::TryStatement(statement) => {
-            collect_returns(&statement.block.body, returns);
-            if let Some(handler) = &statement.handler {
-                collect_returns(&handler.body.body, returns);
-            }
-            if let Some(finalizer) = &statement.finalizer {
-                collect_returns(&finalizer.body, returns);
-            }
-        }
-        _ => {}
     }
 }
 

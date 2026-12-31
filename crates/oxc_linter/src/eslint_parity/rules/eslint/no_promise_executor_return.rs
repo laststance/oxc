@@ -12,7 +12,7 @@ use oxc_syntax::operator::UnaryOperator;
 use crate::{
     context::LintContext,
     eslint_parity::utils::{
-        eslint_a::{is_global_reference, precedence_of},
+        ast_utils::{is_global_name, precedence_of},
         eslint_tokens::is_parenthesised,
         estree_nodes::{is_argument, is_function, parent},
     },
@@ -67,7 +67,7 @@ fn is_promise_executor(node: &AstNode, ctx: &LintContext) -> bool {
     };
     callee.name == "Promise"
         && expression.arguments.first().is_some_and(|first| is_argument(first, node.id()))
-        && is_global_reference(ctx.scope_manager(), "Promise", callee.node_id())
+        && is_global_name("Promise", callee.node_id(), ctx)
 }
 
 fn is_void(expression: &Expression) -> bool {

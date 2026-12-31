@@ -1492,3 +1492,8 @@ mod test {
         assert!(wrong.is_empty(), "{} of {count} differ\n{shown}", wrong.len());
     }
 }
+
+#[test]
+fn test() {
+    crate::eslint_parity::port_cases::test("minimatch");
+}

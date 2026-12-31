@@ -11,7 +11,7 @@ use crate::{
     AstNode,
     context::LintContext,
     eslint_parity::utils::{
-        eslint_a::{precedence_of, skip_chain_to_member, static_member_name},
+        ast_utils::{precedence_of, skip_chain_to_member, static_member_name},
         scope_manager::ScopeKind,
     },
     fixer::RuleFixer,

@@ -13,8 +13,9 @@ use crate::{
     context::LintContext,
     eslint_parity::utils::{
         ecma_regex::EcmaRegex,
-        eslint_a::{NameParent, identifiers_of, is_import_attribute_key, name_places},
         estree_nodes::parent,
+        identifier_names::{NameParent, identifiers_of, is_import_attribute_key, name_places},
+        rule_options::deserialize_patterns,
     },
     rule::{DefaultRuleConfig, Rule},
 };
@@ -46,45 +47,6 @@ enum Properties {
     Always,
     Never,
 }
-
-/// Reads `exceptionPatterns` as JavaScript regular expressions.
-fn deserialize_patterns<'de, D>(deserializer: D) -> Result<Vec<EcmaRegex>, D::Error>
-where
-    D: serde::Deserializer<'de>,
-{
-    Vec::<String>::deserialize(deserializer)?
-        .iter()
-        .map(|pattern| EcmaRegex::new(pattern, "u").map_err(serde::de::Error::custom))
-        .collect()
-}
-
-declare_oxc_lint!(
-    /// ### What it does
-    ///
-    /// Requires identifiers to have a length between `min` and `max`.
-    ///
-    /// ### Why is this bad?
-    ///
-    /// Very short names say little, and very long ones are hard to read.
-    ///
-    /// ### Examples
-    ///
-    /// Examples of **incorrect** code for this rule with the default minimum of 2:
-    /// ```js
-    /// const x = 5;
-    /// ```
-    ///
-    /// Examples of **correct** code for this rule:
-    /// ```js
-    /// const count = 5;
-    /// ```
-    IdLength,
-    eslint,
-    style,
-    config = Config,
-    version = "1.100.0",
-    short_description = "Enforce minimum and maximum identifier lengths.",
-);
 
 /// Whether an assignment writes to the member, directly or through an object pattern.
 fn is_written<'a>(member: &AstNode<'a>, ctx: &LintContext<'a>) -> bool {
@@ -144,6 +106,34 @@ fn is_checked<'a>(
         NameParent::CallOrNew | NameParent::Other => false,
     }
 }
+
+declare_oxc_lint!(
+    /// ### What it does
+    ///
+    /// Requires identifiers to have a length between `min` and `max`.
+    ///
+    /// ### Why is this bad?
+    ///
+    /// Very short names say little, and very long ones are hard to read.
+    ///
+    /// ### Examples
+    ///
+    /// Examples of **incorrect** code for this rule with the default minimum of 2:
+    /// ```js
+    /// const x = 5;
+    /// ```
+    ///
+    /// Examples of **correct** code for this rule:
+    /// ```js
+    /// const count = 5;
+    /// ```
+    IdLength,
+    eslint,
+    style,
+    config = Config,
+    version = "1.100.0",
+    short_description = "Enforce minimum and maximum identifier lengths.",
+);
 
 impl Rule for IdLength {
     fn from_configuration(value: serde_json::Value) -> Result<Self, serde_json::Error> {

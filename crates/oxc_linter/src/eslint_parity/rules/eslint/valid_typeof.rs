@@ -11,7 +11,7 @@ use oxc_syntax::operator::UnaryOperator;
 use crate::{
     AstNode,
     context::LintContext,
-    eslint_parity::utils::{eslint_a::is_global_reference, estree_nodes::parent},
+    eslint_parity::utils::{ast_utils::is_global_name, estree_nodes::parent},
     fixer::RuleFixer,
     rule::{DefaultRuleConfig, Rule},
 };
@@ -101,8 +101,7 @@ impl Rule for ValidTypeof {
             // No other literal is a string
             literal if literal.is_literal() => ctx.diagnostic(invalid_value(span)),
             Expression::Identifier(id)
-                if id.name == "undefined"
-                    && is_global_reference(ctx.scope_manager(), "undefined", id.node_id()) =>
+                if id.name == "undefined" && is_global_name("undefined", id.node_id(), ctx) =>
             {
                 let diagnostic = if self.0.require_string_literals {
                     not_string(span)

@@ -54,8 +54,8 @@ export function seeds() {
 const PROPERTIES = ["L", "Lu", "gc=Ll", "General_Category=N", "Script=Greek", "sc=Latn", "scx=Kawi", "Script_Extensions=Hiragana", "Script=Unknown", "sc=Garay", "Script=Dogr", "Script=Elym", "Script=Chrs", "Script=Cpmn", "Emoji", "EBase", "Any", "ASCII", "Alpha", "Extended_Pictographic", "RGI_Emoji", "Basic_Emoji", "Emoji_Keycap_Sequence", "Foo", "Script", "gc", "L=L", "sc=", "=L"];
 const CHARACTERS = ["a", "b", "z", "0", "9", "_", " ", "é", "👍", "𝒜", "\u200d", "\u200c", "-", ",", "=", "!", "<", ">", ":", "&", "~", "#", "@", "`", "%", ";", "/", "\\", "|", "(", ")", "[", "]", "{", "}", "*", "+", "?", ".", "^", "$", "\n"];
 
-/** A random pattern, mostly built from the grammar so that it gets far into the reader. */
-function patternOf(random, unicodeSets) {
+/** A random pattern, mostly built from the grammar. `ecma_regex.mjs` calls it too. */
+export function patternOf(random, unicodeSets) {
   const { below, pick, chance, some } = random;
   let groups = 0;
   const name = () => pick(["a", "b", "a", "b1", "$_", "\\u0061", "\\u{62}", "𝒜", "\\ud835\\udc9c", "é", "\u200c", "a\u200d", "1", "", "-", "\\x61", "\\u00", "\\u{110000}"]);

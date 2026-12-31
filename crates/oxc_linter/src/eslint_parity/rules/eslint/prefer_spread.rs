@@ -11,8 +11,7 @@ use crate::{
     AstNode,
     context::LintContext,
     eslint_parity::utils::{
-        eslint_a::{skip_chain_to_member, static_member_name},
-        eslint_b::equal_tokens,
+        ast_utils::{equal_tokens, skip_chain_to_member, static_member_name},
         estree_nodes::identifier_name,
     },
     rule::Rule,

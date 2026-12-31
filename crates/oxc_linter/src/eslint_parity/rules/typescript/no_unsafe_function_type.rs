@@ -3,8 +3,8 @@ use oxc_diagnostics::OxcDiagnostic;
 use oxc_macros::declare_oxc_lint;
 
 use crate::{
-    AstNode, context::LintContext, eslint_parity::utils::typescript_b::is_global_type_name,
-    rule::Rule,
+    AstNode, context::LintContext,
+    eslint_parity::utils::typescript::is_reference_to_global_function, rule::Rule,
 };
 
 #[derive(Debug, Default, Clone)]
@@ -46,7 +46,9 @@ impl Rule for NoUnsafeFunctionType {
             _ => return,
         };
         let TSTypeName::IdentifierReference(name) = type_name else { return };
-        if name.name == "Function" && is_global_type_name(name.span, node.id(), ctx) {
+        if name.name == "Function"
+            && is_reference_to_global_function(&name.name, node.id(), name.span, ctx)
+        {
             ctx.diagnostic(
                 OxcDiagnostic::warn(
                     "The `Function` type accepts any function-like value.\nPrefer explicitly defining any function parameters and return type.",

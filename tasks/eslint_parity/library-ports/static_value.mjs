@@ -1,32 +1,19 @@
 /**
- * Compares `utils/static_value.rs` with `getStaticValue` of `@eslint-community/eslint-utils` on
- * generated programs, the way `property.mjs` compares a rule.
+ * The value that `getStaticValue` of `@eslint-community/eslint-utils` gives the argument of
+ * `use(…)`, in the words of `Value::describe` in `utils/static_value.rs`.
  *
- * `node static-value.mjs [--cases 10000] [--seed 1]`. A program that differs goes to
- * `static_value/cases.jsonl` with the value of the original, and `cargo test` checks it from
- * then on. `node static-value.mjs --add '<code>'` adds one program by hand.
+ * `library-ports.mjs` calls it.
  */
-import { spawnSync } from "node:child_process";
-import { appendFileSync } from "node:fs";
-import { join } from "node:path";
 import { types } from "node:util";
 import { getStaticValue } from "@eslint-community/eslint-utils";
-import { Linter } from "eslint";
 import * as typescriptParser from "@typescript-eslint/parser";
-import { pathOf } from "./builtins.mjs";
+import { Linter } from "eslint";
+import { pathOf } from "../builtins.mjs";
 
 // `static_value.rs` counts the local time as UTC
 process.env.TZ = "UTC";
-const args = process.argv.slice(2);
-const flag = (name, fallback) => {
-  const at = args.indexOf(name);
-  return at < 0 ? fallback : args.splice(at, 2)[1];
-};
-const count = Number(flag("--cases", "10000"));
-const seed = Number(flag("--seed", "1"));
-const added = flag("--add");
 
-// #region Text of a value, the same as `describe` in `static_value.rs`
+// #region Text of a value, the same as `Value::describe` in `static_value.rs`
 
 const drained = new WeakMap();
 function describe(value) {
@@ -87,21 +74,25 @@ function originalValue(code) {
   return message?.fatal ? undefined : message?.message;
 }
 
+/** The last digits of these functions depend on the machine. */
+const INEXACT = /\bMath\.(acos|acosh|asin|asinh|atan|atanh|atan2|cbrt|cos|cosh|exp|expm1|log|log1p|log10|log2|pow|sin|sinh|tan|tanh|hypot)\b|\*\*/;
+
+export function want({ code }) {
+  // The time now is another one in each process
+  if (/(?<!new )Date(\?\.)?\(|new Date\((\)|\.)|Math\.random/.test(code)) return undefined;
+  // `static_value.rs` does not know the digits of such numbers in another radix
+  if (/(1e16|1e21|1e300|9007199254740993)\)*(\?\.|\.)?(\[")?toString(\?\.|"\])?\([^)]/.test(code)) return undefined;
+  const found = originalValue(code);
+  return INEXACT.test(code) && /\d\.\d{14}/.test(found ?? "") ? undefined : found;
+}
+
 // #endregion
 
 // #region Programs
 
-let state = seed;
-/** Mulberry32, so that a seed gives the same programs again. */
-function random() {
-  state = (state + 0x6d2b79f5) | 0;
-  let t = Math.imul(state ^ (state >>> 15), 1 | state);
-  t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-}
-const below = (limit) => Math.floor(random() * limit);
-const pick = (list) => list[below(list.length)];
-const chance = (percent) => random() * 100 < percent;
+let below;
+let pick;
+let chance;
 
 const STRINGS = () => ["", "a", "b", "abc", " a b ", "1", "-1.5", "0x1F", "1e3", "0", "é", "ß", "İ", "😀", "a😀b", "\\ud83d", "\\ude00", "%20", "%F0%9F%98%80", "%zz", "%u0041", "/a/", "javascript:", "https://a.b/c?d=e&f#g", "length", "a,b", "\\n", "__proto__", "NaN", "Infinity", "1n", "2020-01-02", "2020-01-02T03:04:05.678Z", "2020-13-01", "+012345-01-01", "2020-01-02T03:04+09:00", pick(DATES), "undefined", "z".repeat(12), "[a", "g", "gi", "NFC", "NFD", "ΑΣ"];
 /** Formats that V8 reads although no standard names them. */
@@ -221,30 +212,9 @@ function program() {
 
 // #endregion
 
-const programs = added === undefined ? Array.from({ length: count }, program) : [added];
-const cases = programs.map((code) => ({ code, want: originalValue(code) })).filter(({ code, want }) =>
-  want !== undefined
-  // The time now is another one in each process
-  && !/(?<!new )Date(\?\.)?\(|new Date\((\)|\.)/.test(code)
-  // `static_value.rs` does not know the digits of such numbers in another radix
-  && !/(1e16|1e21|1e300|9007199254740993)\)*(\?\.|\.)?(\[")?toString(\?\.|"\])?\([^)]/.test(code));
-const run = spawnSync(join(import.meta.dirname, "../../target/debug/eslint_parity_static_value"), { input: cases.map(({ code }) => JSON.stringify(code)).join("\n"), encoding: "utf8", maxBuffer: 1 << 28 });
-if (run.status !== 0) throw new Error(run.stderr || `exit ${run.status}`);
-const results = run.stdout.split("\n").filter(Boolean).map((line) => JSON.parse(line));
+export const seeds = () => [];
 
-/** The last digits of `Math.sin` and the like depend on the machine. */
-const rounded = (text) => text.replaceAll(/\d+\.\d+/g, (number) => (number.length < 16 ? number : Number(number).toPrecision(12)));
-const found = { value: 0, differences: [] };
-cases.forEach(({ code, want }, index) => {
-  if (want !== "none") found.value++;
-  if (rounded(want) !== rounded(results[index])) found.differences.push({ code, want, got: results[index] });
-});
-found.differences.sort((a, b) => a.code.length - b.code.length);
-for (const { code, want, got } of found.differences.slice(0, 40)) console.log(`---\n${code}\n  want ${want}\n  got  ${got}`);
-console.log(`compared ${cases.length}, original has a value in ${found.value}, differences ${found.differences.length}`);
-if (added !== undefined || args.includes("--save")) {
-  const file = join(import.meta.dirname, "../../crates/oxc_linter/src/eslint_parity/static_value/cases.jsonl");
-  const kept = added === undefined ? found.differences : cases;
-  appendFileSync(file, kept.map(({ code, want }) => `${JSON.stringify({ code, value: want })}\n`).join(""));
+export function generate(random) {
+  ({ below, pick, chance } = random);
+  return { code: program() };
 }
-process.exit(found.differences.length === 0 ? 0 : 1);

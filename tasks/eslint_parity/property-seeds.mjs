@@ -49,6 +49,8 @@ export function writeSeeds(name, rule) {
     // Babel's parser makes no references for JSX names like `<Comp />`. The parsers of ESLint and
     // typescript-eslint do, and Oxlint stands for those two. Recorded cases keep their own parser.
     .map((testCase) => (/babel|hermes/.test(testCase.language.parser ?? "") ? { ...testCase, language: { ...testCase.language, parser: undefined } } : testCase))
+    // A recorded resolver only knows the paths in the program of its test
+    .filter((testCase) => !testCase.resolved)
     // Most rules also run on TypeScript, but few of their tests do. The original says what is right there
     .flatMap((testCase) => {
       const { language } = testCase;

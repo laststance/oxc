@@ -18,12 +18,11 @@ use rustc_hash::{FxHashMap, FxHashSet};
 use oxc_ast::{
     AstKind,
     ast::{
-        Argument, ArrayExpressionElement, AssignmentTarget, BindingPattern, CallExpression,
-        ChainElement, Class, ClassElement, Expression, FormalParameter, FormalParameterRest,
-        FunctionBody, FunctionType, JSXAttribute, JSXAttributeItem, JSXAttributeName,
-        JSXElementName, JSXExpression, JSXMemberExpression, JSXMemberExpressionObject,
-        JSXOpeningElement, MethodDefinitionType, PropertyDefinitionType, PropertyKey, TSEnumMember,
-        TSThisParameter, VariableDeclarator,
+        Argument, ArrayExpressionElement, AssignmentTarget, BindingPattern, CallExpression, Class,
+        ClassElement, Expression, FormalParameter, FormalParameterRest, FunctionBody, FunctionType,
+        JSXAttribute, JSXAttributeItem, JSXAttributeName, JSXElementName, JSXExpression,
+        JSXMemberExpression, JSXMemberExpressionObject, JSXOpeningElement, MethodDefinitionType,
+        PropertyDefinitionType, PropertyKey, TSEnumMember, TSThisParameter, VariableDeclarator,
     },
 };
 use oxc_span::{GetSpan, Span};
@@ -33,7 +32,7 @@ use crate::{
     context::LintContext,
     eslint_parity::utils::{
         ecma_regex::EcmaRegex,
-        estree_nodes::{annotated_span, is_expression},
+        estree_nodes::{annotated_span, chain_element_kind, is_expression},
         scope_manager::{self, DefinitionKind, VariableIndex},
         static_value::static_node_value,
     },
@@ -59,16 +58,6 @@ pub fn argument_kind<'a>(argument: &'a Argument<'a>) -> AstKind<'a> {
     match argument {
         Argument::SpreadElement(it) => AstKind::SpreadElement(it),
         _ => expression_kind(argument.to_expression()),
-    }
-}
-
-pub fn chain_element_kind<'a>(element: &'a ChainElement<'a>) -> AstKind<'a> {
-    match element {
-        ChainElement::CallExpression(it) => AstKind::CallExpression(it),
-        ChainElement::TSNonNullExpression(it) => AstKind::TSNonNullExpression(it),
-        ChainElement::ComputedMemberExpression(it) => AstKind::ComputedMemberExpression(it),
-        ChainElement::StaticMemberExpression(it) => AstKind::StaticMemberExpression(it),
-        ChainElement::PrivateFieldExpression(it) => AstKind::PrivateFieldExpression(it),
     }
 }
 
