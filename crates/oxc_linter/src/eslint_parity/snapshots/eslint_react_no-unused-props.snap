@@ -44,3 +44,6 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:44-1:49 Prop `hello` is declared but never used
 6:3-6:10 Prop `onClick` is declared but never used
 1:50-1:55 Prop `hello` is declared but never used
+4:36-4:37 Prop `c` is declared but never used
+5:44-5:45 Prop `d` is declared but never used
+6:39-6:40 Prop `e` is declared but never used

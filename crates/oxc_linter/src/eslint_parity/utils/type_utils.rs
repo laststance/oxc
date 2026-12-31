@@ -92,6 +92,18 @@ pub fn is_type_unknown_array_type(checker: &mut Checker, ty: P<Type>) -> bool {
             .is_some_and(|element| is_type_unknown_type(*element))
 }
 
+/// What `esTreeNodeToTSNodeMap` has for a parameter.
+///
+/// Without a default value and `...`, ESTree has only the name or the pattern, and nothing around it.
+/// TypeScript can give a pattern another type than its parameter.
+pub fn node_of_parameter(parameter: P<Node>) -> P<Node> {
+    let declaration = parameter.as_parameter_declaration();
+    if declaration.initializer().is_some() || declaration.dot_dot_dot_token().is_some() {
+        return parameter;
+    }
+    parameter.name().unwrap_or(parameter)
+}
+
 /// The type of a node, or what a type parameter there extends.
 pub fn get_constrained_type_at_location(checker: &mut Checker, node: P<Node>) -> P<Type> {
     let ty = checker.get_type_at_location(node);
