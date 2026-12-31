@@ -51,6 +51,7 @@ oxc_ast = { workspace = true }
 oxc_ast_visit = { workspace = true }
 oxc_linter = { workspace = true, features = ["eslint_parity_cases"] }
 oxc_parser = { workspace = true }
+oxc_semantic = { workspace = true }
 oxc_span = { workspace = true }
 proc-macro2 = { workspace = true, features = ["span-locations"] }
 proptest = "1.12.0"

@@ -11,6 +11,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:4-1:8 Unquoted property 'a' found.
 1:3-1:10 Unnecessarily quoted property 'if' found.
 1:4-1:9 Unquoted property '1' found.
+1:13-1:18 Unquoted property 'a' found.
 1:4-1:12 Properties should be quoted as 'while' is a reserved word.
 1:14-1:18 Properties should be quoted as 'while' is a reserved word.
 1:3-1:11 Unquoted reserved word 'while' used as key.

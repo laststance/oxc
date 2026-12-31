@@ -11,6 +11,9 @@ static IGNORE_PATTERN: Lazy<EcmaRegex> = Lazy::new(|| {
     EcmaRegex::new(pattern, "u").unwrap()
 });
 
+/// Start of the text that explains a comment for ESLint, as in `/* exported a -- used in b.js */`.
+static JUSTIFICATION: Lazy<EcmaRegex> = Lazy::new(|| EcmaRegex::new(r"\s-{2,}\s", "u").unwrap());
+
 /// Whether a comment holds instructions for a tool, such as `eslint-disable`.
 ///
 /// Rules about the layout of comments leave these alone.
@@ -35,20 +38,43 @@ pub fn is_directive_comment(comment: &Comment, value: &str) -> bool {
         .any(|start| value.starts_with(start))
 }
 
-/// Names in the `/* exported a, b */` comments of a file.
+/// What follows the label of a comment that sets up ESLint, `ConfigCommentParser.parseDirective`.
 ///
-/// Rules about unused things call it. ESLint counts a global with such a name as used.
+/// `None` if the comment has another label. ESLint reads `exported` and `global` only from block
+/// comments, which callers check.
+///
+/// @param `text` - The comment without `/*` and `*/`.
+/// @param `label` - First word of the comment, such as `exported`.
+///
+/// @example
+/// ```ignore
+/// directive_value(" exported a, b -- used in c.js ", "exported"); // Some("a, b")
+/// ```
+pub fn directive_value<'t>(text: &'t str, label: &str) -> Option<&'t str> {
+    let value = text.trim_start_matches(is_whitespace).strip_prefix(label)?;
+    if !value.is_empty() && !value.starts_with(is_whitespace) {
+        return None;
+    }
+    // Text after ` -- ` explains the comment
+    let end = JUSTIFICATION.find(value).map_or(value.len(), |found| found.start);
+    Some(js_trim(&value[..end]))
+}
+
+/// Names in the `/* exported a, b */` comments of a file, `ConfigCommentParser.parseListConfig`.
+///
+/// Rules about unused things and about globals call it. ESLint counts a global with such a name as
+/// used. Only commas separate names, so `a b` and `a: true` are one name that no variable has.
 pub fn exported_names<'a>(ctx: &LintContext<'a>) -> impl Iterator<Item = &'a str> {
     let source = ctx.source_text();
     ctx.comments().iter().filter(|comment| comment.is_block()).flat_map(move |comment| {
-        let text = comment.content_span().source_text(source).trim_start_matches(is_whitespace);
-        let list = text
-            .strip_prefix("exported")
-            .filter(|list| list.starts_with(is_whitespace))
-            // Text after ` -- ` explains the comment
-            .map_or("", |list| list.split_once(" --").map_or(list, |(list, _)| list));
-        list.split(|char: char| is_whitespace(char) || char == ',')
-            .map(|name| name.split_once(':').map_or(name, |(name, _)| name))
-            .filter(|name| !name.is_empty())
+        let list = directive_value(comment.content_span().source_text(source), "exported");
+        let names = list.unwrap_or_default().split(',').map(|name| {
+            let name = js_trim(name);
+            let unquoted = ['\'', '"']
+                .iter()
+                .find_map(|quote| name.strip_prefix(*quote)?.strip_suffix(*quote));
+            unquoted.unwrap_or(name)
+        });
+        names.filter(|name| !name.is_empty())
     })
 }

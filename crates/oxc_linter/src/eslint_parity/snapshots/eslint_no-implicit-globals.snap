@@ -51,12 +51,15 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:34-1:37 Unexpected redeclaration of read-only global variable.
 1:25-1:40 Global variable leak, declare the variable if it is intended to be local.
 1:25-1:40 Global variable leak, declare the variable if it is intended to be local.
+2:10-2:15 Unexpected 'var' declaration in the global scope, wrap in an IIFE for a local variable, assign as global property for a global variable.
+1:28-1:33 Unexpected 'var' declaration in the global scope, wrap in an IIFE for a local variable, assign as global property for a global variable.
 1:22-1:27 Unexpected 'let' declaration in the global scope, wrap in a block or in an IIFE.
 1:1-1:11 Unexpected class declaration in the global scope, wrap in a block or in an IIFE.
 1:29-1:36 Unexpected redeclaration of read-only global variable.
 1:1-1:8 Global variable leak, declare the variable if it is intended to be local.
 1:40-1:53 Unexpected assignment to read-only global variable.
 1:1-1:25 Unexpected function declaration in the global scope, wrap in an IIFE for a local variable, assign as global property for a global variable.
+1:25-1:30 Unexpected 'var' declaration in the global scope, wrap in an IIFE for a local variable, assign as global property for a global variable.
 1:24-1:47 Unexpected 'var' declaration in the global scope, wrap in an IIFE for a local variable, assign as global property for a global variable.
 1:8-1:13 Global variable leak, declare the variable if it is intended to be local.
 1:15-1:24 Unexpected assignment to read-only global variable.
@@ -67,6 +70,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:22-1:52 Unexpected 'let' declaration in the global scope, wrap in a block or in an IIFE.
 1:22-1:52 Unexpected 'let' declaration in the global scope, wrap in a block or in an IIFE.
 1:1-1:24 Unexpected function declaration in the global scope, wrap in an IIFE for a local variable, assign as global property for a global variable.
+1:24-1:29 Unexpected 'var' declaration in the global scope, wrap in an IIFE for a local variable, assign as global property for a global variable.
 1:26-1:39 Unexpected assignment to read-only global variable.
 1:32-1:39 Global variable leak, declare the variable if it is intended to be local.
 1:31-1:36 Unexpected 'const' declaration in the global scope, wrap in a block or in an IIFE.
@@ -150,6 +154,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:8-1:13 Unexpected 'let' declaration in the global scope, wrap in a block or in an IIFE.
 1:24-1:41 Unexpected 'const' declaration in the global scope, wrap in a block or in an IIFE.
 1:24-1:41 Unexpected 'const' declaration in the global scope, wrap in a block or in an IIFE.
+1:28-1:33 Unexpected 'var' declaration in the global scope, wrap in an IIFE for a local variable, assign as global property for a global variable.
 1:5-1:24 Unexpected 'var' declaration in the global scope, wrap in an IIFE for a local variable, assign as global property for a global variable.
 1:5-1:6 Unexpected 'var' declaration in the global scope, wrap in an IIFE for a local variable, assign as global property for a global variable.
 1:8-1:13 Global variable leak, declare the variable if it is intended to be local.
@@ -189,6 +194,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:1-1:19 Unexpected function declaration in the global scope, wrap in an IIFE for a local variable, assign as global property for a global variable.
 1:20-1:37 Unexpected function declaration in the global scope, wrap in an IIFE for a local variable, assign as global property for a global variable.
 1:22-1:23 Unexpected 'let' declaration in the global scope, wrap in a block or in an IIFE.
+1:24-1:29 Unexpected 'var' declaration in the global scope, wrap in an IIFE for a local variable, assign as global property for a global variable.
 1:5-1:12 Unexpected 'var' declaration in the global scope, wrap in an IIFE for a local variable, assign as global property for a global variable.
 1:7-1:12 Unexpected 'const' declaration in the global scope, wrap in a block or in an IIFE.
 1:14-1:19 Unexpected 'const' declaration in the global scope, wrap in a block or in an IIFE.
