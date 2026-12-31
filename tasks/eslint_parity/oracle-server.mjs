@@ -2,10 +2,10 @@
  * Answers "what does the original report for this code?" over stdin and stdout.
  *
  * The property tests keep one of these running per thread. Each request is one JSON line
- * `{ package, case }`, and each answer is one JSON line from `lintWithOriginal`. With `circular: true`
- * the answer is `{ circular }` from `isCircular`.
+ * `{ package, case }`, and each answer is one JSON line from `lintWithOriginal`. With
+ * `asksForVersion: true` the answer is `{ dependsOnVersion }` from `dependsOnTypeScriptVersion`.
  */
-import { isCircular, lintWithOriginal } from "./lint-original.mjs";
+import { dependsOnTypeScriptVersion, lintWithOriginal } from "./lint-original.mjs";
 
 // Plugins print warnings, which would break the one-line-per-answer format
 console.log = console.warn = console.error = console.info = () => {};
@@ -22,10 +22,10 @@ async function* requests() {
 }
 
 for await (const line of requests()) {
-  const { package: name, case: testCase, circular } = JSON.parse(line);
+  const { package: name, case: testCase, asksForVersion } = JSON.parse(line);
   let answer;
   try {
-    answer = circular ? { circular: isCircular(testCase) } : await lintWithOriginal(name, testCase);
+    answer = asksForVersion ? { dependsOnVersion: dependsOnTypeScriptVersion(testCase) } : await lintWithOriginal(name, testCase);
   } catch (error) {
     answer = { crash: String(error.message).split("\n")[0] };
   }

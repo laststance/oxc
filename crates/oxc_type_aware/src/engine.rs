@@ -41,7 +41,7 @@ pub struct Request {
     pub default_lib: Option<String>,
 }
 
-/// A `tsconfig.json` that TypeScript refuses. Its files are not visited.
+/// An error in a `tsconfig.json`. Its files are only left out if nobody can read it.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ConfigError {
     /// Absolute path of the config file.
@@ -373,7 +373,9 @@ fn run_on_large_stack(request: Request, visit: &Visitor<'_>) -> Result<Vec<Confi
                 )
             })),
             realpath: Some(Box::new(move |path| {
-                if realpath_overrides.contains_key(path) {
+                // An editor or a test can hold a file that is not on the disk. The others have the same
+                // path as without a text in memory, also below a link.
+                if realpath_overrides.contains_key(path) && !osvfs::fs().file_exists(path) {
                     path.into()
                 } else {
                     osvfs::fs().realpath(path)
@@ -401,8 +403,8 @@ fn run_on_large_stack(request: Request, visit: &Visitor<'_>) -> Result<Vec<Confi
     names.sort_unstable();
     let visit = FileVisitor { indexes: &indexes, visit };
 
-    let mut programs: BTreeMap<String, Vec<(String, bool)>> = BTreeMap::new();
-    let mut unmatched = Vec::new();
+    // Files whose project is not known yet, with the projects that are left to try
+    let mut open: Vec<(String, VecDeque<(String, bool)>)> = Vec::new();
     let mut config_cache = FxHashMap::default();
     // Run discovery inside `worker_pool` so `tsrs_vfs::vfsmatch`'s `rayon::scope` reuses it instead of spawning
     // rayon's global thread pool alongside it.
@@ -410,75 +412,93 @@ fn run_on_large_stack(request: Request, visit: &Visitor<'_>) -> Result<Vec<Confi
         let _scope = request_region.enter();
         for path in names {
             let resolved = tspath::get_normalized_absolute_path(path, &cwd);
-            match find_tsconfig_match(&resolved, &host, &mut config_cache) {
-                Some((config_path, candidate)) => {
-                    programs.entry(config_path).or_default().push((path.clone(), candidate));
-                }
-                None => unmatched.push(path.clone()),
-            }
+            open.push((path.clone(), find_projects(&resolved, &host, &mut config_cache)));
         }
     });
     let shared = Arc::clone(&host.shared);
-    let programs: Vec<(String, Vec<(String, bool)>)> = programs.into_iter().collect();
-    let configs: Vec<Mutex<Option<ParsedCommandLine>>> = programs
-        .iter()
-        .map(|(config_path, _)| {
-            let key =
-                tspath::to_path(config_path, &host.cwd, host.fs.use_case_sensitive_file_names());
-            let config = config_cache.remove(&key).flatten().filter(|config| {
-                config.config_name() == tspath::get_normalized_absolute_path(config_path, &host.cwd)
-            });
-            Mutex::new(config)
-        })
-        .collect();
-    drop(config_cache);
-    let (workers, order, per_program) = schedule_programs(&programs);
-    let next = AtomicUsize::new(0);
-    let linted: Vec<Mutex<Option<Linted>>> = programs.iter().map(|_| Mutex::new(None)).collect();
     // What a worker allocates outside its programs' loader regions, such as a tsconfig whose discovery parse it
     // cannot reuse, goes to a scratch region of its own, kept until the request ends as the calling thread's is.
     let scratch = Mutex::new(Vec::new());
-    std::thread::scope(|scope| {
-        for i in 0..workers.min(programs.len()) {
-            std::thread::Builder::new()
-                .name(format!("lint-program-{i}"))
-                .stack_size(STACK_SIZE)
-                .spawn_scoped(scope, || {
-                    let region = tsrs_core::arena::Region::new_scratch(1 << 20);
-                    let entered = region.enter();
-                    loop {
-                        // Only hands out distinct indices. Results reach the caller through the `linted` mutexes
-                        // and the scope's join.
-                        let slot = next.fetch_add(1, Ordering::Relaxed);
-                        let Some(&index) = order.get(slot) else {
-                            break;
-                        };
-                        let (config_path, files) = &programs[index];
-                        let config = configs[index].lock().unwrap().take();
-                        let result = visit_project(
-                            config_path,
-                            config,
-                            files,
-                            per_program[index],
-                            &fs,
-                            &host,
-                            &shared,
-                            visit,
-                        );
-                        *linted[index].lock().unwrap() = Some(result);
-                    }
-                    drop(entered);
-                    scratch.lock().unwrap().push(region);
-                })
-                .expect("failed to spawn a lint thread");
-        }
-    });
     let mut errors = Vec::new();
-    for slot in linted {
-        let project = slot.into_inner().unwrap().unwrap()?;
-        errors.extend(project.errors);
-        unmatched.extend(project.unmatched);
+    let mut unmatched = Vec::new();
+    // Most runs need one round. Another one follows if a program does not contain a file that it might contain.
+    while !open.is_empty() {
+        let mut programs: BTreeMap<String, Vec<(String, bool)>> = BTreeMap::new();
+        let mut later = FxHashMap::default();
+        for (path, mut projects) in std::mem::take(&mut open) {
+            match projects.pop_front() {
+                Some((config_path, candidate)) => {
+                    programs.entry(config_path).or_default().push((path.clone(), candidate));
+                    later.insert(path, projects);
+                }
+                None => unmatched.push(path),
+            }
+        }
+        let programs: Vec<(String, Vec<(String, bool)>)> = programs.into_iter().collect();
+        let configs: Vec<Mutex<Option<ParsedCommandLine>>> = programs
+            .iter()
+            .map(|(config_path, _)| {
+                let key = tspath::to_path(
+                    config_path,
+                    &host.cwd,
+                    host.fs.use_case_sensitive_file_names(),
+                );
+                let config = config_cache.remove(&key).flatten().filter(|config| {
+                    config.config_name()
+                        == tspath::get_normalized_absolute_path(config_path, &host.cwd)
+                });
+                Mutex::new(config)
+            })
+            .collect();
+        let (workers, order, per_program) = schedule_programs(&programs);
+        let next = AtomicUsize::new(0);
+        let linted: Vec<Mutex<Option<Linted>>> =
+            programs.iter().map(|_| Mutex::new(None)).collect();
+        std::thread::scope(|scope| {
+            for i in 0..workers.min(programs.len()) {
+                std::thread::Builder::new()
+                    .name(format!("lint-program-{i}"))
+                    .stack_size(STACK_SIZE)
+                    .spawn_scoped(scope, || {
+                        let region = tsrs_core::arena::Region::new_scratch(1 << 20);
+                        let entered = region.enter();
+                        loop {
+                            // Only hands out distinct indices. Results reach the caller through the `linted` mutexes
+                            // and the scope's join.
+                            let slot = next.fetch_add(1, Ordering::Relaxed);
+                            let Some(&index) = order.get(slot) else {
+                                break;
+                            };
+                            let (config_path, files) = &programs[index];
+                            let config = configs[index].lock().unwrap().take();
+                            let result = visit_project(
+                                config_path,
+                                config,
+                                files,
+                                per_program[index],
+                                &fs,
+                                &host,
+                                &shared,
+                                visit,
+                            );
+                            *linted[index].lock().unwrap() = Some(result);
+                        }
+                        drop(entered);
+                        scratch.lock().unwrap().push(region);
+                    })
+                    .expect("failed to spawn a lint thread");
+            }
+        });
+        for slot in linted {
+            let project = slot.into_inner().unwrap().unwrap()?;
+            errors.extend(project.errors);
+            for path in project.unmatched {
+                let projects = later.remove(&path).unwrap_or_default();
+                open.push((path, projects));
+            }
+        }
     }
+    drop(config_cache);
     unmatched.sort_unstable();
     if !unmatched.is_empty() {
         let _scope = request_region.enter();
@@ -652,28 +672,25 @@ fn visit_project(
         |config| (Some(config), Vec::new()),
     );
     // A candidate is a file that only might belong to this project
-    let refuse = |diagnostics: Vec<P<TsDiagnostic>>| {
+    let describe = |diagnostics: &[P<TsDiagnostic>]| -> Vec<ConfigError> {
         let has_direct_files = files.iter().any(|(_, candidate)| !candidate);
-        VisitedProject {
-            errors: if has_direct_files {
-                diagnostics.into_iter().map(|it| describe_error(it, config_path)).collect()
-            } else {
-                Vec::new()
-            },
-            unmatched: files
-                .iter()
-                .filter(|(_, candidate)| *candidate)
-                .map(|(name, _)| name.clone())
-                .collect(),
+        let diagnostics = diagnostics.iter().filter(|_| has_direct_files);
+        diagnostics.map(|it| describe_error(*it, config_path)).collect()
+    };
+    let config = match config {
+        Some(config) if diagnostics.is_empty() => config,
+        _ if diagnostics.is_empty() => {
+            return Err(format!("couldn't read tsconfig at {config_path}"));
+        }
+        _ => {
+            let candidates = files.iter().filter(|(_, candidate)| *candidate);
+            let unmatched = candidates.map(|(name, _)| name.clone()).collect();
+            return Ok(VisitedProject { errors: describe(&diagnostics), unmatched });
         }
     };
-    if !diagnostics.is_empty() {
-        return Ok(refuse(diagnostics));
-    }
-    let config = config.ok_or_else(|| format!("couldn't read tsconfig at {config_path}"))?;
-    if !config.errors.is_empty() {
-        return Ok(refuse(config.errors));
-    }
+    // typescript-eslint goes on after a wrong option or an `extends` that nobody finds, with the
+    // options that it could read. The error is still worth a line in the output.
+    let errors = describe(&config.errors);
     let program = create_program(
         config,
         Arc::clone(fs),
@@ -687,19 +704,22 @@ fn visit_project(
     let mut unmatched = Vec::new();
     let mut program_files = Vec::with_capacity(files.len());
     for (name, candidate) in files {
-        if *candidate && program.0.get_source_file(name).is_none() {
+        // The source of a referenced project belongs to that one
+        let is_member =
+            |file: P<SourceFile>| !program.0.is_source_from_project_reference(file.path());
+        if *candidate && !program.0.get_source_file(name).is_some_and(is_member) {
             unmatched.push(name.clone());
         } else {
             program_files.push(name.clone());
         }
     }
     if program_files.is_empty() {
-        return Ok(VisitedProject { errors: Vec::new(), unmatched });
+        return Ok(VisitedProject { errors, unmatched });
     }
     // Options that do not fit together only matter to a compiler, for example `allowJs` without a place
     // to write to. typescript-eslint does not look at them either.
     visit_files(program.0, &program_files, visit)?;
-    Ok(VisitedProject { errors: Vec::new(), unmatched })
+    Ok(VisitedProject { errors, unmatched })
 }
 
 /// Visits files on the program's checker pool: one thread per checker, each over the files the pool
@@ -890,14 +910,22 @@ fn resolve_type_directives(host: &ConfigHost, options: P<CompilerOptions>) -> Ty
     TypeDirectives { files, resolutions: resolver.type_ref_directive_resolution_cache }
 }
 
-/// Prefer a root, then an extension-shadowed file, then a declaration resolved through
-/// `compilerOptions.types`. A true second field means `lint_program` must confirm that
-/// the program actually contains the file before using its options.
-fn find_tsconfig_match(
+/// Lists the projects that a file can belong to, the way the project service of TypeScript picks the
+/// default project of an open file.
+///
+/// The closest `tsconfig.json` comes first. A project owns each file that its program contains, also one
+/// that only another file imports. A `composite` project and one that is only referenced own nothing but
+/// what `include` and `files` match. After those, an extension-shadowed file and a declaration that
+/// `compilerOptions.types` finds have a last chance.
+///
+/// @returns Paths of `tsconfig.json` files in the order to try. With `true`, only the program knows
+/// whether it contains the file.
+fn find_projects(
     file: &str,
     host: &ConfigHost,
     configs: &mut FxHashMap<tspath::Path, Option<ParsedCommandLine>>,
-) -> Option<(String, bool)> {
+) -> VecDeque<(String, bool)> {
+    let mut projects = VecDeque::new();
     let mut next = compute_config_file_name(file, false, host);
     let mut visited = FxHashSet::default();
     let file_path = tspath::to_path(file, &host.cwd, host.fs.use_case_sensitive_file_names());
@@ -941,7 +969,14 @@ fn find_tsconfig_match(
                         || config.possibly_matches_file_name(file))
                 {
                     if config.file_names_by_path().contains_key(&file_path) {
-                        return Some((path, false));
+                        projects.push_back((path, false));
+                        return projects;
+                    }
+                    let is_composite = config
+                        .compiler_options()
+                        .is_some_and(|options| options.composite.is_true());
+                    if path == config_path && !is_composite {
+                        projects.push_back((path.clone(), true));
                     }
                     if shadowed_match.is_none()
                         && config.extension_shadowed_file_names_by_path().contains_key(&file_path)
@@ -965,7 +1000,8 @@ fn find_tsconfig_match(
         next = compute_config_file_name(&config_path, true, host);
     }
     if let Some(path) = shadowed_match {
-        return Some((path, true));
+        projects.push_back((path, true));
+        return projects;
     }
     // Only resolve types for otherwise unmatched declarations, once per config per request.
     for options in type_configs {
@@ -974,10 +1010,11 @@ fn find_tsconfig_match(
         let directives =
             cache.entry(path.clone()).or_insert_with(|| resolve_type_directives(host, options));
         if directives.files.contains(&file_path) {
-            return Some((path.clone(), true));
+            projects.push_back((path.clone(), true));
+            return projects;
         }
     }
-    None
+    projects
 }
 
 fn compute_config_file_name(file: &str, skip_directory: bool, host: &ConfigHost) -> Option<String> {

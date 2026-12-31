@@ -10,7 +10,7 @@ use crate::{
 };
 use oxc_ast::AstKind;
 use oxc_diagnostics::OxcDiagnostic;
-use oxc_span::{GetSpan, Span};
+use oxc_span::Span;
 use rustc_hash::FxHashMap;
 
 /// One declaration of a name, as `no-redeclare` counts them.

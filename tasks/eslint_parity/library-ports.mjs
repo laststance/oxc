@@ -140,7 +140,7 @@ export async function kill(port, mutants, { count, seed, jobs }) {
 }
 
 /** The port that a mutated file belongs to, if it has one. */
-export const portOf = (file) => portNames().find((port) => file.endsWith(`/utils/${port}.rs`));
+export const portOf = (file) => portNames().find((port) => file.endsWith(`/utils/${port}.rs`) || file.endsWith(`/utils/${port}/mod.rs`));
 
 if (process.argv[1] === import.meta.filename) {
   const { values: flags, positionals } = parseArgs({

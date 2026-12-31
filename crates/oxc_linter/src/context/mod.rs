@@ -21,6 +21,7 @@ use crate::{
     eslint_parity::{
         SourceCode,
         utils::{
+            estree_tree::EstreeTree,
             import_file::ImportFile,
             react::React,
             react_compiler_lint::{CompilerOptions, CompilerReport},
@@ -201,6 +202,11 @@ impl<'a> LintContext<'a> {
     /// Get the file as ESTree JSON, for `esquery::EsTree`. All rules share one copy per file.
     pub fn estree_json(&self) -> &str {
         self.parent.eslint_parity_cache().estree_json(self)
+    }
+
+    /// Get the file as ESTree nodes. All rules share one copy per file.
+    pub fn estree_tree(&self) -> Rc<EstreeTree> {
+        self.parent.eslint_parity_cache().estree_tree(self)
     }
 
     /// Get the effects of the file, for `EffectAnalysis`. All rules share one copy per file.
@@ -416,10 +422,18 @@ impl<'a> LintContext<'a> {
         message.error = message
             .error
             .with_error_code(plugin_display_name(self.current_plugin_name), self.current_rule_name)
-            .with_url(format!(
-                "{}/{}/{}.html",
-                WEBSITE_BASE_RULES_URL, self.current_plugin_name, self.current_rule_name
-            ));
+            // `format!` would grow this string more than once, for each report
+            .with_url(
+                [
+                    WEBSITE_BASE_RULES_URL,
+                    "/",
+                    self.current_plugin_name,
+                    "/",
+                    self.current_rule_name,
+                    ".html",
+                ]
+                .concat(),
+            );
         if message.error.severity != self.severity {
             message.error = message.error.with_severity(self.severity);
         }

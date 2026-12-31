@@ -298,6 +298,43 @@ where
     EcmaRegex::new(&pattern, "u").map(Some).map_err(serde::de::Error::custom)
 }
 
+/// `String(new RegExp(pattern))`.
+pub fn regex_text(pattern: &str) -> String {
+    if pattern.is_empty() {
+        return "/(?:)/".to_string();
+    }
+    let mut text = String::from("/");
+    let (mut is_escaped, mut is_in_class) = (false, false);
+    for char in pattern.chars() {
+        let line_break = match char {
+            '\n' => Some("n"),
+            '\r' => Some("r"),
+            '\u{2028}' => Some("u2028"),
+            '\u{2029}' => Some("u2029"),
+            _ => None,
+        };
+        if let Some(name) = line_break {
+            if !is_escaped {
+                text.push('\\');
+            }
+            text.push_str(name);
+        } else {
+            if char == '/' && !is_escaped && !is_in_class {
+                text.push('\\');
+            }
+            text.push(char);
+        }
+        if !is_escaped && char == '[' {
+            is_in_class = true;
+        } else if !is_escaped && char == ']' {
+            is_in_class = false;
+        }
+        is_escaped = !is_escaped && char == '\\';
+    }
+    text.push('/');
+    text
+}
+
 #[test]
 fn test() {
     crate::eslint_parity::port_cases::test("ecma_regex");

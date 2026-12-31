@@ -11,6 +11,7 @@ import * as babelParser from "@babel/eslint-parser";
 import * as typescriptParser from "@typescript-eslint/parser";
 import { Linter as Linter10 } from "eslint";
 import { Linter as Linter9 } from "eslint-9";
+import ts from "typescript";
 import { filesFolderOf, fixturesOf, withRealPaths, withRecordedPaths, withoutRealPaths } from "./case-files.mjs";
 import { loadRules } from "./original-rules.mjs";
 import { MOCK_CWD, typedRootOf } from "./runner-case.mjs";
@@ -100,19 +101,40 @@ function restoreTypedFile(filename, parserOptions) {
 const CIRCULAR = new Set([2310, 2313, 2456, 2502, 2506, 2615, 7022, 7023, 7024]);
 
 /**
- * Whether a typed program uses a variable, function or class to find its own type.
- *
- * The property test calls it for a program that differs. TypeScript gives such a type up at the
- * place where it notices the circle, and version 6 and 7 notice it at other places. So the program
- * says nothing about the rule.
+ * Whether a `.js` file declares something by an assignment, as in `Factory.a = 1`, `module.exports = {}`
+ * or `this.a = 1` in a function that is no class. TypeScript 6 makes a namespace, a module or a class
+ * of that. TypeScript 7 dropped a part of it.
  */
-export function isCircular({ code, filename, language }) {
+function declaresByAssignment(node) {
+  const { None, ThisProperty } = ts.AssignmentDeclarationKind;
+  const isConstructorFunction = node.symbol?.flags & ts.SymbolFlags.Class && !ts.isClassLike(node);
+  const isDeclaration = ts.isBinaryExpression(node) && ![None, ThisProperty].includes(ts.getAssignmentDeclarationKind(node));
+  return Boolean(isConstructorFunction || isDeclaration || ts.forEachChild(node, declaresByAssignment));
+}
+
+/** Whether the code has `(a satisfies T).b`. TypeScript 7 narrows it like `a.b`, and version 6 does not. */
+function readsThroughSatisfies(node) {
+  const isRead = ts.isAccessExpression(node) && ts.isSatisfiesExpression(ts.skipParentheses(node.expression));
+  return Boolean(isRead || ts.forEachChild(node, readsThroughSatisfies));
+}
+
+/**
+ * Whether TypeScript 6, which the original uses, and TypeScript 7, which Oxlint uses, can give a typed
+ * program other types. Such a program says nothing about the rule.
+ *
+ * The property test calls it for a program that differs. The first kind uses a variable, function or class
+ * to find its own type. TypeScript gives such a type up at the place where it notices the circle, and
+ * the versions notice it at other places. The others are JavaScript that declares by assignment, and
+ * `satisfies` in front of a property.
+ */
+export function dependsOnTypeScriptVersion({ code, filename, language }) {
   const tsconfigRootDir = typedRootOf({ language });
   const filePath = join(tsconfigRootDir, filename ?? (language.jsx ? "react.tsx" : "file.ts"));
   const parserOptions = { ...language.parserOptions, tsconfigRootDir, ecmaFeatures: { jsx: language.jsx } };
   restoreTypedFile(filePath, parserOptions);
   const { services } = typescriptParser.parseForESLint(code, { ...parserOptions, filePath });
   const file = services.program.getSourceFile(filePath);
+  if ((ts.isSourceFileJS(file) && declaresByAssignment(file)) || readsThroughSatisfies(file)) return true;
   return services.program.getSemanticDiagnostics(file).some((error) => CIRCULAR.has(error.code));
 }
 
@@ -158,18 +180,24 @@ async function lintInProject(name, { project, ...testCase }) {
     }
     const { parserOptions } = testCase.language;
     const tsconfigRootDir = moved(parserOptions.tsconfigRootDir);
+    const linted = testCase.filename && moved(resolve(testCase.cwd ?? parserOptions.tsconfigRootDir, testCase.filename));
+    // The property test changes the code. Other files can read it from the disk through a link.
+    if (linted && fs.existsSync(linted)) fs.writeFileSync(linted, testCase.code);
     // A test that hands over a built `ts.Program` leaves no project name behind
     const typed = parserOptions.project || parserOptions.projectService ? {} : { project: "./tsconfig.json" };
     const result = await lintWithOriginal(name, {
       ...testCase,
       cwd: moved(testCase.cwd) ?? tsconfigRootDir,
-      filename: testCase.filename && moved(resolve(testCase.cwd ?? parserOptions.tsconfigRootDir, testCase.filename)),
+      filename: linted,
       language: { ...testCase.language, parserOptions: { ...parserOptions, ...typed, tsconfigRootDir } },
     });
     // Errors name files, and the temp folder has a new name every time
     return JSON.parse(JSON.stringify(result).replaceAll(root, "/recorded-project"));
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
+    // The property test makes thousands of projects, and all of them together do not fit in memory
+    typescriptParser.clearCaches();
+    replaced = undefined;
   }
 }
 
@@ -335,6 +363,11 @@ export async function lintWithOriginal(name, testCase) {
   if (testCase.project) return lintInProject(name, testCase);
   const folder = filesFolderOf(name);
   if (folder && !testCase.inFiles) return lintWithFiles(name, folder, testCase);
+  // `prettier/prettier` formats by the name of the file. Its tests read these with parsers or processors
+  // for other languages, and Oxlint lints none of them.
+  if (testCase.rule === "prettier" && /\.(graphql|json|mdx|vue)$/.test(testCase.filename ?? "")) {
+    return { fatal: "a file of a language that Oxlint does not lint" };
+  }
   const { rules, plugin } = await load(name);
   const { language } = testCase;
   const typescript = isTypeScript(testCase);
@@ -390,7 +423,9 @@ export async function lintWithOriginal(name, testCase) {
   try {
     // ESLint lints nothing outside its folder, and a test may name a file like `/app/layout.tsx`
     const base = relative(cwd, filename).startsWith("..") ? parse(filename).root : cwd;
-    const verify = () => new Linter({ cwd: base }).verify(testCase.code, config, { filename });
+    // ESLint leaves this folder out, and the tests of `eslint-plugin-prettier` turn that off
+    const configs = filename.includes("/node_modules/") ? [{ ignores: ["!**/node_modules/"] }, config] : config;
+    const verify = () => new Linter({ cwd: base }).verify(testCase.code, configs, { filename });
     messages = testCase.mockedFile === undefined ? verify() : withMockedFile(testCase.mockedFile, verify);
   } catch (error) {
     return { crash: error.message.split("\n")[0] };

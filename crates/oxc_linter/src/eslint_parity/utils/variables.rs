@@ -66,7 +66,7 @@ pub fn is_undeclared(name: &str, scope: ScopeIndex, ctx: &LintContext<'_>) -> bo
 ///
 /// Rules ask it where the original asks `variable && variable.identifiers.length === 0`. The scope
 /// manager holds a configured global only if the file mentions it, so a missing one counts too.
-pub fn is_known_global<'a>(name: &str, scope: ScopeIndex, ctx: &LintContext<'a>) -> bool {
+pub fn is_known_global(name: &str, scope: ScopeIndex, ctx: &LintContext<'_>) -> bool {
     find_variable(name, scope, ctx).map_or_else(
         || ctx.scope_manager().has_undeclared_global(name, ctx),
         |variable| variable.identifiers.is_empty(),

@@ -81,7 +81,11 @@ enum Language {
 /// `one.localeCompare(other, locale)`. Czech and Slovak have letters of their own, such as `ch` and
 /// `č`. All other languages are read as English, which is also what `"auto"` gets.
 ///
-/// `react/sort-prop-types` and `react/jsx-sort-props` call it.
+/// A letter written as a base letter with a combining mark sorts apart from the same letter written
+/// as one character, which `localeCompare` takes to be equal.
+///
+/// Every rule that sorts names like `localeCompare` calls it, with `"en"` where the original gives
+/// no locale.
 pub fn locale_compare(one: &str, other: &str, locale: &str) -> Ordering {
     let language = match locale.split(['-', '_']).next().unwrap_or_default() {
         language if language.eq_ignore_ascii_case("cs") => Language::Czech,
@@ -146,6 +150,32 @@ pub fn compare_base_numeric(one: &str, other: &str) -> Ordering {
     keys(one).cmp(&keys(other))
 }
 
+/// What the collator does not see and `order.txt` does not list, such as control characters, the
+/// soft hyphen and the zero width joiner. Each pair is the first and the last of a run, as Node 24
+/// gives them.
+#[rustfmt::skip]
+const IGNORABLE: [(u32, u32); 50] = [
+    (0x0, 0x8), (0xE, 0x1F), (0x7F, 0x84), (0x86, 0x9F), (0xAD, 0xAD), (0x488, 0x489),
+    (0x600, 0x605), (0x61C, 0x61C), (0x6DD, 0x6DD), (0x70F, 0x70F), (0x890, 0x891),
+    (0x8E2, 0x8E2), (0x180E, 0x180E), (0x200B, 0x200B), (0x200E, 0x200F), (0x202A, 0x202E),
+    (0x2060, 0x2064), (0x2066, 0x206F), (0xA670, 0xA672), (0xFEFF, 0xFEFF), (0xFFF9, 0xFFFB),
+    (0x102E0, 0x102E0), (0x10EFB, 0x10EFB), (0x10EFD, 0x10EFF), (0x110BD, 0x110BD),
+    (0x110CD, 0x110CD), (0x11366, 0x1136C), (0x11370, 0x11374), (0x113E1, 0x113E2),
+    (0x13430, 0x13440), (0x13447, 0x13455), (0x16FE4, 0x16FE4), (0x1BCA0, 0x1BCA3),
+    (0x1CF00, 0x1CF2D), (0x1CF30, 0x1CF46), (0x1D165, 0x1D169), (0x1D16D, 0x1D182),
+    (0x1D185, 0x1D18B), (0x1D1AA, 0x1D1AD), (0x1D242, 0x1D244), (0x1DA00, 0x1DA36),
+    (0x1DA3B, 0x1DA6C), (0x1DA75, 0x1DA75), (0x1DA84, 0x1DA84), (0x1DA9B, 0x1DA9F),
+    (0x1DAA1, 0x1DAAF), (0x1E8D0, 0x1E8D6), (0xE0001, 0xE0001), (0xE0020, 0xE007F),
+    (0xE0100, 0xE01EF),
+];
+
+fn is_ignorable(char: char) -> bool {
+    let code = u32::from(char);
+    // The first run that does not end in front of the character
+    let index = IGNORABLE.partition_point(|&(_, last)| last < code);
+    IGNORABLE.get(index).is_some_and(|&(first, _)| first <= code)
+}
+
 /// The weight of a letter that Czech or Slovak has of its own, if one starts here: `ch` behind `h`,
 /// and an accented letter behind its base letter.
 fn own_letter(char: char, rest: &mut Peekable<Chars>, language: Language) -> Option<Weight> {
@@ -180,6 +210,9 @@ fn weights(text: &str, language: Language) -> Vec<Weight> {
     let mut weights = vec![];
     let mut chars = text.chars().peekable();
     while let Some(char) = chars.next() {
+        if is_ignorable(char) {
+            continue;
+        }
         if let Some(weight) = own_letter(char, &mut chars, language) {
             weights.push(weight);
             continue;
@@ -307,4 +340,9 @@ mod test {
             }
         }
     }
+}
+
+#[test]
+fn test() {
+    crate::eslint_parity::port_cases::test("collation");
 }

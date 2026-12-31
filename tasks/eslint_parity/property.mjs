@@ -19,7 +19,7 @@ const flag = (name, fallback) => {
 const cases = flag("--cases", "10000");
 const seed = flag("--seed", "1");
 const [name, rule] = args;
-const seedFile = writeSeeds(name, rule);
+const seedFile = writeSeeds(name, rule, seed);
 const run = spawnSync(join(ROOT, "../../target/debug/eslint_parity_property"), [seedFile, cases, seed], { env: runnerEnvironment(), encoding: "utf8", maxBuffer: 1 << 28 });
 if (run.status !== 0) throw new Error(run.stderr || `exit ${run.status}`);
 const { compared, reported, differences } = JSON.parse(run.stdout);
