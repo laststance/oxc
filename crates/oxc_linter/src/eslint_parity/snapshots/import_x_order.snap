@@ -159,6 +159,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 5:9-5:45 `path/path/tip` import should occur before import of `path/src/l10n`
 8:9-8:74 `../../../../path/path/path/component` import should occur before import of `../../../../path/path/path/controller`
 2:13-2:40 There should be no empty line between import groups
+2:1-2:19 Incorrect configuration of the rule: Unknown type `"UNKNOWN"`
 1:21-1:41 `./b` import should occur after import of `c/n`
 1:61-1:82 `../d` import should occur after import of `c/n`
 1:83-1:101 `.` import should occur after import of `c/n`

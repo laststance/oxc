@@ -117,7 +117,7 @@ const globalsFor = (globals = {}) =>
  * Some originals change behavior with `languageOptions`, which Oxc does not have.
  * Without this the Rust rule would be compared with a setup that it was never told about.
  */
-function settingsFor({ settings, mockedFile, resolved, hidesPackageJson, language: { ecmaVersion, globalReturn, parserOptions = {} } }, readsFiles, typed) {
+function settingsFor({ settings, expected, mockedFile, resolved, hidesPackageJson, language: { ecmaVersion, globalReturn, parser: parserName, parserOptions = {} } }, readsFiles, typed, readsProject) {
   const parser = {
     // Both this and `sourceType: "commonjs"` run as `.cjs`, but no-invalid-this tells them apart
     ...(globalReturn && { ecmaFeatures: { globalReturn } }),
@@ -129,6 +129,10 @@ function settingsFor({ settings, mockedFile, resolved, hidesPackageJson, languag
   };
   const languageOptions = {
     ...(typeof ecmaVersion === "number" && { ecmaVersion }),
+    // The import rules read other files with the parser of the linted one, and Babel reads the most.
+    // `expected.typescript` says that the TypeScript parser took over, because Babel refused the code.
+    // Babel reads the newest language, whatever `ecmaVersion` says
+    ...((readsFiles || ecmaVersion < 7) && /babel/.test(parserName ?? "") && !expected?.typescript && { parser: parserName }),
     ...(Object.keys(parser).length > 0 && { parserOptions: parser }),
   };
   const known = Object.keys(languageOptions).length > 0 ? { ...settings, languageOptions } : settings;

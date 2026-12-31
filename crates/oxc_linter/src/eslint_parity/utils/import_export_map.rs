@@ -5,9 +5,9 @@ use std::sync::Arc;
 use rustc_hash::FxHashSet;
 
 use oxc_ast::ast::{
-    BindingIdentifier, Declaration, ExportDefaultDeclarationKind, ExportSpecifier, Expression,
-    ImportDeclarationSpecifier, ModuleExportName, Program, Statement, StringLiteral,
-    TSNamespaceDeclaration, TSNamespaceDeclarationBody,
+    BindingIdentifier, Declaration, ExportDefaultDeclarationKind, ExportFromDeclaration,
+    ExportSpecifier, Expression, ImportDeclarationSpecifier, ModuleExportName, Program, Statement,
+    StringLiteral, TSNamespaceDeclaration, TSNamespaceDeclarationBody,
 };
 use oxc_span::GetSpan;
 
@@ -96,11 +96,8 @@ impl ImportContext<'_, '_> {
         let map = if settings.is_ignored(path) {
             None
         } else {
-            let is_typescript =
-                settings.is_read_as_typescript(path, self.ctx.source_type().is_typescript());
-            settings
-                .export_maps
-                .get_or_read(path, is_typescript, |text| read(path, text, is_typescript, self))
+            let reader = settings.reader_of(path, self.ctx.source_type().is_typescript());
+            settings.export_maps.get_or_read(path, reader, |text| read(path, text, reader, self))
         };
         self.export_maps().borrow_mut().insert(path.to_string(), map.clone());
         map
@@ -108,13 +105,11 @@ impl ImportContext<'_, '_> {
 }
 
 /// @returns `None` for a file that is no module.
-fn read(path: &str, text: &str, is_typescript: bool, imports: &ImportContext) -> Option<ExportMap> {
+fn read(path: &str, text: &str, reader: Reader, imports: &ImportContext) -> Option<ExportMap> {
     if !is_maybe_module(text, Original::Import) {
         return None;
     }
-    match parse(path, text, Reader::parser(is_typescript), imports, |module| {
-        Builder::build(path, module, imports)
-    }) {
+    match parse(path, text, reader, imports, |module| Builder::build(path, module, imports)) {
         Ok(map) => map,
         Err(error) => {
             Some(ExportMap { path: path.to_string(), error: Some(error), ..ExportMap::default() })
@@ -259,7 +254,7 @@ impl<'a> Builder<'_, '_, 'a> {
             Statement::ExportFromDeclaration(export) => {
                 self.add_edge(&export.source, false);
                 for specifier in &export.specifiers {
-                    self.add_reexport(specifier, &export.source);
+                    self.add_reexport(specifier, export);
                 }
             }
             Statement::ExportDeclaration(export) => {
@@ -285,14 +280,19 @@ impl<'a> Builder<'_, '_, 'a> {
         }
     }
 
-    fn add_reexport(&mut self, specifier: &ExportSpecifier, source: &StringLiteral) {
+    fn add_reexport(&mut self, specifier: &ExportSpecifier, export: &ExportFromDeclaration) {
         // The original does not read a name in quotes here
         let name = |name: &ModuleExportName| match name {
             ModuleExportName::StringLiteral(_) => "\0undefined".to_string(),
             name => name_of(name),
         };
-        let Some(source) = source.value.as_str() else { return };
-        let reexport = Reexport { local: name(&specifier.local), target: Target::new(source) };
+        let Some(source) = export.source.value.as_str() else { return };
+        let local = if self.module.is_default_from(export, specifier) {
+            "default".to_string()
+        } else {
+            name(&specifier.local)
+        };
+        let reexport = Reexport { local, target: Target::new(source) };
         self.map.reexports.insert(name(&specifier.exported), reexport);
     }
 
@@ -311,7 +311,12 @@ impl<'a> Builder<'_, '_, 'a> {
             Declaration::TSImportEqualsDeclaration(_) | Declaration::TSGlobalDeclaration(_) => {
                 return;
             }
-            declaration => name_of_declaration(declaration),
+            declaration => {
+                if self.module.is_opaque_type(start) {
+                    return;
+                }
+                name_of_declaration(declaration)
+            }
         };
         let own = self.deprecation(&[start]);
         self.map.own.insert(name.unwrap_or("\0undefined").to_string(), own);

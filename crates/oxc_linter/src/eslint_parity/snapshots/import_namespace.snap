@@ -148,6 +148,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 4:23-4:29 'jsxFoo' not found in imported namespace 'foo'.
 3:13-3:16 'bar' not found in imported namespace 'foo'.
 1:61-1:64 Unable to validate computed reference to imported namespace 'names'.
+1:75-1:78 'Foo' not found in imported namespace 'Endpoints'.
 1:61-1:62 'c' not found in imported namespace 'names'.
 1:54-1:55 'e' not found in deeply imported namespace 'b.c'.
 1:45-1:46 'e' not found in imported namespace 'b'.

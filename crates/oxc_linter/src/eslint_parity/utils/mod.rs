@@ -36,6 +36,7 @@ pub mod expo;
 pub mod global_object;
 pub mod identifier_names;
 pub mod import;
+pub mod import_babel;
 pub mod import_comments;
 pub mod import_default_name;
 pub mod import_doc;

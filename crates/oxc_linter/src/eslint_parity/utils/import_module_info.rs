@@ -5,9 +5,9 @@ use std::sync::{Arc, OnceLock};
 use rustc_hash::FxHashSet;
 
 use oxc_ast::ast::{
-    BindingPattern, Declaration, ExportDefaultDeclarationKind, ExportSpecifier, Expression,
-    ImportDeclarationSpecifier, ObjectPropertyKind, Statement, StringLiteral,
-    TSNamespaceDeclaration, TSNamespaceDeclarationBody, TSNamespaceDeclarationKind,
+    BindingPattern, Declaration, ExportDefaultDeclarationKind, ExportFromDeclaration,
+    ExportSpecifier, Expression, ImportDeclarationSpecifier, ObjectPropertyKind, Statement,
+    StringLiteral, TSNamespaceDeclaration, TSNamespaceDeclarationBody, TSNamespaceDeclarationKind,
 };
 use oxc_ecmascript::BoundNames;
 use oxc_span::GetSpan;
@@ -15,6 +15,7 @@ use oxc_span::GetSpan;
 use super::{
     broken_module::keep_module_statements,
     import::Original,
+    import_babel::has_default_from,
     import_default_name,
     import_export_map::{identifier_of, is_module, name_of_declaration},
     import_file::ImportContext,
@@ -170,11 +171,8 @@ impl ImportContext<'_, '_> {
         let info = if settings.is_ignored(path) {
             None
         } else {
-            let is_typescript =
-                settings.is_read_as_typescript(path, self.ctx.source_type().is_typescript());
-            settings
-                .module_infos
-                .get_or_read(path, is_typescript, |text| read(path, text, is_typescript, self))
+            let reader = settings.reader_of(path, self.ctx.source_type().is_typescript());
+            settings.module_infos.get_or_read(path, reader, |text| read(path, text, reader, self))
         };
         self.module_infos().borrow_mut().insert(path.to_string(), info.clone());
         info
@@ -185,17 +183,13 @@ impl ImportContext<'_, '_> {
 fn is_lexed(path: &str, text: &str, imports: &ImportContext) -> bool {
     matches!(node_path::extname(path), ".js" | ".mjs" | ".cjs")
         && imports.settings.alternate_parser(path).is_none()
+        && !has_default_from(text)
         // The lexer loses imports after these two characters
         && !text.contains(['\u{2028}', '\u{2029}'])
 }
 
 /// @returns `None` for a file that is no module.
-fn read(
-    path: &str,
-    text: &str,
-    is_typescript: bool,
-    imports: &ImportContext,
-) -> Option<ModuleInfo> {
+fn read(path: &str, text: &str, reader: Reader, imports: &ImportContext) -> Option<ModuleInfo> {
     if is_lexed(path, text, imports) {
         // The lexer only takes JavaScript, and accepts most mistakes
         let build =
@@ -207,10 +201,9 @@ fn read(
         if let Some((info, is_broken)) = lexed {
             let mut info = info?;
             if is_broken
-                && let Ok(Some(parsed)) =
-                    parse(path, text, Reader::parser(is_typescript), imports, |module| {
-                        Builder::build(path, module, imports, false)
-                    })
+                && let Ok(Some(parsed)) = parse(path, text, reader, imports, |module| {
+                    Builder::build(path, module, imports, false)
+                })
             {
                 info.add_parsed(parsed);
             }
@@ -221,7 +214,7 @@ fn read(
         return None;
     }
     let build = |module: &ParsedModule| Builder::build(path, module, imports, false);
-    match parse(path, text, Reader::parser(is_typescript), imports, build) {
+    match parse(path, text, reader, imports, build) {
         Ok(info) => info,
         Err(error) => {
             Some(ModuleInfo { path: path.to_string(), error: Some(error), ..ModuleInfo::default() })
@@ -281,7 +274,7 @@ impl<'a> Builder<'_, '_, 'a> {
                 edge.has_namespace = false;
             }
         } else {
-            info.surface = surface_of(&module.program.body);
+            info.surface = surface_of(&module.program.body, module.is_babel);
         }
         if is_lexed {
             // The lexer gives them in the order of the file, and names of whole modules last
@@ -420,7 +413,7 @@ impl<'a> Builder<'_, '_, 'a> {
                     for_each_name(&declarator.id, &mut |name| declare(&name.name, Kind::Value));
                 }
             } else if let Some(name) = name_of_declaration(declaration) {
-                declare(name, kind_of(declaration));
+                declare(name, self.kind_of(declaration, statement.span().start));
             }
         }
         for (name, binding) in imported {
@@ -573,7 +566,7 @@ impl<'a> Builder<'_, '_, 'a> {
                     && export.specifiers.iter().all(|specifier| specifier.export_kind.is_type());
                 self.add_edge(&export.source, is_type_only || has_only_types);
                 for specifier in &export.specifiers {
-                    self.add_reexport(specifier, &export.source, is_type_only);
+                    self.add_reexport(specifier, export);
                 }
             }
             Statement::ExportDeclaration(export) => {
@@ -614,19 +607,28 @@ impl<'a> Builder<'_, '_, 'a> {
         })
     }
 
-    fn add_reexport(
-        &mut self,
-        specifier: &ExportSpecifier,
-        source: &StringLiteral,
-        is_type_only: bool,
-    ) {
-        let Some(source) = source.value.as_str() else { return };
+    fn add_reexport(&mut self, specifier: &ExportSpecifier, export: &ExportFromDeclaration) {
+        let Some(source) = export.source.value.as_str() else { return };
         let link = Link {
-            local: name_of(&specifier.local),
+            local: if self.module.is_default_from(export, specifier) {
+                "default".to_string()
+            } else {
+                name_of(&specifier.local)
+            },
             target: Target::new(source),
-            is_type_only: is_type_only || specifier.export_kind.is_type(),
+            is_type_only: export.export_kind.is_type() || specifier.export_kind.is_type(),
         };
         self.info.reexports.insert(name_of(&specifier.exported), link);
+    }
+
+    /// @param `start` - Start of the statement.
+    fn kind_of(&self, declaration: &Declaration, start: u32) -> Kind {
+        match kind_of(declaration) {
+            // The original does not tell the types of Flow from values
+            Kind::Type if self.module.is_opaque_type(start) => Kind::Value,
+            Kind::Type if self.module.is_babel => Kind::Both,
+            kind => kind,
+        }
     }
 
     fn add_declaration(&mut self, declaration: &Declaration<'a>, start: u32) {
@@ -643,6 +645,7 @@ impl<'a> Builder<'_, '_, 'a> {
                 }
             }
             Declaration::TSGlobalDeclaration(_) => {}
+            _ if self.module.is_opaque_type(start) => {}
             Declaration::TSImportEqualsDeclaration(import) => {
                 let is_type_only = import.import_kind.is_type();
                 let own = OwnExport {
@@ -655,7 +658,11 @@ impl<'a> Builder<'_, '_, 'a> {
             declaration => {
                 let own = OwnExport {
                     deprecation: self.deprecation(&[start]),
-                    kind: if self.is_lexed { Kind::Value } else { kind_of(declaration) },
+                    kind: if self.is_lexed {
+                        Kind::Value
+                    } else {
+                        self.kind_of(declaration, start)
+                    },
                     ..OwnExport::default()
                 };
                 self.add_own(name_of_declaration(declaration).unwrap_or("\0undefined"), own);
@@ -816,7 +823,10 @@ fn count_names(declaration: &Declaration) -> usize {
 }
 
 /// Counts the exports and declarations of a file.
-pub fn surface_of(body: &[Statement]) -> Surface {
+///
+/// @param `is_babel` - Whether Babel reads the file. The original does not count a type of Flow that is
+/// not exported.
+pub fn surface_of(body: &[Statement], is_babel: bool) -> Surface {
     let mut surface = Surface::default();
     for statement in body {
         let (exports, declarations) = match statement {
@@ -843,6 +853,7 @@ pub fn surface_of(body: &[Statement]) -> Surface {
             Statement::ExportDefaultDeclaration(export) => count_default(&export.declaration),
             statement => match statement.as_declaration() {
                 Some(Declaration::TSImportEqualsDeclaration(_)) | None => (0, 0),
+                Some(declaration) if is_babel && kind_of(declaration) == Kind::Type => (0, 0),
                 Some(declaration) => (0, count_names(declaration)),
             },
         };
