@@ -17,7 +17,7 @@
 import { execFileSync, spawn, spawnSync } from "node:child_process";
 import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { availableParallelism, homedir } from "node:os";
-import { basename, join, resolve } from "node:path";
+import { basename, dirname, join, resolve } from "node:path";
 import { parseArgs } from "node:util";
 
 const ROOT = join(import.meta.dirname, "../..");
@@ -128,8 +128,10 @@ function build(mutants) {
  * rules, the closest and smallest first.
  */
 function findCaseFiles() {
-  const read = (folder) => readdirSync(join(checkout, PARITY, folder), { recursive: true }).filter((file) => file.endsWith(".rs") && basename(file) !== "mod.rs");
-  const utils = new Map([...read("utils").map((file) => [basename(file, ".rs"), `utils/${file}`]), ["source_code", "source_code.rs"]]);
+  const read = (folder) => readdirSync(join(checkout, PARITY, folder), { recursive: true }).filter((file) => file.endsWith(".rs") && file !== "mod.rs");
+  // A module can also be a folder, such as `react_collation/mod.rs`
+  const moduleOf = (file) => (basename(file) === "mod.rs" ? basename(dirname(file)) : basename(file, ".rs"));
+  const utils = new Map([...read("utils").map((file) => [moduleOf(file), `utils/${file}`]), ["source_code", "source_code.rs"]]);
   const usedBy = new Map([...utils.keys()].map((name) => [name, []]));
   const textOf = (file) => readFileSync(join(checkout, PARITY, file), "utf8");
   for (const file of [...read("rules").map((rule) => `rules/${rule}`), ...utils.values()]) {
@@ -152,7 +154,7 @@ function findCaseFiles() {
     let level = [inside];
     const visited = new Set(level);
     while (level.length > 0) {
-      const next = level.flatMap((path) => usedBy.get(basename(path, ".rs")) ?? []).filter((path) => !visited.has(path) && visited.add(path));
+      const next = level.flatMap((path) => usedBy.get(moduleOf(path)) ?? []).filter((path) => !visited.has(path) && visited.add(path));
       found.push(...next.filter((path) => path.startsWith("rules/")).map(casesOf).filter(Boolean).sort((a, b) => size(a) - size(b)));
       level = next.filter((path) => !path.startsWith("rules/"));
     }
@@ -206,6 +208,7 @@ const casesByFile = new Map([...new Set(mutants.map(({ file }) => file))].map((f
 const states = new Map([...unviable].map((id) => [id, "unviable"]));
 const timeouts = new Map();
 for (const [file, cases] of casesByFile) {
+  if (cases.length === 0) throw new Error(`no case file runs the code of ${file}`);
   const start = Date.now();
   if (await testMutant(0, cases, 1e9) !== "missed") throw new Error(`the recorded cases of ${file} fail without a mutant`);
   timeouts.set(file, 10_000 + (Date.now() - start) * 10);
@@ -224,17 +227,26 @@ await Promise.all(Array.from({ length: jobs }, async () => {
 // `cargo mutants` needs the sources as they were
 for (const [file, text] of originals) writeFileSync(join(checkout, file), text);
 rmSync(join(checkout, PARITY, "mutant.rs"), { force: true });
+const equivalent = new Map(readFileSync(join(import.meta.dirname, "equivalent-mutants.jsonl"), "utf8").split("\n").filter(Boolean).map((line) => JSON.parse(line)).map(({ mutant, why }) => [mutant, why]));
+
+/** Writes `out/mutants.json` and lists the missed mutants. */
+function report() {
+  const results = mutants.map(({ file, name }, index) => ({ mutant: names[index], at: name.match(/:(\d+:\d+): /)[1], file, id: index + 1, state: states.get(index + 1), why: equivalent.get(names[index]), rules: casesByFile.get(file).map((path) => path.split("/cases/")[1].replace(/\.jsonl$/, "")) }));
+  writeFileSync(join(import.meta.dirname, "out/mutants.json"), JSON.stringify(results, null, 1));
+  const count = (state) => results.filter((result) => result.state === state).length;
+  const missed = results.filter(({ state, why }) => (state === "missed" || state === "not run") && !why);
+  for (const { mutant, at, state } of missed.slice(0, 200)) console.log(`${state.toUpperCase()} ${at} ${mutant}`);
+  console.log(`mutants ${results.length}: caught ${count("caught")}, timeout ${count("timeout")}, unviable ${count("unviable")}, equivalent ${results.filter(({ state, why }) => state === "missed" && why).length}, missed ${missed.length}`);
+  return missed;
+}
+
+for (const id of left) states.set(id, "not run");
+let missed = report();
 if (left.size > 0) {
+  // Each one is a build of its own, so the results of the others are out first
   console.log(`${left.size} mutants go through cargo mutants`);
   const results = runCargoMutants([...left].map((id) => mutants[id - 1]));
   for (const id of left) states.set(id, results.get(mutants[id - 1].name) ?? "not run");
+  missed = report();
 }
-
-const equivalent = new Map(readFileSync(join(import.meta.dirname, "equivalent-mutants.jsonl"), "utf8").split("\n").filter(Boolean).map((line) => JSON.parse(line)).map(({ mutant, why }) => [mutant, why]));
-const results = mutants.map(({ file, name }, index) => ({ mutant: names[index], at: name.match(/:(\d+:\d+): /)[1], file, id: index + 1, state: states.get(index + 1), why: equivalent.get(names[index]), rules: casesByFile.get(file).map((path) => path.split("/cases/")[1].replace(/\.jsonl$/, "")) }));
-writeFileSync(join(import.meta.dirname, "out/mutants.json"), JSON.stringify(results, null, 1));
-const count = (state) => results.filter((result) => result.state === state).length;
-const missed = results.filter(({ state, why }) => (state === "missed" || state === "not run") && !why);
-for (const { mutant, at, state } of missed.slice(0, 200)) console.log(`${state.toUpperCase()} ${at} ${mutant}`);
-console.log(`mutants ${results.length}: caught ${count("caught")}, timeout ${count("timeout")}, unviable ${count("unviable")}, equivalent ${results.filter(({ state, why }) => state === "missed" && why).length}, missed ${missed.length}`);
 process.exit(missed.length === 0 ? 0 : 1);
