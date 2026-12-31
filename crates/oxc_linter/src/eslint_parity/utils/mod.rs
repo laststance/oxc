@@ -77,7 +77,6 @@ pub mod object_keys;
 pub mod react;
 pub mod react_compiler_lint;
 pub mod react_compiler_printer;
-pub mod react_compiler_version;
 pub mod react_jsx;
 pub mod react_prop_types;
 pub mod react_you_might_not_need_an_effect;

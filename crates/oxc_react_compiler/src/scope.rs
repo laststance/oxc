@@ -234,6 +234,7 @@ impl SymbolNameIndex {
 /// cells on the AST (`scope_id`/`symbol_id`/`reference_id`); everything else
 /// is derived from `Scoping` lazily on demand.
 pub struct ScopeResolver<'s> {
+    pub follow_published_compiler: bool,
     scoping: &'s Scoping,
     nodes: &'s AstNodes<'s>,
     /// Non-empty lexical scope ranges sorted by effective source start and then depth.
@@ -253,6 +254,7 @@ impl<'s> ScopeResolver<'s> {
         let nodes: &'s AstNodes<'s> = semantic.nodes();
 
         Self {
+            follow_published_compiler: false,
             scoping,
             nodes,
             scopes_by_start: OnceLock::new(),
@@ -380,7 +382,7 @@ impl<'s> ScopeResolver<'s> {
 
     /// Ambient bindings describe external values, not runtime local declarations.
     pub fn is_ambient_binding(&self, symbol_id: SymbolId) -> bool {
-        self.scoping().symbol_flags(symbol_id).is_ambient()
+        !self.follow_published_compiler && self.scoping().symbol_flags(symbol_id).is_ambient()
     }
 
     /// Map the symbol's flags and declaration node to a Babel-style binding kind.

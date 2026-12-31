@@ -227,6 +227,7 @@ fn process_manual_memo_call<'a>(
     let ExtractedMemoArgs { fn_place, deps_list, deps_span } = memo_details;
 
     if manual_memo.kind == ManualMemoKind::UseMemo
+        && !env.config.follow_published_compiler
         && let Some(&function_id) = sidemap.functions.get(&fn_place.identifier)
     {
         let callback = &mut env.functions[function_id];

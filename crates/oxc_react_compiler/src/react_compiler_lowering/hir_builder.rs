@@ -572,7 +572,7 @@ impl<'a, 'b> HirBuilder<'a, 'b> {
         // JSX identifiers do not have semantic references. Resolve the binding
         // explicitly so a local `fbt` reports the earlier Todo diagnostic instead
         // of the later invariant from JSX tag validation.
-        if name == "fbt" {
+        if name == "fbt" && !self.env.config.follow_published_compiler {
             // Cache the lookup as a real HIR binding so later forward tags and
             // the eventual declaration reuse the first diagnostic.
             self.resolve_binding_with_span(name, symbol_id, span)?;
@@ -642,6 +642,9 @@ impl<'a, 'b> HirBuilder<'a, 'b> {
                         .iter()
                         .find_map(|&instruction_id| {
                             let instruction = &instructions[instruction_id.index()];
+                            if self.env.config.follow_published_compiler {
+                                return instruction.span;
+                            }
                             if let InstructionValue::FunctionExpression {
                                 name_span,
                                 lowered_func,
@@ -700,6 +703,12 @@ impl<'a, 'b> HirBuilder<'a, 'b> {
     ) -> Result<IdentifierId, OxcDiagnostic> {
         // If we've already resolved this binding, return the cached IdentifierId
         if let Some(&identifier_id) = self.shared.bindings.get(&symbol_id) {
+            // The published compiler reports the name each time it looks it up
+            if self.env.config.follow_published_compiler
+                && let Some(error) = self.local_fbt_error(name, symbol_id, span)
+            {
+                self.env.record_error(error)?;
+            }
             return Ok(identifier_id);
         }
 
