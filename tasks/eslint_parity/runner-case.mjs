@@ -192,7 +192,7 @@ export const PROJECTS = {
   "@eslint-react/eslint-plugin": "testing/samples",
 };
 
-const programKey = (rule, code, options) => JSON.stringify([rule, code, options ?? []]);
+export const programKey = (rule, code, options) => JSON.stringify([rule, code, options ?? []]);
 
 /**
  * Reads the programs that cannot match their original, with the cause written down.
@@ -200,16 +200,13 @@ const programKey = (rule, code, options) => JSON.stringify([rule, code, options 
  * Only these exact programs are excused. Every other case of the same rule still has to be equal.
  *
  * @param name - npm name of the original plugin.
- * @returns A function that tells whether a recorded case is one of them.
+ * @returns A function that tells whether a recorded case is one of them. Its `rules` holds their rules.
  */
 export function readNotSupported(name) {
   const file = join(import.meta.dirname, "not-supported.jsonl");
-  const known = new Set(
-    readFileSync(file, "utf8").split("\n").filter(Boolean).map((line) => JSON.parse(line))
-      .filter((entry) => entry.package === name)
-      .map((entry) => programKey(entry.rule, entry.code, entry.options)),
-  );
-  return ({ rule, code, options }) => known.has(programKey(rule, code, options));
+  const entries = readFileSync(file, "utf8").split("\n").filter(Boolean).map((line) => JSON.parse(line)).filter((entry) => entry.package === name);
+  const known = new Set(entries.map((entry) => programKey(entry.rule, entry.code, entry.options)));
+  return Object.assign(({ rule, code, options }) => known.has(programKey(rule, code, options)), { rules: new Set(entries.map(({ rule }) => rule)) });
 }
 
 /**
@@ -223,3 +220,19 @@ export function readNotSupported(name) {
  * `component-hook-factories` is empty and deprecated.
  */
 export const NEVER_REPORT = new Set(["jsx-uses-react", "jsx-uses-vars", "fbt", "memoized-effect-dependencies", "config", "component-hook-factories"]);
+
+/** @returns The parts in which two lists of reports differ, such as `message` and `fix`. */
+export const problems = (expected, actual) => {
+  if (expected.length !== actual.length) return ["count"];
+  const found = new Set();
+  expected.forEach((want, index) => {
+    const got = actual[index];
+    if (want.message !== got.message) found.add("message");
+    if (want.line !== got.line || want.column !== got.column) found.add("start");
+    // An original that reports only a start has no end to compare
+    if (want.endLine !== undefined && (want.endLine !== got.endLine || want.endColumn !== got.endColumn)) found.add("end");
+    if ((want.fixed ?? null) !== (got.fixed ?? null)) found.add("fix");
+    if (JSON.stringify(want.suggestions ?? []) !== JSON.stringify(got.suggestions ?? [])) found.add("suggestions");
+  });
+  return [...found];
+};

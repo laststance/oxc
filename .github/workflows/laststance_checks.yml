@@ -97,6 +97,8 @@ jobs:
         run: pnpm install --ignore-scripts --frozen-lockfile
       - run: cargo build -p eslint_parity
       - run: node tasks/eslint_parity/compare.mjs --check
+      - name: Every difference that the docs name is still there
+        run: node tasks/eslint_parity/check-not-supported.mjs
       - name: Compare the ports of libraries on new inputs
         run: node tasks/eslint_parity/library-ports.mjs --cases 10000 --seed ${{ github.run_number }}
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
