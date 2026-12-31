@@ -12,6 +12,7 @@ use crate::{
     eslint_parity::utils::{
         jsx_a11y::{self, Prop},
         react::{JsValue, Kind, Node, is_object_method},
+        react_presence::may_have_elements,
     },
     rule::{DefaultRuleConfig, Rule},
 };
@@ -72,6 +73,9 @@ impl Rule for ButtonHasType {
     }
 
     fn run_once(&self, ctx: &LintContext) {
+        if !may_have_elements(ctx) {
+            return;
+        }
         let react = ctx.react();
         for node in react.nodes_of([Kind::JSXElement, Kind::CallExpression]) {
             match node.kind() {

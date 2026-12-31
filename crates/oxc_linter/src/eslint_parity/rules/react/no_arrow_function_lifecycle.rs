@@ -52,6 +52,9 @@ declare_oxc_lint!(
 
 impl Rule for NoArrowFunctionLifecycle {
     fn run_once(&self, ctx: &LintContext) {
+        if !ctx.may_have_components() {
+            return;
+        }
         let react = ctx.react();
         for component in react.components() {
             for member in react.node(component.node).component_properties() {

@@ -68,6 +68,9 @@ impl Rule for DefaultPropsMatchPropTypes {
     }
 
     fn run_once(&self, ctx: &LintContext) {
+        if !ctx.may_have_components() {
+            return;
+        }
         let react = ctx.react();
         for component in react.components() {
             let Some(DefaultProps::Props(default_props)) = &component.default_props else {

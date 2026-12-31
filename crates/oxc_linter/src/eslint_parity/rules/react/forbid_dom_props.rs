@@ -1,3 +1,4 @@
+use oxc_ast::AstType;
 use oxc_diagnostics::OxcDiagnostic;
 use oxc_macros::declare_oxc_lint;
 use schemars::JsonSchema;
@@ -103,6 +104,9 @@ impl Rule for ForbidDomProps {
     }
 
     fn run_once(&self, ctx: &LintContext) {
+        if !ctx.nodes().contains(AstType::JSXAttribute) {
+            return;
+        }
         for attribute in ctx.react().nodes_of([Kind::JSXAttribute]) {
             let tag = attribute.parent().and_then(|opening| opening.get("name")?.name());
             let Some(tag) = tag.filter(|tag| starts_with_lower_case(tag)) else { continue };

@@ -5,7 +5,10 @@ use crate::{
     context::LintContext,
     eslint_parity::{
         source_code::is_whitespace,
-        utils::react::{Kind, Node},
+        utils::{
+            react::{Kind, Node},
+            react_presence::may_have_elements,
+        },
     },
     rule::Rule,
 };
@@ -50,6 +53,9 @@ const INLINE_NAMES: [&str; 32] = [
 
 impl Rule for NoAdjacentInlineElements {
     fn run_once(&self, ctx: &LintContext) {
+        if !may_have_elements(ctx) {
+            return;
+        }
         let react = ctx.react();
         for node in react.nodes_of([Kind::JSXElement, Kind::CallExpression]) {
             let has_adjacent = match node.kind() {

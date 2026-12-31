@@ -6,6 +6,7 @@ use crate::{
     eslint_parity::utils::{
         js_text::js_trim,
         react::{Kind, Node},
+        react_presence::may_have_elements,
     },
     rule::Rule,
 };
@@ -64,6 +65,9 @@ const ALLOWED_VALUES: [&str; 15] = [
 
 impl Rule for IframeMissingSandbox {
     fn run_once(&self, ctx: &LintContext) {
+        if !may_have_elements(ctx) {
+            return;
+        }
         let react = ctx.react();
         for node in react.nodes_of([Kind::JSXOpeningElement, Kind::CallExpression]) {
             match node.kind() {

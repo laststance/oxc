@@ -1,3 +1,4 @@
+use oxc_ast::AstType;
 use oxc_diagnostics::OxcDiagnostic;
 use oxc_macros::declare_oxc_lint;
 
@@ -44,6 +45,9 @@ declare_oxc_lint!(
 
 impl Rule for NoRedundantShouldComponentUpdate {
     fn run_once(&self, ctx: &LintContext) {
+        if !ctx.nodes().contains(AstType::Class) {
+            return;
+        }
         let react = ctx.react();
         for class in react.nodes_of([Kind::ClassDeclaration, Kind::ClassExpression]) {
             let has_method = class

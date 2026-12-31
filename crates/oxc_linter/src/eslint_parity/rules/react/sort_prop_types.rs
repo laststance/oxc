@@ -1,3 +1,4 @@
+use oxc_ast::AstType;
 use oxc_diagnostics::OxcDiagnostic;
 use oxc_macros::declare_oxc_lint;
 use std::cmp::Ordering;
@@ -15,6 +16,7 @@ use crate::{
         collation::locale_compare,
         estree_tree::EstreeId,
         react::{JsValue, Kind, Node, React, compare_utf16},
+        react_presence::may_name,
         react_prop_types::is_prop_wrapper_function,
     },
     rule::{DefaultRuleConfig, Rule},
@@ -84,8 +86,16 @@ impl Rule for SortPropTypes {
     }
 
     fn run_once(&self, ctx: &LintContext) {
-        let react = ctx.react();
         let config = &*self.0;
+        // A field `props` with a type counts as `propTypes`
+        let has_place = config.sort_shape_prop
+            || config.check_types
+            || ctx.nodes().contains(AstType::Class)
+            || may_name("propTypes", ctx);
+        if !has_place {
+            return;
+        }
+        let react = ctx.react();
         // Types with a name that the walk has seen. Later ones of the same name do not count
         let mut types: FxHashMap<&str, Node> = FxHashMap::default();
         for node in react.nodes_of([
