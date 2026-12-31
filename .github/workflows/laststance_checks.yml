@@ -30,6 +30,7 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'push' }}
 
+# `taiki-e/checkout-action` has no inputs. With it, every job here would test the caller's commit
 env:
   CHECK_REF: ${{ inputs.ref || github.sha }}
 
@@ -38,7 +39,7 @@ jobs:
     name: Linter tests
     runs-on: ubuntu-latest
     steps:
-      - uses: taiki-e/checkout-action@7d1e50e93dc4fb3bba58f85018fadf77898aee8b # v1.4.2
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ env.CHECK_REF }}
       - uses: oxc-project/setup-node@f46a72f95efdc55273fcd042d61c84e723b2892c # v1.4.1
@@ -50,13 +51,15 @@ jobs:
         run: |
           cargo lintgen
           git diff --exit-code
+      - name: The scripts that follow upstream and release
+        run: node --test 'npm/laststance-oxlint/*.test.mjs'
 
   # Everything after this reads the recorded results, so they are made once
   results-of-originals:
     name: Run the ESLint originals
     runs-on: ubuntu-latest
     steps:
-      - uses: taiki-e/checkout-action@7d1e50e93dc4fb3bba58f85018fadf77898aee8b # v1.4.2
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ env.CHECK_REF }}
       - uses: oxc-project/setup-node@f46a72f95efdc55273fcd042d61c84e723b2892c # v1.4.1
@@ -83,7 +86,7 @@ jobs:
     outputs:
       rules: ${{ steps.rules.outputs.rules }}
     steps:
-      - uses: taiki-e/checkout-action@7d1e50e93dc4fb3bba58f85018fadf77898aee8b # v1.4.2
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ env.CHECK_REF }}
           fetch-depth: 0
@@ -99,6 +102,8 @@ jobs:
       - run: node tasks/eslint_parity/compare.mjs --check
       - name: Every difference that the docs name is still there
         run: node tasks/eslint_parity/check-not-supported.mjs
+      # Most upstream releases change the parser. A new error there turns every rule off for that code
+      - run: node tasks/eslint_parity/early-errors.mjs
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: runner
@@ -113,7 +118,9 @@ jobs:
         env:
           BASE: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event_name == 'push' && github.event.before || '' }}
           MOST: ${{ github.event_name == 'push' && '60' || '' }}
-        run: echo "rules=$(node tasks/eslint_parity/pick-rules.mjs --base "$BASE" --most "$MOST" --seed "$GITHUB_RUN_NUMBER")" >> "$GITHUB_OUTPUT"
+        run: |
+          rules=$(node tasks/eslint_parity/pick-rules.mjs --base "$BASE" --most "$MOST" --seed "$GITHUB_RUN_NUMBER")
+          echo "rules=$rules" >> "$GITHUB_OUTPUT"
 
   property:
     name: Property tests ${{ matrix.shard.index }}
@@ -125,7 +132,7 @@ jobs:
       matrix:
         shard: ${{ fromJson(needs.compare.outputs.rules) }}
     steps:
-      - uses: taiki-e/checkout-action@7d1e50e93dc4fb3bba58f85018fadf77898aee8b # v1.4.2
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ env.CHECK_REF }}
       - uses: oxc-project/setup-node@f46a72f95efdc55273fcd042d61c84e723b2892c # v1.4.1
@@ -147,7 +154,7 @@ jobs:
     needs: compare
     runs-on: ubuntu-latest
     steps:
-      - uses: taiki-e/checkout-action@7d1e50e93dc4fb3bba58f85018fadf77898aee8b # v1.4.2
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ env.CHECK_REF }}
       - uses: oxc-project/setup-node@f46a72f95efdc55273fcd042d61c84e723b2892c # v1.4.1
@@ -168,7 +175,7 @@ jobs:
     needs: compare
     runs-on: ubuntu-latest
     steps:
-      - uses: taiki-e/checkout-action@7d1e50e93dc4fb3bba58f85018fadf77898aee8b # v1.4.2
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ env.CHECK_REF }}
       - uses: oxc-project/setup-node@f46a72f95efdc55273fcd042d61c84e723b2892c # v1.4.1
@@ -187,7 +194,7 @@ jobs:
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     steps:
-      - uses: taiki-e/checkout-action@7d1e50e93dc4fb3bba58f85018fadf77898aee8b # v1.4.2
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ env.CHECK_REF }}
           fetch-depth: 0
@@ -201,12 +208,13 @@ jobs:
           git diff "$BASE"...HEAD -- crates/oxc_linter/src/eslint_parity > /tmp/changes.diff
           node tasks/eslint_parity/mutants.mjs --checkout . --in-diff /tmp/changes.diff
 
-  # The weekly runs below take hours, so they do not hold back a release
+  # The weekly runs below take hours, so they do not hold back a release. A called workflow gets the event of
+  # its caller, and the caller runs on a schedule too, so only the time tells them apart
 
   mutants:
     name: Mutation tests ${{ matrix.shard }}/12
     needs: results-of-originals
-    if: github.event_name == 'schedule' || inputs.deep
+    if: github.event.schedule == '0 18 * * 6' || inputs.deep
     runs-on: ubuntu-latest
     timeout-minutes: 350
     strategy:
@@ -214,7 +222,7 @@ jobs:
       matrix:
         shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
     steps:
-      - uses: taiki-e/checkout-action@7d1e50e93dc4fb3bba58f85018fadf77898aee8b # v1.4.2
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ env.CHECK_REF }}
       - uses: oxc-project/setup-node@f46a72f95efdc55273fcd042d61c84e723b2892c # v1.4.1
@@ -240,11 +248,11 @@ jobs:
 
   fuzz:
     name: Fuzz all rules
-    if: github.event_name == 'schedule' || inputs.deep
+    if: github.event.schedule == '0 18 * * 6' || inputs.deep
     runs-on: ubuntu-latest
     timeout-minutes: 350
     steps:
-      - uses: taiki-e/checkout-action@7d1e50e93dc4fb3bba58f85018fadf77898aee8b # v1.4.2
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ env.CHECK_REF }}
       - uses: oxc-project/setup-node@f46a72f95efdc55273fcd042d61c84e723b2892c # v1.4.1
@@ -262,7 +270,7 @@ jobs:
   targets:
     name: Real repositories ${{ matrix.shard }}/12
     needs: results-of-originals
-    if: github.event_name == 'schedule' || inputs.deep
+    if: github.event.schedule == '0 18 * * 6' || inputs.deep
     runs-on: ubuntu-latest
     timeout-minutes: 350
     strategy:
@@ -270,7 +278,7 @@ jobs:
       matrix:
         shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
     steps:
-      - uses: taiki-e/checkout-action@7d1e50e93dc4fb3bba58f85018fadf77898aee8b # v1.4.2
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ env.CHECK_REF }}
       - uses: oxc-project/setup-node@f46a72f95efdc55273fcd042d61c84e723b2892c # v1.4.1
@@ -292,11 +300,11 @@ jobs:
 
   coverage:
     name: Coverage of the ported rules
-    if: github.event_name == 'schedule' || inputs.deep
+    if: github.event.schedule == '0 18 * * 6' || inputs.deep
     runs-on: ubuntu-latest
     timeout-minutes: 350
     steps:
-      - uses: taiki-e/checkout-action@7d1e50e93dc4fb3bba58f85018fadf77898aee8b # v1.4.2
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ env.CHECK_REF }}
       - uses: oxc-project/setup-node@f46a72f95efdc55273fcd042d61c84e723b2892c # v1.4.1

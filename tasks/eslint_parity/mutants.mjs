@@ -244,6 +244,7 @@ function continueRun() {
 }
 
 const { mutants, names, states, left } = flags.again ? continueRun() : startRun();
+if (flags["build-only"]) process.exit(0);
 const reached = await findReached();
 const queue = mutants.map((_, index) => index + 1).filter((id) => !states.has(id) && !left.has(id));
 let finished = 0;
