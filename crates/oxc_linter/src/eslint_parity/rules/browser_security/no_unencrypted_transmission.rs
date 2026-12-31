@@ -147,9 +147,15 @@ impl Rule for NoUnencryptedTransmission {
 impl NoUnencryptedTransmission {
     /// The configured protocol that the value starts with.
     fn insecure_protocol(&self, value: &str) -> Option<&str> {
-        let value = value.cow_to_lowercase();
         let value = value.trim_start_matches(is_whitespace);
-        let starts = |protocol: &&str| value.starts_with(protocol.cow_to_lowercase().as_ref());
+        // The rule asks for every string of the file, and ASCII text needs no copy
+        let starts = |protocol: &&str| {
+            if value.is_ascii() && protocol.is_ascii() {
+                let start = value.get(..protocol.len());
+                return start.is_some_and(|start| start.eq_ignore_ascii_case(protocol));
+            }
+            value.cow_to_lowercase().starts_with(protocol.cow_to_lowercase().as_ref())
+        };
         if self.0.insecure_protocols.is_empty() {
             DEFAULT_INSECURE_PROTOCOLS.into_iter().find(starts)
         } else {

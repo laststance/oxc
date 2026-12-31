@@ -21,7 +21,9 @@ static JUSTIFICATION: Lazy<EcmaRegex> = Lazy::new(|| EcmaRegex::new(r"\s-{2,}\s"
 ///
 /// @param `value` - Text of the comment without `//` or `/*`.
 pub fn is_tool_comment(value: &str) -> bool {
-    IGNORE_PATTERN.is_match(value)
+    // Few comments start with one of these letters, and the pattern takes longer
+    let first = value.trim_start_matches(is_whitespace).bytes().next();
+    matches!(first, Some(b'e' | b'g' | b'i' | b'j')) && IGNORE_PATTERN.is_match(value)
 }
 
 /// Zero-based lines that hold a comment and no code.

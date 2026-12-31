@@ -186,7 +186,8 @@ impl Rule for IdMatch {
 
     fn run_once(&self, ctx: &LintContext) {
         let Config(pattern, options) = &*self.0;
-        let source = pattern.as_deref().unwrap_or("^.+$");
+        // The pattern of the original without one is `^.+$`, which every name matches
+        let Some(source) = pattern.as_deref() else { return };
         let Ok(pattern) = EcmaRegex::new(source, "u") else { return };
         let checker = Checker { options: options.unwrap_or_default(), pattern, ctx };
         let mut reported: FxHashSet<Span> = FxHashSet::default();

@@ -19,7 +19,7 @@ use crate::{
             browser_security_csp::{is_fetch_directive_name, parse_policy},
             browser_security_scope::{resolve_initializer, table_element},
             browser_security_sinks::is_input_safe,
-            js_text::{js_text, js_trim, literal_value},
+            js_text::{is_lower_case_of, js_text, js_trim, literal_value},
             variables::references,
         },
     },
@@ -396,20 +396,19 @@ fn is_frame_options_value(ctx: &LintContext<'_>, node_id: NodeId) -> bool {
             if property.value.without_parentheses().node_id() == node_id =>
         {
             let key = key_name(&property.key).unwrap_or_default();
-            let key = key.cow_to_lowercase();
-            if key == "x-frame-options" {
+            if is_lower_case_of("x-frame-options", &key) {
                 return true;
             }
             // `{ key: "X-Frame-Options", value: "…" }`
             let AstKind::ObjectExpression(object) = es_parent(parent.id(), ctx).kind() else {
                 return false;
             };
-            key == "value"
+            is_lower_case_of("value", &key)
                 && object.properties.iter().any(|sibling| {
                     let ObjectPropertyKind::ObjectProperty(sibling) = sibling else {
                         return false;
                     };
-                    key_name(&sibling.key).is_some_and(|name| name.cow_to_lowercase() == "key")
+                    key_name(&sibling.key).is_some_and(|name| is_lower_case_of("key", &name))
                         && is_frame_options_name(sibling.value.without_parentheses())
                 })
         }
@@ -442,13 +441,17 @@ fn is_frame_options_value(ctx: &LintContext<'_>, node_id: NodeId) -> bool {
 
 fn is_frame_options_name(expression: &Expression<'_>) -> bool {
     matches!(expression, Expression::StringLiteral(name)
-        if js_text(name.value).cow_to_lowercase() == "x-frame-options")
+        if is_lower_case_of("x-frame-options", &js_text(name.value)))
 }
 
 /// Whether the text forbids framing.
 ///
 /// @param `in_slot` - Whether the text is the value of `X-Frame-Options`.
 fn declares_frame_protection(value: &str, in_slot: bool) -> bool {
+    // Both names have one, and most strings of a file do not
+    if !in_slot && !value.contains('-') {
+        return false;
+    }
     let text = value.cow_to_lowercase();
     if FRAME_ANCESTORS.captures(&text).is_some_and(|found| js_trim(&found[1]) != "*") {
         return true;
@@ -470,7 +473,14 @@ fn permits_framing(text: &str) -> bool {
 
 /// Whether the text is CSS that makes an element invisible but leaves it in place.
 fn hides_element(text: &str) -> bool {
+    // Every declaration has one, and most strings of a file do not
+    if !text.contains(':') {
+        return false;
+    }
     let text = text.cow_to_lowercase();
+    if !["opacity", "visibility", "z-index"].iter().any(|property| text.contains(property)) {
+        return false;
+    }
     let declarations: Vec<(&str, &str)> = DECLARATION
         .captures_iter(&text)
         .filter_map(|captures| {
