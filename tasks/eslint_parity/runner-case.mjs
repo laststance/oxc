@@ -241,6 +241,8 @@ export const problems = (expected, actual) => {
     if (want.endLine !== undefined && (want.endLine !== got.endLine || want.endColumn !== got.endColumn)) found.add("end");
     if ((want.fixed ?? null) !== (got.fixed ?? null)) found.add("fix");
     if (JSON.stringify(want.suggestions ?? []) !== JSON.stringify(got.suggestions ?? [])) found.add("suggestions");
+    // Two fixes run in one pass if they do not touch, so a shorter edit can break code together with another rule
+    if (JSON.stringify(want.ranges ?? []) !== JSON.stringify(got.ranges ?? [])) found.add("range of a fix");
   });
   return [...found];
 };

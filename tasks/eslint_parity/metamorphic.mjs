@@ -35,8 +35,11 @@ function runPort(cases) {
   const run = spawnSync(join(ROOT, "../../target/debug/eslint_parity"), { stdio: [input, "pipe", "inherit"], encoding: "utf8", maxBuffer: 1 << 30, env: runnerEnvironment?.() ?? process.env });
   closeSync(input);
   if (run.status !== 0) throw new Error(`the runner failed with ${run.status}`);
-  return run.stdout.trimEnd().split("\n").map((line) => JSON.parse(line));
+  return run.stdout.trimEnd().split("\n").map((line) => withoutRanges(JSON.parse(line)));
 }
+
+/** The changes below move a fix, which its text shows as well. */
+const withoutRanges = (outcome) => (outcome.reports ? { ...outcome, reports: outcome.reports.map(({ ranges: _ranges, ...report }) => report) } : outcome);
 
 /**
  * Asks the original in a new process, with `also` turned on next to the rule of the case.
@@ -111,7 +114,7 @@ for (const [name, { plugin }] of Object.entries(originals)) {
       }
       const { expected: _expected, ...program } = changed[index];
       const others = ruleNames.filter((rule) => rule !== testCase.rule);
-      const answer = also ? askWithOtherRules(name, program, others) : await lintWithOriginal(name, program);
+      const answer = withoutRanges(also ? askWithOtherRules(name, program, others) : await lintWithOriginal(name, program));
       const strip = (reports) => reports.map(({ endLine: _endLine, endColumn: _endColumn, suggestions = [], ...report }) => sortKeys({ ...report, suggestions }));
       const bothReport = answer.reports && after[index].reports;
       // The original can refuse a changed program. With other rules the program is the same, so then

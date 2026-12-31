@@ -37,6 +37,32 @@ pub(crate) mod utils;
 /// thread really uses.
 pub const LINT_THREAD_STACK_SIZE: usize = 64 << 20;
 
+/// Stack of each lint thread in a pool of this many threads.
+///
+/// With a limit from `ulimit -v`, or on 32 bits with many threads, [`LINT_THREAD_STACK_SIZE`] for each thread
+/// would not fit, or leave no room for the files. The CLI and the language server call this before they start
+/// the threads.
+pub fn lint_thread_stack_size(threads: usize) -> usize {
+    stack_size_within(address_space_limit().unwrap_or(usize::MAX), threads)
+}
+
+/// The stacks take a small part of the addresses, because the memory allocator takes far more for each thread.
+/// None is smaller than the ones of Rayon, which upstream has.
+fn stack_size_within(addresses: usize, threads: usize) -> usize {
+    (addresses / 64 / threads.max(1)).clamp(2 << 20, LINT_THREAD_STACK_SIZE)
+}
+
+/// The limit that `ulimit -v` sets, in bytes. macOS and Windows have none.
+fn address_space_limit() -> Option<usize> {
+    if !cfg!(target_os = "linux") {
+        return None;
+    }
+    let limits = std::fs::read_to_string("/proc/self/limits").ok()?;
+    let line = limits.lines().find_map(|line| line.strip_prefix("Max address space"))?;
+    // Without a limit it says `unlimited`
+    line.split_whitespace().next()?.parse().ok()
+}
+
 pub use accepted_errors::is_accepted_by_typescript_eslint;
 pub use disable_comments::DisableComments;
 pub use file_cache::FileCache;

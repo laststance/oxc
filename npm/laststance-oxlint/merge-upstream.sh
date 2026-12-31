@@ -4,8 +4,14 @@
 # `laststance_follow_upstream.yml` runs it for each new `oxlint_v*` tag.
 #   merge-upstream.sh <tag>    starts the merge, exit code 2 means conflicts or a broken build are left
 #   merge-upstream.sh --finish checks that nothing is left and commits
+#
+# The merge can hold anything, so cargo runs in a container, see `upstream-cargo.sh`.
 set -euo pipefail
 cd "$(dirname "$0")/../.."
+cargo=npm/laststance-oxlint/upstream-cargo.sh
+
+# What runs on GitHub with a token stays as it is here. GitHub also refuses a push from Actions that changes a workflow
+ours=(.github npm/laststance-oxlint ':!npm/laststance-oxlint/version.json')
 
 generated=(
   crates/oxc_linter/src/generated
@@ -15,9 +21,9 @@ generated=(
 
 regenerate_and_build() {
   # `set -e` does nothing in a function that is called with `||`
-  cargo run -q -p oxc_linter_codegen &&
-    cargo fmt --all &&
-    cargo check -q -p oxlint -p oxc_linter -p eslint_parity --all-targets
+  "$cargo" run -q -p oxc_linter_codegen &&
+    "$cargo" fmt --all &&
+    "$cargo" check -q -p oxlint -p oxc_linter -p eslint_parity --all-targets
 }
 
 if [ "$1" != "--finish" ]; then
@@ -25,8 +31,8 @@ if [ "$1" != "--finish" ]; then
   # `zdiff3` also shows what a conflicting place was before both sides changed it
   git -c merge.conflictStyle=zdiff3 merge --no-commit --no-ff "$tag" || true
   if ! git rev-parse -q --verify MERGE_HEAD > /dev/null; then echo "git could not start a merge of $tag" && exit 1; fi
-  # GitHub refuses a push from Actions that changes a workflow, so the fork keeps its own. This also drops new ones
-  git restore --source=HEAD --staged --worktree -- .github/workflows
+  # This also drops new files
+  git restore --source=HEAD --staged --worktree -- "${ours[@]}"
   # These files come out of the source, so their conflicts mean nothing
   for path in "${generated[@]}"; do
     git checkout HEAD -- "$path" 2>/dev/null || true
@@ -47,8 +53,9 @@ fi
 if git grep -nE '^(<<<<<<<|>>>>>>>) ' -- crates apps npm tasks ':!tasks/coverage' ':!*/fixtures/*' ':!*.md'; then
   echo "conflict markers are left" && exit 1
 fi
-if ! git diff --quiet HEAD -- .github/workflows; then
-  echo ".github/workflows changed, take it back with: git restore --source=HEAD --staged --worktree -- .github/workflows" && exit 1
+if [ -n "$(git status --porcelain -- "${ours[@]}")" ]; then
+  echo "these are not part of a merge, take them back with: git restore --source=HEAD --staged --worktree -- <file>"
+  git status --porcelain -- "${ours[@]}" && exit 1
 fi
 regenerate_and_build
 upstream=$(node -p "require('./npm/laststance-oxlint/version.json').upstream")

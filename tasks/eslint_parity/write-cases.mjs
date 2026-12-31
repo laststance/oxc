@@ -58,7 +58,9 @@ for (const [name, { plugin }] of Object.entries(ORIGINALS)) {
     if (cwd === MOCK_CWD || cwd.startsWith(`${FILES_ROOT}/`)) rest.cwd = cwd;
     if (rest.typed && !rest.typed.files) rest.typed.root = copyProject(name, rest.typed.root);
     if (!written.has(file)) written.set(file, []);
-    written.get(file).push({ id: testCase.id, line: JSON.stringify({ ...rest, expected: testCase.expected.reports ?? null }) });
+    // `compare.mjs` compares the ranges of fixes, and the files stay shorter without them
+    const reports = testCase.expected.reports?.map(({ ranges: _ranges, ...report }) => report);
+    written.get(file).push({ id: testCase.id, line: JSON.stringify({ ...rest, expected: reports ?? null }) });
   }
 }
 for (const [file, cases] of written) {
