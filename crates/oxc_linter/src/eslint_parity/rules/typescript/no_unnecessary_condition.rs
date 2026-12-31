@@ -319,11 +319,14 @@ fn is_possibly_non_nullish(ty: P<Type>) -> bool {
     union_constituents(&ty).iter().any(|part| !is_type_flag_set(*part, flags))
 }
 
-/// Whether the types say too little to judge a condition.
+/// Types that say too little to judge a condition.
+const VAGUE: TypeFlags = TypeFlags::Any
+    .union(TypeFlags::Unknown)
+    .union(TypeFlags::TypeVariable)
+    .union(TypeFlags::Conditional);
+
 fn is_always_necessary(ty: P<Type>) -> bool {
-    let flags =
-        TypeFlags::Any | TypeFlags::Unknown | TypeFlags::TypeVariable | TypeFlags::Conditional;
-    union_constituents(&ty).iter().any(|part| is_type_flag_set(*part, flags))
+    union_constituents(&ty).iter().any(|part| is_type_flag_set(*part, VAGUE))
 }
 
 /// The value of a type that has only one.
@@ -661,19 +664,10 @@ impl<'a> Conditions<'_, 'a> {
     /// Reports a left side of `??` that is never or always `null` or `undefined`.
     fn check_nullish(&self, node: AstKind<'a>) {
         let ty = self.type_at(node);
-        let has_flag = |flags: TypeFlags| {
-            union_constituents(&ty).iter().any(|part| is_type_flag_set(*part, flags))
-        };
-        if has_flag(
-            TypeFlags::Any
-                | TypeFlags::Unknown
-                | TypeFlags::TypeParameter
-                | TypeFlags::TypeVariable
-                | TypeFlags::Conditional,
-        ) {
+        if is_always_necessary(ty) {
             return;
         }
-        if has_flag(TypeFlags::Never) {
+        if union_constituents(&ty).iter().any(|part| is_type_flag_set(*part, TypeFlags::Never)) {
             self.report(node.span(), "Unnecessary conditional, value is `never`.");
         } else if !is_possibly_nullish(ty) && !self.is_nullable_member(node) {
             let hides_undefined = !self.is_index_checked
@@ -720,12 +714,7 @@ impl<'a> Conditions<'_, 'a> {
             return;
         }
         let is_comparable = |ty: P<Type>, flags: TypeFlags| {
-            let mut flags = flags
-                | TypeFlags::Any
-                | TypeFlags::Unknown
-                | TypeFlags::TypeParameter
-                | TypeFlags::TypeVariable
-                | TypeFlags::Conditional;
+            let mut flags = flags.union(VAGUE);
             if matches!(operator, BinaryOperator::Equality | BinaryOperator::Inequality) {
                 flags |= TypeFlags::Null | TypeFlags::Undefined | TypeFlags::Void;
             }
