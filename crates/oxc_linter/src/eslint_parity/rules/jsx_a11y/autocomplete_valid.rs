@@ -145,10 +145,9 @@ impl Rule for AutocompleteValid {
         {
             return;
         }
-        // axe-core does not check buttons and hidden fields, and throws on `type={1}`
+        // axe-core does not check buttons and hidden fields. It throws on `type={1}`
         let input_type = match attributes.literal("type") {
             Value::String(text) => text.cow_to_lowercase().into_owned(),
-            value if value.is_truthy() => return,
             _ => String::new(),
         };
         if matches!(input_type.as_str(), "submit" | "reset" | "button" | "hidden")

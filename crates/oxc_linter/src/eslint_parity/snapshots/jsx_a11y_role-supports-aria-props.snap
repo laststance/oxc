@@ -1058,6 +1058,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:1-1:40 The attribute aria-setsize is not supported by the role progressbar.
 1:1-1:43 The attribute aria-description is not supported by the role radiogroup.
 1:1-1:43 The attribute aria-autocomplete is not supported by the role rowheader.
+1:1-1:38 The attribute aria-disabled is not supported by the role progressbar. This role is implicit on the element progress.
 1:1-1:31 The attribute aria-level is not supported by the role link.
 1:1-1:44 The attribute aria-activedescendant is not supported by the role search.
 1:1-1:43 The attribute aria-colcount is not supported by the role doc-pullquote.
@@ -2040,6 +2041,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:1-1:36 The attribute aria-valuenow is not supported by the role strong.
 1:1-1:44 The attribute aria-checked is not supported by the role graphics-symbol.
 1:1-1:40 The attribute aria-sort is not supported by the role doc-pagefooter.
+1:1-1:49 The attribute aria-sort is not supported by the role form. This role is implicit on the element form.
 1:1-1:37 The attribute aria-selected is not supported by the role radio. This role is implicit on the element input.
 1:1-1:37 The attribute aria-colindex is not supported by the role tablist.
 1:1-1:44 The attribute aria-description is not supported by the role doc-preface.
@@ -3531,6 +3533,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:1-1:42 The attribute aria-selected is not supported by the role doc-abstract.
 1:1-1:44 The attribute aria-valuemax is not supported by the role doc-pagefooter.
 1:1-1:34 The attribute aria-setsize is not supported by the role timer.
+1:1-1:22 The attribute aria-checked is not supported by the role heading. This role is implicit on the element h5.
 1:1-1:42 The attribute aria-rowindex is not supported by the role doc-prologue.
 1:1-1:34 The attribute aria-required is not supported by the role none.
 1:1-1:34 The attribute aria-modal is not supported by the role doc-toc.
@@ -3602,6 +3605,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:1-1:41 The attribute aria-posinset is not supported by the role doc-preface.
 1:1-1:40 The attribute aria-posinset is not supported by the role definition.
 1:1-1:39 The attribute aria-required is not supported by the role doc-index.
+1:30-1:62 The attribute aria-disabled is not supported by the role region. This role is implicit on the element section.
 1:1-1:37 The attribute aria-valuemax is not supported by the role generic.
 1:1-1:41 The attribute aria-sort is not supported by the role graphics-symbol.
 1:1-1:38 The attribute aria-errormessage is not supported by the role menu.

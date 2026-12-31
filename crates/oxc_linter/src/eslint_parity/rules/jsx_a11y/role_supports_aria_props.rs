@@ -6,8 +6,8 @@ use crate::{
     AstNode,
     context::LintContext,
     eslint_parity::utils::jsx_a11y::{
-        Attributes, Prop, Value, aria_property, attribute_name, element_type, implicit_role,
-        literal_prop_value, prop_value, role,
+        Attributes, NoOptions, Prop, Value, aria_property, attribute_name, element_type,
+        implicit_role, literal_prop_value, prop_value, role,
     },
     rule::Rule,
 };
@@ -38,6 +38,7 @@ declare_oxc_lint!(
     RoleSupportsAriaProps,
     jsx_a11y,
     correctness,
+    config = NoOptions,
     version = "1.100.0",
     short_description = "Enforce the ARIA attributes that a role supports.",
 );

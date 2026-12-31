@@ -3,9 +3,11 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 ---
 1:6-1:19 Elements with the ARIA role "slider" must have the following attributes defined: aria-valuenow
 1:6-1:21 Elements with the ARIA role "checkbox" must have the following attributes defined: aria-checked
+1:21-1:36 Elements with the ARIA role "checkbox" must have the following attributes defined: aria-checked
 1:6-1:19 Elements with the ARIA role "slider" must have the following attributes defined: aria-valuenow
 1:6-1:19 Elements with the ARIA role "slider" must have the following attributes defined: aria-valuenow
 1:6-1:21 Elements with the ARIA role "checkbox" must have the following attributes defined: aria-checked
+1:8-1:23 Elements with the ARIA role "checkbox" must have the following attributes defined: aria-checked
 1:6-1:21 Elements with the ARIA role "checkbox" must have the following attributes defined: aria-checked
 1:6-1:21 Elements with the ARIA role "checkbox" must have the following attributes defined: aria-checked
 1:6-1:22 Elements with the ARIA role "scrollbar" must have the following attributes defined: aria-controls,aria-valuenow
@@ -20,6 +22,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:7-1:22 Elements with the ARIA role "checkbox" must have the following attributes defined: aria-checked
 1:6-1:19 Elements with the ARIA role "slider" must have the following attributes defined: aria-valuenow
 1:6-1:22 Elements with the ARIA role "scrollbar" must have the following attributes defined: aria-controls,aria-valuenow
+1:22-1:37 Elements with the ARIA role "checkbox" must have the following attributes defined: aria-checked
 1:6-1:22 Elements with the ARIA role "scrollbar" must have the following attributes defined: aria-controls,aria-valuenow
 1:6-1:20 Elements with the ARIA role "heading" must have the following attributes defined: aria-level
 1:7-1:22 Elements with the ARIA role "checkbox" must have the following attributes defined: aria-checked

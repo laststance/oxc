@@ -5,7 +5,7 @@ use oxc_macros::declare_oxc_lint;
 use crate::{
     AstNode,
     context::LintContext,
-    eslint_parity::utils::jsx_a11y::{Attributes, Value, element_type, is_focusable},
+    eslint_parity::utils::jsx_a11y::{Attributes, NoOptions, Value, element_type, is_focusable},
     rule::Rule,
 };
 
@@ -35,6 +35,7 @@ declare_oxc_lint!(
     NoAriaHiddenOnFocusable,
     jsx_a11y,
     correctness,
+    config = NoOptions,
     version = "1.100.0",
     short_description = "Disallow `aria-hidden` on focusable elements.",
 );

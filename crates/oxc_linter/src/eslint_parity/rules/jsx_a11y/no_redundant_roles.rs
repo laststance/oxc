@@ -63,7 +63,8 @@ impl Rule for NoRedundantRoles {
         }
         let is_allowed = match self.0.0.get(&element_type) {
             Some(roles) => roles.iter().any(|role| role == explicit.name),
-            None => element_type == "nav" && explicit.name == "navigation",
+            // Only `navigation` is what `nav` implies
+            None => element_type == "nav",
         };
         if !is_allowed {
             ctx.diagnostic(

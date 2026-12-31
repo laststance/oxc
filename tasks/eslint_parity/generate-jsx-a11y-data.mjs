@@ -39,8 +39,8 @@ const tables = [];
 const table = (doc, name, type, rows) => tables.push(`/// ${doc}\npub const ${name}: &[${type}] = &[\n${rows.map((row) => `    ${row},`).join("\n")}\n];`);
 
 table("`aria`: the states and properties, in the order of `aria.keys()`.", "ARIA_PROPERTIES", "AriaProperty",
-  [...aria.entries()].map(([name, { type, values = [], allowUndefined = false }]) =>
-    `AriaProperty { name: ${text(name)}, kind: ${text(type)}, values: ${list(values, (value) => (typeof value === "boolean" ? `AriaValue::Bool(${value})` : `AriaValue::Text(${text(value)})`))}, allow_undefined: ${allowUndefined} }`));
+  [...aria.entries()].map(([name, { type, values = [] }]) =>
+    `AriaProperty { name: ${text(name)}, kind: ${text(type)}, values: ${list(values, (value) => (typeof value === "boolean" ? `AriaValue::Bool(${value})` : `AriaValue::Text(${text(value)})`))} }`));
 table("`dom`: the HTML elements sorted by name, and whether each is reserved, so that it takes no ARIA.", "DOM_ELEMENTS", "(&str, bool)",
   [...dom.entries()].sort(([a], [b]) => (a < b ? -1 : 1)).map(([name, { reserved = false }]) => `(${text(name)}, ${reserved})`));
 table("`roles`, sorted by name.", "ROLES", "Role",
@@ -77,7 +77,6 @@ pub struct AriaProperty {
     /// \`type\`, such as \`token\`.
     pub kind: &'static str,
     pub values: &'static [AriaValue],
-    pub allow_undefined: bool,
 }
 
 /// One of the permitted \`values\`.
