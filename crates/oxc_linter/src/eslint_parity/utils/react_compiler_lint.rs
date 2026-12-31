@@ -291,6 +291,16 @@ fn has_duplicate_declaration(ctx: &LintContext<'_>) -> bool {
     let is_typescript = is_typescript_file(ctx);
     let scopes = ctx.scope_manager();
     scopes.variables.iter().any(|variable| {
+        // `catch (a) { let a }`
+        if let Some(upper) = scopes.scopes[variable.scope].upper
+            && scopes.scopes[upper].kind == ScopeKind::Catch
+            && scopes.scopes[upper]
+                .variables
+                .iter()
+                .any(|&it| scopes.variables[it].name == variable.name)
+        {
+            return true;
+        }
         // Its parser for TypeScript lets no second function or `var` use the name of a function that
         // stands in a module or a block. In another function that is fine
         let has_unique_functions = is_typescript
