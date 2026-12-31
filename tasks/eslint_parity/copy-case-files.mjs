@@ -74,8 +74,10 @@ const PACKAGES = {
   },
 };
 
+const ODD_NEXT = "test/unit/eslint-plugin-next/with-odd-folders";
+
 /**
- * Files that replace one of the original's.
+ * Files that replace one of the original's, or that its tests lack.
  *
  * `no-unused-modules` needs a config file to exist, but does not use what it says. The original one
  * loads packages.
@@ -83,6 +85,19 @@ const PACKAGES = {
 const REPLACED = {
   "eslint-plugin-import": { "tests/files/.eslintrc.js": "module.exports = { root: true };\n" },
   "eslint-plugin-import-x": { "test/fixtures/.eslintrc.js": "module.exports = { root: true };\n" },
+  // Folder and file names that `no-html-link-for-pages` treats apart
+  "@next/eslint-plugin-next": {
+    [`${ODD_NEXT}/file.js`]: "",
+    [`${ODD_NEXT}/site/app/page.js`]: "",
+    [`${ODD_NEXT}/#sharp/pages/hash.js`]: "",
+    [`${ODD_NEXT}/.hidden/pages/secret.js`]: "",
+    [`${ODD_NEXT}/app/(..)photo/[id].js`]: "",
+    [`${ODD_NEXT}/app/(group)/grouped/[id].js`]: "",
+    [`${ODD_NEXT}/app/layout.js`]: "",
+    [`${ODD_NEXT}/app/page/list/[id].js`]: "",
+    [`${ODD_NEXT}/app/route.js`]: "",
+    [`${ODD_NEXT}/plain/app/layout.js`]: "",
+  },
 };
 
 /** Packages that the original links into `node_modules` from its own fixtures. */
@@ -100,7 +115,10 @@ for (const [name, { files }] of Object.entries(ORIGINALS)) {
   // Not every repository spells the license file the same way
   for (const file of readdirSync(clone).filter((entry) => /^(licen[sc]e|package\.json$)/i.test(entry))) cpSync(join(clone, file), join(folder, file));
   for (const file of ROOT_FILES[name] ?? []) cpSync(join(clone, file), join(folder, file));
-  for (const [file, text] of Object.entries(REPLACED[name] ?? {})) writeFileSync(join(folder, file), text);
+  for (const [file, text] of Object.entries(REPLACED[name] ?? {})) {
+    mkdirSync(dirname(join(folder, file)), { recursive: true });
+    writeFileSync(join(folder, file), text);
+  }
   for (const [module, contents] of Object.entries(PACKAGES[name] ?? {})) {
     const { "package.json": manifest = { main: "index.js" }, ...rest } = contents;
     for (const [file, text] of Object.entries({ "package.json": `${JSON.stringify({ name: module, version: "0.0.0", ...manifest }, null, 2)}\n`, ...rest })) {
