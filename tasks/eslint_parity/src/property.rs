@@ -405,7 +405,21 @@ impl Drop for Oracle {
     }
 }
 
-/// Compares two report lists the way `compare.mjs` does.
+/// The message with `...` in place of each type that is cut off.
+///
+/// TypeScript 6 and 7 cut a long type off at another place, so its text says nothing about the rule. `is_same` calls it.
+fn without_cut_types(message: &Value) -> Option<String> {
+    // In `(...a: b[]) => c`, a name or a type comes right behind the dots
+    let is_name = |next: char| next.is_alphanumeric() || matches!(next, '_' | '$' | '[' | '(');
+    let is_cut = |text: &str| text.split("...").skip(1).any(|rest| !rest.starts_with(is_name));
+    let parts = message.as_str()?.split('`').enumerate().map(|(index, part)| {
+        let is_type = index % 2 == 1;
+        if is_type && is_cut(part) { "..." } else { part }
+    });
+    Some(parts.collect::<Vec<_>>().join("`"))
+}
+
+/// Compares two report lists the way `compare.mjs` does, except for the text of a type that is cut off.
 fn is_same(expected: &Value, actual: &Value) -> bool {
     let (Some(expected), Some(actual)) = (expected.as_array(), actual.as_array()) else {
         return false;
@@ -416,7 +430,11 @@ fn is_same(expected: &Value, actual: &Value) -> bool {
                 .iter()
                 .all(|key| {
                     let has_no_end = key.starts_with("end") && want.get(key).is_none();
-                    has_no_end || want.get(key) == got.get(key)
+                    has_no_end
+                        || want.get(key) == got.get(key)
+                        || *key == "message"
+                            && without_cut_types(&want["message"])
+                                == without_cut_types(&got["message"])
                 })
         })
 }
