@@ -33,6 +33,8 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:12-1:13 A space is required before '}'.
 1:6-1:9 There should be no space after '{'.
 1:12-1:16 There should be no space before '}'.
+1:11-1:12 A space is required after '{'.
+1:25-1:26 A space is required before '}'.
 1:6-1:7 There should be no space after '{'.
 1:11-1:12 There should be no space before '}'.
 1:13-1:14 A space is required before '}'.
@@ -40,6 +42,8 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 2:25-2:26 There should be no space before '}'.
 1:18-1:19 A space is required before '}'.
 1:22-1:23 A space is required after '{'.
+1:8-1:9 A space is required after '{'.
+1:11-1:12 A space is required before '}'.
 1:6-1:8 There should be no space after '{'.
 1:11-1:13 There should be no space before '}'.
 1:60-1:61 There should be no space before '}'.

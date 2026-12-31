@@ -25,6 +25,7 @@ use oxc_syntax::{
 use super::{
     js_text, jsx_a11y_data as data,
     minimatch::{GlobOptions, Minimatch},
+    react::compare_utf16,
 };
 use crate::{AstNode, context::LintContext};
 
@@ -737,7 +738,7 @@ fn binary_value(operator: BinaryOperator, left: &Value, right: &Value) -> Value 
     let integers = || (to_int32(left.number()), to_int32(right.number()));
     // `None` if either side is `NaN`
     let order = || match (left.primitive(), right.primitive()) {
-        (Value::String(a), Value::String(b)) => Some(a.encode_utf16().cmp(b.encode_utf16())),
+        (Value::String(a), Value::String(b)) => Some(compare_utf16(&a, &b)),
         (a, b) => a.number().partial_cmp(&b.number()),
     };
     let number = Value::Number;

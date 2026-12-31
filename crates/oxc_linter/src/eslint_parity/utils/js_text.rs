@@ -3,6 +3,8 @@
 //! A JavaScript string is a list of UTF-16 units, so it can hold half an emoji. In the text of
 //! this module, one of the 2048 characters from U+10F000 on stands for such a half.
 
+use cow_utils::CowUtils;
+
 use std::borrow::Cow;
 
 use oxc_ast::{
@@ -93,7 +95,7 @@ pub fn decode_jsx(raw: &str, is_child: bool, is_typescript: bool) -> Cow<'_, str
     if !has_break && !raw.contains('&') {
         return Cow::Borrowed(raw);
     }
-    let raw = if has_break { Cow::Owned(raw.replace("\r\n", "\n")) } else { Cow::Borrowed(raw) };
+    let raw = if has_break { raw.cow_replace("\r\n", "\n") } else { Cow::Borrowed(raw) };
     let mut decoded = Vec::with_capacity(raw.len());
     let mut rest = raw.as_ref();
     while let Some(at) = rest.find('&') {

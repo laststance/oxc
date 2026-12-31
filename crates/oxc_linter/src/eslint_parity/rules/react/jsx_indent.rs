@@ -20,7 +20,7 @@ use crate::{
         SourceCode,
         source_code::is_whitespace,
         utils::{
-            eslint_spacing::is_punctuator,
+            eslint_tokens::is_punctuator,
             js_text::jsx_child_text,
             react_jsx::{is_node_first_in_line, line_start, token_before_in_line},
         },
@@ -201,7 +201,7 @@ impl<'a> Checker<'_, 'a> {
                 let mut token = token;
                 loop {
                     token = source_code.token_before(token.start())?;
-                    if !is_punctuator(token) || token.kind() == Kind::Slash {
+                    if !is_punctuator(token.kind()) || token.kind() == Kind::Slash {
                         break;
                     }
                 }

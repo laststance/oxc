@@ -1,0 +1,66 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+9:3-11:4 The switch statement is exhaustive, so the default case is unnecessary.
+3:9-3:14 Switch is not exhaustive. Cases not matched: "a" | "B" | "c" | null | undefined
+3:9-3:14 Switch is not exhaustive. Cases not matched: default
+14:9-14:12 Switch is not exhaustive. Cases not matched: "Friday" | "Saturday" | "Sunday" | "Thursday" | "Tuesday" | "Wednesday"
+8:11-8:16 Switch is not exhaustive. Cases not matched: Enum.B
+3:9-3:14 Switch is not exhaustive. Cases not matched: false | true
+3:9-3:14 Switch is not exhaustive. Cases not matched: default
+3:9-3:14 Switch is not exhaustive. Cases not matched: "1" | 1 | null | undefined
+3:9-3:14 Switch is not exhaustive. Cases not matched: default
+4:9-4:16 Switch is not exhaustive. Cases not matched: "b" | "c"
+3:9-3:14 Switch is not exhaustive. Cases not matched: 1 | 10 | 100 | 2 | 20
+13:3-15:4 The switch statement is exhaustive, so the default case is unnecessary.
+3:9-3:14 Switch is not exhaustive. Cases not matched: "2"
+3:9-3:14 Switch is not exhaustive. Cases not matched: default
+3:9-3:14 Switch is not exhaustive. Cases not matched: default
+10:9-10:15 Switch is not exhaustive. Cases not matched: MyEnum.Bar | MyEnum.Baz
+4:9-4:16 Switch is not exhaustive. Cases not matched: "b" | "c"
+3:9-3:14 Switch is not exhaustive. Cases not matched: 1
+12:3-14:4 The switch statement is exhaustive, so the default case is unnecessary.
+8:11-8:14 Switch is not exhaustive. Cases not matched: (typeof Enum)["9test"] | Enum.test
+9:3-11:4 The switch statement is exhaustive, so the default case is unnecessary.
+5:11-5:21 Switch is not exhaustive. Cases not matched: "B"
+4:9-4:12 Switch is not exhaustive. Cases not matched: A.B.D
+16:3-18:4 The switch statement is exhaustive, so the default case is unnecessary.
+3:9-3:14 Switch is not exhaustive. Cases not matched: "literal"
+5:9-5:14 Switch is not exhaustive. Cases not matched: typeof zebra | typeof apple
+11:9-11:14 Switch is not exhaustive. Cases not matched: Apple.aLast | Apple.same | Zebra.same | Zebra.zLast
+9:11-9:16 Switch is not exhaustive. Cases not matched: typeof b | typeof c
+4:9-4:16 Switch is not exhaustive. Cases not matched: "b"
+16:3-18:4 The switch statement is exhaustive, so the default case is unnecessary.
+8:9-8:14 Switch is not exhaustive. Cases not matched: Status.Active | Status.Done | Status.Pending
+3:9-3:14 Switch is not exhaustive. Cases not matched: default
+4:9-4:16 Switch is not exhaustive. Cases not matched: "b"
+5:11-5:16 Switch is not exhaustive. Cases not matched: 1 | 2
+4:9-4:16 Switch is not exhaustive. Cases not matched: "b"
+13:9-13:12 Switch is not exhaustive. Cases not matched: "Friday" | "Monday" | "Saturday" | "Sunday" | "Thursday" | "Tuesday" | "Wednesday"
+3:9-3:14 Switch is not exhaustive. Cases not matched: false | true
+8:11-8:16 Switch is not exhaustive. Cases not matched: "b" | "c"
+3:9-3:14 Switch is not exhaustive. Cases not matched: -2n | 10n | 1n
+5:11-5:16 Switch is not exhaustive. Cases not matched: 2
+4:9-4:14 Switch is not exhaustive. Cases not matched: default
+9:3-11:4 The switch statement is exhaustive, so the default case is unnecessary.
+3:9-3:14 Switch is not exhaustive. Cases not matched: "2"
+4:9-4:16 Switch is not exhaustive. Cases not matched: "b" | "c"
+9:11-9:16 Switch is not exhaustive. Cases not matched: 1 | true
+3:11-3:15 Switch is not exhaustive. Cases not matched: undefined
+7:9-7:14 Switch is not exhaustive. Cases not matched: "x" | 10 | 2n | Enum.a | Enum.b | null | true | undefined
+3:9-3:14 Switch is not exhaustive. Cases not matched: "literal"
+8:11-8:14 Switch is not exhaustive. Cases not matched: (typeof Enum)[""] | Enum.test
+3:9-3:14 Switch is not exhaustive. Cases not matched: false | true
+3:9-3:14 Switch is not exhaustive. Cases not matched: default
+5:9-5:14 Switch is not exhaustive. Cases not matched: typeof a | typeof b
+9:9-9:12 Switch is not exhaustive. Cases not matched: A.B.D
+3:9-3:14 Switch is not exhaustive. Cases not matched: 1 | true
+7:9-7:14 Switch is not exhaustive. Cases not matched: Enum.apple | Enum.zebra
+8:11-8:14 Switch is not exhaustive. Cases not matched: (typeof Enum)["test-test"] | Enum.test
+8:3-8:16 The switch statement is exhaustive, so the default case is unnecessary.
+9:17-9:18 Switch is not exhaustive. Cases not matched: (typeof Enum)["'a' `b` \"c\""] | Enum.a
+3:9-3:14 Switch is not exhaustive. Cases not matched: default
+4:9-4:14 Switch is not exhaustive. Cases not matched: default
+4:9-4:14 Switch is not exhaustive. Cases not matched: default
+7:9-7:14 Switch is not exhaustive. Cases not matched: Aaa.Bar
+7:9-7:14 Switch is not exhaustive. Cases not matched: default

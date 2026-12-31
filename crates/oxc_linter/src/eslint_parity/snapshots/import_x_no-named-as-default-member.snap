@@ -1,0 +1,17 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+1:43-1:50 Caution: `bar` also has a named export `foo`. Check if you meant to write `import {foo} from './bar'` instead.
+1:43-1:50 Caution: `bar` also has a named export `foo`. Check if you meant to write `import {foo} from './bar'` instead.
+1:33-1:36 Caution: `bar` also has a named export `foo`. Check if you meant to write `import {foo} from './bar'` instead.
+1:38-1:45 Caution: `bar` also has a named export `foo`. Check if you meant to write `import {foo} from './bar'` instead.
+2:17-2:39 Parse errors in imported module './inline-type-export': Unexpected token T (3:15)
+2:17-2:39 Parse errors in imported module './inline-type-export': Unexpected token T (3:15)
+1:66-1:73 Caution: `bar` also has a named export `foo`. Check if you meant to write `import {foo} from './export-default-string-and-named'` instead.
+1:234-1:241 Caution: `bar` also has a named export `foo`. Check if you meant to write `import {foo} from './bar'` instead.
+1:261-1:264 Caution: `bar` also has a named export `foo`. Check if you meant to write `import {foo} from './bar'` instead.
+1:340-1:345 Caution: `e` also has a named export `foo`. Check if you meant to write `import {foo} from './export-default-string-and-named'` instead.
+1:74-1:81 Caution: `bar` also has a named export `foo`. Check if you meant to write `import {foo} from './bar'` instead.
+1:33-1:36 Caution: `bar` also has a named export `foo`. Check if you meant to write `import {foo} from './bar'` instead.
+1:62-1:69 Caution: `foo` also has a named export `Bar`. Check if you meant to write `import {Bar} from './typescript-default-named-type'` instead.
+1:26-1:33 Caution: `bar` also has a named export `foo`. Check if you meant to write `import {foo} from './bar'` instead.

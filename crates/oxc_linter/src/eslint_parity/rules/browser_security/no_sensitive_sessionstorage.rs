@@ -11,11 +11,11 @@ use crate::{
     AstNode,
     context::{ContextHost, LintContext},
     eslint_parity::utils::{
-        browser_security_b::{
-            BEARER_CREDENTIAL_TERMS, Member, MemberKey, NON_BEARER_SECRET_TERMS, is_test_file,
-            names_secret,
+        browser_security::{Member, MemberKey, is_test_file},
+        browser_security_sensitive::{
+            BEARER_CREDENTIAL_TERMS, NON_BEARER_SECRET_TERMS, names_secret,
         },
-        browser_security_b_storage::{is_provable_jwt, key_text, storage_area},
+        browser_security_storage::{is_provable_jwt, key_text, storage_area},
     },
     rule::{DefaultRuleConfig, Rule},
 };
@@ -95,16 +95,15 @@ impl Rule for NoSensitiveSessionstorage {
     }
 
     fn should_run(&self, ctx: &ContextHost) -> bool {
-        !(self.0.allow_in_tests && is_test_file(ctx.file_path()))
+        !(self.0.allow_in_tests && is_test_file(ctx.file_path(), ctx.cwd()))
     }
 
     fn run<'a>(&self, node: &AstNode<'a>, ctx: &LintContext<'a>) {
-        let semantic = ctx.semantic();
         match node.kind() {
             AstKind::CallExpression(call) => {
                 let Some(callee) = Member::of(&call.callee) else { return };
-                if callee.member_name(Some(semantic)).is_none_or(|name| name != "setItem")
-                    || storage_area(callee.object, semantic, &SESSION_STORAGE).is_none()
+                if callee.member_name(Some(ctx)).is_none_or(|name| name != "setItem")
+                    || storage_area(callee.object, ctx, &SESSION_STORAGE).is_none()
                 {
                     return;
                 }
@@ -113,26 +112,25 @@ impl Rule for NoSensitiveSessionstorage {
                     .arguments
                     .first()
                     .and_then(Argument::as_expression)
-                    .and_then(|key| key_text(key, semantic, true))
+                    .and_then(|key| key_text(key, ctx, true))
                 else {
                     return;
                 };
-                let is_jwt = value
-                    .as_expression()
-                    .is_some_and(|value| is_provable_jwt(value, semantic, true));
+                let is_jwt =
+                    value.as_expression().is_some_and(|value| is_provable_jwt(value, ctx, true));
                 self.check(&key, is_jwt, call.span, ctx);
             }
             AstKind::AssignmentExpression(assignment) => {
                 let Some(target) = Member::of_target(&assignment.left) else { return };
-                if storage_area(target.object, semantic, &SESSION_STORAGE).is_none() {
+                if storage_area(target.object, ctx, &SESSION_STORAGE).is_none() {
                     return;
                 }
                 let key = match target.key {
-                    MemberKey::Computed(property) => key_text(property, semantic, true),
+                    MemberKey::Computed(property) => key_text(property, ctx, true),
                     _ => target.member_name(None),
                 };
                 let Some(key) = key else { return };
-                let is_jwt = is_provable_jwt(&assignment.right, semantic, true);
+                let is_jwt = is_provable_jwt(&assignment.right, ctx, true);
                 self.check(&key, is_jwt, assignment.span, ctx);
             }
             _ => {}

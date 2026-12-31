@@ -100,6 +100,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 3:38-3:73 Potential leaked value that might cause unintentionally rendered values or rendering crashes
 3:38-3:81 Potential leaked value that might cause unintentionally rendered values or rendering crashes
 3:24-3:66 Potential leaked value that might cause unintentionally rendered values or rendering crashes
+1:23-1:33 Potential leaked value that might cause unintentionally rendered values or rendering crashes
 3:24-3:84 Potential leaked value that might cause unintentionally rendered values or rendering crashes
 4:33-4:59 Potential leaked value that might cause unintentionally rendered values or rendering crashes
 3:24-3:38 Potential leaked value that might cause unintentionally rendered values or rendering crashes

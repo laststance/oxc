@@ -1,0 +1,64 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+1:47-1:67 Multiple CommonJS exports; consolidate all exports into a single assignment to `module.exports`
+1:69-1:91 Multiple CommonJS exports; consolidate all exports into a single assignment to `module.exports`
+1:1-1:32 Multiple named export declarations; consolidate all named exports into a single export declaration
+1:33-1:54 Multiple named export declarations; consolidate all named exports into a single export declaration
+2:9-2:40 Multiple CommonJS exports; consolidate all exports into a single assignment to `module.exports`
+3:9-3:38 Multiple CommonJS exports; consolidate all exports into a single assignment to `module.exports`
+1:24-1:58 Multiple named export declarations; consolidate all named exports into a single export declaration
+1:59-1:88 Multiple named export declarations; consolidate all named exports into a single export declaration
+2:9-2:28 Multiple CommonJS exports; consolidate all exports into a single assignment to `module.exports`
+3:9-3:35 Multiple CommonJS exports; consolidate all exports into a single assignment to `module.exports`
+4:9-4:38 Multiple CommonJS exports; consolidate all exports into a single assignment to `module.exports`
+2:9-2:45 Multiple named export declarations; consolidate all named exports into a single export declaration
+3:9-3:45 Multiple named export declarations; consolidate all named exports into a single export declaration
+2:9-2:48 Multiple named export declarations; consolidate all named exports into a single export declaration
+3:9-3:48 Multiple named export declarations; consolidate all named exports into a single export declaration
+1:1-1:20 Multiple named export declarations; consolidate all named exports into a single export declaration
+1:21-1:34 Multiple named export declarations; consolidate all named exports into a single export declaration
+1:35-1:57 Multiple named export declarations; consolidate all named exports into a single export declaration
+1:58-1:80 Multiple named export declarations; consolidate all named exports into a single export declaration
+2:9-2:28 Multiple CommonJS exports; consolidate all exports into a single assignment to `module.exports`
+3:9-3:38 Multiple CommonJS exports; consolidate all exports into a single assignment to `module.exports`
+1:1-1:19 Multiple named export declarations; consolidate all named exports into a single export declaration
+1:20-1:41 Multiple named export declarations; consolidate all named exports into a single export declaration
+1:43-1:59 Multiple named export declarations; consolidate all named exports into a single export declaration
+1:61-1:87 Multiple named export declarations; consolidate all named exports into a single export declaration
+1:88-1:114 Multiple named export declarations; consolidate all named exports into a single export declaration
+2:9-2:35 Multiple CommonJS exports; consolidate all exports into a single assignment to `module.exports`
+3:9-3:38 Multiple CommonJS exports; consolidate all exports into a single assignment to `module.exports`
+2:9-2:38 Multiple CommonJS exports; consolidate all exports into a single assignment to `module.exports`
+3:9-3:39 Multiple CommonJS exports; consolidate all exports into a single assignment to `module.exports`
+2:9-2:34 Multiple CommonJS exports; consolidate all exports into a single assignment to `module.exports`
+3:9-3:28 Multiple CommonJS exports; consolidate all exports into a single assignment to `module.exports`
+4:9-4:31 Multiple CommonJS exports; consolidate all exports into a single assignment to `module.exports`
+2:11-2:35 Multiple named export declarations; consolidate all named exports into a single export declaration
+3:11-5:12 Multiple named export declarations; consolidate all named exports into a single export declaration
+1:1-1:19 Multiple CommonJS exports; consolidate all exports into a single assignment to `module.exports`
+1:21-1:41 Multiple CommonJS exports; consolidate all exports into a single assignment to `module.exports`
+1:67-1:80 Multiple CommonJS exports; consolidate all exports into a single assignment to `module.exports`
+1:82-1:98 Multiple CommonJS exports; consolidate all exports into a single assignment to `module.exports`
+1:100-1:114 Multiple CommonJS exports; consolidate all exports into a single assignment to `module.exports`
+9:9-9:35 Multiple named export declarations; consolidate all named exports into a single export declaration
+10:9-10:36 Multiple named export declarations; consolidate all named exports into a single export declaration
+2:9-2:33 Multiple named export declarations; consolidate all named exports into a single export declaration
+3:9-3:36 Multiple named export declarations; consolidate all named exports into a single export declaration
+1:19-1:33 Multiple CommonJS exports; consolidate all exports into a single assignment to `module.exports`
+1:35-1:56 Multiple CommonJS exports; consolidate all exports into a single assignment to `module.exports`
+1:58-1:81 Multiple CommonJS exports; consolidate all exports into a single assignment to `module.exports`
+1:83-1:102 Multiple CommonJS exports; consolidate all exports into a single assignment to `module.exports`
+2:9-2:38 Multiple CommonJS exports; consolidate all exports into a single assignment to `module.exports`
+3:9-3:39 Multiple CommonJS exports; consolidate all exports into a single assignment to `module.exports`
+4:9-4:38 Multiple CommonJS exports; consolidate all exports into a single assignment to `module.exports`
+2:9-2:48 Multiple CommonJS exports; consolidate all exports into a single assignment to `module.exports`
+3:9-3:39 Multiple CommonJS exports; consolidate all exports into a single assignment to `module.exports`
+2:9-2:34 Multiple CommonJS exports; consolidate all exports into a single assignment to `module.exports`
+3:9-3:39 Multiple CommonJS exports; consolidate all exports into a single assignment to `module.exports`
+2:9-2:28 Multiple CommonJS exports; consolidate all exports into a single assignment to `module.exports`
+3:9-3:35 Multiple CommonJS exports; consolidate all exports into a single assignment to `module.exports`
+1:23-1:45 Multiple CommonJS exports; consolidate all exports into a single assignment to `module.exports`
+1:47-1:66 Multiple CommonJS exports; consolidate all exports into a single assignment to `module.exports`
+1:21-1:46 Multiple CommonJS exports; consolidate all exports into a single assignment to `module.exports`
+1:33-1:46 Multiple CommonJS exports; consolidate all exports into a single assignment to `module.exports`

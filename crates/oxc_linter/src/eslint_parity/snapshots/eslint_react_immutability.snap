@@ -96,6 +96,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 4:5-4:30 This modifies 'cache'.
 6:20-6:22 This function may (indirectly) reassign or modify 'cache' after render, which can cause inconsistent behavior on subsequent renders. Consider using state instead.
 6:29-6:31 This function may (indirectly) reassign or modify 'cache' after render, which can cause inconsistent behavior on subsequent renders. Consider using state instead.
+3:5-3:21 Do not mutate 'item' directly. It is an element of 'items' and must be treated as immutable.
 2:3-2:18 Do not mutate 'props' directly. It is a prop of this component and must be treated as immutable.
 4:5-4:30 This modifies 'cache'.
 6:13-6:15 This function may (indirectly) reassign or modify 'cache' after render, which can cause inconsistent behavior on subsequent renders. Consider using state instead.

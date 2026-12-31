@@ -18,8 +18,9 @@ use oxc_syntax::operator::{BinaryOperator, UnaryOperator};
 use crate::{
     context::LintContext,
     eslint_parity::utils::{
-        browser_security_b::{Member, identifier_name},
-        browser_security_b_navigation::{Seen, is_attacker_steerable_url},
+        browser_security::Member,
+        browser_security_navigation::{Seen, is_attacker_steerable_url},
+        estree_nodes::identifier_name,
         js_text::{js_text, js_trim},
     },
     rule::{DefaultRuleConfig, Rule},
@@ -320,7 +321,7 @@ impl NoIncompleteUrlSanitization {
             let name = name.cow_to_lowercase();
             self.0.url_name_words.iter().any(|word| name.contains(&*word.cow_to_lowercase()))
         });
-        named || is_attacker_steerable_url(receiver, ctx.semantic(), &mut Seen::default())
+        named || is_attacker_steerable_url(receiver, ctx, &mut Seen::default())
     }
 
     /// `url.includes("trusted.com")` or `url.indexOf("trusted.com") !== -1` as a decision.

@@ -15,11 +15,13 @@ use oxc_syntax::node::NodeId;
 use crate::{
     context::LintContext,
     eslint_parity::utils::{
-        browser_security_a::{
-            Member, MemberKey, declared_variable, element_at, es_parent, fold_to_array, identifier,
-            is_test_file, object_key_name, resolve_initializer, static_string,
+        browser_security::{
+            Member, MemberKey, es_parent, identifier, is_test_file, key_name, static_string,
         },
+        browser_security_scope::{element_at, fold_to_array, resolve_initializer},
         js_text::{js_text, js_trim},
+        scope_manager::DefinitionKind,
+        variables::{parameter_position, references, variable_of},
     },
     rule::{DefaultRuleConfig, Rule},
 };
@@ -88,7 +90,7 @@ impl Rule for NoMissingSecurityHeaders {
     }
 
     fn run_once(&self, ctx: &LintContext<'_>) {
-        if self.0.ignore_in_tests && is_test_file(ctx) {
+        if self.0.ignore_in_tests && is_test_file(ctx.file_path(), ctx.cwd()) {
             return;
         }
         // One report for each function, at its first header
@@ -238,11 +240,11 @@ fn written_string<'a>(
     seen.push(expression.node_id());
     match expression {
         Expression::StringLiteral(literal) => Some(js_text(literal.value).into_owned()),
-        Expression::Identifier(name) => written_string(ctx, resolve_initializer(ctx, name)?, seen),
+        Expression::Identifier(name) => written_string(ctx, resolve_initializer(name, ctx)?, seen),
         _ => {
             let member = Member::of(expression)?;
             let MemberKey::Computed(index) = member.key else { return None };
-            let element = element_at(fold_to_array(ctx, member.object, seen)?, index)?;
+            let element = element_at(fold_to_array(member.object, seen, ctx)?, index)?;
             written_string(ctx, element, seen)
         }
     }
@@ -251,63 +253,26 @@ fn written_string<'a>(
 /// The strings that the callers of a function pass for the parameter that names the header.
 /// Empty as soon as one caller cannot be read.
 fn parameter_literals<'a>(ctx: &LintContext<'a>, argument: &'a Expression<'a>) -> Vec<String> {
-    let Some(name) = identifier(argument) else { return Vec::new() };
-    let scoping = ctx.scoping();
-    let Some(symbol) = scoping.get_reference(name.reference_id()).symbol_id() else {
-        return Vec::new();
-    };
-    let declaration = ctx.nodes().get_node(scoping.symbol_declaration(symbol));
-    let AstKind::FormalParameter(parameter) = declaration.kind() else { return Vec::new() };
-    let list = ctx.nodes().parent_node(declaration.id());
-    let AstKind::FormalParameters(parameters) = list.kind() else { return Vec::new() };
-    let function = ctx.nodes().parent_node(list.id());
-
-    // ESTree has `this` as a parameter, and only a plain name has a position to look up
-    let is_plain = parameter.initializer.is_none()
-        && parameter.accessibility.is_none()
-        && !parameter.readonly
-        && !parameter.r#override
-        && matches!(parameter.pattern, BindingPattern::BindingIdentifier(_));
-    let this = matches!(function.kind(), AstKind::Function(it) if it.this_param.is_some());
-    let position = parameters
-        .items
-        .iter()
-        .position(|item| item.node_id() == declaration.id())
-        .filter(|_| is_plain)
-        .map(|index| index + usize::from(this));
-
+    let scopes = ctx.scope_manager();
+    let parameter =
+        identifier(argument).and_then(|name| variable_of(name, ctx)).filter(|variable| {
+            variable.defs.first().is_some_and(|it| it.kind == DefinitionKind::Parameter)
+        });
+    let Some(parameter) = parameter else { return Vec::new() };
+    let function = parameter.defs[0].node;
+    let position = parameter_position(parameter, false, ctx).map(|(_, position)| position);
     // The variables that the function, or the declarator holding it, declares
-    let mut declared: SmallVec<_, 4> = SmallVec::new();
-    let owner = es_parent(ctx, function.id());
-    if let AstKind::VariableDeclarator(declarator) = owner.kind() {
-        let identifiers = declarator.id.get_binding_identifiers();
-        declared.extend(identifiers.into_iter().map(|id| declared_variable(ctx, owner.id(), id)));
-    } else {
-        let list = match function.kind() {
-            AstKind::Function(it) => {
-                declared.extend(it.id.iter().map(|id| declared_variable(ctx, function.id(), id)));
-                &it.params
-            }
-            AstKind::ArrowFunctionExpression(it) => &it.params,
-            _ => return Vec::new(),
-        };
-        let patterns = list
-            .items
-            .iter()
-            .map(|item| &item.pattern)
-            .chain(list.rest.iter().map(|rest| &rest.rest.argument));
-        for pattern in patterns {
-            let identifiers = pattern.get_binding_identifiers();
-            declared.extend(
-                identifiers.into_iter().map(|id| declared_variable(ctx, list.node_id(), id)),
-            );
-        }
-    }
+    let holder = es_parent(function, ctx);
+    let owner = match holder.kind() {
+        AstKind::VariableDeclarator(_) => holder.id(),
+        _ => function,
+    };
 
     let mut names: Vec<String> = Vec::new();
-    for variable in declared {
-        for node_id in variable.reference_nodes(ctx) {
-            let arguments = match es_parent(ctx, node_id).kind() {
+    for variable in scopes.declared_variables(owner) {
+        for reference in references(&scopes.variables[*variable], ctx) {
+            let node_id = reference.identifier.node;
+            let arguments = match es_parent(node_id, ctx).kind() {
                 AstKind::CallExpression(call)
                     if call.callee.without_parentheses().node_id() == node_id =>
                 {
@@ -489,19 +454,18 @@ fn object_header_names<'a>(object: &'a ObjectExpression<'a>) -> Option<HeaderBlo
     Some(block)
 }
 
-/// The value of the property that has this key.
-fn property_value<'a>(
+/// The property of an object that has this key.
+fn find_property<'a>(
     object: &'a ObjectExpression<'a>,
     key: &str,
-) -> Option<Option<&'a Expression<'a>>> {
-    object.properties.iter().find_map(|property| match property {
-        ObjectPropertyKind::ObjectProperty(property) => object_key_name(&property.key)
-            .is_some_and(|name| name == key)
-            .then_some(Some(&property.value)),
-        ObjectPropertyKind::MethodProperty(property) => {
-            object_key_name(&property.key).is_some_and(|name| name == key).then_some(None)
-        }
-        ObjectPropertyKind::SpreadProperty(_) => None,
+) -> Option<&'a ObjectPropertyKind<'a>> {
+    object.properties.iter().find(|property| {
+        let name = match property {
+            ObjectPropertyKind::ObjectProperty(property) => key_name(&property.key),
+            ObjectPropertyKind::MethodProperty(property) => key_name(&property.key),
+            ObjectPropertyKind::SpreadProperty(_) => None,
+        };
+        name.is_some_and(|name| name == key)
     })
 }
 
@@ -511,7 +475,7 @@ fn declared_headers<'a>(
     node_id: NodeId,
     property: &'a ObjectProperty<'a>,
 ) -> Option<HeaderBlock<'a>> {
-    if object_key_name(&property.key)? != "headers" {
+    if key_name(&property.key)? != "headers" {
         return None;
     }
     match property.value.without_parentheses() {
@@ -525,12 +489,15 @@ fn declared_headers<'a>(
                 };
                 for field in &entry.properties {
                     let ObjectPropertyKind::ObjectProperty(field) = field else { continue };
-                    if object_key_name(&field.key).is_none_or(|name| name != "key") {
+                    if key_name(&field.key).is_none_or(|name| name != "key") {
                         continue;
                     }
                     let Some(name) = static_string(&field.value) else { continue };
                     if name.cow_to_lowercase() == "content-type" {
-                        block.content_type = property_value(entry, "value").flatten();
+                        block.content_type = match find_property(entry, "value") {
+                            Some(ObjectPropertyKind::ObjectProperty(value)) => Some(&value.value),
+                            _ => None,
+                        };
                     }
                     block.names.push(name);
                 }
@@ -538,7 +505,7 @@ fn declared_headers<'a>(
             Some(block)
         }
         Expression::ObjectExpression(headers) => {
-            let parent = es_parent(ctx, node_id);
+            let parent = es_parent(node_id, ctx);
             let AstKind::ObjectExpression(init) = parent.kind() else { return None };
             is_response_init(ctx, parent.id(), init).then(|| object_header_names(headers))?
         }
@@ -552,10 +519,10 @@ fn is_response_init<'a>(
     node_id: NodeId,
     init: &'a ObjectExpression<'a>,
 ) -> bool {
-    if property_value(init, "status").is_some() || property_value(init, "statusText").is_some() {
+    if find_property(init, "status").is_some() || find_property(init, "statusText").is_some() {
         return true;
     }
-    let callee = match es_parent(ctx, node_id).kind() {
+    let callee = match es_parent(node_id, ctx).kind() {
         AstKind::NewExpression(new) => &new.callee,
         AstKind::CallExpression(call) => &call.callee,
         _ => return false,

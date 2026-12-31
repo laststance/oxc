@@ -1,0 +1,447 @@
+//! Runs the React Compiler the way `eslint-plugin-react-hooks` does.
+//!
+//! The plugin has one rule per category of compiler errors, and all of them share one run. The crate
+//! `oxc_react_compiler` finds the errors, `react_compiler_version.rs` adapts them to the version of the
+//! compiler in the plugin, and `react_compiler_printer.rs` writes them like the plugin. Names follow
+//! `src/shared/RunReactCompiler.ts` and `ReactCompiler.ts` there.
+
+use std::{borrow::Cow, rc::Rc};
+
+use cow_utils::CowUtils;
+use schemars::JsonSchema;
+use serde::Deserialize;
+use serde_json::{Map, Value};
+
+use oxc_allocator::Allocator;
+use oxc_ast::{
+    AstKind, AstType,
+    ast::{
+        BindingPattern, Declaration, ExportDefaultDeclarationKind, Expression, Function, Statement,
+    },
+};
+use oxc_diagnostics::OxcDiagnostic;
+use oxc_parser::{ParseOptions, Source};
+use oxc_react_compiler::{
+    CompilerOutputMode, CompilerTarget, DynamicGatingConfig, EnvironmentConfig, ErrorCategory,
+    ExhaustiveEffectDepsMode, GatingConfig, LintDiagnostic, PluginOptions,
+};
+use oxc_semantic::SemanticBuilder;
+use oxc_span::Span;
+
+use crate::{
+    context::LintContext,
+    eslint_parity::utils::{
+        react_compiler_printer::Printer,
+        react_compiler_version::{adapted_text, restore},
+        scope_manager::{Definition, DefinitionKind, ScopeKind},
+    },
+};
+
+/// One error of the compiler, as the original reports it.
+#[derive(Debug, Clone)]
+pub struct CompilerReport {
+    pub category: ErrorCategory,
+    pub message: String,
+    pub span: Span,
+    pub suggestion: Option<Suggestion>,
+}
+
+/// Title of a suggestion, and the code that it puts in place of a range.
+pub type Suggestion = (&'static str, Span, String);
+
+/// Runs of the compiler over one file, by the options they ran with.
+///
+/// `FileCache` holds it. All rules of a config mostly have the same options, and then share one run.
+pub type CompilerRuns = Vec<(CompilerOptions, Rc<[CompilerReport]>)>;
+
+/// Options of the React Compiler and its `environment`, as the config of a rule gives them.
+///
+/// The original takes any object. Unknown names have no effect.
+#[derive(Debug, Default, Clone, PartialEq, Eq, Deserialize, JsonSchema)]
+pub struct CompilerOptions(Box<Map<String, Value>>);
+
+/// Reports the errors of one category.
+///
+/// Every rule about the React Compiler calls it once per file.
+///
+/// @param `options` - The options that the config gives the rule, or an empty object.
+pub fn check(ctx: &LintContext<'_>, category: ErrorCategory, options: &CompilerOptions) {
+    for report in ctx.compiler_reports(options).iter().filter(|it| it.category == category) {
+        let diagnostic = OxcDiagnostic::warn(report.message.clone()).with_label(report.span);
+        match &report.suggestion {
+            Some((title, span, text)) => ctx.diagnostic_with_suggestion(diagnostic, |fixer| {
+                fixer.replace(*span, text.clone()).with_message(*title)
+            }),
+            None => ctx.diagnostic(diagnostic),
+        }
+    }
+}
+
+/// `runReactCompiler`: compiles the file and keeps the errors.
+pub fn run(ctx: &LintContext<'_>, options: &CompilerOptions) -> Rc<[CompilerReport]> {
+    let program = ctx.nodes().program();
+    if !program.body.iter().any(may_be_react_code) {
+        return Rc::new([]);
+    }
+    let text = adapted_text(ctx);
+    let found = if matches!(text, Cow::Owned(_))
+        || ctx.nodes().contains(AstType::ParenthesizedExpression)
+    {
+        lint_text(&text, ctx, options)
+    } else {
+        let options = compiler_options(options);
+        oxc_react_compiler::lint(program, ctx.semantic(), ctx.allocator(), options).diagnostics
+    };
+    if is_refused_by_babel(ctx) {
+        return Rc::new([]);
+    }
+    let printer = Printer::new(ctx);
+    restore(ctx, options, found).iter().filter_map(|found| printer.print(found)).collect()
+}
+
+/// Compiles a text without nodes for parentheses, which the parsers of the original do not have
+/// either. The compiler handles some of them as unknown syntax.
+pub fn lint_text(
+    text: &str,
+    ctx: &LintContext<'_>,
+    options: &CompilerOptions,
+) -> Vec<LintDiagnostic> {
+    let allocator = Allocator::default();
+    let parsed = Source::from_str(text, *ctx.source_type(), &allocator)
+        .parse_with_options(ParseOptions { preserve_parens: false, ..ParseOptions::default() });
+    let semantic = SemanticBuilder::new_linter().build(&parsed.program).semantic;
+    oxc_react_compiler::lint(&parsed.program, &semantic, &allocator, compiler_options(options))
+        .diagnostics
+}
+
+/// Whether Babel refuses the file. The original then compiles nothing and reports nothing.
+fn is_refused_by_babel(ctx: &LintContext<'_>) -> bool {
+    let has_wrong_syntax = is_typescript_file(ctx)
+        && ctx.nodes().iter().any(|node| match node.kind() {
+            // `function App({ name }?: Props) {}`
+            AstKind::FormalParameter(parameter) => {
+                parameter.optional && !parameter.pattern.is_binding_identifier()
+            }
+            // `<p id={} />`
+            AstKind::JSXEmptyExpression(_) => matches!(
+                ctx.nodes().ancestor_kinds(node.id()).nth(1),
+                Some(AstKind::JSXAttribute(_))
+            ),
+            _ => false,
+        });
+    has_wrong_syntax || has_duplicate_declaration(ctx)
+}
+
+/// Whether Babel refuses the file because a name is declared twice.
+///
+/// Its scopes keep the first declaration of a name and compare each later one with that, so
+/// `function A() {}` and then `import { A }` is fine, but not the other way round.
+fn has_duplicate_declaration(ctx: &LintContext<'_>) -> bool {
+    let is_typescript = is_typescript_file(ctx);
+    let scopes = ctx.scope_manager();
+    scopes.variables.iter().any(|variable| {
+        // Its parser for TypeScript lets no second function or `var` use the name of a function that
+        // stands in a module or a block. In another function that is fine
+        let has_unique_functions = is_typescript
+            && ctx.module_record().has_module_syntax
+            && matches!(scopes.scopes[variable.scope].kind, ScopeKind::Module | ScopeKind::Block);
+        let mut defs: Vec<_> = variable.defs.iter().collect();
+        defs.sort_by_key(|def| def.name.start);
+        let mut kinds = defs.into_iter().filter_map(|def| declaration_kind(ctx, def));
+        let Some(first) = kinds.next() else { return false };
+        kinds.any(|kind| match (first, kind) {
+            (_, DeclarationKind::Let)
+            | (
+                DeclarationKind::Let
+                | DeclarationKind::Const
+                | DeclarationKind::Import
+                | DeclarationKind::NamedImport,
+                DeclarationKind::Const
+                | DeclarationKind::Import
+                | DeclarationKind::NamedImport
+                | DeclarationKind::Function
+                | DeclarationKind::Var,
+            )
+            | (DeclarationKind::Parameter, DeclarationKind::Const) => true,
+            // The parser for TypeScript checks this by itself, but not for `import { name }`
+            (_, DeclarationKind::Const | DeclarationKind::Import) => is_typescript,
+            (DeclarationKind::Function, DeclarationKind::Function | DeclarationKind::Var)
+            | (DeclarationKind::Var, DeclarationKind::Function) => has_unique_functions,
+            _ => false,
+        })
+    })
+}
+
+/// `binding.kind` in Babel. A class counts as `let` there.
+#[derive(Clone, Copy)]
+enum DeclarationKind {
+    Let,
+    Const,
+    Var,
+    Import,
+    /// `import { name }`.
+    NamedImport,
+    Function,
+    Parameter,
+}
+
+fn declaration_kind(ctx: &LintContext<'_>, def: &Definition) -> Option<DeclarationKind> {
+    let nodes = ctx.nodes();
+    Some(match def.kind {
+        DefinitionKind::ImportBinding => match nodes.kind(def.node) {
+            AstKind::ImportSpecifier(_) => DeclarationKind::NamedImport,
+            _ => DeclarationKind::Import,
+        },
+        DefinitionKind::ClassName => DeclarationKind::Let,
+        DefinitionKind::Parameter => DeclarationKind::Parameter,
+        DefinitionKind::FunctionName => match nodes.kind(def.node) {
+            AstKind::Function(function) if function.body.is_some() => DeclarationKind::Function,
+            _ => return None,
+        },
+        DefinitionKind::Variable => match nodes.parent_kind(def.node) {
+            AstKind::VariableDeclaration(it) if it.kind.is_var() => DeclarationKind::Var,
+            AstKind::VariableDeclaration(it) if it.kind.is_lexical() && !it.kind.is_const() => {
+                DeclarationKind::Let
+            }
+            _ => DeclarationKind::Const,
+        },
+        _ => return None,
+    })
+}
+
+/// Whether the original reads the file with Babel's parser. It reads all others with Hermes.
+pub fn is_typescript_file(ctx: &LintContext<'_>) -> bool {
+    ctx.file_path().extension().is_some_and(|extension| extension == "ts" || extension == "tsx")
+}
+
+/// `checkTopLevelNode`: whether a statement can hold a component or a hook.
+fn may_be_react_code(statement: &Statement<'_>) -> bool {
+    match statement {
+        Statement::ExportDeclaration(export) => is_react_declaration(&export.declaration),
+        Statement::ExportDefaultDeclaration(export) => match &export.declaration {
+            ExportDefaultDeclarationKind::FunctionDeclaration(function) => {
+                function.is_function_declaration()
+                    && (function.id.is_none() || is_react_function(function))
+            }
+            declaration => declaration.as_expression().is_some_and(is_function_expression),
+        },
+        _ => statement.as_declaration().is_some_and(is_react_declaration),
+    }
+}
+
+fn is_react_declaration(declaration: &Declaration<'_>) -> bool {
+    match declaration {
+        Declaration::FunctionDeclaration(function) => {
+            function.is_function_declaration() && is_react_function(function)
+        }
+        Declaration::VariableDeclaration(declaration) => {
+            declaration.declarations.iter().any(|declarator| {
+                matches!(&declarator.id, BindingPattern::BindingIdentifier(id)
+                    if is_react_name(&id.name))
+                    && declarator.init.as_ref().is_some_and(is_function_expression)
+            })
+        }
+        _ => false,
+    }
+}
+
+fn is_react_function(function: &Function<'_>) -> bool {
+    function.id.as_ref().is_some_and(|id| is_react_name(&id.name))
+}
+
+fn is_function_expression(expression: &Expression<'_>) -> bool {
+    matches!(
+        expression.without_parentheses(),
+        Expression::ArrowFunctionExpression(_) | Expression::FunctionExpression(_)
+    )
+}
+
+/// Name of a component or a hook.
+pub fn is_react_name(name: &str) -> bool {
+    let is_upper = |char: char| char.is_ascii_uppercase();
+    name.starts_with(is_upper)
+        || name
+            .strip_prefix("use")
+            .is_some_and(|rest| rest.starts_with(|char| is_upper(char) || char.is_ascii_digit()))
+}
+
+/// `COMPILER_OPTIONS` of the original, with the options of the config on top.
+fn compiler_options(options: &CompilerOptions) -> PluginOptions {
+    let options = &options.0;
+    let text = |name: &str| {
+        options
+            .get(name)
+            .and_then(Value::as_str)
+            .map(|text| text.cow_to_ascii_lowercase().into_owned())
+    };
+    let flag = |name: &str| options.get(name).and_then(Value::as_bool);
+    let names = |name: &str| options.get(name).and_then(string_list);
+    let gating = |value: &Value| {
+        Some(GatingConfig {
+            source: value.get("source")?.as_str()?.to_string(),
+            import_specifier_name: value.get("importSpecifierName")?.as_str()?.to_string(),
+        })
+    };
+    let mut result = PluginOptions {
+        output_mode: Some(CompilerOutputMode::Lint),
+        flow_suppressions: false,
+        environment: EnvironmentConfig {
+            validate_ref_access_during_render: true,
+            validate_no_set_state_in_render: true,
+            validate_no_set_state_in_effects: true,
+            validate_no_jsx_in_try_statements: true,
+            validate_no_impure_functions_in_render: true,
+            validate_static_components: true,
+            validate_no_freezing_known_mutable_functions: true,
+            validate_no_void_use_memo: true,
+            validate_no_capitalized_calls: Some(vec![]),
+            validate_hooks_usage: true,
+            validate_no_derived_computations_in_effects: true,
+            report_upstream_syntax_todos: true,
+            ..EnvironmentConfig::default()
+        },
+        ..PluginOptions::default()
+    };
+    if let Some(mode) = text("compilationMode").and_then(|mode| mode.parse().ok()) {
+        result.compilation_mode = mode;
+    }
+    if let Some(threshold) = text("panicThreshold").and_then(|threshold| threshold.parse().ok()) {
+        result.panic_threshold = threshold;
+    }
+    if let Some(mode) = text("outputMode") {
+        result.output_mode = mode.parse().ok();
+    }
+    if let Some(target) = options.get("target") {
+        result.target = match target.as_str() {
+            Some(version) => CompilerTarget::Version(version.to_string()),
+            None => CompilerTarget::MetaInternal {
+                kind: "donotuse_meta_internal".to_string(),
+                runtime_module: target
+                    .get("runtimeModule")
+                    .and_then(Value::as_str)
+                    .unwrap_or("react")
+                    .to_string(),
+            },
+        };
+    }
+    result.gating = options.get("gating").and_then(gating);
+    result.dynamic_gating = options
+        .get("dynamicGating")
+        .and_then(|gating| gating.get("source")?.as_str())
+        .map(|source| DynamicGatingConfig { source: source.to_string() });
+    result.no_emit = flag("noEmit").unwrap_or_default();
+    result.eslint_suppression_rules = names("eslintSuppressionRules");
+    result.custom_opt_out_directives = names("customOptOutDirectives");
+    if let Some(value) = flag("flowSuppressions") {
+        result.flow_suppressions = value;
+    }
+    if let Some(value) = flag("ignoreUseNoForget") {
+        result.ignore_use_no_forget = value;
+    }
+    if let Some(environment) = options.get("environment") {
+        set_environment(&mut result.environment, environment);
+    }
+    result
+}
+
+fn string_list(value: &Value) -> Option<Vec<String>> {
+    let names = value.as_array()?.iter();
+    Some(names.filter_map(|name| name.as_str().map(ToString::to_string)).collect())
+}
+
+/// Copies the settings of `EnvironmentConfigSchema` that a config gives. Others have no effect.
+fn set_environment(config: &mut EnvironmentConfig, environment: &Value) {
+    let flags = [
+        (
+            "enablePreserveExistingMemoizationGuarantees",
+            &mut config.enable_preserve_existing_memoization_guarantees,
+        ),
+        (
+            "validatePreserveExistingMemoizationGuarantees",
+            &mut config.validate_preserve_existing_memoization_guarantees,
+        ),
+        (
+            "validateExhaustiveMemoizationDependencies",
+            &mut config.validate_exhaustive_memoization_dependencies,
+        ),
+        ("enableForest", &mut config.enable_forest),
+        ("enableOptionalDependencies", &mut config.enable_optional_dependencies),
+        ("enableNameAnonymousFunctions", &mut config.enable_name_anonymous_functions),
+        ("validateHooksUsage", &mut config.validate_hooks_usage),
+        ("validateRefAccessDuringRender", &mut config.validate_ref_access_during_render),
+        ("validateNoSetStateInRender", &mut config.validate_no_set_state_in_render),
+        ("enableUseKeyedState", &mut config.enable_use_keyed_state),
+        ("validateNoSetStateInEffects", &mut config.validate_no_set_state_in_effects),
+        (
+            "validateNoDerivedComputationsInEffects",
+            &mut config.validate_no_derived_computations_in_effects,
+        ),
+        (
+            "validateNoDerivedComputationsInEffects_exp",
+            &mut config.validate_no_derived_computations_in_effects_exp,
+        ),
+        ("validateNoJSXInTryStatements", &mut config.validate_no_jsx_in_try_statements),
+        ("validateStaticComponents", &mut config.validate_static_components),
+        ("validateSourceLocations", &mut config.validate_source_locations),
+        ("validateNoImpureFunctionsInRender", &mut config.validate_no_impure_functions_in_render),
+        (
+            "validateNoFreezingKnownMutableFunctions",
+            &mut config.validate_no_freezing_known_mutable_functions,
+        ),
+        (
+            "enableAssumeHooksFollowRulesOfReact",
+            &mut config.enable_assume_hooks_follow_rules_of_react,
+        ),
+        (
+            "enableTransitivelyFreezeFunctionExpressions",
+            &mut config.enable_transitively_freeze_function_expressions,
+        ),
+        ("enableFunctionOutlining", &mut config.enable_function_outlining),
+        ("enableJsxOutlining", &mut config.enable_jsx_outlining),
+        ("assertValidMutableRanges", &mut config.assert_valid_mutable_ranges),
+        ("throwUnknownException__testonly", &mut config.throw_unknown_exception_testonly),
+        (
+            "enableCustomTypeDefinitionForReanimated",
+            &mut config.enable_custom_type_definition_for_reanimated,
+        ),
+        (
+            "enableTreatRefLikeIdentifiersAsRefs",
+            &mut config.enable_treat_ref_like_identifiers_as_refs,
+        ),
+        (
+            "enableTreatSetIdentifiersAsStateSetters",
+            &mut config.enable_treat_set_identifiers_as_state_setters,
+        ),
+        ("validateNoVoidUseMemo", &mut config.validate_no_void_use_memo),
+        (
+            "enableAllowSetStateFromRefsInEffects",
+            &mut config.enable_allow_set_state_from_refs_in_effects,
+        ),
+        ("enableVerboseNoSetStateInEffect", &mut config.enable_verbose_no_set_state_in_effect),
+    ];
+    for (name, flag) in flags {
+        if let Some(value) = environment.get(name).and_then(Value::as_bool) {
+            *flag = value;
+        }
+    }
+    if let Some(value) = environment.get("enableResetCacheOnSourceFileChanges") {
+        config.enable_reset_cache_on_source_file_changes = value.as_bool();
+    }
+    if let Some(macros) = environment.get("customMacros") {
+        config.custom_macros = string_list(macros);
+    }
+    if let Some(names) = environment.get("validateNoCapitalizedCalls") {
+        config.validate_no_capitalized_calls = string_list(names);
+    }
+    if let Some(names) = environment.get("validateBlocklistedImports") {
+        config.validate_blocklisted_imports = string_list(names);
+    }
+    if let Some(mode) = environment.get("validateExhaustiveEffectDependencies") {
+        config.validate_exhaustive_effect_dependencies = match mode.as_str() {
+            Some("all") => ExhaustiveEffectDepsMode::All,
+            Some("missing-only") => ExhaustiveEffectDepsMode::MissingOnly,
+            Some("extra-only") => ExhaustiveEffectDepsMode::ExtraOnly,
+            _ => ExhaustiveEffectDepsMode::Off,
+        };
+    }
+}

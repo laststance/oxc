@@ -1,0 +1,63 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+1:5-1:17 'foo.bar' is restricted from being used.
+1:14-1:21 'bad' is restricted from being used.
+1:9-1:16 'bad' is restricted from being used.
+1:8-1:15 'bad' is restricted from being used.
+1:1-1:19 'require.resolve' is restricted from being used.
+1:11-1:16 'foo.bar' is restricted from being used.
+1:5-1:22 'foo.bar' is restricted from being used.
+1:1-1:30 'someObject.disallowedProperty' is restricted from being used. Only these properties are allowed: allowedProperty. Please use someObject.allowedProperty instead.
+1:2-1:9 'bad' is restricted from being used.
+1:14-1:19 'foo.bar' is restricted from being used.
+1:2-1:14 'bad' is restricted from being used.
+1:1-1:4 'a.b' is restricted from being used. Only these properties are allowed: c.
+1:25-1:33 'a.b' is restricted from being used. Only these properties are allowed: c.
+1:40-1:48 'a.b' is restricted from being used. Only these properties are allowed: c.
+1:66-1:71 'a.b' is restricted from being used. Only these properties are allowed: c.
+1:86-1:104 'a.b' is restricted from being used. Only these properties are allowed: c.
+1:2-1:9 'bad' is restricted from being used.
+1:5-1:10 'bar' is restricted from being used.
+1:1-1:13 'require.call' is restricted from being used. Please call require() directly.
+1:1-1:18 '/(?<zero>0)/' is restricted from being used.
+1:9-1:16 'bad' is restricted from being used.
+1:1-1:8 'foo.bar' is restricted from being used.
+1:2-1:9 'bad' is restricted from being used.
+1:1-1:30 'someObject.disallowedProperty' is restricted from being used.
+1:32-1:71 'anotherObject.anotherDisallowedProperty' is restricted from being used.
+1:1-1:8 'bar' is restricted from being used.
+1:1-1:30 'someObject.disallowedProperty' is restricted from being used. Only these properties are allowed: anotherDisallowedProperty.
+1:32-1:71 'anotherObject.anotherDisallowedProperty' is restricted from being used. Only these properties are allowed: disallowedProperty.
+1:5-1:15 'foo.bar' is restricted from being used.
+1:5-1:15 'foo.bar' is restricted from being used.
+1:1-1:8 'foo.bar' is restricted from being used.
+1:1-1:30 'someObject.disallowedProperty' is restricted from being used. Only these properties are allowed: allowedProperty.
+1:14-1:24 'foo.bar' is restricted from being used.
+1:1-1:30 'disallowedProperty' is restricted from being used. Property 'disallowedProperty' is only allowed on these objects: anotherObject. Please use someObject.allowedProperty instead.
+1:11-1:25 'foo.bar' is restricted from being used.
+1:1-1:30 'disallowedProperty' is restricted from being used. Property 'disallowedProperty' is only allowed on these objects: anotherObject.
+1:1-1:30 'someObject.disallowedProperty' is restricted from being used. Please use someObject.allowedProperty instead.
+1:1-1:4 'a.b' is restricted from being used.
+1:6-1:9 'c' is restricted from being used. Property 'c' is only allowed on these objects: .
+1:11-1:14 'c' is restricted from being used. Property 'c' is only allowed on these objects: .
+1:16-1:22 'c' is restricted from being used. Property 'c' is only allowed on these objects: .
+1:24-1:29 'c' is restricted from being used. Property 'c' is only allowed on these objects: .
+1:5-1:24 'baz.foo' is restricted from being used.
+1:7-1:14 'bad' is restricted from being used.
+1:14-1:21 'bad' is restricted from being used.
+1:5-1:10 'foo.bar' is restricted from being used.
+1:1-1:8 'foo.bar' is restricted from being used.
+1:1-1:8 'bar' is restricted from being used.
+1:9-1:16 'bad' is restricted from being used.
+1:5-1:10 'foo.bar' is restricted from being used.
+1:7-1:15 'a.b' is restricted from being used.
+1:40-1:43 'a.b' is restricted from being used.
+1:1-1:8 'bar' is restricted from being used.
+1:2-1:9 'bad' is restricted from being used.
+1:1-1:17 '__proto__' is restricted from being used. Please use Object.getPrototypeOf instead.
+1:1-1:12 '#foo' is restricted from being used.
+1:1-1:30 'disallowedProperty' is restricted from being used. Property 'disallowedProperty' is only allowed on these objects: anotherObject.
+1:32-1:71 'anotherDisallowedProperty' is restricted from being used. Property 'anotherDisallowedProperty' is only allowed on these objects: someObject.
+1:1-1:30 'someObject.disallowedProperty' is restricted from being used.
+1:1-1:14 '__proto__' is restricted from being used. Please use Object.getPrototypeOf instead.

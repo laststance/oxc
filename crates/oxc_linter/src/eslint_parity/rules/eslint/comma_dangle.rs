@@ -18,7 +18,7 @@ use crate::{
     context::LintContext,
     eslint_parity::{
         SourceCode,
-        utils::eslint_spacing::{ecma_version, next_location},
+        utils::{eslint_tokens::next_location, scope_manager::ecma_version},
     },
     rule::{DefaultRuleConfig, Rule},
 };
@@ -137,12 +137,11 @@ impl Rule for CommaDangle {
         }
         let checker = Checker { ctx, source_code: ctx.source_code(), node, last_item };
         match value {
-            Value::Always => checker.force_comma(),
-            Value::Never => checker.forbid_comma(),
+            Value::Ignore => {}
+            Value::OnlyMultiline if checker.is_multiline() => {}
             Value::AlwaysMultiline if checker.is_multiline() => checker.force_comma(),
-            Value::AlwaysMultiline => checker.forbid_comma(),
-            Value::OnlyMultiline if !checker.is_multiline() => checker.forbid_comma(),
-            Value::OnlyMultiline | Value::Ignore => {}
+            Value::Always => checker.force_comma(),
+            Value::Never | Value::AlwaysMultiline | Value::OnlyMultiline => checker.forbid_comma(),
         }
     }
 }
@@ -194,28 +193,26 @@ fn last_item(node: &AstNode) -> Option<(List, LastItem)> {
             (List::Arrays, LastItem::new(element.span()))
         }
         AstKind::ArrayPattern(pattern) => {
-            let item = match &pattern.rest {
-                Some(rest) => LastItem::rest(rest.span),
-                None => {
-                    let element = pattern.elements.last()?;
-                    if matches!(element, ArrayPatternElement::Elision(_)) {
-                        return None;
-                    }
-                    LastItem::new(element.span())
+            let item = if let Some(rest) = &pattern.rest {
+                LastItem::rest(rest.span)
+            } else {
+                let element = pattern.elements.last()?;
+                if matches!(element, ArrayPatternElement::Elision(_)) {
+                    return None;
                 }
+                LastItem::new(element.span())
             };
             (List::Arrays, item)
         }
         AstKind::ArrayAssignmentTarget(target) => {
-            let item = match &target.rest {
-                Some(rest) => LastItem::rest(rest.span),
-                None => {
-                    let element = target.elements.last()?;
-                    if matches!(element, ArrayAssignmentTargetElement::Elision(_)) {
-                        return None;
-                    }
-                    LastItem::new(element.span())
+            let item = if let Some(rest) = &target.rest {
+                LastItem::rest(rest.span)
+            } else {
+                let element = target.elements.last()?;
+                if matches!(element, ArrayAssignmentTargetElement::Elision(_)) {
+                    return None;
                 }
+                LastItem::new(element.span())
             };
             (List::Arrays, item)
         }

@@ -27,7 +27,7 @@ use oxc_syntax::{identifier::is_identifier_name, scope::ScopeFlags};
 use crate::{
     config::GlobalValue,
     context::LintContext,
-    eslint_parity::utils::{estree::estree_span, estree_nodes::is_module},
+    eslint_parity::utils::estree_nodes::{estree_span, is_module},
 };
 
 define_index_type! {
@@ -114,7 +114,7 @@ pub struct Scope<'a> {
     pub through: Vec<ReferenceIndex>,
     set: FxHashMap<&'a str, VariableIndex>,
     /// Where the body of a function starts, zero for other scopes.
-    body_start: u32,
+    pub body_start: u32,
     left: Vec<ReferenceIndex>,
 }
 
@@ -385,6 +385,10 @@ impl<'a> ScopeManager<'a> {
                         && TS_LIB_TYPES.binary_search(&name).is_ok()));
             if global.is_none() && !is_in_lib {
                 self.scopes[Self::GLOBAL].through.push(reference);
+                // A type of the library is a variable too, only no value can refer to it
+                if is_typescript && TS_LIB_TYPES.binary_search(&name).is_ok() {
+                    self.variable(Self::GLOBAL, name);
+                }
                 continue;
             }
             let variable = self.variable(Self::GLOBAL, name);
@@ -1157,7 +1161,12 @@ impl<'a> Builder<'a> {
             self.visit_type_annotation(parameter.type_annotation.as_deref());
         }
         if let Some(rest) = &params.rest {
-            let pattern = Pattern::of_binding(&rest.rest.argument);
+            // typescript-estree drops the default of `...a = 1`, which does not compile
+            let argument = match &rest.rest.argument {
+                BindingPattern::AssignmentPattern(pattern) => &pattern.left,
+                argument => argument,
+            };
+            let pattern = Pattern::of_binding(argument);
             for identifier in &pattern.identifiers {
                 self.define(identifier.identifier, DefinitionKind::Parameter, function);
                 self.write_defaults(identifier, true);

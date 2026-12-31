@@ -4,7 +4,7 @@ use oxc_macros::declare_oxc_lint;
 use oxc_span::GetSpan;
 
 use crate::{
-    AstNode, context::LintContext, eslint_parity::utils::eslint_react_dom::attribute_string,
+    AstNode, context::LintContext, eslint_parity::utils::eslint_react_jsx::attribute_string,
     rule::Rule,
 };
 
@@ -46,7 +46,7 @@ impl Rule for DomNoScriptUrl {
         let script = lazy_regex::regex!(
             r"(?i)^[\x00-\x1F ]*j[\t\n\r]*a[\t\n\r]*v[\t\n\r]*a[\t\n\r]*s[\t\n\r]*c[\t\n\r]*r[\t\n\r]*i[\t\n\r]*p[\t\n\r]*t[\t\n\r]*:"
         );
-        if attribute_string(ctx, attribute).is_some_and(|url| script.is_match(&url)) {
+        if attribute_string(attribute, ctx).is_some_and(|url| script.is_match(&url)) {
             ctx.diagnostic(
                 OxcDiagnostic::warn(
                     "Using a `javascript:` URL is a security risk and should be avoided.",

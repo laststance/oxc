@@ -16,10 +16,9 @@ use rustc_hash::{FxBuildHasher, FxHashMap, FxHashSet};
 use oxc_str::CompactStr;
 
 use super::{
+    super::source_code::is_line_break,
     estree_tree::EstreeId,
-    react::{
-        Component, JsValue, Kind, Node, PropWrapper, React, Time, is_line_break, is_object_method,
-    },
+    react::{Component, JsValue, Kind, Node, PropWrapper, React, Time, is_object_method},
 };
 
 /// Declared props by name, in the order of the declaration.

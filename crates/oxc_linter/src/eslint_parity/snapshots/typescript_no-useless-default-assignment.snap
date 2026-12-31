@@ -1,0 +1,35 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+2:13-2:18 Default value is useless because the property is not optional.
+2:13-2:18 Default value is useless because the property is not optional.
+6:26-6:35 Default value is useless because the property is not optional.
+2:18-2:27 Default value is useless because it is undefined. Optional parameters are already undefined by default.
+2:22-2:24 Default value is useless because the property is not optional.
+5:20-5:22 Default value is useless because the property is not optional.
+4:29-4:31 Default value is useless because the property is not optional.
+2:28-2:30 Default value is useless because the property is not optional.
+2:20-2:29 Default value is useless because it is undefined. Optional propertys are already undefined by default.
+2:20-2:22 Default value is useless because the parameter is not optional.
+6:26-6:35 Default value is useless because the property is not optional.
+2:13-2:18 Default value is useless because the property is not optional.
+2:13-2:22 Default value is useless because it is undefined. Optional propertys are already undefined by default.
+1:1-1:1 This rule requires the `strictNullChecks` compiler option to be turned on to function correctly.
+2:22-2:24 Default value is useless because the property is not optional.
+2:13-2:16 Default value is useless because the property is not optional.
+2:12-2:21 Default value is useless because it is undefined. Optional propertys are already undefined by default.
+3:15-3:16 Default value is useless because the property is not optional.
+3:17-3:26 Default value is useless because the property is not optional.
+2:37-2:46 Default value is useless because the property is not optional.
+2:58-2:67 Using `= undefined` to make a parameter optional adds unnecessary runtime logic.
+2:22-2:24 Default value is useless because the property is not optional.
+4:96-4:105 Using `= undefined` to make a parameter optional adds unnecessary runtime logic.
+5:21-5:23 Default value is useless because the property is not optional.
+3:9-3:18 Default value is useless because the property is not optional.
+3:26-3:35 Default value is useless because the property is not optional.
+7:13-7:18 Default value is useless because the parameter is not optional.
+2:14-2:23 Default value is useless because the property is not optional.
+1:1-1:1 This rule requires the `strictNullChecks` compiler option to be turned on to function correctly.
+2:18-2:27 Default value is useless because it is undefined. Optional parameters are already undefined by default.
+3:25-3:27 Default value is useless because the property is not optional.
+2:13-2:18 Default value is useless because the property is not optional.

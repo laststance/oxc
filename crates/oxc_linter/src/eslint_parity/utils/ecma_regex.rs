@@ -241,6 +241,24 @@ impl<'a> Visit<'a> for Rewriter {
     }
 }
 
+/// The pattern that matches exactly this text, like the package `escape-string-regexp`.
+///
+/// Rules call it for words from their options, before they build a pattern around them.
+pub fn escape_pattern(text: &str) -> String {
+    let mut pattern = String::with_capacity(text.len());
+    for char in text.chars() {
+        match char {
+            '|' | '\\' | '{' | '}' | '(' | ')' | '[' | ']' | '^' | '$' | '+' | '*' | '?' | '.' => {
+                pattern.push('\\');
+                pattern.push(char);
+            }
+            '-' => pattern.push_str(r"\x2d"),
+            _ => pattern.push(char),
+        }
+    }
+    pattern
+}
+
 /// Reads an optional pattern with the `u` flag, for `#[serde(deserialize_with)]`.
 ///
 /// An empty pattern counts as missing, because the originals test options such as `ignorePattern`

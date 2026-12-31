@@ -1,0 +1,26 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+5:12-5:13 This is the default value for this type parameter, so it can be omitted.
+4:26-4:32 This is the default value for this type parameter, so it can be omitted.
+3:11-3:17 This is the default value for this type parameter, so it can be omitted.
+4:12-4:20 This is the default value for this type parameter, so it can be omitted.
+3:3-3:9 This is the default value for this type parameter, so it can be omitted.
+3:25-3:31 This is the default value for this type parameter, so it can be omitted.
+3:35-3:41 This is the default value for this type parameter, so it can be omitted.
+3:7-3:13 This is the default value for this type parameter, so it can be omitted.
+5:24-5:30 This is the default value for this type parameter, so it can be omitted.
+7:12-7:13 This is the default value for this type parameter, so it can be omitted.
+6:23-6:29 This is the default value for this type parameter, so it can be omitted.
+4:12-4:31 This is the default value for this type parameter, so it can be omitted.
+3:21-3:27 This is the default value for this type parameter, so it can be omitted.
+3:19-3:25 This is the default value for this type parameter, so it can be omitted.
+4:5-4:14 This is the default value for this type parameter, so it can be omitted.
+5:24-5:30 This is the default value for this type parameter, so it can be omitted.
+4:12-4:13 This is the default value for this type parameter, so it can be omitted.
+3:17-3:23 This is the default value for this type parameter, so it can be omitted.
+3:38-3:44 This is the default value for this type parameter, so it can be omitted.
+6:23-6:29 This is the default value for this type parameter, so it can be omitted.
+3:3-3:9 This is the default value for this type parameter, so it can be omitted.
+6:23-6:29 This is the default value for this type parameter, so it can be omitted.
+3:12-3:31 This is the default value for this type parameter, so it can be omitted.

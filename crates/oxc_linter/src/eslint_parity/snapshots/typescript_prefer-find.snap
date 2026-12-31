@@ -1,0 +1,31 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+3:1-3:39 Prefer .find(...) instead of .filter(...)[0].
+9:6-11:14 Prefer .find(...) instead of .filter(...)[0].
+4:1-4:41 Prefer .find(...) instead of .filter(...)[0].
+2:1-2:38 Prefer .find(...) instead of .filter(...)[0].
+4:1-4:44 Prefer .find(...) instead of .filter(...)[0].
+1:13-1:52 Prefer .find(...) instead of .filter(...)[0].
+3:1-3:45 Prefer .find(...) instead of .filter(...)[0].
+5:1-8:11 Prefer .find(...) instead of .filter(...)[0].
+1:1-1:19 Prefer .find(...) instead of .filter(...)[0].
+3:1-3:54 Prefer .find(...) instead of .filter(...)[0].
+3:1-3:26 Prefer .find(...) instead of .filter(...)[0].
+2:1-2:37 Prefer .find(...) instead of .filter(...)[0].
+4:13-4:71 Prefer .find(...) instead of .filter(...)[0].
+3:1-3:41 Prefer .find(...) instead of .filter(...)[0].
+5:3-9:68 Prefer .find(...) instead of .filter(...)[0].
+3:47-9:10 Prefer .find(...) instead of .filter(...)[0].
+3:10-5:4 Prefer .find(...) instead of .filter(...)[0].
+3:1-3:26 Prefer .find(...) instead of .filter(...)[0].
+1:24-1:92 Prefer .find(...) instead of .filter(...)[0].
+4:1-4:41 Prefer .find(...) instead of .filter(...)[0].
+1:1-1:75 Prefer .find(...) instead of .filter(...)[0].
+3:1-3:40 Prefer .find(...) instead of .filter(...)[0].
+3:1-3:38 Prefer .find(...) instead of .filter(...)[0].
+4:25-10:10 Prefer .find(...) instead of .filter(...)[0].
+4:1-4:41 Prefer .find(...) instead of .filter(...)[0].
+4:5-4:35 Prefer .find(...) instead of .filter(...)[0].
+3:1-3:38 Prefer .find(...) instead of .filter(...)[0].
+2:1-4:36 Prefer .find(...) instead of .filter(...)[0].

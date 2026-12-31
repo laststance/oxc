@@ -8,7 +8,7 @@ use crate::{
     context::LintContext,
     eslint_parity::{
         source_code::is_whitespace,
-        utils::{eslint_react_dom::is_meaningful_child, js_text::jsx_child_text},
+        utils::{eslint_react_jsx::is_meaningful_child, js_text::jsx_child_text},
     },
     fixer::RuleFixer,
     rule::Rule,

@@ -1,0 +1,214 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+3:12-3:13 `a` is deprecated.
+4:13-4:54 `reexportedDeprecatedFunctionWithOverloads` is deprecated. Reason
+7:3-7:4 `b` is deprecated.
+9:13-9:16 `b` is deprecated.
+5:22-5:25 `Foo` is deprecated.
+3:1-3:10 `aLongName` is deprecated.
+7:5-7:6 `A` is deprecated.
+7:3-7:4 `a` is deprecated.
+7:3-7:4 `b` is deprecated.
+7:3-7:6 `b` is deprecated.
+8:12-8:13 `a` is deprecated. Use `b` instead.
+3:1-3:2 `a` is deprecated.
+7:5-7:8 `a` is deprecated.
+7:3-7:4 `b` is deprecated.
+6:13-6:28 `deprecatedField` is deprecated.
+5:3-5:6 `b` is deprecated.
+5:5-5:6 `A` is deprecated.
+7:3-7:6 `b` is deprecated.
+4:8-4:12 `fail` is deprecated. since v10.0.0 - use fail([message]) or other assert functions instead.
+9:3-9:4 `b` is deprecated.
+7:13-7:16 `b` is deprecated.
+5:26-5:29 `Foo` is deprecated.
+4:10-4:28 `deprecatedFunction` is deprecated.
+10:3-10:6 `b` is deprecated.
+4:13-4:54 `reexportedDeprecatedFunctionWithOverloads` is deprecated. Reason
+7:17-7:58 `deprecatedField` is deprecated.
+7:10-7:12 `#b` is deprecated.
+7:9-7:15 `anchor` is deprecated.
+10:10-10:15 `value` is deprecated. Use other.
+5:12-5:13 `A` is deprecated.
+3:1-3:2 `a` is deprecated.
+9:20-9:21 `a` is deprecated. Use `b` instead.
+6:11-6:15 `test` is deprecated.
+6:5-6:6 `a` is deprecated.
+7:8-7:23 `deprecatedField` is deprecated.
+4:1-4:19 `deprecatedFunction` is deprecated.
+7:17-7:34 `deprecatedField` is deprecated.
+9:13-9:16 `b` is deprecated.
+6:3-6:6 `b` is deprecated.
+4:13-4:27 `normalFunction` is deprecated.
+7:17-7:18 `A` is deprecated.
+10:3-10:4 `b` is deprecated. Use b(value).
+6:16-6:31 `deprecatedField` is deprecated. use newField instead
+3:21-3:22 `a` is deprecated.
+9:3-9:4 `b` is deprecated.
+4:22-4:53 `deprecatedFunctionWithOverloads` is deprecated.
+4:17-4:47 `ClassWithDeprecatedConstructor` is deprecated.
+9:3-9:6 `a` is deprecated.
+7:11-7:12 `f` is deprecated.
+4:8-4:22 `normalVariable` is deprecated.
+7:5-7:6 `A` is deprecated.
+9:3-9:4 `b` is deprecated.
+4:22-4:62 `ReexportedClassWithDeprecatedConstructor` is deprecated. Reason
+3:1-3:2 `a` is deprecated.
+9:3-9:6 `b` is deprecated.
+11:3-11:15 `computed` is deprecated.
+4:9-4:50 `reexportedDeprecatedFunctionWithOverloads` is deprecated. Reason
+9:3-9:4 `b` is deprecated.
+4:22-4:62 `ReexportedClassWithDeprecatedConstructor` is deprecated. Reason
+6:16-6:31 `deprecatedField` is deprecated.
+6:18-6:19 `1` is deprecated.
+5:29-5:32 `Foo` is deprecated.
+3:11-3:12 `a` is deprecated. Reason.
+4:9-4:49 `ReexportedClassWithDeprecatedConstructor` is deprecated. Reason
+3:1-3:2 `a` is deprecated.
+3:1-3:2 `a` is deprecated.
+10:7-10:17 `isReceiver` is deprecated. This param is not used and will be removed in the future.
+7:13-7:14 `2` is deprecated.
+3:1-3:7 `exists` is deprecated. Since v1.0.0 - Use {@link stat} or {@link access} instead.
+8:8-8:12 `fail` is deprecated. since v10.0.0 - use fail([message]) or other assert functions instead.
+4:22-4:63 `reexportedDeprecatedFunctionWithOverloads` is deprecated. Reason
+4:13-4:24 `NormalClass` is deprecated.
+9:3-9:4 `b` is deprecated.
+3:13-3:14 `a` is deprecated.
+5:18-5:19 `A` is deprecated.
+4:13-4:27 `normalVariable` is deprecated.
+3:1-3:2 `a` is deprecated.
+8:13-8:16 `b` is deprecated.
+9:3-9:6 `b` is deprecated.
+2:32-2:35 `bar` is deprecated.
+5:12-5:13 `A` is deprecated.
+5:9-5:13 `test` is deprecated.
+4:18-4:33 `DeprecatedClass` is deprecated.
+6:9-6:12 `foo` is deprecated.
+4:9-4:23 `normalVariable` is deprecated.
+4:8-4:26 `deprecatedVariable` is deprecated.
+10:3-10:11 `b` is deprecated.
+19:34-19:48 `deprecatedProp` is deprecated.
+7:3-7:4 `b` is deprecated.
+7:17-7:51 `deprecatedField` is deprecated.
+4:13-4:53 `ReexportedClassWithDeprecatedConstructor` is deprecated. Reason
+7:16-7:17 `a` is deprecated.
+7:3-7:6 `a` is deprecated.
+9:3-9:4 `b` is deprecated.
+3:1-3:2 `a` is deprecated.
+3:1-3:2 `a` is deprecated.
+7:38-7:39 `a` is deprecated. Use `b` instead.
+3:1-3:2 `a` is deprecated.
+7:16-7:31 `deprecatedField` is deprecated.
+10:3-10:6 `b` is deprecated.
+9:3-9:6 `b` is deprecated.
+8:1-8:2 `f` is deprecated.
+11:3-11:4 `b` is deprecated.
+4:22-4:36 `normalVariable` is deprecated.
+7:17-7:39 `deprecatedField` is deprecated.
+2:15-2:16 `T` is deprecated. Reason
+7:5-7:11 `anchor` is deprecated.
+6:8-6:23 `DeprecatedClass` is deprecated.
+4:13-4:31 `deprecatedVariable` is deprecated.
+4:26-4:37 `NormalClass` is deprecated.
+9:3-9:4 `b` is deprecated.
+4:13-4:54 `reexportedDeprecatedFunctionWithOverloads` is deprecated. Reason
+5:1-5:2 `a` is deprecated.
+4:22-4:33 `NormalClass` is deprecated.
+7:17-7:43 `deprecatedField` is deprecated.
+6:16-6:32 `deprecatedMethod` is deprecated.
+7:12-7:13 `A` is deprecated.
+9:11-9:17 `method` is deprecated. Use other.
+4:13-4:20 `default` is deprecated.
+10:3-10:6 `b` is deprecated.
+9:3-9:4 `b` is deprecated.
+3:1-3:2 `a` is deprecated.
+9:9-9:10 `b` is deprecated.
+4:13-4:53 `ReexportedClassWithDeprecatedConstructor` is deprecated. Reason
+9:9-9:10 `b` is deprecated.
+1:16-1:28 `aria-grabbed` is deprecated. in ARIA 1.1
+7:13-7:22 `b` is deprecated.
+10:5-10:10 `super` is deprecated.
+9:3-9:4 `b` is deprecated.
+7:34-7:35 `a` is deprecated. Use `b` instead.
+10:5-10:10 `super` is deprecated. test reason
+5:1-5:2 `a` is deprecated.
+7:3-7:4 `b` is deprecated.
+6:13-6:28 `deprecatedField` is deprecated.
+7:1-7:2 `a` is deprecated.
+7:16-7:33 `deprecatedField` is deprecated.
+3:1-3:2 `a` is deprecated.
+4:22-4:36 `normalFunction` is deprecated.
+7:5-7:6 `A` is deprecated.
+4:14-4:15 `a` is deprecated.
+4:22-4:63 `reexportedDeprecatedFunctionWithOverloads` is deprecated. Reason
+7:3-7:6 `b` is deprecated.
+3:1-3:2 `a` is deprecated.
+12:13-12:16 `1` is deprecated. reason for deprecation
+9:3-9:6 `b` is deprecated.
+3:11-3:12 `a` is deprecated.
+5:5-5:6 `A` is deprecated.
+7:5-7:11 `anchor` is deprecated.
+7:7-7:22 `deprecatedField` is deprecated.
+12:13-12:16 `b` is deprecated. reason for deprecation
+9:9-9:10 `b` is deprecated.
+7:16-7:31 `deprecatedField` is deprecated.
+4:13-4:53 `ReexportedClassWithDeprecatedConstructor` is deprecated. Reason
+9:26-9:41 `deprecatedField` is deprecated.
+3:15-3:16 `a` is deprecated.
+10:20-10:21 `a` is deprecated. Use `b` instead.
+7:3-7:6 `b` is deprecated.
+6:19-6:20 `1` is deprecated.
+4:17-4:28 `NormalClass` is deprecated.
+5:5-5:6 `A` is deprecated.
+9:9-9:10 `b` is deprecated.
+6:10-6:11 `b` is deprecated.
+4:26-4:56 `ClassWithDeprecatedConstructor` is deprecated.
+5:3-5:7 `test` is deprecated.
+8:1-8:4 `foo` is deprecated.
+5:3-5:4 `b` is deprecated.
+11:3-11:4 `b` is deprecated.
+5:2-5:11 `decorator` is deprecated.
+3:3-3:11 `anchor` is deprecated. A legacy feature for browser compatibility
+4:17-4:32 `DeprecatedClass` is deprecated.
+6:1-6:2 `a` is deprecated.
+4:22-4:62 `ReexportedClassWithDeprecatedConstructor` is deprecated. Reason
+10:3-10:6 `b` is deprecated.
+10:20-10:21 `a` is deprecated. Use `b` instead.
+7:12-7:27 `deprecatedField` is deprecated.
+9:9-9:10 `b` is deprecated.
+4:22-4:63 `reexportedDeprecatedFunctionWithOverloads` is deprecated. Reason
+9:3-9:6 `b` is deprecated.
+4:22-4:36 `normalFunction` is deprecated.
+11:14-11:15 `b` is deprecated.
+7:3-7:4 `b` is deprecated.
+8:10-8:16 `anchor` is deprecated.
+7:34-7:37 `Foo` is deprecated.
+7:1-7:2 `A` is deprecated.
+7:12-7:13 `A` is deprecated.
+2:10-2:28 `deprecatedFunction` is deprecated.
+9:5-9:6 `A` is deprecated.
+8:17-8:20 `deprecatedField` is deprecated.
+11:14-11:15 `b` is deprecated. Use `c` instead.
+9:19-9:20 `B` is deprecated.
+7:13-7:14 `b` is deprecated.
+3:1-3:2 `a` is deprecated.
+2:21-2:24 `foo` is deprecated.
+4:1-4:9 `imported` is deprecated.
+4:9-4:23 `normalFunction` is deprecated.
+7:9-7:12 `foo` is deprecated.
+3:11-3:12 `a` is deprecated.
+4:13-4:27 `normalFunction` is deprecated.
+9:20-9:21 `a` is deprecated. Use `b` instead.
+5:3-5:4 `b` is deprecated.
+3:18-3:19 `a` is deprecated.
+7:5-7:11 `legacy` is deprecated.
+4:13-4:44 `deprecatedFunctionWithOverloads` is deprecated.
+6:16-6:31 `deprecatedField` is deprecated.
+6:19-6:34 `deprecatedField` is deprecated.
+8:16-8:17 `b` is deprecated.
+5:5-5:6 `A` is deprecated.
+7:10-7:16 `anchor` is deprecated.
+3:18-3:19 `a` is deprecated.
+9:13-9:22 `b` is deprecated. reason for deprecation
+5:14-5:32 `deprecatedVariable` is deprecated.

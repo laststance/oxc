@@ -15,6 +15,7 @@ use crate::{
         utils::{
             js_text::jsx_child_text,
             laststance_react_next::{estree_parent, find_jsx_attribute},
+            variables::scope_of,
         },
     },
     rule::{DefaultRuleConfig, Rule},
@@ -82,7 +83,7 @@ impl Rule for JsxNoUselessFragment {
                     return;
                 }
                 if ["key", "ref"].iter().any(|attribute| {
-                    find_jsx_attribute(opening, attribute, node.scope_id(), ctx).is_some()
+                    find_jsx_attribute(opening, attribute, scope_of(node.id(), ctx), ctx).is_some()
                 }) {
                     return;
                 }

@@ -49,6 +49,8 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 2:7-2:15 'resource' is assigned a value but never used.
 3:12-3:13 'x' is assigned a value but never used.
 2:5-2:6 'a' is assigned a value but never used.
+1:10-1:11 'f' is defined but never used.
+1:15-1:16 'a' is defined but never used.
 3:3-3:4 'a' is assigned a value but never used.
 3:3-3:4 'a' is assigned a value but never used.
 2:7-2:10 'foo' is assigned a value but only used as a type.
