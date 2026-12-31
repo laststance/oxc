@@ -57,6 +57,8 @@ struct VisitorState<'a, 'h> {
     pruned_scopes: FxHashSet<ScopeId>,
     /// Map from identifier ID to its normalized manual memo dependency.
     temporaries: FxHashMap<IdentifierId, ManualMemoDependency<'h>>,
+    /// The error that stops the published compiler.
+    error: Option<OxcDiagnostic>,
 }
 
 /// Validate that manual memoization (useMemo/useCallback) is preserved.
@@ -69,15 +71,17 @@ struct VisitorState<'a, 'h> {
 pub fn validate_preserved_manual_memoization<'h>(
     func: &ReactiveFunction<'h>,
     env: &mut Environment<'h>,
-) {
+) -> Result<(), OxcDiagnostic> {
     let mut state = VisitorState {
         env,
         manual_memo_state: None,
         scopes: FxHashSet::default(),
         pruned_scopes: FxHashSet::default(),
         temporaries: FxHashMap::default(),
+        error: None,
     };
     visit_block(&func.body, &mut state);
+    state.error.map_or(Ok(()), Err)
 }
 
 fn is_named(ident: &Identifier) -> bool {
@@ -108,6 +112,20 @@ fn visit_statement<'h>(stmt: &ReactiveStatement<'h>, state: &mut VisitorState<'_
 }
 
 fn visit_terminal<'h>(terminal: &ReactiveTerminalStatement<'h>, state: &mut VisitorState<'_, 'h>) {
+    // Only the published compiler looks at memo calls in the head of a loop
+    let head = match &terminal.terminal {
+        _ if !state.env.config.follow_published_compiler => vec![],
+        ReactiveTerminal::For { init, test, update, .. } => {
+            [Some(init), Some(test), update.as_ref()].into_iter().flatten().collect()
+        }
+        ReactiveTerminal::ForOf { init, test, .. } => vec![init, test],
+        ReactiveTerminal::ForIn { init, .. } => vec![init],
+        ReactiveTerminal::While { test, .. } | ReactiveTerminal::DoWhile { test, .. } => vec![test],
+        _ => vec![],
+    };
+    for value in head {
+        record_deps_in_value(value, state);
+    }
     match &terminal.terminal {
         ReactiveTerminal::If { consequent, alternate, .. } => {
             visit_block(consequent, state);
@@ -193,7 +211,17 @@ fn visit_instruction<'h>(instr: &ReactiveInstruction<'h>, state: &mut VisitorSta
             ..
         }) => {
             // TS: Diagnostics.invariant(state.manualMemoState == null, ...)
-            if state.manual_memo_state.is_some() {
+            if let Some(outer) = &state.manual_memo_state {
+                if state.env.config.follow_published_compiler && state.error.is_none() {
+                    let ids = format!("{}, {manual_memo_id}", outer.manual_memo_id);
+                    let error = diagnostics::unsupported_in_published_compiler(
+                        diagnostics::ErrorCategory::Invariant,
+                        "Unexpected nested StartMemoize instructions",
+                        instr.span,
+                    );
+                    state.error =
+                        Some(error.with_help(format!("Bad manual memoization ids: {ids}")));
+                }
                 return;
             }
 

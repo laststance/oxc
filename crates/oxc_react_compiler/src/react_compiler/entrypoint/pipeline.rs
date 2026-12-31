@@ -440,7 +440,7 @@ fn run_compile_fn<'a: 'ir, 'ir, const EMIT: bool>(
     if env.config.enable_preserve_existing_memoization_guarantees
         || env.config.validate_preserve_existing_memoization_guarantees
     {
-        validate_preserved_manual_memoization(&reactive_fn, env);
+        validate_preserved_manual_memoization(&reactive_fn, env)?;
     }
 
     // NOTE: we intentionally do NOT register the memo cache import here.

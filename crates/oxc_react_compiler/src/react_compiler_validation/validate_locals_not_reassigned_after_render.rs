@@ -618,6 +618,7 @@ fn update_context_values(
 fn infer_context_values_by_block(
     func: &HirFunction,
     functions: &IndexSlice<FunctionId, [HirFunction]>,
+    follow_published_compiler: bool,
 ) -> (ContextValues, FxHashMap<BlockId, ContextValues>, HoistedFunctionValues) {
     let mut initial = ContextValues::default();
     for context_place in &func.context {
@@ -678,6 +679,8 @@ fn infer_context_values_by_block(
             if let InstructionValue::StoreContext { lvalue, value, .. } = &instr.value
                 && lvalue.kind == InstructionKind::Function
                 && hoisted_function_contexts.contains(&lvalue.place.identifier)
+                // The published compiler has the function from its declaration on
+                && !follow_published_compiler
             {
                 hoisted_function_values.insert(lvalue.place.identifier, value.identifier);
             }
@@ -742,7 +745,7 @@ fn get_context_reassignment(
     let mut returned_captured_contexts = CapturedContexts::default();
     let mut returned_loaded_contexts = CapturedContexts::default();
     let (initial_context_values, context_values_by_block, hoisted_function_values) =
-        infer_context_values_by_block(func, functions);
+        infer_context_values_by_block(func, functions, env.config.follow_published_compiler);
 
     for (&block_id, block) in &func.body.blocks {
         let mut context_values = context_values_at_block_entry(

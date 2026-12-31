@@ -284,6 +284,8 @@ struct Env {
     data: FxHashMap<IdentifierId, RefAccessType>,
     temporaries: FxHashMap<IdentifierId, Place>,
     id_gen: RefIdGen,
+    /// Whether the types of a function never settled, where the published compiler throws.
+    is_unsettled: bool,
 }
 
 impl Env {
@@ -293,6 +295,7 @@ impl Env {
             data: FxHashMap::default(),
             temporaries: FxHashMap::default(),
             id_gen: RefIdGen::new(follow_published_compiler),
+            is_unsettled: false,
         }
     }
 
@@ -574,6 +577,10 @@ pub fn validate_no_ref_access_in_render(func: &HirFunction, env: &mut Environmen
         &mut ref_env,
         &mut errors,
     );
+    // It throws in an inner function too, whose other errors do not count
+    if ref_env.is_unsettled && env.config.follow_published_compiler {
+        errors = vec![diagnostics::invariant_ref_type_environment_did_not_converge()];
+    }
     let mut seen = FxHashSet::default();
     let retain = errors
         .iter()
@@ -1302,6 +1309,7 @@ fn validate_no_ref_access_in_render_impl(
     }
 
     if ref_env.has_changed() {
+        ref_env.is_unsettled = true;
         errors.push(diagnostics::invariant_ref_type_environment_did_not_converge());
         return RefAccessType::None;
     }
