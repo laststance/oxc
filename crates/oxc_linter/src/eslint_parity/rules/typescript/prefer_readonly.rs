@@ -90,10 +90,6 @@ impl Rule for PreferReadonly {
         serde_json::from_value::<DefaultRuleConfig<Self>>(value).map(DefaultRuleConfig::into_inner)
     }
 
-    fn to_configuration(&self) -> Option<Result<serde_json::Value, serde_json::Error>> {
-        Some(serde_json::to_value(&self.0))
-    }
-
     fn run_once(&self, ctx: &LintContext) {
         // Classes around the current node, the innermost one last
         let mut classes: Vec<ClassScope> = vec![];
@@ -224,33 +220,31 @@ impl PreferReadonly {
                 || value.is_none_or(|it| matches!(it, Expression::ArrowFunctionExpression(_)))
         };
         for element in &class.body.body {
-            match element {
-                ClassElement::PropertyDefinition(it) => {
-                    let is_private = it.accessibility == Some(TSAccessibility::Private)
-                        || it.key.is_private_identifier();
-                    if is_private
-                        && !it.readonly
-                        && is_checked(it.value.as_ref())
-                        && let Some(name) = member_name(&it.key, ctx)
-                    {
-                        let group = if it.r#static { &mut statics } else { &mut members };
-                        set(group, name, Member::Property(it));
-                    }
-                }
-                ClassElement::MethodDefinition(it)
-                    if it.kind == MethodDefinitionKind::Constructor =>
+            if let ClassElement::PropertyDefinition(it) = element
+                && (it.accessibility == Some(TSAccessibility::Private)
+                    || it.key.is_private_identifier())
+                && !it.readonly
+                && is_checked(it.value.as_ref())
+                && let Some(name) = member_name(&it.key, ctx)
+            {
+                let group = if it.r#static { &mut statics } else { &mut members };
+                set(group, name, Member::Property(it));
+            }
+        }
+        // A parameter replaces a property of the same name, also one behind the constructor
+        for element in &class.body.body {
+            let ClassElement::MethodDefinition(it) = element else { continue };
+            if it.kind != MethodDefinitionKind::Constructor {
+                continue;
+            }
+            for parameter in &it.value.params.items {
+                if parameter.accessibility == Some(TSAccessibility::Private)
+                    && !parameter.readonly
+                    && is_checked(parameter.initializer.as_deref())
+                    && let Some(name) = parameter.pattern.get_identifier_name()
                 {
-                    for parameter in &it.value.params.items {
-                        if parameter.accessibility == Some(TSAccessibility::Private)
-                            && !parameter.readonly
-                            && is_checked(parameter.initializer.as_deref())
-                            && let Some(name) = parameter.pattern.get_identifier_name()
-                        {
-                            set(&mut members, name.to_string(), Member::Parameter(parameter));
-                        }
-                    }
+                    set(&mut members, name.to_string(), Member::Parameter(parameter));
                 }
-                _ => {}
             }
         }
         ClassScope {
