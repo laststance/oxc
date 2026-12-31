@@ -10,10 +10,11 @@ use oxc_ast::{
     ast::{ArrayExpressionElement, Expression, ObjectPropertyKind, Statement},
 };
 use oxc_diagnostics::OxcDiagnostic;
+use oxc_ecmascript::{ToBoolean, WithoutGlobalReferenceInformation};
 use oxc_macros::declare_oxc_lint;
 use oxc_parser::Source;
 use oxc_span::{GetSpan, SourceType, Span};
-use oxc_syntax::operator::UnaryOperator;
+use oxc_syntax::operator::{LogicalOperator, UnaryOperator};
 
 use crate::{
     AstNode,
@@ -136,7 +137,7 @@ impl ChunknameRule {
             AstKind::ImportExpression(import) => {
                 self.check(import.span, import.source.without_parentheses().span(), ctx, original);
             }
-            AstKind::CallExpression(call) if !self.import_functions.is_empty() => {
+            AstKind::CallExpression(call) => {
                 let Expression::Identifier(callee) = call.callee.without_parentheses() else {
                     return;
                 };
@@ -278,8 +279,7 @@ fn is_valid_object(text: &str) -> bool {
 fn can_evaluate(expression: &Expression) -> bool {
     match expression.without_parentheses() {
         Expression::Identifier(name) => {
-            name.name == "undefined"
-                || name.name == "arguments"
+            matches!(name.name.as_str(), "undefined" | "arguments")
                 || GLOBALS_BUILTIN.contains_key(name.name.as_str())
         }
         Expression::ObjectExpression(object) => {
@@ -300,18 +300,29 @@ fn can_evaluate(expression: &Expression) -> bool {
             element => element.as_expression().is_none_or(can_evaluate),
         }),
         Expression::UnaryExpression(unary) => {
-            unary.operator == UnaryOperator::Typeof || can_evaluate(&unary.argument)
+            // These two accept a name that nothing declares
+            let accepts_any_name =
+                matches!(unary.operator, UnaryOperator::Typeof | UnaryOperator::Delete);
+            (accepts_any_name && unary.argument.without_parentheses().is_identifier_reference())
+                || can_evaluate(&unary.argument)
         }
         Expression::BinaryExpression(binary) => {
             can_evaluate(&binary.left) && can_evaluate(&binary.right)
         }
         Expression::LogicalExpression(logical) => {
-            can_evaluate(&logical.left) && can_evaluate(&logical.right)
+            // `1 || a` never gets to `a`
+            let stops = match logical.operator {
+                LogicalOperator::And => is_truthy(&logical.left) == Some(false),
+                LogicalOperator::Or => is_truthy(&logical.left) == Some(true),
+                LogicalOperator::Coalesce => false,
+            };
+            can_evaluate(&logical.left) && (stops || can_evaluate(&logical.right))
         }
         Expression::ConditionalExpression(conditional) => {
+            let test = is_truthy(&conditional.test);
             can_evaluate(&conditional.test)
-                && can_evaluate(&conditional.consequent)
-                && can_evaluate(&conditional.alternate)
+                && (test == Some(false) || can_evaluate(&conditional.consequent))
+                && (test == Some(true) || can_evaluate(&conditional.alternate))
         }
         Expression::SequenceExpression(sequence) => sequence.expressions.iter().all(can_evaluate),
         Expression::TemplateLiteral(template) => template.expressions.iter().all(can_evaluate),
@@ -321,6 +332,11 @@ fn can_evaluate(expression: &Expression) -> bool {
         | Expression::NewTarget(_) => true,
         expression => expression.is_literal(),
     }
+}
+
+/// Whether a value counts as true, if it is known.
+fn is_truthy(expression: &Expression) -> Option<bool> {
+    expression.to_boolean(&WithoutGlobalReferenceInformation {})
 }
 
 #[test]
