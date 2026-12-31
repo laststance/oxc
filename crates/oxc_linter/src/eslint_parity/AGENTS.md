@@ -115,6 +115,8 @@ The tests of a package with `files` in `originals.json` read other files. `node 
 
 A rule must not ask the process for its folder in such a case. `settings.eslintParityCase` has `cwd`, and `resolved` with the answers of import resolvers that are JavaScript code.
 
+Oxlint lints files in several threads. What a rule keeps for the next file has to be right for every file, so put all that the answer depends on into the key: the folder that asks, the parser, the settings. After a change to such a cache: `cargo build -p oxlint && node tasks/eslint_parity/same-every-run.mjs`. Originals often get this wrong. We give the answer that a file gets when it is linted first.
+
 ## Rules that read types
 
 Some originals of `@typescript-eslint` and `@eslint-react` call the TypeScript checker. `tasks/eslint_parity/TYPE-AWARE.md` says why the checker runs inside `oxlint`, and what it costs. The steps above stay the same. What is new:
