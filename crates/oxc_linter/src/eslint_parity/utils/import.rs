@@ -1,6 +1,5 @@
 //! Parts that rules of `eslint-plugin-import` and `eslint-plugin-import-x` share.
 
-
 use schemars::JsonSchema;
 use serde::Deserialize;
 

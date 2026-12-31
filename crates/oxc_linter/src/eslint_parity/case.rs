@@ -410,13 +410,12 @@ fn build_config(case: &Case) -> Result<(Config, ExternalPluginStore), Outcome> {
     if case.eslint_parity {
         config["options"] = json!({ "eslintParity": true });
     }
-    read_config(config)
+    read_config(&config)
 }
 
-fn read_config(config: serde_json::Value) -> Result<(Config, ExternalPluginStore), Outcome> {
+fn read_config(config: &serde_json::Value) -> Result<(Config, ExternalPluginStore), Outcome> {
     let refused = |config: String| Outcome::Config { config };
-    let oxlintrc =
-        Oxlintrc::from_json_value(&config).map_err(|error| refused(error.to_string()))?;
+    let oxlintrc = Oxlintrc::from_json_value(config).map_err(|error| refused(error.to_string()))?;
     let mut plugins = ExternalPluginStore::default();
     let config = ConfigStoreBuilder::from_oxlintrc(true, oxlintrc, None, &mut plugins, None)
         .and_then(|builder| builder.build(&mut plugins))
@@ -505,7 +504,7 @@ pub struct FileReport {
 /// # Errors
 /// Returns the outcome if the config is refused or Oxc cannot parse the file.
 pub fn lint_file(
-    config: Value,
+    config: &Value,
     cwd: &Path,
     path: &Path,
     code: &str,
@@ -527,7 +526,7 @@ pub fn lint_file(
 /// # Errors
 /// Returns a text if the config is refused, or if TypeScript cannot load a file.
 pub fn lint_files_with_types(
-    config: Value,
+    config: &Value,
     cwd: &Path,
     files: &[(PathBuf, String)],
 ) -> Result<Vec<Result<Vec<FileReport>, Outcome>>, String> {
@@ -652,7 +651,7 @@ impl RuleSet {
                     (name.clone(), entry.into())
                 })
                 .collect();
-            read_config(json!({
+            read_config(&json!({
                 "plugins": self.plugins,
                 "categories": {},
                 "options": { "eslintParity": true },
@@ -884,7 +883,7 @@ fn lint_typed_with(
     // Each case has its own config for its rule, but this option only counts in the root config
     let is_parity = cases.first().is_some_and(|case| case.eslint_parity);
     let base = json!({ "categories": {}, "options": { "eslintParity": is_parity } });
-    let Ok((base, plugins)) = read_config(base) else { unreachable!("the config is valid") };
+    let Ok((base, plugins)) = read_config(&base) else { unreachable!("the config is valid") };
     let mut messages: FxHashMap<PathBuf, Result<Vec<Message>, String>> = FxHashMap::default();
     let config = ConfigStore::new(base, configs, plugins);
     let options = LintOptions { fix: FixKind::All, ..LintOptions::default() };
