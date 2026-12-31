@@ -88,11 +88,12 @@ pub fn start_of(file: P<SourceFile>, node: P<Node>) -> u32 {
 }
 
 /// Whether typescript-eslint's `convert.js` makes an ESTree node of type `ty` from this kind.
+///
+/// Only holds the nodes that a rule asks for. Add a line when a new rule asks for another one.
 #[expect(clippy::match_same_arms, reason = "each line of the table names one Oxc node")]
 fn is_made_from(ty: AstType, kind: Kind) -> bool {
     use Kind as K;
     match ty {
-        AstType::Program => kind == K::SourceFile,
         // `convert.js` makes the name of a constructor from the whole constructor
         AstType::IdentifierName => {
             matches!(kind, K::Identifier | K::PrivateIdentifier | K::StringLiteral)
@@ -152,35 +153,11 @@ fn is_made_from(ty: AstType, kind: Kind) -> bool {
         AstType::AssignmentTargetPropertyProperty => kind == K::PropertyAssignment,
         AstType::AwaitExpression => kind == K::AwaitExpression,
         AstType::YieldExpression => kind == K::YieldExpression,
-        AstType::BlockStatement | AstType::FunctionBody => kind == K::Block,
-        AstType::VariableDeclaration => {
-            matches!(kind, K::VariableStatement | K::VariableDeclarationList)
-        }
         AstType::VariableDeclarator => kind == K::VariableDeclaration,
-        AstType::EmptyStatement => kind == K::EmptyStatement,
-        AstType::ExpressionStatement | AstType::Directive => kind == K::ExpressionStatement,
-        AstType::IfStatement => kind == K::IfStatement,
-        AstType::DoWhileStatement => kind == K::DoStatement,
-        AstType::WhileStatement => kind == K::WhileStatement,
-        AstType::ForStatement => kind == K::ForStatement,
-        AstType::ForInStatement => kind == K::ForInStatement,
-        AstType::ForOfStatement => kind == K::ForOfStatement,
-        AstType::ContinueStatement => kind == K::ContinueStatement,
-        AstType::BreakStatement => kind == K::BreakStatement,
         AstType::ReturnStatement => kind == K::ReturnStatement,
-        AstType::WithStatement => kind == K::WithStatement,
-        AstType::SwitchStatement => kind == K::SwitchStatement,
-        AstType::SwitchCase => matches!(kind, K::CaseClause | K::DefaultClause),
-        AstType::LabeledStatement => kind == K::LabeledStatement,
-        AstType::ThrowStatement => kind == K::ThrowStatement,
-        AstType::TryStatement => kind == K::TryStatement,
-        AstType::CatchClause => kind == K::CatchClause,
-        AstType::CatchParameter => kind == K::VariableDeclaration,
-        AstType::DebuggerStatement => kind == K::DebuggerStatement,
         AstType::AssignmentPattern => matches!(kind, K::Parameter | K::BindingElement),
         AstType::ObjectPattern => kind == K::ObjectBindingPattern,
         AstType::ArrayPattern => kind == K::ArrayBindingPattern,
-        AstType::BindingProperty | AstType::BindingRestElement => kind == K::BindingElement,
         AstType::Function => matches!(
             kind,
             K::FunctionDeclaration
@@ -198,18 +175,9 @@ fn is_made_from(ty: AstType, kind: Kind) -> bool {
             matches!(kind, K::ClassDeclaration | K::ClassExpression)
         }
         AstType::PropertyDefinition | AstType::AccessorProperty => kind == K::PropertyDeclaration,
-        AstType::StaticBlock => kind == K::ClassStaticBlockDeclaration,
-        AstType::ImportDeclaration => kind == K::ImportDeclaration,
         AstType::ImportSpecifier => kind == K::ImportSpecifier,
         AstType::ImportDefaultSpecifier => kind == K::ImportClause,
         AstType::ImportNamespaceSpecifier => kind == K::NamespaceImport,
-        AstType::ImportAttribute => kind == K::ImportAttribute,
-        AstType::ExportNamedDeclaration
-        | AstType::ExportFromDeclaration
-        | AstType::ExportAllDeclaration => kind == K::ExportDeclaration,
-        AstType::ExportDefaultDeclaration | AstType::TSExportAssignment => {
-            kind == K::ExportAssignment
-        }
         AstType::ExportSpecifier => kind == K::ExportSpecifier,
         AstType::BooleanLiteral => matches!(kind, K::TrueKeyword | K::FalseKeyword),
         AstType::NullLiteral | AstType::TSNullKeyword => kind == K::NullKeyword,
@@ -221,47 +189,16 @@ fn is_made_from(ty: AstType, kind: Kind) -> bool {
         AstType::JSXOpeningElement => {
             matches!(kind, K::JsxOpeningElement | K::JsxSelfClosingElement)
         }
-        AstType::JSXClosingElement => kind == K::JsxClosingElement,
         AstType::JSXFragment => kind == K::JsxFragment,
-        AstType::JSXOpeningFragment => kind == K::JsxOpeningFragment,
-        AstType::JSXClosingFragment => kind == K::JsxClosingFragment,
         AstType::JSXNamespacedName => kind == K::JsxNamespacedName,
         AstType::JSXMemberExpression => kind == K::PropertyAccessExpression,
         AstType::JSXExpressionContainer | AstType::JSXSpreadChild => kind == K::JsxExpression,
-        AstType::JSXAttribute => kind == K::JsxAttribute,
-        AstType::JSXSpreadAttribute => kind == K::JsxSpreadAttribute,
         AstType::JSXIdentifier => matches!(kind, K::Identifier | K::ThisKeyword),
-        AstType::JSXText => matches!(kind, K::JsxText | K::JsxTextAllWhiteSpaces),
         AstType::TSEnumDeclaration | AstType::TSEnumBody => kind == K::EnumDeclaration,
-        AstType::TSEnumMember => kind == K::EnumMember,
-        AstType::TSLiteralType => kind == K::LiteralType,
-        AstType::TSConditionalType => kind == K::ConditionalType,
         AstType::TSUnionType => kind == K::UnionType,
         AstType::TSIntersectionType => kind == K::IntersectionType,
-        AstType::TSParenthesizedType => kind == K::ParenthesizedType,
-        AstType::TSTypeOperator => kind == K::TypeOperator,
-        AstType::TSArrayType => kind == K::ArrayType,
-        AstType::TSIndexedAccessType => kind == K::IndexedAccessType,
-        AstType::TSTupleType => kind == K::TupleType,
-        AstType::TSNamedTupleMember => kind == K::NamedTupleMember,
-        AstType::TSOptionalType => kind == K::OptionalType,
-        AstType::TSRestType => matches!(kind, K::RestType | K::NamedTupleMember),
-        AstType::TSAnyKeyword => kind == K::AnyKeyword,
-        AstType::TSStringKeyword => kind == K::StringKeyword,
-        AstType::TSBooleanKeyword => kind == K::BooleanKeyword,
-        AstType::TSNumberKeyword => kind == K::NumberKeyword,
-        AstType::TSNeverKeyword => kind == K::NeverKeyword,
-        AstType::TSIntrinsicKeyword => kind == K::IntrinsicKeyword,
-        AstType::TSUnknownKeyword => kind == K::UnknownKeyword,
-        AstType::TSUndefinedKeyword => kind == K::UndefinedKeyword,
-        AstType::TSVoidKeyword => kind == K::VoidKeyword,
-        AstType::TSSymbolKeyword => kind == K::SymbolKeyword,
-        AstType::TSObjectKeyword => kind == K::ObjectKeyword,
-        AstType::TSBigIntKeyword => kind == K::BigIntKeyword,
-        AstType::TSThisType => kind == K::ThisType,
         AstType::TSTypeReference => kind == K::TypeReference,
         AstType::TSQualifiedName | AstType::TSImportTypeQualifiedName => kind == K::QualifiedName,
-        AstType::TSTypeParameter => kind == K::TypeParameter,
         AstType::TSTypeAliasDeclaration => kind == K::TypeAliasDeclaration,
         AstType::TSClassImplements | AstType::TSInterfaceHeritage => {
             // Version 7 of TypeScript reads the name as a type
@@ -271,35 +208,23 @@ fn is_made_from(ty: AstType, kind: Kind) -> bool {
         AstType::TSInterfaceDeclaration | AstType::TSInterfaceBody => {
             kind == K::InterfaceDeclaration
         }
-        AstType::TSPropertySignature => kind == K::PropertySignature,
-        AstType::TSIndexSignature => kind == K::IndexSignature,
         AstType::TSCallSignatureDeclaration => kind == K::CallSignature,
         AstType::TSMethodSignature => {
             matches!(kind, K::MethodSignature | K::GetAccessor | K::SetAccessor)
         }
         AstType::TSConstructSignatureDeclaration => kind == K::ConstructSignature,
-        AstType::TSTypePredicate => kind == K::TypePredicate,
         AstType::TSExternalModuleDeclaration
         | AstType::TSNamespaceDeclaration
         | AstType::TSGlobalDeclaration => kind == K::ModuleDeclaration,
-        AstType::TSModuleBlock => kind == K::ModuleBlock,
-        AstType::TSTypeLiteral => kind == K::TypeLiteral,
-        AstType::TSInferType => kind == K::InferType,
-        AstType::TSTypeQuery => matches!(kind, K::TypeQuery | K::ImportType),
-        AstType::TSImportType => kind == K::ImportType,
         AstType::TSFunctionType => kind == K::FunctionType,
         AstType::TSConstructorType => kind == K::ConstructorType,
-        AstType::TSMappedType => kind == K::MappedType,
         AstType::TSTemplateLiteralType => kind == K::TemplateLiteralType,
         AstType::TSAsExpression => kind == K::AsExpression,
         AstType::TSSatisfiesExpression => kind == K::SatisfiesExpression,
         AstType::TSTypeAssertion => kind == K::TypeAssertionExpression,
         AstType::TSNonNullExpression => kind == K::NonNullExpression,
         AstType::TSImportEqualsDeclaration => kind == K::ImportEqualsDeclaration,
-        AstType::TSExternalModuleReference => kind == K::ExternalModuleReference,
-        AstType::TSNamespaceExportDeclaration => kind == K::NamespaceExportDeclaration,
-        AstType::Decorator => kind == K::Decorator,
-        // Nodes that only exist in Oxc's tree, or that no rule asks types for
+        // Nodes that only exist in Oxc's tree, or that no rule asks for. A debug build says so in `ts_node`
         _ => false,
     }
 }

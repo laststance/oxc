@@ -138,6 +138,12 @@ function settingsFor({ settings, mockedFile, resolved, hidesPackageJson, languag
   return mockedFile === undefined ? known : { ...known, eslintParityCase: { mockedFile } };
 }
 
+/** Whether the options name a file of the case's project with another casing, which only Linux tells apart. */
+function namesFileInOtherCasing({ options, project }) {
+  const text = JSON.stringify(options);
+  return Object.keys(project ?? {}).some((file) => !text.includes(`"${file}"`) && text.toLowerCase().includes(`"${file.toLowerCase()}"`));
+}
+
 /**
  * @param name - npm name of the original plugin.
  * @param plugin - Folder name of its rules in `oxc_linter`.
@@ -166,7 +172,7 @@ export function toRunnerCase(name, plugin, testCase) {
     ...((/typescript/.test(testCase.language.parser ?? "") || testCase.expected?.typescript || holdsTypes) && /\.[cm]?jsx?$/.test(path) && { typescript: true }),
     ...(testCase.language.sourceType === "script" && { script: true }),
     ...(readsFiles && { files: name }),
-    ...(readsFiles && ignoresCasing(testCase, filesFolderOf(name)) && { ignores_casing: true }),
+    ...(((readsFiles && ignoresCasing(testCase, filesFolderOf(name))) || namesFileInOtherCasing(testCase)) && { ignores_casing: true }),
     cross_module: plugin.startsWith("import"),
     ...(typed && { typed }),
   };

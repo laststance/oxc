@@ -128,6 +128,12 @@ impl Rule for NoUnsafeAssignment {
                 let key = property_key_node(&it.key);
                 check_assignment(key, &it.value, it.span, Comparison::Contextual, ctx);
             }
+            // The value of a getter has the type that it returns, the one of a setter that of its parameter
+            AstKind::ObjectMethodProperty(it) => {
+                let ty = ctx.types().type_at(AstKind::Function(&it.value));
+                let key = property_key_node(&it.key);
+                check_type(key, ty, None, it.span, Comparison::Contextual, ctx);
+            }
             AstKind::JSXAttribute(it) => {
                 let Some(JSXAttributeValue::ExpressionContainer(container)) = &it.value else {
                     return;
@@ -371,8 +377,19 @@ fn check_assignment<'a>(
     comparison: Comparison,
     ctx: &LintContext<'a>,
 ) -> bool {
+    check_type(receiver, ctx.types().type_of(sender), Some(sender), span, comparison, ctx)
+}
+
+/// [`check_assignment`] of a value whose type is known. A getter or a method is a value without an expression.
+fn check_type<'a>(
+    receiver: AstKind<'a>,
+    sender_type: P<Type>,
+    sender: Option<&'a Expression<'a>>,
+    span: Span,
+    comparison: Comparison,
+    ctx: &LintContext<'a>,
+) -> bool {
     let types = ctx.types();
-    let sender_type = types.type_of(sender);
     let is_any = is_type_any_type(sender_type);
     if !is_any && comparison == Comparison::None {
         return false;
@@ -385,7 +402,7 @@ fn check_assignment<'a>(
         .flatten();
     let receiver_type = contextual.unwrap_or_else(|| checker.get_type_at_location(receiver));
     if !is_any {
-        let sender = Some(unparenthesized(sender));
+        let sender = sender.map(unparenthesized);
         let Some((sender, receiver)) =
             is_unsafe_assignment(checker, sender_type, receiver_type, sender)
         else {
@@ -404,7 +421,7 @@ fn check_assignment<'a>(
     drop(guard);
     let name = name_of(sender_type);
     let mut message = format!("Unsafe assignment of an {name} value.");
-    if is_any_this(sender, ctx) {
+    if sender.is_some_and(|sender| is_any_this(sender, ctx)) {
         message += " `this` is typed as `any`.\nYou can try to fix this by turning on the `noImplicitThis` compiler option, or adding a `this` parameter to the function.";
     }
     report(ctx, span, message);

@@ -21,9 +21,9 @@ use crate::{
     eslint_parity::utils::{
         member_names::static_member_value,
         ts_api_utils::{
-            call_signatures, construct_signatures, is_boolean_literal_type, is_rest_parameter,
-            is_type_parameter, is_type_reference, number_index_type, type_constituents,
-            union_constituents,
+            call_signatures, construct_signatures, get_properties, is_boolean_literal_type,
+            is_rest_parameter, is_type_parameter, is_type_reference, number_index_type,
+            type_constituents, union_constituents,
         },
         type_utils::{
             get_constrained_type_at_location, get_contextual_type, is_nullable_type,
@@ -1165,8 +1165,8 @@ fn has_same_properties(
     uncast: P<Type>,
     cast: P<Type>,
 ) -> bool {
-    let uncast_properties = checker.get_properties_of_type(uncast);
-    let cast_properties = checker.get_properties_of_type(cast);
+    let uncast_properties = get_properties(checker, uncast);
+    let cast_properties = get_properties(checker, cast);
     uncast_properties.len() == cast_properties.len()
         && uncast_properties.iter().all(|property| {
             cast_properties.iter().find(|it| it.name() == property.name()).is_some_and(|other| {
