@@ -148,6 +148,18 @@ function storesEmptyArrayInParentheses(node) {
   return Boolean((array && ts.isArrayLiteralExpression(array) && array.elements.length === 0) || ts.forEachChild(node, storesEmptyArrayInParentheses));
 }
 
+/**
+ * Whether the code has an alias with a parameter that its type does not use, as in `type A<T> = 1 | 2`.
+ * `A<number>` and `A<string>` are one type in TypeScript 6. Version 7 keeps them apart.
+ */
+function hasUnusedAliasParameter(node) {
+  if (ts.isTypeAliasDeclaration(node) && node.typeParameters) {
+    const uses = (name, child) => (ts.isIdentifier(child) && child.text === name) || Boolean(ts.forEachChild(child, (inner) => uses(name, inner)));
+    if (node.typeParameters.some((parameter) => !uses(parameter.name.text, node.type))) return true;
+  }
+  return Boolean(ts.forEachChild(node, hasUnusedAliasParameter));
+}
+
 /** Compares the types of each `a as T`, as `no-unsafe-type-assertion` does. */
 function compareAssertedTypes(node, checker) {
   if (ts.isAssertionExpression(node)) checker.isTypeAssignableTo(checker.getTypeAtLocation(node.expression), checker.getTypeAtLocation(node));
@@ -162,7 +174,8 @@ function compareAssertedTypes(node, checker) {
  * to find its own type. TypeScript gives such a type up at the place where it notices the circle, and
  * the versions notice it at other places. The others are JavaScript that declares by assignment, an
  * assignment to a name in parentheses, `satisfies` in front of a property, an empty array in
- * parentheses, and recursive types on which only TypeScript 6 runs out of stack.
+ * parentheses, an alias with a parameter that nothing uses, and recursive types on which only
+ * TypeScript 6 runs out of stack.
  */
 export async function dependsOnTypeScriptVersion({ code, filename, language, ...testCase }) {
   if (testCase.project) return askInProject({ code, filename, language, ...testCase }, dependsOnTypeScriptVersion);
@@ -173,7 +186,7 @@ export async function dependsOnTypeScriptVersion({ code, filename, language, ...
   const { services } = typescriptParser.parseForESLint(code, { ...parserOptions, filePath });
   const file = services.program.getSourceFile(filePath);
   if (ts.isSourceFileJS(file) && declaresByAssignment(file)) return true;
-  if ([declaresNameInParentheses, readsThroughSatisfies, storesEmptyArrayInParentheses].some((differs) => differs(file))) return true;
+  if ([declaresNameInParentheses, readsThroughSatisfies, storesEmptyArrayInParentheses, hasUnusedAliasParameter].some((differs) => differs(file))) return true;
   try {
     compareAssertedTypes(file, services.program.getTypeChecker());
     return services.program.getSemanticDiagnostics(file).some((error) => CIRCULAR.has(error.code));

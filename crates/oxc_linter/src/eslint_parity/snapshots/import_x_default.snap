@@ -31,7 +31,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:8-1:9 No default export found in imported module "./assign-body".
 1:8-1:9 No default export found in imported module "./t40.js".
 1:15-1:25 Parse errors in imported module './t15.js': Unexpected token = (1:7)
-1:15-1:25 Parse errors in imported module './t53.js': Unexpected token #a (1:10)
+1:8-1:9 No default export found in imported module "./t53.js".
 1:15-1:25 Parse errors in imported module './t39.js': A variable declaration list must have at least one variable declarator. (1:0)
 1:8-1:9 No default export found in imported module "./broken-string.js".
 1:8-1:9 No default export found in imported module "./t26.js".

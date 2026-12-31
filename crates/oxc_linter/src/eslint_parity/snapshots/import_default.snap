@@ -76,5 +76,5 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:15-1:25 Parse errors in imported module './t58.ts': A class declaration without the 'default' modifier must have a name. (2:0)
 1:15-1:33 Parse errors in imported module './broken-word.js': Unexpected token b (2:7)
 1:15-1:25 Parse errors in imported module './t26.js': ';' expected. (2:12)
-1:15-1:25 Parse errors in imported module './t53.js': Unexpected token #a (1:10)
+1:15-1:25 Parse errors in imported module './t53.js': Unexpected token #a (2:3)
 1:15-1:25 Parse errors in imported module './t32.ts': ',' expected. (1:22)
