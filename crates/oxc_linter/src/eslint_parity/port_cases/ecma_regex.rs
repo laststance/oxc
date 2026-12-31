@@ -4,7 +4,7 @@ use std::{cell::Cell, fmt::Write as _};
 
 use serde_json::Value;
 
-use crate::eslint_parity::utils::ecma_regex::EcmaRegex;
+use crate::eslint_parity::utils::ecma_regex::{EcmaRegex, escape_pattern, regex_source};
 
 /// @param `input` - `{"pattern", "flags", "texts": [text]}`.
 pub(super) fn describe(input: &Value) -> String {
@@ -34,5 +34,7 @@ pub(super) fn describe(input: &Value) -> String {
     let tested: String =
         texts.iter().map(|text| if regex.test(text, &last_index) { '1' } else { '0' }).collect();
     let _ = writeln!(log, "test {tested}");
+    let _ = writeln!(log, "source {}", Value::String(regex_source(pattern)));
+    let _ = writeln!(log, "escaped {}", Value::String(escape_pattern(pattern)));
     log
 }
