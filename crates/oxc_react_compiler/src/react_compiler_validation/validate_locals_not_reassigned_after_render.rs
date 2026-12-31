@@ -70,7 +70,10 @@ pub fn validate_locals_not_reassigned_after_render(func: &HirFunction, env: &mut
         };
         context_variables.insert(place.identifier);
     }
-    collect_outer_context_variables(func, &mut context_variables);
+    // The published compiler only knows the variables that come before the function
+    if !env.config.follow_published_compiler {
+        collect_outer_context_variables(func, &mut context_variables);
+    }
 
     let reassignment = get_context_reassignment(
         func,
