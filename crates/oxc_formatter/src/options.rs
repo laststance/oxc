@@ -55,6 +55,29 @@ pub struct JsFormatOptions {
     /// - `"end"`: Places the operator at the end of the current line (default).
     pub operator_position: OperatorPosition,
 
+    /// Whether a union type that does not fit on its line first moves to the next line as a whole,
+    /// as Prettier 3.9 and later print it. Its members only take a line each if it does not fit there.
+    ///
+    /// Defaults to false, which breaks the members apart right away (DIVERGENCES.md#union-annotation-flat-retry).
+    /// Oxfmt does not set it. The Oxlint rule `prettier/prettier` does.
+    pub union_on_next_line: bool,
+
+    /// Whether to make some exceptions of Prettier, where this formatter prints one construct in one way everywhere
+    /// (`uniform-rule` in DIVERGENCES.md):
+    /// - parentheses around a `return`, `throw` or `yield` argument with an own-line comment before a member's `.`
+    ///   (DIVERGENCES.md#return-member-comment-no-parens)
+    /// - no break behind the `(` of a binary-like or conditional object of `[c]`
+    ///   (DIVERGENCES.md#computed-member-object-paren-break)
+    /// - an `if` body on its own line, if a line comment stands between it and the `else`
+    ///   (DIVERGENCES.md#head-body-comment-relocation)
+    /// - no indentation in the parentheses of a comma expression, but for a unary's argument and an arrow's body,
+    ///   and a break behind the `=` before it (DIVERGENCES.md#sequence-indent-in-parens). Behind a `return`,
+    ///   `throw` or `yield`, all of its expressions break with the parentheses
+    /// - a break before the `.` behind the `!` of a member chain
+    ///
+    /// Defaults to false. Oxfmt does not set it. The Oxlint rule `prettier/prettier` does.
+    pub prettier_exceptions: bool,
+
     /// Sort import statements. By default disabled.
     pub sort_imports: Option<SortImportsOptions>,
     /// Enable Tailwind CSS class sorting in JSX class/className attributes.
