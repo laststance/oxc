@@ -297,3 +297,8 @@ where
     }
     EcmaRegex::new(&pattern, "u").map(Some).map_err(serde::de::Error::custom)
 }
+
+#[test]
+fn test() {
+    crate::eslint_parity::port_cases::test("ecma_regex");
+}

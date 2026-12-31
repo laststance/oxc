@@ -170,3 +170,8 @@ fn without_reversed_ranges(range: &str) -> String {
     result.push_str(&range[end..]);
     result
 }
+
+#[test]
+fn test() {
+    crate::eslint_parity::port_cases::test("node_ignore");
+}

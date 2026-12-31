@@ -191,3 +191,8 @@ mod test {
         assert_eq!(units(&from_units(halves.clone())), halves);
     }
 }
+
+#[test]
+fn test() {
+    crate::eslint_parity::port_cases::test("js_text");
+}
