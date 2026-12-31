@@ -48,6 +48,16 @@ function recorder(isReact, log) {
   const list = (segments) => segments.map(name).join(",");
   /** The open code paths, each with the segments that have started and not ended. */
   const paths = [];
+  /** What a walk visits, leaving out what only every third segment leads to, as the port does. */
+  const walked = (codePath, options) => {
+    const visited = [];
+    codePath.traverseSegments(options, (segment, controller) => {
+      const own = name(segment);
+      visited.push(`${own}<${list(segment.prevSegments)}`);
+      if (Number(own.slice(1)) % 3 === 2) controller.skip();
+    });
+    return visited.join(" ");
+  };
   const events = {
     onCodePathStart(codePath, node) {
       paths.push({ codePath, started: new Set(), dead: new Set() });
@@ -65,9 +75,11 @@ function recorder(isReact, log) {
         const segment = queue[index];
         const own = name(segment);
         const next = list(segment.nextSegments);
-        log.push(` ${own} next ${next} prev ${list(segment.prevSegments)}`);
+        log.push(` ${own} next ${next} prev ${list(segment.prevSegments)} all ${list(segment.allPrevSegments)}`);
         for (const following of segment.nextSegments) if (!queue.includes(following)) queue.push(following);
       }
+      // The rules of Hooks never walk a path
+      if (!isReact) log.push(`walk ${walked(codePath, {})}`);
       paths.pop();
       log.push("end");
     },
@@ -89,12 +101,7 @@ function recorder(isReact, log) {
     onCodePathSegmentLoop(from, to) {
       // The rules of Hooks never ask about loops
       if (isReact) return;
-      const visited = [];
-      paths.at(-1).codePath.traverseSegments({ first: to, last: from }, (segment) => {
-        const own = name(segment);
-        visited.push(`${own}<${list(segment.prevSegments)}`);
-      });
-      log.push(`loop ${visited.join(" ")}`);
+      log.push(`loop ${walked(paths.at(-1).codePath, { first: to, last: from })}`);
     },
   };
   const probe = (mark, node) => {
@@ -161,6 +168,8 @@ const WRITTEN = [
   "class C { #p; m(o) { o?.#p; o.a?.#p.q(f()); g(); } }",
   "class C { #p; m(o) { try { this.#p; } catch { f(); } return o?.#p ?? g(); } }",
   "while (null) { f(); } g();",
+  "a?.b[c]; f(); a?.[b].c[d]?.[e]; g();",
+  "class C { #p; m(o) { o?.a.#p; o?.a[b].#p; g(); } }",
 ];
 
 export function seeds() {
