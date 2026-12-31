@@ -8,6 +8,8 @@ use oxc_estree::{
 };
 use oxc_span::Span;
 
+use super::broken_module::after_blanks;
+
 /// Index of a node in an [`EstreeTree`].
 pub type EstreeId = u32;
 
@@ -76,6 +78,7 @@ impl EstreeTree {
         let is_typescript = program.source_type.is_typescript();
         // ESTree has about as many nodes as Oxc. Growing the lists copies them again and again
         let mut builder = Builder {
+            source_text: program.source_text,
             buffer: CodeBuffer::with_capacity(node_count * 24),
             formatter: CompactFormatter,
             is_typescript,
@@ -273,7 +276,8 @@ pub enum Visit {
 }
 
 /// Collects nodes where the JSON serializer would write braces.
-struct Builder {
+struct Builder<'t> {
+    source_text: &'t str,
     buffer: CodeBuffer,
     formatter: CompactFormatter,
     is_typescript: bool,
@@ -288,7 +292,7 @@ struct Builder {
     open_items: Vec<Value>,
 }
 
-impl Builder {
+impl Builder<'_> {
     fn add<T: ESTree + ?Sized>(&mut self, value: &T) -> Value {
         let start = self.buffer.len();
         self.result = None;
@@ -297,10 +301,10 @@ impl Builder {
     }
 }
 
-impl<'s> Serializer for &'s mut Builder {
+impl<'s, 't> Serializer for &'s mut Builder<'t> {
     type Formatter = CompactFormatter;
-    type StructSerializer = NodeBuilder<'s>;
-    type SequenceSerializer = ListBuilder<'s>;
+    type StructSerializer = NodeBuilder<'s, 't>;
+    type SequenceSerializer = ListBuilder<'s, 't>;
 
     /// The serializers ask it for the parameters of functions. JavaScript gives the same either way.
     fn include_ts_fields(&self) -> bool {
@@ -311,7 +315,7 @@ impl<'s> Serializer for &'s mut Builder {
         false
     }
 
-    fn serialize_struct(self) -> NodeBuilder<'s> {
+    fn serialize_struct(self) -> NodeBuilder<'s, 't> {
         let id = EstreeId::try_from(self.nodes.len()).unwrap_or(EstreeId::MAX);
         self.nodes.push(Node {
             r#type: Part::default(),
@@ -322,7 +326,7 @@ impl<'s> Serializer for &'s mut Builder {
         NodeBuilder { id, first_field: self.open_fields.len(), builder: self }
     }
 
-    fn serialize_sequence(self) -> ListBuilder<'s> {
+    fn serialize_sequence(self) -> ListBuilder<'s, 't> {
         ListBuilder { first_item: self.open_items.len(), builder: self }
     }
 
@@ -337,14 +341,19 @@ impl<'s> Serializer for &'s mut Builder {
     }
 }
 
-struct NodeBuilder<'s> {
+#[expect(clippy::cast_possible_truncation, reason = "files are under 4 GiB")]
+fn length_of(text: &str) -> u32 {
+    text.len() as u32
+}
+
+struct NodeBuilder<'s, 't> {
     id: EstreeId,
     /// Where the fields of this node start in `Builder::open_fields`.
     first_field: usize,
-    builder: &'s mut Builder,
+    builder: &'s mut Builder<'t>,
 }
 
-impl StructSerializer for NodeBuilder<'_> {
+impl StructSerializer for NodeBuilder<'_, '_> {
     type Config = ConfigNoFixes;
     type Formatter = CompactFormatter;
 
@@ -372,7 +381,8 @@ impl StructSerializer for NodeBuilder<'_> {
     }
 
     fn end(self) {
-        let Builder { nodes, fields, items, open_fields, buffer, result, .. } = self.builder;
+        let Builder { source_text, nodes, fields, items, open_fields, buffer, result, .. } =
+            self.builder;
         let own = &open_fields[self.first_field..];
         let node = &mut nodes[self.id as usize];
         let r#type = &buffer.as_str()[node.r#type.range()];
@@ -393,6 +403,17 @@ impl StructSerializer for NodeBuilder<'_> {
                 let start = nodes[*left as usize].span.start;
                 nodes[self.id as usize].span.start = start;
             }
+        }
+        // The serializer starts `@A() b?` at `@`, but `@A() b` at `b`
+        if matches!(r#type, "Identifier" | "ObjectPattern" | "ArrayPattern")
+            && let Some((_, Value::List(decorators))) =
+                own.iter().find(|(key, _)| *key == "decorators")
+            && let Some(Value::Node(last)) = items[decorators.range()].last()
+            && let end = nodes[*last as usize].span.end
+            && nodes[self.id as usize].span.start < end
+        {
+            let name = after_blanks(&source_text[end as usize..]);
+            nodes[self.id as usize].span.start = length_of(source_text) - length_of(name);
         }
         let node = &mut nodes[self.id as usize];
         node.fields = Part::new(fields.len(), fields.len() + own.len());
@@ -423,13 +444,13 @@ impl StructSerializer for NodeBuilder<'_> {
     }
 }
 
-struct ListBuilder<'s> {
+struct ListBuilder<'s, 't> {
     /// Where the items of this list start in `Builder::open_items`.
     first_item: usize,
-    builder: &'s mut Builder,
+    builder: &'s mut Builder<'t>,
 }
 
-impl SequenceSerializer for ListBuilder<'_> {
+impl SequenceSerializer for ListBuilder<'_, '_> {
     fn serialize_element<T: ESTree + ?Sized>(&mut self, value: &T) {
         let value = self.builder.add(value);
         self.builder.open_items.push(value);
