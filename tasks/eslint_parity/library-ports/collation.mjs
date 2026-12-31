@@ -30,7 +30,7 @@ const DIGITS = ["0", "0", "1", "2", "9", "10", "007", "1", "a", "A", "á", "b", 
 export const seeds = () => [
   { pairs: [["a", "A"], ["a", "á"], ["á", "b"], ["ab", "a b"], ["a_", "a-"], ["_", "1"], ["1", "a"], ["é", "ß"], ["ñ", "ß"], ["æ", "ae"], ["ﬁ", "fi"], ["a\u0000", "a"], ["一", "丁"], ["a\u200d", "a"]] },
   { locale: "cs", pairs: [["ch", "h"], ["ch", "i"], ["cH", "Ch"], ["č", "c"], ["č", "d"], ["ř", "r"], ["š", "s"], ["ž", "z"], ["ä", "b"], ["ô", "p"]] },
-  { isBaseNumeric: true, pairs: [["a10", "A9"], ["a010", "á10"], ["1", "a"], ["²", "10"], ["x1y2", "x1y10"], ["0", "00"], ["1 2", "12"], ["1", "１"]] },
+  { isBaseNumeric: true, pairs: [["a10", "A9"], ["a010", "á10"], ["1", "a"], ["²", "10"], ["x1y2", "x1y10"], ["0", "00"], ["1 2", "12"], ["1", "１"], ["x\u0301", "x"], ["1\u03012", "12"]] },
   // A syllable is the same as the letters in it
   { pairs: [...[..."가힣글뷁"].map((syllable) => [syllable, syllable.normalize("NFD")]), ["각", "개"], ["ㅂ", "바"]] },
   // The first character behind the line breaks, two runs of Chinese that meet, and what comes last
