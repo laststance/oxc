@@ -448,6 +448,12 @@ impl<'c, 'a> Printer<'c, 'a> {
     ///
     /// @param `text` - What the crate says about the place, which tells what it points at.
     fn grow(&self, span: Span, text: &str, original: &Original, category: ErrorCategory) -> Span {
+        // A declared name reaches to the end of its type, as in `const name: string = ''`
+        let variables = &self.ctx.scope_manager().variables;
+        let mut names = variables.iter().flat_map(|variable| &variable.identifiers);
+        if let Some(name) = names.find(|it| self.ctx.nodes().kind(it.node).span() == span) {
+            return name.span;
+        }
         let source = self.ctx.source_range(span);
         let find = |matches: &dyn Fn(AstKind<'a>) -> bool| {
             let mut kinds = self.ctx.nodes().iter().map(AstNode::kind);
@@ -479,12 +485,6 @@ impl<'c, 'a> Printer<'c, 'a> {
                 find(&is_function_here)
             }
             ErrorCategory::Todo => match original.reason.as_str() {
-                // A name reaches to the end of its type
-                "Support local variables named `fbt`" => {
-                    let variables = &self.ctx.scope_manager().variables;
-                    let mut names = variables.iter().filter_map(|it| it.identifiers.first());
-                    names.find(|name| name.span.start == span.start).map(|name| name.span)
-                }
                 "Bailing out due to blocklisted import" => find(
                     &|kind| matches!(kind, AstKind::ImportDeclaration(import) if import.source.span == span),
                 ),

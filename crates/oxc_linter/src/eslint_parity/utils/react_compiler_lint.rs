@@ -240,11 +240,14 @@ fn is_refused(ctx: &LintContext<'_>) -> bool {
         AstKind::JSXEmptyExpression(_) => {
             matches!(ctx.nodes().ancestor_kinds(node.id()).nth(1), Some(AstKind::JSXAttribute(_)))
         }
-        // `()` and `=>` in two lines
+        // `()` and `=>` in two lines. Hermes accepts that behind `async`, and Babel only with types
         AstKind::ArrowFunctionExpression(it) => {
+            let is_accepted = it.r#async
+                && (!is_typescript || it.return_type.is_some() || it.type_parameters.is_some());
             let end = it.return_type.as_ref().map_or(it.params.span.end, |it| it.span.end);
             let between = ctx.source_range(Span::new(end, it.body.span().start));
-            between.split("=>").next().is_some_and(|text| text.contains(is_line_break))
+            let mut before_arrow = between.split("=>").take(1);
+            !is_accepted && before_arrow.any(|text| text.contains(is_line_break))
         }
         // `delete name` in strict mode
         AstKind::UnaryExpression(it) => {

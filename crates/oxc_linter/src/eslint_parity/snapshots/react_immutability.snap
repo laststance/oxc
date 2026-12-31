@@ -73,6 +73,13 @@ Modifying component props or hook arguments is not allowed. Consider using a loc
 react.tsx:1:17
 > 1 | function A(p) { p.b = 1; const x = { a: 2n }; return <a />; }
     |                 ^ value cannot be modified
+2:23-2:24 Error: This value cannot be modified
+
+Modifying component props or hook arguments is not allowed. Consider using a local variable instead.
+
+  1 | const f = async ()
+> 2 | => 1; function A(p) { p.b = 1; return <a />; }
+    |                       ^ value cannot be modified
 7:49-7:55 Error: Cannot reassign variable after render completes
 
 Reassigning `cached` after render has completed can cause inconsistent behavior on subsequent renders. Consider using state instead.
@@ -288,6 +295,13 @@ Modifying component props or hook arguments is not allowed. Consider using a loc
   11 |   };
   12 |   let mutatePropsIndirect = () => {
   13 |     mutateProps();
+2:20-2:21 Error: This value cannot be modified
+
+Modifying component props or hook arguments is not allowed. Consider using a local variable instead.
+
+  1 | const f = () =>
+> 2 | 1; function A(p) { p.b = 1; return <a />; }
+    |                    ^ value cannot be modified
 5:3-5:4 Error: This value cannot be modified
 
 Modifying a value previously passed as an argument to a hook is not allowed. Consider moving the modification before calling the hook.
@@ -495,6 +509,14 @@ test.tsx:7:11
    8 |           return <div>{props.foo}</div>;
    9 |         }
   10 |       
+2:23-2:24 Error: This value cannot be modified
+
+Modifying component props or hook arguments is not allowed. Consider using a local variable instead.
+
+a.tsx:2:23
+  1 | const f = async (): any
+> 2 | => 1; function A(p) { p.b = 1; return <a />; }
+    |                       ^ value cannot be modified
 11:3-11:4 Error: This value cannot be modified
 
 Modifying a value returned from a hook is not allowed. Consider moving the modification into the hook where the value is constructed.
@@ -549,6 +571,21 @@ Modifying a variable defined outside a component or hook is not allowed. Conside
   7 |   });
   8 | }
   9 |
+2:23-2:24 Error: This value cannot be modified
+
+Modifying component props or hook arguments is not allowed. Consider using a local variable instead.
+
+  1 | const f = async (): any
+> 2 | => 1; function A(p) { p.b = 1; return <a />; }
+    |                       ^ value cannot be modified
+2:23-2:24 Error: This value cannot be modified
+
+Modifying component props or hook arguments is not allowed. Consider using a local variable instead.
+
+a.tsx:2:23
+  1 | const f = async <T,>(a: T)
+> 2 | => 1; function A(p) { p.b = 1; return <a />; }
+    |                       ^ value cannot be modified
 7:5-7:10 Error: Cannot reassign variable after render completes
 
 Reassigning `local` after render has completed can cause inconsistent behavior on subsequent renders. Consider using state instead.
@@ -622,6 +659,14 @@ Reassigning `x` after render has completed can cause inconsistent behavior on su
   5 |   };
   6 | }
   7 |
+2:20-2:21 Error: This value cannot be modified
+
+Modifying component props or hook arguments is not allowed. Consider using a local variable instead.
+
+a.tsx:2:20
+  1 | const f = () =>
+> 2 | 1; function A(p) { p.b = 1; return <a />; }
+    |                    ^ value cannot be modified
 7:7-7:12 Error: Cannot reassign variable after render completes
 
 Reassigning `local` after render has completed can cause inconsistent behavior on subsequent renders. Consider using state instead.
@@ -710,6 +755,13 @@ This argument is a function which may reassign or mutate `onClick` after render,
   4 |   };
   5 |   let onClick;
   6 |
+2:23-2:24 Error: This value cannot be modified
+
+Modifying component props or hook arguments is not allowed. Consider using a local variable instead.
+
+  1 | const f = async <T,>(a: T)
+> 2 | => 1; function A(p) { p.b = 1; return <a />; }
+    |                       ^ value cannot be modified
 3:3-3:4 Error: This value cannot be modified
 
 Modifying component props or hook arguments is not allowed. Consider using a local variable instead.

@@ -435,6 +435,7 @@ impl<'a> Visit<'a> for LoweringIndexVisitor<'_> {
         });
 
         if !self.capture_fn_stack.is_empty()
+            && !(self.scope.follow_published_compiler && self.scope.is_pattern_target(it))
             && let Some(symbol_id) = self.scope.resolve_reference(it)
         {
             self.record_capture_for_symbol(symbol_id, it.span);
