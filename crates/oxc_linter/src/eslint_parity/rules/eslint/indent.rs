@@ -346,8 +346,13 @@ struct TokenInfo<'c> {
     all: Vec<TokenOrComment>,
     /// Places in `all` that hold a token and no comment.
     tokens: Vec<TokenId>,
-    /// First token or comment of each line. Lines without one count as blank.
-    first_of_line: FxHashMap<usize, TokenId>,
+    /// First token or comment of each line, by line. Lines without one count as blank.
+    first_of_line: Vec<Option<TokenId>>,
+    /// For each offset in the file, the number of tokens that start before it.
+    starting_before: Vec<u32>,
+    /// For each offset, the number of tokens that end at or before it. The rule asks for the tokens
+    /// of every node, several times, so both answers are ready instead of searched for.
+    ending_by: Vec<u32>,
 }
 
 impl<'c> TokenInfo<'c> {
@@ -360,6 +365,15 @@ impl<'c> TokenInfo<'c> {
             .collect();
         all.sort_unstable_by_key(|(span, _)| (span.start, span.end));
         let mut tokens = Vec::with_capacity(source_code.tokens().len());
+        let line_starts = source_code.line_starts();
+        let line_after = |mut line: usize, offset: u32| {
+            while line_starts.get(line + 1).is_some_and(|start| *start <= offset) {
+                line += 1;
+            }
+            line
+        };
+        // The tokens are in order, so the line of each one is at or after that of the one before
+        let mut line = 0;
         let all: Vec<_> = all
             .into_iter()
             .enumerate()
@@ -368,30 +382,48 @@ impl<'c> TokenInfo<'c> {
                 if kind.is_some() {
                     tokens.push(id);
                 }
+                line = line_after(line, span.start);
                 TokenOrComment {
                     span,
                     kind,
-                    first_line: source_code.line_of(span.start),
-                    last_line: source_code.line_of(span.end),
+                    first_line: line,
+                    last_line: line_after(line, span.end),
                     token_index,
                 }
             })
             .collect();
 
-        let mut first_of_line = FxHashMap::default();
+        let mut first_of_line = vec![None; line_starts.len()];
         for (id, token) in all.iter().enumerate() {
-            first_of_line.entry(token.first_line).or_insert(id);
+            first_of_line[token.first_line].get_or_insert(id);
             // A token over several lines also comes first on its last line, unless it ends in
             // whitespace there, as JSX text can
             if token.last_line != token.first_line {
                 let line_start = source_code.line_span(token.last_line).start;
                 let text = source_code.text_of(Span::new(line_start, token.span.end));
                 if !text.chars().all(is_whitespace) {
-                    first_of_line.entry(token.last_line).or_insert(id);
+                    first_of_line[token.last_line].get_or_insert(id);
                 }
             }
         }
-        Self { source_code, all, tokens, first_of_line }
+
+        let mut starting_before = vec![0; source_code.text().len() + 1];
+        let mut ending_by = starting_before.clone();
+        for id in &tokens {
+            let span = all[*id].span;
+            if let Some(count) = starting_before.get_mut(span.start as usize + 1) {
+                *count += 1;
+            }
+            ending_by[span.end as usize] += 1;
+        }
+        for counts in [&mut starting_before, &mut ending_by] {
+            let mut sum = 0;
+            for count in counts {
+                sum += *count;
+                *count = sum;
+            }
+        }
+        Self { source_code, all, tokens, first_of_line, starting_before, ending_by }
     }
 
     fn get(&self, id: TokenId) -> &TokenOrComment {
@@ -411,7 +443,7 @@ impl<'c> TokenInfo<'c> {
     }
 
     fn first_token_of_line(&self, id: TokenId) -> TokenId {
-        self.first_of_line.get(&self.get(id).first_line).copied().unwrap_or(id)
+        self.first_of_line[self.get(id).first_line].unwrap_or(id)
     }
 
     fn is_first_token_of_line(&self, id: TokenId) -> bool {
@@ -429,10 +461,20 @@ impl<'c> TokenInfo<'c> {
         self.source_code.column_of(self.span(id).start)
     }
 
+    /// Number of tokens that start before `offset`.
+    fn count_starting_before(&self, offset: u32) -> usize {
+        self.starting_before.get(offset as usize).map_or(self.tokens.len(), |count| *count as usize)
+    }
+
+    /// Number of tokens that end at or before `offset`.
+    fn count_ending_by(&self, offset: u32) -> usize {
+        self.ending_by.get(offset as usize).map_or(self.tokens.len(), |count| *count as usize)
+    }
+
     /// Places in `tokens` that lie inside `span`.
     fn range(&self, span: Span) -> std::ops::Range<usize> {
-        let from = self.tokens.partition_point(|id| self.span(*id).start < span.start);
-        let to = self.tokens.partition_point(|id| self.span(*id).end <= span.end);
+        let from = self.count_starting_before(span.start);
+        let to = self.count_ending_by(span.end);
         from..to.max(from)
     }
 
@@ -458,17 +500,17 @@ impl<'c> TokenInfo<'c> {
 
     /// Token before `offset`, after `skip` other ones.
     fn before(&self, offset: u32, skip: usize) -> Option<TokenId> {
-        let end = self.tokens.partition_point(|id| self.span(*id).end <= offset);
+        let end = self.count_ending_by(offset);
         end.checked_sub(skip + 1).map(|index| self.tokens[index])
     }
 
     fn find_before(&self, offset: u32, matches: impl Fn(TokenId) -> bool) -> Option<TokenId> {
-        let end = self.tokens.partition_point(|id| self.span(*id).end <= offset);
+        let end = self.count_ending_by(offset);
         self.tokens[..end].iter().copied().rfind(|id| matches(*id))
     }
 
     fn find_after(&self, offset: u32, matches: impl Fn(TokenId) -> bool) -> Option<TokenId> {
-        let start = self.tokens.partition_point(|id| self.span(*id).start < offset);
+        let start = self.count_starting_before(offset);
         self.tokens[start..].iter().copied().find(|id| matches(*id))
     }
 
@@ -489,7 +531,7 @@ impl<'c> TokenInfo<'c> {
     /// Whether a line without tokens lies between two tokens.
     fn has_blank_lines_between(&self, first: TokenId, second: TokenId) -> bool {
         let (from, to) = (self.get(first).last_line + 1, self.get(second).first_line);
-        (from..to).any(|line| !self.first_of_line.contains_key(&line))
+        (from..to).any(|line| self.first_of_line.get(line).copied().flatten().is_none())
     }
 }
 
@@ -1560,7 +1602,7 @@ impl Checker<'_> {
     fn report(&mut self, ctx: &LintContext, source_code: &SourceCode) {
         let tokens = self.tokens;
         for line in 0..source_code.line_count() {
-            let Some(first) = tokens.first_of_line.get(&line).copied() else { continue };
+            let Some(first) = tokens.first_of_line.get(line).copied().flatten() else { continue };
             // A token over several lines was already checked where it starts
             if tokens.get(first).first_line != line {
                 continue;
