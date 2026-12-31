@@ -5,15 +5,19 @@ use std::borrow::Cow;
 
 use oxc_semantic::Semantic;
 
-use oxc_ast::ast::{
-    Declaration, Expression, ImportDeclaration, ImportDeclarationSpecifier, JSXAttribute,
-    JSXAttributeItem, JSXAttributeName, JSXAttributeValue, JSXElementName, JSXOpeningElement,
-    ObjectExpression, Program, Statement, TSNamespaceDeclaration, TSNamespaceDeclarationBody,
+use oxc_ast::{
+    AstKind,
+    ast::{
+        Expression, ImportDeclaration, ImportDeclarationSpecifier, JSXAttribute, JSXAttributeItem,
+        JSXAttributeName, JSXAttributeValue, JSXElementName, JSXOpeningElement, ObjectExpression,
+    },
 };
 
-use super::js_text::{js_text, jsx_attribute_text};
-
-use crate::eslint_parity::utils::estree_nodes::specifiers_of;
+use super::{
+    estree_nodes::specifiers_of,
+    js_text::{js_text, jsx_attribute_text},
+};
+use crate::context::LintContext;
 
 /// `node.name.name`, which is a string for `<a>` and not for `<a.b>` or `<a:b>`.
 ///
@@ -106,78 +110,30 @@ pub fn node_value<'a, 'b>(
     }
 }
 
-/// Every `import` that starts before `offset`, in source order, also those in a `declare module`.
-/// The originals remember an import from the moment they pass it.
+/// Every `import` that starts before `offset`, in source order. The originals remember an import
+/// from the moment they pass it, also in a block, where only `tsc` refuses one.
+///
+/// This looks at every node, so a rule calls it for the few elements that pass its other checks.
 pub fn imports_before<'a, 'b>(
-    program: &'b Program<'a>,
+    ctx: &'b LintContext<'a>,
     offset: u32,
-) -> Vec<&'b ImportDeclaration<'a>> {
-    let mut imports = vec![];
-    for_each_module_statement(&program.body, &mut |statement| {
-        if let Statement::ImportDeclaration(import) = statement
-            && import.span.start < offset
-        {
-            imports.push(&**import);
-        }
-    });
-    imports
-}
-
-/// Calls `visit` with every statement that can be an `import` or an `export`, in source order.
-pub fn for_each_module_statement<'a, 'b>(
-    statements: &'b [Statement<'a>],
-    visit: &mut impl FnMut(&'b Statement<'a>),
-) {
-    for statement in statements {
-        visit(statement);
-        match statement {
-            Statement::TSExternalModuleDeclaration(module) => {
-                if let Some(block) = &module.body {
-                    for_each_module_statement(&block.body, visit);
-                }
-            }
-            Statement::TSNamespaceDeclaration(namespace) => for_each_in_namespace(namespace, visit),
-            Statement::TSGlobalDeclaration(global) => {
-                for_each_module_statement(&global.body.body, visit);
-            }
-            Statement::ExportDeclaration(export) => match &export.declaration {
-                Declaration::TSNamespaceDeclaration(namespace) => {
-                    for_each_in_namespace(namespace, visit);
-                }
-                Declaration::TSExternalModuleDeclaration(module) => {
-                    if let Some(block) = &module.body {
-                        for_each_module_statement(&block.body, visit);
-                    }
-                }
-                _ => {}
-            },
-            _ => {}
-        }
-    }
-}
-
-fn for_each_in_namespace<'a, 'b>(
-    namespace: &'b TSNamespaceDeclaration<'a>,
-    visit: &mut impl FnMut(&'b Statement<'a>),
-) {
-    match &namespace.body {
-        TSNamespaceDeclarationBody::TSModuleBlock(block) => {
-            for_each_module_statement(&block.body, visit);
-        }
-        TSNamespaceDeclarationBody::TSNamespaceDeclaration(inner) => {
-            for_each_in_namespace(inner, visit);
-        }
-    }
+) -> impl Iterator<Item = &'a ImportDeclaration<'a>> + 'b {
+    ctx.nodes()
+        .iter()
+        .filter_map(|node| match node.kind() {
+            AstKind::ImportDeclaration(import) => Some(import),
+            _ => None,
+        })
+        .filter(move |import| import.span.start < offset)
 }
 
 /// The local name of the default import that the file last took from `source` before `offset`.
 pub fn default_import_before<'a>(
-    program: &Program<'a>,
+    ctx: &LintContext<'a>,
     source: &str,
     offset: u32,
 ) -> Option<&'a str> {
-    imports_before(program, offset)
-        .into_iter()
+    imports_before(ctx, offset)
         .filter(|import| import.source.value == source)
         .filter_map(|import| {
             specifiers_of(import).iter().find_map(|specifier| match specifier {
@@ -193,12 +149,11 @@ pub fn default_import_before<'a>(
 /// The local name of the first specifier of the last import of `source` before `offset`. The
 /// originals throw on an import without specifiers.
 pub fn first_import_before<'a>(
-    program: &Program<'a>,
+    ctx: &LintContext<'a>,
     source: &str,
     offset: u32,
 ) -> Option<&'a str> {
-    imports_before(program, offset)
-        .into_iter()
+    imports_before(ctx, offset)
         .filter(|import| import.source.value == source)
         .filter_map(|import| Some(specifiers_of(import).first()?.local().name.as_str()))
         .last()

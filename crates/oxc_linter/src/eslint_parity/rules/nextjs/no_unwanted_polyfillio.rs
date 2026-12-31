@@ -131,12 +131,7 @@ impl Rule for NoUnwantedPolyfillio {
         // Also the element named after the default export of `next/script`
         if name != Some("script")
             && (name.is_none()
-                || name
-                    != first_import_before(
-                        ctx.nodes().program(),
-                        "next/script",
-                        element.span.start,
-                    ))
+                || name != first_import_before(ctx, "next/script", element.span.start))
         {
             return;
         }

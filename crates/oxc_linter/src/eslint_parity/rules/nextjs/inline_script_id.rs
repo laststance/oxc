@@ -6,9 +6,11 @@ use oxc_diagnostics::OxcDiagnostic;
 use oxc_macros::declare_oxc_lint;
 
 use crate::{
-    AstNode,
     context::LintContext,
-    eslint_parity::utils::nextjs::{attribute_name, element_name, first_import_before},
+    eslint_parity::utils::{
+        estree_nodes::specifiers_of,
+        nextjs::{attribute_name, element_name},
+    },
     rule::Rule,
 };
 
@@ -45,23 +47,28 @@ declare_oxc_lint!(
 );
 
 impl Rule for InlineScriptId {
-    fn run<'a>(&self, node: &AstNode<'a>, ctx: &LintContext<'a>) {
-        let AstKind::JSXElement(element) = node.kind() else { return };
-        if !lacks_id(element) {
-            return;
+    fn run_once(&self, ctx: &LintContext<'_>) {
+        // The local name that the last `import` of `next/script` gave, as the original remembers it
+        let mut script = None;
+        for node in ctx.nodes() {
+            match node.kind() {
+                // The original throws on an import without specifiers
+                AstKind::ImportDeclaration(import) if import.source.value == "next/script" => {
+                    script = specifiers_of(import).first().map(|first| first.local().name.as_str());
+                }
+                AstKind::JSXElement(element) if script.is_some() => {
+                    if element_name(&element.opening_element.name) == script && lacks_id(element) {
+                        ctx.diagnostic(
+                            OxcDiagnostic::warn(
+                                "`next/script` components with inline content must specify an `id` attribute. See: https://nextjs.org/docs/messages/inline-script-id",
+                            )
+                            .with_label(element.span),
+                        );
+                    }
+                }
+                _ => {}
+            }
         }
-        let name = element_name(&element.opening_element.name);
-        if name.is_none()
-            || name != first_import_before(ctx.nodes().program(), "next/script", element.span.start)
-        {
-            return;
-        }
-        ctx.diagnostic(
-            OxcDiagnostic::warn(
-                "`next/script` components with inline content must specify an `id` attribute. See: https://nextjs.org/docs/messages/inline-script-id",
-            )
-            .with_label(element.span),
-        );
     }
 }
 
