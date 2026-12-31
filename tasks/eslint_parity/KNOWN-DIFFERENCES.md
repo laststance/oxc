@@ -26,6 +26,7 @@ These come from the parser or the CLI, so no rule can remove them. Differences o
 | A file with an upper-case extension, such as `A.TEST.TS` | Lints it if `files` in the config matches it | Lints no such file, like Oxlint without `eslintParity` |
 | `// oxlint-disable-line` | Plain text | Works like `// eslint-disable-line`, and takes rule names without the plugin |
 | Half of an emoji in a string, such as `"\ud800"`, in a message or a key | Prints it as it is | Prints its number, and can give no fix where ESLint does, or the other way around |
+| An option with a regular expression in which a group that can match nothing repeats inside another group that repeats, such as `(?:(?:b?)*a)*c`, or an `ignore` pattern of `sort-keys-custom-order` such as `*(*(b\|)a)` | Finds an answer | Can run for ever on a text such as `babab`, because the crate `regress` does |
 | `languageOptions.sourceType: "script"` for a `.js` file | Reads a script | Reads a module first, and a script only if that fails |
 | `languageOptions.ecmaVersion` | Some rules follow it | Rules read `settings.languageOptions.ecmaVersion` |
 | Top-level `await (` before other statements in a TypeScript file without imports | The TypeScript parser can list a statement twice, so a rule reports it twice | Reports it once |
