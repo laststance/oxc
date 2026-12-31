@@ -57,6 +57,7 @@ pub fn infer_types<'a>(
         enable_treat_ref_like_identifiers_as_refs,
         custom_hook_type,
         enable_treat_set_identifiers_as_state_setters,
+        env.config.follow_published_compiler,
     );
     generate(func, env, &mut unifier)?;
 
@@ -527,7 +528,16 @@ fn generate_instruction_types<'a>(
         InstructionValue::BinaryExpression {
             operator, left: bin_left, right: bin_right, ..
         } => {
-            if is_primitive_binary_op(operator) {
+            if unifier.follow_published_compiler {
+                if is_primitive_binary_op(operator)
+                    && *operator != BinaryOperator::ShiftRightZeroFill
+                {
+                    for operand in [bin_left, bin_right] {
+                        let operand_type = get_type(operand.identifier, identifiers);
+                        unifier.unify(operand_type, Type::Primitive, shapes)?;
+                    }
+                }
+            } else if is_primitive_binary_op(operator) {
                 // Unlike the TS implementation
                 // (`compiler/packages/babel-plugin-react-compiler/src/TypeInference/InferTypes.ts`
                 // and `compiler/crates/react_compiler_typeinference/src/infer_types.rs` at
@@ -1234,6 +1244,7 @@ struct Unifier<'a> {
     enable_treat_ref_like_identifiers_as_refs: bool,
     enable_treat_set_identifiers_as_state_setters: bool,
     custom_hook_type: Option<Type<'a>>,
+    follow_published_compiler: bool,
 }
 
 impl<'a> Unifier<'a> {
@@ -1242,6 +1253,7 @@ impl<'a> Unifier<'a> {
         enable_treat_ref_like_identifiers_as_refs: bool,
         custom_hook_type: Option<Type<'a>>,
         enable_treat_set_identifiers_as_state_setters: bool,
+        follow_published_compiler: bool,
     ) -> Self {
         let mut substitutions = Vec::with_capacity(num_types);
         substitutions.resize_with(num_types, || None);
@@ -1258,6 +1270,7 @@ impl<'a> Unifier<'a> {
             enable_treat_ref_like_identifiers_as_refs,
             enable_treat_set_identifiers_as_state_setters,
             custom_hook_type,
+            follow_published_compiler,
         }
     }
 

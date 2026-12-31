@@ -512,6 +512,7 @@ impl<'c, 'a> EffectAnalysis<'c, 'a> {
                 return true;
             }
             match kind {
+                // typescript-eslint also reads `await` in a function that is not `async`
                 AstKind::AwaitExpression(_) => return false,
                 AstKind::UnaryExpression(unary) if unary.operator == UnaryOperator::Void => {
                     return false;
@@ -821,11 +822,15 @@ impl<'c, 'a> EffectAnalysis<'c, 'a> {
         let node = self.get_read_expression(reference);
         let mut span = self.nodes.kind(node).span();
         // A name includes its type annotation in ESTree
-        if let AstKind::BindingIdentifier(_) = self.nodes.kind(node)
-            && let AstKind::VariableDeclarator(declarator) = self.nodes.parent_kind(node)
-            && let Some(annotation) = &declarator.type_annotation
-        {
-            span.end = annotation.span.end;
+        if let AstKind::BindingIdentifier(_) = self.nodes.kind(node) {
+            let annotation = match self.nodes.parent_kind(node) {
+                AstKind::VariableDeclarator(declarator) => &declarator.type_annotation,
+                AstKind::FormalParameter(parameter) => &parameter.type_annotation,
+                _ => &None,
+            };
+            if let Some(annotation) = annotation {
+                span.end = annotation.span.end;
+            }
         }
         format_expression(self.ctx.source_range(span))
     }

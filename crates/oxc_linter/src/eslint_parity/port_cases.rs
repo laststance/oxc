@@ -91,12 +91,13 @@ fn with_context<T>(
     config: &Value,
     describe: impl FnOnce(&LintContext) -> T,
 ) -> Option<T> {
+    // Oxlint reads a file as a module first, also one without `import` and `export`
     let (path, source_type) = match kind {
         "ts" => ("file.ts", SourceType::ts().with_module(true)),
         "script" => ("file.js", SourceType::script()),
         "commonjs" => ("file.cjs", SourceType::cjs()),
-        "jsx" => ("file.jsx", SourceType::jsx()),
-        "tsx" => ("file.tsx", SourceType::tsx()),
+        "jsx" => ("file.jsx", SourceType::jsx().with_module(true)),
+        "tsx" => ("file.tsx", SourceType::tsx().with_module(true)),
         _ => ("file.mjs", SourceType::mjs()),
     };
     let allocator = Allocator::default();
@@ -173,7 +174,7 @@ pub fn test(port: &str) {
         .join("src/eslint_parity/cases/utils")
         .join(port)
         .with_extension("jsonl");
-    if let Err(difference) = check_port_cases(&file) {
+    if let Err(difference) = super::case::check_recorded_cases(&file, None) {
         panic!("{difference}");
     }
 }

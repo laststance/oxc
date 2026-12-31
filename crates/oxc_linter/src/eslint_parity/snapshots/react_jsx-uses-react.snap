@@ -6,6 +6,9 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:18-1:26 'Fragment' is defined but never used.
 1:11-1:16 'React' is defined but never used.
 1:18-1:26 'Fragment' is defined but never used.
+1:44-1:49 'React' is assigned a value but never used.
 1:12-1:18 'Unused' is defined but never used.
+1:34-1:35 'h' is assigned a value but never used.
+1:32-1:37 'React' is assigned a value but never used.
 1:5-1:10 'React' is defined but never used.
 1:12-1:20 'Fragment' is defined but never used.

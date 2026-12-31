@@ -458,7 +458,8 @@ impl<'a> Visit<'a> for LoweringIndexVisitor<'_> {
     fn visit_assignment_expression(&mut self, it: &AssignmentExpression<'a>) {
         if self.type_depth == 0 {
             let current_scope = self.current_scope();
-            if !(it.operator.to_logical_operator().is_some()
+            if !(!self.scope.follow_published_compiler
+                && it.operator.to_logical_operator().is_some()
                 && logical_assignment_target_is_const(self.scope, current_scope, &it.left))
             {
                 self.walk_assignment_target_for_reassignment(&it.left, current_scope);

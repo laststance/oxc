@@ -25,7 +25,7 @@ use crate::{
                 ancestors, expression_kind, identifier_name, member_object, parent,
                 strip_parentheses, text_of, unwrap,
             },
-            estree_nodes::{default_value, is_expression, is_function},
+            estree_nodes::{is_expression, is_function},
         },
     },
 };
@@ -160,21 +160,17 @@ fn function_name<'a>(
         AstKind::ObjectMethodProperty(method) if !method.key.is_computed() => {
             Some((kind(method.key.node_id()), None))
         }
-        pattern if default_value(pattern).is_some_and(|value| is_expression(value, id)) => {
-            Some(match pattern {
-                AstKind::FormalParameter(parameter) => (
-                    kind(parameter.pattern.node_id()),
-                    parameter.type_annotation.as_ref().map(|annotation| annotation.span),
-                ),
-                AstKind::AssignmentPattern(pattern) => (kind(pattern.left.node_id()), None),
-                AstKind::AssignmentTargetWithDefault(target) => {
-                    (kind(target.binding.node_id()), None)
-                }
-                AstKind::AssignmentTargetPropertyIdentifier(property) => {
-                    (AstKind::IdentifierReference(&property.binding), None)
-                }
-                _ => return None,
-            })
+        // A function in one of these is always the default value
+        AstKind::FormalParameter(parameter) => Some((
+            kind(parameter.pattern.node_id()),
+            parameter.type_annotation.as_ref().map(|annotation| annotation.span),
+        )),
+        AstKind::AssignmentPattern(pattern) => Some((kind(pattern.left.node_id()), None)),
+        AstKind::AssignmentTargetWithDefault(target) => {
+            Some((kind(target.binding.node_id()), None))
+        }
+        AstKind::AssignmentTargetPropertyIdentifier(property) => {
+            Some((AstKind::IdentifierReference(&property.binding), None))
         }
         _ => None,
     }
@@ -358,7 +354,7 @@ impl<'a> Checker<'_, 'a> {
     /// `hasFlowSuppression`: whether a Flow comment ends on the line before.
     fn has_flow_suppression(&self, hook: Span) -> bool {
         self.ctx.comments().iter().any(|comment| {
-            if comment.span.end > hook.start
+            if comment.span.end >= hook.start
                 || !self.ctx.source_range(comment.content_span()).contains(FLOW_SUPPRESSION)
             {
                 return false;

@@ -22,6 +22,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 2:3-7:4 Use an Error Boundary instead of try/catch around the 'use' hook. The 'use' hook suspends the component, and its errors can only be caught by Error Boundaries.
 2:3-6:4 Use an Error Boundary to catch errors in child components. Try/catch can't catch errors during React's rendering process.
 2:3-7:4 Use an Error Boundary to catch errors in child components. Try/catch can't catch errors during React's rendering process.
+1:21-1:73 Use an Error Boundary to catch errors in child components. Try/catch can't catch errors during React's rendering process.
 2:3-11:4 Use an Error Boundary instead of try/catch around the 'use' hook. The 'use' hook suspends the component, and its errors can only be caught by Error Boundaries.
 2:3-7:4 Use an Error Boundary instead of try/catch around the 'use' hook. The 'use' hook suspends the component, and its errors can only be caught by Error Boundaries.
 2:3-11:4 Use an Error Boundary to catch errors in child components. Try/catch can't catch errors during React's rendering process.

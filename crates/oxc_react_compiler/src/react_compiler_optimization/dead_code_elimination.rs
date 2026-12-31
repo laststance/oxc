@@ -36,7 +36,7 @@ use crate::{
 /// Corresponds to TS `deadCodeElimination(fn: HIRFunction): void`.
 pub fn dead_code_elimination<'a>(func: &mut HirFunction<'a>, env: &Environment<'a>) {
     // Phase 1: Find/mark all referenced identifiers
-    let state = find_referenced_identifiers(func, env, true);
+    let state = find_referenced_identifiers(func, env, !env.config.follow_published_compiler);
 
     // Phase 2: Prune / sweep unreferenced identifiers and instructions
     // Collect instructions to rewrite (two-phase: collect then apply to avoid borrow conflicts)
@@ -235,7 +235,7 @@ pub(crate) fn find_semantic_only_caught_instructions(
         }
     }
 
-    if candidates.is_empty() {
+    if candidates.is_empty() || env.config.follow_published_compiler {
         return None;
     }
 

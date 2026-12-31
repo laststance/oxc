@@ -6,9 +6,11 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 2:7-2:12 A context name must be a valid component name with the suffix 'Context'.
 2:7-2:12 A context name must be a valid component name with the suffix 'Context'.
 1:7-1:19 A context name must be a valid component name with the suffix 'Context'.
+1:7-1:10 A context name must be a valid component name with the suffix 'Context'.
 2:7-2:12 A context name must be a valid component name with the suffix 'Context'.
 2:1-2:14 A context name must be a valid component name with the suffix 'Context'.
 2:1-2:17 A context name must be a valid component name with the suffix 'Context'.
+1:11-1:16 A context name must be a valid component name with the suffix 'Context'.
 2:7-2:12 A context name must be a valid component name with the suffix 'Context'.
 1:7-1:19 A context name must be a valid component name with the suffix 'Context'.
 2:7-2:14 A context name must be a valid component name with the suffix 'Context'.

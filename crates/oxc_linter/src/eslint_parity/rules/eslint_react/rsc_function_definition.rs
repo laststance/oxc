@@ -11,7 +11,7 @@ use oxc_span::{GetSpan, Span};
 
 use crate::{
     AstNode,
-    context::LintContext,
+    context::{ContextHost, LintContext},
     eslint_parity::utils::eslint_react::{
         Definition, first_definition, is_function, parent, unwrap, unwrap_expression,
     },
@@ -209,7 +209,6 @@ fn require_async_name<'a>(name: AstKind<'a>, ctx: &LintContext<'a>) {
 
 impl Rule for RscFunctionDefinition {
     fn run<'a>(&self, node: &AstNode<'a>, ctx: &LintContext<'a>) {
-        let text = ctx.source_text();
         let is_server_file = || has_server_directive(&ctx.nodes().program().directives);
         match node.kind() {
             AstKind::Program(program) => {
@@ -226,7 +225,6 @@ impl Rule for RscFunctionDefinition {
                 if is_function(node.kind())
                     && let Some(body) = &function.body
                     && has_directive_like(body)
-                    && (text.contains("use server") || text.contains("use client"))
                 {
                     check_function(ctx, node.kind(), body);
                 }
@@ -234,7 +232,6 @@ impl Rule for RscFunctionDefinition {
             AstKind::ArrowFunctionExpression(arrow) => {
                 if let ArrowFunctionBody::FunctionBody(body) = &arrow.body
                     && has_directive_like(body)
-                    && (text.contains("use server") || text.contains("use client"))
                 {
                     check_function(ctx, node.kind(), body);
                 }
@@ -275,6 +272,10 @@ impl Rule for RscFunctionDefinition {
             }
             _ => {}
         }
+    }
+
+    fn should_run(&self, ctx: &ContextHost) -> bool {
+        ctx.source_text().contains("use server") || ctx.source_text().contains("use client")
     }
 }
 

@@ -3,7 +3,10 @@
 
 use rustc_hash::FxHashSet;
 
-use oxc_ast::{AstKind, ast::Expression};
+use oxc_ast::{
+    AstKind,
+    ast::{Expression, PropertyKey},
+};
 use oxc_diagnostics::OxcDiagnostic;
 use oxc_semantic::NodeId;
 use oxc_span::{GetSpan, Span};
@@ -111,6 +114,28 @@ pub fn as_member(node: AstKind) -> Option<Member> {
     })
 }
 
+/// The text of a string, or of a template without values. `written_key` and the rules call it.
+pub fn written_text(node: AstKind) -> Option<String> {
+    match node {
+        AstKind::StringLiteral(literal) => Some(literal.value.display().to_string()),
+        AstKind::TemplateLiteral(template) => {
+            template.single_quasi().map(|text| text.display().to_string())
+        }
+        _ => None,
+    }
+}
+
+/// The key of a property for `name`, `"name"`, `["name"]` and `[`name`]`.
+///
+/// The rules call it to find the `capture` and `signal` options.
+pub fn written_key(key: &PropertyKey) -> Option<String> {
+    match key {
+        PropertyKey::StaticIdentifier(name) => Some(name.name.to_string()),
+        PropertyKey::StaticStringLiteral(literal) => Some(literal.value.display().to_string()),
+        _ => written_text(unwrap_expression(key.as_expression()?)),
+    }
+}
+
 /// The node that an assignment, a declaration or a class field gives a value.
 ///
 /// @returns `None` for a value that nothing keeps, which the rules report.
@@ -148,24 +173,31 @@ fn ref_initial_value(node: AstKind<'_>) -> Option<AstKind<'_>> {
 }
 
 /// Whether a value leads back to `new <name>(…)`, through variables, refs and members.
-fn is_from_observer<'a>(node: AstKind<'a>, name: &str, depth: u8, ctx: &LintContext<'a>) -> bool {
-    // `const a = a.b` recurses without end, and the original crashes on it
-    if depth > 32 {
-        return false;
+fn is_from_observer<'a>(node: AstKind<'a>, name: &str, ctx: &LintContext<'a>) -> bool {
+    let mut node = node;
+    let mut seen = FxHashSet::default();
+    loop {
+        node = strip_parentheses(node);
+        if let Some(member) = as_member(node) {
+            node = member.object;
+            continue;
+        }
+        // `const a = a.b` never ends, and the original crashes on it
+        if !seen.insert(node.node_id()) {
+            return false;
+        }
+        let Some(value) = value_of(node, ctx).map(unwrap) else { return false };
+        if is_new_observer(value, name) {
+            return true;
+        }
+        if let Some(initial) = ref_initial_value(value) {
+            return is_new_observer(unwrap(initial), name);
+        }
+        if as_member(value).is_none() {
+            return false;
+        }
+        node = value;
     }
-    let node = strip_parentheses(node);
-    if let Some(member) = as_member(node) {
-        return is_from_observer(member.object, name, depth + 1, ctx);
-    }
-    let Some(value) = value_of(node, ctx) else { return false };
-    let value = unwrap(value);
-    if is_new_observer(value, name) {
-        return true;
-    }
-    if let Some(initial) = ref_initial_value(value) {
-        return is_new_observer(unwrap(initial), name);
-    }
-    as_member(value).is_some() && is_from_observer(value, name, depth + 1, ctx)
 }
 
 /// Whether the node is `ref.current`, or a variable that holds it, for the ref `target`.
@@ -266,7 +298,7 @@ pub fn check_observers<'a>(rule: &ObserverRule, ctx: &LintContext<'a>) {
                     continue;
                 };
                 if !matches!(method, "observe" | "unobserve" | "disconnect")
-                    || !is_from_observer(callee, rule.class, 0, ctx)
+                    || !is_from_observer(callee, rule.class, ctx)
                 {
                     continue;
                 }
@@ -278,7 +310,7 @@ pub fn check_observers<'a>(rule: &ObserverRule, ctx: &LintContext<'a>) {
                 match method {
                     "disconnect" => disconnects.push(observation),
                     "observe" if observation.element.is_some() => observes.push(observation),
-                    "unobserve" if observation.element.is_some() => unobserves.push(observation),
+                    "unobserve" => unobserves.push(observation),
                     _ => {}
                 }
             }

@@ -1031,6 +1031,18 @@ struct RecordedCase {
 /// # Panics
 /// Panics if the file is missing or not valid.
 pub fn check_recorded_cases(file: &Path, alias: Option<&str>) -> Result<String, String> {
+    // Oxlint gives its threads this stack too, and some cases need more than the usual one
+    std::thread::scope(|scope| {
+        std::thread::Builder::new()
+            .stack_size(super::LINT_THREAD_STACK_SIZE)
+            .spawn_scoped(scope, || check_cases_on_this_thread(file, alias))
+            .unwrap()
+            .join()
+            .unwrap_or_else(|panic| std::panic::resume_unwind(panic))
+    })
+}
+
+fn check_cases_on_this_thread(file: &Path, alias: Option<&str>) -> Result<String, String> {
     // A file of `cases/utils/` holds cases of a port, which the tests run like the ones of rules
     if file.parent().is_some_and(|folder| folder.ends_with("cases/utils")) {
         return super::port_cases::check_port_cases(file).map(|()| String::new());

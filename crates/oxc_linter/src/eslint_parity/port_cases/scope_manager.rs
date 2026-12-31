@@ -9,6 +9,7 @@ use oxc_span::{GetSpan, Span};
 
 use super::with_context;
 use crate::{
+    config::GlobalValue,
     context::LintContext,
     eslint_parity::utils::scope_manager::{ScopeManager, VariableIndex},
 };
@@ -26,7 +27,7 @@ fn list<T>(items: &[T], text: impl Fn(&T) -> String) -> String {
     items.iter().map(text).collect::<Vec<_>>().join(",")
 }
 
-/// `script`, `module`, `commonjs` and `ts` of the input pick the parser and the file name.
+/// `script`, `module`, `commonjs`, `jsx`, `ts` and `tsx` of the input pick the parser and the file name.
 ///
 /// @param `input` - `{"code", "type", "config"}`, where `config` can hold `settings`, `globals` and
 /// `env` of a config file.
@@ -89,17 +90,31 @@ fn describe_scopes(ctx: &LintContext) -> String {
             );
             let _ = writeln!(
                 log,
-                " ref {}@{} from {} read {} write {} init {} of {written} to {resolved}",
+                " ref {}@{} from {} read {} write {} init {} type {} value {} of {written} to {resolved}",
                 reference.identifier.name,
                 range(reference.identifier.span, ctx),
                 reference.from.index(),
                 reference.is_read,
                 reference.is_write,
                 reference.is_init,
+                reference.is_type_reference(),
+                reference.is_value_reference(),
             );
         }
         let through = list(&scope.through, |reference| {
-            range(scopes.references[*reference].identifier.span, ctx)
+            let identifier = &scopes.references[*reference].identifier;
+            let variable = scopes.variable_in(index, identifier.name);
+            // A type of `lib.d.ts` is a variable that no value can refer to
+            let state = match variable.map(|variable| scopes.variables[variable].defs.is_empty()) {
+                Some(false) => " declared",
+                _ if index == ScopeManager::GLOBAL
+                    && scopes.has_undeclared_global(identifier.name, ctx) =>
+                {
+                    " known"
+                }
+                _ => "",
+            };
+            format!("{}{state}", range(identifier.span, ctx))
         });
         let _ = writeln!(log, " through {through}");
     }
@@ -126,9 +141,14 @@ fn describe_variable(
     let references = list(&variable.references, |reference| {
         range(scopes.references[*reference].identifier.span, ctx)
     });
+    let setting = match variable.global {
+        Some(GlobalValue::Writable) => "writable",
+        Some(_) => "readonly",
+        None => "-",
+    };
     let _ = writeln!(
         log,
-        " var {} defs {definitions} ids {identifiers} refs {references}",
+        " var {} global {setting} defs {definitions} ids {identifiers} refs {references}",
         variable.name
     );
 }

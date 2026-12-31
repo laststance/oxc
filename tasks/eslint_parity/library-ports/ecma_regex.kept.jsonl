@@ -1,0 +1,17 @@
+{"pattern": "^[é\\W]+$", "flags": "iu", "texts": ["-É", "k", "S", "ſ", "K", "😀"]}
+{"pattern": "^[^\\W]+$", "flags": "iu", "texts": ["kS", "ſK", "é"]}
+{"pattern": "^[[\\W]a\\W]$", "flags": "iv", "texts": ["A", "-", "k", "ſ"]}
+{"pattern": "^[\\Wa]$", "flags": "u", "texts": ["ſ", "a", "k"]}
+{"pattern": "ı", "flags": "iv", "texts": ["ı", "I"]}
+{"pattern": "\\b", "flags": "iv", "texts": ["K-", "ſ"]}
+{"pattern": "\\Skẞ", "flags": "iv", "texts": ["\\SKß", "\\skẞ"]}
+{"pattern": "a/\n\r  [/\\]/]/\\\n\\/\\\r\\ \\ -", "flags": "", "texts": ["a"]}
+{"pattern": "", "flags": "", "texts": ["a"]}
+{"pattern": "[a[/]/]", "flags": "", "texts": ["a]", "/]"]}
+{"pattern": "a|👍|b", "flags": "yu", "texts": ["a", "👍", "a👍", "xa"]}
+{"pattern": "a|👍|b", "flags": "gu", "texts": ["a", "👍", "a👍", "xa"]}
+{"pattern": ".", "flags": "gu", "texts": ["a", "👍a", "ab", "a", "aa"]}
+{"pattern": "a|.b", "flags": "yu", "texts": ["a", "éb", "a", "👍b"]}
+{"pattern": "a\\u002a", "flags": "", "texts": ["a*", "aa"]}
+{"pattern": "\\u0061", "flags": "i", "texts": ["a", "A"]}
+{"pattern": "[|{}()^$+*?.\\-]", "flags": "", "texts": ["-", "|"]}

@@ -63,10 +63,7 @@ declare_oxc_lint!(
 
 /// Values that a component may return from a `try` block, because they render nothing.
 const HINT: DetectionHint = DetectionHint::DO_NOT_INCLUDE_JSX_WITH_NULL_VALUE
-    .union(DetectionHint::DO_NOT_INCLUDE_JSX_WITH_NUMBER_VALUE)
     .union(DetectionHint::DO_NOT_INCLUDE_JSX_WITH_BIG_INT_VALUE)
-    .union(DetectionHint::DO_NOT_INCLUDE_JSX_WITH_STRING_VALUE)
-    .union(DetectionHint::DO_NOT_INCLUDE_JSX_WITH_BOOLEAN_VALUE)
     .union(DetectionHint::DO_NOT_INCLUDE_JSX_WITH_EMPTY_ARRAY_VALUE);
 
 impl Rule for ErrorBoundaries {

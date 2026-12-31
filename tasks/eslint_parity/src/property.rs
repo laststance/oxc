@@ -35,7 +35,10 @@ use oxc_ast::ast::{
     StaticMemberExpression, TSType, TSTypeName, VariableDeclarator,
 };
 use oxc_ast_visit::{Visit, walk};
-use oxc_linter::eslint_parity::case::{Case, Outcome, RunsIn, lint, lint_typed, runs_in};
+use oxc_linter::eslint_parity::{
+    LINT_THREAD_STACK_SIZE,
+    case::{Case, Outcome, RunsIn, lint, lint_typed, runs_in},
+};
 use oxc_parser::{ParseOptions, Parser, config::TokensParserConfig};
 use oxc_span::{GetSpan, SourceType, Span};
 
@@ -617,7 +620,8 @@ fn main() {
         {
             let (package, script) = (&package, &script);
             let (compared, reported, differences) = (&compared, &reported, &differences);
-            scope.spawn(move || {
+            let builder = thread::Builder::new().stack_size(LINT_THREAD_STACK_SIZE);
+            let run = move || {
                 let mut oracle = Mutex::new(Oracle::start(script));
                 let mut runner = TestRunner::new(Config {
                     cases: cases.div_ceil(u32::try_from(threads).unwrap()),
@@ -666,12 +670,15 @@ fn main() {
                     let answer = oracle.get_mut().unwrap().ask(package, &original);
                     let case = match_parser(case, &original, &answer);
                     let actual = catch_unwind(AssertUnwindSafe(|| lint(&case)))
-                        .map_or(json!({ "panic": true }), |outcome| serde_json::to_value(outcome).unwrap());
+                        .map_or(json!({ "panic": true }), |outcome| {
+                            serde_json::to_value(outcome).unwrap()
+                        });
                     differences.lock().unwrap().push(json!({
                         "case": original, "want": answer["reports"], "got": actual.get("reports").unwrap_or(&actual),
                     }));
                 }
-            });
+            };
+            builder.spawn_scoped(scope, run).unwrap();
         }
     });
     println!(

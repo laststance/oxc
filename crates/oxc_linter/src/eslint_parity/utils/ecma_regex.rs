@@ -3,19 +3,21 @@
 //! The `regex` crate has no lookahead and no back references, and its `\w` and `\d` match more than
 //! ASCII. A config that ESLint accepts could fail or match other names there.
 
-use std::{cell::Cell, fmt, ops::Range};
+use std::{borrow::Cow, cell::Cell, fmt, ops::Range};
 
 use oxc_allocator::Allocator;
 use oxc_regular_expression::{
     LiteralParser, Options,
-    ast::{Character, CharacterClass, CharacterClassContents, CharacterKind},
+    ast::{
+        Character, CharacterClass, CharacterClassContents, CharacterClassEscapeKind, CharacterKind,
+    },
     visit::{Visit, walk},
 };
 use oxc_span::Span;
 use serde::Deserialize;
 
 /// A compiled pattern. It works like `new RegExp(pattern, flags)`.
-#[derive(Clone)]
+#[derive(Debug, Clone)]
 pub struct EcmaRegex {
     regex: regress::Regex,
     /// The flag `u` or `v`. Without it, an emoji is two characters.
@@ -28,16 +30,15 @@ pub struct EcmaRegex {
     is_sticky: bool,
     /// The pattern names half of an emoji, which `regress` cannot look for in UTF-8 text.
     names_half: bool,
-    source: String,
 }
 
 impl EcmaRegex {
     /// # Errors
     /// Returns the reason if JavaScript would throw a `SyntaxError` for this pattern.
     pub fn new(pattern: &str, flags: &str) -> Result<Self, String> {
-        let source = format!("/{pattern}/{flags}");
-        let invalid =
-            |error: &dyn fmt::Display| format!("Invalid regular expression: {source}: {error}");
+        let invalid = |error: &dyn fmt::Display| {
+            format!("Invalid regular expression: /{pattern}/{flags}: {error}")
+        };
         // `regress` accepts some patterns that JavaScript does not, such as `\b*`
         let allocator = Allocator::default();
         let parsed = LiteralParser::new(&allocator, pattern, Some(flags), Options::default())
@@ -50,7 +51,16 @@ impl EcmaRegex {
         let is_unicode = flags.contains(['u', 'v']);
         let mut ignores_case = false;
         let regex = if is_unicode {
-            regress::Regex::with_flags(pattern, flags)
+            let mut words = NegatedWords::default();
+            // Without the flag `i`, `\W` needs no other text
+            if flags.contains('i') {
+                words.visit_pattern(&parsed);
+            }
+            let pattern = words.rewrite(pattern, flags.contains('v'));
+            let mut flags = regress::Flags::from(flags);
+            // `regress` does not know that `v` also means what `u` does
+            flags.unicode = true;
+            regress::Regex::with_flags(&pattern, flags)
         } else {
             let mut rewriter =
                 Rewriter { ignores_case: flags.contains('i'), ..Rewriter::default() };
@@ -69,7 +79,6 @@ impl EcmaRegex {
             is_stateful: flags.contains(['g', 'y']),
             is_sticky: flags.contains('y'),
             names_half,
-            source,
         })
     }
 
@@ -148,12 +157,6 @@ impl EcmaRegex {
     }
 }
 
-impl fmt::Debug for EcmaRegex {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        f.write_str(&self.source)
-    }
-}
-
 /// Whether a character of the pattern is half a surrogate pair.
 struct Halves(bool);
 
@@ -174,6 +177,49 @@ fn canonicalize(unit: u16) -> u16 {
             u16::try_from(u32::from(upper)).unwrap_or(unit)
         }
         _ => unit,
+    }
+}
+
+/// Finds each `\W` in a class of a pattern with the flags `i` and `u` or `v`.
+///
+/// `ſ` and the Kelvin sign are word characters there. `regress` puts them into such a class, and
+/// with them `s` and `k`.
+#[derive(Default)]
+struct NegatedWords(Vec<Span>);
+
+impl NegatedWords {
+    fn rewrite(mut self, pattern: &str, has_nested_classes: bool) -> Cow<'_, str> {
+        const OTHERS: &str = r"\u{0}-\u{2F}\u{3A}-\u{40}\u{5B}-\u{5E}\u{60}\u{7B}-\u{17E}\u{180}-\u{2129}\u{212B}-\u{10FFFF}";
+        if self.0.is_empty() {
+            return Cow::Borrowed(pattern);
+        }
+        // A class comes before the classes in it, but `\W` can also stand behind them
+        self.0.sort_unstable_by_key(|span| span.start);
+        let mut rewritten = String::with_capacity(pattern.len() + OTHERS.len());
+        let mut end = 0;
+        for span in self.0 {
+            rewritten.push_str(&pattern[end..span.start as usize]);
+            // An operator such as `--` takes one operand
+            let (open, close) = if has_nested_classes { ("[", "]") } else { ("", "") };
+            rewritten.extend([open, OTHERS, close]);
+            end = span.end as usize;
+        }
+        rewritten.push_str(&pattern[end..]);
+        Cow::Owned(rewritten)
+    }
+}
+
+impl<'a> Visit<'a> for NegatedWords {
+    fn visit_character_class(&mut self, it: &CharacterClass<'a>) {
+        self.0.extend(it.body.iter().filter_map(|content| match content {
+            CharacterClassContents::CharacterClassEscape(it)
+                if it.kind == CharacterClassEscapeKind::NegativeW =>
+            {
+                Some(it.span)
+            }
+            _ => None,
+        }));
+        walk::walk_character_class(self, it);
     }
 }
 
@@ -300,12 +346,28 @@ where
 
 /// `String(new RegExp(pattern))`.
 pub fn regex_text(pattern: &str) -> String {
+    format!("/{}/", regex_source(pattern))
+}
+
+/// `new RegExp(pattern).source`, where slashes and line breaks have a backslash.
+///
+/// `utils/static_value.rs` calls it for each regular expression that it evaluates.
+pub fn regex_source(pattern: &str) -> String {
     if pattern.is_empty() {
-        return "/(?:)/".to_string();
+        return "(?:)".to_string();
     }
-    let mut text = String::from("/");
-    let (mut is_escaped, mut is_in_class) = (false, false);
-    for char in pattern.chars() {
+    let mut source = String::with_capacity(pattern.len());
+    let mut is_in_class = false;
+    let mut chars = pattern.chars();
+    while let Some(char) = chars.next() {
+        let is_escaped = char == '\\';
+        let char = if is_escaped {
+            source.push(char);
+            let Some(next) = chars.next() else { break };
+            next
+        } else {
+            char
+        };
         let line_break = match char {
             '\n' => Some("n"),
             '\r' => Some("r"),
@@ -313,26 +375,19 @@ pub fn regex_text(pattern: &str) -> String {
             '\u{2029}' => Some("u2029"),
             _ => None,
         };
-        if let Some(name) = line_break {
-            if !is_escaped {
-                text.push('\\');
-            }
-            text.push_str(name);
-        } else {
-            if char == '/' && !is_escaped && !is_in_class {
-                text.push('\\');
-            }
-            text.push(char);
+        // One backslash is enough for these
+        if !is_escaped && (line_break.is_some() || (char == '/' && !is_in_class)) {
+            source.push('\\');
         }
-        if !is_escaped && char == '[' {
-            is_in_class = true;
-        } else if !is_escaped && char == ']' {
-            is_in_class = false;
+        match line_break {
+            Some(name) => source.push_str(name),
+            None => source.push(char),
         }
-        is_escaped = !is_escaped && char == '\\';
+        if !is_escaped {
+            is_in_class = char != ']' && (is_in_class || char == '[');
+        }
     }
-    text.push('/');
-    text
+    source
 }
 
 #[test]

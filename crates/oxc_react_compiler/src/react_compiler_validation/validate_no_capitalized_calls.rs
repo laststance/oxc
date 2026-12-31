@@ -37,7 +37,9 @@ pub fn validate_no_capitalized_calls(
                         && name_str.starts_with(|c: char| c.is_ascii_uppercase())
                         // We don't want to flag CONSTANTS()
                         && name_str != name_str.cow_to_uppercase()
-                        && !env.globals().contains_key(name_str)
+                        && (!env.globals().contains_key(name_str)
+                            || (env.config.follow_published_compiler
+                                && matches!(name_str, "BigInt" | "Symbol")))
                         && !env
                             .config
                             .validate_no_capitalized_calls
@@ -55,7 +57,12 @@ pub fn validate_no_capitalized_calls(
                 InstructionValue::CallExpression { callee, .. } => {
                     let callee_id = callee.identifier;
                     if let Some(callee_name) = capital_load_globals.get(&callee_id) {
-                        env.record_error(diagnostics::capitalized_call(callee_name, callee.span))?;
+                        let span = if env.config.follow_published_compiler {
+                            instr.value.span().copied()
+                        } else {
+                            callee.span
+                        };
+                        env.record_error(diagnostics::capitalized_call(callee_name, span))?;
                         continue;
                     }
                 }
@@ -66,7 +73,8 @@ pub fn validate_no_capitalized_calls(
                 } => {
                     // Match LoadGlobal: skip ALL-CAPS names (`Date.UTC`).
                     if prop_name.starts_with(|c: char| c.is_ascii_uppercase())
-                        && prop_name.as_str() != prop_name.cow_to_uppercase()
+                        && (env.config.follow_published_compiler
+                            || prop_name.as_str() != prop_name.cow_to_uppercase())
                     {
                         capitalized_properties.insert(lvalue_id, (*prop_name, *property_span));
                     }
@@ -76,10 +84,12 @@ pub fn validate_no_capitalized_calls(
                     if let Some((prop_name, property_span)) =
                         capitalized_properties.get(&property_id)
                     {
-                        env.record_error(diagnostics::capitalized_call(
-                            prop_name,
-                            property_span.or(property.span),
-                        ))?;
+                        let span = if env.config.follow_published_compiler {
+                            instr.value.span().copied()
+                        } else {
+                            property_span.or(property.span)
+                        };
+                        env.record_error(diagnostics::capitalized_call(prop_name, span))?;
                     }
                 }
                 _ => {}

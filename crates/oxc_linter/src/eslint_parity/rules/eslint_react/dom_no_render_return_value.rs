@@ -6,7 +6,7 @@ use crate::{
     AstNode,
     context::LintContext,
     eslint_parity::utils::{
-        eslint_react::{climb_type_expressions, is_property},
+        eslint_react::{climb_type_expressions, is_property_value},
         eslint_react_dom::is_react_dom_call,
     },
     rule::Rule,
@@ -50,9 +50,9 @@ impl Rule for DomNoRenderReturnValue {
         {
             return;
         }
-        let (_, parent) = climb_type_expressions(node.kind(), ctx);
-        // These take the value. ESTree calls all of the property forms `Property`.
-        let is_used = is_property(parent)
+        let (outermost, parent) = climb_type_expressions(node.kind(), ctx);
+        // These take the value
+        let is_used = is_property_value(outermost, ctx)
             || matches!(
                 parent,
                 AstKind::VariableDeclarator(_)

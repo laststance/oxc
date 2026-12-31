@@ -91,7 +91,6 @@ pub fn is_react_dom_call<'a>(
             (allow_global && name.name == api)
                 || match binding(&name.name) {
                     Some(Imported::Named(imported)) => imported == api,
-                    Some(Imported::Default) => api == "default",
                     _ => false,
                 }
         }
