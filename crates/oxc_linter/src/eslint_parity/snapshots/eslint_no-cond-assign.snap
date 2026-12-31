@@ -31,6 +31,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:22-1:27 Unexpected assignment within ConditionalExpression.
 1:5-1:10 Unexpected assignment within an 'if' statement.
 1:2-1:30 Expected a conditional expression and instead saw an assignment.
+1:4-1:9 Expected a conditional expression and instead saw an assignment.
 1:6-1:11 Unexpected assignment within an 'if' statement.
 1:29-1:34 Unexpected assignment within an 'if' statement.
 1:45-1:57 Unexpected assignment within an 'if' statement.

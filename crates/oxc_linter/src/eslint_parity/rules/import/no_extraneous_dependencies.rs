@@ -21,6 +21,7 @@ use crate::{
         json_error::describe_json_error,
         minimatch::{GlobOptions, Minimatch},
         node_path::{join, resolve},
+        npm_client::install_command,
     },
     rule::{DefaultRuleConfig, Rule},
 };
@@ -308,7 +309,8 @@ impl ExtraneousDependenciesRule {
                 return None;
             }
         }
-        Some(describe(declared, allowed, &real_name.unwrap_or(name), "npm i -S"))
+        let name = real_name.unwrap_or(name);
+        Some(describe(declared, allowed, &name, &format!("npm i -S {name}")))
     }
 
     fn check_import_x(
@@ -391,7 +393,14 @@ impl ExtraneousDependenciesRule {
         if declared.is_allowed(allowed) && self.providers_of(&shown_name).next().is_some() {
             return None;
         }
-        Some(describe(declared, allowed, &shown_name, &install_command(imports)))
+        // It names the tool that started the linter. Recorded cases know none
+        let agent = if imports.settings.is_recorded_case {
+            String::new()
+        } else {
+            std::env::var("npm_config_user_agent").unwrap_or_default()
+        };
+        let install = install_command(&agent, &shown_name);
+        Some(describe(declared, allowed, &shown_name, &install))
     }
 
     /// Packages that bring `name` along, by `transitiveDependencies`.
@@ -417,22 +426,6 @@ fn package_name_in(specifier: &str) -> String {
     }
 }
 
-/// The command that the message of `eslint-plugin-import-x` tells to run.
-///
-/// It depends on the tool that started the linter. Recorded cases name `npm`.
-fn install_command(imports: &ImportContext<'_, '_>) -> String {
-    let agent = if imports.settings.is_recorded_case {
-        String::new()
-    } else {
-        std::env::var("npm_config_user_agent").unwrap_or_default()
-    };
-    match agent.split('/').next() {
-        Some(client @ ("yarn" | "pnpm" | "bun")) => format!("{client} add"),
-        Some("deno") => "deno add npm:".to_string(),
-        _ => "npm i".to_string(),
-    }
-}
-
 fn describe(declared: Declared, allowed: [bool; 4], name: &str, install: &str) -> String {
     let start = format!("'{name}' should be listed in the project's dependencies");
     for kind in [DEV, OPTIONAL] {
@@ -440,8 +433,7 @@ fn describe(declared: Declared, allowed: [bool; 4], name: &str, install: &str) -
             return format!("{start}, not {}.", KINDS[kind]);
         }
     }
-    let space = if install.ends_with(':') { "" } else { " " };
-    format!("{start}. Run '{install}{space}{name}' to add it")
+    format!("{start}. Run '{install}' to add it")
 }
 
 /// Names that every JavaScript object has. `eslint-plugin-import` finds them in each list.
@@ -507,8 +499,8 @@ impl Dependencies {
             let is_member =
                 original == Original::Import && OBJECT_MEMBERS.contains(&ancestor.as_str());
             declared.regular |= is_member || self.regular.contains(&ancestor);
-            for (kind, is_listed) in declared.others.iter_mut().enumerate() {
-                *is_listed |= (is_member && kind < 3) || self.others[kind].contains(&ancestor);
+            for (is_listed, names) in declared.others.iter_mut().zip(&self.others) {
+                *is_listed |= names.contains(&ancestor);
             }
         }
         declared

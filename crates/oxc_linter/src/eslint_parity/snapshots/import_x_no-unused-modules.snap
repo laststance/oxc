@@ -83,7 +83,6 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:1-1:138 exported declaration 'nobody' not used within other modules
 1:1-1:138 exported declaration 'hidden' not used within other modules
 1:1-1:138 exported declaration 'dot' not used within other modules
-1:1-1:138 exported declaration 'text' not used within other modules
 1:1-1:138 exported declaration 'deepDot' not used within other modules
 1:1-1:138 exported declaration 'modules' not used within other modules
 1:1-1:138 exported declaration 'rc' not used within other modules
@@ -106,7 +105,6 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:1-1:138 exported declaration 'nobody' not used within other modules
 1:1-1:138 exported declaration 'hidden' not used within other modules
 1:1-1:138 exported declaration 'dot' not used within other modules
-1:1-1:138 exported declaration 'text' not used within other modules
 1:1-1:138 exported declaration 'deepDot' not used within other modules
 1:1-1:138 exported declaration 'modules' not used within other modules
 1:1-1:138 exported declaration 'rc' not used within other modules
@@ -115,16 +113,15 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:1-1:138 exported declaration 'nobody' not used within other modules
 1:1-1:138 exported declaration 'hidden' not used within other modules
 1:1-1:138 exported declaration 'dot' not used within other modules
-1:1-1:138 exported declaration 'text' not used within other modules
 1:1-1:138 exported declaration 'deepDot' not used within other modules
 1:1-1:138 exported declaration 'modules' not used within other modules
 1:1-1:138 exported declaration 'rc' not used within other modules
 1:1-1:138 exported declaration 'ts' not used within other modules
 1:1-1:138 exported declaration 'noext' not used within other modules
 1:1-1:138 exported declaration 'nobody' not used within other modules
+1:1-1:138 exported declaration 'b' not used within other modules
 1:1-1:138 exported declaration 'hidden' not used within other modules
 1:1-1:138 exported declaration 'dot' not used within other modules
-1:1-1:138 exported declaration 'text' not used within other modules
 1:1-1:138 exported declaration 'deep' not used within other modules
 1:1-1:138 exported declaration 'deeper' not used within other modules
 1:1-1:138 exported declaration 'deepDot' not used within other modules
@@ -160,7 +157,6 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:1-1:138 exported declaration 'nobody' not used within other modules
 1:1-1:138 exported declaration 'hidden' not used within other modules
 1:1-1:138 exported declaration 'dot' not used within other modules
-1:1-1:138 exported declaration 'text' not used within other modules
 1:1-1:138 exported declaration 'deepDot' not used within other modules
 1:1-1:138 exported declaration 'modules' not used within other modules
 1:1-1:138 exported declaration 'rc' not used within other modules
@@ -180,7 +176,6 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:1-1:138 exported declaration 'nobody' not used within other modules
 1:1-1:138 exported declaration 'hidden' not used within other modules
 1:1-1:138 exported declaration 'dot' not used within other modules
-1:1-1:138 exported declaration 'text' not used within other modules
 1:1-1:138 exported declaration 'deep' not used within other modules
 1:1-1:138 exported declaration 'deeper' not used within other modules
 1:1-1:138 exported declaration 'deepDot' not used within other modules
@@ -200,7 +195,6 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:1-1:138 exported declaration 'nobody' not used within other modules
 1:1-1:138 exported declaration 'hidden' not used within other modules
 1:1-1:138 exported declaration 'dot' not used within other modules
-1:1-1:138 exported declaration 'text' not used within other modules
 1:1-1:138 exported declaration 'deep' not used within other modules
 1:1-1:138 exported declaration 'deeper' not used within other modules
 1:1-1:138 exported declaration 'deepDot' not used within other modules
@@ -281,7 +275,6 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 2:1-2:40 exported declaration 'ImportDefaultSpecifier' not used within other modules
 1:1-1:138 exported declaration 'hidden' not used within other modules
 1:1-1:138 exported declaration 'dot' not used within other modules
-1:1-1:138 exported declaration 'text' not used within other modules
 1:1-1:138 exported declaration 'deep' not used within other modules
 1:1-1:138 exported declaration 'deeper' not used within other modules
 1:1-1:138 exported declaration 'deepDot' not used within other modules
@@ -301,7 +294,6 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:174-1:209 exported declaration 'k' not used within other modules
 1:1-1:138 exported declaration 'hidden' not used within other modules
 1:1-1:138 exported declaration 'dot' not used within other modules
-1:1-1:138 exported declaration 'text' not used within other modules
 1:1-1:138 exported declaration 'deepDot' not used within other modules
 1:1-1:138 exported declaration 'modules' not used within other modules
 1:1-1:138 exported declaration 'rc' not used within other modules
@@ -333,7 +325,6 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:24-1:31 exported declaration 'k' not used within other modules
 1:1-1:138 exported declaration 'hidden' not used within other modules
 1:1-1:138 exported declaration 'dot' not used within other modules
-1:1-1:138 exported declaration 'text' not used within other modules
 1:1-1:138 exported declaration 'deepDot' not used within other modules
 1:1-1:138 exported declaration 'modules' not used within other modules
 1:1-1:138 exported declaration 'rc' not used within other modules
@@ -353,7 +344,6 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:1-1:138 exported declaration 'nobody' not used within other modules
 1:1-1:138 exported declaration 'hidden' not used within other modules
 1:1-1:138 exported declaration 'dot' not used within other modules
-1:1-1:138 exported declaration 'text' not used within other modules
 1:1-1:138 exported declaration 'deep' not used within other modules
 1:1-1:138 exported declaration 'deeper' not used within other modules
 1:1-1:138 exported declaration 'deepDot' not used within other modules
@@ -364,7 +354,6 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:1-1:138 exported declaration 'nobody' not used within other modules
 1:1-1:138 exported declaration 'hidden' not used within other modules
 1:1-1:138 exported declaration 'dot' not used within other modules
-1:1-1:138 exported declaration 'text' not used within other modules
 1:1-1:138 exported declaration 'deep' not used within other modules
 1:1-1:138 exported declaration 'deeper' not used within other modules
 1:1-1:138 exported declaration 'deepDot' not used within other modules
@@ -386,6 +375,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:1-1:138 exported declaration 'nobody' not used within other modules
 1:1-1:30 exported declaration 'a' not used within other modules
 1:28-1:29 exported declaration 'd' not used within other modules
+1:1-1:29 No exports found
 1:1-1:25 exported declaration 'default' not used within other modules
 1:1-1:138 exported declaration 'b' not used within other modules
 1:1-1:138 exported declaration 'hidden' not used within other modules
@@ -426,7 +416,6 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:1-1:138 exported declaration 'b' not used within other modules
 1:1-1:138 exported declaration 'hidden' not used within other modules
 1:1-1:138 exported declaration 'dot' not used within other modules
-1:1-1:138 exported declaration 'text' not used within other modules
 1:1-1:138 exported declaration 'deep' not used within other modules
 1:1-1:138 exported declaration 'deeper' not used within other modules
 1:1-1:138 exported declaration 'deepDot' not used within other modules
@@ -466,7 +455,6 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:1-1:8 No exports found
 1:1-1:138 exported declaration 'hidden' not used within other modules
 1:1-1:138 exported declaration 'dot' not used within other modules
-1:1-1:138 exported declaration 'text' not used within other modules
 1:1-1:138 exported declaration 'deep' not used within other modules
 1:1-1:138 exported declaration 'deeper' not used within other modules
 1:1-1:138 exported declaration 'deepDot' not used within other modules
@@ -502,7 +490,6 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:174-1:209 exported declaration 'k' not used within other modules
 1:1-1:138 exported declaration 'hidden' not used within other modules
 1:1-1:138 exported declaration 'dot' not used within other modules
-1:1-1:138 exported declaration 'text' not used within other modules
 1:1-1:138 exported declaration 'deepDot' not used within other modules
 1:1-1:138 exported declaration 'modules' not used within other modules
 1:1-1:138 exported declaration 'rc' not used within other modules
@@ -523,9 +510,9 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:1-1:138 exported declaration 'noext' not used within other modules
 1:1-1:138 exported declaration 'nobody' not used within other modules
 1:40-1:41 exported declaration 'b' not used within other modules
+1:1-1:138 exported declaration 'b' not used within other modules
 1:1-1:138 exported declaration 'hidden' not used within other modules
 1:1-1:138 exported declaration 'dot' not used within other modules
-1:1-1:138 exported declaration 'text' not used within other modules
 1:1-1:138 exported declaration 'deep' not used within other modules
 1:1-1:138 exported declaration 'deeper' not used within other modules
 1:1-1:138 exported declaration 'deepDot' not used within other modules
@@ -550,7 +537,6 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:10-1:11 exported declaration 'a' not used within other modules
 1:1-1:138 exported declaration 'hidden' not used within other modules
 1:1-1:138 exported declaration 'dot' not used within other modules
-1:1-1:138 exported declaration 'text' not used within other modules
 1:1-1:138 exported declaration 'deep' not used within other modules
 1:1-1:138 exported declaration 'deeper' not used within other modules
 1:1-1:138 exported declaration 'deepDot' not used within other modules
@@ -592,7 +578,6 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:174-1:209 exported declaration 'k' not used within other modules
 1:1-1:138 exported declaration 'hidden' not used within other modules
 1:1-1:138 exported declaration 'dot' not used within other modules
-1:1-1:138 exported declaration 'text' not used within other modules
 1:1-1:138 exported declaration 'deepDot' not used within other modules
 1:1-1:138 exported declaration 'modules' not used within other modules
 1:1-1:138 exported declaration 'rc' not used within other modules
@@ -625,7 +610,6 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:1-1:138 exported declaration 'nobody' not used within other modules
 1:1-1:138 exported declaration 'hidden' not used within other modules
 1:1-1:138 exported declaration 'dot' not used within other modules
-1:1-1:138 exported declaration 'text' not used within other modules
 1:1-1:138 exported declaration 'deepDot' not used within other modules
 1:1-1:138 exported declaration 'modules' not used within other modules
 1:1-1:138 exported declaration 'rc' not used within other modules
@@ -648,7 +632,6 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:53-1:54 exported declaration 'T' not used within other modules
 1:1-1:138 exported declaration 'hidden' not used within other modules
 1:1-1:138 exported declaration 'dot' not used within other modules
-1:1-1:138 exported declaration 'text' not used within other modules
 1:1-1:138 exported declaration 'deep' not used within other modules
 1:1-1:138 exported declaration 'deeper' not used within other modules
 1:1-1:138 exported declaration 'deepDot' not used within other modules
@@ -696,7 +679,6 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:19-1:21 exported declaration 'm1' not used within other modules
 1:1-1:138 exported declaration 'hidden' not used within other modules
 1:1-1:138 exported declaration 'dot' not used within other modules
-1:1-1:138 exported declaration 'text' not used within other modules
 1:1-1:138 exported declaration 'deep' not used within other modules
 1:1-1:138 exported declaration 'deeper' not used within other modules
 1:1-1:138 exported declaration 'deepDot' not used within other modules
@@ -708,7 +690,6 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:1-1:24 exported declaration 'default' not used within other modules
 1:1-1:138 exported declaration 'hidden' not used within other modules
 1:1-1:138 exported declaration 'dot' not used within other modules
-1:1-1:138 exported declaration 'text' not used within other modules
 1:1-1:138 exported declaration 'deepDot' not used within other modules
 1:1-1:138 exported declaration 'modules' not used within other modules
 1:1-1:138 exported declaration 'rc' not used within other modules
@@ -735,7 +716,6 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:1-1:30 exported declaration 'a' not used within other modules
 1:1-1:138 exported declaration 'hidden' not used within other modules
 1:1-1:138 exported declaration 'dot' not used within other modules
-1:1-1:138 exported declaration 'text' not used within other modules
 1:1-1:138 exported declaration 'deep' not used within other modules
 1:1-1:138 exported declaration 'deeper' not used within other modules
 1:1-1:138 exported declaration 'deepDot' not used within other modules
@@ -746,7 +726,6 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:1-1:138 exported declaration 'nobody' not used within other modules
 1:1-1:138 exported declaration 'hidden' not used within other modules
 1:1-1:138 exported declaration 'dot' not used within other modules
-1:1-1:138 exported declaration 'text' not used within other modules
 1:1-1:138 exported declaration 'deepDot' not used within other modules
 1:1-1:138 exported declaration 'modules' not used within other modules
 1:1-1:138 exported declaration 'rc' not used within other modules
@@ -755,7 +734,6 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:1-1:138 exported declaration 'nobody' not used within other modules
 1:1-1:138 exported declaration 'hidden' not used within other modules
 1:1-1:138 exported declaration 'dot' not used within other modules
-1:1-1:138 exported declaration 'text' not used within other modules
 1:1-1:138 exported declaration 'deep' not used within other modules
 1:1-1:138 exported declaration 'deeper' not used within other modules
 1:1-1:138 exported declaration 'deepDot' not used within other modules
@@ -776,7 +754,6 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:174-1:209 exported declaration 'k' not used within other modules
 1:1-1:138 exported declaration 'hidden' not used within other modules
 1:1-1:138 exported declaration 'dot' not used within other modules
-1:1-1:138 exported declaration 'text' not used within other modules
 1:1-1:138 exported declaration 'deepDot' not used within other modules
 1:1-1:138 exported declaration 'modules' not used within other modules
 1:1-1:138 exported declaration 'rc' not used within other modules
@@ -843,7 +820,6 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:174-1:209 exported declaration 'k' not used within other modules
 1:1-1:138 exported declaration 'hidden' not used within other modules
 1:1-1:138 exported declaration 'dot' not used within other modules
-1:1-1:138 exported declaration 'text' not used within other modules
 1:1-1:138 exported declaration 'deepDot' not used within other modules
 1:1-1:138 exported declaration 'modules' not used within other modules
 1:1-1:138 exported declaration 'rc' not used within other modules
@@ -880,7 +856,6 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 2:1-2:24 exported declaration 'unused' not used within other modules
 1:1-1:138 exported declaration 'hidden' not used within other modules
 1:1-1:138 exported declaration 'dot' not used within other modules
-1:1-1:138 exported declaration 'text' not used within other modules
 1:1-1:138 exported declaration 'deep' not used within other modules
 1:1-1:138 exported declaration 'deeper' not used within other modules
 1:1-1:138 exported declaration 'deepDot' not used within other modules
@@ -908,7 +883,6 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:1-1:138 exported declaration 'b' not used within other modules
 1:1-1:138 exported declaration 'hidden' not used within other modules
 1:1-1:138 exported declaration 'dot' not used within other modules
-1:1-1:138 exported declaration 'text' not used within other modules
 1:1-1:138 exported declaration 'deep' not used within other modules
 1:1-1:138 exported declaration 'deeper' not used within other modules
 1:1-1:138 exported declaration 'deepDot' not used within other modules

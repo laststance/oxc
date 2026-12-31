@@ -504,16 +504,20 @@ impl<'c, 'a> EffectAnalysis<'c, 'a> {
         loop {
             let kind = self.nodes.kind(node);
             let is_function = is_function(kind);
-            // What runs before the first `await` counts as asynchronous too. This also covers `await`,
-            // which only stands in such a function
+            // What runs before the first `await` counts as asynchronous too
             if is_function && is_async(kind) {
                 return false;
             }
             if node == within {
                 return true;
             }
-            if matches!(kind, AstKind::UnaryExpression(it) if it.operator == UnaryOperator::Void) {
-                return false;
+            match kind {
+                // typescript-eslint also reads `await` in a function that is not `async`
+                AstKind::AwaitExpression(_) => return false,
+                AstKind::UnaryExpression(unary) if unary.operator == UnaryOperator::Void => {
+                    return false;
+                }
+                _ => {}
             }
             if is_function {
                 let callee = self.get_outermost_wrapper(node);
@@ -1051,11 +1055,7 @@ impl<'c, 'a> EffectAnalysis<'c, 'a> {
             return Some(argument);
         }
         let AstKind::IdentifierReference(_) = kind else { return None };
-        let def = self.defs(self.get_ref(argument)?).first()?;
-        if def.kind == DefinitionKind::FunctionName {
-            return Some(def.node);
-        }
-        self.get_function_node(def)
+        self.get_function_node(self.defs(self.get_ref(argument)?).first()?)
     }
 
     /// `getFunctionNode`: the function that a definition holds.

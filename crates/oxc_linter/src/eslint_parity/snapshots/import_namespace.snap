@@ -2,6 +2,99 @@
 source: crates/oxc_linter/src/eslint_parity/tests.rs
 ---
 1:47-1:48 'e' not found in imported namespace 'b'.
+1:39-1:46 'default' not found in imported namespace 'q'.
+1:50-1:51 'd' not found in imported namespace 'q'.
+1:55-1:56 'V' not found in imported namespace 'q'.
+1:60-1:61 'T' not found in imported namespace 'q'.
+1:65-1:67 'V2' not found in imported namespace 'q'.
+1:71-1:72 'I' not found in imported namespace 'q'.
+1:76-1:77 'C' not found in imported namespace 'q'.
+1:81-1:83 'OV' not found in imported namespace 'q'.
+1:87-1:89 'OT' not found in imported namespace 'q'.
+1:93-1:95 'OC' not found in imported namespace 'q'.
+1:99-1:101 'DT' not found in imported namespace 'q'.
+1:105-1:107 'ns' not found in imported namespace 'q'.
+1:111-1:114 'tns' not found in imported namespace 'q'.
+1:118-1:120 'eq' not found in imported namespace 'q'.
+1:124-1:127 'teq' not found in imported namespace 'q'.
+1:131-1:133 'lv' not found in imported namespace 'q'.
+1:137-1:139 'LI' not found in imported namespace 'q'.
+1:143-1:145 'LC' not found in imported namespace 'q'.
+1:149-1:151 'LE' not found in imported namespace 'q'.
+1:155-1:157 'LT' not found in imported namespace 'q'.
+1:161-1:163 'lf' not found in imported namespace 'q'.
+1:167-1:169 'LN' not found in imported namespace 'q'.
+1:173-1:176 'amb' not found in imported namespace 'q'.
+1:180-1:184 'Both' not found in imported namespace 'q'.
+1:188-1:190 'tv' not found in imported namespace 'q'.
+1:194-1:197 'TLC' not found in imported namespace 'q'.
+1:201-1:204 'TLI' not found in imported namespace 'q'.
+1:208-1:211 'itv' not found in imported namespace 'q'.
+1:215-1:219 'ITLC' not found in imported namespace 'q'.
+1:223-1:227 'gone' not found in imported namespace 'q'.
+1:231-1:238 'unknown' not found in imported namespace 'q'.
+1:242-1:255 'typeOfUnknown' not found in imported namespace 'q'.
+1:259-1:261 'rv' not found in imported namespace 'q'.
+1:265-1:267 'rt' not found in imported namespace 'q'.
+1:271-1:274 'trv' not found in imported namespace 'q'.
+1:278-1:282 'rdef' not found in imported namespace 'q'.
+1:286-1:291 'rnope' not found in imported namespace 'q'.
+1:295-1:298 'trc' not found in imported namespace 'q'.
+1:302-1:306 'trv2' not found in imported namespace 'q'.
+1:310-1:314 'trc2' not found in imported namespace 'q'.
+1:318-1:320 'sn' not found in imported namespace 'q'.
+1:324-1:327 'tsn' not found in imported namespace 'q'.
+1:331-1:333 'al' not found in imported namespace 'q'.
+1:337-1:339 'xv' not found in imported namespace 'q'.
+1:343-1:345 'XV' not found in imported namespace 'q'.
+1:349-1:351 'v1' not found in imported namespace 'q'.
+1:355-1:357 'v2' not found in imported namespace 'q'.
+1:361-1:363 'v4' not found in imported namespace 'q'.
+1:367-1:369 'df' not found in imported namespace 'q'.
+1:373-1:375 'AC' not found in imported namespace 'q'.
+1:379-1:380 'E' not found in imported namespace 'q'.
+1:384-1:385 'D' not found in imported namespace 'q'.
+1:389-1:390 'N' not found in imported namespace 'q'.
+1:394-1:396 'fn' not found in imported namespace 'q'.
+1:400-1:404 'here' not found in imported namespace 'q'.
+1:408-1:410 'DF' not found in imported namespace 'q'.
+1:414-1:416 'DC' not found in imported namespace 'q'.
+1:420-1:422 'DI' not found in imported namespace 'q'.
+1:426-1:431 'other' not found in imported namespace 'q'.
+1:435-1:437 'ie' not found in imported namespace 'q'.
+1:441-1:443 'cl' not found in imported namespace 'q'.
+1:447-1:449 'it' not found in imported namespace 'q'.
+1:453-1:455 'en' not found in imported namespace 'q'.
+1:459-1:461 'ty' not found in imported namespace 'q'.
+1:465-1:467 'na' not found in imported namespace 'q'.
+1:471-1:473 'de' not found in imported namespace 'q'.
+1:477-1:479 'l1' not found in imported namespace 'q'.
+1:483-1:485 'l2' not found in imported namespace 'q'.
+1:494-1:495 'B' not found in imported namespace 'q'.
+1:499-1:500 'G' not found in imported namespace 'q'.
+1:504-1:507 'Mod' not found in imported namespace 'q'.
+1:511-1:515 'body' not found in imported namespace 'q'.
+1:519-1:527 'Assigned' not found in imported namespace 'q'.
+1:531-1:536 'named' not found in imported namespace 'q'.
+1:540-1:545 'Named' not found in imported namespace 'q'.
+1:549-1:554 'inner' not found in imported namespace 'q'.
+1:558-1:564 'member' not found in imported namespace 'q'.
+1:568-1:574 'Member' not found in imported namespace 'q'.
+1:578-1:583 'plain' not found in imported namespace 'q'.
+1:587-1:592 'value' not found in imported namespace 'q'.
+1:596-1:599 'two' not found in imported namespace 'q'.
+1:603-1:604 'f' not found in imported namespace 'q'.
+1:608-1:609 'g' not found in imported namespace 'q'.
+1:613-1:614 'i' not found in imported namespace 'q'.
+1:618-1:619 'j' not found in imported namespace 'q'.
+1:623-1:624 'k' not found in imported namespace 'q'.
+1:628-1:631 'one' not found in imported namespace 'q'.
+1:635-1:636 'X' not found in imported namespace 'q'.
+1:640-1:641 'y' not found in imported namespace 'q'.
+1:645-1:646 'z' not found in imported namespace 'q'.
+1:650-1:651 'w' not found in imported namespace 'q'.
+1:655-1:656 'q' not found in imported namespace 'q'.
+1:660-1:664 'nope' not found in imported namespace 'q'.
 1:34-1:35 'c' not found in imported namespace 'names'.
 1:51-1:59 'c' not found in imported namespace 'names'.
 1:66-1:67 'c' not found in imported namespace 'names'.
@@ -23,6 +116,17 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:44-1:45 'e' not found in deeply imported namespace 'a.b.c'.
 1:52-1:53 'e' not found in imported namespace 'b'.
 1:48-1:49 'e' not found in deeply imported namespace 'a.b'.
+1:38-1:39 'a' not found in imported namespace 'a'.
+1:43-1:44 'b' not found in imported namespace 'a'.
+1:50-1:57 'default' not found in imported namespace 'a'.
+1:61-1:64 'foo' not found in imported namespace 'a'.
+1:70-1:71 'b' not found in imported namespace 'a'.
+1:79-1:82 Unable to validate computed reference to imported namespace 'a'.
+1:87-1:88 Unable to validate computed reference to imported namespace 'a'.
+1:98-1:101 'foo' not found in imported namespace 'a'.
+1:103-1:111 'bar' not found in imported namespace 'a'.
+1:124-1:131 Assignment to member of namespace 'a'.
+1:126-1:127 'a' not found in imported namespace 'a'.
 1:47-1:48 'e' not found in deeply imported namespace 'b.c'.
 1:31-1:42 Assignment to member of namespace 'foo'.
 1:35-1:36 'x' not found in imported namespace 'foo'.

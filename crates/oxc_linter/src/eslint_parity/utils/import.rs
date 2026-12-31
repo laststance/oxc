@@ -19,7 +19,7 @@ use super::{
 ///
 /// `eslint-plugin-import-x` is a fork of `eslint-plugin-import`. Most rules have one body in
 /// `rules/import/`, and `rules/import_x/` calls it with `ImportX`.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum Original {
     Import,
     ImportX,

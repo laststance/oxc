@@ -3,7 +3,7 @@ use serde::Deserialize;
 
 use oxc_ast::{
     AstKind,
-    ast::{Expression, JSXElementName, JSXMemberExpressionObject},
+    ast::{Expression, IdentifierReference, JSXElementName, JSXMemberExpressionObject},
 };
 use oxc_diagnostics::OxcDiagnostic;
 use oxc_macros::declare_oxc_lint;
@@ -83,12 +83,6 @@ struct Use {
     scope: ScopeIndex,
 }
 
-/// `Foo` in `<Foo />` and `</Foo.Bar>`.
-struct TagRoot<'a> {
-    name: &'a str,
-    node: NodeId,
-}
-
 impl NamespaceImportRule {
     /// # Errors
     /// Returns an error for options of the wrong type.
@@ -140,20 +134,21 @@ fn name_all_uses(
 ) -> Option<Edits> {
     let manager = ctx.scope_manager();
     let namespace = &manager.variables[variable];
-    let roots = if original == Original::ImportX { tag_roots(ctx) } else { vec![] };
     let mut identifiers: Vec<NodeId> = namespace
         .references
         .iter()
         .map(|reference| manager.references[*reference].identifier.node)
         .filter(|node| original == Original::ImportX || !is_tag_without_types(*node, ctx))
         .collect();
-    // Not every parser records the names of tags as references
-    for root in &roots {
-        if root.name == namespace.name
-            && !identifiers.contains(&root.node)
-            && declared_scope_of_tag(ctx, root.name, root.node) == Some(ScopeKind::Module)
-        {
-            identifiers.push(root.node);
+    if original == Original::ImportX {
+        // ESLint only records the name in an opening tag as a reference
+        for name in namespaces_in_closing_tags(ctx) {
+            if name.name == namespace.name
+                && !identifiers.contains(&name.node_id())
+                && declared_scope_of_tag(ctx, &name.name, name.node_id()) == Some(ScopeKind::Module)
+            {
+                identifiers.push(name.node_id());
+            }
         }
     }
     let uses: Vec<Use> =
@@ -189,8 +184,7 @@ fn name_all_uses(
             is_in_scope
                 || (is_import_x
                     && (locals.iter().any(|(_, other)| other == local)
-                        || is_known_outside(local, namespace.scope, ctx)
-                        || roots.iter().any(|root| root.name == local)))
+                        || is_known_outside(local, namespace.scope, ctx)))
         };
         let is_tag = is_import_x && uses.iter().any(|used| used.is_tag && used.name == name);
         let local = local_name(name, namespace.name, is_tag, is_taken);
@@ -344,45 +338,19 @@ fn has_jsx(ctx: &LintContext) -> bool {
         .any(|node| matches!(node.kind(), AstKind::JSXElement(_) | AstKind::JSXFragment(_)))
 }
 
-/// The first names of all tags, apart from HTML tags.
-fn tag_roots<'a>(ctx: &LintContext<'a>) -> Vec<TagRoot<'a>> {
-    let mut roots = vec![];
-    for node in ctx.nodes().iter() {
-        let name = match node.kind() {
-            AstKind::JSXOpeningElement(element) => &element.name,
-            AstKind::JSXClosingElement(element) => &element.name,
-            _ => continue,
-        };
-        roots.extend(match name {
-            JSXElementName::IdentifierReference(name) => {
-                Some(TagRoot { name: name.name.as_str(), node: name.node_id() })
-            }
-            JSXElementName::Identifier(name) if !name.name.starts_with(is_lower) => {
-                Some(TagRoot { name: name.name.as_str(), node: name.node_id() })
-            }
-            JSXElementName::ThisExpression(this) => {
-                Some(TagRoot { name: "this", node: this.node_id() })
-            }
-            JSXElementName::MemberExpression(member) => {
-                let mut object = &member.object;
-                while let JSXMemberExpressionObject::MemberExpression(member) = object {
-                    object = &member.object;
-                }
-                Some(match object {
-                    JSXMemberExpressionObject::IdentifierReference(name) => {
-                        TagRoot { name: name.name.as_str(), node: name.node_id() }
-                    }
-                    object => TagRoot { name: "this", node: object.node_id() },
-                })
-            }
-            _ => None,
-        });
-    }
-    roots
-}
-
-fn is_lower(char: char) -> bool {
-    char.is_ascii_lowercase()
+/// Each `a` in `</a.B>`.
+fn namespaces_in_closing_tags<'a>(ctx: &LintContext<'a>) -> Vec<&'a IdentifierReference<'a>> {
+    let names = ctx.nodes().iter().filter_map(|node| {
+        let AstKind::JSXClosingElement(tag) = node.kind() else { return None };
+        let JSXElementName::MemberExpression(member) = &tag.name else { return None };
+        let mut object = &member.object;
+        while let JSXMemberExpressionObject::MemberExpression(member) = object {
+            object = &member.object;
+        }
+        let JSXMemberExpressionObject::IdentifierReference(name) = object else { return None };
+        Some(name.as_ref())
+    });
+    names.collect()
 }
 
 /// Whether a name works in `import { name }`.

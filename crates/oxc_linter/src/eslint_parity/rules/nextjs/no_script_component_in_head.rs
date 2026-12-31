@@ -52,8 +52,7 @@ impl Rule for NoScriptComponentInHead {
         {
             return;
         }
-        let has_next_head = imports_before(ctx.nodes().program(), element.span.start)
-            .iter()
+        let has_next_head = imports_before(ctx, element.span.start)
             .any(|import| import.source.value == "next/head");
         if has_next_head {
             ctx.diagnostic(

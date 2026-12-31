@@ -68,8 +68,7 @@ impl Rule for NoDuplicateHead {
         if heads.len() < 2 {
             return;
         }
-        let Some(document) =
-            default_import_before(ctx.nodes().program(), "next/document", statement.span.start)
+        let Some(document) = default_import_before(ctx, "next/document", statement.span.start)
         else {
             return;
         };

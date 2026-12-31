@@ -19,6 +19,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 12:21-12:42 Avoid passing live state to parents in an effect. Instead, lift `s` to the parent and pass it down to `A` as a prop.
 6:13-6:32 Avoid passing live state to parents in an effect. Instead, lift `text` to the parent and pass it down to `Child` as a prop.
 6:13-6:32 Avoid passing live state to parents in an effect. Instead, lift `text` to the parent and pass it down to `Child` as a prop.
+1:273-1:277 Avoid passing live state to parents in an effect. Instead, lift `s` to the parent and pass it down to `A` as a prop.
 1:80-1:86 Avoid passing live state to parents in an effect. Instead, lift `s` to the parent and pass it down to `A` as a prop.
 7:13-7:35 Avoid passing live state to parents in an effect. Instead, lift `text` and `count` to the parent and pass it down to `Child` as a prop.
 6:13-6:32 Avoid passing live state to parents in an effect. Instead, return `text` from `useCustomHook`.

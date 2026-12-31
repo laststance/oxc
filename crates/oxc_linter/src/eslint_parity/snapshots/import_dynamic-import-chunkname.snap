@@ -99,6 +99,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 2:309-2:356 dynamic imports require a leading comment in the form /*webpackChunkName: ["'][a-z]+["'],? */
 1:1-4:12 dynamic imports require a block comment padded with spaces - /* foo */
 1:52-1:69 dynamic imports require a block comment padded with spaces - /* foo */
+1:1-1:69 dynamic imports require a "webpack" comment with valid syntax
 1:1-1:15 dynamic imports require a leading comment with the webpack chunkname
 1:1-4:12 dynamic imports require a "webpack" comment with valid syntax
 1:1-1:11 dynamic imports require a leading comment with the webpack chunkname
@@ -153,9 +154,11 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:1-4:8 dynamic imports require a "webpack" comment with valid syntax
 1:1-1:62 dynamic imports require a "webpack" comment with valid syntax
 1:1-1:61 dynamic imports require a "webpack" comment with valid syntax
+1:1-1:69 dynamic imports require a "webpack" comment with valid syntax
 1:1-1:59 dynamic imports require a "webpack" comment with valid syntax
 1:1-4:12 dynamic imports require a leading comment in the form /*webpackChunkName: ["']([0-9a-zA-Z-_/.]|\[(request|index)\])+["'],? */
 1:1-4:12 dynamic imports require a "webpack" comment with valid syntax
 1:1-4:12 dynamic imports require a "webpack" comment with valid syntax
 1:1-4:8 dynamic imports require a "webpack" comment with valid syntax
 1:1-4:8 dynamic imports require a "webpack" comment with valid syntax
+1:1-1:65 dynamic imports require a "webpack" comment with valid syntax

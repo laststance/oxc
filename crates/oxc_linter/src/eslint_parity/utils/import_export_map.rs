@@ -164,8 +164,6 @@ impl<'a> Builder<'_, '_, 'a> {
                 return;
             };
             let Some(specifier) = source.value.as_str() else { return };
-            // Only the last `import()` of a module counts
-            edges.retain(|edge| edge.target.specifier != specifier);
             edges.push(Edge {
                 target: Target::new(specifier),
                 start: source.span.start,

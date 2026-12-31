@@ -75,6 +75,7 @@ pub mod natural_compare;
 pub mod nextjs;
 pub mod node_ignore;
 pub mod node_path;
+pub mod npm_client;
 pub mod object_keys;
 pub mod prettier_config;
 pub mod prettier_format;

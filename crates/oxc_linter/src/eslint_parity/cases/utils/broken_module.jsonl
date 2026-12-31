@@ -15,3 +15,8 @@
 {"input":{"code":"export const a = `${{ b: `)` }}`;\nconst c = ;\n"},"want":"own a\n"}
 {"input":{"code":"export default from './j';\n"},"want":"refused\n"}
 {"input":{"code":"import.meta.url;\nconst a = ;\n"},"want":"refused\n"}
+{"input":{"code":"import a from ;\nexport const c = 1"},"want":"refused\n"}
+{"input":{"code":"import a from ;\nx = 'y'"},"want":"import 'y' at 20\n"}
+{"input":{"code":"import a.b from './x'\nexport const c = 1 2"},"want":"import './x' at 16\nown c\n"}
+{"input":{"code":"import a.b from './w'\nexport const c = 1 2"},"want":"import './w' at 16\nown c\n"}
+{"input":{"code":"import a ;\nimport './x'\nexport { a }"},"want":"import './x' at 18\na is default from './x'\n"}

@@ -4,15 +4,18 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:17-1:34 Relative import from another package is not allowed. No safe package import could be determined for "./package-named".
 1:17-1:35 Relative import from another package is not allowed. No safe package import could be determined for "../package-named".
 1:8-1:61 Relative import from another package is not allowed. No safe package import could be determined for "../../node_modules/bootstrap/dist/css/bootstrap.css".
+1:8-1:31 Relative import from another package is not allowed. No safe package import could be determined for "../packages/two/lib/a".
 1:18-1:31 Relative import from another package is not allowed. No safe package import could be determined for "./linked.js".
 1:18-1:35 Relative import from another package is not allowed. No safe package import could be determined for "./linked-dts.js".
 1:18-1:41 Relative import from another package is not allowed. No safe package import could be determined for "../same-name/index.js".
 1:20-1:49 Relative import from another package is not allowed. Use `nested-main` instead of `../node_modules/nested-main`
 1:28-1:45 Relative import from another package is not allowed. No safe package import could be determined for "./package-named".
 1:121-1:139 Relative import from another package is not allowed. No safe package import could be determined for "./package-scoped".
+1:8-1:22 Relative import from another package is not allowed. Use `own-two/index` instead of `../two/index`
 1:18-1:32 Relative import from another package is not allowed. No safe package import could be determined for "./linked-dts".
 1:18-1:28 Relative import from another package is not allowed. No safe package import could be determined for "./linked".
 1:17-1:25 Relative import from another package is not allowed. No safe package import could be determined for "../bar".
+1:8-1:25 Relative import from another package is not allowed. Use `own-two/index.js` instead of `../two/index.js`
 1:17-1:49 Relative import from another package is not allowed. No safe package import could be determined for "../package-named/package-named".
 1:17-1:39 Relative import from another package is not allowed. No safe package import could be determined for "../package-named/sub".
 1:18-1:43 Relative import from another package is not allowed. No safe package import could be determined for "./linked-ts-conflict.js".
@@ -26,3 +29,4 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:121-1:139 Relative import from another package is not allowed. No safe package import could be determined for "./package-scoped".
 1:28-1:45 Relative import from another package is not allowed. No safe package import could be determined for "./package-named".
 1:121-1:139 Relative import from another package is not allowed. No safe package import could be determined for "./package-scoped".
+1:8-1:22 Relative import from another package is not allowed. Use `own-two/lib/a` instead of `../two/lib/a`
