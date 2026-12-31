@@ -1,7 +1,7 @@
 use oxc_ast::AstType;
 use oxc_diagnostics::OxcDiagnostic;
 use oxc_macros::declare_oxc_lint;
-use std::cmp::Ordering;
+use std::{cell::OnceCell, cmp::Ordering};
 
 use cow_utils::CowUtils;
 use oxc_ecmascript::StringToNumber;
@@ -187,6 +187,16 @@ impl SortPropTypes {
         let Some(owner) = owner else { return };
         let config = &*self.0;
         let declarations: Vec<Node> = owner.nodes(field).collect();
+        // Every report of a list has the same fix, which can move thousands of declarations
+        let fix = OnceCell::new();
+        let report = |node: Node, message: &'static str| {
+            let error = OxcDiagnostic::warn(message).with_label(node.span());
+            react.context().diagnostic_with_fix(error, |fixer| {
+                let (span, text) =
+                    fix.get_or_init(|| Sorter::new(react, config).sort(&declarations));
+                fixer.replace(*span, text.clone())
+            });
+        };
         let mut reported = FxHashSet::default();
         let mut previous: Option<Node> = None;
         for current in &declarations {
@@ -202,11 +212,9 @@ impl SortPropTypes {
                 let is_required = is_required(*current);
                 if is_required != self::is_required(before) {
                     if is_required {
-                        self.report(
-                            react,
+                        report(
                             *current,
                             "Required prop types must be listed before all other prop types",
-                            &declarations,
                         );
                     }
                     continue;
@@ -218,11 +226,9 @@ impl SortPropTypes {
                     if !is_callback {
                         // The original reports a callback once, however many props follow it
                         if reported.insert(before.id()) {
-                            self.report(
-                                react,
+                            report(
                                 before,
                                 "Callback prop types must be listed after all other prop types",
-                                &declarations,
                             );
                         }
                         previous = Some(before);
@@ -231,12 +237,7 @@ impl SortPropTypes {
                 }
             }
             if !config.no_sort_alphabetically && self.is_before(&name, &before_name) {
-                self.report(
-                    react,
-                    *current,
-                    "Prop types declarations should be sorted alphabetically",
-                    &declarations,
-                );
+                report(*current, "Prop types declarations should be sorted alphabetically");
                 previous = Some(before);
             }
         }
@@ -252,14 +253,6 @@ impl SortPropTypes {
             (JsValue::String(name), JsValue::String(before)) => compare_utf16(name, before).is_lt(),
             _ => to_number(name) < to_number(before),
         }
-    }
-
-    fn report(&self, react: React, node: Node, message: &'static str, declarations: &[Node]) {
-        let error = OxcDiagnostic::warn(message).with_label(node.span());
-        react.context().diagnostic_with_fix(error, |fixer| {
-            let (span, text) = Sorter::new(react, &self.0).sort(declarations);
-            fixer.replace(span, text)
-        });
     }
 }
 

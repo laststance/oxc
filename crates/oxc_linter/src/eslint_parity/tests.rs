@@ -239,15 +239,24 @@ fn react_rules_end_on_a_very_long_member_chain_of_props() {
     assert_eq!(reports.expect("the rule never ends"), 0);
 }
 
-/// Each rule here once did work for the whole file at each report. The files have 4000 parts.
+/// Each rule here once did work for the whole file at each report, or at each property of one long line. All of
+/// them together took over a minute, and now take about a second. The files have 4000 parts.
 #[test]
 fn rules_end_soon_on_a_file_that_repeats_one_thing_thousands_of_times() {
     // Arrange
     let file = |before: &str, part: fn(usize) -> String, after: &str| {
         format!("{before}{}{after}", (0..4000).map(part).collect::<String>())
     };
-    let files =
-        [("react/no-unescaped-entities", file("<p>", |_| r#"it's "ok" "#.to_string(), "</p>;"))];
+    let files = [
+        ("react/no-unescaped-entities", file("<p>", |_| r#"it's "ok" "#.to_string(), "</p>;")),
+        (
+            "react/sort-prop-types",
+            file("C.propTypes = {", |i| format!("p{}: a,", i * 7919 % 4001), "};"),
+        ),
+        ("react/jsx-sort-props", file("<p ", |i| format!("p{}='' ", i * 7919 % 4001), "/>;")),
+        ("eslint/key-spacing", file("const { ", |i| format!("k{i}: a{i}, "), "} = b;")),
+        ("eslint/no-fallthrough", file("switch (a) {", |i| format!("case {i}:\n"), "}")),
+    ];
     let (done, is_done) = std::sync::mpsc::channel();
 
     // Act
@@ -273,6 +282,10 @@ fn rules_end_soon_on_a_file_that_repeats_one_thing_thousands_of_times() {
     // Assert
     let next = || is_done.recv_timeout(std::time::Duration::from_secs(20)).expect("a rule is slow");
     assert_eq!(next(), ("react/no-unescaped-entities", 12_000));
+    assert_eq!(next(), ("react/sort-prop-types", 3992));
+    assert_eq!(next(), ("react/jsx-sort-props", 3992));
+    assert_eq!(next(), ("eslint/key-spacing", 0));
+    assert_eq!(next(), ("eslint/no-fallthrough", 0));
 }
 
 /// ESLint's `no-unused-vars` skips a variable that another rule marked as used.
