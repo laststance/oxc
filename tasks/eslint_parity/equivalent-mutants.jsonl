@@ -1,0 +1,2 @@
+{"mutant": "rules/react/sort_comp.rs: replace < with <= in <impl Rule for SortComp>::run_once | let position = if place < error.other_place { \"before\" } else { \"after\" };", "why": "An error never names its own place as the other one, because two members at the same place always fit."}
+{"mutant": "utils/react.rs: replace may_be_create_element -> bool with true | let name = match callee.without_parentheses() {", "why": "Only faster: the rules ask `is_create_element` about every call that this lets through."}

@@ -93,10 +93,7 @@ impl Rule for NoTypos {
                     checker.check_method(node);
                 }
                 Kind::MemberExpression => checker.visit_member(node),
-                Kind::ObjectExpression
-                    if react.is_es5_component(node)
-                        && react.component(node, node.enter()).is_some() =>
-                {
+                Kind::ObjectExpression if react.is_es5_component(node) => {
                     let properties = node.nodes("properties");
                     for property in properties.filter(|it| !it.is(Kind::SpreadElement)) {
                         let value = property.get("value");
@@ -298,7 +295,7 @@ impl<'c, 'a> Checker<'c, 'a> {
 
 /// Whether two names are the same if case does not matter.
 fn is_same_without_case(one: &str, other: &str) -> bool {
-    one.eq_ignore_ascii_case(other) || one.cow_to_lowercase() == other.cow_to_lowercase()
+    one.cow_to_lowercase() == other.cow_to_lowercase()
 }
 
 #[test]

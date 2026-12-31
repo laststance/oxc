@@ -3,6 +3,7 @@ use oxc_macros::declare_oxc_lint;
 use std::cmp::Ordering;
 
 use cow_utils::CowUtils;
+use oxc_ecmascript::StringToNumber;
 use oxc_span::Span;
 use rustc_hash::{FxHashMap, FxHashSet};
 use schemars::JsonSchema;
@@ -115,7 +116,7 @@ impl Rule for SortPropTypes {
                         }
                     }
                 }
-                Kind::TSTypeAliasDeclaration if config.check_types => {
+                Kind::TSTypeAliasDeclaration => {
                     let literal =
                         node.get("typeAnnotation").filter(|types| types.is(Kind::TSTypeLiteral));
                     if let Some(literal) = literal
@@ -259,7 +260,7 @@ fn declared_name(react: React, node: Node) -> JsValue {
 fn to_number(value: &JsValue) -> f64 {
     match value {
         JsValue::Number(value) => *value,
-        value => value.to_text().trim().parse().unwrap_or(f64::NAN),
+        value => value.to_text().as_str().string_to_number(),
     }
 }
 
