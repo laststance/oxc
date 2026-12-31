@@ -26,3 +26,10 @@
 {"input":{"file":"a.js","source":"markdown`\n  \\`\\`\\`jsonc\n  {'a':[1,2] // b\n  }\n  \\`\\`\\`\n`","options":{}},"want":"formatted\nmarkdown`\n  ~~~jsonc\n  {\n    \"a\": [1, 2], // b\n  }\n  ~~~\n`;\n"}
 {"input":{"file":"a.js","source":"markdown`\n  \\`\\`\\`jsonl\n  {'a':[1,2]}\n  \\`\\`\\`\n`","options":{}},"want":"formatted\nmarkdown`\n  ~~~jsonl\n  {\n    \"a\": [\n      1,\n      2\n    ]\n  }\n  ~~~\n`;\n"}
 {"input":{"file":"a.ts","source":"@Component({selector:'a',template:`<a [b]=\"'c'\" [d]='\"e\"'></a>`}) class A {}","options":{"singleAttributePerLine":true}},"want":"formatted\n@Component({\n  selector: \"a\",\n  template: `<a\n    [b]=\"'c'\"\n    [d]=\"'e'\"\n  ></a>`,\n})\nclass A {}\n"}
+{"input":{"file":"a.js","source":"/** @format","options":{}},"want":"refused\n"}
+{"input":{"file":"a.js","source":"a  ()","options":{"plugins":["./a.js"]}},"want":"refused\n"}
+{"input":{"file":"a.js","source":"html`<script>let await  =1</script>`","options":{}},"want":"formatted\nhtml`<script>\n  let await = 1;\n</script>`;\n"}
+{"input":{"file":"a.js","source":"markdown`\n  \\`\\`\\`yaml\n  a:\n  - b\n  - c:   d\n    e: [f]\n  \\`\\`\\`\n`","options":{"tabWidth":1}},"want":"formatted\nmarkdown`\n ~~~yaml\n a:\n  - b\n  - c: d\n    e: [f]\n ~~~\n`;\n"}
+{"input":{"file":"a.ts","source":"@Component({selector:'a',template:`<a>{{ {b:{c:1} } }}</a>`}) class A {}","options":{"bracketSpacing":false}},"want":"formatted\n@Component({selector: \"a\", template: `<a>{{ {b: ({c: 1})} }}</a>`})\nclass A {}\n"}
+{"input":{"file":"a.js","source":"markdown`\n  \\`\\`\\`vue\n  <template>\n  <p>{{ {a:{b:1} } }}</p>\n  </template>\n  \\`\\`\\`\n`","options":{"bracketSpacing":false}},"want":"formatted\nmarkdown`\n  ~~~vue\n  <template>\n    <p>{{ {a: ({b: 1})} }}</p>\n  </template>\n  ~~~\n`;\n"}
+{"input":{"file":"a.ts","source":"@Component({selector:'a',template:`<a *ngIf=\"{b:1,c:d|async} as e\"></a>`}) class A {}","options":{"printWidth":20}},"want":"formatted\n@Component({\n  selector: \"a\",\n  template: `<a\n    *ngIf=\"{\n      b: 1,\n      c: d | async,\n    } as e\"\n  ></a>`,\n})\nclass A {}\n"}
