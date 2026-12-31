@@ -13,6 +13,7 @@ mod ecma_regex;
 mod esquery;
 mod import_default_name;
 mod import_doc;
+mod import_file;
 mod import_groups;
 mod is_glob;
 mod js_text;
@@ -63,6 +64,7 @@ pub fn describe(port: &str, input: &Value) -> String {
         "esquery" => esquery::describe(input),
         "import_default_name" => import_default_name::describe(input),
         "import_doc" => import_doc::describe(input),
+        "import_file" => import_file::describe(input),
         "import_groups" => import_groups::describe(input),
         "is_glob" => is_glob::describe(input),
         "js_text" => js_text::describe(input),
