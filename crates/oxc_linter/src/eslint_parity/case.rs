@@ -1012,7 +1012,8 @@ fn lint_typed_with(
 struct RecordedCase {
     #[serde(flatten)]
     case: Case,
-    expected: Vec<Report>,
+    /// `null` if the original refuses the options, so Oxlint has to refuse them too.
+    expected: Option<Vec<Report>>,
 }
 
 /// Runs every case in a `cases/<plugin>/<rule>.jsonl` file and compares it with the original.
@@ -1080,7 +1081,10 @@ pub fn check_recorded_cases(file: &Path, alias: Option<&str>) -> Result<String, 
         if matches!(actual, Outcome::Fatal { .. }) {
             continue;
         }
-        if let Outcome::Reports { reports: actual } = &actual {
+        if expected.is_none() && matches!(actual, Outcome::Config { .. }) {
+            continue;
+        }
+        if let (Outcome::Reports { reports: actual }, Some(expected)) = (&actual, expected) {
             // Linux leaves these cases out, and the snapshot has to be the same everywhere
             if !case.ignores_casing {
                 for Report { message, line, column, end_line, end_column, .. } in actual {
