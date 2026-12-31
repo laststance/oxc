@@ -473,7 +473,13 @@ fn describe_all(case: &Case, mut messages: Vec<Message>) -> Outcome {
 /// `tasks/eslint_parity` calls it for the comparison tables, and every parity rule's test calls
 /// it for that rule's recorded cases.
 pub fn lint(case: &Case) -> Outcome {
-    let case = &case.with_real_paths();
+    let mut case = case.with_real_paths();
+    // A rule that reads files finds the ones of the case in a folder on disk
+    let mut folders = ProjectFolders::default();
+    if let Some(project) = case.typed.as_ref().filter(|project| !project.files.is_empty()) {
+        case.cwd = folders.add(project).expect("the temp folder takes new files");
+    }
+    let case = &case;
     let path = case.cwd.join(&case.path);
     let outcome = build_config(case)
         .and_then(|(config, plugins)| lint_syntax(case, &path, config, plugins))
