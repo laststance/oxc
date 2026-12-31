@@ -60,7 +60,12 @@ impl ParseError {
     /// @param path - The TypeScript parser reads a file by its extension.
     fn new(diagnostics: &[OxcDiagnostic], path: &str, text: &str, is_typescript: bool) -> Self {
         let first = diagnostics.first();
-        let label = first.and_then(|it| it.labels.first());
+        let label = first.and_then(|it| {
+            // Of two exports with one name, the second one is wrong
+            let is_second = it.message.starts_with("Duplicated export")
+                || it.message == "A module cannot have multiple default exports.";
+            if is_second { it.labels.last() } else { it.labels.first() }
+        });
         let offset = (label.map_or(0, LabeledSpan::offset) as usize).min(text.len());
         let message = first.map_or("", |diagnostic| diagnostic.message.as_ref());
         let (message, offset) = if is_typescript {
@@ -109,9 +114,17 @@ const RESERVED: [&str; 2] = ["enum", "interface"];
 /// Message and place that ESLint's own parser has for an error of Oxc. The originals name the token.
 fn espree_error(message: &str, text: &str, offset: usize, end: usize) -> (String, usize) {
     let unexpected = |offset: usize| {
+        // It does not know this character at all, and Oxc reads a decorator
+        let before = text[..offset].trim_end().trim_end_matches('@');
+        if text[before.len()..].starts_with('@') {
+            return ("Unexpected character '@'".to_string(), before.len());
+        }
+        // Where a value can start, `<` starts an element. The next one is wrong, as in a conflict marker
+        let offset = offset + usize::from(text[offset..].starts_with("<<"));
         let word = token_at(&text[offset..]);
         let message = match word {
             "" => "Unexpected token".to_string(),
+            "@" => "Unexpected character '@'".to_string(),
             word if RESERVED.contains(&word) => format!("The keyword '{word}' is reserved"),
             word => format!("Unexpected token {word}"),
         };
@@ -122,7 +135,7 @@ fn espree_error(message: &str, text: &str, offset: usize, end: usize) -> (String
     } else {
         offset
     };
-    if ["Expected a semicolon", "Unexpected token", "Expected `"]
+    if ["Expected a semicolon", "Unexpected token", "Expected `", "Encountered diff marker"]
         .iter()
         .any(|start| message.starts_with(start))
     {
@@ -135,11 +148,39 @@ fn espree_error(message: &str, text: &str, offset: usize, end: usize) -> (String
     if message.starts_with("A 'return' statement can only be used") {
         return (OUTER_RETURN.to_string(), offset);
     }
+    if message.starts_with("Missing initializer in destructuring") {
+        return ("Complex binding patterns require an initialization value".to_string(), end);
+    }
     if message.starts_with("Missing initializer") {
         return (message.to_string(), end);
     }
     if message == "Unterminated string" {
-        return ("Unterminated string constant".to_string(), offset);
+        return if text[offset..].starts_with('`') {
+            ("Unterminated template".to_string(), offset + 1)
+        } else {
+            ("Unterminated string constant".to_string(), offset)
+        };
+    }
+    if let Some(name) = message.strip_prefix("Duplicated export ") {
+        return (format!("Duplicate export {name}"), offset);
+    }
+    if message == "A module cannot have multiple default exports." {
+        return ("Duplicate export 'default'".to_string(), offset);
+    }
+    if message == "Cannot assign to this expression" {
+        return ("Assigning to rvalue".to_string(), offset);
+    }
+    if message == "Empty parenthesized expression" {
+        return unexpected(skip_spaces(text, offset + 1));
+    }
+    if message.ends_with("declaration can only be used at the top level of a module") {
+        return ("'import' and 'export' may only appear at the top level".to_string(), offset);
+    }
+    if matches!(
+        message,
+        "Expected function name" | "'export' modifier already seen." | "Invalid class declaration"
+    ) {
+        return unexpected(offset);
     }
     if message.starts_with("'import ... =' can only be used") {
         if text[..offset].trim_end().ends_with("export") {
@@ -237,8 +278,10 @@ fn early_return(text: &str) -> Option<usize> {
 fn token_at(text: &str) -> &str {
     let Some(first) = text.chars().next() else { return "" };
     let is_word = |char: char| char.is_alphanumeric() || matches!(char, '$' | '_');
-    let length = if is_word(first) {
-        text.find(|char| !is_word(char)).unwrap_or(text.len())
+    let length = if is_word(first) || first == '#' {
+        // The name of a private member starts with `#`
+        let start = usize::from(first == '#');
+        text[start..].find(|char| !is_word(char)).map_or(text.len(), |at| start + at)
     } else if matches!(first, '\'' | '"') {
         text[1..].find(first).map_or(text.len(), |at| at + 2)
     } else {
