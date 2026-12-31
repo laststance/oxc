@@ -181,6 +181,8 @@ impl Case {
                 *text = text
                     .cow_replace(folder.as_ref(), FILES_ROOT)
                     .cow_replace(in_capitals.as_ref(), FILES_ROOT_IN_CAPITALS)
+                    // A relative path to the root of the disk has a step for each folder on the way
+                    .cow_replace(&"../".repeat(files.components().count() - 1), "../")
                     .into_owned();
             }
         }

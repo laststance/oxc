@@ -1,6 +1,7 @@
 //! Test entry point for ESLint parity rules.
 
 use cow_utils::CowUtils;
+use rayon::prelude::*;
 
 use std::path::Path;
 
@@ -265,4 +266,75 @@ fn marked_variable_excuses_only_later_assignments_in_no_useless_assignment() {
     // Assert
     assert_eq!(without_marks, 2);
     assert_eq!(with_marks, 0);
+}
+
+/// The repository is public, and a path of one computer names the person who uses it. A case that
+/// holds one also fails on every other computer.
+///
+/// The scripts write `/recorded-files` and `/tasks/eslint_parity/originals` for the folders of a
+/// checkout, see `withoutCheckout` in `case-files.mjs`.
+#[test]
+fn no_committed_file_holds_a_path_of_one_computer() {
+    // Arrange
+    let repository = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+    let folders = [
+        "crates/oxc_linter/src/eslint_parity",
+        "crates/oxc_linter/eslint_parity_files",
+        "tasks/eslint_parity",
+    ];
+    // Home folders and temporary ones. A name has to follow, as it does not in this list
+    let parents = [
+        "/Users/",
+        "/USERS/",
+        "/home/",
+        "/HOME/",
+        "/private/tmp/",
+        "/private/var/",
+        "/var/folders/",
+    ];
+    // The originals make these names up in their own tests and documentation
+    let invented_names = ["foo", "me", "user_name"];
+    // A container has a short one such as `/root`, which is no name
+    let own_home = std::env::home_dir().filter(|home| home.components().count() > 2);
+    let own_home = own_home.map(|home| home.to_string_lossy().into_owned());
+
+    let holds_path = |content: &str| {
+        let names_a_folder = parents.iter().any(|parent| {
+            content.match_indices(parent).any(|(at, _)| {
+                let name = content[at + parent.len()..]
+                    .split(|char: char| !char.is_alphanumeric() && !matches!(char, '-' | '_' | '.'))
+                    .next()
+                    .unwrap_or_default();
+                !name.is_empty() && !invented_names.contains(&name)
+            })
+        });
+        names_a_folder
+            || own_home.as_ref().is_some_and(|home| {
+                content.contains(home.as_str()) || content.contains(&*home.cow_to_uppercase())
+            })
+    };
+
+    // Act
+    // `.gitignore` leaves out the clones, the installed packages and `out/`
+    let files: Vec<_> = folders
+        .iter()
+        .flat_map(|folder| {
+            let mut files = ignore::WalkBuilder::new(repository.join(folder));
+            // What a person ignores on their computer alone still counts
+            files.hidden(false).git_global(false).git_exclude(false).build().flatten()
+        })
+        .filter(|entry| entry.file_type().is_some_and(|kind| kind.is_file()))
+        .collect();
+    let found: Vec<_> = files
+        .par_iter()
+        .filter(|entry| {
+            let content = std::fs::read(entry.path()).unwrap_or_default();
+            holds_path(&String::from_utf8_lossy(&content))
+        })
+        .map(|entry| entry.path().display().to_string())
+        .collect();
+
+    // Assert
+    assert!(files.len() > 1000, "the folders hold the rules and their cases");
+    assert!(found.is_empty(), "these files hold a path of one computer:\n{}", found.join("\n"));
 }

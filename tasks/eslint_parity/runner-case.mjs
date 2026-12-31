@@ -13,8 +13,9 @@ export const MOCK_CWD = "/project";
 /**
  * Finds the folder of the TypeScript project that a typed case belongs to.
  *
- * `lint-original.mjs` and `toRunnerCase` call it. The recorder writes the folder of the checkout it
- * ran in, and ESLint refuses to lint a file outside of the folder it works in.
+ * `lint-original.mjs` and `toRunnerCase` call it. A case names the clone as
+ * `/tasks/eslint_parity/originals/…`, in front of which the recorder writes the folder of its checkout.
+ * ESLint refuses to lint a file outside of the folder it works in.
  *
  * @returns The folder in this checkout, or `undefined` for a case without types.
  */
@@ -75,7 +76,7 @@ function pathFor({ filename, language, code, expected, project, cwd }) {
 }
 
 /** Options of the original's parser that change what a rule reports. */
-const PARSER_OPTIONS = ["emitDecoratorMetadata", "experimentalDecorators", "isolatedDeclarations", "jsxFragmentName", "jsxPragma", "tsconfigRootDir"];
+const PARSER_OPTIONS = ["emitDecoratorMetadata", "experimentalDecorators", "isolatedDeclarations", "jsxFragmentName", "jsxPragma"];
 
 /** ESLint has many spellings for a writable global, the config file format has one. */
 const globalsFor = (globals = {}) =>
@@ -95,6 +96,8 @@ function settingsFor({ settings, mockedFile, resolved, hidesPackageJson, languag
     // Both this and `sourceType: "commonjs"` run as `.cjs`, but no-invalid-this tells them apart
     ...(globalReturn && { ecmaFeatures: { globalReturn } }),
     // Rules read these from the options of the TypeScript parser
+    // Only the import rules look for a `tsconfig.json`. In other cases this is the clone on this computer
+    ...(readsFiles && parserOptions.tsconfigRootDir && { tsconfigRootDir: parserOptions.tsconfigRootDir }),
     ...Object.fromEntries(PARSER_OPTIONS.filter((key) => key in parserOptions).map((key) => [key, parserOptions[key]])),
   };
   const languageOptions = {
