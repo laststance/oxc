@@ -30,6 +30,8 @@ use crate::{
 pub const PROJECT_RUNS: &[fn()] = &[
     comment_that_hides_a_report_counts_as_used,
     comment_hides_nothing_if_the_config_turns_comments_off,
+    await_at_the_top_of_a_file_waits_where_typescript_sees_a_module,
+    name_at_the_top_of_a_cjs_file_is_global,
 ];
 
 const STRICT: &str = r#"{ "compilerOptions": { "strict": true, "target": "esnext", "module": "esnext", "types": [] } }"#;
@@ -192,5 +194,78 @@ fn comment_hides_nothing_if_the_config_turns_comments_off() {
     assert_eq!(
         reports,
         ["main.ts:2:1 Using the `delete` operator with an array expression is unsafe."]
+    );
+}
+
+/// In a script, `await (1)` calls a function with the name `await`.
+#[cfg_attr(test, test)]
+fn await_at_the_top_of_a_file_waits_where_typescript_sees_a_module() {
+    // Arrange
+    let project = Project::new(
+        "script-or-module",
+        &[
+            ("tsconfig.json", STRICT),
+            ("script.ts", "await (1);\n"),
+            ("module.ts", "await (1);\nexport {};\n"),
+            // TypeScript takes each file with this extension for a module
+            ("module.cts", "await (1);\n"),
+            (
+                "forced/tsconfig.json",
+                r#"{ "compilerOptions": { "module": "esnext", "moduleDetection": "force", "types": [] } }"#,
+            ),
+            ("forced/module.ts", "await (1);\n"),
+        ],
+        &json!({ "typescript/await-thenable": "error" }),
+    );
+
+    // Act
+    let reports = project.lint(&["script.ts", "module.ts", "module.cts", "forced/module.ts"], 1);
+
+    // Assert
+    assert_eq!(
+        reports,
+        [
+            r#"forced/module.ts:1:1 Unexpected `await` of a non-Promise (non-"Thenable") value."#,
+            r#"module.cts:1:1 Unexpected `await` of a non-Promise (non-"Thenable") value."#,
+            r#"module.ts:1:1 Unexpected `await` of a non-Promise (non-"Thenable") value."#,
+        ]
+    );
+}
+
+/// typescript-eslint puts no function around a CommonJS file, as the parser of ESLint does.
+#[cfg_attr(test, test)]
+fn name_at_the_top_of_a_cjs_file_is_global() {
+    // Arrange
+    let project = Project::new(
+        "cjs-files",
+        &[
+            ("tsconfig.json", r#"{ "compilerOptions": { "allowJs": true, "types": [] } }"#),
+            ("both.cjs", "const name = 'a';\n"),
+            // Only a script can hold `with`
+            ("script.cjs", "with (Math) {}\nconst name = 'a';\n"),
+        ],
+        &json!({
+            "typescript/naming-convention": [
+                "error",
+                {
+                    "selector": "variable",
+                    "modifiers": ["global"],
+                    "types": ["string"],
+                    "format": ["UPPER_CASE"],
+                },
+            ],
+        }),
+    );
+
+    // Act
+    let reports = project.lint(&["both.cjs", "script.cjs"], 1);
+
+    // Assert
+    assert_eq!(
+        reports,
+        [
+            "both.cjs:1:7 Variable name `name` must match one of the following formats: UPPER_CASE",
+            "script.cjs:2:7 Variable name `name` must match one of the following formats: UPPER_CASE",
+        ]
     );
 }

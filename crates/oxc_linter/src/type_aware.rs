@@ -229,12 +229,12 @@ impl TypeAwareLinter {
         let guess = if guess.is_javascript() { guess.with_jsx(true) } else { guess };
         let allocator = Allocator::default();
         let text = types.file.text();
-        let mut attempts = vec![guess];
-        if self.linter.eslint_parity() && guess.is_unambiguous() {
-            // TypeScript reads `await (x)` as a call in a file without imports, and the original gets
-            // its syntax tree from TypeScript here
-            let is_module = types.file.external_module_indicator().is_some();
-            attempts.insert(usize::from(!is_module), guess.with_module(true));
+        // The original gets its syntax tree from TypeScript here, which reads `await (x)` as a call in a
+        // script. Each file is one of the two there. `.cjs` and `.cts` files count as modules, and so do
+        // all others with `moduleDetection: "force"`
+        let mut attempts = [guess.with_unambiguous(true), guess.with_module(true)];
+        if types.file.external_module_indicator().is_some() {
+            attempts.reverse();
         }
         // The regular pass reports the syntax errors
         let Some(sub_host) = attempts
