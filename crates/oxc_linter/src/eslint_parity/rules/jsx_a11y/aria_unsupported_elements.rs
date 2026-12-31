@@ -7,7 +7,7 @@ use crate::{
     AstNode,
     context::LintContext,
     eslint_parity::utils::jsx_a11y::{
-        Attributes, aria_property, attribute_name, element_type, is_reserved_element,
+        Attributes, NoOptions, aria_property, attribute_name, element_type, is_reserved_element,
     },
     rule::Rule,
 };
@@ -38,6 +38,7 @@ declare_oxc_lint!(
     AriaUnsupportedElements,
     jsx_a11y,
     correctness,
+    config = NoOptions,
     version = "1.100.0",
     short_description = "Disallow ARIA on elements that take none.",
 );
