@@ -1,0 +1,23 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+1:15-1:31 Parse errors in imported module './malformed.js': 'return' outside of function (1:1)
+1:16-1:17 Multiple exports of name 'a'.
+1:22-1:23 Multiple exports of name 'a'.
+1:45-1:46 Multiple exports of name 'd'.
+1:70-1:71 Multiple exports of name 'd'.
+1:15-1:33 No named exports found in module './default-export'.
+1:17-1:18 Multiple exports of name 'a'.
+1:33-1:34 Multiple exports of name 'a'.
+1:52-1:55 Multiple exports of name 'a'.
+1:26-1:31 Multiple exports of name 'foo'.
+1:35-1:63 Multiple exports of name 'foo'.
+1:1-1:18 Multiple default exports.
+1:33-1:40 Multiple default exports.
+1:24-1:56 Multiple exports of name 'a'.
+1:70-1:71 Multiple exports of name 'a'.
+1:91-1:109 No named exports found in module './default-export'.
+3:9-3:39 Multiple default exports.
+4:23-4:30 Multiple default exports.
+1:19-1:22 Multiple exports of name 'foo'.
+1:26-1:54 Multiple exports of name 'foo'.

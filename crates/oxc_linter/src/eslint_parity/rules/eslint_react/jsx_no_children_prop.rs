@@ -12,7 +12,7 @@ use crate::{
     eslint_parity::{
         source_code::is_whitespace,
         utils::{
-            eslint_react_dom::{create_element_prop, find_attribute, is_meaningful_child},
+            eslint_react_jsx::{create_element_prop, find_attribute, is_meaningful_child},
             js_text::jsx_attribute_text,
         },
     },
@@ -59,14 +59,20 @@ fn message() -> OxcDiagnostic {
 /// The source for the content that replaces a `children` attribute.
 fn children_text(ctx: &LintContext, value: Option<&JSXAttributeValue>) -> Option<String> {
     match value? {
-        JSXAttributeValue::StringLiteral(literal) => Some(
-            jsx_attribute_text(literal, ctx)
-                .replace('&', "&amp;")
-                .replace('<', "&lt;")
-                .replace('>', "&gt;")
-                .replace('{', "&#123;")
-                .replace('}', "&#125;"),
-        ),
+        JSXAttributeValue::StringLiteral(literal) => {
+            let mut text = String::new();
+            for char in jsx_attribute_text(literal, ctx).chars() {
+                match char {
+                    '&' => text.push_str("&amp;"),
+                    '<' => text.push_str("&lt;"),
+                    '>' => text.push_str("&gt;"),
+                    '{' => text.push_str("&#123;"),
+                    '}' => text.push_str("&#125;"),
+                    char => text.push(char),
+                }
+            }
+            Some(text)
+        }
         JSXAttributeValue::ExpressionContainer(container) => {
             if matches!(container.expression, JSXExpression::EmptyExpression(_)) {
                 return None;
@@ -120,7 +126,7 @@ impl Rule for JsxNoChildrenProp {
         match node.kind() {
             AstKind::CallExpression(call) => {
                 // Extra arguments are the business of `no-children-prop-with-children`
-                if let Some(span) = create_element_prop(ctx, call, "children")
+                if let Some(span) = create_element_prop(call, "children", ctx)
                     && call.arguments.len() <= 2
                 {
                     ctx.diagnostic(message().with_label(span));

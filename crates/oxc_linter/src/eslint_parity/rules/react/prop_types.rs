@@ -137,11 +137,14 @@ fn callee_name<'c>(node: Node<'c, '_>) -> Option<&'c str> {
 
 /// `isDeclaredInComponent`: whether the component or one around it declares the prop.
 fn is_declared_around(react: React, node: Node, names: &[CompactStr]) -> bool {
+    // Without a declaration, the original asks an empty object, which has `toString` too
+    let nothing = react_prop_types::PropTypes::default();
     std::iter::once(node).chain(node.ancestors()).any(|node| {
         react.is_sure_component(node)
-            && react
-                .component_data(node)
-                .is_some_and(|component| is_declared(component.declared_prop_types.as_ref(), names))
+            && react.component_data(node).is_some_and(|component| {
+                let declared = component.declared_prop_types.as_ref();
+                is_declared(Some(declared.unwrap_or(&nothing)), names)
+            })
     })
 }
 

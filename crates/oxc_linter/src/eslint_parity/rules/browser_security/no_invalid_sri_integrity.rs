@@ -14,7 +14,7 @@ use crate::{
     AstNode,
     context::LintContext,
     eslint_parity::utils::{
-        browser_security_b::{Member, static_string},
+        browser_security::{Member, static_string},
         js_text::jsx_attribute_text,
     },
     rule::Rule,

@@ -11,6 +11,8 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
    Fix: Add frame-busting JavaScript to prevent framing | https://cheatsheetseries.owasp.org/cheatsheets/Clickjacking_Defense_Cheat_Sheet.html
 1:1-1:64 🔒 CWE-1021 OWASP:A05-Injection CVSS:6.5 | iframe may enable clickjacking attacks | MEDIUM
    Fix: Add X-Frame-Options or CSP frame-ancestors protection | https://cheatsheetseries.owasp.org/cheatsheets/Clickjacking_Defense_Cheat_Sheet.html
+1:54-1:78 🔒 CWE-1021 OWASP:A05-Injection CVSS:6.5 | iframe may enable clickjacking attacks | MEDIUM
+   Fix: Add X-Frame-Options or CSP frame-ancestors protection | https://cheatsheetseries.owasp.org/cheatsheets/Clickjacking_Defense_Cheat_Sheet.html
 1:74-1:92 🔒 CWE-1021 OWASP:A05-Injection CVSS:6.5 | iframe may enable clickjacking attacks | MEDIUM
    Fix: Add X-Frame-Options or CSP frame-ancestors protection | https://cheatsheetseries.owasp.org/cheatsheets/Clickjacking_Defense_Cheat_Sheet.html
 5:50-5:73 🔒 CWE-1021 OWASP:A05-Injection CVSS:6.5 | iframe may enable clickjacking attacks | MEDIUM
@@ -185,6 +187,8 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
    Fix: Add frame-busting JavaScript to prevent framing | https://cheatsheetseries.owasp.org/cheatsheets/Clickjacking_Defense_Cheat_Sheet.html
 1:45-1:57 🔒 CWE-1021 OWASP:A05-Injection CVSS:6.5 | Code attempts to manipulate parent frames | LOW
    Fix: Implement proper frame communication or prevent framing | https://cheatsheetseries.owasp.org/cheatsheets/Clickjacking_Defense_Cheat_Sheet.html
+1:76-1:94 🔒 CWE-1021 OWASP:A05-Injection CVSS:6.5 | iframe may enable clickjacking attacks | MEDIUM
+   Fix: Add X-Frame-Options or CSP frame-ancestors protection | https://cheatsheetseries.owasp.org/cheatsheets/Clickjacking_Defense_Cheat_Sheet.html
 1:1-8:6 🔒 CWE-1021 OWASP:A05-Injection CVSS:6.5 | No frame-busting code to prevent clickjacking | HIGH
    Fix: Add frame-busting JavaScript to prevent framing | https://cheatsheetseries.owasp.org/cheatsheets/Clickjacking_Defense_Cheat_Sheet.html
 1:1-1:114 🔒 CWE-1021 OWASP:A05-Injection CVSS:6.5 | No frame-busting code to prevent clickjacking | HIGH

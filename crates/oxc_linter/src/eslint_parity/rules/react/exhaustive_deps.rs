@@ -13,7 +13,13 @@ use crate::{
 };
 
 #[derive(Debug, Default, Clone)]
-pub struct ExhaustiveDeps(Box<Options>);
+pub struct ExhaustiveDeps(Box<Config>);
+
+#[derive(Debug, Default, Clone)]
+struct Config {
+    options: Options,
+    additional_hooks: Option<EcmaRegex>,
+}
 
 #[derive(Debug, Default, Clone, Deserialize, JsonSchema)]
 #[serde(rename_all = "camelCase", default, deny_unknown_fields)]
@@ -78,13 +84,13 @@ impl Rule for ExhaustiveDeps {
             .then(|| EcmaRegex::new(&config.additional_hooks, ""))
             .transpose()
             .map_err(serde::de::Error::custom)?;
-        Ok(Self(Box::new(Options {
-            additional_hooks,
+        let options = Options {
             enable_dangerous_autofix: config.enable_dangerous_autofix,
             auto_dependencies_hooks: config.auto_dependencies_hooks,
             require_explicit_effect_deps: config.require_explicit_effect_deps,
             unstable_hooks: None,
-        })))
+        };
+        Ok(Self(Box::new(Config { options, additional_hooks })))
     }
 
     fn run_once(&self, ctx: &LintContext<'_>) {
@@ -93,13 +99,10 @@ impl Rule for ExhaustiveDeps {
             let settings = ctx.settings().json.as_ref()?.get("react-hooks")?;
             EcmaRegex::new(settings.get("additionalEffectHooks")?.as_str()?, "").ok()
         };
-        if self.0.additional_hooks.is_none()
-            && let Some(additional_hooks) = from_settings()
-        {
-            check(ctx, &Options { additional_hooks: Some(additional_hooks), ..(*self.0).clone() });
-        } else {
-            check(ctx, &self.0);
-        }
+        let pattern = self.0.additional_hooks.clone().or_else(from_settings);
+        check(ctx, &self.0.options, &|name| {
+            pattern.as_ref().is_some_and(|pattern| pattern.is_match(name))
+        });
     }
 }
 

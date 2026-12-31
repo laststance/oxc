@@ -1,0 +1,62 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+4:5-4:30 Do not mutate 'cache[id]' during render. Modifying global objects during render makes rendering impure.
+4:3-4:18 Do not mutate 'alias.value' during render. Modifying global objects during render makes rendering impure.
+3:3-3:26 Do not call 'copyWithin()' on 'events' during render. Mutating global arrays during render makes rendering impure.
+2:3-2:26 Do not mutate 'window.title' during render. Modifying global objects during render makes rendering impure.
+4:3-4:6 Do not mutate 'a' during render. Global variables exist outside React's control and make rendering impure.
+5:3-5:6 Do not mutate 'b' during render. Global variables exist outside React's control and make rendering impure.
+3:3-3:19 Do not mutate 'renderCount' during render. Global variables exist outside React's control and make rendering impure.
+3:3-3:16 Do not mutate 'renderCount' during render. Global variables exist outside React's control and make rendering impure.
+3:3-3:28 Do not mutate 'cache[id]' during render. Modifying global objects during render makes rendering impure.
+3:3-3:16 Do not call 'push()' on 'log' during render. Mutating global arrays during render makes rendering impure.
+3:3-5:4 Do not mutate 'globalKey' during render. Global variables exist outside React's control and make rendering impure.
+3:3-3:21 Do not call 'push()' on 'events' during render. Mutating global arrays during render makes rendering impure.
+2:3-2:17 Do not mutate 'window.title' during render. Modifying global objects during render makes rendering impure.
+3:3-3:16 Do not mutate 'renderCount' during render. Global variables exist outside React's control and make rendering impure.
+4:3-4:21 Do not mutate 'alias.value' during render. Modifying global objects during render makes rendering impure.
+3:3-3:17 Do not call 'fill()' on 'events' during render. Mutating global arrays during render makes rendering impure.
+2:3-2:14 Do not mutate 'x' during render. Global variables exist outside React's control and make rendering impure.
+3:3-3:20 Do not call 'unshift()' on 'events' during render. Mutating global arrays during render makes rendering impure.
+3:3-3:16 Do not mutate 'renderCount' during render. Global variables exist outside React's control and make rendering impure.
+2:3-2:23 Do not mutate 'globalThis.counter' during render. Modifying global objects during render makes rendering impure.
+1:71-1:74 Do not mutate 'n' during render. Global variables exist outside React's control and make rendering impure.
+1:76-1:88 Do not call 'push()' on 'list' during render. Mutating global arrays during render makes rendering impure.
+1:90-1:99 Do not mutate 'G.a.b' during render. Modifying global objects during render makes rendering impure.
+1:120-1:131 Do not mutate 'alias.b' during render. Modifying global objects during render makes rendering impure.
+1:133-1:148 Do not mutate 'window.x' during render. Modifying global objects during render makes rendering impure.
+1:150-1:163 Do not mutate 'n' during render. Global variables exist outside React's control and make rendering impure.
+1:150-1:163 Do not mutate 'G.c' during render. Modifying global objects during render makes rendering impure.
+1:184-1:189 Do not mutate 'n' during render. Global variables exist outside React's control and make rendering impure.
+1:274-1:294 Do not mutate 'document.title' during render. Modifying global objects during render makes rendering impure.
+3:3-3:10 Do not mutate 'count' during render. Global variables exist outside React's control and make rendering impure.
+3:3-3:22 Do not call 'splice()' on 'events' during render. Mutating global arrays during render makes rendering impure.
+3:3-3:15 Do not mutate 'wat.test' during render. Modifying global objects during render makes rendering impure.
+3:3-3:25 Do not mutate 'state.nested.value' during render. Modifying global objects during render makes rendering impure.
+3:3-3:16 Do not call 'push()' on 'items' during render. Mutating global arrays during render makes rendering impure.
+4:3-4:15 Do not call 'sort()' on 'items' during render. Mutating global arrays during render makes rendering impure.
+3:3-3:31 Do not call 'push()' on 'events' during render. Mutating global arrays during render makes rendering impure.
+3:3-3:17 Do not mutate 'cache[id]' during render. Modifying global objects during render makes rendering impure.
+3:3-3:19 Do not call 'reverse()' on 'events' during render. Mutating global arrays during render makes rendering impure.
+3:3-3:16 Do not call 'sort()' on 'events' during render. Mutating global arrays during render makes rendering impure.
+3:3-3:20 Do not mutate 'someGlobal' during render. Global variables exist outside React's control and make rendering impure.
+3:16-3:29 Do not call 'push()' on 'items' during render. Mutating global arrays during render makes rendering impure.
+3:3-3:17 Do not call 'shift()' on 'events' during render. Mutating global arrays during render makes rendering impure.
+3:3-3:15 Do not call 'pop()' on 'events' during render. Mutating global arrays during render makes rendering impure.
+2:3-2:30 Do not mutate 'window.currentUser' during render. Modifying global objects during render makes rendering impure.
+4:5-4:22 Do not mutate 'someGlobal' during render. Global variables exist outside React's control and make rendering impure.
+3:3-3:19 Do not mutate 'renderCount' during render. Global variables exist outside React's control and make rendering impure.
+2:3-2:34 Do not mutate 'globalThis.currentUser' during render. Modifying global objects during render makes rendering impure.
+2:3-2:27 Do not mutate 'someUnknownGlobal' during render. Global variables exist outside React's control and make rendering impure.
+3:3-3:21 Do not mutate 'moduleLocal' during render. Global variables exist outside React's control and make rendering impure.
+3:3-3:18 Do not mutate 'moduleState' during render. Global variables exist outside React's control and make rendering impure.
+3:3-5:4 Do not mutate 'globalObj.x' during render. Modifying global objects during render makes rendering impure.
+3:3-5:4 Do not mutate 'globalValue' during render. Global variables exist outside React's control and make rendering impure.
+3:3-3:23 Do not mutate 'registry[id]' during render. Modifying global objects during render makes rendering impure.
+2:4-2:24 Do not mutate 'x' during render. Global variables exist outside React's control and make rendering impure.
+3:3-3:18 Do not call 'push()' on 'events' during render. Mutating global arrays during render makes rendering impure.
+2:3-2:17 Do not mutate 'x' during render. Global variables exist outside React's control and make rendering impure.
+2:3-2:17 Do not mutate 'y' during render. Global variables exist outside React's control and make rendering impure.
+2:3-2:25 Do not mutate 'document.title' during render. Modifying global objects during render makes rendering impure.
+3:3-3:14 Do not mutate 'hookCalls' during render. Global variables exist outside React's control and make rendering impure.

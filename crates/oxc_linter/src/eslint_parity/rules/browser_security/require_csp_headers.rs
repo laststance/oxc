@@ -15,12 +15,13 @@ use oxc_syntax::node::NodeId;
 use crate::{
     context::LintContext,
     eslint_parity::utils::{
-        browser_security_a::{
-            Definition, Member, MemberKey, argument_is, es_parent, find_variable, identifier,
-            is_test_file, object_key_name, resolve_initializer, resolve_module_binding, scope_of,
-            table_element, variable_of,
+        browser_security::{
+            Member, MemberKey, argument_is, es_parent, identifier, is_test_file, key_name,
         },
+        browser_security_scope::{module_binding_from, resolve_initializer, table_element},
         js_text::{js_text, literal_value},
+        scope_manager::{Definition, DefinitionKind},
+        variables::{declarator_of, scope_of, variable_of, writes, written_expression},
     },
     rule::{DefaultRuleConfig, Rule},
 };
@@ -83,7 +84,7 @@ impl Rule for RequireCspHeaders {
     }
 
     fn run_once(&self, ctx: &LintContext<'_>) {
-        if is_test_file(ctx) {
+        if is_test_file(ctx.file_path(), ctx.cwd()) {
             return;
         }
         // Looked for once, and only in a file that sends a document
@@ -125,7 +126,7 @@ impl RequireCspHeaders {
     fn is_response<'a>(&self, ctx: &LintContext<'a>, callee: &Member<'a>) -> bool {
         let receiver = match identifier(callee.object) {
             // A name that was declared with a value here is no request handler's parameter
-            Some(name) if resolve_initializer(ctx, name).is_some() => return false,
+            Some(name) if resolve_initializer(name, ctx).is_some() => return false,
             Some(name) => name.name.as_str().into(),
             None => {
                 let Some(name) =
@@ -166,7 +167,7 @@ fn fold_string<'a>(
             Some(raw.join(" "))
         }
         Expression::Identifier(name) => {
-            let init = resolve_initializer(ctx, name)?;
+            let init = resolve_initializer(name, ctx)?;
             if !follow(init.node_id(), seen) {
                 return None;
             }
@@ -180,7 +181,7 @@ fn fold_string<'a>(
             returned_string(ctx, function, seen)
         }
         _ => {
-            let element = table_element(ctx, expression, seen)?;
+            let element = table_element(expression, seen, ctx)?;
             fold_string(ctx, element, seen)
         }
     }
@@ -188,15 +189,13 @@ fn fold_string<'a>(
 
 /// The function of this file that a name calls.
 fn local_function<'a>(ctx: &LintContext<'a>, callee: &IdentifierReference<'a>) -> Option<NodeId> {
-    let definitions = variable_of(ctx, callee)?.definitions(ctx);
-    match definitions.as_slice() {
-        [Definition::Function(function)] => Some(function.node_id()),
-        [Definition::Variable(declarator)] => match declarator.init.as_ref()?.without_parentheses()
-        {
-            Expression::ArrowFunctionExpression(arrow) => Some(arrow.node_id()),
-            Expression::FunctionExpression(function) => Some(function.node_id()),
-            _ => None,
-        },
+    let variable = variable_of(callee, ctx)?;
+    if let [Definition { kind: DefinitionKind::FunctionName, node, .. }] = variable.defs[..] {
+        return Some(node);
+    }
+    match declarator_of(variable, ctx)?.init.as_ref()?.without_parentheses() {
+        Expression::ArrowFunctionExpression(arrow) => Some(arrow.node_id()),
+        Expression::FunctionExpression(function) => Some(function.node_id()),
         _ => None,
     }
 }
@@ -238,14 +237,8 @@ fn may_hold_document<'a>(ctx: &LintContext<'a>, body: &'a Expression<'a>) -> boo
         return true;
     }
     let Expression::Identifier(name) = body else { return false };
-    // The binding that the name refers to, which is not always the one a lookup by name finds
-    let scoping = ctx.scoping();
-    let variable = match scoping.get_reference(name.reference_id()).symbol_id() {
-        Some(symbol) => find_variable(ctx, scoping.symbol_scope_id(symbol), name.name.as_str()),
-        None => variable_of(ctx, name),
-    };
-    variable.is_some_and(|variable| {
-        variable.writes(ctx).into_iter().filter_map(|write| write.expression).any(|written| {
+    variable_of(name, ctx).is_some_and(|variable| {
+        writes(variable, ctx).filter_map(|write| written_expression(write, ctx)).any(|written| {
             fold_string(ctx, written, &mut SmallVec::new()).is_some_and(|text| is_html(&text))
         })
     })
@@ -271,7 +264,7 @@ fn names_document_file<'a>(ctx: &LintContext<'a>, file: &'a Expression<'a>) -> b
 fn establishes_policy(ctx: &LintContext<'_>, node_id: NodeId) -> bool {
     match ctx.nodes().kind(node_id) {
         AstKind::CallExpression(call) => {
-            let Some(binding) = resolve_module_binding(ctx, &call.callee, scope_of(ctx, node_id))
+            let Some(binding) = module_binding_from(&call.callee, scope_of(node_id, ctx), ctx)
             else {
                 return false;
             };
@@ -305,7 +298,7 @@ fn disables_policy(call: &CallExpression<'_>) -> bool {
     };
     options.properties.iter().any(|property| {
         matches!(property, ObjectPropertyKind::ObjectProperty(property)
-            if object_key_name(&property.key).is_some_and(|name| name == "contentSecurityPolicy")
+            if key_name(&property.key).is_some_and(|name| name == "contentSecurityPolicy")
                 && matches!(property.value.without_parentheses(),
                     Expression::BooleanLiteral(value) if !value.value))
     })
@@ -320,9 +313,9 @@ fn is_header_name_position(ctx: &LintContext<'_>, node_id: NodeId) -> bool {
                 .as_expression()
                 .is_some_and(|key| key.without_parentheses().node_id() == node_id),
         };
-        is_node || object_key_name(key).is_some_and(|name| name == "key")
+        is_node || key_name(key).is_some_and(|name| name == "key")
     };
-    match es_parent(ctx, node_id).kind() {
+    match es_parent(node_id, ctx).kind() {
         AstKind::CallExpression(call) => {
             argument_is(&call.arguments, 0, node_id)
                 && Member::of(&call.callee).is_some_and(|callee| {

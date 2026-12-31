@@ -1,0 +1,151 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+2:16-2:26 Do not call 'Date.now()' during render. Components and hooks must be pure. Move this call into an event handler, effect, or state initializer.
+3:15-3:32 Do not call 'performance.now()' during render. Components and hooks must be pure. Move this call into an event handler, effect, or state initializer.
+4:16-4:29 Do not call 'Math.random()' during render. Components and hooks must be pure. Move this call into an event handler, effect, or state initializer.
+4:21-4:31 Do not call 'Date.now()' during render. Components and hooks must be pure. Move this call into an event handler, effect, or state initializer.
+3:13-3:20 Do not call 'P.now()' during render. Components and hooks must be pure. Move this call into an event handler, effect, or state initializer.
+2:10-2:23 Do not call 'Math.random()' during render. Components and hooks must be pure. Move this call into an event handler, effect, or state initializer.
+2:3-2:18 Do not call 'process.exit(1)' during render. Components and hooks must be pure. Move this call into an event handler, effect, or state initializer.
+2:3-2:35 Do not call 'performance.mark("render-start")' during render. Components and hooks must be pure. Move this call into an event handler, effect, or state initializer.
+2:16-2:46 Do not call 'new (Date as unknown as any)()' during render. Components and hooks must be pure. Move this call into an event handler, effect, or state initializer.
+2:3-2:31 Do not call 'clipboard.writeText("hello")' during render. Components and hooks must be pure. Move this call into an event handler, effect, or state initializer.
+2:3-2:31 Do not call 'scheduler.postTask(() => {})' during render. Components and hooks must be pure. Move this call into an event handler, effect, or state initializer.
+2:18-2:35 Do not call 'new MediaStream()' during render. Components and hooks must be pure. Move this call into an event handler, effect, or state initializer.
+2:3-2:46 Do not call 'window.addEventListener("resize", () => {})' during render. Components and hooks must be pure. Move this call into an event handler, effect, or state initializer.
+2:17-2:39 Do not call 'new Audio("sound.mp3")' during render. Components and hooks must be pure. Move this call into an event handler, effect, or state initializer.
+3:13-3:20 Do not call 'D.now()' during render. Components and hooks must be pure. Move this call into an event handler, effect, or state initializer.
+2:14-2:30 Do not call '(Math.random!)()' during render. Components and hooks must be pure. Move this call into an event handler, effect, or state initializer.
+3:3-3:30 Do not call 'crypto.getRandomValues(buf)' during render. Components and hooks must be pure. Move this call into an event handler, effect, or state initializer.
+2:17-2:34 Do not call 'performance.now()' during render. Components and hooks must be pure. Move this call into an event handler, effect, or state initializer.
+3:15-3:25 Do not call 'Date.now()' during render. Components and hooks must be pure. Move this call into an event handler, effect, or state initializer.
+4:16-4:33 Do not call 'performance.now()' during render. Components and hooks must be pure. Move this call into an event handler, effect, or state initializer.
+2:3-2:25 Do not call 'Object.freeze(someObj)' during render. Components and hooks must be pure. Move this call into an event handler, effect, or state initializer.
+2:19-2:47 Do not call 'new BroadcastChannel("test")' during render. Components and hooks must be pure. Move this call into an event handler, effect, or state initializer.
+2:16-2:26 Do not call 'new Date()' during render. Components and hooks must be pure. Move this call into an event handler, effect, or state initializer.
+3:16-3:26 Do not call 'new Date()' during render. Components and hooks must be pure. Move this call into an event handler, effect, or state initializer.
+4:16-4:26 Do not call 'new Date()' during render. Components and hooks must be pure. Move this call into an event handler, effect, or state initializer.
+2:3-2:40 Do not call 'Object.assign(window, { foo: "bar" })' during render. Components and hooks must be pure. Move this call into an event handler, effect, or state initializer.
+2:14-2:27 Do not call 'Math.random()' during render. Components and hooks must be pure. Move this call into an event handler, effect, or state initializer.
+3:3-3:18 Do not call 'W.fetch("/api")' during render. Components and hooks must be pure. Move this call into an event handler, effect, or state initializer.
+2:20-2:54 Do not call 'new IntersectionObserver(() => {})' during render. Components and hooks must be pure. Move this call into an event handler, effect, or state initializer.
+2:14-2:27 Do not call 'Math.random()' during render. Components and hooks must be pure. Move this call into an event handler, effect, or state initializer.
+3:21-3:31 Do not call 'Date.now()' during render. Components and hooks must be pure. Move this call into an event handler, effect, or state initializer.
+2:3-2:41 Do not call 'window.requestAnimationFrame(() => {})' during render. Components and hooks must be pure. Move this call into an event handler, effect, or state initializer.
+2:17-2:44 Do not call 'window.getComputedStyle(el)' during render. Components and hooks must be pure. Move this call into an event handler, effect, or state initializer.
+2:15-2:35 Do not call 'new XMLHttpRequest()' during render. Components and hooks must be pure. Move this call into an event handler, effect, or state initializer.
+2:18-2:35 Do not call 'new MediaSource()' during render. Components and hooks must be pure. Move this call into an event handler, effect, or state initializer.
+3:14-3:20 Do not call 'rand()' during render. Components and hooks must be pure. Move this call into an event handler, effect, or state initializer.
+3:14-3:20 Do not call 'rand()' during render. Components and hooks must be pure. Move this call into an event handler, effect, or state initializer.
+3:13-3:18 Do not call 'now()' during render. Components and hooks must be pure. Move this call into an event handler, effect, or state initializer.
+2:10-2:23 Do not call 'Math.random()' during render. Components and hooks must be pure. Move this call into an event handler, effect, or state initializer.
+2:20-2:48 Do not call 'new ResizeObserver(() => {})' during render. Components and hooks must be pure. Move this call into an event handler, effect, or state initializer.
+2:3-2:27 Do not call 'globalThis.fetch("/api")' during render. Components and hooks must be pure. Move this call into an event handler, effect, or state initializer.
+2:14-2:34 Do not call 'window.Math.random()' during render. Components and hooks must be pure. Move this call into an event handler, effect, or state initializer.
+2:13-2:30 Do not call 'performance.now()' during render. Components and hooks must be pure. Move this call into an event handler, effect, or state initializer.
+2:16-2:35 Do not call 'new (Date as any)()' during render. Components and hooks must be pure. Move this call into an event handler, effect, or state initializer.
+3:3-3:18 Do not call 'g.fetch("/api")' during render. Components and hooks must be pure. Move this call into an event handler, effect, or state initializer.
+2:20-2:50 Do not call 'new MutationObserver(() => {})' during render. Components and hooks must be pure. Move this call into an event handler, effect, or state initializer.
+2:17-2:44 Do not call 'localStorage.getItem("key")' during render. Components and hooks must be pure. Move this call into an event handler, effect, or state initializer.
+2:3-2:20 Do not call 'caches.open("v1")' during render. Components and hooks must be pure. Move this call into an event handler, effect, or state initializer.
+2:15-2:48 Do not call 'document.querySelectorAll(".foo")' during render. Components and hooks must be pure. Move this call into an event handler, effect, or state initializer.
+2:13-2:23 Do not call 'Date.now()' during render. Components and hooks must be pure. Move this call into an event handler, effect, or state initializer.
+2:15-2:21 Do not call 'Date()' during render. Components and hooks must be pure. Move this call into an event handler, effect, or state initializer.
+1:88-1:91 Do not call 'r()' during render. Components and hooks must be pure. Move this call into an event handler, effect, or state initializer.
+1:127-1:147 Do not call 'crypto?.randomUUID()' during render. Components and hooks must be pure. Move this call into an event handler, effect, or state initializer.
+1:149-1:177 Do not call '(crypto as any).randomUUID()' during render. Components and hooks must be pure. Move this call into an event handler, effect, or state initializer.
+2:18-2:34 Do not call 'new FileReader()' during render. Components and hooks must be pure. Move this call into an event handler, effect, or state initializer.
+2:14-2:27 Do not call 'Math.random()' during render. Components and hooks must be pure. Move this call into an event handler, effect, or state initializer.
+2:10-2:20 Do not call 'new Date()' during render. Components and hooks must be pure. Move this call into an event handler, effect, or state initializer.
+4:21-4:31 Do not call 'Date.now()' during render. Components and hooks must be pure. Move this call into an event handler, effect, or state initializer.
+2:3-2:31 Do not call 'navigation.navigate("/page")' during render. Components and hooks must be pure. Move this call into an event handler, effect, or state initializer.
+2:18-2:47 Do not call 'new SharedWorker("worker.js")' during render. Components and hooks must be pure. Move this call into an event handler, effect, or state initializer.
+2:24-2:49 Do not call 'new Notification("Hello")' during render. Components and hooks must be pure. Move this call into an event handler, effect, or state initializer.
+2:16-2:35 Do not call 'crypto.randomUUID()' during render. Components and hooks must be pure. Move this call into an event handler, effect, or state initializer.
+2:14-2:47 Do not call 'new WebSocket("ws://example.com")' during render. Components and hooks must be pure. Move this call into an event handler, effect, or state initializer.
+2:14-2:45 Do not call 'document.getElementById("root")' during render. Components and hooks must be pure. Move this call into an event handler, effect, or state initializer.
+2:10-2:29 Do not call 'crypto.randomUUID()' during render. Components and hooks must be pure. Move this call into an event handler, effect, or state initializer.
+3:14-3:24 Do not call 'M.random()' during render. Components and hooks must be pure. Move this call into an event handler, effect, or state initializer.
+2:18-2:44 Do not call 'new EventSource("/events")' during render. Components and hooks must be pure. Move this call into an event handler, effect, or state initializer.
+2:14-2:47 Do not call 'new WebSocket("ws://example.com")' during render. Components and hooks must be pure. Move this call into an event handler, effect, or state initializer.
+2:20-2:51 Do not call 'new ReportingObserver(() => {})' during render. Components and hooks must be pure. Move this call into an event handler, effect, or state initializer.
+2:15-2:55 Do not call 'new OfflineAudioContext(2, 44100, 44100)' during render. Components and hooks must be pure. Move this call into an event handler, effect, or state initializer.
+2:3-2:26 Do not call 'location.assign("/new")' during render. Components and hooks must be pure. Move this call into an event handler, effect, or state initializer.
+2:3-2:33 Do not call 'Atomics.add(sharedArray, 0, 1)' during render. Components and hooks must be pure. Move this call into an event handler, effect, or state initializer.
+2:14-2:56 Do not call 'new (WebSocket as any)("ws://example.com")' during render. Components and hooks must be pure. Move this call into an event handler, effect, or state initializer.
+2:3-2:39 Do not call 'navigator.sendBeacon("/log", "data")' during render. Components and hooks must be pure. Move this call into an event handler, effect, or state initializer.
+1:122-1:147 Do not call 'localStorage.getItem('a')' during render. Components and hooks must be pure. Move this call into an event handler, effect, or state initializer.
+1:160-1:173 Do not call 'Math.random()' during render. Components and hooks must be pure. Move this call into an event handler, effect, or state initializer.
+2:16-2:26 Do not call 'new Date()' during render. Components and hooks must be pure. Move this call into an event handler, effect, or state initializer.
+1:16-1:26 Do not call 'Date.now()' during render. Components and hooks must be pure. Move this call into an event handler, effect, or state initializer.
+1:28-1:38 Do not call 'new Date()' during render. Components and hooks must be pure. Move this call into an event handler, effect, or state initializer.
+1:53-1:66 Do not call 'Math.random()' during render. Components and hooks must be pure. Move this call into an event handler, effect, or state initializer.
+1:68-1:88 Do not call 'window.Math.random()' during render. Components and hooks must be pure. Move this call into an event handler, effect, or state initializer.
+1:90-1:125 Do not call 'globalThis.window.performance.now()' during render. Components and hooks must be pure. Move this call into an event handler, effect, or state initializer.
+1:149-1:154 Do not call 'now()' during render. Components and hooks must be pure. Move this call into an event handler, effect, or state initializer.
+1:192-1:195 Do not call 'n()' during render. Components and hooks must be pure. Move this call into an event handler, effect, or state initializer.
+1:213-1:220 Do not call 'D.now()' during render. Components and hooks must be pure. Move this call into an event handler, effect, or state initializer.
+1:222-1:229 Do not call 'new D()' during render. Components and hooks must be pure. Move this call into an event handler, effect, or state initializer.
+1:231-1:237 Do not call 'Date()' during render. Components and hooks must be pure. Move this call into an event handler, effect, or state initializer.
+1:239-1:249 Do not call 'fetch('/')' during render. Components and hooks must be pure. Move this call into an event handler, effect, or state initializer.
+3:14-3:28 Do not call 'C.randomUUID()' during render. Components and hooks must be pure. Move this call into an event handler, effect, or state initializer.
+2:3-2:29 Do not call 'cookieStore.get("session")' during render. Components and hooks must be pure. Move this call into an event handler, effect, or state initializer.
+2:16-2:26 Do not call 'new Date()' during render. Components and hooks must be pure. Move this call into an event handler, effect, or state initializer.
+3:14-3:47 Do not call 'new WebSocket("ws://example.com")' during render. Components and hooks must be pure. Move this call into an event handler, effect, or state initializer.
+2:14-2:47 Do not call '(Math.random as unknown as any)()' during render. Components and hooks must be pure. Move this call into an event handler, effect, or state initializer.
+3:16-3:27 Do not call 'new Alias()' during render. Components and hooks must be pure. Move this call into an event handler, effect, or state initializer.
+3:14-3:22 Do not call 'random()' during render. Components and hooks must be pure. Move this call into an event handler, effect, or state initializer.
+2:13-2:30 Do not call 'performance.now()' during render. Components and hooks must be pure. Move this call into an event handler, effect, or state initializer.
+2:14-2:53 Do not call 'window.matchMedia("(max-width: 600px)")' during render. Components and hooks must be pure. Move this call into an event handler, effect, or state initializer.
+2:3-2:36 Do not call 'window.setTimeout(() => {}, 1000)' during render. Components and hooks must be pure. Move this call into an event handler, effect, or state initializer.
+2:13-2:46 Do not call '(performance.now satisfies any)()' during render. Components and hooks must be pure. Move this call into an event handler, effect, or state initializer.
+2:14-2:37 Do not call 'new RTCPeerConnection()' during render. Components and hooks must be pure. Move this call into an event handler, effect, or state initializer.
+2:3-2:41 Do not call 'Reflect.deleteProperty(target, "prop")' during render. Components and hooks must be pure. Move this call into an event handler, effect, or state initializer.
+3:18-3:30 Do not call 'new W("/ws")' during render. Components and hooks must be pure. Move this call into an event handler, effect, or state initializer.
+2:16-2:29 Do not call 'Math.random()' during render. Components and hooks must be pure. Move this call into an event handler, effect, or state initializer.
+2:13-2:32 Do not call 'new (Date as any)()' during render. Components and hooks must be pure. Move this call into an event handler, effect, or state initializer.
+3:14-3:24 Do not call 'M.random()' during render. Components and hooks must be pure. Move this call into an event handler, effect, or state initializer.
+2:14-2:36 Do not call '(Math.random as any)()' during render. Components and hooks must be pure. Move this call into an event handler, effect, or state initializer.
+2:15-2:46 Do not call 'URL.createObjectURL(new Blob())' during render. Components and hooks must be pure. Move this call into an event handler, effect, or state initializer.
+2:3-2:48 Do not call 'performance.measure("render", "start", "end")' during render. Components and hooks must be pure. Move this call into an event handler, effect, or state initializer.
+1:55-1:58 Do not call 'R()' during render. Components and hooks must be pure. Move this call into an event handler, effect, or state initializer.
+1:60-1:70 Do not call 'M.random()' during render. Components and hooks must be pure. Move this call into an event handler, effect, or state initializer.
+2:14-2:43 Do not call 'document.createElement("div")' during render. Components and hooks must be pure. Move this call into an event handler, effect, or state initializer.
+2:15-2:26 Do not call 'new Image()' during render. Components and hooks must be pure. Move this call into an event handler, effect, or state initializer.
+2:16-2:50 Do not call 'new (Date satisfies typeof Date)()' during render. Components and hooks must be pure. Move this call into an event handler, effect, or state initializer.
+2:17-2:44 Do not call 'localStorage.getItem("key")' during render. Components and hooks must be pure. Move this call into an event handler, effect, or state initializer.
+2:13-2:32 Do not call '(Date.now as any)()' during render. Components and hooks must be pure. Move this call into an event handler, effect, or state initializer.
+2:13-2:23 Do not call 'Date.now()' during render. Components and hooks must be pure. Move this call into an event handler, effect, or state initializer.
+2:14-2:44 Do not call 'document.querySelector(".foo")' during render. Components and hooks must be pure. Move this call into an event handler, effect, or state initializer.
+2:14-2:27 Do not call 'Math.random()' during render. Components and hooks must be pure. Move this call into an event handler, effect, or state initializer.
+3:16-3:26 Do not call 'new Date()' during render. Components and hooks must be pure. Move this call into an event handler, effect, or state initializer.
+2:17-2:46 Do not call 'sessionStorage.getItem("key")' during render. Components and hooks must be pure. Move this call into an event handler, effect, or state initializer.
+3:14-3:22 Do not call 'random()' during render. Components and hooks must be pure. Move this call into an event handler, effect, or state initializer.
+2:16-2:29 Do not call 'new (Date!)()' during render. Components and hooks must be pure. Move this call into an event handler, effect, or state initializer.
+2:15-2:33 Do not call 'Date("2020-01-01")' during render. Components and hooks must be pure. Move this call into an event handler, effect, or state initializer.
+2:3-2:32 Do not call 'Object.assign(target, source)' during render. Components and hooks must be pure. Move this call into an event handler, effect, or state initializer.
+2:16-2:26 Do not call 'new Date()' during render. Components and hooks must be pure. Move this call into an event handler, effect, or state initializer.
+2:3-2:57 Do not call 'Object.defineProperty(window, "foo", { value: "bar" })' during render. Components and hooks must be pure. Move this call into an event handler, effect, or state initializer.
+2:20-2:53 Do not call 'new PerformanceObserver(() => {})' during render. Components and hooks must be pure. Move this call into an event handler, effect, or state initializer.
+1:64-1:72 Do not call 'new D2()' during render. Components and hooks must be pure. Move this call into an event handler, effect, or state initializer.
+1:74-1:82 Do not call 'D2.now()' during render. Components and hooks must be pure. Move this call into an event handler, effect, or state initializer.
+1:84-1:98 Do not call 'new (Worker)()' during render. Components and hooks must be pure. Move this call into an event handler, effect, or state initializer.
+1:100-1:118 Do not call 'new XMLHttpRequest' during render. Components and hooks must be pure. Move this call into an event handler, effect, or state initializer.
+1:120-1:140 Do not call 'setTimeout(() => {})' during render. Components and hooks must be pure. Move this call into an event handler, effect, or state initializer.
+1:157-1:184 Do not call 'document.createElement('a')' during render. Components and hooks must be pure. Move this call into an event handler, effect, or state initializer.
+2:3-2:37 Do not call 'Reflect.set(target, "prop", value)' during render. Components and hooks must be pure. Move this call into an event handler, effect, or state initializer.
+2:17-2:55 Do not call 'Object.assign({}, defaults, overrides)' during render. Components and hooks must be pure. Move this call into an event handler, effect, or state initializer.
+2:19-2:39 Do not call 'new MessageChannel()' during render. Components and hooks must be pure. Move this call into an event handler, effect, or state initializer.
+2:3-2:38 Do not call 'history.pushState(null, "", "/new")' during render. Components and hooks must be pure. Move this call into an event handler, effect, or state initializer.
+2:20-2:45 Do not call 'new MediaRecorder(stream)' during render. Components and hooks must be pure. Move this call into an event handler, effect, or state initializer.
+2:3-2:28 Do not call 'window.fetch("/api/data")' during render. Components and hooks must be pure. Move this call into an event handler, effect, or state initializer.
+1:36-1:46 Do not call 'Date.now()' during render. Components and hooks must be pure. Move this call into an event handler, effect, or state initializer.
+2:15-2:28 Do not call 'window.Date()' during render. Components and hooks must be pure. Move this call into an event handler, effect, or state initializer.
+2:15-2:33 Do not call 'new AudioContext()' during render. Components and hooks must be pure. Move this call into an event handler, effect, or state initializer.
+2:3-2:25 Do not call 'indexedDB.open("myDB")' during render. Components and hooks must be pure. Move this call into an event handler, effect, or state initializer.
+2:19-2:38 Do not call 'crypto.randomUUID()' during render. Components and hooks must be pure. Move this call into an event handler, effect, or state initializer.
+2:21-2:31 Do not call 'Date.now()' during render. Components and hooks must be pure. Move this call into an event handler, effect, or state initializer.
+2:3-2:35 Do not call 'Notification.requestPermission()' during render. Components and hooks must be pure. Move this call into an event handler, effect, or state initializer.
+2:13-2:23 Do not call 'new Date()' during render. Components and hooks must be pure. Move this call into an event handler, effect, or state initializer.
+2:18-2:41 Do not call 'new Worker("worker.js")' during render. Components and hooks must be pure. Move this call into an event handler, effect, or state initializer.

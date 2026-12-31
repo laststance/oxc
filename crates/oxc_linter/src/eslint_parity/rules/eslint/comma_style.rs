@@ -5,8 +5,7 @@ use serde::Deserialize;
 use oxc_ast::{
     AstKind,
     ast::{
-        Argument, ArrayAssignmentTargetElement, ArrayExpressionElement, ArrayPatternElement,
-        FormalParameters, FunctionType,
+        ArrayAssignmentTargetElement, ArrayExpressionElement, ArrayPatternElement, FunctionType,
     },
 };
 use oxc_diagnostics::OxcDiagnostic;
@@ -17,7 +16,10 @@ use oxc_span::{GetSpan, Span};
 use crate::{
     AstNode,
     context::LintContext,
-    eslint_parity::{SourceCode, utils::estree::estree_span},
+    eslint_parity::{
+        SourceCode,
+        utils::estree_nodes::{argument_span, estree_span, parameter_spans},
+    },
     rule::{Rule, TupleRuleConfig},
 };
 
@@ -226,21 +228,6 @@ fn remove_first_line_break(text: &str) -> String {
     format!("{}{}", &text[..start], &text[start + length..])
 }
 
-/// ESTree has no parentheses, so an item starts and ends inside them.
-fn argument_span(argument: &Argument) -> Span {
-    argument
-        .as_expression()
-        .map_or_else(|| argument.span(), |expression| expression.without_parentheses().span())
-}
-
-fn parameters(params: &FormalParameters, this: Option<Span>) -> Vec<Option<Span>> {
-    this.into_iter()
-        .chain(params.items.iter().map(|param| param.span))
-        .chain(params.rest.iter().map(|rest| rest.span))
-        .map(Some)
-        .collect()
-}
-
 fn list_of(node: &AstNode) -> Option<List> {
     let spans = |spans: &mut dyn Iterator<Item = Span>| spans.map(Some).collect::<Vec<_>>();
     Some(match node.kind() {
@@ -325,11 +312,13 @@ fn list_of(node: &AstNode) -> Option<List> {
                 _ => return None,
             };
             let this = function.this_param.as_ref().map(|this| this.span);
-            List::new(node_type, true, parameters(&function.params, this))
+            List::new(node_type, true, parameter_spans(&function.params, this).map(Some).collect())
         }
-        AstKind::ArrowFunctionExpression(arrow) => {
-            List::new("ArrowFunctionExpression", true, parameters(&arrow.params, None))
-        }
+        AstKind::ArrowFunctionExpression(arrow) => List::new(
+            "ArrowFunctionExpression",
+            true,
+            parameter_spans(&arrow.params, None).map(Some).collect(),
+        ),
         AstKind::CallExpression(call) => {
             List::new("CallExpression", true, spans(&mut call.arguments.iter().map(argument_span)))
         }

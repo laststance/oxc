@@ -1,0 +1,31 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+1:1-1:7 Exporting mutable 'var' binding, use 'const' instead.
+1:8-1:14 Exporting mutable 'var' binding, use 'const' instead.
+1:8-1:17 Exporting mutable 'let' binding, use 'const' instead.
+1:25-1:34 Exporting mutable 'var' binding, use 'const' instead.
+1:1-1:14 Exporting mutable 'var' binding, use 'const' instead.
+1:21-1:26 Exporting mutable 'let' binding, use 'const' instead.
+1:1-1:14 Exporting mutable 'var' binding, use 'const' instead.
+1:1-1:14 Exporting mutable 'let' binding, use 'const' instead.
+1:1-1:23 Exporting mutable 'let' binding, use 'const' instead.
+1:1-1:23 Exporting mutable 'let' binding, use 'const' instead.
+1:1-1:14 Exporting mutable 'let' binding, use 'const' instead.
+1:1-1:7 Exporting mutable 'let' binding, use 'const' instead.
+1:29-1:38 Exporting mutable 'let' binding, use 'const' instead.
+1:39-1:45 Exporting mutable 'let' binding, use 'const' instead.
+1:1-1:7 Exporting mutable 'let' binding, use 'const' instead.
+1:1-1:7 Exporting mutable 'let' binding, use 'const' instead.
+1:30-1:36 Exporting mutable 'var' binding, use 'const' instead.
+1:1-1:14 Exporting mutable 'var' binding, use 'const' instead.
+1:1-1:14 Exporting mutable 'let' binding, use 'const' instead.
+1:1-1:16 Exporting mutable 'let' binding, use 'const' instead.
+1:1-1:16 Exporting mutable 'let' binding, use 'const' instead.
+1:8-1:21 Exporting mutable 'let' binding, use 'const' instead.
+1:49-1:56 Exporting mutable 'let' binding, use 'const' instead.
+1:8-1:21 Exporting mutable 'var' binding, use 'const' instead.
+1:8-1:24 Exporting mutable 'let' binding, use 'const' instead.
+1:15-1:21 Exporting mutable 'let' binding, use 'const' instead.
+1:43-1:48 Exporting mutable 'var' binding, use 'const' instead.
+1:1-1:14 Exporting mutable 'let' binding, use 'const' instead.

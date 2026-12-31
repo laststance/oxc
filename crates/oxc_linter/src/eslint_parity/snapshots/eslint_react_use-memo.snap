@@ -1,0 +1,201 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+1:42-1:43 useMemo() callbacks may not reassign variables declared outside of the callback.
+
+useMemo() callbacks must be pure functions and cannot reassign variables defined outside of the callback function.
+1:64-1:65 useMemo() callbacks may not reassign variables declared outside of the callback.
+
+useMemo() callbacks must be pure functions and cannot reassign variables defined outside of the callback function.
+1:83-1:84 useMemo() callbacks may not reassign variables declared outside of the callback.
+
+useMemo() callbacks must be pure functions and cannot reassign variables defined outside of the callback function.
+1:160-1:176 useMemo() result is unused.
+
+This useMemo() value is unused. useMemo() is for computing and caching values, not for arbitrary side effects.
+1:186-1:207 useMemo() callbacks may not be async or generator functions.
+
+useMemo() callbacks are called once and must synchronously return a value.
+1:186-1:207 useMemo() callbacks must return a value.
+
+This useMemo() callback doesn't return a value. useMemo() is for computing and caching values, not for arbitrary side effects.
+1:237-1:238 useMemo() callbacks may not accept parameters.
+
+useMemo() callbacks are called by React to cache calculations across re-renders. They should not take parameters. Instead, directly reference the props, state, or local variables needed for the computation.
+1:269-1:291 useMemo() callbacks may not accept parameters.
+
+useMemo() callbacks are called by React to cache calculations across re-renders. They should not take parameters. Instead, directly reference the props, state, or local variables needed for the computation.
+1:269-1:291 useMemo() callbacks must return a value.
+
+This useMemo() callback doesn't return a value. useMemo() is for computing and caching values, not for arbitrary side effects.
+1:354-1:361 useMemo() callbacks may not accept parameters.
+
+useMemo() callbacks are called by React to cache calculations across re-renders. They should not take parameters. Instead, directly reference the props, state, or local variables needed for the computation.
+1:397-1:405 useMemo() callbacks must return a value.
+
+This useMemo() callback doesn't return a value. useMemo() is for computing and caching values, not for arbitrary side effects.
+6:10-6:15 useMemo() callbacks may not reassign variables declared outside of the callback.
+
+useMemo() callbacks must be pure functions and cannot reassign variables defined outside of the callback function.
+2:25-4:4 useMemo() callbacks must return a value.
+
+This useMemo() callback doesn't return a value. useMemo() is for computing and caching values, not for arbitrary side effects.
+5:32-7:4 useMemo() callbacks must return a value.
+
+This useMemo() callback doesn't return a value. useMemo() is for computing and caching values, not for arbitrary side effects.
+4:33-4:34 useMemo() callbacks may not accept parameters.
+
+useMemo() callbacks are called by React to cache calculations across re-renders. They should not take parameters. Instead, directly reference the props, state, or local variables needed for the computation.
+5:5-5:15 useMemo() callbacks may not reassign variables declared outside of the callback.
+
+useMemo() callbacks must be pure functions and cannot reassign variables defined outside of the callback function.
+6:5-6:10 useMemo() callbacks may not reassign variables declared outside of the callback.
+
+useMemo() callbacks must be pure functions and cannot reassign variables defined outside of the callback function.
+7:5-7:10 useMemo() callbacks may not reassign variables declared outside of the callback.
+
+useMemo() callbacks must be pure functions and cannot reassign variables defined outside of the callback function.
+6:6-6:11 useMemo() callbacks may not reassign variables declared outside of the callback.
+
+useMemo() callbacks must be pure functions and cannot reassign variables defined outside of the callback function.
+4:30-4:31 useMemo() callbacks may not accept parameters.
+
+useMemo() callbacks are called by React to cache calculations across re-renders. They should not take parameters. Instead, directly reference the props, state, or local variables needed for the computation.
+4:24-6:4 useMemo() callbacks must return a value.
+
+This useMemo() callback doesn't return a value. useMemo() is for computing and caching values, not for arbitrary side effects.
+4:3-6:16 useMemo() result is unused.
+
+This useMemo() value is unused. useMemo() is for computing and caching values, not for arbitrary side effects.
+6:15-6:20 useMemo() callbacks may not reassign variables declared outside of the callback.
+
+useMemo() callbacks must be pure functions and cannot reassign variables defined outside of the callback function.
+4:3-4:42 useMemo() result is unused.
+
+This useMemo() value is unused. useMemo() is for computing and caching values, not for arbitrary side effects.
+4:29-7:4 useMemo() callbacks must return a value.
+
+This useMemo() callback doesn't return a value. useMemo() is for computing and caching values, not for arbitrary side effects.
+2:21-2:22 useMemo() callbacks may not accept parameters.
+
+useMemo() callbacks are called by React to cache calculations across re-renders. They should not take parameters. Instead, directly reference the props, state, or local variables needed for the computation.
+7:5-7:6 useMemo() callbacks may not reassign variables declared outside of the callback.
+
+useMemo() callbacks must be pure functions and cannot reassign variables defined outside of the callback function.
+7:7-7:8 useMemo() callbacks may not reassign variables declared outside of the callback.
+
+useMemo() callbacks must be pure functions and cannot reassign variables defined outside of the callback function.
+4:3-6:16 useMemo() result is unused.
+
+This useMemo() value is unused. useMemo() is for computing and caching values, not for arbitrary side effects.
+4:29-6:19 useMemo() callbacks must return a value.
+
+This useMemo() callback doesn't return a value. useMemo() is for computing and caching values, not for arbitrary side effects.
+4:29-6:4 useMemo() callbacks must return a value.
+
+This useMemo() callback doesn't return a value. useMemo() is for computing and caching values, not for arbitrary side effects.
+4:30-4:31 useMemo() callbacks may not accept parameters.
+
+useMemo() callbacks are called by React to cache calculations across re-renders. They should not take parameters. Instead, directly reference the props, state, or local variables needed for the computation.
+6:5-6:10 useMemo() callbacks may not reassign variables declared outside of the callback.
+
+useMemo() callbacks must be pure functions and cannot reassign variables defined outside of the callback function.
+4:11-4:32 useMemo() result is unused.
+
+This useMemo() value is unused. useMemo() is for computing and caching values, not for arbitrary side effects.
+4:25-6:4 useMemo() callbacks must return a value.
+
+This useMemo() callback doesn't return a value. useMemo() is for computing and caching values, not for arbitrary side effects.
+4:29-6:4 useMemo() callbacks must return a value.
+
+This useMemo() callback doesn't return a value. useMemo() is for computing and caching values, not for arbitrary side effects.
+6:10-6:15 useMemo() callbacks may not reassign variables declared outside of the callback.
+
+useMemo() callbacks must be pure functions and cannot reassign variables defined outside of the callback function.
+6:5-6:10 useMemo() callbacks may not reassign variables declared outside of the callback.
+
+useMemo() callbacks must be pure functions and cannot reassign variables defined outside of the callback function.
+4:29-7:4 useMemo() callbacks may not be async or generator functions.
+
+useMemo() callbacks are called once and must synchronously return a value.
+4:25-10:4 useMemo() callbacks must return a value.
+
+This useMemo() callback doesn't return a value. useMemo() is for computing and caching values, not for arbitrary side effects.
+4:29-6:4 useMemo() callbacks must return a value.
+
+This useMemo() callback doesn't return a value. useMemo() is for computing and caching values, not for arbitrary side effects.
+7:6-7:7 useMemo() callbacks may not reassign variables declared outside of the callback.
+
+useMemo() callbacks must be pure functions and cannot reassign variables defined outside of the callback function.
+7:9-7:10 useMemo() callbacks may not reassign variables declared outside of the callback.
+
+useMemo() callbacks must be pure functions and cannot reassign variables defined outside of the callback function.
+2:19-4:4 useMemo() callbacks may not be async or generator functions.
+
+useMemo() callbacks are called once and must synchronously return a value.
+2:19-4:4 useMemo() callbacks must return a value.
+
+This useMemo() callback doesn't return a value. useMemo() is for computing and caching values, not for arbitrary side effects.
+4:25-9:4 useMemo() callbacks must return a value.
+
+This useMemo() callback doesn't return a value. useMemo() is for computing and caching values, not for arbitrary side effects.
+2:3-4:9 useMemo() result is unused.
+
+This useMemo() value is unused. useMemo() is for computing and caching values, not for arbitrary side effects.
+5:21-7:4 useMemo() callbacks must return a value.
+
+This useMemo() callback doesn't return a value. useMemo() is for computing and caching values, not for arbitrary side effects.
+5:22-5:27 useMemo() callbacks may not accept parameters.
+
+useMemo() callbacks are called by React to cache calculations across re-renders. They should not take parameters. Instead, directly reference the props, state, or local variables needed for the computation.
+6:5-6:10 useMemo() callbacks may not reassign variables declared outside of the callback.
+
+useMemo() callbacks must be pure functions and cannot reassign variables defined outside of the callback function.
+3:23-5:2 useMemo() callbacks must return a value.
+
+This useMemo() callback doesn't return a value. useMemo() is for computing and caching values, not for arbitrary side effects.
+4:25-9:4 useMemo() callbacks must return a value.
+
+This useMemo() callback doesn't return a value. useMemo() is for computing and caching values, not for arbitrary side effects.
+4:25-12:4 useMemo() callbacks must return a value.
+
+This useMemo() callback doesn't return a value. useMemo() is for computing and caching values, not for arbitrary side effects.
+4:29-4:53 useMemo() callbacks may not accept parameters.
+
+useMemo() callbacks are called by React to cache calculations across re-renders. They should not take parameters. Instead, directly reference the props, state, or local variables needed for the computation.
+5:3-8:9 useMemo() result is unused.
+
+This useMemo() value is unused. useMemo() is for computing and caching values, not for arbitrary side effects.
+2:27-4:4 useMemo() callbacks may not be async or generator functions.
+
+useMemo() callbacks are called once and must synchronously return a value.
+2:27-4:4 useMemo() callbacks must return a value.
+
+This useMemo() callback doesn't return a value. useMemo() is for computing and caching values, not for arbitrary side effects.
+2:25-4:4 useMemo() callbacks must return a value.
+
+This useMemo() callback doesn't return a value. useMemo() is for computing and caching values, not for arbitrary side effects.
+4:29-6:4 useMemo() callbacks may not be async or generator functions.
+
+useMemo() callbacks are called once and must synchronously return a value.
+5:25-8:4 useMemo() callbacks may not be async or generator functions.
+
+useMemo() callbacks are called once and must synchronously return a value.
+5:25-8:4 useMemo() callbacks must return a value.
+
+This useMemo() callback doesn't return a value. useMemo() is for computing and caching values, not for arbitrary side effects.
+5:32-5:37 useMemo() callbacks may not accept parameters.
+
+useMemo() callbacks are called by React to cache calculations across re-renders. They should not take parameters. Instead, directly reference the props, state, or local variables needed for the computation.
+6:5-6:10 useMemo() callbacks may not reassign variables declared outside of the callback.
+
+useMemo() callbacks must be pure functions and cannot reassign variables defined outside of the callback function.
+7:7-7:12 useMemo() callbacks may not reassign variables declared outside of the callback.
+
+useMemo() callbacks must be pure functions and cannot reassign variables defined outside of the callback function.
+4:29-4:41 useMemo() callbacks may not accept parameters.
+
+useMemo() callbacks are called by React to cache calculations across re-renders. They should not take parameters. Instead, directly reference the props, state, or local variables needed for the computation.
+4:3-6:16 useMemo() result is unused.
+
+This useMemo() value is unused. useMemo() is for computing and caching values, not for arbitrary side effects.

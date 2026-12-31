@@ -61,6 +61,8 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
    Fix: Store JWTs in HttpOnly cookies set by the server. | https://auth0.com/docs/secure/security-guidance/data-security/token-storage
 1:1-1:45 🔒 CWE-922 OWASP:A02-Cryptographic CVSS:8.1 | Storing bearer credential "id_token" in sessionStorage exposes it to XSS attacks. Any malicious script can steal the token and impersonate the user. | HIGH
    Fix: Store JWTs in HttpOnly cookies set by the server. | https://auth0.com/docs/secure/security-guidance/data-security/token-storage
+1:41-1:73 🔒 CWE-922 OWASP:A02-Cryptographic CVSS:8.1 | Storing bearer credential "id_token" in localStorage exposes it to XSS attacks. Any malicious script can steal the token and impersonate the user. | HIGH
+   Fix: Store JWTs in HttpOnly cookies set by the server. | https://auth0.com/docs/secure/security-guidance/data-security/token-storage
 1:1-1:49 🔒 CWE-922 OWASP:A02-Cryptographic CVSS:8.1 | Storing bearer credential "auth_token" in localStorage exposes it to XSS attacks. Any malicious script can steal the token and impersonate the user. | HIGH
    Fix: Store JWTs in HttpOnly cookies set by the server. | https://auth0.com/docs/secure/security-guidance/data-security/token-storage
 1:1-1:185 🔒 CWE-922 OWASP:A02-Cryptographic CVSS:8.1 | Storing bearer credential "userData" in localStorage exposes it to XSS attacks. Any malicious script can steal the token and impersonate the user. | HIGH

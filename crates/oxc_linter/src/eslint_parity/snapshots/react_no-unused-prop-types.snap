@@ -40,6 +40,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 4:13-4:19 'unused' PropType is defined but prop is never used
 3:31-3:37 'unused' PropType is defined but prop is never used
 4:20-4:28 'lastname' PropType is defined but prop is never used
+1:71-1:72 'b' PropType is defined but prop is never used
 3:31-3:37 'unused' PropType is defined but prop is never used
 5:13-5:16 'bar' PropType is defined but prop is never used
 4:13-4:22 'something' PropType is defined but prop is never used

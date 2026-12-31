@@ -1,0 +1,19 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+4:3-4:9 Duplicate enum member value 0.
+4:3-4:9 Duplicate enum member value -1.
+4:3-4:10 Duplicate enum member value A.
+6:3-6:8 Duplicate enum member value 1.
+4:3-4:10 Duplicate enum member value -1.
+4:3-4:10 Duplicate enum member value A.
+4:3-4:8 Duplicate enum member value 0.
+4:3-4:9 Duplicate enum member value 1.
+4:3-4:8 Duplicate enum member value 0.
+4:3-4:8 Duplicate enum member value 1.
+4:3-4:9 Duplicate enum member value 0.
+4:3-4:10 Duplicate enum member value A.
+4:3-4:10 Duplicate enum member value 100.
+4:3-4:9 Duplicate enum member value 16.
+4:3-4:8 Duplicate enum member value 0.
+4:3-4:10 Duplicate enum member value A.

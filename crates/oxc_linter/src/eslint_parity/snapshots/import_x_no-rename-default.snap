@@ -1,0 +1,78 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+1:8-1:17 Caution: `fn-get-users.js` has a default export `getUsers`. This imports `getUsers` as `findUsers`. Check if you meant to write `import getUsers from './no-rename-default/fn-get-users'` instead.
+1:7-1:60 Caution: `assign-arrow.js` has a default export `arrow`. This requires `arrow` as `myArrow`. Check if you meant to write `const arrow = require('./no-rename-default/assign-arrow')` instead.
+1:8-1:19 Caution: `assign-generator.js` has a default export `generator`. This imports `generator` as `myGenerator`. Check if you meant to write `import generator from './no-rename-default/assign-generator'` instead.
+1:8-1:13 Caution: `index.js` has a default export `_default`. This imports `_default` as `other`. Check if you meant to write `import _default from '@org/abc'` instead.
+1:8-1:16 Caution: `generator-reader.js` has a default export `reader`. This imports `reader` as `myReader`. Check if you meant to write `import reader from './no-rename-default/generator-reader'` instead.
+1:8-1:14 Caution: `assign-class-named.js` has a default export `User`. This imports `User` as `MyUser`. Check if you meant to write `import User from './no-rename-default/assign-class-named'` instead.
+1:8-1:11 Caution: `const-foo.js` has a default export `foo`. This imports `foo` as `bar`. Check if you meant to write `import foo from './no-rename-default/const-foo'` instead.
+1:7-1:53 Caution: `const-foo.js` has a default export `foo`. This requires `foo` as `bar`. Check if you meant to write `const foo = require('./no-rename-default/const-foo')` instead.
+1:8-1:13 Caution: `index.js` has a default export `_default`. This imports `_default` as `index`. Check if you meant to write `import _default from 'package/xyz/index'` instead.
+1:8-1:13 Caution: `curried-hoc.js` has a default export `Comp`. This imports `Comp` as `Other`. Check if you meant to write `import Comp from './no-rename-default/curried-hoc'` instead.
+1:8-1:9 Caution: `default-export.js` has a default export `foo`. This imports `foo` as `a`. Check if you meant to write `import foo from './default-export'` instead.
+1:42-1:45 Caution: `default-class.js` has a default export `EDClass`. This imports `EDClass` as `foo`. Check if you meant to write `import EDClass from './default-class'` instead.
+1:112-1:124 Caution: `default-class.js` has a default export `EDClass`. This imports `EDClass` as `c`. Check if you meant to write `import { default as EDClass } from './default-class'` instead.
+1:250-1:251 Caution: `fn-get-users.js` has a default export `getUsers`. This imports `getUsers` as `g`. Check if you meant to write `import getUsers from './no-rename-default/fn-get-users'` instead.
+1:7-1:57 Caution: `class-user.js` has a default export `User`. This requires `User` as `MyUser`. Check if you meant to write `const User = require('./no-rename-default/class-user')` instead.
+1:8-1:9 Caution: `default-export.js` has a default export `foo`. This imports `foo` as `a`. Check if you meant to write `import foo from './default-export'` instead.
+1:42-1:45 Caution: `default-class.js` has a default export `EDClass`. This imports `EDClass` as `foo`. Check if you meant to write `import EDClass from './default-class'` instead.
+1:112-1:124 Caution: `default-class.js` has a default export `EDClass`. This imports `EDClass` as `c`. Check if you meant to write `import { default as EDClass } from './default-class'` instead.
+1:160-1:190 Caution: `default-class.js` has a default export `EDClass`. This requires `EDClass` as `e`. Check if you meant to write `const EDClass = require('./default-class')` instead.
+1:198-1:241 Caution: `default-class.js` has a default export `EDClass`. This requires `EDClass` as `f`. Check if you meant to write `const { default: EDClass } = require('./default-class')` instead.
+1:250-1:251 Caution: `fn-get-users.js` has a default export `getUsers`. This imports `getUsers` as `g`. Check if you meant to write `import getUsers from './no-rename-default/fn-get-users'` instead.
+1:8-1:14 Caution: `index-declaration.js` has a default export `index`. This imports `index` as `anchor`. Check if you meant to write `import index from './no-rename-default/index-declaration'` instead.
+1:8-1:11 Caution: `const-bar.js` has a default export `bar`. This imports `bar` as `foo`. Check if you meant to write `import bar from './no-rename-default/const-bar'` instead.
+2:16-2:19 Caution: `const-foo.js` has a default export `foo`. This imports `foo` as `bar`. Check if you meant to write `import foo from './no-rename-default/const-foo'` instead.
+1:8-1:14 Caution: `class-user.js` has a default export `User`. This imports `User` as `MyUser`. Check if you meant to write `import User from './no-rename-default/class-user'` instead.
+1:10-1:24 Caution: `const-foo.js` has a default export `foo`. This imports `foo` as `bar`. Check if you meant to write `import { default as foo } from './no-rename-default/const-foo'` instead.
+1:8-1:12 Caution: `assign-string-url.js` has a default export `fn`. This imports `fn` as `myFn`. Check if you meant to write `import fn from './no-rename-default/assign-string-url'` instead.
+1:8-1:13 Caution: `xyz.js` has a default export `_default`. This imports `_default` as `other`. Check if you meant to write `import _default from 'package/xyz'` instead.
+1:8-1:13 Caution: `index.js` has a default export `_default`. This imports `_default` as `index`. Check if you meant to write `import _default from '@org/abc/index'` instead.
+1:8-1:12 Caution: `assign-fn.js` has a default export `fn`. This imports `fn` as `myFn`. Check if you meant to write `import fn from './no-rename-default/assign-fn'` instead.
+1:7-1:62 Caution: `fn-get-users.js` has a default export `getUsers`. This requires `getUsers` as `findUsers`. Check if you meant to write `const getUsers = require('./no-rename-default/fn-get-users')` instead.
+1:7-1:74 Caution: `assign-generator-named.js` has a default export `generator`. This requires `generator` as `myGenerator`. Check if you meant to write `const generator = require('./no-rename-default/assign-generator-named')` instead.
+1:8-1:13 Caution: `index.js` has a default export `_default`. This imports `_default` as `index`. Check if you meant to write `import _default from '@org/abc/index.js'` instead.
+1:7-1:65 Caution: `generator-reader.js` has a default export `reader`. This requires `reader` as `myReader`. Check if you meant to write `const reader = require('./no-rename-default/generator-reader')` instead.
+1:8-1:14 Caution: `default-declaration.js` has a default export `_default`. This imports `_default` as `anchor`. Check if you meant to write `import _default from './no-rename-default/default-declaration'` instead.
+1:8-1:15 Caution: `assign-arrow.js` has a default export `arrow`. This imports `arrow` as `myArrow`. Check if you meant to write `import arrow from './no-rename-default/assign-arrow'` instead.
+1:8-1:29 Caution: `index.js` has a default export `_default`. This imports `_default` as `mark_down__it__anchor`. Check if you meant to write `import _default from 'markdown-it-anchor'` instead.
+1:7-1:54 Caution: `assign-fn.js` has a default export `fn`. This requires `fn` as `myFn`. Check if you meant to write `const fn = require('./no-rename-default/assign-fn')` instead.
+1:8-1:14 Caution: `assign-class.js` has a default export `User`. This imports `User` as `MyUser`. Check if you meant to write `import User from './no-rename-default/assign-class'` instead.
+1:8-1:9 Caution: `default-export.js` has a default export `foo`. This imports `foo` as `a`. Check if you meant to write `import foo from './default-export'` instead.
+1:250-1:251 Caution: `fn-get-users.js` has a default export `getUsers`. This imports `getUsers` as `g`. Check if you meant to write `import getUsers from './no-rename-default/fn-get-users'` instead.
+1:8-1:20 Caution: `index.js` has a default export `_default`. This imports `_default` as `anchorPlugin`. Check if you meant to write `import _default from 'markdown-it-anchor'` instead.
+1:8-1:9 Caution: `default-export.js` has a default export `foo`. This imports `foo` as `a`. Check if you meant to write `import foo from './default-export'` instead.
+1:42-1:45 Caution: `default-class.js` has a default export `EDClass`. This imports `EDClass` as `foo`. Check if you meant to write `import EDClass from './default-class'` instead.
+1:112-1:124 Caution: `default-class.js` has a default export `EDClass`. This imports `EDClass` as `c`. Check if you meant to write `import { default as EDClass } from './default-class'` instead.
+1:250-1:251 Caution: `fn-get-users.js` has a default export `getUsers`. This imports `getUsers` as `g`. Check if you meant to write `import getUsers from './no-rename-default/fn-get-users'` instead.
+1:7-1:53 Caution: `const-foo.js` has a default export `foo`. This requires `foo` as `bar`. Check if you meant to write `const foo = require('./no-rename-default/const-foo')` instead.
+1:7-1:77 Caution: `const-foo.js` has a default export `foo`. This requires `foo` as `bar`. Check if you meant to write `const { default: foo } = require('./no-rename-default/const-foo')` instead.
+1:8-1:11 Caution: `const-foo.js` has a default export `foo`. This imports `foo` as `bar`. Check if you meant to write `import foo from './no-rename-default/const-foo'` instead.
+1:8-1:14 Caution: `default-declaration.js` has a default export `_default`. This imports `_default` as `anchor`. Check if you meant to write `import _default from './no-rename-default/default-declaration'` instead.
+1:7-1:65 Caution: `assign-class-named.js` has a default export `User`. This requires `User` as `MyUser`. Check if you meant to write `const User = require('./no-rename-default/assign-class-named')` instead.
+2:15-2:61 Caution: `const-bar.js` has a default export `bar`. This requires `bar` as `foo`. Check if you meant to write `const bar = require('./no-rename-default/const-bar')` instead.
+3:15-3:61 Caution: `const-foo.js` has a default export `foo`. This requires `foo` as `bar`. Check if you meant to write `const foo = require('./no-rename-default/const-foo')` instead.
+1:8-1:20 Caution: `assign-arrow-async.js` has a default export `arrowAsync`. This imports `arrowAsync` as `myArrowAsync`. Check if you meant to write `import arrowAsync from './no-rename-default/assign-arrow-async'` instead.
+1:8-1:9 Caution: `default-export.js` has a default export `foo`. This imports `foo` as `a`. Check if you meant to write `import foo from './default-export'` instead.
+1:42-1:45 Caution: `default-class.js` has a default export `EDClass`. This imports `EDClass` as `foo`. Check if you meant to write `import EDClass from './default-class'` instead.
+1:112-1:124 Caution: `default-class.js` has a default export `EDClass`. This imports `EDClass` as `c`. Check if you meant to write `import { default as EDClass } from './default-class'` instead.
+1:160-1:190 Caution: `default-class.js` has a default export `EDClass`. This requires `EDClass` as `e`. Check if you meant to write `const EDClass = require('./default-class')` instead.
+1:198-1:241 Caution: `default-class.js` has a default export `EDClass`. This requires `EDClass` as `f`. Check if you meant to write `const { default: EDClass } = require('./default-class')` instead.
+1:250-1:251 Caution: `fn-get-users.js` has a default export `getUsers`. This imports `getUsers` as `g`. Check if you meant to write `import getUsers from './no-rename-default/fn-get-users'` instead.
+1:7-1:71 Caution: `fn-get-users-sync.js` has a default export `getUsersSync`. This requires `getUsersSync` as `findUsersSync`. Check if you meant to write `const getUsersSync = require('./no-rename-default/fn-get-users-sync')` instead.
+1:10-1:24 Caution: `const-foo.js` has a default export `foo`. This imports `foo` as `bar`. Check if you meant to write `import { default as foo } from './no-rename-default/const-foo'` instead.
+1:7-1:60 Caution: `assign-fn-named.js` has a default export `fn`. This requires `fn` as `myFn`. Check if you meant to write `const fn = require('./no-rename-default/assign-fn-named')` instead.
+1:7-1:68 Caution: `assign-generator.js` has a default export `generator`. This requires `generator` as `myGenerator`. Check if you meant to write `const generator = require('./no-rename-default/assign-generator')` instead.
+1:8-1:19 Caution: `assign-generator-named.js` has a default export `generator`. This imports `generator` as `myGenerator`. Check if you meant to write `import generator from './no-rename-default/assign-generator-named'` instead.
+2:15-2:61 Caution: `const-bar.js` has a default export `bar`. This requires `bar` as `foo`. Check if you meant to write `const bar = require('./no-rename-default/const-bar')` instead.
+4:15-4:61 Caution: `const-foo.js` has a default export `foo`. This requires `foo` as `bar`. Check if you meant to write `const foo = require('./no-rename-default/const-foo')` instead.
+1:8-1:11 Caution: `const-bar.js` has a default export `bar`. This imports `bar` as `foo`. Check if you meant to write `import bar from './no-rename-default/const-bar'` instead.
+2:16-2:19 Caution: `const-foo.js` has a default export `foo`. This imports `foo` as `bar`. Check if you meant to write `import foo from './no-rename-default/const-foo'` instead.
+1:7-1:66 Caution: `const-foo.js` has a default export `foo`. This requires `foo` as `bar`. Check if you meant to write `const { default: foo } = require('./no-rename-default/const-foo')` instead.
+1:7-1:71 Caution: `assign-arrow-async.js` has a default export `arrowAsync`. This requires `arrowAsync` as `myArrowAsync`. Check if you meant to write `const arrowAsync = require('./no-rename-default/assign-arrow-async')` instead.
+1:8-1:24 Caution: `index.js` has a default export `_default`. This imports `_default` as `markdownitanchor`. Check if you meant to write `import _default from 'markdown-it-anchor'` instead.
+1:8-1:12 Caution: `assign-fn-named.js` has a default export `fn`. This imports `fn` as `myFn`. Check if you meant to write `import fn from './no-rename-default/assign-fn-named'` instead.
+1:8-1:21 Caution: `fn-get-users-sync.js` has a default export `getUsersSync`. This imports `getUsersSync` as `findUsersSync`. Check if you meant to write `import getUsersSync from './no-rename-default/fn-get-users-sync'` instead.
+1:7-1:59 Caution: `assign-class.js` has a default export `User`. This requires `User` as `MyUser`. Check if you meant to write `const User = require('./no-rename-default/assign-class')` instead.

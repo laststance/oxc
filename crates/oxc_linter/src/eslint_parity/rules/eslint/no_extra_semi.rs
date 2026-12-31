@@ -10,7 +10,7 @@ use oxc_span::{GetSpan, Span};
 use crate::{
     AstNode,
     context::LintContext,
-    eslint_parity::{SourceCode, utils::eslint_blocks::is_punctuator},
+    eslint_parity::{SourceCode, utils::eslint_tokens::is_punctuator},
     rule::Rule,
 };
 

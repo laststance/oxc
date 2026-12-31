@@ -6,7 +6,7 @@ use oxc_diagnostics::OxcDiagnostic;
 use oxc_macros::declare_oxc_lint;
 
 use crate::{
-    AstNode, context::LintContext, eslint_parity::utils::eslint_react_dom::jsx_config, rule::Rule,
+    AstNode, context::LintContext, eslint_parity::utils::eslint_react_jsx::jsx_config, rule::Rule,
 };
 
 #[derive(Debug, Default, Clone)]

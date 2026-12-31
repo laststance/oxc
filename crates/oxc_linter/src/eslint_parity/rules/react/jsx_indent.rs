@@ -20,7 +20,7 @@ use crate::{
         SourceCode,
         source_code::is_whitespace,
         utils::{
-            eslint_spacing::is_punctuator,
+            eslint_tokens::is_punctuator,
             js_text::jsx_child_text,
             react_jsx::{is_node_first_in_line, line_start, token_before_in_line},
         },
@@ -201,7 +201,7 @@ impl<'a> Checker<'_, 'a> {
                 let mut token = token;
                 loop {
                     token = source_code.token_before(token.start())?;
-                    if !is_punctuator(token) || token.kind() == Kind::Slash {
+                    if !is_punctuator(token.kind()) || token.kind() == Kind::Slash {
                         break;
                     }
                 }
@@ -212,7 +212,8 @@ impl<'a> Checker<'_, 'a> {
     }
 
     /// Start of the branch or test of the innermost `? :` around an offset. Without one, the
-    /// original climbs to the program, which starts at the first token.
+    /// original climbs to the program. It starts at the first token for the JavaScript parser, and
+    /// at the start of the file for the TypeScript parser.
     fn conditional_part_start(&self, offset: u32) -> u32 {
         let conditionals = self.conditionals.get_or_init(|| {
             self.ctx
@@ -249,7 +250,12 @@ impl<'a> Checker<'_, 'a> {
                     .find(|(span, _)| span.start <= offset && offset < span.end)
                     .map(|(_, start)| *start)
             })
-            .unwrap_or_else(|| self.source_code.tokens().first().map_or(0, Token::start))
+            .unwrap_or_else(|| {
+                if self.ctx.source_type().is_typescript() {
+                    return 0;
+                }
+                self.source_code.tokens().first().map_or(0, Token::start)
+            })
     }
 
     /// `handleOpeningElement`, for an opening tag of an element or fragment.

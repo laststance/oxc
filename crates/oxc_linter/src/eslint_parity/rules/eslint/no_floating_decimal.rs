@@ -4,7 +4,7 @@ use oxc_macros::declare_oxc_lint;
 use oxc_parser::Kind;
 
 use crate::{
-    AstNode, context::LintContext, eslint_parity::utils::eslint_blocks::can_tokens_be_adjacent,
+    AstNode, context::LintContext, eslint_parity::utils::eslint_tokens::can_tokens_be_adjacent,
     rule::Rule,
 };
 
@@ -53,12 +53,7 @@ impl Rule for NoFloatingDecimal {
             // `return.5` must not become `return0.5`
             let needs_space = source_code.token_before(literal.span.start).is_some_and(|before| {
                 before.end() == literal.span.start
-                    && !can_tokens_be_adjacent(
-                        before.kind(),
-                        source_code.value(before),
-                        Some(Kind::Decimal),
-                        &with_zero,
-                    )
+                    && !can_tokens_be_adjacent(before.kind(), Some(Kind::Decimal), &with_zero)
             });
             ctx.diagnostic_with_fix(
                 OxcDiagnostic::warn("A leading decimal point can be confused with a dot.")

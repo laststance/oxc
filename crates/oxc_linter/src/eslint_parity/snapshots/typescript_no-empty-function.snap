@@ -1,0 +1,10 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+3:18-3:20 Unexpected empty method 'foo'.
+3:29-3:31 Unexpected empty method 'otherMethod'.
+3:25-3:27 Unexpected empty constructor.
+4:9-4:11 Unexpected empty method 'foo'.
+3:27-3:29 Unexpected empty constructor.
+2:16-2:18 Unexpected empty function 'foo'.
+3:29-3:31 Unexpected empty constructor.

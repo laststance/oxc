@@ -1,0 +1,38 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+2:21-2:23 Async arrow function 'fn' has no 'await' expression.
+3:3-3:28 Async method 'async' has no 'await' expression.
+2:13-2:29 Async generator function 'foo' has no 'await' expression.
+2:1-2:31 Async generator function 'asyncGenerator' has no 'await' expression.
+2:1-2:20 Async generator function 'foo' has no 'await' expression.
+3:3-3:19 Async method 'foo' has no 'await' expression.
+2:1-2:31 Async generator function 'asyncGenerator' has no 'await' expression.
+5:1-5:31 Async generator function 'asyncGenerator' has no 'await' expression.
+2:2-2:17 Async function has no 'await' expression.
+3:3-3:12 Async method 'foo' has no 'await' expression.
+3:3-3:12 Async method 'foo' has no 'await' expression.
+3:18-3:20 Async arrow function has no 'await' expression.
+4:11-4:20 Async method has no 'await' expression.
+2:1-2:20 Async generator function 'foo' has no 'await' expression.
+3:3-3:11 Async method has no 'await' expression.
+2:1-2:20 Async generator function 'foo' has no 'await' expression.
+5:1-5:31 Async generator function 'asyncGenerator' has no 'await' expression.
+2:1-2:31 Async generator function 'asyncGenerator' has no 'await' expression.
+2:9-2:41 Async function 'foo' has no 'await' expression.
+2:1-2:19 Async function 'foo' has no 'await' expression.
+2:19-2:34 Async function 'numberOne' has no 'await' expression.
+2:1-2:20 Async generator function 'foo' has no 'await' expression.
+2:1-2:19 Async function 'foo' has no 'await' expression.
+3:19-3:21 Async arrow function has no 'await' expression.
+3:1-3:20 Async generator function 'foo' has no 'await' expression.
+2:1-2:22 Async function 'values' has no 'await' expression.
+3:3-3:12 Async method 'foo' has no 'await' expression.
+4:3-4:14 Async method has no 'await' expression.
+1:10-1:12 Async arrow function has no 'await' expression.
+1:45-1:47 Async arrow function 'numberOne' has no 'await' expression.
+2:1-2:20 Async generator function 'foo' has no 'await' expression.
+2:1-2:20 Async generator function 'foo' has no 'await' expression.
+7:1-7:20 Async generator function 'foo' has no 'await' expression.
+2:10-2:12 Async arrow function has no 'await' expression.
+2:1-2:25 Async function 'numberOne' has no 'await' expression.

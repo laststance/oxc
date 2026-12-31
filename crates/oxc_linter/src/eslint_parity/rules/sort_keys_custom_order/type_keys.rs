@@ -4,8 +4,9 @@ use oxc_span::GetSpan;
 
 use crate::{
     context::LintContext,
-    eslint_parity::utils::sort_keys_custom_order::{
-        Member, SortOptions, check_order, is_ignored, key_name,
+    eslint_parity::utils::{
+        ast_utils::get_static_property_name,
+        sort_keys_custom_order::{Member, SortOptions, check_order, is_ignored},
     },
     rule::{DefaultRuleConfig, Rule},
 };
@@ -50,7 +51,7 @@ impl Rule for TypeKeys {
             .map(|options| Self(Box::new(options.into_inner())))
     }
 
-    fn run_once<'a>(&self, ctx: &LintContext<'a>) {
+    fn run_once(&self, ctx: &LintContext<'_>) {
         if is_ignored(&self.0.ignore, ctx) {
             return;
         }
@@ -63,7 +64,9 @@ impl Rule for TypeKeys {
             // Only properties have a name here. A method splits the list.
             let members = signatures.iter().map(|signature| Member {
                 name: match signature {
-                    TSSignature::TSPropertySignature(property) => key_name(&property.key),
+                    TSSignature::TSPropertySignature(property) => {
+                        get_static_property_name(&property.key)
+                    }
                     _ => None,
                 },
                 span: signature.span(),

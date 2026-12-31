@@ -1,0 +1,42 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+10:3-10:17 Do not call the 'set' function 'setState' unconditionally during render. This will trigger an infinite render loop.
+6:5-6:12 Do not call the 'set' function 'setA' unconditionally during render. This will trigger an infinite render loop.
+5:3-5:14 Do not call the 'set' function 'setCount' unconditionally during render. This will trigger an infinite render loop.
+6:5-6:12 Do not call the 'set' function 'setA' unconditionally during render. This will trigger an infinite render loop.
+5:3-5:10 Do not call the 'set' function 'setA' unconditionally during render. This will trigger an infinite render loop.
+3:3-3:26 Do not call the 'set' function 'setState' unconditionally during render. This will trigger an infinite render loop.
+3:3-3:14 Do not call the 'set' function 'setState' unconditionally during render. This will trigger an infinite render loop.
+5:3-5:14 Do not call the 'set' function 'setCount' unconditionally during render. This will trigger an infinite render loop.
+6:5-6:15 Do not call the 'set' function 'setA' unconditionally during render. This will trigger an infinite render loop.
+8:3-8:10 Do not call the 'set' function 'setA' unconditionally during render. This will trigger an infinite render loop.
+5:28-5:35 Do not call the 'set' function 'setA' unconditionally during render. This will trigger an infinite render loop.
+5:3-5:14 Do not call the 'set' function 'setCount' unconditionally during render. This will trigger an infinite render loop.
+5:3-5:14 Do not call the 'set' function 'setCount' unconditionally during render. This will trigger an infinite render loop.
+5:3-5:14 Do not call the 'set' function 'setCount' unconditionally during render. This will trigger an infinite render loop.
+5:3-5:14 Do not call the 'set' function 'setCount' unconditionally during render. This will trigger an infinite render loop.
+5:3-5:17 Do not call the 'set' function 'setState' unconditionally during render. This will trigger an infinite render loop.
+5:3-5:18 Do not call the 'set' function 'setCount' unconditionally during render. This will trigger an infinite render loop.
+5:3-5:14 Do not call the 'set' function 'setCount' unconditionally during render. This will trigger an infinite render loop.
+11:3-11:10 Do not call the 'set' function 'setA' unconditionally during render. This will trigger an infinite render loop.
+6:5-6:12 Do not call the 'set' function 'setA' unconditionally during render. This will trigger an infinite render loop.
+5:3-5:14 Do not call the 'set' function 'setCount' unconditionally during render. This will trigger an infinite render loop.
+5:3-5:14 Do not call the 'set' function 'setCount' unconditionally during render. This will trigger an infinite render loop.
+6:3-6:10 Do not call the 'set' function 'setA' unconditionally during render. This will trigger an infinite render loop.
+6:3-6:10 Do not call the 'set' function 'setA' unconditionally during render. This will trigger an infinite render loop.
+7:3-7:10 Do not call the 'set' function 'setB' unconditionally during render. This will trigger an infinite render loop.
+5:3-5:23 Do not call the 'set' function 'setCount' unconditionally during render. This will trigger an infinite render loop.
+4:3-4:10 Do not call the 'set' function 'setX' unconditionally during render. This will trigger an infinite render loop.
+3:3-3:13 Do not call the 'set' function 'setData' unconditionally during render. This will trigger an infinite render loop.
+5:3-5:18 Do not call the 'set' function 'setCount' unconditionally during render. This will trigger an infinite render loop.
+10:3-10:10 Do not call the 'set' function 'setA' unconditionally during render. This will trigger an infinite render loop.
+11:3-11:10 Do not call the 'set' function 'setA' unconditionally during render. This will trigger an infinite render loop.
+3:3-3:13 Do not call the 'set' function 'setData' unconditionally during render. This will trigger an infinite render loop.
+1:46-1:53 Do not call the 'set' function 'setA' unconditionally during render. This will trigger an infinite render loop.
+1:209-1:216 Do not call the 'set' function 'setA' unconditionally during render. This will trigger an infinite render loop.
+1:287-1:294 Do not call the 'set' function 'setA' unconditionally during render. This will trigger an infinite render loop.
+6:3-6:10 Do not call the 'set' function 'setA' unconditionally during render. This will trigger an infinite render loop.
+5:3-5:10 Do not call the 'set' function 'setA' unconditionally during render. This will trigger an infinite render loop.
+10:3-10:17 Do not call the 'set' function 'setState' unconditionally during render. This will trigger an infinite render loop.
+6:3-6:10 Do not call the 'set' function 'setA' unconditionally during render. This will trigger an infinite render loop.

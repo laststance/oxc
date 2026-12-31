@@ -1,0 +1,177 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+4:36-4:50 This type declares property 'unused', but the destructuring pattern never uses it.
+11:5-11:20 This type declares property 'unused', but the destructuring pattern never uses it.
+4:3-4:18 This type declares property 'unused', but the destructuring pattern never uses it.
+4:19-4:33 This type declares property 'other', but the destructuring pattern never uses it.
+1:32-1:40 This type declares key 'unused', but the destructuring pattern never uses it.
+6:3-6:25 This type declares index signature '[string]', but the destructuring pattern never uses it.
+3:34-3:48 This type declares property 'unused', but the destructuring pattern never uses it.
+9:3-9:19 This type declares property '[token]', but the destructuring pattern never uses it.
+4:3-4:17 This type declares property 'unused', but the destructuring pattern never uses it.
+4:51-4:67 This type declares index signature '[Key]', but the destructuring pattern never uses it.
+1:21-1:50 This type declares index signature '[string | number]', but the destructuring pattern never uses it.
+1:26-1:29 This type declares key 'a', but the destructuring pattern never uses it.
+1:32-1:35 This type declares key 'b', but the destructuring pattern never uses it.
+5:3-5:37 This type declares index signature '[`a${Uppercase<string>}`]', but the destructuring pattern never uses it.
+5:41-5:55 This type declares property 'unused', but the destructuring pattern never uses it.
+1:35-1:45 This type declares property 'b', but the destructuring pattern never uses it.
+4:36-4:50 This type declares property 'unused', but the destructuring pattern never uses it.
+4:60-4:74 This type declares property 'three', but the destructuring pattern never uses it.
+6:47-6:57 This type declares property '2', but the destructuring pattern never uses it.
+4:33-4:47 This type declares property 'unused', but the destructuring pattern never uses it.
+1:41-1:49 This type declares key 'unused', but the destructuring pattern never uses it.
+1:55-1:63 This type declares key 'unused', but the destructuring pattern never uses it.
+1:44-1:58 This type declares property 'unused', but the destructuring pattern never uses it.
+1:41-1:55 This type declares property 'unused', but the destructuring pattern never uses it.
+1:27-1:42 This type declares property 'unused', but the destructuring pattern never uses it.
+6:3-6:23 This type declares index signature '[string]', but the destructuring pattern never uses it.
+1:35-1:47 This type declares property '0x10', but the destructuring pattern never uses it.
+6:3-6:18 This type declares property 'unused', but the destructuring pattern never uses it.
+4:19-4:34 This type declares property 'unused', but the destructuring pattern never uses it.
+6:3-6:24 This type declares property 'unused', but the destructuring pattern never uses it.
+5:3-5:36 This type declares index signature '[Uppercase<`${number}`>]', but the destructuring pattern never uses it.
+5:33-5:46 This type declares property 'world', but the destructuring pattern never uses it.
+1:48-1:62 This type declares index signature '[string]', but the destructuring pattern never uses it.
+1:30-1:36 This type declares property '1', but the destructuring pattern never uses it.
+2:54-2:74 This type declares property 'unused', but the destructuring pattern never uses it.
+4:3-4:24 This type declares property 'unused', but the destructuring pattern never uses it.
+1:33-1:47 This type declares property 'unused', but the destructuring pattern never uses it.
+4:3-4:17 This type declares property 'unused', but the destructuring pattern never uses it.
+4:36-4:50 This type declares property 'unused', but the destructuring pattern never uses it.
+1:52-1:72 This type declares index signature '[string]', but the destructuring pattern never uses it.
+1:42-1:45 This type declares key 'b', but the destructuring pattern never uses it.
+1:55-1:59 This type declares property 'y', but the destructuring pattern never uses it.
+1:30-1:41 This type declares property 'b', but the destructuring pattern never uses it.
+1:41-1:61 This type declares property 'unused', but the destructuring pattern never uses it.
+3:3-3:17 This type declares property 'unused', but the destructuring pattern never uses it.
+2:33-2:47 This type declares property 'unused', but the destructuring pattern never uses it.
+6:3-6:25 This type declares index signature '[string]', but the destructuring pattern never uses it.
+1:30-1:50 This type declares index signature '[`${number}`]', but the destructuring pattern never uses it.
+6:3-6:25 This type declares index signature '[string]', but the destructuring pattern never uses it.
+4:34-4:55 This type declares index signature '[number]', but the destructuring pattern never uses it.
+5:22-5:26 This type declares property 'y', but the destructuring pattern never uses it.
+4:60-4:74 This type declares property 'unused', but the destructuring pattern never uses it.
+1:53-1:67 This type declares property 'unused', but the destructuring pattern never uses it.
+1:57-1:71 This type declares index signature '[string]', but the destructuring pattern never uses it.
+1:42-1:62 This type declares index signature '[string]', but the destructuring pattern never uses it.
+7:3-7:18 This type declares property 'unused', but the destructuring pattern never uses it.
+1:41-1:69 This type declares property 'unused', but the destructuring pattern never uses it.
+9:3-9:29 This type declares index signature '[`a${string}`]', but the destructuring pattern never uses it.
+1:39-1:52 This type declares property 'bar', but the destructuring pattern never uses it.
+1:27-1:48 This type declares index signature '[number]', but the destructuring pattern never uses it.
+1:30-1:53 This type declares index signature '[`a${number}`]', but the destructuring pattern never uses it.
+6:31-6:45 This type declares property 'unused', but the destructuring pattern never uses it.
+1:27-1:57 This type declares index signature '[`_${number}${string}`]', but the destructuring pattern never uses it.
+3:19-3:34 This type declares property 'unused', but the destructuring pattern never uses it.
+1:21-1:31 This type declares property '1', but the destructuring pattern never uses it.
+5:3-5:31 This type declares index signature '[Lowercase<string>]', but the destructuring pattern never uses it.
+1:29-1:49 This type declares index signature '[symbol]', but the destructuring pattern never uses it.
+1:42-1:57 This type declares property 'unused', but the destructuring pattern never uses it.
+5:3-5:43 This type declares index signature '[Capitalize<Lowercase<string>>]', but the destructuring pattern never uses it.
+4:35-4:49 This type declares property 'unused', but the destructuring pattern never uses it.
+4:22-4:26 This type declares property 'y', but the destructuring pattern never uses it.
+2:43-2:62 This type declares property 'onClick', but the destructuring pattern never uses it.
+3:44-3:53 This type declares property 'unused', but the destructuring pattern never uses it.
+1:28-1:43 This type declares property 'unused', but the destructuring pattern never uses it.
+1:30-1:38 This type declares property 'b', but the destructuring pattern never uses it.
+1:51-1:65 This type declares property 'unused', but the destructuring pattern never uses it.
+4:52-4:55 This type declares key 'c', but the destructuring pattern never uses it.
+4:56-4:75 This type declares index signature '[number]', but the destructuring pattern never uses it.
+3:41-3:55 This type declares property 'unused', but the destructuring pattern never uses it.
+4:53-4:67 This type declares property 'unused', but the destructuring pattern never uses it.
+4:41-4:55 This type declares property 'unused', but the destructuring pattern never uses it.
+1:21-1:36 This type declares property 'unused', but the destructuring pattern never uses it.
+1:49-1:63 This type declares property 'unused', but the destructuring pattern never uses it.
+4:55-4:69 This type declares property 'unused', but the destructuring pattern never uses it.
+1:21-1:36 This type declares property 'unused', but the destructuring pattern never uses it.
+5:3-5:35 This type declares index signature '[`${number}x${number}`]', but the destructuring pattern never uses it.
+4:33-4:48 This type declares property 'other', but the destructuring pattern never uses it.
+4:49-4:63 This type declares property 'unused', but the destructuring pattern never uses it.
+4:55-4:69 This type declares property 'unused', but the destructuring pattern never uses it.
+1:40-1:56 This type declares property 'unused', but the destructuring pattern never uses it.
+2:39-2:53 This type declares property 'unused', but the destructuring pattern never uses it.
+1:27-1:43 This type declares property 'unused', but the destructuring pattern never uses it.
+6:3-6:18 This type declares property 'unused', but the destructuring pattern never uses it.
+3:39-3:53 This type declares property 'unused', but the destructuring pattern never uses it.
+1:36-1:38 This type declares key '-1', but the destructuring pattern never uses it.
+7:36-7:50 This type declares property 'unused', but the destructuring pattern never uses it.
+4:56-4:75 This type declares index signature '[symbol]', but the destructuring pattern never uses it.
+1:33-1:50 This type declares index signature '[number]', but the destructuring pattern never uses it.
+6:3-6:20 This type declares property 'unused', but the destructuring pattern never uses it.
+4:41-4:56 This type declares property 'unused', but the destructuring pattern never uses it.
+5:3-5:27 This type declares index signature '[`a${string}b`]', but the destructuring pattern never uses it.
+6:3-6:25 This type declares index signature '[string]', but the destructuring pattern never uses it.
+4:3-4:17 This type declares property 'unused', but the destructuring pattern never uses it.
+4:22-4:26 This type declares property 'y', but the destructuring pattern never uses it.
+2:33-2:47 This type declares property 'unused', but the destructuring pattern never uses it.
+1:32-1:40 This type declares key 'unused', but the destructuring pattern never uses it.
+3:41-3:55 This type declares property 'unused', but the destructuring pattern never uses it.
+6:3-6:25 This type declares index signature '[string]', but the destructuring pattern never uses it.
+1:41-1:66 This type declares index signature '[`_${string}`]', but the destructuring pattern never uses it.
+5:41-5:55 This type declares property 'unused', but the destructuring pattern never uses it.
+1:41-1:58 This type declares property 'un-used', but the destructuring pattern never uses it.
+5:3-5:27 This type declares index signature '[`a${string}a`]', but the destructuring pattern never uses it.
+3:24-3:28 This type declares property 'y', but the destructuring pattern never uses it.
+6:3-6:24 This type declares property 'unused', but the destructuring pattern never uses it.
+5:3-5:19 This type declares property 'unused', but the destructuring pattern never uses it.
+10:3-10:23 This type declares index signature '[string]', but the destructuring pattern never uses it.
+5:33-5:47 This type declares property 'unused', but the destructuring pattern never uses it.
+4:32-4:47 This type declares property 'unused', but the destructuring pattern never uses it.
+6:3-6:18 This type declares property 'unused', but the destructuring pattern never uses it.
+1:35-1:51 This type declares property 'unused', but the destructuring pattern never uses it.
+5:33-5:47 This type declares property 'unused', but the destructuring pattern never uses it.
+5:3-5:26 This type declares index signature '[`a${bigint}`]', but the destructuring pattern never uses it.
+4:33-4:47 This type declares property 'unused', but the destructuring pattern never uses it.
+4:25-4:29 This type declares property 'y', but the destructuring pattern never uses it.
+3:42-3:57 This type declares property 'unused', but the destructuring pattern never uses it.
+3:36-3:45 This type declares property 'unused', but the destructuring pattern never uses it.
+7:27-7:41 This type declares property 'unused', but the destructuring pattern never uses it.
+2:42-2:68 This type declares property '[Symbol.iterator]', but the destructuring pattern never uses it.
+1:52-1:73 This type declares index signature '[string]', but the destructuring pattern never uses it.
+1:53-1:67 This type declares property 'unused', but the destructuring pattern never uses it.
+6:3-6:18 This type declares property 'unused', but the destructuring pattern never uses it.
+1:38-1:47 This type declares property 'y', but the destructuring pattern never uses it.
+1:42-1:56 This type declares property 'unused', but the destructuring pattern never uses it.
+5:3-5:35 This type declares index signature '[`a${string}${string}`]', but the destructuring pattern never uses it.
+6:3-6:24 This type declares property 'unused', but the destructuring pattern never uses it.
+1:33-1:47 This type declares property 'unused', but the destructuring pattern never uses it.
+7:36-7:50 This type declares property 'unused', but the destructuring pattern never uses it.
+4:32-4:47 This type declares property 'unused', but the destructuring pattern never uses it.
+4:59-4:68 This type declares property '2', but the destructuring pattern never uses it.
+1:60-1:74 This type declares index signature '[string]', but the destructuring pattern never uses it.
+4:3-4:18 This type declares property 'unused', but the destructuring pattern never uses it.
+6:3-6:18 This type declares property 'unused', but the destructuring pattern never uses it.
+1:50-1:70 This type declares index signature '[string]', but the destructuring pattern never uses it.
+4:29-4:41 This type declares property 'foo', but the destructuring pattern never uses it.
+3:29-3:43 This type declares property 'unused', but the destructuring pattern never uses it.
+1:22-1:26 This type declares property 'y', but the destructuring pattern never uses it.
+1:25-1:55 This type declares index signature '[`${string}_${string}`]', but the destructuring pattern never uses it.
+1:45-1:63 This type declares property 'unused', but the destructuring pattern never uses it.
+9:5-9:21 This type declares property 'unused', but the destructuring pattern never uses it.
+1:30-1:45 This type declares index signature '[number]', but the destructuring pattern never uses it.
+1:46-1:60 This type declares index signature '[string]', but the destructuring pattern never uses it.
+5:3-5:29 This type declares index signature '[`b${string}`]', but the destructuring pattern never uses it.
+5:26-5:40 This type declares property 'unused', but the destructuring pattern never uses it.
+1:39-1:40 This type declares key '2', but the destructuring pattern never uses it.
+1:43-1:44 This type declares key '3', but the destructuring pattern never uses it.
+3:17-3:32 This type declares property 'unused', but the destructuring pattern never uses it.
+5:3-5:41 This type declares index signature '[`a${string}` & `${string}b`]', but the destructuring pattern never uses it.
+6:3-6:25 This type declares index signature '[string]', but the destructuring pattern never uses it.
+5:3-5:34 This type declares index signature '[Uncapitalize<string>]', but the destructuring pattern never uses it.
+6:3-6:25 This type declares index signature '[string]', but the destructuring pattern never uses it.
+1:25-1:29 This type declares property 'y', but the destructuring pattern never uses it.
+1:29-1:32 This type declares key 'b', but the destructuring pattern never uses it.
+4:22-4:26 This type declares property 'y', but the destructuring pattern never uses it.
+5:3-5:31 This type declares index signature '[Uppercase<string>]', but the destructuring pattern never uses it.
+1:26-1:29 This type declares key 'a', but the destructuring pattern never uses it.
+1:55-1:69 This type declares property 'unused', but the destructuring pattern never uses it.
+4:33-4:47 This type declares property 'unused', but the destructuring pattern never uses it.
+1:42-1:50 This type declares key 'unused', but the destructuring pattern never uses it.
+1:25-1:46 This type declares index signature '[`_${bigint}`]', but the destructuring pattern never uses it.
+1:41-1:55 This type declares property 'unused', but the destructuring pattern never uses it.
+8:3-8:13 This type declares property 'b', but the destructuring pattern never uses it.
+4:28-4:38 This type declares property 'b', but the destructuring pattern never uses it.
+7:50-7:59 This type declares property '1', but the destructuring pattern never uses it.
+7:39-7:53 This type declares property 'unused', but the destructuring pattern never uses it.

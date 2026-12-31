@@ -1,16 +1,14 @@
 //! The order, the fix and the `ignore` option that the `sort-keys-custom-order` rules share.
 
-use std::cmp::Ordering;
+use std::{cmp::Ordering, fmt::Write as _};
 
 use cow_utils::CowUtils;
 use schemars::JsonSchema;
 use serde::Deserialize;
 
-use oxc_ast::ast::{Expression, PropertyKey};
 use oxc_diagnostics::OxcDiagnostic;
-use oxc_parser::Kind;
+use oxc_parser::{Kind, Token};
 use oxc_span::Span;
-use oxc_syntax::number::ToJsString;
 
 use crate::{context::LintContext, eslint_parity::utils::ecma_regex::EcmaRegex};
 
@@ -46,33 +44,6 @@ pub struct Member {
     pub span: Span,
 }
 
-/// The name of a property or type member, the way the original reads its key. `object-keys` and
-/// `type-keys` call it for every member.
-pub fn key_name(key: &PropertyKey<'_>) -> Option<String> {
-    let Some(expression) = key.as_expression() else {
-        return match key {
-            PropertyKey::StaticIdentifier(identifier) => Some(identifier.name.to_string()),
-            PropertyKey::StaticStringLiteral(literal) => Some(literal.value.display().to_string()),
-            PropertyKey::StaticNumericLiteral(literal) => Some(literal.value.to_js_string()),
-            PropertyKey::StaticBigIntLiteral(literal) => Some(literal.value.to_string()),
-            _ => None,
-        };
-    };
-    // A computed `[a]` has no name, a computed literal has one
-    match expression.without_parentheses() {
-        Expression::StringLiteral(literal) => Some(literal.value.display().to_string()),
-        Expression::NumericLiteral(literal) => Some(literal.value.to_js_string()),
-        Expression::BigIntLiteral(literal) => Some(literal.value.to_string()),
-        Expression::BooleanLiteral(literal) => Some(literal.value.to_string()),
-        Expression::NullLiteral(_) => Some("null".to_string()),
-        Expression::RegExpLiteral(literal) => Some(literal.regex.to_string()),
-        Expression::TemplateLiteral(template) => {
-            template.single_quasi().map(|quasi| quasi.display().to_string())
-        }
-        _ => None,
-    }
-}
-
 /// Listed keys first in the listed order, then the others by `sorting`.
 fn compare(a: &str, b: &str, ordered_keys: &[String], sorting: Sorting) -> Ordering {
     let rank = |name: &str| ordered_keys.iter().position(|key| key == name);
@@ -98,13 +69,13 @@ fn compare(a: &str, b: &str, ordered_keys: &[String], sorting: Sorting) -> Order
 ///
 /// @param kind - What the message calls the members, such as `object` or `type`.
 /// @param fixable - Whether this list may be rewritten.
-pub fn check_order<'a>(
+pub fn check_order(
     members: impl IntoIterator<Item = Member>,
     kind: &str,
     ordered_keys: &[String],
     sorting: Sorting,
     fixable: bool,
-    ctx: &LintContext<'a>,
+    ctx: &LintContext<'_>,
 ) {
     let check = |part: &[(String, Span)]| {
         let order = |a: &str, b: &str| compare(a, b, ordered_keys, sorting);
@@ -134,12 +105,11 @@ pub fn check_order<'a>(
     };
     let mut part: Vec<(String, Span)> = Vec::new();
     for member in members {
-        match member.name.filter(|name| !name.is_empty()) {
-            Some(name) => part.push((name, member.span)),
-            None => {
-                check(&part);
-                part.clear();
-            }
+        if let Some(name) = member.name.filter(|name| !name.is_empty()) {
+            part.push((name, member.span));
+        } else {
+            check(&part);
+            part.clear();
         }
     }
     check(&part);
@@ -165,11 +135,11 @@ fn piece(span: Span, ctx: &LintContext<'_>) -> Piece {
     let separator = last
         .filter(|token| is_separator(token.kind()))
         .or_else(|| source_code.token_after(span.end).filter(|token| is_separator(token.kind())))
-        .map(oxc_parser::Token::span);
+        .map(Token::span);
 
     // A comment on the line of the separator before belongs to the member before
     let start = source_code
-        .comments_in(Span::new(before.map_or(0, |token| token.end()), span.start))
+        .comments_in(Span::new(before.map_or(0, Token::end), span.start))
         .iter()
         .find(|comment| {
             before.is_none_or(|before| {
@@ -183,8 +153,8 @@ fn piece(span: Span, ctx: &LintContext<'_>) -> Piece {
     let separator_end = separator.map_or(span.end, |separator| separator.end);
     let next = source_code
         .token_after(separator_end.max(span.end))
-        .map_or_else(|| u32::try_from(ctx.source_text().len()).unwrap_or(u32::MAX), |t| t.start());
-    let last_line = source_code.line_of(last.map_or(span.end, oxc_parser::Token::end));
+        .map_or_else(|| u32::try_from(ctx.source_text().len()).unwrap_or(u32::MAX), Token::start);
+    let last_line = source_code.line_of(last.map_or(span.end, Token::end));
     let from = separator.map_or(span.end, |separator| separator.end);
     let end = source_code
         .comments_in(Span::new(from, next.max(from)))
@@ -221,9 +191,8 @@ pub fn is_ignored(ignore: &[String], ctx: &LintContext<'_>) -> bool {
     if ignore.is_empty() {
         return false;
     }
-    let cwd = std::env::current_dir().unwrap_or_default();
     let (cwd, file): (Vec<_>, Vec<_>) =
-        (cwd.components().collect(), ctx.file_path().components().collect());
+        (ctx.cwd().components().collect(), ctx.file_path().components().collect());
     let shared = cwd.iter().zip(&file).take_while(|(a, b)| a == b).count();
     let relative: Vec<String> = std::iter::repeat_n("..".to_string(), cwd.len() - shared)
         .chain(file[shared..].iter().map(|c| c.as_os_str().to_string_lossy().into_owned()))
@@ -345,11 +314,11 @@ fn glob_to_regex(glob: &[char]) -> (String, bool) {
             is_pattern = true;
             if char == '!' {
                 let (rest, _) = glob_to_regex(&glob[after..]);
-                regex.push_str(&format!("(?!(?:{choices}){rest}$)[^/]*?{rest}"));
+                let _ = write!(regex, "(?!(?:{choices}){rest}$)[^/]*?{rest}");
                 break;
             }
             let repeat = if char == '@' { String::new() } else { char.to_string() };
-            regex.push_str(&format!("(?:{choices}){repeat}"));
+            let _ = write!(regex, "(?:{choices}){repeat}");
             at = after;
             continue;
         }

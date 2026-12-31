@@ -65,15 +65,13 @@ impl Rule for StoryExports {
                 }
                 AstKind::ExportDefaultDeclaration(export) => {
                     // A later default export without an object clears the meta
-                    meta = meta_object(export, node.scope_id(), ctx);
+                    meta = meta_object(export, ctx);
                     if let Some(meta) = meta {
                         filters = NonStoryExports::from_meta(meta);
                     }
                 }
                 AstKind::CallExpression(call) => {
-                    if let Some(FactoryMeta::Meta(object)) =
-                        factory_meta(call, node.scope_id(), ctx)
-                    {
+                    if let Some(FactoryMeta::Meta(object)) = factory_meta(call, ctx) {
                         is_factory = true;
                         if let Some(object) = object {
                             meta = Some(object);

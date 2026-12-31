@@ -111,6 +111,16 @@ fn full_name(parent: &str, key: &JsValue) -> CompactStr {
     format!("{parent}.{}", key.to_joined()).into()
 }
 
+/// Setting this key of a JavaScript object changes its prototype and adds no property.
+const PROTOTYPE: &str = "__proto__";
+
+/// Adds a declared prop like `declaredPropTypes[name] = prop`.
+fn add_prop(prop_types: &mut PropTypes, name: CompactStr, prop: PropType) {
+    if name != PROTOTYPE {
+        prop_types.insert(name, prop);
+    }
+}
+
 /// `propWrapperUtil.isPropWrapperFunction`.
 pub fn is_prop_wrapper_function(react: React, name: Option<&str>) -> bool {
     is_in_prop_wrappers(react.prop_wrappers().iter(), name)
@@ -479,7 +489,7 @@ impl<'c, 'a, 'o> Detector<'c, 'a, 'o> {
                     prop.full_name = key.clone();
                     prop.node = Some(property.id());
                     prop.is_required = is_required_prop_type(value);
-                    declared.insert(key.to_text(), PropType { name: key, ..prop });
+                    add_prop(declared, key.to_text(), PropType { name: key, ..prop });
                 }
             }
             Kind::MemberExpression => {
@@ -546,7 +556,7 @@ impl<'c, 'a, 'o> Detector<'c, 'a, 'o> {
             for key in &path {
                 target = target.get_mut(key).and_then(PropType::children_mut).ok_or(Endless)?;
             }
-            target.insert(name.to_text(), PropType { name, ..prop });
+            add_prop(target, name.to_text(), PropType { name, ..prop });
             return Ok(());
         }
         // Prop types inside of other prop types are no use of them
@@ -635,7 +645,7 @@ impl<'c, 'a, 'o> Detector<'c, 'a, 'o> {
                         self.read_prop_type(Some(value), &full_name, root, depth + 1)?;
                     child.full_name = JsValue::String(full_name);
                     child.node = Some(property.id());
-                    children.insert(key.to_text(), PropType { name: key, ..child });
+                    add_prop(&mut children, key.to_text(), PropType { name: key, ..child });
                 }
                 if name == Some("shape") {
                     PropShape::Shape(children)
@@ -1176,7 +1186,7 @@ impl<'c, 'a, 'o> Detector<'c, 'a, 'o> {
             let key = key.strip_prefix(['"', '\'']).unwrap_or(key);
             (key.strip_suffix(['"', '\'']).unwrap_or(key).into(), property.id())
         });
-        DefaultProps::Props(props.collect())
+        DefaultProps::Props(props.filter(|(name, _)| *name != PROTOTYPE).collect())
     }
 
     /// `addDefaultPropsToComponent`.
@@ -1213,7 +1223,8 @@ impl<'c, 'a, 'o> Detector<'c, 'a, 'o> {
             && assignment.is(Kind::AssignmentExpression)
         {
             let name = JsValue::of(parent.property_name()).to_text();
-            let props = IndexMap::from_iter([(name, assignment.id())]);
+            let props = std::iter::once((name, assignment.id()));
+            let props = props.filter(|(name, _)| *name != PROTOTYPE).collect();
             self.add_default_props(component, DefaultProps::Props(props));
         }
     }
@@ -1464,7 +1475,7 @@ impl<'c, 'a> TypeReader<'_, 'c, 'a, '_> {
                     prop.full_name = key.clone();
                     prop.node = Some(property.id());
                     prop.is_required = is_required_prop_type(value);
-                    self.declared.insert(key.to_text(), PropType { name: key, ..prop });
+                    add_prop(self.declared, key.to_text(), PropType { name: key, ..prop });
                 }
             }
             Kind::CallExpression => match value.type_arguments() {
@@ -1488,7 +1499,7 @@ impl<'c, 'a> TypeReader<'_, 'c, 'a, '_> {
                 is_required,
                 shape: None,
             };
-            self.declared.insert(key.to_text(), prop);
+            add_prop(self.declared, key.to_text(), prop);
         };
         if self.has_children {
             add(JsValue::of(Some("children")), None, false);

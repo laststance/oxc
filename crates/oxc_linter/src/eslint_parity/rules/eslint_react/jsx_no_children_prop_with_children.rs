@@ -8,7 +8,7 @@ use crate::{
     context::LintContext,
     eslint_parity::{
         source_code::is_whitespace,
-        utils::eslint_react_dom::{create_element_prop, find_attribute, is_meaningful_child},
+        utils::eslint_react_jsx::{create_element_prop, find_attribute, is_meaningful_child},
     },
     fixer::RuleFixer,
     rule::Rule,
@@ -56,7 +56,7 @@ impl Rule for JsxNoChildrenPropWithChildren {
     fn run<'a>(&self, node: &AstNode<'a>, ctx: &LintContext<'a>) {
         match node.kind() {
             AstKind::CallExpression(call) => {
-                if let Some(span) = create_element_prop(ctx, call, "children")
+                if let Some(span) = create_element_prop(call, "children", ctx)
                     && call.arguments.len() > 2
                 {
                     ctx.diagnostic(message().with_label(span));

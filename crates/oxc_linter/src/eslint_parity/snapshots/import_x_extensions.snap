@@ -1,0 +1,352 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+1:21-1:31 Unexpected use of file extension "js" for "./foo.js"
+1:19-1:38 Unexpected use of file extension "js" for "@name/pkg/test.js"
+1:24-1:31 Missing file extension "js" for "./bar"
+1:56-1:63 Missing file extension "js" for "./bar"
+1:88-1:95 Missing file extension "js" for "./bar"
+1:225-1:239 Missing file extension "ts" for "./typescript"
+4:42-4:63 Missing file extension for "rootverse+debug:src", but it cannot be determined automatically. Add the extension manually or configure an import resolver.
+5:39-5:66 Missing file extension for "rootverse+bfe:src/symbols", but it cannot be determined automatically. Add the extension manually or configure an import resolver.
+1:23-1:26 Missing file extension for ".", but it cannot be determined automatically. Add the extension manually or configure an import resolver.
+1:17-1:44 Missing file extension "js" for "./test-module/index?query"
+1:17-1:32 Missing file extension "js" for "./?query#hash"
+1:29-1:51 Missing file extension for "./typescript-declare", but it cannot be determined automatically. Add the extension manually or configure an import resolver.
+1:38-1:48 Unexpected use of file extension "js" for "./bar.js"
+1:180-1:194 Unexpected use of file extension "js" for "./bar.js?x#y"
+1:239-1:255 Unexpected use of file extension "js" for "./not-there.js"
+1:420-1:443 Unexpected use of file extension "js" for "./importType/index.js"
+1:500-1:508 Unexpected use of file extension "js" for "a/b.js"
+1:570-1:581 Unexpected use of file extension "js" for "@a/b/c.js"
+1:646-1:656 Unexpected use of file extension "js" for "./bar.js"
+1:700-1:710 Unexpected use of file extension "js" for "./bar.js"
+1:19-1:22 Missing file extension "js" for "."
+2:20-2:24 Missing file extension for "..", but it cannot be determined automatically. Add the extension manually or configure an import resolver.
+1:15-1:22 Missing file extension "js" for "./bar"
+1:92-1:109 Missing file extension "js" for "./file.with.dot"
+1:155-1:164 Missing file extension "js" for "./bar?x"
+1:210-1:223 Missing file extension for "./not-there", but it cannot be determined automatically. Add the extension manually or configure an import resolver.
+1:271-1:274 Missing file extension "js" for "."
+1:290-1:294 Missing file extension for "..", but it cannot be determined automatically. Add the extension manually or configure an import resolver.
+1:310-1:314 Missing file extension "js" for "./"
+1:330-1:338 Missing file extension for "./bar.", but it cannot be determined automatically. Add the extension manually or configure an import resolver.
+1:354-1:368 Missing file extension "js" for "./importType"
+1:384-1:404 Missing file extension "js" for "./importType/index"
+1:479-1:484 Missing file extension for "a/b", but it cannot be determined automatically. Add the extension manually or configure an import resolver.
+1:546-1:554 Missing file extension for "@a/b/c", but it cannot be determined automatically. Add the extension manually or configure an import resolver.
+1:629-1:636 Missing file extension "js" for "./bar"
+1:677-1:684 Missing file extension "js" for "./bar"
+1:21-1:28 Missing file extension for "./foo", but it cannot be determined automatically. Add the extension manually or configure an import resolver.
+1:17-1:27 Unexpected use of file extension "js" for "./bar.js"
+1:92-1:109 Missing file extension "js" for "./file.with.dot"
+1:210-1:223 Missing file extension for "./not-there", but it cannot be determined automatically. Add the extension manually or configure an import resolver.
+1:271-1:274 Missing file extension "js" for "."
+1:290-1:294 Missing file extension for "..", but it cannot be determined automatically. Add the extension manually or configure an import resolver.
+1:310-1:314 Missing file extension "js" for "./"
+1:354-1:368 Missing file extension "js" for "./importType"
+1:384-1:404 Missing file extension "js" for "./importType/index"
+1:524-1:530 Missing file extension for "@a/b", but it cannot be determined automatically. Add the extension manually or configure an import resolver.
+1:546-1:554 Missing file extension for "@a/b/c", but it cannot be determined automatically. Add the extension manually or configure an import resolver.
+1:17-1:40 Unexpected use of file extension "js" for "./index.js?query#hash"
+1:17-1:31 Missing file extension for "./unresolved", but it cannot be determined automatically. Add the extension manually or configure an import resolver.
+2:25-2:47 Missing file extension for "@/ImNotAScopedModule", but it cannot be determined automatically. Add the extension manually or configure an import resolver.
+3:27-3:44 Missing file extension for "@/configs/chart", but it cannot be determined automatically. Add the extension manually or configure an import resolver.
+1:38-1:48 Unexpected use of file extension "js" for "./bar.js"
+1:180-1:194 Unexpected use of file extension "js" for "./bar.js?x#y"
+1:239-1:255 Unexpected use of file extension "js" for "./not-there.js"
+1:420-1:443 Unexpected use of file extension "js" for "./importType/index.js"
+1:500-1:508 Unexpected use of file extension "js" for "a/b.js"
+1:570-1:581 Unexpected use of file extension "js" for "@a/b/c.js"
+1:646-1:656 Unexpected use of file extension "js" for "./bar.js"
+1:700-1:710 Unexpected use of file extension "js" for "./bar.js"
+1:21-1:28 Missing file extension for "./foo", but it cannot be determined automatically. Add the extension manually or configure an import resolver.
+1:17-1:39 Missing file extension "js" for "./typescript-default"
+1:38-1:48 Unexpected use of file extension "js" for "./bar.js"
+1:180-1:194 Unexpected use of file extension "js" for "./bar.js?x#y"
+1:210-1:223 Missing file extension for "./not-there", but it cannot be determined automatically. Add the extension manually or configure an import resolver.
+1:239-1:255 Unexpected use of file extension "js" for "./not-there.js"
+1:290-1:294 Missing file extension for "..", but it cannot be determined automatically. Add the extension manually or configure an import resolver.
+1:330-1:338 Missing file extension for "./bar.", but it cannot be determined automatically. Add the extension manually or configure an import resolver.
+1:420-1:443 Unexpected use of file extension "js" for "./importType/index.js"
+1:500-1:508 Unexpected use of file extension "js" for "a/b.js"
+1:570-1:581 Unexpected use of file extension "js" for "@a/b/c.js"
+1:646-1:656 Unexpected use of file extension "js" for "./bar.js"
+1:700-1:710 Unexpected use of file extension "js" for "./bar.js"
+1:24-1:39 Missing file extension for "#utils/helper", but it cannot be determined automatically. Add the extension manually or configure an import resolver.
+1:15-1:22 Missing file extension "js" for "./bar"
+1:92-1:109 Missing file extension "js" for "./file.with.dot"
+1:155-1:164 Missing file extension "js" for "./bar?x"
+1:271-1:274 Missing file extension "js" for "."
+1:310-1:314 Missing file extension "js" for "./"
+1:354-1:368 Missing file extension "js" for "./importType"
+1:384-1:404 Missing file extension "js" for "./importType/index"
+1:629-1:636 Missing file extension "js" for "./bar"
+1:677-1:684 Missing file extension "js" for "./bar"
+1:15-1:46 Unexpected use of file extension "js" for "./index-conflict/dir/index.js"
+1:29-1:51 Missing file extension for "./typescript-declare", but it cannot be determined automatically. Add the extension manually or configure an import resolver.
+1:111-1:133 Missing file extension for "./typescript-declare", but it cannot be determined automatically. Add the extension manually or configure an import resolver.
+1:225-1:239 Missing file extension for "./typescript", but it cannot be determined automatically. Add the extension manually or configure an import resolver.
+1:288-1:330 Missing file extension for "./typescript-export-as-default-namespace", but it cannot be determined automatically. Add the extension manually or configure an import resolver.
+1:8-1:22 Unexpected use of file extension "coffee" for "./bar.coffee"
+1:192-1:209 Unexpected use of file extension "js" for "./typescript.js"
+1:19-1:53 Missing file extension for "./extensions-inference/ambiguous", but it cannot be determined automatically. Add the extension manually or configure an import resolver.
+1:111-1:133 Missing file extension for "./typescript-declare", but it cannot be determined automatically. Add the extension manually or configure an import resolver.
+1:192-1:209 Unexpected use of file extension "js" for "./typescript.js"
+1:225-1:239 Missing file extension for "./typescript", but it cannot be determined automatically. Add the extension manually or configure an import resolver.
+1:288-1:330 Missing file extension for "./typescript-export-as-default-namespace", but it cannot be determined automatically. Add the extension manually or configure an import resolver.
+1:42-1:49 Missing file extension "js" for "./bar"
+1:17-1:38 Missing file extension "js" for "./test-module/index"
+1:25-1:32 Missing file extension for "./foo", but it cannot be determined automatically. Add the extension manually or configure an import resolver.
+1:111-1:133 Missing file extension for "./typescript-declare", but it cannot be determined automatically. Add the extension manually or configure an import resolver.
+1:192-1:209 Unexpected use of file extension "js" for "./typescript.js"
+1:225-1:239 Missing file extension for "./typescript", but it cannot be determined automatically. Add the extension manually or configure an import resolver.
+1:288-1:330 Missing file extension for "./typescript-export-as-default-namespace", but it cannot be determined automatically. Add the extension manually or configure an import resolver.
+1:18-1:49 Missing file extension "svg" for "./extensions-inference/unique"
+1:31-1:56 Unexpected use of file extension "js" for "./typescript-default.js"
+1:17-1:32 Missing file extension "js" for "./test-module"
+1:17-1:42 Missing file extension "js" for "./directory-index/index"
+1:19-1:53 Missing file extension for "./extensions-inference/ambiguous", but it cannot be determined automatically. Add the extension manually or configure an import resolver.
+1:30-1:48 Missing file extension for "./foo?a=True.ext", but it cannot be determined automatically. Add the extension manually or configure an import resolver.
+1:20-1:42 Missing file extension for "./typescript-declare", but it cannot be determined automatically. Add the extension manually or configure an import resolver.
+1:17-1:27 Unexpected use of file extension "js" for "./bar.js"
+1:15-1:25 Unexpected use of file extension "js" for "./foo.js"
+1:111-1:133 Missing file extension for "./typescript-declare", but it cannot be determined automatically. Add the extension manually or configure an import resolver.
+1:225-1:239 Missing file extension for "./typescript", but it cannot be determined automatically. Add the extension manually or configure an import resolver.
+1:288-1:330 Missing file extension for "./typescript-export-as-default-namespace", but it cannot be determined automatically. Add the extension manually or configure an import resolver.
+1:192-1:209 Unexpected use of file extension "js" for "./typescript.js"
+1:17-1:42 Missing file extension "js" for "./directory-index/index"
+1:111-1:133 Missing file extension for "./typescript-declare", but it cannot be determined automatically. Add the extension manually or configure an import resolver.
+1:225-1:239 Missing file extension for "./typescript", but it cannot be determined automatically. Add the extension manually or configure an import resolver.
+1:288-1:330 Missing file extension for "./typescript-export-as-default-namespace", but it cannot be determined automatically. Add the extension manually or configure an import resolver.
+1:19-1:29 Unexpected use of file extension "js" for "./bar.js"
+1:111-1:133 Missing file extension for "./typescript-declare", but it cannot be determined automatically. Add the extension manually or configure an import resolver.
+1:225-1:239 Missing file extension for "./typescript", but it cannot be determined automatically. Add the extension manually or configure an import resolver.
+1:288-1:330 Missing file extension for "./typescript-export-as-default-namespace", but it cannot be determined automatically. Add the extension manually or configure an import resolver.
+1:15-1:22 Missing file extension "js" for "./bar"
+1:92-1:109 Missing file extension "js" for "./file.with.dot"
+1:155-1:164 Missing file extension "js" for "./bar?x"
+1:210-1:223 Missing file extension for "./not-there", but it cannot be determined automatically. Add the extension manually or configure an import resolver.
+1:271-1:274 Missing file extension "js" for "."
+1:290-1:294 Missing file extension for "..", but it cannot be determined automatically. Add the extension manually or configure an import resolver.
+1:310-1:314 Missing file extension "js" for "./"
+1:330-1:338 Missing file extension for "./bar.", but it cannot be determined automatically. Add the extension manually or configure an import resolver.
+1:354-1:368 Missing file extension "js" for "./importType"
+1:384-1:404 Missing file extension "js" for "./importType/index"
+1:479-1:484 Missing file extension for "a/b", but it cannot be determined automatically. Add the extension manually or configure an import resolver.
+1:629-1:636 Missing file extension "js" for "./bar"
+1:677-1:684 Missing file extension "js" for "./bar"
+1:17-1:28 Missing file extension "js" for "@/renamed"
+1:24-1:31 Missing file extension "js" for "./bar"
+1:56-1:63 Missing file extension "js" for "./bar"
+1:88-1:95 Missing file extension "js" for "./bar"
+1:111-1:133 Missing file extension for "./typescript-declare", but it cannot be determined automatically. Add the extension manually or configure an import resolver.
+1:225-1:239 Missing file extension for "./typescript", but it cannot be determined automatically. Add the extension manually or configure an import resolver.
+1:288-1:330 Missing file extension for "./typescript-export-as-default-namespace", but it cannot be determined automatically. Add the extension manually or configure an import resolver.
+1:17-1:50 Missing file extension "ts" for "./extensions-inference/conflict"
+1:19-1:37 Missing file extension for "non-package/test", but it cannot be determined automatically. Add the extension manually or configure an import resolver.
+1:19-1:49 Missing file extension "js" for "./extensions-inference/alias"
+1:15-1:27 Unexpected use of file extension "js" for "a/index.js"
+3:23-3:57 Unexpected use of file extension "js" for "@test-scope/some-module/index.js"
+1:17-1:34 Missing file extension "js" for "./file.with.dot"
+1:38-1:48 Unexpected use of file extension "js" for "./bar.js"
+1:180-1:194 Unexpected use of file extension "js" for "./bar.js?x#y"
+1:239-1:255 Unexpected use of file extension "js" for "./not-there.js"
+1:420-1:443 Unexpected use of file extension "js" for "./importType/index.js"
+1:500-1:508 Unexpected use of file extension "js" for "a/b.js"
+1:570-1:581 Unexpected use of file extension "js" for "@a/b/c.js"
+1:646-1:656 Unexpected use of file extension "js" for "./bar.js"
+1:700-1:710 Unexpected use of file extension "js" for "./bar.js"
+1:15-1:46 Unexpected use of file extension "js" for "./index-conflict/dir/index.js"
+1:17-1:28 Missing file extension "js" for "@/renamed"
+1:15-1:25 Unexpected use of file extension "js" for "./foo.js"
+1:24-1:39 Missing file extension for "#utils/helper", but it cannot be determined automatically. Add the extension manually or configure an import resolver.
+4:31-4:48 Unexpected use of file extension "jsx" for "./Component.jsx"
+4:31-4:44 Missing file extension for "./Component", but it cannot be determined automatically. Add the extension manually or configure an import resolver.
+7:27-7:44 Missing file extension for "@/configs/chart", but it cannot be determined automatically. Add the extension manually or configure an import resolver.
+1:18-1:53 Missing file extension "svg" for "./extensions-inference/unique?raw"
+1:17-1:40 Unexpected use of file extension "js" for "./index.js?query#hash"
+1:17-1:32 Missing file extension "js" for "./test-module"
+1:15-1:25 Unexpected use of file extension "js" for "./foo.js"
+1:18-1:24 Missing file extension for "path", but it cannot be determined automatically. Add the extension manually or configure an import resolver.
+1:15-1:22 Missing file extension "js" for "./bar"
+1:92-1:109 Missing file extension "js" for "./file.with.dot"
+1:155-1:164 Missing file extension "js" for "./bar?x"
+1:210-1:223 Missing file extension for "./not-there", but it cannot be determined automatically. Add the extension manually or configure an import resolver.
+1:271-1:274 Missing file extension "js" for "."
+1:290-1:294 Missing file extension for "..", but it cannot be determined automatically. Add the extension manually or configure an import resolver.
+1:310-1:314 Missing file extension "js" for "./"
+1:330-1:338 Missing file extension for "./bar.", but it cannot be determined automatically. Add the extension manually or configure an import resolver.
+1:354-1:368 Missing file extension "js" for "./importType"
+1:384-1:404 Missing file extension "js" for "./importType/index"
+1:479-1:484 Missing file extension for "a/b", but it cannot be determined automatically. Add the extension manually or configure an import resolver.
+1:546-1:554 Missing file extension for "@a/b/c", but it cannot be determined automatically. Add the extension manually or configure an import resolver.
+1:629-1:636 Missing file extension "js" for "./bar"
+1:677-1:684 Missing file extension "js" for "./bar"
+1:19-1:49 Missing file extension "d.ts" for "./extensions-inference/types"
+1:17-1:34 Missing file extension "js" for "exports-map/sub"
+2:22-2:44 Missing file extension "ts" for "exports-map/conflict"
+1:25-1:35 Unexpected use of file extension "js" for "./foo.js"
+1:38-1:48 Unexpected use of file extension "js" for "./bar.js"
+1:180-1:194 Unexpected use of file extension "js" for "./bar.js?x#y"
+1:239-1:255 Unexpected use of file extension "js" for "./not-there.js"
+1:420-1:443 Unexpected use of file extension "js" for "./importType/index.js"
+1:500-1:508 Unexpected use of file extension "js" for "a/b.js"
+1:570-1:581 Unexpected use of file extension "js" for "@a/b/c.js"
+1:646-1:656 Unexpected use of file extension "js" for "./bar.js"
+1:700-1:710 Unexpected use of file extension "js" for "./bar.js"
+1:15-1:22 Missing file extension "js" for "./bar"
+1:92-1:109 Missing file extension "js" for "./file.with.dot"
+1:155-1:164 Missing file extension "js" for "./bar?x"
+1:210-1:223 Missing file extension for "./not-there", but it cannot be determined automatically. Add the extension manually or configure an import resolver.
+1:271-1:274 Missing file extension "js" for "."
+1:290-1:294 Missing file extension for "..", but it cannot be determined automatically. Add the extension manually or configure an import resolver.
+1:310-1:314 Missing file extension "js" for "./"
+1:330-1:338 Missing file extension for "./bar.", but it cannot be determined automatically. Add the extension manually or configure an import resolver.
+1:354-1:368 Missing file extension "js" for "./importType"
+1:384-1:404 Missing file extension "js" for "./importType/index"
+1:629-1:636 Missing file extension "js" for "./bar"
+1:677-1:684 Missing file extension "js" for "./bar"
+1:19-1:29 Unexpected use of file extension "js" for "./bar.js"
+1:17-1:44 Missing file extension "js" for "./test-module/index?query"
+1:27-1:44 Unexpected use of file extension "js" for "./foo.js?a=True"
+1:21-1:31 Unexpected use of file extension "js" for "./foo.js"
+1:15-1:22 Missing file extension "js" for "./bar"
+1:92-1:109 Missing file extension "js" for "./file.with.dot"
+1:155-1:164 Missing file extension "js" for "./bar?x"
+1:271-1:274 Missing file extension "js" for "."
+1:310-1:314 Missing file extension "js" for "./"
+1:354-1:368 Missing file extension "js" for "./importType"
+1:384-1:404 Missing file extension "js" for "./importType/index"
+1:629-1:636 Missing file extension "js" for "./bar"
+1:677-1:684 Missing file extension "js" for "./bar"
+1:17-1:34 Missing file extension "js" for "exports-map/sub"
+2:22-2:44 Missing file extension "ts" for "exports-map/conflict"
+1:21-1:42 Missing file extension "js" for "./dist-import/index"
+1:15-1:22 Missing file extension "js" for "./bar"
+1:92-1:109 Missing file extension "js" for "./file.with.dot"
+1:155-1:164 Missing file extension "js" for "./bar?x"
+1:210-1:223 Missing file extension for "./not-there", but it cannot be determined automatically. Add the extension manually or configure an import resolver.
+1:271-1:274 Missing file extension "js" for "."
+1:290-1:294 Missing file extension for "..", but it cannot be determined automatically. Add the extension manually or configure an import resolver.
+1:310-1:314 Missing file extension "js" for "./"
+1:330-1:338 Missing file extension for "./bar.", but it cannot be determined automatically. Add the extension manually or configure an import resolver.
+1:354-1:368 Missing file extension "js" for "./importType"
+1:384-1:404 Missing file extension "js" for "./importType/index"
+1:479-1:484 Missing file extension for "a/b", but it cannot be determined automatically. Add the extension manually or configure an import resolver.
+1:546-1:554 Missing file extension for "@a/b/c", but it cannot be determined automatically. Add the extension manually or configure an import resolver.
+1:629-1:636 Missing file extension "js" for "./bar"
+1:677-1:684 Missing file extension "js" for "./bar"
+1:17-1:32 Missing file extension "js" for "./?query#hash"
+1:15-1:22 Missing file extension "js" for "./bar"
+1:92-1:109 Missing file extension "js" for "./file.with.dot"
+1:155-1:164 Missing file extension "js" for "./bar?x"
+1:271-1:274 Missing file extension "js" for "."
+1:310-1:314 Missing file extension "js" for "./"
+1:354-1:368 Missing file extension "js" for "./importType"
+1:384-1:404 Missing file extension "js" for "./importType/index"
+1:629-1:636 Missing file extension "js" for "./bar"
+1:677-1:684 Missing file extension "js" for "./bar"
+1:15-1:22 Missing file extension "js" for "./bar"
+1:92-1:109 Missing file extension "js" for "./file.with.dot"
+1:155-1:164 Missing file extension "js" for "./bar?x"
+1:210-1:223 Missing file extension for "./not-there", but it cannot be determined automatically. Add the extension manually or configure an import resolver.
+1:271-1:274 Missing file extension "js" for "."
+1:290-1:294 Missing file extension for "..", but it cannot be determined automatically. Add the extension manually or configure an import resolver.
+1:310-1:314 Missing file extension "js" for "./"
+1:330-1:338 Missing file extension for "./bar.", but it cannot be determined automatically. Add the extension manually or configure an import resolver.
+1:354-1:368 Missing file extension "js" for "./importType"
+1:384-1:404 Missing file extension "js" for "./importType/index"
+1:479-1:484 Missing file extension for "a/b", but it cannot be determined automatically. Add the extension manually or configure an import resolver.
+1:546-1:554 Missing file extension for "@a/b/c", but it cannot be determined automatically. Add the extension manually or configure an import resolver.
+1:629-1:636 Missing file extension "js" for "./bar"
+1:677-1:684 Missing file extension "js" for "./bar"
+1:15-1:37 Missing file extension for "./typescript-declare", but it cannot be determined automatically. Add the extension manually or configure an import resolver.
+1:15-1:22 Missing file extension for "./foo", but it cannot be determined automatically. Add the extension manually or configure an import resolver.
+1:15-1:22 Missing file extension "js" for "./bar"
+1:92-1:109 Missing file extension "js" for "./file.with.dot"
+1:155-1:164 Missing file extension "js" for "./bar?x"
+1:210-1:223 Missing file extension for "./not-there", but it cannot be determined automatically. Add the extension manually or configure an import resolver.
+1:271-1:274 Missing file extension "js" for "."
+1:290-1:294 Missing file extension for "..", but it cannot be determined automatically. Add the extension manually or configure an import resolver.
+1:310-1:314 Missing file extension "js" for "./"
+1:330-1:338 Missing file extension for "./bar.", but it cannot be determined automatically. Add the extension manually or configure an import resolver.
+1:354-1:368 Missing file extension "js" for "./importType"
+1:384-1:404 Missing file extension "js" for "./importType/index"
+1:479-1:484 Missing file extension for "a/b", but it cannot be determined automatically. Add the extension manually or configure an import resolver.
+1:546-1:554 Missing file extension for "@a/b/c", but it cannot be determined automatically. Add the extension manually or configure an import resolver.
+1:629-1:636 Missing file extension "js" for "./bar"
+1:677-1:684 Missing file extension "js" for "./bar"
+1:15-1:25 Unexpected use of file extension "js" for "./foo.js"
+1:29-1:51 Missing file extension for "./typescript-declare", but it cannot be determined automatically. Add the extension manually or configure an import resolver.
+4:31-4:44 Missing file extension for "./Component", but it cannot be determined automatically. Add the extension manually or configure an import resolver.
+7:27-7:44 Missing file extension for "@/configs/chart", but it cannot be determined automatically. Add the extension manually or configure an import resolver.
+1:18-1:49 Missing file extension "svg" for "./extensions-inference/unique"
+1:19-1:35 Unexpected use of file extension "js" for "./fake-file.js"
+1:111-1:133 Missing file extension for "./typescript-declare", but it cannot be determined automatically. Add the extension manually or configure an import resolver.
+1:225-1:239 Missing file extension for "./typescript", but it cannot be determined automatically. Add the extension manually or configure an import resolver.
+1:288-1:330 Missing file extension for "./typescript-export-as-default-namespace", but it cannot be determined automatically. Add the extension manually or configure an import resolver.
+1:192-1:209 Unexpected use of file extension "js" for "./typescript.js"
+1:23-1:34 Unexpected use of file extension "jsx" for "./bar.jsx"
+1:38-1:48 Unexpected use of file extension "js" for "./bar.js"
+1:180-1:194 Unexpected use of file extension "js" for "./bar.js?x#y"
+1:210-1:223 Missing file extension for "./not-there", but it cannot be determined automatically. Add the extension manually or configure an import resolver.
+1:239-1:255 Unexpected use of file extension "js" for "./not-there.js"
+1:290-1:294 Missing file extension for "..", but it cannot be determined automatically. Add the extension manually or configure an import resolver.
+1:330-1:338 Missing file extension for "./bar.", but it cannot be determined automatically. Add the extension manually or configure an import resolver.
+1:420-1:443 Unexpected use of file extension "js" for "./importType/index.js"
+1:479-1:484 Missing file extension for "a/b", but it cannot be determined automatically. Add the extension manually or configure an import resolver.
+1:500-1:508 Unexpected use of file extension "js" for "a/b.js"
+1:546-1:554 Missing file extension for "@a/b/c", but it cannot be determined automatically. Add the extension manually or configure an import resolver.
+1:570-1:581 Unexpected use of file extension "js" for "@a/b/c.js"
+1:646-1:656 Unexpected use of file extension "js" for "./bar.js"
+1:700-1:710 Unexpected use of file extension "js" for "./bar.js"
+1:21-1:55 Missing file extension "mjs" for "./extensions-inference/mts/index"
+1:19-1:35 Missing file extension for "@name/pkg/test", but it cannot be determined automatically. Add the extension manually or configure an import resolver.
+1:23-1:27 Missing file extension for "..", but it cannot be determined automatically. Add the extension manually or configure an import resolver.
+1:17-1:27 Unexpected use of file extension "js" for "./foo.js"
+1:21-1:42 Missing file extension "js" for "./dist-import/index"
+1:17-1:50 Missing file extension "ts" for "./extensions-inference/conflict"
+1:192-1:209 Unexpected use of file extension "js" for "./typescript.js"
+1:17-1:39 Missing file extension for "./typescript-default", but it cannot be determined automatically. Add the extension manually or configure an import resolver.
+1:15-1:25 Unexpected use of file extension "js" for "./foo.js"
+1:17-1:42 Unexpected use of file extension "js" for "@/ImNotAScopedModule.js"
+1:111-1:133 Missing file extension for "./typescript-declare", but it cannot be determined automatically. Add the extension manually or configure an import resolver.
+1:225-1:239 Missing file extension for "./typescript", but it cannot be determined automatically. Add the extension manually or configure an import resolver.
+1:288-1:330 Missing file extension for "./typescript-export-as-default-namespace", but it cannot be determined automatically. Add the extension manually or configure an import resolver.
+1:24-1:46 Missing file extension for "./typescript-declare", but it cannot be determined automatically. Add the extension manually or configure an import resolver.
+1:19-1:47 Missing file extension "js" for "package-self-reference/sub"
+1:17-1:38 Missing file extension "js" for "./test-module/index"
+1:111-1:133 Missing file extension for "./typescript-declare", but it cannot be determined automatically. Add the extension manually or configure an import resolver.
+1:225-1:239 Missing file extension for "./typescript", but it cannot be determined automatically. Add the extension manually or configure an import resolver.
+1:288-1:330 Missing file extension for "./typescript-export-as-default-namespace", but it cannot be determined automatically. Add the extension manually or configure an import resolver.
+1:111-1:133 Missing file extension for "./typescript-declare", but it cannot be determined automatically. Add the extension manually or configure an import resolver.
+1:225-1:239 Missing file extension for "./typescript", but it cannot be determined automatically. Add the extension manually or configure an import resolver.
+1:288-1:330 Missing file extension for "./typescript-export-as-default-namespace", but it cannot be determined automatically. Add the extension manually or configure an import resolver.
+1:15-1:22 Missing file extension "js" for "./bar"
+1:92-1:109 Missing file extension "js" for "./file.with.dot"
+1:155-1:164 Missing file extension "js" for "./bar?x"
+1:210-1:223 Missing file extension for "./not-there", but it cannot be determined automatically. Add the extension manually or configure an import resolver.
+1:271-1:274 Missing file extension "js" for "."
+1:290-1:294 Missing file extension for "..", but it cannot be determined automatically. Add the extension manually or configure an import resolver.
+1:310-1:314 Missing file extension "js" for "./"
+1:330-1:338 Missing file extension for "./bar.", but it cannot be determined automatically. Add the extension manually or configure an import resolver.
+1:354-1:368 Missing file extension "js" for "./importType"
+1:384-1:404 Missing file extension "js" for "./importType/index"
+1:629-1:636 Missing file extension "js" for "./bar"
+1:677-1:684 Missing file extension "js" for "./bar"
+1:15-1:22 Missing file extension "js" for "./bar"
+1:92-1:109 Missing file extension "js" for "./file.with.dot"
+1:155-1:164 Missing file extension "js" for "./bar?x"
+1:271-1:274 Missing file extension "js" for "."
+1:310-1:314 Missing file extension "js" for "./"
+1:354-1:368 Missing file extension "js" for "./importType"
+1:384-1:404 Missing file extension "js" for "./importType/index"
+1:629-1:636 Missing file extension "js" for "./bar"
+1:677-1:684 Missing file extension "js" for "./bar"
+1:15-1:27 Unexpected use of file extension "js" for "a/index.js"
+2:27-2:38 Missing file extension "json" for "./package"
+2:25-2:35 Unexpected use of file extension "js" for "./foo.js"
+4:31-4:48 Unexpected use of file extension "jsx" for "./Component.jsx"
+1:21-1:42 Missing file extension for "./dist-import/index", but it cannot be determined automatically. Add the extension manually or configure an import resolver.
+1:42-1:49 Missing file extension "js" for "./bar"

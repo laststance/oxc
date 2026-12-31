@@ -9,7 +9,7 @@ use oxc_ast::{
 };
 use oxc_diagnostics::OxcDiagnostic;
 use oxc_macros::declare_oxc_lint;
-use oxc_parser::Kind;
+use oxc_parser::{Kind, Token};
 use oxc_span::Span;
 
 use crate::{
@@ -102,7 +102,7 @@ fn check_object<'a>(declarator: &VariableDeclarator<'a>, ctx: &LintContext<'a>) 
         .source_code()
         .token_after(property.span.end)
         .filter(|token| token.kind() == Kind::Comma)
-        .map_or(property.span.end, |token| token.end());
+        .map_or(property.span.end, Token::end);
     let removed = Span::new(property.span.start, end);
     ctx.diagnostic_with_suggestion(
         OxcDiagnostic::warn(MESSAGE).with_label(property.span),

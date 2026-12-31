@@ -1,0 +1,17 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+3:7-3:10 Unexpected class with only a constructor.
+2:16-2:19 Unexpected class with only static properties.
+2:7-2:10 Unexpected class with only a constructor.
+3:7-3:10 Unexpected empty class.
+2:16-2:19 Unexpected class with only static properties.
+2:16-4:2 Unexpected class with only static properties.
+2:14-2:20 Unexpected class with only static properties.
+2:16-2:19 Unexpected class with only a constructor.
+2:14-2:17 Unexpected class with only static properties.
+8:11-8:22 Unexpected empty class.
+1:7-1:10 Unexpected empty class.
+2:16-2:19 Unexpected empty class.
+5:11-5:14 Unexpected class with only static properties.
+2:7-2:10 Unexpected class with only static properties.
