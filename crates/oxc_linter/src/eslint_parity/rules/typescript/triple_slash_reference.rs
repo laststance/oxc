@@ -10,7 +10,7 @@ use oxc_span::Span;
 
 use crate::{
     context::LintContext,
-    eslint_parity::source_code::is_whitespace,
+    eslint_parity::{source_code::is_whitespace, utils::js_text::js_text},
     rule::{DefaultRuleConfig, Rule},
 };
 
@@ -124,7 +124,7 @@ impl Rule for TripleSlashReference {
                 },
                 _ => continue,
             };
-            let source = source.value.display().to_string();
+            let source = js_text(source.value).into_owned();
             for (name, comment) in &prefer_import {
                 if *name == source {
                     report(ctx, name, *comment);

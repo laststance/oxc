@@ -34,7 +34,8 @@ use crate::{
             },
             import_edits::Edits,
             import_file::ImportContext,
-            import_module::{Reader, parse, read_text},
+            import_module::{parse, read_text},
+            js_text::{js_text, js_text_in},
         },
     },
     rule::{DefaultRuleConfig, Rule},
@@ -95,6 +96,7 @@ declare_oxc_lint!(
 struct Request<'a> {
     span: Span,
     source: &'a StringLiteral<'a>,
+    path: &'a str,
     attributes: Option<&'a WithClause<'a>>,
     syntax: Syntax<'a>,
 }
@@ -106,13 +108,9 @@ enum Syntax<'a> {
 }
 
 impl<'a> Request<'a> {
-    fn path(&self) -> &'a str {
-        self.source.value.as_str().unwrap_or_default()
-    }
-
     /// The path without `?` and the text after it.
     fn path_without_query(&self) -> &'a str {
-        without_query(self.path())
+        without_query(self.path)
     }
 
     fn import(&self) -> Option<&'a ImportDeclaration<'a>> {
@@ -191,12 +189,12 @@ impl Rule for NoDuplicates {
         let mut places: IndexMap<(Place, RequestKind), Modules, FxBuildHasher> =
             IndexMap::default();
         for node in ctx.nodes().iter() {
-            let Some((request, kind)) = self.read(node.kind()) else { continue };
+            let Some((request, kind)) = self.read(node.kind(), ctx) else { continue };
             let place = Place {
                 parent: ctx.nodes().parent_id(node.id()),
                 attributes: sorted_attributes(request.attributes),
             };
-            let module = module_key(request.path(), self.0.consider_query_string, &imports);
+            let module = module_key(request.path, self.0.consider_query_string, &imports);
             let modules = places.entry((place, kind)).or_default();
             modules.entry(module).or_default().push(request);
         }
@@ -220,12 +218,17 @@ impl Rule for NoDuplicates {
 }
 
 impl NoDuplicates {
-    fn read<'a>(&self, kind: AstKind<'a>) -> Option<(Request<'a>, RequestKind)> {
+    fn read<'a>(
+        &self,
+        kind: AstKind<'a>,
+        ctx: &LintContext<'a>,
+    ) -> Option<(Request<'a>, RequestKind)> {
         match kind {
             AstKind::ImportDeclaration(import) => {
                 let request = Request {
                     span: import.span,
                     source: &import.source,
+                    path: js_text_in(import.source.value, ctx),
                     attributes: import.with_clause.as_deref(),
                     syntax: Syntax::Import(import),
                 };
@@ -237,6 +240,7 @@ impl NoDuplicates {
                 let request = Request {
                     span: export.span,
                     source: &export.source,
+                    path: js_text_in(export.source.value, ctx),
                     attributes: export.with_clause.as_deref(),
                     syntax: Syntax::Reexport(export),
                 };
@@ -311,8 +315,7 @@ impl NoDuplicates {
         let Some(whitelist) = &self.0.whitelist else { return false };
         requests.iter().all(|request| {
             requests.iter().all(|other| {
-                request.path() == other.path()
-                    || are_different(whitelist, request.path(), other.path())
+                request.path == other.path || are_different(whitelist, request.path, other.path)
             })
         })
     }
@@ -329,8 +332,8 @@ impl NoDuplicates {
         // The listed paths come first
         let mut paths: Vec<&str> = vec![];
         for request in &requests {
-            if !paths.contains(&request.path()) {
-                paths.push(request.path());
+            if !paths.contains(&request.path) {
+                paths.push(request.path);
             }
         }
         paths.sort_by(|a, b| rank(a).cmp(&rank(b)).then_with(|| locale_compare(a, b, "en")));
@@ -347,7 +350,7 @@ impl NoDuplicates {
         // A fix keeps the path that the whitelist names
         let listed_first = |mut requests: Vec<Request<'a>>, path: &str| {
             if rank(path) != usize::MAX {
-                requests.sort_by_key(|request| Reverse(request.path() == path));
+                requests.sort_by_key(|request| Reverse(request.path == path));
             }
             requests
         };
@@ -356,7 +359,7 @@ impl NoDuplicates {
             return vec![Group { module, requests }];
         }
         let groups = members.into_iter().map(|paths| {
-            let own = requests.iter().filter(|request| paths.contains(&request.path()));
+            let own = requests.iter().filter(|request| paths.contains(&request.path));
             Group {
                 module: paths[0].to_string(),
                 requests: listed_first(own.copied().collect(), paths[0]),
@@ -393,9 +396,9 @@ impl NoDuplicates {
     fn report(&self, group: &Group, ctx: &LintContext) {
         let requests = &group.requests;
         let [first, ..] = requests.as_slice() else { return };
-        let query = |request: &Request| request.path().len() - request.path_without_query().len();
+        let query = |request: &Request| request.path.len() - request.path_without_query().len();
         let has_same_query = requests.iter().all(|request| {
-            let (path, other) = (first.path(), request.path());
+            let (path, other) = (first.path, request.path);
             path[path.len() - query(first)..] == other[other.len() - query(request)..]
         });
         for (index, request) in requests.iter().enumerate() {
@@ -432,7 +435,7 @@ impl NoDuplicates {
             && requests.iter().any(Request::is_type)
             && !requests.iter().all(Request::is_type)
         {
-            let has_two_paths = requests.iter().any(|request| request.path() != first.path());
+            let has_two_paths = requests.iter().any(|request| request.path != first.path);
             if has_whitelist && has_two_paths {
                 return None;
             }
@@ -783,9 +786,9 @@ fn sorted_attributes(attributes: Option<&WithClause>) -> Vec<String> {
         .map(|attribute| {
             let key = match &attribute.key {
                 ImportAttributeKey::Identifier(name) => name.name.to_string(),
-                ImportAttributeKey::StringLiteral(text) => text.value.display().to_string(),
+                ImportAttributeKey::StringLiteral(text) => js_text(text.value).into_owned(),
             };
-            serde_json::json!([key, attribute.value.value.display().to_string()]).to_string()
+            serde_json::json!([key, js_text(attribute.value.value).into_owned()]).to_string()
         })
         .collect();
     attributes.sort_unstable();
@@ -814,9 +817,8 @@ fn are_different(whitelist: &[IndexSet<String, FxBuildHasher>], path: &str, othe
 /// Names in `declare module "a"` at the top of a file.
 fn declared_modules(path: &str, imports: &ImportContext) -> FxHashSet<String> {
     let Some(text) = read_text(path) else { return FxHashSet::default() };
-    let is_typescript =
-        imports.settings.is_read_as_typescript(path, imports.ctx.source_type().is_typescript());
-    let modules = parse(path, &text, Reader::parser(is_typescript), imports, |module| {
+    let reader = imports.settings.reader_of(path, imports.ctx.source_type().is_typescript());
+    let modules = parse(path, &text, reader, imports, |module| {
         let modules = module.program.body.iter().filter_map(|statement| match statement {
             Statement::TSExternalModuleDeclaration(module) => module.id.value.as_str(),
             _ => None,

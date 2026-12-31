@@ -2,6 +2,7 @@
 source: crates/oxc_linter/src/eslint_parity/tests.rs
 ---
 1:22-1:32 Unexpected require().
+2:17-2:29 Unexpected require().
 1:15-1:25 Unexpected require().
 1:7-1:19 Unexpected require().
 1:21-1:37 Unexpected require().

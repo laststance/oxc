@@ -4,7 +4,9 @@ use oxc_macros::declare_oxc_lint;
 
 use crate::{
     context::LintContext,
-    eslint_parity::utils::{import::Original, import_exported::Module, import_file::ImportContext},
+    eslint_parity::utils::{
+        import::Original, import_exported::Module, import_file::ImportContext, js_text::js_text,
+    },
     rule::Rule,
 };
 
@@ -67,7 +69,7 @@ pub fn check(ctx: &LintContext, original: Original) {
             ctx.diagnostic(
                 OxcDiagnostic::warn(format!(
                     "No default export found in imported module \"{}\".",
-                    import.source.value.display()
+                    js_text(import.source.value)
                 ))
                 .with_label(default.span),
             );

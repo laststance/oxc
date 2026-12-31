@@ -8,6 +8,7 @@ use oxc_diagnostics::OxcDiagnostic;
 use oxc_ecmascript::BoundNames;
 use oxc_macros::declare_oxc_lint;
 use oxc_span::Span;
+use oxc_str::Ident;
 
 use crate::{
     context::LintContext, eslint_parity::utils::scope_manager::DefinitionKind, rule::Rule,
@@ -19,6 +20,9 @@ pub struct NoDupeArgs;
 /// Quick check that spares most files the scope analysis.
 fn has_duplicate(function: &Function) -> bool {
     let mut names = FxHashSet::default();
+    if function.this_param.is_some() {
+        names.insert(Ident::from("this"));
+    }
     let mut duplicate = false;
     function.params.bound_names(&mut |identifier| duplicate |= !names.insert(identifier.name));
     duplicate

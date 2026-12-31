@@ -8,14 +8,14 @@ use oxc_ast::{
 };
 use oxc_diagnostics::OxcDiagnostic;
 use oxc_macros::declare_oxc_lint;
-use oxc_str::JSStr;
 
 use crate::{
     AstNode,
     context::LintContext,
-    eslint_parity::{
-        source_code::is_whitespace,
-        utils::{estree_nodes::identifier_name, node_ignore::NodeIgnore},
+    eslint_parity::utils::{
+        estree_nodes::identifier_name,
+        js_text::{js_text, js_trim},
+        node_ignore::NodeIgnore,
     },
     rule::Rule,
 };
@@ -130,11 +130,14 @@ impl Rule for NoRestrictedModules {
             return;
         };
         let name = match argument.without_parentheses() {
-            Expression::StringLiteral(literal) => literal.value.as_str(),
-            Expression::TemplateLiteral(literal) => literal.single_quasi().and_then(JSStr::as_str),
-            _ => None,
+            Expression::StringLiteral(literal) => js_text(literal.value),
+            Expression::TemplateLiteral(literal) => match literal.single_quasi() {
+                Some(text) => js_text(text),
+                None => return,
+            },
+            _ => return,
         };
-        let Some(name) = name.map(|name| name.trim_matches(is_whitespace)) else { return };
+        let name = js_trim(&name);
         if name.is_empty() {
             return;
         }

@@ -280,8 +280,12 @@ fn check_member<'a>(
     is_safe: bool,
     ctx: &LintContext<'a>,
 ) {
-    let key = &member.parameter.type_annotation.type_annotation;
-    let value = &member.type_annotation.type_annotation;
+    // The parser gives `[];` and `[key: string];` an empty type in place of the missing one
+    let (key, value) = (&member.parameter.type_annotation, &member.type_annotation);
+    if key.span.is_empty() || value.span.is_empty() {
+        return;
+    }
+    let (key, value) = (&key.type_annotation, &value.type_annotation);
     if let Some(declaration) = declaration {
         let circular = is_circular(declaration, ctx, |circle| circle.node(node.id()));
         if circular {

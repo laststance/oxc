@@ -10,7 +10,7 @@ use oxc_span::{GetSpan, Span};
 use crate::{
     AstNode,
     context::LintContext,
-    eslint_parity::utils::{ecma_regex::EcmaRegex, import::is_space},
+    eslint_parity::utils::{ecma_regex::EcmaRegex, import::is_space, js_text::js_text_in},
     rule::{DefaultRuleConfig, Rule},
 };
 
@@ -103,7 +103,7 @@ impl Rule for PreferNamespaceImport {
         else {
             return;
         };
-        let Some(source) = import.source.value.as_str() else { return };
+        let source = js_text_in(import.source.value, ctx);
         if !self.0.0.iter().any(|pattern| pattern.matches(source)) {
             return;
         }

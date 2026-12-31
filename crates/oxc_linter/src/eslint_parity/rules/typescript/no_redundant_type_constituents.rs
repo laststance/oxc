@@ -1,4 +1,4 @@
-use std::{cmp::Reverse, fmt::Write};
+use std::cmp::Reverse;
 
 use rustc_hash::{FxHashMap, FxHashSet};
 
@@ -19,7 +19,7 @@ use crate::{
     AstNode,
     context::LintContext,
     eslint_parity::utils::{
-        js_text::{from_typescript, half_of},
+        js_text::{from_typescript, json_text},
         ts_api_utils::{
             call_signatures, construct_signatures, get_property_of_type, intersection_constituents,
             is_false_literal_type, is_intrinsic_error_type, is_object_flag_set, is_object_type,
@@ -530,17 +530,9 @@ impl Check<'_, '_> {
     }
 }
 
-/// `JSON.stringify` of a text that TypeScript holds. It writes half an emoji as `\ud83d`.
+/// `JSON.stringify` of a text that TypeScript holds.
 fn json_string(text: &str) -> String {
-    let json = serde_json::Value::from(from_typescript(text).as_ref()).to_string();
-    let mut escaped = String::with_capacity(json.len());
-    for char in json.chars() {
-        match half_of(char) {
-            Some(half) => write!(escaped, "\\u{half:x}").unwrap(),
-            None => escaped.push(char),
-        }
-    }
-    escaped
+    json_text(&from_typescript(text))
 }
 
 /// The text of a type in the messages.

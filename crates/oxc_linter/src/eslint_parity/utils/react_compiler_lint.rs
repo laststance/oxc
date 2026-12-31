@@ -8,6 +8,7 @@
 use std::rc::Rc;
 
 use cow_utils::CowUtils;
+use rustc_hash::FxHashSet;
 use schemars::JsonSchema;
 use serde::Deserialize;
 use serde_json::{Map, Value};
@@ -18,11 +19,12 @@ use oxc_ast::{
     ast::{
         BindingPattern, CallExpression, ComputedMemberExpression, Declaration,
         ExportDefaultDeclarationKind, Expression, Function, PropertyKey, Statement,
-        StaticMemberExpression,
+        StaticMemberExpression, TSTypeOperatorOperator,
     },
 };
 use oxc_ast_visit::{VisitMut, walk_mut};
 use oxc_diagnostics::OxcDiagnostic;
+use oxc_ecmascript::BoundNames;
 use oxc_parser::{ParseOptions, Source};
 use oxc_react_compiler::{
     CompilationMode, CompilerTarget, DynamicGatingConfig, EnvironmentConfig, ErrorCategory,
@@ -31,6 +33,7 @@ use oxc_react_compiler::{
 };
 use oxc_semantic::{NodeId, SemanticBuilder};
 use oxc_span::{GetSpan, Span};
+use oxc_syntax::scope::ScopeFlags;
 
 use crate::{
     context::LintContext,
@@ -94,7 +97,9 @@ pub fn run(ctx: &LintContext<'_>, options: &CompilerOptions) -> Rc<[CompilerRepo
     if !program.body.iter().any(may_be_react_code) || !may_compile(ctx, options) {
         return Rc::new([]);
     }
-    let found = if ctx.nodes().contains(AstType::ParenthesizedExpression) {
+    let found = if ctx.nodes().contains(AstType::ParenthesizedExpression)
+        || ctx.nodes().contains(AstType::TSThisParameter)
+    {
         lint_text(ctx.source_text(), ctx, options)
     } else {
         let options = compiler_options(options);
@@ -163,6 +168,9 @@ pub fn lint_text(
     let mut parsed = Source::from_str(text, *ctx.source_type(), &allocator)
         .parse_with_options(ParseOptions { preserve_parens: false, ..ParseOptions::default() });
     JoinedChains.visit_program(&mut parsed.program);
+    if !is_typescript_file(ctx) {
+        NoThisParameters.visit_program(&mut parsed.program);
+    }
     // The compiler reads the nodes and scopes, and none of what else a rule can ask for
     let semantic = SemanticBuilder::new_linter()
         .with_cfg(false)
@@ -202,6 +210,18 @@ impl<'a> VisitMut<'a> for JoinedChains {
     }
 }
 
+/// Drops the parameter in `function f(this: T) {}`, as Hermes does.
+///
+/// `lint_text` runs it on its own copy of a program that the original reads as Flow.
+struct NoThisParameters;
+
+impl<'a> VisitMut<'a> for NoThisParameters {
+    fn visit_function(&mut self, function: &mut Function<'a>, flags: ScopeFlags) {
+        function.this_param = None;
+        walk_mut::walk_function(self, function, flags);
+    }
+}
+
 fn join_chain(expression: &mut Expression<'_>) {
     expression.replace_with(|expression| match expression {
         Expression::ChainExpression(chain) => chain.unbox().expression.into(),
@@ -218,6 +238,22 @@ fn is_refused(ctx: &LintContext<'_>) -> bool {
             || ctx.nodes().ancestor_kinds(node).any(is_strict)
     };
     let is_reserved = |name: &str| matches!(name, "eval" | "arguments");
+    // Hermes takes these as names in strict mode
+    let is_keyword = |name: &str| {
+        is_typescript
+            && matches!(
+                name,
+                "implements"
+                    | "interface"
+                    | "let"
+                    | "package"
+                    | "private"
+                    | "protected"
+                    | "public"
+                    | "static"
+                    | "yield"
+            )
+    };
     let has_wrong_syntax = ctx.nodes().iter().any(|node| match node.kind() {
         // Hermes knows the types of Flow, and Flow has neither of these
         AstKind::TSNonNullExpression(_) | AstKind::TSSatisfiesExpression(_) => !is_typescript,
@@ -249,6 +285,31 @@ fn is_refused(ctx: &LintContext<'_>) -> bool {
             let mut before_arrow = between.split("=>").take(1);
             !is_accepted && before_arrow.any(|text| text.contains(is_line_break))
         }
+        // Flow has none of these
+        AstKind::TSNamespaceDeclaration(_) | AstKind::TSTemplateLiteralType(_) => !is_typescript,
+        AstKind::TSTypeOperator(it) => {
+            !is_typescript && it.operator == TSTypeOperatorOperator::Readonly
+        }
+        AstKind::Class(it) => !is_typescript && it.r#abstract,
+        AstKind::PropertyDefinition(it) => !is_typescript && it.accessibility.is_some(),
+        AstKind::MethodDefinition(it) => !is_typescript && it.accessibility.is_some(),
+        AstKind::WithStatement(_) => is_typescript && is_strict_at(node.id()),
+        // `if (a) function f() {}` and `a: function f() {}`
+        AstKind::Function(it) => {
+            is_typescript
+                && it.is_declaration()
+                && matches!(
+                    ctx.nodes().parent_kind(node.id()),
+                    AstKind::IfStatement(_) | AstKind::LabeledStatement(_)
+                )
+                && is_strict_at(node.id())
+        }
+        AstKind::FormalParameters(it) => {
+            let mut names = FxHashSet::default();
+            let mut has_twice = false;
+            it.bound_names(&mut |id| has_twice |= !names.insert(id.name));
+            has_twice && is_typescript && is_strict_at(node.id())
+        }
         // `delete name` in strict mode
         AstKind::UnaryExpression(it) => {
             it.operator.is_delete()
@@ -256,10 +317,12 @@ fn is_refused(ctx: &LintContext<'_>) -> bool {
                 && is_strict_at(node.id())
         }
         // `let eval` and `eval = 1` in strict mode
-        AstKind::BindingIdentifier(id) => is_reserved(&id.name) && is_strict_at(node.id()),
+        AstKind::BindingIdentifier(id) => {
+            (is_reserved(&id.name) || is_keyword(&id.name)) && is_strict_at(node.id())
+        }
         AstKind::IdentifierReference(id) => {
-            is_reserved(&id.name)
-                && ctx.scoping().get_reference(id.reference_id()).is_write()
+            (is_reserved(&id.name) && ctx.scoping().get_reference(id.reference_id()).is_write()
+                || is_keyword(&id.name))
                 && is_strict_at(node.id())
         }
         _ => false,

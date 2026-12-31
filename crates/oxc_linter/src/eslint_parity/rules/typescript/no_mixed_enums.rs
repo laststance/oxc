@@ -16,6 +16,7 @@ use crate::{
     AstNode,
     context::LintContext,
     eslint_parity::utils::{
+        js_text::js_text,
         scope_manager::{DefinitionKind, ScopeIndex},
         ts_api_utils::is_type_flag_set,
         typescript::unparenthesized,
@@ -219,7 +220,7 @@ fn namespace_name(node: AstKind<'_>) -> Option<String> {
             }
             TSNamespaceDeclarationBody::TSModuleBlock(_) => it.id.name.to_string(),
         },
-        AstKind::TSExternalModuleDeclaration(it) => format!("\"{}\"", it.id.value.display()),
+        AstKind::TSExternalModuleDeclaration(it) => format!("\"{}\"", js_text(it.id.value)),
         AstKind::TSGlobalDeclaration(_) => "global".to_string(),
         _ => return None,
     })

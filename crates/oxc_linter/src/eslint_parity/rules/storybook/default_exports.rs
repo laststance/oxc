@@ -86,7 +86,7 @@ fn component_name<'a>(ctx: &LintContext<'a>) -> Option<&'a str> {
     let path = format!("./{name}");
     ctx.nodes().program().body.iter().find_map(|statement| {
         let Statement::ImportDeclaration(import) = statement else { return None };
-        if !import.source.value.as_str().is_some_and(|source| source.starts_with(&path)) {
+        if !import.source.value.starts_with(path.as_str()) {
             return None;
         }
         import.specifiers.iter().flatten().find_map(|specifier| {

@@ -2,11 +2,13 @@
 //!
 //! Some rules put it in their message, so `serde_json`, which words it in another way, is no help.
 
+use super::js_text::{from_units, units};
+
 /// Finds the first mistake in a text that is not valid JSON.
 ///
 /// @returns `None` if the text is valid.
 pub fn describe_json_error(text: &str) -> Option<String> {
-    let mut parser = Parser { units: text.encode_utf16().collect(), at: 0 };
+    let mut parser = Parser { units: units(text), at: 0 };
     let error = parser.document().err()?;
     Some(parser.describe(&error))
 }
@@ -199,13 +201,9 @@ impl Parser {
         Ok(())
     }
 
-    /// A part of the text. It can start or end with half an emoji, which a message writes as a number.
+    /// A part of the text. It can start or end with half an emoji.
     fn text(&self, from: usize, to: usize) -> String {
-        char::decode_utf16(self.units[from..to].iter().copied())
-            .map(|char| {
-                char.map_or_else(|half| format!("\\u{:x}", half.unpaired_surrogate()), String::from)
-            })
-            .collect()
+        from_units(self.units[from..to].iter().copied())
     }
 
     fn describe(&self, error: &Error) -> String {

@@ -22,6 +22,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:16-1:17 'a' declared on line 1 column 7 is used outside of binding context.
 1:17-1:18 'a' declared on line 1 column 37 is used outside of binding context.
 1:37-1:38 'a' declared on line 1 column 17 is used outside of binding context.
+2:2-2:3 'a' declared on line 3 column 7 is used outside of binding context.
 1:37-1:38 'b' declared on line 1 column 29 is used outside of binding context.
 1:69-1:70 'd' declared on line 1 column 65 is used outside of binding context.
 1:99-1:100 'g' declared on line 1 column 95 is used outside of binding context.

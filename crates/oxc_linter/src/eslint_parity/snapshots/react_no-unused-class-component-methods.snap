@@ -7,6 +7,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 3:11-3:22 Unused method or property "handleClick" of class "Foo"
 3:11-3:22 Unused method or property "handleClick" of class "Foo"
 3:11-3:17 Unused method or property "action" of class "Foo"
+1:60-1:68 Unused method or property "\ud83d" of class "A"
 3:11-3:22 Unused method or property "handleClick" of class "Foo"
 3:11-3:22 Unused method or property "handleClick"
 3:11-3:26 Unused method or property "getInitialState" of class "Foo"

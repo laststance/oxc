@@ -34,6 +34,7 @@ use crate::{
     eslint_parity::utils::{
         ecma_regex::EcmaRegex,
         estree_nodes::{annotated_span, chain_element_kind, is_expression},
+        js_text::{js_text, js_text_in},
         scope_manager::{self, DefinitionKind, VariableIndex},
         static_value::static_node_value,
     },
@@ -751,7 +752,7 @@ pub fn import_source<'a>(
             Definition::Variable(it) => unwrap_expression(it.init.as_ref()?),
             Definition::Import(node) => {
                 return match parent(node, ctx) {
-                    AstKind::ImportDeclaration(it) => it.source.value.as_str(),
+                    AstKind::ImportDeclaration(it) => Some(js_text_in(it.source.value, ctx)),
                     _ => None,
                 };
             }
@@ -762,24 +763,26 @@ pub fn import_source<'a>(
             // `const x = Source.x`, and `const { x } = Source`
             (Some(AstKind::IdentifierReference(it)), _)
             | (None, AstKind::IdentifierReference(it)) => it.name.as_str(),
-            _ => return required_module(init),
+            _ => return required_module(init, ctx),
         };
     }
 }
 
 /// `"react"` in `require("react")` and `require("react").x`.
-fn required_module(node: AstKind<'_>) -> Option<&str> {
+fn required_module<'a>(node: AstKind<'a>, ctx: &LintContext<'a>) -> Option<&'a str> {
     match unwrap(node) {
         AstKind::CallExpression(call) => {
             let AstKind::IdentifierReference(callee) = unwrap_expression(&call.callee) else {
                 return None;
             };
             match argument_kind(call.arguments.first()?) {
-                AstKind::StringLiteral(source) if callee.name == "require" => source.value.as_str(),
+                AstKind::StringLiteral(source) if callee.name == "require" => {
+                    Some(js_text_in(source.value, ctx))
+                }
                 _ => None,
             }
         }
-        node => required_module(AstKind::from_expression(member_object(node)?)),
+        node => required_module(AstKind::from_expression(member_object(node)?), ctx),
     }
 }
 
@@ -1208,11 +1211,11 @@ fn literal_key_name(key: &PropertyKey) -> Option<(Span, String)> {
     match key {
         PropertyKey::StaticIdentifier(name) => Some((name.span, name.name.to_string())),
         PropertyKey::StaticStringLiteral(literal) => {
-            Some((literal.span, literal.value.display().to_string()))
+            Some((literal.span, js_text(literal.value).into_owned()))
         }
         _ => match key.as_expression()?.without_parentheses() {
             Expression::StringLiteral(literal) => {
-                Some((literal.span, literal.value.display().to_string()))
+                Some((literal.span, js_text(literal.value).into_owned()))
             }
             _ => None,
         },
@@ -1231,7 +1234,7 @@ fn assignment_name(left: &AssignmentTarget) -> Option<(Span, String)> {
         AssignmentTarget::ComputedMemberExpression(member) => {
             match member.expression.without_parentheses() {
                 Expression::StringLiteral(literal) => {
-                    Some((member.span, literal.value.display().to_string()))
+                    Some((member.span, js_text(literal.value).into_owned()))
                 }
                 _ => None,
             }

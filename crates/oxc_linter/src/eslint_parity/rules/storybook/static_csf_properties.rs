@@ -15,9 +15,12 @@ use oxc_span::{GetSpan, Span};
 
 use crate::{
     context::LintContext,
-    eslint_parity::utils::storybook::{
-        FactoryMeta, NonStoryExports, Property, factory_meta, factory_story_call, meta_object,
-        top_level_init, unwrap_csf_wrappers, unwrap_expression,
+    eslint_parity::utils::{
+        js_text::js_text,
+        storybook::{
+            FactoryMeta, NonStoryExports, Property, factory_meta, factory_story_call, meta_object,
+            top_level_init, unwrap_csf_wrappers, unwrap_expression,
+        },
     },
     rule::Rule,
 };
@@ -356,14 +359,14 @@ fn static_key(key: &PropertyKey<'_>) -> Option<String> {
     let Some(expression) = key.as_expression() else {
         return match key {
             PropertyKey::StaticIdentifier(identifier) => Some(identifier.name.to_string()),
-            PropertyKey::StaticStringLiteral(literal) => Some(literal.value.display().to_string()),
+            PropertyKey::StaticStringLiteral(literal) => Some(js_text(literal.value).into_owned()),
             _ => None,
         };
     };
     match expression.without_parentheses() {
-        Expression::StringLiteral(literal) => Some(literal.value.display().to_string()),
+        Expression::StringLiteral(literal) => Some(js_text(literal.value).into_owned()),
         Expression::TemplateLiteral(template) => {
-            template.single_quasi().map(|quasi| quasi.display().to_string())
+            template.single_quasi().map(|quasi| js_text(quasi).into_owned())
         }
         _ => None,
     }

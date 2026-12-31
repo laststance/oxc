@@ -28,6 +28,7 @@ use crate::{
                 argument_kind, callee_name, expression_kind, identifier_name, member_object,
                 parent, text_of, unwrap_expression,
             },
+            js_text::{from_units, units},
             react::compare_utf16,
             scope_manager::{
                 Definition, DefinitionKind, ReferenceIndex, ScopeIndex, ScopeKind, ScopeManager,
@@ -1346,9 +1347,8 @@ impl<'c, 'a> Checker<'c, 'a> {
                 let Some((callee, state)) = setter else { continue };
                 let setter = identifier_name(callee).unwrap_or_default();
                 if matches!(state, StateName::Name(name) if name == path) {
-                    // The original cuts an emoji in half, which a Rust string cannot hold
-                    let initial = path.chars().next().unwrap_or_default();
-                    let initial = if initial.len_utf16() == 2 { '\u{fffd}' } else { initial };
+                    // The original cuts an emoji in half
+                    let initial = from_units(units(path).into_iter().take(1));
                     return Some(format!(
                         " You can also do a functional update '{setter}({initial} => ...)' if you only need '{path}' in the '{setter}' call."
                     ));

@@ -19,7 +19,7 @@ use oxc_syntax::{
 };
 
 /// Codes of TypeScript errors that typescript-eslint leaves to `tsc`.
-const CODES: [&str; 24] = [
+const CODES: [&str; 25] = [
     "1015",  // a parameter with a question mark and an initializer
     "1016",  // a required parameter after an optional one
     "1019",  // an index signature parameter with a question mark
@@ -42,6 +42,7 @@ const CODES: [&str; 24] = [
     "2371",  // a default value outside of an implementation
     "2390",  // a constructor without an implementation
     "2391",  // a function without an implementation
+    "2680",  // a `this` parameter behind another one
     "17000", // a JSX attribute with an empty expression
     "8020",  // a JSDoc type outside of a comment
 ];
@@ -219,6 +220,14 @@ const MODIFIERS: [&str; 15] = [
 pub fn is_accepted_by_typescript_eslint(errors: &[OxcDiagnostic], program: &Program) -> bool {
     errors.iter().all(|error| is_listed(error) && !is_refused_here(error, program))
         && !has_refused_construct(program)
+}
+
+/// Whether ESLint lints a JavaScript file in spite of these errors.
+///
+/// ES2015 lets a function with a default value or a pattern say `"use strict"`. `strict` reports it.
+pub fn is_accepted_by_espree(errors: &[OxcDiagnostic], ecma_version: u64) -> bool {
+    let is_early = "Illegal 'use strict' directive in function with non-simple parameter list";
+    ecma_version == 2015 && errors.iter().all(|error| error.message == is_early)
 }
 
 /// Whether an error is of a kind that typescript-eslint leaves to `tsc`.
@@ -493,6 +502,14 @@ impl<'a> Visit<'a> for RefusedConstruct<'_> {
             AstKind::Function(function) => {
                 function.declare && function.body.is_some()
                     || function.generator && function.r#type == FunctionType::TSDeclareFunction
+            }
+            // Only its type can follow `this`
+            AstKind::FormalParameter(parameter) => {
+                (parameter.initializer.is_some() || parameter.optional)
+                    && parameter
+                        .pattern
+                        .get_binding_identifier()
+                        .is_some_and(|name| name.name == "this")
             }
             AstKind::PropertyDefinition(property) => {
                 property.definite

@@ -232,9 +232,13 @@ impl TypeAwareLinter {
         // The original gets its syntax tree from TypeScript here, which reads `await (x)` as a call in a
         // script. Each file is one of the two there. `.cjs` and `.cts` files count as modules, and so do
         // all others with `moduleDetection: "force"`
-        let mut attempts = [guess.with_unambiguous(true), guess.with_module(true)];
+        let mut attempts = vec![guess.with_unambiguous(true), guess.with_module(true)];
         if types.file.external_module_indicator().is_some() {
             attempts.reverse();
+        }
+        if self.linter.eslint_parity() && guess.is_javascript() {
+            // The parser of typescript-eslint also reads types in a `.js` file
+            attempts.extend(attempts.clone().iter().map(|it| it.with_typescript(true)));
         }
         // The regular pass reports the syntax errors
         let Some(sub_host) = attempts
@@ -264,14 +268,15 @@ impl TypeAwareLinter {
                 parse_regular_expression: true,
                 allow_return_outside_function: true,
                 build_module_record: true,
-                // `accepts_errors` decides about these errors too
-                recover_from_regular_expression_flags: true,
-                ..ParseOptions::default()
+                ..self.linter.parity_parse_options(path, source_type)
             },
-            RuntimeParserConfig::new(self.linter.needs_tokens()),
+            RuntimeParserConfig::new(self.linter.needs_tokens(text.as_bytes())),
         );
+        // ESLint's own parser refuses a `.js` file with such an error, and the regular pass reports it
+        let adds_types = source_type.is_typescript()
+            && SourceType::from_path(path).is_ok_and(SourceType::is_javascript);
         let accepts = |errors: &[OxcDiagnostic], program: &Program| {
-            self.linter.accepts_errors(source_type, errors, program)
+            !adds_types && self.linter.accepts_errors(path, source_type, errors, program)
         };
         if !parsed.diagnostics.is_empty()
             && (parsed.fatal_error || !accepts(&parsed.diagnostics, &parsed.program))

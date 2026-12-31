@@ -1880,6 +1880,10 @@ pub(crate) fn install_published_types<'a>(
     for (name, ty) in changed {
         globals.insert(Ident::from(name), ty);
     }
+    if let Some(mut shape) = shapes.get("Date").cloned() {
+        shape.function_type = None;
+        shapes.insert(Ident::from("Date"), shape);
+    }
     // `forEach` is an unknown method there, and `useWindowVirtualizer` a hook like any other
     let virtual_module = default_module_type("@tanstack/react-virtual").and_then(|ty| match ty {
         Type::Object { shape_id } => *shape_id,

@@ -13,6 +13,7 @@ use crate::{
     AstNode,
     context::LintContext,
     eslint_parity::utils::{
+        js_text::js_text,
         scope_manager::ScopeManager,
         static_value::{static_value, to_string},
         variables::{references, variable_of, written_expression},
@@ -164,7 +165,7 @@ fn static_prefix<'a>(mut expression: &'a Expression<'a>, ctx: &LintContext<'a>) 
                 return template.quasis.first().map(|quasi| {
                     quasi.value.cooked.map_or_else(
                         || quasi.value.raw.to_string(),
-                        |cooked| cooked.display().to_string(),
+                        |cooked| js_text(cooked).into_owned(),
                     )
                 });
             }

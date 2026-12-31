@@ -13,6 +13,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:69-1:82 Multiple 'use strict' directives.
 1:23-1:35 'use strict' directive inside a function with non-simple parameter list throws a syntax error since ES2016.
 1:1-1:27 Use the global form of 'use strict'.
+1:23-1:35 'use strict' directive inside a function with non-simple parameter list throws a syntax error since ES2016.
 1:36-1:49 'use strict' is unnecessary inside of classes.
 1:25-1:38 'use strict' is unnecessary inside of modules.
 1:1-1:14 Use the function form of 'use strict'.
@@ -25,6 +26,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 2:1-2:14 Strict mode is not permitted.
 1:15-1:28 Multiple 'use strict' directives.
 1:32-1:45 Multiple 'use strict' directives.
+1:37-1:49 'use strict' directive inside a function with non-simple parameter list throws a syntax error since ES2016.
 1:11-1:54 Use the function form of 'use strict'.
 1:56-1:95 Use the function form of 'use strict'.
 1:2-2:2 Use the function form of 'use strict'.
@@ -32,6 +34,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:18-1:31 Use the global form of 'use strict'.
 1:1-1:27 Use the function form of 'use strict'.
 1:1-1:14 'use strict' is unnecessary inside of modules.
+1:37-1:49 'use strict' directive inside a function with non-simple parameter list throws a syntax error since ES2016.
 1:27-1:40 'use strict' is unnecessary inside of classes.
 1:52-1:74 Use the function form of 'use strict'.
 1:24-1:37 Strict mode is not permitted.
@@ -39,19 +42,25 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:1-1:14 Use the function form of 'use strict'.
 1:2-1:40 Use the function form of 'use strict'.
 1:1-1:61 Use the global form of 'use strict'.
+1:23-1:35 'use strict' directive inside a function with non-simple parameter list throws a syntax error since ES2016.
+1:51-1:63 'use strict' directive inside a function with non-simple parameter list throws a syntax error since ES2016.
 1:1-1:14 'use strict' is unnecessary inside of modules.
 1:32-1:45 'use strict' is unnecessary inside of modules.
 1:1-1:14 Use the function form of 'use strict'.
+1:23-1:35 'use strict' directive inside a function with non-simple parameter list throws a syntax error since ES2016.
 1:27-1:40 'use strict' is unnecessary inside of classes.
 1:2-2:2 Use the function form of 'use strict'.
 1:47-1:60 Multiple 'use strict' directives.
 2:1-2:14 'use strict' is unnecessary inside of classes.
 1:2-1:12 Use the function form of 'use strict'.
+1:1-1:37 Use the global form of 'use strict'.
+1:23-1:35 'use strict' directive inside a function with non-simple parameter list throws a syntax error since ES2016.
 1:1-1:24 Wrap function 'foo' in a function with 'use strict' directive.
 1:1-1:14 Use the function form of 'use strict'.
 1:2-1:24 Use the function form of 'use strict'.
 1:49-1:75 Use the function form of 'use strict'.
 1:32-1:45 Use the global form of 'use strict'.
+1:51-1:63 'use strict' directive inside a function with non-simple parameter list throws a syntax error since ES2016.
 1:1-1:14 Use the function form of 'use strict'.
 1:15-1:41 Use the function form of 'use strict'.
 1:1-1:41 Use the global form of 'use strict'.
@@ -86,6 +95,8 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:15-1:28 Multiple 'use strict' directives.
 1:38-1:51 Use the global form of 'use strict'.
 1:1-1:61 Use the global form of 'use strict'.
+1:1-1:37 Use the global form of 'use strict'.
+1:23-1:35 'use strict' directive inside a function with non-simple parameter list throws a syntax error since ES2016.
 1:10-1:23 Strict mode is not permitted.
 1:41-1:54 Strict mode is not permitted.
 1:1-1:47 Use the global form of 'use strict'.
@@ -93,6 +104,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:1-1:14 Use the function form of 'use strict'.
 1:1-1:14 'use strict' is unnecessary inside of modules.
 2:1-2:14 Use the global form of 'use strict'.
+1:23-1:35 'use strict' directive inside a function with non-simple parameter list throws a syntax error since ES2016.
 1:1-1:14 'use strict' is unnecessary inside of modules.
 1:32-1:45 'use strict' is unnecessary inside of modules.
 1:38-1:51 Strict mode is not permitted.

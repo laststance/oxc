@@ -6,9 +6,10 @@ use oxc_macros::declare_oxc_lint;
 use crate::{
     context::LintContext,
     eslint_parity::utils::{
-        import::{Original, json_string},
+        import::Original,
         import_file::ImportContext,
         import_requests::{ModuleOptions, RequestFilter},
+        js_text::json_text,
         node_path::{dirname, is_absolute, relative},
     },
     rule::Rule,
@@ -97,7 +98,7 @@ impl AbsolutePathRule {
                     if !is_relative {
                         path.insert_str(0, "./");
                     }
-                    fixer.replace(request.source, json_string(&path))
+                    fixer.replace(request.source, json_text(&path))
                 },
             );
         }

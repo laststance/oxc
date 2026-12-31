@@ -17,7 +17,7 @@ use crate::{
     context::LintContext,
     eslint_parity::utils::{
         estree_nodes::chain_element_kind,
-        js_text::from_typescript,
+        js_text::{from_typescript, to_typescript},
         static_value::{self, Value, static_node_value},
         ts_api_utils::{
             call_signatures, construct_signatures, get_call_signatures_of_type, get_properties,
@@ -758,7 +758,9 @@ impl<'a> Conditions<'_, 'a> {
         union_constituents(&ty).iter().any(|part| {
             !checker.get_index_infos_of_type_exported(*part).is_empty()
                 && names.as_ref().is_none_or(|names| {
-                    names.iter().any(|name| checker.get_property_of_type(*part, name).is_none())
+                    names.iter().any(|name| {
+                        checker.get_property_of_type(*part, &to_typescript(name)).is_none()
+                    })
                 })
         })
     }
@@ -1107,7 +1109,8 @@ fn is_nullable_property_type(checker: &mut Checker, object: P<Type>, property: P
             .any(|part| is_nullable_property_type(checker, object, *part));
     }
     if let Some(name) = literal_text(property)
-        && let Some(ty) = checker.get_type_of_property_of_type_exported(object, &name)
+        && let Some(ty) =
+            checker.get_type_of_property_of_type_exported(object, &to_typescript(&name))
     {
         return is_nullable_type(ty);
     }

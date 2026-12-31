@@ -4,6 +4,7 @@
 //! user's `.oxlintrc.json`.
 
 use std::{
+    borrow::Cow,
     cell::OnceCell,
     collections::BTreeMap,
     ffi::OsStr,
@@ -27,13 +28,66 @@ use oxc_parser::Source;
 use oxc_span::SourceType;
 use oxc_type_aware::Request;
 
-use super::{find_rule, needs_types, utils::node_path::HAS_CASE_SENSITIVE_FILES};
+use super::{
+    find_rule, needs_types,
+    utils::{
+        js_text::{from_units, half_of, units},
+        node_path::HAS_CASE_SENSITIVE_FILES,
+    },
+};
 use crate::{
     Config, ConfigStore, ConfigStoreBuilder, DisableDirectives, ExternalPluginStore, Fix, FixKind,
     LintOptions, LintService, LintServiceOptions, Linter, Message, Oxlintrc, PossibleFixes,
     RuntimeFileSystem, TsGoLintState,
+    config::plugins::plugin_display_name,
     type_aware::{PANIC, TypeAwareLinter, TypeAwareOutput, UNPARSED, without_disabled},
 };
+
+/// Reads JSON as `JSON.parse` does, which takes half an emoji in an escape.
+///
+/// `serde_json` refuses it, so the text gets the character that `js_text.rs` has for such a half.
+pub fn halves_from_json(json: &str) -> Cow<'_, str> {
+    if !json.contains("\\ud") {
+        return Cow::Borrowed(json);
+    }
+    let unit = |at: usize| {
+        json.get(at..at + 6)?.strip_prefix("\\u").and_then(|hex| u16::from_str_radix(hex, 16).ok())
+    };
+    let mut text = String::with_capacity(json.len());
+    let mut at = 0;
+    while let Some(found) = json[at..].find('\\') {
+        text.push_str(&json[at..at + found]);
+        at += found;
+        let size = match unit(at) {
+            Some(0xD800..0xDC00) if matches!(unit(at + 6), Some(0xDC00..0xE000)) => 12,
+            Some(half @ 0xD800..0xE000) => {
+                text.push_str(&from_units([half]));
+                at += 6;
+                continue;
+            }
+            _ => 2,
+        };
+        text.push_str(&json[at..at + size]);
+        at += size;
+    }
+    text.push_str(&json[at..]);
+    Cow::Owned(text)
+}
+
+/// Writes half an emoji as an escape, as `JSON.stringify` does.
+pub fn halves_to_json(json: &str) -> Cow<'_, str> {
+    if !json.contains(|char| half_of(char).is_some()) {
+        return Cow::Borrowed(json);
+    }
+    let mut text = String::with_capacity(json.len());
+    for char in json.chars() {
+        match half_of(char) {
+            Some(half) => write!(text, "\\u{half:04x}").unwrap(),
+            None => text.push(char),
+        }
+    }
+    Cow::Owned(text)
+}
 
 /// One recorded case. `compare.mjs` adds `plugin` and `path` to what the recorder wrote.
 #[derive(Debug, Clone, Deserialize)]
@@ -341,7 +395,7 @@ impl<'c> Positions<'c> {
         } else {
             line_text
         };
-        let column = line_text.encode_utf16().count();
+        let column = units(line_text).len();
         (u32::try_from(line).unwrap() + 1, u32::try_from(column).unwrap() + 1)
     }
 }
@@ -370,8 +424,7 @@ fn describe(case: &Case, positions: &Positions<'_>, message: &Message) -> Report
     let (suggestions, automatic) = split_fixes(message);
     // ESLint counts from behind the byte order mark. A fix that removes the mark starts at -1
     let mark = i32::from(code.starts_with('\u{feff}'));
-    let offset =
-        |byte: u32| i32::try_from(code[..byte as usize].encode_utf16().count()).unwrap() - mark;
+    let offset = |byte: u32| i32::try_from(units(&code[..byte as usize]).len()).unwrap() - mark;
     let ranges = automatic.iter().take(1).chain(&suggestions);
     Report {
         ranges: ranges.map(|fix| (offset(fix.span.start), offset(fix.span.end))).collect(),
@@ -461,7 +514,9 @@ fn lint_syntax(
     // An error from the parser has no code, or the number of a TypeScript error instead of a rule
     let is_parse_error = |message: &&Message| {
         let code = &message.error.code;
-        code.number.is_none() || code.scope.as_deref() == Some("TS")
+        // ESLint lints a file with a comment that it ignores
+        let is_about_comment = code.scope.as_deref() == Some("eslint");
+        (code.number.is_none() && !is_about_comment) || code.scope.as_deref() == Some("TS")
     };
     if let Some(error) = messages.iter().find(is_parse_error) {
         return Err(Outcome::Fatal { fatal: error.error.message.to_string() });
@@ -471,9 +526,25 @@ fn lint_syntax(
 
 fn describe_all(case: &Case, mut messages: Vec<Message>) -> Outcome {
     messages.sort_by_key(|message| message.span.start);
-    if case.only_own_reports {
-        messages.retain(|message| message.error.code.number.as_deref() == Some(&*case.rule));
-    }
+    // A comment in the code can turn on more rules
+    messages.retain(|message| {
+        let code = &message.error.code;
+        let is_from = |plugin: &str, rule: &str| {
+            code.scope.as_deref() == Some(plugin_display_name(plugin))
+                && code.number.as_deref() == Some(rule)
+        };
+        if !case.eslint_parity {
+            // Upstream reads no such comment, and gives some rules the name of another plugin
+            return !case.only_own_reports || code.number.as_deref() == Some(&*case.rule);
+        }
+        is_from(&case.plugin, &case.rule)
+            || !case.only_own_reports
+                && case
+                    .also
+                    .iter()
+                    .map(|name| name.rsplit_once('/').unwrap_or(("eslint", name)))
+                    .any(|it| is_from(it.0, it.1))
+    });
     let positions = Positions::new(&case.code);
     Outcome::Reports {
         reports: messages.iter().map(|message| describe(case, &positions, message)).collect(),
@@ -490,6 +561,12 @@ pub fn lint(case: &Case) -> Outcome {
     let mut folders = ProjectFolders::default();
     if let Some(project) = case.typed.as_ref().filter(|project| !project.files.is_empty()) {
         case.cwd = folders.add(project).expect("the temp folder takes new files");
+    }
+    if let Some(project) = &case.typed
+        && let Some(options) = case.settings.pointer_mut("/languageOptions/parserOptions")
+        && options.get("project").is_some()
+    {
+        options["tsconfigRootDir"] = json!(project.root);
     }
     let case = &case;
     let path = case.cwd.join(&case.path);
@@ -825,9 +902,14 @@ impl Drop for ProjectFolders {
 ///
 /// `tasks/eslint_parity` calls it in batches.
 ///
+/// @param `with_own_library` - Whether to read the library files of `tsrs`, as users get them.
+///
 /// # Panics
 /// Panics if the npm packages in `tasks/eslint_parity` are missing.
-pub fn lint_typed(cases: &[Case]) -> Vec<Outcome> {
+pub fn lint_typed(cases: &[Case], with_own_library: bool) -> Vec<Outcome> {
+    if with_own_library {
+        return lint_typed_with(cases, &[], None);
+    }
     // The original read the library files of its own TypeScript version
     let default_lib = Path::new(env!("CARGO_MANIFEST_DIR"))
         .join("../../tasks/eslint_parity/node_modules/typescript/lib")
@@ -1082,7 +1164,8 @@ fn check_cases_on_this_thread(file: &Path, alias: Option<&str>) -> Result<String
     let mut cases = vec![];
     let mut all_expected = vec![];
     for line in content.lines() {
-        let RecordedCase { mut case, expected } = serde_json::from_str(line).unwrap();
+        let RecordedCase { mut case, expected } =
+            serde_json::from_str(&halves_from_json(line)).unwrap();
         case.eslint_parity = true;
         if let Some(alias) = alias {
             case.rule = alias.to_string();
@@ -1146,7 +1229,7 @@ fn check_cases_on_this_thread(file: &Path, alias: Option<&str>) -> Result<String
     }
     assert!(count > 0, "{} has no cases", file.display());
     if different == 0 {
-        return Ok(reports);
+        return Ok(halves_to_json(&reports).into_owned());
     }
     Err(format!("{different} of {count} cases differ from the original:\n\n{differences}"))
 }

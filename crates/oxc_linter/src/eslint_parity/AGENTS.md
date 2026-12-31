@@ -151,7 +151,7 @@ The rules of `eslint-plugin-react-hooks` in `rules/react/` that report errors of
 
 ## Ports of libraries
 
-`utils/` ports `code_path`, `collation`, `ecma_regex`, `esquery`, `js_date`, `js_number`, `js_text`, `json_error`, `matches_glob`, `minimatch`, `natural_compare`, `node_ignore`, `picomatch`, `prettier_config`, `prettier_format`, `reference_tracker`, `regexpp`, `scope_manager`, `static_value` and `text_diff`. The cases of rules reach only a part of such a file, so it has cases of its own in `cases/utils/<port>.jsonl`, with the answers of the library.
+`utils/` ports `code_path`, `collation`, `config_comment`, `ecma_regex`, `esquery`, `js_date`, `js_number`, `js_text`, `json_error`, `matches_glob`, `minimatch`, `natural_compare`, `node_ignore`, `picomatch`, `prettier_config`, `prettier_format`, `reference_tracker`, `regexpp`, `scope_manager`, `static_value` and `text_diff`. The cases of rules reach only a part of such a file, so it has cases of its own in `cases/utils/<port>.jsonl`, with the answers of the library.
 
 - `tasks/eslint_parity/library-ports/<port>.mjs` makes inputs and asks the library. `port_cases/<port>.rs` says the same about the port, in the same words.
 - After a change to a port: `cargo build -p eslint_parity && node tasks/eslint_parity/library-ports.mjs <port> --seed 2`.

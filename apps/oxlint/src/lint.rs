@@ -2628,6 +2628,18 @@ export { redundant };
     }
 
     #[test]
+    fn comment_turns_on_no_rule_without_eslint_parity() {
+        Tester::new().with_cwd("fixtures/cli/config_comment".into()).test_and_snapshot(&[]);
+    }
+
+    #[test]
+    fn eslint_parity_takes_a_rule_from_a_comment() {
+        Tester::new()
+            .with_cwd("fixtures/cli/config_comment_eslint_parity".into())
+            .test_and_snapshot(&[]);
+    }
+
+    #[test]
     fn test_invalid_config_invalid_config_extra_options() {
         Tester::new()
             .with_cwd("fixtures/cli/invalid_config_extra_options".into())

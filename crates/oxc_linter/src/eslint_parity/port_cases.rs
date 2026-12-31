@@ -9,6 +9,7 @@ mod accepted_errors;
 mod broken_module;
 mod code_path;
 mod collation;
+mod config_comment;
 mod ecma_regex;
 mod esquery;
 mod import_default_name;
@@ -87,6 +88,7 @@ pub fn describe(port: &str, input: &Value) -> String {
         "natural_compare" => natural_compare::describe(input),
         "node_ignore" => node_ignore::describe(input),
         "collation" => collation::describe(input),
+        "config_comment" => config_comment::describe(input),
         "npm_client" => npm_client::describe(input),
         "picomatch" => picomatch::describe(input),
         "prettier_config" => prettier_config::describe(input),

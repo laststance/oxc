@@ -20,6 +20,7 @@ use crate::{
     AstNode,
     context::LintContext,
     eslint_parity::utils::{
+        js_text::{js_text, to_typescript},
         ts_api_utils::{
             call_signatures, is_rest_parameter, is_symbol_flag_set, is_type_parameter,
             number_index_type,
@@ -296,16 +297,16 @@ fn element_index(pattern: AstKind<'_>, element: NodeId) -> Option<usize> {
 fn static_name(key: &PropertyKey<'_>) -> Option<String> {
     Some(match key {
         PropertyKey::StaticIdentifier(it) => it.name.to_string(),
-        PropertyKey::StaticStringLiteral(it) => it.value.display().to_string(),
+        PropertyKey::StaticStringLiteral(it) => js_text(it.value).into_owned(),
         PropertyKey::StaticNumericLiteral(it) => it.value.to_js_string(),
         PropertyKey::StaticBigIntLiteral(it) => it.value.to_string(),
         key => match unparenthesized(key.as_expression()?) {
-            Expression::StringLiteral(it) => it.value.display().to_string(),
+            Expression::StringLiteral(it) => js_text(it.value).into_owned(),
             Expression::NumericLiteral(it) => it.value.to_js_string(),
             Expression::BigIntLiteral(it) => it.value.to_string(),
             Expression::BooleanLiteral(it) => it.value.to_string(),
             Expression::NullLiteral(_) => "null".to_string(),
-            Expression::TemplateLiteral(it) => it.single_quasi()?.display().to_string(),
+            Expression::TemplateLiteral(it) => js_text(it.single_quasi()?).into_owned(),
             _ => return None,
         },
     })
@@ -364,7 +365,8 @@ impl<'a> Patterns<'_, 'a> {
     /// Type of a property of what an object pattern takes apart, if the property is always there.
     fn property_type(self, pattern: NodeId, name: &str) -> Option<P<Type>> {
         let source = self.source_type(pattern)?;
-        let symbol = self.ctx.types().checker().get_property_of_type(source, name)?;
+        let symbol =
+            self.ctx.types().checker().get_property_of_type(source, &to_typescript(name))?;
         if is_symbol_flag_set(symbol, SymbolFlags::Optional)
             && !self.has_property_in_all_branches(pattern, name)
         {

@@ -144,6 +144,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:5-1:12 Identifier name '_$x$_t$' is too long (> 4).
 1:13-1:21 Identifier name '#abcdefg' is too long (> 3).
 1:13-1:14 Identifier name 'x' is too short (< 2).
+1:34-1:35 Identifier name 'x' is too short (< 2).
 1:17-1:18 Identifier name 'a' is too short (< 3).
 1:25-1:26 Identifier name 'e' is too short (< 2).
 1:14-1:15 Identifier name 'x' is too short (< 2).

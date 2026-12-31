@@ -36,6 +36,7 @@ pub const PROJECT_RUNS: &[fn()] = &[
     await_at_the_top_of_a_file_waits_where_typescript_sees_a_module,
     name_at_the_top_of_a_cjs_file_is_global,
     file_that_eslint_cannot_parse_gets_only_the_syntax_error,
+    types_in_a_js_file_do_not_stop_the_rules_that_read_types,
     wrong_flag_of_a_regular_expression_does_not_stop_the_rules,
     rule_for_the_whole_project_reports_only_the_hook_with_one_user,
 ];
@@ -393,6 +394,33 @@ fn file_that_eslint_cannot_parse_gets_only_the_syntax_error() {
             "member.ts:3:11 Modifiers cannot appear here.",
             "pattern.js:3:2 Invalid regular expression: Unterminated capturing group",
         ]
+    );
+}
+
+/// Only the parser of typescript-eslint reads such a file, and a rule that reads types needs that parser. The
+/// regular pass still reports that it cannot parse the file.
+#[cfg_attr(test, test)]
+fn types_in_a_js_file_do_not_stop_the_rules_that_read_types() {
+    // Arrange
+    let project = Project::new(
+        "types-in-js",
+        &[
+            (
+                "tsconfig.json",
+                r#"{ "compilerOptions": { "allowJs": true, "strict": true, "types": [] } }"#,
+            ),
+            ("types.js", "const names: string[] = ['a'];\ndelete names[0];\n"),
+        ],
+        &json!({ "typescript/no-array-delete": "error" }),
+    );
+
+    // Act
+    let reports = project.lint(&["types.js"], 1);
+
+    // Assert
+    assert_eq!(
+        reports.last().map(String::as_str),
+        Some("types.js:2:1 Using the `delete` operator with an array expression is unsafe.")
     );
 }
 

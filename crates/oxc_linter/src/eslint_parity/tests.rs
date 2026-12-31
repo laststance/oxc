@@ -6,15 +6,19 @@ use rayon::prelude::*;
 use rustc_hash::FxHashMap;
 use std::{path::Path, sync::Arc};
 
+use oxc_diagnostics::OxcDiagnostic;
+use oxc_span::Span;
+
 use super::{
     LINT_THREAD_STACK_SIZE,
     case::{Case, MemoryFileSystem, Outcome, check_recorded_cases, lint, read_config},
     project_runs::write_project,
-    stack_size_within,
+    show_halves, stack_size_within,
+    utils::js_text::from_units,
 };
 use crate::{
-    ConfigStore, FixKind, LintOptions, LintRunner, LintService, LintServiceOptions, Linter,
-    rule::RuleMeta, suppression::DiffManager,
+    ConfigStore, Fix, FixKind, LintOptions, LintRunner, LintService, LintServiceOptions, Linter,
+    Message, PossibleFixes, rule::RuleMeta, suppression::DiffManager,
 };
 
 /// Runs every recorded case of a rule and expects exactly what the original reports.
@@ -332,8 +336,7 @@ fn eslint_parity_rule_that_marks_a_variable_silences_no_unused_vars() {
     assert_eq!(count_reports(&used_only_by_itself), 1);
 }
 
-/// JavaScript counts half an emoji as one character. A recorded case cannot hold the message about it,
-/// because Rust has no text with such a half.
+/// JavaScript counts half an emoji as one character.
 #[test]
 fn eslint_parity_suggestion_removes_one_character_for_half_an_emoji() {
     // Arrange
@@ -345,6 +348,29 @@ fn eslint_parity_suggestion_removes_one_character_for_half_an_emoji() {
     // Assert
     let Outcome::Reports { reports } = outcome else { panic!("{outcome:?}") };
     assert_eq!(reports[0].suggestions[0].fixed, r##"<a rel="#55357;" />;"##);
+}
+
+/// Recorded cases compare the half itself. In a terminal and in a file, ESLint has U+FFFD for it, because
+/// Node.js writes that.
+#[test]
+fn eslint_parity_report_has_the_replacement_character_for_half_an_emoji() {
+    // Arrange
+    let half = from_units([0xD800]);
+    let fixes = ["first", "second"].map(|name| {
+        Fix::new(format!("{half}{name}😀"), Span::new(0, 1)).with_message(format!("{name} {half}"))
+    });
+    let error = OxcDiagnostic::warn(format!("'{half}' is no name"));
+    let mut message = Message::new(error, PossibleFixes::Multiple(fixes.to_vec()));
+
+    // Act
+    show_halves(&mut message);
+
+    // Assert
+    assert_eq!(message.error.message, "'\u{fffd}' is no name");
+    let PossibleFixes::Multiple(fixes) = &message.fixes else { panic!("the fixes are gone") };
+    assert_eq!(fixes[0].content, "\u{fffd}first😀");
+    assert_eq!(fixes[1].content, "\u{fffd}second😀");
+    assert_eq!(fixes[1].message.as_deref(), Some("second \u{fffd}"));
 }
 
 /// Oxlint lints files in several threads, so their order changes from run to run. A file must not

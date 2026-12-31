@@ -20,6 +20,7 @@ use crate::{
     eslint_parity::utils::{
         ast_utils::static_string_value,
         estree_nodes,
+        js_text::js_text,
         scope_manager::{ReferenceIndex, ScopeIndex, ScopeManager, VariableIndex},
         typescript::is_assignee,
     },
@@ -500,9 +501,7 @@ fn link_key(expression: &Expression) -> Option<String> {
 fn computed_link_key(object: &Expression, property: &Expression) -> Option<String> {
     match property.without_parentheses() {
         Expression::Identifier(id) => Some(format!("{}[{}]", link_key(object)?, id.name)),
-        Expression::TemplateLiteral(template) => {
-            link(object, &template.single_quasi()?.display().to_string())
-        }
+        Expression::TemplateLiteral(template) => link(object, &js_text(template.single_quasi()?)),
         property @ (Expression::StringLiteral(_)
         | Expression::NumericLiteral(_)
         | Expression::BigIntLiteral(_)
