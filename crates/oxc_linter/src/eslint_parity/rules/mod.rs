@@ -622,6 +622,7 @@ pub(crate) mod nextjs {
     pub mod no_async_client_component;
     pub mod no_before_interactive_script_outside_document;
     pub mod no_css_tags;
+    pub mod no_document_import_in_page;
     pub mod no_duplicate_head;
     pub mod no_head_element;
     pub mod no_head_import_in_document;
