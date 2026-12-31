@@ -103,14 +103,23 @@ const CIRCULAR = new Set([2310, 2313, 2456, 2502, 2506, 2615, 7022, 7023, 7024])
 /**
  * Whether a `.js` file declares something by an assignment, as in `Factory.a = 1`, `module.exports = {}`
  * or `this.a = 1` in a function that is no class. TypeScript 6 makes a namespace, a module or a class
- * of that. TypeScript 7 dropped a part of it, and also takes `exports[('a')] = 1` with parentheses.
+ * of that. TypeScript 7 dropped a part of it.
  */
 function declaresByAssignment(node) {
   const { None, ThisProperty } = ts.AssignmentDeclarationKind;
   const isConstructorFunction = node.symbol?.flags & ts.SymbolFlags.Class && !ts.isClassLike(node);
   const isDeclaration = ts.isBinaryExpression(node) && ![None, ThisProperty].includes(ts.getAssignmentDeclarationKind(node));
-  const isInParentheses = ts.isBinaryExpression(node) && ts.isElementAccessExpression(node.left) && ts.isParenthesizedExpression(node.left.argumentExpression);
-  return Boolean(isConstructorFunction || isDeclaration || isInParentheses || ts.forEachChild(node, declaresByAssignment));
+  return Boolean(isConstructorFunction || isDeclaration || ts.forEachChild(node, declaresByAssignment));
+}
+
+/**
+ * Whether the code has `exports[('a')] = 1`, or `f[('a')] = 1` for a function `f`, which works in a `.ts`
+ * file too. Only TypeScript 7 looks through the parentheses and declares a member.
+ */
+function declaresNameInParentheses(node) {
+  const key = ts.isBinaryExpression(node) && ts.isElementAccessExpression(node.left) && node.left.argumentExpression;
+  const isInParentheses = key && ts.isParenthesizedExpression(key) && ts.isStringOrNumericLiteralLike(ts.skipParentheses(key));
+  return Boolean(isInParentheses || ts.forEachChild(node, declaresNameInParentheses));
 }
 
 /** Whether the code has `(a satisfies T).b`. TypeScript 7 narrows it like `a.b`, and version 6 does not. */
@@ -125,8 +134,8 @@ function readsThroughSatisfies(node) {
  *
  * The property test calls it for a program that differs. The first kind uses a variable, function or class
  * to find its own type. TypeScript gives such a type up at the place where it notices the circle, and
- * the versions notice it at other places. The others are JavaScript that declares by assignment, and
- * `satisfies` in front of a property.
+ * the versions notice it at other places. The others are JavaScript that declares by assignment, an
+ * assignment to a name in parentheses, and `satisfies` in front of a property.
  */
 export function dependsOnTypeScriptVersion({ code, filename, language }) {
   const tsconfigRootDir = typedRootOf({ language });
@@ -135,7 +144,7 @@ export function dependsOnTypeScriptVersion({ code, filename, language }) {
   restoreTypedFile(filePath, parserOptions);
   const { services } = typescriptParser.parseForESLint(code, { ...parserOptions, filePath });
   const file = services.program.getSourceFile(filePath);
-  if ((ts.isSourceFileJS(file) && declaresByAssignment(file)) || readsThroughSatisfies(file)) return true;
+  if ((ts.isSourceFileJS(file) && declaresByAssignment(file)) || declaresNameInParentheses(file) || readsThroughSatisfies(file)) return true;
   return services.program.getSemanticDiagnostics(file).some((error) => CIRCULAR.has(error.code));
 }
 
