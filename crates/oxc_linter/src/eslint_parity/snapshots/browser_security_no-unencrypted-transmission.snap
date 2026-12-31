@@ -79,6 +79,10 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
    Fix: Use rediss:// instead of redis:// | https://cwe.mitre.org/data/definitions/319.html
 1:13-1:43 🔒 CWE-319 OWASP:A02-Security CVSS:7.5 | Unencrypted transmission detected: using insecure protocol mongodb:// | HIGH
    Fix: Use mongodb+srv:// instead of mongodb:// | https://cwe.mitre.org/data/definitions/319.html
+1:7-1:14 🔒 CWE-319 OWASP:A02-Security CVSS:7.5 | Unencrypted transmission detected: using insecure protocol k: | HIGH
+   Fix: Use secure protocol instead of k: | https://cwe.mitre.org/data/definitions/319.html
+1:19-1:26 🔒 CWE-319 OWASP:A02-Security CVSS:7.5 | Unencrypted transmission detected: using insecure protocol k: in template literal | HIGH
+   Fix: Use secure protocol instead of k: | https://cwe.mitre.org/data/definitions/319.html
 1:15-1:39 🔒 CWE-319 OWASP:A02-Security CVSS:7.5 | Unencrypted transmission detected: using insecure protocol redis:// | HIGH
    Fix: Use rediss:// instead of redis:// | https://cwe.mitre.org/data/definitions/319.html
 1:36-1:69 🔒 CWE-319 OWASP:A02-Security CVSS:7.5 | Unencrypted transmission detected: using insecure protocol redis:// | HIGH

@@ -20,6 +20,7 @@ use crate::{
             DEFAULT_COMPONENT_DETECTION_HINT, Param, function_components, is_same_node,
             is_type_or_chain_expression, params, parent,
         },
+        type_utils::node_of_parameter,
         typescript::unparenthesized,
     },
     rule::Rule,
@@ -75,7 +76,7 @@ impl Rule for NoUnusedProps {
             };
             let properties = {
                 let mut checker = types.checker();
-                let ty = checker.get_type_at_location(node);
+                let ty = checker.get_type_at_location(node_of_parameter(node));
                 checker.get_properties_of_type(ty)
             };
             let mut keys = UsedKeys { ctx, keys: FxHashSet::default() };

@@ -14,7 +14,7 @@ use crate::{
     context::LintContext,
     eslint_parity::utils::{
         type_readonly::is_type_readonly,
-        type_utils::{TypeOrValueSpecifier, is_type_branded_literal_like},
+        type_utils::{TypeOrValueSpecifier, is_type_branded_literal_like, node_of_parameter},
     },
     rule::{DefaultRuleConfig, Rule},
 };
@@ -147,7 +147,7 @@ impl PreferReadonlyParameterTypes {
                 // The written type still knows its alias
                 match node.type_node().filter(|_| parameter.has_type) {
                     Some(written) => checker.get_type_from_type_node(written),
-                    None => checker.get_type_at_location(*node),
+                    None => checker.get_type_at_location(node_of_parameter(*node)),
                 }
             };
             if !is_type_readonly(types, ty, &options.allow, options.treat_methods_as_readonly)
