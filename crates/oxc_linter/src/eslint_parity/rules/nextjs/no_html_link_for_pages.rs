@@ -23,6 +23,7 @@ use crate::{
     eslint_parity::utils::{
         ecma_regex::EcmaRegex,
         js_text::{from_units, units},
+        minimatch::{GlobOptions, Minimatch},
         nextjs::{element_name, find_attribute, string_value},
         node_path::resolve_path,
         scope_manager::DefinitionKind,
@@ -35,11 +36,11 @@ use crate::{
 pub struct NoHtmlLinkForPages(Box<Config>);
 
 /// The `pages` folders to read instead of `pages` and `src/pages`.
-#[derive(Debug, Default, Clone, Deserialize, JsonSchema)]
+#[derive(Debug, Default, Clone, PartialEq, Eq, Hash, Deserialize, JsonSchema)]
 #[serde(transparent)]
 pub struct Config(Option<PagesDirs>);
 
-#[derive(Debug, Clone, Deserialize, JsonSchema)]
+#[derive(Debug, Clone, PartialEq, Eq, Hash, Deserialize, JsonSchema)]
 #[serde(untagged)]
 enum PagesDirs {
     One(String),
@@ -169,18 +170,13 @@ fn mapped_values<'a>(node: &'a Expression<'a>, ctx: &LintContext<'a>) -> Option<
     let callback = definition.node;
     let params = match ctx.nodes().kind(callback) {
         AstKind::ArrowFunctionExpression(arrow) => &arrow.params,
-        AstKind::Function(function)
-            if function.is_expression() && function.this_param.is_none() =>
-        {
-            &function.params
-        }
+        // With a `this` parameter, the name is not the first parameter in ESTree
+        AstKind::Function(function) if function.this_param.is_none() => &function.params,
         _ => return None,
     };
-    let first = params.items.first()?;
-    if first.initializer.is_some()
-        || !first.pattern.is_binding_identifier()
-        || first.pattern.span().start != definition.name.start
-    {
+    // A pattern such as `{ href }` starts before the name. A default value writes the parameter,
+    // which the check of its references rejects below
+    if params.items.first()?.pattern.span().start != definition.name.start {
         return None;
     }
     let AstKind::CallExpression(call) = outer_kind(callback, ctx).0 else { return None };
@@ -296,16 +292,24 @@ fn normalize_url(url: &str) -> Option<String> {
     Some(url)
 }
 
-/// The folders that were read, each only once, as the original caches them for its whole run.
-type Cache = Mutex<FxHashMap<(Vec<PathBuf>, Vec<PathBuf>), Arc<[EcmaRegex]>>>;
+/// Folder of the linter, option and `settings.next.rootDir`, with the patterns that they lead to. The
+/// original keeps what it read for its whole run, too.
+type Cache = Mutex<FxHashMap<(PathBuf, Config, Option<String>), Option<Arc<[EcmaRegex]>>>>;
 static PAGES: LazyLock<Cache> = LazyLock::new(Cache::default);
 
 impl NoHtmlLinkForPages {
     /// One pattern per page. `None` if the project has neither a `pages` nor an `app` folder, and
     /// then the original does nothing.
     fn pages(&self, ctx: &LintContext<'_>) -> Option<Arc<[EcmaRegex]>> {
-        let cwd = ctx.cwd();
-        let roots = root_dirs(ctx);
+        let settings = ctx.settings().json.as_ref();
+        let root = settings.and_then(|json| json.get("next")?.get("rootDir"));
+        let key = (ctx.cwd().to_path_buf(), (*self.0).clone(), root.map(ToString::to_string));
+        let mut cache = PAGES.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
+        cache.entry(key).or_insert_with(|| self.read_pages(ctx.cwd(), root)).clone()
+    }
+
+    fn read_pages(&self, cwd: &Path, root: Option<&serde_json::Value>) -> Option<Arc<[EcmaRegex]>> {
+        let roots = root_dirs(cwd, root);
         let in_roots = |name: &str| {
             roots
                 .iter()
@@ -328,64 +332,95 @@ impl NoHtmlLinkForPages {
         if page_dirs.is_empty() && app_dirs.is_empty() {
             return None;
         }
-        let mut cache = PAGES.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
-        let pages = cache
-            .entry((page_dirs, app_dirs))
-            .or_insert_with_key(|(page_dirs, app_dirs)| patterns(page_dirs, app_dirs).into());
-        Some(Arc::clone(pages))
+        Some(patterns(&page_dirs, &app_dirs).into())
     }
 }
 
 /// `getRootDirs`: the folder that the linter runs in, or what `settings.next.rootDir` names.
-fn root_dirs(ctx: &LintContext<'_>) -> Vec<PathBuf> {
-    let setting = ctx.settings().json.as_ref().and_then(|json| json.get("next")?.get("rootDir"));
+fn root_dirs(cwd: &Path, setting: Option<&serde_json::Value>) -> Vec<PathBuf> {
     match setting {
-        Some(serde_json::Value::String(pattern)) => glob_dirs(ctx.cwd(), pattern),
+        Some(serde_json::Value::String(pattern)) => glob_dirs(cwd, pattern),
         Some(serde_json::Value::Array(patterns)) => patterns
             .iter()
             .filter_map(serde_json::Value::as_str)
-            .flat_map(|pattern| glob_dirs(ctx.cwd(), pattern))
+            .flat_map(|pattern| glob_dirs(cwd, pattern))
             .collect(),
-        _ => vec![ctx.cwd().to_path_buf()],
+        _ => vec![cwd.to_path_buf()],
     }
 }
+
+/// `isDynamicPattern` of `fast-glob`. Any other pattern is a path, such as `apps/(web)`.
+static DYNAMIC: LazyLock<EcmaRegex> = LazyLock::new(|| {
+    EcmaRegex::new(
+        r"[*?]|\[[^[]*\]|(?:^|[^!*+?@])\([^(]*\|[^|]*\)|[!*+?@]\([^(]*\)|^[^{]*\{[^}]*(?:,|\.\.)[^}]*\}",
+        "",
+    )
+    .expect("the pattern is valid")
+});
 
 /// `globSync(pattern, { onlyDirectories: true })` of `fast-glob`.
 fn glob_dirs(cwd: &Path, pattern: &str) -> Vec<PathBuf> {
     let pattern = pattern.cow_replace('\\', "/");
+    // The original throws on an empty pattern
+    if pattern.is_empty() {
+        return vec![];
+    }
+    if !DYNAMIC.is_match(&pattern) {
+        // A folder that is not there has no pages
+        return vec![resolve_path(cwd, Path::new(pattern.as_ref()))];
+    }
     let segments: Vec<&str> = pattern.split('/').collect();
-    let is_magic = |segment: &&str| segment.contains(['*', '?', '[', '{']);
-    let Some(first) = segments.iter().position(is_magic) else {
-        let dir = resolve_path(cwd, Path::new(pattern.as_ref()));
-        return if !pattern.is_empty() && dir.is_dir() { vec![dir] } else { vec![] };
-    };
-    let base = segments[..first].join("/");
-    let base = if base.is_empty() && first > 0 { "/".to_string() } else { base };
-    let base = resolve_path(cwd, Path::new(&base));
-    let rest = segments[first..].join("/");
+    let is_plain = |segment: &&&str| !segment.contains(['*', '?', '[', '{', '(']);
+    let (base, rest) = segments.split_at(segments.iter().take_while(is_plain).count());
+    // Each segment keeps its slash, so a pattern such as `/*` starts at the root
+    let base: String = base.iter().flat_map(|segment| [*segment, "/"]).collect();
+    let rest = rest.join("/");
     let rest = rest.trim_end_matches('/');
+    let mut glob = String::new();
+    for char in rest.chars() {
+        // `(a|b)` is a group for `fast-glob`, and only text for `minimatch`
+        if char == '(' && !glob.ends_with(['!', '*', '+', '?', '@']) {
+            glob.push('@');
+        }
+        glob.push(char);
+    }
+    // The search goes down only, while `minimatch` would read `a/*/..` as `a`
+    if rest.split('/').any(|segment| segment == "..") {
+        return vec![];
+    }
+    let options = GlobOptions { nocomment: true, nonegate: true, ..GlobOptions::default() };
+    let glob = Minimatch::version_11(&glob, options);
     // How deep a match can be, where `**` stands for any number of folders
-    let depth = if rest.contains("**") { 32 } else { rest.split('/').count() };
-    let shows_hidden = rest.starts_with('.') || rest.contains("/.");
+    let is_deep = rest.contains("**");
+    let depth = if is_deep { usize::MAX } else { rest.split('/').count() };
     let mut found = vec![];
-    let mut pending = vec![(base.clone(), 0)];
-    while let Some((dir, level)) = pending.pop() {
-        if level == depth {
+    let mut pending = vec![(resolve_path(cwd, Path::new(&base)), String::new(), vec![])];
+    while let Some((dir, prefix, mut around)) = pending.pop() {
+        if around.len() == depth {
             continue;
         }
+        // A link can lead back to a folder that holds it, and `**` would go around without an end
+        let Ok(real) = dir.canonicalize() else { continue };
+        if is_deep && around.contains(&real) {
+            continue;
+        }
+        around.push(real);
         for entry in std::fs::read_dir(&dir).into_iter().flatten().flatten() {
             let name = entry.file_name();
-            if !entry.file_type().is_ok_and(|kind| kind.is_dir())
-                || (!shows_hidden && name.to_string_lossy().starts_with('.'))
-            {
+            let name = name.to_string_lossy();
+            // Wildcards skip hidden folders, and `.git` and `.pnpm` hold too many to look at
+            if name.starts_with('.') && !rest.contains('.') {
                 continue;
             }
-            let path = entry.path();
-            let relative = path.strip_prefix(&base).unwrap_or(&path).to_string_lossy();
-            if fast_glob::glob_match(rest, relative.as_ref()) {
-                found.push(path.clone());
+            // This follows a link, as the original does
+            if !entry.path().is_dir() {
+                continue;
             }
-            pending.push((path, level + 1));
+            let path = format!("{prefix}{name}");
+            if glob.matches(&path) {
+                found.push(entry.path());
+            }
+            pending.push((entry.path(), path + "/", around.clone()));
         }
     }
     found
@@ -411,7 +446,7 @@ fn patterns(page_dirs: &[PathBuf], app_dirs: &[PathBuf]) -> Vec<EcmaRegex> {
         .filter_map(|pattern| {
             // `/\[.*\]/g`, from the first `[` to the last `]`
             let pattern = match (pattern.find('['), pattern.rfind(']')) {
-                (Some(start), Some(end)) if start < end => {
+                (Some(start), Some(end)) => {
                     format!("{}((?!.+?\\..+?).*?){}", &pattern[..start], &pattern[end + 1..])
                 }
                 _ => pattern.clone(),

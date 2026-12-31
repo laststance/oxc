@@ -5,6 +5,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:11-1:12 'b' is assigned a value but never used.
 1:13-1:16 'foo' is defined but never used.
 1:24-1:27 'bar' is assigned a value but never used.
+1:20-1:21 'a' is assigned a value but never used.
 1:37-1:39 'c_' is defined but never used. Allowed unused vars must match /^_/u.
 1:20-1:21 'b' is defined but never used.
 1:18-1:24 'MyCard' is defined but never used.
@@ -124,6 +125,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:5-1:6 'a' is defined but never used.
 1:10-1:13 'foo' is defined but never used.
 1:12-1:14 'a1' is assigned a value but never used.
+1:12-1:13 'a' is assigned a value but never used.
 1:12-1:14 'a1' is assigned a value but never used.
 1:6-1:7 'a' is assigned a value but never used.
 1:14-1:15 'a' is assigned a value but never used.
@@ -211,6 +213,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:9-1:10 'a' is assigned a value but never used.
 1:13-1:14 'b' is defined but never used.
 3:9-3:10 'a' is defined but never used.
+1:11-1:12 'a' is assigned a value but never used.
 1:13-1:14 'b' is assigned a value but never used.
 1:10-1:14 'Card' is defined but never used.
 1:10-1:11 'a' is defined but never used.

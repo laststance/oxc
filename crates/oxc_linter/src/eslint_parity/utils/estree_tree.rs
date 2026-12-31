@@ -23,7 +23,6 @@ pub struct EstreeTree {
     items: Vec<Value>,
     /// JSON text of all strings, numbers and booleans.
     text: String,
-    root: EstreeId,
 }
 
 struct Node {
@@ -46,6 +45,9 @@ pub enum Value {
 }
 
 impl EstreeTree {
+    /// The `Program`, which the serializer starts with.
+    pub const ROOT: EstreeId = 0;
+
     /// @param `node_count` - Nodes of the Oxc AST, which tells how much room the tree takes.
     pub fn new(program: &Program, node_count: usize) -> Self {
         let is_typescript = program.source_type.is_typescript();
@@ -62,26 +64,17 @@ impl EstreeTree {
             open_items: vec![],
         };
         program.serialize(&mut builder);
-        let root = match builder.result {
-            Some(Value::Node(root)) => root,
-            _ => 0,
-        };
         Self {
             nodes: builder.nodes,
             fields: builder.fields,
             items: builder.items,
             text: builder.buffer.into_string(),
-            root,
         }
     }
 
     /// Number of nodes. A parent has a lower index than its children.
     pub fn len(&self) -> EstreeId {
         EstreeId::try_from(self.nodes.len()).unwrap_or(EstreeId::MAX)
-    }
-
-    pub fn root(&self) -> EstreeId {
-        self.root
     }
 
     /// Adds the child nodes in the order of the fields. Plain objects do not count.
@@ -191,22 +184,13 @@ impl EstreeTree {
 
     /// `children` in a list of the caller, which has to be empty.
     fn sorted_children_into(&self, node: EstreeId, children: &mut Vec<EstreeId>) {
-        for (_, value) in self.fields(node) {
-            let values = match value {
-                Value::Node(_) => std::slice::from_ref(value),
-                _ => self.items(*value),
-            };
-            children.extend(values.iter().filter_map(|value| match value {
-                Value::Node(child) if !self.r#type(*child).is_empty() => Some(*child),
-                _ => None,
-            }));
-        }
+        self.push_children(node, None, children);
         children.sort_by_key(|child| self.span(*child).start);
     }
 
     /// The outermost node with this range.
     pub fn find_outermost(&self, span: Span) -> Option<EstreeId> {
-        let mut node = self.root;
+        let mut node = Self::ROOT;
         while self.span(node) != span {
             let children = self.children(node);
             node = *children.iter().find(|child| self.span(**child).contains_inclusive(span))?;
@@ -219,8 +203,8 @@ impl EstreeTree {
         match (a, b) {
             (Value::Node(a), Value::Node(b)) => {
                 let (a_fields, b_fields) = (self.fields(a), self.fields(b));
-                self.r#type(a) == self.r#type(b)
-                    && a_fields.len() == b_fields.len()
+                // The type is a field too
+                a_fields.len() == b_fields.len()
                     && a_fields
                         .iter()
                         .zip(b_fields)
@@ -237,7 +221,7 @@ impl EstreeTree {
 
     /// Visits all nodes in depth-first order.
     pub fn walk(&self, mut visit: impl FnMut(Visit)) {
-        let mut stack = vec![Visit::Enter(self.root)];
+        let mut stack = vec![Visit::Enter(Self::ROOT)];
         // One list for the children of every node, so that no node allocates its own
         let mut children = vec![];
         while let Some(event) = stack.pop() {
@@ -342,11 +326,8 @@ impl StructSerializer for NodeBuilder<'_> {
         self.builder.open_fields.push((key, value));
     }
 
-    fn serialize_js_field<T: ESTree + ?Sized>(&mut self, key: &'static str, value: &T) {
-        if !self.builder.is_typescript {
-            self.serialize_field(key, value);
-        }
-    }
+    /// Only `JSXOpeningFragment` has such fields, and no rule reads them.
+    fn serialize_js_field<T: ESTree + ?Sized>(&mut self, _key: &'static str, _value: &T) {}
 
     fn serialize_ts_field<T: ESTree + ?Sized>(&mut self, key: &'static str, value: &T) {
         if self.builder.is_typescript {
@@ -360,8 +341,7 @@ impl StructSerializer for NodeBuilder<'_> {
     }
 
     fn end(self) {
-        let Builder { nodes, fields, items, open_fields, buffer, is_typescript, result, .. } =
-            self.builder;
+        let Builder { nodes, fields, items, open_fields, buffer, result, .. } = self.builder;
         let own = &open_fields[self.first_field..];
         let node = &mut nodes[self.id as usize];
         let (start, end) = node.r#type;
@@ -376,15 +356,6 @@ impl StructSerializer for NodeBuilder<'_> {
             *result = Some(*inner);
             open_fields.truncate(self.first_field);
             return;
-        }
-        if r#type == "TemplateElement" && !*is_typescript {
-            // espree widens the range over the delimiters, as typescript-eslint does
-            let is_tail = own.iter().any(|(key, value)| {
-                matches!((*key, value), ("tail", Value::Primitive(start, end))
-                    if &buffer.as_str()[*start..*end] == "true")
-            });
-            node.span.start -= 1;
-            node.span.end += if is_tail { 1 } else { 2 };
         }
         if r#type == "AssignmentPattern" {
             // typescript-eslint starts `@A() b = c` at `b`
@@ -411,8 +382,10 @@ impl StructSerializer for NodeBuilder<'_> {
         *result = Some(Value::Node(self.id));
     }
 
+    /// The serializers only ask this to widen the range of a typed name or a template part, and
+    /// espree widens the second one too.
     fn include_ts_fields(&self) -> bool {
-        self.builder.is_typescript
+        true
     }
 
     fn ranges(&self) -> bool {

@@ -1,7 +1,17 @@
 ---
 source: crates/oxc_linter/src/eslint_parity/tests.rs
 ---
+1:1-1:38 Designated alias 'b' is not assigned to 'this'.
+1:1-1:38 Designated alias 'a' is not assigned to 'this'.
+1:17-1:36 Designated alias 'd' is not assigned to 'this'.
+1:17-1:36 Designated alias 'b' is not assigned to 'this'.
+1:17-1:36 Designated alias 'c' is not assigned to 'this'.
 1:1-1:15 Unexpected alias 'context' for 'this'.
+1:1-1:38 Designated alias 'b' is not assigned to 'this'.
+1:1-1:38 Designated alias 'a' is not assigned to 'this'.
+1:17-1:36 Designated alias 'b' is not assigned to 'this'.
+1:17-1:36 Designated alias 'd' is not assigned to 'this'.
+1:17-1:36 Designated alias 'c' is not assigned to 'this'.
 1:5-1:9 Designated alias 'self' is not assigned to 'this'.
 1:5-1:19 Unexpected alias 'context' for 'this'.
 1:1-1:12 Unexpected alias 'that' for 'this'.

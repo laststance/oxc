@@ -4,8 +4,8 @@ use serde::Deserialize;
 use oxc_ast::{
     AstKind,
     ast::{
-        AccessorPropertyType, Expression, FormalParameter, FunctionType, NewExpression,
-        PropertyDefinitionType, PropertyKey, TSType, TSTypeAnnotation, TSTypeName, TSTypeReference,
+        Expression, FormalParameter, FunctionType, NewExpression, PropertyKey, TSType,
+        TSTypeAnnotation, TSTypeName, TSTypeReference,
     },
 };
 use oxc_diagnostics::OxcDiagnostic;
@@ -16,7 +16,10 @@ use oxc_span::{GetSpan, Span};
 use crate::{
     AstNode,
     context::LintContext,
-    eslint_parity::utils::{estree_nodes::is_optional_accessor, scope_manager::language_option},
+    eslint_parity::utils::{
+        estree_nodes::is_optional_accessor, scope_manager::language_option,
+        typescript::is_reference_to_global_function,
+    },
     fixer::RuleFixer,
     rule::{DefaultRuleConfig, Rule},
 };
@@ -54,25 +57,6 @@ enum Target<'a, 'b> {
     Binding(Span),
     /// Behind the key of a field, its `]` and its `?`.
     Field(&'b PropertyKey<'a>, bool),
-}
-
-/// Whether a name of a built-in array means the global one.
-fn is_global<'a>(node: &AstNode<'a>, name: Span, text: &str, ctx: &LintContext<'a>) -> bool {
-    let scopes = ctx.scope_manager();
-    let reference = std::iter::successors(Some(scopes.scope_of(node.id(), ctx)), |&scope| {
-        scopes.scopes[scope].upper
-    })
-    .find_map(|scope| {
-        scopes.scopes[scope].references.iter().map(|&reference| &scopes.references[reference]).find(
-            |reference| {
-                reference.identifier.name == text
-                    && name.contains_inclusive(reference.identifier.span)
-            },
-        )
-    });
-    reference
-        .and_then(|reference| reference.resolved)
-        .is_none_or(|variable| scopes.variables[variable].defs.is_empty())
 }
 
 declare_oxc_lint!(
@@ -121,9 +105,7 @@ impl Rule for ConsistentGenericConstructors {
                 Target::Binding(declarator.id.span()),
                 ctx,
             ),
-            AstKind::PropertyDefinition(property)
-                if property.r#type == PropertyDefinitionType::PropertyDefinition =>
-            {
+            AstKind::PropertyDefinition(property) => {
                 self.check(
                     node,
                     property.type_annotation.as_deref(),
@@ -132,9 +114,7 @@ impl Rule for ConsistentGenericConstructors {
                     ctx,
                 );
             }
-            AstKind::AccessorProperty(property)
-                if property.r#type == AccessorPropertyType::AccessorProperty =>
-            {
+            AstKind::AccessorProperty(property) => {
                 self.check(
                     node,
                     property.type_annotation.as_deref(),
@@ -160,9 +140,7 @@ impl Rule for ConsistentGenericConstructors {
 /// Whether ESTree has an `AssignmentPattern` for a parameter right below a function that is no
 /// arrow function.
 fn is_default_of_function(node: &AstNode, parameter: &FormalParameter, ctx: &LintContext) -> bool {
-    let is_property =
-        parameter.accessibility.is_some() || parameter.readonly || parameter.r#override;
-    !is_property
+    !parameter.has_modifier()
         && matches!(
             ctx.nodes().ancestor_kinds(node.id()).nth(1),
             Some(AstKind::Function(function)) if matches!(
@@ -196,7 +174,7 @@ impl ConsistentGenericConstructors {
             let TSTypeName::IdentifierReference(name) = &found.type_name else { return };
             if name.name != callee.name
                 || BUILT_IN_ARRAYS.contains(&name.name.as_str())
-                    && is_global(node, name.span, name.name.as_str(), ctx)
+                    && is_reference_to_global_function(&name.name, node.id(), name.span, ctx)
             {
                 return;
             }

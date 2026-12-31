@@ -204,18 +204,16 @@ pub fn first_import_before<'a>(
         .last()
 }
 
-/// `dir` and `name` of `path.parse` of Node.js, for a path with `/` separators.
+/// The folder of a path with `/` separators, and its last part without what follows the last dot.
+/// These are `dir` and `name` of `path.parse` of Node.js, but for `.x` and `..`, which no caller
+/// tells apart.
 pub fn parse_path(path: &str) -> (&str, &str) {
     let (dir, base) = match path.rsplit_once('/') {
         Some(("", base)) => ("/", base),
         Some((dir, base)) => (dir, base),
         None => ("", path),
     };
-    let name = match base.rfind('.') {
-        Some(dot) if dot > 0 && base != ".." => &base[..dot],
-        _ => base,
-    };
-    (dir, name)
+    (dir, base.rsplit_once('.').map_or(base, |(name, _)| name))
 }
 
 /// What follows the first `pages` of the file name, up to the next one. `None` if that is empty.

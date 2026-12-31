@@ -5,7 +5,9 @@ use oxc_macros::declare_oxc_lint;
 use crate::{
     AstNode,
     context::LintContext,
-    eslint_parity::utils::jsx_a11y::{aria_property, attribute_name, suggest_aria_properties},
+    eslint_parity::utils::jsx_a11y::{
+        NoOptions, aria_property, attribute_name, suggest_aria_properties,
+    },
     rule::Rule,
 };
 
@@ -35,6 +37,7 @@ declare_oxc_lint!(
     AriaProps,
     jsx_a11y,
     correctness,
+    config = NoOptions,
     version = "1.100.0",
     short_description = "Disallow unknown `aria-*` attributes.",
 );

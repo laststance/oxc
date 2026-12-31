@@ -6,7 +6,7 @@ use crate::{
     AstNode,
     context::LintContext,
     eslint_parity::utils::jsx_a11y::{
-        Attributes, Value, element_type, is_dom_element, is_interactive_element,
+        Attributes, NoOptions, Value, element_type, is_dom_element, is_interactive_element,
     },
     rule::Rule,
 };
@@ -37,6 +37,7 @@ declare_oxc_lint!(
     AriaActivedescendantHasTabindex,
     jsx_a11y,
     correctness,
+    config = NoOptions,
     version = "1.100.0",
     short_description = "Require focus on elements with `aria-activedescendant`.",
 );

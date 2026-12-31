@@ -1,10 +1,7 @@
 use schemars::JsonSchema;
 use serde::Deserialize;
 
-use oxc_ast::{
-    AstKind,
-    ast::{ChainElement, Expression},
-};
+use oxc_ast::{AstKind, ast::Expression};
 use oxc_macros::declare_oxc_lint;
 
 use crate::{
@@ -71,9 +68,6 @@ impl Rule for NoUnusedExpressions {
 
     fn run<'a>(&self, node: &AstNode<'a>, ctx: &LintContext<'a>) {
         let AstKind::ExpressionStatement(statement) = node.kind() else { return };
-        if self.is_used(&statement.expression) {
-            return;
-        }
         // One layer of these comes off before the core rule looks
         let expression = match statement.expression.without_parentheses() {
             Expression::TSInstantiationExpression(it) => &it.expression,
@@ -90,25 +84,6 @@ impl Rule for NoUnusedExpressions {
             ignore_directives: self.0.ignore_directives,
         };
         options.check(node, statement, expression, ctx);
-    }
-}
-
-impl NoUnusedExpressions {
-    /// Whether the expression is an optional call or an import, also behind the allowed operators.
-    fn is_used(&self, expression: &Expression) -> bool {
-        match expression.without_parentheses() {
-            Expression::LogicalExpression(logical) if self.0.allow_short_circuit => {
-                self.is_used(&logical.right)
-            }
-            Expression::ConditionalExpression(conditional) if self.0.allow_ternary => {
-                self.is_used(&conditional.alternate) && self.is_used(&conditional.consequent)
-            }
-            Expression::ChainExpression(chain) => {
-                matches!(chain.expression, ChainElement::CallExpression(_))
-            }
-            Expression::ImportExpression(_) => true,
-            _ => false,
-        }
     }
 }
 

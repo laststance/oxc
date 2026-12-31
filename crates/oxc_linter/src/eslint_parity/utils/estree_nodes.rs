@@ -13,7 +13,6 @@ use oxc_ast::{
         MemberExpression, PropertyKey, Statement, TSTypeAnnotation,
     },
 };
-use oxc_parser::Kind;
 use oxc_semantic::{AstNode, NodeId};
 use oxc_span::{GetSpan, Span};
 
@@ -68,12 +67,9 @@ pub fn is_expression(expression: &Expression, node: NodeId) -> bool {
     expression.without_parentheses().node_id() == node
 }
 
-/// Like [`is_expression`], for one argument of a call.
+/// Like [`is_expression`], for one argument of a call. What `...` spreads is none.
 pub fn is_argument(argument: &Argument, node: NodeId) -> bool {
-    match argument {
-        Argument::SpreadElement(spread) => spread.node_id() == node,
-        argument => is_expression(argument.to_expression(), node),
-    }
+    argument.as_expression().is_some_and(|expression| is_expression(expression, node))
 }
 
 /// `b` in every node that ESTree shapes as the `AssignmentPattern` `a = b`.
@@ -89,12 +85,9 @@ pub fn default_value(node: AstKind<'_>) -> Option<&Expression<'_>> {
 
 /// Whether ESLint treats the file as an ES module.
 ///
-/// Its config makes every `.ts`, `.tsx` and `.cts` file a module by default. Oxc calls one without
-/// `import` and `export` a script, and `.cts` CommonJS.
+/// Its config makes every `.cts` file a module by default, which Oxc calls CommonJS.
 pub fn is_module(ctx: &LintContext) -> bool {
-    let is_ts_file =
-        || ctx.file_extension().is_some_and(|ext| ext == "ts" || ext == "tsx" || ext == "cts");
-    ctx.source_type().is_module() || is_ts_file()
+    ctx.source_type().is_module() || ctx.file_extension().is_some_and(|ext| ext == "cts")
 }
 
 /// Whether an assignment or a destructuring pattern writes to a member expression.
@@ -164,7 +157,7 @@ pub fn nodes_at<'a, 'c>(ctx: &'c LintContext<'a>, offsets: &[u32]) -> Vec<Option
         .map(|(offset, node)| {
             let outside = decorators
                 .iter()
-                .find(|(span, _)| span.start <= *offset && *offset < span.end)
+                .find(|(span, _)| (span.start..span.end).contains(offset))
                 .map(|(_, around)| *around);
             outside.or_else(|| node.map(|node| to_estree_node(ctx, node, *offset)))
         })
@@ -240,101 +233,6 @@ pub fn estree_span<'a>(ctx: &LintContext<'a>, node: &AstNode<'a>) -> Span {
         _ => span.end,
     };
     Span::new(span.start, end)
-}
-
-/// A node of the ESTree that ESLint walks: its `type` and `range`.
-pub type EstreeNode = (Cow<'static, str>, Span);
-
-/// Adds the ESTree nodes that an Oxc node stands for, under ESLint's type names and ranges.
-///
-/// Rules that call `sourceCode.getNodeByRangeIndex` need it. Oxc names and nests some nodes
-/// differently, and ESTree has no node for parentheses or parameter lists.
-pub fn push_estree_nodes<'a>(
-    node: &AstNode<'a>,
-    ctx: &LintContext<'a>,
-    nodes: &mut Vec<EstreeNode>,
-) {
-    let mut span = estree_span(ctx, node);
-    let name: &'static str = match node.kind() {
-        AstKind::TSQualifiedName(_) if is_heritage_member(node, ctx) => "MemberExpression",
-        AstKind::ParenthesizedExpression(_)
-        | AstKind::Elision(_)
-        | AstKind::Hashbang(_)
-        | AstKind::CatchParameter(_)
-        | AstKind::FormalParameters(_)
-        | AstKind::WithClause(_) => return,
-        AstKind::IdentifierName(_)
-        | AstKind::IdentifierReference(_)
-        | AstKind::BindingIdentifier(_)
-        | AstKind::LabelIdentifier(_)
-        | AstKind::TSIndexSignatureName(_)
-        | AstKind::TSThisParameter(_) => "Identifier",
-        AstKind::BooleanLiteral(_)
-        | AstKind::NullLiteral(_)
-        | AstKind::NumericLiteral(_)
-        | AstKind::StringLiteral(_)
-        | AstKind::BigIntLiteral(_)
-        | AstKind::RegExpLiteral(_) => "Literal",
-        AstKind::ObjectProperty(_)
-        | AstKind::ObjectMethodProperty(_)
-        | AstKind::BindingProperty(_)
-        | AstKind::AssignmentTargetPropertyIdentifier(_)
-        | AstKind::AssignmentTargetPropertyProperty(_) => "Property",
-        AstKind::ComputedMemberExpression(_)
-        | AstKind::StaticMemberExpression(_)
-        | AstKind::PrivateFieldExpression(_) => "MemberExpression",
-        AstKind::ImportMeta(_) | AstKind::NewTarget(_) => "MetaProperty",
-        AstKind::PrivateInExpression(_) => "BinaryExpression",
-        AstKind::ArrayAssignmentTarget(_) => "ArrayPattern",
-        AstKind::ObjectAssignmentTarget(_) => "ObjectPattern",
-        AstKind::AssignmentTargetRest(_)
-        | AstKind::BindingRestElement(_)
-        | AstKind::FormalParameterRest(_) => "RestElement",
-        AstKind::AssignmentTargetWithDefault(_) => "AssignmentPattern",
-        AstKind::Directive(_) => "ExpressionStatement",
-        AstKind::FunctionBody(_) => "BlockStatement",
-        AstKind::ExportDeclaration(_) | AstKind::ExportFromDeclaration(_) => {
-            "ExportNamedDeclaration"
-        }
-        AstKind::TSExternalModuleDeclaration(_)
-        | AstKind::TSNamespaceDeclaration(_)
-        | AstKind::TSGlobalDeclaration(_) => "TSModuleDeclaration",
-        AstKind::TSImportTypeQualifiedName(_) => "TSQualifiedName",
-        AstKind::Function(function) => match function.r#type {
-            FunctionType::FunctionDeclaration => "FunctionDeclaration",
-            FunctionType::FunctionExpression => "FunctionExpression",
-            FunctionType::TSDeclareFunction => "TSDeclareFunction",
-            FunctionType::TSEmptyBodyFunctionExpression => "TSEmptyBodyFunctionExpression",
-        },
-        AstKind::Class(class) if class.is_expression() => "ClassExpression",
-        AstKind::Class(_) => "ClassDeclaration",
-        AstKind::MethodDefinition(method) if method.r#type.is_abstract() => {
-            "TSAbstractMethodDefinition"
-        }
-        AstKind::PropertyDefinition(property) if property.r#type.is_abstract() => {
-            "TSAbstractPropertyDefinition"
-        }
-        AstKind::AccessorProperty(property) if property.r#type.is_abstract() => {
-            "TSAbstractAccessorProperty"
-        }
-        // Only a default value or a modifier makes a parameter a node of its own
-        AstKind::FormalParameter(parameter) => {
-            if parameter.accessibility.is_some() || parameter.readonly || parameter.r#override {
-                nodes.push(("TSParameterProperty".into(), span));
-            }
-            if parameter.initializer.is_none() {
-                return;
-            }
-            span.start = parameter.pattern.span().start;
-            "AssignmentPattern"
-        }
-        // The rest have the same name in both trees
-        kind => {
-            nodes.push((format!("{:?}", kind.ty()).into(), span));
-            return;
-        }
-    };
-    nodes.push((name.into(), span));
 }
 
 /// Whether ESTree has a `MemberExpression` where Oxc has a qualified name: `implements A.B`.
@@ -446,7 +344,7 @@ pub fn attribute_name<'a>(name: &JSXAttributeName<'a>) -> Cow<'a, str> {
 /// export.
 ///
 /// In ESTree both the export and the class start behind such a decorator, so nothing inside of it is
-/// found by its place in the text. The rule has to be declared with `tokens`.
+/// found by its place in the text.
 pub fn decorators_before_export<'a, 'c>(ctx: &'c LintContext<'a>) -> Vec<(Span, &'c AstNode<'a>)> {
     let nodes = ctx.nodes();
     let mut found = vec![];
@@ -460,13 +358,7 @@ pub fn decorators_before_export<'a, 'c>(ctx: &'c LintContext<'a>) -> Vec<(Span, 
             continue;
         }
         // `export @decorator() class A {}` has the keyword in front
-        let is_before = ctx
-            .source_code()
-            .tokens_in(export.span())
-            .iter()
-            .find(|token| token.kind() == Kind::Export)
-            .is_some_and(|keyword| decorator.span.end <= keyword.start());
-        if is_before {
+        if decorator.span.end <= export.span().start {
             found.push((decorator.span, nodes.parent_node(export.id())));
         }
     }
