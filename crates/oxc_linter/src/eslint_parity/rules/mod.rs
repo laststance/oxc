@@ -689,6 +689,7 @@ pub(crate) mod react {
     pub mod jsx_max_props_per_line;
     pub mod jsx_newline;
     pub mod jsx_no_bind;
+    pub mod jsx_no_comment_textnodes;
     pub mod jsx_no_constructed_context_values;
     pub mod jsx_no_duplicate_props;
     pub mod jsx_no_leaked_render;
