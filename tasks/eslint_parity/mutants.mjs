@@ -3,7 +3,10 @@
  * cases of the rule notice each change.
  *
  * Usage: node mutants.mjs [--file <part of a path>]... [--in-diff <diff file>] [--jobs <n>]
- *   [--checkout <folder>] [--shard <k>/<n>]
+ *   [--checkout <folder>] [--shard <k>/<n>] [--again]
+ *
+ * `--again` tests only the mutants that the last run missed, with the build of that run. It takes
+ * seconds and tells which ones new cases catch. A change in the code needs a run without it.
  *
  * The mutants are the ones that `cargo mutants --list` names. It would build the linter again for each
  * of them, which takes days for all rules. `eslint_parity_mutate` puts them into one build instead.
@@ -26,7 +29,7 @@ const OUT = join(import.meta.dirname, "out/mutants");
 const { values: flags } = parseArgs({
   options: {
     file: { type: "string", multiple: true }, "in-diff": { type: "string" }, jobs: { type: "string" },
-    checkout: { type: "string" }, shard: { type: "string" },
+    checkout: { type: "string" }, shard: { type: "string" }, again: { type: "boolean" },
   },
 });
 /** Next to the other worktrees, also when this runs in one of them. */
@@ -252,21 +255,39 @@ function runCargoMutants(mutants) {
   return results;
 }
 
-run(cargo, ["build", "-q", "-p", "eslint_parity", "--bin", "eslint_parity_mutate"], { cwd: ROOT });
-prepareCheckout();
-const mutants = listMutants();
-if (mutants.length === 0) {
-  console.log("no mutants");
-  process.exit(0);
+const RESULTS = join(import.meta.dirname, "out/mutants.json");
+/** Builds the mutants of the sources as they are now. No mutant has a state yet, but those that cannot run. */
+function startRun() {
+  run(cargo, ["build", "-q", "-p", "eslint_parity", "--bin", "eslint_parity_mutate"], { cwd: ROOT });
+  prepareCheckout();
+  const mutants = listMutants();
+  if (mutants.length === 0) {
+    console.log("no mutants");
+    process.exit(0);
+  }
+  const names = nameMutants(mutants);
+  const originals = new Map([...new Set(mutants.map(({ file }) => file)), `${PARITY}/mod.rs`].map((file) => [file, readFileSync(join(checkout, file), "utf8")]));
+  // The build changes the sources, so this reads them first
+  const caseFiles = findCaseFiles();
+  const { unviable, left } = build(mutants);
+  // `cargo mutants` needs the sources as they were
+  for (const [file, text] of originals) writeFileSync(join(checkout, file), text);
+  rmSync(join(checkout, PARITY, "mutant.rs"), { force: true });
+  return { mutants, names, caseFiles, states: new Map([...unviable].map((id) => [id, "unviable"])), left };
 }
-const names = nameMutants(mutants);
-const originals = new Map([...new Set(mutants.map(({ file }) => file)), `${PARITY}/mod.rs`].map((file) => [file, readFileSync(join(checkout, file), "utf8")]));
-// The build changes the sources, so this reads them first
-const caseFiles = findCaseFiles();
-const { unviable, left } = build(mutants);
-const states = new Map([...unviable].map((id) => [id, "unviable"]));
-const reached = await findReached([...new Set(mutants.flatMap(caseFiles))]);
-const queue = mutants.map((_, index) => index + 1).filter((id) => !unviable.has(id) && !left.has(id));
+
+/** Takes the mutants and the build of the last run, and the cases as they are now. */
+function continueRun() {
+  run("rsync", ["-a", "--delete", "--checksum", join(ROOT, PARITY, "cases"), join(checkout, PARITY)]);
+  const last = JSON.parse(readFileSync(RESULTS, "utf8"));
+  const mutants = JSON.parse(readFileSync(join(OUT, "list.json"), "utf8"));
+  const states = new Map(last.filter(({ state }) => state !== "missed").map(({ id, state }) => [id, state]));
+  return { mutants, names: last.map(({ mutant }) => mutant), caseFiles: findCaseFiles(), states, left: new Set() };
+}
+
+const { mutants, names, caseFiles, states, left } = flags.again ? continueRun() : startRun();
+const queue = mutants.map((_, index) => index + 1).filter((id) => !states.has(id) && !left.has(id));
+const reached = await findReached([...new Set(queue.flatMap((id) => caseFiles(mutants[id - 1])))]);
 let finished = 0;
 const total = queue.length;
 await Promise.all(Array.from({ length: jobs }, async () => {
@@ -278,18 +299,22 @@ await Promise.all(Array.from({ length: jobs }, async () => {
   }
 }));
 
-// `cargo mutants` needs the sources as they were
-for (const [file, text] of originals) writeFileSync(join(checkout, file), text);
-rmSync(join(checkout, PARITY, "mutant.rs"), { force: true });
-if (left.size > 0) {
-  console.log(`${left.size} mutants go through cargo mutants`);
-  const results = runCargoMutants([...left].map((id) => mutants[id - 1]));
-  for (const id of left) states.set(id, results.get(mutants[id - 1].name) ?? "not run");
+/** Writes what is known about each mutant to `out/mutants.json`. */
+function writeResults() {
+  const equivalent = new Map(readFileSync(join(import.meta.dirname, "equivalent-mutants.jsonl"), "utf8").split("\n").filter(Boolean).map((line) => JSON.parse(line)).map(({ mutant, why }) => [mutant, why]));
+  const results = mutants.map((mutant, index) => ({ mutant: names[index], at: mutant.name.match(/:(\d+:\d+): /)[1], file: mutant.file, id: index + 1, state: states.get(index + 1) ?? "not run", why: equivalent.get(names[index]), rules: caseFiles(mutant).map((path) => path.split("/cases/")[1].replace(/\.jsonl$/, "")) }));
+  writeFileSync(RESULTS, JSON.stringify(results, null, 1));
+  return results;
 }
 
-const equivalent = new Map(readFileSync(join(import.meta.dirname, "equivalent-mutants.jsonl"), "utf8").split("\n").filter(Boolean).map((line) => JSON.parse(line)).map(({ mutant, why }) => [mutant, why]));
-const results = mutants.map((mutant, index) => ({ mutant: names[index], at: mutant.name.match(/:(\d+:\d+): /)[1], file: mutant.file, id: index + 1, state: states.get(index + 1), why: equivalent.get(names[index]), rules: caseFiles(mutant).map((path) => path.split("/cases/")[1].replace(/\.jsonl$/, "")) }));
-writeFileSync(join(import.meta.dirname, "out/mutants.json"), JSON.stringify(results, null, 1));
+let results = writeResults();
+if (left.size > 0) {
+  // Each of them needs a build, so the results of all others are there before
+  console.log(`${left.size} mutants go through cargo mutants`);
+  const own = runCargoMutants([...left].map((id) => mutants[id - 1]));
+  for (const id of left) states.set(id, own.get(mutants[id - 1].name) ?? "not run");
+  results = writeResults();
+}
 const count = (state) => results.filter((result) => result.state === state).length;
 const missed = results.filter(({ state, why }) => (state === "missed" || state === "not run") && !why);
 for (const { mutant, at, state } of missed.slice(0, 200)) console.log(`${state.toUpperCase()} ${at} ${mutant}`);
