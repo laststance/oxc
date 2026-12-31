@@ -24,6 +24,16 @@ function losesPrecision(literal) {
   return `${isReported}\n`;
 }
 
+/**
+ * Whether V8 gives this answer on x64 only.
+ *
+ * It sums up the digits of a number with an odd base as a float, and ARM rounds once where x64 rounds twice:
+ * `parseInt("590682970532", 34)` ends in 300 there and in 370 here. The port does what x64 does.
+ * `library-ports.mjs` asks this, so a Mac neither compares such an input nor writes it again.
+ */
+export const dependsOnProcessor = ({ text, radix }) =>
+  text !== undefined && radix !== undefined && ![2, 4, 8, 10, 16, 32].includes(radix) && Math.abs(parseInt(text, radix)) > Number.MAX_SAFE_INTEGER;
+
 export function want({ text, radix, number, method, argument, literal }) {
   if (literal !== undefined) return losesPrecision(literal);
   if (text !== undefined) return `${numberText(parseInt(text, radix))} ${numberText(parseFloat(text))}\n`;
