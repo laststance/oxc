@@ -4,6 +4,7 @@ use serde::Deserialize;
 use oxc_ast::{AstKind, Comment};
 use oxc_diagnostics::OxcDiagnostic;
 use oxc_macros::declare_oxc_lint;
+use oxc_parser::Kind;
 use oxc_span::{GetSpan, Span};
 
 use crate::{
@@ -87,6 +88,8 @@ impl Rule for BlockSpacing {
             AstKind::StaticBlock(_) => tokens.get(1),
             _ => tokens.first(),
         };
+        // Behind a modifier that only `tsc` refuses, as in `in static {}`, it is the `static` keyword
+        let open = open.filter(|open| open.kind() == Kind::LCurly);
         let (Some(open), Some(close)) = (open, tokens.last()) else { return };
         let (open, close) = (open.span(), close.span());
         let (Some(first), Some(last)) = (
