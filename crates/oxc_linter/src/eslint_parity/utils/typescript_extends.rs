@@ -597,7 +597,6 @@ fn is_redundant_super_call(method: &MethodDefinition, body: &[Statement]) -> boo
         && names.iter().zip(&call.arguments).all(|((name, is_rest), argument)| {
             let argument = match argument {
                 Argument::SpreadElement(spread) if *is_rest => Some(&spread.argument),
-                Argument::SpreadElement(_) => None,
                 _ if *is_rest => None,
                 argument => argument.as_expression(),
             };
