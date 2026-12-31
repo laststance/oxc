@@ -51,6 +51,8 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:48-1:49 'b' is defined but never used.
 1:5-1:8 'min' is assigned a value but never used.
 1:13-1:15 'a1' is assigned a value but never used.
+1:10-1:11 'f' is defined but never used.
+1:15-1:16 'a' is defined but never used.
 1:14-1:15 'a' is defined but never used.
 1:22-1:23 'a' is assigned a value but never used.
 1:14-1:15 'a' is defined but never used.
@@ -91,6 +93,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:7-1:8 'x' is assigned a value but never used.
 2:10-2:16 'unused' is defined but never used.
 4:2-4:3 'a' is defined but never used.
+1:16-1:17 'a' is assigned a value but never used.
 1:19-1:23 'rest' is defined but never used.
 1:13-1:21 'resource' is assigned a value but never used.
 1:10-1:11 'f' is defined but never used.
@@ -159,6 +162,8 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:14-1:15 'a' is defined but never used.
 1:11-1:12 'a' is assigned a value but never used.
 1:19-1:20 'x' is assigned a value but never used.
+1:7-1:8 'c' is assigned a value but never used.
+1:24-1:25 'a' is defined but never used.
 1:11-1:13 '_a' is defined but never used.
 1:16-1:17 'c' is assigned a value but never used.
 1:14-1:15 'a' is assigned a value but never used.
@@ -183,6 +188,8 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:10-1:11 'a' is defined but never used.
 1:31-1:32 'a' is defined but never used.
 2:21-2:22 'x' is assigned a value but never used.
+1:11-1:12 'I' is defined but never used.
+1:17-1:18 'a' is defined but never used.
 1:8-1:9 'a' is assigned a value but never used.
 1:14-1:15 'a' is defined but never used.
 1:28-1:29 'a' is assigned a value but never used.
@@ -310,6 +317,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 4:3-4:4 '_' is assigned a value but never used. Allowed unused caught errors must match /foo/u.
 2:13-2:19 'coords' is assigned a value but never used.
 1:12-1:13 'b' is assigned a value but never used.
+1:11-1:12 'a' is assigned a value but never used.
 1:16-1:22 'Button' is defined but never used.
 1:13-1:14 'b' is assigned a value but never used.
 1:5-1:6 'a' is assigned a value but never used.
