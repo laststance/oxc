@@ -66,11 +66,9 @@ fn is_content_prop(name: &str) -> bool {
 }
 
 fn check_element(element: &JSXElement, ctx: &LintContext) {
-    let name = match &element.opening_element.name {
-        JSXElementName::Identifier(name) => name.name.as_str(),
-        JSXElementName::IdentifierReference(name) => name.name.as_str(),
-        _ => return,
-    };
+    // Oxc has another node for a name with a capital, which is no DOM element
+    let JSXElementName::Identifier(name) = &element.opening_element.name else { return };
+    let name = name.name.as_str();
     if !VOID_ELEMENTS.contains(&name) {
         return;
     }
@@ -123,8 +121,7 @@ fn check_call(call: &CallExpression) -> Option<(&'static str, usize)> {
             ),
         }
     });
-    let reports = usize::from(call.arguments.len() > 2) + usize::from(has_content);
-    (reports > 0).then_some((element, reports))
+    Some((element, usize::from(call.arguments.len() > 2) + usize::from(has_content)))
 }
 
 impl Rule for VoidDomElementsNoChildren {

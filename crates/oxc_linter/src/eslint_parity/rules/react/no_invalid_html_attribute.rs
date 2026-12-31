@@ -306,20 +306,16 @@ fn is_blank_unit(unit: u16) -> bool {
 
 /// The runs of units that are all blank, or all not, as `/(\s+)/g` and `/(\S+)/g` find them.
 fn runs(units: &[u16], blank: bool) -> Vec<(usize, usize)> {
-    let mut runs = vec![];
-    let mut at = 0;
-    while at < units.len() {
-        let start = at;
-        while at < units.len() && is_blank_unit(units[at]) == blank {
-            at += 1;
-        }
-        if at > start {
-            runs.push((start, at));
-        } else {
-            at += 1;
-        }
-    }
-    runs
+    let mut end = 0;
+    units
+        .chunk_by(|one, next| is_blank_unit(*one) == is_blank_unit(*next))
+        .map(|run| {
+            let start = end;
+            end += run.len();
+            (start, end)
+        })
+        .filter(|(start, _)| is_blank_unit(units[*start]) == blank)
+        .collect()
 }
 
 /// What `/(?=(\b\S+\s*\S+))/g` captures: at the start of each word, that word and the next.
@@ -338,12 +334,9 @@ fn pairs(units: &[u16]) -> Vec<&[u16]> {
             }
             let first = end_of(at, false);
             let next = end_of(first, true);
-            if next < units.len() {
-                Some(&units[at..end_of(next, false)])
-            } else {
-                // Without a next word, the two `\S+` share this one
-                (first - at >= 2).then(|| &units[at..first])
-            }
+            // Without a next word, the two `\S+` share this one. They need two units for that, but the
+            // caller only looks at pairs that start with `shortcut`
+            Some(&units[at..if next < units.len() { end_of(next, false) } else { first }])
         })
         .collect()
 }
@@ -626,11 +619,9 @@ impl Rule for NoInvalidHtmlAttribute {
         }
         match node.kind() {
             AstKind::JSXOpeningElement(element) => {
-                let name = match &element.name {
-                    JSXElementName::Identifier(name) => name.name.as_str(),
-                    JSXElementName::IdentifierReference(name) => name.name.as_str(),
-                    _ => return,
-                };
+                // Oxc has another node for a name with a capital, which is no HTML element
+                let JSXElementName::Identifier(name) = &element.name else { return };
+                let name = name.name.as_str();
                 if HTML_ELEMENTS.binary_search(&name).is_err() {
                     return;
                 }
