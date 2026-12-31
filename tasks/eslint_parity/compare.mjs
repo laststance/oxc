@@ -56,7 +56,7 @@ const problems = (expected, actual) => {
 
 const table = {};
 const totals = { rules: 0, passing: 0, documented: 0, missing: 0, cases: 0, equal: 0 };
-for (const [name, { plugin, secondNames }] of Object.entries(ORIGINALS)) {
+for (const [name, { plugin, secondNames, neverEqual = [] }] of Object.entries(ORIGINALS)) {
   if (onlyPackage && onlyPackage !== name) continue;
   const file = join(ROOT, "out/expected", `${name.replace("/", "__")}.jsonl`);
   if (!existsSync(file)) continue;
@@ -100,7 +100,11 @@ for (const [name, { plugin, secondNames }] of Object.entries(ORIGINALS)) {
   for (const [rule, row] of Object.entries(rules)) {
     delete row.shown;
     const proves = row.reported > 0 || NEVER_REPORT.has(rule);
-    row.state = row.differences.missing ? "missing" : proves && row.equal === row.cases ? "pass" : row.notSupported > 0 && row.equal + row.notSupported === row.cases ? "documented" : "differs";
+    // Its recorded cases can all be equal, but real code still shows known differences
+    const isKnownToDiffer = neverEqual.includes(rule);
+    row.state = row.differences.missing ? "missing"
+      : proves && row.equal === row.cases && !isKnownToDiffer ? "pass"
+      : (row.notSupported > 0 || isKnownToDiffer) && row.equal + row.notSupported === row.cases ? "documented" : "differs";
   }
   table[name] = rules;
   const rows = Object.values(rules);
