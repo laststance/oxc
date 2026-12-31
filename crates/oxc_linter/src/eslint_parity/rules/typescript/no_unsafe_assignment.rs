@@ -11,7 +11,7 @@ use crate::{
     AstNode,
     context::LintContext,
     eslint_parity::utils::{
-        ts_api_utils::is_intrinsic_error_type,
+        ts_api_utils::{get_properties, is_intrinsic_error_type},
         type_utils::{
             TypeText, get_contextual_type, is_type_any_array_type, is_type_any_type,
             is_type_unknown_type, is_unsafe_assignment,
@@ -297,13 +297,18 @@ fn check_pattern<'a>(
     comparison: Comparison,
     ctx: &LintContext<'a>,
 ) {
+    let types = ctx.types();
+    // The original asks for the type of the pattern first. In `const { a } = b ? {} : c`, the checker then
+    // knows the type of `c` before it makes the one of `{}`, and `get_properties` follows that order
+    if matches!(pattern.shape, Shape::Object(_)) {
+        types.type_at(pattern.node);
+    }
     if check_assignment(pattern.node, sender, span, comparison, ctx) {
         return;
     }
     if matches!(pattern.shape, Shape::Other) {
         return;
     }
-    let types = ctx.types();
     let node = types.ts_expression(sender);
     check_destructure(pattern, types.type_of(sender), node, ctx);
 }
@@ -343,8 +348,7 @@ fn check_destructure<'a>(
         Shape::Object(properties) => {
             let senders: FxHashMap<&str, P<Type>> = {
                 let mut checker = types.checker();
-                checker
-                    .get_properties_of_type(sender)
+                get_properties(&mut checker, types.program, sender)
                     .iter()
                     .filter_map(|property| {
                         let ty = checker.get_type_of_symbol_at_location(*property, Some(node))?;

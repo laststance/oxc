@@ -18,6 +18,7 @@ use oxc_span::{GetSpan, Span};
 use crate::{
     AstNode,
     context::LintContext,
+    eslint_parity::utils::estree_nodes::key_span,
     rule::{DefaultRuleConfig, Rule},
 };
 
@@ -45,8 +46,7 @@ impl Visit<'_> for FindThis {
 
 /// Key of a signature as written, with its brackets and `?`.
 fn method_key<'a>(key: &PropertyKey<'a>, optional: bool, ctx: &LintContext<'a>) -> String {
-    let span =
-        key.as_expression().map_or_else(|| key.span(), |key| key.without_parentheses().span());
+    let span = key_span(key);
     let text = ctx.source_range(span);
     let question = if optional { "?" } else { "" };
     if key.is_computed() { format!("[{text}]{question}") } else { format!("{text}{question}") }

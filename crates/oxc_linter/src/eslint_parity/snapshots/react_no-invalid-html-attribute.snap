@@ -307,6 +307,8 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:9-1:27 ”rel“ attribute values should be space delimited.
 1:8-1:20 “alternatex” is never a valid “rel” attribute value.
 1:8-1:30 “alternatex” is never a valid “rel” attribute value.
+1:32-1:35 The ”rel“ attribute only has meaning on the tags: "<link>", "<a>", "<area>", "<form>"
+1:79-1:82 The ”rel“ attribute only has meaning on the tags: "<link>", "<a>", "<area>", "<form>"
 1:11-1:19 “author” is not a valid “rel” attribute value for <form>.
 1:11-1:21 “pingback” is not a valid “rel” attribute value for <area>.
 1:33-1:55 “alternate alternatex” is never a valid “rel” attribute value.

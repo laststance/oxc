@@ -9,12 +9,15 @@ use oxc_ast::{
 use oxc_diagnostics::OxcDiagnostic;
 use oxc_macros::declare_oxc_lint;
 use oxc_parser::Token;
-use oxc_span::{GetSpan, Span};
+use oxc_span::Span;
 
 use crate::{
     AstNode,
     context::LintContext,
-    eslint_parity::utils::object_keys::{KeyOrder, Order, property_name},
+    eslint_parity::utils::{
+        estree_nodes::key_span,
+        object_keys::{KeyOrder, Order, property_name},
+    },
     rule::{Rule, TupleRuleConfig},
 };
 
@@ -144,9 +147,7 @@ impl SortKeys {
             if let (Some(above), Some(name)) = (above, name)
                 && !key_order.allows(&above, &name)
             {
-                let key_span = key
-                    .as_expression()
-                    .map_or_else(|| key.span(), |key| key.without_parentheses().span());
+                let key_span = key_span(key);
                 ctx.diagnostic(
                     OxcDiagnostic::warn(key_order.message(&name, &above)).with_label(key_span),
                 );

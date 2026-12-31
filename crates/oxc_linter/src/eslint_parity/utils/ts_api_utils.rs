@@ -2,6 +2,8 @@
 //!
 //! Function names follow the original, so a rule reads the same in both languages.
 
+use std::borrow::Cow;
+
 use oxc_ecmascript::StringToNumber;
 use oxc_syntax::number::ToJsString;
 use oxc_type_aware::{
@@ -116,33 +118,40 @@ pub fn number_index_type(checker: &mut Checker, ty: P<Type>) -> Option<P<Type>> 
     checker.get_number_index_type(ty)
 }
 
-/// `type.getProperties()`, as TypeScript 6 answers it.
+/// `type.getProperties()` and `checker.getPropertiesOfType(type)`, as TypeScript 6 answers them.
 ///
-/// The properties of a union are the ones that each part has. TypeScript 6 goes through those that the first part
-/// declares, and version 7 through those of the part with the fewest. So `number | {}` has `toString` in version 6
-/// only, because `{}` has it without declaring it.
-pub fn get_properties(checker: &mut Checker, ty: P<Type>) -> Vec<P<Symbol>> {
-    // Version 6 sorts these in front of all types that code declares, in this order
-    const FIRST: [TypeFlags; 5] = [
-        TypeFlags::String,
-        TypeFlags::Number,
-        TypeFlags::BigInt,
-        TypeFlags::BooleanLiteral,
-        TypeFlags::ESSymbol,
-    ];
-    let parts = union_constituents(&ty);
-    let first = FIRST.iter().find_map(|flag| parts.iter().find(|it| it.flags().intersects(*flag)));
-    match first {
-        // `null` and `undefined` come even before them. Then the union has no property at all
-        Some(first) => {
-            let properties = checker.get_properties_of_type(*first);
-            properties
-                .iter()
-                .filter_map(|it| get_property_of_type(checker, ty, it.name()))
-                .collect()
-        }
-        None => checker.get_properties_of_type(ty).to_vec(),
+/// Every rule that lists the properties of a type that can be a union calls this. The checker follows version 7,
+/// which goes through the properties of the part with the fewest. Version 6 goes through those of the first part,
+/// and then of the next ones as long as the parts have an index signature, as `string` has. A property counts if
+/// all parts have it, and an object literal has every property as `undefined`. So `a ?? {}` has the properties of
+/// `a` in version 6 only, and `string | {}` has the `toString` that `{}` does not declare.
+pub fn get_properties(
+    checker: &mut Checker,
+    program: &Program,
+    ty: P<Type>,
+) -> Cow<'static, [P<Symbol>]> {
+    let ty = checker.get_reduced_apparent_type(ty);
+    if !ty.is_union() {
+        return Cow::Borrowed(checker.get_properties_of_type(ty));
     }
+    // Version 6 sorts the parts by the time at which it made them, and `null`, `string` and the like come first. This
+    // option gives it the order of version 7
+    let mut parts = ty.types().to_vec();
+    if !program.options().stable_type_ordering.is_true() {
+        parts.sort_by_key(|part| part.id().0);
+    }
+    let mut properties: Vec<P<Symbol>> = vec![];
+    for part in parts {
+        for declared in checker.get_properties_of_type(part) {
+            if !properties.iter().any(|it| it.name() == declared.name()) {
+                properties.extend(checker.get_property_of_type(ty, declared.name()));
+            }
+        }
+        if checker.get_index_infos_of_type_exported(part).is_empty() {
+            break;
+        }
+    }
+    Cow::Owned(properties)
 }
 
 /// A property by the name that the checker uses inside, so a symbol such as `[Symbol.iterator]` is

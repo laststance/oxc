@@ -63,6 +63,8 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 9:13-9:19 Default prop types declarations should be sorted alphabetically
 14:11-14:19 Default prop types declarations should be sorted alphabetically
 15:11-15:19 Default prop types declarations should be sorted alphabetically
+1:65-1:73 Default prop types declarations should be sorted alphabetically
+1:81-1:87 Default prop types declarations should be sorted alphabetically
 9:13-9:19 Default prop types declarations should be sorted alphabetically
 9:11-9:17 Default prop types declarations should be sorted alphabetically
 10:13-10:19 Default prop types declarations should be sorted alphabetically
