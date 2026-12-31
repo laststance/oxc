@@ -167,8 +167,13 @@ export function readNotSupported(name) {
 }
 
 /**
- * Rules that never report. They mark variables as used, so `no-unused-vars` leaves them alone, and
- * `eslint_parity/tests.rs` checks that. For every other rule, equal results without a single report
- * would prove nothing.
+ * Rules that never report. For every other rule, equal results without a single report would prove
+ * nothing.
+ *
+ * `jsx-uses-react` and `jsx-uses-vars` mark variables as used, so `no-unused-vars` leaves them alone.
+ * `eslint_parity/tests.rs` checks that. The others are rules of `eslint-plugin-react-hooks` 7.1.1:
+ * nothing in its compiler raises an error of the category of `fbt` or `memoized-effect-dependencies`,
+ * errors of `config` have no place in the file and the plugin drops those, and
+ * `component-hook-factories` is empty and deprecated.
  */
-export const NEVER_REPORT = new Set(["jsx-uses-react", "jsx-uses-vars"]);
+export const NEVER_REPORT = new Set(["jsx-uses-react", "jsx-uses-vars", "fbt", "memoized-effect-dependencies", "config", "component-hook-factories"]);

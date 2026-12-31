@@ -6,7 +6,6 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:8-1:11 No default export found in imported module "./dynamic-import-esm-pkg/only.js".
 1:8-1:11 No default export found in imported module "./typescript-export-as-default-namespace".
 1:8-1:13 No default export found in imported module "./typescript-export-assign-default-namespace".
-1:8-1:11 No default export found in imported module "./Named-Exports".
 1:8-1:11 No default export found in imported module "./dynamic-import-esm-no-default".
 1:8-1:11 No default export found in imported module "./dynamic-import-esm-no-default".
 1:17-1:33 Parse errors in imported module './malformed.js': 'return' outside of function (1:1)

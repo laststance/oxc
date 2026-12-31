@@ -897,8 +897,11 @@ pub fn check_recorded_cases(file: &Path, alias: Option<&str>) -> Result<String, 
             continue;
         }
         if let Outcome::Reports { reports: actual } = &actual {
-            for Report { message, line, column, end_line, end_column, .. } in actual {
-                let _ = writeln!(reports, "{line}:{column}-{end_line}:{end_column} {message}");
+            // Linux leaves these cases out, and the snapshot has to be the same everywhere
+            if !case.ignores_casing {
+                for Report { message, line, column, end_line, end_column, .. } in actual {
+                    let _ = writeln!(reports, "{line}:{column}-{end_line}:{end_column} {message}");
+                }
             }
             if is_same(expected, actual) {
                 continue;

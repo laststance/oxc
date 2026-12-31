@@ -1,8 +1,15 @@
-use std::cell::{OnceCell, RefCell};
+use std::{
+    cell::{OnceCell, RefCell},
+    rc::Rc,
+};
 
 use super::utils::{
-    esquery, import_file::ImportFile, react::ReactFile,
-    react_you_might_not_need_an_effect::EffectIndex, scope_manager::ScopeManager,
+    esquery,
+    import_file::ImportFile,
+    react::ReactFile,
+    react_compiler_lint::{self, CompilerOptions, CompilerReport, CompilerRuns},
+    react_you_might_not_need_an_effect::EffectIndex,
+    scope_manager::ScopeManager,
 };
 use crate::context::LintContext;
 
@@ -20,6 +27,7 @@ pub struct FileCache<'a> {
     used_variables: RefCell<Vec<u32>>,
     react: OnceCell<ReactFile<'a>>,
     import: OnceCell<Box<ImportFile<'a>>>,
+    compiler_runs: RefCell<CompilerRuns>,
 }
 
 impl<'a> FileCache<'a> {
@@ -60,5 +68,23 @@ impl<'a> FileCache<'a> {
     /// The components of the file the way `eslint-plugin-react` detects them.
     pub fn react(&self, ctx: &LintContext<'a>) -> &ReactFile<'a> {
         self.react.get_or_init(|| ReactFile::new(ctx, &[]))
+    }
+
+    /// Errors of the React Compiler, for the rules of `eslint-plugin-react-hooks` about it.
+    ///
+    /// The compiler is the slowest part of these rules, so they share a run if their options are equal.
+    pub fn compiler_reports(
+        &self,
+        ctx: &LintContext<'a>,
+        options: &CompilerOptions,
+    ) -> Rc<[CompilerReport]> {
+        if let Some((_, reports)) =
+            self.compiler_runs.borrow().iter().find(|(known, _)| known == options)
+        {
+            return Rc::clone(reports);
+        }
+        let reports = react_compiler_lint::run(ctx, options);
+        self.compiler_runs.borrow_mut().push((options.clone(), Rc::clone(&reports)));
+        reports
     }
 }
