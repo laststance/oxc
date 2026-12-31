@@ -1,5 +1,3 @@
-use std::collections::BTreeMap;
-
 use rustc_hash::{FxHashMap, FxHashSet};
 use schemars::JsonSchema;
 use serde::{Deserialize, de::Error};
@@ -505,6 +503,90 @@ struct Offset {
     force: bool,
 }
 
+/// The `BinarySearchTree` of the original: the offset of a position is the one at the closest key at
+/// or before it.
+///
+/// `OffsetStorage` reads and writes it for every node and token. So a key is a bit, one for each byte
+/// of the file, instead of a node in a tree.
+struct OffsetMap {
+    /// A bit for each position that is a key.
+    keys: Vec<u64>,
+    /// A bit for each word of `keys` with a key, so that a search can skip the others.
+    words: Vec<u64>,
+    /// The offset at each position that is a key.
+    values: Vec<Offset>,
+}
+
+impl OffsetMap {
+    /// A map for positions from 0 to `length`, with one key at 0 that never goes away.
+    fn new(length: usize) -> Self {
+        let size = length + 1;
+        let mut map = Self {
+            keys: vec![0; size.div_ceil(64)],
+            words: vec![0; size.div_ceil(64 * 64)],
+            values: vec![Offset { levels: 0, from: None, force: false }; size],
+        };
+        map.insert(0, Offset { levels: 0, from: None, force: false });
+        map
+    }
+
+    fn insert(&mut self, position: u32, offset: Offset) {
+        let position = position as usize;
+        self.keys[position / 64] |= 1 << (position % 64);
+        self.words[position / 64 / 64] |= 1 << (position / 64 % 64);
+        self.values[position] = offset;
+    }
+
+    /// The offset at the last key up to `position`.
+    fn at(&self, position: u32) -> Offset {
+        let position = position as usize;
+        let mut word = position / 64;
+        let mut bits = self.keys[word] & (u64::MAX >> (63 - position % 64));
+        if bits == 0 {
+            let mut group = word / 64;
+            let mut live = self.words[group] & ((1 << (word % 64)) - 1);
+            // The key at 0 ends the search
+            while live == 0 {
+                group -= 1;
+                live = self.words[group];
+            }
+            word = group * 64 + 63 - live.leading_zeros() as usize;
+            bits = self.keys[word];
+        }
+        self.values[word * 64 + 63 - bits.leading_zeros() as usize]
+    }
+
+    /// Removes the keys after `start` and before `end`.
+    fn remove_between(&mut self, start: u32, end: u32) {
+        let (first, last) = (start as usize + 1, (end as usize).saturating_sub(1));
+        if first > last {
+            return;
+        }
+        let (first_word, last_word) = (first / 64, last / 64);
+        for group in first_word / 64..=last_word / 64 {
+            let mut live = self.words[group];
+            while live != 0 {
+                let word = group * 64 + live.trailing_zeros() as usize;
+                live &= live - 1;
+                if word < first_word || word > last_word {
+                    continue;
+                }
+                let mut removed = u64::MAX;
+                if word == first_word {
+                    removed &= u64::MAX << (first % 64);
+                }
+                if word == last_word {
+                    removed &= u64::MAX >> (63 - last % 64);
+                }
+                self.keys[word] &= !removed;
+                if self.keys[word] == 0 {
+                    self.words[group] &= !(1 << (word % 64));
+                }
+            }
+        }
+    }
+}
+
 /// Offsets between tokens, as the original's class of the same name keeps them.
 ///
 /// The rule sets an offset for every node it visits, and later nodes overwrite earlier ones. Only
@@ -515,7 +597,7 @@ struct OffsetStorage<'c> {
     indent_size: usize,
     indent_char: char,
     /// Each offset counts from its key up to the next key.
-    offsets: BTreeMap<u32, Offset>,
+    offsets: OffsetMap,
     /// Tokens that align with another token, whatever column that one has.
     locked_first_tokens: FxHashMap<TokenId, TokenId>,
     desired_indents: FxHashMap<TokenId, String>,
@@ -528,19 +610,11 @@ impl<'c> OffsetStorage<'c> {
             tokens,
             indent_size,
             indent_char,
-            offsets: BTreeMap::from([(0, Offset { levels: 0, from: None, force: false })]),
+            offsets: OffsetMap::new(tokens.source_code.text().len()),
             locked_first_tokens: FxHashMap::default(),
             desired_indents: FxHashMap::default(),
             ignored: FxHashSet::default(),
         }
-    }
-
-    fn offset_at(&self, position: u32) -> Offset {
-        // The entry at 0 always stays
-        self.offsets
-            .range(..=position)
-            .next_back()
-            .map_or(Offset { levels: 0, from: None, force: false }, |(_, offset)| *offset)
     }
 
     /// Aligns `token` with `base`.
@@ -555,20 +629,13 @@ impl<'c> OffsetStorage<'c> {
     /// Sets the offset of all tokens in `span`, except for `from` if it lies there.
     fn set_range(&mut self, span: Span, from: Option<TokenId>, levels: u32, force: bool) {
         let offset = Offset { levels, from, force };
-        let after = self.offset_at(span.end);
+        let after = self.offsets.at(span.end);
         let inner = from
             .map(|from| self.tokens.span(from))
             .filter(|from| from.start >= span.start && from.end <= span.end);
-        let of_inner = inner.map(|inner| self.offset_at(inner.start));
+        let of_inner = inner.map(|inner| self.offsets.at(inner.start));
 
-        let stale: Vec<u32> = if span.start + 1 < span.end {
-            self.offsets.range(span.start + 1..span.end).map(|(key, _)| *key).collect()
-        } else {
-            vec![]
-        };
-        for key in stale {
-            self.offsets.remove(&key);
-        }
+        self.offsets.remove_between(span.start, span.end);
         self.offsets.insert(span.start, offset);
         // An offset from itself would never end, so the inner token keeps its own
         if let (Some(inner), Some(of_inner)) = (inner, of_inner) {
@@ -601,7 +668,7 @@ impl<'c> OffsetStorage<'c> {
                     self.tokens.column_of(*base).saturating_sub(self.tokens.column_of(first));
                 (Some(first), width)
             } else {
-                let offset = self.offset_at(self.tokens.span(current).start);
+                let offset = self.offsets.at(self.tokens.span(current).start);
                 let is_on_line_of_base = offset.from.is_some_and(|from| {
                     self.tokens.get(from).first_line == self.tokens.get(current).first_line
                 });
@@ -644,7 +711,7 @@ impl<'c> OffsetStorage<'c> {
 
     /// Token that the offset of another token counts from.
     fn first_dependency(&self, token: TokenId) -> Option<TokenId> {
-        self.offset_at(self.tokens.span(token).start).from
+        self.offsets.at(self.tokens.span(token).start).from
     }
 }
 
