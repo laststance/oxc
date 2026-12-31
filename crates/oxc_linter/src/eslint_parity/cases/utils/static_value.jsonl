@@ -1,0 +1,155 @@
+{"input":{"code":"use(null?.join('g'));"},"want":"none"}
+{"input":{"code":"const a = null; use(a?.join('g'));"},"want":"none"}
+{"input":{"code":"const a = null; use(a.join?.('g'));"},"want":"undefined"}
+{"input":{"code":"const a = null; use(a?.b.c);"},"want":"undefined"}
+{"input":{"code":"const a = null; use((a?.b).c);"},"want":"none"}
+{"input":{"code":"const a = b; const b = a; use(a);"},"want":"none"}
+{"input":{"code":"const o = {}; o[o.x](); use(o);"},"want":"none"}
+{"input":{"code":"const a = [1]; a.push(2); use(a);"},"want":"none"}
+{"input":{"code":"const a = [1]; a['pu' + 'sh'](2); use(a);"},"want":"none"}
+{"input":{"code":"const a = [1]; x[a] = 1; use(a);"},"want":"none"}
+{"input":{"code":"const a = [1]; f(a); use(a);"},"want":"[1]"}
+{"input":{"code":"const a = [1]; (a).b = 1; use(a);"},"want":"none"}
+{"input":{"code":"const a = [1]; (a as any).b = 1; use(a);"},"want":"[1]"}
+{"input":{"code":"const b = 'outer'; const a = b; function f(b) { use(a); }"},"want":"none"}
+{"input":{"code":"const b = 'outer'; const a = b; function f() { const b = 'inner'; use(a); }"},"want":"\"inner\""}
+{"input":{"code":"let a = 1; use(a);"},"want":"1"}
+{"input":{"code":"let a = 1; a = 2; use(a);"},"want":"none"}
+{"input":{"code":"let a; a = 2; use(a);"},"want":"none"}
+{"input":{"code":"var a = 1; var a = 2; use(a);"},"want":"none"}
+{"input":{"code":"const { a } = { a: 1 }; use(a);"},"want":"none"}
+{"input":{"code":"for (const a of [1]) use(a);"},"want":"none"}
+{"input":{"code":"function f(a = 1) { use(a); }"},"want":"none"}
+{"input":{"code":"/* global Array: off */ use(Array);"},"want":"Array"}
+{"input":{"code":"use(window);"},"want":"none"}
+{"input":{"code":"const Array = 1; use(Array);"},"want":"1"}
+{"input":{"code":"use([1, , 3]);"},"want":"[1, hole, 3]"}
+{"input":{"code":"use([...[1, 2, 3], , ]);"},"want":"[1, 2]"}
+{"input":{"code":"use([, 1].includes(undefined));"},"want":"true"}
+{"input":{"code":"use([, 1].indexOf(undefined));"},"want":"-1"}
+{"input":{"code":"use(Object.keys([, 1]));"},"want":"[\"1\"]"}
+{"input":{"code":"use([[1, [2]], 3].flat(Infinity));"},"want":"[1, 2, 3]"}
+{"input":{"code":"use([0, 1, ''].filter(Boolean));"},"want":"[1]"}
+{"input":{"code":"use(['a', 'b'].every('ab'.includes, 'ab'));"},"want":"true"}
+{"input":{"code":"use(['a'].some('abc'));"},"want":"none"}
+{"input":{"code":"use({ b: 1, 2: 1, 1: 1, [Symbol.iterator]: 1 });"},"want":"{\"1\": 1, \"2\": 1, \"b\": 1, Symbol(\"Symbol.iterator\"): 1}"}
+{"input":{"code":"use({ __proto__: { a: 1 } }.a);"},"want":"1"}
+{"input":{"code":"use({ __proto__: null }.toString);"},"want":"undefined"}
+{"input":{"code":"use(String({ toString: ''.trim }));"},"want":"none"}
+{"input":{"code":"use(`${{ [Symbol.toStringTag]: 'x' }}`);"},"want":"\"[object x]\""}
+{"input":{"code":"use({ ...'ab', ...[1], ...{ c: 2 } });"},"want":"{\"0\": 1, \"1\": \"b\", \"c\": 2}"}
+{"input":{"code":"use({ get a() { return 1; } });"},"want":"none"}
+{"input":{"code":"use(new Map([['a', 1], ['a', 2]]).get('a'));"},"want":"2"}
+{"input":{"code":"use(new Map([['a', 1]]).size);"},"want":"1"}
+{"input":{"code":"use([...new Map([['a', 1]]).keys()]);"},"want":"[\"a\"]"}
+{"input":{"code":"use(new Set([NaN, NaN, 0, -0]));"},"want":"Set(NaN, 0)"}
+{"input":{"code":"use(new Set('aab').has('b'));"},"want":"true"}
+{"input":{"code":"use(new Map([1]));"},"want":"none"}
+{"input":{"code":"use(Map([]));"},"want":"none"}
+{"input":{"code":"const m = new Map(); m.set('a', 1); use(m);"},"want":"Map()"}
+{"input":{"code":"use(new Set([1]).values());"},"want":"SetIterator(1)"}
+{"input":{"code":"use(new Date('2020-01-02'));"},"want":"Date(1577923200000)"}
+{"input":{"code":"use(+new Date('Jan 1 2020 5:07 PM GMT+0200'));"},"want":"1577891220000"}
+{"input":{"code":"use(new Date(2020, 0, 1) + '');"},"want":"\"Wed Jan 01 2020 00:00:00 GMT+0000 (Coordinated Universal Time)\""}
+{"input":{"code":"use(new Date('x') + '');"},"want":"\"Invalid Date\""}
+{"input":{"code":"use(Date.parse('2020-01-02T03:04:05.678Z'));"},"want":"1577934245678"}
+{"input":{"code":"use(new Date(0) < new Date(1));"},"want":"true"}
+{"input":{"code":"use(new Date(0).getTime());"},"want":"none"}
+{"input":{"code":"use((2.5).toFixed(0));"},"want":"\"3\""}
+{"input":{"code":"use((1.005).toFixed(2));"},"want":"\"1.00\""}
+{"input":{"code":"use((-1.5).toFixed(0));"},"want":"\"-2\""}
+{"input":{"code":"use((1e21).toFixed(2));"},"want":"\"1e+21\""}
+{"input":{"code":"use((0.00001).toPrecision(1));"},"want":"\"0.00001\""}
+{"input":{"code":"use((123.456).toPrecision(4));"},"want":"\"123.5\""}
+{"input":{"code":"use((123456).toExponential(2));"},"want":"\"1.23e+5\""}
+{"input":{"code":"use((0).toExponential());"},"want":"\"0e+0\""}
+{"input":{"code":"use((0.1).toString(3));"},"want":"\"0.0022002200220022002200220022002201\""}
+{"input":{"code":"use((255).toString(16));"},"want":"\"ff\""}
+{"input":{"code":"use((1).toString(1));"},"want":"none"}
+{"input":{"code":"use((99.99).toFixed(1));"},"want":"\"100.0\""}
+{"input":{"code":"use(0.000001234.toExponential());"},"want":"\"1.234e-6\""}
+{"input":{"code":"use(1n + 2n);"},"want":"3n"}
+{"input":{"code":"use(1n + 1);"},"want":"none"}
+{"input":{"code":"use(2n ** 64n);"},"want":"18446744073709551616n"}
+{"input":{"code":"use(1n == 1);"},"want":"true"}
+{"input":{"code":"use(2n > 1.5);"},"want":"true"}
+{"input":{"code":"use('10' < 9n);"},"want":"false"}
+{"input":{"code":"use(-(-3n) / 2n);"},"want":"1n"}
+{"input":{"code":"use(1n / 0n);"},"want":"none"}
+{"input":{"code":"use(~5n);"},"want":"-6n"}
+{"input":{"code":"use(-7n >> 1n);"},"want":"-4n"}
+{"input":{"code":"use(BigInt('0x10'));"},"want":"16n"}
+{"input":{"code":"use('😀'[0] + '😀'[1]);"},"want":"\"😀\""}
+{"input":{"code":"use('😀'[0]);"},"want":"\"\\ud83d\""}
+{"input":{"code":"use('\\ud83d' === '\\ud83e');"},"want":"false"}
+{"input":{"code":"use('a😀b'.slice(1, 2).length);"},"want":"1"}
+{"input":{"code":"use([...'a😀']);"},"want":"[\"a\", \"😀\"]"}
+{"input":{"code":"use(encodeURIComponent('\\ud83d'));"},"want":"none"}
+{"input":{"code":"use(encodeURIComponent('é😀'));"},"want":"\"%C3%A9%F0%9F%98%80\""}
+{"input":{"code":"use(decodeURI('%23%41'));"},"want":"\"%23A\""}
+{"input":{"code":"use(escape('é😀'));"},"want":"\"%E9%uD83D%uDE00\""}
+{"input":{"code":"use(unescape('%u0041%zz'));"},"want":"\"A%zz\""}
+{"input":{"code":"use('abc'.indexOf(/b/));"},"want":"-1"}
+{"input":{"code":"use('/b/'.indexOf(/b/));"},"want":"0"}
+{"input":{"code":"use('abc'.includes(/b/));"},"want":"none"}
+{"input":{"code":"use('abc'.replace('a', 'b'));"},"want":"none"}
+{"input":{"code":"use(typeof ''.replace);"},"want":"\"function\""}
+{"input":{"code":"use(''.foo);"},"want":"undefined"}
+{"input":{"code":"use(''.isWellFormed);"},"want":"String.prototype.isWellFormed"}
+{"input":{"code":"use('a'.__proto__);"},"want":"String.prototype"}
+{"input":{"code":"use({}.__proto__);"},"want":"none"}
+{"input":{"code":"use(Number.parseFloat === parseFloat);"},"want":"true"}
+{"input":{"code":"use(''.trimLeft === ''.trimStart);"},"want":"true"}
+{"input":{"code":"use(String(parseInt));"},"want":"\"function parseInt() { [native code] }\""}
+{"input":{"code":"use(Math.max.name);"},"want":"\"max\""}
+{"input":{"code":"use(/a/gi.flags);"},"want":"\"gi\""}
+{"input":{"code":"use(/a/v.unicodeSets);"},"want":"none"}
+{"input":{"code":"use(new RegExp('/\\n', 'yg'));"},"want":"RegExp(\"/\\\\/\\\\n/gy\")"}
+{"input":{"code":"use(new RegExp('('));"},"want":"none"}
+{"input":{"code":"use(RegExp(/a/g));"},"want":"RegExp(\"/a/g\")"}
+{"input":{"code":"use(new RegExp(/a/g, 'i'));"},"want":"RegExp(\"/a/i\")"}
+{"input":{"code":"use(/a/.exec('a'));"},"want":"none"}
+{"input":{"code":"use(String.raw`\\u{1}${1}`);"},"want":"\"\\\\u{1}1\""}
+{"input":{"code":"use(String.raw({ raw: 'ab' }, 1));"},"want":"\"a1b\""}
+{"input":{"code":"use(Symbol.iterator);"},"want":"Symbol(\"Symbol.iterator\")"}
+{"input":{"code":"use(Symbol.for('a').description);"},"want":"\"a\""}
+{"input":{"code":"use(Symbol.keyFor(Symbol.for('a')));"},"want":"\"a\""}
+{"input":{"code":"use(Symbol('a'));"},"want":"none"}
+{"input":{"code":"use(`${Symbol.iterator}`);"},"want":"none"}
+{"input":{"code":"use(String(Symbol.iterator));"},"want":"\"Symbol(Symbol.iterator)\""}
+{"input":{"code":"use(Math.round(-0.5));"},"want":"-0"}
+{"input":{"code":"use(Math.round(0.49999999999999994));"},"want":"0"}
+{"input":{"code":"use(Math.max(-0, 0));"},"want":"0"}
+{"input":{"code":"use(Math.sqrt(4, 2n));"},"want":"2"}
+{"input":{"code":"use(Math.hypot(3, 4));"},"want":"5"}
+{"input":{"code":"use((-8) ** (1 / 3));"},"want":"NaN"}
+{"input":{"code":"use(1 ** NaN);"},"want":"NaN"}
+{"input":{"code":"use(Object('a'));"},"want":"Object(\"a\")"}
+{"input":{"code":"use(new String('a') + 'b');"},"want":"\"ab\""}
+{"input":{"code":"use(new Boolean(false) ? 1 : 2);"},"want":"1"}
+{"input":{"code":"use(Object.freeze({ a: 1 }));"},"want":"{\"a\": 1}"}
+{"input":{"code":"use(Object.isFrozen('a'));"},"want":"true"}
+{"input":{"code":"use(Object.isFrozen(Object.freeze({})));"},"want":"false"}
+{"input":{"code":"use(Object.is(NaN, NaN));"},"want":"true"}
+{"input":{"code":"use(isPrototypeOf(1));"},"want":"false"}
+{"input":{"code":"use(isPrototypeOf({}));"},"want":"none"}
+{"input":{"code":"use(Array.prototype.isPrototypeOf([]));"},"want":"true"}
+{"input":{"code":"use([].concat.call([1], [2]));"},"want":"none"}
+{"input":{"code":"use('é'.normalize('NFC'));"},"want":"\"é\""}
+{"input":{"code":"use('漢字'.normalize());"},"want":"\"漢字\""}
+{"input":{"code":"use('a'.normalize('x'));"},"want":"none"}
+{"input":{"code":"use(parseInt('0x1F'));"},"want":"31"}
+{"input":{"code":"use(parseInt('12px', 3));"},"want":"5"}
+{"input":{"code":"use(parseFloat('-.5e1x'));"},"want":"-5"}
+{"input":{"code":"use(isNaN('x'));"},"want":"true"}
+{"input":{"code":"use(Number(' 0b11 '));"},"want":"3"}
+{"input":{"code":"use((void 0) ?? 'a');"},"want":"\"a\""}
+{"input":{"code":"use(1 in []);"},"want":"none"}
+{"input":{"code":"use(delete a.b);"},"want":"none"}
+{"input":{"code":"use(a = 1);"},"want":"1"}
+{"input":{"code":"use(a += 1);"},"want":"none"}
+{"input":{"code":"use((1, 2));"},"want":"2"}
+{"input":{"code":"use(this);"},"want":"none"}
+{"input":{"code":"use((1 as number)!);"},"want":"1"}
+{"input":{"code":"use(<any>'a');"},"want":"\"a\""}
+{"input":{"code":"use(1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1);"},"want":"301"}

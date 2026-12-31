@@ -58,3 +58,8 @@ pub fn natural_compare(a: &[u16], b: &[u16]) -> Ordering {
         }
     }
 }
+
+#[test]
+fn test() {
+    crate::eslint_parity::port_cases::test("natural_compare");
+}
