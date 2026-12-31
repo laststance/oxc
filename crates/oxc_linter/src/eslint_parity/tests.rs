@@ -171,6 +171,92 @@ fn eslint_parity_rule_that_marks_a_variable_silences_no_unused_vars() {
     assert_eq!(count_reports(&used_only_by_itself), 1);
 }
 
+/// Writes files to a new folder. The settings of the import plugins keep answers per working folder,
+/// so two folders never share one.
+fn write_project(name: &str, files: &[(&str, &str)]) -> std::path::PathBuf {
+    let folder = std::env::temp_dir().join(format!("{name}-{}", std::process::id()));
+    for (path, text) in files {
+        let path = folder.join(path);
+        std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+        std::fs::write(path, text).unwrap();
+    }
+    folder
+}
+
+/// Oxlint lints files in several threads, so their order changes from run to run. A file must not
+/// get the answer that another one was given before.
+fn check_reports_in_both_orders(name: &str, files: &[(&str, &str)], cases: [(&Case, usize); 2]) {
+    for (order, linted) in [("one-way", [0, 1]), ("other-way", [1, 0])] {
+        let folder = write_project(&format!("{name}-{order}"), files);
+        for (case, expected) in linted.map(|index| cases[index]) {
+            let case = Case { cwd: folder.clone(), ..case.clone() };
+            assert_eq!(count_reports(&case), expected, "{order}: {}", case.path.display());
+        }
+        std::fs::remove_dir_all(folder).unwrap();
+    }
+}
+
+/// `eslint-plugin-import-x` looks for a package from the linted file if the importing file cannot
+/// find it. Only `a` has the package, so only its import can miss the name.
+#[test]
+fn package_of_one_linted_file_is_unknown_to_the_other() {
+    // Arrange
+    let code = "import { value } from '../shared/index.js';";
+    let files = [
+        ("a/index.js", code),
+        ("a/node_modules/dep/index.js", "export const other = 1;"),
+        ("b/index.js", code),
+        ("shared/index.js", "export { value } from 'dep';"),
+    ];
+    let has_package = case("import-x", "named", "a/index.js", code);
+    let has_none = case("import-x", "named", "b/index.js", code);
+
+    // Act, Assert
+    check_reports_in_both_orders("package", &files, [(&has_package, 1), (&has_none, 0)]);
+}
+
+/// A CommonJS file has no group of its own in `import/no-cycle`, but the files that import it know
+/// one for it.
+#[test]
+fn cycle_through_require_is_reported_whatever_file_comes_first() {
+    // Arrange
+    let common_js = "const { a } = require('./module');";
+    let entry = "import { a } from './module';";
+    let files = [
+        ("common.js", common_js),
+        ("entry.js", entry),
+        ("module.js", "import './common'; export const a = 1;"),
+    ];
+    let options = vec![serde_json::json!({ "commonjs": true })];
+    let closes_cycle =
+        Case { options: options.clone(), ..case("import", "no-cycle", "common.js", common_js) };
+    let only_imports = Case { options, ..case("import", "no-cycle", "entry.js", entry) };
+
+    // Act, Assert
+    check_reports_in_both_orders("cycle", &files, [(&closes_cycle, 1), (&only_imports, 0)]);
+}
+
+/// Each package of a repository can have resolvers of its own.
+#[test]
+fn resolver_that_one_package_installed_is_still_missing_in_the_other() {
+    // Arrange
+    let code = "import './index.js';";
+    let files = [
+        ("a/index.js", code),
+        ("a/node_modules/eslint-import-resolver-custom/index.js", ""),
+        ("b/index.js", code),
+    ];
+    let settings = serde_json::json!({ "import-x/resolver": "custom" });
+    let installed = Case {
+        settings: settings.clone(),
+        ..case("import-x", "no-unresolved", "a/index.js", code)
+    };
+    let missing = Case { settings, ..case("import-x", "no-unresolved", "b/index.js", code) };
+
+    // Act, Assert
+    check_reports_in_both_orders("resolver", &files, [(&installed, 0), (&missing, 2)]);
+}
+
 /// Expected results are what ESLint reports with these rules on. The report of a variable that the
 /// code assigns again points at the last assignment, so the place alone does not name the variable.
 #[test]
