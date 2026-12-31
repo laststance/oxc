@@ -4,6 +4,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:15-1:25 Parse errors in imported module './t37.js': ',' expected. (1:21)
 1:15-1:25 Parse errors in imported module './t49.js': Duplicate export 'default' (2:8)
 1:8-1:9 No default export found in imported module "./assign-module".
+1:15-1:32 Parse errors in imported module './broken-end.js': ')' expected. (2:0)
 1:15-1:35 Parse errors in imported module './import-equals.ts': Unexpected token import (1:8)
 1:15-1:25 Parse errors in imported module './t23.js': Unexpected token 2 (2:14)
 1:8-1:9 No default export found in imported module "./assign-empty-namespace".
@@ -77,4 +78,5 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:15-1:33 Parse errors in imported module './broken-word.js': Unexpected token b (2:7)
 1:15-1:25 Parse errors in imported module './t26.js': ';' expected. (2:12)
 1:15-1:25 Parse errors in imported module './t53.js': Unexpected token #a (2:3)
+1:8-1:14 No default export found in imported module "./broken-trampoline".
 1:15-1:25 Parse errors in imported module './t32.ts': ',' expected. (1:22)

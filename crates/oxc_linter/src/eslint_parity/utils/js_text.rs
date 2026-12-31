@@ -1,7 +1,8 @@
 //! Text as JavaScript holds it, and as the parser of an original reads it.
 //!
 //! A JavaScript string is a list of UTF-16 units, so it can hold half an emoji. In the text of
-//! this module, one of the 2048 characters from U+10F000 on stands for such a half.
+//! this module, one of the 2048 characters from U+10F000 on stands for such a half. A rule can put
+//! one into a message.
 
 use cow_utils::CowUtils;
 

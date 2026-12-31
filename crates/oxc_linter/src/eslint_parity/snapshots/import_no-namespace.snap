@@ -62,10 +62,12 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:8-1:14 Unexpected namespace import.
 1:8-1:14 Unexpected namespace import.
 1:8-1:14 Unexpected namespace import.
+1:8-1:14 Unexpected namespace import.
 1:8-1:16 Unexpected namespace import.
 1:8-1:14 Unexpected namespace import.
 1:8-1:14 Unexpected namespace import.
 1:8-1:14 Unexpected namespace import.
+1:8-1:16 Unexpected namespace import.
 1:8-1:14 Unexpected namespace import.
 1:8-1:14 Unexpected namespace import.
 1:8-1:14 Unexpected namespace import.

@@ -20,9 +20,9 @@ use oxc_ast::{
     AstKind,
     ast::{
         AccessorPropertyType, Argument, BindingPattern, Class, ClassBody, ClassElement, Expression,
-        ExpressionStatement, FunctionType, MethodDefinition, MethodDefinitionKind,
-        MethodDefinitionType, ObjectMethodKind, PropertyDefinitionType, Statement, TSAccessibility,
-        TSType, VariableDeclarator,
+        ExpressionStatement, FormalParameters, FunctionType, MethodDefinition,
+        MethodDefinitionKind, MethodDefinitionType, ObjectMethodKind, PropertyDefinitionType,
+        Statement, TSAccessibility, TSThisParameter, TSType, VariableDeclarator,
     },
 };
 use oxc_diagnostics::OxcDiagnostic;
@@ -237,24 +237,36 @@ pub fn check_max_params<'a>(
     count_this: CountThis,
     ctx: &LintContext<'a>,
 ) {
+    // TypeScript refuses `this` in an arrow function, where it is a parameter like the others
+    let named_this = |params: &'a FormalParameters<'a>| {
+        let first = params.items.first()?;
+        let name = first.pattern.get_binding_identifier()?;
+        (name.name == "this").then_some(first.type_annotation.as_deref())
+    };
+    let this_type = |this: &'a TSThisParameter<'a>| this.type_annotation.as_deref();
     let (params, this_param) = match node.kind() {
-        AstKind::ArrowFunctionExpression(arrow) => (&arrow.params, None),
+        AstKind::ArrowFunctionExpression(arrow) => (&arrow.params, named_this(&arrow.params)),
         AstKind::Function(function)
             if function.r#type != FunctionType::TSEmptyBodyFunctionExpression =>
         {
-            (&function.params, function.this_param.as_deref())
+            (&function.params, function.this_param.as_deref().map(this_type))
         }
-        AstKind::TSFunctionType(function) => (&function.params, function.this_param.as_deref()),
+        AstKind::TSFunctionType(function) => {
+            (&function.params, function.this_param.as_deref().map(this_type))
+        }
         _ => return,
     };
-    let is_this_counted = this_param.is_some_and(|this| match count_this {
-        CountThis::Always => true,
-        CountThis::Never => false,
-        CountThis::ExceptVoid => !this.type_annotation.as_ref().is_some_and(|annotation| {
+    let is_this_left_out = this_param.is_some_and(|this_type| match count_this {
+        CountThis::Always => false,
+        CountThis::Never => true,
+        CountThis::ExceptVoid => this_type.is_some_and(|annotation| {
             matches!(annotation.type_annotation.without_parenthesized(), TSType::TSVoidKeyword(_))
         }),
     });
-    let count = params.parameters_count() as u64 + u64::from(is_this_counted);
+    let is_in_arrow = matches!(node.kind(), AstKind::ArrowFunctionExpression(_));
+    let count = params.parameters_count() + usize::from(this_param.is_some() && !is_in_arrow)
+        - usize::from(is_this_left_out);
+    let count = count as u64;
     // A limit that JavaScript reads as `undefined` allows any number
     let Some(max) = max.filter(|max| count > *max) else { return };
     let name = upper_case_function_name(node, ctx);

@@ -6,14 +6,19 @@ use rayon::prelude::*;
 use rustc_hash::FxHashMap;
 use std::{path::Path, sync::Arc};
 
+use oxc_diagnostics::OxcDiagnostic;
+use oxc_span::Span;
+
 use super::{
     LINT_THREAD_STACK_SIZE,
     case::{Case, Outcome, check_recorded_cases, lint, read_config},
     project_runs::write_project,
+    show_halves,
+    utils::js_text::from_units,
 };
 use crate::{
-    ConfigStore, FixKind, LintOptions, LintRunner, LintServiceOptions, Linter, rule::RuleMeta,
-    suppression::DiffManager,
+    ConfigStore, Fix, FixKind, LintOptions, LintRunner, LintServiceOptions, Linter, Message,
+    PossibleFixes, rule::RuleMeta, suppression::DiffManager,
 };
 
 /// Runs every recorded case of a rule and expects exactly what the original reports.
@@ -249,8 +254,7 @@ fn eslint_parity_rule_that_marks_a_variable_silences_no_unused_vars() {
     assert_eq!(count_reports(&used_only_by_itself), 1);
 }
 
-/// JavaScript counts half an emoji as one character. A recorded case cannot hold the message about it,
-/// because Rust has no text with such a half.
+/// JavaScript counts half an emoji as one character.
 #[test]
 fn eslint_parity_suggestion_removes_one_character_for_half_an_emoji() {
     // Arrange
@@ -264,50 +268,27 @@ fn eslint_parity_suggestion_removes_one_character_for_half_an_emoji() {
     assert_eq!(reports[0].suggestions[0].fixed, r##"<a rel="#55357;" />;"##);
 }
 
-/// ESLint prints the half as it is. A recorded case cannot hold that, because Rust has no text with
-/// such a half. A file gets U+FFFD from both.
+/// Recorded cases compare the half itself. In a terminal and in a file, ESLint has U+FFFD for it, because
+/// Node.js writes that.
 #[test]
-fn eslint_parity_message_shows_the_number_of_half_an_emoji_and_the_fix_does_not() {
-    let cases = [
-        // Plugin, rule, code, message, fixed code
-        (
-            "react",
-            "prop-types",
-            r#"function A(props) { return <b>{props["\ud800"]}</b>; }"#,
-            r"'\ud800' is missing in props validation",
-            None,
-        ),
-        (
-            "sort-keys-custom-order",
-            "object-keys",
-            r#"var a = { "\ud801": 1, "\ud800": 2 }"#,
-            r"Expected object keys to be in correct order. '\ud800' should be before '\ud801'.",
-            Some(r#"var a = { "\ud800": 2, "\ud801": 1 }"#),
-        ),
-        (
-            "eslint",
-            "no-multi-spaces",
-            "a  //aaaaaaaaaaa😀",
-            r"Multiple spaces found before '//aaaaaaaaaaa\ud83d...'.",
-            Some("a //aaaaaaaaaaa😀"),
-        ),
-        (
-            "import",
-            "no-namespace",
-            r#"import * as a from "b"; c(a["\ud800"]);"#,
-            "Unexpected namespace import.",
-            Some("import { \u{fffd} } from \"b\"; c(\u{fffd});"),
-        ),
-    ];
-    for (plugin, rule, code, message, fixed) in cases {
-        // Act
-        let outcome = lint(&case(plugin, rule, "file.jsx", code));
+fn eslint_parity_report_has_the_replacement_character_for_half_an_emoji() {
+    // Arrange
+    let half = from_units([0xD800]);
+    let fixes = ["first", "second"].map(|name| {
+        Fix::new(format!("{half}{name}😀"), Span::new(0, 1)).with_message(format!("{name} {half}"))
+    });
+    let error = OxcDiagnostic::warn(format!("'{half}' is no name"));
+    let mut message = Message::new(error, PossibleFixes::Multiple(fixes.to_vec()));
 
-        // Assert
-        let Outcome::Reports { reports } = outcome else { panic!("{rule}: {outcome:?}") };
-        assert_eq!(reports[0].message, message, "{rule}");
-        assert_eq!(reports[0].fixed.as_deref(), fixed, "{rule}");
-    }
+    // Act
+    show_halves(&mut message);
+
+    // Assert
+    assert_eq!(message.error.message, "'\u{fffd}' is no name");
+    let PossibleFixes::Multiple(fixes) = &message.fixes else { panic!("the fixes are gone") };
+    assert_eq!(fixes[0].content, "\u{fffd}first😀");
+    assert_eq!(fixes[1].content, "\u{fffd}second😀");
+    assert_eq!(fixes[1].message.as_deref(), Some("second \u{fffd}"));
 }
 
 /// Oxlint lints files in several threads, so their order changes from run to run. A file must not

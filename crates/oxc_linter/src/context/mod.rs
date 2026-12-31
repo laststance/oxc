@@ -19,7 +19,7 @@ use crate::{
     config::{GlobalValue, plugins::plugin_display_name},
     disable_directives::DisableDirectives,
     eslint_parity::{
-        SourceCode, show_halves,
+        SourceCode,
         utils::{
             code_path::CodePaths,
             estree_tree::EstreeTree,
@@ -444,9 +444,6 @@ impl<'a> LintContext<'a> {
 
     /// Adds a diagnostic that no comment disables.
     fn add_enabled_diagnostic(&self, mut message: Message) {
-        if self.current_rule_is_eslint_parity {
-            show_halves(&mut message);
-        }
         message.error = message
             .error
             .with_error_code(plugin_display_name(self.current_plugin_name), self.current_rule_name)
@@ -464,6 +461,11 @@ impl<'a> LintContext<'a> {
             );
         if message.error.severity != self.severity {
             message.error = message.error.with_severity(self.severity);
+        }
+        // The builds that run recorded cases compare what the rule says
+        #[cfg(not(any(test, feature = "eslint_parity_cases")))]
+        if self.current_rule_is_eslint_parity {
+            crate::eslint_parity::show_halves(&mut message);
         }
 
         self.parent.push_diagnostic(message);

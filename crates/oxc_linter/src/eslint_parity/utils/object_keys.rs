@@ -67,8 +67,8 @@ impl KeyOrder {
                 Order::Asc => "asc",
                 Order::Desc => "desc",
             },
-            name.as_js_str().display(),
-            previous.as_js_str().display(),
+            js_text(name.as_js_str()),
+            js_text(previous.as_js_str()),
         )
     }
 }

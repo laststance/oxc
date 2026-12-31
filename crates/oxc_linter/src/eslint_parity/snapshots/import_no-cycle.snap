@@ -59,6 +59,8 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 2:1-2:31 Dependency cycle via ./s.js:2
 1:17-1:43 Dependency cycle detected.
 1:17-1:43 Dependency cycle detected.
+1:1-1:45 Dependency cycle via ./flow-types-depth-two:4=>./es6/depth-one:1
+1:1-1:45 Dependency cycle via ./flow-types-depth-two:4=>./es6/depth-one:1
 1:1-1:32 Dependency cycle via ./q.js:2
 1:1-1:38 Dependency cycle detected.
 1:1-1:33 Dependency cycle via ./q.js:1

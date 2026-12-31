@@ -19,8 +19,8 @@ use oxc_ast::{
     Comment,
     ast::{
         BindingIdentifier, BindingPattern, Class, Declaration, ExportDeclaration,
-        ExportDefaultDeclaration, ExportDefaultDeclarationKind, ImportExpression, ModuleExportName,
-        Program,
+        ExportDefaultDeclaration, ExportDefaultDeclarationKind, ExportFromDeclaration,
+        ExportSpecifier, ImportExpression, ModuleExportName, Program,
     },
 };
 use oxc_ast_visit::{Visit, walk, walk::walk_import_expression};
@@ -31,10 +31,12 @@ use oxc_type_aware::first_syntax_error;
 
 use super::{
     import::Original,
+    import_babel,
     import_doc::{DocTag, tags_of, tomdoc_tag},
     import_file::ImportContext,
     import_resolve::Resolved,
     import_settings::ImportSettings,
+    js_text::js_text,
     node_path,
 };
 use crate::eslint_parity::is_accepted_by_typescript_eslint;
@@ -97,9 +99,14 @@ impl ParseError {
 
 const OUTER_RETURN: &str = "'return' outside of function";
 
-/// Whether the TypeScript parser accepts what this error is about.
-fn is_fine_in_typescript(error: &OxcDiagnostic) -> bool {
+/// Whether an error is about a `return` outside of a function, which TypeScript and Babel accept.
+fn is_outer_return(error: &OxcDiagnostic) -> bool {
     error.message.starts_with("A 'return' statement can only be used")
+}
+
+/// Whether an error is about `?a`, which is a type in Flow.
+fn is_type_of_flow(error: &OxcDiagnostic) -> bool {
+    error.code.number.as_deref() == Some("8020")
 }
 
 /// Goes to the next token.
@@ -257,11 +264,14 @@ fn typescript_eslint_error(message: &str, text: &str, offset: usize) -> (String,
     (message.to_string(), offset)
 }
 
+fn is_word(char: char) -> bool {
+    char.is_alphanumeric() || matches!(char, '$' | '_')
+}
+
 /// Finds `return` outside of a function in front of another mistake.
 ///
 /// ESLint's parser refuses it as soon as it reads it, and Oxc after the whole statement.
 fn early_return(text: &str) -> Option<usize> {
-    let is_word = |char: char| char.is_alphanumeric() || matches!(char, '$' | '_');
     let mut places = text.match_indices("return").map(|(at, _)| at);
     places.find(|&at| {
         let is_whole = !text[..at].ends_with(is_word) && !text[at + 6..].starts_with(is_word);
@@ -277,7 +287,6 @@ fn early_return(text: &str) -> Option<usize> {
 /// The word, text or sign at the start of a text.
 fn token_at(text: &str) -> &str {
     let Some(first) = text.chars().next() else { return "" };
-    let is_word = |char: char| char.is_alphanumeric() || matches!(char, '$' | '_');
     let length = if is_word(first) || first == '#' {
         // The name of a private member starts with `#`
         let start = usize::from(first == '#');
@@ -342,11 +351,11 @@ pub struct Edge {
 
 type Entry<T> = (Option<SystemTime>, Option<Arc<T>>);
 
-/// Modules by path, and by whether the TypeScript parser reads them.
+/// Modules by path, and by the parser that reads them.
 ///
 /// `ImportSettings` holds one. An entry counts until the file changes.
 #[derive(Debug)]
-pub struct ModuleCache<T>(HashMap<(String, bool), Entry<T>, FxBuildHasher>);
+pub struct ModuleCache<T>(HashMap<(String, Reader), Entry<T>, FxBuildHasher>);
 
 impl<T> Default for ModuleCache<T> {
     fn default() -> Self {
@@ -361,11 +370,11 @@ impl<T> ModuleCache<T> {
     pub fn get_or_read(
         &self,
         path: &str,
-        is_typescript: bool,
+        reader: Reader,
         read: impl FnOnce(&str) -> Option<T>,
     ) -> Option<Arc<T>> {
         let modified = fs::metadata(path).ok()?.modified().ok();
-        let key = (path.to_string(), is_typescript);
+        let key = (path.to_string(), reader);
         let cache = self.0.pin();
         if let Some((known, module)) = cache.get(&key)
             && *known == modified
@@ -379,12 +388,16 @@ impl<T> ModuleCache<T> {
 }
 
 impl ImportSettings {
-    /// Whether the TypeScript parser reads a file.
+    /// The parser that ESLint runs for a file.
     ///
     /// The setting `parsers` decides by the extension. The parser of the linted file comes next.
-    pub fn is_read_as_typescript(&self, path: &str, is_linted_as_typescript: bool) -> bool {
-        self.alternate_parser(path)
-            .map_or(is_linted_as_typescript, |parser| parser.contains("typescript"))
+    pub fn reader_of(&self, path: &str, is_linted_as_typescript: bool) -> Reader {
+        match self.alternate_parser(path).or(self.parser.as_deref()) {
+            Some(parser) if parser.contains("typescript") => Reader::TypeScript,
+            Some(parser) if parser.contains("babel") => Reader::Babel,
+            None if is_linted_as_typescript => Reader::TypeScript,
+            _ => Reader::Espree,
+        }
     }
 
     /// The parser that the setting `parsers` names for a file.
@@ -414,23 +427,20 @@ pub struct ParsedModule<'p, 'a> {
     has_deprecation: bool,
     /// Whether only the lexer can read the file. What the originals ask a parser for is missing then.
     pub is_broken: bool,
+    /// Whether Babel reads the file, so that its types are the ones of Flow.
+    pub is_babel: bool,
 }
 
 /// How an original reads a file.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum Reader {
     /// The lexer of `eslint-plugin-import-x`, which accepts most mistakes.
     Lexer,
     /// ESLint's own parser
     Espree,
     TypeScript,
-}
-
-impl Reader {
-    /// The parser that ESLint runs for a file.
-    pub fn parser(is_typescript: bool) -> Self {
-        if is_typescript { Self::TypeScript } else { Self::Espree }
-    }
+    /// `@babel/eslint-parser`, with Flow types and `export a from "b"`
+    Babel,
 }
 
 /// Parses a file and passes its tree on.
@@ -463,18 +473,32 @@ pub fn parse<R>(
         without_pragma = text.cow_replace("@flow", "@f_ow");
         parsed = Source::from_str(&without_pragma, source_type, &allocator).parse();
     }
-    if is_typescript {
-        parsed.diagnostics.retain(|error| !is_fine_in_typescript(error));
-        // typescript-eslint leaves these to `tsc`, such as `export const a;`
-        if !parsed.fatal_error
-            && is_accepted_by_typescript_eslint(&parsed.diagnostics, &parsed.program)
-        {
-            parsed.diagnostics.clear();
+    if matches!(reader, Reader::TypeScript | Reader::Babel) {
+        parsed.diagnostics.retain(|error| !is_outer_return(error));
+    }
+    let rewritten;
+    if reader == Reader::Babel && !parsed.diagnostics.is_empty() {
+        rewritten = import_babel::rewrite(text);
+        // Without types first, because `<T>a` is JSX in JavaScript
+        for source_type in [source_type, source_type.with_typescript(true)] {
+            let mut attempt = Source::from_str(&rewritten, source_type, &allocator).parse();
+            attempt.diagnostics.retain(|error| !is_outer_return(error) && !is_type_of_flow(error));
+            if attempt.diagnostics.is_empty() {
+                parsed = attempt;
+                break;
+            }
         }
+    }
+    if is_typescript
+        && !parsed.fatal_error
+        && is_accepted_by_typescript_eslint(&parsed.diagnostics, &parsed.program)
+    {
+        // typescript-eslint leaves these to `tsc`, such as `export const a;`
+        parsed.diagnostics.clear();
     }
     let is_refused = match reader {
         Reader::Lexer => parsed.fatal_error,
-        Reader::Espree | Reader::TypeScript => !parsed.diagnostics.is_empty(),
+        Reader::Espree | Reader::TypeScript | Reader::Babel => !parsed.diagnostics.is_empty(),
     };
     if is_refused {
         return Err(ParseError::new(&parsed.diagnostics, path, text, is_typescript));
@@ -490,6 +514,7 @@ pub fn parse<R>(
         docstyle,
         has_deprecation: parsed.diagnostics.is_empty() && has_deprecation(text, docstyle),
         is_broken: !parsed.diagnostics.is_empty(),
+        is_babel: reader == Reader::Babel,
     }))
 }
 
@@ -579,6 +604,21 @@ impl<'p> ParsedModule<'p, '_> {
             .collect()
     }
 
+    /// Whether the specifier is the `a` of `export a from "b"`.
+    pub fn is_default_from(
+        &self,
+        export: &ExportFromDeclaration,
+        specifier: &ExportSpecifier,
+    ) -> bool {
+        self.is_babel
+            && import_babel::is_default_from(self.text, export.span.start, specifier.span.start)
+    }
+
+    /// Whether the `export` at a place is an `opaque type` of Flow. The originals miss its name.
+    pub fn is_opaque_type(&self, export_start: u32) -> bool {
+        self.is_babel && import_babel::is_opaque(self.text, export_start)
+    }
+
     pub fn line_of(&self, offset: u32) -> usize {
         self.text[..offset as usize].matches('\n').count() + 1
     }
@@ -646,7 +686,7 @@ pub fn name_of(name: &ModuleExportName) -> String {
     match name {
         ModuleExportName::IdentifierName(name) => name.name.to_string(),
         ModuleExportName::IdentifierReference(name) => name.name.to_string(),
-        ModuleExportName::StringLiteral(name) => name.value.display().to_string(),
+        ModuleExportName::StringLiteral(name) => js_text(name.value).into_owned(),
     }
 }
 

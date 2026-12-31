@@ -426,6 +426,19 @@ impl StructSerializer for NodeBuilder<'_, '_> {
                 }
             }
         }
+        // The serializer starts `@A() b?` at `@`, but `@A() b` at `b`
+        if matches!(r#type, "Identifier" | "ObjectPattern" | "ArrayPattern")
+            && let Some((_, Value::List(decorators))) =
+                own.iter().find(|(key, _)| *key == "decorators")
+            && let Some(Value::Node(last)) = items[decorators.range()].last()
+            && let end = nodes[*last as usize].span.end
+            && nodes[self.id as usize].span.start < end
+        {
+            let name = skip_trivia(&source_text[end as usize..]);
+            #[expect(clippy::cast_possible_truncation, reason = "files are under 4 GiB")]
+            let start = (source_text.len() - name.len()) as u32;
+            nodes[self.id as usize].span.start = start;
+        }
         let node = &mut nodes[self.id as usize];
         node.fields = Part::new(fields.len(), fields.len() + own.len());
         fields.extend(open_fields.drain(self.first_field..));

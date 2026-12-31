@@ -1,0 +1,20 @@
+{"input":{"comment":"eslint semi: 2"},"want":"{\"rules\":{\"semi\":2}}\n"}
+{"input":{"comment":"eslint semi: \"error\""},"want":"{\"rules\":{\"semi\":\"error\"}}\n"}
+{"input":{"comment":"eslint semi: error, curly: off"},"want":"{\"rules\":{\"semi\":\"error\",\"curly\":\"off\"}}\n"}
+{"input":{"comment":"eslint semi: [2, 'always']"},"want":"{\"rules\":{\"semi\":[2,\"always\"]}}\n"}
+{"input":{"comment":"eslint semi: [2, always], quotes: [\"error\", \"double\", { avoidEscape: true }]"},"want":"{\"rules\":{\"semi\":[2,\"always\"],\"quotes\":[\"error\",\"double\",{\"avoidEscape\":true}]}}\n"}
+{"input":{"comment":"eslint \"semi\": 2, 'curly': \"warn\""},"want":"{\"rules\":{\"semi\":2,\"curly\":\"warn\"}}\n"}
+{"input":{"comment":"eslint semi: 2 -- why"},"want":"{\"rules\":{\"semi\":2}}\n"}
+{"input":{"comment":" eslint\n semi: 2,\n curly: [1, \"multi\"]\n"},"want":"{\"rules\":{\"semi\":2,\"curly\":[1,\"multi\"]}}\n"}
+{"input":{"comment":"eslint semi:2 \"curly\":2"},"want":"{\"rules\":{\"semi\":2,\"curly\":2}}\n"}
+{"input":{"comment":"eslint semi"},"want":"{\"error\":\"Failed to parse JSON from 'semi': Expected property name or '}' in JSON at position 1 (line 1 column 2)\"}\n"}
+{"input":{"comment":"eslint"},"want":"{\"rules\":{}}\n"}
+{"input":{"comment":"eslint-env node"},"want":"null\n"}
+{"input":{"comment":"eslintsemi: 2"},"want":"null\n"}
+{"input":{"comment":"eslint semi: {"},"want":"{\"error\":\"Failed to parse JSON from '\\\"semi\\\": {': Expected ',' or '}' after property value in JSON at position 11 (line 1 column 12)\"}\n"}
+{"input":{"comment":"eslint semi: 3"},"want":"{\"rules\":{\"semi\":3}}\n"}
+{"input":{"comment":"eslint a/b: [2, { \"max\": 1.0, c: null, d: [true, false], e: \"\\\"\", f: '\\u0041\\n' }]"},"want":"{\"rules\":{\"a/b\":[2,{\"max\":1,\"c\":null,\"d\":[true,false],\"e\":\"\\\"\",\"f\":\"A\\n\"}]}}\n"}
+{"input":{"comment":"eslint @a/b: 2"},"want":"{\"rules\":{\"@a/b\":2}}\n"}
+{"input":{"comment":"eslint { semi: 2 }"},"want":"{\"rules\":{\"semi\":2}}\n"}
+{"input":{"comment":"eslint semi: (2, a)"},"want":"{\"rules\":{\"semi\":[2,\"a\"]}}\n"}
+{"input":{"comment":"eslint semi: [2, /a/g, #1#, undefined, NaN]"},"want":"{\"rules\":{\"semi\":[2,null,null,null,null]}}\n"}

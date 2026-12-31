@@ -69,6 +69,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:28-1:30 Multiple spaces found before 'a'.
 1:16-1:18 Multiple spaces found before ':'.
 1:6-1:8 Multiple spaces found before 'b'.
+1:2-1:4 Multiple spaces found before '//aaaaaaaaaaa\ud83d...'.
 1:33-1:35 Multiple spaces found before '='.
 1:7-1:9 Multiple spaces found before 'b'.
 1:12-1:14 Multiple spaces found before '2'.

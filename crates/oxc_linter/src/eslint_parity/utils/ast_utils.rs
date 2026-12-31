@@ -234,7 +234,12 @@ pub fn is_default_this_binding<'a>(
     cap_is_constructor: bool,
 ) -> bool {
     let AstKind::Function(function) = node.kind() else { return false };
+    // TypeScript refuses a later parameter with this name, and its parser reads it
+    let is_this = |param: &FormalParameter| {
+        param.pattern.get_binding_identifier().is_some_and(|name| name.name == "this")
+    };
     if function.this_param.is_some()
+        || function.params.items.iter().any(is_this)
         || (cap_is_constructor && is_es5_constructor(function))
         || has_jsdoc_this_tag(node, ctx)
     {

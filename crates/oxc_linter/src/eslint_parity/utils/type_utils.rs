@@ -780,14 +780,14 @@ pub trait TypeText {
 
 impl TypeText for Checker {
     fn type_text(&mut self, ty: P<Type>) -> String {
-        as_version_6(self.type_to_string_exported(ty))
+        as_version_6(&self.type_to_string_exported(ty))
     }
 
     fn qualified_type_text(&mut self, ty: P<Type>) -> String {
         let flags = TypeFormatFlags::AllowUniqueESSymbolType
             | TypeFormatFlags::UseAliasDefinedOutsideCurrentScope
             | TypeFormatFlags::UseFullyQualifiedType;
-        as_version_6(self.type_to_string_ex_exported(ty, None, flags, None))
+        as_version_6(&self.type_to_string_ex_exported(ty, None, flags, None))
     }
 }
 
@@ -806,7 +806,7 @@ pub fn escaped_name(symbol: P<Symbol>) -> String {
 }
 
 /// Changes the text of a type from version 7 of TypeScript to the one of version 6.
-fn as_version_6(text: String) -> String {
+fn as_version_6(text: &str) -> String {
     /// Both versions cut a longer text off, and `...` takes its last three places.
     const LONGEST: usize = 320;
     let text = with_parentheses_around_generics(with_literals(text));
@@ -838,10 +838,10 @@ fn with_parentheses_around_generics(mut text: String) -> String {
 /// Version 7 copies the constraint of a type parameter from the code. Version 6 writes each text in it again, also
 /// the names of properties: `<T extends { 'x-y': 'é' }>` becomes `<T extends { "x-y": "\u00E9" }>`.
 /// Everywhere else, version 6 writes half an emoji as it is, and version 7 its number.
-fn with_literals(text: String) -> String {
+fn with_literals(text: &str) -> String {
     const KEYWORD: &str = " extends ";
     let mut result = String::new();
-    let mut rest = text.as_str();
+    let mut rest = text;
     while let Some(start) = find_in_code(rest, KEYWORD) {
         let (before, after) = rest.split_at(start + KEYWORD.len());
         let (constraint, after) = after.split_at(end_of_type(after));
@@ -1118,8 +1118,7 @@ pub fn alias_matches_some_specifier(
 mod test {
     use super::{as_version_6, from_units};
 
-    /// Expected texts are what `checker.typeToString` of TypeScript 6 gives. No recorded case can
-    /// hold them, because Rust has no text with half an emoji.
+    /// Expected texts are what `checker.typeToString` of TypeScript 6 gives.
     #[test]
     fn a_literal_holds_half_an_emoji_and_a_name_its_number() {
         let half = from_units([0xD800]);
@@ -1128,10 +1127,10 @@ mod test {
             (r#"{ "a\uD800": 1; }"#, r#"{ "a\uD800": 1; }"#.to_string()),
             (r#"(typeof E)["a\uD800"]"#, r#"(typeof E)["a\uD800"]"#.to_string()),
             (r#""a\\uD800""#, r#""a\\uD800""#.to_string()),
-            (r#"`a${string}\uD800`"#, r#"`a${string}\uD800`"#.to_string()),
+            (r"`a${string}\uD800`", r"`a${string}\uD800`".to_string()),
             // A constraint, and a type that only looks like one
             (
-                r#"<T extends { 'n\ud800': '\ud800' }>(a: T) => T"#,
+                r"<T extends { 'n\ud800': '\ud800' }>(a: T) => T",
                 r#"<T extends { "n\uD800": "\uD800" }>(a: T) => T"#.to_string(),
             ),
             (
@@ -1140,7 +1139,7 @@ mod test {
             ),
         ];
         for (text, wanted) in cases {
-            assert_eq!(as_version_6(text.to_string()), wanted);
+            assert_eq!(as_version_6(text), wanted);
         }
     }
 }

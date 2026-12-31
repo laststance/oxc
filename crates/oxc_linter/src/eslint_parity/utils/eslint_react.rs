@@ -34,7 +34,7 @@ use crate::{
     eslint_parity::utils::{
         ecma_regex::EcmaRegex,
         estree_nodes::{annotated_span, chain_element_kind, is_expression},
-        js_text::js_text_in,
+        js_text::{js_text, js_text_in},
         scope_manager::{self, DefinitionKind, VariableIndex},
         static_value::static_node_value,
     },
@@ -1211,11 +1211,11 @@ fn literal_key_name(key: &PropertyKey) -> Option<(Span, String)> {
     match key {
         PropertyKey::StaticIdentifier(name) => Some((name.span, name.name.to_string())),
         PropertyKey::StaticStringLiteral(literal) => {
-            Some((literal.span, literal.value.display().to_string()))
+            Some((literal.span, js_text(literal.value).into_owned()))
         }
         _ => match key.as_expression()?.without_parentheses() {
             Expression::StringLiteral(literal) => {
-                Some((literal.span, literal.value.display().to_string()))
+                Some((literal.span, js_text(literal.value).into_owned()))
             }
             _ => None,
         },
@@ -1234,7 +1234,7 @@ fn assignment_name(left: &AssignmentTarget) -> Option<(Span, String)> {
         AssignmentTarget::ComputedMemberExpression(member) => {
             match member.expression.without_parentheses() {
                 Expression::StringLiteral(literal) => {
-                    Some((member.span, literal.value.display().to_string()))
+                    Some((member.span, js_text(literal.value).into_owned()))
                 }
                 _ => None,
             }

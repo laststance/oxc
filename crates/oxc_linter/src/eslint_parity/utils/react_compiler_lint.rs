@@ -8,6 +8,7 @@
 use std::rc::Rc;
 
 use cow_utils::CowUtils;
+use rustc_hash::FxHashSet;
 use schemars::JsonSchema;
 use serde::Deserialize;
 use serde_json::{Map, Value};
@@ -18,11 +19,12 @@ use oxc_ast::{
     ast::{
         BindingPattern, CallExpression, ComputedMemberExpression, Declaration,
         ExportDefaultDeclarationKind, Expression, Function, PropertyKey, Statement,
-        StaticMemberExpression,
+        StaticMemberExpression, TSTypeOperatorOperator,
     },
 };
 use oxc_ast_visit::{VisitMut, walk_mut};
 use oxc_diagnostics::OxcDiagnostic;
+use oxc_ecmascript::BoundNames;
 use oxc_parser::{ParseOptions, Source};
 use oxc_react_compiler::{
     CompilationMode, CompilerTarget, DynamicGatingConfig, EnvironmentConfig, ErrorCategory,
@@ -218,6 +220,22 @@ fn is_refused(ctx: &LintContext<'_>) -> bool {
             || ctx.nodes().ancestor_kinds(node).any(is_strict)
     };
     let is_reserved = |name: &str| matches!(name, "eval" | "arguments");
+    // Hermes takes these as names in strict mode
+    let is_keyword = |name: &str| {
+        is_typescript
+            && matches!(
+                name,
+                "implements"
+                    | "interface"
+                    | "let"
+                    | "package"
+                    | "private"
+                    | "protected"
+                    | "public"
+                    | "static"
+                    | "yield"
+            )
+    };
     let has_wrong_syntax = ctx.nodes().iter().any(|node| match node.kind() {
         // Hermes knows the types of Flow, and Flow has neither of these
         AstKind::TSNonNullExpression(_) | AstKind::TSSatisfiesExpression(_) => !is_typescript,
@@ -249,6 +267,31 @@ fn is_refused(ctx: &LintContext<'_>) -> bool {
             let mut before_arrow = between.split("=>").take(1);
             !is_accepted && before_arrow.any(|text| text.contains(is_line_break))
         }
+        // Flow has none of these
+        AstKind::TSNamespaceDeclaration(_) | AstKind::TSTemplateLiteralType(_) => !is_typescript,
+        AstKind::TSTypeOperator(it) => {
+            !is_typescript && it.operator == TSTypeOperatorOperator::Readonly
+        }
+        AstKind::Class(it) => !is_typescript && it.r#abstract,
+        AstKind::PropertyDefinition(it) => !is_typescript && it.accessibility.is_some(),
+        AstKind::MethodDefinition(it) => !is_typescript && it.accessibility.is_some(),
+        AstKind::WithStatement(_) => is_typescript && is_strict_at(node.id()),
+        // `if (a) function f() {}` and `a: function f() {}`
+        AstKind::Function(it) => {
+            is_typescript
+                && it.is_declaration()
+                && matches!(
+                    ctx.nodes().parent_kind(node.id()),
+                    AstKind::IfStatement(_) | AstKind::LabeledStatement(_)
+                )
+                && is_strict_at(node.id())
+        }
+        AstKind::FormalParameters(it) => {
+            let mut names = FxHashSet::default();
+            let mut has_twice = false;
+            it.bound_names(&mut |id| has_twice |= !names.insert(id.name));
+            has_twice && is_typescript && is_strict_at(node.id())
+        }
         // `delete name` in strict mode
         AstKind::UnaryExpression(it) => {
             it.operator.is_delete()
@@ -256,10 +299,12 @@ fn is_refused(ctx: &LintContext<'_>) -> bool {
                 && is_strict_at(node.id())
         }
         // `let eval` and `eval = 1` in strict mode
-        AstKind::BindingIdentifier(id) => is_reserved(&id.name) && is_strict_at(node.id()),
+        AstKind::BindingIdentifier(id) => {
+            (is_reserved(&id.name) || is_keyword(&id.name)) && is_strict_at(node.id())
+        }
         AstKind::IdentifierReference(id) => {
-            is_reserved(&id.name)
-                && ctx.scoping().get_reference(id.reference_id()).is_write()
+            (is_reserved(&id.name) && ctx.scoping().get_reference(id.reference_id()).is_write()
+                || is_keyword(&id.name))
                 && is_strict_at(node.id())
         }
         _ => false,

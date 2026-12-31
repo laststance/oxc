@@ -10,9 +10,9 @@ use oxc_span::{GetSpan, Span};
 use crate::context::LintContext;
 
 use super::{
-    super::source_code::is_whitespace,
+    super::source_code::{is_line_break, is_whitespace},
     minimatch::{GlobOptions, Minimatch},
-    scope_manager::{Definition, DefinitionKind, Scope, ScopeKind, VariableIndex},
+    scope_manager::{Definition, DefinitionKind, Scope, ScopeKind, VariableIndex, language_option},
 };
 
 /// Which original a shared rule follows.
@@ -75,16 +75,32 @@ pub fn trim(text: &str) -> &str {
 /// Range of the whole program, as the parser of the original gives it.
 ///
 /// `eslint-plugin-import` needs ESLint 9. Its own parser starts a program at the first statement and
-/// ends it with the last one, and the TypeScript parser takes the whole file.
+/// ends it with the last one, and the TypeScript parser takes the whole file. Babel starts it in the
+/// line of the first statement, at its first column, and ends it with the file, or before the comments
+/// at the end.
 pub fn program_span(ctx: &LintContext, original: Original) -> Span {
     let program = ctx.nodes().program();
-    if original == Original::ImportX || ctx.source_type().is_typescript() {
+    let is_babel = language_option(ctx, "/parser")
+        .and_then(serde_json::Value::as_str)
+        .is_some_and(|parser| parser.contains("babel"));
+    if !is_babel && (original == Original::ImportX || ctx.source_type().is_typescript()) {
         return program.span;
     }
     let directives = program.directives.iter().map(|directive| directive.span);
     let mut statements = directives.chain(program.body.iter().map(GetSpan::span));
     let Some(first) = statements.next() else { return program.span };
-    Span::new(first.start, statements.last().unwrap_or(first).end)
+    let last = statements.last().unwrap_or(first);
+    let ends_with_comment =
+        program.comments.last().is_some_and(|comment| comment.span.start >= last.end);
+    if !is_babel {
+        return Span::new(first.start, last.end);
+    }
+    let before = &program.source_text[..first.start as usize];
+    let line = before
+        .rfind(is_line_break)
+        .map_or(0, |at| at + before[at..].chars().next().map_or(0, char::len_utf8));
+    let end = if ends_with_comment { last.end } else { program.span.end };
+    Span::new(u32::try_from(line).unwrap_or(first.start), end)
 }
 
 /// The scope that declares what a name means at a node, as `eslint-module-utils` looks it up.

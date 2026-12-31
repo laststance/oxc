@@ -19,7 +19,7 @@ use crate::{
     AstNode,
     context::LintContext,
     eslint_parity::utils::{
-        js_text::from_typescript,
+        js_text::{from_typescript, json_text},
         ts_api_utils::{
             call_signatures, construct_signatures, get_property_of_type, intersection_constituents,
             is_false_literal_type, is_intrinsic_error_type, is_object_flag_set, is_object_type,
@@ -532,7 +532,7 @@ impl Check<'_, '_> {
 
 /// `JSON.stringify` of a text that TypeScript holds.
 fn json_string(text: &str) -> String {
-    serde_json::Value::from(from_typescript(text).as_ref()).to_string()
+    json_text(&from_typescript(text))
 }
 
 /// The text of a type in the messages.

@@ -97,12 +97,7 @@ impl Rule for NoRequireImports {
                 {
                     return;
                 }
-                if !self
-                    .0
-                    .allow
-                    .iter()
-                    .any(|pattern| pattern.is_match(&js_text(path.value).into_owned()))
-                {
+                if !self.0.allow.iter().any(|pattern| pattern.is_match(&js_text(path.value))) {
                     report(ctx, reference.span);
                 }
             }

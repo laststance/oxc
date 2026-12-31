@@ -326,13 +326,22 @@ pub struct ParseOptions {
     /// Default: `false`
     pub build_module_record: bool,
 
-    /// Read on behind a flag of a regular expression that is unknown or given twice.
+    /// Read on behind some errors that TypeScript leaves to its type checker: a flag of a regular
+    /// expression that is unknown or given twice, an index signature without a type or a parameter,
+    /// a `this` parameter behind another one, and an assignment to `f()!`.
     ///
-    /// The error is still reported. The parser of typescript-eslint leaves such a flag to `tsc`, so
-    /// `oxlint` sets this for `eslintParity`.
+    /// The errors are still reported. The parser of typescript-eslint does not see them, so `oxlint`
+    /// sets this for `eslintParity`.
     ///
     /// Default: `false`
-    pub recover_from_regular_expression_flags: bool,
+    pub recover_like_typescript: bool,
+
+    /// Read `let` as a name everywhere, as before ES2015.
+    ///
+    /// `oxlint` sets this for `eslintParity` if the config asks for such a version.
+    ///
+    /// Default: `false`
+    pub let_is_identifier: bool,
 }
 
 impl Default for ParseOptions {
@@ -345,7 +354,8 @@ impl Default for ParseOptions {
             allow_v8_intrinsics: false,
             enable_ident_hashes: true,
             build_module_record: false,
-            recover_from_regular_expression_flags: false,
+            recover_like_typescript: false,
+            let_is_identifier: false,
         }
     }
 }

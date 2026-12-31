@@ -23,6 +23,7 @@ mod accepted_errors;
 pub mod case;
 mod disable_comments;
 mod file_cache;
+mod inline_config;
 #[cfg(any(test, feature = "eslint_parity_cases"))]
 pub mod port_cases;
 #[cfg(any(test, feature = "eslint_parity_cases"))]
@@ -40,11 +41,13 @@ pub(crate) mod utils;
 /// thread really uses.
 pub const LINT_THREAD_STACK_SIZE: usize = 64 << 20;
 
-pub use accepted_errors::is_accepted_by_typescript_eslint;
+pub use accepted_errors::{is_accepted_by_espree, is_accepted_by_typescript_eslint};
 pub use disable_comments::DisableComments;
 pub use file_cache::FileCache;
+pub use inline_config::apply_config_comments;
 pub use source_code::SourceCode;
-use utils::js_text::{with_numbers_of_halves, without_halves};
+use utils::js_text::without_halves;
+pub(crate) use utils::scope_manager::parsed_ecma_version;
 
 /// Finds the rule that a config entry means.
 ///
@@ -117,32 +120,25 @@ pub fn parity_version(rule: &RuleEnum) -> Option<&'static RuleEnum> {
     (parity != rule).then_some(parity)
 }
 
-/// Writes half an emoji as its number, such as `\ud83d`, in all texts of a report, and as U+FFFD in its
-/// fixes, as Node.js does when ESLint writes the file.
+/// Replaces half an emoji with U+FFFD in all texts of a report, as Node.js does when it writes a text to a
+/// terminal or a file.
 ///
 /// UTF-8 cannot hold half an emoji. A rule that quotes a string of the program has one of the characters
-/// of `utils/js_text.rs` there. `LintContext` calls this for each parity rule.
+/// of `utils/js_text.rs` there. `LintContext` calls this for each report of a parity rule. The builds that run
+/// recorded cases leave it out, because they compare the half itself.
 pub fn show_halves(message: &mut Message) {
-    let show = |text: &mut Cow<'static, str>| {
-        if let Cow::Owned(shown) = with_numbers_of_halves(text) {
-            *text = Cow::Owned(shown);
-        }
-    };
-    show(&mut message.error.message);
-    if let Some(help) = &mut message.error.help {
-        show(help);
-    }
     let fixes = match &mut message.fixes {
-        PossibleFixes::None => return,
+        PossibleFixes::None => &mut [],
         PossibleFixes::Single(fix) => std::slice::from_mut(fix),
         PossibleFixes::Multiple(fixes) => fixes.as_mut_slice(),
     };
-    for fix in fixes {
-        if let Cow::Owned(written) = without_halves(&fix.content) {
-            fix.content = Cow::Owned(written);
-        }
-        if let Some(message) = &mut fix.message {
-            show(message);
+    let of_fixes =
+        fixes.iter_mut().flat_map(|fix| fix.message.iter_mut().chain([&mut fix.content]));
+    let error = &mut *message.error;
+    let of_error = std::iter::once(&mut error.message).chain(error.help.as_mut());
+    for text in of_fixes.chain(of_error) {
+        if let Cow::Owned(shown) = without_halves(text) {
+            *text = Cow::Owned(shown);
         }
     }
 }
