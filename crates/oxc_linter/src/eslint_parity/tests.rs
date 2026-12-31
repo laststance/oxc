@@ -169,3 +169,100 @@ fn eslint_parity_rule_that_marks_a_variable_silences_no_unused_vars() {
     assert_eq!(count_reports(&with_them), 1);
     assert_eq!(count_reports(&used_only_by_itself), 1);
 }
+
+/// Expected results are what ESLint reports with these rules on. The report of a variable that the
+/// code assigns again points at the last assignment, so the place alone does not name the variable.
+#[test]
+fn marked_variables_count_as_used_wherever_no_unused_vars_reports() {
+    // Arrange
+    let marked = |plugin: &str, also: bool, code: &str, options: Vec<serde_json::Value>| Case {
+        options,
+        settings: serde_json::json!({ "react": { "pragma": "h" } }),
+        also: if also {
+            vec!["react/jsx-uses-react".to_string(), "react/jsx-uses-vars".to_string()]
+        } else {
+            vec![]
+        },
+        ..case(plugin, "no-unused-vars", "file.jsx", code)
+    };
+    let reports_ignored =
+        || vec![serde_json::json!({ "varsIgnorePattern": "^h$", "reportUsedIgnorePattern": true })];
+    let programs = [
+        // Code, options, reports without the JSX rules, reports with them
+        ("var h; h = load(); render(<div />);", vec![], 1, 0),
+        // A parameter before a used one may stay unused
+        ("function f(a, h) { return <div />; } f();", vec![], 2, 0),
+        ("var h = load(); render(<div />);", reports_ignored(), 0, 1),
+        ("import h, { a } from 'react'; render(<div />);", vec![], 2, 1),
+    ];
+
+    for plugin in ["eslint", "typescript"] {
+        for (code, options, without, with) in &programs {
+            // Act
+            let without_marks = count_reports(&marked(plugin, false, code, options.clone()));
+            let with_marks = count_reports(&marked(plugin, true, code, options.clone()));
+
+            // Assert
+            assert_eq!(without_marks, *without, "{plugin} without the JSX rules: {code}");
+            assert_eq!(with_marks, *with, "{plugin} with the JSX rules: {code}");
+        }
+    }
+}
+
+/// Expected results are what ESLint reports. The TypeScript parser counts `React` as used in every file
+/// with JSX, so there the JSX rules change nothing.
+#[test]
+fn react_counts_as_used_only_in_files_with_jsx() {
+    // Arrange
+    let reports_ignored = serde_json::json!({
+        "varsIgnorePattern": "^React$",
+        "reportUsedIgnorePattern": true,
+    });
+    let parameter = "export function f(a, React) { return <div />; }";
+    let no_jsx = "import React from 'react';";
+    let ignored = "var React; export default () => <div />;";
+    let programs = [
+        // Plugin, file, code, options, reports without the JSX rules, reports with them
+        ("eslint", "file.jsx", parameter, vec![], 2, 0),
+        ("eslint", "file.jsx", no_jsx, vec![], 1, 1),
+        ("eslint", "file.jsx", ignored, vec![reports_ignored.clone()], 0, 1),
+        ("typescript", "file.tsx", parameter, vec![], 0, 0),
+        ("typescript", "file.tsx", no_jsx, vec![], 1, 1),
+        ("typescript", "file.tsx", ignored, vec![reports_ignored], 1, 1),
+    ];
+
+    for (plugin, file, code, options, without, with) in programs {
+        let without_marks = Case { options, ..case(plugin, "no-unused-vars", file, code) };
+        let with_marks = Case {
+            also: vec!["react/jsx-uses-react".to_string(), "react/jsx-uses-vars".to_string()],
+            ..without_marks.clone()
+        };
+
+        // Act, Assert
+        assert_eq!(
+            count_reports(&without_marks),
+            without,
+            "{plugin} without the JSX rules: {code}"
+        );
+        assert_eq!(count_reports(&with_marks), with, "{plugin} with the JSX rules: {code}");
+    }
+}
+
+/// ESLint skips an assignment that it reaches after another rule marked the variable as used.
+#[test]
+fn marked_variable_excuses_only_later_assignments_in_no_useless_assignment() {
+    // Arrange
+    let count = |code: &str, also: Vec<String>| {
+        count_reports(&Case { also, ..case("eslint", "no-useless-assignment", "file.jsx", code) })
+    };
+    let marked_first =
+        "function f() { let React = 1; g(<div />); React = 2; g(React); React = 3 } f();";
+
+    // Act
+    let without_marks = count(marked_first, vec![]);
+    let with_marks = count(marked_first, vec!["react/jsx-uses-react".to_string()]);
+
+    // Assert
+    assert_eq!(without_marks, 2);
+    assert_eq!(with_marks, 0);
+}

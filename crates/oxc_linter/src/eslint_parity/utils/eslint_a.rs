@@ -190,18 +190,19 @@ pub fn needs_preceding_semicolon(span: Span, ctx: &LintContext) -> bool {
     }
     let Some(previous) = nodes_at(ctx, &[token.start()])[0] else { return true };
     let around = parent(previous.id(), ctx);
-    let key = match around.kind() {
-        AstKind::PropertyDefinition(property) => Some(property.key.span()),
-        AstKind::AccessorProperty(property) => Some(property.key.span()),
+    // An `abstract` field is another node in ESTree, which the original does not think of
+    let key_of_field = |kind: AstKind| match kind {
+        AstKind::PropertyDefinition(property) if !property.r#type.is_abstract() => {
+            Some(property.key.span())
+        }
+        AstKind::AccessorProperty(property) if !property.r#type.is_abstract() => {
+            Some(property.key.span())
+        }
         _ => None,
     };
     // Class fields without a value end by themselves
-    if key == Some(previous.span())
-        || (text == "]"
-            && matches!(
-                previous.kind(),
-                AstKind::PropertyDefinition(_) | AstKind::AccessorProperty(_)
-            ))
+    if key_of_field(around.kind()) == Some(previous.span())
+        || (text == "]" && key_of_field(previous.kind()).is_some())
     {
         return false;
     }

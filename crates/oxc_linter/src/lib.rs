@@ -465,8 +465,13 @@ impl Linter {
 
                     rule.should_run(&ctx_host)
                 })
-                .map(|(rule, config)| (rule, Rc::clone(&ctx_host).spawn(rule, config.severity)))
-                .collect::<Vec<_>>();
+                .map(|(rule, config)| (rule, Rc::clone(&ctx_host).spawn(rule, config.severity)));
+            // Other rules read what these find. They report nothing themselves.
+            let (marking_rules, rules): (Vec<_>, Vec<_>) =
+                rules.partition(|(rule, _)| eslint_parity::marks_variables(rule));
+            if !marking_rules.is_empty() {
+                execute_rules::<TIMINGS>(&marking_rules, semantic, true, timing_recorder.as_mut());
+            }
 
             execute_rules::<TIMINGS>(&rules, semantic, true, timing_recorder.as_mut());
 
@@ -517,7 +522,13 @@ impl Linter {
                 });
             }
 
-            ctx_host.drop_reports_of_used_variables();
+            if ctx_host.has_used_variables()
+                && rules
+                    .iter()
+                    .any(|(rule, _)| !rule.is_eslint_parity() && rule.name() == "no-unused-vars")
+            {
+                ctx_host.drop_reports_of_used_variables();
+            }
 
             // If no next `<script>` block found, the complete file is finished linting
             if !ctx_host.next_sub_host() {

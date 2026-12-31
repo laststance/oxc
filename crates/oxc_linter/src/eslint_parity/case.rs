@@ -398,6 +398,11 @@ fn build_config(case: &Case) -> Result<(Config, ExternalPluginStore), Outcome> {
     });
     for name in &case.also {
         config["rules"][name] = json!("error");
+        if let (Some((plugin, _)), Some(plugins)) =
+            (name.split_once('/'), config["plugins"].as_array_mut())
+        {
+            plugins.push(json!(plugin));
+        }
     }
     for (key, value) in
         [("settings", &case.settings), ("globals", &case.globals), ("env", &case.env)]
